@@ -428,3 +428,12 @@ slot.
   but the count is chosen for VC6's inline window (one to thirteen fit; all
   nineteen push basic_string::_Eos into the range-throw, 97.46%). Flagged
   for cleanup.
+
+`TTownDistanceLess::operator()` (RandomGeneratorPropsDlg.cpp, h3maped
+82.88% -> 100%) declares its displacement point and assigns it for both
+towns. The match itself comes from source: each town's object is a named
+reference (`layer.getObject(id)`, then `obj.getTriggerLoc()`), as the map
+validation and quest dialogs read their trigger cells, which keeps `rhs`
+in EBX from entry and frees both parameter homes. The flagged part is the
+declaration: initializing the point from the first town's anchor gives
+97.12% (the first returned location is not shared with the second).

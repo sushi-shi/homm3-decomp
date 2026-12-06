@@ -294,21 +294,21 @@ void TRandomGeneratorLevelDlg::OnKillFocusMaxLevelEdit()
     _m_minLevelSpin.SetRange(1, maxLevel + 1);
 }
 
-// Retail converts the squared displacement as a signed integer. A signed
-// point, staged anchor subtraction and reused displacement recover the native
-// coordinate loads. Residual: the frame is 16 bytes against retail's 8 (the
-// two returned-location temporaries are not shared), retail keeps rhs in ebx
-// from entry, reuses both parameter homes for the layer and the distance
-// temporaries, and loads the member flag before each town's. Declaring the
-// displacement uninitialized and assigning it, with the flag comparisons'
-// operands swapped, shares one location temporary but only steers the
-// schedule. Ordinary anchor helpers retain a nested point subtraction; static
-// or inline distance helpers stay out of line; named trigger/object
-// references, separate lhs/rhs delta points, parameter names and comparing
-// the flags inline in the test score lower. In-class member helpers (the
-// distance by object ID or reference, the distance to a point, the squared
-// distance, the offset point) stay calls (33.6-65.8%): the trace shows no
-// budget test for them at all, so no budget arithmetic brings them inline.
+// Retail converts the squared displacement as a signed integer: a signed
+// point takes each town's anchor (its location less its trigger cell, the
+// trigger read through a named object reference as the map validation and
+// quest dialogs read theirs) and then the dwelling's. Naming the objects
+// keeps rhs in EBX from entry and frees both parameter homes for the layer
+// and the distance temporaries; the two assignments share one returned
+// location (frame 8). Probes: the anchor subtracted from
+// layer.getObject(id).getTriggerLoc() in one expression 82.88 (84.12 with
+// the displacement assigned twice); the displacement initialized by the
+// first anchor 97.12; the member flag compared on the left 99.81. Ordinary,
+// static, inline and in-class distance or anchor helpers stay calls
+// (33.6-65.8%): at /O1 the post-substitution veto counts 16 statement
+// tuples for the x difference alone against a limit of 15 (docs/vc6/inliner.md 6).
+// FLAGGED FOR CLEANUP (accepted for 100%): the displacement is declared,
+// then assigned by both towns (2026-12-06).
 VA(0x004b0483, 0x10b)
 bool TTownDistanceLess::operator()(const TMapObjectRef& lhs, const TMapObjectRef& rhs) const
 {
@@ -317,10 +317,13 @@ bool TTownDistanceLess::operator()(const TMapObjectRef& lhs, const TMapObjectRef
     if (bLhsOnLevel != bRhsOnLevel)
         return bLhsOnLevel;
     const TGameMap::TLayer& layer = _m_pMap->getLayer(lhs.getBSecondLayer());
-    TPoint<int> delta = layer.getObjectLoc(lhs.getObjectID()) - layer.getObject(lhs.getObjectID()).getTriggerLoc();
+    TPoint<int> delta;
+    const TGameObject& lhsObj = layer.getObject(lhs.getObjectID());
+    delta = layer.getObjectLoc(lhs.getObjectID()) - lhsObj.getTriggerLoc();
     delta -= _m_loc;
     unsigned int lhsDistance = unsigned(sqrt(double(delta.x() * delta.x() + delta.y() * delta.y())) + 0.5);
-    delta = layer.getObjectLoc(rhs.getObjectID()) - layer.getObject(rhs.getObjectID()).getTriggerLoc();
+    const TGameObject& rhsObj = layer.getObject(rhs.getObjectID());
+    delta = layer.getObjectLoc(rhs.getObjectID()) - rhsObj.getTriggerLoc();
     delta -= _m_loc;
     unsigned int rhsDistance = unsigned(sqrt(double(delta.x() * delta.x() + delta.y() * delta.y())) + 0.5);
     return lhsDistance < rhsDistance;
