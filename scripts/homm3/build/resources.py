@@ -24,13 +24,15 @@ retail's Rich header records.
 from __future__ import annotations
 
 import argparse
-import re
 import shutil
 import struct
 import sys
 import tempfile
 from pathlib import Path
 
+from homm3.build.retail_inputs import (  # noqa: F401  (shared with the clean tree)
+    RT_BITMAP, RT_CURSOR, RT_GROUP_CURSOR, RT_GROUP_ICON, RT_ICON, bitmap_file,
+    cursor_container, icon_container, staged_files)
 from homm3.core import common
 from homm3.core.images import path as _image_path
 
@@ -49,12 +51,6 @@ def script_of(image: str | None = None) -> Path:
 
 SCRIPT = script_of()
 OUT = ROOT / _image_path(f"build/exe/{SCRIPT.stem.lower()}.res")
-RT_CURSOR, RT_BITMAP, RT_ICON = 1, 2, 3
-RT_GROUP_CURSOR, RT_GROUP_ICON = 12, 14
-#: A statement whose payload is a file: `name ICON|CURSOR|BITMAP [flags] "file"`.
-_FILE_STATEMENT = re.compile(
-    r'^[ \t]*(\S+)[ \t]+(ICON|CURSOR|BITMAP)[ \t]+(?:(?:DISCARDABLE|MOVEABLE|FIXED|PURE|'
-    r'IMPURE|PRELOAD|LOADONCALL)[ \t]+)*"([^"]+)"', re.M)
 
 
 def _align4(value: int) -> int:
@@ -114,85 +110,6 @@ def retail_resources(data: bytes) -> list[dict]:
 
     walk(0, [])
     return sorted(leaves, key=lambda leaf: leaf["rva"])
-
-
-def _one(retail: list[dict], rtype: int, name) -> bytes:
-    found = [r["data"] for r in retail if r["type"] == rtype
-             and (r["name"] == name or name is None)]
-    if len(found) != 1:
-        raise ValueError(f"expected one retail resource type {rtype} named {name}, "
-                         f"found {len(found)}")
-    return found[0]
-
-
-def icon_container(retail: list[dict], name=None) -> bytes:
-    """The .ico RC splits back into the retail RT_ICON + RT_GROUP_ICON
-    `name` (the image's only group when None)."""
-    group = _one(retail, RT_GROUP_ICON, name)
-    reserved, kind, count = struct.unpack_from("<HHH", group, 0)
-    if (reserved, kind) != (0, 1) or not count or len(group) != 6 + 14 * count:
-        raise ValueError(f"unexpected retail RT_GROUP_ICON directory {group.hex()}")
-    entries, images = [], []
-    offset = 6 + 16 * count
-    for index in range(count):
-        width, height, colors, flags, planes, bits, size, ordinal = struct.unpack_from(
-            "<BBBBHHIH", group, 6 + 14 * index)
-        image = next((r["data"] for r in retail
-                      if r["type"] == RT_ICON and r["name"] == ordinal), None)
-        if image is None or len(image) != size:
-            raise ValueError(f"retail RT_ICON {ordinal} does not match its group entry")
-        entries.append(struct.pack("<BBBBHHII", width, height, colors, flags, planes,
-                                   bits, size, offset))
-        images.append(image)
-        offset += size
-    return struct.pack("<HHH", 0, 1, count) + b"".join(entries) + b"".join(images)
-
-
-def cursor_container(retail: list[dict], name) -> bytes:
-    """The .cur RC splits back into the retail RT_CURSOR + RT_GROUP_CURSOR
-    `name`: each RT_CURSOR payload is its hotspot and then the image."""
-    group = _one(retail, RT_GROUP_CURSOR, name)
-    reserved, kind, count = struct.unpack_from("<HHH", group, 0)
-    if (reserved, kind) != (0, 2) or not count or len(group) != 6 + 14 * count:
-        raise ValueError(f"unexpected retail RT_GROUP_CURSOR directory {group.hex()}")
-    entries, images = [], []
-    offset = 6 + 16 * count
-    for index in range(count):
-        width, height, _planes, _bits, size, ordinal = struct.unpack_from(
-            "<HHHHIH", group, 6 + 14 * index)
-        payload = next((r["data"] for r in retail
-                        if r["type"] == RT_CURSOR and r["name"] == ordinal), None)
-        if payload is None or len(payload) != size:
-            raise ValueError(f"retail RT_CURSOR {ordinal} does not match its group entry")
-        x, y = struct.unpack_from("<HH", payload, 0)
-        image = payload[4:]
-        entries.append(struct.pack("<BBBBHHII", width & 0xFF, (height // 2) & 0xFF, 0, 0,
-                                   x, y, len(image), offset))
-        images.append(image)
-        offset += len(image)
-    return struct.pack("<HHH", 0, 2, count) + b"".join(entries) + b"".join(images)
-
-
-def bitmap_file(retail: list[dict], name) -> bytes:
-    """The .bmp whose file header RC strips from the retail RT_BITMAP `name`."""
-    dib = _one(retail, RT_BITMAP, name)
-    header, _w, _h, _planes, bits = struct.unpack_from("<IiiHH", dib, 0)
-    used = struct.unpack_from("<I", dib, 32)[0] if header >= 36 else 0
-    colors = used or (1 << bits if bits <= 8 else 0)
-    return (b"BM" + struct.pack("<IHHI", 14 + len(dib), 0, 0, 14 + header + 4 * colors)
-            + dib)
-
-
-def staged_files(script_text: str, retail: list[dict]) -> dict[str, bytes]:
-    """{file named by an ICON, CURSOR or BITMAP statement: its bytes rebuilt
-    from the retail resource of that type and name}."""
-    out = {}
-    for name, kind, path in _FILE_STATEMENT.findall(script_text):
-        key = int(name) if name.isdigit() else name.upper()
-        build = {"ICON": icon_container, "CURSOR": cursor_container,
-                 "BITMAP": bitmap_file}[kind]
-        out[path.replace("\\\\", "\\")] = build(retail, key)
-    return out
 
 
 def compare(ours: list[dict], retail: list[dict]) -> list[str]:
