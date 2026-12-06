@@ -19,9 +19,11 @@
 #include "CampaignEditor/ScenarioPropsGeneralPage.h"
 
 // Asks for a map file to open or save: the map filter's text, then its
-// extension after the last line break.
+// extension after the last line break. Not static: retail emits it first in the
+// object (0x42aa60), ahead of the page's constructor, where a called static
+// function would follow its first caller.
 VA(0x0042aa60, 0x262)
-static bool promptMapFileName(LPCTSTR name, BOOL bOpenFileDialog, DWORD flags, CString& fileName)
+bool promptMapFileName(LPCTSTR name, BOOL bOpenFileDialog, DWORD flags, CString& fileName)
 {
     CString filter;
     CString defaultExt;

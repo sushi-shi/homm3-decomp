@@ -18,8 +18,11 @@
 #include "CampaignEditor/MainFrame.h"
 #include "CampaignEditor/resource.h"
 
+// The four menu text helpers open the object in retail (0x426950..0x426bf6),
+// in definition order, so none is static: VC6 emits a called static function
+// behind its first caller (docs/reference/editor-link.md).
 VA(0x00426950, 0x78)
-static void setMainMenuText(CMenu* pMenu)
+void setMainMenuText(CMenu* pMenu)
 {
     unsigned int index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SMainMenuText::kFileStr);
@@ -28,7 +31,7 @@ static void setMainMenuText(CMenu* pMenu)
 }
 
 VA(0x004269d0, 0x166)
-static void setFileMenuText(CMenu* pMenu)
+void setFileMenuText(CMenu* pMenu)
 {
     unsigned int index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SFileMenuText::kNewStr);
@@ -44,7 +47,7 @@ static void setFileMenuText(CMenu* pMenu)
 }
 
 VA(0x00426b40, 0x56)
-static void setEditMenuText(CMenu* pMenu)
+void setEditMenuText(CMenu* pMenu)
 {
     unsigned int index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SEditMenuText::kCampaignPropertiesStr);
@@ -52,7 +55,7 @@ static void setEditMenuText(CMenu* pMenu)
 }
 
 VA(0x00426ba0, 0x56)
-static void setHelpMenuText(CMenu* pMenu)
+void setHelpMenuText(CMenu* pMenu)
 {
     unsigned int index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SHelpMenuText::kHelpTopicsStr);

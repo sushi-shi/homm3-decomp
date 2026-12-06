@@ -432,9 +432,11 @@ VA_COMPGEN(0x0041e7b0, 0x1e, SCALAR_DELETING_DTOR, TStartingBonusCreatureDlg)
 VA_COMPGEN(0x0041e7d0, 0x7f, IMPLICIT_DTOR, TStartingBonusCreatureDlg)
 
 // The creature list's order: by town (the neutrals last), then level, then
-// id.
+// id. Neither this nor addCreature is static: retail emits both in definition
+// order behind the creature dialog's destructor (0x41e850, 0x41e910), where
+// called static functions would follow OnInitDialog, their first caller.
 VA(0x0041e850, 0xb8)
-static bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
+bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
 {
     TCreatureTypeTraits lhsTraits = akCreatureTypeTraits[lhs];
     TCreatureTypeTraits rhsTraits = akCreatureTypeTraits[rhs];
@@ -449,7 +451,7 @@ static bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
 
 // Inserts a creature in the list's order, its item data the creature.
 VA(0x0041e910, 0x80)
-static void addCreature(CComboBox& combo, TCreatureType creature)
+void addCreature(CComboBox& combo, TCreatureType creature)
 {
     int index = combo.GetCount();
     while (index > 0 && isCreatureBefore(creature, TCreatureType(combo.GetItemData(index - 1))))
