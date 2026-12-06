@@ -2089,7 +2089,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         IsHost());
 
     notifyNoSaved = 0;
-    netPlayerHandler = 0;
+    receivedMaps = 0;
     chatWidget = NULL;
     nameList1 = NULL;
     nameList2 = NULL;
@@ -4136,7 +4136,7 @@ void TSingleSelectionWindow::setMapHeaders(
             UpdateGameVars();
         }
     }
-    netPlayerHandler = 1;
+    receivedMaps = 1;
 }
 
 VA(0x00583170, 0x40E)
@@ -4615,7 +4615,7 @@ MAC_ADDRESS(0x17c0ac, 0x7b4)  // anchor-callee OnGameTransmitInitMsg (0x589b20) 
 DC_LOC(4239, 179)
 int TSingleSelectionWindow::Update()
 {
-    if (netPlayerHandler == 0) {
+    if (receivedMaps == 0) {
         if (IsHost())
             return 1;
         smallFont->DrawBoundedString(
@@ -6463,7 +6463,7 @@ MAC_ADDRESS(0x17fff0, 0x7e0)
 DC_LOC(6443, 204)
 bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
 {
-    if (!netPlayerHandler) {
+    if (!receivedMaps) {
         switch (pNetMsg->m_subType) {
         case RS_GAME_TRANSMIT_INIT:
         case RS_CHAT_MSG:
@@ -6505,7 +6505,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
             pNewPlayerUpdateMan->requestMapHeaders(pNetMsg->m_dpidFrom);
         break;
     case RS_GAME_TRANSMIT_INIT: {
-        netPlayerHandler = 1;
+        receivedMaps = 1;
         if (GetThisPlayer() && GetThisPlayer()->m_playerPos == -1) {
             DestroyMsg(pNetMsg);
             RemoteCleanup();
@@ -6951,7 +6951,7 @@ MAC_ADDRESS(0x1824f4, 0xd0)
 DC_LOC(7094, 22)
 bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
 {
-    netPlayerHandler = true;
+    receivedMaps = true;
     currentMap = currentIndex = 0;
     receivingMaps = false;
     if (chatShowing)
@@ -7215,7 +7215,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
         OnBadVersionMsg(&badMsg);
         return false;
     }
-    netPlayerHandler = 0;
+    receivedMaps = 0;
     receivingMaps = 1;
     int count = msg->m_numMaps;
     loadMode = msg->m_netGame;
@@ -7234,7 +7234,7 @@ void TSingleSelectionWindow::onGameHeaderInfoInitMsgEx(CNetMsg* netMsg)
 {
     CRandomMapHeaderInfoInitMsg* msg =
         static_cast<CRandomMapHeaderInfoInitMsg*>(netMsg);
-    netPlayerHandler = 0;
+    receivedMaps = 0;
     receivingMaps = 1;
     int count = msg->m_numMaps;
     m_randomMapHeaders.clear();
@@ -7527,7 +7527,7 @@ MAC_ADDRESS(0x182f90, 0x140)
 DC_LOC(7417, 36)
 void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
 {
-    netPlayerHandler = 0;
+    receivedMaps = 0;
     receivingMaps = 1;
     if (chatShowing) {
         widget* chatBox = GetWidget(CHAT_TEXT_ID);

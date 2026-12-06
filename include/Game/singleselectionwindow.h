@@ -692,7 +692,7 @@ public:
     CNetPlayerHandler m_players;  // 0x1064
 
 private:
-    unsigned char netPlayerHandler;  // 0x1834 (DC receivedMaps)
+    unsigned char receivedMaps;  // 0x1834
 
     // Dreamcast receivedMaps is one byte before chatSlider; retail keeps them
     // at +0x1834 and +0x1838.
