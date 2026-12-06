@@ -4052,9 +4052,9 @@ type_random_map_generator::type_random_map_generator(
             if (akHeroTraits[hero].m_special)
                 m_disabledHeroes[hero] = 1;
             else if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
-                if (!akHeroTraits[hero].m_available[THeroTraits::eExpansionMaps])
+                if (!akHeroTraits[hero].m_availableInExpansion)
                     m_disabledHeroes[hero] = 1;
-            } else if (!akHeroTraits[hero].m_available[THeroTraits::eOriginalMaps])
+            } else if (!akHeroTraits[hero].m_availableInOriginal)
                 m_disabledHeroes[hero] = 1;
         }
         for (int zoneObjectType = 0; zoneObjectType < ADVENTURE_OBJECT_TRAIT_COUNT; ++zoneObjectType)

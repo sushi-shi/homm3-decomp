@@ -307,12 +307,15 @@ namespace {
 // spellings that supply the budget. gameVersions is default-constructed
 // (no native record of its initializer; bitset<3>(0) charges its 95-tuple
 // constructor and leaves the insert 54, 99.98%), and the class bound is
-// asserted (2 IL tuples, no code): without it the insert has 145 (96.02%,
-// insert expanded, pair called); a verify of the same bound (+11) also fits,
-// a two-term range verify (cb 864) flips the skill pairs (92.61%). Indexing
-// aHeroTraitsImp directly reaches the insert but recomputes the row (74.49%).
+// verified (+11 IL tuples, no code). With the named edition flags
+// (m_availableInOriginal/m_availableInExpansion) a plain assert of the bound
+// (+2) leaves the insert short (96.02%, insert expanded, pair called); it
+// sufficed only with the edition-indexed flag array, whose subscripts
+// charged the rest. A two-term range verify (cb 864) flips the skill pairs
+// (92.61%). Indexing aHeroTraitsImp directly reaches the insert but
+// recomputes the row (74.49%).
 // FLAGGED FOR CLEANUP (accepted for 100%): the default-constructed
-// gameVersions and the class-bound assert supply inline budget only.
+// gameVersions and the class-bound verify supply inline budget only.
 VA(0x0044a8b5, 0x3b0)
 void initializeTraitsTable()
 {
@@ -326,7 +329,7 @@ void initializeTraitsTable()
     for (THeroID heroID = THeroID(0); heroID < kNumHeroes; heroID = THeroID(heroID + 1)) {
         THero::TTraits& traits = aHeroTraitsImp[heroID];
         const THeroTraits& heroTraits = akHeroTraits[heroID];
-        assert(heroTraits.m_class < kNumHeroClasses);
+        HOMM3_RELEASE_VERIFY(heroTraits.m_class < kNumHeroClasses);
         traits.m_class = heroTraits.m_class;
         traits.m_prototype.setName(heroTraits.m_name);
         traits.m_prototype.setBiography(pBiographies->GetText(heroID));
@@ -358,10 +361,10 @@ void initializeTraitsTable()
             traits.m_prototype.setPrimarySkills(aPrimarySkill);
         }
         std::bitset<3> gameVersions;
-        gameVersions[GAME_VERSION_ROE] = heroTraits.m_available[THeroTraits::eOriginalMaps];
+        gameVersions[GAME_VERSION_ROE] = heroTraits.m_availableInOriginal;
         // The game's table has one expansion flag, for both later editions.
-        gameVersions[GAME_VERSION_AB] = heroTraits.m_available[THeroTraits::eExpansionMaps];
-        gameVersions[GAME_VERSION_SOD] = heroTraits.m_available[THeroTraits::eExpansionMaps];
+        gameVersions[GAME_VERSION_AB] = heroTraits.m_availableInExpansion;
+        gameVersions[GAME_VERSION_SOD] = heroTraits.m_availableInExpansion;
         traits.m_gameVersions = gameVersions;
         aHeroClassTraitsImp[heroTraits.m_class].m_heroes.insert(heroID);
     }

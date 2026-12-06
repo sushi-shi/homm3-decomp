@@ -100,7 +100,11 @@ measured each removal separately against the current source.
   default constructor alone leaves 145 (96.02%), the assert makes 149
   (cb 846, 99.98 -> 100%). A verify of the same bound (+11 tuples) also
   fits; a two-term range verify (cb 864) flips the skill pairs (92.61%).
-  Hero's other 132 rows unchanged. Flagged for cleanup.
+  Hero's other 132 rows unchanged. Flagged for cleanup. 2026-12-06 (lane
+  RL): the assert's budget held only with the edition-indexed
+  `m_available[]` subscripts; with the named flags restored for the
+  map-editor constructor the assert leaves 96.02%, so the bound is now
+  `HOMM3_RELEASE_VERIFY`d (100%).
 - `TCampaignBrief::AddBonusIcons` (campaignbrief.cpp, adopted 2026-12-05
   for 100%): `HOMM3_RELEASE_VERIFY` of the bonus frame and of the
   difficulty button at the top of the two widget loops, the receivers each
@@ -180,6 +184,16 @@ measured each removal separately against the current source.
   region count in its body and breaks on it (the pre-cleanup form). Retail
   loads the count into a register for the entry test; the for-condition
   spelling compares memory (99.26%). No native record: flagged for cleanup.
+
+- `TGameMap::_TImpl::_TImpl` new-map constructor (map editor 0x41f21d,
+  restored 2026-12-06 by lane RL for 100%): THeroTraits names its two
+  availability bytes `m_availableInOriginal`/`m_availableInExpansion` again
+  and the constructor selects one through a `bool THeroTraits::*` before the
+  loop (the pre-cleanup form). Retail computes setge + 0x38 once and tests
+  `[eax+ecx]`; the edition-indexed array measures 98.37%. The map-file
+  constructor keeps a hoisted edition bool (96.78%; the array gave 97.75%,
+  the member pointer 97.82% but is not adopted there for a partial gain).
+  No native evidence for the member pointer: flagged for cleanup.
 
 - `TMainFrame::OnCreate` (campaign editor 0x427290, restored 2026-12-06 by
   lane RL for 100%): the average width is read through
@@ -286,10 +300,10 @@ portrait pages keep their rectangles beside the client DC and release the
 DC before applying the portrait; no separate rectangle scope is needed.
 
 The map-editor constructor computes +0x38 plus the expansion test once at
-0x41f2dc..0x41f2e8 and indexes that edition byte at 0x41f2fe. THeroTraits
-now stores those two bytes directly in `m_available[kNumMapEditions]`. The constructor measures 98.37% with an edition enum;
-a bool local measured 95.08%. The map-file constructor improves from
-94.79% to 96.59%. The other editor and RMG consumers use the same record.
+0x41f2dc..0x41f2e8 and indexes that edition byte at 0x41f2fe. An
+edition-indexed `m_available[kNumMapEditions]` array measured 98.37% with an
+edition enum (a bool index 95.08%); the flagged member pointer over the two
+named bytes is exact and was restored (see the row above).
 
 The map editor writes hero customization flags directly to the bool stream
 operator (99.69%). Its victory writer uses the edition-specific scalar

@@ -1101,10 +1101,16 @@ void TGameMap::_TImpl::streamObject(streambuf* pStreamBuf, const TGameObject& ob
 
 // A new map: one or two layers of plain water, and every hero the edition
 // does not offer, or that only campaigns use, disabled.
-// Retail selects the edition once (setge) before walking the hero traits.
-// Failed probe: the two flags as named fields m_availableOriginal (+0x38) and
-// m_availableExpansion (+0x39) with no member pointer keep a per-hero branch
-// (a ternary on a hoisted bool 91.54%, a per-hero ternary local 84.93%).
+// Retail selects the edition's availability byte's record offset once
+// before the loop (setge plus the field offset 0x38) and tests that byte in
+// the loop. The pointer to the selected bool member reproduces that hoisted
+// offset but has no native evidence. Failed probes: without the member
+// pointer the named flags keep a per-hero branch (a ternary on a hoisted bool
+// 91.54%, a per-hero ternary local 84.93%); an edition-indexed bool array
+// m_available[2] (98.37%, an edition enum; a bool index 95.08%).
+// FLAGGED FOR CLEANUP (accepted for 100%): the member pointer selecting
+// m_availableInOriginal or m_availableInExpansion, restored for the exact
+// match; the array form above is the cleaner spelling.
 VA(0x0041f21d, 0x133)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer)
     : _m_pClient(pClient), _m_version(version), _m_size(size), _m_bTwoLayer(bTwoLayer)
@@ -1112,12 +1118,12 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
     assert(_m_pClient != NULL);
     assert((int)_m_size >= (int)0 && (int)_m_size < (int)s_kNumSizes);
     _m_aLayer.resize(_m_bTwoLayer ? 2 : 1, TLayer(_m_size));
-    THeroTraits::TMapEdition edition = _m_version >= GAME_VERSION_AB
-        ? THeroTraits::eExpansionMaps : THeroTraits::eOriginalMaps;
+    bool THeroTraits::* availableMember = _m_version >= GAME_VERSION_AB
+        ? &THeroTraits::m_availableInExpansion : &THeroTraits::m_availableInOriginal;
     for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
         const THeroTraits& traits = akHeroTraits[heroID];
         _m_pProperties->m_disabledHeroes[heroID] =
-            traits.m_special || !traits.m_available[edition];
+            traits.m_special || !(traits.*availableMember);
     }
 }
 
@@ -1141,9 +1147,11 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // expanded helper's local (95.46 -> 95.96). The team loop counter is signed
 // (retail jl). The edition is selected once before both hero loops, as in
 // the new-map constructor (retail's setge kept in the version parameter's
-// slot; 96.59 -> 97.75). Residual: retail keeps the availability array's
-// offset in that value (setge + 0x38), which the removed member pointer gave
-// (97.82). With a heavier root cost in the replay, retail also expands the
+// slot; 96.78%, against 96.61% for a per-hero version test). Residual:
+// retail keeps the availability flag's offset in that value (setge + 0x38),
+// which the new-map constructor's flagged member pointer gives here too
+// (97.82), not adopted for a partial gain; an edition-indexed flag array gave
+// 97.75. With a heavier root cost in the replay, retail also expands the
 // default TRumor's first string constructor (a _Tidy call), the team info's
 // and the loss holder's _TProperties get() splits. Failed probes: Loki's
 // in-place timed-event count
@@ -1307,14 +1315,14 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     }
     _m_pProperties->m_pVictoryCondition = _reconstructVictoryCondition(header.m_vcData);
     _m_pProperties->m_pLossCondition = _reconstructLossCondition(header.m_lcData);
-    THeroTraits::TMapEdition edition = _m_version >= GAME_VERSION_AB
-        ? THeroTraits::eExpansionMaps : THeroTraits::eOriginalMaps;
+    bool expansion = _m_version >= GAME_VERSION_AB;
     if (fileVersion >= 18) {
         bitset<kNumHeroes> heroesOnMap = getHeroesOnMap();
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (!header.m_availableHeroes[heroID]
-                    || !akHeroTraits[heroID].m_available[edition]
+                    || !(expansion ? akHeroTraits[heroID].m_availableInExpansion
+                                   : akHeroTraits[heroID].m_availableInOriginal)
                     || (fileVersion < 20 && akHeroTraits[heroID].m_special)))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
@@ -1323,7 +1331,8 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (akHeroTraits[heroID].m_special
-                    || !akHeroTraits[heroID].m_available[edition]))
+                    || !(expansion ? akHeroTraits[heroID].m_availableInExpansion
+                                   : akHeroTraits[heroID].m_availableInOriginal)))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
     }
@@ -1770,7 +1779,7 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
     if (oldVersion == GAME_VERSION_ROE && newVersion == GAME_VERSION_AB) {
         bitset<kNumHeroes>& disabledHeroes = _m_pProperties->m_disabledHeroes;
         for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
-            if (!akHeroTraits[heroID].m_available[THeroTraits::eOriginalMaps]
+            if (!akHeroTraits[heroID].m_availableInOriginal
                 && !akHeroTraits[heroID].m_special)
                 disabledHeroes.set(heroID, false);
         }
@@ -1797,7 +1806,7 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
     heroMoved:
         bitset<kNumHeroes>& disabledHeroes = _m_pProperties->m_disabledHeroes;
         for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
-            if (!akHeroTraits[heroID].m_available[THeroTraits::eExpansionMaps])
+            if (!akHeroTraits[heroID].m_availableInExpansion)
                 disabledHeroes.set(heroID, true);
         }
     }

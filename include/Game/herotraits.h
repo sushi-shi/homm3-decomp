@@ -48,12 +48,6 @@ enum TRace {
 // four-byte slot at +0x3c remains unresolved.
 struct THeroTraits {
 public:
-    enum TMapEdition {
-        eOriginalMaps,
-        eExpansionMaps,
-        kNumMapEditions
-    };
-
     TSex m_sex;  // +0x00 (DC TSex m_sex)
     TRace m_race;  // +0x04 (DC TRace m_race)
     THeroClass m_class;  // +0x08 (DC m_class)
@@ -72,12 +66,13 @@ public:
     // independently names the same +0x30 member m_small_portrait_name.
     const char* m_small_portrait_name;  // +0x30 image name for locator portraits
     const char* m_large_portrait_name;  // +0x34 image name for WIDGET_SET_IMAGE
-    // Map editor 0x41f2dc selects byte +0x38 or +0x39 by map edition.
-    // RMG 0x537b10 also reads +0x3a to exclude special heroes.
+    // Complete's RMG and map editor read three independent byte flags
+    // (RMG 0x537b10 also reads +0x3a to exclude special heroes).
     // The older Dreamcast record stores an unsigned attributes word at +0x38.
-    bool m_available[kNumMapEditions]; // +0x38
-    bool m_special;                   // +0x3a
-    unsigned int m_pad3c;             // +0x3c retail-only field
+    bool m_availableInOriginal;   // +0x38
+    bool m_availableInExpansion;  // +0x39
+    bool m_special;               // +0x3a
+    unsigned int m_pad3c;         // +0x3c retail-only field
     // The hero's default name, Dreamcast m_name (+0x3c there; retail's
     // four-byte insertion above moves it). hero::getBiography strcmp's the
     // live hero name against this pointer, and InitializeHeroTraitsTable
