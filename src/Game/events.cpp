@@ -6074,7 +6074,7 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
 
     *iFromWho = pCombatInitMsg->m_netmsg.m_from;
     point = pCombatInitMsg->m_point;
-    int hasLeftHero = pCombatInitMsg->m_leftHero;
+    int bLeftHero = pCombatInitMsg->m_leftHero;
     int hasRightTown = pCombatInitMsg->m_rightTown;
     int hasRightHero = pCombatInitMsg->m_rightHero;
     *iSeed = pCombatInitMsg->m_seed;
@@ -6105,7 +6105,7 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
     iCombatControlNetPos[0] = *iFromWho;
     iCombatControlNetPos[1] = gpGame->GetLocalPlayerGamePos();
 
-    if (hasLeftHero) {
+    if (bLeftHero) {
         hero* newHero = new hero;
         *leftHero = newHero;
         *newHero = pCombatInitMsg->m_leftHeroData;

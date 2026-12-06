@@ -8759,14 +8759,14 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
 
             file.Open(fileName, modeRead);
             unsigned long newSize = file.GetLength();
-            unsigned char* newValue = new unsigned char[newSize];
-            file.Read(newValue, newSize);
+            unsigned char* pNew = new unsigned char[newSize];
+            file.Read(pNew, newSize);
             file.Close();
 
-            CDiffMaker diffMaker(old, oldSize, newValue, newSize);
+            CDiffMaker diffMaker(old, oldSize, pNew, newSize);
             CDiffFile* diff = diffMaker.MakeDiff(diffSize);
             delete[] old;
-            delete[] newValue;
+            delete[] pNew;
 
             const char* diffFilename = DATA_COMPGEN(
                 0x00677fa0, xferDiffFilename, "data\\diff.dat");
@@ -8829,17 +8829,17 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
 
     CGameTransferSmack smack;
     CGameTransferDlg dlg(1);
-    CGameTransferSmack* transferSmack;
+    CGameTransferSmack* pSmack;
     if (inGame) {
         smack.Setup(622, 403, 1, 1);
         smack.SaveScreen();
-        transferSmack = &smack;
+        pSmack = &smack;
     } else {
         dlg.Setup(DATA_COMPGEN(0x00691210,
                               adventureRolloverEmptyText, ""),
                   medFont);
         dlg.Open(0, true);
-        transferSmack = &dlg.smack;
+        pSmack = &dlg.smack;
     }
 
     bool useGuaranteed = false;
@@ -8850,7 +8850,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
         useGuaranteed = true;
     }
 
-    transferSmack->Start();
+    pSmack->Start();
     while (!done) {
         current = data;
         bytesLeft = fileSize;
@@ -8863,7 +8863,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 gameTransmitMainMsg->m_blockSize = GAME_TRANSMIT_PAYLOAD_SIZE;
             else
                 gameTransmitMainMsg->m_blockSize = bytesLeft;
-            transferSmack->SetPercentage(static_cast<float>(curBlock)
+            pSmack->SetPercentage(static_cast<float>(curBlock)
                                   / static_cast<float>(totalBlocks));
 
             gameTransmitMainMsg->m_blockNbr = curBlock;
@@ -8956,10 +8956,10 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
             dataTimeOutStart = GameTime::Get();
             switch (pConfirmMsg->m_subType) {
             case RS_GAME_TRANSMIT_REQ: {
-                CGameTransmitReqMsg* receivedMsg =
+                CGameTransmitReqMsg* pMsg =
                     static_cast<CGameTransmitReqMsg*>(pConfirmMsg);
-                gameTransmitMainMsg->m_blockNbr = receivedMsg->m_blockNbr;
-                current = data + receivedMsg->m_blockNbr
+                gameTransmitMainMsg->m_blockNbr = pMsg->m_blockNbr;
+                current = data + pMsg->m_blockNbr
                     * GAME_TRANSMIT_PAYLOAD_SIZE;
                 unsigned char* end = data + fileSize;
                 bytesLeft = end - current;
@@ -8998,7 +8998,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                                 0x00677ed4, xferConfirmLog,
                                 "Received game transmit end verification from [%d]"),
                             pConfirmMsg->m_dpidFrom);
-                transferSmack->SetPercentage(1.0f);
+                pSmack->SetPercentage(1.0f);
                 done = 1;
                 if (iToWho == NET_MESSAGE_RECIPIENT_ALL) {
                     playerDone[pConfirmMsg->m_from] = 1;
@@ -9013,8 +9013,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 break;
 
             case RS_CHAT_MSG: {
-                CChatMsg* receivedMsg = static_cast<CChatMsg*>(pConfirmMsg);
-                ReceiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
+                CChatMsg* pMsg = static_cast<CChatMsg*>(pConfirmMsg);
+                ReceiveChat(pMsg->m_sMsg, pMsg->m_from);
                 if (inGame) {
                     gpAdvManager->CompleteDraw(false);
                     gpAdvManager->UpdateScreen(0, 0);
@@ -9025,9 +9025,9 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
         }
     }
 
-    transferSmack->Stop();
+    pSmack->Stop();
     if (inGame)
-        transferSmack->RestoreScreen();
+        pSmack->RestoreScreen();
     else
         dlg.Close(1);
     delete[] data;
