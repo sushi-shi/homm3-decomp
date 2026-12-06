@@ -1122,6 +1122,13 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // named heroes reference hoists above the generated-hero test (95.72%).
 // Re-reading the player as getPlayer(pBonusOptions->getPlayer()) after
 // setPlayer is byte-identical to getPlayer(firstPlayer).
+// The register residue starts at that re-read: our getPlayer result lands
+// in EAX and is copied to EDX for the join, where retail computes it in
+// EDX; from there to the hero test we are one scratch step ahead (retail
+// loads pPlayer for getBGenerateHeroAtMainTown into EAX, then the find
+// receiver into ECX). One hero local declared before the -3 test (96.47),
+// getHero() in place of the local (96.45) and a local copy of pPlayer
+// (identical) do not move it.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
