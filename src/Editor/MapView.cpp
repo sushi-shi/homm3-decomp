@@ -273,9 +273,12 @@ CRect getWindowRect(const CWnd* pWnd)
 
 }  // namespace
 
-DATA(0x005a1eb8) TZoom TMapView::_s_zoom;
-DATA(0x005a1ebc) bool TMapView::_s_bViewGrid;
-DATA(0x005a1ebd) bool TMapView::_s_bViewPassability;
+// Initialized explicitly: retail's .bss lists the three after the object's
+// other uninitialized data, in definition order, as it does explicit zeros
+// (docs/vc6/data-layout.md).
+DATA(0x005a1eb8) TZoom TMapView::_s_zoom = eZoom100;
+DATA(0x005a1ebc) bool TMapView::_s_bViewGrid = false;
+DATA(0x005a1ebd) bool TMapView::_s_bViewPassability = false;
 
 VA(0x0048048f, 0x35)
 IMPLEMENT_DYNCREATE(TMapView, CView)

@@ -868,7 +868,9 @@ BEGIN_MESSAGE_MAP(TMapDoc, CDocument)
     ON_COMMAND(ID_TOOLS_REPAINT_MAP, OnToolsRepaintMap)
 END_MESSAGE_MAP()
 
-DATA(0x0059fea8) unsigned int TMapDoc::_s_autosaveInterval;
+// Initialized explicitly: retail's .bss holds it behind the object's other
+// uninitialized data, where explicit zeros go (docs/vc6/data-layout.md).
+DATA(0x0059fea8) unsigned int TMapDoc::_s_autosaveInterval = 0;
 DATA(0x0058b910) unsigned int TMapDoc::_s_specialTileFrequency = 4;
 
 VA(0x0045edc7, 0x2f)
