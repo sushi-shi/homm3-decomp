@@ -2668,7 +2668,7 @@ void TGameMap::_TImpl::importText(istream* pIStream)
         throw TImportTextFailure();
     unsigned int numLayers = isTwoLayer() ? 2 : 1;
     for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
-        TLayer& layer = _m_aLayer[layerNum];
+        const TLayer& layer = getLayer(layerNum);
         for (TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); iter++) {
             const TGameObject& obj = layer.getObject(*iter);
             if (obj.hasText()) {
@@ -4057,11 +4057,11 @@ VA(0x00429854, 0x112)
 const TNonRandomHero* TGameMap::_TImpl::_findPlayersNonRandomHero(TPlayer player) const
 {
     assert(player >= 0 && player < kNumPlayers);
-    unsigned int numLayers = _m_bTwoLayer ? 2 : 1;
+    unsigned int numLayers = isTwoLayer() ? 2 : 1;
     for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
-        const TLayer* pLayer = getPLayer(layerNum);
-        for (TLayer::TObjectIDIter iter = pLayer->objectIDBegin(); iter != pLayer->objectIDEnd(); ++iter) {
-            const TPlayableObject* pPlayable = dynamic_cast<const TPlayableObject*>(pLayer->getPObject(*iter));
+        const TLayer& layer = getLayer(layerNum);
+        for (TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
+            const TPlayableObject* pPlayable = dynamic_cast<const TPlayableObject*>(layer.getPObject(*iter));
             if (pPlayable != NULL && pPlayable->getOwner() == player) {
                 const TNonRandomHero* pHero = dynamic_cast<const TNonRandomHero*>(pPlayable);
                 if (pHero != NULL)
