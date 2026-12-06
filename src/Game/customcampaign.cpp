@@ -2888,6 +2888,8 @@ void SCampaign::completeCurrentMap(
 // membership call. Pointer/reference results, signed/unsigned indices and
 // marker constness do not remove it. Mac 0x98a0c/0x98a14 identifies the vector
 // lookup, but supplies no independent game helper beyond that operation.
+// 2026-12-06: exact once getStartOptionCount reads m_options itself
+// (customcampaign.h); the SIB orders above followed that getter level.
 // 2026-12-05 flat: a named pooled[rest] reference or the accessor passed
 // directly in the artifact loop, and the collector's slot declared first or
 // initialized at its declaration; hoisting pooledArtifacts out of the loop

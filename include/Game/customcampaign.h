@@ -454,16 +454,18 @@ public:
     virtual bool canUseCrossoverPool(const TCampaignBrief::ScenarioStruct* scenario, int value) const;
 };
 
-// Scenario count query expanded at Mac 0x650dc/0x65318 and 0x95ee4.
-// Keep the owned-pointer accessor inside this query. Its header body serves
-// briefing and campaign callers; name and inline placement are inferred.
+// Scenario count and player queries, expanded at Mac 0x650dc/0x65318 and
+// 0x95ee4. Their header bodies serve briefing and campaign callers; names
+// and inline placement are inferred. Both read m_options themselves: through
+// getStartOptions() the extra inline level moves the scenario pointer one
+// register along (regalloc.md 3a-1) in Select (retail EAX),
+// UpdateAllyEnemyFlags (retail ECX) and pruneCrossoverHeroes, all three
+// exact with the direct member.
 inline int TCampaignBrief::ScenarioStruct::getStartOptionCount() const
 {
-    return getStartOptions()->getCount();
+    return m_options->getCount();
 }
 
-// Reads m_options itself: one getter level deeper, UpdateAllyEnemyFlags'
-// scenario pointer moves from retail's ECX to EDX (regalloc.md 3a-1).
 inline int TCampaignBrief::ScenarioStruct::getStartOptionPlayer(int choice) const
 {
     return m_options->getPlayer(choice);
