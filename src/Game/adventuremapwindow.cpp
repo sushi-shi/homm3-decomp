@@ -874,7 +874,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
         for (i = 0; i < NUM_HERO_BUTTONS; i++) {
             int heroId = player->heroes[topHero + i];
             if (heroId != -1 && !gbAllBlack
-                && heroId == player->m_currHeroId) {
+                && heroId == player->currHero) {
                 m_heroLocators[i]->set_visible(true);
                 m_heroLocators[i]->SetImage("hpsyyy.pcx");
                 m_heroLocators[i]->Draw();
@@ -950,9 +950,9 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     playerData* player = gpGame->GetLocalPlayer();
 
     if (which < 0) {
-        if (player->m_currHeroId != -1) {
+        if (player->currHero != -1) {
             for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
-                if (player->m_currHeroId == player->heroes[topHero + slot]) {
+                if (player->currHero == player->heroes[topHero + slot]) {
                     which = slot;
                     break;
                 }
@@ -987,14 +987,14 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
 
     m_heroLocators[which]->set_visible(
         heroId != -1 && !gbAllBlack
-        && heroId == player->m_currHeroId);
+        && heroId == player->currHero);
 
     if (drawWinSect) {
         DrawWindow(false, HERO_0_ID + which, HERO_0_ID + which);
         DrawWindow(false, HERO_MOVEMENT_0_ID + which, HERO_MOVEMENT_0_ID + which);
         DrawWindow(false, HERO_MANA_0_ID + which, HERO_MANA_0_ID + which);
         if (heroId != -1 && !gbAllBlack
-            && heroId == player->m_currHeroId) {
+            && heroId == player->currHero) {
             m_heroLocators[which]->SetImage("hpsyyy.pcx");
             m_heroLocators[which]->set_visible(true);
             m_heroLocators[which]->Draw();
@@ -1063,7 +1063,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
     for (i = 0; i < NUM_HERO_BUTTONS; i++) {
         int heroId = player->heroes[topHero + i];
         if (heroId != -1 && !gbAllBlack
-            && heroId == player->m_currHeroId) {
+            && heroId == player->currHero) {
             m_heroLocators[i]->set_visible(true);
             m_heroLocators[i]->SetImage("hpsyyy.pcx");
             m_heroLocators[i]->Draw();

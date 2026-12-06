@@ -826,9 +826,9 @@ public:
     // +0x01. Signed: FindHero/NextHero both `movsx` it and gate on
     // `test/jle`.
     signed char numHeroes;
-    // +0x04. DC spells it `currHero` (a char at DC 2); retail widened
-    // it to a dword - NextHero compares the full register against -1.
-    int m_currHeroId;  // +0x04 (Deactivate stores -1)
+    // +0x04. A char at DC 2; retail widened it to a dword - NextHero
+    // compares the full register against -1.
+    int currHero;  // +0x04 (Deactivate stores -1)
     // +0x08. Extent from the DC repack (DC heroes 4..36 == 32 B) and
     // then PROVEN from retail: playerData::Init (0x4b9e20) fills it
     // with `lea edi,[this+8] / mov ecx,8 / rep stosd` of -1.
@@ -1638,7 +1638,7 @@ public:
     DC_LOC(992, 1)
     int GetCurrHeroId()
     {
-        return gpCurPlayer->m_currHeroId;
+        return gpCurPlayer->currHero;
     }
 
     VA(0x0042ba30, 0x24)  // hd-crossbuild + exact body/callers x5

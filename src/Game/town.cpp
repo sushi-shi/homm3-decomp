@@ -761,8 +761,8 @@ void town::SwapHeroes()
     --gpCurPlayer->numHeroes;
     gpCurPlayer->heroes[gpCurPlayer->numHeroes] = eHeroNone;
 
-    if (gpCurPlayer->m_currHeroId == visitingHero->id) {
-        gpCurPlayer->m_currHeroId = -1;
+    if (gpCurPlayer->currHero == visitingHero->id) {
+        gpCurPlayer->currHero = -1;
         if (giCurPlayer == visitingHero->playerOwner) {
             gpAdvManager->cursorVisible = 0;
             gpAdvManager->bCurHeroMobile = 0;

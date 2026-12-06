@@ -1005,7 +1005,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     trigger_point.x = -1;
     // DC 1262..1265 and Mac 0x82cc..0x82fc test the acting player's hero id
     // before GetCurrHero repeats its own -1 guard.
-    if (gpCurPlayer->m_currHeroId == -1)
+    if (gpCurPlayer->currHero == -1)
         curr = NULL;
     else
         curr = gpGame->GetCurrHero();
@@ -1143,13 +1143,13 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
 
     case ADV_COMMAND_VIEW_HERO: {
         playerData* localPlayer = gpGame->GetLocalPlayer();
-        if (localPlayer && localPlayer->m_currHeroId != -1) {
-            hero* currHero = gpGame->GetHero(localPlayer->m_currHeroId);
+        if (localPlayer && localPlayer->currHero != -1) {
+            hero* currHero = gpGame->GetHero(localPlayer->currHero);
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             if (gbLowMemory)
                 SetEnvironmentOrigin(type_point(-1, -1, 0), 1);
             TrimLoopingSounds(0);
-            HeroView(localPlayer->m_currHeroId, 0, 0, 0);
+            HeroView(localPlayer->currHero, 0, 0, 0);
             if (gbLowMemory)
                 SetEnvironmentOrigin(get_map_center(), 1);
             if (gbRemoteOn && pDPlay) {
@@ -1347,8 +1347,8 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     playerData* player = gpGame->GetLocalPlayer();
     bool waitingPlayer = !gpCurPlayer->IsLocalHuman();
     hero* currHero;
-    if (player->m_currHeroId != -1)
-        currHero = gpGame->GetHero(player->m_currHeroId);
+    if (player->currHero != -1)
+        currHero = gpGame->GetHero(player->currHero);
     else
         currHero = NULL;
 
@@ -1361,7 +1361,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
         if (!bCurHeroMobile) {
             HideRoute(1, 0, 1);
-            SetHeroContext(player->m_currHeroId, 0, false, true);
+            SetHeroContext(player->currHero, 0, false, true);
         }
 
         type_point heroPoint = currHero->get_location();
@@ -1528,7 +1528,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             DoAdvCommand(trigger_point);
             break;
         }
-        if (player->m_currHeroId == -1)
+        if (player->currHero == -1)
             break;
         if (bCurHeroMobile) {
             advCommand = ADV_COMMAND_VIEW_HERO;
@@ -1537,7 +1537,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         }
         if (!waitingPlayer)
             HideRoute(1, 0, 1);
-        SetHeroContext(player->m_currHeroId, 0, waitingPlayer, true);
+        SetHeroContext(player->currHero, 0, waitingPlayer, true);
         break;
 
     default:
@@ -1613,7 +1613,7 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
             heroSlot = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
         int heroId = thisPlayer->heroes[advWindow->topHero + heroSlot];
         if (heroSlot < thisPlayer->numHeroes) {
-            if (heroId == thisPlayer->m_currHeroId) {
+            if (heroId == thisPlayer->currHero) {
                 advCommand = ADV_COMMAND_VIEW_HERO;
                 DoAdvCommand(trigger_point);
             } else {
@@ -1700,14 +1700,14 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case TAdventureMapWindow::SLEEP_ID: {
-        hero* curr_hero = gpGame->GetHero(player->m_currHeroId);
+        hero* curr_hero = gpGame->GetHero(player->currHero);
         if (curr_hero) {
             curr_hero->IsSleeping = !curr_hero->IsSleeping;
             if (curr_hero->IsSleeping) {
                 if (!waitingPlayer)
                     HideRoute(1, 0, 1);
                 SetHeroContext(player->NextHero(), 0, waitingPlayer, true);
-                curr_hero = gpGame->GetHero(player->m_currHeroId);
+                curr_hero = gpGame->GetHero(player->currHero);
             }
             advWindow->SetSleepImage(curr_hero->IsSleeping);
             CheckDimNextHeroBut();
@@ -1992,8 +1992,8 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     hero* curr = NULL;
     int heroMobile = 0;
     playerData* thisPlayer = gpGame->GetLocalPlayer();
-    if (thisPlayer->m_currHeroId != -1) {
-        curr = gpGame->GetHero(thisPlayer->m_currHeroId);
+    if (thisPlayer->currHero != -1) {
+        curr = gpGame->GetHero(thisPlayer->currHero);
         heroMobile = curr->IsMobile();
     }
     if (curr && curr->mapZ == last_map_hover.z) {
@@ -2026,7 +2026,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     int clickedIndex = currCell->extraInfo;
 
     if (clickedType == HERO) {
-        if (clickedIndex == gpGame->GetLocalPlayer()->m_currHeroId) {
+        if (clickedIndex == gpGame->GetLocalPlayer()->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
             return;
@@ -2079,7 +2079,7 @@ void advManager::ProcessMapSelect2(const message& msg, type_point& trigger_point
     int type = currCell->type;
     int tempId = currCell->extraInfo;
     if (type == HERO) {
-        if (tempId == gpGame->GetLocalPlayer()->m_currHeroId) {
+        if (tempId == gpGame->GetLocalPlayer()->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
         } else if (localPlayer == gpGame->GetHero(tempId)->playerOwner) {
@@ -2477,8 +2477,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     thisPlayer = gpGame->GetLocalPlayerGamePos();
     player = gpGame->GetLocalPlayer();
     playerBit = 1 << thisPlayer;
-    if (player->m_currHeroId != -1) {
-        currHero = gpGame->GetHero(player->m_currHeroId);
+    if (player->currHero != -1) {
+        currHero = gpGame->GetHero(player->currHero);
     } else {
         currHero = NULL;
     }
@@ -3526,8 +3526,8 @@ int advManager::ProcessWaitingHover(int mouseX, int mouseY)
         playerData* thisPlayer = gpGame->GetLocalPlayer();
         if (last_map_hover.is_valid()
             && (GetMapExtra(last_map_hover) & thisPlayerBit)
-            && (thisPlayer->m_currHeroId == -1
-                || gpGame->GetHero(thisPlayer->m_currHeroId)->mapZ
+            && (thisPlayer->currHero == -1
+                || gpGame->GetHero(thisPlayer->currHero)->mapZ
                     == map_origin.z)) {
             NewmapCell* currCell = GetCell(get_mouse_map_point());
 
@@ -3553,7 +3553,7 @@ int advManager::ProcessWaitingHover(int mouseX, int mouseY)
                     && hero->playerOwner == giCurPlayer) {
                     gpMouseManager->SetPointer(
                         ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
-                    advCommand = thisPlayer->m_currHeroId == -1
+                    advCommand = thisPlayer->currHero == -1
                         ? ADV_COMMAND_SELECT_HERO
                         : ADV_COMMAND_VIEW_HERO;
                     return 1;
@@ -3648,7 +3648,7 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 // reset, both clear_path+SetPointer exits and the off-map frame/scroll tail
 // in place; the former beginMapHover/clearRejectedHoverPath/
 // processOutsideMapHover helpers had no native counterpart and are gone.
-// DC 4595/4601 read gpCurPlayer->currHeroId directly (no GetCurrHeroId),
+// DC 4595/4601 read gpCurPlayer->currHero directly (no GetCurrHeroId),
 // 4696/4708 test the hero's boat flag in two separate guards (no inBoat
 // local), and 4771 tests !OnSameTeam first in the HERO cursor arm.
 // DC 4618 tests HERO and the hero's owner in one condition. DC has a single
@@ -3684,15 +3684,15 @@ int advManager::ProcessHover(int mouseX, int mouseY)
             NewmapCell* currCell = GetCell(last_map_hover);
             SetRolloverText(currCell, rx, ry);
 
-            if (gpCurPlayer->m_currHeroId != -1
-                && gpGame->GetHero(gpCurPlayer->m_currHeroId)->mapZ
+            if (gpCurPlayer->currHero != -1
+                && gpGame->GetHero(gpCurPlayer->currHero)->mapZ
                    != last_map_hover.z) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
             }
 
             town* cTown;
-            if (gpCurPlayer->m_currHeroId == -1) {
+            if (gpCurPlayer->currHero == -1) {
                 if (currCell->type == TOWN) {
                     cTown = gpGame->GetTown(
                         currCell->get_trigger_cell()->get_map_extraInfo());
@@ -5500,7 +5500,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     // function scope; 7046..7049 read the four widget fields separately.
     int current_hero_x = -1;
     int current_hero_y = -1;
-    const hero* current_hero = gpGame->GetHero(player->m_currHeroId);
+    const hero* current_hero = gpGame->GetHero(player->currHero);
     if (current_hero && current_hero->mapZ == origin.z) {
         current_hero_x = current_hero->mapX;
         current_hero_y = current_hero->mapY;
@@ -5993,8 +5993,8 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
     playerId = gpGame->GetLocalPlayerGamePos();
     playerBit = 1 << playerId;
     // DC7552/7554 and Mac1465c retain this caller guard before GetHero.
-    if (player->m_currHeroId != -1) {
-        currHero = gpGame->GetHero(player->m_currHeroId);
+    if (player->currHero != -1) {
+        currHero = gpGame->GetHero(player->currHero);
     } else {
         currHero = NULL;
     }
@@ -7446,7 +7446,7 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
 
     TQuickCreatureWindow* infowin;
     bool showDetails = false;
-    hero* const currHero = gpGame->GetHero(player->m_currHeroId);
+    hero* const currHero = gpGame->GetHero(player->currHero);
     if (currHero) {
         // The cell position is a temporary argument: Dreamcast records the
         // type_point constructor and this call in one row (advmgr.cpp:9301)
@@ -7557,9 +7557,9 @@ void advManager::DeactivateCurrHero(bool waitingPlayer)
 {
     DemobilizeCurrHero(waitingPlayer, false);
     if (waitingPlayer)
-        gpGame->GetLocalPlayer()->m_currHeroId = -1;
+        gpGame->GetLocalPlayer()->currHero = -1;
     else
-        gpCurPlayer->m_currHeroId = -1;
+        gpCurPlayer->currHero = -1;
 }
 
 VA(0x004175e0, 0x9D)
@@ -7575,7 +7575,7 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
     else if (bCurHeroMobile)
         return;
 
-    if (player->m_currHeroId == -1) {
+    if (player->currHero == -1) {
         int hID = player->NextHero();
         int tID = player->NextTown();
 
@@ -7584,7 +7584,7 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
         else if (tID != -1)
             SetTownContext(tID, waitingPlayer, draw_changes);
     } else {
-        SetHeroContext(player->m_currHeroId, bInMove, waitingPlayer,
+        SetHeroContext(player->currHero, bInMove, waitingPlayer,
                        draw_changes);
     }
 }
@@ -7714,11 +7714,11 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     else
         bCurHeroMobile = 1;
 
-    player->m_currHeroId = heroId;
+    player->currHero = heroId;
 
     // DC 9570 reloads the selected player's current hero id after storing
     // it, then passes that member to GetHero.
-    hero* curr = gpGame->GetHero(player->m_currHeroId);
+    hero* curr = gpGame->GetHero(player->currHero);
     NewmapCell* cell = GetCell(curr->get_location());
 
     if (!waitingPlayer) {

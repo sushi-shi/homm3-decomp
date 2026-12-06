@@ -3706,7 +3706,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
             current_hero->currMobility = 0;
     } else {
         gpAdvManager->DoAIEvent(eventCell, current_hero, triggerPoint);
-        if (gpCurPlayer->m_currHeroId == -1)
+        if (gpCurPlayer->currHero == -1)
             return false;
         if (eventCell->get_map_object() == HUT_OF_MAGI
             && eventCell->cell_is_trigger())

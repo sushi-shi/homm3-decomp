@@ -1005,7 +1005,7 @@ DC_LOC(1283, 38)
 void playerData::Init()
 {
     numHeroes = 0;
-    m_currHeroId = -1;
+    currHero = -1;
     currTown = 0;
     shipyards.clear();
 
@@ -1087,8 +1087,8 @@ bool playerData::add_garrison_hero(town* our_town)
         heroes[i] = heroes[i + 1];
     heroes[numHeroes - 1] = eHeroNone;
 
-    if (m_currHeroId == ourHero->id) {
-        m_currHeroId = -1;
+    if (currHero == ourHero->id) {
+        currHero = -1;
         if (giCurPlayer == ourHero->playerOwner) {
             gpAdvManager->cursorVisible = 0;
             gpAdvManager->bCurHeroMobile = 0;
@@ -1201,7 +1201,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     numHeroes = char_buffer;
 
-    m_currHeroId = loadHeroId(infile, saveVersion);
+    currHero = loadHeroId(infile, saveVersion);
 
     int i;
     for (i = 0; i < playerData::HERO_SLOT_COUNT; i++) {
@@ -1311,7 +1311,7 @@ int playerData::save(TAbstractFile* outfile)
     count = writeScalar(outfile, char_buffer);
     if (count < sizeof(char))
         return -1;
-    char_buffer = static_cast<char>(m_currHeroId);
+    char_buffer = static_cast<char>(currHero);
     count = writeScalar(outfile, char_buffer);
     if (count < sizeof(char))
         return -1;
@@ -1543,7 +1543,7 @@ MAC_ADDRESS(0x0cd64c, 0x128)
 DC_LOC(1802, 26)
 int playerData::NextHero()
 {
-    int cur = FindHero(m_currHeroId);
+    int cur = FindHero(currHero);
 
     for (int i = cur + 1; i < numHeroes; i++) {
         hero* h = gpGame->GetHero(heroes[i]);
@@ -3716,7 +3716,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         player[playerIndex].numTowns = 0;
         player[playerIndex].currTown = -1;
         player[playerIndex].numHeroes = 0;
-        player[playerIndex].m_currHeroId = -1;
+        player[playerIndex].currHero = -1;
     }
 
     clear_event_records();

@@ -771,7 +771,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
         return selectedHero;
     *is_last_hero = 0;
     gpAdvManager->DemobilizeCurrHero(false, true);
-    player->m_currHeroId = -1;
+    player->currHero = -1;
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
         for (short townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             short townId = player->towns[townIndex];

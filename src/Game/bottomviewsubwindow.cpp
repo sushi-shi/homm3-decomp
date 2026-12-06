@@ -368,7 +368,7 @@ TBottomViewMessage::~TBottomViewMessage()
 
 // THE ACTING HERO COMES FROM game::GetCurrHero; dc line 229 calls it by
 // name. See the note on TBottomViewTown below for why that accessor is
-// not GetHero applied to gpCurrentPlayer->currHeroId.
+// not GetHero applied to gpCurrentPlayer->currHero.
 VA(0x00451ab0, 0x68A)
 DC_ADDRESS(0x0558a8, 0x54c)
 MAC_ADDRESS(0x05fdd4, 0x9b4)  // anchor-vtable 0x63bb2c + advManager::UpdBottomViewHero

@@ -1779,8 +1779,8 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         player->heroes[player->numHeroes - 1] = eHeroNone;
         player->numHeroes--;
     }
-    if (player->m_currHeroId == id) {
-        player->m_currHeroId = -1;
+    if (player->currHero == id) {
+        player->currHero = -1;
         if (giCurPlayer == playerOwner)
             gpAdvManager->cursorVisible = 0;
         if (oldOwner == giCurPlayer)
@@ -4343,7 +4343,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     SetWinText(heroWin, g_heroScreenWinText);
 
     if (gpCurPlayer->IsLocalHuman()
-        && gpCurPlayer->m_currHeroId == g_currentHero->id) {
+        && gpCurPlayer->currHero == g_currentHero->id) {
         type_point position = g_currentHero->get_location();
         NewmapCell* cell = gpAdvManager->GetCell(position);
         if (cell->type != HERO || !cell->is_trigger)

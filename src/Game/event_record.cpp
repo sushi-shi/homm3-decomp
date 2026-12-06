@@ -173,7 +173,7 @@ void type_record_move_hero::replay(bool draw)
 {
     set_player(m_playerId);
 
-    if (gpCurPlayer->m_currHeroId != m_currentHero->id
+    if (gpCurPlayer->currHero != m_currentHero->id
         || !gpAdvManager->bCurHeroMobile) {
         gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
     }
@@ -813,7 +813,7 @@ void type_record_hide_hero::replay(bool draw)
 
     if (!m_townGarrison) {
         if (giCurPlayer == m_prevOwner) {
-            if (gpCurPlayer->m_currHeroId != m_currentHero->id
+            if (gpCurPlayer->currHero != m_currentHero->id
                 || !gpAdvManager->bCurHeroMobile) {
                 gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
             }
@@ -933,7 +933,7 @@ void type_record_show_hero::replay(bool draw)
 
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
-        if (gpCurPlayer->m_currHeroId != m_currentHero->id
+        if (gpCurPlayer->currHero != m_currentHero->id
             || !gpAdvManager->bCurHeroMobile) {
             gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
         }
