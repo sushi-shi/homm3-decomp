@@ -159,6 +159,14 @@ issueCatapultOrder:
     return true;
 }
 
+// Dreamcast defines both in command.obj (its .data holds combatMusicFile
+// directly behind automate_catapult's towers, as retail's 0x670198/0x6701a8
+// do, and combatMusic is command.obj's .bss). Initial contents recovered from
+// the pinned Complete image.
+DATA(0x006701a8) const char* combatMusicFile[6] = { "win battle", "losecombat", "defend castle", "retreat battle", "surrender battle", "losecastle" };
+
+DATA(0x00695014) int combatMusic;
+
 // The DC signature and sole local identify the
 // current-stack scan. The final two stores follow DC's separate statement
 // groups: store the target grid first, then clear giNextActionExtra. The
