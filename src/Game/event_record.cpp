@@ -770,10 +770,10 @@ bool type_record_hide_hero::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
         return false;
-    int heroId;
-    if (infile->read(&heroId, sizeof(heroId)) != sizeof(heroId))
+    int id;
+    if (infile->read(&id, sizeof(id)) != sizeof(id))
         return false;
-    m_currentHero = gpGame->GetHero(heroId);
+    m_currentHero = gpGame->GetHero(id);
     if (infile->read(&m_newOwner, 1) != 1)
         return false;
     if (infile->read(&m_prevOwner, 1) != 1)
@@ -1024,10 +1024,10 @@ DC_LOC(889, 11)
 void type_record_player_death::replay(bool draw)
 {
     if (draw) {
-        std::string text;
-        text = format_string((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+        std::string result;
+        result = format_string((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                              gpGame->GetPlayerName(m_extra));
-        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_extra,
+        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_extra,
                      -1, -1, -1, 5000, -1, 0);
     }
 }

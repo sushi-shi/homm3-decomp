@@ -720,14 +720,14 @@ MAC_ADDRESS(0x158f98, 0x118)
 DC_LOC(784, 11)
 void type_sacrifice_window::update_experience()
 {
-    std::string text;
-    text = convert_with_commas(
+    std::string result;
+    result = convert_with_commas(
         hero::GetExperience(current_hero->Level + 1)
         - current_hero->experience);
-    experience_widget->SetText(text.c_str());
+    experience_widget->SetText(result.c_str());
 
-    text = convert_with_commas(total_experience);
-    experience_total_widget->SetText(text.c_str());
+    result = convert_with_commas(total_experience);
+    experience_total_widget->SetText(result.c_str());
     sacrifice_button->enable(total_experience > 0);
 }
 

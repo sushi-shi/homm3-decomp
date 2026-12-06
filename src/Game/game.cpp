@@ -1546,13 +1546,13 @@ int playerData::NextHero()
     int cur = FindHero(currHero);
 
     for (int i = cur + 1; i < numHeroes; i++) {
-        hero* h = gpGame->GetHero(heroes[i]);
-        if (h->IsMobile() && !h->IsSleeping)
+        hero* this_hero = gpGame->GetHero(heroes[i]);
+        if (this_hero->IsMobile() && !this_hero->IsSleeping)
             return heroes[i];
     }
     for (int j = 0; j <= cur; j++) {
-        hero* h = gpGame->GetHero(heroes[j]);
-        if (h->IsMobile() && !h->IsSleeping)
+        hero* this_hero = gpGame->GetHero(heroes[j]);
+        if (this_hero->IsMobile() && !this_hero->IsSleeping)
             return heroes[j];
     }
     return -1;
@@ -1630,16 +1630,16 @@ int playerData::NumOfGivenArtifact(int iWhichArtifact) const
 {
     int count = 0;
 
-    for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
-        hero* currentHero = gpGame->GetHero(heroes[heroIndex]);
+    for (int iHero = 0; iHero < numHeroes; iHero++) {
+        hero* currentHero = gpGame->GetHero(heroes[iHero]);
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
             if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
                 count++;
         }
     }
 
-    for (int townIndex = 0; townIndex < numTowns; townIndex++) {
-        town* our_town = gpGame->GetTown(towns[townIndex]);
+    for (int town_id = 0; town_id < numTowns; town_id++) {
+        town* our_town = gpGame->GetTown(towns[town_id]);
         if (our_town->garrisonHero >= 0) {
             hero* currentHero = gpGame->GetHero(our_town->garrisonHero);
             for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
@@ -7348,47 +7348,47 @@ void game::set_weekly_recruits(int playerPos)
     hero* newHero;
     THeroClass excluded;
     type_artifact artifact(eArtifactNone);
-    long backpackSlot;
+    long i;
     THeroID heroId;
-    long recruitSlot;
+    long recruit;
 
-    for (recruitSlot = 0; recruitSlot < 2; ++recruitSlot) {
-        if (pPlayer->recruits[recruitSlot] >= 0)
+    for (recruit = 0; recruit < 2; ++recruit) {
+        if (pPlayer->recruits[recruit] >= 0)
             continue;
 
-        if (pPlayer->recruits[1 - recruitSlot] < 0)
+        if (pPlayer->recruits[1 - recruit] < 0)
             excluded = kNumHeroClasses;
         else
         {
-            excluded = GetHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
+            excluded = GetHero(pPlayer->recruits[1 - recruit])->hero_class;
         }
 
         if (is_tutorial
             && static_cast<unsigned short>(week) <= 2) {
             if (week == 1) {
                 heroId = get_new_hero(eClassCleric);
-            } else if (recruitSlot == 0) {
+            } else if (recruit == 0) {
                 heroId = get_new_hero(eClassPagan);
             } else {
                 heroId = get_new_hero(eClassHeretic);
             }
         } else {
             heroId = GetNewHeroId(
-                playerPos, excluded, recruitSlot == 0, kNumHeroClasses);
+                playerPos, excluded, recruit == 0, kNumHeroClasses);
         }
 
-        pPlayer->recruits[recruitSlot] = heroId;
+        pPlayer->recruits[recruit] = heroId;
         if (heroId == eHeroNone)
             continue;
 
         heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         newHero = GetHero(heroId);
-        backpackSlot = HERO_BACKPACK_CAPACITY;
-        while (backpackSlot--) {
-            artifact = newHero->get_backpack(backpackSlot);
+        i = HERO_BACKPACK_CAPACITY;
+        while (i--) {
+            artifact = newHero->get_backpack(i);
             if (artifact.type != eArtifactNone
                 && newHero->equip_artifact(artifact, -1))
-                newHero->remove_backpack_artifact(backpackSlot);
+                newHero->remove_backpack_artifact(i);
         }
 
         newHero->mana = static_cast<short>(newHero->GetMaxMana());

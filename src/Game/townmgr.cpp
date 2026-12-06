@@ -5803,9 +5803,9 @@ void townManager::MoveHeroFromGarrison()
         return;
 
     if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
-        std::string text;
-        text = format_string(GameText->GetText(GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT), player->numHeroes);
-        NormalDialog(text.c_str(),
+        std::string msg;
+        msg = format_string(GameText->GetText(GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT), player->numHeroes);
+        NormalDialog(msg.c_str(),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }

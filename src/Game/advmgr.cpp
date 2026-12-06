@@ -1867,42 +1867,42 @@ void advManager::ProcessRadarSelect(const message* msg)
     CompleteDraw(false);
     UpdateScreen(0, 0);
 
-    message dragMsg;
-    message event;
+    message rSaveMsg;
+    message rMsg;
     do {
         Process1WindowsMessage();
-        event = gpInputManager->GetEvent();
-        dragMsg = event;
-        while (event.id != MESSAGE_LEFT_BUTTON_UP) {
-            if (!event.id)
+        rMsg = gpInputManager->GetEvent();
+        rSaveMsg = rMsg;
+        while (rMsg.id != MESSAGE_LEFT_BUTTON_UP) {
+            if (!rMsg.id)
                 break;
-            if (event.id == MESSAGE_MOUSE_MOVE)
-                dragMsg = event;
+            if (rMsg.id == MESSAGE_MOUSE_MOVE)
+                rSaveMsg = rMsg;
             Process1WindowsMessage();
-            event = gpInputManager->GetEvent();
+            rMsg = gpInputManager->GetEvent();
         }
 
-        if (dragMsg.id == MESSAGE_MOUSE_MOVE) {
-            if (dragMsg.codeX < advWindow->RadarWidget->x)
-                dragMsg.codeX = advWindow->RadarWidget->x;
-            if (dragMsg.codeX >= advWindow->RadarWidget->x
+        if (rSaveMsg.id == MESSAGE_MOUSE_MOVE) {
+            if (rSaveMsg.codeX < advWindow->RadarWidget->x)
+                rSaveMsg.codeX = advWindow->RadarWidget->x;
+            if (rSaveMsg.codeX >= advWindow->RadarWidget->x
                                     + advWindow->RadarWidget->width)
-                dragMsg.codeX = advWindow->RadarWidget->x
+                rSaveMsg.codeX = advWindow->RadarWidget->x
                                 + advWindow->RadarWidget->width - 1;
-            if (dragMsg.codeY < advWindow->RadarWidget->y)
-                dragMsg.codeY = advWindow->RadarWidget->y;
+            if (rSaveMsg.codeY < advWindow->RadarWidget->y)
+                rSaveMsg.codeY = advWindow->RadarWidget->y;
             // Quirk: the y clamp ends at m_width (the radar is square).
-            if (dragMsg.codeY >= advWindow->RadarWidget->y
+            if (rSaveMsg.codeY >= advWindow->RadarWidget->y
                                     + advWindow->RadarWidget->height)
-                dragMsg.codeY = advWindow->RadarWidget->y
+                rSaveMsg.codeY = advWindow->RadarWidget->y
                                 + advWindow->RadarWidget->width - 1;
 
-            gpMouseManager->Main(dragMsg);
+            gpMouseManager->Main(rSaveMsg);
 
             int dragY = static_cast<int>(
-                (dragMsg.codeY - advWindow->RadarWidget->y) / fRadarDivisor);
+                (rSaveMsg.codeY - advWindow->RadarWidget->y) / fRadarDivisor);
             int dragX = static_cast<int>(
-                (dragMsg.codeX - advWindow->RadarWidget->x) / fRadarDivisor);
+                (rSaveMsg.codeX - advWindow->RadarWidget->x) / fRadarDivisor);
             dragX = max(dragX, 0);
             dragX = min(dragX, MAP_WIDTH - 1);
             dragY = max(dragY, 0);
@@ -1913,9 +1913,9 @@ void advManager::ProcessRadarSelect(const message* msg)
             UpdateRadar(true, true, false, false, false);
             CompleteDraw(false);
             UpdateScreen(0, 0);
-            dragMsg.id = 0;
+            rSaveMsg.id = 0;
         }
-    } while (event.id != MESSAGE_LEFT_BUTTON_UP);
+    } while (rMsg.id != MESSAGE_LEFT_BUTTON_UP);
 }
 
 // DC proves const message&, type_point&, NewmapCell*&, the const pathCell*
@@ -1930,7 +1930,7 @@ MAC_ADDRESS(0x00a7dc, 0x648)  // anchor-callee
 DC_LOC(2434, 187)
 void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point, NewmapCell*& peventCell)
 {
-    int visibilityBit = 1 << gpGame->GetLocalPlayerGamePos();
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
     playerData* player = gpGame->GetLocalPlayer();
 
     type_point point = last_map_hover;
@@ -1941,7 +1941,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     lastHoverY = last_map_hover.y - map_origin.y;
 
     unsigned char visible;
-    if (GetMapExtra(point) & visibilityBit)
+    if (GetMapExtra(point) & playerBit)
         visible = 1;
     else
         visible = 0;
@@ -1990,11 +1990,11 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         return;
 
     hero* curr = NULL;
-    int heroMobile = 0;
+    int bIsMobile = 0;
     playerData* thisPlayer = gpGame->GetLocalPlayer();
     if (thisPlayer->currHero != -1) {
         curr = gpGame->GetHero(thisPlayer->currHero);
-        heroMobile = curr->IsMobile();
+        bIsMobile = curr->IsMobile();
     }
     if (curr && curr->mapZ == last_map_hover.z) {
         if (curr->mapX == last_map_hover.x && curr->mapY == last_map_hover.y) {
@@ -2004,7 +2004,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             const pathCell* const pathAt =
                 gpSearchArray->get_cell(last_map_hover, false);
             if (gpCurPlayer->IsLocalHuman() && pathAt && pathAt->visited) {
-                if (!heroMobile
+                if (!bIsMobile
                     || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
                     || (gConfig.ShowRoute
                         && (curr->targetX != last_map_hover.x
@@ -2021,7 +2021,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         return;
     }
 
-    int myPos = gpGame->GetLocalPlayerGamePos();
+    int localPlayer = gpGame->GetLocalPlayerGamePos();
     int clickedType = currCell->type;
     int clickedIndex = currCell->extraInfo;
 
@@ -2031,10 +2031,10 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             DoAdvCommand(trigger_point);
             return;
         }
-        if (myPos != gpGame->GetHero(clickedIndex)->playerOwner)
+        if (localPlayer != gpGame->GetHero(clickedIndex)->playerOwner)
             return;
-        bool waitingPlayer = !gpCurPlayer->IsLocalHuman();
-        SetHeroContext(clickedIndex, 0, waitingPlayer, true);
+        bool waiting = !gpCurPlayer->IsLocalHuman();
+        SetHeroContext(clickedIndex, 0, waiting, true);
         return;
     }
 
@@ -2047,10 +2047,10 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         if (clickedIndex == -1)
             return;
         town* current_town = gpGame->GetTown(clickedIndex);
-        bool waitingPlayer = !gpCurPlayer->IsLocalHuman();
+        bool waiting = !gpCurPlayer->IsLocalHuman();
         if (gpGame->OnSameTeam(giCurWatchPlayer, current_town->playerOwner)
             || DebugViewAll)
-            SetTownContext(clickedIndex, waitingPlayer, true);
+            SetTownContext(clickedIndex, waiting, true);
         return;
     }
 
@@ -2595,10 +2595,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     case CREATURE_GENERATOR_1: {
         // DC3321/3342 records generator&.
-        generator& mapGenerator = gpGame->generatorPool[testCell->extraInfo];
-        int owner = mapGenerator.get_owner();
+        generator& this_generator = gpGame->generatorPool[testCell->extraInfo];
+        int owner = this_generator.get_owner();
         // DC3324/3345 records int.
-        int generatorType = mapGenerator.genType;
+        int generatorType = this_generator.genType;
         if (owner != -1) {
             sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
@@ -2611,10 +2611,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     case CREATURE_GENERATOR_4: {
         // DC3321/3342 records generator&.
-        generator& mapGenerator = gpGame->generatorPool[testCell->extraInfo];
-        int owner = mapGenerator.get_owner();
+        generator& this_generator = gpGame->generatorPool[testCell->extraInfo];
+        int owner = this_generator.get_owner();
         // DC3324/3345 records int.
-        int generatorType = mapGenerator.genType;
+        int generatorType = this_generator.genType;
         if (owner != -1) {
             sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
@@ -8220,23 +8220,23 @@ void advManager::InsertSound(int x, int y, int z, int soundPriority,
     if (soundsType == 1)
         return;
 
-    int best = -1;
-    int bestPriority = soundPriority;
+    int iWorstPriorityPos = -1;
+    int iWorstPriority = soundPriority;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
-        if (soundArray[i].priority > bestPriority) {
-            bestPriority = soundArray[i].priority;
-            best = i;
+        if (soundArray[i].priority > iWorstPriority) {
+            iWorstPriority = soundArray[i].priority;
+            iWorstPriorityPos = i;
         }
     }
-    if (best == -1)
+    if (iWorstPriorityPos == -1)
         return;
 
-    if (soundArray[best].soundId != invalid_sound)
+    if (soundArray[iWorstPriorityPos].soundId != invalid_sound)
         gpSoundManager->StopSample(
-            loopedSample[soundArray[best].soundId]->memSample.memHSample);
+            loopedSample[soundArray[iWorstPriorityPos].soundId]->memSample.memHSample);
 
-    soundArray[best].soundId = soundId;
-    soundArray[best].priority = soundPriority;
+    soundArray[iWorstPriorityPos].soundId = soundId;
+    soundArray[iWorstPriorityPos].priority = soundPriority;
 
     CheckLoadSample(soundId);
 
@@ -8244,7 +8244,7 @@ void advManager::InsertSound(int x, int y, int z, int soundPriority,
     loopedSample[soundId]->memSample.memLooping = 0;
     loopedSample[soundId]->memSample.memCindex = 3;
     gpSoundManager->MemorySample(loopedSample[soundId]);
-    touchedSounds ^= 1 << soundArray[best].soundId;
+    touchedSounds ^= 1 << soundArray[iWorstPriorityPos].soundId;
 }
 
 VA(0x00418dd0, 0x4DF)
@@ -9187,9 +9187,9 @@ int advManager::MoreTreesNear(type_point point)
 {
     RECT rect;
     const int radius = 3;
-    int trees = 0;
-    int mountains = 0;
-    int dead = 0;
+    int numTrees = 0;
+    int numMountains = 0;
+    int numDeadTrees = 0;
     type_point pt;
 
     // dc 0x1e86c rows 11452-11455 name the callees outright: `max` and
@@ -9212,7 +9212,7 @@ int advManager::MoreTreesNear(type_point point)
             case TERRAIN_TREE:
             case TERRAIN_WILLOW_TREE:
             case TERRAIN_YUCCA_TREE:
-                trees++;
+                numTrees++;
                 break;
             case TERRAIN_HILL:
             case TERRAIN_MOUND:
@@ -9220,18 +9220,18 @@ int advManager::MoreTreesNear(type_point point)
             case TERRAIN_OUTCROPPING:
             case TERRAIN_VOLCANIC_VENT:
             case TERRAIN_VOLCANO:
-                mountains++;
+                numMountains++;
                 break;
             case TERRAIN_DEAD_VEGETATION:
-                dead++;
+                numDeadTrees++;
                 break;
             }
         }
     }
 
-    if (dead > trees && dead > mountains)
+    if (numDeadTrees > numTrees && numDeadTrees > numMountains)
         return 0;
-    if (mountains > trees && mountains > dead)
+    if (numMountains > numTrees && numMountains > numDeadTrees)
         return 1;
     return 2;
 }

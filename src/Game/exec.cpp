@@ -72,17 +72,17 @@ DC_LOC(103, 41)
 int executive::DoDialog(baseManager* newDialog)
 {
     executive localExec;
-    baseManager* savedMgr[20];
-    baseManager* savedPrev[20];
-    baseManager* savedNext[20];
+    baseManager* inst[20];
+    baseManager* prev[20];
+    baseManager* next[20];
     baseManager* m;
     int count = 0;
     int i;
 
     for (m = headManager; m; count++) {
-        savedMgr[count] = m;
-        savedPrev[count] = m->prevManager;
-        savedNext[count] = m->nextManager;
+        inst[count] = m;
+        prev[count] = m->prevManager;
+        next[count] = m->nextManager;
         m = m->nextManager;
     }
     if (AddManager(newDialog, -1))
@@ -96,8 +96,8 @@ int executive::DoDialog(baseManager* newDialog)
     localExec.MainLoop();
     RemoveManager(newDialog);
     for (i = 0; i < count; i++) {
-        savedMgr[i]->prevManager = savedPrev[i];
-        savedMgr[i]->nextManager = savedNext[i];
+        inst[i]->prevManager = prev[i];
+        inst[i]->nextManager = next[i];
     }
     return localExec.dialogReturn;
 }

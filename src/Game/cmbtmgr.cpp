@@ -1634,12 +1634,12 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
         currArmyGroup = 1;
         currArmyIndex = 0;
     }
-    for (int pass = (in_second_phase != 0) + 1; pass <= 2; pass++) {
+    for (int phase = (in_second_phase != 0) + 1; phase <= 2; phase++) {
         while (1) {
             army* best = NULL;
-            for (int side = 0; side < NUM_SIDES; side++) {
-                for (int i = 0; i < numArmies[side]; i++) {
-                    army* stack = &Armies[side][i];
+            for (int group = 0; group < NUM_SIDES; group++) {
+                for (int i = 0; i < numArmies[group]; i++) {
+                    army* stack = &Armies[group][i];
                     if (stack->Is(creatureDone))
                         continue;
                     if (stack->Is(creatureImmobilized))
@@ -1653,9 +1653,9 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
                             continue;
                     }
                     if (InPlacementPhase) {
-                        if (BattleTacticsAdvantage > 0 && side != 0)
+                        if (BattleTacticsAdvantage > 0 && group != 0)
                             continue;
-                        if (BattleTacticsAdvantage < 0 && side != 1)
+                        if (BattleTacticsAdvantage < 0 && group != 1)
                             continue;
                     }
                     if (stack->armyType == eCreatureAmmoCart)
@@ -1684,12 +1684,12 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
             }
             break;
         }
-        if (pass == 1) {
+        if (phase == 1) {
             in_second_phase = 1;
             checking_for_bad_morale = false;
-            for (int s = 0; s < 2; s++) {
-                for (int j = 0; j < numArmies[s]; j++)
-                    Armies[s][j].sMonInfo.attributes &= ~creatureWaiting;
+            for (int speed_inc = 0; speed_inc < 2; speed_inc++) {
+                for (int j = 0; j < numArmies[speed_inc]; j++)
+                    Armies[speed_inc][j].sMonInfo.attributes &= ~creatureWaiting;
             }
         }
     }

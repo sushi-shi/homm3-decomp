@@ -631,32 +631,32 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         if (is_area_effect_target)
             highlight = 0x70;
 
-        TPalette16 saved;
+        TPalette16 save_palette;
         unsigned char palette_was_modified = 0;
         if (Is(creatureRedColoring)) {
-            memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
-            TPalette16 tinted(stdIcon->GetPalette());
-            tinted.AdjustHSV(0, PaletteEffect, PaletteEffect + 1.0f,
+            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
+            TPalette16 modified_palette(stdIcon->GetPalette());
+            modified_palette.AdjustHSV(0, PaletteEffect, PaletteEffect + 1.0f,
                              PaletteEffect + 1.0f);
-            memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
+            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
             palette_was_modified = 1;
         } else if (Is(creatureGreyColoring)) {
-            memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
-            TPalette16 tinted(stdIcon->GetPalette());
-            tinted.AdjustSaturation(PaletteEffect);
-            memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
+            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
+            TPalette16 modified_palette(stdIcon->GetPalette());
+            modified_palette.AdjustSaturation(PaletteEffect);
+            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
             palette_was_modified = 1;
         } else if (spellInfluence[eSpellStone] > 0) {
-            memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
-            TPalette16 tinted(stdIcon->GetPalette());
-            tinted.Gray();
-            memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
+            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
+            TPalette16 modified_palette(stdIcon->GetPalette());
+            modified_palette.Gray();
+            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
             palette_was_modified = 1;
         } else if (Is(creatureClone)) {
-            memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
-            TPalette16 tinted(stdIcon->GetPalette());
-            tinted.AdjustHSV(0.67f, 1.0f, 2.0f, 2.0f);
-            memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
+            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
+            TPalette16 modified_palette(stdIcon->GetPalette());
+            modified_palette.AdjustHSV(0.67f, 1.0f, 2.0f, 2.0f);
+            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
             palette_was_modified = 1;
         }
 
@@ -668,7 +668,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             gridIndex, facing == 0, gGamePalette->Palette[highlight]);
 
         if (palette_was_modified)
-            memcpy(stdIcon->GetPalette(), saved.Palette, sizeof(saved.Palette));
+            memcpy(stdIcon->GetPalette(), save_palette.Palette, sizeof(save_palette.Palette));
     }
 
     if (gpCombatManager->ComputeExtentOnly != 0
@@ -1162,7 +1162,7 @@ void army::range_attack(army* armyToAttack)
         int killed = 0;
         int damage = 0;
         army* first = NULL;
-        unsigned char multiple = 0;
+        unsigned char multiple_targets = 0;
         int dmg;
         int killedNow;
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
@@ -1183,13 +1183,13 @@ void army::range_attack(army* armyToAttack)
             if (first == NULL)
                 first = a;
             else if (first->armyType != a->armyType)
-                multiple = 1;
+                multiple_targets = 1;
             DamageEnemy(a, &dmg, &killedNow, true);
             damage += dmg;
             killed += killedNow;
         }
         if (damage > 0) {
-            if (multiple)
+            if (multiple_targets)
                 first = NULL;
             gpCombatManager->damage_message(GetName(),
                                             numTroops, damage, first,
@@ -1220,7 +1220,7 @@ void army::range_attack(army* armyToAttack)
         int killed = 0;
         int damage = 0;
         army* first = NULL;
-        unsigned char multiple = 0;
+        unsigned char multiple_targets = 0;
         int dmg;
         int killedNow;
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
@@ -1246,10 +1246,10 @@ void army::range_attack(army* armyToAttack)
             if (first == NULL)
                 first = a;
             else if (first->armyType != a->armyType)
-                multiple = 1;
+                multiple_targets = 1;
         }
         if (damage > 0) {
-            if (multiple)
+            if (multiple_targets)
                 first = NULL;
             gpCombatManager->damage_message(GetName(),
                                             numTroops, damage, first,

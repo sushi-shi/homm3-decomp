@@ -6704,10 +6704,10 @@ DC_LOC(6655, 7)
 void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
 {
     CPingResponseMsg* msg = static_cast<CPingResponseMsg*>(pNetMsg);
-    char text[0x100];
-    sprintf(text, GameText->GetText(GENERAL_TEXT_CHAT_PING_RESULT_FORMAT),
+    char sTemp[0x100];
+    sprintf(sTemp, GameText->GetText(GENERAL_TEXT_CHAT_PING_RESULT_FORMAT),
             GameTime::ElapsedSince(msg->m_pingTime));
-    ReceiveChat(msg->m_dpidFrom, text, inPopup);
+    ReceiveChat(msg->m_dpidFrom, sTemp, inPopup);
 }
 
 VA(0x005895C0, 0x14F)
@@ -8365,8 +8365,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             HeroPix[face]->Draw(0, 0, HeroPix[0]->GetWidth(),
                 HeroPix[0]->GetHeight(), gpWindowManager->screenBitmap,
                 252, position * 50 + 130, false);
-            const char* name = GetHeroName(playerPos);
-            tinyFont->DrawBoundedString(name,
+            const char* faceName = GetHeroName(playerPos);
+            tinyFont->DrawBoundedString(faceName,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         } else {
@@ -8474,11 +8474,11 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
         } else {
-            const char* name = GetHeroName(playerPos);
+            const char* faceName = GetHeroName(playerPos);
             HeroPix[face]->Draw(0, 0, HeroPix[0]->GetWidth(),
                 HeroPix[0]->GetHeight(), gpWindowManager->screenBitmap,
                 252, position * 50 + 130, false);
-            tinyFont->DrawBoundedString(name,
+            tinyFont->DrawBoundedString(faceName,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }

@@ -575,9 +575,9 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
 
     unsigned short* row = GetMap(x, y);
 
-    for (int iy = 0; iy < h; ++iy) {
+    for (int i = 0; i < h; ++i) {
         unsigned short* pixel = row;
-        for (int ix = 0; ix < w; ++ix) {
+        for (int j = 0; j < w; ++j) {
             unsigned int r =
                 (*pixel & Bitmap16Bit::red_mask) * redNorm;
             unsigned int g =

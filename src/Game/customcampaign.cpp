@@ -213,13 +213,13 @@ MAC_ADDRESS(0x091c5c, 0xdc)
 DC_LOC(3275, 11)  // game.cpp
 int hero_power(hero* this_hero)
 {
-    int primary = this_hero->get_primary_skill_total();
-    int skills = 0;
+    int pri_skill = this_hero->get_primary_skill_total();
+    int sec_skill = 0;
     // DC game.cpp:3281 reads the array in place.
     for (int skill = 0; skill < kNumSecSkills; ++skill)
-        skills += this_hero->SSLevel[skill];
+        sec_skill += this_hero->SSLevel[skill];
     // DC line 3284 adds sec_skill to pri_skill.
-    return primary + skills;
+    return pri_skill + sec_skill;
 }
 
 struct CrossoverHeroStronger {

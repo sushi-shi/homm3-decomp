@@ -1865,11 +1865,11 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
             return -1;
     }
 
-    int dwordValue = thisBox->ExperienceBonus;
-    if (static_cast<unsigned>(outfile->write(&dwordValue, 4)) < 4)
+    int int_buffer = thisBox->ExperienceBonus;
+    if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
         return -1;
-    dwordValue = thisBox->ManaBonus;
-    if (static_cast<unsigned>(outfile->write(&dwordValue, 4)) < 4)
+    int_buffer = thisBox->ManaBonus;
+    if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
         return -1;
 
     char_buffer = thisBox->MoraleBonus;
@@ -1881,8 +1881,8 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
 
     int i;
     for (i = 0; i < NUM_RESOURCES; ++i) {
-        dwordValue = thisBox->ResQty[i];
-        if (static_cast<unsigned>(outfile->write(&dwordValue, 4)) < 4)
+        int_buffer = thisBox->ResQty[i];
+        if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
             return -1;
     }
     for (i = 0; i < kNumPrimarySkills; ++i) {
@@ -4197,61 +4197,61 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                              NewmapCell::TObjectCell& objectCell)
 {
     std::vector<NewmapCell::TObjectCell>& objectList = thisCell.ObjectCellList;
-    std::vector<NewmapCell::TObjectCell>::iterator position
+    std::vector<NewmapCell::TObjectCell>::iterator pos
         = objectList.end();
-    CObject* newObject = &Objects[objectCell.ObjectIndex];
+    CObject* Obj = &Objects[objectCell.ObjectIndex];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    GenerateHeightMap(newObject, heightMap);
+    GenerateHeightMap(Obj, heightMap);
 
-    while (position != objectList.begin()) {
-        NewmapCell::TObjectCell& nextCellObjInfo = *(position - 1);
+    while (pos != objectList.begin()) {
+        NewmapCell::TObjectCell& nextCellObjInfo = *(pos - 1);
         if (objectCell.Height > nextCellObjInfo.Height)
             break;
 
         if (objectCell.Height == nextCellObjInfo.Height) {
             unsigned char mustCover = 0;
-            CObject* belowObject = &Objects[nextCellObjInfo.ObjectIndex];
+            CObject* mapObj = &Objects[nextCellObjInfo.ObjectIndex];
 
-            RECT newRect;
-            newRect.left = newObject->x - ObjectTypes[newObject->TypeID].Width + 1;
-            newRect.top = newObject->y - ObjectTypes[newObject->TypeID].Height + 1;
-            newRect.right = newObject->x + 1;
-            newRect.bottom = newObject->y + 1;
+            RECT thisObjRect;
+            thisObjRect.left = Obj->x - ObjectTypes[Obj->TypeID].Width + 1;
+            thisObjRect.top = Obj->y - ObjectTypes[Obj->TypeID].Height + 1;
+            thisObjRect.right = Obj->x + 1;
+            thisObjRect.bottom = Obj->y + 1;
 
-            RECT belowRect;
-            belowRect.left = belowObject->x
-                - ObjectTypes[belowObject->TypeID].Width + 1;
-            belowRect.top = belowObject->y
-                - ObjectTypes[belowObject->TypeID].Height + 1;
-            belowRect.right = belowObject->x + 1;
-            belowRect.bottom = belowObject->y + 1;
+            RECT mapObjRect;
+            mapObjRect.left = mapObj->x
+                - ObjectTypes[mapObj->TypeID].Width + 1;
+            mapObjRect.top = mapObj->y
+                - ObjectTypes[mapObj->TypeID].Height + 1;
+            mapObjRect.right = mapObj->x + 1;
+            mapObjRect.bottom = mapObj->y + 1;
 
-            RECT overlap;
-            unsigned char intersects = IntersectRect(&overlap, &newRect, &belowRect) != 0;
-            if (overlap.left < 0)
-                overlap.left = 0;
-            if (overlap.top < 0)
-                overlap.top = 0;
-            if (overlap.right > MAP_WIDTH)
-                overlap.right = MAP_WIDTH;
-            if (overlap.bottom > MAP_HEIGHT)
-                overlap.bottom = MAP_HEIGHT;
+            RECT intersection;
+            unsigned char intersects = IntersectRect(&intersection, &thisObjRect, &mapObjRect) != 0;
+            if (intersection.left < 0)
+                intersection.left = 0;
+            if (intersection.top < 0)
+                intersection.top = 0;
+            if (intersection.right > MAP_WIDTH)
+                intersection.right = MAP_WIDTH;
+            if (intersection.bottom > MAP_HEIGHT)
+                intersection.bottom = MAP_HEIGHT;
 
-            for (int x = overlap.left; x < overlap.right; ++x) {
-                int objBeingPlacedX = newObject->x - x;
-                int objOnMapX = belowObject->x - x;
-                for (int y = overlap.top; y < overlap.bottom; ++y) {
-                    int objBeingPlacedY = newObject->y - y;
-                    int objOnMapY = belowObject->y - y;
+            for (int IX = intersection.left; IX < intersection.right; ++IX) {
+                int objBeingPlacedX = Obj->x - IX;
+                int objOnMapX = mapObj->x - IX;
+                for (int IY = intersection.top; IY < intersection.bottom; ++IY) {
+                    int objBeingPlacedY = Obj->y - IY;
+                    int objOnMapY = mapObj->y - IY;
                     int objBeingPlacedHeight = heightMap[objBeingPlacedX][objBeingPlacedY];
                     NewmapCell* testCell = gpGame->worldMap.cell(
-                        x, y, newObject->z);
+                        IX, IY, Obj->z);
                     std::vector<NewmapCell::TObjectCell>& onMapList = testCell->ObjectCellList;
-                    const NewmapCell::TObjectCell* scan = onMapList.begin();
-                    while (scan->ObjectIndex != nextCellObjInfo.ObjectIndex)
-                        ++scan;
-                    int objOnMapHeight = scan->Height;
+                    const NewmapCell::TObjectCell* pOnMapCellInfo = onMapList.begin();
+                    while (pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
+                        ++pOnMapCellInfo;
+                    int objOnMapHeight = pOnMapCellInfo->Height;
                     if (objOnMapHeight > objBeingPlacedHeight) {
                         mustCover = 1;
                         break;
@@ -4264,10 +4264,10 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                 break;
         }
 
-        --position;
+        --pos;
     }
 
-    objectList.insert(position, objectCell);
+    objectList.insert(pos, objectCell);
 }
 
 // DC record 0x30b7 declares four-bit char CellX at bit 0 and CellY at bit 4,
@@ -4385,8 +4385,8 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, unsigned char setExtra
 {
     hero* thisHero = NULL;
     boat* thisBoat = NULL;
-    unsigned char restoreHero = 0;
-    unsigned char restoreBoat = 0;
+    unsigned char HeroIsObscuring = 0;
+    unsigned char BoatIsObscuring = 0;
     TAdventureObjectType visibleType = thisCell.get_map_object();
 
     if (visibleType == EVENT)
@@ -4394,21 +4394,21 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, unsigned char setExtra
 
     if (thisCell.type == HERO) {
         thisHero = gpGame->GetHero(thisCell.extraInfo);
-        restoreHero = 1;
+        HeroIsObscuring = 1;
         thisHero->restore_cell();
     }
 
     if (thisCell.type == BOAT) {
         thisBoat = gpGame->GetBoat(thisCell.extraInfo);
-        restoreBoat = 1;
+        BoatIsObscuring = 1;
         thisBoat->restore_cell();
     }
 
     calc_cell_extra(thisCell, setExtraInfo);
 
-    if (restoreHero)
+    if (HeroIsObscuring)
         thisHero->obscure_cell();
-    if (restoreBoat)
+    if (BoatIsObscuring)
         thisBoat->obscure_cell();
 }
 
@@ -4437,16 +4437,16 @@ int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
 
     TAdventureObjectType objectClass = Obj->get_type();
 
-    for (int col = 0; col < objectType->Width; ++col) {
-        if (Obj->x - col < 0 || Obj->x - col >= MAP_WIDTH)
+    for (int Horiz = 0; Horiz < objectType->Width; ++Horiz) {
+        if (Obj->x - Horiz < 0 || Obj->x - Horiz >= MAP_WIDTH)
             continue;
 
-        for (int row = 0; row < objectType->Height; ++row) {
-            if (Obj->y - row < 0 || Obj->y - row >= MAP_HEIGHT)
+        for (int Vert = 0; Vert < objectType->Height; ++Vert) {
+            if (Obj->y - Vert < 0 || Obj->y - Vert >= MAP_HEIGHT)
                 continue;
 
             NewmapCell* thisCell = gpGame->worldMap.cell(
-                Obj->x - col, Obj->y - row, Obj->z);
+                Obj->x - Horiz, Obj->y - Vert, Obj->z);
 
             if (objectClass == HOLY_GRAIL || objectClass == HERO
                 || objectClass == RANDOM_HERO
@@ -4455,7 +4455,7 @@ int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
 
             if (objectClass == EVENT) {
                 if (objectType->TriggerMask.test(
-                        CObjectType::_getBitPos(col, row))) {
+                        CObjectType::_getBitPos(Horiz, Vert))) {
                     thisCell->IsBlocked = 0;
                     thisCell->is_trigger = 0;
                     thisCell->type = EVENT;
@@ -4466,9 +4466,9 @@ int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
 
             NewmapCell::TObjectCell objCell;
             objCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
-            objCell.CellX = col;
-            objCell.CellY = row;
-            objCell.Height = heightMap[col][row];
+            objCell.CellX = Horiz;
+            objCell.CellY = Vert;
+            objCell.Height = heightMap[Horiz][Vert];
             StampObject(*thisCell, objCell);
             CalculateCellExtra(*thisCell, setExtraInfo);
         }

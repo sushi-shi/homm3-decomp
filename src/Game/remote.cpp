@@ -915,7 +915,7 @@ MAC_ADDRESS(0x211d84, 0x16c)
 DC_LOC(1128, 65)
 void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
 {
-    int lineCounts[20];
+    int numLineArray[20];
 
     widgetText[0] = 0;
     if (msgCount == 0)
@@ -933,16 +933,16 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
     int lineNbr = 0;
     int i;
     for (i = firstMsg; i <= lastMsg; i++) {
-        lineCounts[lineNbr] =
+        numLineArray[lineNbr] =
             widget->Font->LineLength(msgArray[msgNbr].sText, widget->width);
         msgNbr = GetNextMsgNbr(msgNbr);
-        totalLines += lineCounts[lineNbr];
+        totalLines += numLineArray[lineNbr];
         lineNbr++;
     }
 
     lineNbr = 0;
     while (totalLines > numLines) {
-        totalLines -= lineCounts[lineNbr];
+        totalLines -= numLineArray[lineNbr];
         firstMsg++;
         lineNbr++;
     }

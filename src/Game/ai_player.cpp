@@ -323,12 +323,12 @@ MAC_ADDRESS(0x02abe0, 0x238)
 DC_LOC(69, 14)
 static unsigned char can_take_town(const hero* attacking_hero, const town* defending_town)
 {
-    armyGroup attackingArmy = attacking_hero->heroArmy;
-    armyGroup defendingArmy = defending_town->get_army();
+    armyGroup local_army = attacking_hero->heroArmy;
+    armyGroup local_defender = defending_town->get_army();
     NewmapCell* cell = gpGame->get_cell(defending_town->get_location());
-    type_AI_combat_data attacker(attacking_hero, &attackingArmy, 1.25, NULL,
+    type_AI_combat_data attacker(attacking_hero, &local_army, 1.25, NULL,
                                  defending_town, cell);
-    type_AI_combat_data defender(NULL, &defendingArmy, 0.75, attacking_hero, NULL,
+    type_AI_combat_data defender(NULL, &local_defender, 0.75, attacking_hero, NULL,
                                  cell);
     attacker.simulate_combat(defender);
     // Dreamcast ai_player.cpp:82 calls the canonical combat-value accessor.

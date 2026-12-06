@@ -2056,19 +2056,19 @@ void hero::CheckLevel()
                     gpCurPlayer->IsLocalHuman();
 
                 if (skills[0] == eSecSkillNone) {
-                    TLevelUpWindow window(this, stat, -1, -1);
+                    TLevelUpWindow level_up_window(this, stat, -1, -1);
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
-                    window.DoModal(false);
+                    level_up_window.DoModal(false);
                 } else if (skills[1] == eSecSkillNone) {
-                    TLevelUpWindow window(
+                    TLevelUpWindow level_up_window(
                         this, stat,
                         skills[0] * 3 + 3 + SSLevel[skills[0]], -1);
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
-                    window.DoModal(false);
+                    level_up_window.DoModal(false);
                     GiveSS(skills[0], 1);
                 } else {
                     sprintf(text,
@@ -2079,14 +2079,14 @@ void hero::CheckLevel()
                             akSSkillTraits[skills[1]].m_name);
                     strcat(gText, text);
                     {
-                        TLevelUpWindow window(
+                        TLevelUpWindow level_up_window(
                             this, stat,
                             skills[0] * 3 + 3 + SSLevel[skills[0]],
                             skills[1] * 3 + 3 + SSLevel[skills[1]]);
                         if (gpGame->IsMultiplayer() &&
                             g_turnDuration.IsExpired())
                             giDialogTimeout = 15000;
-                        window.DoModal(false);
+                        level_up_window.DoModal(false);
                     }
                     if (gpWindowManager->dialogReturn ==
                         DIALOG_RETURN_TIMEOUT) {
@@ -5275,9 +5275,9 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
                 experience = cap;
             if (static_cast<unsigned char>(show_cap_window)
                 && gpGame->IsLocalHuman(playerOwner)) {
-                std::string text =
+                std::string message =
                     format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
-                NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                NormalDialog(message.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_EXPERIENCE, 0, -1, 0, -1, 0, -1, 0);
             }
             return 0;

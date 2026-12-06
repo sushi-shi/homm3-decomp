@@ -301,23 +301,23 @@ MAC_ADDRESS(0x1fc604, 0x22c)
 DC_LOC(285, 36)
 void type_university_window::update_skill_button(type_university_skill& skill)
 {
-    std::string text;
+    std::string help_text;
 
     if (current_hero->get_secondary_skill(skill.m_skill) > 0) {
-        text = GameText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL);
+        help_text = GameText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL);
         skill.m_topBar->SetIconFrame(0);
         skill.m_bottomBar->SetIconFrame(0);
     } else if (akHeroClassTraits[current_hero->hero_class]
                    .m_gainSecondarySkillChance[skill.m_skill] == 0) {
-        text = GameText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL);
+        help_text = GameText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL);
         skill.m_topBar->SetIconFrame(2);
         skill.m_bottomBar->SetIconFrame(2);
     } else if (current_hero->numSSs == MAX_SECONDARY_SKILLS) {
-        text = GameText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS);
+        help_text = GameText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS);
         skill.m_topBar->SetIconFrame(2);
         skill.m_bottomBar->SetIconFrame(2);
     } else {
-        text = format_string(GameText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), gSecondarySkillLevels[0],
+        help_text = format_string(GameText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), gSecondarySkillLevels[0],
                              akSSkillTraits[skill.m_skill].m_name, TUITION);
         if (skill.m_topBar)
             skill.m_topBar->SetIconFrame(1);
@@ -325,7 +325,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
             skill.m_bottomBar->SetIconFrame(1);
     }
     skill.m_button->SetIconFrame((skill.m_skill + 1) * 3);
-    skill.m_button->set_help_text(text.c_str(), NULL, true);
+    skill.m_button->set_help_text(help_text.c_str(), NULL, true);
 }
 
 VA(0x005f0a20, 0x92)

@@ -1129,9 +1129,9 @@ long type_AI_spellcaster::get_attack_skill_value(const army* our_army, const arm
     army testArmy = *our_army;
     testArmy.sMonInfo.attackSkill += bonus;
     bool ranged = our_army->can_shoot(NULL);
-    double oldDamage = our_army->getEstimatedDamage(enemy, 100, ranged, 0);
-    double newDamage = testArmy.getEstimatedDamage(enemy, 100, ranged, 0);
-    double increase = newDamage / oldDamage;
+    double old_modifier = our_army->getEstimatedDamage(enemy, 100, ranged, 0);
+    double new_modifier = testArmy.getEstimatedDamage(enemy, 100, ranged, 0);
+    double increase = new_modifier / old_modifier;
     return get_attack_boost_value(our_army, enemy, duration, increase);
 }
 
@@ -1161,13 +1161,13 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
     if (our_army->Is(creatureNoMorale))
         return 0;
     long bonus = akSpellTraits[eSpellMirth].m_mastery_bonus[caster.mastery];
-    double effect = AI_value_of_morale(our_army->GetMorale(1), bonus);
-    if (effect == 0.0)
+    double increase = AI_value_of_morale(our_army->GetMorale(1), bonus);
+    if (increase == 0.0)
         return 0;
     double scale = get_duration(caster.duration, our_army->Is(creatureDone));
-    double total = static_cast<double>(our_army->get_total_combat_value(estimate.lowest_attack,
+    double modifier = static_cast<double>(our_army->get_total_combat_value(estimate.lowest_attack,
                                                                         estimate.lowest_defense));
-    return static_cast<long>(total * scale * effect);
+    return static_cast<long>(modifier * scale * increase);
 }
 
 VA(0x004382c0, 0x1C6)
@@ -1185,18 +1185,18 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
     if (win_likely)
         return 0;
     long change = akSpellTraits[eSpellSorrow].m_mastery_bonus[caster.mastery];
-    double effect = -AI_value_of_morale(enemy->GetMorale(1), -change);
-    if (effect == 0.0)
+    double increase = -AI_value_of_morale(enemy->GetMorale(1), -change);
+    if (increase == 0.0)
         return 0;
     if (caster.check_resistance) {
         long creatureCast = is_creature_spell != 0;
-        effect = effect * gpCombatManager->SpellCastWorkChance(eSpellSorrow, our_group, enemy,
+        increase = increase * gpCombatManager->SpellCastWorkChance(eSpellSorrow, our_group, enemy,
                                                                false, true, creatureCast);
     }
     double scale = get_duration(caster.duration, enemy->Is(creatureDone));
-    double total = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
+    double modifier = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
                                                                      estimate.lowest_defense));
-    return static_cast<long>(total * scale * effect);
+    return static_cast<long>(modifier * scale * increase);
 }
 
 // The doubling is HoMM3's luck rule read backwards. Bad luck halves a
@@ -1288,9 +1288,9 @@ long type_AI_spellcaster::get_defense_skill_value(const army* our_army, long dur
     army testArmy = *our_army;
     testArmy.sMonInfo.defenseSkill += bonus;
     bool ranged = enemy->can_shoot(NULL);
-    double oldDamage = enemy->getEstimatedDamage(our_army, 100, ranged, 0);
-    double newDamage = enemy->getEstimatedDamage(&testArmy, 100, ranged, 0);
-    double increase = oldDamage / newDamage;
+    double old_modifier = enemy->getEstimatedDamage(our_army, 100, ranged, 0);
+    double new_modifier = enemy->getEstimatedDamage(&testArmy, 100, ranged, 0);
+    double increase = old_modifier / new_modifier;
     return get_defense_boost_value(our_army, enemy, duration, increase);
 }
 
@@ -1479,18 +1479,18 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
     if (estimate.kills_only)
         return 0;
     long change = akSpellTraits[eSpellMisfortune].m_mastery_bonus[caster.mastery];
-    double effect = -AI_value_of_luck(enemy->GetLuck(1), -change);
-    if (effect == 0.0)
+    double increase = -AI_value_of_luck(enemy->GetLuck(1), -change);
+    if (increase == 0.0)
         return 0;
     if (caster.check_resistance) {
         long creatureCast = is_creature_spell != 0;
-        effect = effect * gpCombatManager->SpellCastWorkChance(eSpellMisfortune, our_group, enemy,
+        increase = increase * gpCombatManager->SpellCastWorkChance(eSpellMisfortune, our_group, enemy,
                                                                false, true, creatureCast);
     }
     double scale = get_duration(caster.duration, enemy->Is(creatureDone));
-    double total = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
+    double modifier = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
                                                                      estimate.lowest_defense));
-    return static_cast<long>(total * scale * effect);
+    return static_cast<long>(modifier * scale * increase);
 }
 
 VA(0x00439100, 0x169)
