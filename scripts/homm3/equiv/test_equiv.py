@@ -120,6 +120,46 @@ class SoundRewrites(unittest.TestCase):
         self.assertEquivalent(a, b)
 
 
+    def test_exception_record_is_not_an_indirect_callees_argument(self):
+        # push ebp; mov ebp,esp; push -1; push handler; mov eax,fs:[0];
+        # push eax; mov fs:[0],esp; sub esp,8; push esi; mov esi,ecx; mov eax,[esi];
+        # push 4; push esi; mov ecx,esi; call [eax+8]; pop esi;
+        # mov ecx,[ebp-0xc]; mov fs:[0],ecx; mov esp,ebp; pop ebp; ret
+        a = body('55 8bec 6aff 6800000000 64a100000000 50 64892500000000 83ec08 56 8bf1 8b06 '
+                 '6a04 56 8bce ff5008 5e 8b4df4 64890d00000000 8be5 5d c3',
+                 [(6, '__ehhandler$x', 'dir')])
+        v = self.assertEquivalent(a, a)
+        self.assertIn('an indirect callee pops the bytes pushed since the previous call',
+                      ' '.join(v.assumptions))
+
+    def test_permuted_frame_with_a_typed_escaped_object(self):
+        # push ebp; mov ebp,esp; sub esp,0x10; mov [ebp-0xc],ecx (P);
+        # lea eax,[ebp-8] (X, 8 bytes); push eax; call h(int*) (stdcall);
+        # mov ecx,[ebp-0xc]; mov eax,[ebp-8]; mov [ecx],eax; leave; ret
+        a = body('55 8bec 83ec10 894df4 8d45f8 50 e800000000 8b4df4 8b45f8 8901 8be5 5d c3',
+                 [(0xe, '?h@@YGXPAH@Z')])
+        # retail: X at [ebp-0x10, ebp-8), P at ebp-4
+        b = body('55 8bec 83ec10 894dfc 8d45f0 50 e800000000 8b4dfc 8b45f0 8901 8be5 5d c3',
+                 [(0xe, '?h@@YGXPAH@Z')])
+        # without object sizes, X runs up to the saved EBP and swallows P
+        self.assertEqual(verdict(a, b).verdict, 'unknown')
+        # our debug information: X is [-0xc,-0x4), P is [-0x10,-0xc)
+        v = prove.prove(a, b, THIS_VOID, frame=[(-0x10, -0xc), (-0xc, -0x4)])
+        self.assertEqual(v.verdict, 'equivalent', v)
+        self.assertIn('bounded by our debug information', ' '.join(v.assumptions))
+
+    def test_extended_byte_equality(self):
+        # movsx eax,byte [ecx+0x14]; cmp eax,1; jne +2; mov [ecx],ecx; ret
+        a = body('0fbe4114 83f801 7502 8909 c3')
+        # xor eax,eax; mov al,[ecx+0x14]; cmp eax,1; ...
+        b = body('33c0 8a4114 83f801 7502 8909 c3')
+        # cmp byte [ecx+0x14],1; ...
+        c = body('807914 01 7502 8909 c3'.replace(' 01 ', '01 '))
+        self.assertEquivalent(a, b)
+        self.assertEquivalent(a, c)
+        self.assertEquivalent(b, c)
+
+
 class UnsoundNeighbours(unittest.TestCase):
     def assertNotEquivalent(self, a, b, name=THIS_VOID):
         v = verdict(a, b, name)
@@ -145,6 +185,28 @@ class UnsoundNeighbours(unittest.TestCase):
     def test_signed_versus_unsigned_condition(self):
         a = body('8b01 3bc1 7c02 8909 c3')     # jl
         b = body('8b01 3bc1 7202 8909 c3')     # jb
+        self.assertNotEquivalent(a, b)
+
+    def test_typed_escaped_object_read_at_another_field(self):
+        # as test_permuted_frame_with_a_typed_escaped_object, but retail reads
+        # the second field of X after the call
+        a = body('55 8bec 83ec10 894df4 8d45f8 50 e800000000 8b4df4 8b45f8 8901 8be5 5d c3',
+                 [(0xe, '?h@@YGXPAH@Z')])
+        b = body('55 8bec 83ec10 894dfc 8d45f0 50 e800000000 8b4dfc 8b45f4 8901 8be5 5d c3',
+                 [(0xe, '?h@@YGXPAH@Z')])
+        v = prove.prove(a, b, THIS_VOID, frame=[(-0x10, -0xc), (-0xc, -0x4)])
+        self.assertNotEqual(v.verdict, 'equivalent', v)
+
+    def test_sign_versus_zero_extension_outside_the_common_range(self):
+        # movsx eax,byte [ecx+0x14]; cmp eax,-1; jne  vs  movzx ...
+        a = body('0fbe4114 83f8ff 7502 8909 c3')
+        b = body('0fb64114 83f8ff 7502 8909 c3')
+        v = self.assertNotEquivalent(a, b)
+        # retail's test is constant, ours depends on the loaded byte
+        self.assertEqual(v.verdict, 'different', v)
+        # ordered: movsx/movzx then jl 1 differ for bytes >= 0x80
+        a = body('0fbe4114 83f801 7c02 8909 c3')
+        b = body('0fb64114 83f801 7c02 8909 c3')
         self.assertNotEquivalent(a, b)
 
     def test_dropped_call(self):
@@ -246,6 +308,20 @@ class Terms(unittest.TestCase):
     def test_xor_self_is_zero(self):
         x = term.mk('in', 'x')
         self.assertIs(term.bxor(x, x), term.const(0))
+
+
+class SurveyLeads(unittest.TestCase):
+    def test_reports_callee_and_constant_differences_only(self):
+        from homm3.equiv import survey
+        # push 5; call f; add esp,4; ret  vs  push 6; call g; add esp,4; ret
+        a = body('6a05 e800000000 83c404 c3', [(3, '_f')])
+        b = body('6a06 e800000000 83c404 c3', [(3, '_g')])
+        leads = survey.leads(a, b)
+        self.assertEqual(len(leads), 2, leads)
+        self.assertTrue(leads[0].startswith('calls: ours _f x1 | retail _g x1'), leads)
+        self.assertEqual(leads[1], 'constants: ours 0x5 x1 | retail 0x6 x1')
+        self.assertEqual(survey.leads(a, b, {'_g': '_f'})[:1], ['constants: ours 0x5 x1 | retail 0x6 x1'])
+        self.assertEqual(survey.leads(a, a), [])
 
 
 if __name__ == '__main__':

@@ -264,6 +264,8 @@ def high8(x: T) -> T:
             return val
         if lo == 0 and vw == 8:
             return high8(old)
+    if x.op == 'zx' and x.args[1] == 8:
+        return const(0)
     return mk('hi8', x)
 
 
@@ -296,6 +298,9 @@ def insert(old: T, val: T, lo: int, w: int) -> T:
         return const((old.args[0] & ~m) | ((val.args[0] & WIDTH_MASK[w]) << lo))
     if old.op == 'ins' and old.args[2] == lo and old.args[3] == w:
         old = old.args[0]
+    if old.op == 'c' and old.args[0] == 0 and lo == 0 and w < 32:
+        # `xor r,r; mov rl, v` is `movzx r, v`
+        return zx(val, w)
     return mk('ins', old, val, lo, w)
 
 
@@ -311,6 +316,28 @@ def _orient_diff(d: T) -> T:
     return d if (d.sk, d.op) <= (nd.sk, nd.op) else nd
 
 
+def _extended_eq(d: T):
+    """`ext(x) == k` for d = ±ext(x) - ±k, ext a zero or sign extension of a
+    w-bit x: the w-bit equality `x == k` when k is in the extension's range,
+    else FALSE. So `movsx`/`movzx` then a 32-bit compare equals a narrow
+    compare (and each other) exactly where they agree."""
+    c, terms = _lin_parts(d)
+    if len(terms) != 1:
+        return None
+    (x, k), = terms.items()
+    if x.op not in ('zx', 'sx') or k not in (1, MASK):
+        return None
+    inner, w = x.args
+    target = signed(-c if k == 1 else c)      # ext(x) == target
+    if x.op == 'zx':
+        ok = 0 <= target < (1 << w)
+    else:
+        ok = -(1 << (w - 1)) <= target < (1 << (w - 1))
+    if not ok:
+        return FALSE
+    return eq(inner, const(target & WIDTH_MASK[w]), w)
+
+
 def eq(a: T, b: T, w: int = 32) -> T:
     for x, y in ((a, b), (b, a)):
         if x.op == 'bool' and y.op == 'c':
@@ -322,6 +349,9 @@ def eq(a: T, b: T, w: int = 32) -> T:
         d = sub(a, b)
         if d.op == 'c':
             return TRUE if d.args[0] == 0 else FALSE
+        narrow = _extended_eq(d)
+        if narrow is not None:
+            return narrow
         return mk('eq0', _orient_diff(d))
     if a.op == 'c' and b.op == 'c':
         return TRUE if a.args[0] == b.args[0] else FALSE

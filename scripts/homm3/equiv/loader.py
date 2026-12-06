@@ -169,6 +169,13 @@ def ret_index(objdiff_dir: Path) -> dict[str, int]:
 
 
 _ICF: dict[str, dict[str, str]] = {}
+_ICF_KNOWN: dict[str, set] = {}
+
+
+def known_bodies(objdiff_dir: Path) -> set:
+    """Function names whose candidate body the ICF index has seen."""
+    icf_aliases(objdiff_dir)
+    return _ICF_KNOWN.get(str(objdiff_dir), set())
 
 
 def icf_aliases(objdiff_dir: Path) -> dict[str, str]:
@@ -209,6 +216,7 @@ def icf_aliases(objdiff_dir: Path) -> dict[str, str]:
         if d is not None:
             groups.setdefault(d, []).append(name)
     out = {}
+    _ICF_KNOWN[key] = {n for n, d in bodies.items() if d is not None}
     for names in groups.values():
         if len(names) > 1:
             canon = min(names)
@@ -238,15 +246,16 @@ def address_map(gen_dir: Path) -> dict[str, int]:
             f = line.split(',')
             if len(f) >= 5 and f[4] == 'data':
                 try:
-                    out.setdefault(f[1], int(f[0], 16))
+                    out.setdefault(f[1], (int(f[0], 16), int(f[3], 16)))
                 except ValueError:
                     pass
     _ADDR[key] = out
     return out
 
 
-def data_rva(name: str, amap: dict[str, int]) -> int | None:
+def data_rva(name: str, amap: dict) -> tuple[int, int | None] | None:
+    """(rva, size) of a data symbol; size None for an address-named placeholder."""
     if name in amap:
         return amap[name]
     m = _PLACEHOLDER.fullmatch(name)
-    return int(m.group(1), 16) if m else None
+    return (int(m.group(1), 16), None) if m else None

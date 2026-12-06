@@ -370,6 +370,45 @@ def _shape_diff(a: T, b: T, out: list, depth=0, seen=None) -> bool:
     return r
 
 
+def _resolved(name: str, calls: set, known: set) -> bool:
+    """A relocation target whose identity is settled independently of its
+    spelling: a retail data address, a callee whose body this tree built
+    (so ICF twins are already folded), or a literal named by its contents."""
+    name = str(name)
+    if name.startswith(('D:', 'A:', '??_C@', '__real@')):
+        return True
+    return name in calls and name in known
+
+
+def _free(x: T, entry_mem: T) -> bool:
+    """x can take every value of its width: an entry input, or a load of
+    the function's entry memory that no earlier effect may alias, through an
+    address that is not a fixed symbol (constant data is not arbitrary)."""
+    if x.op == 'in':
+        return True
+    if x.op != 'load' or x.args[2] is not entry_mem or x.args[3]:
+        return False
+    addr = x.args[1]
+    return addr.op != 'sym' and not Tm.is_const(addr) and not (
+        addr.op == 'lin' and all(k.op == 'sym' for k, _ in addr.args[1]))
+
+
+def _contingent(p: T, entry_mem: T) -> bool:
+    """p is true for some entry state and false for another: a (negated)
+    narrow equality of a free value with a constant."""
+    if p.op == 'not':
+        p = p.args[0]
+    if p.op != 'eq':
+        return False
+    _w, x, y = p.args
+    if Tm.is_const(x):
+        x, y = y, x
+    return Tm.is_const(y) and _free(x, entry_mem)
+
+
+PREDICATES = ('lts', 'ltu', 'eq', 'eq0', 'not')
+
+
 def _shape_diff1(a: T, b: T, out: list, depth, seen) -> bool:
     if depth > 60 or len(out) > 50:
         return False
@@ -379,10 +418,20 @@ def _shape_diff1(a: T, b: T, out: list, depth, seen) -> bool:
     if a.op == 'sym' and b.op == 'sym':
         out.append(('symbol', a, b))
         return True
-    if a.op in ('lts', 'ltu', 'eq', 'eq0', 'not') and b.op in ('lts', 'ltu', 'eq', 'eq0', 'not') \
-            and a.op != b.op:
-        out.append(('predicate', a, b))
-        return True
+    if a.op in PREDICATES and b.op in PREDICATES and a.op != b.op:
+        # a different predicate over the same operands (polarity, signedness
+        # or relation); the operands themselves must still have one shape
+        ia = a.args[0] if a.op == 'not' else a
+        ib = b.args[0] if b.op == 'not' else b
+        if ia.op == ib.op:
+            out.append(('predicate', a, b))
+            return _shape_diff(ia, ib, out, depth + 1, seen)
+        if ia.op in ('lts', 'ltu', 'eq') and ib.op in ('lts', 'ltu', 'eq') \
+                and ia.args[0] == ib.args[0]:
+            out.append(('predicate', a, b))
+            return all(_shape_diff(x, y, out, depth + 1, seen)
+                       for x, y in zip(ia.args[1:], ib.args[1:]))
+        return False
     if a.op == 'lin' and b.op == 'lin':
         ca, ia = a.args
         cb, ib = b.args
@@ -429,25 +478,50 @@ def _norm_saved(v: T) -> T:
     return v
 
 
+#: Base of the escaped frame objects' address space in the cross-side run:
+#: far below any real frame offset, and its image of an escaped argument
+#: area [k, ARGS_TOP) stays below every real offset too.
+VSPACE = -0x20000000
+#: The top of an escaped argument area (no caller frame is this large).
+ARGS_TOP = 0x10000000
+
+
+def _shifted(shift: dict):
+    return [(lo + d, hi + d) for (lo, hi), d in shift.items()]
+
+
+def _shift_k(k: int, shift: dict) -> int:
+    for (lo, hi), d in shift.items():
+        if lo <= k < hi:
+            return k + d
+    return k
+
+
 class Comparison:
     def __init__(self, base: Side, target: Side, own: Sg.Sig, sigma=None):
         self.b, self.t, self.own = base, target, own
         self.sigma = dict(sigma or {})
         escaped_b = bool(base.regions)
         escaped_t = bool(target.regions)
-        mf_b = _in_regions(base.regions) if escaped_b else None
-        mf_t = _in_regions(target.regions) if escaped_t else None
+        # Escaped frame objects live in a separate address space on both
+        # sides (VSPACE below the frame), retail's at its own offsets and ours
+        # renamed by sigma, so a renamed object of ours can never meet one of
+        # our plain slots and the memory test is the same on both sides.
+        shift_b = {r: self.sigma.get(r, 0) + VSPACE for r in _disjoint(base.regions or [])}
+        shift_t = {r: VSPACE for r in _disjoint(target.regions or [])}
+        mf_b = _in_regions(_shifted(shift_b)) if escaped_b else None
+        mf_t = _in_regions(_shifted(shift_t)) if escaped_t else None
         self.mb = CrossMachine(base.fn, escaped=escaped_b, memory_frame=mf_b, calls=base.calls,
                                self_data=base.fn.body.data, own_name=base.fn.name)
         self.mt = CrossMachine(target.fn, escaped=escaped_t, memory_frame=mf_t, calls=target.calls,
                                self_data=target.fn.body.data, own_name=target.fn.name)
         self.escaped = escaped_b or escaped_t
-        for mach, side in ((self.mb, base), (self.mt, target)):
-            mach.eh_handler_slots = {k + 4 for _o, why, k in side.escapes
+        from homm3.equiv.sim import translator
+        for mach, side, shift in ((self.mb, base, shift_b), (self.mt, target, shift_t)):
+            mach.eh_handler_slots = {_shift_k(k + 4, shift) for _o, why, k in side.escapes
                                      if why == 'exception registration'}
-        if self.sigma:
-            from homm3.equiv.sim import translator
-            self.mb.tau = translator(self.sigma)
+            if shift:
+                mach.tau = translator(shift)
         self.pairs: dict[int, int] = {}
         self.rpairs: dict[int, int] = {}
         self.maps: dict[tuple, dict] = {}
@@ -716,6 +790,13 @@ class Comparison:
                     raise Mismatch('different-condition',
                                    f"condition {Tm.show(pb)} vs retail {Tm.show(pt)}",
                                    bt[-1], tt[-1], pb, pt)
+            fixed = [p for p in (pb, pt) if p is Tm.TRUE or p is Tm.FALSE]
+            entry = mk('mem', self.b.fn.entry, self.t.fn.entry)
+            if len(fixed) == 1 and _contingent(pt if fixed[0] is pb else pb, entry):
+                raise Mismatch('different-condition',
+                               f"condition {Tm.show(pb)} vs retail {Tm.show(pt)} (one side "
+                               "is constant, the other depends on an unconstrained entry value)",
+                               bt[-1], tt[-1], pb, pt)
             raise Mismatch('condition', f"condition {Tm.show(pb)} vs retail {Tm.show(pt)}",
                            bt[-1], tt[-1], pb, pt)
         if kind == 'goto':
@@ -920,23 +1001,41 @@ def _instruction_features(b: Side, t: Side, cmp: Comparison):
 
 def _alias(body, aliases, amap=None, demangled=None):
     """Canonical relocation targets: an ICF twin becomes its canonical name; a
-    data symbol with a known retail address becomes image-base + RVA (so a
-    one-past-the-end pointer equals the next object's placeholder); two C++
+    data symbol with a known retail address becomes `D:<rva>` inside its
+    object or the absolute `A:<address>` outside it (so a one-past-the-end
+    pointer equals the next object's placeholder); two C++
     names that demangle to the same entity become that entity. Returns the
     body and the set of names whose canonical form came from ICF."""
     from dataclasses import replace as _replace
     from homm3.equiv.loader import Reloc, data_rva
     renamed = set()
     rel = {}
+    respell = {}
+    if demangled and amap is not None:
+        by_text = {}
+        for n, text in demangled.items():
+            if data_rva(n, amap) is not None:
+                by_text.setdefault(text, n)
+        respell = {n: by_text[text] for n, text in demangled.items()
+                   if data_rva(n, amap) is None and text in by_text}
     for site, r in body.relocs.items():
         name, addend = r.symbol, r.addend
+        name = respell.get(name, name)
         a = aliases.get(name) if aliases else None
         if a and a != name:
             renamed.add(name)
             name = a
-        rva = data_rva(name, amap) if amap is not None and name != '.self' else None
-        if rva is not None:
-            name, addend = '<image>', addend + rva
+        hit = data_rva(name, amap) if amap is not None and name != '.self' else None
+        if hit is not None:
+            rva, size = hit
+            if size is not None and 0 <= addend < max(size, 1):
+                # inside its object: the object (by retail address) keeps its
+                # identity for alias analysis whatever its spelling
+                name = f"D:{rva:x}"
+            else:
+                # an address-named placeholder or a pointer outside its object
+                # (one past the end): an absolute address with no object identity
+                name, addend = f"A:{rva + addend:x}", 0
         elif demangled and name in demangled and r.kind != 0x14:
             name = 'cxx:' + demangled[name]
         rel[site] = Reloc(r.site, r.kind, name, addend)
@@ -944,7 +1043,10 @@ def _alias(body, aliases, amap=None, demangled=None):
 
 
 def prove(base_body, target_body, name: str, ret_index=None, aliases=None,
-          amap=None) -> Verdict:
+          amap=None, known=None, frame=None) -> Verdict:
+    """`frame`: our named frame objects as entry-ESP [lo, hi) spans
+    (homm3.equiv.frame), bounding our escaped objects; retail's escaped
+    objects take the translated extent of the object of ours they meet."""
     Tm.reset()
     from homm3.equiv import sim as _sim
     _sim.RET_INDEX = ret_index or {}
@@ -971,32 +1073,58 @@ def prove(base_body, target_body, name: str, ret_index=None, aliases=None,
              if i.mnem == 'call' and i.ops and isinstance(i.ops[0], Imm) and i.ops[0].sym]
     Sg.prime(names)
     try:
-        sb = _settle(fb, 'b')
-        st_ = _settle(ft, 't')
+        sb = _settle(fb, 'b', frame)
+        typed_b = _typed_regions(sb, frame)
+        if frame:
+            # a first renaming guess pairs the escaped objects of both sides in
+            # the order their addresses escape; the proof checks it, and a
+            # failed guess is retried without it
+            st0 = _settle(ft, 't', _translate(frame, {}))
+            guess = _guess_sigma(sb, st0, frame)
+            starts = [guess, {}] if guess else [{}]
+        else:
+            starts = [{}]
+        for n, sigma in enumerate(starts):
+            st_ = _settle(ft, 't', _translate(frame, sigma) if frame else None)
+            try:
+                cmp, sigma = _run(sb, st_, ft, own, sigma, frame)
+                st_ = cmp.t
+                break
+            except Mismatch:
+                if n + 1 == len(starts):
+                    raise
         assumptions = sorted(set(sb.assumptions) | set(st_.assumptions))
+        if typed_b:
+            assumptions.append("escaped frame objects bounded by our debug information "
+                               "(no access beyond them): " + ', '.join(
+                                   f"[{lo:#x},{hi:#x})" for lo, hi in typed_b))
         for tag, side in (('ours', sb), ('retail', st_)):
             if side.regions:
                 assumptions.append(f"escaped frame ({tag}): " + ', '.join(
                     f"[{lo:#x},{hi:#x})" for lo, hi in side.regions) + " compared as memory")
-        sigma = {}
-        for _attempt in range(12):
-            cmp = Comparison(sb, st_, own, sigma)
-            try:
-                cmp.run()
-                break
-            except Mismatch as m:
-                learned = _learn_sigma(m, sb, st_, sigma)
-                if learned is None:
-                    raise
-                sigma = learned
-        else:
-            raise Mismatch('frame', "escaped frame renaming did not settle")
         assumptions.extend(sorted(cmp.mb.assumed | cmp.mt.assumed))
         if sigma:
             assumptions.append("escaped frame objects renamed: " + ', '.join(
                 f"[{lo:#x},{hi:#x})->{d:+#x}" for (lo, hi), d in sorted(sigma.items())))
     except Mismatch as m:
         verdict = 'different' if m.kind.startswith('different') else 'unknown'
+        if verdict == 'different' and known is not None \
+                and m.a is not None and m.b is not None:
+            diffs = []
+            for cand in ((m.b, Tm.pnot(m.b)) if m.kind == 'different-condition' else (m.b,)):
+                found = []
+                if _shape_diff(m.a, cand, found):
+                    diffs += found
+            calls = {r.symbol for bd in (base_body, target_body) for r in bd.relocs.values()
+                     if r.kind == 0x14}
+            unresolved = sorted({n for kind, x, y in diffs if kind == 'symbol'
+                                 for n in (x.args[0], y.args[0])
+                                 if not _resolved(n, calls, known)})
+            if unresolved:
+                verdict = 'unknown'
+                m.detail += (" (symbol identity unresolved: " + ', '.join(unresolved[:3])
+                             + " has no retail address or built body, so it may be the"
+                             " same entity under another name)")
         where = f"ours {m.boff:#x}" if m.boff is not None else ''
         if m.toff is not None:
             where += (' / ' if where else '') + f"retail {m.toff:#x}"
@@ -1026,6 +1154,52 @@ def prove(base_body, target_body, name: str, ret_index=None, aliases=None,
     return Verdict('equivalent', rewrites=feats, assumptions=assumptions)
 
 
+def _run(sb, st_, ft, own, sigma, frame):
+    """Compare, learning the escaped-frame renaming from mismatches that
+    only frame offsets explain. Returns the comparison and the renaming."""
+    for _attempt in range(12):
+        cmp = Comparison(sb, st_, own, sigma)
+        try:
+            cmp.run()
+            return cmp, sigma
+        except Mismatch as m:
+            learned = _learn_sigma(m, sb, st_, sigma)
+            if learned is None:
+                raise
+            sigma = learned
+            if frame:
+                st_ = _settle(ft, 't', _translate(frame, sigma))
+    raise Mismatch('frame', "escaped frame renaming did not settle")
+
+
+def _guess_sigma(sb: Side, st_: Side, frame) -> dict:
+    """Pair the i-th escaped frame address of ours with retail's i-th (by
+    instruction order) and move the typed region of ours that holds it."""
+    def order(side):
+        seen = []
+        for _off, why, k in sorted(side.escapes, key=lambda e: e[0]):
+            if why != 'exception registration' and k not in seen:
+                seen.append(k)
+        return seen
+    regions = _disjoint(sb.regions or [])
+    sigma = {}
+    for kb, kt in zip(order(sb), order(st_)):
+        if kb == kt:
+            continue
+        r = next(((lo, hi) for lo, hi in regions if lo <= kb < hi), None)
+        if r is None or _typed_object(kb, frame) is None:
+            continue
+        d = kt - kb
+        if sigma.get(r, d) != d:
+            return {}
+        sigma[r] = d
+    spans = sorted((lo + sigma.get((lo, hi), 0), hi + sigma.get((lo, hi), 0))
+                   for lo, hi in regions)
+    if any(b0 < a1 for (_a0, a1), (b0, _b1) in zip(spans, spans[1:])):
+        return {}
+    return sigma
+
+
 def _learn_sigma(m: Mismatch, sb: Side, st_: Side, sigma: dict):
     """A mismatch explained only by frame offsets inside escaped regions
     extends the base-to-retail frame renaming; None when it is not."""
@@ -1039,16 +1213,20 @@ def _learn_sigma(m: Mismatch, sb: Side, st_: Side, sigma: dict):
     new = dict(sigma)
     for _kind, cb, ct in diffs:
         kb, kt = Tm.signed(cb.args[0]), Tm.signed(ct.args[0])
-        # kb is already translated when its region has a delta
+        # escaped objects' addresses are in the separate space on both sides
+        if kb >= VSPACE // 2 or kt >= VSPACE // 2:
+            return None
+        kb, kt = kb - VSPACE, kt - VSPACE
+        # kb is already translated by its region's delta
         region = None
         for (lo, hi) in _disjoint(sb.regions):
-            d = new.get((lo, hi), 0)
+            d = sigma.get((lo, hi), 0)
             if lo + d <= kb < hi + d:
                 region = (lo, hi)
                 break
         if region is None or not any(lo <= kt < hi for lo, hi in st_.regions):
             return None
-        d = kt - (kb - new.get(region, 0))
+        d = kt - (kb - sigma.get(region, 0))
         if region in new and new[region] != d:
             return None
         new[region] = d
@@ -1057,11 +1235,6 @@ def _learn_sigma(m: Mismatch, sb: Side, st_: Side, sigma: dict):
     # translated base regions must stay disjoint (a renaming, not a merge)
     spans = sorted((lo + new.get((lo, hi), 0), hi + new.get((lo, hi), 0))
                    for lo, hi in _disjoint(sb.regions))
-    # and must not land on an offset our frame uses as a plain slot
-    slots = _slot_offsets(sb)
-    for a0, a1 in spans:
-        if any(a0 <= k < a1 for k in slots):
-            return None
     for (a0, a1), (b0, b1) in zip(spans, spans[1:]):
         if b0 < a1:
             return None
@@ -1092,12 +1265,15 @@ def _in_regions(regions):
     return lambda off: any(lo <= off < hi for lo, hi in regions)
 
 
-def _regions(side: Side):
+def _regions(side: Side, typed=None):
     """Frame ranges whose addresses escape. An exception registration
-    escapes exactly its record (saved ESP, next, handler, state); any other
-    escaped local object extends at most to the next callee-saved register
-    save, exception record or the return address above it (a compiler never
-    overlaps a live local with those); an escaped argument to the top."""
+    escapes exactly its record (saved ESP, next, handler, state). Another
+    escaped object is the union of the typed objects (`typed`: [lo, hi)
+    spans from debug information, overlapping where scopes share slots)
+    that contain its address; without one it extends at most to the next
+    callee-saved register save, exception record or the return address
+    above it (a compiler never overlaps a live local with those); an
+    escaped argument to the top."""
     eh = []
     others = []
     for _off, why, k in side.escapes:
@@ -1108,19 +1284,56 @@ def _regions(side: Side):
     bounds = sorted(set(side.saves) | {lo for lo, _ in eh} | {0})
     out = list(eh)
     for k in others:
+        obj = _typed_object(k, typed) if typed else None
+        if obj is not None:
+            out.append(obj)
+            continue
         if k >= 0:
-            out.append((k, 1 << 30))
+            out.append((k, ARGS_TOP))
             continue
         hi = next((b for b in bounds if b > k), 0)
         out.append((k, hi))
     return sorted(set(out)) or None
 
 
-def _settle(fn, tag):
+def _typed_regions(side, typed):
+    """Our escaped regions that came from typed objects."""
+    if not typed or not side.regions:
+        return []
+    return sorted(r for r in side.regions if r == _typed_object(r[0], typed))
+
+
+def _translate(spans, sigma):
+    """Retail spans: each typed object of ours, moved by the renaming of the
+    escaped region of ours that holds it."""
+    out = []
+    for lo, hi in spans:
+        d = next((dd for (a, b), dd in sigma.items() if a <= lo and hi <= b), 0)
+        out.append((lo + d, hi + d))
+    return out
+
+
+def _typed_object(k, typed):
+    """The union of the typed spans containing k, closed under overlap."""
+    hit = [sp for sp in typed if sp[0] <= k < sp[1]]
+    if not hit:
+        return None
+    lo, hi = min(a for a, _ in hit), max(b for _, b in hit)
+    grown = True
+    while grown:
+        grown = False
+        for a, b in typed:
+            if a < hi and lo < b and (a < lo or b > hi):
+                lo, hi = min(lo, a), max(hi, b)
+                grown = True
+    return lo, hi
+
+
+def _settle(fn, tag, typed=None):
     regions = None
     for _ in range(4):
         side = analyze(fn, tag, regions)
-        new = _regions(side)
+        new = _regions(side, typed)
         if new is None or (regions and set(new) <= set(regions)):
             return side
         regions = sorted(set(regions or []) | set(new))

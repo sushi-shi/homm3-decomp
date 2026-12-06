@@ -155,13 +155,21 @@ def addr_parts(addr: T):
 
 
 def _syms(base):
+    """Symbols that identify an object (absolute `A:` addresses do not)."""
     if base is None:
         return set()
     if base.op == 'sym':
-        return {base}
+        return {base} if not str(base.args[0]).startswith('A:') else set()
     if base.op == 'lin':
-        return {k for k, v in base.args[1] if k.op == 'sym' and v == 1}
+        return {k for k, v in base.args[1] if k.op == 'sym' and v == 1
+                and not str(k.args[0]).startswith('A:')}
     return set()
+
+
+def _absolute(base, c):
+    if base is not None and base.op == 'sym' and str(base.args[0]).startswith('A:'):
+        return int(base.args[0][2:], 16) + c
+    return None
 
 
 def alias(a1: T, s1: int, a2: T, s2: int, escaped: bool) -> str:
@@ -180,6 +188,11 @@ def alias(a1: T, s1: int, a2: T, s2: int, escaped: bool) -> str:
         if c1 + s1 <= c2 or c2 + s2 <= c1:
             return 'no'
         return 'may'
+    x1, x2 = _absolute(b1, c1), _absolute(b2, c2)
+    if x1 is not None and x2 is not None:
+        if x1 == x2 and s1 == s2:
+            return 'same'
+        return 'no' if (x1 + s1 <= x2 or x2 + s2 <= x1) else 'may'
     f1, f2 = b1 is ESP0, b2 is ESP0
     y1, y2 = _syms(b1), _syms(b2)
     pure1 = b1 is not None and b1.op == 'sym'
@@ -332,7 +345,10 @@ class Machine:
         raise Inconsistent(f"location {loc} has no value")
 
     def _wr(self, st, loc, v):
-        if self.tau is not None:
+        if self.tau is not None and loc != ('r', 'esp'):
+            # the stack pointer is the frame's own coordinate, never an
+            # escaped object's address (it may point into one only as the
+            # top of an allocation)
             v = self.tau(v)
         if loc[0] == 's' and loc[2] != 1:
             for i in range(loc[2]):
@@ -462,6 +478,13 @@ class Machine:
             self.escapes.append((self.cur.off, 'frame address stored to memory', frame_k(v)))
         elif has_frame(v):
             self.escapes.append((self.cur.off, 'exception registration', frame_k(v)))
+            k = frame_offset(v)
+            if k is not None:
+                # the registration record (previous handler, handler, state)
+                # was pushed as frame, not as a callee's arguments
+                rec = {('s', k + i, 4) for i in (0, 4, 8)}
+                st.pushes = [p for p in st.pushes if p not in rec]
+                st.since_call = [p for p in st.since_call if p not in rec]
         shown = v
         if v.op == 'undef':
             # storing garbage leaves garbage: the effect matches any garbage
@@ -518,13 +541,20 @@ class Machine:
             raise Unsupported("ESP is not a frame address")
         return off
 
+    def _stack_addr(self, off: int) -> T:
+        """The address of the stack slot at `off`, renamed as every other
+        frame address of this side is (an escaped object's slot moves)."""
+        a = Tm.add(ESP0, const(off))
+        return self.tau(a) if self.tau is not None else a
+
     def push(self, st, v: T, arg=True):
         off = self.esp(st) - 4
         self._wr(st, ('r', 'esp'), Tm.add(ESP0, const(off)))
         if has_frame(v):
             self.escapes.append((self.cur.off, 'frame address pushed', frame_k(v)))
-        if self.memory_frame(off):
-            self.store(st, Tm.add(ESP0, const(off)), 4, v)
+        a = self._stack_addr(off)
+        if self.memory_frame(frame_offset(a)):
+            self.store(st, a, 4, v)
         else:
             self._wr(st, ('s', off, 4), v)
         if not arg and (v is SAVED or v.op == 'in' and v.args[0] in CALLEE_SAVED):
@@ -535,8 +565,9 @@ class Machine:
 
     def pop(self, st) -> T:
         off = self.esp(st)
-        if self.memory_frame(off):
-            v = self.load(st, Tm.add(ESP0, const(off)), 4)
+        a = self._stack_addr(off)
+        if self.memory_frame(frame_offset(a)):
+            v = self.load(st, a, 4)
         else:
             v = self._rd(st, ('s', off, 4))
         self._wr(st, ('r', 'esp'), Tm.add(ESP0, const(off + 4)))
@@ -967,7 +998,7 @@ class Machine:
             fin = (self.fpop(st),)
         if info is None:
             info = self.call_info(st, ins, sig)
-        args = tuple(self.load(st, Tm.add(ESP0, const(k[1])), k[2]) for k in info.args)
+        args = tuple(self.load(st, self._stack_addr(k[1]), k[2]) for k in info.args)
         for v in args + regs:
             if has_frame(v):
                 self.escapes.append((ins.off, 'frame address passed to a call', frame_k(v)))
@@ -980,7 +1011,8 @@ class Machine:
         self._drop_pushes(st)
         st.since_call = []
         for k in info.args:
-            if k[1] >= esp + info.pops and not self.memory_frame(k[1]):
+            if k[1] >= esp + info.pops and \
+                    not self.memory_frame(frame_offset(self._stack_addr(k[1]))):
                 self._wr(st, k, mk('clob', k, e))
         self._wr(st, ('r', 'eax'), mk('ret', 'eax', e))
         self._wr(st, ('r', 'edx'), mk('ret', 'edx', e))
