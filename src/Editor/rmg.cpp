@@ -9923,26 +9923,31 @@ void type_random_map_generator::countPrimaryTownZones()
 // predecessor setter restores the separate coordinate snapshot before the
 // cost store (its spelling remains provisional), and the shared top-tested
 // search follows retail's loop.
-// The entrance arms share one next position/cell/cost declared before the
-// switch: retail homes every arm's next position in one slot (-0x3c) inside
-// a 0xb0 frame, and Mac keeps one home (0xec) and one cost register (r8).
+// One next position, cell and cost serve the entrance arms and the
+// neighbour relaxation, and the two monolith arms share their subtype,
+// index and destination, all declared at function scope: retail homes
+// every arm's next position in one slot (-0x3c) inside a 0xb0 frame, and
+// Mac keeps one home (0xec) and one cost register (r8). Both images are
+// exact with the two groups together (game 99.99 -> 100, editor 99.99 ->
+// 100); the arms' three alone make the editor exact and lower the game
+// (99.96, frame slots), and the next locals alone compile as before.
 // Each monolith arm forms its cost between the position copy and the cell
 // lookup, as retail schedules it. The entrance test reads one traits
 // reference, like the neighbour test. The neighbour step is a separate
 // value (Mac r3, then r8 = cost + step) chosen by an if/else; that statement
 // mass lets the final neighbour insertion expand both count inserts.
-// Residual (game 99.99%, editor 99.99%): frame-slot colouring only; the
-// two-way arm swaps its subtype and cost-argument homes. One subtype shared
-// by both arms makes the editor exact but rotates the game's direction,
-// road-flag and loop-counter slots (99.97%); a shared loop counter or
-// destination is neutral, and moving the next locals to loop or function
-// scope compiles identically.
 VA(0x00547880, 0x7B1)
 MAC_ADDRESS(0x24bbe0, 0x7e4)  // roadTargets caller + monolith vectors; retail-only
 void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
 {
     std::vector<TRmgMapPosition> openPositions;
     std::vector<int> openCosts;
+    TRmgMapPosition nextPosition;
+    TRmgMapItem* nextMapItem;
+    int nextCost;
+    int subtype;
+    int i;
+    type_object* destination;
 
     openPositions.push_back(position);
     openCosts.push_back(0);
@@ -9970,15 +9975,12 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
             if (!traits.m_enterableFromNorth && !traits.m_clearedOnVisit)
                 direction = RMG_FIRST_NORTHERN_DIRECTION;
 
-            TRmgMapPosition nextPosition;
-            TRmgMapItem* nextMapItem;
-            int nextCost;
             switch (objectType) {
             case LITH_ONEWAY_ENTRANCE:
             case LITH_ONEWAY_EXIT: {
-                int subtype = mapItem->getObject(0)->m_properties->m_prototype->getExtra();
-                for (int i = 0; i < m_monolithsOneWay.size(); ++i) {
-                    type_object* destination = m_monolithsOneWay[i];
+                subtype = mapItem->getObject(0)->m_properties->m_prototype->getExtra();
+                for (i = 0; i < m_monolithsOneWay.size(); ++i) {
+                    destination = m_monolithsOneWay[i];
                     if (destination->m_properties->m_prototype->getExtra() != subtype)
                         continue;
 
@@ -9996,9 +9998,9 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
             }
 
             case LITH_TWOWAY: {
-                int subtype = mapItem->getObject(0)->m_properties->m_prototype->getExtra();
-                for (int i = 0; i < m_monolithsTwoWay.size(); ++i) {
-                    type_object* destination = m_monolithsTwoWay[i];
+                subtype = mapItem->getObject(0)->m_properties->m_prototype->getExtra();
+                for (i = 0; i < m_monolithsTwoWay.size(); ++i) {
+                    destination = m_monolithsTwoWay[i];
                     if (destination->m_properties->m_prototype->getExtra() != subtype)
                         continue;
 
@@ -10034,13 +10036,13 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
         }
 
         while (direction--) {
-            TRmgMapPosition nextPosition = position + g_rmgDirections[direction];
+            nextPosition = position + g_rmgDirections[direction];
 
             if (nextPosition.m_x < 0 || nextPosition.m_x >= m_map.getWidth()
                 || nextPosition.m_y < 0 || nextPosition.m_y >= m_map.getHeight())
                 continue;
 
-            TRmgMapItem* nextMapItem = m_map.getMapItem(nextPosition);
+            nextMapItem = m_map.getMapItem(nextPosition);
             if (nextMapItem->getLandType() == eTerrainWater
                 || !nextMapItem->isPassable())
                 continue;
@@ -10064,7 +10066,7 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
                 stepCost = RMG_ROAD_OFF_ROAD_COST;
             if (direction & 1)
                 stepCost *= RMG_ROAD_DIAGONAL_FACTOR;
-            int nextCost = positionCost + stepCost;
+            nextCost = positionCost + stepCost;
 
             if (nextCost >= nextMapItem->m_movement.m_cost)
                 continue;
