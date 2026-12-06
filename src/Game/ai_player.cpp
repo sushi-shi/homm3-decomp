@@ -2996,10 +2996,10 @@ static void mark_strategic_map(
         if (akAdvObjectTypeTraits[type].m_blocksLanding)
             cell->is_trigger = 0;
 
-        rect.left = max(0L, static_cast<long>(point.x) - 5);
-        rect.top = max(0L, static_cast<long>(point.y) - 5);
-        rect.right = min(static_cast<long>(point.x) + 6, MAP_WIDTH);
-        rect.bottom = min(static_cast<long>(point.y) + 6, MAP_HEIGHT);
+        rect.left = max(0, point.x - 5);
+        rect.top = max(0, point.y - 5);
+        rect.right = min(MAP_WIDTH, point.x + 6);
+        rect.bottom = min(MAP_HEIGHT, point.y + 6);
         currentSearchArray.set_rectangle(rect);
         gpAdvManager->advWindow->animate_bottom_view(false);
         currentSearchArray.SeedPosition(
@@ -3012,12 +3012,10 @@ static void mark_strategic_map(
             nearbyCost = 0;
         } else {
             cell->is_trigger = wasTrigger;
-            topX = max(0L, static_cast<long>(point.x) - 1);
-            topY = max(0L, static_cast<long>(point.y) - 1);
-            short stopX = min(static_cast<long>(point.x) + 2,
-                               MAP_WIDTH);
-            short stopY = min(static_cast<long>(point.y) + 2,
-                               MAP_HEIGHT);
+            topX = max(0, point.x - 1);
+            topY = max(0, point.y - 1);
+            short stopX = min(MAP_WIDTH, point.x + 2);
+            short stopY = min(MAP_HEIGHT, point.y + 2);
             pt.z = point.z;
             nearbyCost = 0;
             for (pt.x = topX; pt.x < stopX; ++pt.x) {
@@ -3101,7 +3099,9 @@ static void unblock_lith(hero* current_hero,
         if (gpSearchArray->get_danger_value(point) < 0)
             continue;
         closest = currentPathCell->cost;
-        static_cast<type_point&>(destination) = point;
+        destination.x = point.x;
+        destination.y = point.y;
+        destination.z = point.z;
         destination.is_critical = 0;
         best_distance = 0;
     }
@@ -3115,8 +3115,10 @@ static void unblock_lith(hero* current_hero,
 // game::get_cell call and searchArray's tagRECT assignment replace forced
 // inlining and eight statement pins (four separate bounds assignments are
 // lower; header and out-of-class aggregate assignments emit identical
-// bytes). cppMin/cppMax take their arguments by reference: by-value
-// arguments produced dangling result references (byte-flat here).
+// bytes). The bounds call the by-value int max/min wrappers with the map
+// limit first, as DC 3437..3440 and 3458..3461 do (`?max@@YAHHH@Z`,
+// `?min@@YAHHH@Z`, MAP_WIDTH in r4); retail stores the coordinate operand
+// in the second argument's home.
 // mark_strategic_map reads cell->type before GetMapExtra, and unblock_lith
 // snapshots m_valid directly. unblock_lith's loop cell lookup is direct (DC
 // 0x33bd6 calls NewfullMap::cell(x, y, z) with no inline scope, while line
@@ -3134,18 +3136,39 @@ static void unblock_lith(hero* current_hero,
 // audit's missing GetMapExtra here is a platform difference). The
 // zero-count destination vector is the native fill constructor, not a
 // default constructor (Mac 0x33328..0x3335c, DC constructor 0x38c3c).
-// With these the C2 inline budget tree matches retail (`homm3 vc6
-// predict-inline` reports only the obscureCell tail merge below).
+// Retail and DC agree on the nearby tests: the best point is nearby when
+// its path starts at the hero or its cell cost is within nearbyCost (DC
+// 3708, no move-cost term); a candidate needs BOTH cell cost and move cost
+// within it (DC 3728, retail `jg` twice at 0x42ea68); and both are cleared
+// when the player has NO towns (DC 3711/3730 and retail 0x42e95a test the
+// flag set, not clear). The trigger test reads the candidate's own cell
+// (`mov eax,[ebx]` at 0x42ea12; DC 3725 loads the pathCell's x/y at +0),
+// not last_point. The value block (DC 3736..3752) and the nearby/continue
+// ladder (DC 3764..3782) keep DC's if/else shapes, which place retail's
+// positive-value arm and both continue paths. unblock_lith assigns
+// destination x, y and z separately (DC 3626..3628; retail 0x42e7ea..
+// 0x42e847 merges each bitfield), not as one type_point copy; that also
+// gives its wasOnMap byte retail's memory home and keeps the four
+// obscure_cell tails distinct. With these the loop's game::get_cell expands
+// inline as retail's does (with the last_point argument that site missed
+// C2's remaining budget by two units).
+// One function-scope `cell` serves the best point's lookup and every loop
+// candidate: DC keeps both results in r13 (3706 and the get_cell before
+// 3723). Separate bestCell/currentPathCell locals left the second word of
+// `start` in EBX instead of retail's ECX, rotating the scratch registers of
+// the start packing, the else branch and the loop head (97.59%); the shared
+// variable gives retail's allocation and the exact body.
 // Failed probes at 83.37%: non-static unblock_lith 64.63%, non-static
 // mark_strategic_map 41.50%, mapCells after find_all_destinations 81.48%.
 // Byte-flat: static or non-static find_all_destinations, bool wasOnMap /
 // noTowns / isNearby, const wasOnMap, declaration swaps (start/destinations,
-// cell before wasOnMap), and in unblock_lith a combined town-owner condition
-// or a scope ending the initial cell before the direction loop.
-// Residual: retail keeps the byte wasOnMap in memory (EBX went to cell), so
-// its four obscureCell tails stay distinct while ours cross-jump three into
-// one; the ESI/EDI/EBX binding of the inline copies (behavior catalog B1) is
-// the remaining wall.
+// cell before wasOnMap), and in unblock_lith a scope ending the initial
+// cell before the direction loop.
+// At 97.59% (before the shared cell): DC's statement order for the accept
+// block (rawValue first, best_point copy fourth) adds a mismatch there;
+// byte-flat were a function-scope candidateRaw, operand swaps of the start
+// comparisons, `numTowns == 0`, DC's local order in mark_strategic_map and
+// spellings of the get_cell argument (casts, explicit type_point copy).
 VA(0x0042e0b0, 0xb6e)
 DC_ADDRESS(0x033cf8, 0x46a)
 MAC_ADDRESS(0x0332f8, 0x71c)  // anchor-caller move_hero + order bracket
@@ -3164,6 +3187,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     type_point start;
     HeroDestination point;
     long bestDistance;
+    pathCell* cell;
 
     long mapCells = gpGame->GetNumMapLevels() * MAP_WIDTH * MAP_HEIGHT;
     rawValue = find_all_destinations(current_hero, gpSearchArray,
@@ -3197,17 +3221,15 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     } else {
         bestDistance = best_point.move_cost;
         rawValue = best_raw_value;
-        if (bestDistance > 100)
-            rawValue = rawValue * 100 / bestDistance;
-        pathCell* bestCell = gpSearchArray->get_cell(best_point,
-                                                      false);
+        if (best_point.move_cost > 100)
+            rawValue = rawValue * 100 / best_point.move_cost;
+        cell = gpSearchArray->get_cell(best_point, false);
         best_point.is_nearby =
-            bestCell->last_point == start
-            || bestCell->cost <= nearbyCost
-            || best_point.move_cost <= nearbyCost;
-        if (bestCell->adjusted_cost > bestCell->cost)
+            cell->last_point == start
+            || cell->cost <= nearbyCost;
+        if (cell->adjusted_cost > cell->cost)
             best_point.is_nearby = 0;
-        if (rawValue < 0 || !noTowns)
+        if (rawValue < 0 || noTowns)
             best_point.is_nearby = 0;
     }
 
@@ -3216,29 +3238,34 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         if (best_point.value > 0 && point.value == 0)
             continue;
 
-        pathCell* currentPathCell = gpSearchArray->get_cell(point, false);
+        cell = gpSearchArray->get_cell(point, false);
         unsigned char isNearby = 0;
-        if (currentPathCell->last_point == start
-            && gpGame->get_cell(currentPathCell->last_point)->is_trigger) {
+        if (cell->last_point == start
+            && gpGame->get_cell(*cell)->is_trigger) {
             isNearby = 1;
         }
-        if (currentPathCell->cost <= nearbyCost
-            || point.move_cost <= nearbyCost)
+        if (cell->cost <= nearbyCost
+            && point.move_cost <= nearbyCost)
             isNearby = 1;
-        if (currentPathCell->adjusted_cost > currentPathCell->cost || !noTowns)
+        if (cell->adjusted_cost > cell->cost || noTowns)
             isNearby = 0;
 
         long candidateRaw = net_value_of_location(
-            current_hero, point, strategicMap, currentPathCell, gpSearchArray);
-        long value = candidateRaw;
-        if (candidateRaw > 0) {
-            if (point.move_cost > 100)
+            current_hero, point, strategicMap, cell, gpSearchArray);
+        long value;
+        if (candidateRaw <= 0) {
+            value = candidateRaw;
+        } else {
+            if (point.move_cost > 100) {
                 value = candidateRaw * 100 / point.move_cost;
+            } else {
+                value = candidateRaw;
+            }
             if (value < 1)
                 value = 1;
-        } else if (candidateRaw < 0) {
-            isNearby = 0;
         }
+        if (value < 0)
+            isNearby = 0;
         gpAdvManager->advWindow->animate_bottom_view(false);
 
         if (point.value == 0 && value <= rawValue)
@@ -3246,21 +3273,24 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         if (!point.is_critical
             && ((best_point.value == 0 && point.value == 0)
                 || (best_point.value > 0 && point.value > 0))) {
-            if (!best_point.is_nearby) {
-                if (!isNearby && value <= rawValue)
-                    continue;
-            } else {
+            if (best_point.is_nearby || isNearby) {
                 if (!isNearby)
                     continue;
-                if (bestDistance < currentPathCell->cost)
-                    continue;
-                if (bestDistance == currentPathCell->cost && value <= rawValue)
+                if (best_point.is_nearby) {
+                    if (bestDistance < cell->cost)
+                        continue;
+                    if (bestDistance == cell->cost
+                        && value <= rawValue)
+                        continue;
+                }
+            } else {
+                if (value <= rawValue)
                     continue;
             }
         }
 
         best_point = point;
-        bestDistance = currentPathCell->cost;
+        bestDistance = cell->cost;
         best_raw_value = candidateRaw;
         best_point.is_nearby = isNearby;
         rawValue = value;
