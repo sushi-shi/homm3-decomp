@@ -4,7 +4,7 @@
 
 // Dreamcast's TArtifact enum names eArtifactSpellbook=0 and
 // eArtifactSpellScroll=1. The old separate EArtifactId made a spellbook
-// select type_artifact(SpellID), since SpellID is currently an int alias.
+// select type_artifact(SpellID), while SpellID was an int alias.
 // DC combatwindow.cpp:82 explicitly calls type_artifact(TArtifact);
 // retail 0x472010+0xd3 stores {0,-1}, not the scroll payload {1,0}.
 // Keep the existing byte-proven ordinals in this single enum so overload

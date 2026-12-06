@@ -567,13 +567,13 @@ TSpellScroll::TSpellScroll(const TObjectType& objType, TRawIStream* pIStream, in
     assert(pIStream != NULL);
     signed char spell;
     *pIStream >> spell;
-    setSpell(ESpellId(spell));
+    setSpell(SpellID(spell));
     signed char aReserved[kNumSpellScrollReserved];
     *pIStream >> aReserved;
 }
 
 VA(0x0048ed72, 0xa)
-void TSpellScroll::setSpell(ESpellId newSpell)
+void TSpellScroll::setSpell(SpellID newSpell)
 {
     _m_spell = newSpell;
 }
@@ -733,7 +733,7 @@ TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, int versio
         setSecondarySkill(TSecondarySkill(reward));
         break;
     case eRewardSpell:
-        setSpell(ESpellId(reward));
+        setSpell(SpellID(reward));
         break;
     }
     signed char aReserved[kNumScholarReserved];
@@ -760,7 +760,7 @@ void TScholar::setSecondarySkill(TSecondarySkill newSecondarySkill)
 }
 
 VA(0x0048f45c, 0xa)
-void TScholar::setSpell(ESpellId newSpell)
+void TScholar::setSpell(SpellID newSpell)
 {
     _m_spell = newSpell;
 }
@@ -830,7 +830,7 @@ TShrine::TShrine(const TObjectType& objType) : TGameObject(objType), _m_spell(eS
 {
 }
 
-void TShrine::setSpell(ESpellId newSpell)
+void TShrine::setSpell(SpellID newSpell)
 {
     assert(newSpell >= eSpellNone && newSpell < kNumSpells);
     _m_spell = newSpell;
@@ -852,7 +852,7 @@ TShrine::TShrine(const TObjectType& objType, TRawIStream* pIStream, int version)
             && (akSpellTraits[newSpell].m_level != getSpellLevel() || (akSpellTraits[newSpell].m_flags & 0x2000)
                 || akSpellTraits[newSpell].m_school == const_invalid_school))
             newSpell = eSpellNone;
-        setSpell(ESpellId(newSpell));
+        setSpell(SpellID(newSpell));
         signed char aReserved[kNumShrineReserved];
         *pIStream >> aReserved;
     }

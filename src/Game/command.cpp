@@ -506,7 +506,7 @@ void combatManager::SetCombatDirections(int hex)
     currentArmy->indexToAttack = oldSlot;
 }
 
-VA_COMPGEN(0x0047a670, 0x11, TREE_BEGIN, int_set)
+VA_COMPGEN(0x0047a670, 0x11, TREE_BEGIN, SpellID_set)
 
 DC_ADDRESS(0x06bde0, 0x28)
 DC_LOC(860, 4)
@@ -851,7 +851,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
                 } else {
-                    InitiateSpell(static_cast<ESpellId>(ViewSpells()), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                    InitiateSpell(static_cast<SpellID>(ViewSpells()), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                     ResetMouse();
                 }
                 return MESSAGE_DISPATCH_CONSUME;
@@ -1085,7 +1085,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 if (currentArmy->armyType == eCreatureFaerieDragon
                         && currentArmy->sMonInfo.m_hasSpell) {
                     InitiateSpell(
-                        static_cast<ESpellId>(currentArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                        static_cast<SpellID>(currentArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                     if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                         giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
                 }
@@ -1584,7 +1584,7 @@ void combatManager::DoCommand(int command)
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-            InitiateSpell(static_cast<ESpellId>(spell), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+            InitiateSpell(static_cast<SpellID>(spell), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
             ResetMouse();
         }
         break;

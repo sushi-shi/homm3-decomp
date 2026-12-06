@@ -320,11 +320,11 @@ public:
     virtual void write(TRawOStream* pOStream, int version) const;
     virtual bool isCustomized() const;
 
-    ESpellId getSpell() const { return _m_spell; }
-    void setSpell(ESpellId newSpell);
+    SpellID getSpell() const { return _m_spell; }
+    void setSpell(SpellID newSpell);
 
 private:
-    ESpellId _m_spell;
+    SpellID _m_spell;
 };
 
 // A resource pile and its quantity (0 is random); its type is the object
@@ -394,8 +394,8 @@ public:
     void setPrimarySkill(TPrimarySkill newPrimarySkill);
     TSecondarySkill getSecondarySkill() const { return _m_secondarySkill; }
     void setSecondarySkill(TSecondarySkill newSecondarySkill);
-    ESpellId getSpell() const { return _m_spell; }
-    void setSpell(ESpellId newSpell);
+    SpellID getSpell() const { return _m_spell; }
+    void setSpell(SpellID newSpell);
 
     virtual void write(TRawOStream* pOStream, int version) const;
     virtual bool isCustomized() const { return _m_rewardType != eRewardRandom; }
@@ -404,7 +404,7 @@ private:
     TRewardType _m_rewardType;
     TPrimarySkill _m_primarySkill;
     TSecondarySkill _m_secondarySkill;
-    ESpellId _m_spell;
+    SpellID _m_spell;
 };
 
 // The Grail's site and its dig radius. It may not lie within nine cells
@@ -438,11 +438,11 @@ public:
     virtual bool isCustomized() const;
 
     int getSpellLevel() const;
-    ESpellId getSpell() const { return _m_spell; }
-    void setSpell(ESpellId newSpell);
+    SpellID getSpell() const { return _m_spell; }
+    void setSpell(SpellID newSpell);
 
 private:
-    ESpellId _m_spell;
+    SpellID _m_spell;
 };
 
 // A witch hut and the secondary skills it may teach: any but leadership

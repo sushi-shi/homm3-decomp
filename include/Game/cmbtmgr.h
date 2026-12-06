@@ -1093,7 +1093,7 @@ public:
     void PlaceArmyInGrid(const army& a, int hex);
     // Retail 0x59ec50 extends Dreamcast's one-argument spells.cpp:176
     // routine with the creature-cast selector passed by command.cpp.
-    void InitiateSpell(ESpellId spellToCast, int creatureSpell);
+    void InitiateSpell(SpellID spellToCast, int creatureSpell);
     bool place_obstacle(int obstacle_id);
     void beginObstacleTraversal(army* stack);  // 0x46a520
     bool checkObstacleAttacks(army* thisArmy, bool isWalking);
@@ -1483,7 +1483,7 @@ public:
     void remove_corpse(hexcell& hex, long group, long index);  // 0x5a7320
     // Dreamcast types creatureSpell bool; Complete keeps it integral for
     // the artifact caster value 2.
-    bool HasValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
+    bool HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                              int castingSide,
                              bool firstTarget,
                              long creatureSpell);  // 0x5a40d0
@@ -1495,7 +1495,7 @@ public:
     // (spells.cpp:2645 / 3078); DC spells mastery as TSkillMastery.
     // Hero getSpellLevel already returns this enum; callers forward it
     // directly, including eMasteryExpert for the artifact casts.
-    bool ValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
+    bool ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                           int targetIndex, int castingSide,
                           bool firstTarget,
                           long creatureSpell);  // 0x5a39c0
@@ -1505,17 +1505,17 @@ public:
     // Dreamcast spells.cpp:4984. Complete has no separate retail body:
     // VC6 expands this source helper into CastSpell's shared
     // Resurrection/Animate Dead arm.
-    inline void Resurrect(ESpellId spell, int targetHex, int power,
+    inline void Resurrect(SpellID spell, int targetHex, int power,
                           TSkillMastery mastery, const hero* castingHero);
     int ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
                            const hero* castingHero, const hero* targetHero,
                            const army* target,
                            bool printResult) const;  // 0x5a7890
-    int ModifySpellDamage(int baseDamage, SpellID spellType,
+    int ModifySpellDamage(int baseDamage, int spellType,
                           const hero* castingHero, const hero* affectedHero,
                           const army* targetArmy,
                           bool printResult) const;
-    int ModifySpellDamageForSpells(int damage, SpellID spell,
+    int ModifySpellDamageForSpells(int damage, int spell,
                                    const army* target) const;  // 0x5a7bb0
     // 0x495bf0, carried by drawing.obj (drawing.cpp:2093) and located
     // there already; declared here because AddArmy calls it.
@@ -1540,7 +1540,7 @@ public:
     // 0x5a66d0, the mass-spell applier ClearEffects (0x5a66b0) clears
     // `effected` for. It rolls SpellCastWorkChance separately per stack
     // on both sides and records which ones took the spell.
-    void SetMassSpellInfluence(const hero* castingHero, SpellID spell,
+    void SetMassSpellInfluence(const hero* castingHero, int spell,
                                TSkillMastery level, int power,
                                int castingSide,
                                long creatureSpell);  // 0x5a66d0
@@ -1549,7 +1549,7 @@ public:
     // collect the stacks the area covers, roll each one separately and
     // damage the ones that take it. The DC prototype (spells.cpp:3324)
     // supplies the four parameter names.
-    void AreaEffect(int targetCell, SpellID spellType, TSkillMastery mastery,
+    void AreaEffect(int targetCell, int spellType, TSkillMastery mastery,
                     int power);  // 0x5a4970
     // 0x5a4bc0, the field-wide burn. The DC prototype (spells.cpp:3389)
     // supplies both parameter names; `level` is what indexes the spell's
@@ -1605,7 +1605,7 @@ public:
     void mark_area_effect(long target_hex, long radius,
                           unsigned char include_center,
                           std::vector<long>& result);  // 0x5a4170
-    void SpellTargetMessage(SpellID spellId, int targetIndex,
+    void SpellTargetMessage(int spellId, int targetIndex,
                             bool first_target);  // 0x5a8690
     void DoBolt(int bHandleResets, int iSourceX, int iSourceY, int iDestX,
                 int iDestY, int iSplitFrequency, int iMaxSplitLength,
@@ -1614,11 +1614,11 @@ public:
                 int iSegmentLength, int iDrawsPerSegment,
                 int bDistortAlways, int iDelay,
                 int bFlashLighten);  // 0x5a5c20
-    void display_failure_reason(ESpellId spell, const char* msg,
+    void display_failure_reason(SpellID spell, const char* msg,
                                 long hex);  // 0x5a2c60
 
 private:
-    std::string get_failure_reason(ESpellId spell, const char* msg,
+    std::string get_failure_reason(SpellID spell, const char* msg,
                                    long hex);  // 0x5a2880
 
 public:
@@ -1637,7 +1637,7 @@ public:
                                std::vector<long>& result);
     // Dreamcast types creatureSpell bool; Complete's is an integer: cast_spell also forwards the
     // artifact caster value 2, and SpellCastWorkChance distinguishes == 1.
-    bool ValidSpellTargetArmy(SpellID spellId, int castingSide,
+    bool ValidSpellTargetArmy(int spellId, int castingSide,
                               const army* targetArmy,
                               bool firstTarget,
                               long creatureSpell) const;  // 0x5a3c80
@@ -1646,11 +1646,11 @@ public:
     void CastSpell(SpellID spellId, int targetIndex,
                    int isMonsterSpell, int secondaryIndex,
                    TSkillMastery monsterSkill, long monsterPower);
-    float SpellCastWorkChance(SpellID spell, int side, const army* target,
+    float SpellCastWorkChance(int spell, int side, const army* target,
                               bool redirected,
                               bool firstTarget,
                               long creatureSpell) const;
-    bool SpellCastWorks(SpellID spell, int side,
+    bool SpellCastWorks(int spell, int side,
                         const army* target,
                         bool redirected,
                         long creatureSpell) const;  // 0x5a8640
@@ -1665,7 +1665,7 @@ private:
     // find_animate_dead_target, and otherwise answers cells[hex].get_army().
     // Declared beside the leaves it calls rather than at the end of the
     // class because this run of spells.obj leaves is already unconditional.
-    army* find_spell_target(ESpellId spell, long side, long hex,
+    army* find_spell_target(SpellID spell, long side, long hex,
                           bool firstTarget,
                           long creatureSpell);  // 0x5a3950
 
@@ -1723,14 +1723,14 @@ public:
     // DC cmbtmgr.cpp:4158: PowEffect(TSpellEffectID, int).
     // The enum uses the same int-wide retail argument slot.
     void PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
-    void ShowSpellMessage(int bIsMonsterSpell, SpellID spellId,
+    void ShowSpellMessage(int bIsMonsterSpell, int spellId,
                           army* targetArmy);  // 0x5a8950
 
     // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
     // Complete's three-argument leaf retains its wider creature-spell domain.
     DC_ADDRESS(0x042a3c, 0x38)
     DC_LOC(1466, 3)
-    army* find_resurrection_target(ESpellId spell, long group, long hex,
+    army* find_resurrection_target(SpellID spell, long group, long hex,
                                    bool creatureSpell)
     {
         if (spell == eSpellAnimateDead)

@@ -3186,7 +3186,7 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
             view->DoModal();
             if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
                 InitiateSpell(
-                    static_cast<ESpellId>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                    static_cast<SpellID>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                 if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                     giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
             }
@@ -3955,11 +3955,11 @@ VA_COMPGEN(0x0046b1e0, 0x31, VECTOR_UFILL, TObstacle)
 VA_COMPGEN(0x0046A680, 0xBE, CLASS_CTOR, set)
 
 // erase(iterator, iterator) - the range form.
-VA_COMPGEN(0x0046a740, 0x121, TREE_ERASE_RANGE, int_set)
+VA_COMPGEN(0x0046a740, 0x121, TREE_ERASE_RANGE, SpellID_set)
 
 // erase(iterator) - the single-iterator form.
-VA_COMPGEN(0x0046a870, 0x50F, TREE_ERASE_ITERATOR, int_set)
+VA_COMPGEN(0x0046a870, 0x50F, TREE_ERASE_ITERATOR, SpellID_set)
 
-VA_COMPGEN(0x0046ad80, 0x7E, TREE_ERASE, int_set)
+VA_COMPGEN(0x0046ad80, 0x7E, TREE_ERASE, SpellID_set)
 
-VA_COMPGEN(0x0046ae00, 0xA3, TREE_CONST_ITERATOR_INC, int_set)
+VA_COMPGEN(0x0046ae00, 0xA3, TREE_CONST_ITERATOR_INC, SpellID_set)

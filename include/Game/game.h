@@ -1212,8 +1212,8 @@ public:
     int GetLastHuman() const;
     bool IsLastHuman(int gamePos) const;  // 0x4cec50
     bool IsMultiplayer() const;  // 0x4cec90
-    ESpellId GetRandomSpell(std::bitset<5> spellLevels);  // 0x4c95a0
-    ESpellId GetRandomSpell(int level);
+    SpellID GetRandomSpell(std::bitset<5> spellLevels);  // 0x4c95a0
+    SpellID GetRandomSpell(int level);
     // 0x4ca040. Retail carries a parameter the Dreamcast declarator
     // (`?CreateTownHeroes@game@@QAAXXZ`, no arguments) does not: the body
     // ends `ret 4`, tests [ebp+8] for null once per slot and separately

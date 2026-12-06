@@ -463,7 +463,7 @@ public:
     // +0xbc; five rows close exactly at that count band.
     // DC town records 0x1aa3/0x61b5/0x631f: townSpells is SpellID[5][6]
     // (arrays 0x3f11/0x1efc, canonical signed enum 0x1b61).
-    ESpellId townSpells[5][6];
+    SpellID townSpells[5][6];
     signed char maxTownSpellAvailable[5];
     // +0xc1..+0xc3 alignment padding (retail's ??4town copies the five
     // count bytes and goes straight to the string assign).

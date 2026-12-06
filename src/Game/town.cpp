@@ -806,7 +806,7 @@ void town::initialize_spells(const TownExtra* townSetup)
                         akSpellTraits[spell].m_townGetsItChance[townType];
                     if (townSetup->m_fixedSpells[spell]) {
                         townSpells[level - 1][slot] =
-                            static_cast<ESpellId>(spell); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                            static_cast<SpellID>(spell); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                         prohibited[spell] = true;
                         break;
                     }
@@ -829,7 +829,7 @@ void town::initialize_spells(const TownExtra* townSetup)
                 }
             }
             townSpells[level - 1][slot] =
-                static_cast<ESpellId>(spell); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<SpellID>(spell); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
             prohibited[spell] = true;
         }
     }

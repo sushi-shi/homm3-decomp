@@ -1758,7 +1758,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
             count = infile->read(&charBuffer, sizeof(charBuffer));
             if (count < sizeof(charBuffer))
                 return -1;
-            thisBox.Spells[x] = H3_ENUM_DECODE(ESpellId, charBuffer);
+            thisBox.Spells[x] = H3_ENUM_DECODE(SpellID, charBuffer);
         }
     }
 
@@ -2074,7 +2074,7 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        thisBox.Spells[x] = H3_ENUM_DECODE(ESpellId, charBuffer);
+        thisBox.Spells[x] = H3_ENUM_DECODE(SpellID, charBuffer);
     }
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
@@ -2158,7 +2158,7 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 // the spot - every skill the scenario has not disabled, or every spell that
 // both belongs to a school and is not disabled - and then indexed by one
 // Random over the list's length. Both lists own their vector teardown.
-// The spell candidates are ESpellId (exchange_spells' DC locals prove
+// The spell candidates are SpellID (exchange_spells' DC locals prove
 // vector<enum SpellID>), the skill candidates TSecondarySkill.
 VA(0x00500b30, 0x2AE)
 DC_ADDRESS(0x0efbb8, 0x26e)
@@ -2217,10 +2217,10 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 
     case const_scholar_spell:
         if (isRandom) {
-            std::vector<ESpellId> candidates;
-            for (ESpellId spell = eSpellSummonBoat;
+            std::vector<SpellID> candidates;
+            for (SpellID spell = eSpellSummonBoat;
                  spell < kNumSpells;
-                 spell = H3_ENUM_DECODE(ESpellId, spell + 1)) {
+                 spell = H3_ENUM_DECODE(SpellID, spell + 1)) {
                 if (akSpellTraits[spell].m_school
                     && !gpGame->m_spellDisabledInfo[spell])
                     candidates.push_back(spell);

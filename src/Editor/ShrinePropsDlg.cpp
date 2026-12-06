@@ -101,7 +101,7 @@ void TShrinePropsDlg::OnOK()
 {
     CDialog::OnOK();
     if (_m_spellChoice)
-        _m_spell = ESpellId(_m_spellList.GetItemData(_m_spellList.GetCurSel()));
+        _m_spell = SpellID(_m_spellList.GetItemData(_m_spellList.GetCurSel()));
     else
         _m_spell = eSpellNone;
     _m_bModified = _m_bModified || _m_spell != _m_pShrine->getSpell();

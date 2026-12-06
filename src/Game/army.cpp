@@ -3138,19 +3138,19 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
         bloodlustBonus = amount;
         if (castingHero)
             bloodlustBonus += castingHero->GetHeroSpellBonus(
-                spell, sMonInfo.level, amount);
+                SpellID(spell), sMonInfo.level, amount);
         break;
     case eSpellPrecision:
         precisionBonus = amount;
         if (castingHero)
             precisionBonus += castingHero->GetHeroSpellBonus(
-                spell, sMonInfo.level, amount);
+                SpellID(spell), sMonInfo.level, amount);
         break;
     case eSpellWeakness:
         weaknessPenalty = amount;
         if (castingHero)
             weaknessPenalty += castingHero->GetHeroSpellBonus(
-                spell, sMonInfo.level, amount);
+                SpellID(spell), sMonInfo.level, amount);
         if (sMonInfo.attackSkill < weaknessPenalty)
             weaknessPenalty = sMonInfo.attackSkill;
         sMonInfo.attackSkill = sMonInfo.attackSkill - weaknessPenalty;
@@ -3159,14 +3159,14 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
         toughskinBonus = amount;
         if (castingHero)
             toughskinBonus += castingHero->GetHeroSpellBonus(
-                spell, sMonInfo.level, amount);
+                SpellID(spell), sMonInfo.level, amount);
         sMonInfo.defenseSkill = sMonInfo.defenseSkill + toughskinBonus;
         break;
     case eSpellPrayer:
         prayerBonus = amount;
         if (castingHero)
             prayerBonus += castingHero->GetHeroSpellBonus(
-                spell, sMonInfo.level, amount);
+                SpellID(spell), sMonInfo.level, amount);
         sMonInfo.attackSkill = sMonInfo.attackSkill + prayerBonus;
         sMonInfo.defenseSkill = sMonInfo.defenseSkill + prayerBonus;
         if (!Is(creatureSiegeWeapon))
@@ -3182,7 +3182,7 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
         fortuneBonus = amount;
         if (castingHero)
             fortuneBonus += castingHero->GetHeroSpellBonus(
-                spell, sMonInfo.level, amount);
+                SpellID(spell), sMonInfo.level, amount);
         break;
     case eSpellMisfortune:
         misfortunePenalty = amount;
@@ -3193,7 +3193,7 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
             tailwindBonus = amount;
             if (castingHero)
                 tailwindBonus += castingHero->GetHeroSpellBonus(
-                    spell, sMonInfo.level, amount);
+                    SpellID(spell), sMonInfo.level, amount);
             sMonInfo.speed = sMonInfo.speed + tailwindBonus;
             sMonFrameInfo.iWalkCycleTime =
                 static_cast<long>(origWalkCycleTime * 0.65);
@@ -4337,7 +4337,7 @@ bool army::can_cast_spell(long hex) const
     case eCreatureFaerieDragon:
         return target != NULL
             && gpCombatManager->ValidSpellTargetArmy(
-                m_faerieDragonSpell, get_controlling_side(), target, true, 1);
+                SpellID(m_faerieDragonSpell), get_controlling_side(), target, true, 1);
     case eCreatureStormElemental:
         return target != NULL
             && gpCombatManager->ValidSpellTargetArmy(
@@ -4516,7 +4516,8 @@ DC_LOC(5546, 11)
 long army::get_valid_caliph_spells(const army* target) const
 {
     long count = 0;
-    for (SpellID spell = 10; spell < kNumSpells; spell++) {
+    for (SpellID spell = eSpellFirstCombatSpell; spell < kNumSpells;
+         spell = SpellID(spell + 1)) {
         if (is_valid_caliph_spell(spell, target))
             count++;
     }
@@ -4539,7 +4540,7 @@ void army::cast_caliph_spell(long hex)
     if (count == 0)
         return;
     long pick = Random(1, count);
-    for (spell = 10; spell < kNumSpells; spell++) {
+    for (spell = eSpellFirstCombatSpell; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (is_valid_caliph_spell(spell, target)) {
             if (--pick == 0) {
                 // This creature cast uses advanced mastery (2).
@@ -4556,7 +4557,7 @@ MAC_ADDRESS(0x05469c, 0x64)
 void army::castFaerieDragonSpell(long hex)
 {
     if (combatManager::ValidHex(hex))
-        gpCombatManager->CastSpell(m_faerieDragonSpell, hex, 1, -1, eMasteryAdvanced,
+        gpCombatManager->CastSpell(SpellID(m_faerieDragonSpell), hex, 1, -1, eMasteryAdvanced,
                                    numTroops * 5);
 }
 
@@ -4625,7 +4626,7 @@ unsigned char army::castEnchanterSpell()
         play_sample(SHOOT_SAMPLE);
         gpCombatManager->PowEffect(eSpellEffectNone, 1);
     }
-    gpCombatManager->CastSpell(spell, -1, 1, -1, eMasteryExpert, 3);
+    gpCombatManager->CastSpell(SpellID(spell), -1, 1, -1, eMasteryExpert, 3);
     return 1;
 }
 

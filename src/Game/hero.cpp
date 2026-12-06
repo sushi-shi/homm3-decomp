@@ -6013,7 +6013,7 @@ int hero::GetManaCost(int whichSpell, const armyGroup* enemy,
 {
     if (whichSpell == eSpellTitansLightningBolt)
         return 0;
-    TSkillMastery mastery = this->get_spell_level(whichSpell, magicTerrain);
+    TSkillMastery mastery = this->get_spell_level(SpellID(whichSpell), magicTerrain);
     int cost = akSpellTraits[whichSpell].m_manaCost[mastery];
     if (enemy) {
         if (enemy->IsMember(eCreaturePegasus)

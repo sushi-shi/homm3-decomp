@@ -419,12 +419,11 @@ public:
     // onward, so DC 216 lands on +0xec). PowEffect's post-animation
     // walk is its only decoded reader: any stack whose value is not -1
     // gets that spell cast on its own hex, and the slot is reset to -1
-    // straight after. Spelled int because SpellID's enum lives in a
-    // header this one does not include. InitClean (0x43d5c0) resets it to -1
+    // straight after. InitClean (0x43d5c0) resets it to -1
     // out of the same shared `or eax,-1` it uses for originalIndex and
     // the iMirror pair, which is a second and independent witness that
     // +0xec is a dword field and not pad.
-    int iPostPowSpellToCast;         // +0xec
+    SpellID iPostPowSpellToCast;     // +0xec
     unsigned char hitByCreature;  // +0xf0
     // The stack's own place in combatManager::Armies, the original
     // Dreamcast (group, index) pair that groupToAttack/indexToAttack
@@ -585,11 +584,11 @@ public:
     // is bigger than STLport's - the same "retail's preceding STL
     // expansion shifts it" the armySample note records.
 
-    // Spelled `int` rather than SpellID for the reason
-    // iPostPowSpellToCast above already carries: that enum lives in a
-    // header this one does not include. Same 4-byte element, same
-    // codegen; only the mangled COMDAT name differs, and those are
-    // unclaimed rows whose reloc names are cosmetic anyway.
+    // Spelled `int` rather than Dreamcast's SpellID: the retail-label
+    // keys name deque COMDATs by a primitive element only, and the eight
+    // VA_COMPGEN claims of this deque (army.cpp, ai_tactical.cpp,
+    // combatcontrolsubwindow.cpp) would lose their keys. Same 4-byte
+    // element, same codegen.
     typedef std::deque<int> TSpellQueue;
     int spell_level[kNumSpellsAndCreatureEffects];          // +0x2dc .. +0x41f
     TSpellQueue SpellInfluenceQueue;  // +0x420 .. +0x44f

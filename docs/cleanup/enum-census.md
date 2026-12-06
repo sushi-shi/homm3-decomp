@@ -359,7 +359,7 @@ Second round (ledger 337 pending, 356 retain, 119 canonical, 49 reuse):
 
 | Family | Decision | Evidence |
 | --- | --- | --- |
-| `ESpellId` members | `SPELL_X` -> Dreamcast's `SpellID` spellings for 59 ids, NH3API names in `eSpell` style for the 21 beta-named ids and `eSpellAcidBreathDefense` | the coordinator's decision (TCreatureType's rules); `armygrp.h` lists the beta spellings. The type name stays `ESpellId`: `SpellID` is already the tree's `typedef int` (195 uses), and making it the enum is a typing change |
+| `ESpellId` members | `SPELL_X` -> Dreamcast's `SpellID` spellings for 59 ids, NH3API names in `eSpell` style for the 21 beta-named ids and `eSpellAcidBreathDefense` | the coordinator's decision (TCreatureType's rules); `spell_type.h` lists the beta spellings. The type name stayed `ESpellId` while `SpellID` was the tree's `typedef int` (195 uses); on 2026-12-06 the enum took the name `SpellID` and the typedef went |
 | `TLevelUpWindow::ESelectionKeys` | merged into `EKeyCodes` (`KEYCODE_1` added, `KEYCODE_2`) | cases on a key message's `m_codeX` |
 | `EArmageddonsBladeCampaignGuard` | campaign 7 -> `CAMPAIGN_AB`, hero 148 -> `eHeroGelu`; the map ordinal stays | `isCurrentScenario`'s campaign and `hero::id` |
 | `ADVENTURE_OBJECT_TRAIT_COUNT` | retain | `TAdventureObjectType`'s count beside its traits table (no count member; Rust export) |
@@ -382,7 +382,7 @@ Merges (each one commit):
 | philai `AI_HERO_MOVE_SLEEP_DAY` | `EDayOfWeek::DAY_OF_WEEK_SUNDAY` | both compare `game::day` with 7 |
 | singleselectionwindow `EWaitDialogCreatures` | `TCreatureType` `eCreatureDevil`/`eCreatureArchDevil` | the rerolled creature indexes `akCreatureTypeTraits` |
 | rmg.cpp `ERmgExpansionDecorationType` | `TAdventureObjectType` `TERRAIN_DESERT_HILLS` .. `TERRAIN_SWAMP_FOLIAGE` | the object types of `g_rmgDecorationTypes` |
-| `hero::NUM_SPELLS` | `ESpellId::kNumSpells` | Dreamcast `SpellID::kNumSpells`, the extent of the hero's spell tables |
+| `hero::NUM_SPELLS` | `ESpellId::kNumSpells` (now `SpellID::kNumSpells`) | Dreamcast `SpellID::kNumSpells`, the extent of the hero's spell tables |
 | `RMG_HERO_COUNT`, `RMG_CREATURE_TYPE_COUNT`, `RMG_TERRAIN_COUNT` | `kNumHeroes`, `kNumCreatureTypes`, `kNumTerrainTypes` | the same per-id arrays; Rust reads `raw::k*` |
 
 Retained with a reason in the ledger: the generator's own limits, columns

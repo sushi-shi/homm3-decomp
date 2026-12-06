@@ -842,7 +842,8 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
     if (can_cast_spells(side, true)) {
         hero* castingHero = Heroes[side];
         long worst_damage = 0;
-        for (SpellID spell = 10; spell < kNumSpells; spell++) {
+        for (SpellID spell = eSpellFirstCombatSpell; spell < kNumSpells;
+             spell = SpellID(spell + 1)) {
             if (!castingHero->SpellIsAvailable(spell))
                 continue;
             if (spell == eSpellFrostRing || spell == eSpellFireball
@@ -1464,7 +1465,7 @@ bool combatManager::chooseFaerieDragonSpellTarget(
     for (long hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
         if (InInvisibleColumn(hex))
             continue;
-        SpellID spell = currentArmy->m_faerieDragonSpell;
+        SpellID spell = SpellID(currentArmy->m_faerieDragonSpell);
         long value = caster.getFaerieDragonSpellValue(
                 hex, currentArmy->numTroops * 5,
                 spell);

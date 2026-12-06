@@ -54,7 +54,9 @@ The native record identifies the enum. Our declaration decides the value,
 because Complete moved some values (window widget IDs). The enum for native
 `E` is our enum of the same qualified name. Failing that, it is the block
 that spells the most of `E`'s enumerator names; for a nested `E`, the block
-must sit in the same class. For example, `SpellID` maps to `ESpellId`.
+must sit in the same class. For example, `TPrimarySkill` maps to
+`TPrimarySkill`, and `SeaChestRewardTypes` to the block that spells its
+members.
 
 When several enumerators share the value, the choice goes in this order:
 

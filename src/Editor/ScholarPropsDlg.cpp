@@ -128,7 +128,7 @@ void TScholarPropsDlg::OnOK()
     CDialog::OnOK();
     _m_primarySkill = TPrimarySkill(_m_primarySkillCombo.GetItemData(_m_primarySkillCombo.GetCurSel()));
     _m_secondarySkill = TSecondarySkill(_m_secondarySkillCombo.GetItemData(_m_secondarySkillCombo.GetCurSel()));
-    _m_spell = ESpellId(_m_spellCombo.GetItemData(_m_spellCombo.GetCurSel()));
+    _m_spell = SpellID(_m_spellCombo.GetItemData(_m_spellCombo.GetCurSel()));
     _m_bModified = _m_bModified || _m_rewardChoice - 1 != _m_pScholar->getRewardType()
                    || _m_primarySkill != _m_pScholar->getPrimarySkill()
                    || _m_secondarySkill != _m_pScholar->getSecondarySkill()

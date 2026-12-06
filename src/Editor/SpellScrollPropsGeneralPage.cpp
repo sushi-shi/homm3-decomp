@@ -76,7 +76,7 @@ void TSpellScrollPropsGeneralPage::OnOK()
 {
     CPropertyPage::OnOK();
     _m_message.Replace("\r\n", "\n");
-    _m_spell = ESpellId(_m_spellCombo.GetItemData(_m_spellCombo.GetCurSel()));
+    _m_spell = SpellID(_m_spellCombo.GetItemData(_m_spellCombo.GetCurSel()));
     _m_bModified = _m_bModified || std::string(_m_message) != _m_pSpellScroll->getMessage()
                    || _m_spell != _m_pSpellScroll->getSpell();
 }

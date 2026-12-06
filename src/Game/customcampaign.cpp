@@ -1450,7 +1450,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     if (m_retainSpellbook) {
         currentHero->clearSpells();
         for (int spell = 0; spell < kNumSpells; ++spell) {
-            if (sourceHero->is_in_spellbook(spell))
+            if (sourceHero->is_in_spellbook(SpellID(spell)))
                 currentHero->AddSpell(spell);
         }
         if (!m_retainArtifacts

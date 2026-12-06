@@ -4,6 +4,7 @@
 #include "va.h"
 
 #include "advmgr_popup.h"
+#include "spell_type.h"
 #include "herospec.h"
 #include "spellschool.h"
 class armyGroup;
@@ -13,7 +14,6 @@ class hero;
 class iconWidget;
 class textWidget;
 
-typedef int SpellID;
 
 // DC lays this class out over its 0x58-byte CAdvPopup and has six spell
 // entries per page. Retail's constructor and GotoPage prove both divergences:
@@ -179,7 +179,10 @@ private:
     TSpellSchool School;                      // +0x70
     unsigned ContextMask;                     // +0x74
     int Page;                                 // +0x78
-    SpellID SpellMap[SPELLS_PER_PAGE];        // +0x7c
+    // int, not Dreamcast's SpellID: under the enum (with
+    // get_spell_description's spell) VC6 merges WindowHandler's rollover
+    // string-copy tails differently and the exact function drops to 98.9%.
+    int SpellMap[SPELLS_PER_PAGE];        // +0x7c
     iconWidget** SpellLevelWidgets;           // +0xac
     iconWidget** SpellIconWidgets;            // +0xb0
     textWidget** SpellNameWidgets;            // +0xb4
@@ -195,7 +198,8 @@ private:
     // The hero of the last spellbook instance.
     static THeroID LastHero;
 
-    std::string get_spell_description(SpellID spell,
+    // spell is int for SpellMap's reason above (Dreamcast types SpellID).
+    std::string get_spell_description(int spell,
                                       const hero* currentHero,
                                       unsigned char rollover);
 

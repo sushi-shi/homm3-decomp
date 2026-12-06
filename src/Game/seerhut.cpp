@@ -2184,7 +2184,7 @@ int TSeerReward::getValue(const hero* currentHero)
     }
 
     case eRewardSpell:
-        return currentHero->valueOfSpell(m_value.m_spell);
+        return currentHero->valueOfSpell(SpellID(m_value.m_spell));
 
     case eRewardCreature:
         return akCreatureTypeTraits[m_value.m_creature.m_creatureType].AI_value
@@ -2272,7 +2272,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
         if (currentHero->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[m_value.m_spell].m_level
                 <= currentHero->get_secondary_skill(eSecSkillWisdom) + 2
-            && !currentHero->is_in_spellbook(m_value.m_spell))
+            && !currentHero->is_in_spellbook(SpellID(m_value.m_spell)))
             currentHero->AddSpell(m_value.m_spell);
         break;
 

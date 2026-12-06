@@ -471,9 +471,9 @@ Kept (each with its reason):
   `TRuntimeError`/`TAllocationFailure` without their own include.
 
 Findings not applied:
-- SeersHut.h `TRewardSpell` takes and stores `SpellID` (the game's
-  `typedef int`), while every other editor spell field is `ESpellId`.
-  Changing it changes the mangled names.
+- SeersHut.h `TRewardSpell` takes and stores `SpellID`. Since
+  2026-12-06 that is the enum every other editor spell field uses (Loki
+  `setSpell(SpellID)`); the game's `typedef int SpellID` is gone.
 - `class TObjectType` is forward-declared in random_object_placer.h and
   GameMap.h, but the type is `struct TObjectType`. The MSVC class key can
   enter mangled names, so these stay.

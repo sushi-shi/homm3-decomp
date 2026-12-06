@@ -2413,7 +2413,7 @@ long type_spellvalue::get_mass_damage_spell_value(SpellID spell, TSkillMastery m
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TCreatureType creature = our_hero->heroArmy.armies[i];
         if (creature != eCreatureNone) {
-            double effect = get_spell_work_chance(ESpellId(spell), creature, our_hero, NULL);
+            double effect = get_spell_work_chance(SpellID(spell), creature, our_hero, NULL);
             total = static_cast<long>(
                 static_cast<double>(akCreatureTypeTraits[creature].AI_value)
                 * static_cast<double>(our_hero->heroArmy.numTroops[i])
@@ -2455,7 +2455,7 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
     long total = 0;
     for (long i = 0; i < list.size() && i < times_castable; i++) {
         if (traits.m_karma > 0
-            && get_spell_work_chance(ESpellId(spell), list[i].type, our_hero, NULL) == 0.0)
+            && get_spell_work_chance(SpellID(spell), list[i].type, our_hero, NULL) == 0.0)
             continue;
         total += traits.m_AI_value[mastery] * list[i].value
             * totalDuration;
@@ -2523,7 +2523,7 @@ long type_spellvalue::get_best_spell_value(long bits) const
             continue;
         if (capped && akSpellTraits[spell].m_level > 2)
             continue;
-        long value = get_raw_spell_value(spell);
+        long value = get_raw_spell_value(SpellID(spell));
         if (value > best)
             best = value;
     }
@@ -3360,13 +3360,13 @@ static int ValueOfScroll(const hero* current_hero, NewmapCell* cell)
     int value = 10;
     if (cell->IsCustomized()) {
         TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
-        spell = cell->extraInfo & 0xff;
+        spell = SpellID(cell->extraInfo & 0xff);
         if (treasure->HasCustomGuardians
                 && treasure->Guardians.GetNumArmies() != 0)
             value += AI_value_of_combat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     } else
-        spell = cell->extraInfo;
+        spell = SpellID(cell->extraInfo);
 
     type_artifact artifact(spell);
     if (!current_hero->SpellIsAvailable(spell))
@@ -3595,7 +3595,7 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
                      slot++) {
                     int spell = currentTown->townSpells[level][slot];
                     if (!currentHero->is_in_spellbook(SpellID(spell)))
-                        value += AI_get_spell_value(currentHero, spell);
+                        value += AI_get_spell_value(currentHero, SpellID(spell));
                 }
             }
         }

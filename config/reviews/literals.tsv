@@ -242,7 +242,7 @@ include/Game/terrain.h	template	10	static std::bitset<10> k*Mask = std::bitset<1
 include/Game/customcampaign_legacy.h	*	*	*// +0x*	a retail save-record extent, fixed by the layout offsets in its comment (legacy campaign record: eight campaigns of up to 32 maps)
 include/Game/town.h	dimension	14	short population[[]14];	TOWN_DWELLING_SLOTS names the value, but ETownConstants follows the class (retail layout)
 include/Game/town.h	dimension	14	long generator_bonus[[]14];	TOWN_DWELLING_SLOTS names the value, but ETownConstants follows the class (retail layout)
-include/Game/town.h	dimension	[56]	ESpellId townSpells[[]5][[]6];	the mage guild's five levels by six spell slots (Dreamcast SpellID[5][6]); no named counts
+include/Game/town.h	dimension	[56]	SpellID townSpells[[]5][[]6];	the mage guild's five levels by six spell slots (Dreamcast SpellID[5][6]); no named counts
 include/Game/town.h	dimension	5	signed char maxTownSpellAvailable[[]5];	one entry per mage guild level (five levels); no named count
 include/Game/town.h	dimension	4	extern const char* gTownSizeNames[[]4];	the four town hall levels (village, town, city, capitol); text.cpp owns the definition
 include/Game/town.h	dimension	5	extern signed char gSpellLimits[[]5];	one spell count per mage guild level (five levels); no named count

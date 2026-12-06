@@ -3998,7 +3998,7 @@ MAC_ADDRESS(0x0d66c8, 0x64)
 DC_LOC(4639, 10)
 static void RandomizeShrine(NewmapCell* cell, const int level)
 {
-    ESpellId spell = cell->GetShrineSpell();
+    SpellID spell = cell->GetShrineSpell();
     if (spell == eSpellNone) {
         spell = gpGame->GetRandomSpell(level);
         cell->shrine_info.spell = spell;
@@ -4104,7 +4104,7 @@ static void randomize_pyramid(NewmapCell* cell)
     // Mac 0xd6af8 and retail RandomizeEvents both store the drawn spell
     // back into i's address-taken home before passing it to set_pyramid.
     i = possibleSpells[Random(0, possibleSpells.size() - 1)];
-    cell->set_pyramid(true, ESpellId(i));
+    cell->set_pyramid(true, SpellID(i));
     cell->clear_visited_bits();
 }
 
@@ -7839,7 +7839,7 @@ VA(0x004c95a0, 0x18E)
 DC_ADDRESS(0x0b4e04, 0x19c)
 MAC_ADDRESS(0x0e0610, 0x1e4)
 DC_LOC(8828, 66)
-ESpellId game::GetRandomSpell(const std::bitset<5> spellLevels)
+SpellID game::GetRandomSpell(const std::bitset<5> spellLevels)
 {
     int UnallocatedInLevel = 0;
     int i;
@@ -7864,7 +7864,7 @@ ESpellId game::GetRandomSpell(const std::bitset<5> spellLevels)
             }
         }
         spellAllocInfo[i] = 1;
-        return ESpellId(i);
+        return SpellID(i);
     }
 
     curCount = 0;
@@ -7882,7 +7882,7 @@ ESpellId game::GetRandomSpell(const std::bitset<5> spellLevels)
 }
 
 MAC_ADDRESS(0x0e07f4, 0x68)
-ESpellId game::GetRandomSpell(int level)
+SpellID game::GetRandomSpell(int level)
 {
     std::bitset<5> spellLevels;
     spellLevels[level - 1] = true;

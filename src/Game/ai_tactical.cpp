@@ -632,7 +632,7 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
 DC_ADDRESS(0x03d524, 0x48)
 MAC_ADDRESS(0x03e210, 0x1c)
 DC_LOC(744, 7)
-type_enchant_data::type_enchant_data(ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration)
+type_enchant_data::type_enchant_data(SpellID newSpell, TSkillMastery newMastery, long newPower, long newDuration)
 {
     spell = newSpell;
     mastery = newMastery;
@@ -667,7 +667,7 @@ VA(0x00436980, 0x35)
 DC_ADDRESS(0x03d5b0, 0x2a)
 MAC_ADDRESS(0x03e2ac, 0x48)
 DC_LOC(768, 6)
-type_spell_choice::type_spell_choice(ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration)
+type_spell_choice::type_spell_choice(SpellID newSpell, TSkillMastery newMastery, long newPower, long newDuration)
     : type_enchant_data(newSpell, newMastery, newPower, newDuration)
 {
     value = 0;
@@ -1720,7 +1720,7 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
             continue;
         if (!gpCombatManager->ValidSpellTargetArmy(i, enemy_group, our_army, true, 0))
             continue;
-        enemy_mastery = enemy_hero->get_spell_level(i, gpCombatManager->m_magicTerrain);
+        enemy_mastery = enemy_hero->get_spell_level(SpellID(i), gpCombatManager->m_magicTerrain);
         long manaCost = enemy_hero->GetManaCost(
             i, enemy_army_group, gpCombatManager->m_magicTerrain);
         if (manaCost > enemy_hero->mana)
@@ -1830,10 +1830,10 @@ long type_AI_spellcaster::get_cancel_value(army& currentArmy, bool badSpellsOnly
             if (spell == eSpellPoison)
                 continue;
         }
-        type_enchant_func valueOf = get_enchantment_function(spell);
+        type_enchant_func valueOf = get_enchantment_function(SpellID(spell));
         if (valueOf == NULL)
             continue;
-        type_enchant_data caster(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+        type_enchant_data caster(static_cast<SpellID>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                                  currentArmy.get_spell_level(spell),
                                  duration, duration);
         caster.check_resistance = 0;
@@ -2852,16 +2852,16 @@ long type_AI_spellcaster::get_caliph_value(const army* target) const
     long total = 0;
     long count = 0;
     for (long spell = eSpellFirstCombatSpell; spell < kNumSpells; spell++) {
-        if (!is_valid_caliph_spell(spell, target))
+        if (!is_valid_caliph_spell(SpellID(spell), target))
             continue;
         TSkillMastery mastery = eMasteryAdvanced;
-        if (spellIsExpertOnMagicTerrain(spell,
+        if (spellIsExpertOnMagicTerrain(SpellID(spell),
                                        gpCombatManager->m_magicTerrain))
             mastery = eMasteryExpert;
         count++;
-        type_enchant_func valueOf = get_enchantment_function(spell);
+        type_enchant_func valueOf = get_enchantment_function(SpellID(spell));
         if (valueOf != NULL) {
-            type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+            type_spell_choice choice(static_cast<SpellID>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                                       mastery, 6, 6);
             if (SpellTargetsASingleArmy(spell, mastery)) {
                 total += (this->*valueOf)(target, choice);
@@ -2886,7 +2886,7 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
                                    gpCombatManager->m_magicTerrain))
         mastery = eMasteryExpert;
 
-    type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+    type_spell_choice choice(spell,
                               mastery, power, power);
     army* target = gpCombatManager->cell[hex].get_army();
     long baseDamage;
@@ -3019,7 +3019,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
                 continue;
         }
         TSkillMastery mastery = current_hero->get_spell_level(
-            spell, gpCombatManager->m_magicTerrain);
+            SpellID(spell), gpCombatManager->m_magicTerrain);
         long spell_cost = current_hero->GetManaCost(spell, enemy_army_group,
                                           gpCombatManager->m_magicTerrain);
         if (spell_cost > current_hero->mana)
@@ -3028,7 +3028,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
             if (spell != eSpellResurrection && spell != eSpellAnimateDead)
                 continue;
         }
-        type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+        type_spell_choice choice(static_cast<SpellID>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                                   mastery, spell_power, spell_duration);
         consider_spell(choice);
         if (choice.value <= 0)

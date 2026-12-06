@@ -42,7 +42,7 @@ private:
     bool _m_bModified;
     TPrimarySkill _m_primarySkill;
     TSecondarySkill _m_secondarySkill;
-    ESpellId _m_spell;
+    SpellID _m_spell;
 };
 
 #endif  /* HOMM3_EDITOR_SCHOLARPROPSDLG_H */

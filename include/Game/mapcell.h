@@ -606,9 +606,9 @@ public:
     bool MagicSpringIsFull() const;
     void FillMagicSpring(bool full);
     void SetMagicSpring(short id, bool full);
-    ESpellId get_pyramid_spell() const;
+    SpellID get_pyramid_spell() const;
     bool pyramid_is_guarded() const;
-    void set_pyramid(bool guards, ESpellId newSpell);
+    void set_pyramid(bool guards, SpellID newSpell);
     ScholarAwards GetScholarAward() const;
     TPrimarySkill GetScholarPrimarySkill() const;
     TSecondarySkill GetScholarSecondarySkill() const;
@@ -617,7 +617,7 @@ public:
                     TSecondarySkill secondary, SpellID spell);
     int GetSeaChestReward() const;
     TArtifact GetSeaChestArtifact() const;
-    ESpellId GetShrineSpell() const;
+    SpellID GetShrineSpell() const;
     bool SkeletonHasTreasure() const;
     // Dreamcast types the artifact return and the id parameter short; short
     // moves DoEventSkeleton (94.46%) and game::RandomizeEvents: Complete
@@ -689,9 +689,8 @@ public:
     typedef std::vector<SecondarySkillData> TSecSkillList;
     typedef std::vector<TArtifact> TArtifactList;
     // DC types 0x2f4a/0x63be name TSpellList and public Spells as a vector
-    // of enum SpellID. ESpellId owns that domain; the legacy SpellID alias
-    // is int and would select a different vector specialization.
-    typedef std::vector<ESpellId> TSpellList;
+    // of enum SpellID.
+    typedef std::vector<SpellID> TSpellList;
 
     unsigned char HasCustomTreasure;  // +0x4c
     int ExperienceBonus;  // +0x50
@@ -1514,11 +1513,10 @@ inline void ExtraInfoUnion::SetMagicSpring(short id, bool full)
 
 // DC MapCell.h:1046/1051; do_event_pyramid proves the signed spell lane and
 // bit-zero guarded flag.
-// Native get_pyramid_spell/set_pyramid publics both name the SpellID enum;
-// ESpellId is that domain here, unlike the legacy int alias SpellID.
+// Native get_pyramid_spell/set_pyramid publics both name the SpellID enum.
 DC_ADDRESS(0x09c864, 0xa)
 DC_LOC(1046, 2)
-inline ESpellId ExtraInfoUnion::get_pyramid_spell() const { return ESpellId(pyramid_info.spell); }
+inline SpellID ExtraInfoUnion::get_pyramid_spell() const { return SpellID(pyramid_info.spell); }
 
 DC_ADDRESS(0x09c870, 0x6)
 DC_LOC(1051, 2)
@@ -1527,7 +1525,7 @@ inline bool ExtraInfoUnion::pyramid_is_guarded() const { return pyramid_info.gua
 VA(0x004c2330, 0x27)
 DC_ADDRESS(0x09c878, 0x20)
 DC_LOC(1056, 3)
-inline void ExtraInfoUnion::set_pyramid(bool guards, ESpellId newSpell)
+inline void ExtraInfoUnion::set_pyramid(bool guards, SpellID newSpell)
 {
     pyramid_info.guarded = guards;
     pyramid_info.spell = newSpell;
@@ -1611,13 +1609,12 @@ inline TArtifact ExtraInfoUnion::GetSeaChestArtifact() const
     return TArtifact(sea_chest_info.artifact);
 }
 
-// Dreamcast returns the SpellID enum; ESpellId stands in for it here
-// because SpellID is the legacy integer alias.
+// Dreamcast returns the SpellID enum.
 DC_ADDRESS(0x01fa94, 0x14)
 DC_LOC(1121, 3)
-inline ESpellId ExtraInfoUnion::GetShrineSpell() const
+inline SpellID ExtraInfoUnion::GetShrineSpell() const
 {
-    return ESpellId(shrine_info.spell);
+    return SpellID(shrine_info.spell);
 }
 
 // The artifact is signed; the gold amount is truncated to a short after

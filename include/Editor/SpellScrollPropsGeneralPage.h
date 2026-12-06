@@ -25,7 +25,7 @@ public:
     bool wasModified() const { return _m_bModified; }
     VA(0x004ba08e, 0x39)
     std::string getMessage() const { return std::string(_m_message); }
-    ESpellId getSpell() const { return _m_spell; }
+    SpellID getSpell() const { return _m_spell; }
 
     enum { IDD = IDD_SPELL_SCROLL_PROPS_GENERAL };
     CComboBox _m_spellCombo;
@@ -43,7 +43,7 @@ protected:
 private:
     TSpellScroll* _m_pSpellScroll;
     EGameVersion _m_mapVersion;
-    ESpellId _m_spell;
+    SpellID _m_spell;
     bool _m_bModified;
 };
 

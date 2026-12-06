@@ -1681,8 +1681,8 @@ inline void advManager::DoEventFaerieRing(hero* current_hero,
 VA(0x004b0000, 0x8A)  // retained comparator
 DC_ADDRESS(0x09cdc0, 0x48)
 DC_LOC(1883, 7)
-inline bool spell_level_order::operator()(ESpellId first,
-                                          ESpellId second) const
+inline bool spell_level_order::operator()(SpellID first,
+                                          SpellID second) const
 {
     if (akSpellTraits[first].m_level == akSpellTraits[second].m_level)
         return strcmp(akSpellTraits[first].m_name,
@@ -1752,8 +1752,8 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
 // Complete mastery domain through the canonical cppMax selector instead of
 // adding wrapper-owned copies. This recovers 91.2712 -> 97.19% Windows.
 // DC 1979-2019 builds the message with operator+=.
-// DC's local records retain enum SpellID vectors and loop variable; use the
-// canonical ESpellId domain through their comparator and sort instantiations.
+// DC's local records retain enum SpellID vectors and loop variable, and
+// their comparator and sort instantiations take that enum.
 // Exact with hero's bool spell tables: retail repeats the first hero's
 // ownership test in the else arm (0x4a2a8c) and loads the second hero's
 // flag separately in each arm; over byte tables compared `!= 0` VC6 folds
@@ -1768,9 +1768,9 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     const int magicScholarLevel = cppMax(
         first_hero->get_secondary_skill(eSecSkillMagicScholar),
         second_hero->get_secondary_skill(eSecSkillMagicScholar));
-    std::vector<ESpellId> spellsLearned;
-    std::vector<ESpellId> spellsTaught;
-    ESpellId spell;
+    std::vector<SpellID> spellsLearned;
+    std::vector<SpellID> spellsTaught;
+    SpellID spell;
 
     if (first_hero->get_secondary_skill(eSecSkillMagicScholar)
         < second_hero->get_secondary_skill(eSecSkillMagicScholar))
@@ -1787,7 +1787,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
             second_hero->get_secondary_skill(eSecSkillWisdom) + 2);
 
         for (spell = eSpellSummonBoat; spell < kNumSpells;
-             spell = static_cast<ESpellId>(spell + 1)) {
+             spell = static_cast<SpellID>(spell + 1)) {
             if (first_hero->is_in_spellbook(spell)) {
                 if (!second_hero->is_in_spellbook(spell)
                     && akSpellTraits[spell].m_level <= secondSpellLevel) {
@@ -2354,12 +2354,12 @@ void advManager::do_event_pyramid(hero* current_hero, NewmapCell* cell,
         return;
     current_hero->CheckLevel();
 
-    ESpellId spell = cell->get_pyramid_spell();
+    SpellID spell = cell->get_pyramid_spell();
     char text[500];
     sprintf(text, DATA_COMPGEN(0x00677750, quotedNameFormat, "%s'%s'."),
             AdventureEventText->GetText(ADV_EVENT_TEXT_PYRAMID_SPELL_PREFIX),
             akSpellTraits[spell].m_name);
-    cell->set_pyramid(false, ESpellId(spell));
+    cell->set_pyramid(false, SpellID(spell));
 
     if (!current_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         if (human_player) {
@@ -2734,7 +2734,7 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
                                const char* prompt, GlobalInfoFlags type,
                                bool human_player)
 {
-    ESpellId spell = cell->GetShrineSpell();
+    SpellID spell = cell->GetShrineSpell();
     std::string result;
 
     if (human_player)
@@ -2824,7 +2824,7 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
                                      type_point point, bool human_player)
 {
     TreasureData* treasure = get_treasure_data(cell);
-    int spell = cell->extraInfo & 0xff;
+    SpellID spell = SpellID(cell->extraInfo & 0xff);
     // DC events.cpp:3136-3137 calls type_artifact(SpellID) for this scroll.
     type_artifact artifact(spell);
 
@@ -2898,7 +2898,7 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    SpellID spell = cell->extraInfo;
+    SpellID spell = SpellID(cell->extraInfo);
     // DC events.cpp calls the same scroll constructor in the ordinary arm.
     type_artifact scroll(spell);
     if (human_player) {
@@ -6120,17 +6120,17 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
 // CWaitForRemoteBattleDlg has no user-declared destructor (the inherited
 // CAnimatedDlg virtual destructor keeps it virtual).
 
-// COMDAT pairing: std::_Sort<ESpellId, spell_level_order>.
-VA_COMPGEN(0x004b00b0, 0x294, STD_SORT, ESpellId_spell_level_order)
+// COMDAT pairing: std::_Sort<SpellID, spell_level_order>.
+VA_COMPGEN(0x004b00b0, 0x294, STD_SORT, SpellID_spell_level_order)
 
-// COMDAT pairing: std::_Sort_0<ESpellId, spell_level_order>.
-VA_COMPGEN(0x004afcb0, 0x350, STD_SORT_0, ESpellId_spell_level_order)
+// COMDAT pairing: std::_Sort_0<SpellID, spell_level_order>.
+VA_COMPGEN(0x004afcb0, 0x350, STD_SORT_0, SpellID_spell_level_order)
 
-// COMDAT pairing: std::_Unguarded_partition<ESpellId, spell_level_order>.
-VA_COMPGEN(0x004b0400, 0x123, STD_UNGUARDED_PARTITION, ESpellId_spell_level_order)
+// COMDAT pairing: std::_Unguarded_partition<SpellID, spell_level_order>.
+VA_COMPGEN(0x004b0400, 0x123, STD_UNGUARDED_PARTITION, SpellID_spell_level_order)
 
-// COMDAT pairing: std::_Unguarded_insert<ESpellId, spell_level_order>.
-VA_COMPGEN(0x004b0350, 0xAB, STD_UNGUARDED_INSERT, ESpellId_spell_level_order)
+// COMDAT pairing: std::_Unguarded_insert<SpellID, spell_level_order>.
+VA_COMPGEN(0x004b0350, 0xAB, STD_UNGUARDED_INSERT, SpellID_spell_level_order)
 
 // COMDAT pairing: ccombatinitmsg::1CCombatInitMsg.
 VA_COMPGEN(0x004ad130, 0xB4, IMPLICIT_DTOR, ccombatinitmsg)

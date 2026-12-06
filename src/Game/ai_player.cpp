@@ -4802,7 +4802,7 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
         baseValue = power * (m_bonus + 100) / 100;
     }
 
-    for (SpellID spell = 0; spell < kNumSpells; spell++) {
+    for (SpellID spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (!owner->SpellIsAvailable(spell))
             continue;
         if (!(akSpellTraits[spell].m_school & m_school))
@@ -4912,7 +4912,7 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
         return 0;
 
     long bestValue = 0;
-    for (SpellID spell = 0; spell < kNumSpells; spell++) {
+    for (SpellID spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (owner->is_in_spellbook(spell))
             continue;
         if (!equipped && owner->SpellIsAvailable(spell))

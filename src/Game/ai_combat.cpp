@@ -824,7 +824,8 @@ void type_AI_combat_data::cast_spell(
     long bestManaCost;
     TSkillMastery mastery;
 
-    for (SpellID spell = 10; spell < kNumSpells; spell++) {
+    for (SpellID spell = eSpellFirstCombatSpell; spell < kNumSpells;
+         spell = SpellID(spell + 1)) {
         if (!current_hero->SpellIsAvailable(spell))
             continue;
 
@@ -839,7 +840,7 @@ void type_AI_combat_data::cast_spell(
         if (manaCost > mana)
             continue;
 
-        type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+        type_spell_choice choice(spell,
                                   mastery, spellPower, spellDuration);
         switch (akSpellTraits[spell].m_flags & SPELL_FLAG_AI_CLASS_MASK) {
         case SPELL_FLAG_AI_DAMAGE:

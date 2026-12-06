@@ -118,14 +118,14 @@ DC_ADDRESS(0x14bcf4, 0x194)
 MAC_ADDRESS(0x18ae90, 0x21c)  // retail widens DC's magic-plains byte to the Complete magic-terrain field at +0x6c;
 DC_LOC(128, 41)
 std::string TSpellbookWindow::get_spell_description(
-    SpellID spell, const hero* currentHero, unsigned char rollover)
+    int spell, const hero* currentHero, unsigned char rollover)
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
     std::string result;
     int mastery = 0;
     if (currentHero)
         mastery = currentHero->get_spell_level(
-            spell, m_magicTerrain);
+            SpellID(spell), m_magicTerrain);
     result = traits->m_description[mastery];
 
     if (rollover) {
@@ -136,12 +136,12 @@ std::string TSpellbookWindow::get_spell_description(
             }
         }
         result += " (";
-        result += get_level_string(spell);
+        result += get_level_string(SpellID(spell));
         result += ")";
     } else if (currentHero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
         int power = currentHero->GetPrimarySkill(ePriSkillPower);
         int damage = const_cast<hero*>(currentHero)->modify_spell_damage(
-            spell,
+            SpellID(spell),
             traits->m_power_factor * power + traits->m_mastery_bonus[mastery],
             NULL);
         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
@@ -421,8 +421,8 @@ void TSpellbookWindow::GotoPage(int page)
             if (school == eSchoolAll)
                 school = highestSchool;
             TSkillMastery mastery = Hero.get_spell_level(
-                spell, m_magicTerrain);
-            availableSpells.push_back(TSpellbookEntry(spell, school, mastery));
+                SpellID(spell), m_magicTerrain);
+            availableSpells.push_back(TSpellbookEntry(SpellID(spell), school, mastery));
         }
     }
 
@@ -598,7 +598,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int id = msg.codeY;
             if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
-                SpellID spell = SpellMap[id - SPELL_0_ID];
+                int spell = SpellMap[id - SPELL_0_ID];
                 NormalDialog(get_spell_description(spell, &Hero, 0).c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
@@ -693,7 +693,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             case SPELL_9_ID:
             case SPELL_10_ID:
             case SPELL_11_ID: {
-                SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
+                int spell = SpellMap[msg.codeY - SPELL_0_ID];
                 if ((AllowedContext == eContextCombat
                      && GetContextMask() == eCombatContextMask)
                     || (AllowedContext == eContextAdventure
@@ -778,7 +778,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             if (id != -1) {
                 gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
-                    SpellID spell = SpellMap[id - SPELL_0_ID];
+                    int spell = SpellMap[id - SPELL_0_ID];
                     rollover = get_spell_description(spell, &Hero, 1);
                 } else {
                     int helpId = convertID2HelpID(id);

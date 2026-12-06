@@ -37,7 +37,7 @@ protected:
 private:
     TShrine* _m_pShrine;
     bool _m_bModified;
-    ESpellId _m_spell;
+    SpellID _m_spell;
 };
 
 #endif  /* HOMM3_EDITOR_SHRINEPROPSDLG_H */

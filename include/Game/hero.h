@@ -1016,7 +1016,7 @@ public:
     // Claimed in src/Game/hero.cpp (0x4e5760 / 0x4e5ff0); declared here so
     // ai_combat's inlined get_spell_damage / get_resurrection_value can
     // call them.
-    long modify_spell_damage(int spell, int damage, const class army* target_army) const;
+    long modify_spell_damage(SpellID spell, int damage, const class army* target_army) const;
 
     // SetHeroContext preserves this header-inline
     // helper in source; inlined in SetHeroContext and move_hero.
@@ -1200,7 +1200,7 @@ public:
         return TSkillMastery(SSLevel[skill]);
     }
     float GetNecromancyFactor(bool apply_limit) const;
-    int GetHeroSpellBonus(int spell_id, int target_level, int value) const;
+    int GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const;
 
     // Dreamcast retains this header helper as a
     // standalone inline body; Complete stores the resolved sex on the live

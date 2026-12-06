@@ -55,13 +55,13 @@ void advManager::CheckCastSpell()
                 GameText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
-            CastSpell(gpWindowManager->dialogReturn);
+            CastSpell(SpellID(gpWindowManager->dialogReturn));
         }
     } else if (objectType == GARRISON) {
         NormalDialog(GameText->GetText(GENERAL_TEXT_ANTI_MAGIC_GARRISON),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
-        CastSpell(gpWindowManager->dialogReturn);
+        CastSpell(SpellID(gpWindowManager->dialogReturn));
     }
 
     UpdBottomView(true, true, true);
