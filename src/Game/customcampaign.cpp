@@ -1048,6 +1048,15 @@ const char* t_crossover_options::getIconResourceName(void* activeCampaign,
 // source -1 store, the gpGame reload, loadScenario's scenario pointer
 // through EAX and the GameText register. CampaignHeaderStruct::load
 // wants the same _Destroy expanded.
+// 2026-12-06 (95.31 -> 98.71): loadScenario reaches its scenario through
+// getScenario(which). Retail forms the pointer in EAX and moves it to ECX
+// (0x4856d5..0x4856e6), an inlined getter's result, and the GameText
+// register follows; the retained 0x488810 body stays exact. Left: the
+// scan's -1 store stands after the offset counter's zero store, and the
+// latch reloads gpGame before the campaign copy. One object for every
+// declaration and initialization order of score and source in findLatest
+// (for-head, comma, score first); a pointer to the campaign or a nested
+// slot argument are flat, gpGame->sCampaign written at either call 84.83.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
 std::string t_crossover_options::getText(void* campaignHeader,
@@ -2144,7 +2153,7 @@ bool TCampaignBrief::CampaignHeaderStruct::loadScenario(
 {
     if (!load())
         return false;
-    m_scenarios[which]->loadMapHeader(m_stream, mapHeader, which);
+    getScenario(which)->loadMapHeader(m_stream, mapHeader, which);
     return true;
 }
 
