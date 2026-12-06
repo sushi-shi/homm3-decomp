@@ -189,14 +189,14 @@ unsigned long CDPlay::CreatePlayer(char* sPlayerName, void* lpData, unsigned lon
     unsigned long flags = 0;
     DPNAME name;
     memset(&name, 0, sizeof(name));
-    unsigned long idPlayer;
+    unsigned long dpID;
     name.dwSize = sizeof(DPNAME);
     name.lpszShortNameA = sPlayerName;
     if (m_isHost)
         flags = DPPLAYER_SERVERPLAYER;
     m_hRes = m_lpDP->CreatePlayer(
-        &idPlayer, &name, hEvent, lpData, dwSize, flags);
-    return m_hRes >= 0 ? idPlayer : 0;
+        &dpID, &name, hEvent, lpData, dwSize, flags);
+    return m_hRes >= 0 ? dpID : 0;
 }
 
 VA(0x00497040, 0x2B)
@@ -226,9 +226,9 @@ unsigned long CDPlay::CreateGroup(char* sGroupName, void* pGroupData, unsigned l
     dpName.lpszLongNameA = sGroupName;
     if (stagingArea)
         flags = DPGROUP_STAGINGAREA;
-    unsigned long idGroup;
-    m_hRes = m_lpDP->CreateGroup(&idGroup, &dpName, pGroupData, dwGroupDataSize, flags);
-    return m_hRes >= 0 ? idGroup : 0;
+    unsigned long dpId;
+    m_hRes = m_lpDP->CreateGroup(&dpId, &dpName, pGroupData, dwGroupDataSize, flags);
+    return m_hRes >= 0 ? dpId : 0;
 }
 
 VA(0x004970e0, 0x62)
@@ -244,9 +244,9 @@ unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* sGroupN
     dpName.lpszLongNameA = sGroupName;
     if (stagingArea)
         flags = DPGROUP_STAGINGAREA;
-    unsigned long idGroup;
-    m_hRes = m_lpDP->CreateGroupInGroup(dpidParent, &idGroup, &dpName, pGroupData, dataSize, flags);
-    return m_hRes >= 0 ? idGroup : 0;
+    unsigned long dpId;
+    m_hRes = m_lpDP->CreateGroupInGroup(dpidParent, &dpId, &dpName, pGroupData, dataSize, flags);
+    return m_hRes >= 0 ? dpId : 0;
 }
 
 VA(0x00497150, 0x2F)

@@ -1451,17 +1451,17 @@ void game::play_recorded_events()
     gpAdvManager->UpdateScreen(0, 0);
 
     size = recorded_events.size();
-    unsigned char interrupted = 0;
+    unsigned char cancelled = 0;
     message msg;
     int savedWalkSpeed = gConfig.walkSpeed[0];
-    unsigned char savedSuppress = gConfig.BlackoutComputer != 0;
+    unsigned char was_blacked_out = gConfig.BlackoutComputer != 0;
     if (gConfig.walkSpeed[0] > 4)
         gConfig.walkSpeed[0] = 4;
     gConfig.BlackoutComputer = 0;
 
     for (int j = 0; j < size; ++j) {
         // Boolean carrier for the independently proven virtual replay(bool).
-        bool draw = !interrupted
+        bool draw = !cancelled
             && recorded_events[j]->get_player_id() != savedPlayer;
         recorded_events[j]->replay(draw);
 
@@ -1471,7 +1471,7 @@ void game::play_recorded_events()
                 || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                 || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
                 || msg.id == MESSAGE_WIDGET)
-                interrupted = 1;
+                cancelled = 1;
             else
                 Process1WindowsMessage();
         }
@@ -1487,7 +1487,7 @@ void game::play_recorded_events()
         gpAdvManager->SetTownContext(currTown->id, false, true);
 
     gConfig.walkSpeed[0] = savedWalkSpeed;
-    gConfig.BlackoutComputer = savedSuppress;
+    gConfig.BlackoutComputer = was_blacked_out;
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen(0, 0);
 }

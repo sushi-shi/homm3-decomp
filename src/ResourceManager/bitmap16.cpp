@@ -328,13 +328,13 @@ DC_LOC(625, 50)
 void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
                        int sw, int sh, int spitch)
 {
-    int dstX = 0;
+    int dx = 0;
     int dstY = 0;
     int w = GetWidth();
     int h = GetHeight();
 
     if (sx < 0) {
-        dstX -= sx;
+        dx -= sx;
         w += sx;
         sx = 0;
     }
@@ -351,7 +351,7 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
     if (w <= 0 || h <= 0)
         return;
 
-    unsigned char* dst = reinterpret_cast<unsigned char*>(GetMap(dstX, dstY));
+    unsigned char* dst = reinterpret_cast<unsigned char*>(GetMap(dx, dstY));
     const unsigned char* source = reinterpret_cast<const unsigned char*>(src)
                                 + sy * spitch + sx * sizeof(unsigned short);
     for (int row = 0; row < h; ++row) {

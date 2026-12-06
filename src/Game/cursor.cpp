@@ -789,12 +789,12 @@ DC_LOC(1027, 94)
 int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
                           bool normal_move_only)
 {
-    int stepX = normalDirTable[direction].m_x;
+    int deltaX = normalDirTable[direction].m_x;
     int srcX = currHero->mapX;
-    int stepY = normalDirTable[direction].m_y;
+    int deltaY = normalDirTable[direction].m_y;
     int srcY = currHero->mapY;
-    int destX = srcX + stepX;
-    int destY = srcY + stepY;
+    int destX = srcX + deltaX;
+    int destY = srcY + deltaY;
 
     // Retail bug: destY is tested against the width (harmless: maps are
     // square).
@@ -819,12 +819,12 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
                 return 0;
         }
 
-        if (srcCell->GroundSet == eTerrainWater && stepX && stepY
+        if (srcCell->GroundSet == eTerrainWater && deltaX && deltaY
                 && !(currHero->CanWalkOnWater(false) && !normal_move_only)) {
-            if (map->cell(srcX + stepX, srcY, currHero->mapZ)->GroundSet
+            if (map->cell(srcX + deltaX, srcY, currHero->mapZ)->GroundSet
                     != eTerrainWater)
                 return 0;
-            if (map->cell(srcX, srcY + stepY, currHero->mapZ)->GroundSet
+            if (map->cell(srcX, srcY + deltaY, currHero->mapZ)->GroundSet
                     != eTerrainWater)
                 return 0;
         }

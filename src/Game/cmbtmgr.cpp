@@ -1166,14 +1166,14 @@ void combatManager::SetupAdjacencyArray()
     int adjacent;
     for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
         int row = GridY(hex);
-        int column = GridX(hex);
+        int iCol = GridX(hex);
 
         for (int direction = 0; direction < COMBAT_DIRECTION_COUNT;
                 direction++) {
             // DC cmbtmgr.cpp:1541 names InInvisibleColumn here.
             if (InInvisibleColumn(hex)) {
                 gAdjacentIndex[hex].adjacent[direction] = -1;
-                if (column == 0) {
+                if (iCol == 0) {
                     if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         continue;
                 } else if (direction <= COMBAT_DIRECTION_SOUTHEAST) {

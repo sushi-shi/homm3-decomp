@@ -104,7 +104,7 @@ DC_LOC(300, 15)
 void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
                                 int fizzleSound)
 {
-    bool savedFlag = ColorCyclingEnabled;
+    bool OldCyclingValue = ColorCyclingEnabled;
     ColorCyclingEnabled = false;
     unsigned char savedPause = animCtrPaused;
     animCtrPaused = 1;
@@ -115,7 +115,7 @@ void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
     FizzleCenter(fizzleSound);
 
     animCtrPaused = savedPause;
-    ColorCyclingEnabled = savedFlag;
+    ColorCyclingEnabled = OldCyclingValue;
 }
 
 // DC 320 reads the signed shipyard owner byte directly, and 330 reads
@@ -3283,12 +3283,12 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
 {
     TCreatureType type;
     type = TCreatureType(cell->objectIndex);
-    int numMons = cell->monster_info.qty;
-    int survived = CombatMonsterEvent(current_hero, type, &numMons,
+    int amount = cell->monster_info.qty;
+    int survived = CombatMonsterEvent(current_hero, type, &amount,
                                       cell, point,
                                       eCreatureNone, 0, 0,
                                       eCreatureNone, 0, 0);
-    cell->monster_info.qty = numMons;
+    cell->monster_info.qty = amount;
 
     if (!survived) {
         monsters_give_reward(current_hero, cell, human_player);
@@ -3298,7 +3298,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
         }
     }
 
-    if (numMons == 0) {
+    if (amount == 0) {
         EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     }
 }

@@ -1159,12 +1159,12 @@ void army::range_attack(army* armyToAttack)
             ResourceManager::Dispose(spr);
         }
         gpCombatManager->ClearEffects();
-        int killed = 0;
-        int damage = 0;
+        int total_killed = 0;
+        int total_damage = 0;
         army* first = NULL;
         unsigned char multiple_targets = 0;
-        int dmg;
-        int killedNow;
+        int damage;
+        int killed;
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex;
             if (i == COMBAT_DIRECTION_COUNT)
@@ -1174,26 +1174,26 @@ void army::range_attack(army* armyToAttack)
             hexcell* cell = &gpCombatManager->cell[hex];
             if (!gpCombatManager->ValidHex(hex) || !cell->HasArmy())
                 continue;
-            const int slot = cell->armyIndex;
-            long side = cell->armyGroup;
+            const int index = cell->armyIndex;
+            long group = cell->armyGroup;
             army* a = cell->get_army();
-            if (gpCombatManager->ArmyEffected[side][slot] != 0)
+            if (gpCombatManager->ArmyEffected[group][index] != 0)
                 continue;
-            gpCombatManager->ArmyEffected[side][slot] = true;
+            gpCombatManager->ArmyEffected[group][index] = true;
             if (first == NULL)
                 first = a;
             else if (first->armyType != a->armyType)
                 multiple_targets = 1;
-            DamageEnemy(a, &dmg, &killedNow, true);
-            damage += dmg;
-            killed += killedNow;
+            DamageEnemy(a, &damage, &killed, true);
+            total_damage += damage;
+            total_killed += killed;
         }
-        if (damage > 0) {
+        if (total_damage > 0) {
             if (multiple_targets)
                 first = NULL;
             gpCombatManager->damage_message(GetName(),
-                                            numTroops, damage, first,
-                                            killed);
+                                            numTroops, total_damage, first,
+                                            total_killed);
             gpCombatManager->PowEffect(TSpellEffectID(effect), 1);
         }
     } else if (armyType == eCreatureLich
@@ -1217,12 +1217,12 @@ void army::range_attack(army* armyToAttack)
             ResourceManager::Dispose(spr);
         }
         gpCombatManager->ClearEffects();
-        int killed = 0;
-        int damage = 0;
+        int total_killed = 0;
+        int total_damage = 0;
         army* first = NULL;
         unsigned char multiple_targets = 0;
-        int dmg;
-        int killedNow;
+        int damage;
+        int killed;
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex;
             if (i == COMBAT_DIRECTION_COUNT)
@@ -1232,37 +1232,37 @@ void army::range_attack(army* armyToAttack)
             hexcell* cell = &gpCombatManager->cell[hex];
             if (!gpCombatManager->ValidHex(hex) || !cell->HasArmy())
                 continue;
-            const int slot = cell->armyIndex;
-            const int side = cell->armyGroup;
+            const int index = cell->armyIndex;
+            const int group = cell->armyGroup;
             army* a = cell->get_army();
             if (i != COMBAT_DIRECTION_COUNT && !a->Is(creatureAlive))
                 continue;
-            if (gpCombatManager->ArmyEffected[side][slot] != 0)
+            if (gpCombatManager->ArmyEffected[group][index] != 0)
                 continue;
-            gpCombatManager->ArmyEffected[side][slot] = true;
-            DamageEnemy(a, &dmg, &killedNow, true);
-            damage += dmg;
-            killed += killedNow;
+            gpCombatManager->ArmyEffected[group][index] = true;
+            DamageEnemy(a, &damage, &killed, true);
+            total_damage += damage;
+            total_killed += killed;
             if (first == NULL)
                 first = a;
             else if (first->armyType != a->armyType)
                 multiple_targets = 1;
         }
-        if (damage > 0) {
+        if (total_damage > 0) {
             if (multiple_targets)
                 first = NULL;
             gpCombatManager->damage_message(GetName(),
-                                            numTroops, damage, first,
-                                            killed);
+                                            numTroops, total_damage, first,
+                                            total_killed);
             gpCombatManager->PowEffect(eSpellEffectNone, 1);
         }
     } else {
-        int killed;
-        int damage;
-        DamageEnemy(armyToAttack, &damage, &killed, true);
+        int iKilled;
+        int iDamage;
+        DamageEnemy(armyToAttack, &iDamage, &iKilled, true);
         gpCombatManager->PowEffect(eSpellEffectNone, 0);
-        gpCombatManager->damage_message(GetName(), numTroops, damage,
-                                        armyToAttack, killed);
+        gpCombatManager->damage_message(GetName(), numTroops, iDamage,
+                                        armyToAttack, iKilled);
         if (gpCombatManager->IsQuickCombat())
             return;
         WaitSample(SHOOT_SAMPLE);
@@ -2671,10 +2671,10 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     long attack = get_adjusted_attack(defender, is_shooting);
     long defense = defender->get_adjusted_defense(this, true);
     if (defense > attack) {
-        double factor = 1.0 - (defense - attack) * 0.025;
-        if (factor < 0.3)
-            factor = 0.3;
-        reduction = factor;
+        double attack_vs_defense = 1.0 - (defense - attack) * 0.025;
+        if (attack_vs_defense < 0.3)
+            attack_vs_defense = 0.3;
+        reduction = attack_vs_defense;
     }
     if (armyType == eCreaturePsychicElemental
             && defender->Is(creatureImmuneToMindSpells))
@@ -4635,24 +4635,24 @@ MAC_ADDRESS(0x0548f4, 0x4f0)
 DC_LOC(5601, 111)
 void army::cast_spell(long hex)
 {
-    long originalFacing = facing;
+    long saved_facing = facing;
     if (!gpCombatManager->IsQuickCombat()) {
-        long targetX = gpCombatManager->cell[hex].refX;
-        long targetY = gpCombatManager->cell[hex].refY;
+        long dest_x = gpCombatManager->cell[hex].refX;
+        long dest_y = gpCombatManager->cell[hex].refY;
         long myX = MidX();
-        long myY = MidY();
+        long source_y = MidY();
         unsigned char shouldTurn = 0;
         SetupAnimation();
-        if (targetX > myX && facing == 0)
+        if (dest_x > myX && facing == 0)
             shouldTurn = 1;
-        if ((targetX < myX && facing == 1) || shouldTurn)
+        if ((dest_x < myX && facing == 1) || shouldTurn)
             Turn(true);
         gpCombatManager->ResetLimitCreature();
         // Direct side read: DC CastSpell has no get_owning_side call.
         gpCombatManager->MarkCreatureEffect(group, index);
         gpCombatManager->ComputeMaxExtent();
-        long dx = targetX - myX;
-        long dy = targetY - myY;
+        long dx = dest_x - myX;
+        long dy = dest_y - source_y;
         if (dx < 0)
             dx = -dx;
         float angle;
@@ -4724,7 +4724,7 @@ void army::cast_spell(long hex)
     }
     WaitSample(SHOOT_SAMPLE);
     gpCombatManager->Extent = heroWindowManager::NullLimits;
-    if (originalFacing != facing
+    if (saved_facing != facing
         && !gpCombatManager->IsQuickCombat())
         Turn(true);
 }
