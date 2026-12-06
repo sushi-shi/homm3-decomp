@@ -6993,7 +6993,9 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // the level store ahead of the bounds are flat or lower.
 // Residual (game): after the connection marks are cleared the expanded
 // setPathClearance(1) loads the tile data into ecx where retail uses eax
-// (+0xd4). The setters testing isConnectionPresent() lower six functions.
+// (+0xd4). The setters testing isConnectionPresent() lower six functions;
+// clearing the two marks through an inline helper or in the other order is
+// flat.
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
 VA_AT(h3maped, 0x004a5a23, 0x1e4)
@@ -8869,6 +8871,10 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 // Residual: the game reloads the column start before `this` at the row
 // latch (+0x310); the editor keeps the candidate allocator byte and the new
 // town in alignment's dead home (+0xc) where this build uses zone's (+8).
+// The latch order is source, not handle state: compile-m over 64
+// declaration offsets gives one assembly (2026-12-06). One function-scope
+// item pointer for the candidate, neighbour and final lookups is flat here
+// (it moves writeMapHeader's CUR through TU state only).
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
