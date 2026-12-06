@@ -476,7 +476,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
         h = GetHeight() - y;
 
     if (w && h) {
-        unsigned int shiftMask =
+        unsigned int shift_mask =
             ((Bitmap16Bit::red_mask >> 1) & Bitmap16Bit::red_mask)
             | ((Bitmap16Bit::green_mask >> 1) & Bitmap16Bit::green_mask)
             | ((Bitmap16Bit::blue_mask >> 1) & Bitmap16Bit::blue_mask);
@@ -489,7 +489,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
             for (int ix = 0; ix < w; ++ix) {
                 if (*maskPixel) {
                     *pixel = static_cast<unsigned short>(
-                        (*pixel >> 1) & shiftMask);
+                        (*pixel >> 1) & shift_mask);
                 }
                 ++maskPixel;
                 ++pixel;
@@ -566,11 +566,11 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
     if (!w || !h)
         return;
 
-    const unsigned int redNorm =
+    const unsigned int red_norm =
         std::numeric_limits<int>::max() / Bitmap16Bit::red_mask;
-    const unsigned int greenNorm =
+    const unsigned int green_norm =
         std::numeric_limits<int>::max() / Bitmap16Bit::green_mask;
-    const unsigned int blueNorm =
+    const unsigned int blue_norm =
         std::numeric_limits<int>::max() / Bitmap16Bit::blue_mask;
 
     unsigned short* row = GetMap(x, y);
@@ -579,11 +579,11 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
         unsigned short* pixel = row;
         for (int j = 0; j < w; ++j) {
             unsigned int r =
-                (*pixel & Bitmap16Bit::red_mask) * redNorm;
+                (*pixel & Bitmap16Bit::red_mask) * red_norm;
             unsigned int g =
-                (*pixel & Bitmap16Bit::green_mask) * greenNorm;
+                (*pixel & Bitmap16Bit::green_mask) * green_norm;
             unsigned int b =
-                (*pixel & Bitmap16Bit::blue_mask) * blueNorm;
+                (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
 
             const unsigned int max =
                 (r > g ? r : g) > b ? (r > g ? r : g) : b;
@@ -628,9 +628,9 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
             }
 
             *pixel = static_cast<unsigned short>(
-                ((b / blueNorm) & Bitmap16Bit::blue_mask)
-                | ((g / greenNorm) & Bitmap16Bit::green_mask)
-                | ((r / redNorm) & Bitmap16Bit::red_mask));
+                ((b / blue_norm) & Bitmap16Bit::blue_mask)
+                | ((g / green_norm) & Bitmap16Bit::green_mask)
+                | ((r / red_norm) & Bitmap16Bit::red_mask));
             ++pixel;
         }
         row = reinterpret_cast<unsigned short*>(

@@ -303,7 +303,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         if (pos > 0 && fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
             width -= fs.abc[static_cast<unsigned char>(str[k])].abcC;
         if (width > boxWidth) {
-            int origPixelWidth = width;
+            int iOrigPixelWidth = width;
             int okWidthIndex = 0;
             if (fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
                 width += fs.abc[str[k]].abcC;
@@ -320,7 +320,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             }
             if (pos <= lineStart) {
                 pos = okWidthIndex;
-                width = origPixelWidth;
+                width = iOrigPixelWidth;
             }
             if (str[pos] == ' ')
                 width -= GetCharacterWidth(' ');

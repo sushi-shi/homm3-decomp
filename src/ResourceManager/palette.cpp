@@ -359,16 +359,16 @@ MAC_ADDRESS(0x13bca0, 0x160)
 DC_LOC(412, 38)
 void TPalette16::AdjustSaturation(float amount)
 {
-    const unsigned int redNorm =
+    const unsigned int red_norm =
         std::numeric_limits<int>::max() / red_mask;
-    const unsigned int greenNorm =
+    const unsigned int green_norm =
         std::numeric_limits<int>::max() / green_mask;
     const unsigned int blueNorm =
         std::numeric_limits<int>::max() / blue_mask;
 
     for (int i = 10; i < 256; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * redNorm;
-        unsigned int g = (Palette[i] & green_mask) * greenNorm;
+        unsigned int r = (Palette[i] & red_mask) * red_norm;
+        unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blueNorm;
 
         float h;
@@ -385,8 +385,8 @@ void TPalette16::AdjustSaturation(float amount)
         HSVToRGB(h, s, v, &r, &g, &b);
 
         Palette[i] = static_cast<unsigned short>(
-            ((r / redNorm) & red_mask) |
-            ((g / greenNorm) & green_mask) |
+            ((r / red_norm) & red_mask) |
+            ((g / green_norm) & green_mask) |
             ((b / blueNorm) & blue_mask));
     }
 }
@@ -435,16 +435,16 @@ DC_LOC(496, 71)
 void TPalette16::AdjustHSV(float hue, float hue_adjust,
                            float saturation_adjust, float value_adjust)
 {
-    const unsigned int redNorm =
+    const unsigned int red_norm =
         std::numeric_limits<int>::max() / red_mask;
-    const unsigned int greenNorm =
+    const unsigned int green_norm =
         std::numeric_limits<int>::max() / green_mask;
     const unsigned int blueNorm =
         std::numeric_limits<int>::max() / blue_mask;
 
     for (int i = 10; i < 256; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * redNorm;
-        unsigned int g = (Palette[i] & green_mask) * greenNorm;
+        unsigned int r = (Palette[i] & red_mask) * red_norm;
+        unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blueNorm;
 
         float h;
@@ -486,8 +486,8 @@ void TPalette16::AdjustHSV(float hue, float hue_adjust,
         HSVToRGB(h, s, v, &r, &g, &b);
 
         Palette[i] = static_cast<unsigned short>(
-            ((r / redNorm) & red_mask) |
-            ((g / greenNorm) & green_mask) |
+            ((r / red_norm) & red_mask) |
+            ((g / green_norm) & green_mask) |
             ((b / blueNorm) & blue_mask));
     }
 }
@@ -498,25 +498,25 @@ MAC_ADDRESS(0x13c07c, 0x170)
 DC_LOC(571, 23)
 void TPalette16::Gray()
 {
-    const unsigned int redNorm =
+    const unsigned int red_norm =
         std::numeric_limits<int>::max() / red_mask;
-    const unsigned int greenNorm =
+    const unsigned int green_norm =
         std::numeric_limits<int>::max() / green_mask;
-    const unsigned int blueNorm =
+    const unsigned int blue_norm =
         std::numeric_limits<int>::max() / blue_mask;
 
 #define max(a, b) ((a) > (b) ? (a) : (b))
     for (int i = 10; i < 256; ++i) {
-        unsigned int red = (Palette[i] & red_mask) * redNorm;
-        unsigned int green = (Palette[i] & green_mask) * greenNorm;
-        unsigned int blue = (Palette[i] & blue_mask) * blueNorm;
+        unsigned int red = (Palette[i] & red_mask) * red_norm;
+        unsigned int green = (Palette[i] & green_mask) * green_norm;
+        unsigned int blue = (Palette[i] & blue_mask) * blue_norm;
 
         unsigned int gray = max(max(red, green), blue);
 
         Palette[i] = static_cast<unsigned short>(
-            ((gray / redNorm) & red_mask) |
-            ((gray / greenNorm) & green_mask) |
-            ((gray / blueNorm) & blue_mask));
+            ((gray / red_norm) & red_mask) |
+            ((gray / green_norm) & green_mask) |
+            ((gray / blue_norm) & blue_mask));
     }
 }
 #undef max
@@ -685,7 +685,7 @@ DC_LOC(740, 82)
 void TPalette24::AdjustHSV(float hue, float hue_adjust,
                            float saturation_adjust, float value_adjust)
 {
-    const unsigned int redNorm =
+    const unsigned int red_norm =
         std::numeric_limits<int>::max() / 255;
     const unsigned int greenNorm =
         std::numeric_limits<int>::max() / 255;
@@ -693,7 +693,7 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
         std::numeric_limits<int>::max() / 255;
 
     for (int i = 10; i < 256; ++i) {
-        unsigned int r = Palette[3 * i + 0] * redNorm;
+        unsigned int r = Palette[3 * i + 0] * red_norm;
         unsigned int g = Palette[3 * i + 1] * greenNorm;
         unsigned int b = Palette[3 * i + 2] * blueNorm;
 
@@ -737,7 +737,7 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
 
         HSVToRGB(h, s, v, &r, &g, &b);
 
-        Palette[3 * i + 0] = static_cast<unsigned char>(r / redNorm);
+        Palette[3 * i + 0] = static_cast<unsigned char>(r / red_norm);
         Palette[3 * i + 1] = static_cast<unsigned char>(g / greenNorm);
         Palette[3 * i + 2] = static_cast<unsigned char>(b / blueNorm);
     }

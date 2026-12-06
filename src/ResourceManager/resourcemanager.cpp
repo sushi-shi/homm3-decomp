@@ -701,7 +701,7 @@ VA(0x0055a250, 0x2F1)
 DC_ADDRESS(0x12173c, 0x144)
 MAC_ADDRESS(0x152924, 0x210)  // sole retail caller + two flags/error output
 DC_LOC(298, 30)
-bool ResourceManager::Open(bool openSprites, bool openBitmaps, int* errorCode)
+bool ResourceManager::Open(bool open_sprites, bool open_bitmaps, int* errorCode)
 {
     try {
         std::vector<int> openedArchives;
@@ -711,7 +711,7 @@ bool ResourceManager::Open(bool openSprites, bool openBitmaps, int* errorCode)
             TResourceArchiveContext* context =
                 &g_resourceArchiveContexts[g_installedGameContext];
 
-            if (openSprites) {
+            if (open_sprites) {
                 int remaining = context->m_sprites.m_count;
                 const int* archive = context->m_sprites.m_indices;
                 do {
@@ -727,7 +727,7 @@ bool ResourceManager::Open(bool openSprites, bool openBitmaps, int* errorCode)
                 } while (--remaining);
             }
 
-            if (openBitmaps) {
+            if (open_bitmaps) {
                 int remaining = context->m_bitmaps.m_count;
                 const int* archive = context->m_bitmaps.m_indices;
                 do {

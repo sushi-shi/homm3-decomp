@@ -131,10 +131,10 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
     Spreadsheet.resize(numRows, NULL);
 
     char* next = Data;
-    for (TArray::iterator rowIt = Spreadsheet.begin();
-         rowIt != Spreadsheet.end(); ++rowIt) {
+    for (TArray::iterator row_it = Spreadsheet.begin();
+         row_it != Spreadsheet.end(); ++row_it) {
         TStringVector* row = new TStringVector;
-        *rowIt = row;
+        *row_it = row;
 
         int numColumns = 0;
         scan = next;
