@@ -27,7 +27,8 @@
 
 // Source-private active-window slot. Retail's constructor stores `this` at
 // 0x59be77 and the destructor clears the same address before widget teardown.
-DATA(0x006a34ec) static TSpellbookWindow* g_spellbookWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006a34ec) static TSpellbookWindow* g_spellbook;
 
 // Complete retains the DC static member and initializes it to the same
 // sentinel used for every empty SpellMap slot.
@@ -41,8 +42,10 @@ DATA(0x00684b48) THeroID TSpellbookWindow::LastHero = eHeroNone;
 
 // Complete places the current school in zero-fill storage immediately
 // before get_level_string's five-pointer table.  The handler and constructor
-// both retain it across spellbook instances.
-DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool;
+// both retain it across spellbook instances. Defined with a zero: retail lays
+// it out behind the walk-ordered .bss, ahead of get_level_string's table
+// (docs/vc6/data-layout.md); Dreamcast keeps it in .data.
+DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool = const_invalid_school;
 
 // Complete indexes this four-pointer table directly, unlike the pointer
 // form attested for Dreamcast's gSecondarySkillLevels.
@@ -171,7 +174,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         LastContext = eContextInvalid;
         LastHero = Hero.id;
     }
-    g_spellbookWindow = this;
+    g_spellbook = this;
 
     Widgets.reserve(51);
 
@@ -362,7 +365,7 @@ MAC_ADDRESS(0x18c4d0, 0xb4)
 DC_LOC(474, 8)
 TSpellbookWindow::~TSpellbookWindow()
 {
-    g_spellbookWindow = NULL;
+    g_spellbook = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;

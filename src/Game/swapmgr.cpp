@@ -25,9 +25,12 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-DATA(0x006a3d08) static int g_splitArmyMode;
-// swapmgr singleton (bss 0x6a3d30): the ctor stores `this`, Reset/Open/Close consult it.
-DATA(0x006a3d30) static swapManager* g_swapManager;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006a3d08) static int g_divideMode;
+// swapmgr singleton (bss 0x6a3d30): the ctor stores `this`, Reset/Open/Close
+// consult it. Defined with a zero: retail lays it out behind swapmgr's
+// walk-ordered .bss (docs/vc6/data-layout.md).
+DATA(0x006a3d30) static swapManager* g_swapManager = NULL;
 
 // The shared includes.h helper is named by Reset's four Dreamcast xrefs
 // (dc 0x1ef5c), once around each morale/luck call: the reference-returning
@@ -802,7 +805,7 @@ void swapManager::Reset()
     message msg;
 
     m_sourceHeroIndex = m_destinationHeroIndex = m_armySelectionPending = m_sourceArmySlot = m_destinationArmySlot = -1;
-    g_splitArmyMode = 0;
+    g_divideMode = 0;
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_STATUS;
@@ -1048,7 +1051,7 @@ void swapManager::DrawSelector()
     if (m_sourceArmySlot == -1)
         return;
 
-    if (g_splitArmyMode)
+    if (g_divideMode)
     {
         TCreatureType selectedType = m_heroes[m_sourceHeroIndex]->heroArmy.armies[m_sourceArmySlot];
         x = 0x43;
@@ -1304,12 +1307,12 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
         ViewMon();
     else if (m_heroes[m_sourceHeroIndex]->playerOwner == giCurPlayer)
     {
-        if ((g_splitArmyMode || bShift)
+        if ((g_divideMode || bShift)
             && (m_heroes[m_destinationHeroIndex]->heroArmy.armies[m_destinationArmySlot] == eCreatureNone
                 || m_heroes[m_destinationHeroIndex]->heroArmy.armies[m_destinationArmySlot]
                        == m_heroes[m_sourceHeroIndex]->heroArmy.armies[m_sourceArmySlot]))
         {
-            g_splitArmyMode = 0;
+            g_divideMode = 0;
             if (CanModHero(m_destinationHeroIndex))
                 m_heroes[m_sourceHeroIndex]->heroArmy.SplitArmy(
                     m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy, m_destinationArmySlot, true, true);
@@ -2426,7 +2429,7 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
 
     case kSwapSplitLeft:
     case kSwapSplitRight:
-        g_splitArmyMode = 1;
+        g_divideMode = 1;
         this->Update();
         DrawSwapWin();
         DrawSelector();
