@@ -20,6 +20,21 @@
 #include "Editor/Array.h"
 #include "Editor/resource.h"
 
+// The combination an artifact assembles, or -1, and a combination's
+// component artifacts. No native name survives (the combinations are
+// Complete's): TEditArtifactDlg::_isAllowed needs two more inline sites
+// than its statements show (EditArtifactDlg.cpp), and the artifact
+// dialogs' three combination scans read both values.
+inline int artifactCombination(TArtifact artifact)
+{
+    return akArtifactTraits[artifact].m_comboType;
+}
+
+inline const std::bitset<kNumArtifacts>& combinationComponents(int combination)
+{
+    return g_combinationArtifacts[combination].m_components;
+}
+
 class TEditArtifactDlg : public CDialog {
 public:
     // The slot "where" names the backpack with.

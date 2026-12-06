@@ -213,9 +213,9 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
         else {
             _m_artifacts.setSlot(slot, artifact);
             try {
-                int combination = akArtifactTraits[artifact].m_comboType;
+                int combination = artifactCombination(artifact);
                 if (combination != -1) {
-                    const std::bitset<kNumArtifacts>& components = g_combinationArtifacts[combination].m_components;
+                    const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
                     TConstBitsetIterator<kNumArtifacts> current(components, 0);
                     for (;;) {
                         current = std::find_if(
@@ -256,10 +256,10 @@ void TArtifactsDlg::_removeItem(int index)
     if (slot >= s_kBackpackSlot)
         _m_artifacts.getPBackpack()->erase(_m_artifacts.getPBackpack()->find(artifact));
     else {
-        int combination = akArtifactTraits[artifact].m_comboType;
+        int combination = artifactCombination(artifact);
         if (combination != -1) {
             ++_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
-            const std::bitset<kNumArtifacts>& components = g_combinationArtifacts[combination].m_components;
+            const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
             TConstBitsetIterator<kNumArtifacts> current(components, 0);
             TConstBitsetIterator<kNumArtifacts> end(components, kNumArtifacts);
             for (; (current = std::find_if(current, end, std::bind2nd(std::not_equal_to<bool>(), false))) != end;

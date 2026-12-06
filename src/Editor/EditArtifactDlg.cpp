@@ -94,37 +94,38 @@ void TEditArtifactDlg::_setArtifacts()
 // for a combination artifact, each component's class keeps an unused slot
 // beyond those the worn combination parts take.
 // Retail's true exit precedes the outer false exit. The positive slot guard
-// reproduces that ordering. Remaining: artifactAllowedInSlot stays out of line
-// here while retail expands it to bitset::operator[]; iterator/count register
-// homes also differ. An explicit find_if/break scan does not improve this form.
-// The /O1 C2 trace vetoes the helper 17/12 (EH allowance spent) because its
-// nested operator[] passes its own veto 11/12 with test expanded; retail
-// keeps operator[] const (0x405a77) out of line, which would leave the outer
-// count under the limit. Dropping the helper's asserts or its named mask
-// reference leaves the 17/12 veto unchanged. The trace gives test cb 58
-// against budget (1000 - 51) / 14 root sites; at 17+ root sites test stays
-// a call and the helper expands as in retail (probes splitting the count
-// increment from its test, 71-75%), so retail's body presents three more
-// inline sites than this one. Temporary end iterators (+1) and indexing the
-// traits twice (+1) do not reach it alone (85.21 / 78.62%); Loki's for(;;)
-// loop with temporary end iterators and a slot-class local scores 72.45%.
+// reproduces that ordering. Retail expands artifactAllowedInSlot down to a
+// call of bitset::test (0x405a77): the /O1 veto reverts the helper once test
+// expands in it (17/12), and test (cb 58) is refused only when the helper's
+// budget share falls below it, (1000 - 51) / n < 58, that is with at least
+// 17 top-level inline sites. The loop with temporary end iterators, as
+// TArtifactsDlg::_insertItem spells it, has 15; the combination and its
+// components read through artifactCombination and combinationComponents
+// make 17 (the slot-class mask read through an accessor would too). The
+// scan starts from a copy of a temporary iterator: constructed in place,
+// its zero position shares a register with the earlier zero tests and the
+// count takes EDI where retail has EBX (95.43). Fewer than 17 sites keep
+// the helper a call (85.21); a slot-class local for the component 75.69-85.91.
 VA(0x0040d9ae, 0x11b)
 bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
 {
     if (artifactAllowedInSlot(artifact, slot)) {
-        int combination = akArtifactTraits[artifact].m_comboType;
+        int combination = artifactCombination(artifact);
         if (combination == -1)
             return true;
         TSlotClassCounts slotClassCounts(_m_slotClassCounts);
-        const std::bitset<kNumArtifacts>& components = g_combinationArtifacts[combination].m_components;
-        TConstBitsetIterator<kNumArtifacts> current(components, 0);
-        TConstBitsetIterator<kNumArtifacts> end(components, kNumArtifacts);
-        for (; (current = std::find_if(current, end, std::bind2nd(std::not_equal_to<bool>(), false))) != end;
-             ++current) {
+        const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
+        TConstBitsetIterator<kNumArtifacts> current = TConstBitsetIterator<kNumArtifacts>(components, 0);
+        for (;;) {
+            current = std::find_if(current, TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts),
+                                   std::bind2nd(std::not_equal_to<bool>(), false));
+            if (!(current != TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts)))
+                break;
             const TArtifactTraits& componentTraits = akArtifactTraits[current.position()];
             unsigned int count = ++slotClassCounts[componentTraits.m_allowableSlotMask];
             if (count > (_m_unusedSlots & g_artifactSlotMasks[componentTraits.m_allowableSlotMask]).count())
                 return false;
+            ++current;
         }
         return true;
     }
