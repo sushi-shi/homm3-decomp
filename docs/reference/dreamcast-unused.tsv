@@ -209,3 +209,4 @@ dreamcast:inputManager::lastHoverAK	member	not restored	Inside inputManager's Dr
 dreamcast:townManager::lastHoverAK	member	not restored	Retail drops it with townMenu; lastHover/lastQualifier follow at +0x194 (include/Game/townmgr.h).
 dreamcast:townManager::townMenu	member	platform	Dreamcast controller town menu (TTownMenu); retail drops the pointer (include/Game/townmgr.h).
 dreamcast:internal_state::__unnamed	class	platform	zlib 1.1.3 inflate internal_state's sub-state unions; vendor/zlib-1.1.3 is kept pristine.
+dreamcast:internal_state::__unnamed::__unnamed	class	platform	See internal_state::__unnamed (zlib 1.1.3 inflate block state).
