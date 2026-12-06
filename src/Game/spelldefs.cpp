@@ -100,6 +100,105 @@ TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects] = {
 
 DATA(0x00687f58) const TSpellTraits (&akSpellTraits)[kNumSpellsAndCreatureEffects] = g_spellTraitsImp;
 
+// One row per spell effect (spelleffect_type.h): its .def sprite, its
+// Immersion effect and its overlay placement word (83 rows of 12 bytes).
+// The table is spelldefs.obj's, not spells.obj's: it is the object's only
+// .rdata (game 0x641e08, between spellbookwindow's and spells' data;
+// campaign editor 0x48b130; map editor 0x542890), and its strings open
+// the object's .data right before g_spellTraitsImp in all three images
+// (game 0x684c00..0x685450, campaign editor 0x4bd771..0x4bdfc8, map
+// editor up to 0x58fa18). Neither editor links spells.cpp or reads the
+// table; LINK keeps it with the object. It is defined behind the spell
+// traits: VC6 creates an object's sections in reverse definition order,
+// so only there do its .rdata and its string literals come ahead of
+// g_spellTraitsImp's .data; defined ahead of the traits, its strings
+// follow the traits' strings instead.
+DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] = {
+    { "C10spW.def", "Prayer", 256 },
+    { "C11spA0.def", "Lightning_Bolt", 2 },
+    { "C01spA0.def", "AirShield", 1 },
+    { "C02spA0.def", "Backlash", 1 },
+    { "C01spE0.def", "AnimateDead", 1 },
+    { "C02spE0.def", "AntiMagic", 1 },
+    { "C02spF0.def", "Blind", 1 },
+    { "C04spA0.def", "Counterstroke", 1 },
+    { "C04spE0.def", "DeathRipple", 1 },
+    { "C04spF0.def", "Fireblast", 1 },
+    { "C05spE0.def", "Decay", 0 },
+    { "C05spF0.def", "FireShield", 1 },
+    { "C06spF0.def", "Firestorm", 15 },
+    { "C07spA0.def", "DisruptiveRay_Ray", 15 },
+    { "C07spA1.def", "DisruptiveRay_Burst", 257 },
+    { "C0fear.def", "Fear", 257 },
+    { "C08spE0.def", "MeteorShower", 1 },
+    { "C08spF0.def", "Frenzy", 1 },
+    { "C09spA0.def", "Fortune", 1 },
+    { "C09spE0.def", "MuckAndMire", 0 },
+    { "C09spW0.def", "Mirth", 1 },
+    { "C10spA0.def", "Hypnotize", 1 },
+    { "C11spE0.def", "ProtectionFromAir", 0 },
+    { "C11spF0.def", "ProtectionFromWater", 0 },
+    { "C11spW0.def", "ProtectionFromFire", 0 },
+    { "C12spA0.def", "Precision", 1 },
+    { "C13spA0.def", "ProtectionFromEarth", 0 },
+    { "C13spE0.def", "Shield", 1 },
+    { "C13spW0.def", "Slayer", 1 },
+    { "C14spA0.def", "SacredBreath", 257 },
+    { "C14spE0.def", "Sorrow", 1 },
+    { "C15spA0.def", "TailWind", 0 },
+    { "C15spE0.def", "Forcefield_2", 0 },
+    { "C15spE9.def", "Forcefield_3", 0 },
+    { "C18spW0.def", "RemoveObstacle", 0 },
+    { "C01spF0.def", "Berserk", 1 },
+    { "C01spW0.def", "Bless", 1 },
+    { "C03spA0.def", "ChainLightning_Bolt", 2 },
+    { "C03spA1.def", "ChainLightning_Dust", 1 },
+    { "C03spW0.def", "Cure", 1 },
+    { "C04spW0.def", "Curse", 1 },
+    { "C05spW0.def", "Dispel", 1 },
+    { "C06spW0.def", "Forgetfulness", 1 },
+    { "C07spF0.def", "Firewall_2", 4 },
+    { "C07spF9.def", "Firewall_3", 4 },
+    { "C07spW0.def", "FrostRing", 1 },
+    { "C08spW5.def", "IceRay_Burst", 257 },
+    { "C09spF0.def", "LandMine", 4 },
+    { "C10spF0.def", "Misfortune", 1 },
+    { "C11spA1.def", "Lightning_Dust", 0 },
+    { "C12spE0.def", "Resurrection", 257 },
+    { "C12spF0.def", "Sacrifice_Slay", 1 },
+    { "C12spF1.def", "Sacrifice_Resurrect", 257 },
+    { "C13spF.def", "SpontaneousCombustion", 1 },
+    { "C16spE0.def", "ToughSkin", 1 },
+    { "C17spE0.def", "Quicksand", 4 },
+    { "C17spW0.def", "Weakness", 1 },
+    { "C09spF3.def", "LandMineExplosion", 0 },
+    { "C17spE2.def", "DispelQuicksand", 4 },
+    { "C09spF2.def", "DispelLandMine", 4 },
+    { "C15spE2.def", "DispelForcefield_2", 4 },
+    { "C15spE11.def", "DispelForcefield_3", 4 },
+    { "C07spF2.def", "DispelFirewall_2", 4 },
+    { "C07spF11.def", "DispelFirewall_3", 4 },
+    { "C20SPX.DEF", "MagicBolt_Burst", 1 },
+    { "C07spF60.def", "Firewall_1", 4 },
+    { "C07spF62.def", "DispelFirewall_1", 4 },
+    { "sp11_.def", "Poison", 1 },
+    { "sp02_.def", "Bind", 0 },
+    { "sp05_.def", "Disease", 1 },
+    { "sp10_.def", "Paralyze", 0 },
+    { "sp01_.def", "Age", 1 },
+    { "sp04_.def", "DeathCloud", 271 },
+    { "sp03_.def", "DeathBlow", 1 },
+    { "sp06_.def", "DrainLife", 257 },
+    { "sp07_A.def", "MagicChannel_Suck", 1 },
+    { "sp07_B.def", "MagicChannel_Spew", 1 },
+    { "sp08_.def", "MagicDrain", 0 },
+    { "sp09_.def", "MagicResistance", 3 },
+    { "sp12_.def", "Regenerate", 257 },
+    { "c07spe0.def", "DeathStare", 1 },
+    { "c0acid.def", "AcidBreath", 1 },
+    { "poof.def", "Poof", 0 }
+};
+
 static void InitializeSpellTraits(
     int id, const std::vector<char*, std::allocator<char*> >& resource);
 

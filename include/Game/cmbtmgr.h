@@ -1954,15 +1954,6 @@ extern int g_combatSeed;
 // are separate declarations because the delinked target relocates each
 // referenced address independently; indexing by ten shorts preserves
 // the common 20-byte stride.
-// One spell-effect row, at .rdata 0x641e08 with a TWELVE-byte stride.
-// Two retail bodies fix the layout between them and neither needs the
-// other: LoadSpellEffect (0x5a92f0) forms `[12*effect + 0x641e08]` and
-// hands +0 to ResourceManager::GetSprite, so +0 is a .def sprite name;
-// PowEffect (0x468990) forms the same row and hands +4 to the
-// Immersion helper at 0x4b69f0, so +4 is a force-feedback effect name.
-// The remaining dword is unread by anything decoded here and stays a
-// pad. The Dreamcast record is EIGHT bytes (m_name at 0), so the +4 Immersion slot is a
-// retail insertion and its name is a bootstrap invention.
 // The placement nibble (flags & 0xf) of a spell-effect row: where
 // army::DrawToBuffer (0x43e140) anchors the pow sprite against the
 // target's hex. BOOTSTRAP INVENTION - the four modes are named from
@@ -1977,19 +1968,6 @@ enum TSpellEffectPlacement {
     // Dreamcast 0x8703c and retail 0x496a10 select it with value 4.
     SPELL_EFFECT_PLACE_HEX = 0x4
 };
-
-struct TSpellEffectTraits {
-public:
-    const char* m_name;  // +0x0, the .def sprite
-    const char* m_immName;  // +0x4, the Immersion effect
-    // +0x8: army::DrawToBuffer (0x43e140)
-    // reads it as the pow overlay's placement word - bits 0..3 select
-    // a TSpellEffectPlacement anchor mode over the stack and bit 8 is
-    // the draw-alpha flag it hands to DrawSpellEffect.
-    unsigned int m_flags;  // +0x8
-};
-SIZE(TSpellEffectTraits, 0xc);
-extern const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects];
 
 // The moat's per-town base damage, at .rdata 0x63bd18 and indexed by
 // town type: SetupAndLoadObstacles folds [0x63bd20] for the Tower,
