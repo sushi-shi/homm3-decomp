@@ -28,6 +28,12 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
 // rejects the wrong condition, an absent current player, and a disabled
 // player separately. DC's first guard returns from a braced block (line 34,
 // two nested scopes).
+// The three winner stores cast to the member's own char type (Dreamcast
+// CodeView). A signed char cast adds one conversion tuple per store (caller
+// cb 918 against 915): bitset::_Xran then has 64 left, expands the string
+// constructor (cost 61) and calls out_of_range's (58). Retail expands
+// out_of_range and calls the string constructor, which needs 58..60 (97.01%
+// with the signed char casts).
 VA(0x005f1610, 0x4FE)
 DC_ADDRESS(0x18fdf8, 0x9e)
 MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.2100): the DC-braced separate guards keep the Windows out_of_range expansion inside bitset::test (retail +0x4c1, exact); Mac joins them into one shared failure exit.
@@ -71,7 +77,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
                     ++it;
             }
             if (pieces.empty()) {
-                playerWinner = static_cast<signed char>(giCurPlayer);
+                playerWinner = static_cast<char>(giCurPlayer);
                 GameWon = 1;
                 return true;
             }
@@ -93,7 +99,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
             if (gpGame->GetHero(gpCurPlayer->heroes[j])
                     ->HasArtifact(ArtifactNum)) {
-                playerWinner = static_cast<signed char>(giCurPlayer);
+                playerWinner = static_cast<char>(giCurPlayer);
                 GameWon = 1;
                 return true;
             }
@@ -115,7 +121,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
                         break;
                     if (--remaining == 0) {
                         playerWinner =
-                            static_cast<signed char>(giCurPlayer);
+                            static_cast<char>(giCurPlayer);
                         GameWon = 1;
                         return true;
                     }
@@ -144,7 +150,7 @@ bool VictoryConditionStruct::CheckForTotalCreatures()
                     total += gpGame->GetTown(gpCurPlayer->towns[i])
                         ->get_army().get_creature_total(CreatureType);
                 if (total >= NumCreatures) {
-                    playerWinner = static_cast<signed char>(giCurPlayer);
+                    playerWinner = static_cast<char>(giCurPlayer);
                     GameWon = 1;
                     return true;
                 }
@@ -165,7 +171,7 @@ bool VictoryConditionStruct::CheckForTotalResources()
         && !gpGame->playerDead[giCurPlayer]) {
         if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
             if (gpCurPlayer->resources[ResourceType] >= NumResources) {
-                playerWinner = static_cast<signed char>(giCurPlayer);
+                playerWinner = static_cast<char>(giCurPlayer);
                 GameWon = 1;
                 return true;
             }
@@ -388,7 +394,7 @@ bool VictoryConditionStruct::CheckForFlaggedGeneratorWin()
         if (!gpGame->OnSameTeam(owner, giCurPlayer))
             return false;
     }
-    playerWinner = static_cast<signed char>(giCurPlayer);
+    playerWinner = static_cast<char>(giCurPlayer);
     GameWon = 1;
     return true;
 }
@@ -413,7 +419,7 @@ bool VictoryConditionStruct::CheckForFlaggedMineWin()
         if (!gpGame->OnSameTeam(owner, giCurPlayer))
             return false;
     }
-    playerWinner = static_cast<signed char>(giCurPlayer);
+    playerWinner = static_cast<char>(giCurPlayer);
     GameWon = 1;
     return true;
 }
@@ -466,7 +472,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
                     if (!thisHero->HasArtifact(i))
                         return false;
                     if (--remaining == 0) {
-                        playerWinner = static_cast<signed char>(giCurPlayer);
+                        playerWinner = static_cast<char>(giCurPlayer);
                         GameWon = 1;
                         return true;
                     }
