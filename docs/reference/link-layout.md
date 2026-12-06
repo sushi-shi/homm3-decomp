@@ -518,6 +518,74 @@ editors load (`strcmpi`, `strnicmp`, `strrev`, `getcwd`, `itoa`, `open`,
 `read`, `write`, `close`, `lseek`) would need a call the editors' objects
 do not make.
 
+### Measured again (lane LX, 2026-12-06)
+
+Fresh objects of all three images, linked from the tree at 0fbf1d859 (scratch
+`build/lx`, ignored; `/VERBOSE` logs there). The IAT model above (one
+`qsort` over every loaded `.idata$5` contribution, null thunks and dropped
+imports included, keyed by the member's DLL name) reproduces every named
+slot of all three candidates from the verbose load order.
+
+- **h3maped: imports 0, Rich 1/0 equal.** Only 11/8447 is short (284 of
+  285).
+- **h3ccmped: 1/0 equal, imports 15** (USER32 slots 10..24). Every named
+  import is present; retail's load order differs in one place:
+  `ClientToScreen`, `GetDC`, `ReleaseDC`, `GetWindowDC`, `BeginPaint`,
+  `EndPaint` (MFC `wingdi.obj`'s) come right after `wincore.obj`'s
+  `LoadIconA` in retail and after `cmdtarg.obj`'s
+  `GetMenuCheckMarkDimensions` here. So retail's library scan loaded
+  `nafxcw:wingdi` before `winocc` (the candidate: dlgcore, appdlg, appcore,
+  wincore, strcore, winocc, cmdtarg, wingdi), i.e. a `wingdi` symbol stood
+  in the unresolved list ahead of `CWnd::OnAmbientProperty`. The list
+  begins with `CampaignEditor.obj`'s externals, where `TSplashWnd`'s vtable
+  (`OnAmbientProperty`) precedes `CBitmap`'s. The data agrees: retail's
+  `CampaignEditor.obj` emits `CGdiObject`'s RTTI ahead of `TSplashWnd`'s
+  (`data-order`), and MFC's `wingdi` data precedes `cmdtarg`'s. Every
+  function of the unit is exact, so what put `CBitmap` first in the
+  original object is open.
+- **Game: 266 of 270 short imports**, the four of the table above
+  (KERNEL32 pass 1 +2, IFC20 +1, pass-2 KERNEL32 +1 with LIBCMT's two
+  members, 10/8168 176 of 178). The IAT difference (153) is their
+  permutation; nothing else differs.
+- **Literals of dropped code.** A string literal is a pick-any COMDAT, so
+  the first object that defines it keeps it even when its referrer is
+  dropped, as long as a kept member names the same literal. Retail keeps
+  LIBCPMT `fiopen.obj`'s mode strings in game objects: `"w"` at 0x6830a0
+  behind resourcemanager.obj's `GetBackdrop` (and four zero bytes), `"a"`
+  and `"r"` at 0x68c844/0x68c848 behind window.obj's `jktext.txt`. Neither
+  source has such a literal: both objects held code (dropped by
+  `/OPT:REF`) that opened a file. For resourcemanager the lead is
+  Dreamcast's `ResourceManager::Report(const char* filename)` at line 2404,
+  whose sixteen lines Dreamcast compiles out; window.cpp has no Dreamcast
+  candidate.
+
+### Initialized data beyond `data` (lane LX, 2026-12-06)
+
+`data` compares each contribution at its own retail address. After
+978ab52b0 (combatMusicFile/combatMusic are command.obj's, as Dreamcast's
+segment contributions show), a44b6139d and 6bd821f8e (catch clauses whose
+handler records retail types `const T&`, `bool` or `...`) it is 12 bytes in
+the game and 0 in both editors. The 12 are three vtable slots whose
+targets are ICF survivors (`t_start_building_bonus::getIconIndex`, the
+army/doll slot widgets' `??_E`): a fold row, decided by the whole code
+array (above). What `data` cannot see, now counted by link-diff's
+informational `data-order` / `data-spacing`, is still open:
+
+| image | order breaks | spacing differences | mostly |
+| --- | ---: | ---: | --- |
+| game | 34 | 62 | EH tables (`$T`) and literals of non-exact functions, ai_player's and sacrifice_window's vtables, `__real` pick-any copies, the missing cspriteframe guard (`__xc` table 4 bytes short) |
+| h3maped | 184 | 230 | RTTI (81) and EH tables (74) in emission order, GUIGameObject and GameMap above all, MapDoc's `TStreamBufFile`/`basic_stringbuf` descriptors swapped |
+| h3ccmped | 44 | 65 | the MFC member order above, RTTI and EH tables in emission order |
+
+Retail data no candidate contribution covers (beyond padding, the import
+tables and the `__xc` table): in the game a 48-byte table at 0x6422fc
+behind Earthquake's `iOff` (values 0..7..0, unreferenced, absent from
+Dreamcast's spells.obj), a 64-byte byte table at 0x643e38, 123 bytes of
+Victor `.data` at 0x68d2d5, EH tables of 88..160 bytes at 0x64bb58,
+0x64d130, 0x651da8 and 0x657ec8, and small LIBCMT holes at 0x68f6e4..
+0x6911dc; the editors' `.rdata` is about 1 KB and `.data` 2 KB short of
+retail's (section virtual sizes).
+
 ## Fold survivors
 
 Which copy `/OPT:ICF` keeps decides about half of the game's code-order
