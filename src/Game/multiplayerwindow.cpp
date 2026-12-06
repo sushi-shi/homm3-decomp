@@ -70,29 +70,29 @@ inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
                                           char* userName, int& numPlayers,
                                           eSessionStatus& status)
 {
-    CDPlaySession* session = Get(index);
-    if (!session)
+    CDPlaySession* pSession = Get(index);
+    if (!pSession)
         return false;
 
     char separator[2];
     separator[0] = static_cast<char>(0xfa);
     separator[1] = 0;
-    char* split = strstr(session->sessionName, separator);
-    int nameLength = strlen(session->sessionName);
+    char* split = strstr(pSession->sessionName, separator);
+    int nameLength = strlen(pSession->sessionName);
     if (split)
-        nameLength = split - session->sessionName;
-    strncpy(sessName, session->sessionName, nameLength);
+        nameLength = split - pSession->sessionName;
+    strncpy(sessName, pSession->sessionName, nameLength);
     sessName[nameLength] = 0;
     if (split)
-        strcpy(userName, &session->sessionName[nameLength + 1]);
+        strcpy(userName, &pSession->sessionName[nameLength + 1]);
     else
         userName[0] = 0;
 
-    numPlayers = session->playerCount;
+    numPlayers = pSession->playerCount;
     status = open;
-    if (session->IsJoinDisabled())
+    if (pSession->IsJoinDisabled())
         status = closed;
-    else if (session->IsPasswordProtected())
+    else if (pSession->IsPasswordProtected())
         status = password;
     return true;
 }

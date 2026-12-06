@@ -131,7 +131,7 @@ public:
     // 0x563150. Bodies still deferred.
     virtual ~type_sacrifice_window();
 
-    void artifact_click(long slot, bool rightClick);
+    void artifact_click(long slot, bool right_click);
     void backpack_click(long slot, bool right_click);
     void creature_click(long slot, bool right_click,
                         unsigned char left_pane);
@@ -156,7 +156,7 @@ private:
     static int empty_backpack(message& msg);
     long get_max_amount(long slot) const;
     void pick_up_artifact(type_artifact artifact, long slot,
-                          bool newArtifact);
+                          bool new_artifact);
     void put_down_artifact(bool change_experience);
     void return_artifact(const type_artifact_offering& artifact);
     void set_artifact_mode();

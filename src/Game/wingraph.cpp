@@ -526,10 +526,10 @@ static void DDCreateMouseSurfaces()
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
              0x28b);
 
-    DDCOLORKEY colorKey;
-    colorKey.dwColorSpaceLowValue = RGBto16(0, 255, 255);
-    colorKey.dwColorSpaceHighValue = RGBto16(0, 255, 255);
-    MouseSurface->SetColorKey(DDCKEY_SRCBLT, &colorKey);
+    DDCOLORKEY color_key;
+    color_key.dwColorSpaceLowValue = RGBto16(0, 255, 255);
+    color_key.dwColorSpaceHighValue = RGBto16(0, 255, 255);
+    MouseSurface->SetColorKey(DDCKEY_SRCBLT, &color_key);
 
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
     surfaceDesc.dwSize = sizeof(surfaceDesc);

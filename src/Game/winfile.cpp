@@ -113,14 +113,14 @@ bool File::Delete(const char* sFilename)
 // final `return true` (lines 98-105).
 DC_ADDRESS(0x198508, 0x3c)
 DC_LOC(88, 19)
-bool File::Rename(char* oldName, char* newName)
+bool File::Rename(char* sOldName, char* sNewName)
 {
-    if (!Exists(oldName)) {
+    if (!Exists(sOldName)) {
         UpdateError("Rename source file does not exist.");
         return false;
     }
 
-    if (Exists(newName)) {
+    if (Exists(sNewName)) {
         UpdateError("Rename destination file already exists");
         return false;
     }
@@ -132,7 +132,7 @@ bool File::Rename(char* oldName, char* newName)
 // return.
 DC_ADDRESS(0x198544, 0x4)
 DC_LOC(114, 6)  // DC stub
-bool File::SetAttribute(char* filename, FileAttribute fileAttribute)
+bool File::SetAttribute(char* sFilename, FileAttribute fileAttribute)
 {
     return false;
 }
@@ -142,9 +142,9 @@ bool File::SetAttribute(char* filename, FileAttribute fileAttribute)
 // GetFileAttributesA here (retail's pull order, above).
 DC_ADDRESS(0x198548, 0x1e)
 DC_LOC(123, 9)
-FileAttribute File::GetAttribute(char* filename)
+FileAttribute File::GetAttribute(char* sFilename)
 {
-    FileAttribute attribute = static_cast<FileAttribute>(GetFileAttributesA(filename)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    FileAttribute attribute = static_cast<FileAttribute>(GetFileAttributesA(sFilename)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
 
     if (attribute == faError) {
         UpdateError("Unable to get file attribute");

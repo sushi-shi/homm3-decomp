@@ -445,19 +445,19 @@ DC_ADDRESS(0x115944, 0x12c)
 MAC_ADDRESS(0x1480b8, 0x190)
 DC_LOC(445, 18)
 static void create_AI_puzzle_map(long player, bool* visible,
-                            long puzzleX, long puzzleY,
-                            type_AI_puzzle_tile (&puzzleMap)[19][17])
+                            long puzzle_x, long puzzle_y,
+                            type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
     type_point point;
     point.z = gpGame->ultimateZ;
 
     for (int row = 0; row < 17; ++row) {
-        point.y = puzzleY + row;
+        point.y = puzzle_y + row;
         for (int col = 0; col < 19; ++col) {
-            point.x = puzzleX + col;
+            point.x = puzzle_x + col;
             if (point.is_valid() && visible[row * 19 + col]) {
                 NewmapCell* mapCell = gpGame->get_cell(point);
-                puzzleMap[col][row] =
+                puzzle_map[col][row] =
                     type_AI_puzzle_tile(mapCell, point);
             }
         }
@@ -538,31 +538,31 @@ type_point AI_attempt_puzzle_guess(long player)
 DC_ADDRESS(0x115a70, 0x176)
 MAC_ADDRESS(0x148248, 0x240)
 DC_LOC(472, 39)
-static long check_match(long player, long firstX, long firstY,
+static long check_match(long player, long first_x, long first_y,
                         type_point origin,
-                        type_AI_puzzle_tile (&puzzleMap)[19][17])
+                        type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
     long playerMask = 1 << player;
-    origin.x = origin.x - firstX;
-    origin.y = origin.y - firstY;
+    origin.x = origin.x - first_x;
+    origin.y = origin.y - first_y;
     long matches = 0;
 
     type_point point;
     point.z = origin.z;
-    for (; firstY < 17; ++firstY) {
-        point.y = origin.y + firstY;
-        for (firstX = 0; firstX < 19; ++firstX) {
-            point.x = origin.x + firstX;
+    for (; first_y < 17; ++first_y) {
+        point.y = origin.y + first_y;
+        for (first_x = 0; first_x < 19; ++first_x) {
+            point.x = origin.x + first_x;
             if (!point.is_valid())
                 continue;
-            if (!puzzleMap[firstX][firstY].visible)
+            if (!puzzle_map[first_x][first_y].visible)
                 continue;
             if (!(GetMapExtra(point) & playerMask))
                 continue;
             // DC check_match and Mac call operator== on the constructed tile
             // with the board tile as its argument.
             if (type_AI_puzzle_tile(gpGame->get_cell(point), point)
-                == puzzleMap[firstX][firstY])
+                == puzzle_map[first_x][first_y])
                 ++matches;
             else
                 return 0;

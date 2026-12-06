@@ -56,9 +56,9 @@ public:
     // inlined into Delete and Open as `access(sFilename, 0) == 0`.
     static bool Exists(const char* sFilename);
     static bool Delete(const char* sFilename);
-    bool Rename(char* oldName, char* newName);                      // dc 0x198508, no retail body
-    bool SetAttribute(char* filename, FileAttribute fileAttribute);  // dc 0x198544, no retail body
-    FileAttribute GetAttribute(char* filename);
+    bool Rename(char* sOldName, char* sNewName);                      // dc 0x198508, no retail body
+    bool SetAttribute(char* sFilename, FileAttribute fileAttribute);  // dc 0x198544, no retail body
+    FileAttribute GetAttribute(char* sFilename);
 
     virtual bool Close();
     virtual bool Open(const char* sFilename, FileMode mode);

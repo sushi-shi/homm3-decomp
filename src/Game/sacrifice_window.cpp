@@ -978,10 +978,10 @@ DC_ADDRESS(0x1261e4, 0x70)
 MAC_ADDRESS(0x159bb0, 0xc4)
 DC_LOC(1036, 12)
 void type_sacrifice_window::pick_up_artifact(
-    type_artifact artifact, long slot, bool newArtifact)
+    type_artifact artifact, long slot, bool new_artifact)
 {
     holding_artifact.set(artifact, TArtifactSlot(slot), current_hero);
-    if (newArtifact) {
+    if (new_artifact) {
         total_experience += holding_artifact.value;
         update_experience();
     }
@@ -1019,7 +1019,7 @@ DC_ADDRESS(0x1262e4, 0x13a)
 MAC_ADDRESS(0x159d18, 0x1d4)
 DC_LOC(1071, 50)
 void type_sacrifice_window::artifact_click(
-    long slot, bool rightClick)
+    long slot, bool right_click)
 {
     type_artifact old_artifact = current_hero->get_artifact(TArtifactSlot(slot));
 
@@ -1027,8 +1027,8 @@ void type_sacrifice_window::artifact_click(
         if (old_artifact.type == eArtifactNone)
             return;
 
-        if (rightClick) {
-            current_hero->ViewArtifact(old_artifact, rightClick);
+        if (right_click) {
+            current_hero->ViewArtifact(old_artifact, right_click);
             return;
         }
 
@@ -1053,7 +1053,7 @@ void type_sacrifice_window::artifact_click(
         return;
     }
 
-    if (rightClick)
+    if (right_click)
         return;
     if (!current_hero->canReplaceArtifactInSlot(
             holding_artifact.type, slot))
@@ -1653,14 +1653,14 @@ void type_sacrifice_window::creature_click(
         if (left_pane)
             amount = current_hero->heroArmy.numTroops[slot] - amount;
         if (creatureType != eCreatureNone && amount > 0) {
-            TViewArmyWindow viewArmyWindow(
+            TViewArmyWindow view_army_window(
                 creatureType, 119, 32,
                 static_cast<unsigned char>(!right_click));
-            viewArmyWindow.CenterWindow(-1, -1);
+            view_army_window.CenterWindow(-1, -1);
             if (right_click)
-                viewArmyWindow.QuickView();
+                view_army_window.QuickView();
             else
-                viewArmyWindow.DoModal();
+                view_army_window.DoModal();
         }
     } else {
         if (current_creature.m_group >= 0) {
@@ -2052,14 +2052,14 @@ void type_skeleton_window::creature_click(
     if (right_click
         || (slot == selected_index && side == selected_group)) {
         if (type != eCreatureNone) {
-            TViewArmyWindow viewArmyWindow(
+            TViewArmyWindow view_army_window(
                 type, 119, 32,
                 static_cast<unsigned char>(!right_click));
-            viewArmyWindow.CenterWindow(-1, -1);
+            view_army_window.CenterWindow(-1, -1);
             if (right_click)
-                viewArmyWindow.QuickView();
+                view_army_window.QuickView();
             else
-                viewArmyWindow.DoModal();
+                view_army_window.DoModal();
         }
     } else if (selected_group < 0) {
         selected_index = slot;

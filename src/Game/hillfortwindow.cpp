@@ -253,8 +253,8 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
     hero* currHero = gpGame->GetCurrHero();
 
-    bool upgradeAllValid = false;
-    bool allUpgraded = true;
+    bool upgrade_all_valid = false;
+    bool all_upgraded = true;
     // Mac clears the two seven-resource arrays through bzero.
     ZeroMemory(totalCost, sizeof totalCost);
 
@@ -272,8 +272,8 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
         TCreatureType creatureType = s.m_type;
         if (gpGame->isBaseCreature(creatureType)) {
-            upgradeAllValid = true;
-            allUpgraded = false;
+            upgrade_all_valid = true;
+            all_upgraded = false;
             if (s.m_level == 0) {
                 strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_FREE]);
                 strcpy(s.m_resourceCost, "");
@@ -303,12 +303,12 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         }
 
         int portraitId = CREATURE_PORTRAIT_1_ID + i;
-        int numId = CREATURE_NUM_1_ID + i;
-        int goldIconId = GOLD_ICON_1_ID + i;
-        int goldCostId = GOLD_COST_1_ID + i;
-        int resIconId = RES_ICON_1_ID + i;
-        int resCostId = RES_COST_1_ID + i;
-        int buttonId = UPGRADE_BUTTON_1_ID + i;
+        int num_id = CREATURE_NUM_1_ID + i;
+        int gold_icon_id = GOLD_ICON_1_ID + i;
+        int gold_cost_id = GOLD_COST_1_ID + i;
+        int res_icon_id = RES_ICON_1_ID + i;
+        int res_cost_id = RES_COST_1_ID + i;
+        int button_id = UPGRADE_BUTTON_1_ID + i;
 
         if (s.m_type != eCreatureNone && s.m_count > 0) {
             msg.id = MESSAGE_WIDGET;
@@ -319,31 +319,31 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
-            msg.codeY = numId;
+            msg.codeY = num_id;
             msg.extra = reinterpret_cast<int>(s.m_countText);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
-            msg.codeY = goldCostId;
+            msg.codeY = gold_cost_id;
             msg.extra = reinterpret_cast<int>(s.m_goldCost);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             if (s.m_resourceIndex == -1) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.codeY = resIconId;
+                msg.codeY = res_icon_id;
                 msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.codeY = resIconId;
+                msg.codeY = res_icon_id;
                 msg.extra = s.m_resourceIndex;
                 BroadcastMessage(msg);
 
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = widget::WIDGET_SET_TEXT;
-                msg.codeY = resCostId;
+                msg.codeY = res_cost_id;
                 msg.extra = reinterpret_cast<int>(s.m_resourceCost);
                 BroadcastMessage(msg);
             }
@@ -359,7 +359,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_ICON_NAME;
-            msg.codeY = buttonId;
+            msg.codeY = button_id;
             msg.extra = reinterpret_cast<int>(g_upgradeIconNames[s.m_state]);
             BroadcastMessage(msg);
         } else {
@@ -371,25 +371,25 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.codeY = numId;
+            msg.codeY = num_id;
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.codeY = goldIconId;
+            msg.codeY = gold_icon_id;
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.codeY = resIconId;
+            msg.codeY = res_icon_id;
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_STATUS;
-            msg.codeY = buttonId;
+            msg.codeY = button_id;
             msg.extra = DrawDimmedButtons ? widget::WIDGET_DIMMED
                                           : widget::WIDGET_DIMMED_NODRAW;
             BroadcastMessage(msg);
@@ -422,9 +422,9 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         }
     }
 
-    if (CanAfford(totalCost, gpCurPlayer->resources) && upgradeAllValid)
+    if (CanAfford(totalCost, gpCurPlayer->resources) && upgrade_all_valid)
         UpgradeAllButtonState = UPGRADE_STATE_AFFORDABLE;
-    else if (allUpgraded)
+    else if (all_upgraded)
         UpgradeAllButtonState = UPGRADE_STATE_NONE;
     else
         UpgradeAllButtonState = UPGRADE_STATE_TOO_EXPENSIVE;

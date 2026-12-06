@@ -552,8 +552,8 @@ void CDPlayHeroes::QueueMsg(CNetMsg* pNetMsg)
 {
     void* storage = new char[pNetMsg->m_size];
     memcpy(storage, pNetMsg, pNetMsg->m_size);
-    CNetMsg* newMsg = static_cast<CNetMsg*>(storage);
-    msgQueue.push_back(newMsg);
+    CNetMsg* pNewMsg = static_cast<CNetMsg*>(storage);
+    msgQueue.push_back(pNewMsg);
 }
 
 // DC788 records both guard tests together, followed by Copy at 789.

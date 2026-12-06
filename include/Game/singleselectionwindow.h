@@ -840,7 +840,7 @@ public:
     void OnPlayerPosClick(int pos);
     int GetThisPlayerGamePos();
     void SetDifficultyHiLite();
-    int OnWidgetDeselect(message* msg, bool* exitFlag,
+    int OnWidgetDeselect(message* msg, bool* bExitFlag,
                          bool remoteClick);
     bool CanChooseTown(int gamePos);
     bool CanChooseHero(int gamePos);

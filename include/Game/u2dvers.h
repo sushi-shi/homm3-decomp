@@ -28,9 +28,9 @@ public:
     // site into the ProductVersion GetVersionInfo call.
     DC_ADDRESS(0x147650, 0x2c)
     DC_LOC(149, 3)
-    bool GetProductVersion(std::string* productVersion) const
+    bool GetProductVersion(std::string* product_version) const
     {
-        return GetVersionInfo("ProductVersion", productVersion);
+        return GetVersionInfo("ProductVersion", product_version);
     }
 
     bool GetComments(std::string* comments) const;

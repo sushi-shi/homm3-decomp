@@ -466,18 +466,18 @@ DC_ADDRESS(0x0ff268, 0xbe)
 MAC_ADDRESS(0x2177f4, 0x150)
 DC_LOC(798, 36)
 void mouseManager::SaveAndDraw(
-    IDirectDrawSurface* dstSurface,
-    IDirectDrawSurface* saveSurface,
-    const RECT& dstRect, int x, int y)
+    IDirectDrawSurface* dst_surface,
+    IDirectDrawSurface* save_surface,
+    const RECT& dst_rect, int x, int y)
 {
-    if (!IsRectEmpty(&dstRect)) {
-        RECT save_rect = {0, 0, dstRect.right - dstRect.left,
-                         dstRect.bottom - dstRect.top};
+    if (!IsRectEmpty(&dst_rect)) {
+        RECT save_rect = {0, 0, dst_rect.right - dst_rect.left,
+                         dst_rect.bottom - dst_rect.top};
         RECT src_rect = save_rect;
-        OffsetRect(&src_rect, dstRect.left - x, dstRect.top - y);
-        DDBlit(saveSurface, save_rect, dstSurface, dstRect, DDBLT_WAIT);
+        OffsetRect(&src_rect, dst_rect.left - x, dst_rect.top - y);
+        DDBlit(save_surface, save_rect, dst_surface, dst_rect, DDBLT_WAIT);
         if (iHideCount == 0)
-            DDBlit(dstSurface, dstRect, MouseSurface, src_rect,
+            DDBlit(dst_surface, dst_rect, MouseSurface, src_rect,
                 DDBLT_WAIT | DDBLT_KEYSRC);
     }
 }
@@ -488,15 +488,15 @@ DC_ADDRESS(0x0ff328, 0x80)
 MAC_ADDRESS(0x217944, 0x9c)
 DC_LOC(844, 9)
 void mouseManager::RestoreUnderlying(
-    IDirectDrawSurface* surface, const RECT& dstRect)
+    IDirectDrawSurface* surface, const RECT& dst_rect)
 {
-    if (!IsRectEmpty(&dstRect)) {
+    if (!IsRectEmpty(&dst_rect)) {
         RECT src_rect;
         src_rect.left = 0;
         src_rect.top = 0;
-        src_rect.right = dstRect.right - dstRect.left;
-        src_rect.bottom = dstRect.bottom - dstRect.top;
-        DDBlit(surface, dstRect, SaveMouseSurface, src_rect,
+        src_rect.right = dst_rect.right - dst_rect.left;
+        src_rect.bottom = dst_rect.bottom - dst_rect.top;
+        DDBlit(surface, dst_rect, SaveMouseSurface, src_rect,
             DDBLT_WAIT);
     }
 }

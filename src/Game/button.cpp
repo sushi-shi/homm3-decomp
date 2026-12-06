@@ -485,11 +485,11 @@ type_func_button::type_func_button(long _x, long _y, long w, long h, long _id,
 DC_ADDRESS(0x057cdc, 0x6a)
 DC_LOC(565, 3)
 type_func_button::type_func_button(const type_icon_definition& def, int _id,
-                                   handler_type handler)
+                                   handler_type _handler)
     : button(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
              0, 1, false, 0, 2)
 {
-    m_handler = handler;
+    m_handler = _handler;
 }
 
 // E:\gamedcs\button.cpp:559 - type_func_button::`scalar deleting

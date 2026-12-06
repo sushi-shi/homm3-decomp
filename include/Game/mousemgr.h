@@ -99,11 +99,11 @@ private:
     DC_LOC(204, 2)
     bool isBusy() const { return Busy != 0; }
 
-    void SaveAndDraw(IDirectDrawSurface* dstSurface,
-                     IDirectDrawSurface* saveSurface,
-                     const RECT& dstRect, int x, int y);
+    void SaveAndDraw(IDirectDrawSurface* dst_surface,
+                     IDirectDrawSurface* save_surface,
+                     const RECT& dst_rect, int x, int y);
     void RestoreUnderlying(IDirectDrawSurface* surface,
-                           const RECT& dstRect);
+                           const RECT& dst_rect);
 
 public:
     // Dreamcast makes these private. Complete's Windows-only blit in

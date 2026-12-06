@@ -5507,7 +5507,7 @@ void TSingleSelectionWindow::refreshRandomMapOptionWidgets()
 DC_ADDRESS(0x1037f8, 0x14)
 MAC_ADDRESS(0x17e364, 0x30)
 DC_LOC(355, 8)  // newgame.cpp
-TTownType pick_prev_alignment(int legalAlignments, TTownType type)
+TTownType pick_prev_alignment(int legal_alignments, TTownType type)
 {
     do {
         type = static_cast<TTownType>(type - 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -5515,20 +5515,20 @@ TTownType pick_prev_alignment(int legalAlignments, TTownType type)
             type = TOWN_CONFLUX;
         else if (type == eTownNeutral)
             break;
-    } while (!(legalAlignments & (1 << type)));
+    } while (!(legal_alignments & (1 << type)));
     return type;
 }
 
 DC_ADDRESS(0x10380c, 0x16)
 MAC_ADDRESS(0x17e394, 0x30)
 DC_LOC(368, 8)  // newgame.cpp
-TTownType pick_next_alignment(int legalAlignments, TTownType type)
+TTownType pick_next_alignment(int legal_alignments, TTownType type)
 {
     do {
         type = static_cast<TTownType>(type + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
         if (type >= TOWN_CONFLUX + 1)
             type = static_cast<TTownType>(-1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    } while (type != eTownNeutral && !(legalAlignments & (1 << type)));
+    } while (type != eTownNeutral && !(legal_alignments & (1 << type)));
     return type;
 }
 
@@ -5551,7 +5551,7 @@ DC_ADDRESS(0x13c79c, 0x22d4)
 MAC_ADDRESS(0x17e644, 0xd5c)  // anchor-callee WindowHandler's id==0x200/codeX==13 arm calls it (msg, &redraw, 0) - the DC signature exactly; size 0.57x
 DC_LOC(5100, 831)
 int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
-                                              bool* exitFlag,
+                                              bool* bExitFlag,
                                               bool remoteClick)
 {
     if (gbRemoteOn && !saveGameMode && IsHost()) {
@@ -5628,7 +5628,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     switch (msg->codeY) {
     case BACK_ID:
         msg->codeY = DIALOG_RETURN_CANCEL;
-        *exitFlag = true;
+        *bExitFlag = true;
         if (IsMultiPlayer() && !saveGameMode)
             RemoteCleanup();
         if (saveGameMode)
@@ -5637,11 +5637,11 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
 
     case BEGIN_ID:
         if (saveGameMode) {
-            *exitFlag = SaveValid(saveGameEdit->GetText());
-            if (*exitFlag)
+            *bExitFlag = SaveValid(saveGameEdit->GetText());
+            if (*bExitFlag)
                 gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
         } else {
-            *exitFlag = OnBeginGame();
+            *bExitFlag = OnBeginGame();
         }
         break;
 
@@ -5656,22 +5656,22 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case TOWN_LEFT7_ID:
     case TOWN_LEFT8_ID: {
         int i = msg->codeY - TOWN_LEFT1_ID;
-        CNetPlayerHandlerPlayer* thisPlayer = netPlayerHandler.GetPlayerInPos(i);
-        if (!thisPlayer)
-            thisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
-        if (thisPlayer) {
-            thisPlayer->m_heroIndex = -1;
+        CNetPlayerHandlerPlayer* pThisPlayer = netPlayerHandler.GetPlayerInPos(i);
+        if (!pThisPlayer)
+            pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
+        if (pThisPlayer) {
+            pThisPlayer->m_heroIndex = -1;
             TTownType townType = GetDisplayTown(i);
             unsigned short legal = static_cast<unsigned short>(
                 gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
             if (!m_commonGameContext)
                 legal &= ~0x100;
             townType = pick_prev_alignment(legal, townType);
-            thisPlayer->m_townIndex = townType;
+            pThisPlayer->m_townIndex = townType;
             CTownUpdateMsg netMsg(i, townType);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
-                       static_cast<TTownType>(thisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
+                       static_cast<TTownType>(pThisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                        false);
         }
         break;
@@ -5685,22 +5685,22 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case TOWN_RITE7_ID:
     case TOWN_RITE8_ID: {
         int i = msg->codeY - TOWN_RITE1_ID;
-        CNetPlayerHandlerPlayer* thisPlayer = netPlayerHandler.GetPlayerInPos(i);
-        if (!thisPlayer)
-            thisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
-        if (thisPlayer) {
-            thisPlayer->m_heroIndex = -1;
+        CNetPlayerHandlerPlayer* pThisPlayer = netPlayerHandler.GetPlayerInPos(i);
+        if (!pThisPlayer)
+            pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
+        if (pThisPlayer) {
+            pThisPlayer->m_heroIndex = -1;
             TTownType townType = GetDisplayTown(i);
             unsigned short legal = static_cast<unsigned short>(
                 gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
             if (!m_commonGameContext)
                 legal &= ~0x100;
             townType = pick_next_alignment(legal, townType);
-            thisPlayer->m_townIndex = townType;
+            pThisPlayer->m_townIndex = townType;
             CTownUpdateMsg netMsg(i, townType);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
-                       static_cast<TTownType>(thisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
+                       static_cast<TTownType>(pThisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                        false);
         }
         break;
@@ -5719,12 +5719,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
         } else {
             int clickPos = msg->codeY - HERO_LEFT1_ID;
-            CNetPlayerHandlerPlayer* thisPlayer =
+            CNetPlayerHandlerPlayer* pThisPlayer =
                 netPlayerHandler.GetPlayerInPos(clickPos);
-            if (thisPlayer) {
-                GetHeroFace(-1, thisPlayer);
+            if (pThisPlayer) {
+                GetHeroFace(-1, pThisPlayer);
                 CRequestHeroFaceReplyMsg netMsg(
-                    thisPlayer->m_playerPos, thisPlayer->m_heroIndex);
+                    pThisPlayer->m_playerPos, pThisPlayer->m_heroIndex);
                 TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
                 DrawHeroAdvancedOption(clickPos, true, -1);
             }
@@ -5744,12 +5744,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
         } else {
             int clickPos = msg->codeY - HERO_RITE1_ID;
-            CNetPlayerHandlerPlayer* thisPlayer =
+            CNetPlayerHandlerPlayer* pThisPlayer =
                 netPlayerHandler.GetPlayerInPos(clickPos);
-            if (thisPlayer) {
-                GetHeroFace(1, thisPlayer);
+            if (pThisPlayer) {
+                GetHeroFace(1, pThisPlayer);
                 CRequestHeroFaceReplyMsg netMsg(
-                    thisPlayer->m_playerPos, thisPlayer->m_heroIndex);
+                    pThisPlayer->m_playerPos, pThisPlayer->m_heroIndex);
                 TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
                 DrawHeroAdvancedOption(clickPos, true, -1);
             }
@@ -6008,7 +6008,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         } else if (map < SelectionHeaders.size()) {
             unsigned long lastClick = clickTime;
             if (GameTime::ElapsedSince(lastClick) < 400) {
-                *exitFlag = OnBeginGame();
+                *bExitFlag = OnBeginGame();
             } else {
                 clickTime = GameTime::Get();
                 if (SelectionHeaders.size() > map
@@ -6028,23 +6028,23 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case RES_LEFT7_ID:
     case RES_LEFT8_ID: {
         int i = msg->codeY - RES_LEFT1_ID;
-        CNetPlayerHandlerPlayer* thisPlayer = netPlayerHandler.GetPlayerInPos(i);
-        if (!thisPlayer)
-            thisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
-        if (thisPlayer) {
+        CNetPlayerHandlerPlayer* pThisPlayer = netPlayerHandler.GetPlayerInPos(i);
+        if (!pThisPlayer)
+            pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
+        if (pThisPlayer) {
             bool noHero = false;
-            if (thisPlayer->m_heroIndex == -1 && !HasRandomHero(i)
+            if (pThisPlayer->m_heroIndex == -1 && !HasRandomHero(i)
                     && !HasNonRandomHero(i))
                 noHero = true;
-            --thisPlayer->m_startBonusIndex;
-            if (thisPlayer->m_startBonusIndex < 0
-                    || (thisPlayer->m_startBonusIndex == 0 && noHero))
-                thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
+            --pThisPlayer->m_startBonusIndex;
+            if (pThisPlayer->m_startBonusIndex < 0
+                    || (pThisPlayer->m_startBonusIndex == 0 && noHero))
+                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
             if (GetDisplayTown(i) == eTownNeutral
-                    && thisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
-                thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
+                    && pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
+                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
             if (gbRemoteOn) {
-                CSetAGRMsg msg(i, thisPlayer->m_startBonusIndex);
+                CSetAGRMsg msg(i, pThisPlayer->m_startBonusIndex);
                 TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
             }
             DrawHeroAdvancedOption(i, true, -1);
@@ -6060,23 +6060,23 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case RES_RITE7_ID:
     case RES_RITE8_ID: {
         int i = msg->codeY - RES_RITE1_ID;
-        CNetPlayerHandlerPlayer* thisPlayer = netPlayerHandler.GetPlayerInPos(i);
-        if (!thisPlayer)
-            thisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
-        if (thisPlayer) {
+        CNetPlayerHandlerPlayer* pThisPlayer = netPlayerHandler.GetPlayerInPos(i);
+        if (!pThisPlayer)
+            pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
+        if (pThisPlayer) {
             bool noHero = false;
-            if (thisPlayer->m_heroIndex == -1 && !HasRandomHero(i)
+            if (pThisPlayer->m_heroIndex == -1 && !HasRandomHero(i)
                     && !HasNonRandomHero(i))
                 noHero = true;
-            thisPlayer->m_startBonusIndex =
-                (thisPlayer->m_startBonusIndex + 1) % 4;
-            if (thisPlayer->m_startBonusIndex == 0 && noHero)
-                thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
+            pThisPlayer->m_startBonusIndex =
+                (pThisPlayer->m_startBonusIndex + 1) % 4;
+            if (pThisPlayer->m_startBonusIndex == 0 && noHero)
+                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
             if (GetDisplayTown(i) == eTownNeutral
-                    && thisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
-                thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
+                    && pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
+                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
             if (gbRemoteOn) {
-                CSetAGRMsg msg(i, thisPlayer->m_startBonusIndex);
+                CSetAGRMsg msg(i, pThisPlayer->m_startBonusIndex);
                 TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
             }
             DrawHeroAdvancedOption(i, true, -1);
@@ -6883,12 +6883,12 @@ MAC_ADDRESS(0x181910, 0x12c)
 DC_LOC(6937, 29)
 bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 {
-    CNetPlayerInfo* player = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
+    CNetPlayerInfo* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
     netPlayerHandler.DeletePlayer(pNetMsg->m_dpidFrom);
     m_commonGameContext = getCommonGameVersion();
     pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
-    if (player)
-        chatMan.PlayerDropMsg(GameText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->sName);
+    if (pPlayer)
+        chatMan.PlayerDropMsg(GameText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), pPlayer->sName);
     UpdateNameLists();
     DisplayChat();
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -6903,8 +6903,8 @@ MAC_ADDRESS(0x181a3c, 0xac)
 DC_LOC(6968, 10)
 bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
 {
-    CNewMapHeaderInfoMsg msg;
-    msg.readMessage(pNetMsg);
+    CNewMapHeaderInfoMsg pMsg;
+    pMsg.readMessage(pNetMsg);
     gpGame->SetupOrigData();
     return true;
 }
@@ -7429,13 +7429,13 @@ void TSingleSelectionWindow::OnRequestHeroFaceMsg(
     if (!IsHost())
         return;
     CRequestHeroFaceMsg* msg = static_cast<CRequestHeroFaceMsg*>(pNetMsg);
-    CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
-    if (!player)
+    CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
+    if (!pPlayer)
         return;
-    if (player->m_playerPos == -1)
+    if (pPlayer->m_playerPos == -1)
         return;
-    GetHeroFace(msg->m_which, player);
-    CRequestHeroFaceReplyMsg reply(player->m_playerPos, player->m_heroIndex);
+    GetHeroFace(msg->m_which, pPlayer);
+    CRequestHeroFaceReplyMsg reply(pPlayer->m_playerPos, pPlayer->m_heroIndex);
     TransmitRemoteDataDPID(&reply, NET_BROADCAST_DPID, false, true);
     OnRequestHeroFaceReplyMsg(&reply, inPopup);
 }
