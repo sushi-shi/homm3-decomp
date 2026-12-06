@@ -144,6 +144,29 @@ inline line attribution for them, so they stay written in place:
 | adventure-view tile clip (`tilex/tiley/tilew/tileh` against the view edges) | six `advManager::Draw*` | DC `DrawRiver` advmgr.cpp:6458..6486 is consecutive own-file rows; `inline-clues` finds no foreign rows |
 | RLE skip loops | about six `CSpriteFrame` draw bodies | `inline-clues` empty for `Draw`, `DrawCreatureImpl`, `DrawAdvObjImpl`; Mac `Draw` calls only `DrawTile`/`DrawAdvObjImpl` |
 
+### Editor and RMG sweep (2026-12-06)
+
+The map editor's rows are decided by Loki `h3maped` (its unoptimized bodies
+keep every helper call), the generator's by Mac, the campaign editor's by
+retail alone: a probe that lowers an exact body is the in-place form.
+
+| shape | callers | evidence of the in-place form |
+| --- | ---: | --- |
+| combo or list row search by item data (`for (index = 0; combo.GetItemData(index) != value; index++);`) | 84 loops in 28 editor and campaign editor files | Loki has two such helpers, `{anonymous}::findCreatureIndex` (0x81f3560, restored in ArmyDlg.cpp) and `{anonymous}::findSkillIndex` (0x81f0df4, the secondary-skill page; here `TSecondarySkillsDlg::_findSkillIndex`). No other Loki function calls one: `TEditTimedEventGeneralPage::OnInitDialog` searches in place (0x81e7f57..0x81e7fc3), and the call lists of `TEditArtifactDlg::OnInitDialog`, the hero general pages, `TMapSpecsPlayerSpecsPage`, `TTownPropsGeneralPage`, `TFindDlg::OnInitDialog` and `TArmyDlg::OnInitDialog` (0x81f4d1c) have no index helper. The other dialogs have no Loki counterpart |
+| `m_map.getMapItem(position)` in generator members (against the generator's by-value forwarder) | 26 sites in exact functions | Mac copies the position once there; the forwarder's callers copy it twice with interleaved stores (include/Editor/rmg.h) |
+| first human-playable player of a scenario map | `TScenario::_TImpl::setMap`, `removeStartingOptionsChoice`, two option dialogs' `getOptions` | a `TCampaignScenarioMap` accessor: `removeStartingOptionsChoice` 100 -> 97.97 |
+| crossover-choice removal loop | `TCampaign::_TImpl::removeScenarioMap`, `setBPrerequisite` | file-static helper: 100 -> 59.74 and 62.80 |
+| file name after the last backslash; current directory with a trailing backslash | `TCampaignDoc::loadScenarioMap`/`exportScenarioMap`; `OnRefreshScenarioMaps`/`OnExportScenarioMaps` | file-static helpers: 100 -> 96.55/90.79 and 87.74/85.20 |
+| prologue and epilogue resets | `TScenario::_TImpl::removeMap` | through `removePrologue()`/`removeEpilogue()`: 100 -> 78.72 |
+
+`homm3 mac calls` over rmg, rmg_terrain, rmg_river, rmg_road, rmg_support
+and rmg_voronoi leaves no retained Mac call to a game helper that the source
+lacks: the remaining differences are MSL instances (the `addi r3, r3, 8`
+accessors at 0x23ed5c and 0x25600c are vector internals) and helpers that
+Mac expands where the CodeWarrior candidate calls them (`getTerrain`,
+`getTile`, `getWidth`, `getHeight`, `TMapLineFilter::getCell`,
+`~TRmgTerrainPainter`). random_object_placer has no Mac or Loki body.
+
 ## Helpers inferred from the inline budget (2026-12-04)
 
 A helper here has no native name or body. It is kept because retail's
