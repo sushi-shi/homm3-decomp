@@ -5820,28 +5820,41 @@ VA_COMPGEN_AT(h3maped, 0x004ae1eb, 0x12, VECTOR_SIZE, Short)
 // functions. One getter cannot cost 48 there and nothing here; no second
 // copy operation is evidenced. The && and field spellings of the clip test
 // are byte-equal apart from that budget (90.71).
-// The editor frame stays four bytes short of retail's separate index + 1
-// home. Preserve the canonical helpers.
+// Both passes share their zone, first edge, inner index, destination, walk
+// edge, found flag, clipped point, slot and column, declared at function
+// scope: the editor then keeps retail's separate index + 1 home and its
+// 0x70 frame (99.71 -> 100; game 93.86 -> 93.94). Hoisting the destination
+// alone gave 99.86, the inner index 99.75. Preserve the canonical helpers.
 VA(0x0053DAD0, 0x57F)
 MAC_ADDRESS(0x23f518, 0x40c) // anchor-callee buildZoneBoundaries; Complete-only, ret 8
 VA_AT(h3maped, 0x004a3710, 0x2f3)
 void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* diagram)
 {
     TRmgZoneBounds bounds;
+    int index;
+    TRmgZone* zone;
+    TRmgHalfEdge* first;
+    int other;
+    TRmgZone* destination;
+    TRmgHalfEdge* edge;
+    bool found;
+    TRmgPoint clipped;
+    TRmgTemplateZone* zoneSlot;
+    int column;
     bounds.m_minimumX = 0;
     bounds.m_minimumY = 0;
     bounds.m_maximumY = m_map.m_mapHeight;
     bounds.m_maximumX = m_map.m_mapWidth;
-    for (int index = originalZones; index < m_zones.size(); ++index) {
-        TRmgZone* zone = m_zones[index];
-        TRmgHalfEdge* first = diagram->locate(zone->getLevelPosition());
-        for (int other = index + 1; other < m_zones.size(); ++other) {
-            TRmgZone* destination = m_zones[other];
+    for (index = originalZones; index < m_zones.size(); ++index) {
+        zone = m_zones[index];
+        first = diagram->locate(zone->getLevelPosition());
+        for (other = index + 1; other < m_zones.size(); ++other) {
+            destination = m_zones[other];
             TRmgZoneConnection connection;
             if (destination->getLevelPosition().m_z != zone->getLevelPosition().m_z)
                 continue;
-            TRmgHalfEdge* edge = first;
-            bool found = false;
+            edge = first;
+            found = false;
             while (true) {
                 edge = edge->m_next;
                 if (edge->m_twin->m_zone == destination) {
@@ -5853,7 +5866,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
             }
             if (!found)
                 continue;
-            TRmgPoint clipped = clipRmgBoundaryPoint(edge->m_vertex, edge->m_previous->m_vertex, bounds);
+            clipped = clipRmgBoundaryPoint(edge->m_vertex, edge->m_previous->m_vertex, bounds);
             if (clipped.getX() >= 0) {
              if (clipped.getX() < bounds.m_maximumX) {
               if (clipped.getY() >= 0) {
@@ -5864,7 +5877,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
                 connection.m_placeBorderObjects = 0;
                 connection.m_unguarded = 1;
                 zone->getTemplateZone()->m_connections.push_back(connection);
-                TRmgTemplateZone* zoneSlot = zone->getTemplateZone();
+                zoneSlot = zone->getTemplateZone();
                 connection.m_destination = zoneSlot;
                 destination->getTemplateZone()->m_connections.push_back(connection);
                }
@@ -5879,14 +5892,14 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
         propagateZoneDistances(m_zones[index]);
 
     for (index = originalZones; index < m_zones.size(); ++index) {
-        TRmgZone* zone = m_zones[index];
-        TRmgHalfEdge* first = diagram->locate(zone->getLevelPosition());
-        for (int other = 0; other < originalZones; ++other) {
-            TRmgZone* destination = m_zones[other];
+        zone = m_zones[index];
+        first = diagram->locate(zone->getLevelPosition());
+        for (other = 0; other < originalZones; ++other) {
+            destination = m_zones[other];
             if (destination->getLevelPosition().m_z != zone->getLevelPosition().m_z)
                 continue;
-            TRmgHalfEdge* edge = first;
-            bool found = false;
+            edge = first;
+            found = false;
             while (true) {
                 edge = edge->m_next;
                 if (edge->m_twin->m_zone == destination) {
@@ -5898,7 +5911,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
             }
             if (!found)
                 continue;
-            int column = 0;
+            column = 0;
             for (; column < originalZones; ++column) {
                 if (column != other) {
                     if (destination->getZoneDistance(column) > zone->getZoneDistance(column) + 1)
@@ -5914,7 +5927,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
             connection.m_placeBorderObjects = 0;
             connection.m_unguarded = 1;
             zone->getTemplateZone()->m_connections.push_back(connection);
-            TRmgTemplateZone* zoneSlot = zone->getTemplateZone();
+            zoneSlot = zone->getTemplateZone();
             connection.m_destination = zoneSlot;
             destination->getTemplateZone()->m_connections.push_back(connection);
             propagateZoneDistances(destination);
