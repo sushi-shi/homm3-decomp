@@ -327,6 +327,41 @@ class DcOnlyClaimTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'no definition follows'):
                     parser.locate(path, 12)
 
+    def test_header_body_parses_through_an_including_unit(self):
+        from unittest.mock import PropertyMock
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'include').mkdir()
+            header = root / 'include/cell.h'
+            header.write_text('#define DC_ADDRESS(a, b)\nstruct Cell { int value; };\n'
+                              'DC_ADDRESS(0x1, 0x2)\ninline int amount(const Cell* cell)\n'
+                              '{\n    int doubled = cell->value * 2;\n    return doubled;\n}\n')
+            units = {}
+            for name in ('alpha', 'beta', 'gamma'):
+                units[name] = root / f'{name}.cpp'
+                units[name].write_text('#include "cell.h"\n' if name != 'gamma' else 'int x;\n')
+            rows = [{'file': str(path), 'arguments': [shutil.which('clang'), '--target=i686-pc-windows-msvc',
+                                                      '-I' + str(root / 'include'), '/c', str(path)]}
+                    for path in units.values()]
+            with patch.object(facts.clang, 'clang_bin', return_value=shutil.which('clang')), \
+                    patch.object(facts.clang, 'mirror', return_value=root), \
+                    patch('homm3.manifest.load'), \
+                    patch.object(facts.Project, 'includes', new_callable=PropertyMock,
+                                 return_value=[root / 'include']), \
+                    patch.object(facts.compilation_database, 'commands', return_value=rows):
+                parser = facts.CandidateParser(root)
+                self.assertEqual(parser.translation_unit_for(header), units['alpha'].resolve())
+                self.assertEqual(parser.translation_unit_for(header, 'BETA.obj'), units['beta'].resolve())
+                # A module whose unit does not include the header falls back.
+                self.assertEqual(parser.translation_unit_for(header, 'gamma.obj'), units['alpha'].resolve())
+                mangled = parser.locate(header, 3, module='beta.obj')
+                self.assertEqual(mangled, '?amount@@YAHPBUCell@@@Z')
+                candidate = parser(header, mangled, module='beta.obj')
+                self.assertEqual([local['name'] for local in candidate['locals']], ['doubled'])
+                self.assertEqual(candidate['path'], str(header))
+                with self.assertRaisesRegex(ValueError, 'found 0'):
+                    parser(root / 'include/orphan.h', mangled)
+
     def test_corpus_keeps_dc_only_claims_apart_from_retail_claims(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / 'src'

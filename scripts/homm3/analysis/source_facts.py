@@ -628,15 +628,15 @@ class CandidateParser:
         self.commands = None
         self.dumps = OrderedDict()
         self.sources = {}
+        self.includers = None
 
-    def __call__(self, path: Path, mangled: str, translation_unit: Path | None = None) -> dict:
-        """*translation_unit* compiles a definition that lives in a header."""
+    def __call__(self, path: Path, mangled: str, translation_unit: Path | None = None,
+                 *, module: str | None = None) -> dict:
+        """*translation_unit* compiles a definition that lives in a header;
+        without one, a header is parsed through translation_unit_for()."""
         display_path = path
         path = path.resolve()
-        self._load_commands()
-        unit = path
-        if translation_unit is not None and path not in self.commands:
-            unit = translation_unit.resolve()
+        unit = self._compiling_unit(path, translation_unit, module)
         commands = self._unit_commands(unit)
         names = _source.source_names(mangled)
         if not names:
@@ -656,6 +656,36 @@ class CandidateParser:
                                      'but the audit is incomplete:\n' + diagnostics)
         candidate['source_sha256'] = digest
         return candidate
+
+    def _compiling_unit(self, path: Path, translation_unit: Path | None, module: str | None) -> Path:
+        self._load_commands()
+        if path in self.commands:
+            return path
+        if translation_unit is not None:
+            return translation_unit.resolve()
+        return self.translation_unit_for(path, module) or path
+
+    def translation_unit_for(self, header: Path, module: str | None = None) -> Path | None:
+        """A manifest unit whose include closure reaches *header*: the one
+        named like the Dreamcast *module* that emitted the body when it
+        includes the header, else the first such unit by path. A header has
+        no profile of its own; any including unit supplies one."""
+        from homm3.core.cc_wrap import scan_header_deps
+        self._load_commands()
+        if self.includers is None:
+            self.includers, cache = defaultdict(list), {}
+            for unit in sorted(self.commands):
+                if len(self.commands[unit]) != 1:
+                    continue
+                for dependency in scan_header_deps(unit, *self.project.includes, cache=cache):
+                    self.includers[Path(dependency)].append(unit)
+        units = self.includers.get(header.resolve(), [])
+        if module:
+            stem = module.lower().removesuffix(".obj")
+            named = [unit for unit in units if unit.stem.lower() == stem]
+            if named:
+                return named[0]
+        return units[0] if units else None
 
     def _load_commands(self):
         if self.commands is None:
@@ -697,7 +727,7 @@ class CandidateParser:
             self.sources[path] = (raw, hashlib.sha256(raw.encode()).hexdigest())
         return self.sources[path]
 
-    def locate(self, path: Path, claim_line: int) -> str:
+    def locate(self, path: Path, claim_line: int, *, module: str | None = None) -> str:
         """Mangled name of the definition a DC_ADDRESS claim at *claim_line*
         annotates: the first authored body after the claim's annotation block."""
         path = path.resolve()
@@ -705,7 +735,8 @@ class CandidateParser:
         name = definition_name(source, claim_line)
         if not name:
             raise ValueError(f"no definition follows the DC_ADDRESS claim at line {claim_line}")
-        indexed, _, _ = self._dump(path, self._unit_commands(path), name)
+        unit = self._compiling_unit(path, None, module)
+        indexed, _, _ = self._dump(unit, self._unit_commands(unit), name)
         best = None
         for mangled, documents in indexed.items():
             for node in documents:
@@ -930,8 +961,9 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
         relative, line = next(iter(dc_only))
         output.update(retail_va=None, source=relative, claim="DC_ADDRESS")
         try:
-            mangled = parser.locate(common.HOMM3_DIR / relative, line)
-            candidate = parser(common.HOMM3_DIR / relative, mangled)
+            module = dossier.shape.module
+            mangled = parser.locate(common.HOMM3_DIR / relative, line, module=module)
+            candidate = parser(common.HOMM3_DIR / relative, mangled, module=module)
         except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
             output["coverage_gaps"] = [str(exc)]
             return output
@@ -951,14 +983,15 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
         lines = sorted(item["line"] for item in dossier.retail_source_claims
                        if (item["va"], item["path"]) == (va, relative) and item.get("line"))
         try:
-            mangled = parser.locate(common.HOMM3_DIR / relative, lines[0]) if lines else None
+            mangled = parser.locate(common.HOMM3_DIR / relative, lines[0],
+                                    module=dossier.shape.module) if lines else None
         except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError):
             mangled = None
     if not mangled:
         output["coverage_gaps"] = ["retail/source symbol binding unavailable; run homm3 build"]
         return output
     try:
-        candidate = parser(common.HOMM3_DIR / relative, mangled)
+        candidate = parser(common.HOMM3_DIR / relative, mangled, module=dossier.shape.module)
     except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
         output["coverage_gaps"] = [str(exc)]
         return output

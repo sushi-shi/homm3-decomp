@@ -297,7 +297,7 @@ def analyse(corpus, row, claim, *, dump, data, types, parser, ledger, sources) -
     if not mangled and getattr(claim, "line", None):
         # No built retail inventory: the claim's position names the definition.
         try:
-            mangled = parser.locate(common.HOMM3_DIR / claim.path, claim.line)
+            mangled = parser.locate(common.HOMM3_DIR / claim.path, claim.line, module=row["module"])
         except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError):
             mangled = None
     if not mangled:
@@ -305,7 +305,7 @@ def analyse(corpus, row, claim, *, dump, data, types, parser, ledger, sources) -
         return item
     item["symbol"] = mangled
     try:
-        candidate = parser(common.HOMM3_DIR / claim.path, mangled)
+        candidate = parser(common.HOMM3_DIR / claim.path, mangled, module=row["module"])
     except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
         item["gaps"].append(str(exc).splitlines()[0])
         return item
