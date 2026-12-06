@@ -890,6 +890,13 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
     # Source call order is checked only for unique named anchors on distinct
     # source lines/statements. Do not compare argument evaluation order,
     # repeated loop calls, or SH4 scheduling/address order.
+    enclosing = None
+    try:
+        decoded = _source.demangle(candidate.get("mangled", ""))
+        if decoded and decoded.scope:
+            enclosing = helper_key("::".join(reversed(decoded.scope)))
+    except ValueError:
+        pass
     dc_calls = defaultdict(list)
     for row in expected.get("calls", []):
         dc_calls[helper_key(row["name"])].append(row)
@@ -905,6 +912,10 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
             continue
         checked["named helper groups"] += 1
         actual = cpp_calls.get(key, [])
+        if not actual and "::" in key and key.rsplit("::", 1)[0] == enclosing:
+            # An unqualified call from inside the callee's own namespace or
+            # class names it without the qualifier Dreamcast records.
+            actual = cpp_calls.get(key.rsplit("::", 1)[1], [])
         # A source object lifetime owns its destructor even though Clang does
         # not emit an authored CallExpr at scope exit. Do not invent an order
         # anchor from the declaration's location or count heap pointers here.
