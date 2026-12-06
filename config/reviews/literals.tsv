@@ -359,8 +359,8 @@ src/Game/multiplayerwindow.cpp	bound	12	*12*	the twelve visible session rows of 
 src/Game/multiplayerwindow.cpp	bound	3	*retry < 3*	the session enumeration's retry limit
 src/ResourceManager/resourcemanager.cpp	size	12	strncpy(name, n, 12);	a resource name's capacity less its terminator (name[13], the LOD directory's 12-character names)
 src/ResourceManager/resourcemanager.cpp	dimension	*	T* g_*[[]*] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
-src/ResourceManager/resourcemanager.cpp	bound	8	for (int i = 0; i < 8; ++i)	the extent of the retail LOD slot table (g_resourceLodSlots[8])
-src/ResourceManager/resourcemanager.cpp	size	8	openedArchives.reserve(8);	the extent of the retail LOD slot table (g_resourceLodSlots[8]): one entry per archive
+src/ResourceManager/resourcemanager.cpp	bound	8	for (int i = 0; i < 8; ++i)	the extent of the retail LOD slot table (g_resourceLodArchives[8])
+src/ResourceManager/resourcemanager.cpp	size	8	openedArchives.reserve(8);	the extent of the retail LOD slot table (g_resourceLodArchives[8]): one entry per archive
 src/ResourceManager/resourcemanager.cpp	dimension	256	TRGBA *[[]256];	the 256 entries of an 8-bit palette resource
 src/Game/spelldefs.cpp	bound	4	for (i = 0; i < 4; ++i) {	one column per spell mastery in SPTRAITS.TXT (kNumMasteries names the value; herospec.h is not visible in spelldefs.cpp, compiled in all three images)
 src/Game/spelldefs.cpp	bound	9	for (i = 0; i < 9; ++i) {	one column per town type in SPTRAITS.TXT (kNumTownTypes names the value; town_type.h is not visible in spelldefs.cpp)
@@ -458,7 +458,6 @@ include/Game/monframeinfo.h	dimension	*	*[[]*];*// +0x*	a retail creature animat
 include/Game/netmsg.h	size	127	strncpy(m_sMsg, sMsg, 127);	a message text's capacity less its terminator (m_sMsg[128])
 include/Game/puzzlewindow.h	dimension	9	extern short g_puzzleCoordinates[[]9][[]2][[]TPuzzleWindow::PUZZLE_PIECE_COUNT];	one puzzle layout per town type (kNumTownTypes names the value; town_type.h is not visible in puzzlewindow.h)
 include/Game/quest.h	dimension	4	signed char m_requiredSkills[[]4];*	one requirement per primary skill (kNumPrimarySkills names the value; retail layout)
-include/ResourceManager/resourcemanager_archive.h	dimension	4	extern TResourceArchiveContext g_resourceArchiveContexts[[]4];	a retail data table's length (resourcemanager.cpp)
 include/Game/tradpost.h	dimension	7	int m_slotPlayerColor[[]7];*	the seven other players a transfer can go to (retail layout)
 vendor/victor-4.12/victor.h	dimension	*	*[[]*];	a fixed field of the Victor TIFF reader (palette bytes, directory entries)
 vendor/victor-4.12/victor_tiff.cpp	dimension	3	unsigned short m_bitsPerSample[[]3];	one sample width per RGB channel (TIFF BitsPerSample)

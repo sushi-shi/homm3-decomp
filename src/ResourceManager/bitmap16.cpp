@@ -11,6 +11,12 @@
 #include "hsv.h"
 #include "pcx.h"
 
+// SetPixelFormat's 16-bit channel masks: bitmap16.obj's own .bss in retail's
+// three images (the game's 0x694d60.., walk order green, blue, red).
+DATA(0x00694d60) unsigned int Bitmap16Bit::green_mask;
+DATA(0x00694d64) unsigned int Bitmap16Bit::blue_mask;
+DATA(0x00694d68) unsigned int Bitmap16Bit::red_mask;
+
 // Convert using the low word of the biased double representation.
 DC_ADDRESS(0x050a9c, 0x62)
 DC_LOC(59, 5)

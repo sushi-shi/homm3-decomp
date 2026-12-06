@@ -11,6 +11,12 @@
 #endif
 #include "platform.h"
 
+// The palette converter's channel masks: palette.obj's own .bss in retail's
+// three images (the game's 0x69cc60.., walk order green, red, blue).
+DATA(0x0069cc60) unsigned int TPalette16::green_mask;
+DATA(0x0069cc64) unsigned int TPalette16::red_mask;
+DATA(0x0069cc68) unsigned int TPalette16::blue_mask;
+
 // Dreamcast exposes this original helper boundary and its sole named local,
 // const unsigned long magic; inlined in HSVToRGB. Declared inline with
 // bitmap24.cpp's body because the editors' /Ob1 Libraries build expands it

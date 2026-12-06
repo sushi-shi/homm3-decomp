@@ -173,8 +173,16 @@ int ResourceManager::t_lod_file_adapter::write(const void*, int)
 // slot table's initializer. Both
 // editors keep the same order (h3maped 0x4dacc0, 0x4dadb0, 0x4dae40, 0x4daec0,
 // 0x4dafe0).
+// The archive slots, the resource path, the sound descriptors, the archive
+// profiles and the cache live in ResourceManager's anonymous namespace, with
+// the two file adapters: every image walks them inside that namespace's
+// table (the map and campaign editors behind BlueBits, the game, compiled
+// at another second, between RedShift and RedMask). Names fit retail's .bss
+// order; no native spelling (LODPath is Dreamcast's).
+namespace ResourceManager {
+namespace {
 DATA(0x0069d870)
-TResourceLODSlot g_resourceLodSlots[8] = {
+TResourceLODSlot g_resourceLodArchives[8] = {
     DATA_COMPGEN(0x00682ef8, resourceBitmapArchiveName, "h3bitmap.lod"),
     DATA_COMPGEN(0x00682ee8, resourceSpriteArchiveName, "h3sprite.lod"),
     DATA_COMPGEN(0x00682ed8, resourceAbBitmapArchiveName, "h3ab_bmp.lod"),
@@ -189,12 +197,18 @@ TResourceLODSlot g_resourceLodSlots[8] = {
 VA_COMPGEN(0x00559220, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
 VA_COMPGEN_AT(h3maped, 0x004dad90, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
 VA_COMPGEN_AT(h3ccmped, 0x004442a0, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
+}
+}
 
 // Only this TU uses the path. File-static linkage makes CodeWarrior address
 // the same-TU object directly through TOC 1+0x5494, as at Mac 0:0x15221c.
+namespace ResourceManager {
+namespace {
 DATA(0x0069e4f0) static std::string LODPath;
 VA_COMPGEN_AT(h3maped, 0x004dadb0, 0x1d, STATIC_CTOR, LODPath)
 VA_COMPGEN_AT(h3ccmped, 0x004442c0, 0x1d, STATIC_CTOR, LODPath)
+}
+}
 
 DATA(0x00682e7c) HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
 // The sound archive state is this object's: the game's handles sit in .data
@@ -214,11 +228,16 @@ DATA(0x00682e84) HANDLE g_discSoundFile = INVALID_HANDLE_VALUE;
 DATA(0x0069d84c) SoundHeaderStruct* g_discSoundHeaders;
 // Loki h3maped's ResourceManager::GetSoundFile spells the two counts it
 // loops SoundHeader and SoundHeaderCD by: numSound and numSoundCD.
-DATA(0x0069e5a8) int numSound;
-DATA(0x0069e5a4) int numSoundCD;
-DATA(0x0069e5ac) int g_discSoundEntryCount;
+// Defined with zeros, in this order: retail's three images lay them out
+// behind the walk in definition order, and Dreamcast keeps numSound and
+// numSoundCD in .data.
+DATA(0x0069e5a4) int numSoundCD = 0;
+DATA(0x0069e5a8) int numSound = 0;
+DATA(0x0069e5ac) int g_discSoundEntryCount = 0;
 
 // Retail CRT 0x5592b0 binds the disc, installed and expansion sound archives in that order.
+namespace ResourceManager {
+namespace {
 DATA(0x0069e500)
 TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
     TSoundHeaderDescriptor(&g_discSoundHeaders, &g_discSoundEntryCount,
@@ -229,9 +248,11 @@ TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
 // The Libraries archive's CRT slot jumps over padding to this initializer.
 VA_COMPGEN_AT(h3maped, 0x004dae40, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
 VA_COMPGEN_AT(h3ccmped, 0x00444350, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
+}
+}
 
 // Retail CRT 0x559320 supplies these twelve read-only lists and their
-// counts. LOD indices address g_resourceLodSlots; sound indices address
+// counts. LOD indices address g_resourceLodArchives; sound indices address
 // g_soundHeaderDescriptors. Context numbers follow g_installedGameContext.
 DATA(0x00641028) static const int g_roeSpriteArchives[2] = { 5, 1 };
 DATA(0x00641030) static const int g_roeBitmapArchives[2] = { 4, 0 };
@@ -246,8 +267,10 @@ DATA(0x00641074) static const int g_completeSpriteArchives[2] = { 1, 3 };
 DATA(0x0064107c) static const int g_completeBitmapArchives[2] = { 0, 2 };
 DATA(0x00641084) static const int g_completeSoundArchives[2] = { 1, 0 };
 
+namespace ResourceManager {
+namespace {
 DATA(0x0069e538)
-TResourceArchiveContext g_resourceArchiveContexts[4] = {
+TResourceArchiveContext g_resourceArchiveProfiles[4] = {
     TResourceArchiveContext(2, g_roeSpriteArchives, 2, g_roeBitmapArchives,
                            2, g_roeSoundArchives),
     TResourceArchiveContext(3, g_abSpriteArchives, 3, g_abBitmapArchives,
@@ -260,9 +283,11 @@ TResourceArchiveContext g_resourceArchiveContexts[4] = {
 
 // The two tables' static initializers (h3maped InitLodFiles 0x4dacc0 and
 // InitLodDescriptors 0x4daec0 build the same tables).
-VA_COMPGEN(0x00559150, 0x84, STATIC_CTOR, g_resourceLodSlots)
-VA_COMPGEN(0x00559200, 0x17, STATIC_DTOR, g_resourceLodSlots)
-VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveContexts)
+VA_COMPGEN(0x00559150, 0x84, STATIC_CTOR, g_resourceLodArchives)
+VA_COMPGEN(0x00559200, 0x17, STATIC_DTOR, g_resourceLodArchives)
+VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveProfiles)
+}
+}
 
 // Dreamcast defines the comparison behind the key class (line 126); the
 // editors' definition-order build keeps it at h3maped 0x4dafb0, behind
@@ -274,10 +299,14 @@ bool __cdecl ResourceManager::TCacheMapKey::operator<(const TCacheMapKey& y) con
     return stricmp(name, y.name) < 0;
 }
 
+namespace ResourceManager {
+namespace {
 DATA(0x0069e528)
-ResourceManager::TCacheMap g_resourceCache;
-VA_COMPGEN_AT(h3maped, 0x004dafe0, 0x17, STATIC_CTOR, g_resourceCache)
-VA_COMPGEN_AT(h3ccmped, 0x004444f0, 0x17, STATIC_CTOR, g_resourceCache)
+ResourceManager::TCacheMap g_resourceCacheMap;
+VA_COMPGEN_AT(h3maped, 0x004dafe0, 0x17, STATIC_CTOR, g_resourceCacheMap)
+VA_COMPGEN_AT(h3ccmped, 0x004444f0, 0x17, STATIC_CTOR, g_resourceCacheMap)
+}
+}
 
 VA_COMPGEN(0x00559440, 0x6E, IMPLICIT_DTOR, map)
 
@@ -290,7 +319,7 @@ DC_LOC(2397, 5)
 void ResourceManager::AddToCache(resource* r)
 {
     assert(*r->get_Name() != 0);
-    g_resourceCache.insert(std::make_pair(r->get_Name(), r));
+    g_resourceCacheMap.insert(std::make_pair(r->get_Name(), r));
     r->AddRef();
 }
 
@@ -316,9 +345,9 @@ void ResourceManager::AddToCache(resource* r)
 MAC_ADDRESS(0x152210, 0x70)
 bool openArchiveResource(int archiveIndex)
 {
-    const char* archiveName = g_resourceLodSlots[archiveIndex].m_archiveName;
-    LODFile* file = &g_resourceLodSlots[archiveIndex].m_file;
-    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
+    const char* archiveName = ResourceManager::g_resourceLodArchives[archiveIndex].m_archiveName;
+    LODFile* file = &ResourceManager::g_resourceLodArchives[archiveIndex].m_file;
+    bool opened = file->open((ResourceManager::LODPath + archiveName).c_str(), 0) == 0;
     return opened;
 }
 
@@ -342,15 +371,15 @@ MAC_ADDRESS(0x1522ec, 0x88)
 LODFile* findSpriteResource(const char* name)
 {
     TResourceArchiveContext& context =
-        g_resourceArchiveContexts[g_installedGameContext];
+        ResourceManager::g_resourceArchiveProfiles[g_installedGameContext];
     int remaining = context.m_sprites.m_count;
     const int* archive = context.m_sprites.m_indices;
-    LODFile* file = &g_resourceLodSlots[*archive].m_file;
+    LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
 
     while (!file->pointAt(name)) {
         if (!nextArchive(archive, remaining))
             return NULL;
-        file = &g_resourceLodSlots[*archive].m_file;
+        file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
     }
 
     return file;
@@ -360,15 +389,15 @@ MAC_ADDRESS(0x152374, 0x88)
 LODFile* findBitmapResource(const char* name)
 {
     TResourceArchiveContext& context =
-        g_resourceArchiveContexts[g_installedGameContext];
+        ResourceManager::g_resourceArchiveProfiles[g_installedGameContext];
     int remaining = context.m_bitmaps.m_count;
     const int* archive = context.m_bitmaps.m_indices;
-    LODFile* file = &g_resourceLodSlots[*archive].m_file;
+    LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
 
     while (!file->pointAt(name)) {
         if (!nextArchive(archive, remaining))
             return NULL;
-        file = &g_resourceLodSlots[*archive].m_file;
+        file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
     }
 
     return file;
@@ -379,29 +408,28 @@ LODFile* findBitmapResource(const char* name)
 // both retail calls independently identify it.
 VA_COMPGEN(0x005594f0, 0x14, VBASE_DTOR, basic_ostringstream)
 
-DATA(0x00694d60) unsigned int Bitmap16Bit::green_mask;
-DATA(0x00694d64) unsigned int Bitmap16Bit::blue_mask;
-DATA(0x00694d68) unsigned int Bitmap16Bit::red_mask;
-DATA(0x0069cc60) unsigned int TPalette16::green_mask;
-DATA(0x0069cc64) unsigned int TPalette16::red_mask;
-DATA(0x0069cc68) unsigned int TPalette16::blue_mask;
 // SetPixelFormat's channel masks and their derived shift/bit counts; Loki
 // h3maped's SetPixelFormat stores its first argument in RedMask
 // (0x850d2d4) and exports all nine as ResourceManager:: objects.
 // Only this unit names the nine, so they are declared by their definitions.
 namespace ResourceManager {
 DATA(0x0069e598) unsigned long RedMask;
+// BlueBits is entered ahead of GreenMask: the two share a bucket of the
+// namespace's table, and retail (with Dreamcast) holds GreenMask first,
+// the later entry.
+DATA(0x0069e5a0) int BlueBits;
 DATA(0x0069e59c) unsigned long GreenMask;
 DATA(0x0069d858) unsigned long BlueMask;
-// Toggled by the retail adventure-map command that dispatches
-// SaturateGraphics/RemapGraphics; every resource loader consults the byte.
-DATA(0x0069e5b0) bool SaturatedGraphicsEasterEgg;
 DATA(0x0069d868) int RedShift;
 DATA(0x0069d860) int RedBits;
 DATA(0x0069d864) int GreenShift;
 DATA(0x0069d854) int GreenBits;
 DATA(0x0069d85c) int BlueShift;
-DATA(0x0069e5a0) int BlueBits;
+// Toggled by the retail adventure-map command that dispatches
+// SaturateGraphics/RemapGraphics; every resource loader consults the byte.
+// Defined with a zero, the last of the object's zero run (retail's three
+// images; Dreamcast keeps it in .data).
+DATA(0x0069e5b0) bool SaturatedGraphicsEasterEgg = false;
 }
 
 // Complete-only common diagnostic, reconstructed from the identical seven-part
@@ -563,8 +591,8 @@ MAC_ADDRESS(0x1523fc, 0x1f4)
 DC_LOC(158, 59)
 void ResourceManager::RemapGraphics()
 {
-    for (TCacheMap::iterator position = g_resourceCache.begin();
-         position != g_resourceCache.end(); position++) {
+    for (TCacheMap::iterator position = g_resourceCacheMap.begin();
+         position != g_resourceCacheMap.end(); position++) {
         resource* value = position->second;
 
         switch (value->get_resType()) {
@@ -618,8 +646,8 @@ MAC_ADDRESS(0x152700, 0x224)
 DC_LOC(222, 61)
 void ResourceManager::SaturateGraphics()
 {
-    for (TCacheMap::iterator position = g_resourceCache.begin();
-         position != g_resourceCache.end(); position++) {
+    for (TCacheMap::iterator position = g_resourceCacheMap.begin();
+         position != g_resourceCacheMap.end(); position++) {
         resource* value = position->second;
 
         switch (value->get_resType()) {
@@ -719,7 +747,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps, int* errorCode)
 
         try {
             TResourceArchiveContext* context =
-                &g_resourceArchiveContexts[g_installedGameContext];
+                &g_resourceArchiveProfiles[g_installedGameContext];
 
             if (open_sprites) {
                 int remaining = context->m_sprites.m_count;
@@ -757,7 +785,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps, int* errorCode)
             while (openedArchives.size()) {
                 int archiveIndex = openedArchives.back();
                 openedArchives.pop_back();
-                g_resourceLodSlots[archiveIndex].m_file.clear();
+                g_resourceLodArchives[archiveIndex].m_file.clear();
             }
             throw;
         }
@@ -779,7 +807,7 @@ void ResourceManager::Close()
     Expunge();
 
     for (int i = 0; i < 8; ++i)
-        g_resourceLodSlots[i].m_file.clear();
+        g_resourceLodArchives[i].m_file.clear();
 }
 
 VA(0x0055a5c0, 0xE2)
@@ -1493,15 +1521,15 @@ MAC_ADDRESS(0x154748, 0x7c)
 DC_LOC(2359, 10)
 void ResourceManager::Expunge()
 {
-    TCacheMap::iterator position = g_resourceCache.begin();
-    while (position != g_resourceCache.end()) {
+    TCacheMap::iterator position = g_resourceCacheMap.begin();
+    while (position != g_resourceCacheMap.end()) {
         resource* value = position->second;
         if (value)
             delete value;
         ++position;
     }
 
-    g_resourceCache.clear();
+    g_resourceCacheMap.clear();
 }
 
 // A cache hit adds a reference before returning the resource.
@@ -1514,8 +1542,8 @@ MAC_ADDRESS(0x152194, 0x3c)
 DC_LOC(2377, 17)
 resource* ResourceManager::GetFromCache(const char* name)
 {
-    TCacheMap::iterator found = g_resourceCache.find(name);
-    if (found == g_resourceCache.end())
+    TCacheMap::iterator found = g_resourceCacheMap.find(name);
+    if (found == g_resourceCacheMap.end())
         return NULL;
     resource* value = found->second;
     value->AddRef();
@@ -1551,7 +1579,7 @@ bool ResourceManager::GetSoundFile(const char* localName,
         soundName.erase(extension);
 
     TResourceArchiveContext* context =
-        &g_resourceArchiveContexts[g_installedGameContext];
+        &g_resourceArchiveProfiles[g_installedGameContext];
     int remaining = context->m_sounds.m_count;
     const int* archive = context->m_sounds.m_indices;
     int x;
@@ -1940,12 +1968,12 @@ DC_LOC(2130, 2)
 int ResourceManager::GetBitmapResourceSize(const char* name)
 {
     TResourceArchiveContext& context =
-        g_resourceArchiveContexts[g_installedGameContext];
+        g_resourceArchiveProfiles[g_installedGameContext];
     int remaining = context.m_bitmaps.m_count;
     const int* archive = context.m_bitmaps.m_indices;
 
     for (;;) {
-        LODEntry* entry = g_resourceLodSlots[*archive].m_file.getItemIndex(name);
+        LODEntry* entry = g_resourceLodArchives[*archive].m_file.getItemIndex(name);
         if (entry)
             return entry->size;
         nextArchive(archive, remaining);
@@ -1970,9 +1998,9 @@ void resource::dispose()
         Release();
         if (GetReferenceCount() == 0) {
             ResourceManager::TCacheMap::iterator found =
-                g_resourceCache.find(get_Name());
-            if (found != g_resourceCache.end()) {
-                g_resourceCache.erase(found);
+                ResourceManager::g_resourceCacheMap.find(get_Name());
+            if (found != ResourceManager::g_resourceCacheMap.end()) {
+                ResourceManager::g_resourceCacheMap.erase(found);
                 delete this;
             }
         }

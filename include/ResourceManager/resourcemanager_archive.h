@@ -77,8 +77,6 @@ public:
 SIZE(TBitmapResourceHeader, 0x0c);
 
 struct TResourceLODSlot;
-extern TResourceLODSlot g_resourceLodSlots[];
-extern TResourceArchiveContext g_resourceArchiveContexts[4];
 
 // Each of the three descriptors points at one header array, its count,
 // and the Windows file handle used for the positioned read.

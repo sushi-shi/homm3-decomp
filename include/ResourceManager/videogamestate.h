@@ -5,7 +5,7 @@
 
 // The installed product g_installedGameContext selects: the row of
 // g_gameContextFeatures (which map formats, indexed by EGameVersion, the
-// install can play) and of g_resourceArchiveContexts (which archives it
+// install can play) and of g_resourceArchiveProfiles (which archives it
 // opens), and the value a player announces in CNetPlayerInfo::m_version.
 // The feature masks name the four rows: 1 plays Restoration of Erathia maps
 // only, 3 adds Armageddon's Blade, 5 is Shadow of Death without Armageddon's
