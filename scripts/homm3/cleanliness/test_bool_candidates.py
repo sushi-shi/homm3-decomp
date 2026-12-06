@@ -185,18 +185,25 @@ class Pure(unittest.TestCase):
         self.assertEqual(bc.keep_comment_column("    unsigned char m_x;", "    bool m_x;"),
                          "    bool m_x;")
 
+    def test_continuation_lines_follow_the_parenthesis(self):
+        old = ["unsigned char f(int a,", "                int b);"]
+        new = ["bool f(int a,", "                int b);"]
+        bc.keep_continuations(old, new, 0)
+        self.assertEqual(new, ["bool f(int a,", "       int b);"])
+
     def test_native_positions(self):
         bools, bytes_, data = bc.native_positions(SYMBOLS + [
             {"kind": "data", "name": "g_flag", "type": "unsigned char", "source": "dreamcast",
              "mangled": "?g_flag@@3EA"}])
         self.assertEqual(bools[("takeBool", 1)], {0})
         self.assertEqual(bools[("proven", 0)], {"return"})
-        self.assertEqual(bytes_[("byteTaker", 1)], {0})
+        self.assertEqual(bytes_[("byteTaker", 1)], {0, "return"})   # E and the void return
         self.assertEqual(data["g_flag"], "byte")
 
     def test_counter_evidence(self):
         node = {"key": "P:x", "kind": "param", "function": "byteTaker", "arity": 1, "index": 0}
-        self.assertIn("byte", bc.counter_evidence(node, {("byteTaker", 1): {0}}, {}, {}))
+        self.assertIn("other than bool",
+                      bc.counter_evidence(node, {("byteTaker", 1): {0}}, {}, {}))
         self.assertIn("bool-literals", bc.counter_evidence(
             node, {}, {}, {}, {("byteTaker", 1): {0}}))
         member = {"key": "F:m", "kind": "field"}

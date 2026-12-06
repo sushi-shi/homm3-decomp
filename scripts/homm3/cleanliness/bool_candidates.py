@@ -27,8 +27,8 @@ written to it and every use of its value, and sorts them into tiers:
 
 A declaration config/reviews/bool-candidates.tsv keeps as a byte (name as
 printed, and the measured reason) is excluded like one a native source
-types otherwise: a decorated name
-with `E`/`D`/`C` at the position (parameters, returns, globals), or a
+types otherwise: a decorated name with another type at the position
+(parameters and returns: `E`, `H`, a `void` return; globals: a byte), or a
 CodeView member/local typed `char`/`signed char`/a wider integer (only 0x20
 can be a lowered bool). A proof whose other uses conflict is reported with
 the conflicts and is not fixed.
@@ -71,10 +71,10 @@ BYTE_NATIVE = {"unsigned char", "char", "signed char"}
 # Pure evaluation (unit-tested)
 
 def native_positions(symbols: list[dict]) -> tuple[dict, dict, dict]:
-    """(bool, byte, data) from the bool-literals native inventory: bool and
-    byte map (qualified name, arity) to the parameter indices and `return`
-    natively typed so; data maps a global's name to its native category
-    ('bool', 'byte' or 'other')."""
+    """(bool, other, data) from the bool-literals native inventory: bool and
+    other map (qualified name, arity) to the parameter indices and `return`
+    natively typed bool, or another type (a byte, `int`, `void`...); data
+    maps a global's name to its native category ('bool', 'byte' or 'other')."""
     bools, bytes_ = defaultdict(set), defaultdict(set)
     data = {}
 
@@ -92,12 +92,12 @@ def native_positions(symbols: list[dict]) -> tuple[dict, dict, dict]:
         for i, text in enumerate(row["params"]):
             if bl.native_category(text) == "bool":
                 bools[key].add(i)
-            elif byte(text):
+            else:
                 bytes_[key].add(i)
         if row.get("return"):
             if bl.native_category(row["return"]) == "bool":
                 bools[key].add("return")
-            elif byte(row["return"]):
+            else:
                 bytes_[key].add("return")
     return dict(bools), dict(bytes_), data
 
@@ -120,7 +120,7 @@ def counter_evidence(node: dict, bytes_: dict, data: dict, cv: dict,
         position = "return" if kind == "return" else node["index"]
         key = (node["function"], node["arity"])
         if position in bytes_.get(key, ()):
-            return f"decorated name types {node['function']} {position} as a byte"
+            return f"decorated name types {node['function']} {position} other than bool"
         if position in bools.get(key, ()):
             return (f"decorated name types {node['function']} {position} as bool: "
                     f"bool-literals decides it (a reviewed byte)")
@@ -875,8 +875,27 @@ def keep_comment_column(old: str, new: str) -> str:
     return code + " " * (column - len(code)) + after.group(3)
 
 
+def keep_continuations(old: list[str], new: list[str], number: int) -> None:
+    """Re-indent, in place, the lines continuing an open parenthesis of
+    edited line `number` that were aligned one past it in `old`: a shorter
+    return type moves the parenthesis left."""
+    before, after = old[number].find("("), new[number].find("(")
+    if before < 0 or after < 0 or before == after:
+        return
+    depth = old[number].count("(") - old[number].count(")")
+    following = number + 1
+    while depth > 0 and following < len(new):
+        line = new[following]
+        indent = len(line) - len(line.lstrip(" "))
+        if indent == before + 1 and line.strip():
+            new[following] = " " * (after + 1) + line.lstrip(" ")
+        depth += line.count("(") - line.count(")")
+        following += 1
+
+
 def realign(root: Path, edits: list, originals: dict) -> None:
-    """Restore the comment column of every line an edit shortened."""
+    """Restore the comment column of every line an edit shortened, and the
+    alignment of a parameter list continued under its parenthesis."""
     lines = defaultdict(set)
     for path, start, _end, _old, _new in edits:
         lines[path].add(originals[path][:start].count(b"\n"))
@@ -885,8 +904,9 @@ def realign(root: Path, edits: list, originals: dict) -> None:
         text = (root / path).read_bytes().decode("latin-1").split("\n")
         if len(old) != len(text):
             continue
-        for number in numbers:
+        for number in sorted(numbers):
             text[number] = keep_comment_column(old[number], text[number])
+            keep_continuations(old, text, number)
         (root / path).write_bytes("\n".join(text).encode("latin-1"))
 
 

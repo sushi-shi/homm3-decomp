@@ -82,9 +82,10 @@ lowered `bool`.
   listed with their conflicts and never fixed.
 - **excluded**: a native source types the declaration otherwise, or
   config/reviews/bool-candidates.tsv keeps it as a byte (a measured retail
-  disagreement, noted beside the declaration). The
-  decorated name has a byte at the position, or CodeView names another type,
-  or the decorated name says `bool` there and `bool-literals` owns it.
+  disagreement, noted beside the declaration). Natively typed otherwise
+  means: the decorated name has another type at the position (`E`, `H`, a
+  `void` return), CodeView names another type, or the decorated name says
+  `bool` there and `bool-literals` owns it.
 - **unused**: never read and only ever zeroed, so nothing shows what it
   holds.
 
@@ -92,10 +93,15 @@ lowered `bool`.
 redeclaration, the definition, and an override family together. It then
 runs the literal pass of `bool-literals`. A declaration statement shared with
 a declarator that is not retyped (`unsigned char a, b;`) is reported for a
-hand edit. Build every unit that sees a retyped declaration in every image,
-and refresh owners with `homm3 delink --unit` when a parameter or return
-changes a decorated name. A strong-tier retype is kept only where the bytes
-stay the same or improve.
+hand edit. A shortened type keeps an aligned trailing comment in its
+column, and a parameter list continued under its parenthesis stays aligned.
+Build every unit that sees a retyped declaration in every image, and
+refresh owners with `homm3 delink --unit` when a parameter or return
+changes a decorated name. An editor's renamed functions keep their old
+names in config/retail/<image>/placements.tsv until `placements --write`
+runs over a complete image build; until then they score 0% under the new
+name although their bytes are unchanged. A strong-tier retype is kept only
+where the bytes stay the same or improve.
 
 ## Bytes
 
