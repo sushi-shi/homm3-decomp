@@ -194,7 +194,22 @@ CSize TMainFrame::_getMaxSize()
     return size;
 }
 
-// The pane updates share the average character width read after GetPaneInfo (0x42750d).
+// Retail reads tmAveCharWidth after the pane query (0x42750d), straight into
+// ESI, and keeps it for both pane updates. Reading the member through a const
+// reference to the structure bound after GetTextMetrics is exact; it may be
+// the original spelling, but no native record decides it. A pointer bound
+// before or after the query gives the same bytes, a pointer that is also
+// GetTextMetrics' argument does not (92.62%). A direct snapshot of
+// textMetric's member taken there loads into ECX, copies to ESI and parks
+// zero in EBX for the rest of the function (92.62%, whatever its type,
+// declaration place or a split declaration); a snapshot before the query has
+// retail's registers but loads before the call (99.18%); member or
+// member-reference reads reload after SetPaneInfo (97.54%). Computing both
+// pane widths before the calls changes the multiply or register order; a
+// pane-sizing helper taking the metric by reference retains a call or changes
+// the load at 0x42750d. See behavior-catalog D12b.
+// FLAGGED FOR CLEANUP (accepted for 100%): the const TEXTMETRIC& view the
+// average width is read through, restored for the exact match.
 VA(0x00427290, 0x30d)
 int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
@@ -235,7 +250,8 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     UINT style;
     int width;
     _m_statusBar.GetPaneInfo(0, id, style, width);
-    const LONG averageCharWidth = textMetric.tmAveCharWidth;
+    const TEXTMETRIC& metric = textMetric;
+    const LONG averageCharWidth = metric.tmAveCharWidth;
     _m_statusBar.SetPaneInfo(0, id, style, min(width, 35 * averageCharWidth));
     _m_statusBar.SetPaneInfo(1, 0, 0, 30 * averageCharWidth);
     return 0;

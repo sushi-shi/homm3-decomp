@@ -181,6 +181,12 @@ measured each removal separately against the current source.
   loads the count into a register for the entry test; the for-condition
   spelling compares memory (99.26%). No native record: flagged for cleanup.
 
+- `TMainFrame::OnCreate` (campaign editor 0x427290, restored 2026-12-06 by
+  lane RL for 100%): the average width is read through
+  `const TEXTMETRIC& metric = textMetric` bound after the pane query. It
+  may be the original spelling; no native record decides it. The direct
+  member read measures 92.62%. Flagged for cleanup.
+
 ## Removed inline-budget probes and duplicate helpers
 
 The three closing quest assertions compared a string's `length()` with
