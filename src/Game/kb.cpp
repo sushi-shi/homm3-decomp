@@ -4382,9 +4382,8 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     dialog_info.width = 40;
     if (numIcons > 0) {
         int perRow = (numIcons + iconRows - 1) / iconRows;
-        // Mac retail reloads the initialized width for this maximum;
-        // Dreamcast's max<long> call fixes the operand type.
-        dialog_info.width = max(static_cast<long>(dialog_info.width),
+        // Mac retail reloads the initialized width for this maximum.
+        dialog_info.width = max(dialog_info.width,
                                  (perRow - 1) * (spacing + 40)
                                      + perRow * widest_icon + 40);
     }

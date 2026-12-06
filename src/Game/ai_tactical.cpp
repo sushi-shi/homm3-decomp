@@ -560,8 +560,7 @@ static long get_multi_head_bonus(long our_group, const army* our_army, long our_
             continue;
         long damage = our_army->get_average_damage(*target, false, troop_count, true, 0);
         if (estimate.simulated)
-            damage = min(static_cast<int>(damage),
-                           static_cast<int>(target->get_total_hit_points(true)));
+            damage = min(damage, target->get_total_hit_points(true));
         value += target->get_loss_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense, false, damage, false);
         already_checked |= 1 << target->index;
@@ -586,8 +585,7 @@ static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
         return 0;
     long damage = our_army->get_average_damage(*target, false, troop_count, true, 0);
     if (estimate.simulated)
-        damage = min(static_cast<int>(damage),
-                       static_cast<int>(target->get_total_hit_points(true)));
+        damage = min(damage, target->get_total_hit_points(true));
     long value = target->get_loss_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense, false, damage,
                                                estimate.kills_only);

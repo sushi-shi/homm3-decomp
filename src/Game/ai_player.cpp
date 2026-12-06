@@ -501,8 +501,7 @@ void type_AI_player::calculate_demand()
                 int buildResource;
                 for (buildResource = 0; buildResource < NUM_RESOURCES; buildResource++)
                     resource_demand[buildResource] = max(
-                        resource_demand[buildResource],
-                        static_cast<long>(build_cost[buildResource]));
+                        resource_demand[buildResource], build_cost[buildResource]);
             }
         }
     }
@@ -686,13 +685,13 @@ void type_AI_player::make_gift(long player_id)
             surplus[resource] = min(
                 surplus[resource],
                 (player.resources[resource]
-                    - gpGame->player[player_id].resources[resource]) / 2L);
+                    - gpGame->player[player_id].resources[resource]) / 2);
             if (resource == GOLD)
                 surplus[resource] = min(
-                    surplus[resource], player.resources[resource] - 10000L);
+                    surplus[resource], player.resources[resource] - 10000);
             else
                 surplus[resource] = min(
-                    surplus[resource], player.resources[resource] - 20L);
+                    surplus[resource], player.resources[resource] - 20);
 
             surplus[resource] -= reserved_funds[resource];
             if (resource == GOLD) {
@@ -703,7 +702,7 @@ void type_AI_player::make_gift(long player_id)
             }
             if (surplus[resource] < 5 * gpGame->player[player_id].resources[resource])
                 surplus[resource] = 0;
-            surplus[resource] = max(surplus[resource], 0L);
+            surplus[resource] = max(surplus[resource], 0);
         }
     }
 
@@ -4059,8 +4058,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     }
 
     max_distance = min(static_cast<long>(path.size()) - 1, 7);
-    max_distance = min(static_cast<long>(path[max_distance].cost),
-                      current_hero->currMobility);
+    max_distance = min(path[max_distance].cost, current_hero->currMobility);
     max_distance = max(max_distance, 350);
     first_step = true;
     bool standEnd = false;
@@ -4557,10 +4555,10 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
     unsigned short bPlayerBit = static_cast<unsigned short>(1 << player_id);
     double distance = static_cast<double>(range) + 0.5;
     RECT rect;
-    rect.left = max(static_cast<long>(origin.x) - range, 0);
-    rect.right = min(static_cast<long>(origin.x) + range + 1, MAP_WIDTH);
-    rect.top = max(static_cast<long>(origin.y) - range, 0);
-    rect.bottom = min(static_cast<long>(origin.y) + range + 1, MAP_HEIGHT);
+    rect.left = max(origin.x - range, 0);
+    rect.right = min(origin.x + range + 1, MAP_WIDTH);
+    rect.top = max(origin.y - range, 0);
+    rect.bottom = min(origin.y + range + 1, MAP_HEIGHT);
     point.z = origin.z;
 
     for (point.y = static_cast<short>(rect.top); point.y < rect.bottom;
@@ -5311,13 +5309,9 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
                 const TCreatureTypeTraits& traits =
                     akCreatureTypeTraits[creature];
                 if (firstAid >= traits.hitPoints)
-                    value = max(static_cast<int>(value),
-                                static_cast<int>(traits.AI_value));
+                    value = max(value, traits.AI_value);
                 else
-                    value = max(
-                        static_cast<int>(value),
-                        static_cast<int>(traits.AI_value * firstAid
-                                         / traits.hitPoints));
+                    value = max(value, traits.AI_value * firstAid / traits.hitPoints);
             }
         }
         return value;
@@ -5373,8 +5367,8 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
         }
     }
 
-    long value = cppMax(
-        AI_get_value_of_artifact(artifact, our_hero, false, exact), 0L);
+    long value = max(
+        AI_get_value_of_artifact(artifact, our_hero, false, exact), 0);
     if (slot >= kNumArtifactSlots + 1) {
         long replacedValue = 0;
         for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1;
@@ -5385,7 +5379,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
                     our_hero->get_artifact(TArtifactSlot(equippedSlot)), our_hero, true, exact);
             }
         }
-        value = cppMax(0L, value - replacedValue);
+        value = max(0, value - replacedValue);
     }
     return value;
 }

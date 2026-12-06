@@ -1697,12 +1697,10 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
 
     origin.x = static_cast<int>((mrx - rx) / fRadarDivisor) - iVWCenterOffsetW;
     origin.y = static_cast<int>((mry - ry) / fRadarDivisor) - iVWCenterOffsetH;
-    origin.x = max(static_cast<int>(origin.x), 0);
-    origin.y = max(static_cast<int>(origin.y), 0);
-    origin.x = min(static_cast<int>(origin.x),
-                        MAP_WIDTH - viewable_width);
-    origin.y = min(static_cast<int>(origin.y),
-                        MAP_HEIGHT - viewable_height);
+    origin.x = max(origin.x, 0);
+    origin.y = max(origin.y, 0);
+    origin.x = min(origin.x, MAP_WIDTH - viewable_width);
+    origin.y = min(origin.y, MAP_HEIGHT - viewable_height);
 
     gpAdvManager->UpdateRadar(origin, true, true, iVWMines, iVWHeroes,
                               iVWTowns);
