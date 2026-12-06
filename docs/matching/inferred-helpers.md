@@ -194,9 +194,9 @@ every existing helper body written out elsewhere. What decides a site:
 | --- | --- | --- |
 | `Bitmap16Bit::Draw(..., Bitmap16Bit* dst, ...)` for a hand-passed map/width/height/pitch | `TCampaignBrief::MapTextStruct::play` (3; Complete-only) | object identical |
 | `textWidget::GetText()` for `Text.c_str()` | `CSaveGameEdit::OnKeyPress`, `TSingleSelectionWindow::WindowHandler` (DC calls it at both) | object identical |
-| `hero::get_secondary_skill` for `SSLevel[...]` | `buy_mage_guild` (2), the necromancy and spellcaster artifact values, `army::range_attack` | object identical; `DoCombat` 94.92 and `GiveBlackBoxReward` 97.48 keep the array |
-| `game::GetCurrHeroId()` for `gpCurPlayer->currHero` | `attempt_step`, three record replays, `town::SwapHeroes` | object identical |
-| `town::IsCapitol()` for `HasBuilding(HALL_CAPITOL_ID, false)` | `playerData::HasCapitol`, `game::SetupDynamicStuff` | object identical |
+| `hero::get_secondary_skill` for `SSLevel[...]` | `buy_mage_guild` (2), the necromancy and spellcaster artifact values, `army::range_attack` | object identical, not adopted: Dreamcast reads the array directly at these sites (it calls tiny accessors out of line elsewhere); `DoCombat` 94.92 and `GiveBlackBoxReward` 97.48 |
+| `game::GetCurrHeroId()` for `gpCurPlayer->currHero` | `attempt_step`, three record replays, `town::SwapHeroes` | object identical, not adopted: Dreamcast reads the member directly |
+| `town::IsCapitol()` for `HasBuilding(HALL_CAPITOL_ID, false)` | `playerData::HasCapitol`, `game::SetupDynamicStuff` | object identical, not adopted: Dreamcast tests HasBuilding directly |
 | `GetMapExtra(type_point)` | `AI_value_of_observatory`, three record replays | bodies change; three-coordinate call kept |
 | `game::get_cell(type_point)` | `game::ClaimShipyard` | body changes; `worldMap.cell` kept |
 | `ExtraInfoUnion::GetItemId()` at all 25 visit-mask reads | `SetRolloverText`, `QuickInfo` | both bodies change; `item_id.id` kept |
