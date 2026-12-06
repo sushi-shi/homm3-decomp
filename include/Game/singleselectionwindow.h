@@ -689,7 +689,7 @@ public:
     // The header row of the currently selected map/save;
     // UpdatePlayerPositions reads the per-slot alignments through it.
     GameSelectionHeadersStruct* m_currentHeader;  // 0x1060
-    CNetPlayerHandler m_players;  // 0x1064
+    CNetPlayerHandler netPlayerHandler;  // 0x1064
 
 private:
     unsigned char receivedMaps;  // 0x1834
