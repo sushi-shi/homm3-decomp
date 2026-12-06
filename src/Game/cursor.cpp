@@ -24,9 +24,17 @@
 DATA(0x0063d6c8) static const int g_walkSpeedPixels[5] = { 2, 8, 10, 16, 32 };
 DATA(0x0063d6dc) static const int g_scrollDelayValues[5] = { 100, 50, 50, 50, 100 };
 
+// The walk sound: StopCursor stops and clears the playback handle and the
+// queued sample resource. cursor.obj's in Dreamcast (.data, zeros) and in
+// retail, behind the walk-ordered .bss, ahead of the byte below.
+DATA(0x006968e0) ds_memsample* hWalkSample = NULL;
+DATA(0x006968e4) sample* newWalkSample = NULL;
+
 // Retail-only byte: animate_move clears it (retail relocation 0x805af); no retail read or
 // surviving DC name establishes its role. Keep the uncertainty explicit.
-DATA(0x006968e8) unsigned char g_unnamed6968e8;
+// Defined with a zero: retail lays it out behind hWalkSample and
+// newWalkSample, in the zero run.
+DATA(0x006968e8) unsigned char g_unnamed6968e8 = 0;
 
 DC_ADDRESS(0x079a48, 0x3c)
 MAC_ADDRESS(0x08e514, 0x60)

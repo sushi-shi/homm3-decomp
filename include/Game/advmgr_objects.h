@@ -38,10 +38,10 @@ enum ECompleteDrawFps {
 
 
 extern int g_completeDrawFpsFrame;
-extern unsigned long g_completeDrawFpsLastTime;
+extern unsigned long g_lastFrameTicks;
 extern int
-    g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
-extern char g_completeDrawFpsText[];
+    g_completeDrawFrameTicks[COMPLETE_DRAW_FPS_FRAME_COUNT];
+extern char g_frameRateText[];
 
 // GARRISON's two object subtypes (GetSoundId's garrison and anti-magic
 // garrison sounds). Project names; no native enumerator survives.

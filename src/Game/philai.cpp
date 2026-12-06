@@ -43,6 +43,15 @@ int AI_choose_destination(hero* current_hero, long max_distance,
                           bool explore_mode);
 void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                     long& best_raw_value, bool explore_mode);
+// The current player: philai.obj's in Dreamcast and in retail's .bss.
+DATA(0x0069cca8) int giCurPlayer;
+DATA(0x0069ccb0) playerData* gpCurPlayer;
+DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
+DATA(0x0069ccc4) unsigned char giCurPlayerBit;
+// Defined with a zero: philai.obj's in Dreamcast (.data) and in retail,
+// behind the walk-ordered .bss.
+DATA(0x0069ccd4) int giShowComputerRoute = 0;
+
 static void move_hero(hero* current_hero, unsigned char is_last_hero,
                      bool& explore_mode);
 static void MoveHero(hero* current_hero, long* danger_zones,

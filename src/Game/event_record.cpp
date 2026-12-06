@@ -19,6 +19,10 @@
 #include "terrain.h"
 #include "textresource.h"
 
+// Set while recorded events replay. event_record.obj's in Dreamcast (.data,
+// a zero) and in retail, behind the walk-ordered .bss.
+DATA(0x00696a04) bool gbInReplay = false;
+
 // Save revision 0x1c omits the occupancy and hero IDs from the boat record.
 const int g_saveVersionBoatFieldsAbsent = 0x1c;
 

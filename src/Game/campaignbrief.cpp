@@ -28,11 +28,6 @@ static int CampaignBriefHandler(message& msg);
 #include "widget.h"
 #include "winmgr.h"
 
-// Temporary game snapshot made by the retail campaign-brief constructor.
-// Dreamcast names the same cross-TU cell `saveHeader`; UpdateGameVars hands
-// it back to BackupGameHeaders when the load-game row has no current file.
-DATA(0x0069fdc4) game* saveHeader;
-
 // The constructor saves its mode separately from bSetupFlash. The handler
 // consumes the latter to start its flash timer on the first update.
 DATA(0x00694de8) static bool g_campaignBriefViewFromGame;

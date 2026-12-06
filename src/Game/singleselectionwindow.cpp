@@ -564,6 +564,9 @@ bool SaveValid(const char* filename)
 // Dreamcast publishes this original helper boundary.  Complete retains it
 // at 0x577530 and passes its first two game pointers in ECX/EDX under /Gr.
 DATA(0x0069fb0c) int saveCurPlayer;
+// singleselectionwindow.obj's in Dreamcast and in retail's .bss.
+DATA(0x0069fb24) THeroID playerHeroFaces[8];
+DATA(0x0069fbf8) int ArtifactGoldResource[kNumPlayers];
 
 VA(0x00577530, 0x20C)
 DC_ADDRESS(0x12f9c8, 0x3a0)
@@ -617,6 +620,12 @@ DATA(0x0069fda0) unsigned char notifyNoSaved = 0;
 // game::Load also restores this table from SavedGameHeader::m_humanPlayer;
 // its 0x4bcda0+0x1bf copy rules out the former file-static declaration.
 DATA(0x0069fda4) int g_wasHuman[kNumPlayers] = {0};
+// Temporary game snapshot made by the retail campaign-brief constructor;
+// UpdateGameVars hands it back to BackupGameHeaders when the load-game row
+// has no current file. Dreamcast's singleselectionwindow.obj holds
+// saveHeader as a zero in .data between g_wasHuman and hMouseThread, and
+// retail's zero run holds it there too.
+DATA(0x0069fdc4) game* saveHeader = NULL;
 // Descriptive name: list population, scrolling and slider resolution use
 // this row count (18 normally, 16 in the alternate layout).
 DATA(0x0069fdc8) static int g_scenarioListVisibleRows = 0;
@@ -1180,7 +1189,8 @@ DATA(0x00641ae8) static const int g_turnDurationMinutes[10] = {
 // widget callback and net handler reaches the window through it). All 35
 // retail references sit inside this TU's span, so the cell is file-static.
 // Descriptive name from the constructor and the callbacks; original unknown.
-DATA(0x0069fbe8) static TSingleSelectionWindow* g_singleSelectionWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x0069fbe8) static TSingleSelectionWindow* g_scenarioSelectionWindow;
 
 // DC's `campaignMode` byte survives as this Complete cell.  The
 // selected campaign row forces the unlimited (10) duration after transfer.
@@ -1261,7 +1271,7 @@ MAC_ADDRESS(0x16ec50, 0x28)
 DC_LOC(985, 3)
 static void SliderChatWindow(int state, heroWindow* parent_window)
 {
-    g_singleSelectionWindow->OnChatWindowSlider(state);
+    g_scenarioSelectionWindow->OnChatWindowSlider(state);
 }
 
 VA(0x0057C7F0, 0x194)
@@ -1270,7 +1280,7 @@ MAC_ADDRESS(0x16ec78, 0x28)
 DC_LOC(989, 3)
 static void SliderDuration(int state, heroWindow* parent_window)
 {
-    g_singleSelectionWindow->OnDurationSlider(state);
+    g_scenarioSelectionWindow->OnDurationSlider(state);
 }
 
 VA(0x0057C990, 0x1C)
@@ -1279,7 +1289,7 @@ MAC_ADDRESS(0x16eca0, 0x28)
 DC_LOC(994, 3)
 static void SliderFileMenu(int state, heroWindow* parent_window)
 {
-    g_singleSelectionWindow->OnFileMenuSlider(state);
+    g_scenarioSelectionWindow->OnFileMenuSlider(state);
 }
 
 // Dreamcast: the two seat-array constructions, the four seat counters and
@@ -1525,7 +1535,7 @@ VA(0x00577d70, 0x6C)
 MAC_ADDRESS(0x16f300, 0x68)  // anchor-vtable t_map_list_update vtbl 0x641d38 slot0; Complete-only 0x43b header-count msg from the +0x1044/+0x1048 pair
 void t_map_list_update::Go()
 {
-    TSingleSelectionWindow* win = g_singleSelectionWindow;
+    TSingleSelectionWindow* win = g_scenarioSelectionWindow;
     CRandomMapHeaderInfoInitMsg msg(
         win->m_randomMapHeaders.size());
     TransmitRemoteDataDPID(&msg, m_dpid, false, true);
@@ -1589,10 +1599,10 @@ void t_map_list_update::Tick()
     if (GameTime::ElapsedSince(m_lastSendTime) < 75)
         return;
 
-    if (m_nextHeader < g_singleSelectionWindow->m_randomMapHeaders.size()) {
+    if (m_nextHeader < g_scenarioSelectionWindow->m_randomMapHeaders.size()) {
         for (int k = 0; k < 5; ++k) {
             GameSelectionHeadersStruct& header =
-                g_singleSelectionWindow->m_randomMapHeaders[m_nextHeader];
+                g_scenarioSelectionWindow->m_randomMapHeaders[m_nextHeader];
             CMapFileNameMsg msg(
                 1, m_nextHeader, header.m_setup.cFilename,
                 header.m_setup.alignment, header.m_fileTime);
@@ -1600,7 +1610,7 @@ void t_map_list_update::Tick()
             ++m_nextHeader;
             if (m_requests.size() > 0)
                 HandleRequests();
-            if (m_nextHeader >= g_singleSelectionWindow->m_randomMapHeaders.size()) {
+            if (m_nextHeader >= g_scenarioSelectionWindow->m_randomMapHeaders.size()) {
                 RequestConfirmation();
                 break;
             }
@@ -1624,9 +1634,9 @@ inline void CNewPlayerUpdateProc::HandleRequests()
     for (int i = 0; i < count; ++i) {
         GameSelectionHeadersStruct* row;
         if (m_requests[i].m_flag)
-            row = &g_singleSelectionWindow->m_randomMapHeaders[m_requests[i].m_number];
+            row = &g_scenarioSelectionWindow->m_randomMapHeaders[m_requests[i].m_number];
         else
-            row = &g_singleSelectionWindow->m_fileHeaders[m_requests[i].m_number];
+            row = &g_scenarioSelectionWindow->m_fileHeaders[m_requests[i].m_number];
         CGameHeaderInfoMsg msg(m_requests[i].m_flag,
                                m_requests[i].m_number, row);
         msg.sendToDPID(m_dpid, true, true);
@@ -1648,11 +1658,11 @@ void t_map_list_update::Finish()
     CGameHeaderInfoEndMsg endMsg;
     TransmitRemoteDataDPID(&endMsg, m_dpid, false, true);
 
-    CSetFilterMsg filterMsg(g_singleSelectionWindow->filterSize);
+    CSetFilterMsg filterMsg(g_scenarioSelectionWindow->filterSize);
     TransmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
 
-    CScrollMsg scrollMsg(g_singleSelectionWindow->currentMap,
-                         g_singleSelectionWindow->currentIndex);
+    CScrollMsg scrollMsg(g_scenarioSelectionWindow->currentMap,
+                         g_scenarioSelectionWindow->currentIndex);
     TransmitRemoteDataDPID(&scrollMsg, m_dpid, false, true);
 }
 
@@ -1663,9 +1673,9 @@ DC_LOC(1272, 8)
 void CNewPlayerUpdateProc::Go()
 {
     CGameHeaderInfoInitMsgEx initMsg(
-        g_singleSelectionWindow->gameVersion,
-        g_singleSelectionWindow->m_fileHeaders.size(),
-        g_singleSelectionWindow->loadMode);
+        g_scenarioSelectionWindow->gameVersion,
+        g_scenarioSelectionWindow->m_fileHeaders.size(),
+        g_scenarioSelectionWindow->loadMode);
     TransmitRemoteDataDPID(&initMsg, m_dpid, false, true);
 }
 
@@ -1683,16 +1693,16 @@ void CNewPlayerUpdateProc::Tick()
     if (GameTime::ElapsedSince(m_lastSendTime) < 75)
         return;
 
-    if (m_nextHeader < g_singleSelectionWindow->m_fileHeaders.size()) {
+    if (m_nextHeader < g_scenarioSelectionWindow->m_fileHeaders.size()) {
         for (int i = 0; i < 5; ++i) {
-            if (g_singleSelectionWindow->loadMode) {
+            if (g_scenarioSelectionWindow->loadMode) {
                 CGameHeaderInfoMsg msg(
                     0, m_nextHeader,
-                    &g_singleSelectionWindow->m_fileHeaders[m_nextHeader]);
+                    &g_scenarioSelectionWindow->m_fileHeaders[m_nextHeader]);
                 msg.sendToDPID(m_dpid, true, true);
             } else {
                 GameSelectionHeadersStruct& header =
-                    g_singleSelectionWindow->m_fileHeaders[m_nextHeader];
+                    g_scenarioSelectionWindow->m_fileHeaders[m_nextHeader];
                 CMapFileNameMsg msg(
                     0, m_nextHeader, header.m_setup.cFilename,
                     header.m_setup.alignment, header.m_fileTime);
@@ -1702,7 +1712,7 @@ void CNewPlayerUpdateProc::Tick()
             ++m_nextHeader;
             if (m_requests.size() > 0)
                 HandleRequests();
-            if (m_nextHeader >= g_singleSelectionWindow->m_fileHeaders.size()) {
+            if (m_nextHeader >= g_scenarioSelectionWindow->m_fileHeaders.size()) {
                 RequestConfirmation();
                 break;
             }
@@ -1956,7 +1966,7 @@ int CEnterNameEdit::OnEnter()
     int pos;
     pos = id - 353;
     hide();
-    g_singleSelectionWindow->OnNameChange(pos, GetText());
+    g_scenarioSelectionWindow->OnNameChange(pos, GetText());
     return 1;
 }
 
@@ -1996,23 +2006,23 @@ void CNewPlayerUpdateProc::Finish()
     CGameHeaderInfoEndMsg endMsg;
     TransmitRemoteDataDPID(&endMsg, m_dpid, false, true);
 
-    CSetFilterMsg filterMsg(g_singleSelectionWindow->filterSize);
+    CSetFilterMsg filterMsg(g_scenarioSelectionWindow->filterSize);
     TransmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
 
-    CScrollMsg scrollMsg(g_singleSelectionWindow->currentMap,
-                         g_singleSelectionWindow->currentIndex);
+    CScrollMsg scrollMsg(g_scenarioSelectionWindow->currentMap,
+                         g_scenarioSelectionWindow->currentIndex);
     TransmitRemoteDataDPID(&scrollMsg, m_dpid, false, true);
 
-    g_singleSelectionWindow->SendSetupInfo(m_dpid);
+    g_scenarioSelectionWindow->SendSetupInfo(m_dpid);
 
-    if (g_singleSelectionWindow->inAdvancedOptions) {
+    if (g_scenarioSelectionWindow->inAdvancedOptions) {
         CClickMsg clickMsg(129);
         TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
     } else {
-        if (g_singleSelectionWindow->inScenarioOptions) {
+        if (g_scenarioSelectionWindow->inScenarioOptions) {
             CClickMsg clickMsg(128);
             TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
-        } else if (g_singleSelectionWindow->m_inFilterOptions) {
+        } else if (g_scenarioSelectionWindow->m_inFilterOptions) {
             CClickMsg clickMsg(130);
             TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
         }
@@ -2020,9 +2030,9 @@ void CNewPlayerUpdateProc::Finish()
 
     CClickMsg clickMsg(gpGame->sSetup.difficulty + 107);
     TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
-    g_singleSelectionWindow->SendPlayerPositions(m_dpid);
-    g_singleSelectionWindow->CheckFaces();
-    g_singleSelectionWindow->SendPlayerFaces();
+    g_scenarioSelectionWindow->SendPlayerPositions(m_dpid);
+    g_scenarioSelectionWindow->CheckFaces();
+    g_scenarioSelectionWindow->SendPlayerFaces();
 }
 
 VA(0x00579870, 0xEA)
@@ -2066,7 +2076,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     campaignMode = (gpWindowManager->dialogReturn
                         == SINGLE_SELECTION_LAUNCHED_FROM_CAMPAIGN
                     || gbInCampaign != 0);
-    g_singleSelectionWindow = this;
+    g_scenarioSelectionWindow = this;
     saveGameMode = false;
     loadMode = false;
     m_randomMapMode = false;
@@ -2681,7 +2691,7 @@ MAC_ADDRESS(0x186624, 0x2c)
 DC_LOC(1746, 4)
 void CSingleSelectionChatEdit::SendChat(const char* sChat, int toWho)
 {
-    g_singleSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
+    g_scenarioSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
 }
 
 VA(0x0057CD00, 0x85)
@@ -2789,8 +2799,8 @@ int CSaveGameEdit::OnKeyPress(message* msg)
 {
     int ret = textEntryWidget::OnKeyPress(msg);
     if (stricmp(GetText(), g_newGameFileName) != 0
-            && g_singleSelectionWindow->currentMap != -1)
-        g_singleSelectionWindow->SetCurrentMap(-1, true);
+            && g_scenarioSelectionWindow->currentMap != -1)
+        g_scenarioSelectionWindow->SetCurrentMap(-1, true);
     return ret;
 }
 
@@ -8638,7 +8648,7 @@ MAC_ADDRESS(0x186004, 0x24)  // anchor-address-take DoModal + tail target
 DC_LOC(8749, 3)
 static int Update(message& msg)
 {
-    return g_singleSelectionWindow->Update();
+    return g_scenarioSelectionWindow->Update();
 }
 
 DC_ADDRESS(0x14514c, 0x52)
@@ -8680,38 +8690,38 @@ CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
     CNetMsg* pMsg;
     switch (pNetMsg->m_subType) {
     case RS_REQUEST_HERO_FACE:
-        g_singleSelectionWindow->OnRequestHeroFaceMsg(pNetMsg, true);
+        g_scenarioSelectionWindow->OnRequestHeroFaceMsg(pNetMsg, true);
         pMsg = GetRemoteData(true, NULL);
         DestroyMsg(pMsg);
         return NULL;
     case RS_TOWN_UPDATE:
-        g_singleSelectionWindow->OnTownUpdateMsg(pNetMsg, true);
+        g_scenarioSelectionWindow->OnTownUpdateMsg(pNetMsg, true);
         pMsg = GetRemoteData(true, NULL);
         DestroyMsg(pMsg);
         return NULL;
     case RS_SETAGR:
-        g_singleSelectionWindow->OnSetAGRMsg(pNetMsg, true);
+        g_scenarioSelectionWindow->OnSetAGRMsg(pNetMsg, true);
         pMsg = GetRemoteData(true, NULL);
         DestroyMsg(pMsg);
         return NULL;
     case RS_REQUEST_HERO_FACE_REPLY:
-        g_singleSelectionWindow->OnRequestHeroFaceReplyMsg(pNetMsg, true);
+        g_scenarioSelectionWindow->OnRequestHeroFaceReplyMsg(pNetMsg, true);
         pMsg = GetRemoteData(true, NULL);
         DestroyMsg(pMsg);
         return NULL;
     case RS_CHAT_MSG:
-        g_singleSelectionWindow->ReceiveChat(
+        g_scenarioSelectionWindow->ReceiveChat(
             pNetMsg->m_dpidFrom, static_cast<CChatMsg*>(pNetMsg)->m_sMsg, true);
         pMsg = GetRemoteData(true, NULL);
         DestroyMsg(pMsg);
         return NULL;
     case RS_SETUP_PING:
-        g_singleSelectionWindow->OnPingMsg(pNetMsg);
+        g_scenarioSelectionWindow->OnPingMsg(pNetMsg);
         pMsg = GetRemoteData(true, NULL);
         DestroyMsg(pMsg);
         return NULL;
     case RS_SETUP_PING_RESPONSE:
-        g_singleSelectionWindow->OnPingResponseMsg(pNetMsg, true);
+        g_scenarioSelectionWindow->OnPingResponseMsg(pNetMsg, true);
         pMsg = GetRemoteData(true, NULL);
         DestroyMsg(pMsg);
         return NULL;
@@ -8761,7 +8771,7 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
         pNewPlayerUpdateMan = NULL;
     }
 
-    g_singleSelectionWindow = NULL;
+    g_scenarioSelectionWindow = NULL;
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)

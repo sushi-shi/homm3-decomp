@@ -38,6 +38,14 @@
 // Dreamcast Game.h names both substitution alphabets. Retail's encoder reads
 // the second pointer; retaining both definitions preserves the original
 // adjacent data pair.
+// The GoSolo state, adventuremapwindow.obj's in Dreamcast (.data, zeros, in
+// this order) and in retail, behind the walk-ordered .bss. gbGoSoloTest is
+// the GoSolo combat-display gate; StartLocalPlayerTurn and StartMP3 test
+// gbGoSolo; StartLocalPlayerTurn restores giSoloPos's player after GoSolo.
+DATA(0x00691208) bool gbGoSoloTest = false;
+DATA(0x00691209) bool gbGoSolo = false;
+DATA(0x0069120c) int giSoloPos = 0;
+
 DATA(0x0065f220)
 const char* TCheatCode::a = "abcdefghijklmnopqrstuvwxyz";
 DATA(0x0065f224)

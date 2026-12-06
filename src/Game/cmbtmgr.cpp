@@ -457,8 +457,6 @@ DATA(0x00694ea8) const SLimitData combatManager::MainBuildingLimits(742, 160, 79
 DATA(0x00694ed8) const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
 
-// Retail scalar state; startup initial values come from the pinned image.
-DATA(0x00695030) long g_surrenderCost;
 
 VA(0x00462760, 0x127)
 DC_ADDRESS(0x05d3e0, 0x158)

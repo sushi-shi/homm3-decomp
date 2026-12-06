@@ -50,6 +50,9 @@ DATA(0x0069d808) CDPlayHeroes* pDPlay = NULL;
 DATA(0x0069d80c) bool g_lobbyLaunched = false;
 DATA(0x0069d80d) bool gbPlayerDrop = false;
 DATA(0x0069d80e) bool g_weMoved = false;
+// StartLocalPlayerTurn and the remote turn handoff. Dreamcast's remote.obj
+// holds it as a zero in .data behind g_weMoved, as retail's zero run does.
+DATA(0x0069d810) int g_playerTurn = 0;
 
 // remote.cpp's CHourGlass wrapper expands these two singleselectionwindow
 // helpers at each use. They stay file-local declarations because this is the

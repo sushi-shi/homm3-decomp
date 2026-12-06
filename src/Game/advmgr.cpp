@@ -57,6 +57,7 @@
 #include "textntry.h"
 #include "townmgr.h"
 #include "university_window.h"
+#include "viewwrld.h"
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
@@ -98,6 +99,10 @@ DATA(0x0065f67c) const char* boatFrothFilenames[3] = { "abm01_.def", "abm02_.def
 // order), and the two unnamed values are .data 0x65f688 and 0x65f68c, between
 // the froth names and the FPS frame counter. No code in retail or Dreamcast
 // reads either unnamed value, and Dreamcast gives them no public name.
+// Mac stores this file-local scalar in its TOC; every Windows reference is
+// in ScreenScroll or CheckScreenScroll. Defined with a zero: retail lays it
+// out first in advmgr's zero run, ahead of gbLastCheaterState.
+DATA(0x00691674) static unsigned long g_lastMapScrollTime = 0;
 // StartLocalPlayerTurn shows the
 // cheat-detected notice once.
 DATA(0x00691678) int gbLastCheaterState = 0;
@@ -153,33 +158,22 @@ DATA(0x0065f694) unsigned char g_cloudType[256] = {
 DATA(0x0069127c) const char* gExtraInfoText[28];
 DATA(0x006914fc) const char* gCreatureGenerator1Names[80];
 DATA(0x00691354) const char* gCreatureGenerator4Names[2];
-DATA(0x0069136c) int g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
-// completeDraw formats "FPS:%10.2f" here. The next verified datum bounds
-// its zero-filled slot to 100 bytes, with a 97..100-byte array extent.
-DATA(0x006912ec) char g_completeDrawFpsText[100];
+// CompleteDraw's frame-rate meter: the frame times, the text it formats
+// "FPS:%10.2f" into (the next verified datum bounds its zero-filled slot to
+// 100 bytes, with a 97..100-byte array extent) and the last frame's tick.
+// Names fit retail's .bss order; no native spelling.
+DATA(0x0069136c) int g_completeDrawFrameTicks[COMPLETE_DRAW_FPS_FRAME_COUNT];
+DATA(0x006912ec) char g_frameRateText[100];
+DATA(0x00691240) unsigned long g_lastFrameTicks;
 
-// Retail scalar state; startup initial values come from the pinned image.
-// ViewWorld owns its set/reset lifetime.
-// An "adventure repaint suppressed" latch: DemobilizeCurrHero's draw gate,
-// ViewPuzzle's closing redraw and updateRadar (its in-popup early return
-// and its radar-icon frame select) read it.
-DATA(0x006aac3c) int gbInViewWorld;
-// Mac stores this file-local scalar in its TOC; every Windows reference is
-// in ScreenScroll or CheckScreenScroll.
-DATA(0x00691674) static unsigned long g_lastMapScrollTime;
-DATA(0x00691240) unsigned long g_completeDrawFpsLastTime;
-// The GoSolo combat-display gate.
-DATA(0x00691208) bool gbGoSoloTest;
-DATA(0x0069ccd4) int giShowComputerRoute;
-// StopCursor stops and clears this playback handle.
-DATA(0x006968e0) ds_memsample* hWalkSample;
-// StopCursor clears the queued sample resource.
-DATA(0x006968e4) sample* newWalkSample;
-// StartLocalPlayerTurn and StartMP3 corroborate the retail uses.
-DATA(0x00691209) bool gbGoSolo;
-// StartLocalPlayerTurn restores this player after GoSolo.
-DATA(0x0069120c) int giSoloPos;
-DATA(0x00696a04) bool gbInReplay;
+// Dreamcast's advmgr.obj globals that no Windows code reads: retail keeps
+// them where their names fall in the .bss walk (unreferenced 0x691244,
+// 0x691260 and 0x691264). TAdvMenu is Dreamcast's controller menu.
+class TAdvMenu;
+DATA(0x00691244) int iThisMaxY;
+DATA(0x00691260) int iThisMinY;
+DATA(0x00691264) TAdvMenu* advMenu;
+
 
 // includes.h:134 supplies the shared limit calls below.
 
@@ -4156,23 +4150,23 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
     if (DebugShowFPS) {
         if (g_completeDrawFpsFrame >= 0) {
             unsigned long currentTime = GameTime::Get();
-            g_completeDrawFpsTimes[g_completeDrawFpsFrame] =
-                currentTime - g_completeDrawFpsLastTime;
+            g_completeDrawFrameTicks[g_completeDrawFpsFrame] =
+                currentTime - g_lastFrameTicks;
             int elapsedTime = 0;
             for (int frame = 0; frame < COMPLETE_DRAW_FPS_FRAME_COUNT;
                  ++frame)
-                elapsedTime += g_completeDrawFpsTimes[frame];
-            sprintf(g_completeDrawFpsText, "FPS: %10.2f",
+                elapsedTime += g_completeDrawFrameTicks[frame];
+            sprintf(g_frameRateText, "FPS: %10.2f",
                     100.0 / (elapsedTime * 0.001));
-            g_completeDrawFpsLastTime = currentTime;
+            g_lastFrameTicks = currentTime;
         } else {
-            g_completeDrawFpsLastTime = GameTime::Get();
+            g_lastFrameTicks = GameTime::Get();
         }
 
         g_completeDrawFpsFrame = (g_completeDrawFpsFrame + 1)
                                 % COMPLETE_DRAW_FPS_FRAME_COUNT;
         chatMan.ClearChat();
-        chatMan.AddChat(g_completeDrawFpsText);
+        chatMan.AddChat(g_frameRateText);
     }
 
     PollSound();

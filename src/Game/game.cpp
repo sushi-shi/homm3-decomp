@@ -80,21 +80,10 @@ DATA(0x00677974) const char* gArtifactSpritePrefix = "ava%04d.def";
 // gArtifactSpritePrefix and saveBuffer.
 DATA(0x006972b8) int gbGameOver = 0;
 
-DATA(0x0069ccb0) playerData* gpCurPlayer;
-DATA(0x0069cca8) int giCurPlayer;
-
-DATA(0x0069fbf8) int ArtifactGoldResource[kNumPlayers];
-DATA(0x0069fb24) THeroID playerHeroFaces[8];
-
 // randtvrn.txt itself, kept alive because cRandomTavernText points into it.
 // InitializeRandomTavernText is its only writer and nothing else in the
 // image reads the slot.
 DATA(0x00697294) const TTextResource* RandomTavernText;
-// Retail scalar state; startup initial values come from the pinned image.
-// StartLocalPlayerTurn and remote turn handoff.
-DATA(0x0069d810) int g_playerTurn;
-DATA(0x0069ccc4) unsigned char giCurPlayerBit;
-DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
 
 type_point AI_attempt_puzzle_guess(long player);
 

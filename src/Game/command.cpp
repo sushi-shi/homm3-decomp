@@ -166,6 +166,10 @@ issueCatapultOrder:
 DATA(0x006701a8) const char* combatMusicFile[6] = { "win battle", "losecombat", "defend castle", "retreat battle", "surrender battle", "losecastle" };
 
 DATA(0x00695014) int combatMusic;
+// CheckGetAIMove caches the displayed surrender price here. Defined with a
+// zero: retail lays it out behind command.obj's walk-ordered .bss
+// (docs/vc6/data-layout.md). No surviving symbol supplies a spelling.
+DATA(0x00695030) long g_surrenderCost = 0;
 
 // The DC signature and sole local identify the
 // current-stack scan. The final two stores follow DC's separate statement
