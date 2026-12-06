@@ -286,7 +286,12 @@ The review checks:
   leave no record and are not compared; a different parameter count is the
   callee's own declaration, reviewed with it. A difference where an overload
   choice exists (a template such as `cppMax<long>` against DC's int
-  `_cpp_max`, or a name DC emits several bodies for) is `helper-overload`;
+  `_cpp_max`, or a name DC emits several bodies for) is `helper-overload`.
+  The int `max`/`min` wrappers, `cppMax`/`cppMin` (`_cpp_max`) and
+  `std::max`/`std::min` form one family: each call of it must resolve to a
+  selector overload DC calls under any of those names. DC's
+  `std::max<long>` is the WinCE library's; VC6 has no std::max, and retail
+  reaches the int wrapper there (reviewed rows record the measurements);
   a lone callee whose declared types differ from DC's decoration is
   `callee-signature`; `std::` callees are `library-overload`, where the
   ports' library implementations are expected to differ.
@@ -299,9 +304,11 @@ The review checks:
   position, the order differs: `min(x + 2, MAP_WIDTH)` where DC loads
   MAP_WIDTH into r4. Calls named only through a hoisted register join this
   and the overload check, not the helper-boundary or source-order checks.
-- Casts of a local or parameter to the type Dreamcast records for that same
-  variable while the authored declaration differs (`cast-declaration`): the
-  cast compensates for the declaration.
+- Casts of a local, parameter or data member to the type Dreamcast records
+  for that same variable (CodeView local/parameter records, the class
+  record's field) while the authored declaration differs
+  (`cast-declaration`): the cast compensates for the declaration. Top-level
+  cv and CodeView's unsigned char for bool are no difference.
 
 Helper names are correlated as written: an unqualified static member call
 belongs to the enclosing class (or the qualifier written before Clang's
