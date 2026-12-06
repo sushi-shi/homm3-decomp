@@ -24,7 +24,7 @@ MAC_ADDRESS(0x19af44, 0x6c)
 DC_LOC(53, 13)
 strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
              long new_owner, hero* new_hero, armyGroup* groupToDraw,
-             int firstId, unsigned char update, heroWindow* inWin)
+             int firstId, bool update, heroWindow* inWin)
 {
     m_x = inX;
     m_y = inY;
@@ -52,7 +52,7 @@ MAC_ADDRESS(0x19aff0, 0x50)
 DC_LOC(75, 4)
 void strip::Draw(TCreatureType divide_creature)
 {
-    DrawIcons(1, divide_creature);
+    DrawIcons(true, divide_creature);
     gpWindowManager->UpdateScreen(m_x, m_y, 494, 64);
 }
 
@@ -62,7 +62,7 @@ VA(0x005a9db0, 0x2A2)
 DC_ADDRESS(0x158910, 0xf0)
 MAC_ADDRESS(0x19b040, 0x15c)
 DC_LOC(81, 41)
-void strip::DrawIcons(unsigned char update, TCreatureType divide_creature)
+void strip::DrawIcons(bool update, TCreatureType divide_creature)
 {
     int i;
 

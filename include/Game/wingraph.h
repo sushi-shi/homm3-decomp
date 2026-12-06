@@ -35,7 +35,7 @@ inline unsigned RGBto16(int r, int g, int b)
 
 // Live prototypes (claimed wingraph.cpp bodies; called from kbwin's
 // AppCommand fullscreen arm, AppExit, WM_PAINT and WinMain).
-unsigned char SetFullScreenStatus(int bFullScreenOn);    // 0x6019a0
+bool SetFullScreenStatus(int bFullScreenOn);    // 0x6019a0
 void CleanUpWinGraphics();                               // 0x601890
 int AppPaint(void* hwnd, void* hdc);                     // 0x601820
 void InitGraphics();

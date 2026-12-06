@@ -46,7 +46,7 @@ public:
 
     DC_ADDRESS(0x0bd428, 0x34)
     DC_LOC(39, 1)
-    CTimer(unsigned char _enabled)
+    CTimer(bool _enabled)
         : startTime(0), stopTime(0), elapsedTime(0),
           _IsRunning(0), enabled(_enabled)
     {

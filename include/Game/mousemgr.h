@@ -12,7 +12,7 @@ struct IDirectDrawSurface;
 
 // DC DDSetFullScreenStatus is a (static) wingraph.cpp procedure; declare it
 // static before mouseManager befriends it so the friend names that function.
-static unsigned char DDSetFullScreenStatus(int newStatus);
+static bool DDSetFullScreenStatus(int newStatus);
 
 // button::Main pumps messages through the inherited baseManager::Main
 // slot. Byte-proven by the retail ctor 0x50cb50: the baseManager base ends
@@ -150,7 +150,7 @@ private:
 public:
     // DC wingraph.cpp:1789 directly calls LoadFrame after GetFrame;
     // retail 0x601a00 retains that call. Preserve this specific friend.
-    friend unsigned char DDSetFullScreenStatus(int newStatus);
+    friend bool DDSetFullScreenStatus(int newStatus);
     void ShowSystemCursor(bool show_it);
     void Reset();                 // 0x50cc80
 

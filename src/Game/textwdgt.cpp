@@ -67,7 +67,7 @@ DC_LOC(102, 14)
 void textWidget::initialize(int x, int y, int w, int h, int id, int style,
                              const char* _text, const char* _font,
                              font::TColor _color, unsigned int _justify,
-                             unsigned char focusable)
+                             bool focusable)
 {
     widget::initialize(x, y, w, h, id, style);
     Font = ResourceManager::GetFont(_font);

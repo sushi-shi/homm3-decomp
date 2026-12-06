@@ -34,7 +34,7 @@ public:
     virtual void Draw() const;                            // slot 4
     virtual int GetRealHeight() const;                    // slot 5
     virtual int GetRealWidth() const;                     // slot 6
-    virtual void enable(unsigned char arg);          // slot 9
+    virtual void enable(bool arg);          // slot 9
     virtual void OnSetFocus();                      // slot 10
     virtual void OnKillFocus();                     // slot 11
     virtual void SetResolution(int num);            // slot 13
@@ -86,7 +86,7 @@ public:
     // Dreamcast declares get_state after get_maximum and never calls it; no
     // native image has a body.
     int get_state() const;
-    int Select(message* msg, unsigned char dragging);
+    int Select(message* msg, bool dragging);
     int Deselect(message* msg);
     void KeyAccel(int x1, int x2, int x3, int x4, int key);
 

@@ -1367,14 +1367,14 @@ static void DDCleanUpWinGraphics()
 VA(0x006019a0, 0x5a)
 DC_ADDRESS(0x19a454, 0xd8)
 DC_LOC(1922, 24)
-unsigned char SetFullScreenStatus(int bFullScreenOn)
+bool SetFullScreenStatus(int bFullScreenOn)
 {
     if (gbInSmackMgr)
-        return 0;
+        return false;
     if (bFullScreenOn == gConfig.wc.bFullScreen)
-        return 1;
+        return true;
 
-    unsigned char changed = DDSetFullScreenStatus(bFullScreenOn);
+    bool changed = DDSetFullScreenStatus(bFullScreenOn);
     gpWindowManager->UpdateScreen();
     if (bFullScreenOn)
         gpMouseManager->Update(true);
@@ -1395,17 +1395,17 @@ unsigned char SetFullScreenStatus(int bFullScreenOn)
 VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
 DC_ADDRESS(0x19a234, 0x1ac)
 DC_LOC(1712, 97)
-static unsigned char DDSetFullScreenStatus(int iNewStatus)
+static bool DDSetFullScreenStatus(int iNewStatus)
 {
     int status = iNewStatus;
     Bitmap16Bit saved_bitmap(800, 600);
 
     if (gConfig.wc.bFullScreen == iNewStatus)
-        return 1;
+        return true;
     if (g_switchingDisplayMode)
-        return 0;
+        return false;
 
-    unsigned char changed = 1;
+    bool changed = true;
     g_switchingDisplayMode = 1;
     if (MP3stream)
         AIL_pause_stream(MP3stream, 1);
@@ -1428,7 +1428,7 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
     bool desktopOk = GetDesktopInfo();
     if (status == 0 && !desktopOk) {
         status = 1;
-        changed = 0;
+        changed = false;
     }
     gConfig.wc.bFullScreen = status;
 

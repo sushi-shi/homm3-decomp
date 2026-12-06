@@ -49,8 +49,8 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
 DC_ADDRESS(0x0d93f4, 0x6e)
 DC_LOC(75, 11)
 void iconWidget::initialize(int x, int y, int w, int h, int id,
-    const char* image, int frame, int sequence, unsigned char flipped,
-    unsigned int back_color, int style, unsigned char focusable)
+    const char* image, int frame, int sequence, bool flipped,
+    unsigned int back_color, int style, bool focusable)
 {
     widget::initialize(x, y, w, h, id, style);
     Sprite = ResourceManager::GetSprite(image);

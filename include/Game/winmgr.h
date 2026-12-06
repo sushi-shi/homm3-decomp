@@ -122,7 +122,7 @@ public:
     {
         UpdateScreen(limits.iMinX, limits.iMinY, limits.Width(), limits.Height());
     }
-    void FadeScreen(int inOut, int speed, unsigned char expect_fadein);
+    void FadeScreen(int inOut, int speed, bool expect_fadein);
     void ScreenShot();
     void SaveFizzleSource(int startX, int startY, int width, int height);
 
@@ -171,13 +171,13 @@ public:
     void Flash(int startX, int startY, int width, int height, int iFadeTime);
     void NextFlashFrame(int startX, int startY, int width, int height, int iFadeTime);
     void FadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* src_bmp,
-                  int dx, int dy, unsigned char tblit, int nframes, int period);
+                  int dx, int dy, bool tblit, int nframes, int period);
     // Dreamcast declares DissolveBlit here and never calls it; no native image has
     // a body.
     void DissolveBlit(int, int, int, int, const Bitmap816*, int, int, bool,
                       unsigned long);
     int ConvertToHover(message& msg);
-    void FadeToBlack(int speed, unsigned char expect_fadein);
+    void FadeToBlack(int speed, bool expect_fadein);
     void FadeFromBlack(int speed);
 
 private:

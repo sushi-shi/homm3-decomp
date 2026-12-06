@@ -374,7 +374,7 @@ DATA(0x0069e59c) unsigned long GreenMask;
 DATA(0x0069d858) unsigned long BlueMask;
 // Toggled by the retail adventure-map command that dispatches
 // SaturateGraphics/RemapGraphics; every resource loader consults the byte.
-DATA(0x0069e5b0) unsigned char SaturatedGraphicsEasterEgg;
+DATA(0x0069e5b0) bool SaturatedGraphicsEasterEgg;
 DATA(0x0069d868) int RedShift;
 DATA(0x0069d860) int RedBits;
 DATA(0x0069d864) int GreenShift;
@@ -1511,9 +1511,9 @@ resource* ResourceManager::GetFromCache(const char* name)
 // Optimized release hook: the executable body is only return true.
 DC_ADDRESS(0x1229f8, 0x68)
 DC_LOC(2404, 18)
-unsigned char ResourceManager::Report(const char* filename)
+bool ResourceManager::Report(const char* filename)
 {
-    return 1;
+    return true;
 }
 
 namespace ResourceManager {

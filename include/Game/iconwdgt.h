@@ -26,8 +26,8 @@ public:
 
     iconWidget();
     void initialize(int x, int y, int w, int h, int id, const char* image,
-                    int frame, int sequence, unsigned char flipped,
-                    unsigned int back_color, int style, unsigned char focusable);
+                    int frame, int sequence, bool flipped,
+                    unsigned int back_color, int style, bool focusable);
 
     // Draw's two jump tables span resrce.h's EResourceType
     // RType_sprite..RType_combat_hero (DC

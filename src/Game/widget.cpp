@@ -266,7 +266,7 @@ VA(0x005fe940, 0x83)
 DC_ADDRESS(0x1970c0, 0x44)
 MAC_ADDRESS(0x20ac18, 0x40)
 DC_LOC(560, 12)
-void widget::enable(unsigned char arg)
+void widget::enable(bool arg)
 {
     if (arg)
         send_message(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);

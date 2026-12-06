@@ -29,7 +29,7 @@ namespace ResourceManager {
 // Claimed by resourcemanager.obj; the adventure-map phisher-price command
 // toggles it before selecting the palette transform. Loki h3maped exports
 // it as ResourceManager::SaturatedGraphicsEasterEgg (1 byte, 0x8420728).
-extern unsigned char SaturatedGraphicsEasterEgg;  // retail 0x69e5b0
+extern bool SaturatedGraphicsEasterEgg;  // retail 0x69e5b0
 // Retail exception type name is ResourceManager::t_open_errors on Windows
 // and Mac; the archive opener catches this shared domain in open().
 enum t_open_errors { openErrorGeneric = 0, openErrorRequiredArchive = 1 };
@@ -41,7 +41,7 @@ void SaturateGraphics();
 bool Open(bool openSprites, bool openBitmaps, int* errorCode);
 void Close();
 void Expunge();
-unsigned char Report(const char* filename);
+bool Report(const char* filename);
 void SetPath(const char* path);
 void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
                     unsigned long blue_mask);             // 0x55a6b0

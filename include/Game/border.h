@@ -11,7 +11,7 @@ public:
     border(int x, int y, int w, int h, int id, int style);
     border();
     void initialize(int x, int y, int w, int h, int id, int style,
-                    unsigned char focusable = 0);
+                    bool focusable = false);
     virtual int Main(message& msg);  // slot 2, retail 0x44ff60
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;  // slot 4

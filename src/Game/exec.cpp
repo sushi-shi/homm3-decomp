@@ -215,13 +215,13 @@ void executive::CallManager(baseManager* newManager)
         if (saved == gpAdvManager) {
             gpAdvManager->status = baseManager::STATUS_ACTIVE;
             gpAdvManager->advWindow->sleepAllWidgets(0);
-            gpAdvManager->RedrawAdvScreen(1, 0);
+            gpAdvManager->RedrawAdvScreen(true, false);
             KBChangeMenu(gDefaultMenu);
             gpAdvManager->ForceNewHover();
             gpAdvManager->OverrideBottomView(
                 advManager::BVTYPE_NONE, -1);
             if (gpWindowManager->isWaitingForFadeIn)
-                gpWindowManager->FadeScreen(0, 4, 0);
+                gpWindowManager->FadeScreen(0, 4, false);
         } else {
             if (AddManager(saved, -1))
                 ShutDown(GameText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));

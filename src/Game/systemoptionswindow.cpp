@@ -636,7 +636,7 @@ void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
     message msg;
     msg.id = MESSAGE_WIDGET;
     if (bFirstUpdate && gbRemoteOn) {
-        GetWidget(TMainMenu::RESTART_ID)->enable(0);
+        GetWidget(TMainMenu::RESTART_ID)->enable(false);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_ACTIVE;
         BroadcastMessage(msg);

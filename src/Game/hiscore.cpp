@@ -350,7 +350,7 @@ public:
         AddWidgetsToMessageStream();
         SetFocus(field1->id);
         field1->SetFocus(true);
-        field1->SetAutoDraw(1);
+        field1->SetAutoDraw(true);
     }
 
     // DC CHSInputDlg::WindowHandler (hiscore.cpp:371) creates VRKeyboard,

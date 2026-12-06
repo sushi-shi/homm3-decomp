@@ -205,7 +205,7 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 {
     if (!killWindow)
         return;
-    killWindow->Close(1);
+    killWindow->Close(true);
     if (killWindow == headWindow) {
         headWindow = killWindow->nextWindow;
         if (!headWindow)
@@ -252,7 +252,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                     AddWindow(dialogWindow, -1, true);
                 try {
                     if (fadeIn)
-                        gpWindowManager->FadeScreen(0, 4, 0);
+                        gpWindowManager->FadeScreen(0, 4, false);
                     gpInputManager->Flush();
                     message msg;
                     dialogReturn = -1;
@@ -356,7 +356,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                     msg.window = NULL;
                     dialogDrawFunction(msg);
                     if (fadeIn)
-                        gpWindowManager->FadeScreen(0, 4, 0);
+                        gpWindowManager->FadeScreen(0, 4, false);
                     gpInputManager->Flush();
                     dialogReturn = -1;
                     while (!endFlag) {
@@ -443,7 +443,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
                         CNetMsgHandler* pump =
                             pDPlay->GetNetMsgHandler();
                         if (pump) {
-                            pump->CheckHandleNet(1, NULL);
+                            pump->CheckHandleNet(true, NULL);
                             if (pump->GetAbortPopupMsg())
                                 break;
                         }
@@ -515,7 +515,7 @@ VA(0x00602c50, 0x63)
 DC_ADDRESS(0x19b428, 0x66)
 MAC_ADDRESS(0x20e03c, 0xb4)
 DC_LOC(1007, 33)
-void heroWindowManager::FadeScreen(int inOut, int speed, unsigned char expect_fadein)
+void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein)
 {
     if (inOut == 1) {
         if (expect_fadein)
@@ -855,7 +855,7 @@ DC_ADDRESS(0x19be28, 0x394)
 DC_LOC(1545, 154)
 void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                                  const Bitmap816* src_bmp, int dx, int dy,
-                                 unsigned char tblit, int nframes, int period)
+                                 bool tblit, int nframes, int period)
 {
     if (dx < 0) {
         sx -= dx;
@@ -965,7 +965,7 @@ VA(0x006030e0, 0x1F9)
 DC_ADDRESS(0x19c1bc, 0x1fa)
 MAC_ADDRESS(0x20e634, 0x444) // MAC_ABSTRACTION_FROM(tokens1:a24615a82ad2,6.7766): restore bitmap Grab/Draw wrappers; Mac 0x20e6a8/0x20e7b8 and 0x20e8c8/0x20ea54 expand them in its separate fade paths.
 DC_LOC(1707, 150)
-void heroWindowManager::FadeToBlack(int speed, unsigned char expect_fadein)
+void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
 {
     const unsigned int redMask2 = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
     const unsigned int greenMask2 = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;

@@ -110,7 +110,7 @@ public:
     // a body.
     void ExpungeWidgets();
     void RemoveAndDeleteWidget(int inID);
-    void EnableAllWidgets(unsigned char enable);
+    void EnableAllWidgets(bool enable);
     widget* GetWidget(int id);
     void SetFocus(int id);
     // Dreamcast declares GetFocus here and never calls it; no native image has
@@ -124,14 +124,14 @@ protected:
 
 private:
     int SaveBackground();
-    void RestoreBackground(unsigned char update);
+    void RestoreBackground(bool update);
 
 public:
     void sleepAllWidgets(unsigned char sleep);
 
     virtual ~heroWindow();
     virtual int Open(int newPriority, bool update);
-    virtual void Close(unsigned char update);         // slot 2, retail 0x5fec60
+    virtual void Close(bool update);         // slot 2, retail 0x5fec60
     virtual int handle_message(message& msg);         // slot 3, folded onto 0x4ec560
     virtual void handle_widget_hover(widget* current);      // slot 4, folded onto 0x485d80
     virtual void DrawWindow(bool update, int iLowID, int iHighID);

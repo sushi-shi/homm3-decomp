@@ -487,7 +487,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
         gpGame->record_hide_hero(curr, curr->playerOwner, 0);
         gpGame->record_show_boat(oldBoat, curr->get_location());
-        gpGame->record_show_hero(curr, curr->playerOwner, trigger_point, 0);
+        gpGame->record_show_hero(curr, curr->playerOwner, trigger_point, false);
 
         oldBoat->mapX = curr->mapX;
         oldBoat->mapY = curr->mapY;
@@ -522,7 +522,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                 gpGame->record_hide_boat(gpGame->GetBoat(destCell->extraInfo),
                                        1, curr->id);
                 gpGame->record_show_hero(curr, curr->playerOwner,
-                                       trigger_point, 1);
+                                       trigger_point, true);
                 becameBoat = 1;
                 if (gbRemoteOn && bIsRemoteMove) {
                     curr->restore_cell();

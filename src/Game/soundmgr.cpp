@@ -78,7 +78,7 @@ void soundManager::SetMusicVolume()
             sprintf(tempName, DATA_COMPGEN(0x0066fedc, combatMusicFormat,
                                         "combat%02d"),
                     SRandom(1, 4));
-            gpSoundManager->StartMP3(tempName, 0, 1);
+            gpSoundManager->StartMP3(tempName, 0, true);
         } else {
             int musicFileId = giTerrainToMusicTrack[gpAdvManager->lastTerrain];
             SwitchAmbientMusic(musicFileId);
@@ -513,7 +513,7 @@ DC_LOC(751, 6)
 void soundManager::SwitchAmbientMusic(int newMusicFileId)
 {
     if (newMusicFileId >= 2 && newMusicFileId <= 10)
-        StartMP3(ambientFile[newMusicFileId - 2], 0, 0);
+        StartMP3(ambientFile[newMusicFileId - 2], 0, false);
 }
 
 VA(0x0059a210, 0x1DB)
@@ -840,7 +840,7 @@ VA(0x0059acb0, 0x355)
 DC_ADDRESS(0x14b924, 0x50)
 MAC_ADDRESS(0x21938c, 0x344)
 DC_LOC(1343, 68)
-void soundManager::StartMP3(const char* filename, int loopCount, unsigned char bStopSamples)
+void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSamples)
 {
     if (gbNoSound)
         return;

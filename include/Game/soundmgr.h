@@ -147,7 +147,7 @@ public:
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     int MusicPlaying();
-    void StartMP3(const char* filename, int loopCount, unsigned char bStopSamples);
+    void StartMP3(const char* filename, int loopCount, bool bStopSamples);
     void StopMP3();
     void ResumeStream();          // 0x59ac00
     void resumeSamples();         // 0x599b90, name provisional

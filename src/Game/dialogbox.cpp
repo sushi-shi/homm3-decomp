@@ -49,7 +49,7 @@ VA(0x0048ff00, 0x833)
 DC_ADDRESS(0x08185c, 0x52e)
 MAC_ADDRESS(0x0a166c, 0xa48)
 DC_LOC(52, 78)
-unsigned char TDialogBox::Setup(int winX, int winY,
+bool TDialogBox::Setup(int winX, int winY,
                                 int winWidth, int winHeight)
 {
     x = winX;
@@ -146,7 +146,7 @@ unsigned char TDialogBox::Setup(int winX, int winY,
             MemError();
     }
 
-    return 1;
+    return true;
 }
 
 VA_COMPGEN(0x00490740, 0x21, SCALAR_DELETING_DTOR, CTextDialog)
@@ -176,7 +176,7 @@ VA(0x00490820, 0x26B)
 DC_ADDRESS(0x081e38, 0xc8)
 MAC_ADDRESS(0x0a20f4, 0x17c)
 DC_LOC(151, 21)
-unsigned char CTextDialog::Setup(const char* cText, font* pFont)
+bool CTextDialog::Setup(const char* cText, font* pFont)
 {
     int winX;
     int winY;
@@ -196,7 +196,7 @@ unsigned char CTextDialog::Setup(const char* cText, font* pFont)
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(pTextWidget);
     AddWidget(pTextWidget, -1);
-    return 1;
+    return true;
 }
 
 VA(0x00490a90, 0x8C)

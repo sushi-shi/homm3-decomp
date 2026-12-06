@@ -28,25 +28,25 @@
 
 class CTextEntrySave : public Bitmap16Bit {
 private:
-    unsigned char m_saved;  // Original project spelling: bSaved; retail +0x38.
+    bool m_saved;  // Original project spelling: bSaved; retail +0x38.
 
 public:
     // ()
     DC_ADDRESS(0x16370c, 0x44)
     DC_LOC(38, 4)
-    CTextEntrySave(int w, int h) : Bitmap16Bit(w, h) { m_saved = 0; }
+    CTextEntrySave(int w, int h) : Bitmap16Bit(w, h) { m_saved = false; }
 
     DC_ADDRESS(0x163750, 0x2c)
     DC_LOC(44, 4)
     void Save(int x, int y)
     {
-        m_saved = 1;
+        m_saved = true;
         Grab(gpWindowManager->screenBitmap, x, y);
     }
 
     DC_ADDRESS(0x16377c, 0xa)
     DC_LOC(50, 2)
-    unsigned char IsSaved() { return m_saved; }
+    bool IsSaved() { return m_saved; }
 };
 
 DC_ADDRESS(0x16298c, 0x5c)
@@ -554,7 +554,7 @@ VA(0x005bbac0, 0x82)
 DC_ADDRESS(0x16367c, 0x90)
 MAC_ADDRESS(0x1b08a0, 0x8c)
 DC_LOC(666, 20)
-void textEntryWidget::SetAutoDraw(unsigned char b)
+void textEntryWidget::SetAutoDraw(bool b)
 {
     autoDraw = b;
     if (b && !textBack && !saveBack)

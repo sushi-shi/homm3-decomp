@@ -113,7 +113,7 @@ DC_LOC(105, 5)
 void TGameTypeWindow::DoModal()
 {
     gpSoundManager->StartMP3(
-        DATA_COMPGEN(0x00660e08, gameTypeMainMenuMusic, "MainMenu"), 0, 1);
+        DATA_COMPGEN(0x00660e08, gameTypeMainMenuMusic, "MainMenu"), 0, true);
     gpWindowManager->DoDialog(this, GameTypeWindowHandler, 0);
 }
 

@@ -32,7 +32,7 @@ DATA(0x00699660) static TMainMenu* mainMenu;
 // Set after the one-time missing-CD notice has been shown. The constructor
 // uses it only as the persistent suppression latch; the disk-space check has
 // its own static local in MainMenuHandler.
-DATA(0x00699674) static unsigned char bShowedMessage;
+DATA(0x00699674) static bool bShowedMessage;
 // The lobby-launch timestamp: the constructor stamps it when the game was
 // started from a lobby, and MainMenuHandler starts a new game once ten
 // seconds have elapsed since then. Project spelling (was
@@ -118,7 +118,7 @@ MAC_ADDRESS(0x11cc78, 0x58)
 DC_LOC(122, 4)
 void TMainMenu::DoModal()
 {
-    gpSoundManager->StartMP3("MainMenu", 0, 1);
+    gpSoundManager->StartMP3("MainMenu", 0, true);
     gpWindowManager->DoDialog(this, MainMenuHandler, 0);
 }
 
@@ -204,13 +204,13 @@ static int MainMenuHandler(message& msg)
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 #endif
         }
-        bShowedMessage = 1;
+        bShowedMessage = true;
         mainMenu->bShowCDMessage = 0;
     }
 
     PollSound();
     if (gpWindowManager->isWaitingForFadeIn)
-        gpWindowManager->FadeScreen(0, 4, 0);
+        gpWindowManager->FadeScreen(0, 4, false);
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if ((msg.codeX == widget::WIDGET_SELECT ||

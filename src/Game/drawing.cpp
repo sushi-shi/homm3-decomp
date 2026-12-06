@@ -160,7 +160,7 @@ static std::string get_estimated_damage(const army* currentArmy,
 
     if (currentArmy->get_spell_time(eSpellBless)
         || currentArmy->get_spell_time(eSpellCurse)) {
-        low = high = currentArmy->ComputeBaseDamage(1);
+        low = high = currentArmy->ComputeBaseDamage(true);
     } else if (currentArmy->armyType == eCreatureBallista) {
         hero* controller = currentArmy->get_controller();
         low *= controller->GetPrimarySkill(ePriSkillAttack) + 1;
@@ -1018,7 +1018,7 @@ void combatManager::DrawFrame(bool update,
             DrawWallAt(251, -1);
     }
 
-    mainWindow->DrawChatText(0);
+    mainWindow->DrawChatText(false);
     if (gConfig.iCombatViewArmy)
         DrawCreatureAndHeroSubwindows();
 

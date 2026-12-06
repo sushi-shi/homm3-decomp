@@ -91,7 +91,7 @@ public:
     virtual void SetFocus(bool state);
     virtual int OnKeyPress(message* msg);
     virtual bool IgnoreKey(message* msg);
-    virtual void SetAutoDraw(unsigned char b);
+    virtual void SetAutoDraw(bool b);
 
 protected:
     unsigned char autoDraw;  // 0x6e, gates SetFocus's redraw

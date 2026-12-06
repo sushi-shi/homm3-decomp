@@ -259,7 +259,7 @@ int slider::Main(message& msg)
             || clickY >= y + height)
             return 0;
 
-        Select(&msg, 0);
+        Select(&msg, false);
         for (;;) {
             if (msg.id == MESSAGE_LEFT_BUTTON_UP
                 || msg.id == MESSAGE_RIGHT_BUTTON_UP)
@@ -279,7 +279,7 @@ int slider::Main(message& msg)
                     if (clickX >= x + knob_start
                         && clickX < x + width - knob_start
                         && clickY >= y && clickY < y + height)
-                        Select(&msg, 1);
+                        Select(&msg, true);
                 } else {
                     int distance = x - clickX;
                     if (distance < 40 && distance > 0)
@@ -290,7 +290,7 @@ int slider::Main(message& msg)
                     if (clickX >= x && clickY >= y + knob_start
                         && clickX < x + width
                         && clickY < y + height - knob_start)
-                        Select(&msg, 1);
+                        Select(&msg, true);
                 }
             }
             Process1WindowsMessage();
@@ -355,7 +355,7 @@ VA(0x00596980, 0x167)
 DC_ADDRESS(0x14a380, 0x188)
 MAC_ADDRESS(0x189f24, 0x264)
 DC_LOC(477, 64)
-int slider::Select(message* msg, unsigned char dragging)
+int slider::Select(message* msg, bool dragging)
 {
     status |= WIDGET_SELECTED;
 
@@ -635,7 +635,7 @@ VA(0x00597140, 0x45)
 DC_ADDRESS(0x14abb0, 0x4c)
 MAC_ADDRESS(0x18ab44, 0x74)
 DC_LOC(761, 12)
-void slider::enable(unsigned char arg)
+void slider::enable(bool arg)
 {
     if (arg) {
         send_message(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);

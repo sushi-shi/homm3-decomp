@@ -42,7 +42,7 @@ DC_ADDRESS(0x054408, 0x36)
 MAC_ADDRESS(0x05e32c, 0x20)
 DC_LOC(67, 4)
 void border::initialize(int x, int y, int w, int h, int id, int style,
-                        unsigned char focusable)
+                        bool focusable)
 {
     widget::initialize(x, y, w, h, id, style);
 }

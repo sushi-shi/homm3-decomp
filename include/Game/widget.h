@@ -156,7 +156,7 @@ public:
     virtual int GetRealWidth() const { return width; }  // slot 6
     virtual void process_hover();  // slot 7
     virtual void Dim() const;  // slot 8
-    virtual void enable(unsigned char arg);  // slot 9
+    virtual void enable(bool arg);  // slot 9
 
     // Inlined in the bottom-view updates.
     DC_ADDRESS(0x056e20, 0x1c)

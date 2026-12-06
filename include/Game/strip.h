@@ -65,7 +65,7 @@ public:
 
     strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
           long new_owner, hero* new_hero, armyGroup* groupToDraw, int firstId,
-          unsigned char update, heroWindow* inWin);
+          bool update, heroWindow* inWin);
     // Defined out of line in strip.cpp, keeping its body hidden from callers.
     // Retail's `delete strip` calls a real out-of-line body before
     // operator delete: townManager::UnloadTown 0x5c70b0 and ::SwapHeroes
@@ -78,7 +78,7 @@ public:
     // body that frees a strip.
     ~strip();
     void Draw(TCreatureType divide_creature);
-    void DrawIcons(unsigned char update, TCreatureType divide_creature);
+    void DrawIcons(bool update, TCreatureType divide_creature);
 
 protected:
     void DrawNumber(int i);

@@ -119,7 +119,7 @@ VA(0x005fec60, 0x49)
 DC_ADDRESS(0x1972e0, 0x3c)
 MAC_ADDRESS(0x20b158, 0x78)
 DC_LOC(165, 24)
-void heroWindow::Close(unsigned char update)
+void heroWindow::Close(bool update)
 {
     if ((type & SAVEBACK) && (status & VISIBLE))
         RestoreBackground(update);
@@ -378,7 +378,7 @@ VA(0x005ff1c0, 0x7E)
 DC_ADDRESS(0x1977dc, 0x98)
 MAC_ADDRESS(0x20b790, 0xe0)
 DC_LOC(664, 32)
-void heroWindow::RestoreBackground(unsigned char update)
+void heroWindow::RestoreBackground(bool update)
 {
     if (!background)
         return;
@@ -516,7 +516,7 @@ widget* heroWindow::findWidgetPtr(int mx, int my) const
 
 DC_ADDRESS(0x197bdc, 0x2a)
 DC_LOC(893, 8)
-void heroWindow::EnableAllWidgets(unsigned char enable)
+void heroWindow::EnableAllWidgets(bool enable)
 {
     widget* current = headWidget;
     while (current) {

@@ -25,7 +25,7 @@ public:
 
     int beginID;
     int endID;
-    virtual unsigned char Setup(int winX, int winY,
+    virtual bool Setup(int winX, int winY,
                                 int winWidth, int winHeight);
 };
 SIZE(TDialogBox, 0x54);
@@ -36,7 +36,7 @@ public:
     CTextDialog(unsigned winType);
 
     int ExitDialog(message& msg);
-    virtual unsigned char Setup(const char* cText, font* pFont);
+    virtual bool Setup(const char* cText, font* pFont);
     virtual void UpdateText(const char* cNewText);
 
 protected:

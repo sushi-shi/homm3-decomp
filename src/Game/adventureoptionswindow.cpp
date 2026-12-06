@@ -92,14 +92,14 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
 
     if (gpGame->GetCurrHeroId() == -1) {
         widget* dig = GetWidget(DIG_ID);
-        dig->enable(0);
+        dig->enable(false);
     }
 
     if (!gpCurPlayer->IsLocalHuman()) {
         widget* turn = GetWidget(REPLAY_ID);
-        turn->enable(0);
+        turn->enable(false);
         widget* dig = GetWidget(DIG_ID);
-        dig->enable(0);
+        dig->enable(false);
     }
 }
 
