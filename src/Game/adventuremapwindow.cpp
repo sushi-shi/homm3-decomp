@@ -1242,6 +1242,7 @@ void TAdventureMapWindow::DrawChatText(bool update)
             ChatTextWidget->width, ChatTextWidget->height);
 }
 
+// Original: TAdvMenu::SetAdvWinButtonPalette.
 // Complete owns these menu buttons directly in TAdventureMapWindow; its
 // update_buttons body inlines GetWidget and the button palette call. Mac
 // receives id and player and loads the window through gpAdvManager; no

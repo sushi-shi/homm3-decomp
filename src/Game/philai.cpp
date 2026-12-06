@@ -2761,6 +2761,7 @@ TPrimarySkill AI_ChooseMagicSkill(hero* current_hero)
         ? ePriSkillKnowledge : ePriSkillPower;
 }
 
+// Original: MoraleIncreaseValue.
 // DC MoraleIncreaseValue(const hero*, int), philai.cpp:2692, becomes this
 // hero member.
 VA(0x00527cf0, 0x89)
@@ -2778,6 +2779,7 @@ int hero::MoraleIncreaseValue(int value)
     return static_cast<int>(value_added);
 }
 
+// Original: LuckIncreaseValue.
 // DC LuckIncreaseValue(const hero*, int), philai.cpp:2728, becomes this hero
 // member.
 VA(0x00527d80, 0x90)

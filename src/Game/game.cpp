@@ -3917,6 +3917,7 @@ bool game::NewMap(const char* mapPath, const char* mapName,
     }
 }
 
+// Original: SetupFirstPlayer.
 // Complete makes this a game member.
 VA(0x004c0630, 0xB1)
 DC_ADDRESS(0x0ab8d0, 0x9a)

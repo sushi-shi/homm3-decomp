@@ -969,6 +969,7 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
 
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
+// Original: UpdateFlaggableIcon.
 VA(0x0051e670, 0x14D)
 DC_ADDRESS(0x106d18, 0x7e)
 MAC_ADDRESS(0x136128, 0x188)
@@ -1005,6 +1006,7 @@ void TOverviewWindow::UpdateFlaggableIcon(int i)
 // through the global overview-window pointer.
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
+// Original: UpdateFlaggableIcons.
 VA(0x0051e7c0, 0x2A)
 DC_ADDRESS(0x106d98, 0x32)
 MAC_ADDRESS(0x1362b0, 0x74)  // called by WindowHandler and DoFlaggableButtons
@@ -1018,6 +1020,7 @@ void TOverviewWindow::UpdateFlaggableIcons()
 
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
+// Original: DoFlaggableButtons.
 VA(0x0051e7f0, 0xE0)
 DC_ADDRESS(0x106dcc, 0xc2)
 MAC_ADDRESS(0x136324, 0xc0)
