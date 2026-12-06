@@ -164,3 +164,48 @@ dreamcast:TResourceDisplay::Clear::slot_order	data	not restored	Dreamcast's Clea
 dreamcast:NewfullMap::readShipyardData::legal_cells	data	represented	Complete moved the boat-cell search out of readShipyardData; NewfullMap::initializeShipyardBoatPositions (0x500de0) owns legal_cells (0x67faa8).
 dreamcast:combatManager::CastSpell::bolt_files	data	represented	Complete's combatManager::animateMagicArrow (0x59fde0, Mac 0x1904c8) owns bolt_files (0x6421ec) and angles (0x642200).
 dreamcast:type_AI_spellcaster::get_hypnotize_value::durations	data	represented	Kept as a file static of src/Game/ai_tactical.cpp (0x660858): clang, the claim tooling's typer, cannot read that unit, and as a local static the lexical join loses the retail label (tested 2026-12-06).
+dreamcast:AnimHeaderStruct	class	represented	smackmgr.h's VideoHeaderStruct, with Dreamcast's member spellings (filename, offset); the Dreamcast tag changes VC6 output in LoadAnimHeaders, DeleteAnimHeaders and openSmackerTrack.
+dreamcast:AnimHeaderStruct::filename	member	represented	VideoHeaderStruct::filename (see AnimHeaderStruct).
+dreamcast:AnimHeaderStruct::offset	member	represented	VideoHeaderStruct::offset (see AnimHeaderStruct).
+dreamcast:TArtifactAllowedInSlotPred	class	not restored	A binary_function<TArtifact, TArtifactSlot, bool> wrapper of artifactAllowedInSlot. No image instantiates it (no Dreamcast operator() body, no Loki or retail binder2nd); restoring it would add <functional> to artifact.h's units.
+dreamcast:CSprite::DrawRiver	method	not restored	Declared in Dreamcast's CSprite.h with no body in any image; advManager::DrawRiver draws through CSprite::DrawTile.
+dreamcast:CSprite::DrawRoad	method	not restored	See CSprite::DrawRiver; advManager::DrawRoad draws through CSprite::DrawTile.
+dreamcast:Bitmap16Bit::ddsd	member	platform	WinCE DirectDraw surface descriptor of the Dreamcast bitmap (beside Bitmap16Bit::ddsurf).
+dreamcast:CSpriteFrame::ddsd	member	platform	WinCE DirectDraw surface descriptor of the Dreamcast sprite frame (beside CSpriteFrame::ddsurf).
+dreamcast:CSprite::SpecialCacheFlag	member	not restored	Dreamcast sprite-cache flag; Complete's CSprite drops it and Sp_loaded and hoists s ahead of p (include/ResourceManager/csprite.h).
+dreamcast:CSprite::Sp_loaded	member	not restored	Dreamcast's heap-allocated loaded flag behind SpriteDataReload; Complete has no cache guard (src/ResourceManager/csprite.cpp).
+dreamcast:HDC__::unused	member	platform	windows.h STRICT handle record.
+dreamcast:HINSTANCE__::unused	member	platform	windows.h STRICT handle record.
+dreamcast:HWND__::unused	member	platform	windows.h STRICT handle record.
+dreamcast:LODFile::hFile	member	platform	WinCE file mapping opened by set_filemap (+0x188); Complete's LODFile ends at +0x18c and uses stdio (src/ResourceManager/lodfile.cpp).
+dreamcast:LODFile::hFileMap	member	platform	See LODFile::hFile.
+dreamcast:LODFile::pFileMem	member	platform	See LODFile::hFile.
+dreamcast:SCampaign::score	member	represented	Dreamcast's fixed short score[8][32]; Complete keeps a score per scenario in CampaignScenarioInfo::m_score (include/Game/customcampaign.h).
+dreamcast:SCampaign::map_traits	member	not restored	Dreamcast's fixed TCustomCampaignTraits table at SCampaign+1408; Complete's campaign record has no such table (include/Game/customcampaign.h).
+dreamcast:SavedGameHeader::padding	member	not restored	Dreamcast's 32-byte reserve at +0xc; Complete stores m_gameVersion there and the map header at +0x10.
+dreamcast:TCreatureStack::Creature	member	represented	No game unit uses the Dreamcast record; the editors' TCreatureStack (include/Editor/Army.h) carries Loki's spellings.
+dreamcast:TCreatureStack::numTroops	member	represented	See TCreatureStack::Creature.
+dreamcast:TGameTypeWindow::EOtherWidgetIDs	enum	not restored	BACKGROUND_ID..ROLLOVER_ID (200..203); Complete's game-type window builds no background, title, version or rollover widget.
+dreamcast:THeroTraits::attributes	member	not restored	Dreamcast's unsigned attributes word at +0x38; Complete holds the per-edition availability bytes and m_special there (include/Game/herotraits.h).
+dreamcast:THighScoreWindow::m_h_index	member	not restored	Retail drops the dword between the icon arrays and bIsStandard (include/Game/hiscore.h).
+dreamcast:TSeerHut::QuestCompleted	member	not restored	Complete's 0x13-byte TSeerHut keeps NameIndex and CompletedByPlayer after TSeerData; the quest object owns completion (include/Game/seerhut.h).
+dreamcast:TSeerHut::playerInfo	member	not restored	See TSeerHut::QuestCompleted.
+dreamcast:TSeerHut::Type	member	not restored	See TSeerHut::QuestCompleted.
+dreamcast:TSingleSelectionWindow::human	member	not restored	Dreamcast's per-seat widget pointers at +0x64..+0x98 (human, text, handicap, flag, face, bonus); Complete's layout has the icon sprites there and finds seat widgets by id.
+dreamcast:TSingleSelectionWindow::text	member	not restored	See TSingleSelectionWindow::human.
+dreamcast:TSingleSelectionWindow::handicap	member	not restored	See TSingleSelectionWindow::human.
+dreamcast:TSingleSelectionWindow::flag	member	not restored	See TSingleSelectionWindow::human.
+dreamcast:TSingleSelectionWindow::face	member	not restored	See TSingleSelectionWindow::human.
+dreamcast:TSingleSelectionWindow::bonus	member	not restored	See TSingleSelectionWindow::human.
+dreamcast:TSpellbookWindow::OnMagicPlains	member	represented	Complete widens the flag to the terrain kind, m_magicTerrain (+0x6c, include/Game/spellbookwindow.h).
+dreamcast:combatManager::OnMagicPlains	member	represented	Complete's terrain-kind int m_magicTerrain (+0x53c0); see combatManager::OnCursedGround.
+dreamcast:combatManager::CombatAreaLimits_Visible	member	not restored	No independently identified Complete storage; heroWindowManager owns ScreenLimits (include/Game/cmbtmgr.h).
+dreamcast:combatManager::selectorOn	member	represented	Complete keeps one army* there, m_selectorArmy (+0x132c8, include/Game/cmbtmgr.h).
+dreamcast:combatManager::selectorIndex	member	represented	See combatManager::selectorOn.
+dreamcast:combatManager::TObstacleInfo::backgroundMask	member	represented	Complete splits the dword into m_terrainMask and m_specialTerrainMask (include/Game/cmbtmgr.h).
+dreamcast:advManager::baseManager	member	not restored	A field-list nested-type entry naming the base class; no separate source declaration.
+dreamcast:heroWindowManager::lastHoverAK	member	not restored	Retail drops the second hover int: screenBitmap sits at +0x40 (include/Game/winmgr.h).
+dreamcast:inputManager::lastHoverAK	member	not restored	Inside inputManager's Dreamcast-only tail (see inputManager::possibleWidgetID).
+dreamcast:townManager::lastHoverAK	member	not restored	Retail drops it with townMenu; lastHover/lastQualifier follow at +0x194 (include/Game/townmgr.h).
+dreamcast:townManager::townMenu	member	platform	Dreamcast controller town menu (TTownMenu); retail drops the pointer (include/Game/townmgr.h).
+dreamcast:internal_state::__unnamed	class	platform	zlib 1.1.3 inflate internal_state's sub-state unions; vendor/zlib-1.1.3 is kept pristine.
