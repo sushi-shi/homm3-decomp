@@ -3044,6 +3044,17 @@ inline void SCampaign::readAssignedHeroes(TAbstractFile* infile, int count)
 // expansion (96.18% -> 99.00%) while retaining the canonical pool accessors.
 // The record boundary and name are inferred; neither build retains a separate
 // reader body. Reading the count inside that helper leaves a Windows call.
+// 2026-12-06: at the hero load retail reloads the bound pool reference,
+// takes its first element in EAX and adds it to a copy of the scaled index
+// (0x48acc3..0x48acd7): mov ecx, edi / mov eax, [edx+4] / add ecx, eax,
+// where this compile loads the first element into ECX and adds the index.
+// One object (99.02): begin() + inner, begin()[inner], inner + begin(), a
+// named hero pointer, reference or iterator, &front(). The accessor written
+// again at the load, getCrossoverHeroes(pool)[inner], scores 99.55 because
+// its extra scratch register lines up the artifact loop behind it, but it
+// re-indexes the outer vector where retail reads the saved reference; not
+// kept. at() 95.82, an iterator loop 96.70, the accessor at any artifact
+// use 96.65..99.12.
 VA(0x0048a310, 0xB1E)
 MAC_ADDRESS(0x098ec8, 0x6d4)  // SavedGameHeader::Load caller + member/helper graph
 void SCampaign::load(TAbstractFile* infile, int saveVersion)
