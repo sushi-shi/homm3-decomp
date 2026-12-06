@@ -435,7 +435,7 @@ VA(0x00471b50, 0x1B)
 DC_ADDRESS(0x069244, 0x24)
 MAC_ADDRESS(0x07fbb8, 0x44)
 DC_LOC(379, 5)
-void TCombatResultsWindow::Close(unsigned char update)
+void TCombatResultsWindow::Close(bool update)
 {
     VideoClose();
     heroWindow::Close(update);

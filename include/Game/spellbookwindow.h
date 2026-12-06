@@ -111,7 +111,7 @@ public:
                      TSpellContext context, int magicTerrain);
     virtual ~TSpellbookWindow();
     virtual int Open(int newPriority, bool update);
-    virtual void Close(unsigned char update);
+    virtual void Close(bool update);
 
     DC_ADDRESS(0x14d32c, 0x10)
     DC_LOC(222, 4)

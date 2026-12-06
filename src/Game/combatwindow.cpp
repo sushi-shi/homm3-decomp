@@ -59,7 +59,7 @@ void CheckCombatCheatCode(std::string& chatString)
         currentHero->mana = 999;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             // DC line82 constructs the artifact in the GiveArtifact call.
-            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), 1, 1);
+            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), 1, true);
         }
         for (int spell = 0; spell < kNumSpells; spell++) {
             currentHero->AddSpell(spell);
@@ -95,7 +95,7 @@ VA(0x004721d0, 0x42A)
 DC_ADDRESS(0x069850, 0x2dc)
 MAC_ADDRESS(0x08008c, 0x52c)
 DC_LOC(221, 58)
-TCombatWindow::TCombatWindow(unsigned char do_placement)
+TCombatWindow::TCombatWindow(bool do_placement)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                  BACKDROP)
 {
@@ -162,7 +162,7 @@ int CCombatChatEdit::OnKeyPress(message* msg)
         return CChatEdit::OnKeyPress(msg);
 
     if (GetCharPressed(msg) == KEYCODE_TAB) {
-        g_combatWindow->OnChatActivate(1);
+        g_combatWindow->OnChatActivate(true);
         activated = 1;
         SetFocus(true);
         parentWindow->SetFocus(id);
@@ -190,7 +190,7 @@ void CCombatChatEdit::SendChat(const char* sChat, int toWho)
     parentWindow->SetFocus(-1);
     SetFocus(false);
 
-    g_combatWindow->OnChatActivate(0);
+    g_combatWindow->OnChatActivate(false);
 }
 
 VA(0x004727f0, 0x5E)
@@ -204,7 +204,7 @@ int CCombatChatEdit::OnEscape(message msg)
     SetFocus(false);
     Draw();
 
-    g_combatWindow->OnChatActivate(0);
+    g_combatWindow->OnChatActivate(false);
     return 1;
 }
 
@@ -231,7 +231,7 @@ VA(0x004728d0, 0x2A)
 DC_ADDRESS(0x069b2c, 0x40)
 MAC_ADDRESS(0x08063c, 0x6c)
 DC_LOC(281, 9)
-void TCombatWindow::Close(unsigned char update)
+void TCombatWindow::Close(bool update)
 {
     if (m_controlSubWindow) {
         delete m_controlSubWindow;
@@ -498,7 +498,7 @@ VA(0x00473290, 0x52)
 DC_ADDRESS(0x06a264, 0x5c)
 MAC_ADDRESS(0x081208, 0x8c)
 DC_LOC(603, 10)
-void TCombatWindow::DrawChatText(unsigned char update)
+void TCombatWindow::DrawChatText(bool update)
 {
     if (m_chatWidget) {
         chatMan.UpdateWidget(m_chatWidget, true, 20);
@@ -514,7 +514,7 @@ void TCombatWindow::DrawChatText(unsigned char update)
 DC_ADDRESS(0x06a2c0, 0x50)
 MAC_ADDRESS(0x081294, 0x84)
 DC_LOC(615, 11)
-void TCombatWindow::DrawChatEdit(unsigned char update)
+void TCombatWindow::DrawChatEdit(bool update)
 {
     if (m_chatEdit && m_chatEdit->focus) {
         m_chatEdit->Draw();
@@ -540,7 +540,7 @@ void TCombatWindow::DrawWindow(bool update, int low, int high)
 DC_ADDRESS(0x06a310, 0xb0)
 MAC_ADDRESS(0x081318, 0x98)
 DC_LOC(633, 17)
-void TCombatWindow::OnChatActivate(unsigned char active)
+void TCombatWindow::OnChatActivate(bool active)
 {
     if (!active) {
         if (m_controlSubWindow) {

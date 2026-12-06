@@ -846,7 +846,7 @@ public:
     hero* get_owner() const;
     hero* get_controller() const;
     inline double get_defense_damage_modifier(
-        unsigned char ranged_attack) const;
+        bool ranged_attack) const;
     long get_defense_modifier() const;
     long get_clockwise(long direction) const;
     long get_counter_clockwise(long direction) const;
@@ -872,8 +872,8 @@ public:
     void new_turn();
     void set_AI_expected_damage(long arg);
     int FindPath(int fpTargetCellIndex, int maxMoves,
-                 unsigned char bMoveUnlimited,
-                 unsigned char bLiteralTarget);
+                 bool bMoveUnlimited,
+                 bool bLiteralTarget);
     void set_retaliation_count();
     int ValidAttack(int currIndex, int direction, int criteria,
                     int iLiteralIndex, int* testCellIndex) const;
@@ -884,7 +884,7 @@ public:
     inline long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
                             bool bIsShot);
     int Damage(int damage);
-    int ComputeBaseDamage(unsigned char simulate_only) const;
+    int ComputeBaseDamage(bool simulate_only) const;
     int ComputeAttackerDamageBonuses(int base_damage,
                                      bool is_shooting,
                                      army* defender,
@@ -937,7 +937,7 @@ public:
                                    long enemy_hex) const;
     long get_spell_time(int spell) const;
     TSkillMastery get_spell_level(int spell) const;
-    bool set_inside_area_effect(unsigned char arg);
+    bool set_inside_area_effect(bool arg);
     void play_sample(TSampleID id);
     void stop_sample(TSampleID id);
     void WaitSample(TSampleID which);
@@ -951,12 +951,12 @@ public:
     void SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                  const town* ownerTown, const hero* otherHero,
                  const armyGroup* otherGroup, int magicTerrain);
-    int GetLuck(unsigned char apply_limits) const;
+    int GetLuck(bool apply_limits) const;
     void SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                    const town* ownerTown, const hero* otherHero,
                    const armyGroup* otherGroup, int magicTerrain,
                    unsigned char groupAlignments);
-    int GetMorale(unsigned char apply_limits) const;
+    int GetMorale(bool apply_limits) const;
     int GetSpeed() const;
 
     int getMagicMirrorChance() const;
@@ -1036,14 +1036,14 @@ inline bool army::can_cast_resurrect() const
 
 DC_ADDRESS(0x0429c0, 0x34)
 DC_LOC(724, 2)
-inline int army::GetMorale(unsigned char apply_limits) const
+inline int army::GetMorale(bool apply_limits) const
     {
         return apply_limits ? limit(-3, iMorale, 3) : iMorale;
     }
 
 DC_ADDRESS(0x0429f4, 0x34)
 DC_LOC(730, 2)
-inline int army::GetLuck(unsigned char apply_limits) const
+inline int army::GetLuck(bool apply_limits) const
     {
         return apply_limits ? limit(-3, iLuck, 3) : iLuck;
     }

@@ -1147,7 +1147,7 @@ void combatManager::ResetRound()
     TurnOffHighlighter(true);
 
     any_action_taken = 0;
-    in_second_phase = 0;
+    in_second_phase = false;
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = 0;
     CastleAttackDone = 0;
@@ -1252,9 +1252,9 @@ int combatManager::CheckWin(message* msg)
     }
 
     if (SideRetreated[0] || SideRetreated[1])
-        gbRetreatWin = 1;
+        gbRetreatWin = true;
     if (SideSurrendered[0] || SideSurrendered[1])
-        gbSurrenderWin = 1;
+        gbSurrenderWin = true;
 
     DoVictory(winner);
     msg->id = MESSAGE_EXECUTIVE;
@@ -1748,7 +1748,7 @@ void combatManager::DoVictory(int winningGroup)
     // profits from killing something tougher than a skeleton.
     SkeletonsCreated = 0;
     if (winningGroup != -1 && Heroes[winningGroup]) {
-        float necromancyFactor = Heroes[winningGroup]->GetNecromancyFactor(1);
+        float necromancyFactor = Heroes[winningGroup]->GetNecromancyFactor(true);
         if (necromancyFactor > 0.0f) {
             skeleton_type =
                 Heroes[winningGroup]->getNecromancyCreature();
@@ -1846,7 +1846,7 @@ void combatManager::DoVictory(int winningGroup)
                 Heroes[0], Heroes[1], winningGroup, winningGroup,
                 combatTown != NULL, experience);
             gpSoundManager->StartMP3(
-                combatMusicFile[combatMusic], 1, 1);
+                combatMusicFile[combatMusic], 1, true);
             resultsWindow.DoModal();
         }
         if (Heroes[winningGroup]) {
@@ -1860,7 +1860,7 @@ void combatManager::DoVictory(int winningGroup)
             Heroes[0], Heroes[1], lastAliveSideIndex, winningGroup,
             combatTown != NULL, 0);
         gpSoundManager->StartMP3(
-            combatMusicFile[combatMusic], 1, 1);
+            combatMusicFile[combatMusic], 1, true);
         resultsWindow.DoModal();
     }
 

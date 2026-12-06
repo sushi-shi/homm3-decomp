@@ -553,7 +553,7 @@ int combatManager::Open(int newPriority)
                              "battle%02d.wav"),
                 Random(1, 8) - 1);
         sample2 = LoadPlaySample(name);
-        gpWindowManager->FadeScreen(1, 4, 1);
+        gpWindowManager->FadeScreen(1, 4, true);
     }
 
     SaveScreenPreGrid = new Bitmap16Bit(683, 472);
@@ -601,7 +601,7 @@ int combatManager::Open(int newPriority)
     }
 
     UpdateArmyLuckAndMorale();
-    in_second_phase = 0;
+    in_second_phase = false;
     if (InPlacementPhase && !IsQuickCombat()) {
         currControl = BattleTacticsAdvantage <= 0;
         if (!gpGame->IsLocalHuman(iPlayer[currControl])) {
@@ -628,14 +628,14 @@ int combatManager::Open(int newPriority)
         gpMouseManager->bNoChangePointer = 0;
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
-        gpWindowManager->FadeScreen(0, 4, 0);
+        gpWindowManager->FadeScreen(0, 4, false);
         WaitEndSample(sample2, 10000);
 
         char music[100];
         sprintf(music,
                 DATA_COMPGEN(0x0066fedc, combatMusicFormat, "combat%02d"),
                 SRandom(1, 4));
-        gpSoundManager->StartMP3(music, 0, 1);
+        gpSoundManager->StartMP3(music, 0, true);
     }
 
     glTimers[8] = GameTime::Get();
@@ -674,7 +674,7 @@ DC_LOC(842, 52)
 void combatManager::Close()
 {
     if (!IsQuickCombat())
-        gpWindowManager->FadeScreen(1, 4, 1);
+        gpWindowManager->FadeScreen(1, 4, true);
 
     giCycleType = 0;
     delete SaveScreenPreGrid;
@@ -1140,8 +1140,8 @@ void combatManager::InitNonVisualVars()
     currControl = 1;
     currArmyGroup = 1;
     currArmyIndex = 0;
-    gbRetreatWin = 0;
-    gbSurrenderWin = 0;
+    gbRetreatWin = false;
+    gbSurrenderWin = false;
     SideSurrendered[0] = 0;
     SideSurrendered[1] = 0;
     SideRetreated[0] = 0;
@@ -1510,7 +1510,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         return;
     if (!stack->numTroops)
         return;
-    if (SRandom(1, 24) > stack->GetMorale(1))
+    if (SRandom(1, 24) > stack->GetMorale(true))
         return;
     stack->sMonInfo.attributes = (stack->sMonInfo.attributes & ~creatureDone) | creatureMorale;
     if (!IsQuickCombat()) {
@@ -1534,7 +1534,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
 {
     if (group >= 0 && index >= 0) {
         army* stack = &Armies[group][index];
-        if (SRandom(1, 12) <= -stack->GetMorale(1)) {
+        if (SRandom(1, 12) <= -stack->GetMorale(true)) {
             if (IsHuman[group] || SRandom(1, 4) != 1) {
                 stack->sMonInfo.attributes |= creatureDone;
                 if (!IsQuickCombat()) {
@@ -1685,7 +1685,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
             break;
         }
         if (phase == 1) {
-            in_second_phase = 1;
+            in_second_phase = true;
             checking_for_bad_morale = false;
             for (int speed_inc = 0; speed_inc < 2; speed_inc++) {
                 for (int j = 0; j < numArmies[speed_inc]; j++)
@@ -2265,7 +2265,7 @@ void combatManager::SetupAndLoadObstacles()
                             eSpellLandMine, iSideSpellPower[1],
                             Heroes[1]->get_spell_level(eSpellLandMine,
                                                        m_magicTerrain),
-                            NULL, NULL, NULL, 0);
+                            NULL, NULL, NULL, false);
                         if (cast > damage)
                             damage = cast;
                     }
@@ -2274,10 +2274,10 @@ void combatManager::SetupAndLoadObstacles()
                         eSpellLandMine, iSideSpellPower[1],
                         Heroes[1]->get_spell_level(eSpellLandMine,
                                                    m_magicTerrain),
-                        NULL, NULL, NULL, 0);
+                        NULL, NULL, NULL, false);
                 } else {
                     damage = ComputeSpellDamage(eSpellLandMine, 3, 0,
-                                                NULL, NULL, NULL, 0);
+                                                NULL, NULL, NULL, false);
                 }
 
                 TObstacle newLandmine;
@@ -3821,7 +3821,7 @@ void combatManager::LootDeadHero(int side,
             || artifact.type == eArtifactAmmoCart
             || artifact.type == eArtifactFirstAidTent)
             continue;
-        if (!winningHero->GiveArtifact(artifact, 1, 0))
+        if (!winningHero->GiveArtifact(artifact, 1, false))
             return;
         dead->remove_artifact(slot);
         looted_artifacts.push_back(artifact);
@@ -3836,7 +3836,7 @@ void combatManager::LootDeadHero(int side,
             || artifact.type == eArtifactAmmoCart
             || artifact.type == eArtifactFirstAidTent)
             continue;
-        if (!winningHero->GiveArtifact(artifact, 1, 0))
+        if (!winningHero->GiveArtifact(artifact, 1, false))
             return;
         dead->remove_backpack_artifact(index);
         looted_artifacts.push_back(artifact);

@@ -383,7 +383,7 @@ VA(0x0059c990, 0x10)
 DC_ADDRESS(0x14c8f0, 0x12)
 MAC_ADDRESS(0x18c5b8, 0x20)
 DC_LOC(510, 9)
-void TSpellbookWindow::Close(unsigned char update)
+void TSpellbookWindow::Close(bool update)
 {
     heroWindow::Close(update);
 }

@@ -684,7 +684,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
     long damage = ModifySpellDamage(base, eSpellLandMine,
                                     Heroes[obstacle->owner],
                                     current_army->get_controller(),
-                                    current_army, 1);
+                                    current_army, true);
     int deaths = current_army->Damage(damage);
 
     damage_message(akSpellTraits[eSpellLandMine].m_name, 1, damage,
@@ -733,7 +733,7 @@ bool combatManager::check_fire_wall(long hex, army* current_army,
     long damage = ModifySpellDamage(base, eSpellFireWall,
                                     Heroes[obstacle->owner],
                                     current_army->get_controller(),
-                                    current_army, 1);
+                                    current_army, true);
     int deaths = current_army->Damage(damage);
 
     damage_message(akSpellTraits[eSpellFireWall].m_name, 1, damage,
@@ -1014,7 +1014,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         DATA(0x00642224) static const int hex_count[kNumMasteries] = { 4, 4, 6, 8 };
         const int nhexes = hex_count[mastery];
         const int damage = ComputeSpellDamage(eSpellLandMine, power,
-                                              mastery, NULL, NULL, NULL, 0);
+                                              mastery, NULL, NULL, NULL, false);
         sample* sample2b;
         if (!IsQuickCombat())
             sample2b = ResourceManager::GetSample(
@@ -1092,7 +1092,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     case eSpellFireWall: {
         const int damage = ComputeSpellDamage(eSpellFireWall, power,
-                                              mastery, NULL, NULL, NULL, 0);
+                                              mastery, NULL, NULL, NULL, false);
         const int nHexes = (mastery >= eMasteryAdvanced) + 2;
         int hex = targetIndex;
         for (int i = 0; i < nHexes; ++i) {
@@ -1130,7 +1130,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         animateMagicArrow(castX, castY, target);
         int damage = ComputeSpellDamage(eSpellMagicArrow, power,
                                         mastery, castingHero, otherHero,
-                                        target, 1);
+                                        target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = 1;
         PowEffect(traits->m_effect, 1);
@@ -1148,7 +1148,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
         int damage = ComputeSpellDamage(eSpellIceBolt, power,
                                         mastery, castingHero, otherHero,
-                                        target, 1);
+                                        target, true);
         int deaths = target->Damage(damage);
         SAMPLE2 iceraySample;
         if (!IsQuickCombat()) {
@@ -1180,7 +1180,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         SpellEffect(eSpellEffectLightning_Bolt, target, 10, false);
         int damage = ComputeSpellDamage(spellId, power,
                                         mastery, castingHero, otherHero,
-                                        target, 1);
+                                        target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = 1;
         PowEffect(traits->m_effect, 1);
@@ -1192,7 +1192,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellImplosion: {
         int damage = ComputeSpellDamage(eSpellImplosion, power,
                                         mastery, castingHero, otherHero,
-                                        target, 1);
+                                        target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = 1;
         PowEffect(traits->m_effect, 1);
@@ -1239,7 +1239,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                     damage = ComputeSpellDamage(
                         eSpellDeathRipple, power, mastery,
                         castingHero, targetArmy->get_controller(),
-                        targetArmy, 0);
+                        targetArmy, false);
                     targetArmy->Damage(damage);
                     if (bAnyEffects)
                         multiple_victims = 1;
@@ -1253,7 +1253,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             } else {
                 const int damage = ComputeSpellDamage(
                     eSpellDeathRipple, power, mastery,
-                    castingHero, NULL, NULL, 0);
+                    castingHero, NULL, NULL, false);
                 sprintf(gText, GameText->GetText(GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT), damage);
             }
             mainWindow->combat_message(gText, true, false);
@@ -1280,7 +1280,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                     damage = ComputeSpellDamage(
                         eSpellDestroyUndead, power, mastery,
                         castingHero, targetArmy->get_controller(),
-                        targetArmy, 0);
+                        targetArmy, false);
                     targetArmy->Damage(damage);
                     if (bAnyEffects)
                         multiple_victims = 1;
@@ -1297,7 +1297,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             } else {
                 const int damage = ComputeSpellDamage(
                     eSpellDestroyUndead, power, mastery,
-                    castingHero, NULL, NULL, 0);
+                    castingHero, NULL, NULL, false);
                 sprintf(gText, GameText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,
                         damage);
             }
@@ -2037,7 +2037,7 @@ static void clear_area_highlights()
         for (int i = 0; i < gpCombatManager->numArmies[side];
              i++, thisArmy++) {
             if (!thisArmy->Is(creatureImmobilized))
-                thisArmy->set_inside_area_effect(0);
+                thisArmy->set_inside_area_effect(false);
         }
     }
 }
@@ -2853,7 +2853,7 @@ void combatManager::AreaEffect(int targetCell, SpellID spellType,
             continue;
         }
         damage = ComputeSpellDamage(spellType, power, mastery, castingHero,
-                                    target->get_controller(), target, 0);
+                                    target->get_controller(), target, false);
         deaths += target->Damage(damage);
         if (!victim)
             victim = target;
@@ -2863,7 +2863,7 @@ void combatManager::AreaEffect(int targetCell, SpellID spellType,
     if (victim) {
         if (multipleTargets) {
             damage = ComputeSpellDamage(spellType, power, mastery,
-                                        castingHero, NULL, NULL, 0);
+                                        castingHero, NULL, NULL, false);
             damage_message(akSpellTraits[spellType].m_name, 1, damage, NULL,
                            deaths);
         } else {
@@ -2924,7 +2924,7 @@ void combatManager::Armageddon(int level, int power)
                                &Armies[side][i], false, 0)) {
                 Armies[side][i].Damage(ComputeSpellDamage(
                     eSpellArmageddon, power, level, Heroes[currControl],
-                    Armies[side][i].get_controller(), &Armies[side][i], 0));
+                    Armies[side][i].get_controller(), &Armies[side][i], false));
                 damageDone = 1;
                 ArmyEffected[side][i] = true;
             }
@@ -3038,7 +3038,7 @@ void combatManager::Armageddon(int level, int power)
     if (damageDone
         && !IsQuickCombat()) {
         long totalDamage = ComputeSpellDamage(
-            eSpellArmageddon, power, level, NULL, NULL, NULL, 0);
+            eSpellArmageddon, power, level, NULL, NULL, NULL, false);
         sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT], totalDamage);
         mainWindow->combat_message(gText, true, false);
     }
@@ -3685,7 +3685,7 @@ void combatManager::ChainLightning(int index, int level, int power)
     gpMouseManager->HidePointer();
 
     long baseDamage = ComputeSpellDamage(eSpellChainLightning, power, level,
-                                         NULL, NULL, NULL, 0);
+                                         NULL, NULL, NULL, false);
     int currentDamage = baseDamage;
     int totalKilled = 0;
     // Not initialised: the pen is only ever read on an iteration after the
@@ -3728,7 +3728,7 @@ void combatManager::ChainLightning(int index, int level, int power)
             }
             totalKilled += target->Damage(ModifySpellDamage(
                 currentDamage, eSpellChainLightning, Heroes[currControl],
-                target->get_controller(), target, 0));
+                target->get_controller(), target, false));
             ArmyEffected[target->get_owning_side()][target->index] = true;
             index = GetNextChainLightningTarget(target, 1);
             if (index == -1)
@@ -3744,7 +3744,7 @@ void combatManager::ChainLightning(int index, int level, int power)
 
     long shownDamage = ModifySpellDamage(
         baseDamage, eSpellChainLightning, Heroes[currControl],
-        Heroes[1 - currControl], NULL, 0);
+        Heroes[1 - currControl], NULL, false);
     PowEffect(akSpellTraits[eSpellChainLightning].m_effect, 1);
     damage_message(akSpellTraits[eSpellChainLightning].m_name, 1,
                    shownDamage, NULL, totalKilled);
@@ -4312,7 +4312,7 @@ MAC_ADDRESS(0x198cbc, 0x5c)
 DC_LOC(5065, 7)
 int combatManager::ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
                                       const hero* castingHero, const hero* targetHero,
-                                      const army* target, unsigned char printResult) const
+                                      const army* target, bool printResult) const
 {
     long damage = akSpellTraits[spell].m_mastery_bonus[mastery]
         + akSpellTraits[spell].m_power_factor * spellPower;
@@ -4343,7 +4343,7 @@ int combatManager::ModifySpellDamage(int baseDamage, SpellID spellType,
                                      const hero* castingHero,
                                      const hero* affectedHero,
                                      const army* targetArmy,
-                                     unsigned char printResult) const
+                                     bool printResult) const
 {
     long damage = baseDamage;
     if (castingHero)

@@ -708,8 +708,8 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         sprintf(buffer, "%d", info.sMonInfo.hitPoints);
         m_speedText->SetText(buffer);
 
-        m_moraleIcon->SetIconFrame(info.GetMorale(1) + 3);
-        m_luckIcon->SetIconFrame(info.GetLuck(1) + 3);
+        m_moraleIcon->SetIconFrame(info.GetMorale(true) + 3);
+        m_luckIcon->SetIconFrame(info.GetLuck(true) + 3);
 
         int count = info.numTroopsToShowOverride;
         if (count == -1)

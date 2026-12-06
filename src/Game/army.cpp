@@ -911,10 +911,10 @@ VA(0x0043efe0, 0xCF)
 DC_ADDRESS(0x045164, 0xa0)
 MAC_ADDRESS(0x04abf0, 0x118)  // DC reads the side directly; Mac 0x4ac24's load is the same field read.
 DC_LOC(1034, 20)
-bool army::set_inside_area_effect(unsigned char arg)
+bool army::set_inside_area_effect(bool arg)
 {
     if (is_area_effect_target == arg)
-        return 0;
+        return false;
     is_area_effect_target = arg;
     gpCombatManager->MarkCreatureEffect(group, index);
     if (is_area_effect_target) {
@@ -927,7 +927,7 @@ bool army::set_inside_area_effect(unsigned char arg)
             currFrameIndex = 0;
         }
     }
-    return 1;
+    return true;
 }
 
 // DC EndWalk, called at Walk:1163 and WalkTo:2439.
@@ -1636,7 +1636,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                                                 target, true, 1)) {
                 long damage = numTroops * 10;
                 damage = gpCombatManager->ModifySpellDamage(
-                    damage, eSpellLightningBolt, NULL, NULL, target, 0);
+                    damage, eSpellLightningBolt, NULL, NULL, target, false);
                 if (damage > 0) {
                     std::string text;
                     SAMPLE2 sample;
@@ -1964,7 +1964,7 @@ DC_LOC(2386, 138)
 bool army::WalkTo(int destIndex, bool restore_facing)
 {
     groupToAttack = indexToAttack = -1;
-    if (!FindPath(destIndex, GetSpeed(), 0, 0))
+    if (!FindPath(destIndex, GetSpeed(), false, false))
         return false;
     int saveFacing = facing;
     remove_aura();
@@ -2162,7 +2162,7 @@ long army::get_defense_modifier() const
 DC_ADDRESS(0x0478fc, 0x8)
 DC_LOC(2680, 5)
 inline double army::get_defense_damage_modifier(
-    unsigned char ranged_attack) const
+    bool ranged_attack) const
 {
     return 1.0;
 }
@@ -2447,7 +2447,7 @@ VA(0x00443160, 0x1BF)
 DC_ADDRESS(0x048524, 0x168)
 MAC_ADDRESS(0x04f02c, 0x204)
 DC_LOC(3002, 63)
-int army::ComputeBaseDamage(unsigned char simulate_only) const
+int army::ComputeBaseDamage(bool simulate_only) const
 {
     int num;
     if (spellInfluence[eSpellForgetfulness] > 0 && Is(creatureShootingArmy))
@@ -2789,7 +2789,7 @@ inline long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
     long fireDamage = 0;
     if (!enemy)
         return 0;
-    long damage = ComputeBaseDamage(0);
+    long damage = ComputeBaseDamage(false);
     *iDamage = adjust_damage(enemy, damage, bIsShot, false, joustBonus,
                              &fireDamage);
     *iKilled = enemy->Damage(*iDamage);

@@ -696,7 +696,7 @@ public:
     // while the byte below is set. Both names await a writer.
     int m_magicTerrain;  // +0x53c0
     unsigned char OnAntiMagicGarrison;  // +0x53c4
-    unsigned char IsSurrounded;  // +0x53c5
+    bool IsSurrounded;  // +0x53c5
     // GetBackgroundName selects CmBkDeck.pcx while this byte is set.
     // Name remains ordinal until its writer is reconstructed.
     unsigned char OnBoats;  // +0x53c6
@@ -1398,11 +1398,11 @@ public:
     // receiver. Its calculations are const too; the old non-const claim
     // came from our reconstructed declaration, not the retail bytes.
     void find_AI_targets(long ourGroup, const army* currentArmy,
-                         unsigned char meleeOnly,
+                         bool meleeOnly,
                          const type_AI_combat_parameters& data,
                          searchArray* currentSearchArray);
     bool is_valid_teleport(const army* this_army, long new_hex);
-    void simulate_combat(long our_group, unsigned char checking_surrender);  // 0x422a40
+    void simulate_combat(long our_group, bool checking_surrender);  // 0x422a40
     bool valid_wall_target(TWallTargetId wall);  // 0x476440
     void DoCompAI(int whichGroup);  // 0x4221f0
     // command.cpp calls this ai.obj leaf from CheckGetAIMove.
@@ -1510,11 +1510,11 @@ public:
     int ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
                            const hero* castingHero, const hero* targetHero,
                            const army* target,
-                           unsigned char printResult) const;  // 0x5a7890
+                           bool printResult) const;  // 0x5a7890
     int ModifySpellDamage(int baseDamage, SpellID spellType,
                           const hero* castingHero, const hero* affectedHero,
                           const army* targetArmy,
-                          unsigned char printResult) const;
+                          bool printResult) const;
     int ModifySpellDamageForSpells(int damage, SpellID spell,
                                    const army* target) const;  // 0x5a7bb0
     // 0x495bf0, carried by drawing.obj (drawing.cpp:2093) and located

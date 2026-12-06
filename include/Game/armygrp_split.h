@@ -36,7 +36,7 @@ public:
 
     TSplitWindow(int x2, int y2, TCreatureType thisArmy);
     virtual ~TSplitWindow();
-    void UpdateSplitArmy(unsigned char bUpdate);
+    void UpdateSplitArmy(bool bUpdate);
     void SetRolloverText(int codeY);
     virtual int WindowHandler(message& msg);
 };

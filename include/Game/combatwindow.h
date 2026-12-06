@@ -67,7 +67,7 @@ public:
 
 public:
     virtual ~TCombatWindow();
-    virtual void Close(unsigned char update);
+    virtual void Close(bool update);
     virtual void handle_widget_hover(widget* current_widget);
     virtual void DrawWindow(bool update, int low, int high);
     void ClearCombatMessages();
@@ -78,13 +78,13 @@ public:
     void scroll_rollover(long delta);
     static int scroll_up(message& msg);
     static int scroll_down(message& msg);
-    TCombatWindow(unsigned char do_placement);
+    TCombatWindow(bool do_placement);
     void EndPlacementPhase();
     void combat_message(const char* new_text, bool keep,
                         bool priority);
-    void DrawChatText(unsigned char update);
-    void DrawChatEdit(unsigned char update);
-    void OnChatActivate(unsigned char active);
+    void DrawChatText(bool update);
+    void DrawChatEdit(bool update);
+    void OnChatActivate(bool active);
 
 };
 SIZE(TCombatWindow, 0x8c);

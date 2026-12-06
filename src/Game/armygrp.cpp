@@ -63,7 +63,7 @@ bool armyGroup::HasCreatures() const
 DC_ADDRESS(0x04db08, 0x80)
 MAC_ADDRESS(0x0564e8, 0xf4)
 DC_LOC(62, 18)
-void TSplitWindow::UpdateSplitArmy(unsigned char bUpdate)
+void TSplitWindow::UpdateSplitArmy(bool bUpdate)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -93,7 +93,7 @@ void SplitSliderCallback(int state, heroWindow* parent_window)
         g_splitWindow->m_minimumTransfer + state;
     g_splitWindow->m_sourceTroops =
         g_splitWindow->m_totalTroops - g_splitWindow->m_destinationTroops;
-    g_splitWindow->UpdateSplitArmy(1);
+    g_splitWindow->UpdateSplitArmy(true);
 }
 
 VA(0x00449790, 0x65B)
@@ -188,7 +188,7 @@ VA(0x00449e90, 0x2EF)
 DC_ADDRESS(0x04e180, 0x206)
 MAC_ADDRESS(0x057204, 0x318)
 DC_LOC(143, 63)
-void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned char inSrcRestricted, unsigned char inDestRestricted)
+void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, bool inSrcRestricted, bool inDestRestricted)
 {
     g_splitWindow = new TSplitWindow(0xb1, 0x14, armies[srcIndex]);
     if (!g_splitWindow)
@@ -229,7 +229,7 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     g_splitWindow->BroadcastMessage(msg);
 
     g_splitWindow->m_destinationEntry->SetFocus(true);
-    g_splitWindow->UpdateSplitArmy(0);
+    g_splitWindow->UpdateSplitArmy(false);
     g_splitWindow->DoModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
@@ -353,7 +353,7 @@ int TSplitWindow::WindowHandler(message& msg)
         return MESSAGE_DISPATCH_FORWARD;
     }
     if (updateArmy)
-        UpdateSplitArmy(1);
+        UpdateSplitArmy(true);
     return MESSAGE_DISPATCH_CONSUME;
 }
 
@@ -1014,7 +1014,7 @@ VA(0x0044b3c0, 0xED)
 DC_ADDRESS(0x04f2e8, 0x3e)
 MAC_ADDRESS(0x058f48, 0x178)
 DC_LOC(1113, 2)
-int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int mode, unsigned char applyLimits) const
+int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int mode, bool applyLimits) const
 {
     if (mode == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;

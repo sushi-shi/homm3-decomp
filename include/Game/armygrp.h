@@ -928,8 +928,8 @@ public:
     bool Merge(armyGroup* ag);
     void merge_armies(armyGroup& source);
     void SplitArmy(int srcIndex, armyGroup* ag, int destIndex,
-                   unsigned char inSrcRestricted,
-                   unsigned char inDestRestricted);
+                   bool inSrcRestricted,
+                   bool inDestRestricted);
     bool HasCreatures() const;
     TTerrainType GetNativeTerrain() const;
     // Original DC GetLuck/GetMorale publics end in _N3@Z: both the
@@ -951,7 +951,7 @@ public:
                       unsigned char applyLimits) const;
     int GetArmyLuck(int index, const class hero* ownerHero,
                     const class town* ownerTown, int mode,
-                    unsigned char applyLimits) const;
+                    bool applyLimits) const;
     // The older DC description publics also use _N for cursed ground.
     // Complete replaces it with the multi-valued magicTerrain argument.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
