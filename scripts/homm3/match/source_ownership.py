@@ -530,9 +530,11 @@ def gnu2_member(mangled: str):
             parameters.append((modifiers, base))
     except ValueError:
         return None
+    # g++ 2.95 writes no parameter code for a member that takes none
+    # (Loki's GetDataSize__C10Bitmap8Bit); an explicit `v` means the same.
     if parameters == [('', 'void')]:
         parameters = []
-    elif not parameters or ('', 'void') in parameters:
+    elif ('', 'void') in parameters:
         return None
     return head.group(1), scope, bool(head.group(2)), tuple(parameters)
 
@@ -1650,14 +1652,25 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             # the definition's types are instantiated with the declaration's
             # class arguments first (TResourcePtr<T>::release's T* against
             # TResourcePtr<TTextResource>::release's TTextResource*).
+            # CodeView's 0x20 primitive reads `unsigned char` for a lowered
+            # bool (townManager::DoCommand's three-parameter sibling reads
+            # it for the parameter its decorated name spells `_N`), so a
+            # bool formal matches that rendering; the reviewed type index
+            # still pins the declaration, and a return type stays exact.
             def declared_by(o):
                 return dict(zip(d.template_parameters, template_arguments(o.name)))
+
+            def same_formals(o):
+                ours = [type_identity(instantiate(t, declared_by(o)))
+                        for t in definition_arguments]
+                theirs = [type_identity(t) for t in o.argument_types]
+                return len(ours) == len(theirs) and all(
+                    a == b or (a, b) == ('unsignedchar', 'bool')
+                    for a, b in zip(theirs, ours))
             exact = [o for o in written if o.declaration_only
                      and o.type_index == d.declaration_only_type
                      and o.argument_types is not None
-                     and tuple(type_identity(t) for t in o.argument_types)
-                     == tuple(type_identity(instantiate(t, declared_by(o)))
-                              for t in definition_arguments)
+                     and same_formals(o)
                      and o.const == d.const and o.return_type and d.return_type
                      and type_identity(o.return_type)
                      == type_identity(instantiate(d.return_type, declared_by(o)))]

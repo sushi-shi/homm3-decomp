@@ -118,6 +118,16 @@ class OwnershipTest(unittest.TestCase):
             self.assertTrue(compare([bad], [decl], {}, {})[0], bad)
         self.assertTrue(compare([d], [replace(decl, declaration_only=False)], {}, {})[0])
         self.assertTrue(compare([d], [replace(decl, name='Widget::other')], {}, {})[0])
+        # CodeView renders a lowered bool formal as unsigned char; only that
+        # direction is accepted, and the return type stays exact.
+        flag = replace(d, argument_types=('bool',), parameters=1, signature='void (bool)')
+        byte_decl = replace(decl, argument_types=('unsigned char',))
+        self.assertEqual(compare([flag], [byte_decl], {}, {})[0], [])
+        self.assertTrue(compare([replace(flag, argument_types=('unsigned char',))],
+                                [replace(decl, argument_types=('bool',))], {}, {})[0])
+        self.assertTrue(compare([replace(flag, argument_types=('int',))], [byte_decl], {}, {})[0])
+        self.assertTrue(compare([replace(flag, return_type='bool')],
+                                [replace(byte_decl, return_type='unsigned char')], {}, {})[0])
         errors, counts = compare([d, replace(d, offset=100)], [decl], {}, {})
         self.assertTrue(any(e.startswith('DUPLICATE ') for e in errors))
         self.assertEqual(counts['duplicate'], 1)
@@ -1599,7 +1609,12 @@ class UnemittedBodyTest(unittest.TestCase):
                          ('create', 'LODFile', False, (('PC', 'char'),)))
         self.assertEqual(gnu2_member('size__CQ25Outer5Innerv'),
                          ('size', 'Outer::Inner', True, ()))
-        for unread in ('', 'addItem', '__6Widget', '_._6Widget', 'addItem__6Widget',
+        # g++ 2.95 writes no parameter code for a member that takes none
+        # (Loki h3maped's GetDataSize__C10Bitmap8Bit, GetPalette__10Bitmap8Bit).
+        self.assertEqual(gnu2_member('GetDataSize__C10Bitmap8Bit'),
+                         ('GetDataSize', 'Bitmap8Bit', True, ()))
+        self.assertEqual(gnu2_member('addItem__6Widget'), ('addItem', 'Widget', False, ()))
+        for unread in ('', 'addItem', '__6Widget', '_._6Widget',
                        'addItem__6Widgetiv', 'addItem__6Widgetie', 'addItem__9Widgeti',
                        'addItem__6WidgetT1', 'addItem__6WidgetPFi_v', 'addItem__6WidgetA4_i',
                        'addItem__t6Widget1Zii', 'addItem__Q16Widgeti', 'addItem__6WidgetiP'):
