@@ -59,6 +59,11 @@ _DIRECTORY = re.compile(r"[A-Za-z]:(\\[^\\/:*?\"<>|@\t\r\n]+)+")
 PROJECT_ROOT = "C:\\Dev\\Heroes 3 Exp 2"
 COMPILE_TABLE = "config/retail/compile-paths.tsv"
 COMPILE_HEADER = ["unit", "source", "basis"]
+#: The same with the second the unit's clock is frozen at: empty for
+#: FIXED_SECOND, or a second recovered from retail's .bss order (the
+#: anonymous namespace's number orders the namespace's statics) inside the
+#: window the image's proven neighbours leave (docs/vc6/anonymous-namespace-names.md).
+COMPILE_HEADER_SECONDS = ["unit", "source", "compiled", "basis"]
 #: One table for all images: the include directories are the toolchain's and
 #: the tree's, whichever image compiles.
 INCLUDE_TABLE = "config/retail/include-paths.tsv"
@@ -261,14 +266,27 @@ def tree_spelling(root: Path, path: Path) -> str:
 
 def read_compile_paths(path: Path) -> dict[str, tuple[str, str]]:
     """{unit: (spelling, basis)} of a compile-paths table; absent: none."""
+    return {unit: (spelling, basis)
+            for unit, (spelling, _second, basis) in _read_compile_rows(path).items()}
+
+
+def read_compile_seconds(path: Path) -> dict[str, int]:
+    """{unit: second} of the rows of a compile-paths table that freeze
+    their clock at a second of their own (column `compiled`)."""
+    return {unit: second for unit, (_spelling, second, _basis)
+            in _read_compile_rows(path).items() if second is not None}
+
+
+def _read_compile_rows(path: Path) -> dict[str, tuple[str, int | None, str]]:
     from homm3.core import tsv
     path = Path(path)
     if not path.is_file():
         return {}
     _banner, header, rows = tsv.read(path)
-    if header != COMPILE_HEADER:
-        raise ValueError(f"{path}: header must be {' '.join(COMPILE_HEADER)}")
-    result: dict[str, tuple[str, str]] = {}
+    if header not in (COMPILE_HEADER, COMPILE_HEADER_SECONDS):
+        raise ValueError(f"{path}: header must be {' '.join(COMPILE_HEADER)} "
+                         f"or {' '.join(COMPILE_HEADER_SECONDS)}")
+    result: dict[str, tuple[str, int | None, str]] = {}
     for row in rows:
         if row["unit"] in result:
             raise ValueError(f"{path}: duplicate unit {row['unit']}")
@@ -277,7 +295,10 @@ def read_compile_paths(path: Path) -> dict[str, tuple[str, str]]:
                              f"source path: {row['source']!r}")
         if not row["basis"].strip():
             raise ValueError(f"{path}: {row['unit']}: a row states its basis")
-        result[row["unit"]] = (row["source"], row["basis"])
+        compiled = row.get("compiled", "").strip()
+        result[row["unit"]] = (row["source"],
+                               parse_compiled(compiled) if compiled else None,
+                               row["basis"])
     return result
 
 
@@ -310,6 +331,7 @@ def presentations(root: Path, units: list[dict], image: str | None = None
     compile-paths row, else the tree spelling of its source."""
     proven = load(root, image)
     table = read_compile_paths(Path(root) / _image_path(COMPILE_TABLE, image))
+    seconds = read_compile_seconds(Path(root) / _image_path(COMPILE_TABLE, image))
     names = {unit["unit"] for unit in units}
     for label, rows in ((TABLE, proven), (COMPILE_TABLE, table)):
         unknown = sorted(set(rows) - names)
@@ -326,7 +348,7 @@ def presentations(root: Path, units: list[dict], image: str | None = None
         if name in proven:
             result[name] = Presentation(proven[name].path, proven[name].compiled, "retail")
         elif name in table:
-            result[name] = Presentation(table[name][0], FIXED_SECOND, "table")
+            result[name] = Presentation(table[name][0], seconds.get(name, FIXED_SECOND), "table")
         else:
             result[name] = Presentation(
                 tree_spelling(root, Path(root) / unit["source"]), FIXED_SECOND, "tree")

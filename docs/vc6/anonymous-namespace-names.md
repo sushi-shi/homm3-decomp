@@ -194,3 +194,22 @@ Recovering both from the order would be a search over the numbers a second
 can give (about 2^30) at one compile each, and nothing short of an image
 string holding the name (the 32 proven rows) fixes the second. The spelling
 of these units is therefore a convention, and the tree's is used.
+
+The second alone is a smaller search when the directory is proven and the
+batch is known (2026-12-06). The map model's sources that compile without
+the precompiled header (docs/reference/editor-link.md) lie in the second,
+alphabetical batch, between ToolkitBase (01:39:21) and VictoryCondition
+(01:41:53), and their neighbours' proven seconds leave a window of a few
+seconds to about eighty. Within it only some seconds put the unit's
+anonymous-namespace statics in retail's .bss order, scored offline from one
+`verify bss-order --unit` listing (the number substituted into every
+decorated name, the walk's keys recomputed). The sequence that results is
+alphabetical: Generator 01:39:54, Hero 01:40:04, MapEditorText 01:40:30,
+ObjectSpecializations 01:40:39, ObjectSprites 01:40:41 (the only fitting
+second before ObjectType's proven 01:40:42), ObjectTypeTable 01:40:43, and
+Tile 01:41:49 (alone between TerrainPlacement 01:41:45 and TownTypeTraits
+01:41:52). The `compiled` column of `config/retail/h3maped/compile-paths.tsv`
+freezes those units there and states the alternatives; the seconds stay
+inferred, since several fit where the window is wide, and no image byte
+holds the numbers. bss-misplaced 1,147 -> 1,135 (ObjectTypeTable 6 -> 0,
+ObjectSprites 9 -> 5), no MAX change.
