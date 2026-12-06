@@ -177,7 +177,7 @@ extern int gbDontTryDigital;
 extern int g_soundSampleRate;
 extern int g_soundBitsPerSample;
 extern int g_soundOutputChannels;
-extern PCMWAVEFORMAT g_soundWaveFormat;
+extern PCMWAVEFORMAT g_driverFormat;
 
 // Retail .bss 0x69fe78: the Miles stream handle. Named from the import
 // contract - it is the sole argument to AIL_stream_status and
@@ -223,7 +223,7 @@ struct MP3ResumePosition {
     char m_name[260];
     int m_position;
 };
-extern MP3ResumePosition g_mp3ResumePositions[50];
+extern MP3ResumePosition g_savedMp3ResumePositions[50];
 extern int g_mp3ResumePositionCount;
 
 void __cdecl ProcessMP3Stop(void* nothing);

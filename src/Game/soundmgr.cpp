@@ -33,25 +33,31 @@ DATA(0x00684ae8) char* ambientFile[9] = { "Water", "Grass", "Snow", "Swamp", "La
 // Dreamcast ModifySample stores a dword per slot at iLastVolume (0x14b3fc).
 // Complete stores a short at 0x599fef and restores it in AdjustSoundVolumes.
 DATA(0x0069fea0) short iLastVolume[14];
-DATA(0x006a3258) int g_sampleWasPlaying[14];
 DATA(0x0069fe78) HSTREAM MP3stream;
-// ResumeStream copies it into waitingStream.
-DATA(0x006a3290) char currentStream[260];
-// StartMP3 publishes the requested filename.
-DATA(0x006a3394) char waitingStream[260];
 // ResumeStream and ProcessStopAndPlayMP3.
 DATA(0x0069fe90) int currentLoop;
 // StartMP3 publishes the requested loop count.
 DATA(0x0069fe9c) int waitingLoop;
+// The 50 saved MP3 positions ResumeStream looks a stream up in, and the
+// PCM format OpenSound hands the Miles digital driver. Names fit retail's
+// .bss order; no native spelling.
+DATA(0x0069fec0) MP3ResumePosition g_savedMp3ResumePositions[50];
+DATA(0x0069fe80) PCMWAVEFORMAT g_driverFormat;
 
-
+// g_sampleWorkerCount .. g_mp3ResumePositionCount are defined with zeros,
+// in this order: retail lays them out behind soundmgr's walk-ordered .bss
+// (docs/vc6/data-layout.md); Dreamcast's soundmgr.cpp keeps currentStream
+// and waitingStream in its .data.
 // Number of live asynchronous sample waiters. WaitEndSampleThread increments
 // and decrements this counter; Close gives them up to one second to drain.
 // The role and storage are retail-byte-proven; no surviving name covers it.
-DATA(0x006a3254) int g_sampleWorkerCount;
-DATA(0x0069fec0) MP3ResumePosition g_mp3ResumePositions[50];
-DATA(0x006a3498) int g_mp3ResumePositionCount;
-DATA(0x0069fe80) PCMWAVEFORMAT g_soundWaveFormat;
+DATA(0x006a3254) int g_sampleWorkerCount = 0;
+DATA(0x006a3258) int g_sampleWasPlaying[14] = {0};
+// ResumeStream copies it into waitingStream.
+DATA(0x006a3290) char currentStream[260] = {0};
+// StartMP3 publishes the requested filename.
+DATA(0x006a3394) char waitingStream[260] = {0};
+DATA(0x006a3498) int g_mp3ResumePositionCount = 0;
 
 VA(0x005994b0, 0x210)
 DC_ADDRESS(0x14b07c, 0xf4)
@@ -183,21 +189,21 @@ int soundManager::Open(int newPriority)
             HDIGDRIVER driver;
             HDIGDRIVER result;
             while (g_soundSampleRate >= 11025) {
-                g_soundWaveFormat.wf.wFormatTag = 1;
-                g_soundWaveFormat.wf.nChannels =
+                g_driverFormat.wf.wFormatTag = 1;
+                g_driverFormat.wf.nChannels =
                     static_cast<unsigned short>(g_soundOutputChannels);
-                g_soundWaveFormat.wf.nSamplesPerSec = g_soundSampleRate;
-                g_soundWaveFormat.wf.nAvgBytesPerSec =
+                g_driverFormat.wf.nSamplesPerSec = g_soundSampleRate;
+                g_driverFormat.wf.nAvgBytesPerSec =
                     (g_soundBitsPerSample / 8) * g_soundOutputChannels
                     * g_soundSampleRate;
-                g_soundWaveFormat.wf.nBlockAlign = static_cast<unsigned short>(
+                g_driverFormat.wf.nBlockAlign = static_cast<unsigned short>(
                     (g_soundBitsPerSample / 8) * g_soundOutputChannels);
-                g_soundWaveFormat.wBitsPerSample =
+                g_driverFormat.wBitsPerSample =
                     static_cast<unsigned short>(g_soundBitsPerSample);
 
                 AIL_HWND();
                 int openResult = AIL_waveOutOpen(
-                    &driver, NULL, -1, &g_soundWaveFormat.wf);
+                    &driver, NULL, -1, &g_driverFormat.wf);
                 if (!openResult) {
                     char description[128];
                     strcpy(description, DATA_COMPGEN(
@@ -723,9 +729,9 @@ void restoreStreamPosition()
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     EnterCriticalSection(&gpSoundManager->section_sound_call);
     for (int slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-        if (strcmp(g_mp3ResumePositions[slot].m_name, currentStream) == 0) {
+        if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
             AIL_set_stream_position(
-                MP3stream, g_mp3ResumePositions[slot].m_position);
+                MP3stream, g_savedMp3ResumePositions[slot].m_position);
             break;
         }
     }
@@ -907,8 +913,8 @@ void saveStreamPosition()
 
     int slot;
     for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-        if (strcmp(g_mp3ResumePositions[slot].m_name, currentStream) == 0) {
-            g_mp3ResumePositions[slot].m_position =
+        if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
+            g_savedMp3ResumePositions[slot].m_position =
                 AIL_stream_position(MP3stream);
             break;
         }
@@ -916,8 +922,8 @@ void saveStreamPosition()
     // Retail bug: no bound check; a 51st distinct stream overruns the
     // 50-entry table.
     if (slot == g_mp3ResumePositionCount) {
-        strcpy(g_mp3ResumePositions[slot].m_name, currentStream);
-        g_mp3ResumePositions[slot].m_position =
+        strcpy(g_savedMp3ResumePositions[slot].m_name, currentStream);
+        g_savedMp3ResumePositions[slot].m_position =
             AIL_stream_position(MP3stream);
         ++g_mp3ResumePositionCount;
     }
