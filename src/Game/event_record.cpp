@@ -1422,7 +1422,7 @@ MAC_ADDRESS(0x0c2ca4, 0x2f4)
 DC_LOC(1282, 80)
 void game::play_recorded_events()
 {
-    int savedPlayer = giCurPlayer;
+    long current_player = giCurPlayer;
     playerData* actingPlayer = gpCurPlayer;
 
     town* currTown;
@@ -1453,7 +1453,7 @@ void game::play_recorded_events()
     size = recorded_events.size();
     unsigned char cancelled = 0;
     message msg;
-    int savedWalkSpeed = gConfig.walkSpeed[0];
+    long old_speed = gConfig.walkSpeed[0];
     unsigned char was_blacked_out = gConfig.BlackoutComputer != 0;
     if (gConfig.walkSpeed[0] > 4)
         gConfig.walkSpeed[0] = 4;
@@ -1462,7 +1462,7 @@ void game::play_recorded_events()
     for (int j = 0; j < size; ++j) {
         // Boolean carrier for the independently proven virtual replay(bool).
         bool draw = !cancelled
-            && recorded_events[j]->get_player_id() != savedPlayer;
+            && recorded_events[j]->get_player_id() != current_player;
         recorded_events[j]->replay(draw);
 
         msg = gpInputManager->GetEvent();
@@ -1479,14 +1479,14 @@ void game::play_recorded_events()
 
     gbInReplay = false;
     bShowIt = 1;
-    set_player(savedPlayer);
+    set_player(current_player);
 
     if (currHero != NULL)
         gpAdvManager->SetHeroContext(currHero->id, 0, false, true);
     if (currTown != NULL)
         gpAdvManager->SetTownContext(currTown->id, false, true);
 
-    gConfig.walkSpeed[0] = savedWalkSpeed;
+    gConfig.walkSpeed[0] = old_speed;
     gConfig.BlackoutComputer = was_blacked_out;
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen(0, 0);

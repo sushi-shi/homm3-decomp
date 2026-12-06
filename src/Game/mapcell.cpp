@@ -52,8 +52,8 @@ int NewfullMap::readTimedEventList(TAbstractFile* infile, int mapVersion)
         return -1;
 
     TimedEventList.resize(count);
-    for (unsigned int i = 0; i < TimedEventList.size(); ++i) {
-        if (TimedEventList[i].Read(infile, mapVersion) < 0)
+    for (int x = 0; x < TimedEventList.size(); ++x) {
+        if (TimedEventList[x].Read(infile, mapVersion) < 0)
             return -1;
     }
     return 0;
@@ -183,8 +183,8 @@ int NewfullMap::loadTimedEventList(TAbstractFile* infile, int saveVersion)
         return -1;
 
     TimedEventList.resize(count);
-    for (unsigned int i = 0; i < TimedEventList.size(); ++i) {
-        if (TimedEventList[i].Load(infile, saveVersion) < 0)
+    for (int x = 0; x < TimedEventList.size(); ++x) {
+        if (TimedEventList[x].Load(infile, saveVersion) < 0)
             return -1;
     }
     return 0;
@@ -299,8 +299,8 @@ int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
         return -1;
 
     TownEventList.resize(count);
-    for (unsigned int i = 0; i < TownEventList.size(); ++i) {
-        if (TownEventList[i].Load(infile, saveVersion) < 0)
+    for (int x = 0; x < TownEventList.size(); ++x) {
+        if (TownEventList[x].Load(infile, saveVersion) < 0)
             return -1;
     }
     return 0;
@@ -1946,8 +1946,8 @@ int NewfullMap::loadBlackBoxList(TAbstractFile* infile, int saveVersion)
         return -1;
 
     BlackBoxList.resize(count);
-    for (unsigned int i = 0; i < BlackBoxList.size(); ++i) {
-        if (loadBlackBox(infile, BlackBoxList[i], saveVersion) < 0)
+    for (int x = 0; x < BlackBoxList.size(); ++x) {
+        if (loadBlackBox(infile, BlackBoxList[x], saveVersion) < 0)
             return -1;
     }
     return 0;
@@ -2601,8 +2601,8 @@ int NewfullMap::loadMonsterList(TAbstractFile* infile)
         return -1;
 
     CustomMonsterList.resize(count);
-    for (unsigned int i = 0; i < CustomMonsterList.size(); ++i) {
-        if (loadMonsterData(infile, CustomMonsterList[i]) < 0)
+    for (int x = 0; x < CustomMonsterList.size(); ++x) {
+        if (loadMonsterData(infile, CustomMonsterList[x]) < 0)
             return -1;
     }
     return 0;
