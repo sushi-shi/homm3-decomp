@@ -158,37 +158,47 @@ int Bitmap8Bit::importPCXFile(const char* filename)
     return 0;
 }
 
-// Loki h3maped 0x0819649c..0x08196514, behind importPCXFile.
+// Loki h3maped 0x0819649c..0x08196514, behind importPCXFile. Dreamcast's
+// Bitmap8Bit record declares the seven accessors and emits no body.
+// @dc-unemitted-body: 0x58bb loki:0x0819649c GetDataSize__C10Bitmap8Bit
 int Bitmap8Bit::GetDataSize() const
 {
     return DataSize;
 }
 
+// @dc-unemitted-body: 0x58bb loki:0x081964b0 GetImageSize__C10Bitmap8Bit
 int Bitmap8Bit::GetImageSize() const
 {
     return ImageSize;
 }
 
+// @dc-unemitted-body: 0x58bb loki:0x081964c4 GetWidth__C10Bitmap8Bit
 int Bitmap8Bit::GetWidth() const
 {
     return Width;
 }
 
+// @dc-unemitted-body: 0x58bb loki:0x081964d8 GetHeight__C10Bitmap8Bit
 int Bitmap8Bit::GetHeight() const
 {
     return Height;
 }
 
+// @dc-unemitted-body: 0x58bb loki:0x081964ec GetPitch__C10Bitmap8Bit
 int Bitmap8Bit::GetPitch() const
 {
     return Width;
 }
 
-TPalette24* Bitmap8Bit::GetPalette()
+// Dreamcast declares the raw palette bytes as the result (unsigned char*),
+// and Loki 0x08196500 returns this + 0x4c, the palette's colour array.
+// @dc-unemitted-body: 0x58be loki:0x08196500 GetPalette__10Bitmap8Bit
+unsigned char* Bitmap8Bit::GetPalette()
 {
-    return &palette;
+    return palette.Palette;
 }
 
+// @dc-unemitted-body: 0x58bf loki:0x08196514 GetMap__10Bitmap8Bitii
 unsigned char* Bitmap8Bit::GetMap(int x, int y)
 {
     return map + y * GetPitch() + x;

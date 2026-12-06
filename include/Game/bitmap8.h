@@ -45,7 +45,7 @@ public:
     int GetWidth() const;
     int GetHeight() const;
     int GetPitch() const;
-    TPalette24* GetPalette();
+    unsigned char* GetPalette();
     unsigned char* GetMap(int x, int y);
 
 private:
