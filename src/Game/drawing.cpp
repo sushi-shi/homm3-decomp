@@ -608,22 +608,22 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
                 return 0;
 
             if (oldGrid) {
-                SLimitData updateLimits =
+                SLimitData UpdateLimits =
                     heroWindowManager::NullLimits;
                 for (i = 0; i < COMBAT_GRID_CELLS; i++) {
                     if (iLastDrawGridShade[i] != iCurDrawGridShade[i]
                             || iCurDrawGridShade[i]) {
-                        updateLimits.Include(cell[i].limits());
+                        UpdateLimits.Include(cell[i].limits());
                     }
                 }
 
-                updateLimits.Clip(combatManager::GridAreaLimits);
+                UpdateLimits.Clip(combatManager::GridAreaLimits);
 
                 SaveScreenPreGrid->Draw(
-                    updateLimits.iMinX - 58,
-                    updateLimits.iMinY - 86,
-                    updateLimits.Width(), updateLimits.Height(),
-                    SaveScreenPostGrid, updateLimits.iMinX, updateLimits.iMinY,
+                    UpdateLimits.iMinX - 58,
+                    UpdateLimits.iMinY - 86,
+                    UpdateLimits.Width(), UpdateLimits.Height(),
+                    SaveScreenPostGrid, UpdateLimits.iMinX, UpdateLimits.iMinY,
                     false);
                 update = 1;
             }
@@ -718,7 +718,7 @@ VA(0x00493ea0, 0x4ca)
 DC_ADDRESS(0x0849c4, 0x3d4)
 MAC_ADDRESS(0x0a581c, 0x5d8)
 DC_LOC(982, 122)
-void combatManager::UpdateMouseGrid(int newMouseGridIndex,
+void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     std::vector<long>& hexes,
                                     bool forceUpdate)
 {
@@ -736,40 +736,40 @@ void combatManager::UpdateMouseGrid(int newMouseGridIndex,
         return;
     if (!gConfig.bCombatShowMouseHex)
         return;
-    if (newMouseGridIndex == lastMouseGridIndex && !forceUpdate)
+    if (iNewMouseGridIndex == lastMouseGridIndex && !forceUpdate)
         return;
 
     int i;
-    int copyHeight;
+    int iCopyHeight;
     for (i = 0; i < oldHexes.size(); ++i) {
         hexcell& tcell = cell[oldHexes[i]];
-        copyHeight = 52;
+        iCopyHeight = 52;
         if (tcell.hexULY > 504)
-            copyHeight = 556 - tcell.hexULY;
+            iCopyHeight = 556 - tcell.hexULY;
 
         combatMouseBackground->Draw(
-            tcell.background_offset * 45, 0, 45, copyHeight,
+            tcell.background_offset * 45, 0, 45, iCopyHeight,
             SaveScreenPostGrid, tcell.hexULX, tcell.hexULY, false);
         tcell.background_offset = -1;
     }
 
-    unsigned char offsetUsed[19];
-    memset(offsetUsed, 0, sizeof(offsetUsed));
+    unsigned char offset_used[19];
+    memset(offset_used, 0, sizeof(offset_used));
     int offset = 0;
     for (i = 0; i < hexes.size(); ++i) {
         hexcell& tcell = cell[hexes[i]];
         // Retail bug: offsetUsed[offset] is read before the bound test.
-        while (offsetUsed[offset] && offset < 19)
+        while (offset_used[offset] && offset < 19)
             ++offset;
 
         tcell.background_offset = offset;
-        offsetUsed[offset] = 1;
-        copyHeight = 52;
+        offset_used[offset] = 1;
+        iCopyHeight = 52;
         if (tcell.hexULY > 504)
-            copyHeight = 556 - tcell.hexULY;
+            iCopyHeight = 556 - tcell.hexULY;
 
         SaveScreenPostGrid->Draw(
-            tcell.hexULX, tcell.hexULY, 45, copyHeight,
+            tcell.hexULX, tcell.hexULY, 45, iCopyHeight,
             combatMouseBackground, offset * 45, 0, false);
     }
 
@@ -779,8 +779,8 @@ void combatManager::UpdateMouseGrid(int newMouseGridIndex,
                            CombatCellShaded, 0, 0);
     }
 
-    SLimitData saveExtent = Extent;
-    int saveLimitToExtent = LimitToExtent;
+    SLimitData SaveExtent = Extent;
+    int iSaveLimitToExtent = LimitToExtent;
     Extent = heroWindowManager::NullLimits;
     LimitToExtent = 1;
 
@@ -806,9 +806,9 @@ void combatManager::UpdateMouseGrid(int newMouseGridIndex,
     DrawFrame(false, false, false, 0, true, false);
     UpdateCombatArea(Extent);
 
-    Extent = saveExtent;
-    LimitToExtent = saveLimitToExtent;
-    lastMouseGridIndex = newMouseGridIndex;
+    Extent = SaveExtent;
+    LimitToExtent = iSaveLimitToExtent;
+    lastMouseGridIndex = iNewMouseGridIndex;
 
     oldHexes.clear();
     for (i = 0; i < hexes.size(); ++i)
@@ -984,19 +984,19 @@ void combatManager::DrawFrame(bool update,
                 drawPriority++) {
             for (column = xStart; column != xStop;
                     column += xChange) {
-                const int hexIndex = GetHexIndex(column, row);
+                const int hex_index = GetHexIndex(column, row);
 
                 if (fortificationLevel > eFortificationNone
                         && drawPriority == DP_WALLS) {
-                    DrawWallAt(hexIndex, xChange);
+                    DrawWallAt(hex_index, xChange);
                 } else if (drawPriority == DP_DEAD_ARMIES) {
-                    DrawDeadOccupants(hexIndex);
+                    DrawDeadOccupants(hex_index);
                 } else if (drawPriority == DP_OBSTACLES) {
-                    DrawObstacleAt(hexIndex);
+                    DrawObstacleAt(hex_index);
                 }
 
-                if (cell[hexIndex].HasArmy())
-                    DrawOccupant(hexIndex, drawPriority, 0);
+                if (cell[hex_index].HasArmy())
+                    DrawOccupant(hex_index, drawPriority, 0);
             }
         }
 
@@ -1072,10 +1072,10 @@ MAC_ADDRESS(0x0a6778, 0x36c)
 DC_LOC(1426, 145)
 void combatManager::DrawWallAt(int hex_index, int dx)
 {
-    const TWallTraits* const wtTable = akWallTraits[combatTown->townType];
+    const TWallTraits* const wt_table = akWallTraits[combatTown->townType];
 
     for (int wall = eWallSectionDoor; wall < kNumWallSections; wall++) {
-        const TWallTraits& traits = wtTable[wall];
+        const TWallTraits& traits = wt_table[wall];
         int wallHex = traits.hex;
         Bitmap816* image = wallImages[wall][wall_frame[wall]];
         if (wallHex == INVALID_HEX_INDEX || !image)
@@ -1534,48 +1534,48 @@ int combatManager::DrawMoatOverlay(int index)
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
         akWallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
-    SLimitData moatExtent(tcell.hexULX, tcell.hexULY + 36,
+    SLimitData moat_extent(tcell.hexULX, tcell.hexULY + 36,
                            tcell.hexULX + 43, tcell.hexULY + 41);
-    moatExtent.Clip(combatManager::CombatAreaLimits);
+    moat_extent.Clip(combatManager::CombatAreaLimits);
 
     Bitmap816* image = wallImages[WALL_TRAITS_ROW_MOAT][0];
     if (!image)
         return 0;
 
-    SLimitData imageExtent(
+    SLimitData image_extent(
         traits.x, traits.y,
         traits.x + image->GetWidth() - 1,
         traits.y + image->GetHeight() - 1);
-    moatExtent.Clip(imageExtent);
-    if (moatExtent.IsEmpty())
+    moat_extent.Clip(image_extent);
+    if (moat_extent.IsEmpty())
         return 0;
 
     if (SaveBiggestExtent)
-        Extent.Include(moatExtent);
+        Extent.Include(moat_extent);
     if (ComputeExtentOnly)
         return 0;
-    if (LimitToExtent && !moatExtent.Intersects(Extent))
+    if (LimitToExtent && !moat_extent.Intersects(Extent))
         return 0;
 
     int sourceX;
-    if (traits.x < moatExtent.iMinX)
-        sourceX = moatExtent.iMinX - traits.x;
+    if (traits.x < moat_extent.iMinX)
+        sourceX = moat_extent.iMinX - traits.x;
     else {
         sourceX = 0;
-        moatExtent.iMinX = traits.x;
+        moat_extent.iMinX = traits.x;
     }
     int sourceY;
-    if (traits.y < moatExtent.iMinY)
-        sourceY = moatExtent.iMinY - traits.y;
+    if (traits.y < moat_extent.iMinY)
+        sourceY = moat_extent.iMinY - traits.y;
     else {
         sourceY = 0;
-        moatExtent.iMinY = traits.y;
+        moat_extent.iMinY = traits.y;
     }
 
     image->Draw(sourceX, sourceY,
-                moatExtent.Width(), moatExtent.Height(),
+                moat_extent.Width(), moat_extent.Height(),
                 gpWindowManager->screenBitmap,
-                moatExtent.iMinX, moatExtent.iMinY, true);
+                moat_extent.iMinX, moat_extent.iMinY, true);
     return 1;
 }
 
@@ -1711,29 +1711,29 @@ void combatManager::CycleCombatScreen()
         }
     }
 
-    int selectorGroup;
-    int selectorIndex;
+    int selector_group;
+    int selector_index;
     if (m_selectorArmy) {
-        selectorGroup = m_selectorArmy->get_owning_side();
-        selectorIndex = m_selectorArmy->index;
+        selector_group = m_selectorArmy->get_owning_side();
+        selector_index = m_selectorArmy->index;
     } else {
-        selectorGroup = -1;
-        selectorIndex = -1;
+        selector_group = -1;
+        selector_index = -1;
     }
 
-    int highlighterGroup;
+    int highlighter_group;
     int highlighterSlot;
     if (highlighterOn) {
-        highlighterGroup = cell[highlighterIndex].armyGroup;
+        highlighter_group = cell[highlighterIndex].armyGroup;
         highlighterSlot = cell[highlighterIndex].armyIndex;
     } else {
-        highlighterGroup = -1;
+        highlighter_group = -1;
         highlighterSlot = -1;
     }
 
-    bool cyclingCreatures = false;
-    unsigned char cycleMonster[NUM_SIDES][MAX_COMBAT_ARMIES];
-    memset(cycleMonster, 0, sizeof(cycleMonster));
+    bool CyclingCreatures = false;
+    unsigned char bCycleMonster[NUM_SIDES][MAX_COMBAT_ARMIES];
+    memset(bCycleMonster, 0, sizeof(bCycleMonster));
     for (side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
@@ -1746,18 +1746,18 @@ void combatManager::CycleCombatScreen()
                             && GameTime::ElapsedSince(stack->iLastFidgetTime)
                                 > stack->sMonFrameInfo.iFidgetFrequency))) {
                 MarkCreatureEffect(side, slot);
-                cyclingCreatures = true;
-                cycleMonster[side][slot] = 1;
+                CyclingCreatures = true;
+                bCycleMonster[side][slot] = 1;
             }
             if (stack->is_in_area_highlight())
                 MarkCreatureEffect(side, slot);
         }
     }
 
-    if (selectorGroup != -1 && selectorIndex != -1)
-        MarkCreatureEffect(selectorGroup, selectorIndex);
-    if (highlighterGroup != -1 && highlighterSlot != -1)
-        MarkCreatureEffect(highlighterGroup, highlighterSlot);
+    if (selector_group != -1 && selector_index != -1)
+        MarkCreatureEffect(selector_group, selector_index);
+    if (highlighter_group != -1 && highlighterSlot != -1)
+        MarkCreatureEffect(highlighter_group, highlighterSlot);
 
     int nextCmbtHeroFrameType[NUM_SIDES];
     for (side = 0; side < NUM_SIDES; side++) {
@@ -1813,10 +1813,10 @@ void combatManager::CycleCombatScreen()
 
     ComputeMaxExtent();
 
-    if (cyclingCreatures) {
+    if (CyclingCreatures) {
         for (side = 0; side < NUM_SIDES; side++) {
             for (int slot = 0; slot < numArmies[side]; slot++) {
-                if (!cycleMonster[side][slot])
+                if (!bCycleMonster[side][slot])
                     continue;
 
                 army* stack = &Armies[side][slot];

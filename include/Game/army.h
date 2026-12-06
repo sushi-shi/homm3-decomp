@@ -910,7 +910,7 @@ public:
     bool IsActive() const;
     inline void CheckLuck();
     void SetSpellInfluence(int spell, int power, int mastery,
-                           const hero* castingHero);
+                           const hero* casting_hero);
     void CancelIndividualSpell(int spell);
     void CancelAllSpells();
     int BottomY() const;

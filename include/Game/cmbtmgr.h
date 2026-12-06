@@ -1191,7 +1191,7 @@ private:
     void UpdateArmyGroup(int whichSide);
 
 public:
-    int PlaceLargeObstacle(unsigned terrainMask,
+    int PlaceLargeObstacle(unsigned terrain_mask,
                            unsigned specialTerrainMask);
     static bool LoadWallTraitsTable();
     void RaiseSkeletons(int side);
@@ -1296,7 +1296,7 @@ private:
     // Dreamcast KeepAttack takes TArcherID. Complete instead receives the
     // victim's army slot: retail scales its argument by sizeof(army), while
     // the current army's grid index selects the actual archer.
-    void KeepAttack(int towerPos);  // 0x465ad0
+    void KeepAttack(int iTowerPos);  // 0x465ad0
 
 public:
     void chooseArrowTowerAction();  // 0x465f20
@@ -1330,7 +1330,7 @@ private:
                                 const searchArray* search_array);  // 0x4208f0
     long get_attack_change(const army* current_army, const army* enemy,
                            type_AI_combat_parameters& data);  // 0x41f3b0
-    void mark_firewalls(const army* currentArmy, long* enemyAttacks,
+    void mark_firewalls(const army* current_army, long* enemy_attacks,
                         type_AI_combat_parameters& estimate);  // 0x4214f0
     bool move_toward(const army* current_army, long target_hex,
                               const long* enemy_attacks,
@@ -1356,8 +1356,8 @@ private:
     long choose_shooter_target(const army* current_army,
                                type_AI_combat_parameters& data,
                                long& best_value) const;  // 0x41eb80
-    bool choose_spell_action(const army* currentArmy,
-                                      long& bestValue,
+    bool choose_spell_action(const army* current_army,
+                                      long& best_value,
                                       type_AI_combat_parameters& estimate);
     long get_area_effect(long side, const army* our_army,
                          long marked_enemies,
@@ -1427,11 +1427,11 @@ public:
 private:
     bool automate_catapult();  // 0x473c00
     bool attempt_shooter_defense(
-        const army* currentArmy, const searchArray* currentSearchArray,
+        const army* current_army, const searchArray* currentSearchArray,
         const type_AI_combat_parameters& estimate);  // 0x420760
-    bool choose_defense_hex(const army* currentArmy,
-                                     const army* client, long& bestHex,
-                                     long& openHexes,
+    bool choose_defense_hex(const army* current_army,
+                                     const army* client, long& best_hex,
+                                     long& open_hexes,
                                      const searchArray* currentSearchArray);  // 0x4205d0
     void choose_shooter_action(const army* current_army,
                                bool simulated, long side);  // 0x41f060
@@ -1540,16 +1540,16 @@ public:
     // 0x5a66d0, the mass-spell applier ClearEffects (0x5a66b0) clears
     // `effected` for. It rolls SpellCastWorkChance separately per stack
     // on both sides and records which ones took the spell.
-    void SetMassSpellInfluence(const hero* castingHero, int spell,
+    void SetMassSpellInfluence(const hero* casting_hero, int spell,
                                TSkillMastery level, int power,
-                               int castingSide,
-                               long creatureSpell);  // 0x5a66d0
+                               int casting_side,
+                               long creature_spell);  // 0x5a66d0
     // 0x5a4970, the spells.obj body every AREA damage spell runs
     // through: play the spell's own sprite effect over the centre hex,
     // collect the stacks the area covers, roll each one separately and
     // damage the ones that take it. The DC prototype (spells.cpp:3324)
     // supplies the four parameter names.
-    void AreaEffect(int targetCell, int spellType, TSkillMastery mastery,
+    void AreaEffect(int targetCell, int iSpellType, TSkillMastery mastery,
                     int power);  // 0x5a4970
     // 0x5a4bc0, the field-wide burn. The DC prototype (spells.cpp:3389)
     // supplies both parameter names; `level` is what indexes the spell's
@@ -1637,10 +1637,10 @@ public:
                                std::vector<long>& result);
     // Dreamcast types creatureSpell bool; Complete's is an integer: cast_spell also forwards the
     // artifact caster value 2, and SpellCastWorkChance distinguishes == 1.
-    bool ValidSpellTargetArmy(int spellId, int castingSide,
+    bool ValidSpellTargetArmy(int spellId, int casting_side,
                               const army* targetArmy,
-                              bool firstTarget,
-                              long creatureSpell) const;  // 0x5a3c80
+                              bool first_target,
+                              long creature_spell) const;  // 0x5a3c80
     // DC CastSpell declares monster_skill as TSkillMastery. Creature and
     // artifact callers supply the same mastery domain as hero spell levels.
     void CastSpell(SpellID spellId, int targetIndex,
@@ -1648,14 +1648,14 @@ public:
                    TSkillMastery monsterSkill, long monsterPower);
     float SpellCastWorkChance(int spell, int side, const army* target,
                               bool redirected,
-                              bool firstTarget,
-                              long creatureSpell) const;
+                              bool first_target,
+                              long creature_spell) const;
     bool SpellCastWorks(int spell, int side,
                         const army* target,
                         bool redirected,
-                        long creatureSpell) const;  // 0x5a8640
+                        long creature_spell) const;  // 0x5a8640
     army* find_resurrection_target(int side, int hex,
-                                   long creatureSpell);
+                                   long creature_spell);
     army* find_animate_dead_target(int iArmyGroup, int targetIndex);
 
 private:

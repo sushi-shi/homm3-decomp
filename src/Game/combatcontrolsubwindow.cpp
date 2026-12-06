@@ -177,7 +177,7 @@ DC_LOC(177, 38)
 TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     : type_combat_sub_window(parent, "cbar.pcx")
 {
-    std::vector<widget*> newWidgets;
+    std::vector<widget*> new_widgets;
 
     m_rolloverWidget = new bitmapBackedTextWidget(214, 7, 400, 32, "",
         "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
@@ -185,7 +185,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         font::CENTER_JUSTIFIED, 8);
     m_rolloverWidget->set_help_text(gCombatWindowHelp[4].Rollover,
         gCombatWindowHelp[4].RightClick, true);
-    newWidgets.push_back(m_rolloverWidget);
+    new_widgets.push_back(m_rolloverWidget);
 
     m_logScrollUpButton = new type_func_button(624, 5, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
@@ -194,7 +194,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         gCombatWindowHelp[5].RightClick, true);
     m_logScrollUpButton->set_disabled_frame(1);
     m_logScrollUpButton->set_hotkey(KEYCODE_KP_8);
-    newWidgets.push_back(m_logScrollUpButton);
+    new_widgets.push_back(m_logScrollUpButton);
 
     m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
@@ -203,9 +203,9 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         gCombatWindowHelp[5].RightClick, true);
     m_logScrollDownButton->set_hotkey(KEYCODE_KP_2);
     m_logScrollDownButton->set_disabled_frame(3);
-    newWidgets.push_back(m_logScrollDownButton);
+    new_widgets.push_back(m_logScrollDownButton);
 
-    for (widget** it = newWidgets.begin(); it != newWidgets.end(); ++it) {
+    for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         Widgets.push_back(*it);
         if (*it)
             AddWidget(*it, -1);
@@ -683,7 +683,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 
     if (m_viewLevel == 1) {
         m_creatureIcon->SetIconFrame(info.armyType + 2);
-        const TCreatureTypeTraits& normalTraits =
+        const TCreatureTypeTraits& normal_traits =
             akCreatureTypeTraits[info.armyType];
 
         bool canShoot = info.can_shoot(NULL);
@@ -692,9 +692,9 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
 
-        sprintf(buffer, "%d(%d)", normalTraits.attackSkill, attack);
+        sprintf(buffer, "%d(%d)", normal_traits.attackSkill, attack);
         m_attackText->SetText(buffer);
-        sprintf(buffer, "%d(%d)", normalTraits.defenseSkill, defense);
+        sprintf(buffer, "%d(%d)", normal_traits.defenseSkill, defense);
         m_defenseText->SetText(buffer);
 
         if (info.sMonInfo.damageLowBound != info.sMonInfo.damageHighBound) {

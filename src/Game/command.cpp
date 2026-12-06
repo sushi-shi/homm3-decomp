@@ -169,10 +169,10 @@ MAC_ADDRESS(0x0820fc, 0x1b8)  // anchor-callee: Main's other automate callee (no
 DC_LOC(193, 67)
 bool combatManager::automate_first_aid_tent()
 {
-    const army* currentArmy = get_current_army();
-    int side = currentArmy->get_controlling_side();
+    const army* current_army = get_current_army();
+    int side = current_army->get_controlling_side();
 
-    if (currentArmy->armyType != eCreatureFirstAidTent)
+    if (current_army->armyType != eCreatureFirstAidTent)
         return false;
 
     int bestIndex = -1;
@@ -201,7 +201,7 @@ bool combatManager::automate_first_aid_tent()
     }
 
     if (!is_computer_action()) {
-        if (currentArmy->get_controller()->get_secondary_skill(
+        if (current_army->get_controller()->get_secondary_skill(
                 eSecSkillFirstAid) > 0)
             return false;
     }
@@ -372,13 +372,13 @@ process_action:
 
 // Build twelve legal approach records around the target hex. Keep the
 // canonical CanFit, IsMoat, OffsetToFront and swap calls. DC517/539 assign
-// each validity flag from one && expression; DC566..569 choose targetGroup
+// each validity flag from one && expression; DC566..569 choose target_group
 // with if/else; DC573-578 clears one flag before DC580's final writes (Mac
 // 0x82bac..0x82be0 agrees). The turn test is not army::NeedToTurn: DC, Mac and
-// retail all inline (m_facing == 0) == (targetIndex <= 2) with no direction <
+// retail all inline (m_facing == 0) == (target_index <= 2) with no direction <
 // 6 guard, while NeedToTurn's own DC body keeps the guard and >= 3/inequality
 // form. DC reuses attack_angle's register and retail its slot for the final
-// nearest-direction loop, so that loop indexes by attackAngle (91.37 -> 100).
+// nearest-direction loop, so that loop indexes by attack_angle (91.37 -> 100).
 VA(0x00474690, 0x36B)
 DC_ADDRESS(0x06b66c, 0x410)
 MAC_ADDRESS(0x082810, 0x4a0)  // anchor-callee: CanFit/SeedCombatPosition/GetSpeed + order-map
@@ -390,121 +390,121 @@ void combatManager::SetCombatDirections(int hex)
 
     int oldSide;
     int oldSlot;
-    bool secondIsValid;
-    long attackAngle;
-    long firstHex;
-    int targetIndex;
-    int targetGroup;
-    army* currentArmy;
-    bool firstIsValid;
+    bool second_is_valid;
+    long attack_angle;
+    long first_hex;
+    int target_index;
+    int target_group;
+    army* current_army;
+    bool first_is_valid;
     long closest;
-    long secondHex;
+    long second_hex;
 
-    currentArmy = get_current_army();
-    oldSide = currentArmy->groupToAttack;
-    oldSlot = currentArmy->indexToAttack;
-    currentArmy->groupToAttack = -1;
-    currentArmy->indexToAttack = -1;
+    current_army = get_current_army();
+    oldSide = current_army->groupToAttack;
+    oldSlot = current_army->indexToAttack;
+    current_army->groupToAttack = -1;
+    current_army->indexToAttack = -1;
 
-    gpSearchArray->SeedCombatPosition(currentArmy, currControl,
-                                     currentArmy->GetSpeed(), false, -1);
+    gpSearchArray->SeedCombatPosition(current_army, currControl,
+                                     current_army->GetSpeed(), false, -1);
 
     for (int i = 0; i < COMBAT_ATTACK_ANGLE_COUNT; i++) {
         m_combatDirections[0][i] = 0;
         m_combatDirections[1][i] = -1;
     }
 
-    for (attackAngle = COMBAT_ATTACK_ANGLE_0;
-         attackAngle < COMBAT_ATTACK_ANGLE_COUNT; attackAngle++) {
-        targetIndex = attackAngle / 2;
-        firstHex = gAdjacentIndex[hex].adjacent[targetIndex];
-        if (!ValidHex(firstHex))
+    for (attack_angle = COMBAT_ATTACK_ANGLE_0;
+         attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
+        target_index = attack_angle / 2;
+        first_hex = gAdjacentIndex[hex].adjacent[target_index];
+        if (!ValidHex(first_hex))
             continue;
-        firstIsValid = cell[firstHex].bValidMove
-                && currentArmy->CanFit(firstHex, 0, NULL)
-                && !gpSearchArray->is_moat(firstHex);
-        if (firstIsValid && currentArmy->Is(creatureDoubleWide)
+        first_is_valid = cell[first_hex].bValidMove
+                && current_army->CanFit(first_hex, 0, NULL)
+                && !gpSearchArray->is_moat(first_hex);
+        if (first_is_valid && current_army->Is(creatureDoubleWide)
                 && gpSearchArray->is_moat(
-                    firstHex + currentArmy->OffsetToFront(-1)))
-            firstIsValid = false;
+                    first_hex + current_army->OffsetToFront(-1)))
+            first_is_valid = false;
 
-        targetGroup = (targetIndex + 3) % 6;
-        if (firstIsValid) {
-            m_combatDirections[1][attackAngle] = firstHex;
-            m_combatDirections[0][attackAngle] = targetGroup + const_attack_northeast;
+        target_group = (target_index + 3) % 6;
+        if (first_is_valid) {
+            m_combatDirections[1][attack_angle] = first_hex;
+            m_combatDirections[0][attack_angle] = target_group + const_attack_northeast;
         }
 
-        if (!currentArmy->Is(creatureDoubleWide))
+        if (!current_army->Is(creatureDoubleWide))
             continue;
 
-        secondHex = firstHex - currentArmy->OffsetToFront(-1);
-        secondIsValid = cell[secondHex].bValidMove
-                && currentArmy->CanFit(secondHex, 0, NULL)
-                && !gpSearchArray->is_moat(secondHex);
-        if (secondIsValid && currentArmy->Is(creatureDoubleWide)
+        second_hex = first_hex - current_army->OffsetToFront(-1);
+        second_is_valid = cell[second_hex].bValidMove
+                && current_army->CanFit(second_hex, 0, NULL)
+                && !gpSearchArray->is_moat(second_hex);
+        if (second_is_valid && current_army->Is(creatureDoubleWide)
                 && gpSearchArray->is_moat(
-                    secondHex + currentArmy->OffsetToFront(-1)))
-            secondIsValid = false;
+                    second_hex + current_army->OffsetToFront(-1)))
+            second_is_valid = false;
 
-        if (!firstIsValid && !secondIsValid)
+        if (!first_is_valid && !second_is_valid)
             continue;
 
-        m_combatDirections[0][attackAngle] = targetGroup + const_attack_northeast;
-        if (targetIndex == COMBAT_DIRECTION_EAST
-                || targetIndex == COMBAT_DIRECTION_WEST) {
-            if (secondIsValid)
-                m_combatDirections[1][attackAngle] = secondHex;
+        m_combatDirections[0][attack_angle] = target_group + const_attack_northeast;
+        if (target_index == COMBAT_DIRECTION_EAST
+                || target_index == COMBAT_DIRECTION_WEST) {
+            if (second_is_valid)
+                m_combatDirections[1][attack_angle] = second_hex;
             continue;
         }
 
-        if ((currentArmy->facing == 0) == (targetIndex <= 2)) {
-            std::swap(firstHex, secondHex);
-            std::swap(firstIsValid, secondIsValid);
+        if ((current_army->facing == 0) == (target_index <= 2)) {
+            std::swap(first_hex, second_hex);
+            std::swap(first_is_valid, second_is_valid);
         }
 
-        if (targetIndex >= 2 && targetIndex <= 3)
-            targetGroup = const_attack_up;
+        if (target_index >= 2 && target_index <= 3)
+            target_group = const_attack_up;
         else
-            targetGroup = const_attack_down;
-        if (firstIsValid && secondIsValid) {
-            if (attackAngle == COMBAT_ATTACK_ANGLE_5
-                    || attackAngle == COMBAT_ATTACK_ANGLE_6
-                    || attackAngle == COMBAT_ATTACK_ANGLE_0
-                    || attackAngle == COMBAT_ATTACK_ANGLE_11)
-                firstIsValid = false;
+            target_group = const_attack_down;
+        if (first_is_valid && second_is_valid) {
+            if (attack_angle == COMBAT_ATTACK_ANGLE_5
+                    || attack_angle == COMBAT_ATTACK_ANGLE_6
+                    || attack_angle == COMBAT_ATTACK_ANGLE_0
+                    || attack_angle == COMBAT_ATTACK_ANGLE_11)
+                first_is_valid = false;
             else
-                secondIsValid = false;
+                second_is_valid = false;
         }
-        if (firstIsValid) {
-            m_combatDirections[1][attackAngle] = firstHex;
+        if (first_is_valid) {
+            m_combatDirections[1][attack_angle] = first_hex;
         } else {
-            m_combatDirections[1][attackAngle] = secondHex;
-            m_combatDirections[0][attackAngle] = targetGroup;
+            m_combatDirections[1][attack_angle] = second_hex;
+            m_combatDirections[0][attack_angle] = target_group;
         }
     }
 
-    for (attackAngle = COMBAT_ATTACK_ANGLE_0;
-         attackAngle < COMBAT_ATTACK_ANGLE_COUNT; attackAngle++) {
-        if (m_combatDirections[0][attackAngle])
+    for (attack_angle = COMBAT_ATTACK_ANGLE_0;
+         attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
+        if (m_combatDirections[0][attack_angle])
             continue;
 
         closest = COMBAT_ATTACK_ANGLE_COUNT;
         for (long j = 0; j < COMBAT_ATTACK_ANGLE_COUNT; j++) {
-            if (attackAngle == j)
+            if (attack_angle == j)
                 continue;
-            long distance = abs(attackAngle - j);
+            long distance = abs(attack_angle - j);
             if (distance > 6)
                 distance = 6 - distance;
             if (m_combatDirections[0][j] && distance < closest) {
                 closest = distance;
-                m_combatDirections[0][attackAngle] = m_combatDirections[0][j];
-                m_combatDirections[1][attackAngle] = m_combatDirections[1][j];
+                m_combatDirections[0][attack_angle] = m_combatDirections[0][j];
+                m_combatDirections[1][attack_angle] = m_combatDirections[1][j];
             }
         }
     }
 
-    currentArmy->groupToAttack = oldSide;
-    currentArmy->indexToAttack = oldSlot;
+    current_army->groupToAttack = oldSide;
+    current_army->indexToAttack = oldSlot;
 }
 
 VA_COMPGEN(0x0047a670, 0x11, TREE_BEGIN, SpellID_set)
@@ -1206,12 +1206,12 @@ void combatManager::auto_resolve_combat()
                         armyGroup& attacking_army, armyGroup& defending_army,
                         const town* defending_town, NewmapCell* cell);
 
-    armyGroup localArmies[NUM_SIDES];
+    armyGroup local_armies[NUM_SIDES];
     int side;
     for (side = 0; side < NUM_SIDES; side++)
-        localArmies[side] = *ArmyGroups[side];
+        local_armies[side] = *ArmyGroups[side];
 
-    AI_auto_combat(Heroes[0], Heroes[1], localArmies[0], localArmies[1],
+    AI_auto_combat(Heroes[0], Heroes[1], local_armies[0], local_armies[1],
                    combatTown, EventCell);
 
     for (side = 0; side < NUM_SIDES; side++) {
@@ -1221,7 +1221,7 @@ void combatManager::auto_resolve_combat()
                     && !stack->Is(creatureSiegeWeapon)
                     && stack->origPos >= 0) {
                 stack->numTroops =
-                    localArmies[side].numTroops[stack->origPos];
+                    local_armies[side].numTroops[stack->origPos];
                 if (stack->numTroops == 0)
                     stack->sMonInfo.attributes |= creatureImmobilized;
             }
@@ -1712,14 +1712,14 @@ MAC_ADDRESS(0x0853cc, 0x6e4)
 DC_LOC(2504, 262)
 void combatManager::DoVictory(int winningGroup)
 {
-    int lastAliveSideIndex = 1 - winningGroup;
-    if (lastAliveSideIndex == LAST_ALIVE_ATTACKER) {
+    int iLastAliveSideIndex = 1 - winningGroup;
+    if (iLastAliveSideIndex == LAST_ALIVE_ATTACKER) {
         if (Heroes[0])
             Heroes[0]->remove_artifact(eArtifactHolyGrail);
-    } else if (lastAliveSideIndex == LAST_ALIVE_DEFENDER) {
+    } else if (iLastAliveSideIndex == LAST_ALIVE_DEFENDER) {
         if (Heroes[1])
             Heroes[1]->remove_artifact(eArtifactHolyGrail);
-    } else if (lastAliveSideIndex == LAST_ALIVE_NEITHER) {
+    } else if (iLastAliveSideIndex == LAST_ALIVE_NEITHER) {
         if (Heroes[0])
             Heroes[0]->remove_artifact(eArtifactHolyGrail);
         if (Heroes[1])
@@ -1758,7 +1758,7 @@ void combatManager::DoVictory(int winningGroup)
                 akCreatureTypeTraits[skeleton_type].hitPoints;
             bool anythingDied = false;
             for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
-                army* stack = &Armies[lastAliveSideIndex][slot];
+                army* stack = &Armies[iLastAliveSideIndex][slot];
                 if (stack->armyType == eCreatureNone)
                     continue;
                 int killed = stack->origNumTroops - stack->numTroops;
@@ -1792,23 +1792,23 @@ void combatManager::DoVictory(int winningGroup)
         }
     }
 
-    int experience = 0;
-    std::vector<type_artifact> lootedArtifacts;
+    int iExperience = 0;
+    std::vector<type_artifact> looted_artifacts;
     if (winningGroup != -1) {
         if (Heroes[winningGroup]) {
-            CalculateGainedExperience(winningGroup, &experience);
+            CalculateGainedExperience(winningGroup, &iExperience);
             // The LOCAL human's experience is awarded later, beside the
             // results window; a remote or AI winner gets it here.
             if (!IsLocalHuman[winningGroup])
-                Heroes[winningGroup]->GiveExperience(experience, 1, true);
+                Heroes[winningGroup]->GiveExperience(iExperience, 1, true);
             RaiseSkeletons(winningGroup);
             LearnSpellFromEagleEye(winningGroup);
-            LootDeadHero(winningGroup, lootedArtifacts);
+            LootDeadHero(winningGroup, looted_artifacts);
         }
         if (Heroes[winningGroup])
             Heroes[winningGroup]->ApplyBattleWinTemps();
-        if (Heroes[lastAliveSideIndex])
-            Heroes[lastAliveSideIndex]->ApplyBattleLossTemps();
+        if (Heroes[iLastAliveSideIndex])
+            Heroes[iLastAliveSideIndex]->ApplyBattleLossTemps();
     } else {
         if (Heroes[0])
             Heroes[0]->ApplyBattleLossTemps();
@@ -1831,12 +1831,12 @@ void combatManager::DoVictory(int winningGroup)
         gpWindowManager->UpdateScreen();
     }
 
-    int dialogtimeout = 15000;
+    int DIALOG_TIMEOUT = 15000;
     if (gbRemoteOn && !gbThisNetGotAdventureControl) {
-        giDialogTimeout = GameTime::Get() + dialogtimeout;
+        giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT;
     } else {
         giDialogTimeout = 0;
-        dialogtimeout = 0;
+        DIALOG_TIMEOUT = 0;
     }
     if (gbGoSolo)
         giDialogTimeout = GameTime::Get() + 2000;
@@ -1844,26 +1844,26 @@ void combatManager::DoVictory(int winningGroup)
     if (winningGroup != -1 && iPlayer[winningGroup] != -1
         && gpGame->IsLocalHuman(iPlayer[winningGroup])) {
         {
-            TCombatResultsWindow resultsWindow(
+            TCombatResultsWindow results_window(
                 Heroes[0], Heroes[1], winningGroup, winningGroup,
-                combatTown != NULL, experience);
+                combatTown != NULL, iExperience);
             gpSoundManager->StartMP3(
                 combatMusicFile[combatMusic], 1, true);
-            resultsWindow.DoModal();
+            results_window.DoModal();
         }
         if (Heroes[winningGroup]) {
             Heroes[winningGroup]->GiveExperience(
-                experience, !IsLocalHuman[winningGroup], true);
-            show_eagle_eye(winningGroup, dialogtimeout);
-            show_looted_artifacts(lootedArtifacts, dialogtimeout);
+                iExperience, !IsLocalHuman[winningGroup], true);
+            show_eagle_eye(winningGroup, DIALOG_TIMEOUT);
+            show_looted_artifacts(looted_artifacts, DIALOG_TIMEOUT);
         }
     } else if (!gbGoSolo) {
-        TCombatResultsWindow resultsWindow(
-            Heroes[0], Heroes[1], lastAliveSideIndex, winningGroup,
+        TCombatResultsWindow results_window(
+            Heroes[0], Heroes[1], iLastAliveSideIndex, winningGroup,
             combatTown != NULL, 0);
         gpSoundManager->StartMP3(
             combatMusicFile[combatMusic], 1, true);
-        resultsWindow.DoModal();
+        results_window.DoModal();
     }
 
     giDialogTimeout = 0;
@@ -2299,39 +2299,39 @@ MAC_ADDRESS(0x086dac, 0x1f8)
 DC_LOC(3365, 60)
 bool combatManager::process_move_then_attack(message& msg)
 {
-    army* currentArmy = get_current_army();
-    int oldGridIndex = currentArmy->gridIndex;
-    int oldFacing = currentArmy->facing;
+    army* current_army = get_current_army();
+    int oldGridIndex = current_army->gridIndex;
+    int oldFacing = current_army->facing;
 
     ResetCyclingCreatures();
-    currentArmy->joustBonus = 0;
+    current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra) {
-        if (currentArmy->move_to(giNextActionExtra, false)) {
-            if (!currentArmy->Is(creatureImmobilized))
-                currentArmy->attack_hex(giNextActionGridIndex, false);
+        if (current_army->move_to(giNextActionExtra, false)) {
+            if (!current_army->Is(creatureImmobilized))
+                current_army->attack_hex(giNextActionGridIndex, false);
         }
     } else {
-        if (!currentArmy->Is(creatureImmobilized))
-            currentArmy->attack_hex(giNextActionGridIndex, false);
+        if (!current_army->Is(creatureImmobilized))
+            current_army->attack_hex(giNextActionGridIndex, false);
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-        currentArmy->check_obstacle_attacks(false);
+        current_army->check_obstacle_attacks(false);
     }
 
-    currentArmy->sMonInfo.attributes |= creatureDone;
-    currentArmy->joustBonus = 0;
+    current_army->sMonInfo.attributes |= creatureDone;
+    current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
-            && (currentArmy->armyType == eCreatureHarpy
-                || currentArmy->armyType
+            && (current_army->armyType == eCreatureHarpy
+                || current_army->armyType
                        == eCreatureHarpyHag)
-            && !currentArmy->Is(creatureImmobilized)
-            && !currentArmy->IsIncapacitated()) {
-        currentArmy->move_to(oldGridIndex, false);
+            && !current_army->Is(creatureImmobilized)
+            && !current_army->IsIncapacitated()) {
+        current_army->move_to(oldGridIndex, false);
     }
 
-    if (oldFacing != currentArmy->facing
-            && !currentArmy->Is(creatureImmobilized)) {
-        currentArmy->SetupAnimation();
-        currentArmy->Turn(true);
+    if (oldFacing != current_army->facing
+            && !current_army->Is(creatureImmobilized)) {
+        current_army->SetupAnimation();
+        current_army->Turn(true);
     }
 
     if (CheckWin(&msg)) {
@@ -2733,25 +2733,25 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
                              int bFizzleItIn)
 {
     long replaced = 0;
-    int slot = -1;
+    int iSlot = -1;
     for (long candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
         const army* stack = &Armies[iSide][candidate];
         if (stack->armyType == eCreatureNone) {
-            slot = candidate;
+            iSlot = candidate;
             break;
         }
         if (stack->numTroops == 0
                 && stack->Is(creatureImmobilized) && stack->Is(creatureSummoned)) {
-            slot = candidate;
+            iSlot = candidate;
             replaced = 1;
             break;
         }
     }
-    if (slot == -1 || cell[iGridIndex].HasArmy())
+    if (iSlot == -1 || cell[iGridIndex].HasArmy())
         return NULL;
 
-    army* newArmy = &Armies[iSide][slot];
-    newArmy->Init(iMonType, iMonQty, Heroes[iSide], iSide, slot, iGridIndex,
+    army* newArmy = &Armies[iSide][iSlot];
+    newArmy->Init(iMonType, iMonQty, Heroes[iSide], iSide, iSlot, iGridIndex,
                   -1);
     newArmy->LoadResources();
     newArmy->sMonInfo.attributes |= iSetAttributes;
@@ -2761,7 +2761,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
     if (bFizzleItIn
             && !IsQuickCombat()) {
         ResetLimitCreature();
-        MarkCreatureEffect(iSide, slot);
+        MarkCreatureEffect(iSide, iSlot);
         ComputeMaxExtent();
         gpWindowManager->SaveFizzleSourceX(Extent);
         DrawFrame(false, false, false, 0, true, false);
@@ -2798,16 +2798,16 @@ void combatManager::ViewCastleBallista(int bIsQuickInfo)
         return;
 
     std::string msg;
-    int numArchers;
-    int skill;
-    combatTown->CalcNumLevelArchers(&numArchers, &skill);
+    int iNumArchers;
+    int iSkill;
+    combatTown->CalcNumLevelArchers(&iNumArchers, &iSkill);
     msg = get_tower_string(eWallSectionMainBuilding,
-                           numArchers, skill);
+                           iNumArchers, iSkill);
     if (fortificationLevel >= eFortificationCastle) {
         msg += get_tower_string(eWallSectionUpperTower,
-                                (numArchers + 1) / 2, skill);
+                                (iNumArchers + 1) / 2, iSkill);
         msg += get_tower_string(eWallSectionLowerTower,
-                                (numArchers + 1) / 2, skill);
+                                (iNumArchers + 1) / 2, iSkill);
     }
 
     NormalDialog(msg.c_str(),

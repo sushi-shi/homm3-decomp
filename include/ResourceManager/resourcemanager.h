@@ -38,7 +38,7 @@ void RemapGraphics();
 void SaturateGraphics();
 // Complete adds an error-code output to Dreamcast's two-boolean form. The
 // sole retail caller passes an int*, and the catch handler stores through it.
-bool Open(bool openSprites, bool openBitmaps, int* errorCode);
+bool Open(bool open_sprites, bool open_bitmaps, int* errorCode);
 void Close();
 void Expunge();
 bool Report(const char* filename);

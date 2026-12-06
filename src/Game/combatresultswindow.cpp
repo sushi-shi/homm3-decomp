@@ -113,13 +113,13 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWindow;
 // mass axis has a three-statement window, and naming more widgets overshoots
 // it (M=20 is 95.5336, M=24 96.1640). What is left is the frame-slot
 // permutation described above, not the inliner.
-// The 99.86% residual is one home swap: retail keeps myHero in attacker's
+// The 99.86% residual is one home swap: retail keeps my_hero in attacker's
 // dead parameter slot [ebp+8] (it even stores attacker back there at
 // 0x47032a) and the push_back temporary at [ebp-0x14]; this compile does
 // the reverse. Byte-flat: a non-const pointer, `!mySide`, a parenthesised
 // test. `mySide ? defender : attacker` and `mySide != 0 ? ...` give 99.73%.
 // 2026-12-06, also byte-flat: an if/else assignment, an inline side
-// selector, a reference or pointer bound to myHero, a named background
+// selector, a reference or pointer bound to my_hero, a named background
 // widget (99.856). Initialised from one hero and overwritten 99.52..99.75;
 // a two-hero array 98.28.
 VA(0x004702d0, 0x176D)
@@ -135,14 +135,14 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     long amount;
     TCreatureType type;
-    int deadArmyTypes[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
-    int deadArmyNumTroops[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    int iDeadArmyTypes[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    int iDeadArmyNumTroops[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
 
     // The hero whose result the window narrates.
-    const hero* const myHero = my_side == 0 ? attacker : defender;
+    const hero* const my_hero = my_side == 0 ? attacker : defender;
 
-    int ttlDeadArmies[combatManager::NUM_SIDES];
-    char text[100];
+    int iTtlDeadArmies[combatManager::NUM_SIDES];
+    char cText[100];
     int firstX;
 
     Widgets.push_back(new bitmapBorder(
@@ -270,27 +270,27 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_FLED]);
         else
             strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_VICTORY]);
-        if (myHero) {
+        if (my_hero) {
             char cTemp[150];
             sprintf(cTemp, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
-                myHero->name, experience);
+                my_hero->name, experience);
             strcat(gText, cTemp);
         }
-        if (is_siege && myHero == defender) {
+        if (is_siege && my_hero == defender) {
             videoId = 4;
             combatMusic = 2;
         } else {
             videoId = 0;
             combatMusic = 0;
         }
-    } else if (myHero) {
+    } else if (my_hero) {
         if (gbSurrenderWin)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], myHero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], my_hero->name);
         else if (gbRetreatWin)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], myHero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], my_hero->name);
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], myHero->name);
-        if (is_siege && myHero == defender) {
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], my_hero->name);
+        if (is_siege && my_hero == defender) {
             videoId = 1;
             combatMusic = 5;
         } else if (gbSurrenderWin) {
@@ -343,22 +343,22 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     // is data-driven, so every icon and every count text it emits carries
     // BACKGROUND_ID rather than one of the Dreamcast-only LOSS ids.
     for (int side = 0; side < combatManager::NUM_SIDES; side++) {
-        ttlDeadArmies[side] = 0;
+        iTtlDeadArmies[side] = 0;
         for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             type = gpCombatManager->Armies[side][slot].armyType;
             amount = gpCombatManager->Armies[side][slot].origNumTroops
                 - gpCombatManager->Armies[side][slot].numTroops;
             if (type != eCreatureNone && amount > 0) {
                 int row;
-                for (row = 0; row < ttlDeadArmies[side]; row++)
-                    if (deadArmyTypes[side][row] == type)
+                for (row = 0; row < iTtlDeadArmies[side]; row++)
+                    if (iDeadArmyTypes[side][row] == type)
                         break;
-                if (row < ttlDeadArmies[side]) {
-                    deadArmyNumTroops[side][row] += amount;
+                if (row < iTtlDeadArmies[side]) {
+                    iDeadArmyNumTroops[side][row] += amount;
                 } else {
-                    deadArmyTypes[side][row] = type;
-                    deadArmyNumTroops[side][row] = amount;
-                    ttlDeadArmies[side]++;
+                    iDeadArmyTypes[side][row] = type;
+                    iDeadArmyNumTroops[side][row] = amount;
+                    iTtlDeadArmies[side]++;
                 }
             }
         }
@@ -366,22 +366,22 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     for (int lossSide = 0; lossSide < 2; lossSide++) {
         int rowY = lossSide ? 440 : 343;
-        if (ttlDeadArmies[lossSide] <= 0)
+        if (iTtlDeadArmies[lossSide] <= 0)
             Widgets.push_back(new textWidget(
                 42, rowY + 10, 384, 36, (*GameText)[GENERAL_TEXT_NONE],
                 "smalfont.fnt", font::PRIMARY, BACKGROUND_ID,
                 font::CENTER_JUSTIFIED, 0, 8));
-        int maxToShow = min(ttlDeadArmies[lossSide], 7);
-        firstX = (468 - 42 * maxToShow) / 2 + 11;
-        for (int row = 0; row < maxToShow; row++) {
+        int iMaxToShow = min(iTtlDeadArmies[lossSide], 7);
+        firstX = (468 - 42 * iMaxToShow) / 2 + 11;
+        for (int row = 0; row < iMaxToShow; row++) {
             int x = firstX + 42 * row;
             Widgets.push_back(new iconWidget(
                 x, rowY, 32, 32, BACKGROUND_ID, "cprsmall.def",
-                deadArmyTypes[lossSide][row] + 2, 0, false, 0,
+                iDeadArmyTypes[lossSide][row] + 2, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
-            sprintf(text, "%d", deadArmyNumTroops[lossSide][row]);
+            sprintf(cText, "%d", iDeadArmyNumTroops[lossSide][row]);
             Widgets.push_back(new textWidget(
-                x - 5, rowY + 38, 32, 32, text, "smalfont.fnt",
+                x - 5, rowY + 38, 32, 32, cText, "smalfont.fnt",
                 font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
         }
     }
