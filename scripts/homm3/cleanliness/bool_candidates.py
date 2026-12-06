@@ -54,7 +54,7 @@ import sys
 
 from homm3.cleanliness import bool_literals as bl
 
-VERSION = 2
+VERSION = 3
 CACHE = "build/bool-candidates"
 REVIEWS = "config/reviews/bool-candidates.tsv"
 TIERS = ("proof", "strong")
@@ -257,12 +257,17 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                 return function, i
         return None
 
+    def function_usr(function) -> str:
+        """A function's identity across redeclarations: a file-static's USR
+        names the file of the declaration it is taken from."""
+        return (function.canonical or function).get_usr()
+
     def key_of(decl) -> str | None:
         """The node key of a declaration, or None when it is no candidate."""
         if decl is None:
             return None
         if decl.kind in function_kinds:
-            return f"R:{decl.get_usr()}" if decl.kind not in (K.CONSTRUCTOR, K.DESTRUCTOR) \
+            return f"R:{function_usr(decl)}" if decl.kind not in (K.CONSTRUCTOR, K.DESTRUCTOR) \
                 and is_byte(decl.result_type) else None
         if not is_byte(decl.type):
             return None
@@ -278,7 +283,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
             found = param_index(decl)
             if found is None:
                 return None
-            return f"P:{found[0].get_usr()}#{found[1]}"
+            return f"P:{function_usr(found[0])}#{found[1]}"
         return None
 
     def add_node(key, decl, kind, name, extra=None, span_cursor=None):
@@ -309,7 +314,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
             for i, param in enumerate(cursor.get_arguments()):
                 if not is_byte(param.type) or name is None:
                     continue
-                pkey = f"P:{cursor.get_usr()}#{i}"
+                pkey = f"P:{function_usr(cursor)}#{i}"
                 add_node(pkey, param, "param", f"{name}({param.spelling or '#' + str(i + 1)})",
                          {"function": name, "arity": arity, "index": i})
                 defaults = [c for c in param.get_children() if c.kind.is_expression()]
@@ -342,7 +347,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
 
     def link_overrides(method):
         """A virtual's byte return and parameters are retyped with its bases'."""
-        usr = method.get_usr()
+        usr = function_usr(method)
         params = list(method.get_arguments())
         for base in overridden(method):
             pairs = [(f"R:{usr}", f"R:{base}")] if key_of(method) else []
@@ -551,7 +556,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                         if ptype.kind in (T.LVALUEREFERENCE, T.POINTER):
                             event(key, "read", "address", ref, function=name, index=i)
                             return
-                        target = f"P:{callee.get_usr()}#{i}" if is_byte(params[i].type) \
+                        target = f"P:{function_usr(callee)}#{i}" if is_byte(params[i].type) \
                             else None
                         if target:
                             event(key, "read", "to-node", ref, other=target)
@@ -647,7 +652,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                 for i, argument in enumerate(cursor.get_arguments()):
                     if i < len(params) and is_byte(params[i].type) and \
                             params[i].type.get_canonical().kind not in (T.LVALUEREFERENCE,):
-                        record_write(f"P:{callee.get_usr()}#{i}", argument, cursor)
+                        record_write(f"P:{function_usr(callee)}#{i}", argument, cursor)
         elif kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR) and chain and \
                 cursor.referenced is not None and cursor.referenced.kind not in function_kinds:
             key = key_of(cursor.referenced)
@@ -801,12 +806,21 @@ def units_using(root: Path, keys: set[str], images=None) -> dict:
 def fix_edits(nodes: dict, selected: set[str]) -> tuple[list, list[str]]:
     """(edits, problems) retyping the selected nodes' type spans."""
     owners = defaultdict(set)
+    statements = defaultdict(set)                     # declarators sharing one type
     for key, node in nodes.items():
         for span in node["spans"]:
             owners[tuple(span[:3])].add(key)
+        if node.get("kind") in ("field", "local", "global"):
+            statements[(node["file"], node["line"])].add(key)
     edits, problems = [], []
     for key in sorted(selected):
         node = nodes[key]
+        others = statements.get((node["file"], node["line"]), set()) - selected
+        if node.get("kind") in ("field", "local", "global") and others:
+            problems.append(f"{node['file']}:{node['line']}: {node['name']}: declared with "
+                            f"{', '.join(nodes[o]['name'] for o in sorted(others))}; "
+                            f"edit by hand")
+            continue
         if not node["spans"]:
             problems.append(f"{node['file']}:{node['line']}: {node['name']}: no type span")
         for path, start, end, written in node["spans"]:

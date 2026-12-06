@@ -191,6 +191,15 @@ class Pure(unittest.TestCase):
         edits, problems = bc.fix_edits(nodes, {"A", "B"})
         self.assertEqual(edits, [("f", 0, 13, "unsigned char", "bool")])
 
+    def test_second_declarator_keeps_the_statement_together(self):
+        nodes = {"A": {"name": "a", "kind": "local", "file": "f", "line": 3,
+                       "spans": [["f", 0, 13, "unsigned char"]]},
+                 "B": {"name": "b", "kind": "local", "file": "f", "line": 3,
+                       "spans": [["f", 20, 20, ""]]}}
+        edits, problems = bc.fix_edits(nodes, {"A"})
+        self.assertEqual(edits, [])
+        self.assertTrue(problems)
+
 
 if __name__ == "__main__":
     unittest.main()
