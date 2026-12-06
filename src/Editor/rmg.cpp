@@ -5086,10 +5086,8 @@ void type_random_map_generator::initializeZones(TRmgTemplate* mapTemplate)
 // (Mac 0x23d7c0..0x23d8a8 here, 0x23e468..0x23e54c in drawIslandBoundary),
 // then looks the cell up by position: through the generator's forwarder
 // here (two copies, 0x23d8ac..0x23d8cc), through the map there (one,
-// 0x23e550..0x23e564). Both Windows images are exact with either spelling.
-// connectJunctionEntrance clamps its zone position the same way and reuses
-// it for the 3x3 scan (Mac 0x247988..0x247b98); its Windows body still has
-// the scalar form.
+// 0x23e550..0x23e564). Both Windows images are exact with either spelling;
+// connectJunctionEntrance keeps its scalars for the reason recorded there.
 VA(0x0053BFF0, 0x22B)
 MAC_ADDRESS(0x23d684, 0x408)
 void type_random_map_generator::drawIrregularZoneBoundary(
