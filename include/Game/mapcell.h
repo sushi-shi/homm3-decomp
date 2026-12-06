@@ -623,7 +623,7 @@ public:
     // moves DoEventSkeleton (94.46%) and game::RandomizeEvents: Complete
     // passes ints.
     int GetSkeletonArtifact() const;
-    void SetSkeleton(int id, bool hasTreasure, short artifact);
+    void SetSkeleton(int id, bool has_treasure, short artifact);
     TArtifact GetTreasureArtifact() const;
     short GetTreasureSize() const;
     bool TreasureIsArtifact() const;
@@ -1136,13 +1136,13 @@ private:
     NewmapCell* zCell(int x, int y, int z);
 
 public:
-    int Load(TAbstractFile* infile, int size, bool twoLayers,
+    int Load(TAbstractFile* infile, int size, bool two_layers,
              int saveVersion);
     int Save(TAbstractFile* outfile, int size, unsigned char two_layers);
     // `ret 0x10`: FOUR arguments, one more than Save's three. The fourth is
     // the map version, and Read forwards it verbatim to readMapObjects and
     // readTimedEventList and reads it nowhere else.
-    int Read(TAbstractFile* infile, int size, bool twoLayers,
+    int Read(TAbstractFile* infile, int size, bool two_layers,
              int mapVersion);
 
 private:
@@ -1256,14 +1256,14 @@ public:
                          int mapVersion);
     // 0x505a10. advManager::EraseObj re-derives every touched cell's extra
     // info through it once the object's entry has been spliced out.
-    void CalculateCellExtra(NewmapCell& thisCell, bool setExtraInfo);
+    void CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo);
     int readSignData(TAbstractFile* infile, CObject* signObject);
     int readMineData(TAbstractFile* infile, CObject* mineObject);
     int readAbandonedMineData(TAbstractFile* infile, CObject* mineObject);
     int loadTreasureList(TAbstractFile* infile);
 
 private:
-    void calc_cell_extra(NewmapCell& thisCell, bool setExtraInfo);
+    void calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo);
 
 public:
     // Role-based names. DoCombat (0x4ad470) broadcasts the defeated hero
@@ -1589,11 +1589,11 @@ inline int ExtraInfoUnion::GetSkeletonArtifact() const { return skeleton_info.ar
 
 DC_ADDRESS(0x09c8e4, 0x32)
 DC_LOC(1104, 4)
-inline void ExtraInfoUnion::SetSkeleton(int id, bool hasTreasure, short artifact)
+inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, short artifact)
 {
     skeleton_info.id = id;
     skeleton_info.artifact = artifact;
-    skeleton_info.has_treasure = hasTreasure;
+    skeleton_info.has_treasure = has_treasure;
 }
 
 // DC MapCell.h:1111/1116. The original return domains

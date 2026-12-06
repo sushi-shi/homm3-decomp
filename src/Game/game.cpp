@@ -5709,7 +5709,7 @@ MAC_ADDRESS(0x0da3e0, 0x138)
 DC_LOC(6390, 56)
 int NewSMapHeader::saveLossCondition(char type, TAbstractFile* outfile)
 {
-    short shortBuffer;
+    short short_buffer;
     switch (type) {
     case eLCLoseTown:
         writeValue<char>(outfile, m_lossCondition.TownX);
@@ -5722,10 +5722,10 @@ int NewSMapHeader::saveLossCondition(char type, TAbstractFile* outfile)
         break;
 
     case eLCTimeExpires:
-        shortBuffer = m_lossCondition.NumDays;
-        DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
-        if (outfile->write(&shortBuffer, sizeof(shortBuffer))
-            < sizeof(shortBuffer))
+        short_buffer = m_lossCondition.NumDays;
+        DECODE_LITTLE_ENDIAN_SHORT(short_buffer);
+        if (outfile->write(&short_buffer, sizeof(short_buffer))
+            < sizeof(short_buffer))
             return -1;
         break;
     }
@@ -9060,7 +9060,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->BVMessage(GameText->GetText(GENERAL_TEXT_RECEIVING_GAME));
 
-    int lastDataReceiveTime = GameTime::Get();
+    int iLastDataReceiveTime = GameTime::Get();
     int changeSounds = gpSoundManager->m_currentTerrainMusic;
     char soundWasEnabled = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
@@ -9068,7 +9068,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     gpSoundManager->m_playSounds = soundWasEnabled;
 
     unsigned char* data = new unsigned char[iFileSize];
-    CNetMsg* netMsg = NULL;
+    CNetMsg* pNetMsg = NULL;
     bool done = false;
     int totalBlocks = iFileSize / GAME_TRANSMIT_PAYLOAD_SIZE;
     if (iFileSize % GAME_TRANSMIT_PAYLOAD_SIZE)
@@ -9110,13 +9110,13 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         PollSound();
         CheckDoMain(0, 1);
 
-        if (GameTime::ElapsedSince(lastDataReceiveTime)
+        if (GameTime::ElapsedSince(iLastDataReceiveTime)
                 > GAME_TRANSMIT_TIMEOUT) {
             NormalDialog(
                 GameText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                lastDataReceiveTime = GameTime::Get();
+                iLastDataReceiveTime = GameTime::Get();
                 for (int i = 0; i < totalBlocks; ++i) {
                     if (!blockReceived[i]) {
                         logFile.Log(DATA_COMPGEN(
@@ -9124,8 +9124,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                         xferRequestResendBlockLog,
                                         "Requesting resend block [%d]"),
                                     i);
-                        CGameTransmitReqMsg msg(i);
-                        TransmitRemoteDataDPID(&msg, fromDPID, false, true);
+                        CGameTransmitReqMsg pMsg(i);
+                        TransmitRemoteDataDPID(&pMsg, fromDPID, false, true);
                         waitingForRetransmit = true;
                     }
                 }
@@ -9141,8 +9141,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     unsigned long killDPID = player[iFromWho].dpid;
                     pDPlay->DestroyPlayer(player[iFromWho].dpid);
                     pDPlay->HandlePlayerDrop(player[iFromWho].dpid);
-                    CDestroyPlayerMsg msg(killDPID);
-                    TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+                    CDestroyPlayerMsg pMsg(killDPID);
+                    TransmitRemoteDataDPID(&pMsg, NET_BROADCAST_DPID, false, true);
                 }
                 delete[] data;
                 delete[] blockReceived;
@@ -9150,18 +9150,18 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             }
         }
 
-        if (netMsg) {
-            DestroyMsg(netMsg);
-            netMsg = NULL;
+        if (pNetMsg) {
+            DestroyMsg(pNetMsg);
+            pNetMsg = NULL;
         }
-        netMsg = GetRemoteData(true, NULL);
+        pNetMsg = GetRemoteData(true, NULL);
 
-        if (netMsg) {
-            lastDataReceiveTime = GameTime::Get();
-            switch (netMsg->m_subType) {
+        if (pNetMsg) {
+            iLastDataReceiveTime = GameTime::Get();
+            switch (pNetMsg->m_subType) {
             case RS_GAME_TRANSMIT_MAIN: {
                 CGameTransmitMainMsg* receivedMsg =
-                    static_cast<CGameTransmitMainMsg*>(netMsg);
+                    static_cast<CGameTransmitMainMsg*>(pNetMsg);
                 unsigned char* blockData = data + receivedMsg->m_blockNbr
                                                  * GAME_TRANSMIT_PAYLOAD_SIZE;
                 memcpy(blockData,
@@ -9172,9 +9172,9 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         static_cast<float>(receivedMsg->m_blockNbr)
                         / static_cast<float>(totalBlocks));
                     if (!(receivedMsg->m_blockNbr % 30)) {
-                        CGameXferAckMsg msg;
+                        CGameXferAckMsg pMsg;
                         TransmitRemoteDataDPID(
-                            &msg, netMsg->m_dpidFrom, false, false);
+                            &pMsg, pNetMsg->m_dpidFrom, false, false);
                     }
                 }
 
@@ -9204,11 +9204,11 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                         xferAllResendsDoneLog,
                                         "All resends are done.  Sending "
                                         "GameTransmitEndMsg to %d"),
-                                    netMsg->m_from);
+                                    pNetMsg->m_from);
                         waitingForRetransmit = false;
-                        CGameTransmitConfirmEndMsg msg;
+                        CGameTransmitConfirmEndMsg pMsg;
                         TransmitRemoteDataDPID(
-                            &msg, netMsg->m_dpidFrom, false, true);
+                            &pMsg, pNetMsg->m_dpidFrom, false, true);
                     } else {
                         logFile.Log(DATA_COMPGEN(
                             0x00678000, xferStillWaitingResendsLog,
@@ -9220,7 +9220,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
             case RS_GAME_TRANSMIT_END: {
                 CGameTransmitEndMsg* receivedMsg =
-                    static_cast<CGameTransmitEndMsg*>(netMsg);
+                    static_cast<CGameTransmitEndMsg*>(pNetMsg);
                 logFile.Log(DATA_COMPGEN(
                     0x00677fe4, xferReceivedEndLog,
                     "Received game transmit end."));
@@ -9233,9 +9233,9 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                         xferRequestResendBlockLog,
                                         "Requesting resend block [%d]"),
                                     i);
-                        CGameTransmitReqMsg msg(i);
+                        CGameTransmitReqMsg pMsg(i);
                         TransmitRemoteDataDPID(
-                            &msg, netMsg->m_dpidFrom, false, true);
+                            &pMsg, pNetMsg->m_dpidFrom, false, true);
                         waitingForRetransmit = true;
                     }
                 }
@@ -9251,15 +9251,15 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         0x00677fc0, xferSendingDoneLog,
                         "Sending confirmation we are done!"));
                     done = true;
-                    CGameTransmitConfirmEndMsg msg;
+                    CGameTransmitConfirmEndMsg pMsg;
                     TransmitRemoteDataDPID(
-                        &msg, netMsg->m_dpidFrom, false, true);
+                        &pMsg, pNetMsg->m_dpidFrom, false, true);
                 }
                 break;
             }
 
             case RS_PLAYER_DROPPED:
-                if (GetGamePosFromDPID(netMsg->m_dpidFrom) == iFromWho) {
+                if (GetGamePosFromDPID(pNetMsg->m_dpidFrom) == iFromWho) {
                     RemoteCleanup();
                     NormalDialog(
                         GameText->GetText(GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION),
@@ -9267,7 +9267,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         0);
                     return 0;
                 }
-                HandlePlayerDrop(netMsg->m_dpidFrom);
+                HandlePlayerDrop(pNetMsg->m_dpidFrom);
                 break;
 
             case RS_SET_AS_HOST:
@@ -9275,7 +9275,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 break;
 
             case RS_CHAT_MSG: {
-                CChatMsg* receivedMsg = static_cast<CChatMsg*>(netMsg);
+                CChatMsg* receivedMsg = static_cast<CChatMsg*>(pNetMsg);
                 ReceiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
                 if (inGame) {
                     gpAdvManager->CompleteDraw(false);
@@ -9285,8 +9285,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             }
             }
 
-            DestroyMsg(netMsg);
-            netMsg = NULL;
+            DestroyMsg(pNetMsg);
+            pNetMsg = NULL;
         }
     }
 
@@ -9341,8 +9341,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             FileError(origFilename);
             ShutDown(NULL);
         }
-        unsigned char* orig = new unsigned char[size];
-        if (!file.Read(orig, size)) {
+        unsigned char* pOrig = new unsigned char[size];
+        if (!file.Read(pOrig, size)) {
             file.Close();
             FileError(origFilename);
             ShutDown(NULL);
@@ -9352,23 +9352,23 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         CDiffFile* diffFile =
             static_cast<CDiffFile*>(static_cast<void*>(newSave));
         unsigned char* temp =
-            static_cast<unsigned char*>(diffFile->Apply(orig, size));
+            static_cast<unsigned char*>(diffFile->Apply(pOrig, size));
         iFileSize = diffFile->m_numBytes;
-        delete[] orig;
+        delete[] pOrig;
         delete[] newSave;
         data = temp;
     }
 
-    char fileName[351];
-    sprintf(fileName,
+    char cFileName[351];
+    sprintf(cFileName,
             DATA_COMPGEN(0x00660358, processSearchFoundFormat, "%s%s"),
             DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"),
             gConfig.cCurRemoteReceive);
-    int handle = open(fileName,
+    int handle = open(cFileName,
                        _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
                        _S_IWRITE);
     if (handle == -1)
-        FileError(fileName);
+        FileError(cFileName);
     write(handle, data, iFileSize);
     close(handle);
 

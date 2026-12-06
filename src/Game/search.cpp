@@ -461,18 +461,18 @@ static bool check_summon_boat(const hero* current_hero)
         return false;
 
     type_point point = current_hero->get_location();
-    type_point newPoint;
+    type_point new_point;
     // DC has no breakpoint row for source line 502 between new_point (501)
     // and the loop (503). The original VC6-era spelling declares the
     // register-promoted counter separately; both target compilers erase it.
     int i;
     for (i = 0; i < MAP_DIRECTION_COUNT; ++i) {
-        newPoint.x = point.x + normalDirTable[i].m_x;
-        newPoint.y = point.y + normalDirTable[i].m_y;
-        newPoint.z = point.z;
-        if (newPoint.is_valid()
-            && gpGame->get_cell(newPoint)->type == BOAT
-            && gpGame->get_cell(newPoint)->is_trigger)
+        new_point.x = point.x + normalDirTable[i].m_x;
+        new_point.y = point.y + normalDirTable[i].m_y;
+        new_point.z = point.z;
+        if (new_point.is_valid()
+            && gpGame->get_cell(new_point)->type == BOAT
+            && gpGame->get_cell(new_point)->is_trigger)
             return false;
     }
     return true;

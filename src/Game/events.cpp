@@ -138,13 +138,13 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
     if (!human_player)
         return;
 
-    type_point boatPoint(
+    type_point boat_point(
         cell->shipyard_info.boatX,
         cell->shipyard_info.boatY,
         static_cast<short>(point.z));
 
     const int noBoatPosition = 0xff;
-    if (boatPoint.x == noBoatPosition) {
+    if (boat_point.x == noBoatPosition) {
         if (!gpGame->GetCurrHero()) {
             NormalDialog(
                 (*AdventureEventText)[ADV_EVENT_TEXT_ABANDONED_SHIPYARD],
@@ -159,7 +159,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
         return;
     }
 
-    NewmapCell* boatCell = gpGame->get_cell(boatPoint);
+    NewmapCell* boatCell = gpGame->get_cell(boat_point);
 
     if (boatCell->is_trigger
         && (boatCell->type == BOAT || boatCell->type == HERO
@@ -536,14 +536,14 @@ DC_ADDRESS(0x090c58, 0xb8)
 MAC_ADDRESS(0x0aa2bc, 0xb0)
 DC_LOC(629, 13)
 void advManager::DoArtifactSkillRequirement(
-    hero* currentHero, NewmapCell* cell, type_point point,
-    TSecondarySkill skill, const char* dialogText, bool humanPlayer)
+    hero* current_hero, NewmapCell* cell, type_point point,
+    TSecondarySkill skill, const char* dialog_text, bool human_player)
 {
-    if (currentHero->get_secondary_skill(skill)) {
-        DoEventFreeArtifact(currentHero, cell, point, humanPlayer);
-    } else if (humanPlayer) {
+    if (current_hero->get_secondary_skill(skill)) {
+        DoEventFreeArtifact(current_hero, cell, point, human_player);
+    } else if (human_player) {
         short artifact = cell->GetArtifactIndex();
-        sprintf(gText, dialogText, akArtifactTraits[artifact].m_name);
+        sprintf(gText, dialog_text, akArtifactTraits[artifact].m_name);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
     }
@@ -5082,15 +5082,15 @@ DC_LOC(5661, 132)
 int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, bool human_player)
 {
     type_creature_bank& bank = cell->get_creature_bank();
-    TCreatureType leaderMonster = eCreatureNone;
-    long creatureCount = bank.guards.get_creature_total();
+    TCreatureType leader_monster = eCreatureNone;
+    long creature_count = bank.guards.get_creature_total();
     if (human_player) {
         int best = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             if (bank.guards.armies[i] != eCreatureNone
                 && akCreatureTypeTraits[bank.guards.armies[i]].AI_value > best) {
                 best = akCreatureTypeTraits[bank.guards.armies[i]].AI_value;
-                leaderMonster = bank.guards.armies[i];
+                leader_monster = bank.guards.armies[i];
             }
         }
     }
@@ -5107,7 +5107,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
 
     if (human_player) {
         std::vector<type_dialog_resource> resources;
-        std::vector<std::string> rewardStrings;
+        std::vector<std::string> reward_strings;
         std::string result;
         type_dialog_resource resource;
 
@@ -5119,7 +5119,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 bank.reward_creatures,
                 GetArmyName(bank.reward_creature, bank.reward_creatures));
-            rewardStrings.push_back(result);
+            reward_strings.push_back(result);
         }
 
         unsigned int i;
@@ -5130,7 +5130,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
             result = format_string(
                 (*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_NAME_WITH_ARTICLE_FORMAT],
                 akArtifactTraits[bank.artifacts[i]].m_name);
-            rewardStrings.push_back(result);
+            reward_strings.push_back(result);
         }
 
         for (int j = 0; j <= GOLD; j++) {
@@ -5144,29 +5144,29 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
                     DATA_COMPGEN(0x006778a4, resourceQuantityFormat,
                                  "%d %s"),
                     resource.qualifier, gResourceNames[j]);
-                rewardStrings.push_back(result);
+                reward_strings.push_back(result);
             }
         }
 
-        result = rewardStrings[0];
-        for (i = 1; i < rewardStrings.size(); i++) {
-            if (i == rewardStrings.size() - 1)
+        result = reward_strings[0];
+        for (i = 1; i < reward_strings.size(); i++) {
+            if (i == reward_strings.size() - 1)
                 result += (*GameText)[GENERAL_TEXT_LIST_AND];
             else
                 result += ", ";
-            result += rewardStrings[i];
+            result += reward_strings[i];
         }
 
-        // Retail FuncInfo 0x64c8e0 has eight states: rewardText (ebp-0x64,
+        // Retail FuncInfo 0x64c8e0 has eight states: reward_text (ebp-0x64,
         // state 6) is alive before the formatted temporary (ebp-0x74, state
         // 7, nested in 6) that is assigned into it, so the line is default
         // constructed and then assigned (85.35 -> 89.48%). The initializer
         // form yields seven states.
-        std::string rewardText;
-        rewardText = format_string(
+        std::string reward_text;
+        reward_text = format_string(
             (*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_REWARD_FORMAT],
-            GetArmyName(leaderMonster, creatureCount), result.c_str());
-        extended_dialog(rewardText.c_str(), resources, -1, -1, 0);
+            GetArmyName(leader_monster, creature_count), result.c_str());
+        extended_dialog(reward_text.c_str(), resources, -1, -1, 0);
     }
 
     if (bank.reward_creatures > 0) {

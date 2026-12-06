@@ -2657,10 +2657,10 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
     // DC locals: old_artifact, spell_book_window.
     // Mac f7e6c decodes the widget id here; its caller passes codeY unchanged.
     long slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
-    type_artifact oldArtifact = g_currentHero->get_artifact(TArtifactSlot(slot));
+    type_artifact old_artifact = g_currentHero->get_artifact(TArtifactSlot(slot));
 
     if (holding_artifact.type == eArtifactNone) {
-        if (oldArtifact.type != eArtifactNone) {
+        if (old_artifact.type != eArtifactNone) {
             if (right_mouse) {
                 if (gpGame->getGameVersion() >= 2) {
                     // Retail +0x95d..+0x963 loads both indices before the test.
@@ -2668,12 +2668,12 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                     // retaining those reads instead of a cached traits reference
                     // raises WindowHandler 85.54032 -> 85.96526% under VC6.
                     int comboType =
-                        akArtifactTraits[oldArtifact.type].m_comboType;
+                        akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
-                        akArtifactTraits[oldArtifact.type].m_targetCombo;
+                        akArtifactTraits[old_artifact.type].m_targetCombo;
                     if (comboType != -1) {
                         if (g_currentHero->showDisassembleArtifactDialog(
-                                oldArtifact.type)
+                                old_artifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             g_currentHero->disassembleCombinationArtifact(slot);
                             g_currentHero->UpdateStats();
@@ -2689,7 +2689,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                         // combination predicate; VC6 expands it here.
                         if (g_currentHero->hasCombinationArtifactComponents(targetCombo)) {
                             if (g_currentHero->showAssembleArtifactDialog(
-                                    oldArtifact.type)
+                                    old_artifact.type)
                                 == DIALOG_RETURN_ACCEPT) {
                                 g_currentHero->assembleCombinationArtifact(targetCombo,
                                                                slot);
@@ -2702,22 +2702,22 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                             return;
                         }
                     }
-                    g_currentHero->ViewArtifact(oldArtifact, right_mouse);
+                    g_currentHero->ViewArtifact(old_artifact, right_mouse);
                 } else {
-                    g_currentHero->ViewArtifact(oldArtifact, right_mouse);
+                    g_currentHero->ViewArtifact(old_artifact, right_mouse);
                 }
             } else if (slot == eArtifactSlotSpellbook) {
-                TSpellbookWindow spellBookWindow(
+                TSpellbookWindow spell_book_window(
                     *g_currentHero, NULL, TSpellbookWindow::eContextNeither,
                     g_currentHero->get_special_terrain());
-                spellBookWindow.DoModal(false);
+                spell_book_window.DoModal(false);
             } else if (slot == eArtifactSlotWarMachine4) {
                 NormalDialog(
                     GameText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 3, -1, 0, -1,
                     0, -1, 0);
             } else if (gpCurPlayer->IsLocalHuman()) {
-                holding_artifact = oldArtifact;
+                holding_artifact = old_artifact;
                 g_currentHero->remove_artifact(slot);
                 g_currentHero->UpdateStats();
                 heroWin->update_all_slots();
@@ -2730,7 +2730,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
         }
     } else if (!right_mouse && g_currentHero->canReplaceArtifactInSlot(
                 holding_artifact.type, slot)) {
-        if (oldArtifact.type == eArtifactNone) {
+        if (old_artifact.type == eArtifactNone) {
             g_currentHero->equip_artifact(
                 holding_artifact, slot);
             if (gpGame->getGameVersion() >= 2)
@@ -2749,7 +2749,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             if (gpGame->getGameVersion() >= 2)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
-            holding_artifact = oldArtifact;
+            holding_artifact = old_artifact;
             heroWin->update_all_slots();
             heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                            heroWindow::MAX_WIDGET_ID);
@@ -3192,20 +3192,20 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
     // DC locals: old_artifact and msg.
     // Mac f94a0 decodes the widget id inside this retained helper.
     long index = code - THeroScreenWindow::BACKPACK_SLOT_0_ID;
-    type_artifact oldArtifact = g_currentHero->get_backpack(index);
+    type_artifact old_artifact = g_currentHero->get_backpack(index);
 
     if (holding_artifact.type == eArtifactNone) {
-        if (oldArtifact.type == eArtifactNone)
+        if (old_artifact.type == eArtifactNone)
             return;
 
         if (right_mouse) {
-            g_currentHero->ViewArtifact(oldArtifact, right_mouse);
+            g_currentHero->ViewArtifact(old_artifact, right_mouse);
             return;
         }
 
         if (!gpCurPlayer->IsLocalHuman())
             return;
-        holding_artifact = oldArtifact;
+        holding_artifact = old_artifact;
         g_currentHero->remove_backpack_artifact(static_cast<short>(index));
         UpdateBackpack();
         heroWin->update_all_slots();
@@ -5201,7 +5201,7 @@ MAC_ADDRESS(0x103da8, 0x2f0)
 DC_LOC(5044, 13)
 unsigned char hero::GiveArtifact(const type_artifact& artifact,
                                  unsigned char announce,
-                                 bool checkEnd)
+                                 bool bCheckEnd)
 {
     bool placed;
     if (equip_artifact(artifact, -1)) {
@@ -5243,7 +5243,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
         gpGame->player[playerOwner].m_assembledCombinations[
             akArtifactTraits[artifact.type].m_comboType] = true;
 
-    if (checkEnd
+    if (bCheckEnd
         && gpGame->sMapHeader.m_victoryCondition.CheckForArtifactWin()) {
         CheckEndGame(0);
     }

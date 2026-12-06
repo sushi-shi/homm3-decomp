@@ -190,8 +190,8 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
         || destY >= ADVENTURE_VIEW_BOTTOM)
         return;
 
-    int mwidth = memoryBuffer->GetWidth();
-    int swidth = gpWindowManager->screenBitmap->GetWidth();
+    int Mwidth = memoryBuffer->GetWidth();
+    int Swidth = gpWindowManager->screenBitmap->GetWidth();
 
     int screenX = destX;
     int screenY = destY;
@@ -226,8 +226,8 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
         // The retained call in the river/road expansions precedes the
         // row-offset calculation; keep that evaluation order explicit.
         sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
-        sourceBufferLineStart += mwidth * scaleLine[y];
-        screenBufferLineStart += swidth;
+        sourceBufferLineStart += Mwidth * scaleLine[y];
+        screenBufferLineStart += Swidth;
     }
 }
 
@@ -247,8 +247,8 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
         return;
     }
 
-    int mwidth = memoryBuffer->GetWidth();
-    int swidth = gpWindowManager->screenBitmap->GetWidth();
+    int Mwidth = memoryBuffer->GetWidth();
+    int Swidth = gpWindowManager->screenBitmap->GetWidth();
     unsigned short* screenBufferLineStart =
         gpWindowManager->screenBitmap->GetMap(destX, destY);
     unsigned short* sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
@@ -262,8 +262,8 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
             ++screenBuffer;
         }
         sourceBufferLineStart =
-            memoryBuffer->GetMap(0, 0) + mwidth * scaleLine[y];
-        screenBufferLineStart += swidth;
+            memoryBuffer->GetMap(0, 0) + Mwidth * scaleLine[y];
+        screenBufferLineStart += Swidth;
     }
 }
 

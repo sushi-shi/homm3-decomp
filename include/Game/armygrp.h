@@ -676,7 +676,7 @@ public:
                       bool apply_limits) const;
     int GetArmyLuck(int index, const class hero* ownerHero,
                     const class town* ownerTown, int mode,
-                    bool applyLimits) const;
+                    bool apply_limits) const;
     // The older DC description publics also use _N for cursed ground.
     // Complete replaces it with the multi-valued magicTerrain argument.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >

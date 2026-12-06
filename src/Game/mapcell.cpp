@@ -591,14 +591,14 @@ VA(0x004fd690, 0x2B3)
 DC_ADDRESS(0x0ec8f4, 0x2a0)
 MAC_ADDRESS(0x11f3dc, 0x1f0)
 DC_LOC(614, 62)
-int NewfullMap::Read(TAbstractFile* infile, int size, bool twoLayers,
+int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
                      int mapVersion)
 {
-    Init(size, twoLayers);
+    Init(size, two_layers);
 
     if (readMapLayer(infile, size, 0) < 0)
         return -1;
-    if (twoLayers) {
+    if (two_layers) {
         if (readMapLayer(infile, size, 1) < 0)
             return -1;
     }
@@ -728,17 +728,17 @@ VA(0x004fdbc0, 0x371)
 DC_ADDRESS(0x0ecb94, 0x264)
 MAC_ADDRESS(0x11f948, 0x274)  // order-map: calls loadTimedEventList 0xfc500, loadTownEventList 0xfc870, Init 0xfd4f0, loadMapLayer 0xfe920 x2, loadBlackBoxList/loadMonsterList/loadMapObjects
 DC_LOC(679, 78)
-int NewfullMap::Load(TAbstractFile* infile, int size, bool twoLayers,
+int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
                      int saveVersion)
 {
     int count;
 
-    Init(size, twoLayers);
+    Init(size, two_layers);
 
     count = loadMapLayer(infile, size, 0, saveVersion);
     if (count < 0)
         return -1;
-    if (twoLayers) {
+    if (two_layers) {
         count = loadMapLayer(infile, size, 1, saveVersion);
         if (count < 0)
             return -1;
@@ -1298,15 +1298,15 @@ MAC_ADDRESS(0x120d94, 0xdc)
 DC_LOC(1199, 23)
 int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
 {
-    char charBuffer;
+    char char_buffer;
     int count;
-    count = readValue(infile, charBuffer);
-    if (count < sizeof(charBuffer))
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
     gpGame->ultimateX = grailObject->x;
     gpGame->ultimateY = grailObject->y;
     gpGame->ultimateZ = grailObject->z;
-    gpGame->ultimateRadius = charBuffer;
+    gpGame->ultimateRadius = char_buffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
@@ -1321,12 +1321,12 @@ MAC_ADDRESS(0x120e70, 0xa4)
 DC_LOC(1224, 20)
 int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
 {
-    char charBuffer;
+    char char_buffer;
     int count;
-    count = readValue(infile, charBuffer);
-    if (count < sizeof(charBuffer))
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    shrineObject->shrine_info.spell = charBuffer;
+    shrineObject->shrine_info.spell = char_buffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
@@ -2143,13 +2143,13 @@ MAC_ADDRESS(0x1255f0, 0xe8)
 DC_LOC(2124, 173)
 int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 {
-    TSeerHut seerData;
-    seerData.read(infile);
-    SeerHutList.push_back(seerData);
+    TSeerHut SeerData;
+    SeerData.read(infile);
+    SeerHutList.push_back(SeerData);
     seerObject->extraInfo = SeerHutList.size() - 1;
-    if (seerData.m_quest)
+    if (SeerData.m_quest)
         m_mapObjectData.push_back(static_cast<CMapObjectData*>(
-            static_cast<void*>(seerData.m_quest)));
+            static_cast<void*>(SeerData.m_quest)));
     return 0;
 }
 
@@ -2246,12 +2246,12 @@ MAC_ADDRESS(0x12354c, 0xa4)
 DC_LOC(2383, 59)
 int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
 {
-    char charBuffer;
+    char char_buffer;
     int count;
-    count = readValue(infile, charBuffer);
-    if (count < sizeof(charBuffer))
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    shipyardObject->shipyard_info.owner = charBuffer;
+    shipyardObject->shipyard_info.owner = char_buffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
@@ -4277,9 +4277,9 @@ VA(0x00505610, 0x3F8)
 DC_ADDRESS(0x0f3a24, 0x8ca)
 MAC_ADDRESS(0x127f6c, 0x48c)
 DC_LOC(4167, 138)
-void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool setExtraInfo)
+void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
 {
-    if (setExtraInfo) {
+    if (bSetExtraInfo) {
         short storedIndex = thisCell.object_type_index;
         if (storedIndex >= 0 && storedIndex < Objects.size())
             Objects[storedIndex].extraInfo = thisCell.extraInfo;
@@ -4308,16 +4308,16 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool setExtraInfo)
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
-        CObjectType* objectType = &ObjectTypes[object->TypeID];
+        CObjectType* object_type = &ObjectTypes[object->TypeID];
         int row = it->CellY;
         int col = it->CellX;
-        if (objectType->TriggerMask.test(
+        if (object_type->TriggerMask.test(
                 CObjectType::_getBitPos(col, row))) {
             thisCell.object_type_index = it->ObjectIndex;
-            thisCell.type = objectType->Type;
+            thisCell.type = object_type->Type;
             thisCell.is_trigger = 1;
-            thisCell.objectIndex = static_cast<short>(objectType->Extra);
-            if (setExtraInfo)
+            thisCell.objectIndex = static_cast<short>(object_type->Extra);
+            if (bSetExtraInfo)
                 thisCell.extraInfo = object->extraInfo;
             return;
         }
@@ -4326,16 +4326,16 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool setExtraInfo)
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
-        CObjectType* objectType = &ObjectTypes[object->TypeID];
-        if (hasFlag(objectType->Type)) {
+        CObjectType* object_type = &ObjectTypes[object->TypeID];
+        if (hasFlag(object_type->Type)) {
             int row = it->CellY;
             int col = it->CellX;
-            if (!objectType->PassableMask.test(
+            if (!object_type->PassableMask.test(
                     CObjectType::_getBitPos(col, row))) {
                 thisCell.object_type_index = it->ObjectIndex;
-                thisCell.type = objectType->Type;
-                thisCell.objectIndex = static_cast<short>(objectType->Extra);
-                if (setExtraInfo)
+                thisCell.type = object_type->Type;
+                thisCell.objectIndex = static_cast<short>(object_type->Extra);
+                if (bSetExtraInfo)
                     thisCell.extraInfo = object->extraInfo;
                 thisCell.Passable = 0;
                 thisCell.IsBlocked = 1;
@@ -4347,15 +4347,15 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool setExtraInfo)
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
-        CObjectType* objectType = &ObjectTypes[object->TypeID];
+        CObjectType* object_type = &ObjectTypes[object->TypeID];
         int row = it->CellY;
         int col = it->CellX;
-        if (!objectType->PassableMask.test(
+        if (!object_type->PassableMask.test(
                 CObjectType::_getBitPos(col, row))) {
             thisCell.object_type_index = it->ObjectIndex;
-            thisCell.type = objectType->Type;
-            thisCell.objectIndex = static_cast<short>(objectType->Extra);
-            if (setExtraInfo)
+            thisCell.type = object_type->Type;
+            thisCell.objectIndex = static_cast<short>(object_type->Extra);
+            if (bSetExtraInfo)
                 thisCell.extraInfo = object->extraInfo;
             thisCell.Passable = 0;
             thisCell.IsBlocked = 1;
@@ -4366,12 +4366,12 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool setExtraInfo)
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
-        CObjectType* objectType = &ObjectTypes[object->TypeID];
-        if (objectType->Type == TERRAIN_HOLE) {
+        CObjectType* object_type = &ObjectTypes[object->TypeID];
+        if (object_type->Type == TERRAIN_HOLE) {
             thisCell.object_type_index = it->ObjectIndex;
-            thisCell.type = objectType->Type;
-            thisCell.objectIndex = static_cast<short>(objectType->Extra);
-            if (setExtraInfo)
+            thisCell.type = object_type->Type;
+            thisCell.objectIndex = static_cast<short>(object_type->Extra);
+            if (bSetExtraInfo)
                 thisCell.extraInfo = object->extraInfo;
             return;
         }
@@ -4382,7 +4382,7 @@ VA(0x00505a10, 0x108)
 DC_ADDRESS(0x0f42f0, 0xf6)
 MAC_ADDRESS(0x128408, 0x104)
 DC_LOC(4310, 33)
-void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool setExtraInfo)
+void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
 {
     hero* thisHero = NULL;
     boat* thisBoat = NULL;
@@ -4405,7 +4405,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool setExtraInfo)
         thisBoat->restore_cell();
     }
 
-    calc_cell_extra(thisCell, setExtraInfo);
+    calc_cell_extra(thisCell, bSetExtraInfo);
 
     if (HeroIsObscuring)
         thisHero->obscure_cell();
@@ -4433,8 +4433,8 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
     CObject* Obj = &Objects[ObjectIndex];
     CObjectType* objectType = &ObjectTypes[Obj->TypeID];
 
-    signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    GenerateHeightMap(Obj, heightMap);
+    signed char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
+    GenerateHeightMap(Obj, HeightMap);
 
     TAdventureObjectType objectClass = Obj->get_type();
 
@@ -4469,7 +4469,7 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
             objCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
             objCell.CellX = Horiz;
             objCell.CellY = Vert;
-            objCell.Height = heightMap[Horiz][Vert];
+            objCell.Height = HeightMap[Horiz][Vert];
             StampObject(*thisCell, objCell);
             CalculateCellExtra(*thisCell, setExtraInfo);
         }

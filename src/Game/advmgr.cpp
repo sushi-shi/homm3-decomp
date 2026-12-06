@@ -2075,7 +2075,7 @@ void advManager::ProcessMapSelect2(const message& msg, type_point& trigger_point
         return;
     lastHoverX = last_map_hover.x - map_origin.x;
     lastHoverY = last_map_hover.y - map_origin.y;
-    bool visible = (GetMapExtra(point) & playerBit) != 0;
+    bool bVisible = (GetMapExtra(point) & playerBit) != 0;
     NewmapCell* currCell = GetCell(point);
     int localPlayer = gpGame->GetLocalPlayerGamePos();
     int type = currCell->type;
@@ -2094,9 +2094,9 @@ void advManager::ProcessMapSelect2(const message& msg, type_point& trigger_point
             advCommand = ADV_COMMAND_VIEW_TOWN;
             peventCell = DoAdvCommand(trigger_point);
         } else if (tempId != -1) {
-            town* currentTown = gpGame->GetTown(tempId);
+            town* current_town = gpGame->GetTown(tempId);
             bool waiting = !gpCurPlayer->IsLocalHuman();
-            if (gpGame->OnSameTeam(giCurWatchPlayer, currentTown->playerOwner)
+            if (gpGame->OnSameTeam(giCurWatchPlayer, current_town->playerOwner)
                 || DebugViewAll)
                 SetTownContext(tempId, waiting, true);
         }
@@ -7045,40 +7045,40 @@ void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate
     if (GameTime::IsPast(deadline))
         BottomViewOverride = BVTYPE_NONE;
 
-    int changed = 0;
+    int bChanged = 0;
     if (BottomViewOverride != BVTYPE_NONE) {
         switch (BottomViewOverride) {
         case BVTYPE_NEW_TURN:
-            changed = UpdBottomViewNewTurn(force_update);
+            bChanged = UpdBottomViewNewTurn(force_update);
             break;
         case BVTYPE_KINGDOM:
-            changed = UpdBottomViewKingdom(force_update);
+            bChanged = UpdBottomViewKingdom(force_update);
             break;
         case BVTYPE_RESOURCE_MESSAGE:
-            changed = UpdBottomViewResMsg(force_update);
+            bChanged = UpdBottomViewResMsg(force_update);
             break;
         case BVTYPE_MESSAGE:
-            changed = UpdBottomViewMessage(force_update);
+            bChanged = UpdBottomViewMessage(force_update);
             break;
         case BVTYPE_HERO:
-            changed = UpdBottomViewHero(force_update);
+            bChanged = UpdBottomViewHero(force_update);
             break;
         case BVTYPE_TOWN:
-            changed = UpdBottomViewTown(force_update);
+            bChanged = UpdBottomViewTown(force_update);
             break;
         }
     } else if (gpCurPlayer->IsLocalHuman() && !gbAllBlack) {
         if (gpGame->GetCurrHeroId() != -1)
-            changed = UpdBottomViewHero(force_update);
+            bChanged = UpdBottomViewHero(force_update);
         else if (gpGame->GetCurrTownId() != -1)
-            changed = UpdBottomViewTown(force_update);
+            bChanged = UpdBottomViewTown(force_update);
         else
-            changed = UpdBottomViewNewTurn(force_update);
+            bChanged = UpdBottomViewNewTurn(force_update);
     } else {
-        changed = UpdBottomViewEnemyTurn(force_update);
+        bChanged = UpdBottomViewEnemyTurn(force_update);
     }
 
-    if (changed && bDrawWindow)
+    if (bChanged && bDrawWindow)
         advWindow->draw_bottom_view(bUpdate != 0);
 }
 
@@ -7512,11 +7512,11 @@ MAC_ADDRESS(0x017b38, 0x18c)
 DC_LOC(9349, 37)
 void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
 {
-    const int playerId = gpGame->GetLocalPlayerGamePos();
+    const int player_id = gpGame->GetLocalPlayerGamePos();
     Bitmap816* const bmp = ResourceManager::GetBitmap816("AdvMap.pcx");
 
     if (bmp) {
-        SetPlayerPaletteColors(bmp->GetPalette().Palette, playerId);
+        SetPlayerPaletteColors(bmp->GetPalette().Palette, player_id);
         bmp->Draw(0, 0, bmp->GetWidth(), bmp->GetHeight(),
                   gpWindowManager->screenBitmap, 0, 0, false);
         ResourceManager::Dispose(bmp);
@@ -8773,19 +8773,19 @@ void advManager::LoadRemote(bool makeOrig)
     g_turnDuration.Clear();
     CHourGlass hourGlass(true);
 
-    int monthType = giMonthType;
-    int monthTypeExtra = giMonthTypeExtra;
-    type_week_type weekType = giWeekType;
-    int weekTypeExtra = giWeekTypeExtra;
+    int iMonthType = giMonthType;
+    int iMonthTypeExtra = giMonthTypeExtra;
+    type_week_type iWeekType = giWeekType;
+    int iWeekTypeExtra = giWeekTypeExtra;
 
     gpGame->LoadGame(gConfig.cCurRemoteReceive, 0, 1);
     if (makeOrig)
         gpGame->SaveGame("orig.dat", false, false, false, true);
 
-    giMonthType = monthType;
-    giMonthTypeExtra = monthTypeExtra;
-    giWeekType = weekType;
-    giWeekTypeExtra = weekTypeExtra;
+    giMonthType = iMonthType;
+    giMonthTypeExtra = iMonthTypeExtra;
+    giWeekType = iWeekType;
+    giWeekTypeExtra = iWeekTypeExtra;
 
     hourGlass.Stop();
     StartLocalPlayerTurn();

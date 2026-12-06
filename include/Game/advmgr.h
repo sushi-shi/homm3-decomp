@@ -1032,10 +1032,10 @@ private:
                       bool human_player);
     void DoEventArtifact(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
-    void DoArtifactSkillRequirement(class hero* currentHero,
+    void DoArtifactSkillRequirement(class hero* current_hero,
                                     NewmapCell* cell, type_point point,
-                                    TSecondarySkill skill, const char* dialogText,
-                                    bool humanPlayer);
+                                    TSecondarySkill skill, const char* dialog_text,
+                                    bool human_player);
     void DoEventFreeArtifact(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
     void FightForArtifact(class hero* current_hero, NewmapCell* cell,

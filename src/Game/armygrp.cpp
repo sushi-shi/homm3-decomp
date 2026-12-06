@@ -1014,7 +1014,7 @@ VA(0x0044b3c0, 0xED)
 DC_ADDRESS(0x04f2e8, 0x3e)
 MAC_ADDRESS(0x058f48, 0x178)
 DC_LOC(1113, 2)
-int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int mode, bool applyLimits) const
+int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int mode, bool apply_limits) const
 {
     if (mode == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;
@@ -1027,7 +1027,7 @@ int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTo
     }
     if (armies[index] == eCreatureHalfling && luck < 1)
         luck = 1;
-    if (applyLimits)
+    if (apply_limits)
         return limit(-3, luck, 3);
     return luck;
 }

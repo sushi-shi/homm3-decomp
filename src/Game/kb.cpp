@@ -1520,8 +1520,8 @@ static int DoNewGame()
     int exitNewGame = 0;
     while (!exitNewGame) {
         {
-            TGameTypeWindow gameTypeWindow(false);
-            gameTypeWindow.DoModal();
+            TGameTypeWindow game_type_window(false);
+            game_type_window.DoModal();
         }
 
         if (gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID
@@ -1818,8 +1818,8 @@ static int DoLoadGame()
     int exitLoadGame = 0;
     while (!exitLoadGame) {
         {
-            TGameTypeWindow gameTypeWindow(true);
-            gameTypeWindow.DoModal();
+            TGameTypeWindow game_type_window(true);
+            game_type_window.DoModal();
         }
 
         if (gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID)

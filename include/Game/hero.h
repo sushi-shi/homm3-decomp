@@ -852,7 +852,7 @@ public:
     // announce; int moves the body (99.84%): Complete passes the byte.
     unsigned char GiveArtifact(const type_artifact& artifact,
                                unsigned char announce,
-                               bool checkEnd);
+                               bool bCheckEnd);
     // 0x004d92d0 - spends mana and refreshes the local adventure hero
     // locators while that manager is active.
     void UseSpell(int cost);
