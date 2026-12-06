@@ -274,6 +274,15 @@ public:
         // Mac 0x645b8 (UpdateAllyEnemyFlags) retains the vector storage call
         // one accessor level around operator[] leaves. Name inferred.
         ScenarioStruct* getScenario(int which) { return m_scenarios[which]; }
+        // The player slot a scenario's start option hands the briefing choice
+        // to. CampaignBriefHandler's OK arm asks the header in one call:
+        // retail keeps the campaign, storage and scenario pointers in EAX
+        // (0x45b9d4..) and prices the lookup as one top-level inline site
+        // between the map header's constructor and destructor. Name inferred.
+        int getStartOptionPlayer(int which, int choice)
+        {
+            return getScenario(which)->getStartOptionPlayer(choice);
+        }
 
         void clearScenarios();
 
@@ -458,6 +467,12 @@ public:
     CampaignHeaderStruct* m_campaign;
     int m_field68;
     int m_selectedScenario;
+    // The handler reaches the three start-bonus frames through this accessor
+    // when it moves the selection: one free inline site behind the OK arm's
+    // map header, which leaves its destructor retail's nested budget (the
+    // hero-info map's destructor and vector::_Destroy stay calls). Name
+    // inferred; no native build keeps the body.
+    coloredBorderFrame* getStartBonusBorder(int which) { return m_startBonusBorders[which]; }
     coloredBorderFrame* m_startBonusBorders[CHOICE_3_ID - CHOICE_1_ID + 1];
     bitmapBorder* m_bitmapBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
     iconWidget* m_spriteBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];

@@ -248,7 +248,7 @@ DC_LOC(481, 36)
 void TCampaignBrief::UpdateAllyEnemyFlags()
 {
     playerSlot =
-        m_campaign->getScenario(m_selectedScenario)->getStartOptionPlayer(
+        m_campaign->getStartOptionPlayer(m_selectedScenario,
             gpGame->sCampaign.briefing_choice);
     int enemyFlag = 0;
     int allyFlag = 0;
@@ -1023,8 +1023,13 @@ void TCampaignBrief::DoModal()
 // ~vector inside ~CMapHeaderData (solver, root cb 1447..1475). Replay: one
 // d1 site fewer between the header's constructor and destructor (the
 // getScenario/getStartOptionPlayer pair) plus one free site after the start
-// arm also gives retail's whole set; Mac 0x67f9c..0x67fc8 and the later
-// arms show no such source operation.
+// arm also gives retail's whole set.
+// 2026-12-06 (95.15 -> 100): the OK arm asks the campaign header for the
+// option's player in one call (CampaignHeaderStruct::getStartOptionPlayer,
+// one site where the pair was two), and the CHOICE arm reaches the bonus
+// frames through TCampaignBrief::getStartBonusBorder (the free site). The
+// destructor's nested budget is then (1564 - 68) / 3 = 498 and its tail and
+// the exit block's registers follow. Either helper alone: 94.25 / 95.47.
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
@@ -1161,8 +1166,7 @@ static int CampaignBriefHandler(message& msg)
         memset(ArtifactGoldResource, NEW_MAP_BONUS_RANDOM, sizeof(ArtifactGoldResource));
         IncProgressBar(true);
 
-        int gamePos = brief->m_campaign->getScenario(selected)
-                          ->getStartOptionPlayer(choice);
+        int gamePos = brief->m_campaign->getStartOptionPlayer(selected, choice);
         strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
         giThisGamePos = gamePos;
         brief->m_campaign->startScenario(selected, choice);
@@ -1266,7 +1270,7 @@ static int CampaignBriefHandler(message& msg)
                                    - TCampaignBrief::CHOICE_1_HIGHLIGHT_ID;
             gpGame->sCampaign.briefing_choice = choice;
             for (int i = 0; i < 3; ++i) {
-                brief->m_startBonusBorders[i]->set_visible(i == choice);
+                brief->getStartBonusBorder(i)->set_visible(i == choice);
             }
             widget* ok = brief->GetWidget(DIALOG_RETURN_OK);
             if (ok)
