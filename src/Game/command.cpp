@@ -851,7 +851,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
                 } else {
-                    InitiateSpell(static_cast<SpellID>(ViewSpells()), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                    InitiateSpell(ViewSpells(), 0);
                     ResetMouse();
                 }
                 return MESSAGE_DISPATCH_CONSUME;
@@ -1568,8 +1568,8 @@ void combatManager::DoCommand(int command)
         if (InPlacementPhase)
             break;
         {
-            int spell = ViewSpells();
-            if (spell == -1)
+            SpellID spell = ViewSpells();
+            if (spell == eSpellNone)
                 break;
             if (bSpellsCast[currControl] && !DebugNoSpellLimit) {
                 NormalDialog(
@@ -1584,7 +1584,7 @@ void combatManager::DoCommand(int command)
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-            InitiateSpell(static_cast<SpellID>(spell), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+            InitiateSpell(spell, 0);
             ResetMouse();
         }
         break;

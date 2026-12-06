@@ -1471,7 +1471,7 @@ public:
     // InitiateSpell (spells.cpp:176), and retail's 847-byte row at
     // 0x59e900 ends exactly where the already-claimed InitiateSpell
     // begins at 0x59ec50 - the same order with no gap.
-    int ViewSpells() const;
+    SpellID ViewSpells() const;
     // 0x47a100. Claims the first free (or expendable) slot on a side,
     // initialises the stack there and optionally fizzles it in.
     army* AddArmy(int iSide, int iMonType, int iMonQty, int iGridIndex,

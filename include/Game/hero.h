@@ -184,7 +184,7 @@ SIZE(boat, 0x28);
 struct type_artifact {
 public:
     TArtifact type;
-    int spell;
+    SpellID spell;
 
     // DC Hero.h:211-212 stores the artifact ID before the -1 payload,
     // including default construction.

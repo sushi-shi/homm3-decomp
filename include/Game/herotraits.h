@@ -64,7 +64,7 @@ public:
     unsigned char m_startsWithSpellbook;  // +0x1c
     // Dreamcast m_startsWithSpellbook is one byte at +0x1c, followed by
     // m_startingSpell at +0x20.
-    int m_startingSpell;  // +0x20 (SpellID)
+    SpellID m_startingSpell;  // +0x20
     TCreatureType m_1stStack;  // +0x24
     TCreatureType m_2ndStack;  // +0x28
     TCreatureType m_3rdStack;  // +0x2c

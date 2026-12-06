@@ -2102,7 +2102,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
         case RES_ARTIFACT: {
             // The Complete resource message packs an artifact ordinal in its low word and scroll payload in its high word; the constructor keeps DC TArtifact.
             type_artifact artifact(static_cast<TArtifact>(LOWORD(m_qualifier)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-            artifact.spell = HIWORD(m_qualifier);
+            artifact.spell = SpellID(HIWORD(m_qualifier));
 
             if (artifact.type == eArtifactSpellScroll)
                 NormalDialog(artifact.get_description().c_str(),

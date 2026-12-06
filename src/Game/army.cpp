@@ -4445,7 +4445,7 @@ VA(0x00447a80, 0x429)
 MAC_ADDRESS(0x0542f0, 0x17c)  // anchor-callee (four call sites, one of them the
 bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 {
-    if (target->get_spell_time(spell))
+    if (target->get_spell_time(SpellID(spell)))
         return false;
     long side = gpCombatManager->currControl;
     if (!gpCombatManager->ValidSpellTargetArmy(spell, side, target, true, 1))

@@ -1818,8 +1818,8 @@ DC_LOC(2136, 37)
 long type_AI_spellcaster::get_cancel_value(army& currentArmy, bool badSpellsOnly) const
 {
     long total = 0;
-    for (long spell = eSpellFirstCombatSpell;
-         spell < kNumSpellsAndCreatureEffects; spell++) {
+    for (SpellID spell = eSpellFirstCombatSpell;
+         spell < kNumSpellsAndCreatureEffects; spell = SpellID(spell + 1)) {
         long duration = currentArmy.get_spell_time(spell);
         if (duration == 0)
             continue;
@@ -1830,10 +1830,10 @@ long type_AI_spellcaster::get_cancel_value(army& currentArmy, bool badSpellsOnly
             if (spell == eSpellPoison)
                 continue;
         }
-        type_enchant_func valueOf = get_enchantment_function(SpellID(spell));
+        type_enchant_func valueOf = get_enchantment_function(spell);
         if (valueOf == NULL)
             continue;
-        type_enchant_data caster(static_cast<SpellID>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+        type_enchant_data caster(spell,
                                  currentArmy.get_spell_level(spell),
                                  duration, duration);
         caster.check_resistance = 0;

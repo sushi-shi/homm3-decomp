@@ -934,8 +934,8 @@ public:
     long get_attack_direction(const army* enemy) const;
     long get_multi_head_directions(long our_hex, const army* enemy,
                                    long enemy_hex) const;
-    long get_spell_time(int spell) const;
-    TSkillMastery get_spell_level(int spell) const;
+    long get_spell_time(SpellID spell) const;
+    TSkillMastery get_spell_level(SpellID spell) const;
     bool set_inside_area_effect(bool arg);
     void play_sample(TSampleID id);
     void stop_sample(TSampleID id);
@@ -1157,7 +1157,6 @@ inline const char* army::GetName(int count) const
         return GetArmyName(armyType, count);
     }
 
-    // SpellID is still represented by its retail-width int domain here.
     // Dreamcast's army.obj and ai.obj call even tiny header inlines out of
     // line, yet only is_valid_caliph_spell calls get_spell_time in army.obj;
     // the is_incapacitated, can_retaliate and get_controlling_side copies
@@ -1167,14 +1166,14 @@ inline const char* army::GetName(int count) const
     // Complete-only code.
 DC_ADDRESS(0x027d74, 0x12)
 DC_LOC(820, 2)
-inline long army::get_spell_time(int spell) const
+inline long army::get_spell_time(SpellID spell) const
     {
         return spellInfluence[spell];
     }
 
 DC_ADDRESS(0x042a28, 0x12)
 DC_LOC(825, 2)
-inline TSkillMastery army::get_spell_level(int spell) const
+inline TSkillMastery army::get_spell_level(SpellID spell) const
     {
         return TSkillMastery(spell_level[spell]);
     }

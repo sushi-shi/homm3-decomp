@@ -3145,7 +3145,7 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
              ++inner) {
             artifactPool[inner].type =
                 TArtifact(readValue<short>(infile));
-            artifactPool[inner].spell = readValue<short>(infile);
+            artifactPool[inner].spell = SpellID(readValue<short>(infile));
         }
     }
 

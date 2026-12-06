@@ -165,7 +165,7 @@ VA(0x0059e900, 0x34F)
 DC_ADDRESS(0x14ea14, 0x2a8)
 MAC_ADDRESS(0x18ef48, 0x368)  // anchor-callee DoCommand's spell-book case and ProcessCombatMsg call it with `this` only and forward the result to InitiateSpell; anchor-callee TSpellbookWindow's ctor/DoModal/dtor triple; the row ends exactly where the claimed InitiateSpell begins, dc-order spells.cpp:97
 DC_LOC(97, 69)
-int combatManager::ViewSpells() const
+SpellID combatManager::ViewSpells() const
 {
     int i;
 
@@ -234,7 +234,7 @@ int combatManager::ViewSpells() const
         }
     }
 
-    return gpWindowManager->dialogReturn;
+    return SpellID(gpWindowManager->dialogReturn);
 }
 
 // E:\gamedcs\spells.cpp:2061
@@ -1516,7 +1516,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellDispelHelpful: {
         for (int dispelledSpell = 10; dispelledSpell < kNumSpells;
              ++dispelledSpell) {
-            if (target->get_spell_time(dispelledSpell)
+            if (target->get_spell_time(SpellID(dispelledSpell))
                 && akSpellTraits[dispelledSpell].m_karma > 0) {
                 target->CancelIndividualSpell(dispelledSpell);
             }
@@ -4580,7 +4580,7 @@ float combatManager::SpellCastWorkChance(int spell, int side,
             return 0.0f;
         if (mastery < eMasteryExpert) {
             for (int i = 10; i < kNumSpellsAndCreatureEffects; i++) {
-                if (target->get_spell_time(i))
+                if (target->get_spell_time(SpellID(i)))
                     return 1.0f;
             }
             return 0.0f;
@@ -4592,7 +4592,7 @@ float combatManager::SpellCastWorkChance(int spell, int side,
             && targetHero->IsWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         for (int i = 10; i < kNumSpellsAndCreatureEffects; i++) {
-            if (target->get_spell_time(i) && akSpellTraits[i].m_karma > 0)
+            if (target->get_spell_time(SpellID(i)) && akSpellTraits[i].m_karma > 0)
                 return 1.0f;
         }
         return 0.0f;
