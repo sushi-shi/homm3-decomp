@@ -2232,6 +2232,41 @@ references do not help. A separate 30-state pass-cursor family confirms that
 splitting the map cursor or the object position does not fix this residual.
 No extra operation, artificial scope or compiler pin is needed.
 
+### One counter for two loops changes the bins (2026-12-06)
+
+`type_AI_player::calculate_demand` (0x428740, frame 0x4c, so no priority
+sort) differed from retail in four spill homes (the town counter, the town,
+the building and `this` rotated) and, as a consequence, in which operand of
+a 64-bit mask test was loaded first; no spelling of the test moved it. The
+building pass and the dwelling pass each declared their own town counter.
+With one counter for both passes the homes, the mask test and the whole
+body are retail's (99.67 -> 100%): one symbol's range then covers both
+loops and everything between them, so the vector-fill counter and the
+later loop locals can no longer join its bin and take the bins retail
+gives them. Fifty sharing patterns were compiled (three town counters,
+three town pointers, five resource counters); every exact one shares the
+building and dwelling counters. Read a rotation of spill homes among loop
+locals as "these loops share a variable, or do not", before reading it as
+declaration order.
+
+### A static pointer keeps an inline `this` copy apart (2026-12-06)
+
+`THeroScreenWindow::WindowHandler` (0x4dd2d0) calls small `hero` inlines
+(`rotate_backpack_left/right`, the disassembly loop) on the hero-screen
+pointer. Retail loads the pointer, copies it to a second register and a
+frame home (`mov ebx,edx; mov [ebp+8],ebx`) and uses the copy for the
+final stores; with the pointer an external global our compile coalesced
+the copy with the load. Declared `static` in hero.cpp the copy stays, as
+the storage-class rule in
+[3b](#static-storage-class-can-prevent-propagation-2026-09-07) predicts,
+and the function goes from 98.32 to 99.99%. The supporting facts are
+independent of the score: every retail reference to the datum lies in
+hero.obj, and Dreamcast's bodies name their other globals but not this
+one. A sweep of every other single-unit global in twenty game units found
+no second case; where a linkage change does move an unrelated body
+(`g_tradeRatio` in tradpost, `overWin` in overview) it also moves others
+or contradicts a Dreamcast external name, and is symbol-table state.
+
 ### Attribute register priorities to actual live ranges
 
 A passive trace of `TRmgTerrainPainter::repairTerrainPoint` (0x5b5440)

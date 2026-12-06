@@ -1078,3 +1078,47 @@ the chat-focus exit and changed subsequent pop order. Restoring either group
 alone is score-flat; all four joint states emit distinct, reproduced objects,
 and only the complete native join model is exact. Identical lowered branch
 counts therefore do not establish that the source control-flow model is complete.
+
+## Identical switch arms: which copy survives, and what the arms prove (2026-12-06)
+
+`get_skill_value` (0x524690) has a 28-case switch whose jump table shares
+targets (cases 3/12/21, and 6/9). Those shared targets are C2's tail merge
+of arms that were compiled separately, not grouped case labels in the
+source:
+
+* **The scratch rotation counts the arms.** Each signed division by a
+  constant takes one rotating scratch request for its sign bit
+  (`mov T,eax; shr T,31; add eax,T`), and with EAX busy the request
+  alternates ECX, EDX from arm to arm in source order. Retail's sequence
+  only fits with a division at every case, including the ones whose code
+  was later merged away. Grouped labels (`case 3: case 12: case 21:`) or a
+  shared `scaled / 100` tail give the same layout with fewer requests, and
+  leave the scratch register wrong in the arms that follow each missing
+  one (99.94%).
+* **The fall-out return decides which copy survives.** With every arm
+  written `return x;` and `default: return 0;` inside the switch, our
+  merges keep the first copy of each group; with the default as a
+  `return 0;` after the switch (Dreamcast's line 3637) they keep the same
+  copies as retail (Learning's for 3/12/21, Leadership's for 6/9, Defense's
+  tail for Archery, 86.50 -> 100%). Only the measurement is established;
+  the likely reason is that the return falling into the function exit
+  changes the order of the exit label's references, which decides the
+  surviving copy (below).
+
+The pair merger at C2 RVA `0x3e30b` (kind 2 in
+[decision forcing](decision-forcing.md#tail-merge-forcing-stage-d)) takes
+two jumps to one label, A (`ecx`) and B (`edx`), walks both blocks
+backwards while the tuples compare equal (`0x36877`), and on a match
+deletes A's matched tail and retargets A into B's (`0x3dea7`, `0x37042`,
+`0x29a5`, `0x36fd7`). Its driver at `0x3672b` walks the label's reference
+list: the outer node supplies B, every later node A, so the copy that
+stays is the one earlier in that list. Two refinements, both under the
+speed flag at `0xac0b0` (tuple kinds are read from the disassembly, not
+traced): when the tuple before A's matched tail is an unconditional jump
+(kind 0x11 without a condition, or kind 0xf; A's tail is a whole block) A
+is deleted at once; when
+only B's is, the roles swap and B is deleted; when neither is, the matched
+tuples' byte sizes plus a per-jump running total (`word [jump+0x12]`) must
+exceed 20 or the pair is declined. The other merger (`0x36aa0`) compares a
+jump's tail with the code that falls into the label itself.
+

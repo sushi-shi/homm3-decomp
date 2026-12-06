@@ -1060,6 +1060,10 @@ void TOverviewWindow::DoFlaggableButtons(int which)
 // read every field through a fresh subscript, as here.
 // 2026-12-05 flat: the mine index declared at function scope, or with a
 // zero initializer before or after `res`.
+// 2026-12-06 (99.98%): one SIB operand order ([esi+edi] for retail's
+// [edi+esi]) in the hero row's owner test. Static linkage for overWin or
+// overviewBank makes it exact, but Dreamcast's Overview names both as
+// externals, so that is symbol-table state and they stay external.
 VA(0x0051e8d0, 0x57B)
 DC_ADDRESS(0x106e90, 0x7d6)
 MAC_ADDRESS(0x1363e4, 0x8cc)
@@ -2642,6 +2646,12 @@ void TOverviewWindow::setHeroArtifactPage(int row, int, int pageId)
 // Retail's flaggable jump-table order is HOME/PREVIOUS/NEXT/END/control, its
 // keyboard order is PRIOR/NEXT/HOME/END, and all page arms read overviewTop[0].
 // The mouse cache-hit return precedes the store, rollover, and second return.
+// 2026-12-06: the block order agrees with retail; the residual is scratch
+// registers (the decrement rows' start byte and the page arms' overviewTop
+// load). Byte-flat: a reference to the start byte in either helper, the
+// decrement written `- 1 + bound`, and either linkage for
+// g_overviewBackpackStart, g_overviewHeroArtifactPage, giOverviewType,
+// giOverviewTop and overWin. A named start local is lower.
 VA(0x00521960, 0xB03)
 DC_ADDRESS(0x10997c, 0x87c)
 MAC_ADDRESS(0x13aca4, 0x690)  // vtable slot 9 + exhaustive call/CFG identity

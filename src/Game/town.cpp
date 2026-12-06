@@ -968,6 +968,11 @@ void town::destroy_extra_capitol()
 // ConvertObject on 1373. All are byte-neutral under VC6, as are a bool or
 // initialised form of the three leading locals and the helper's loop index
 // declared outside the for or as long (99.58% in every case).
+// 2026-12-06: bisected to 8420bdeb5, where bitNumber's definition left this
+// unit for castle.cpp (its retail data order): with the table defined here
+// VC6 kept the mask's high half in EBX. A sized extern declaration
+// (bitNumber[64]) and static linkage for g_hordeBuildings or g_siloIncome
+// are byte-flat.
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
 MAC_ADDRESS(0x1b43ac, 0x420)  // anchor-global

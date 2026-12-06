@@ -1523,6 +1523,13 @@ static void mark_values(long* full_value, long total_value,
 // recorded acquisition order is retained.
 // The table's DC pointer type 0x420 is shared by the native fill, dwelling,
 // horde and value-of-building interfaces; retain that chain.
+// 2026-12-06 byte-flat in value_of_building: the owner through an inline
+// getter (int or signed char), an owner local, the player through inline
+// getters taking the game, the town or both, pointer addition, an int switch
+// operand, a named hero local, an int Necropolis value and the Rampart test
+// inverted. A short Necropolis counter is lower; static helpers for the
+// treasury or the Necromancer scan (value or out-parameter) are not
+// expanded here and move the whole inline budget (far lower).
 VA(0x0042ae00, 0x718)
 DC_ADDRESS(0x030d6c, 0x2c2)
 MAC_ADDRESS(0x02ed58, 0x420)  // retail callee set + arity
@@ -4405,6 +4412,10 @@ static bool consider_hiring(long player_id, hero* candidate)
 // both lookups also gives 99.95 and is cancelled the same way; Mac
 // 0x35300/0x35370 reads both arguments from destination's own storage, so
 // neither local is adopted.
+// 2026-12-06 byte-flat (98.19): a separate, for-scoped or int destination
+// counter, destination / monsterCell / i declared first, a named hero point,
+// a long or short hero counter, either hero-counter order, and the player
+// indexed by playerId or declared before it.
 VA(0x00431bd0, 0x64b)
 DC_ADDRESS(0x034fb8, 0x446)
 MAC_ADDRESS(0x035070, 0x770)  // anchor-callee (consider_hiring 0x432bce + AI_arrange_army 0x431d9d)

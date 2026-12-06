@@ -6139,6 +6139,9 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
 // / esi=window against our ebx=0 / esi=rows / edi=window) downstream of
 // the same decisions. A third dose is NOT titrated; findpath measured
 // both its extra doses losing, so stop unless the boundary moves.
+// 2026-12-06 byte-flat: a separate debit counter, a for-scoped first
+// counter, long counters and a long row count. A short row count, an
+// unsigned counter, a short width and the width read per icon are lower.
 VA(0x005d5f30, 0x8DA)
 DC_ADDRESS(0x1793b4, 0x54a)
 MAC_ADDRESS(0x1d35a4, 0x53c)  // arity(ret 0xc, 3 args) + anchor-callee TBuyBuildWindow ctor

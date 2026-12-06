@@ -3536,6 +3536,8 @@ void game::GiveTroopsToNeutralTowns()
 // and 1..60 declarations at the top of the TU (no handle-period class).
 // Hoisting the human-team count out of the hero loop drops to 88.29%.
 // Also flat: `int team;` declared before numHumanTeams in either arm.
+// 2026-12-06: one function-scope condition point for both arms, or one
+// function-scope pool point, is byte-flat; both together are lower.
 VA(0x004bf780, 0x6E2)
 DC_ADDRESS(0x0aa7e0, 0x5c4)
 MAC_ADDRESS(0x0d513c, 0x960)  // order-map + whole-function identity

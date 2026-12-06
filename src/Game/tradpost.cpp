@@ -1830,6 +1830,14 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
 // Earlier duplicated decimal-format calls scored 86.8941%; a do/while(0)
 // formatting scope scores 86.9674%. Keep the proven helper and its full
 // three-output contract instead of copied arithmetic in this caller.
+// 2026-12-06 byte-flat for the sell arm's gpCurPlayer->resources[i]: a
+// named amount, const reference or player pointer local, a funds pointer,
+// *(resources + i), an EGameResource index, and inline getters taking the
+// player, the player reference, the resource row or nothing. compile-m
+// finds two assemblies, neither retail's. External linkage for g_tradeRatio
+// alone makes this body exact but moves TGiveResourceWindow::Update and
+// TSellCreatureWindow::Update (and no second linkage change repairs them),
+// so it is symbol-table state, not this statement's source.
 VA(0x005ea6e0, 0x862)
 DC_ADDRESS(0x188fa4, 0x602)
 MAC_ADDRESS(0x1f5ad8, 0x900)  // ordermap clean run + arity ret 4
