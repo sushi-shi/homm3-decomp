@@ -92,7 +92,8 @@ public:
     // test in both horizontal-flip arms, as in fillRect below (95.20 -> 99.82%).
     // Residual: parameter spill homes. Explicit source-pixel pointers, a guarded
     // do/while and moving the counter declaration did not improve the match;
-    // a separate row-byte count was flat.
+    // a separate row-byte count was flat; a separate row counter copied from
+    // height for all four loops is 87.77 (2026-12-06).
     // VA instance: TBitmapBase<unsigned short>::copy
     VA(0x0040d544, 0x16d)
     void copy(int x, int y, const TBitmapBase& src, int srcX, int srcY,

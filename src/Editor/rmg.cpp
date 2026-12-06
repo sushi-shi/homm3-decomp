@@ -3474,6 +3474,9 @@ static s32 countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
 // calls and relocations aligned. A const
 // prototype pointer and direct mask.test spelling do not improve the editor;
 // isRecommendedTerrain retains an extra editor call and changes game inlining.
+// One function-scope index for the rule, score and prototype loops (99.36),
+// or the prototype loop reusing the rule loop's index, is not better
+// (2026-12-06).
 
 VA(0x00536560, 0x5F2)
 MAC_ADDRESS(0x23486c, 0x6a0) // anchor-string rand_trn.txt; thiscall, ret 0; retail-only
@@ -7908,6 +7911,8 @@ bool type_random_map_generator::placeObjectInZone(type_object* object, TRmgZone*
 // Copy then += falls well short. Declaring the result coordinate beside the
 // offsets restores the final three-load order.
 // Both retained calls, all 466 bytes, and the five local offsets reproduce.
+// Editor residual (99.48): an ESI/EDI swap; one direction counter for both
+// loops, declared at any of three points, is flat (2026-12-06).
 // North is up; digits are offset indices (probe order) around the
 // portal position P.
 //   2 P 1
@@ -9768,6 +9773,10 @@ void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
 // checks is editor-flat. One guard y read as a bare field (the bounds test
 // or the scan start) raises the editor to 99.99 and leaves the game; both
 // lower the game (99.58). One function-scope source cell is byte-equal.
+// The editor homes the working position 12 bytes lower than retail (-0x2c
+// against -0x20); either declaration order of the two positions is one
+// object, and one shared point for the guard, trigger offset and bounds
+// scan is lower (98.07) (2026-12-06).
 VA(0x00546C70, 0x452)
 MAC_ADDRESS(0x24ad0c, 0x6cc) // anchor-callee 0x54721c; thiscall, ret 0x14
 VA_AT(h3maped, 0x004aa603, 0x3b4)
@@ -11651,7 +11660,9 @@ bool type_random_map_generator::placeQuestGroup(
 // getter in this function's own origin lookup is byte-flat; a folded
 // m_zones[getMapItem(...)->...] lookup is 94.16 and a named zone index 97.71.
 // Residual (game): the frame is 4 bytes larger than retail's 0x80, and the
-// origin's zone index takes edx where retail keeps it in eax.
+// origin's zone index takes edx where retail keeps it in eax. Drawing the
+// selection into `available` itself is flat; a plain artifact assignment
+// (no chained store) is 93.83 (2026-12-06).
 VA(0x0054B490, 0x42E)
 MAC_ADDRESS(0x250588, 0x360) // anchor-caller + artifact/group/generator fields; retail-only
 bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object)

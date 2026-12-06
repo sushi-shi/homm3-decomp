@@ -3214,7 +3214,8 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // (2026-12-06): the `||` form is one assembly (M=1, 92.85), so the EDI/EBX
 // swap is source, not handle state. An inline template helper for the
 // typed lookup (pointer ternary, early return, typed local, or a bool &&)
-// stays out of line under /O1, 0% (2026-12-06).
+// stays out of line under /O1, 0% (2026-12-06). One shared pTarget for both
+// arms is flat in this form and in the `||` form (92.85).
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)
