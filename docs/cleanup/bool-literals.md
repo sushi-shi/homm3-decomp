@@ -29,6 +29,20 @@ natively, is reported as `declare-native` and left to review. Win32/MFC `BOOL`
 parameters (`OnEnable(BOOL)`, `SetModifiedFlag(BOOL)`) are the API's `int`
 even where the Loki port's override took `bool`, and are not findings.
 
+A pointer or reference to `bool` natively (`PA_N`, `AA_N`) against one to
+another byte here is the same finding: `unsigned char*` becomes `bool*`. A
+position that is wider than a byte here (`int`, `long`) where the native name
+says `bool` is reported as `declare-wide` and never retyped: VC6 lowers `bool`
+to a byte, so a wider Windows type is a changed interface (Complete widened
+Dreamcast's `bool magicTerrain` to a terrain id), not a lowered `bool`.
+
+A retype that moves an exact function, with no natural source that restores
+it, is kept as written: one row in `config/reviews/bool-literals.tsv`
+(qualified name, position as a 1-based parameter number or `return`/`type`,
+and the measured reason) and a one-line note beside the declaration. Reviewed
+rows are not findings. `declare-native` and `declare-wide` rows are printed
+for review and do not fail the command; `declare` and `literal` rows do.
+
 Static functions and data members have no decorated name. A `b`-prefixed
 CodeView `unsigned char` that is only tested and set to 0/1 is a `bool`
 hypothesis, decided by building its users, not by this tool.

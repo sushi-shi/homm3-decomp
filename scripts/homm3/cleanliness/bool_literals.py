@@ -48,12 +48,13 @@ import re
 import subprocess
 import sys
 
-VERSION = 5
+VERSION = 7
 CACHE = "build/bool-literals"
 IMAGES = ("game", "h3maped", "h3ccmped")
 DREAMCAST = "build/orig/dreamcast/H3.EXE"
 LOKI = ("orig/editors/loki-1.0/h3maped.dynsym.tsv",)
 
+REVIEWS = "config/reviews/bool-literals.tsv"
 LITERALS = {"0": "false", "1": "true", "FALSE": "false", "TRUE": "true"}
 _TOKEN = re.compile(rb"[A-Za-z_][A-Za-z0-9_]*|[0-9][A-Za-z0-9_]*")
 _ACCESS = re.compile(r"^(?:(?:public|private|protected): )?(?:(?:static|virtual) )*")
@@ -166,8 +167,13 @@ def parse_loki(demangled: str) -> dict | None:
 
 
 def native_category(spelling: str) -> str:
-    """Coarse category of a native type spelling."""
+    """Coarse category of a native type spelling; a single pointer or
+    reference to bool or another integer is `pointer:bool`/`pointer:integer`."""
     text = spelling.strip()
+    single = re.fullmatch(r"(.*?)\s*(?:\*|&)(?:\s*const)?", text)
+    if single and "(" not in text and not re.search(r"[*&]", single.group(1)):
+        pointee = native_category(single.group(1))
+        return f"pointer:{pointee}" if pointee in ("bool", "integer") else "pointer"
     if text.endswith(("*", "&")) or "(" in text or "*" in text:
         return "pointer"
     text = re.sub(r"\b(?:const|volatile)\b", "", text).strip()
@@ -205,7 +211,8 @@ def compatible(native: list, ours: list) -> bool:
     if len(native) != len(ours):
         return False
     for (a, a_name), (b, b_name) in zip(native, ours):
-        if a != b and {a, b} != {"bool", "integer"}:
+        if a != b and {a, b} not in ({"bool", "integer"},
+                                     {"pointer:bool", "pointer:integer"}):
             return False
         if a_name and b_name and a_name != b_name:
             return False
@@ -215,6 +222,10 @@ def compatible(native: list, ours: list) -> bool:
 def type_rewrite(text: str) -> str | None:
     """`text`, an integer type spelling, with its type words replaced by
     `bool` (cv-qualifiers kept); None when it is not a plain word spelling."""
+    declarator = re.search(r"\s*[*&]\s*(?:const\s*)?$", text)
+    if declarator:
+        inner = type_rewrite(text[:declarator.start()])
+        return inner + text[declarator.start():] if inner else None
     words = text.split()
     if not words or not all(re.fullmatch(r"[A-Za-z_]\w*", w) for w in words):
         return None
@@ -431,6 +442,11 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
         if canonical.kind in integers:
             return "integer"
         if canonical.kind in pointers:
+            pointee = canonical.get_pointee().get_canonical()
+            if pointee.kind == T.BOOL:
+                return "pointer:bool"
+            if pointee.kind in integers:
+                return "pointer:integer"
             return "pointer"
         if canonical.kind in (T.FLOAT, T.DOUBLE, T.LONGDOUBLE):
             return "float"
@@ -445,6 +461,16 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
         if canonical.kind != T.RECORD:
             return ""
         return base_name(canonical.spelling.split("<", 1)[0])
+
+    def width(cursor_type) -> int:
+        """Size in bytes of the type, or of what a pointer/reference names."""
+        canonical = cursor_type.get_canonical()
+        if canonical.kind in pointers:
+            canonical = canonical.get_pointee().get_canonical()
+        try:
+            return canonical.get_size()
+        except Exception:
+            return -1
 
     decls: dict = {}
     overrides: dict = {}
@@ -466,6 +492,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
             params = list(cursor.get_arguments())
             types = [category(p.type) for p in params]
             classes = [class_name(p.type) for p in params]
+            widths = [width(p.type) for p in params]
             spans = []
             for param in params:
                 where = param.location if param.spelling else param.extent.end
@@ -474,12 +501,14 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
             ret = category(result) if cursor.kind not in (K.CONSTRUCTOR, K.DESTRUCTOR) \
                 else None
             ret_span = type_range(cursor, cursor.location) if ret else None
+            ret_width = width(result) if ret else None
         else:
-            types, spans, classes = [], [], []
+            types, spans, classes, widths = [], [], [], []
             ret = category(cursor.type)
+            ret_width = width(cursor.type)
             ret_span = type_range(cursor, cursor.location)
-        if "bool" not in types and ret != "bool" and "integer" not in types \
-                and ret != "integer":
+        scalar = ("bool", "integer", "pointer:bool", "pointer:integer")
+        if not any(t in scalar for t in types + [ret]):
             return
         _file, offset = locate(cursor.location)
         key = (rel_file, offset)
@@ -487,7 +516,8 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
             "name": name, "kind": kind, "usr": cursor.get_usr(), "virtual": virtual,
             "file": rel_file, "offset": offset,
             "line": line_column(text_of(rel_file), offset)[0],
-            "params": types, "classes": classes, "param_spans": spans, "return": ret, "return_span": ret_span,
+            "params": types, "classes": classes, "widths": widths, "param_spans": spans,
+            "return": ret, "return_width": ret_width, "return_span": ret_span,
             "definition": cursor.is_definition()})
 
     sites: dict = {}
@@ -755,9 +785,29 @@ def load(root: Path, images=None) -> tuple[list, dict, list]:
 # --------------------------------------------------------------------------
 # Findings
 
-def declaration_findings(decls: list[dict], symbols: list[dict]) -> list[dict]:
+def load_reviews(path: Path) -> set[tuple[str, str]]:
+    """(qualified name, position) pairs config/reviews/bool-literals.tsv keeps
+    as written; positions are 1-based parameter numbers or return/type."""
+    if not path.is_file():
+        return set()
+    kept = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#") or line.startswith("name\t"):
+            continue
+        fields = line.split("\t")
+        if len(fields) >= 3:
+            kept.add((fields[0], fields[1]))
+    return kept
+
+
+def review_key(position) -> str:
+    return position if position in ("return", "type") else str(position + 1)
+
+
+def declaration_findings(decls: list[dict], symbols: list[dict], kept=frozenset()) -> list[dict]:
     """One row per (declaration group, position) whose native type disagrees
-    about bool. Positions are parameter indices, or 'return'/'type'."""
+    about bool. Positions are parameter indices, or 'return'/'type'; a
+    reviewed (name, position) in `kept` is not a finding."""
     by_name = defaultdict(list)
     for row in symbols:
         by_name[(row["name"], row["kind"])].append(row)
@@ -794,14 +844,21 @@ def declaration_findings(decls: list[dict], symbols: list[dict]) -> list[dict]:
                 natives_at = {native_category(c["params"][position]) for c in matches}
             if len(natives_at) != 1 or mine is None:
                 continue
+            if (decl["name"], review_key(position)) in kept:
+                continue
             native = natives_at.pop()
-            if native == "bool" and mine == "integer":
+            if (native, mine) in (("bool", "integer"), ("pointer:bool", "pointer:integer")):
                 spans = [span for member in members for span in _spans(member, position)
                          if span]
                 if any(re.search(r"\bBOOL\b", span[3]) for span in spans):
                     continue                          # Win32/MFC BOOL is the API's int
-                kind = "declare"
-            elif native == "integer" and mine == "bool":
+                size = (decl.get("return_width") if position in ("return", "type")
+                        else (decl.get("widths") or [None] * len(ours))[position])
+                # A byte is bool lowered; a wider integer is a Windows change of
+                # the interface (Complete widened DC's bool magicTerrain to a
+                # terrain id): reported, never retyped.
+                kind = "declare" if size == 1 else "declare-wide"
+            elif (native, mine) in (("integer", "bool"), ("pointer:integer", "pointer:bool")):
                 kind = "declare-native"
             else:
                 continue
@@ -852,7 +909,8 @@ def describe(finding: dict) -> str:
     place = f"{first['file']}:{first['line']}"
     where = finding["position"]
     what = "return" if where == "return" else "type" if where == "type" else f"parameter {where + 1}"
-    verdict = "is bool natively" if finding["kind"] == "declare" else "is not bool natively"
+    verdict = "is not bool natively" if finding["kind"] == "declare-native" \
+        else "is bool natively"
     spans = [s for s in _spans(first, where) if s]
     if spans:
         verdict = f"is `{spans[0][3]}` here, " + verdict
@@ -909,7 +967,7 @@ def respell_sites(root: Path, sites: list[dict]) -> tuple[int, list[str]]:
 def report(root: Path, images=None, kinds=None, quiet=False, names=()):
     symbols = natives(root)
     decls, overrides, sites = load(root, images)
-    findings = declaration_findings(decls, symbols)
+    findings = declaration_findings(decls, symbols, load_reviews(root / REVIEWS))
     if names:
         findings = [f for f in findings if f["name"] in names]
         sites = [s for s in sites if s.get("target") in names]
@@ -927,6 +985,14 @@ def report(root: Path, images=None, kinds=None, quiet=False, names=()):
         for row in rows:
             print(row)
     return findings, decls, overrides, sites, rows
+
+
+REVIEW_KINDS = (": declare-native: ", ": declare-wide: ")
+
+
+def gated(rows: list[str]) -> list[str]:
+    """The finding rows that fail the command: not the review-only kinds."""
+    return [row for row in rows if not any(kind in row for kind in REVIEW_KINDS)]
 
 
 def main(argv=None) -> int:
@@ -978,9 +1044,10 @@ def main(argv=None) -> int:
                                                          names=args.name)
     declare = sum(f["kind"] == "declare" for f in findings)
     reverse = sum(f["kind"] == "declare-native" for f in findings)
-    print(f"bool literals: {declare} declaration(s) bool natively, {reverse} bool only "
-          f"here, {len(sites)} literal site(s)")
-    return 1 if rows else 0
+    wide = sum(f["kind"] == "declare-wide" for f in findings)
+    print(f"bool literals: {declare} declaration(s) bool natively, {len(sites)} literal "
+          f"site(s); review: {wide} wider than a byte here, {reverse} bool only here")
+    return 1 if gated(rows) else 0
 
 
 if __name__ == "__main__":

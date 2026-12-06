@@ -22,6 +22,8 @@ struct Window {
     Window() : m_open(0) {}
     void Draw(unsigned char update, int low, int high);
     void Enable(BOOL enable);
+    void Receive(int* count, unsigned char* retreat);
+    int ManaCost(int spell, int magicTerrain);
     bool Ready() { return 1; }
     int Count() { return 0; }
 };
@@ -105,13 +107,21 @@ class NativeParsingTest(unittest.TestCase):
         self.assertEqual(bl.type_rewrite("unsigned char"), "bool")
         self.assertEqual(bl.type_rewrite("const BYTE"), "const bool")
         self.assertEqual(bl.type_rewrite("int"), "bool")
-        self.assertIsNone(bl.type_rewrite("unsigned char *"))
+        self.assertEqual(bl.type_rewrite("unsigned char*"), "bool*")
+        self.assertEqual(bl.type_rewrite("const BYTE &"), "const bool &")
+        self.assertIsNone(bl.type_rewrite("unsigned char (*)"))
+
+    def test_pointer_categories(self):
+        self.assertEqual(bl.native_category("bool *"), "pointer:bool")
+        self.assertEqual(bl.native_category("unsigned char const &"), "pointer:integer")
+        self.assertEqual(bl.native_category("class hero **"), "pointer")
+        self.assertTrue(bl.compatible([("pointer:bool", "")], [("pointer:integer", "")]))
 
 
 class ScanTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.facts, cls.data = scan(FIXTURE, {"Window::Draw", "Window::Enable"})
+        cls.facts, cls.data = scan(FIXTURE, {"Window::Draw", "Window::Enable", "Window::Receive", "Window::ManaCost"})
 
     def sites(self):
         return [(s["line"], s["spelling"], s["role"]) for s in self.facts["sites"]]
@@ -144,10 +154,38 @@ class ScanTest(unittest.TestCase):
         start, end = edits[0][1], edits[0][2]
         self.assertEqual(self.data[start:end], b"unsigned char")
 
+    def test_pointer_to_bool(self):
+        symbols = [{"kind": "function", "name": "Window::Receive", "source": "dreamcast",
+                    "mangled": "?Receive@Window@@QAAXPAHPA_N@Z",
+                    "params": ["int *", "bool *"], "return": "void"}]
+        findings = bl.declaration_findings(self.facts["decls"], symbols)
+        self.assertEqual([(f["name"], f["position"]) for f in findings],
+                         [("Window::Receive", 1)])
+        edits = bl.declaration_edits(findings[0], self.facts["decls"], {})
+        self.assertEqual([(e[3], e[4]) for e in edits], [("unsigned char*", "bool*")])
+
+    def test_wider_integer_is_review_only(self):
+        symbols = [{"kind": "function", "name": "Window::ManaCost", "source": "dreamcast",
+                    "mangled": "?ManaCost@Window@@QAAHH_N@Z",
+                    "params": ["int", "bool"], "return": "int"}]
+        findings = bl.declaration_findings(self.facts["decls"], symbols)
+        self.assertEqual([(f["kind"], f["position"]) for f in findings], [("declare-wide", 1)])
+
     def test_win32_bool_is_not_retyped(self):
         symbols = [{"kind": "function", "name": "Window::Enable", "source": "loki",
                     "mangled": "Enable__6Windowb", "params": ["bool"], "return": None}]
         self.assertEqual(bl.declaration_findings(self.facts["decls"], symbols), [])
+
+    def test_reviewed_position_is_kept(self):
+        symbols = [{"kind": "function", "name": "Window::Draw", "source": "dreamcast",
+                    "mangled": "?Draw@Window@@QAAX_NHH@Z",
+                    "params": ["bool", "int", "int"], "return": "void"}]
+        self.assertEqual(bl.declaration_findings(self.facts["decls"], symbols,
+                                                 {("Window::Draw", "1")}), [])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "r.tsv"
+            path.write_text("# note\nname\tposition\treason\nWindow::Draw\t1\tmeasured\n")
+            self.assertEqual(bl.load_reviews(path), {("Window::Draw", "1")})
 
     def test_no_finding_where_native_agrees(self):
         symbols = [{"kind": "function", "name": "Window::Draw", "source": "dreamcast",

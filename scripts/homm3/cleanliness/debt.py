@@ -791,6 +791,23 @@ def _literal_count(root: Path) -> tuple[int | None, str]:
         return None, f"not measured: {exc}"
 
 
+def _bool_literal_count(root: Path) -> tuple[int | None, str]:
+    """`homm3 bool-literals` findings from its cache (build/bool-literals/):
+    declarations bool natively and 0/1 literals meeting a bool."""
+    from homm3.cleanliness import bool_literals
+    if not (root / bool_literals.CACHE).is_dir():
+        return None, "not measured: run `homm3 bool-literals`"
+    try:
+        findings, _decls, _overrides, sites, _rows = bool_literals.report(root, quiet=True)
+    except Exception as exc:     # the row reports the failure, never a zero
+        return None, f"not measured: {exc}"
+    declare = sum(f["kind"] == "declare" for f in findings)
+    review = sum(f["kind"] in ("declare-native", "declare-wide") for f in findings)
+    return declare + len(sites), (f"{declare} declaration(s), {len(sites)} literal(s); "
+                                  f"{review} kept for review (wider than a byte, or bool "
+                                  f"only here)")
+
+
 def _enum_pending(root: Path) -> tuple[int | None, str]:
     path = root / ENUM_LEDGER
     if not path.is_file():
@@ -979,6 +996,9 @@ CATEGORIES = (
              "integer functions whose every return is 0/1 or a comparison: bool, "
              "enum or range candidates (native mangling decides interfaces)",
              _bool_returns),
+    Category("bool-literals", "`bool` from native names", "docs/cleanup/bool-literals.md",
+             "declarations a native decorated name types `bool` (Dreamcast `_N`, Loki `b`) "
+             "and `0`/`1` meeting a `bool` (`homm3 bool-literals`, from its cache)"),
     Category("literals", "Undecided literals", "docs/cleanup/enums-constants.md",
              "bare literals `homm3 constants --literals` ranks (score >= 2) that "
              "are neither named nor kept", lane="C2"),
@@ -1068,6 +1088,10 @@ def measure(root: Path | None = None, *, keys=None, literals: bool = True) -> li
                 rows.append(Row(cat, None, None, "not measured (--no-literals)"))
                 continue
             n, detail = _literal_count(root)
+            rows.append(Row(cat, n, None, detail))
+            continue
+        if cat.key == "bool-literals":
+            n, detail = _bool_literal_count(root)
             rows.append(Row(cat, n, None, detail))
             continue
         if cat.key == "enums":

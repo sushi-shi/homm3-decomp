@@ -1,0 +1,10 @@
+# Declarations `homm3 bool-literals` leaves as written although a native
+# decorated name types the position `bool`: each row is a measured retail
+# disagreement. Columns (tab-separated): qualified name, position (parameter
+# number from 1, or `return`/`type`), reason. docs/cleanup/bool-literals.md.
+name	position	reason
+type_sacrifice_window::create_creature_icons	10	DC ..._N; the left-pane chain (this, type_army_slot_widget's constructor, m_leftPane, creature_click's third parameter) as bool lets VC6 inline vector::push_back in create_creature_icons (97.15%); as unsigned char it matches retail exactly
+type_army_slot_widget::type_army_slot_widget	8	DC ..._N; inlined twice in create_creature_icons, see that row
+type_sacrifice_window::creature_click	3	DC ..._N; type_army_slot_widget::handle_click passes the byte m_leftPane here without normalization, see create_creature_icons
+notifyNoSaved	type	DC ?notifyNoSaved@@3_NA; as bool, setMapHeaders, WindowHandler and OnSetAsHostMsg drop from 100% (99.98/99.98/99.99%) (lane TN)
+combatManager::LoadArmies	1	DC ?LoadArmies@combatManager@@AAAX_N@Z; a bool parameter drops InitNonVisualVars from 100% to 98.89% (lane TN)
