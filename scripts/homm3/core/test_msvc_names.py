@@ -5,9 +5,10 @@ from homm3.core import msvc_names
 
 
 class DataNameTests(unittest.TestCase):
-    def test_reference_to_const_uses_vc6_storage_class(self):
-        # cl 12.00 defines and imports every global reference with `A`;
-        # Clang writes the referent's const (`B`).
+    def test_reference_storage_class_repeats_the_reference_cv(self):
+        # cl 12.00 gives a reference variable its reference type's own cv
+        # modifier as the storage class; Clang writes the referent's const.
+        # A reference to an array of const elements is `AA`: storage `A`.
         self.assertEqual(
             msvc_names.data('?g_spellTraits@@3AAY0FB@$$CBUSSpellTraits@@B',
                             internal=False, decorated=True),
@@ -15,6 +16,13 @@ class DataNameTests(unittest.TestCase):
         self.assertEqual(
             msvc_names.data('?x@C@@2AAY01$$CBHB', internal=False, decorated=True),
             '?x@C@@2AAY01$$CBHA')
+        # A reference to a const pointer is `AB`: storage `B`, as VC6
+        # emits the editors' text references (`const char* const& kXxxStr`).
+        for name in ('?kAboutMapEditorStr@SHelpMenuText@@3ABQBDB',
+                     '?kUnknownStr@@3ABQBDB'):
+            self.assertEqual(msvc_names.data(name, internal=False, decorated=True), name)
+            self.assertEqual(
+                msvc_names.data(name[:-1] + 'A', internal=False, decorated=True), name)
 
     def test_non_reference_storage_class_is_kept(self):
         for name in ('?g_generalText@@3PBVTTextResource@@B',

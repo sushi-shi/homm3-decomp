@@ -228,11 +228,13 @@ def func(name: str, *, decorated: bool = False) -> str:
 
 #: A namespace-scope or static-member REFERENCE variable: the storage digit
 #: (`0`..`2` static member by access, `3` global), the reference type code
-#: `A` and its own cv modifier. Clang writes the referent's cv as the
-#: trailing storage class (`const T (&x)[N]` -> `...@@B`); cl 12.00 writes
-#: `A` for every reference, in the defining and the consuming objects alike
-#: (`?g_spellTraits@@3AAY0FB@$$CBUSSpellTraits@@A`).
-REFERENCE_DATA = re.compile(r"^(\?[^@].*?@@[0-3]A[A-D].*)[B-D]$")
+#: `A` and its own cv modifier. cl 12.00 repeats that modifier as the
+#: trailing storage class, in the defining and the consuming objects alike:
+#: a reference to an array of const elements is `AA`, storage `A`
+#: (`?g_spellTraits@@3AAY0FB@$$CBUSSpellTraits@@A`), a reference to a const
+#: pointer `AB`, storage `B` (`?kCaptionStr@SNewCampaignDlgText@@3ABQBDB`).
+#: Clang writes the referent's own cv instead (`const T (&x)[N]` -> `...@@B`).
+REFERENCE_DATA = re.compile(r"^(\?[^@].*?@@[0-3]A([A-D]).*)[A-D]$")
 
 
 def data(name: str, *, internal: bool, decorated: bool = False,
@@ -245,7 +247,7 @@ def data(name: str, *, internal: bool, decorated: bool = False,
     static, so a cursor's caller counts it
     (`retail_labels.data.static_local_ranks`)."""
     out = name if decorated else decorate(name)
-    out = REFERENCE_DATA.sub(r"\1A", out)
+    out = REFERENCE_DATA.sub(r"\1\2", out)
     if internal and out.startswith("?") and LOCAL_STATIC_SCOPE.search(out):
         out = "_" + out
     if rank is None:
