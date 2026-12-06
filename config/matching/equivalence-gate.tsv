@@ -3,7 +3,9 @@
 # gate injects each mutation of homm3.equiv.gate into OUR body and fails
 # unless the prover rejects every mutant. Keep at least three live controls
 # that together offer a site for every mutation; replace a control that
-# stops being `equivalent`.
+# stops being `equivalent`. Controls of the selected image are proved with
+# their frame objects bounded by our /Z7 debug information when it is
+# available (the last three need it).
 image	unit	function
 game	viewarmywindow	??0TViewArmyWindow@@QAE@PBVarmy@@HH_N@Z
 game	army	?do_attack@army@@AAE_NPAV1@H@Z
@@ -11,5 +13,8 @@ game	customcampaign	?pruneCrossoverHeroes@SCampaign@@QAEXPBUCampaignHeaderStruct
 game	game	?LoadMap@game@@QAE_NPAVTAbstractFile@@@Z
 game	townmgr	?BuyBuild@townManager@@QAEHHHH@Z
 game	campaignbrief	?UpdateAllyEnemyFlags@TCampaignBrief@@QAEXXZ
+game	ai	?AICheckRetreat@combatManager@@QAE_NXZ
+game	events	?monsters_sell_out@advManager@@AAE_NPAVhero@@PAVNewmapCell@@Utype_point@@_N3@Z
+game	rmg	?placeKeyTentGuard@type_random_map_generator@@QAEEPAVtype_object@@H@Z
 h3maped	TimedEvent	?read@TTimedEvent@@QAEXPAVTRawIStream@@H@Z
 h3ccmped	Campaign	??0_TImpl@TCampaign@@QAE@H@Z

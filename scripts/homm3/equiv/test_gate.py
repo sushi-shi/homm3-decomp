@@ -11,17 +11,20 @@ from homm3.core import common
 from homm3.equiv import gate, prove
 from homm3.equiv.test_equiv import body
 
-# A thiscall body with a call argument, a branch, a dropped-able call, a
-# store, a store/load pair and a store through ESI after a call:
-#   push esi; mov esi,ecx; push 5; mov ecx,esi; call f(int)
-#   test eax,eax; je L; call g(); mov [esi+4],eax; mov [esi+8],ecx
-#   mov edx,[edi+4]; mov [esi+0xc],edx; L: pop esi; ret
-OURS = ('56 8bf1 6a05 8bce e800000000 85c0 7411 e800000000 894604 894e08 '
-        '8b5704 89560c 5e c3')
-RELOCS = [(8, '?f@C@@QAEHH@Z'), (17, '?g@@YAHXZ')]
-# the same function with ESI/ECX roles shuffled where that is noise
-RETAIL = ('56 8bf1 6a05 8bce e800000000 85c0 7411 e800000000 894604 894e08 '
-          '8b5704 89560c 5e c3')
+# A thiscall body with a call argument, a local read back, a branch, an
+# ordered compare of a register with memory, a compare against a constant, a
+# dropped-able call, a store, a store/load pair and a store through ESI after
+# a call:
+#   push ebp; mov ebp,esp; sub esp,8; push esi; mov esi,ecx; push 5;
+#   mov ecx,esi; call f(int); mov [ebp-4],eax
+#   test eax,eax; je L; cmp eax,[esi+0x10]; jl L; cmp eax,3; jg L
+#   call g(); mov [esi+4],eax; mov [esi+8],ecx
+#   mov edx,[edi+4]; mov [esi+0xc],edx
+#   L: mov eax,[ebp-4]; mov [esi+0x14],eax; pop esi; mov esp,ebp; pop ebp; ret
+OURS = ('55 8bec 83ec08 56 8bf1 6a05 8bce e800000000 8945fc 85c0 741b 3b4610 7c16 '
+        '83f803 7f11 e800000000 894604 894e08 8b5704 89560c 8b45fc 894614 5e 8be5 5d c3')
+RELOCS = [(0xe, '?f@C@@QAEHH@Z'), (0x24, '?g@@YAHXZ')]
+RETAIL = OURS
 NAME = '?m@C@@QAEXXZ'
 
 
