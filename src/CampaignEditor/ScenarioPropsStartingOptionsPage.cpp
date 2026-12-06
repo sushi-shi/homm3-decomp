@@ -560,19 +560,29 @@ void TScenarioOptionsBonusDlg::OnRemoveButton()
     }
 }
 
-// Retail checks the old town type before looking up the new one (0x42f7d8).
+// Retail checks the old town type before looking up the new one (0x42f7d8)
+// and keeps the getter's -1 arm ahead of that check (or ebp, -1 / cmp ebp,
+// -1): VC6 folds the two only when the assignment and the test are adjacent
+// statements (docs/vc6/behavior-catalog.md D12b). The bonus list bound
+// between them costs no instruction and keeps both. No gain (97.14):
+// early returns, nested ifs, a named new town type, a player-info
+// reference, an if/return or if/else getter; a negated or local-result
+// getter 91.9-92.1.
+// FLAGGED FOR CLEANUP (accepted for 100%): the bonus list's reference,
+// bound between the old town type and its test (2026-12-06).
 VA(0x0042f780, 0x105)
 void TScenarioOptionsBonusDlg::OnSelChangePlayerCombo()
 {
     int oldPlayer = _m_player;
     _m_player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
     int oldTownType = _m_scenario.getPlayer(oldPlayer).getMainTownType();
+    CListBox& bonusList = _m_bonusList;
     if (oldTownType != -1 && _m_scenario.getPlayer(_m_player).getMainTownType() != oldTownType) {
-        int index = _m_bonusList.GetCount();
+        int index = bonusList.GetCount();
         while (index > 0) {
             index--;
             if (dynamic_cast<const TScenarioBonusBuilding*>(_m_bonuses[index].get()) != NULL) {
-                if (index == _m_bonusList.GetCurSel())
+                if (index == bonusList.GetCurSel())
                     OnRemoveButton();
                 else {
                     _removeBonus(index);

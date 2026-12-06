@@ -447,3 +447,12 @@ indexes the vector again for the name. No other spelling measured gives
 all three: a bound identity reference forms the whole address first
 (99.27), an iterator local gives the store with base and index exchanged
 (99.96), no local loads the base after the read (98.82).
+
+`TScenarioOptionsBonusDlg::OnSelChangePlayerCombo` (campaign editor
+ScenarioPropsStartingOptionsPage.cpp, h3ccmped 97.14% -> 100%) binds
+`CListBox& bonusList = _m_bonusList;` between the old town type's
+assignment and its test, and reads the list through it. Retail keeps the
+inlined getter's `-1` arm and the test apart (`or ebp, -1` / `cmp ebp,
+-1`); VC6 folds them whenever the two statements are adjacent
+(behavior-catalog D12b). Which statement the original had there is not
+known: the binding is the one measured form that costs no instruction.

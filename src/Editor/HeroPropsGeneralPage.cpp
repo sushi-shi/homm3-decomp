@@ -510,11 +510,20 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
 }
 
 // Retail calls the old hero's getHeroID before the new one's; spelling that
-// test old-first reproduces it (98.13 -> 98.19). Residual: retail retains a member pointer
-// through the portrait adjustment; a named reference to _m_portrait
-// reproduces it but is only an alias (removed in aa3149d81). Changing
-// _adjustPortrait's reference formal to a pointer, or dropping its inline
-// keyword, is byte-flat.
+// test old-first reproduces it (98.13 -> 98.19). Residual: retail keeps
+// &_m_portrait in EAX through the portrait adjustment (lea eax, [esi+0x434]
+// after the value load, both stores through [eax]) and prepares the new
+// hero's this before the old hero's call, comparing new against old
+// (cmp eax, ebx). The two are one residue: with `int& portrait =
+// _m_portrait;` passed to the adjustment and to setPortrait, and the test
+// spelled new-first, the comparison is retail's exactly (98.61) while the
+// address still folds; the alias alone, or bound only for the adjustment,
+// leaves the comparison as here. compile-m (2026-12-06): M=1 over 144
+// states, so the residue is source. No gain (98.13, the address folds):
+// _adjustPortrait in its class, non-const, static with the map passed,
+// reading the value into a local first, an int& accessor for the member,
+// a pointer local, a pointer formal; a switch in the helper 96.74;
+// static_cast<const TBasicHero*> on the old hero 95.81.
 VA(0x00451315, 0x247)
 void TIdentifiedHeroPropsGeneralPage::OnOK()
 {
