@@ -84,6 +84,7 @@ SOURCE=.\ArtifactsDlg.cpp
 # Begin Source File
 
 SOURCE=.\BlackBox.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -166,6 +167,7 @@ SOURCE=..\Game\error.cpp
 # Begin Source File
 
 SOURCE=.\Event.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -191,6 +193,7 @@ SOURCE=.\FormattedStdString.cpp
 # Begin Source File
 
 SOURCE=.\GameMap.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -203,6 +206,7 @@ SOURCE=.\GameMapMask.cpp
 # Begin Source File
 
 SOURCE=.\GameObject.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -215,6 +219,7 @@ SOURCE=.\GarrisonPropsDlg.cpp
 # Begin Source File
 
 SOURCE=.\Generator.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -235,6 +240,7 @@ SOURCE=..\Game\gzinflatebuf.cpp
 # Begin Source File
 
 SOURCE=.\Hero.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -312,6 +318,7 @@ SOURCE=.\HolyGrailPropsDlg.cpp
 # Begin Source File
 
 SOURCE=.\LinkableObject.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -336,6 +343,7 @@ SOURCE=.\MapEditor.rc
 # Begin Source File
 
 SOURCE=.\MapEditorText.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -421,6 +429,7 @@ SOURCE=.\MiniMapWnd.cpp
 # Begin Source File
 
 SOURCE=.\Monster.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -449,10 +458,12 @@ SOURCE=.\ObjectPaletteWnd.cpp
 # Begin Source File
 
 SOURCE=.\ObjectSpecializations.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
 SOURCE=.\ObjectSprites.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -462,6 +473,7 @@ SOURCE=.\objecttype.cpp
 # Begin Source File
 
 SOURCE=.\ObjectTypeTable.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -483,6 +495,7 @@ SOURCE=.\OptionsDlg.cpp
 # Begin Source File
 
 SOURCE=.\PannerCtrl.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -509,6 +522,7 @@ SOURCE=.\Quest.cpp
 # Begin Source File
 
 SOURCE=.\QuestGuard.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -670,6 +684,7 @@ SOURCE=.\TerrainToolkit.cpp
 # Begin Source File
 
 SOURCE=.\Tile.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
@@ -699,6 +714,7 @@ SOURCE=.\ToolkitWnd.cpp
 # Begin Source File
 
 SOURCE=.\Town.cpp
+# SUBTRACT CPP /YX /Yc /Yu
 # End Source File
 # Begin Source File
 
