@@ -119,7 +119,7 @@ void TPannerCtrl::relayEvent(const MSG* pMsg)
             ::SetCursor(hCursor);
             _m_horz.m_offset = 0;
             _m_vert.m_offset = 0;
-        } catch (...) {
+        } catch (bool) {
             m_panBitmap.DeleteObject();
             _m_mode = eNone;
         }

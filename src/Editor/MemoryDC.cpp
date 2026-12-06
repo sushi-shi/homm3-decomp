@@ -75,7 +75,7 @@ void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y, COLORREF tr
         foregroundDC.BitBlt(0, 0, size.cx, size.cy, &inverseMaskDC, 0, 0, SRCAND);
         backgroundDC.BitBlt(0, 0, size.cx, size.cy, &foregroundDC, 0, 0, SRCPAINT);
         pDC->BitBlt(x, y, size.cx, size.cy, &backgroundDC, 0, 0, SRCCOPY);
-    } catch (...) {
+    } catch (const TGDIObjectSelector<CBitmap>::TError&) {
     }
 }
 

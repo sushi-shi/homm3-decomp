@@ -380,7 +380,7 @@ BOOL TMapEditorApp::InitInstance()
             throw TRuntimeError();
         _m_bWatchdogStarted = true;
         return TRUE;
-    } catch (exception& e) {
+    } catch (const exception& e) {
         CString title(MAKEINTRESOURCE(IDS_FATAL_ERROR));
         AfxMessageBox(title + "\n\n" + e.what(), MB_ICONERROR);
     } catch (CException* e) {
@@ -451,7 +451,7 @@ int TMapEditorApp::Run()
     try {
         _m_animationTime = _m_lastIdleTime = GetTickCount();
         result = CWinApp::Run();
-    } catch (exception& e) {
+    } catch (const exception& e) {
         CString title(MAKEINTRESOURCE(IDS_FATAL_ERROR));
         m_pMainWnd->MessageBox(title + "\n\n" + e.what(), NULL, MB_ICONERROR);
     } catch (CException* e) {

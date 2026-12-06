@@ -177,7 +177,7 @@ bool TToolkitBaseToolBar::_loadToolBar(UINT id)
             _m_bitmap.Detach();
             throw;
         }
-    } catch (bool) {
+    } catch (...) {
         ::DeleteObject(hBitmap);
         return false;
     }

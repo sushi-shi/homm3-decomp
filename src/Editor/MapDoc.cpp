@@ -1057,7 +1057,7 @@ void TMapDoc::Serialize(CArchive& ar)
         try {
             TGzInflateBuf inflateBuf(&buf);
             _m_pMap = _readMap(&inflateBuf).release();
-        } catch (...) {
+        } catch (const exception&) {
             throw new TMapDocLoadFailure;
         }
         if (_m_pMap == NULL)
@@ -1684,7 +1684,7 @@ void TMapDoc::OnFileImportText()
     TGameMap map(*_m_pMap);
     try {
         map.importText(&stream);
-    } catch (TGameMap::TImportTextFailure&) {
+    } catch (const TGameMap::TImportTextFailure&) {
         CString message;
         message.Format(kUnableToImportTextFmtStr, (LPCTSTR)pathName);
         AfxMessageBox(message, MB_ICONSTOP);
