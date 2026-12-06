@@ -280,7 +280,7 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
 - **Old reading:** `ScenarioStruct::m_heroesStatus[8]`, a per-player
   status.
 - **Actual:** the per-player count of crossover heroes.
-  `applyCampaignMapHeader` copies each player slot's
+  `ScenarioStruct::applyMapHeader` copies each player slot's
   `m_defaultPlaceholders` into it, and its only accessors are
   `getCrossoverHeroCount` and `setCrossoverHeroCount`.
 - **Changed:** `m_crossoverHeroCounts`, and the padding before it.

@@ -115,7 +115,7 @@ public:
         // m_crossoverHeroCounts starts at +0x4c.
 
     private:
-        // Per-player crossover hero counts: applyCampaignMapHeader copies
+        // Per-player crossover hero counts: applyMapHeader copies
         // each player slot's m_defaultPlaceholders here. External
         // initialization uses the setter; scenario queries own the reads.
         int m_crossoverHeroCounts[kNumPlayers];
@@ -198,7 +198,7 @@ public:
         {
             return m_crossoverHeroCounts[player];
         }
-        // Mac applyCampaignMapHeader (0x95fb0) copies the eight default
+        // Mac applyMapHeader (0x95fb0) copies the eight default
         // placeholder counts into this plane. Setter name/boundary inferred.
         void setCrossoverHeroCount(int player, int count)
         {
@@ -215,6 +215,7 @@ public:
         // count, pool query and pruning path. Name/boundary are inferred.
         bool hasMap() const { return getMapDataSize() > 0; }
         int getMaxCrossoverHeroes() const;
+        void applyMapHeader(NewSMapHeader* mapHeader);
         bool usesCrossoverPool(int pool) const;
     };
 
@@ -287,7 +288,7 @@ public:
         void clearScenarios();
 
     private:
-        void readScenario(TAbstractFile* file, int numScenarios, ScenarioStruct*& scenario);
+        int readScenarios(TAbstractFile* file, ScenarioStruct*& scenario);
     };
 
     // Dreamcast's LF_FIELDLIST preserves this complete nested enum.  The
