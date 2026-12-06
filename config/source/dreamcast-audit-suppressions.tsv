@@ -438,3 +438,425 @@ seerhut.obj	0x12d8e4	546f7c793160	10	Complete retail decorated symbol ?load@TSee
 campaignbrief.obj	0x5a324	a46419d2e0ae	5	Dreamcast records the right-click selector id as THeroID[2], but the recovered Complete body uses msg.m_codeY as one scalar widget id across campaign-choice and generic widget ranges; the array record cannot represent those retail semantics directly.
 ai.obj	0x2389c	40a64905e496	5	Dreamcast records iSideFV as int[2], while the recovered Complete condition uses one scalar current-side value in its tavern and defending-town tests; the array record cannot be mapped to those retail semantics without inventing additional state.
 town.obj	0x166950	03e9c832459b	10	Dreamcast's STLport bitset exposes its unsigned-long storage word as a second template argument; Complete retail uses VC6 Dinkumware, whose bitset accepts only the bit count, so std::bitset<70> is the corresponding platform-library type.
+viewwrld.obj	0x1952b8	5d57a6fea6a5	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+viewarmywindow.obj	0x191804	5fb42e34a54d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+university_window.obj	0x18e790	b833ad66eaa9	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+university_window.obj	0x18f2f8	b74fdf82a4e8	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+university_window.obj	0x18f52c	b60771dc9c8b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+tradpost.obj	0x188518	52ff24cea131	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x16bba4	0f57e6fbc422	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x16e6cc	5fd1c28ec3fb	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x171020	0b23cd751e42	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x171320	55ff6ed587b4	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x172f34	eac1d7573954	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x1730b8	bdfcb4b6c678	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x1732e8	5dc3b4394ec4	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x173b00	7a0064d8ef4e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x173ce0	3224857185a5	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x174658	c69b9ab8423e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x174da0	ecab01ed3e50	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x174f78	4581407b6e5a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x175160	1063f035b883	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x176bf0	1bb7a43cc5b4	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x176cf8	6559cd638309	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x178ab8	c07f3997888f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x179900	1007b950c37e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x17b48c	45102881fac3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x17f6e8	9ac4f5ce2f16	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x17f818	aba191ab0ecc	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x17fd08	136b7b9943d3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+townmgr.obj	0x180204	6752c6205e8f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+towngatewindow.obj	0x1690b0	0392ef810d3e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+town.obj	0x165628	6b351e570d17	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+town.obj	0x165988	bfdacd0c3870	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+swapmgr.obj	0x15d4ac	d02d30ba2376	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+swapmgr.obj	0x15e308	f24ffef6cb5d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+spells.obj	0x14ea14	b3234cc72e8e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+spells.obj	0x14ecbc	fc91b06e3c7b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+spells.obj	0x14f7dc	4fb9d1ce5dc5	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+spells.obj	0x1566f8	cd93f623950f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+spells.obj	0x156840	9572332f9c92	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+spells.obj	0x157ae4	c148be2a0ad2	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+spelldefs.obj	0x14e39c	bd0fb1bff197	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+soundmgr.obj	0x14b07c	9f9ecbbb9903	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b1ec	1c59bfc3ad3f	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b2a8	78da496f3835	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b37c	401f85785c2c	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b37c	a63c0d98a532	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b37c	057f7be39d79	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b37c	3795a8813a22	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b42c	f45bb78f5f82	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b42c	5a792f7efd6e	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b42c	486a58039b65	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b528	c6ad946e344e	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b528	9c1aaffce59d	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b528	26387ef697e6	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b528	cfdb80924da3	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b528	83bea4ddc04b	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b65c	4b4d751bbca2	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b7f4	41395f0a5369	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b7f4	7a8228210e96	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b7f4	ccfc26e8b3b2	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+soundmgr.obj	0x14b984	8215d3fcfd0f	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+smackmgr.obj	0x14aca0	14c89c1cdf17	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+smackmgr.obj	0x14aca0	c2c6d23081b4	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+singleselectionwindow.obj	0x12f6d4	438fb672f358	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x12f790	a8825763c744	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x12f86c	57a2f98c5930	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x1303fc	a9a874690e0e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x1309f0	323c6081a36d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x1309f0	7487a5b09f84	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+singleselectionwindow.obj	0x137da8	273893e8268e	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+singleselectionwindow.obj	0x1386c0	1395971482b2	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+singleselectionwindow.obj	0x1386c0	63fd641ac8f5	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x139a20	afb1fb225a44	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x139b08	a8eb90d244b2	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x139c14	43d53d67ed8b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x13a380	c0883013b10e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x13c79c	1b60b8f7966c	9	Dreamcast VMU memory-card storage; Complete reads and writes ordinary Windows files instead.
+singleselectionwindow.obj	0x13c79c	253c06b3ecf2	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+singleselectionwindow.obj	0x13c79c	59f7459faa9c	9	Dreamcast VMU memory-card storage; Complete reads and writes ordinary Windows files instead.
+singleselectionwindow.obj	0x13c79c	b516fc06b29a	9	Dreamcast VMU memory-card storage; Complete reads and writes ordinary Windows files instead.
+singleselectionwindow.obj	0x13c79c	9317f8419d45	9	Dreamcast VMU memory-card storage; Complete reads and writes ordinary Windows files instead.
+singleselectionwindow.obj	0x13c79c	6089ad7b6f83	9	Dreamcast VMU memory-card storage; Complete reads and writes ordinary Windows files instead.
+singleselectionwindow.obj	0x13ebc0	384e628ba943	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x13f770	e75081ac8607	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x13fd74	dc3f7eb41aca	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x140450	a663bc60ec89	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x140c88	d8145c9d4ac3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x140f24	18cba35c726f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x1415a8	1cf96af67a63	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x141b98	6f5fb7d1b5b3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x141d5c	aa1ac0df4e62	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x142e3c	77a018aed7b3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x142fac	2a2db1c6ce15	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x1436b4	2d670fb280c3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x1438b8	52c0d6510901	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionwindow.obj	0x143a7c	fcad899787a2	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionpopups.obj	0x12e3f0	233594cc9bd7	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionpopups.obj	0x12e708	d4266bf42c9a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+singleselectionpopups.obj	0x12eb24	cffbf0634a7b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+seerhut.obj	0x12d8c0	211de10e2452	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+seerhut.obj	0x12d8e4	804f3603bd25	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+resourcemanager.obj	0x12173c	a2a47adff251	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121a2c	c92f9b1c60c0	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121ac8	3dda223230b7	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121d90	4c1f29890f91	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121d90	5fced559d421	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121ec8	ef7d240b481d	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121ec8	52c43808e61a	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121fac	da01dcb1a6a1	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121fac	05553db363d8	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x121fac	29748e31a2a4	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x12208c	8f48bd3e0a15	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x12208c	e3f70134b0f1	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x12208c	3a9acd983baf	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x122164	c180a91c9c8f	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x122164	b59dd83f0dfa	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x122164	1c0c20aee762	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x1222e0	f2020ab6b37c	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+resourcemanager.obj	0x122320	80f59d6baed5	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x122484	5e8b1f65c5e5	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+resourcemanager.obj	0x1224b4	870d408d3738	8	Represented by Complete's nested resource helpers (findBitmapResource/findSpriteResource/openArchiveResource and the load* readers, h3maped-named), which make the LODFile pointAt/read/getItemIndex/open calls.
+remote.obj	0x11bc88	19edc1ac52b3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11c04c	51f1a273c47c	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11c558	02239b6ff080	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11c5bc	5ab9c23d8544	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11c658	2cd2757ded97	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11d020	6ae1454e6211	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11d9ac	a65038f7b593	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11df10	9d2425dc5b50	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11e01c	54d074116f49	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11e0f4	01ebb2aaf8f8	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11e39c	3a9e317414d8	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11e598	337901f9ab1b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11e6a4	23e84404076a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11e718	21275ced4413	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11e948	ab44b4c6cf52	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11e9a0	f79828f67b24	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11ece4	4eb083318aec	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11efd0	22fca145dc9f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+remote.obj	0x11f9f0	3f3dada3aece	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0xffb70	f8f017260303	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x100ed0	593236f7d01a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x100f94	bf9d74d7c853	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x101058	a8a706022b5e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x1011b8	e33619bb0857	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x101374	a1aaf76a7949	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x101510	91f4ed39ea1f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x101784	651aaec05d51	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x1018ec	86e61ee0c856	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x10196c	a04162f6b588	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+multiplayerwindow.obj	0x1028c4	5ac11469091d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+misc.obj	0xfe068	6cd860c81ba6	9	Dreamcast file-system wrapper; Complete calls the C runtime file functions (fopen/fseek/ftell/fclose) directly.
+misc.obj	0xfe068	0b6d4958da54	9	Dreamcast file-system wrapper; Complete calls the C runtime file functions (fopen/fseek/ftell/fclose) directly.
+misc.obj	0xfe068	fae72a65f8a2	9	Dreamcast file-system wrapper; Complete calls the C runtime file functions (fopen/fseek/ftell/fclose) directly.
+misc.obj	0xfe068	2132d8967e3b	9	Dreamcast file-system wrapper; Complete calls the C runtime file functions (fopen/fseek/ftell/fclose) directly.
+mapcell.obj	0xeb73c	499759a89c14	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xeb7d0	1e5098dc6770	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xeb9a0	acd5e4bdb692	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xeba38	6559fd1f3942	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xebb0c	5b0732ee293f	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xebbbc	0341195795f5	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xebc90	cfb78b61dfb9	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xebd24	7dc4c17bc2c8	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xebdbc	82f3a6314c9e	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xebe3c	97a9ad275eec	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xebeec	ff583943a824	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xecf98	3eb86f502244	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xed384	547bfbdc68b2	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xed688	31af4437c3a0	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xedbf8	8f47af94febe	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xedd14	33702916e46c	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xedde8	9523ccb4f418	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xede58	918c81343dc1	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xedf80	90706ad8a7f7	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xee020	11b343576c8f	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xee090	7696b21ef07e	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xee12c	9c105ba4dc89	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xee1a4	c630bbfcaf26	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xee2e0	27ae17a36256	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xee410	d276c14f4521	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xee56c	2294175dd3e9	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xeeb3c	6d93c87b1cf9	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xeebdc	9770fc7c168b	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xef0a0	98aa5f2056f3	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xef158	6ce433f2a64f	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xef5dc	bc67a6cf3de7	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xef7c8	80fdcad0d8a7	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xefbb8	2be4d6d7bab1	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xefe28	15ce9f8ef13f	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xeffec	2de73e718bbd	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf013c	dc8b0dc969a8	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf02a4	4d1c77d26c56	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf0390	2e71e4b461d2	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf06e8	223c3ebbf123	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf0788	279dca9c5515	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf0824	87a501562e4d	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf08b8	c565737dc585	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf094c	c733862f033e	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf0df4	5ba0008945dc	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf151c	8da3ccc5a8f7	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf16c8	96c784494bd6	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf1b1c	16868e4fa486	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf1bf8	20bbc3621ec9	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf1cd8	976515bc48d6	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf22cc	19bf0382c8de	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf2784	adc69681163a	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf2c20	1f97679f1ea1	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf3018	95d9e5a3b82d	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+mapcell.obj	0xf318c	6994b79b2d0f	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+lodfile.obj	0xe908c	ccdc4313760b	9	Dreamcast file-system wrapper; Complete calls the C runtime file functions (fopen/fseek/ftell/fclose) directly.
+lodfile.obj	0xe90c0	81794db4f4cf	9	Dreamcast file-system wrapper; Complete calls the C runtime file functions (fopen/fseek/ftell/fclose) directly.
+kbwin.obj	0xe7d20	9797507ce510	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+kb.obj	0xdf228	a4c700cc40fc	8	Dreamcast draws this screen through an 8-bit Bitmap816; Complete loads and draws a Bitmap16Bit (GetBitmap16) here.
+kb.obj	0xdf228	24939e18167b	8	Dreamcast draws this screen through an 8-bit Bitmap816; Complete loads and draws a Bitmap16Bit (GetBitmap16) here.
+kb.obj	0xdf228	f76efce13267	8	Dreamcast draws this screen through an 8-bit Bitmap816; Complete loads and draws a Bitmap16Bit (GetBitmap16) here.
+kb.obj	0xdf228	609ef06fc9e8	8	Dreamcast draws this screen through an 8-bit Bitmap816; Complete loads and draws a Bitmap16Bit (GetBitmap16) here.
+kb.obj	0xdf91c	571f2f275829	9	Dreamcast's ds_engine/ds_genericsample sound layer; Complete drives the Miles (AIL_*) API through soundManager and its sample resources.
+kb.obj	0xe0158	6b80f277b421	8	Dreamcast draws this screen through an 8-bit Bitmap816; Complete loads and draws a Bitmap16Bit (GetBitmap16) here.
+kb.obj	0xe0158	dbb23420b72e	8	Dreamcast draws this screen through an 8-bit Bitmap816; Complete loads and draws a Bitmap16Bit (GetBitmap16) here.
+kb.obj	0xe0158	16b3009a3426	8	Dreamcast draws this screen through an 8-bit Bitmap816; Complete loads and draws a Bitmap16Bit (GetBitmap16) here.
+kb.obj	0xe0158	d219d95f7b8b	8	Dreamcast draws this screen through an 8-bit Bitmap816; Complete loads and draws a Bitmap16Bit (GetBitmap16) here.
+kb.obj	0xe29a8	87d43198528a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+kb.obj	0xe3558	7a256db48e83	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+kb.obj	0xe3780	b34c4f78a27a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+kb.obj	0xe3dfc	d311a2767817	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+kb.obj	0xe3e48	0bf0733c5646	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+kb.obj	0xe44f0	74bc37b4d84d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+kb.obj	0xe52b8	022781421133	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+kb.obj	0xe60dc	e45b7f0c19fd	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+hiscore.obj	0xd7b28	8dbf26c8e55a	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+hiscore.obj	0xd7b28	e2772480a727	9	Dreamcast VMU memory-card storage; Complete reads and writes ordinary Windows files instead.
+hiscore.obj	0xd7b28	abffd3ab40bb	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+hiscore.obj	0xd7bf4	912b958787f8	9	Dreamcast VMU memory-card storage; Complete reads and writes ordinary Windows files instead.
+hiscore.obj	0xd7bf4	d322e259f32f	9	Dreamcast VMU memory-card storage; Complete reads and writes ordinary Windows files instead.
+hiscore.obj	0xd7c3c	2dd7cbb1def1	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+hiscore.obj	0xd849c	6c4200bc405c	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+hiscore.obj	0xd8970	ad0f2fe59afb	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+herodefs.obj	0xd5bc0	9220f3254d97	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+herodefs.obj	0xd5d28	b893f17a6a26	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+herodefs.obj	0xd5ee8	4e9ba951578a	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+hero.obj	0xcab54	cc1258046467	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+hero.obj	0xcad80	f36f252e2e2b	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+hero.obj	0xcaf98	644b14328494	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+hero.obj	0xcb698	180cb47fdecc	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+hero.obj	0xcdf30	8e186248ce55	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xa2e48	8ba0bc05d4db	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa2fdc	0befa78ed70b	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa3c68	8e29b377e249	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa3d50	a1f80e2719e5	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa3e5c	eeb2332b9233	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa410c	a715e1e3bb60	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa438c	f3f29b76cd11	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa4548	78bd1cda3752	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa46e8	8bbf21e84bab	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa4980	54c986ba676d	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa4c08	1b5be0d9968c	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa4c68	fc883fa0d87c	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa5168	05264f6dd163	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xa51b0	e89910301e95	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa55a8	a41939f1efc4	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa5af8	d36db318f4aa	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa6180	9441be6f9a25	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xa7414	b7e32be33ef9	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa750c	f28f2e359286	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa75d0	379129bd9103	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa77c8	10f55873b5f5	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa795c	166c90665701	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa7a24	f406e8ff7a4b	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa7abc	e75a07651fc1	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa7b60	d535c2951233	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa83d0	a11439582e46	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa8b48	556a7e3b096f	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa8cd0	2832123c3760	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa99d0	3a776c838f66	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xa99d0	7d060cfc6d06	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa99d0	9c853bcf3ea2	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+game.obj	0xa99d0	71c3afa604f4	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa99d0	db682cc1432f	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xa99d0	acc19f706b02	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+game.obj	0xa9e88	dd7eb4ae4e8b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xaa0d0	9ff28c22ba1a	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaa0d0	8b3290931acf	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+game.obj	0xaa0d0	d568005d31ad	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaa0d0	d93881f5e69c	8	Dreamcast stages save/map headers in a heap Buffer object; Complete reads and writes through TAbstractFile streams with no Buffer.
+game.obj	0xaa0d0	3af90645b71e	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xadb88	b31523d6eb7b	9	Dreamcast converts the map filename for its file system (DCFileConv); Complete formats the Windows path directly.
+game.obj	0xadb88	18a249916ff7	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xadb88	7aef13d14fd9	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xadb88	0421af8f1e6d	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xadf38	69fa30824964	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xae5b4	ed291d521510	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaeb64	00181f4f385a	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaf118	c6057d19004e	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaf2b4	72a3614d8478	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaf488	70dfdd34879b	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaf64c	35bdfa2b2c12	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaf64c	a7adce6bdabe	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xaf64c	67a0a3d6ff63	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xb0188	0844aa88b305	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xb0754	3192b00fa4c0	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xb0ea8	327044636a9c	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xb0ea8	4b54986af422	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xb1110	6d581dea85d4	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xb7560	82552e0855a8	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xb7560	61b2da1cd272	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xb7560	e37d1054d0e0	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xb7560	ed2a6c3987ee	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+game.obj	0xb85c4	ac85cde2778b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xba040	3ce672c048aa	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+game.obj	0xbcf6c	80135a1577bc	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+exec.obj	0x9e520	9ec0f1cee879	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+exec.obj	0x9e66c	3510a9816cd1	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+exec.obj	0x9e898	ca67e2d07b58	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x91fec	069eb3b316f9	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x920e0	e28108e5497d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x92188	05e6427b4009	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x92220	bb5ad5f3e975	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x92f08	29e335ead054	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x93d34	0e15bf5b8e31	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x94274	dd4ac56d145b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x949e0	6a115b55873e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x97dc8	4006c5b6f5d2	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+events.obj	0x9b970	a2d5995ac1fa	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+event_record.obj	0x8c678	eb7bbd3af45e	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8c698	5b424c08af5e	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8c7ec	a14799330bf7	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8c8bc	05816bbf94da	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8cbb4	93572dda13cf	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8cc1c	0bf84f02a42a	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8cedc	2c61f6394be3	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8cf2c	ecd2fbca26c0	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8d070	6cbb4c8498ad	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8d110	9761528e9339	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8d2bc	467618e71d81	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8d338	a84daab0ac39	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8d52c	01f3fb0daf01	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8d5a0	ffe62dfdc5ed	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8d7ec	7915ffac875a	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8d860	79f994b5a5e3	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8daec	7c4d28704246	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8db2c	dd5a72034b71	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8dcd8	853580898806	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8dd88	31979f322ac4	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8ead0	25d212bcdd33	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+event_record.obj	0x8ebc4	753c8c1139be	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+drawing.obj	0x831b4	536fe1e787b7	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+drawing.obj	0x8354c	721f2596b492	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+drawing.obj	0x838f0	0825fd949ba4	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+drawing.obj	0x849c4	adf562607026	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+csprite.obj	0x724e0	784a70e3b5ef	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72538	f99a04b0cf33	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x7258c	9499df4d6b76	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x725b8	266bf1d82133	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72628	54573846ce5a	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72664	89e2e4e9873c	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x726f4	4ff2a9f96f62	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72784	8989ad62b416	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72814	816f332c3af6	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x7289c	a9917af4e3c3	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72944	c8ed54ed544f	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x729d0	68b196a522f4	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72a58	91eb3b7b69a2	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72ac4	1af31e0d39a4	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72b4c	be62eb7f8b35	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72bd8	6cae8e92a2a4	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72c64	6b6d57c29382	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72d10	82383b2661a9	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72d98	0804f9f78bcd	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72e20	5d268f4a6fe5	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72ea8	00e5fd51b167	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72f34	f3d8845c0610	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x72fc4	e91148dec171	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x73060	2fb63ef56dff	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x730d8	5631c62109bb	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x73164	048c91979b45	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x731e8	02c6e7d63d98	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+csprite.obj	0x73260	09463b7a2e93	9	Complete moved DEF parsing into ResourceManager::GetSprite; Dreamcast's Sp_loaded/SpriteDataReload cache guard has no Complete fields (csprite.cpp).
+creaturetype.obj	0x71b40	864c7218c4b5	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+command.obj	0x6db78	d7b7b22fbd02	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+command.obj	0x6de24	2225585024bf	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+command.obj	0x6e0d8	e8a8363a929b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+command.obj	0x6e990	d4cc0848849e	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+command.obj	0x6f824	584585642b86	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+command.obj	0x70650	14dc42e8fd96	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+command.obj	0x70820	e9151aead8ef	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+combatwindow.obj	0x69638	ce11fbdcf6fc	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+combatoptionswindow.obj	0x66c48	b25110abcefd	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+cmbtmgr.obj	0x5d60c	eef49a640802	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+cmbtmgr.obj	0x5f2b0	388fc47a2d05	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+cmbtmgr.obj	0x5f3c4	3cdbf6a163a6	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+cmbtmgr.obj	0x5f934	7eba42dfda82	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+cmbtmgr.obj	0x5feac	a8f3849ab938	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+cmbtmgr.obj	0x6335c	46974368520a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+campaignmap.obj	0x5af64	3911d040196b	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+campaignbrief.obj	0x594b8	a5861ad4f822	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+artifact.obj	0x4fec0	2aaa58ed3ebb	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+artifact.obj	0x50058	db452092aa07	8	Compiler-generated atexit registration for a function-local static object's destructor; the source declares the static, there is no authored call.
+armygrp.obj	0x4e388	6ff310f25f4f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+armygrp.obj	0x4ea38	7648fc4231b6	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+armygrp.obj	0x4ea78	b8b702aabe6a	9	Dreamcast calls zlib's gz*/compress API directly; Complete streams through the retail-proven TAbstractFile interface (readValue/writeScalar and stream objects).
+army.obj	0x475ec	0014e6c8c89b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advspells.obj	0x2194c	59343a9b564b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advspells.obj	0x228e8	d33f7254b8eb	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advspells.obj	0x22a9c	61e4667a065d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0x9330	354c2babdd1d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0x9a94	fde20cfa38a8	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xa168	756f258b3456	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xb258	a171fce225d8	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xb2b8	70d9ef6cc5b3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xb3bc	5b7d6433436a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xb788	a8029988cc83	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xb930	82b9293f8e99	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xbaac	be100874990b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xbb44	90dd5b047d1b	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xbc00	11490178fbe6	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xbcac	e096c5bc6341	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xbd84	cd0e68579f3a	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0xc13c	a9c7eb95588d	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0x15fdc	444fb739f419	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0x1ae38	f20f350b342f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0x1d0bc	511162f8caa3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0x1d30c	01f34368dc0f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+advmgr.obj	0x1e5e8	c3dfc3201bec	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
