@@ -48,8 +48,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
 static void MoveHero(hero* current_hero, long* danger_zones,
                      unsigned char is_last_hero, bool& explore_mode);
 static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero);
-static long get_artifact_purchase_price(TArtifact artifact, long marketCount,
-                                 EGameResource& bestResource);
+static long get_artifact_purchase_price(TArtifact artifact, long market_count,
+                                 EGameResource& best_resource);
 TCreatureType siege_artifact_to_creature(TArtifact engine);
 TCreatureType UpgradedCreatureType(TCreatureType type);
 
@@ -1443,13 +1443,13 @@ VA(0x00524550, 0xD2)
 DC_ADDRESS(0x10d7b8, 0x164)
 MAC_ADDRESS(0x13daa8, 0x140)
 DC_LOC(263, 28)
-static long get_artifact_purchase_price(TArtifact artifact, long marketCount,
-    EGameResource& bestResource)
+static long get_artifact_purchase_price(TArtifact artifact, long market_count,
+    EGameResource& best_resource)
 {
     long price = akArtifactTraits[artifact].m_cost;
-    bestResource = GOLD;
+    best_resource = GOLD;
     price = static_cast<long>(static_cast<float>(price)
-        / fArtifactEfficency[marketCount]);
+        / fArtifactEfficency[market_count]);
     long bestPrice = price;
     long bestValue = static_cast<long>(static_cast<double>(price)
         * gpCurPlayer->ai.resource_value[GOLD]);
@@ -1463,7 +1463,7 @@ static long get_artifact_purchase_price(TArtifact artifact, long marketCount,
             if (value <= bestValue) {
                 bestValue = value;
                 bestPrice = amount;
-                bestResource = resource;
+                best_resource = resource;
             }
         }
     }
@@ -1716,8 +1716,8 @@ DC_LOC(3645, 55)
 static bool wants_skill(const hero* our_hero, TSecondarySkill first,
                          bool complex_choice)
 {
-    long skillValue[kNumSecSkills];
-    TSecondarySkill skillIndex[kNumSecSkills];
+    long skill_value[kNumSecSkills];
+    TSecondarySkill skill_index[kNumSecSkills];
 
     int openSlots;
     int i;
@@ -1726,22 +1726,22 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
             && (akHeroClassTraits[our_hero->hero_class]
                     .m_gainSecondarySkillChance[i]
                 || first == i))
-            skillValue[i] = get_skill_value(our_hero, TSecondarySkill(i), complex_choice);
+            skill_value[i] = get_skill_value(our_hero, TSecondarySkill(i), complex_choice);
         else
-            skillValue[i] = 0;
-        skillIndex[i] = TSecondarySkill(i);
+            skill_value[i] = 0;
+        skill_index[i] = TSecondarySkill(i);
     }
 
     for (i = 0; i < kNumSecSkills - 1; i++) {
         for (int j = i + 1; j < kNumSecSkills; j++) {
-            if (skillValue[skillIndex[i]] > skillValue[skillIndex[j]])
-                std::swap(skillIndex[i], skillIndex[j]);
+            if (skill_value[skill_index[i]] > skill_value[skill_index[j]])
+                std::swap(skill_index[i], skill_index[j]);
         }
     }
 
     openSlots = kNumSecSkillsPerHero - our_hero->numSSs;
     for (i = kNumSecSkills; i-- > 0;) {
-        int skill = skillIndex[i];
+        int skill = skill_index[i];
         if (our_hero->get_secondary_skill(TSecondarySkill(skill)) == eMasteryNone) {
             if (skill == first)
                 return true;
@@ -1756,14 +1756,14 @@ VA(0x00524ed0, 0xED)
 DC_ADDRESS(0x113cbc, 0xe4)
 MAC_ADDRESS(0x13ec3c, 0x114)
 DC_LOC(3744, 46)
-void AI_visit_university(hero* currentHero, type_university* university)
+void AI_visit_university(hero* current_hero, type_university* university)
 {
-    if (currentHero->numSSs >= kNumSecSkillsPerHero)
+    if (current_hero->numSSs >= kNumSecSkillsPerHero)
         return;
     if (gpCurPlayer->resources[GOLD] < 2000)
         return;
 
-    const THeroClassTraits& traits = akHeroClassTraits[currentHero->hero_class];
+    const THeroClassTraits& traits = akHeroClassTraits[current_hero->hero_class];
     do {
         int bestSkill = -1;
         long bestValue = 0;
@@ -1771,9 +1771,9 @@ void AI_visit_university(hero* currentHero, type_university* university)
         for (int i = 0; i < 4; i++) {
             int skill = university->skills[i];
             if (traits.m_gainSecondarySkillChance[skill]
-                && currentHero->get_secondary_skill(TSecondarySkill(skill)) <= 0
-                && wants_skill(currentHero, TSecondarySkill(skill), true)) {
-                long value = get_skill_value(currentHero, TSecondarySkill(skill), true);
+                && current_hero->get_secondary_skill(TSecondarySkill(skill)) <= 0
+                && wants_skill(current_hero, TSecondarySkill(skill), true)) {
+                long value = get_skill_value(current_hero, TSecondarySkill(skill), true);
                 if (value >= bestValue) {
                     bestValue = value;
                     bestSkill = skill;
@@ -1783,7 +1783,7 @@ void AI_visit_university(hero* currentHero, type_university* university)
 
         if (bestSkill == -1)
             return;
-        currentHero->GiveSS(bestSkill, 1);
+        current_hero->GiveSS(bestSkill, 1);
         gpCurPlayer->resources[GOLD] -= 2000;
     } while (gpCurPlayer->resources[GOLD] >= 2000);
 }
@@ -1969,16 +1969,16 @@ static void buy_artifacts(hero* current_hero, town* current_town)
         && current_town->townType != TOWN_DUNGEON)
         return;
 
-    long marketCount = 0;
+    long market_count = 0;
     for (long townIndex = 0; townIndex < gpCurPlayer->numTowns;
          ++townIndex) {
         town* ownedTown = gpGame->GetTown(
             gpCurPlayer->towns[townIndex]);
         if (ownedTown->HasBuilding(MARKETPLACE_ID, true))
-            ++marketCount;
+            ++market_count;
     }
-    if (marketCount > 10)
-        marketCount = 10;
+    if (market_count > 10)
+        market_count = 10;
 
     if (!current_town->HasBuilding(SPECIAL_BUILDING_ID, true)) {
         if (!current_town->can_build(SPECIAL_BUILDING_ID))
@@ -1999,7 +1999,7 @@ static void buy_artifacts(hero* current_hero, town* current_town)
              ++artifactIndex) {
             artifactValue += get_artifact_purchase_value(
                 gpGame->marketArtifacts[artifactIndex],
-                marketCount, funds);
+                market_count, funds);
         }
 
         if (artifactValue < AI_resource_cost(giCurPlayer, costs))
@@ -2007,7 +2007,7 @@ static void buy_artifacts(hero* current_hero, town* current_town)
         current_town->buy_building(SPECIAL_BUILDING_ID);
     }
 
-    buy_artifacts(current_hero, gpGame->marketArtifacts, marketCount);
+    buy_artifacts(current_hero, gpGame->marketArtifacts, market_count);
 }
 
 VA(0x00525bf0, 0xac)
@@ -2152,7 +2152,7 @@ DC_LOC(1056, 92)
 static void MoveHero(hero* current_hero, long* danger_zones,
                      unsigned char is_last_hero, bool& explore_mode)
 {
-    bool mouseWasVisible = gpMouseManager->IsVis();
+    bool mouse_was_visible = gpMouseManager->IsVis();
     playerData* player = &gpGame->player[current_hero->playerOwner];
 
     check_for_town(current_hero);
@@ -2219,7 +2219,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
         }
     }
 
-    RestoreMouse(mouseWasVisible);
+    RestoreMouse(mouse_was_visible);
 }
 
 VA(0x005267b0, 0x2da)
@@ -2793,25 +2793,25 @@ int hero::LuckIncreaseValue(int value)
             return 0;
     }
 
-    double valueAdded = AI_value_of_luck(luck, value);
-    valueAdded *= (get_primary_skill_total() + 40)
+    double value_added = AI_value_of_luck(luck, value);
+    value_added *= (get_primary_skill_total() + 40)
                    * heroArmy.get_AI_value() / 40;
-    return static_cast<int>(valueAdded);
+    return static_cast<int>(value_added);
 }
 
 VA(0x00527e10, 0xab)
 DC_ADDRESS(0x112208, 0x58)
 MAC_ADDRESS(0x144744, 0xd4)
 DC_LOC(2891, 6)
-void AI_RecruitRefugees(hero* currentHero, TCreatureType type, short& number)
+void AI_RecruitRefugees(hero* current_hero, TCreatureType type, short& number)
 {
-    type_AI_creature_purchaser purchaser(currentHero->playerOwner, type, &number,
+    type_AI_creature_purchaser purchaser(current_hero->playerOwner, type, &number,
                                          false);
     unsigned char hasAngelicAlliance =
-        gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
-    purchaser.do_purchase(&currentHero->heroArmy,
-                          currentHero->GetMorale(NULL, false, true), NULL,
+    purchaser.do_purchase(&current_hero->heroArmy,
+                          current_hero->GetMorale(NULL, false, true), NULL,
                           gpCurPlayer->resources, true,
                           hasAngelicAlliance);
 }
@@ -2961,26 +2961,26 @@ MAC_ADDRESS(0x142734, 0x318)
 DC_LOC(2128, 49)
 static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, NewmapCell* cell, int move_cost)
 {
-    generator currentGenerator;
+    generator current_generator;
     long value = 0;
     short generatorId = gpGame->GetGeneratorId(x, y, z);
-    currentGenerator = gpGame->generatorPool[generatorId];
+    current_generator = gpGame->generatorPool[generatorId];
 
-    if (currentGenerator.get_owner() != giCurPlayer
-        && gpGame->OnSameTeam(currentGenerator.get_owner(),
+    if (current_generator.get_owner() != giCurPlayer
+        && gpGame->OnSameTeam(current_generator.get_owner(),
                               giCurPlayer))
         return 0;
-    if (currentGenerator.get_owner() != giCurPlayer
-        && currentGenerator.guards.HasCreatures()) {
+    if (current_generator.get_owner() != giCurPlayer
+        && current_generator.guards.HasCreatures()) {
         value = AI_value_of_combat(current_hero, NULL,
-                                   currentGenerator.guards, NULL, cell);
+                                   current_generator.guards, NULL, cell);
     }
 
     if (value <= -500000000)
         return value;
 
     type_AI_creature_purchaser purchaser(current_hero->playerOwner,
-                                          &currentGenerator);
+                                          &current_generator);
     unsigned char hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
@@ -2990,7 +2990,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
         gpCurPlayer->resources, hasAngelicAlliance);
 
     if (move_cost >= 400
-        && currentGenerator.get_owner() == giCurPlayer
+        && current_generator.get_owner() == giCurPlayer
         && purchaser.get_army_increase()
                < current_hero->heroArmy.get_AI_value() / 3)
         purchaseValue = 0;
@@ -3001,9 +3001,9 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
                 giCurPlayer))
         && gpGame->sMapHeader.m_victoryCondition.Type
                == eVCFlagAllCreatureGenerators
-        && !gpGame->OnSameTeam(currentGenerator.get_owner(),
+        && !gpGame->OnSameTeam(current_generator.get_owner(),
                                giCurPlayer)
-        && gpGame->getAlignment(currentGenerator.type[0]) != -1) {
+        && gpGame->getAlignment(current_generator.type[0]) != -1) {
         value += 5000000 / gpGame->generatorPool.size();
     }
     return value;
@@ -3015,8 +3015,8 @@ MAC_ADDRESS(0x142fe0, 0x308)
 DC_LOC(2306, 78)
 static long value_of_enemy_town(const hero* current_hero, const town* enemy_town, short move_cost, NewmapCell* cell)
 {
-    int creatureCost[NUM_RESOURCES];
-    bool includeGrowth;
+    int creature_cost[NUM_RESOURCES];
+    bool include_growth;
     TCreatureType creature;
     hero* defendingHero;
     playerData* player = current_hero->get_player();
@@ -3041,23 +3041,23 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
         townValue += 3 * AI_resource_cost(player, siloIncome);
     }
 
-    includeGrowth = false;
+    include_growth = false;
     if ((move_cost - current_hero->currMobility)
                 / current_hero->maxMobility
             + gpGame->day
         >= DAY_OF_WEEK_SUNDAY)
-        includeGrowth = true;
+        include_growth = true;
     for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
         long population = enemy_town->population[dwelling];
-        if (includeGrowth)
+        if (include_growth)
             population += const_cast<town*>(enemy_town)->get_growth_rate(
                 dwelling);
 
         if (population > 0) {
             creature = gDwellingType[enemy_town->townType][dwelling];
-            GetMonsterCost(creature, creatureCost);
+            GetMonsterCost(creature, creature_cost);
             long profit = akCreatureTypeTraits[creature].AI_value
-                - AI_resource_cost(player, creatureCost);
+                - AI_resource_cost(player, creature_cost);
             if (profit > 0)
                 townValue += profit * population;
         }
@@ -4108,7 +4108,7 @@ void __cdecl AI_examine_map()
     point.z = 0;
     long passableCells = 0;
     long waterCells = 0;
-    long extraMovement[eMasteryExpert] = {0, 0, 0};
+    long extra_movement[eMasteryExpert] = {0, 0, 0};
 
     for (; point.z < gpGame->GetNumMapLevels(); point.z++) {
         for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
@@ -4124,7 +4124,7 @@ void __cdecl AI_examine_map()
                             if (CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),
                                     eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, false) <= 100)
                                 break;
-                            extraMovement[skill]++;
+                            extra_movement[skill]++;
                         }
                     }
                 }
@@ -4136,7 +4136,7 @@ void __cdecl AI_examine_map()
         / passableCells;
     for (int skill = eMasteryNone; skill < eMasteryExpert; skill++)
         g_aiPathfindingMapFactor[skill]
-            = static_cast<double>(extraMovement[skill]) / passableCells;
+            = static_cast<double>(extra_movement[skill]) / passableCells;
 }
 
 VA(0x0052bbd0, 0x87)

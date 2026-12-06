@@ -57,7 +57,7 @@ void AI_enter_garrison(hero* current_hero, garrison* our_garrison);
 void AI_PurchaseCreatures(hero* current_hero, generator* current_generator);
 void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market);
 void AI_visit_hill_fort(hero* current_hero);
-void AI_visit_university(hero* currentHero, type_university* university);
+void AI_visit_university(hero* current_hero, type_university* university);
 void AI_visit_war_factory(hero* current_hero);
 
 #endif  /* HOMM3_PHILAI_H */

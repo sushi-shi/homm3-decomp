@@ -179,12 +179,12 @@ protected:
                               short& slot, bool must_replace_creature);
 
 public:
-    void do_swap(hero* currentHero, armyGroup* sourceArmy,
-                 hero* secondHero,
+    void do_swap(hero* current_hero, armyGroup* source_army,
+                 hero* second_hero,
                  unsigned char newHasAngelicAlliance);
-    long get_swap_value(const hero* currentHero,
-                        const armyGroup* sourceArmy,
-                        const hero* secondHero,
+    long get_swap_value(const hero* current_hero,
+                        const armyGroup* source_army,
+                        const hero* second_hero,
                         unsigned char newHasAngelicAlliance);
 
     DC_ADDRESS(0x114bd8, 0x4)
@@ -218,9 +218,9 @@ public:
                      armyGroup* new_adjacent_army, long* const new_funds,
                      bool allow_trade,
                      unsigned char newHasAngelicAlliance);
-    long get_purchase_value(const armyGroup* newArmy, short newMorale,
-                            const armyGroup* newAdjacentArmy,
-                            const long* const newFunds,
+    long get_purchase_value(const armyGroup* new_army, short new_morale,
+                            const armyGroup* new_adjacent_army,
+                            const long* const new_funds,
                             unsigned char newHasAngelicAlliance);
 
     DC_ADDRESS(0x037e20, 0x6)
