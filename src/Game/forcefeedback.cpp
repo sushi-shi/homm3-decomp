@@ -110,7 +110,7 @@ t_initializer::t_initializer(void* instance, void* hwnd)
         file.pubseekoff(0, std::ios_base::beg);
         project = std::auto_ptr<char>(new char[size]);
         file.sgetn(project.get(), size);
-    } catch (t_initialize_failure) {
+    } catch (const t_initialize_failure&) {
         LODFile* resource = ResourceManager::PointToBitmapResource(shadowProjectName);
         if (resource == NULL)
             throw t_initialize_failure();
@@ -146,7 +146,7 @@ bool initImmMouse(void* instance, void* hwnd)
         DATA(0x00696d78)
         static t_initializer immMouse(instance, hwnd);
         return true;
-    } catch (t_initializer::t_initialize_failure) {
+    } catch (const t_initializer::t_initialize_failure&) {
         return false;
     }
 }
