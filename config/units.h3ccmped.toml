@@ -267,10 +267,10 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_flip"
+unit = "flip"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_flip.cpp"
+source = "vendor/victor-4.12/flip.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 

@@ -1,10 +1,9 @@
-// Reconstructed Victor vertical-flip caller. Original library object name
-// is unknown; this filename is a provisional semantic grouping.
-// Retail retains both validation calls, the dimension call and all four
-// bit-range calls. Compiling with their bodies in victor.cpp under /Ob2
-// expands all seven boundaries. The palette initializer needs /Ob2 with its
-// upload helper visible, so that proven pair stays together.
-// This unit keeps canonical shared declarations and ordinary helper calls.
+// flip.c - Victor's flip module (Catenary Systems; the DOS library's
+// FLIP.C), compiled as C. Retail retains both validation calls, the
+// dimension call and all four bit-range calls. Compiling with their bodies
+// in viccore.c under /Ob2 expands all seven boundaries. The palette
+// initializer needs /Ob2 with its upload helper visible, so that proven
+// pair stays together.
 #include "va.h"
 
 #include <stdlib.h>
@@ -27,11 +26,12 @@ int __stdcall flipimage(imgdes* source, imgdes* destination)
         if (!status) {
             BITMAPINFOHEADER* destinationHeader = destination->bmh;
             BITMAPINFOHEADER* sourceHeader = source->bmh;
+            unsigned int width, height;
+            unsigned int rowBytes, allocationBytes;
+            unsigned char* temporary;
             if (sourceHeader->biBitCount != destinationHeader->biBitCount)
                 return victorUnsupportedBitDepth;
-            unsigned int width, height;
             victorMinimumDimensions(source, destination, &height, &width);
-            unsigned int rowBytes, allocationBytes;
             if (source->bmh->biBitCount == victorMonochrome) {
                 rowBytes = (width + 7) >> 3;
                 allocationBytes = rowBytes * 2 + 8;
@@ -39,7 +39,7 @@ int __stdcall flipimage(imgdes* source, imgdes* destination)
                 rowBytes = (source->bmh->biBitCount >> 3) * width;
                 allocationBytes = rowBytes;
             }
-            unsigned char* temporary = static_cast<unsigned char*>(calloc(allocationBytes, 1));
+            temporary = (unsigned char*)calloc(allocationBytes, 1);
             if (!temporary) {
                 status = -14;
             } else {

@@ -1149,3 +1149,27 @@ commons start 0x80 above retail's, and with the three Victor globals among
 them `___pioinfo` now takes the same 32-byte slot after the `collate` id
 guard as in retail, so the full 0x80 excess (from contributions ahead of
 the commons) shows instead of 0x60.
+
+### The other members as C (2026-12-07, continued)
+
+- `flip.c` (the DOS library's FLIP.C, unit `flip`): `flipimage` compiles
+  to the same bytes as C, with its locals at block starts.
+- `victor_bits.cpp` (original `onebit.c`) stays C++ for now: as C, VC5's C1
+  gives `Store1bppBits_` (our `victorInsertBits`) a different final
+  merge, `mov dl,[edi]; not cl; and dl,cl` where retail (and C1XX) has
+  `mov bl,[edi]; not cl; and cl,bl` (the same source; operand order,
+  `&=`/`|=` and the locals' types do not move it). `Align1bppBits_` is
+  identical.
+- The single PCX object `savepcx.c` (loadpcx, pcxinfo, loadpcxpalette,
+  savepcx and the three kernels as static inline-assembly functions) was
+  tried and not adopted: under the members' `/Ob2` C2 inlines the static
+  kernels into `loadpcx`; under `/O2` alone (`/Ob1`) they stay out of line
+  and come out after their user in retail's order (RLE, four planes, RGB),
+  and with `#pragma optimize("g", off)` around them all three are retail's
+  bytes (the RLE decoder's EBX save included). `pcxinfo` and
+  `loadpcxpalette` are identical as C. `loadpcx` alone, as C, swaps two
+  reloads after `free` (`mov ebp,[esp+38h]` ahead of `mov ebx,[esp+100h]`,
+  retail the reverse), whether or not the rest of the module shares its
+  TU. The merge waits for a C `loadpcx` that keeps retail's order and for
+  the module's profile (no `/Ob2`, or another reason the kernels stay out
+  of line).
