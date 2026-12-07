@@ -40,6 +40,17 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
     unsigned int otherWidth;
     int status;
     VictorValidator validate = allowMonochrome == 1 ? victorValidateBitmap : victorValidateImage;
+    unsigned short bits;
+    int palette;
+    unsigned int bytesPerPixel;
+    unsigned int copy;
+    unsigned int length;
+    unsigned char* row;
+    unsigned char* otherRow;
+    unsigned char* firstPixels;
+    unsigned char* secondPixels;
+    imgdes* target;
+    unsigned char* targetPixels;
     status = validate(first);
     if (status)
         return status;
@@ -49,7 +60,7 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
     status = validate(destination);
     if (status)
         return status;
-    unsigned short bits = first->bmh->biBitCount;
+    bits = first->bmh->biBitCount;
     if (destination->bmh->biBitCount != bits || second->bmh->biBitCount != bits)
         return -26;
     victorMinimumDimensions(first, second, &height, &width);
@@ -58,20 +69,20 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
         height = otherHeight;
     if (width > otherWidth)
         width = otherWidth;
-    int palette = first->bmh->biBitCount == 8 && !(first->imgtype & 1) ? 1 : 0;
-    unsigned int bytesPerPixel = first->bmh->biBitCount >> 3;
-    unsigned int copy = width;
+    palette = first->bmh->biBitCount == 8 && !(first->imgtype & 1) ? 1 : 0;
+    bytesPerPixel = first->bmh->biBitCount >> 3;
+    copy = width;
     if (bytesPerPixel)
         copy *= bytesPerPixel;
     else
         copy = (copy + 7) >> 3;
-    unsigned int length = copy;
+    length = copy;
     if (palette == 1)
         length = copy * 3;
-    unsigned char* row = static_cast<unsigned char*>(malloc(length * 2));
+    row = (unsigned char*)(malloc(length * 2));
     if (!row)
         return -14;
-    unsigned char* otherRow = row + length;
+    otherRow = row + length;
     if (palette == 1) {
         status = victorPaletteImageAsRgb(destination, &view, &rgb, &area);
         if (status) {
@@ -79,12 +90,12 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
             return status;
         }
     }
-    unsigned char* firstPixels = first->ibuff + ((first->bmh->biBitCount * first->stx) >> 3)
+    firstPixels = first->ibuff + ((first->bmh->biBitCount * first->stx) >> 3)
         + first->buffwidth * (first->bmh->biHeight - first->sty - 1);
-    unsigned char* secondPixels = second->ibuff + ((second->bmh->biBitCount * second->stx) >> 3)
+    secondPixels = second->ibuff + ((second->bmh->biBitCount * second->stx) >> 3)
         + second->buffwidth * (second->bmh->biHeight - second->sty - 1);
-    imgdes* target = palette ? &area : destination;
-    unsigned char* targetPixels = target->ibuff + ((target->bmh->biBitCount * target->stx) >> 3)
+    target = palette ? &area : destination;
+    targetPixels = target->ibuff + ((target->bmh->biBitCount * target->stx) >> 3)
         + target->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
     while (height--) {
         if (!bytesPerPixel) {
@@ -150,13 +161,13 @@ int __stdcall victowinpal(imgdes* image, HPALETTE* palette)
     if (!image->colors)
         victorInitializeGrayscalePalette(image);
     if (image->colors) {
-        LOGPALETTE* entries = static_cast<LOGPALETTE*>(
-            calloc(image->colors * sizeof(PALETTEENTRY) + 8, 1));
+        LOGPALETTE* entries = (LOGPALETTE*)(calloc(image->colors * sizeof(PALETTEENTRY) + 8, 1));
+        int i;
         if (!entries)
             return -14;
         entries->palVersion = 0x300;
-        entries->palNumEntries = static_cast<WORD>(image->colors);
-        for (int i = 0; i < image->colors; ++i) {
+        entries->palNumEntries = (WORD)image->colors;
+        for (i = 0; i < image->colors; ++i) {
             entries->palPalEntry[i].peRed = image->palette[i].rgbRed;
             entries->palPalEntry[i].peGreen = image->palette[i].rgbGreen;
             entries->palPalEntry[i].peBlue = image->palette[i].rgbBlue;
@@ -173,17 +184,19 @@ int __stdcall wintovicpal(HPALETTE palette, imgdes* image)
 {
     int count;
     if (image->palette && image->bmh->biBitCount != victorTrueColor) {
+        int capacity;
+        PALETTEENTRY* entries;
+        int i;
         GetObject(palette, sizeof(count), &count);
-        int capacity = 1 << image->bmh->biBitCount;
+        capacity = 1 << image->bmh->biBitCount;
         if (capacity < count)
             count = capacity;
-        PALETTEENTRY* entries = static_cast<PALETTEENTRY*>(
-            calloc(count * sizeof(PALETTEENTRY), 1));
+        entries = (PALETTEENTRY*)(calloc(count * sizeof(PALETTEENTRY), 1));
         if (!entries)
             return -14;
         image->colors = count;
         GetPaletteEntries(palette, 0, count, entries);
-        for (int i = 0; i < count; ++i) {
+        for (i = 0; i < count; ++i) {
             image->palette[i].rgbRed = entries[i].peRed;
             image->palette[i].rgbGreen = entries[i].peGreen;
             image->palette[i].rgbBlue = entries[i].peBlue;

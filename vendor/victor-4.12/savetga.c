@@ -17,7 +17,7 @@
 // What tgainfo reports: the header's fields widened to ints (the
 // descriptor split into alpha bits, origin and interleave) and the
 // matching DIB depth. Type and member names are invented.
-struct VictorTgaData {
+typedef struct VictorTgaData {
     int m_idLength;
     int m_width;
     int m_height;
@@ -31,11 +31,11 @@ struct VictorTgaData {
     int m_origin;
     int m_interleave;
     int m_bitsPerPixel;
-};
+} VictorTgaData;
 
 // The 18-byte TGA file header.
 #pragma pack(push, 1)
-struct VictorTgaHeader {
+typedef struct VictorTgaHeader {
     unsigned char m_idLength;
     unsigned char m_colorMapType;
     unsigned char m_imageType;
@@ -48,7 +48,7 @@ struct VictorTgaHeader {
     short m_height;
     unsigned char m_depth;
     unsigned char m_descriptor;
-};
+} VictorTgaHeader;
 #pragma pack(pop)
 
 // Converts pixels of the file's depth to BGR triples; returns the bytes
@@ -117,10 +117,10 @@ int __stdcall loadtga(const char* filename, imgdes* image)
             status = -4;
         } else {
             g_victorTgaRows = image->endy - image->sty + 1;
-            if (static_cast<unsigned int>(data.m_height) < g_victorTgaRows)
+            if ((unsigned int)data.m_height < g_victorTgaRows)
                 g_victorTgaRows = data.m_height;
             g_victorTgaColumns = image->endx - image->stx + 1;
-            if (static_cast<unsigned int>(data.m_width) < g_victorTgaColumns)
+            if ((unsigned int)data.m_width < g_victorTgaColumns)
                 g_victorTgaColumns = data.m_width;
             status = victorTgaCheck(&data, image);
             if (!status) {
@@ -153,21 +153,24 @@ int __stdcall loadtgapalette(const char* filename, RGBQUAD* palette)
     VictorTgaData data;
     OFSTRUCT file;
     HFILE handle;
+    int count;
     if (!g_victorLock6.m_initialized) {
         InitializeCriticalSection(&g_victorLock6.m_section);
         g_victorLock6.m_initialized = 1;
     }
     EnterCriticalSection(&g_victorLock6.m_section);
-    int count = victorTgaReadInfo(filename, &data);
+    count = victorTgaReadInfo(filename, &data);
     if (!count) {
         if ((data.m_imageType & 7) == 1 && data.m_colorMapType) {
+            unsigned int size;
+            unsigned char* colors;
             if (g_victorTgaPaletteLength > 256)
                 g_victorTgaPaletteLength = 256;
             count = g_victorTgaPaletteLength;
             handle = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
             _llseek(handle, g_victorTgaPaletteOffset, 0);
-            unsigned int size = (g_victorTgaPaletteDepth + 7) / 8 * g_victorTgaPaletteLength;
-            unsigned char* colors = static_cast<unsigned char*>(malloc(size));
+            size = (g_victorTgaPaletteDepth + 7) / 8 * g_victorTgaPaletteLength;
+            colors = (unsigned char*)(malloc(size));
             if (colors) {
                 _lread(handle, colors, size);
                 victorTgaConvertPalette(colors, palette);
@@ -193,42 +196,50 @@ static int __stdcall victorTgaReadPixels(imgdes* image, VictorTgaData* data)
     int compressed = data->m_imageType >= 9;
     int bytesPerPixel = (data->m_depth + 7) / 8;
     unsigned int size = data->m_width * 4 + 0x20000;
+    unsigned char* buffer;
+    unsigned char* row;
+    unsigned char* unpacked;
+    VictorTgaConvert convert;
+    unsigned int rowBytes;
+    unsigned int y;
+    int stride;
+    unsigned int lines;
+    unsigned char* destination;
     if (compressed)
         size += bytesPerPixel * data->m_width;
-    unsigned char* buffer = static_cast<unsigned char*>(malloc(size));
+    buffer = (unsigned char*)(malloc(size));
     if (!buffer)
         return -14;
-    unsigned char* row = buffer + 0x20000;
-    unsigned char* unpacked = buffer + 0x20000 + data->m_width * 4;
-    VictorTgaConvert convert;
+    row = buffer + 0x20000;
+    unpacked = buffer + 0x20000 + data->m_width * 4;
     if (bytesPerPixel == 3)
         convert = victorTgaConvert24;
     else if (bytesPerPixel == 2)
         convert = victorTgaConvert16;
     else
         convert = bytesPerPixel == 1 ? victorTgaConvert8 : victorTgaConvert32;
-    unsigned int rowBytes = (bytesPerPixel == 1 ? 1 : 3) * g_victorTgaColumns;
-    unsigned int y = image->endy;
-    int stride = image->buffwidth;
-    unsigned int lines = data->m_height;
+    rowBytes = (bytesPerPixel == 1 ? 1 : 3) * g_victorTgaColumns;
+    y = image->endy;
+    stride = image->buffwidth;
+    lines = data->m_height;
     if (data->m_origin & 2) {
         y = image->sty;
-        stride = -static_cast<int>(image->buffwidth);
+        stride = -(int)image->buffwidth;
         lines = g_victorTgaRows;
     }
-    unsigned char* destination = image->ibuff + image->stx * 3
+    destination = image->ibuff + image->stx * 3
         + image->buffwidth * (image->bmh->biHeight - y - 1);
     while (lines) {
-        if (end <= static_cast<unsigned int>(consumed)) {
+        if (end <= (unsigned int)consumed) {
             filled -= consumed;
-            if (static_cast<int>(filled) < 0)
+            if ((int)filled < 0)
                 filled = 0;
             memcpy(buffer, buffer + consumed, filled);
             filled += _lread(g_victorTgaFile, buffer + filled, 0x20000 - filled);
             if (!filled)
                 break;
             end = filled - data->m_width * bytesPerPixel * 2;
-            if (static_cast<int>(end) <= 0)
+            if ((int)end <= 0)
                 end = filled;
             consumed = 0;
         }
@@ -249,7 +260,7 @@ static int __stdcall victorTgaReadPixels(imgdes* image, VictorTgaData* data)
 }
 
 // repfiles98 0x41029c: accepts uncompressed or run-length colour-mapped,
-// true-colour and grey files of 8 to 32 bits read into an image of the
+// TRUE-colour and grey files of 8 to 32 bits read into an image of the
 // matching depth.
 static int __stdcall victorTgaCheck(VictorTgaData* data, imgdes* image)
 {
@@ -263,8 +274,8 @@ static int __stdcall victorTgaCheck(VictorTgaData* data, imgdes* image)
     if (type >= 1 && type <= 3 && !data->m_interleave
         && (data->m_depth == 8 || data->m_depth == 16 || data->m_depth == 24
             || data->m_depth == 32)
-        && static_cast<unsigned int>(data->m_width) < 0x8000
-        && static_cast<unsigned int>(data->m_height) < 0x8000)
+        && (unsigned int)data->m_width < 0x8000
+        && (unsigned int)data->m_height < 0x8000)
         return 0;
     return -25;
 }
@@ -277,6 +288,7 @@ static int __stdcall victorTgaReadInfo(const char* filename, VictorTgaData* data
     char footer[18];
     OFSTRUCT file;
     HFILE handle = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+    long offset;
     if (handle < 0)
         return -4;
     memset(data, 0, sizeof(*data));
@@ -302,7 +314,7 @@ static int __stdcall victorTgaReadInfo(const char* filename, VictorTgaData* data
     data->m_origin = header.m_descriptor >> 4;
     data->m_interleave = header.m_descriptor & 0xc0;
     data->m_bitsPerPixel = header.m_depth == 8 ? 8 : 24;
-    long offset = data->m_idLength + 18;
+    offset = data->m_idLength + 18;
     g_victorTgaDataOffset = offset;
     if (data->m_colorMapType) {
         g_victorTgaDataOffset = (g_victorTgaPaletteDepth + 7) / 8 * g_victorTgaPaletteLength + offset;
@@ -328,7 +340,7 @@ static int __stdcall victorTgaUnpackRow(unsigned char* destination, unsigned cha
             count -= pixels;
             if (count < 0) {
                 pixels += count;
-                rest = static_cast<unsigned char>((packet & 0x80) | (-1 - count));
+                rest = (unsigned char)((packet & 0x80) | (-1 - count));
             }
             if (packet & 0x80) {
                 for (; pixels > 0; --pixels) {
@@ -376,10 +388,10 @@ static int __stdcall victorTgaConvert16(unsigned char* destination, unsigned cha
 {
     unsigned char* start = source;
     while (count-- > 0) {
-        unsigned long value = *reinterpret_cast<unsigned long*>(source);
-        *destination++ = static_cast<unsigned char>(value << 3);
-        *destination++ = static_cast<unsigned char>((value >> 2) & 0xf8);
-        *destination++ = static_cast<unsigned char>((value >> 7) & 0xf8);
+        unsigned long value = *(unsigned long*)source;
+        *destination++ = (unsigned char)(value << 3);
+        *destination++ = (unsigned char)((value >> 2) & 0xf8);
+        *destination++ = (unsigned char)((value >> 7) & 0xf8);
         source += 2;
     }
     return source - start;
@@ -395,18 +407,21 @@ static int __stdcall victorTgaConvert24(unsigned char* destination, unsigned cha
 // repfiles98 0x410614: the colour map's entries into the palette.
 static void __stdcall victorTgaConvertPalette(unsigned char* colors, RGBQUAD* palette)
 {
-    memset(palette, 0, g_victorTgaPaletteLength * sizeof(RGBQUAD));
     VictorTgaConvert convert;
+    unsigned char* triples;
+    unsigned char* triple;
+    int i;
+    memset(palette, 0, g_victorTgaPaletteLength * sizeof(RGBQUAD));
     if (g_victorTgaPaletteDepth == 24)
         convert = victorTgaConvert24;
     else
         convert = g_victorTgaPaletteDepth == 32 ? victorTgaConvert32 : victorTgaConvert16;
-    unsigned char* triples = static_cast<unsigned char*>(malloc(g_victorTgaPaletteLength * 3));
+    triples = (unsigned char*)(malloc(g_victorTgaPaletteLength * 3));
     if (!triples)
         return;
     convert(triples, colors, g_victorTgaPaletteLength);
-    unsigned char* triple = triples;
-    for (int i = 0; i < g_victorTgaPaletteLength; ++i) {
+    triple = triples;
+    for (i = 0; i < g_victorTgaPaletteLength; ++i) {
         palette->rgbBlue = *triple++;
         palette->rgbGreen = *triple++;
         palette->rgbRed = *triple++;
@@ -466,17 +481,20 @@ static int __stdcall victorTgaWritePixels(imgdes* image, int compress)
     unsigned int rowBytes = g_victorTgaColumns * 3;
     unsigned int limit = 0x20000 - rowBytes;
     unsigned int size = 0x20000;
+    unsigned char* buffer;
+    unsigned char* row;
+    unsigned char* pixels;
     if (compress)
         size = g_victorTgaColumns * 9 / 2 + 0x20000;
-    unsigned char* buffer = static_cast<unsigned char*>(malloc(size));
+    buffer = (unsigned char*)(malloc(size));
     if (!buffer)
         return -14;
-    unsigned char* row = buffer + 0x20000;
-    unsigned char* pixels = image->ibuff + image->stx * 3
+    row = buffer + 0x20000;
+    pixels = image->ibuff + image->stx * 3
         + image->buffwidth * (image->bmh->biHeight - image->endy - 1);
     while (g_victorTgaRows--) {
         if (limit <= used) {
-            if (_lwrite(g_victorTgaFile, reinterpret_cast<char*>(buffer), used) != used)
+            if (_lwrite(g_victorTgaFile, (char*)buffer, used) != used)
                 goto failed;
             used = 0;
         }
@@ -489,7 +507,7 @@ static int __stdcall victorTgaWritePixels(imgdes* image, int compress)
         pixels += image->buffwidth;
         used += rowBytes;
     }
-    if (_lwrite(g_victorTgaFile, reinterpret_cast<char*>(buffer), used) != used)
+    if (_lwrite(g_victorTgaFile, (char*)buffer, used) != used)
 failed:
         status = -3;
     free(buffer);
@@ -503,11 +521,11 @@ static void __stdcall victorTgaWriteHeader(int height, int width, int compress)
     memset(header, 0, sizeof(header));
     header[0] = 46;
     header[2] = compress ? 10 : 2;
-    *reinterpret_cast<short*>(header + 12) = static_cast<short>(width);
-    *reinterpret_cast<short*>(header + 14) = static_cast<short>(height);
+    *(short*)(header + 12) = (short)width;
+    *(short*)(header + 14) = (short)height;
     header[16] = 24;
-    lstrcpyA(reinterpret_cast<char*>(header + 18), g_victorSoftwareName);
-    _lwrite(g_victorTgaFile, reinterpret_cast<char*>(header), sizeof(header));
+    lstrcpyA((char*)(header + 18), g_victorSoftwareName);
+    _lwrite(g_victorTgaFile, (char*)header, sizeof(header));
 }
 
 // repfiles98 0x4109c0: packs a row as run-length packets of at most 128
@@ -519,10 +537,13 @@ static int __stdcall victorTgaPackRow(unsigned char* destination, unsigned char*
     unsigned char* start = destination;
     while (count) {
         int chunk = count < 0x80 ? count : 0x80;
+        int literal;
+        int i;
+        unsigned int run;
         victorTgaCountRuns(source, runs, chunk, bytesPerPixel);
-        int literal = 0;
-        int i = 0;
-        unsigned int run = runs[0];
+        literal = 0;
+        i = 0;
+        run = runs[0];
         while (run) {
             if (run == 1) {
                 ++literal;
@@ -538,20 +559,20 @@ static int __stdcall victorTgaPackRow(unsigned char* destination, unsigned char*
                     run = runs[i];
                     continue;
                 }
-                *destination++ = static_cast<unsigned char>(literal - 1);
+                *destination++ = (unsigned char)(literal - 1);
                 memcpy(destination, source, bytesPerPixel * literal);
                 destination += bytesPerPixel * literal;
                 source += bytesPerPixel * literal;
                 literal = 0;
             } else {
                 if (literal) {
-                    *destination++ = static_cast<unsigned char>(literal - 1);
+                    *destination++ = (unsigned char)(literal - 1);
                     memcpy(destination, source, bytesPerPixel * literal);
                     destination += bytesPerPixel * literal;
                     source += bytesPerPixel * literal;
                     literal = 0;
                 }
-                *destination++ = static_cast<unsigned char>(run + 0x7f);
+                *destination++ = (unsigned char)(run + 0x7f);
                 memcpy(destination, source, bytesPerPixel);
                 destination += bytesPerPixel;
                 source += bytesPerPixel * run;
@@ -560,7 +581,7 @@ static int __stdcall victorTgaPackRow(unsigned char* destination, unsigned char*
             run = runs[i];
         }
         if (literal) {
-            *destination++ = static_cast<unsigned char>(literal - 1);
+            *destination++ = (unsigned char)(literal - 1);
             memcpy(destination, source, bytesPerPixel * literal);
             destination += bytesPerPixel * literal;
             source += bytesPerPixel * literal;
@@ -573,12 +594,13 @@ static int __stdcall victorTgaPackRow(unsigned char* destination, unsigned char*
 // repfiles98 0x410b78 (exported)
 int __stdcall tgainfo(const char* filename, VictorTgaData* data)
 {
+    int status;
     if (!g_victorLock6.m_initialized) {
         InitializeCriticalSection(&g_victorLock6.m_section);
         g_victorLock6.m_initialized = 1;
     }
     EnterCriticalSection(&g_victorLock6.m_section);
-    int status = victorTgaReadInfo(filename, data);
+    status = victorTgaReadInfo(filename, data);
     LeaveCriticalSection(&g_victorLock6.m_section);
     return status;
 }
@@ -587,7 +609,7 @@ int __stdcall tgainfo(const char* filename, VictorTgaData* data)
 VA(0x006046e0, 0x1f)  // g_victorModuleCleanups[2]; external Victor library
 VA_AT(h3maped, 0x004fcf20, 0x1f)
 VA_AT(h3ccmped, 0x00463c80, 0x1f)
-void __cdecl victorDestroyLock6()
+void __cdecl victorDestroyLock6(void)
 {
     if (g_victorLock6.m_initialized) {
         DeleteCriticalSection(&g_victorLock6.m_section);
@@ -609,10 +631,10 @@ static void __stdcall victorTgaCountRuns(unsigned char* source, unsigned char* r
         if (!memcmp(current, previous, bytesPerPixel)) {
             ++run;
         } else {
-            *runs++ = static_cast<unsigned char>(run);
+            *runs++ = (unsigned char)run;
             previous = current;
             run = 1;
         }
     }
-    *reinterpret_cast<int*>(runs) = run;
+    *(int*)runs = run;
 }

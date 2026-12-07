@@ -155,9 +155,9 @@ SIZE(VictorLock, 0x1c);
 // Victor module cleanups reached only through g_victorModuleCleanups:
 // 0x603b10 is a bare `ret`; victorDestroyLock<N> is the cleanup of the Nth
 // VictorLock by address, defined with its lock in the member that owns it
-// (locks 0..7: victor_wtaverage.cpp, victor_cover.cpp, victor_colormatch.cpp,
-// victor_print.cpp, victor_jpeg.cpp, victor_tiff.cpp, victor_tga.cpp,
-// victor_bmp.cpp). Names are invented.
+// (locks 0..7: wtavg.c, cover.c, colproc.c,
+// prtimage.c, savejpg.c, savetif.c, savetga.c,
+// savebmp.c). Names are invented.
 void __cdecl victorReleaseNothing(void);
 void __cdecl victorDestroyLock0(void);
 void __cdecl victorDestroyLock1(void);

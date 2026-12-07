@@ -50,6 +50,11 @@ int __stdcall convertpaltorgb(imgdes* source, imgdes* destination)
 {
     unsigned int rows, columns;
     int status = victorValidateImage(source);
+    int rowBytes;
+    unsigned char* indices;
+    unsigned char* rgb;
+    unsigned char* from;
+    unsigned char* to;
     if (status)
         return status;
     status = victorValidateImage(destination);
@@ -61,20 +66,22 @@ int __stdcall convertpaltorgb(imgdes* source, imgdes* destination)
     if (!source->palette)
         return -1;
     victorMinimumDimensions(source, destination, &rows, &columns);
-    int rowBytes = columns * 3;
-    unsigned char* indices = static_cast<unsigned char*>(malloc(columns * 4));
+    rowBytes = columns * 3;
+    indices = (unsigned char*)(malloc(columns * 4));
     if (!indices)
         return -14;
-    unsigned char* rgb = indices + columns;
-    unsigned char* from = source->ibuff + source->stx
+    rgb = indices + columns;
+    from = source->ibuff + source->stx
         + source->buffwidth * (source->bmh->biHeight - source->sty - 1);
-    unsigned char* to = destination->ibuff + destination->stx * 3
+    to = destination->ibuff + destination->stx * 3
         + destination->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
     while (rows--) {
+        unsigned char* pixel;
+        unsigned int i;
         memcpy(indices, from, columns);
         from -= source->buffwidth;
-        unsigned char* pixel = rgb;
-        for (unsigned int i = 0; i < columns; ++i) {
+        pixel = rgb;
+        for (i = 0; i < columns; ++i) {
             const RGBQUAD* color = &source->palette[indices[i]];
             *pixel++ = color->rgbBlue;
             *pixel++ = color->rgbGreen;
@@ -103,9 +110,10 @@ int __cdecl victorFilterPaletteImage(VictorImageOperation operation, imgdes* sou
     imgdes rgbArea;
     imgdes target;
     int count = lstrlen(arguments);
+    int status;
     copyimgdes(source, &whole);
     setimagearea(&whole, 0, 0, source->bmh->biWidth - 1, source->bmh->biHeight - 1);
-    int status = allocDIB(&rgb, source->bmh->biWidth, source->bmh->biHeight, victorTrueColor);
+    status = allocDIB(&rgb, source->bmh->biWidth, source->bmh->biHeight, victorTrueColor);
     if (status)
         return status;
     copyimgdes(&rgb, &rgbArea);
@@ -113,17 +121,16 @@ int __cdecl victorFilterPaletteImage(VictorImageOperation operation, imgdes* sou
     status = convertpaltorgb(&whole, &rgb);
     if (!status) {
         if (count == 0)
-            status = reinterpret_cast<int (__stdcall*)(imgdes*, imgdes*)>(operation)(
+            status = ((int (__stdcall*)(imgdes*, imgdes*))operation)(
                 &rgbArea, &rgbArea);
         else if (count == 1)
-            status = reinterpret_cast<int (__stdcall*)(int, imgdes*, imgdes*)>(operation)(
+            status = ((int (__stdcall*)(int, imgdes*, imgdes*))operation)(
                 first, &rgbArea, &rgbArea);
         else if (count == 2)
-            status = reinterpret_cast<int (__stdcall*)(int, int, imgdes*, imgdes*)>(operation)(
+            status = ((int (__stdcall*)(int, int, imgdes*, imgdes*))operation)(
                 first, second, &rgbArea, &rgbArea);
         else
-            status = reinterpret_cast<int (__stdcall*)(int, int, int, imgdes*, imgdes*)>(
-                operation)(first, second, third, &rgbArea, &rgbArea);
+            status = ((int (__stdcall*)(int, int, int, imgdes*, imgdes*))operation)(first, second, third, &rgbArea, &rgbArea);
         if (!status) {
             copyimgdes(destination, &target);
             setimagearea(&target, 0, 0, destination->bmh->biWidth - 1,

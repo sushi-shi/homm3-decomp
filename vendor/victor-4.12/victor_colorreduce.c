@@ -39,6 +39,13 @@ int __stdcall colordither(imgdes* source, imgdes* destination, int mode)
     VictorSetPalette setPalette;
     unsigned int rows, columns, y;
     int scale, i;
+    int status;
+    int bytesPerPixel;
+    unsigned char* from;
+    unsigned char* to;
+    int rowBytes;
+    unsigned char* indices;
+    unsigned char* rgb;
     if (mode == 0) {
         scale = 5;
         ditherRow = victorDitherVgaRow;
@@ -49,8 +56,8 @@ int __stdcall colordither(imgdes* source, imgdes* destination, int mode)
         setPalette = rainbowpalette;
     }
     for (i = 0; i < 64; ++i)
-        matrix[i] = static_cast<unsigned char>(g_victorOrderedDither[i] * scale);
-    int status = victorValidateImage(source);
+        matrix[i] = (unsigned char)(g_victorOrderedDither[i] * scale);
+    status = victorValidateImage(source);
     if (status)
         return status;
     status = victorValidateImage(destination);
@@ -62,17 +69,17 @@ int __stdcall colordither(imgdes* source, imgdes* destination, int mode)
         return victorUnsupportedBitDepth;
     if (!destination->palette)
         return -1;
-    int bytesPerPixel = source->bmh->biBitCount >> 3;
-    unsigned char* from = source->ibuff + source->stx * bytesPerPixel
+    bytesPerPixel = source->bmh->biBitCount >> 3;
+    from = source->ibuff + source->stx * bytesPerPixel
         + source->buffwidth * (source->bmh->biHeight - source->sty - 1);
-    unsigned char* to = destination->ibuff + destination->stx * bytesPerPixel
+    to = destination->ibuff + destination->stx * bytesPerPixel
         + destination->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
     victorMinimumDimensions(source, destination, &rows, &columns);
-    int rowBytes = bytesPerPixel * columns;
-    unsigned char* indices = static_cast<unsigned char*>(calloc(columns * 4 + 4, 1));
+    rowBytes = bytesPerPixel * columns;
+    indices = (unsigned char*)(calloc(columns * 4 + 4, 1));
     if (!indices)
         return -14;
-    unsigned char* rgb = indices + ((columns + 3) & ~3);
+    rgb = indices + ((columns + 3) & ~3);
     for (y = 0; y < rows; ++y) {
         memcpy(rgb, from, rowBytes);
         from -= source->buffwidth;
@@ -116,8 +123,9 @@ static void __stdcall victorDitherCubeRow(unsigned char* destination,
         unsigned char threshold = thresholds[count & 7];
         unsigned char value = *source++;
         unsigned char index = g_victorDivide51[value] + (threshold < g_victorModulo51[value]);
+        unsigned char level;
         value = *source++;
-        unsigned char level = g_victorDivide51[value] + (threshold < g_victorModulo51[value]);
+        level = g_victorDivide51[value] + (threshold < g_victorModulo51[value]);
         index += level * 6;
         value = *source++;
         level = g_victorDivide51[value] + (threshold < g_victorModulo51[value]);
@@ -153,6 +161,13 @@ int __stdcall colorscatter(imgdes* source, imgdes* destination, int mode)
 {
     unsigned int rows, columns, y;
     int status = victorValidateImage(source);
+    int bytesPerPixel;
+    unsigned char* from;
+    unsigned char* lastRow;
+    unsigned char* to;
+    int rowBytes;
+    unsigned char* indices;
+    unsigned char* errors;
     if (status)
         return status;
     status = victorValidateImage(destination);
@@ -162,20 +177,19 @@ int __stdcall colorscatter(imgdes* source, imgdes* destination, int mode)
          && source->bmh->biBitCount != victorTrueColor)
         || destination->bmh->biBitCount != victorIndexedColor)
         return victorUnsupportedBitDepth;
-    int bytesPerPixel = source->bmh->biBitCount >> 3;
-    unsigned char* from = source->ibuff + source->stx * bytesPerPixel
+    bytesPerPixel = source->bmh->biBitCount >> 3;
+    from = source->ibuff + source->stx * bytesPerPixel
         + source->buffwidth * (source->bmh->biHeight - source->sty - 1);
-    unsigned char* lastRow = source->ibuff + source->buffwidth;
-    unsigned char* to = destination->ibuff + destination->stx * bytesPerPixel
+    lastRow = source->ibuff + source->buffwidth;
+    to = destination->ibuff + destination->stx * bytesPerPixel
         + destination->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
     victorMinimumDimensions(source, destination, &rows, &columns);
-    int rowBytes = bytesPerPixel * columns;
+    rowBytes = bytesPerPixel * columns;
     ++rows;
-    unsigned char* indices = static_cast<unsigned char*>(
-        malloc((columns * 3 + 8) * 2 + columns));
+    indices = (unsigned char*)(malloc((columns * 3 + 8) * 2 + columns));
     if (!indices)
         return -14;
-    unsigned char* errors = indices + ((columns + 6) & ~3);
+    errors = indices + ((columns + 6) & ~3);
     for (y = 0; y < rows; ++y) {
         memcpy(errors, from, rowBytes);
         if (bytesPerPixel == 1)
@@ -208,16 +222,18 @@ static void __stdcall victorScatterRow(unsigned char* destination, unsigned char
 {
     int components = count * 3;
     int stride = count * 3 + 6;
-    if (static_cast<unsigned short>(y) >= 1) {
+    if ((unsigned short)y >= 1) {
         unsigned char* pixel = errors + stride + 3;
         unsigned char index = 0, weight = 1;
         while (--components >= 0) {
             short error;
             unsigned char level;
-            if (static_cast<unsigned short>(mode)) {
+            unsigned char* below;
+            short value;
+            if ((unsigned short)mode) {
                 level = g_victorDivide51[*pixel];
-                error = static_cast<signed char>(g_victorModulo51[*pixel]);
-                if (static_cast<unsigned short>(error) >= 25) {
+                error = (signed char)g_victorModulo51[*pixel];
+                if ((unsigned short)error >= 25) {
                     error -= 51;
                     ++level;
                 }
@@ -230,7 +246,7 @@ static void __stdcall victorScatterRow(unsigned char* destination, unsigned char
                 }
             } else {
                 level = 0;
-                error = static_cast<signed char>(*pixel);
+                error = (signed char)(*pixel);
                 if (error < 0) {
                     ++error;
                     level = 1;
@@ -243,15 +259,15 @@ static void __stdcall victorScatterRow(unsigned char* destination, unsigned char
                     weight = 1;
                 }
             }
-            unsigned char* below = pixel - stride;
-            short value = static_cast<short>((error >> 4) + below[3]);
-            below[3] = static_cast<unsigned char>(value < 0 ? 0 : value > 255 ? 255 : value);
-            value = static_cast<short>((error * 3 >> 4) + below[-3]);
-            below[-3] = static_cast<unsigned char>(value < 0 ? 0 : value > 255 ? 255 : value);
-            value = static_cast<short>((error * 5 >> 4) + below[0]);
-            below[0] = static_cast<unsigned char>(value < 0 ? 0 : value > 255 ? 255 : value);
-            value = static_cast<short>((error * 7 >> 4) + pixel[3]);
-            pixel[3] = static_cast<unsigned char>(value < 0 ? 0 : value > 255 ? 255 : value);
+            below = pixel - stride;
+            value = (short)((error >> 4) + below[3]);
+            below[3] = (unsigned char)(value < 0 ? 0 : value > 255 ? 255 : value);
+            value = (short)((error * 3 >> 4) + below[-3]);
+            below[-3] = (unsigned char)(value < 0 ? 0 : value > 255 ? 255 : value);
+            value = (short)((error * 5 >> 4) + below[0]);
+            below[0] = (unsigned char)(value < 0 ? 0 : value > 255 ? 255 : value);
+            value = (short)((error * 7 >> 4) + pixel[3]);
+            pixel[3] = (unsigned char)(value < 0 ? 0 : value > 255 ? 255 : value);
             ++pixel;
         }
     }

@@ -327,66 +327,66 @@ compiler = "msvc5.0"
 flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 
 [[unit]]
-unit = "victor_wtaverage"
+unit = "wtavg"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_wtaverage.cpp"
+source = "vendor/victor-4.12/wtavg.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_cover"
+unit = "cover"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_cover.cpp"
+source = "vendor/victor-4.12/cover.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_colormatch"
+unit = "colproc"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_colormatch.cpp"
+source = "vendor/victor-4.12/colproc.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_print"
+unit = "prtimage"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_print.cpp"
+source = "vendor/victor-4.12/prtimage.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_jpeg"
+unit = "savejpg"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_jpeg.cpp"
+source = "vendor/victor-4.12/savejpg.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_tiff"
+unit = "savetif"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_tiff.cpp"
+source = "vendor/victor-4.12/savetif.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_tga"
+unit = "savetga"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_tga.cpp"
+source = "vendor/victor-4.12/savetga.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_bmp"
+unit = "savebmp"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_bmp.cpp"
+source = "vendor/victor-4.12/savebmp.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -399,28 +399,28 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_copyimage"
+unit = "copy"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_copyimage.cpp"
+source = "vendor/victor-4.12/copy.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
 
 [[unit]]
-unit = "victor_resize"
+unit = "resize"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_resize.cpp"
+source = "vendor/victor-4.12/resize.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
 
 [[unit]]
-unit = "victor_convert"
+unit = "rgbtopal"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_convert.cpp"
+source = "vendor/victor-4.12/rgbtopal.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
@@ -429,7 +429,7 @@ compare = false
 unit = "victor_mediancut"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_mediancut.cpp"
+source = "vendor/victor-4.12/victor_mediancut.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
@@ -438,7 +438,7 @@ compare = false
 unit = "victor_colorreduce"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_colorreduce.cpp"
+source = "vendor/victor-4.12/victor_colorreduce.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
@@ -447,7 +447,7 @@ compare = false
 unit = "victor_palette"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_palette.cpp"
+source = "vendor/victor-4.12/victor_palette.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
@@ -456,7 +456,7 @@ compare = false
 unit = "victor_palconv"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_palconv.cpp"
+source = "vendor/victor-4.12/victor_palconv.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false

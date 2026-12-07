@@ -16,11 +16,11 @@
 #include "victor.h"
 
 // Three RGB bits (red = 1, green = 2, blue = 4) -> standard VGA color index.
-DATA(0x00644130) extern const unsigned char g_victorRgbToVgaIndex[8] = {
+DATA(0x00644130) const unsigned char g_victorRgbToVgaIndex[8] = {
     0, 12, 10, 14, 9, 13, 11, 15
 };
 // 6x6x6 color-cube index -> palette entry, filled from 225 downward.
-DATA(0x00644138) extern const unsigned char g_victorColorCubeIndices[216] = {
+DATA(0x00644138) const unsigned char g_victorColorCubeIndices[216] = {
     225, 224, 223, 222, 221, 220, 219, 218, 217, 216, 215, 214, 213, 212, 211, 210,
     209, 208, 207, 206, 205, 204, 203, 202, 201, 200, 199, 198, 197, 196, 195, 194,
     193, 192, 191, 190, 189, 188, 187, 186, 185, 184, 183, 182, 181, 180, 179, 178,
@@ -37,7 +37,7 @@ DATA(0x00644138) extern const unsigned char g_victorColorCubeIndices[216] = {
     17, 16, 15, 14, 13, 12, 11, 10
 };
 // 8x8 ordered-dither thresholds on the 51-step cube scale (0..50).
-DATA(0x00644210) extern const unsigned char g_victorOrderedDither[64] = {
+DATA(0x00644210) const unsigned char g_victorOrderedDither[64] = {
     0, 38, 9, 47, 2, 40, 11, 50,
     25, 12, 35, 22, 27, 15, 37, 24,
     6, 44, 3, 41, 8, 47, 5, 43,
@@ -48,7 +48,7 @@ DATA(0x00644210) extern const unsigned char g_victorOrderedDither[64] = {
     33, 20, 30, 17, 32, 19, 29, 16
 };
 // Channel byte -> cube level and remainder (x / 51, x % 51).
-DATA(0x00644250) extern const unsigned char g_victorDivide51[256] = {
+DATA(0x00644250) const unsigned char g_victorDivide51[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -66,7 +66,7 @@ DATA(0x00644250) extern const unsigned char g_victorDivide51[256] = {
     4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
     4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5
 };
-DATA(0x00644350) extern const unsigned char g_victorModulo51[256] = {
+DATA(0x00644350) const unsigned char g_victorModulo51[256] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
     32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
@@ -94,10 +94,11 @@ int __stdcall defaultpalette(imgdes* image)
     PALETTEENTRY system[victorSystemColors];
     RGBQUAD* entry = image->palette;
     HGDIOBJ stock = GetStockObject(DEFAULT_PALETTE);
+    int i;
     if (image->bmh->biBitCount != victorIndexedColor || !image->palette)
         return 0;
-    GetPaletteEntries(static_cast<HPALETTE>(stock), 0, victorSystemColors, system);
-    for (int i = 0; i < victorSystemColors;) {
+    GetPaletteEntries((HPALETTE)stock, 0, victorSystemColors, system);
+    for (i = 0; i < victorSystemColors;) {
         entry->rgbRed = system[i].peRed;
         entry->rgbGreen = system[i].peGreen;
         entry->rgbBlue = system[i].peBlue;
@@ -117,31 +118,36 @@ int __stdcall rainbowpalette(imgdes* image)
     PALETTEENTRY system[victorSystemColors];
     RGBQUAD* entry = image->palette;
     HGDIOBJ stock = GetStockObject(DEFAULT_PALETTE);
+    PALETTEENTRY* color;
+    int red;
+    int grey;
+    int count;
     if (image->bmh->biBitCount != victorIndexedColor || !image->palette)
         return 0;
-    GetPaletteEntries(static_cast<HPALETTE>(stock), 0, victorSystemColors, system);
-    PALETTEENTRY* color;
+    GetPaletteEntries((HPALETTE)stock, 0, victorSystemColors, system);
     for (color = system; color < system + victorStaticColors; ++color) {
         entry->rgbRed = color->peRed;
         entry->rgbGreen = color->peGreen;
         entry->rgbBlue = color->peBlue;
         ++entry;
     }
-    for (int red = 255; red >= 0; red -= 51) {
-        for (int green = 255; green >= 0; green -= 51) {
-            for (int blue = 255; blue >= 0; blue -= 51) {
-                entry->rgbBlue = static_cast<unsigned char>(blue);
-                entry->rgbGreen = static_cast<unsigned char>(green);
-                entry->rgbRed = static_cast<unsigned char>(red);
+    for (red = 255; red >= 0; red -= 51) {
+        int green;
+        for (green = 255; green >= 0; green -= 51) {
+            int blue;
+            for (blue = 255; blue >= 0; blue -= 51) {
+                entry->rgbBlue = (unsigned char)blue;
+                entry->rgbGreen = (unsigned char)green;
+                entry->rgbRed = (unsigned char)red;
                 ++entry;
             }
         }
     }
-    int grey = 16;
-    for (int count = 20; count; --count) {
-        entry->rgbBlue = static_cast<unsigned char>(grey);
-        entry->rgbGreen = static_cast<unsigned char>(grey);
-        entry->rgbRed = static_cast<unsigned char>(grey);
+    grey = 16;
+    for (count = 20; count; --count) {
+        entry->rgbBlue = (unsigned char)grey;
+        entry->rgbGreen = (unsigned char)grey;
+        entry->rgbRed = (unsigned char)grey;
         ++entry;
         grey += 12;
     }

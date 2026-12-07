@@ -23,15 +23,15 @@ typedef int (__stdcall* VictorPrintCallback)(int progress);
 
 // The page area in device pixels: the caller's rectangle, in thousandths
 // of an inch until converted, then its size.
-struct VictorPrintArea {
+typedef struct VictorPrintArea {
     RECT m_rect;
     int m_width;
     int m_height;
-};
+} VictorPrintArea;
 
 // A band of monochrome rows in a memory bitmap, flushed to the printer
 // whenever it is full.
-struct VictorPrintBand {
+typedef struct VictorPrintBand {
     HDC m_dc;
     HBITMAP m_bitmap;
     int m_top;
@@ -40,15 +40,15 @@ struct VictorPrintBand {
     int m_rowBytes;
     int m_errorStride;
     unsigned char* m_bits;
-};
+} VictorPrintBand;
 
 // One error-diffusion tap: its offset from the current pixel (set up per
 // page) and its weight as a shift (weights 1, 2, 4 and 8 over 42, the
 // Stucki filter).
-struct VictorDiffusionTap {
+typedef struct VictorDiffusionTap {
     int m_offset;
     int m_shift;
-};
+} VictorDiffusionTap;
 
 // The 8x8 ordered-dither thresholds (a Bayer matrix, times 4).
 DATA(0x00643e38) static const unsigned char g_victorDitherMatrix[64] = {
@@ -134,8 +134,8 @@ static int __stdcall victorPrintImage(HWND window, HDC printer, int mode,
     CopyRect(&g_victorPrintArea.m_rect, area);
     victorSetPrintArea(printer, &g_victorPrintArea);
     if (g_victorPrintArea.m_width && g_victorPrintArea.m_height
-        && static_cast<unsigned int>(g_victorPrintArea.m_width) >= static_cast<unsigned int>(frameWidth)
-        && static_cast<unsigned int>(g_victorPrintArea.m_height) >= static_cast<unsigned int>(frameWidth)
+        && (unsigned int)g_victorPrintArea.m_width >= (unsigned int)frameWidth
+        && (unsigned int)g_victorPrintArea.m_height >= (unsigned int)frameWidth
         && GetDeviceCaps(printer, HORZRES) >= g_victorPrintArea.m_width + g_victorPrintArea.m_rect.left
         && GetDeviceCaps(printer, VERTRES) >= g_victorPrintArea.m_height + g_victorPrintArea.m_rect.top) {
         g_victorPrintAborted = 0;
@@ -192,7 +192,7 @@ static int __stdcall victorPrintStretched(HWND window, HDC printer, imgdes* imag
     int status;
     int width = image->endx - image->stx + 1;
     int height = image->endy - image->sty + 1;
-    SetAbortProc(printer, reinterpret_cast<ABORTPROC>(VicAbortProc));
+    SetAbortProc(printer, (ABORTPROC)VicAbortProc);
     if (newPage == 1) {
         GetWindowText(window, title, sizeof(title));
         status = printimagestartdoc(printer, title);
@@ -206,7 +206,7 @@ static int __stdcall victorPrintStretched(HWND window, HDC printer, imgdes* imag
         StretchDIBits(printer, g_victorPrintArea.m_rect.left, g_victorPrintArea.m_rect.top,
                       g_victorPrintArea.m_width, g_victorPrintArea.m_height, image->stx,
                       image->bmh->biHeight - image->endy - 1, width, height, image->ibuff,
-                      reinterpret_cast<BITMAPINFO*>(image->bmh), DIB_RGB_COLORS, SRCCOPY);
+                      (BITMAPINFO*)image->bmh, DIB_RGB_COLORS, SRCCOPY);
         if (frameWidth)
             victorDrawFrame(printer, &g_victorPrintArea.m_rect, frameWidth);
     }
@@ -231,19 +231,21 @@ static int __stdcall victorPrintHalftone(HWND window, HDC printer, int mode,
     int width = image->endx - image->stx + 1;
     int height = image->endy - image->sty + 1;
     int rowBytes = ((g_victorPrintArea.m_width + 15) & 0x7fff0) >> 3;
+    int scratch;
+    unsigned char* row;
     band.m_rowBytes = rowBytes;
     band.m_dc = CreateCompatibleDC(printer);
     if (!band.m_dc)
         return -14;
     band.m_errorStride = g_victorPrintArea.m_width + 4;
-    int scratch = rowBytes + band.m_errorStride;
+    scratch = rowBytes + band.m_errorStride;
     if (mode == 2)
         scratch += band.m_errorStride * 3;
     band.m_capacity = 0x6000 / rowBytes + 1;
     if (band.m_capacity > g_victorPrintArea.m_height)
         band.m_capacity = g_victorPrintArea.m_height + 1;
     while (--band.m_capacity) {
-        buffer = static_cast<unsigned char*>(malloc(rowBytes * band.m_capacity + scratch));
+        buffer = (unsigned char*)(malloc(rowBytes * band.m_capacity + scratch));
         if (buffer)
             break;
     }
@@ -251,14 +253,13 @@ static int __stdcall victorPrintHalftone(HWND window, HDC printer, int mode,
         status = -14;
         goto deleteDc;
     }
-    SetAbortProc(printer, reinterpret_cast<ABORTPROC>(VicAbortProc));
+    SetAbortProc(printer, (ABORTPROC)VicAbortProc);
     if (newPage == 1) {
         GetWindowText(window, title, sizeof(title));
         status = printimagestartdoc(printer, title);
         if (status)
             return status;
     }
-    unsigned char* row;
     row = buffer + rowBytes + 2;
     band.m_bits = buffer + scratch;
     band.m_rows = 0;
@@ -315,7 +316,7 @@ static void __stdcall victorSetPrintArea(HDC printer, VictorPrintArea* area)
     area->m_rect.top = area->m_rect.top * verticalDpi / 1000;
     area->m_rect.right = area->m_width + area->m_rect.left - 1;
     area->m_rect.bottom = area->m_height + area->m_rect.top - 1;
-    Escape(printer, SET_BOUNDS, sizeof(RECT), reinterpret_cast<LPCSTR>(area), 0);
+    Escape(printer, SET_BOUNDS, sizeof(RECT), (LPCSTR)area, 0);
 }
 
 // repfiles98 0x407000: a black frame of the given width inside the rect.
@@ -349,16 +350,18 @@ static int __stdcall victorHalftoneImage(int mode, HDC printer, VictorPrintBand*
     unsigned char* rowSteps = rows->m_steps;
     unsigned int rowCount = rows->m_count;
     int enlargeRows = rows->m_enlarge;
-    unsigned int shown = static_cast<unsigned int>(-1);
+    unsigned int shown = (unsigned int)(-1);
     int printed = 0;
     unsigned char* source = image->ibuff + image->stx
         + image->buffwidth * (image->bmh->biHeight - image->sty - 1);
+    unsigned int y;
+    unsigned char rowMask;
     if (mode == 2) {
         victorSetupDiffusion(band->m_errorStride, 1);
         printed = -2;
     }
-    unsigned int y = 0;
-    unsigned char rowMask = 0x80;
+    y = 0;
+    rowMask = 0x80;
     if (rowCount) {
         do {
             unsigned int progress = y * 10 / g_victorPrintArea.m_height;
@@ -447,9 +450,11 @@ void __stdcall victorSetupDiffusion(int stride, int step)
 {
     VictorDiffusionTap* tap = g_victorDiffusionTaps;
     int start = (step - stride) * 2;
-    for (int line = 3; line; --line) {
+    int line;
+    for (line = 3; line; --line) {
         int offset = start;
-        for (int column = 5; column; --column) {
+        int column;
+        for (column = 5; column; --column) {
             tap->m_offset = offset;
             ++tap;
             offset -= step;
@@ -463,10 +468,13 @@ void __stdcall victorDitherRow(unsigned char* destination,
                                       const unsigned char* source, unsigned int width,
                                       int y, const unsigned char* matrix)
 {
+    const unsigned char* thresholds;
+    unsigned char bits;
+    unsigned int x;
     width = (width + 7) & ~7;
-    const unsigned char* thresholds = matrix + (y & 7) * 8;
-    unsigned char bits = 0;
-    for (unsigned int x = 0; x < width; ++x) {
+    thresholds = matrix + (y & 7) * 8;
+    bits = 0;
+    for (x = 0; x < width; ++x) {
         int column = x & 7;
         bits <<= 1;
         if (*source++ > thresholds[column])
@@ -485,11 +493,14 @@ void __stdcall victorDiffuseRow(unsigned char* destination,
 {
     int stride = width + 4;
     if (y >= 2) {
+        unsigned char* pixel;
+        unsigned char mask;
         memset(destination, 0, (width + 7) >> 3);
-        unsigned char* pixel = errors + stride * 2 + 2;
-        unsigned char mask = 0x80;
+        pixel = errors + stride * 2 + 2;
+        mask = 0x80;
         while (--width >= 0) {
-            int error = static_cast<signed char>(*pixel);
+            int error = (signed char)(*pixel);
+            int tap;
             if (error < 0) {
                 ++error;
                 *destination |= mask;
@@ -498,15 +509,14 @@ void __stdcall victorDiffuseRow(unsigned char* destination,
                 mask = 0x80;
                 ++destination;
             }
-            for (int tap = 0; tap < 12; ++tap) {
+            for (tap = 0; tap < 12; ++tap) {
                 unsigned char* target = pixel + g_victorDiffusionTaps[tap].m_offset;
-                short value = static_cast<short>(
-                    static_cast<short>(error << g_victorDiffusionTaps[tap].m_shift) / 42 + *target);
+                short value = (short)((short)(error << g_victorDiffusionTaps[tap].m_shift) / 42 + *target);
                 if (value < 0)
                     value = 0;
                 else if (value > 255)
                     value = 255;
-                *target = static_cast<unsigned char>(value);
+                *target = (unsigned char)value;
             }
             ++pixel;
         }
@@ -518,7 +528,7 @@ void __stdcall victorDiffuseRow(unsigned char* destination,
 VA(0x00604680, 0x1f)  // g_victorModuleCleanups[5]; external Victor library
 VA_AT(h3maped, 0x004fcec0, 0x1f)
 VA_AT(h3ccmped, 0x00463c20, 0x1f)
-void __cdecl victorDestroyLock3()
+void __cdecl victorDestroyLock3(void)
 {
     if (g_victorLock3.m_initialized) {
         DeleteCriticalSection(&g_victorLock3.m_section);

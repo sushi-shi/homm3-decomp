@@ -26,18 +26,18 @@ static int g_victorCoverPixelBytes;
 static void __stdcall victorCoverRow(const unsigned char* first, const unsigned char* second,
                                      unsigned char* destination, unsigned int count)
 {
-    int pixels = static_cast<int>(count) / g_victorCoverPixelBytes;
+    int pixels = (int)count / g_victorCoverPixelBytes;
     int limit = g_victorCoverPixelBytes * g_victorCoverThreshold;
     while (pixels--) {
         if (g_victorCoverPixelBytes == 1) {
-            if (static_cast<unsigned char>(limit) < *second)
+            if ((unsigned char)limit < *second)
                 *destination = *second;
             else
                 *destination = *first;
         } else {
             const unsigned char* source = second;
-            if (static_cast<unsigned int>(second[2] + second[1] + second[0])
-                <= static_cast<unsigned int>(limit))
+            if ((unsigned int)(second[2] + second[1] + second[0])
+                <= (unsigned int)limit)
                 source = first;
             destination[0] = source[0];
             destination[1] = source[1];
@@ -53,6 +53,7 @@ static void __stdcall victorCoverRow(const unsigned char* first, const unsigned 
 // is brighter than the threshold (0..255).
 int __stdcall cover(int threshold, imgdes* first, imgdes* second, imgdes* destination)
 {
+    int status;
     if (threshold < 0 || threshold > 255)
         return -5;
     if (!g_victorLock1.m_initialized) {
@@ -62,7 +63,7 @@ int __stdcall cover(int threshold, imgdes* first, imgdes* second, imgdes* destin
     EnterCriticalSection(&g_victorLock1.m_section);
     g_victorCoverThreshold = threshold;
     g_victorCoverPixelBytes = first->bmh->biBitCount >> 3;
-    int status = victorCombineImages(first, second, destination, victorCoverRow, 0);
+    status = victorCombineImages(first, second, destination, victorCoverRow, 0);
     LeaveCriticalSection(&g_victorLock1.m_section);
     return status;
 }
@@ -71,7 +72,7 @@ int __stdcall cover(int threshold, imgdes* first, imgdes* second, imgdes* destin
 VA(0x00604640, 0x1f)  // g_victorModuleCleanups[7]; external Victor library
 VA_AT(h3maped, 0x004fce80, 0x1f)
 VA_AT(h3ccmped, 0x00463be0, 0x1f)
-void __cdecl victorDestroyLock1()
+void __cdecl victorDestroyLock1(void)
 {
     if (g_victorLock1.m_initialized) {
         DeleteCriticalSection(&g_victorLock1.m_section);

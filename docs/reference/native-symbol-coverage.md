@@ -523,7 +523,7 @@ units that include `bink.h`, and header bodies (606 functions with no
 profile of their own) now parse through an including unit, preferring the
 one named like the Dreamcast module, then the header's own tree. Only
 rmg, rmg_terrain (VC6 for-scope, temporaries bound to non-const
-references) and victor_jpeg still fail; none has a Dreamcast body. The IR
+references) and savejpg still fail; none has a Dreamcast body. The IR
 name oracle reads the 23 units too, with identical names where it read
 before. Locals: renames to the Dreamcast spelling resolve 159 more names (693 -> 534
 Dreamcast-only), paired by scope, SH4 first store and role, including

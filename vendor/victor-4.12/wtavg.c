@@ -25,8 +25,7 @@ static void __stdcall victorAverageRow(const unsigned char* first, const unsigne
                                        unsigned char* destination, unsigned int count)
 {
     while (count--) {
-        *destination++ = static_cast<unsigned char>(
-            (*second++ * g_victorSecondWeight + *first++ * g_victorFirstWeight) / 100);
+        *destination++ = (unsigned char)((*second++ * g_victorSecondWeight + *first++ * g_victorFirstWeight) / 100);
     }
 }
 
@@ -34,6 +33,7 @@ static void __stdcall victorAverageRow(const unsigned char* first, const unsigne
 // image's weight (0..100 percent) of the first plus the rest of the second.
 int __stdcall wtaverage(int weight, imgdes* first, imgdes* second, imgdes* destination)
 {
+    int status;
     if (weight < 0 || weight > 100)
         return -5;
     if (!g_victorLock0.m_initialized) {
@@ -43,7 +43,7 @@ int __stdcall wtaverage(int weight, imgdes* first, imgdes* second, imgdes* desti
     EnterCriticalSection(&g_victorLock0.m_section);
     g_victorFirstWeight = weight;
     g_victorSecondWeight = 100 - weight;
-    int status = victorCombineImages(first, second, destination, victorAverageRow, 0);
+    status = victorCombineImages(first, second, destination, victorAverageRow, 0);
     LeaveCriticalSection(&g_victorLock0.m_section);
     return status;
 }
@@ -52,7 +52,7 @@ int __stdcall wtaverage(int weight, imgdes* first, imgdes* second, imgdes* desti
 VA(0x00604620, 0x1f)  // g_victorModuleCleanups[8]; external Victor library
 VA_AT(h3maped, 0x004fce60, 0x1f)
 VA_AT(h3ccmped, 0x00463bc0, 0x1f)
-void __cdecl victorDestroyLock0()
+void __cdecl victorDestroyLock0(void)
 {
     if (g_victorLock0.m_initialized) {
         DeleteCriticalSection(&g_victorLock0.m_section);

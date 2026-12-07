@@ -462,8 +462,8 @@ RTM for zlib):
   generated source by `homm3 clean --verify` (the decomp build's compiler
   wrapper): 10 of them were stale matching objects, and 6 are the
   generator's own differences from the matching tree, which `--verify`
-  reports too (`game`, `kb`, `events`, `victor_colormatch`, `victor_cover`,
-  `victor_tiff`, one or two functions each). Against [Results](#results),
+  reports too (`game`, `kb`, `events`, `colproc`, `cover`,
+  `savetif`, one or two functions each). Against [Results](#results),
   `events` and the three Victor units are new and `rmg` is equivalent now;
   not investigated here.
 - `homm3 projects check --tree build/clean` reads the written `.dsp`, `.dsw`

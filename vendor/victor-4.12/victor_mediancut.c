@@ -18,11 +18,11 @@ enum { victorHistogramColors = 0x8000, victorHistogramLimit = 0xfffe };
 
 // A box of the median cut: a run of the sorted colour list and the pixels
 // it covers.
-struct VictorColorBox {
+typedef struct VictorColorBox {
     unsigned long m_pixels;
     unsigned int m_first;
     unsigned int m_last;
-};
+} VictorColorBox;
 
 static void __stdcall victorAverageBoxes(const unsigned short* histogram,
                                          const unsigned short* colors,
@@ -45,36 +45,37 @@ int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
     unsigned int rows, columns;
     unsigned int boxCount, chosen, i;
     unsigned long largest, sum;
+    unsigned short* histogram;
+    VictorColorBox* boxes;
+    unsigned int used;
+    unsigned short* list;
+    unsigned long total;
+    unsigned int count;
+    unsigned char* entry;
     victorMinimumDimensions(source, destination, &rows, &columns);
-    unsigned short* histogram = static_cast<unsigned short*>(
-        calloc(victorHistogramColors, sizeof(unsigned short)));
+    histogram = (unsigned short*)(calloc(victorHistogramColors, sizeof(unsigned short)));
     if (!histogram)
         return -14;
     victorHistogramImage(histogram, source, rows, columns);
-    VictorColorBox* boxes = static_cast<VictorColorBox*>(
-        calloc(colors + 2, sizeof(VictorColorBox)));
+    boxes = (VictorColorBox*)(calloc(colors + 2, sizeof(VictorColorBox)));
     if (!boxes) {
         status = -14;
         goto freeHistogram;
     }
-    unsigned int used;
     used = 0;
     for (i = 0; i < victorHistogramColors; ++i)
         if (histogram[i])
             ++used;
-    unsigned short* list;
-    list = static_cast<unsigned short*>(calloc(used, sizeof(unsigned short)));
+    list = (unsigned short*)(calloc(used, sizeof(unsigned short)));
     if (!list) {
         status = -14;
         goto freeBoxes;
     }
-    unsigned long total;
-    unsigned int count;
     total = 0;
     count = 0;
     for (i = 0; i < victorHistogramColors; ++i) {
         if (histogram[i]) {
-            list[count++] = static_cast<unsigned short>(i);
+            list[count++] = (unsigned short)i;
             total += histogram[i];
         }
     }
@@ -84,6 +85,11 @@ int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
     if (colors > 1) {
         VictorColorBox* next = &boxes[1];
         do {
+            VictorColorBox* box;
+            unsigned int span;
+            const unsigned short* color;
+            unsigned int split;
+            VictorColorBox* added;
             largest = 0;
             for (i = 0; i < boxCount; ++i) {
                 if (boxes[i].m_first != boxes[i].m_last && largest < boxes[i].m_pixels) {
@@ -93,18 +99,18 @@ int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
             }
             if (!largest)
                 break;
-            VictorColorBox* box = &boxes[chosen];
-            unsigned int span = box->m_last - box->m_first;
+            box = &boxes[chosen];
+            span = box->m_last - box->m_first;
             victorSortBox(box, list);
-            const unsigned short* color = list + box->m_first;
+            color = list + box->m_first;
             sum = 0;
             for (i = 0; i < span; ++i) {
                 if (sum >= box->m_pixels >> 1)
                     break;
                 sum += histogram[*color++];
             }
-            unsigned int split = box->m_first + i;
-            VictorColorBox* added = next++;
+            split = box->m_first + i;
+            added = next++;
             ++boxCount;
             *added = *box;
             added->m_first = split;
@@ -115,16 +121,15 @@ int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
     }
     victorAverageBoxes(histogram, list, boxes, boxCount, destination->palette);
     free(list);
-    unsigned char* entry;
-    entry = reinterpret_cast<unsigned char*>(destination->palette);
+    entry = (unsigned char*)destination->palette;
     for (i = boxCount; i; --i) {
-        entry[0] = static_cast<unsigned char>((entry[0] >> 2) | (entry[0] << 3));
-        entry[1] = static_cast<unsigned char>((entry[1] >> 2) | (entry[1] << 3));
-        entry[2] = static_cast<unsigned char>((entry[2] >> 2) | (entry[2] << 3));
+        entry[0] = (unsigned char)((entry[0] >> 2) | (entry[0] << 3));
+        entry[1] = (unsigned char)((entry[1] >> 2) | (entry[1] << 3));
+        entry[2] = (unsigned char)((entry[2] >> 2) | (entry[2] << 3));
         entry += sizeof(RGBQUAD);
     }
     if (boxCount < colors) {
-        RGBQUAD* pad = reinterpret_cast<RGBQUAD*>(entry);
+        RGBQUAD* pad = (RGBQUAD*)entry;
         for (i = colors - boxCount, boxCount = colors; i; --i)
             *pad++ = destination->palette[0];
     }
@@ -155,9 +160,9 @@ static void __stdcall victorAverageBoxes(const unsigned short* histogram,
             green += ((value & 0x3e0) >> 5) * weight;
             blue += (value & 0x1f) * weight;
         }
-        palette->rgbRed = static_cast<unsigned char>(red / pixels);
-        palette->rgbGreen = static_cast<unsigned char>(green / pixels);
-        palette->rgbBlue = static_cast<unsigned char>(blue / pixels);
+        palette->rgbRed = (unsigned char)(red / pixels);
+        palette->rgbGreen = (unsigned char)(green / pixels);
+        palette->rgbBlue = (unsigned char)(blue / pixels);
         ++palette;
         ++boxes;
     }
@@ -172,28 +177,34 @@ static void __stdcall victorSortBox(VictorColorBox* box, unsigned short* colors)
     int minBlue = 255, minGreen = 255, minRed = 255;
     int maxBlue = 0, maxGreen = 0, maxRed = 0;
     const unsigned short* color = first;
-    for (unsigned int n = count; n; --n) {
+    unsigned int n;
+    int greenSpan;
+    int redSpan;
+    int blueSpan;
+    int axis;
+    for (n = count; n; --n) {
         unsigned short value = *color++;
         int red = value >> 10;
+        int green;
+        int blue;
         if (red > maxRed)
             maxRed = red;
         if (red < minRed)
             minRed = red;
-        int green = (value & 0x3e0) >> 5;
+        green = (value & 0x3e0) >> 5;
         if (green > maxGreen)
             maxGreen = green;
         if (green < minGreen)
             minGreen = green;
-        int blue = value & 0x1f;
+        blue = value & 0x1f;
         if (blue > maxBlue)
             maxBlue = blue;
         if (blue < minBlue)
             minBlue = blue;
     }
-    int greenSpan = maxGreen - minGreen;
-    int redSpan = maxRed - minRed;
-    int blueSpan = maxBlue - minBlue;
-    int axis;
+    greenSpan = maxGreen - minGreen;
+    redSpan = maxRed - minRed;
+    blueSpan = maxBlue - minBlue;
     if (redSpan > blueSpan)
         axis = (greenSpan <= redSpan) + 1;
     else
@@ -232,19 +243,21 @@ static void __stdcall victorHistogramRow(unsigned short* histogram,
 static void __stdcall victorSortColors(unsigned short* colors, unsigned int count, int axis)
 {
     int shift = 0;
+    unsigned int gap;
     if (axis == 2)
         shift = 10;
     else if (axis == 1)
         shift = 5;
-    unsigned int gap = 1;
+    gap = 1;
     while (gap <= count / 9)
         gap = gap * 3 + 1;
     for (; gap; gap /= 3) {
-        for (unsigned int i = gap; i < count; ++i) {
+        unsigned int i;
+        for (i = gap; i < count; ++i) {
             unsigned short value = colors[i];
-            short key = static_cast<short>((value >> shift) & 0x1f);
+            short key = (short)((value >> shift) & 0x1f);
             int j = i - gap;
-            while (j >= 0 && key > static_cast<short>((colors[j] >> shift) & 0x1f)) {
+            while (j >= 0 && key > (short)((colors[j] >> shift) & 0x1f)) {
                 colors[j + gap] = colors[j];
                 j -= gap;
             }

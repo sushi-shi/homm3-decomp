@@ -312,12 +312,12 @@ This is an ordinary declaration-ownership choice supported by the actual consume
 the original vendor header layout is not recovered. Equivalent rewrites of
 the final mask expression and the shared NO_STRICT define were byte-flat.
 
-The TIFF member's own layout types stay in `victor_tiff.cpp` for the same
+The TIFF member's own layout types stay in `savetif.c` for the same
 reason. `VictorTiffIfdImage`, and on 2026-12-04 `VictorTiffCompression`
 alone or with `VictorTiffCompressionOption` and `VictorTiffCodecOptions`,
 each return `victorInsertBits` to the DL form (100% to 99.54% in the game)
 when declared at the end of `victor.h`; no other section of the fourteen
-Victor objects changes. Only `victor_tiff.cpp` reads the four types, and the
+Victor objects changes. Only `savetif.c` reads the four types, and the
 cleanliness board's `.cpp`-local floors admit them there.
 
 This is another reason to inspect a shared interface's consumers when a
@@ -399,14 +399,14 @@ The order, by section:
 | `victor_loadpcx` | 0x603e00 | | 0x68d2a0 palette, scratch rows | |
 | `victor_pcxinfo` | 0x6042a0 | | | |
 | `victor_pcx_kernels` (pulled last in the candidate, see below) | 0x604510-0x604614 | | | |
-| `victor_wtaverage` (lock 0) | 0x604620 | | | 0x6aad38 |
-| `victor_cover` (lock 1) | 0x604640 | | | 0x6aad60 |
-| `victor_colormatch` (lock 2) | 0x604660 | | | 0x6aad98 |
-| `victor_print` (lock 3) | 0x604680 | 0x643e38 dither matrix | 0x68d2d8 diffusion taps | 0x6aade0 |
-| `victor_jpeg` (lock 4) | 0x6046a0 | 0x643e78 | 0x68d350 JFIF pointer, EOI, "JFIF" | 0x6aafe8 |
-| `victor_tiff` (lock 5) | 0x6046c0 | 0x6440e8 | 0x68d360 CCITT codes, IFD image, 40 B, header, 232 B | 0x6ab0c0 |
-| `victor_tga` (lock 6) | 0x6046e0 | | 0x68d740 signature, pointer, "Victor Image" | 0x6ab100 |
-| `victor_bmp` (lock 7) | 0x604700 | | 0x68d768 8 B row factors (lane VR3) | 0x6ab140 |
+| `wtavg` (lock 0) | 0x604620 | | | 0x6aad38 |
+| `cover` (lock 1) | 0x604640 | | | 0x6aad60 |
+| `colproc` (lock 2) | 0x604660 | | | 0x6aad98 |
+| `prtimage` (lock 3) | 0x604680 | 0x643e38 dither matrix | 0x68d2d8 diffusion taps | 0x6aade0 |
+| `savejpg` (lock 4) | 0x6046a0 | 0x643e78 | 0x68d350 JFIF pointer, EOI, "JFIF" | 0x6aafe8 |
+| `savetif` (lock 5) | 0x6046c0 | 0x6440e8 | 0x68d360 CCITT codes, IFD image, 40 B, header, 232 B | 0x6ab0c0 |
+| `savetga` (lock 6) | 0x6046e0 | | 0x68d740 signature, pointer, "Victor Image" | 0x6ab100 |
+| `savebmp` (lock 7) | 0x604700 | | 0x68d768 8 B row factors (lane VR3) | 0x6ab140 |
 | `victor_bits` | 0x604720 | 0x644120 masks | low-bit masks | |
 | `victor_palette` (pulled after the bits, through the colour-reduction member) | | 0x644130 colour tables | | |
 
@@ -474,7 +474,7 @@ writes them.
 | `victor_loadpcx` | `loadpcx` | OpenFile, _llseek, _lread, _lclose | | | malloc, free |
 | `victor_pcxinfo` | `pcxinfo`, the palette reader | OpenFile, _llseek, _lread, _lclose | | | calloc, free |
 | `victor_pcx_kernels` | RLE decoder, plane unpacker, RGB-planes converter | | | | |
-| `victor_wtaverage`, `victor_cover`, `victor_colormatch`, `victor_print`, `victor_jpeg`, `victor_tiff`, `victor_tga`, `victor_bmp` | lock cleanups 0..7 (and the print, JPEG, TIFF and TGA tables) | DeleteCriticalSection | | | |
+| `wtavg`, `cover`, `colproc`, `prtimage`, `savejpg`, `savetif`, `savetga`, `savebmp` | lock cleanups 0..7 (and the print, JPEG, TIFF and TGA tables) | DeleteCriticalSection | | | |
 | `victor_bits` | bit insert and extract | | | | |
 
 Correspondence with the library's own modules. Victor's public API is
@@ -672,12 +672,12 @@ changes (lane IM2 saw the same).
 ### Lane VR2: the print cascade and the lock re-mapping
 
 - The lock members are re-mapped to the cleanup table's order (lane VR2):
-  `victor_wtaverage`, `victor_cover`, `victor_colormatch`, `victor_print`,
-  `victor_jpeg`, `victor_tiff`, `victor_tga` and `victor_bmp` hold locks 0
+  `wtavg`, `cover`, `colproc`, `prtimage`,
+  `savejpg`, `savetif`, `savetga` and `savebmp` hold locks 0
   to 7. The JPEG, TIFF and TGA tables keep their bytes and order. The
   print member takes the 64-byte dither matrix (from the JPEG member) and
   the 120 bytes of diffusion taps (from the `loadpcx` member).
-- `victor_print`, the print module (repfiles98 0x406948..0x4074dc):
+- `prtimage`, the print module (repfiles98 0x406948..0x4074dc):
   `VicAbortProc` 0x406948, `printimage` 0x4069c4 and its worker 0x4069ec,
   `printimagenoeject` 0x406b20, `printimagestartdoc` 0x406b48,
   `printimageenddoc` 0x406ba0, the stretched print 0x406bc8, the halftone
@@ -688,9 +688,9 @@ changes (lane IM2 saw the same).
   the progress count, the abort flag and the callback) is `.bss`, not
   claimed. 0x406680, which the DLL places just ahead, is `pixellize`'s
   worker, not print code.
-- `victor_copyimage` (0x403d44..0x403fc0): `copyimage`, its palette and
+- `copy` (0x403d44..0x403fc0): `copyimage`, its palette and
   bits workers, `copyimagebits`, `copyimagepalette`.
-- `victor_resize` (0x407630..0x407d98): `resize`, the overlap test, the
+- `resize` (0x407630..0x407d98): `resize`, the overlap test, the
   scale map (the print member calls it) and the three row resamplers.
 - `victor_bits` gains the bit-range clear 0x40624c (the monochrome
   resampler's).
@@ -716,7 +716,7 @@ with a retail body:
   `usetable` (0x4152d4) stands directly ahead of them in the 1995-97
   builds but apart from them in `dv95_124`, and its worker (0x413fa4)
   would pull a member of its own; it is not reconstructed.
-- `victor_convert`: `convertrgbtopal` 0x407d98, `convertrgbtopalex`
+- `rgbtopal`: `convertrgbtopal` 0x407d98, `convertrgbtopalex`
   0x407db0, `convertpaltorgb` 0x407e68 and the palette-image operation
   wrapper 0x408028.
 - `victor_mediancut`: the optimized palette 0x403360 and its helpers
@@ -734,7 +734,7 @@ with a retail body:
   after the bits member, which is retail's `.rdata` order. This replaces
   the inferred placement of the tables in `victor_bits`.
 
-`victor_colormatch` (lock 2) gains the colour-matching module (0x402248..
+`colproc` (lock 2) gains the colour-matching module (0x402248..
 0x403018: `matchcolorimage`, `matchcolorimageex`, the row matcher, the
 octree and sorted-palette searches and their builders). `victor_bits`
 gains the set-bit-range helper 0x406198, which reads the bits member's
@@ -799,7 +799,7 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
 
 ### Lane VR3: the JPEG, TIFF, TGA and BMP modules
 
-- `victor_jpeg` (lock 4) gains the JPEG module (repfiles98
+- `savejpg` (lock 4) gains the JPEG module (repfiles98
   0x40b9e0..0x40f1d0): `loadjpg`, `loadjpgfrombuffer`, `savejpg`,
   `savejpgtobuffer`, `jpeginfo`, `jpeginfofrombuffer` and their workers, a
   baseline decoder and encoder (header parser, Huffman build, decode and
@@ -818,7 +818,7 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   `code-order` 124 to 131, Rich 1/0 503 of 504 (GetTempPathA, the TIFF
   writer's, remains). h3maped's remaining `rich` entries are LIBCMT's
   11/8447 and 12/7291, not Victor's.
-- `victor_tga` (lock 6) gains the TGA module (0x40fdd0..0x410c4c):
+- `savetga` (lock 6) gains the TGA module (0x40fdd0..0x410c4c):
   `loadtga`, `loadtgapalette`, `savetga`, `tgainfo`, the header and
   footer reader, the run-length unpacker and packer, the pixel and colour
   map converters and the header writer (lstrcpyA of the software name).
@@ -830,7 +830,7 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   game `rich` 9 to 8, `imports` 170 to 161, `code-order` 215 to 216, Rich
   1/0 264 (lstrcpyA); h3maped unchanged (`imports` 0); h3ccmped
   `code-order` 131 to 129, Rich 1/0 503 of 504.
-- `victor_bmp` (lock 7) gains the BMP module (0x408ce4..0x409cc8):
+- `savebmp` (lock 7) gains the BMP module (0x408ce4..0x409cc8):
   `loadbmp`, `loadbmppalette`, `savebmp`, `bmpinfo`, the header reader
   (OS/2 core headers widened), the RLE8 and RLE4 unpackers, the RLE8
   packer and the palette converters. Its pixel reader indexes
@@ -843,7 +843,7 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   The cleanup stays exact. Relinks: game `rich` 8, `imports` 161,
   `code-order` 216 to 228; h3maped `code-order` 490 to 487; h3ccmped
   `code-order` 129 to 124; Rich 1/0 unchanged (264, 526, 503).
-- `victor_wtaverage` (lock 0) and `victor_cover` (lock 1) gain
+- `wtavg` (lock 0) and `cover` (lock 1) gain
   `wtaverage` (0x4161e8) with its row kernel (0x416198) and `cover`
   (0x404058) with its row kernel (0x403fc0). Both call the two-image row
   driver 0x414e80 and, through it, its palette helper 0x415258. In
@@ -862,7 +862,7 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
 
 ### Lane VR4: the TIFF module, its codecs and `usetable`
 
-- `victor_tiff` (lock 5) gains the TIFF module (repfiles98
+- `savetif` (lock 5) gains the TIFF module (repfiles98
   0x410c4c..0x413dd4): `savetif`, `savetifpage` (appending a page goes
   through a temporary copy: GetTempPathA, GetTempFileNameA), `loadtif`,
   `loadtifpage`, `loadtifpalettepage`, `loadtifpalette`, `tiffinfo`,
@@ -914,7 +914,7 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   offsets. The claims keep their extents: the 232-byte TIFF record at
   0x68d658 now names its members (row tables, option lists, the default
   record and a twelve-byte zero tail standing for the alignment and TGA's
-  offsets). Restoring the footer record in `victor_tga` (26 bytes at
+  offsets). Restoring the footer record in `savetga` (26 bytes at
   0x68d738) and the separate TIFF variables needs reviewed padding rows
   for the new gaps (config/retail/data-extents.tsv), left for a data
   pass.
@@ -1072,10 +1072,10 @@ fall in the same groups as in DOS:
 | `victor_flip` | `flip.c` | DOS module `flip.c` |
 | `victor_bits` | `onebit.c` | DOS: `STORE1BPPBITS_`, `ALIGN1BPPBITS_` |
 | `victor_loadpcx`, `victor_pcxinfo`, `victor_pcx_kernels`, savepcx | `savepcx.c`, one object | DOS: `pcxinfo savepcx loadpcx loadpcxpalette`, with the kernels in `writepcx.asm` (`unpackpcx_ conv4to8_ packpcx_`). In both 4.11 and 4.25 the four PCX entry points are one contiguous object, and the kernels sit between `pcxinfo` and `savepcx`: RGB planes, a nibble helper, four planes, RLE. The 4.11 addresses are 0x40f568..0x40f698. |
-| `victor_wtaverage`, `victor_cover` | `wtavg.c`, `cover.c` | DOS |
-| `victor_colormatch` | `colproc.c` (DOS: matchcolorimage, hsv2rgb, rgb2hsv) | the DLL keeps matchcolorimage then hsv2rgb/rgb2hsv |
-| `victor_print`, `victor_jpeg`, `victor_tiff`, `victor_tga`, `victor_bmp` | `prtimage.c` (DOS also has `prtcore.c`), `savejpg.c`, `savetif.c`, `savetga.c`, `savebmp.c` (GIF: `savegif.c`) | DOS |
-| `victor_copyimage`, `victor_resize`, `victor_convert` | `copy.c`, `resize.c`, `rgbtopal.c` | DOS: copy.c = copyimage, copyimagebits, copyimagepalette |
+| `wtavg`, `cover` | `wtavg.c`, `cover.c` | DOS |
+| `colproc` | `colproc.c` (DOS: matchcolorimage, hsv2rgb, rgb2hsv) | the DLL keeps matchcolorimage then hsv2rgb/rgb2hsv |
+| `prtimage`, `savejpg`, `savetif`, `savetga`, `savebmp` | `prtimage.c` (DOS also has `prtcore.c`), `savejpg.c`, `savetif.c`, `savetga.c`, `savebmp.c` (GIF: `savegif.c`) | DOS |
+| `copy`, `resize`, `rgbtopal` | `copy.c`, `resize.c`, `rgbtopal.c` | DOS: copy.c = copyimage, copyimagebits, copyimagepalette |
 | `victor_mediancut` | probably `colredn.c` (DOS: AssignPalette_, SelectVgapals_, ...) | weak |
 | `victor_colorreduce`, `victor_palconv`, `victor_palette` | unknown | names fall alphabetically between col8to4 and colproc, between usertab and viccore, and between viccore and wtavg |
 

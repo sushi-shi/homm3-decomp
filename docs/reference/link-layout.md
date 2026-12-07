@@ -350,7 +350,7 @@ library").
 
 | choice | window | measured | what would replace it |
 | --- | --- | --- | --- |
-| 40 bytes at 0x68d628 and 232 bytes at 0x68d658 in `victor_tiff` | the TIFF member, or a lock member's of its own ahead of the TGA member | same bytes either way | the code that read them (both share TIFF's PackBits code 0x8005) |
+| 40 bytes at 0x68d628 and 232 bytes at 0x68d658 in `savetif` | the TIFF member, or a lock member's of its own ahead of the TGA member | same bytes either way | the code that read them (both share TIFF's PackBits code 0x8005) |
 
 ## Import libraries and dropped imports
 
@@ -453,8 +453,8 @@ Scratch and tools: `build/imports-im` (ignored; NOTES.md there).
   one KERNEL32 import).
 - **Rich, all three images.** 0/0 was retail +7 everywhere (69/62, 80/73,
   80/73): seven Victor members that only dropped code reached. Lane VR2's
-  print and view cascades restore exactly seven (`victor_copyimage`,
-  `victor_resize`, `victor_convert`, `victor_mediancut`,
+  print and view cascades restore exactly seven (`copy`,
+  `resize`, `rgbtopal`, `victor_mediancut`,
   `victor_colorreduce`, `victor_palette`, `victor_palconv`); 0/0 now
   matches in all three images, with `savepcx` (which the game's dropped
   `Bitmap8Bit::exportPCXFile` names) inside the `pcxinfo` member. Victor's

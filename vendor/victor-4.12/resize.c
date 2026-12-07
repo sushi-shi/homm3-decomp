@@ -44,6 +44,10 @@ int __stdcall resize(imgdes* source, imgdes* destination)
     VictorScaleMap columns, rows;
     imgdes temporary;
     imgdes* target;
+    int sourceWidth;
+    int sourceHeight;
+    int width;
+    int height;
     status = victorValidateBitmap(source);
     if (status)
         return status;
@@ -52,10 +56,10 @@ int __stdcall resize(imgdes* source, imgdes* destination)
         return status;
     if (destination->bmh->biBitCount != source->bmh->biBitCount)
         return victorUnsupportedBitDepth;
-    int sourceWidth = source->endx - source->stx + 1;
-    int sourceHeight = source->endy - source->sty + 1;
-    int width = destination->endx - destination->stx + 1;
-    int height = destination->endy - destination->sty + 1;
+    sourceWidth = source->endx - source->stx + 1;
+    sourceHeight = source->endy - source->sty + 1;
+    width = destination->endx - destination->stx + 1;
+    height = destination->endy - destination->sty + 1;
     if (!(width && height))
         return -1;
     if (source->bmh->biBitCount == victorIndexedColor)
@@ -67,15 +71,17 @@ int __stdcall resize(imgdes* source, imgdes* destination)
     victorBuildScaleMap(&columns, width, sourceWidth);
     victorBuildScaleMap(&rows, height, sourceHeight);
     if (columns.m_steps && rows.m_steps) {
+        unsigned char* from;
+        unsigned char* to;
         if (victorImageAreasOverlap(source, destination) == 1)
             allocated = allocimage(&temporary, width, height, source->bmh->biBitCount);
         target = &temporary;
         if (allocated)
             target = destination;
-        unsigned char* from = source->ibuff
+        from = source->ibuff
             + source->buffwidth * (source->bmh->biHeight - source->sty - 1)
             + (source->bmh->biBitCount * source->stx >> 3);
-        unsigned char* to = target->ibuff
+        to = target->ibuff
             + target->buffwidth * (target->bmh->biHeight - target->sty - 1)
             + (target->bmh->biBitCount * target->stx >> 3);
         resample(from, to, source, target, &columns, &rows, width);
@@ -101,15 +107,19 @@ static int __stdcall victorImageAreasOverlap(imgdes* first, imgdes* second)
 {
     int overlap = 0;
     if (second->buffwidth == first->buffwidth) {
+        unsigned char* firstStart;
+        unsigned char* firstEnd;
+        unsigned char* secondStart;
+        unsigned char* secondEnd;
         if (second->stx < first->stx) {
             imgdes* swap = first;
             first = second;
             second = swap;
         }
-        unsigned char* firstStart = first->ibuff + first->sty * first->buffwidth;
-        unsigned char* firstEnd = first->ibuff + first->endy * first->buffwidth;
-        unsigned char* secondStart = second->ibuff + second->sty * first->buffwidth;
-        unsigned char* secondEnd = second->ibuff + second->endy * first->buffwidth;
+        firstStart = first->ibuff + first->sty * first->buffwidth;
+        firstEnd = first->ibuff + first->endy * first->buffwidth;
+        secondStart = second->ibuff + second->sty * first->buffwidth;
+        secondEnd = second->ibuff + second->endy * first->buffwidth;
         if (second->endx >= first->stx && second->stx <= first->endx
             && secondEnd >= firstStart && secondStart <= firstEnd)
             return 1;
@@ -130,20 +140,25 @@ void __stdcall victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLe
         map->m_enlarge = 0;
         map->m_count = sourceLength;
     }
-    map->m_steps = static_cast<unsigned char*>(calloc(map->m_count, 1));
+    map->m_steps = (unsigned char*)(calloc(map->m_count, 1));
     if (map->m_steps) {
         int longer = sourceLength;
         int shorter = length;
+        int threshold;
+        int position;
+        unsigned char* step;
+        unsigned char mask;
+        unsigned int i;
         if (longer < shorter) {
             longer = length;
             shorter = sourceLength;
         }
-        int threshold = shorter;
-        int position = longer;
-        unsigned char* step = map->m_steps;
-        unsigned char mask = 0x40;
+        threshold = shorter;
+        position = longer;
+        step = map->m_steps;
+        mask = 0x40;
         *step = 0x80;
-        for (unsigned int i = 1; i < map->m_count; ++i) {
+        for (i = 1; i < map->m_count; ++i) {
             threshold += shorter;
             if (position < threshold) {
                 position += longer;
@@ -177,10 +192,11 @@ static void __stdcall victorResampleMonochromeRows(unsigned char* source,
             unsigned char* from = source;
             unsigned char* step = columnSteps;
             unsigned char stepMask = 0x80;
-            unsigned char fromMask = static_cast<unsigned char>(0x80 >> (sourceImage->stx & 7));
-            unsigned char toMask = static_cast<unsigned char>(0x80 >> (destinationImage->stx & 7));
+            unsigned char fromMask = (unsigned char)(0x80 >> (sourceImage->stx & 7));
+            unsigned char toMask = (unsigned char)(0x80 >> (destinationImage->stx & 7));
+            unsigned int count;
             victorClearBits(destination, destinationImage->stx, width);
-            unsigned int count = columnCount;
+            count = columnCount;
             if (enlargeColumns == 1) {
                 while (count--) {
                     if (*step & stepMask) {

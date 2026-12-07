@@ -54,6 +54,10 @@ static int __stdcall victorCopyImageBits(imgdes* source, imgdes* destination)
     int sourceStep, destinationStep;
     unsigned char* scratch;
     int status = victorValidateBitmap(source);
+    unsigned int sourceRow;
+    unsigned int destinationRow;
+    unsigned char* from;
+    unsigned char* to;
     if (status)
         return status;
     status = victorValidateBitmap(destination);
@@ -62,21 +66,21 @@ static int __stdcall victorCopyImageBits(imgdes* source, imgdes* destination)
     if (destination->bmh->biBitCount != source->bmh->biBitCount)
         return victorUnsupportedBitDepth;
     victorMinimumDimensions(source, destination, &rows, &columns);
-    unsigned int sourceRow = source->bmh->biHeight - source->sty - 1;
-    unsigned int destinationRow = destination->bmh->biHeight - destination->sty - 1;
+    sourceRow = source->bmh->biHeight - source->sty - 1;
+    destinationRow = destination->bmh->biHeight - destination->sty - 1;
     if (destinationRow < sourceRow) {
         sourceRow = sourceRow - rows + 1;
         destinationRow = destinationRow - rows + 1;
         sourceStep = source->buffwidth;
         destinationStep = destination->buffwidth;
     } else {
-        sourceStep = -static_cast<int>(source->buffwidth);
-        destinationStep = -static_cast<int>(destination->buffwidth);
+        sourceStep = -(int)source->buffwidth;
+        destinationStep = -(int)destination->buffwidth;
     }
-    unsigned char* from = source->ibuff + source->buffwidth * sourceRow
-        + source->bmh->biBitCount * static_cast<int>(source->stx) / 8;
-    unsigned char* to = destination->ibuff + destination->buffwidth * destinationRow
-        + destination->bmh->biBitCount * static_cast<int>(destination->stx) / 8;
+    from = source->ibuff + source->buffwidth * sourceRow
+        + source->bmh->biBitCount * (int)source->stx / 8;
+    to = destination->ibuff + destination->buffwidth * destinationRow
+        + destination->bmh->biBitCount * (int)destination->stx / 8;
     if (source->bmh->biBitCount >= victorIndexedColor) {
         int bytes = (source->bmh->biBitCount >> 3) * columns;
         while (rows--) {
@@ -85,7 +89,7 @@ static int __stdcall victorCopyImageBits(imgdes* source, imgdes* destination)
             to += destinationStep;
         }
     } else {
-        scratch = static_cast<unsigned char*>(calloc((columns >> 3) + 4, 1));
+        scratch = (unsigned char*)(calloc((columns >> 3) + 4, 1));
         if (!scratch)
             return -14;
         while (rows--) {
