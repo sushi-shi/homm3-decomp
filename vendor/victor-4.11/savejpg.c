@@ -721,12 +721,16 @@ static int victorJpegCheckFrame(imgdes* image, VictorJpegData* data)
         return -43;
     }
     for (i = 0; i < (unsigned int)data->m_components; ++i) {
-        VictorJpegComponent* component = &g_victorJpegComponents[i];
-        if (component->m_horizontal < 1 || component->m_horizontal > 4
-            || component->m_vertical < 1 || component->m_vertical > 4
-            || component->m_quantSelector > 3 || !component->m_quant
-            || component->m_dcSelector > 3 || !component->m_dc
-            || component->m_acSelector > 3 || !component->m_ac) {
+        if (g_victorJpegComponents[i].m_horizontal < 1
+            || g_victorJpegComponents[i].m_horizontal > 4
+            || g_victorJpegComponents[i].m_vertical < 1
+            || g_victorJpegComponents[i].m_vertical > 4
+            || g_victorJpegComponents[i].m_quantSelector > 3
+            || !g_victorJpegComponents[i].m_quant
+            || g_victorJpegComponents[i].m_dcSelector > 3
+            || !g_victorJpegComponents[i].m_dc
+            || g_victorJpegComponents[i].m_acSelector > 3
+            || !g_victorJpegComponents[i].m_ac) {
             g_victorJpegError = 0xe0000076;
             return -43;
         }
