@@ -1472,10 +1472,9 @@ static void victorJpegBuildHuffman(const unsigned char* bits, const unsigned cha
     memcpy(huffman->m_values, values, count);
     total = 0;
     for (length = 1; length <= 16; ++length) {
-        unsigned int number = huffman->m_bits[length];
-        if (number >= 1) {
-            memset(&sizes[total], length, number);
-            total += number;
+        if (huffman->m_bits[length] >= 1) {
+            memset(&sizes[total], length, huffman->m_bits[length]);
+            total += huffman->m_bits[length];
         }
     }
     sizes[total] = 0;
@@ -1483,13 +1482,13 @@ static void victorJpegBuildHuffman(const unsigned char* bits, const unsigned cha
     size = sizes[0];
     code = 0;
     while (sizes[position]) {
-        if (sizes[position] == size) {
+        if (sizes[position] == (unsigned char)size) {
             do {
                 codes[position++] = code++;
-            } while (sizes[position] == size);
+            } while (sizes[position] == (unsigned char)size);
         }
         ++size;
-        code += code;
+        code <<= 1;
     }
     for (position = 0; position < total; ++position) {
         huffman->m_codes[values[position]] = codes[position];
