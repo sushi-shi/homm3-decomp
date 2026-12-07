@@ -12,8 +12,15 @@
 #include "campaignmap.h"
 #include "herotraits.h"
 #include "CampaignEditor/RawStream.h"
-#include "Editor/GameMapHeader.h"
 #include "CampaignEditor/Campaign.h"
+// The map header is read behind the campaign's own header: the run behind
+// TCampaignScenarioMap's stream constructor (0x40a1f0) has TPlayerInfo's
+// constructor, TCreateFailure's and map<int, string>'s destructor ahead of
+// TGameMapHeader::TPlayerSlot's destructor (0x40a850), and VC6 emits such a
+// run in the order it read the definitions (docs/vc6/emission-order.md).
+// TGameMapHeader's inline constructor makes the compiler write TPlayerSlot's
+// destructor where the class is read.
+#include "Editor/GameMapHeader.h"
 #include "CampaignEditor/CampaignEditorText.h"
 
 class TCampaign::_TImpl {
