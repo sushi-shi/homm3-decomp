@@ -436,6 +436,7 @@ int _export WINAPI savetif(const char* fname, imgdes* srcimg, int cmp)
 // file (GetTempPathA, GetTempFileNameA), the page is written to the copy,
 // the chain and page count are updated and the copy written back. Retail
 // bug: when the file cannot be created it returns with the lock held.
+OD_ADDRESS(0x0073a3c0, 0x8e0)
 int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, int page)
 {
     OFSTRUCT file;
@@ -694,10 +695,50 @@ static void victorTiffWriteIfd(imgdes* image, long ifdOffset)
             0x110);
 }
 
+// repfiles98 0x4118bc: one block for the strips' byte counts and, behind
+// them, their offsets and the end of the last strip.
+static int victorTiffAllocateStrips(void)
+{
+    int status = -14;
+    g_victorTiffStrips.m_byteCounts = (unsigned long*)(calloc(g_victorTiffStrips.m_count * 8 + 4, 1));
+    if (g_victorTiffStrips.m_byteCounts) {
+        g_victorTiffStrips.m_offsets
+            = g_victorTiffStrips.m_byteCounts + g_victorTiffStrips.m_count;
+        status = 0;
+    }
+    return status;
+}
+
+// repfiles98 0x411a70: the writer's codec for an image depth and a
+// compression tag; -9 when the depth's list lacks the tag.
+static int victorTiffCodecIndex(int bits, int compression)
+{
+    VictorTiffCompressionOption* option;
+    if (bits == 8)
+        option = &g_victorTiffCodecOptions.m_options[8];
+    else if (bits == 24)
+        option = &g_victorTiffCodecOptions.m_options[12];
+    else
+        option = &g_victorTiffCodecOptions.m_options[0];
+    for (; option->m_compression != victorTiffEndOfOptions; ++option) {
+        if (option->m_compression == compression)
+            return option->m_option;
+    }
+    return -9;
+}
+
+static int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
+                           unsigned int rows, int stripBytes, unsigned char* pixels,
+                           imgdes* image, unsigned long* offsets)
+{
+    return 0;
+}
+
 // repfiles98 0x411474: codes the rows into strips through a 96 KB buffer
 // and records each strip's offset. The CCITT bit writer raises the
 // exceptions its write errors cause and the Group 4 coder those of an
 // overlong row; both end the save.
+OD_ADDRESS(0x0073aca0, 0xa02)
 static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
                                  unsigned int rowBytes)
 {
@@ -803,126 +844,6 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
         free(changes.m_reference);
     free(g_victorTiffBuffer.m_data);
     return status;
-}
-
-// repfiles98 0x4118bc: one block for the strips' byte counts and, behind
-// them, their offsets and the end of the last strip.
-static int victorTiffAllocateStrips(void)
-{
-    int status = -14;
-    g_victorTiffStrips.m_byteCounts = (unsigned long*)(calloc(g_victorTiffStrips.m_count * 8 + 4, 1));
-    if (g_victorTiffStrips.m_byteCounts) {
-        g_victorTiffStrips.m_offsets
-            = g_victorTiffStrips.m_byteCounts + g_victorTiffStrips.m_count;
-        status = 0;
-    }
-    return status;
-}
-
-// repfiles98 0x4118fc: walks the open file's IFD chain from the header,
-// listing each page's number until `maxPages` and, when the link asks for
-// it, rewriting each PageNumber's count and linking the new IFD behind the
-// last page; returns the page count. The file position is kept.
-static int victorTiffScanPages(int* pageCount, int* pages, int maxPages,
-                               VictorTiffPageLink* link)
-{
-    VictorTiffData data;
-    long next;
-    long here;
-    int listed = 0;
-    long saved = _llseek(g_victorTiffBuffer.m_file, 0, 1);
-    int status;
-    _llseek(g_victorTiffBuffer.m_file, 0, 0);
-    g_victorTiffPageIndex = 0;
-    g_victorTiffPageCount = -1;
-    status = victorTiffReadHeader();
-    if (!status) {
-        for (;;) {
-            status = victorTiffReadIfd(&data, &next, link);
-            if (link->m_rewrite == 1) {
-                here = _llseek(g_victorTiffBuffer.m_file, 0, 1);
-                if (link->m_pageNumberEntry) {
-                    _llseek(g_victorTiffBuffer.m_file, link->m_pageNumberEntry + 8, 0);
-                    _lwrite(g_victorTiffBuffer.m_file,
-                            (LPCSTR)(&link->m_pageCount), 2);
-                }
-                if (!next) {
-                    _llseek(g_victorTiffBuffer.m_file, link->m_nextIfdPosition, 0);
-                    _lwrite(g_victorTiffBuffer.m_file,
-                            (LPCSTR)(&link->m_nextIfd), 4);
-                }
-                _llseek(g_victorTiffBuffer.m_file, here, 0);
-            }
-            if (g_victorTiffPageCount == -1)
-                ++g_victorTiffPageIndex;
-            if (!pages || listed >= maxPages || status)
-                break;
-            *pages++ = g_victorTiffPageIndex;
-            ++listed;
-            if (!next)
-                break;
-            if (_llseek(g_victorTiffBuffer.m_file, next, 0) != next) {
-                status = -6;
-                break;
-            }
-        }
-    }
-    if (g_victorTiffPageCount == -1)
-        g_victorTiffPageCount = g_victorTiffPageIndex;
-    *pageCount = g_victorTiffPageCount;
-    _llseek(g_victorTiffBuffer.m_file, saved, 0);
-    return status;
-}
-
-// repfiles98 0x411a70: the writer's codec for an image depth and a
-// compression tag; -9 when the depth's list lacks the tag.
-static int victorTiffCodecIndex(int bits, int compression)
-{
-    VictorTiffCompressionOption* option;
-    if (bits == 8)
-        option = &g_victorTiffCodecOptions.m_options[8];
-    else if (bits == 24)
-        option = &g_victorTiffCodecOptions.m_options[12];
-    else
-        option = &g_victorTiffCodecOptions.m_options[0];
-    for (; option->m_compression != victorTiffEndOfOptions; ++option) {
-        if (option->m_compression == compression)
-            return option->m_option;
-    }
-    return -9;
-}
-
-// repfiles98 0x411abc: appends the code's low `length` bits to the CCITT
-// bit stream, flushing whole bytes into the buffer and the buffer to the
-// file; a failed write raises 0x27.
-static void victorTiffPutBits(unsigned int code, int length)
-{
-    unsigned long bits;
-    int count;
-    if (!length)
-        return;
-    bits = ((1 << length) - 1) & code;
-    count = g_victorTiffBitCount + length;
-    bits = (bits << (32 - count)) | g_victorTiffBits;
-    if (count >= 8) {
-        int bytes = count >> 3;
-        count -= bytes * 8;
-        do {
-            if (g_victorTiffBuffer.m_position >= 0x17ff0) {
-                if (_lwrite(g_victorTiffBuffer.m_file,
-                            (LPCSTR)g_victorTiffBuffer.m_data,
-                            g_victorTiffBuffer.m_position)
-                    != g_victorTiffBuffer.m_position)
-                    RaiseException(0x27, 0, 0, 0);
-                g_victorTiffBuffer.m_position = 0;
-            }
-            g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++]
-                = (unsigned char)(bits >> 24);
-            bits <<= 8;
-        } while (--bytes);
-    }
-    g_victorTiffBits = bits;
-    g_victorTiffBitCount = count;
 }
 
 // The T.4 code words of one run: extended make-up codes of 2560, a
@@ -1055,18 +976,6 @@ static void victorTiffWriteRleRow(unsigned char* row, int width)
     victorTiffPutBits(0, 7);
 }
 
-// repfiles98 0x411ea0 (assembly): exchanges the first and third byte of
-// each pixel (BGR and RGB).
-static void victorSwapRedBlue(unsigned char* pixels, int count)
-{
-    while (count--) {
-        unsigned char first = pixels[0];
-        pixels[0] = pixels[2];
-        pixels[2] = first;
-        pixels += 3;
-    }
-}
-
 // repfiles98 0x411ebc: the two changing-element lists of a Group 4 coder,
 // one row wide (at most 8192), the reference row all white.
 static int victorTiffAllocateChanges(VictorTiffChanges* changes)
@@ -1083,37 +992,44 @@ static int victorTiffAllocateChanges(VictorTiffChanges* changes)
     return 0;
 }
 
-// repfiles98 0x411f18: converts between the palette and a TIFF ColorMap
-// (all reds, all greens, all blues, 16 bits each). Read back, a value's
-// high byte is the colour: the low byte of an unswapped big-endian value.
-static void victorTiffConvertColormap(int toFile, unsigned short* map,
-                                      RGBQUAD* palette)
+// repfiles98 0x411abc: appends the code's low `length` bits to the CCITT
+// bit stream, flushing whole bytes into the buffer and the buffer to the
+// file; a failed write raises 0x27.
+OD_ADDRESS(0x0073b6b0, 0xb4)
+static void victorTiffPutBits(unsigned int code, int length)
 {
-    int colors = (int)g_victorTiffColormapSize / 3;
-    int i;
-    unsigned char shift;
-    if (toFile == 1) {
-        for (i = 0; i < colors; ++i)
-            *map++ = (unsigned short)(palette[i].rgbRed << 8);
-        for (i = 0; i < colors; ++i)
-            *map++ = (unsigned short)(palette[i].rgbGreen << 8);
-        for (i = 0; i < colors; ++i)
-            *map++ = (unsigned short)(palette[i].rgbBlue << 8);
+    unsigned long bits;
+    int count;
+    if (!length)
         return;
+    bits = ((1 << length) - 1) & code;
+    count = g_victorTiffBitCount + length;
+    bits = (bits << (32 - count)) | g_victorTiffBits;
+    if (count >= 8) {
+        int bytes = count >> 3;
+        count -= bytes * 8;
+        do {
+            if (g_victorTiffBuffer.m_position >= 0x17ff0) {
+                if (_lwrite(g_victorTiffBuffer.m_file,
+                            (LPCSTR)g_victorTiffBuffer.m_data,
+                            g_victorTiffBuffer.m_position)
+                    != g_victorTiffBuffer.m_position)
+                    RaiseException(0x27, 0, 0, 0);
+                g_victorTiffBuffer.m_position = 0;
+            }
+            g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++]
+                = (unsigned char)(bits >> 24);
+            bits <<= 8;
+        } while (--bytes);
     }
-    memset(palette, 0, colors * sizeof(RGBQUAD));
-    shift = g_victorTiffMotorola < 1 ? 8 : 0;
-    for (i = 0; i < colors; ++i)
-        palette[i].rgbRed = (unsigned char)(*map++ >> shift);
-    for (i = 0; i < colors; ++i)
-        palette[i].rgbGreen = (unsigned char)(*map++ >> shift);
-    for (i = 0; i < colors; ++i)
-        palette[i].rgbBlue = (unsigned char)(*map++ >> shift);
+    g_victorTiffBits = bits;
+    g_victorTiffBitCount = count;
 }
 
 // repfiles98 0x41203c (assembly): the length of the run of `color` bits
 // (1 white) from `position` in a row of `width` bits: the bits of the
 // first byte, whole bytes, then the bits of the last.
+OD_ADDRESS(0x0073b770, 0xb6)
 static int victorTiffRunLength(int color, int position, unsigned char* row,
                                int width)
 {
@@ -1192,6 +1108,7 @@ int _export WINAPI loadtif(const char* fname, imgdes* desimg)
 
 // repfiles98 0x412178 (exported): reads a page (-1 the first) into the
 // image area, and its colour map, if any, into the image's palette.
+OD_ADDRESS(0x0073b8c0, 0x44d)
 int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page)
 {
     VictorTiffData data;
@@ -1259,41 +1176,92 @@ int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page)
     return status;
 }
 
-// repfiles98 0x4123c0 (exported): the colour map of a page with one
-// palette sample per pixel, at most 256 entries; returns their count.
-int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int page)
+// repfiles98 0x412914: the reader's codec for the page: by its depth and
+// compression tag, Group 3 when the T4Options select one-dimensional
+// coding, LZW only with no or horizontal prediction and RGB only as
+// contiguous three-sample pixels. Returns 0, the codec's error, or -26 for
+// a palette image that cannot take the file's depth.
+static int victorTiffSelectCodec(imgdes* image, VictorTiffData* data)
 {
-    VictorTiffData data;
-    OFSTRUCT file;
-    int count;
-    ENTER_CRITICAL_SECTION(g_victorLock5);
-    count = victorTiffReadInfo(fname, &data, page);
-    if (!count) {
-        int mapped = data.m_photometric == 3 && data.m_samplesPerPixel == 1
-            && (int)g_victorTiffColormapSize > 0
-            && (int)g_victorTiffColormapSize <= 0x300 ? 1 : 0;
-        if (!mapped) {
-            count = 0;
-        } else {
-            g_victorTiffBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
-            if (g_victorTiffBuffer.m_file < 0) {
-                count = -4;
-            } else {
-                unsigned short* map;
-                _llseek(g_victorTiffBuffer.m_file, g_victorTiffColormapOffset, 0);
-                map = (unsigned short*)(malloc(g_victorTiffColormapSize * 2));
-                if (map) {
-                    _lread(g_victorTiffBuffer.m_file, map, g_victorTiffColormapSize * 2);
-                    victorTiffConvertColormap(0, map, paltab);
-                    free(map);
-                }
-                _lclose(g_victorTiffBuffer.m_file);
-                count = (int)g_victorTiffColormapSize / 3;
+    VictorTiffCompressionOption* option = 0;
+    g_victorTiffCodec = -6;
+    if (g_victorTiffStripOffsetsOffset) {
+        if (g_victorTiffBitsPerSample == 8)
+            option = &g_victorTiffCodecOptions.m_options[8];
+        else if (g_victorTiffBitsPerSample == 24)
+            option = &g_victorTiffCodecOptions.m_options[12];
+        else if (g_victorTiffBitsPerSample == 1)
+            option = &g_victorTiffCodecOptions.m_options[0];
+        else if (g_victorTiffBitsPerSample >= 4 && g_victorTiffBitsPerSample <= 6)
+            option = &g_victorTiffCodecOptions.m_options[5];
+    }
+    if (option) {
+        g_victorTiffCodec = -9;
+        for (; option->m_compression != victorTiffEndOfOptions; ++option) {
+            if (option->m_compression == (int)data->m_compression) {
+                g_victorTiffCodec = option->m_option;
+                break;
             }
         }
     }
-    LEAVE_CRITICAL_SECTION(g_victorLock5);
-    return count;
+    if (data->m_compression == 3 && !(g_victorTiffT4Options & 2))
+        g_victorTiffCodec = 12;
+    if ((g_victorTiffCodec == 7 || g_victorTiffCodec == 10)
+        && g_victorTiffPredictor != 1 && g_victorTiffPredictor != 2)
+        g_victorTiffCodec = -9;
+    if ((g_victorTiffCodec == 4 || g_victorTiffCodec == 10)
+        && (data->m_samplesPerPixel != 3 || data->m_photometric != 2
+            || data->m_planarConfiguration != 1))
+        g_victorTiffCodec = -9;
+    if (g_victorTiffCodec >= 1 && g_victorTiffCodec <= 12) {
+        unsigned short bits = image->bmh->biBitCount;
+        if (g_victorTiffBitsPerSample != bits && bits == 8
+            && (g_victorTiffBitsPerSample < 4 || g_victorTiffBitsPerSample > 6))
+            return -26;
+        return 0;
+    }
+    return g_victorTiffCodec;
+}
+
+// repfiles98 0x412a84: reads the strip tables; with one strip, without byte
+// counts or with a first count past the end of the file the counts are the
+// distances between the offsets and to the end.
+static int victorTiffReadStripTables(void)
+{
+    int status = victorTiffAllocateStrips();
+    if (!status) {
+        long here = _llseek(g_victorTiffBuffer.m_file, 0, 1);
+        long end = _llseek(g_victorTiffBuffer.m_file, 0, 2);
+        _llseek(g_victorTiffBuffer.m_file, here, 0);
+        victorTiffReadValues(g_victorTiffStripOffsetsOffset, g_victorTiffStripOffsetsType,
+                             g_victorTiffStrips.m_offsets, g_victorTiffStrips.m_count);
+        if (g_victorTiffStripByteCountsOffset)
+            victorTiffReadValues(g_victorTiffStripByteCountsOffset,
+                                 g_victorTiffStripByteCountsType,
+                                 g_victorTiffStrips.m_byteCounts, g_victorTiffStrips.m_count);
+        if (g_victorTiffStrips.m_count == 1 || !g_victorTiffStripByteCountsOffset
+            || g_victorTiffStrips.m_byteCounts[0] > (unsigned long)end) {
+            int i;
+            for (i = 0; i < g_victorTiffStrips.m_count - 1; ++i)
+                g_victorTiffStrips.m_byteCounts[i]
+                    = g_victorTiffStrips.m_offsets[i + 1] - g_victorTiffStrips.m_offsets[i];
+            g_victorTiffStrips.m_byteCounts[i] = end - g_victorTiffStrips.m_offsets[i];
+        }
+    }
+    return status;
+}
+
+// Retail's library is built without the LZW codecs: both calls are stubs
+// that report success, so a page of an LZW mode allocates and frees its
+// work buffer and writes or reads no strips (the /Od SoD 3.1 game's
+// savetifpage 0x73a7be and loadtifpage 0x73bc56, which repfiles98 links to
+// its codec object, 0x414304..0x414e7f).
+static int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
+                           unsigned int rows, int stripCount, unsigned char* pixels,
+                           imgdes* image, unsigned long* offsets,
+                           unsigned long* byteCounts, VictorTiffData* data)
+{
+    return 0;
 }
 
 // repfiles98 0x4124ec: decodes the strips row by row through a 96 KB
@@ -1301,6 +1269,7 @@ int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int pa
 // bit insertion, inverted when the file's photometric interpretation
 // differs from the codec's, the others copied. Read errors and overlong
 // Group 4 rows raise exceptions that end the load.
+OD_ADDRESS(0x0073bd10, 0x7c0)
 static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
                                 unsigned int rowBytes, VictorTiffData* data)
 {
@@ -1406,129 +1375,42 @@ static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
     return status;
 }
 
-// repfiles98 0x412914: the reader's codec for the page: by its depth and
-// compression tag, Group 3 when the T4Options select one-dimensional
-// coding, LZW only with no or horizontal prediction and RGB only as
-// contiguous three-sample pixels. Returns 0, the codec's error, or -26 for
-// a palette image that cannot take the file's depth.
-static int victorTiffSelectCodec(imgdes* image, VictorTiffData* data)
+// repfiles98 0x412f44: decodes one T.4 one-dimensional row (CCITT RLE,
+// byte-aligned, or Group 3 behind its EOL), setting the white runs.
+static void victorTiffReadRleRow(unsigned char* row, int width,
+                                 VictorTiffDecodeTables* tables, unsigned int y)
 {
-    VictorTiffCompressionOption* option = 0;
-    g_victorTiffCodec = -6;
-    if (g_victorTiffStripOffsetsOffset) {
-        if (g_victorTiffBitsPerSample == 8)
-            option = &g_victorTiffCodecOptions.m_options[8];
-        else if (g_victorTiffBitsPerSample == 24)
-            option = &g_victorTiffCodecOptions.m_options[12];
-        else if (g_victorTiffBitsPerSample == 1)
-            option = &g_victorTiffCodecOptions.m_options[0];
-        else if (g_victorTiffBitsPerSample >= 4 && g_victorTiffBitsPerSample <= 6)
-            option = &g_victorTiffCodecOptions.m_options[5];
-    }
-    if (option) {
-        g_victorTiffCodec = -9;
-        for (; option->m_compression != victorTiffEndOfOptions; ++option) {
-            if (option->m_compression == (int)data->m_compression) {
-                g_victorTiffCodec = option->m_option;
-                break;
-            }
-        }
-    }
-    if (data->m_compression == 3 && !(g_victorTiffT4Options & 2))
-        g_victorTiffCodec = 12;
-    if ((g_victorTiffCodec == 7 || g_victorTiffCodec == 10)
-        && g_victorTiffPredictor != 1 && g_victorTiffPredictor != 2)
-        g_victorTiffCodec = -9;
-    if ((g_victorTiffCodec == 4 || g_victorTiffCodec == 10)
-        && (data->m_samplesPerPixel != 3 || data->m_photometric != 2
-            || data->m_planarConfiguration != 1))
-        g_victorTiffCodec = -9;
-    if (g_victorTiffCodec >= 1 && g_victorTiffCodec <= 12) {
-        unsigned short bits = image->bmh->biBitCount;
-        if (g_victorTiffBitsPerSample != bits && bits == 8
-            && (g_victorTiffBitsPerSample < 4 || g_victorTiffBitsPerSample > 6))
-            return -26;
-        return 0;
-    }
-    return g_victorTiffCodec;
-}
-
-// repfiles98 0x412a84: reads the strip tables; with one strip, without byte
-// counts or with a first count past the end of the file the counts are the
-// distances between the offsets and to the end.
-static int victorTiffReadStripTables(void)
-{
-    int status = victorTiffAllocateStrips();
-    if (!status) {
-        long here = _llseek(g_victorTiffBuffer.m_file, 0, 1);
-        long end = _llseek(g_victorTiffBuffer.m_file, 0, 2);
-        _llseek(g_victorTiffBuffer.m_file, here, 0);
-        victorTiffReadValues(g_victorTiffStripOffsetsOffset, g_victorTiffStripOffsetsType,
-                             g_victorTiffStrips.m_offsets, g_victorTiffStrips.m_count);
-        if (g_victorTiffStripByteCountsOffset)
-            victorTiffReadValues(g_victorTiffStripByteCountsOffset,
-                                 g_victorTiffStripByteCountsType,
-                                 g_victorTiffStrips.m_byteCounts, g_victorTiffStrips.m_count);
-        if (g_victorTiffStrips.m_count == 1 || !g_victorTiffStripByteCountsOffset
-            || g_victorTiffStrips.m_byteCounts[0] > (unsigned long)end) {
-            int i;
-            for (i = 0; i < g_victorTiffStrips.m_count - 1; ++i)
-                g_victorTiffStrips.m_byteCounts[i]
-                    = g_victorTiffStrips.m_offsets[i + 1] - g_victorTiffStrips.m_offsets[i];
-            g_victorTiffStrips.m_byteCounts[i] = end - g_victorTiffStrips.m_offsets[i];
-        }
-    }
-    return status;
-}
-
-// repfiles98 0x412b6c: reads the header and the IFDs up to the page asked
-// for (-1 the first), counting pages; -51 when the file has no such page.
-static int victorTiffReadInfo(const char* filename, VictorTiffData* data, int page)
-{
-    OFSTRUCT file;
-    VictorTiffPageLink link;
-    long next;
-    int status;
-    g_victorTiffBuffer.m_file = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
-    if (g_victorTiffBuffer.m_file < 0)
-        return -4;
-    link.m_rewrite = 0;
-    g_victorTiffPageIndex = 0;
-    g_victorTiffPageCount = -1;
-    status = victorTiffReadHeader();
-    if (!status) {
+    int position = 0;
+    int color;
+    memset(row, 0, (width + 7) / 8);
+    color = 1;
+    if (g_victorTiffCodec == 12) {
         for (;;) {
-            status = victorTiffReadIfd(data, &next, &link);
-            if (g_victorTiffPageCount == -1)
-                ++g_victorTiffPageIndex;
-            if (!next)
+            int length = 12;
+            unsigned int code;
+            if (g_victorTiffT4Options == 4)
+                length = ((g_victorTiffBitCount + 4) & 7) + 12;
+            code = victorTiffPeekBits(length) & 0xfff;
+            if (code > 1)
                 break;
-            if (status)
-                goto close;
-            if (page == -1 || g_victorTiffPageIndex == page)
-                break;
-            if (_llseek(g_victorTiffBuffer.m_file, next, 0) != next) {
-                status = -6;
-                break;
-            }
+            if (!code)
+                --g_victorTiffBitCount;
+            else
+                g_victorTiffBitCount -= length;
         }
+        if (y && !(y % g_victorTiffRowsPerStrip))
+            g_victorTiffBitCount &= 0xfff8;
     }
-    if (!status && page != -1 && g_victorTiffPageIndex != page)
-        status = -51;
-close:
-    if (g_victorTiffPageCount == -1)
-        g_victorTiffPageCount = g_victorTiffPageIndex;
-    _lclose(g_victorTiffBuffer.m_file);
-    return status;
-}
-
-// repfiles98 0x412c6c (assembly): inverts the bytes.
-static void victorInvertBytes(unsigned char* bytes, short count)
-{
-    while (--count >= 0) {
-        *bytes = (unsigned char)(~*bytes);
-        ++bytes;
+    while (position < width) {
+        int run = color ? victorTiffGetRun(tables->m_white, g_victorCcittWhiteCodes)
+                        : victorTiffGetRun(tables->m_black, g_victorCcittBlackCodes);
+        if (color)
+            victorSetBits(position, row, run, width);
+        position += run;
+        color ^= 1;
     }
+    if (g_victorTiffCodec == 8)
+        g_victorTiffBitCount &= 0xfff8;
 }
 
 // The next `count` bits of the CCITT stream, read ahead as needed; the
@@ -1553,9 +1435,132 @@ static int victorTiffGetRun(unsigned char* table, unsigned char (*codes)[2])
     }
 }
 
+// repfiles98 0x4132b0: fills a decoding table: every `bits`-bit value that
+// starts with a code word maps to the word's index.
+static void victorTiffBuildDecodeTable(unsigned char (*codes)[2],
+                                       unsigned char* table, int count, int bits)
+{
+    int i;
+    for (i = 0; i < count; ++i) {
+        int shift = bits - codes[i][1];
+        memset(table + (codes[i][0] << shift), i, 1 << shift);
+    }
+}
+
+// repfiles98 0x4133a8: skips an EOL (only valid before a row's first
+// element; otherwise raises 0xe0000060), the fill to a byte and any zero
+// bytes, and makes the reference row white.
+static void victorTiffSkipEol(int position, VictorTiffChanges* changes)
+{
+    g_victorTiffBitCount -= 7;
+    if (victorTiffPeekBits(17) != 0x1001 || position != -1)
+        RaiseException(0xe0000060, 0, 0, 0);
+    g_victorTiffBitCount -= 17;
+    g_victorTiffBitCount &= 0xfff8;
+    while (!victorTiffPeekBits(8))
+        g_victorTiffBitCount -= 8;
+    changes->m_reference[0] = g_victorTiffColumns;
+    changes->m_referenceCount = 1;
+}
+
+// repfiles98 0x413154: keeps the unread bytes and fills the rest of the
+// buffer from the strips in turn, applying the fill order; a failed read
+// raises 0xe0000061 and eight empty reads 0xe0000062.
+OD_ADDRESS(0x0073c4d0, 0x159)
+static void victorTiffFillBuffer(unsigned int rowBytes)
+{
+    int kept = g_victorTiffBuffer.m_filled - g_victorTiffBuffer.m_position;
+    int space;
+    int read;
+    int limit;
+    if (kept < 0)
+        kept = 0;
+    memcpy(g_victorTiffBuffer.m_data, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+           kept);
+    space = 0x18000 - kept;
+    if (!g_victorTiffStrips.m_left && g_victorTiffStrips.m_index < g_victorTiffStrips.m_count) {
+        g_victorTiffStrips.m_left = g_victorTiffStrips.m_byteCounts[g_victorTiffStrips.m_index];
+        if (_llseek(g_victorTiffBuffer.m_file,
+                    g_victorTiffStrips.m_offsets[g_victorTiffStrips.m_index], 0)
+            != -1)
+            ++g_victorTiffStrips.m_index;
+    }
+    if (g_victorTiffStrips.m_left - space >= 0) {
+        g_victorTiffStrips.m_left -= space;
+    } else {
+        space = g_victorTiffStrips.m_left;
+        g_victorTiffStrips.m_left = 0;
+    }
+    read = _lread(g_victorTiffBuffer.m_file, g_victorTiffBuffer.m_data + kept, space);
+    if (read == -1)
+        RaiseException(0xe0000061, 0, 0, 0);
+    g_victorTiffBuffer.m_filled = read + kept;
+    if (!g_victorTiffBuffer.m_filled && ++g_victorTiffBuffer.m_emptyReads >= 8)
+        RaiseException(0xe0000062, 0, 0, 0);
+    if (g_victorTiffFillOrder == 2)
+        victorTiffReverseBits(g_victorTiffBuffer.m_data + kept, read);
+    limit = g_victorTiffBuffer.m_filled
+        - g_victorTiffCodecOptions.m_readSlackRows[g_victorTiffCodec - 1] * rowBytes;
+    if (limit > 0)
+        g_victorTiffBuffer.m_limit = limit;
+    else
+        g_victorTiffBuffer.m_limit = g_victorTiffBuffer.m_filled;
+    g_victorTiffBuffer.m_position = 0;
+}
+
+// repfiles98 0x413308 (assembly): reverses the bit order of each byte (fill
+// order 2).
+OD_ADDRESS(0x0073c630, 0x35)
+static void victorTiffReverseBits(unsigned char* bytes, int count)
+{
+    __asm {
+        mov ebx, bytes
+    nextByte:
+        dec count
+        jl finished
+        mov ah, [ebx]
+        or ah, ah
+        je keep
+        cmp ah, 0ffh
+        je keep
+        xor al, al
+        mov cx, 180h
+    nextBit:
+        test ah, cl
+        je clear
+        or al, ch
+    clear:
+        shl ch, 1
+        shr cl, 1
+        jne nextBit
+        mov [ebx], al
+    keep:
+        inc ebx
+        jmp nextByte
+    }
+finished:
+    ;
+}
+
+// repfiles98 0x41333c: tops the bit accumulator up to more than 24 bits and
+// returns its next `count`.
+OD_ADDRESS(0x0073c670, 0x76)
+static unsigned int victorTiffFillBits(int count)
+{
+    do {
+        if (g_victorTiffBuffer.m_position >= g_victorTiffBuffer.m_limit)
+            victorTiffFillBuffer(0x20);
+        g_victorTiffBits = (g_victorTiffBits << 8)
+            | g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++];
+        g_victorTiffBitCount += 8;
+    } while (g_victorTiffBitCount <= 24);
+    return (g_victorTiffBits >> (g_victorTiffBitCount - count)) & ((1 << count) - 1);
+}
+
 // repfiles98 0x412c84: decodes one T.6 (Group 4) row against the reference
 // row's changing elements, setting the white runs; an EOL ends the strip's
 // rows and resets the reference. Overlong rows raise 0xe0000063.
+OD_ADDRESS(0x0073c6f0, 0x4e4)
 static void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
                                 int width, VictorTiffDecodeTables* tables)
 {
@@ -1630,214 +1635,6 @@ static void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
     changes->m_referenceCount = count;
 }
 
-// repfiles98 0x412f44: decodes one T.4 one-dimensional row (CCITT RLE,
-// byte-aligned, or Group 3 behind its EOL), setting the white runs.
-static void victorTiffReadRleRow(unsigned char* row, int width,
-                                 VictorTiffDecodeTables* tables, unsigned int y)
-{
-    int position = 0;
-    int color;
-    memset(row, 0, (width + 7) / 8);
-    color = 1;
-    if (g_victorTiffCodec == 12) {
-        for (;;) {
-            int length = 12;
-            unsigned int code;
-            if (g_victorTiffT4Options == 4)
-                length = ((g_victorTiffBitCount + 4) & 7) + 12;
-            code = victorTiffPeekBits(length) & 0xfff;
-            if (code > 1)
-                break;
-            if (!code)
-                --g_victorTiffBitCount;
-            else
-                g_victorTiffBitCount -= length;
-        }
-        if (y && !(y % g_victorTiffRowsPerStrip))
-            g_victorTiffBitCount &= 0xfff8;
-    }
-    while (position < width) {
-        int run = color ? victorTiffGetRun(tables->m_white, g_victorCcittWhiteCodes)
-                        : victorTiffGetRun(tables->m_black, g_victorCcittBlackCodes);
-        if (color)
-            victorSetBits(position, row, run, width);
-        position += run;
-        color ^= 1;
-    }
-    if (g_victorTiffCodec == 8)
-        g_victorTiffBitCount &= 0xfff8;
-}
-
-// repfiles98 0x4130d4 (assembly): unpacks `bits`-wide samples from big-endian
-// order into bytes, scaled to the byte's top bits unless the page has a
-// colour map; returns the bytes read.
-static int victorTiffUnpackSamples(unsigned char* destination,
-                                   unsigned char* source, unsigned int count,
-                                   unsigned int bits, unsigned long mapped)
-{
-    short samples = (short)((unsigned short)(count << 3)
-                                       / (unsigned short)bits);
-    unsigned char mask = (unsigned char)((1 << bits) - 1);
-    unsigned short bit = 0;
-    unsigned int index = 0;
-    while (--samples >= 0) {
-        unsigned short word;
-        unsigned char value;
-        index = bit >> 3;
-        word = (unsigned short)((source[index] << 8) | source[index + 1]);
-        value = (unsigned char)((word >> (16 - ((bit & 7) + bits))) & mask);
-        if (!mapped)
-            value = (unsigned char)(value << (8 - bits));
-        *destination++ = value;
-        bit = (unsigned short)(bit + bits);
-    }
-    return index + 1;
-}
-
-// repfiles98 0x413154: keeps the unread bytes and fills the rest of the
-// buffer from the strips in turn, applying the fill order; a failed read
-// raises 0xe0000061 and eight empty reads 0xe0000062.
-static void victorTiffFillBuffer(unsigned int rowBytes)
-{
-    int kept = g_victorTiffBuffer.m_filled - g_victorTiffBuffer.m_position;
-    int space;
-    int read;
-    int limit;
-    if (kept < 0)
-        kept = 0;
-    memcpy(g_victorTiffBuffer.m_data, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
-           kept);
-    space = 0x18000 - kept;
-    if (!g_victorTiffStrips.m_left && g_victorTiffStrips.m_index < g_victorTiffStrips.m_count) {
-        g_victorTiffStrips.m_left = g_victorTiffStrips.m_byteCounts[g_victorTiffStrips.m_index];
-        if (_llseek(g_victorTiffBuffer.m_file,
-                    g_victorTiffStrips.m_offsets[g_victorTiffStrips.m_index], 0)
-            != -1)
-            ++g_victorTiffStrips.m_index;
-    }
-    if (g_victorTiffStrips.m_left - space >= 0) {
-        g_victorTiffStrips.m_left -= space;
-    } else {
-        space = g_victorTiffStrips.m_left;
-        g_victorTiffStrips.m_left = 0;
-    }
-    read = _lread(g_victorTiffBuffer.m_file, g_victorTiffBuffer.m_data + kept, space);
-    if (read == -1)
-        RaiseException(0xe0000061, 0, 0, 0);
-    g_victorTiffBuffer.m_filled = read + kept;
-    if (!g_victorTiffBuffer.m_filled && ++g_victorTiffBuffer.m_emptyReads >= 8)
-        RaiseException(0xe0000062, 0, 0, 0);
-    if (g_victorTiffFillOrder == 2)
-        victorTiffReverseBits(g_victorTiffBuffer.m_data + kept, read);
-    limit = g_victorTiffBuffer.m_filled
-        - g_victorTiffCodecOptions.m_readSlackRows[g_victorTiffCodec - 1] * rowBytes;
-    if (limit > 0)
-        g_victorTiffBuffer.m_limit = limit;
-    else
-        g_victorTiffBuffer.m_limit = g_victorTiffBuffer.m_filled;
-    g_victorTiffBuffer.m_position = 0;
-}
-
-// repfiles98 0x4132b0: fills a decoding table: every `bits`-bit value that
-// starts with a code word maps to the word's index.
-static void victorTiffBuildDecodeTable(unsigned char (*codes)[2],
-                                       unsigned char* table, int count, int bits)
-{
-    int i;
-    for (i = 0; i < count; ++i) {
-        int shift = bits - codes[i][1];
-        memset(table + (codes[i][0] << shift), i, 1 << shift);
-    }
-}
-
-// repfiles98 0x413308 (assembly): reverses the bit order of each byte (fill
-// order 2).
-static void victorTiffReverseBits(unsigned char* bytes, int count)
-{
-    while (--count >= 0) {
-        unsigned char value = *bytes;
-        if (value && value != 0xff) {
-            unsigned char reversed = 0;
-            unsigned char from = 0x80;
-            unsigned char to = 1;
-            do {
-                if (from & value)
-                    reversed |= to;
-                to <<= 1;
-                from >>= 1;
-            } while (from);
-            *bytes = reversed;
-        }
-        ++bytes;
-    }
-}
-
-// repfiles98 0x41333c: tops the bit accumulator up to more than 24 bits and
-// returns its next `count`.
-static unsigned int victorTiffFillBits(int count)
-{
-    do {
-        if (g_victorTiffBuffer.m_position >= g_victorTiffBuffer.m_limit)
-            victorTiffFillBuffer(0x20);
-        g_victorTiffBits = (g_victorTiffBits << 8)
-            | g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++];
-        g_victorTiffBitCount += 8;
-    } while (g_victorTiffBitCount <= 24);
-    return (g_victorTiffBits >> (g_victorTiffBitCount - count)) & ((1 << count) - 1);
-}
-
-// repfiles98 0x4133a8: skips an EOL (only valid before a row's first
-// element; otherwise raises 0xe0000060), the fill to a byte and any zero
-// bytes, and makes the reference row white.
-static void victorTiffSkipEol(int position, VictorTiffChanges* changes)
-{
-    g_victorTiffBitCount -= 7;
-    if (victorTiffPeekBits(17) != 0x1001 || position != -1)
-        RaiseException(0xe0000060, 0, 0, 0);
-    g_victorTiffBitCount -= 17;
-    g_victorTiffBitCount &= 0xfff8;
-    while (!victorTiffPeekBits(8))
-        g_victorTiffBitCount -= 8;
-    changes->m_reference[0] = g_victorTiffColumns;
-    changes->m_referenceCount = 1;
-}
-
-// repfiles98 0x413454: reads a field's values, byte-swapped in a Motorola
-// file, SHORT values widened to dwords in place.
-static void victorTiffReadValues(long offset, unsigned int type,
-                                 unsigned long* values, int count)
-{
-    int size = g_victorTiffTypeSizes[type];
-    int bytes;
-    if (_llseek(g_victorTiffBuffer.m_file, offset, 0) != offset)
-        return;
-    bytes = size * count;
-    if (_lread(g_victorTiffBuffer.m_file, values, bytes) == (UINT)bytes
-        && g_victorTiffMotorola) {
-        int swaps;
-        unsigned char* value;
-        if (type < 3)
-            return;
-        swaps = count;
-        if (type == 5)
-            swaps += swaps;
-        value = (unsigned char*)values;
-        for (; swaps > 0; --swaps) {
-            if (type >= 4)
-                victorSwapLongs(value, size);
-            else
-                victorSwapShorts(value, size);
-            value += size;
-        }
-    }
-    if (type == 3) {
-        unsigned short* from = (unsigned short*)values + count - 1;
-        unsigned long* to = values + count - 1;
-        while (count--)
-            *to-- = *from--;
-    }
-}
-
 // repfiles98 0x413510 (exported): the resolution of the next save (each
 // value below 32768, the unit 1 to 3).
 OD_ADDRESS(0x0073cbe0, 0x45)
@@ -1867,15 +1664,9 @@ int _export WINAPI tiffgetxyresolution(const char* fname, unsigned int* xres,
     return status;
 }
 
-// repfiles98 0x413598 (exported): the first page's description.
-OD_ADDRESS(0x0073cf70, 0x51)
-int _export WINAPI tiffinfo(const char* fname, VictorTiffData* tdat)
-{
-    return tiffinfopage(fname, tdat, -1);
-}
-
 // repfiles98 0x4135ac (exported): the page count and the numbers of the
 // first `maxPages` pages.
+OD_ADDRESS(0x0073ccb0, 0xa7)
 int _export WINAPI tiffgetpageinfo(const char* fname, int* totalPages, int* pageArray, int arrayElems)
 {
     OFSTRUCT file;
@@ -1893,10 +1684,162 @@ int _export WINAPI tiffgetpageinfo(const char* fname, int* totalPages, int* page
     return status;
 }
 
+// repfiles98 0x4118fc: walks the open file's IFD chain from the header,
+// listing each page's number until `maxPages` and, when the link asks for
+// it, rewriting each PageNumber's count and linking the new IFD behind the
+// last page; returns the page count. The file position is kept.
+OD_ADDRESS(0x0073cd60, 0x204)
+static int victorTiffScanPages(int* pageCount, int* pages, int maxPages,
+                               VictorTiffPageLink* link)
+{
+    VictorTiffData data;
+    long next;
+    long here;
+    int listed = 0;
+    long saved = _llseek(g_victorTiffBuffer.m_file, 0, 1);
+    int status;
+    _llseek(g_victorTiffBuffer.m_file, 0, 0);
+    g_victorTiffPageIndex = 0;
+    g_victorTiffPageCount = -1;
+    status = victorTiffReadHeader();
+    if (!status) {
+        for (;;) {
+            status = victorTiffReadIfd(&data, &next, link);
+            if (link->m_rewrite == 1) {
+                here = _llseek(g_victorTiffBuffer.m_file, 0, 1);
+                if (link->m_pageNumberEntry) {
+                    _llseek(g_victorTiffBuffer.m_file, link->m_pageNumberEntry + 8, 0);
+                    _lwrite(g_victorTiffBuffer.m_file,
+                            (LPCSTR)(&link->m_pageCount), 2);
+                }
+                if (!next) {
+                    _llseek(g_victorTiffBuffer.m_file, link->m_nextIfdPosition, 0);
+                    _lwrite(g_victorTiffBuffer.m_file,
+                            (LPCSTR)(&link->m_nextIfd), 4);
+                }
+                _llseek(g_victorTiffBuffer.m_file, here, 0);
+            }
+            if (g_victorTiffPageCount == -1)
+                ++g_victorTiffPageIndex;
+            if (!pages || listed >= maxPages || status)
+                break;
+            *pages++ = g_victorTiffPageIndex;
+            ++listed;
+            if (!next)
+                break;
+            if (_llseek(g_victorTiffBuffer.m_file, next, 0) != next) {
+                status = -6;
+                break;
+            }
+        }
+    }
+    if (g_victorTiffPageCount == -1)
+        g_victorTiffPageCount = g_victorTiffPageIndex;
+    *pageCount = g_victorTiffPageCount;
+    _llseek(g_victorTiffBuffer.m_file, saved, 0);
+    return status;
+}
+
+// repfiles98 0x413598 (exported): the first page's description.
+OD_ADDRESS(0x0073cf70, 0x51)
+int _export WINAPI tiffinfo(const char* fname, VictorTiffData* tdat)
+{
+    return tiffinfopage(fname, tdat, -1);
+}
+
+// repfiles98 0x413bfc (exported): a page's description (-1 the first).
+OD_ADDRESS(0x0073cfd0, 0x54)
+int _export WINAPI tiffinfopage(const char* fname, VictorTiffData* tdat, int page)
+{
+    int status;
+    ENTER_CRITICAL_SECTION(g_victorLock5);
+    status = victorTiffReadInfo(fname, tdat, page);
+    LEAVE_CRITICAL_SECTION(g_victorLock5);
+    return status;
+}
+
+VA(0x006046c0, 0x1f)  // g_victorModuleCleanups[3]; external Victor library
+VA_AT(h3maped, 0x004fcf00, 0x1f)
+VA_AT(h3ccmped, 0x00463c60, 0x1f)
+OD_ADDRESS(0x0073d030, 0x1f)
+void __cdecl victorDestroyLock5(void)
+{
+    if (g_victorLock5.initialized) {
+        DeleteCriticalSection(&g_victorLock5.cs);
+        g_victorLock5.initialized = 0;
+    }
+}
+
+// repfiles98 0x412b6c: reads the header and the IFDs up to the page asked
+// for (-1 the first), counting pages; -51 when the file has no such page.
+OD_ADDRESS(0x0073d050, 0x16e)
+static int victorTiffReadInfo(const char* filename, VictorTiffData* data, int page)
+{
+    OFSTRUCT file;
+    VictorTiffPageLink link;
+    long next;
+    int status;
+    g_victorTiffBuffer.m_file = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+    if (g_victorTiffBuffer.m_file < 0)
+        return -4;
+    link.m_rewrite = 0;
+    g_victorTiffPageIndex = 0;
+    g_victorTiffPageCount = -1;
+    status = victorTiffReadHeader();
+    if (!status) {
+        for (;;) {
+            status = victorTiffReadIfd(data, &next, &link);
+            if (g_victorTiffPageCount == -1)
+                ++g_victorTiffPageIndex;
+            if (!next)
+                break;
+            if (status)
+                goto close;
+            if (page == -1 || g_victorTiffPageIndex == page)
+                break;
+            if (_llseek(g_victorTiffBuffer.m_file, next, 0) != next) {
+                status = -6;
+                break;
+            }
+        }
+    }
+    if (!status && page != -1 && g_victorTiffPageIndex != page)
+        status = -51;
+close:
+    if (g_victorTiffPageCount == -1)
+        g_victorTiffPageCount = g_victorTiffPageIndex;
+    _lclose(g_victorTiffBuffer.m_file);
+    return status;
+}
+
+// repfiles98 0x413b68: reads the header ("II" or "MM", 42) and seeks to the
+// first IFD.
+static int victorTiffReadHeader(void)
+{
+    VictorTiffHeader header;
+    _lread(g_victorTiffBuffer.m_file, &header, 8);
+    if (header.m_byteOrder == 0x4949) {
+        g_victorTiffMotorola = 0;
+    } else if (header.m_byteOrder == 0x4d4d) {
+        g_victorTiffMotorola = 1;
+        victorSwapShorts(&header.m_version, 2);
+        victorSwapLongs(&header.m_firstIfd, 4);
+    } else {
+        return -6;
+    }
+    if (header.m_version == 42) {
+        long offset = header.m_firstIfd;
+        if (_llseek(g_victorTiffBuffer.m_file, offset, 0) == offset)
+            return 0;
+    }
+    return -6;
+}
+
 // repfiles98 0x413648: reads the IFD at the file position into the
 // description and the module's fields, recording for the page chain where
 // the PageNumber entry and the next-IFD offset lie. Retail bug: a Motorola
 // file's next-IFD offset is used unswapped.
+OD_ADDRESS(0x0073d1c0, 0xb6d)
 static int victorTiffReadIfd(VictorTiffData* data, long* next,
                              VictorTiffPageLink* link)
 {
@@ -2036,54 +1979,46 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
     return status;
 }
 
-// repfiles98 0x413b68: reads the header ("II" or "MM", 42) and seeks to the
-// first IFD.
-static int victorTiffReadHeader(void)
+// repfiles98 0x413454: reads a field's values, byte-swapped in a Motorola
+// file, SHORT values widened to dwords in place.
+OD_ADDRESS(0x0073dd30, 0xc1)
+static void victorTiffReadValues(long offset, unsigned int type,
+                                 unsigned long* values, int count)
 {
-    VictorTiffHeader header;
-    _lread(g_victorTiffBuffer.m_file, &header, 8);
-    if (header.m_byteOrder == 0x4949) {
-        g_victorTiffMotorola = 0;
-    } else if (header.m_byteOrder == 0x4d4d) {
-        g_victorTiffMotorola = 1;
-        victorSwapShorts(&header.m_version, 2);
-        victorSwapLongs(&header.m_firstIfd, 4);
-    } else {
-        return -6;
+    int size = g_victorTiffTypeSizes[type];
+    int bytes;
+    if (_llseek(g_victorTiffBuffer.m_file, offset, 0) != offset)
+        return;
+    bytes = size * count;
+    if (_lread(g_victorTiffBuffer.m_file, values, bytes) == (UINT)bytes
+        && g_victorTiffMotorola) {
+        int swaps;
+        unsigned char* value;
+        if (type < 3)
+            return;
+        swaps = count;
+        if (type == 5)
+            swaps += swaps;
+        value = (unsigned char*)values;
+        for (; swaps > 0; --swaps) {
+            if (type >= 4)
+                victorSwapLongs(value, size);
+            else
+                victorSwapShorts(value, size);
+            value += size;
+        }
     }
-    if (header.m_version == 42) {
-        long offset = header.m_firstIfd;
-        if (_llseek(g_victorTiffBuffer.m_file, offset, 0) == offset)
-            return 0;
-    }
-    return -6;
-}
-
-// repfiles98 0x413bfc (exported): a page's description (-1 the first).
-OD_ADDRESS(0x0073cfd0, 0x54)
-int _export WINAPI tiffinfopage(const char* fname, VictorTiffData* tdat, int page)
-{
-    int status;
-    ENTER_CRITICAL_SECTION(g_victorLock5);
-    status = victorTiffReadInfo(fname, tdat, page);
-    LEAVE_CRITICAL_SECTION(g_victorLock5);
-    return status;
-}
-
-VA(0x006046c0, 0x1f)  // g_victorModuleCleanups[3]; external Victor library
-VA_AT(h3maped, 0x004fcf00, 0x1f)
-VA_AT(h3ccmped, 0x00463c60, 0x1f)
-OD_ADDRESS(0x0073d030, 0x1f)
-void __cdecl victorDestroyLock5(void)
-{
-    if (g_victorLock5.initialized) {
-        DeleteCriticalSection(&g_victorLock5.cs);
-        g_victorLock5.initialized = 0;
+    if (type == 3) {
+        unsigned short* from = (unsigned short*)values + count - 1;
+        unsigned long* to = values + count - 1;
+        while (count--)
+            *to-- = *from--;
     }
 }
 
 // repfiles98 0x413c68: where an entry's values lie: in the entry (its file
 // offset + 8) when they fit four bytes, else at its offset.
+OD_ADDRESS(0x0073de00, 0x72)
 static void victorTiffEntryOffset(VictorTiffEntry* entry, long* offset,
                                   long position)
 {
@@ -2102,6 +2037,7 @@ static void victorTiffEntryOffset(VictorTiffEntry* entry, long* offset,
 
 // repfiles98 0x413ce0: an entry's single SHORT or LONG value (its low
 // sixteen bits); -6 otherwise.
+OD_ADDRESS(0x0073de80, 0x7f)
 static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned long* value)
 {
     if (g_victorTiffMotorola) {
@@ -2123,597 +2059,221 @@ static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned long* value)
     return 0;
 }
 
-// repfiles98 0x413d74 (assembly): byte-swaps 16-bit values.
-static void victorSwapShorts(void* data, int bytes)
-{
-    unsigned short* value = (unsigned short*)data;
-    short count = (short)((unsigned short)bytes >> 1);
-    while (--count >= 0) {
-        *value = (unsigned short)((*value << 8) | (*value >> 8));
-        ++value;
-    }
-}
-
-// repfiles98 0x413d94 (assembly): byte-swaps 32-bit values.
-static void victorSwapLongs(void* data, int bytes)
-{
-    unsigned short* value = (unsigned short*)data;
-    short count = (short)((unsigned short)bytes >> 2);
-    while (--count >= 0) {
-        unsigned short low = (unsigned short)((value[0] << 8) | (value[0] >> 8));
-        unsigned short high = (unsigned short)((value[1] << 8) | (value[1] >> 8));
-        value[0] = high;
-        value[1] = low;
-        value += 2;
-    }
-}
-
 // repfiles98 0x413dc0 (exported): the first page's colour map.
-OD_ADDRESS(0x0073b8a0, 0x14)
+OD_ADDRESS(0x0073df00, 0x14)
 int _export WINAPI loadtifpalette(const char* fname, RGBQUAD* paltab)
 {
     return loadtifpalettepage(fname, paltab, -1);
 }
 
-// The LZW codecs. Type and member names are invented.
-// A string-table entry of the decoder: the prefix code and the last byte.
-#pragma pack(push, 1)
-typedef struct VictorLzwString {
-    unsigned short m_prefix;
-    unsigned char m_suffix;
-} VictorLzwString;
-// An entry of the encoder's code tree: the first longer string, the next
-// string with the same prefix and the last byte.
-typedef struct VictorLzwNode {
-    short m_child;
-    short m_sibling;
-    unsigned char m_suffix;
-} VictorLzwNode;
-#pragma pack(pop)
-
-// The decoder's state over its work buffer: the 12 KB string table, the
-// code buffer (32 KB), the byte stack (32 KB), the 64 KB input buffer and
-// the row.
-typedef struct VictorLzwDecoder {
-    unsigned char* m_row;
-    unsigned short* m_input;
-    unsigned short* m_inputPosition;
-    unsigned short* m_inputEnd;
-    unsigned char* m_stack;
-    unsigned char* m_stackEnd;
-    unsigned char* m_pixels;
-    unsigned char* m_rowPosition;
-    unsigned short* m_codePosition;
-    unsigned short* m_codes;
-    unsigned short* m_codesEnd;
-    VictorLzwString* m_strings;
-    unsigned long m_stripBytes;
-    HFILE m_file;
-    unsigned short m_rootBits;
-    unsigned short m_clear;
-    unsigned short m_end;
-    unsigned short m_first;
-    unsigned short m_initialLimit;
-    unsigned short m_next;
-    unsigned short m_previous;
-    unsigned short m_limit;
-    unsigned short m_samples;
-    short m_rowBytes;
-    unsigned short m_lastByte;
-    short m_rows;
-    short m_columns;
-    short m_rowLeft;
-    unsigned short m_codeBits;
-    short m_bitPosition;
-    short m_counter;
-} VictorLzwDecoder;
-SIZE(VictorLzwDecoder, 0x5c);
-
-// The encoder's state over its work buffer: the 20 KB code tree, the
-// output buffer (64 KB) and the row.
-typedef struct VictorLzwEncoder {
-    unsigned char* m_row;
-    unsigned char* m_output;
-    unsigned char* m_outputEnd;
-    unsigned char* m_outputPosition;
-    unsigned char* m_rowPosition;
-    unsigned char* m_pixels;
-    VictorLzwNode* m_nodes;
-    HFILE m_file;
-    unsigned short m_rootBits;
-    unsigned short m_clear;
-    unsigned short m_end;
-    unsigned short m_first;
-    unsigned short m_initialLimit;
-    unsigned short m_next;
-    unsigned short m_prefix;
-    unsigned short m_bytesPerPixel;
-    unsigned short m_bits;
-    unsigned short m_limit;
-    short m_found;
-    short m_hasChild;
-    short m_byte;
-    short m_stripRows;
-    short m_rows;
-    short m_columns;
-    short m_rowLeft;
-    short m_codeBits;
-    short m_freeBits;
-    short m_counter;
-} VictorLzwEncoder;
-SIZE(VictorLzwEncoder, 0x48);
-
-static int victorLzwDecodeStrip(imgdes* image, VictorLzwDecoder* decoder);
-static short victorLzwFlushRow(imgdes* image, VictorLzwDecoder* decoder);
-static unsigned short victorLzwFillCodes(VictorLzwDecoder* decoder);
-static void victorLzwResetDecoder(VictorLzwDecoder* decoder);
-static int victorLzwReadInput(VictorLzwDecoder* decoder);
-static void victorLzwDecodeCodes(VictorLzwDecoder* decoder);
-static int victorLzwEncodeStrip(imgdes* image, VictorLzwEncoder* encoder);
-static int victorLzwWrite(int count, VictorLzwEncoder* encoder);
-static int victorLzwPack(int bytes, VictorLzwEncoder* encoder);
-static void victorLzwPutCode(unsigned int code, VictorLzwEncoder* encoder);
-static void victorLzwClearTree(VictorLzwEncoder* encoder);
-static void victorLzwAddNode(unsigned int code, VictorLzwEncoder* encoder);
-static unsigned short victorLzwFindNode(VictorLzwEncoder* encoder);
-static short victorLzwNextByte(VictorLzwEncoder* encoder, imgdes* image);
-static void victorLzwResetEncoder(VictorLzwEncoder* encoder);
-
-// repfiles98 0x414304: decodes an LZW page strip by strip into the image;
-// -53 while LZW is locked.
-static int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
-                           unsigned int rows, int stripCount, unsigned char* pixels,
-                           imgdes* image, unsigned long* offsets,
-                           unsigned long* byteCounts, VictorTiffData* data)
+// repfiles98 0x4123c0 (exported): the colour map of a page with one
+// palette sample per pixel, at most 256 entries; returns their count.
+OD_ADDRESS(0x0073df20, 0x131)
+int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int page)
 {
-    int status = 0;
-    VictorLzwDecoder* decoder;
-    int strip;
-    if (!g_victorLzwUnlocked)
-        return -53;
-    decoder = (VictorLzwDecoder*)(calloc(sizeof(VictorLzwDecoder), 1));
-    if (!decoder)
-        return -14;
-    decoder->m_strings = (VictorLzwString*)work;
-    decoder->m_codes = (unsigned short*)(work + 0x3000);
-    decoder->m_codesEnd = (unsigned short*)(work + 0xb000);
-    decoder->m_stack = work + 0xb000;
-    decoder->m_stackEnd = work + 0x13000;
-    decoder->m_input = (unsigned short*)(work + 0x13000);
-    decoder->m_inputEnd = (unsigned short*)(work + 0x23000);
-    decoder->m_row = work + 0x23000;
-    decoder->m_samples = (unsigned short)data->m_samplesPerPixel;
-    decoder->m_rowBytes = (short)(data->m_width * decoder->m_samples);
-    decoder->m_rowLeft = decoder->m_rowBytes;
-    decoder->m_columns = (short)columns;
-    decoder->m_rows = (short)rows;
-    decoder->m_file = file;
-    decoder->m_rootBits = 8;
-    decoder->m_initialLimit = 0x200;
-    decoder->m_clear = 0x100;
-    decoder->m_end = 0x101;
-    decoder->m_first = decoder->m_clear + 2;
-    decoder->m_pixels = pixels;
-    strip = 0;
-    while (decoder->m_rows > 0 && strip < stripCount && !status) {
-        _llseek(decoder->m_file, *offsets, 0);
-        decoder->m_stripBytes = *byteCounts;
-        ++byteCounts;
-        ++offsets;
-        ++strip;
-        status = victorLzwDecodeStrip(image, decoder);
-    }
-    free(decoder);
-    return status;
-}
-
-// The next code of the code buffer, decoding more as needed.
-static unsigned short victorLzwNextCode(VictorLzwDecoder* decoder)
-{
-    if (decoder->m_codesEnd > ++decoder->m_codePosition)
-        return *decoder->m_codePosition;
-    return victorLzwFillCodes(decoder);
-}
-
-// repfiles98 0x414444: decodes one strip's codes into rows until the end
-// code or the last row; -62 on a code out of the table.
-static int victorLzwDecodeStrip(imgdes* image, VictorLzwDecoder* decoder)
-{
-    unsigned short code;
-    unsigned short first;
-    int status = 0;
-    victorLzwReadInput(decoder);
-    decoder->m_inputPosition = decoder->m_input;
-    decoder->m_codePosition = decoder->m_codesEnd;
-    decoder->m_rowPosition = decoder->m_row;
-    decoder->m_bitPosition = 16;
-    victorLzwResetDecoder(decoder);
-    for (;;) {
-        unsigned char* stack;
-        unsigned short current;
-        code = victorLzwNextCode(decoder);
-        if (decoder->m_end == code)
-            break;
-        if (decoder->m_clear == code) {
-            decoder->m_next = decoder->m_first;
-            decoder->m_previous = victorLzwNextCode(decoder);
-            first = decoder->m_previous;
-            decoder->m_lastByte = first;
-            *decoder->m_rowPosition++ = (unsigned char)first;
-            if (--decoder->m_rowLeft <= 0
-                && victorLzwFlushRow(image, decoder) == (short)0xffff)
-                break;
-            continue;
-        }
-        if (decoder->m_next < code) {
-            status = -62;
-            break;
-        }
-        stack = decoder->m_stack;
-        if (decoder->m_next == code) {
-            *stack++ = (unsigned char)first;
-            current = decoder->m_previous;
+    VictorTiffData data;
+    OFSTRUCT file;
+    int count;
+    ENTER_CRITICAL_SECTION(g_victorLock5);
+    count = victorTiffReadInfo(fname, &data, page);
+    if (!count) {
+        int mapped = data.m_photometric == 3 && data.m_samplesPerPixel == 1
+            && (int)g_victorTiffColormapSize > 0
+            && (int)g_victorTiffColormapSize <= 0x300 ? 1 : 0;
+        if (!mapped) {
+            count = 0;
         } else {
-            current = code;
-        }
-        while (decoder->m_clear <= current) {
-            if (decoder->m_stackEnd > stack)
-                *stack++ = decoder->m_strings[current].m_suffix;
-            current = decoder->m_strings[current].m_prefix;
-        }
-        first = current;
-        decoder->m_lastByte = current;
-        if (decoder->m_stackEnd > stack)
-            *stack = (unsigned char)current;
-        do {
-            *decoder->m_rowPosition++ = *stack;
-            if (--decoder->m_rowLeft <= 0
-                && victorLzwFlushRow(image, decoder) == (short)0xffff)
-                return status;
-            --stack;
-        } while (decoder->m_stack <= stack);
-        decoder->m_strings[decoder->m_next].m_suffix
-            = (unsigned char)decoder->m_lastByte;
-        decoder->m_strings[decoder->m_next].m_prefix = decoder->m_previous;
-        if (++decoder->m_next > 0x1000) {
-            status = -62;
-            break;
-        }
-        decoder->m_previous = code;
-    }
-    return status;
-}
-
-// repfiles98 0x4145ec: stores a decoded row (RGB to BGR, horizontal
-// prediction undone) and starts the next; -1 after the last row.
-static short victorLzwFlushRow(imgdes* image, VictorLzwDecoder* decoder)
-{
-    int samples = decoder->m_samples;
-    if (samples == 3)
-        victorSwapRedBlue(decoder->m_row, decoder->m_columns);
-    if (g_victorTiffPredictor == 2) {
-        unsigned char* sample = decoder->m_row + samples;
-        int count = (decoder->m_columns - 1) * samples;
-        while (count-- > 0) {
-            *sample += sample[-samples];
-            ++sample;
+            g_victorTiffBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
+            if (g_victorTiffBuffer.m_file < 0) {
+                count = -4;
+            } else {
+                unsigned short* map;
+                _llseek(g_victorTiffBuffer.m_file, g_victorTiffColormapOffset, 0);
+                map = (unsigned short*)(malloc(g_victorTiffColormapSize * 2));
+                if (map) {
+                    _lread(g_victorTiffBuffer.m_file, map, g_victorTiffColormapSize * 2);
+                    victorTiffConvertColormap(0, map, paltab);
+                    free(map);
+                }
+                _lclose(g_victorTiffBuffer.m_file);
+                count = (int)g_victorTiffColormapSize / 3;
+            }
         }
     }
-    memcpy(decoder->m_pixels, decoder->m_row, decoder->m_columns * samples);
-    decoder->m_pixels -= image->buffwidth;
-    if (--decoder->m_rows <= 0)
-        return (short)0xffff;
-    decoder->m_rowPosition = decoder->m_row;
-    decoder->m_rowLeft = decoder->m_rowBytes;
-    return 0;
-}
-
-// repfiles98 0x41468c: decodes the next block of codes and returns the
-// first.
-static unsigned short victorLzwFillCodes(VictorLzwDecoder* decoder)
-{
-    victorLzwDecodeCodes(decoder);
-    decoder->m_codePosition = decoder->m_codes;
-    return *decoder->m_codePosition;
-}
-
-// repfiles98 0x4146a4: the code size and table limit of a cleared table.
-static void victorLzwResetDecoder(VictorLzwDecoder* decoder)
-{
-    decoder->m_counter = decoder->m_first;
-    decoder->m_codeBits = decoder->m_rootBits + 1;
-    decoder->m_limit = decoder->m_initialLimit;
-}
-
-// repfiles98 0x4146c8 (assembly): reads 64 KB of input as
-// big-endian 16-bit words; returns the bytes read.
-static int victorLzwReadInput(VictorLzwDecoder* decoder)
-{
-    unsigned short* word = decoder->m_input;
-    int count = _lread(decoder->m_file, decoder->m_input, 0x10000);
-    unsigned int words;
-    for (words = (unsigned int)count >> 1; words; --words) {
-        *word = (unsigned short)((*word << 8) | (*word >> 8));
-        ++word;
-    }
+    LEAVE_CRITICAL_SECTION(g_victorLock5);
     return count;
 }
 
-// repfiles98 0x414710: splits the input into 16384 codes of the current
-// code size, widening it as the table grows and resetting it at each clear
-// code.
-static void victorLzwDecodeCodes(VictorLzwDecoder* decoder)
+// repfiles98 0x411f18: converts between the palette and a TIFF ColorMap
+// (all reds, all greens, all blues, 16 bits each). Read back, a value's
+// high byte is the colour: the low byte of an unswapped big-endian value.
+OD_ADDRESS(0x0073e060, 0x130)
+static void victorTiffConvertColormap(int toFile, unsigned short* map,
+                                      RGBQUAD* palette)
 {
-    unsigned short* input = decoder->m_inputPosition;
-    unsigned short* codes = decoder->m_codes;
-    short bitPosition = decoder->m_bitPosition;
-    unsigned short mask = (unsigned short)((1 << decoder->m_codeBits) - 1);
-    short left = 0x3fff;
-    do {
-        unsigned short code;
-        short shift = bitPosition - decoder->m_codeBits;
-        if (shift > 0) {
-            bitPosition = shift;
-            code = (unsigned short)((*input >> shift) & mask);
-        } else if (shift < 0) {
-            short need = -shift;
-            code = (unsigned short)((*input << need) & mask);
-            if (decoder->m_inputEnd <= ++input) {
-                if (!victorLzwReadInput(decoder))
-                    break;
-                input = decoder->m_input;
-            }
-            bitPosition = 16 - need;
-            code |= *input >> bitPosition;
-        } else {
-            code = (unsigned short)(*input & mask);
-            if (decoder->m_inputEnd <= ++input) {
-                if (!victorLzwReadInput(decoder))
-                    break;
-                input = decoder->m_input;
-            }
-            bitPosition = 16;
-        }
-        *codes++ = code;
-        if (decoder->m_clear == code) {
-            victorLzwResetDecoder(decoder);
-            mask = (unsigned short)((1 << decoder->m_codeBits) - 1);
-        } else if (decoder->m_limit <= ++decoder->m_counter && decoder->m_codeBits < 12) {
-            decoder->m_limit <<= 1;
-            ++decoder->m_codeBits;
-            mask = (unsigned short)((1 << decoder->m_codeBits) - 1);
-        }
-    } while (left--);
-    decoder->m_inputPosition = input;
-    decoder->m_bitPosition = bitPosition;
-}
-
-// repfiles98 0x414850: codes the image in LZW strips of `stripBytes`,
-// recording each strip's offset and the end of the last; -53 while LZW is
-// locked.
-static int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
-                           unsigned int rows, int stripBytes, unsigned char* pixels,
-                           imgdes* image, unsigned long* offsets)
-{
-    int status = 0;
-    VictorLzwEncoder* encoder;
-    int stripRows;
-    if (!g_victorLzwUnlocked)
-        return -53;
-    encoder = (VictorLzwEncoder*)(calloc(sizeof(VictorLzwEncoder), 1));
-    if (!encoder)
-        return -14;
-    encoder->m_rows = (short)rows;
-    encoder->m_columns = (short)columns;
-    encoder->m_file = file;
-    encoder->m_nodes = (VictorLzwNode*)work;
-    encoder->m_output = work + 0x5000;
-    encoder->m_outputEnd = work + 0x14ffc;
-    encoder->m_row = work + 0x15000;
-    *offsets = _llseek(encoder->m_file, 0, 1);
-    encoder->m_bytesPerPixel = image->bmh->biBitCount >> 3;
-    stripRows = stripBytes / (encoder->m_columns * encoder->m_bytesPerPixel);
-    encoder->m_rootBits = 8;
-    encoder->m_initialLimit = 0x200;
-    encoder->m_clear = 0x100;
-    encoder->m_end = 0x101;
-    encoder->m_first = encoder->m_clear + 2;
-    encoder->m_pixels = pixels;
-    ++offsets;
-    while (encoder->m_rows > 0 && !status) {
-        encoder->m_stripRows = (short)stripRows;
-        status = victorLzwEncodeStrip(image, encoder);
-        *offsets++ = _llseek(encoder->m_file, 0, 1);
+    int colors = (int)g_victorTiffColormapSize / 3;
+    int i;
+    unsigned char shift;
+    if (toFile == 1) {
+        for (i = 0; i < colors; ++i)
+            *map++ = (unsigned short)(palette[i].rgbRed << 8);
+        for (i = 0; i < colors; ++i)
+            *map++ = (unsigned short)(palette[i].rgbGreen << 8);
+        for (i = 0; i < colors; ++i)
+            *map++ = (unsigned short)(palette[i].rgbBlue << 8);
+        return;
     }
-    free(encoder);
-    return status;
+    memset(palette, 0, colors * sizeof(RGBQUAD));
+    shift = g_victorTiffMotorola < 1 ? 8 : 0;
+    for (i = 0; i < colors; ++i)
+        palette[i].rgbRed = (unsigned char)(*map++ >> shift);
+    for (i = 0; i < colors; ++i)
+        palette[i].rgbGreen = (unsigned char)(*map++ >> shift);
+    for (i = 0; i < colors; ++i)
+        palette[i].rgbBlue = (unsigned char)(*map++ >> shift);
 }
 
-// repfiles98 0x414974: codes one strip, starting with a clear code; a write
-// error (exception 0x27) ends it with -3.
-static int victorLzwEncodeStrip(imgdes* image, VictorLzwEncoder* encoder)
+// repfiles98 0x411ea0 (assembly): exchanges the first and third byte of
+// each pixel (BGR and RGB).
+OD_ADDRESS(0x0073e190, 0x1f)
+static void victorSwapRedBlue(unsigned char* pixels, int count)
 {
-    int status = 0;
-    __try {
-        unsigned short prefix;
-        int length;
-        encoder->m_rootBits = 8;
-        encoder->m_initialLimit = 0x200;
-        encoder->m_clear = 0x100;
-        encoder->m_end = encoder->m_clear + 1;
-        encoder->m_first = encoder->m_clear + 2;
-        victorLzwResetEncoder(encoder);
-        encoder->m_bits = 0;
-        encoder->m_freeBits = 16;
-        encoder->m_outputPosition = encoder->m_output;
-        encoder->m_rowLeft = encoder->m_columns * encoder->m_bytesPerPixel;
-        encoder->m_rowPosition = encoder->m_row;
-        memcpy(encoder->m_rowPosition, encoder->m_pixels, encoder->m_rowLeft);
-        encoder->m_pixels -= image->buffwidth;
-        if (encoder->m_bytesPerPixel == 3)
-            victorSwapRedBlue(encoder->m_rowPosition, encoder->m_columns);
-        victorLzwClearTree(encoder);
-        victorLzwPutCode(encoder->m_clear, encoder);
-        prefix = victorLzwNextByte(encoder, image);
-        for (;;) {
-            encoder->m_prefix = prefix;
-            encoder->m_byte = victorLzwNextByte(encoder, image);
-            if (encoder->m_byte == (short)0xffff)
-                break;
-            prefix = victorLzwFindNode(encoder);
-            if (encoder->m_found)
-                continue;
-            victorLzwAddNode(prefix, encoder);
-            victorLzwPutCode(encoder->m_prefix, encoder);
-            prefix = encoder->m_byte;
-            if (encoder->m_next > 0xffe) {
-                victorLzwPutCode(encoder->m_clear, encoder);
-                victorLzwClearTree(encoder);
-            }
-        }
-        victorLzwPutCode(encoder->m_prefix, encoder);
-        victorLzwPutCode(encoder->m_end, encoder);
-        length = victorLzwPack(encoder->m_outputPosition - encoder->m_output, encoder);
-        *encoder->m_outputPosition++ = (unsigned char)(encoder->m_bits >> 8);
-        *encoder->m_outputPosition = (unsigned char)encoder->m_bits;
-        length += (0x17 - encoder->m_freeBits) / 8;
-        victorLzwWrite(length, encoder);
-    } __except (GetExceptionCode() == 0x27) {
-        status = -3;
+    __asm {
+        mov ebx, pixels
+        mov ecx, count
+        jecxz finished
+    nextPixel:
+        mov al, [ebx]
+        xchg al, [ebx+2]
+        mov [ebx], al
+        add ebx, 3
+        loop nextPixel
     }
-    return status;
+finished:
+    ;
 }
 
-// repfiles98 0x414b54: writes the output buffer's first bytes; a short
-// write raises 0x27.
-static int victorLzwWrite(int count, VictorLzwEncoder* encoder)
+// repfiles98 0x4130d4 (assembly): unpacks `bits`-wide samples from big-endian
+// order into bytes, scaled to the byte's top bits unless the page has a
+// colour map; returns the bytes read.
+OD_ADDRESS(0x0073e1b0, 0x7d)
+static int victorTiffUnpackSamples(unsigned char* destination,
+                                   unsigned char* source, unsigned int count,
+                                   unsigned int bits, unsigned long mapped)
 {
-    int written = _lwrite(encoder->m_file, (LPCSTR)encoder->m_output, count);
-    if (written != count)
-        RaiseException(0x27, 0, 0, 0);
-    return written;
-}
-
-// repfiles98 0x414b84: packs the buffered 16-bit codes in place into a
-// big-endian bit stream of the growing code size, keeping a partial word;
-// returns the packed bytes.
-static int victorLzwPack(int bytes, VictorLzwEncoder* encoder)
-{
-    short count = (short)(bytes / 2);
-    unsigned short* input = (unsigned short*)encoder->m_output;
-    unsigned short* output = input;
-    while (count--) {
-        unsigned short code = *input++;
-        short shift = encoder->m_freeBits - encoder->m_codeBits;
-        if (shift < 0) {
-            unsigned short word;
-            shift = -shift;
-            word = (unsigned short)((code >> shift) | encoder->m_bits);
-            *output++ = (unsigned short)((word << 8) | (word >> 8));
-            encoder->m_freeBits = 16 - shift;
-            encoder->m_bits = (unsigned short)(code << encoder->m_freeBits);
-        } else if (shift > 0) {
-            encoder->m_bits |= code << shift;
-            encoder->m_freeBits -= encoder->m_codeBits;
-        } else {
-            unsigned short word = (unsigned short)(code | encoder->m_bits);
-            *output++ = (unsigned short)((word << 8) | (word >> 8));
-            encoder->m_bits = 0;
-            encoder->m_freeBits = 16;
-        }
-        if (encoder->m_clear == code) {
-            victorLzwResetEncoder(encoder);
-        } else if (encoder->m_limit <= ++encoder->m_counter) {
-            ++encoder->m_codeBits;
-            encoder->m_limit <<= 1;
-        }
+    short samples;
+    int nread;
+    unsigned char mask;
+    __asm {
+        mov ebx, bits
+        mov eax, count
+        shl ax, 3
+        xor edx, edx
+        div bx
+        mov samples, ax
+        mov cl, bl
+        mov ax, 1
+        shl ax, cl
+        dec ax
+        mov mask, al
+        xor edx, edx
+        mov edi, destination
+        mov esi, source
+        xor ebx, ebx
+    nextSample:
+        dec samples
+        jl finished
+        mov ebx, edx
+        shr ebx, 3
+        mov ax, [esi+ebx]
+        xchg al, ah
+        mov cl, 10h
+        mov ch, dl
+        and ch, 7
+        add ch, byte ptr bits
+        sub cl, ch
+        shr ax, cl
+        and al, mask
+        cmp mapped, 0
+        jne store
+        mov cl, 8
+        sub cl, byte ptr bits
+        shl al, cl
+    store:
+        mov [edi], al
+        inc edi
+        add dx, word ptr bits
+        jmp nextSample
     }
-    encoder->m_outputPosition = (unsigned char*)output;
-    return (unsigned char*)output - encoder->m_output;
-}
-
-// repfiles98 0x414cac: buffers a code, packing and writing a full buffer.
-static void victorLzwPutCode(unsigned int code, VictorLzwEncoder* encoder)
-{
-    *(unsigned short*)encoder->m_outputPosition
-        = (unsigned short)code;
-    encoder->m_outputPosition += 2;
-    if (encoder->m_outputEnd <= encoder->m_outputPosition) {
-        victorLzwWrite(victorLzwPack(encoder->m_outputPosition - encoder->m_output, encoder),
-                       encoder);
-        encoder->m_outputPosition = encoder->m_output;
+finished:
+    __asm {
+        mov eax, ebx
+        inc eax
+        mov nread, eax
     }
+    return nread;
 }
 
-// repfiles98 0x414ce4: empties the code tree.
-static void victorLzwClearTree(VictorLzwEncoder* encoder)
+// repfiles98 0x413d74 (assembly): byte-swaps 16-bit values.
+OD_ADDRESS(0x0073e230, 0x24)
+static void victorSwapShorts(void* data, int bytes)
 {
-    memset(encoder->m_nodes, 0xff, 0x5000);
-    encoder->m_next = encoder->m_first;
-}
-
-// repfiles98 0x414d04: adds the current byte behind `code` as the next code.
-static void victorLzwAddNode(unsigned int code, VictorLzwEncoder* encoder)
-{
-    if (!encoder->m_hasChild)
-        encoder->m_nodes[code].m_child = encoder->m_next;
-    else
-        encoder->m_nodes[code].m_sibling = encoder->m_next;
-    encoder->m_nodes[encoder->m_next].m_suffix = (unsigned char)encoder->m_byte;
-    ++encoder->m_next;
-}
-
-// repfiles98 0x414d4c: looks the prefix and current byte up; returns the
-// string's code when found, else the node to extend.
-static unsigned short victorLzwFindNode(VictorLzwEncoder* encoder)
-{
-    unsigned short code = encoder->m_prefix;
-    int child;
-    encoder->m_found = 0;
-    encoder->m_hasChild = 0;
-    child = encoder->m_nodes[code].m_child;
-    if (child != -1) {
-        encoder->m_hasChild = 1;
-        code = (unsigned short)child;
-        while (encoder->m_nodes[code].m_suffix != encoder->m_byte) {
-            int sibling = encoder->m_nodes[code].m_sibling;
-            if (sibling == -1)
-                return code;
-            code = (unsigned short)sibling;
-        }
-        encoder->m_found = 1;
+    __asm {
+        mov ecx, bytes
+        shr cx, 1
+        mov ebx, data
+    nextShort:
+        dec cx
+        jl finished
+        mov ax, [ebx]
+        xchg ah, al
+        mov [ebx], ax
+        inc ebx
+        inc ebx
+        jmp nextShort
     }
-    return code;
+finished:
+    ;
 }
 
-// repfiles98 0x414db4: the next byte of the strip, loading rows (BGR to
-// RGB) as needed; -1 after the strip's or the image's last row.
-static short victorLzwNextByte(VictorLzwEncoder* encoder, imgdes* image)
+// repfiles98 0x413d94 (assembly): byte-swaps 32-bit values.
+OD_ADDRESS(0x0073e260, 0x30)
+static void victorSwapLongs(void* data, int bytes)
 {
-    if (encoder->m_rowLeft-- <= 0) {
-        if (--encoder->m_rows <= 0 || --encoder->m_stripRows <= 0)
-            return (short)0xffff;
-        encoder->m_rowLeft = encoder->m_columns * encoder->m_bytesPerPixel;
-        encoder->m_rowPosition = encoder->m_row;
-        memcpy(encoder->m_rowPosition, encoder->m_pixels, encoder->m_rowLeft);
-        encoder->m_pixels -= image->buffwidth;
-        if (encoder->m_bytesPerPixel == 3)
-            victorSwapRedBlue(encoder->m_rowPosition, encoder->m_columns);
-        --encoder->m_rowLeft;
+    __asm {
+        mov ecx, bytes
+        shr cx, 2
+        mov ebx, data
+    nextLong:
+        dec cx
+        jl finished
+        mov ax, [ebx]
+        mov dx, [ebx+2]
+        xchg ah, al
+        xchg dh, dl
+        mov [ebx], dx
+        mov [ebx+2], ax
+        add ebx, 4
+        jmp nextLong
     }
-    return *encoder->m_rowPosition++;
+finished:
+    ;
 }
 
-// repfiles98 0x414e50: the code size and limit of a cleared tree.
-static void victorLzwResetEncoder(VictorLzwEncoder* encoder)
+// repfiles98 0x412c6c (assembly): inverts the bytes.
+OD_ADDRESS(0x0073e290, 0x1a)
+static void victorInvertBytes(unsigned char* bytes, short count)
 {
-    encoder->m_counter = encoder->m_first;
-    encoder->m_codeBits = encoder->m_rootBits + 1;
-    encoder->m_limit = encoder->m_initialLimit;
-}
-
-// repfiles98 0x414e74: allows LZW (unlockLZW, 0x409fb0, calls it).
-void victorUnlockLzw(void)
-{
-    g_victorLzwUnlocked = 1;
+    __asm {
+        mov ecx, dword ptr count
+        mov ebx, bytes
+    nextByte:
+        dec cx
+        jl finished
+        not byte ptr [ebx]
+        inc ebx
+        jmp nextByte
+    }
+finished:
+    ;
 }
