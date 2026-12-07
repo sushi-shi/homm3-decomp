@@ -4,7 +4,9 @@
 // and stay loaded; unlocking only checks the table. The tables are
 // released by a function-local TInitializer that initializeObjectSprites
 // registers for exit.
-#include "Editor/stdafx.h"
+// No stdafx.h: the map model's sources read no MFC. Retail's guard of
+// initializeObjectSprites' statics lies where $S63 puts it; MFC's headers
+// would make it $S261.
 #include "Editor/common.h"
 #include "terrain.h"
 
