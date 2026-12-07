@@ -250,37 +250,37 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // (0x5a70c) all parse each row in line, and the map editor's /O1 never even
 // considers a callee of cost 128 or more for inlining, so in Complete the
 // parse is a macro expanded into the table loop. It keeps Dreamcast's
-// arguments and statements; the pooled string copies and the Complete-only
-// defaults stay with the caller.
+// arguments and statements (the record pointer is Loki h3maped's
+// `TArtifactTraits* const traits`); the pooled string copies and the
+// Complete-only defaults stay with the caller.
 #define INITIALIZE_ARTIFACT_TRAITS(id, resource) \
     { \
         assert((id) >= 0 && (id) < kNumArtifacts); \
         assert((resource).size() >= 23); \
-        TArtifactTraits& traits = g_artifactTraitsStorage[id]; \
-        traits.m_cost = atoi((resource)[1]); \
+        TArtifactTraits* const traits = &g_artifactTraitsStorage[id]; \
+        traits->m_cost = atoi((resource)[1]); \
         std::bitset<kNumArtifactSlots + 1> allowableSlots; \
-        int column; \
-        for (column = 0; column < kNumArtifactSlots + 1; ++column) { \
+        for (int column = 0; column < kNumArtifactSlots + 1; ++column) { \
             int bit = g_artifactSlotColumnBits[column]; \
             allowableSlots[bit] = (resource)[column + 2][0] != 0 \
                 && (resource)[column + 2][0] != ' '; \
         } \
         int mask = 0; \
-        while (allowableSlots != g_artifactSlotMasks[mask]) \
+        while (!(allowableSlots == g_artifactSlotMasks[mask])) \
             ++mask; \
-        traits.m_allowableSlotMask = mask; \
-        const char* classCell = (resource)[21]; \
-        if (classCell[0] == 'R') \
-            traits.m_class = ArtifactClassRelic; \
-        else if (classCell[0] == 'J') \
-            traits.m_class = ArtifactClassMajor; \
-        else if (classCell[0] == 'N') \
-            traits.m_class = ArtifactClassMinor; \
-        else if (classCell[0] == 'T') \
-            traits.m_class = ArtifactClassTreasure; \
+        traits->m_allowableSlotMask = mask; \
+        char artifactClass = *(resource)[21]; \
+        if (artifactClass == 'R') \
+            traits->m_class = ArtifactClassRelic; \
+        else if (artifactClass == 'J') \
+            traits->m_class = ArtifactClassMajor; \
+        else if (artifactClass == 'N') \
+            traits->m_class = ArtifactClassMinor; \
+        else if (artifactClass == 'T') \
+            traits->m_class = ArtifactClassTreasure; \
         else { \
-            assert(classCell[0] == 'S'); \
-            traits.m_class = ArtifactClassSpecial; \
+            assert(artifactClass == 'S'); \
+            traits->m_class = ArtifactClassSpecial; \
         } \
     }
 
@@ -295,11 +295,14 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // bitset _Tidy (72), operator= (43) and == (75) starve at depth 2
 // (docs/vc6/inliner.md, "A row helper that no editor budget reaches");
 // __forceinline and defining it ahead of the caller were flat in h3maped.
-// The macro gives game 99.44, h3maped 95.92, h3ccmped 99.33. Its bitset is
+// The macro gives game 99.46, h3maped 97.75, h3ccmped 99.43. Its bitset is
 // declared after the cost (Complete-only local; DC kept the mask in the
 // record): declared before atoi, retail's zero store moves ahead of the
 // string copies (game 98.81, h3maped 95.35, h3ccmped 98.67). A for-loop
-// mask search and declaring mask ahead of column are flat.
+// mask search, a for(;;)/break search and declaring mask ahead of column
+// are flat. The search tests !(slots == mask), as Mac retail calls
+// bitset<19>::operator== there (a != test leaves Mac's candidate calling
+// operator!=); flat in VC6.
 //
 // The spreadsheet is held only through its TResourcePtr: retail and Mac
 // keep the pointer in the guard slot and reload it for every query.
@@ -319,8 +322,12 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // Mac 0x5a9a0 stages the bitset pointer and index before calling set,
 // preserving operator[]'s reference proxy; a direct set(bit, value) call
 // lets the game expand set. DC153/155/157/159 each subscript the row before
-// testing R/J/N/T; retail has one subscript and one byte load, which the
-// named classCell reproduces. Mac (0x5aa64/0x5aa74) and the h3maped /O1
+// testing R/J/N/T; retail has one subscript and one byte load, kept in AL
+// in all three images. The class letter in a char local gives that; a
+// pointer local (classCell) took EDI in h3maped (95.92) and Loki's
+// repeated *resource[20] tests reload it in the game (98.14). The macro's
+// for-scope column index keeps the game and h3ccmped roots at cost 1386,
+// inside the 1384..1468 inline window (the hoisted index is 1383). Mac (0x5aa64/0x5aa74) and the h3maped /O1
 // body (0x4038a7..0x4038b7) both store the four Complete-only defaults as
 // combo, target, disabled, spells, in field order; only the game's /O2
 // schedule hoists the disabled byte. Mac stores the combination's type
@@ -332,12 +339,13 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // 2026-11-29: moving the combination loop into a static helper lets the
 // row parser's reference assignment expand to retail's set() call but drops
 // find_if and the slot search out of line (90.20 -> 76.91%).
-// Residual: the slot-mask search keeps its counter in a register and the
-// equality word index in memory where h3maped does the reverse; the game
-// and h3ccmped load the spreadsheet's vtable into EAX where retail uses EDX
-// (one rotation step), and the game zeroes the assembled cost from ESI
-// where retail stores an immediate; the editors' data labels for the
-// traits tables are not yet claimed.
+// Residual: the game and h3ccmped load the spreadsheet's vtable into EAX
+// where retail uses EDX (one rotation step; compile-m shows no state
+// variant), the game and h3maped zero the assembled cost from the
+// iterator's zero register where retail stores an immediate (constructing
+// the iterators first: game 97.94), and h3maped's slot-class test indexes
+// [esi+ecx] where retail has [ecx+esi]. Moving ++row after the defaults is
+// flat.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
 VA_AT(h3maped, 0x004036a8, 0x457)
