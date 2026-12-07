@@ -25,6 +25,7 @@ Wine remains the verdict. Do not use leaked compiler source as evidence.
 | Anonymous-namespace names and compile times | [Anonymous namespaces](anonymous-namespace-names.md) |
 | Order of RTTI groups and per-class function batches; fixed compile spellings | [Emission order](emission-order.md) |
 | Compiler generation comparison | [RTM generation](rtm-generation.md) |
+| Which compiler state reproduces retail (handles, phase, inline budget, scratch rotation, coloring order and priority, C1XX heap) | [State oracle](state-oracle.md) |
 | Compiler instrumentation | [Shim](shim.md), [state unrelated edits disturb](unstable-state.md), [decision forcing](decision-forcing.md), [context variants](context-variants.md) |
 | Known compiler behavior | [Behavior catalog](behavior-catalog.md) |
 | Image-wide mechanism sweeps and profile controls | [Pattern sweeps](pattern-sweeps.md) |

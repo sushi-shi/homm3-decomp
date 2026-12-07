@@ -1,0 +1,7 @@
+; homm3.vc6.shim/c1xx_heap.def - export table for the diagnostic C1XX-slot
+; shim (c1xx_heap.c). CL loads C1XX.DLL and GetProcAddress's these two
+; decorated names, as it does for C2 (passthru.def).
+LIBRARY C1XX
+EXPORTS
+    _InvokeCompilerPass@12
+    _AbortCompilerPass@4

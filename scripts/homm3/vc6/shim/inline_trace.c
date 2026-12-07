@@ -326,6 +326,194 @@ static void __declspec(naked) prioLiveHook(void)
     }
 }
 
+/* Priority override (state-oracle.md): the allocation driver calls the
+ * per-class priority pass 0x22463 at 0x2d4c7 and builds the descending
+ * coloring list from the symbol hash afterwards (0x2450d at 0x2d504, insert
+ * 0x2371a). HOMM3_VC6_PRIO_ADD="handlehex:delta,..." adds a signed delta to
+ * the priority (+0x0c) of the selected root's back-end symbol with that
+ * handle (+0x1c) right after each pass that recomputed it, as a source with
+ * that much more (or less) weight for the value would. C2 then orders and
+ * colors every group itself. Logged as "prioadd root= handle= before= after=".
+ * Diagnostic only. */
+#define PRIO_ADD_MAX 32
+static struct { unsigned long handle; long delta; long applied; int set; } g_prioAdd[PRIO_ADD_MAX];
+static unsigned g_prioAddCount;
+static unsigned long g_prioAddRoot;
+static void *g_prioAddReturn;
+static unsigned long g_prioAddSlot;
+
+static void loadPrioAdd(void)
+{
+    static char text[1024];
+    DWORD n = GetEnvironmentVariableA("HOMM3_VC6_PRIO_ADD", text, sizeof text);
+    unsigned long handle = 0, i;
+    long value = 0, sign = 1;
+    int seenColon = 0;
+    if (!n || n >= sizeof text) return;
+    for (i = 0; i <= n; ++i) {
+        char c = i < n ? text[i] : ',';
+        if (c == ':') { seenColon = 1; continue; }
+        if (c == ',' || c == ' ') {
+            if (seenColon && handle && g_prioAddCount < PRIO_ADD_MAX) {
+                g_prioAdd[g_prioAddCount].handle = handle;
+                g_prioAdd[g_prioAddCount].delta = sign * value;
+                ++g_prioAddCount;
+            }
+            handle = 0; value = 0; sign = 1; seenColon = 0;
+            continue;
+        }
+        if (!seenColon) {
+            unsigned long d = (c >= '0' && c <= '9') ? (unsigned long)(c - '0')
+                : (c >= 'a' && c <= 'f') ? (unsigned long)(c - 'a' + 10)
+                : (c >= 'A' && c <= 'F') ? (unsigned long)(c - 'A' + 10) : 99;
+            if (d != 99) handle = handle * 16 + d;
+        } else if (c == '-') {
+            sign = -1;
+        } else if (c >= '0' && c <= '9') {
+            value = value * 10 + (c - '0');
+        }
+    }
+}
+
+static void __cdecl prioAdjust(void)
+{
+    unsigned i;
+    unsigned char **buckets;
+    DWORD lastError;
+    if (!g_selected || !g_prioAddCount) return;
+    lastError = GetLastError();
+    if (g_prioAddRoot != g_root) {
+        g_prioAddRoot = g_root;
+        for (i = 0; i < g_prioAddCount; ++i) g_prioAdd[i].set = 0;
+    }
+    buckets = (unsigned char **)((char *)g_real + 0x9d88c);
+    for (i = 0; i < g_prioAddCount; ++i) {
+        unsigned char *sym = buckets[g_prioAdd[i].handle & 0x3ff];
+        unsigned depth = 0;
+        while (sym && depth++ < 4096 && *(unsigned long *)(sym + 0x1c) != g_prioAdd[i].handle)
+            sym = *(unsigned char **)(sym + 0x2c);
+        if (!sym || depth >= 4096) continue;
+        /* a pass that did not recompute this symbol leaves our value */
+        if (g_prioAdd[i].set && *(long *)(sym + 0x0c) == g_prioAdd[i].applied) continue;
+        {
+            long before = *(long *)(sym + 0x0c);
+            HANDLE h;
+            *(long *)(sym + 0x0c) = before + g_prioAdd[i].delta;
+            g_prioAdd[i].applied = before + g_prioAdd[i].delta;
+            g_prioAdd[i].set = 1;
+            h = logOpen();
+            if (h != INVALID_HANDLE_VALUE) {
+                writeString(h, "prioadd root="); writeHex(h, g_root);
+                writeString(h, " handle="); writeHex(h, g_prioAdd[i].handle);
+                writeString(h, " before="); writeSignedDecimal(h, before);
+                writeString(h, " after="); writeSignedDecimal(h, g_prioAdd[i].applied);
+                writeString(h, "\n"); CloseHandle(h);
+            }
+        }
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) prioAddHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        call prioAdjust
+        popad
+        popfd
+        mov eax, dword ptr [g_prioAddSlot]
+        mov eax, dword ptr [eax + ebp]
+        jmp dword ptr [g_prioAddReturn]
+    }
+}
+
+/* Volatile-register rotation (regalloc.md section 3a). The scratch selector
+ * 0x33273 takes its rotating path at 0x332d5, where it loads the cursor
+ * 0x9d710: a pointer into the preference table 0xadff4 whose first three
+ * entries are EAX, ECX, EDX. Each rotating request of the selected root is
+ * logged "rotate root= n= cursor= key= busy=" (cursor = table index 0..2
+ * before the request, key = pseudo+0x1c, busy = bit r set when binding[r]
+ * of EAX/ECX/EDX is occupied). HOMM3_VC6_ROTATE="n:d,..." advances the
+ * cursor by d steps (mod 3) just before request n reads it, as d more (or
+ * 3 - d fewer) rotating requests ahead of it would. C2 then decides every
+ * later request itself. Diagnostic only (state-oracle.md). */
+static void *g_rotateReturn;
+static unsigned long *g_cursorSlot;
+static unsigned long g_rotateIndex;
+static unsigned char g_rotateShift[2048];
+static int g_rotateActive;
+
+static void loadRotate(void)
+{
+    static char text[4096];
+    DWORD n = GetEnvironmentVariableA("HOMM3_VC6_ROTATE", text, sizeof text);
+    unsigned long k = 0, d = 0, i;
+    int seenColon = 0;
+    if (!n || n >= sizeof text) return;
+    for (i = 0; i <= n; ++i) {
+        char c = i < n ? text[i] : ',';
+        if (c >= '0' && c <= '9') {
+            if (seenColon) d = d * 10 + (unsigned long)(c - '0');
+            else k = k * 10 + (unsigned long)(c - '0');
+        } else if (c == ':') {
+            seenColon = 1;
+        } else if (c == ',' || c == ' ') {
+            if (seenColon && k && k < sizeof g_rotateShift && d % 3) {
+                g_rotateShift[k] = (unsigned char)(d % 3);
+                g_rotateActive = 1;
+            }
+            k = d = 0; seenColon = 0;
+        }
+    }
+}
+
+static void __cdecl rotateRequest(unsigned char *pseudo)
+{
+    unsigned long table, index, shift = 0, busy = 0, r;
+    unsigned char **bindings;
+    HANDLE h;
+    DWORD lastError;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    ++g_rotateIndex;
+    table = (unsigned long)g_real + 0xadff4;
+    index = (*g_cursorSlot - table) / 4;
+    if (g_rotateActive && g_rotateIndex < sizeof g_rotateShift && index < 3) {
+        shift = g_rotateShift[g_rotateIndex];
+        if (shift) *g_cursorSlot = table + ((index + shift) % 3) * 4;
+    }
+    bindings = (unsigned char **)((char *)g_real + 0x9d6ec);
+    for (r = 1; r <= 3; ++r) if (bindings[r]) busy |= 1ul << r;
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "rotate root="); writeHex(h, g_root);
+        writeString(h, " n="); writeDecimal(h, g_rotateIndex);
+        writeString(h, " cursor="); writeDecimal(h, index);
+        if (shift) { writeString(h, " shift="); writeDecimal(h, shift); }
+        writeString(h, " key="); writeHex(h, *(unsigned long *)(pseudo + 0x1c));
+        writeString(h, " busy="); writeHex(h, busy);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) rotateHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push edi
+        call rotateRequest
+        add esp, 4
+        popad
+        popfd
+        mov esi, dword ptr [g_cursorSlot]
+        mov esi, dword ptr [esi]
+        jmp dword ptr [g_rotateReturn]
+    }
+}
+
 /* Carried-over back-end state at the start of the selected function
  * (context-variants.md). HOMM3_VC6_SNAPSHOT names a file that receives, on
  * the first selected root only, raw copies of C2's writable image sections
@@ -472,6 +660,7 @@ static void __cdecl traceMain(unsigned long *body)
     g_root = (unsigned long)sym;
     g_selected = contains(*(const char **)(sym+0x18), g_filter);
     g_colorIndex = 0;
+    g_rotateIndex = 0;
     g_mergeIndex = 0;
     g_vetoPairCount = 0;
     if (!g_selected) return;
@@ -1470,6 +1659,20 @@ static int installInlineTrace(void)
         }
     }
     loadMergeVeto();
+    loadRotate();
+    loadPrioAdd();
+    if (g_prioAddCount) {
+        static const unsigned char prioAddBytes[] = {0x8b,0x85,0x58,0xd8,0x79,0x10};
+        g_prioAddSlot = (unsigned long)g_real + 0x9d858;
+        g_prioAddReturn = (char *)g_real + 0x2d4d2;
+        if (!patchHook(0x2d4cc, prioAddHook, prioAddBytes, sizeof prioAddBytes)) return 0;
+    }
+    {
+        static const unsigned char rotateBytes[] = {0x8b,0x35,0x10,0xd7,0x79,0x10};
+        g_cursorSlot = (unsigned long *)((char *)g_real + 0x9d710);
+        g_rotateReturn = (char *)g_real + 0x332db;
+        if (!patchHook(0x332d5, rotateHook, rotateBytes, sizeof rotateBytes)) return 0;
+    }
     loadHashShift();
     if (!loadHandleShift()) return 0;
     if (!loadPhaseState()) return 0;

@@ -38,6 +38,9 @@ Subcommands
         Add 5-10 unused headers once per TU, score every function in TUs with
         MAX < HIST rows or rows a scored `compile-m --score` prediction shows
         a better state for, reproduce gains, and optionally bank MAX.
+  states SELECTOR | UNIT --fn SELECTOR [--knob ...] [--with NAME=VALUE]
+        The compiler state oracle: score the function under patched C1XX/C2
+        states and name the states that reproduce retail (state-oracle.md).
   check [--argv|--il|--inline|--reg|--locator|--all]
         The gates (each ships a negative control).
 
@@ -282,6 +285,32 @@ def _build_parser() -> argparse.ArgumentParser:
                      help="reuse scored compile-m.json files and append to scan.jsonl")
     psc.add_argument("--offset-units", help="JSON object whose keys are the units a handle "
                      "census found offset-sensitive; other units skip the offset axis")
+    pso = ss.add_parser("states", help="compiler state oracle: score one function under "
+                        "patched C1XX/C2 states (handles, phase, inline budget, scratch "
+                        "rotation, coloring, C1XX heap) and name the states that give retail")
+    pso.add_argument("target", help="function selector, or a unit with --fn "
+                     "(a unit alone with --knob heap)")
+    pso.add_argument("--fn", help="function selector inside TARGET's unit")
+    pso.add_argument("--image", help="image key (same as the global homm3 --image)")
+    pso.add_argument("--knob", help="comma list of handles,phase,inline,rotate,color,"
+                     "priority,heap (default all but heap)")
+    pso.add_argument("--with", dest="with_", action="append", metavar="NAME=VALUE",
+                     help="fix a state for every probe: cb=N, handles=[H0HEX:]K, phase=P, "
+                     "rotate=N:D[,..], reg=K:R[,..], prio=HANDLEHEX:DELTA[,..] (repeatable)")
+    pso.add_argument("--jobs", type=int, default=6)
+    pso.add_argument("--offsets", type=int, default=64, help="handle shifts 0..N-1")
+    pso.add_argument("--positions", type=int, default=4,
+                     help="positional handle sweeps before the first N later clusters")
+    pso.add_argument("--cb-range", metavar="LO:HI[:STEP]",
+                     help="also run real C2 at these root costs")
+    pso.add_argument("--rotate-range", metavar="LO:HI", help="scratch requests to probe")
+    pso.add_argument("--heap-range", metavar="LO:HI[:STEP]",
+                     help="heap pads in bytes (default 0:16384:256)")
+    pso.add_argument("--prio-sweep", metavar="HANDLEHEX:LO:HI",
+                     help="priority: also sweep this group's priority delta")
+    pso.add_argument("--watch", action="append", metavar="TEXT",
+                     help="heap: report the object positions of functions containing TEXT")
+    pso.add_argument("--json", action="store_true")
     pim = ss.add_parser("impact", help="predict which functions a source edit moves and "
                         "through which state (phase, callee order, handle offset)")
     pim.add_argument("unit")
@@ -418,6 +447,7 @@ _TOOLS = {
     "phase-census": ("unstable_state", "run_phase_census"),
     "state-scan": ("unstable_state", "run_scan"),
     "impact": ("state_impact", "run"),
+    "states": ("states", "run"),
     "variants": ("context_variants", "run"),
     "variants-all": ("context_variants", "run_all"),
     "merge-reach": ("inline_force", "run_merge_reach"),

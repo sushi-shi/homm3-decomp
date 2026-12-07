@@ -1,0 +1,151 @@
+# The compiler state oracle
+
+`homm3 vc6 states` answers one question for one function: is there a
+compiler state, reachable only indirectly from the source, in which VC6
+emits retail's bytes, and what would the source have to do to reach it?
+It replaces searching by editing shared headers and includes: the compiler
+is patched to sit in each state, the function is scored in each, and only
+then is a natural source change looked for.
+
+```sh
+homm3 vc6 states 0x004eb730                          # game: initialize_game_data
+homm3 --image h3ccmped vc6 states GameMapHeader --fn 0x00422b70
+homm3 --image h3ccmped vc6 states GameMapHeader --fn 0x00422b70 \
+    --knob rotate,color,priority --with cb=1418     # knobs compose
+homm3 --image h3ccmped vc6 states 0x00408dd0 --knob color,priority --prio-sweep 17:-4:8
+homm3 --image h3ccmped vc6 states MemoryDC --knob heap --watch CGdiObject
+```
+
+The report lists, per knob, the score (the build's objdiff percentage,
+`unstable_state.score_object`) of every state probed, the windows that give
+100%, and a `[reach]` line. Every report is kept as
+`build/vc6/states/<unit>/<hash>/states.json` (`--json` prints it).
+
+**Patched output is diagnostic only.** No object a knob produced is scored
+into the ledger, banked or committed. A state names what the compiler
+needs; the source change that reaches it has to be natural and carry
+structural evidence (native declarations, owner headers, retail objects and
+paths). Padding, a header split, a moved declaration or a reshuffled file
+made only to reach the state is not recovered source; say so when it is
+the only route.
+
+## How it runs
+
+The unit's front end runs once (`/d1il`, as `compile-m` and `force` do);
+every C2 knob replays that frozen IL through the inline-trace shim
+(`shim/inline_trace.c`, [shim](shim.md)) with one input set, in parallel
+slots (`--jobs`). The plain replay is scored first, and the shim with no
+knob set must give the same function bytes (inertness gate); every replay
+must log the function's `main` line, so a probe that ran on the hook-free
+shim fails instead of reporting a flat sweep. Scores are cached per
+distinct assembly. `--with NAME=VALUE` fixes a state under every probe:
+`cb=N`, `handles=[H0HEX:]K`, `phase=P`, `rotate=N:D,...`, `reg=K:R,...`,
+`prio=HANDLEHEX:DELTA,...`.
+
+## Knobs
+
+| knob | what is set | shim input | what it asks of the source |
+|---|---|---|---|
+| `handles` | IL handle shift k = 0..63, uniform (`1:k`, a top-of-unit insert) and positional (`h0:k`: k more handles before the first handle of each later cluster of the function's relevant data handles) | `HOMM3_VC6_HANDLE_SHIFT`, gl high-water +k | "+a..+b handles (mod 64) before X" ([handle period](handle-period.md)) |
+| `phase` | the leftover phase flag 0/1 | `HOMM3_VC6_PHASE` | the previous function compiled ([phase flag](phase-flag.md)) |
+| `inline` | the traced budget replay's root-cost windows and the solver's one/two-edit fits (free sites at a position), then real C2 at the window edges and middle | `HOMM3_VC6_CB_SET="*root*=N"` | "root cost lo..hi" or "k free sites after X" ([inline solver](inline-solver.md)) |
+| `rotate` | before scratch request n, the EAX/ECX/EDX cursor advanced 1 or 2 steps | `HOMM3_VC6_ROTATE="n:d"` (new hook at C2 `0x332d5`) | "one more / one fewer rotating request before request n" ([regalloc](regalloc.md) 3a) |
+| `color` | each global coloring decision forced to its next eligible register, then the improving ones together | `HOMM3_VC6_REG_FORCE` ([color-trace](regalloc.md#tracing-it-homm3-vc6-color-trace-2026-12-07)) | which group must be colored before which |
+| `priority` | the priority of a coloring group raised or lowered by what an improving alternative needs; C2 then orders and colors itself | `HOMM3_VC6_PRIO_ADD="handle:delta"` (new hook after the priority pass, C2 `0x2d4cc`) | "group hN needs priority >= P" ([regalloc](regalloc.md) 3b, `color-trace --priority` for the block terms) |
+| `heap` | N bytes at the start of C1XX heap 0 (`0x104e77f0`), N over the 16 KB hash cycle | `HOMM3_C1XX_HEAP_PAD` (diagnostic C1XX shim `shim/c1xx_heap.c`) | "N bytes of front-end allocation before class Y" ([emission order](emission-order.md)) |
+
+Shim hooks added for the oracle:
+
+* **Scratch rotation** (`0x332d5`, the rotating path of the selector
+  `0x33273`): logs every rotating request of the selected function as
+  `rotate n= cursor= key= busy=` and, with `HOMM3_VC6_ROTATE`, moves the
+  cursor `0x9d710` d table entries on before request n reads it. This is
+  the local choice color-trace does not log (an inlined getter's result
+  not advancing the cursor, regalloc.md 3a-1, is d = 2 from that request).
+* **Priority override** (`0x2d4cc`, right after the per-class priority pass
+  `0x22463` and before the coloring list is built at `0x2d504`): adds a
+  delta to the back-end symbol with the given handle (`+0x1c`, found in the
+  `0x9d88c` hash) after each pass that recomputed it.
+* **C1XX heap pad**: the heap reset `0x1044efc6` sets current = limit =
+  base; the shim's copy adds N to heap 0's current. Every heap-0 object
+  then stands N bytes higher. A `/Yu` unit is compiled behind its `/Yc`
+  creator under the same pad. The overlay is `build/vc6/toolchain-c1xx`
+  (built by `shim/build.py:build_c1xx_overlay`); compiles go through the
+  build's wrapper with retail's spellings. Retail's order is the unit's
+  largest run in `config/retail/<image>/placements.tsv`.
+
+## Validation
+
+| case | oracle | check |
+|---|---|---|
+| game `initialize_game_data` (96.06 at this tree) | exact at +33..+45 handles before the top of the unit (and before `town::included_buildings`); +33..+36 / +47..+49 before `gTownEligibleBuildMask` | real recompiles with an enum of k-1 enumerators on top: 32 -> 97.04, 33/40/45 -> 100, 46 -> 96.06 |
+| h3ccmped `TCampaign::_TImpl::importText` (99.99; MAX 100) | 2 assemblies over the handle shifts; the retail-code class at k in -8..+26, +30..+37, +44..+46 (top of unit), so the current state is inside it, as lane CC3's earlier +11..+24 / +41..+44 window was for its tree; no other knob moves it | the only difference left is the EH frame's handler push (`push 0x0` against retail's `push 0xb`, a relocation of the handler thunk), not compiler state |
+| h3ccmped `TGameMapHeader(TRawIStream&, int)` (91.03) | traced replay: retail's call counts at root cost 1415..1422 (now; CC1 measured 1395..1414 on its tree); real C2 at those costs gives 94.76, and the real sweep finds the best cost 1396..1398 at 96.86, CC1's figure for five empty inline calls | the replay's call-count windows and the best real cost differ; the real sweep is part of the knob |
+| h3ccmped `TScenario::_TImpl::setMap` (96.90) | priority of `h17` (the zero / `pBonusOptions` group) +1, +2: 96.90; +3..+12 (priority 84..93): 99.14; forcing groups 6, 7 to EDI instead: 97.62 | CC2's decoded target (priority >= 84 over `h1c` 83 and `h1d` 81/tie b9) reproduced exactly by C2 itself reordering |
+| h3maped `Hero` (positive heap control) | 11 function orders over 16 heap pads, 450 movable pairs | emission-order.md measured 36 orders over 40 path offsets |
+| h3ccmped `DIBSection` | one order at every heap pad | closed by source (da8fbb34e: the copy constructor defined first), as the oracle says it must be |
+
+## Findings
+
+**setMap** (h3ccmped `0x408dd0`, 96.90). Handles (8 relevant, 1 assembly),
+phase and inline (already retail's calls) are inert. Coloring order is the
+state: the priority of `h17` (zero / `pBonusOptions`) raised by 3..12 gives
+99.14 with C2 choosing everything else; +1/+2 change nothing. On top of
+that no rotation, coloring or priority probe passes 99.19. What is left is
+not compiler state: one sub-object address (retail `add ecx, 0xc` and then
+`[ecx + 4]` / `[ecx + 8*esi]`, ours `[eax + 0x10]` and `lea [eax + 8*esi +
+4]`, instructions 172..220) and the EH handler push. The natural change
+CC2 derived (one more value referenced by the group in b13 or b18, +4 each,
+or a reference in b19 that leaves no instruction) is the one to look for;
+the residue suggests the original held a pointer to the sub-object at
++0xc where we index from its owner.
+
+**TGameMapHeader(TRawIStream&, int)** (h3ccmped `0x422b70`, 91.03). No
+data symbol is addressed (handles inert), phase inert. Inline: retail's
+call counts at root cost 1415..1422 by the replay, but real C2 does best at
+1396..1398 (96.86; 1380..1394 95.38, 1400..1414 93.28, 1415..1422 94.76),
+78 tuples below the current 1475 or the solver's free-site equivalents
+(three after the custom-hero name's destructor at 1477..1484). From cost
+1397: one fewer rotating scratch request before request 69, the code after
+the `version >= 13` test (`+0x4eb`), gives 98.01 (CC1's "version-13 reads
+one scratch step ahead"); then forcing coloring decision 9 to EDI 99.34.
+Raising that group's priority over decision 8 (equal 192) changes nothing,
+so that last step is a register cost, not order. Natural source: the
+77-tuple root cost is the known open problem (CC1's notes beside the
+function); the rotation step means one value fewer taking a rotating
+scratch request before the version-13 block (an inline return value, which
+takes EAX without advancing the cursor, regalloc.md 3a-1, is the usual
+cause).
+
+**Emission rows.** With retail's spellings and frozen clock, `MemoryDC`,
+`Campaign` and `DIBSection` each have one function order at every heap pad
+(0..16 KB): none of their open placements is an address-ordered batch.
+* `MemoryDC`: retail emits `CGdiObject::CGdiObject()` in the closing batch
+  next to `~TGDIObjectSelector<CBitmap>` (0x293e0); ours emits it right
+  behind `drawTransparentBitmap(CDC*, CBitmap*, int, int, DWORD)`, its
+  first out-of-line user. In retail no source function needed it out of
+  line before the end, only the template instance's members, which wait
+  for the closing batch (emission-order.md).
+* `Campaign`: retail emits `TGameMapHeader::TPlayerSlot::~TPlayerSlot()`
+  behind `TScenario::_TImpl::removeMap` and `~map<int, string>`; ours
+  behind `TCampaignScenarioMap`'s stream constructor. The first source
+  function needing the out-of-line destructor differs.
+* `DIBSection`: one order, retail's, since the copy constructor was defined
+  first (da8fbb34e).
+The `Hero` control (h3maped) shows the knob does move batches: 11 orders
+over 16 pads.
+
+None of these states is a source edit. Each "natural change" above still
+needs structural evidence; where only a split header, padding or a moved
+declaration would reach a state, it is not recovered source.
+
+## Cost
+
+A C2 replay of a mid-size unit takes seconds; `GameMapHeader` with all C2
+knobs (about 460 replays) ran in under six minutes at `--jobs 8`. One
+states run per worktree at a time: the shim overlay's C2.DLL is one file,
+and another shim user (color-trace, predict-inline --trace) swaps it; the
+command takes a lock on the overlay and every replay checks the trace shim
+saw the function. The heap
+knob compiles the unit (and its `.pch` creator) once per pad: 64 pads of
+`MemoryDC` in under a minute.

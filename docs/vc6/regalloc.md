@@ -269,6 +269,12 @@ that also steals `mov esi,[esi]` at that target makes the traversal loop
 without advancing on its skip path. The seven-byte hook leaves that target
 intact and passes the object-identity check.
 
+`homm3 vc6 states SEL --knob rotate` logs every rotating request of one
+function and replays it with the cursor moved one step before request n
+(`HOMM3_VC6_ROTATE`, hook at `0x332d5`; [state oracle](state-oracle.md)), so a
+one-step rotation residual is located by request number before any source
+probe.
+
 ### 3a-1. An inlined getter's result does not advance the rotation (2026-11-29)
 
 **Symptom.** From one instruction onward, every scratch register is one

@@ -218,6 +218,59 @@ def compile_shim(negative: bool = False, *, inlineTrace: bool = False,
     return exports
 
 
+C1XX_OVERLAY_MSVC = _common.REPO / "build/vc6/toolchain-c1xx/msvc"
+
+
+def build_c1xx_overlay() -> Path:
+    """A second copy-overlay whose C1XX.DLL is the diagnostic heap shim
+    (c1xx_heap.c) forwarding to C1XX_real.dll; C2 stays the pinned one.
+    Rebuilt when the shim source is newer than the installed DLL."""
+    _toolchain.resolve("C1XX.DLL")          # hash-gate the pressing first
+    real_msvc = cc_wrap.msvc_dir()
+    bin_dir = C1XX_OVERLAY_MSVC / "bin"
+    if not bin_dir.is_dir():
+        C1XX_OVERLAY_MSVC.mkdir(parents=True, exist_ok=True)
+        for entry in sorted(real_msvc.iterdir()):
+            dst = C1XX_OVERLAY_MSVC / entry.name
+            if entry.name.lower() != "bin" and not (dst.exists() or dst.is_symlink()):
+                dst.symlink_to(entry.resolve())
+        bin_dir.mkdir()
+        for f in sorted((real_msvc / "bin").iterdir()):
+            if f.is_file():
+                shutil.copy2(f, bin_dir / f.name)
+        cc_wrap.find_ci(bin_dir, "c1xx.dll").rename(bin_dir / "C1XX_real.dll")
+    want_sha, want_size = _toolchain.PINNED["C1XX.DLL"]
+    real_copy = bin_dir / "C1XX_real.dll"
+    if (real_copy.stat().st_size != want_size
+            or hashlib.sha256(real_copy.read_bytes()).hexdigest() != want_sha):
+        _common.die(f"{real_copy}: not the pinned C1XX pressing; delete "
+                    f"{C1XX_OVERLAY_MSVC} and rerun")
+    shim, source = bin_dir / "C1XX.DLL", SHIM_DIR / "c1xx_heap.c"
+    if shim.is_file() and shim.stat().st_mtime >= source.stat().st_mtime:
+        return C1XX_OVERLAY_MSVC
+    _ensure_wine_env()
+    work = C1XX_OVERLAY_MSVC.parent / "shim-build"
+    work.mkdir(parents=True, exist_ok=True)
+    w = cc_wrap.winepath_w
+    obj, dll = work / "c1xx_heap.obj", work / "C1XX.DLL"
+    for p in (obj, dll):
+        p.unlink(missing_ok=True)
+    proc = _wine(_toolchain.resolve("CL.EXE"),
+                 ["/c", "/nologo", "/W3", "/O1", f"/Fo{w(obj)}", w(source)], work,
+                 {"INCLUDE": w(real_msvc / "include")})
+    if not obj.is_file():
+        _common.die(f"C1XX shim compile failed:\n{_tail(proc)}")
+    k32 = cc_wrap.find_ci(real_msvc / "lib", "kernel32.lib")
+    proc = _wine(_toolchain.resolve("LINK.EXE"),
+                 ["/nologo", "/DLL", "/NOENTRY", "/BASE:0x20000000",
+                  f"/DEF:{w(SHIM_DIR / 'c1xx_heap.def')}", f"/OUT:{w(dll)}", w(obj), w(k32)],
+                 work)
+    if not dll.is_file() or dll_exports(dll) != EXPECTED_EXPORTS:
+        _common.die(f"C1XX shim link failed:\n{_tail(proc)}")
+    shutil.copy2(dll, shim)
+    return C1XX_OVERLAY_MSVC
+
+
 def ensure_overlay() -> None:
     if not (OVERLAY_MSVC / "bin" / "C2_real.dll").is_file():
         build_overlay()
