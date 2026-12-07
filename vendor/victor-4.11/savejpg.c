@@ -571,6 +571,25 @@ static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
     return status;
 }
 
+// repfiles98 0x40d060: skips to the next restart marker and resets the
+// predictors.
+static void victorJpegRestart(VictorJpegData* data)
+{
+    unsigned int marker;
+    int i;
+    g_victorJpegBitCount &= 0xf8;
+    do {
+        while (victorJpegGetBits(8) != 0xff) {
+        }
+        do {
+            marker = victorJpegGetBits(8);
+        } while (marker == 0xff);
+    } while (!marker);
+    for (i = 0; i < data->m_components; ++i)
+        g_victorJpegComponents[i].m_predictor = 0;
+    g_victorJpegRestartsLeft = g_victorJpegRestartInterval;
+}
+
 // repfiles98 0x40cac8: copies each block's pixels into its plane,
 // replicated by the component's subsampling.
 OD_ADDRESS(0x00736dc0, 0x169)
@@ -673,28 +692,6 @@ static unsigned int victorJpegGetBits(int count)
     } while (g_victorJpegBitCount <= 24);
     g_victorJpegBitCount -= count;
     return (g_victorJpegBitBuffer >> g_victorJpegBitCount) & ((1 << count) - 1);
-}
-
-// repfiles98 0x40d214: refills the buffer from the current position,
-// keeping 32 bytes in reserve; raises on a read error or at the end.
-static void victorJpegFillBuffer(void)
-{
-    g_victorJpegSeek(g_victorJpegFile, g_victorJpegPosition - g_victorJpegBytesRead, 1);
-    g_victorJpegBytesRead = g_victorJpegRead(g_victorJpegFile, g_victorJpegBuffer, 0x10000);
-    if (g_victorJpegBytesRead == (unsigned int)(-1))
-        RaiseException(0xe0000074, 0, 0, 0);
-    if (!g_victorJpegBytesRead) {
-        ++g_victorJpegEmptyReads;
-        if (g_victorJpegEmptyReads >= 4)
-            RaiseException(0xe0000071, 0, 0, 0);
-    }
-    if ((int)(g_victorJpegBytesRead - 32) > 0) {
-        g_victorJpegEnd = g_victorJpegBytesRead - 32;
-        g_victorJpegPosition = 0;
-        return;
-    }
-    g_victorJpegEnd = g_victorJpegBytesRead;
-    g_victorJpegPosition = 0;
 }
 
 // repfiles98 0x40be60: accepts baseline and extended sequential frames of
@@ -1894,24 +1891,26 @@ static void victorJpegFetchPalette(imgdes* image, unsigned char* pixels,
     }
 }
 
-// repfiles98 0x40d060: skips to the next restart marker and resets the
-// predictors.
+// repfiles98 0x40d214: refills the buffer from the current position,
+// keeping 32 bytes in reserve; raises on a read error or at the end.
 OD_ADDRESS(0x00739750, 0x9b)
-static void victorJpegRestart(VictorJpegData* data)
+static void victorJpegFillBuffer(void)
 {
-    unsigned int marker;
-    int i;
-    g_victorJpegBitCount &= 0xf8;
-    do {
-        while (victorJpegGetBits(8) != 0xff) {
-        }
-        do {
-            marker = victorJpegGetBits(8);
-        } while (marker == 0xff);
-    } while (!marker);
-    for (i = 0; i < data->m_components; ++i)
-        g_victorJpegComponents[i].m_predictor = 0;
-    g_victorJpegRestartsLeft = g_victorJpegRestartInterval;
+    int margin;
+    g_victorJpegSeek(g_victorJpegFile, g_victorJpegPosition - g_victorJpegBytesRead, 1);
+    g_victorJpegBytesRead = g_victorJpegRead(g_victorJpegFile, g_victorJpegBuffer, 0x10000);
+    if (g_victorJpegBytesRead == (unsigned int)(-1))
+        RaiseException(0xe0000074, 0, 0, 0);
+    if (!g_victorJpegBytesRead) {
+        ++g_victorJpegEmptyReads;
+        if (g_victorJpegEmptyReads >= 4)
+            RaiseException(0xe0000071, 0, 0, 0);
+    }
+    margin = (int)(g_victorJpegBytesRead - 32);
+    g_victorJpegEnd = g_victorJpegBytesRead;
+    if (margin > 0)
+        g_victorJpegEnd = margin;
+    g_victorJpegPosition = 0;
 }
 
 // repfiles98 0x40e2cc: level shift, then the 8x8 forward DCT (two passes
