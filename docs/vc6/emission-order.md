@@ -351,8 +351,9 @@ What follows from it:
   `CDC::SelectObject` and `BitBlt` behind `setMenuItemText` either way.
 - `CampaignEditor`: `CWnd::BeginModalState` and `EndModalState` moved from
   the tail to retail's place when two class headers were read instead of
-  three declarations ([editor link](../reference/editor-link.md)). That is
-  this limit, not the classes themselves.
+  three declarations ([editor link](../reference/editor-link.md)). That
+  reads as this limit rather than as the classes themselves; it was not
+  measured again.
 - Open rows of this kind: `CampaignDoc` (`CDocument::IsModified`,
   `SetModifiedFlag`), `EditStartingBonusDlg` (`CButton`'s constructor,
   `CSpinButtonCtrl`'s deleting destructor), `ScenarioPropsCrossoverPage`
