@@ -162,6 +162,29 @@ names. This control therefore does not authorize labeling those handles as
 `guardValue` or `entranceX`. The candidate section includes alignment padding;
 the authoritative retail function remains 1456 bytes.
 
+### Back-end order after coloring, traced (2026-12-07, lane OW)
+
+`HOMM3_VC6_COVER` + `HOMM3_VC6_COVER_SEQ` (the trace shim's ordered entry
+log with each entry's return address) over `commitTreasureGroup` (rmg)
+gives the per-function order after global coloring. In the allocation driver
+(`0x2d401..`): `0x22463` priority (14 calls), `0x2450d` list, `0x245c3`
+coloring (43, one per decision), `0x24877`, then `0x32467` rewrite of the
+group operands, once. The per-function back-end driver `0x643b4` then calls,
+in order:
+
+| call site | routine | what it contains |
+|---|---|---|
+| `0x6859c`/`0x685a3` | `0x9ab4`, `0x319ef` | `0x325be` (block walk), `0x32bfb`, `0x3232d`, the local binding walk `0x323c8` (every rotating request: `0x33273` from `0x32424`, the binding store `0x3356b`, `0x1f828` from `0x3245a`), `0x32c60`, `0x32f17` |
+| `0x685c7` | `0x31ae7` | `0x1f902`, `0x32fbc`, `0x3311e` |
+| `0x685da` | `0x31e76` | `0x31ef3`: `0x32062`, `0x32170`, `0x322b9`, `0x3230c`, `0x48e7b`, `0x49336`, `0x49846` |
+| `0x685ed`/`0x6860d` | `0x335b0`, `0x335cd` | `0x34a2f`, `0x33bc5` (the `0xa47e..0xab75` cluster), `0x345a5`, `0x3460d`, `0x1f878` |
+| `0x68644` | `0x3465c` | `0x34681` ... |
+
+The loop-exit loads (state-oracle.md) are emitted somewhere in this chain;
+which routine appends them, and whether a later one (a scheduler) reorders
+them, is still open. The next step is a differential: two compiles of one
+function that differ only in those loads, compared by this sequence.
+
 ## 3. The model
 
 Implemented pure and compiler-free in `scripts/homm3/vc6/_regmodel.py`:

@@ -493,6 +493,16 @@ static void __cdecl rotateRequest(unsigned char *pseudo)
         if (shift) { writeString(h, " shift="); writeDecimal(h, shift); }
         writeString(h, " key="); writeHex(h, *(unsigned long *)(pseudo + 0x1c));
         writeString(h, " busy="); writeHex(h, busy);
+        {
+            /* A named back-end symbol (a local, a parameter, an inlined
+             * callee's parameter) keeps its name pointer at +0x18, as the
+             * function records traceSymbol prints do; a compiler temporary
+             * has none. */
+            const char *name = *(const char **)(pseudo + 0x18);
+            if (name && !IsBadStringPtrA(name, 128)) {
+                writeString(h, " name="); writeString(h, name);
+            }
+        }
         writeString(h, "\n"); CloseHandle(h);
     }
     SetLastError(lastError);

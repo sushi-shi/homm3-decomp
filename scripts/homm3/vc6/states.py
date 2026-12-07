@@ -127,12 +127,13 @@ def parse_rotations(text: str, roots: set[str] | None = None) -> list[dict]:
     for line in text.splitlines():
         if not line.startswith("rotate "):
             continue
-        fields = dict(word.split("=", 1) for word in line.split()[1:])
+        head, _, name = line.partition(" name=")
+        fields = dict(word.split("=", 1) for word in head.split()[1:])
         if roots is not None and fields["root"] not in roots:
             continue
         rows.append(dict(n=int(fields["n"]), cursor=int(fields["cursor"]),
                          shift=int(fields.get("shift", 0)), key=int(fields["key"], 16),
-                         busy=int(fields["busy"], 16)))
+                         busy=int(fields["busy"], 16), name=name or None))
     return rows
 
 
