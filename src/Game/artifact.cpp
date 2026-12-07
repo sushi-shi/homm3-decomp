@@ -295,7 +295,8 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // bitset _Tidy (72), operator= (43) and == (75) starve at depth 2
 // (docs/vc6/inliner.md, "A row helper that no editor budget reaches");
 // __forceinline and defining it ahead of the caller were flat in h3maped.
-// The macro gives game 99.46, h3maped 97.75, h3ccmped 99.43. Its bitset is
+// The macro gives game 99.46, h3maped 97.75, h3ccmped 99.43 before the
+// component iterator below. Its bitset is
 // declared after the cost (Complete-only local; DC kept the mask in the
 // record): declared before atoi, retail's zero store moves ahead of the
 // string copies (game 98.81, h3maped 95.35, h3ccmped 98.67). A for-loop
@@ -339,13 +340,14 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // 2026-11-29: moving the combination loop into a static helper lets the
 // row parser's reference assignment expand to retail's set() call but drops
 // find_if and the slot search out of line (90.20 -> 76.91%).
-// Residual: the game and h3ccmped load the spreadsheet's vtable into EAX
-// where retail uses EDX (one rotation step; compile-m shows no state
-// variant), the game and h3maped zero the assembled cost from the
-// iterator's zero register where retail stores an immediate (constructing
-// the iterators first: game 97.94), and h3maped's slot-class test indexes
-// [esi+ecx] where retail has [ecx+esi]. Moving ++row after the defaults is
-// flat.
+// The first component iterator is copy-initialized from a constructed
+// iterator, as the map editor's combination checks spell it
+// (EditArtifactDlg.cpp, TEditArtifactDlg::_isAllowed): its zero position
+// then no longer lends a register to the assembled cost, which retail
+// zeroes with an immediate, and the spreadsheet's vtable load moves to
+// EDX (direct construction: game 99.46, h3maped 97.75, h3ccmped 99.43;
+// constructing both iterators ahead of the stores: game 97.94). Moving
+// ++row after the defaults is flat.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
 VA_AT(h3maped, 0x004036a8, 0x457)
@@ -428,7 +430,7 @@ bool InitializeArtifactTraitsTable()
             g_artifactTraitsStorage[combination.m_artifactId];
         assembled.m_comboType = combo;
         assembled.m_cost = 0;
-        TConstBitsetIterator<kNumArtifacts> current(combination.m_components, 0);
+        TConstBitsetIterator<kNumArtifacts> current = TConstBitsetIterator<kNumArtifacts>(combination.m_components, 0);
         TConstBitsetIterator<kNumArtifacts> end(combination.m_components, kNumArtifacts);
         for (; (current = std::find_if(current, end,
                     std::bind2nd(std::not_equal_to<bool>(), false))) != end;
