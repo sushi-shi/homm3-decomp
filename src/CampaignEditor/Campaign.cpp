@@ -1298,6 +1298,11 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // switch on the hero, continue forms, a remove flag, the generated test on
 // the field) pBonusOptions and the building index tie at 91 or the code
 // changes; 189 compiled variants (singles, pairs, triples) never pass 99.39.
+// Round 9: with the map bound, 40 building-loop and pre-loop forms (count
+// direction and type, continue, cast name placement, getBonuses().size(), a
+// building helper, removeBonus(int(i)), the bonus-entry and setPlayer-arm
+// forms) and their pairs (306 variants) either keep the 91/91 tie with the
+// building index or change code; best the duplicated setPlayer arm, 98.91.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
