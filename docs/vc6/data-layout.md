@@ -269,6 +269,28 @@ header delta gives. This is the campaign editor alone; the map editor's
 non-precompiled readers of the same headers and the game's readers of the
 shared ones are further constraints not yet in the solve.
 
+What a developer of 2000 would have had in `stdafx.h` (lane OD,
+2026-12-07), measured as GameResource's guard (221 now, 222 wanted): VC6
+AppWizard's block (`VC_EXTRALEAN`, afxwin, afxext, afxdisp, afxdtctl,
+afxcmn) 221, the same without Automation's afxdisp 221; VC5's block
+(no afxdtctl) 219, without afxdisp 214. On either: `<afxadv.h>` (the MRU
+list) +2, `<afxmt.h>` +5, `<afxcview.h>` +6, `<afxole.h>` +41,
+`<afxdlgs.h>` and `<afxtempl.h>` 0; `<string>`, `<vector>`, `<map>`,
+`<list>`, `<set>`, `<algorithm>`, `<fstream>` 0, `<iostream>` +11,
+`<locale>` +1. So only VC6's block with `<locale>` gives 222, and
+`<locale>` reads `<string>`, which the precompiled readers show was not
+precompiled. CampaignEditorText's strings are namespace-scope references
+with dynamic initializers, three numbers each, so its -8, -2 and +4 are
+3k + 1 (k = -3, -1, +1): it too needs one single number that the
+TownTypeTraits, campaignmovie, campaignmusic, campaignmap, creaturetype
+and spelldefs counts do not get. `exceptions.h` is the one header all four
+units needing that number read, and among the others only TownTypeTraits
+reads it; Loki's h3maped exports one static of the family
+(`TAllocationFailure::_s_kMessage`), as the tree has. (TownTypeTraits's
+fit sets come from a key function that files its anonymous namespace's
+plain statics, `kCastleGenerator1Traits` ..., at file scope; they are not
+reliable.)
+
 artifact's statics, by scope number (the running count in their
 decorated names): retail's walk needs `artifactStrings` (now scope 8, key
 386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
