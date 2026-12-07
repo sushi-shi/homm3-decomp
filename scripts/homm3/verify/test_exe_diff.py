@@ -121,5 +121,35 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual((runs[1].item, runs[1].offset), ("?g@@YAXXZ", 4))
 
 
+class WriteStateTest(unittest.TestCase):
+    def test_records_the_file_figures_only(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from homm3.verify import link_diff
+        retail = _image(b"\x90" * 16, b"\0" * 16)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            candidate = root / "c.exe"
+            candidate.write_bytes(_image(b"\x90" * 15 + b"\xcc", b"\0" * 16))
+            state = root / "link_state.tsv"
+            state.write_text("region\tcount\ncode-exact\t3\n")
+            image = mock.Mock(data=retail)
+            with mock.patch("homm3.core.common.load_image", return_value=(image, {})), \
+                    mock.patch("homm3.core.common.HOMM3_DIR", root), \
+                    mock.patch("homm3.core.post_link.read_edits",
+                               return_value=link_diff.Edits()), \
+                    mock.patch.object(link_diff, "STATE", state), \
+                    mock.patch.object(link_diff, "_import_ranges", return_value=[]), \
+                    mock.patch("builtins.print"):
+                self.assertEqual(exe_diff.main(["--candidate", str(candidate),
+                                                "--write-state"]), 0)
+            written = link_diff.read_state(state)
+        self.assertEqual(written["code-exact"], 3)
+        self.assertEqual((written["file:.text:same"], written["file:.text:bytes"]),
+                         (0x1FF, 0x200))
+        self.assertEqual(written["file:file:bytes"], 0x600)
+
+
 if __name__ == "__main__":
     unittest.main()

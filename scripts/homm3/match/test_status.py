@@ -65,11 +65,16 @@ class ReadmeUniverseTest(unittest.TestCase):
 
 
 class ImageLinkLinesTest(unittest.TestCase):
-    STATE = ("region\tcount\nretail-code\t1000\nretail-data\t500\ncode-exact\t10\n"
-             "code-nonexact\t0\ncode-unplaced\t0\ncode-absent\t40\ndata\t50\n"
-             "data-unplaced\t0\n")
+    STATE = ("region\tcount\nretail-code\t1000\nfile:measured\t20261207\n"
+             "file:headers:same\t4096\nfile:headers:bytes\t4096\n"
+             "file:headers:size\t4096\nfile:headers:candidate\t4096\n"
+             "file:.text:same\t900\nfile:.text:bytes\t1000\nfile:.text:size\t1000\n"
+             "file:.text:candidate\t1000\nfile:.text:vsize\t990\n"
+             "file:.text:candidate-vsize\t980\n"
+             "file:file:same\t4996\nfile:file:bytes\t5096\nfile:file:size\t5096\n"
+             "file:file:candidate\t5096\n")
 
-    def test_each_image_renders_its_own_link_state(self):
+    def test_each_image_renders_its_own_file_figures(self):
         from homm3.build.link import LinkLine
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -79,11 +84,18 @@ class ImageLinkLinesTest(unittest.TestCase):
                  mock.patch("homm3.build.link.retail_line",
                             lambda image=None: LinkLine([], []) if image == "h3maped" else None):
                 short, detail = status.image_link_lines("h3maped")
-                self.assertEqual(short, "code 95.0%, data 90.0% of retail bytes in place")
-                self.assertIn("**Linked executable vs retail:**", detail)
                 self.assertEqual(status.image_link_lines("h3ccmped"), ("not built yet", None))
+        self.assertEqual(short, "98.04% of the file identical to retail at the same offsets "
+                                "(4,996 / 5,096 bytes; file size equal, sizes differ: .text), "
+                                "linked 2026-12-07; per segment in the details")
+        self.assertNotIn("in place", short)
+        self.assertIn("**Linked executable vs retail** (the candidate linked 2026-12-07)", detail)
+        self.assertIn("Function-level scores are above.", detail)
+        self.assertIn("| `.text`", detail)
+        self.assertIn("990 / 980 (differs)", detail)
+        self.assertIn("| whole file", detail)
 
-    def test_an_image_with_a_line_but_no_state_is_not_measured(self):
+    def test_an_image_with_a_line_but_no_file_figures_is_not_measured(self):
         from homm3.build.link import LinkLine
         with tempfile.TemporaryDirectory() as directory, \
              mock.patch("homm3.core.paths.ROOT", Path(directory)), \

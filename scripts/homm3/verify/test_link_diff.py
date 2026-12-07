@@ -1065,25 +1065,18 @@ class LinkStateTest(unittest.TestCase):
               "code-order": 3, "code-unplaced": 20, "code-absent": 30, "data": 40,
               "data-unplaced": 60, "code-nonexact": 140, "initializers": 5,
               "retail-code": 1000, "retail-data": 500, "retail-rsrc": 50}
+    FILE = {"file:measured": 20261207, "file:file:same": 90, "file:file:bytes": 100,
+            "file:file:size": 100, "file:file:candidate": 100}
 
-    def test_state_round_trips_and_renders(self):
+    def test_state_round_trips_with_the_file_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "link_state.tsv"
-            link_diff.write_state(link_diff.Report(dict(self.COUNTS), {}), path)
+            link_diff.write_state(link_diff.Report({**self.COUNTS, **self.FILE}, {}), path)
             state = link_diff.read_state(path)
-        self.assertEqual(state, self.COUNTS)
-        line = link_diff.readme_line(state)
-        # code: 10 + 20 + 30 placement + 140 inside non-exact = 200 of 1000
-        self.assertIn("code 80.0% (200 of 1,000 bytes", line)
-        self.assertIn("94.0% leaving aside the inside of non-exact functions", line)
-        self.assertIn("data 80.0% (100 of 500 initialized bytes)", line)
-        self.assertIn("resources exact", line)
-        self.assertIn("3 code-order breaks, 2 import differences, "
-                      "5 unpaired static initializers", line)
+        self.assertEqual(state, {**self.COUNTS, **self.FILE})
 
-    def test_write_state_flag_and_the_new_regions_in_the_line(self):
-        report = link_diff.Report(dict(self.COUNTS, untranslated=7, **{"bss-conflicts": 0}),
-                                  {})
+    def test_write_state_flag(self):
+        report = link_diff.Report(dict(self.COUNTS, untranslated=7), {})
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "c.exe").write_bytes(b"")
@@ -1099,56 +1092,48 @@ class LinkStateTest(unittest.TestCase):
                 link_diff.main(["--candidate", str(root / "c.exe"), "--write-state"])
             written = link_diff.read_state(state)
         self.assertEqual((written["untranslated"], written["code-exact"]), (7, 10))
-        line = link_diff.readme_line(written)
-        self.assertIn("7 address fields not comparable yet", line)
-        self.assertNotIn("conflicting references", line, "a zero is not listed")
 
-    def test_summary_is_the_headline_share(self):
-        self.assertEqual(link_diff.readme_summary(self.COUNTS), "code 80.0%, data 80.0%")
-
-    def test_missing_state_renders_nothing(self):
-        self.assertIsNone(link_diff.readme_summary({}))
-        self.assertIsNone(link_diff.readme_line({}))
-
-    #: 400 retail bytes sit in non-exact functions; read position by position
-    #: 140 of them differ, aligned with retail's functions 15 do.
-    ALIGNED = dict(COUNTS, **{"code-nonexact-size": 400, "code-nonexact-aligned": 15})
-
-    def test_the_aligned_figures_are_state_rows(self):
+    def test_file_rows_replace_only_the_file_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "link_state.tsv"
-            link_diff.write_state(link_diff.Report(dict(self.ALIGNED), {}), path)
-            text = path.read_text()
+            link_diff.write_state(link_diff.Report(
+                {**self.COUNTS, "file:old:same": 1, "file:old:bytes": 2}, {}), path)
+            link_diff.write_file_state(dict(self.FILE), path)
             state = link_diff.read_state(path)
-        self.assertEqual(state, self.ALIGNED)
-        # beside the position-by-position count, which stays
-        self.assertIn("code-nonexact\t140\ncode-nonexact-size\t400\n"
-                      "code-nonexact-aligned\t15\n", text)
+        self.assertEqual(state, {**self.COUNTS, **self.FILE})
 
-    def test_summary_counts_the_bytes_that_differ_and_says_where_they_sit(self):
-        # code: 10 + 20 + 30 placement + 15 that differ inside = 75 of 1000
-        self.assertEqual(
-            link_diff.readme_summary(self.ALIGNED),
-            "code 92.5% (400 bytes sit in functions that are not yet exact; "
-            "15 of those bytes differ), data 80.0%")
+    def test_missing_state_renders_nothing(self):
+        self.assertIsNone(link_diff.file_summary({}))
+        self.assertIsNone(link_diff.file_summary(self.COUNTS))
 
-    def test_line_reports_both_figures_and_keeps_the_placement_share(self):
-        line = link_diff.readme_line(self.ALIGNED)
-        self.assertIn("code 92.5% (75 of 1,000 bytes differ or are misplaced; ", line)
-        self.assertIn("400 bytes sit in functions that are not yet exact, and 15 of those "
-                      "bytes differ when each function is aligned with retail's instruction "
-                      "by instruction (140 read position by position, where one instruction "
-                      "more or fewer shifts everything behind it); ", line)
-        self.assertIn("94.0% leaving aside the inside of non-exact functions", line)
 
-    def test_a_state_without_the_aligned_rows_renders_as_before(self):
-        # an image whose state predates the figure: the position-by-position count
-        state = dict(self.ALIGNED)
-        del state["code-nonexact-aligned"]
-        self.assertEqual(link_diff.readme_summary(state), "code 80.0%, data 80.0%")
-        line = link_diff.readme_line(state)
-        self.assertIn("code 80.0% (200 of 1,000 bytes", line)
-        self.assertNotIn("not yet exact", line)
+class FileSegmentsTest(unittest.TestCase):
+    def test_same_offset_bytes_per_segment(self):
+        retail = _pe(b"\x55\x8b\xec\xc3", b"abcd", b"\1\2", data_vsize=0x40)
+        # .text differs in one byte, .data has a larger virtual size
+        candidate = _pe(b"\x55\x8b\xec\xc2", b"abcd", b"\1\2", data_vsize=0x48)
+        with mock.patch.object(link_diff, "_import_ranges", return_value=[]):
+            figures = link_diff.file_segments(retail, candidate, 20261207)
+        rows = {row["name"]: row for row in link_diff.file_figures(figures)}
+        self.assertEqual(list(rows), ["headers", ".text", ".rdata", ".data", "file"])
+        self.assertEqual((rows[".text"]["same"], rows[".text"]["bytes"]), (0xFFF, 0x1000))
+        self.assertEqual((rows[".data"]["vsize"], rows[".data"]["candidate-vsize"]), (0x40, 0x48))
+        self.assertEqual((rows["file"]["same"], rows["file"]["bytes"]), (0x3FFF, 0x4000))
+        line = link_diff.file_summary(figures)
+        self.assertEqual(line, "99.99% of the file identical to retail at the same "
+                               "offsets (16,383 / 16,384 bytes; file size equal, "
+                               "sizes differ: .data)")
+        self.assertEqual(link_diff._pct_text(99.999), "99.99%", "never rounds up to 100%")
+
+    def test_merged_import_tables_count_apart(self):
+        retail = _pe(b"\xc3", b"abcdefgh")
+        with mock.patch.object(link_diff, "_import_ranges", return_value=[(0x2000, 0x2004)]):
+            figures = link_diff.file_segments(retail, retail)
+        rows = {row["name"]: row for row in link_diff.file_figures(figures)}
+        self.assertEqual(rows[".idata"]["bytes"], 4)
+        self.assertEqual(rows[".rdata"]["bytes"], 0x1000 - 4)
+        self.assertEqual(link_diff.file_summary(figures)[:40],
+                         "100% of the file identical to retail at ")
 
 
 class AlignedDifferenceTest(unittest.TestCase):

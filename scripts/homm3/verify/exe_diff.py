@@ -700,6 +700,23 @@ def render(report: Report, limit: int) -> list[str]:
     return lines
 
 
+def write_state(candidate_path: Path) -> int:
+    """Record the candidate's file figures (link_diff.file_segments) in the
+    selected image's link state and print them."""
+    from homm3.core import common
+    from homm3.core.post_link import link_view, read_edits
+    from homm3.verify import link_diff
+    retail, _findings = link_view(bytes(common.load_image()[0].data), read_edits())
+    figures = link_diff.file_segments(link_diff.Pe.read(retail),
+                                      link_diff.Pe.read(candidate_path.read_bytes()),
+                                      link_diff.candidate_date(candidate_path))
+    link_diff.write_file_state(figures, link_diff.STATE)
+    print(f"[exe-diff] {link_diff.file_summary(figures)}")
+    print(f"[exe-diff] file figures of {candidate_path} written to "
+          f"{link_diff.STATE.relative_to(common.HOMM3_DIR)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from homm3.core import common
     from homm3.build.link import candidate as candidate_path
@@ -713,10 +730,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--names-only", action="store_true",
                         help="pair addresses by names alone, without link-diff's "
                              "contribution placement (faster, coarser)")
+    parser.add_argument("--write-state", action="store_true",
+                        help="only measure the file per PE segment (same-offset bytes, "
+                             "sizes) and record it in config/link_state[.<image>].tsv for "
+                             "the README, keeping the state's other rows")
     args = parser.parse_args(argv)
     if not args.candidate.is_file():
         print(f"[exe-diff] no candidate at {args.candidate}; run `homm3 link`", file=sys.stderr)
         return 1
+    if args.write_state:
+        return write_state(args.candidate)
     report = measure(args.candidate, placed=not args.names_only)
     if args.json:
         print(json.dumps({"headers": [list(map(_show, h)) for h in report.headers],

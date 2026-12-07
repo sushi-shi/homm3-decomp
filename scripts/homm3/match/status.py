@@ -1431,10 +1431,12 @@ def image_title(image: str | None = None) -> str:
 
 
 def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
-    """(headline clause, detail paragraph) for the image's linked
-    executable, rendered from its committed config/link_state[.<image>].tsv
-    (the last full build's link-diff counts). An image without a reviewed
-    retail link line (homm3.build.link.retail_line) is not built yet."""
+    """(headline clause, detail table) for the image's linked executable:
+    the file against retail's, byte for byte at the same file offset, per PE
+    segment, from the `file:` rows of its committed
+    config/link_state[.<image>].tsv (homm3.verify.link_diff.file_segments,
+    written by a full build or `homm3 verify exe-diff --write-state`). An
+    image without a reviewed retail link line is not built yet."""
     from homm3.build.link import retail_line
     from homm3.core import paths
     from homm3.core.images import path as image_path
@@ -1446,10 +1448,33 @@ def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
         return "not built yet", None
     from homm3.verify import link_diff
     state = link_diff.read_state(paths.ROOT / image_path("config/link_state.tsv", key))
-    summary = link_diff.readme_summary(state)
+    summary = link_diff.file_summary(state)
     if summary is None:
         return "not measured yet", None
-    return f"{summary} of retail bytes in place", link_diff.readme_line(state)
+    measured = state.get(f"{link_diff.FILE_PREFIX}measured", 0)
+    date = (f"{measured // 10000:04d}-{measured // 100 % 100:02d}-{measured % 100:02d}"
+            if measured else "undated")
+    table = [["Segment", "Identical bytes", "Identical", "Raw size (retail / ours)",
+              "Virtual size (retail / ours)"]]
+    for row in link_diff.file_figures(state):
+        share = (link_diff._pct_text(100.0 * row["same"] / row["bytes"])
+                 if row["bytes"] else "-")
+        def pair(a, b):
+            return f"{a:,} / {b:,}" + ("" if a == b else " (differs)")
+        table.append([f"`{row['name']}`" if row["name"] != "file" else "whole file",
+                      f"{row['same']:,} / {row['bytes']:,}", share,
+                      pair(row["size"], row["candidate"]),
+                      pair(row["vsize"], row["candidate-vsize"]) if "vsize" in row else ""])
+    note = (f"**Linked executable vs retail** (the candidate linked {date}): each PE "
+            "segment byte for byte at the same file offset, so a size or position "
+            "difference anywhere shifts every byte behind it; `.idata` is the import "
+            "tables LINK merges into `.rdata`, and `.data`'s virtual size includes "
+            "`.bss`.")
+    if paths.is_game(key):
+        note += " Retail is compared with its post-link edits reverted (LINK's bytes)."
+    note += " Function-level scores are above."
+    return (f"{summary}, linked {date}; per segment in the details",
+            "\n".join([note, ""] + _md_table(table, "lrrrr")))
 
 
 def image_data_line(image: str | None = None) -> str | None:

@@ -310,6 +310,99 @@ def raw_regions(expected: Pe, candidate: Pe) -> dict[str, int]:
     return counts
 
 
+#: State rows of the file comparison (`file_segments`) start with this.
+FILE_PREFIX = "file:"
+
+
+def _file_ranges(pe: Pe, ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """RVA ranges as [start, end) file offsets (the file-backed part only)."""
+    out = []
+    for lo, hi in ranges:
+        for _name, rva, _vsize, raw, rawsize in pe.sections:
+            a, b = max(lo, rva), min(hi, rva + rawsize)
+            if a < b:
+                out.append((raw + a - rva, raw + b - rva))
+    return out
+
+
+def _import_ranges(pe: Pe) -> list[tuple[int, int]]:
+    """RVA ranges of the import tables LINK builds: the IAT (directory 12)
+    and the import directory with its lookup tables and names."""
+    from homm3.verify.exe_diff import Image, import_area
+    out = []
+    iat = pe.directory(12)
+    if iat[0]:
+        out.append((iat[0], iat[0] + iat[1]))
+    area = import_area(Image.read(pe.data))
+    if area:
+        out.append((area[0] - pe.base, area[1] - pe.base))
+    return out
+
+
+def file_segments(expected: Pe, candidate: Pe, measured: int = 0) -> dict[str, int]:
+    """The linked file against retail's, byte for byte at the same file
+    offset, per PE segment, as state rows `file:<segment>:<figure>`:
+    `same` (identical bytes), `bytes` (retail bytes compared), `size` and
+    `candidate` (the segment's raw size in each file), and for a section
+    `vsize` and `candidate-vsize` (VirtualSize: `.data`'s includes `.bss`).
+    Segments: the headers, every retail section in file order (the import
+    tables LINK merges into another section counted apart as `.idata`), any
+    overlay, and `file`, the whole file. `measured`: the candidate's date
+    (YYYYMMDD)."""
+    a, b = expected.data, candidate.data
+    out: dict[str, int] = {f"{FILE_PREFIX}measured": measured}
+
+    def same(ranges) -> int:
+        return sum(1 for lo, hi in ranges for i in range(lo, hi) if i < len(b) and a[i] == b[i])
+
+    def add(name, ranges, size, candidate_size, vsizes=None):
+        out[f"{FILE_PREFIX}{name}:same"] = same(ranges)
+        out[f"{FILE_PREFIX}{name}:bytes"] = sum(hi - lo for lo, hi in ranges)
+        out[f"{FILE_PREFIX}{name}:size"] = size
+        out[f"{FILE_PREFIX}{name}:candidate"] = candidate_size
+        if vsizes:
+            out[f"{FILE_PREFIX}{name}:vsize"], out[f"{FILE_PREFIX}{name}:candidate-vsize"] = vsizes
+
+    first = min(raw for _n, _r, _v, raw, size in expected.sections if size)
+    cfirst = min((raw for _n, _r, _v, raw, size in candidate.sections if size), default=0)
+    add("headers", [(0, first)], first, cfirst)
+    imports = sorted(_file_ranges(expected, _import_ranges(expected)))
+    cimports = _file_ranges(candidate, _import_ranges(candidate))
+    end = first
+    for name, _rva, vsize, raw, rawsize in expected.sections:
+        twin = candidate.section(name)
+        ranges, at = [], raw
+        if name != ".idata":
+            for lo, hi in imports:
+                if raw <= lo < raw + rawsize:
+                    ranges.append((at, lo))
+                    at = hi
+        ranges.append((at, raw + rawsize))
+        add(name, [r for r in ranges if r[0] < r[1]], rawsize, twin[4] if twin else 0,
+            (vsize, twin[2] if twin else 0))
+        end = max(end, raw + rawsize)
+    if imports and expected.section(".idata") is None:
+        add(".idata", imports, sum(hi - lo for lo, hi in imports),
+            sum(hi - lo for lo, hi in cimports))
+    cend = max((raw + size for _n, _r, _v, raw, size in candidate.sections), default=0)
+    if len(a) > end or len(b) > cend:
+        add("overlay", [(end, len(a))], len(a) - end, len(b) - cend)
+    add("file", [(0, len(a))], len(a), len(b))
+    return out
+
+
+def file_figures(state: dict[str, int]) -> list[dict]:
+    """The `file_segments` rows of a state, one dict per segment in order:
+    name, same, bytes, size, candidate, and vsize/candidate-vsize if any."""
+    rows: dict[str, dict] = {}
+    for key, value in state.items():
+        if not key.startswith(FILE_PREFIX) or key.count(":") < 2:
+            continue
+        name, figure = key[len(FILE_PREFIX):].rsplit(":", 1)
+        rows.setdefault(name, {"name": name})[figure] = value
+    return list(rows.values())
+
+
 def rich_entries(data: bytes) -> Counter:
     end = data.find(b"Rich", 0, 0x400)
     if end < 0:
@@ -2552,6 +2645,7 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     details: dict[str, list[str]] = defaultdict(list)
     details["edits"] = findings
     counts = raw_regions(expected, candidate)
+    counts.update(file_segments(expected, candidate, candidate_date(candidate_path)))
     counts["rich"], details["rich"] = rich_difference(expected.data, candidate.data)
     counts["imports"], details["imports"] = import_difference(expected, candidate, edits)
     counts["imports-pull"], counts["imports-pull-of"], details["imports-pull"] = \
@@ -2789,96 +2883,63 @@ STATE = ROOT / _image_path("config/link_state.tsv")
 STATE_REGIONS = GATED + LAYOUT + TRACKED + ("code-nonexact", "code-nonexact-size",
                                    "code-nonexact-aligned", "initializers",
                                    "retail-code", "retail-data", "retail-rsrc")
-STATE_HEADER = ("# The last full build's `homm3 verify link-diff` counts for this image, which\n"
-                "# the README's linked-executable line renders. Rewritten by every full\n"
-                "# build of the image (and committed by `homm3 land`); not a gate.\n"
+STATE_HEADER = ("# The last full build's `homm3 verify link-diff` counts for this image. The\n"
+                "# `file:` rows (the linked file against retail per PE segment, same-offset\n"
+                "# bytes and sizes, `file:measured` the candidate's date) are what the\n"
+                "# README's linked-executable line renders; `homm3 verify exe-diff\n"
+                "# --write-state [--candidate PATH]` rewrites them alone. Not a gate.\n"
                 "region\tcount\n")
 
 
+def candidate_date(path: Path) -> int:
+    """The candidate file's date (UTC) as YYYYMMDD."""
+    import time
+    return int(time.strftime("%Y%m%d", time.gmtime(path.stat().st_mtime)))
+
+
 def write_state(report: Report, path: Path = STATE) -> None:
-    path.write_text(STATE_HEADER + "".join(f"{name}\t{report.counts[name]}\n"
-                                           for name in STATE_REGIONS
-                                           if name in report.counts))
+    path.write_text(STATE_HEADER + "".join(
+        f"{name}\t{report.counts[name]}\n"
+        for name in (*STATE_REGIONS, *(k for k in report.counts if k.startswith(FILE_PREFIX)))
+        if name in report.counts))
+
+
+def write_file_state(figures: dict[str, int], path: Path = STATE) -> None:
+    """Replace a state's `file:` rows with `figures`, keeping the others (an
+    image whose full build is held keeps its last link-diff counts)."""
+    kept = {k: v for k, v in (read_state(path) if path.is_file() else {}).items()
+            if not k.startswith(FILE_PREFIX)}
+    write_state(Report({**kept, **figures}, {}), path)
 
 
 def read_state(path: Path = STATE) -> dict[str, int]:
     return read_ceiling(path)
 
 
-def _nonexact(state: dict[str, int]) -> tuple[int, int | None]:
-    """(what the inside of the non-exact functions costs the code share,
-    the bytes that sit in them): the bytes that differ once each function
-    is aligned with retail's, when the state has them; a state written
-    before that figure existed has only the position-by-position count."""
-    if "code-nonexact-aligned" in state and "code-nonexact-size" in state:
-        return state["code-nonexact-aligned"], state["code-nonexact-size"]
-    return state.get("code-nonexact", 0), None
-
-
-def readme_summary(state: dict[str, int]) -> str | None:
-    """The headline's short form: the share of retail code and initialized
-    data that the linked candidate has right, contribution by contribution.
-    Inside a function that is not yet exact, what counts against the share
-    is the bytes that differ once it is aligned with retail's function; the
-    parenthesis says how many bytes sit in such functions and how many of
-    them differ."""
-    if not state.get("retail-code") or not state.get("retail-data"):
+def file_summary(state: dict[str, int]) -> str | None:
+    """One line: the whole file and each section, identical bytes at the
+    same file offset, and whether the sizes agree (None without figures)."""
+    rows = {row["name"]: row for row in file_figures(state)}
+    whole = rows.get("file")
+    if not whole or not whole.get("bytes"):
         return None
-    differing, inside = _nonexact(state)
-    code_off = differing + sum(state.get(name, 0) for name in
-                               ("code-exact", "code-unplaced", "code-absent"))
-    data_off = state.get("data", 0) + state.get("data-unplaced", 0)
-    code, data = state["retail-code"], state["retail-data"]
-    note = "" if inside is None else (
-        f" ({inside:,} bytes sit in functions that are not yet exact; "
-        f"{differing:,} of those bytes differ)")
-    return (f"code {100.0 * max(code - code_off, 0) / code:.1f}%{note}, "
-            f"data {100.0 * max(data - data_off, 0) / data:.1f}%")
+    pct = lambda row: 100.0 * row["same"] / row["bytes"] if row["bytes"] else 100.0
+    sized = [row for row in rows.values() if row["name"] != "file"]
+    off = [row["name"] for row in sized
+           if row["size"] != row["candidate"]
+           or row.get("vsize", 0) != row.get("candidate-vsize", 0)]
+    sizes = ("file size equal" if whole["size"] == whole["candidate"]
+             else f"file size {whole['candidate']:,} (retail {whole['size']:,})")
+    sizes += ", every segment's size equal" if not off else f", sizes differ: {', '.join(off)}"
+    return (f"{_pct_text(pct(whole))} of the file identical to retail at the same offsets "
+            f"({whole['same']:,} / {whole['bytes']:,} bytes; {sizes})")
 
 
-def readme_line(state: dict[str, int]) -> str | None:
-    """The README's one-paragraph summary of how far the linked candidate is
-    from retail, contribution by contribution (a pure function of
-    config/link_state.tsv)."""
-    need = ("retail-code", "retail-data", "code-exact", "code-nonexact",
-            "code-unplaced", "code-absent", "data", "data-unplaced")
-    if not all(name in state for name in need) or not state["retail-code"]:
-        return None
-    code = state["retail-code"]
-    placement = state["code-exact"] + state["code-unplaced"] + state["code-absent"]
-    differing, inside = _nonexact(state)
-    code_off = placement + differing
-    data = state["retail-data"]
-    data_off = state["data"] + state["data-unplaced"]
-    rsrc = state.get("rsrc")
-    pct = lambda off, total: 100.0 * max(total - off, 0) / total if total else 0.0
-    if inside is None:
-        nonexact = ""
-    else:
-        nonexact = (f"{inside:,} bytes sit in functions that are not yet exact, and "
-                    f"{differing:,} of those bytes differ when each function is aligned "
-                    f"with retail's instruction by instruction ({state['code-nonexact']:,} "
-                    f"read position by position, where one instruction more or fewer "
-                    f"shifts everything behind it); ")
-    parts = [f"**Linked executable vs retail:** code {pct(code_off, code):.1f}% "
-             f"({code_off:,} of {code:,} bytes differ or are misplaced; {nonexact}"
-             f"{pct(placement, code):.1f}% leaving aside the inside of non-exact "
-             f"functions), data {pct(data_off, data):.1f}% ({data_off:,} of "
-             f"{data:,} initialized bytes)"]
-    if rsrc is not None:
-        parts.append("resources exact" if rsrc == 0 else f"resources {rsrc:,} bytes off")
-    extras = [f"{state[name]:,} {label}" for name, label in
-              (("code-order", "code-order breaks"), ("imports", "import differences"),
-               ("initializers", "unpaired static initializers"),
-               ("untranslated", "address fields not comparable yet (their target is "
-                                "unplaced; not in the percentages)"),
-               ("bss-conflicts", "conflicting references to uninitialized data"))
-              if name in state and (state[name] or name not in ("untranslated",
-                                                                  "bss-conflicts"))]
-    return (", ".join(parts) + "; " + ", ".join(extras) + ". "
-            "Counted per contribution at its retail address "
-            "([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical "
-            "file also needs every function at its retail size.")
+def _pct_text(value: float) -> str:
+    """A share that never rounds up to 100% before it is exact."""
+    if value >= 100.0:
+        return "100%"
+    return f"{min(value, 99.99):.2f}%"
 
 
 # -------------------------------------------------------- unplaced ledger ---
