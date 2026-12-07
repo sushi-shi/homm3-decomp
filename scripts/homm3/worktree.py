@@ -26,8 +26,9 @@ symlink, executable staging, Mac SDK copy, a full build before `--fast`):
    `homm3 build` refuses to run without it.
 4. Seed comparison state so `homm3 build --fast TU` works immediately:
    * retail targets, normalized copies and build/gen label/model outputs
-     from the seed, and the same for each editor image the seed has
-     delinked under an identical pin (build/<image>/...). Targets come from the retail executable pinned in both
+     from the seed, and each editor image's targets and build/<image>/gen
+     when the seed delinked it under an identical pin (the seed's claims;
+     `homm3 --image KEY delink --unit TU` refreshes a unit). Targets come from the retail executable pinned in both
      trees' config/project.toml and from the seed's last delink, so they
      carry the symbol names of the seed's source claims at that time.
      Normalized copies carry provenance stamps; stale ones are rebuilt.
@@ -37,8 +38,7 @@ symlink, executable staging, Mac SDK copy, a full build before `--fast`):
 5. Run `ninja objects` in the new tree. Seeded objects are adopted by
    cc_wrap's receipt check without invoking Wine, so Ninja records its own
    log and header dependencies; objects no checkout could supply compile.
-6. Run `homm3 delink` in the new tree (about two minutes; then each seeded
-   editor image's `homm3 --image KEY delink`): retail targets,
+6. Run `homm3 delink` in the new tree (about two minutes): retail targets,
    build/gen labels and normalized copies then describe the new tree's own
    source claims, so `homm3 build --fast TU` equals a full build. The seed's
    targets and build/gen carry the seed's claims from its last delink, which
@@ -301,12 +301,17 @@ def seed_comparison_state(seed: Path, tree: Path) -> dict:
 
 
 def seed_image_state(seed: Path, tree: Path) -> dict[str, int]:
-    """Each editor image's targets, build/<image>/gen and normalized copies.
+    """Each editor image's retail targets and build/<image>/gen.
 
     Without them an editor command that reads labels (`homm3 --image KEY
-    vc6 states`, `sema diff`) stops at the missing symbol_names.csv until a
-    delink there. An image whose pin differs, or which the seed never
-    delinked, is left to the new tree's own build. Returns files per image.
+    vc6 states`, `sema diff`) stops at the missing symbol_names.csv. They
+    carry the seed's claims from its last delink of that image; `homm3
+    --image KEY delink --unit TU` refreshes a unit (a whole-image editor
+    delink needs every editor object, which the new tree compiles only on
+    its first editor build). Normalized copies are not seeded: without the
+    image's base objects a stale copy cannot be rebuilt. An image whose pin
+    differs, or which the seed never delinked, is left to the new tree's
+    own build. Returns the files copied per image.
     """
     from homm3.core import images
     seeded = {}
@@ -324,8 +329,7 @@ def seed_image_state(seed: Path, tree: Path) -> dict[str, int]:
         if not list((seed / base / "objdiff/target").glob("*.c.obj")):
             continue
         copied = 0
-        for part, skip in (("objdiff/target", frozenset()), ("gen", GEN_SKIP),
-                           ("objdiff/normalized", frozenset())):
+        for part, skip in (("objdiff/target", frozenset()), ("gen", GEN_SKIP)):
             if (seed / base / part).is_dir():
                 copied += _copy_tree(seed / base / part, tree / base / part, skip)
         seeded[key] = copied
@@ -517,7 +521,8 @@ def cmd_new(args) -> int:
             log(f"seeded {state['targets']} retail targets (seed delink {state['delinked']}), "
                 f"{state['gen']} build/gen files, {state['normalized']} normalized files")
             for key, count in state["images"].items():
-                log(f"seeded image {key}: {count} target, build/{key}/gen and normalized files")
+                log(f"seeded image {key}: {count} target and build/{key}/gen files (the seed's "
+                    f"claims; `homm3 --image {key} delink --unit TU` refreshes a unit)")
             sources = [seed] + [Path(entry["worktree"]) for entry in entries
                                 if "worktree" in entry and Path(entry["worktree"]).resolve()
                                 not in (seed, tree) and not entry.get("prunable")]
@@ -565,13 +570,6 @@ def cmd_new(args) -> int:
         log("WARNING: delinking failed; run `homm3 build` there before `--fast`")
     else:
         phase("delinked retail targets from this tree's claims")
-        for key in state["images"]:
-            if _run_in_env(tree, {"HOMM3_ALLOW_SLOW": "1"}, sys.executable, "-m", "homm3",
-                           "--image", key, "delink"):
-                log(f"WARNING: delinking image {key} failed; run `homm3 --image {key} "
-                    "build` there before trusting its scores")
-            else:
-                phase(f"delinked image {key} from this tree's claims")
     log(f"ready: cd {tree} && homm3 build --fast <TU>")
     return 0
 

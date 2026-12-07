@@ -281,14 +281,14 @@ class StageImagesTests(unittest.TestCase):
         (mapped / "gen/msvc-include").mkdir()
         (mapped / "gen/msvc-include/x.h").write_text("generated per tree")
         (mapped / "objdiff/normalized/base").mkdir(parents=True)
-        (mapped / "objdiff/normalized/base/GameMap.obj").write_bytes(b"n")
+        (mapped / "objdiff/normalized/base/GameMap.obj").write_bytes(b"stale without its base")
         # h3ccmped was never delinked in the seed: nothing to copy.
         (self.seed / "build/h3ccmped/gen").mkdir(parents=True)
-        self.assertEqual(worktree.seed_image_state(self.seed, self.tree), {"h3maped": 3})
+        self.assertEqual(worktree.seed_image_state(self.seed, self.tree), {"h3maped": 2})
         tree = self.tree / "build/h3maped"
         self.assertEqual((tree / "gen/symbol_names.csv").read_text(), "names")
         self.assertTrue((tree / "objdiff/target/GameMap.c.obj").is_file())
-        self.assertTrue((tree / "objdiff/normalized/base/GameMap.obj").is_file())
+        self.assertFalse((tree / "objdiff/normalized").exists())
         self.assertFalse((tree / "gen/msvc-include").exists())
         self.assertFalse((self.tree / "build/h3ccmped").exists())
         # A differently pinned editor is left to the tree's own build.
