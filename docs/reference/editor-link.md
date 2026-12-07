@@ -346,7 +346,11 @@ The other objects do not move under any model. "(bytes)":
   `StdAfx.cpp`. Its object is the same either way. The sources shared with the
   map editor (`DIBSection`, `MemoryDC`, `Player`, the traits, ...) and with
   the game keep their profiles: their objects do not move under any model,
-  and they read the map editor's `stdafx.h`.
+  and they read the map editor's `stdafx.h`. `MemoryDC` is the exception
+  (2026-12-07): retail defers `CGdiObject`'s constructor (0x4293e0) to the
+  object's closing batch, so the campaign project compiled it against its
+  own precompiled header
+  ([emission order](../vc6/emission-order.md#inline-bodies-of-a-precompiled-header-2026-12-07)).
 - `StdAfx.obj` defines nothing; its link slot (alphabetical, behind
   `spelldefs`) is a reviewed row of `config/retail/h3ccmped/link-order.tsv`.
   It is one of the C++ objects of the Rich header (retail 154 at C2 8447).

@@ -283,6 +283,82 @@ other retail function between them, must be defined in their retail order.
 Dreamcast's lines decide only the pairs retail does not
 ([source ownership](../matching/source-ownership.md)).
 
+### The compiler's own members in a run (2026-12-07)
+
+An implicit destructor has no definition in the text; in a run it stands
+where the compiler first wrote it. Measured on scratch sources (lane FO,
+`kb`-like flags without a precompiled header) and on `Campaign.cpp`:
+
+| Source | Emitted behind the first user `f` |
+| --- | --- |
+| class with out-of-class `visit`, `clone`; `f` constructs one and calls `clone` | `f`, implicit destructor; `visit` and `clone` where they are defined |
+| the same members defined in the class | `f`, the bodies in class order, implicit destructor last |
+
+- Retail's run behind `TScenarioStartingBonus::clone` (h3ccmped 0x405280) is
+  the cloner's eight visits, `clone`, and then the destructor (0x4053b0):
+  in-class bodies. Defined behind the class the destructor led.
+- A class whose inline constructor holds an array of another class makes the
+  compiler write that class's destructor when it reads the constructor, at
+  the class. `TGameMapHeader() {}` does so for `TPlayerSlot`. Retail's run
+  behind `TCampaignScenarioMap`'s stream constructor (0x40a1f0) has
+  `~TPlayerSlot` (0x40a850) behind `TPlayerInfo`'s constructor,
+  `TCreateFailure`'s and `~map<int, string>` (all of `Campaign.h`) and ahead
+  of `~TPlayerInfo` and `~TGameMapHeader`, which the compiler writes while it
+  compiles the constructor: `GameMapHeader.h` was read behind `Campaign.h`.
+  Without the inline constructor the destructor is written only when
+  `~TGameMapHeader` is emitted and closes the run.
+- The template instances of the closing batch follow the same reading order
+  class by class, so an include order moves them too (`Campaign.obj`: six
+  more names in retail's order with that one change).
+
+## Inline bodies of a precompiled header (2026-12-07)
+
+Under `/Yu` an inline body that came out of the precompiled header and that
+a source function needs out of line is not emitted behind that function. It
+waits for the closing batch, where the header's bodies come in the header's
+definition order (`afx.inl` ahead of `afxwin1.inl`, `CSize` ahead of
+`CGdiObject` ahead of `CDC`). A source that reads nothing but the header
+defers every one of them (scratch `e1`, `e2` of lane FO against the campaign
+editor's `.pch`, `/O2 /Ob0`).
+
+The bodies EARLY in the header's definition order are emitted behind the
+function after all, up to a limit that rises with what the source read
+behind the header:
+
+| Read behind `stdafx.h` | Last header body emitted behind its user | First one deferred |
+| --- | --- | --- |
+| nothing; 400 inline functions; 100 classes; 100 uninstantiated templates; `<memory>`, `<stdexcept>`, `<xstring>`, `<utility>` | none | `CString::GetLength` |
+| `<vector>`, `<xlocale>`, `<ios>`, `<streambuf>` | `CString::IsEmpty` | `CSize::CSize(int, int)` |
+| `<istream>`, `<string>`, `<bitset>` | `CSize::CSize(int, int)` | `CPoint::CPoint(int, int)` |
+| `<bitset>`, `<string>`, `<vector>`, `exceptions.h` (the editors' common block) | `CRect::Width` | `CBitmap::CBitmap()` |
+| the same and `MemoryDC.cpp`'s three functions ahead of `drawTransparentBitmap` | `CBitmap::GetBitmap` | `CDC::CreateCompatibleDC` |
+
+The limit is a running count: taking the members of `<vector>`'s
+`vector<bool>` out one at a time lowers it step by step, and no single
+declaration carries it. What is counted was not found; ordinary classes,
+inline functions and uninstantiated templates are not.
+
+What follows from it:
+
+- `MemoryDC` (h3ccmped). Retail emits `CGdiObject::CGdiObject()` (0x4293e0)
+  in the closing batch, behind `setMenuItemText` and directly ahead of
+  `~TGDIObjectSelector<CBitmap>` (0x4293f0). That needs the campaign
+  editor's precompiled header (without one the body follows
+  `drawTransparentBitmap`) and a source that reads `<string>` but not
+  `<bitset>` and `<vector>` behind it (with the whole common block the limit
+  is past `CGdiObject`). The unit reads the campaign editor's `.pch` through
+  `/Yu"Editor/stdafx.h"` and a named `/Fp`; the map editor's object keeps
+  `CDC::SelectObject` and `BitBlt` behind `setMenuItemText` either way.
+- `CampaignEditor`: `CWnd::BeginModalState` and `EndModalState` moved from
+  the tail to retail's place when two class headers were read instead of
+  three declarations ([editor link](../reference/editor-link.md)). That is
+  this limit, not the classes themselves.
+- Open rows of this kind: `CampaignDoc` (`CDocument::IsModified`,
+  `SetModifiedFlag`), `EditStartingBonusDlg` (`CButton`'s constructor,
+  `CSpinButtonCtrl`'s deleting destructor), `ScenarioPropsCrossoverPage`
+  (`CCheckListBox`). Each says how much the source had read ahead of the
+  function concerned; none is an address-ordered batch.
+
 ## Known difference
 
 The build's objects are compiled this way; the other tools that run CL

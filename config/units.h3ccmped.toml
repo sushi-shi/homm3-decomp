@@ -149,6 +149,25 @@ ccmped_o2_gr_windows_yu = [
   "/YuCampaignEditor/stdafx.h",
 ]
 
+# A map editor source the campaign project compiles against its own
+# precompiled header. Its text includes the map editor's stdafx.h (the /Yu
+# name: where the precompiled part of the source ends) and CL reads the
+# campaign editor's file, which /Fp names in the objects' directory, as
+# Developer Studio gives every source of a project the project's one .pch.
+ccmped_o2_gr_windows_yu_editor = [
+  "/nologo",
+  "/c",
+  "/O2",
+  "/Op",
+  "/MT",
+  "/GX",
+  "/GR",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/YuEditor/stdafx.h",
+  "/FpCampaignEditor_stdafx.pch",
+]
+
 libraries_o2_gr_windows = [
   "/nologo",
   "/c",
@@ -598,10 +617,16 @@ unit = "MFCFileBuf"
 source = "src/Editor/MFCFileBuf.cpp"
 flags = "ccmped_o2_gr_windows"
 
+# Read against the campaign editor's precompiled header: retail emits
+# CGdiObject's constructor (0x4293e0) in the object's closing batch, behind
+# setMenuItemText and directly ahead of ~TGDIObjectSelector<CBitmap>
+# (0x4293f0), where VC6 puts an MFC inline body only from a precompiled
+# stream (docs/vc6/emission-order.md, "Inline bodies of a precompiled
+# header"). Without it the body follows drawTransparentBitmap.
 [[unit]]
 unit = "MemoryDC"
 source = "src/Editor/MemoryDC.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu_editor"
 
 [[unit]]
 unit = "Army"

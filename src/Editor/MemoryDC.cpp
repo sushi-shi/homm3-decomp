@@ -2,8 +2,17 @@
 // 0x486f98..0x487715, name inferred). drawTransparentBitmap masks the
 // transparent colour out of the bitmap and the bitmap out of the
 // background in memory, then copies the combination in one blit.
+//
+// The source reads <string> behind the precompiled header and not the
+// editors' common block: the object runs <string>'s guard (h3ccmped
+// 0x429440), and the campaign editor's object emits CGdiObject's
+// constructor (0x4293e0) in its closing batch, which VC6 does only while
+// few template instances stand between the precompiled header and
+// drawTransparentBitmap; with <bitset> and <vector> read as well the body
+// follows that function (docs/vc6/emission-order.md).
 #include "Editor/stdafx.h"
-#include "Editor/common.h"
+
+#include <string>
 
 #include "va.h"
 #include "Editor/DCAttributeSelector.h"
