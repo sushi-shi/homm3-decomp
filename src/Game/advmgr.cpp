@@ -985,18 +985,22 @@ type_point advManager::get_mouse_map_point() const
 // there a direct get_obscured_town (DC 1398) in place of the GetOccupiedTown
 // wrapper flipped it back to 97.98.
 // Retail immediately accesses the supplied point address; all thirteen
-// adventure callers forward a valid point.
+// adventure callers forward a valid point. The locals are declared in the
+// order the unoptimized SoD 3.1 game's frame keeps them (versions/sod-chs-2000,
+// 0x426980: one /Od slot per local, in declaration order): curr, newTown,
+// eventCell, msg, bSaveShowRoute; i, bNoMove, bFoughtBattle, bBreak in the
+// route walk (byte-neutral here).
 VA(0x00407b80, 0xBF0)
 DC_ADDRESS(0x007a8c, 0xbb8)
 MAC_ADDRESS(0x008258, 0xa44)  // anchor-global
 DC_LOC(1253, 241)
 NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
 {
-    town* newTown;
     hero* curr;
-    int bSaveShowRoute;
+    town* newTown;
     NewmapCell* eventCell = NULL;
     message msg;
+    int bSaveShowRoute;
     trigger_point.x = -1;
     // DC 1262..1265 and Mac 0x82cc..0x82fc test the acting player's hero id
     // before GetCurrHero repeats its own -1 guard.
@@ -1053,10 +1057,10 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             gpMouseManager->HidePointer();
             gpInputManager->Flush();
 
-            bool bBreak = false;
+            int i;
             int bNoMove;
             int bFoughtBattle;
-            int i;
+            bool bBreak = false;
             for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
                 eventCell = MoveHero(gpSearchArray->get_step(i),
                                      i == 0, trigger_point, &bNoMove, false,
