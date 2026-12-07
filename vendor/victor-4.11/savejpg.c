@@ -1981,15 +1981,43 @@ OD_ADDRESS(0x00739e60, 0x64)
 static void victorJpegQuantize(short* quant, short* coefficients)
 {
     short ordered[64];
-    unsigned int i;
-    for (i = 0; i < 64; ++i) {
-        short value = coefficients[g_victorJpegZigzagOrder[i]];
-        short half = (short)((unsigned short)quant[i] >> 1);
-        if (value < 0)
-            half = -half;
-        ordered[i] = (short)((value + half) / quant[i]);
+    __asm {
+        cld
+        mov esi, coefficients
+        mov ebx, quant
+        mov edi, offset g_victorJpegZigzagOrder
+        lea ecx, ordered
+        push ebp
+        xor ebp, ebp
     }
-    memcpy(coefficients, ordered, sizeof(ordered));
+nextCoefficient:
+    __asm {
+        movzx eax, byte ptr [edi+ebp]
+        shl eax, 1
+        mov ax, [esi+eax]
+        mov dx, [ebx]
+        shr dx, 1
+        or ax, ax
+        jge positive
+        neg dx
+    positive:
+        add ax, dx
+        cwd
+        idiv word ptr [ebx]
+        inc ebx
+        inc ebx
+        mov edx, ebp
+        shl edx, 1
+        mov [ecx+edx], ax
+        inc ebp
+        cmp ebp, 40h
+        jb nextCoefficient
+        pop ebp
+        mov edi, esi
+        mov esi, ecx
+        mov ecx, 20h
+        rep movsd
+    }
 }
 
 // repfiles98 0x40ceac: dequantizes the block and undoes the zigzag order.
@@ -1997,13 +2025,42 @@ OD_ADDRESS(0x00739ed0, 0x67)
 static void victorJpegDequantize(short* quant, short* coefficients)
 {
     short natural[64];
-    unsigned int i;
-    memset(natural, 0, sizeof(natural));
-    for (i = 0; i < 64; ++i) {
-        if (coefficients[i])
-            natural[g_victorJpegZigzagOrder[i]] = (short)(coefficients[i] * quant[i]);
+    __asm {
+        cld
+        lea edi, natural
+        mov ecx, 20h
+        xor eax, eax
+        rep stosd
+        mov esi, coefficients
+        mov ebx, quant
+        mov edi, offset g_victorJpegZigzagOrder
+        lea ecx, natural
+        push ebp
+        xor ebp, ebp
     }
-    memcpy(coefficients, natural, sizeof(natural));
+nextCoefficient:
+    __asm {
+        mov ax, [esi]
+        or ax, ax
+        je zero
+        imul word ptr [ebx]
+        movzx edx, byte ptr [edi+ebp]
+        shl edx, 1
+        mov [ecx+edx], ax
+    zero:
+        inc esi
+        inc esi
+        inc ebx
+        inc ebx
+        inc ebp
+        cmp ebp, 40h
+        jb nextCoefficient
+        pop ebp
+        lea esi, natural
+        mov edi, coefficients
+        mov ecx, 20h
+        rep movsd
+    }
 }
 
 // repfiles98 0x40cf0c: Huffman-decodes one block (DC difference, then
