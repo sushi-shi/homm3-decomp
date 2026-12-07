@@ -1088,6 +1088,27 @@ fold-mates count, so only differences count), and the linked figure:
     headers beside those sources would read less ahead of the dialog's
     visits; nothing yet shows their content.
 
+- Round 9 (lane OC): the campaign editor's own copies of the map editor's
+  town, hero and map header headers (`include/CampaignEditor/Town.h`,
+  `Hero.h`, `GameMapHeader.h`), as the original team copied editor files
+  into `CampaignEditor\` (its own `TownTypeTraits.cpp` and `Army.cpp`
+  with its `RawStream.h`). The bonus and starting options pages read the
+  town type and skill name traits without the map editor's town and hero
+  objects: `??_GCSpinButtonCtrl` follows `EditStartingBonusDlg`'s
+  initializers as in retail (0x421bf0) and `CButton()` stands one visit
+  after retail's place (a copy that also kept `TTown::TBuildingState`
+  puts it three visits before; its constructor alone would put it in
+  place, which nothing but the order supports, so it is not applied).
+  The map header copy reads the condition records' header
+  (`VictoryCondition.h`) and not `GameMap.h` and `Hero.h`, and keeps the
+  player's behaviour as the stored number: `vector<THeroIdentity>`'s
+  members lead `bitset<8>`'s as in retail (0x4238f0, 0x423e00) and
+  `TCampaign::_TImpl::importText` is exact. Of the natural include sets
+  tried for the copy (conditiontype, MapObjectRef, heroclass, herospec,
+  primaryskill, Army, Array, objecttype, secondaryskill, terrain_type),
+  only `VictoryCondition.h` gives `importText` retail's bytes. code-order
+  70 -> 69; every function exact.
+
 ### Library load order and the last Rich object (2026-12-07, round 2)
 
 LINK searches a library over its list of undefined symbols in the order
