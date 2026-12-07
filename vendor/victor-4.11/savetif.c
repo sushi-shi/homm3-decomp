@@ -409,11 +409,11 @@ static void victorTiffEntryOffset(VictorTiffEntry* entry, long* offset,
 static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned long* value);
 static void victorSwapShorts(void* data, int bytes);
 static void victorSwapLongs(void* data, int bytes);
-static int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
+int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
                            unsigned int rows, int stripCount, unsigned char* pixels,
                            imgdes* image, unsigned long* offsets,
                            unsigned long* byteCounts, VictorTiffData* data);
-static int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
+int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
                            unsigned int rows, int stripBytes, unsigned char* pixels,
                            imgdes* image, unsigned long* offsets);
 // The PackBits coder (pack.c).
@@ -422,6 +422,29 @@ int __cdecl unpackbits_(unsigned char* destination, unsigned char* source, int c
 
 // Victor's set-bit-range helper (onebit.c, repfiles98 0x406198).
 void victorSetBits(int offset, unsigned char* row, int count, int limit);
+
+// Retail's library is built without the LZW codecs: both are stubs that
+// report success, defined first in the member and expanded into their
+// callers (the /Od SoD 3.1 game keeps their bodies at 0x73a380 and
+// 0x73a390, ahead of savetif), so a page of an LZW mode allocates and frees
+// its work buffer and writes or reads no strips. repfiles98 links its codec
+// object instead (0x414304..0x414e7f).
+OD_ADDRESS(0x0073a380, 0x3)
+int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
+                    unsigned int rows, int stripBytes, unsigned char* pixels,
+                    imgdes* image, unsigned long* offsets)
+{
+    return 0;
+}
+
+OD_ADDRESS(0x0073a390, 0x3)
+int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
+                    unsigned int rows, int stripCount, unsigned char* pixels,
+                    imgdes* image, unsigned long* offsets,
+                    unsigned long* byteCounts, VictorTiffData* data)
+{
+    return 0;
+}
 
 // repfiles98 0x410c4c (exported): writes the image as a single-page file.
 OD_ADDRESS(0x0073a3a0, 0x19)
@@ -727,12 +750,6 @@ static int victorTiffCodecIndex(int bits, int compression)
     return -9;
 }
 
-static int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
-                           unsigned int rows, int stripBytes, unsigned char* pixels,
-                           imgdes* image, unsigned long* offsets)
-{
-    return 0;
-}
 
 // repfiles98 0x411474: codes the rows into strips through a 96 KB buffer
 // and records each strip's offset. The CCITT bit writer raises the
@@ -1294,19 +1311,6 @@ static int victorTiffReadStripTables(void)
         }
     }
     return status;
-}
-
-// Retail's library is built without the LZW codecs: both calls are stubs
-// that report success, so a page of an LZW mode allocates and frees its
-// work buffer and writes or reads no strips (the /Od SoD 3.1 game's
-// savetifpage 0x73a7be and loadtifpage 0x73bc56, which repfiles98 links to
-// its codec object, 0x414304..0x414e7f).
-static int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
-                           unsigned int rows, int stripCount, unsigned char* pixels,
-                           imgdes* image, unsigned long* offsets,
-                           unsigned long* byteCounts, VictorTiffData* data)
-{
-    return 0;
 }
 
 // repfiles98 0x4124ec: decodes the strips row by row through a 96 KB
