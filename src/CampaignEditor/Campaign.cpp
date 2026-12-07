@@ -1303,6 +1303,10 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // building helper, removeBonus(int(i)), the bonus-entry and setPlayer-arm
 // forms) and their pairs (306 variants) either keep the 91/91 tie with the
 // building index or change code; best the duplicated setPlayer arm, 98.91.
+// Round 10: in both forms the player pointer is reloaded from the frame for
+// the find (no spill to undo). With the map bound, `states --with prio`
+// gives 100.00 for pBonusOptions +1 or the building index -1; unbound, no
+// coloring, priority or rotation state passes 99.48.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
