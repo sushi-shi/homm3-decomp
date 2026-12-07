@@ -6,7 +6,7 @@
 #include "va.h"
 
 class heroWindow;
-class message;
+struct message;
 
 // PROVEN size 48: the retail ctor 0x5fe340 stores every member and
 // button::buttonIcon at 0x30 bounds the total. The tail diverges from

@@ -6130,17 +6130,19 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
 // CWaitForRemoteBattleDlg has no user-declared destructor (the inherited
 // CAnimatedDlg virtual destructor keeps it virtual).
 
-// COMDAT pairing: std::_Sort<SpellID, spell_level_order>.
-VA_COMPGEN(0x004b00b0, 0x294, STD_SORT, SpellID_spell_level_order)
+// COMDAT pairing: std::_Sort<SpellID, spell_level_order>. The label key
+// omits the predicate: retail_labels' algorithm key reads only a `struct`
+// (U) functor as the predicate, and spell_level_order is a class.
+VA_COMPGEN(0x004b00b0, 0x294, STD_SORT, SpellID)
 
 // COMDAT pairing: std::_Sort_0<SpellID, spell_level_order>.
-VA_COMPGEN(0x004afcb0, 0x350, STD_SORT_0, SpellID_spell_level_order)
+VA_COMPGEN(0x004afcb0, 0x350, STD_SORT_0, SpellID)
 
 // COMDAT pairing: std::_Unguarded_partition<SpellID, spell_level_order>.
-VA_COMPGEN(0x004b0400, 0x123, STD_UNGUARDED_PARTITION, SpellID_spell_level_order)
+VA_COMPGEN(0x004b0400, 0x123, STD_UNGUARDED_PARTITION, SpellID)
 
 // COMDAT pairing: std::_Unguarded_insert<SpellID, spell_level_order>.
-VA_COMPGEN(0x004b0350, 0xAB, STD_UNGUARDED_INSERT, SpellID_spell_level_order)
+VA_COMPGEN(0x004b0350, 0xAB, STD_UNGUARDED_INSERT, SpellID)
 
 // COMDAT pairing: ccombatinitmsg::1CCombatInitMsg.
 VA_COMPGEN(0x004ad130, 0xB4, IMPLICIT_DTOR, ccombatinitmsg)

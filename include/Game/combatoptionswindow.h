@@ -3,7 +3,7 @@
 
 #include "window.h"
 
-class message;
+struct message;
 class textWidget;
 
 // DC CombatOptionsWindowHandler is a (static) combatoptionswindow.cpp

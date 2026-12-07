@@ -6,7 +6,7 @@
 #include "inputmgr.h"
 #include "window.h"
 
-class message;
+struct message;
 class Bitmap816;
 
 // Retail's constructor initializes heroWindow directly, installs vtable

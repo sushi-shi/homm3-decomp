@@ -12,8 +12,7 @@ class heroWindow;
 // The Dreamcast xref graph also proves the default constructor at dc 0x2d58.
 // This is one class shape, not a per-TU optimizer view: the constructor is
 // canonical and VC6 may remove fields overwritten before their first read.
-class message {
-public:
+struct message {
     int id;
     int codeX;
     int codeY;

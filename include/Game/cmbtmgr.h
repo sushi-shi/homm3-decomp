@@ -27,7 +27,7 @@ class TPickANumber;
 class NewmapCell;
 class searchArray;
 class town;
-struct type_AI_combat_parameters;
+class type_AI_combat_parameters;
 struct tagPOINT;
 struct type_artifact;
 

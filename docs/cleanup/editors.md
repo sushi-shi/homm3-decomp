@@ -474,9 +474,6 @@ Findings not applied:
 - SeersHut.h `TRewardSpell` takes and stores `SpellID`. Since
   2026-12-06 that is the enum every other editor spell field uses (Loki
   `setSpell(SpellID)`); the game's `typedef int SpellID` is gone.
-- `class TObjectType` is forward-declared in random_object_placer.h and
-  GameMap.h, but the type is `struct TObjectType`. The MSVC class key can
-  enter mangled names, so these stay.
 - Loki object 15 is claimed by both Hero.h and HeroPropsArtifactsPage.h (a
   third collision, with 56 and 90).
 - resource.h: ids shared across dialogs, as resource editors assign them

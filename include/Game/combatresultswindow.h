@@ -4,7 +4,7 @@
 #include "window.h"
 
 class hero;
-class message;
+struct message;
 
 // Retail's constructor initializes heroWindow directly, installs vtable
 // 0x63d46c, and adds no derived storage. The nine slots reproduce the

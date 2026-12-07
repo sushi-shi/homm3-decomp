@@ -6,7 +6,7 @@
 #include "textntry.h"
 #include "window.h"
 
-class message;
+struct message;
 class textWidget;
 class iconWidget;
 class Bitmap816;

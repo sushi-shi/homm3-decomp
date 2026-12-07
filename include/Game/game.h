@@ -143,8 +143,7 @@ class town;
 // which places location at +0x301. Compiler-generated copies skip alignment
 // padding outside that band. The complete record occupies 0x334 bytes.
 #pragma pack(push, 8)
-class HeroExtra {
-public:
+struct HeroExtra {
     // +0x00..+0x67 decoded by hero::initialize_hero, which reads every
     // field here. Names are the Dreamcast HeroExtra roster's: from DC
     // offset 8 onward all sixteen of its members land on retail at
@@ -503,8 +502,7 @@ public:
 SIZE(NewSMapHeader, 0x304);
 
 // Game.h owns the town-definition record shared by map loading and towns.
-class TownExtra {
-public:
+struct TownExtra {
     // DC clears its 13-byte name array at +0x55; Complete's record holds a
     // std::string and both spell bitsets.
     DC_ADDRESS(0x0f4af0, 0x48)
@@ -626,8 +624,7 @@ public:
 };
 SIZE(mine, 0x40);
 
-class SGameSetupOptions {
-public:
+struct SGameSetupOptions {
     signed char color[kNumPlayers];
     signed char handicap[kNumPlayers];
     // Original SGameSetupOptions::alignment is TTownType[8].
@@ -690,8 +687,7 @@ SIZE(CampaignScenarioPreview, 0x4d4);
 // retained Reset/Save calls in game::Save. The three-state 64-TU family
 // preserves every field and helper; the embedded form only perturbs two
 // unrelated callers slightly downward. Keep the existing header structure.
-class SavedGameHeader {
-public:
+struct SavedGameHeader {
     char id[kNumPlayers];
     int version;
     int m_gameVersion;
@@ -724,8 +720,7 @@ public:
 };
 SIZE(TBlackMarket, 0x1c);
 
-class Sign {
-public:
+struct Sign {
     unsigned char hasText;
     std::basic_string<char, std::char_traits<char>, std::allocator<char> > signText;
 

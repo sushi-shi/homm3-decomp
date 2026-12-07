@@ -11,7 +11,7 @@ class TCombatHeroSubWindow;
 class textWidget;
 class textEntryWidget;
 class type_combat_sub_window;
-class message;
+struct message;
 class Bitmap16Bit;
 
 // gCombatWindowHelp (text.h) holds eleven interleaved rollover/right-click

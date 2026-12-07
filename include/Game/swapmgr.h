@@ -10,7 +10,7 @@
 class Bitmap816;
 class bitmapBorder;
 class button;
-class message;
+struct message;
 
 class CSwapManagerChatEdit : public CGameChatEdit {
 public:

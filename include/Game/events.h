@@ -12,7 +12,8 @@ class hero;
 // spells by descending level, then alphabetically within a level. The body
 // remains beside its original events.cpp source location so VC6 sees the
 // ordinary inline member before the two std::sort instantiations.
-struct spell_level_order {
+class spell_level_order {
+public:
     bool operator()(SpellID first, SpellID second) const;
 };
 

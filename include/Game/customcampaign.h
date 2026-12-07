@@ -103,8 +103,7 @@ enum ECampaignOrdinal {
     CAMPAIGN_NONE = 21
 };
 
-class SCampaign {
-public:
+struct SCampaign {
     enum {
         // A custom campaign's ordinal in saves before version 36, which
         // load moves to CAMPAIGN_CUSTOM.

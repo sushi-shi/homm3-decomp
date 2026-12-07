@@ -3,7 +3,7 @@
 
 #include "window.h"
 
-class message;
+struct message;
 
 // Packed source table row used by the game-type menu's five button layouts.
 // Retail's fixed-address movsx loads prove four consecutive shorts and an

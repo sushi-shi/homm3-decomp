@@ -10,7 +10,7 @@
 
 #include "armygrp.h"
 
-class TownExtra;  // canonical definition in Game.h
+struct TownExtra;  // canonical definition in Game.h
 
 // The retail town-event building tables contain 41 entries per faction.
 enum { TOWN_EVENT_BUILDING_SLOTS = 41 };

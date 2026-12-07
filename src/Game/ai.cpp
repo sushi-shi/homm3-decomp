@@ -581,7 +581,8 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
 //         && x->index < y->index)
 // - descending on the move key, ascending on the stack index so equal
 // keys stay in slot order.
-struct func_moves_before {
+class func_moves_before {
+public:
     bool operator()(const army* first, const army* second);
 };
 
@@ -2425,17 +2426,20 @@ VA_COMPGEN(0x00423110, 0x13, VECTOR_SIZE, army)
 
 VA_COMPGEN(0x00423130, 0x209, VECTOR_INSERT, army)
 
-// COMDAT pairing: std::_Sort<army*, func_moves_before>.
-VA_COMPGEN(0x00423630, 0x186, STD_SORT, army_ptr_func_moves_before)
+// COMDAT pairing: std::_Sort<army*, func_moves_before>. The label key
+// omits the predicate: retail_labels' algorithm key reads only a `struct`
+// (U) functor as the predicate, and func_moves_before is a class (as
+// CampaignHeaderPointerLess, keyed campaignheaderstruct_ptr).
+VA_COMPGEN(0x00423630, 0x186, STD_SORT, army_ptr)
 
 // COMDAT pairing: std::_Sort_0<army*, func_moves_before>.
-VA_COMPGEN(0x00423340, 0x27F, STD_SORT_0, army_ptr_func_moves_before)
+VA_COMPGEN(0x00423340, 0x27F, STD_SORT_0, army_ptr)
 
 // COMDAT pairing: std::_Unguarded_partition<army*, func_moves_before>.
-VA_COMPGEN(0x00423820, 0x87, STD_UNGUARDED_PARTITION, army_ptr_func_moves_before)
+VA_COMPGEN(0x00423820, 0x87, STD_UNGUARDED_PARTITION, army_ptr)
 
 // COMDAT pairing: std::_Unguarded_insert<army*, func_moves_before>.
-VA_COMPGEN(0x004237c0, 0x5E, STD_UNGUARDED_INSERT, army_ptr_func_moves_before)
+VA_COMPGEN(0x004237c0, 0x5E, STD_UNGUARDED_INSERT, army_ptr)
 
 VA(0x004235c0, 0x44)  // retained comparator + CodeView identity
 DC_ADDRESS(0x028024, 0x2a)

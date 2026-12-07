@@ -10,7 +10,7 @@
 #include "textntry.h"
 #include "widget.h"
 
-class message;
+struct message;
 
 // Widget ids proven by TSplitWindow's constructor and handler. Its buttons
 // and replies are winmgr.h's DIALOG_RETURN_CLOSE/CANCEL/OK.

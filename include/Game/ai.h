@@ -2,7 +2,7 @@
 #define HOMM3_AI_H
 
 class army;
-struct type_AI_combat_parameters;
+class type_AI_combat_parameters;
 
 
 #endif  /* HOMM3_AI_H */

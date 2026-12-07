@@ -6,7 +6,7 @@
 #include "subwindow.h"
 
 class bitmapBackedTextWidget;
-class message;
+struct message;
 class bitmapBorder;
 class hero;
 class type_func_button;

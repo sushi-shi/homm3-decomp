@@ -6,7 +6,7 @@
 #include "armygrp.h"
 #include "window.h"
 
-class message;
+struct message;
 
 extern const float hill_fort_discount[7];
 

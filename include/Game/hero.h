@@ -34,7 +34,7 @@ enum EHeroBackpackLimit {
 // inheritance edges and supplies the member identities; retail proves the
 // 0x18-byte extent and every serialized offset. Retail packs type_point at
 // +0x07, one byte earlier than the naturally aligned Dreamcast build.
-struct type_obscuring_object {
+class type_obscuring_object {
 public:
     short mapX;  // +0x00 (DC mapX)
     short mapY;  // +0x02 (DC mapY)
@@ -735,7 +735,7 @@ public:
     void CheckLevel();
     // Map/scenario setup application. Complete moved DC initialize_hero
     // (game.cpp:9912, dc 0xb6c84) to this member, retail 0x4d8b30, ret 4.
-    void initialize_hero(const class HeroExtra* setup);
+    void initialize_hero(const struct HeroExtra* setup);
     // The hero screen's yes/no prompt for taking a combination artifact
     // apart: it builds `<artifact description>\n\n<general text 734>`
     // and returns the dialog reply.
@@ -1466,11 +1466,11 @@ public:
     widget* m_field64;
     THeroScreenWindow();
     virtual ~THeroScreenWindow();
-    virtual int WindowHandler(class message& msg);
+    virtual int WindowHandler(struct message& msg);
     void update_slot(TArtifactSlot slot);
     void update_all_slots();
     void HeroMessageUpdate(char* cText);
-    void UpdateHeroScreenStatusBar(class message* msg);
+    void UpdateHeroScreenStatusBar(struct message* msg);
     void UpdateHeroLocator(int iWhich);
     void UpdateHeroLocators();
     // 0x4e1a50, thiscall with no arguments and NOT virtual (absent from
@@ -1478,7 +1478,7 @@ public:
     // all - `this` only ever feeds member calls - so the layout above
     // needs nothing for it.
     void SetupHeroView();
-    virtual int ExitDialog(class message& msg);
+    virtual int ExitDialog(struct message& msg);
 };
 SIZE(THeroScreenWindow, 0x68);
 

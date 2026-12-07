@@ -88,7 +88,7 @@ SIZE(type_spell_choice, 0x24);
 // into army::get_loss_combat_value as (lowest_attack, lowest_defense,
 // kills_only) and branches on the byte at +9. The record ends at 0x28
 // because type_AI_spellcaster embeds it at +0x20 and owns +0x48.
-struct type_AI_combat_parameters {
+class type_AI_combat_parameters {
 public:
     type_AI_combat_parameters(const combatManager* combat, long side);
     long get_exchange_effect(const army& current_army, const army& enemy,
@@ -153,7 +153,7 @@ SIZE(type_AI_combat_parameters, 0x28);
 // Member and constructor-parameter names are the Dreamcast originals; the
 // constructor's troop counts are the stacks left after one exchange, i.e.
 // the strength the enemy retaliates with and the strength we keep.
-struct type_AI_attack_hex_chooser {
+class type_AI_attack_hex_chooser {
 public:
     type_AI_attack_hex_chooser(const army* attack_army, const army* enemy_army,
                                const long* enemy_attack_array,
@@ -205,7 +205,7 @@ protected:
 // the embedded parameters at +0x20, the deputy caster at +0x48 with
 // its owning flag at +0x4c) and the 0x410 operator-new size in the
 // same body.
-struct type_AI_spellcaster {
+class type_AI_spellcaster {
 public:
     // dc 0x3d604 (ai_tactical.cpp:793). ai.cpp's choose_creature_spell
     // (0x420d20) builds one on the stack with exactly (this, side, 1)

@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 #include <string.h>
-class message;
+struct message;
 static int CampaignBriefHandler(message& msg);
 #include "campaignbrief.h"
 #include "game.h"

@@ -4,7 +4,7 @@
 
 #include "window.h"
 
-class message;
+struct message;
 
 // Complete-only campaign-set chooser used by kb.cpp's DoCampaignWindow.
 // Retail constructor 0x456ec0 derives heroWindow directly and the caller's

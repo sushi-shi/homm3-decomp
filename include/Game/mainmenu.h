@@ -3,7 +3,7 @@
 
 #include "window.h"
 
-class message;
+struct message;
 
 struct TMainMenuButtonRect {
     short m_x;

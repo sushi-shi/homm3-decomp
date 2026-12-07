@@ -180,6 +180,45 @@ typed Dreamcast field records which values carry them), `TSeerData`'s twelve
 fields (need offset pairing), the typedefs (CodeView keeps underlying types at
 their uses), and the per-slot widget ids of the other windows.
 
+## Class keys (lane KA, 2026-12-07)
+
+g++ 2.95 manglings do not encode `class`/`struct`/`union`, so the Loki
+mining above never checked them; VC6 decorates with the key (`V`/`U`/`T`),
+so it reaches symbol names, RTTI and the `.bss` walk of function-local
+statics. `PYTHONPATH=scripts python3 -m homm3.analysis.class_keys` lists
+every key the source writes (definitions, forward, friend and elaborated
+declarations in include/ and src/) beside each native verdict and writes
+`build/class-keys/class-keys.tsv`:
+
+| source | evidence | native types | matched in source | disagreements |
+|---|---|---:|---:|---:|
+| retail RTTI | `.?AV`/`.?AU` type descriptors, HEROES3.EXE | 27 | 6 | 0 |
+| retail RTTI | h3maped.exe | 484 | 334 | 0 |
+| retail RTTI | h3ccmped.exe | 207 | 74 | 0 |
+| Dreamcast | CodeView LF_CLASS/LF_STRUCTURE/LF_UNION | 1,109 | 471 | 13 (fixed) + 1 lead |
+| Dreamcast | V/U/T in decorated publics (same build) | 206 | 159 | 0 |
+| Loki | `class X`/`struct X` in `__PRETTY_FUNCTION__` (h3maped, heroes3) | 43 | 35 | 2 |
+| Mac | RTTI names (`*advManager`) carry no key | - | - | - |
+
+The Dreamcast decorated names never disagree with its CodeView records, and
+no two native sources disagree about one type.
+
+Applied (definition, forward and elaborated declarations together):
+`struct` for `HeroExtra`, `SCampaign`, `SGameSetupOptions`,
+`SavedGameHeader`, `Sign`, `TownExtra` and `message`; `class` (with an
+explicit `public:`) for `func_moves_before`, `spell_level_order`,
+`type_AI_attack_hex_chooser`, `type_AI_combat_parameters`,
+`type_AI_spellcaster` and `type_obscuring_object`. Game retail has no RTTI
+for them; its `.bss` does not decide either (spells' two `message`
+handler statics are explicit zeros, campaignbrief's do not follow the walk).
+
+Left: `TObjectType` (Loki `class`, applied by lane BM);
+`TMapLineFilter::TCellRef` (Loki `class TMapLineFilter::TCellRef
+TMapLineFilter::getCell`, ours `struct`: Loki's port restructured this
+reference, splitting off TCellConstRef, so one Loki string is a lead);
+the editors' `TCreatureStack` (`class`; Dreamcast's `struct TCreatureStack`
+is the game's `Creature`/`numTroops` record, another class).
+
 ## Mac function inventory (lane MU, 2026-12-05)
 
 `homm3 mac inventory` divides PEF code section 0 into rows. A row is

@@ -4,7 +4,7 @@
 #include "advmgr_popup.h"
 
 class hero;
-class message;
+struct message;
 
 // Retail's vtable at 0x63fe60 has the inherited CAdvPopup shape: slot 0 is
 // the scalar-deleting destructor at 0x4f9700 and slot 9 is WindowHandler at

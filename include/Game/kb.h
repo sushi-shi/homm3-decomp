@@ -7,7 +7,7 @@
 #include "border.h"
 #include "town.h"
 
-class message;
+struct message;
 class TDialogBox;
 struct VictoryConditionStruct;
 struct LossConditionStruct;

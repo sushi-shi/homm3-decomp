@@ -10,7 +10,7 @@
 #include "text.h"
 
 // DC S_LPROC32: TU-local. Declared before the header so the friend binds to it.
-class message;
+struct message;
 static int MainMenuHandler(message& msg);
 #include "mainmenu.h"
 

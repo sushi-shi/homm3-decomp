@@ -12,6 +12,6 @@ inline void TAdventureMapWindow::set_background_animation(bool enable)
     animate_in_background = enable;
 }
 
-class message;
+struct message;
 
 #endif  /* HOMM3_ADVENTUREMAPWINDOW_H */

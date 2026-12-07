@@ -5,7 +5,7 @@
 
 #include "va.h"
 
-class message;
+struct message;
 
 // Proven layout: Dreamcast size 56 (vptr@0, nextManager@4,
 // prevManager@8, id@12, priority@16, cMgrName@20 char[32], status@52),

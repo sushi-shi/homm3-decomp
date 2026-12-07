@@ -7,7 +7,7 @@
 
 class widget;
 class textWidget;
-class message;
+struct message;
 class Bitmap16Bit;
 
 // The retail table at 0x68c710 has 37 eight-byte rows.  SetWinText proves
