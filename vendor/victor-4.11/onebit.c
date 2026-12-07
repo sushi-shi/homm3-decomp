@@ -74,22 +74,26 @@ extern unsigned char g_victorLowBitMasks[9];
 
 // No retail body (nothing in the period DLLs calls it directly; /OPT:REF
 // drops it). repfiles98 0x406198: sets `count` bits from `offset`, clipped
-// to a row of `limit` bits. The name is ours.
+// to a row of `limit` bits. The name is ours. The bit within the first
+// byte is a local of its own: with `offset &= 7` VC5 keeps one register
+// for both and the body is 7 bytes short of the archive's.
+OD_ADDRESS(0x00741160, 0xa6)
 void victorSetBits(int offset, unsigned char* row, int count, int limit)
 {
     unsigned char* destination;
+    int bit;
     int first;
     int bytes;
     if (offset + count > limit)
         count = limit - offset;
     destination = row + offset / 8;
-    offset &= 7;
-    first = 8 - offset;
+    bit = offset & 7;
+    first = 8 - bit;
     if (first > count)
         first = count;
-    *destination |= g_victorLowBitMasks[first] << (8 - offset - first);
+    *destination |= g_victorLowBitMasks[first] << (8 - bit - first);
     count -= first;
-    if (first + offset == 8)
+    if (first + bit == 8)
         ++destination;
     bytes = count / 8;
     if (bytes) {
