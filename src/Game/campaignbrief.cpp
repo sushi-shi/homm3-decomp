@@ -19,6 +19,7 @@ static int CampaignBriefHandler(message& msg);
 #include "mousemgr.h"
 #include "multiplayerwindow.h"
 #include "palette.h"
+#include "resourcemanager.h"
 #include "soundmgr.h"
 #include "text.h"
 #include "terrain.h"

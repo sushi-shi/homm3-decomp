@@ -4,8 +4,6 @@
 #include "playercount.h"
 #include "va.h"
 
-#include "ownership.h"
-
 // Retail Complete layout, proved by InitializeCampaignMapTraitsTable's
 // 0x10 campaign stride and 0x6c region stride. Dreamcast attests the six
 // semantic member names, but its RoE-era region stores only one image

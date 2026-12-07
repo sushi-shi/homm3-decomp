@@ -8,6 +8,7 @@
 
 #include "campaignmap.h"
 
+#include "ownership.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 
