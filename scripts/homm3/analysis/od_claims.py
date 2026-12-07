@@ -183,13 +183,17 @@ def od_key(read, sites: set[int], va: int, size: int) -> tuple[int, int]:
     """LINK's ICF key of the archive's COMDAT for a claimed body: VC5 pads an
     optimized function's section with nops to 16 bytes; its relocations are
     the body's DIR32 sites and its rel32 branches out of the body. An
-    unoptimized function (the PCX kernels) is not padded by the compiler."""
+    unoptimized function (the PCX kernels) is not padded by the compiler.
+    A structured-exception frame's fs:[0] operands are DIR32 relocations to
+    __except_list in the object, absent from the image's base relocations."""
     import capstone
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     relocs = sum(1 for site in sites if va <= site < va + size)
     for ins in md.disasm(read(va, size), va):
         if ins.mnemonic in ("call", "jmp") and ins.op_str.startswith("0x") \
                 and not va <= int(ins.op_str, 16) < va + size:
+            relocs += 1
+        elif "fs:[0]" in ins.op_str:
             relocs += 1
     padded = read(va + size, 1) != b"\xcc"   # the linker fills with int3 behind
     return ((size + 15) & ~15) if padded else size, relocs   # an unpadded section
