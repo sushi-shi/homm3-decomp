@@ -254,48 +254,12 @@ int _export WINAPI loadpcx(const char* fname, imgdes* desimg)
 enum { victorPcxWriteBufferSize = 0x10004, victorPcxExtendedPaletteBytes = 0x301,
        victorPcxMaxPacket = 63 };
 
-// repfiles98 0x40fd90 (assembly): one RLE packet; returns the bytes written.
-static int victorPutPcxPacket(unsigned char value, unsigned char count,
-                              unsigned char* destination)
-{
-    int written = 0;
-    if (count) {
-        written = 1;
-        if (count <= 1 && value < 0xc0) {
-            destination[0] = value;
-        } else {
-            destination[0] = (unsigned char)(count | 0xc0);
-            destination[1] = value;
-            ++written;
-        }
-    }
-    return written;
-}
-
-// repfiles98 0x40fd20 (assembly): RLE-encodes one row; returns its length.
-static int victorEncodePcxRow(unsigned char* destination,
-                              const unsigned char* source, int count)
-{
-    unsigned char* out = destination;
-    unsigned char value = *source++;
-    unsigned short run = 1;
-    --count;
-    while (--count >= 0) {
-        unsigned char next = *source++;
-        if (next == value) {
-            if (++run >= victorPcxMaxPacket) {
-                out += victorPutPcxPacket(value, (unsigned char)run, out);
-                run = 0;
-            }
-        } else {
-            out += victorPutPcxPacket(value, (unsigned char)run, out);
-            value = next;
-            run = 1;
-        }
-    }
-    out += victorPutPcxPacket(value, (unsigned char)run, out);
-    return out - destination;
-}
+// The RLE writer's two kernels are hand assembly, defined with the
+// reader's behind the palette reader.
+static int __cdecl victorEncodePcxRow(unsigned char* destination,
+                                      unsigned char* source, int count);
+static int __cdecl victorPutPcxPacket(unsigned char value, unsigned char count,
+                                      unsigned char* destination);
 
 // repfiles98 0x40fa9c: RGBQUAD palette -> PCX red/green/blue triplets.
 static void victorPackPcxPalette(const RGBQUAD* palette,
@@ -392,6 +356,7 @@ done:
 
 // repfiles98 0x40f998: public PCX writer. Writes the image area; a failed
 // write deletes the partial file.
+OD_ADDRESS(0x00733a90, 0x378)
 int _export WINAPI savepcx(const char* fname, imgdes* srcimg)
 {
     OFSTRUCT fileInfo;
@@ -579,6 +544,96 @@ finished:
         mov consumed, esi
     }
     return consumed;
+}
+
+// repfiles98 0x40fd20 (assembly): RLE-encodes one row; returns its length.
+// The archive's body (the /Od game's 0x7340e0) calls the packet kernel
+// with its arguments pushed by hand and leaves them on the stack, which
+// the frame's epilogue discards.
+OD_ADDRESS(0x007340e0, 0x68)
+static int __cdecl victorEncodePcxRow(unsigned char* destination,
+                                      unsigned char* source, int count)
+{
+    int written;
+    __asm {
+        mov esi, source
+        mov edi, destination
+        mov al, [esi]
+        inc esi
+        mov dl, al
+        dec count
+        mov cx, 1
+    nextByte:
+        dec count
+        jl finished
+        mov al, [esi]
+        inc esi
+        cmp al, dl
+        jne newValue
+        inc cx
+        cmp cx, 3fh
+        jl nextByte
+        push edi
+        push ecx
+        push edx
+        call victorPutPcxPacket
+        add edi, eax
+        xor cx, cx
+        jmp nextByte
+    newValue:
+        push eax
+        push edi
+        push ecx
+        push edx
+        call victorPutPcxPacket
+        add edi, eax
+        pop edx
+        mov cx, 1
+        jmp nextByte
+    }
+finished:
+    __asm {
+        push edi
+        push ecx
+        push edx
+        call victorPutPcxPacket
+        add edi, eax
+        sub edi, destination
+        mov written, edi
+    }
+    return written;
+}
+
+// repfiles98 0x40fd90 (assembly): one RLE packet of `count` bytes of
+// `value`; returns the bytes written (the /Od game's 0x734150).
+OD_ADDRESS(0x00734150, 0x3b)
+static int __cdecl victorPutPcxPacket(unsigned char value, unsigned char count,
+                                      unsigned char* destination)
+{
+    int written;
+    __asm {
+        xor eax, eax
+        mov dh, count
+        or dh, dh
+        je finished
+        mov ebx, destination
+        mov dl, value
+        inc eax
+        cmp dh, 1
+        ja packet
+        cmp dl, 0c0h
+        jae packet
+        mov [ebx], dl
+        jmp finished
+    packet:
+        or dh, 0c0h
+        xchg dl, dh
+        mov [ebx], dx
+        inc eax
+    }
+finished:
+    __asm mov written, eax
+    return written;
 }
 
 VA(0x00604570, 0x63)  // anchor-caller loadpcx + planar bit semantics; external Victor library
