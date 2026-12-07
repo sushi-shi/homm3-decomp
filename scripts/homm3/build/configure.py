@@ -183,6 +183,7 @@ def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
     from homm3.core import retail_source as _retail_source
     retail_tables = [table for table in (
         _image_path(_retail_source.TABLE), _image_path(_retail_source.COMPILE_TABLE),
+        _image_path(_retail_source.HEADER_TABLE),
         _retail_source.INCLUDE_TABLE) if (ROOT / table).is_file()]
     with graph.open("w") as stream:
         writer = ninja_syntax.Writer(stream)
@@ -251,6 +252,16 @@ def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
             variables["retail"] = "--retail-source %s --compiled %d" % (
                 shlex.quote(presented.source).replace("$", "$$"), presented.compiled)
             implicit += ["scripts/homm3/core/retail_source.py", *retail_tables]
+            # Headers retail kept beside the sources of this unit's retail
+            # directory (header-paths.tsv): staged there for its compile.
+            try:
+                beside = _retail_source.headers_beside(ROOT, presented.source)
+            except ValueError as error:
+                raise SystemExit("[configure] " + str(error))
+            for name, header in beside:
+                variables["retail"] += " --beside %s" % (
+                    shlex.quote(f"{name}={header}").replace("$", "$$"))
+                implicit.append(header)
             if unit["unit"] in readers:
                 implicit.append(_image_path("build/objdiff/base/%s.obj") % readers[unit["unit"]])
             writer.build(

@@ -24,8 +24,11 @@ which reaches the image through RTTI type descriptors. The retail path is a
 symbolic link to the source inside the prefix's drive, made (or corrected)
 by each such compile, so the prefix still carries no state a compile depends
 on. `__FILE__` and the object's `.file` record take the retail spelling too.
-A source staged alone refuses a header beside it; every include resolves
-through INCLUDE.
+A source staged alone refuses a header beside it from the checkout; every
+include resolves through INCLUDE, except a header retail kept beside its
+sources (config/retail/[<image>/]header-paths.tsv): `--beside
+<spelling>=<header>` stages it in the source's retail directory, where a
+plain quoted include finds it first.
 
 The build gives every unit such a spelling and second (homm3.build.configure,
 retail_source.presentations): a unit without retail evidence is presented as
@@ -40,7 +43,8 @@ Toolchain + prefix come from `nix develop .#build` (MSVC_DIR, WINEPREFIX,
 HOMM3_FAKETIME_LIB).
 Usage (emitted into build.ninja by homm3.build.configure):
     python3 -m homm3.core.cc_wrap --out <obj> --src <src>
-        [--retail-source <path> [--compiled <second>]] -- <cl flags...>
+        [--retail-source <path> [--compiled <second>] [--beside <path>=<header>]...]
+        -- <cl flags...>
 """
 import argparse, os, re, shutil, signal, subprocess, sys, tempfile
 from pathlib import Path
@@ -307,9 +311,19 @@ def _compile_staged(out, command, *, run=_run_cl):
     finally:
         staged.unlink(missing_ok=True)
 
-def _write_depfile(out, target, src, project_includes):
+def _deps_with_beside(src, roots, beside=()):
+    """The source's scanned headers and each staged header beside it with its
+    own: the scan resolves a plain quoted include through the roots, not
+    through the retail directory the header is staged in."""
+    deps = set(scan_header_deps(src, *roots))
+    for _name, header in beside:
+        deps.add(str(header))
+        deps.update(scan_header_deps(header, *roots))
+    return sorted(deps)
+
+def _write_depfile(out, target, src, project_includes, beside=()):
     """Emit a conservative depfile so Ninja recompiles on local-header edits."""
-    deps = scan_header_deps(src, *project_includes)
+    deps = _deps_with_beside(src, project_includes, beside)
     dep_list = " ".join(d.replace(" ", "\\ ") for d in deps)
     Path(str(out) + ".d").write_text(f"{target}: {dep_list}\n")
 
@@ -357,10 +371,11 @@ def precompiled_header(flags, out):
     pch = Path(out).with_suffix(".pch")
     return [*flags, f"/Fp{winepath_w(pch)}"], pch, None
 
-def retail_compile(src, spelling, second, deps, prefix, includes=(), root=HOMM3_DIR):
-    """Stage `src` under the fixed path `spelling`, and each `(spelling,
-    directory)` of `includes`, and return what CL is given and how it runs:
-    (source argument, run function).
+def retail_compile(src, spelling, second, deps, prefix, includes=(), root=HOMM3_DIR,
+                   beside=()):
+    """Stage `src` under the fixed path `spelling`, each `(spelling,
+    directory)` of `includes` and each `(spelling, header)` of `beside`, and
+    return what CL is given and how it runs: (source argument, run function).
 
     A spelling that is the checkout's own (`retail_source.tree_spelling`)
     presents the whole tree directory, headers beside the source included.
@@ -368,23 +383,36 @@ def retail_compile(src, spelling, second, deps, prefix, includes=(), root=HOMM3_
     quoted includes search the directory of the including file first, so a
     header beside the source would resolve from the checkout path; refuse it.
     The run function fails a compile after which a spelling no longer names
-    its file (another checkout compiling through the same prefix)."""
+    its file (another checkout compiling through the same prefix).
+
+    A header of `beside` stands in the source's retail directory, so only a
+    source staged alone can have one."""
     from homm3.core import retail_source
     try:
         whole = spelling == retail_source.tree_spelling(root, src)
     except ValueError:
         whole = False
-    beside = [d for d in deps if Path(d).parent == Path(src).parent]
-    if beside and not whole:
-        die(f"{Path(src).name} includes a file beside itself ({Path(beside[0]).name}); "
+    local = [d for d in deps if Path(d).parent == Path(src).parent]
+    if local and not whole:
+        die(f"{Path(src).name} includes a file beside itself ({Path(local[0]).name}); "
             f"a source compiled from its retail path {spelling} resolves its "
             "includes through INCLUDE only")
+    if beside and whole:
+        die(f"{Path(src).name} is presented with its tree directory; a header "
+            "cannot be staged beside it")
+    directory = spelling.rsplit("\\", 1)[0].lower()
+    for name, _header in beside:
+        if name.rsplit("\\", 1)[0].lower() != directory:
+            die(f"{name} is not beside {spelling}")
     staged = [(spelling, Path(src))]
     try:
         if whole:
             retail_source.stage_tree(prefix, root, src)
         else:
             retail_source.stage(prefix, spelling, src)
+        for name, header in beside:
+            retail_source.stage(prefix, name, header)
+            staged.append((name, Path(header)))
         for name, directory in includes:
             try:
                 tree = name == retail_source.tree_spelling(root, directory)
@@ -425,10 +453,21 @@ def main():
                          "or the checkout's under retail's project root")
     ap.add_argument("--compiled", type=int,
                     help="the UTC second (since 1970) the compiler's clock is frozen at")
+    ap.add_argument("--beside", action="append", default=[], metavar="SPELLING=HEADER",
+                    help="a header retail kept beside the source, staged at its "
+                         "retail path (config/retail/[<image>/]header-paths.tsv)")
     ap.add_argument("flags", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     if a.compiled is not None and not a.retail_source:
         ap.error("--compiled needs --retail-source")
+    if a.beside and not a.retail_source:
+        ap.error("--beside needs --retail-source")
+    beside = []
+    for item in a.beside:
+        name, sep, header = item.partition("=")
+        if not sep or not name or not header:
+            ap.error(f"--beside takes SPELLING=HEADER, not {item!r}")
+        beside.append((name, Path(header).resolve()))
     flags = a.flags[1:] if a.flags and a.flags[0] == "--" else a.flags
     src = Path(a.src).resolve(); out = Path(a.out).resolve()
     if not src.exists(): die(f"source missing: {src}")
@@ -443,7 +482,7 @@ def main():
     project_includes = Project(HOMM3_DIR).includes
     incs = [msvc / "include", *(p for p in project_includes if p.is_dir())]
     from homm3.core import compile_receipt
-    deps = scan_header_deps(src, *incs)
+    deps = _deps_with_beside(src, incs, beside)
     retail = spelled_incs = None
     if a.retail_source:
         from homm3.core import retail_source
@@ -455,6 +494,8 @@ def main():
             die(str(error))
         retail = {"source": a.retail_source, "compiled": a.compiled,
                   "includes": [name for name, _directory in spelled_incs]}
+        if beside:
+            retail["beside"] = [name for name, _header in beside]
     inputs = compile_receipt.snapshot([
         src, *deps,
         *[p for p in (msvc / 'bin').iterdir()
@@ -476,7 +517,7 @@ def main():
     if (compile_receipt.matches(out, inputs, flags, retail)
             and (writes_pch is None or writes_pch.is_file())):
         os.utime(out)
-        _write_depfile(out, a.out, src, project_includes)
+        _write_depfile(out, a.out, src, project_includes, beside)
         sys.exit(0)
     ensure_wineserver()
     if pch is not None:
@@ -484,7 +525,7 @@ def main():
     if retail:
         os.environ["INCLUDE"] = ";".join(retail["includes"])
         spelled, run = retail_compile(src, a.retail_source, a.compiled, deps, prefix,
-                                      spelled_incs)
+                                      spelled_incs, beside=beside)
     else:
         os.environ["INCLUDE"] = ";".join(winepath_w(p) for p in incs)
         spelled, run = winepath_w(src), _run_cl
@@ -501,7 +542,7 @@ def main():
         compile_receipt.publish(out, inputs, flags, retail)
     except (OSError, ValueError) as error:
         die(str(error))
-    _write_depfile(out, a.out, src, project_includes)
+    _write_depfile(out, a.out, src, project_includes, beside)
     sys.exit(0)
 
 if __name__ == "__main__": main()

@@ -68,6 +68,12 @@ COMPILE_HEADER_SECONDS = ["unit", "source", "compiled", "basis"]
 #: the tree's, whichever image compiles.
 INCLUDE_TABLE = "config/retail/include-paths.tsv"
 INCLUDE_HEADER = ["directory", "spelling", "basis"]
+#: Headers that stood beside the sources of a retail project directory and
+#: that a source compiled there reads by its plain name: quoted includes
+#: search the source's own directory first. Per image: each editor kept its
+#: own copy of a shared header (the campaign editor's RawStream.h).
+HEADER_TABLE = "config/retail/header-paths.tsv"
+HEADER_HEADER = ["spelling", "header", "basis"]
 _STAMP = "%Y-%m-%dT%H:%M:%SZ"
 _MASK = 0xFFFFFFFF
 _MULTIPLIER, _INCREMENT = 214013, 2531011      # the MSVC CRT's rand()
@@ -322,6 +328,46 @@ def read_include_paths(path: Path) -> dict[str, str]:
         result[row["directory"]] = row["spelling"]
     if len(set(result.values())) != len(result):
         raise ValueError(f"{path}: two directories share a spelling")
+    return result
+
+
+def read_header_paths(path: Path) -> dict[str, str]:
+    """{spelling: tree header} of a header-paths table; absent: none."""
+    from homm3.core import tsv
+    path = Path(path)
+    if not path.is_file():
+        return {}
+    _banner, header, rows = tsv.read(path)
+    if header != HEADER_HEADER:
+        raise ValueError(f"{path}: header must be {' '.join(HEADER_HEADER)}")
+    result: dict[str, str] = {}
+    for row in rows:
+        spelling = row["spelling"]
+        if _PATH.fullmatch(spelling) is None:
+            raise ValueError(f"{path}: not a drive-absolute header path: {spelling!r}")
+        if spelling.lower() in (key.lower() for key in result):
+            raise ValueError(f"{path}: duplicate spelling {spelling}")
+        if not row["basis"]:
+            raise ValueError(f"{path}: {spelling}: no basis")
+        result[spelling] = row["header"]
+    return result
+
+
+def headers_beside(root: Path, spelling: str, image: str | None = None
+                   ) -> list[tuple[str, str]]:
+    """[(spelling, tree header)] of the header-paths rows in the directory of
+    the source spelling `spelling`: what a compile from that spelling stages
+    beside its source (homm3.core.cc_wrap --beside)."""
+    directory = spelling.rsplit("\\", 1)[0].lower()
+    table = Path(root) / _image_path(HEADER_TABLE, image)
+    result = []
+    for name, header in sorted(read_header_paths(table).items()):
+        if name.rsplit("\\", 1)[0].lower() != directory:
+            continue
+        if not (Path(root) / header).is_file():
+            raise ValueError(f"{_image_path(HEADER_TABLE, image)}: {name}: "
+                             f"no header {header}")
+        result.append((name, header))
     return result
 
 

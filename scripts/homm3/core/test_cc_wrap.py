@@ -370,6 +370,33 @@ class RetailCompileTests(unittest.TestCase):
         with self.assertRaises(SystemExit), patch("sys.stderr"):
             cc_wrap.retail_compile(self.source, self.SPELLING, None, [str(beside)], self.prefix)
 
+    def test_a_header_retail_kept_beside_the_source_is_staged_there(self):
+        header = self.root / "include/ce/RawStream.h"
+        header.parent.mkdir(parents=True)
+        header.write_text("\n")
+        name = r"C:\Dev\Heroes 3 Exp 2\Editor\RawStream.h"
+        with patch.object(cc_wrap, "_run_cl", lambda cmd, out, env=None: ("", 0)):
+            spelled, run = cc_wrap.retail_compile(self.source, self.SPELLING, None, [],
+                                                  self.prefix, beside=[(name, header)])
+            self.assertEqual(run(["wine", "cl", spelled], self.root / "x.obj"), ("", 0))
+        staged = self.prefix / "drive_c/Dev/Heroes 3 Exp 2/Editor/RawStream.h"
+        self.assertTrue(os.path.samefile(staged, header))
+
+    def test_a_staged_header_must_stand_in_the_source_directory(self):
+        header = self.root / "RawStream.h"
+        header.write_text("\n")
+        with self.assertRaises(SystemExit), patch("sys.stderr"):
+            cc_wrap.retail_compile(self.source, self.SPELLING, None, [], self.prefix,
+                                   beside=[(r"C:\Dev\Other\RawStream.h", header)])
+
+    def test_beside_alone_is_a_usage_error(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "homm3.core.cc_wrap", "--out", "x.obj", "--src", "x.cpp",
+             "--beside", r"C:\Dev\x.h=x.h", "--", "/c"],
+            capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": str(Path(cc_wrap.__file__).parents[2])})
+        self.assertEqual(result.returncode, 2)
+
     def test_the_tree_spelling_presents_the_directory_with_its_headers(self):
         beside = self.source.with_name("local.h")
         beside.write_text("\n")

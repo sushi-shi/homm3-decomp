@@ -227,9 +227,40 @@ class PresentationTests(unittest.TestCase):
         proven = r"?g@?%C:\Dev\Heroes 3 Exp 2\Game\ForceFeedback.cpp210603558@@3HA"
         self.assertEqual(msvc_names.anonymous_namespaces(proven), proven)
 
+    def test_headers_beside_a_source_are_the_rows_of_its_directory(self):
+        (self.root / "include/ce").mkdir(parents=True)
+        (self.root / "include/ce/RawStream.h").write_text("\n")
+        self.write("header-paths.tsv", "spelling\theader\tbasis\n"
+                   "C:\\Dev\\Heroes 3 Exp 2\\CampaignEditor\\RawStream.h\t"
+                   "include/ce/RawStream.h\tinferred: the editor's own copy\n")
+        beside = retail_source.headers_beside(
+            self.root, r"C:\Dev\Heroes 3 Exp 2\campaigneditor\Army.cpp")
+        self.assertEqual(beside, [(r"C:\Dev\Heroes 3 Exp 2\CampaignEditor\RawStream.h",
+                                   "include/ce/RawStream.h")])
+        self.assertEqual(retail_source.headers_beside(
+            self.root, r"C:\Dev\Heroes 3 Exp 2\Editor\Army.cpp"), [])
+        (self.root / "include/ce/RawStream.h").unlink()
+        with self.assertRaisesRegex(ValueError, "no header include/ce/RawStream.h"):
+            retail_source.headers_beside(
+                self.root, r"C:\Dev\Heroes 3 Exp 2\CampaignEditor\Army.cpp")
+
+    def test_header_rows_need_a_drive_path_and_a_basis(self):
+        self.write("header-paths.tsv", "spelling\theader\tbasis\n"
+                   "RawStream.h\tinclude/RawStream.h\tinferred\n")
+        with self.assertRaisesRegex(ValueError, "not a drive-absolute header path"):
+            retail_source.read_header_paths(self.root / "config/retail/header-paths.tsv")
+        self.write("header-paths.tsv", "spelling\theader\tbasis\n"
+                   "C:\\Dev\\RawStream.h\tinclude/RawStream.h\t\n")
+        with self.assertRaisesRegex(ValueError, "no basis"):
+            retail_source.read_header_paths(self.root / "config/retail/header-paths.tsv")
+
     def test_tracked_tables_are_well_formed(self):
         import tomllib
         retail_source.read_include_paths(HOMM3_DIR / retail_source.INCLUDE_TABLE)
+        for image in (None, "h3maped", "h3ccmped"):
+            table = HOMM3_DIR / image_path(retail_source.HEADER_TABLE, image)
+            for spelling, header in retail_source.read_header_paths(table).items():
+                self.assertTrue((HOMM3_DIR / header).is_file(), f"{spelling}: {header}")
         for image, manifest in ((None, "config/units.toml"),
                                 ("h3maped", "config/units.h3maped.toml"),
                                 ("h3ccmped", "config/units.h3ccmped.toml")):
