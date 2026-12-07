@@ -1336,6 +1336,14 @@ unit = "SpellScrollPropsSheet"
 source = "src/Editor/SpellScrollPropsSheet.cpp"
 flags = "editor_o1_ob2_gr_windows_yu"
 
+# The map file version table, an object of its own with no code; see the
+# source and config/retail/h3maped/link-order.tsv.
+[[unit]]
+unit = "MapFileVersion"
+source = "src/Editor/MapFileVersion.cpp"
+flags = "editor_o1_ob2_gr_windows_yu"
+compare = false
+
 [[unit]]
 unit = "ResourcePropsGeneralPage"
 source = "src/Editor/ResourcePropsGeneralPage.cpp"

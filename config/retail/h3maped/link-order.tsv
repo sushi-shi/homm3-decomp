@@ -16,3 +16,4 @@ gzfile	gzinflatebuf	no function survives (/OPT:REF); gzio's gz_magic at .data 0x
 # object order gives StdAfx.cpp (behind SpellsDlg, ahead of TeamInfo), as in
 # the campaign editor (config/retail/h3ccmped/link-order.tsv).
 StdAfx	SpellsDlg	no code or data (/Yc stub); alphabetical slot between SpellsDlg and TeamInfo
+MapFileVersion	RandomGeneratorPropsDlg	no code; akMapFileVersion {14, 21, 28} at .rdata 0x541460, behind RandomGeneratorPropsDlg's vtable and before ResourcePropsGeneralPage's message map; retail's Rich counts one C2 8447 C++ object more without it

@@ -15,13 +15,6 @@
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/ResourcePropsGeneralPage.h"
 
-// Retail h3maped places this table (0x541460) first in this object's .rdata,
-// right before its message map (0x541470, IDC_RANDOM_QTY_RADIO's handler
-// 0x4b2e2c) and behind RandomGeneratorPropsDlg's vtable; no other source
-// defines it. The alternative reading, the tail of RandomGeneratorPropsDlg's
-// .rdata, is not excluded by the bytes.
-const int akMapFileVersion[GAME_VERSION_SOD + 1] = { 14, 21, 28 };
-
 VA(0x004b2822, 0xe6)
 TResourcePropsGeneralPage::TResourcePropsGeneralPage(TGameResource* pResource, EGameVersion mapVersion)
     : CPropertyPage(TResourcePropsGeneralPage::IDD),

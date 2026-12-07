@@ -79,10 +79,14 @@ kept from the game's line.
   `appmodul`, victor) and lowers code-order from 165 to 151.
 - Both editors link with no unresolved symbol. `creaturetype.cpp` defines
   `gDwellingType` and `g_creatureGenerator1Types` in all three images, as
-  retail places them. `ResourcePropsGeneralPage.cpp` defines
-  `akMapFileVersion` (0x541460, the first item in that object's `.rdata`)
-  and includes `GameMap.h`, whose `extern` declaration gives the `const`
-  table external linkage.
+  retail places them. `akMapFileVersion` is an object of its own in both
+  editors (`src/Editor/MapFileVersion.cpp`, name inferred): h3maped
+  0x541460 between RandomGeneratorPropsDlg and ResourcePropsGeneralPage,
+  h3ccmped 0x48a0a0 between NewCampaignDlg and ScenarioPropsCrossoverPage,
+  where the campaign editor never reads it. With it each editor's Rich
+  header has retail's count of C2 8447 C++ objects (h3ccmped 154; the
+  campaign editor's `rich` 2 -> 1). It reads only the precompiled header:
+  retail runs no initializer for it, and `<string>` would add one.
 - `gzfile` is a map-editor object although none of its code survives.
   `rmg`'s `TRandomMapRequest::generate`, a `/Gy` COMDAT that `/OPT:REF`
   drops because the editor never calls it, references `TGzFile`'s

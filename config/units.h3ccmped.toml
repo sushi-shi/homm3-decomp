@@ -623,6 +623,14 @@ unit = "PrimarySkillTraits"
 source = "src/Editor/PrimarySkillTraits.cpp"
 flags = "ccmped_o2_gr_windows"
 
+# The map file version table, an object of its own with no code; see the
+# source and config/retail/h3ccmped/link-order.tsv.
+[[unit]]
+unit = "MapFileVersion"
+source = "src/Editor/MapFileVersion.cpp"
+flags = "ccmped_o2_gr_windows"
+compare = false
+
 [[unit]]
 unit = "SkillMasteryTraits"
 source = "src/Editor/SkillMasteryTraits.cpp"

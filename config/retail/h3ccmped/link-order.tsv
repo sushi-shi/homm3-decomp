@@ -18,3 +18,4 @@
 unit	after	evidence
 T16bppPalette	artifact	no function survives (/OPT:REF); its guard 0x403280 follows artifact's 0x403250 and precedes Campaign Editor.cpp's first function 0x4032b0; the map editor's object of the same source sits in the same alphabetical slot (0x40657e, guard 0x4065a0, between ArtifactsDlg and BlackBox)
 StdAfx	spelldefs	no code or data (/Yc stub); alphabetical slot between spelldefs and TownTypeTraits; Rich: retail 154 C++ objects at 0xb20ff, 151 without it
+MapFileVersion	PrimarySkillTraits	no code; akMapFileVersion {14, 21, 28} at .rdata 0x48a0a0, behind NewCampaignDlg's CListBox vtable and before ScenarioPropsCrossoverPage's message map (Player and PrimarySkillTraits have no .rdata), the alphabetical slot of a source between them; retail's Rich counts one C2 8447 C++ object more without it
