@@ -195,7 +195,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                 if (bWasInactive) {
                     g_musicWasPlaying = false;
                     gpSoundManager->ResumeStream();
-                    gpSoundManager->resumeSamples();
+                    gpSoundManager->ResumeSamples();
                     if (!gbRemoteOn)
                         VideoResume();
                     gpMouseManager->ShowSystemCursor(false);
@@ -204,7 +204,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             } else {
                 if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
                     g_musicWasPlaying = true;
-                gpSoundManager->pauseSamples();
+                gpSoundManager->PauseSamples();
                 if (!gbRemoteOn)
                     VideoPause();
                 if (!bWasInactive)

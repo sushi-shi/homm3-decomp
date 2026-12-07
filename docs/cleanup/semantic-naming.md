@@ -365,8 +365,8 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   2 is `SMP_DONE` ("finished playing, or never started"), which is why
   `MemorySample` can reuse the slot. 8 is `SMP_STOPPED`, the state
   `PauseSamples` leaves for `ResumeSamples`.
-  - `CChatManager::playChatSample` passed `AIL_SAMPLE_PLAYING` to
-    `getSampleInfo`, whose argument is the operation
+  - `CChatManager::PlayChatSound` passed `AIL_SAMPLE_PLAYING` to
+    `DigitalReport`, whose argument is the operation
     `SAMPLE_INFO_PLAYING`. Both are 4.
 - **Changed:** `AIL_SAMPLE_DONE` and `AIL_SAMPLE_STOPPED`, all
   enumerators bound to the Mss.h macros; `SAMPLE_INFO_PLAYING` in the

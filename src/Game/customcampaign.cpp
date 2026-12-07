@@ -2561,7 +2561,7 @@ void TCampaignBrief::MapTextStruct::play()
                 speechStarted = true;
             } else if (mp3Started) {
                 if (speech && !speechDone) {
-                    speechDone = gpSoundManager->getSampleInfo(
+                    speechDone = gpSoundManager->DigitalReport(
                                       speech->memSample.memHSample,
                                       soundManager::SAMPLE_INFO_PLAYING)
                                   == 0;

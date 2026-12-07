@@ -686,7 +686,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     changed = true;
 
     if (!isSysMsg) {
-        playChatSample(NULL);
+        PlayChatSound(NULL);
     }
 }
 
@@ -728,7 +728,7 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
         isSysMsg = false;
     }
 
-    playChatSample(g_turnDurSample);
+    PlayChatSound(g_turnDurSample);
 }
 
 VA(0x00553aa0, 0xC0)
@@ -751,7 +751,7 @@ void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
     isSysMsg = true;
     AddChat(finalText);
     isSysMsg = false;
-    playChatSample(g_sysMsgSample);
+    PlayChatSound(g_sysMsgSample);
 }
 
 VA(0x00553b60, 0xCA)
@@ -773,7 +773,7 @@ void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
 
     isSysMsg = true;
     AddChat(finalText);
-    playChatSample(g_playerDropSample);
+    PlayChatSound(g_playerDropSample);
     isSysMsg = false;
 }
 
@@ -796,17 +796,19 @@ void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
 
     isSysMsg = true;
     AddChat(finalText);
-    playChatSample(g_playerEnterSample);
+    PlayChatSound(g_playerEnterSample);
     isSysMsg = false;
 }
 
 // Mac retains one method called by all five chat formatters; Windows
-// inlines its sound-state and fallback sequence at those call sites.
+// inlines its sound-state and fallback sequence at those call sites. The HD
+// Android port names it CChatManager::PlayChatSound(sample*), with the same
+// five callers and the MemorySample/DigitalReport calls.
 MAC_ADDRESS(0x2119d8, 0xa0)
-void CChatManager::playChatSample(sample* preferred)
+void CChatManager::PlayChatSound(sample* preferred)
 {
     if (m_chatMemSample
-        && gpSoundManager->getSampleInfo(
+        && gpSoundManager->DigitalReport(
             m_chatMemSample, soundManager::SAMPLE_INFO_PLAYING))
         return;
     if (!preferred)

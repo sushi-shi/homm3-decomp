@@ -146,7 +146,7 @@ soundManager::soundManager()
 // Mac open retains this boundary; its native channel/group setup differs
 // from the Windows Miles handle allocation below.
 MAC_ADDRESS(0x2186d8, 0x11c)
-void soundManager::initializeSamples()
+void soundManager::AllocateSampleHandles()
 {
     if (!gbNoSound && ds) {
         int count;
@@ -259,7 +259,7 @@ int soundManager::Open(int newPriority)
         }
         m_playSounds = 1;
 
-        initializeSamples();
+        AllocateSampleHandles();
         m_samples = 1;
     }
 
@@ -314,7 +314,7 @@ void soundManager::Close()
 // Complete's desktop activation pair: AppWndProc's WM_ACTIVATEAPP calls
 // PauseSamples on deactivation and ResumeSamples on reactivation.
 VA(0x00599b90, 0xAB)
-void soundManager::resumeSamples()
+void soundManager::ResumeSamples()
 {
     if (gbNoSound)
         return;
@@ -331,7 +331,7 @@ void soundManager::resumeSamples()
 }
 
 VA(0x00599c40, 0x14B)
-void soundManager::pauseSamples()
+void soundManager::PauseSamples()
 {
     if (gbNoSound)
         return;
@@ -341,7 +341,7 @@ void soundManager::pauseSamples()
         return;
     EnterCriticalSection(&section_sound_call);
     for (int i = 0; i < m_sampleNum; i++) {
-        g_sampleWasPlaying[i] = getSampleInfo(m_sampleHandles[i], SAMPLE_INFO_PLAYING);
+        g_sampleWasPlaying[i] = DigitalReport(m_sampleHandles[i], SAMPLE_INFO_PLAYING);
         AIL_stop_sample(m_sampleHandles[i]);
     }
     LeaveCriticalSection(&section_sound_call);
@@ -404,7 +404,7 @@ void soundManager::WaitSample(ds_memsample* sample, int time)
     if (time < 0)
         time = 4000;
     unsigned long deadline = GameTime::Get() + time;
-    while (gpSoundManager->getSampleInfo(sample, SAMPLE_INFO_PLAYING)) {
+    while (gpSoundManager->DigitalReport(sample, SAMPLE_INFO_PLAYING)) {
         if (GameTime::IsPast(deadline))
             return;
         Process1WindowsMessage();
@@ -453,7 +453,7 @@ void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long va
 // initialization after them.
 VA(0x0059a030, 0x87)
 MAC_ADDRESS(0x218b48, 0xac)
-int soundManager::getSampleInfo(ds_memsample* inSample, short operation)
+int soundManager::DigitalReport(ds_memsample* inSample, short operation)
 {
     if (gbNoSound)
         return 0;
@@ -491,7 +491,7 @@ void soundManager::AdjustSoundVolumes()
     for (int i = 1; i < m_sampleNum; i++) {
         ds_memsample* handle = m_sampleHandles[i];
         if (gConfig.soundOn) {
-            if (getSampleInfo(handle, SAMPLE_INFO_PLAYING))
+            if (DigitalReport(handle, SAMPLE_INFO_PLAYING))
                 ModifySample(handle, SAMPLE_MODIFY_RESTORE_VOLUME, iLastVolume[i]);
         } else {
             ModifySample(handle, SAMPLE_MODIFY_SET_VOLUME, 0);
@@ -623,7 +623,7 @@ void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
     if (iMilliWait < 0)
         iMilliWait = 4000;
     unsigned long lWaitTil = GameTime::Get() + iMilliWait;
-    while (sample2.playSample && gpSoundManager->getSampleInfo(
+    while (sample2.playSample && gpSoundManager->DigitalReport(
                sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)) {
         if (GameTime::IsPast(lWaitTil))
             break;
@@ -679,7 +679,7 @@ void __cdecl waitEndSampleThread(void* arglist)
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
     int elapsed = 0;
     if (launched->m_sample2.playSample) {
-        while (!bInShutDown && gpSoundManager->getSampleInfo(
+        while (!bInShutDown && gpSoundManager->DigitalReport(
                    launched->m_sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)
                && elapsed < launched->m_maxTime) {
             Sleep(100);

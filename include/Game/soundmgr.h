@@ -136,9 +136,14 @@ public:
     // baseManager's third pure slot. Declared so kb's InitMainClasses can
     // `new` this manager; the vftable at 0x63fe54 already carries the slot.
     virtual int Main(message& msg);
-    void initializeSamples();
+    // HD Android names Open's sample-handle allocator, the per-sample query
+    // and the activation pair (soundManager::AllocateSampleHandles(),
+    // DigitalReport(int, short), PauseSamples(), ResumeSamples()); its
+    // DigitalReport callers are WaitEndSample, CampaignWait and
+    // CChatManager::PlayChatSound, ours' counterparts.
+    void AllocateSampleHandles();
     ds_memsample* MemorySample(sample* sPtr);
-    int getSampleInfo(ds_memsample* inSample, short operation);
+    int DigitalReport(ds_memsample* inSample, short operation);
     void SwitchAmbientMusic(int newMusicFileId);
     void StopAllSamples(int bStopMusicToo);
     void StopSample(ds_memsample* inSample);
@@ -150,8 +155,8 @@ public:
     void StartMP3(const char* filename, int loopCount, bool bStopSamples);
     void StopMP3();
     void ResumeStream();          // 0x59ac00
-    void resumeSamples();         // 0x599b90, name provisional
-    void pauseSamples();          // 0x599c40, name provisional
+    void ResumeSamples();         // 0x599b90
+    void PauseSamples();          // 0x599c40
     // WinCE defines the no-op service_sounds in SoundMgr.h:140. Complete's Miles
     // implementation is defined in soundmgr.cpp; see its platform evidence comment.
     void service_sounds();
