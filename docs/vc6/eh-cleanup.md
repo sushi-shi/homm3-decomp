@@ -263,16 +263,24 @@ tree's local names:
 | `TCampaignDoc::OnExportScenarioMaps` | `wait` | 0x0c | 0x04 | 8 / 0 |
 | `TScenarioOptionsStartingHeroDlg::getOptions` | two temporaries | 0x1c, 0x2c | 0x18, 0x28 | one 4-byte local more in retail |
 
-So retail's local names (or scope set) differ. With the other locals'
-names held, `wait`'s bucket alone fits OnRefresh and OnExport at 15,
-exportScenarioMap at 4..7 and loadScenarioMap at none (44 lies between its
-bucket-4 sum 40 and bucket-5 sum 48): no one spelling of the cursor serves
-all four, and no native record names these locals. The sibling
-`TScenarioOptionsCrossoverScenarioDlg::getOptions`, whose `else` branch
-declares one local more (`const TScenario& scenario`), has retail's
-offsets. These are left for a decision on fitted local names; probe them
-with `lea`/`mov` offsets of the function's `.text$x` section (the four
-`CampaignDoc` ones compile in one `cc_wrap` run of the unit).
+Every campaign editor build has retail's offsets in all five functions (AB
+2.0's h3camped, SoD 3.0, the German and Buka 2000 links, the Polish 2002 and
+Buka 2003 recompiles), and the compiler states do not move them: IL handle
+shifts k = 0..63 (uniform, and at five positions for CampaignDoc), the
+leftover phase flag 0/1 and C1XX heap pads 0..10240 all leave both units'
+offsets as they were (2026-12-07). So the source decides.
+
+`getOptions` is solved by structure: its else branch names the scenario
+reference before reading the map, as the crossover dialog's does, and the
+two temporaries take retail's offsets with the body unchanged. The four
+`CampaignDoc` functions have no such evidence; their fit is a flagged lever
+([levers](../cleanup/levers.md), "Fitted local names for CampaignDoc's
+wait-cursor funclets"). Two cautions from it: a local added to an outer
+scope also moves the funclets of nested-scope objects (they are laid out
+below the outer scope's total), so a fit there renames rather than adds;
+and an added local can change register allocation (a buffer pointer local
+moved OnExportScenarioMaps' registers), so every candidate is compiled and
+compared, not only its funclets.
 
 ## Catch scopes can explain an apparent inliner wall
 
