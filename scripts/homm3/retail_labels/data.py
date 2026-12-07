@@ -265,8 +265,16 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
         # is in an included header. That is a definition in this TU, unlike
         # a bare extern whose storage lives in an unauthored compiland.
         definition = cursor.get_definition()
+        # C: a file-scope object declared without `extern` and without an
+        # initializer is a tentative definition (C89 3.7.2). It owns the
+        # storage (Victor's COMMON globals and .bss locks), but Clang reports
+        # no definition for it.
+        tentative = (path.suffix.lower() == '.c'
+                     and cursor.storage_class != cx.StorageClass.EXTERN
+                     and cursor.semantic_parent.kind == cx.CursorKind.TRANSLATION_UNIT)
         fact = dict(name=name, size=size, type=cursor.type.spelling,
-                    defined=definition is not None and definition.is_definition(),
+                    defined=tentative or (definition is not None
+                                          and definition.is_definition()),
                     internal=internal,
                     source=f'{path.relative_to(profiles.project.root)}:{cursor.location.line}')
         for address in addresses:
