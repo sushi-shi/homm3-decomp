@@ -2803,8 +2803,9 @@ finished:
 OD_ADDRESS(0x0073a260, 0x2c)
 static int __stdcall victorJpegCloseMemory(int file)
 {
-    if (file >= 1 && file <= 4)
-        g_victorJpegMemoryFiles[file - 1].m_handle = 0;
+    if (file >= 1 && file <= 4) {
+        memset(&g_victorJpegMemoryFiles[file - 1], 0, sizeof(VictorJpegMemoryFile));
+    }
     return 0;
 }
 
@@ -2813,37 +2814,38 @@ static int __stdcall victorJpegCloseMemory(int file)
 OD_ADDRESS(0x0073a290, 0x43)
 static long __stdcall victorJpegSeekMemory(int file, long offset, int origin)
 {
-    VictorJpegMemoryFile* memory;
-    if (file < 1 || file > 4)
-        return -1;
-    memory = &g_victorJpegMemoryFiles[file - 1];
-    if (origin == 0) {
-        memory->m_position = offset;
-        return memory->m_position;
+    long position = -1;
+    if (file >= 1 && file <= 4) {
+        VictorJpegMemoryFile* memory = &g_victorJpegMemoryFiles[file - 1];
+        switch (origin) {
+        case 0:
+            memory->m_position = offset;
+            break;
+        case 1:
+            memory->m_position += offset;
+            break;
+        }
+        position = memory->m_position;
     }
-    if (origin == 1) {
-        memory->m_position += offset;
-        return memory->m_position;
-    }
-    return memory->m_position;
+    return position;
 }
 
 // repfiles98 0x40c1ac: the memory file's read, shortened to what can be
 // read.
-OD_ADDRESS(0x0073a2e0, 0xb3)
+OD_ADDRESS(0x0073a2e0, 0x93)
 static unsigned int __stdcall victorJpegReadMemory(int file, void* buffer, unsigned int count)
 {
-    VictorJpegMemoryFile* memory;
-    unsigned char* source;
-    if (file < 1 || file > 4)
-        return (unsigned int)(-1);
-    memory = &g_victorJpegMemoryFiles[file - 1];
-    source = memory->m_buffer + memory->m_position;
-    if (IsBadHugeReadPtr(source, count) == 1)
-        count = victorJpegReadableLength(source, count);
-    memcpy(buffer, source, count);
-    memory->m_position += count;
-    return count;
+    unsigned int result = (unsigned int)(-1);
+    if (file >= 1 && file <= 4) {
+        VictorJpegMemoryFile* memory = &g_victorJpegMemoryFiles[file - 1];
+        unsigned char* source = memory->m_buffer + memory->m_position;
+        if (IsBadHugeReadPtr(source, count) == 1)
+            count = victorJpegReadableLength(source, count);
+        memcpy(buffer, source, count);
+        memory->m_position += count;
+        result = count;
+    }
+    return result;
 }
 
 // repfiles98 0x40f138: the readable length of a block, by bisection.
