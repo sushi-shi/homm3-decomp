@@ -664,3 +664,54 @@ editors MFC's `wincore.obj` already pulls `GetVersion`, `GetProcAddress` and
 fourteen campaign and twelve map imports requires an independent record of
 the discarded callers or their original objects. The sorting and counting
 experiments are described in the [link layout reference](link-layout.md#import-libraries-and-dropped-imports).
+
+## The campaign editor's code order and Rich header (2026-12-07)
+
+`link-diff`'s campaign editor rows, read against retail object by object:
+
+- **code-order** (122). About 82 rows are `/OPT:ICF` survivors: the
+  candidate keeps another copy of a fold group than retail (all of
+  NAFXCW's, LIBCPMT's and most LIBCMT rows, and the object rows whose
+  candidate address holds several names). The survivor is a function of
+  the whole COMDAT array ([fold survivors](link-layout.md#fold-survivors)),
+  so these wait for the array: the non-exact functions' sizes, the
+  objects' COMDAT emission and the two modules the Rich header still lacks
+  (below). Twelve are exception funclets that follow their parents. The rest
+  are emission order inside objects: `Campaign` (9), `DIBSection` (5:
+  retail emits `??_GT16bppDIBSection` and `~T16bppBitmapBase<K>` ahead of
+  the first constructor, in both editors; compiling the source against the
+  campaign editor's precompiled header moves the deleting destructor up but
+  not ahead of it), `CampaignDoc` (3, above), `GameMapHeader` (2, not
+  exact), `MemoryDC` (`CGdiObject`'s constructor, which retail emits behind
+  `setMenuItemText`), and the load order of four library members: LIBCMT's
+  `crt0dat`/`strdup` (`CampaignEditor.obj` lists `__strdup` ahead of
+  `_exit` in its symbol table, retail's search met `_exit` first),
+  `stricmp`, `tolower`, and Victor's PCX kernels
+  ([Victor](../vc6/victor-library.md#library-members)).
+- Fixed: functions retail emits in definition order that the tree had made
+  `static` (VC6 emits a called static behind its first caller): MainFrame's
+  four menu text helpers, `promptMapFileName`, `isCreatureBefore` and
+  `addCreature`; ResourceManager's `GetFromCache` (ahead of `AddToCache`,
+  as Mac has it) and `LODHeader::LODHeader` (behind `~LODFile`, Dreamcast's
+  line order). 126 -> 122, all of those rows gone, a few survivor rows
+  traded.
+- **code-unplaced** (160), **code-absent** (320), **untranslated** (3) are
+  all non-exact functions' bytes: `artifact`'s `bitset<19>::reference`
+  operators that `InitializeArtifactTraitsTable` emits where retail keeps
+  `bitset<19>::set` (0x402f30, 93 B; the three untranslated fields point
+  at them), `GameMapHeader`'s `vector<THeroID>::capacity` (0x423e40) and
+  `bitset<156>::set` (0x424b50), and `readStartingOptions`' eleven funclets
+  (0x481790..0x481800).
+- **rich** (2): retail counts one more C++ object at 11/8447 (154 against
+  153) and one more C object at 10/8168 (200 against 199). The map editor
+  also lacks one C++ object (285 against 284) but no C object; the game
+  matches. Counting the candidate's loaded modules by `@comp.id` reproduces
+  its header exactly, so the two are modules retail loaded that leave no
+  bytes: LIBCMT is built with `/Gy`, so a member whose functions `/OPT:REF`
+  drops and that has no data is invisible, and the same holds for a C++
+  object whose code is all unreferenced. A C++ module common to both
+  editors that calls a CRT function the map editor already loads would
+  explain both counts; of the map editor's C members the campaign editor
+  lacks, `fprintf`, `rand` and `rewind` have no data. Nothing references
+  `Bitmap8Bit` in either editor (no `GetBitmap8` in Dreamcast, Mac or Loki),
+  so the Libraries' `bitmap8` is not it. Unidentified.
