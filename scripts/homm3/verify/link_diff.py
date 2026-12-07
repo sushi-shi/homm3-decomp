@@ -2116,6 +2116,10 @@ class Report:
     details: dict[str, list[str]]
     #: code-unplaced bytes by `unplaced_key`, gated against config/link_unplaced.tsv
     unplaced: dict[tuple[str, str], int] = field(default_factory=dict)
+    #: (retail RVA, candidate VA, bytes, part of a non-exact function) of
+    #: every placed contribution with bytes, which `homm3 verify exe-diff`
+    #: pairs addresses through
+    placed: list[tuple[int, int, int, bool]] = field(default_factory=list)
 
 
 _INITIALIZER = re.compile(r"_\$E\d+")
@@ -2515,7 +2519,10 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     counts["retail-data"] = sum(min(vsize, rawsize) for name, _rva, vsize, _raw, rawsize
                                 in expected.sections if name in (".rdata", ".data"))
     counts["retail-rsrc"] = rsrc_want[2]
-    return Report(counts, details, unplaced)
+    placed = sorted({(c.retail, c.candidate, c.size,
+                      bool(c.code and (c.nonexact or scores.get(c.retail, 100.0) < 100.0)))
+                     for c in linked if c.retail is not None and not c.uninitialized})
+    return Report(counts, details, unplaced, placed)
 
 
 def _rsrc_difference(want: bytes, want_rva: int, got: bytes, got_rva: int) -> int:
