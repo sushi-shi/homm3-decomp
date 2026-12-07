@@ -3,7 +3,7 @@
 # census, manifest or shared-source change.
 # generator: homm3.census.placements
 # exe: h3ccmped.exe sha256=93e98214c1d21d320281f3ef6b8db5bb2ab5a1056b84bf0cf34815d01f7533c1 size=1212416
-# date: 2026-12-06
+# date: 2026-12-07
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	size	kind	name	unit	linkage	evidence
 0x00001020	0x15d	func	??0runtime_error@std@@QAE@ABV01@@Z	gzinflatebuf	external	referenced by ?_Doraise@runtime_error@std@@MBEXXZ at +0x9
@@ -217,7 +217,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000f5c0	0x51	func	??4?$auto_ptr@VTScenarioStartingBonus@@@std@@QAEAAV01@ABV01@@Z	Campaign	external	masked body (81 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x0000f620	0x66	func	??4reference@?$bitset@$0IK@@std@@QAEAAV012@_N@Z	Campaign	external	masked body (102 bytes, 1 relocations) unique at a census start
 0x0000f690	0x66	func	??4reference@?$bitset@$0IB@@std@@QAEAAV012@_N@Z	Campaign	external	masked body (102 bytes, 1 relocations) unique at a census start
-0x0000f700	0x11	func	??D?$TBitsetIterator@$07@@QBE?AVreference@?$bitset@$07@std@@XZ	GameMapHeader	external	masked body (17 bytes, 0 relocations) unique at a census start; ICF-folded with 7 identical bodies
+0x0000f700	0x11	func	??D?$bitset_iterator@$07@@QBE?AVreference@?$bitset@$07@std@@XZ	GameMapHeader	external	masked body (17 bytes, 0 relocations) unique at a census start; ICF-folded with 7 identical bodies
 0x0000f720	0x63	func	??4reference@?$bitset@$0HP@@std@@QAEAAV012@_N@Z	Campaign	external	masked body (99 bytes, 1 relocations) unique at a census start
 0x0000f790	0x19	func	??0_TWrapper@?$TRefCountingAutoPtr@VTCampaignScenarioMap@@@@QAE@V?$auto_ptr@VTCampaignScenarioMap@@@std@@@Z	Campaign	external	masked body (25 bytes, 0 relocations) unique at a census start
 0x0000f7b0	0x34	func	?visit@?$TScenarioStartingBonusRHSEquivalencyTester@VTScenarioBonusArtifact@@@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\Campaign.cpp2305427830@@UAEXABVTScenarioBonusArtifact@@@Z	Campaign	external	masked body (52 bytes, 0 relocations) unique at a census start; ICF-folded with 3 identical bodies
@@ -391,7 +391,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00023e00	0x11	func	?flip@?$bitset@$07@std@@QAEAAV12@XZ	GameMapHeader	external	masked body (17 bytes, 0 relocations) unique at a census start
 0x00023e20	0x14	func	?_Tidy@?$bitset@$07@std@@AAEXK@Z	GameMapHeader	external	masked body (20 bytes, 0 relocations) unique at a census start
 0x00024000	0x2e	func	?_Ucopy@?$vector@W4THeroID@@V?$allocator@W4THeroID@@@std@@@std@@IAEPAW4THeroID@@PBW43@0PAW43@@Z	GameMapHeader	external	masked body (46 bytes, 0 relocations) unique at a census start
-0x00024030	0x28	func	??0?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@QAE@ABU?$less@H@1@_NABV?$allocator@UTCustomHero@TGameMapHeader@@@1@@Z	GameMapHeader	external	masked body (40 bytes, 1 relocations) at 2 census starts; its referents agree with retail's at this one only
+0x00024030	0x28	func	??0?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@QAE@ABU?$less@H@1@_NABV?$allocator@UTCustomHero@TGameMapHeader@@@1@@Z	GameMapHeader	external	referenced by ??0TGameMapHeader@@QAE@AAVTRawIStream@@H@Z at +0xbc
 0x00024060	0x127	func	?insert@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@QAE?AU?$pair@Viterator@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@_N@2@ABU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@2@@Z	GameMapHeader	external	masked body (295 bytes, 7 relocations) at 2 census starts; its referents agree with retail's at this one only
 0x00024190	0x17	func	?_Tidy@?$bitset@$0IA@@std@@AAEXK@Z	GameMapHeader	external	masked body (23 bytes, 0 relocations) unique at a census start
 0x000241b0	0x16	func	??0?$pair@Viterator@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@_N@std@@QAE@ABViterator@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@1@AB_N@Z	GameMapHeader	external	masked body (22 bytes, 0 relocations) unique at a census start
@@ -406,6 +406,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00024a30	0x66	func	??4reference@?$bitset@$0JM@@std@@QAEAAV012@_N@Z	GameMapHeader	external	masked body (102 bytes, 1 relocations) unique at a census start
 0x00024aa0	0x66	func	??4reference@?$bitset@$0IA@@std@@QAEAAV012@_N@Z	GameMapHeader	external	masked body (102 bytes, 1 relocations) unique at a census start
 0x00024b10	0x31	func	?test@?$bitset@$07@std@@QBE_NI@Z	GameMapHeader	external	masked body (49 bytes, 1 relocations) unique at a census start
+0x00024b50	0x60	func	?set@?$bitset@$0JM@@std@@QAEAAV12@I_N@Z	GameMapHeader	external	masked body (96 bytes, 1 relocations) unique at a census start
 0x00024bb0	0x34	func	?test@?$bitset@$0IA@@std@@QBE_NI@Z	GameMapHeader	external	masked body (52 bytes, 1 relocations) unique at a census start
 0x00024bf0	0xe0	func	?_Xran@?$bitset@$08@std@@ABEXXZ	GameMapHeader	external	referenced by ??4reference@?$bitset@$08@std@@QAEAAV012@_N@Z at +0x12
 0x00024cd0	0xe0	func	?_Xran@?$bitset@$0IA@@std@@ABEXXZ	GameMapHeader	external	referenced by ??4reference@?$bitset@$0IA@@std@@QAEAAV012@_N@Z at +0x15
@@ -651,9 +652,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00044170	0x1b	func	?read@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPAXH@Z	resourcemanager	external	masked body (27 bytes, 1 relocations) unique at a census start
 0x00044190	0x1f	func	?read@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPAXH@Z	resourcemanager	external	masked body (31 bytes, 1 relocations) unique at a census start
 0x000441b0	0x5	func	?write@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPBXH@Z	resourcemanager	external	vtable of t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager (RTTI) slot 2; ICF-folded with 1 identical bodies
-0x000441d0	0x79	func	__h3cg$resourcemanager$static_ctor$g_resourceLodSlots	resourcemanager	external	masked body (121 bytes, 24 relocations) unique at a census start
 0x00044250	0x17	func	??0TResourceLODSlot@@QAE@PBD@Z	resourcemanager	external	masked body (23 bytes, 1 relocations) unique at a census start
-0x000443d0	0xea	func	__h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts	resourcemanager	external	masked body (234 bytes, 16 relocations) unique at a census start
 0x000444c0	0x1c	func	??MTCacheMapKey@ResourceManager@@QBA_NABV01@@Z	resourcemanager	external	masked body (28 bytes, 1 relocations) unique at a census start
 0x000445a0	0x7e	func	?GetFromCache@ResourceManager@@YAPAVresource@@PBD@Z	resourcemanager	external	masked body (126 bytes, 7 relocations) unique at a census start
 0x00044620	0x44	func	?AddToCache@ResourceManager@@YAXPAVresource@@@Z	resourcemanager	external	masked body (68 bytes, 3 relocations) unique at a census start
@@ -864,18 +863,6 @@ rva	size	kind	name	unit	linkage	evidence
 0x000911c4	0x7c	data	_cplext	inftrees	internal	referenced by @inflate_trees_dynamic@36 at +0x55
 0x00091240	0x78	data	_cpdist	inftrees	internal	referenced by @inflate_trees_dynamic@36 at +0xa4
 0x000912b8	0x78	data	_cpdext	inftrees	internal	referenced by @inflate_trees_dynamic@36 at +0x9f
-0x00091330	0x8	data	_g_roeSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x20
-0x00091338	0x8	data	_g_roeBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x2c
-0x00091340	0x8	data	_g_roeSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x38
-0x00091348	0xc	data	_g_abSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x61
-0x00091354	0xc	data	_g_abBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x69
-0x00091360	0xc	data	_g_abSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x71
-0x0009136c	0x4	data	_g_sodSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x96
-0x00091370	0x4	data	_g_sodBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x9e
-0x00091374	0x8	data	_g_sodSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xaa
-0x0009137c	0x8	data	_g_completeSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xc6
-0x00091384	0x8	data	_g_completeBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xd2
-0x0009138c	0x8	data	_g_completeSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xde
 0x00091394	0xc	data	_?fallbackName@?M@??GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z@4QBDB	resourcemanager	internal	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x134
 0x000913b0	0x10	data	_?fallbackName@?M@??loadBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z@4QBDB	resourcemanager	internal	referenced by ?loadBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z at +0x171
 0x00091430	0x8	data	??_8?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@7B@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x2a
@@ -4141,14 +4128,14 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c325c	0x4	data	?SoundFileCD@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x4b
 0x000c3260	0x4	data	?SoundFile@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x2b
 0x000c3264	0x4	data	?g_discSoundFile@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0xb
-0x000c3268	0xd	data	??_C@_0N@EKDM@h3abp_sp?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x6a
-0x000c3278	0xd	data	??_C@_0N@KGFB@h3abp_bm?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x5b
-0x000c3288	0xd	data	??_C@_0N@LBBM@h3psprit?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x4c
-0x000c3298	0xd	data	??_C@_0N@EPHN@h3pbitma?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x3d
-0x000c32a8	0xd	data	??_C@_0N@BELG@h3ab_spr?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x2e
-0x000c32b8	0xd	data	??_C@_0N@KHBA@h3ab_bmp?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x1f
-0x000c32c8	0xd	data	??_C@_0N@IPMF@h3sprite?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x10
-0x000c32d8	0xd	data	??_C@_0N@LJNO@h3bitmap?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x1
+0x000c3268	0xd	data	??_C@_0N@EKDM@h3abp_sp?4lod?$AA@	resourcemanager	external	string literal referenced by _$E22
+0x000c3278	0xd	data	??_C@_0N@KGFB@h3abp_bm?4lod?$AA@	resourcemanager	external	string literal referenced by _$E22
+0x000c3288	0xd	data	??_C@_0N@LBBM@h3psprit?4lod?$AA@	resourcemanager	external	string literal referenced by _$E22
+0x000c3298	0xd	data	??_C@_0N@EPHN@h3pbitma?4lod?$AA@	resourcemanager	external	string literal referenced by _$E22
+0x000c32a8	0xd	data	??_C@_0N@BELG@h3ab_spr?4lod?$AA@	resourcemanager	external	string literal referenced by _$E22
+0x000c32b8	0xd	data	??_C@_0N@KHBA@h3ab_bmp?4lod?$AA@	resourcemanager	external	string literal referenced by _$E22
+0x000c32c8	0xd	data	??_C@_0N@IPMF@h3sprite?4lod?$AA@	resourcemanager	external	string literal referenced by _$E22
+0x000c32d8	0xd	data	??_C@_0N@LJNO@h3bitmap?4lod?$AA@	resourcemanager	external	string literal referenced by _$E22
 0x000c3390	0x10	data	??_C@_0BA@FCAH@ResourceManager?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x144
 0x000c33a0	0x12	data	??_C@_0BC@HPKI@ResourceManager?3?3?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xda
 0x000c33b4	0x16	data	??_C@_0BG@CBKO@?5could?5not?5find?5the?5?$CC?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xd0
@@ -4239,13 +4226,13 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c8f20	0x8	data	_?pRandomName@?9??InitializeTownTypeTraitsTable@@YAXXZ@4V?$TAutoArrayPtr@D@@A	TownTypeTraits	internal	referenced by ?InitializeTownTypeTraitsTable@@YAXXZ at +0x224
 0x000c8f28	0x1	data	_?$S485@?2??InitializeTownTypeTraitsTable@@YAXXZ@4EA	TownTypeTraits	internal	referenced by ?InitializeTownTypeTraitsTable@@YAXXZ at +0xf
 0x000c8f30	0x10	data	_rampartGenerator1	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$rampartGenerator1 at +0x2
-0x000c8f40	0x8	data	_randomGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator3 at +0x2
-0x000c8f48	0x8	data	_randomGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator4 at +0x2
+0x000c8f40	0x8	data	_randomGenerator3	TownTypeTraits	internal	referenced by _apRandomGeneratorTraits at +0x8
+0x000c8f48	0x8	data	_randomGenerator4	TownTypeTraits	internal	referenced by _apRandomGeneratorTraits at +0xc
 0x000c8f50	0x1f0	data	?aInfernoBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aInfernoBuildingTraits at +0x8
-0x000c9140	0x8	data	_randomGenerator2	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator2 at +0x2
+0x000c9140	0x8	data	_randomGenerator2	TownTypeTraits	internal	referenced by _apRandomGeneratorTraits at +0x4
 0x000c9148	0x1ec	data	?aCastleBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aCastleBuildingTraits at +0x8
 0x000c9334	0x1c	data	?_s_akBaseName@TIndeterminateGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@0PAPBDA	TownTypeTraits	external	referenced by 0x00032b40 at +0x1c7
-0x000c9350	0x8	data	_randomGenerator1	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator1 at +0x2
+0x000c9350	0x8	data	_randomGenerator1	TownTypeTraits	internal	referenced by _apRandomGeneratorTraits at +0x0
 0x000c9358	0x10	data	_towerGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator7 at +0x2
 0x000c9368	0x1f0	data	?aRandomBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aRandomBuildingTraits at +0xa
 0x000c9558	0x10	data	_infernoGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$infernoGenerator6 at +0x2
@@ -4262,8 +4249,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c97e8	0x1f0	data	?aStrongholdBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aStrongholdBuildingTraits at +0x8
 0x000c99d8	0x10	data	_infernoGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$infernoGenerator7 at +0x2
 0x000c99e8	0x10	data	_strongholdGenerator1	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$strongholdGenerator1 at +0x2
-0x000c99f8	0x8	data	_randomGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator6 at +0x2
-0x000c9a00	0x8	data	_randomGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator5 at +0x2
+0x000c99f8	0x8	data	_randomGenerator6	TownTypeTraits	internal	referenced by _apRandomGeneratorTraits at +0x14
+0x000c9a00	0x8	data	_randomGenerator5	TownTypeTraits	internal	referenced by _apRandomGeneratorTraits at +0x10
 0x000c9a08	0x10	data	_dungeonGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$dungeonGenerator4 at +0x2
 0x000c9a18	0x1ec	data	?aConfluxBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aConfluxBuildingTraits at +0xa
 0x000c9c08	0x10	data	_dungeonGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$dungeonGenerator3 at +0x2
@@ -4317,7 +4304,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ca518	0x10	data	_towerGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator6 at +0x2
 0x000ca528	0x10	data	_necropolisGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$necropolisGenerator5 at +0x2
 0x000ca538	0x1f0	data	?aRampartBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aRampartBuildingTraits at +0x8
-0x000ca728	0x8	data	_randomGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator7 at +0x2
+0x000ca728	0x8	data	_randomGenerator7	TownTypeTraits	internal	referenced by _apRandomGeneratorTraits at +0x18
 0x000ca730	0x10	data	_towerGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator3 at +0x2
 0x000ca740	0x10	data	_rampartGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$rampartGenerator5 at +0x2
 0x000ca750	0xc	data	_rampartGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$rampartGenerator4 at +0x2
@@ -4334,11 +4321,11 @@ rva	size	kind	name	unit	linkage	evidence
 0x000cc80c	0x4	data	?RedMask@ResourceManager@@3KA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x49
 0x000cc810	0x4	data	?GreenMask@ResourceManager@@3KA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x4e
 0x000cc814	0x4	data	?BlueBits@ResourceManager@@3HA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0xe0
-0x000cc818	0xc80	data	?g_resourceLodSlots@@3PAUTResourceLODSlot@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x6
+0x000cc818	0xc80	data	?g_resourceLodSlots@@3PAUTResourceLODSlot@@A	resourcemanager	external	referenced by ?openArchiveResource@@YA_NH@Z at +0x29
 0x000cd498	0x10	data	_LODPath	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$LODPath at +0x6
 0x000cd4a8	0x24	data	?g_soundHeaderDescriptors@@3PAUTSoundHeaderDescriptor@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x10
-0x000cd4d0	0x10	data	?g_resourceCache@@3V?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceCache at +0xc
-0x000cd4e0	0x60	data	?g_resourceArchiveContexts@@3PAUTResourceArchiveContext@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x14
+0x000cd4d0	0x10	data	?g_resourceCache@@3V?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@A	resourcemanager	external	referenced by ?AddToCache@ResourceManager@@YAXPAVresource@@@Z at +0x2b
+0x000cd4e0	0x60	data	?g_resourceArchiveContexts@@3PAUTResourceArchiveContext@@A	resourcemanager	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0xaf
 0x000cd540	0x4	data	?numSoundCD@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x46
 0x000cd544	0x4	data	?numSound@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x26
 0x000cd548	0x4	data	?g_discSoundEntryCount@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x6
