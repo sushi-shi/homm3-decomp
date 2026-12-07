@@ -85,7 +85,9 @@ public:
 // editor's /Ob1 build expands the constructor at every use (h3maped
 // 0x4db0a4), so it is an inline member, and calls operator< out of line with
 // both keys on the stack and caller cleanup (0x4dafb0 from 0x4de3d9), a
-// __cdecl member.
+// __cdecl member. The /Od SoD 3.1 game reads the name through an accessor
+// (0x63f440, `return this`) in operator< (0x63f400, both keys) and in
+// Report; the name of the accessor is not recorded.
 class TCacheMapKey {
 public:
     char name[13];
@@ -97,6 +99,7 @@ public:
         strncpy(name, n, 12);
         name[12] = 0;
     }
+    const char* getName() const { return name; }
     bool __cdecl operator<(const TCacheMapKey& y) const;
 };
 
@@ -306,7 +309,7 @@ DC_ADDRESS(0x122bf8, 0x1c)
 DC_LOC(126, 2)
 bool __cdecl ResourceManager::TCacheMapKey::operator<(const TCacheMapKey& y) const
 {
-    return stricmp(name, y.name) < 0;
+    return stricmp(getName(), y.getName()) < 0;
 }
 
 namespace ResourceManager {
@@ -1998,11 +2001,34 @@ void ResourceManager::Expunge()
     g_resourceCacheMap.clear();
 }
 
-// Optimized release hook: the executable body is only return true.
+// Writes the resource cache, one line per entry. Nothing calls it, so retail
+// keeps no body (/OPT:REF), but its literals and C-library calls remain:
+// - the /Od SoD 3.1 game keeps the body (0x644620, behind Expunge): fopen
+//   "w", the cache walk, fprintf with "%13s: %13s 0x%08x %d\n", fclose;
+// - retail's game holds this object's "w" behind GetBackdrop's name
+//   (0x6830a0), the last of its literals: LIBCPMT's fiopen.obj references
+//   the "w" COMDAT, so the first definition stays, and nothing else in the
+//   object names "w";
+// - the campaign editor loads fprintf.obj for it alone (Rich 10/8168; the
+//   game and the map editor load it for zlib's gzio).
+// Dreamcast keeps only `return true` (lines 2405..2420 leave no code: the
+// console build compiles the body out).
 DC_ADDRESS(0x1229f8, 0x68)
 DC_LOC(2404, 18)
 bool ResourceManager::Report(const char* filename)
 {
+    FILE* file = fopen(filename, "w");
+    if (!file)
+        return false;
+
+    for (TCacheMap::iterator position = g_resourceCacheMap.begin();
+         position != g_resourceCacheMap.end(); ++position) {
+        resource* value = position->second;
+        fprintf(file, "%13s: %13s 0x%08x %d\n", position->first.getName(),
+                value->get_Name(), value->get_resType(), value->GetReferenceCount());
+    }
+
+    fclose(file);
     return true;
 }
 
