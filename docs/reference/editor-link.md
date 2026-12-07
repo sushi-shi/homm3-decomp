@@ -719,3 +719,33 @@ experiments are described in the [link layout reference](link-layout.md#import-l
   lacks, `fprintf`, `rand` and `rewind` have no data. Nothing references
   `Bitmap8Bit` in either editor (no `GetBitmap8` in Dreamcast, Mac or Loki),
   so the Libraries' `bitmap8` is not it. Unidentified.
+
+### Library load order and the last Rich object (2026-12-07, round 2)
+
+LINK searches a library over its list of undefined symbols in the order
+they were added, and an object lists its undefined symbols in the reverse
+order of their first reference in its emitted code (`CampaignEditor.obj`:
+`InitInstance` names `strdup`, `exit`, `_tcsdup` in that order and the
+symbol table holds `__strdup`, `_exit`, `_strdup`). Read that way:
+
+- LIBCMT's `stricmp.obj` follows `87fmod.obj` in both editors because
+  `lodfile`'s qsort comparator names `__strcmpi` directly (`_strcmpi`); its
+  OLDNAMES spelling `stricmp` resolves only in a later search. `stricmp.obj`
+  references `_tolower`, which then loads `tolower.obj` ahead of `inittime`.
+- `crt0dat` (exit) loads ahead of `strdup` in both editors, so
+  `InitInstance` names `__strdup` before `exit` only through the
+  application name: `_tcsdup` there, OLDNAMES' `strdup` for the registry key
+  and profile name (the alias member Rich 12/7291 counts).
+- With these and `TRefCountingPtr`'s out-of-class destructor, code-order
+  122 -> 110. The `.text$AFX_*` stretches `verify exe-diff` lists sit at a
+  constant shift from the code-size differences ahead of them, varying by a
+  few bytes where an ICF survivor moved; no link-line or object-order cause.
+- The remaining Rich difference is one C object at 10/8168 (200 against
+  199; CX's `MapFileVersion` object closed the C++ one). The candidate's and
+  retail's LIBCMT load orders now agree, so the module leaves no trace in
+  the order either: its symbols resolve nothing else. Of the members the
+  map editor loads and the campaign editor does not, `fprintf`, `rand` and
+  `rewind` (all `/Gy`, no data) remain candidates. Dreamcast's
+  `ResourceManager::del_Spr_from_Cache` calls `strrev` and `strnicmp`; the
+  tree keeps it as an empty inline (Complete's callers emit no call), and
+  as an out-of-line Libraries function it would add two members, not one.
