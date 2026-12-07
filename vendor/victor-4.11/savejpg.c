@@ -272,7 +272,7 @@ static void victorJpegBuildHuffman(const unsigned char* bits, const unsigned cha
                                    int count, VictorJpegHuffman* huffman, int decoder);
 static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height);
 static int victorJpegWriteHeaders(int height, int width);
-static int victorJpegSetupComponents(int components);
+static int victorJpegSetupComponents(unsigned int components);
 static int victorJpegBuildEncoderTables(void);
 static int victorJpegScaleQuantTables(int quality);
 static void victorJpegPutBits(unsigned long code, int size);
@@ -852,37 +852,32 @@ int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
 
 // repfiles98 0x40dd78: the encoder's components: the first takes 2x2
 // sampling and tables 0 when there are three; the others take tables 1.
-static int victorJpegSetupComponents(int components)
+static int victorJpegSetupComponents(unsigned int components)
 {
-    unsigned short selector = 0;
-    VictorJpegComponent* component;
+    int selector;
+    int sampling;
+    unsigned int i;
+    memset(g_victorJpegComponents, 0, sizeof(g_victorJpegComponents));
+    selector = 0;
     g_victorJpegPosition = 0;
-    for (component = g_victorJpegComponents;
-         component < g_victorJpegComponents + 4; ++component)
-        memset(component, 0, sizeof(*component));
-    if (components) {
-        VictorJpegComponent* component = g_victorJpegComponents;
-        int count = components;
-        do {
-            unsigned short sampling;
-            if (component == g_victorJpegComponents && components > 1)
-                sampling = 2;
-            else
-                sampling = 1;
-            component->m_horizontal = sampling;
-            component->m_vertical = sampling;
-            component->m_quantSelector = selector;
-            component->m_quant = (short*)g_victorJpegQuantTables[selector].m_table;
-            component->m_dcSelector = selector;
-            component->m_dc = (VictorJpegHuffman*)g_victorJpegDcTables[selector].m_table;
-            component->m_acSelector = selector;
-            component->m_ac = (VictorJpegHuffman*)g_victorJpegAcTables[selector].m_table;
-            selector = 1;
-            ++component;
-        } while (--count);
+    for (i = 0; i < components; i++) {
+        if (i == 0 && components > 1)
+            sampling = 2;
+        else
+            sampling = 1;
+        g_victorJpegComponents[i].m_horizontal = (unsigned char)sampling;
+        g_victorJpegComponents[i].m_vertical = (unsigned char)sampling;
+        g_victorJpegComponents[i].m_quantSelector = (unsigned char)selector;
+        g_victorJpegComponents[i].m_quant = (short*)g_victorJpegQuantTables[selector].m_table;
+        g_victorJpegComponents[i].m_dcSelector = (unsigned char)selector;
+        g_victorJpegComponents[i].m_dc = (VictorJpegHuffman*)g_victorJpegDcTables[selector].m_table;
+        g_victorJpegComponents[i].m_acSelector = (unsigned char)selector;
+        g_victorJpegComponents[i].m_ac = (VictorJpegHuffman*)g_victorJpegAcTables[selector].m_table;
+        selector = 1;
     }
     return victorJpegSetupFrame(components);
 }
+
 
 // repfiles98 0x40de20: builds the four standard Huffman tables for
 // encoding.
@@ -903,10 +898,9 @@ static int victorJpegBuildEncoderTables(void)
     g_victorJpegDcTables[1].m_table = huffman + 2;
     victorJpegBuildHuffman(g_victorJpegDcChrominanceBits, g_victorJpegDcChrominanceValues, 12,
                            huffman + 2, 0);
-    huffman += 3;
-    g_victorJpegAcTables[1].m_table = huffman;
+    g_victorJpegAcTables[1].m_table = huffman + 3;
     victorJpegBuildHuffman(g_victorJpegAcChrominanceBits, g_victorJpegAcChrominanceValues, 162,
-                           huffman, 0);
+                           huffman + 3, 0);
     return 0;
 }
 
@@ -920,10 +914,10 @@ static int victorJpegScaleQuantTables(int quality)
         quality = 1;
     else if (quality > 100)
         quality = 100;
-    if (quality >= 50)
-        scale = (100 - quality) * 2;
-    else
+    if (quality < 50)
         scale = 5000 / quality;
+    else
+        scale = 200 - quality * 2;
     quant = (short*)(calloc(0x80, sizeof(short)));
     if (!quant)
         return -14;
