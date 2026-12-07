@@ -43,6 +43,7 @@ weigh; Windows retail evidence decides (docs/matching/naming.md).
   homm3 hd show PATTERN [--origin O]          rows whose name matches PATTERN
   homm3 hd calls NAME                         a function's direct calls (Thumb BL/BLX)
   homm3 hd callers NAME                       the functions that call it directly
+  homm3 hd disasm NAME                        its Thumb disassembly, calls and globals named
   homm3 hd refs GLOBAL                        the functions that address a global
   homm3 hd class NAME                         a class's bases and virtual slots
 
@@ -546,6 +547,42 @@ class Library:
                     out.append(name)
         return out
 
+    def disasm(self, symbol: Symbol) -> list[str]:
+        """The body's instructions, calls and PC-relative globals named."""
+        import capstone
+        md = capstone.Cs(capstone.CS_ARCH_ARM,
+                         capstone.CS_MODE_THUMB if symbol.value & 1 else capstone.CS_MODE_ARM)
+        pending: dict[str, int] = {}
+        got = self.elf.sections.get(".got", (0, 0, 0))
+        out = []
+        for insn in md.disasm(self.elf.code(symbol.address, symbol.size), symbol.address):
+            note = ""
+            ops = [o.strip() for o in insn.op_str.split(",")]
+            if insn.mnemonic in ("bl", "blx") and insn.op_str.startswith("#"):
+                target = int(insn.op_str[1:], 0)
+                name = self.elf.plt.get(target)
+                callee = self.function_at(target) if name is None else None
+                note = self.pretty(name or (callee.name if callee else ""))
+            elif insn.mnemonic.startswith("ldr") and len(ops) == 3 and ops[1] == "[pc" \
+                    and ops[2].startswith("#"):
+                where = ((insn.address + 4) & ~3) + int(ops[2].rstrip("]")[1:], 0)
+                value = self.elf.word(where)
+                if value is not None:
+                    pending[ops[0]] = value
+                    note = f"={value:#x}"
+            elif insn.mnemonic == "add" and len(ops) == 2 and ops[1] == "pc" \
+                    and ops[0] in pending:
+                target = (pending.pop(ops[0]) + insn.address + 4) & 0xffffffff
+                if got[0] <= target < got[0] + got[2]:
+                    note = "GOT " + self.pretty(self._pointer(target))
+                else:
+                    holder = self.data_at(target)
+                    note = (f"{self.pretty(holder.name)}+{target - holder.value:#x}"
+                            if holder else f"{target:#x}")
+            out.append(f"+{insn.address - symbol.address:#06x}  {insn.mnemonic:<8} "
+                       f"{insn.op_str}" + (f"  ; {note}" if note else ""))
+        return out
+
     def data_at(self, address: int) -> Symbol | None:
         for s in self.defined:
             if s.kind == "OBJECT" and s.value <= address < s.value + max(s.size, 1):
@@ -621,6 +658,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--origin", choices=("game", "port", "runtime"))
     p = sub.add_parser("calls", help="a function's direct calls")
     p.add_argument("name", help="mangled or demangled (qualified) name")
+    p = sub.add_parser("disasm", help="a function's Thumb disassembly, calls and globals named")
+    p.add_argument("name", help="mangled or demangled (qualified) name")
     p = sub.add_parser("callers", help="the functions that call a function directly")
     p.add_argument("name", help="mangled or demangled (qualified) name")
     p = sub.add_parser("refs", help="the functions that address a global")
@@ -641,13 +680,19 @@ def main(argv: list[str] | None = None) -> int:
                 print("\t".join([row.origin, row.kind, row.bind, f"{row.address:#x}",
                                  str(row.size), row.demangled, row.virtual]))
         return 0
-    if args.command in ("calls", "callers"):
+    if args.command in ("calls", "callers", "disasm"):
         matches = [s for s in lib.defined if s.kind == "FUNC" and (
             s.name == args.name or s.demangled == args.name or
             (signature(s.demangled) and signature(s.demangled).qualified == args.name))]
         if not matches:
             print(f"[hd] no function {args.name}", file=sys.stderr)
             return 1
+        if args.command == "disasm":
+            for symbol in matches:
+                print(f"{symbol.demangled or symbol.name}  @{symbol.address:#x} size {symbol.size}")
+                for line in lib.disasm(symbol):
+                    print("  " + line)
+            return 0
         if args.command == "callers":
             found = lib.callers({s.name for s in matches})
             for symbol in matches:
