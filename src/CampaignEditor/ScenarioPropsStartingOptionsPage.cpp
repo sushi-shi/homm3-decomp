@@ -937,11 +937,12 @@ void TScenarioOptionsStartingHeroDlg::hide()
 }
 
 // No choice: the scenario's first human player's bonus options, without
-// bonuses.
-// The scenario is named before its map is read: retail keeps the map pointer
-// in EAX and steps it in place through the player records, where the chained
-// getScenario(...).getMap() moves it to ECX (99.39%). A player pointer, a
-// while loop, a map reference and a named player record were flat or worse.
+// bonuses. The else branch names the scenario before reading its map, as
+// the crossover dialog's getOptions does: the body is the same either way,
+// but the named reference is one more local of the branch, and with it the
+// unwind funclets of the two auto_ptr temporaries name retail's frame
+// offsets (0x1c and 0x2c, not 0x18 and 0x28; docs/vc6/eh-cleanup.md, "A
+// funclet's frame offset for an object the body never stores").
 VA(0x00430ab0, 0x1ab)
 std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsStartingHeroDlg::getOptions() const
 {
@@ -949,7 +950,8 @@ std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsStartingHeroDlg::getOpti
     if (_m_choices.size() > 0)
         pOptions = std::auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsStartingHero(_m_choices));
     else {
-        const TCampaignScenarioMap* pMap = _m_scenario.getMap();
+        const TScenario& scenario = _m_scenario;
+        const TCampaignScenarioMap* pMap = scenario.getMap();
         int player;
         for (player = 0; !pMap->getPlayer(player).isHumanPlayable(); player++)
             ;
