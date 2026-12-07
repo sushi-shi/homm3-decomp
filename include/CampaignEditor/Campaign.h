@@ -508,6 +508,72 @@ private:
     std::bitset<kNumArtifacts> m_artifacts;
 };
 
+class TScenario;
+
+// The campaign: a copy-on-write handle. Defined ahead of TScenario, which it
+// names only by reference: Campaign.obj instantiates TCampaign's
+// TRefCountingPtr members before TScenario's (operator-> 0x40afc0 before
+// 0x40b090, the destructor and _split pairs 0x40d420 before 0x40d5f0,
+// ~TRefCountingWrapper 0x40ed50 before 0x40ee30), the order the two
+// classes' handle members are declared in.
+class TCampaign {
+public:
+    class TImportTextFailure : public exception {
+    };
+
+    // The properties dialog's edit limits.
+    enum { s_kMaxNameLen = 60, s_kMaxDescriptionLen = 300 };
+
+    explicit TCampaign(int type);
+    TCampaign(const TCampaign& other);
+    ~TCampaign();
+
+    TCampaign& operator=(const TCampaign& other);
+
+    void setName(const std::string& newName);
+    void setDescription(const std::string& newDescription);
+    void setBDifficultyChoice(bool bDifficultyChoice);
+    void setMusic(int newMusic);
+    void setScenarioMap(int scenario, std::auto_ptr<TCampaignScenarioMap> pMap);
+    void removeScenarioMap(int scenario);
+    void setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite);
+    void setScenarioStartingOptions(int scenario, std::auto_ptr<TScenarioStartingOptions> pOptions);
+    // The scenario to change: its copy of the campaign's data becomes this
+    // handle's own.
+    TScenario& modifyScenario(int scenario);
+    int getType() const;
+    const TCampaignMapTraits& getMapTraits() const { return akCampaignMapTraits[getType()]; }
+    const std::string& getName() const;
+    const std::string& getDescription() const;
+    bool getBDifficultyChoice() const;
+    int getMusic() const;
+    const TScenario& getScenario(int scenario) const;
+    bool getBPrerequisite(int scenario, int prerequisite) const;
+    bool getBDirectPrerequisite(int scenario, int prerequisite) const;
+    void importText(std::istream& stream, int version);
+    void exportText(std::ostream& stream, int version) const;
+
+private:
+    class _TImpl;
+
+    TRefCountingPtr<_TImpl> _m_pImpl;
+};
+
+// The number of regions (scenarios) on a campaign map. Read through this
+// accessor, the count takes EAX: TCampaignMapWnd::initialUpdate stores the
+// tool count from EAX where the field read in place loads ECX and leaves the
+// rest of the body one scratch register behind (90.41 -> 99.74%). The
+// readers whose bytes it keeps call it too; loadCampaign,
+// initialUpdate's scenario count and the general page's prerequisite loop
+// read the field (each lower through the accessor); NewCampaignDlg, which
+// does not include this header, reads it too. No native symbol: the
+// name is role-derived; a member of the game's TCampaignMapTraits would do
+// the same but reaches every game object through game.h.
+inline int getNumRegions(const TCampaignMapTraits& mapTraits)
+{
+    return mapTraits.m_numRegions;
+}
+
 // A scenario of a campaign: a copy-on-write handle.
 class TScenario {
 public:
@@ -550,65 +616,6 @@ public:
     void removePrologue();
     void setEpilogue(std::auto_ptr<TScenarioPrologue> pEpilogue);
     void removeEpilogue();
-
-private:
-    class _TImpl;
-
-    TRefCountingPtr<_TImpl> _m_pImpl;
-};
-
-// The number of regions (scenarios) on a campaign map. Read through this
-// accessor, the count takes EAX: TCampaignMapWnd::initialUpdate stores the
-// tool count from EAX where the field read in place loads ECX and leaves the
-// rest of the body one scratch register behind (90.41 -> 99.74%). The
-// readers whose bytes it keeps call it too; loadCampaign,
-// initialUpdate's scenario count and the general page's prerequisite loop
-// read the field (each lower through the accessor); NewCampaignDlg, which
-// does not include this header, reads it too. No native symbol: the
-// name is role-derived; a member of the game's TCampaignMapTraits would do
-// the same but reaches every game object through game.h.
-inline int getNumRegions(const TCampaignMapTraits& mapTraits)
-{
-    return mapTraits.m_numRegions;
-}
-
-// The campaign: a copy-on-write handle.
-class TCampaign {
-public:
-    class TImportTextFailure : public exception {
-    };
-
-    // The properties dialog's edit limits.
-    enum { s_kMaxNameLen = 60, s_kMaxDescriptionLen = 300 };
-
-    explicit TCampaign(int type);
-    TCampaign(const TCampaign& other);
-    ~TCampaign();
-
-    TCampaign& operator=(const TCampaign& other);
-
-    void setName(const std::string& newName);
-    void setDescription(const std::string& newDescription);
-    void setBDifficultyChoice(bool bDifficultyChoice);
-    void setMusic(int newMusic);
-    void setScenarioMap(int scenario, std::auto_ptr<TCampaignScenarioMap> pMap);
-    void removeScenarioMap(int scenario);
-    void setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite);
-    void setScenarioStartingOptions(int scenario, std::auto_ptr<TScenarioStartingOptions> pOptions);
-    // The scenario to change: its copy of the campaign's data becomes this
-    // handle's own.
-    TScenario& modifyScenario(int scenario);
-    int getType() const;
-    const TCampaignMapTraits& getMapTraits() const { return akCampaignMapTraits[getType()]; }
-    const std::string& getName() const;
-    const std::string& getDescription() const;
-    bool getBDifficultyChoice() const;
-    int getMusic() const;
-    const TScenario& getScenario(int scenario) const;
-    bool getBPrerequisite(int scenario, int prerequisite) const;
-    bool getBDirectPrerequisite(int scenario, int prerequisite) const;
-    void importText(std::istream& stream, int version);
-    void exportText(std::ostream& stream, int version) const;
 
 private:
     class _TImpl;
