@@ -1466,6 +1466,97 @@ Claims: 82, 73 exact, 80 with retail's key. Full build: `code-order` 65,
 32): the survivors follow the whole array and settle only when every
 Victor key is retail's.
 
+### Matching the archive's bodies, round 3 (lane OK, 2026-12-07)
+
+Two compiler facts carry most of this round:
+
+- **An assembly kernel's frame takes its locals in a name walk.** A
+  function whose control flow leaves an `__asm` block for a C label is
+  compiled unoptimized (int3-padded, never expanded). Its locals get their
+  frame slots in the walk of a 16-bucket table keyed by C1's identifier
+  hash (`h = (h >> 4) + 4 * h + c`, `check = (h >> 16) ^ (h & 0xffff)`,
+  bucket `check % 16`; [data-layout](data-layout.md) rule 1), buckets in
+  ascending order, within a bucket the later declaration first, the first
+  walked nearest EBP; arrays take part like scalars. Measured on every
+  kernel below: `gap`/`key`/`item` against `gap`/`key`/`entry` (the sort
+  kernel), the row matcher's ten slots, the halftone loop's fourteen. An
+  optimized kernel (no exit to C) lays out its frame by use instead, and
+  is nop-padded. The kernels' local names are ours, chosen to give the
+  archive's slots (scratch `pick.py`).
+- **A non-static helper of 175 or more tuples is never saved for
+  expansion** ([inliner](inliner.md), the save gate), so its callers call
+  it: the resize overlap test, the BMP RLE8 packer. And the nested budget
+  arithmetic of the inliner reproduces the archive's split exactly where
+  the helpers' and callers' front-end sizes are right:
+  `matchcolorimageex` expands the tree builder with its pool and root
+  node and calls the insertion at cb 722 (DOS-style explicit tests and
+  if/else mode flags; 674 with bare truth tests expands the insertion
+  instead), and the BMP reader keeps the RLE8 unpacker out of line once
+  its two explicit tests bring it to cb 663.
+
+Per member (keys are `odbuild claims --keys`):
+
+- `colproc`: the archive's order (`matchcolorimageex`, the lock cleanup,
+  the row matcher, the tree builder `WINAPI` and the tree release, both
+  external, the insertion, the two search callbacks, the key sort,
+  `hsv2rgb`, `rgb2hsv`); the callbacks were claimed the wrong way round.
+  The row matcher and both searches are `WINAPI` assembly; `hsv2rgb` and
+  `rgb2hsv` (VICDEFS.H 4.11) come from DOS COLPROC.C with the archive's
+  rounding and indexed palettes. The palette sort's lookup fill moves the
+  current key to the midpoint under one loop condition. 9/12 exact
+  (`matchcolorimageex` 99.2%), 12/12 keys.
+- `victor_colorreduce`: both dither rows, the scatter row (two counts C
+  ahead of the assembly) and `ConvertPalToRGB_` are assembly, in the
+  archive's order; 5/6 exact, 6/6 keys.
+- `resize`: the three row resamplers (column loops assembly between C
+  statements, `ror`/`adc` mask steps) exact; the scale map steps its mask
+  in assembly; the overlap test external. 5/6 keys (`resize` 0x200
+  against 0x1f0).
+- `prtimage`: the worker follows the exports, the lock cleanup the
+  worker; the halftone loop is an unoptimized frame (it calls
+  `victorSetupDiffusion` and `VicAbortProc`), the two row kernels
+  assembly. 13/15 exact, 14/15 keys (the worker 0x4f0 against 0x500).
+- `copy`: `copyimagepalette` is the palette code itself, expanded into
+  `copyimage`; the worker comes last, moves rows with `memmove` (a call)
+  and returns one status. 4/4 keys.
+- `victor_mediancut`: the 5-bit components widen by a plain shift (no
+  rounding, as the 4.11 DLL); the colour sort's slots. 3/3 keys.
+- `savetga`: archive order; the info reader is one 0x18a body. 9/10 keys
+  (`savetga` 0x590 against 0x550).
+- `savebmp`: archive order; the RLE8 packer and the nibble unpacker
+  external, the literal packer returns the output position. 7/10 keys
+  (`loadbmp` 0x4d0/0x4e0, the packer 0x230/0x220, `loadbmppalette`
+  0x180/0x170).
+- `savetif`: **retail's TIFF member has no LZW codec.** The archive calls
+  nothing for an LZW page: `savetifpage` and `loadtifpage` allocate and
+  free the work buffer (0x73a7be, 0x73bc56); the codecs are stubs
+  reporting success. The codec tables keep their LZW rows (retail data).
+  Archive order; the entry decoders out of line behind the IFD reader;
+  the six byte kernels, the run length and the bit reversal assembly.
+  The member's .bss is unchanged (0xa8). 22/33 exact, 26/33 keys; open:
+  `savetifpage`, the strip writer and reader (the G4 row reader expanded
+  into the reader), `loadtifpage`, the IFD reader (one entry-offset call
+  more than the archive).
+- Smaller: `cover`'s row kernel (ternary byte select, 3-byte copy),
+  `victorSetBits` (the bit offset in a local of its own), `rainbowpalette`.
+
+Claims 154, 111 exact, 142 with retail's key (from 90/73/81). Full build:
+MAX 1610/1610, `code-order` 60 (65), `padding` 7, `section-sizes` 16.
+
+The JPEG member is next (0x7365a0..0x73a3a0): loadjpg, loadjpgfrombuffer,
+the loader (0x4b6), the decoder (0x333) calling its kernels, the block
+upsampler (an unoptimized frame, 0x736dc0), the input refill (0x736f30),
+the frame check (0x737060), the Huffman table reader, `savejpg`, the
+encoder (0x6f6), the colour tables (0x737d40), the bit writer, the block
+coder, the quant-table scaler, `jpeginfo`, `jpeginfofrombuffer`, the
+cleanup, the header reader (0x99c), the Huffman builder (0x738b80), the
+header writer (0x448), the frame setup, the five store and fetch
+callbacks (the RGB store an assembly frame), the restart (0x739750), the
+forward and inverse DCTs, quantize and dequantize, the block decoder
+(assembly frames, 0x7397f0..0x73a09a), the Huffman decoder, the colour
+conversion (0x73a160) and the three memory-file callbacks (close, seek,
+read).
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions
