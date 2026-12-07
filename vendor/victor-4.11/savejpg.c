@@ -302,6 +302,7 @@ static unsigned int victorJpegReadableLength(const void* pointer, unsigned int s
     (unsigned int)(((p)[0] << 8) | (p)[1])
 
 // repfiles98 0x40b9e0 (exported)
+OD_ADDRESS(0x00736580, 0x17)
 int _export WINAPI loadjpg(const char* fname, imgdes* desimg)
 {
     return victorJpegLoad(fname, 0, desimg);
@@ -370,6 +371,7 @@ static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* i
 }
 
 // repfiles98 0x40bbac (exported)
+OD_ADDRESS(0x007365a0, 0x17)
 int _export WINAPI loadjpgfrombuffer(unsigned char* buff, imgdes* desimg)
 {
     return victorJpegLoad(0, buff, desimg);
@@ -1146,6 +1148,7 @@ static void victorJpegReadQuantTable(VictorJpegTable* table, short* quant)
 }
 
 // repfiles98 0x40d344: reads one Huffman table at its noted offset.
+OD_ADDRESS(0x007371d0, 0x64)
 static void victorJpegReadHuffmanTable(VictorJpegTable* table, VictorJpegHuffman* huffman)
 {
     unsigned char values[0x140];
@@ -1931,6 +1934,7 @@ static void victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
 }
 
 // repfiles98 0x40ec3c (exported)
+OD_ADDRESS(0x00738100, 0x51)
 int _export WINAPI jpeginfo(const char* fname, VictorJpegData* jdat)
 {
     int status;
@@ -1941,6 +1945,7 @@ int _export WINAPI jpeginfo(const char* fname, VictorJpegData* jdat)
 }
 
 // repfiles98 0x40ec88 (exported)
+OD_ADDRESS(0x00738160, 0x51)
 int _export WINAPI jpeginfofrombuffer(unsigned char* buff, VictorJpegData* jinfo)
 {
     int status;
@@ -1954,6 +1959,7 @@ int _export WINAPI jpeginfofrombuffer(unsigned char* buff, VictorJpegData* jinfo
 VA(0x006046a0, 0x1f)  // g_victorModuleCleanups[4]; external Victor library
 VA_AT(h3maped, 0x004fcee0, 0x1f)
 VA_AT(h3ccmped, 0x00463c40, 0x1f)
+OD_ADDRESS(0x007381c0, 0x1f)
 void __cdecl victorDestroyLock4(void)
 {
     if (g_victorLock4.initialized) {

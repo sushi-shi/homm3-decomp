@@ -78,6 +78,7 @@ DATA(0x0068d2d0) unsigned char g_victorPcxScratchRows[5] = {1,1,1,2,2};
 // Giving the nibble case its own memcpy/break scores 84.17% versus 100%;
 // retain the shared row copy until a supported structured form reproduces it.
 VA(0x00603e00, 0x494)  // anchor-caller PCX importers + RLE/plane/palette helper sequence
+OD_ADDRESS(0x007335f0, 0x494)
 int _export WINAPI loadpcx(const char* fname, imgdes* desimg)
 {
     int status;
@@ -433,6 +434,7 @@ int _export WINAPI savepcx(const char* fname, imgdes* srcimg)
 // rejected. The short-read result is deliberately ignored and an opened
 // file is always closed. Planar four-bit images are normalized.
 VA(0x006042a0, 0x127)  // anchor-caller PCX importers + OpenFile/header offsets
+OD_ADDRESS(0x00733e10, 0x127)
 int _export WINAPI pcxinfo(const char* fname, PcxData* pdata)
 {
     int status = 0;
@@ -473,6 +475,7 @@ int _export WINAPI pcxinfo(const char* fname, PcxData* pdata)
 // A colors != victorPcxExtendedColors header-read guard scores 98.12%
 // versus 100%; it does not establish an equivalent native source boundary.
 VA(0x006043d0, 0x13c)  // anchor-caller loadpcx + PCX palette marker/seek offsets
+OD_ADDRESS(0x00733f40, 0x13c)
 int _export WINAPI loadpcxpalette(const char* fname, RGBQUAD* paltab)
 {
     PcxData data;
@@ -534,6 +537,7 @@ int _export WINAPI loadpcxpalette(const char* fname, RGBQUAD* paltab)
 // expands the three into loadpcx and drops that save.
 
 VA(0x00604510, 0x53)  // anchor-caller loadpcx + RLE marker semantics; external Victor library
+OD_ADDRESS(0x00734080, 0x53)
 static int __cdecl victorDecodeRleBytes(unsigned char* destination,
                                         unsigned char* source, int count)
 {
@@ -578,6 +582,7 @@ finished:
 }
 
 VA(0x00604570, 0x63)  // anchor-caller loadpcx + planar bit semantics; external Victor library
+OD_ADDRESS(0x00734190, 0x63)
 static void __cdecl victorUnpackFourPlanes(unsigned char* destination,
                                            const unsigned char* source,
                                            int planeStride, int pixels)
@@ -631,6 +636,7 @@ finished:
 }
 
 VA(0x006045e0, 0x34)  // anchor-caller loadpcx + RGB plane layout; external Victor library
+OD_ADDRESS(0x00734200, 0x34)
 static void __cdecl victorConvertRgbPlanesToBgr(unsigned char* destination,
                                                 const unsigned char* source, int stride)
 {

@@ -15,6 +15,7 @@
 
 // repfiles98 0x4152f0: a GDI palette from the image's palette, after
 // giving a palette-less image its grey scale.
+OD_ADDRESS(0x007401f0, 0xa6)
 int _export WINAPI victowinpal(imgdes* srcimg, HPALETTE* hPal)
 {
     *hPal = 0;

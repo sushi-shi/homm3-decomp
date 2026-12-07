@@ -95,6 +95,7 @@ static void victorHalftoneRow(int mode, HDC printer, VictorPrintBand* band,
 
 // repfiles98 0x406948 (exported): the printer abort procedure. It reports
 // progress to the caller's callback and pumps the message queue.
+OD_ADDRESS(0x00735730, 0x89)
 BOOL CALLBACK VicAbortProc(HDC printer, int error)
 {
     MSG message;
@@ -111,6 +112,7 @@ BOOL CALLBACK VicAbortProc(HDC printer, int error)
 }
 
 // repfiles98 0x4069c4: prints the image area as one page.
+OD_ADDRESS(0x007357c0, 0x30)
 int _export WINAPI printimage(HWND hwnd, HDC hdcprn, int mode, imgdes* image,
                          RECT* rect, int boxsiz, VictorPrintCallback dspfct)
 {
@@ -151,6 +153,7 @@ static int victorPrintImage(HWND window, HDC printer, int mode,
 
 // repfiles98 0x406b20: prints on the current page; the caller starts and
 // ends the document.
+OD_ADDRESS(0x007357f0, 0x30)
 int _export WINAPI printimagenoeject(HWND hwnd, HDC hdcprn, int mode, imgdes* image,
                                 RECT* rect, int boxsiz, VictorPrintCallback dspfct)
 {
@@ -158,6 +161,7 @@ int _export WINAPI printimagenoeject(HWND hwnd, HDC hdcprn, int mode, imgdes* im
 }
 
 // repfiles98 0x406b48
+OD_ADDRESS(0x00735820, 0x5e)
 int _export WINAPI printimagestartdoc(HDC hdcPrn, const char* docname)
 {
     DOCINFO document;
@@ -170,6 +174,7 @@ int _export WINAPI printimagestartdoc(HDC hdcPrn, const char* docname)
 }
 
 // repfiles98 0x406ba0: ends the page and the document, or aborts it.
+OD_ADDRESS(0x00735880, 0x32)
 void _export WINAPI printimageenddoc(HDC hdcprn, int ejectPage)
 {
     if (ejectPage) {
@@ -525,6 +530,7 @@ void victorDiffuseRow(unsigned char* destination,
 VA(0x00604680, 0x1f)  // g_victorModuleCleanups[5]; external Victor library
 VA_AT(h3maped, 0x004fcec0, 0x1f)
 VA_AT(h3ccmped, 0x00463c20, 0x1f)
+OD_ADDRESS(0x00735dc0, 0x1f)
 void __cdecl victorDestroyLock3(void)
 {
     if (g_victorLock3.initialized) {

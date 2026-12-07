@@ -104,6 +104,7 @@ static int victorCopyImageBits(imgdes* source, imgdes* destination)
 }
 
 // repfiles98 0x403fa0
+OD_ADDRESS(0x00742810, 0x15)
 int _export WINAPI copyimagebits(imgdes* srcimg, imgdes* desimg)
 {
     return victorCopyImageBits(srcimg, desimg);

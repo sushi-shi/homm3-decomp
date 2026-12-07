@@ -358,6 +358,7 @@ static int victorTgaUnpackRow(unsigned char* destination, unsigned char* source,
 }
 
 // repfiles98 0x41054c: 32-bit BGRA, the alpha dropped.
+OD_ADDRESS(0x0073e850, 0x3c)
 static int victorTgaConvert32(unsigned char* destination, unsigned char* source, int count)
 {
     unsigned char* start = source;
@@ -370,6 +371,7 @@ static int victorTgaConvert32(unsigned char* destination, unsigned char* source,
 }
 
 // repfiles98 0x410584
+OD_ADDRESS(0x0073e820, 0x21)
 static int victorTgaConvert8(unsigned char* destination, unsigned char* source, int count)
 {
     memcpy(destination, source, count);
@@ -377,6 +379,7 @@ static int victorTgaConvert8(unsigned char* destination, unsigned char* source, 
 }
 
 // repfiles98 0x4105a8: 15-bit BGR words widened to bytes.
+OD_ADDRESS(0x0073e7a0, 0x46)
 static int victorTgaConvert16(unsigned char* destination, unsigned char* source, int count)
 {
     unsigned char* start = source;
@@ -391,6 +394,7 @@ static int victorTgaConvert16(unsigned char* destination, unsigned char* source,
 }
 
 // repfiles98 0x4105f0
+OD_ADDRESS(0x0073e7f0, 0x24)
 static int victorTgaConvert24(unsigned char* destination, unsigned char* source, int count)
 {
     memcpy(destination, source, count * 3);
@@ -581,6 +585,7 @@ static int victorTgaPackRow(unsigned char* destination, unsigned char* source,
 }
 
 // repfiles98 0x410b78 (exported)
+OD_ADDRESS(0x0073f130, 0x4f)
 int _export WINAPI tgainfo(const char* fname, VictorTgaData* tdat)
 {
     int status;
@@ -594,6 +599,7 @@ int _export WINAPI tgainfo(const char* fname, VictorTgaData* tdat)
 VA(0x006046e0, 0x1f)  // g_victorModuleCleanups[2]; external Victor library
 VA_AT(h3maped, 0x004fcf20, 0x1f)
 VA_AT(h3ccmped, 0x00463c80, 0x1f)
+OD_ADDRESS(0x0073f180, 0x1f)
 void __cdecl victorDestroyLock6(void)
 {
     if (g_victorLock6.initialized) {

@@ -72,6 +72,7 @@ static void victorSortByKey(unsigned short* order, unsigned int count,
                             const unsigned short* keys);
 
 // repfiles98 0x402248
+OD_ADDRESS(0x007344a0, 0x14)
 int _export WINAPI matchcolorimage(imgdes* srcimg, imgdes* desimg)
 {
     return matchcolorimageex(srcimg, desimg, 1);
@@ -567,6 +568,7 @@ static void victorSortByKey(unsigned short* order, unsigned int count,
 VA(0x00604660, 0x1f)  // g_victorModuleCleanups[6]; external Victor library
 VA_AT(h3maped, 0x004fcea0, 0x1f)
 VA_AT(h3ccmped, 0x00463c00, 0x1f)
+OD_ADDRESS(0x00734a80, 0x1f)
 void __cdecl victorDestroyLock2(void)
 {
     if (g_victorLock2.initialized) {

@@ -52,6 +52,7 @@ static void victorCoverRow(const unsigned char* first, const unsigned char* seco
 
 // repfiles98 0x404058 (exported): the second image over the first where it
 // is brighter than the threshold (0..255).
+OD_ADDRESS(0x00734350, 0x8c)
 int _export WINAPI cover(int thres, imgdes* srcimg, imgdes* oprimg, imgdes* desimg)
 {
     int status;
@@ -69,6 +70,7 @@ int _export WINAPI cover(int thres, imgdes* srcimg, imgdes* oprimg, imgdes* desi
 VA(0x00604640, 0x1f)  // g_victorModuleCleanups[7]; external Victor library
 VA_AT(h3maped, 0x004fce80, 0x1f)
 VA_AT(h3ccmped, 0x00463be0, 0x1f)
+OD_ADDRESS(0x00734480, 0x1f)
 void __cdecl victorDestroyLock1(void)
 {
     if (g_victorLock1.initialized) {

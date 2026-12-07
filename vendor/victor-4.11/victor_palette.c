@@ -89,6 +89,7 @@ enum { victorSystemColors = 20, victorStaticColors = 10 };
 
 // repfiles98 0x416038: the 16 VGA colours of the default system palette
 // (entries 0..7 and 12..19) for an 8-bit image.
+OD_ADDRESS(0x007420a0, 0x78)
 int _export WINAPI defaultpalette(imgdes* srcimg)
 {
     PALETTEENTRY system[victorSystemColors];

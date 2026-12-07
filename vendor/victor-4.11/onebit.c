@@ -24,6 +24,7 @@ DATA(0x00644128) const unsigned char g_victorTrailingBits[8] =
 // It advances its destination and source parameters directly, like the
 // paired extractor.
 VA(0x00604720, 0x84)  // anchor-caller flipimage + paired bit-mask tables
+OD_ADDRESS(0x00741050, 0x84)
 void _export WINAPI Store1bppBits_(unsigned char* des,
                                 const unsigned char* sbuff, int stx, int bits2mov)
 {
@@ -48,6 +49,7 @@ void _export WINAPI Store1bppBits_(unsigned char* des,
 // flipimage. It left-aligns the source range and clears the trailing bits,
 // advancing the destination parameter itself.
 VA(0x006047b0, 0x73)  // anchor-caller flipimage + trailing bit-mask table
+OD_ADDRESS(0x007410e0, 0x73)
 void _export WINAPI Align1bppBits_(unsigned char* dbuff,
                                  const unsigned char* src, int stx, int bits2mov)
 {

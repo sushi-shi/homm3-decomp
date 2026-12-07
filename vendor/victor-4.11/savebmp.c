@@ -647,6 +647,7 @@ static int victorBmpWritePalette(imgdes* image, int* colors)
 }
 
 // repfiles98 0x409c60 (exported)
+OD_ADDRESS(0x00740180, 0x4f)
 int _export WINAPI bmpinfo(const char* fname, BITMAPINFOHEADER* bdat)
 {
     int status;
@@ -660,6 +661,7 @@ int _export WINAPI bmpinfo(const char* fname, BITMAPINFOHEADER* bdat)
 VA(0x00604700, 0x1f)  // g_victorModuleCleanups[1]; external Victor library
 VA_AT(h3maped, 0x004fcf40, 0x1f)
 VA_AT(h3ccmped, 0x00463ca0, 0x1f)
+OD_ADDRESS(0x007401d0, 0x1f)
 void __cdecl victorDestroyLock7(void)
 {
     if (g_victorLock7.initialized) {

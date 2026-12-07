@@ -424,6 +424,7 @@ int __cdecl unpackbits_(unsigned char* destination, unsigned char* source, int c
 void victorSetBits(int offset, unsigned char* row, int count, int limit);
 
 // repfiles98 0x410c4c (exported): writes the image as a single-page file.
+OD_ADDRESS(0x0073a3a0, 0x19)
 int _export WINAPI savetif(const char* fname, imgdes* srcimg, int cmp)
 {
     return savetifpage(fname, srcimg, cmp, -1);
@@ -1166,6 +1167,7 @@ static int victorTiffRunLength(int color, int position, unsigned char* row,
 
 // repfiles98 0x412108: lists the row's changing elements, the positions
 // where each run ends, from white; an overlong list raises 0xe0000063.
+OD_ADDRESS(0x0073b830, 0x63)
 static void victorTiffFindChanges(unsigned char* row, VictorTiffChanges* changes,
                                   int width)
 {
@@ -1182,6 +1184,7 @@ static void victorTiffFindChanges(unsigned char* row, VictorTiffChanges* changes
 }
 
 // repfiles98 0x412164 (exported): reads the first page.
+OD_ADDRESS(0x0073b8a0, 0x14)
 int _export WINAPI loadtif(const char* fname, imgdes* desimg)
 {
     return loadtifpage(fname, desimg, -1);
@@ -1837,6 +1840,7 @@ static void victorTiffReadValues(long offset, unsigned int type,
 
 // repfiles98 0x413510 (exported): the resolution of the next save (each
 // value below 32768, the unit 1 to 3).
+OD_ADDRESS(0x0073cbe0, 0x45)
 void _export WINAPI tiffsetxyresolution(unsigned int xres, unsigned int yres,
                                    unsigned int resUnit)
 {
@@ -1849,6 +1853,7 @@ void _export WINAPI tiffsetxyresolution(unsigned int xres, unsigned int yres,
 }
 
 // repfiles98 0x413558 (exported): the first page's resolution.
+OD_ADDRESS(0x0073cc30, 0x7e)
 int _export WINAPI tiffgetxyresolution(const char* fname, unsigned int* xres,
                                   unsigned int* yres, unsigned int* resUnit)
 {
@@ -1863,6 +1868,7 @@ int _export WINAPI tiffgetxyresolution(const char* fname, unsigned int* xres,
 }
 
 // repfiles98 0x413598 (exported): the first page's description.
+OD_ADDRESS(0x0073cf70, 0x51)
 int _export WINAPI tiffinfo(const char* fname, VictorTiffData* tdat)
 {
     return tiffinfopage(fname, tdat, -1);
@@ -2054,6 +2060,7 @@ static int victorTiffReadHeader(void)
 }
 
 // repfiles98 0x413bfc (exported): a page's description (-1 the first).
+OD_ADDRESS(0x0073cfd0, 0x54)
 int _export WINAPI tiffinfopage(const char* fname, VictorTiffData* tdat, int page)
 {
     int status;
@@ -2066,6 +2073,7 @@ int _export WINAPI tiffinfopage(const char* fname, VictorTiffData* tdat, int pag
 VA(0x006046c0, 0x1f)  // g_victorModuleCleanups[3]; external Victor library
 VA_AT(h3maped, 0x004fcf00, 0x1f)
 VA_AT(h3ccmped, 0x00463c60, 0x1f)
+OD_ADDRESS(0x0073d030, 0x1f)
 void __cdecl victorDestroyLock5(void)
 {
     if (g_victorLock5.initialized) {
@@ -2141,6 +2149,7 @@ static void victorSwapLongs(void* data, int bytes)
 }
 
 // repfiles98 0x413dc0 (exported): the first page's colour map.
+OD_ADDRESS(0x0073b8a0, 0x14)
 int _export WINAPI loadtifpalette(const char* fname, RGBQUAD* paltab)
 {
     return loadtifpalettepage(fname, paltab, -1);

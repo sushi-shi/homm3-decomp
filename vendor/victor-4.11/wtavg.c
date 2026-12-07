@@ -32,6 +32,7 @@ static void victorAverageRow(const unsigned char* first, const unsigned char* se
 
 // repfiles98 0x4161e8 (exported): the destination area as the first
 // image's weight (0..100 percent) of the first plus the rest of the second.
+OD_ADDRESS(0x00734240, 0x83)
 int _export WINAPI wtaverage(int prct, imgdes* srcimg, imgdes* oprimg, imgdes* desimg)
 {
     int status;
@@ -49,6 +50,7 @@ int _export WINAPI wtaverage(int prct, imgdes* srcimg, imgdes* oprimg, imgdes* d
 VA(0x00604620, 0x1f)  // g_victorModuleCleanups[8]; external Victor library
 VA_AT(h3maped, 0x004fce60, 0x1f)
 VA_AT(h3ccmped, 0x00463bc0, 0x1f)
+OD_ADDRESS(0x00734330, 0x1f)
 void __cdecl victorDestroyLock0(void)
 {
     if (g_victorLock0.initialized) {

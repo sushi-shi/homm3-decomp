@@ -18,6 +18,7 @@
 // copied pair, including the last; the pointers are not read again. The
 // header snapshots exist only for the depth check, destination first.
 VA(0x00603b20, 0x2d2)  // anchor-caller PCX importers + paired row/bit helper calls
+OD_ADDRESS(0x00733310, 0x2d2)
 int _export WINAPI flipimage(imgdes* srcimg, imgdes* desimg)
 {
     int status = checkrange1_(srcimg);

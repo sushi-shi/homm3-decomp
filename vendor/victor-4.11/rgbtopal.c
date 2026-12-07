@@ -14,6 +14,7 @@
 #include "victor.h"
 
 // repfiles98 0x407d98
+OD_ADDRESS(0x00740ac0, 0xa6)
 int _export WINAPI convertrgbtopal(int palcolors, imgdes* srcimg, imgdes* desimg)
 {
     return convertrgbtopalex(palcolors, srcimg, desimg, 0);
@@ -21,6 +22,7 @@ int _export WINAPI convertrgbtopal(int palcolors, imgdes* srcimg, imgdes* desimg
 
 // repfiles98 0x407db0: a 24-bit image to an 8-bit one with an optimized
 // palette of the given size, matched in one of four modes.
+OD_ADDRESS(0x00740b70, 0xbc)
 int _export WINAPI convertrgbtopalex(int palcolors, imgdes* srcimg, imgdes* desimg, int mode)
 {
     int status = checkrange_(srcimg);

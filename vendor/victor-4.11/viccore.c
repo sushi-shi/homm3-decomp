@@ -121,6 +121,7 @@ BOOL WINAPI victorLibMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 }
 
 VA(0x00603590, 0x25)  // anchor-caller Bitmap24Bit/Bitmap816::importPCXFile; external Victor library
+OD_ADDRESS(0x00732640, 0x25)
 int _export WINAPI allocimage(imgdes* image, int width, int length, int bppixel)
 {
     return victorAllocateImage(image, width, length, bppixel,
@@ -132,6 +133,7 @@ int _export WINAPI allocimage(imgdes* image, int width, int length, int bppixel)
 // Dimensions are checked for zero only; the signed stride arithmetic and
 // failure cleanup below follow the executable's actual contract.
 VA(0x006035c0, 0x1d6)  // anchor-caller allocimage + imgdes / bitmap header / Win32 allocation
+OD_ADDRESS(0x00732670, 0x1d6)
 int __cdecl victorAllocateImage(imgdes* image, int width, int height,
                                int bitsPerPixel, unsigned int useDibSection)
 {
@@ -201,6 +203,7 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
 // Dreamcast's PCX stub independently confirms the public void result;
 // the incidental EAX value does not justify changing that interface.
 VA(0x006037a0, 0x6e)  // anchor-caller PCX importers + Win32 ownership calls; external Victor library
+OD_ADDRESS(0x007328a0, 0x6e)
 void _export WINAPI freeimage(imgdes* image)
 {
     unsigned int bytes;
@@ -321,6 +324,7 @@ static int victorReduceForDisplay(HWND window, int x, int y, int left, int top,
 }
 
 // repfiles98 0x415ca4
+OD_ADDRESS(0x00732a30, 0x2d)
 int _export WINAPI viewimage(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int ypos, imgdes* image)
 {
     return victorDrawImage(hwnd, hdc, hPal, xpos, ypos, image, 0, 0);
@@ -377,6 +381,7 @@ int _export WINAPI viewimageex(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int
 // stubs contain no implementation of this Windows-only operation. Only a
 // failed memory DC sets the status.
 VA(0x00603810, 0x9a)  // anchor-caller loadpcx + GDI selection/cleanup + imgdes layout
+OD_ADDRESS(0x00732f40, 0x9a)
 int _export WINAPI updatebitmapcolortable(imgdes* image)
 {
     int status = 0;
@@ -398,6 +403,7 @@ int _export WINAPI updatebitmapcolortable(imgdes* image)
 }
 
 VA(0x006038b0, 0xea)  // anchor-caller checkrange1_ + imgdes offsets / IsBadReadPtr
+OD_ADDRESS(0x00732fe0, 0xea)
 int _export WINAPI checkrange_(imgdes* image)
 {
     int status = -42;
@@ -437,6 +443,7 @@ int _export WINAPI checkrange_(imgdes* image)
 }
 
 VA(0x006039a0, 0x20)  // anchor-caller + bitmap-header semantics; external Victor library
+OD_ADDRESS(0x007330d0, 0x20)
 int _export WINAPI checkrange1_(imgdes* image)
 {
     int status = checkrange_(image);
@@ -450,6 +457,7 @@ int _export WINAPI checkrange1_(imgdes* image)
 // palette-upload helper's status is discarded while its GDI cleanup stays.
 // Index and shade advance together in the for clause.
 VA(0x006039c0, 0xfc)  // anchor-callers alloc/loadpcx + RGBQUAD stores / GDI cleanup
+OD_ADDRESS(0x007330f0, 0xfc)
 void _export WINAPI CreateDefaultPalette_(imgdes* image)
 {
     int step = 255;
@@ -476,6 +484,7 @@ void _export WINAPI CreateDefaultPalette_(imgdes* image)
 // width. The extents are unsigned and inclusive; the caller ignores the
 // result, so it is void.
 VA(0x00603ac0, 0x4d)  // anchor-caller flipimage + unsigned extent semantics; external Victor library
+OD_ADDRESS(0x007331f0, 0x4d)
 void __cdecl set_rows_cols_(imgdes* srcimg, imgdes* desimg,
                                       unsigned int* rows, unsigned int* cols)
 {
@@ -512,6 +521,7 @@ void __cdecl victorReleaseNothing(void)
 // names are ours.
 
 // repfiles98 0x4159e0: colour-table entries a bitmap header describes.
+OD_ADDRESS(0x00733240, 0x1e)
 int calc_DIBcolors_(const BITMAPINFOHEADER* bmHdr)
 {
     if (bmHdr->biClrUsed)
@@ -522,24 +532,28 @@ int calc_DIBcolors_(const BITMAPINFOHEADER* bmHdr)
 }
 
 // repfiles98 0x415834
+OD_ADDRESS(0x00732f20, 0x12)
 void _export WINAPI zeroimgdes(imgdes* image)
 {
     memset(image, 0, sizeof(*image));
 }
 
 // repfiles98 0x415868: a global-memory DIB, never a DIB section.
+OD_ADDRESS(0x00732850, 0x21)
 int _export WINAPI allocDIB(imgdes* image, int iwidth, int ilength, int bppixel)
 {
     return victorAllocateImage(image, iwidth, ilength, bppixel, 0);
 }
 
 // repfiles98 0x415884
+OD_ADDRESS(0x00732880, 0x16)
 void _export WINAPI copyimgdes(imgdes* srcimg, imgdes* desimg)
 {
     memcpy(desimg, srcimg, sizeof(*desimg));
 }
 
 // repfiles98 0x415900
+OD_ADDRESS(0x00732910, 0x22)
 void _export WINAPI imageareatorect(imgdes* image, RECT* rect)
 {
     rect->left = image->stx;
@@ -549,6 +563,7 @@ void _export WINAPI imageareatorect(imgdes* image, RECT* rect)
 }
 
 // repfiles98 0x415924
+OD_ADDRESS(0x00732940, 0x22)
 void _export WINAPI recttoimagearea(RECT* rect, imgdes* image)
 {
     image->stx = rect->left;
@@ -558,6 +573,7 @@ void _export WINAPI recttoimagearea(RECT* rect, imgdes* image)
 }
 
 // repfiles98 0x415948
+OD_ADDRESS(0x00732970, 0x23)
 void _export WINAPI setimagearea(imgdes* image, unsigned int stx, unsigned int sty,
                             unsigned int endx, unsigned int endy)
 {
