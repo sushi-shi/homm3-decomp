@@ -223,6 +223,27 @@ Retail's object starts at 0x4c6f50 and has four 4-byte alignment gaps,
 ahead of the 8-byte `pAutoTextBuf` statics at 0x4c7068, 0x4c7090,
 0x4c7148 and 0x4c7170.
 
+What each of the three size-moving objects needs (lane OD, 2026-12-07):
+
+- GameResource: the size follows from the order alone. Retail's `pNames`
+  (8), `aGameResourceTypeTraitsImp` (28), guard (1) is 37 bytes; the tree's
+  namespace first puts 4 bytes of alignment ahead of `pNames` (41). Under
+  `CampaignEditor\GameResource.cpp`, as the campaign editor compiled its
+  other copies of editor sources (Army, TownTypeTraits), the order fits at
+  guard shift +1 only, in most seconds of the batch; at 0 in none.
+- CampaignEditorText: laid out in retail's order (the eight strings in
+  their windows) with the guards where the tree's numbers put them, the
+  object is 1,324 bytes, 4 more than retail's 1,320 (now 1,312): fitting
+  the strings' names alone moves everything behind it the other way. Both
+  guards have to move as well, which takes the -8 (or -2, +4) counter shift.
+- artifact: retail's order (slot masks, guard, `artifactSlotStrings`,
+  combination table, traits storage and `aArtifactSlotTraitsImp` (both in
+  the anonymous namespace), `artifactStrings`) is no walk of the tree's
+  names under any path, second or guard number: `artifactSlotStrings`
+  (key 902, fixed by its function's name and scope number ?CH@) stands
+  ahead of `g_combinationArtifactTable` (635). The function's scopes ahead
+  of the static (or the statics' names) differ from the tree's.
+
 #### What takes a counter number, and the guards as one cause (lane OB, 2026-12-07)
 
 Measured by compiling probes into an h3ccmped unit and reading the number
