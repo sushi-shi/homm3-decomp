@@ -3451,6 +3451,9 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // DC 3661 guard around ViewStat, and `!strcmp`; inlining comboType into its
 // test costs 97.75%, and indexing disassembly's components per iteration
 // drops that body to 78.62%.
+// 2026-12-07: all calls now equal retail's (`vc6 states`: no budget
+// difference at root cost 2422); the nested frontiers above are history and
+// the SIB order is the one instruction difference left.
 VA(0x004dd2d0, 0x143E)
 DC_ADDRESS(0x0cf54c, 0xc38)
 MAC_ADDRESS(0x0f96b0, 0xf40)  // anchor-bracket + absent-callees

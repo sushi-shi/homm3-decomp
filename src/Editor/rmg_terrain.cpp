@@ -1071,6 +1071,9 @@ inline void computeAdjacentDirs(
 // direct init with field reads in the cardinal probes) takes EBX (99.09).
 // Field reads in those probes 88.02-99.09, an int direction 99.51;
 // compile-m gives one assembly over 154 states (2026-12-06).
+// 2026-12-07: with the copy-initialised loop point all 56 calls equal
+// retail's (`vc6 states` finds no budget difference at root cost 972), so
+// the wrapper decision above is settled; what is left is the EBX walk.
 VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4

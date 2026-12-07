@@ -3682,6 +3682,10 @@ void t_abstract_random_generator::readObjectPlacementRules()
 // retail rotates (91.74 -> 89.41). Not adopted. A plain while, for(;;)+break,
 // a reference local per cell and a function-scope cell pointer shared with
 // the first scan all keep the reduced loop (86.32-93.48).
+// 2026-12-07: the game build's calls now equal retail's (the three bitset
+// tests stay calls; `vc6 states` finds no budget difference at root cost
+// 1498), so the "Residual" and "Replay" lines above are history; what is
+// left is the mark loop's reduction and the frame.
 VA(0x00536BC0, 0x5F4)
 MAC_ADDRESS(0x23515c, 0x7a0) // anchor-callee 0x5375ff; thiscall, ret 0x10; retail-only
 VA_AT(h3maped, 0x0049e1bf, 0x50e)
@@ -7272,9 +7276,10 @@ void type_random_map_generator::placeGuard(int value, TRmgMapPosition position)
 // lower in the game (the editor loses its exact state with most), and one
 // function-scope cell pointer for the scan and the crossings is byte-equal.
 // Keep the canonical helper calls.
-// 2026-12-07 state oracle (game): real C2 is best at 942..962 (99.03,
-// this body 962); no root cost from 842 to 1002 gives retail's retained
-// vector<TRmgMapPosition> destructor call.
+// 2026-12-07: the build's calls equal retail's (all 20); the residual is
+// the registers above. (`vc6 states` reported a destructor difference here
+// from a capture compiled without the unit's .pch; that report does not hold
+// for the real object.)
 VA(0x00541140, 0x63A)
 MAC_ADDRESS(0x243af8, 0x53c) // anchor-callee ConnectZones 0x543550; retail-only
 bool type_random_map_generator::createGroundConnection(
