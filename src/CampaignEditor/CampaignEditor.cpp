@@ -14,13 +14,21 @@
 #include "campaignmap.h"
 #include "campaignmusic.h"
 #include "herodefs.h"
-#include "resourcemanager.h"
 #include "spelldefs.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GameResource.h"
 #include "Editor/GDIObjectSelector.h"
 #include "Editor/MemoryDC.h"
 #include "Editor/Player.h"
+// The resource manager is read behind MemoryDC.h: retail emits TMemoryDC's
+// deleting destructor and destructor (0x403940, 0x403ae0) ahead of
+// CDC::PtVisible and RectVisible (0x403af0, 0x403b10), bodies of the
+// precompiled header, and VC6 emits pending bodies in the order of their
+// offsets in the compiler's stream (docs/vc6/emission-order.md). PtVisible
+// stands at 90 KB of the precompiled stream; the common block takes 74 KB of
+// this source's and the resource manager's headers 17 KB. Where behind
+// MemoryDC.h the original read them is not known.
+#include "resourcemanager.h"
 #include "CampaignEditor/CampaignDoc.h"
 #include "CampaignEditor/CampaignEditor.h"
 #include "CampaignEditor/CampaignEditorText.h"
