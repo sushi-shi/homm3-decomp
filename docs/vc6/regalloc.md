@@ -492,6 +492,12 @@ block's size. Source edits move it only through the IL that survives to
 allocation: copies, dead initializations and re-reads that CSE removes do
 not count (setMap round 5); moving real operations between blocks does.
 
+Each color row also carries the symbol's handle (`+0x1c`) and its tie key
+(`+0x40`), printed as `h<handle>/t<tie>`: between equal priorities the larger
+tie key is colored first. In setMap the zero/`pBonusOptions` group is
+`h17/t61`, behind the hero-bonus index `h1d/tb9` at the same 81, so it needs
+a strictly higher priority than both index groups.
+
 `homm3 vc6 color-trace SEL --priority` (shim env `HOMM3_VC6_PRIO_TRACE`)
 prints each decision's terms (`b13:+8x4 b16:-6 ...`, block ordinals in walk
 order) and checks them against the priority; a symbol C2 walks twice keeps

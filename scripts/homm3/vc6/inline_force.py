@@ -109,6 +109,9 @@ def parse_colors(text: str, symbol: str) -> list[dict]:
             row["cost"] = [int(value) for value in fields["cost"].split(",")]
         if "group" in fields:
             row["group"] = fields["group"]
+        for key in ("tie", "handle"):
+            if key in fields:
+                row[key] = int(fields[key], 16)
         rows.append(row)
     return rows
 

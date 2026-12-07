@@ -213,6 +213,9 @@ static void __cdecl colorDecision(unsigned long *regs)
             }
         }
         writeString(h, " group="); writeHex(h, (unsigned long)group);
+        /* +0x40 breaks priority ties (0x2371a); +0x1c is the symbol handle. */
+        writeString(h, " tie="); writeHex(h, *(unsigned long *)(group + 0x40));
+        writeString(h, " handle="); writeHex(h, *(unsigned long *)(group + 0x1c));
         writeString(h, "\n"); CloseHandle(h);
     }
     SetLastError(lastError);

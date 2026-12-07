@@ -10,7 +10,8 @@ LOG = ("sym 00000010 ?root@@YAXXZ\n"
        "cost=0,0,0,0,0,0,0,0 group=00a0b0c0\n"
        "color root=00000010 k=2 chosen=8 eligible=00000190 priority=9 "
        "cost=0,0,0,2000,0,0,1000,0 group=00a0b0d0\n"
-       "color root=00000010 k=3 chosen=1 eligible=0000000e priority=4\n")
+       "color root=00000010 k=3 chosen=1 eligible=0000000e priority=4 "
+       "cost=0,0,0,0,0,0,0,0 group=00a0b0e0 tie=0000002a handle=00000105\n")
 
 
 class ParseTest(unittest.TestCase):
@@ -20,7 +21,7 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(rows[1]["cost"], [0, 0, 0, 2000, 0, 0, 1000, 0])
         self.assertEqual(rows[1]["eligible"], [4, 7, 8])
         self.assertEqual(rows[0]["group"], "00a0b0c0")
-        self.assertNotIn("cost", rows[2])
+        self.assertEqual((rows[2]["tie"], rows[2]["handle"]), (0x2a, 0x105))
 
 
 class RuleTest(unittest.TestCase):

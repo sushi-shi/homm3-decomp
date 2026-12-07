@@ -181,7 +181,8 @@ def format_report(report: dict, verbose: bool = False) -> str:
         rule = d.get("rule")
         flag = "" if rule in (None, d["chosen"]) or not d["chosen"] else \
             f"  !! rule picks {REGISTERS.get(rule, rule)}"
-        lines.append(f"  k={d['k']:>3} prio={d['priority']:>6} -> {chosen:<5} "
+        label = f" h{d['handle']:x}/t{d['tie']:x}" if "handle" in d and "tie" in d else ""
+        lines.append(f"  k={d['k']:>3} prio={d['priority']:>6}{label} -> {chosen:<5} "
                      f"costs: {_costs(d)}{flag}")
         if "contributions" in d:
             check = "" if d["priority_sum"] == d["priority"] else \
