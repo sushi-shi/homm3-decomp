@@ -1192,6 +1192,20 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // pBonusOptions is colored first, 79) but keep i and i - 1 in two
 // registers (94.47 both loops, 96.72 building only, 94.71 hero only); an
 // `index = --i` copy is coalesced (identical).
+// Lane OS (2026-12-07): the tie key is a block ordinal (regalloc.md 3b),
+// so only a pBonusOptions definition after the hero loop's decrement
+// could win the tie; none exists. Whole-branch factorings: the hero loop
+// as an inline helper taking the options and the player 86.18 (its
+// find/end and size() move to depth 2), the hero test as a switch on the
+// hero (most powerful / generated / default) 95.87 (default arm laid out
+// first). Same bytes and 87/87: const dynamic_cast targets as the bonus
+// dialog writes them, getNumBonuses() through getBonuses() or returning
+// int, removeBonus(unsigned int). From the priority terms, an extra value
+// in the building loop body ties pBonusOptions with that loop's index
+// (+4 against +8), but one in its removeBonus block (+4/+4), its size()
+// block (+2/+4) or the hero size test (+2) is enough, as is one fewer in the
+// hero latch (index -4, pBonusOptions +2) or the building preheader
+// (+1; it holds one loop-invariant constant).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {

@@ -617,7 +617,15 @@ the tie key) decides who meets that choice first.
 The tie key is written at `0x2cefe`, in a walk over definitions: the
 group of the defined live range takes the walk's running ordinal, each
 definition overwriting the last. That is the "last definition" the keys
-show.
+show. Re-read (lane OS, 2026-12-07): the ordinal is a block counter, not
+a tuple counter. `[esp+0x20]` is incremented once per visited block
+(`0x2d05d`, the only write; the walk follows `block+0x0c` and skips blocks
+without flag `+0x09 & 1`), and the block's definition list `+0x1c` (kind
+1, opcode `0x107ae040`) stamps every defined symbol's group with it. So
+two definitions in one block give the same key, and only a definition in
+a later block can raise a group's key. The coloring list insert
+(`0x2371a`) orders by priority descending, then by this key descending
+(unsigned), as stated above.
 
 setMap as the worked case: the hero loop's index is colored at 87 ahead
 of `pBonusOptions` (same 87, smaller key) with ESI = EDI = 0 and takes
