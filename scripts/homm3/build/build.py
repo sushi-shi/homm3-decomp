@@ -67,7 +67,7 @@ def _link_diff() -> list[str]:
         print(f"[build] link-diff: unavailable: {exc}", file=sys.stderr)
         return ["link-diff (unavailable)"]
     print("[link-diff] " + ", ".join(f"{name} {report.counts[name]}"
-                                     for name in link_diff.GATED + link_diff.TRACKED))
+                                     for name in link_diff.gated() + link_diff.TRACKED))
     link_diff.write_state(report)
     ceiling = link_diff.read_ceiling()
     for line in link_diff.tracked_rises(report, ceiling):

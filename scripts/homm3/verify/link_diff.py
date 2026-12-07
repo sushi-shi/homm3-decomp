@@ -51,6 +51,17 @@ contribution by contribution:
                  data): four bytes each that are neither equal nor different
                  until the target is placed
   rsrc        resource bytes (raw, relative to the section)
+  data-absent    nonzero retail .rdata/.data bytes that no placed
+                 contribution covers and the candidate holds nowhere
+                 outside its own contributions (address fields left open;
+                 the import and CRT initializer tables excluded): data
+                 retail has and the link does not emit
+  padding     fill between two contributions that are neighbours in both
+              images, retail's (when it is fill) against the candidate's
+  size, section-sizes, bss-size  the file size difference, the summed
+              VirtualSize and SizeOfRawData differences, and the difference
+              of `.data`'s uninitialized tail (`layout_sizes`): gated for
+              the images in IMAGE_GATED, informational for the others
 
 Informational only: three figures about the functions the ledger scores
 below 100 (and their exception funclets). `code-nonexact-size` is the retail
@@ -157,7 +168,21 @@ GATED = ("headers", "rich", "imports", "rsrc")
 #: code and data contributions, which still move when non-exact functions
 #: or header COMDAT emission change. Each joins GATED once it reaches 0.
 TRACKED = ("code-exact", "code-order", "code-unplaced", "code-absent", "data",
-           "data-unplaced", "bss-conflicts", "bss-misplaced", "untranslated")
+           "data-unplaced", "bss-conflicts", "bss-misplaced", "untranslated",
+           "data-absent", "padding")
+#: The file's own layout figures (`layout_sizes`), gated for an image once
+#: they are meaningful there (its candidate has retail's file size);
+#: informational for the others.
+LAYOUT = ("size", "section-sizes", "bss-size")
+IMAGE_GATED = {"h3ccmped": LAYOUT}
+
+
+def gated(image: str | None = None) -> tuple[str, ...]:
+    """The regions `homm3 build` fails on for `image` (the selected one)."""
+    import os
+    from homm3.core.images import DEFAULT_IMAGE, IMAGE_ENV
+    key = image or os.environ.get(IMAGE_ENV, DEFAULT_IMAGE)
+    return GATED + IMAGE_GATED.get(key, ())
 
 _EXECUTE = 0x20000000
 _CODE = 0x20
@@ -1723,6 +1748,30 @@ def retail_initializer_bounds(identities: Identities, expected: Pe) -> tuple[int
     return pairs[1] if len(pairs) >= 2 else None
 
 
+def _initializer_span(identities: Identities, expected: Pe) -> tuple[int, int] | None:
+    """[start, end) RVAs of the CRT's initializer and terminator tables
+    (`.CRT$X*`, merged into `.data` in name order): from `__xc_a` to past
+    `__xi_z`, the last pointer `__cinit` names, and the null-terminated
+    `.CRT$XP*`/`.CRT$XT*` tables LINK sorts behind it."""
+    cinit = identities.by_name.get("__cinit")
+    bounds = retail_initializer_bounds(identities, expected)
+    if not bounds:
+        return None
+    ends = [bounds[1]]
+    if cinit and len(cinit) == 1:
+        body = expected.read_at(next(iter(cinit)), 0x40) or b""
+        ends += [struct.unpack_from("<I", body, i + 1)[0] - expected.base
+                 for i in range(len(body) - 10)
+                 if body[i] == 0x68 and body[i + 5] == 0x68 and body[i + 10] == 0xE8]
+    end = max(ends) + 4
+    # .CRT$XP* and .CRT$XT*: pointer runs, each closed by a null entry
+    for _table in range(2):
+        while (word := expected.read_at(end, 4)) and struct.unpack("<I", word)[0]:
+            end += 4
+        end += 4
+    return bounds[0], end
+
+
 def _same_initializer(c: Contribution, expected: Pe, rva: int, size: int) -> bool:
     """`c`'s section and the retail function at `rva` agree outside `c`'s
     relocated fields; the section may carry alignment padding after it.
@@ -2091,6 +2140,129 @@ def stale_objects(objs_dir: Path, identities: Path, delinked: Path | None = None
                                   if path.suffix.lower() == ".obj")])
     return sorted(path.stem for path in objs_dir.iterdir()
                   if path.suffix.lower() == ".obj" and path.stat().st_mtime > written)
+
+
+def layout_sizes(expected: Pe, candidate: Pe, slots: list,
+                 uninitialized: list) -> dict[str, int]:
+    """The file's layout figures: `section-sizes`, the summed |difference| of
+    each section's VirtualSize and SizeOfRawData (a section only one image
+    has counts whole), and `bss-size`, the |difference| of the uninitialized
+    tail of `.data`, from the lowest placed `.bss` symbol (retail: its
+    retail address; candidate: the lowest uninitialized contribution) to the
+    section's end. (`size`, the file size difference, is `raw_regions`'.)"""
+    want = {name: (vsize, rawsize) for name, _rva, vsize, _raw, rawsize in expected.sections}
+    got = {name: (vsize, rawsize) for name, _rva, vsize, _raw, rawsize in candidate.sections}
+    sizes = sum(abs(want.get(n, (0, 0))[i] - got.get(n, (0, 0))[i])
+                for n in set(want) | set(got) for i in (0, 1))
+
+    def tail(image: Pe, starts: list[int]) -> int:
+        data = image.section(".data")
+        if data is None:
+            return 0
+        _name, rva, vsize, _raw, _rawsize = data
+        inside = [a for a in starts if rva <= a < rva + vsize]
+        return rva + vsize - min(inside) if inside else 0
+    retail_tail = tail(expected, [s.retail for s in slots if s.retail is not None])
+    candidate_tail = tail(candidate, [c.candidate - candidate.base for c in uninitialized])
+    return {"section-sizes": sizes, "bss-size": abs(retail_tail - candidate_tail)}
+
+
+_FILL = (0x00, 0xCC, 0x90)
+
+
+def padding_difference(placed: list[tuple[int, int, int]], expected: Pe, candidate: Pe,
+                       widest: int = 64) -> tuple[int, list[str]]:
+    """(differing bytes, findings) of the fill between neighbours: for two
+    contributions adjacent in both images, retail's gap (when it is fill,
+    and narrower than `widest`) against the candidate's, byte by byte; a
+    length difference counts. `placed`: (retail RVA, candidate VA, size)."""
+    by_retail = sorted(set(placed))
+    by_candidate = sorted(by_retail, key=lambda p: (p[1], p[0]))
+    next_candidate = {a: b for a, b in zip(by_candidate, by_candidate[1:])}
+    total, rows = 0, []
+    for a, b in zip(by_retail, by_retail[1:]):
+        if next_candidate.get(a) != b:
+            continue
+        start, end = a[0] + a[2], b[0]
+        cstart, cend = a[1] + a[2], b[1]
+        if not 0 < end - start < widest or cend < cstart or \
+                _output_section(expected, a[0]) != _output_section(expected, b[0]):
+            continue
+        want = expected.read_at(start, end - start) or b""
+        if not want or any(byte not in _FILL for byte in want):
+            continue                    # retail holds data there, not fill
+        got = candidate.read_at(cstart - candidate.base, cend - cstart) or b""
+        diff = _differing(want, got)
+        if diff:
+            total += diff
+            rows.append(f"{start + expected.base:#x}..{end + expected.base:#x} fill "
+                        f"{want.hex()} vs {got.hex() or '-'}")
+    return total, rows
+
+
+def _masked(blob: bytes, address: int, image: Pe) -> bytes:
+    """A regular expression for `blob` (at VA `address`) with every aligned
+    4-byte field that holds an address of `image` left open."""
+    out, i = [], 0
+    low, high = image.base, image.base + max(r + max(v, s) for _n, r, v, _w, s in image.sections)
+    while i < len(blob):
+        if (address + i) % 4 == 0 and i + 4 <= len(blob) and \
+                low <= struct.unpack_from("<I", blob, i)[0] < high:
+            out.append(b"(?s:....)")
+            i += 4
+        else:
+            out.append(re.escape(blob[i:i + 1]))
+            i += 1
+    return b"".join(out)
+
+
+def data_absent(expected: Pe, candidate: Pe, retail_cover: list[tuple[int, int]],
+                candidate_cover: list[tuple[int, int]],
+                excluded: list[tuple[int, int]]) -> tuple[int, list[str]]:
+    """(nonzero bytes, findings) of retail's initialized data that no placed
+    contribution covers and that the candidate does not hold either: a run
+    of retail `.rdata`/`.data` file bytes outside `retail_cover` (RVA
+    ranges) and `excluded` (the import and initializer tables) counts unless
+    its bytes, address fields left open, occur in the candidate's bytes of
+    the same section outside `candidate_cover` (VA ranges; data the map
+    names nowhere, such as a library's static strings, is paired by
+    content that way)."""
+    total, rows = 0, []
+    for name, rva, vsize, raw, rawsize in expected.sections:
+        if name not in (".rdata", ".data"):
+            continue
+        filed = min(vsize, rawsize)
+        mark = bytearray(filed)
+        for lo, hi in [*retail_cover, *excluded]:
+            for k in range(max(lo, rva) - rva, min(hi, rva + filed) - rva):
+                mark[k] = 1
+        twin = candidate.section(name)
+        pool = b""
+        if twin is not None:
+            cmark = bytearray(min(twin[2], twin[4]))
+            for lo, hi in candidate_cover:
+                lo, hi = lo - candidate.base - twin[1], hi - candidate.base - twin[1]
+                for k in range(max(lo, 0), min(hi, len(cmark))):
+                    cmark[k] = 1
+            data = candidate.data[twin[3]:twin[3] + len(cmark)]
+            pool = bytes(b if not m else 0 for b, m in zip(data, cmark))
+        k = 0
+        body = expected.data[raw:raw + filed]
+        while k < filed:
+            if mark[k] or not body[k]:
+                k += 1
+                continue
+            j = k
+            while j < filed and not mark[j] and (body[j] or any(body[j:j + 4])):
+                j += 1
+            run = body[k:j]
+            nonzero = sum(1 for b in run if b)
+            if not (pool and re.search(_masked(run, rva + k + expected.base, expected), pool)):
+                total += nonzero
+                rows.append(f"{rva + k + expected.base:#x} {name} {j - k} B "
+                            f"({nonzero} nonzero)")
+            k = j
+    return total, rows
 
 
 def ledger_scores() -> dict[int, float]:
@@ -2519,6 +2691,26 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     counts["retail-data"] = sum(min(vsize, rawsize) for name, _rva, vsize, _raw, rawsize
                                 in expected.sections if name in (".rdata", ".data"))
     counts["retail-rsrc"] = rsrc_want[2]
+    bytes_placed = [c for c in linked if c.retail is not None and not c.uninitialized]
+    counts.update(layout_sizes(expected, candidate, slots,
+                               [c for c in linked if c.uninitialized]))
+    counts["padding"], details["padding"] = padding_difference(
+        [(c.retail, c.candidate, c.size) for c in bytes_placed], expected, candidate)
+    excluded = []
+    from homm3.verify.exe_diff import Image, import_area
+    area = import_area(Image.read(expected.data))
+    if area:
+        excluded.append((area[0] - expected.base, area[1] - expected.base))
+    iat = expected.directory(12)
+    if iat[0]:
+        excluded.append((iat[0], iat[0] + iat[1]))
+    bounds = _initializer_span(identities, expected)
+    if bounds:
+        excluded.append(bounds)
+    counts["data-absent"], details["data-absent"] = data_absent(
+        expected, candidate, [(c.retail, c.retail + c.size) for c in bytes_placed],
+        [(c.candidate, c.candidate + c.size) for c in linked if not c.uninitialized],
+        excluded)
     placed = sorted({(c.retail, c.candidate, c.size,
                       bool(c.code and (c.nonexact or scores.get(c.retail, 100.0) < 100.0)))
                      for c in linked if c.retail is not None and not c.uninitialized})
@@ -2564,7 +2756,7 @@ def read_ceiling(path: Path = CEILING) -> dict[str, int]:
 
 def write_ceiling(counts: dict[str, int], path: Path = CEILING) -> None:
     path.write_text(HEADER + "".join(f"{name}\t{counts[name]}\n"
-                                     for name in GATED + TRACKED))
+                                     for name in gated() + TRACKED))
 
 
 def tracked_rises(report: Report, ceiling: dict[str, int]) -> list[str]:
@@ -2576,7 +2768,7 @@ def tracked_rises(report: Report, ceiling: dict[str, int]) -> list[str]:
 def gate_findings(report: Report, ceiling: dict[str, int],
                   unplaced: dict[tuple[str, str], tuple[int, str]] | None = None) -> list[str]:
     out = list(report.details.get("edits", []))
-    for name in GATED:
+    for name in gated():
         count = report.counts[name]
         limit = ceiling.get(name)
         if limit is None:
@@ -2594,7 +2786,7 @@ STATE = ROOT / _image_path("config/link_state.tsv")
 #: Regions recorded for the README, in order: the gated and tracked
 #: regions, the informational ones the progress line uses, and its
 #: denominators.
-STATE_REGIONS = GATED + TRACKED + ("code-nonexact", "code-nonexact-size",
+STATE_REGIONS = GATED + LAYOUT + TRACKED + ("code-nonexact", "code-nonexact-size",
                                    "code-nonexact-aligned", "initializers",
                                    "retail-code", "retail-data", "retail-rsrc")
 STATE_HEADER = ("# The last full build's `homm3 verify link-diff` counts for this image, which\n"
@@ -2765,14 +2957,14 @@ def main(argv: list[str] | None = None) -> int:
               + (" ..." if len(stale) > 8 else "") + "` first.", file=sys.stderr)
     ceiling = read_ceiling()
     for name, count in report.counts.items():
-        banked = name in GATED + TRACKED
+        banked = name in gated() + TRACKED
         limit = ceiling.get(name) if banked else None
         mark = ("" if not banked else
                 " (no ceiling)" if limit is None else
                 " (above ceiling)" if count > limit else
                 " (bankable)" if count < limit else "")
         shown = "" if limit is None else f"  ceiling {limit}"
-        tag = ("" if name in GATED else "  [tracked]" if name in TRACKED
+        tag = ("" if name in gated() else "  [tracked]" if name in TRACKED
                else "  [informational]")
         print(f"[link-diff] {name:14} {count:9d}{shown}{mark}{tag}")
     for name in args.detail:

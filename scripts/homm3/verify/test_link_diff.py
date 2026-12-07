@@ -1004,6 +1004,62 @@ class LinkDiffTest(unittest.TestCase):
 
 
 
+def _pe(text: bytes, rdata: bytes, data: bytes = b"", data_vsize: int | None = None):
+    """A link_diff.Pe over three sections at RVA 0x1000/0x2000/0x3000, each
+    with its raw bytes at the same file offset."""
+    blob = bytearray(0x4000)
+    blob[0x1000:0x1000 + len(text)] = text
+    blob[0x2000:0x2000 + len(rdata)] = rdata
+    blob[0x3000:0x3000 + len(data)] = data
+    return link_diff.Pe(bytes(blob), 0x400000, [
+        (".text", 0x1000, len(text), 0x1000, 0x1000),
+        (".rdata", 0x2000, len(rdata), 0x2000, 0x1000),
+        (".data", 0x3000, data_vsize or len(data), 0x3000, 0x1000)])
+
+
+class FileGateTest(unittest.TestCase):
+    def test_layout_figures_are_gated_for_the_campaign_editor_only(self):
+        self.assertIn("section-sizes", link_diff.gated("h3ccmped"))
+        self.assertIn("bss-size", link_diff.gated("h3ccmped"))
+        self.assertEqual(link_diff.gated("heroes3"), link_diff.GATED)
+
+    def test_section_and_bss_sizes(self):
+        retail = _pe(b"\xc3" * 0x30, b"\1" * 8, b"\2" * 0x10, data_vsize=0x40)
+        candidate = _pe(b"\xc3" * 0x20, b"\1" * 8, b"\2" * 0x10, data_vsize=0x48)
+        slot = mock.Mock(retail=0x3010)                    # retail .bss starts at +0x10
+        bss = mock.Mock(candidate=0x403010)                # so does the candidate's
+        sizes = link_diff.layout_sizes(retail, candidate, [slot], [bss])
+        self.assertEqual(sizes, {"section-sizes": 0x10 + 8, "bss-size": 8})
+
+    def test_padding_compares_fill_between_neighbours_in_both_images(self):
+        # f (4 bytes) then g at +0x10 in retail; the candidate puts g at +0x8
+        retail = _pe(b"\x55\x8b\xec\xc3" + b"\xcc" * 12 + b"\xc3", b"")
+        candidate = _pe(b"\x55\x8b\xec\xc3" + b"\xcc" * 4 + b"\xc3", b"")
+        count, rows = link_diff.padding_difference(
+            [(0x1000, 0x401000, 4), (0x1010, 0x401008, 1)], retail, candidate)
+        self.assertEqual(count, 8)
+        self.assertEqual(len(rows), 1)
+        # data between them is not padding
+        retail = _pe(b"\x55\x8b\xec\xc3" + b"\x01" * 12 + b"\xc3", b"")
+        self.assertEqual(link_diff.padding_difference(
+            [(0x1000, 0x401000, 4), (0x1010, 0x401008, 1)], retail, candidate)[0], 0)
+
+    def test_data_absent_counts_retail_data_the_candidate_does_not_hold(self):
+        table = b"\x0e\0\0\0\x15\0\0\0\x1c\0\0\0"
+        pointer = (0x402000).to_bytes(4, "little")
+        retail = _pe(b"\xc3", b"\7" * 8 + table + pointer + b"ab\0\0")
+        # the candidate holds no table, and the string run elsewhere with
+        # another address in its field
+        candidate = _pe(b"\xc3", b"\7" * 8 + (0x402008).to_bytes(4, "little") + b"ab\0\0")
+        count, rows = link_diff.data_absent(
+            retail, candidate, [(0x2000, 0x2008)], [(0x402000, 0x402008)], [])
+        self.assertEqual(count, 3)
+        self.assertEqual(rows, ["0x402008 .rdata 9 B (3 nonzero)"])
+        excluded = link_diff.data_absent(
+            retail, candidate, [(0x2000, 0x2008)], [(0x402000, 0x402008)], [(0x2008, 0x2014)])
+        self.assertEqual(excluded[0], 0)
+
+
 class LinkStateTest(unittest.TestCase):
     COUNTS = {"headers": 0, "rich": 4, "imports": 2, "rsrc": 0, "code-exact": 10,
               "code-order": 3, "code-unplaced": 20, "code-absent": 30, "data": 40,
