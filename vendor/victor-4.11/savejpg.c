@@ -1199,15 +1199,15 @@ static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* comp
 {
     VictorJpegHuffman* dc = component->m_dc;
     VictorJpegHuffman* ac = component->m_ac;
-    short value = coefficients[0];
+    int value = coefficients[0];
     int bits;
     int magnitude;
     int size;
     unsigned int run;
     short* coefficient;
     int i;
-    coefficients[0] = (short)(value - component->m_predictor);
-    component->m_predictor = value;
+    coefficients[0] -= component->m_predictor;
+    component->m_predictor = (short)value;
     bits = coefficients[0];
     magnitude = bits;
     if (bits < 0) {
