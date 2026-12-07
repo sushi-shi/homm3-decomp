@@ -272,6 +272,15 @@ def linker_runtime() -> Path:
         if main is not None:
             media = (main / spec["media"]).resolve()
     staged.parent.mkdir(parents=True, exist_ok=True)
+    from homm3.worktree import LINKER_RUNTIME, worktrees
+    try:
+        checkouts = [Path(entry["worktree"]) for entry in worktrees(HOMM3_DIR)]
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        checkouts = []
+    for checkout in checkouts:          # another checkout staged it already
+        if checkout.resolve() != HOMM3_DIR.resolve() and pinned(checkout / LINKER_RUNTIME):
+            shutil.copyfile(checkout / LINKER_RUNTIME, staged)
+            return staged
     for cab in sorted(media.glob("*.cab")):
         subprocess.run(["7z", "e", "-y", f"-o{staged.parent}", str(cab), spec["member"]],
                        check=False, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

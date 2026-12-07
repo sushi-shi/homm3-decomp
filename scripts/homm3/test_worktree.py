@@ -272,5 +272,37 @@ class StageImagesTests(unittest.TestCase):
         self.assertFalse(any("WARNING" in line for line in lines))
 
 
+class LinkerRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="homm3 runtime ")
+        root_dir = Path(self._tmp.name)
+        self.seed, self.other, self.tree = (root_dir / name for name in ("seed", "other", "tree"))
+        self.runtime = b"pinned msvcrt"
+        spec = {"toolchain": {"linker_runtime": {"sha256": _digest(self.runtime)}}}
+        project = patch.object(worktree, "Project")
+        self.addCleanup(project.stop)
+        project.start().return_value.specification = spec
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _stage(self, checkout: Path, data: bytes) -> None:
+        path = checkout / worktree.LINKER_RUNTIME
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def test_copies_the_pinned_runtime_from_the_first_checkout_that_has_it(self):
+        self._stage(self.seed, b"another msvcrt")
+        self._stage(self.other, self.runtime)
+        line = worktree._stage_linker_runtime(self.seed, self.tree, [self.other])
+        self.assertIn(str(self.other), line)
+        self.assertEqual((self.tree / worktree.LINKER_RUNTIME).read_bytes(), self.runtime)
+
+    def test_reports_when_no_checkout_has_it(self):
+        line = worktree._stage_linker_runtime(self.seed, self.tree, [self.other])
+        self.assertTrue(line.startswith("skipped"))
+        self.assertFalse((self.tree / worktree.LINKER_RUNTIME).exists())
+
+
 if __name__ == "__main__":
     unittest.main()

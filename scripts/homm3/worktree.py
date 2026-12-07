@@ -11,6 +11,9 @@ symlink, executable staging, Mac SDK copy, a full build before `--fast`):
 2. Link the shared VC6 toolchain directory and the VC6 RTM compiler overlay
    from the seed checkout (default: the repository's main worktree) and copy
    its verified Mac SDK; the SDK stager rejects symlinks, so it is a real copy.
+   Copy the pinned linker runtime (build/linker-runtime/MSVCRT.DLL,
+   hash-checked) from the seed or another checkout: the SP3 media path it is
+   otherwise extracted from is relative to the main checkout.
 3. Run the new tree's own `homm3 init --no-smoke` with the seed's staged
    executables and CodeWarrior tools (hash-verified on staging, no download).
    Each editor image (`homm3 --image KEY init`) is staged from the seed's
@@ -61,6 +64,9 @@ TOOLCHAIN = Path("build/homm3-toolchain-vc6-sp3")
 # The VC6 RTM compiler overlay of the zlib units (homm3.init.vc6_rtm).
 RTM_TOOLCHAIN = Path("build/homm3-toolchain-vc6-rtm")
 MAC_SDK = Path("build/mac/sdk")
+# The pinned native MSVCRT.DLL the retail-line link runs under
+# (homm3.build.link.linker_runtime, config/project.toml [toolchain.linker_runtime]).
+LINKER_RUNTIME = Path("build/linker-runtime/MSVCRT.DLL")
 MAC_TOOLCHAIN = Path("build/mac/toolchain")
 OBJDIFF = Path("build/objdiff")
 GEN = Path("build/gen")
@@ -281,6 +287,25 @@ def _stage_mac_sdk(seed: Path, tree: Path) -> str:
     return "copied and verified"
 
 
+def _stage_linker_runtime(seed: Path, tree: Path, others: list[Path] = ()) -> str:
+    """Copy the pinned linker runtime from the seed (else another checkout
+    of the repository) when its hash is the pinned one: a worktree outside
+    the main checkout's directory cannot reach the SP3 media path that
+    `homm3 link` would otherwise extract it from."""
+    spec = Project(tree).specification.get("toolchain", {}).get("linker_runtime", {})
+    if not spec.get("sha256"):
+        return "skipped (config/project.toml has no [toolchain.linker_runtime])"
+    destination = tree / LINKER_RUNTIME
+    for checkout in (seed, *others):
+        source = checkout / LINKER_RUNTIME
+        if source.is_file() and hashlib.sha256(source.read_bytes()).hexdigest() == spec["sha256"]:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
+            return f"copied from {checkout}"
+    return ("skipped (no checkout has the pinned build/linker-runtime/MSVCRT.DLL; "
+            "`homm3 link` extracts it from $HOMM3_SP3_MEDIA)")
+
+
 def _link_toolchain(seed: Path, tree: Path, toolchain: Path = TOOLCHAIN,
                     missing: str = "seed has no unpacked toolchain; init will fetch it") -> str:
     source = (seed / toolchain).resolve()
@@ -407,6 +432,9 @@ def cmd_new(args) -> int:
         "seed has no RTM overlay; init builds it from the staged RTM binaries"))
     (tree / "build/mac").mkdir(parents=True, exist_ok=True)
     log(f"Mac SDK: {_stage_mac_sdk(seed, tree)}")
+    others = [Path(entry["worktree"]) for entry in worktrees(repo)
+              if Path(entry["worktree"]).resolve() not in (seed.resolve(), tree.resolve())]
+    log(f"linker runtime: {_stage_linker_runtime(seed, tree, others)}")
     # The new tree's own init (verified staging, configure, Wine prefix) runs
     # while comparison state is seeded; it never writes the seeded paths.
     init_log = tree / "build/worktree-init.log"
