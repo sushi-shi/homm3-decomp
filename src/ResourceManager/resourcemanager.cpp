@@ -310,6 +310,27 @@ VA_COMPGEN_AT(h3ccmped, 0x004444f0, 0x17, STATIC_CTOR, g_resourceCacheMap)
 
 VA_COMPGEN(0x00559440, 0x6E, IMPLICIT_DTOR, map)
 
+// A cache hit adds a reference before returning the resource.
+// Mac's cache backend is a hash/resource array; Windows has the typed
+// std::map lookup below.
+// Dreamcast resourcemanager.cpp:2377/2380/2382/2391: one map lookup, end
+// test, resource extraction and AddRef; inlined in the getters. It is
+// defined right ahead of AddToCache: the editors keep it out of line there
+// (h3ccmped 0x4445a0, h3maped 0x4db090, behind the cache map's destructor),
+// as Mac does (0x152194, AddToCache 0x1521d0).
+DC_ADDRESS(0x122928, 0x5c)
+MAC_ADDRESS(0x152194, 0x3c)
+DC_LOC(2377, 17)
+resource* ResourceManager::GetFromCache(const char* name)
+{
+    TCacheMap::iterator found = g_resourceCacheMap.find(name);
+    if (found == g_resourceCacheMap.end())
+        return NULL;
+    resource* value = found->second;
+    value->AddRef();
+    return value;
+}
+
 // The pair's conversion constructs TCacheMapKey from getName(), retaining
 // DC 0x1229a0. Mac's backend is a hash/pointer array instead of the tree.
 VA(0x005594b0, 0x40)
@@ -1530,24 +1551,6 @@ void ResourceManager::Expunge()
     }
 
     g_resourceCacheMap.clear();
-}
-
-// A cache hit adds a reference before returning the resource.
-// Mac's cache backend is a hash/resource array; Windows has the typed
-// std::map lookup below.
-// Dreamcast resourcemanager.cpp:2377/2380/2382/2391: one map lookup, end
-// test, resource extraction and AddRef; inlined in the getters.
-DC_ADDRESS(0x122928, 0x5c)
-MAC_ADDRESS(0x152194, 0x3c)
-DC_LOC(2377, 17)
-resource* ResourceManager::GetFromCache(const char* name)
-{
-    TCacheMap::iterator found = g_resourceCacheMap.find(name);
-    if (found == g_resourceCacheMap.end())
-        return NULL;
-    resource* value = found->second;
-    value->AddRef();
-    return value;
 }
 
 // Optimized release hook: the executable body is only return true.

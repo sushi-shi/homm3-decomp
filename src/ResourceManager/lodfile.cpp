@@ -289,18 +289,6 @@ LODEntry::LODEntry()
     csize = 0;
 }
 
-// Inlined into the one call site below.
-DC_ADDRESS(0x0e93bc, 0x60)
-MAC_ADDRESS(0x11b9b0, 0x50)
-DC_LOC(266, 7)
-LODHeader::LODHeader()
-{
-    strcpy(LOD_ID, DATA_COMPGEN(0x0067fa58, lodSignature, "LOD"));
-    version = 500;
-    numEntries = 0;
-    memset(reserved, 0, sizeof(reserved));
-}
-
 VA(0x004fa780, 0x7B)
 DC_ADDRESS(0x0e9330, 0x42)
 MAC_ADDRESS(0x11b854, 0x7c)
@@ -320,6 +308,21 @@ DC_LOC(252, 10)
 LODFile::~LODFile()
 {
     clear();
+}
+
+// Inlined into the one call site below in the game. It stands between the
+// destructor and open, as Dreamcast's lines (252, 266, 277), Mac's bodies
+// (0x11b934, 0x11b9b0, 0x11ba00) and the editors' out-of-line copy
+// (h3ccmped 0x44a030) order them.
+DC_ADDRESS(0x0e93bc, 0x60)
+MAC_ADDRESS(0x11b9b0, 0x50)
+DC_LOC(266, 7)
+LODHeader::LODHeader()
+{
+    strcpy(LOD_ID, DATA_COMPGEN(0x0067fa58, lodSignature, "LOD"));
+    version = 500;
+    numEntries = 0;
+    memset(reserved, 0, sizeof(reserved));
 }
 
 VA(0x004fa8a0, 0x1C4)
