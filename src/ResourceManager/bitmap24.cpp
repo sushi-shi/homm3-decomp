@@ -295,7 +295,12 @@ DC_LOC(446, 32)
 static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
                      float* h, float* s, float* v)
 {
+    // Retail reads all three hue offsets from adjacent float statics
+    // {0, 1/3, 2/3} of this object's .rdata (h3ccmped 0x491534; the same
+    // three in the game and the map editor), not from shared constants.
     static const float redHue = 0.0f;
+    static const float greenHue = 1.0f / 3.0f;
+    static const float blueHue = 2.0f / 3.0f;
 
     const unsigned int max =
         (r > g ? r : g) > b ? (r > g ? r : g) : b;
@@ -317,9 +322,9 @@ static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
         if (r == max) {
             *h = (bc - gc) / 6.0f + redHue;
         } else if (g == max) {
-            *h = (rc - bc) / 6.0f + 1.0f / 3.0f;
+            *h = (rc - bc) / 6.0f + greenHue;
         } else {
-            *h = (gc - rc) / 6.0f + 2.0f / 3.0f;
+            *h = (gc - rc) / 6.0f + blueHue;
         }
 
         if (*h < 0.0f)
