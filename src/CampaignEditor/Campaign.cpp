@@ -1273,6 +1273,13 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // and dropped (87/87); a bool copy of the has-town flag changes code
 // (94.47); a named old-player reference or one player pointer reused for
 // the old and the new player is split back into the same values (87/87).
+// Round 6: the Simplified Chinese SoD 3.1 h3ccmped (2000-07-08, VC6 RTM) is
+// optimized and its setMap is byte-identical to Buka SoD 2000's. Unit flags
+// (17 variants of /O2 /Op /MT /GX /GR: /Op dropped, /Gy, /Gs, /G5 change
+// nothing; /Ob, /Oy-, /Ox, /Gr, /G6, /Oa, /Ow, /Os, /Og-, /Oi- or /GX off
+// break other Campaign functions) leave setMap at 96.73. The duplicated
+// setPlayer arm stays at 98.91 with pBonusOptions lowered back to 91 or 88
+// (HOMM3_VC6_PRIO_ADD), so its residue is not the overshoot.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
