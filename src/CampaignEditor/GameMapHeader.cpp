@@ -13,7 +13,7 @@
 #include "bitset_iterator.h"
 #include "CampaignEditor/RawStream.h"
 #include "conditiontype.h"
-#include "Editor/GameMapHeader.h"
+#include "CampaignEditor/GameMapHeader.h"
 
 // A location: three bytes, x 0xff for none.
 VA(0x00422670, 0xd3)
@@ -230,7 +230,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
         TPlayerSlot& slot = m_aPlayer[player];
         readChar(stream, slot.m_bHumanPlayable);
         readChar(stream, slot.m_bComputerPlayable);
-        slot.m_behaviorType = TPlayerInfo::TBehaviorType(readValue<signed char>(stream));
+        slot.m_behaviorType = readValue<signed char>(stream);
         if (version >= 8) {
             if (version >= 26)
                 readChar(stream, slot.m_bCustomTownTypes);

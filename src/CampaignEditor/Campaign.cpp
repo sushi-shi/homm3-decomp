@@ -36,7 +36,7 @@
 // run in the order it read the definitions (docs/vc6/emission-order.md).
 // TGameMapHeader's inline constructor makes the compiler write TPlayerSlot's
 // destructor where the class is read.
-#include "Editor/GameMapHeader.h"
+#include "CampaignEditor/GameMapHeader.h"
 #include "CampaignEditor/CampaignEditorText.h"
 
 class TCampaign::_TImpl {
