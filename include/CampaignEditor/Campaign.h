@@ -553,10 +553,17 @@ public:
 // hero availability at +0x104 and the custom hero names at +0x118.
 class TCampaignScenarioMap : private TUncopyable {
 public:
+    // The failures in the order CampaignDoc's dynamic casts test them;
+    // Campaign.obj's RTTI groups (0x494228..) have the incorrect-version
+    // group ahead of the unplayable one, latest defined first
+    // (docs/vc6/emission-order.md, RTTI groups).
     class TCreateFailure : public exception {
     };
 
     class TMapFileIsInvalid : public TCreateFailure {
+    };
+
+    class TMapIsUnplayable : public TCreateFailure {
     };
 
     class TMapFileIsIncorrectVersion : public TCreateFailure {
@@ -565,9 +572,6 @@ public:
 
         int m_maxVersion;
         int m_version;
-    };
-
-    class TMapIsUnplayable : public TCreateFailure {
     };
 
     // A player of the map as a scenario offers it.

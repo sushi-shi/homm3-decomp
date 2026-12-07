@@ -213,6 +213,75 @@ content, not a path. The median stays at half the pairs, as for a random
 order. So the obstacle is the headers, and a per-unit fitted offset would
 reproduce retail's order only in the small system-header cases.
 
+### RTTI groups: the key is the class symbol (2026-12-08, lane OT)
+
+The key the RTTI groups are ordered by is now read from the front end
+itself. A variant of the heap shim (`c1xx_heap.c`) that stubs the
+`VirtualFree` import (RVA 0xbd238) and writes heap 0 and the DLL's image
+after the pass gives the records: an interned identifier is a node `{next,
+string, hash word, 0, binding}`; a class symbol is a record whose first word
+is its kind (0x1f3004 a class, 0x1c3004 a class template instance) and whose
++8 word is that node. Groups that one function flushes come out in
+descending `(class symbol >> 2) & 0xFFF`; every flush of `Campaign`,
+`DIBSection`, `ScenarioPropsSheet` and `EditStartingBonusDlg` checked
+agrees (for example `TCampaignScenarioMap` 0xdcf, `TMapIsUnplayable` 0x640,
+`TMapFileIsIncorrectVersion` 0x538, `TMapFileIsInvalid` 0x44c, in that
+order in the object). The record is made where the class is first named:
+
+- a forward declaration makes it (`class TCampaignScenarioMap;` in
+  `Campaign.h` puts the map's record some 330 KB ahead of its nested
+  classes, which are made where they are defined);
+- a template instance's record is made at its first naming, whether or not
+  that instantiates it. Instantiating `T16bppBitmapBase<unsigned long>`
+  makes it, then `TBitmap<unsigned short, unsigned long>`, then
+  `TBitmapBase<unsigned short>` (each base clause in turn); a typedef, a
+  reference parameter, or a typedef inside another template's body that
+  names `TBitmapBase<unsigned short>` earlier makes that record first
+  without moving any instance's place in the closing batch.
+
+So two classes whose records are made close together (a few hundred bytes
+of front-end allocation apart) come out latest-made first, unless a 16 KB
+boundary of the hash falls between them, whose chance is their distance
+over 16 KB. Retail's order of such a NEAR pair is evidence of the order the
+classes were named. Two classes made far apart (other headers between them)
+stand in either order with about even chance, depending on every byte the
+front end allocated between them: for a FAR pair retail's order says
+nothing about the source, and any change between the two (a header read,
+an identifier's length) can turn it. The heap knob of the state oracle
+(`states --knob heap`) moves every record by the same pad, so it does not
+model a change between two records; a pad sweep says whether an object's
+order is reachable at all, not which source reaches it.
+
+What the campaign editor showed with this, after its profiles took
+AppWizard's `_MBCS` ([editor link](../reference/editor-link.md#the-projects-_mbcs-2026-12-08-lane-ot)):
+
+- `Campaign`: the map's nested failures are a near cluster (`TCreateFailure`,
+  `TMapFileIsInvalid`, then the others within 0x500 bytes). Retail has
+  `TMapFileIsIncorrectVersion` ahead of `TMapIsUnplayable`, which their
+  definition order gives (`TMapIsUnplayable` defined first) and the tree's
+  order (0x3b0 bytes apart) gives with a 6% wrap only; `CampaignDoc`'s
+  dynamic casts test them in the same order (invalid, unplayable,
+  incorrect version). Applied. Retail also has the map's own group between
+  `TMapFileIsInvalid`'s and `TCreateFailure`'s: the map's record is far, so
+  that is a 0xe4-of-0x1000 window of the hash; none of 64 pads reached
+  retail's order before the swap, 4 do after it.
+- `DIBSection`: both editors (the map editor's object reads the
+  precompiled header, the campaign editor's does not) have `TBitmap`'s group
+  ahead of `TBitmapBase`'s. The tree makes `TBitmap<G, K>` 0x138 bytes
+  before `TBitmapBase<G>` (a 2% wrap), so retail named `TBitmapBase<unsigned
+  short>` earlier, in a way that did not instantiate it (an earlier instance
+  would put `??_GTBitmap` ahead of `??_GTBitmapBase`, which neither editor
+  has). Each of the three namings above reproduces both orders; which one
+  the original had is unknown, so none is applied.
+- `ScenarioPropsSheet` (`TParentSheet` 30 KB ahead of `TScenarioPropsSheet`),
+  `EditStartingBonusDlg` (`TScenarioStartingBonus::TVisitor` 640 KB ahead of
+  `TStartingBonusTypeDlg::TClient` and `TEditStartingBonusDlg`): far pairs.
+  Reading only the general page's header in `ScenarioPropsSheet.h` (the
+  other pages forward-declared, the `.cpp` reading them) brings the two
+  within 5.6 KB and gives retail's order with no other byte changed, but a
+  66% near-pair chance against 50% is no evidence, and the swap above moved
+  `EditStartingBonusDlg`'s pair the other way: not applied.
+
 ### How much of `code-order` this is
 
 `homm3 verify link-diff` counts a `code-order` break wherever the
