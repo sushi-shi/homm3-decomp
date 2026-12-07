@@ -2349,6 +2349,11 @@ def data_absent(expected: Pe, candidate: Pe, retail_cover: list[tuple[int, int]]
             j = k
             while j < filed and not mark[j] and (body[j] or any(body[j:j + 4])):
                 j += 1
+            # a run that ends inside an aligned word ends in that word's
+            # zero bytes: take them, so that an address whose high byte is
+            # zero (0x0045480b) is a whole field and left open like any other
+            while (rva + j) % 4 and j < filed and not mark[j]:
+                j += 1
             run = body[k:j]
             nonzero = sum(1 for b in run if b)
             if not (pool and re.search(_masked(run, rva + k + expected.base, expected), pool)):

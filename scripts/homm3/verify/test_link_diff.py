@@ -1054,10 +1054,19 @@ class FileGateTest(unittest.TestCase):
         count, rows = link_diff.data_absent(
             retail, candidate, [(0x2000, 0x2008)], [(0x402000, 0x402008)], [])
         self.assertEqual(count, 3)
-        self.assertEqual(rows, ["0x402008 .rdata 9 B (3 nonzero)"])
+        self.assertEqual(rows, ["0x402008 .rdata 12 B (3 nonzero)"])
         excluded = link_diff.data_absent(
             retail, candidate, [(0x2000, 0x2008)], [(0x402000, 0x402008)], [(0x2008, 0x2014)])
         self.assertEqual(excluded[0], 0)
+
+    def test_data_absent_leaves_an_address_with_a_zero_high_byte_open(self):
+        # a lone code address (0x00401001) ends its run in its zero high
+        # byte: the whole word is the field, whatever the candidate holds
+        retail = _pe(b"\xc3" * 2, b"\7" * 8 + (0x401001).to_bytes(4, "little") + b"\0" * 4)
+        candidate = _pe(b"\xc3" * 2, b"\7" * 8 + (0x401000).to_bytes(4, "little") + b"\0" * 4)
+        count, rows = link_diff.data_absent(
+            retail, candidate, [(0x2000, 0x2008)], [(0x402000, 0x402008)], [])
+        self.assertEqual((count, rows), (0, []))
 
 
 class LinkStateTest(unittest.TestCase):
