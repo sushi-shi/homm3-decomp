@@ -1167,6 +1167,23 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // indexing (player*28 shared, 97.0..97.3 forced), the new town type read in
 // the condition (97.8), the test-first player (natural priority 95 and
 // retail's registers, but the pointer is recomputed after the join, 95.35).
+// Round 2: forcing only the hero loop's index to EDI is also 100.00, so the
+// state is that one decision. TRefCountingAutoPtr::operator-> (as Loki's
+// TRefCountingPtr and TResourcePtr have; through get() or direct) with
+// every m_pMap.get()-> written m_pMap-> gives the same bytes and the same
+// 87/87. Constants: a literal shared between the town test and the hero
+// loop moves its reference from the hero preheader to the town test's
+// block and both tied groups rise together (88/88); only a constant
+// shared with one of the old town type's two arms would land in the
+// bonus-branch entry, and the loops use none of those. Discarded
+// expressions (HOMM3_RELEASE_VERIFY of the repaired player, of the
+// pointer) are gone before the priority pass; one index variable for both
+// bonus loops is split into the same two groups; implicit-bool cast tests,
+// unsigned char bit-fields and a 0xFFFFFFFF literal change nothing. A
+// set-player arm written twice (not present / not playable) is merged
+// back by C2 and gives pBonusOptions 97, but moves the new town type to
+// EDX and the starting-hero zero (98.91): the raise has to come without
+// other blocks changing.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
