@@ -386,7 +386,7 @@ static int victorTiffSelectCodec(imgdes* image, VictorTiffData* data);
 static int victorTiffReadStripTables(void);
 static int victorTiffReadInfo(const char* filename, VictorTiffData* data, int page);
 static void victorInvertBytes(unsigned char* bytes, short count);
-static void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
+void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
                                 int width, VictorTiffDecodeTables* tables);
 static void victorTiffReadRleRow(unsigned char* row, int width,
                                  VictorTiffDecodeTables* tables, unsigned int y);
@@ -1610,7 +1610,7 @@ static unsigned int victorTiffFillBits(int count)
 // row's changing elements, setting the white runs; an EOL ends the strip's
 // rows and resets the reference. Overlong rows raise 0xe0000063.
 OD_ADDRESS(0x0073c6f0, 0x4e4)
-static void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
+void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
                                 int width, VictorTiffDecodeTables* tables)
 {
     int count = 0;
