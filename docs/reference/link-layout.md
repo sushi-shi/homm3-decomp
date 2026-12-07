@@ -475,7 +475,7 @@ Open items (inferred, no evidenced body yet):
 | image | run | DLL | count | lead |
 | --- | --- | --- | ---: | --- |
 | game | pass 1 | KERNEL32 | 2 | dropped game code; Dreamcast's `mmdbf` (csprite) and `inputManager::FocusTheWidget` call `OutputDebugString` (absent from retail) but are controller/debug code |
-| game | pass 1 | IFC20 | 1 | dropped force-feedback code; Windows-only, no native record |
+| game | pass 1 | IFC20 | 1 | restored: `t_enclosure::changeParameters` (`CImmEnclosure::ChangeParameters`), dropped by `/OPT:REF`; the /Od SoD 3.1 build keeps it (below) |
 | game | pass 2 | USER32 | 2 | new run: Victor members (USER32 functions no game object imports) |
 | game | pass 2 | KERNEL32, GDI32 | 9+21 | Victor's members and LIBCMT's two; since lane VR4 (TIFF) only this solution fits the candidate's runs, Victor's GDI32 +21 is loaded and one pass-2 KERNEL32 import remains (the two missing LIBCMT members) |
 | editors | pass 2 | KERNEL32, GDI32 | see above | Victor's seven members; h3ccmped's extra KERNEL32 import is its extra LIBCMT member |
@@ -638,29 +638,27 @@ with its `SOURCE.txt`); nothing of them was executed.
   ICF sort reads, so survivors of unrelated fold groups move with it
   (`code-order` 220 -> 221, same-offset bytes 281,358 -> 282,153); that is
   the unstable sort of [fold survivors](#fold-survivors), not this body.
-- **IFC20: the vendor's table is known, the member is not.** The IFC 2.0
-  SDK (headers, IFC20.dll 2.0.3, IFC20.lib) is on the Logitech WingMan
-  Force Feedback Mouse SDK CD; `vendor/ifc-2.0.3` holds the headers and the
-  DLL's 323 export names, and `config/retail/imports/ifc20.def` names the
-  309 C++ ones, so the dropped import can be any of them. Which one cannot
-  be read from the image, and no native build has the Immersion layer. What
-  the position says: the name is first referred to behind
-  `??_GCImmEnclosure` (0x4b6c30), so by a body compiled behind
-  `t_enclosure`'s constructor, and it is a new external, so a call the
-  compiler binds by name: a non-virtual member, or a virtual one called
-  with a qualified name (`start` and `stop` go through the vtable and name
-  nothing). Of `CImmEnclosure` that leaves `ChangeParameters` (two),
-  `SetCenter` (two), `ShowRect`, the point `Initialize` and the copy
-  operations; of its base `CImmEffect` `GetIsPlaying`, `GetStatus`,
-  `ChangeBaseParams`, `ChangeDirection`, `SetEnvelope`, `SetPriority`,
-  `Reload`, `Unload` and the getters; of `CImmCompoundEffect` `Stop`,
-  `GetContainedEffect` (its other getters are inline); of `CImmProject`
-  `Stop`, `Start`, `GetCreatedEffect`, `CreateEffectByIndex` and the
-  loaders; of the device `CImmMouse::HaveImmMouse`,
-  `CImmDevice::GetDeviceType`, `UsesWin32MouseServices`. The SDK's samples
-  call, in falling order, `Stop`, `Start`, `ChangeParameters`, `SetCenter`.
-  No body is restored: nothing evidences the function, only its one name's
-  place.
+- **IFC20: restored (lane OU, 2026-12-07).** The IFC 2.0 SDK (headers,
+  IFC20.dll 2.0.3, IFC20.lib) is on the Logitech WingMan Force Feedback
+  Mouse SDK CD; `vendor/ifc-2.0.3` holds the headers and the DLL's 323
+  export names, and `config/retail/imports/ifc20.def` names the 309 C++
+  ones. The position said: a body compiled behind `t_enclosure`'s
+  constructor that names a non-virtual member. The unoptimized Chinese SoD
+  3.1 game (`versions/sod-chs-2000`, an `/Od` link that keeps every body;
+  `homm3 odbuild`, [retail-versions](retail-versions.md)) has exactly that:
+  behind `force_feedback::t_enclosure`'s constructor and destructor it
+  defines `getRect` (0x535020), `setRect` (0x5350e0) and
+  `changeParameters` (0x5351c0), the last calling
+  `?ChangeParameters@CImmEnclosure@@QAEHPBUtagRECT@@JJKKKKKKPAVCImmEffect@@J@Z`
+  (in IFC20's table too), and `TImmMouseEffect` forwards `getRect`,
+  `setRect` and `changeParameters` (0x5353f0, 0x535530, 0x535570) that
+  nothing calls. They are restored in `ForceFeedback.cpp` (no retail body:
+  `/OPT:REF` drops them, their object still names `ChangeParameters`).
+  The build's other extra IFC name, `CIFCErrors::SetErrorHandling`, is an
+  IFC 2.1 export: IFC 2.0 defines it inline over a data member, and
+  `t_initializer` already calls it. Their inline `t_enclosure::start` and
+  `stop`, emitted behind the holder's `start` and `stop` there, are
+  restored as well (both holder bodies stay exact).
 - **KERNEL32, pass 1 (#1).** Still one name, of an object from `dxplay`
   (behind `GlobalAlloc`) to `mousemgr`. Narrowed, not found:
   - It is not a name retail's table holds (a kept import named there would

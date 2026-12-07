@@ -64,6 +64,13 @@ public:
                 unsigned long wallSaturation, bool innerWalls,
                 bool outerWalls);
     ~t_enclosure();
+    RECT getRect() const;
+    bool setRect(const RECT* rect);
+    bool changeParameters(const RECT* rect, long wallStiffness,
+                          unsigned long wallWidth, unsigned long wallSaturation,
+                          bool innerWalls, bool outerWalls);
+    bool start();
+    void stop();
 
     std::auto_ptr<CImmEnclosure> m_enclosure;
 };

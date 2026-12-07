@@ -225,6 +225,81 @@ VA_COMPGEN(0x004b6c30, 0x22, SCALAR_DELETING_DTOR, CImmEnclosure)
 
 VA_COMPGEN(0x004b6c60, 0x157, IMPLICIT_COPY_CTOR, t_create_failure)
 
+// The enclosure's rectangle in window coordinates: the map keeps it offset
+// by the window origin, as the constructor stored it. No retail body: nothing
+// calls it, so `/OPT:REF` drops it. The Simplified Chinese SoD 3.1 game, an
+// unoptimized link that keeps every body (versions/sod-chs-2000, 0x535020),
+// has it right behind the destructor: a const_iterator from map::find, the
+// rectangle copied out and offset back.
+RECT force_feedback::t_enclosure::getRect() const
+{
+    std::map<CImmEnclosure*, RECT>::const_iterator it =
+        g_enclosureRects.find(m_enclosure.get());
+    RECT rect = it->second;
+    OffsetRect(&rect, -g_immWindowOrigin.x, -g_immWindowOrigin.y);
+    return rect;
+}
+
+// Moves the enclosure: the new rectangle is offset by the window origin,
+// handed to CImmEnclosure::SetRect, and on success stored over the map's
+// entry. No retail body (unreferenced); the /Od SoD 3.1 build's 0x5350e0.
+bool force_feedback::t_enclosure::setRect(const RECT* rect)
+{
+    RECT bounds = *rect;
+    OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
+    if (m_enclosure->SetRect(&bounds)) {
+        std::map<CImmEnclosure*, RECT>::iterator it =
+            g_enclosureRects.find(m_enclosure.get());
+        it->second = bounds;
+        return true;
+    }
+    return false;
+}
+
+// The constructor's parameters again, through CImmEnclosure::ChangeParameters
+// (its clipping mask, inside effect and angle left IMM_EFFECT_DONT_CHANGE).
+// No retail body: nothing calls it and `/OPT:REF` drops it, but its object
+// still names `?ChangeParameters@CImmEnclosure@@QAEHPBUtagRECT@@JJKKKKKKPAVCImmEffect@@J@Z`,
+// the IFC20 import Complete's table keeps with no caller, first named behind
+// `??_GCImmEnclosure` (docs/reference/link-layout.md, "The four that were
+// left"). The /Od SoD 3.1 build's 0x5351c0, reached only from the holder's
+// unreferenced 0x535570.
+bool force_feedback::t_enclosure::changeParameters(const RECT* rect,
+                                                   long wallStiffness,
+                                                   unsigned long wallWidth,
+                                                   unsigned long wallSaturation,
+                                                   bool innerWalls,
+                                                   bool outerWalls)
+{
+    RECT bounds = *rect;
+    OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
+    if (m_enclosure->ChangeParameters(&bounds,
+                                      wallStiffness, wallStiffness,
+                                      wallWidth, wallWidth,
+                                      wallSaturation, wallSaturation,
+                                      (innerWalls ? FEELIT_FSTIFF_INNERANYWALL : 0)
+                                      | (outerWalls ? FEELIT_FSTIFF_OUTERANYWALL : 0))) {
+        std::map<CImmEnclosure*, RECT>::iterator it =
+            g_enclosureRects.find(m_enclosure.get());
+        it->second = bounds;
+        return true;
+    }
+    return false;
+}
+
+// The enclosure's own virtuals, `?Start@CImmEnclosure@@UAEHK@Z` and
+// `?Stop@CImmEnclosure@@UAEHXZ`. Inline: the /Od SoD 3.1 build emits each
+// right behind its first caller, TImmMouseEffect::start and ::stop.
+inline bool force_feedback::t_enclosure::start()
+{
+    return m_enclosure->Start(0) != 0;
+}
+
+inline void force_feedback::t_enclosure::stop()
+{
+    m_enclosure->Stop();
+}
+
 // The holder TAdventureMapWindow owns at +0x9c; the EH frame is the
 // enclosure new-expression's.
 VA(0x004b6dc0, 0x74)
@@ -244,19 +319,39 @@ TImmMouseEffect::~TImmMouseEffect()
 {
 }
 
-// Two forwarders through both auto_ptrs to the enclosure's own virtuals,
-// `?Start@CImmEnclosure@@UAEHK@Z` and `?Stop@CImmEnclosure@@UAEHXZ`.
+// The holder's forwarders to its enclosure. getRect, setRect and
+// changeParameters have no retail body (nothing calls them; `/OPT:REF`
+// drops them); the /Od SoD 3.1 build keeps them at 0x5353f0, 0x535530 and
+// 0x535570, in this order around start and stop.
+RECT TImmMouseEffect::getRect() const
+{
+    return m_impl->getRect();
+}
+
 VA(0x004b6f30, 0x13)
 bool TImmMouseEffect::start()
 {
-    bool started = m_impl->m_enclosure->Start(0) != 0;
-    return started;
+    return m_impl->start();
 }
 
 VA(0x004b6f50, 0xB)
 void TImmMouseEffect::stop()
 {
-    m_impl->m_enclosure->Stop();
+    m_impl->stop();
+}
+
+bool TImmMouseEffect::setRect(const RECT* rect)
+{
+    return m_impl->setRect(rect);
+}
+
+bool TImmMouseEffect::changeParameters(const RECT* rect, long wallStiffness,
+                                       unsigned long wallWidth,
+                                       unsigned long wallSaturation,
+                                       bool innerWalls, bool outerWalls)
+{
+    return m_impl->changeParameters(rect, wallStiffness, wallWidth,
+                                    wallSaturation, innerWalls, outerWalls);
 }
 
 // Dinkumware red-black-tree members the insert above and the holder

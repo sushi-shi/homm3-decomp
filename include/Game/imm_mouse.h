@@ -23,8 +23,13 @@ public:
                     unsigned long wallWidth, unsigned long wallSaturation,
                     bool innerWalls, bool outerWalls);
     ~TImmMouseEffect();
+    RECT getRect() const;
     bool start();
     void stop();
+    bool setRect(const RECT* rect);
+    bool changeParameters(const RECT* rect, long wallStiffness,
+                          unsigned long wallWidth, unsigned long wallSaturation,
+                          bool innerWalls, bool outerWalls);
 
     std::auto_ptr<force_feedback::t_enclosure> m_impl;
 };
