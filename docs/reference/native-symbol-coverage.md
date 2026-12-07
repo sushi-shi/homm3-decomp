@@ -22,6 +22,10 @@ with its Dreamcast callers and their source claims).
 - **Loki** `h3maped` dynamic symbols (g++ 2.95), functions and data.
 - **Loki game** `heroes3` is stripped: 343 dynamic imports and 12
   `__PRETTY_FUNCTION__`-style strings (`skNetPlay::*`), no game inventory.
+- **HD Android** `libhomm3.so` (Heroes III HD Edition 1.1.6, DotEmu 2015,
+  ARM Thumb-2): its dynamic symbol table (`homm3 hd`, below) names the
+  game's functions with Itanium parameter types, its globals, and its
+  polymorphic classes with their bases and virtual slots.
 - **Mac** PEF: its traceback names are MSL runtime only (`std::` streams).
   No game function names survive, but each vtable's RTTI `type_info` keeps
   the original class spelling (298 names; see the Mac section below).
@@ -545,3 +549,87 @@ declarations (SummonElemental's `col`/`hex`, VWDrawShroud's
 integer 254, const 73, indirection 190, pointee 310, record 14 and category
 11 findings across the three images before the first fixes (bool and enum
 bases stay with bool-literals and enum-literals).
+
+## HD Android port (lane OH, 2026-12-07)
+
+`homm3 hd symbols` parses `libhomm3.so` of Heroes III HD Edition for Android
+(APK 1.1.6, `../homm3-orig/versions/hd-android-1.1.6/`, pinned by size and
+SHA-256; never executed) into `build/hd-android/symbols.tsv` and
+`classes.tsv`; `hd show`, `hd calls`, `hd callers`, `hd refs` (the
+functions that address a global, through the PIC `ldr`/`add pc` pairs) and
+`hd class` read single entries. The library has no `.debug_*` sections. Its
+`__FILE__` strings (`sk_linux.cpp`, `kblinux.cpp`, `smackmgr_linux.cpp`)
+show DotEmu built on Loki's Linux port; the custom-campaign traits and
+`CAdvancedOption` place the game source after SoD, before Complete's
+Armageddon's Blade campaign editor. The iOS 1.2.0 Mach-O
+(`hd-ios-1.2.0/ios120.macho`) is unencrypted (`cryptid` 0) but stripped:
+687 symbols, 11 defined (libc++ type_info), about 200 RTTI name strings and
+the DotEmu `__FILE__` paths; the census does not read it.
+
+| origin | functions (weak) | data | classes |
+|---|---:|---:|---:|
+| game | 4,071 (415) | 546 | 202 |
+| port (DotEmu, Android, SDL, Theora, Loki's skNet/SDL layer) | 489 (35) | 125 | 12 |
+| runtime (STLport, libsupc++, EABI) | 903 (307) | 74 | 124 |
+
+Census (`native_census` reads it as source `hd`; its port and runtime
+symbols are `platform`; `docs/reference/hd-unused.tsv` records 106 reviewed
+names not taken):
+
+| kind | total | used | recorded | respelled | comment | platform | unused |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| procedure | 4,369 | 3,154 | 75 | 1 | 3 | 1,126 | 10 |
+| data | 745 | 489 | 30 | 2 | 1 | 205 | 18 |
+| class | 338 | 198 | 1 | 0 | 0 | 139 | 0 |
+
+The type audits read it too: `homm3 bool-literals` and `homm3 native-types`
+compare the game's declarations with its parameter types (no return types:
+Itanium mangles none for non-template functions), and `native-types
+--native hd` shows them alone. Against the source:
+
+- **Parameter types** (`native-types`, game image): 165 positions differ;
+  155 repeat Dreamcast's reviewed differences (`void*` file handles against
+  `TAbstractFile*`, `NewmapCell*` against `ExtraInfoUnion*`, `message&`
+  against `message*`, `CObjectType`); the ten HD-only ones are the port's
+  own changes, which Dreamcast contradicts and the source keeps:
+  `playerData::SetName(const char*)`, `FileSize(const char*)`,
+  `hero::GetLevel(unsigned int)`, `heroWindow::BroadcastMessage(..., __int64)`,
+  `InitConnection(..., unsigned long*)` and the `SDL_Surface*` blits.
+  `TSingleSelectionWindow::OnWidgetDeselect`'s `bool&` confirms Dreamcast's
+  lowered `unsigned char&`. `bool-literals` finds two HD-only `bool`
+  parameters, the hide-hero town-garrison flag (applied), and the ten enum
+  parameters `parameter-differences.tsv` lists where both natives agree
+  (`TSkillMastery` applied; the rest need caller casts and stay leads).
+- **Class hierarchies**: of the 202 game classes with type_info, 194 have the
+  source's bases; `type_necromancy_artifact` derives `type_combat_artifact`
+  directly (Complete inserts `type_base_necromancy_artifact` for the undead
+  king cloak); the rest are templates, a nested chat class and the port's
+  `bitmapBorder24`.
+- **Weak (inline) functions**: 90 non-special game methods are emitted
+  weak, all virtual in-class definitions or header inlines whose helper the
+  source already has (`hero::GetMaxMana`, `CSpriteFrame::Clip`,
+  `load_vector`/`load_object_vector`, the chat-edit handlers). No pasted
+  helper body was found to restore; the out-of-line Windows definitions of
+  in-class HD virtuals (`CBitmapWidget::Draw`, `CMPEdit::OnKeyPress`, ...)
+  are placement leads, not source changes.
+
+Applied: `soundManager::AllocateSampleHandles`, `DigitalReport`,
+`PauseSamples`, `ResumeSamples` and `CChatManager::PlayChatSound` (paired by
+callers and calls), `heroWindow::SleepAllWidgets` (Dreamcast and HD spell
+the operation so), `TAdvObjectTraits::m_stopOnTrigger`/
+`m_approachFromAnyDirection` (HD's `bStopOnTrigger[165]`/
+`bApproachFromAnyDirection[165]` hold exactly the loader's id lists), the
+`bool` hide-hero flag, and `army::SetSpellInfluence(..., TSkillMastery, ...)`
+(Dreamcast and HD agree; every caller passes one). Not taken: HD's
+`MainMenu` (Dreamcast's decorated `mainMenu` wins).
+
+Open leads (still `unused`): `ExtractCampaignMap`, `GetNextPlayer`,
+`TSingleSelectionWindow::SendGameHeaders`, `TMultiPlayerWindow::OnJoinIPX`/
+`OnJoinTCP`, `TOverviewWindow::artifact_mode_click`, `combatManager::DoLuck`,
+`soundManager::StartLastMP3`/`Init`, `CampaignWait`,
+`combatManager::CheckCastleAttack`, and globals such as
+`gDwellingBaseResourceValues`, `gWanderingMonsterSpriteNames`,
+`scrollCommands` and the campaign music tables: older bodies whose Complete
+counterpart, if any, is not paired yet. The HD port has no campaign-editor
+classes (`TScenario`, the `t_start_*_bonus` family) and no map-editor code
+beyond the shared map structures.

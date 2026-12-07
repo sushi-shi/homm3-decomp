@@ -11,7 +11,14 @@ proof sources are:
   `__PRETTY_FUNCTION__` and assert strings);
 - the Loki game;
 - Dreamcast decorated and CodeView names;
-- Mac symbols.
+- Mac symbols;
+- the HD Edition Android port's `libhomm3.so` dynamic symbols (`homm3 hd`):
+  Itanium-mangled game functions with parameter types, globals and class
+  hierarchies of a SoD-era copy of the source as Loki's Linux port and
+  DotEmu carried it. Where it disagrees with Dreamcast's decorated name the
+  older Dreamcast spelling stands unless retail decides (`mainMenu`, not
+  HD's `MainMenu`); its added `const`s and port types (`SDL_Surface*`,
+  `__int64`) are the port's.
 
 Decided 2026-10-08. Renaming back to proven originals is planned soon. The
 cross-platform port later normalizes names to its own consistent format; that

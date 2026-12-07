@@ -1,0 +1,112 @@
+# HD Android libhomm3.so game symbols the source deliberately does not take (lane OH, 2026-12-07): the port's and
+# Loki's Linux layer that `homm3 hd` does not already split off by name, debug code, and RoE/SoD designs Complete
+# replaced. qualified is the demangled name (hd: prefix); native_census reads it as `recorded`. status: platform,
+# hd-only (an older design; the reason names Complete's form), represented (Complete has the body under another
+# owner) or conflict (another native spelling wins). Unrecorded HD names stay `unused` leads.
+qualified	kind	status	reason
+hd:cdrom_path	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:fileDirs	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:rects_queue	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:spritePAK_com	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:spritePAK_loc	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:inMapDraw	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:inMapLoading	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:inSaveGame	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:isNewGame	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:isOldSaveFormat	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:lastSaveName	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:directionsEnabled	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:displayList	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:hSoundHeader	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:hLastMemSampChannel	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:leather	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:leatherBorder	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:marbleSprite	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:advManager::bIsInMapView	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:findfilecb	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:FindH3CD	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:InetHostToString	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:InetStringToHost	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:LoadFileInResource	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:find_and_replace	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:strlower	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:hMemError	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:consumeMessage	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:createMessage	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:CheckForNetworkDialog	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:CleanUpGraphics	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:DrawLeatherBorders	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:DrawMainMenuBorders	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:DrawMarbleBorders	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:DrawSword	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:ShowBorderedMovie	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:VideoDrawPercentage	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:combatManager::initBitmaps	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:combatManager::UpdateDirectionsGrid	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:soundManager::FileSample	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:soundManager::FreeFileSample	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:CDPlayHeroes::CreatePlayer	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:CDPlayHeroes::DestroyPlayer	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:CDPlayHeroes::EnumPlayers	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:CDPlayHeroes::EnumSessions	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:CDPlayHeroes::Freeze	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:CDPlayHeroes::GetIPAddress	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:CDPlayHeroes::HostSession	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:CDPlayHeroes::IsHost	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:CDPlayHeroes::JoinSession	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
+hd:bitmapBorder24::bitmapBorder24	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:bitmapBorder24::Draw	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:bitmapBorder24::Draw2	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:bitmapBorder24::GetRealHeight	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:bitmapBorder24::GetRealWidth	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:bitmapBorder24::Main	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:bitmapBorder24::SetImage	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:bitmapBorder24::zBufferDraw	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:ResourceManager::GetBackdrop24	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
+hd:bitmapBorder24	class	platform	The ports' 24-bit display path; Complete draws 16-bit only.
+hd:type_profile_marker::type_profile_marker	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
+hd:type_profile_marker::update	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
+hd:type_profile_timer::type_profile_timer	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
+hd:type_profile_timer::start	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
+hd:type_profile_timer::stop	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
+hd:hero::print_backpack	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
+hd:SeerAcceptanceText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SeerAlreadyHaveProposalText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SeerCompletionText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SeerEmptyText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SeerHutText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SeerNames	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SeerProgressText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SeerProposalText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SeerRefusalText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::DoAcceptanceDialog	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::DoAlreadyHaveProposalDialog	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::DoProgressDialog	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::DoProposalDialog	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::DoRefusalDialog	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::GetRewardExtra	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::GiveReward	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::LoadSeerList	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:TSeerHut::SaveSeerList	procedure	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
+hd:SCampaign::clear	procedure	hd-only	The SoD custom-campaign traits interface Complete replaced (customcampaign.h, customcampaign_legacy.h record the old 27-byte traits); SCampaign::clear is the inline reset campaignwindow.cpp notes.
+hd:SCampaign::clear_carryover_pool	procedure	hd-only	The SoD custom-campaign traits interface Complete replaced (customcampaign.h, customcampaign_legacy.h record the old 27-byte traits); SCampaign::clear is the inline reset campaignwindow.cpp notes.
+hd:SCampaign::give_custom_items	procedure	hd-only	The SoD custom-campaign traits interface Complete replaced (customcampaign.h, customcampaign_legacy.h record the old 27-byte traits); SCampaign::clear is the inline reset campaignwindow.cpp notes.
+hd:TCustomCampaignTraits::init	procedure	hd-only	The SoD custom-campaign traits interface Complete replaced (customcampaign.h, customcampaign_legacy.h record the old 27-byte traits); SCampaign::clear is the inline reset campaignwindow.cpp notes.
+hd:TCustomCampaignTraits::set	procedure	hd-only	The SoD custom-campaign traits interface Complete replaced (customcampaign.h, customcampaign_legacy.h record the old 27-byte traits); SCampaign::clear is the inline reset campaignwindow.cpp notes.
+hd:InitCampaignMapTraits	procedure	hd-only	The SoD custom-campaign traits interface Complete replaced (customcampaign.h, customcampaign_legacy.h record the old 27-byte traits); SCampaign::clear is the inline reset campaignwindow.cpp notes.
+hd:CampaignHeader	data	hd-only	The older global campaign header (31,124 bytes, read by TCampaignBrief::ResetMapAndDescription, ExtractCampaignMap, get_campaign_name); Complete keeps the header in the campaign classes.
+hd:alphaCompare	procedure	hd-only	qsort comparators of the older SortMaps and hero sort (also Dreamcast); Complete sorts with the forms singleselectionwindow.cpp and customcampaign.cpp describe.
+hd:sizeCompare	procedure	hd-only	qsort comparators of the older SortMaps and hero sort (also Dreamcast); Complete sorts with the forms singleselectionwindow.cpp and customcampaign.cpp describe.
+hd:lossCompare	procedure	hd-only	qsort comparators of the older SortMaps and hero sort (also Dreamcast); Complete sorts with the forms singleselectionwindow.cpp and customcampaign.cpp describe.
+hd:victoryCompare	procedure	hd-only	qsort comparators of the older SortMaps and hero sort (also Dreamcast); Complete sorts with the forms singleselectionwindow.cpp and customcampaign.cpp describe.
+hd:numberCompare	procedure	hd-only	qsort comparators of the older SortMaps and hero sort (also Dreamcast); Complete sorts with the forms singleselectionwindow.cpp and customcampaign.cpp describe.
+hd:numberComp	procedure	hd-only	qsort comparators of the older SortMaps and hero sort (also Dreamcast); Complete sorts with the forms singleselectionwindow.cpp and customcampaign.cpp describe.
+hd:compare_heroes	procedure	hd-only	qsort comparators of the older SortMaps and hero sort (also Dreamcast); Complete sorts with the forms singleselectionwindow.cpp and customcampaign.cpp describe.
+hd:army::FreeResources	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (TResourceHandle members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
+hd:ResourceManager::ReadFromSpriteResource	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (TResourceHandle members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
+hd:DDAppBlit	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (TResourceHandle members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
+hd:CSprite::DrawRiver	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (TResourceHandle members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
+hd:CSprite::DrawRoad	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (TResourceHandle members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
+hd:CHotSeatDlg::WindowHandler	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (TResourceHandle members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
+hd:TAdventureMapWindow::SleepAllWidgets	procedure	represented	Complete moves the body into heroWindow::SleepAllWidgets (window.cpp), which the adventure window's callers reach.
+hd:MainMenu	data	conflict	Dreamcast's decorated ?mainMenu@@3PAVTMainMenu@@A spells the TMainMenu pointer mainMenu (mainmenu.cpp); the HD port's capitalized global is the port's spelling.
