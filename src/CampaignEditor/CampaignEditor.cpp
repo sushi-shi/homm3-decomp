@@ -248,9 +248,13 @@ BOOL TCampaignEditorApp::InitInstance()
             free(const_cast<LPTSTR>(m_pszAppName));
             m_pszAppName = NULL;
         }
-        // strdup, not _tcsdup: retail links OLDNAMES' strdup alias member, and this
-        // object is the only one in the editor that could name it (Rich 12/7291).
-        m_pszAppName = strdup(kAppTitleStr);
+        // _tcsdup here, OLDNAMES' strdup for the registry key and profile name
+        // below: retail links the strdup alias member, and this object is the
+        // only one in the editor that could name it (Rich 12/7291), but LIBCMT's
+        // crt0dat (exit) loads ahead of strdup in both editors, so the object
+        // names __strdup in code before exit only here (an object's undefined
+        // symbols are in the reverse order of their first reference).
+        m_pszAppName = _tcsdup(kAppTitleStr);
         AfxGetModuleState()->m_lpszCurrentAppName = m_pszAppName;
         {
             CClientDC dc(NULL);
@@ -288,10 +292,10 @@ BOOL TCampaignEditorApp::InitInstance()
         Enable3dControlsStatic();
         if (m_pszRegistryKey != NULL)
             free(const_cast<LPTSTR>(m_pszRegistryKey));
-        m_pszRegistryKey = _tcsdup("New World Computing");
+        m_pszRegistryKey = strdup("New World Computing");
         if (m_pszProfileName != NULL)
             free(const_cast<LPTSTR>(m_pszProfileName));
-        m_pszProfileName = _tcsdup("Heroes of Might and Magic\xae III Campaign Editor");
+        m_pszProfileName = strdup("Heroes of Might and Magic\xae III Campaign Editor");
         LoadStdProfileSettings(4);
         AddDocTemplate(new TCampaignDocTemplate);
         if (bInstalled) {

@@ -357,12 +357,16 @@ int LODFile::open(const char* filename, int flags)
 // +0x188/+0x18c/+0x190 and opens a wide WinCE mapping. Complete's LODFile
 // ends at +0x18c and uses stdio for its archive operations.
 
+// _strcmpi, not Dreamcast's stricmp: the editors load LIBCMT's stricmp.obj
+// right behind 87fmod (h3ccmped __strcmpi 0x453270, after _fmod 0x453230),
+// which only a direct __strcmpi reference from this object does. Find's
+// OLDNAMES spelling reaches stricmp.obj in a later search.
 DC_ADDRESS(0x0e9654, 0x12)
 DC_LOC(393, 5)
 int __cdecl compare(const void* arg1, const void* arg2)
 {
-    return stricmp(static_cast<const LODEntry*>(arg1)->name,
-                     static_cast<const LODEntry*>(arg2)->name);
+    return _strcmpi(static_cast<const LODEntry*>(arg1)->name,
+                      static_cast<const LODEntry*>(arg2)->name);
 }
 
 DC_ADDRESS(0x0e9668, 0x28)
