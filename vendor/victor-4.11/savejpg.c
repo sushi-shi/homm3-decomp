@@ -623,6 +623,7 @@ static void victorJpegExpandBlocks(void)
 
 // repfiles98 0x40d184: the next bits of the entropy-coded data, skipping
 // stuffed zero bytes.
+OD_ADDRESS(0x00736f30, 0x128)
 static unsigned int victorJpegGetBits(int count)
 {
     do {
@@ -642,7 +643,6 @@ static unsigned int victorJpegGetBits(int count)
 
 // repfiles98 0x40d214: refills the buffer from the current position,
 // keeping 32 bytes in reserve; raises on a read error or at the end.
-OD_ADDRESS(0x00736f30, 0x128)
 static void victorJpegFillBuffer(void)
 {
     g_victorJpegSeek(g_victorJpegFile, g_victorJpegPosition - g_victorJpegBytesRead, 1);
@@ -2117,23 +2117,65 @@ static void victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* comp
 OD_ADDRESS(0x0073a0a0, 0xb1)
 static int victorJpegDecodeHuffman(VictorJpegHuffman* huffman)
 {
-    long code = 0;
-    int length = 0;
-    int value;
-    do {
-        if (!g_victorJpegBitCount) {
-            code = (code << 1) | victorJpegGetBits(1);
-        } else {
-            --g_victorJpegBitCount;
-            code = (code << 1) | ((g_victorJpegBitBuffer >> g_victorJpegBitCount) & 1);
-        }
-        ++length;
-    } while (code > huffman->m_maxCode[length]);
-    if (length <= 16)
-        value = huffman->m_values[(unsigned short)(code - huffman->m_minCode[length] + huffman->m_valuePointer[length])];
-    else
-        RaiseException(0xe0000075, 0, 0, 0);
-    return value;
+    unsigned long bitmask;
+    int symbol;
+    __asm {
+        mov esi, huffman
+        xor edi, edi
+        mov ecx, g_victorJpegBitCount
+        mov ebx, 1
+        rol ebx, cl
+        mov bitmask, ebx
+        xor ebx, ebx
+        mov edx, g_victorJpegBitBuffer
+    nextBit:
+        or ecx, ecx
+        je refill
+        dec ecx
+        mov g_victorJpegBitCount, ecx
+        ror bitmask, 1
+        mov eax, edx
+        and eax, bitmask
+        neg eax
+        shl eax, 1
+    shiftIn:
+        rcl edi, 1
+        add ebx, 4
+        cmp edi, dword ptr [esi + ebx + 0x400]
+        jg nextBit
+        cmp ebx, 0x40
+        ja badCode
+        shr ebx, 1
+        xor ecx, ecx
+        mov cx, word ptr [esi + ebx + 0x448]
+        sub edi, ecx
+        add di, word ptr [esi + ebx + 0x46a]
+        movzx edi, di
+        xor eax, eax
+        mov al, byte ptr [esi + edi]
+        mov symbol, eax
+        jmp finished
+    refill:
+        push ebx
+        push 1
+        call victorJpegGetBits
+        mov ecx, g_victorJpegBitCount
+        mov edx, g_victorJpegBitBuffer
+        mov ebx, 1
+        rol ebx, cl
+        mov bitmask, ebx
+        pop ebx
+        shr eax, 1
+        jmp shiftIn
+    badCode:
+        push 0
+        push 0
+        push 0
+        push 0xe0000075
+        call dword ptr RaiseException
+    }
+finished:
+    return symbol;
 }
 
 // repfiles98 0x40c9c4: converts the MCU's planes from YCbCr to RGB in
