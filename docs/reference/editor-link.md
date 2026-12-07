@@ -724,6 +724,40 @@ experiments are described in the [link layout reference](link-layout.md#import-l
   `Bitmap8Bit` in either editor (no `GetBitmap8` in Dreamcast, Mac or Loki),
   so the Libraries' `bitmap8` is not it. Unidentified.
 
+### Emission order inside the objects (2026-12-07, lane FO)
+
+Each object's code sections against retail's addresses of the same names
+inside the object's retail range (names out of the longest increasing run;
+fold-mates count, so only differences count), and the linked figure:
+
+- `Campaign` 37 -> 30 and `MemoryDC` 1 -> 0; code-order 114 -> 104, every
+  other `link-diff` count unchanged. Three causes, all in
+  [emission order](../vc6/emission-order.md): the map header read behind
+  `Campaign.h` (`~TPlayerSlot`'s place in the run behind
+  `TCampaignScenarioMap`'s stream constructor, and six template instances
+  that follow header order), the two cloners' members defined in their
+  classes (the implicit destructor closes the run), and `MemoryDC` compiled
+  against the campaign editor's precompiled header with `<string>` alone
+  behind it (`CGdiObject`'s constructor in the closing batch).
+- Open, per object: `Campaign` 30 (about half are fold-mates; the real ones
+  are the order of the class batches at the head of the closing batch,
+  where retail has `TRefCountingPtr<TCampaign::_TImpl>`, `bitset<5>`,
+  `auto_ptr<TScenarioPrologue>`, `TRefCountingPtr<TScenario::_TImpl>`,
+  `vector<auto_ptr<TScenarioStartingBonus>>` and the tree has the vector and
+  the bit set first, as `Campaign.h` declares them; and
+  `TRawIStream::read(char*, unsigned)` at 0x40d6c0 directly ahead of
+  `std::copy<char*>` among the function template instances, which a member
+  template gives and an ordinary inline member does not), `DIBSection` 5
+  (`TBitmapBase<G>` and `TBitmap<G, K>`: retail has the destructors and
+  `operator=` ahead of `allocate`, `free` and `computePitch`),
+  `CampaignDoc` 3, `EditStartingBonusDlg` 3, `GameMapHeader` 3 and
+  `gzinflatebuf` 3, `Army`, `ScenarioPropsCrossoverPage` and
+  `ScenarioPropsProloguePage` 1 each.
+- `Army`: retail emits the implicit copy constructors of `TReadFailure`,
+  `TRuntimeError` and `TWriteFailure` (0x401910, 0x401bb0, 0x401d20) in the
+  closing batch, among `basic_string`'s members; the tree emits them in the
+  run behind the first function that throws. Not explained.
+
 ### Library load order and the last Rich object (2026-12-07, round 2)
 
 LINK searches a library over its list of undefined symbols in the order
