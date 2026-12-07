@@ -13,6 +13,7 @@ class T16bppDIBSection : public T16bppBitmapBase<unsigned long>, public CBitmap 
 public:
     T16bppDIBSection();
     T16bppDIBSection(unsigned int width, unsigned int height);
+    T16bppDIBSection(const T16bppDIBSection& other);
     virtual ~T16bppDIBSection();
 
     virtual T16bppDIBSection& operator=(const T16bppDIBSection& other);
