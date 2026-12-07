@@ -99,6 +99,7 @@ static void victorTgaCountRuns(unsigned char* source, unsigned char* runs, int c
 
 // repfiles98 0x40fdd0 (exported): reads a TGA file into the image area
 // and its palette, if any, into the image's palette.
+OD_ADDRESS(0x0073e2b0, 0x4e3)
 int _export WINAPI loadtga(const char* fname, imgdes* desimg)
 {
     VictorTgaData data;
@@ -140,42 +141,6 @@ int _export WINAPI loadtga(const char* fname, imgdes* desimg)
             updatebitmapcolortable(desimg);
     }
     return status;
-}
-
-// repfiles98 0x40ff20 (exported): the colour map of a colour-mapped file,
-// at most 256 entries; returns their count. Retail bug: a file without a
-// colour map closes a handle it never opened.
-int _export WINAPI loadtgapalette(const char* fname, RGBQUAD* paltab)
-{
-    VictorTgaData data;
-    OFSTRUCT file;
-    HFILE handle;
-    int count;
-    ENTER_CRITICAL_SECTION(g_victorLock6);
-    count = victorTgaReadInfo(fname, &data);
-    if (!count) {
-        if ((data.m_imageType & 7) == 1 && data.m_colorMapType) {
-            unsigned int size;
-            unsigned char* colors;
-            if (g_victorTgaPaletteLength > 256)
-                g_victorTgaPaletteLength = 256;
-            count = g_victorTgaPaletteLength;
-            handle = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
-            _llseek(handle, g_victorTgaPaletteOffset, 0);
-            size = (g_victorTgaPaletteDepth + 7) / 8 * g_victorTgaPaletteLength;
-            colors = (unsigned char*)(malloc(size));
-            if (colors) {
-                _lread(handle, colors, size);
-                victorTgaConvertPalette(colors, paltab);
-                free(colors);
-            }
-        } else {
-            count = 0;
-        }
-        _lclose(handle);
-    }
-    LEAVE_CRITICAL_SECTION(g_victorLock6);
-    return count;
 }
 
 // repfiles98 0x410030: reads the pixels through a 128 KB buffer, unpacking
@@ -252,72 +217,6 @@ static int victorTgaReadPixels(imgdes* image, VictorTgaData* data)
     return 0;
 }
 
-// repfiles98 0x41029c: accepts uncompressed or run-length colour-mapped,
-// TRUE-colour and grey files of 8 to 32 bits read into an image of the
-// matching depth.
-static int victorTgaCheck(VictorTgaData* data, imgdes* image)
-{
-    int type = data->m_imageType & 7;
-    if (type == 2) {
-        if (image->bmh->biBitCount != 24)
-            return -26;
-    } else if (image->bmh->biBitCount != 8) {
-        return -26;
-    }
-    if (type >= 1 && type <= 3 && !data->m_interleave
-        && (data->m_depth == 8 || data->m_depth == 16 || data->m_depth == 24
-            || data->m_depth == 32)
-        && (unsigned int)data->m_width < 0x8000
-        && (unsigned int)data->m_height < 0x8000)
-        return 0;
-    return -25;
-}
-
-// repfiles98 0x41031c: reads the header and the TGA 2.0 footer; a file of
-// an unknown type must carry the footer's signature.
-static int victorTgaReadInfo(const char* filename, VictorTgaData* data)
-{
-    VictorTgaHeader header;
-    char footer[18];
-    OFSTRUCT file;
-    HFILE handle = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
-    long offset;
-    if (handle < 0)
-        return -4;
-    memset(data, 0, sizeof(*data));
-    _lread(handle, &header, sizeof(header));
-    _llseek(handle, -18, 2);
-    _lread(handle, footer, sizeof(footer));
-    _lclose(handle);
-    if ((header.m_imageType < 1 || header.m_imageType > 11)
-        && memcmp(footer, g_victorTgaSignature, 16))
-        return -25;
-    data->m_idLength = header.m_idLength;
-    data->m_colorMapType = header.m_colorMapType;
-    data->m_imageType = header.m_imageType;
-    g_victorTgaPaletteLength = header.m_paletteLength;
-    data->m_paletteDepth = header.m_paletteDepth;
-    g_victorTgaPaletteDepth = data->m_paletteDepth;
-    data->m_xOrigin = header.m_xOrigin;
-    data->m_yOrigin = header.m_yOrigin;
-    data->m_width = header.m_width;
-    data->m_height = header.m_height;
-    data->m_depth = header.m_depth;
-    data->m_alphaBits = header.m_descriptor & 0xf;
-    data->m_origin = header.m_descriptor >> 4;
-    data->m_interleave = header.m_descriptor & 0xc0;
-    data->m_bitsPerPixel = header.m_depth == 8 ? 8 : 24;
-    offset = data->m_idLength + 18;
-    g_victorTgaDataOffset = offset;
-    if (data->m_colorMapType) {
-        g_victorTgaDataOffset = (g_victorTgaPaletteDepth + 7) / 8 * g_victorTgaPaletteLength + offset;
-        g_victorTgaPaletteOffset = offset;
-    } else {
-        g_victorTgaPaletteOffset = 0;
-    }
-    return 0;
-}
-
 // repfiles98 0x410494: unpacks run-length packets into a row of pixels; a
 // packet that crosses the row's end is rewritten in the buffer, shortened,
 // for the next row. Returns the bytes read.
@@ -357,27 +256,6 @@ static int victorTgaUnpackRow(unsigned char* destination, unsigned char* source,
     return source - start;
 }
 
-// repfiles98 0x41054c: 32-bit BGRA, the alpha dropped.
-OD_ADDRESS(0x0073e850, 0x3c)
-static int victorTgaConvert32(unsigned char* destination, unsigned char* source, int count)
-{
-    unsigned char* start = source;
-    while (count-- > 0) {
-        memcpy(destination, source, 3);
-        destination += 3;
-        source += 4;
-    }
-    return source - start;
-}
-
-// repfiles98 0x410584
-OD_ADDRESS(0x0073e820, 0x21)
-static int victorTgaConvert8(unsigned char* destination, unsigned char* source, int count)
-{
-    memcpy(destination, source, count);
-    return count;
-}
-
 // repfiles98 0x4105a8: 15-bit BGR words widened to bytes.
 OD_ADDRESS(0x0073e7a0, 0x46)
 static int victorTgaConvert16(unsigned char* destination, unsigned char* source, int count)
@@ -401,6 +279,27 @@ static int victorTgaConvert24(unsigned char* destination, unsigned char* source,
     return count * 3;
 }
 
+// repfiles98 0x410584
+OD_ADDRESS(0x0073e820, 0x21)
+static int victorTgaConvert8(unsigned char* destination, unsigned char* source, int count)
+{
+    memcpy(destination, source, count);
+    return count;
+}
+
+// repfiles98 0x41054c: 32-bit BGRA, the alpha dropped.
+OD_ADDRESS(0x0073e850, 0x3c)
+static int victorTgaConvert32(unsigned char* destination, unsigned char* source, int count)
+{
+    unsigned char* start = source;
+    while (count-- > 0) {
+        memcpy(destination, source, 3);
+        destination += 3;
+        source += 4;
+    }
+    return source - start;
+}
+
 // repfiles98 0x410614: the colour map's entries into the palette.
 static void victorTgaConvertPalette(unsigned char* colors, RGBQUAD* palette)
 {
@@ -414,10 +313,10 @@ static void victorTgaConvertPalette(unsigned char* colors, RGBQUAD* palette)
     else
         convert = g_victorTgaPaletteDepth == 32 ? victorTgaConvert32 : victorTgaConvert16;
     triples = (unsigned char*)(malloc(g_victorTgaPaletteLength * 3));
+    triple = triples;
     if (!triples)
         return;
     convert(triples, colors, g_victorTgaPaletteLength);
-    triple = triples;
     for (i = 0; i < g_victorTgaPaletteLength; ++i) {
         palette->rgbBlue = *triple++;
         palette->rgbGreen = *triple++;
@@ -427,11 +326,49 @@ static void victorTgaConvertPalette(unsigned char* colors, RGBQUAD* palette)
     free(triples);
 }
 
+// repfiles98 0x40ff20 (exported): the colour map of a colour-mapped file,
+// at most 256 entries; returns their count. Retail bug: a file without a
+// colour map closes a handle it never opened.
+OD_ADDRESS(0x0073e890, 0x1ba)
+int _export WINAPI loadtgapalette(const char* fname, RGBQUAD* paltab)
+{
+    VictorTgaData data;
+    OFSTRUCT file;
+    HFILE handle;
+    int count;
+    ENTER_CRITICAL_SECTION(g_victorLock6);
+    count = victorTgaReadInfo(fname, &data);
+    if (!count) {
+        if ((data.m_imageType & 7) == 1 && data.m_colorMapType) {
+            unsigned int size;
+            unsigned char* colors;
+            if (g_victorTgaPaletteLength > 256)
+                g_victorTgaPaletteLength = 256;
+            count = g_victorTgaPaletteLength;
+            handle = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
+            _llseek(handle, g_victorTgaPaletteOffset, 0);
+            size = (g_victorTgaPaletteDepth + 7) / 8 * g_victorTgaPaletteLength;
+            colors = (unsigned char*)(malloc(size));
+            if (colors) {
+                _lread(handle, colors, size);
+                victorTgaConvertPalette(colors, paltab);
+                free(colors);
+            }
+        } else {
+            count = 0;
+        }
+        _lclose(handle);
+    }
+    LEAVE_CRITICAL_SECTION(g_victorLock6);
+    return count;
+}
+
 // repfiles98 0x4106b8 (exported): writes a 24-bit image area as a TGA
 // file, run-length encoded when asked, with the TGA 2.0 footer. A failed
 // file is deleted. repfiles98 writes the footer from a 26-byte record (the
 // two zero offsets and the signature); retail's member holds the 18-byte
 // signature alone, so the record is put together here.
+OD_ADDRESS(0x0073ea50, 0x54b)
 int _export WINAPI savetga(const char* fname, imgdes* srcimg, int cmp)
 {
     OFSTRUCT file;
@@ -584,6 +521,92 @@ static int victorTgaPackRow(unsigned char* destination, unsigned char* source,
     return destination - start;
 }
 
+// repfiles98 0x410be0: the lengths of the runs of equal pixels, ended by
+// a zero.
+static void victorTgaCountRuns(unsigned char* source, unsigned char* runs, int count,
+                               int bytesPerPixel)
+{
+    int run = 1;
+    unsigned char* previous = source;
+    source += bytesPerPixel;
+    while (--count) {
+        unsigned char* current = source;
+        source += bytesPerPixel;
+        if (!memcmp(current, previous, bytesPerPixel)) {
+            ++run;
+        } else {
+            *runs++ = (unsigned char)run;
+            previous = current;
+            run = 1;
+        }
+    }
+    *(int*)runs = run;
+}
+
+// repfiles98 0x41031c: reads the header and the TGA 2.0 footer; a file of
+// an unknown type must carry the footer's signature.
+OD_ADDRESS(0x0073efa0, 0x18a)
+static int victorTgaReadInfo(const char* filename, VictorTgaData* data)
+{
+    VictorTgaHeader header;
+    char footer[18];
+    OFSTRUCT file;
+    HFILE handle = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+    long offset;
+    if (handle < 0)
+        return -4;
+    memset(data, 0, sizeof(*data));
+    _lread(handle, &header, sizeof(header));
+    _llseek(handle, -18, 2);
+    _lread(handle, footer, sizeof(footer));
+    _lclose(handle);
+    if ((header.m_imageType < 1 || header.m_imageType > 11)
+        && memcmp(footer, g_victorTgaSignature, 16))
+        return -25;
+    data->m_idLength = header.m_idLength;
+    data->m_colorMapType = header.m_colorMapType;
+    data->m_imageType = header.m_imageType;
+    g_victorTgaPaletteLength = header.m_paletteLength;
+    data->m_paletteDepth = header.m_paletteDepth;
+    g_victorTgaPaletteDepth = data->m_paletteDepth;
+    data->m_xOrigin = header.m_xOrigin;
+    data->m_yOrigin = header.m_yOrigin;
+    data->m_width = header.m_width;
+    data->m_height = header.m_height;
+    data->m_depth = header.m_depth;
+    data->m_alphaBits = header.m_descriptor & 0xf;
+    data->m_origin = header.m_descriptor >> 4;
+    data->m_interleave = header.m_descriptor & 0xc0;
+    data->m_bitsPerPixel = header.m_depth == 8 ? 8 : 24;
+    offset = data->m_idLength + 18;
+    g_victorTgaDataOffset = offset;
+    if (data->m_colorMapType)
+        g_victorTgaDataOffset = (g_victorTgaPaletteDepth + 7) / 8 * g_victorTgaPaletteLength + offset;
+    g_victorTgaPaletteOffset = data->m_colorMapType ? offset : 0;
+    return 0;
+}
+
+// repfiles98 0x41029c: accepts uncompressed or run-length colour-mapped,
+// TRUE-colour and grey files of 8 to 32 bits read into an image of the
+// matching depth.
+static int victorTgaCheck(VictorTgaData* data, imgdes* image)
+{
+    int type = data->m_imageType & 7;
+    if (type == 2) {
+        if (image->bmh->biBitCount != 24)
+            return -26;
+    } else if (image->bmh->biBitCount != 8) {
+        return -26;
+    }
+    if (type >= 1 && type <= 3 && !data->m_interleave
+        && (data->m_depth == 8 || data->m_depth == 16 || data->m_depth == 24
+            || data->m_depth == 32)
+        && (unsigned int)data->m_width < 0x8000
+        && (unsigned int)data->m_height < 0x8000)
+        return 0;
+    return -25;
+}
+
 // repfiles98 0x410b78 (exported)
 OD_ADDRESS(0x0073f130, 0x4f)
 int _export WINAPI tgainfo(const char* fname, VictorTgaData* tdat)
@@ -606,26 +629,4 @@ void __cdecl victorDestroyLock6(void)
         DeleteCriticalSection(&g_victorLock6.cs);
         g_victorLock6.initialized = 0;
     }
-}
-
-// repfiles98 0x410be0: the lengths of the runs of equal pixels, ended by
-// a zero.
-static void victorTgaCountRuns(unsigned char* source, unsigned char* runs, int count,
-                               int bytesPerPixel)
-{
-    int run = 1;
-    unsigned char* previous = source;
-    source += bytesPerPixel;
-    while (--count) {
-        unsigned char* current = source;
-        source += bytesPerPixel;
-        if (!memcmp(current, previous, bytesPerPixel)) {
-            ++run;
-        } else {
-            *runs++ = (unsigned char)run;
-            previous = current;
-            run = 1;
-        }
-    }
-    *(int*)runs = run;
 }
