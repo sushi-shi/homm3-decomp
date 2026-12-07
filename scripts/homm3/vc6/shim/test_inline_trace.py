@@ -195,3 +195,16 @@ class InlineTraceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CounterKnobTest(unittest.TestCase):
+    def test_shift_env_and_log_rows(self):
+        self.assertEqual(build.counter_shift_env({22: -8, 5: 1}),
+                         {"HOMM3_C1XX_SSHIFT": "5:+1,22:-8"})
+        self.assertEqual(build.counter_shift_env({}), {})
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "x.slog"
+            log.write_text("00000000 00000001 00024b41\n00000001 00000004 00053854\n")
+            rows = build.read_counter_log(log)
+        self.assertEqual([r[:3] for r in rows], [(0, 1, 0x24B41), (1, 4, 0x53854)])
+        self.assertTrue(rows[0][3].startswith("static data member"))

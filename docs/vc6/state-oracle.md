@@ -74,6 +74,36 @@ Shim hooks added for the oracle:
   build's wrapper with retail's spellings. Retail's order is the unit's
   largest run in `config/retail/<image>/placements.tsv`.
 
+### The guard counter (`$S<n>`), C1XX-side
+
+The C1XX shim (`shim/c1xx_heap.c`) also hooks the `$S<n>` name maker
+(C1XX 0x10424d6a: the counter at 0x104d2ba0, post-incremented, formatted
+`"$S%u"` and interned; a second maker at 0x1045317e draws the same counter
+for the other numbers of a dynamic initializer). `HOMM3_C1XX_SLOG=<file>`
+logs every draw as `draw number caller`; `HOMM3_C1XX_SSHIFT=<draw>:<delta>,...`
+moves the counter by delta just before that draw. `build.read_counter_log`
+reads the log and names the callers (`build.COUNTER_CALLERS`):
+
+| caller (RVA) | draw |
+| --- | --- |
+| 0x24b41 | a static data member declared in a class (or a static-bearing template instantiated) |
+| 0x535b2 | the guard of a function-local static |
+| 0x53854 | the third number of a namespace-scope object with a dynamic initializer (0x1045317e takes the other two) |
+
+Without either variable the shim's objects are byte-identical to the pinned
+front end's (CampaignEditorText, 2026-12-07). Nothing but this counter goes
+into a guard's name: the walk keys of the guards follow from the number and
+the function's decorated name, as `homm3 verify bss-order` models them.
+
+Measured (h3ccmped, 2026-12-07): CampaignEditorText draws 22 numbers at
+0x24b41 (13 `<string>`, 1 `exceptions.h`, 8 the static members `csprite.h`
+brings through `resourcemanager.h`), then 148 dynamic initializers (its
+strings), then its guards 467 and 476; `HOMM3_C1XX_SSHIFT=22:-8` gives
+retail's $S459 and $S468 at the walk positions retail has them. GameResource
+draws 220 at 0x24b41 before its guard (221; retail's order wants 222);
+TownTypeTraits 41 before its first guard (42), then 81 dynamic initializers
+up to its second (287; retail wants one more between the two).
+
 ## Validation
 
 | case | oracle | check |

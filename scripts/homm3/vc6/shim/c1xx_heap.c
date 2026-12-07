@@ -17,6 +17,15 @@
  * the code of every function is unchanged. An object compiled through
  * this shim is never a matching artifact. Without the variable the shim
  * forwards only (objects identical to the pinned front end's).
+ *
+ * The second hook is on the `$S<n>` name maker (0x10424d6a: n = the counter
+ * at 0x104d2ba0, post-incremented, formatted "$S%u" and interned). With
+ * HOMM3_C1XX_SLOG=<file> every draw appends one line "draw counter caller"
+ * (the draw's index, the number it takes, the caller's RVA in C1XX); with
+ * HOMM3_C1XX_SSHIFT=<draw>:<delta>[,<draw>:<delta>...] the counter moves by
+ * delta just before that draw, so every later number (and every later guard
+ * name) is shifted as N more counter takers at that point would shift it.
+ * The two are diagnostic knobs of the state oracle (docs/vc6/state-oracle.md).
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -75,6 +84,97 @@ static int installPad(void)
     return 1;
 }
 
+static unsigned long *g_counter;
+static void *g_sBack;
+static HANDLE g_sLog = INVALID_HANDLE_VALUE;
+static unsigned long g_draw;
+static unsigned long g_shiftAt[16];
+static long g_shiftBy[16];
+static int g_shifts;
+
+static char *hexOut(char *p, unsigned long v)
+{
+    int i;
+    for (i = 28; i >= 0; i -= 4) *p++ = "0123456789abcdef"[(v >> i) & 15];
+    return p;
+}
+
+static void __cdecl sNote(unsigned long ret)
+{
+    char line[40], *p = line;
+    DWORD written;
+    int i;
+    for (i = 0; i < g_shifts; ++i)
+        if (g_shiftAt[i] == g_draw) *g_counter += (unsigned long)g_shiftBy[i];
+    if (g_sLog != INVALID_HANDLE_VALUE) {
+        p = hexOut(p, g_draw); *p++ = ' ';
+        p = hexOut(p, *g_counter); *p++ = ' ';
+        p = hexOut(p, ret - (unsigned long)g_real); *p++ = '\n';
+        WriteFile(g_sLog, line, (DWORD)(p - line), &written, NULL);
+    }
+    ++g_draw;
+}
+
+static void __declspec(naked) sHook(void)
+{
+    __asm {
+        pushad
+        push dword ptr [esp + 32]
+        call sNote
+        add esp, 4
+        popad
+        mov ecx, dword ptr [g_counter]
+        mov eax, dword ptr [ecx]
+        sub esp, 20h
+        jmp dword ptr [g_sBack]
+    }
+}
+
+static long parseLong(const char **q)
+{
+    long v = 0, sign = 1;
+    if (**q == '-') { sign = -1; ++*q; } else if (**q == '+') ++*q;
+    while (**q >= '0' && **q <= '9') { v = v * 10 + (**q - '0'); ++*q; }
+    return v * sign;
+}
+
+static int installCounter(void)
+{
+    static const unsigned char expected[] = {0xa1, 0, 0, 0, 0, 0x83, 0xec, 0x20, 0x8b, 0xc8};
+    char path[MAX_PATH], text[256];
+    DWORD n = GetEnvironmentVariableA("HOMM3_C1XX_SLOG", path, sizeof path);
+    DWORD m = GetEnvironmentVariableA("HOMM3_C1XX_SSHIFT", text, sizeof text);
+    unsigned char *code;
+    unsigned long i;
+    DWORD old;
+    if ((!n || n >= sizeof path) && (!m || m >= sizeof text)) return 1;
+    code = (unsigned char *)g_real + 0x24d6a;
+    g_counter = (unsigned long *)((unsigned char *)g_real + 0xd2ba0);
+    for (i = 0; i < sizeof expected; ++i)
+        if (i >= 1 && i <= 4) { if (*(unsigned long *)(code + 1) != (unsigned long)g_counter) return 0; }
+        else if (code[i] != expected[i]) return 0;
+    if (m && m < sizeof text) {
+        const char *q = text;
+        while (*q && g_shifts < 16) {
+            g_shiftAt[g_shifts] = (unsigned long)parseLong(&q);
+            if (*q == ':') ++q;
+            g_shiftBy[g_shifts++] = parseLong(&q);
+            if (*q == ',') ++q; else break;
+        }
+    }
+    if (n && n < sizeof path)
+        g_sLog = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+                             OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    g_sBack = code + 8;
+    if (!VirtualProtect(code, 8, PAGE_EXECUTE_READWRITE, &old)) return 0;
+    code[0] = 0xe9;
+    *(long *)(code + 1) = (char *)sHook - (char *)(code + 5);
+    code[5] = 0x90; code[6] = 0x90; code[7] = 0x90;
+    VirtualProtect(code, 8, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), code, 8);
+    return 1;
+}
+
 static int resolveReal(void)
 {
     static char path[MAX_PATH + 16];
@@ -92,7 +192,7 @@ static int resolveReal(void)
     g_invoke = (invoke_t)GetProcAddress(g_real, "_InvokeCompilerPass@12");
     g_abort = (abort_t)GetProcAddress(g_real, "_AbortCompilerPass@4");
     if (!g_invoke || !g_abort) return 0;
-    return installPad();
+    return installPad() && installCounter();
 }
 
 int __stdcall InvokeCompilerPass(int argc, char **argv, int fLastTU)

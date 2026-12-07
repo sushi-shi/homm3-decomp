@@ -271,6 +271,34 @@ def build_c1xx_overlay() -> Path:
     return C1XX_OVERLAY_MSVC
 
 
+#: The C1XX callers of the `$S<n>` name maker (c1xx_heap.c's counter hook),
+#: as RVAs in the pinned C1XX.DLL: what each draw of the guard counter is.
+COUNTER_CALLERS = {
+    0x24B41: "static data member (or a static-bearing template instantiation)",
+    0x535B2: "guard of a function-local static",
+    0x53854: "namespace-scope object with a dynamic initializer (the third of its numbers)",
+}
+
+
+def counter_shift_env(shifts: dict[int, int]) -> dict[str, str]:
+    """HOMM3_C1XX_SSHIFT for {draw index: delta}: the guard counter moves by
+    delta just before that draw (c1xx_heap.c)."""
+    return {"HOMM3_C1XX_SSHIFT": ",".join(f"{draw}:{delta:+d}" for draw, delta
+                                          in sorted(shifts.items()))} if shifts else {}
+
+
+def read_counter_log(path: Path) -> list[tuple[int, int, int, str]]:
+    """HOMM3_C1XX_SLOG's lines as (draw, number, caller RVA, what the caller
+    is). Numbers a draw skips were taken by the second maker (0x1045317e,
+    the other numbers of a dynamic initializer)."""
+    rows = []
+    for line in Path(path).read_text().splitlines():
+        if line.strip():
+            draw, number, caller = (int(x, 16) for x in line.split())
+            rows.append((draw, number, caller, COUNTER_CALLERS.get(caller, "?")))
+    return rows
+
+
 def ensure_overlay() -> None:
     if not (OVERLAY_MSVC / "bin" / "C2_real.dll").is_file():
         build_overlay()
