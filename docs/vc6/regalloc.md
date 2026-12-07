@@ -533,6 +533,32 @@ reference in b19 that leaves no instruction. Retail needs at least +3 over ours 
 the building-bonus index, `b27:+14x4` in its loop) with the old town test
 still emitted first.
 
+What a block's factor counts (setMap, lane FS, 2026-12-07; the shim's
+`prio` rows list every symbol a block references, `refs=0` included):
+
+* constants are symbols of weight 0 and count toward the factor: the
+  bit-field masks, `-1`, the zero, and address constants such as a
+  `dynamic_cast`'s RTTI operands. One used in a loop is referenced in the
+  loop's preheader; one used in two loops in their common dominator (the
+  source type's RTTI address of setMap's two bonus loops lands in the
+  town test's block). So a literal shared or not shared between two uses
+  moves the factor of blocks that show no instruction for it;
+* a call result bound to a named local and then tested is a symbol where
+  the unnamed test of the result is not (a named building-bonus cast
+  result raised that block's factor from 14 to 16). Copies of values that
+  already are symbols (a named reference, pointer, count, bool or index
+  copy, `for` against `while`, `--i`) change nothing;
+* a reference bound to `base + offset` is a value of its own only when the
+  base is in memory (setMap's `heroes` off the frame-homed `pPlayer`); off
+  a register base it is folded into its uses.
+
+The tie key looks like the position of a symbol's last definition (blocks
+in order, backwards inside a block; inferred from setMap's keys, not read
+out of C2): a loop index carries the position of its in-loop update, a
+pointer defined once that of its definition, and a coalesced temporary
+that survives its named local keeps the same key. A single-definition
+symbol then loses every tie against a later loop's index.
+
 #### Static storage class can prevent propagation (2026-09-07)
 
 The two end-pointer loads above diverge during propagation, before register
