@@ -1610,6 +1610,43 @@ row reader (FillBits expanded once in the archive), the IFD reader. Full
 h3ccmped build: MAX 1610/1610, `code-order` 70, `padding` 17,
 `section-sizes` 0, data 0.
 
+### Matching the archive's bodies, round 5 (lane OK, 2026-12-07)
+
+- **The state oracle does not reach these bodies.** `homm3 vc6 states`
+  replays a unit through the patched VC6 C2 and scores against a retail
+  symbol; the Victor members compile with VC5 and their targets are the
+  archive's `OD_ADDRESS` bodies, so the register and slot residues below
+  stay open until the oracle has a VC5 shim and an archive target.
+- **The IFD reader's key came from its switch layout and the expansion
+  split.** The archive's jump table orders the tag cases 0x100, 0x101,
+  0x103, 0x115, 0x116, 0x13d, 0x106, 0x10a, 0x124, 0x11c, 0x102, 0x111,
+  0x117, 0x11a/b, 0x128, 0x129, 0x140; VC5 lays the case bodies out in
+  source order, so the cases follow it. The bits-per-sample, resolution
+  and page-number cases read into arrays of their own (the archive's frame
+  holds three). The expansion split (every entry-value site but 0x128, the
+  entry-offset at 0x129) follows from the budget arithmetic of
+  [inliner](inliner.md): the entry value costs 127 (an unbraced `else
+  return`), the reader 888 (`!= 0` tests, a pixel-depth local, the
+  page-number position passed from the stored field). 99%.
+- The CCITT bit writer is exact once it counts its bytes down from an
+  unsigned shift and steps the bit count per byte.
+- The print worker's body is guarded by the range check (one exit), which
+  puts the status in ESI as the archive; the frame and device bounds are
+  compared as the archive orders them and the halftone row bytes are
+  unsigned. 46%, key still 0x4f0 (register choice in the expanded area
+  setup).
+- Open, with what each needs: the strip writer (the archive expands the
+  strip-start bit writes and the run writer in both row writers; the VC6
+  budget model does not predict our VC5 split here), the strip reader and
+  G4 row reader (the archive expands `FillBits` at the EOL peek only; a
+  single run-table site plus a static G4 reader reproduces the reader's
+  calls but expands the G4 reader), `savetifpage` and `loadtifpage`
+  (globals cached in registers), `loadbmp` (three more frame slots), the
+  RLE8 packer and `resize` (register and block placement), the JPEG
+  header reader (marker slots), `savetga` (retail data, above).
+
+Claims 187, 131 exact, 176 with retail's key.
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions
