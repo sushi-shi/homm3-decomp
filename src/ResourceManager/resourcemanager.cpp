@@ -1537,30 +1537,6 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
     return loaded;
 }
 
-DC_ADDRESS(0x1228ac, 0x7c)
-MAC_ADDRESS(0x154748, 0x7c)
-DC_LOC(2359, 10)
-void ResourceManager::Expunge()
-{
-    TCacheMap::iterator position = g_resourceCacheMap.begin();
-    while (position != g_resourceCacheMap.end()) {
-        resource* value = position->second;
-        if (value)
-            delete value;
-        ++position;
-    }
-
-    g_resourceCacheMap.clear();
-}
-
-// Optimized release hook: the executable body is only return true.
-DC_ADDRESS(0x1229f8, 0x68)
-DC_LOC(2404, 18)
-bool ResourceManager::Report(const char* filename)
-{
-    return true;
-}
-
 namespace ResourceManager {
 bool GetSoundFile(const char* localName, std::auto_ptr<char>& data, int* size);
 }
@@ -1991,6 +1967,33 @@ int ResourceManager::ReadFromBitmapResource(LODFile* resource, void* data,
                                              int numBytes)
 {
     return resource->read(data, numBytes);
+}
+
+// Expunge and Report stand behind the bitmap-resource helpers, as Mac has
+// Expunge (0x154748, behind ReadFromBitmapResource's 0x154728) and the map
+// editor's Libraries object does (h3maped 0x4dd340, behind 0x4dd320).
+DC_ADDRESS(0x1228ac, 0x7c)
+MAC_ADDRESS(0x154748, 0x7c)
+DC_LOC(2359, 10)
+void ResourceManager::Expunge()
+{
+    TCacheMap::iterator position = g_resourceCacheMap.begin();
+    while (position != g_resourceCacheMap.end()) {
+        resource* value = position->second;
+        if (value)
+            delete value;
+        ++position;
+    }
+
+    g_resourceCacheMap.clear();
+}
+
+// Optimized release hook: the executable body is only return true.
+DC_ADDRESS(0x1229f8, 0x68)
+DC_LOC(2404, 18)
+bool ResourceManager::Report(const char* filename)
+{
+    return true;
 }
 
 VA(0x0055d0f0, 0xA1)
