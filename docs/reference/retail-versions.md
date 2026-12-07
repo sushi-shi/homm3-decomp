@@ -723,17 +723,43 @@ whose differing bytes are known product deltas.
 - 5 more RTTI types than Complete (`TReadFailure@TRawIStream`,
   `TWriteFailure@TRawOStream`, `strstream`, `basic_iostream`,
   `overflow_error`).
-- **Pairing with Complete is the open work.** `/Od` and `/O2` code do not
-  hash alike; `fncmp.py` pairs only 1,683 functions, mostly through the
-  call graph and strings, with many mispairs (`cmp/gm-chs-od.json`).
-  Proposed follow-up: pair through RTTI complete-object locators and vtables,
-  unique strings and import call sites, then propagate along call graphs;
-  for each paired Complete function list the `/Od` callees without a
-  counterpart call in Complete (the inlined helpers, each with its own
-  unoptimized body). Caveat: a localizer tree with changed font code.
+- **Paired through our own source compiled `/Od /ZI` (lane OU,
+  `homm3 odbuild`).** The build's objects were `/Od /ZI` (edit-and-continue:
+  0x40 extra frame bytes, ebx/esi/edi always saved), and VC6 RTM and SP3
+  emit the same `/Od` code, so our units compiled that way (`odbuild
+  compile`, keeping `/Gr`) are a byte reference: of our 10,481 functions,
+  2,740 have masked bytes equal to exactly one `/Od` body, 3,525 more pair
+  in emission order by instruction similarity (1,117 at >= 0.9), and 1,765
+  `/Od` functions none of ours took are named from paired callers' call
+  lists. Through names, 4,771 of Complete's 5,974 named functions pair;
+  RTTI (only 60 `/Od` vtables carry it), vtable slots, unique strings,
+  import sets and the call graph, checked against each function's
+  convention and argument bytes and the link order, cover library code.
+  Facts used: the `/Od` project was `__cdecl` (Complete's `/Gr` functions
+  take their arguments on the stack there); `/Od` gives each local its own
+  frame slot in declaration order from the frame pointer down (sibling
+  blocks' same-named locals get separate slots), so `odbuild diff` prints
+  the original declaration order of our variables (it took
+  `town::BuildBuilding` from 99.58% to exact); inline functions are emitted
+  behind their first caller and ordinary ones in source order, which tells
+  an inline helper from an out-of-line one. Restored from it: the dropped
+  `t_enclosure::getRect/setRect/changeParameters` and their
+  `TImmMouseEffect` forwarders (the missing IFC20 import), and game.cpp's
+  `debugTrace` (the missing KERNEL32 import, `OutputDebugStringA`); see
+  [link-layout](link-layout.md#the-four-that-were-left-lane-fi-2026-12-07).
+  Leads not acted on: where the `/Od` build calls `TTextResource::operator[]`
+  ours calls `GetText` (identical bodies, ambiguous; GetText is kept by
+  rule), and SoD-era sites that index `mines`/obstacles directly where ours
+  calls `GetMine`/`GetObstacle` (exact in Complete either way). The LIBCMT
+  member behind `_beginthread` cannot be read here: the build links the
+  debug CRT. Caveat: a localizer tree with changed font code (its
+  `GetTickCount`, `GetFileSize` and "Init Font Error" loader are Chinese
+  font code) and SoD 3.1's source, so a difference is a lead, not proof.
 - Its `h3ccmped.exe` (2000-07-08, RTM, release) is 5,748 of 5,750 functions
   identical to the Buka SoD 2000 campaign editor: no new campaign-editor
-  evidence.
+  evidence. Its `h3cmaped.exe` is `editors/zh-2000` byte for byte. Both are
+  optimized release links (no incremental-link thunks, no `.reloc`), unlike
+  the game.
 
 ### SafeDisc: German RoE 1.2 and SoD 3.1
 
