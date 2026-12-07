@@ -309,10 +309,10 @@ static int victorDrawImage(HWND window, HDC dc, HPALETTE* palette, int x, int y,
     GetClientRect(window, &client);
     rows = client.bottom - top;
     imageRows = image->bmh->biHeight - y;
-    if (imageRows < rows)
+    if (rows > imageRows)
         rows = imageRows;
     columns = client.right - left;
-    if (image->bmh->biWidth - x < columns)
+    if (columns > image->bmh->biWidth - x)
         columns = image->bmh->biWidth - x;
     if (!image->hBitmap) {
         int offset = image->bmh->biBitCount * x / 8 + (imageRows - rows) * image->buffwidth;
