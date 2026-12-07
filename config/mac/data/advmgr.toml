@@ -13,7 +13,7 @@ evidence = "Dreamcast names static akScrollSpeedInc and source owns the DATA-cla
 
 [[data]]
 retail_va = 0x00696a04
-source = "src/Game/advmgr.cpp"
+source = "src/Game/event_record.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x67658
@@ -43,7 +43,7 @@ evidence = "Source-owned gbFollowPlayerMode is the byte checked between g_videoP
 
 [[data]]
 retail_va = 0x00691209
-source = "src/Game/advmgr.cpp"
+source = "src/Game/adventuremapwindow.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x630e4

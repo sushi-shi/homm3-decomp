@@ -138,7 +138,7 @@ evidence = "The five seven-resource computer difficulty rows exactly match the s
 
 [[data]]
 retail_va = 0x0069fbf8
-source = "src/Game/game.cpp"
+source = "src/Game/singleselectionwindow.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1

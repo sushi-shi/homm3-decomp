@@ -110,6 +110,11 @@ name is derived from the enclosing class; the ordinary game header supplies
 the declaration, without injecting an out-of-class definition or initializer.
 A variable inside a named namespace follows the same rule, with or without
 `static`; its qualified name comes from the enclosing namespaces.
+An unnamed namespace counts as one of them (displayed `(anonymous
+namespace)`); CodeWarrior spells it `@unnamed@<file>_cpp@`, so such a row
+always pins the emitted `mac_symbol`, e.g.
+`g_resourceLodArchives__Q215ResourceManager29@unnamed@resourcemanager_cpp@`.
+Same-TU storage may spell its zero (`= 0`, `= NULL`, `= false`, `= {0}`).
 An emitted candidate initializer cannot silently use this address-only path.
 A CodeWarrior vtable can use a reviewed `config/mac/vtables/<TU>.toml`
 binding. The binder checks the canonical and Mac virtual declarations, full

@@ -72,7 +72,7 @@ evidence = "src/Game/objnames.cpp owns DATA(0x660428) akAdvObjectTypeTraits, the
 
 [[data]]
 retail_va = 0x0069ccc4
-source = "src/Game/game.cpp"
+source = "src/Game/philai.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c085

@@ -1,7 +1,7 @@
 [[data]]
 retail_va = 0x00694d68
 mac_symbol = "red_mask__11Bitmap16Bit"
-source = "src/ResourceManager/resourcemanager.cpp"
+source = "src/ResourceManager/bitmap16.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x659a0
@@ -12,7 +12,7 @@ evidence = "Bitmap16Bit::s_redMask external storage. Canonical ResourceManager::
 [[data]]
 retail_va = 0x00694d60
 mac_symbol = "green_mask__11Bitmap16Bit"
-source = "src/ResourceManager/resourcemanager.cpp"
+source = "src/ResourceManager/bitmap16.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x6599c
@@ -23,7 +23,7 @@ evidence = "Bitmap16Bit::s_greenMask external storage. Canonical ResourceManager
 [[data]]
 retail_va = 0x00694d64
 mac_symbol = "blue_mask__11Bitmap16Bit"
-source = "src/ResourceManager/resourcemanager.cpp"
+source = "src/ResourceManager/bitmap16.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x65998

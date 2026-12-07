@@ -201,5 +201,66 @@ evidence = "Reviewed mutable local static array, complete payload and owner."
                 load_data(root)
 
 
+    def _scoped_root(self, directory, source, extra=""):
+        root = Path(directory)
+        (root / "config/mac").mkdir(parents=True)
+        (root / "config/units.toml").write_text("")
+        (root / "src").mkdir()
+        (root / "src/owner.cpp").write_text(source)
+        (root / "config/mac/data.toml").write_text(f'''[[data]]
+retail_va = 0x00400100
+source = "src/owner.cpp"
+mac_section = 1
+mac_offset = 0x40
+mac_size = 8
+sha256 = "{sha256(bytes(8)).hexdigest()}"
+evidence = "Reviewed storage and its retained consumer."
+''' + extra)
+        return root
+
+    def test_unnamed_namespace_storage_requires_its_emitted_symbol(self):
+        source = ("namespace Owner {\nnamespace {\n"
+                  "DATA(0x00400100)\nint table[2] = {\n    1, 2\n};\n}\n}\n")
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._scoped_root(directory, source, "declaration_only = true\n")
+            with self.assertRaisesRegex(SourceError, "needs its emitted mac_symbol"):
+                load_data(root)
+        symbol = "table__Q25Owner19@unnamed@owner_cpp@"
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._scoped_root(directory, source, "declaration_only = true\n"
+                                     f'mac_symbol = "{symbol}"\n')
+            pair, = load_data(root)
+            self.assertEqual(pair.name, "Owner::(anonymous namespace)::table")
+            self.assertEqual(pair.mac_symbol, symbol)
+            self.assertTrue(pair.declaration_only)
+        # Function-local and template scopes stay closed.
+        for scoped in ("void f() {\nDATA(0x00400100) static int table[2];\n}\n",
+                       "template <class T> struct S {\nDATA(0x00400100) static int table[2];\n};\n"):
+            with self.subTest(scoped=scoped), tempfile.TemporaryDirectory() as directory:
+                root = self._scoped_root(directory, scoped, 'mac_symbol = "table"\n')
+                with self.assertRaisesRegex(SourceError, "local or template scope"):
+                    load_data(root)
+
+    def test_claim_annotation_before_a_namespace_is_not_its_declarator(self):
+        source = ("VA_COMPGEN(0x00400000, 0x14, VBASE_DTOR, stream)\n\n"
+                  "namespace Owner {\nDATA(0x00400100) int table[2] = {1, 2};\n}\n")
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._scoped_root(directory, source, 'mac_symbol = "table__5Owner"\n')
+            pair, = load_data(root)
+            self.assertEqual(pair.name, "Owner::table")
+
+    def test_same_tu_storage_admits_only_a_spelled_zero_initializer(self):
+        extra = "same_tu_definition = true\nsame_tu_array = true\n"
+        for declaration in ("int table[2];", "int table[2] = {0};", "int table[2] = {};"):
+            with self.subTest(declaration=declaration), tempfile.TemporaryDirectory() as directory:
+                root = self._scoped_root(directory, "DATA(0x00400100) " + declaration + "\n", extra)
+                pair, = load_data(root)
+                self.assertEqual(pair.name, "table")
+                self.assertTrue(pair.same_tu_definition)
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._scoped_root(directory, "DATA(0x00400100) int table[2] = {1, 2};\n", extra)
+            with self.assertRaisesRegex(SourceError, "unsupported Mac data definition"):
+                load_data(root)
+
 if __name__ == "__main__":
     unittest.main()

@@ -14,6 +14,10 @@ class SourceError(ValueError):
     pass
 
 
+# The display name of an unnamed namespace in a qualified DATA name.
+ANONYMOUS_NAMESPACE = "(anonymous namespace)"
+
+
 # Only simple reviewed template storage declarations; nested templates and
 # expressions require an explicit parser contract rather than a name guess.
 _STORAGE_TYPE = (r'(?:std::bitset\s*<\s*(?:0|[1-9]\d*)\s*>'
@@ -62,10 +66,11 @@ def data_rows(root: Path, kind: str) -> list[dict]:
 
 
 def _data_scope(masked: str, position: int) -> tuple[tuple[str, str], ...]:
-    """Resolve ordinary named class/namespace scopes; reject local/complex ones.
+    """Resolve ordinary class/namespace scopes; reject local/complex ones.
 
     Each scope is returned as ``(kind, name)``, kind being ``class``,
-    ``struct`` or ``namespace``. This is a deliberately bounded declarator
+    ``struct`` or ``namespace``; an unnamed namespace is named
+    ``ANONYMOUS_NAMESPACE``. This is a deliberately bounded declarator
     reader, not a C++ parser. Never turn a function-local or template member
     into an unqualified global merely because its DATA declaration has a
     familiar spelling.
@@ -75,11 +80,19 @@ def _data_scope(masked: str, position: int) -> tuple[tuple[str, str], ...]:
     for token in re.finditer(r'[{};]', masked[:position]):
         if token[0] == "{":
             head = masked[previous:token.start()]
+            # A claim annotation (VA_COMPGEN(...) and the like) ends without a
+            # semicolon; its line is not part of the scope's declarator.
+            head = re.sub(r'(?m)^\s*[A-Z][A-Z0-9_]*\([^\n]*\)[ \t]*$', '', head)
             match = re.search(r'\b(class|struct|namespace)\s+(\w+)\s*(?::[^{};<>]*)?$', head)
             scope = (match[1], match[2]) if match and not re.search(r'[<>()=]', head) else None
             # A namespace has no base clause.
             if scope and scope[0] == "namespace" and not re.search(r'\bnamespace\s+\w+\s*$', head):
                 scope = None
+            # An unnamed namespace is file scope with internal linkage. Its
+            # emitted name carries a compiler-chosen token, so load_data
+            # requires the reviewed mac_symbol for anything declared in it.
+            if scope is None and re.search(r'(?:^|[;{}\s])namespace\s*$', head):
+                scope = ("namespace", ANONYMOUS_NAMESPACE)
             stack.append(scope)
         elif token[0] == "}":
             if not stack:
@@ -87,7 +100,7 @@ def _data_scope(masked: str, position: int) -> tuple[tuple[str, str], ...]:
             stack.pop()
         previous = token.end()
     if any(scope is None for scope in stack):
-        raise SourceError("DATA claim in local, anonymous or template scope needs explicit extraction support")
+        raise SourceError("DATA claim in local or template scope needs explicit extraction support")
     return tuple(stack)
 
 
@@ -205,11 +218,14 @@ def load_data(root: Path) -> list[DataPair]:
                 # definition in its original TU. CodeWarrior emits UDATA for
                 # it; an extern-only declaration cannot establish ownership.
                 # Keep this narrow: plain pointers and explicitly reviewed
-                # arrays only; no initializer, reference, or qualified member.
+                # arrays only; no reference or qualified member, and no
+                # initializer beyond a spelled zero (`= 0`, `= NULL`,
+                # `= false`, `= {0}`), which leaves the storage zero-filled.
                 match = re.fullmatch(
                     r'\s*(?:static\s+)?(?:const\s+)?(?:(?:unsigned|signed)\s+)?'
                     + _STORAGE_TYPE + r'(?:\s*\*\s*|\s+)(\w+)\s*'
-                    r'(?P<array>(?:\[[^\[\];]*\]\s*)*);',
+                    r'(?P<array>(?:\[[^\[\];]*\]\s*)*)'
+                    r'(?:=\s*(?:0|NULL|false|\{\s*(?:0|NULL|false)?\s*\})\s*)?;',
                     declaration, re.DOTALL)
                 if constructed:
                     # This binds zero storage, not the runtime constructor's

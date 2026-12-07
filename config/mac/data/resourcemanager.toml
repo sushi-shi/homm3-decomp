@@ -6,6 +6,7 @@
 retail_va = 0x0069e4f0
 source = "src/ResourceManager/resourcemanager.cpp"
 same_tu_definition = true
+mac_symbol = "LODPath__Q215ResourceManager29@unnamed@resourcemanager_cpp@"
 mac_section = 1
 mac_offset = 0x5494
 mac_size = 4

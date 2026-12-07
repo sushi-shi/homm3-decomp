@@ -23,7 +23,7 @@ evidence = "Retail recruitUnit::Update and recruitUnit::Open use .bss 0x69d5e8 f
 
 [[data]]
 retail_va = 0x006aacb0
-source = "src/Game/kb.cpp"
+source = "src/Game/wingraph.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1

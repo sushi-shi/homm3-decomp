@@ -22,7 +22,7 @@ evidence = "Canonical advmgr.h identifies the retail game-over latch at 0x6972b8
 
 [[data]]
 retail_va = 0x0069ccd4
-source = "src/Game/advmgr.cpp"
+source = "src/Game/philai.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c088
@@ -53,7 +53,7 @@ evidence = "src/Game/kbwin.cpp already owns DATA(0x69954c) on g_videoPaused. Win
 
 [[data]]
 retail_va = 0x0069ccbc
-source = "src/Game/game.cpp"
+source = "src/Game/philai.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c084

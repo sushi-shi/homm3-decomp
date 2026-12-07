@@ -51,6 +51,7 @@ evidence="TOC 1+0xc0c; pointer storage points at active resource context ordinal
 retail_va=0x0069d870
 source="src/ResourceManager/resourcemanager.cpp"
 declaration_only=true
+mac_symbol="g_resourceLodArchives__Q215ResourceManager29@unnamed@resourcemanager_cpp@"
 mac_section=1
 mac_offset=0x54c1c4
 mac_size=0xec0
@@ -61,6 +62,7 @@ evidence="TOC 1+0x2c04; eight LOD slots, Mac stride 0x1d8, initializer code 0x15
 retail_va=0x0069e538
 source="src/ResourceManager/resourcemanager.cpp"
 declaration_only=true
+mac_symbol="g_resourceArchiveProfiles__Q215ResourceManager29@unnamed@resourcemanager_cpp@"
 mac_section=1
 mac_offset=0x54c134
 mac_size=0x60
@@ -136,7 +138,7 @@ evidence="Mac UpdateArmies/DisplayVCWinLoss load TOC1+0x5ec -> BSS1+0x527e6c; ne
 
 [[data]]
 retail_va=0x0069ccb0
-source="src/Game/game.cpp"
+source="src/Game/philai.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x52c07c

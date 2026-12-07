@@ -454,7 +454,11 @@ evidence="externally linked zero storage with reviewed owner"
                     ("namespace Manager {\nDATA(0x00400100) static int Bits;\n}\n", "Manager::Bits"),
                     ("namespace Outer {\nnamespace Manager {\nDATA(0x00400100) int Bits;\n}\n}\n",
                      "Outer::Manager::Bits"),
-                    ("class Manager {\nDATA(0x00400100) static int Bits;\n};\n", "Manager::Bits")):
+                    ("class Manager {\nDATA(0x00400100) static int Bits;\n};\n", "Manager::Bits"),
+                    # An unnamed namespace binds only through its reviewed
+                    # emitted symbol (CodeWarrior's @unnamed@<file>@ token).
+                    ("namespace {\nDATA(0x00400100) int Bits;\n}\n",
+                     "(anonymous namespace)::Bits")):
                 with self.subTest(text=text):
                     (root / "source.cpp").write_text(text)
                     manifest.write_text(pinned)
@@ -468,7 +472,6 @@ evidence="externally linked zero storage with reviewed owner"
             manifest.write_text(pinned)
             for text in ("class Manager {\nDATA(0x00400100) int Bits;\n};\n",
                          "namespace Manager {\nDATA(0x00400100) int Other::Bits;\n}\n",
-                         "namespace {\nDATA(0x00400100) int Bits;\n}\n",
                          "void f() {\nDATA(0x00400100) static int Bits;\n}\n"):
                 with self.subTest(text=text), self.assertRaises(SourceError):
                     (root / "source.cpp").write_text(text)
