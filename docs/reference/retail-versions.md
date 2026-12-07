@@ -760,7 +760,8 @@ Hungarian ones in round 1.
 ### Still missing
 
 - US RoE 1.2 and 1.3 game executables: no 1.0->1.2 or ->1.3 update was
-  found (only ->1.4 and 1.0->1.1).
+  found (only ->1.4 and 1.0->1.1); the 2001 Wayback captures of
+  3do.com/support carry only the final set (->1.4, ->2.2, ->3.2).
 - German RoE 1.2 and SoD 3.1 code in clear (see above).
 - Japanese discs (RoE, AB, any SoD/Complete), the Korean 1999 release, the
   first CD Projekt RoE edition (1999), AB/SoD demos (no evidence any
