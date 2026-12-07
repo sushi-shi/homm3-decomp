@@ -234,53 +234,85 @@ void TGameMapHeader::_writeLossCondition(const TLossConditionData& data, TRawOSt
     }
 }
 
-// The scalars come through readValue, as in the campaign editor's
-// Complete-era copy of this reader (h3ccmped GameMapHeader.cpp), which also
-// fills a missing availability with ~TPlayerMask() and reads the placeholder
-// and custom-hero IDs into ints; Loki's reads into byte locals (Loki
+// A scalar the file keeps narrower than the header's field: read in the
+// file's width through readValue, stored through a reference to the field,
+// as in the campaign editor's copy of this reader (h3ccmped
+// GameMapHeader.cpp). The reference is what the hero roster shows: retail
+// loads the identity vector's base before each ID read and applies the
+// index after it (mov [edx+ecx], eax at 0x43b42e), then indexes the vector
+// again for the name. The field's address is the call's argument, so its
+// base is evaluated first. Probes without the reference: an assignment
+// from readValue, begin()[i] or *(begin() + i) 98.82 (the base is loaded
+// after the read); one bound identity reference 99.27 (the whole address is
+// formed first); an iterator or &*begin() local indexed after the read
+// 99.96 (the store's base and index exchanged); the name read through the
+// same pointer 80.99. Names inferred.
+inline void readChar(TRawIStream& stream, bool& value)
+{
+    value = readValue<signed char>(stream) != 0;
+}
+
+inline void readChar(TRawIStream& stream, int& value)
+{
+    value = readValue<signed char>(stream);
+}
+
+inline void readChar(TRawIStream& stream, unsigned int& value)
+{
+    value = readValue<signed char>(stream);
+}
+
+inline void readByte(TRawIStream& stream, int& value)
+{
+    value = readValue<unsigned char>(stream);
+}
+
+inline void readByte(TRawIStream& stream, unsigned int& value)
+{
+    value = readValue<unsigned char>(stream);
+}
+
+inline void readLong(TRawIStream& stream, unsigned int& value)
+{
+    value = readValue<long>(stream);
+}
+
+// The fields are read through the by-reference readers above and the
+// locals through readValue; the campaign editor's copy also fills a missing
+// availability with ~TPlayerMask() and reads the placeholder and
+// custom-hero IDs into ints. Loki's reads into byte locals (Loki
 // GameMap.cpp 1077-1121) are RoE-era. Retail shares the extraction slots
 // across the reads as the value-returning reads do. Both container counts
 // are read as long before their unsigned size domain (readValue<unsigned
 // int> as in the twin scores lower). The first hero ID is stored, then
-// compared as a byte through its field, as the writer tests it (the twin's
-// byte local compares its stack slot). Complete each custom-hero record
-// before its map insertion (the twin's inline temporary scores lower).
-// Retail loads the identity vector's base before each ID read and applies
-// the index after it (mov [edx+ecx], eax at 0x43b42e), then indexes the
-// vector again for the name: the base is taken as the first identity's
-// address and indexed. Probes: an identity reference bound before the read
-// 99.27 (the whole address is formed first); no local, begin()[i] or
-// *(begin() + i) 98.82 (the base is loaded after the read); an iterator or
-// &*begin() local indexed after the read 99.96 (retail's instructions with
-// the store's base and index exchanged); the name read through the same
-// pointer 80.99; the pointer taken once before the loop 98.66.
-// FLAGGED FOR CLEANUP (accepted for 100%): the first identity's address in
-// a pointer local, taken on each pass (2026-12-06).
+// compared as a byte through its field, as the writer tests it (a byte
+// local compares its stack slot). Complete each custom-hero record before
+// its map insertion (the twin's inline temporary scores lower).
 VA(0x0043b0ff, 0x5c4)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
     if (version >= 10) {
-        m_bPlayable = readValue<signed char>(stream) != 0;
+        readChar(stream, m_bPlayable);
     } else {
         m_bPlayable = true;
     }
-    m_dimension = readValue<long>(stream);
-    m_bTwoLayer = readValue<signed char>(stream) != 0;
+    readLong(stream, m_dimension);
+    readChar(stream, m_bTwoLayer);
     stream >> m_name >> m_desc;
-    m_difficulty = readValue<signed char>(stream);
+    readChar(stream, m_difficulty);
     if (version >= 20) {
-        m_maxHeroLevel = readValue<unsigned char>(stream);
+        readByte(stream, m_maxHeroLevel);
     } else {
         m_maxHeroLevel = 0;
     }
     for (unsigned int player = 0; player < kNumPlayers; player++) {
         TPlayerSlot& slot = m_aPlayer[player];
-        slot.m_bHumanPlayable = readValue<signed char>(stream) != 0;
-        slot.m_bComputerPlayable = readValue<signed char>(stream) != 0;
+        readChar(stream, slot.m_bHumanPlayable);
+        readChar(stream, slot.m_bComputerPlayable);
         slot.m_behaviorType = TPlayerInfo::TBehaviorType(readValue<signed char>(stream));
         if (version >= 8) {
             if (version >= 26) {
-                slot.m_bCustomTownTypes = readValue<signed char>(stream) != 0;
+                readChar(stream, slot.m_bCustomTownTypes);
             }
             if (version >= 16) {
                 readBitset(stream, slot.m_townTypes);
@@ -290,14 +322,14 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
                 std::copy(TBitsetIterator<8>(townTypes, 0), TBitsetIterator<8>(townTypes, 8),
                           TBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0));
             }
-            slot.m_bRandomTown = readValue<signed char>(stream) != 0;
+            readChar(stream, slot.m_bRandomTown);
         }
         if (version >= 9) {
-            slot.m_bHasMainTown = readValue<signed char>(stream) != 0;
+            readChar(stream, slot.m_bHasMainTown);
             if (slot.m_bHasMainTown) {
                 if (version >= 17) {
-                    slot.m_bGenerateHero = readValue<signed char>(stream) != 0;
-                    slot.m_mainTownType = readValue<signed char>(stream);
+                    readChar(stream, slot.m_bGenerateHero);
+                    readChar(stream, slot.m_mainTownType);
                 } else {
                     slot.m_mainTownType = -1;
                     slot.m_bGenerateHero = true;
@@ -308,16 +340,15 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             }
         }
         if (version >= 13) {
-            slot.m_bRandomHero = readValue<signed char>(stream) != 0;
-            slot.m_heroID = readValue<unsigned char>(stream);
+            readChar(stream, slot.m_bRandomHero);
+            readByte(stream, slot.m_heroID);
             if (static_cast<unsigned char>(slot.m_heroID) != 0xff) {
-
-                slot.m_heroPortrait = readValue<unsigned char>(stream);
+                readByte(stream, slot.m_heroPortrait);
                 stream >> slot.m_heroName;
             }
         }
         if (version >= 17) {
-            slot.m_numPlaceholders = readValue<signed char>(stream);
+            readChar(stream, slot.m_numPlaceholders);
         } else {
             slot.m_numPlaceholders = 0;
         }
@@ -325,8 +356,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             unsigned int numHeroes = readValue<long>(stream);
             slot.m_heroes.resize(numHeroes, THeroIdentity());
             for (unsigned int i = 0; i < numHeroes; i++) {
-                THeroIdentity* pHeroes = &slot.m_heroes[0];
-                pHeroes[i].m_heroID = readValue<unsigned char>(stream);
+                readByte(stream, slot.m_heroes[i].m_heroID);
                 stream >> slot.m_heroes[i].m_name;
             }
         }
@@ -337,10 +367,10 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     }
     _readVictoryCondition(m_vcData, stream, version);
     _readLossCondition(m_lcData, stream, version);
-    m_numTeams = readValue<signed char>(stream);
+    readChar(stream, m_numTeams);
     if (m_numTeams > 0) {
         for (unsigned int player = 0; player < kNumPlayers; player++) {
-            m_aTeam[player] = readValue<signed char>(stream);
+            readChar(stream, m_aTeam[player]);
         }
     } else {
         std::fill_n(m_aTeam, static_cast<unsigned int>(kNumPlayers), 0);
