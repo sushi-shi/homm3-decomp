@@ -16,6 +16,7 @@ COMMANDS = {
     'padding': 'padding',
     'link-diff': 'link_diff',
     'exe-diff': 'exe_diff',
+    'import-slots': 'import_slots',
     'bss-order': 'bss_order',
     'icf-survivors': 'icf_survivors',
     'rtti': 'rtti',
