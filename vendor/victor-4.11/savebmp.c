@@ -405,32 +405,30 @@ void victorBmpUnpack4(unsigned char* destination, unsigned char* source, int cou
 // repfiles98 0x4097b0: the colour table into the palette (at most 256).
 static int victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count)
 {
-    unsigned char* to;
     int i;
     if (count > 256)
         count = 256;
     memset(palette, 0, count * sizeof(RGBQUAD));
-    to = (unsigned char*)palette;
     if (g_victorBmpWindowsHeader == 1) {
-        int i;
         for (i = count; i > 0; --i) {
-            to[2] = colors[2];
-            to[1] = colors[1];
-            to[0] = colors[0];
+            palette->rgbRed = colors[2];
+            palette->rgbGreen = colors[1];
+            palette->rgbBlue = colors[0];
             colors += 4;
-            to += 4;
+            palette++;
         }
         return count;
     }
     for (i = count; i > 0; --i) {
-        to[2] = colors[2];
-        to[1] = colors[1];
-        to[0] = colors[0];
+        palette->rgbRed = colors[2];
+        palette->rgbGreen = colors[1];
+        palette->rgbBlue = colors[0];
         colors += 3;
-        to += 4;
+        palette++;
     }
     return count;
 }
+
 
 // repfiles98 0x408e24 (exported): the colour table, Windows (RGBQUAD) or
 // OS/2 (RGBTRIPLE); returns its count, zero for a 24-bit file.
