@@ -893,6 +893,34 @@ experiments are described in the [link layout reference](link-layout.md#import-l
   calls of paired bodies (`sprintf`, `stricmp`, `strcpy`, `rand`, `strcat`,
   `memcpy`, `getcwd`) are loaded by the game. The campaign editor alone
   lacks `rand`, but no shared source calls it. Open.
+- **10/8168, closed (lane OR, 2026-12-07): two members, one per image.**
+  Matching the debug CRT's (`lib-rtm/LIBCMTD.LIB`) member bodies against
+  the /Od game, which links `/OPT:NOREF` and so keeps every loaded member's
+  code, lists what that build loaded; its call sites name the callers
+  round 3 read as `od:` addresses. Two dropped bodies call a member
+  their candidate does not load, and retail's `.data` shows both:
+  - The campaign editor: `ResourceManager::Report` (/Od 0x644620, behind
+    `Expunge`) opens its file "w", walks the cache and writes each entry with
+    `fprintf` (/Od 0x767d00), then `fclose`. The game and the map editor
+    load `fprintf.obj` for zlib's `gzio`; the campaign editor does not link
+    `gzio`, so `Report` alone loads it there. The tree's body was `return
+    true` (Dreamcast compiles the rest out). The game's `.data` holds the
+    object's "w" behind its last literal, `GetBackdrop` (0x6830a0; LIBCPMT's
+    `fiopen.obj` references the "w" COMDAT, so the first definition stays).
+  - The game: `winfile.cpp`'s `TextFile` (/Od 0x72b570..0x72b8a2, between
+    `File::GetLength` and `CFindFile`'s constructor, Dreamcast's unrecorded
+    lines 279..369): `readLine` calls `fgets`, which nothing the game keeps
+    calls (`fgets.obj` is one of the game-only candidates). Its `open` uses
+    "r", "a" and "w": retail's "a" and "r" sit between `window.obj`'s
+    `jktext.txt` and `wingraph.obj`'s data (0x68c844, 0x68c848), the
+    place of `winfile.obj`, and its "w" is `resourcemanager.obj`'s.
+  Rich: h3ccmped 199 -> 200, the game 177 -> 178 (its Rich block now
+  equals retail's byte for byte), every function's MAX holds. In the
+  campaign editor `section-sizes` 16 -> 0 and `padding` 32 -> 16;
+  `code-order` 64 -> 75: `Report` was a three-byte `return true` in the ICF
+  array and is now its full body, so unrelated fold survivors move (the
+  [fold survivors](#rich-00-the-section-sizes-and-the-padding-lane-ol-2026-12-07)
+  above).
 - **Fold survivors (round 2).** `_strncnt` (static in `a_map` and `a_cmp`,
   verbose `".text"` groups), the unwind filter (static in `ehvecdtr` and
   `frame`; retail keeps `frame.obj`'s), the funclets' destructor targets
@@ -1089,3 +1117,4 @@ symbol table holds `__strdup`, `_exit`, `_strdup`). Read that way:
   `ResourceManager::del_Spr_from_Cache` calls `strrev` and `strnicmp`; the
   tree keeps it as an empty inline (Complete's callers emit no call), and
   as an out-of-line Libraries function it would add two members, not one.
+  It was `fprintf`, which `ResourceManager::Report` names (lane OR, above).

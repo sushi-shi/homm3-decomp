@@ -616,7 +616,8 @@ every DLL has a solution, and the solutions place the dropped imports:
   `hiscore`, `initialize`, `inputmgr`, `kb`, `kbwin`, `lodfile`, `misc`
   and `mousemgr`'s head are in that stretch), one IFC20 name in
   `ForceFeedback.cpp` behind the enclosure's deleting destructor, one more
-  LIBCMT C member without data that needs no new import (anywhere), and
+  LIBCMT C member without data that needs no new import (anywhere; it was
+  `fgets.obj`, [below](#the-four-that-were-left-lane-fi-2026-12-07)), and
   the `AIL_open_stream` / `AIL_set_stream_loop_count` transposition in
   `soundmgr` ([external order](../vc6/external-order.md)). None of the
   names is in the image; each needs the dropped caller's source.
@@ -713,6 +714,13 @@ with its `SOURCE.txt`); nothing of them was executed.
   does not have), `pow` (`ReadDirectInputDevices`), the wide conversions
   and the SH4 arithmetic helpers. No native body names the missing member.
   h3ccmped's one (10/8168, 200 against 199) was not found either.
+  **Found (lane OR):** the game's is `fgets.obj`, loaded by `winfile.cpp`'s
+  `TextFile::readLine`, a class Dreamcast does not compile and the /Od SoD
+  3.1 game keeps whole; h3ccmped's is `fprintf.obj`, loaded by
+  `ResourceManager::Report`. Both bodies are dropped; retail's "a"/"r" and
+  "w" literals in `winfile.obj`'s and `resourcemanager.obj`'s `.data` show
+  them ([editor link](editor-link.md), 10/8168 closed). The game's Rich block
+  now equals retail's.
 
 ### Initialized data beyond `data` (lane LX, 2026-12-06)
 
