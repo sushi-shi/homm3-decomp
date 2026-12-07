@@ -4,10 +4,6 @@
 
 #include "terrain.h"
 #include "town.h"
-// FLAGGED FOR CLEANUP (temporary, 2026-12-07): castle.h is not used here.
-// It is included only so initialize_game_data's MAX 100 can be banked (see
-// the note above that function); the next commit removes it again.
-#include "castle.h"
 
 // #include "initialize.h"
 VA(0x004eb730, 0x3D5)
@@ -305,7 +301,9 @@ static void create_building_masks()
 // table names only terrain.h, a lower bound. Bisect, 2026-12-06: exact
 // through 84740355e; 9c9c5fa1f's fourteen inferred negative TCreatureType
 // enumerators moved the count, and c93a1c294's enum dedup moved it again.
-// castle.h is included above to bank MAX 100 from this state.
+// MAX 100 was banked (2026-12-07) from a commit that included castle.h
+// after town.h; the include was removed after banking, and without it
+// CUR is 96.06.
 DC_ADDRESS(0x0dc614, 0x20)
 DC_LOC(625, 5)
 void initialize_game_data()

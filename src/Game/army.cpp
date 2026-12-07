@@ -38,10 +38,6 @@
 #include "town.h"
 #include "townmgr.h"
 #include "winmgr.h"
-// FLAGGED FOR CLEANUP (temporary, 2026-12-07): combatwindowchatedit.h is
-// not used here. It is included only so army::do_attack's MAX 100 can be
-// banked (see the note above that function); the next commit removes it.
-#include "combatwindowchatedit.h"
 
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x00660868) int giWalkingFrom = -1;
@@ -1770,8 +1766,9 @@ void army::markForEffect()
 // initializers. Retail army.obj runs the ten terrain-mask initializers and
 // the <string> guard (0x4492b0) as ours does, and every header Dreamcast's
 // army.obj line table names is already in our closure.
-// combatwindowchatedit.h is included at the top to bank MAX 100 from this
-// state.
+// MAX 100 was banked (2026-12-07) from a commit that included
+// combatwindowchatedit.h after winmgr.h; the include was removed after
+// banking, and without it CUR is 99.96.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates
