@@ -399,6 +399,130 @@ where the compiler first wrote it. Measured on scratch sources (lane FO,
   class by class, so an include order moves them too (`Campaign.obj`: six
   more names in retail's order with that one change).
 
+## The closing batch: template instances (2026-12-07, lane FO-B)
+
+Measured on scratch sources with the campaign editor's flags (`/O2 /Op /MT
+/GX /GR`, no precompiled header; `/Ob0` added where every body has to show)
+and on `DIBSection.cpp`, `Army.cpp` and `Campaign.cpp` with both editors'
+flags. Two things decide the order, and they have to be told apart.
+
+**What is written, and what is emitted.** The front end writes the instances
+in the order below. The object holds each body where it was both written and
+needed: a body that nothing emitted so far references waits, and after each
+emitted function the earliest written body that is now referenced comes
+next. So one source gives another order when the optimizer expands a call:
+
+| Source (`D<T> : B<T>`, both with virtual destructors; `E : D<int>`) | Closing batch |
+| --- | --- |
+| `/Ob0` | `D()`, `~D`, `v2`, `v3`, `~B`, `v1`, `??_GD`, `??_GB`, `B()`, ... |
+| `/O2` (`E::~E` expands `~D`) | `v2`, `v3`, `~B`, `v1`, `??_GD`, `~D`, `??_GB` |
+
+`~D` is written in its declaration place and emitted behind `??_GD`, its
+first caller left. Retail's `Army.obj` (h3ccmped) has `basic_string::erase`
+(0x401a90) the same way: written with `assign`, emitted behind
+`TReadFailure`'s copy constructor (0x401910), the first function that calls
+it out of line.
+
+**The order the instances are written in.** In rounds:
+
+1. A round takes every class template instance in the order the classes
+   were instantiated, and of each class the bodies defined in the class, in
+   declaration order: every virtual member, and every member referenced so
+   far. What a body of the round references waits for the next round.
+   - `S` declares `c, a, b, d`, `a` takes `&S::c`, the source takes `d`,
+     `a`, `b`, and three members of `R`: `a, b, d`, then `R`'s three in
+     declaration order, then `c`.
+   - Five templates defined `A..E` or `E..A` and used in a third order come
+     in the order of use. A class that an earlier declaration instantiated
+     (`struct H2 { S<int> s; };`) keeps that earlier place when another
+     class is used first.
+   - A derived class stands ahead of the base its instantiation pulled in.
+     `enum { k = sizeof(B<int>) };` or a template definition with the
+     non-dependent base `B<int>` ahead of it puts the base first; a typedef,
+     a pointer member and a reference parameter do not.
+2. Behind each round come the compiler's own members the round made
+   necessary: a deleting destructor when the first constructor or
+   destructor of its class is compiled (in that order of need), the implicit
+   copy constructor of a class when its first `throw` is compiled.
+3. The members defined OUTSIDE their class come when the in-class rounds
+   have run dry, class by class in declaration order (not in the order of
+   the definitions). With `B` and `D` as above and the bodies behind the
+   classes in the order `D::v3, B::s3, B::v1, D::~D, B::s0, D::v2, B::n1`:
+   `D()`, `~B` (in class), `??_GD`, `??_GB`, `B()` (in class, second round),
+   then `B::s0, B::v1, B::s3`, `D::~D, D::v2, D::v3`, and `B::n1`, which
+   `~D` references, one round later.
+4. Function template instances, and the instances of a member template of
+   an ordinary class, come behind the class members, in the order they were
+   first named while the source was read. A member template's instance has
+   the plain member's name (`?read@TRawIStream@@QAEAAV1@PADI@Z`). In
+   `Campaign.obj` the out-of-class members of rule 3 and these instances
+   form one sequence in reading order: `TRefCountingPtr`'s members for
+   `TCampaign` and `TScenario` lead or follow the string reader's `read` and
+   `copy` as `Campaign.h` is read ahead of or behind the stream header.
+5. What the instances of 3 and 4 reference starts further rounds.
+
+**An exception class's copy constructor** is written when the first `throw`
+of the class is compiled. An inline member of an ordinary class is compiled
+where the class is read, whether or not anything calls it, so a throw in one
+puts the copy constructor into the run behind the first function that
+throws. A throw in a template is compiled in the closing batch, and the
+copy constructor comes behind the instances of that pass.
+
+What retail shows with these rules:
+
+- `DIBSection` (both editors): `~TBitmapBase`, `??_GTBitmapBase`,
+  `??_GTBitmap`, then `operator=`, `create`, `destroy`, `~TBitmap`,
+  `allocate`, `free`, `computePitch`, then `copy`. The seven behind the
+  deleting destructors are defined outside their classes (rule 3) and
+  `~TBitmapBase` in its class. `??_GTBitmapBase` leads `??_GTBitmap` when
+  `TBitmap()` is not in the first round: with a declared
+  `T16bppBitmapBase()` it is first referenced inside the batch. As in-class
+  bodies `allocate`, `free` and `computePitch` led the batch.
+- `Army` (h3ccmped): the copy constructors of `TReadFailure`,
+  `TRuntimeError` and `TWriteFailure` (0x401910, 0x401bb0, 0x401d20) close
+  the batch, so no ordinary function of the unit throws them: the bulk
+  `read` and `write` of the campaign editor's stream header are member
+  templates. The map editor's object has the two copy constructors in the
+  runs behind `operator>><short>` and `operator<< <short>` (0x402428,
+  0x402524), which its ordinary `read` and `write` give; with member
+  templates they close that batch too. So the two editors' stream headers
+  differ here and each editor's `Army.cpp` read its own (retail compiled the
+  campaign editor's copies of the shared sources in `CampaignEditor\`).
+  The tree compiles one `Army.cpp` against the map editor's header for both
+  images. With the campaign editor's directory ahead of `include/Editor` on
+  its INCLUDE and a plain `#include "RawStream.h"` the campaign editor's
+  object has retail's order (0 names out, 6/6 exact) and the map editor's is
+  unchanged, but the added directory alone moves RTTI groups in other
+  objects of the image (section lines at another place: `MainFrame` 40,
+  `CampaignEditor` 80, `Campaign` 24; their code order unchanged), so it is
+  not applied.
+- `Campaign`: `TRawIStream::read` (0x40d6c0) and `std::copy<char*>`
+  (0x40d700) stand behind `TRefCountingPtr`'s out-of-class members for
+  `TCampaign` and `TScenario` (0x40d420..0x40d620) and ahead of the cloners'
+  `setClone` (0x40d720). `read` is a member template, and the stream header
+  is read behind `Campaign.h`: the string reader, an ordinary inline
+  function, names both where it is read. With the header read first they
+  led the four out-of-class members. `CampaignDoc`'s `write` (0x4167b0)
+  follows `~TArray<unsigned, 4>` the same way.
+- `Campaign`, the head of the batch. Retail's first three rounds agree on
+  one class order: `auto_ptr<TCampaignScenarioMap>` (0x40afa0, the fold's
+  survivor), `TRefCountingPtr<TCampaign::_TImpl>` (0x40afc0), `bitset<5>`
+  (0x40afe0, 0x40b260, 0x40bc20), `auto_ptr<TScenarioPrologue>` (0x40b050),
+  `TRefCountingPtr<TScenario::_TImpl>` (0x40b090),
+  `vector<auto_ptr<TScenarioStartingBonus>>` (0x40b0b0, 0x40b300, 0x40bd00),
+  `_Tree<int, string>` (0x40b330), `bitset<156>` (0x40b630),
+  `_Tree<int, TCustomHero>` (0x40b100, 0x40b660), `vector<TScenario>`
+  (0x40b170, 0x40b850). By rule 1 that is the order the classes holding
+  them were read: `TCampaign`, `TScenarioCrossover`, `TScenario`, the
+  starting options, `TCampaignScenarioMap`, the map header, the source's own
+  classes. `Campaign.h` has the options and the scenario map first. A
+  scratch copy of `Campaign.cpp` with the header's classes in retail's order
+  has the five names concerned in place (29 -> 24 names out on that copy);
+  in the source file's own order (options, `TCampaign`, crossover,
+  `TScenario`, map) it has 27. Not applied: `TScenario::getPlayer`, an
+  in-class body, returns `TCampaignScenarioMap::TPlayerInfo` and needs the
+  map's class ahead of `TScenario`, which retail's order does not have.
+
 ## Inline bodies of a precompiled header (2026-12-07)
 
 Under `/Yu` an inline body of the precompiled header that a source function
