@@ -6777,57 +6777,58 @@ void TRmgZone::incrementObjectCount(TAdventureObjectType objectType)
 // guard fan's identical test. Keep the ordinary base call and the canonical
 // position-plus-direction operator recovered with the Mac-supported helpers
 // (#111); a field-wise step drops that helper.
-// Residual: both images keep the step cost in a fresh frame slot and the
-// direction in the dead object argument's slot, the reverse of this build;
-// the editor also spills the trigger row and keeps the object type in edi.
-// Game inline budget (trace, rmg without /YX): retail expands costs'
-// pop_back erase (calls the mutable int* std::copy, __h3cg std_copy$Int, and
-// _Destroy) but calls positions' erase. Both erase sites (cb 70) see the
-// depth-1 budget 1214 over the sites left: 19 at positions' pop_back (63),
-// 18 at costs' (67). Exactly one fewer depth-1 site after costs' pop_back
-// (positions 67, costs 71) or 1260..1329 left there reproduces retail: a
-// bare field for one bounds accessor gives 92.33 -> 96.44 with all calls
-// agreeing (not adopted: no evidence for that site). !positions.empty()
-// leaves 1256 (costs 69), byte-identical. Residual after it: the this/object
-// spills and the step-cost/direction slots.
-// Mac frame order is positions, costs, currentPosition, nextPosition, then
-// the step cost (0x98, 0x8c, 0x80, 0x74, 0x70): nextPosition is declared
-// ahead of the cost, which CodeWarrior reproduces with nextPosition declared
-// beside currentPosition and assigned in the loop. That form is
-// byte-identical in both Windows images and is not adopted without a
-// Windows reason. Mac compares the step cost with the cell's distance
-// unsigned (cmplw, 0x242960) and with costs[middle] signed (0x242998), as
-// both Windows images do; CodeWarrior promotes the 16-bit field and compares
+// The prototype is read through the object's getProperties(): retail loads
+// `this` between the object and its properties and takes both chain loads
+// through EAX (mov eax,[ebp+8]; mov ecx,[ebp-0x14]; mov eax,[eax+4];
+// mov eax,[eax] at game 0x540301), an inlined getter's result
+// (docs/vc6/regalloc.md, 3a-1). The direct m_properties read takes ECX for
+// the chain and loads `this` after it, and the map editor then keeps the
+// object type in the dead argument slot and zero in ESI where retail keeps
+// the type in EDI (editor 91.01 -> 98.91). A type_object::getPrototype()
+// holding both loads is byte-equal to the direct read in the game.
+// nextPosition is declared beside currentPosition and assigned in the loop:
+// Mac's frame order is positions, costs, currentPosition, nextPosition, then
+// the step cost (0x98, 0x8c, 0x80, 0x74, 0x70), which CodeWarrior gives
+// only for that declaration. The step cost is declared at function scope:
+// it then takes retail's own slot at the top of the frame (-0x10) in both
+// images. Mac compares the step cost with the cell's distance unsigned
+// (cmplw, 0x242960) and with costs[middle] signed (0x242998), as both
+// Windows images do; CodeWarrior promotes the 16-bit field and compares
 // signed, so one side is unsigned in the original by a spelling not found.
-// Release-evaluated checks (2026-12-05): retail's split needs this root at
-// cb 752 or more (ours 729) with no new site after costs' pop_back. A
-// pointer check costs 7 tuples: HOMM3_RELEASE_VERIFY(object != NULL) and
-// (prototype != NULL) give cb 743 and are byte-flat in both images, as is a
-// contains() check of the seed. Checks of object, object->m_properties and
-// prototype (cb 753) give every retail call (game 99.28 with the zone
-// helper below); they are not adopted, since the stack slots stay apart.
 // The zone's count goes through incrementObjectCount, the counterpart of
 // removeObject's decrementObjectCount: retail increments the zone's slot in
 // place (inc [ecx+4*edx+0x44]) where the written-out increment formed the
-// address first (lea, then inc [ecx]); game 92.33 -> 94.76, map editor flat.
-// Residual stack slots (game, with the checks): retail gives the step cost
-// its own slot at the top of the frame (-0x10, also in the map editor) and
-// keeps the direction in the dead object home (+8) and the table cursor in
-// position.m_z's (+0x14); here the step cost shares +8 with the pushed zero,
-// the direction takes +0x14 and the cursor the object copy's slot. Moving
-// the nextPosition or direction declarations (function, loop or
-// statement scope), ++/+=/post-increment spellings and an inline search
-// helper (frame 0x54) do not move them.
-// The step cost is declared at function scope: it then takes retail's own
-// slot at the top of the frame (-0x10) in both images (game 94.76 -> 94.96,
-// editor 90.72 -> 90.99). Every other local hoisted with it, and one cell
-// pointer for the seed, the popped cell and the neighbour, are byte-equal.
+// address first (lea, then inc [ecx]).
+// Inline budget (game; state oracle 2026-12-07, `homm3 vc6 states rmg --fn
+// 0x005402a0 --knob inline --cb-range 740:800:1`): retail expands costs'
+// pop_back erase (it calls the mutable int* std::copy and _Destroy) and
+// calls positions' erase. Real C2 makes that split at a root cost of
+// 752..786 and nowhere else (95.44 below, 94.95 above); the replay reported
+// no window. The body costs 763: 728 with field reads and a loop-scope
+// nextPosition, +9 for the declaration above, +2 for getProperties(), +12
+// for the trigger's x() and y() (the canonical trigger reads, as in
+// tryAddObject) and +12 for the position's getX() and getY() beside them.
+// Budget-pinned: that last +12. Without it the root is 751, one short; any
+// 1..35 tuples would do, and the accessors match this body's own neighbour
+// test. The map editor's copy keeps its calls over 740..800. Game 94.96 ->
+// 100.
+// Residual (map editor, 98.91): retail increments the zone's count as
+// mov edx,[slot]; lea ecx,[slot]; inc edx; mov [ecx],edx (0x4a557f) where
+// this build emits inc [slot] and a dead lea. The helper's body does not
+// move it: a postfix or written-out increment, a returned count (prefix or
+// postfix) and a reference local are all the same bytes.
+// Earlier probes (before the getter): release checks of object,
+// object->m_properties and prototype reach the budget too (cb 753, game
+// 99.28) and are not source; !positions.empty() is byte-identical; moving
+// the direction declaration, ++/+=/post-increment spellings and an inline
+// search helper (frame 0x54) do not move the stack slots; one cell pointer
+// for the seed, the popped cell and the neighbour is byte-equal.
 VA(0x005402A0, 0x32A)
 MAC_ADDRESS(0x24260c, 0x434) // anchor-vtable + generator/map layouts; retail-only
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
 {
     t_abstract_random_generator::addObject(object, position);
-    TObjectType* prototype = object->m_properties->m_prototype;
+    TObjectType* prototype = object->getProperties()->m_prototype;
     TAdventureObjectType objectType = prototype->getType();
     ++m_objectCountByType[objectType];
     int nextCost;
@@ -6836,8 +6837,9 @@ void type_random_map_generator::addObject(type_object* object, TRmgMapPosition p
         std::vector<TRmgMapPosition> positions;
         std::vector<int> costs;
         TRmgMapPosition currentPosition;
-        currentPosition.m_x = position.m_x - trigger.m_x;
-        currentPosition.m_y = position.m_y - trigger.m_y;
+        TRmgMapPosition nextPosition;
+        currentPosition.m_x = position.getX() - trigger.x();
+        currentPosition.m_y = position.getY() - trigger.y();
         currentPosition.m_z = position.m_z;
         TRmgMapItem* seed = m_map.getMapItem(currentPosition);
         int zoneIndex = seed->m_zoneState.m_zone;
@@ -6855,7 +6857,7 @@ void type_random_map_generator::addObject(type_object* object, TRmgMapPosition p
                 nextCost = cost + 2;
                 if (direction & 1)
                     ++nextCost;
-                TRmgMapPosition nextPosition = currentPosition + g_rmgDirections[direction];
+                nextPosition = currentPosition + g_rmgDirections[direction];
                 if (nextPosition.getX() < 0 || nextPosition.getX() >= m_map.getWidth()
                     || nextPosition.getY() < 0 || nextPosition.getY() >= m_map.getHeight())
                     continue;

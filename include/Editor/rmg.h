@@ -979,6 +979,12 @@ public:
     // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
     // addGuard) where an out-of-line body is called: a header inline.
     TRmgMapPosition getPosition() const { return m_position; }
+    // The property reference by value. addObject reads its prototype through
+    // it: retail takes the object, its properties and the prototype through
+    // one register there, an inlined getter's result (rmg.cpp has the
+    // evidence). Role-derived name; other property reads stay direct until
+    // measured.
+    TRmgObjectPropertiesRef* getProperties() const { return m_properties; }
     TRmgMapPosition getPlacedGroupPosition(const TRmgMapPosition& groupPosition) const;
 #if defined(HOMM3_RMG_HOTFIX)
     TRmgMapPosition getEntrance() const;
