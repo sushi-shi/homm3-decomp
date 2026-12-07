@@ -80,6 +80,7 @@ HINSTANCE g_victorInstance;
 // is this member's only other one, so its call lies behind the three. With
 // the detach test first the object listed it last, and no placement of
 // retail's four missing imports reproduced retail's table.
+OD_ADDRESS(0x00732520, 0x11b)
 BOOL WINAPI victorLibMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 {
     if (reason == DLL_PROCESS_ATTACH) {
@@ -195,6 +196,20 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
     return 0;
 }
 
+// repfiles98 0x415868: a global-memory DIB, never a DIB section.
+OD_ADDRESS(0x00732850, 0x21)
+int _export WINAPI allocDIB(imgdes* image, int iwidth, int ilength, int bppixel)
+{
+    return victorAllocateImage(image, iwidth, ilength, bppixel, 0);
+}
+
+// repfiles98 0x415884
+OD_ADDRESS(0x00732880, 0x16)
+void _export WINAPI copyimgdes(imgdes* srcimg, imgdes* desimg)
+{
+    memcpy(desimg, srcimg, sizeof(*desimg));
+}
+
 // The public release API validates the readable header range, releases
 // global-memory and optional DIB-section ownership, then clears imgdes.
 // This ordinary C reconstruction retains the two GlobalHandle calls. The
@@ -222,6 +237,58 @@ void _export WINAPI freeimage(imgdes* image)
     }
 }
 
+// repfiles98 0x415900
+OD_ADDRESS(0x00732910, 0x22)
+void _export WINAPI imageareatorect(imgdes* image, RECT* rect)
+{
+    rect->left = image->stx;
+    rect->top = image->sty;
+    rect->right = image->endx;
+    rect->bottom = image->endy;
+}
+
+// repfiles98 0x415924
+OD_ADDRESS(0x00732940, 0x22)
+void _export WINAPI recttoimagearea(RECT* rect, imgdes* image)
+{
+    image->stx = rect->left;
+    image->sty = rect->top;
+    image->endx = rect->right;
+    image->endy = rect->bottom;
+}
+
+// repfiles98 0x415948
+OD_ADDRESS(0x00732970, 0x23)
+void _export WINAPI setimagearea(imgdes* image, unsigned int stx, unsigned int sty,
+                            unsigned int endx, unsigned int endy)
+{
+    image->stx = stx;
+    image->sty = sty;
+    image->endx = endx;
+    image->endy = endy;
+}
+
+// repfiles98 0x41596c: describes a packed DIB in an image descriptor.
+OD_ADDRESS(0x007329a0, 0x8c)
+int _export WINAPI setupimgdes(BITMAPINFOHEADER* dib, imgdes* image)
+{
+    int colors;
+    zeroimgdes(image);
+    image->bmh = dib;
+    if (dib->biBitCount == victorFourBitColor)
+        return victorUnsupportedBitDepth;
+    if (dib->biCompression)
+        return -12;
+    colors = calc_DIBcolors_(dib);
+    image->palette = (RGBQUAD*)(dib + 1);
+    image->ibuff = (unsigned char*)(dib + 1) + colors * sizeof(RGBQUAD);
+    image->colors = colors;
+    image->endx = dib->biWidth - 1;
+    image->endy = dib->biHeight - 1;
+    image->buffwidth = ((dib->biBitCount * dib->biWidth + 31) >> 3) & ~3;
+    return 0;
+}
+
 // The view functions have no retail body (dropped by /OPT:REF, like the
 // initializer). They stand between freeimage and the palette upload, as in
 // repfiles98 (0x415a08..0x415db5); the period DLLs keep them in this module
@@ -229,6 +296,7 @@ void _export WINAPI freeimage(imgdes* image)
 // repfiles98 0x415a08: draws the image from (x, y) at (left, top) of the
 // window's client area, through its DDB when it has one, after realizing
 // its palette.
+OD_ADDRESS(0x00732a60, 0x1df)
 static int victorDrawImage(HWND window, HDC dc, HPALETTE* palette, int x, int y,
                            imgdes* image, int left, int top)
 {
@@ -333,6 +401,7 @@ int _export WINAPI viewimage(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int y
 // repfiles98 0x415cc8: viewimage with a client offset; a true-colour image
 // on an 8-bit display, or a palette image of more than 16 colours on a
 // 16-colour one, is reduced first.
+OD_ADDRESS(0x00732c40, 0x2da)
 int _export WINAPI viewimageex(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int ypos,
                           imgdes* image, int scrx, int scry, int colRedMode)
 {
@@ -374,6 +443,13 @@ int _export WINAPI viewimageex(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int
     if (isReduced)
         freeimage(&reduced);
     return status;
+}
+
+// repfiles98 0x415834
+OD_ADDRESS(0x00732f20, 0x12)
+void _export WINAPI zeroimgdes(imgdes* image)
+{
+    memset(image, 0, sizeof(*image));
 }
 
 // loadpcx calls this after filling an indexed palette. The optional DIB
@@ -498,6 +574,46 @@ void __cdecl set_rows_cols_(imgdes* srcimg, imgdes* desimg,
         *rows = secondHeight;
 }
 
+
+// repfiles98 0x4159e0: colour-table entries a bitmap header describes.
+OD_ADDRESS(0x00733240, 0x1e)
+int calc_DIBcolors_(const BITMAPINFOHEADER* bmHdr)
+{
+    if (bmHdr->biClrUsed)
+        return bmHdr->biClrUsed;
+    if (bmHdr->biBitCount == victorTrueColor)
+        return 0;
+    return 1 << bmHdr->biBitCount;
+}
+
+// The library's version as major (high byte) and minor (low byte), from
+// the module's version resource (the /Od game's 0x733260; VICDEFS.H
+// declares it).
+OD_ADDRESS(0x00733260, 0x9f)
+WORD _export WINAPI Victorversion(void)
+{
+    char path[256];
+    DWORD handle;
+    UINT length;
+    VS_FIXEDFILEINFO* info;
+    WORD version = 0;
+    DWORD size;
+    void* data;
+    GetModuleFileNameA(g_victorInstance, path, sizeof(path));
+    size = GetFileVersionInfoSizeA(path, &handle);
+    if (size) {
+        data = malloc(size);
+        if (data) {
+            if (GetFileVersionInfoA(path, handle, size, data)
+                && VerQueryValueA(data, "\\", (void**)&info, &length))
+                version = (WORD)(((info->dwFileVersionMS >> 16) & 0xff) << 8
+                                 | (info->dwFileVersionMS & 0xff));
+            free(data);
+        }
+    }
+    return version;
+}
+
 // Victor's module cleanups are reached only through g_victorModuleCleanups,
 // which nothing in the linked image reads. The first entry is this member's
 // own cleanup, with nothing to release; the eight lock cleanups are defined
@@ -505,6 +621,7 @@ void __cdecl set_rows_cols_(imgdes* srcimg, imgdes* desimg,
 VA(0x00603b10, 0x1)  // g_victorModuleCleanups[0]; external Victor library
 VA_AT(h3maped, 0x004fc350, 0x1)
 VA_AT(h3ccmped, 0x004630b0, 0x1)
+OD_ADDRESS(0x00733300, 0x1)
 void __cdecl victorReleaseNothing(void)
 {
 }
@@ -520,86 +637,4 @@ void __cdecl victorReleaseNothing(void)
 // (docs/vc6/victor-library.md, "Period copies of the library"). Internal
 // names are ours.
 
-// repfiles98 0x4159e0: colour-table entries a bitmap header describes.
-OD_ADDRESS(0x00733240, 0x1e)
-int calc_DIBcolors_(const BITMAPINFOHEADER* bmHdr)
-{
-    if (bmHdr->biClrUsed)
-        return bmHdr->biClrUsed;
-    if (bmHdr->biBitCount == victorTrueColor)
-        return 0;
-    return 1 << bmHdr->biBitCount;
-}
-
-// repfiles98 0x415834
-OD_ADDRESS(0x00732f20, 0x12)
-void _export WINAPI zeroimgdes(imgdes* image)
-{
-    memset(image, 0, sizeof(*image));
-}
-
-// repfiles98 0x415868: a global-memory DIB, never a DIB section.
-OD_ADDRESS(0x00732850, 0x21)
-int _export WINAPI allocDIB(imgdes* image, int iwidth, int ilength, int bppixel)
-{
-    return victorAllocateImage(image, iwidth, ilength, bppixel, 0);
-}
-
-// repfiles98 0x415884
-OD_ADDRESS(0x00732880, 0x16)
-void _export WINAPI copyimgdes(imgdes* srcimg, imgdes* desimg)
-{
-    memcpy(desimg, srcimg, sizeof(*desimg));
-}
-
-// repfiles98 0x415900
-OD_ADDRESS(0x00732910, 0x22)
-void _export WINAPI imageareatorect(imgdes* image, RECT* rect)
-{
-    rect->left = image->stx;
-    rect->top = image->sty;
-    rect->right = image->endx;
-    rect->bottom = image->endy;
-}
-
-// repfiles98 0x415924
-OD_ADDRESS(0x00732940, 0x22)
-void _export WINAPI recttoimagearea(RECT* rect, imgdes* image)
-{
-    image->stx = rect->left;
-    image->sty = rect->top;
-    image->endx = rect->right;
-    image->endy = rect->bottom;
-}
-
-// repfiles98 0x415948
-OD_ADDRESS(0x00732970, 0x23)
-void _export WINAPI setimagearea(imgdes* image, unsigned int stx, unsigned int sty,
-                            unsigned int endx, unsigned int endy)
-{
-    image->stx = stx;
-    image->sty = sty;
-    image->endx = endx;
-    image->endy = endy;
-}
-
-// repfiles98 0x41596c: describes a packed DIB in an image descriptor.
-int _export WINAPI setupimgdes(BITMAPINFOHEADER* dib, imgdes* image)
-{
-    int colors;
-    zeroimgdes(image);
-    image->bmh = dib;
-    if (dib->biBitCount == victorFourBitColor)
-        return victorUnsupportedBitDepth;
-    if (dib->biCompression)
-        return -12;
-    colors = calc_DIBcolors_(dib);
-    image->palette = (RGBQUAD*)(dib + 1);
-    image->ibuff = (unsigned char*)(dib + 1) + colors * sizeof(RGBQUAD);
-    image->colors = colors;
-    image->endx = dib->biWidth - 1;
-    image->endy = dib->biHeight - 1;
-    image->buffwidth = ((dib->biBitCount * dib->biWidth + 31) >> 3) & ~3;
-    return 0;
-}
 
