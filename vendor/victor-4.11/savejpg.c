@@ -1742,23 +1742,47 @@ OD_ADDRESS(0x00739480, 0x84)
 static void victorJpegStoreRgb(imgdes* image, unsigned char* pixels,
                                unsigned int columns, unsigned int rows)
 {
-    unsigned int stride = image->buffwidth;
-    int width = g_victorJpegFrame.m_mcuWidth;
+    unsigned char* source;
+    unsigned int stride;
+    int mcu;
     unsigned int channel;
-    for (channel = 0; channel < 3; ++channel) {
-        unsigned char* destination = pixels + channel;
-        unsigned char* source = g_victorJpegFrame.m_planes[2 - channel];
-        int row;
-        for (row = rows; --row >= 0;) {
-            unsigned char* to = destination;
-            unsigned char* from = source;
-            int column;
-            for (column = columns; --column >= 0;) {
-                *to = *from++;
-                to += 3;
-            }
-            destination -= stride;
-            source += width;
+    unsigned char* destination;
+    stride = image->buffwidth;
+    mcu = g_victorJpegFrame.m_mcuWidth;
+    for (channel = 0; channel < 3; channel++) {
+        destination = pixels + channel;
+        source = g_victorJpegFrame.m_planes[2 - channel];
+        __asm {
+            push edi
+            push esi
+            cld
+            mov ebx, source
+            mov edi, destination
+            mov eax, stride
+            mov edx, rows
+        nextRow:
+            dec edx
+            jl done
+            push edi
+            mov esi, ebx
+            mov ecx, columns
+        nextColumn:
+            dec ecx
+            jl rowDone
+            movsb
+            inc edi
+            inc edi
+            jmp nextColumn
+        rowDone:
+            pop edi
+            sub edi, eax
+            add ebx, mcu
+            jmp nextRow
+        }
+    done:
+        __asm {
+            pop esi
+            pop edi
         }
     }
 }
