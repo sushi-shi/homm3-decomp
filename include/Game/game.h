@@ -1844,6 +1844,7 @@ bool initImmMouse(void* instance, void* hwnd);  // 0x4b6890
 void immMouseWindowMoved();
 bool playImmEffect(const char* effectName, int count);  // 0x4b69f0
 
+void debugTrace(const char* format, ...);  // game.cpp; no retail body
 bool InitializeRandomTavernText();
 void ComputeUALoc(int whichPlayer);                   // 0x4baed0
 

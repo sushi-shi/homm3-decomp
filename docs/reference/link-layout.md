@@ -659,7 +659,22 @@ with its `SOURCE.txt`); nothing of them was executed.
   `t_initializer` already calls it. Their inline `t_enclosure::start` and
   `stop`, emitted behind the holder's `start` and `stop` there, are
   restored as well (both holder bodies stay exact).
-- **KERNEL32, pass 1 (#1).** Still one name, of an object from `dxplay`
+- **KERNEL32, pass 1 (#1): a candidate restored (lane OU, 2026-12-07).**
+  The unoptimized Chinese SoD 3.1 game (`versions/sod-chs-2000`,
+  `homm3 odbuild`) opens game.cpp with a variadic trace, 0x538e10:
+  `vsprintf` into a 4 KB buffer, then `OutputDebugStringA` of it and of
+  `"\n"`. Its callers there (SaveGame, LoadGame, TransmitSaveGame,
+  ReceiveSaveGame, the combat AI's moves and shots, GoBerserk,
+  soundManager::Close) pass format strings Complete does not contain, so
+  the calls are compiled out of the release build; a body defined
+  unconditionally is still emitted, dropped by `/OPT:REF`, and leaves
+  game.obj naming `OutputDebugStringA`, which retail's table lacks: one
+  KERNEL32 name from an object between `dxplay` and `mousemgr`. It is
+  restored as `debugTrace` (no retail body; its `/Od` compile equals
+  0x538e10). The build's other KERNEL32 extras are not candidates:
+  `GetTickCount` (font) and `GetFileSize` (0x5863b0, an "Init Font Error"
+  loader) are the localizer's Chinese font code, the rest debug-CRT names.
+  Earlier narrowing, kept for the record: Still one name, of an object from `dxplay`
   (behind `GlobalAlloc`) to `mousemgr`. Narrowed, not found:
   - It is not a name retail's table holds (a kept import named there would
     stand in the first run of the hint/name records).

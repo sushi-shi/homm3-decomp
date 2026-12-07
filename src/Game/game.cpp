@@ -14,6 +14,7 @@
 #include <fcntl.h>
 #include <math.h>
 #include <memory>
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -184,6 +185,30 @@ const unsigned char g_whirlpoolTriggerYOffset = 1;
 const int g_gameDifficultyEasy = 0;
 const int g_gameDifficultyExpert = 3;
 const int g_gameDifficultyImpossible = 4;
+
+// The debugger trace: formats into a 4 KB buffer and hands it, then a line
+// break, to OutputDebugString. No retail body: its callers' trace lines are
+// compiled out of the release build (their format strings are absent), so
+// nothing calls it and `/OPT:REF` drops it, while game.obj still names
+// OutputDebugStringA, the KERNEL32 import retail's table drops between
+// dxplay and mousemgr (docs/reference/link-layout.md, "KERNEL32, pass 1").
+// The unoptimized Simplified Chinese SoD 3.1 game (versions/sod-chs-2000,
+// a debug link that keeps every body) has it at 0x538e10 as game.cpp's
+// first function, called by SaveGame, LoadGame, TransmitSaveGame and
+// ReceiveSaveGame ("Loading game: [%s]", "Received block #%d size=%d"),
+// the combat AI ("%s moving to hex %d"), GoBerserk and
+// soundManager::Close ("Waiting %d msec for threads to close...").
+// The name is ours.
+void debugTrace(const char* format, ...)
+{
+    va_list args;
+    char buffer[4096];
+    va_start(args, format);
+    vsprintf(buffer, format, args);
+    va_end(args);
+    OutputDebugString(buffer);
+    OutputDebugString("\n");
+}
 
 VA(0x004b8410, 0x33)
 DC_ADDRESS(0x0a2af8, 0x62)
