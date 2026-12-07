@@ -231,6 +231,13 @@ unsigned int TBitmap<TPixel, TPaletteIndex>::computePitch(unsigned int width) co
 template <class TPaletteIndex>
 class T16bppBitmapBase : public TBitmap<unsigned short, TPaletteIndex> {
 public:
+    // Declared, as TBitmap's: with the compiler's own constructor here
+    // ??_GTBitmap leads ??_GTBitmapBase in DIBSection's closing batch; both
+    // editors have them the other way round (h3maped 0x40d396, 0x40d3b3;
+    // h3ccmped 0x41d490, 0x41d4b0). Any earlier instance of
+    // TBitmapBase<unsigned short> would do the same; none is known.
+    T16bppBitmapBase() {}
+
     static int redBits() { return 5; }
     static int redShift() { return 10; }
     static int greenBits() { return 5; }
