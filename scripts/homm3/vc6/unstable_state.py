@@ -288,6 +288,8 @@ def score_object(unit: str, obj: Path) -> dict[str, float]:
     base, paired, _ = normalize.canonicalize_pair(
         sweep._first_pass(unit, Path(obj).read_bytes()), target, unit,
         normalize._retail_symbol_rvas(), image_base=normalize.retail_image_base())
+    # A fresh worktree has no state directory until its first scored probe.
+    STATE_ROOT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=STATE_ROOT) as directory:
         directory = Path(directory)
         (directory / "base.obj").write_bytes(base)

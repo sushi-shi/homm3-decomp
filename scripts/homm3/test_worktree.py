@@ -272,6 +272,60 @@ class StageImagesTests(unittest.TestCase):
         self.assertFalse(any("WARNING" in line for line in lines))
 
 
+    def test_seed_image_state_copies_delinked_editor_images_only(self):
+        mapped = self.seed / "build/h3maped"
+        (mapped / "objdiff/target").mkdir(parents=True)
+        (mapped / "objdiff/target/GameMap.c.obj").write_bytes(b"t")
+        (mapped / "gen").mkdir()
+        (mapped / "gen/symbol_names.csv").write_text("names")
+        (mapped / "gen/msvc-include").mkdir()
+        (mapped / "gen/msvc-include/x.h").write_text("generated per tree")
+        (mapped / "objdiff/normalized/base").mkdir(parents=True)
+        (mapped / "objdiff/normalized/base/GameMap.obj").write_bytes(b"n")
+        # h3ccmped was never delinked in the seed: nothing to copy.
+        (self.seed / "build/h3ccmped/gen").mkdir(parents=True)
+        self.assertEqual(worktree.seed_image_state(self.seed, self.tree), {"h3maped": 3})
+        tree = self.tree / "build/h3maped"
+        self.assertEqual((tree / "gen/symbol_names.csv").read_text(), "names")
+        self.assertTrue((tree / "objdiff/target/GameMap.c.obj").is_file())
+        self.assertTrue((tree / "objdiff/normalized/base/GameMap.obj").is_file())
+        self.assertFalse((tree / "gen/msvc-include").exists())
+        self.assertFalse((self.tree / "build/h3ccmped").exists())
+        # A differently pinned editor is left to the tree's own build.
+        (self.tree / "config/project.toml").write_text(
+            _IMAGE_PINS.replace('path = "build/orig/h3maped.exe"\nsize = 1',
+                                'path = "build/orig/h3maped.exe"\nsize = 2'))
+        self.assertEqual(worktree.seed_image_state(self.seed, self.tree), {})
+
+
+class EnvironmentTests(unittest.TestCase):
+    """Child processes of `worktree new` run against the new tree, not the caller's."""
+
+    def test_checkout_bound_variables_move_to_the_new_tree(self):
+        origin, tree = Path("/work/seed"), Path("/work/lane")
+        with patch.dict("os.environ", {
+                "HOMM3_DIR": str(origin),
+                "WINEPREFIX": str(origin / "build/wineprefix"),
+                "HOMM3_TOOLCHAIN": str(origin / "build/homm3-toolchain-vc6-sp3"),
+                "MSVC_DIR": str(origin / "build/homm3-toolchain-vc6-sp3/msvc"),
+                "HOMM3_OBJDIFF_WRAPPED": str(origin),
+                "PATH": f"{origin}/build/objdiff-shim:/usr/bin",
+                "PYTHONPATH": ""}, clear=False):
+            env = worktree._environment(tree)
+        self.assertEqual(env["HOMM3_DIR"], str(tree))
+        self.assertEqual(env["WINEPREFIX"], str(tree / "build/wineprefix"))
+        self.assertEqual(env["HOMM3_TOOLCHAIN"], str(tree / "build/homm3-toolchain-vc6-sp3"))
+        self.assertEqual(env["MSVC_DIR"], str(tree / "build/homm3-toolchain-vc6-sp3/msvc"))
+        self.assertEqual(env["HOMM3_OBJDIFF_WRAPPED"], str(tree))
+        self.assertEqual(env["PATH"], f"{tree}/build/objdiff-shim:/usr/bin")
+
+    def test_a_wineprefix_outside_any_checkout_is_still_the_trees_own(self):
+        tree = Path("/work/lane")
+        with patch.dict("os.environ", {"HOMM3_DIR": "/work/seed",
+                                       "WINEPREFIX": "/elsewhere/prefix"}, clear=False):
+            env = worktree._environment(tree)
+        self.assertEqual(env["WINEPREFIX"], str(tree / "build/wineprefix"))
+
 class LinkerRuntimeTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory(prefix="homm3 runtime ")
