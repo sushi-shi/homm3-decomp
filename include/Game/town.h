@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "armygrp.h"
+#include "heroid.h"
 
 struct TownExtra;  // canonical definition in Game.h
 
@@ -647,14 +648,14 @@ public:
     void Deallocate();
     // Dreamcast types heroId THeroID; Complete retains its independently
     // modeled int heroId.
-    void PlaceInMap(int hero_id, long player_id, bool reset_flags);
+    void PlaceInMap(THeroID hero_id, long player_id, bool reset_flags);
     static void initialize_hordes();
     static bool InitializeBuildingCostsTables();
     const char* GetTypeName() const;
     TTerrainType GetNativeTerrain() const;
     // The garrisoned hero steps out onto the town tile (0x5be390).
     void remove_garrison_hero();
-    static int UpgradedDwellingID(int id);
+    static type_building_id UpgradedDwellingID(type_building_id id);
 
 protected:
     // Retail .data

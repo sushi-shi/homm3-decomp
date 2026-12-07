@@ -3821,7 +3821,7 @@ void combatManager::LootDeadHero(int side,
             continue;
         if (!winningHero->GiveArtifact(artifact, 1, false))
             return;
-        dead->remove_artifact(slot);
+        dead->remove_artifact(TArtifactSlot(slot));
         looted_artifacts.push_back(artifact);
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {

@@ -9,6 +9,7 @@
 #include "text.h"
 #include "remote.h"
 #include "terrain_type.h"
+#include "town.h"
 
 struct type_point;
 
@@ -584,7 +585,7 @@ public:
     virtual ~TBuyBuildWindow();
     void SetRolloverText(int codeY);
     void SetRightClickText(int codeY);
-    void set_prerequisite_text(const town* current_town, int building);
+    void set_prerequisite_text(const town* current_town, type_building_id building);
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d6810
 };
 

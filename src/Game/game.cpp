@@ -6760,7 +6760,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
         for (int i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
             if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
                     == armyType
-                && this_town->HasBuilding(town::UpgradedDwellingID(i), true)) {
+                && this_town->HasBuilding(town::UpgradedDwellingID(type_building_id(i)), true)) {
                 UpgradeToType = upgradedCreatureType(armyType);
                 break;
             }

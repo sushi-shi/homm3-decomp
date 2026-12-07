@@ -1190,7 +1190,7 @@ void hero::initialize_hero(const HeroExtra* setup)
     if (setup->bCustomArtifacts) {
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
             if (equipped[i].type != eArtifactNone)
-                remove_artifact(i);
+                remove_artifact(TArtifactSlot(i));
         }
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
             if (setup->artifacts[i].type != eArtifactNone)
@@ -1419,7 +1419,7 @@ void hero::DestroySiegeWeaponArtifact(int creature_type)
     // Nineteen equipped slots, one more than the DC build's eighteen.
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         if (equipped[slot].type == artifact) {
-            remove_artifact(slot);
+            remove_artifact(TArtifactSlot(slot));
             return;
         }
     }
@@ -2723,7 +2723,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                     0, -1, 0);
             } else if (gpCurPlayer->IsLocalHuman()) {
                 holding_artifact = old_artifact;
-                g_currentHero->remove_artifact(slot);
+                g_currentHero->remove_artifact(TArtifactSlot(slot));
                 g_currentHero->UpdateStats();
                 heroWin->update_all_slots();
                 heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
@@ -2748,7 +2748,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             gpMouseManager->SetPointer(0,
                                        mouseManager::DEFAULT_SET);
         } else {
-            g_currentHero->remove_artifact(slot);
+            g_currentHero->remove_artifact(TArtifactSlot(slot));
             g_currentHero->equip_artifact(
                 holding_artifact, slot);
             if (gpGame->getGameVersion() >= 2)
@@ -2839,7 +2839,7 @@ bool hero::assembleCombinationArtifact(int combination, long slot)
         g_combinationArtifacts[combination].m_components;
     if (slot != -1) {
         components[get_artifact(TArtifactSlot(slot)).type] = false;
-        remove_artifact(slot);
+        remove_artifact(TArtifactSlot(slot));
     }
 
     int i = kNumArtifactSlots + 1;
@@ -2851,7 +2851,7 @@ bool hero::assembleCombinationArtifact(int combination, long slot)
         if (!components[artifactId])
             continue;
         components[get_artifact(TArtifactSlot(i)).type] = false;
-        remove_artifact(i);
+        remove_artifact(TArtifactSlot(i));
     }
 
     return equip_artifact(
@@ -2866,7 +2866,7 @@ void hero::disassembleCombinationArtifact(long slot)
 {
     int combination =
         akArtifactTraits[equipped[slot].type].m_comboType;
-    remove_artifact(slot);
+    remove_artifact(TArtifactSlot(slot));
 
     const std::bitset<kNumArtifacts>& components =
         g_combinationArtifacts[combination].m_components;
@@ -4732,7 +4732,7 @@ void hero::TransferArtifacts(hero* src)
             continue;
         if (!add_to_backpack(artifact, -1))
             return;
-        src->remove_artifact(slot);
+        src->remove_artifact(TArtifactSlot(slot));
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         artifact = src->backpack[index];
@@ -4912,7 +4912,7 @@ bool hero::canReplaceArtifactInSlot(long artifact, long slot)
         return canEquipArtifactInEmptySlot(artifact, slot);
 
     type_artifact displaced = current;
-    remove_artifact(slot);
+    remove_artifact(TArtifactSlot(slot));
     bool accepted;
     try {
         accepted = canEquipArtifactInEmptySlot(artifact, slot);
@@ -5004,7 +5004,7 @@ VA(0x004e2bd0, 0x174)
 DC_ADDRESS(0x0d3ad0, 0xa2)
 MAC_ADDRESS(0x103854, 0x200)  // anchor-bracket
 DC_LOC(4919, 19)
-void hero::remove_artifact(long slot)
+void hero::remove_artifact(TArtifactSlot slot)
 {
     type_artifact artifact = equipped[slot];
     if (artifact.type == eArtifactNone)
@@ -5081,7 +5081,7 @@ bool hero::remove_artifact(TArtifact artifact)
     }
     for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         if (equipped[slot].type == artifact) {
-            remove_artifact(slot);
+            remove_artifact(TArtifactSlot(slot));
             return true;
         }
     }
@@ -6467,7 +6467,7 @@ void hero::reset_artifacts()
         if (artifact.type != eArtifactNone
             && artifact.type != eArtifactSpellbook
             && artifact.type != eArtifactCatapult) {
-            remove_artifact(slot);
+            remove_artifact(TArtifactSlot(slot));
         }
     }
     for (slot = HERO_BACKPACK_CAPACITY - 1; slot >= 0; --slot) {

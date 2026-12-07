@@ -1897,7 +1897,7 @@ void town::hire(hero* new_hero, long player_id)
 {
     playerData* player = &gpGame->player[player_id];
     int recruitSlot;
-    int heroId = new_hero->id;
+    THeroID heroId = new_hero->id;
     for (recruitSlot = 0; recruitSlot < 2; recruitSlot++) {
         if (player->recruits[recruitSlot] == heroId)
             break;
@@ -1914,7 +1914,7 @@ VA(0x005c13b0, 0x83)
 DC_ADDRESS(0x168b54, 0x4c)
 MAC_ADDRESS(0x1b6f1c, 0x88)
 DC_LOC(2343, 5)
-void town::PlaceInMap(int hero_id, long player_id, bool reset_flags)
+void town::PlaceInMap(THeroID hero_id, long player_id, bool reset_flags)
 {
     hero* newHero = gpGame->GetHero(hero_id);
     newHero->PlaceInMap(player_id, get_location(), reset_flags);
@@ -1965,13 +1965,13 @@ VA(0x005c14a0, 0x19)
 DC_ADDRESS(0x168c20, 0x1c)
 MAC_ADDRESS(0x1b7064, 0x28)
 DC_LOC(2397, 9)
-int town::UpgradedDwellingID(int id)
+type_building_id town::UpgradedDwellingID(type_building_id id)
 {
     if (id == HORDE_ID)
         return HORDE_UPG_ID;
     if (id == HORDE_2_ID)
         return HORDE_2_UPG_ID;
-    return id + TOWN_DWELLING_COUNT;
+    return type_building_id(id + TOWN_DWELLING_COUNT);
 }
 
 // static and inlined at all three of its call

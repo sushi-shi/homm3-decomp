@@ -3719,7 +3719,7 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                     gpCurPlayer->resources[g_wantedSelection] +=
                         g_priceRatio * g_selectedUnits;
                     if (g_offeredSelection < kNumArtifactSlots)
-                        g_sellingHero->remove_artifact(g_offeredSelection);
+                        g_sellingHero->remove_artifact(TArtifactSlot(g_offeredSelection));
                     else
                         g_sellingHero->remove_backpack_artifact(
                             ((g_tradeBackpackScroll & 0xff) + g_offeredSelection - kNumArtifactSlots)

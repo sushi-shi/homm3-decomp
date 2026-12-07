@@ -5450,7 +5450,7 @@ static long remove_negative_artifacts(hero* our_hero)
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = our_hero->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone) {
-            our_hero->remove_artifact(slot);
+            our_hero->remove_artifact(TArtifactSlot(slot));
             long value = get_full_value(our_hero);
             if (value <= bestValue) {
                 our_hero->equip_artifact(artifact, slot);
@@ -5547,7 +5547,7 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
             newSourceValue = *source_value;
 
         if (old_artifact.type != eArtifactNone) {
-            our_hero->remove_artifact(slot);
+            our_hero->remove_artifact(TArtifactSlot(slot));
             if (source_hero &&
                 source_hero->canReplaceArtifactInSlot(old_artifact.type,
                                              source_slot)) {
@@ -5557,14 +5557,14 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
                     value = newSourceValue - *source_value;
                     is_swap = true;
                 }
-                source_hero->remove_artifact(source_slot);
+                source_hero->remove_artifact(TArtifactSlot(source_slot));
             }
         }
 
         our_hero->equip_artifact(artifact, slot);
         long newValue = get_full_value(our_hero);
         value += newValue - base_value;
-        our_hero->remove_artifact(slot);
+        our_hero->remove_artifact(TArtifactSlot(slot));
         if (old_artifact.type != eArtifactNone)
             our_hero->equip_artifact(old_artifact, slot);
 
@@ -5584,7 +5584,7 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
 
     old_artifact = our_hero->get_artifact(TArtifactSlot(bestSlot));
     if (old_artifact.type != eArtifactNone) {
-        our_hero->remove_artifact(bestSlot);
+        our_hero->remove_artifact(TArtifactSlot(bestSlot));
         if (best_is_swap) {
             source_hero->equip_artifact(old_artifact, source_slot);
             *source_value = best_source_value;
@@ -5610,7 +5610,7 @@ void AI_swap_artifacts(hero* source, hero* dest)
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = source->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone) {
-            source->remove_artifact(slot);
+            source->remove_artifact(TArtifactSlot(slot));
             long new_source_value = get_full_value(source);
             if (add_artifact(dest, artifact, dest_value, source, slot,
                              &new_source_value,

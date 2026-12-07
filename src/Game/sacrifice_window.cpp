@@ -126,7 +126,7 @@ bool type_doll_slot_widget::handle_click(
 {
     if (down_click) {
         static_cast<type_sacrifice_window*>(parentWindow)->artifact_click(
-            m_slot, right_click);
+            TArtifactSlot(m_slot), right_click);
         return true;
     }
     return false;
@@ -758,10 +758,9 @@ VA(0x00562840, 0x166)
 DC_ADDRESS(0x125b3c, 0xf6)
 MAC_ADDRESS(0x159248, 0x144)
 DC_LOC(841, 19)
-void type_sacrifice_window::update_slot(long slot)
+void type_sacrifice_window::update_slot(TArtifactSlot slot)
 {
-    type_artifact artifact =
-        current_hero->get_artifact(static_cast<TArtifactSlot>(slot));
+    type_artifact artifact = current_hero->get_artifact(slot);
 
     if (holding_artifact.type != eArtifactNone
         && current_hero->canReplaceArtifactInSlot(
@@ -791,7 +790,7 @@ void type_sacrifice_window::update_all_slots()
 {
     long slotCount = gpGame->getGameVersion() >= 2 ? 19 : 18;
     for (long slot = 0; slot < slotCount; ++slot)
-        update_slot(slot);
+        update_slot(TArtifactSlot(slot));
 }
 
 VA(0x00562a20, 0x24e)
@@ -978,9 +977,9 @@ DC_ADDRESS(0x1261e4, 0x70)
 MAC_ADDRESS(0x159bb0, 0xc4)
 DC_LOC(1036, 12)
 void type_sacrifice_window::pick_up_artifact(
-    type_artifact artifact, long slot, bool new_artifact)
+    type_artifact artifact, TArtifactSlot slot, bool new_artifact)
 {
-    holding_artifact.set(artifact, TArtifactSlot(slot), current_hero);
+    holding_artifact.set(artifact, slot, current_hero);
     if (new_artifact) {
         total_experience += holding_artifact.value;
         update_experience();
@@ -1019,9 +1018,9 @@ DC_ADDRESS(0x1262e4, 0x13a)
 MAC_ADDRESS(0x159d18, 0x1d4)
 DC_LOC(1071, 50)
 void type_sacrifice_window::artifact_click(
-    long slot, bool right_click)
+    TArtifactSlot slot, bool right_click)
 {
-    type_artifact old_artifact = current_hero->get_artifact(TArtifactSlot(slot));
+    type_artifact old_artifact = current_hero->get_artifact(slot);
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type == eArtifactNone)
@@ -1105,7 +1104,8 @@ void type_sacrifice_window::backpack_click(
             } else {
                 current_hero->remove_backpack_artifact(slot);
                 update_backpack();
-                pick_up_artifact(old_artifact, SACRIFICE_BACKPACK_SOURCE_SLOT, true);
+                pick_up_artifact(old_artifact,
+                                 TArtifactSlot(SACRIFICE_BACKPACK_SOURCE_SLOT), true);
             }
         }
     } else if (!right_click) {
@@ -1156,7 +1156,7 @@ void type_sacrifice_window::offering_click(
                 artifact_offerings[slot].type = eArtifactNone;
                 update_artifact_offering(slot);
                 pick_up_artifact(
-                    old_artifact, old_artifact.source, false);
+                    old_artifact, TArtifactSlot(old_artifact.source), false);
             }
         }
     } else if (!right_click) {
@@ -1164,7 +1164,7 @@ void type_sacrifice_window::offering_click(
         update_artifact_offering(slot);
         put_down_artifact(false);
         if (old_artifact.type != eArtifactNone)
-            pick_up_artifact(old_artifact, old_artifact.source, false);
+            pick_up_artifact(old_artifact, TArtifactSlot(old_artifact.source), false);
     }
 }
 
@@ -1324,8 +1324,8 @@ int type_sacrifice_window::all_artifacts(message& msg)
             if (artifact.type != eArtifactNone) {
                 if (!window->add_artifact(artifact, TArtifactSlot(slot)))
                     break;
-                window->current_hero->remove_artifact(slot);
-                window->update_slot(slot);
+                window->current_hero->remove_artifact(TArtifactSlot(slot));
+                window->update_slot(TArtifactSlot(slot));
             }
         }
         window->empty_backpack();

@@ -829,16 +829,11 @@ public:
     void rotate_backpack_right();
     void ApplyBattleWinTemps();
     void ApplyBattleLossTemps();
-    // 0x004e2bd0 - unequips ONE equipped slot, by slot INDEX. The
-    // Dreamcast spells the parameter `TArtifactSlot`, but on that build
-    // TArtifactSlot is an ENUM of the wearable positions
-    // (eArtifactSlotHead 0 .. eArtifactSlotSpellbook 17,
-    // kNumArtifactSlots 18) - NOT the 8-byte slot record this header
-    // already binds that name to. Retail's caller pushes a bare loop
-    // counter, so the index spelling is what compiles; the DC enum is
-    // recorded here rather than modelled, because retail scans NINETEEN
-    // slots, one more than the DC roster's eighteen.
-    void remove_artifact(long slot);
+    // 0x004e2bd0 - unequips ONE equipped slot. Dreamcast and HD Android
+    // both type the parameter TArtifactSlot (the overload beside the
+    // TArtifact one); Complete's nineteenth position passes through it as
+    // an ordinal, as artifact.h describes.
+    void remove_artifact(TArtifactSlot slot);
     // 0x004e2a00 - equips an artifact record into an ordinal slot;
     // negative slot selects the first legal position.
     bool equip_artifact(const type_artifact& artifact, long slot);

@@ -131,7 +131,7 @@ public:
     // 0x563150. Bodies still deferred.
     virtual ~type_sacrifice_window();
 
-    void artifact_click(long slot, bool right_click);
+    void artifact_click(TArtifactSlot slot, bool right_click);
     void backpack_click(long slot, bool right_click);
     void creature_click(long slot, bool right_click,
                         unsigned char left_pane);
@@ -155,7 +155,7 @@ private:
     void empty_backpack();
     static int empty_backpack(message& msg);
     long get_max_amount(long slot) const;
-    void pick_up_artifact(type_artifact artifact, long slot,
+    void pick_up_artifact(type_artifact artifact, TArtifactSlot slot,
                           bool new_artifact);
     void put_down_artifact(bool change_experience);
     void return_artifact(const type_artifact_offering& artifact);
@@ -167,7 +167,7 @@ private:
     void update_all_slots();
     void update_artifact_offering(long slot);
     void update_creature_offering(type_creature_offering& creature);
-    void update_slot(long slot);
+    void update_slot(TArtifactSlot slot);
     static int all_artifacts(message& msg);
     static int all_creatures(message& msg);
     static void creature_slider_change(int state, heroWindow* parent_window);

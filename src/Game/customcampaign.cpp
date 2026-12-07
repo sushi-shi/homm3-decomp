@@ -1378,7 +1378,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone) {
                 savedArtifacts[slot] = artifact;
-                currentHero->remove_artifact(slot);
+                currentHero->remove_artifact(TArtifactSlot(slot));
             }
         }
 
@@ -1396,7 +1396,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
             type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone)
-                currentHero->remove_artifact(slot);
+                currentHero->remove_artifact(TArtifactSlot(slot));
         }
 
         for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
@@ -1479,7 +1479,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
             type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone)
-                currentHero->remove_artifact(slot);
+                currentHero->remove_artifact(TArtifactSlot(slot));
         }
         for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
             type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
@@ -1501,7 +1501,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 && m_crossoverArtifacts[artifact.type]) {
                 type_artifact displaced = currentHero->get_artifact(TArtifactSlot(slot));
                 if (displaced.type != eArtifactNone)
-                    currentHero->remove_artifact(slot);
+                    currentHero->remove_artifact(TArtifactSlot(slot));
                 currentHero->equip_artifact(artifact, slot);
             }
         }
