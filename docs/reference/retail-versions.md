@@ -1,0 +1,530 @@
+# Heroes III Windows builds: catalogue and clues
+
+Lane OX, 2026-12-07. Every Windows release of Heroes of Might and Magic III
+that could be identified, in chronological order, with the binaries each one
+contains, who linked them, and whether we have them. Retail GOG Complete 4.0
+stays the only byte target; everything here is evidence.
+
+Nothing was executed. Images were read through HTTP range requests (ISO
+9660 and raw MODE1/MODE2 2352-byte images) or streamed once through
+archive.org's archive view; InstallShield 5/6/7 cabinets were unpacked by a
+reader written for this lane (`iscab.py`), GOG installers by innoextract.
+Every binary kept is in `/home/sheep/src/homm3-orig/versions/<name>/`
+with a `SOURCE.txt` (item, file, URL, date, SHA-256), next to the earlier
+editor set in `/home/sheep/src/homm3-orig/editors/`. Scripts:
+`/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OX/` (`ia.py`
+archive access, `pull.py` image/cabinet extraction, `pe2.py` PE survey,
+`table.py`, `fncmp.py` + `disc2.py` function matching against Complete,
+`summ.py`); raw comparison output in `cmp/*.json`.
+
+## Headlines
+
+1. **No PDB, MAP, DBG or CodeView record exists in any Windows build found.**
+   Every PE has an empty debug directory, no COFF symbol table, and no
+   `.pdb`/`.map`/`.dbg` file is on any disc or in any cabinet listing
+   (checked for all images: US, German, Italian, Russian, Taiwanese, Polish,
+   Czech, French, EU, demo, Chronicles).
+2. **Symbols do exist outside Windows: the HD Edition Android port.**
+   `libhomm3.so` (Ubisoft/DotEmu 2015, ARM, an RoE-era copy of the original
+   source) keeps its dynamic symbol table: 7,187 defined symbols, 5,494
+   functions with full C++ signatures, 765 of them weak (inline functions and
+   template bodies emitted out of line, i.e. header-inline helpers with their
+   original names and parameter types), plus globals (`gpAdvManager`,
+   `gTownNames`, ...). 2,495 function names coincide with our game bindings.
+   Secured in `versions/hd-android-1.1.6/`. The iOS 1.2.0 binary is stripped
+   (13 symbols).
+3. **The localization kits were real source drops, and most localized
+   executables are recompiles.** Build paths in the binaries (anonymous
+   namespace names, `__FILE__` of `Remote.cpp`/`WINGRAPH.CPP`) identify ten
+   different source trees besides 3DO's `C:\Dev\Heroes 3*`:
+   Buka `D:\Users\const\MyProjects\HeroesIII` (1999), Italy
+   `F:\H3 Sources\Source\Source new`, Germany `D:\heroes3\main`, Taiwan
+   `D:\H3\DEVSRC`, the French-speaking localizer `G:\3DO\...` (German and
+   French SoD 3.1 kits, the German RoE 1.3 and French AB 2.1 patch trees, the
+   French AB editors' "Lockit Addon"), Buka 2000 `C:\hero3.prj\Source_Code`,
+   China `D:\Source_Code`, CD Projekt `J:\wawka\heroes\SourceCode`
+   (2002 and 2004) and Buka 2003 `E:\Users\igorl\VSS\HMM\HMM3\Source`.
+4. **Three compiler generations and two optimisation settings are covered.**
+   VC6 RTM (8168) builds of the whole game (Buka SoD 2000, all RoE builds),
+   SP3 (8447, Complete's own), SP5 (8966: CD Projekt 2002, Buka 2003) and SP6
+   (9782: CD Projekt 2004). The RoE demo and all four 1999 localizer RoE
+   builds (Buka, Italian, German, Taiwanese) were compiled **without frame
+   pointers** (about 5% of functions open with `push ebp; mov ebp,esp`
+   against 76-78% in every 3DO retail build and in Complete), so their
+   projects used plain `/O2` where 3DO's used `/Oy-`.
+5. **Unprotected copies exist for nearly every SafeDisc release.** US SoD
+   3.0, AB 2.0, German RoE 1.2, German SoD 3.1 and the EU Complete disc ship
+   SafeDisc 1 loaders whose `.icd` has encrypted `.text`/`.data` (entropy
+   8.0; `.rdata` and `.rsrc` are clear). The same or equivalent code is
+   available unprotected: the AB 2.0 link as an unwrapped copy on the US
+   disc (`crack/h3blade.exe`), Complete's link three times (Czech
+   Collector's, US Platinum, GOG), and the SoD-era source as French SoD 3.1,
+   French AB 2.1 and German RoE 1.3, all built with Complete's own SP3
+   toolchain.
+6. **3DO's AB 2.2 game, linked two minutes after Complete from the same
+   tree, is on the Hungarian AB disc** (`v/ab-2.2-hu/H3Blade.exe`,
+   2000-09-08 00:54:11, unprotected). Of 5,428 functions paired with
+   Complete, 5,112 are identical with addresses masked; the call-list
+   differences are all AB-product `#ifdef`s (no force feedback, fewer
+   cheats).
+7. **No build keeps out of line a helper that Complete inlines.**
+   Every build compiled with Complete's SP3 (and the RTM Buka SoD) keeps
+   Complete's helper boundaries exactly; the SP5/SP6 rebuilds inline *more*
+   (`advManager::UpdateScreen` into `DoAdvCommand`, `map::insert` into
+   `ResourceManager::GetSprite`). In the campaign editor
+   `TScenario::_TImpl::setMap` is byte-identical in every SP3 build back to
+   AB 2.0 (1999-08) and differs in one `jb`/`jl` in the RTM builds: its
+   source and register assignment are settled, and the RTM Buka SoD copy
+   (0x408d50) is a second exact target. Different anonymous-namespace
+   compile seconds give eight more ground-truth layout samples for the
+   `.bss`/emission-order model (details below).
+8. **None of the three dropped link items of link-layout.md appears in any
+   build.** The French SoD's extra IFC21 imports come from the IFC 2.1
+   headers; the extra `GetFileAttributesA` in SoD-product builds is the
+   gamecontext install check, present in 3DO's own SoD 3.1 and absent from
+   AB 2.2, so Complete's source removed it.
+
+## Chronological catalogue
+
+Dates are the PE TimeDateStamps (UTC) of the binaries, not street dates.
+"Link" says who produced the code: **3DO** (New World Computing's own
+link), **recompile** (a different compile and link of the source by a
+localizer or publisher), **same link** (3DO's bytes, possibly patched or
+SafeDisc-wrapped). Status: **have** (path under `homm3-orig/`),
+**available** (archive.org item, not fetched), **not found**.
+`v/` = `/home/sheep/src/homm3-orig/versions/`, `e/` = `.../editors/`.
+
+| date | release | publisher / language | binaries (FileVersion, TimeDateStamp) | link | status |
+|---|---|---|---|---|---|
+| 1999-02-17 | RoE 1.0 | 3DO, US English | HEROES3.EXE 1.0 (02-17 00:38, `C:\h3src\Game`); h3maped 1.00 (02-16) | 3DO, VC6 RTM, `/Oy-` | have `v/roe-1.0-us`, `e/roe-1.0` (item `Heroes_III_New_World_Computing_1999`; also `homm3cc`) |
+| 1999-03-06 | RoE demo ("MSDemo") | 3DO, English | h3demo.exe 1.0 (03-06, `f:\H3SRC\MSDemo`) | 3DO, RTM, **no frame pointers** | have `v/roe-demo-1999` (items `h3demo`, `HeroesOfMightAndMagicIiiTheRestorationOfErathia`, same installer) |
+| 1999-03-17 | RoE "1.001" | Buka, Russian | HEROES3.EXE 1.001 (03-17, `D:\Users\const\MyProjects\HeroesIII\Game`); h3maped 1.001 | recompile, RTM, no frame pointers | have `v/roe-ru-buka-1999`, `e/ru-buka-roe-1999` (item `heroes-3_202207`) |
+| 1999-03-24 | RoE 1.1 | 3DO, US English | HEROES3.EXE 1.1 (03-24, `E:\heroes3\Game`); h3maped 1.10 (03-18) | 3DO, RTM, `/Oy-` | have `v/roe-1.1-us`, `e/roe-1.1` (item `homm3cc`). Same bytes: Spanish CloneCD (`heroesofmightandmagiciiispanishclonecdbyblad`), editor on Millennium Edition disc 3 and the Polish 2007 RoE disc |
+| 1999-04-16 | RoE 1.1 | Italian | HEROES3.EXE 1.1 (04-16, `F:\H3 Sources\Source\Source new\Game`); h3maped 1.10 (04-15) | recompile, RTM, no frame pointers | have `v/roe-it-1999`, `e/roe-it-1999` (item `HeroesOfMightAndMagicIII`) |
+| 1999-05-06 | RoE 1.1 | German | Heroes3.exe 1.1 (05-06, `D:\heroes3\main\Game`); h3maped 1.10 (`D:\heroes3\test\Editor`) | recompile, RTM, no frame pointers | have `v/roe-de-1999`, `e/de-roe-1999` (item `h3_german`, `roe/Heroes3.bin`) |
+| 1999 | RoE | CD Projekt, Polish (first edition) | unknown | probably recompile | not found (the 2007 Polish RoE disc carries a 2002 rebuild) |
+| 1999 (patches) | RoE 1.2, 1.3, 1.4 | 3DO, US | game 1.2-1.4 only as RTPatch deltas (`h310to14.exe` ... `h313to14.exe`); h3maped 1.20 (1999-09-17) reconstructed earlier under Wine | 3DO | patches have `e/_downloads/patches` (item `h310to14`); game exes **not reconstructed** (needs running RTPatch) |
+| 1999-09-01 | AB 2.0 | 3DO, US/EU English (German disc identical) | h3blade.exe SafeDisc loader + H3BLADE.icd 2.0 (09-01 23:00, encrypted); third-party unwrapped `crack/h3blade.exe` (same link, `C:\heroes3_expansion`, `.newimps` section); h3bmaped 2.00, h3camped 2.00 (09-02, `C:\Dev\Heroes 3 Exp 1`); unblade.dll | 3DO, RTM+SP3 (141 C++ objects 8447) | have `v/ab-2.0-us`, `e/ab-2.0` (item `heroes-3-armageddons-blade`; `h3_german` `ab/H3_BLADE.bin`) |
+| 1999-09-30 | RoE 1.1 | Traditional Chinese (Taiwan) | HEROES3.EXE 1.1 (09-30, `D:\H3\DEVSRC\Game`); h3maped 1.10 (10-08, `D:\H3\DEVSRC\Editor`) | recompile, RTM, no frame pointers | have `v/roe-cht-1999` (item `Heroes3_CHT_3DO`) |
+| 1999-12-21 | RoE 1.2 update | German | Heroes3.exe SafeDisc loader + Heroes3.icd 1.2 (12-21, encrypted, RTM) | localizer link | have `v/roe-de-1.2-patch` (encrypted) |
+| 2000-01-13 | AB 2.0 editors | French | h3bmaped 2.00, h3camped 2.00 (`G:\3DO\AddOn\Lockit Addon\Source`) | recompile (RTM for nearly all C++ objects) | have `v/gog-french-28740` |
+| 2000-02-25 | AB 2.1 (editor) | 3DO, US | h3bmaped 2.10; game 2.1/2.2 only as RTPatch (`ab20to22.exe`, `ab21to22.exe`) | 3DO | editor have `e/ab-2.1`; game **not reconstructed** |
+| 2000-03-09 | SoD 3.0 | 3DO, US | Heroes3.exe SafeDisc loader + HEROES3.ICD 3.0 (03-09 21:39, encrypted); h3maped/h3ccmped 3.00 (02-29, `C:\Dev\Heroes 3 Exp 2`) | 3DO, SP3 | have `v/sod-3.0-us`, `e/sod-3.0` (item `homm3cc`) |
+| 2000-05-04 | SoD 3.1 | Buka, Russian | Heroes3.exe 3.1 (05-04, `C:\hero3.prj\Source_Code\Game`, unprotected); h3ccmped (04-26), h3maped (05-03) | recompile, **all objects RTM 8168** | have `v/sod-ru-buka-2000`, `e/ru-buka-sod-2000` (item `ho-mm-3-so-d`; editors also on `drs-0034`) |
+| 2000-06-16 | SoD 3.1 | German | Heroes3.exe SafeDisc loader + Heroes3.icd 3.1 (06-16, encrypted); h3maped/h3ccmped 3.00 (06-14, `G:\3DO\kitH3addon\Source Code Allemand`) | localizer link, SP3 | have `v/sod-de-3.1-2000` (game encrypted), `e/de-sod-2000` |
+| 2000-06-27 | SoD 3.1 | French | Heroes3.exe 3.1 (06-27, `G:\3DO\kitH3addon\Source Code Francais\Game`, unprotected, IFC 2.1); h3ccmped/h3maped 3.00 (06-22) | localizer link, **SP3 like Complete** | have `v/gog-french-28740` (item `heroes-of-might-and-magic-iii-gog_202404`) |
+| 2000-07-08 | SoD/Complete map editor | Chinese (Simplified) | h3cmaped.exe 3.00 (`D:\Source_Code`) | recompile, RTM | have `e/zh-2000`; the Chinese game exe **not found** (item `HoMM_3_Complete_zh` is an HD-mod repack) |
+| 2000-08-01 | AB 2.1 | French | H3Blade.exe 2.1 (08-01, `...\Patch Francais H3 AB\H3x1-v21_source_code\game`, unprotected) | localizer link, SP3 | have `v/gog-french-28740` |
+| 2000-08-17 | RoE 1.3 update | German | Heroes3.exe 1.3 (08-17, `...\patch1_3h3 Allemand\Heroes3-v13_source_code\game`, unprotected); RoE product built from the SoD-era source | localizer link, SP3 | have `v/roe-de-1.3-patch` (on `h3_german` `sod/H3_Shadow.bin`, `Patches/`) |
+| 2000-09-08 | Complete 4.0 | 3DO, English | HEROES3.EXE 4.0 (09-08 00:52:05, `C:\Dev\Heroes 3 Exp 2\Game`); h3maped/h3ccmped 3.00 (09-05) | 3DO, SP3 (**the target**) | pinned `build/orig`; EU disc = SafeDisc loader + ICD of the same link `v/complete-eu-2000` (item `heroes-3-2`); US Platinum Edition disc 3 = unprotected same link, 467 bytes differ `v/complete-us-platinum`; Czech Collector's = same link, 648 bytes differ `v/complete-cz-collectors`; GOG 28740 EN = pinned |
+| 2000-09-08 | AB 2.2 | 3DO; found on the Hungarian AB disc | H3Blade.exe 2.2 (09-08 **00:54:11**, `C:\Dev\Heroes 3 Exp 2\Game`, unprotected); editors = AB 2.0/2.1 bytes; unblade.dll | **3DO, SP3, linked two minutes after Complete's HEROES3.EXE from the same tree**: the AB-product link of Complete's source state | have `v/ab-2.2-hu` (item `ibmpccompatiblehungary.redump`) |
+| 2000-2001 | Heroes Chronicles (8 chapters) | 3DO, US/German/Russian | per chapter: SafeDisc loader (2000-07-07) + ICD (encrypted); Final Chapters (2001-05-07) SafeDisc 2 wrapped, C++ objects stamped 8799 | 3DO | German chapters examined, not stored (`h3_german` `chr-*`), Russian (`h3-chronicles`) = Elements ICD; US items available (`heroes-chronicles-*-us-2000-win-1.0`, `20230606_20230606_0828`) |
+| 2002-06-16 | SoD 3.2 (CD Projekt rebuild) | Polish | Heroes3.exe 3.2 (06-16); h3maped/h3ccmped 3.00 (06-15) | recompile, SP5 (8966) | have `v/pl-cdp-2002-sod`, `e/pl-cdp-2002` (item `h3_SOD`) |
+| 2002-08-26 | RoE and AB products, 3.2 (CD Projekt) | Polish | Heroes3.exe 3.2 RoE product (08-26 14:18); h3blade.exe 3.2 AB product (08-26 12:55) | recompile, SP5 | have `v/pl-cdp-2002-roe` (item `heroes-3_202407`), `v/pl-cdp-2004-zlota/h3blade.exe` |
+| 2003-04-16 | Complete 4.0 «Полное собрание» | Buka, Russian | Heroes3.exe 4.0 (04-16, `E:\Users\igorl\VSS\HMM\HMM3\Source\Game`); editors (04-03) | recompile, SP5 | have `v/buka-2003`, `e/buka-2003` (item `homm-antologiya-platinum-buka`; also `geroi-mexa-i-magii-novogodnee`); GOG Russian = same link, 8 bytes differ `v/gog-russian-28740` |
+| 2004-06-28 | Złota Edycja | CD Projekt, Polish | Heroes3.exe 3.2 (06-28, `J:\WAWKA\heroes\SourceCode\Game`) | recompile, **SP6 (9782)** | have `v/pl-cdp-2004-zlota` (Złota and Saga redumps, `heroes3-pl-retro-portable`); GOG Polish = same link, 9 bytes differ `v/gog-polish-28740` |
+| 2004 | Complete Collector's Edition | Ubisoft, Europe | HEROES3.COLLECTORS (same link as GOG, per coordinator) | same link | available (`heroes-of-might-and-magic-iii-complete-collectors-edition-europe`, 7z) |
+| 2008 | GOG Complete 4.0 (28740; later 77075) | GOG, EN/FR/PL/RU | EN = pinned; FR = French SoD 3.1 + AB 2.1 + editors; PL = CDP 2004; RU = Buka 2003 | as listed | have; 77075 installers available (`3.-heroes-of-might-and-magic-3-complete`), not checked |
+| 2011 | Complete Collector's Edition | Czech | HEROES3.EXE = Complete link, patched | same link | have `v/complete-cz-collectors` (item `hmam3-collectors-cz`); Score 259 DVD (2015) is pure UDF, not read |
+| 2015 | HD Edition | Ubisoft/DotEmu | Windows (Steam) | port | **not found** on archive.org |
+| 2015 | HD Edition Android 1.1.6 | Ubisoft/DotEmu | libhomm3.so with dynamic symbols | port of an RoE-era source | have `v/hd-android-1.1.6` (item `homm-3-hdandroid`) |
+| 2015 | HD Edition iOS 1.2.0 | Ubisoft/DotEmu | armv7 Mach-O, stripped (cryptid 0) | port | have `v/hd-ios-1.2.0` |
+| - | AB and SoD demos | - | no evidence they existed for Windows; the only Windows demo is the RoE one (a Mac "Complete demo" exists, item `heroes_3_complete_demo`) | | not found |
+| - | Korean, Japanese releases | - | no item found | | not found |
+
+## Toolchains
+
+Rich headers record a count of objects per (tool, build). VC6's compiler
+stamps objects with the C2 back-end build:
+
+| build | meaning | seen in |
+|---|---|---|
+| 8168 | VC6 RTM | every 1999 RoE game build and the RoE 1.0/1.1 editors (the 1.2 editor is SP3); 26 C++ + 178 C objects (libraries, CRT) in all 3DO SoD-era links; **all 171 C++ objects** of Buka SoD 2000 and of its/China's editors; the French AB editors |
+| 8447 | VC6 SP3 (SP4 kept this back end) | 3DO AB 2.0 onwards (141-145 game C++ objects), Complete, French/German localizer links, German RoE 1.3, Hungarian AB 2.2 |
+| 8966 | VC6 SP5 | CD Projekt 2002 (game 145, editors 54/181), Buka 2003 |
+| 8047, 8569 | library stamps of the SP5-era installations | CD Projekt and Buka 2003: CRT objects 8047; Buka 2003 editors' MFC objects 8569 (CD Projekt's 8168) |
+| 9782 | VC6 SP6 (C2 12.00.9782) | CD Projekt 2004 (157 C++ + 158 C objects, i.e. the CRT too) |
+| 8797/8799 | a later VC6 build (C2 8799, C 8797) | Heroes Chronicles: Final Chapters 2001 (SafeDisc 2) |
+
+Linkers: all game and editor links are LINK 6.00; the SafeDisc loaders are
+5.00/5.10. The resource compiler stamp separates two installations: Cvtres
+1720 in every 1999 RoE link and in the Buka and Chinese 2000 recompiles,
+1735 in 3DO's links from AB 2.0 on and in the French/German/Polish/Buka-2003
+SoD-era links.
+
+"%EBP frames" in the next table counts direct-call targets that open with
+`55 8B EC`. Every 3DO retail game link and every SoD-era recompile is at
+76-78%. The demo and all 1999 localizer game builds are at 5%: they omit
+frame pointers (`/O2` alone implies `/Oy`), while 3DO's retail projects add
+`/Oy-`. The editors are at 23-38% in every build (MFC-heavy, same setting
+throughout).
+
+## Binary survey
+
+All binaries kept, plus the pinned targets. Sizes in bytes; sha256 is the
+first 16 hex digits (full hashes are in each `SOURCE.txt`). "call targets"
+is the number of distinct direct-call destinations, a rough count of
+out-of-line functions. "RTTI" counts `.?AV`/`.?AU` type descriptors.
+
+| file | size | sha256 | TimeDateStamp (UTC) | linker | FileVersion | C/C++ objects by build | %EBP frames | call targets | RTTI | protection | debug dir | build path in strings |
+|---|---:|---|---|---|---|---|---:|---:|---:|---|---|---|
+| editors/ab-2.0/h3bmaped.exe | 2043904 | `1266a7a400697d22` | 1999-09-02 17:40:32 | 6.00 | 2.00 | C8168x204 C8447x1 CPP8168x25 CPP8447x266 | 37.6 | 3163 | 541 | none | none | C:\Dev\Heroes 3 Exp 1\Editor |
+| editors/ab-2.0/h3camped.exe | 1150976 | `0f3fa9ce1c26259c` | 1999-09-02 18:15:51 | 6.00 | 2.00 | C8168x197 C8447x1 CPP8168x26 CPP8447x150 | 23.1 | 1641 | 233 | none | none | C:\Dev\Heroes 3 Exp 1\CampaignEditor |
+| editors/ab-2.1/h3bmaped.exe | 2043904 | `647feae7041cafd6` | 2000-02-25 21:25:40 | 6.00 | 2.10 | C8168x204 C8447x1 CPP8168x25 CPP8447x266 | 37.7 | 3163 | 541 | none | none | C:\Dev\Heroes 3 Exp 1\Editor |
+| editors/buka-2003/h3ccmped.exe | 1220608 | `62c61af2f61f4a91` | 2003-04-03 16:36:58 | 6.00 | 3.00 | C8047x187 C8168x13 C8447x1 CPP8047x24 CPP8569x100 CPP8966x54 | 23.2 | 1752 | 240 | none | none | E:\Users\igorl\VSS\HMM\HMM3\Source\CampaignEditor; E:\Users\igorl\VSS\HMM\HMM3\Source\ResourceManager |
+| editors/buka-2003/h3maped.exe | 2134016 | `28b3634a38eac794` | 2003-04-03 16:37:30 | 6.00 | 3.00 | C8047x189 C8168x14 C8447x1 CPP8047x25 CPP8569x104 CPP8966x181 | 37.0 | 3339 | 566 | none | none | E:\Users\igorl\VSS\HMM\HMM3\Source\MapEditor; E:\Users\igorl\VSS\HMM\HMM3\Source\ResourceManager |
+| editors/de-roe-1999/h3maped.exe | 1466368 | `4010c449596991da` | 1999-05-06 14:49:42 | 6.00 | 1.10 | C8168x203 CPP8168x260 | 34.4 | 2590 | 458 | none | none | D:\heroes3\test\Editor\Editor |
+| editors/de-sod-2000/h3ccmped.exe | 1212416 | `2b98b435e46c96bb` | 2000-06-14 23:10:55 | 6.00 | 3.00 | C8168x200 C8447x1 CPP8168x24 CPP8447x154 | 22.8 | 1734 | 240 | none | none | G:\3DO\kitH3addon\Source Code Allemand\CampaignEditor; G:\3DO\kitH3addon\Source Code Allemand\ResourceManager |
+| editors/de-sod-2000/h3maped.exe | 2138112 | `371f1bc1b5b95d16` | 2000-06-14 23:27:56 | 6.00 | 3.00 | C8168x203 C8447x1 CPP8168x25 CPP8447x285 | 37.1 | 3340 | 566 | none | none | G:\3DO\kitH3addon\Source Code Allemand\Editor; G:\3DO\kitH3addon\Source Code Allemand\ResourceManager |
+| editors/pl-cdp-2002/h3ccmped.exe | 1216512 | `1b83e7fb53ac5f71` | 2002-06-15 20:34:32 | 6.00 | 3.00 | C8047x187 C8168x13 C8447x1 CPP8047x24 CPP8168x100 CPP8966x54 | 23.0 | 1753 | 240 | none | none | J:\wawka\heroes\SourceCode\CampaignEditor; J:\wawka\heroes\SourceCode\ResourceManager |
+| editors/pl-cdp-2002/h3maped.exe | 2138112 | `7fc931aef550d00a` | 2002-06-15 20:33:06 | 6.00 | 3.00 | C8047x189 C8168x14 C8447x1 CPP8047x25 CPP8168x104 CPP8966x181 | 36.9 | 3341 | 566 | none | none | J:\wawka\heroes\SourceCode\Editor; J:\wawka\heroes\SourceCode\ResourceManager |
+| editors/roe-1.0/h3maped.exe | 1462272 | `e17a2b99397aeb42` | 1999-02-16 20:07:25 | 6.00 | 1.00 | C8168x203 CPP8168x260 | 34.4 | 2591 | 458 | none | none | C:\Dev\Heroes 3\Editor |
+| editors/roe-1.1/h3maped.exe | 1462272 | `b6d3cc6e3d317357` | 1999-03-18 22:07:31 | 6.00 | 1.10 | C8168x203 CPP8168x260 | 34.4 | 2591 | 458 | none | none | C:\Dev\Heroes 3\Editor |
+| editors/roe-1.2/h3maped.exe | 1449984 | `a9e20d3343747f63` | 1999-09-17 00:53:11 | 6.00 | 1.20 | C8168x202 C8447x1 CPP8168x24 CPP8447x236 | 34.1 | 2587 | 458 | none | none | C:\Dev\Heroes 3\Editor |
+| editors/roe-it-1999/h3maped.exe | 1466368 | `a381e48967a3b005` | 1999-04-15 13:59:45 | 6.00 | 1.10 | C8168x202 CPP8168x260 | 34.4 | 2596 | 458 | none | none | F:\H3 Sources\Source\Editor\Editor |
+| editors/ru-buka-roe-1999/h3maped.exe | 1454080 | `7ac6bed43a374153` | 1999-03-17 17:21:12 | 6.00 | 1.001 | C8168x203 CPP8168x260 | 34.1 | 2580 | 458 | none | none | D:\Users\const\MyProjects\HeroesIII\Editor\Editor |
+| editors/ru-buka-sod-2000/h3ccmped.exe | 1212416 | `97c552f69febdf02` | 2000-04-26 07:32:44 | 6.00 | 3.00 | C8168x201 CPP8168x178 | 22.8 | 1730 | 240 | none | none | C:\hero3.prj\Source_Code\CampaignEditor; C:\hero3.prj\Source_Code\ResourceManager |
+| editors/ru-buka-sod-2000/h3maped.exe | 2138112 | `97af7bc729b239e3` | 2000-05-03 12:56:21 | 6.00 | 3.00 | C8168x204 CPP8168x310 | 37.1 | 3340 | 566 | none | none | C:\hero3.prj\Source_Code\Editor; C:\hero3.prj\Source_Code\ResourceManager |
+| editors/sod-3.0/h3ccmped.exe | 1212416 | `9feb05b415b543b9` | 2000-02-29 19:35:07 | 6.00 | 3.00 | C8168x200 C8447x1 CPP8168x24 CPP8447x154 | 22.8 | 1735 | 240 | none | none | C:\Dev\Heroes 3 Exp 2\CampaignEditor; C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager |
+| editors/sod-3.0/h3maped.exe | 2138112 | `6f19e2e14598af1e` | 2000-02-29 19:34:25 | 6.00 | 3.00 | C8168x203 C8447x1 CPP8168x25 CPP8447x285 | 37.1 | 3343 | 566 | none | none | C:\Dev\Heroes 3 Exp 2\Editor; C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager |
+| editors/zh-2000/h3cmaped.exe | 2134016 | `d4346b2bf0b8d348` | 2000-07-08 07:46:45 | 6.00 | 3.00 | C8168x204 CPP8168x310 | 37.1 | 3338 | 566 | none | none | D:\Source_Code\Editor; D:\Source_Code\ResourceManager |
+| versions/ab-2.0-us/crack__h3blade.exe | 2629632 | `092721ea4c700915` | 1999-09-01 23:00:03 | 6.00 | 2.0 | C8168x178 CPP8168x26 CPP8447x141 | 76.8 | 4029 | 64 | none | none | C:\heroes3_expansion |
+| versions/ab-2.0-us/h3blade.exe | 280349 | `006ab5ccb0907fa2` | 1999-08-07 13:27:12 | 5.00 | 2.0 | - | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 7.997 | none | - |
+| versions/ab-2.0-us/H3BLADE.icd | 2621485 | `efe8709633edffc8` | 1999-09-01 23:00:03 | 6.00 | 2.0 | C8168x178 CPP8168x26 CPP8447x141 | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 7.996 | none | - |
+| versions/ab-2.2-hu/H3Blade.exe | 2719744 | `7aafb12141370036` | 2000-09-08 00:54:11 | 6.00 | 2.2 | C8168x178 CPP8168x26 CPP8447x144 | 78.1 | 4126 | 65 | none | none | C:\Dev\Heroes 3 Exp 2\Game |
+| versions/buka-2003/Heroes3.exe | 2744320 | `2b777dcf02706adf` | 2003-04-16 13:53:51 | 6.00 | 4.0 | C8047x164 C8168x14 CPP8047x26 CPP8966x145 | 77.8 | 4165 | 66 | none | none | E:\Users\igorl\VSS\HMM\HMM3\Source\Game |
+| versions/complete-cz-collectors/HEROES3.EXE | 2732032 | `056f326232f78162` | 2000-09-08 00:52:05 | 6.00 | 4.0 | C8168x178 CPP8168x26 CPP8447x145 | 78.2 | 4149 | 66 | none | none | C:\Dev\Heroes 3 Exp 2\Game |
+| versions/complete-eu-2000/HEROES3.EXE | 344927 | `c27ca97d4f099678` | 2000-07-07 16:20:48 | 5.10 | 4.0 |  | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 7.997 | none | - |
+| versions/complete-eu-2000/HEROES3.ICD | 2732077 | `4ed855204e01bc90` | 2000-09-08 00:52:05 | 6.00 | 4.0 | C8168x178 CPP8168x26 CPP8447x145 | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 8.0 | none | - |
+| versions/complete-us-platinum/HEROES3.EXE | 2732032 | `0da1c7772567f2ad` | 2000-09-08 00:52:05 | 6.00 | 4.0 | C8168x178 CPP8168x26 CPP8447x145 | 78.2 | 4149 | 66 | none | none | C:\Dev\Heroes 3 Exp 2\Game |
+| versions/gog-french-28740/H3Blade.exe | 2719744 | `b99a2d560b4c2d62` | 2000-08-01 14:19:53 | 6.00 | 2.1 | C8168x178 CPP8168x26 CPP8447x144 | 78.1 | 4132 | 65 | none | none | G:\3DO\3DO Patches H3 + AB\Patch Francais H3 AB\H3x1-v21_source_code\game |
+| versions/gog-french-28740/h3bmaped.exe | 2060288 | `6d9dae4d4a4cfd1a` | 2000-01-13 20:59:41 | 6.00 | 2.00 | C8168x205 CPP8168x277 CPP8447x14 | 37.8 | 3170 | 541 | none | none | G:\3DO\AddOn\Lockit Addon\Source\Editor |
+| versions/gog-french-28740/h3camped.exe | 1163264 | `1baecb43ef918657` | 2000-01-13 20:49:02 | 6.00 | 2.00 | C8168x198 CPP8168x162 CPP8447x14 | 23.5 | 1650 | 233 | none | none | G:\3DO\AddOn\Lockit Addon\Source\CampaignEditor |
+| versions/gog-french-28740/h3ccmped.exe | 1208320 | `d7ed883a238702c0` | 2000-06-22 15:24:19 | 6.00 | 3.00 | C8168x200 C8447x1 CPP8168x24 CPP8447x154 | 22.8 | 1734 | 240 | none | none | G:\3DO\kitH3addon\Source Code Francais\CampaignEditor; G:\3DO\kitH3addon\Source Code Francais\ResourceManager |
+| versions/gog-french-28740/h3maped.exe | 2138112 | `1d59716235334f80` | 2000-06-22 15:26:04 | 6.00 | 3.00 | C8168x203 C8447x1 CPP8168x25 CPP8447x285 | 37.1 | 3341 | 566 | none | none | G:\3DO\kitH3addon\Source Code Allemand\Editor; G:\3DO\kitH3addon\Source Code Francais\ResourceManager |
+| versions/gog-french-28740/Heroes3.exe | 2736173 | `f7f5a863e4c9dae0` | 2000-06-27 19:04:22 | 6.00 | 3.1 | C8168x178 CPP8168x26 CPP8447x145 | 78.1 | 4159 | 66 | none | none | G:\3DO\kitH3addon\Source Code Francais\Game |
+| versions/gog-polish-28740/Heroes3.exe | 2744320 | `396ef1a67a8a1ac4` | 2004-06-28 16:43:25 | 6.00 | 3.2 | C8047x6 C8168x14 C9782x158 CPP8047x14 CPP9782x157 | 77.8 | 4165 | 66 | none | none | J:\WAWKA\heroes\SourceCode\Game |
+| versions/gog-russian-28740/Heroes3.exe | 2744320 | `7cbffd546ffd0556` | 2003-04-16 13:53:51 | 6.00 | 4.0 | C8047x164 C8168x14 CPP8047x26 CPP8966x145 | 77.8 | 4165 | 66 | none | none | E:\Users\igorl\VSS\HMM\HMM3\Source\Game |
+| versions/pl-cdp-2002-roe/Heroes3.exe | 2551808 | `58cae96269f7375c` | 2002-08-26 14:18:39 | 6.00 | 3.2 | C8047x164 C8168x14 CPP8047x26 CPP8966x144 | 76.9 | 3883 | 65 | none | none | J:\wawka\heroes\SourceCode\Game |
+| versions/pl-cdp-2002-sod/Heroes3.exe | 2744320 | `2d8894a6681fc1dc` | 2002-06-16 23:56:42 | 6.00 | 3.2 | C8047x164 C8168x14 CPP8047x26 CPP8966x145 | 77.7 | 4173 | 66 | none | none | J:\wawka\heroes\SourceCode\Game |
+| versions/pl-cdp-2004-zlota/h3blade.exe | 2727936 | `e1da897ce515f063` | 2002-08-26 12:55:24 | 6.00 | 3.2 | C8047x164 C8168x14 CPP8047x26 CPP8966x144 | 77.9 | 4142 | 65 | none | none | J:\wawka\heroes\SourceCode\Game |
+| versions/pl-cdp-2004-zlota/Heroes3.exe | 2744320 | `b516794cb8971994` | 2004-06-28 16:43:25 | 6.00 | 3.2 | C8047x6 C8168x14 C9782x158 CPP8047x14 CPP9782x157 | 77.8 | 4165 | 66 | none | none | J:\WAWKA\heroes\SourceCode\Game |
+| versions/roe-1.0-us/h3maped.exe | 1462272 | `e17a2b99397aeb42` | 1999-02-16 20:07:25 | 6.00 | 1.00 | C8168x203 CPP8168x260 | 34.4 | 2591 | 458 | none | none | C:\Dev\Heroes 3\Editor |
+| versions/roe-1.0-us/HEROES3.EXE | 2064384 | `e46b1288b128fe9c` | 1999-02-17 00:38:36 | 6.00 | 1.0 | C8168x163 CPP8168x142 | 75.7 | 3168 | 18 | none | none | C:\h3src\Game |
+| versions/roe-1.1-us/h3maped.exe | 1462272 | `b6d3cc6e3d317357` | 1999-03-18 22:07:31 | 6.00 | 1.10 | C8168x203 CPP8168x260 | 34.4 | 2591 | 458 | none | none | C:\Dev\Heroes 3\Editor |
+| versions/roe-1.1-us/HEROES3.EXE | 2072576 | `0ef44ec22258d5bd` | 1999-03-24 18:49:13 | 6.00 | 1.1 | C8168x164 CPP8168x145 | 76.0 | 3175 | 18 | none | none | E:\heroes3\Game |
+| versions/roe-cht-1999/h3maped.exe | 1449984 | `fc92b0c47c7d0f06` | 1999-10-08 03:14:46 | 6.00 | 1.10 | C8168x203 CPP8168x260 | 34.1 | 2583 | 458 | none | none | D:\H3\DEVSRC\Editor\Editor |
+| versions/roe-cht-1999/HEROES3.EXE | 2088960 | `0cd4a14f45c8a7f1` | 1999-09-30 01:42:58 | 6.00 | 1.1 | C8168x163 CPP8168x149 | 5.1 | 3134 | 18 | none | none | D:\H3\DEVSRC\Game |
+| versions/roe-de-1.2-patch/Heroes3.exe | 249259 | `fa1e04e3c06a49f0` | 1999-12-05 12:04:09 | 5.00 | 1.2 | - | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 7.996 | none | - |
+| versions/roe-de-1.2-patch/Heroes3.icd | 2076717 | `3d7f0c5abb2704bc` | 1999-12-21 15:17:00 | 6.00 | 1.2 | C8168x164 CPP8168x145 | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 7.995 | none | - |
+| versions/roe-de-1.3-patch/Heroes3.exe | 2543616 | `90b9dbf7400a622e` | 2000-08-17 23:24:02 | 6.00 | 1.3 | C8168x178 CPP8168x26 CPP8447x144 | 77.1 | 3871 | 65 | none | none | G:\3DO\3DO Patches H3 + AB\patch1_3h3 Allemand\Heroes3-v13_source_code\game |
+| versions/roe-de-1999/Heroes3.exe | 2093056 | `a021825dad8b88fd` | 1999-05-06 11:54:00 | 6.00 | 1.1 | C8168x163 CPP8168x148 | 5.5 | 3120 | 18 | none | none | D:\heroes3\main\Game |
+| versions/roe-demo-1999/h3demo.exe | 2068480 | `fd9e66162d6632ab` | 1999-03-06 10:27:33 | 6.00 | 1.0 | C8168x162 CPP8168x145 | 5.5 | 3091 | 18 | none | none | f:\H3SRC\MSDemo |
+| versions/roe-it-1999/HEROES3.EXE | 2093056 | `ba1da270332e13ee` | 1999-04-16 16:01:19 | 6.00 | 1.1 | C8168x163 CPP8168x148 | 5.5 | 3126 | 18 | none | none | F:\H3 Sources\Source\Source new\Game |
+| versions/roe-ru-buka-1999/HEROES3.EXE | 2068480 | `975cfb6fb69fb482` | 1999-03-17 16:58:00 | 6.00 | 1.001 | C8168x162 CPP8168x142 | 5.2 | 3093 | 18 | none | none | D:\Users\const\MyProjects\HeroesIII\Game |
+| versions/sod-3.0-us/Heroes3.exe | 249197 | `0ffcd95d6144d1a4` | 1999-12-07 09:49:27 | 5.00 | 3.0 | - | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 7.996 | none | - |
+| versions/sod-3.0-us/HEROES3.ICD | 2736173 | `9788c36f37bc8fd4` | 2000-03-09 21:39:59 | 6.00 | 3.0 | C8168x178 CPP8168x26 CPP8447x145 | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 7.995 | none | - |
+| versions/sod-de-3.1-2000/Heroes3.exe | 345003 | `88510b366b01d4cb` | 2000-07-07 16:20:48 | 5.10 | 3.1 |  | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 7.997 | none | - |
+| versions/sod-de-3.1-2000/Heroes3.icd | 2736173 | `94562f062dfc8d8e` | 2000-06-16 14:44:10 | 6.00 | 3.1 | C8168x178 CPP8168x26 CPP8447x145 | 0.0 | 0 | 0 | SafeDisc signature string, code entropy 8.0 | none | - |
+| versions/sod-ru-buka-2000/Heroes3.exe | 2727936 | `d6dbf4ce0f88fe15` | 2000-05-04 06:10:54 | 6.00 | 3.1 | C8168x178 CPP8168x171 | 78.2 | 4145 | 66 | none | none | C:\hero3.prj\Source_Code\Game |
+| pinned build/orig/HEROES3.EXE | 2732032 | `057c9d88e7206f66` | 2000-09-08 00:52:05 | 6.00 | 4.0 | C8168x178 CPP8168x26 CPP8447x145 | 78.1 | 4149 | 66 | SafeDisc signature string | none | C:\Dev\Heroes 3 Exp 2\Game |
+| pinned build/orig/h3maped.exe | 2134016 | `4480fba145c9f885` | 2000-09-05 18:10:57 | 6.00 | 3.00 | C8168x203 C8447x1 CPP8168x25 CPP8447x285 | 37.2 | 3335 | 566 | none | none | C:\Dev\Heroes 3 Exp 2\Editor; C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager |
+| pinned build/orig/h3ccmped.exe | 1212416 | `93e98214c1d21d32` | 2000-09-05 18:16:24 | 6.00 | 3.00 | C8168x200 C8447x1 CPP8168x24 CPP8447x154 | 22.8 | 1738 | 240 | none | none | C:\Dev\Heroes 3 Exp 2\CampaignEditor; C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager |
+
+## Matching other builds against Complete
+
+`fncmp.py` finds each build's functions (recursive descent from call
+targets, data pointers and padding boundaries), fingerprints them with
+absolute addresses and call targets masked, and pairs them with Complete's
+named functions (`build/*/gen/bindings.tsv`) by unique fingerprints, unique
+string references, call-graph order and vtable slots. Its automatic
+"inlined in Complete" and "helper Complete lacks" lists are **not
+evidence by themselves**: the campaign-editor review found that every
+candidate it produced there came from splitting a function at a
+mid-function `ret` before a catch funclet or from a mispairing. Every lead
+below was checked by disassembling both bodies.
+
+| image | build | functions found | paired with Complete | of them identical (addresses masked) | Complete source functions not paired |
+|---|---|---:|---:|---:|---:|
+| h3ccmped | ab20-camped | 5465 | 2851 | 2679 | 672 |
+| h3ccmped | buka2003 | 5725 | 3195 | 3040 | 413 |
+| h3ccmped | de-sod | 5751 | 3136 | 3045 | 418 |
+| h3ccmped | fr-abcamped | 5478 | 2839 | 2647 | 678 |
+| h3ccmped | fr-sod | 5750 | 3136 | 3045 | 418 |
+| h3ccmped | pl-sod | 5721 | 3213 | 3049 | 413 |
+| h3ccmped | ru-sod | 5749 | 3259 | 3129 | 358 |
+| h3ccmped | sod30 | 5749 | 3145 | 3052 | 417 |
+| game | ab20crack | 11315 | 4160 | 1353 | 1417 |
+| game | buka2003 | 11792 | 5353 | 4423 | 239 |
+| game | cht | 8525 | 2725 | 605 | 2506 |
+| game | cz | 11865 | 5467 | 5374 | 131 |
+| game | de-roe | 8525 | 2656 | 598 | 2579 |
+| game | de13 | 11168 | 5054 | 4734 | 542 |
+| game | demo | 8410 | 2668 | 597 | 2565 |
+| game | fr-ab21 | 11799 | 5431 | 5097 | 169 |
+| game | fr-sod31 | 11884 | 5450 | 5126 | 150 |
+| game | hu-ab22 | 11800 | 5428 | 5112 | 170 |
+| game | it | 8512 | 2634 | 596 | 2600 |
+| game | pl-ab | 11696 | 5379 | 4868 | 212 |
+| game | pl-sod | 11788 | 5390 | 4893 | 203 |
+| game | pl2002 | 11088 | 5011 | 4559 | 577 |
+| game | pl2004 | 11787 | 5395 | 4880 | 196 |
+| game | roe10 | 8595 | 2738 | 745 | 2519 |
+| game | roe11 | 8640 | 2783 | 763 | 2474 |
+| game | ru-roe | 8443 | 2699 | 600 | 2532 |
+| game | ru-sod | 11857 | 5427 | 5084 | 175 |
+| h3maped | ab20 | 13927 | 5641 | 4989 | 2816 |
+| h3maped | ab21 | 13910 | 5618 | 4975 | 2822 |
+| h3maped | buka2003 | 14602 | 6609 | 6068 | 1806 |
+| h3maped | cht | 11295 | 3754 | 3357 | 4600 |
+| h3maped | de-sod | 14906 | 7095 | 6888 | 1390 |
+| h3maped | pl-sod | 14614 | 7029 | 6437 | 1431 |
+| h3maped | roe10 | 11341 | 3763 | 3351 | 4589 |
+| h3maped | roe12 | 11324 | 3832 | 3408 | 4542 |
+| h3maped | ru-roe | 11318 | 3789 | 3382 | 4574 |
+| h3maped | ru-sod | 14796 | 6948 | 6639 | 1528 |
+| h3maped | sod30 | 14844 | 6681 | 6492 | 1740 |
+| h3maped | zh2000 | 14812 | 6977 | 6683 | 1495 |
+
+Reading the table: "identical" counts pairs whose masked bytes are equal.
+The SoD-era 8447 links (French SoD 3.1, French AB 2.1, Hungarian AB 2.2,
+German RoE 1.3) agree with Complete in about 94% of their pairs; the RTM
+Buka SoD in 94%; the SP5/SP6 Polish and Russian rebuilds in 83-91%; the 1999 RoE builds pair only about a third of Complete's functions (older source).
+
+## Builds that leave more clues than Complete
+
+In order of expected value:
+
+1. **HD Edition Android `libhomm3.so`** (`v/hd-android-1.1.6`): original
+   function and global names with full parameter types for about 5,500
+   functions, including 765 weak definitions (inline member functions and
+   templates the port emitted out of line). It is an RoE-era tree (classes
+   such as `Bitmap8Bit`, `CAdvancedOption`, `CMPInputDlg` that Loki also
+   shows as RoE-only), ported by DotEmu (`*_HD`, `Android*`, `THEORA_video`,
+   `DotEmu_ReceiveMsg` are port additions). Use it for names, signatures,
+   `const`, reference-vs-pointer and `bool` facts on RoE-era interfaces;
+   ARM code cannot testify to x86 inlining. Symbol dumps:
+   `libhomm3.dynsym.txt`, `libhomm3.dynsym.demangled.txt`.
+2. **Hungarian AB 2.2 `H3Blade.exe`** (`v/ab-2.2-hu`): linked 2000-09-08
+   00:54:11 from `C:\Dev\Heroes 3 Exp 2\Game`, two minutes after
+   Complete's `HEROES3.EXE`, with Complete's exact Rich profile. It is
+   3DO's AB-product link of the very source state Complete was built from,
+   so every body, function, import or data item that differs between the two
+   is a product-configuration (`#ifdef`) or TU-state effect, never a compiler
+   one.
+3. **SoD-era links with Complete's SP3 toolchain from other trees or dates**:
+   French SoD 3.1 (2000-06-27), French AB 2.1 (2000-08-01), German RoE 1.3
+   (2000-08-17, RoE product of the SoD-era source), US AB 2.0 (1999-09-01,
+   via the unwrapped copy), and for the editors SoD 3.0 (2000-02-29),
+   German SoD (06-14), French SoD (06-22). Same compiler, older source:
+   differences in emission or inlining point at source or TU changes made
+   before Complete.
+4. **Whole-program recompiles with other compiler generations**:
+   Buka SoD 2000 (every object RTM 8168, including the 26 objects that are
+   RTM in Complete and the 145 that are SP3), Buka/China editors 2000 (RTM),
+   French AB editors 2000-01 (RTM), CD Projekt 2002 (SP5) in three
+   products, Buka 2003 (SP5), CD Projekt 2004 (SP6). An RTM build gives a
+   second byte target for functions whose Complete object may be one of the
+   26 RTM objects; SP5/SP6 builds change register allocation and some
+   inlining (for example SP5 inlines `bitset<5>::reference::operator=` into
+   `TScenarioCrossover::read` where SP3 calls it).
+5. **1999 RoE builds**: US 1.0/1.1 (3DO, `/Oy-`), the demo and four
+   localizer recompiles (no frame pointers). They show the source a year
+   earlier (fewer RTTI types: 18 against 66; no IFC; different KERNEL32/
+   USER32 import sets) and, through the missing frame pointer, a second
+   register-allocation view of each function.
+6. Product variants of one source: RoE product (German 1.3, CD Projekt
+   2002 RoE), AB product (French AB 2.1, Hungarian AB 2.2, CD Projekt 2002
+   AB), SoD/Complete product. Functions present in one product and not
+   another identify the conditional code.
+
+Builds that add nothing beyond Complete: Czech Collector's, US Platinum,
+EU Complete disc and GOG English (same link); Spanish RoE (= US 1.1);
+GOG Polish/Russian (= CD Projekt 2004 / Buka 2003 with a few bytes
+patched); the SafeDisc `.icd` files (code encrypted; only `.rdata`,
+`.rsrc`, headers and imports are readable).
+
+## Campaign editor (h3ccmped)
+
+Compared builds: SoD 3.0 (US), German SoD, French SoD, Buka SoD (RTM), CD
+Projekt and Buka 2003 (SP5), AB 2.0 `h3camped`, French AB `h3camped`
+(RTM). Scripts and outputs: `.../OX/ccfork/`.
+
+- **`TScenario::_TImpl::setMap`** (Complete 0x408dd0, MAX 96.73) is
+  byte-identical (addresses masked) in SoD 3.0 0x408d90, German SoD
+  0x408da0, French SoD 0x408da0 and AB 2.0 `h3camped` 0x4071b0. The RTM
+  builds (Buka SoD 0x408d50, French AB 0x407210) differ in one instruction:
+  Complete 0x409086 `jb 0x40906a` is `jl` (the strength-reduced player-loop
+  guard, the known RTM/SP3 delta). Every 8447 and 8168 build since AB's
+  Campaign.cpp (compiled 1999-08-06) produces exactly retail's register
+  assignment, so the setMap source has not changed since AB and the open
+  tie is not a late source change. Only the SP5 builds (CD Projekt 0x408ca0,
+  Buka 2003 0x408cd0) allocate differently (this/firstPlayer swap ebx and
+  ebp), with the same call sequence. Untested lead: compile our Campaign.cpp
+  with the pinned RTM back end and compare against Buka SoD 0x408d50, a
+  second exact target.
+- `importText` (0x405fc0) is identical in SoD 3.0, German, French and Buka;
+  AB has neither it nor the `TImportTextFailure` RTTI, so it was added for
+  SoD.
+- **No code difference between SoD 3.0 and Complete** in any paired game
+  function of the campaign editor (apart from switch tables). Buka's RTM
+  build differs only by `jb`/`jl` flips on strength-reduced loop guards
+  (`InitializeGameResourceTypeTraitsTable` 0x424f4c/0x425001,
+  `_initPlayers` 0x422081, `TIndeterminateGeneratorTraits::initialize`
+  0x432c2c/0x432cdb/0x432d2e).
+- No out-of-line helper missing from Complete was found in any campaign
+  editor. AB's `h3camped` uses an older ResourceManager (its trait tables
+  call `loadText`/`loadSpreadsheet`, ostrstream, `reportMissingResource`
+  and `LODFile::open` in the `g_resourceLodArchives` static constructor,
+  where Complete uses `GetText`/`GetSpreadsheet` and `TResourceLODSlot`).
+- **Anonymous-namespace numbers as compile clocks.** Each build's RTTI
+  carries `?%<path><number>@`; inverting the number (homm3.core.retail_source)
+  gives one plausible second per unit, confirming the generator on eight
+  more images. Compile times found: SoD 3.0 incremental (Campaign.cpp,
+  CampaignDoc, EditStartingBonusDlg, ScenarioPropsStartingOptionsPage
+  2000-02-15 23:00-23:01; Campaign Editor.cpp 02-22; TownTypeTraits 02-24;
+  ResourceManager 02-29 19:33:36); German 2000-06-14 23:07-23:10; French
+  06-22 15:21-15:23; Buka 04-20 07:07-07:09; CD Projekt 2002-06-15;
+  Buka 2003 2003-02-27; AB 2.0 1999-08-06 (Campaign Editor.cpp and
+  CampaignDoc 1999-09-02); French AB 2000-01-13. Every full rebuild
+  compiles the units in the same order: Campaign.cpp, TownTypeTraits,
+  Campaign Editor.cpp, CampaignDoc, EditStartingBonusDlg,
+  ScenarioPropsStartingOptionsPage.
+- **Layout samples for the .bss/emission model.** Identical code, different
+  anonymous-namespace names, different layouts:
+  - `.bss`: CampaignEditorText `?akGeneralStringImp` at SoD 0x4c6fb0
+    (early) against Complete 0x4c71f0 (late); Buka RTM matches Complete's
+    CampaignEditorText order exactly, German/French/CD Projekt/Buka 2003
+    move 2/11/20/17 symbols. herodefs `InitializeSSkillTraits`
+    `aNameAutoStrs` Complete 0x4c7cb8, SoD 0x4c82cc. spelldefs,
+    TownTypeTraits (`_s_akBaseName`, the initialize guard `$S`),
+    creaturetype, Player (`aPlayerTraitsImp`, moved in German/French/Buka)
+    and resourcemanager (`g_resourceLodArchives`, `LODPath`,
+    `g_resourceCacheMap`) differ too.
+  - Function placement: anonymous-namespace classes leave the early batch
+    (`TScenarioStartingBonusCloner` destructor Complete 0x4053b0, SoD
+    0x40eea0; `TStartingBonusSpellDlg`/`BuildingDlg` `OnOK`/`setBonus`/
+    `create` move as well).
+  - Template COMDATs: Complete places `vector<int>::~vector` /
+    `_Construct<int>` at 0x436ea0/0x436ed0 after TownTypeTraits and
+    `vector<char*>::insert` at 0x44c500 in textresource; SoD, German,
+    French and Buka swap them (`insert` 0x436ed0, `~vector<int>`
+    0x44c6e0), which explains the uniform +0x1f0 shift across the MFC
+    region.
+  - Suggested test: compile the campaign units at each build's path and
+    second and compare with the per-build address maps
+    `ccfork/dm-*.txt`.
+
+## Game executable
+
+Compared builds: Hungarian AB 2.2, French SoD 3.1, French AB 2.1, German
+RoE 1.3, Buka SoD 2000 (RTM), CD Projekt 2002 SoD/RoE/AB and 2004 (SP5/
+SP6), Buka 2003 (SP5), AB 2.0 (unwrapped), Czech Complete; the RoE builds
+partly. The automatic lists were replaced by a comparison of each paired
+function's ordered call list (pairs with sizes within 0.85-1.18), and every
+hit was disassembled. Scripts and per-build lists: `.../OX/gmfork/`
+(`ins-<build>.txt`; `agg.py nonexact` joins them with `match_baseline.tsv`).
+
+- **Builds with Complete's compiler keep Complete's helper boundaries.**
+  Hungarian AB 2.2: 5,428 pairs, 5,112 identical, 22 call-list differences,
+  all product changes. French SoD 3.1 (16) and Buka SoD (22): besides
+  product changes, two source changes made after SoD 3.1, both in functions
+  already exact: `TSingleSelectionWindow::IsVersionCompatible` (0x589d30,
+  0x265 bytes) does not exist in 3.1 (`OnNewPlayerMsg` 0x589fa0 and
+  `OnGameHeaderInfoInitMsg` 0x58a440 call `_strcmpi` twice instead; French
+  0x58a4e0/0x58aa60, Buka 0x589c80/0x58a200); and in 3.1 the
+  `CNetPlayerHandlerPlayer` constructor (0x57c790) expands
+  `CNetMsg::CNetMsg(eRS, ...)` plus an EH vector-constructor loop.
+- **Product (`#ifdef`) differences, AB product** (Hungarian AB 2.2, French
+  AB 2.1, CD Projekt AB, AB 2.0): `CheckAdvCheatCode` (0x402450) calls
+  `advManager::UpdBottomView` twice and lacks `_strcmpi`,
+  `game::ResetVisibility` and `ResetAllPlayerVisibility`; no force feedback
+  at all (no IFC imports; the six `playImmEffect` and three
+  `TImmMouseEffect::start` calls are absent); some cheats are absent
+  (`cheatKillSide`, `GiveArtifact`, `GetManaCost`); `SavedGameHeader::Load`
+  (0x4bc750) places its `_Tidy` call differently.
+- **SP5/SP6 inline more than SP3, never less** (CD Projekt 2002/2004, Buka
+  2003 agree): `advManager::DoAdvCommand` (0x407b80, MAX 97.98) calls
+  `advManager::UpdateScreen(0,0)` in Complete, SP5 expands it
+  (`heroWindowManager::UpdateScreen`, `GameTime::Get`,
+  `Process1WindowsMessage`); `ResourceManager::GetSprite` (0x55c7b0, MAX
+  97.98) calls `map::insert` in Complete, SP5/SP6 inline it down to
+  `_Tree::_Insert`, `_Dec`, `_strcmpi`; `VideoOpen` calls
+  `BinkManager::OpenBink` out of line in SP5 (our source already calls it,
+  `smackmgr.cpp:324`). The only bodies SP5 emits that Complete lacks are
+  standard-library template members (set/map tree code in
+  `combatManager::InitNonVisualVars`, 1039/198/89/62 bytes; an 81-byte body
+  in `NewSMapHeader::Load`). No project helper is missing from `src/`.
+- **The four dropped items of link-layout.md**:
+  - IFC20: the French SoD's three extra IFC21 imports come from the IFC 2.1
+    headers, not from extra game code. `??0CImmProject@@QAE@XZ` is out of
+    line in 2.1 (inline in 2.0) and is called by `t_initializer` (French
+    0x4b6380); `buffer_ifr_data`/`get_ffe_data` are two new protected
+    virtual slots of the French CImmEnclosure vtable (`.rdata`
+    0x63f668/0x63f66c). Complete's CImmEnclosure vtable (0x63e644..
+    0x63e658) holds all six imported slots, so the dropped IFC20 name is
+    not a vtable slot. Around the deleting destructor the French build has
+    a `runtime_error`-derived deleting destructor 0x4b6d00, `runtime_error`'s
+    destructor 0x4b6d30, `??_GCImmEnclosure` 0x4b6d80, then the
+    `t_create_failure` copy constructor 0x4b6db0: no extra body there either.
+  - KERNEL32 between dxplay and mousemgr: the order of first KERNEL32
+    references in that stretch is the same in Hungarian AB 2.2, French AB
+    2.1, German RoE 1.3, AB 2.0, CD Projekt 2002 RoE/AB and Buka 2003. The
+    SoD-product builds (French SoD 3.1, Buka SoD, CD Projekt SoD 2002 and
+    2004) add `GetFileAttributesA` right after `GlobalLock` (French
+    0x4ed3b5, Buka 0x4ed0e5): the gamecontext install-detection body already
+    documented for CD Projekt 2004. New: 3DO's own SoD 3.1 has it and AB 2.2
+    does not, so Complete's source removed it. No build references a
+    KERNEL32 name there that Complete lacks. `GetEnvironmentVariableA`
+    (RoE, CD Projekt, Buka 2003) is C-runtime heap start-up (RoE 1.1
+    0x5a1650, CD Projekt SoD 0x622c2f, right after `__callnewh`), not game
+    code.
+  - LIBCMT near `_beginthread`: `_beginthreadex` to `_atan2` spans 0x28d
+    with identical internal offsets in Hungarian AB 2.2, French SoD 3.1,
+    French AB 2.1, German RoE 1.3, Buka SoD, CD Projekt SoD and Buka 2003;
+    no extra member anywhere.
+  - (soundmgr was closed before this lane.)
+- **RoE code that Complete dropped**: the `TCampaignBrief` handler for
+  command 0x7802 does `sprintf("camp%02d.tmp")`, `_chdir("maps")`,
+  `remove("campaign.tmp")`, `rename(..., "campaign.tmp")` (RoE 1.1 call
+  0x46fbd4 to CRT `rename` 0x59a28f; Taiwan 0x5a15b8; demo 0x599c60), which
+  is where RoE's `MoveFileA` import comes from. RoE also imports
+  `GetDlgItem`/`GetWindowTextA`/`SetWindowTextA`, called just after
+  `AppCommand` (RoE 1.1 0x41ec05..0x41eca1).
+- **Debug remnants: none.** Every game build's only file paths are the
+  `__FILE__` names of Remote.cpp and WINGRAPH.CPP (the build trees listed
+  above). The demo adds demo strings ("The demo map could not be
+  opened...", "buynow", `h3demo.h3m`). RoE keeps its cheat strings ROT13.
+- Unresolved: in Hungarian AB 2.2 a few address stretches are longer than
+  Complete's (ProcessOnMapHeroes..TransmitSaveGame +563 bytes, the
+  `ResourceManager::Get*` stretch +276, around
+  `kb::HandleAppSpecificMenuCommands`), probably AB-product code or
+  function-discovery artifacts. In AB 2.0 and Taiwan RoE,
+  `game::RandomizeEvents` (0x4c0cc0, MAX 93.4) calls `Random()` twice where
+  Complete does not, and `value_of_hiring` (0x431bd0, MAX 98.19) calls
+  `AI_consolidate_army` and `dump_extra_creature` in AB 2.0; both look like
+  older source but were not checked against SoD-era builds.
+
+## Not obtained, and how to get it
+
+- RoE 1.2-1.4, AB 2.1, SoD 3.2 US game executables exist only as RTPatch
+  deltas (`h310to14`, `ab20to22`, `sd30to32` items; `e/_downloads/patches`
+  has the RoE/AB ones). Reconstructing them requires running the patcher,
+  which this lane did not do. The AB 2.2 result is presumably the Hungarian
+  disc's `H3Blade.exe`.
+- SafeDisc 1 `.icd` code (US SoD 3.0, AB 2.0, German RoE 1.2, German SoD
+  3.1, EU Complete, Chronicles) is encrypted with a key that depends on the
+  original disc; not recoverable from images. The same or equivalent code
+  exists unprotected (see above), except the German RoE 1.2 and German SoD
+  3.1 game links.
+- Available, not fetched: Collector's Edition Europe (7z); GOG 77075
+  installers; US Heroes Chronicles discs; DRS 2001 and Nicol 2001 Russian
+  collections (likely the Buka SoD build); Play 08/2007 Polish magazine;
+  German magazine discs PC Action 06/1999 and PC Games 07/1999 (7z; may
+  carry a German demo or patches); the Ubisoft eXclusive collection (2011).
+  PC Gamer 07/1999 (`pcg-4-13`) carries the same demo installer and
+  `PATCHES/h310to11.zip`.
+- Not found anywhere: a Chinese (Simplified) game executable, Korean or
+  Japanese releases, the 1999 CD Projekt RoE build, AB/SoD demos, the
+  Windows HD Edition, the German RoE 1.2 and SoD 3.1 code in clear.
+- Score 259 DVD (Czech, 2015) is a pure UDF image; not read.
