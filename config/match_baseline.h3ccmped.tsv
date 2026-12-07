@@ -355,12 +355,12 @@ CampaignDoc	?GetRuntimeClass@TCampaignDoc@@UBEPAUCRuntimeClass@@XZ	100.0000	100.
 CampaignDoc	?GetRuntimeClass@TCampaignDocInvalidFileVersion@@UBEPAUCRuntimeClass@@XZ	100.0000	100.0000	100.0000	0x12df0	-
 CampaignDoc	?GetRuntimeClass@TCampaignDocLoadFailure@@UBEPAUCRuntimeClass@@XZ	100.0000	100.0000	100.0000	0x12de0	-
 CampaignDoc	?IsModified@CDocument@@UAEHXZ	100.0000	100.0000	100.0000	0x15b90	-
-CampaignDoc	?OnExportScenarioMaps@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x14d90	tokens1:cd3288165ab0
+CampaignDoc	?OnExportScenarioMaps@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x14d90	tokens1:e0f91c1ce4b8
 CampaignDoc	?OnExportText@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x150f0	tokens1:af7ec45bffba
 CampaignDoc	?OnImportText@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x15330	tokens1:ace06979318b
 CampaignDoc	?OnNewDocument@TCampaignDoc@@UAEHXZ	100.0000	100.0000	100.0000	0x14160	tokens1:1f987b8a68b3
 CampaignDoc	?OnOpenDocument@TCampaignDoc@@UAEHPBD@Z	100.0000	100.0000	100.0000	0x14ae0	tokens1:bd83f349d792
-CampaignDoc	?OnRefreshScenarioMaps@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x14be0	tokens1:50eb0296cd72
+CampaignDoc	?OnRefreshScenarioMaps@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x14be0	tokens1:fe3d91d628de
 CampaignDoc	?ReportSaveLoadException@TCampaignDoc@@UAEXPBDPAVCException@@HI@Z	100.0000	100.0000	100.0000	0x14b00	tokens1:b60be62f82a9
 CampaignDoc	?SaveModified@TCampaignDoc@@UAEHXZ	100.0000	100.0000	100.0000	0x14f70	tokens1:d663f0f341b1
 CampaignDoc	?Serialize@TCampaignDoc@@UAEXAAVCArchive@@@Z	100.0000	100.0000	100.0000	0x14290	tokens1:90958040185e
@@ -380,14 +380,14 @@ CampaignDoc	?createInflateBuf@TFileContent@?%C:\Dev\Heroes 3 Exp 2\CampaignEdito
 CampaignDoc	?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPADXZ	100.0000	100.0000	100.0000	0x157d0	-
 CampaignDoc	?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPADPAD0@Z	100.0000	100.0000	100.0000	0x156e0	-
 CampaignDoc	?erase@?$vector@UTScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@V?$allocator@UTScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@@std@@@std@@QAEPAUTScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@PAU34@0@Z	100.0000	100.0000	100.0000	0x165f0	-
-CampaignDoc	?exportScenarioMap@TCampaignDoc@@QAEXPBVTCampaignScenarioMap@@ABVCString@@@Z	100.0000	100.0000	100.0000	0x14890	tokens1:5b25134500b1
+CampaignDoc	?exportScenarioMap@TCampaignDoc@@QAEXPBVTCampaignScenarioMap@@ABVCString@@@Z	100.0000	100.0000	100.0000	0x14890	tokens1:cb7a5428484f
 CampaignDoc	?fill@std@@YAXPAV?$auto_ptr@VTScenarioStartingBonus@@@1@0ABV21@@Z	100.0000	100.0000	100.0000	0x16820	-
 CampaignDoc	?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z	100.0000	100.0000	100.0000	0x15d80	-
 CampaignDoc	?insert@?$vector@UTChoice@TScenarioOptionsCrossoverScenario@@V?$allocator@UTChoice@TScenarioOptionsCrossoverScenario@@@std@@@std@@QAEPAUTChoice@TScenarioOptionsCrossoverScenario@@PAU34@ABU34@@Z	100.0000	100.0000	100.0000	0x15ff0	-
 CampaignDoc	?insert@?$vector@UTScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@V?$allocator@UTScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@@std@@@std@@QAEXPAUTScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@IABU34@@Z	100.0000	100.0000	100.0000	0x16230	-
 CampaignDoc	?insert@?$vector@V?$auto_ptr@VTScenarioStartingBonus@@@std@@V?$allocator@V?$auto_ptr@VTScenarioStartingBonus@@@std@@@2@@std@@QAEPAV?$auto_ptr@VTScenarioStartingBonus@@@2@PAV32@ABV32@@Z	100.0000	100.0000	100.0000	0x15e10	-
 CampaignDoc	?loadCampaign@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@YA?AU?$pair@V?$auto_ptr@VTCampaign@@@std@@H@std@@PAVCFile@@@Z	100.0000	100.0000	100.0000	0x13600	tokens1:eeb6fe02c7c6
-CampaignDoc	?loadScenarioMap@TCampaignDoc@@QAE?AV?$auto_ptr@VTCampaignScenarioMap@@@std@@ABVCString@@@Z	100.0000	100.0000	100.0000	0x14390	tokens1:745cd3389969
+CampaignDoc	?loadScenarioMap@TCampaignDoc@@QAE?AV?$auto_ptr@VTCampaignScenarioMap@@@std@@ABVCString@@@Z	100.0000	100.0000	100.0000	0x14390	tokens1:925aa723d32f
 CampaignDoc	?make_pair@std@@YA?AU?$pair@V?$auto_ptr@VTCampaign@@@std@@H@1@ABV?$auto_ptr@VTCampaign@@@1@ABH@Z	100.0000	100.0000	100.0000	0x167f0	-
 CampaignDoc	?promptTextFileName@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@YA_NPBDHKAAVCString@@@Z	100.0000	100.0000	100.0000	0x10890	tokens1:613ff81ae8df
 CampaignDoc	?read@TScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@QAEXAAVTRawIStream@@H@Z	100.0000	100.0000	100.0000	0x12400	tokens1:50fe8582f33a
@@ -1130,7 +1130,7 @@ ScenarioPropsStartingOptionsPage	?create@TScenarioOptionsCrossoverScenarioDlg@?%
 ScenarioPropsStartingOptionsPage	?create@TScenarioOptionsStartingHeroDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UAEHPAVCWnd@@@Z	100.0000	100.0000	100.0000	0x30800	tokens1:5884e3cc2da5
 ScenarioPropsStartingOptionsPage	?getOptions@TScenarioOptionsBonusDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UBE?AV?$auto_ptr@VTScenarioStartingOptions@@@std@@XZ	100.0000	100.0000	100.0000	0x2ef80	tokens1:c5c9f9dad564
 ScenarioPropsStartingOptionsPage	?getOptions@TScenarioOptionsCrossoverScenarioDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UBE?AV?$auto_ptr@VTScenarioStartingOptions@@@std@@XZ	100.0000	100.0000	100.0000	0x2fdc0	tokens1:b02b7b2aea7f
-ScenarioPropsStartingOptionsPage	?getOptions@TScenarioOptionsStartingHeroDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UBE?AV?$auto_ptr@VTScenarioStartingOptions@@@std@@XZ	100.0000	100.0000	100.0000	0x30ab0	tokens1:c78bcfaf1085
+ScenarioPropsStartingOptionsPage	?getOptions@TScenarioOptionsStartingHeroDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UBE?AV?$auto_ptr@VTScenarioStartingOptions@@@std@@XZ	100.0000	100.0000	100.0000	0x30ab0	tokens1:9d39d927f9da
 ScenarioPropsStartingOptionsPage	?hide@TScenarioOptionsBonusDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UAEXXZ	100.0000	100.0000	100.0000	0x2ef20	tokens1:c8b2d66bfca7
 ScenarioPropsStartingOptionsPage	?hide@TScenarioOptionsCrossoverScenarioDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UAEXXZ	100.0000	100.0000	100.0000	0x2fd70	tokens1:ee6dc2c328bb
 ScenarioPropsStartingOptionsPage	?hide@TScenarioOptionsStartingHeroDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UAEXXZ	100.0000	100.0000	100.0000	0x30a60	tokens1:025c275d136c
