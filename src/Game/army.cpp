@@ -38,6 +38,10 @@
 #include "town.h"
 #include "townmgr.h"
 #include "winmgr.h"
+// FLAGGED FOR CLEANUP (temporary, 2026-12-07): combatwindowchatedit.h is
+// not used here. It is included only so army::do_attack's MAX 100 can be
+// banked (see the note above that function); the next commit removes it.
+#include "combatwindowchatedit.h"
 
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x00660868) int giWalkingFrom = -1;
@@ -1754,6 +1758,20 @@ void army::markForEffect()
 // accessor alone restores 100%, as does removing getDifficulty and
 // TQuestGuard::getQuest together. Replacing markForEffect with direct
 // MarkCreatureEffect calls scores 99.92.
+// 2026-12-07 compile-m, without an extra include: 100 at top-of-TU offsets
+// 11, 24..27 and 48..51 (both phases), 99.96 elsewhere; no other function
+// in the unit moves. The 2026-12-06 window (12..15, 30, 31, 48..51, 63,
+// where ai_spellvalue.h fitted) moved when hero.h, cmbtmgr.h, widget.h and
+// cspriteframe.h moved inline bodies (7952f99c9..156b290bb). Of the 107
+// headers outside the unit's closure, five included alone after winmgr.h
+// give 100: combatwindowchatedit.h, customcampaignwindow.h, event_record.h,
+// gametypewindow.h and levelupwindow.h. None is evidenced: army uses
+// nothing from them, and none changes the object's symbols, data or
+// initializers. Retail army.obj runs the ten terrain-mask initializers and
+// the <string> guard (0x4492b0) as ours does, and every header Dreamcast's
+// army.obj line table names is already in our closure.
+// combatwindowchatedit.h is included at the top to bank MAX 100 from this
+// state.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates

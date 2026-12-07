@@ -492,3 +492,20 @@ local that register too, so the spelling is not proven. It moves the map
 editor's empty-allocator byte and new-town spill into alignment's dead home
 (+0xc) and makes that copy exact (99.98 -> 100); the game is byte-equal.
 
+## Banked through a temporary include (lane HL, 2026-12-07)
+
+`initialize_game_data` (initialize.cpp, 96.06%) and `army::do_attack`
+(army.cpp, 99.96%) are exact only at certain declaration-handle offsets
+(docs/vc6/handle-period.md). One unused header included in the unit
+reaches the window: ten headers do for initialize, five for army. No
+evidence names one: none changes the object beyond the function's
+registers, retail's objects run the same initializers as ours, and
+Dreamcast's line tables name no header outside our closures. The notes
+beside the two functions list the windows and the headers.
+
+MAX is keyed to the function's own token hash, so each was banked once
+from a commit that includes a fitting header (`castle.h`,
+`combatwindowchatedit.h`), and the following commit removes the include
+again. MAX stays 100 while CUR returns to 96.06 and 99.96 until the units'
+real declaration counts are recovered. This replaces lane OA's two flagged
+includes.

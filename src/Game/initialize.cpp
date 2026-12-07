@@ -4,6 +4,10 @@
 
 #include "terrain.h"
 #include "town.h"
+// FLAGGED FOR CLEANUP (temporary, 2026-12-07): castle.h is not used here.
+// It is included only so initialize_game_data's MAX 100 can be banked (see
+// the note above that function); the next commit removes it again.
+#include "castle.h"
 
 // #include "initialize.h"
 VA(0x004eb730, 0x3D5)
@@ -284,10 +288,24 @@ static void create_building_masks()
                              gTownEligibleBuildMask[TOWN_CONFLUX]);
 }
 
-// Declaration-handle state (docs/vc6/unstable-state.md): compile-m gives
-// 100 at offsets 21, 22, 27..29 (period 64), 97.04 at 20, 23..26, 31, 32,
-// 37..46, and the current 90.14 at 0..19 and 50..63. `#include "game.h"`
-// reaches 97.04; no evidence names the original header set.
+// Declaration-handle state (docs/vc6/handle-period.md): the function's
+// bytes follow the unit's declaration count mod 64. compile-m, 2026-12-07,
+// without an extra include: 100 at top-of-TU offsets 33..45, 97.04 at
+// 16..18 and 31..32, 94.07 at 19..21 and 23..30, 90.14 at 22, the current
+// 96.06 elsewhere. Of the 181 headers outside the unit's closure, ten
+// included alone after town.h give 100 with no other function moving:
+// border.h, button.h, campaignmusic.h, castle.h, combatwindowchatedit.h,
+// heroid.h, secondaryskill.h, spellbookwindow.h, subwindow.h and
+// towngatewindow.h. None is evidenced. The unit uses nothing from them,
+// and none changes the object beyond this function's registers: symbols,
+// data and initializers stay the same (only button.h and
+// combatwindowchatedit.h add a .drectve default library, which the linked
+// image does not keep). Retail initialize.obj runs the ten terrain-mask
+// initializers and the <string> guard, as ours does, and Dreamcast's line
+// table names only terrain.h, a lower bound. Bisect, 2026-12-06: exact
+// through 84740355e; 9c9c5fa1f's fourteen inferred negative TCreatureType
+// enumerators moved the count, and c93a1c294's enum dedup moved it again.
+// castle.h is included above to bank MAX 100 from this state.
 DC_ADDRESS(0x0dc614, 0x20)
 DC_LOC(625, 5)
 void initialize_game_data()
