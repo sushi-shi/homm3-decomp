@@ -1,9 +1,9 @@
 // GameMapHeader.cpp - the campaign editor's map header reader (h3ccmped
 // 0x422640..0x424e30, between Error.cpp and GameResource.cpp; file name
 // inferred). The scenario map's constructor reads each map's header through
-// it. The map editor's reader is GameMap.cpp's; this copy reads its bit sets
-// through the campaign editor's RawStream.h, reads the main town's location
-// in each branch and fills a missing hero availability with ~TPlayerMask().
+// it. The map editor has its own copy (src/Editor/GameMapHeader.cpp); this
+// one reads its bit sets through the campaign editor's RawStream.h and its
+// legacy header byte through TRawIStream::read.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -132,112 +132,107 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
     }
 }
 
-// int/long count probes changed only folded _read call identities; the
-// container counts retain their unsigned size domain. The first hero ID is
-// compared as a byte and widened for its field (the field-compare form,
-// `if (static_cast<unsigned char>(slot.m_heroID) != 0xff)`, is lower);
-// container keys bind as int without unsigned-to-int reference temporaries.
-// Bind each hero identity before extracting its ID and retain that receiver
-// through the name read, as in the native record loop. The map editor
-// twin's `signed char legacyHeaderByte; stream >> legacyHeaderByte;` scores 72.33% here.
-// The legacy widening copies use the game's bitset_iterator, as this
-// image's crossover reader does (Campaign.cpp, TScenarioCrossover::read):
-// its friend operator!= (cb 40) is free to the copy's budget, so the hero
-// copy keeps its source operator* call and expands the target's
-// reference::operator=, which calls bitset<156>::set (0x424b50). The map
-// editor's TBitsetIterator member operator!= (cb 44) left 4 there (74.96%).
-// Single statements go unbraced, as in Loki's reader (GameMap.cpp), and
-// the loop indices are declared once ahead of their loops. With
-// bitset_iterator the root costs 1516 tuples braced with for-scope indices
-// (77.08%), 1490 unbraced (84.90%) and 1475 now (91.03%).
-// Inline replay (2026-12-06, homm3 vc6 predict-inline --tu GameMapHeader
-// --root; retail decisions taken from the delinked target): at cost 1475
-// every decision but the three earliest matches. Retail also calls
-// string::end() in the name's erase, bitset<8>::operator[] in the legacy
-// town-type readBitset (0x422fa3, a body folded with bitset<127>) and
-// reference<9>::operator= in the town copy; those need the root at
-// 1395..1398 tuples, or four free root sites after the custom-hero name's
-// destructor at 1477..1480 (five at 1497..1501; one more site ~ +20.6).
-// No insertion before that point fits. Five empty inline calls at the end
-// of the body (a diagnostic only, not source) reproduce every call and all
-// 112 blocks (96.86%); the rest is a one-step EAX/ECX/EDX rotation from the
-// main-town else arm onward. No natural source of those trailing sites or
-// of the 77 missing tuples is known: Loki's RoE reader (0x0813e38c) reads
-// through locals and TPlayerInfo setters and has no header class. The map
-// editor twin's spellings (heroes[i].m_name, a named TCustomHero, long
-// counts, the town location after the if), a file-static player-slot
-// reader and an inline THeroIdentity reader were measured against the
-// 89-tuple reader and lowered it; reading scalars into locals costs more
-// tuples than readValue (`long d; stream >> d; m_dimension = d;` +7).
-// The first divergence is the name read (2026-12-07 trace): string::end()
-// costs 41, one over the free limit, and gets (2836 - 149) / 61 = 44 at
-// m_name's operator>>; retail's call needs (B - 149) / r < 41, i.e. a
-// budget below 2650 there (root cost about 93 lower) or at least 66
-// remaining root sites (five more after it), as the replay above finds.
-// Measured 2026-12-07 (lane CC1, inline replay windows from the traced
-// root): free sites before the town-type readBitset never move a decision;
-// with no insertion the root must be 1395..1414, with k free sites after the
-// last destructor 1418..1439 (k = 1), 1438..1460 (2), 1459..1480 (3). Every
-// `readValue<signed char>(stream) != 0` through an inline readBool (each site
-// byte-identical, 3 tuples cheaper) gives a root of 1448 (91.21%). With that,
-// an int heroID, the twin's per-pass first-identity pointer and three empty
-// inline calls at the end (diagnostic only) the body reaches 99.45%: every
-// call, block and the 0x4cc frame agree; left are the main-town else arm's
-// &m_mainTownLoc (EAX for retail's EDX), the version-13 reads one scratch
-// step ahead, and `cmp eax, 0xff` for retail's `cmp al, -1`. Under that
-// diagnostic the rotation does not move with the else arm's order, the
-// location read first, hasMainTown/generateHero/randomHero locals, readBool
-// at any single site, or the heroID spellings (field cast 98.03, byte local
-// 98.28); compile-m gives one assembly over all declaration offsets.
-// Ternary defaults (-14 tuples) and the location after the if (-13) contradict
-// retail's per-branch stores and calls.
-// Round 3 (same diagnostic): retail's hero-ID test (`and eax, 0xff;
-// cmp al, -1; mov [edi+0x24], eax`) comes out exactly from an int heroID
-// compared as static_cast<unsigned char>; the twin's field-cast form gives
-// the same instructions one scratch register on (`and ecx, 0xff; mov al, cl`),
-// so it is the rotation, not the spelling, that differs there. The rotation
-// starts at the else arm's &m_mainTownLoc and does not move with -1 spelled
-// eTownNeutral, braces, an else-if chain or the < 17 arm first; a bool local
-// for m_bRandomTown or an int local for the >= 17 town type gives retail's
-// EDX there but moves the slot pointer to EBX (94.0..94.3%).
-// Loki's RoE reader (h3maped 0x0813e38c, inside TGameMap::_TImpl's stream
-// constructor) reads each player byte into a reused signed char local and
-// passes it to a TPlayerInfo setter (setBHumanPlayable, setBComputerPlayable,
-// setBehaviorType, setBGenerateHero); it reads the random-hero and hero-ID
-// bytes with one chained `>>` into two signed char locals, skips the record
-// when the ID is <= -1 (`cmp byte, 0xff; jle`), and reads the location
-// straight into the map's TMapLoc. Round 4 (register trace, same diagnostic):
-// all 161 scratch requests rotate strictly; C2 takes them in two merged runs,
-// IL temporaries in ascending handle order and its own temporaries in
-// descending order, not in code order. Dropping either main-town location
-// read removes one request before the else arm's (index 79, EAX); retail's
-// EDX there needs one temporary fewer in that run. No spelling of the town
-// copy, the >= 16 branch or the custom-town read removes one.
+// A scalar the file keeps narrower than the header's field: read in the
+// file's width through readValue, stored through a reference to the field.
+// The reference is what retail's hero roster shows: the identity vector's
+// base is loaded before the ID read and indexed after it (0x423267,
+// 0x42327f), then loaded again for the name (0x423282). The field's address
+// is the call's argument, so its base is evaluated first; an assignment
+// from readValue loads the base after the read, and one bound identity
+// reference serves the name without a second load. The map editor's reader
+// has the same sequence (h3maped 0x43b42e). Names inferred.
+inline void readChar(TRawIStream& stream, bool& value)
+{
+    value = readValue<signed char>(stream) != 0;
+}
+
+inline void readChar(TRawIStream& stream, int& value)
+{
+    value = readValue<signed char>(stream);
+}
+
+inline void readChar(TRawIStream& stream, unsigned int& value)
+{
+    value = readValue<signed char>(stream);
+}
+
+inline void readByte(TRawIStream& stream, int& value)
+{
+    value = readValue<unsigned char>(stream);
+}
+
+inline void readByte(TRawIStream& stream, unsigned int& value)
+{
+    value = readValue<unsigned char>(stream);
+}
+
+inline void readLong(TRawIStream& stream, unsigned int& value)
+{
+    value = readValue<long>(stream);
+}
+
+// The header as the map file has it. Retail calls every scalar read out of
+// line and expands the strings, bit sets and containers; which of their
+// members it expands is the inline budget's, and the budget is the body's
+// own cost: 1397..1419 tuples make retail's every decision (inline replay
+// over the traced sites; this body costs 1419). Three decisions bound it.
+// The name's and the description's reads call string::end() (0x422ca2,
+// 0x422d46) where the three later strings expand it; the older editions'
+// town-type readBitset calls the bit set's subscript (0x422fa3) where the
+// four other bit sets expand it; the last of them, the custom heroes'
+// availability (0x423786), still has to. Measured (2026-12-07, lane FG):
+// - The main town's location is read once, after the version branch. C2
+//   copies that call into both arms (0x422f58, 0x42304e) and gives both
+//   copies' argument one scratch register (EDX); a read written in each arm
+//   is two requests, and from the second arm on every scratch register is
+//   one rotation step off.
+// - The first hero's ID is stored, then compared as a byte through its
+//   field (and eax, 0xff; cmp al, -1; mov [edi+0x24], eax at 0x423089), as
+//   the map editor's reader does. A byte local compared directly keeps the
+//   value in a second register.
+// - Every field read goes through the by-reference readers above. Besides
+//   the roster's load order, a call costs 12 or 13 tuples where the
+//   assignment from readValue costs 13 (a number) or 15 (a flag, with its
+//   != 0): the body costs 1429 with the readers and indexed loops.
+// - The two counted loops whose index is not used count their count down
+//   (5 tuples less each than an index compared with it; retail counts down
+//   either way, 0x42351a and 0x423890). `while (count-- > 0)` keeps a copy
+//   of the count (lea edi, [ebx]; mov ecx, eax; dec eax; inc eax).
+// - Single statements go unbraced and the two indices are declared once
+//   ahead of their loops, as readBitset's is (RawStream.h): braces and
+//   for-scope indices cost 41 tuples more with no instruction changed.
+// Refuted: ternary defaults (one merged store where retail stores in each
+// arm, 0x422c60 and 0x422c64); the roster's ID and name in one chained
+// expression through a hero-ID operator>> (other roster code); a
+// two-parameter readValue<T>(stream, field) template (VC6 gives the
+// instances that differ only in T one name and one body); the map editor's
+// `stream >> legacyHeaderByte` (a call: operator>> is free but its _read
+// is not, where read() is charged at the root and expands, 0x423359).
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
     unsigned int player;
     unsigned int i;
     if (version >= 10)
-        m_bPlayable = readValue<signed char>(stream) != 0;
+        readChar(stream, m_bPlayable);
     else
         m_bPlayable = true;
-    m_dimension = readValue<long>(stream);
-    m_bTwoLayer = readValue<signed char>(stream) != 0;
+    readLong(stream, m_dimension);
+    readChar(stream, m_bTwoLayer);
     stream >> m_name >> m_desc;
-    m_difficulty = readValue<signed char>(stream);
+    readChar(stream, m_difficulty);
     if (version >= 20)
-        m_maxHeroLevel = readValue<unsigned char>(stream);
+        readByte(stream, m_maxHeroLevel);
     else
         m_maxHeroLevel = 0;
     for (player = 0; player < kNumPlayers; player++) {
         TPlayerSlot& slot = m_aPlayer[player];
-        slot.m_bHumanPlayable = readValue<signed char>(stream) != 0;
-        slot.m_bComputerPlayable = readValue<signed char>(stream) != 0;
+        readChar(stream, slot.m_bHumanPlayable);
+        readChar(stream, slot.m_bComputerPlayable);
         slot.m_behaviorType = TPlayerInfo::TBehaviorType(readValue<signed char>(stream));
         if (version >= 8) {
             if (version >= 26)
-                slot.m_bCustomTownTypes = readValue<signed char>(stream) != 0;
+                readChar(stream, slot.m_bCustomTownTypes);
             if (version >= 16)
                 readBitset(stream, &slot.m_townTypes);
             else {
@@ -246,43 +241,40 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
                 std::copy(bitset_iterator<8>(townTypes), bitset_iterator<8>(townTypes, 8),
                           bitset_iterator<kNumTownTypes>(slot.m_townTypes));
             }
-            slot.m_bRandomTown = readValue<signed char>(stream) != 0;
+            readChar(stream, slot.m_bRandomTown);
         }
         if (version >= 9) {
-            slot.m_bHasMainTown = readValue<signed char>(stream) != 0;
+            readChar(stream, slot.m_bHasMainTown);
             if (slot.m_bHasMainTown) {
                 if (version >= 17) {
-                    slot.m_bGenerateHero = readValue<signed char>(stream) != 0;
-                    slot.m_mainTownType = readValue<signed char>(stream);
-                    stream >> slot.m_mainTownLoc;
+                    readChar(stream, slot.m_bGenerateHero);
+                    readChar(stream, slot.m_mainTownType);
                 } else {
                     slot.m_bGenerateHero = true;
                     slot.m_mainTownType = -1;
-                    stream >> slot.m_mainTownLoc;
                 }
+                stream >> slot.m_mainTownLoc;
             } else
                 slot.m_bGenerateHero = false;
         }
         if (version >= 13) {
-            slot.m_bRandomHero = readValue<signed char>(stream) != 0;
-            unsigned char heroID = readValue<unsigned char>(stream);
-            slot.m_heroID = heroID;
-            if (heroID != 0xff) {
-                slot.m_heroPortrait = readValue<unsigned char>(stream);
+            readChar(stream, slot.m_bRandomHero);
+            readByte(stream, slot.m_heroID);
+            if (static_cast<unsigned char>(slot.m_heroID) != 0xff) {
+                readByte(stream, slot.m_heroPortrait);
                 stream >> slot.m_heroName;
             }
         }
         if (version >= 17)
-            slot.m_numPlaceholders = readValue<signed char>(stream);
+            readChar(stream, slot.m_numPlaceholders);
         else
             slot.m_numPlaceholders = 0;
         if (version >= 18) {
             unsigned int numHeroes = readValue<unsigned int>(stream);
             slot.m_heroes.resize(numHeroes, THeroIdentity());
             for (i = 0; i < numHeroes; i++) {
-                THeroIdentity& identity = slot.m_heroes[i];
-                identity.m_heroID = readValue<unsigned char>(stream);
-                stream >> identity.m_name;
+                readByte(stream, slot.m_heroes[i].m_heroID);
+                stream >> slot.m_heroes[i].m_name;
             }
         }
     }
@@ -292,10 +284,10 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     }
     _readVictoryCondition(m_vcData, stream, version);
     _readLossCondition(m_lcData, stream, version);
-    m_numTeams = readValue<signed char>(stream);
+    readChar(stream, m_numTeams);
     if (m_numTeams > 0)
         for (player = 0; player < kNumPlayers; player++)
-            m_aTeam[player] = readValue<signed char>(stream);
+            readChar(stream, m_aTeam[player]);
     else
         std::fill_n(m_aTeam, static_cast<unsigned int>(kNumPlayers), 0);
     if (version >= 16)
@@ -309,14 +301,14 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     if (version >= 17) {
         unsigned int numPlaceholderHeroes = readValue<unsigned int>(stream);
         m_placeholderHeroIDs.reserve(numPlaceholderHeroes);
-        for (i = 0; i < numPlaceholderHeroes; i++) {
+        for (; numPlaceholderHeroes > 0; numPlaceholderHeroes--) {
             THeroID heroID = THeroID(readValue<unsigned char>(stream));
             m_placeholderHeroIDs.push_back(heroID);
         }
     }
     if (version >= 25) {
         unsigned int numCustomHeroes = readValue<unsigned char>(stream);
-        for (i = 0; i < numCustomHeroes; i++) {
+        for (; numCustomHeroes > 0; numCustomHeroes--) {
             std::string name;
             TPlayerMask availability;
             int heroID = readValue<unsigned char>(stream);
