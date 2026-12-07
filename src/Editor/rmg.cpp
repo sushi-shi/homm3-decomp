@@ -7005,6 +7005,12 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // (+0xd4). The setters testing isConnectionPresent() lower six functions;
 // clearing the two marks through an inline helper or in the other order is
 // flat.
+// 2026-12-07 state oracle: one fewer rotating scratch request before
+// request 5 (the second setPathClearance's tile load, +0xd4) gives 100%;
+// colouring and priority probes change nothing. So one value ahead of it
+// takes a rotating request here that retail's source gets without one (an
+// inlined getter's result, regalloc.md 3a-1). setPathClearance testing
+// isConnectionPresent() is not it (99.90 -> 99.30, commitTreasureGroup 98.07).
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
 VA_AT(h3maped, 0x004a5a23, 0x1e4)
