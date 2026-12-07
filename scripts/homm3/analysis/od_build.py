@@ -986,6 +986,38 @@ def object_functions(path: Path) -> dict[str, ObjFunction]:
     return out
 
 
+def object_locals(path: Path) -> dict[str, list[tuple[int, str]]]:
+    """Each procedure's frame variables, [ebp+offset] -> name, from the
+    CodeView symbols a /ZI object carries (S_GPROC32/S_LPROC32 opening a
+    procedure, S_BPREL32 its frame variables)."""
+    d = Path(path).read_bytes()
+    _m, nsec, _t, _symptr, _nsym, optsz, _c = struct.unpack_from("<HHIIIHH", d, 0)
+    out: dict[str, list[tuple[int, str]]] = {}
+    for i in range(nsec):
+        at = 20 + optsz + 40 * i
+        if d[at:at + 8].rstrip(b"\0") != b".debug$S":
+            continue
+        size, raw = struct.unpack_from("<II", d, at + 16)
+        sec = d[raw:raw + size]
+        k = 4 if size >= 4 and u32(sec, 0) in (1, 2) else 0
+        current = None
+        while k + 4 <= len(sec):
+            length, kind = struct.unpack_from("<HH", sec, k)
+            body = sec[k + 4:k + 2 + length]
+            if kind in (0x100A, 0x100B) and len(body) > 35:   # S_LPROC32 / S_GPROC32
+                n = body[35]
+                current = body[36:36 + n].decode("latin1")
+                out.setdefault(current, [])
+            elif kind == 0x1006 and current is not None and len(body) >= 9:   # S_BPREL32
+                offset = struct.unpack_from("<i", body, 0)[0]
+                n = body[8]
+                out[current].append((offset, body[9:9 + n].decode("latin1")))
+            if length < 2:
+                break
+            k += 2 + length
+    return out
+
+
 def base_relocations(pe: Pe) -> set[int]:
     """VAs of the image's HIGHLOW base relocations."""
     pe_at = u32(pe.data, 0x3c)
@@ -1392,9 +1424,30 @@ def body_diff(p: Pairing, objects: dict[str, ObjFunction], name: str, o: int | N
         ours, our_slots = _number_slots(ours)
         head = [f"frame slots in first-use order (od -> ours): " + " ".join(
             f"{a}->{b}" for a, b in zip(their_slots, our_slots))]
+        names = _our_frame_names(f, name)
+        if names:
+            # /Od places locals in declaration order, from the frame pointer down
+            mapped = dict(zip(their_slots, our_slots))
+            order = sorted(their_slots, key=lambda k: -int(k, 16))
+            head.append("/Od declaration order: " + " ".join(
+                f"{names.get(int(mapped[k], 16), '?')}@{k}" for k in order if k in mapped)
+                + "   ours: " + " ".join(f"{n}@-0x{-o:x}" for o, n in sorted(
+                    names.items(), key=lambda kv: -kv[0]) if o < 0))
     else:
         head = []
     return head + list(difflib.unified_diff(theirs, ours, f"od:0x{o:08x}", f"ours:{name}", n=3, lineterm=""))
+
+
+def _our_frame_names(f: "ObjFunction", name: str) -> dict[int, str]:
+    """[ebp+offset] -> variable name of our function, from its object's
+    CodeView (the unit's /ZI object)."""
+    from homm3.core.undname import demangle, qualified
+    if not f.unit:
+        return {}
+    plain = demangle([name]).get(name)
+    proc = qualified(plain) if plain else name
+    table = object_locals(ROOT / "build/od-build/obj" / f"{f.unit}.obj").get(proc or "", [])
+    return {offset: var for offset, var in table}
 
 
 _SLOT = re.compile(r"ebp - (0x[0-9a-f]+|\d+)\]")
