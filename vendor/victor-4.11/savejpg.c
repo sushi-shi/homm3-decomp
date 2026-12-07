@@ -297,9 +297,11 @@ static void victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out
 static int victorJpegSetupFrame(unsigned int components);
 static int victorJpegDecodeHuffman(VictorJpegHuffman* huffman);
 static unsigned int victorJpegReadableLength(const void* pointer, unsigned int size);
+static unsigned int victorJpegSegmentLength(unsigned char* marker);
+static unsigned short victorJpegRestartLength(unsigned char* marker);
 
 #define victorJpegBigEndian16(p) \
-    (unsigned int)(((p)[0] << 8) | (p)[1])
+    ((unsigned short)(*(unsigned short*)(p) << 8) | (*(unsigned short*)(p) >> 8))
 
 // repfiles98 0x40b9e0 (exported)
 OD_ADDRESS(0x00736580, 0x17)
@@ -1307,17 +1309,33 @@ void __cdecl victorDestroyLock4(void)
 
 // repfiles98 0x40c2d4: reads the markers up to the scan: the frame, the
 // table definitions (noted by offset, read later), the restart interval
-// and the JFIF APP0 identifier. Sets the scan's data offset.
+// and the JFIF APP0 identifier. Sets the scan's data offset. The archive
+// (a later Victor than repfiles98) numbers the components from the frame's
+// first identifier and range-checks them. Its relocations agree; its body
+// is 0x30 bytes longer: each marker case stores the marker pointer to a
+// further frame slot (0xb0, 0xcc, 0xd0, 0xd8, 0xdc below EBP, and the
+// table-noting expansions' 0xf8 and 0x120), which no helper-argument or
+// cast spelling tried here reproduces.
 OD_ADDRESS(0x007381e0, 0x99c)
 static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                                 VictorJpegData* data)
 {
-    OFSTRUCT file;
-    int status = -43;
-    int expectStart = 1;
-    int expectJfif = 1;
-    long offset = 0;
-    int i;
+    OFSTRUCT reOpenBuff;
+    unsigned int factors;
+    int base;
+    int expectStart;
+    unsigned int tables;
+    int expectJfif;
+    long offset;
+    unsigned int id;
+    unsigned int length;
+    unsigned int i;
+    unsigned char* marker;
+    int status;
+    status = -43;
+    expectStart = 1;
+    expectJfif = 1;
+    offset = 0;
     if (!filename) {
         if (IsBadHugeReadPtr(buffer, 100) == 1)
             return -52;
@@ -1328,7 +1346,7 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
         g_victorJpegSeek = victorJpegSeekMemory;
         g_victorJpegRead = victorJpegReadMemory;
     } else {
-        g_victorJpegFile = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+        g_victorJpegFile = OpenFile(filename, &reOpenBuff, OF_SHARE_DENY_WRITE);
         if (g_victorJpegFile < 0)
             return -4;
         g_victorJpegClose = (VictorJpegClose)_lclose;
@@ -1337,12 +1355,10 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
     }
     memset(data, 0, sizeof(*data));
     data->m_type = -1;
-    for (i = 0; i < 4; ++i) {
-        memset(&g_victorJpegComponents[i], 0, sizeof(g_victorJpegComponents[i]));
-        memset(&g_victorJpegQuantTables[i], 0, sizeof(g_victorJpegQuantTables[i]));
-        memset(&g_victorJpegAcTables[i], 0, sizeof(g_victorJpegAcTables[i]));
-        memset(&g_victorJpegDcTables[i], 0, sizeof(g_victorJpegDcTables[i]));
-    }
+    memset(g_victorJpegDcTables, 0, sizeof(g_victorJpegDcTables));
+    memset(g_victorJpegAcTables, 0, sizeof(g_victorJpegAcTables));
+    memset(g_victorJpegQuantTables, 0, sizeof(g_victorJpegQuantTables));
+    memset(g_victorJpegComponents, 0, sizeof(g_victorJpegComponents));
     g_victorJpegRestartInterval = 0;
     g_victorJpegBuffer = (unsigned char*)(malloc(0x10000));
     if (!g_victorJpegBuffer) {
@@ -1354,24 +1370,20 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
         g_victorJpegEmptyReads = 0;
         __try {
             for (;;) {
-                unsigned char* marker;
-                unsigned int length;
-                int code;
                 if (g_victorJpegPosition >= g_victorJpegEnd)
                     victorJpegFillBuffer();
-                marker = g_victorJpegBuffer + g_victorJpegPosition;
-                if (*marker != 0xff) {
+                if (g_victorJpegBuffer[g_victorJpegPosition] != 0xff) {
                     ++g_victorJpegPosition;
                     ++offset;
                     continue;
                 }
+                marker = g_victorJpegBuffer + g_victorJpegPosition;
                 if (expectStart == 1) {
                     if (*(unsigned short*)marker != 0xd8ff)
                         break;
                     expectStart = 0;
                 }
-                code = *(unsigned short*)marker;
-                switch (code) {
+                switch (*(unsigned short*)marker) {
                 case 0x00ff: case 0x01ff:
                 case 0xd0ff: case 0xd1ff: case 0xd2ff: case 0xd3ff: case 0xd4ff:
                 case 0xd5ff: case 0xd6ff: case 0xd7ff: case 0xd8ff: case 0xffff:
@@ -1379,75 +1391,58 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                     offset += 2;
                     continue;
                 case 0xc0ff: case 0xc1ff: case 0xc2ff: case 0xc3ff:
-                case 0xc9ff: case 0xcaff: case 0xcbff: {
-                    unsigned int type;
-                    unsigned char* count;
-                    unsigned char* specification;
-                    VictorJpegComponent* component;
-                    int* sampling;
-                    unsigned int i;
-                    length = victorJpegBigEndian16(marker + 2);
-                    type = *(unsigned short*)marker >> 8;
-                    if (type >= 0xc0 && type <= 0xcb)
-                        data->m_type = type & 0xf;
+                case 0xc9ff: case 0xcaff: case 0xcbff:
+                    length = victorJpegSegmentLength(marker);
+                    i = *(unsigned short*)marker >> 8;
+                    if (i >= 0xc0 && i <= 0xcb)
+                        data->m_type = i & 0xf;
                     data->m_precision = marker[4];
                     data->m_height = victorJpegBigEndian16(marker + 5);
                     data->m_width = victorJpegBigEndian16(marker + 7);
-                    count = marker + 9;
-                    data->m_components = *count;
+                    data->m_components = marker[9];
                     data->m_bitsPerPixel = data->m_components == 1 ? 8 : 24;
-                    specification = marker + 11;
-                    component = g_victorJpegComponents;
-                    sampling = data->m_sampling;
-                    for (i = 0; i < *count; ++i) {
-                        unsigned int factors;
-                        if (component > &g_victorJpegComponents[3])
-                            break;
-                        *sampling = specification[0];
-                        factors = *sampling;
-                        component->m_horizontal = (unsigned short)((factors >> 4) & 0xff);
-                        component->m_vertical = (unsigned short)(factors & 0xf);
-                        component->m_quantSelector = specification[1];
-                        specification += 3;
-                        ++component;
-                        ++sampling;
+                    base = marker[10] != 0;
+                    for (i = 0; i < marker[9]; i++) {
+                        id = marker[i * 3 + 10] - base;
+                        factors = marker[i * 3 + 11];
+                        // Retail bug: the sampling is stored before the
+                        // identifier is range-checked.
+                        data->m_sampling[id] = factors;
+                        if (id <= 3) {
+                            g_victorJpegComponents[id].m_horizontal = (unsigned char)(factors >> 4);
+                            g_victorJpegComponents[id].m_vertical = (unsigned char)(factors & 0xf);
+                            g_victorJpegComponents[id].m_quantSelector = marker[i * 3 + 12];
+                        }
                     }
                     g_victorJpegPosition += length + 2;
                     offset += length + 2;
                     continue;
-                }
                 case 0xd9ff:
                     goto failed;
-                case 0xdaff: {
-                    unsigned char* count = marker + 4;
-                    VictorJpegComponent* component = g_victorJpegComponents;
-                    unsigned char* selectors = marker + 6;
-                    unsigned int i;
-                    for (i = 0; i < *count; ++i) {
-                        unsigned int tables;
-                        if (component > &g_victorJpegComponents[3])
-                            break;
-                        tables = *selectors;
-                        component->m_dcSelector = (unsigned short)((tables >> 4) & 0xff);
-                        component->m_acSelector = (unsigned short)(tables & 0xf);
-                        ++component;
-                        selectors += 2;
+                case 0xdaff:
+                    base = marker[5] != 0;
+                    for (i = 0; i < marker[4]; i++) {
+                        id = marker[i * 2 + 5] - base;
+                        tables = marker[i * 2 + 6];
+                        if (id <= 3) {
+                            g_victorJpegComponents[id].m_dcSelector = (unsigned char)(tables >> 4);
+                            g_victorJpegComponents[id].m_acSelector = (unsigned char)(tables & 0xf);
+                        }
                     }
-                    g_victorJpegDataOffset = *count * 2 + 8 + offset;
+                    g_victorJpegDataOffset = offset + marker[4] * 2 + 8;
                     status = 0;
                     goto done;
-                }
                 case 0xe0ff:
                     if (expectJfif == 1 && lstrcmpA((char*)(marker + 4),
                                                     g_victorJfifIdentifier))
                         goto failed;
                     expectJfif = 0;
-                    length = victorJpegBigEndian16(marker + 2);
+                    length = victorJpegSegmentLength(marker);
                     g_victorJpegPosition += length + 2;
                     offset += length + 2;
                     continue;
                 }
-                length = victorJpegBigEndian16(marker + 2);
+                length = victorJpegSegmentLength(marker);
                 if (g_victorJpegPosition + length > g_victorJpegEnd)
                     victorJpegFillBuffer();
                 switch (*(unsigned short*)marker) {
@@ -1458,8 +1453,7 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                     victorJpegNoteQuantTables(marker, offset);
                     break;
                 case 0xddff:
-                    g_victorJpegRestartInterval =
-                        (unsigned short)(victorJpegBigEndian16(marker + 4));
+                    g_victorJpegRestartInterval = victorJpegRestartLength(marker);
                     break;
                 }
                 g_victorJpegPosition += length + 2;
@@ -1654,49 +1648,73 @@ static int victorJpegWriteHeaders(int height, int width)
 // the file offset of its values.
 static void victorJpegNoteQuantTables(unsigned char* marker, long offset)
 {
-    unsigned int length = (unsigned short)((marker[2] << 8) | marker[3]) + 2;
-    unsigned int position = 4;
+    unsigned int length;
+    unsigned int position;
+    unsigned char* p;
+    unsigned int precision;
+    unsigned int size;
+    unsigned int id;
+    length = victorJpegBigEndian16(marker + 2) + 2;
+    position = 4;
     offset += 5;
     do {
-        unsigned char specification = marker[position];
-        unsigned int precision = specification >> 4;
-        unsigned int size = (precision << 6) + 0x41;
-        VictorJpegTable* table = &g_victorJpegQuantTables[specification & 0xf];
-        table->m_offset = offset;
-        table->m_info = (unsigned short)precision;
+        p = marker + position;
+        precision = *p >> 4;
+        size = (precision << 6) + 0x41;
+        id = *p & 0xf;
+        g_victorJpegQuantTables[id].m_offset = offset;
+        g_victorJpegQuantTables[id].m_info = (unsigned short)precision;
         position += size;
         offset += size;
-    } while (length > position);
+    } while (position < length);
 }
+
 
 // repfiles98 0x40ed54: notes each table of a DHT segment: its value count
 // and the file offset of its definition.
 static void victorJpegNoteHuffmanTables(unsigned char* marker, long offset)
 {
-    unsigned int length = (unsigned short)((marker[2] << 8) | marker[3]) + 2;
-    unsigned int position = 4;
+    unsigned int length;
+    unsigned int position;
+    unsigned char* bits;
+    unsigned int count;
+    unsigned int i;
+    unsigned int size;
+    unsigned int id;
+    length = victorJpegBigEndian16(marker + 2) + 2;
+    position = 4;
     offset += 5;
     do {
-        unsigned int count = 0;
-        unsigned char* bits = marker + position;
-        unsigned int i;
-        unsigned int size;
-        unsigned char specification;
-        VictorJpegTable* table;
-        for (i = 1; i <= 16; ++i)
-            count += bits[i];
+        bits = marker + position;
+        count = 0;
+        for (i = 0; i < 16; i++)
+            count += bits[i + 1];
         size = count + 17;
-        specification = *bits;
-        if (!(specification & 0xf0))
-            table = &g_victorJpegDcTables[specification & 0xf];
-        else
-            table = &g_victorJpegAcTables[specification & 0xf];
-        table->m_offset = offset;
-        table->m_info = (unsigned short)count;
+        id = *bits & 0xf;
+        if (!(*bits & 0xf0)) {
+            g_victorJpegDcTables[id].m_offset = offset;
+            g_victorJpegDcTables[id].m_info = (unsigned short)count;
+        } else {
+            g_victorJpegAcTables[id].m_offset = offset;
+            g_victorJpegAcTables[id].m_info = (unsigned short)count;
+        }
         position += size;
         offset += size;
-    } while (length > position);
+    } while (position < length);
 }
+
+// The length field of a marker segment.
+static unsigned int victorJpegSegmentLength(unsigned char* marker)
+{
+    return victorJpegBigEndian16(marker + 2);
+}
+
+// A DRI segment's restart interval.
+static unsigned short victorJpegRestartLength(unsigned char* marker)
+{
+    return (unsigned short)victorJpegBigEndian16(marker + 4);
+}
+
 
 // repfiles98 0x40edd8: a quantization table's values, 8- or 16-bit
 // (big-endian).
