@@ -1533,7 +1533,7 @@ Per member (keys are `odbuild claims --keys`):
   reporting success. The codec tables keep their LZW rows (retail data).
   Archive order; the entry decoders out of line behind the IFD reader;
   the six byte kernels, the run length and the bit reversal assembly.
-  The member's .bss is unchanged (0xa8). 22/33 exact, 26/33 keys; open:
+  The member's .bss is unchanged (0xa8). 20/33 exact, 27/33 keys; open:
   `savetifpage`, the strip writer and reader (the G4 row reader expanded
   into the reader), `loadtifpage`, the IFD reader (one entry-offset call
   more than the archive).
