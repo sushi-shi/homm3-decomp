@@ -6,7 +6,8 @@
 every non-static function and global of the game, with Itanium-mangled C++
 names. The port's own `__FILE__` strings (`sk_linux.cpp`, `kblinux.cpp`,
 `smackmgr_linux.cpp`, `remote_linux.cpp`) show it was built on top of Loki's
-Linux port of the game: an RoE/Loki-era copy of the original source, plus
+Linux port of the game: an older copy of the original source than Complete
+(mostly Dreamcast's interfaces), plus
 DotEmu's renderer, Theora player, touch input, achievements and JNI glue.
 There are no debug sections (.debug_*, .stab); `.comment` names the compiler.
 

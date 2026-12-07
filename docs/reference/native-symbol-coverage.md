@@ -559,9 +559,10 @@ SHA-256; never executed) into `build/hd-android/symbols.tsv` and
 functions that address a global, through the PIC `ldr`/`add pc` pairs) and
 `hd class` read single entries. The library has no `.debug_*` sections. Its
 `__FILE__` strings (`sk_linux.cpp`, `kblinux.cpp`, `smackmgr_linux.cpp`)
-show DotEmu built on Loki's Linux port; the custom-campaign traits and
-`CAdvancedOption` place the game source after SoD, before Complete's
-Armageddon's Blade campaign editor. The iOS 1.2.0 Mach-O
+show DotEmu built on Loki's Linux port. Its game interfaces are mostly
+Dreamcast's (older than Complete: `void*` file handles, the seer-hut
+dialogs, the custom-campaign traits), with a few later than Dreamcast's
+(the three-parameter `record_hide_hero`). The iOS 1.2.0 Mach-O
 (`hd-ios-1.2.0/ios120.macho`) is unencrypted (`cryptid` 0) but stripped:
 687 symbols, 11 defined (libc++ type_info), about 200 RTTI name strings and
 the DotEmu `__FILE__` paths; the census does not read it.
@@ -630,6 +631,7 @@ Open leads (still `unused`): `ExtractCampaignMap`, `GetNextPlayer`,
 `combatManager::CheckCastleAttack`, and globals such as
 `gDwellingBaseResourceValues`, `gWanderingMonsterSpriteNames`,
 `scrollCommands` and the campaign music tables: older bodies whose Complete
-counterpart, if any, is not paired yet. The HD port has no campaign-editor
-classes (`TScenario`, the `t_start_*_bonus` family) and no map-editor code
-beyond the shared map structures.
+counterpart, if any, is not paired yet. The HD port ships no editors: it
+has no campaign-editor classes (`TScenario`, the `t_start_*_bonus` family)
+and no map-editor code beyond the game's own map structures (`NewfullMap`,
+`NewSMapHeader`, `CObjectType`), whose names the source already uses.
