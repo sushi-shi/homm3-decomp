@@ -56,8 +56,9 @@ typedef struct VictorTgaHeader {
 typedef int (*VictorTgaConvert)(unsigned char* destination,
                                 unsigned char* source, int count);
 
-// TGA 2.0 footer signature and the software name.
-DATA(0x0068d740) char g_victorTgaSignature[18] = "TRUEVISION-XFILE.";
+// The TGA 2.0 footer (the extension and developer offsets, both zero, and
+// the signature) and the software name.
+DATA(0x0068d738) char g_victorTgaFooter[26] = "\0\0\0\0\0\0\0\0TRUEVISION-XFILE.";
 DATA(0x0068d754) const char* g_victorSoftwareName =
     DATA_COMPGEN(0x0068d758, victorImageText, "Victor Image");
 
@@ -365,14 +366,13 @@ int _export WINAPI loadtgapalette(const char* fname, RGBQUAD* paltab)
 
 // repfiles98 0x4106b8 (exported): writes a 24-bit image area as a TGA
 // file, run-length encoded when asked, with the TGA 2.0 footer. A failed
-// file is deleted. repfiles98 writes the footer from a 26-byte record (the
-// two zero offsets and the signature); retail's member holds the 18-byte
-// signature alone, so the record is put together here.
+// file is deleted. The footer is written from its 26-byte record, as in
+// repfiles98 and the archive (0x8186c8, eight zero bytes before the
+// signature; the game's copy is at 0x68d738).
 OD_ADDRESS(0x0073ea50, 0x54b)
 int _export WINAPI savetga(const char* fname, imgdes* srcimg, int cmp)
 {
     OFSTRUCT file;
-    char footer[26];
     int status = checkrange_(srcimg);
     if (status)
         return status;
@@ -387,12 +387,10 @@ int _export WINAPI savetga(const char* fname, imgdes* srcimg, int cmp)
         g_victorTgaRows = srcimg->endy - srcimg->sty + 1;
         victorTgaWriteHeader(g_victorTgaRows, g_victorTgaColumns, cmp);
         status = victorTgaWritePixels(srcimg, cmp);
-        if (!status) {
-            memset(footer, 0, 8);
-            memcpy(footer + 8, g_victorTgaSignature, sizeof(g_victorTgaSignature));
-            if (_lwrite(g_victorTgaFile, footer, sizeof(footer)) != sizeof(footer))
-                status = -3;
-        }
+        if (!status
+            && _lwrite(g_victorTgaFile, g_victorTgaFooter, sizeof(g_victorTgaFooter))
+                   != sizeof(g_victorTgaFooter))
+            status = -3;
         _lclose(g_victorTgaFile);
         if (status)
             OpenFile(fname, &file, OF_DELETE);
@@ -561,7 +559,7 @@ static int victorTgaReadInfo(const char* filename, VictorTgaData* data)
     _lread(handle, footer, sizeof(footer));
     _lclose(handle);
     if ((header.m_imageType < 1 || header.m_imageType > 11)
-        && memcmp(footer, g_victorTgaSignature, 16))
+        && memcmp(footer, g_victorTgaFooter + 8, 16))
         return -25;
     data->m_idLength = header.m_idLength;
     data->m_colorMapType = header.m_colorMapType;
