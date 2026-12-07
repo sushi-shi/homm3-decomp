@@ -291,6 +291,25 @@ fit sets come from a key function that files its anonymous namespace's
 plain statics, `kCastleGenerator1Traits` ..., at file scope; they are not
 reliable.)
 
+With the anonymous namespace's plain statics keyed in their namespace
+(`plain_namespaces`, 2026-12-07) and the allowed shifts read from each
+compiled object against its delinked retail object (`.bss` symbol order of
+`objdiff/target`, names normalized; the delinked campaign editor objects
+carry no guard names for CampaignEditorText, whose set stays the linked
+one): TownTypeTraits's first guard ($S42) admits 0, -2, -6, -8 and its second
+($S287) +1, +2, +7..+10, no common shift; the map editor's walk objects
+whose guards the delink names are rmg, rmg_terrain, objecttype,
+creaturetype, herodefs, spelldefs and objnames, and only objnames
+(0 among -9..+7) has every other symbol in walk order; the rest carry an
+anonymous namespace whose retail name (path and second) is unknown, so
+their guards' intervals are not yet evidence. GameMap, Tile, PannerCtrl
+and MapEditorText emit guards the delinked objects do not name. The joint
+picture is three single numbers: one for the readers of `Editor/stdafx.h`
+(GameResource, Player, SkillMasteryTraits), one between TownTypeTraits's
+two functions, and CampaignEditorText's 3k + 1; the last cannot be the
+same +1 as the others unless its own strings differ, which its retail
+`.bss` rules out.
+
 artifact's statics, by scope number (the running count in their
 decorated names): retail's walk needs `artifactStrings` (now scope 8, key
 386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
