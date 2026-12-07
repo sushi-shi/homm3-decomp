@@ -273,6 +273,61 @@ def _owner_compgen(source: str) -> Path:
     return GAME_COMPGEN
 
 
+class _AnyEntry:
+    """A function-entry set that holds every address: `scan_file` reads
+    the owner's claims here, not its VA() entries."""
+
+    def __contains__(self, _rva) -> bool:
+        return True
+
+
+def source_compgen_claims(unit: str, source: str) -> list[tuple[str, str, str]]:
+    """(name, kind, owner) of the compiler-function claims the shared source
+    itself spells for the image that owns it, read through the claim
+    scanner (homm3.retail_labels.source.scan_file) in that image's view, as
+    the owner's model writes them into its build/gen/compgen_claims.tsv.
+    That file is regenerated only by the owner's own build, so after a
+    rename in a shared source it may still hold the old names; the source
+    never does. Empty when the source cannot be scanned."""
+    import os
+    from homm3.core import images
+    from homm3.retail_labels import source as scanner
+    path = paths.ROOT / source
+    if not path.is_file():
+        return []
+    key = images.owner(path, paths.ROOT)
+    saved = os.environ.get(images.IMAGE_ENV)
+    os.environ[images.IMAGE_ENV] = key
+    try:
+        rows = scanner.scan_file(path, _AnyEntry(), problems=[])
+    except (SystemExit, Exception):     # a claim the scanner refuses: no source view
+        return []
+    finally:
+        if saved is None:
+            os.environ.pop(images.IMAGE_ENV, None)
+        else:
+            os.environ[images.IMAGE_ENV] = saved
+    stem = f"__h3cg${path.stem}$"
+    return [(f"__h3cg${unit}$" + row["name"][len(stem):]
+             if row["name"].startswith(stem) else row["name"], row["ckind"], row["owner"])
+            for row in rows if row.get("channel") == "src-VA_COMPGEN"]
+
+
+def owner_compgen_claims(unit: str, source: str) -> list[tuple[str, str, str]]:
+    """The owning image's compiler-function claims for a shared unit: those
+    its source spells (`source_compgen_claims`), then those of the owner's
+    build/gen/compgen_claims.tsv the source scan does not give (claims the
+    model numbers or takes from headers)."""
+    from homm3.compare import canonicalize as canon
+    claims = source_compgen_claims(unit, source)
+    known = {name for name, _kind, _owner in claims}
+    claims_path = _owner_compgen(source)
+    if claims_path.is_file():
+        claims += [(c.name, c.kind, c.owner) for c in canon.load_compgen_claims(claims_path, unit)
+                   if c.name not in known]
+    return claims
+
+
 def _compgen_names(path, unit: str, source: str, own=()) -> dict[str, str]:
     """{volatile `$E` symbol: `__h3cg$` name} of a shared unit's object: the
     owning image's claims for the unit, and `own` (name, kind, owner) claims
@@ -282,10 +337,9 @@ def _compgen_names(path, unit: str, source: str, own=()) -> dict[str, str]:
     import warnings
     from homm3.compare import canonicalize as canon
     from homm3.retail_labels.source import ANONYMOUS_COMPGEN_KINDS
-    claims_path = _owner_compgen(source)
-    owner = (canon.load_compgen_claims(claims_path, unit)
-             if claims_path.is_file() else ())
-    claims = tuple(canon.CompgenClaim(c.name, c.kind, c.owner, 0) for c in owner)
+    claims = tuple(canon.CompgenClaim(name, kind, of, 0)
+                   for name, kind, of in owner_compgen_claims(unit, source)
+                   if kind not in canon.DIRECT_SYMBOL_COMPGEN_KINDS)
     known = {claim.name for claim in claims}
     claims += tuple(canon.CompgenClaim(name, kind, of, 0) for name, kind, of in own
                     if kind in ANONYMOUS_COMPGEN_KINDS and name not in known)

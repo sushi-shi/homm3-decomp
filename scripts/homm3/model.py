@@ -383,9 +383,22 @@ def _placed_compgen() -> list[list[str]]:
             for r in csv.DictReader((line for line in stream if not line.startswith("#")),
                                     delimiter="\t"):
                 known.setdefault((r["unit"], r["name"]), r)
+    # The owner's file is rewritten only by the owner's own build; a rename
+    # in the shared source reaches the placements first (their names come
+    # from the source too, homm3.census.placements.owner_compgen_claims).
+    from homm3 import manifest
+    from homm3.census.placements import source_compgen_claims
+    sources = {u["unit"]: u["source"]
+               for u in manifest.units(paths.ROOT / images.path("config/units.toml"))}
+    scanned: dict[str, dict] = {}
     rows = []
     for c in providers.placements():
         claim = known.get((c.unit, c.name))
+        if claim is None and c.name.startswith("__h3cg$") and c.unit in sources:
+            if c.unit not in scanned:
+                scanned[c.unit] = {name: {"kind": kind, "owner": owner} for name, kind, owner
+                                   in source_compgen_claims(c.unit, sources[c.unit])}
+            claim = scanned[c.unit].get(c.name)
         if claim is not None:
             rows.append([c.unit, c.name, claim["kind"], claim["owner"], "0x0"])
     return sorted(rows)
