@@ -68,7 +68,7 @@ static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* ro
 static VictorColorNode* victorCreateColorTree(unsigned int depth);
 static VictorColorNode* victorNewColorNode(const unsigned char* color, int depth);
 static int victorWidestAxis(const RGBQUAD* palette, int count);
-static void victorSortByKey(unsigned short* order, unsigned int count,
+static void __cdecl victorSortByKey(unsigned short* order, unsigned int count,
                             const unsigned short* keys);
 
 // repfiles98 0x402248
@@ -83,6 +83,7 @@ int _export WINAPI matchcolorimage(imgdes* srcimg, imgdes* desimg)
 // and 1) or the palette sorted along its widest component (modes 2 and 3),
 // with error diffusion in modes 1 and 3. The output runs one row behind
 // the input.
+OD_ADDRESS(0x007344c0, 0x5c0)
 int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
 {
     unsigned int rows, columns, y;
@@ -173,7 +174,20 @@ int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
     return status;
 }
 
+VA(0x00604660, 0x1f)  // g_victorModuleCleanups[6]; external Victor library
+VA_AT(h3maped, 0x004fcea0, 0x1f)
+VA_AT(h3ccmped, 0x00463c00, 0x1f)
+OD_ADDRESS(0x00734a80, 0x1f)
+void __cdecl victorDestroyLock2(void)
+{
+    if (g_victorLock2.initialized) {
+        DeleteCriticalSection(&g_victorLock2.cs);
+        g_victorLock2.initialized = 0;
+    }
+}
+
 // repfiles98 0x4025d8
+OD_ADDRESS(0x00734fc0, 0x25)
 static void __cdecl victorFreeColorTree(void)
 {
     if (g_victorColorLeaves)
@@ -185,6 +199,7 @@ static void __cdecl victorFreeColorTree(void)
 // repfiles98 0x402600 (assembly): matches the previous row (kept behind the
 // new one) through the cache, diffusing 7/16, 3/16, 5/16 and 1/16 of each
 // error when dithering, then keeps the new row for the next call.
+OD_ADDRESS(0x00734aa0, 0x309)
 static void victorMatchRow(unsigned char* destination, unsigned char* rows,
                            int count, int y, RGBQUAD* palette, void* context,
                            VictorFindColor find, int dither)
@@ -246,6 +261,7 @@ static void victorMatchRow(unsigned char* destination, unsigned char* rows,
 // repfiles98 0x402920 (assembly): searches outward from the sorted position
 // nearest the colour's key component until the key distance alone exceeds
 // the best full distance.
+OD_ADDRESS(0x00735120, 0x134)
 static int victorFindSortedColor(int red, int green, int blue, void* context)
 {
     VictorSortedPalette* sorted = (VictorSortedPalette*)context;
@@ -303,6 +319,7 @@ static int victorFindSortedColor(int red, int green, int blue, void* context)
 
 // repfiles98 0x402a4c: sorts the palette along its widest component and
 // fills the 256-entry lookup with the sorted position nearest each value.
+OD_ADDRESS(0x00734ff0, 0x121)
 static int victorSortPalette(VictorSortedPalette* sorted)
 {
     unsigned short* keys;
@@ -357,6 +374,7 @@ static int victorSortPalette(VictorSortedPalette* sorted)
 // repfiles98 0x402b8c (assembly): descends the octree as far as the colour
 // leads, then takes the nearest leaf under the last branch (or the leaf's
 // parent).
+OD_ADDRESS(0x00735260, 0x12a)
 static int victorFindTreeColor(int red, int green, int blue, void* context)
 {
     VictorColorNode* stack[32];
@@ -425,6 +443,7 @@ static int victorFindTreeColor(int red, int green, int blue, void* context)
 }
 
 // repfiles98 0x402cc8: an octree of depth 5 over the palette.
+OD_ADDRESS(0x00734db0, 0x206)
 static VictorColorNode* victorBuildColorTree(RGBQUAD* palette, int colors)
 {
     VictorColorNode* root;
@@ -543,36 +562,89 @@ static int victorWidestAxis(const RGBQUAD* palette, int count)
     return blueSpan < greenSpan;
 }
 
-// repfiles98 0x402f54: Shell sort of the order by key, largest first.
-static void victorSortByKey(unsigned short* order, unsigned int count,
-                            const unsigned short* keys)
+// Shell sort of palette indices by their
+// keys, largest first; hand assembly in the archive (the /Od game's
+// 0x735390), framed like the PCX kernels.
+OD_ADDRESS(0x00735390, 0xb7)
+static void __cdecl victorSortByKey(unsigned short* order, unsigned int count,
+                                    const unsigned short* keys)
 {
-    unsigned int gap = 1;
-    while (gap <= count / 9)
-        gap = gap * 3 + 1;
-    for (; gap; gap /= 3) {
-        unsigned int i;
-        for (i = gap; i < count; ++i) {
-            unsigned short value = order[i];
-            short key = (short)keys[value];
-            int j = i - gap;
-            while (j >= 0 && key > (short)(keys[order[j]])) {
-                order[j + gap] = order[j];
-                j -= gap;
-            }
-            order[j + gap] = value;
-        }
+    unsigned int gap;
+    short key;
+    unsigned short item;
+    __asm {
+        mov eax, count
+        xor edx, edx
+        mov esi, 9
+        div esi
+        mov ecx, 1
+    growGap:
+        cmp ecx, eax
+        ja haveGap
+        mov edx, ecx
+        shl ecx, 1
+        add ecx, edx
+        inc ecx
+        jmp growGap
+    haveGap:
+        mov gap, ecx
+        mov ebx, order
+        mov ecx, keys
+    nextGap:
+        cmp gap, 0
+        je finished
+        mov eax, gap
+        mov edi, eax
+    nextItem:
+        cmp edi, count
+        jae shrinkGap
+        mov esi, edi
+        shl esi, 1
+        xor eax, eax
+        mov ax, [ebx+esi]
+        mov item, ax
+        mov esi, eax
+        shl esi, 1
+        mov ax, [ecx+esi]
+        mov key, ax
+        mov edx, edi
+        sub edx, gap
+    shiftBack:
+        or edx, edx
+        jl place
+        mov esi, edx
+        shl esi, 1
+        xor eax, eax
+        mov ax, [ebx+esi]
+        push eax
+        mov esi, eax
+        shl esi, 1
+        mov ax, [ecx+esi]
+        cmp key, ax
+        pop eax
+        jle place
+        mov esi, edx
+        add esi, gap
+        shl esi, 1
+        mov [ebx+esi], ax
+        sub edx, gap
+        jmp shiftBack
+    place:
+        mov esi, edx
+        add esi, gap
+        shl esi, 1
+        mov ax, item
+        mov [ebx+esi], ax
+        inc edi
+        jmp nextItem
+    shrinkGap:
+        mov eax, gap
+        xor edx, edx
+        mov esi, 3
+        div esi
+        mov gap, eax
+        jmp nextGap
     }
-}
-
-VA(0x00604660, 0x1f)  // g_victorModuleCleanups[6]; external Victor library
-VA_AT(h3maped, 0x004fcea0, 0x1f)
-VA_AT(h3ccmped, 0x00463c00, 0x1f)
-OD_ADDRESS(0x00734a80, 0x1f)
-void __cdecl victorDestroyLock2(void)
-{
-    if (g_victorLock2.initialized) {
-        DeleteCriticalSection(&g_victorLock2.cs);
-        g_victorLock2.initialized = 0;
-    }
+finished:
+    ;
 }
