@@ -244,22 +244,62 @@ const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = g_artifactTraitsStora
 DATA(0x00660b6c)
 const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 
-static inline void InitializeArtifactTraits(int id,
-    const TSpreadsheetResource::TStringVector& resource);
+// Dreamcast's InitializeArtifactTraits (DC 0x050058, artifact.cpp:112..174)
+// parses one artraits.txt row as a static two-argument procedure. Complete
+// keeps that row parse but no image calls it: the game, both editors and Mac
+// (0x5a70c) all parse each row in line, and the map editor's /O1 never even
+// considers a callee of cost 128 or more for inlining, so in Complete the
+// parse is a macro expanded into the table loop. It keeps Dreamcast's
+// arguments and statements; the pooled string copies and the Complete-only
+// defaults stay with the caller.
+#define INITIALIZE_ARTIFACT_TRAITS(id, resource) \
+    { \
+        assert((id) >= 0 && (id) < kNumArtifacts); \
+        assert((resource).size() >= 23); \
+        TArtifactTraits& traits = g_artifactTraitsStorage[id]; \
+        traits.m_cost = atoi((resource)[1]); \
+        std::bitset<kNumArtifactSlots + 1> allowableSlots; \
+        int column; \
+        for (column = 0; column < kNumArtifactSlots + 1; ++column) { \
+            int bit = g_artifactSlotColumnBits[column]; \
+            allowableSlots[bit] = (resource)[column + 2][0] != 0 \
+                && (resource)[column + 2][0] != ' '; \
+        } \
+        int mask = 0; \
+        while (allowableSlots != g_artifactSlotMasks[mask]) \
+            ++mask; \
+        traits.m_allowableSlotMask = mask; \
+        const char* classCell = (resource)[21]; \
+        if (classCell[0] == 'R') \
+            traits.m_class = ArtifactClassRelic; \
+        else if (classCell[0] == 'J') \
+            traits.m_class = ArtifactClassMajor; \
+        else if (classCell[0] == 'N') \
+            traits.m_class = ArtifactClassMinor; \
+        else if (classCell[0] == 'T') \
+            traits.m_class = ArtifactClassTreasure; \
+        else { \
+            assert(classCell[0] == 'S'); \
+            traits.m_class = ArtifactClassSpecial; \
+        } \
+    }
 
 // Complete requires 146 rows,
 // packs names/descriptions into one owned buffer, derives the slot classes,
 // applies disabled/spell/combination metadata, and loads 19 slot names.
 //
-// Keep the ordinary row-parser boundary proved by DC and represented by a
-// recognizable expansion in Complete Mac. Every retail image expands it. The
-// campaign editor compiles this file /O2 without /Ob2, where only
-// inline-marked callees are candidates, so its expansion there marks the
-// helper inline; the game's /Ob2 treats it as before, and the 318-cb helper
-// is never an /O1 candidate in the map editor (docs/vc6/inliner.md, "A row
-// helper that no editor budget reaches"). Failed probe: __forceinline is
-// flat in h3maped and lowers the game initializer; defining the helper
-// ahead of the caller is flat in h3maped too, with or without it.
+// The row parse is Dreamcast's InitializeArtifactTraits kept as the
+// INITIALIZE_ARTIFACT_TRAITS macro (above). As an ordinary or inline
+// function it measured game 90.20, h3maped 68.35, h3ccmped 89.89: the map
+// editor's /O1 never considers a 318-cb callee, and elsewhere its nested
+// bitset _Tidy (72), operator= (43) and == (75) starve at depth 2
+// (docs/vc6/inliner.md, "A row helper that no editor budget reaches");
+// __forceinline and defining it ahead of the caller were flat in h3maped.
+// The macro gives game 99.44, h3maped 95.92, h3ccmped 99.33. Its bitset is
+// declared after the cost (Complete-only local; DC kept the mask in the
+// record): declared before atoi, retail's zero store moves ahead of the
+// string copies (game 98.81, h3maped 95.35, h3ccmped 98.67). A for-loop
+// mask search and declaring mask ahead of column are flat.
 //
 // The spreadsheet is held only through its TResourcePtr: retail and Mac
 // keep the pointer in the guard slot and reload it for every query.
@@ -293,8 +333,11 @@ static inline void InitializeArtifactTraits(int id,
 // row parser's reference assignment expand to retail's set() call but drops
 // find_if and the slot search out of line (90.20 -> 76.91%).
 // Residual: the slot-mask search keeps its counter in a register and the
-// equality word index in memory where h3maped does the reverse; the
-// editors' data labels for the traits tables are not yet claimed.
+// equality word index in memory where h3maped does the reverse; the game
+// and h3ccmped load the spreadsheet's vtable into EAX where retail uses EDX
+// (one rotation step), and the game zeroes the assembled cost from ESI
+// where retail stores an immediate; the editors' data labels for the
+// traits tables are not yet claimed.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
 VA_AT(h3maped, 0x004036a8, 0x457)
@@ -354,7 +397,7 @@ bool InitializeArtifactTraitsTable()
             traits.m_description = destination;
             destination += length;
 
-            InitializeArtifactTraits(id, values);
+            INITIALIZE_ARTIFACT_TRAITS(id, values)
             ++row;
             traits.m_comboType = -1;
             traits.m_targetCombo = -1;
@@ -426,44 +469,6 @@ bool InitializeArtifactTraitsTable()
         aArtifactSlotTraitsImp[slot].m_type = mask;
     }
     return true;
-}
-
-// DC 0x050058 proves the ordinary static two-argument row parser; the
-// pooled string copies and added default fields remain owned by the caller.
-DC_ADDRESS(0x050058, 0x7ba)
-DC_LOC(112, 63)
-static inline void InitializeArtifactTraits(int id,
-    const TSpreadsheetResource::TStringVector& resource)
-{
-    assert(id >= 0 && id < kNumArtifacts);
-    assert(resource.size() >= 23);
-    TArtifactTraits& traits = g_artifactTraitsStorage[id];
-    std::bitset<kNumArtifactSlots + 1> allowableSlots;
-    traits.m_cost = atoi(resource[1]);
-    int column;
-    for (column = 0; column < kNumArtifactSlots + 1; ++column) {
-        int bit = g_artifactSlotColumnBits[column];
-        allowableSlots[bit] = resource[column + 2][0] != 0
-            && resource[column + 2][0] != ' ';
-    }
-    int mask = 0;
-    while (allowableSlots != g_artifactSlotMasks[mask])
-        ++mask;
-    traits.m_allowableSlotMask = mask;
-
-    const char* classCell = resource[21];
-    if (classCell[0] == 'R')
-        traits.m_class = ArtifactClassRelic;
-    else if (classCell[0] == 'J')
-        traits.m_class = ArtifactClassMajor;
-    else if (classCell[0] == 'N')
-        traits.m_class = ArtifactClassMinor;
-    else if (classCell[0] == 'T')
-        traits.m_class = ArtifactClassTreasure;
-    else {
-        assert(classCell[0] == 'S');
-        traits.m_class = ArtifactClassSpecial;
-    }
 }
 
 VA_COMPGEN(0x0044D380, 0x60, BITSET_SET, Bitset19)
