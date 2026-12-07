@@ -118,6 +118,12 @@ Subcommands
         and vtable sizes of the game and the VS2012 map editor; the game's
         DOTEMU_ASSERT sites and __FILE__ names.
 
+  odbuild <compile|pair|compare|diff|lacking|helpers|show|disasm|unreferenced> ...
+        The unoptimized (/Od) Simplified Chinese SoD 3.1 game
+        (homm3.analysis.od_build): our units compiled /Od /ZI as it was,
+        paired body by body; call lists, frame slots and bodies compared;
+        the /Od functions our source lacks.
+
   constants [VALUE ...] [--name TEXT] [--literals [--file F]] [--json]
         Named-constant index (homm3.analysis.constants): value -> every
         enumerator, integral const, numeric #define and array length in
@@ -467,6 +473,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.hd_android", *argv[1:])
     if argv and argv[0] == "hdwin":
         return run_module("homm3.analysis.hd_windows", *argv[1:])
+    if argv and argv[0] == "odbuild":
+        return run_module("homm3.analysis.od_build", *argv[1:])
     if argv and argv[0] == "mac":
         if argv[1:2] == ["build"] and not [a for a in argv[2:] if not a.startswith("-")] \
                 and _refuse_slow("`homm3 mac build` without units"):
