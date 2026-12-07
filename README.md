@@ -111,23 +111,23 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete campaign editor `h3ccmped.exe`: 100.00% matched (MAX)**
 
 - Functions exact: 1,609 / 1,609 (100.0%)
-- Linked executable: 69.01% of the file identical to retail at the same offsets (836,661 / 1,212,416 bytes; file size equal, every segment's size equal), linked 2026-12-07; per segment in the details
+- Linked executable: 73.15% of the file identical to retail at the same offsets (886,885 / 1,212,416 bytes; file size equal, every segment's size equal), linked 2026-12-07; per segment in the details
 
 <details><summary>Details</summary>
 
-Weighted by size over 265,949 bytes of code. CUR 1,608 exact (99.99%), HIST 1,609 exact (100.00%).
+Weighted by size over 265,949 bytes of code. CUR 1,607 exact (100.00%), HIST 1,609 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-07): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) | Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ---------------------------: |
-| `headers`  |       4,095 / 4,096 |    99.98% |            4,096 / 4,096 |                              |
-| `.text`    |   180,431 / 548,864 |    32.87% |        548,864 / 548,864 |            547,530 / 547,530 |
-| `.rdata`   |   106,236 / 112,197 |    94.69% |        122,880 / 122,880 |            119,736 / 119,736 |
-| `.data`    |   133,808 / 135,168 |    98.99% |        135,168 / 135,168 |            176,520 / 176,520 |
+| `headers`  |       4,096 / 4,096 |      100% |            4,096 / 4,096 |                              |
+| `.text`    |   229,826 / 548,864 |    41.87% |        548,864 / 548,864 |            547,530 / 547,530 |
+| `.rdata`   |   106,691 / 112,197 |    95.09% |        122,880 / 122,880 |            119,736 / 119,736 |
+| `.data`    |   134,181 / 135,168 |    99.27% |        135,168 / 135,168 |            176,520 / 176,520 |
 | `.rsrc`    |   401,408 / 401,408 |      100% |        401,408 / 401,408 |            397,416 / 397,416 |
 | `.idata`   |     10,683 / 10,683 |      100% |          10,683 / 10,683 |                              |
-| whole file | 836,661 / 1,212,416 |    69.01% |    1,212,416 / 1,212,416 |                              |
+| whole file | 886,885 / 1,212,416 |    73.15% |    1,212,416 / 1,212,416 |                              |
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
