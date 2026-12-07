@@ -212,6 +212,17 @@ homes agree). Rotation, every coloring decision and the priority order
 leave them as they are (BuyBuild: 72 rotating requests and 70 coloring
 decisions; commitTreasureGroup: 31 and 43), so the order comes from where
 C2 inserts spill reloads, not from allocation.
+In commitTreasureGroup the five loads sit on the inner loop's exit edge,
+merged into the outer latch (`+0x26e`): two are the latch's own (the row,
+reloaded for `inc`, and the bound for `cmp`) and three are boundary fixups
+that give the outer header (`+0x103`, `+0x121`) its live-in registers
+(EDI, ESI and ECX = the inner start). Ours orders them own, fixups
+EDI/ESI/ECX, own; retail puts the ECX fixup first, then the row, EDI, ESI and
+the bound. So either the fixups are emitted in another order (by symbol,
+priority or handle) or the block scheduler breaks a tie differently; a knob
+needs that emitter found first (regasg.c `0x8941f..0x8cf95` holds the
+coalesce/rewrite walk; color.c's splitter `0x8e9de` calls `findOrCreate
+FieldSymbol` and the block-list helpers but no emitter was identified yet).
 
 With new symbols (round 3): the building cast's result bound to a new
 pointer local reproduces the source experiment exactly (91/91 with the

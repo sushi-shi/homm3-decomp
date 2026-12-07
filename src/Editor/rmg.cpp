@@ -7011,6 +7011,13 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // takes a rotating request here that retail's source gets without one (an
 // inlined getter's result, regalloc.md 3a-1). setPathClearance testing
 // isConnectionPresent() is not it (99.90 -> 99.30, commitTreasureGroup 98.07).
+// The shim's request log puts requests 4..6 all in that +0xd4 block: 4 is a
+// late pseudo (key 0x275, an inline expansion's temporary by its number) at
+// cursor EAX, 5 the tile load (key 0x8b) at ECX; retail's tile load takes
+// EAX, as if request 4 were not made. One helper for the three stores this
+// arm shares with placeKeyTentGuard and markBorderObjectArea (clear both
+// marks, setPathClearance(1)) leaves setPathClearance a depth-2 call here
+// (96.56; the other two unchanged), so it is not that either (2026-12-07).
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
 VA_AT(h3maped, 0x004a5a23, 0x1e4)
