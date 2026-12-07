@@ -41,6 +41,7 @@ int _export WINAPI victowinpal(imgdes* srcimg, HPALETTE* hPal)
 
 // repfiles98 0x415398: the image's palette from a GDI palette, as many
 // entries as both hold.
+OD_ADDRESS(0x007402a0, 0xd0)
 int _export WINAPI wintovicpal(HPALETTE hPal, imgdes* desimg)
 {
     int count;
@@ -50,7 +51,7 @@ int _export WINAPI wintovicpal(HPALETTE hPal, imgdes* desimg)
         int i;
         GetObject(hPal, sizeof(count), &count);
         capacity = 1 << desimg->bmh->biBitCount;
-        if (capacity < count)
+        if (count > capacity)
             count = capacity;
         entries = (PALETTEENTRY*)(calloc(count * sizeof(PALETTEENTRY), 1));
         if (!entries)
