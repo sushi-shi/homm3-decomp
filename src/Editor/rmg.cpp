@@ -7022,6 +7022,13 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // (commitTreasureGroup 97.46) and clearing the obstacle fill before storing
 // the clearance (89.62); the three requests carry no symbol name, so they
 // are compiler temporaries, not an inlined parameter.
+// A bool parameter leaves it at 99.90 too (commitTreasureGroup 98.26).
+// HOMM3_VC6_ROTATE_DUMP (raw pseudo record and the node the local binding
+// walk is binding): request 5 is the tile load (key 0x8b); request 4's node
+// carries the same kind words (+0x24 = 0x149, +0x28 = 0x10040001) as the
+// prologue's parameter copies (requests 1 and 3), so it is a load-like
+// operation whose register the final code never shows. Its defining
+// expression is still unnamed.
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
 VA_AT(h3maped, 0x004a5a23, 0x1e4)

@@ -468,6 +468,19 @@ static void loadRotate(void)
     }
 }
 
+static void writeRecord(HANDLE h, const char *label, const unsigned char *at, unsigned words)
+{
+    unsigned i;
+    writeString(h, label);
+    if (!at || IsBadReadPtr(at, words * 4)) { writeString(h, "-"); return; }
+    for (i = 0; i < words; ++i) {
+        if (i) writeString(h, ",");
+        writeHex(h, ((const unsigned long *)at)[i]);
+    }
+}
+
+static unsigned char *g_rotateTuple;
+
 static void __cdecl rotateRequest(unsigned char *pseudo)
 {
     unsigned long table, index, shift = 0, busy = 0, r;
@@ -503,6 +516,16 @@ static void __cdecl rotateRequest(unsigned char *pseudo)
                 writeString(h, " name="); writeString(h, name);
             }
         }
+        {
+            /* HOMM3_VC6_ROTATE_DUMP: the raw pseudo record and the tuple the
+             * local binding walk is binding (EBX at 0x332d5; its opcode word
+             * at +4), for naming a temporary's defining expression. */
+            char flag[4];
+            if (GetEnvironmentVariableA("HOMM3_VC6_ROTATE_DUMP", flag, sizeof flag)) {
+                writeRecord(h, " rec=", pseudo, 24);
+                writeRecord(h, " tuple=", g_rotateTuple, 16);
+            }
+        }
         writeString(h, "\n"); CloseHandle(h);
     }
     SetLastError(lastError);
@@ -513,6 +536,7 @@ static void __declspec(naked) rotateHook(void)
     __asm {
         pushfd
         pushad
+        mov dword ptr [g_rotateTuple], ebx
         push edi
         call rotateRequest
         add esp, 4
