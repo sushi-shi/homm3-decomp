@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1999 - 2000 Immersion Corporation
+	Copyright (c) 1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -76,17 +76,7 @@ typedef enum {
 	IFC_ERR_EFFECT_IS_COMPOUND			=  13,
 
 	IFC_ERR_PROJECT_ALREADY_OPEN		=  14,
-	IFC_ERR_PROJECT_NOT_OPEN			=  15,
-
-	IFC_ERR_NO_DX7_DEVICE				=  16,
-	IFC_ERR_CANT_WRITE_IFR				=  17,
-
-	IFC_ERR_DINPUT_NOT_FOUND			=  18,
-	IFC_ERR_IMMAPI_NOT_FOUND			=  19,
-
-	IFC_ERR_FILE_NOT_FOUND				=  20,
-	IFC_ERR_NO_VERSION_INFO				=  21
-
+	IFC_ERR_PROJECT_NOT_OPEN			=  15
 } IFC_ERROR_CODE;
 
 typedef enum {

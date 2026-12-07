@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -105,16 +105,13 @@ class DLLIFC CImmEllipse : public CImmEffect
 		GUID &guid
 		);
 
-	virtual DWORD GetEffectType()
-		{ return IMM_EFFECTTYPE_ELLIPSE; }
-
     BOOL
     ChangeParameters( 
         POINT pntCenter,
         DWORD dwWidth = IMM_EFFECT_DONT_CHANGE,
         DWORD dwHeight = IMM_EFFECT_DONT_CHANGE,
         LONG lStiffness = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwWallThickness = IMM_EFFECT_DONT_CHANGE,
+        DWORD dwWallWidth = IMM_EFFECT_DONT_CHANGE,
         DWORD dwSaturation = IMM_EFFECT_DONT_CHANGE,
         DWORD dwStiffnessMask = IMM_EFFECT_DONT_CHANGE,
         DWORD dwClippingMask = IMM_EFFECT_DONT_CHANGE,
@@ -126,7 +123,7 @@ class DLLIFC CImmEllipse : public CImmEffect
     ChangeParameters( 
         LPCRECT pRectOutside,
         LONG lStiffness = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwWallThickness = IMM_EFFECT_DONT_CHANGE,
+        DWORD dwWallWidth = IMM_EFFECT_DONT_CHANGE,
         DWORD dwSaturation = IMM_EFFECT_DONT_CHANGE,
         DWORD dwStiffnessMask = IMM_EFFECT_DONT_CHANGE,
         DWORD dwClippingMask = IMM_EFFECT_DONT_CHANGE,
@@ -134,43 +131,25 @@ class DLLIFC CImmEllipse : public CImmEffect
 		LONG lAngle = IMM_EFFECT_DONT_CHANGE
         );
 
-	
-	BOOL ChangeStiffness	( LONG lStiffness );
-	BOOL ChangeWallThickness( DWORD dwThickness	);
-	BOOL ChangeSaturation	( DWORD dwSaturation );
-	BOOL ChangeStiffnessMask( DWORD dwStiffnessMask );
-	BOOL ChangeClippingMask	( DWORD dwClippingMask );
-	BOOL ChangeInsideEffect	( CImmEffect* pInsideEffect );
 
     BOOL
-    ChangeRect( 
+    SetRect( 
         LPCRECT pRect 
         );
 
 
     BOOL
-    ChangeCenter( 
+    SetCenter( 
         POINT pntCenter 
         );
 
 
     BOOL
-    ChangeCenter( 
+    SetCenter( 
         LONG x, 
         LONG y 
         );
 
-	BOOL GetStiffness	( LONG &lStiffness );
-	BOOL GetWallThickness( DWORD &dwThickness	);
-	BOOL GetSaturation	( DWORD &dwSaturation );
-	BOOL GetStiffnessMask( DWORD &dwStiffnessMask );
-	BOOL GetClippingMask	( DWORD &dwClippingMask );
-
-	BOOL GetRect( RECT* pRect );
-	BOOL GetCenter( POINT &pntCenter );
-	BOOL GetCenter( LONG &x, LONG &y);
-
-	CImmEffect* GetInsideEffect();
 
     //
     // OPERATIONS
@@ -219,13 +198,8 @@ class DLLIFC CImmEllipse : public CImmEffect
 
     virtual BOOL 
 	Start(
-        DWORD dwIterations = 1,
-        DWORD dwFlags = 0, 
-		BOOL bAllowStartDelayEmulation = true
-		);
-
-	HRESULT Unload();
-	void Reload();
+        DWORD dwFlags = 0
+        );
 
         
 //
@@ -249,23 +223,6 @@ class DLLIFC CImmEllipse : public CImmEffect
         CImmEffect* pInsideEffect,
 		LONG lAngle
         );
-	
-	DWORD
-	change_parameters( 
-		LPCRECT prectBoundary,
-		LONG lStiffness,
-		DWORD dwWallThickness,
-		DWORD dwSaturation,
-		DWORD dwStiffnessMask,
-		DWORD dwClippingMask,
-		CImmEffect* pInsideEffect,
-		LONG lAngle
-		);
-	
-	int
-	buffer_ifr_data(
-		TCHAR* pData
-		);
 
     //
     // INTERNAL DATA
@@ -276,8 +233,6 @@ class DLLIFC CImmEllipse : public CImmEffect
     IMM_ELLIPSE m_ellipse;
     BOOL m_bUseMousePosAtStart;
 
-	// Needed for co-ordinating events for Enclosures/Ellipes and the inside effects.
-	CImmEffect*	m_pInsideEffect;
 };
 
 

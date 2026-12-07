@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1999 - 2000 Immersion Corporation
+	Copyright (c) 1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -75,8 +75,6 @@ typedef	LPVOID HIFRPROJECT;
 */
 typedef struct {
 	GUID		guid;
-	DWORD		dwIterations;
-	char		*effectName;
 	LPIMM_EFFECT	lpDIEffect;
 } IFREffect;
 
@@ -213,49 +211,6 @@ IFRGetObjectNameByIndex(
 	HIFRPROJECT hProject,
 	int nObjectIndex );
 
-DLLAPI
-LPCSTR
-IFRAPI
-IFRGetObjectSoundPath(
-	HIFRPROJECT hProject,
-	LPCSTR pObjectName );
-
-DLLAPI
-DWORD
-IFRAPI
-IFRGetObjectType(
-	HIFRPROJECT hProject,
-	LPCSTR pObjectName );
-
-DLLAPI
-DWORD
-IFRAPI
-IFRGetObjectTypeByIndex(
-	HIFRPROJECT hProject,
-	int nObjectIndex );
-
-DLLAPI 
-LPCSTR 
-IFRAPI
-IFRGetObjectNameByGUID(
-	HIFRPROJECT hProject, 
-	GUID *pGUID );
-
-DLLAPI 
-GUID 
-IFRAPI
-IFRGetObjectID( 
-	HIFRPROJECT hProject, 
-	LPCSTR pObjectName);
-
-DLLAPI 
-GUID* 
-IFRAPI
-IFRGetContainedObjIDs( 
-	HIFRPROJECT hProject, 
-	LPCSTR pCompoundObjName);
-
-
 /*
 **  IFReleaseEffectStructs() - Release an array of IFREffects.
 **   hProject - identifies the project for which the effects were created.
@@ -300,6 +255,15 @@ IFRAPI
 IFRReleaseEffects(
 	HIFRPROJECT hProject,
 	LPIIMM_EFFECT *pEffects );
+
+DLLAPI
+BOOL
+IFRAPI
+DllMain(
+	HINSTANCE hInstDLL,
+	DWORD fdwReason,
+	LPVOID lpvReserved );
+
 
 #if defined __cplusplus
 }

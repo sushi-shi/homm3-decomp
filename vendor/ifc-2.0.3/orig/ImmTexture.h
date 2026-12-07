@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -97,9 +97,6 @@ class DLLIFC CImmTexture : public CImmEffect
 		GUID &guid
 		);
 
-	virtual DWORD GetEffectType()
-		{ return IMM_EFFECTTYPE_TEXTURE; }
-
     // Use this form for single-axis and dual-axis effects
     BOOL
     ChangeTextureParams( 
@@ -136,33 +133,6 @@ class DLLIFC CImmTexture : public CImmEffect
         LONG lDirectionY = IMM_EFFECT_DONT_CHANGE
         );
 
-    // Use this form for single-axis, dual-axis, or directional effects
-    BOOL
-    ChangeTextureParamsX( 
-        LONG lPosBumpMag = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPosBumpWidth = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPosBumpSpacing = IMM_EFFECT_DONT_CHANGE,
-        LONG lNegBumpMag = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegBumpWidth = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegBumpSpacing = IMM_EFFECT_DONT_CHANGE,
-        POINT pntOffset = IMM_EFFECT_DONT_CHANGE_POINT,
-        LONG lDirectionX = IMM_EFFECT_DONT_CHANGE,
-        LONG lDirectionY = IMM_EFFECT_DONT_CHANGE
-        );
-
-    BOOL
-    ChangeTextureParamsY( 
-        LONG lPosBumpMag = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPosBumpWidth = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPosBumpSpacing = IMM_EFFECT_DONT_CHANGE,
-        LONG lNegBumpMag = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegBumpWidth = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegBumpSpacing = IMM_EFFECT_DONT_CHANGE,
-        POINT pntOffset = IMM_EFFECT_DONT_CHANGE_POINT,
-        LONG lDirectionX = IMM_EFFECT_DONT_CHANGE,
-        LONG lDirectionY = IMM_EFFECT_DONT_CHANGE
-        );
-
     // Use this form for single-axis, dual-axis symetrical, or directional effects
     BOOL
     ChangeTextureParamsPolar( 
@@ -176,71 +146,10 @@ class DLLIFC CImmTexture : public CImmEffect
         LONG lAngle = IMM_EFFECT_DONT_CHANGE
         );
 
-    // Use this form for single-axis, dual-axis, or directional effects
     BOOL
-    ChangeTextureParamsPolarX( 
-        LONG lPosBumpMag = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPosBumpWidth = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPosBumpSpacing = IMM_EFFECT_DONT_CHANGE,
-        LONG lNegBumpMag = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegBumpWidth = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegBumpSpacing = IMM_EFFECT_DONT_CHANGE,
-        POINT pntOffset = IMM_EFFECT_DONT_CHANGE_POINT,
-        LONG lAngle = IMM_EFFECT_DONT_CHANGE
+    SetOffset( 
+        POINT pntOffset 
         );
-
-    BOOL
-    ChangeTextureParamsPolarY( 
-        LONG lPosBumpMag = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPosBumpWidth = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPosBumpSpacing = IMM_EFFECT_DONT_CHANGE,
-        LONG lNegBumpMag = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegBumpWidth = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegBumpSpacing = IMM_EFFECT_DONT_CHANGE,
-        POINT pntOffset = IMM_EFFECT_DONT_CHANGE_POINT,
-        LONG lAngle = IMM_EFFECT_DONT_CHANGE
-        );
-
-    // Use these to change the the X Axis parameters for a dual-axis effect 
-	BOOL ChangePositiveBumpMagX( LONG lPosBumpMag );
-	BOOL ChangeNegativeBumpMagX( LONG lNegBumpMag );
-	BOOL ChangePositiveBumpSpacingX( DWORD dwPosBumpSpacing );
-	BOOL ChangeNegativeBumpSpacingX( DWORD dwNegBumpSpacing );
-	BOOL ChangePositiveBumpWidthX( DWORD dwPosBumpWidth );
-	BOOL ChangeNegativeBumpWidthX( DWORD dwNegBumpWidth );
-
-    // Use these to change the the Y Axis parameters for a dual-axis effect 
-	BOOL ChangePositiveBumpMagY( LONG lPosBumpMag );
-	BOOL ChangeNegativeBumpMagY( LONG lNegBumpMag );
-	BOOL ChangePositiveBumpSpacingY( DWORD dwPosBumpSpacing );
-	BOOL ChangeNegativeBumpSpacingY( DWORD dwNegBumpSpacing );
-	BOOL ChangePositiveBumpWidthY( DWORD dwPosBumpWidth );
-	BOOL ChangeNegativeBumpWidthY( DWORD dwNegBumpWidth );
-
-    // Use these to change the the parameters for a single-axis or 
-	// dual-axis symetrical effect 
-	BOOL ChangePositiveBumpMag( LONG lPosBumpMag );
-	BOOL ChangeNegativeBumpMag( LONG lNegBumpMag );
-	BOOL ChangePositiveBumpSpacing( DWORD dwPosBumpSpacing );
-	BOOL ChangeNegativeBumpSpacing( DWORD dwNegBumpSpacing );
-	BOOL ChangePositiveBumpWidth( DWORD dwPosBumpWidth );
-	BOOL ChangeNegativeBumpWidth( DWORD dwNegBumpWidth );
-
-	BOOL ChangeOffset( POINT pntOffset );
-
-	BOOL GetPositiveBumpMagX( LONG &lPosBumpMag );
-	BOOL GetNegativeBumpMagX( LONG &lNegBumpMag );
-	BOOL GetPositiveBumpSpacingX( DWORD &dwPosBumpSpacing );
-	BOOL GetNegativeBumpSpacingX( DWORD &dwNegBumpSpacing );
-	BOOL GetPositiveBumpWidthX( DWORD &dwPosBumpWidth );
-	BOOL GetNegativeBumpWidthX( DWORD &dwNegBumpWidth );
-	BOOL GetPositiveBumpMagY( LONG &lPosBumpMag );
-	BOOL GetNegativeBumpMagY( LONG &lNegBumpMag );
-	BOOL GetPositiveBumpSpacingY( DWORD &dwPosBumpSpacing );
-	BOOL GetNegativeBumpSpacingY( DWORD &dwNegBumpSpacing );
-	BOOL GetPositiveBumpWidthY( DWORD &dwPosBumpWidth );
-	BOOL GetNegativeBumpWidthY( DWORD &dwNegBumpWidth );
-	BOOL GetOffset( POINT &pntOffset );
 
     //
     // OPERATIONS
@@ -353,33 +262,6 @@ class DLLIFC CImmTexture : public CImmEffect
         DWORD dwNegBumpSpacing,
         POINT pntOffset
         );
-
-	DWORD
-	change_parameters( 
-		LONG lDirection0,
-		LONG lDirection1,
-		LPCIMM_TEXTURE pTextureX, 
-		LPCIMM_TEXTURE pTextureY
-	    );
-
-	DWORD
-	change_parameters( 
-		LONG lDirection0,
-		LONG lDirection1,
-		LONG lPosBumpMag,
-		DWORD dwPosBumpWidth,
-		DWORD dwPosBumpSpacing,
-		LONG lNegBumpMag,
-		DWORD dwNegBumpWidth,
-		DWORD dwNegBumpSpacing,
-		POINT pntOffset,
-		int fAxis
-		);
-	
-	int
-	buffer_ifr_data(
-		TCHAR* pData
-		);
 
     //
     // INTERNAL DATA

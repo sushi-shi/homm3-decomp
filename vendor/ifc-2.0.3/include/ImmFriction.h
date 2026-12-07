@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997-1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -107,13 +107,6 @@ class DLLIFC CImmFriction : public CImmCondition
         LONG lAngle
         );
 
-	BOOL ChangeMinVelocityX( DWORD dwMinVelocity );
-	BOOL ChangeMinVelocityY( DWORD dwMinVelocity );
-	//For setting both axes to the same value
-	BOOL ChangeMinVelocity( DWORD dwMinVelocity );
-
-	BOOL GetMinVelocityX( DWORD &dwMinVelocity );
-	BOOL GetMinVelocityY( DWORD &dwMinVelocity );
 
     //
     // OPERATIONS

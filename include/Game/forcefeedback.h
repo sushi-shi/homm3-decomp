@@ -14,9 +14,10 @@
 
 // The Immersion classes themselves are NOT ours: IFC20.dll exports them
 // and the import table publishes their decorated names verbatim (IAT
-// 0x63a03c..0x63a0a0). The active vendor IFC.h carries the 2.0.3 declarations
-// and layouts proved by those manglings and by retail's two client-side
-// vtables at 0x63e618 (CImmMouse) and 0x63e640 (CImmEnclosure).
+// 0x63a03c..0x63a0a0). <IFC.h> is the IFC 2.0 SDK's own header set
+// (vendor/ifc-2.0.3); its declarations give those manglings and the layouts
+// of retail's two client-side vtables at 0x63e618 (CImmMouse) and 0x63e640
+// (CImmEnclosure).
 #ifndef HOMM3_FORCEFEEDBACK_H
 #define HOMM3_FORCEFEEDBACK_H
 
@@ -28,7 +29,7 @@
 #include <string>
 #include "platform.h"
 
-// IFC20.dll 2.0.3 and the client vtables prove these active vendor layouts.
+// The SDK headers' layouts, as IFC20.dll 2.0.3 and the client vtables have them.
 SIZE(CImmDevice, 0x24);
 SIZE(CImmMouse, 0x2c);
 SIZE(CImmEffect, 0xa4);

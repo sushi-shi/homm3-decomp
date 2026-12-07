@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -105,9 +105,6 @@ class DLLIFC CImmEnclosure : public CImmEffect
 		GUID &guid
 		);
 
-	virtual DWORD GetEffectType()
-		{ return IMM_EFFECTTYPE_ENCLOSURE; }
-
     BOOL
     ChangeParameters( 
         POINT pntCenter,
@@ -130,8 +127,8 @@ class DLLIFC CImmEnclosure : public CImmEffect
         LPCRECT pRectOutside,
         LONG lTopAndBottomWallStiffness = IMM_EFFECT_DONT_CHANGE,
         LONG lLeftAndRightWallStiffness = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwTopAndBottomWallWallThickness = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwLeftAndRightWallWallThickness = IMM_EFFECT_DONT_CHANGE,
+        DWORD dwTopAndBottomWallWallWidth = IMM_EFFECT_DONT_CHANGE,
+        DWORD dwLeftAndRightWallWallWidth = IMM_EFFECT_DONT_CHANGE,
         DWORD dwTopAndBottomWallSaturation = IMM_EFFECT_DONT_CHANGE,
         DWORD dwLeftAndRightWallSaturation = IMM_EFFECT_DONT_CHANGE,
         DWORD dwStiffnessMask = IMM_EFFECT_DONT_CHANGE,
@@ -140,30 +137,21 @@ class DLLIFC CImmEnclosure : public CImmEffect
 		LONG lAngle = IMM_EFFECT_DONT_CHANGE
         );
 
-	BOOL ChangeTopAndBottomWallStiffness ( LONG lTopAndBottomWallStiffness );
-	BOOL ChangeLeftAndRightWallStiffness ( LONG lLeftAndRightWallStiffness );
-	BOOL ChangeTopAndBottomWallThickness ( DWORD dwTopAndBottomWallThickness );
-	BOOL ChangeLeftAndRightWallThickness ( DWORD dwLeftAndRightWallThickness );
-	BOOL ChangeTopAndBottomWallSaturation( DWORD dwTopAndBottomWallSaturation );
-	BOOL ChangeLeftAndRightWallSaturation( DWORD dwLeftAndRightWallSaturation );
-	BOOL ChangeStiffnessMask			 ( DWORD dwStiffnessMask );
-	BOOL ChangeClippingMask				 ( DWORD dwClippingMask );
-	BOOL ChangeInsideEffect				 ( CImmEffect* pInsideEffect );
 
     BOOL
-    ChangeRect( 
+    SetRect( 
         LPCRECT pRect 
         );
 
 
     BOOL
-    ChangeCenter( 
+    SetCenter( 
         POINT pntCenter 
         );
 
 
     BOOL
-    ChangeCenter( 
+    SetCenter( 
         LONG x, 
         LONG y 
         );
@@ -173,20 +161,6 @@ class DLLIFC CImmEnclosure : public CImmEffect
 		BOOL bRectOn
 		);
 
-	BOOL GetTopAndBottomWallStiffness ( LONG &lTopAndBottomWallStiffness );
-	BOOL GetLeftAndRightWallStiffness ( LONG &lLeftAndRightWallStiffness );
-	BOOL GetTopAndBottomWallThickness ( DWORD &dwTopAndBottomWallThickness );
-	BOOL GetLeftAndRightWallThickness ( DWORD &dwLeftAndRightWallThickness );
-	BOOL GetTopAndBottomWallSaturation ( DWORD &dwTopAndBottomWallSaturation );
-	BOOL GetLeftAndRightWallSaturation ( DWORD &dwLeftAndRightWallSaturation );
-	BOOL GetStiffnessMask ( DWORD &dwStiffnessMask );
-	BOOL GetClippingMask ( DWORD &dwClippingMask );
-	
-	BOOL GetRect( RECT* pRect );
-	BOOL GetCenter( POINT &pntCenter );
-	BOOL GetCenter( LONG &x, LONG &y);
-
-	CImmEffect* GetInsideEffect ();
 
     //
     // OPERATIONS
@@ -240,18 +214,13 @@ class DLLIFC CImmEnclosure : public CImmEffect
 
 
     virtual BOOL 
-	Start(
-        DWORD dwIterations = 1,
-        DWORD dwFlags = 0, 
-		BOOL bAllowStartDelayEmulation = true
-		);
+    Start(
+        DWORD dwFlags = 0
+        );
 
 	virtual BOOL
 	Stop();
         
-	HRESULT Unload();
-	void Reload();
-
 //
 // ------ PRIVATE INTERFACE ------ 
 //
@@ -263,7 +232,7 @@ class DLLIFC CImmEnclosure : public CImmEffect
     protected:
 
     BOOL
-    set_parameters( 
+        set_parameters( 
         LPCRECT pRectOutside,
         LONG lTopAndBottomWallStiffness,
         LONG lLeftAndRightWallStiffness,
@@ -277,26 +246,6 @@ class DLLIFC CImmEnclosure : public CImmEffect
 		LONG lAngle
         );
 
-	DWORD
-	change_parameters( 
-		LPCRECT prectBoundary,
-		LONG lTopAndBottomWallStiffness,
-		LONG lLeftAndRightWallStiffness,
-		DWORD dwTopAndBottomWallThickness,
-		DWORD dwLeftAndRightWallThickness,
-		DWORD dwTopAndBottomWallSaturation,
-		DWORD dwLeftAndRightWallSaturation,
-		DWORD dwStiffnessMask,
-		DWORD dwClippingMask,
-		CImmEffect* pInsideEffect,
-		LONG lAngle
-		);	
-
-	int
-	buffer_ifr_data(
-		TCHAR* pData
-		);
-
     //
     // INTERNAL DATA
     //
@@ -305,10 +254,6 @@ class DLLIFC CImmEnclosure : public CImmEffect
 
     IMM_ENCLOSURE m_enclosure;
     BOOL m_bUseMousePosAtStart;
-
-	// Needed for co-ordinating events for Enclosures/Ellipes and the inside effects.
-	CImmEffect*	m_pInsideEffect;
-
 };
 
 

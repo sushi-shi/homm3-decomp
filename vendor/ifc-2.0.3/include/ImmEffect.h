@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997-1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -67,6 +67,7 @@ const POINT IMM_EFFECT_MOUSE_POS_AT_START	= { MAXLONG, MAXLONG };
 #define     IMM_EFFECT_DEFAULT_DIRECTION_Y	1
 #define     IMM_EFFECT_DEFAULT_ANGLE		0
 
+
 // GENERIC_EFFECT_PTR
 // This is really a pointer to a child of CImmEffect.
 typedef class CImmEffect * 	GENERIC_EFFECT_PTR;
@@ -114,21 +115,13 @@ class DLLIFC CImmEffect
     BOOL 
     GetStatus(
 		DWORD* pdwStatus
-		);
-
+		)
+#if (IFC_VERSION >= 0x0110) || defined(IFC_EFFECT_CACHING)
+		const
+#endif
+		;
 	void
 	GetParameters(IMM_EFFECT &Effect);
-	BOOL GetEnvelope( LPIMM_ENVELOPE pEnvelope );
-
-	BOOL GetDuration( DWORD &dwDuration );
-	BOOL GetGain( DWORD &dwGain );
-	BOOL GetStartDelay(	DWORD &dwStartDelay );
-	BOOL GetTriggerButton( DWORD &dwTriggerButton );
-	BOOL GetTriggerRepeatInterval( DWORD &dwTriggerRepeatInterval );
-	BOOL GetDirection( LONG &lDirectionX, LONG &lDirectionY );
-	BOOL GetDirection( LONG &lAngle );
-
-	BOOL GetIterations( DWORD &dwIterations );
 
     GUID
 	GetGUID()
@@ -140,13 +133,6 @@ class DLLIFC CImmEffect
 		)
 		{ return true; }
  
-	virtual DWORD GetEffectType()
-	{ return 0;	}
-	
-	LPCSTR
-	GetName()
-		{ return m_lpszName; }
-
 	// Allocates an object of the correct IFC class from the given GUID
 	static GENERIC_EFFECT_PTR
 	NewObjectFromGUID(
@@ -193,38 +179,9 @@ class DLLIFC CImmEffect
         LONG lAngle
         );
 
-	BOOL
-	ChangeDuration(
-		DWORD dwDuration
-		);
-
-	BOOL
-	ChangeGain(
-		DWORD dwGain
-		);
-
-	BOOL 
-	ChangeStartDelay(
-		DWORD dwStartDelay
-		);
-
-	BOOL 
-	ChangeTriggerButton(
-		DWORD dwTriggerButton
-		);
-
-	BOOL 
-	ChangeTriggerRepeatInterval(
-		DWORD dwTriggerRepeatInterval
-		);
-
-	BOOL 
-	ChangeIterations(
-		DWORD dwIterations
-		);
 
     BOOL
-    ChangeEnvelope(
+    SetEnvelope(
         DWORD dwAttackLevel,
         DWORD dwAttackTime, // microseconds
         DWORD dwFadeLevel,
@@ -232,7 +189,7 @@ class DLLIFC CImmEffect
         );
 
     BOOL
-    ChangeEnvelope(
+    SetEnvelope(
         LPIMM_ENVELOPE pEnvelope
         );
 
@@ -260,7 +217,7 @@ class DLLIFC CImmEffect
 
 	virtual BOOL 
 	Start(
-        DWORD dwIterations = IMM_EFFECT_DONT_CHANGE,
+        DWORD dwIterations = 1,
         DWORD dwFlags = 0
 #ifdef IFC_START_DELAY
 		, BOOL bAllowStartDelayEmulation = true
@@ -284,24 +241,13 @@ class DLLIFC CImmEffect
 	public:
 
 	friend class CEffectList;
-	friend class CImmCompoundEffect;
 
-	BOOL GetIsPlaying();
+	BOOL GetIsPlaying() const;
 	BOOL GetIsTriggered() const;
 	short GetPriority() const { return m_Priority; }
 	void SetPriority(short priority) { m_Priority = priority; }
-	virtual HRESULT Unload();
-	virtual void Reload();
-
-	//Althought public, this should only be used internally.
-	BOOL
-	set_outside_effect( 
-		CImmEffect* pImmOutsideEffect 
-		);
-
-	BOOL
-	get_is_inside_effect()
-		{ return m_bIsInsideEffect; }
+	HRESULT Unload();
+	void Reload();
 
 	public:
 
@@ -346,18 +292,8 @@ class DLLIFC CImmEffect
 		DWORD dwFlags
 		);
 
-	BOOL
-	set_name(
-		const char *lpszName
-		);
-
 	void 
 	imm_to_DI_GUID( 
-		GUID &guid
-		);
-
-	void 
-	DI_to_imm_GUID( 
 		GUID &guid
 		);
 
@@ -370,38 +306,6 @@ class DLLIFC CImmEffect
 	void
 	reset_device();
 
-	void
-	buffer_direction(
-		TCHAR** pData
-		);
-
-	void
-	buffer_long_param(
-		TCHAR** pData, 
-		LPCSTR lpszKey, 
-		long lDefault, 
-		long lValue
-		);
-
-	void
-	buffer_dword_param(
-		TCHAR** pData, 
-		LPCSTR lpszKey, 
-		DWORD dwDefault, 
-		DWORD dwValue
-		);
-
-	virtual int
-	buffer_ifr_data(
-		TCHAR* pData
-		);
-
-	virtual BOOL
-	get_ffe_data(
-		LPDIEFFECT pdiEffect
-		);
-
-
     //
     // INTERNAL DATA
     //
@@ -411,7 +315,6 @@ class DLLIFC CImmEffect
     IMM_EFFECT m_Effect;
     DWORD m_dwaAxes[2];
     LONG m_laDirections[2];
-	IMM_ENVELOPE m_Envelope;
 
     GUID m_guidEffect;
     BOOL m_bIsPlaying;
@@ -420,12 +323,6 @@ class DLLIFC CImmEffect
     LPIIMM_EFFECT m_piImmEffect;
 	DWORD m_cAxes; // Number of axes
 	DWORD m_dwNoDownload;
-	DWORD m_dwIterations;
-	char *m_lpszName; // Name of this effect primative
-
-	// Needed for co-ordinating events for Enclosures/Ellipes and the inside effects.
-	BOOL m_bIsInsideEffect;
-	CImmEffect* m_pOutsideEffect;
 
 #ifdef IFC_START_DELAY
 	public:

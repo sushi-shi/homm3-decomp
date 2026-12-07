@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -37,11 +37,10 @@
 #endif // _MSC_VER >= 1000
 
 //#include <windows.h>
-#include "FeelitApi.h"
+#include "FeelitAPI.h"
 
 // Version 0x0100 -- IFC10
 // Version 0x0101 -- IFC10p Special release: contains CImmProject::DestroyEffect
-// Version 0x0110 -- IFC21 (and IFC20?)
 #ifndef IFC_VERSION
  #define IFC_VERSION         0x0110
 #endif
@@ -132,7 +131,6 @@
 #define IMM_EFFECTTYPE_ENCLOSURE		FEELIT_FEFFECTTYPE_ENCLOSURE	
 #define IMM_EFFECTTYPE_ELLIPSE			FEELIT_FEFFECTTYPE_ELLIPSE	
 #define IMM_EFFECTTYPE_TEXTURE			FEELIT_FEFFECTTYPE_TEXTURE		
-#define IMM_EFFECTTYPE_COMPOUND			0x00000008		
 #define IMM_EFFECTTYPE_CUSTOMFORCE		FEELIT_FEFFECTTYPE_CUSTOMFORCE		
 #define IMM_EFFECTTYPE_HARDWARE			FEELIT_FEFFECTTYPE_HARDWARE		
 

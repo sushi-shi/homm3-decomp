@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -80,16 +80,6 @@ class DLLIFC CImmDXDevice : public CImmDevice
     GetDevice() 
 	{ return (LPIIMM_DEVICE) m_piDevice; } // actually LPDIRECTINPUTDEVICE2
 
-	virtual DWORD GetProductType();
-
-	virtual BOOL GetDriverVersion(
-		DWORD &dwFFDriverVersion, 
-		DWORD &dwFirmwareRevision, 
-		DWORD &dwHardwareRevision);
-
-	virtual int GetProductName(LPTSTR lpszProductName, int nMaxCount);
-	virtual int GetProductGUIDString(LPTSTR lpszGUID, int nMaxCount);
-	virtual GUID GetProductGUID();
 
     //
     // OPERATIONS
@@ -102,12 +92,9 @@ class DLLIFC CImmDXDevice : public CImmDevice
 		HANDLE hinstApp,
 		HANDLE hwndApp,
 		LPDIRECTINPUT pDI = NULL,
-		LPDIRECTINPUTDEVICE2 piDevice = NULL,
-		BOOL bEnumerate = TRUE
+		LPDIRECTINPUTDEVICE2 piDevice = NULL
 		);
 
-	virtual BOOL
-	GetCurrentPosition( long &lXPos, long &lYPos );
 
 //
 // ------ PRIVATE INTERFACE ------ 
@@ -122,13 +109,6 @@ class DLLIFC CImmDXDevice : public CImmDevice
 	virtual void
 	reset();
 
-	friend class CImmDevices;
-	static BOOL CALLBACK
-    devices_enum_proc(
-        LPDIDEVICEINSTANCE pImmDevInst, 
-        LPVOID pv
-        );
-
 
     //
     // INTERNAL DATA
@@ -136,10 +116,8 @@ class DLLIFC CImmDXDevice : public CImmDevice
 
     protected:
 
-		// TODO: these are unused... delete them in future rev
 	BOOL m_bpDIPreExist;
 	BOOL m_bpDIDevicePreExist;
-		// end of useless variables
 
 	LPDIRECTINPUT m_piApi;
 	LPDIRECTINPUTDEVICE2 m_piDevice;

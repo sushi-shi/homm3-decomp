@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1999 - 2000 Immersion Corporation
+	Copyright (c) 1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -72,7 +72,10 @@ class DLLIFC CImmProject
 
 	public:
 
-	CImmProject();
+	CImmProject() :
+			m_hProj(NULL), m_pCreatedEffects(NULL),
+			m_pNext(NULL), m_pDevice(NULL)
+		{ }
 
 	~CImmProject();
 
@@ -99,11 +102,6 @@ class DLLIFC CImmProject
 		LPCSTR lpszEffectName
 		);
 
-	CImmCompoundEffect *
-	GetCreatedEffect(
-		int nIndex
-		);
-
 	int
 	GetNumEffectsFromIFR();
 	
@@ -111,30 +109,6 @@ class DLLIFC CImmProject
 	GetEffectNameFromIFRbyIndex(
 		int nEffectIndex
 		);
-
-	LPCSTR
-	GetEffectSoundPathFromIFR(
-		LPCSTR lpszEffectName
-		);
-
-	DWORD 
-	GetEffectType(
-		LPCSTR lpszEffectName
-		);
-
-	DWORD
-	GetEffectTypeFromIFR(
-		LPCSTR lpszEffectName
-		);
-
-	DWORD
-	GetEffectTypeFromIFR(
-		int nEffectIndex
-		);
-
-	int
-	GetNumCreatedEffects()
-	{ return m_nCreatedEffects;} 
 
     //
     // OPERATIONS
@@ -145,7 +119,7 @@ class DLLIFC CImmProject
 	BOOL
 	Start(
 		LPCSTR lpszEffectName = NULL, 
-		DWORD dwIterations = IMM_EFFECT_DONT_CHANGE,
+		DWORD dwIterations = 1,
 		DWORD dwFlags = 0,
 		CImmDevice* pDevice = NULL
 		);
@@ -178,11 +152,6 @@ class DLLIFC CImmProject
 	LoadProjectObjectPointer(
 		BYTE *pMem,
 		CImmDevice *pDevice
-		);
-
-	BOOL
-	WriteToFile(
-		LPCSTR lpszFilename
 		);
 
 	CImmCompoundEffect *
@@ -287,14 +256,8 @@ class DLLIFC CImmProject
 	protected:
 
 	HIFRPROJECT m_hProj;
-	DWORD m_dwProjectFileType;
 	CImmCompoundEffect* m_pCreatedEffects;
 	CImmDevice* m_pDevice;
-	LPDIRECTINPUT m_piDI7;
-	LPDIRECTINPUTDEVICE2 m_piDIDevice7;
-	TCHAR m_szProjectFileName[MAX_PATH];
-
-	int m_nCreatedEffects;
 
 	private:
 

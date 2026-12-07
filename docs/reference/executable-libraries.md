@@ -408,9 +408,16 @@ Open items, in the order they block a byte-identical link:
   no retail image for them; with the image present the manifests are checked
   against its import table, which is where their names and positions were
   read (`--write-manifests`). The names of the exports in the gaps are not
-  evidenced (no vendor DLL or SDK library is pinned), so an import of
-  restored code that retail does not import needs its name and position
-  added to the manifest from the vendor's table.
+  evidenced for binkw32, mss32 and smackw32 (no vendor DLL or SDK library is
+  pinned), so an import of restored code that retail does not import needs
+  its name and position added to the manifest from the vendor's table. A
+  manifest may name more than retail imports: the check asks that every
+  retail import stand in it at retail's hint. IFC20's manifest is the whole
+  C++ part of IFC20.dll 2.0.3's export table (309 of 323 names, 19 of them
+  data; `vendor/ifc-2.0.3/exports.tsv`), so restored force-feedback code can
+  name any member. The vendor's own IFC20.lib confirms the library facts:
+  its descriptor objects carry `@comp.id` 4/8168, and it holds one more
+  object, `FeelitGuid.obj` (11/8168), which the game does not load.
 - **IAT order.** LINK sorts each DLL's thunks with its C runtime's `qsort`.
   The game link runs LINK against the VC6 SP3 MSVCRT.DLL from the pinned SP3
   media (`[toolchain.linker_runtime]`); the remaining order differences
@@ -461,7 +468,12 @@ under `protected:`; `?SwitchToAbsoluteMode@…@@UAEHH@Z` and
 `?ChangeScreenResolution@…@@UAEHHKK@Z` are `U` (public virtual), declared
 under `public:`. Retail-byte proof that the vendored IFC headers are the
 right SDK generation — and the same technique validates any mangled import
-surface.
+surface. Since lane FI (2026-12-07) the headers are the IFC 2.0 SDK's own,
+from the Logitech WingMan Force Feedback Mouse SDK CD, which also carries
+IFC20.dll 2.0.3 and the vendor's IFC20.lib (`vendor/ifc-2.0.3/README.md`):
+all 26 imports stand in the DLL's export table at retail's hints, and
+`config/retail/imports/ifc20.def` now names that table's 309 C++ exports
+instead of gaps.
 
 ## Which executable NH3API describes (and how we used it anyway)
 

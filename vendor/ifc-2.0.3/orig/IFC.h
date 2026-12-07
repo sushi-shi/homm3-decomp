@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997,8,9 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -42,7 +42,6 @@
 #include "ImmConstant.h"
 #include "ImmDamper.h"
 #include "ImmDevice.h"
-#include "ImmDevices.h"
 #include "ImmDXDevice.h"
 #include "ImmEffect.h"
 #include "ImmEllipse.h"

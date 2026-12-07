@@ -1,58 +1,320 @@
-; REVIEWED - IFC20.dll as the game links it: the exports its import library
-; supplied, in the export-name order of the vendor's table. `; gap N` stands
-; for N exports the game does not import (their names are not evidenced);
-; an export's position is its hint. Names and positions are those of the
-; retail import table (homm3.build.import_libraries --write-manifests).
+; REVIEWED - IFC20.dll 2.0.3 (Immersion Foundation Classes): the vendor's
+; export-name table, in table order; an export's position is its hint. The
+; names, positions and DATA marks are those of the vendor's own IFC20.dll
+; and IFC20.lib (vendor/ifc-2.0.3/README.md gives their source and SHA-256;
+; vendor/ifc-2.0.3/exports.tsv is the whole table). The 26 the game holds
+; are checked against the retail import table (homm3.build.import_libraries);
+; the others are there so that source `/OPT:REF` dropped can name them. The
+; table ends with fourteen C exports (`_DllMain@12` ..
+; `_IFRReleaseProject@4`, positions 309..322) that nothing here links.
 LIBRARY IFC20.dll
 EXPORTS
-; gap 20
+??0CEffectList@@QAE@XZ
+??0CEffectListElement@@QAE@XZ
+??0CImmBox@@QAE@ABV0@@Z
+??0CImmBox@@QAE@XZ
+??0CImmCompoundEffect@@QAE@PAPAUIFREffect@@J@Z
+??0CImmCondition@@QAE@ABU_GUID@@@Z
+??0CImmCondition@@QAE@ABV0@@Z
+??0CImmConstant@@QAE@ABV0@@Z
+??0CImmConstant@@QAE@XZ
+??0CImmDXDevice@@QAE@ABV0@@Z
+??0CImmDXDevice@@QAE@XZ
+??0CImmDamper@@QAE@ABV0@@Z
+??0CImmDamper@@QAE@XZ
+??0CImmDevice@@QAE@ABV0@@Z
+??0CImmDevice@@QAE@XZ
+??0CImmEffect@@QAE@ABU_GUID@@@Z
+??0CImmEffect@@QAE@ABV0@@Z
+??0CImmEllipse@@QAE@ABV0@@Z
+??0CImmEllipse@@QAE@XZ
+??0CImmEnclosure@@QAE@ABV0@@Z
 ??0CImmEnclosure@@QAE@XZ
-; gap 7
+??0CImmFriction@@QAE@ABV0@@Z
+??0CImmFriction@@QAE@XZ
+??0CImmGrid@@QAE@ABV0@@Z
+??0CImmGrid@@QAE@XZ
+??0CImmInertia@@QAE@ABV0@@Z
+??0CImmInertia@@QAE@XZ
+??0CImmMouse@@QAE@ABV0@@Z
 ??0CImmMouse@@QAE@XZ
-; gap 21
+??0CImmPeriodic@@QAE@ABU_GUID@@@Z
+??0CImmPeriodic@@QAE@ABV0@@Z
+??0CImmPeriodic@@QAE@XZ
+??0CImmProject@@QAE@XZ
+??0CImmProjects@@QAE@XZ
+??0CImmRamp@@QAE@ABV0@@Z
+??0CImmRamp@@QAE@XZ
+??0CImmSpring@@QAE@ABV0@@Z
+??0CImmSpring@@QAE@XZ
+??0CImmTexture@@QAE@ABV0@@Z
+??0CImmTexture@@QAE@XZ
+??1CEffectList@@QAE@XZ
+??1CImmBox@@UAE@XZ
+??1CImmCompoundEffect@@QAE@XZ
+??1CImmCondition@@UAE@XZ
+??1CImmConstant@@UAE@XZ
+??1CImmDXDevice@@UAE@XZ
+??1CImmDamper@@UAE@XZ
+??1CImmDevice@@UAE@XZ
+??1CImmEffect@@UAE@XZ
+??1CImmEllipse@@UAE@XZ
 ??1CImmEnclosure@@UAE@XZ
-; gap 3
+??1CImmFriction@@UAE@XZ
+??1CImmGrid@@UAE@XZ
+??1CImmInertia@@UAE@XZ
 ??1CImmMouse@@UAE@XZ
-; gap 1
+??1CImmPeriodic@@UAE@XZ
 ??1CImmProject@@QAE@XZ
-; gap 83
+??1CImmProjects@@QAE@XZ
+??1CImmRamp@@UAE@XZ
+??1CImmSpring@@UAE@XZ
+??1CImmTexture@@UAE@XZ
+??4CEffectList@@QAEAAV0@ABV0@@Z
+??4CEffectListElement@@QAEAAV0@ABV0@@Z
+??4CIFCErrors@@QAEAAV0@ABV0@@Z
+??4CImmBox@@QAEAAV0@ABV0@@Z
+??4CImmCompoundEffect@@QAEAAV0@ABV0@@Z
+??4CImmCondition@@QAEAAV0@ABV0@@Z
+??4CImmConstant@@QAEAAV0@ABV0@@Z
+??4CImmDXDevice@@QAEAAV0@ABV0@@Z
+??4CImmDamper@@QAEAAV0@ABV0@@Z
+??4CImmDevice@@QAEAAV0@ABV0@@Z
+??4CImmEffect@@QAEAAV0@ABV0@@Z
+??4CImmEllipse@@QAEAAV0@ABV0@@Z
+??4CImmEnclosure@@QAEAAV0@ABV0@@Z
+??4CImmFriction@@QAEAAV0@ABV0@@Z
+??4CImmGrid@@QAEAAV0@ABV0@@Z
+??4CImmInertia@@QAEAAV0@ABV0@@Z
+??4CImmMouse@@QAEAAV0@ABV0@@Z
+??4CImmPeriodic@@QAEAAV0@ABV0@@Z
+??4CImmProject@@QAEAAV0@ABV0@@Z
+??4CImmProjects@@QAEAAV0@ABV0@@Z
+??4CImmRamp@@QAEAAV0@ABV0@@Z
+??4CImmSpring@@QAEAAV0@ABV0@@Z
+??4CImmTexture@@QAEAAV0@ABV0@@Z
+??_7CImmBox@@6B@ DATA
+??_7CImmCondition@@6B@ DATA
+??_7CImmConstant@@6B@ DATA
+??_7CImmDXDevice@@6B@ DATA
+??_7CImmDamper@@6B@ DATA
+??_7CImmDevice@@6B@ DATA
+??_7CImmEffect@@6B@ DATA
+??_7CImmEllipse@@6B@ DATA
+??_7CImmEnclosure@@6B@ DATA
+??_7CImmFriction@@6B@ DATA
+??_7CImmGrid@@6B@ DATA
+??_7CImmInertia@@6B@ DATA
+??_7CImmMouse@@6B@ DATA
+??_7CImmPeriodic@@6B@ DATA
+??_7CImmRamp@@6B@ DATA
+??_7CImmSpring@@6B@ DATA
+??_7CImmTexture@@6B@ DATA
+?AddEffect@CEffectList@@QAEHPAVCImmEffect@@@Z
+?AddEffect@CImmProject@@QAEPAVCImmCompoundEffect@@PBDPAVCImmEffect@@@Z
+?Cache_AddEffect@CImmDevice@@QAEXPAVCImmEffect@@@Z
+?Cache_LoadEffectSuite@CImmDevice@@IAEXPAVCImmEffectSuite@@H@Z
+?Cache_RemoveEffect@CImmDevice@@QAEXPBVCImmEffect@@@Z
+?Cache_SwapOutEffect@CImmDevice@@QAEXXZ
+?Cache_UnloadEffectSuite@CImmDevice@@IAEXPAVCImmEffectSuite@@H@Z
+?ChangeBaseParams@CImmEffect@@QAEHJJKPAUFEELIT_ENVELOPE@@KKKKK@Z
+?ChangeBaseParamsPolar@CImmEffect@@QAEHJKPAUFEELIT_ENVELOPE@@KKKKK@Z
+?ChangeConditionParams2@CImmCondition@@QAAHW4IC_ArgumentType@@ZZ
+?ChangeConditionParams@CImmCondition@@QAEHJJKKJUtagPOINT@@JJ@Z
+?ChangeConditionParams@CImmCondition@@QAEHPBUFEELIT_CONDITION@@0@Z
+?ChangeConditionParams@CImmCondition@@QAEHPBUFEELIT_CONDITION@@JJ@Z
+?ChangeConditionParamsPolar@CImmCondition@@QAEHJJKKJUtagPOINT@@J@Z
+?ChangeConditionParamsPolar@CImmCondition@@QAEHPBUFEELIT_CONDITION@@J@Z
+?ChangeDirection@CImmEffect@@QAEHJ@Z
+?ChangeDirection@CImmEffect@@QAEHJJ@Z
+?ChangeParameters@CImmBox@@QAEHPBUtagRECT@@JKPAVCImmEffect@@@Z
+?ChangeParameters@CImmBox@@QAEHUtagPOINT@@JKKKPAVCImmEffect@@@Z
+?ChangeParameters@CImmConstant@@QAEHJJKJPAUFEELIT_ENVELOPE@@@Z
+?ChangeParameters@CImmDamper@@QAEHKKKJJ@Z
+?ChangeParameters@CImmEllipse@@QAEHPBUtagRECT@@JKKKKPAVCImmEffect@@J@Z
+?ChangeParameters@CImmEllipse@@QAEHUtagPOINT@@KKJKKKKPAVCImmEffect@@J@Z
+?ChangeParameters@CImmEnclosure@@QAEHPBUtagRECT@@JJKKKKKKPAVCImmEffect@@J@Z
+?ChangeParameters@CImmEnclosure@@QAEHUtagPOINT@@KKJJKKKKKKPAVCImmEffect@@J@Z
+?ChangeParameters@CImmFriction@@QAEHKKJJ@Z
+?ChangeParameters@CImmGrid@@QAEHKKJJKKKK@Z
+?ChangeParameters@CImmInertia@@QAEHKKKJJ@Z
+?ChangeParameters@CImmPeriodic@@QAEHKKKJJJKPAUFEELIT_ENVELOPE@@@Z
+?ChangeParameters@CImmRamp@@QAEHJJKJJPAUFEELIT_ENVELOPE@@@Z
+?ChangeParameters@CImmSpring@@QAEHUtagPOINT@@JKKJJ@Z
+?ChangeParametersPolar@CImmConstant@@QAEHJKJPAUFEELIT_ENVELOPE@@@Z
+?ChangeParametersPolar@CImmDamper@@QAEHKKKJ@Z
+?ChangeParametersPolar@CImmFriction@@QAEHKKJ@Z
+?ChangeParametersPolar@CImmInertia@@QAEHKKKJ@Z
+?ChangeParametersPolar@CImmPeriodic@@QAEHKKKJJKPAUFEELIT_ENVELOPE@@@Z
+?ChangeParametersPolar@CImmRamp@@QAEHJKJJPAUFEELIT_ENVELOPE@@@Z
+?ChangeParametersPolar@CImmSpring@@QAEHUtagPOINT@@JKKJ@Z
+?ChangeScreenResolution@CImmDevice@@UAEHHKK@Z
 ?ChangeScreenResolution@CImmMouse@@UAEHHKK@Z
-; gap 6
+?ChangeTextureParams@CImmTexture@@QAEHJKKJKKUtagPOINT@@JJ@Z
+?ChangeTextureParams@CImmTexture@@QAEHPBUFEELIT_TEXTURE@@0@Z
+?ChangeTextureParams@CImmTexture@@QAEHPBUFEELIT_TEXTURE@@JJ@Z
+?ChangeTextureParamsPolar@CImmTexture@@QAEHJKKJKKUtagPOINT@@J@Z
+?ChangeTextureParamsPolar@CImmTexture@@QAEHPBUFEELIT_TEXTURE@@J@Z
+?ClearDevice@CEffectList@@QAEXPAVCImmDevice@@@Z
 ?Close@CImmProject@@QAEXXZ
-; gap 2
+?Close@CImmProjects@@QAEXXZ
+?CreateDevice@CImmDevice@@SAPAV1@PAUHINSTANCE__@@PAUHWND__@@@Z
 ?CreateEffect@CImmProject@@QAEPAVCImmCompoundEffect@@PBDPAVCImmDevice@@K@Z
-; gap 1
+?CreateEffectByIndex@CImmProject@@QAEPAVCImmCompoundEffect@@HPAVCImmDevice@@K@Z
 ?DestroyEffect@CImmProject@@QAEXPAVCImmCompoundEffect@@@Z
-; gap 2
+?EmulateStartDelay@CImmEffect@@IAEXKK@Z
+?GetAPI@CImmDXDevice@@UAEPAUIFeelit@@XZ
 ?GetAPI@CImmMouse@@UAEPAUIFeelit@@XZ
-; gap 4
+?GetContainedEffect@CImmCompoundEffect@@QAEPAVCImmEffect@@J@Z
+?GetCreatedEffect@CImmProject@@QAEPAVCImmCompoundEffect@@PBD@Z
+?GetDevice@CImmDXDevice@@UAEPAUIFeelitDevice@@XZ
+?GetDevice@CImmEffect@@QAEPAVCImmDevice@@XZ
 ?GetDevice@CImmMouse@@UAEPAUIFeelitDevice@@XZ
-; gap 10
+?GetDevice@CImmProject@@QBEPAVCImmDevice@@XZ
+?GetDeviceType@CImmDevice@@QBEKXZ
+?GetEffect@CImmEffect@@QAEPAUIFeelitEffect@@XZ
+?GetEffectNameFromIFRbyIndex@CImmProject@@QAEPBDH@Z
+?GetGUID@CImmEffect@@QAE?AU_GUID@@XZ
+?GetIsCompatibleGUID@CImmCondition@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmConstant@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmDamper@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmEffect@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmEllipse@@UAEHAAU_GUID@@@Z
 ?GetIsCompatibleGUID@CImmEnclosure@@UAEHAAU_GUID@@@Z
-; gap 41
+?GetIsCompatibleGUID@CImmFriction@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmGrid@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmInertia@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmPeriodic@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmRamp@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmSpring@@UAEHAAU_GUID@@@Z
+?GetIsCompatibleGUID@CImmTexture@@UAEHAAU_GUID@@@Z
+?GetIsOpen@CImmProject@@QBEHXZ
+?GetIsPlaying@CImmEffect@@QBEHXZ
+?GetIsTriggered@CImmEffect@@QBEHXZ
+?GetLastErrorCode@CIFCErrors@@SAJXZ
+?GetName@CImmCompoundEffect@@QBEPBDXZ
+?GetNumEffectsFromIFR@CImmProject@@QAEHXZ
+?GetNumberOfContainedEffects@CImmCompoundEffect@@QBEJXZ
+?GetParameters@CImmEffect@@QAEXAAUFEELIT_EFFECT@@@Z
+?GetPriority@CImmEffect@@QBEFXZ
+?GetProject@CImmProjects@@QAEPAVCImmProject@@H@Z
+?GetStatus@CImmEffect@@QBEHPAK@Z
+?HaveImmMouse@CImmMouse@@QAEHXZ
+?InitCondition@CImmCondition@@QAEHPAVCImmDevice@@JJKKJKUtagPOINT@@JJHK@Z
+?InitCondition@CImmCondition@@QAEHPAVCImmDevice@@PBUFEELIT_CONDITION@@1HK@Z
+?InitCondition@CImmCondition@@QAEHPAVCImmDevice@@PBUFEELIT_CONDITION@@JJHK@Z
+?InitConditionPolar@CImmCondition@@QAEHPAVCImmDevice@@JJKKJUtagPOINT@@JHK@Z
+?InitConditionPolar@CImmCondition@@QAEHPAVCImmDevice@@PBUFEELIT_CONDITION@@JHK@Z
+?InitTexture@CImmTexture@@QAEHPAVCImmDevice@@JKKJKKKUtagPOINT@@JJK@Z
+?InitTexture@CImmTexture@@QAEHPAVCImmDevice@@PBUFEELIT_TEXTURE@@1K@Z
+?InitTexture@CImmTexture@@QAEHPAVCImmDevice@@PBUFEELIT_TEXTURE@@JJK@Z
+?InitTexturePolar@CImmTexture@@QAEHPAVCImmDevice@@JKKJKKUtagPOINT@@JK@Z
+?InitTexturePolar@CImmTexture@@QAEHPAVCImmDevice@@PBUFEELIT_TEXTURE@@JK@Z
+?Initialize@CImmBox@@QAEHPAVCImmDevice@@KKJKUtagPOINT@@PAVCImmEffect@@K@Z
+?Initialize@CImmBox@@QAEHPAVCImmDevice@@PBUtagRECT@@JKPAVCImmEffect@@K@Z
+?Initialize@CImmCondition@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
+?Initialize@CImmConstant@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
+?Initialize@CImmConstant@@UAEHPAVCImmDevice@@JJKJPAUFEELIT_ENVELOPE@@K@Z
+?Initialize@CImmDXDevice@@QAEHPAX0PAUIDirectInputA@@PAUIDirectInputDevice2A@@@Z
+?Initialize@CImmDamper@@UAEHPAVCImmDevice@@KKKKJJK@Z
+?Initialize@CImmEffect@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
+?Initialize@CImmEllipse@@QAEHPAVCImmDevice@@KKJKKKKUtagPOINT@@PAVCImmEffect@@JK@Z
+?Initialize@CImmEllipse@@QAEHPAVCImmDevice@@PBUtagRECT@@JKKKKPAVCImmEffect@@JK@Z
+?Initialize@CImmEllipse@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
+?Initialize@CImmEnclosure@@QAEHPAVCImmDevice@@KKJJKKKKKKUtagPOINT@@PAVCImmEffect@@JK@Z
 ?Initialize@CImmEnclosure@@QAEHPAVCImmDevice@@PBUtagRECT@@JJKKKKKKPAVCImmEffect@@JK@Z
 ?Initialize@CImmEnclosure@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
-; gap 3
+?Initialize@CImmFriction@@UAEHPAVCImmDevice@@KKKJJK@Z
+?Initialize@CImmGrid@@UAEHPAVCImmDevice@@KKJJKKKKK@Z
+?Initialize@CImmInertia@@UAEHPAVCImmDevice@@KKKKJJK@Z
 ?Initialize@CImmMouse@@QAEHPAX0K@Z
-; gap 6
+?Initialize@CImmPeriodic@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
+?Initialize@CImmPeriodic@@UAEHPAVCImmDevice@@KKKJJJKPAUFEELIT_ENVELOPE@@K@Z
+?Initialize@CImmRamp@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
+?Initialize@CImmRamp@@UAEHPAVCImmDevice@@JJKJJPAUFEELIT_ENVELOPE@@K@Z
+?Initialize@CImmSpring@@UAEHPAVCImmDevice@@JKKKUtagPOINT@@JJHK@Z
+?Initialize@CImmTexture@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
 ?InitializeFromProject@CImmEffect@@UAEHAAVCImmProject@@PBDPAVCImmDevice@@K@Z
-; gap 7
+?InitializePolar@CImmConstant@@UAEHPAVCImmDevice@@JKJPAUFEELIT_ENVELOPE@@K@Z
+?InitializePolar@CImmDamper@@UAEHPAVCImmDevice@@KKKJK@Z
+?InitializePolar@CImmFriction@@UAEHPAVCImmDevice@@KKJK@Z
+?InitializePolar@CImmInertia@@UAEHPAVCImmDevice@@KKKJK@Z
+?InitializePolar@CImmPeriodic@@UAEHPAVCImmDevice@@KKKJJKPAUFEELIT_ENVELOPE@@K@Z
+?InitializePolar@CImmRamp@@UAEHPAVCImmDevice@@JKJJPAUFEELIT_ENVELOPE@@K@Z
+?InitializePolar@CImmSpring@@UAEHPAVCImmDevice@@JKKUtagPOINT@@JHK@Z
 ?LoadProjectFromMemory@CImmProject@@QAEHPAXPAVCImmDevice@@@Z
-; gap 21
+?LoadProjectFromMemory@CImmProjects@@QAEJPAXPAVCImmDevice@@@Z
+?LoadProjectFromResource@CImmProject@@QAEHPAUHINSTANCE__@@PBDPAVCImmDevice@@@Z
+?LoadProjectFromResource@CImmProjects@@QAEJPAUHINSTANCE__@@PBDPAVCImmDevice@@@Z
+?LoadProjectObjectPointer@CImmProject@@QAEHPAEPAVCImmDevice@@@Z
+?NewObjectFromGUID@CImmEffect@@SAPAV1@AAU_GUID@@@Z
+?OpenFile@CImmProject@@QAEHPBDPAVCImmDevice@@@Z
+?OpenFile@CImmProjects@@QAEJPBDPAVCImmDevice@@@Z
+?Reload@CImmEffect@@QAEXXZ
+?RemoveEffect@CEffectList@@QAEHPBVCImmEffect@@@Z
+?SetCenter@CImmCondition@@QAEHUtagPOINT@@@Z
+?SetCenter@CImmEllipse@@QAEHJJ@Z
+?SetCenter@CImmEllipse@@QAEHUtagPOINT@@@Z
+?SetCenter@CImmEnclosure@@QAEHJJ@Z
+?SetCenter@CImmEnclosure@@QAEHUtagPOINT@@@Z
+?SetEnvelope@CImmEffect@@QAEHKKKK@Z
+?SetEnvelope@CImmEffect@@QAEHPAUFEELIT_ENVELOPE@@@Z
+?SetErrorCode@CIFCErrors@@SAXJPBDH@Z
+?SetErrorHandling@CIFCErrors@@SAXK@Z
+?SetOffset@CImmTexture@@QAEHUtagPOINT@@@Z
+?SetPriority@CImmEffect@@QAEXF@Z
+?SetRect@CImmEllipse@@QAEHPBUtagRECT@@@Z
 ?SetRect@CImmEnclosure@@QAEHPBUtagRECT@@@Z
-; gap 1
+?ShowRect@CImmEnclosure@@QAEHH@Z
 ?Start@CImmCompoundEffect@@QAEHKK@Z
-; gap 1
+?Start@CImmCondition@@UAEHKK@Z
 ?Start@CImmEffect@@UAEHKKH@Z
-; gap 1
+?Start@CImmEllipse@@UAEHK@Z
 ?Start@CImmEnclosure@@UAEHK@Z
-; gap 3
+?Start@CImmProject@@QAEHPBDKKPAVCImmDevice@@@Z
+?Stop@CImmCompoundEffect@@QAEHXZ
+?Stop@CImmEffect@@UAEHXZ
 ?Stop@CImmEnclosure@@UAEHXZ
-; gap 3
+?Stop@CImmProject@@QAEHPBD@Z
+?Stop@CImmProjects@@QAEHXZ
+?SwitchToAbsoluteMode@CImmDevice@@UAEHH@Z
 ?SwitchToAbsoluteMode@CImmMouse@@UAEHH@Z
-; gap 15
+?Unload@CImmEffect@@QAEJXZ
+?UsesWin32MouseServices@CImmDevice@@QAEHH@Z
+?append_effect_to_list@CImmProject@@IAEXPAVCImmCompoundEffect@@@Z
+?convert_line_point_to_offset@CImmCondition@@IAEXUtagPOINT@@@Z
+?create_effect_structs@CImmProject@@IAEPAPAUIFREffect@@PBDAAH@Z
+?create_effect_structs_by_index@CImmProject@@IAEPAPAUIFREffect@@HAAH@Z
+?detach_effects@CImmDevice@@IAEXXZ
+?enum_devices_proc@CImmDevice@@KGHPAUFEELIT_DEVICEINSTANCE@@PAX@Z
+?enum_didevices_proc@CImmDevice@@KGHPAUDIDEVICEINSTANCEA@@PAX@Z
+?get_next@CImmCompoundEffect@@IBEPAV1@XZ
+?get_next@CImmProject@@IBEPAV1@XZ
+?imm_to_DI_GUID@CImmEffect@@IAEXAAU_GUID@@@Z
+?initialize@CImmCompoundEffect@@IAEHPAVCImmDevice@@PAPAUIFREffect@@K@Z
+?initialize@CImmEffect@@QAEHPAVCImmDevice@@K@Z
+?m_Err@CIFCErrors@@0JA DATA
 ?m_dwErrHandlingFlags@CIFCErrors@@0KA DATA
-; gap 1
+?prepare_device@CImmDevice@@MAEHXZ
 ?prepare_device@CImmMouse@@MAEHXZ
-; gap 4
+?release_effect_structs@CImmProject@@IAEHPAPAUIFREffect@@@Z
+?remove_effect_from_list@CImmProject@@IAEHPAVCImmCompoundEffect@@@Z
+?reset@CImmDXDevice@@MAEXXZ
+?reset@CImmEffect@@IAEXXZ
 ?reset@CImmMouse@@MAEXXZ
+?reset_device@CImmEffect@@IAEXXZ
+?reset_effect_struct@CImmEffect@@IAEXXZ
+?set_contained_effect@CImmCompoundEffect@@IAEHPAVCImmEffect@@H@Z
+?set_name@CImmCompoundEffect@@IAEHPBD@Z
+?set_next@CImmCompoundEffect@@IAEXPAV1@@Z
+?set_next@CImmProject@@IAEXPAV1@@Z
+?set_parameters@CImmCondition@@IAEHKKJJJJKKJUtagPOINT@@@Z
+?set_parameters@CImmCondition@@IAEHKKJJPBUFEELIT_CONDITION@@0@Z
+?set_parameters@CImmConstant@@IAEHKJJKJPAUFEELIT_ENVELOPE@@@Z
+?set_parameters@CImmEllipse@@IAEHPBUtagRECT@@JKKKKPAVCImmEffect@@J@Z
+?set_parameters@CImmEnclosure@@IAEHPBUtagRECT@@JJKKKKKKPAVCImmEffect@@J@Z
+?set_parameters@CImmPeriodic@@IAEHKJJKKKJKPAUFEELIT_ENVELOPE@@@Z
+?set_parameters@CImmRamp@@IAEHKJJKJJPAUFEELIT_ENVELOPE@@@Z
+?set_parameters@CImmTexture@@IAEHKKJJJKKJKKUtagPOINT@@@Z
+?set_parameters@CImmTexture@@IAEHKKJJPBUFEELIT_TEXTURE@@0@Z
+?set_parameters_on_device@CImmEffect@@IAEJK@Z

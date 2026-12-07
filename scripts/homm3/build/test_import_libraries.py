@@ -109,6 +109,18 @@ class ManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "expected LIBRARY"):
             self._read("LIBRARY a.dll\nEXPORTS\n_a@0 @3\n")
 
+    def test_a_manifest_may_name_more_than_retail_imports(self):
+        retail = ("IFC20.dll", {"?flags@C@@0KA": 0, "?run@C@@QAEXXZ": 3}, {"?flags@C@@0KA"})
+        whole = ("IFC20.dll", {"?flags@C@@0KA": 0, "?m@C@@0JA": 1, "?open@C@@QAEXXZ": 2,
+                               "?run@C@@QAEXXZ": 3}, {"?flags@C@@0KA", "?m@C@@0JA"})
+        self.assertTrue(import_libraries.holds_retail(retail, retail))
+        self.assertTrue(import_libraries.holds_retail(whole, retail))
+        moved = ("IFC20.dll", {"?flags@C@@0KA": 0, "?run@C@@QAEXXZ": 2}, {"?flags@C@@0KA"})
+        self.assertFalse(import_libraries.holds_retail(moved, retail))
+        code = ("IFC20.dll", dict(retail[1]), set())
+        self.assertFalse(import_libraries.holds_retail(code, retail))
+        self.assertFalse(import_libraries.holds_retail(("ifc20.dll",) + retail[1:], retail))
+
     def test_the_checked_in_manifests_read(self):
         for vendor in import_libraries.VENDOR_DLLS:
             dll, hints, _data = read_manifest(import_libraries.manifest_path(vendor))

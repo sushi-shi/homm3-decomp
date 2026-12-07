@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -43,7 +43,6 @@
 #define DLLIFC __declspec(dllexport)
 #endif
 
-#define DIRECTINPUT_VERSION 0x0800 //[ 0x0300 | 0x0500 | 0x0700 | 0x0800 ]
 #include <dinput.h>
 #include "ImmBaseTypes.h"
 
@@ -52,70 +51,6 @@
 #endif
 
 
-//================================================================
-// Device and Technology types
-//================================================================
-
-//Company IDs
-const DWORD IMM_OTHERPARTNER	=0x01000000;
-const DWORD IMM_IMMERSION		=0x02000000;
-const DWORD IMM_ACTLABS			=0x03000000;
-const DWORD IMM_ANKO			=0x04000000;
-const DWORD IMM_AVB				=0x05000000;
-const DWORD IMM_BOEDER			=0x06000000;
-const DWORD IMM_CHPRODUCTS		=0x07000000;
-const DWORD IMM_CHIC			=0x08000000;
-const DWORD IMM_GUILLEMOT		=0x09000000;
-const DWORD IMM_GENIUS			=0x0a000000;
-const DWORD IMM_HAPP			=0x0b000000;
-const DWORD IMM_INTERACT		=0x0c000000;
-const DWORD IMM_INTERACTIVEIO	=0x0d000000;
-const DWORD IMM_KYE				=0x0e000000;
-const DWORD IMM_LMP				=0x0f000000;
-const DWORD IMM_LOGITECH		=0x10000000;
-const DWORD IMM_MADCATZ			=0x11000000;
-const DWORD IMM_MICROSOFT		=0x12000000;
-const DWORD IMM_PADIX			=0x13000000;
-const DWORD IMM_PRIMAX			=0x14000000;
-const DWORD IMM_QUANTUM3D		=0x15000000;
-const DWORD IMM_ROCKFIRE		=0x16000000;
-const DWORD IMM_SCT				=0x17000000;
-const DWORD IMM_SMELECTRONIC	=0x18000000;
-const DWORD IMM_SYSGRATION		=0x19000000;
-const DWORD IMM_THRUSTMASTER	=0x1a000000;
-const DWORD IMM_TRUST			=0x1b000000;
-const DWORD IMM_VIKINGS			=0x1c000000;
-
-// Device IDs
-const DWORD IMM_OTHERDEVICE		=0x00000001;
-const DWORD IMM_JOYSTICK		=0x00000002;
-const DWORD IMM_WHEEL			=0x00000003;
-const DWORD IMM_GAMEPAD			=0x00000004;
-const DWORD IMM_ABSMOUSE		=0x00000005;
-const DWORD IMM_RELMOUSE		=0x00000006;
-
-//Technology IDs
-//Note that these are bit masks
-const DWORD IMM_OTHERTECH		=0x00000001;
-const DWORD IMM_FULLFF			=0x00000002;
-const DWORD IMM_IHDFF			=0x00000004;
-const DWORD IMM_VIBROFF			=0x00000008;
-
-//Product Types (not to be confused with product GUIDs)
-const DWORD IMM_JOYSTICK_FULLFF	= MAKELONG(IMM_FULLFF, IMM_JOYSTICK);
-const DWORD IMM_WHEEL_FULLFF	= MAKELONG(IMM_FULLFF, IMM_WHEEL); 
-const DWORD IMM_GAMEPAD_FULLFF	= MAKELONG(IMM_FULLFF, IMM_GAMEPAD);
-const DWORD IMM_ABSMOUSE_FULLFF	= MAKELONG(IMM_FULLFF, IMM_ABSMOUSE);
-
-const DWORD IMM_JOYSTICK_IHDFF	= MAKELONG(IMM_IHDFF, IMM_JOYSTICK);
-const DWORD IMM_WHEEL_IHDFF		= MAKELONG(IMM_IHDFF, IMM_WHEEL);
-const DWORD IMM_GAMEPAD_IHDFF	= MAKELONG(IMM_IHDFF, IMM_GAMEPAD);
-const DWORD IMM_RELMOUSE_IHDFF	= MAKELONG(IMM_IHDFF, IMM_RELMOUSE);
-
-const DWORD IMM_JOYSTICK_VIBROFF= MAKELONG(IMM_VIBROFF, IMM_JOYSTICK);
-const DWORD IMM_WHEEL_VIBROFF	= MAKELONG(IMM_VIBROFF, IMM_WHEEL);
-const DWORD IMM_GAMEPAD_VIBROFF	= MAKELONG(IMM_VIBROFF, IMM_GAMEPAD);
-const DWORD IMM_RELMOUSE_VIBROFF= MAKELONG(IMM_VIBROFF, IMM_RELMOUSE);
 
 //================================================================
 // CImmDevice
@@ -151,7 +86,7 @@ class DLLIFC CImmDevice
     GetAPI() 
 		= 0; // pure virtual function
 
-	virtual LPIIMM_DEVICE // Will actually return LPDIRECTINPUTDEVICE2 for DX supported device
+	virtual LPIIMM_DEVICE // Will actually return LPDIRECTINPUTDEVICE2 if non-FEELit
     GetDevice()
 		= 0; // pure virtual function
 
@@ -159,20 +94,6 @@ class DLLIFC CImmDevice
     GetDeviceType() const
 		{ return m_dwDeviceType; }
 
-	virtual DWORD GetProductType() = 0;
-	virtual BOOL GetDriverVersion(
-		DWORD &dwFFDriverVersion, 
-		DWORD &dwFirmwareRevision, 
-		DWORD &dwHardwareRevision) 
-		= 0;
-
-	virtual int GetProductName(LPTSTR lpszProductName, int nMaxCount) = 0;
-	virtual int GetProductGUIDString(LPTSTR lpszGUID, int nMaxCount) = 0;
-	virtual GUID GetProductGUID() = 0;
-
-	static BOOL GetIFCVersion(DWORD &dwMajor, DWORD &dwMinor, DWORD &dwBuild, DWORD &dwBuildMinor);
-	static BOOL GetImmAPIVersion(DWORD &dwMajor, DWORD &dwMinor, DWORD &dwBuild, DWORD &dwBuildMinor);
-	static BOOL GetDXVersion(DWORD &dwMajor, DWORD &dwMinor, DWORD &dwBuild, DWORD &dwBuildMinor);
 
     //
     // OPERATIONS
@@ -183,10 +104,6 @@ class DLLIFC CImmDevice
 	static CImmDevice *
 	CreateDevice(HINSTANCE hinstApp, HWND hwndApp);
 	
-	virtual BOOL
-	GetCurrentPosition( long &lXPos, long &lYPos )
-		= 0; // pure virtual function
-
     virtual BOOL 
     ChangeScreenResolution( 
 		BOOL bAutoSet,
@@ -273,7 +190,6 @@ class DLLIFC CImmDevice
     DWORD m_dwDeviceType;
 	GUID m_guidDevice;
 	BOOL m_bGuidValid;
-	DWORD m_dwProductType;
 
 };
 

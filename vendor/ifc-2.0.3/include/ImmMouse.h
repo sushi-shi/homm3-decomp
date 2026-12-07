@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -80,17 +80,6 @@ class DLLIFC CImmMouse : public CImmDevice
     GetDevice() 
 		{ return m_piDevice; }
 
-	virtual DWORD GetProductType();
-
-	virtual BOOL GetDriverVersion(
-		DWORD &dwFFDriverVersion, 
-		DWORD &dwFirmwareRevision, 
-		DWORD &dwHardwareRevision);
-
-	virtual int GetProductName(LPTSTR lpszProductName, int nMaxCount);
-	virtual int GetProductGUIDString(LPTSTR lpszGUID, int nMaxCount);
-	virtual GUID GetProductGUID();
-
 	BOOL 
     HaveImmMouse() 
 		{ return m_piDevice != NULL; }
@@ -124,9 +113,6 @@ class DLLIFC CImmMouse : public CImmDevice
 		BOOL bAbsMode
 		);
 
-	virtual BOOL
-	GetCurrentPosition( long &lXPos, long &lYPos );
-
 //
 // ------ PRIVATE INTERFACE ------ 
 //
@@ -143,12 +129,6 @@ class DLLIFC CImmMouse : public CImmDevice
 	virtual BOOL 
 	prepare_device();
 
-	friend class CImmDevices;
-	static BOOL CALLBACK
-    devices_enum_proc(
-        LPIMM_DEVICEINSTANCE pImmDevInst, 
-        LPVOID pv
-        );
 
     //
     // INTERNAL DATA

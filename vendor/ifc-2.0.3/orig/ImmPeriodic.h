@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -109,9 +109,6 @@ class DLLIFC CImmPeriodic : public CImmEffect
 		GUID &guid
 		);
 
-	virtual DWORD GetEffectType()
-		{ return IMM_EFFECTTYPE_PERIODIC; }
-
     BOOL
     ChangeParameters( 
         DWORD dwMagnitude,
@@ -135,15 +132,6 @@ class DLLIFC CImmPeriodic : public CImmEffect
         LPIMM_ENVELOPE pEnvelope = (LPIMM_ENVELOPE) IMM_EFFECT_DONT_CHANGE_PTR
         );
 
-	BOOL ChangeMagnitude( DWORD dwMagnitude );
-	BOOL ChangePeriod( DWORD dwPeriod );
-	BOOL ChangeOffset( LONG lOffset );
-	BOOL ChangePhase( DWORD dwPhase );
-
-	BOOL GetMagnitude( DWORD &dwMagnitude );
-	BOOL GetPeriod( DWORD &dwPeriod );
-	BOOL GetOffset( LONG &lOffset );
-	BOOL GetPhase( DWORD &dwPhase );
 
     //
     // OPERATIONS
@@ -209,27 +197,6 @@ class DLLIFC CImmPeriodic : public CImmEffect
         LPIMM_ENVELOPE pEnvelope
         );
 
-	DWORD
-	change_parameters( 
-		LONG lDirection0,
-		LONG lDirection1,
-		DWORD dwDuration,
-		DWORD dwMagnitude,
-		DWORD dwPeriod,
-		LONG  lOffset,
-		DWORD dwPhase,
-		LPIMM_ENVELOPE pEnvelope
-		);
-	
-	int
-	buffer_ifr_data(
-		TCHAR* pData
-		);
-	
-	BOOL
-	get_ffe_data(
-		LPDIEFFECT pdiEffect
-		);
 
     //
     // INTERNAL DATA

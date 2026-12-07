@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997-1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -119,9 +119,6 @@ class DLLIFC CImmCondition : public CImmEffect
 		GUID &guid
 		);
 
-	virtual DWORD GetEffectType()
-		{ return IMM_EFFECTTYPE_CONDITION; }
-
     // Use this form for single-axis and dual-axis effects
 	BOOL
     ChangeConditionParams( 
@@ -144,53 +141,6 @@ class DLLIFC CImmCondition : public CImmEffect
         LONG lAngle
         );
 
-    // Use this form for single-axis, dual-axis, or directional effects
-    BOOL
-	ChangeConditionParamsX( 
-        LONG lPositiveCoefficient,
-        LONG lNegativeCoefficient = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPositiveSaturation = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegativeSaturation = IMM_EFFECT_DONT_CHANGE,
-        LONG lDeadBand = IMM_EFFECT_DONT_CHANGE,
-        POINT pntCenter = IMM_EFFECT_DONT_CHANGE_POINT,
-        LONG lDirectionX = IMM_EFFECT_DONT_CHANGE,
-        LONG lDirectionY = IMM_EFFECT_DONT_CHANGE
-        );
-
-    BOOL
-	ChangeConditionParamsPolarX( 
-        LONG lPositiveCoefficient,
-        LONG lNegativeCoefficient,
-        DWORD dwPositiveSaturation,
-        DWORD dwNegativeSaturation,
-        LONG lDeadBand,
-        POINT pntCenter,
-        LONG lAngle
-        );
-
-    BOOL
-	ChangeConditionParamsY( 
-        LONG lPositiveCoefficient,
-        LONG lNegativeCoefficient = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwPositiveSaturation = IMM_EFFECT_DONT_CHANGE,
-        DWORD dwNegativeSaturation = IMM_EFFECT_DONT_CHANGE,
-        LONG lDeadBand = IMM_EFFECT_DONT_CHANGE,
-        POINT pntCenter = IMM_EFFECT_DONT_CHANGE_POINT,
-        LONG lDirectionX = IMM_EFFECT_DONT_CHANGE,
-        LONG lDirectionY = IMM_EFFECT_DONT_CHANGE
-        );
-
-    BOOL
-	ChangeConditionParamsPolarY( 
-        LONG lPositiveCoefficient,
-        LONG lNegativeCoefficient,
-        DWORD dwPositiveSaturation,
-        DWORD dwNegativeSaturation,
-        LONG lDeadBand,
-        POINT pntCenter,
-        LONG lAngle
-        );
-
     // Use this form for single-axis, dual-axis symetrical, or directional effects
     BOOL
 	ChangeConditionParams( 
@@ -204,6 +154,7 @@ class DLLIFC CImmCondition : public CImmEffect
         LONG lDirectionY = IMM_EFFECT_DONT_CHANGE
         );
 
+    // Use this form for single-axis, dual-axis symetrical, or directional effects
     BOOL
 	ChangeConditionParamsPolar( 
         LONG lPositiveCoefficient,
@@ -215,23 +166,6 @@ class DLLIFC CImmCondition : public CImmEffect
         LONG lAngle
         );
 
-	BOOL ChangePositiveCoefficientX( LONG lPositiveCoefficient );
-	BOOL ChangeNegativeCoefficientX( LONG lNegativeCoefficient );
-	BOOL ChangePositiveSaturationX( DWORD dwPositiveSaturation );
-	BOOL ChangeNegativeSaturationX( DWORD dwNegativeSaturation );
-	BOOL ChangeDeadBandX( LONG lDeadBand );
-
-	BOOL ChangePositiveCoefficientY( LONG lPositiveCoefficient );
-	BOOL ChangeNegativeCoefficientY( LONG lNegativeCoefficient );
-	BOOL ChangePositiveSaturationY( DWORD dwPositiveSaturation );
-	BOOL ChangeNegativeSaturationY( DWORD dwNegativeSaturation );
-	BOOL ChangeDeadBandY( LONG lDeadBand );
-
-	BOOL ChangePositiveCoefficient(	LONG lPositiveCoefficient );
-	BOOL ChangeNegativeCoefficient(	LONG lNegativeCoefficient );
-	BOOL ChangePositiveSaturation( DWORD dwPositiveSaturation );
-	BOOL ChangeNegativeSaturation( DWORD dwNegativeSaturation );
-	BOOL ChangeDeadBand( LONG lDeadBand	);
 
     BOOL
 	SetCenter( 
@@ -243,21 +177,6 @@ class DLLIFC CImmCondition : public CImmEffect
 		IC_ArgumentType type,
 		...
 	);
-
-	BOOL GetPositiveCoefficientX( LONG &lPositiveCoefficient );
-	BOOL GetNegativeCoefficientX( LONG &lNegativeCoefficient );
-	BOOL GetPositiveSaturationX( DWORD &dwPositiveSaturation );
-	BOOL GetNegativeSaturationX( DWORD &dwNegativeSaturation );
-	BOOL GetDeadBandX( LONG &lDeadBand );
-
-	BOOL GetPositiveCoefficientY( LONG &lPositiveCoefficient );
-	BOOL GetNegativeCoefficientY( LONG &lNegativeCoefficient );
-	BOOL GetPositiveSaturationY( DWORD &dwPositiveSaturation );
-	BOOL GetNegativeSaturationY( DWORD &dwNegativeSaturation );
-	BOOL GetDeadBandY( LONG &lDeadBand );
-
-	BOOL GetAxis( DWORD &dwfAxis );
-    BOOL GetCenter( POINT &pntCenter );
 
     //
     // OPERATIONS
@@ -342,8 +261,7 @@ class DLLIFC CImmCondition : public CImmEffect
     virtual BOOL
     Start(
         DWORD dwIterations = 1,
-        DWORD dwFlags = 0,
-		BOOL bAllowStartDelayEmulation = true
+        DWORD dwFlags = 0
         );
 
         
@@ -385,37 +303,6 @@ class DLLIFC CImmCondition : public CImmEffect
         LONG lDeadBand,
         POINT pntCenter
         );
-
-	DWORD
-	change_parameters( 
-		LONG lDirection0,
-		LONG lDirection1,
-		LONG lPositiveCoefficient,
-		LONG lNegativeCoefficient,
-		DWORD dwPositiveSaturation,
-		DWORD dwNegativeSaturation,
-		LONG lDeadBand,
-		POINT pntCenter,
-		int fAxis
-		);
-
-	DWORD
-	change_parameters( 
-		LONG lDirection0,
-		LONG lDirection1,
-		LPCIMM_CONDITION pConditionX, 
-		LPCIMM_CONDITION pConditionY
-		);
-	
-	int
-	buffer_ifr_data(
-		TCHAR* pData
-		);
-
-	BOOL
-	get_ffe_data(
-		LPDIEFFECT pdiEffect
-		);
 
     //
     // INTERNAL DATA

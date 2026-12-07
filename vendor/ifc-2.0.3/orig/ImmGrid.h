@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1997 - 2000 Immersion Corporation
+	Copyright (c) 1997-1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -100,30 +100,15 @@ class DLLIFC CImmGrid : public CImmCondition
     BOOL
     ChangeParameters( 
         DWORD dwHorizSpacing,
-        DWORD dwVertSpacing = IMM_EFFECT_DONT_CHANGE,
+        DWORD dwVertSpacing,
         LONG  lHorizNodeStrength = IMM_EFFECT_DONT_CHANGE,
         LONG  lVertNodeStrength = IMM_EFFECT_DONT_CHANGE,
-        LONG  lHorizOffset = IMM_EFFECT_DONT_CHANGE,
-        LONG  lVertOffset = IMM_EFFECT_DONT_CHANGE,
+        DWORD dwHorizOffset = IMM_EFFECT_DONT_CHANGE,
+        DWORD dwVertOffset = IMM_EFFECT_DONT_CHANGE,
         DWORD dwHorizNodeSaturation = IMM_EFFECT_DONT_CHANGE,
         DWORD dwVertNodeSaturation = IMM_EFFECT_DONT_CHANGE
         );
 
-	BOOL ChangeHSpacing( DWORD dwHorizSpacing );
-	BOOL ChangeVSpacing( DWORD dwVertSpacing );
-	BOOL ChangeHNodeStrength( LONG lHorizNodeStrength );
-	BOOL ChangeVNodeStrength( LONG lVertNodeStrength );
-	BOOL ChangeOffset( POINT pntOffset );
-	BOOL ChangeHNodeSaturation( DWORD dwHorizNodeSaturation );
-	BOOL ChangeVNodeSaturation( DWORD dwVertNodeSaturation );
-	
-	BOOL GetHSpacing( DWORD &dwHorizSpacing );
-	BOOL GetVSpacing( DWORD &dwVertSpacing );
-	BOOL GetHNodeStrength( LONG &lHorizNodeStrength );
-	BOOL GetVNodeStrength( LONG &lVertNodeStrength );
-	BOOL GetOffset( POINT &pntOffset );
-	BOOL GetHNodeSaturation( DWORD &dwHorizNodeSaturation );
-	BOOL GetVNodeSaturation( DWORD &dwVertNodeSaturation );
 
     //
     // OPERATIONS

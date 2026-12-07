@@ -1,11 +1,11 @@
 /**********************************************************************
-	Copyright (c) 1999 - 2000 Immersion Corporation
+	Copyright (c) 1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
 	interested parties are encouraged to request permission from
 		Immersion Corporation
-		801 Fox Lane
+		2158 Paragon Drive
 		San Jose, CA 95131
 		408-467-1900
 
@@ -30,11 +30,6 @@
 **********************************************************************/
 
 
-#include "ImmBaseTypes.h"
-#include "ImmEffect.h"
-
-#include "ImmIFR.h"
-
 #if !defined(__FEELCOMPOUNDEFFECT_H)
 #define __FEELCOMPOUNDEFFECT_H
 
@@ -48,25 +43,17 @@
 #define DLLIFC __declspec(dllexport)
 #endif
 
-/*
-**  IMM_FFE_FILEEFFECT - struct used by DX7 to read and write to FFE
-**  files.  This struct is different from DIFILEEFFECT due to the use
-**  of the non const LPDIEFFECT.  An LPDIEFFECT is needed to be able to
-**  collect information from IFC class objects.  This should be defined
-**  elsewhere, but no more appropriate header currently exists.
-*/
-typedef struct IMM_FFE_FILEEFFECT{
-    DWORD       dwSize;
-    GUID        GuidEffect;
-    LPDIEFFECT  lpDiEffect;
-    CHAR        szFriendlyName[MAX_PATH];                    
-}IMM_FFE_FILEEFFECT, *LPIMM_FFE_FILEEFFECT;
+#include "ImmBaseTypes.h"
+#include "ImmEffect.h"
+
+#include "ImmIFR.h"
+
 
 //================================================================
 // CImmCompoundEffect
 //================================================================
 // Represents a compound effect, such as might be created in
-// Immersion Studio.  Contains an array of effect objects.
+// I-FORCE Studio.  Contains an array of effect objects.
 // Methods iterate over component effects, passing the message
 // to each one.
 // Also, has stuff for being used by CImmProject:
@@ -89,8 +76,7 @@ public://###	protected:
     // Instead let CImmProject construct it for you.
 	CImmCompoundEffect(
 		IFREffect **hEffects,
-		long nEffects,
-		LPCSTR pEffectName
+		long nEffects
 		);
 
 	public:
@@ -117,13 +103,6 @@ public://###	protected:
 		long index
 		);
 
-	GENERIC_EFFECT_PTR
-	GetContainedEffect(
-		LPCSTR lpszEffectName
-		);
-
-	DWORD
-	GetEffectType();
 
 	//
     // OPERATIONS
@@ -133,7 +112,7 @@ public://###	protected:
 
 	// Start all the contained effects
 	BOOL Start(
-		DWORD dwIterations = IMM_EFFECT_DONT_CHANGE,
+		DWORD dwIterations = 1,
 		DWORD dwFlags = 0
 		);
 
@@ -177,23 +156,6 @@ public://###	protected:
 	CImmCompoundEffect *
 	get_next() const
 		{ return m_pNext; }
-	
-	void
-	set_objID(
-		GUID* pobjID
-		)
-	{ m_objID = *pobjID; }
-
-	BOOL
-	set_contained_obj_IDs(
-		GUID *guidList
-		);
-
-	int
-	buffer_ifr_object(TCHAR* pData);
-
-	BOOL
-	get_ffe_object(LPIMM_FFE_FILEEFFECT pffeObject);
 
 
     //
@@ -217,8 +179,6 @@ public://###	protected:
 	private:
 
 	char *m_lpszName; // Name of the compound effect
-	GUID m_objID;
-	GUID *m_pContainedObjIDs; 
 	CImmCompoundEffect *m_pNext; // Next compound effect in the project
 #ifdef PROTECT_AGAINST_DELETION
 	CImmProject *m_pOwningProject;

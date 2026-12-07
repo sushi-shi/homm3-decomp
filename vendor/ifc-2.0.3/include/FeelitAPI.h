@@ -1,5 +1,5 @@
 /**********************************************************************
-	Copyright (c) 1997-2000 Immersion Corporation
+	Copyright (c) 1997, 1998, 1999 Immersion Corporation
 
 	Permission to use, copy, modify, distribute, and sell this
 	software and its documentation may be granted without fee;
@@ -25,15 +25,6 @@
 
   NOTES/REVISIONS:
 
-  23-May-2000   MPR     Added support for querying the number of effects that can be 
-                        downloaded to a device (FEELIT_PROPNUMEFFECTS and FEELIT_PROP_NUMEFFECTS).  
-                        Added a new device subtype, FEELIT_DEVICETYPEMOUSE_VIBRATION_FF.
-                        Removed FEELIT_DEVICETYPE_HID.
-
-  06-Jun-2000   MPR     Added FEELIT_PROP_DEVICEID.
-
-  08-Jun-2000   MPR     Added MAKE_FEELIT_DEVICE_TYPE_DWORD.
-
 **********************************************************************/
 
 #ifndef __FEELITAPI_INCLUDED__
@@ -47,10 +38,21 @@
 extern "C" {
 #endif
 
+#if (FEELIT_VERSION >= 0x0101)
+#undef IS_VXD
+#endif // FEELIT_VERSION
+
+#ifndef IS_VXD
+
 #ifdef _WIN32
 #define COM_NO_WINDOWS_H
 #include <objbase.h>
 #endif
+
+#endif // IS_VXD not defined
+
+
+#ifndef IS_VXD
 
 /****************************************************************************
  *
@@ -140,6 +142,8 @@ DEFINE_GUID(GUID_Feelit_Ellipse,	    0x5959df82,0x2911,0x11d1,0xb0,0x49,0x00,0x2
 
 /* Custom Force */
 DEFINE_GUID(GUID_Feelit_CustomForce, 0x5959df7e,0x2911,0x11d1,0xb0,0x49,0x00,0x20,0xaf,0x30,0x26,0x9a);
+
+#endif // IS_VXD not defined
 
 /****************************************************************************
  *
@@ -331,6 +335,8 @@ typedef struct FEELIT_EFFESCAPE {
 } FEELIT_EFFESCAPE, *LPFEELIT_EFFESCAPE;
 
 
+#ifndef IS_VXD
+
 #undef INTERFACE
 #define INTERFACE IFeelitEffect
 
@@ -413,6 +419,7 @@ typedef struct FEELIT_ELLIPSE {
 } FEELIT_ELLIPSE, *LPFEELIT_ELLIPSE;
 typedef const FEELIT_ELLIPSE *LPCFEELIT_ELLIPSE;
 
+#endif // IS_VXD
 
 /****************************************************************************
  *
@@ -423,16 +430,15 @@ typedef const FEELIT_ELLIPSE *LPCFEELIT_ELLIPSE;
 /* Device types */
 #define FEELIT_DEVICETYPE_DEVICE    1
 #define FEELIT_DEVICETYPE_MOUSE     2
+#define FEELIT_DEVICETYPE_HID       0x00010000
 
 /* Device subtypes */
 #define FEELIT_DEVICETYPEMOUSE_UNKNOWN          1
 #define FEELIT_DEVICETYPEMOUSE_TRADITIONAL_FF   2
-#define FEELIT_DEVICETYPEMOUSE_VIBRATION_FF     3
 
 /* Device type macros */
 #define GET_FEELIT_DEVICE_TYPE(dwDevType)    LOBYTE(dwDevType)
 #define GET_FEELIT_DEVICE_SUBTYPE(dwDevType) HIBYTE(dwDevType)
-#define MAKE_FEELIT_DEVICE_TYPE_DWORD(ucDevType, ucDevSubtype)  (((DWORD) ((BYTE) ucDevSubtype << 8)) | (BYTE) ucDevType)
 
 typedef struct FEELIT_DEVCAPS {
     DWORD   dwSize;					/* sizeof( FEELIT_DEVCAPS ) */
@@ -493,6 +499,7 @@ typedef const FEELIT_DEVCAPS *LPCFEELIT_DEVCAPS;
 #define FEELIT_OBJDATAFMT_GETINSTANCE(n)		LOWORD((n) >> 8)
 #define FEELIT_OBJDATAFMT_ENUMCOLLECTION(n)	((WORD)(n) << 8)
 
+#ifndef IS_VXD
 
 typedef struct _FEELIT_OBJECTDATAFORMAT {
     const GUID *pguid;	/* Unique ID for the axis, button, or other input source. */
@@ -550,6 +557,8 @@ typedef BOOL (FAR PASCAL * LPFEELIT_ENUMDEVICEOBJECTSCALLBACK)(LPCFEELIT_DEVICEO
 #define FEELIT_FDEVOBJINST_ASPECTFORCE       0x00000400
 #define FEELIT_FDEVOBJINST_ASPECTMASK        0x00000F00
 
+#endif // IS_VXD
+
 typedef struct FEELIT_PROPHEADER {
     DWORD   dwSize;			/* Size of enclosing struct, to which this struct is header */
     DWORD   dwHeaderSize;	/* sizeof ( FEELIT_PROPHEADER ) */
@@ -579,7 +588,6 @@ typedef const FEELIT_PROPRANGE *LPCFEELIT_PROPRANGE;
 #define FEELIT_PROPRANGE_NOMIN       ((LONG)0x80000000)
 #define FEELIT_PROPRANGE_NOMAX       ((LONG)0x7FFFFFFF)
 
-
 #ifdef __cplusplus
 #define MAKE_FEELIT_PROP(prop)    (*(const GUID *)(prop))
 #else
@@ -587,33 +595,39 @@ typedef const FEELIT_PROPRANGE *LPCFEELIT_PROPRANGE;
 #endif
 
 #define FEELIT_PROP_BUFFERSIZE       MAKE_FEELIT_PROP(1)
+
 #define FEELIT_PROP_AXISMODE         MAKE_FEELIT_PROP(2)
-#define FEELIT_PROP_GRANULARITY      MAKE_FEELIT_PROP(3)
-#define FEELIT_PROP_RANGE            MAKE_FEELIT_PROP(4)
-#define FEELIT_PROP_DEADZONE         MAKE_FEELIT_PROP(5)
-#define FEELIT_PROP_SATURATION       MAKE_FEELIT_PROP(6)
-#define FEELIT_PROP_FFGAIN           MAKE_FEELIT_PROP(7)
-#define FEELIT_PROP_FFLOAD           MAKE_FEELIT_PROP(8)
-#define FEELIT_PROP_AUTOCENTER       MAKE_FEELIT_PROP(9)
-#define FEELIT_PROP_CALIBRATIONMODE  MAKE_FEELIT_PROP(10)
-#define FEELIT_PROP_DEVICEGAIN       MAKE_FEELIT_PROP(11)
-#define FEELIT_PROP_BALLISTICS       MAKE_FEELIT_PROP(12)
-#define FEELIT_PROP_SCREENSIZE       MAKE_FEELIT_PROP(13)
-#define FEELIT_PROP_ABSOLUTEMODE     MAKE_FEELIT_PROP(14)
-#define FEELIT_PROP_DEVICEMODE       MAKE_FEELIT_PROP(15)
-#define FEELIT_PROP_NUMEFFECTS       MAKE_FEELIT_PROP(16)
-#define FEELIT_PROP_DEVICEID         MAKE_FEELIT_PROP(17)
 
 #define FEELIT_PROPAXISMODE_ABS      0
 #define FEELIT_PROPAXISMODE_REL      1
 
+#define FEELIT_PROP_GRANULARITY      MAKE_FEELIT_PROP(3)
+
+#define FEELIT_PROP_RANGE            MAKE_FEELIT_PROP(4)
+
+#define FEELIT_PROP_DEADZONE         MAKE_FEELIT_PROP(5)
+
+#define FEELIT_PROP_SATURATION       MAKE_FEELIT_PROP(6)
+
+#define FEELIT_PROP_FFGAIN           MAKE_FEELIT_PROP(7)
+
+#define FEELIT_PROP_FFLOAD           MAKE_FEELIT_PROP(8)
+
+#define FEELIT_PROP_AUTOCENTER       MAKE_FEELIT_PROP(9)
+
 #define FEELIT_PROPAUTOCENTER_OFF    0
 #define FEELIT_PROPAUTOCENTER_ON     1
+
+#define FEELIT_PROP_CALIBRATIONMODE  MAKE_FEELIT_PROP(10)
 
 #define FEELIT_PROPCALIBRATIONMODE_COOKED    0
 #define FEELIT_PROPCALIBRATIONMODE_RAW       1
 
 // Device configuration/control, for use by control panels
+
+#define FEELIT_PROP_DEVICEGAIN       MAKE_FEELIT_PROP(11)
+#define FEELIT_PROP_BALLISTICS       MAKE_FEELIT_PROP(12)
+
 typedef struct FEELIT_PROPBALLISTICS {
     FEELIT_PROPHEADER feelitph;	/* Feelit property header struct */
     INT   Sensitivity;			/* Property-specific value */
@@ -622,6 +636,8 @@ typedef struct FEELIT_PROPBALLISTICS {
 } FEELIT_PROPBALLISTICS, *LPFEELIT_PROPBALLISTICS;
 typedef const FEELIT_PROPBALLISTICS *LPCFEELIT_PROPBALLISTICS;
 
+#define FEELIT_PROP_SCREENSIZE       MAKE_FEELIT_PROP(13)
+
 typedef struct FEELIT_PROPSCREENSIZE {
     FEELIT_PROPHEADER feelitph;	/* Feelit property header struct */
     DWORD   dwXScreenSize;		/* Max X screen coord value */
@@ -629,26 +645,18 @@ typedef struct FEELIT_PROPSCREENSIZE {
 } FEELIT_PROPSCREENSIZE, *LPFEELIT_PROPSCREENSIZE;
 typedef const FEELIT_PROPSCREENSIZE *LPCFEELIT_PROPSCREENSIZE;
 
+#define FEELIT_PROP_ABSOLUTEMODE       MAKE_FEELIT_PROP(14)
+
 typedef struct FEELIT_PROPABSOLUTEMODE {
 	FEELIT_PROPHEADER feelitph;	/* Feelit property header struct */
 	BOOL bAbsMode;				/* TRUE for Absolute mode FALSE for Relative mode */
 } FEELIT_PROPABSOLUTEMODE, *LPFEELIT_PROPABSOLUTEMODE;
 typedef const FEELIT_PROPABSOLUTEMODE *LPCFEELIT_PROPABSOLUTEMODE;
 
+
+#define FEELIT_PROP_DEVICEMODE            MAKE_FEELIT_PROP(15)
 #define FEELIT_PROPDEVICEMODE_MOUSE       1			
 #define FEELIT_PROPDEVICEMODE_JOYSTICK    2
-
-// Number of effects.  This is the number of effects (not the number of effect types)
-// that can be downloaded to a device.  dwTotalEffects includes any caching cababilities
-// of the driver.  dwHardwareEffects is strictly the number of effects that can be
-// stored in the device hardware.  Pay attention to dwHardwareEffects only if you're
-// worried about optimizing for speed.
-typedef struct FEELIT_PROPNUMEFFECTS {
-    FEELIT_PROPHEADER feelitph;	/* Feelit property header struct */
-    DWORD   dwTotalEffects;	    /* Total number of effects a device driver can support */
-    DWORD   dwHardwareEffects;	/* Number of effects the device hardware can hold */
-} FEELIT_PROPNUMEFFECTS, *LPFEELIT_PROPNUMEFFECTS;
-typedef const FEELIT_PROPNUMEFFECTS *LPCFEELIT_PROPNUMEFFECTS;
 
 
 typedef struct FEELIT_DEVICEOBJECTDATA {
@@ -666,10 +674,10 @@ typedef const FEELIT_DEVICEOBJECTDATA *LPCFEELIT_DEVICEOBJECTDATA;
 #define FEELIT_FGETDEVDATA_PEEK          0x00000001
 
 /* Cooperative Level Flags */
-#define FEELIT_FCOOPLEVEL_EXCLUSIVE			    0x00000001
-#define FEELIT_FCOOPLEVEL_NONEXCLUSIVE		    0x00000002
-#define FEELIT_FCOOPLEVEL_FOREGROUND			0x00000004
-#define FEELIT_FCOOPLEVEL_BACKGROUND			0x00000008
+#define FEELIT_FCOOPLEVEL_FOREGROUND    0x00000004
+#define FEELIT_FCOOPLEVEL_BACKGROUND    0x00000008
+
+#ifndef IS_VXD
 
 typedef struct FEELIT_DEVICEINSTANCE {
     DWORD   dwSize;						/* sizeof ( FEELIT_DEVICEINSTANCE ) */
@@ -683,6 +691,8 @@ typedef struct FEELIT_DEVICEINSTANCE {
     WORD    wUsage;						/* HID usage code (if the device driver is a HID device) */
 } FEELIT_DEVICEINSTANCE, *LPFEELIT_DEVICEINSTANCE;
 typedef const FEELIT_DEVICEINSTANCE  *LPCFEELIT_DEVICEINSTANCE;
+
+#endif // IS_VXD
 
 #define FEELIT_FCOMMAND_RESET            0x00000001
 #define FEELIT_FCOMMAND_STOPALL          0x00000002
@@ -704,6 +714,8 @@ typedef const FEELIT_DEVICEINSTANCE  *LPCFEELIT_DEVICEINSTANCE;
 #define FEELIT_FDEVICESTATE_USERFFSWITCHOFF  0x00000800
 #define FEELIT_FDEVICESTATE_DEVICELOST       0x80000000
 
+#ifndef IS_VXD
+
 typedef struct FEELIT_EFFECTINFO {
     DWORD   dwSize;				/* sizeof( FEELIT_EFFECTINFO ) */
     GUID    guid;				/* Unique ID of the effect */
@@ -716,6 +728,8 @@ typedef const FEELIT_EFFECTINFO  *LPCFEELIT_EFFECTINFO;
 
 typedef BOOL (FAR PASCAL * LPFEELIT_ENUMEFFECTSCALLBACK)(LPCFEELIT_EFFECTINFO, LPVOID);
 typedef BOOL (FAR PASCAL * LPFEELIT_ENUMCREATEDEFFECTOBJECTSCALLBACK)(LPFEELIT_EFFECT, LPVOID);
+
+#endif // IS_VXD
 
 
 /*
@@ -782,6 +796,8 @@ typedef const FEELIT_EVENT *LPCFEELIT_EVENT;
 
 #define FEELIT_FTRIG_ONSCROLL			0x0000100
 #define FEELIT_FTRIG_ONEFFECTCOMPLETION	0x0000200
+
+#ifndef IS_VXD
 
 #undef INTERFACE
 #define INTERFACE IFeelitDevice
@@ -889,6 +905,8 @@ typedef struct IFeelitDevice *LPIFEELIT_DEVICE;
 #define IFeelitDevice_SetEventNotificationPeriodicity(p,a) (p)->SetEventNotificationPeriodicity(a)
 #endif
 
+#endif // IS_VXD
+
 /****************************************************************************
  *
  *      Mouse State
@@ -926,11 +944,15 @@ typedef struct _FEELIT_MOUSESTATE {
 #define FEELIT_ENUM_STOP             0
 #define FEELIT_ENUM_CONTINUE         1
 
+#ifndef IS_VXD
 typedef BOOL (FAR PASCAL * LPFEELIT_ENUMDEVICESCALLBACK)(LPCFEELIT_DEVICEINSTANCE, LPVOID);
+#endif // IS_VXD
 
 #define FEELIT_FENUMDEV_ALLDEVICES       0x00000000
 #define FEELIT_FENUMDEV_ATTACHEDONLY     0x00000001
 #define FEELIT_FENUMDEV_FORCEFEEDBACK    0x00000100
+
+#ifndef IS_VXD
 
 #undef INTERFACE
 #define INTERFACE IFeelit
@@ -966,6 +988,8 @@ typedef struct IFeelit *LPIFEELIT;
 
 extern HRESULT WINAPI FeelitCreateA(HINSTANCE hinst, DWORD dwVersion, LPIFEELIT *ppFeelit, LPUNKNOWN punkOuter);
 #define FeelitCreate FeelitCreateA
+
+#endif // IS_VXD
 
 
 /****************************************************************************

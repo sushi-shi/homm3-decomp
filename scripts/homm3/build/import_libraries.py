@@ -9,13 +9,18 @@ manifests config/retail/imports/<dll>.def (HoMM2's imports/*.def): each
 names the DLL as retail spells it and lists, in export-name order, the
 exports the game links (`_AIL_startup@0`, `?Close@CImmProject@@QAEXXZ`,
 `DATA` for a data export), with a `; gap N` comment line for every N
-exports of the vendor's table that the game does not import. An export's
+exports of the vendor's table that the manifest does not name. An export's
 position in that table is its hint, so the manifest states the hints
 without storing them. The link reads no retail image for its libraries;
 with the retail image at hand the manifests are checked against its import
-table (`manifest_findings`), which is where their names and positions were
-read (`--write-manifests` writes them again from it). No SDK binary is
-copied; nothing here needs the vendor DLLs.
+table (`manifest_findings`): every import retail holds must stand in the
+manifest at retail's hint. A manifest may name more of the vendor's table
+than retail holds, where the vendor's own DLL evidences the names (IFC20:
+the whole C++ table of IFC20.dll 2.0.3), so that source `/OPT:REF` dropped
+can refer to an export the image does not import. `--write-manifests`
+writes from the retail table the manifests that disagree with it and
+leaves the others. No SDK binary is copied; nothing here needs the vendor
+DLLs.
 
 How (HoMM1's method, homm1.graph.implib): the vendor built each library
 alongside its DLL, so the library is the `/IMPLIB` of a stub DLL whose
@@ -124,7 +129,7 @@ def read_manifest(path: Path) -> tuple[str, dict[str, int], set[str]]:
     """(DLL name, {export: hint}, data exports) of an ABI manifest: a module
     definition file whose EXPORTS are in export-name order, one name a line
     (`DATA` after a data export), with `; gap N` comment lines for exports
-    the game does not import. The hint of a name is its position."""
+    the manifest does not name. The hint of a name is its position."""
     dll, exports, position = None, False, 0
     hints: dict[str, int] = {}
     data_exports: set[str] = set()
@@ -189,24 +194,44 @@ def retail_exports(data: bytes, vendor: str) -> tuple[str, dict[str, int], set[s
     return dll, hints, {name for name in hints if re.match(r"^\?\w+@\w+@@[0-2]", name)}
 
 
+def holds_retail(manifest: tuple[str, dict[str, int], set[str]],
+                 retail: tuple[str, dict[str, int], set[str]]) -> bool:
+    """Whether a manifest names the DLL as retail does and holds every
+    import of retail's table at retail's hint, a data import as data. The
+    manifest may name more of the vendor's table than retail imports."""
+    dll, hints, data_exports = manifest
+    want_dll, want_hints, want_data = retail
+    return (dll == want_dll
+            and all(hints.get(name) == hint for name, hint in want_hints.items())
+            and want_data == data_exports & set(want_hints))
+
+
 def manifest_findings(data: bytes) -> list[str]:
     """Where the manifests and a retail image's import table disagree."""
     findings = []
     for vendor in VENDOR_DLLS:
         want = retail_exports(data, vendor)
-        got = read_manifest(manifest_path(vendor))
-        if got != want:
+        if not holds_retail(read_manifest(manifest_path(vendor)), want):
             findings.append(f"{manifest_path(vendor).name}: differs from the retail "
                             f"import table of {want[0]}")
     return findings
 
 
 def write_manifests(data: bytes) -> list[Path]:
+    """Write from the retail table the manifests that disagree with it (or
+    do not exist); one that holds retail's imports stays, with any further
+    vendor exports it names."""
     MANIFESTS.mkdir(parents=True, exist_ok=True)
     out = []
     for vendor in VENDOR_DLLS:
-        dll, hints, data_exports = retail_exports(data, vendor)
+        retail = retail_exports(data, vendor)
+        dll, hints, data_exports = retail
         path = manifest_path(dll)
+        try:
+            if path.is_file() and holds_retail(read_manifest(path), retail):
+                continue
+        except ValueError:
+            pass
         path.write_text(manifest_text(dll, hints, data_exports), encoding="ascii")
         out.append(path)
     return out
