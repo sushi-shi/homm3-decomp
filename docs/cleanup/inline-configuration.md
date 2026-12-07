@@ -20,7 +20,7 @@ flags it adds and drops. Counted 2026-12-04:
 | --- | --- | --- | --- |
 | `game_o2_mt_gr_windows_string` | `bitmap16`, `bitmap24`, `bitmap816`, `font`, `csprite`, `palette`, `sample`, `resource`, `csequence` | `/FIstring` | `config/units.toml`: each game object ends with the `<string>` guard the game's precompiled header brought; the editors' copies do not |
 | `game_o2_mt_gr_windows_yx` | `rmg`, `rmg_river`, `rmg_road`, `rmg_voronoi`, `rmg_terrain`, `objecttype` | `/YX` | [link layout](../reference/link-layout.md): their deferred initializers need the automatic precompiled header |
-| `victor_kernels_o2_ogoff_ml_gd_windows` (three images) | `victor_pcx_kernels` | `/Og-` | `config/units.toml`: the PCX kernels keep the RLE decoder's EBX save only with global optimization off |
+| `victor_kernels_o2_ogoff_ml_gd_windows` (three images) | `savepcx` | `/Og-` | `config/units.toml`: the PCX kernels keep the RLE decoder's EBX save only with global optimization off |
 | `editor_fastcall_o1_ob2_gr_windows` | `gzfile`, `gzinflatebuf` (h3maped) | `/Gr`, no PCH | `TGzFile` calls the archive's fastcall gzopen/gzread. `TGzInflateBuf` calls fastcall inflate/crc32. Both shared sources are independent of Editor/stdafx.h. |
 | `libraries_fastcall_o2_gr_windows` (both editors) | `lodfile` | `/Gr` | `lodfile.cpp` uses zlib.h's plain uncompress prototype with the archive's fastcall ABI and spells its qsort comparator __cdecl. |
 | `ccmped_fastcall_o2_gr_windows` | `gzinflatebuf` (h3ccmped) | `/Gr` | Retail calls fastcall inflate/crc32. The campaign editor compiles the member bodies at /O2; _mustGetC and zlibBytes are explicit inlines. |

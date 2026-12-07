@@ -15,28 +15,28 @@
 
 #include "victor.h"
 
-typedef void (__stdcall* VictorResampleRows)(unsigned char* source,
-                                             unsigned char* destination,
-                                             imgdes* sourceImage,
-                                             imgdes* destinationImage,
-                                             VictorScaleMap* columns,
-                                             VictorScaleMap* rows, int width);
+typedef void (*VictorResampleRows)(unsigned char* source,
+                                   unsigned char* destination,
+                                   imgdes* sourceImage,
+                                   imgdes* destinationImage,
+                                   VictorScaleMap* columns,
+                                   VictorScaleMap* rows, int width);
 
-static int __stdcall victorImageAreasOverlap(imgdes* first, imgdes* second);
-static void __stdcall victorResampleMonochromeRows(unsigned char* source,
+static int victorImageAreasOverlap(imgdes* first, imgdes* second);
+static void victorResampleMonochromeRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
     VictorScaleMap* columns, VictorScaleMap* rows, int width);
-static void __stdcall victorResampleTrueColorRows(unsigned char* source,
+static void victorResampleTrueColorRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
     VictorScaleMap* columns, VictorScaleMap* rows, int width);
-static void __stdcall victorResampleIndexedRows(unsigned char* source,
+static void victorResampleIndexedRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
     VictorScaleMap* columns, VictorScaleMap* rows, int width);
 
 // repfiles98 0x407630: resizes the source area into the destination area.
 // When both areas share one buffer and overlap, it resamples into a
 // temporary image and copies that back.
-int __stdcall resize(imgdes* source, imgdes* destination)
+int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
 {
     int status;
     int allocated = -14;
@@ -48,23 +48,23 @@ int __stdcall resize(imgdes* source, imgdes* destination)
     int sourceHeight;
     int width;
     int height;
-    status = victorValidateBitmap(source);
+    status = checkrange1_(srcimg);
     if (status)
         return status;
-    status = victorValidateBitmap(destination);
+    status = checkrange1_(desimg);
     if (status)
         return status;
-    if (destination->bmh->biBitCount != source->bmh->biBitCount)
+    if (desimg->bmh->biBitCount != srcimg->bmh->biBitCount)
         return victorUnsupportedBitDepth;
-    sourceWidth = source->endx - source->stx + 1;
-    sourceHeight = source->endy - source->sty + 1;
-    width = destination->endx - destination->stx + 1;
-    height = destination->endy - destination->sty + 1;
+    sourceWidth = srcimg->endx - srcimg->stx + 1;
+    sourceHeight = srcimg->endy - srcimg->sty + 1;
+    width = desimg->endx - desimg->stx + 1;
+    height = desimg->endy - desimg->sty + 1;
     if (!(width && height))
         return -1;
-    if (source->bmh->biBitCount == victorIndexedColor)
+    if (srcimg->bmh->biBitCount == victorIndexedColor)
         resample = victorResampleIndexedRows;
-    else if (source->bmh->biBitCount == victorTrueColor)
+    else if (srcimg->bmh->biBitCount == victorTrueColor)
         resample = victorResampleTrueColorRows;
     else
         resample = victorResampleMonochromeRows;
@@ -73,24 +73,24 @@ int __stdcall resize(imgdes* source, imgdes* destination)
     if (columns.m_steps && rows.m_steps) {
         unsigned char* from;
         unsigned char* to;
-        if (victorImageAreasOverlap(source, destination) == 1)
-            allocated = allocimage(&temporary, width, height, source->bmh->biBitCount);
+        if (victorImageAreasOverlap(srcimg, desimg) == 1)
+            allocated = allocimage(&temporary, width, height, srcimg->bmh->biBitCount);
         target = &temporary;
         if (allocated)
-            target = destination;
-        from = source->ibuff
-            + source->buffwidth * (source->bmh->biHeight - source->sty - 1)
-            + (source->bmh->biBitCount * source->stx >> 3);
+            target = desimg;
+        from = srcimg->ibuff
+            + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1)
+            + (srcimg->bmh->biBitCount * srcimg->stx >> 3);
         to = target->ibuff
             + target->buffwidth * (target->bmh->biHeight - target->sty - 1)
             + (target->bmh->biBitCount * target->stx >> 3);
-        resample(from, to, source, target, &columns, &rows, width);
+        resample(from, to, srcimg, target, &columns, &rows, width);
         if (!allocated) {
             if (!status)
-                status = copyimagebits(&temporary, destination);
+                status = copyimagebits(&temporary, desimg);
             freeimage(&temporary);
         }
-        copyimagepalette(source, destination);
+        copyimagepalette(srcimg, desimg);
     } else {
         status = -14;
     }
@@ -103,7 +103,7 @@ int __stdcall resize(imgdes* source, imgdes* destination)
 
 // repfiles98 0x40782c: 1 when two image areas in buffers of equal width
 // overlap in memory, else 0.
-static int __stdcall victorImageAreasOverlap(imgdes* first, imgdes* second)
+static int victorImageAreasOverlap(imgdes* first, imgdes* second)
 {
     int overlap = 0;
     if (second->buffwidth == first->buffwidth) {
@@ -132,7 +132,7 @@ static int __stdcall victorImageAreasOverlap(imgdes* first, imgdes* second)
 // lengths. Enlarging, a set bit takes the next source pixel and a clear bit
 // repeats the last one; reducing, a set bit keeps the source pixel and a
 // clear bit skips it.
-void __stdcall victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength)
+void victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength)
 {
     map->m_enlarge = 1;
     map->m_count = length;
@@ -173,7 +173,7 @@ void __stdcall victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLe
 }
 
 // repfiles98 0x407950: monochrome rows, bit by bit.
-static void __stdcall victorResampleMonochromeRows(unsigned char* source,
+static void victorResampleMonochromeRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
     VictorScaleMap* columns, VictorScaleMap* rows, int width)
 {
@@ -255,7 +255,7 @@ static void __stdcall victorResampleMonochromeRows(unsigned char* source,
 }
 
 // repfiles98 0x407b54: 24-bit rows, three bytes a pixel.
-static void __stdcall victorResampleTrueColorRows(unsigned char* source,
+static void victorResampleTrueColorRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
     VictorScaleMap* columns, VictorScaleMap* rows, int width)
 {
@@ -322,7 +322,7 @@ static void __stdcall victorResampleTrueColorRows(unsigned char* source,
 }
 
 // repfiles98 0x407c80: 8-bit rows, one byte a pixel.
-static void __stdcall victorResampleIndexedRows(unsigned char* source,
+static void victorResampleIndexedRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
     VictorScaleMap* columns, VictorScaleMap* rows, int width)
 {

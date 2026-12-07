@@ -967,7 +967,7 @@ are the layout lane's).
 
 Victor (third-party C library): read whole, all seven units. Two comments:
 the kernels' header named victor.cpp as their caller (it is
-victor_loadpcx.cpp); `loadpcx`'s RGB arm falls into the indexed copy.
+savepcx.c); `loadpcx`'s RGB arm falls into the indexed copy.
 Seen and left: the status literals -1/-4/-12/-14/-16/-42 (Victor's public
 error codes, no names here), `_llseek` origins 0 and 2, `biBitCount == 1`
 beside `victorMonochrome` uses.

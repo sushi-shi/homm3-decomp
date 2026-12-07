@@ -82,18 +82,6 @@ victor_o2_ml_gd_windows = [
   "/DNO_STRICT",
 ]
 
-victor_kernels_o2_ogoff_ml_gd_windows = [
-  "/nologo",
-  "/c",
-  "/O2",
-  "/Ob2",
-  "/Og-",
-  "/ML",
-  "/Gd",
-  "/D_WINDOWS",
-  "/DNO_STRICT",
-]
-
 ccmped_fastcall_o2_gr_windows = [
   "/nologo",
   "/c",
@@ -294,28 +282,12 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_loadpcx"
+unit = "savepcx"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_loadpcx.cpp"
+source = "vendor/victor-4.12/savepcx.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_pcxinfo"
-library = "victor"
-module = "victor"
-source = "vendor/victor-4.12/victor_pcxinfo.cpp"
-compiler = "msvc5.0"
-flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_pcx_kernels"
-library = "victor"
-module = "victor"
-source = "vendor/victor-4.12/victor_pcx_kernels.cpp"
-compiler = "msvc5.0"
-flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 
 [[unit]]
 unit = "wtavg"
@@ -382,10 +354,10 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_bits"
+unit = "onebit"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor_bits.cpp"
+source = "vendor/victor-4.12/onebit.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 

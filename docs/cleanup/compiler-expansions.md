@@ -40,7 +40,7 @@ review against Dreamcast and Mac, not proof.
 | conversion | `p ? p + k : 0`, `!!x`, `_ftol` | 0 | - |
 | conversion | `c ? 1 : 0` | 21 | Idiomatic stores into int fields; left. |
 | eh | try-level/unwind locals | 0 | - |
-| eh | `__asm` | 3 | victor_pcx_kernels.cpp: the Victor library's hand-written kernels, not compiler output. |
+| eh | `__asm` | 3 | savepcx.c: the Victor library's hand-written kernels, not compiler output. |
 | loop | `if (c) { do ... while (c') }` | 4 | All four former guarded loop transcriptions now use head-tested loops. |
 | loop | counter set, then `do ... while (counter < n)` | 6 | Blitter and outline loops with real do/while semantics; hero's component loop is a recorded probe (do/while on purpose). |
 | loop | range test of a switch value before the switch | 9 | Real early-outs (`if (id < 0) return -1;` in convertID2HelpID and similar). |

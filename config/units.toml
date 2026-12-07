@@ -51,21 +51,6 @@ victor_o2_ml_gd_windows = [
   "/DNO_STRICT",
 ]
 
-# The PCX kernels keep the RLE decoder's EBX save only with global
-# optimization off, under VC5 as under VC6. They contain no inlineable
-# calls and use the same /Ob2 as the rest of the Victor archive.
-victor_kernels_o2_ogoff_ml_gd_windows = [
-  "/nologo",
-  "/c",
-  "/O2",
-  "/Ob2",
-  "/Og-",
-  "/ML",
-  "/Gd",
-  "/D_WINDOWS",
-  "/DNO_STRICT",
-]
-
 # The game's own objects. NDEBUG (docs/vc6/inliner.md, "Statements the
 # release build compiles out"): the game's sources assert - Dreamcast's line
 # tables leave Loki h3maped's assert lines unrecorded in the same functions
@@ -1005,28 +990,12 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_loadpcx"
+unit = "savepcx"
 module = "victor"
 library = "victor"
-source = "vendor/victor-4.12/victor_loadpcx.cpp"
+source = "vendor/victor-4.12/savepcx.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_pcxinfo"
-module = "victor"
-library = "victor"
-source = "vendor/victor-4.12/victor_pcxinfo.cpp"
-compiler = "msvc5.0"
-flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_pcx_kernels"
-module = "victor"
-library = "victor"
-source = "vendor/victor-4.12/victor_pcx_kernels.cpp"
-compiler = "msvc5.0"
-flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 
 [[unit]]
 unit = "wtavg"
@@ -1093,10 +1062,10 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_bits"
+unit = "onebit"
 module = "victor"
 library = "victor"
-source = "vendor/victor-4.12/victor_bits.cpp"
+source = "vendor/victor-4.12/onebit.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 

@@ -32,7 +32,7 @@ declaration, ABI, scan order, or sentinel changes are retained.
 | `TObjectType::_setTriggerMask`: direct return from the nested search | 100% (`h3maped`) | 98.72% (`h3maped`); game remains 100% | Restored at integration; the game-only worker result did not cover the editor. |
 | `CSaveGameEdit::IgnoreKey`: direct return instead of shared `ignore` label, keeping `GetKeyState` | 100% | 97.54% | Restored; reproduces the historical failed form in the current context. |
 | `loadpcx`: give the nibble case its own `memcpy` and `break` | 100% | 84.17% | Restored; the single shared row-copy body remains. |
-| `victorReadPcxPalette`: select the header read with `colors != victorPcxExtendedColors` | 100% | 98.12% | Restored; preserve the accepted extended-palette transfer. |
+| `loadpcxpalette`: select the header read with `colors != victorPcxExtendedColors` | 100% | 98.12% | Restored; preserve the accepted extended-palette transfer. |
 | `TOverviewWindow` constructor: assignment followed by a separate field test | 99.56% | 93.19% | Restored; the new test adds another vector-index operation. |
 | Same constructor: Windows unconditional assignment/add, Mac-only comparison and fallback | 99.56% | 95.73% | Restored; source operation simplification changes compiler expansion context. The documented Windows assignment remains, not an equality test. |
 
@@ -46,7 +46,7 @@ but not edited; its guarded alignment read remains a separate lead.
 | --- | --- |
 | `TObjectType::_setTriggerMask`, Windows `0x00514a60` | The first matching bit assigns `_m_triggerLoc`, then the existing `found` label only reaches `return *this`. A direct return preserves the game match but loses the editor match; retain the existing join and sentinel. |
 | `TRmgTerrainPainter::hasMultipleAdjSimilarSpans`, Windows `0x005b6810` | The ring traversal updates a direction modulo `TILE_DIR_COUNT` before comparing with the start. Put each update before its condition; preserve wrap and final-run order. |
-| `victorReadPcxPalette`, Windows `0x006043d0` | An accepted extended palette bypasses the header read. Preserve marker validation, the 16-color fallback, positive-handle condition, close/free behavior and conversion ordering when replacing the shared-copy jump. Retail-only library reconstruction. |
+| `loadpcxpalette`, Windows `0x006043d0` | An accepted extended palette bypasses the header read. Preserve marker validation, the 16-color fallback, positive-handle condition, close/free behavior and conversion ordering when replacing the shared-copy jump. Retail-only library reconstruction. |
 | `loadpcx`, Windows `0x00603e00` | The nibble decode jumps to the indexed row copy; complete RGB planes also reach that copy while partial planes continue the enclosing loop. Preserve all three paths and the top-of-function C local declarations. |
 | `CSaveGameEdit::IgnoreKey`, Windows `0x0057cfe0` | Period returns ignored in both shift states, but the existing `GetKeyState` call must remain. A source simplification must not silently remove that external call. |
 | `mark_AI_puzzle`, DC `0x115838` | The assignment occurs only for a nonnegative player. Any separation must preserve that short circuit and the `-1` to zero fallback. This helper is expanded by Windows callers. |

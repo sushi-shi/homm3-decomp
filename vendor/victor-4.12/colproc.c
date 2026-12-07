@@ -16,7 +16,7 @@
 
 #include "victor.h"
 
-typedef int (__stdcall* VictorFindColor)(int red, int green, int blue, void* context);
+typedef int (*VictorFindColor)(int red, int green, int blue, void* context);
 
 // A node of the colour octree: a leaf holds a palette colour and its
 // index in m_color[3]. Unused children are -1.
@@ -43,8 +43,8 @@ typedef struct VictorSortedPalette {
 // The module's lock and its cleanup, entry 6 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
 // Retail places the lock in this member's .bss, behind the uninitialized
-// statics (an explicit zero, see VictorLock in victor.h).
-DATA(0x006aad98) static VictorLock g_victorLock2 = { 0 };
+// statics (an explicit zero, see VIC_CRITICAL_SECTION in victor.h).
+DATA(0x006aad98) static VIC_CRITICAL_SECTION g_victorLock2 = { 0 };
 
 // The module's state, shared by one match at a time under the lock: the
 // octree's depth, the 32K-entry result cache with its 4 KB of valid bits,
@@ -57,24 +57,24 @@ static VictorColorNode* g_victorColorNodes;
 static VictorColorNode* g_victorColorNodeTop;
 
 static void __cdecl victorFreeColorTree(void);
-static void __stdcall victorMatchRow(unsigned char* destination, unsigned char* rows,
-                                     int count, int y, RGBQUAD* palette, void* context,
-                                     VictorFindColor find, int dither);
-static int __stdcall victorFindSortedColor(int red, int green, int blue, void* context);
-static int __stdcall victorSortPalette(VictorSortedPalette* sorted);
-static int __stdcall victorFindTreeColor(int red, int green, int blue, void* context);
-static VictorColorNode* __stdcall victorBuildColorTree(RGBQUAD* palette, int colors);
-static void __stdcall victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* root);
-static VictorColorNode* __stdcall victorCreateColorTree(unsigned int depth);
-static VictorColorNode* __stdcall victorNewColorNode(const unsigned char* color, int depth);
-static int __stdcall victorWidestAxis(const RGBQUAD* palette, int count);
-static void __stdcall victorSortByKey(unsigned short* order, unsigned int count,
-                                      const unsigned short* keys);
+static void victorMatchRow(unsigned char* destination, unsigned char* rows,
+                           int count, int y, RGBQUAD* palette, void* context,
+                           VictorFindColor find, int dither);
+static int victorFindSortedColor(int red, int green, int blue, void* context);
+static int victorSortPalette(VictorSortedPalette* sorted);
+static int victorFindTreeColor(int red, int green, int blue, void* context);
+static VictorColorNode* victorBuildColorTree(RGBQUAD* palette, int colors);
+static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* root);
+static VictorColorNode* victorCreateColorTree(unsigned int depth);
+static VictorColorNode* victorNewColorNode(const unsigned char* color, int depth);
+static int victorWidestAxis(const RGBQUAD* palette, int count);
+static void victorSortByKey(unsigned short* order, unsigned int count,
+                            const unsigned short* keys);
 
 // repfiles98 0x402248
-int __stdcall matchcolorimage(imgdes* source, imgdes* destination)
+int _export WINAPI matchcolorimage(imgdes* srcimg, imgdes* desimg)
 {
-    return matchcolorimageex(source, destination, 1);
+    return matchcolorimageex(srcimg, desimg, 1);
 }
 
 // repfiles98 0x40225c: maps each pixel of an 8- or 24-bit image to the
@@ -82,13 +82,13 @@ int __stdcall matchcolorimage(imgdes* source, imgdes* destination)
 // and 1) or the palette sorted along its widest component (modes 2 and 3),
 // with error diffusion in modes 1 and 3. The output runs one row behind
 // the input.
-int __stdcall matchcolorimageex(imgdes* source, imgdes* destination, int mode)
+int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
 {
     unsigned int rows, columns, y;
     void* context;
     VictorFindColor find;
     VictorSortedPalette sorted;
-    int status = victorValidateImage(source);
+    int status = checkrange_(srcimg);
     int useTree;
     int dither;
     int bytesPerPixel;
@@ -99,48 +99,44 @@ int __stdcall matchcolorimageex(imgdes* source, imgdes* destination, int mode)
     unsigned char* buffer;
     if (status)
         return status;
-    status = victorValidateImage(destination);
+    status = checkrange_(desimg);
     if (status)
         return status;
-    if (source->bmh->biBitCount == victorMonochrome
-        || destination->bmh->biBitCount != victorIndexedColor)
+    if (srcimg->bmh->biBitCount == victorMonochrome
+        || desimg->bmh->biBitCount != victorIndexedColor)
         return victorUnsupportedBitDepth;
-    if (source->bmh->biBitCount == victorIndexedColor
-        && (!source->palette || !source->colors))
+    if (srcimg->bmh->biBitCount == victorIndexedColor
+        && (!srcimg->palette || !srcimg->colors))
         return -1;
-    if (!destination->palette || !destination->colors)
+    if (!desimg->palette || !desimg->colors)
         return -1;
     if (mode < 0 || mode > 3)
         return -5;
     useTree = mode != 2 && mode != 3;
     dither = mode == 3 || mode == 1;
-    bytesPerPixel = source->bmh->biBitCount >> 3;
-    from = source->ibuff + source->stx * bytesPerPixel
-        + source->buffwidth * (source->bmh->biHeight - source->sty - 1);
-    lastRow = source->ibuff + source->buffwidth;
-    to = destination->ibuff + destination->stx
-        + destination->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
-    victorMinimumDimensions(source, destination, &rows, &columns);
+    bytesPerPixel = srcimg->bmh->biBitCount >> 3;
+    from = srcimg->ibuff + srcimg->stx * bytesPerPixel
+        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+    lastRow = srcimg->ibuff + srcimg->buffwidth;
+    to = desimg->ibuff + desimg->stx
+        + desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
+    set_rows_cols_(srcimg, desimg, &rows, &columns);
     rowBytes = bytesPerPixel * columns;
     buffer = (unsigned char*)(calloc((columns * 3 + 6) * 2, 1));
-    if (!g_victorLock2.m_initialized) {
-        InitializeCriticalSection(&g_victorLock2.m_section);
-        g_victorLock2.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock2.m_section);
+    ENTER_CRITICAL_SECTION(g_victorLock2);
     g_victorMatchCache = (unsigned char*)(calloc(0x9000, 1));
     if (buffer && g_victorMatchCache) {
         unsigned char* row;
         g_victorMatchValid = g_victorMatchCache + 0x8000;
         row = buffer + 3;
         if (useTree == 1) {
-            context = victorBuildColorTree(destination->palette, destination->colors);
+            context = victorBuildColorTree(desimg->palette, desimg->colors);
             if (!context)
                 status = -14;
             find = victorFindTreeColor;
         } else {
-            sorted.m_palette = destination->palette;
-            sorted.m_colors = destination->colors;
+            sorted.m_palette = desimg->palette;
+            sorted.m_colors = desimg->colors;
             status = victorSortPalette(&sorted);
             context = &sorted;
             find = victorFindSortedColor;
@@ -150,13 +146,13 @@ int __stdcall matchcolorimageex(imgdes* source, imgdes* destination, int mode)
             for (y = 0; y < rows; ++y) {
                 memcpy(row, from, rowBytes);
                 if (bytesPerPixel == 1)
-                    victorExpandPalette(row, columns, source->palette);
+                    ConvertPalToRGB_(row, columns, srcimg->palette);
                 if (lastRow <= from)
-                    from -= source->buffwidth;
-                victorMatchRow(to, buffer, columns, y, destination->palette, context, find,
+                    from -= srcimg->buffwidth;
+                victorMatchRow(to, buffer, columns, y, desimg->palette, context, find,
                                dither);
                 if (y >= 1)
-                    to -= destination->buffwidth;
+                    to -= desimg->buffwidth;
             }
         }
         if (useTree == 1)
@@ -168,11 +164,11 @@ int __stdcall matchcolorimageex(imgdes* source, imgdes* destination, int mode)
     }
     if (g_victorMatchCache)
         free(g_victorMatchCache);
-    LeaveCriticalSection(&g_victorLock2.m_section);
+    LEAVE_CRITICAL_SECTION(g_victorLock2);
     if (buffer)
         free(buffer);
-    if (destination->hBitmap)
-        victorUploadPalette(destination);
+    if (desimg->hBitmap)
+        updatebitmapcolortable(desimg);
     return status;
 }
 
@@ -188,9 +184,9 @@ static void __cdecl victorFreeColorTree(void)
 // repfiles98 0x402600 (assembly): matches the previous row (kept behind the
 // new one) through the cache, diffusing 7/16, 3/16, 5/16 and 1/16 of each
 // error when dithering, then keeps the new row for the next call.
-static void __stdcall victorMatchRow(unsigned char* destination, unsigned char* rows,
-                                     int count, int y, RGBQUAD* palette, void* context,
-                                     VictorFindColor find, int dither)
+static void victorMatchRow(unsigned char* destination, unsigned char* rows,
+                           int count, int y, RGBQUAD* palette, void* context,
+                           VictorFindColor find, int dither)
 {
     int stride = count * 3 + 6;
     unsigned char* base = rows;
@@ -249,7 +245,7 @@ static void __stdcall victorMatchRow(unsigned char* destination, unsigned char* 
 // repfiles98 0x402920 (assembly): searches outward from the sorted position
 // nearest the colour's key component until the key distance alone exceeds
 // the best full distance.
-static int __stdcall victorFindSortedColor(int red, int green, int blue, void* context)
+static int victorFindSortedColor(int red, int green, int blue, void* context)
 {
     VictorSortedPalette* sorted = (VictorSortedPalette*)context;
     int colors = sorted->m_colors;
@@ -306,7 +302,7 @@ static int __stdcall victorFindSortedColor(int red, int green, int blue, void* c
 
 // repfiles98 0x402a4c: sorts the palette along its widest component and
 // fills the 256-entry lookup with the sorted position nearest each value.
-static int __stdcall victorSortPalette(VictorSortedPalette* sorted)
+static int victorSortPalette(VictorSortedPalette* sorted)
 {
     unsigned short* keys;
     const unsigned char* component;
@@ -360,7 +356,7 @@ static int __stdcall victorSortPalette(VictorSortedPalette* sorted)
 // repfiles98 0x402b8c (assembly): descends the octree as far as the colour
 // leads, then takes the nearest leaf under the last branch (or the leaf's
 // parent).
-static int __stdcall victorFindTreeColor(int red, int green, int blue, void* context)
+static int victorFindTreeColor(int red, int green, int blue, void* context)
 {
     VictorColorNode* stack[32];
     VictorColorNode* node = (VictorColorNode*)context;
@@ -428,7 +424,7 @@ static int __stdcall victorFindTreeColor(int red, int green, int blue, void* con
 }
 
 // repfiles98 0x402cc8: an octree of depth 5 over the palette.
-static VictorColorNode* __stdcall victorBuildColorTree(RGBQUAD* palette, int colors)
+static VictorColorNode* victorBuildColorTree(RGBQUAD* palette, int colors)
 {
     VictorColorNode* root;
     g_victorColorLeaves = (VictorColorNode**)(malloc(0x400));
@@ -442,7 +438,7 @@ static VictorColorNode* __stdcall victorBuildColorTree(RGBQUAD* palette, int col
 
 // repfiles98 0x402d30: inserts each palette colour, creating nodes down to
 // a leaf, which records the colour's index.
-static void __stdcall victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* root)
+static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* root)
 {
     int index = 0;
     const unsigned char* color = (const unsigned char*)palette;
@@ -474,7 +470,7 @@ static void __stdcall victorAddTreeColors(RGBQUAD* palette, int count, VictorCol
 
 // repfiles98 0x402df0: allocates the node pool for a tree of the given
 // depth and creates its root.
-static VictorColorNode* __stdcall victorCreateColorTree(unsigned int depth)
+static VictorColorNode* victorCreateColorTree(unsigned int depth)
 {
     unsigned char color[4];
     VictorColorNode* root = 0;
@@ -491,7 +487,7 @@ static VictorColorNode* __stdcall victorCreateColorTree(unsigned int depth)
 
 // repfiles98 0x402e48: takes the next node from the pool; a node at the
 // last level is a leaf with the colour.
-static VictorColorNode* __stdcall victorNewColorNode(const unsigned char* color, int depth)
+static VictorColorNode* victorNewColorNode(const unsigned char* color, int depth)
 {
     VictorColorNode* node = 0;
     if (g_victorColorNodeTop >= g_victorColorNodes) {
@@ -515,7 +511,7 @@ static VictorColorNode* __stdcall victorNewColorNode(const unsigned char* color,
 
 // repfiles98 0x402eb4: the palette's widest component (0 blue, 1 green,
 // 2 red).
-static int __stdcall victorWidestAxis(const RGBQUAD* palette, int count)
+static int victorWidestAxis(const RGBQUAD* palette, int count)
 {
     int minBlue = 255, minGreen = 255, minRed = 255;
     int maxBlue = 0, maxGreen = 0, maxRed = 0;
@@ -547,8 +543,8 @@ static int __stdcall victorWidestAxis(const RGBQUAD* palette, int count)
 }
 
 // repfiles98 0x402f54: Shell sort of the order by key, largest first.
-static void __stdcall victorSortByKey(unsigned short* order, unsigned int count,
-                                      const unsigned short* keys)
+static void victorSortByKey(unsigned short* order, unsigned int count,
+                            const unsigned short* keys)
 {
     unsigned int gap = 1;
     while (gap <= count / 9)
@@ -573,8 +569,8 @@ VA_AT(h3maped, 0x004fcea0, 0x1f)
 VA_AT(h3ccmped, 0x00463c00, 0x1f)
 void __cdecl victorDestroyLock2(void)
 {
-    if (g_victorLock2.m_initialized) {
-        DeleteCriticalSection(&g_victorLock2.m_section);
-        g_victorLock2.m_initialized = 0;
+    if (g_victorLock2.initialized) {
+        DeleteCriticalSection(&g_victorLock2.cs);
+        g_victorLock2.initialized = 0;
     }
 }

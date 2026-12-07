@@ -22,8 +22,8 @@ DATA(0x0068d768) unsigned char g_victorBmpRowFactors[8] = { 0, 2, 0, 0, 2, 1, 0,
 // The module's lock and its cleanup, entry 1 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
 // Retail places the lock in this member's .bss, behind the uninitialized
-// statics (an explicit zero, see VictorLock in victor.h).
-DATA(0x006ab140) static VictorLock g_victorLock7 = { 0 };
+// statics (an explicit zero, see VIC_CRITICAL_SECTION in victor.h).
+DATA(0x006ab140) static VIC_CRITICAL_SECTION g_victorLock7 = { 0 };
 
 
 // The module's state, shared by one call at a time under the lock: the
@@ -38,37 +38,33 @@ static long g_victorBmpPaletteOffset;
 static int g_victorBmpColors;
 static int g_victorBmpWindowsHeader;
 
-int __stdcall loadbmppalette(const char* filename, RGBQUAD* palette);
-static int __stdcall victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header);
-static int __stdcall victorBmpCheck(imgdes* image, BITMAPINFOHEADER* header);
-static int __stdcall victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header);
-static int __stdcall victorBmpUnpackRle8(unsigned char* destination, unsigned char* source, int count);
-static int __stdcall victorBmpUnpackRle4(unsigned char* destination, unsigned char* source, int count);
-static void __stdcall victorBmpUnpack4(unsigned char* destination, unsigned char* source, int count);
-static int __stdcall victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count);
-static int __stdcall victorBmpPackLiteral(int count, unsigned char* destination, unsigned char* source);
-static void __stdcall victorBmpCountRuns(unsigned char* source, unsigned char* runs, int count);
-static int __stdcall victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count);
-static int __stdcall victorBmpWritePixels(imgdes* image, int compress);
-static int __stdcall victorBmpWritePalette(imgdes* image, int* colors);
+int _export WINAPI loadbmppalette(const char* fname, RGBQUAD* paltab);
+static int victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header);
+static int victorBmpCheck(imgdes* image, BITMAPINFOHEADER* header);
+static int victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header);
+static int victorBmpUnpackRle8(unsigned char* destination, unsigned char* source, int count);
+static int victorBmpUnpackRle4(unsigned char* destination, unsigned char* source, int count);
+static void victorBmpUnpack4(unsigned char* destination, unsigned char* source, int count);
+static int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count);
+static int victorBmpPackLiteral(int count, unsigned char* destination, unsigned char* source);
+static void victorBmpCountRuns(unsigned char* source, unsigned char* runs, int count);
+static int victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count);
+static int victorBmpWritePixels(imgdes* image, int compress);
+static int victorBmpWritePalette(imgdes* image, int* colors);
 
 // repfiles98 0x408ce4 (exported): reads a BMP file into the image area and
 // its colour table into the image's palette.
-int __stdcall loadbmp(const char* filename, imgdes* image)
+int _export WINAPI loadbmp(const char* fname, imgdes* image)
 {
     BITMAPINFOHEADER header;
     OFSTRUCT file;
-    int status = victorValidateBitmap(image);
+    int status = checkrange1_(image);
     if (status)
         return status;
-    if (!g_victorLock7.m_initialized) {
-        InitializeCriticalSection(&g_victorLock7.m_section);
-        g_victorLock7.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock7.m_section);
-    status = victorBmpReadInfo(filename, &header);
+    ENTER_CRITICAL_SECTION(g_victorLock7);
+    status = victorBmpReadInfo(fname, &header);
     if (!status) {
-        g_victorBmpFile = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+        g_victorBmpFile = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
         if (g_victorBmpFile < 0) {
             status = -4;
         } else {
@@ -86,39 +82,35 @@ int __stdcall loadbmp(const char* filename, imgdes* image)
             _lclose(g_victorBmpFile);
         }
     }
-    LeaveCriticalSection(&g_victorLock7.m_section);
+    LEAVE_CRITICAL_SECTION(g_victorLock7);
     if (!status) {
         if (image->palette)
-            image->colors = loadbmppalette(filename, image->palette);
+            image->colors = loadbmppalette(fname, image->palette);
         else
             image->colors = 0;
         image->imgtype &= ~1;
         if (image->hBitmap)
-            victorUploadPalette(image);
+            updatebitmapcolortable(image);
     }
     return status;
 }
 
 // repfiles98 0x408e24 (exported): the colour table, Windows (RGBQUAD) or
 // OS/2 (RGBTRIPLE); returns its count, zero for a 24-bit file.
-int __stdcall loadbmppalette(const char* filename, RGBQUAD* palette)
+int _export WINAPI loadbmppalette(const char* fname, RGBQUAD* paltab)
 {
     BITMAPINFOHEADER header;
     OFSTRUCT file;
     int status;
-    if (!g_victorLock7.m_initialized) {
-        InitializeCriticalSection(&g_victorLock7.m_section);
-        g_victorLock7.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock7.m_section);
-    status = victorBmpReadInfo(filename, &header);
+    ENTER_CRITICAL_SECTION(g_victorLock7);
+    status = victorBmpReadInfo(fname, &header);
     if (!status) {
         if (header.biBitCount == 24) {
             status = 0;
         } else {
             unsigned int size;
             unsigned char* colors;
-            g_victorBmpFile = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+            g_victorBmpFile = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
             _llseek(g_victorBmpFile, g_victorBmpPaletteOffset, 0);
             size = (g_victorBmpWindowsHeader ? 4 : 3) * g_victorBmpColors;
             colors = (unsigned char*)(malloc(size));
@@ -126,19 +118,19 @@ int __stdcall loadbmppalette(const char* filename, RGBQUAD* palette)
                 status = -14;
             } else {
                 _lread(g_victorBmpFile, colors, size);
-                status = victorBmpConvertPalette(colors, palette, g_victorBmpColors);
+                status = victorBmpConvertPalette(colors, paltab, g_victorBmpColors);
                 free(colors);
             }
             _lclose(g_victorBmpFile);
         }
     }
-    LeaveCriticalSection(&g_victorLock7.m_section);
+    LEAVE_CRITICAL_SECTION(g_victorLock7);
     return status;
 }
 
 // repfiles98 0x408f1c: reads the rows bottom-up through a 96 KB buffer,
 // unpacking 4-bit and run-length rows, into the area's rows.
-static int __stdcall victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header)
+static int victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header)
 {
     unsigned int consumed = 0;
     int status = 0;
@@ -198,7 +190,7 @@ static int __stdcall victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header
         switch (layout) {
         case 1:
             if (inArea)
-                victorInsertBits(destination, buffer + consumed, image->stx, g_victorBmpColumns);
+                Store1bppBits_(destination, buffer + consumed, image->stx, g_victorBmpColumns);
             consumed += lineBytes;
             break;
         case 2:
@@ -243,7 +235,7 @@ done:
 
 // repfiles98 0x40926c: a 4-bit file may be read into an 8-bit image; RLE
 // compression must match the depth.
-static int __stdcall victorBmpCheck(imgdes* image, BITMAPINFOHEADER* header)
+static int victorBmpCheck(imgdes* image, BITMAPINFOHEADER* header)
 {
     unsigned int imageBits = image->bmh->biBitCount;
     unsigned short bits = header->biBitCount;
@@ -257,7 +249,7 @@ static int __stdcall victorBmpCheck(imgdes* image, BITMAPINFOHEADER* header)
 
 // repfiles98 0x4092c4: the file and bitmap headers (an OS/2 core header
 // widened), with the defaults filled in.
-static int __stdcall victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header)
+static int victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header)
 {
     BITMAPFILEHEADER fileHeader;
     BITMAPINFOHEADER information;
@@ -310,7 +302,7 @@ static int __stdcall victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* h
 // repfiles98 0x409438: unpacks one RLE8 row; returns the bytes read, -100
 // at the end of the bitmap, -9 for a delta or a malformed row. An absolute
 // run past the row's end copies the (negative) overshoot as its length.
-static int __stdcall victorBmpUnpackRle8(unsigned char* destination, unsigned char* source, int count)
+static int victorBmpUnpackRle8(unsigned char* destination, unsigned char* source, int count)
 {
     unsigned char* start = source;
     while (count >= 0) {
@@ -347,7 +339,7 @@ static int __stdcall victorBmpUnpackRle8(unsigned char* destination, unsigned ch
 // repfiles98 0x4094fc: unpacks one RLE4 row into one pixel per byte. An
 // encoded run past the row's end takes the (negative) overshoot as its
 // length.
-static int __stdcall victorBmpUnpackRle4(unsigned char* destination, unsigned char* source, int count)
+static int victorBmpUnpackRle4(unsigned char* destination, unsigned char* source, int count)
 {
     unsigned char* start = source;
     unsigned char pair[2];
@@ -392,7 +384,7 @@ static int __stdcall victorBmpUnpackRle4(unsigned char* destination, unsigned ch
 }
 
 // repfiles98 0x4095d0: 4-bit pixels to one per byte.
-static void __stdcall victorBmpUnpack4(unsigned char* destination, unsigned char* source, int count)
+static void victorBmpUnpack4(unsigned char* destination, unsigned char* source, int count)
 {
     int i;
     for (i = 0; i < count; ++i) {
@@ -409,7 +401,7 @@ static void __stdcall victorBmpUnpack4(unsigned char* destination, unsigned char
 
 // repfiles98 0x409608: packs one row as RLE8 in chunks of at most 255
 // pixels, ended by an end-of-line code; single pixels pair into literals.
-static int __stdcall victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count)
+static int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count)
 {
     unsigned char runs[260];
     unsigned char* start = destination;
@@ -459,7 +451,7 @@ static int __stdcall victorBmpPackRle8(unsigned char* destination, unsigned char
 
 // repfiles98 0x409700: an absolute run (padded to a word), or encoded runs
 // of one when shorter than three.
-static int __stdcall victorBmpPackLiteral(int count, unsigned char* destination, unsigned char* source)
+static int victorBmpPackLiteral(int count, unsigned char* destination, unsigned char* source)
 {
     unsigned char* start = destination;
     if (count >= 3) {
@@ -480,7 +472,7 @@ static int __stdcall victorBmpPackLiteral(int count, unsigned char* destination,
 
 // repfiles98 0x409768: the lengths of the runs of equal bytes, ended by a
 // zero.
-static void __stdcall victorBmpCountRuns(unsigned char* source, unsigned char* runs, int count)
+static void victorBmpCountRuns(unsigned char* source, unsigned char* runs, int count)
 {
     int run = 1;
     unsigned char previous = *source++;
@@ -498,7 +490,7 @@ static void __stdcall victorBmpCountRuns(unsigned char* source, unsigned char* r
 }
 
 // repfiles98 0x4097b0: the colour table into the palette (at most 256).
-static int __stdcall victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count)
+static int victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count)
 {
     unsigned char* to;
     int i;
@@ -529,33 +521,29 @@ static int __stdcall victorBmpConvertPalette(unsigned char* colors, RGBQUAD* pal
 
 // repfiles98 0x409840 (exported): writes the image area as a BMP file,
 // RLE8 when asked (8-bit images only). A failed file is deleted.
-int __stdcall savebmp(const char* filename, imgdes* image, int compress)
+int _export WINAPI savebmp(const char* fname, imgdes* srcimg, int cmp)
 {
     int colors;
     BITMAPFILEHEADER fileHeader;
     BITMAPINFOHEADER header;
     OFSTRUCT file;
-    int status = victorValidateBitmap(image);
+    int status = checkrange1_(srcimg);
     if (status)
         return status;
-    if (!g_victorLock7.m_initialized) {
-        InitializeCriticalSection(&g_victorLock7.m_section);
-        g_victorLock7.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock7.m_section);
-    g_victorBmpFile = OpenFile(filename, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
+    ENTER_CRITICAL_SECTION(g_victorLock7);
+    g_victorBmpFile = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
     if (g_victorBmpFile < 0) {
         status = -10;
     } else {
-        g_victorBmpColumns = image->endx - image->stx + 1;
-        g_victorBmpRows = image->endy - image->sty + 1;
-        if (compress && image->bmh->biBitCount != 8) {
+        g_victorBmpColumns = srcimg->endx - srcimg->stx + 1;
+        g_victorBmpRows = srcimg->endy - srcimg->sty + 1;
+        if (cmp && srcimg->bmh->biBitCount != 8) {
             status = -9;
         } else {
             _llseek(g_victorBmpFile, sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER), 0);
-            status = victorBmpWritePalette(image, &colors);
+            status = victorBmpWritePalette(srcimg, &colors);
             if (!status) {
-                status = victorBmpWritePixels(image, compress);
+                status = victorBmpWritePixels(srcimg, cmp);
                 if (!status) {
                     memset(&fileHeader, 0, sizeof(fileHeader));
                     memset(&header, 0, sizeof(header));
@@ -563,8 +551,8 @@ int __stdcall savebmp(const char* filename, imgdes* image, int compress)
                     header.biWidth = g_victorBmpColumns;
                     header.biHeight = g_victorBmpRows;
                     header.biPlanes = 1;
-                    header.biBitCount = image->bmh->biBitCount;
-                    header.biCompression = compress ? BI_RLE8 : BI_RGB;
+                    header.biBitCount = srcimg->bmh->biBitCount;
+                    header.biCompression = cmp ? BI_RLE8 : BI_RGB;
                     header.biClrImportant = colors;
                     header.biClrUsed = colors;
                     fileHeader.bfOffBits = colors * 4 + 0x36;
@@ -579,15 +567,15 @@ int __stdcall savebmp(const char* filename, imgdes* image, int compress)
         }
         _lclose(g_victorBmpFile);
         if (status)
-            OpenFile(filename, &file, OF_DELETE);
+            OpenFile(fname, &file, OF_DELETE);
     }
-    LeaveCriticalSection(&g_victorLock7.m_section);
+    LEAVE_CRITICAL_SECTION(g_victorLock7);
     return status;
 }
 
 // repfiles98 0x409a14: writes the rows from the bottom of the area up
 // through a 96 KB buffer, RLE8-packed when asked.
-static int __stdcall victorBmpWritePixels(imgdes* image, int compress)
+static int victorBmpWritePixels(imgdes* image, int compress)
 {
     unsigned int rows = g_victorBmpRows;
     int status = 0;
@@ -623,7 +611,7 @@ static int __stdcall victorBmpWritePixels(imgdes* image, int compress)
         }
         if (!compress) {
             if (bits == 1)
-                victorExtractBits(row, pixels, image->stx, g_victorBmpColumns);
+                Align1bppBits_(row, pixels, image->stx, g_victorBmpColumns);
             else
                 memcpy(row, pixels, rowBytes);
             memcpy(buffer + used, row, lineBytes);
@@ -647,9 +635,9 @@ failed:
 
 // repfiles98 0x409c24: the image's colour table, at most what its header
 // describes.
-static int __stdcall victorBmpWritePalette(imgdes* image, int* colors)
+static int victorBmpWritePalette(imgdes* image, int* colors)
 {
-    int count = victorBitmapColors(image->bmh);
+    int count = calc_DIBcolors_(image->bmh);
     int used = image->colors;
     if (used >= count)
         used = count;
@@ -659,16 +647,12 @@ static int __stdcall victorBmpWritePalette(imgdes* image, int* colors)
 }
 
 // repfiles98 0x409c60 (exported)
-int __stdcall bmpinfo(const char* filename, BITMAPINFOHEADER* header)
+int _export WINAPI bmpinfo(const char* fname, BITMAPINFOHEADER* bdat)
 {
     int status;
-    if (!g_victorLock7.m_initialized) {
-        InitializeCriticalSection(&g_victorLock7.m_section);
-        g_victorLock7.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock7.m_section);
-    status = victorBmpReadInfo(filename, header);
-    LeaveCriticalSection(&g_victorLock7.m_section);
+    ENTER_CRITICAL_SECTION(g_victorLock7);
+    status = victorBmpReadInfo(fname, bdat);
+    LEAVE_CRITICAL_SECTION(g_victorLock7);
     return status;
 }
 
@@ -678,8 +662,8 @@ VA_AT(h3maped, 0x004fcf40, 0x1f)
 VA_AT(h3ccmped, 0x00463ca0, 0x1f)
 void __cdecl victorDestroyLock7(void)
 {
-    if (g_victorLock7.m_initialized) {
-        DeleteCriticalSection(&g_victorLock7.m_section);
-        g_victorLock7.m_initialized = 0;
+    if (g_victorLock7.initialized) {
+        DeleteCriticalSection(&g_victorLock7.cs);
+        g_victorLock7.initialized = 0;
     }
 }

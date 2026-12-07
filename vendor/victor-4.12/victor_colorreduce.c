@@ -16,23 +16,23 @@
 
 #include "victor.h"
 
-typedef void (__stdcall* VictorDitherRow)(unsigned char* destination,
-                                          const unsigned char* source, int count,
-                                          int y, const unsigned char* matrix);
+typedef void (*VictorDitherRow)(unsigned char* destination,
+                                const unsigned char* source, int count,
+                                int y, const unsigned char* matrix);
 typedef int (__stdcall* VictorSetPalette)(imgdes* image);
 
-static void __stdcall victorDitherCubeRow(unsigned char* destination,
-                                          const unsigned char* source, int count,
-                                          int y, const unsigned char* matrix);
-static void __stdcall victorDitherVgaRow(unsigned char* destination,
-                                         const unsigned char* source, int count,
-                                         int y, const unsigned char* matrix);
-static void __stdcall victorScatterRow(unsigned char* destination, unsigned char* errors,
-                                       int count, int y, int mode);
+static void victorDitherCubeRow(unsigned char* destination,
+                                const unsigned char* source, int count,
+                                int y, const unsigned char* matrix);
+static void victorDitherVgaRow(unsigned char* destination,
+                               const unsigned char* source, int count,
+                               int y, const unsigned char* matrix);
+static void victorScatterRow(unsigned char* destination, unsigned char* errors,
+                             int count, int y, int mode);
 
 // repfiles98 0x401a94: ordered dither of an 8- or 24-bit image to an 8-bit
 // one, with the VGA colours (mode 0) or the colour cube.
-int __stdcall colordither(imgdes* source, imgdes* destination, int mode)
+int _export WINAPI colordither(imgdes* srcimg, imgdes* desimg, int colorMode)
 {
     unsigned char matrix[64];
     VictorDitherRow ditherRow;
@@ -46,7 +46,7 @@ int __stdcall colordither(imgdes* source, imgdes* destination, int mode)
     int rowBytes;
     unsigned char* indices;
     unsigned char* rgb;
-    if (mode == 0) {
+    if (colorMode == 0) {
         scale = 5;
         ditherRow = victorDitherVgaRow;
         setPalette = defaultpalette;
@@ -57,24 +57,24 @@ int __stdcall colordither(imgdes* source, imgdes* destination, int mode)
     }
     for (i = 0; i < 64; ++i)
         matrix[i] = (unsigned char)(g_victorOrderedDither[i] * scale);
-    status = victorValidateImage(source);
+    status = checkrange_(srcimg);
     if (status)
         return status;
-    status = victorValidateImage(destination);
+    status = checkrange_(desimg);
     if (status)
         return status;
-    if ((source->bmh->biBitCount != victorIndexedColor
-         && source->bmh->biBitCount != victorTrueColor)
-        || destination->bmh->biBitCount != victorIndexedColor)
+    if ((srcimg->bmh->biBitCount != victorIndexedColor
+         && srcimg->bmh->biBitCount != victorTrueColor)
+        || desimg->bmh->biBitCount != victorIndexedColor)
         return victorUnsupportedBitDepth;
-    if (!destination->palette)
+    if (!desimg->palette)
         return -1;
-    bytesPerPixel = source->bmh->biBitCount >> 3;
-    from = source->ibuff + source->stx * bytesPerPixel
-        + source->buffwidth * (source->bmh->biHeight - source->sty - 1);
-    to = destination->ibuff + destination->stx * bytesPerPixel
-        + destination->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
-    victorMinimumDimensions(source, destination, &rows, &columns);
+    bytesPerPixel = srcimg->bmh->biBitCount >> 3;
+    from = srcimg->ibuff + srcimg->stx * bytesPerPixel
+        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+    to = desimg->ibuff + desimg->stx * bytesPerPixel
+        + desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
+    set_rows_cols_(srcimg, desimg, &rows, &columns);
     rowBytes = bytesPerPixel * columns;
     indices = (unsigned char*)(calloc(columns * 4 + 4, 1));
     if (!indices)
@@ -82,41 +82,41 @@ int __stdcall colordither(imgdes* source, imgdes* destination, int mode)
     rgb = indices + ((columns + 3) & ~3);
     for (y = 0; y < rows; ++y) {
         memcpy(rgb, from, rowBytes);
-        from -= source->buffwidth;
+        from -= srcimg->buffwidth;
         if (bytesPerPixel == 1)
-            victorExpandPalette(rgb, columns, source->palette);
+            ConvertPalToRGB_(rgb, columns, srcimg->palette);
         ditherRow(indices, rgb, columns, y, matrix);
         memcpy(to, indices, columns);
-        to -= destination->buffwidth;
+        to -= desimg->buffwidth;
     }
     free(indices);
-    setPalette(destination);
-    destination->imgtype &= ~victorImageGrayscale;
-    if (destination->hBitmap)
-        victorUploadPalette(destination);
+    setPalette(desimg);
+    desimg->imgtype &= ~IMGTYPE_GRAYSCALE;
+    if (desimg->hBitmap)
+        updatebitmapcolortable(desimg);
     return status;
 }
 
 // repfiles98 0x401d0c (assembly): palette indices to BGR triples in place.
 // The indices move to the end of the 3-byte-per-pixel row first.
-void __stdcall victorExpandPalette(unsigned char* pixels, int count, const RGBQUAD* palette)
+void ConvertPalToRGB_(unsigned char* buff, int pels2conv, const RGBQUAD* palette)
 {
-    unsigned char* indices = pixels + count * 2;
-    memcpy(indices, pixels, count);
-    while (--count >= 0) {
+    unsigned char* indices = buff + pels2conv * 2;
+    memcpy(indices, buff, pels2conv);
+    while (--pels2conv >= 0) {
         const RGBQUAD* color = &palette[*indices++];
-        *pixels++ = color->rgbBlue;
-        *pixels++ = color->rgbGreen;
-        *pixels++ = color->rgbRed;
+        *buff++ = color->rgbBlue;
+        *buff++ = color->rgbGreen;
+        *buff++ = color->rgbRed;
     }
 }
 
 // repfiles98 0x401d64 (assembly): ordered dither of a BGR row to the 6x6x6
 // cube; each component is 51 times a level plus a remainder that the
 // threshold rounds up or down.
-static void __stdcall victorDitherCubeRow(unsigned char* destination,
-                                          const unsigned char* source, int count,
-                                          int y, const unsigned char* matrix)
+static void victorDitherCubeRow(unsigned char* destination,
+                                const unsigned char* source, int count,
+                                int y, const unsigned char* matrix)
 {
     const unsigned char* thresholds = matrix + (y & 7) * 8;
     while (--count >= 0) {
@@ -136,9 +136,9 @@ static void __stdcall victorDitherCubeRow(unsigned char* destination,
 
 // repfiles98 0x401df8 (assembly): ordered dither of a BGR row to the eight
 // pure VGA colours.
-static void __stdcall victorDitherVgaRow(unsigned char* destination,
-                                         const unsigned char* source, int count,
-                                         int y, const unsigned char* matrix)
+static void victorDitherVgaRow(unsigned char* destination,
+                               const unsigned char* source, int count,
+                               int y, const unsigned char* matrix)
 {
     const unsigned char* thresholds = matrix + (y & 7) * 8;
     while (--count >= 0) {
@@ -157,10 +157,10 @@ static void __stdcall victorDitherVgaRow(unsigned char* destination,
 
 // repfiles98 0x401e54: Floyd-Steinberg error diffusion of an 8- or 24-bit
 // image to an 8-bit one; the output runs one row behind the input.
-int __stdcall colorscatter(imgdes* source, imgdes* destination, int mode)
+int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode)
 {
     unsigned int rows, columns, y;
-    int status = victorValidateImage(source);
+    int status = checkrange_(srcimg);
     int bytesPerPixel;
     unsigned char* from;
     unsigned char* lastRow;
@@ -170,20 +170,20 @@ int __stdcall colorscatter(imgdes* source, imgdes* destination, int mode)
     unsigned char* errors;
     if (status)
         return status;
-    status = victorValidateImage(destination);
+    status = checkrange_(desimg);
     if (status)
         return status;
-    if ((source->bmh->biBitCount != victorIndexedColor
-         && source->bmh->biBitCount != victorTrueColor)
-        || destination->bmh->biBitCount != victorIndexedColor)
+    if ((srcimg->bmh->biBitCount != victorIndexedColor
+         && srcimg->bmh->biBitCount != victorTrueColor)
+        || desimg->bmh->biBitCount != victorIndexedColor)
         return victorUnsupportedBitDepth;
-    bytesPerPixel = source->bmh->biBitCount >> 3;
-    from = source->ibuff + source->stx * bytesPerPixel
-        + source->buffwidth * (source->bmh->biHeight - source->sty - 1);
-    lastRow = source->ibuff + source->buffwidth;
-    to = destination->ibuff + destination->stx * bytesPerPixel
-        + destination->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
-    victorMinimumDimensions(source, destination, &rows, &columns);
+    bytesPerPixel = srcimg->bmh->biBitCount >> 3;
+    from = srcimg->ibuff + srcimg->stx * bytesPerPixel
+        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+    lastRow = srcimg->ibuff + srcimg->buffwidth;
+    to = desimg->ibuff + desimg->stx * bytesPerPixel
+        + desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
+    set_rows_cols_(srcimg, desimg, &rows, &columns);
     rowBytes = bytesPerPixel * columns;
     ++rows;
     indices = (unsigned char*)(malloc((columns * 3 + 8) * 2 + columns));
@@ -193,23 +193,23 @@ int __stdcall colorscatter(imgdes* source, imgdes* destination, int mode)
     for (y = 0; y < rows; ++y) {
         memcpy(errors, from, rowBytes);
         if (bytesPerPixel == 1)
-            victorExpandPalette(errors, columns, source->palette);
+            ConvertPalToRGB_(errors, columns, srcimg->palette);
         if (lastRow <= from)
-            from -= source->buffwidth;
-        victorScatterRow(indices, errors - 3, columns, y, mode);
+            from -= srcimg->buffwidth;
+        victorScatterRow(indices, errors - 3, columns, y, colorMode);
         if (y >= 1) {
             memcpy(to, indices, columns);
-            to -= destination->buffwidth;
+            to -= desimg->buffwidth;
         }
     }
     free(indices);
-    if (mode)
-        rainbowpalette(destination);
+    if (colorMode)
+        rainbowpalette(desimg);
     else
-        defaultpalette(destination);
-    destination->imgtype &= ~victorImageGrayscale;
-    if (destination->hBitmap)
-        victorUploadPalette(destination);
+        defaultpalette(desimg);
+    desimg->imgtype &= ~IMGTYPE_GRAYSCALE;
+    if (desimg->hBitmap)
+        updatebitmapcolortable(desimg);
     return status;
 }
 
@@ -217,8 +217,8 @@ int __stdcall colorscatter(imgdes* source, imgdes* destination, int mode)
 // the new one) component by component, spreads 7/16, 3/16, 5/16 and 1/16
 // of each error to the neighbours, then keeps the new row for the next
 // call.
-static void __stdcall victorScatterRow(unsigned char* destination, unsigned char* errors,
-                                       int count, int y, int mode)
+static void victorScatterRow(unsigned char* destination, unsigned char* errors,
+                             int count, int y, int mode)
 {
     int components = count * 3;
     int stride = count * 3 + 6;

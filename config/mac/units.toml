@@ -42,7 +42,7 @@ evidence = "Exact pairs -O1/-O2/-O3/-O4: 1/2/1/1 of 2."
 disposition = "windows_only"
 evidence = "IFC20.dll Immersion layer: no IFC import or its RTTI names (t_initialize_failure, CImmMouse) in the PEF."
 
-[units.victor_pcx_kernels]
+[units.savepcx]
 disposition = "windows_only"
 evidence = "x86 __asm PCX kernels: no 0xC0 run-marker test or 0x3F count mask in the Mac code."
 

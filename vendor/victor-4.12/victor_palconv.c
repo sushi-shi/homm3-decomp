@@ -19,17 +19,17 @@
 
 typedef int (__stdcall* VictorValidator)(imgdes* image);
 
-static int __stdcall victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
-                                             imgdes* area);
+static int victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
+                                   imgdes* area);
 // The table worker (victor_tiff.cpp, repfiles98 0x413fa4).
-int __stdcall victorApplyTables(unsigned char* red, unsigned char* green, unsigned char* blue,
-                                imgdes* source, imgdes* destination);
+int table_mod_(unsigned char* redtab, unsigned char* grntab, unsigned char* blutab,
+                      imgdes* srcimg, imgdes* desimg);
 
 // repfiles98 0x414e80: runs the operation over the rows the three areas
 // share. Palette images (not grey) are combined in RGB through a 24-bit
 // copy of the destination, reduced back to 256 colours at the end.
-int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destination,
-                                  VictorRowOperation operation, int allowMonochrome)
+int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
+                        VictorRowOperation twofct, int allowOneBitFctn)
 {
     imgdes rgb;
     imgdes view;
@@ -39,7 +39,7 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
     unsigned int otherHeight;
     unsigned int otherWidth;
     int status;
-    VictorValidator validate = allowMonochrome == 1 ? victorValidateBitmap : victorValidateImage;
+    VictorValidator validate = allowOneBitFctn == 1 ? checkrange1_ : checkrange_;
     unsigned short bits;
     int palette;
     unsigned int bytesPerPixel;
@@ -51,26 +51,26 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
     unsigned char* secondPixels;
     imgdes* target;
     unsigned char* targetPixels;
-    status = validate(first);
+    status = validate(srcimg);
     if (status)
         return status;
-    status = validate(second);
+    status = validate(oprimg);
     if (status)
         return status;
-    status = validate(destination);
+    status = validate(desimg);
     if (status)
         return status;
-    bits = first->bmh->biBitCount;
-    if (destination->bmh->biBitCount != bits || second->bmh->biBitCount != bits)
+    bits = srcimg->bmh->biBitCount;
+    if (desimg->bmh->biBitCount != bits || oprimg->bmh->biBitCount != bits)
         return -26;
-    victorMinimumDimensions(first, second, &height, &width);
-    victorMinimumDimensions(first, destination, &otherHeight, &otherWidth);
+    set_rows_cols_(srcimg, oprimg, &height, &width);
+    set_rows_cols_(srcimg, desimg, &otherHeight, &otherWidth);
     if (otherHeight < height)
         height = otherHeight;
     if (width > otherWidth)
         width = otherWidth;
-    palette = first->bmh->biBitCount == 8 && !(first->imgtype & 1) ? 1 : 0;
-    bytesPerPixel = first->bmh->biBitCount >> 3;
+    palette = srcimg->bmh->biBitCount == 8 && !(srcimg->imgtype & 1) ? 1 : 0;
+    bytesPerPixel = srcimg->bmh->biBitCount >> 3;
     copy = width;
     if (bytesPerPixel)
         copy *= bytesPerPixel;
@@ -84,36 +84,36 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
         return -14;
     otherRow = row + length;
     if (palette == 1) {
-        status = victorPaletteImageAsRgb(destination, &view, &rgb, &area);
+        status = victorPaletteImageAsRgb(desimg, &view, &rgb, &area);
         if (status) {
             free(row);
             return status;
         }
     }
-    firstPixels = first->ibuff + ((first->bmh->biBitCount * first->stx) >> 3)
-        + first->buffwidth * (first->bmh->biHeight - first->sty - 1);
-    secondPixels = second->ibuff + ((second->bmh->biBitCount * second->stx) >> 3)
-        + second->buffwidth * (second->bmh->biHeight - second->sty - 1);
-    target = palette ? &area : destination;
+    firstPixels = srcimg->ibuff + ((srcimg->bmh->biBitCount * srcimg->stx) >> 3)
+        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+    secondPixels = oprimg->ibuff + ((oprimg->bmh->biBitCount * oprimg->stx) >> 3)
+        + oprimg->buffwidth * (oprimg->bmh->biHeight - oprimg->sty - 1);
+    target = palette ? &area : desimg;
     targetPixels = target->ibuff + ((target->bmh->biBitCount * target->stx) >> 3)
-        + target->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
+        + target->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
     while (height--) {
         if (!bytesPerPixel) {
-            victorExtractBits(row, firstPixels, first->stx, width);
-            victorExtractBits(otherRow, secondPixels, second->stx, width);
+            Align1bppBits_(row, firstPixels, srcimg->stx, width);
+            Align1bppBits_(otherRow, secondPixels, oprimg->stx, width);
         } else {
             memcpy(row, firstPixels, copy);
             memcpy(otherRow, secondPixels, copy);
         }
-        firstPixels -= first->buffwidth;
-        secondPixels -= second->buffwidth;
+        firstPixels -= srcimg->buffwidth;
+        secondPixels -= oprimg->buffwidth;
         if (palette == 1) {
-            victorExpandPalette(row, width, first->palette);
-            victorExpandPalette(otherRow, width, second->palette);
+            ConvertPalToRGB_(row, width, srcimg->palette);
+            ConvertPalToRGB_(otherRow, width, oprimg->palette);
         }
-        operation(row, otherRow, otherRow, length);
+        twofct(row, otherRow, otherRow, length);
         if (!bytesPerPixel)
-            victorInsertBits(targetPixels, otherRow, destination->stx, width);
+            Store1bppBits_(targetPixels, otherRow, desimg->stx, width);
         else
             memcpy(targetPixels, otherRow, length);
         targetPixels -= target->buffwidth;
@@ -129,8 +129,8 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
 // repfiles98 0x415258: a 24-bit copy of a palette image (rgb), a view of
 // it over the image's area (area) and a view of the image over its whole
 // bitmap (view).
-static int __stdcall victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
-                                             imgdes* area)
+static int victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
+                                   imgdes* area)
 {
     int status = allocDIB(rgb, image->bmh->biWidth, image->bmh->biHeight, 24);
     if (!status) {
@@ -147,32 +147,32 @@ static int __stdcall victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes
 
 // repfiles98 0x4152d4 (exported): maps the source area's samples through
 // the three lookup tables into the destination.
-int __stdcall usetable(unsigned char* red, unsigned char* green, unsigned char* blue,
-                       imgdes* source, imgdes* destination)
+int _export WINAPI usetable(unsigned char* redtab, unsigned char* grntab, unsigned char* blutab,
+                       imgdes* srcimg, imgdes* desimg)
 {
-    return victorApplyTables(red, green, blue, source, destination);
+    return table_mod_(redtab, grntab, blutab, srcimg, desimg);
 }
 
 // repfiles98 0x4152f0: a GDI palette from the image's palette, after
 // giving a palette-less image its grey scale.
-int __stdcall victowinpal(imgdes* image, HPALETTE* palette)
+int _export WINAPI victowinpal(imgdes* srcimg, HPALETTE* hPal)
 {
-    *palette = 0;
-    if (!image->colors)
-        victorInitializeGrayscalePalette(image);
-    if (image->colors) {
-        LOGPALETTE* entries = (LOGPALETTE*)(calloc(image->colors * sizeof(PALETTEENTRY) + 8, 1));
+    *hPal = 0;
+    if (!srcimg->colors)
+        CreateDefaultPalette_(srcimg);
+    if (srcimg->colors) {
+        LOGPALETTE* entries = (LOGPALETTE*)(calloc(srcimg->colors * sizeof(PALETTEENTRY) + 8, 1));
         int i;
         if (!entries)
             return -14;
         entries->palVersion = 0x300;
-        entries->palNumEntries = (WORD)image->colors;
-        for (i = 0; i < image->colors; ++i) {
-            entries->palPalEntry[i].peRed = image->palette[i].rgbRed;
-            entries->palPalEntry[i].peGreen = image->palette[i].rgbGreen;
-            entries->palPalEntry[i].peBlue = image->palette[i].rgbBlue;
+        entries->palNumEntries = (WORD)srcimg->colors;
+        for (i = 0; i < srcimg->colors; ++i) {
+            entries->palPalEntry[i].peRed = srcimg->palette[i].rgbRed;
+            entries->palPalEntry[i].peGreen = srcimg->palette[i].rgbGreen;
+            entries->palPalEntry[i].peBlue = srcimg->palette[i].rgbBlue;
         }
-        *palette = CreatePalette(entries);
+        *hPal = CreatePalette(entries);
         free(entries);
     }
     return 0;
@@ -180,27 +180,27 @@ int __stdcall victowinpal(imgdes* image, HPALETTE* palette)
 
 // repfiles98 0x415398: the image's palette from a GDI palette, as many
 // entries as both hold.
-int __stdcall wintovicpal(HPALETTE palette, imgdes* image)
+int _export WINAPI wintovicpal(HPALETTE hPal, imgdes* desimg)
 {
     int count;
-    if (image->palette && image->bmh->biBitCount != victorTrueColor) {
+    if (desimg->palette && desimg->bmh->biBitCount != victorTrueColor) {
         int capacity;
         PALETTEENTRY* entries;
         int i;
-        GetObject(palette, sizeof(count), &count);
-        capacity = 1 << image->bmh->biBitCount;
+        GetObject(hPal, sizeof(count), &count);
+        capacity = 1 << desimg->bmh->biBitCount;
         if (capacity < count)
             count = capacity;
         entries = (PALETTEENTRY*)(calloc(count * sizeof(PALETTEENTRY), 1));
         if (!entries)
             return -14;
-        image->colors = count;
-        GetPaletteEntries(palette, 0, count, entries);
+        desimg->colors = count;
+        GetPaletteEntries(hPal, 0, count, entries);
         for (i = 0; i < count; ++i) {
-            image->palette[i].rgbRed = entries[i].peRed;
-            image->palette[i].rgbGreen = entries[i].peGreen;
-            image->palette[i].rgbBlue = entries[i].peBlue;
-            image->palette[i].rgbReserved = 0;
+            desimg->palette[i].rgbRed = entries[i].peRed;
+            desimg->palette[i].rgbGreen = entries[i].peGreen;
+            desimg->palette[i].rgbBlue = entries[i].peBlue;
+            desimg->palette[i].rgbReserved = 0;
         }
         free(entries);
     }

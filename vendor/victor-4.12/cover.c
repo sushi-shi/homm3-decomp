@@ -13,8 +13,8 @@
 // The module's lock and its cleanup, entry 7 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
 // Retail places the lock in this member's .bss, behind the uninitialized
-// statics (an explicit zero, see VictorLock in victor.h).
-DATA(0x006aad60) static VictorLock g_victorLock1 = { 0 };
+// statics (an explicit zero, see VIC_CRITICAL_SECTION in victor.h).
+DATA(0x006aad60) static VIC_CRITICAL_SECTION g_victorLock1 = { 0 };
 
 
 // The threshold and the pixel size of one overlay at a time under the
@@ -24,8 +24,8 @@ static int g_victorCoverPixelBytes;
 
 // repfiles98 0x403fc0: one row of the overlay: each pixel of the second
 // image brighter than the threshold covers the first's.
-static void __stdcall victorCoverRow(const unsigned char* first, const unsigned char* second,
-                                     unsigned char* destination, unsigned int count)
+static void victorCoverRow(const unsigned char* first, const unsigned char* second,
+                           unsigned char* destination, unsigned int count)
 {
     int pixels = (int)count / g_victorCoverPixelBytes;
     int limit = g_victorCoverPixelBytes * g_victorCoverThreshold;
@@ -52,20 +52,16 @@ static void __stdcall victorCoverRow(const unsigned char* first, const unsigned 
 
 // repfiles98 0x404058 (exported): the second image over the first where it
 // is brighter than the threshold (0..255).
-int __stdcall cover(int threshold, imgdes* first, imgdes* second, imgdes* destination)
+int _export WINAPI cover(int thres, imgdes* srcimg, imgdes* oprimg, imgdes* desimg)
 {
     int status;
-    if (threshold < 0 || threshold > 255)
+    if (thres < 0 || thres > 255)
         return -5;
-    if (!g_victorLock1.m_initialized) {
-        InitializeCriticalSection(&g_victorLock1.m_section);
-        g_victorLock1.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock1.m_section);
-    g_victorCoverThreshold = threshold;
-    g_victorCoverPixelBytes = first->bmh->biBitCount >> 3;
-    status = victorCombineImages(first, second, destination, victorCoverRow, 0);
-    LeaveCriticalSection(&g_victorLock1.m_section);
+    ENTER_CRITICAL_SECTION(g_victorLock1);
+    g_victorCoverThreshold = thres;
+    g_victorCoverPixelBytes = srcimg->bmh->biBitCount >> 3;
+    status = twoimagefcts_(srcimg, oprimg, desimg, victorCoverRow, 0);
+    LEAVE_CRITICAL_SECTION(g_victorLock1);
     return status;
 }
 
@@ -75,8 +71,8 @@ VA_AT(h3maped, 0x004fce80, 0x1f)
 VA_AT(h3ccmped, 0x00463be0, 0x1f)
 void __cdecl victorDestroyLock1(void)
 {
-    if (g_victorLock1.m_initialized) {
-        DeleteCriticalSection(&g_victorLock1.m_section);
-        g_victorLock1.m_initialized = 0;
+    if (g_victorLock1.initialized) {
+        DeleteCriticalSection(&g_victorLock1.cs);
+        g_victorLock1.initialized = 0;
     }
 }

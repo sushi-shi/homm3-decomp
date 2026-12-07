@@ -120,9 +120,9 @@ BOOL WINAPI victorLibMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 }
 
 VA(0x00603590, 0x25)  // anchor-caller Bitmap24Bit/Bitmap816::importPCXFile; external Victor library
-int __stdcall allocimage(imgdes* image, int width, int height, int bitsPerPixel)
+int _export WINAPI allocimage(imgdes* image, int width, int length, int bppixel)
 {
-    return victorAllocateImage(image, width, height, bitsPerPixel,
+    return victorAllocateImage(image, width, length, bppixel,
                                g_victorDibMode);
 }
 
@@ -169,7 +169,7 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
     image->bmh->biClrImportant = image->colors;
     image->bmh->biClrUsed = image->bmh->biClrImportant;
     image->palette = (RGBQUAD*)(header + 1);
-    victorInitializeGrayscalePalette(image);
+    CreateDefaultPalette_(image);
     if (!useDibSection) {
         image->ibuff = (unsigned char*)(header + 1) + paletteBytes;
     } else {
@@ -198,7 +198,7 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
 // Dreamcast's PCX stub independently confirms the public void result;
 // the incidental EAX value does not justify changing that interface.
 VA(0x006037a0, 0x6e)  // anchor-caller PCX importers + Win32 ownership calls; external Victor library
-void __stdcall freeimage(imgdes* image)
+void _export WINAPI freeimage(imgdes* image)
 {
     unsigned int bytes;
     if (image->hBitmap)
@@ -223,8 +223,8 @@ void __stdcall freeimage(imgdes* image)
 // repfiles98 0x415a08: draws the image from (x, y) at (left, top) of the
 // window's client area, through its DDB when it has one, after realizing
 // its palette.
-static int __stdcall victorDrawImage(HWND window, HDC dc, HPALETTE* palette, int x, int y,
-                                     imgdes* image, int left, int top)
+static int victorDrawImage(HWND window, HDC dc, HPALETTE* palette, int x, int y,
+                           imgdes* image, int left, int top)
 {
     RECT client;
     HPALETTE previous, memoryPrevious;
@@ -285,9 +285,9 @@ static int __stdcall victorDrawImage(HWND window, HDC dc, HPALETTE* palette, int
 // repfiles98 0x415bc4: the visible part of the image reduced to an 8-bit
 // copy the display can show: an optimized palette, or a dither or error
 // diffusion to the stock colours.
-static int __stdcall victorReduceForDisplay(HWND window, int x, int y, int left, int top,
-                                            int displayBits, imgdes* image,
-                                            imgdes* reduced, int reduction)
+static int victorReduceForDisplay(HWND window, int x, int y, int left, int top,
+                                  int displayBits, imgdes* image,
+                                  imgdes* reduced, int reduction)
 {
     imgdes area;
     RECT client;
@@ -318,42 +318,42 @@ static int __stdcall victorReduceForDisplay(HWND window, int x, int y, int left,
 }
 
 // repfiles98 0x415ca4
-int __stdcall viewimage(HWND window, HDC dc, HPALETTE* palette, int x, int y, imgdes* image)
+int _export WINAPI viewimage(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int ypos, imgdes* image)
 {
-    return victorDrawImage(window, dc, palette, x, y, image, 0, 0);
+    return victorDrawImage(hwnd, hdc, hPal, xpos, ypos, image, 0, 0);
 }
 
 // repfiles98 0x415cc8: viewimage with a client offset; a true-colour image
 // on an 8-bit display, or a palette image of more than 16 colours on a
 // 16-colour one, is reduced first.
-int __stdcall viewimageex(HWND window, HDC dc, HPALETTE* palette, int x, int y,
-                          imgdes* image, int left, int top, int reduction)
+int _export WINAPI viewimageex(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int ypos,
+                          imgdes* image, int scrx, int scry, int colRedMode)
 {
     imgdes reduced;
     int status = 0;
     int isReduced = 0;
-    int displayBits = GetDeviceCaps(dc, BITSPIXEL);
+    int displayBits = GetDeviceCaps(hdc, BITSPIXEL);
     int sourceX, targetX, sourceY, targetY;
     WORD bits;
-    if (x - left < 0) {
+    if (xpos - scrx < 0) {
         sourceX = 0;
-        targetX = left - x;
+        targetX = scrx - xpos;
     } else {
-        sourceX = x - left;
+        sourceX = xpos - scrx;
         targetX = 0;
     }
-    if (y - top < 0) {
+    if (ypos - scry < 0) {
         sourceY = 0;
-        targetY = top - y;
+        targetY = scry - ypos;
     } else {
-        sourceY = y - top;
+        sourceY = ypos - scry;
         targetY = 0;
     }
     bits = image->bmh->biBitCount;
     if ((bits == victorTrueColor && displayBits == 8)
         || (displayBits <= 4 && bits >= 8 && (image->colors < 1 || image->colors > 16))) {
-        status = victorReduceForDisplay(window, sourceX, sourceY, targetX, targetY,
-                                        displayBits, image, &reduced, reduction);
+        status = victorReduceForDisplay(hwnd, sourceX, sourceY, targetX, targetY,
+                                        displayBits, image, &reduced, colRedMode);
         isReduced = 1;
         sourceX = 0;
         sourceY = 0;
@@ -361,7 +361,7 @@ int __stdcall viewimageex(HWND window, HDC dc, HPALETTE* palette, int x, int y,
     if (!status) {
         if (isReduced)
             image = &reduced;
-        status = victorDrawImage(window, dc, palette, sourceX, sourceY, image, targetX,
+        status = victorDrawImage(hwnd, hdc, hPal, sourceX, sourceY, image, targetX,
                                  targetY);
     }
     if (isReduced)
@@ -374,7 +374,7 @@ int __stdcall viewimageex(HWND window, HDC dc, HPALETTE* palette, int x, int y,
 // stubs contain no implementation of this Windows-only operation. Only a
 // failed memory DC sets the status.
 VA(0x00603810, 0x9a)  // anchor-caller loadpcx + GDI selection/cleanup + imgdes layout
-int __stdcall victorUploadPalette(imgdes* image)
+int _export WINAPI updatebitmapcolortable(imgdes* image)
 {
     int status = 0;
     if (image->hBitmap && image->colors) {
@@ -394,8 +394,8 @@ int __stdcall victorUploadPalette(imgdes* image)
     return status;
 }
 
-VA(0x006038b0, 0xea)  // anchor-caller victorValidateBitmap + imgdes offsets / IsBadReadPtr
-int __stdcall victorValidateImage(imgdes* image)
+VA(0x006038b0, 0xea)  // anchor-caller checkrange1_ + imgdes offsets / IsBadReadPtr
+int _export WINAPI checkrange_(imgdes* image)
 {
     int status = -42;
     if (!IsBadReadPtr(image->ibuff, 1)) {
@@ -434,9 +434,9 @@ int __stdcall victorValidateImage(imgdes* image)
 }
 
 VA(0x006039a0, 0x20)  // anchor-caller + bitmap-header semantics; external Victor library
-int __stdcall victorValidateBitmap(imgdes* image)
+int _export WINAPI checkrange1_(imgdes* image)
 {
-    int status = victorValidateImage(image);
+    int status = checkrange_(image);
     if (status == victorUnsupportedBitDepth && image->bmh->biBitCount == 1)
         status = 0;
     return status;
@@ -447,7 +447,7 @@ int __stdcall victorValidateBitmap(imgdes* image)
 // palette-upload helper's status is discarded while its GDI cleanup stays.
 // Index and shade advance together in the for clause.
 VA(0x006039c0, 0xfc)  // anchor-callers alloc/loadpcx + RGBQUAD stores / GDI cleanup
-void __stdcall victorInitializeGrayscalePalette(imgdes* image)
+void _export WINAPI CreateDefaultPalette_(imgdes* image)
 {
     int step = 255;
     if (image->palette && image->bmh->biBitCount != victorTrueColor) {
@@ -467,7 +467,7 @@ void __stdcall victorInitializeGrayscalePalette(imgdes* image)
             image->palette[i].rgbBlue = shade;
             image->palette[i].rgbReserved = 0;
         }
-        victorUploadPalette(image);
+        updatebitmapcolortable(image);
     }
 }
 
@@ -475,17 +475,17 @@ void __stdcall victorInitializeGrayscalePalette(imgdes* image)
 // width. The extents are unsigned and inclusive; the caller ignores the
 // result, so it is void.
 VA(0x00603ac0, 0x4d)  // anchor-caller flipimage + unsigned extent semantics; external Victor library
-void __cdecl victorMinimumDimensions(imgdes* first, imgdes* second,
-                                      unsigned int* height, unsigned int* width)
+void __cdecl set_rows_cols_(imgdes* srcimg, imgdes* desimg,
+                                      unsigned int* rows, unsigned int* cols)
 {
-    unsigned int secondWidth = second->endx - second->stx + 1;
-    unsigned int secondHeight = second->endy - second->sty + 1;
-    *width = first->endx - first->stx + 1;
-    *height = first->endy - first->sty + 1;
-    if (*width > secondWidth)
-        *width = secondWidth;
-    if (*height > secondHeight)
-        *height = secondHeight;
+    unsigned int secondWidth = desimg->endx - desimg->stx + 1;
+    unsigned int secondHeight = desimg->endy - desimg->sty + 1;
+    *cols = srcimg->endx - srcimg->stx + 1;
+    *rows = srcimg->endy - srcimg->sty + 1;
+    if (*cols > secondWidth)
+        *cols = secondWidth;
+    if (*rows > secondHeight)
+        *rows = secondHeight;
 }
 
 // Victor's module cleanups are reached only through g_victorModuleCleanups,
@@ -511,35 +511,35 @@ void __cdecl victorReleaseNothing(void)
 // names are ours.
 
 // repfiles98 0x4159e0: colour-table entries a bitmap header describes.
-int __stdcall victorBitmapColors(const BITMAPINFOHEADER* header)
+int calc_DIBcolors_(const BITMAPINFOHEADER* bmHdr)
 {
-    if (header->biClrUsed)
-        return header->biClrUsed;
-    if (header->biBitCount == victorTrueColor)
+    if (bmHdr->biClrUsed)
+        return bmHdr->biClrUsed;
+    if (bmHdr->biBitCount == victorTrueColor)
         return 0;
-    return 1 << header->biBitCount;
+    return 1 << bmHdr->biBitCount;
 }
 
 // repfiles98 0x415834
-void __stdcall zeroimgdes(imgdes* image)
+void _export WINAPI zeroimgdes(imgdes* image)
 {
     memset(image, 0, sizeof(*image));
 }
 
 // repfiles98 0x415868: a global-memory DIB, never a DIB section.
-int __stdcall allocDIB(imgdes* image, int width, int height, int bitsPerPixel)
+int _export WINAPI allocDIB(imgdes* image, int iwidth, int ilength, int bppixel)
 {
-    return victorAllocateImage(image, width, height, bitsPerPixel, 0);
+    return victorAllocateImage(image, iwidth, ilength, bppixel, 0);
 }
 
 // repfiles98 0x415884
-void __stdcall copyimgdes(imgdes* source, imgdes* destination)
+void _export WINAPI copyimgdes(imgdes* srcimg, imgdes* desimg)
 {
-    memcpy(destination, source, sizeof(*destination));
+    memcpy(desimg, srcimg, sizeof(*desimg));
 }
 
 // repfiles98 0x415900
-void __stdcall imageareatorect(imgdes* image, RECT* rect)
+void _export WINAPI imageareatorect(imgdes* image, RECT* rect)
 {
     rect->left = image->stx;
     rect->top = image->sty;
@@ -548,7 +548,7 @@ void __stdcall imageareatorect(imgdes* image, RECT* rect)
 }
 
 // repfiles98 0x415924
-void __stdcall recttoimagearea(RECT* rect, imgdes* image)
+void _export WINAPI recttoimagearea(RECT* rect, imgdes* image)
 {
     image->stx = rect->left;
     image->sty = rect->top;
@@ -557,7 +557,7 @@ void __stdcall recttoimagearea(RECT* rect, imgdes* image)
 }
 
 // repfiles98 0x415948
-void __stdcall setimagearea(imgdes* image, unsigned int stx, unsigned int sty,
+void _export WINAPI setimagearea(imgdes* image, unsigned int stx, unsigned int sty,
                             unsigned int endx, unsigned int endy)
 {
     image->stx = stx;
@@ -567,22 +567,22 @@ void __stdcall setimagearea(imgdes* image, unsigned int stx, unsigned int sty,
 }
 
 // repfiles98 0x41596c: describes a packed DIB in an image descriptor.
-int __stdcall setupimgdes(BITMAPINFOHEADER* header, imgdes* image)
+int _export WINAPI setupimgdes(BITMAPINFOHEADER* dib, imgdes* image)
 {
     int colors;
     zeroimgdes(image);
-    image->bmh = header;
-    if (header->biBitCount == victorFourBitColor)
+    image->bmh = dib;
+    if (dib->biBitCount == victorFourBitColor)
         return victorUnsupportedBitDepth;
-    if (header->biCompression)
+    if (dib->biCompression)
         return -12;
-    colors = victorBitmapColors(header);
-    image->palette = (RGBQUAD*)(header + 1);
-    image->ibuff = (unsigned char*)(header + 1) + colors * sizeof(RGBQUAD);
+    colors = calc_DIBcolors_(dib);
+    image->palette = (RGBQUAD*)(dib + 1);
+    image->ibuff = (unsigned char*)(dib + 1) + colors * sizeof(RGBQUAD);
     image->colors = colors;
-    image->endx = header->biWidth - 1;
-    image->endy = header->biHeight - 1;
-    image->buffwidth = ((header->biBitCount * header->biWidth + 31) >> 3) & ~3;
+    image->endx = dib->biWidth - 1;
+    image->endy = dib->biHeight - 1;
+    image->buffwidth = ((dib->biBitCount * dib->biWidth + 31) >> 3) & ~3;
     return 0;
 }
 

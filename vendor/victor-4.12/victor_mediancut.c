@@ -24,22 +24,22 @@ typedef struct VictorColorBox {
     unsigned int m_last;
 } VictorColorBox;
 
-static void __stdcall victorAverageBoxes(const unsigned short* histogram,
-                                         const unsigned short* colors,
-                                         VictorColorBox* boxes, unsigned int count,
-                                         RGBQUAD* palette);
-static void __stdcall victorSortBox(VictorColorBox* box, unsigned short* colors);
-static void __stdcall victorHistogramImage(unsigned short* histogram, imgdes* image,
-                                           unsigned int rows, unsigned int columns);
-static void __stdcall victorHistogramRow(unsigned short* histogram,
-                                         const unsigned char* pixels, int count);
-static void __stdcall victorSortColors(unsigned short* colors, unsigned int count, int axis);
+static void victorAverageBoxes(const unsigned short* histogram,
+                               const unsigned short* colors,
+                               VictorColorBox* boxes, unsigned int count,
+                               RGBQUAD* palette);
+static void victorSortBox(VictorColorBox* box, unsigned short* colors);
+static void victorHistogramImage(unsigned short* histogram, imgdes* image,
+                                 unsigned int rows, unsigned int columns);
+static void victorHistogramRow(unsigned short* histogram,
+                               const unsigned char* pixels, int count);
+static void victorSortColors(unsigned short* colors, unsigned int count, int axis);
 
 // repfiles98 0x403360: builds a palette of up to `colors` entries for the
 // common area of both images; a short palette is padded with its first
 // entry.
-int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
-                                          unsigned int colors)
+int SelectPalette_(imgdes* srcimg, imgdes* desimg,
+                                unsigned int palcolors)
 {
     int status = 0;
     unsigned int rows, columns;
@@ -52,12 +52,12 @@ int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
     unsigned long total;
     unsigned int count;
     unsigned char* entry;
-    victorMinimumDimensions(source, destination, &rows, &columns);
+    set_rows_cols_(srcimg, desimg, &rows, &columns);
     histogram = (unsigned short*)(calloc(victorHistogramColors, sizeof(unsigned short)));
     if (!histogram)
         return -14;
-    victorHistogramImage(histogram, source, rows, columns);
-    boxes = (VictorColorBox*)(calloc(colors + 2, sizeof(VictorColorBox)));
+    victorHistogramImage(histogram, srcimg, rows, columns);
+    boxes = (VictorColorBox*)(calloc(palcolors + 2, sizeof(VictorColorBox)));
     if (!boxes) {
         status = -14;
         goto freeHistogram;
@@ -82,7 +82,7 @@ int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
     boxes[0].m_last = count - 1;
     boxes[0].m_pixels = total;
     boxCount = 1;
-    if (colors > 1) {
+    if (palcolors > 1) {
         VictorColorBox* next = &boxes[1];
         do {
             VictorColorBox* box;
@@ -117,23 +117,23 @@ int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
             added->m_pixels -= sum;
             box->m_last = split - 1;
             box->m_pixels = sum;
-        } while (boxCount < colors);
+        } while (boxCount < palcolors);
     }
-    victorAverageBoxes(histogram, list, boxes, boxCount, destination->palette);
+    victorAverageBoxes(histogram, list, boxes, boxCount, desimg->palette);
     free(list);
-    entry = (unsigned char*)destination->palette;
+    entry = (unsigned char*)desimg->palette;
     for (i = boxCount; i; --i) {
         entry[0] = (unsigned char)((entry[0] >> 2) | (entry[0] << 3));
         entry[1] = (unsigned char)((entry[1] >> 2) | (entry[1] << 3));
         entry[2] = (unsigned char)((entry[2] >> 2) | (entry[2] << 3));
         entry += sizeof(RGBQUAD);
     }
-    if (boxCount < colors) {
+    if (boxCount < palcolors) {
         RGBQUAD* pad = (RGBQUAD*)entry;
-        for (i = colors - boxCount, boxCount = colors; i; --i)
-            *pad++ = destination->palette[0];
+        for (i = palcolors - boxCount, boxCount = palcolors; i; --i)
+            *pad++ = desimg->palette[0];
     }
-    destination->colors = boxCount;
+    desimg->colors = boxCount;
 freeBoxes:
     free(boxes);
 freeHistogram:
@@ -143,10 +143,10 @@ freeHistogram:
 
 // repfiles98 0x4035e4: each box's pixel-weighted mean colour, in 5-bit
 // components.
-static void __stdcall victorAverageBoxes(const unsigned short* histogram,
-                                         const unsigned short* colors,
-                                         VictorColorBox* boxes, unsigned int count,
-                                         RGBQUAD* palette)
+static void victorAverageBoxes(const unsigned short* histogram,
+                               const unsigned short* colors,
+                               VictorColorBox* boxes, unsigned int count,
+                               RGBQUAD* palette)
 {
     while (count--) {
         const unsigned short* color = colors + boxes->m_first;
@@ -170,7 +170,7 @@ static void __stdcall victorAverageBoxes(const unsigned short* histogram,
 
 // repfiles98 0x4036d0: sorts a box's colours along its widest component
 // (0 blue, 1 green, 2 red).
-static void __stdcall victorSortBox(VictorColorBox* box, unsigned short* colors)
+static void victorSortBox(VictorColorBox* box, unsigned short* colors)
 {
     unsigned short* first = colors + box->m_first;
     unsigned int count = box->m_last - box->m_first + 1;
@@ -213,8 +213,8 @@ static void __stdcall victorSortBox(VictorColorBox* box, unsigned short* colors)
 }
 
 // repfiles98 0x4037ac: the histogram of an image area, bottom row first.
-static void __stdcall victorHistogramImage(unsigned short* histogram, imgdes* image,
-                                           unsigned int rows, unsigned int columns)
+static void victorHistogramImage(unsigned short* histogram, imgdes* image,
+                                 unsigned int rows, unsigned int columns)
 {
     const unsigned char* row = image->ibuff + image->stx * 3
         + image->buffwidth * (image->bmh->biHeight - image->sty - 1);
@@ -226,8 +226,8 @@ static void __stdcall victorHistogramImage(unsigned short* histogram, imgdes* im
 
 // repfiles98 0x4037fc (assembly): counts each BGR pixel's 5-5-5 colour,
 // saturating at 0xfffe.
-static void __stdcall victorHistogramRow(unsigned short* histogram,
-                                         const unsigned char* pixels, int count)
+static void victorHistogramRow(unsigned short* histogram,
+                               const unsigned char* pixels, int count)
 {
     while (--count >= 0) {
         unsigned int index = ((pixels[2] >> 3) << 10) | ((pixels[1] >> 3) << 5)
@@ -240,7 +240,7 @@ static void __stdcall victorHistogramRow(unsigned short* histogram,
 
 // repfiles98 0x403848: Shell sort (gaps 1, 4, 13, ...) on one 5-bit
 // component, largest first.
-static void __stdcall victorSortColors(unsigned short* colors, unsigned int count, int axis)
+static void victorSortColors(unsigned short* colors, unsigned int count, int axis)
 {
     int shift = 0;
     unsigned int gap;

@@ -12,35 +12,35 @@
 
 #include "victor.h"
 
-static int __stdcall victorCopyImageBits(imgdes* source, imgdes* destination);
-static void __stdcall victorCopyImagePalette(imgdes* source, imgdes* destination);
+static int victorCopyImageBits(imgdes* source, imgdes* destination);
+static void victorCopyImagePalette(imgdes* source, imgdes* destination);
 
 // repfiles98 0x403d44: the image area, then the palette.
-int __stdcall copyimage(imgdes* source, imgdes* destination)
+int _export WINAPI copyimage(imgdes* srcimg, imgdes* desimg)
 {
-    int status = victorCopyImageBits(source, destination);
+    int status = victorCopyImageBits(srcimg, desimg);
     if (!status)
-        victorCopyImagePalette(source, destination);
+        victorCopyImagePalette(srcimg, desimg);
     return status;
 }
 
 // repfiles98 0x403d6c: copies as many palette entries as the destination's
 // header describes, with the grey-scale flag, and uploads them to its DDB.
-static void __stdcall victorCopyImagePalette(imgdes* source, imgdes* destination)
+static void victorCopyImagePalette(imgdes* source, imgdes* destination)
 {
     if (source->palette && destination->palette
         && source->bmh->biBitCount <= victorIndexedColor
         && destination->bmh->biBitCount <= victorIndexedColor) {
-        int colors = victorBitmapColors(destination->bmh);
+        int colors = calc_DIBcolors_(destination->bmh);
         int count = source->colors;
         if (count >= colors)
             count = colors;
         memcpy(destination->palette, source->palette, count * sizeof(RGBQUAD));
         destination->colors = count;
-        destination->imgtype &= ~victorImageGrayscale;
-        destination->imgtype |= source->imgtype & victorImageGrayscale;
+        destination->imgtype &= ~IMGTYPE_GRAYSCALE;
+        destination->imgtype |= source->imgtype & IMGTYPE_GRAYSCALE;
         if (destination->hBitmap)
-            victorUploadPalette(destination);
+            updatebitmapcolortable(destination);
     }
 }
 
@@ -48,24 +48,24 @@ static void __stdcall victorCopyImagePalette(imgdes* source, imgdes* destination
 // run bottom-up when the destination lies below the source in its buffer,
 // so that an overlapping copy within one buffer reads each row before it is
 // overwritten; monochrome rows pass through a left-aligned scratch row.
-static int __stdcall victorCopyImageBits(imgdes* source, imgdes* destination)
+static int victorCopyImageBits(imgdes* source, imgdes* destination)
 {
     unsigned int rows, columns;
     int sourceStep, destinationStep;
     unsigned char* scratch;
-    int status = victorValidateBitmap(source);
+    int status = checkrange1_(source);
     unsigned int sourceRow;
     unsigned int destinationRow;
     unsigned char* from;
     unsigned char* to;
     if (status)
         return status;
-    status = victorValidateBitmap(destination);
+    status = checkrange1_(destination);
     if (status)
         return status;
     if (destination->bmh->biBitCount != source->bmh->biBitCount)
         return victorUnsupportedBitDepth;
-    victorMinimumDimensions(source, destination, &rows, &columns);
+    set_rows_cols_(source, destination, &rows, &columns);
     sourceRow = source->bmh->biHeight - source->sty - 1;
     destinationRow = destination->bmh->biHeight - destination->sty - 1;
     if (destinationRow < sourceRow) {
@@ -93,8 +93,8 @@ static int __stdcall victorCopyImageBits(imgdes* source, imgdes* destination)
         if (!scratch)
             return -14;
         while (rows--) {
-            victorExtractBits(scratch, from, source->stx, columns);
-            victorInsertBits(to, scratch, destination->stx, columns);
+            Align1bppBits_(scratch, from, source->stx, columns);
+            Store1bppBits_(to, scratch, destination->stx, columns);
             from += sourceStep;
             to += destinationStep;
         }
@@ -104,13 +104,13 @@ static int __stdcall victorCopyImageBits(imgdes* source, imgdes* destination)
 }
 
 // repfiles98 0x403fa0
-int __stdcall copyimagebits(imgdes* source, imgdes* destination)
+int _export WINAPI copyimagebits(imgdes* srcimg, imgdes* desimg)
 {
-    return victorCopyImageBits(source, destination);
+    return victorCopyImageBits(srcimg, desimg);
 }
 
 // repfiles98 0x403fb0
-void __stdcall copyimagepalette(imgdes* source, imgdes* destination)
+void _export WINAPI copyimagepalette(imgdes* srcimg, imgdes* desimg)
 {
-    victorCopyImagePalette(source, destination);
+    victorCopyImagePalette(srcimg, desimg);
 }

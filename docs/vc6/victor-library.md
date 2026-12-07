@@ -3,10 +3,13 @@
 The former PCX exclusion conflated missing vendor source with inability to
 reconstruct its identified functions. `imgdes`, the public PCX API and the
 Win32 ownership calls establish Victor Image Processing Library ownership.
-The reconstructed functions live in `vendor/victor-4.12/viccore.c` (C, see "Compiled as C" below), and the assembly
-kernels in `vendor/victor-4.12/victor_pcx_kernels.cpp`, with explicitly provisional grouping
-filenames and separate profiles. Original library source and object filenames
-remain unknown; the vendor directory is unchanged.
+The reconstructed library lives in `vendor/victor-4.12/`, one C file per
+retail object under the library's original module names (`viccore.c`,
+`flip.c`, `savepcx.c`, `onebit.c` and the rest; see "Members: original
+source modules" and "All members as C" below). The sections before
+"Primary Victor sources" are the history of the reconstruction: they name
+units and files as they were when each was written (`victor.cpp`,
+`victor_loadpcx`, `victor_bits`, ...).
 
 ## Compiler: Visual C++ 5.0 SP3 (confirmed)
 
@@ -20,7 +23,7 @@ Victor bytes as the game: a prebuilt library linked unchanged.
 Compiling the unchanged `vendor/victor-4.12/victor.cpp` with each available compiler and
 `/O2 /Ob2 /ML /Gd` gives 11 exact functions under VC6 SP3 (VC6 RTM is
 identical), 2 under VC4.0 and VC4.1, and 14 under VC5.0 SP3 (C1XX/C2
-11.00.7303). VC5 alone makes `freeimage` and `victorMinimumDimensions` exact:
+11.00.7303). VC5 alone makes `freeimage` and `set_rows_cols_` exact:
 it saves ESI at entry and compares through memory before one shared epilogue,
 the two residuals that no VC6 source or flag reproduced. Under VC5 `/O2`
 equals `/Ox`, `/G5` is flat, `/G6` and `/Oy-` are worse, and `/Ob2` improves
@@ -75,7 +78,7 @@ matches all three bodies, so these results do not determine the other original
 optimization switches. `/O2 /Os` and `/O1 /Oi` instead shorten the RLE body to
 79 bytes and change the ordinary allocation wrapper from 37 to 33 bytes.
 
-The three consecutive kernels now share `vendor/victor-4.12/victor_pcx_kernels.cpp` and the
+The three consecutive kernels now share `vendor/victor-4.12/savepcx.c` and the
 profile with global optimization disabled. This is a provisional semantic
 grouping, not a claim that the original library's object boundaries or source
 filename have been recovered. The ordinary C++ wrappers retain their `/O2`
@@ -296,7 +299,7 @@ search scripts were disposable and are not kept.
 ## Shared declarations and the editors' last register mismatch
 
 The pinned game and both Complete editors contain the same 132-byte
-`victorInsertBits`, after accounting for its two mask-table addresses. Its
+`Store1bppBits_`, after accounting for its two mask-table addresses. Its
 last operation loads the destination into BL, combines the inverse mask and
 saved bits in CL, then stores CL. The current-source game MAX was already
 100%, but later builds used DL for this operation; both editors therefore
@@ -315,7 +318,7 @@ the final mask expression and the shared NO_STRICT define were byte-flat.
 The TIFF member's own layout types stay in `savetif.c` for the same
 reason. `VictorTiffIfdImage`, and on 2026-12-04 `VictorTiffCompression`
 alone or with `VictorTiffCompressionOption` and `VictorTiffCodecOptions`,
-each return `victorInsertBits` to the DL form (100% to 99.54% in the game)
+each return `Store1bppBits_` to the DL form (100% to 99.54% in the game)
 when declared at the end of `victor.h`; no other section of the fourteen
 Victor objects changes. Only `savetif.c` reads the four types, and the
 cleanliness board's `.cpp`-local floors admit them there.
@@ -360,13 +363,14 @@ aligns a variable of eight bytes or more to 8, so the zero bytes behind an
 unaligned end (behind each 12-entry Huffman value list, the TIFF type sizes,
 the cleanup table) remain unclaimed padding. The `.bss` gaps between the
 locks (12 to 492 bytes) are the lock members' other statics; nothing linked
-reads them and they are not declared.
+reads them. Their extents are accounted for member by member in "The lock
+members' .bss" below.
 
 The cleanup table points at nine bodies: `vendor/victor-4.12/victor.cpp` claims
 `victorReleaseNothing`, a bare `ret` at 0x603b10, and each lock member
 claims its own `victorDestroyLock<n>`, eight 31-byte `if (m_initialized) {
 DeleteCriticalSection(&m_section); m_initialized = 0; }` cleanups at
-0x604620-0x604700, one per `VictorLock` in address order. With the bodies
+0x604620-0x604700, one per `VIC_CRITICAL_SECTION` in address order. With the bodies
 claimed the table's raw initializer comparison resolves every pointer.
 
 ## Library members
@@ -396,9 +400,9 @@ The order, by section:
 | --- | --- | --- | --- | --- |
 | `victor`: allocation, validation, cleanup table | 0x603590-0x603b10 | | 0x68d278 table | (commons at the end) |
 | `victor_flip` | 0x603b20 | | | |
-| `victor_loadpcx` | 0x603e00 | | 0x68d2a0 palette, scratch rows | |
-| `victor_pcxinfo` | 0x6042a0 | | | |
-| `victor_pcx_kernels` (pulled last in the candidate, see below) | 0x604510-0x604614 | | | |
+| `savepcx` | 0x603e00 | | 0x68d2a0 palette, scratch rows | |
+| `savepcx` | 0x6042a0 | | | |
+| `savepcx` (pulled last in the candidate, see below) | 0x604510-0x604614 | | | |
 | `wtavg` (lock 0) | 0x604620 | | | 0x6aad38 |
 | `cover` (lock 1) | 0x604640 | | | 0x6aad60 |
 | `colproc` (lock 2) | 0x604660 | | | 0x6aad98 |
@@ -407,7 +411,7 @@ The order, by section:
 | `savetif` (lock 5) | 0x6046c0 | 0x6440e8 | 0x68d360 CCITT codes, IFD image, 40 B, header, 232 B | 0x6ab0c0 |
 | `savetga` (lock 6) | 0x6046e0 | | 0x68d740 signature, pointer, "Victor Image" | 0x6ab100 |
 | `savebmp` (lock 7) | 0x604700 | | 0x68d768 8 B row factors (lane VR3) | 0x6ab140 |
-| `victor_bits` | 0x604720 | 0x644120 masks | low-bit masks | |
+| `onebit` | 0x604720 | 0x644120 masks | low-bit masks | |
 | `victor_palette` (pulled after the bits, through the colour-reduction member) | | 0x644130 colour tables | | |
 
 The PCX kernels are the one place the candidate's code order still
@@ -420,7 +424,7 @@ kernels inside a member the game pulls directly (the `pcxinfo` or `loadpcx`
 member), or dropped code ahead of the table in the allocation member naming
 them. The first needs per-function optimization: the kernels need `/O2
 /Og-` (see above), and under that profile `pcxinfo` falls to 22%,
-`victorReadPcxPalette` to 15% and `loadpcx` to 27% (measured 2026-12-03 with
+`loadpcxpalette` to 15% and `loadpcx` to 27% (measured 2026-12-03 with
 the five functions in one unit). Neither reading can be confirmed from
 retail's bytes. The register saves the kernels keep (EBX unused by the RLE
 decoder) are also what MASM's `PROC USES ebx esi edi` emits, so the kernels
@@ -471,11 +475,11 @@ writes them.
 | --- | --- | --- | --- | --- | --- |
 | `victor` | `allocimage`, `freeimage`, the allocation worker, palette upload, two validators, grey palette, minimum dimensions, `victorReleaseNothing`; the cleanup table | GlobalAlloc, GlobalLock, GlobalHandle, GlobalUnlock, GlobalFree, IsBadReadPtr | GetDesktopWindow, GetDC, ReleaseDC | DeleteObject, CreateCompatibleDC, SelectObject, DeleteDC (CreateDIBSection and SetDIBColorTable through the commons) | |
 | `victor_flip` | `flipimage` | | | | calloc, free |
-| `victor_loadpcx` | `loadpcx` | OpenFile, _llseek, _lread, _lclose | | | malloc, free |
-| `victor_pcxinfo` | `pcxinfo`, the palette reader | OpenFile, _llseek, _lread, _lclose | | | calloc, free |
-| `victor_pcx_kernels` | RLE decoder, plane unpacker, RGB-planes converter | | | | |
+| `savepcx` | `loadpcx` | OpenFile, _llseek, _lread, _lclose | | | malloc, free |
+| `savepcx` | `pcxinfo`, the palette reader | OpenFile, _llseek, _lread, _lclose | | | calloc, free |
+| `savepcx` | RLE decoder, plane unpacker, RGB-planes converter | | | | |
 | `wtavg`, `cover`, `colproc`, `prtimage`, `savejpg`, `savetif`, `savetga`, `savebmp` | lock cleanups 0..7 (and the print, JPEG, TIFF and TGA tables) | DeleteCriticalSection | | | |
-| `victor_bits` | bit insert and extract | | | | |
+| `onebit` | bit insert and extract | | | | |
 
 Correspondence with the library's own modules. Victor's public API is
 grouped by task, one entry point per file format and operation:
@@ -489,7 +493,7 @@ Dreamcast's stubs give (`pcxinfo`, `allocimage`, `loadpcx`, `freeimage`,
 all PCX or buffer calls. Read against that API, our members stand for:
 the buffer-management module (`victor`: allocation, release, validation,
 palette, the cleanup table of every locked module); the geometry module
-holding `flipimage` (`victor_flip`, with the bit helpers `victor_bits` it
+holding `flipimage` (`victor_flip`, with the bit helpers `onebit` it
 calls); the PCX reader and the PCX info call as two members (the member
 boundaries above); the PCX assembly kernels; and eight modules that keep
 nothing but a lock, three of them with the JPEG, TIFF and TGA tables.
@@ -603,10 +607,10 @@ JPEG member. They are not JPEG's or `loadpcx`'s data.
 | --- | --- |
 | `victor` | `allocimage` 0x415848, worker 0x4155b8, `freeimage` 0x41589c, `updatebitmapcolortable` 0x415db8 (upload), `checkrange_` 0x415e38, `checkrange1_` 0x415f30, `CreateDefaultPalette_` 0x4157b0, minimum dimensions 0x415f50 |
 | `victor_flip` | `flipimage` 0x404a30 |
-| `victor_bits` | `Store1bppBits_` 0x4060a4 (insert), `Align1bppBits_` 0x40612c (extract) |
-| `victor_loadpcx` | `loadpcx` 0x40f1d0 |
-| `victor_pcxinfo` | `pcxinfo` 0x40f774, `loadpcxpalette` 0x40f360 (the palette reader) |
-| colour tables (in `victor_bits`) | shared by `colordither`, `convert8bitto1bit` and the reduction helpers 0x401d64, 0x402090 |
+| `onebit` | `Store1bppBits_` 0x4060a4 (insert), `Align1bppBits_` 0x40612c (extract) |
+| `savepcx` | `loadpcx` 0x40f1d0 |
+| `savepcx` | `pcxinfo` 0x40f774, `loadpcxpalette` 0x40f360 (the palette reader) |
+| colour tables (in `onebit`) | shared by `colordither`, `convert8bitto1bit` and the reduction helpers 0x401d64, 0x402090 |
 
 `savepcx` (0x40f998, with helpers 0x40fa9c, 0x40facc and 0x40fc34) opens
 its file with OpenFile and writes with `_lwrite`.
@@ -658,7 +662,7 @@ recorded beside it. Its bytes are not compared (`victor_savepcx` is
   `pcxinfo` member, see below): `savepcx` (0x40f998), the header
   writer (0x40fc34), the row writer (0x40facc), the palette packer
   (0x40fa9c) and the two RLE encoding kernels (assembly in the DLL, 0x40fd20
-  and 0x40fd90). Declaring `savepcx` in `pcx.h` turns `victorInsertBits`
+  and 0x40fd90). Declaring `savepcx` in `pcx.h` turns `Store1bppBits_`
   back into the DL form (100% to 99.54%), the header sensitivity described
   above. Its declaration therefore stays out of the headers the Victor
   members include.
@@ -692,7 +696,7 @@ changes (lane IM2 saw the same).
   bits workers, `copyimagebits`, `copyimagepalette`.
 - `resize` (0x407630..0x407d98): `resize`, the overlap test, the
   scale map (the print member calls it) and the three row resamplers.
-- `victor_bits` gains the bit-range clear 0x40624c (the monochrome
+- `onebit` gains the bit-range clear 0x40624c (the monochrome
   resampler's).
 
 Relinks after the print cascade and the re-mapping: game `rich` 43 to 24,
@@ -732,11 +736,11 @@ with a retail body:
   `wtaverage`, the one holding these two functions. The colour-reduction
   member names the tables and the two functions, so LINK pulls this member
   after the bits member, which is retail's `.rdata` order. This replaces
-  the inferred placement of the tables in `victor_bits`.
+  the inferred placement of the tables in `onebit`.
 
 `colproc` (lock 2) gains the colour-matching module (0x402248..
 0x403018: `matchcolorimage`, `matchcolorimageex`, the row matcher, the
-octree and sorted-palette searches and their builders). `victor_bits`
+octree and sorted-palette searches and their builders). `onebit`
 gains the set-bit-range helper 0x406198, which reads the bits member's
 low-bit masks (repfiles98 keeps the masks with the bits module's data).
 0x416198, behind `rainbowpalette`, is `wtaverage`'s row kernel (it reads
@@ -763,10 +767,10 @@ member that defines it. As a member of its own, `savepcx` made Rich 0/0
 `_lwrite`, `code-order` 222 to 214). Inside the `pcxinfo` member or the
 `loadpcx` member the count matches again (69), with the same `imports`
 (171) and `code-order` (214) either way, and `pcxinfo` and
-`victorReadPcxPalette` stay exact. The writer therefore shares a linked
+`loadpcxpalette` stay exact. The writer therefore shares a linked
 member; it stands in the `pcxinfo` member, its neighbour in every period
 DLL. Its declaration stays in `bitmap8.cpp` (declaring it in `pcx.h`
-changes `victorInsertBits`).
+changes `Store1bppBits_`).
 
 The editors have no `Bitmap8Bit`, but they link the same `pcxinfo` member,
 which now carries the writer's `_lwrite`: Rich 1/0 moves to retail -1 in
@@ -837,7 +841,7 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   repfiles98's 0x41e274, eight bytes behind the lock that are the
   member's only .data: { 0, 2, 0, 0, 2, 1, 0, 0 }, the read buffer's extra
   rows per pixel layout. They are retail's eight bytes at 0x68d768, so
-  they move from `victor_bits` (an inferred placement) to the BMP member
+  they move from `onebit` (an inferred placement) to the BMP member
   as `g_victorBmpRowFactors`; the layout is unchanged (the BMP member's
   .data falls between the TGA member's and the bits member's masks).
   The cleanup stays exact. Relinks: game `rich` 8, `imports` 161,
@@ -849,9 +853,9 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   driver 0x414e80 and, through it, its palette helper 0x415258. In
   repfiles98 those two stand directly ahead of `usetable`, `victowinpal`
   and `wintovicpal` (0x4152d4..), so they go into the linked
-  `victor_palconv` member as `victorCombineImages` (declared in
+  `victor_palconv` member as `twoimagefcts_` (declared in
   `victor.h`): Rich 0/0 stays 69/80/80. The driver reaches the colour
-  cascade members already linked (`victorExpandPalette`,
+  cascade members already linked (`ConvertPalToRGB_`,
   `convertrgbtopalex`, `convertpaltorgb`, `allocDIB`, the bit helpers).
   No imports change (game 1/0 264, h3maped 526, h3ccmped 503); game
   `rich` 8, `imports` 161, `data` 18, `code-order` 228; h3maped `rich`
@@ -1010,7 +1014,7 @@ needs if its default convention is stdcall.
 - In the 4.11 and 4.25 DLLs, the allocation worker returns with `ret 0x14`
   and the PCX kernels with `ret 0xc`/`ret 0x10`. Unmarked functions are
   therefore stdcall there (`/Gz`).
-- In retail, the worker, `set_rows_cols_` (our `victorMinimumDimensions`)
+- In retail, the worker, `set_rows_cols_` (our `set_rows_cols_`)
   and the kernels are cdecl, while every `WINAPI` helper is stdcall.
   Retail's library was built `/Gd`.
 - The DOS library declared the same helpers `_pascal`. The Win32 header
@@ -1020,10 +1024,10 @@ Consequence: helpers copied from repfiles98's `/Gz` bytes as `__stdcall`
 are probably `__cdecl` in retail's library. This applies to the Local
 routines and to file-static helpers:
 
-- `victorBitmapColors` = `calc_DIBcolors_`
-- `victorCombineImages` = `twoimagefcts_`, together with its row callback
-- `victorExpandPalette` = `ConvertPalToRGB_(UCHAR *buff, unsigned pels2conv, RGBQUAD *palette)`
-- `victorBuildOptimizedPalette` = `SelectPalette_(imgdes *srcimg, imgdes *desimg, int palcolors)`
+- `calc_DIBcolors_` = `calc_DIBcolors_`
+- `twoimagefcts_` = `twoimagefcts_`, together with its row callback
+- `ConvertPalToRGB_` = `ConvertPalToRGB_(UCHAR *buff, unsigned pels2conv, RGBQUAD *palette)`
+- `SelectPalette_` = `SelectPalette_(imgdes *srcimg, imgdes *desimg, int palcolors)`
 - the colour-reduction, scale-map and print row helpers
 
 These functions have no retail bodies, so the change moves no compared
@@ -1033,18 +1037,18 @@ bytes.
 
 | ours | original |
 | --- | --- |
-| `victorValidateImage` | `checkrange_` |
-| `victorValidateBitmap` | `checkrange1_` |
-| `victorInitializeGrayscalePalette` | `CreateDefaultPalette_` |
-| `victorInsertBits` | `Store1bppBits_(UCHAR *des, UCHAR *sbuff, int stx, int bits2mov)` |
-| `victorExtractBits` | `Align1bppBits_(UCHAR *dbuff, UCHAR *src, int stx, int bits2mov)` |
-| `victorUploadPalette` | `updatebitmapcolortable` |
-| `victorMinimumDimensions` | `set_rows_cols_(imgdes *srcimg, imgdes *desimg, unsigned *rows, unsigned *cols)` |
-| `victorBitmapColors` | `calc_DIBcolors_(BITMAPINFOHEADER *bmHdr)` |
-| `victorCombineImages` | `twoimagefcts_(srcimg, oprimg, desimg, void (*twofct)(UCHAR*,UCHAR*,UCHAR*,int), BOOL allowOneBitFctn)` |
-| `victorFilterPaletteImage` | `processPaletteColorImage` |
-| `victorReadPcxPalette` | `loadpcxpalette(const char *fname, RGBQUAD *paltab)` |
-| `VictorLock` | `VIC_CRITICAL_SECTION { CRITICAL_SECTION cs; BOOL initialized; }` |
+| `checkrange_` | `checkrange_` |
+| `checkrange1_` | `checkrange1_` |
+| `CreateDefaultPalette_` | `CreateDefaultPalette_` |
+| `Store1bppBits_` | `Store1bppBits_(UCHAR *des, UCHAR *sbuff, int stx, int bits2mov)` |
+| `Align1bppBits_` | `Align1bppBits_(UCHAR *dbuff, UCHAR *src, int stx, int bits2mov)` |
+| `updatebitmapcolortable` | `updatebitmapcolortable` |
+| `set_rows_cols_` | `set_rows_cols_(imgdes *srcimg, imgdes *desimg, unsigned *rows, unsigned *cols)` |
+| `calc_DIBcolors_` | `calc_DIBcolors_(BITMAPINFOHEADER *bmHdr)` |
+| `twoimagefcts_` | `twoimagefcts_(srcimg, oprimg, desimg, void (*twofct)(UCHAR*,UCHAR*,UCHAR*,int), BOOL allowOneBitFctn)` |
+| `processPaletteColorImage` | `processPaletteColorImage` |
+| `loadpcxpalette` | `loadpcxpalette(const char *fname, RGBQUAD *paltab)` |
+| `VIC_CRITICAL_SECTION` | `VIC_CRITICAL_SECTION { CRITICAL_SECTION cs; BOOL initialized; }` |
 
 Modules enter a `VIC_CRITICAL_SECTION` through the `ENTER_CRITICAL_SECTION`
 and `LEAVE_CRITICAL_SECTION` macros, which initialize the section lazily.
@@ -1070,8 +1074,8 @@ fall in the same groups as in DOS:
 | --- | --- | --- |
 | `victor` | `viccore.c` | DOS 1993: freeimage, the alloc family, CHECKRANGE_, CHECKRANGE1_, CREATEDEFAULTPALETTE_, SET_ROWS_COLS_, zeroimgdes, copyimgdes, imageareatorect, recttoimagearea, setimagearea, Victorversion. The 4.11 DLL keeps the same group in one run; the 5.4 package ships `VICCORE.C`. |
 | `victor_flip` | `flip.c` | DOS module `flip.c` |
-| `victor_bits` | `onebit.c` | DOS: `STORE1BPPBITS_`, `ALIGN1BPPBITS_` |
-| `victor_loadpcx`, `victor_pcxinfo`, `victor_pcx_kernels`, savepcx | `savepcx.c`, one object | DOS: `pcxinfo savepcx loadpcx loadpcxpalette`, with the kernels in `writepcx.asm` (`unpackpcx_ conv4to8_ packpcx_`). In both 4.11 and 4.25 the four PCX entry points are one contiguous object, and the kernels sit between `pcxinfo` and `savepcx`: RGB planes, a nibble helper, four planes, RLE. The 4.11 addresses are 0x40f568..0x40f698. |
+| `onebit` | `onebit.c` | DOS: `STORE1BPPBITS_`, `ALIGN1BPPBITS_` |
+| `savepcx`, `savepcx`, `savepcx`, savepcx | `savepcx.c`, one object | DOS: `pcxinfo savepcx loadpcx loadpcxpalette`, with the kernels in `writepcx.asm` (`unpackpcx_ conv4to8_ packpcx_`). In both 4.11 and 4.25 the four PCX entry points are one contiguous object, and the kernels sit between `pcxinfo` and `savepcx`: RGB planes, a nibble helper, four planes, RLE. The 4.11 addresses are 0x40f568..0x40f698. |
 | `wtavg`, `cover` | `wtavg.c`, `cover.c` | DOS |
 | `colproc` | `colproc.c` (DOS: matchcolorimage, hsv2rgb, rgb2hsv) | the DLL keeps matchcolorimage then hsv2rgb/rgb2hsv |
 | `prtimage`, `savejpg`, `savetif`, `savetga`, `savebmp` | `prtimage.c` (DOS also has `prtcore.c`), `savejpg.c`, `savetif.c`, `savetga.c`, `savebmp.c` (GIF: `savegif.c`) | DOS |
@@ -1115,7 +1119,6 @@ GetTempPathA. The demo 4.11 build lacked IsBadHugeReadPtr.
 
 The 4.11-era `VICDEFS.H` matches the 4.11 exports exactly, so it is the
 closest header to retail's.
-||||||| parent of f69873971 (Victor: viccore.c compiled as C, its three globals COMMON)
 
 ## Compiled as C (lane CB3, 2026-12-07)
 
@@ -1125,7 +1128,7 @@ declarations in `extern "C"` for the C++ members and the game's callers,
 as the original `VICDEFS.H` does, and take `typedef struct` types, so every
 Victor function and datum now has a C name (`_allocimage@16`,
 `_victorAllocateImage`, `_g_victorDibMode`). The C89 body needs its
-declarations at block starts; `checkrange_` (our `victorValidateImage`)
+declarations at block starts; `checkrange_` (our `checkrange_`)
 keeps `status = 0` ahead of its two locals' assignments, as retail's
 code orders them. Every Victor function's code is byte-identical in all
 three images to the C++ build's.
@@ -1150,26 +1153,217 @@ them `___pioinfo` now takes the same 32-byte slot after the `collate` id
 guard as in retail, so the full 0x80 excess (from contributions ahead of
 the commons) shows instead of 0x60.
 
-### The other members as C (2026-12-07, continued)
+## All members as C (lane FV, 2026-12-07)
 
-- `flip.c` (the DOS library's FLIP.C, unit `flip`): `flipimage` compiles
-  to the same bytes as C, with its locals at block starts.
-- `victor_bits.cpp` (original `onebit.c`) stays C++ for now: as C, VC5's C1
-  gives `Store1bppBits_` (our `victorInsertBits`) a different final
-  merge, `mov dl,[edi]; not cl; and dl,cl` where retail (and C1XX) has
-  `mov bl,[edi]; not cl; and cl,bl` (the same source; operand order,
-  `&=`/`|=` and the locals' types do not move it). `Align1bppBits_` is
-  identical.
-- The single PCX object `savepcx.c` (loadpcx, pcxinfo, loadpcxpalette,
-  savepcx and the three kernels as static inline-assembly functions) was
-  tried and not adopted: under the members' `/Ob2` C2 inlines the static
-  kernels into `loadpcx`; under `/O2` alone (`/Ob1`) they stay out of line
-  and come out after their user in retail's order (RLE, four planes, RGB),
-  and with `#pragma optimize("g", off)` around them all three are retail's
-  bytes (the RLE decoder's EBX save included). `pcxinfo` and
-  `loadpcxpalette` are identical as C. `loadpcx` alone, as C, swaps two
-  reloads after `free` (`mov ebp,[esp+38h]` ahead of `mov ebx,[esp+100h]`,
-  retail the reverse), whether or not the rest of the module shares its
-  TU. The merge waits for a C `loadpcx` that keeps retail's order and for
-  the module's profile (no `/Ob2`, or another reason the kernels stay out
-  of line).
+Every member is now C under its original module name, compiled by VC5's C1
+with the library's one profile (`/O2 /Ob2 /ML /Gd`):
+
+| unit and file | was | retained in retail |
+| --- | --- | --- |
+| `viccore.c` | `victor.cpp` | allocation, validation, palette helpers, cleanup table |
+| `flip.c` | `victor_flip.cpp` | `flipimage` |
+| `savepcx.c` | `victor_loadpcx.cpp`, `victor_pcxinfo.cpp`, `victor_pcx_kernels.cpp` | `loadpcx`, `pcxinfo`, `loadpcxpalette`, three kernels |
+| `onebit.c` | `victor_bits.cpp` | `Store1bppBits_`, `Align1bppBits_` |
+| `wtavg.c`, `cover.c`, `colproc.c`, `prtimage.c`, `savejpg.c`, `savetif.c`, `savetga.c`, `savebmp.c` | `victor_wtaverage`, `victor_cover`, `victor_colormatch`, `victor_print`, `victor_jpeg`, `victor_tiff`, `victor_tga`, `victor_bmp` | one lock cleanup each |
+| `copy.c`, `resize.c`, `rgbtopal.c` | `victor_copyimage`, `victor_resize`, `victor_convert` | nothing |
+| `victor_mediancut.c`, `victor_colorreduce.c`, `victor_palconv.c`, `victor_palette.c` | the same names, `.cpp` | nothing (module names unknown; `victor_palette` keeps the colour tables) |
+
+C89 form: locals at the start of their block, C casts, `typedef struct`
+types, `(void)` parameter lists. With `/Ob0` nearly every function has the
+C++ build's bytes (the rest differ by register choice); under `/Ob2` C1
+expands a few more static helpers than C1XX did. None of those functions
+has a retail body.
+
+### Names and calling conventions
+
+The header-proven names of "Original names (header-proven)" are in the
+source: `checkrange_`, `checkrange1_`, `CreateDefaultPalette_`,
+`Store1bppBits_`, `Align1bppBits_`, `updatebitmapcolortable`,
+`set_rows_cols_`, `calc_DIBcolors_`, `twoimagefcts_`,
+`processPaletteColorImage` (variadic, `_cdecl`), `ConvertPalToRGB_`,
+`SelectPalette_`, `loadpcxpalette`, `table_mod_` (the table worker
+`usetable` calls, VICDEFS.H's local routine with that signature) and
+`VIC_CRITICAL_SECTION` with `ENTER_CRITICAL_SECTION` and
+`LEAVE_CRITICAL_SECTION`. `IMGTYPE_GRAYSCALE` is the header's define.
+Every function VICDEFS.H declares takes the header's parameter names (61
+API functions and the local routines) and is written `_export WINAPI` as
+the header writes it (`pcx.h` defines `_export` away, as VICDEFS.H does for
+Win32).
+
+Helpers copied from the `/Gz` DLLs without a retail body are cdecl now
+(194 of them were `__stdcall`), as retail's `/Gd` library compiles an
+unmarked function. Four stay `__stdcall` because they are called through
+a `WINAPI` pointer: the three JPEG memory-file routines (they stand in for
+`_lclose`, `_llseek` and `_lread`) and the table row worker passed to
+`processPaletteColorImage` as its `ipfct`.
+
+### The declaration count: `Store1bppBits_` and `loadpcx`
+
+CB3's two blockers are one effect, and neither is a source shape. VC5's C2
+has VC6's period-64 handle effect ([handle-period.md](handle-period.md)):
+the register allocator's tie-breaks depend on the IL handles, modulo 64, of
+the data symbols a function addresses, so on the number of declarations
+ahead of them in the TU. Measured by putting k prototypes behind
+`#include "victor.h"`:
+
+- `Store1bppBits_` (it addresses the two mask tables) has retail's final
+  merge (`mov bl,[edi]; not cl; and cl,bl`) for 26 of 64 residues and the
+  other (`mov dl,[edi]; not cl; and dl,cl`) for the rest. C or C++, operand
+  order, `&=`/`|=` and local types do not move it; a function compiled ahead
+  of it does, by its handles.
+- `loadpcx` (the default palette and the scratch-row table) reloads the
+  file handle and the image after `free` in retail's order
+  (`mov ebp,[esp+38h]` then `mov ebx,[esp+100h]`) for 33 of 64 residues.
+  The C++ unit at origin had the other order (CUR 99.97 under a banked MAX
+  100, counted through its equivalence row), so the C form CB3 measured
+  against it and rejected was the retail one.
+
+What sets the count is the header. `victor.h` carried declarations that
+belong to one module each: the PCX file header and decode modes
+(`savepcx.c`) and the TIFF directory records (`savetif.c`). VICDEFS.H has
+none of them. With those in their modules both functions are byte-exact,
+as is every other retained function, with no declaration added for the
+purpose. The count remains state: one more declaration in `pcx.h` or
+`victor.h` can flip either function (which is why `savepcx` is declared in
+src/Game/bitmap8.cpp and not in `pcx.h`). The original header is larger
+than ours (168 functions against our 33 of them, and seven more structs),
+so the original count cannot be reproduced declaration by declaration.
+
+### One PCX object
+
+`savepcx.c` holds the DOS file's functions in the DOS file's order:
+`loadpcx`, `savepcx` (with its helpers), `pcxinfo`, `loadpcxpalette`, then
+the kernels where SAVEPCX.C keeps the C versions of its WRITEPCX.ASM
+routines. Retail's order (loadpcx, pcxinfo, the palette reader, the RLE
+decoder, the four-plane unpacker, the RGB converter) is that order with
+the writer dropped. VC5 emits functions in source order with one
+exception, measured: a file-static function defined ahead of its first
+caller is emitted behind that caller. So the kernels stand behind the
+palette reader in the source too, in retail's order. (The 4.11 and 4.25
+DLLs have loadpcx, loadpcxpalette, pcxinfo, then the RGB, nibble,
+four-plane and RLE kernels: their source order differs from retail's in
+both pairs.)
+
+The kernels are file-static inline-assembly functions between two inferred
+pragma pairs:
+
+- `#pragma optimize("g", off)`: with global optimization VC5 drops the RLE
+  decoder's unused EBX save (81 bytes for retail's 83).
+- `#pragma auto_inline(off)`: under the library's `/Ob2` VC5 expands all
+  three into `loadpcx` (static or external, prototyped or K&R, defined
+  ahead or behind; `optimize("", off)` does not stop it), and retail calls
+  them.
+
+Neither pragma is proven text. A unit profile without `/Ob2` gives the
+same six functions, but `viccore.c` needs `/Ob2`
+(`CreateDefaultPalette_` contains `updatebitmapcolortable`), and the
+library has one profile here.
+
+The merge takes two members out of the link (21 units to 19).
+
+### What the 4.11 DLL says about helpers (leads, not done)
+
+Call sequences of the full 4.11 DLL against retail's retained functions
+agree call for call once VC5's `/Ob2` expansions are counted:
+
+- `freeimage` ends with a call to `zeroimgdes`; retail has the eleven
+  dwords cleared in line.
+- `CreateDefaultPalette_` calls a colour-count helper (4.11 0x4156c8,
+  `calc_DIBcolors_` by its role) and `updatebitmapcolortable`; retail has
+  both in line.
+- `loadpcx` calls two file-static helpers between OpenFile and `_lclose`
+  (4.11 0x40f40c ahead of the seek, and the row reader 0x40f1ac, the DOS
+  `ReadPcxData`); retail has one body. The DLLs also keep a nibble helper
+  among the kernels.
+- TIFF: the three tag defaults are three 12-byte directory entries (4.11
+  0x41aa98, contiguous) that VC5 aligns to 8, not 16-byte rows; the write
+  defaults are two objects (three dwords and five).
+
+Restoring those helpers as functions that VC5 expands is open.
+
+## The lock members' .bss (lane FB, 2026-12-07)
+
+Retail keeps the eight locks 0x28, 0x38, 0x48, 0x208, 0xd8, 0x40 and 0x40
+bytes apart in all three images (game 0x6aad38..0x6ab140, h3ccmped
+0x4cde60..0x4ce268), and the image's commons begin right behind lock 7.
+The candidate's lock members were 0x78 bytes longer in total, which put
+every common of h3ccmped (MFC's and the CRT's included) 0x80 above
+retail's. The `.bss` of two period DLLs, read through their relocations
+(scratch tools, not kept), says what each module keeps where. Both DLLs
+come from an older compiler, which keeps the commons at the start of
+`.bss`, each object's uninitialized statics behind them in link
+(alphabetical) order, and initialized data in `.data`, zeros included:
+
+| module | 4.11 `.bss` (1996-08) | 4.25 `.bss` (1998-03) | initialized (`.data`) |
+| --- | --- | --- | --- |
+| commons | 0x41c000..0x41c024: DIB mode, SetDIBColorTable, CreateDIBSection, Windows version, platform, instance (allocation module); the TIFF predictor; the JPEG bit accumulator and count | 0x41f000..0x41f028, one more in the allocation module | |
+| colour matching | 24 (six pointers) | 52 | lock 0x41e108 |
+| `cover` | 8 | 8 | lock 0x41e12c |
+| print | 36 (24-byte area, three values) | 36 | lock 0x41e184 |
+| BMP | 28 | 32 | lock 0x41e258 |
+| JPEG | 476 | 476 | lock 0x41e678, JFIF pointer, the four memory files (48), EOI; 4.25 adds the four memory outputs (80) behind the files |
+| TGA | 28 | 28 | lock 0x41e70c |
+| TIFF | 132 | 128 | lock 0x41ea30; the LZW unlock flag in the codecs' object |
+| allocation (`viccore`) | 4 (the GDI32 handle, 0x41c63c) | 4 | attach count 0x41ed00 |
+| `wtaverage` | 8 | 8 | lock 0x41f080 |
+
+VC5 emits an initializer of all zeros into `.bss`, behind the object's
+uninitialized statics and in definition order (docs/vc6/data-layout.md
+rule 5; measured on `victor_cover`: `= { 0 }` moves the lock from the
+front to the end). Read that way, retail's spacing is the DLLs' modules
+one by one, each member starting 8-aligned:
+
+| member | `.bss` | lock at | retail (h3ccmped; game) |
+| --- | --- | --- | --- |
+| `viccore` | handle, attach count | | 0x4cde50; 0x6aad24 |
+| `victor_wtaverage` | 8, lock | +0x08 | 0x4cde58; 0x6aad30 |
+| `victor_cover` | 8, lock | +0x08 | 0x4cde80; 0x6aad58 |
+| `victor_colormatch` | 24, lock | +0x18 | 0x4cdea8; 0x6aad80 |
+| `victor_print` | 36 and 4 of alignment, lock | +0x28 | 0x4cdee0; 0x6aadb8 |
+| `victor_jpeg` | 476 and 12 of alignment, lock, the memory files (48) | +0x1e8 | 0x4cdf28; 0x6aae00 |
+| `victor_tiff` | 130 and 6 of alignment, lock, the LZW flag | +0x88 | 0x4ce160; 0x6ab038 |
+| `victor_tga` | 28, lock | +0x20 | 0x4ce208; 0x6ab0e0 |
+| `victor_bmp` | 28, lock | +0x20 | 0x4ce248; 0x6ab120 |
+
+The game's Victor `.bss` begins at 0x6aad24, the allocation member's
+handle, and ends with lock 7 at 0x6ab15c; both images agree on every row.
+What follows for the sources:
+
+- The locks are initialized definitions (`= { 0 }`), as are the JPEG
+  memory files and the LZW unlock flag.
+- The allocation module's Windows version, platform and instance are
+  tentative definitions like the DIB mode and the two GDI entry points:
+  commons, which `/OPT:REF` drops together with the initializer that
+  alone reads them (h3ccmped's link holds three Victor commons before and
+  after).
+- The JPEG bit accumulator and count and the TIFF predictor are commons
+  too. `victor_jpeg.cpp` and `victor_tiff.cpp` are still C++, which has no
+  tentative definitions, so the three stand as `__declspec(selectany)`
+  zeros, COMDATs that `/OPT:REF` drops the same way. That is a stand-in
+  to remove when the two members are compiled as C.
+- Retail's library has no memory outputs: the 80-byte table of 4.25 (and
+  of repfiles98's `savejpgtobuffer`) has no room between locks 4 and 5,
+  whose 188 bytes are the memory files and the TIFF state. Its JPEG writer
+  is the 4.11 one (`savejpg` 0x40d4f0 opens, writes with `_lwrite` and
+  closes itself; no `savejpgtobuffer`). So retail's library is older than
+  repfiles98's 4.12 in this module, or a build without the buffer writer;
+  the full 4.11 DLL fits the editors' dropped imports as well.
+- The alignment inside the JPEG and TIFF members depends on VC5's walk,
+  that is on the statics' names, and no original name is known. The JPEG
+  member's names give retail's 488 bytes as they are. The TIFF member's
+  gave 140, with four bytes ahead of the strips' block;
+  `g_victorTiffPageIndex` (for `g_victorTiffPage`) is a name chosen to fit
+  and marked so.
+
+h3ccmped, full builds before and after: `bss-size` 128 to 0,
+`section-sizes` 240 to 112, `bss-misplaced` 113 (none of it Victor's),
+`imports` 0, `data` 0, `rich` 1, `code-order` 114 to 112. Every common
+from the second on stands at retail's address (all were 0x80 above). The
+lock members have retail's sizes and lock offsets and stand a uniform 8
+bytes above retail's, like the MFC and CRT objects ahead of them, until
+artifact, CampaignEditorText and GameResource order their statics as
+retail does (docs/vc6/data-layout.md); the first common's alignment
+absorbs those 8 bytes. The 17 retained functions stay exact in the
+three images (the editors' lock cleanups read CUR 97.86 until their
+placement tables are regenerated, since VC5's static-symbol suffixes
+moved).

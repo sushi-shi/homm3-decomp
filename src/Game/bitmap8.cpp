@@ -15,8 +15,10 @@
 // included, its PCX bodies emptied for Linux; the bodies below follow
 // Dreamcast. exportPCXFile calls Victor's allocimage, savepcx and freeimage,
 // importPCXFile pcxinfo, allocimage, loadpcx, flipimage and freeimage.
-// savepcx is declared here: declaring it in pcx.h changes VC5's code for
-// victorInsertBits (docs/vc6/victor-library.md).
+// savepcx is declared here, with the C linkage of Victor's savepcx.c:
+// pcx.h is also the head of the library's own header, and one more
+// declaration there moves the handle numbering VC5's Store1bppBits_ and
+// loadpcx depend on (docs/vc6/victor-library.md, "The declaration count").
 #include <string>
 
 #include <string.h>
@@ -25,7 +27,7 @@
 
 #include "pcx.h"
 
-int __stdcall savepcx(const char* filename, imgdes* image);
+extern "C" int __stdcall savepcx(const char* fname, imgdes* srcimg);
 
 DC_ADDRESS(0x0533f0, 0x58)
 DC_LOC(32, 3)

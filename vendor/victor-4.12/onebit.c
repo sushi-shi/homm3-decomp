@@ -24,47 +24,48 @@ DATA(0x00644128) const unsigned char g_victorTrailingBits[8] =
 // It advances its destination and source parameters directly, like the
 // paired extractor.
 VA(0x00604720, 0x84)  // anchor-caller flipimage + paired bit-mask tables
-void __stdcall victorInsertBits(unsigned char* destination,
-                                const unsigned char* source, int offset, int count)
+void _export WINAPI Store1bppBits_(unsigned char* des,
+                                const unsigned char* sbuff, int stx, int bits2mov)
 {
-    int shift = offset & 7;
-    unsigned char mask = g_victorTrailingBits[(shift + count - 1) & 7];
-    unsigned char saved = destination[(shift + count - 1) / 8] & mask;
-    *destination &= g_victorLeadingBits[shift];
-    while (count > 0) {
-        unsigned char bits = *source >> shift;
-        count += shift - 8;
-        *destination |= bits;
-        if (count <= 0)
+    int shift = stx & 7;
+    unsigned char mask = g_victorTrailingBits[(shift + bits2mov - 1) & 7];
+    unsigned char saved = des[(shift + bits2mov - 1) / 8] & mask;
+    *des &= g_victorLeadingBits[shift];
+    while (bits2mov > 0) {
+        unsigned char bits = *sbuff >> shift;
+        bits2mov += shift - 8;
+        *des |= bits;
+        if (bits2mov <= 0)
             break;
-        *++destination = *source << (8 - shift);
-        count -= shift;
-        ++source;
+        *++des = *sbuff << (8 - shift);
+        bits2mov -= shift;
+        ++sbuff;
     }
-    *destination = (*destination & ~mask) | saved;
+    *des = (*des & ~mask) | saved;
 }
 
-// Complete-only bit-range extraction, paired with victorInsertBits by
+// Complete-only bit-range extraction, paired with Store1bppBits_ by
 // flipimage. It left-aligns the source range and clears the trailing bits,
 // advancing the destination parameter itself.
 VA(0x006047b0, 0x73)  // anchor-caller flipimage + trailing bit-mask table
-void __stdcall victorExtractBits(unsigned char* destination,
-                                 const unsigned char* source, int offset, int count)
+void _export WINAPI Align1bppBits_(unsigned char* dbuff,
+                                 const unsigned char* src, int stx, int bits2mov)
 {
-    offset &= 7;
-    unsigned char mask = g_victorTrailingBits[(count - 1) & 7];
-    while (count > 0) {
-        *destination = *source << offset;
-        count += offset - 8;
-        if (count <= 0)
+    unsigned char mask;
+    stx &= 7;
+    mask = g_victorTrailingBits[(bits2mov - 1) & 7];
+    while (bits2mov > 0) {
+        *dbuff = *src << stx;
+        bits2mov += stx - 8;
+        if (bits2mov <= 0)
             break;
-        *destination |= *++source >> (8 - offset);
-        count -= offset;
-        if (count <= 0)
+        *dbuff |= *++src >> (8 - stx);
+        bits2mov -= stx;
+        if (bits2mov <= 0)
             break;
-        ++destination;
+        ++dbuff;
     }
-    *destination &= ~mask;
+    *dbuff &= ~mask;
 }
 
 extern unsigned char g_victorLowBitMasks[9];
@@ -72,20 +73,23 @@ extern unsigned char g_victorLowBitMasks[9];
 // No retail body (nothing in the period DLLs calls it directly; /OPT:REF
 // drops it). repfiles98 0x406198: sets `count` bits from `offset`, clipped
 // to a row of `limit` bits. The name is ours.
-void __stdcall victorSetBits(int offset, unsigned char* row, int count, int limit)
+void victorSetBits(int offset, unsigned char* row, int count, int limit)
 {
+    unsigned char* destination;
+    int first;
+    int bytes;
     if (offset + count > limit)
         count = limit - offset;
-    unsigned char* destination = row + offset / 8;
+    destination = row + offset / 8;
     offset &= 7;
-    int first = 8 - offset;
+    first = 8 - offset;
     if (first > count)
         first = count;
     *destination |= g_victorLowBitMasks[first] << (8 - offset - first);
     count -= first;
     if (first + offset == 8)
         ++destination;
-    int bytes = count / 8;
+    bytes = count / 8;
     if (bytes) {
         memset(destination, 0xff, bytes);
         destination += bytes;
@@ -99,7 +103,7 @@ void __stdcall victorSetBits(int offset, unsigned char* row, int count, int limi
 // calls it; /OPT:REF drops it). repfiles98 0x40624c: clears an inclusive
 // bit range, keeping the bits outside it, the insertion's loop with zero
 // for the source. The name is ours.
-void __stdcall victorClearBits(unsigned char* destination, int offset, int count)
+void victorClearBits(unsigned char* destination, int offset, int count)
 {
     int shift = offset & 7;
     unsigned char mask = g_victorTrailingBits[(shift + count - 1) & 7];

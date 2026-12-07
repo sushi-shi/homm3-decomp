@@ -67,8 +67,8 @@ typedef struct VictorJpegComponent {
 } VictorJpegComponent;
 
 typedef struct VictorJpegFrame VictorJpegFrame;
-typedef void (__stdcall* VictorJpegPixels)(imgdes* image, unsigned char* pixels,
-                                           unsigned int columns, unsigned int rows);
+typedef void (*VictorJpegPixels)(imgdes* image, unsigned char* pixels,
+                                 unsigned int columns, unsigned int rows);
 
 // The MCU layout: component planes of one MCU, each block's place in its
 // plane and its 8x8 pixels, the block's component (one-based), the
@@ -199,8 +199,8 @@ DATA(0x0068d354) unsigned char g_victorJpegEndOfImage[2] = { 0xff, 0xd9 };
 // The module's lock and its cleanup, entry 4 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
 // Retail places the lock in this member's .bss, behind the uninitialized
-// statics (an explicit zero, see VictorLock in victor.h).
-DATA(0x006aafe8) static VictorLock g_victorLock4 = { 0 };
+// statics (an explicit zero, see VIC_CRITICAL_SECTION in victor.h).
+DATA(0x006aafe8) static VIC_CRITICAL_SECTION g_victorLock4 = { 0 };
 
 // The module's state, shared by one call at a time under the lock. The
 // tables' component arrays are indexed by the selectors the header gives.
@@ -239,90 +239,86 @@ int g_victorJpegBitCount;
 // into .bss behind the lock.
 static VictorJpegMemoryFile g_victorJpegMemoryFiles[4] = { 0 };
 
-static int __stdcall victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image);
-static void __stdcall victorJpegFreeTables(void);
-static int __stdcall victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
-                                           unsigned int columns, unsigned int rows);
-static int __stdcall victorJpegCheckFrame(imgdes* image, VictorJpegData* data);
-static int __stdcall victorJpegStartScan(VictorJpegData* data);
-static int __stdcall victorJpegReadHuffmanTables(void);
-static int __stdcall victorJpegReadQuantTables(void);
-static void __stdcall victorJpegClearTables(void);
+static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image);
+static void victorJpegFreeTables(void);
+static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
+                                 unsigned int columns, unsigned int rows);
+static int victorJpegCheckFrame(imgdes* image, VictorJpegData* data);
+static int victorJpegStartScan(VictorJpegData* data);
+static int victorJpegReadHuffmanTables(void);
+static int victorJpegReadQuantTables(void);
+static void victorJpegClearTables(void);
 static unsigned int __stdcall victorJpegReadMemory(int file, void* buffer, unsigned int count);
 static long __stdcall victorJpegSeekMemory(int file, long offset, int origin);
 static int __stdcall victorJpegCloseMemory(int file);
-static int __stdcall victorJpegOpenMemory(unsigned char* buffer, int mode);
-static int __stdcall victorJpegReadHeader(const char* filename, unsigned char* buffer,
-                                          VictorJpegData* data);
-static void __stdcall victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* tables);
-static void __stdcall victorJpegExpandBlocks(void);
-static void __stdcall victorJpegInverseDct(unsigned char* pixels, short* coefficients);
-static void __stdcall victorJpegDequantize(short* quant, short* coefficients);
-static void __stdcall victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* component);
-static void __stdcall victorJpegRestart(VictorJpegData* data);
-static void __stdcall victorJpegStoreRgb(imgdes* image, unsigned char* pixels,
-                                         unsigned int columns, unsigned int rows);
-static void __stdcall victorJpegStoreGray(imgdes* image, unsigned char* pixels,
-                                          unsigned int columns, unsigned int rows);
-static unsigned int __stdcall victorJpegGetBits(int count);
-static void __stdcall victorJpegFillBuffer(void);
-static void __stdcall victorJpegReadQuantTable(VictorJpegTable* table, short* quant);
-static void __stdcall victorJpegReadHuffmanTable(VictorJpegTable* table, VictorJpegHuffman* huffman);
-static void __stdcall victorJpegBuildHuffman(const unsigned char* bits, const unsigned char* values,
-                                             int count, VictorJpegHuffman* huffman, int decoder);
-static int __stdcall victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height);
-static int __stdcall victorJpegWriteHeaders(int height, int width);
-static int __stdcall victorJpegSetupComponents(int components);
-static int __stdcall victorJpegBuildEncoderTables(void);
-static int __stdcall victorJpegScaleQuantTables(int quality);
-static void __stdcall victorJpegPutBits(unsigned long code, int size);
-static void __stdcall victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* component);
-static void __stdcall victorJpegQuantize(short* quant, short* coefficients);
-static void __stdcall victorJpegForwardDct(short* coefficients, unsigned char* pixels);
-static void __stdcall victorJpegReduceBlocks(void);
-static void __stdcall victorJpegRgbToYcc(void);
-static void __stdcall victorJpegPadEdges(unsigned int columns, unsigned int rows);
-static void __stdcall victorJpegFetchRgb(imgdes* image, unsigned char* pixels,
-                                         unsigned int columns, unsigned int rows);
-static void __stdcall victorJpegFetchGray(imgdes* image, unsigned char* pixels,
-                                          unsigned int columns, unsigned int rows);
-static void __stdcall victorJpegFetchPalette(imgdes* image, unsigned char* pixels,
-                                             unsigned int columns, unsigned int rows);
-static int __stdcall victorJpegBuildColorTables(void);
-static void __stdcall victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
-                                                const unsigned char* base, int scale);
-static void __stdcall victorJpegNoteQuantTables(unsigned char* marker, long offset);
-static void __stdcall victorJpegNoteHuffmanTables(unsigned char* marker, long offset);
-static void __stdcall victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out);
-static int __stdcall victorJpegSetupFrame(unsigned int components);
-static int __stdcall victorJpegDecodeHuffman(VictorJpegHuffman* huffman);
-static unsigned int __stdcall victorJpegReadableLength(const void* pointer, unsigned int size);
+static int victorJpegOpenMemory(unsigned char* buffer, int mode);
+static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
+                                VictorJpegData* data);
+static void victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* tables);
+static void victorJpegExpandBlocks(void);
+static void victorJpegInverseDct(unsigned char* pixels, short* coefficients);
+static void victorJpegDequantize(short* quant, short* coefficients);
+static void victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* component);
+static void victorJpegRestart(VictorJpegData* data);
+static void victorJpegStoreRgb(imgdes* image, unsigned char* pixels,
+                               unsigned int columns, unsigned int rows);
+static void victorJpegStoreGray(imgdes* image, unsigned char* pixels,
+                                unsigned int columns, unsigned int rows);
+static unsigned int victorJpegGetBits(int count);
+static void victorJpegFillBuffer(void);
+static void victorJpegReadQuantTable(VictorJpegTable* table, short* quant);
+static void victorJpegReadHuffmanTable(VictorJpegTable* table, VictorJpegHuffman* huffman);
+static void victorJpegBuildHuffman(const unsigned char* bits, const unsigned char* values,
+                                   int count, VictorJpegHuffman* huffman, int decoder);
+static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height);
+static int victorJpegWriteHeaders(int height, int width);
+static int victorJpegSetupComponents(int components);
+static int victorJpegBuildEncoderTables(void);
+static int victorJpegScaleQuantTables(int quality);
+static void victorJpegPutBits(unsigned long code, int size);
+static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* component);
+static void victorJpegQuantize(short* quant, short* coefficients);
+static void victorJpegForwardDct(short* coefficients, unsigned char* pixels);
+static void victorJpegReduceBlocks(void);
+static void victorJpegRgbToYcc(void);
+static void victorJpegPadEdges(unsigned int columns, unsigned int rows);
+static void victorJpegFetchRgb(imgdes* image, unsigned char* pixels,
+                               unsigned int columns, unsigned int rows);
+static void victorJpegFetchGray(imgdes* image, unsigned char* pixels,
+                                unsigned int columns, unsigned int rows);
+static void victorJpegFetchPalette(imgdes* image, unsigned char* pixels,
+                                   unsigned int columns, unsigned int rows);
+static int victorJpegBuildColorTables(void);
+static void victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
+                                      const unsigned char* base, int scale);
+static void victorJpegNoteQuantTables(unsigned char* marker, long offset);
+static void victorJpegNoteHuffmanTables(unsigned char* marker, long offset);
+static void victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out);
+static int victorJpegSetupFrame(unsigned int components);
+static int victorJpegDecodeHuffman(VictorJpegHuffman* huffman);
+static unsigned int victorJpegReadableLength(const void* pointer, unsigned int size);
 
 #define victorJpegBigEndian16(p) \
     (unsigned int)(((p)[0] << 8) | (p)[1])
 
 // repfiles98 0x40b9e0 (exported)
-int __stdcall loadjpg(const char* filename, imgdes* image)
+int _export WINAPI loadjpg(const char* fname, imgdes* desimg)
 {
-    return victorJpegLoad(filename, 0, image);
+    return victorJpegLoad(fname, 0, desimg);
 }
 
 // repfiles98 0x40b9f4: reads the header, opens the file again (or the
 // buffer), reads the tables and decodes the scan into the image area.
-static int __stdcall victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image)
+static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image)
 {
     VictorJpegData data;
     OFSTRUCT file;
     unsigned int rows;
     unsigned int columns;
-    int status = victorValidateImage(image);
+    int status = checkrange_(image);
     if (status)
         return status;
-    if (!g_victorLock4.m_initialized) {
-        InitializeCriticalSection(&g_victorLock4.m_section);
-        g_victorLock4.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock4.m_section);
+    ENTER_CRITICAL_SECTION(g_victorLock4);
     status = victorJpegReadHeader(filename, buffer, &data);
     if (!status) {
         if (!filename) {
@@ -366,22 +362,22 @@ static int __stdcall victorJpegLoad(const char* filename, unsigned char* buffer,
             victorJpegFreeTables();
             g_victorJpegClose(g_victorJpegFile);
             if (g_victorJpegColorMode == 2 && !status)
-                victorInitializeGrayscalePalette(image);
+                CreateDefaultPalette_(image);
         }
     }
-    LeaveCriticalSection(&g_victorLock4.m_section);
+    LEAVE_CRITICAL_SECTION(g_victorLock4);
     return status;
 }
 
 // repfiles98 0x40bbac (exported)
-int __stdcall loadjpgfrombuffer(unsigned char* buffer, imgdes* image)
+int _export WINAPI loadjpgfrombuffer(unsigned char* buff, imgdes* desimg)
 {
-    return victorJpegLoad(0, buffer, image);
+    return victorJpegLoad(0, buff, desimg);
 }
 
 // repfiles98 0x40bbc0: each table group is one allocation, held by its
 // first entry.
-static void __stdcall victorJpegFreeTables(void)
+static void victorJpegFreeTables(void)
 {
     if (g_victorJpegQuantTables[0].m_table)
         free(g_victorJpegQuantTables[0].m_table);
@@ -395,8 +391,8 @@ static void __stdcall victorJpegFreeTables(void)
 
 // repfiles98 0x40bc20: decodes the scan MCU by MCU into the bottom-up DIB,
 // clipped to the image area.
-static int __stdcall victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
-                                           unsigned int columns, unsigned int rows)
+static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
+                                 unsigned int columns, unsigned int rows)
 {
     int status = 0;
     unsigned int bytesPerPixel = image->bmh->biBitCount >> 3;
@@ -456,7 +452,7 @@ static int __stdcall victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
 // repfiles98 0x40be60: accepts baseline and extended sequential frames of
 // one or three 8-bit components whose tables are all defined, read into
 // an image of the matching depth.
-static int __stdcall victorJpegCheckFrame(imgdes* image, VictorJpegData* data)
+static int victorJpegCheckFrame(imgdes* image, VictorJpegData* data)
 {
     unsigned short i;
     if (data->m_type != 0 && data->m_type != 1) {
@@ -500,7 +496,7 @@ static int __stdcall victorJpegCheckFrame(imgdes* image, VictorJpegData* data)
 
 // repfiles98 0x40bfd8: links each component to its tables and lays out
 // the MCU.
-static int __stdcall victorJpegStartScan(VictorJpegData* data)
+static int victorJpegStartScan(VictorJpegData* data)
 {
     unsigned int i;
     int status;
@@ -522,7 +518,7 @@ static int __stdcall victorJpegStartScan(VictorJpegData* data)
 }
 
 // repfiles98 0x40c070: builds the defined DC and AC tables in one block.
-static int __stdcall victorJpegReadHuffmanTables(void)
+static int victorJpegReadHuffmanTables(void)
 {
     int acTables = 0;
     int dcTables = 0;
@@ -563,7 +559,7 @@ static int __stdcall victorJpegReadHuffmanTables(void)
 
 // repfiles98 0x40c11c: reads the leading defined quantization tables into
 // one block.
-static int __stdcall victorJpegReadQuantTables(void)
+static int victorJpegReadQuantTables(void)
 {
     int tables = 0;
     VictorJpegTable* table;
@@ -590,7 +586,7 @@ static int __stdcall victorJpegReadQuantTables(void)
 }
 
 // repfiles98 0x40c180
-static void __stdcall victorJpegClearTables(void)
+static void victorJpegClearTables(void)
 {
     g_victorJpegQuantTables[0].m_table = 0;
     g_victorJpegDcTables[0].m_table = 0;
@@ -644,7 +640,7 @@ static int __stdcall victorJpegCloseMemory(int file)
 
 // repfiles98 0x40c280: a memory file over the caller's buffer (read mode
 // only).
-static int __stdcall victorJpegOpenMemory(unsigned char* buffer, int mode)
+static int victorJpegOpenMemory(unsigned char* buffer, int mode)
 {
     int i;
     if (mode)
@@ -663,8 +659,8 @@ static int __stdcall victorJpegOpenMemory(unsigned char* buffer, int mode)
 // repfiles98 0x40c2d4: reads the markers up to the scan: the frame, the
 // table definitions (noted by offset, read later), the restart interval
 // and the JFIF APP0 identifier. Sets the scan's data offset.
-static int __stdcall victorJpegReadHeader(const char* filename, unsigned char* buffer,
-                                          VictorJpegData* data)
+static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
+                                VictorJpegData* data)
 {
     OFSTRUCT file;
     int status = -43;
@@ -835,7 +831,7 @@ static int __stdcall victorJpegReadHeader(const char* filename, unsigned char* b
 
 // repfiles98 0x40c9c4: converts the MCU's planes from YCbCr to RGB in
 // place (planes 0, 1, 2 become red, green, blue).
-static void __stdcall victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* tables)
+static void victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* tables)
 {
     unsigned char* luminance;
     unsigned char* blue;
@@ -865,7 +861,7 @@ static void __stdcall victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColor
 
 // repfiles98 0x40cac8: copies each block's pixels into its plane,
 // replicated by the component's subsampling.
-static void __stdcall victorJpegExpandBlocks(void)
+static void victorJpegExpandBlocks(void)
 {
     int last = 0xff;
     int width = g_victorJpegFrame.m_mcuWidth;
@@ -914,7 +910,7 @@ static void __stdcall victorJpegExpandBlocks(void)
 
 // repfiles98 0x40cbfc: the 8x8 inverse DCT (two passes over 13-bit
 // fractions), then level shift and clamp.
-static void __stdcall victorJpegInverseDct(unsigned char* pixels, short* coefficients)
+static void victorJpegInverseDct(unsigned char* pixels, short* coefficients)
 {
     short work[64];
     short* source = coefficients;
@@ -968,7 +964,7 @@ static void __stdcall victorJpegInverseDct(unsigned char* pixels, short* coeffic
 }
 
 // repfiles98 0x40ceac: dequantizes the block and undoes the zigzag order.
-static void __stdcall victorJpegDequantize(short* quant, short* coefficients)
+static void victorJpegDequantize(short* quant, short* coefficients)
 {
     short natural[64];
     unsigned int i;
@@ -982,7 +978,7 @@ static void __stdcall victorJpegDequantize(short* quant, short* coefficients)
 
 // repfiles98 0x40cf0c: Huffman-decodes one block (DC difference, then
 // run-length AC terms).
-static void __stdcall victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* component)
+static void victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* component)
 {
     int value;
     int size;
@@ -1030,7 +1026,7 @@ static void __stdcall victorJpegDecodeBlock(short* coefficients, VictorJpegCompo
 
 // repfiles98 0x40d060: skips to the next restart marker and resets the
 // predictors.
-static void __stdcall victorJpegRestart(VictorJpegData* data)
+static void victorJpegRestart(VictorJpegData* data)
 {
     unsigned int marker;
     int i;
@@ -1048,8 +1044,8 @@ static void __stdcall victorJpegRestart(VictorJpegData* data)
 }
 
 // repfiles98 0x40d0b8: stores the MCU's RGB planes as BGR pixels.
-static void __stdcall victorJpegStoreRgb(imgdes* image, unsigned char* pixels,
-                                         unsigned int columns, unsigned int rows)
+static void victorJpegStoreRgb(imgdes* image, unsigned char* pixels,
+                               unsigned int columns, unsigned int rows)
 {
     unsigned int stride = image->buffwidth;
     int width = g_victorJpegFrame.m_mcuWidth;
@@ -1073,8 +1069,8 @@ static void __stdcall victorJpegStoreRgb(imgdes* image, unsigned char* pixels,
 }
 
 // repfiles98 0x40d134
-static void __stdcall victorJpegStoreGray(imgdes* image, unsigned char* pixels,
-                                          unsigned int columns, unsigned int rows)
+static void victorJpegStoreGray(imgdes* image, unsigned char* pixels,
+                                unsigned int columns, unsigned int rows)
 {
     unsigned char* source = g_victorJpegFrame.m_planes[0];
     while (rows--) {
@@ -1086,7 +1082,7 @@ static void __stdcall victorJpegStoreGray(imgdes* image, unsigned char* pixels,
 
 // repfiles98 0x40d184: the next bits of the entropy-coded data, skipping
 // stuffed zero bytes.
-static unsigned int __stdcall victorJpegGetBits(int count)
+static unsigned int victorJpegGetBits(int count)
 {
     do {
         unsigned short value;
@@ -1105,7 +1101,7 @@ static unsigned int __stdcall victorJpegGetBits(int count)
 
 // repfiles98 0x40d214: refills the buffer from the current position,
 // keeping 32 bytes in reserve; raises on a read error or at the end.
-static void __stdcall victorJpegFillBuffer(void)
+static void victorJpegFillBuffer(void)
 {
     g_victorJpegSeek(g_victorJpegFile, g_victorJpegPosition - g_victorJpegBytesRead, 1);
     g_victorJpegBytesRead = g_victorJpegRead(g_victorJpegFile, g_victorJpegBuffer, 0x10000);
@@ -1126,7 +1122,7 @@ static void __stdcall victorJpegFillBuffer(void)
 }
 
 // repfiles98 0x40d2bc: reads one quantization table at its noted offset.
-static void __stdcall victorJpegReadQuantTable(VictorJpegTable* table, short* quant)
+static void victorJpegReadQuantTable(VictorJpegTable* table, short* quant)
 {
     unsigned char values[128];
     unsigned char* bytes;
@@ -1150,7 +1146,7 @@ static void __stdcall victorJpegReadQuantTable(VictorJpegTable* table, short* qu
 }
 
 // repfiles98 0x40d344: reads one Huffman table at its noted offset.
-static void __stdcall victorJpegReadHuffmanTable(VictorJpegTable* table, VictorJpegHuffman* huffman)
+static void victorJpegReadHuffmanTable(VictorJpegTable* table, VictorJpegHuffman* huffman)
 {
     unsigned char values[0x140];
     table->m_table = huffman;
@@ -1162,8 +1158,8 @@ static void __stdcall victorJpegReadHuffmanTable(VictorJpegTable* table, VictorJ
 
 // repfiles98 0x40d3a4: JPEG's code generation (ITU T.81 Annex C), plus the
 // decoder's bounds (Annex F.2.2.3) when asked.
-static void __stdcall victorJpegBuildHuffman(const unsigned char* bits, const unsigned char* values,
-                                             int count, VictorJpegHuffman* huffman, int decoder)
+static void victorJpegBuildHuffman(const unsigned char* bits, const unsigned char* values,
+                                   int count, VictorJpegHuffman* huffman, int decoder)
 {
     unsigned char sizes[260];
     unsigned short codes[260];
@@ -1226,19 +1222,15 @@ static void __stdcall victorJpegBuildHuffman(const unsigned char* bits, const un
 // this member's lock and the TIFF member's lock retail's .bss holds 188
 // bytes, the memory files' 48 and the TIFF state's 136, so the writer is
 // the 4.11 form, which calls _lwrite and _lclose itself.
-int __stdcall savejpg(const char* filename, imgdes* image, int quality)
+int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
 {
     OFSTRUCT file;
     int components;
-    int status = victorValidateImage(image);
+    int status = checkrange_(srcimg);
     if (status)
         return status;
-    if (!g_victorLock4.m_initialized) {
-        InitializeCriticalSection(&g_victorLock4.m_section);
-        g_victorLock4.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock4.m_section);
-    g_victorJpegFile = OpenFile(filename, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
+    ENTER_CRITICAL_SECTION(g_victorLock4);
+    g_victorJpegFile = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
     if (g_victorJpegFile < 0) {
         status = -10;
     } else {
@@ -1246,8 +1238,8 @@ int __stdcall savejpg(const char* filename, imgdes* image, int quality)
         int height;
         components = 3;
         g_victorJpegColorMode = 0;
-        if (image->bmh->biBitCount == 8) {
-            if (image->imgtype & 1) {
+        if (srcimg->bmh->biBitCount == 8) {
+            if (srcimg->imgtype & 1) {
                 components = 1;
                 g_victorJpegColorMode = 2;
             } else {
@@ -1255,9 +1247,9 @@ int __stdcall savejpg(const char* filename, imgdes* image, int quality)
             }
         }
         victorJpegClearTables();
-        width = image->endx - image->stx + 1;
-        height = image->endy - image->sty + 1;
-        status = victorJpegScaleQuantTables(quality);
+        width = srcimg->endx - srcimg->stx + 1;
+        height = srcimg->endy - srcimg->sty + 1;
+        status = victorJpegScaleQuantTables(cmp);
         if (!status) {
             status = victorJpegBuildEncoderTables();
             if (!status) {
@@ -1265,7 +1257,7 @@ int __stdcall savejpg(const char* filename, imgdes* image, int quality)
                 if (!status) {
                     status = victorJpegWriteHeaders(height, width);
                     if (!status) {
-                        status = victorJpegEncodeImage(image, width, height);
+                        status = victorJpegEncodeImage(srcimg, width, height);
                         if (!status
                             && _lwrite(g_victorJpegFile,
                                        (const char*)g_victorJpegEndOfImage, 2) != 2)
@@ -1277,15 +1269,15 @@ int __stdcall savejpg(const char* filename, imgdes* image, int quality)
         victorJpegFreeTables();
         _lclose(g_victorJpegFile);
         if (status)
-            OpenFile(filename, &file, OF_DELETE);
+            OpenFile(fname, &file, OF_DELETE);
     }
-    LeaveCriticalSection(&g_victorLock4.m_section);
+    LEAVE_CRITICAL_SECTION(g_victorLock4);
     return status;
 }
 
 // repfiles98 0x40d7ec: encodes the bottom-up DIB area MCU by MCU, padding
 // the partial MCUs at the right and bottom edges.
-static int __stdcall victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height)
+static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height)
 {
     int status = 0;
     unsigned int bytesPerPixel = image->bmh->biBitCount >> 3;
@@ -1343,7 +1335,7 @@ static int __stdcall victorJpegEncodeImage(imgdes* image, unsigned int width, un
 // repfiles98 0x40da3c: SOI, the JFIF APP0, the quantization tables, the
 // frame, the standard Huffman tables (ITU T.81 Annex K.3) and the scan
 // header, written in one block.
-static int __stdcall victorJpegWriteHeaders(int height, int width)
+static int victorJpegWriteHeaders(int height, int width)
 {
     int status = 0;
     unsigned char* header = (unsigned char*)(calloc(0x2fd, 1));
@@ -1462,7 +1454,7 @@ static int __stdcall victorJpegWriteHeaders(int height, int width)
 
 // repfiles98 0x40dd78: the encoder's components: the first takes 2x2
 // sampling and tables 0 when there are three; the others take tables 1.
-static int __stdcall victorJpegSetupComponents(int components)
+static int victorJpegSetupComponents(int components)
 {
     unsigned short selector = 0;
     VictorJpegComponent* component;
@@ -1496,7 +1488,7 @@ static int __stdcall victorJpegSetupComponents(int components)
 
 // repfiles98 0x40de20: builds the four standard Huffman tables for
 // encoding.
-static int __stdcall victorJpegBuildEncoderTables(void)
+static int victorJpegBuildEncoderTables(void)
 {
     VictorJpegHuffman* huffman;
     g_victorJpegBitBuffer = 0;
@@ -1522,7 +1514,7 @@ static int __stdcall victorJpegBuildEncoderTables(void)
 
 // repfiles98 0x40ded8: the quality (1..100) as the IJG percentage scale of
 // the standard tables.
-static int __stdcall victorJpegScaleQuantTables(int quality)
+static int victorJpegScaleQuantTables(int quality)
 {
     int scale;
     short* quant;
@@ -1546,7 +1538,7 @@ static int __stdcall victorJpegScaleQuantTables(int quality)
 
 // repfiles98 0x40e070: appends bits to the entropy-coded data, stuffing a
 // zero after each 0xff and flushing the buffer when nearly full.
-static void __stdcall victorJpegPutBits(unsigned long code, int size)
+static void victorJpegPutBits(unsigned long code, int size)
 {
     unsigned long bits;
     int count;
@@ -1584,7 +1576,7 @@ static void __stdcall victorJpegPutBits(unsigned long code, int size)
 
 // repfiles98 0x40e148: Huffman-encodes one block: the DC difference, then
 // the AC terms as runs of zeros, ZRL and EOB.
-static void __stdcall victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* component)
+static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* component)
 {
     VictorJpegHuffman* dc = component->m_dc;
     VictorJpegHuffman* ac = component->m_ac;
@@ -1645,7 +1637,7 @@ static void __stdcall victorJpegEncodeBlock(short* coefficients, VictorJpegCompo
 
 // repfiles98 0x40e268: quantizes the block, rounding to nearest, into
 // zigzag order.
-static void __stdcall victorJpegQuantize(short* quant, short* coefficients)
+static void victorJpegQuantize(short* quant, short* coefficients)
 {
     short ordered[64];
     unsigned int i;
@@ -1661,7 +1653,7 @@ static void __stdcall victorJpegQuantize(short* quant, short* coefficients)
 
 // repfiles98 0x40e2cc: level shift, then the 8x8 forward DCT (two passes
 // over 13-bit fractions).
-static void __stdcall victorJpegForwardDct(short* coefficients, unsigned char* pixels)
+static void victorJpegForwardDct(short* coefficients, unsigned char* pixels)
 {
     short work[64];
     int i;
@@ -1723,7 +1715,7 @@ static void __stdcall victorJpegForwardDct(short* coefficients, unsigned char* p
 
 // repfiles98 0x40e580: copies each block's pixels out of its plane,
 // averaged down by the component's subsampling.
-static void __stdcall victorJpegReduceBlocks(void)
+static void victorJpegReduceBlocks(void)
 {
     int last = 0xff;
     unsigned int reduceX;
@@ -1782,7 +1774,7 @@ static void __stdcall victorJpegReduceBlocks(void)
 
 // repfiles98 0x40e710: converts the MCU's RGB planes to YCbCr in place
 // (14-bit fractions of ITU-R BT.601).
-static void __stdcall victorJpegRgbToYcc(void)
+static void victorJpegRgbToYcc(void)
 {
     unsigned char* red;
     unsigned char* green;
@@ -1811,7 +1803,7 @@ static void __stdcall victorJpegRgbToYcc(void)
 
 // repfiles98 0x40e854: fills a partial MCU's planes by repeating the last
 // column and the last row.
-static void __stdcall victorJpegPadEdges(unsigned int columns, unsigned int rows)
+static void victorJpegPadEdges(unsigned int columns, unsigned int rows)
 {
     unsigned int plane;
     for (plane = 0; plane < g_victorJpegFrame.m_components; ++plane) {
@@ -1840,8 +1832,8 @@ static void __stdcall victorJpegPadEdges(unsigned int columns, unsigned int rows
 }
 
 // repfiles98 0x40e968: BGR pixels into the RGB planes.
-static void __stdcall victorJpegFetchRgb(imgdes* image, unsigned char* pixels,
-                                         unsigned int columns, unsigned int rows)
+static void victorJpegFetchRgb(imgdes* image, unsigned char* pixels,
+                               unsigned int columns, unsigned int rows)
 {
     unsigned char* red = g_victorJpegFrame.m_planes[0];
     unsigned char* green = g_victorJpegFrame.m_planes[1];
@@ -1862,8 +1854,8 @@ static void __stdcall victorJpegFetchRgb(imgdes* image, unsigned char* pixels,
 }
 
 // repfiles98 0x40e9e0
-static void __stdcall victorJpegFetchGray(imgdes* image, unsigned char* pixels,
-                                          unsigned int columns, unsigned int rows)
+static void victorJpegFetchGray(imgdes* image, unsigned char* pixels,
+                                unsigned int columns, unsigned int rows)
 {
     unsigned char* plane = g_victorJpegFrame.m_planes[0];
     while (rows--) {
@@ -1874,8 +1866,8 @@ static void __stdcall victorJpegFetchGray(imgdes* image, unsigned char* pixels,
 }
 
 // repfiles98 0x40ea30: palette indices into the RGB planes.
-static void __stdcall victorJpegFetchPalette(imgdes* image, unsigned char* pixels,
-                                             unsigned int columns, unsigned int rows)
+static void victorJpegFetchPalette(imgdes* image, unsigned char* pixels,
+                                   unsigned int columns, unsigned int rows)
 {
     unsigned char* red = g_victorJpegFrame.m_planes[0];
     unsigned char* green = g_victorJpegFrame.m_planes[1];
@@ -1898,7 +1890,7 @@ static void __stdcall victorJpegFetchPalette(imgdes* image, unsigned char* pixel
 
 // repfiles98 0x40eacc: the YCbCr to RGB terms for every chroma value
 // (ITU-R BT.601 factors in 14-bit fractions of the doubled, centred value).
-static int __stdcall victorJpegBuildColorTables(void)
+static int victorJpegBuildColorTables(void)
 {
     unsigned char* tables = (unsigned char*)(calloc(0xc00, 1));
     int i;
@@ -1920,8 +1912,8 @@ static int __stdcall victorJpegBuildColorTables(void)
 
 // repfiles98 0x40ebc4: one standard table scaled by percent and clamped;
 // a value over 255 makes the table 16-bit.
-static void __stdcall victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
-                                                const unsigned char* base, int scale)
+static void victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
+                                      const unsigned char* base, int scale)
 {
     int i;
     table->m_table = quant;
@@ -1939,30 +1931,22 @@ static void __stdcall victorJpegScaleQuantTable(VictorJpegTable* table, short* q
 }
 
 // repfiles98 0x40ec3c (exported)
-int __stdcall jpeginfo(const char* filename, VictorJpegData* data)
+int _export WINAPI jpeginfo(const char* fname, VictorJpegData* jdat)
 {
     int status;
-    if (!g_victorLock4.m_initialized) {
-        InitializeCriticalSection(&g_victorLock4.m_section);
-        g_victorLock4.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock4.m_section);
-    status = victorJpegReadHeader(filename, 0, data);
-    LeaveCriticalSection(&g_victorLock4.m_section);
+    ENTER_CRITICAL_SECTION(g_victorLock4);
+    status = victorJpegReadHeader(fname, 0, jdat);
+    LEAVE_CRITICAL_SECTION(g_victorLock4);
     return status;
 }
 
 // repfiles98 0x40ec88 (exported)
-int __stdcall jpeginfofrombuffer(unsigned char* buffer, VictorJpegData* data)
+int _export WINAPI jpeginfofrombuffer(unsigned char* buff, VictorJpegData* jinfo)
 {
     int status;
-    if (!g_victorLock4.m_initialized) {
-        InitializeCriticalSection(&g_victorLock4.m_section);
-        g_victorLock4.m_initialized = 1;
-    }
-    EnterCriticalSection(&g_victorLock4.m_section);
-    status = victorJpegReadHeader(0, buffer, data);
-    LeaveCriticalSection(&g_victorLock4.m_section);
+    ENTER_CRITICAL_SECTION(g_victorLock4);
+    status = victorJpegReadHeader(0, buff, jinfo);
+    LEAVE_CRITICAL_SECTION(g_victorLock4);
     return status;
 }
 
@@ -1972,15 +1956,15 @@ VA_AT(h3maped, 0x004fcee0, 0x1f)
 VA_AT(h3ccmped, 0x00463c40, 0x1f)
 void __cdecl victorDestroyLock4(void)
 {
-    if (g_victorLock4.m_initialized) {
-        DeleteCriticalSection(&g_victorLock4.m_section);
-        g_victorLock4.m_initialized = 0;
+    if (g_victorLock4.initialized) {
+        DeleteCriticalSection(&g_victorLock4.cs);
+        g_victorLock4.initialized = 0;
     }
 }
 
 // repfiles98 0x40ecf4: notes each table of a DQT segment: its precision and
 // the file offset of its values.
-static void __stdcall victorJpegNoteQuantTables(unsigned char* marker, long offset)
+static void victorJpegNoteQuantTables(unsigned char* marker, long offset)
 {
     unsigned int length = (unsigned short)((marker[2] << 8) | marker[3]) + 2;
     unsigned int position = 4;
@@ -1999,7 +1983,7 @@ static void __stdcall victorJpegNoteQuantTables(unsigned char* marker, long offs
 
 // repfiles98 0x40ed54: notes each table of a DHT segment: its value count
 // and the file offset of its definition.
-static void __stdcall victorJpegNoteHuffmanTables(unsigned char* marker, long offset)
+static void victorJpegNoteHuffmanTables(unsigned char* marker, long offset)
 {
     unsigned int length = (unsigned short)((marker[2] << 8) | marker[3]) + 2;
     unsigned int position = 4;
@@ -2028,7 +2012,7 @@ static void __stdcall victorJpegNoteHuffmanTables(unsigned char* marker, long of
 
 // repfiles98 0x40edd8: a quantization table's values, 8- or 16-bit
 // (big-endian).
-static void __stdcall victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out)
+static void victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out)
 {
     short* quant = (short*)table->m_table;
     unsigned short* words = (unsigned short*)out;
@@ -2047,7 +2031,7 @@ static void __stdcall victorJpegWriteQuantTable(VictorJpegTable* table, unsigned
 // blocks and their places in the planes, and one block of memory for the
 // blocks, the planes, the I/O buffer and the coefficients; picks the pixel
 // movers for the colour mode.
-static int __stdcall victorJpegSetupFrame(unsigned int components)
+static int victorJpegSetupFrame(unsigned int components)
 {
     int target = 0;
     int block;
@@ -2115,7 +2099,7 @@ static int __stdcall victorJpegSetupFrame(unsigned int components)
 
 // repfiles98 0x40f084: decodes one Huffman symbol bit by bit; a code
 // longer than 16 bits raises.
-static int __stdcall victorJpegDecodeHuffman(VictorJpegHuffman* huffman)
+static int victorJpegDecodeHuffman(VictorJpegHuffman* huffman)
 {
     long code = 0;
     int length = 0;
@@ -2137,7 +2121,7 @@ static int __stdcall victorJpegDecodeHuffman(VictorJpegHuffman* huffman)
 }
 
 // repfiles98 0x40f138: the readable length of a block, by bisection.
-static unsigned int __stdcall victorJpegReadableLength(const void* pointer, unsigned int size)
+static unsigned int victorJpegReadableLength(const void* pointer, unsigned int size)
 {
     unsigned int readable = 0;
     while (size - readable > 1) {

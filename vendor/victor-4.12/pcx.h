@@ -49,6 +49,10 @@
 
 #include "platform.h"
 
+// VICDEFS.H declares the API `_export WINAPI` and defines `_export` away
+// for Win32.
+#define _export
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -78,12 +82,12 @@ typedef struct imgdes {
     HBITMAP hBitmap;
 } imgdes;
 
-int __stdcall pcxinfo(const char* filename, PcxData* data);
-int __stdcall allocimage(imgdes* image, int width, int height,
-                         int bitsPerPixel);
-int __stdcall loadpcx(const char* filename, imgdes* image);
-int __stdcall flipimage(imgdes* source, imgdes* destination);
-void __stdcall freeimage(imgdes* image);
+int _export WINAPI pcxinfo(const char* fname, PcxData* pdata);
+int _export WINAPI allocimage(imgdes* image, int width, int length,
+                         int bppixel);
+int _export WINAPI loadpcx(const char* fname, imgdes* desimg);
+int _export WINAPI flipimage(imgdes* srcimg, imgdes* desimg);
+void _export WINAPI freeimage(imgdes* image);
 
 #ifdef __cplusplus
 }

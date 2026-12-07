@@ -459,7 +459,7 @@ include/Game/netmsg.h	size	127	strncpy(m_sMsg, sMsg, 127);	a message text's capa
 include/Game/puzzlewindow.h	dimension	9	extern short g_puzzleCoordinates[[]9][[]2][[]TPuzzleWindow::PUZZLE_PIECE_COUNT];	one puzzle layout per town type (kNumTownTypes names the value; town_type.h is not visible in puzzlewindow.h)
 include/Game/quest.h	dimension	4	signed char m_requiredSkills[[]4];*	one requirement per primary skill (kNumPrimarySkills names the value; retail layout)
 include/Game/tradpost.h	dimension	7	int m_slotPlayerColor[[]7];*	the seven other players a transfer can go to (retail layout)
-vendor/victor-4.12/victor.h	dimension	*	*[[]*];	a fixed field of the Victor TIFF reader (palette bytes, directory entries)
+vendor/victor-4.12/savetif.c	dimension	*	*[[]*];	a fixed field of the Victor TIFF reader (palette bytes, directory entries)
 vendor/victor-4.12/savetif.c	dimension	3	unsigned short m_bitsPerSample[[]3];	one sample width per RGB channel (TIFF BitsPerSample)
 vendor/victor-4.12/savetif.c	dimension	16	unsigned char m_*Rows[[]16];	one buffer-row count per codec 1..12 (repfiles98 keeps twelve bytes; retail aligns each table to 8, the four tables at 0x68d658, 0x68d668, 0x68d6f0 and 0x68d700)
 vendor/victor-4.12/savetif.c	dimension	15	VictorTiffCompressionOption m_options[[]15];	The four sentinel-terminated compression option lists at 0x68d678 occupy five, three, four and three tag/option pairs. Each pair occupies eight bytes.

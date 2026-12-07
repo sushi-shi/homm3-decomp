@@ -7,49 +7,50 @@
 // stands as one group (0x407d98..0x408196). Internal names are ours.
 #include "va.h"
 
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "victor.h"
 
 // repfiles98 0x407d98
-int __stdcall convertrgbtopal(int colors, imgdes* source, imgdes* destination)
+int _export WINAPI convertrgbtopal(int palcolors, imgdes* srcimg, imgdes* desimg)
 {
-    return convertrgbtopalex(colors, source, destination, 0);
+    return convertrgbtopalex(palcolors, srcimg, desimg, 0);
 }
 
 // repfiles98 0x407db0: a 24-bit image to an 8-bit one with an optimized
 // palette of the given size, matched in one of four modes.
-int __stdcall convertrgbtopalex(int colors, imgdes* source, imgdes* destination, int mode)
+int _export WINAPI convertrgbtopalex(int palcolors, imgdes* srcimg, imgdes* desimg, int mode)
 {
-    int status = victorValidateImage(source);
+    int status = checkrange_(srcimg);
     if (status)
         return status;
-    status = victorValidateImage(destination);
+    status = checkrange_(desimg);
     if (status)
         return status;
-    if (source->bmh->biBitCount != victorTrueColor
-        || destination->bmh->biBitCount != victorIndexedColor)
+    if (srcimg->bmh->biBitCount != victorTrueColor
+        || desimg->bmh->biBitCount != victorIndexedColor)
         return victorUnsupportedBitDepth;
-    if (!destination->palette)
+    if (!desimg->palette)
         return -1;
-    if (colors < 2 || colors > 256 || mode < 0 || mode > 3)
+    if (palcolors < 2 || palcolors > 256 || mode < 0 || mode > 3)
         return -5;
-    status = victorBuildOptimizedPalette(source, destination, colors);
+    status = SelectPalette_(srcimg, desimg, palcolors);
     if (!status)
-        status = matchcolorimageex(source, destination, mode);
-    destination->imgtype &= ~victorImageGrayscale;
-    if (destination->hBitmap)
-        victorUploadPalette(destination);
+        status = matchcolorimageex(srcimg, desimg, mode);
+    desimg->imgtype &= ~IMGTYPE_GRAYSCALE;
+    if (desimg->hBitmap)
+        updatebitmapcolortable(desimg);
     return status;
 }
 
 // repfiles98 0x407e68: an 8-bit image to a 24-bit one through its palette,
 // a row at a time.
-int __stdcall convertpaltorgb(imgdes* source, imgdes* destination)
+int _export WINAPI convertpaltorgb(imgdes* srcimg, imgdes* desimg)
 {
     unsigned int rows, columns;
-    int status = victorValidateImage(source);
+    int status = checkrange_(srcimg);
     int rowBytes;
     unsigned char* indices;
     unsigned char* rgb;
@@ -57,38 +58,38 @@ int __stdcall convertpaltorgb(imgdes* source, imgdes* destination)
     unsigned char* to;
     if (status)
         return status;
-    status = victorValidateImage(destination);
+    status = checkrange_(desimg);
     if (status)
         return status;
-    if (source->bmh->biBitCount != victorIndexedColor
-        || destination->bmh->biBitCount != victorTrueColor)
+    if (srcimg->bmh->biBitCount != victorIndexedColor
+        || desimg->bmh->biBitCount != victorTrueColor)
         return victorUnsupportedBitDepth;
-    if (!source->palette)
+    if (!srcimg->palette)
         return -1;
-    victorMinimumDimensions(source, destination, &rows, &columns);
+    set_rows_cols_(srcimg, desimg, &rows, &columns);
     rowBytes = columns * 3;
     indices = (unsigned char*)(malloc(columns * 4));
     if (!indices)
         return -14;
     rgb = indices + columns;
-    from = source->ibuff + source->stx
-        + source->buffwidth * (source->bmh->biHeight - source->sty - 1);
-    to = destination->ibuff + destination->stx * 3
-        + destination->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
+    from = srcimg->ibuff + srcimg->stx
+        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+    to = desimg->ibuff + desimg->stx * 3
+        + desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
     while (rows--) {
         unsigned char* pixel;
         unsigned int i;
         memcpy(indices, from, columns);
-        from -= source->buffwidth;
+        from -= srcimg->buffwidth;
         pixel = rgb;
         for (i = 0; i < columns; ++i) {
-            const RGBQUAD* color = &source->palette[indices[i]];
+            const RGBQUAD* color = &srcimg->palette[indices[i]];
             *pixel++ = color->rgbBlue;
             *pixel++ = color->rgbGreen;
             *pixel++ = color->rgbRed;
         }
         memcpy(to, rgb, rowBytes);
-        to -= destination->buffwidth;
+        to -= desimg->buffwidth;
     }
     free(indices);
     return status;
@@ -100,43 +101,49 @@ int __stdcall convertpaltorgb(imgdes* source, imgdes* destination)
 // area twice) runs on the source area, and the result is reduced back to a
 // 256-colour palette in the destination. The DLL tests the first character
 // for 's' before the one- and three-argument calls and passes the same
-// arguments either way.
-int __cdecl victorFilterPaletteImage(VictorImageOperation operation, imgdes* source,
-                                     imgdes* destination, const char* arguments,
-                                     int first, int second, int third)
+// arguments either way. VICDEFS.H declares it variadic and `_cdecl` (the
+// one function of the header marked so: the DLLs were built /Gz).
+int _cdecl processPaletteColorImage(int (WINAPI *ipfct)(), imgdes* srcimg,
+                                    imgdes* desimg, char* szTypes, ...)
 {
     imgdes whole;
     imgdes rgb;
     imgdes rgbArea;
     imgdes target;
-    int count = lstrlen(arguments);
+    va_list marker;
+    int first;
+    int second;
+    int third;
+    int count = lstrlen(szTypes);
     int status;
-    copyimgdes(source, &whole);
-    setimagearea(&whole, 0, 0, source->bmh->biWidth - 1, source->bmh->biHeight - 1);
-    status = allocDIB(&rgb, source->bmh->biWidth, source->bmh->biHeight, victorTrueColor);
+    va_start(marker, szTypes);
+    first = va_arg(marker, int);
+    second = va_arg(marker, int);
+    third = va_arg(marker, int);
+    va_end(marker);
+    copyimgdes(srcimg, &whole);
+    setimagearea(&whole, 0, 0, srcimg->bmh->biWidth - 1, srcimg->bmh->biHeight - 1);
+    status = allocDIB(&rgb, srcimg->bmh->biWidth, srcimg->bmh->biHeight, victorTrueColor);
     if (status)
         return status;
     copyimgdes(&rgb, &rgbArea);
-    setimagearea(&rgbArea, source->stx, source->sty, source->endx, source->endy);
+    setimagearea(&rgbArea, srcimg->stx, srcimg->sty, srcimg->endx, srcimg->endy);
     status = convertpaltorgb(&whole, &rgb);
     if (!status) {
         if (count == 0)
-            status = ((int (__stdcall*)(imgdes*, imgdes*))operation)(
-                &rgbArea, &rgbArea);
+            status = (*ipfct)(&rgbArea, &rgbArea);
         else if (count == 1)
-            status = ((int (__stdcall*)(int, imgdes*, imgdes*))operation)(
-                first, &rgbArea, &rgbArea);
+            status = (*ipfct)(first, &rgbArea, &rgbArea);
         else if (count == 2)
-            status = ((int (__stdcall*)(int, int, imgdes*, imgdes*))operation)(
-                first, second, &rgbArea, &rgbArea);
+            status = (*ipfct)(first, second, &rgbArea, &rgbArea);
         else
-            status = ((int (__stdcall*)(int, int, int, imgdes*, imgdes*))operation)(first, second, third, &rgbArea, &rgbArea);
+            status = (*ipfct)(first, second, third, &rgbArea, &rgbArea);
         if (!status) {
-            copyimgdes(destination, &target);
-            setimagearea(&target, 0, 0, destination->bmh->biWidth - 1,
-                         destination->bmh->biHeight - 1);
+            copyimgdes(desimg, &target);
+            setimagearea(&target, 0, 0, desimg->bmh->biWidth - 1,
+                         desimg->bmh->biHeight - 1);
             status = convertrgbtopalex(256, &rgb, &target, 2);
-            destination->colors = target.colors;
+            desimg->colors = target.colors;
         }
     }
     freeimage(&rgb);

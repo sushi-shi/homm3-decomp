@@ -85,7 +85,7 @@ their comparisons follow below.
 | `swapManager::Main` | 1 | 100 | Retained: separate assignments 71.68%, combined selector 80.39%, conditional 83.63% (recorded when the function was 84.05%). |
 | `townManager::Main` | 11 | 99.46 | In a non-exact function, left to the matching lane (popup probes recorded above). |
 | `TThievesGuildWindow::setupThievesGuild` | 4 | 98.34 | The four report-band guards reach the single player increment at DC 9588. |
-| `loadpcx`, `victorReadPcxPalette` | 2 | 100 / 100 | Retained: shared row copy 84.17%, header select 98.12% ([control flow](../cleanup/control-flow.md)). |
+| `loadpcx`, `loadpcxpalette` | 2 | 100 / 100 | Retained: shared row copy 84.17%, header select 98.12% ([control flow](../cleanup/control-flow.md)). |
 | `TGameMap::_TImpl::setVersion` (h3maped) | 1 | 100 | Retained: a propagated `heroMoved` flag scores 89.675% ([editors](../cleanup/editors.md)). |
 | `TMapValidationFunc::_checkForUnreachableObjects` (h3maped) | 1 | 100 | Retained: propagating `bReachable` scores 89.9647% ([editors](../cleanup/editors.md)). |
 

@@ -89,13 +89,13 @@ enum { victorSystemColors = 20, victorStaticColors = 10 };
 
 // repfiles98 0x416038: the 16 VGA colours of the default system palette
 // (entries 0..7 and 12..19) for an 8-bit image.
-int __stdcall defaultpalette(imgdes* image)
+int _export WINAPI defaultpalette(imgdes* srcimg)
 {
     PALETTEENTRY system[victorSystemColors];
-    RGBQUAD* entry = image->palette;
+    RGBQUAD* entry = srcimg->palette;
     HGDIOBJ stock = GetStockObject(DEFAULT_PALETTE);
     int i;
-    if (image->bmh->biBitCount != victorIndexedColor || !image->palette)
+    if (srcimg->bmh->biBitCount != victorIndexedColor || !srcimg->palette)
         return 0;
     GetPaletteEntries((HPALETTE)stock, 0, victorSystemColors, system);
     for (i = 0; i < victorSystemColors;) {
@@ -106,23 +106,23 @@ int __stdcall defaultpalette(imgdes* image)
         if (++i == 8)
             i = 12;
     }
-    image->colors = 16;
+    srcimg->colors = 16;
     return 16;
 }
 
 // repfiles98 0x4160b4: the first ten system colours, the 6x6x6 cube (red
 // slowest, from 255 down), twenty greys from 16 up and the last ten system
 // colours.
-int __stdcall rainbowpalette(imgdes* image)
+int _export WINAPI rainbowpalette(imgdes* srcimg)
 {
     PALETTEENTRY system[victorSystemColors];
-    RGBQUAD* entry = image->palette;
+    RGBQUAD* entry = srcimg->palette;
     HGDIOBJ stock = GetStockObject(DEFAULT_PALETTE);
     PALETTEENTRY* color;
     int red;
     int grey;
     int count;
-    if (image->bmh->biBitCount != victorIndexedColor || !image->palette)
+    if (srcimg->bmh->biBitCount != victorIndexedColor || !srcimg->palette)
         return 0;
     GetPaletteEntries((HPALETTE)stock, 0, victorSystemColors, system);
     for (color = system; color < system + victorStaticColors; ++color) {
@@ -157,6 +157,6 @@ int __stdcall rainbowpalette(imgdes* image)
         entry->rgbBlue = color->peBlue;
         ++entry;
     }
-    image->colors = 256;
+    srcimg->colors = 256;
     return 256;
 }

@@ -339,7 +339,7 @@ Not applied:
 member boundaries, their order and the partially identified data records are
 derived in [victor-library.md](../vc6/victor-library.md), "Library members".
 Fourteen units stand for retail's fifteen members with linked content (the
-colour-reduction member's tables are written in `victor_bits`). Bytes copied
+colour-reduction member's tables are written in `onebit`). Bytes copied
 from retail preserve the parts of four records whose consumers were discarded.
 The table records the two inferred placements that remain. The lock
 assignment (lock 0 `wtaverage` .. 7 BMP), the print member's 64 bytes of
