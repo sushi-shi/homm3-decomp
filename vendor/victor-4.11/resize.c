@@ -5,9 +5,12 @@
 // (docs/vc6/victor-library.md, "Period copies of the library"). Each body
 // is reconstructed from the 1997 Victor build `repfiles98.dll` (addresses
 // below), where the module stands as one group (0x407630..0x407d98). The
-// three row resamplers step their bit masks with `ror`/`adc` there (hand
-// assembly or inline assembly); they are written as C with the same
-// control flow. Internal names are ours.
+// archive's member (/Od SoD 3.1 game 0x7416c0..0x741dfc) keeps this order:
+// resize, the three row resamplers, the scale map and the overlap test
+// (external, too large to be saved for expansion). The masks step with
+// `ror`/`adc` in inline assembly; the byte resamplers' column loops are
+// assembly between C statements (unoptimized frames whose locals take the
+// name walk, docs/vc6/victor-library.md). Internal names are ours.
 #include "va.h"
 
 #include <stdlib.h>
@@ -22,7 +25,7 @@ typedef void (*VictorResampleRows)(unsigned char* source,
                                    VictorScaleMap* columns,
                                    VictorScaleMap* rows, int width);
 
-static int victorImageAreasOverlap(imgdes* first, imgdes* second);
+int victorImageAreasOverlap(imgdes* first, imgdes* second);
 static void victorResampleMonochromeRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
     VictorScaleMap* columns, VictorScaleMap* rows, int width);
@@ -36,6 +39,7 @@ static void victorResampleIndexedRows(unsigned char* source,
 // repfiles98 0x407630: resizes the source area into the destination area.
 // When both areas share one buffer and overlap, it resamples into a
 // temporary image and copies that back.
+OD_ADDRESS(0x007416c0, 0x1ec)
 int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
 {
     int status;
@@ -54,13 +58,13 @@ int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
     status = checkrange1_(desimg);
     if (status)
         return status;
-    if (desimg->bmh->biBitCount != srcimg->bmh->biBitCount)
+    if (srcimg->bmh->biBitCount != desimg->bmh->biBitCount)
         return victorUnsupportedBitDepth;
     sourceWidth = srcimg->endx - srcimg->stx + 1;
     sourceHeight = srcimg->endy - srcimg->sty + 1;
     width = desimg->endx - desimg->stx + 1;
     height = desimg->endy - desimg->sty + 1;
-    if (!(width && height))
+    if (width == 0 || height == 0)
         return -1;
     if (srcimg->bmh->biBitCount == victorIndexedColor)
         resample = victorResampleIndexedRows;
@@ -86,8 +90,7 @@ int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
             + (target->bmh->biBitCount * target->stx >> 3);
         resample(from, to, srcimg, target, &columns, &rows, width);
         if (!allocated) {
-            if (!status)
-                status = copyimagebits(&temporary, desimg);
+            status = copyimagebits(&temporary, desimg);
             freeimage(&temporary);
         }
         copyimagepalette(srcimg, desimg);
@@ -101,37 +104,249 @@ int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
     return status;
 }
 
-// repfiles98 0x40782c: 1 when two image areas in buffers of equal width
-// overlap in memory, else 0.
-static int victorImageAreasOverlap(imgdes* first, imgdes* second)
+// repfiles98 0x407c80: 8-bit rows, one byte a pixel. The column loops are assembly between C statements (an unoptimized frame).
+OD_ADDRESS(0x007418b0, 0x11e)
+static void victorResampleIndexedRows(unsigned char* source,
+    unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
+    VictorScaleMap* columns, VictorScaleMap* rows, int width)
 {
-    int overlap = 0;
-    if (second->buffwidth == first->buffwidth) {
-        unsigned char* firstStart;
-        unsigned char* firstEnd;
-        unsigned char* secondStart;
-        unsigned char* secondEnd;
-        if (second->stx < first->stx) {
-            imgdes* swap = first;
-            first = second;
-            second = swap;
+    int yenlarge;
+    unsigned char* xmap;
+    unsigned int xcount;
+    int xgrow;
+    unsigned char* ysteps;
+    unsigned int ny;
+    unsigned char ymask;
+    xmap = columns->m_steps;
+    xcount = columns->m_count;
+    xgrow = columns->m_enlarge;
+    ysteps = rows->m_steps;
+    ny = rows->m_count;
+    yenlarge = rows->m_enlarge;
+    __asm cld
+    ymask = 0x80;
+    while (ny-- > 0) {
+        if (*ysteps & ymask) {
+            __asm {
+                mov edi, destination
+                mov esi, source
+                mov ebx, xmap
+                mov edx, 80h
+                mov ecx, xcount
+                cmp xgrow, 0
+                je reduce
+            enlarge:
+                dec ecx
+                jl rowDone
+                test byte ptr [ebx], dl
+                je repeat
+                movsb
+                ror dl, 1
+                adc ebx, 0
+                jmp enlarge
+            repeat:
+                mov al, [esi-1]
+                stosb
+                ror dl, 1
+                adc ebx, 0
+                jmp enlarge
+            reduce:
+                dec ecx
+                jl rowDone
+                test byte ptr [ebx], dl
+                je skip
+                movsb
+                ror dl, 1
+                adc ebx, 0
+                jmp reduce
+            skip:
+                inc esi
+                ror dl, 1
+                adc ebx, 0
+                jmp reduce
+            }
+        rowDone:
+            destination -= destinationImage->buffwidth;
+            source -= sourceImage->buffwidth;
+        } else if (yenlarge) {
+            memcpy(destination, destination + destinationImage->buffwidth, width);
+            destination -= destinationImage->buffwidth;
+        } else {
+            source -= sourceImage->buffwidth;
         }
-        firstStart = first->ibuff + first->sty * first->buffwidth;
-        firstEnd = first->ibuff + first->endy * first->buffwidth;
-        secondStart = second->ibuff + second->sty * first->buffwidth;
-        secondEnd = second->ibuff + second->endy * first->buffwidth;
-        if (second->endx >= first->stx && second->stx <= first->endx
-            && secondEnd >= firstStart && secondStart <= firstEnd)
-            return 1;
-        return 0;
+        __asm {
+            ror ymask, 1
+            adc ysteps, 0
+        }
     }
-    return overlap;
+}
+
+// repfiles98 0x407b54: 24-bit rows, three bytes a pixel.
+OD_ADDRESS(0x007419d0, 0x12d)
+static void victorResampleTrueColorRows(unsigned char* source,
+    unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
+    VictorScaleMap* columns, VictorScaleMap* rows, int width)
+{
+    int yenlarge;
+    unsigned char* xmap;
+    unsigned int xcount;
+    int xgrow;
+    unsigned char* ysteps;
+    unsigned int ny;
+    unsigned char ymask;
+    xmap = columns->m_steps;
+    xcount = columns->m_count;
+    xgrow = columns->m_enlarge;
+    ysteps = rows->m_steps;
+    ny = rows->m_count;
+    yenlarge = rows->m_enlarge;
+    __asm cld
+    ymask = 0x80;
+    while (ny-- > 0) {
+        if (*ysteps & ymask) {
+            __asm {
+                mov edi, destination
+                mov esi, source
+                mov ebx, xmap
+                mov edx, 80h
+                mov ecx, xcount
+                cmp xgrow, 0
+                je reduce
+            enlarge:
+                dec ecx
+                jl rowDone
+                test byte ptr [ebx], dl
+                je repeat
+                movsw
+                movsb
+                ror dl, 1
+                adc ebx, 0
+                jmp enlarge
+            repeat:
+                mov ax, [esi-3]
+                stosw
+                mov al, [esi-1]
+                stosb
+                ror dl, 1
+                adc ebx, 0
+                jmp enlarge
+            reduce:
+                dec ecx
+                jl rowDone
+                test byte ptr [ebx], dl
+                je skip
+                movsw
+                movsb
+                ror dl, 1
+                adc ebx, 0
+                jmp reduce
+            skip:
+                add esi, 3
+                ror dl, 1
+                adc ebx, 0
+                jmp reduce
+            }
+        rowDone:
+            destination -= destinationImage->buffwidth;
+            source -= sourceImage->buffwidth;
+        } else if (yenlarge) {
+            memcpy(destination, destination + destinationImage->buffwidth, width * 3);
+            destination -= destinationImage->buffwidth;
+        } else {
+            source -= sourceImage->buffwidth;
+        }
+        __asm {
+            ror ymask, 1
+            adc ysteps, 0
+        }
+    }
+}
+
+// repfiles98 0x407950: monochrome rows, bit by bit. Each mask steps with
+// a `ror`/`adc` pair in assembly, which carries into its byte pointer.
+OD_ADDRESS(0x00741b00, 0x1dc)
+static void victorResampleMonochromeRows(unsigned char* source,
+    unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
+    VictorScaleMap* columns, VictorScaleMap* rows, int width)
+{
+    unsigned char* xmap = columns->m_steps;
+    unsigned int xcount = columns->m_count;
+    int xgrow = columns->m_enlarge;
+    unsigned char* ysteps = rows->m_steps;
+    unsigned int ny = rows->m_count;
+    int yenlarge = rows->m_enlarge;
+    int rowBytes = (destinationImage->endx >> 3) - (destinationImage->stx >> 3) + 1;
+    unsigned char ymask = 0x80;
+    int pixel;
+    while (ny-- > 0) {
+        if (*ysteps & ymask) {
+            unsigned char* to = destination;
+            unsigned char* from = source;
+            unsigned char* step = xmap;
+            unsigned char stepMask = 0x80;
+            unsigned char fromMask = (unsigned char)(0x80 >> (sourceImage->stx & 7));
+            unsigned char toMask = (unsigned char)(0x80 >> (destinationImage->stx & 7));
+            unsigned int count;
+            victorClearBits(destination, destinationImage->stx, width);
+            count = xcount;
+            if (xgrow == 1) {
+                while (count-- > 0) {
+                    if (*step & stepMask) {
+                        pixel = *from & fromMask;
+                        if (pixel)
+                            *to |= toMask;
+                        __asm {
+                            ror fromMask, 1
+                            adc from, 0
+                        }
+                    } else if (pixel) {
+                        *to |= toMask;
+                    }
+                    __asm {
+                        ror toMask, 1
+                        adc to, 0
+                        ror stepMask, 1
+                        adc step, 0
+                    }
+                }
+            } else {
+                while (count-- > 0) {
+                    if (*step & stepMask) {
+                        if (*from & fromMask)
+                            *to |= toMask;
+                        __asm {
+                            ror toMask, 1
+                            adc to, 0
+                        }
+                    }
+                    __asm {
+                        ror fromMask, 1
+                        adc from, 0
+                        ror stepMask, 1
+                        adc step, 0
+                    }
+                }
+            }
+            destination -= destinationImage->buffwidth;
+            source -= sourceImage->buffwidth;
+        } else if (yenlarge) {
+            memcpy(destination, destination + destinationImage->buffwidth, rowBytes);
+            destination -= destinationImage->buffwidth;
+        } else {
+            source -= sourceImage->buffwidth;
+        }
+        __asm {
+            ror ymask, 1
+            adc ysteps, 0
+        }
+    }
 }
 
 // repfiles98 0x4078b8: a Bresenham bit map over the longer of the two
 // lengths. Enlarging, a set bit takes the next source pixel and a clear bit
 // repeats the last one; reducing, a set bit keeps the source pixel and a
 // clear bit skips it.
+OD_ADDRESS(0x00741ce0, 0x93)
 void victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength)
 {
     map->m_enlarge = 1;
@@ -142,237 +357,58 @@ void victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength)
     }
     map->m_steps = (unsigned char*)(calloc(map->m_count, 1));
     if (map->m_steps) {
-        int longer = sourceLength;
-        int shorter = length;
-        int threshold;
-        int position;
-        unsigned char* step;
+        unsigned char* step = map->m_steps;
         unsigned char mask;
+        unsigned int threshold;
+        unsigned int position;
         unsigned int i;
-        if (longer < shorter) {
-            longer = length;
-            shorter = sourceLength;
+        if (length > sourceLength) {
+            int swap = length;
+            length = sourceLength;
+            sourceLength = swap;
         }
-        threshold = shorter;
-        position = longer;
-        step = map->m_steps;
-        mask = 0x40;
+        threshold = length;
+        position = sourceLength;
         *step = 0x80;
+        mask = 0x40;
         for (i = 1; i < map->m_count; ++i) {
-            threshold += shorter;
-            if (position < threshold) {
-                position += longer;
+            threshold += length;
+            if (threshold > position) {
+                position += sourceLength;
                 *step |= mask;
             }
-            if ((mask >>= 1) == 0) {
-                mask = 0x80;
-                ++step;
+            __asm {
+                ror mask, 1
+                adc step, 0
             }
         }
     }
 }
 
-// repfiles98 0x407950: monochrome rows, bit by bit.
-static void victorResampleMonochromeRows(unsigned char* source,
-    unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
-    VictorScaleMap* columns, VictorScaleMap* rows, int width)
+// repfiles98 0x40782c: 1 when two image areas in buffers of equal width
+// overlap in memory, else 0.
+OD_ADDRESS(0x00741d80, 0x7c)
+int victorImageAreasOverlap(imgdes* first, imgdes* second)
 {
-    unsigned char* columnSteps = columns->m_steps;
-    unsigned int columnCount = columns->m_count;
-    int enlargeColumns = columns->m_enlarge;
-    unsigned char* rowSteps = rows->m_steps;
-    unsigned int rowCount = rows->m_count;
-    int enlargeRows = rows->m_enlarge;
-    int rowBytes = (destinationImage->endx >> 3) - (destinationImage->stx >> 3) + 1;
-    unsigned char rowMask = 0x80;
-    int pixel = 0;
-    while (rowCount--) {
-        if (*rowSteps & rowMask) {
-            unsigned char* to = destination;
-            unsigned char* from = source;
-            unsigned char* step = columnSteps;
-            unsigned char stepMask = 0x80;
-            unsigned char fromMask = (unsigned char)(0x80 >> (sourceImage->stx & 7));
-            unsigned char toMask = (unsigned char)(0x80 >> (destinationImage->stx & 7));
-            unsigned int count;
-            victorClearBits(destination, destinationImage->stx, width);
-            count = columnCount;
-            if (enlargeColumns == 1) {
-                while (count--) {
-                    if (*step & stepMask) {
-                        pixel = *from & fromMask;
-                        if (pixel)
-                            *to |= toMask;
-                        if ((fromMask >>= 1) == 0) {
-                            fromMask = 0x80;
-                            ++from;
-                        }
-                    } else if (pixel) {
-                        *to |= toMask;
-                    }
-                    if ((toMask >>= 1) == 0) {
-                        toMask = 0x80;
-                        ++to;
-                    }
-                    if ((stepMask >>= 1) == 0) {
-                        stepMask = 0x80;
-                        ++step;
-                    }
-                }
-            } else {
-                while (count--) {
-                    if (*step & stepMask) {
-                        if (*from & fromMask)
-                            *to |= toMask;
-                        if ((toMask >>= 1) == 0) {
-                            toMask = 0x80;
-                            ++to;
-                        }
-                    }
-                    if ((fromMask >>= 1) == 0) {
-                        fromMask = 0x80;
-                        ++from;
-                    }
-                    if ((stepMask >>= 1) == 0) {
-                        stepMask = 0x80;
-                        ++step;
-                    }
-                }
-            }
-            destination -= destinationImage->buffwidth;
-            source -= sourceImage->buffwidth;
-        } else if (enlargeRows) {
-            memcpy(destination, destination + destinationImage->buffwidth, rowBytes);
-            destination -= destinationImage->buffwidth;
-        } else {
-            source -= sourceImage->buffwidth;
+    int overlap = 0;
+    if (first->buffwidth == second->buffwidth) {
+        unsigned char* firstStart;
+        unsigned char* firstEnd;
+        unsigned char* secondStart;
+        unsigned char* secondEnd;
+        if (first->stx > second->stx) {
+            imgdes* swap = first;
+            first = second;
+            second = swap;
         }
-        if ((rowMask >>= 1) == 0) {
-            rowMask = 0x80;
-            ++rowSteps;
-        }
+        firstStart = first->ibuff + first->sty * first->buffwidth;
+        firstEnd = first->ibuff + first->endy * first->buffwidth;
+        secondStart = second->ibuff + second->sty * first->buffwidth;
+        secondEnd = second->ibuff + second->endy * first->buffwidth;
+        if (first->stx <= second->endx && first->endx >= second->stx
+            && firstStart <= secondEnd && firstEnd >= secondStart)
+            return 1;
+        return 0;
     }
-}
-
-// repfiles98 0x407b54: 24-bit rows, three bytes a pixel.
-static void victorResampleTrueColorRows(unsigned char* source,
-    unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
-    VictorScaleMap* columns, VictorScaleMap* rows, int width)
-{
-    unsigned char* columnSteps = columns->m_steps;
-    int columnCount = columns->m_count;
-    int enlargeColumns = columns->m_enlarge;
-    unsigned char* rowSteps = rows->m_steps;
-    unsigned int rowCount = rows->m_count;
-    int enlargeRows = rows->m_enlarge;
-    unsigned char rowMask = 0x80;
-    while (rowCount--) {
-        if (*rowSteps & rowMask) {
-            unsigned char* to = destination;
-            unsigned char* from = source;
-            unsigned char* step = columnSteps;
-            unsigned char stepMask = 0x80;
-            int count = columnCount;
-            if (enlargeColumns) {
-                while (--count >= 0) {
-                    if (*step & stepMask) {
-                        to[0] = from[0];
-                        to[1] = from[1];
-                        to[2] = from[2];
-                        from += 3;
-                    } else {
-                        to[0] = from[-3];
-                        to[1] = from[-2];
-                        to[2] = from[-1];
-                    }
-                    to += 3;
-                    if ((stepMask >>= 1) == 0) {
-                        stepMask = 0x80;
-                        ++step;
-                    }
-                }
-            } else {
-                while (--count >= 0) {
-                    if (*step & stepMask) {
-                        to[0] = from[0];
-                        to[1] = from[1];
-                        to[2] = from[2];
-                        to += 3;
-                    }
-                    from += 3;
-                    if ((stepMask >>= 1) == 0) {
-                        stepMask = 0x80;
-                        ++step;
-                    }
-                }
-            }
-            destination -= destinationImage->buffwidth;
-            source -= sourceImage->buffwidth;
-        } else if (enlargeRows) {
-            memcpy(destination, destination + destinationImage->buffwidth, width * 3);
-            destination -= destinationImage->buffwidth;
-        } else {
-            source -= sourceImage->buffwidth;
-        }
-        if ((rowMask >>= 1) == 0) {
-            rowMask = 0x80;
-            ++rowSteps;
-        }
-    }
-}
-
-// repfiles98 0x407c80: 8-bit rows, one byte a pixel.
-static void victorResampleIndexedRows(unsigned char* source,
-    unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
-    VictorScaleMap* columns, VictorScaleMap* rows, int width)
-{
-    unsigned char* columnSteps = columns->m_steps;
-    int columnCount = columns->m_count;
-    int enlargeColumns = columns->m_enlarge;
-    unsigned char* rowSteps = rows->m_steps;
-    unsigned int rowCount = rows->m_count;
-    int enlargeRows = rows->m_enlarge;
-    unsigned char rowMask = 0x80;
-    while (rowCount--) {
-        if (*rowSteps & rowMask) {
-            unsigned char* to = destination;
-            unsigned char* from = source;
-            unsigned char* step = columnSteps;
-            unsigned char stepMask = 0x80;
-            int count = columnCount;
-            if (enlargeColumns) {
-                while (--count >= 0) {
-                    if (*step & stepMask)
-                        *to++ = *from++;
-                    else
-                        *to++ = from[-1];
-                    if ((stepMask >>= 1) == 0) {
-                        stepMask = 0x80;
-                        ++step;
-                    }
-                }
-            } else {
-                while (--count >= 0) {
-                    if (*step & stepMask)
-                        *to++ = *from;
-                    ++from;
-                    if ((stepMask >>= 1) == 0) {
-                        stepMask = 0x80;
-                        ++step;
-                    }
-                }
-            }
-            destination -= destinationImage->buffwidth;
-            source -= sourceImage->buffwidth;
-        } else if (enlargeRows) {
-            memcpy(destination, destination + destinationImage->buffwidth, width);
-            destination -= destinationImage->buffwidth;
-        } else {
-            source -= sourceImage->buffwidth;
-        }
-        if ((rowMask >>= 1) == 0) {
-            rowMask = 0x80;
-            ++rowSteps;
-        }
-    }
+    return overlap;
 }
