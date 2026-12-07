@@ -1601,14 +1601,14 @@ signature), while retail h3ccmped's member holds the 18-byte signature
 alone (0x4c59e8); adopting the record shifted the editor's data by eight
 bytes, so `savetga` keeps the retail data and the archive's key differs.
 
-Claims 187, 130 exact, 174 with retail's key (from 120/154). Open keys:
+Claims 187, 130 exact, 175 with retail's key (from 120/154). Open keys:
 `savetga` (above), the print worker, `resize` (its zero-size return is laid out at the end,
 the archive's in line), `loadbmp`, the RLE8 packer (register choice:
 the archive spills the run, ours the source), the JPEG header reader,
 `savetifpage`, the strip writer, `loadtifpage`, the strip reader and G4
 row reader (FillBits expanded once in the archive), the IFD reader. Full
-h3ccmped build: MAX 1610/1610, `code-order` 63, `padding` 22,
-`section-sizes` 16.
+h3ccmped build: MAX 1610/1610, `code-order` 70, `padding` 17,
+`section-sizes` 0, data 0.
 
 ### What the 4.11 DLL says about helpers
 
