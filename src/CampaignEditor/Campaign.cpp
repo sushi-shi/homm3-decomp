@@ -1215,6 +1215,27 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // block (+2/+4) or the hero size test (+2) is enough, as is one fewer in the
 // hero latch (index -4, pBonusOptions +2) or the building preheader
 // (+1; it holds one loop-invariant constant).
+// Lane OM (2026-12-07): every campaign editor build (AB 2.0 h3camped, SoD
+// 3.0, German and Russian SoD 2000, Polish 2002, Buka 2003) carries this
+// body unchanged (Polish 2002 and Buka 2003 only move m_pMap off offset 0),
+// so no less optimized copy shows more source. The handle and phase knobs
+// of `vc6 states` leave it at 96.73: the tie is in this function's own IL.
+// A constant counts in a block's factor only as a CSE symbol (used in two
+// or more blocks): `-1` is listed in the bonus-branch entry as the
+// dominator of its three uses (an old town default of -7 moves it to the
+// new player's town test, pBonusOptions 83), a single-use literal nowhere.
+// Same 87/87 and bytes: the element or either count through m_bonuses,
+// setPlayer as a field store, `&*` for get(), unsigned firstPlayer, town
+// types or hero, a `register` pBonusOptions, __assume(pBonusOptions),
+// for(;;)/break loops, a TPlayerInfo reference for the hero tests (bound
+// before the hero loop or before the new town type), and the town test's
+// -1 as 0xFFFFFFFF, -1L, (signed char)-1 or an enum. A named building cast
+// result is 91/91 with the building index, which then wins the tie; `i >= 1`
+// in the hero loop raises its index to 103 (cmp 1); setPlayer after the
+// player pointer 85; an empty() guard on the hero loop 94 for its index.
+// The setPlayer arm written twice by field (m_bPresent, m_bHumanPlayable;
+// merged after allocation) colors pBonusOptions first (97) but sends the
+// new town type to EDX and swaps the starting-hero zero: 98.91.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
