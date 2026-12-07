@@ -127,18 +127,37 @@ private:
     bool m_bEquivalent;
 };
 
+// The members are defined in the class: retail emits the eight visits, clone
+// and then the implicit destructor (0x4053b0) in one run behind
+// TScenarioStartingBonus::clone, the first function that needs them, and VC6
+// emits the inline bodies of such a run in definition order with the
+// compiler's own members last (docs/vc6/emission-order.md). Defined behind
+// the class, the destructor comes out directly behind the first user instead.
 class TScenarioStartingBonusCloner : private TScenarioStartingBonus::TVisitor {
 public:
-    auto_ptr<TScenarioStartingBonus> clone(const TScenarioStartingBonus& bonus);
+    VA(0x00405300, 0xd)
+    virtual void visit(const TScenarioBonusSpell& bonus) { setClone(bonus); }
+    VA(0x00405310, 0xd)
+    virtual void visit(const TScenarioBonusCreature& bonus) { setClone(bonus); }
+    VA(0x00405320, 0xd)
+    virtual void visit(const TScenarioBonusBuilding& bonus) { setClone(bonus); }
+    VA(0x00405330, 0xd)
+    virtual void visit(const TScenarioBonusArtifact& bonus) { setClone(bonus); }
+    VA(0x00405340, 0xd)
+    virtual void visit(const TScenarioBonusSpellScroll& bonus) { setClone(bonus); }
+    VA(0x00405350, 0xd)
+    virtual void visit(const TScenarioBonusPrimarySkill& bonus) { setClone(bonus); }
+    VA(0x00405360, 0xd)
+    virtual void visit(const TScenarioBonusSecondarySkill& bonus) { setClone(bonus); }
+    VA(0x00405370, 0xd)
+    virtual void visit(const TScenarioBonusResource& bonus) { setClone(bonus); }
 
-    virtual void visit(const TScenarioBonusSpell& bonus);
-    virtual void visit(const TScenarioBonusCreature& bonus);
-    virtual void visit(const TScenarioBonusBuilding& bonus);
-    virtual void visit(const TScenarioBonusArtifact& bonus);
-    virtual void visit(const TScenarioBonusSpellScroll& bonus);
-    virtual void visit(const TScenarioBonusPrimarySkill& bonus);
-    virtual void visit(const TScenarioBonusSecondarySkill& bonus);
-    virtual void visit(const TScenarioBonusResource& bonus);
+    VA(0x00405380, 0x2e)
+    auto_ptr<TScenarioStartingBonus> clone(const TScenarioStartingBonus& bonus)
+    {
+        bonus.accept(*this);
+        return m_pClone;
+    }
 
 private:
     template<class T>
@@ -182,13 +201,21 @@ private:
     bool m_bEquivalent;
 };
 
+// Defined in the class like TScenarioStartingBonusCloner's members.
 class TScenarioStartingOptionsCloner : private TScenarioStartingOptions::TVisitor {
 public:
-    auto_ptr<TScenarioStartingOptions> clone(const TScenarioStartingOptions& options);
+    VA(0x00405680, 0xd)
+    virtual void visit(const TScenarioOptionsBonus& options) { setClone(options); }
+    VA(0x00405690, 0xd)
+    virtual void visit(const TScenarioOptionsCrossoverScenario& options) { setClone(options); }
+    VA(0x004056a0, 0xd)
+    virtual void visit(const TScenarioOptionsStartingHero& options) { setClone(options); }
 
-    virtual void visit(const TScenarioOptionsBonus& options);
-    virtual void visit(const TScenarioOptionsCrossoverScenario& options);
-    virtual void visit(const TScenarioOptionsStartingHero& options);
+    auto_ptr<TScenarioStartingOptions> clone(const TScenarioStartingOptions& options)
+    {
+        options.accept(*this);
+        return m_pClone;
+    }
 
 private:
     template<class T>
@@ -333,61 +360,6 @@ auto_ptr<TScenarioStartingBonus> TScenarioStartingBonus::clone() const
     return cloner.clone(*this);
 }
 
-VA(0x00405300, 0xd)
-void TScenarioStartingBonusCloner::visit(const TScenarioBonusSpell& bonus)
-{
-    setClone(bonus);
-}
-
-VA(0x00405310, 0xd)
-void TScenarioStartingBonusCloner::visit(const TScenarioBonusCreature& bonus)
-{
-    setClone(bonus);
-}
-
-VA(0x00405320, 0xd)
-void TScenarioStartingBonusCloner::visit(const TScenarioBonusBuilding& bonus)
-{
-    setClone(bonus);
-}
-
-VA(0x00405330, 0xd)
-void TScenarioStartingBonusCloner::visit(const TScenarioBonusArtifact& bonus)
-{
-    setClone(bonus);
-}
-
-VA(0x00405340, 0xd)
-void TScenarioStartingBonusCloner::visit(const TScenarioBonusSpellScroll& bonus)
-{
-    setClone(bonus);
-}
-
-VA(0x00405350, 0xd)
-void TScenarioStartingBonusCloner::visit(const TScenarioBonusPrimarySkill& bonus)
-{
-    setClone(bonus);
-}
-
-VA(0x00405360, 0xd)
-void TScenarioStartingBonusCloner::visit(const TScenarioBonusSecondarySkill& bonus)
-{
-    setClone(bonus);
-}
-
-VA(0x00405370, 0xd)
-void TScenarioStartingBonusCloner::visit(const TScenarioBonusResource& bonus)
-{
-    setClone(bonus);
-}
-
-VA(0x00405380, 0x2e)
-auto_ptr<TScenarioStartingBonus> TScenarioStartingBonusCloner::clone(const TScenarioStartingBonus& bonus)
-{
-    bonus.accept(*this);
-    return m_pClone;
-}
-
 VA(0x004053d0, 0x4e)
 TScenarioBonusPrimarySkill::TScenarioBonusPrimarySkill(int hero,
                                                        const TArray<unsigned int, kNumPrimarySkills>& skills)
@@ -454,30 +426,6 @@ auto_ptr<TScenarioStartingOptions> TScenarioStartingOptions::clone() const
 {
     TScenarioStartingOptionsCloner cloner;
     return cloner.clone(*this);
-}
-
-VA(0x00405680, 0xd)
-void TScenarioStartingOptionsCloner::visit(const TScenarioOptionsBonus& options)
-{
-    setClone(options);
-}
-
-VA(0x00405690, 0xd)
-void TScenarioStartingOptionsCloner::visit(const TScenarioOptionsCrossoverScenario& options)
-{
-    setClone(options);
-}
-
-VA(0x004056a0, 0xd)
-void TScenarioStartingOptionsCloner::visit(const TScenarioOptionsStartingHero& options)
-{
-    setClone(options);
-}
-
-auto_ptr<TScenarioStartingOptions> TScenarioStartingOptionsCloner::clone(const TScenarioStartingOptions& options)
-{
-    options.accept(*this);
-    return m_pClone;
 }
 
 VA(0x004056b0, 0x1a0)
