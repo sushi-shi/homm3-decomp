@@ -223,6 +223,67 @@ Retail's object starts at 0x4c6f50 and has four 4-byte alignment gaps,
 ahead of the 8-byte `pAutoTextBuf` statics at 0x4c7068, 0x4c7090,
 0x4c7148 and 0x4c7170.
 
+#### What takes a counter number, and the guards as one cause (lane OB, 2026-12-07)
+
+Measured by compiling probes into an h3ccmped unit and reading the number
+of a guard defined behind them: a number is taken by every declaration of
+a static data member of a class that is not a template (a nested class's
+too), by every instantiation of a class template that declares one (a
+`static int a;` in a template costs nothing until `X<int>` is used), and
+three by every namespace-scope object with a dynamic initializer. Nothing
+is taken by `extern` declarations, enumerations, typedefs, unreferenced
+inline functions with statics, `throw`, `try`, temporaries or string
+literals. By header, ahead of a source's own declarations:
+`Editor/stdafx.h` 198 (without `<afxdisp.h>` 198, without `<afxdtctl.h>`
+196, without `<afxcmn.h>` 170, `<afxwin.h>` alone 115; `VC_EXTRALEAN`,
+`<afxtempl.h>` and `<afxpriv.h>` change nothing), `Editor/common.h` 14
+(`<string>` 13, `exceptions.h`'s `_s_kMessage` 1; `CampaignEditor/common.h`
+the same 14), `resourcemanager.h` 8 (the `csprite.h` statics), `va.h`,
+`autoarrayptr.h`, `resourceptr.h`, `textresource.h` 0. So GameResource's
+guard is 198 + 14 + 8 + 1, CampaignEditorText's first function sees 22
+(its `ownership.h` reaches `resourcemanager.h`) and campaignmovie's 21
+(`<string>` and `resourcemanager.h`).
+
+Shifting every guard number of a unit by d (the static and function names
+held), the guard-last order of retail's campaign editor and the
+guard-behind-the-statics order of retail's map editor (where Player,
+PrimarySkillTraits and SkillMasteryTraits walk too: aNames, aColorNames,
+guard, namespace; namespace, pNames, guard) constrain d:
+
+- GameResource, Player and SkillMasteryTraits together fit in -221..400
+  only at d = -65, -59, -5 and +1 (-5 and +1 give the same keys: `$S216`
+  and `$S222` hash alike). At +1 there are compile seconds for all three
+  in the campaign editor's window (01:43:24..34 under `CampaignEditor\`:
+  GameResource :26..:28 or :34, Player :24, :28 or :34, SkillMasteryTraits
+  :24..:34 but :26) and for Player (01:40:43) and SkillMasteryTraits
+  (01:41:42..45) in the map editor's second batch. No source of +1 or -5
+  was found among the headers above.
+- PrimarySkillTraits and SkillMasteryTraits read the same headers and get
+  one number (`$S243`). With the tree's names their guards both exceed
+  their `pNames` only at d = -236 and 553, so at least one of their
+  inferred names (the function or the local static) is not retail's. The
+  Loki pattern of the sibling tables (`a<X>Imp` filled by
+  `Initialize<X>Table`, as for GameResource and Player) gives
+  `InitializeHeroPrimarySkillTraitsTable` and
+  `InitializeHeroSkillMasteryTraitsTable`; they fit the campaign editor at
+  +1, but the first puts `pNames` in bucket 50, below every bucket
+  PrimarySkillTraits's namespace gets at 01:40:43..46 in the map editor
+  (61 and up), where retail has the namespace first.
+- TownTypeTraits: `$S42` (`TIndeterminateGeneratorTraits::initialize`)
+  fits only at 0, -2 and -8; `$S287` (`InitializeTownTypeTraitsTable`)
+  needs +1, +2, +7..: the difference arises inside the source between the
+  two functions, not in a header both read.
+- CampaignEditorText's two guards fit at -8, -2 and +4. campaignmovie, with
+  the same `resourcemanager.h` and `<string>` and one name fewer, fits at
+  -7, -6, -1, 0 and 4 but not -8, so dropping the `csprite.h` statics from
+  `resourcemanager.h` cannot serve both.
+
+No natural source reaches these numbers yet, and the local statics' names
+(`pNames`, `aNames`, `aColorNames`) and two of the functions' names are
+inferred, so nothing was renamed: fitting the four units at d = 0 would
+take fitted names for both of Player's statics and for PrimarySkillTraits
+or SkillMasteryTraits.
+
 ## Packing
 
 Objects are packed without gaps beyond the alignment of the object that
