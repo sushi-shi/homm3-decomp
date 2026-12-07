@@ -164,27 +164,27 @@ static int victorPrintImage(HWND window, HDC printer, int mode,
                             int newPage, VictorPrintCallback callback)
 {
     int status = checkrange1_(image);
-    if (status)
-        return status;
-    ENTER_CRITICAL_SECTION(g_victorLock3);
-    CopyRect(&g_victorPrintArea.m_rect, area);
-    victorSetPrintArea(printer, &g_victorPrintArea);
-    if (g_victorPrintArea.m_width && g_victorPrintArea.m_height
-        && (unsigned int)g_victorPrintArea.m_width >= (unsigned int)frameWidth
-        && (unsigned int)g_victorPrintArea.m_height >= (unsigned int)frameWidth
-        && GetDeviceCaps(printer, HORZRES) >= g_victorPrintArea.m_width + g_victorPrintArea.m_rect.left
-        && GetDeviceCaps(printer, VERTRES) >= g_victorPrintArea.m_height + g_victorPrintArea.m_rect.top) {
-        g_victorPrintAborted = 0;
-        g_victorPrintCallback = callback;
-        g_victorPrintProgress = 0;
-        if (image->bmh->biBitCount == victorIndexedColor && mode)
-            status = victorPrintHalftone(window, printer, mode, image, frameWidth, newPage);
-        else
-            status = victorPrintStretched(window, printer, image, frameWidth, newPage);
-    } else {
-        status = -1;
+    if (status == 0) {
+        ENTER_CRITICAL_SECTION(g_victorLock3);
+        CopyRect(&g_victorPrintArea.m_rect, area);
+        victorSetPrintArea(printer, &g_victorPrintArea);
+        if (g_victorPrintArea.m_width && g_victorPrintArea.m_height
+            && (unsigned int)frameWidth <= (unsigned int)g_victorPrintArea.m_width
+            && (unsigned int)frameWidth <= (unsigned int)g_victorPrintArea.m_height
+            && g_victorPrintArea.m_width + g_victorPrintArea.m_rect.left <= GetDeviceCaps(printer, HORZRES)
+            && g_victorPrintArea.m_height + g_victorPrintArea.m_rect.top <= GetDeviceCaps(printer, VERTRES)) {
+            g_victorPrintAborted = 0;
+            g_victorPrintCallback = callback;
+            g_victorPrintProgress = 0;
+            if (image->bmh->biBitCount == victorIndexedColor && mode)
+                status = victorPrintHalftone(window, printer, mode, image, frameWidth, newPage);
+            else
+                status = victorPrintStretched(window, printer, image, frameWidth, newPage);
+        } else {
+            status = -1;
+        }
+        LEAVE_CRITICAL_SECTION(g_victorLock3);
     }
-    LEAVE_CRITICAL_SECTION(g_victorLock3);
     return status;
 }
 
@@ -203,7 +203,7 @@ static int victorPrintHalftone(HWND window, HDC printer, int mode,
     int status;
     int width = image->endx - image->stx + 1;
     int height = image->endy - image->sty + 1;
-    int rowBytes = ((g_victorPrintArea.m_width + 15) & 0x7fff0) >> 3;
+    unsigned int rowBytes = ((g_victorPrintArea.m_width + 15) & 0x7fff0u) >> 3;
     int scratch;
     unsigned char* row;
     band.m_rowBytes = rowBytes;
