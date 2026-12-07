@@ -1539,23 +1539,21 @@ Per member (keys are `odbuild claims --keys`):
   more than the archive).
 - Smaller: `cover`'s row kernel (ternary byte select, 3-byte copy),
   `victorSetBits` (the bit offset in a local of its own), `rainbowpalette`.
+- `savejpg`: the archive's order and a claim on every archive body
+  (37). The quantizer and dequantizer are assembly whose loop head is a C
+  label between two `__asm` blocks (the back edge leaves the assembly, so
+  VC5 keeps them unoptimized and out of line); the Huffman decoder reads
+  the bit buffer in assembly and calls the bit reader (0x736f30, which
+  holds the refill) and `RaiseException` through the import (`call dword
+  ptr RaiseException`); the block decoder is assembly. Open: the decoder
+  (it expands what the archive calls), the two DCTs (assembly frames with
+  some twenty slots), the block upsampler and the colour conversion
+  (unoptimized frames), the RGB store, the restart, the loader, the
+  encoder and the header reader and writer. 15/37 exact, 18/37 keys.
 
-Claims 154, 111 exact, 142 with retail's key (from 90/73/81). Full build:
-MAX 1610/1610, `code-order` 60 (65), `padding` 7, `section-sizes` 16.
-
-The JPEG member is next (0x7365a0..0x73a3a0): loadjpg, loadjpgfrombuffer,
-the loader (0x4b6), the decoder (0x333) calling its kernels, the block
-upsampler (an unoptimized frame, 0x736dc0), the input refill (0x736f30),
-the frame check (0x737060), the Huffman table reader, `savejpg`, the
-encoder (0x6f6), the colour tables (0x737d40), the bit writer, the block
-coder, the quant-table scaler, `jpeginfo`, `jpeginfofrombuffer`, the
-cleanup, the header reader (0x99c), the Huffman builder (0x738b80), the
-header writer (0x448), the frame setup, the five store and fetch
-callbacks (the RGB store an assembly frame), the restart (0x739750), the
-forward and inverse DCTs, quantize and dequantize, the block decoder
-(assembly frames, 0x7397f0..0x73a09a), the Huffman decoder, the colour
-conversion (0x73a160) and the three memory-file callbacks (close, seek,
-read).
+Claims 185, 120 exact, 154 with retail's key (from 90/73/81). Full
+build: MAX 1610/1610, `code-order` 60 (65), `padding` 7, `section-sizes`
+16 (the fold survivors still churn while the remaining keys converge).
 
 ### What the 4.11 DLL says about helpers
 
