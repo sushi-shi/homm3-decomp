@@ -1033,51 +1033,96 @@ OD_ADDRESS(0x0073b770, 0xb6)
 static int victorTiffRunLength(int color, int position, unsigned char* row,
                                int width)
 {
-    int run = 0;
-    int left = width - position;
-    unsigned char* bytes = row + ((unsigned int)position >> 3);
-    int bits = 8 - (position & 7);
-    if (left < bits)
-        bits = left;
-    if (bits < 8) {
-        unsigned char mask = (unsigned char)(0x80 >> (position & 7));
-        if (!(unsigned char)color) {
-            while (--bits >= 0 && !(*bytes & mask)) {
-                ++run;
-                mask >>= 1;
-            }
-        } else {
-            while (--bits >= 0 && (*bytes & mask)) {
-                ++run;
-                mask >>= 1;
-            }
-        }
-        left -= run;
-        ++bytes;
+    int run;
+    __asm {
+        xor esi, esi
+        mov ebx, width
+        mov eax, position
+        mov ecx, eax
+        sub ebx, eax
+        mov edi, row
+        shr eax, 3
+        add edi, eax
+        and ecx, 7
+        mov edx, 8
+        sub edx, ecx
+        cmp ebx, edx
+        jge clipped
+        mov edx, ebx
+    clipped:
+        cmp edx, 8
+        jge whole
+        mov cx, word ptr position
+        and cl, 7
+        mov ch, 0x80
+        shr ch, cl
+        cmp byte ptr color, 0
+        jne blackBits
+    whiteBits:
+        dec edx
+        jl firstDone
+        test byte ptr [edi], ch
+        jne firstDone
+        inc esi
+        shr ch, 1
+        jmp whiteBits
+    blackBits:
+        dec edx
+        jl firstDone
+        test byte ptr [edi], ch
+        je firstDone
+        inc esi
+        shr ch, 1
+        jmp blackBits
+    firstDone:
+        sub ebx, esi
+        inc edi
+    whole:
+        cmp edx, -1
+        je bytes
+        cmp edx, 8
+        jne done
+    bytes:
+        mov ecx, ebx
+        shr ecx, 3
+        xor dl, dl
+        cmp byte ptr color, 0
+        je nextByte
+        mov dl, 0xff
+    nextByte:
+        dec ecx
+        jl tail
+        cmp byte ptr [edi], dl
+        jne tail
+        add esi, 8
+        sub ebx, 8
+        inc edi
+        jmp nextByte
+    tail:
+        or ebx, ebx
+        je done
+        mov ch, 0x80
+        cmp byte ptr color, 0
+        jne blackTail
+    whiteTail:
+        dec ebx
+        jl done
+        test byte ptr [edi], ch
+        jne done
+        inc esi
+        shr ch, 1
+        jmp whiteTail
+    blackTail:
+        dec ebx
+        jl done
+        test byte ptr [edi], ch
+        je done
+        inc esi
+        shr ch, 1
+        jmp blackTail
     }
-    if (bits == -1 || bits == 8) {
-        int count = (unsigned int)left >> 3;
-        unsigned char fill = (unsigned char)color ? 0xff : 0;
-        while (--count >= 0 && *bytes == fill) {
-            run += 8;
-            left -= 8;
-            ++bytes;
-        }
-        if (left) {
-            unsigned char mask = 0x80;
-            if (!(unsigned char)color) {
-                while (--left >= 0 && !(*bytes & mask)) {
-                    ++run;
-                    mask >>= 1;
-                }
-            } else {
-                while (--left >= 0 && (*bytes & mask)) {
-                    ++run;
-                    mask >>= 1;
-                }
-            }
-        }
-    }
+done:
+    __asm mov run, esi
     return run;
 }
 
@@ -1550,8 +1595,8 @@ static unsigned int victorTiffFillBits(int count)
     do {
         if (g_victorTiffBuffer.m_position >= g_victorTiffBuffer.m_limit)
             victorTiffFillBuffer(0x20);
-        g_victorTiffBits = (g_victorTiffBits << 8)
-            | g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++];
+        g_victorTiffBits <<= 8;
+        g_victorTiffBits |= g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++];
         g_victorTiffBitCount += 8;
     } while (g_victorTiffBitCount <= 24);
     return (g_victorTiffBits >> (g_victorTiffBitCount - count)) & ((1 << count) - 1);
