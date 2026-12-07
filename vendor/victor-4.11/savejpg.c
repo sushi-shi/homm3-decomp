@@ -1200,12 +1200,9 @@ static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* comp
             ++run;
             continue;
         }
-        if (run > 15) {
-            unsigned int zeros = run >> 4;
-            run -= zeros << 4;
-            do {
-                victorJpegPutBits(ac->m_codes[0xf0], ac->m_sizes[0xf0]);
-            } while (--zeros);
+        while (run > 15) {
+            victorJpegPutBits(ac->m_codes[0xf0], ac->m_sizes[0xf0]);
+            run -= 16;
         }
         magnitude = bits;
         if (bits < 0) {
@@ -1220,7 +1217,7 @@ static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* comp
         victorJpegPutBits(bits, (char)size);
         run = 0;
     }
-    if (run)
+    if (run > 0)
         victorJpegPutBits(ac->m_codes[0], ac->m_sizes[0]);
 }
 
