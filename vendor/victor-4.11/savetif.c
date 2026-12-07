@@ -1895,6 +1895,7 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
     unsigned short count;
     long position;
     long valueOffset;
+    int bitsPerPixel;
     int status = 0;
     int photometric = 0;
     int size;
@@ -2006,7 +2007,7 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
             case 0x129: {
                 unsigned long pages[2];
                 link->m_pageNumberEntry = position + offset;
-                victorTiffEntryOffset(entry, &valueOffset, position + offset);
+                victorTiffEntryOffset(entry, &valueOffset, link->m_pageNumberEntry);
                 victorTiffReadValues(valueOffset, entry->m_type, pages, entry->m_count);
                 g_victorTiffPageCount = (short)pages[0];
                 g_victorTiffPageIndex = (short)pages[1];
@@ -2023,11 +2024,12 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
         if (data->m_compression == 2 && !photometric)
             data->m_photometric = 0;
         if (data->m_bitsPerSample == 1)
-            data->m_bitsPerPixel = 1;
+            bitsPerPixel = 1;
         else if (data->m_bitsPerSample == 8 && data->m_samplesPerPixel == 3)
-            data->m_bitsPerPixel = 24;
+            bitsPerPixel = 24;
         else
-            data->m_bitsPerPixel = 8;
+            bitsPerPixel = 8;
+        data->m_bitsPerPixel = bitsPerPixel;
     }
     free(entries);
     return status;
