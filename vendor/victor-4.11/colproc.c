@@ -175,7 +175,7 @@ int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
                 memcpy(row, from, rowBytes);
                 if (bytesPerPixel == 1)
                     ConvertPalToRGB_(row, columns, srcimg->palette);
-                if (lastRow <= from)
+                if (from >= lastRow)
                     from -= srcimg->buffwidth;
                 victorMatchRow(to, buffer, columns, y, desimg->palette, context, find,
                                dither);
@@ -957,29 +957,18 @@ static int victorSortPalette(VictorSortedPalette* sorted)
     victorSortByKey(sorted->m_order, sorted->m_colors, keys);
     i = sorted->m_colors - 1;
     current = keys[sorted->m_order[i]];
-    next = current;
     filled = 0;
-    while (i > 0) {
-        int half;
-        int n;
-        while (i > 0) {
+    while (filled < 0x100 && i > 0) {
+        do {
             --i;
             next = keys[sorted->m_order[i]];
-            if (current != next)
-                break;
-        }
-        half = (next - current) / 2;
-        if (filled <= half + current) {
-            for (n = current - filled + half + 1; n; --n)
-                sorted->m_lookup[filled++] = (unsigned short)(i + 1);
-        }
-        if (next >= filled) {
-            for (n = next - filled + 1; n; --n)
-                sorted->m_lookup[filled++] = (unsigned short)i;
-        }
+        } while (current == next && i > 0);
+        current += (next - current) / 2;
+        while (filled <= current)
+            sorted->m_lookup[filled++] = (unsigned short)(i + 1);
+        while (filled <= next)
+            sorted->m_lookup[filled++] = (unsigned short)i;
         current = next;
-        if (filled >= 0x100)
-            break;
     }
     return 0;
 }
@@ -1009,12 +998,12 @@ static int victorWidestAxis(const RGBQUAD* palette, int count)
             minBlue = entry[0];
         entry += sizeof(RGBQUAD);
     }
-    greenSpan = maxGreen - minGreen;
     redSpan = maxRed - minRed;
+    greenSpan = maxGreen - minGreen;
     blueSpan = maxBlue - minBlue;
-    if (blueSpan < redSpan)
+    if (redSpan > blueSpan)
         return (greenSpan <= redSpan) + 1;
-    return blueSpan < greenSpan;
+    return greenSpan > blueSpan;
 }
 
 // Shell sort of palette indices by their keys, largest first.
