@@ -106,27 +106,9 @@ typedef struct VictorJpegMemoryFile {
     long m_position;
 } VictorJpegMemoryFile;
 
-// A memory file written through the file channel: a ring of chunks.
-typedef struct VictorJpegChunk VictorJpegChunk;
-struct VictorJpegChunk {
-    void* m_data;
-    long m_size;
-    VictorJpegChunk* m_next;
-    VictorJpegChunk* m_previous;
-};
-
-typedef struct VictorJpegMemoryOutput {
-    int m_handle;
-    long m_size;
-    int m_count;
-    VictorJpegChunk* m_head;
-    VictorJpegChunk* m_tail;
-} VictorJpegMemoryOutput;
-
 typedef int (__stdcall* VictorJpegClose)(int file);
 typedef long (__stdcall* VictorJpegSeek)(int file, long offset, int origin);
 typedef unsigned int (__stdcall* VictorJpegRead)(int file, void* buffer, unsigned int count);
-typedef unsigned int (__stdcall* VictorJpegWrite)(int file, const void* buffer, unsigned int count);
 
 // JPEG .rdata, behind the print member's dither matrix. Every table starts
 // 8-byte aligned; the zero bytes after an unaligned end (four after each
@@ -216,8 +198,9 @@ DATA(0x0068d354) unsigned char g_victorJpegEndOfImage[2] = { 0xff, 0xd9 };
 
 // The module's lock and its cleanup, entry 4 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss.
-DATA(0x006aafe8) static VictorLock g_victorLock4;
+// Retail places the lock in this member's .bss, behind the uninitialized
+// statics (an explicit zero, see VictorLock in victor.h).
+DATA(0x006aafe8) static VictorLock g_victorLock4 = { 0 };
 
 // The module's state, shared by one call at a time under the lock. The
 // tables' component arrays are indexed by the selectors the header gives.
@@ -241,11 +224,20 @@ static VictorJpegFrame g_victorJpegFrame;
 static VictorJpegClose g_victorJpegClose;
 static VictorJpegSeek g_victorJpegSeek;
 static VictorJpegRead g_victorJpegRead;
-static VictorJpegWrite g_victorJpegWrite;
-static unsigned long g_victorJpegBitBuffer;
-static int g_victorJpegBitCount;
-static VictorJpegMemoryFile g_victorJpegMemoryFiles[4];
-static VictorJpegMemoryOutput g_victorJpegMemoryOutputs[4];
+// The entropy coder's bit accumulator and its count are commons in the
+// period DLLs (4.11 0x41c01c and 0x41c020, 4.25 0x41f020 and 0x41f024,
+// among the allocation module's): tentative definitions of the C original,
+// as the 1993 DOS library's savejpg.c has two communal variables
+// (HuffData_, JPEGMark_). /OPT:REF drops such a common with its readers,
+// and retail's member holds the remaining 476 bytes of state (488 with
+// their alignment) ahead of its lock.
+unsigned long g_victorJpegBitBuffer;
+int g_victorJpegBitCount;
+// The memory files loadjpgfrombuffer reads through. Defined with an
+// initializer: the period DLLs keep the table in .data behind the lock
+// and the JFIF pointer (4.11 0x41e698, 4.25 0x4215a4), so VC5 emits it
+// into .bss behind the lock.
+static VictorJpegMemoryFile g_victorJpegMemoryFiles[4] = { 0 };
 
 static int __stdcall victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image);
 static void __stdcall victorJpegFreeTables(void);
@@ -278,17 +270,11 @@ static void __stdcall victorJpegReadQuantTable(VictorJpegTable* table, short* qu
 static void __stdcall victorJpegReadHuffmanTable(VictorJpegTable* table, VictorJpegHuffman* huffman);
 static void __stdcall victorJpegBuildHuffman(const unsigned char* bits, const unsigned char* values,
                                              int count, VictorJpegHuffman* huffman, int decoder);
-static int __stdcall victorJpegSave(const char* filename, unsigned char** buffer, imgdes* image,
-                                    int quality);
-static int __stdcall victorJpegCopyMemoryOutput(int file, unsigned char** buffer);
 static int __stdcall victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height);
 static int __stdcall victorJpegWriteHeaders(int height, int width);
 static int __stdcall victorJpegSetupComponents(int components);
 static int __stdcall victorJpegBuildEncoderTables(void);
 static int __stdcall victorJpegScaleQuantTables(int quality);
-static unsigned int __stdcall victorJpegWriteMemory(int file, const void* buffer, unsigned int count);
-static int __stdcall victorJpegCloseMemoryOutput(int file);
-static int __stdcall victorJpegCreateMemoryOutput(void);
 static void __stdcall victorJpegPutBits(unsigned long code, int size);
 static void __stdcall victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* component);
 static void __stdcall victorJpegQuantize(short* quant, short* coefficients);
@@ -311,7 +297,6 @@ static void __stdcall victorJpegWriteQuantTable(VictorJpegTable* table, unsigned
 static int __stdcall victorJpegSetupFrame(unsigned int components);
 static int __stdcall victorJpegDecodeHuffman(VictorJpegHuffman* huffman);
 static unsigned int __stdcall victorJpegReadableLength(const void* pointer, unsigned int size);
-static VictorJpegChunk* __stdcall victorJpegAppendChunk(VictorJpegMemoryOutput* output);
 
 #define victorJpegBigEndian16(p) \
     (unsigned int)(((p)[0] << 8) | (p)[1])
@@ -1231,18 +1216,17 @@ static void __stdcall victorJpegBuildHuffman(const unsigned char* bits, const un
     }
 }
 
-// repfiles98 0x40d510 (exported)
+// Victor 4.11 0x40d4f0 (exported): writes the image area as a baseline
+// JFIF file. Palette images are written as colour, grey ones (image type
+// bit 0) as one component. A failed file is deleted.
+// repfiles98 (4.12) routes this through a worker shared with
+// savejpgtobuffer (0x40d510, 0x40d528, 0x40d73c), which writes into a
+// table of four memory outputs (80 bytes, initialized, behind the memory
+// files in the 4.25 DLL's .data). Retail's library has neither: between
+// this member's lock and the TIFF member's lock retail's .bss holds 188
+// bytes, the memory files' 48 and the TIFF state's 136, so the writer is
+// the 4.11 form, which calls _lwrite and _lclose itself.
 int __stdcall savejpg(const char* filename, imgdes* image, int quality)
-{
-    return victorJpegSave(filename, 0, image, quality);
-}
-
-// repfiles98 0x40d528: writes the image area as a baseline JFIF file, or
-// into a global-memory block whose locked address goes to *buffer.
-// Palette images are written as colour, grey ones (image type bit 0) as
-// one component. A failed file is deleted.
-static int __stdcall victorJpegSave(const char* filename, unsigned char** buffer, imgdes* image,
-                                    int quality)
 {
     OFSTRUCT file;
     int components;
@@ -1254,21 +1238,10 @@ static int __stdcall victorJpegSave(const char* filename, unsigned char** buffer
         g_victorLock4.m_initialized = 1;
     }
     EnterCriticalSection(&g_victorLock4.m_section);
-    if (!filename) {
-        *buffer = 0;
-        g_victorJpegFile = victorJpegCreateMemoryOutput();
-        if (g_victorJpegFile < 0)
-            status = -10;
-        g_victorJpegClose = victorJpegCloseMemoryOutput;
-        g_victorJpegWrite = victorJpegWriteMemory;
+    g_victorJpegFile = OpenFile(filename, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
+    if (g_victorJpegFile < 0) {
+        status = -10;
     } else {
-        g_victorJpegFile = OpenFile(filename, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
-        if (g_victorJpegFile < 0)
-            status = -10;
-        g_victorJpegClose = (VictorJpegClose)_lclose;
-        g_victorJpegWrite = (VictorJpegWrite)_lwrite;
-    }
-    if (!status) {
         int width;
         int height;
         components = 3;
@@ -1294,61 +1267,19 @@ static int __stdcall victorJpegSave(const char* filename, unsigned char** buffer
                     if (!status) {
                         status = victorJpegEncodeImage(image, width, height);
                         if (!status
-                            && g_victorJpegWrite(g_victorJpegFile, g_victorJpegEndOfImage, 2) != 2)
+                            && _lwrite(g_victorJpegFile,
+                                       (const char*)g_victorJpegEndOfImage, 2) != 2)
                             status = -3;
                     }
                 }
             }
         }
         victorJpegFreeTables();
-        if (!filename) {
-            if (status == -3)
-                status = -14;
-            if (g_victorJpegError == 0x27)
-                g_victorJpegError = 14;
-            if (!status)
-                status = victorJpegCopyMemoryOutput(g_victorJpegFile, buffer);
-        }
-        g_victorJpegClose(g_victorJpegFile);
-        if (status && filename)
+        _lclose(g_victorJpegFile);
+        if (status)
             OpenFile(filename, &file, OF_DELETE);
     }
     LeaveCriticalSection(&g_victorLock4.m_section);
-    return status;
-}
-
-// repfiles98 0x40d73c (exported)
-int __stdcall savejpgtobuffer(unsigned char** buffer, imgdes* image, int quality)
-{
-    return victorJpegSave(0, buffer, image, quality);
-}
-
-// repfiles98 0x40d754: gathers a memory output's chunks into one locked
-// global-memory block.
-static int __stdcall victorJpegCopyMemoryOutput(int file, unsigned char** buffer)
-{
-    int status = -14;
-    if (file >= 1 && file <= 4) {
-        VictorJpegMemoryOutput* output = &g_victorJpegMemoryOutputs[file - 1];
-        int count = output->m_count;
-        if (output->m_size) {
-            unsigned char* pixels = (unsigned char*)(GlobalLock(GlobalAlloc(GHND, output->m_size)));
-            if (pixels) {
-                VictorJpegChunk* chunk;
-                *buffer = pixels;
-                chunk = output->m_head;
-                while (count-- > 0) {
-                    output->m_tail = chunk->m_next;
-                    if (chunk) {
-                        memcpy(pixels, chunk->m_data, chunk->m_size);
-                        pixels += chunk->m_size;
-                    }
-                    chunk = output->m_tail;
-                }
-                status = 0;
-            }
-        }
-    }
     return status;
 }
 
@@ -1398,7 +1329,8 @@ static int __stdcall victorJpegEncodeImage(imgdes* image, unsigned int width, un
             start -= rowStep;
         }
         victorJpegPutBits(0x7f, 7);
-        if (g_victorJpegWrite(g_victorJpegFile, g_victorJpegBuffer, g_victorJpegPosition)
+        if (_lwrite(g_victorJpegFile, (const char*)g_victorJpegBuffer,
+                    g_victorJpegPosition)
             != g_victorJpegPosition)
             status = -3;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -1521,7 +1453,7 @@ static int __stdcall victorJpegWriteHeaders(int height, int width)
             selectors += 2;
         }
         header[used - 2] = 0x3f;
-        if (g_victorJpegWrite(g_victorJpegFile, header, used) != used)
+        if (_lwrite(g_victorJpegFile, (const char*)header, used) != used)
             status = -3;
         free(header);
     }
@@ -1612,61 +1544,6 @@ static int __stdcall victorJpegScaleQuantTables(int quality)
     return 0;
 }
 
-// repfiles98 0x40df68: the memory output's write: one chunk per call.
-static unsigned int __stdcall victorJpegWriteMemory(int file, const void* buffer, unsigned int count)
-{
-    unsigned int written = (unsigned int)(-1);
-    if (file >= 1 && file <= 4) {
-        VictorJpegMemoryOutput* output = &g_victorJpegMemoryOutputs[file - 1];
-        VictorJpegChunk* chunk = victorJpegAppendChunk(output);
-        if (chunk) {
-            written = count;
-            if (written) {
-                chunk->m_data = calloc(written, 1);
-                if (chunk->m_data)
-                    memcpy(chunk->m_data, buffer, written);
-            }
-            chunk->m_size = written;
-            output->m_size += written;
-        }
-    }
-    return written;
-}
-
-// repfiles98 0x40dfe0: frees a memory output's chunks.
-static int __stdcall victorJpegCloseMemoryOutput(int file)
-{
-    if (file >= 1 && file <= 4) {
-        VictorJpegMemoryOutput* output = &g_victorJpegMemoryOutputs[file - 1];
-        VictorJpegChunk* chunk = output->m_head;
-        int count = output->m_count;
-        while (count-- > 0) {
-            output->m_tail = chunk->m_next;
-            if (chunk) {
-                free(chunk->m_data);
-                free(chunk);
-            }
-            chunk = output->m_tail;
-        }
-        output->m_handle = 0;
-    }
-    return 0;
-}
-
-// repfiles98 0x40e040
-static int __stdcall victorJpegCreateMemoryOutput(void)
-{
-    int i;
-    for (i = 0; i < 4; ++i) {
-        if (!g_victorJpegMemoryOutputs[i].m_handle) {
-            memset(&g_victorJpegMemoryOutputs[i], 0, sizeof(g_victorJpegMemoryOutputs[i]));
-            g_victorJpegMemoryOutputs[i].m_handle = i + 1;
-            return i + 1;
-        }
-    }
-    return -10;
-}
-
 // repfiles98 0x40e070: appends bits to the entropy-coded data, stuffing a
 // zero after each 0xff and flushing the buffer when nearly full.
 static void __stdcall victorJpegPutBits(unsigned long code, int size)
@@ -1685,7 +1562,8 @@ static void __stdcall victorJpegPutBits(unsigned long code, int size)
         do {
             unsigned int value;
             if (g_victorJpegPosition >= 0xfff0) {
-                if (g_victorJpegWrite(g_victorJpegFile, g_victorJpegBuffer, g_victorJpegPosition)
+                if (_lwrite(g_victorJpegFile, (const char*)g_victorJpegBuffer,
+                    g_victorJpegPosition)
                     != g_victorJpegPosition)
                     RaiseException(0x27, 0, 0, 0);
                 g_victorJpegPosition = 0;
@@ -2270,25 +2148,4 @@ static unsigned int __stdcall victorJpegReadableLength(const void* pointer, unsi
             readable = middle;
     }
     return readable;
-}
-
-// repfiles98 0x40f178: appends a chunk to a memory output's ring.
-static VictorJpegChunk* __stdcall victorJpegAppendChunk(VictorJpegMemoryOutput* output)
-{
-    VictorJpegChunk* chunk = (VictorJpegChunk*)(calloc(1, sizeof(VictorJpegChunk)));
-    if (!chunk)
-        return 0;
-    if (!output->m_head) {
-        output->m_head = chunk;
-        chunk->m_next = chunk;
-        chunk->m_previous = chunk;
-    } else {
-        chunk->m_next = output->m_tail->m_next;
-        chunk->m_previous = output->m_tail;
-        chunk->m_next->m_previous = chunk;
-        chunk->m_previous->m_next = chunk;
-    }
-    ++output->m_count;
-    output->m_tail = chunk;
-    return chunk;
 }

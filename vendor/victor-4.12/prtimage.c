@@ -72,8 +72,9 @@ static VictorPrintCallback g_victorPrintCallback;
 
 // The module's lock and its cleanup, entry 5 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss.
-DATA(0x006aade0) static VictorLock g_victorLock3;
+// Retail places the lock in this member's .bss, behind the uninitialized
+// statics (an explicit zero, see VictorLock in victor.h).
+DATA(0x006aade0) static VictorLock g_victorLock3 = { 0 };
 
 static int __stdcall victorPrintImage(HWND window, HDC printer, int mode,
                                       imgdes* image, RECT* area, int frameWidth,

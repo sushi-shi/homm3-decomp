@@ -12,8 +12,9 @@
 
 // The module's lock and its cleanup, entry 7 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss.
-DATA(0x006aad60) static VictorLock g_victorLock1;
+// Retail places the lock in this member's .bss, behind the uninitialized
+// statics (an explicit zero, see VictorLock in victor.h).
+DATA(0x006aad60) static VictorLock g_victorLock1 = { 0 };
 
 
 // The threshold and the pixel size of one overlay at a time under the

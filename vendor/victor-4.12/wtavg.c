@@ -12,8 +12,9 @@
 
 // The module's lock and its cleanup, entry 8 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss.
-DATA(0x006aad38) static VictorLock g_victorLock0;
+// Retail places the lock in this member's .bss, behind the uninitialized
+// statics (an explicit zero, see VictorLock in victor.h).
+DATA(0x006aad38) static VictorLock g_victorLock0 = { 0 };
 
 
 // The two weights, in percent, of one average at a time under the lock.

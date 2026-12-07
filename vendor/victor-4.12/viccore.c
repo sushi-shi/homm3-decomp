@@ -50,14 +50,22 @@ static void __cdecl victorRunModuleCleanups(void)
     } while (cleanup >= g_victorModuleCleanups);
 }
 
-// The library initializer's state (repfiles98 keeps the attach count in
-// .data directly ahead of the cleanup table; this member's zero dword at
-// 0x68d29c follows the table). Names are ours.
+// The library initializer's state. Names are ours. The period DLLs keep
+// the attach count in .data directly ahead of the cleanup table (4.11
+// 0x41ed00), the GDI32 handle in this module's own .bss (4.11 0x41c63c,
+// between the TIFF module's and wtaverage's) and the Windows version, the
+// platform and the instance among the commons, with the DIB mode and the
+// two GDI entry points (4.11 0x41c00c, 0x41c010, 0x41c014 behind 0x41c000,
+// 0x41c004, 0x41c008): one file static, one initialized file static and
+// three more tentative definitions. Retail agrees: this member's .bss is
+// the eight bytes ahead of wtaverage's (the handle, and the zero count
+// behind it), and /OPT:REF drops the three commons with the initializer,
+// their only reader.
 static int g_victorAttachCount = 0;
 static HMODULE g_victorGdi;
-static unsigned int g_victorWindowsVersion;
-static int g_victorPlatform;
-static HINSTANCE g_victorInstance;
+unsigned int g_victorWindowsVersion;
+int g_victorPlatform;
+HINSTANCE g_victorInstance;
 
 // repfiles98 0x415470, the DLL build's entry point: the first attach
 // enables DIB sections on Windows 95 and on NT 3.50 or later, looking both

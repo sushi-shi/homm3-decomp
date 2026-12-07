@@ -216,8 +216,9 @@ DATA(0x0068d658) VictorTiffCodecOptions g_victorTiffCodecOptions = {
 
 // The module's lock and its cleanup, entry 3 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss.
-DATA(0x006ab0c0) static VictorLock g_victorLock5;
+// Retail places the lock in this member's .bss, behind the uninitialized
+// statics (an explicit zero, see VictorLock in victor.h).
+DATA(0x006ab0c0) static VictorLock g_victorLock5 = { 0 };
 
 // The open file's buffer: allocated block, file, read or write position,
 // the position that triggers a refill or flush, the bytes held and the
@@ -299,23 +300,30 @@ static long g_victorTiffStripByteCountsOffset;
 static long g_victorTiffColormapOffset;
 static unsigned long g_victorTiffColormapSize;
 static unsigned long g_victorTiffRowsPerStrip;
-static short g_victorTiffPage;
+// Name fits retail's .bss order; no native spelling. (The member's 25
+// uninitialized statics are 130 bytes; retail has 136 ahead of the lock,
+// which leaves no alignment gap in front of either block. Under
+// g_victorTiffPage the strips' block stood four bytes off.)
+static short g_victorTiffPageIndex;
 static short g_victorTiffPageCount;
 static unsigned long g_victorTiffFillOrder;
 static unsigned long g_victorTiffT4Options;
 static unsigned int g_victorTiffStripOffsetsType;
 static unsigned int g_victorTiffStripByteCountsType;
 static int g_victorTiffMotorola;
-// The Predictor field, which the LZW decoder reads. repfiles98 keeps it
-// among the DLL's commons (0x41c018).
-static unsigned long g_victorTiffPredictor;
+// The Predictor field, which the LZW decoder reads. The period DLLs keep
+// it among the commons (repfiles98 and 4.11 0x41c018, 4.25 0x41f01c): a
+// tentative definition of the C original (the 1993 DOS library's savetif.c
+// has a communal TIFMark_), which /OPT:REF drops with its readers.
+unsigned long g_victorTiffPredictor;
 
 // Whether LZW may be used: repfiles98's unlockLZW (0x409fb0, the GIF
 // module) sets it through victorUnlockLzw and the codecs refuse
 // otherwise. repfiles98 initializes it (0x41ed54, behind the codecs' own
-// copy of the T.4 tables); here it is .bss, which keeps the member's .data
-// at retail's extent.
-static int g_victorLzwUnlocked;
+// copy of the T.4 tables): an explicit zero, which VC5 emits into .bss
+// behind the lock (retail's four bytes between this member's lock and the
+// TGA member).
+static int g_victorLzwUnlocked = 0;
 
 int __stdcall savetifpage(const char* filename, imgdes* image, int compression, int page);
 int __stdcall loadtifpage(const char* filename, imgdes* image, int page);
@@ -391,7 +399,7 @@ int __cdecl victorPackBits(unsigned char* destination, unsigned char* source, in
 static void __stdcall victorCountRuns(unsigned char* source, unsigned char* runs, int count);
 int __cdecl victorUnpackBits(unsigned char* destination, unsigned char* source, int count);
 
-// Victor's set-bit-range helper (victor_bits.cpp, repfiles98 0x406198).
+// Victor's set-bit-range helper (onebit.c, repfiles98 0x406198).
 void __stdcall victorSetBits(int offset, unsigned char* row, int count, int limit);
 // The palette-image operation wrapper (rgbtopal.c, 0x408028).
 int __cdecl victorFilterPaletteImage(VictorImageOperation operation, imgdes* source,
@@ -472,7 +480,7 @@ int __stdcall savetifpage(const char* filename, imgdes* image, int compression, 
         g_victorTiffPageCount = page >= 0;
         _lwrite(handle, (LPCSTR)g_victorTiffHeader, 8);
     }
-    g_victorTiffPage = (short)page;
+    g_victorTiffPageIndex = (short)page;
     ifdOffset = _llseek(g_victorTiffBuffer.m_file, 0, 1);
     g_victorTiffColumns = image->endx - image->stx + 1;
     g_victorTiffRows = image->endy - image->sty + 1;
@@ -644,7 +652,7 @@ static void __stdcall victorTiffWriteIfd(imgdes* image, long ifdOffset)
     count = 16;
     if (g_victorTiffPageCount > 0) {
         memcpy(&entries[16], &g_victorTiffTagDefaults[0], sizeof(VictorTiffEntry));
-        entries[16].m_value = ((long)g_victorTiffPage << 16)
+        entries[16].m_value = ((long)g_victorTiffPageIndex << 16)
             | (long)g_victorTiffPageCount;
         count = 17;
     }
@@ -811,7 +819,7 @@ static int __stdcall victorTiffScanPages(int* pageCount, int* pages, int maxPage
     long saved = _llseek(g_victorTiffBuffer.m_file, 0, 1);
     int status;
     _llseek(g_victorTiffBuffer.m_file, 0, 0);
-    g_victorTiffPage = 0;
+    g_victorTiffPageIndex = 0;
     g_victorTiffPageCount = -1;
     status = victorTiffReadHeader();
     if (!status) {
@@ -832,10 +840,10 @@ static int __stdcall victorTiffScanPages(int* pageCount, int* pages, int maxPage
                 _llseek(g_victorTiffBuffer.m_file, here, 0);
             }
             if (g_victorTiffPageCount == -1)
-                ++g_victorTiffPage;
+                ++g_victorTiffPageIndex;
             if (!pages || listed >= maxPages || status)
                 break;
-            *pages++ = g_victorTiffPage;
+            *pages++ = g_victorTiffPageIndex;
             ++listed;
             if (!next)
                 break;
@@ -846,7 +854,7 @@ static int __stdcall victorTiffScanPages(int* pageCount, int* pages, int maxPage
         }
     }
     if (g_victorTiffPageCount == -1)
-        g_victorTiffPageCount = g_victorTiffPage;
+        g_victorTiffPageCount = g_victorTiffPageIndex;
     *pageCount = g_victorTiffPageCount;
     _llseek(g_victorTiffBuffer.m_file, saved, 0);
     return status;
@@ -1477,19 +1485,19 @@ static int __stdcall victorTiffReadInfo(const char* filename, VictorTiffData* da
     if (g_victorTiffBuffer.m_file < 0)
         return -4;
     link.m_rewrite = 0;
-    g_victorTiffPage = 0;
+    g_victorTiffPageIndex = 0;
     g_victorTiffPageCount = -1;
     status = victorTiffReadHeader();
     if (!status) {
         for (;;) {
             status = victorTiffReadIfd(data, &next, &link);
             if (g_victorTiffPageCount == -1)
-                ++g_victorTiffPage;
+                ++g_victorTiffPageIndex;
             if (!next)
                 break;
             if (status)
                 goto close;
-            if (page == -1 || g_victorTiffPage == page)
+            if (page == -1 || g_victorTiffPageIndex == page)
                 break;
             if (_llseek(g_victorTiffBuffer.m_file, next, 0) != next) {
                 status = -6;
@@ -1497,11 +1505,11 @@ static int __stdcall victorTiffReadInfo(const char* filename, VictorTiffData* da
             }
         }
     }
-    if (!status && page != -1 && g_victorTiffPage != page)
+    if (!status && page != -1 && g_victorTiffPageIndex != page)
         status = -51;
 close:
     if (g_victorTiffPageCount == -1)
-        g_victorTiffPageCount = g_victorTiffPage;
+        g_victorTiffPageCount = g_victorTiffPageIndex;
     _lclose(g_victorTiffBuffer.m_file);
     return status;
 }
@@ -1995,7 +2003,7 @@ static int __stdcall victorTiffReadIfd(VictorTiffData* data, long* next,
                 victorTiffEntryOffset(entry, &valueOffset, position + offset);
                 victorTiffReadValues(valueOffset, entry->m_type, values, entry->m_count);
                 g_victorTiffPageCount = (short)values[0];
-                g_victorTiffPage = (short)values[1];
+                g_victorTiffPageIndex = (short)values[1];
                 break;
             case 0x13d:
                 status = victorTiffEntryValue(entry, &g_victorTiffPredictor);

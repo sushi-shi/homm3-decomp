@@ -42,8 +42,9 @@ typedef struct VictorSortedPalette {
 
 // The module's lock and its cleanup, entry 6 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss.
-DATA(0x006aad98) static VictorLock g_victorLock2;
+// Retail places the lock in this member's .bss, behind the uninitialized
+// statics (an explicit zero, see VictorLock in victor.h).
+DATA(0x006aad98) static VictorLock g_victorLock2 = { 0 };
 
 // The module's state, shared by one match at a time under the lock: the
 // octree's depth, the 32K-entry result cache with its 4 KB of valid bits,

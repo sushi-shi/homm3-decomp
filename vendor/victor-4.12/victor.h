@@ -145,7 +145,16 @@ extern unsigned int g_victorDibMode;
 // Victor's per-module lock: each of eight unrecovered cleanups at
 // 0x604620..0x604700 runs `if (m_initialized) { DeleteCriticalSection(
 // &m_section); m_initialized = 0; }` on one record, the flag at +0x18.
-// Type and member names are invented.
+// Original: VIC_CRITICAL_SECTION { CRITICAL_SECTION cs; BOOL initialized; }
+// (VICDEFS.H 4.11); our member names are invented.
+// Each module defines its lock with an initializer: the period DLLs keep
+// every lock in .data (4.11: colour matching 0x41e108, cover 0x41e12c,
+// print 0x41e184, BMP 0x41e258, JPEG 0x41e678, TGA 0x41e70c, TIFF
+// 0x41ea30, wtaverage 0x41f080), and VC5 emits an all-zero initializer
+// into .bss behind the object's uninitialized statics. Retail has each lock
+// there: behind the two weights, cover's two values, the six colour-matching
+// pointers, the print state's 36 bytes and the seven TGA and BMP values,
+// the sizes of those modules' .bss in the 4.11 and 4.25 DLLs.
 typedef struct VictorLock {
     CRITICAL_SECTION m_section;
     int m_initialized;

@@ -21,8 +21,9 @@ DATA(0x0068d768) unsigned char g_victorBmpRowFactors[8] = { 0, 2, 0, 0, 2, 1, 0,
 
 // The module's lock and its cleanup, entry 1 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss.
-DATA(0x006ab140) static VictorLock g_victorLock7;
+// Retail places the lock in this member's .bss, behind the uninitialized
+// statics (an explicit zero, see VictorLock in victor.h).
+DATA(0x006ab140) static VictorLock g_victorLock7 = { 0 };
 
 
 // The module's state, shared by one call at a time under the lock: the
