@@ -594,9 +594,12 @@ void heroWindow::AddWidgetsToMessageStream()
 }
 
 // Nested sleeps notify widgets only on the first sleep and final wake.
+// Dreamcast and HD Android spell the adventure window's
+// TAdventureMapWindow::SleepAllWidgets(bool); Complete's callers reach this
+// heroWindow body through the adventure window pointer.
 VA(0x005ff5b0, 0x33)
 MAC_ADDRESS(0x20bd40, 0x74)  // anchor-callee, callers byte-proven
-void heroWindow::sleepAllWidgets(bool sleep)
+void heroWindow::SleepAllWidgets(bool sleep)
 {
     if (sleep) {
         if (m_sleepCount++ == 0)

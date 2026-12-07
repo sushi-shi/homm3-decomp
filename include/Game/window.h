@@ -127,7 +127,7 @@ private:
     void RestoreBackground(bool update);
 
 public:
-    void sleepAllWidgets(bool sleep);
+    void SleepAllWidgets(bool sleep);
 
     virtual ~heroWindow();
     virtual int Open(int newPriority, bool update);

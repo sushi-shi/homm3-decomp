@@ -1096,9 +1096,9 @@ void heroWindowManager::sleepAllWindows(bool sleep)
     heroWindow* window;
     if (sleep) {
         for (window = tailWindow; window; window = window->prevWindow)
-            window->sleepAllWidgets(true);
+            window->SleepAllWidgets(true);
     } else {
         for (window = headWindow; window; window = window->nextWindow)
-            window->sleepAllWidgets(false);
+            window->SleepAllWidgets(false);
     }
 }

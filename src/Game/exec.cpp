@@ -187,7 +187,7 @@ void executive::CallManager(baseManager* newManager)
     try {
         if (saved == gpAdvManager) {
             gpAdvManager->status = baseManager::STATUS_SUSPENDED;
-            gpAdvManager->advWindow->sleepAllWidgets(true);
+            gpAdvManager->advWindow->SleepAllWidgets(true);
             gpAdvManager->bHeroLogoShowing = 0;
         } else {
             RemoveManager(currentManager);
@@ -205,7 +205,7 @@ void executive::CallManager(baseManager* newManager)
         } catch (...) {
             if (saved == gpAdvManager) {
                 gpAdvManager->status = baseManager::STATUS_ACTIVE;
-                gpAdvManager->advWindow->sleepAllWidgets(false);
+                gpAdvManager->advWindow->SleepAllWidgets(false);
             } else {
                 if (AddManager(saved, -1))
                     ShutDown(GameText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
@@ -214,7 +214,7 @@ void executive::CallManager(baseManager* newManager)
         }
         if (saved == gpAdvManager) {
             gpAdvManager->status = baseManager::STATUS_ACTIVE;
-            gpAdvManager->advWindow->sleepAllWidgets(false);
+            gpAdvManager->advWindow->SleepAllWidgets(false);
             gpAdvManager->RedrawAdvScreen(true, false);
             KBChangeMenu(gDefaultMenu);
             gpAdvManager->ForceNewHover();

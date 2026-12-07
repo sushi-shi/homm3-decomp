@@ -507,7 +507,7 @@ SIZE(TDrawParts, 0x10);
 
 // It derives heroWindow because executive::CallManager calls
 // `SleepAllWidgets` on this very +0x44 pointer and retail's reloc
-// resolves to `?SleepAllWidgets@heroWindow@@QAEXE@Z` - the base body,
+// resolves to `?SleepAllWidgets@heroWindow@@QAEX_N@Z` - the base body,
 // not an override.
 class TAdventureMapWindow : public heroWindow {
 public:
