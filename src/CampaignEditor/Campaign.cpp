@@ -1161,6 +1161,13 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // 94.81; one map pointer taken for both reads 96.39. The map editor's first-player searches (MapValidation.cpp) and
 // the bonus dialog's town-type test (OnSelChangePlayerCombo, new type read
 // after the -1 check) do not fit retail's order here.
+// `homm3 vc6 color-trace` (2026-12-07, docs/vc6/regalloc.md section 3b):
+// C2 colors pOldMap's wrapper with the building-bonus index (priority 83,
+// ESI) and the hero-bonus index (81, ESI) before the zero/pBonusOptions
+// group (81, EDI). Retail gives that group ESI first: forcing the other two
+// to EDI gives 0.9808 strict similarity. It needs a priority above 83 with
+// the same instructions; `while (i-- > 0)` (81, other loop code) and the
+// forwarded getPlayer() re-read (unchanged) do not supply it.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
