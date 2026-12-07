@@ -258,7 +258,7 @@ VA(0x0042e430, 0x97)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpell& bonus)
 {
     _m_name.Format(kGiveBonusFmtStr,
-                   static_cast<const char*>(TFormattedString(kSpellBonusFmtStr, akSpellTraits[bonus.getSpell()].m_name)),
+                   static_cast<const char*>(TFormattedString(kBonusSpellFmtStr, akSpellTraits[bonus.getSpell()].m_name)),
                    _getHeroName(bonus));
 }
 
@@ -282,7 +282,7 @@ VA(0x0042e5a0, 0x50)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusBuilding& bonus)
 {
     int townType = _getPlayer().m_mainTownType;
-    _m_name.Format(kBuildBonusFmtStr, akTownTypeTraits[townType].m_akBuildingTraits[bonus.getBuilding()].m_pName);
+    _m_name.Format(kBuildingBonusFmtStr, akTownTypeTraits[townType].m_akBuildingTraits[bonus.getBuilding()].m_pName);
 }
 
 VA(0x0042e5f0, 0x38)
@@ -501,8 +501,8 @@ void TScenarioOptionsBonusDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x0042f410, 0x9b)
 BOOL TScenarioOptionsBonusDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kPlayerStaticStr);
-    GetDlgItem(IDC_OPTIONS_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kOptionsStaticStr);
+    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
+    GetDlgItem(IDC_OPTIONS_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kBonusOptionsStaticStr);
     GetDlgItem(IDC_ADD_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
     GetDlgItem(IDC_EDIT_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
     GetDlgItem(IDC_DELETE_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);
@@ -777,8 +777,8 @@ void TScenarioOptionsCrossoverScenarioDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x00430270, 0xbe)
 BOOL TScenarioOptionsCrossoverScenarioDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_SCENARIO_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kScenarioColumnStr);
-    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kPlayerStaticStr);
+    GetDlgItem(IDC_SCENARIO_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kSourceScenarioStr);
+    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
     GetDlgItem(IDC_ADD_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
     GetDlgItem(IDC_EDIT_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
     GetDlgItem(IDC_DELETE_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);
@@ -1022,7 +1022,7 @@ VA(0x00431000, 0xbe)
 BOOL TScenarioOptionsStartingHeroDlg::OnInitDialog()
 {
     GetDlgItem(IDC_HERO_COLUMN_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kHeroColumnStr);
-    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kPlayerStaticStr);
+    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
     GetDlgItem(IDC_ADD_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
     GetDlgItem(IDC_EDIT_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
     GetDlgItem(IDC_DELETE_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);

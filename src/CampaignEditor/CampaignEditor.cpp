@@ -255,7 +255,7 @@ BOOL TCampaignEditorApp::InitInstance()
         {
             CClientDC dc(NULL);
             if (dc.GetDeviceCaps(BITSPIXEL) < 16) {
-                AfxMessageBox(kDisplayDepthErrorStr);
+                AfxMessageBox(kDisplayBitDepthErrorStr);
                 exit(-1);
             }
         }
@@ -342,7 +342,7 @@ int CAboutDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
     if (CDialog::OnCreate(lpCreateStruct) == -1)
         return -1;
-    SetWindowText(kAboutCaptionStr);
+    SetWindowText(kAboutBoxCaptionStr);
     return 0;
 }
 

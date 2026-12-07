@@ -66,16 +66,18 @@ VA_COMPGEN(0x00416f80, 0xb, STATIC_CTOR, kCampaignFileFilterStr)
 DATA(0x004c7054) const char* const& kCampaignFileFilterStr = akGeneralStringImp[3];
 VA_COMPGEN(0x00416fa0, 0xb, STATIC_CTOR, kCampaignFileRegNameStr)
 DATA(0x004c72d8) const char* const& kCampaignFileRegNameStr = akGeneralStringImp[4];
-VA_COMPGEN(0x00416fc0, 0xb, STATIC_CTOR, kDisplayDepthErrorStr)
-DATA(0x004c746c) const char* const& kDisplayDepthErrorStr = akGeneralStringImp[5];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00416fc0, 0xb, STATIC_CTOR, kDisplayBitDepthErrorStr)
+DATA(0x004c746c) const char* const& kDisplayBitDepthErrorStr = akGeneralStringImp[5];
 VA_COMPGEN(0x00416fe0, 0xb, STATIC_CTOR, kDebugBuildStr)
 DATA(0x004c7154) const char* const& kDebugBuildStr = akGeneralStringImp[6];
 VA_COMPGEN(0x00417000, 0xb, STATIC_CTOR, kReleaseBuildStr)
 DATA(0x004c70f8) const char* const& kReleaseBuildStr = akGeneralStringImp[7];
 VA_COMPGEN(0x00417020, 0xb, STATIC_CTOR, kOKStr)
 DATA(0x004c7060) const char* const& kOKStr = akGeneralStringImp[8];
-VA_COMPGEN(0x00417040, 0xb, STATIC_CTOR, kAboutCaptionStr)
-DATA(0x004c7108) const char* const& kAboutCaptionStr = akGeneralStringImp[9];
+// The map editor's spelling (kAboutBoxCaptionStr); retail's .bss walk takes it.
+VA_COMPGEN(0x00417040, 0xb, STATIC_CTOR, kAboutBoxCaptionStr)
+DATA(0x004c7108) const char* const& kAboutBoxCaptionStr = akGeneralStringImp[9];
 VA_COMPGEN(0x00417060, 0xb, STATIC_CTOR, kPlayerNameFmtStr)
 DATA(0x004c7454) const char* const& kPlayerNameFmtStr = akGeneralStringImp[10];
 VA_COMPGEN(0x00417080, 0xb, STATIC_CTOR, kRandomTownStr)
@@ -106,34 +108,43 @@ VA_COMPGEN(0x00417200, 0xb, STATIC_CTOR, kRandomHeroStr)
 DATA(0x004c7470) const char* const& kRandomHeroStr = akGeneralStringImp[23];
 VA_COMPGEN(0x00417220, 0xb, STATIC_CTOR, kNoneStr)
 DATA(0x004c702c) const char* const& kNoneStr = akGeneralStringImp[24];
-VA_COMPGEN(0x00417240, 0xb, STATIC_CTOR, kEasyStr)
-DATA(0x004c7198) const char* const& kEasyStr = akGeneralStringImp[25];
-VA_COMPGEN(0x00417260, 0xb, STATIC_CTOR, kNormalStr)
-DATA(0x004c7194) const char* const& kNormalStr = akGeneralStringImp[26];
-VA_COMPGEN(0x00417280, 0xb, STATIC_CTOR, kHardStr)
-DATA(0x004c6fcc) const char* const& kHardStr = akGeneralStringImp[27];
-VA_COMPGEN(0x004172a0, 0xb, STATIC_CTOR, kExpertStr)
-DATA(0x004c7394) const char* const& kExpertStr = akGeneralStringImp[28];
-VA_COMPGEN(0x004172c0, 0xb, STATIC_CTOR, kImpossibleStr)
-DATA(0x004c7084) const char* const& kImpossibleStr = akGeneralStringImp[29];
+// The difficulty levels as the map editor names them (kToughRadioStr); retail's .bss walk takes the five.
+VA_COMPGEN(0x00417240, 0xb, STATIC_CTOR, kEasyDifficultyStr)
+DATA(0x004c7198) const char* const& kEasyDifficultyStr = akGeneralStringImp[25];
+// The difficulty levels as the map editor names them (kToughRadioStr); retail's .bss walk takes the five.
+VA_COMPGEN(0x00417260, 0xb, STATIC_CTOR, kNormalDifficultyStr)
+DATA(0x004c7194) const char* const& kNormalDifficultyStr = akGeneralStringImp[26];
+// The difficulty levels as the map editor names them (kToughRadioStr); retail's .bss walk takes the five.
+VA_COMPGEN(0x00417280, 0xb, STATIC_CTOR, kToughDifficultyStr)
+DATA(0x004c6fcc) const char* const& kToughDifficultyStr = akGeneralStringImp[27];
+// The difficulty levels as the map editor names them (kToughRadioStr); retail's .bss walk takes the five.
+VA_COMPGEN(0x004172a0, 0xb, STATIC_CTOR, kExpertDifficultyStr)
+DATA(0x004c7394) const char* const& kExpertDifficultyStr = akGeneralStringImp[28];
+// The difficulty levels as the map editor names them (kToughRadioStr); retail's .bss walk takes the five.
+VA_COMPGEN(0x004172c0, 0xb, STATIC_CTOR, kImpossibleDifficultyStr)
+DATA(0x004c7084) const char* const& kImpossibleDifficultyStr = akGeneralStringImp[29];
 VA_COMPGEN(0x004172e0, 0xb, STATIC_CTOR, kMapFileFilterStr)
 DATA(0x004c715c) const char* const& kMapFileFilterStr = akGeneralStringImp[30];
-VA_COMPGEN(0x00417300, 0xb, STATIC_CTOR, kPrologueStr)
-DATA(0x004c6fc8) const char* const& kPrologueStr = akGeneralStringImp[31];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417300, 0xb, STATIC_CTOR, kProloguePageTitleStr)
+DATA(0x004c6fc8) const char* const& kProloguePageTitleStr = akGeneralStringImp[31];
 VA_COMPGEN(0x00417320, 0xb, STATIC_CTOR, kHasPrologueStr)
 DATA(0x004c704c) const char* const& kHasPrologueStr = akGeneralStringImp[32];
-VA_COMPGEN(0x00417340, 0xb, STATIC_CTOR, kEpilogueStr)
-DATA(0x004c7168) const char* const& kEpilogueStr = akGeneralStringImp[33];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417340, 0xb, STATIC_CTOR, kEpiloguePageTitleStr)
+DATA(0x004c7168) const char* const& kEpiloguePageTitleStr = akGeneralStringImp[33];
 VA_COMPGEN(0x00417360, 0xb, STATIC_CTOR, kHasEpilogueStr)
 DATA(0x004c7164) const char* const& kHasEpilogueStr = akGeneralStringImp[34];
 VA_COMPGEN(0x00417380, 0xb, STATIC_CTOR, kScenarioPropsSheetCaptionStr)
 DATA(0x004c6f64) const char* const& kScenarioPropsSheetCaptionStr = akGeneralStringImp[35];
-VA_COMPGEN(0x004173a0, 0xb, STATIC_CTOR, kSpellBonusFmtStr)
-DATA(0x004c6f70) const char* const& kSpellBonusFmtStr = akGeneralStringImp[36];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004173a0, 0xb, STATIC_CTOR, kBonusSpellFmtStr)
+DATA(0x004c6f70) const char* const& kBonusSpellFmtStr = akGeneralStringImp[36];
 VA_COMPGEN(0x004173c0, 0xb, STATIC_CTOR, kGiveBonusFmtStr)
 DATA(0x004c7190) const char* const& kGiveBonusFmtStr = akGeneralStringImp[37];
-VA_COMPGEN(0x004173e0, 0xb, STATIC_CTOR, kBuildBonusFmtStr)
-DATA(0x004c7158) const char* const& kBuildBonusFmtStr = akGeneralStringImp[38];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004173e0, 0xb, STATIC_CTOR, kBuildingBonusFmtStr)
+DATA(0x004c7158) const char* const& kBuildingBonusFmtStr = akGeneralStringImp[38];
 VA_COMPGEN(0x00417400, 0xb, STATIC_CTOR, kReceiveBonusFmtStr)
 DATA(0x004c6fc4) const char* const& kReceiveBonusFmtStr = akGeneralStringImp[39];
 VA_COMPGEN(0x00417420, 0xb, STATIC_CTOR, kCancelStr)
@@ -142,8 +153,9 @@ VA_COMPGEN(0x00417440, 0xb, STATIC_CTOR, kHelpStr)
 DATA(0x004c7110) const char* const& kHelpStr = akGeneralStringImp[41];
 VA_COMPGEN(0x00417460, 0xb, STATIC_CTOR, kTextFileFilterStr)
 DATA(0x004c7474) const char* const& kTextFileFilterStr = akGeneralStringImp[42];
-VA_COMPGEN(0x00417480, 0xb, STATIC_CTOR, kImportFailedFmtStr)
-DATA(0x004c6f6c) const char* const& kImportFailedFmtStr = akGeneralStringImp[43];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417480, 0xb, STATIC_CTOR, kImportFailFmtStr)
+DATA(0x004c6f6c) const char* const& kImportFailFmtStr = akGeneralStringImp[43];
 VA_COMPGEN(0x004174a0, 0xb, STATIC_CTOR, kImportSucceededFmtStr)
 DATA(0x004c7140) const char* const& kImportSucceededFmtStr = akGeneralStringImp[44];
 VA_COMPGEN(0x004174c0, 0xb, STATIC_CTOR, kNameStr)
@@ -152,10 +164,12 @@ VA_COMPGEN(0x004174e0, 0xb, STATIC_CTOR, kDescriptionStr)
 DATA(0x004c6f60) const char* const& kDescriptionStr = akGeneralStringImp[46];
 VA_COMPGEN(0x00417500, 0xb, STATIC_CTOR, kRightClickTextStr)
 DATA(0x004c7150) const char* const& kRightClickTextStr = akGeneralStringImp[47];
-VA_COMPGEN(0x00417520, 0xb, STATIC_CTOR, kPrologueTextStr)
-DATA(0x004c7058) const char* const& kPrologueTextStr = akGeneralStringImp[48];
-VA_COMPGEN(0x00417540, 0xb, STATIC_CTOR, kEpilogueTextStr)
-DATA(0x004c6fc0) const char* const& kEpilogueTextStr = akGeneralStringImp[49];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417520, 0xb, STATIC_CTOR, kPrologueStr)
+DATA(0x004c7058) const char* const& kPrologueStr = akGeneralStringImp[48];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417540, 0xb, STATIC_CTOR, kEpilogueStr)
+DATA(0x004c6fc0) const char* const& kEpilogueStr = akGeneralStringImp[49];
 
 namespace SCampaignPropsDlgText {
 namespace {
@@ -163,22 +177,27 @@ DATA(0x004c6f74) const char* akStringImp[kNumStrings];
 }
 VA_COMPGEN(0x00417560, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kCaptionStr)
 DATA(0x004c6fb4) const char* const& kCaptionStr = akStringImp[0];
-VA_COMPGEN(0x00417580, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kMapStaticStr)
-DATA(0x004c6fb0) const char* const& kMapStaticStr = akStringImp[1];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417580, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kRegionMapStaticStr)
+DATA(0x004c6fb0) const char* const& kRegionMapStaticStr = akStringImp[1];
 VA_COMPGEN(0x004175a0, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kNameStaticStr)
 DATA(0x004c6fa8) const char* const& kNameStaticStr = akStringImp[2];
 VA_COMPGEN(0x004175c0, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kDescriptionStaticStr)
 DATA(0x004c6f98) const char* const& kDescriptionStaticStr = akStringImp[3];
-VA_COMPGEN(0x004175e0, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kDifficultyChoiceCheckStr)
-DATA(0x004c6fa4) const char* const& kDifficultyChoiceCheckStr = akStringImp[4];
-VA_COMPGEN(0x00417600, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kMusicStaticStr)
-DATA(0x004c6fa0) const char* const& kMusicStaticStr = akStringImp[5];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004175e0, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kAllowDifficultyChoiceCheckStr)
+DATA(0x004c6fa4) const char* const& kAllowDifficultyChoiceCheckStr = akStringImp[4];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417600, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kSoundtrackStaticStr)
+DATA(0x004c6fa0) const char* const& kSoundtrackStaticStr = akStringImp[5];
 VA_COMPGEN(0x00417620, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kVersionGroupStr)
 DATA(0x004c6fb8) const char* const& kVersionGroupStr = akStringImp[6];
-VA_COMPGEN(0x00417640, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kArmageddonsBladeRadioStr)
-DATA(0x004c6f9c) const char* const& kArmageddonsBladeRadioStr = akStringImp[7];
-VA_COMPGEN(0x00417660, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kShadowOfDeathRadioStr)
-DATA(0x004c6fac) const char* const& kShadowOfDeathRadioStr = akStringImp[8];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417640, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kABVersionButtonStr)
+DATA(0x004c6f9c) const char* const& kABVersionButtonStr = akStringImp[7];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417660, 0xb, STATIC_CTOR, SCampaignPropsDlgText::kSoDVersionButtonStr)
+DATA(0x004c6fac) const char* const& kSoDVersionButtonStr = akStringImp[8];
 }
 
 namespace SEditCrossoverScenarioOptionDlgText {
@@ -189,59 +208,74 @@ VA_COMPGEN(0x00417680, 0xb, STATIC_CTOR, SEditCrossoverScenarioOptionDlgText::kC
 DATA(0x004c72d0) const char* const& kCaptionStr = akStringImp[0];
 VA_COMPGEN(0x004176a0, 0xb, STATIC_CTOR, SEditCrossoverScenarioOptionDlgText::kScenarioStaticStr)
 DATA(0x004c72cc) const char* const& kScenarioStaticStr = akStringImp[1];
-VA_COMPGEN(0x004176c0, 0xb, STATIC_CTOR, SEditCrossoverScenarioOptionDlgText::kPlayerStaticStr)
-DATA(0x004c72d4) const char* const& kPlayerStaticStr = akStringImp[2];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004176c0, 0xb, STATIC_CTOR, SEditCrossoverScenarioOptionDlgText::kHumanPlayerStaticStr)
+DATA(0x004c72d4) const char* const& kHumanPlayerStaticStr = akStringImp[2];
 }
 
-namespace SEditStartingBonusDlgText {
+namespace SAddStartingBonusDlgText {
 namespace {
 DATA(0x004c73a4) const char* akStringImp[kNumStrings];
 }
-VA_COMPGEN(0x004176e0, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kCaptionStr)
+VA_COMPGEN(0x004176e0, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kCaptionStr)
 DATA(0x004c7434) const char* const& kCaptionStr = akStringImp[0];
-VA_COMPGEN(0x00417700, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kTypeStaticStr)
-DATA(0x004c7410) const char* const& kTypeStaticStr = akStringImp[1];
-VA_COMPGEN(0x00417720, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kSpellRadioStr)
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417700, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kSelectBonusTypeStaticStr)
+DATA(0x004c7410) const char* const& kSelectBonusTypeStaticStr = akStringImp[1];
+VA_COMPGEN(0x00417720, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kSpellRadioStr)
 DATA(0x004c7424) const char* const& kSpellRadioStr = akStringImp[2];
-VA_COMPGEN(0x00417740, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kCreatureRadioStr)
+VA_COMPGEN(0x00417740, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kCreatureRadioStr)
 DATA(0x004c7404) const char* const& kCreatureRadioStr = akStringImp[3];
-VA_COMPGEN(0x00417760, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kBuildingRadioStr)
+VA_COMPGEN(0x00417760, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kBuildingRadioStr)
 DATA(0x004c73a0) const char* const& kBuildingRadioStr = akStringImp[4];
-VA_COMPGEN(0x00417780, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kArtifactRadioStr)
+VA_COMPGEN(0x00417780, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kArtifactRadioStr)
 DATA(0x004c7440) const char* const& kArtifactRadioStr = akStringImp[5];
-VA_COMPGEN(0x004177a0, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kSpellScrollRadioStr)
+VA_COMPGEN(0x004177a0, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kSpellScrollRadioStr)
 DATA(0x004c7420) const char* const& kSpellScrollRadioStr = akStringImp[6];
-VA_COMPGEN(0x004177c0, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kPrimarySkillRadioStr)
-DATA(0x004c7400) const char* const& kPrimarySkillRadioStr = akStringImp[7];
-VA_COMPGEN(0x004177e0, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kSecondarySkillRadioStr)
-DATA(0x004c7438) const char* const& kSecondarySkillRadioStr = akStringImp[8];
-VA_COMPGEN(0x00417800, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kResourceRadioStr)
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004177c0, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kPriSkillRadioStr)
+DATA(0x004c7400) const char* const& kPriSkillRadioStr = akStringImp[7];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004177e0, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kSecSkillRadioStr)
+DATA(0x004c7438) const char* const& kSecSkillRadioStr = akStringImp[8];
+VA_COMPGEN(0x00417800, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kResourceRadioStr)
 DATA(0x004c743c) const char* const& kResourceRadioStr = akStringImp[9];
-VA_COMPGEN(0x00417820, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kRecipientStaticStr)
-DATA(0x004c7414) const char* const& kRecipientStaticStr = akStringImp[10];
-VA_COMPGEN(0x00417840, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kArtifactStaticStr)
-DATA(0x004c7444) const char* const& kArtifactStaticStr = akStringImp[11];
-VA_COMPGEN(0x00417860, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kCreatureStaticStr)
-DATA(0x004c7398) const char* const& kCreatureStaticStr = akStringImp[12];
-VA_COMPGEN(0x00417880, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kQuantityStaticStr)
-DATA(0x004c739c) const char* const& kQuantityStaticStr = akStringImp[13];
-VA_COMPGEN(0x004178a0, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kBuildingStaticStr)
-DATA(0x004c7448) const char* const& kBuildingStaticStr = akStringImp[14];
-VA_COMPGEN(0x004178c0, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kSpellStaticStr)
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417820, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kRecipientHeroStaticStr)
+DATA(0x004c7414) const char* const& kRecipientHeroStaticStr = akStringImp[10];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417840, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kSelectArtifactsStaticStr)
+DATA(0x004c7444) const char* const& kSelectArtifactsStaticStr = akStringImp[11];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417860, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kHeroCreaturesStaticStr)
+DATA(0x004c7398) const char* const& kHeroCreaturesStaticStr = akStringImp[12];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417880, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kNumCreaturesStaticStr)
+DATA(0x004c739c) const char* const& kNumCreaturesStaticStr = akStringImp[13];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004178a0, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kTownBuildingStr)
+DATA(0x004c7448) const char* const& kTownBuildingStr = akStringImp[14];
+VA_COMPGEN(0x004178c0, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kSpellStaticStr)
 DATA(0x004c7428) const char* const& kSpellStaticStr = akStringImp[15];
-VA_COMPGEN(0x004178e0, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kAttackStaticStr)
-DATA(0x004c7430) const char* const& kAttackStaticStr = akStringImp[16];
-VA_COMPGEN(0x00417900, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kDefenseStaticStr)
-DATA(0x004c744c) const char* const& kDefenseStaticStr = akStringImp[17];
-VA_COMPGEN(0x00417920, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kSpellPowerStaticStr)
-DATA(0x004c7418) const char* const& kSpellPowerStaticStr = akStringImp[18];
-VA_COMPGEN(0x00417940, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kKnowledgeStaticStr)
-DATA(0x004c740c) const char* const& kKnowledgeStaticStr = akStringImp[19];
-VA_COMPGEN(0x00417960, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kSecondarySkillStaticStr)
-DATA(0x004c7408) const char* const& kSecondarySkillStaticStr = akStringImp[20];
-VA_COMPGEN(0x00417980, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kMasteryStaticStr)
-DATA(0x004c742c) const char* const& kMasteryStaticStr = akStringImp[21];
-VA_COMPGEN(0x004179a0, 0xb, STATIC_CTOR, SEditStartingBonusDlgText::kResourceStaticStr)
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004178e0, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kStartingAttackSkillStaticStr)
+DATA(0x004c7430) const char* const& kStartingAttackSkillStaticStr = akStringImp[16];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417900, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kStartingDefenseSkillStaticStr)
+DATA(0x004c744c) const char* const& kStartingDefenseSkillStaticStr = akStringImp[17];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417920, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kStartingSpellPowerSkillStr)
+DATA(0x004c7418) const char* const& kStartingSpellPowerSkillStr = akStringImp[18];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417940, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kStartingKnowledgeStaticStr)
+DATA(0x004c740c) const char* const& kStartingKnowledgeStaticStr = akStringImp[19];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417960, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kSecondarySkillStr)
+DATA(0x004c7408) const char* const& kSecondarySkillStr = akStringImp[20];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417980, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kSkillMasteryStaticStr)
+DATA(0x004c742c) const char* const& kSkillMasteryStaticStr = akStringImp[21];
+VA_COMPGEN(0x004179a0, 0xb, STATIC_CTOR, SAddStartingBonusDlgText::kResourceStaticStr)
 DATA(0x004c741c) const char* const& kResourceStaticStr = akStringImp[22];
 }
 
@@ -251,10 +285,12 @@ DATA(0x004c71c0) const char* akStringImp[kNumStrings];
 }
 VA_COMPGEN(0x004179c0, 0xb, STATIC_CTOR, SEditStartingHeroOptionDlgText::kCaptionStr)
 DATA(0x004c71cc) const char* const& kCaptionStr = akStringImp[0];
-VA_COMPGEN(0x004179e0, 0xb, STATIC_CTOR, SEditStartingHeroOptionDlgText::kHeroStaticStr)
-DATA(0x004c71bc) const char* const& kHeroStaticStr = akStringImp[1];
-VA_COMPGEN(0x00417a00, 0xb, STATIC_CTOR, SEditStartingHeroOptionDlgText::kPlayerStaticStr)
-DATA(0x004c71d0) const char* const& kPlayerStaticStr = akStringImp[2];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004179e0, 0xb, STATIC_CTOR, SEditStartingHeroOptionDlgText::kStartingHeroNameStaticStr)
+DATA(0x004c71bc) const char* const& kStartingHeroNameStaticStr = akStringImp[1];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417a00, 0xb, STATIC_CTOR, SEditStartingHeroOptionDlgText::kHumanPlayerStaticStr)
+DATA(0x004c71d0) const char* const& kHumanPlayerStaticStr = akStringImp[2];
 }
 
 namespace SNewCampaignDlgText {
@@ -267,10 +303,12 @@ VA_COMPGEN(0x00417a40, 0xb, STATIC_CTOR, SNewCampaignDlgText::kMapStaticStr)
 DATA(0x004c712c) const char* const& kMapStaticStr = akStringImp[1];
 VA_COMPGEN(0x00417a60, 0xb, STATIC_CTOR, SNewCampaignDlgText::kVersionGroupStr)
 DATA(0x004c713c) const char* const& kVersionGroupStr = akStringImp[2];
-VA_COMPGEN(0x00417a80, 0xb, STATIC_CTOR, SNewCampaignDlgText::kArmageddonsBladeRadioStr)
-DATA(0x004c7130) const char* const& kArmageddonsBladeRadioStr = akStringImp[3];
-VA_COMPGEN(0x00417aa0, 0xb, STATIC_CTOR, SNewCampaignDlgText::kShadowOfDeathRadioStr)
-DATA(0x004c7134) const char* const& kShadowOfDeathRadioStr = akStringImp[4];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417a80, 0xb, STATIC_CTOR, SNewCampaignDlgText::kABVersionButtonStr)
+DATA(0x004c7130) const char* const& kABVersionButtonStr = akStringImp[3];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417aa0, 0xb, STATIC_CTOR, SNewCampaignDlgText::kSoDVersionButtonStr)
+DATA(0x004c7134) const char* const& kSoDVersionButtonStr = akStringImp[4];
 }
 
 namespace SScenarioPropsCrossoverPageText {
@@ -279,26 +317,32 @@ DATA(0x004c6fd8) const char* akStringImp[kNumStrings];
 }
 VA_COMPGEN(0x00417ac0, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kCaptionStr)
 DATA(0x004c7018) const char* const& kCaptionStr = akStringImp[0];
-VA_COMPGEN(0x00417ae0, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kRetainStaticStr)
-DATA(0x004c6fd4) const char* const& kRetainStaticStr = akStringImp[1];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417ae0, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kKeepStaticStr)
+DATA(0x004c6fd4) const char* const& kKeepStaticStr = akStringImp[1];
 VA_COMPGEN(0x00417b00, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kExperienceCheckStr)
 DATA(0x004c701c) const char* const& kExperienceCheckStr = akStringImp[2];
-VA_COMPGEN(0x00417b20, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kPrimarySkillsCheckStr)
-DATA(0x004c700c) const char* const& kPrimarySkillsCheckStr = akStringImp[3];
-VA_COMPGEN(0x00417b40, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kSecondarySkillsCheckStr)
-DATA(0x004c7008) const char* const& kSecondarySkillsCheckStr = akStringImp[4];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417b20, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kPriSkillsCheckStr)
+DATA(0x004c700c) const char* const& kPriSkillsCheckStr = akStringImp[3];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417b40, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kSecSkillsCheckStr)
+DATA(0x004c7008) const char* const& kSecSkillsCheckStr = akStringImp[4];
 VA_COMPGEN(0x00417b60, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kSpellsCheckStr)
 DATA(0x004c7010) const char* const& kSpellsCheckStr = akStringImp[5];
 VA_COMPGEN(0x00417b80, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kArtifactsCheckStr)
 DATA(0x004c6fd0) const char* const& kArtifactsCheckStr = akStringImp[6];
 VA_COMPGEN(0x00417ba0, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kCreaturesStaticStr)
 DATA(0x004c7024) const char* const& kCreaturesStaticStr = akStringImp[7];
-VA_COMPGEN(0x00417bc0, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kAllButtonStr)
-DATA(0x004c7020) const char* const& kAllButtonStr = akStringImp[8];
-VA_COMPGEN(0x00417be0, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kNoneButtonStr)
-DATA(0x004c7014) const char* const& kNoneButtonStr = akStringImp[9];
-VA_COMPGEN(0x00417c00, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kArtifactsStaticStr)
-DATA(0x004c7004) const char* const& kArtifactsStaticStr = akStringImp[10];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417bc0, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kAllCreaturesButtonStr)
+DATA(0x004c7020) const char* const& kAllCreaturesButtonStr = akStringImp[8];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417be0, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kNoCreaturesButtonStr)
+DATA(0x004c7014) const char* const& kNoCreaturesButtonStr = akStringImp[9];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417c00, 0xb, STATIC_CTOR, SScenarioPropsCrossoverPageText::kKeepArtifactsStaticStr)
+DATA(0x004c7004) const char* const& kKeepArtifactsStaticStr = akStringImp[10];
 }
 
 namespace SScenarioPropsGeneralPageText {
@@ -307,26 +351,36 @@ DATA(0x004c7098) const char* akStringImp[kNumStrings];
 }
 VA_COMPGEN(0x00417c20, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kCaptionStr)
 DATA(0x004c70e4) const char* const& kCaptionStr = akStringImp[0];
-VA_COMPGEN(0x00417c40, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kRegionNameStaticStr)
-DATA(0x004c70c8) const char* const& kRegionNameStaticStr = akStringImp[1];
-VA_COMPGEN(0x00417c60, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kRegionColorStaticStr)
-DATA(0x004c70d8) const char* const& kRegionColorStaticStr = akStringImp[2];
-VA_COMPGEN(0x00417c80, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kScenarioNameStaticStr)
-DATA(0x004c70e0) const char* const& kScenarioNameStaticStr = akStringImp[3];
-VA_COMPGEN(0x00417ca0, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kMapFileGroupStr)
-DATA(0x004c70ec) const char* const& kMapFileGroupStr = akStringImp[4];
-VA_COMPGEN(0x00417cc0, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kImportButtonStr)
-DATA(0x004c70dc) const char* const& kImportButtonStr = akStringImp[5];
-VA_COMPGEN(0x00417ce0, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kRefreshButtonStr)
-DATA(0x004c70f0) const char* const& kRefreshButtonStr = akStringImp[6];
-VA_COMPGEN(0x00417d00, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kExportButtonStr)
-DATA(0x004c70e8) const char* const& kExportButtonStr = akStringImp[7];
-VA_COMPGEN(0x00417d20, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kRemoveButtonStr)
-DATA(0x004c70cc) const char* const& kRemoveButtonStr = akStringImp[8];
-VA_COMPGEN(0x00417d40, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kDifficultyStaticStr)
-DATA(0x004c70f4) const char* const& kDifficultyStaticStr = akStringImp[9];
-VA_COMPGEN(0x00417d60, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kPrerequisitesStaticStr)
-DATA(0x004c70d0) const char* const& kPrerequisitesStaticStr = akStringImp[10];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417c40, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kMapRegionNameStr)
+DATA(0x004c70c8) const char* const& kMapRegionNameStr = akStringImp[1];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417c60, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kRegionFlagColorLabelStr)
+DATA(0x004c70d8) const char* const& kRegionFlagColorLabelStr = akStringImp[2];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417c80, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kNameStaticStr)
+DATA(0x004c70e0) const char* const& kNameStaticStr = akStringImp[3];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417ca0, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kMapFileStaticStr)
+DATA(0x004c70ec) const char* const& kMapFileStaticStr = akStringImp[4];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417cc0, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kImportMapFileButtonStr)
+DATA(0x004c70dc) const char* const& kImportMapFileButtonStr = akStringImp[5];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417ce0, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kRefreshMapFileButtonStr)
+DATA(0x004c70f0) const char* const& kRefreshMapFileButtonStr = akStringImp[6];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417d00, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kExportMapFileButtonStr)
+DATA(0x004c70e8) const char* const& kExportMapFileButtonStr = akStringImp[7];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417d20, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kRemoveMapFileButtonStr)
+DATA(0x004c70cc) const char* const& kRemoveMapFileButtonStr = akStringImp[8];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417d40, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kDifficultyTextStr)
+DATA(0x004c70f4) const char* const& kDifficultyTextStr = akStringImp[9];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417d60, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kPrereqsStaticStr)
+DATA(0x004c70d0) const char* const& kPrereqsStaticStr = akStringImp[10];
 VA_COMPGEN(0x00417d80, 0xb, STATIC_CTOR, SScenarioPropsGeneralPageText::kRegionTextStaticStr)
 DATA(0x004c70d4) const char* const& kRegionTextStaticStr = akStringImp[11];
 }
@@ -335,10 +389,12 @@ namespace SScenarioPropsProloguePageText {
 namespace {
 DATA(0x004c71d8) const char* akStringImp[kNumStrings];
 }
-VA_COMPGEN(0x00417da0, 0xb, STATIC_CTOR, SScenarioPropsProloguePageText::kMovieStaticStr)
-DATA(0x004c71e4) const char* const& kMovieStaticStr = akStringImp[0];
-VA_COMPGEN(0x00417dc0, 0xb, STATIC_CTOR, SScenarioPropsProloguePageText::kMusicStaticStr)
-DATA(0x004c71e8) const char* const& kMusicStaticStr = akStringImp[1];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417da0, 0xb, STATIC_CTOR, SScenarioPropsProloguePageText::kMoviesStaticStr)
+DATA(0x004c71e4) const char* const& kMoviesStaticStr = akStringImp[0];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417dc0, 0xb, STATIC_CTOR, SScenarioPropsProloguePageText::kSoundtrackStaticStr)
+DATA(0x004c71e8) const char* const& kSoundtrackStaticStr = akStringImp[1];
 VA_COMPGEN(0x00417de0, 0xb, STATIC_CTOR, SScenarioPropsProloguePageText::kMessageStaticStr)
 DATA(0x004c71ec) const char* const& kMessageStaticStr = akStringImp[2];
 }
@@ -357,18 +413,21 @@ VA_COMPGEN(0x00417e60, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::
 DATA(0x004c7374) const char* const& kCrossoverRadioStr = akStringImp[3];
 VA_COMPGEN(0x00417e80, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kStartingHeroRadioStr)
 DATA(0x004c736c) const char* const& kStartingHeroRadioStr = akStringImp[4];
-VA_COMPGEN(0x00417ea0, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kPlayerStaticStr)
-DATA(0x004c7384) const char* const& kPlayerStaticStr = akStringImp[5];
-VA_COMPGEN(0x00417ec0, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kOptionsStaticStr)
-DATA(0x004c737c) const char* const& kOptionsStaticStr = akStringImp[6];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417ea0, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr)
+DATA(0x004c7384) const char* const& kHumanPlayerStaticStr = akStringImp[5];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417ec0, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kBonusOptionsStaticStr)
+DATA(0x004c737c) const char* const& kBonusOptionsStaticStr = akStringImp[6];
 VA_COMPGEN(0x00417ee0, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kAddButtonStr)
 DATA(0x004c7364) const char* const& kAddButtonStr = akStringImp[7];
 VA_COMPGEN(0x00417f00, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kEditButtonStr)
 DATA(0x004c738c) const char* const& kEditButtonStr = akStringImp[8];
 VA_COMPGEN(0x00417f20, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kRemoveButtonStr)
 DATA(0x004c7378) const char* const& kRemoveButtonStr = akStringImp[9];
-VA_COMPGEN(0x00417f40, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kScenarioColumnStr)
-DATA(0x004c7360) const char* const& kScenarioColumnStr = akStringImp[10];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417f40, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kSourceScenarioStr)
+DATA(0x004c7360) const char* const& kSourceScenarioStr = akStringImp[10];
 VA_COMPGEN(0x00417f60, 0xb, STATIC_CTOR, SScenarioPropsStartingOptionsPageText::kHeroColumnStr)
 DATA(0x004c7368) const char* const& kHeroColumnStr = akStringImp[11];
 }
@@ -403,10 +462,12 @@ VA_COMPGEN(0x00418080, 0xb, STATIC_CTOR, SFileMenuText::kImportTextStr)
 DATA(0x004c7328) const char* const& kImportTextStr = akStringImp[5];
 VA_COMPGEN(0x004180a0, 0xb, STATIC_CTOR, SFileMenuText::kRefreshMapsStr)
 DATA(0x004c7304) const char* const& kRefreshMapsStr = akStringImp[6];
-VA_COMPGEN(0x004180c0, 0xb, STATIC_CTOR, SFileMenuText::kExportMapsStr)
-DATA(0x004c7308) const char* const& kExportMapsStr = akStringImp[7];
-VA_COMPGEN(0x004180e0, 0xb, STATIC_CTOR, SFileMenuText::kRecentFilesStr)
-DATA(0x004c7318) const char* const& kRecentFilesStr = akStringImp[8];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004180c0, 0xb, STATIC_CTOR, SFileMenuText::kExportScenarioMapsStr)
+DATA(0x004c7308) const char* const& kExportScenarioMapsStr = akStringImp[7];
+// The map editor's spelling (SFileMenuText::kRecentFileStr); retail's .bss walk takes it.
+VA_COMPGEN(0x004180e0, 0xb, STATIC_CTOR, SFileMenuText::kRecentFileStr)
+DATA(0x004c7318) const char* const& kRecentFileStr = akStringImp[8];
 VA_COMPGEN(0x00418100, 0xb, STATIC_CTOR, SFileMenuText::kExitStr)
 DATA(0x004c7314) const char* const& kExitStr = akStringImp[9];
 }
@@ -427,8 +488,9 @@ DATA(0x004c6f50) const char* akStringImp[kNumStrings];
 }
 VA_COMPGEN(0x00418160, 0xb, STATIC_CTOR, SHelpMenuText::kHelpTopicsStr)
 DATA(0x004c6f5c) const char* const& kHelpTopicsStr = akStringImp[0];
-VA_COMPGEN(0x00418180, 0xb, STATIC_CTOR, SHelpMenuText::kAboutStr)
-DATA(0x004c6f58) const char* const& kAboutStr = akStringImp[1];
+// After the map editor's kAboutMapEditorStr; retail's .bss walk takes it.
+VA_COMPGEN(0x00418180, 0xb, STATIC_CTOR, SHelpMenuText::kAboutCampaignEditorStr)
+DATA(0x004c6f58) const char* const& kAboutCampaignEditorStr = akStringImp[1];
 }
 
 // Each group's buffer is pAutoTextBuf, as the map editor's are (Dreamcast's
@@ -474,7 +536,7 @@ void SText::initialize()
         DATA(0x004c7148) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
     LOAD_TEXT_GROUP(SEditCrossoverScenarioOptionDlgText::akStringImp, SEditCrossoverScenarioOptionDlgText::kNumStrings,
         DATA(0x004c72b8) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
-    LOAD_TEXT_GROUP(SEditStartingBonusDlgText::akStringImp, SEditStartingBonusDlgText::kNumStrings,
+    LOAD_TEXT_GROUP(SAddStartingBonusDlgText::akStringImp, SAddStartingBonusDlgText::kNumStrings,
         DATA(0x004c7078) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
     LOAD_TEXT_GROUP(SEditStartingHeroOptionDlgText::akStringImp, SEditStartingHeroOptionDlgText::kNumStrings,
         DATA(0x004c7188) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)

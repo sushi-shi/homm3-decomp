@@ -134,16 +134,16 @@ END_MESSAGE_MAP()
 VA(0x0042b320, 0x49e)
 BOOL TScenarioPropsGeneralPage::OnInitDialog()
 {
-    GetDlgItem(IDC_REGION_NAME_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kRegionNameStaticStr);
-    GetDlgItem(IDC_REGION_COLOR_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kRegionColorStaticStr);
-    GetDlgItem(IDC_SCENARIO_NAME_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kScenarioNameStaticStr);
-    GetDlgItem(IDC_MAP_FILE_GROUP)->SetWindowText(SScenarioPropsGeneralPageText::kMapFileGroupStr);
-    GetDlgItem(IDC_IMPORT_BUTTON)->SetWindowText(SScenarioPropsGeneralPageText::kImportButtonStr);
-    GetDlgItem(IDC_REFRESH_BUTTON)->SetWindowText(SScenarioPropsGeneralPageText::kRefreshButtonStr);
-    GetDlgItem(IDC_EXPORT_BUTTON)->SetWindowText(SScenarioPropsGeneralPageText::kExportButtonStr);
-    GetDlgItem(IDC_REMOVE_BUTTON)->SetWindowText(SScenarioPropsGeneralPageText::kRemoveButtonStr);
-    GetDlgItem(IDC_DIFFICULTY_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kDifficultyStaticStr);
-    GetDlgItem(IDC_PREREQUISITES_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kPrerequisitesStaticStr);
+    GetDlgItem(IDC_REGION_NAME_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kMapRegionNameStr);
+    GetDlgItem(IDC_REGION_COLOR_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kRegionFlagColorLabelStr);
+    GetDlgItem(IDC_SCENARIO_NAME_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kNameStaticStr);
+    GetDlgItem(IDC_MAP_FILE_GROUP)->SetWindowText(SScenarioPropsGeneralPageText::kMapFileStaticStr);
+    GetDlgItem(IDC_IMPORT_BUTTON)->SetWindowText(SScenarioPropsGeneralPageText::kImportMapFileButtonStr);
+    GetDlgItem(IDC_REFRESH_BUTTON)->SetWindowText(SScenarioPropsGeneralPageText::kRefreshMapFileButtonStr);
+    GetDlgItem(IDC_EXPORT_BUTTON)->SetWindowText(SScenarioPropsGeneralPageText::kExportMapFileButtonStr);
+    GetDlgItem(IDC_REMOVE_BUTTON)->SetWindowText(SScenarioPropsGeneralPageText::kRemoveMapFileButtonStr);
+    GetDlgItem(IDC_DIFFICULTY_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kDifficultyTextStr);
+    GetDlgItem(IDC_PREREQUISITES_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kPrereqsStaticStr);
     GetDlgItem(IDC_REGION_TEXT_STATIC)->SetWindowText(SScenarioPropsGeneralPageText::kRegionTextStaticStr);
     _m_bModified = false;
     _m_bMapChanged = false;
@@ -157,7 +157,7 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
     _m_regionColorCombo.SetCurSel(index);
     DATA_COMPGEN_GUARD(0x004c83f4, difficultyNamesGuard, akDifficultyNames)
     DATA(0x004c83f8) static const char* const akDifficultyNames[TScenario::kNumDifficulties] = {
-        kEasyStr, kNormalStr, kHardStr, kExpertStr, kImpossibleStr
+        kEasyDifficultyStr, kNormalDifficultyStr, kToughDifficultyStr, kExpertDifficultyStr, kImpossibleDifficultyStr
     };
     for (unsigned int difficulty = 0; difficulty < TScenario::kNumDifficulties; difficulty++)
         _m_difficultyCombo.SetItemData(_m_difficultyCombo.AddString(akDifficultyNames[difficulty]), difficulty);

@@ -38,8 +38,8 @@ static void setFileMenuText(CMenu* pMenu)
     setMenuItemText(pMenu, index, SFileMenuText::kExportTextStr);
     setMenuItemText(pMenu, index, SFileMenuText::kImportTextStr);
     setMenuItemText(pMenu, index, SFileMenuText::kRefreshMapsStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kExportMapsStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kRecentFilesStr);
+    setMenuItemText(pMenu, index, SFileMenuText::kExportScenarioMapsStr);
+    setMenuItemText(pMenu, index, SFileMenuText::kRecentFileStr);
     setMenuItemText(pMenu, index, SFileMenuText::kExitStr);
 }
 
@@ -56,7 +56,7 @@ static void setHelpMenuText(CMenu* pMenu)
 {
     unsigned int index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SHelpMenuText::kHelpTopicsStr);
-    setMenuItemText(pMenu, index, SHelpMenuText::kAboutStr);
+    setMenuItemText(pMenu, index, SHelpMenuText::kAboutCampaignEditorStr);
 }
 
 // A command's row in CmpEdCmd.txt.
@@ -328,7 +328,7 @@ void TMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
     if (nID == SC_RESTORE || nID == SC_MAXIMIZE) {
         CClientDC dc(NULL);
         if (dc.GetDeviceCaps(BITSPIXEL) * dc.GetDeviceCaps(PLANES) < 15) {
-            AfxMessageBox(kDisplayDepthErrorStr);
+            AfxMessageBox(kDisplayBitDepthErrorStr);
             return;
         }
     }

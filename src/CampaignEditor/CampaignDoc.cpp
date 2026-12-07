@@ -1080,7 +1080,7 @@ void TCampaignDoc::OnImportText()
             campaign.importText(stream, _m_version);
         } catch (const TCampaign::TImportTextFailure&) {
             CString prompt;
-            prompt.Format(kImportFailedFmtStr, (LPCTSTR)pathName);
+            prompt.Format(kImportFailFmtStr, (LPCTSTR)pathName);
             AfxMessageBox(prompt, MB_ICONSTOP);
             return;
         } catch (CException* e) {

@@ -161,8 +161,8 @@ void TScenarioPropsProloguePageBase::OnEnable(BOOL bEnable)
 VA(0x0042cae0, 0x21e)
 BOOL TScenarioPropsProloguePageBase::OnInitDialog()
 {
-    GetDlgItem(IDC_MOVIE_STATIC)->SetWindowText(SScenarioPropsProloguePageText::kMovieStaticStr);
-    GetDlgItem(IDC_MUSIC_LIST_STATIC)->SetWindowText(SScenarioPropsProloguePageText::kMusicStaticStr);
+    GetDlgItem(IDC_MOVIE_STATIC)->SetWindowText(SScenarioPropsProloguePageText::kMoviesStaticStr);
+    GetDlgItem(IDC_MUSIC_LIST_STATIC)->SetWindowText(SScenarioPropsProloguePageText::kSoundtrackStaticStr);
     GetDlgItem(IDC_MESSAGE_STATIC)->SetWindowText(SScenarioPropsProloguePageText::kMessageStaticStr);
     _m_bModified = false;
     CPropertyPage::OnInitDialog();
@@ -270,7 +270,7 @@ void TScenarioPropsProloguePageBase::OnSelChangeMovieCombo()
 VA(0x0042d490, 0x80)
 TScenarioPropsProloguePage::TScenarioPropsProloguePage(const TScenario& oldScenario, TScenario& newScenario,
                                                        int campaignVersion)
-    : TScenarioPropsProloguePageBase(oldScenario, newScenario, campaignVersion, kPrologueStr,
+    : TScenarioPropsProloguePageBase(oldScenario, newScenario, campaignVersion, kProloguePageTitleStr,
                                      IDD_SCENARIO_PROPS_PROLOGUE)
 {
 }
@@ -302,7 +302,7 @@ void TScenarioPropsProloguePage::removePrologue(TScenario& scenario) const
 VA(0x0042d5d0, 0x80)
 TScenarioPropsEpiloguePage::TScenarioPropsEpiloguePage(const TScenario& oldScenario, TScenario& newScenario,
                                                        int campaignVersion)
-    : TScenarioPropsProloguePageBase(oldScenario, newScenario, campaignVersion, kEpilogueStr,
+    : TScenarioPropsProloguePageBase(oldScenario, newScenario, campaignVersion, kEpiloguePageTitleStr,
                                      IDD_SCENARIO_PROPS_EPILOGUE)
 {
 }

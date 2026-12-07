@@ -53,8 +53,8 @@ BOOL TNewCampaignDlg::OnInitDialog()
     GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
     GetDlgItem(IDC_NEW_CAMPAIGN_MAP_STATIC)->SetWindowText(SNewCampaignDlgText::kMapStaticStr);
     GetDlgItem(IDC_VERSION_GROUP)->SetWindowText(SNewCampaignDlgText::kVersionGroupStr);
-    GetDlgItem(IDC_ARMAGEDDONS_BLADE_RADIO)->SetWindowText(SNewCampaignDlgText::kArmageddonsBladeRadioStr);
-    GetDlgItem(IDC_SHADOW_OF_DEATH_RADIO)->SetWindowText(SNewCampaignDlgText::kShadowOfDeathRadioStr);
+    GetDlgItem(IDC_ARMAGEDDONS_BLADE_RADIO)->SetWindowText(SNewCampaignDlgText::kABVersionButtonStr);
+    GetDlgItem(IDC_SHADOW_OF_DEATH_RADIO)->SetWindowText(SNewCampaignDlgText::kSoDVersionButtonStr);
     _m_versionRadio = _m_version - kFirstRadioCampaignVersion;
     CDialog::OnInitDialog();
     int numCampaigns = _m_version == eCampaignVersionShadowOfDeath ? kNumShadowOfDeathCampaigns

@@ -605,7 +605,7 @@ void TCampaign::_TImpl::importText(istream& stream, int version)
             if (!line.empty())
                 throw TImportTextFailure();
             getline(stream, line);
-            if (line != string(kPrologueTextStr) + ':')
+            if (line != string(kPrologueStr) + ':')
                 throw TImportTextFailure();
             getline(stream, line);
             replace(line.begin(), line.end(), '\t', '\n');
@@ -621,7 +621,7 @@ void TCampaign::_TImpl::importText(istream& stream, int version)
             if (!line.empty())
                 throw TImportTextFailure();
             getline(stream, line);
-            if (line != string(kEpilogueTextStr) + ':')
+            if (line != string(kEpilogueStr) + ':')
                 throw TImportTextFailure();
             getline(stream, line);
             replace(line.begin(), line.end(), '\t', '\n');
@@ -662,13 +662,13 @@ void TCampaign::_TImpl::exportText(ostream& stream, int version) const
             const TScenarioPrologue* pPrologue = rScenario.getPrologue();
             string text = pPrologue->getText();
             replace(text.begin(), text.end(), '\n', '\t');
-            stream << '\n' << kPrologueTextStr << ':' << '\n' << text << '\n';
+            stream << '\n' << kPrologueStr << ':' << '\n' << text << '\n';
         }
         if (rScenario.getEpilogue() != NULL) {
             const TScenarioPrologue* pEpilogue = rScenario.getEpilogue();
             string text = pEpilogue->getText();
             replace(text.begin(), text.end(), '\n', '\t');
-            stream << '\n' << kEpilogueTextStr << ':' << '\n' << text << '\n';
+            stream << '\n' << kEpilogueStr << ':' << '\n' << text << '\n';
         }
         stream << '\n';
     }

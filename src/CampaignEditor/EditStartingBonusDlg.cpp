@@ -329,7 +329,7 @@ void TStartingHeroBonusDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x0041e3a0, 0x145)
 BOOL TStartingHeroBonusDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_RECIPIENT_STATIC)->SetWindowText(SEditStartingBonusDlgText::kRecipientStaticStr);
+    GetDlgItem(IDC_RECIPIENT_STATIC)->SetWindowText(SAddStartingBonusDlgText::kRecipientHeroStaticStr);
     _m_hero = kMostPowerfulHero;
     CDialog::OnInitDialog();
     _m_heroCombo.SetItemData(_m_heroCombo.AddString(kMostPowerfulHeroStr), kMostPowerfulHero);
@@ -396,7 +396,7 @@ void TStartingBonusSpellDlg::DoDataExchange(CDataExchange* pDX)
 
 BOOL TStartingBonusSpellDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SEditStartingBonusDlgText::kSpellStaticStr);
+    GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSpellStaticStr);
     _m_spell = eSpellMagicArrow;
     TStartingHeroBonusDlg::OnInitDialog();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
@@ -494,8 +494,8 @@ void TStartingBonusCreatureDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x0041eb90, 0xc9)
 BOOL TStartingBonusCreatureDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_CREATURE_TYPE_STATIC)->SetWindowText(SEditStartingBonusDlgText::kCreatureStaticStr);
-    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SEditStartingBonusDlgText::kQuantityStaticStr);
+    GetDlgItem(IDC_CREATURE_TYPE_STATIC)->SetWindowText(SAddStartingBonusDlgText::kHeroCreaturesStaticStr);
+    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SAddStartingBonusDlgText::kNumCreaturesStaticStr);
     TStartingHeroBonusDlg::OnInitDialog();
     for (unsigned int creature = 0; creature < kNumCreatureTypes; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0)
@@ -578,7 +578,7 @@ void TStartingBonusBuildingDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x0041f090, 0xb7)
 BOOL TStartingBonusBuildingDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_BUILDING_STATIC)->SetWindowText(SEditStartingBonusDlgText::kBuildingStaticStr);
+    GetDlgItem(IDC_BUILDING_STATIC)->SetWindowText(SAddStartingBonusDlgText::kTownBuildingStr);
     CDialog::OnInitDialog();
     int townType = _m_pMap->getPlayer(_m_player).getMainTownType();
     if (townType != -1) {
@@ -641,7 +641,7 @@ void TStartingBonusArtifactDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x0041f400, 0xe6)
 BOOL TStartingBonusArtifactDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SEditStartingBonusDlgText::kArtifactStaticStr);
+    GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSelectArtifactsStaticStr);
     TStartingHeroBonusDlg::OnInitDialog();
     int numArtifacts;
     if (_m_campaignVersion >= eCampaignVersionShadowOfDeath)
@@ -706,7 +706,7 @@ void TStartingBonusSpellScrollDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x0041f790, 0xda)
 BOOL TStartingBonusSpellScrollDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SEditStartingBonusDlgText::kSpellStaticStr);
+    GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSpellStaticStr);
     _m_spell = eSpellMagicArrow;
     TStartingHeroBonusDlg::OnInitDialog();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
@@ -889,10 +889,10 @@ void TStartingBonusPrimarySkillDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x0041ff20, 0x13a)
 BOOL TStartingBonusPrimarySkillDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_ATTACK_STATIC)->SetWindowText(SEditStartingBonusDlgText::kAttackStaticStr);
-    GetDlgItem(IDC_DEFENSE_STATIC)->SetWindowText(SEditStartingBonusDlgText::kDefenseStaticStr);
-    GetDlgItem(IDC_SPELL_POWER_STATIC)->SetWindowText(SEditStartingBonusDlgText::kSpellPowerStaticStr);
-    GetDlgItem(IDC_KNOWLEDGE_STATIC)->SetWindowText(SEditStartingBonusDlgText::kKnowledgeStaticStr);
+    GetDlgItem(IDC_ATTACK_STATIC)->SetWindowText(SAddStartingBonusDlgText::kStartingAttackSkillStaticStr);
+    GetDlgItem(IDC_DEFENSE_STATIC)->SetWindowText(SAddStartingBonusDlgText::kStartingDefenseSkillStaticStr);
+    GetDlgItem(IDC_SPELL_POWER_STATIC)->SetWindowText(SAddStartingBonusDlgText::kStartingSpellPowerSkillStr);
+    GetDlgItem(IDC_KNOWLEDGE_STATIC)->SetWindowText(SAddStartingBonusDlgText::kStartingKnowledgeStaticStr);
     TStartingHeroBonusDlg::OnInitDialog();
     for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
         CEdit& edit = _m_aSkillControls[skill].m_edit;
@@ -950,8 +950,8 @@ void TStartingBonusSecondarySkillDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x00420360, 0xe8)
 BOOL TStartingBonusSecondarySkillDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_SECONDARY_SKILL_STATIC)->SetWindowText(SEditStartingBonusDlgText::kSecondarySkillStaticStr);
-    GetDlgItem(IDC_MASTERY_STATIC)->SetWindowText(SEditStartingBonusDlgText::kMasteryStaticStr);
+    GetDlgItem(IDC_SECONDARY_SKILL_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSecondarySkillStr);
+    GetDlgItem(IDC_MASTERY_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSkillMasteryStaticStr);
     TStartingHeroBonusDlg::OnInitDialog();
     for (unsigned int skill = 0; skill < kNumSecSkills; skill++)
         _m_skillCombo.SetItemData(_m_skillCombo.AddString(akSSkillTraits[skill].m_name), skill);
@@ -1018,8 +1018,8 @@ void TStartingBonusResourceDlg::DoDataExchange(CDataExchange* pDX)
 VA(0x004207d0, 0x205)
 BOOL TStartingBonusResourceDlg::OnInitDialog()
 {
-    GetDlgItem(IDC_RESOURCE_STATIC)->SetWindowText(SEditStartingBonusDlgText::kResourceStaticStr);
-    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SEditStartingBonusDlgText::kQuantityStaticStr);
+    GetDlgItem(IDC_RESOURCE_STATIC)->SetWindowText(SAddStartingBonusDlgText::kResourceStaticStr);
+    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SAddStartingBonusDlgText::kNumCreaturesStaticStr);
     CDialog::OnInitDialog();
     for (unsigned int resource = 0; resource < kNumGameResourceTypes; resource++)
         _m_resourceCombo.SetItemData(_m_resourceCombo.AddString(akGameResourceTypeTraits[resource].m_name), resource);
@@ -1239,7 +1239,7 @@ int TEditStartingBonusDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
     if (CDialog::OnCreate(lpCreateStruct) == -1)
         return -1;
-    SetWindowText(SEditStartingBonusDlgText::kCaptionStr);
+    SetWindowText(SAddStartingBonusDlgText::kCaptionStr);
     for (unsigned int type = 0; type < kNumBonusTypes; type++) {
         if (!_m_pTypeDlgs->m_apDlg[type]->create(this))
             return -1;
@@ -1262,15 +1262,15 @@ BOOL TEditStartingBonusDlg::OnInitDialog()
     GetDlgItem(IDOK)->SetWindowText(kOKStr);
     GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
     GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_TYPE_STATIC)->SetWindowText(SEditStartingBonusDlgText::kTypeStaticStr);
-    GetDlgItem(IDC_SPELL_RADIO)->SetWindowText(SEditStartingBonusDlgText::kSpellRadioStr);
-    GetDlgItem(IDC_CREATURE_RADIO)->SetWindowText(SEditStartingBonusDlgText::kCreatureRadioStr);
-    GetDlgItem(IDC_BUILDING_RADIO)->SetWindowText(SEditStartingBonusDlgText::kBuildingRadioStr);
-    GetDlgItem(IDC_ARTIFACT_RADIO)->SetWindowText(SEditStartingBonusDlgText::kArtifactRadioStr);
-    GetDlgItem(IDC_SPELL_SCROLL_RADIO)->SetWindowText(SEditStartingBonusDlgText::kSpellScrollRadioStr);
-    GetDlgItem(IDC_PRIMARY_SKILL_RADIO)->SetWindowText(SEditStartingBonusDlgText::kPrimarySkillRadioStr);
-    GetDlgItem(IDC_SECONDARY_SKILL_RADIO)->SetWindowText(SEditStartingBonusDlgText::kSecondarySkillRadioStr);
-    GetDlgItem(IDC_RESOURCE_RADIO)->SetWindowText(SEditStartingBonusDlgText::kResourceRadioStr);
+    GetDlgItem(IDC_TYPE_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSelectBonusTypeStaticStr);
+    GetDlgItem(IDC_SPELL_RADIO)->SetWindowText(SAddStartingBonusDlgText::kSpellRadioStr);
+    GetDlgItem(IDC_CREATURE_RADIO)->SetWindowText(SAddStartingBonusDlgText::kCreatureRadioStr);
+    GetDlgItem(IDC_BUILDING_RADIO)->SetWindowText(SAddStartingBonusDlgText::kBuildingRadioStr);
+    GetDlgItem(IDC_ARTIFACT_RADIO)->SetWindowText(SAddStartingBonusDlgText::kArtifactRadioStr);
+    GetDlgItem(IDC_SPELL_SCROLL_RADIO)->SetWindowText(SAddStartingBonusDlgText::kSpellScrollRadioStr);
+    GetDlgItem(IDC_PRIMARY_SKILL_RADIO)->SetWindowText(SAddStartingBonusDlgText::kPriSkillRadioStr);
+    GetDlgItem(IDC_SECONDARY_SKILL_RADIO)->SetWindowText(SAddStartingBonusDlgText::kSecSkillRadioStr);
+    GetDlgItem(IDC_RESOURCE_RADIO)->SetWindowText(SAddStartingBonusDlgText::kResourceRadioStr);
     _m_type = eBonusSpell;
     CDialog::OnInitDialog();
     CWnd* pFrame = GetDlgItem(IDC_BONUS_FRAME);

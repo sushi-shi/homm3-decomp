@@ -85,8 +85,8 @@ BOOL TEditStartingHeroOptionDlg::OnInitDialog()
     GetDlgItem(IDOK)->SetWindowText(kOKStr);
     GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
     GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_HERO_STATIC)->SetWindowText(SEditStartingHeroOptionDlgText::kHeroStaticStr);
-    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SEditStartingHeroOptionDlgText::kPlayerStaticStr);
+    GetDlgItem(IDC_HERO_STATIC)->SetWindowText(SEditStartingHeroOptionDlgText::kStartingHeroNameStaticStr);
+    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SEditStartingHeroOptionDlgText::kHumanPlayerStaticStr);
     CDialog::OnInitDialog();
     if (_m_bRandomHeroAllowed)
         _m_heroCombo.SetItemData(_m_heroCombo.AddString(kRandomHeroStr), TScenarioOptionsStartingHero::kRandomHero);

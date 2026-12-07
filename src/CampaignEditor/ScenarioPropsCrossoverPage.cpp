@@ -117,16 +117,16 @@ void TScenarioPropsCrossoverPage::OnDestroy()
 VA(0x0042a580, 0x288)
 BOOL TScenarioPropsCrossoverPage::OnInitDialog()
 {
-    GetDlgItem(IDC_RETAIN_STATIC)->SetWindowText(SScenarioPropsCrossoverPageText::kRetainStaticStr);
+    GetDlgItem(IDC_RETAIN_STATIC)->SetWindowText(SScenarioPropsCrossoverPageText::kKeepStaticStr);
     GetDlgItem(IDC_EXPERIENCE_CHECK)->SetWindowText(SScenarioPropsCrossoverPageText::kExperienceCheckStr);
-    GetDlgItem(IDC_PRIMARY_SKILLS_CHECK)->SetWindowText(SScenarioPropsCrossoverPageText::kPrimarySkillsCheckStr);
-    GetDlgItem(IDC_SECONDARY_SKILLS_CHECK)->SetWindowText(SScenarioPropsCrossoverPageText::kSecondarySkillsCheckStr);
+    GetDlgItem(IDC_PRIMARY_SKILLS_CHECK)->SetWindowText(SScenarioPropsCrossoverPageText::kPriSkillsCheckStr);
+    GetDlgItem(IDC_SECONDARY_SKILLS_CHECK)->SetWindowText(SScenarioPropsCrossoverPageText::kSecSkillsCheckStr);
     GetDlgItem(IDC_SPELLS_CHECK)->SetWindowText(SScenarioPropsCrossoverPageText::kSpellsCheckStr);
     GetDlgItem(IDC_ARTIFACTS_CHECK)->SetWindowText(SScenarioPropsCrossoverPageText::kArtifactsCheckStr);
     GetDlgItem(IDC_CREATURES_STATIC)->SetWindowText(SScenarioPropsCrossoverPageText::kCreaturesStaticStr);
-    GetDlgItem(IDC_ALL_BUTTON)->SetWindowText(SScenarioPropsCrossoverPageText::kAllButtonStr);
-    GetDlgItem(IDC_NONE_BUTTON)->SetWindowText(SScenarioPropsCrossoverPageText::kNoneButtonStr);
-    GetDlgItem(IDC_ARTIFACTS_STATIC)->SetWindowText(SScenarioPropsCrossoverPageText::kArtifactsStaticStr);
+    GetDlgItem(IDC_ALL_BUTTON)->SetWindowText(SScenarioPropsCrossoverPageText::kAllCreaturesButtonStr);
+    GetDlgItem(IDC_NONE_BUTTON)->SetWindowText(SScenarioPropsCrossoverPageText::kNoCreaturesButtonStr);
+    GetDlgItem(IDC_ARTIFACTS_STATIC)->SetWindowText(SScenarioPropsCrossoverPageText::kKeepArtifactsStaticStr);
     _m_bModified = false;
     CPropertyPage::OnInitDialog();
     CRect rect;
