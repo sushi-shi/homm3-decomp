@@ -1289,9 +1289,9 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // (pBonusOptions 93, building index 91, hero index 89: retail's order) at
 // 99.39; without a bound map the heroes address folds into
 // `lea ecx, [eax + 0xc]` where retail adds 0xc to the reloaded player.
-// That form is the source below (MAX 96.73 -> 99.39): `vc6 states` finds
-// no single coloring, priority or rotation state that completes it, so the
-// rest is the heroes map's address, an IL value the bound reference keeps.
+// That form reached MAX 99.39 (80f065f4d): `vc6 states` finds no single
+// coloring, priority or rotation state that completes it, so the rest is
+// the heroes map's address, an IL value the bound reference keeps.
 // Round 8: with the map bound again (a reference in the else arm, at the
 // hero test, before the loop, as a pointer, through a TPlayerInfo
 // reference, as the field, with a named iterator, a contains helper, a
@@ -1314,6 +1314,18 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // options pointer through `&*`, a C cast, `this->`, a const pointer, a
 // named options pointer held across the cast, a const or implicit test are
 // all the same bytes and 91/91; a pointer declared in the test changes code.
+// Round 12: re-reading the options pointer into pBonusOptions inside the
+// setPlayer arm gives pBonusOptions a second definition on that path only;
+// C2 folds the load into the entry block's (no instruction), but the arm
+// now defines the group and pBonusOptions is colored before both loop
+// indices: exactly retail (100.00), with the bound map and the unnamed
+// building cast or the named one. A pointer of its own for the arm, the
+// re-read without the assignment, or the assignment after setPlayer (99.78)
+// do not.
+// FLAGGED FOR CLEANUP (accepted for 100%): the setPlayer arm re-reads
+// m_pStartingOptions into pBonusOptions, a redundant assignment that only
+// gives the options pointer a second definition for C2's coloring order
+// (2026-12-07).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
@@ -1328,6 +1340,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
             int oldTownType = pOldMap.get()->getPlayer(pBonusOptions->getPlayer()).getMainTownType();
             const TCampaignScenarioMap::TPlayerInfo* pPlayer = &m_pMap.get()->getPlayer(pBonusOptions->getPlayer());
             if (!pPlayer->isHumanPlayable()) {
+                pBonusOptions = static_cast<TScenarioOptionsBonus*>(m_pStartingOptions.get());
                 pBonusOptions->setPlayer(firstPlayer);
                 pPlayer = &m_pMap.get()->getPlayer(firstPlayer);
             }
@@ -1336,8 +1349,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                 unsigned int i = pBonusOptions->getNumBonuses();
                 while (i > 0) {
                     i--;
-                    TScenarioBonusBuilding* pBuildingBonus = dynamic_cast<TScenarioBonusBuilding*>(pBonusOptions->getBonuses()[i].get());
-                    if (pBuildingBonus != NULL)
+                    if (dynamic_cast<TScenarioBonusBuilding*>(pBonusOptions->getBonuses()[i].get()) != NULL)
                         pBonusOptions->removeBonus(i);
                 }
             }
@@ -1350,7 +1362,8 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                     if (hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown()) {
                         pBonusOptions->removeBonus(i);
                     } else {
-                        if (pPlayer->getHeroes().find(hero) == pPlayer->getHeroes().end())
+                        const map<int, string>& heroes = pPlayer->getHeroes();
+                        if (heroes.find(hero) == heroes.end())
                             pBonusOptions->removeBonus(i);
                     }
                 }

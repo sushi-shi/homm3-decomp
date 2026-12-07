@@ -499,3 +499,18 @@ from a commit that includes a fitting header (`castle.h`,
 again. MAX stays 100 while CUR returns to 96.06 and 99.96 until the units'
 real declaration counts are recovered. This replaces lane OA's two flagged
 includes.
+
+## Options pointer re-read in setMap's setPlayer arm (lane OM, 2026-12-07)
+
+h3ccmped `TScenario::_TImpl::setMap` (Campaign.cpp, 96.73% -> 100%). The
+arm that repairs an unplayable bonus player assigns
+`static_cast<TScenarioOptionsBonus*>(m_pStartingOptions.get())` to
+`pBonusOptions` again before `setPlayer`. C2 folds the load into the
+bonus-branch entry's (no instruction), but the arm becomes a second
+definition of the options pointer, which raises its coloring priority above
+both bonus loops' indices: ESI for the options pointer and EDI for the
+indices, as retail has it. The state is a one-point priority tie
+(`vc6 states --with prio=16:1`), and no natural spelling reached it in
+about 3,000 compiled variants (setMap's notes list them). Cleanup target:
+a source form of the bonus branch that gives the options pointer the same
+weight without the redundant assignment.
