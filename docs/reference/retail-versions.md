@@ -849,3 +849,20 @@ How to use them against Complete:
    source file. DotEmu's `DOTEMU_ASSERT` expressions are port code; check
    whether any original assert expressions survive.
 
+
+## Game data (LOD archives)
+
+Complete's `H3bitmap.lod` (105,724,954 bytes, sha256 `774cbfa7…a5a8`) and
+`H3ab_bmp.lod` (44,019,475 bytes, sha256 `3cc4256e…f347`) come from the
+Platinum (USA) disc 3, which is Complete disc 1; the EU 2000 Complete disc has
+byte-identical archives, and SoD 3.0 US's `H3bitmap.lod` carries the same
+editor texts. Copies, member listings and extracted editor texts live outside
+the repo under `homm3-orig/data/<release>/`, each with a `SOURCE.txt`.
+Complete searches `h3bitmap.lod` before `h3ab_bmp.lod`, so the latter's
+older AB-era texts are shadowed.
+
+`CmpEditr.txt` (163 CRLF records: a note line, then 14 headings each followed
+by its strings) has exactly `CampaignEditorText.h`'s groups, order and counts
+(General 50); the loader's `baseID = 2`, `+= n + 1` lands on each heading.
+The AB-era copy has 41 general strings and lacks the text import/export and
+campaign-version entries.
