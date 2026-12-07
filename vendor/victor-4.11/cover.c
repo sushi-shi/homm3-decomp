@@ -8,6 +8,8 @@
 // ours where VICDEFS.H gives none.
 #include "va.h"
 
+#include <string.h>
+
 #include "victor.h"
 
 // The module's lock and its cleanup, entry 7 of g_victorModuleCleanups:
@@ -23,26 +25,24 @@ static int g_victorCoverThreshold;
 static int g_victorCoverPixelBytes;
 
 // repfiles98 0x403fc0: one row of the overlay: each pixel of the second
-// image brighter than the threshold covers the first's.
+// image brighter than the threshold covers the first's. The archive loads
+// the red byte of the sum first (98.63%, retail's key).
+OD_ADDRESS(0x007343e0, 0x92)
 static void victorCoverRow(const unsigned char* first, const unsigned char* second,
                            unsigned char* destination, unsigned int count)
 {
     int pixels = (int)count / g_victorCoverPixelBytes;
-    int limit = g_victorCoverPixelBytes * g_victorCoverThreshold;
+    unsigned int limit = g_victorCoverPixelBytes * g_victorCoverThreshold;
     while (pixels--) {
         if (g_victorCoverPixelBytes == 1) {
-            if ((unsigned char)limit < *second)
-                *destination = *second;
-            else
-                *destination = *first;
+            *destination = *second > (unsigned char)limit ? *second : *first;
         } else {
-            const unsigned char* source = second;
-            if ((unsigned int)(second[2] + second[1] + second[0])
-                <= (unsigned int)limit)
+            const unsigned char* source;
+            if (second[2] + second[1] + second[0] > limit)
+                source = second;
+            else
                 source = first;
-            destination[0] = source[0];
-            destination[1] = source[1];
-            destination[2] = source[2];
+            memcpy(destination, source, 3);
         }
         first += g_victorCoverPixelBytes;
         second += g_victorCoverPixelBytes;
