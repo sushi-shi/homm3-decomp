@@ -137,11 +137,15 @@ void TCommandTexts::_add(UINT id, const TSpreadsheetResource* pSpreadsheet, int 
     insert(value_type(id, std::make_pair(prompt, toolTip)));
 }
 
-static inline const TCommandTexts& getCommandTexts()
+// Inline with external linkage: retail places commandTexts and its ??_B
+// guard among the COMMON symbols behind every contribution (0x4ce284,
+// 0x4ce290), where VC6 puts the statics of such a function; a static
+// function's statics would stay in MainFrame.obj's own .bss.
+inline const TCommandTexts& getCommandTexts()
 {
     DATA_COMPGEN_GUARD(0x004ce284, commandTextsGuard, commandTexts)
     // Retail loads this static object's address, then tail-calls its destructor.
-    VA_COMPGEN(0x004270e0, 0xa, STATIC_DTOR, commandTexts)
+    VA_COMPGEN(0x004270e0, 0xa, LOCAL_STATIC_DTOR, commandTexts)
     DATA(0x004ce290) static TCommandTexts commandTexts;
     return commandTexts;
 }
