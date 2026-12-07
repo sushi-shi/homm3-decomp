@@ -20,6 +20,7 @@
 #include "herotraits.h"
 #include "Editor/BitsetIterator.h"
 #include "const_bitset_iterator.h"
+#include "conditiontype.h"
 #include "Editor/GameMapHeader.h"
 #include "Editor/RawStream.h"
 #include "Editor/RawStreamWriteValue.h"

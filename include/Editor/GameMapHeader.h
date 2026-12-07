@@ -28,7 +28,6 @@
 #include "Editor/Hero.h"
 #include "Editor/Player.h"
 #include "Editor/RawStream.h"
-#include "Editor/VictoryCondition.h"
 
 // An object's location as the map's condition records keep it: -1s for
 // no object (h3maped 0x42921c fills it).

@@ -12,6 +12,7 @@
 #include "va.h"
 #include "bitset_iterator.h"
 #include "CampaignEditor/RawStream.h"
+#include "conditiontype.h"
 #include "Editor/GameMapHeader.h"
 
 // A location: three bytes, x 0xff for none.
