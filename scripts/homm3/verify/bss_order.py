@@ -180,6 +180,58 @@ def hash_run(symbols: list[str]) -> int:
     return n
 
 
+def plain_namespaces(symbols: list[str]) -> dict[str, str]:
+    """{plain symbol: the anonymous namespace whose table holds it} for one
+    object's uninitialized symbols in the object's own (offset) order.
+
+    A static of internal linkage keeps its plain COFF name, so the name does
+    not say whether the walk met it at file scope or inside one of the
+    object's anonymous namespaces (TownTypeTraits's `kCastleGenerator1Traits`
+    .. are statics of its namespace). The compiler's own order decides: of
+    the assignments of each plain symbol to file scope or a namespace, take
+    one under which the longest run of the object's symbols follows the walk
+    (a symbol that fits either way stays at file scope). The order of an
+    object read with a precompiled header is no walk and decides nothing."""
+    spaces = namespaces_of(symbols)
+    if not spaces:
+        return {}
+    options: list[list[tuple[str | None, tuple]]] = []
+    for symbol in symbols:
+        k = key(symbol)
+        row = [(None, k.sort_key())] if k is not None else []
+        if k is not None and not symbol.startswith("?"):
+            row += [(space, key(symbol, space).sort_key()) for space in spaces]
+        options.append(row)
+    # best[i][c]: the longest walk run ending in symbol i under its option c
+    best: list[list[tuple[int, int, int]]] = []
+    for i, row in enumerate(options):
+        here = []
+        for c, (_space, k) in enumerate(row):
+            length, back = 1, (-1, -1)
+            for j in range(i):
+                for d, (_s, kj) in enumerate(options[j]):
+                    if kj <= k and best[j][d][0] + 1 > length:
+                        length, back = best[j][d][0] + 1, (j, d)
+            here.append((length, *back))
+        best.append(here)
+    end = max(((best[i][c][0], -c, i, c) for i in range(len(options))
+               for c in range(len(options[i]))), default=None)
+    out: dict[str, str] = {}
+    i, c = (end[2], end[3]) if end else (-1, -1)
+    while i >= 0:
+        space = options[i][c][0]
+        if space is not None:
+            out[symbols[i]] = space
+        _n, i, c = best[i][c]
+    return out
+
+
+def object_key(symbol: str, spaces: dict[str, str]) -> Key | None:
+    """`key` for a symbol of an object whose plain statics' namespaces
+    `plain_namespaces` resolved."""
+    return key(symbol, spaces.get(symbol))
+
+
 # --------------------------------------------------------------------- LINK
 
 def common_alignment(size: int) -> int:
@@ -465,21 +517,24 @@ def describe_unit(slots, base: int, unit: str) -> None:
         return
     for group in owned.values():
         group.sort(key=lambda s: s.offset)
+        spaces = {} if unit in precompiled_readers() else \
+            plain_namespaces([s.name for s in group if s.name])
         owner = group[0].owner
         home = bases.get(id(owner))
         print(f"{owner.tag} {owner.section.name}#{owner.section.index} ({owner.size} B)"
               + (f", retail base {home + base:#x}" if home is not None else ""))
         for s in group:
-            k = key(s.name) if s.name else None
+            k = object_key(s.name, spaces) if s.name else None
             where = f"{s.retail + base:#010x}" if s.retail is not None else "-" * 10
             print(f"  +{s.offset:#06x} {s.size:6d}  retail {where}  key {str(k) if k else '-':30.30s}"
                   f"  {s.name}")
         if home is None:
             continue
         inside = sorted((s for s in group if s.retail is not None
-                         and home <= s.retail < home + owner.size and s.name and key(s.name)),
+                         and home <= s.retail < home + owner.size and s.name
+                         and object_key(s.name, spaces)),
                         key=lambda s: s.retail)
-        keys = [key(s.name).sort_key() for s in inside]
+        keys = [object_key(s.name, spaces).sort_key() for s in inside]
         walk = _longest_walk(keys)
         anchors = [i for i in sorted(walk)]
         for i, s in enumerate(inside):

@@ -58,6 +58,20 @@ class Keys(unittest.TestCase):
         self.assertEqual(B.hash_run(order), len(order))
         self.assertEqual(B.key("__Ios_init").path[0], (B.bucket("std"), "std"))
 
+    def test_an_anonymous_namespaces_plain_statics_are_resolved_from_the_order(self):
+        # namespace { static int kyx; int aImp; }  int fzw;
+        # The static's COFF name is plain (`_kyx`); the object's own walk
+        # order puts it inside the namespace's entry (bucket 197), not at
+        # its file-scope bucket (326), which would come after `fzw` (248).
+        space = "?%C:\\a.cpp89"
+        member = f"?aImp@{space}@@3PAHA"
+        self.assertEqual((B.key(member).top, B.bucket("fzw"), B.bucket("kyx")), (197, 248, 326))
+        order = [member, "_kyx", "?fzw@@3HA"]
+        self.assertEqual(B.plain_namespaces(order), {"_kyx": space})
+        self.assertEqual(B.object_key("_kyx", B.plain_namespaces(order)).top, 197)
+        # a plain static the order admits at file scope stays there
+        self.assertEqual(B.plain_namespaces([member, "?fzw@@3HA", "_kyx"]), {})
+
     def test_string_literals_are_not_walked(self):
         self.assertIsNone(B.key("??_C@_00A@?$AA@"))
 
