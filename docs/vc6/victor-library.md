@@ -1441,6 +1441,31 @@ LIBCMT fold survivors (`_strncnt`, the unwind filter) now come out as
 retail's; with the array still partly wrong that is not yet stable, and
 the remaining Victor keys are what decides it.
 
+### Matching the archive's bodies, round 2 (lane OL, 2026-12-07)
+
+- `viccore` takes the archive's source order (initializer; allocation;
+  `allocDIB`, `copyimgdes`; `freeimage`; the area functions and
+  `setupimgdes`; the view; `zeroimgdes`; upload, checks, palette, extents;
+  `calc_DIBcolors_`; `Victorversion`, VICDEFS.H's `WORD Victorversion(void)`
+  reading the module's version resource; the empty cleanup). The
+  initializer is a `switch` on the reason and walks the cleanup table by
+  index. 20 of its 22 bodies exact, all 22 with retail's key; the retained
+  functions stay exact.
+- `savepcx`: the RLE writer's row encoder and packet emitter are hand
+  assembly (0x7340e0, 0x734150), between the reader's RLE kernel and the
+  plane kernels; `savepcx` expands the rest of the writer.
+- The colour-matching member (0x7344a0..0x735730) is, behind its lock
+  cleanup: the row matcher (assembly, 0x734aa0), a 0x206-byte tree builder,
+  the tree release, the palette sort, the two search callbacks (assembly),
+  a further assembly helper (0xb7) and `hsv2rgb` and `rgb2hsv` (0x735450,
+  0x735610; exported by the 4.11 DLL, absent from our member): open.
+
+Claims: 82, 73 exact, 80 with retail's key. Full build: `code-order` 65,
+`data-absent` 0, MAX 1610/1610; the LIBCMT survivors (`_matherr`,
+`_strncnt`, the unwind filter) flipped back (`section-sizes` 16, `padding`
+32): the survivors follow the whole array and settle only when every
+Victor key is retail's.
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions
