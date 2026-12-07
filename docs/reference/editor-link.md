@@ -1010,6 +1010,29 @@ fold-mates count, so only differences count), and the linked figure:
   `GetSpreadsheet`, though `reportMissingTypedResource` is its only caller)
   and four fold mates whose names the classifier does not pair.
 
+- Round 7 (lane OC): the Libraries project precompiles automatically
+  (`/YX`, both editors' Libraries profiles). Both editors emit
+  `ios_base::setf`, whose only caller is `reportMissingTypedResource`,
+  between `loadSpreadsheet` and `GetSpreadsheet` (h3ccmped 0x445d60, h3maped
+  0x4dcc90), and `ios_base`'s constructor and deleting destructor behind
+  `GetSpreadsheet` (h3maped 0x4dccf0): inline bodies deferred against the
+  source's own stream as only a precompiled header defers them. With every
+  header of `resourcemanager.cpp` precompiled `setf` follows `GetSoundFile`;
+  the precompiled part has to end after `genericresource.h` and before
+  `textresource.h` in the tree's include order (applied as a `#pragma
+  hdrstop` ahead of `sample.h`, an inferred window). `Expunge` and `Report`
+  stand behind `ReadFromBitmapResource` (Mac 0x154748, h3maped 0x4dd340).
+  No byte of the 15 Libraries objects changes in either editor; code-order
+  61 -> 60. Open after this round: `ios_base`'s deleting destructor
+  `??_GTAbstractFile` (retail behind the string buffer's members, 0x446810,
+  the tree ahead of them), `Campaign`'s `ctype<unsigned short>::id`
+  initializers (retail behind the stream's `_read`/`_write` instances,
+  0x4107e0..0x410810), `artifact`'s `assign(const char*, size_t)` (not a
+  precompiled-header effect: `/YX` leaves the object's order), and
+  `GameMapHeader`'s `bitset<8>` (`Editor/GameMapHeader.h` cannot lose
+  `GameMap.h` or `Hero.h` without `TPlayerInfo` and `kNumHeroes` from
+  elsewhere).
+
 ### Library load order and the last Rich object (2026-12-07, round 2)
 
 LINK searches a library over its list of undefined symbols in the order
