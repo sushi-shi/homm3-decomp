@@ -5,8 +5,8 @@
 // member's dropped code (docs/vc6/victor-library.md, "Period copies of the
 // library"). Each body is reconstructed from the 1997 Victor build
 // `repfiles98.dll` (addresses below), where the module stands as one group
-// (0x403360..0x403920). The histogram kernel is hand assembly there and is
-// written as C with the same operations. Internal names are ours.
+// (0x403360..0x403920). The histogram and sort kernels are hand assembly there and
+// in the archive. Internal names are ours.
 #include "va.h"
 
 #include <stdlib.h>
@@ -31,9 +31,9 @@ static void victorAverageBoxes(const unsigned short* histogram,
 static void victorSortBox(VictorColorBox* box, unsigned short* colors);
 static void victorHistogramImage(unsigned short* histogram, imgdes* image,
                                  unsigned int rows, unsigned int columns);
-static void victorHistogramRow(unsigned short* histogram,
-                               const unsigned char* pixels, int count);
-static void victorSortColors(unsigned short* colors, unsigned int count, int axis);
+static void __cdecl victorHistogramRow(unsigned short* histogram,
+                                       const unsigned char* pixels, int count);
+static void __cdecl victorSortColors(unsigned short* colors, unsigned int count, int axis);
 
 // repfiles98 0x403360: builds a palette of up to `colors` entries for the
 // common area of both images; a short palette is padded with its first
@@ -226,43 +226,136 @@ static void victorHistogramImage(unsigned short* histogram, imgdes* image,
 }
 
 // repfiles98 0x4037fc (assembly): counts each BGR pixel's 5-5-5 colour,
-// saturating at 0xfffe.
-static void victorHistogramRow(unsigned short* histogram,
-                               const unsigned char* pixels, int count)
+// saturating at 0xfffe. Hand assembly in the archive too (the /Od game's
+// 0x742660): its loop leaves the block for the C label, so VC5 keeps the
+// kernel out of line, unoptimized and int3-padded, like the PCX kernels.
+OD_ADDRESS(0x00742660, 0x47)
+static void __cdecl victorHistogramRow(unsigned short* histogram,
+                                       const unsigned char* pixels, int count)
 {
-    while (--count >= 0) {
-        unsigned int index = ((pixels[2] >> 3) << 10) | ((pixels[1] >> 3) << 5)
-            | (pixels[0] >> 3);
-        pixels += 3;
-        if (histogram[index] != victorHistogramLimit)
-            ++histogram[index];
+    __asm {
+        mov edi, histogram
+        mov esi, pixels
+        mov ecx, count
+    nextPixel:
+        dec ecx
+        jl finished
+        mov dx, [esi]
+        mov bl, [esi+2]
+        add esi, 3
+        xchg bl, dh
+        and edx, 0xf8f8
+        and ebx, 0xf8
+        shr edx, 1
+        shr dl, 2
+        shl ebx, 2
+        or ebx, edx
+        shl ebx, 1
+        add ebx, edi
+        cmp word ptr [ebx], 0xfffe
+        je nextPixel
+        inc word ptr [ebx]
+        jmp nextPixel
     }
+finished:
+    ;
 }
 
-// repfiles98 0x403848: Shell sort (gaps 1, 4, 13, ...) on one 5-bit
-// component, largest first.
-static void victorSortColors(unsigned short* colors, unsigned int count, int axis)
+// repfiles98 0x403848 (assembly): Shell sort (gaps 1, 4, 13, ...) on one
+// 5-bit component, largest first. Hand assembly in the archive (the /Od
+// game's 0x7426b0), its frame holding the shift, the key, the item and
+// the gap (VC5 lays an __asm function's locals out in descending name
+// order).
+OD_ADDRESS(0x007426b0, 0xcf)
+static void __cdecl victorSortColors(unsigned short* colors, unsigned int count, int axis)
 {
-    int shift = 0;
+    int shift;
+    short key;
+    unsigned short item;
     unsigned int gap;
-    if (axis == 2)
-        shift = 10;
-    else if (axis == 1)
-        shift = 5;
-    gap = 1;
-    while (gap <= count / 9)
-        gap = gap * 3 + 1;
-    for (; gap; gap /= 3) {
-        unsigned int i;
-        for (i = gap; i < count; ++i) {
-            unsigned short value = colors[i];
-            short key = (short)((value >> shift) & 0x1f);
-            int j = i - gap;
-            while (j >= 0 && key > (short)((colors[j] >> shift) & 0x1f)) {
-                colors[j + gap] = colors[j];
-                j -= gap;
-            }
-            colors[j + gap] = value;
-        }
+    __asm {
+        mov eax, axis
+        xor ecx, ecx
+        cmp eax, 2
+        jne notRed
+        mov ecx, 10
+        jmp haveShift
+    notRed:
+        cmp eax, 1
+        jne haveShift
+        mov ecx, 5
+    haveShift:
+        mov shift, ecx
+        mov eax, count
+        xor edx, edx
+        mov esi, 9
+        div esi
+        mov ecx, 1
+    growGap:
+        cmp ecx, eax
+        ja haveGap
+        mov edx, ecx
+        shl ecx, 1
+        add ecx, edx
+        inc ecx
+        jmp growGap
+    haveGap:
+        mov gap, ecx
+        mov ebx, colors
+        mov ecx, shift
+    nextGap:
+        cmp gap, 0
+        je finished
+        mov eax, gap
+        mov edi, eax
+    nextItem:
+        cmp edi, count
+        jae shrinkGap
+        mov esi, edi
+        shl esi, 1
+        xor eax, eax
+        mov ax, [ebx+esi]
+        mov item, ax
+        shr eax, cl
+        and eax, 0x1f
+        mov key, ax
+        mov edx, edi
+        sub edx, gap
+    shiftBack:
+        or edx, edx
+        jl place
+        mov esi, edx
+        shl esi, 1
+        xor eax, eax
+        mov ax, [ebx+esi]
+        push eax
+        shr eax, cl
+        and eax, 0x1f
+        cmp key, ax
+        pop eax
+        jle place
+        mov esi, edx
+        add esi, gap
+        shl esi, 1
+        mov [ebx+esi], ax
+        sub edx, gap
+        jmp shiftBack
+    place:
+        mov esi, edx
+        add esi, gap
+        shl esi, 1
+        mov ax, item
+        mov [ebx+esi], ax
+        inc edi
+        jmp nextItem
+    shrinkGap:
+        mov eax, gap
+        xor edx, edx
+        mov esi, 3
+        div esi
+        mov gap, eax
+        jmp nextGap
     }
+finished:
+    ;
 }
