@@ -18,7 +18,10 @@ proof sources are:
   port and DotEmu carried it. Where it disagrees with Dreamcast's decorated name the
   older Dreamcast spelling stands unless retail decides (`mainMenu`, not
   HD's `MainMenu`); its added `const`s and port types (`SDL_Surface*`,
-  `__int64`) are the port's.
+  `__int64`) are the port's;
+- the Windows HD Edition's Visual C++ 2012 RTTI (`homm3 hdwin`): class
+  names, keys and nesting of the game and of a later revision of the map
+  editor. Complete's retail RTTI wins where both name a type.
 
 Decided 2026-10-08. Renaming back to proven originals is planned soon. The
 cross-platform port later normalizes names to its own consistent format; that

@@ -112,3 +112,35 @@ hd:TAdventureMapWindow::SleepAllWidgets	procedure	represented	Complete moves the
 hd:MainMenu	data	conflict	Dreamcast's decorated ?mainMenu@@3PAVTMainMenu@@A spells the TMainMenu pointer mainMenu (mainmenu.cpp); the HD port's capitalized global is the port's spelling.
 hd:soundManager::Init	procedure	platform	SDL_mixer setup (Mix_OpenAudio, Mix_QuerySpec) the port calls from the constructor; Complete opens Miles in soundManager::Open.
 hd:soundManager::StartLastMP3	procedure	platform	The port's SDL_mixer music restart from Android external storage; no Complete counterpart.
+hd:GetNextPlayer	procedure	hd-only	The port's HandlePlayerDrop steps to the next human seat (++ wrapping at 8); Dreamcast and Complete's HandlePlayerDrop (0x556430) call GetPriorPlayer, which the source claims.
+hd:ExtractCampaignMap	procedure	hd-only	Dreamcast's campaign-map extraction (also retail-less there), rewritten by the port to cache files under Android storage; Complete's campaign brief reads its maps through the campaign file classes.
+hd:TSingleSelectionWindow::SendGameHeaders	procedure	hd-only	Dreamcast's header broadcast (also retail-less there); Complete streams the headers from CNewPlayerUpdateProc's TransmitRemoteDataDPID calls (singleselectionwindow.cpp).
+hd:TMultiPlayerWindow::OnJoinIPX	procedure	platform	Loki's split of OnJoin per transport (the IPX one a 4-byte stub); Dreamcast and Complete have TMultiPlayerWindow::OnJoin, which the source claims.
+hd:TMultiPlayerWindow::OnJoinTCP	procedure	platform	Loki's split of OnJoin per transport; Dreamcast and Complete have TMultiPlayerWindow::OnJoin, which the source claims.
+hd:combatManager::DoLuck	procedure	hd-only	A luck bolt drawn through DoBolt with no caller in the port or in Dreamcast (whose copy also has no retail counterpart); Complete's DoBolt callers are animate_missile and the chain-lightning loop.
+hd:CampaignWait	procedure	hd-only	The older territory-video wait (Dreamcast too) called from ShowTerritorySmacker; Complete plays video, speech and subtitles in TCampaignBrief::MapTextStruct::play.
+hd:combatManager::CheckCastleAttack	procedure	hd-only	Dreamcast and the port call it from NextArmy and Main; Complete does not (cmbtmgr.cpp's NextArmy note), its tower shots go through army.cpp's KeepAttack call.
+hd:SwitchPage	procedure	hd-only	Paged NormalDialog text (EventWindowHandler, DoNormalDialog); neither Dreamcast nor Complete has a paging helper, so it is taken as the port's.
+hd:type_sacrifice_window::empty_backpack2	procedure	conflict	The port's respelling of the static button handler; Dreamcast's two empty_backpack overloads (one at retail 0x564060) are the source's spelling.
+hd:ResourceManager::Opened	procedure	hd-only	A port accessor with no caller; Complete has no counterpart.
+hd:currentTerritory	data	hd-only	The older global current territory (TCampaignBrief methods read it); Complete keeps it in the window, as campaignbrief.cpp notes.
+hd:CampaignMP3	data	hd-only	The older per-scenario campaign music table; Complete merges music and themes into g_campaignMusicCues (campaignmusic.cpp).
+hd:campaignThemes	data	hd-only	The older per-campaign theme table; Complete merges it into g_campaignMusicCues.
+hd:MusicFileIndex	data	hd-only	The older per-campaign first-music index; Complete's g_campaignMusicCues replaces the index scheme.
+hd:SmackToPlay	data	hd-only	The older per-campaign video table; Complete's CampaignSmacks and campaign movie traits replace it.
+hd:campaignWhich	data	hd-only	The older selected-campaign byte written by CampaignWindowHandler; Complete keeps the choice in TCampaignWindow.
+hd:gWanderingMonsterSpriteNames	data	hd-only	The older wandering-monster DEF table read by game::InsertObject; Complete takes the DEF names from the creature traits.
+hd:gDwellingBaseResourceValues	data	hd-only	An older AI value table no function of the port reads; no Complete table holds its values.
+hd:gMageBaseResourceValues	data	hd-only	An older AI value table no function of the port reads; no Complete table holds its values.
+hd:gNeutralBaseResourceValues	data	hd-only	An older AI value table no function of the port reads; no Complete table holds its values.
+hd:gSpecialBuildingBaseResourceValues	data	hd-only	An older AI value table no function of the port reads; no Complete table holds its values.
+hd:scrollCommands	data	platform	A vector of the port's queued scroll commands consumed by its advManager::CheckScreenScroll; Complete scrolls from the mouse position directly.
+hd:sgheader	data	hd-only	The port's global save header (game::Save, Load, GetSaveGameHeaders); Complete uses a SavedGameHeader local in each (game.cpp).
+hd:combatCurrentIndex	data	platform	Read by the port's DoCommand and ProcessCombatMsg only; no Dreamcast or Complete counterpart was found.
+hd:bMapInitialized	data	platform	A latch the port's game::SetMapSize sets; no Dreamcast or Complete counterpart.
+hd:RatTransColor	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
+hd:tew	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
+hd:gcCurMapName	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
+hd:SmackManager::SmackOptions	data	platform	A static member no function of the port addresses; Complete's SmackManager has none.
+hd:bStopOnTrigger	data	represented	Complete folds the table into TAdvObjectTraits::m_stopOnTrigger, filled from g_stopOnTriggerIds (objnames).
+hd:bApproachFromAnyDirection	data	represented	Complete folds the table into TAdvObjectTraits::m_approachFromAnyDirection, filled from g_approachFromAnyDirectionIds (objnames).

@@ -574,13 +574,13 @@ the DotEmu `__FILE__` paths; the census does not read it.
 | runtime (STLport, libsupc++, EABI) | 903 (307) | 74 | 124 |
 
 Census (`native_census` reads it as source `hd`; its port and runtime
-symbols are `platform`; `docs/reference/hd-unused.tsv` records 108 reviewed
+symbols are `platform`; `docs/reference/hd-unused.tsv` records 140 reviewed
 names not taken):
 
 | kind | total | used | recorded | respelled | comment | platform | unused |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| procedure | 4,369 | 3,154 | 77 | 1 | 2 | 1,126 | 9 |
-| data | 745 | 489 | 30 | 2 | 1 | 205 | 18 |
+| procedure | 4,369 | 3,155 | 88 | 0 | 0 | 1,126 | 0 |
+| data | 745 | 489 | 49 | 2 | 0 | 205 | 0 |
 | class | 338 | 198 | 1 | 0 | 0 | 139 | 0 |
 
 The type audits read it too: `homm3 bool-literals` and `homm3 native-types`
@@ -624,14 +624,64 @@ the operation so), `TAdvObjectTraits::m_stopOnTrigger`/
 (Dreamcast and HD agree; every caller passes one). Not taken: HD's
 `MainMenu` (Dreamcast's decorated `mainMenu` wins).
 
-Open leads (still `unused`): `ExtractCampaignMap`, `GetNextPlayer`,
-`TSingleSelectionWindow::SendGameHeaders`, `TMultiPlayerWindow::OnJoinIPX`/
-`OnJoinTCP`, `TOverviewWindow::artifact_mode_click`, `combatManager::DoLuck`,
-`CampaignWait`,
-`combatManager::CheckCastleAttack`, and globals such as
-`gDwellingBaseResourceValues`, `gWanderingMonsterSpriteNames`,
-`scrollCommands` and the campaign music tables: older bodies whose Complete
-counterpart, if any, is not paired yet. The HD port ships no editors: it
+Round 2 (same lane): the eight enum parameters both natives agree on are
+applied (`hero::remove_artifact(TArtifactSlot)`, the sacrifice window's
+`artifact_click`/`pick_up_artifact`/`update_slot`, `town::PlaceInMap(THeroID)`,
+`town::UpgradedDwellingID(type_building_id)` and its return,
+`TBuyBuildWindow::set_prerequisite_text(..., type_building_id)`, with
+`army::SetSpellInfluence` from round 1); `get_spell_description(SpellID)`
+again drops `TSpellbookWindow::WindowHandler` to 98.91% and stays `int`.
+`TOverviewWindow::setHeroArtifactPage` is HD's `artifact_mode_click` (same
+body, same 0x80 page id, same `SetupNewOverviewType` tail call). Every other
+lead is paired against Dreamcast and retail and recorded in `hd-unused.tsv`
+(`GetNextPlayer` is the port's turn of Complete's claimed `GetPriorPlayer`;
+`OnJoinIPX`/`OnJoinTCP` Loki's split of `OnJoin`; `empty_backpack2` the
+port's spelling of Dreamcast's second `empty_backpack`; the campaign music,
+video and AI value tables older forms of Complete's merged tables). `hd refs`
+now also follows the GOT-base `ldr rD, [rBase, rOff]` loads, and `hd disasm`
+names calls and globals. The census has no unused HD name left.
+
+The HD port ships no editors: it
 has no campaign-editor classes (`TScenario`, the `t_start_*_bonus` family)
 and no map-editor code beyond the game's own map structures (`NewfullMap`,
 `NewSMapHeader`, `CObjectType`), whose names the source already uses.
+
+## Windows HD Edition builds (lane OH, 2026-12-07)
+
+`homm3 hdwin` parses the Steam HD Edition's two Visual C++ 2012 executables
+(`../homm3-orig/versions/hd-windows-steam-2015/`, pinned, never run):
+`HOMM3 2.0.exe` (the game, 2015-04-02) and `mapEditor.exe` (3DO's MFC map
+editor rebuilt in 2015). It writes `build/hd-windows/{game,editor}-rtti.tsv`
+(key, name, nesting, anonymous namespace, direct bases from the class
+hierarchy descriptors, vtable slot count) and `game-asserts.tsv`. The game's
+`.text` is SteamStub-encrypted (a `.bind` section), so only data is read:
+the 457 `DOTEMU_ASSERT` format strings with the `src\*.cpp` name pooled
+beside each (lines are pushed by the encrypted code). The asserts are
+DotEmu's; the few in original files name original locals and constants
+(`hero.cpp`: `iMinExp`, `newLev`, `new_level`; `game.cpp`:
+`MAP_NAME_LENGTH`, `MAP_DESC_LENGTH`; `unihead.h`: the CSprite frame
+accessors), no source change followed from them.
+
+| image | RTTI types | source | anonymous namespace | matched in source | key disagreements |
+|---|---:|---:|---:|---:|---:|
+| game | 262 | 207 | 0 | 193 | 0 |
+| editor | 861 | 450 | 76 | 264 | 0 |
+
+`class_keys` reads both as `hdwin` (after retail RTTI, before Dreamcast):
+no key differs from the source, and none from Complete's retail RTTI where
+both describe a type. The game table is the first compiler-recorded key for
+most game classes (retail HEROES3.EXE describes 27 types); all 193 agree.
+
+The editor is a later revision of the source than Complete's: of its types
+364 are also in retail `h3maped.exe`'s RTTI, and the rest are VS2012 MFC or
+classes the 2014 export refactored (`TSeersHut::TManaReward` against retail
+`TRewardMana`, condition dispatchers and cloners against `TVisitor`, the
+line-op clients, the property-sheet parents, `TTown::TGeneratorTraits`
+against retail `TTownGeneratorTraits`, as Loki 1.0 also has it). Retail RTTI
+already names every editor class the source has, so the HD editor confirms
+keys and nesting but proves no rename; `hdwin-unused.tsv` records the 123
+types not taken. The census reads its classes as source `hdwin`:
+
+| kind | total | used | recorded | platform | unused |
+|---|---:|---:|---:|---:|---:|
+| class | 964 | 449 | 124 | 391 | 0 |
