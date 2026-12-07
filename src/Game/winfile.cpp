@@ -298,6 +298,83 @@ unsigned long File::GetLength()
     return dLength;
 }
 
+// TextFile (winfile.h): the /Od SoD 3.1 game's bodies 0x72b570..0x72b8a2,
+// in this order. Dreamcast's winfile.cpp leaves lines 279..369 between
+// File::GetLength and CFindFile's constructor without a procedure. Retail
+// keeps none of them (/OPT:REF).
+TextFile::TextFile()
+{
+    m_file = NULL;
+}
+
+TextFile::~TextFile()
+{
+    if (isOpen())
+        close();
+}
+
+// The /Od body opens a reading file "r", an existing file for writing "a"
+// and a new one "w", then answers isOpen through the vtable.
+bool TextFile::open(const char* fileName, FileMode mode)
+{
+    if (mode == modeRead)
+        m_file = fopen(fileName, "r");
+    else if (File::Exists(fileName))
+        m_file = fopen(fileName, "a");
+    else
+        m_file = fopen(fileName, "w");
+
+    return isOpen();
+}
+
+bool TextFile::close()
+{
+    if (!isOpen())
+        return false;
+
+    fclose(m_file);
+    m_file = NULL;
+    return true;
+}
+
+bool TextFile::isOpen()
+{
+    return m_file != NULL;
+}
+
+// fgets keeps the line's newline; the /Od body strips it.
+bool TextFile::readLine(char* buffer, int bufferSize)
+{
+    if (!isOpen())
+        return false;
+
+    if (bufferSize == 0)
+        return false;
+
+    if (!fgets(buffer, bufferSize, m_file))
+        return false;
+
+    int length = strlen(buffer);
+    if (buffer[length - 1] == '\n')
+        buffer[length - 1] = '\0';
+
+    return true;
+}
+
+// The /Od body copies the two-byte "\n" into a local before the open test
+// and writes the line and the newline as one element each.
+bool TextFile::writeLine(const char* line)
+{
+    char newLine[] = "\n";
+
+    if (!isOpen())
+        return false;
+
+    fwrite(line, strlen(line), 1, m_file);
+    fwrite(newLine, 1, 1, m_file);
+    return true;
+}
+
 // a FindFirstFileA wrapper the game never
 // uses (see the head of this file).
 DC_ADDRESS(0x198748, 0x20)

@@ -10,6 +10,8 @@
 
 #include "va.h"
 
+#include <stdio.h>
+
 #include "platform.h"
 
 // DC enum 0x10be. The values are the FILE_ATTRIBUTE_* constants;
@@ -94,6 +96,29 @@ private:
     }
 };
 SIZE(File, 268);
+
+// TextFile - a C-library text file of lines. No Dreamcast or Mac record
+// names it; the /Od SoD 3.1 game (v/sod-chs-2000) keeps all seven bodies in
+// winfile.obj between File::GetLength and CFindFile's constructor
+// (0x72b570..0x72b8a2) with their vtable (0x7d23b4: the scalar deleting
+// destructor, open, close, isOpen, readLine, writeLine) and an object of a
+// vtable pointer and the FILE at +4. Complete calls none of them, so /OPT:REF
+// drops them all; readLine's fgets still loads LIBCMT's fgets.obj, the C
+// object retail's Rich header counts (10/8168) and no retained code needs.
+class TextFile {
+public:
+    TextFile();
+    virtual ~TextFile();
+
+    virtual bool open(const char* fileName, FileMode mode);
+    virtual bool close();
+    virtual bool isOpen();
+    virtual bool readLine(char* buffer, int bufferSize);
+    virtual bool writeLine(const char* line);
+
+protected:
+    FILE* m_file;
+};
 
 // CFindFile - FindFirstFileA wrapper. Retail keeps none of its bodies
 // (/OPT:REF; the only FindFirstFileA/FindNextFileA/FindClose call sites in
