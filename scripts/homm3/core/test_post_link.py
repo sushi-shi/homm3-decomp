@@ -75,6 +75,27 @@ class PostLinkTest(unittest.TestCase):
         again, findings = post_link.apply(view, edits)
         self.assertEqual((again, findings), (shipped, []))
 
+    def test_linked_view_reverts_the_import_rules_too(self):
+        edits = _edits(_ROWS)
+        shipped, _ = post_link.apply(_linked(), edits)
+        hints = {("kernel32.dll", "GetFoo"): 0x1234}
+        view, findings = post_link.linked_view(shipped, edits, hints)
+        self.assertEqual(findings, [])
+        self.assertEqual(view, _linked())            # every byte as LINK wrote it
+        self.assertEqual(view[0x480:0x48C], b"KERNEL32.dll")
+        self.assertEqual(struct.unpack_from("<I", view, 0x404)[0], 0)
+        self.assertEqual(struct.unpack_from("<H", view, 0x4A0)[0], 0x1234)
+        # link_view keeps the import rules for link-diff's own comparison
+        self.assertEqual(post_link.link_view(shipped, edits)[0][0x480:0x48C], b"KeRNeL32.dll")
+
+    def test_linked_view_reports_a_hint_no_library_gives(self):
+        edits = _edits(_ROWS)
+        shipped, _ = post_link.apply(_linked(), edits)
+        view, findings = post_link.linked_view(shipped, edits, {})
+        self.assertEqual(view[0x4A0:0x4A2], b"\0\0")
+        self.assertEqual(len(findings), 1)
+        self.assertIn("GetFoo", findings[0])
+
     def test_apply_reports_a_row_without_link_bytes(self):
         data = bytearray(_linked())
         data[0x210:0x212] = b"\x90\x90"

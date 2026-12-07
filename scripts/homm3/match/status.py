@@ -1471,7 +1471,15 @@ def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
             "tables LINK merges into `.rdata`, and `.data`'s virtual size includes "
             "`.bss`.")
     if paths.is_game(key):
-        note += " Retail is compared with its post-link edits reverted (LINK's bytes)."
+        note += (" Retail is compared as LINK wrote it: the edits made to the shipped "
+                 "file after linking are reverted. They are listed one by one, with the "
+                 "evidence for LINK's byte, in [config/retail/post-link-edits.tsv]"
+                 "(config/retail/post-link-edits.tsv): header fields, the SafeDisc "
+                 "marker, the no-CD patch of three functions, bytes appended behind "
+                 "`.text` and the version resource, and the import tables' DLL-name "
+                 "spelling, zeroed hints, descriptor timestamps and one orphan name. "
+                 "`homm3 link --post-link` applies them to the candidate to make the "
+                 "shipped file.")
     note += " Function-level scores are above."
     return (f"{summary}, linked {date}; per segment in the details",
             "\n".join([note, ""] + _md_table(table, "lrrrr")))

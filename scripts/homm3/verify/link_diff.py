@@ -154,7 +154,8 @@ from pathlib import Path
 from homm3.build.link import candidate as _candidate
 from homm3.core import common
 from homm3.core.images import path as _image_path
-from homm3.core.post_link import EDITS, Edits, link_view, read_edits  # noqa: F401
+from homm3.core.post_link import (EDITS, Edits, link_view, linked_view,  # noqa: F401
+                                  read_edits)
 
 ROOT = common.HOMM3_DIR
 CEILING = ROOT / _image_path("config/link_diff.tsv")
@@ -2645,7 +2646,10 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     details: dict[str, list[str]] = defaultdict(list)
     details["edits"] = findings
     counts = raw_regions(expected, candidate)
-    counts.update(file_segments(expected, candidate, candidate_date(candidate_path)))
+    # the file comparison reads retail as LINK wrote it, import rules included
+    linked, more = linked_view(bytes(retail), edits)
+    details["edits"] = more
+    counts.update(file_segments(Pe.read(linked), candidate, candidate_date(candidate_path)))
     counts["rich"], details["rich"] = rich_difference(expected.data, candidate.data)
     counts["imports"], details["imports"] = import_difference(expected, candidate, edits)
     counts["imports-pull"], counts["imports-pull-of"], details["imports-pull"] = \

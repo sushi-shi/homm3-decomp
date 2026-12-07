@@ -619,9 +619,9 @@ def _retail_items(base: int) -> tuple[list[Item], list[tuple[int, str, str]]]:
 
 def measure(candidate_path: Path, placed: bool = True) -> Report:
     from homm3.core import common
-    from homm3.core.post_link import link_view, read_edits
+    from homm3.core.post_link import linked_view, read_edits
     from homm3.verify.link_diff import read_map, unit_of
-    retail_bytes, _findings = link_view(bytes(common.load_image()[0].data), read_edits())
+    retail_bytes, _findings = linked_view(bytes(common.load_image()[0].data), read_edits())
     candidate_bytes = candidate_path.read_bytes()
     retail, candidate = Image.read(retail_bytes), Image.read(candidate_bytes)
     report = Report(header_diff(retail_bytes, candidate_bytes),
@@ -704,9 +704,11 @@ def write_state(candidate_path: Path) -> int:
     """Record the candidate's file figures (link_diff.file_segments) in the
     selected image's link state and print them."""
     from homm3.core import common
-    from homm3.core.post_link import link_view, read_edits
+    from homm3.core.post_link import linked_view, read_edits
     from homm3.verify import link_diff
-    retail, _findings = link_view(bytes(common.load_image()[0].data), read_edits())
+    retail, findings = linked_view(bytes(common.load_image()[0].data), read_edits())
+    for finding in findings:
+        print(f"[exe-diff] {finding}", file=sys.stderr)
     figures = link_diff.file_segments(link_diff.Pe.read(retail),
                                       link_diff.Pe.read(candidate_path.read_bytes()),
                                       link_diff.candidate_date(candidate_path))
