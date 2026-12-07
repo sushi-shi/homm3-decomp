@@ -111,7 +111,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete campaign editor `h3ccmped.exe`: 100.00% matched (MAX)**
 
 - Functions exact: 1,609 / 1,609 (100.0%)
-- Linked executable: 59.16% of the file identical to retail at the same offsets (717,225 / 1,212,416 bytes; file size equal, sizes differ: .text), linked 2026-12-07; per segment in the details
+- Linked executable: 74.59% of the file identical to retail at the same offsets (904,318 / 1,212,416 bytes; file size equal, every segment's size equal), linked 2026-12-07; per segment in the details
 
 <details><summary>Details</summary>
 
@@ -121,13 +121,13 @@ Weighted by size over 265,949 bytes of code. CUR 1,609 exact (100.00%), HIST 1,6
 
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) | Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ---------------------------: |
-| `headers`  |       4,012 / 4,096 |    97.95% |            4,096 / 4,096 |                              |
-| `.text`    |    64,514 / 548,864 |    11.75% |        548,864 / 548,864 |  547,530 / 547,514 (differs) |
-| `.rdata`   |   103,145 / 112,197 |    91.93% |        122,880 / 122,880 |            119,736 / 119,736 |
-| `.data`    |   133,463 / 135,168 |    98.74% |        135,168 / 135,168 |            176,520 / 176,520 |
+| `headers`  |       4,013 / 4,096 |    97.97% |            4,096 / 4,096 |                              |
+| `.text`    |   247,713 / 548,864 |    45.13% |        548,864 / 548,864 |            547,530 / 547,530 |
+| `.rdata`   |   106,810 / 112,197 |    95.20% |        122,880 / 122,880 |            119,736 / 119,736 |
+| `.data`    |   133,691 / 135,168 |    98.91% |        135,168 / 135,168 |            176,520 / 176,520 |
 | `.rsrc`    |   401,408 / 401,408 |      100% |        401,408 / 401,408 |            397,416 / 397,416 |
 | `.idata`   |     10,683 / 10,683 |      100% |          10,683 / 10,683 |                              |
-| whole file | 717,225 / 1,212,416 |    59.16% |    1,212,416 / 1,212,416 |                              |
+| whole file | 904,318 / 1,212,416 |    74.59% |    1,212,416 / 1,212,416 |                              |
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
