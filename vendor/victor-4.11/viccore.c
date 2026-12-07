@@ -44,11 +44,9 @@ DATA(0x0068d278) void (__cdecl* g_victorModuleCleanups[9])(void) = {
 // repfiles98 0x4155a0: runs the module cleanups, the last entry first.
 static void __cdecl victorRunModuleCleanups(void)
 {
-    void (__cdecl** cleanup)(void) = &g_victorModuleCleanups[8];
-    do {
-        (*cleanup)();
-        --cleanup;
-    } while (cleanup >= g_victorModuleCleanups);
+    int i;
+    for (i = 8; i >= 0; --i)
+        g_victorModuleCleanups[i]();
 }
 
 // The library initializer's state. Names are ours. The period DLLs keep
@@ -83,17 +81,15 @@ HINSTANCE g_victorInstance;
 OD_ADDRESS(0x00732520, 0x11b)
 BOOL WINAPI victorLibMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 {
-    if (reason == DLL_PROCESS_ATTACH) {
+    switch (reason) {
+    case DLL_PROCESS_ATTACH:
         if (g_victorAttachCount++ == 0) {
             DWORD version = GetVersion();
             g_victorWindowsVersion = (version & 0xff) * 100 + ((version >> 8) & 0xff);
-            if (version < 0x80000000) {
+            if (version < 0x80000000)
                 g_victorPlatform = 2;
-            } else {
-                g_victorPlatform = 0;
-                if (g_victorWindowsVersion >= 395)
-                    g_victorPlatform = 1;
-            }
+            else
+                g_victorPlatform = g_victorWindowsVersion >= 395 ? 1 : 0;
             g_victorDibMode = 0;
             if (g_victorPlatform == 1
                 || (g_victorPlatform == 2 && g_victorWindowsVersion >= 350)) {
@@ -111,12 +107,14 @@ BOOL WINAPI victorLibMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
             }
             g_victorInstance = instance;
         }
-    } else if (reason == DLL_PROCESS_DETACH) {
+        break;
+    case DLL_PROCESS_DETACH:
         if (--g_victorAttachCount == 0) {
             if (g_victorGdi)
                 FreeLibrary(g_victorGdi);
             victorRunModuleCleanups();
         }
+        break;
     }
     return TRUE;
 }
