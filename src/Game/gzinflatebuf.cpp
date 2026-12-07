@@ -41,7 +41,14 @@
 
 class TGzInflateBuf::TDataError : public std::runtime_error {
 public:
-    inline TDataError();
+    // The message-less form; std::runtime_error's inline string constructor is
+    // inlined into it. An in-class body: all three objects emit it directly
+    // behind TGzInflateBuf's constructor, its first caller, and ahead of
+    // the members the compiler writes while compiling that constructor
+    // (game 0x4d65e0, h3ccmped 0x425cb0, h3maped 0x449911); defined behind
+    // the constructor it followed them (docs/vc6/emission-order.md).
+    VA(0x004d65e0, 0xAF)
+    TDataError() : std::runtime_error(std::string()) {}
 };
 
 // Retail .rdata 0x63e6fc, immediately ahead of this unit's two vftables.
@@ -242,6 +249,34 @@ void TGzInflateBuf::_putBackC(char c)
     ++_m_zstream.avail_in;
 }
 
+// get_byte with the malformed-member throw attached. Defined ahead of the
+// constructor: its throw is the first of TDataError the compiler reads, so
+// TDataError's copy constructor stands ahead of ??_GTGzInflateBuf, which the
+// constructor makes it write, in all three objects (game 0x4d6690, 0x4d67f0;
+// h3ccmped 0x425dc0, 0x425f20; h3maped 0x4499e7, 0x4499ff). The map editor,
+// whose constructor calls it out of line, emits it between ~TDataError and
+// that copy constructor (0x4499bf); the game and the campaign editor expand
+// the constructor's calls and emit it behind underflow.
+VA(0x004d6ba0, 0x81)
+int TGzInflateBuf::_mustGetC()
+{
+    int c = _getC();
+    if (c == traits_type::eof())
+        throw TDataError();
+    return c;
+}
+
+// Loki h3maped 0x81d4070 retains this little-endian reader right after
+// _mustGetC. Retail has no out-of-line copy: underflow expands both calls.
+unsigned long TGzInflateBuf::_mustGetLong()
+{
+    unsigned long x = _mustGetC();
+    x += _mustGetC() << 8;
+    x += _mustGetC() << 16;
+    x += _mustGetC() << 24;
+    return x;
+}
+
 // 0x4d6050: build the window, then walk the gzip member header exactly as
 // zlib's gzio.c check_header does. A failed magic pair is caught here and
 // demotes the stream to raw pass-through (ok = 0) rather than propagating.
@@ -363,14 +398,6 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
     ownedBuffer.release();
 }
 
-// The message-less form; std::runtime_error's inline string constructor is
-// inlined into it.
-VA(0x004d65e0, 0xAF)
-TGzInflateBuf::TDataError::TDataError()
-    : std::runtime_error(std::string())
-{
-}
-
 // The throw's catchable-type record names this copy constructor.
 VA_COMPGEN(0x004d6690, 0x157, IMPLICIT_COPY_CTOR, TDataError)
 
@@ -484,27 +511,6 @@ int TGzInflateBuf::underflow()
 // TAllocationFailure's constructor (0x4d6b80) falls here in link order: it
 // calls TRuntimeError(const char*), then installs the derived vptr. Its
 // canonical body and VA are in exceptions.h.
-
-// get_byte with the malformed-member throw attached.
-VA(0x004d6ba0, 0x81)
-int TGzInflateBuf::_mustGetC()
-{
-    int c = _getC();
-    if (c == traits_type::eof())
-        throw TDataError();
-    return c;
-}
-
-// Loki h3maped 0x81d4070 retains this little-endian reader right after
-// _mustGetC. Retail has no out-of-line copy: underflow expands both calls.
-unsigned long TGzInflateBuf::_mustGetLong()
-{
-    unsigned long x = _mustGetC();
-    x += _mustGetC() << 8;
-    x += _mustGetC() << 16;
-    x += _mustGetC() << 24;
-    return x;
-}
 
 VA_COMPGEN(0x0041ba90, 0x162, CLASS_CTOR, runtime_error)
 
