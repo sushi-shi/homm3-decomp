@@ -280,9 +280,19 @@ def _publish(destination: Path, want: str, populate) -> Path:
 
     def fresh() -> bool:
         try:
-            return stamp.read_text() == want
+            if stamp.read_text() != want:
+                return False
         except OSError:
             return False
+        # A tree copied from another checkout keeps a matching stamp while its
+        # links still point at the old source: the stamp's first line names
+        # the source, so every top-level link must resolve inside it.
+        source = want.split("\n", 1)[0]
+        if source.startswith("/"):
+            for entry in os.scandir(destination):
+                if entry.is_symlink() and not os.readlink(entry.path).startswith(source):
+                    return False
+        return True
 
     if fresh():
         return destination
