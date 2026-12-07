@@ -58,46 +58,27 @@ public:
     vector<TScenario> m_scenarios;
 };
 
-class TScenario::_TImpl {
-public:
-    explicit _TImpl(int numScenarios);
-    _TImpl(const _TImpl& other);
-
-    void setMap(auto_ptr<TCampaignScenarioMap> pMap);
-    // The prologue and epilogue resets stay written out: through
-    // removePrologue() and removeEpilogue() this body falls 100 -> 78.72.
-    void removeMap()
-    {
-        m_pMap = auto_ptr<TCampaignScenarioMap>();
-        m_difficulty = TScenario::eDifficultyNormal;
-        m_regionDesc = string();
-        m_pPrologue = auto_ptr<TScenarioPrologue>();
-        m_pEpilogue = auto_ptr<TScenarioPrologue>();
-        m_crossover = TScenarioCrossover();
-        m_pStartingOptions = auto_ptr<TScenarioStartingOptions>();
-    }
-    void setStartingOptions(auto_ptr<TScenarioStartingOptions> pOptions);
-    void removeStartingOptionsChoice(int index);
-    void setPrologue(auto_ptr<TScenarioPrologue> pPrologue) { m_pPrologue = pPrologue; }
-    void removePrologue() { m_pPrologue = auto_ptr<TScenarioPrologue>(); }
-    void setEpilogue(auto_ptr<TScenarioPrologue> pEpilogue) { m_pEpilogue = pEpilogue; }
-    void removeEpilogue() { m_pEpilogue = auto_ptr<TScenarioPrologue>(); }
-
-    TRefCountingAutoPtr<TCampaignScenarioMap> m_pMap;
-    vector<bool> m_prerequisites;
-    int m_regionColor;
-    int m_difficulty;
-    string m_regionDesc;
-    auto_ptr<TScenarioPrologue> m_pPrologue;
-    auto_ptr<TScenarioPrologue> m_pEpilogue;
-    TScenarioCrossover m_crossover;
-    auto_ptr<TScenarioStartingOptions> m_pStartingOptions;
-};
-
 // The RTTI marks every visitor's TVisitor base private (attributes 9); the
 // testers befriend the class that hands them to accept, as the
 // editor's quest and condition testers do.
 namespace {
+
+template<class T>
+class TScenarioStartingBonusRHSEquivalencyTester : private TScenarioStartingBonus::TVisitor {
+    friend class TScenarioStartingBonusEquivalencyTester;
+
+public:
+    explicit TScenarioStartingBonusRHSEquivalencyTester(const T& lhs)
+        : m_pLhs(&lhs), m_bEquivalent(false) {}
+
+    virtual void visit(const T& rhs) { m_bEquivalent = *m_pLhs == rhs; }
+
+    bool isEquivalent() const { return m_bEquivalent; }
+
+private:
+    const T* m_pLhs;
+    bool m_bEquivalent;
+};
 
 class TScenarioStartingBonusEquivalencyTester : private TScenarioStartingBonus::TVisitor {
 public:
@@ -115,24 +96,21 @@ public:
     virtual void visit(const TScenarioBonusResource& lhs);
 
 private:
+    // Dispatches on the right-hand side for the left one's type, as the map
+    // editor's quest and condition testers' _test does (Loki h3maped). A
+    // member template instantiates the right-hand testers only in the closing
+    // batch: retail emits their visits behind the bit set references'
+    // assignments and TRefCountingAutoPtr's wrapper constructor (h3ccmped
+    // 0x40f7b0..0x40f8c0); built in each visit they came in the first round.
+    template<class T>
+    void setEquivalent(const T& lhs)
+    {
+        TScenarioStartingBonusRHSEquivalencyTester<T> rhsTester(lhs);
+        m_pRhs->accept(rhsTester);
+        m_bEquivalent = rhsTester.isEquivalent();
+    }
+
     const TScenarioStartingBonus* m_pRhs;
-    bool m_bEquivalent;
-};
-
-template<class T>
-class TScenarioStartingBonusRHSEquivalencyTester : private TScenarioStartingBonus::TVisitor {
-    friend class TScenarioStartingBonusEquivalencyTester;
-
-public:
-    explicit TScenarioStartingBonusRHSEquivalencyTester(const T& lhs)
-        : m_pLhs(&lhs), m_bEquivalent(false) {}
-
-    virtual void visit(const T& rhs) { m_bEquivalent = *m_pLhs == rhs; }
-
-    bool isEquivalent() const { return m_bEquivalent; }
-
-private:
-    const T* m_pLhs;
     bool m_bEquivalent;
 };
 
@@ -178,21 +156,6 @@ private:
     auto_ptr<TScenarioStartingBonus> m_pClone;
 };
 
-class TScenarioStartingOptionsEquivalencyTester : private TScenarioStartingOptions::TVisitor {
-public:
-    TScenarioStartingOptionsEquivalencyTester() : m_pRhs(NULL), m_bEquivalent(false) {}
-
-    bool test(const TScenarioStartingOptions& lhs, const TScenarioStartingOptions& rhs);
-
-    virtual void visit(const TScenarioOptionsBonus& lhs);
-    virtual void visit(const TScenarioOptionsCrossoverScenario& lhs);
-    virtual void visit(const TScenarioOptionsStartingHero& lhs);
-
-private:
-    const TScenarioStartingOptions* m_pRhs;
-    bool m_bEquivalent;
-};
-
 template<class T>
 class TScenarioStartingOptionsRHSEquivalencyTester : private TScenarioStartingOptions::TVisitor {
     friend class TScenarioStartingOptionsEquivalencyTester;
@@ -207,6 +170,30 @@ public:
 
 private:
     const T* m_pLhs;
+    bool m_bEquivalent;
+};
+
+class TScenarioStartingOptionsEquivalencyTester : private TScenarioStartingOptions::TVisitor {
+public:
+    TScenarioStartingOptionsEquivalencyTester() : m_pRhs(NULL), m_bEquivalent(false) {}
+
+    bool test(const TScenarioStartingOptions& lhs, const TScenarioStartingOptions& rhs);
+
+    virtual void visit(const TScenarioOptionsBonus& lhs);
+    virtual void visit(const TScenarioOptionsCrossoverScenario& lhs);
+    virtual void visit(const TScenarioOptionsStartingHero& lhs);
+
+private:
+    // Dispatches on the right-hand side, like the bonus tester's.
+    template<class T>
+    void setEquivalent(const T& lhs)
+    {
+        TScenarioStartingOptionsRHSEquivalencyTester<T> rhsTester(lhs);
+        m_pRhs->accept(rhsTester);
+        m_bEquivalent = rhsTester.isEquivalent();
+    }
+
+    const TScenarioStartingOptions* m_pRhs;
     bool m_bEquivalent;
 };
 
@@ -301,65 +288,49 @@ bool operator==(const TScenarioStartingBonus& lhs, const TScenarioStartingBonus&
 VA(0x00405080, 0x36)
 void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusSpell& lhs)
 {
-    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusSpell> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x004050c0, 0x36)
 void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusCreature& lhs)
 {
-    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusCreature> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x00405100, 0x36)
 void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusBuilding& lhs)
 {
-    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusBuilding> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x00405140, 0x36)
 void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusArtifact& lhs)
 {
-    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusArtifact> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x00405180, 0x36)
 void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusSpellScroll& lhs)
 {
-    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusSpellScroll> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x004051c0, 0x36)
 void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusPrimarySkill& lhs)
 {
-    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusPrimarySkill> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x00405200, 0x36)
 void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusSecondarySkill& lhs)
 {
-    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusSecondarySkill> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x00405240, 0x36)
 void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusResource& lhs)
 {
-    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusResource> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x00405280, 0x7e)
@@ -409,25 +380,19 @@ bool operator==(const TScenarioStartingOptions& lhs, const TScenarioStartingOpti
 VA(0x00405540, 0x36)
 void TScenarioStartingOptionsEquivalencyTester::visit(const TScenarioOptionsBonus& lhs)
 {
-    TScenarioStartingOptionsRHSEquivalencyTester<TScenarioOptionsBonus> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x00405580, 0x36)
 void TScenarioStartingOptionsEquivalencyTester::visit(const TScenarioOptionsCrossoverScenario& lhs)
 {
-    TScenarioStartingOptionsRHSEquivalencyTester<TScenarioOptionsCrossoverScenario> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x004055c0, 0x36)
 void TScenarioStartingOptionsEquivalencyTester::visit(const TScenarioOptionsStartingHero& lhs)
 {
-    TScenarioStartingOptionsRHSEquivalencyTester<TScenarioOptionsStartingHero> rhsTester(lhs);
-    m_pRhs->accept(rhsTester);
-    m_bEquivalent = rhsTester.isEquivalent();
+    setEquivalent(lhs);
 }
 
 VA(0x00405600, 0x7e)
@@ -1027,6 +992,48 @@ TRawOStream& operator<<(TRawOStream& stream, const TScenarioPrologue& prologue)
     stream << prologue.getText();
     return stream;
 }
+
+// The scenario's implementation is defined with its members, behind the
+// campaign's: its inline bodies first name TRefCountingAutoPtr's constructor
+// and destructor, which retail emits behind operator<<(ostream&, char)
+// (h3ccmped 0x40e990, 0x40ea60), the last function template instance that
+// TCampaign::_TImpl::exportText names. Defined beside TCampaign::_TImpl they
+// came ahead of the cloners' setClone (docs/vc6/emission-order.md).
+class TScenario::_TImpl {
+public:
+    explicit _TImpl(int numScenarios);
+    _TImpl(const _TImpl& other);
+
+    void setMap(auto_ptr<TCampaignScenarioMap> pMap);
+    // The prologue and epilogue resets stay written out: through
+    // removePrologue() and removeEpilogue() this body falls 100 -> 78.72.
+    void removeMap()
+    {
+        m_pMap = auto_ptr<TCampaignScenarioMap>();
+        m_difficulty = TScenario::eDifficultyNormal;
+        m_regionDesc = string();
+        m_pPrologue = auto_ptr<TScenarioPrologue>();
+        m_pEpilogue = auto_ptr<TScenarioPrologue>();
+        m_crossover = TScenarioCrossover();
+        m_pStartingOptions = auto_ptr<TScenarioStartingOptions>();
+    }
+    void setStartingOptions(auto_ptr<TScenarioStartingOptions> pOptions);
+    void removeStartingOptionsChoice(int index);
+    void setPrologue(auto_ptr<TScenarioPrologue> pPrologue) { m_pPrologue = pPrologue; }
+    void removePrologue() { m_pPrologue = auto_ptr<TScenarioPrologue>(); }
+    void setEpilogue(auto_ptr<TScenarioPrologue> pEpilogue) { m_pEpilogue = pEpilogue; }
+    void removeEpilogue() { m_pEpilogue = auto_ptr<TScenarioPrologue>(); }
+
+    TRefCountingAutoPtr<TCampaignScenarioMap> m_pMap;
+    vector<bool> m_prerequisites;
+    int m_regionColor;
+    int m_difficulty;
+    string m_regionDesc;
+    auto_ptr<TScenarioPrologue> m_pPrologue;
+    auto_ptr<TScenarioPrologue> m_pEpilogue;
+    TScenarioCrossover m_crossover;
+    auto_ptr<TScenarioStartingOptions> m_pStartingOptions;
+};
 
 VA(0x004089c0, 0x336)
 TScenario::_TImpl::_TImpl(const _TImpl& other)
