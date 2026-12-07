@@ -7018,6 +7018,10 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // arm shares with placeKeyTentGuard and markBorderObjectArea (clear both
 // marks, setPathClearance(1)) leaves setPathClearance a depth-2 call here
 // (96.56; the other two unchanged), so it is not that either (2026-12-07).
+// Also leaving this function at 99.90: setPathClearance taking an int
+// (commitTreasureGroup 97.46) and clearing the obstacle fill before storing
+// the clearance (89.62); the three requests carry no symbol name, so they
+// are compiler temporaries, not an inlined parameter.
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
 VA_AT(h3maped, 0x004a5a23, 0x1e4)
