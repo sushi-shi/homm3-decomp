@@ -20,6 +20,9 @@ Native inventories:
   ones never emitted), nested types, enumerations and enumerators (type stream
   and S_CONSTANT), typedefs (S_UDT naming another type) and source modules.
   Loki h3maped dynsym: functions and data (g++ 2.95 demangled).
+  HD Android libhomm3.so dynsym (homm3.analysis.hd_android): the game's
+  functions, globals and polymorphic classes as the 2015 port kept them;
+  its port and runtime symbols count as platform.
 
 Usage
 -----
@@ -443,6 +446,29 @@ def loki_inventory(path: Path) -> list[Native]:
     return items
 
 
+def hd_inventory(root: Path = ROOT) -> list[Native]:
+    """The HD Android port's functions, data and polymorphic classes; the
+    origin (game, port, runtime) rides in `module`."""
+    from homm3.analysis import hd_android
+    if hd_android.locate(root) is None and not (root / "build/hd-android/symbols.tsv").is_file():
+        return []
+    items: list[Native] = []
+    seen: set[tuple[str, str]] = set()
+    for row in hd_android.rows(root):
+        kind = {"function": "procedure", "data": "data", "typeinfo": "class"}.get(row["kind"])
+        if kind is None:
+            continue
+        qualified = row["qualified"]
+        key = (kind, qualified)
+        if key in seen:
+            continue
+        seen.add(key)
+        detail = row["demangled"] + (" [weak]" if row["bind"] == "WEAK" else "")
+        items.append(Native("hd", kind, "::".join(scopes(qualified)), last_component(qualified),
+                            detail=detail, module=row["origin"]))
+    return items
+
+
 # --------------------------------------------------------------------------
 # Classification
 
@@ -468,11 +494,15 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
     if item.dc_offset is not None and item.dc_offset in claims:
         item.status, item.via, item.ours = "claimed", "DC_ADDRESS", claims[item.dc_offset][0]
         return
-    if item.module and PLATFORM_MODULES.match(item.module):
+    if item.source == "hd":
+        if item.module in ("port", "runtime"):
+            item.status, item.via = "platform", f"hd {item.module}"
+            return
+    elif item.module and PLATFORM_MODULES.match(item.module):
         item.status, item.via = "platform", "module"
         return
     if GENERATED.search(name) or GENERATED.match(item.scope) or (
-            item.source == "loki" and LOKI_NOISE.search(item.scope + name)):
+            item.source in ("loki", "hd") and LOKI_NOISE.search(item.scope + name)):
         item.status, item.via = "platform", "generated/std/toolkit"
         return
     if item.kind == "class" and "<" in name:
@@ -640,6 +670,7 @@ def main(argv: list[str] | None = None) -> int:
             items.extend(loki_inventory(candidate))
             break
     items.extend(mac_inventory())
+    items.extend(hd_inventory())
     for item in items:
         classify(item, index, claims=claims, recorded=recorded, platform=platform)
     args.out.mkdir(parents=True, exist_ok=True)

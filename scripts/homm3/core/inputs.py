@@ -141,5 +141,7 @@ def loki_dynsym(root: Path | None = None) -> Path | None:
                                 capture_output=True, text=True).stdout.strip()
     if common_dir:
         bases.append(Path(common_dir).parent.parent)
-    return next((base / LOKI_DYNSYM for base in bases
-                 if (base / LOKI_DYNSYM).is_file()), None)
+    # The originals folder is `orig/` or `homm3-orig/` beside the checkout.
+    candidates = [base / folder / LOKI_DYNSYM.removeprefix("orig/")
+                  for base in bases for folder in ("orig", "homm3-orig")]
+    return next((path for path in candidates if path.is_file()), None)

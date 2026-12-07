@@ -7,8 +7,9 @@ closure, its clang arguments and the native inventory):
   declare   a declaration whose native decorated name says `bool` while ours
             says another integer type. Dreamcast's MSVC names encode bool as
             `_N` and unsigned char as `E` (`?Draw@TSubWindow@@QAAX_NHH@Z` is
-            `Draw(bool, int, int)`); the Loki editor's g++ 2.95 names encode it
-            as `b` (`Uc` is unsigned char). Dreamcast's CodeView display lowers
+            `Draw(bool, int, int)`); the Loki editor's g++ 2.95 names and the
+            HD Android port's Itanium names (homm3 hd) encode it as `b`
+            (`h` is unsigned char). Dreamcast's CodeView display lowers
             bool to primitive 0x20, which reads as unsigned char: the decorated
             name decides. Parameters (both builds), returns and data (Dreamcast,
             whose names carry them) are compared; `--fix` retypes every
@@ -280,8 +281,10 @@ def natives(root: Path) -> list[dict]:
     """Every compared native symbol (cached in build/bool-literals/natives.json)."""
     dreamcast = root / DREAMCAST
     loki = _loki_path(root)
+    from homm3.analysis import hd_android
+    hd = hd_android.locate(root)
     stamp = [VERSION]
-    for path in (dreamcast, loki):
+    for path in (dreamcast, loki, hd):
         stamp.append([str(path), path.stat().st_size, int(path.stat().st_mtime)]
                      if path and path.is_file() else None)
     cache = root / CACHE / "natives.json"
@@ -309,6 +312,17 @@ def natives(root: Path) -> list[dict]:
     else:
         print("[bool-literals] no Loki h3maped.dynsym.tsv; Loki names skipped",
               file=sys.stderr)
+    if hd:
+        # The game's own functions as the HD port kept them (no return types;
+        # template instances and port/runtime symbols are not compared).
+        for row in hd_android.rows(root):
+            if row["origin"] != "game" or row["kind"] != "function":
+                continue
+            parsed = parse_loki(row["demangled"])
+            if parsed:
+                symbols.append(dict(parsed, source="hd", mangled=row["mangled"]))
+    else:
+        print("[bool-literals] no HD Android libhomm3.so; HD names skipped", file=sys.stderr)
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps({"stamp": stamp, "symbols": symbols}), encoding="utf-8")
     return symbols

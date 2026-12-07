@@ -6,7 +6,8 @@ method a class declares, inline ones included), each class data member, each
 global and file static, and each named parameter and local of a procedure;
 its MSVC decorated names repeat the signatures of the public functions and
 data. The Loki editor's g++ 2.95 names carry the parameter types of the
-editor's functions. Dreamcast is the older RoE build: its type is the
+editor's functions, and the HD Android port's Itanium names (homm3 hd)
+those of the game's functions. Dreamcast is the older RoE build: its type is the
 original's unless Complete's retail contradicts it.
 
 libclang reads every unit of the three images (the bool-literals/enum-literals
@@ -36,7 +37,7 @@ categories when overloaded; positions where the native candidates disagree
 are skipped); members by class and name (exact, the reviewed rename table
 docs/reference/original-member-names.tsv, or the scope/Hungarian folding when
 unique); globals by name (also docs/reference/original-names.tsv); locals by
-procedure and name. Game declarations meet Dreamcast, editor declarations
+procedure and name. Game declarations meet Dreamcast and HD, editor declarations
 Loki.
 
 `--fix` rewrites `const` findings and the `integer`/`float` findings that keep
@@ -52,7 +53,7 @@ units' targets with `homm3 delink --unit`. A retype that moves a function's
 bytes or drops a score means Complete changed the type: revert it and record
 it beside the declaration.
 
-  homm3 native-types [--images KEYS] [--kind K ...] [--name NAME ...]
+  homm3 native-types [--images KEYS] [--kind K ...] [--name NAME ...] [--native SRC]
                      [--summary] [--no-extract] [UNIT ...]
   homm3 native-types --fix [...]
 """
@@ -69,7 +70,7 @@ import sys
 from homm3.cleanliness import bool_literals as bl
 
 VERSION = 1
-NATIVE_VERSION = 3
+NATIVE_VERSION = 4
 CACHE = "build/native-types"
 KINDS = ("integer", "float", "const", "indirection", "pointee", "record", "category")
 FIXABLE = ("integer", "float", "const")
@@ -500,8 +501,8 @@ def _native_build(root: Path) -> dict:
             continue
         params = [parse_spelling(p) for p in row["params"]]
         ret = parse_spelling(row["return"]) if row.get("return") else None
-        source = "loki" if row["source"] == "loki" else "dreamcast-name"
-        if row["source"] == "loki" or not functions.get(name):
+        source = row["source"] if row["source"] in ("loki", "hd") else "dreamcast-name"
+        if row["source"] in ("loki", "hd") or not functions.get(name):
             if all(p is not None for p in params):
                 add(name, {"params": params, "return": ret, "variadic": False}, source)
     return {"functions": dict(functions), "members": dict(members),
@@ -745,7 +746,7 @@ def _lookup(table: dict, name: str, aliases: dict | None = None):
     return folded[0] if len(folded) == 1 else None
 
 
-def findings(decls: list, index: dict, root: Path) -> list[dict]:
+def findings(decls: list, index: dict, root: Path, only: str | None = None) -> list[dict]:
     member_aliases = _member_aliases(root)
     data_aliases = _data_aliases(root)
     out = []
@@ -753,9 +754,12 @@ def findings(decls: list, index: dict, root: Path) -> list[dict]:
         images = {image for image, _unit in decl["units"]}
         sources = set()
         if "game" in images:
-            sources |= {"dreamcast-cv", "dreamcast-name"}
+            sources |= {"dreamcast-cv", "dreamcast-name", "hd"}
         if images - {"game"}:
             sources.add("loki")
+        if only:
+            sources &= {"dreamcast": {"dreamcast-cv", "dreamcast-name"},
+                        "loki": {"loki"}, "hd": {"hd"}}[only]
         positions = []                                # (position, native, ours, span, signature)
         if decl["kind"] == "function":
             sigs = [s for s in index["functions"].get(decl["name"], [])
@@ -775,14 +779,14 @@ def findings(decls: list, index: dict, root: Path) -> list[dict]:
                         positions.append((i, native, ours, decl["param_spans"][i], True))
             if decl.get("return") is not None:
                 natives = {json.dumps(s["return"], sort_keys=True) for s in sigs
-                           if s["source"] != "loki"}
+                           if s["source"] not in ("loki", "hd")}
                 if len(natives) == 1:
                     native = json.loads(natives.pop())
                     if native is not None:
                         positions.append(("return", native, decl["return"],
                                           decl.get("return_span"), True))
         else:
-            if "game" not in images:
+            if "game" not in images or only in ("loki", "hd"):
                 continue
             if decl["kind"] == "member":
                 owner = decl["name"]
@@ -884,6 +888,8 @@ def main(argv=None) -> int:
                     help="only this qualified function, class, global or procedure")
     ap.add_argument("--file", action="append", default=[],
                     help="only declarations in this repository file")
+    ap.add_argument("--native", choices=("dreamcast", "loki", "hd"),
+                    help="compare against this native source alone")
     ap.add_argument("--summary", action="store_true", help="counts only")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--no-extract", action="store_true", help="report the cache as it is")
@@ -897,7 +903,7 @@ def main(argv=None) -> int:
         bl.extract(root, args.jobs, args.images, args.units, TOOL)
     index = native_index(root)
     decls, overrides = load(root, args.images)
-    rows = findings(decls, index, root)
+    rows = findings(decls, index, root, args.native)
     if args.kind:
         rows = [f for f in rows if f["kind"] in args.kind]
     if args.decl:

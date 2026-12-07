@@ -133,6 +133,12 @@ class ClassifyTest(unittest.TestCase):
         item = census.Native("dreamcast", "procedure", "", "deflate", module="deflate.obj")
         self.assertEqual(_classify(item)[0], "platform")
 
+    def test_hd_port_and_runtime_are_platform(self):
+        port = census.Native("hd", "procedure", "combatManager", "Draw_HD", module="port")
+        self.assertEqual(_classify(port)[:2], ("platform", "hd port"))
+        game = census.Native("hd", "procedure", "combatManager", "DoCommand", module="game")
+        self.assertEqual(_classify(game)[:2], ("used", "class body"))
+
     def test_private_underscore_names_are_not_generated(self):
         # Loki's own private spellings (_m_x, _readMap) are leads, not toolkit.
         item = census.Native("loki", "procedure", "TMapDoc", "_readMap")

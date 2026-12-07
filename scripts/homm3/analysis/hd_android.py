@@ -41,6 +41,8 @@ weigh; Windows retail evidence decides (docs/matching/naming.md).
   homm3 hd symbols [--out build/hd-android]   write symbols.tsv, classes.tsv
   homm3 hd show PATTERN [--origin O]          rows whose name matches PATTERN
   homm3 hd calls NAME                         a function's direct calls (Thumb BL/BLX)
+  homm3 hd callers NAME                       the functions that call it directly
+  homm3 hd refs GLOBAL                        the functions that address a global
   homm3 hd class NAME                         a class's bases and virtual slots
 
 The library is never executed, only parsed. It is found through
@@ -97,6 +99,12 @@ PORT = re.compile(
     r"(?:selected|previous)Cell|previousSelectTime|MouseSurfaceTex|socialManager$|"
     r"timeInPause|timeSpentInPause|game_paused$|inPause$|dump_profile|"
     r"ForceFullUpdateScreenOnNextCall|VideoAutoUpdate|winsock)")
+# A port method or overload inside a game class (`CSprite::Draw_HD`,
+# `CDPlayHeroes::DotEmu_ReceiveMsg`, `CNetPlayerInfo::SetName_UTF8`), or one
+# taking the port's types.
+PORT_MEMBER = re.compile(r"_HD\b|DotEmu|Dotemu|_UTF8\b|SpriteSheet|SDL_|"
+                         r"::(?:loadTexture|SetPlayerColor|ScreenDrag|"
+                         r"(?:dispose|reload)SomeResources)\b")
 # Itanium's builtin type_info objects (`typeinfo for unsigned int*`).
 BUILTIN = re.compile(r"^(?:(?:un)?signed |long |short )*(?:bool|char(?:16_t|32_t)?|wchar_t|"
                      r"short|int|long|float|double|void|decimal\d+|decltype\(nullptr\))"
@@ -165,7 +173,10 @@ class Elf:
     def word(self, address: int) -> int | None:
         for addr, offset, size in self.sections.values():
             if addr and addr <= address < addr + size:
-                return struct.unpack_from("<I", self.data, offset + address - addr)[0]
+                at = offset + address - addr
+                if at + 4 > len(self.data):
+                    return None                       # .bss has no file bytes
+                return struct.unpack_from("<I", self.data, at)[0]
         return None
 
     def code(self, address: int, size: int) -> bytes:
@@ -320,7 +331,7 @@ def origin_of(qualified: str, mangled: str) -> str:
     if RUNTIME.match(head) or RUNTIME.match(mangled) or head.startswith("_ZN") \
             or BUILTIN.match(head) or qualified.startswith("VTT for std"):
         return "runtime"
-    if PORT.match(head):
+    if PORT.match(head) or PORT_MEMBER.search(qualified):
         return "port"
     return "game"
 
@@ -434,11 +445,18 @@ class Library:
                 continue
             cls = s.demangled.removeprefix("typeinfo for ")
             kind = self._pointer(s.value)
+            if not kind:
+                # A RELATIVE word into the library's own (local) copy of the
+                # type_info class's vtable: the layout's size decides.
+                kind = {8: "class_type_info", 12: "si_class_type_info"}.get(
+                    s.size, "vmi_class_type_info")
             if "si_class_type_info" in kind:
                 base = self._pointer(s.value + 8)
                 out[cls] = [base]
             elif "vmi_class_type_info" in kind:
                 count = self.elf.word(s.value + 12) or 0
+                if count > 16 or s.size != 16 + 8 * count:
+                    continue                          # not a class's type_info
                 out[cls] = [self._pointer(s.value + 16 + 8 * i) for i in range(count)]
             else:
                 out[cls] = []
@@ -456,7 +474,10 @@ class Library:
         if s.kind == "FUNC":
             sig = signature(text) if s.demangled else None
             qualified = sig.qualified if sig else text
-            return Row(origin_of(qualified, s.name), "function", s.bind, s.address, s.size,
+            origin = origin_of(qualified, s.name)
+            if origin == "game" and PORT_MEMBER.search(text):
+                origin = "port"
+            return Row(origin, "function", s.bind, s.address, s.size,
                        qualified, sig.params if sig else None, bool(sig and sig.const),
                        ",".join(virtual.get(s.name, [])), s.name, text)
         return Row(origin_of(text, s.name), "data", s.bind, s.address, s.size, text,
@@ -480,6 +501,59 @@ class Library:
                 name = callee.name if callee else f"{target:#x}"
             out.append((insn.address, name))
         return out
+
+    def callers(self, names: set[str]) -> dict[str, list[str]]:
+        """callee -> the functions whose bodies call it directly."""
+        out: dict[str, list[str]] = {}
+        for symbol in self._functions:
+            if not symbol.size:
+                continue
+            for _site, callee in self.calls(symbol):
+                if callee in names and symbol.name not in out.setdefault(callee, []):
+                    out[callee].append(symbol.name)
+        return out
+
+    def data_uses(self, symbol: Symbol) -> list[str]:
+        """The globals a function addresses. PIC Thumb code builds an address
+        as `ldr rN, [pc, #lit]` then `add rN, pc`: the sum is the global itself
+        or its GOT slot, whose relocation (or value) names it."""
+        import capstone
+        md = capstone.Cs(capstone.CS_ARCH_ARM,
+                         capstone.CS_MODE_THUMB if symbol.value & 1 else capstone.CS_MODE_ARM)
+        pending: dict[str, int] = {}
+        out: list[str] = []
+        got = self.elf.sections.get(".got", (0, 0, 0))
+        for insn in md.disasm(self.elf.code(symbol.address, symbol.size), symbol.address):
+            ops = [o.strip() for o in insn.op_str.split(",")]
+            if insn.mnemonic.startswith("ldr") and len(ops) == 3 and ops[1] == "[pc" \
+                    and ops[2].startswith("#"):
+                where = ((insn.address + 4) & ~3) + int(ops[2].rstrip("]")[1:], 0)
+                value = self.elf.word(where)
+                if value is not None:
+                    pending[ops[0]] = value
+                continue
+            if insn.mnemonic == "add" and len(ops) == 2 and ops[1] == "pc" \
+                    and ops[0] in pending:
+                target = (pending.pop(ops[0]) + insn.address + 4) & 0xffffffff
+                name = ""
+                if got[0] <= target < got[0] + got[2]:
+                    name = self._pointer(target)
+                else:
+                    holder = self.data_at(target)
+                    name = holder.name if holder else ""
+                if name and name not in out:
+                    out.append(name)
+        return out
+
+    def data_at(self, address: int) -> Symbol | None:
+        for s in self.defined:
+            if s.kind == "OBJECT" and s.value <= address < s.value + max(s.size, 1):
+                return s
+        return None
+
+    def data_refs(self, name: str) -> list[str]:
+        """The functions that address the global `name` (see data_uses)."""
+        return [s.name for s in self._functions if s.size and name in self.data_uses(s)]
 
     def pretty(self, name: str) -> str:
         symbol = self.by_name.get(name)
@@ -546,6 +620,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--origin", choices=("game", "port", "runtime"))
     p = sub.add_parser("calls", help="a function's direct calls")
     p.add_argument("name", help="mangled or demangled (qualified) name")
+    p = sub.add_parser("callers", help="the functions that call a function directly")
+    p.add_argument("name", help="mangled or demangled (qualified) name")
+    p = sub.add_parser("refs", help="the functions that address a global")
+    p.add_argument("name", help="the global's (mangled) symbol name")
     p = sub.add_parser("class", help="a class's bases and virtual slots")
     p.add_argument("name")
     args = parser.parse_args(argv)
@@ -562,18 +640,29 @@ def main(argv: list[str] | None = None) -> int:
                 print("\t".join([row.origin, row.kind, row.bind, f"{row.address:#x}",
                                  str(row.size), row.demangled, row.virtual]))
         return 0
-    if args.command == "calls":
+    if args.command in ("calls", "callers"):
         matches = [s for s in lib.defined if s.kind == "FUNC" and (
             s.name == args.name or s.demangled == args.name or
             (signature(s.demangled) and signature(s.demangled).qualified == args.name))]
         if not matches:
             print(f"[hd] no function {args.name}", file=sys.stderr)
             return 1
+        if args.command == "callers":
+            found = lib.callers({s.name for s in matches})
+            for symbol in matches:
+                print(f"{symbol.demangled or symbol.name}  @{symbol.address:#x}")
+                for caller in found.get(symbol.name, []):
+                    print(f"  {lib.pretty(caller)}")
+            return 0
         for symbol in matches:
             print(f"{symbol.demangled or symbol.name}  @{symbol.address:#x} size {symbol.size}"
                   f" {symbol.bind}")
             for site, callee in lib.calls(symbol):
                 print(f"  +{site - symbol.address:#06x}  {lib.pretty(callee)}")
+        return 0
+    if args.command == "refs":
+        for caller in lib.data_refs(args.name):
+            print(lib.pretty(caller))
         return 0
     if args.command == "class":
         print(f"bases: {', '.join(lib.bases.get(args.name, [])) or '-'}")
