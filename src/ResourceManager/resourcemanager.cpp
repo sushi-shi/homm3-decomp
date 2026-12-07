@@ -30,6 +30,16 @@
 #include "resource.h"
 #include "resourcemanager_archive.h"
 #include "resourcemanager_sprite_headers.h"
+// The Libraries project precompiles automatically (/YX, the editors'
+// config/units.*.toml); the precompiled part ends here. Inferred from one
+// window: both editors emit ios_base::setf between loadSpreadsheet and
+// GetSpreadsheet and ios_base's constructor behind GetSpreadsheet, which
+// holds with the precompiled part ending after genericresource.h and before
+// textresource.h in this include order; with every header precompiled setf
+// follows GetSoundFile, with the precompiled part ending at
+// resourcemanager.h it follows reportMissingTypedResource. The original
+// include order and boundary are unknown.
+#pragma hdrstop
 #include "sample.h"
 #include "textresource.h"
 #include "videogamestate.h"
