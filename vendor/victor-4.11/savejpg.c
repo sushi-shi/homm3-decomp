@@ -516,59 +516,63 @@ OD_ADDRESS(0x00736a80, 0x333)
 static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
                                  unsigned int columns, unsigned int rows)
 {
-    int status = 0;
-    unsigned int bytesPerPixel = image->bmh->biBitCount >> 3;
-    unsigned int mcuStep = g_victorJpegFrame.m_mcuWidth * bytesPerPixel;
-    unsigned int rowStep = image->buffwidth * g_victorJpegFrame.m_mcuHeight;
-    unsigned int mcuRows = g_victorJpegFrame.m_mcuHeight;
-    unsigned char* start = image->ibuff + image->stx * bytesPerPixel
-        + (image->bmh->biHeight - image->sty - 1) * image->buffwidth;
+    int error;
+    VictorJpegComponent* comp;
+    unsigned int mcuCol;
+    unsigned char* lineStart;
+    unsigned short pixelWidth;
+    int lastRow;
+    unsigned char* dst;
+    unsigned int mcuRows;
+    unsigned int stride;
+    unsigned int row;
+    unsigned int blk;
+    unsigned int width;
+    unsigned int startOffset;
+    unsigned int mcuStep;
+    error = 0;
+    pixelWidth = (unsigned short)(image->bmh->biBitCount >> 3);
     __try {
-        unsigned int y;
-        for (y = 0; y < rows; y += g_victorJpegFrame.m_mcuHeight) {
-            unsigned int mcuColumns = g_victorJpegFrame.m_mcuWidth;
-            unsigned char* pixels = start;
-            unsigned int x;
-            for (x = 0; x < (unsigned int)data->m_width;
-                 x += g_victorJpegFrame.m_mcuWidth) {
-                unsigned int block;
+        mcuStep = g_victorJpegFrame.m_mcuWidth * pixelWidth;
+        stride = image->buffwidth * g_victorJpegFrame.m_mcuHeight;
+        mcuRows = g_victorJpegFrame.m_mcuHeight;
+        lastRow = image->bmh->biHeight - image->sty - 1;
+        startOffset = image->stx * pixelWidth + lastRow * image->buffwidth;
+        lineStart = image->ibuff + startOffset;
+        for (row = 0; row < rows; row += g_victorJpegFrame.m_mcuHeight) {
+            width = g_victorJpegFrame.m_mcuWidth;
+            dst = lineStart;
+            for (mcuCol = 0; mcuCol < (unsigned int)data->m_width;
+                 mcuCol += g_victorJpegFrame.m_mcuWidth) {
                 if (g_victorJpegRestartInterval) {
                     if (!g_victorJpegRestartsLeft)
                         victorJpegRestart(data);
                     --g_victorJpegRestartsLeft;
                 }
-                for (block = 0; block < g_victorJpegFrame.m_blocks; ++block) {
-                    VictorJpegComponent* component =
-                        &g_victorJpegComponents[g_victorJpegFrame.m_blockComponents[block] - 1];
-                    victorJpegDecodeBlock(g_victorJpegFrame.m_coefficients, component);
-                    victorJpegDequantize(component->m_quant, g_victorJpegFrame.m_coefficients);
-                    victorJpegInverseDct(g_victorJpegFrame.m_blockPixels[block],
+                for (blk = 0; blk < g_victorJpegFrame.m_blocks; ++blk) {
+                    comp =
+                        &g_victorJpegComponents[g_victorJpegFrame.m_blockComponents[blk] - 1];
+                    victorJpegDecodeBlock(g_victorJpegFrame.m_coefficients, comp);
+                    victorJpegDequantize(comp->m_quant, g_victorJpegFrame.m_coefficients);
+                    victorJpegInverseDct(g_victorJpegFrame.m_blockPixels[blk],
                                          g_victorJpegFrame.m_coefficients);
                 }
                 victorJpegExpandBlocks();
                 victorJpegYccToRgb(&g_victorJpegFrame, &g_victorJpegColorTables);
-                if (g_victorJpegFrame.m_mcuWidth + x > columns) {
-                    if (x > columns)
-                        mcuColumns = 0;
-                    else
-                        mcuColumns = columns - x;
-                }
-                if (g_victorJpegFrame.m_mcuHeight + y > rows) {
-                    if (y > rows)
-                        mcuRows = 0;
-                    else
-                        mcuRows = rows - y;
-                }
-                g_victorJpegFrame.m_store(image, pixels, mcuColumns, mcuRows);
-                pixels += mcuStep;
+                if (g_victorJpegFrame.m_mcuWidth + mcuCol > columns)
+                    width = mcuCol > columns ? 0 : columns - mcuCol;
+                if (g_victorJpegFrame.m_mcuHeight + row > rows)
+                    mcuRows = row > rows ? 0 : rows - row;
+                g_victorJpegFrame.m_store(image, dst, width, mcuRows);
+                dst += mcuStep;
             }
-            start -= rowStep;
+            lineStart -= stride;
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         g_victorJpegError = GetExceptionCode();
-        status = -62;
+        error = -43;
     }
-    return status;
+    return error;
 }
 
 // repfiles98 0x40d060: skips to the next restart marker and resets the
@@ -579,8 +583,9 @@ static void victorJpegRestart(VictorJpegData* data)
     int i;
     g_victorJpegBitCount &= 0xf8;
     do {
-        while (victorJpegGetBits(8) != 0xff) {
-        }
+        do {
+            marker = victorJpegGetBits(8);
+        } while (marker != 0xff);
         do {
             marker = victorJpegGetBits(8);
         } while (marker == 0xff);
@@ -687,7 +692,8 @@ static unsigned int victorJpegGetBits(int count)
         ++g_victorJpegPosition;
         if (value == 0xff && !g_victorJpegBuffer[g_victorJpegPosition])
             ++g_victorJpegPosition;
-        g_victorJpegBitBuffer = (g_victorJpegBitBuffer << 8) | value;
+        g_victorJpegBitBuffer <<= 8;
+        g_victorJpegBitBuffer |= value;
         g_victorJpegBitCount += 8;
     } while (g_victorJpegBitCount <= 24);
     g_victorJpegBitCount -= count;
@@ -934,13 +940,14 @@ OD_ADDRESS(0x00737640, 0x6f6)
 static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height)
 {
     int status = 0;
-    unsigned int bytesPerPixel = image->bmh->biBitCount >> 3;
-    unsigned int mcuStep = g_victorJpegFrame.m_mcuWidth * bytesPerPixel;
-    unsigned int rowStep = image->buffwidth * g_victorJpegFrame.m_mcuHeight;
-    unsigned int mcuRows = g_victorJpegFrame.m_mcuHeight;
-    unsigned char* start = image->ibuff + image->stx * bytesPerPixel
-        + (image->bmh->biHeight - image->sty - 1) * image->buffwidth;
     __try {
+        unsigned short bytesPerPixel = (unsigned short)(image->bmh->biBitCount >> 3);
+        unsigned int mcuStep = g_victorJpegFrame.m_mcuWidth * bytesPerPixel;
+        unsigned int rowStep = image->buffwidth * g_victorJpegFrame.m_mcuHeight;
+        unsigned int mcuRows = g_victorJpegFrame.m_mcuHeight;
+        int lastRow = image->bmh->biHeight - image->sty - 1;
+        unsigned int offset = image->stx * bytesPerPixel + lastRow * image->buffwidth;
+        unsigned char* start = image->ibuff + offset;
         unsigned int y;
         for (y = 0; y < height; y += g_victorJpegFrame.m_mcuHeight) {
             unsigned int mcuColumns = g_victorJpegFrame.m_mcuWidth;
