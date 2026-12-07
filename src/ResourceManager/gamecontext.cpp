@@ -50,6 +50,14 @@ TGameContextFeatures g_gameContextFeatures[4] = {
 // which EarlySetup calls with the current-directory string. The logging
 // name is inferred; Dreamcast kb.cpp:648 calls the older
 // CLogFile::InitLogFile(). The map editor passes its established directory.
+// The Polish 2004 link of the game (docs/reference/link-layout.md, "The four
+// that were left") keeps a body at this place, 0x4ec9b0 there: it appends
+// five file names to the directory it is given (h3blade.exe,
+// data\h3ab_bmp.lod, data\h3ab_spr.lod, data\h3ab_ahd.snd,
+// data\h3ab_ahd.vid), asks GetFileAttributesA for each and, when all
+// exist, stores 3 into the context default, which that build initializes
+// to 2. So the hook is the installed-game detection, which Complete
+// compiles empty; the name here has not been changed for it.
 MAC_ADDRESS(0x221ee0, 0x4)
 VA_AT(h3maped, 0x004e3ca0, 0x1)
 void initLogFile(const char* path)

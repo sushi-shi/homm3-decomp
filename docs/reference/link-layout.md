@@ -621,6 +621,86 @@ every DLL has a solution, and the solutions place the dropped imports:
   `soundmgr` ([external order](../vc6/external-order.md)). None of the
   names is in the image; each needs the dropped caller's source.
 
+### The four that were left (lane FI, 2026-12-07)
+
+What the section above left open, with the evidence found for each. Scratch
+downloads are in `/home/sheep/src/homm3-orig/ifc-research` (each directory
+with its `SOURCE.txt`); nothing of them was executed.
+
+- **The `soundmgr` transposition is closed.** A play-only worker,
+  `ProcessMP3Play`, stood between `restoreStreamPosition` and
+  `ProcessStopAndPlayMP3` ([external order](../vc6/external-order.md): the
+  order needs a body there that opens a stream and then starts it without a
+  loop count, and Dreamcast's line table leaves ninety source lines
+  unrecorded at that place). `imports-pull` 263 -> 264 of 264: every named
+  import of the game is now in retail's load order; `imports` 115 -> 113,
+  `soundmgr` 29/29 exact. A dropped COMDAT also changes the array LINK's
+  ICF sort reads, so survivors of unrelated fold groups move with it
+  (`code-order` 220 -> 221, same-offset bytes 281,358 -> 282,153); that is
+  the unstable sort of [fold survivors](#fold-survivors), not this body.
+- **IFC20: the vendor's table is known, the member is not.** The IFC 2.0
+  SDK (headers, IFC20.dll 2.0.3, IFC20.lib) is on the Logitech WingMan
+  Force Feedback Mouse SDK CD; `vendor/ifc-2.0.3` holds the headers and the
+  DLL's 323 export names, and `config/retail/imports/ifc20.def` names the
+  309 C++ ones, so the dropped import can be any of them. Which one cannot
+  be read from the image, and no native build has the Immersion layer. What
+  the position says: the name is first referred to behind
+  `??_GCImmEnclosure` (0x4b6c30), so by a body compiled behind
+  `t_enclosure`'s constructor, and it is a new external, so a call the
+  compiler binds by name: a non-virtual member, or a virtual one called
+  with a qualified name (`start` and `stop` go through the vtable and name
+  nothing). Of `CImmEnclosure` that leaves `ChangeParameters` (two),
+  `SetCenter` (two), `ShowRect`, the point `Initialize` and the copy
+  operations; of its base `CImmEffect` `GetIsPlaying`, `GetStatus`,
+  `ChangeBaseParams`, `ChangeDirection`, `SetEnvelope`, `SetPriority`,
+  `Reload`, `Unload` and the getters; of `CImmCompoundEffect` `Stop`,
+  `GetContainedEffect` (its other getters are inline); of `CImmProject`
+  `Stop`, `Start`, `GetCreatedEffect`, `CreateEffectByIndex` and the
+  loaders; of the device `CImmMouse::HaveImmMouse`,
+  `CImmDevice::GetDeviceType`, `UsesWin32MouseServices`. The SDK's samples
+  call, in falling order, `Stop`, `Start`, `ChangeParameters`, `SetCenter`.
+  No body is restored: nothing evidences the function, only its one name's
+  place.
+- **KERNEL32, pass 1 (#1).** Still one name, of an object from `dxplay`
+  (behind `GlobalAlloc`) to `mousemgr`. Narrowed, not found:
+  - It is not a name retail's table holds (a kept import named there would
+    stand in the first run of the hint/name records).
+  - It is not named by a source the editors also link (`error`, `font`,
+    `gamecontext`, `genericresource`, `gzfile`, `gzinflatebuf`, `lodfile`),
+    as far as the editors' objects list what the game's do: both editors'
+    run lengths are solved with no dropped pass-1 KERNEL32 import.
+  - Dreamcast's bodies of the stretch call two Win32 functions retail
+    lacks, `GlobalMemoryStatus` (`NewfullMap::calc_cell_extra`,
+    mapcell.cpp:4197) and `OutputDebugStringW`
+    (`inputManager::FocusTheWidget`, inputmgr.cpp:309); the first is inside
+    a function retail keeps without the call, the second in the console's
+    controller navigation. Neither is an emitted-and-dropped body.
+  - A later link of the game exists unprotected: the Polish 2004 edition's
+    `Heroes3.exe` (archive.org `heroes3-pl-retro-portable`, 2,744,320
+    bytes, SHA-256
+    `b516794cb89719941d9cde51dbab6113f9ee3571eaca050aaf33f036d2226fba`,
+    TimeDateStamp 0x40e04aad, compiler build 9782 objects in its Rich
+    header, 265 named imports). Its first-run load order is retail's except
+    that `GetFileAttributesA` is pulled behind `GlobalAlloc` and ahead of
+    `DeleteCriticalSection`, by retained code at 0x4ec9b0: the game-context
+    unit's directory hook (`initLogFile` here, an empty body in Complete),
+    which in that build tests five files of the directory it is given
+    (`h3blade.exe`, `data\h3ab_bmp.lod`, `data\h3ab_spr.lod`,
+    `data\h3ab_ahd.snd`, `data\h3ab_ahd.vid`; the names are XOR-encoded in
+    `.data`) and stores context 3 over a static default of 2.
+    So that hook is the installed-game detection (Shadow of Death finding
+    Armageddon's Blade), not logging, and its unit sits in this stretch;
+    but Complete's body is empty in the game and in both editors, and the
+    name it pulls there is one retail keeps, so it does not name the
+    dropped import.
+- **The LIBCMT C member without data.** Every C-library call of every
+  Dreamcast body (9,684 procedures) was read against the members the
+  candidate loads: the ones it does not load are `div` (the console's
+  padded surface pitch in `Bitmap816` and `BMCreateSurface`, code Complete
+  does not have), `pow` (`ReadDirectInputDevices`), the wide conversions
+  and the SH4 arithmetic helpers. No native body names the missing member.
+  h3ccmped's one (10/8168, 200 against 199) was not found either.
+
 ### Initialized data beyond `data` (lane LX, 2026-12-06)
 
 `data` compares each contribution at its own retail address. After
