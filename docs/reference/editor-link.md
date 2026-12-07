@@ -1023,7 +1023,7 @@ fold-mates count, so only differences count), and the linked figure:
   hdrstop` ahead of `sample.h`, an inferred window). `Expunge` and `Report`
   stand behind `ReadFromBitmapResource` (Mac 0x154748, h3maped 0x4dd340).
   No byte of the 15 Libraries objects changes in either editor; code-order
-  61 -> 60. Open after this round: `ios_base`'s deleting destructor
+  61 -> 60. Open after this round: `TAbstractFile`'s deleting destructor
   `??_GTAbstractFile` (retail behind the string buffer's members, 0x446810,
   the tree ahead of them), `Campaign`'s `ctype<unsigned short>::id`
   initializers (retail behind the stream's `_read`/`_write` instances,
