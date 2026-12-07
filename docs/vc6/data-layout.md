@@ -172,6 +172,57 @@ Observed while fixing the game's objects against retail (2026-12-06):
   no CSprite, so no real include reconciles the two; the text units' 8
   names stay unexplained.
 
+### h3ccmped: object sizes against retail's spacing (lane FB, 2026-12-07)
+
+An object's `.bss` size follows from its order: a one-byte guard that the
+walk meets first is followed by the alignment of what comes next, and
+retail's order tucks the same guard behind an array. Per object, from
+the retail addresses of every placed symbol (`verify bss-order --unit`)
+and the next object's start:
+
+| object | candidate | retail | retail's order |
+| --- | ---: | ---: | --- |
+| artifact | 5,136 | 5,128 | slot masks (60), guard, `artifactSlotStrings`, combination table, traits storage, `aArtifactSlotTraitsImp`, `artifactStrings` |
+| CampaignEditorText | 1,312 | 1,320 | the walk, with eight strings and both guards elsewhere (below) |
+| creaturetype | 1,801 | 1,801 | `aNameAutoStrs`, `aPluralAutoStrs`, `special_ability_strings`, guard |
+| GameResource | 41 | 37 | `pNames`, `aGameResourceTypeTraitsImp` (28), guard |
+| herodefs | 1,601 | 1,601 | secondary-skill names, class guard, class names, hero names, secondary-skill guard, skill storage, descriptions, hero guard |
+| Player | 200 | 193 | `aNames`, `aColorNames`, `aPlayerTraitsImp`, guard |
+| PrimarySkillTraits | 32 | 25 | `pNames`, `aHeroPrimarySkillTraitsImp` (16), guard |
+| SkillMasteryTraits | 28 | 25 | `aHeroSkillMasteryTraitsImp` (12), `pNames`, guard |
+| spelldefs | 1,948 | 1,948 | guard, abbreviated names, descriptions, names |
+
+Behind every other object of the image, MFC's, the CRT's and (since this
+lane) Victor's included, the next one stands at the same distance from
+retail's as the object itself. The three that move their successors are
+artifact (+8), CampaignEditorText (-8) and GameResource (+8): everything
+from MainFrame's object to the first common stands 8 bytes above retail.
+Player, PrimarySkillTraits and SkillMasteryTraits end inside the
+alignment of their successors.
+
+In the four small editor units retail has the guard last. With the tree's
+names that needs the guard's key above the namespace's and above
+`pNames`' (Player 726 or more, GameResource 737, PrimarySkillTraits 919,
+SkillMasteryTraits 927); only GameResource's `$S221` (749) is there, and
+then no second from 01:43:00 to 01:44:30 gives `CampaignEditor\` or
+`Editor\GameResource.cpp` a namespace between 737 and 749. No single
+shift of the counter fits the other three (the nearest: Player -5..-3,
+-1, 1..3, 5; PrimarySkillTraits 13, 16, .., 31; SkillMasteryTraits -5, 1,
+4, 7, 10), and the functions' names in PrimarySkillTraits and
+SkillMasteryTraits are inferred, so their keys are not evidence either
+way.
+
+CampaignEditorText's ten, with the walk buckets retail places each
+between (the name's own bucket in brackets): `kReceiveBonusFmtStr` 91..116
+[348], `kMapOldVersionFmtStr` 146..167 [450], `kHasPrologueStr` 203..229
+[297], `kMapInvalidFmtStr` 275..307 [767], `kImportSucceededFmtStr`
+572..586 [732], `kHasEpilogueStr` 658..691 [733], `kGiveBonusFmtStr`
+694..706 [275], `kMapUnplayableFmtStr` 915..941 [36], the guards `$S467`
+720..735 [966] and `$S476` 761..784 [109] (retail's `$S459`, `$S468`).
+Retail's object starts at 0x4c6f50 and has four 4-byte alignment gaps,
+ahead of the 8-byte `pAutoTextBuf` statics at 0x4c7068, 0x4c7090,
+0x4c7148 and 0x4c7170.
+
 ## Packing
 
 Objects are packed without gaps beyond the alignment of the object that
