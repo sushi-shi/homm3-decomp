@@ -13,7 +13,7 @@ code-absent	6389
 data	3647
 data-unplaced	8760
 size	0
-section-sizes	184
+section-sizes	256
 bss-size	128
-data-absent	205
+data-absent	94
 padding	38
