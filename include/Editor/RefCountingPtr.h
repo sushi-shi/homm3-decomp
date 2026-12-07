@@ -63,11 +63,7 @@ public:
         ++_m_pWrapper->m_refCnt;
     }
 
-    ~TRefCountingPtr()
-    {
-        if (--_m_pWrapper->m_refCnt == 0)
-            delete _m_pWrapper;
-    }
+    ~TRefCountingPtr();
 
     TRefCountingPtr& operator=(const TRefCountingPtr& other)
     {
@@ -103,6 +99,18 @@ private:
 
     _TWrapper* _m_pWrapper;
 };
+
+// Defined out of the class, ahead of _split: the campaign editor emits each
+// instantiation's destructor directly ahead of its _split among the object's
+// deferred template members (h3ccmped 0x40d420/0x40d450 for TCampaign's
+// implementation, 0x40d5f0/0x40d620 for TScenario's), not among the inline
+// bodies the class definition's members give.
+template <class T>
+TRefCountingPtr<T>::~TRefCountingPtr()
+{
+    if (--_m_pWrapper->m_refCnt == 0)
+        delete _m_pWrapper;
+}
 
 template <class T>
 void TRefCountingPtr<T>::_split()
