@@ -179,6 +179,31 @@ wrapper) reproduces that `jl` and ties pBonusOptions with the hero-bonus
 index exactly as SP3 does. Both back ends agree, so the missing construct is
 in the front end's IL, not in a C2 version's tie handling.
 
+**The budget sweep (lane OW, 2026-12-07).** `--knob inline` over 67 of
+the game's and map editor's non-exact functions: about 55 already make
+retail's inline decisions at their own root cost, so their residue is
+registers, frame or logic. Real C2 finds a 100% window only for
+`TCastleWindow` (15920..16003 against its 16017); `RandomizeEvents` peaks
+at 99.98 and the rest well short (the windows are recorded beside each
+function).
+
+**A capture without the unit's .pch is not the real object.** When the
+report prints "the frozen capture's function differs from the build
+object's (checkout spellings / no .pch)", its call comparison can be wrong
+both ways: it reported a destructor difference for `createGroundConnection`
+whose real object has retail's 20 calls, and no difference for
+`joinExtraZones`, whose real object differs at two calls. Check such a
+function with `homm3 sema diff SEL --calls` before reading its windows.
+
+**Loop-exit reload order is no knob's.** In `townManager::BuyBuild`,
+`commitTreasureGroup`, `tryPlaceAdditionalTown` and `canPlaceTreasureGroup`
+the whole residue is the order of the `mov reg, [ebp-N]` reloads on an inner
+loop's exit edge (retail reloads one value earlier or later; registers and
+homes agree). Rotation, every coloring decision and the priority order
+leave them as they are (BuyBuild: 72 rotating requests and 70 coloring
+decisions; commitTreasureGroup: 31 and 43), so the order comes from where
+C2 inserts spill reloads, not from allocation.
+
 ## Cost
 
 A C2 replay of a mid-size unit takes seconds; `GameMapHeader` with all C2
