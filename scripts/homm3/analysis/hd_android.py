@@ -518,13 +518,30 @@ class Library:
     def data_uses(self, symbol: Symbol) -> list[str]:
         """The globals a function addresses. PIC Thumb code builds an address
         as `ldr rN, [pc, #lit]` then `add rN, pc`: the sum is the global itself
-        or its GOT slot, whose relocation (or value) names it."""
+        or its GOT slot (whose relocation or value names it); or it adds the
+        GOT base that way and loads `ldr rD, [rBase, rOff]` with the slot's
+        offset from another literal."""
+        out: list[str] = []
+        for note in self._notes(symbol).values():
+            if note and note not in out:
+                out.append(note)
+        return out
+
+    def _notes(self, symbol: Symbol) -> dict[int, str]:
         import capstone
         md = capstone.Cs(capstone.CS_ARCH_ARM,
                          capstone.CS_MODE_THUMB if symbol.value & 1 else capstone.CS_MODE_ARM)
-        pending: dict[str, int] = {}
-        out: list[str] = []
+        literal: dict[str, int] = {}
+        address: dict[str, int] = {}
         got = self.elf.sections.get(".got", (0, 0, 0))
+        notes: dict[int, str] = {}
+
+        def name_of(target: int) -> str:
+            if got[0] <= target < got[0] + got[2]:
+                return self._pointer(target)
+            holder = self.data_at(target)
+            return holder.name if holder else ""
+
         for insn in md.disasm(self.elf.code(symbol.address, symbol.size), symbol.address):
             ops = [o.strip() for o in insn.op_str.split(",")]
             if insn.mnemonic.startswith("ldr") and len(ops) == 3 and ops[1] == "[pc" \
@@ -532,20 +549,26 @@ class Library:
                 where = ((insn.address + 4) & ~3) + int(ops[2].rstrip("]")[1:], 0)
                 value = self.elf.word(where)
                 if value is not None:
-                    pending[ops[0]] = value
+                    literal[ops[0]] = value
+                    address.pop(ops[0], None)
                 continue
             if insn.mnemonic == "add" and len(ops) == 2 and ops[1] == "pc" \
-                    and ops[0] in pending:
-                target = (pending.pop(ops[0]) + insn.address + 4) & 0xffffffff
-                name = ""
-                if got[0] <= target < got[0] + got[2]:
-                    name = self._pointer(target)
-                else:
-                    holder = self.data_at(target)
-                    name = holder.name if holder else ""
-                if name and name not in out:
-                    out.append(name)
-        return out
+                    and ops[0] in literal:
+                target = (literal.pop(ops[0]) + insn.address + 4) & 0xffffffff
+                address[ops[0]] = target
+                notes[insn.address] = name_of(target)
+                continue
+            if insn.mnemonic.startswith("ldr") and len(ops) == 3 and ops[1].startswith("[") \
+                    and not ops[2].startswith("#"):
+                base, index = ops[1][1:], ops[2].rstrip("]")
+                for a, b in ((base, index), (index, base)):
+                    if a in address and b in literal:
+                        target = (address[a] + literal[b]) & 0xffffffff
+                        notes[insn.address] = name_of(target)
+                        break
+            if ops and ops[0] in literal and not insn.mnemonic.startswith(("cmp", "str", "tst")):
+                literal.pop(ops[0], None)
+        return notes
 
     def disasm(self, symbol: Symbol) -> list[str]:
         """The body's instructions, calls and PC-relative globals named."""
@@ -553,7 +576,7 @@ class Library:
         md = capstone.Cs(capstone.CS_ARCH_ARM,
                          capstone.CS_MODE_THUMB if symbol.value & 1 else capstone.CS_MODE_ARM)
         pending: dict[str, int] = {}
-        got = self.elf.sections.get(".got", (0, 0, 0))
+        notes = self._notes(symbol)
         out = []
         for insn in md.disasm(self.elf.code(symbol.address, symbol.size), symbol.address):
             note = ""
@@ -570,15 +593,8 @@ class Library:
                 if value is not None:
                     pending[ops[0]] = value
                     note = f"={value:#x}"
-            elif insn.mnemonic == "add" and len(ops) == 2 and ops[1] == "pc" \
-                    and ops[0] in pending:
-                target = (pending.pop(ops[0]) + insn.address + 4) & 0xffffffff
-                if got[0] <= target < got[0] + got[2]:
-                    note = "GOT " + self.pretty(self._pointer(target))
-                else:
-                    holder = self.data_at(target)
-                    note = (f"{self.pretty(holder.name)}+{target - holder.value:#x}"
-                            if holder else f"{target:#x}")
+            elif insn.address in notes:
+                note = self.pretty(notes[insn.address]) or "?"
             out.append(f"+{insn.address - symbol.address:#06x}  {insn.mnemonic:<8} "
                        f"{insn.op_str}" + (f"  ; {note}" if note else ""))
         return out
