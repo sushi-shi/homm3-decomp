@@ -1592,12 +1592,17 @@ still churn while the remaining keys converge).
   rather than walking a pointer; the SOF/SOS readers number components
   from the frame's first identifier; the quantization and Huffman noting
   index the tables; the memory-file callbacks return through one result
-  (the close clears the whole entry); the TGA footer is written from its
-  26-byte record (game 0x68d738); the BMP colour table is converted
+  (the close clears the whole entry); the BMP colour table is converted
   through the `RGBQUAD` fields; the G4 row reader is external (0x73c6f0).
 
-Claims 187, 130 exact, 175 with retail's key (from 120/154). Open keys:
-the print worker, `resize` (its zero-size return is laid out at the end,
+The archive is not retail's Victor build everywhere: it writes the TGA
+footer from a 26-byte record (0x8186c8, eight zero offset bytes before the
+signature), while retail h3ccmped's member holds the 18-byte signature
+alone (0x4c59e8); adopting the record shifted the editor's data by eight
+bytes, so `savetga` keeps the retail data and the archive's key differs.
+
+Claims 187, 130 exact, 174 with retail's key (from 120/154). Open keys:
+`savetga` (above), the print worker, `resize` (its zero-size return is laid out at the end,
 the archive's in line), `loadbmp`, the RLE8 packer (register choice:
 the archive spills the run, ours the source), the JPEG header reader,
 `savetifpage`, the strip writer, `loadtifpage`, the strip reader and G4
