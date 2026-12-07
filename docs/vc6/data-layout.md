@@ -278,6 +278,19 @@ guard, namespace; namespace, pNames, guard) constrain d:
   -7, -6, -1, 0 and 4 but not -8, so dropping the `csprite.h` statics from
   `resourcemanager.h` cannot serve both.
 
+The +1 those three units need (lane OD, 2026-12-07): of the headers they
+read, only `Editor/stdafx.h` is missing from TownTypeTraits (whose first
+guard does not take the +1) and from CampaignEditorText, so the extra number
+lies in what retail's stdafx.h read. Added one at a time behind it in
+GameResource.cpp, no MFC header gives +1 (`<afxadv.h>` +2, `<afxmt.h>` and
+`<afxsock.h>` +5, `<afxcview.h>` and `<afxhtml.h>` +6, `<afxdb.h>` +7,
+`<afxdao.h>` +10, `<afxinet.h>` +12, `<afxole.h>` +41, `<afxrich.h>` +49,
+`<afxodlgs.h>` +51, `<afxctl.h>` +71; `<afxdlgs.h>` 0); of the standard
+headers only `<locale>` does (`<iostream>` +11, the rest 0). Nothing in
+either editor's image shows `<locale>` in use, so it is a lead, not a
+recovery; it would also enter every map-editor object through the
+precompiled header.
+
 No natural source reaches these numbers yet, and the local statics' names
 (`pNames`, `aNames`, `aColorNames`) and two of the functions' names are
 inferred, so nothing was renamed: fitting the four units at d = 0 would
