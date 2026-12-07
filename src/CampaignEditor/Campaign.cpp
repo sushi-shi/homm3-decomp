@@ -1266,6 +1266,13 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // wide), the shared source RTTI (town test), the building RTTI (its
 // preheader) and the hero loop's RTTI, -3 and -2 (its preheader); none
 // is missing from a block retail's code would show it in.
+// Round 5: C2 emits a definition where the IL puts it, so the old town
+// type defined in the entry block always costs an instruction there: -1
+// first (97.49), the type read first under a ternary or overwritten with -1
+// (90..94, 97.67). With both arms assigning, the entry definition is dead
+// and dropped (87/87); a bool copy of the has-town flag changes code
+// (94.47); a named old-player reference or one player pointer reused for
+// the old and the new player is split back into the same values (87/87).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
