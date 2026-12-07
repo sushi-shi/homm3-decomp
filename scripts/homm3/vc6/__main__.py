@@ -311,6 +311,17 @@ def _build_parser() -> argparse.ArgumentParser:
     pso.add_argument("--watch", action="append", metavar="TEXT",
                      help="heap: report the object positions of functions containing TEXT")
     pso.add_argument("--json", action="store_true")
+    pmu = ss.add_parser("il-mutate", help="edit one function's captured IL (duplicate, delete "
+                        "or move tuples) and replay C2: which IL gives retail's bytes")
+    pmu.add_argument("target", help="function selector")
+    pmu.add_argument("--list", action="store_true", help="print the body's tuples by index")
+    pmu.add_argument("--lines", metavar="A:B", help="source lines to list or to run a family on")
+    pmu.add_argument("--edit", action="append", metavar="dup:I:J[@K]|del:I:J|move:I:J@K",
+                     help="one combined variant of these edits (repeatable)")
+    pmu.add_argument("--family", help="dup, del, swap (expression statements) or unscope "
+                     "(scope pairs) on --lines, one variant per edit")
+    pmu.add_argument("--jobs", type=int, default=6)
+    pmu.add_argument("--json", action="store_true")
     pim = ss.add_parser("impact", help="predict which functions a source edit moves and "
                         "through which state (phase, callee order, handle offset)")
     pim.add_argument("unit")
@@ -448,6 +459,7 @@ _TOOLS = {
     "state-scan": ("unstable_state", "run_scan"),
     "impact": ("state_impact", "run"),
     "states": ("states", "run"),
+    "il-mutate": ("il_mutate", "run"),
     "variants": ("context_variants", "run"),
     "variants-all": ("context_variants", "run_all"),
     "merge-reach": ("inline_force", "run_merge_reach"),

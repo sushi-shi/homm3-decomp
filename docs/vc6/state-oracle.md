@@ -140,6 +140,45 @@ None of these states is a source edit. Each "natural change" above still
 needs structural evidence; where only a split header, padding or a moved
 declaration would reach a state, it is not recovered source.
 
+## IL mutation (`homm3 vc6 il-mutate`)
+
+The knobs above patch C2's *state*. When a function is left with one
+coloring tie and no state knob reaches it from the source, the next
+question is which *IL* would: `il-mutate` edits the function's frozen
+front-end output and replays C2 over it, before any C++ is written.
+
+```sh
+homm3 --image h3ccmped vc6 il-mutate 0x00408dd0 --list --lines 1240:1247
+homm3 --image h3ccmped vc6 il-mutate 0x00408dd0 --edit dup:322:333 --edit del:415:419
+homm3 --image h3ccmped vc6 il-mutate 0x00408dd0 --family dup --lines 1240:1270
+```
+
+The unit is captured once (`/d1il`, as `states` does). The function's tuple
+list (`il_cost`'s reader: postfix tuples, `4f` info tuples carrying the
+source line) is edited by index, appended after the unit's last body, and
+the function's gl record is repointed at the copy; C2 (`/d2il`) reads the
+body from that EX offset, so an unedited relocation is byte-identical to the
+plain replay (checked on every run). Edits: `dup:I:J[@K]`, `del:I:J`,
+`move:I:J@K` (end-exclusive tuple indices, `@K` = before tuple K). Families
+run one edit per expression statement (a tuple run ending in a discard) or
+scope pair on the given source lines: `dup`, `del`, `swap`, `unscope`.
+Each variant is scored with objdiff once per distinct assembly. Like every
+oracle output, a patched IL is diagnostic: translate an improving edit into
+a source construct and verify that.
+
+What it showed on setMap (lane OM, 2026-12-07): duplicating any idempotent
+statement of the bonus branch, removing any lexical scope pair, or swapping
+neighbouring statements never gives retail; C2 folds the duplicates and
+ignores the scopes (an IL change that reaches register allocation is one
+that survives its copy propagation, CSE and dead-code passes). The pinned
+VC6 RTM back end is a second oracle there: the Buka SoD 2000 editor
+(`0x408d50`) was built with it and differs from Complete only by `jb` ->
+`jl` at the starting-hero player test; our source compiled with the RTM
+toolchain (`MSVC_DIR=build/homm3-toolchain-vc6-rtm/msvc` through the cc
+wrapper) reproduces that `jl` and ties pBonusOptions with the hero-bonus
+index exactly as SP3 does. Both back ends agree, so the missing construct is
+in the front end's IL, not in a C2 version's tie handling.
+
 ## Cost
 
 A C2 replay of a mid-size unit takes seconds; `GameMapHeader` with all C2

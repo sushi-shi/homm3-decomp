@@ -1236,6 +1236,13 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // The setPlayer arm written twice by field (m_bPresent, m_bHumanPlayable;
 // merged after allocation) colors pBonusOptions first (97) but sends the
 // new town type to EDX and swaps the starting-hero zero: 98.91.
+// Round 2 (lane OM): our source compiled with the VC6 RTM back end gives the
+// Buka SoD 2000 editor's one difference from Complete (jl for jb at the
+// starting-hero player test) and the same pBonusOptions/index tie, so the
+// missing construct is in the front end's IL. `vc6 il-mutate` (duplicate,
+// delete, swap or unscope each statement of lines from the bonus test to
+// the hero loop) finds no single IL edit that gives retail: duplicated
+// idempotent statements and scope changes are folded before allocation.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
