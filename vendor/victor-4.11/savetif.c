@@ -2169,7 +2169,7 @@ static void victorTiffConvertColormap(int toFile, unsigned short* map,
         return;
     }
     memset(palette, 0, colors * sizeof(RGBQUAD));
-    shift = g_victorTiffMotorola < 1 ? 8 : 0;
+    shift = g_victorTiffMotorola ? 0 : 8;
     for (i = 0; i < colors; ++i)
         palette[i].rgbRed = (unsigned char)(*map++ >> shift);
     for (i = 0; i < colors; ++i)
