@@ -108,34 +108,33 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3ccmped-match-score:start -->
 
-**GOG Complete campaign editor `h3ccmped.exe`: 99.75% matched (MAX)**
+**GOG Complete campaign editor `h3ccmped.exe`: 99.98% matched (MAX)**
 
-- Functions exact: 1,604 / 1,609 (99.7%)
-- Linked executable: 55.89% of the file identical to retail at the same offsets (677,670 / 1,212,416 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-07; per segment in the details
+- Functions exact: 1,607 / 1,609 (99.9%); 1 non-exact proven equivalent
+- Linked executable: 60.71% of the file identical to retail at the same offsets (736,008 / 1,212,416 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-07; per segment in the details
 
 <details><summary>Details</summary>
 
-Weighted by size over 265,949 bytes of code. CUR 1,599 exact (99.50%), HIST 1,604 exact (99.75%).
+Weighted by size over 265,949 bytes of code. CUR 1,606 exact (99.98%), HIST 1,608 exact (99.98%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-07): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) | Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ---------------------------: |
-| `headers`  |       4,009 / 4,096 |    97.88% |            4,096 / 4,096 |                              |
-| `.text`    |    26,555 / 548,864 |     4.84% |        548,864 / 548,864 |  547,530 / 547,642 (differs) |
-| `.rdata`   |   101,410 / 112,197 |    90.39% |        122,880 / 122,880 |            119,736 / 119,736 |
-| `.data`    |   133,605 / 135,168 |    98.84% |        135,168 / 135,168 |  176,520 / 176,616 (differs) |
+| `headers`  |       4,011 / 4,096 |    97.92% |            4,096 / 4,096 |                              |
+| `.text`    |    83,132 / 548,864 |    15.15% |        548,864 / 548,864 |  547,530 / 547,498 (differs) |
+| `.rdata`   |   103,098 / 112,197 |    91.89% |        122,880 / 122,880 |            119,736 / 119,736 |
+| `.data`    |   133,676 / 135,168 |    98.90% |        135,168 / 135,168 |  176,520 / 176,648 (differs) |
 | `.rsrc`    |   401,408 / 401,408 |      100% |        401,408 / 401,408 |            397,416 / 397,416 |
 | `.idata`   |     10,683 / 10,683 |      100% |          10,683 / 10,683 |                              |
-| whole file | 677,670 / 1,212,416 |    55.89% |    1,212,416 / 1,212,416 |                              |
+| whole file | 736,008 / 1,212,416 |    60.71% |    1,212,416 / 1,212,416 |                              |
 
-| Module        | Units | Functions exact MAX | Fuzzy MAX |
-| :------------ | ----: | ------------------: | --------: |
-| `game`        |    44 | 1481 / 1486 (99.7%) |    99.71% |
-| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`       |     3 |    41 / 41 (100.0%) |   100.00% |
-| `victor`      |    13 |    25 / 25 (100.0%) |   100.00% |
-| `victor_flip` |     1 |      1 / 1 (100.0%) |   100.00% |
+| Module       | Units | Functions exact MAX | Fuzzy MAX |
+| :----------- | ----: | ------------------: | --------: |
+| `game`       |    44 | 1484 / 1486 (99.9%) |    99.98% |
+| `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`      |     3 |    41 / 41 (100.0%) |   100.00% |
+| `victor`     |    14 |    26 / 26 (100.0%) |   100.00% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
@@ -146,7 +145,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 | `init/cleanup thunks` |       472 |      164 |    5,662 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 3,752 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 3,760 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 

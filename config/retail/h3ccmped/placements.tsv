@@ -821,14 +821,14 @@ rva	size	kind	name	unit	linkage	evidence
 0x00062f60	0xfc	func	_victorInitializeGrayscalePalette@4	viccore	external	masked body (252 bytes, 7 relocations) unique at a census start
 0x00063060	0x4d	func	_victorMinimumDimensions	viccore	external	masked body (77 bytes, 0 relocations) unique at a census start
 0x000630c0	0x2d2	func	_flipimage@8	flip	external	masked body (722 bytes, 9 relocations) unique at a census start
-0x000633a0	0x494	func	?loadpcx@@YGHPBDPAUimgdes@@@Z	victor_loadpcx	external	referenced by ?importPCXFile@Bitmap24Bit@@AAEHPBD@Z at +0x83
-0x00063840	0x127	func	?pcxinfo@@YGHPBDPAUPcxData@@@Z	victor_pcxinfo	external	masked body (295 bytes, 3 relocations) unique at a census start
-0x00063970	0x13c	func	?victorReadPcxPalette@@YGHPBDPAUtagRGBQUAD@@@Z	victor_pcxinfo	external	masked body (316 bytes, 8 relocations) unique at a census start
-0x00063ab0	0x53	func	?victorDecodeRleBytes@@YAHPAE0H@Z	victor_pcx_kernels	external	masked body (83 bytes, 0 relocations) unique at a census start
-0x00063b10	0x63	func	?victorUnpackFourPlanes@@YAXPAEPBEHH@Z	victor_pcx_kernels	external	masked body (99 bytes, 0 relocations) unique at a census start
-0x00063b80	0x34	func	?victorConvertRgbPlanesToBgr@@YAXPAEPBEH@Z	victor_pcx_kernels	external	masked body (52 bytes, 0 relocations) unique at a census start
-0x00063cc0	0x84	func	?victorInsertBits@@YGXPAEPBEHH@Z	victor_bits	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x2ef
-0x00063d50	0x73	func	?victorExtractBits@@YGXPAEPBEHH@Z	victor_bits	external	masked body (115 bytes, 1 relocations) unique at a census start
+0x000633a0	0x494	func	_loadpcx@8	victor_loadpcx	external	referenced by ?importPCXFile@Bitmap24Bit@@AAEHPBD@Z at +0x83
+0x00063840	0x127	func	_pcxinfo@8	victor_pcxinfo	external	masked body (295 bytes, 3 relocations) unique at a census start
+0x00063970	0x13c	func	_victorReadPcxPalette@8	victor_pcxinfo	external	masked body (316 bytes, 8 relocations) unique at a census start
+0x00063ab0	0x53	func	_victorDecodeRleBytes	victor_pcx_kernels	external	masked body (83 bytes, 0 relocations) unique at a census start
+0x00063b10	0x63	func	_victorUnpackFourPlanes	victor_pcx_kernels	external	masked body (99 bytes, 0 relocations) unique at a census start
+0x00063b80	0x34	func	_victorConvertRgbPlanesToBgr	victor_pcx_kernels	external	masked body (52 bytes, 0 relocations) unique at a census start
+0x00063cc0	0x84	func	_victorInsertBits@16	victor_bits	external	masked body (132 bytes, 2 relocations) unique at a census start
+0x00063d50	0x73	func	_victorExtractBits@16	victor_bits	external	masked body (115 bytes, 1 relocations) unique at a census start
 0x000876a0	0x1	data	?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB	resourcemanager	external	referenced by ?openArchiveResource@@YA_NH@Z at +0x56
 0x000876b4	0x4	data	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x32c
 0x000876e8	0x4c	data	_g_artifactSlotColumnBits	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x19d
@@ -901,8 +901,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x00091534	0x4	data	_?redHue@?1??RGBToHSV@@YAXIIIPAM00@Z@4MB	bitmap24	internal	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0xea
 0x00091538	0x4	data	_?greenHue@?1??RGBToHSV@@YAXIIIPAM00@Z@4MB	bitmap24	internal	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0x106
 0x0009153c	0x4	data	_?blueHue@?1??RGBToHSV@@YAXIIIPAM00@Z@4MB	bitmap24	internal	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0x122
-0x00093050	0x8	data	_g_victorLeadingBits$S29235	victor_bits	internal	referenced by ?victorInsertBits@@YGXPAEPBEHH@Z at +0x23
-0x00093058	0x8	data	_g_victorTrailingBits$S29236	victor_bits	internal	referenced by ?victorExtractBits@@YGXPAEPBEHH@Z at +0x18
+0x00093050	0x8	data	_g_victorLeadingBits$S29244	victor_bits	internal	referenced by _victorInsertBits@16 at +0x23
+0x00093058	0x8	data	_g_victorTrailingBits$S29245	victor_bits	internal	referenced by _victorInsertBits@16 at +0x29
 0x00098560	0x1c	data	__CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12	resourcemanager	external	referenced by __CTA2?AVbad_cast@std@@ at +0x8
 0x00098580	0x1c	data	__CT??_R0?AVruntime_error@std@@@8??0runtime_error@std@@QAE@ABV01@@Z28	gzinflatebuf	external	referenced by __CTA5?AVTAllocationFailure@@ at +0x10
 0x000985a0	0x1c	data	__CT??_R0?AVTDebugBreak@@@8129	gzinflatebuf	external	referenced by __CTA5?AVTAllocationFailure@@ at +0xc
@@ -4191,8 +4191,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c36cc	0x4	data	??_C@_03CMHN@LOD?$AA@	lodfile	external	referenced by ??0LODHeader@@QAE@XZ at +0x5
 0x000c36d0	0x4	data	??_C@_03OJHL@rb?$CL?$AA@	lodfile	external	referenced by ?open@LODFile@@QAEHPBDH@Z at +0x25
 0x000c36d4	0x4	data	_g_defaultGameContext	gamecontext	internal	referenced by __h3cg$gamecontext$static_ctor$g_installedGameContext at +0x6
-0x000c5548	0x30	data	?g_victorPcxDefaultPalette@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x42e
-0x000c5578	0x5	data	?g_victorPcxScratchRows@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x137
+0x000c5548	0x30	data	?g_victorPcxDefaultPalette@@3PAEA	victor_loadpcx	external	referenced by _loadpcx@8 at +0x42e
+0x000c5578	0x5	data	?g_victorPcxScratchRows@@3PAEA	victor_loadpcx	external	referenced by _loadpcx@8 at +0x137
 0x000c5a28	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ??0TDataError@TGzInflateBuf@@QAE@XZ at +0x45
 0x000c5a30	0x3c	data	?g_artifactSlotMasks@@3QBUTArtifactSlotMask@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$g_artifactSlotMasks at +0x1a
 0x000c5a6c	0x1	data	_?$S28@?7??InitializeArtifactTraitsTable@@YA_NXZ@4EA	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xb6
@@ -4372,3 +4372,11 @@ rva	size	kind	name	unit	linkage	evidence
 0x000cd59f	0x1	data	_kGeneralRLEOpaqueRunCode	cspriteframe	internal	referenced by __h3cg$cspriteframe$static_ctor$kGeneralRLEOpaqueRunCode at +0x2
 0x000cd5a0	0x2	data	?div4mask@CSpriteFrame@@2GA	cspriteframe	external	referenced by ?SetPixelFormat@CSpriteFrame@@SAXIII@Z at +0xe7
 0x000cd5a4	0x4	data	_kGeneralRLEMaxRunLength	cspriteframe	internal	referenced by __h3cg$cspriteframe$static_ctor$kGeneralRLEMaxRunLength at +0x2
+0x000cde60	0x1c	data	_g_victorLock0$S29244	victor_wtaverage	internal	referenced by _victorDestroyLock0 at +0x1
+0x000cde88	0x1c	data	_g_victorLock1$S29244	victor_cover	internal	referenced by _victorDestroyLock1 at +0x1
+0x000cdec0	0x1c	data	_g_victorLock2$S29263	victor_colormatch	internal	referenced by _victorDestroyLock2 at +0x1
+0x000cdf08	0x1c	data	_g_victorLock3$S29273	victor_print	internal	referenced by _victorDestroyLock3 at +0x1
+0x000ce110	0x1c	data	_g_victorLock4$S29340	victor_jpeg	internal	referenced by _victorDestroyLock4 at +0x1
+0x000ce1e8	0x1c	data	_g_victorLock5$S29288	victor_tiff	internal	referenced by _victorDestroyLock5 at +0x1
+0x000ce228	0x1c	data	_g_victorLock6$S29265	victor_tga	internal	referenced by _victorDestroyLock6 at +0x1
+0x000ce268	0x1c	data	_g_victorLock7$S29245	victor_bmp	internal	referenced by _victorDestroyLock7 at +0x1
