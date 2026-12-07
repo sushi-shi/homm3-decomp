@@ -223,6 +223,10 @@ priority or handle) or the block scheduler breaks a tie differently; a knob
 needs that emitter found first (regasg.c `0x8941f..0x8cf95` holds the
 coalesce/rewrite walk; color.c's splitter `0x8e9de` calls `findOrCreate
 FieldSymbol` and the block-list helpers but no emitter was identified yet).
+The handles and phase knobs leave all four as they are too (one assembly
+over 64 data-handle shifts; BuyBuild and tryPlaceAdditionalTown address
+data, commitTreasureGroup none), so the state lives in local pseudo
+numbering or the emitter itself, which no knob reaches yet.
 
 With new symbols (round 3): the building cast's result bound to a new
 pointer local reproduces the source experiment exactly (91/91 with the
