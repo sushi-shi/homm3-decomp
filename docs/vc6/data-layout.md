@@ -310,6 +310,30 @@ two functions, and CampaignEditorText's 3k + 1; the last cannot be the
 same +1 as the others unless its own strings differ, which its retail
 `.bss` rules out.
 
+What takes a counter number without leaving a byte (lane OD, 2026-12-07,
+scratch units, the game profile; a guarded local static's number read
+behind each construct): +1 and no storage for a static data member declared
+in a non-template class and not defined in the unit (`static int s;`,
+`static const int kX;`, `static const char* s_a[3];`, a nested class's), and
+for the instantiation of a class template that declares one (`TT<int>` used,
+its member not); +1 with storage for a local static with a dynamic
+initializer (its guard); +3 with storage for every namespace-scope object with
+a dynamic initializer, even an unreferenced `static const int kY = five();`
+whose initializer is an inline call. Nothing for enums, typedefs, using-
+declarations, externs, static member functions, constant-initialized local
+or namespace `static const` scalars and tables, unreferenced inline
+functions with statics, uninstantiated templates. VC6 rejects an in-class
+`static const int kX = 5;` (C2258), which is why the code base spells its
+counts as enums. So the three places take one undeclared-elsewhere static
+member (or one template instantiation) each: (a) only `Editor/stdafx.h` is
+read by GameResource and Player and by no object that must stay; (b)
+between TownTypeTraits's two functions; (c) CampaignEditorText cannot take
+its 3k + 1 without storage at all (k != 0 needs a dynamic initializer, and
+its retail `.bss` holds exactly the tree's), and no scope numbering of
+`SText::initialize` puts its first guard (key window 720..735) there while
+keeping `pAutoTextBuf@?5?` in its window (406..504). No natural form was
+found for (a) or (b), and (c) is outside this model.
+
 artifact's statics, by scope number (the running count in their
 decorated names): retail's walk needs `artifactStrings` (now scope 8, key
 386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
