@@ -909,7 +909,7 @@ public:
     unsigned long Strength();
     bool IsActive() const;
     inline void CheckLuck();
-    void SetSpellInfluence(int spell, int power, int mastery,
+    void SetSpellInfluence(int spell, int power, TSkillMastery mastery,
                            const hero* casting_hero);
     void CancelIndividualSpell(int spell);
     void CancelAllSpells();

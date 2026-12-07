@@ -3080,7 +3080,7 @@ VA(0x004448f0, 0xB99)
 DC_ADDRESS(0x0499e8, 0x900)
 MAC_ADDRESS(0x050c8c, 0x7a8)  // anchor-global
 DC_LOC(3816, 305)
-void army::SetSpellInfluence(int spell, int power, int mastery,
+void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
                              const hero* casting_hero)
 {
     long rounds;
