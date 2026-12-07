@@ -117,7 +117,7 @@ private:
     void addFlaggableItem(int itemType);
     void UpdateFlaggableIcon(int i);
     void DoFlaggableButtons(int which);
-    void setHeroArtifactPage(int row, int rowWidgetId, int pageId);
+    void artifact_mode_click(int row, int rowWidgetId, int pageId);
     void ClearButtons(int slot);
     void UpdateRollover(char* cText);
     void DoRollover(int codeY);

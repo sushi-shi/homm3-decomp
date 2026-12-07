@@ -2623,8 +2623,11 @@ void TOverviewWindow::DoRollover(int codeY)
 // each row's first widget id, but the retained body does not use that argument.
 // CodeWarrior emits the 116-byte helper and all eight calls; its current body
 // still differs in global-load order, so this is a source lead, not a Mac match.
+// The HD Android port keeps the same body as TOverviewWindow::
+// artifact_mode_click(int, int, int): on the kingdom overview it sets the
+// row's page from the button id and tail-calls game::SetupNewOverviewType.
 MAC_ADDRESS(0x13ac30, 0x74)
-void TOverviewWindow::setHeroArtifactPage(int row, int, int pageId)
+void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 {
     if (giOverviewType == 0) {
         if (pageId == OVERVIEW_HERO_ARTIFACT_PAGE_1_ID)
@@ -2704,44 +2707,44 @@ int TOverviewWindow::WindowHandler(message& msg)
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
-                setHeroArtifactPage(0, OVERVIEW_ROW_FIRST_ID,
+                artifact_mode_click(0, OVERVIEW_ROW_FIRST_ID,
                     OVERVIEW_HERO_ARTIFACT_PAGE_1_ID);
                 break;
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
-                setHeroArtifactPage(1, OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE,
+                artifact_mode_click(1, OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE,
                     OVERVIEW_HERO_ARTIFACT_PAGE_1_ID);
                 break;
             case OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
-                setHeroArtifactPage(2, OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE,
+                artifact_mode_click(2, OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE,
                     OVERVIEW_HERO_ARTIFACT_PAGE_1_ID);
                 break;
             case OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
-                setHeroArtifactPage(3, OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE,
+                artifact_mode_click(3, OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE,
                     OVERVIEW_HERO_ARTIFACT_PAGE_1_ID);
                 break;
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
-                setHeroArtifactPage(0, OVERVIEW_ROW_FIRST_ID,
+                artifact_mode_click(0, OVERVIEW_ROW_FIRST_ID,
                     OVERVIEW_HERO_ARTIFACT_PAGE_2_ID);
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
-                setHeroArtifactPage(1, OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE,
+                artifact_mode_click(1, OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE,
                     OVERVIEW_HERO_ARTIFACT_PAGE_2_ID);
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
-                setHeroArtifactPage(2, OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE,
+                artifact_mode_click(2, OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE,
                     OVERVIEW_HERO_ARTIFACT_PAGE_2_ID);
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
-                setHeroArtifactPage(3, OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE,
+                artifact_mode_click(3, OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE,
                     OVERVIEW_HERO_ARTIFACT_PAGE_2_ID);
                 break;
 
