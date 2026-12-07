@@ -120,17 +120,17 @@ int _export WINAPI rainbowpalette(imgdes* srcimg)
     PALETTEENTRY system[victorSystemColors];
     RGBQUAD* entry = srcimg->palette;
     HGDIOBJ stock = GetStockObject(DEFAULT_PALETTE);
-    PALETTEENTRY* color;
+    int i;
     int red;
     int grey;
     int count;
     if (srcimg->bmh->biBitCount != victorIndexedColor || !srcimg->palette)
         return 0;
     GetPaletteEntries((HPALETTE)stock, 0, victorSystemColors, system);
-    for (color = system; color < system + victorStaticColors; ++color) {
-        entry->rgbRed = color->peRed;
-        entry->rgbGreen = color->peGreen;
-        entry->rgbBlue = color->peBlue;
+    for (i = 0; i < victorStaticColors; ++i) {
+        entry->rgbRed = system[i].peRed;
+        entry->rgbGreen = system[i].peGreen;
+        entry->rgbBlue = system[i].peBlue;
         ++entry;
     }
     for (red = 255; red >= 0; red -= 51) {
@@ -153,10 +153,10 @@ int _export WINAPI rainbowpalette(imgdes* srcimg)
         ++entry;
         grey += 12;
     }
-    for (color = system + victorStaticColors; color < system + victorSystemColors; ++color) {
-        entry->rgbRed = color->peRed;
-        entry->rgbGreen = color->peGreen;
-        entry->rgbBlue = color->peBlue;
+    for (i = victorStaticColors; i < victorSystemColors; ++i) {
+        entry->rgbRed = system[i].peRed;
+        entry->rgbGreen = system[i].peGreen;
+        entry->rgbBlue = system[i].peBlue;
         ++entry;
     }
     srcimg->colors = 256;
