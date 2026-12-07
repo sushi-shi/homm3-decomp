@@ -895,6 +895,10 @@ fold-mates count, so only differences count), and the linked figure:
   `TScenario`; the tree's `TScenario::getPlayer` accessor, which blocked it,
   is gone, its callers exact without it): `Campaign` 28 -> 23 names out,
   code-order 89 -> 88 (after the Victor commits), no function's bytes change.
+  `Army.cpp` is compiled as `CampaignEditor\Army.cpp` beside the campaign
+  editor's own `RawStream.h` (header-paths.tsv,
+  [emission order](../vc6/emission-order.md)): `Army` 1 -> 0, code-order
+  88 -> 82, no other object's bytes change.
 
 ### Library load order and the last Rich object (2026-12-07, round 2)
 

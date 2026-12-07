@@ -9,7 +9,15 @@
 #include "va.h"
 #include "gameversion.h"
 #include "Editor/Army.h"
-#include "Editor/RawStream.h"
+// The stream header beside the source: each editor compiled its own copy of
+// this file in its own directory, next to its own RawStream.h
+// (config/retail/h3ccmped/header-paths.tsv). The campaign editor's bulk
+// read and write are member templates, so its Army.obj has the stream
+// failures' copy constructors behind the closing batch's last instances
+// (h3ccmped 0x401910, 0x401bb0, 0x401d20); the map editor's ordinary members
+// throw where the class is read, and its copy constructors stand behind
+// operator>><short> and operator<< <short> (h3maped 0x402428, 0x402524).
+#include "RawStream.h"
 
 // The map editor's calls reach other classes' identical stores (/OPT:ICF).
 VA_AT(h3ccmped, 0x00401000, 0x9)

@@ -1,0 +1,12 @@
+# Headers retail kept beside the sources of a project directory, which a
+# source compiled there reads by its plain name: a quoted #include searches
+# the including source's own directory first. homm3.build.configure gives
+# every unit presented in that directory (source-paths.tsv, compile-paths.tsv)
+# `--beside` for each row, and homm3.core.cc_wrap stages the header at its
+# spelling next to the staged source (homm3.core.retail_source.headers_beside).
+#
+# spelling: the drive-absolute path of the header in retail's project.
+# header: the tree header standing there.
+# basis: why retail had that header there.
+spelling	header	basis
+C:\Dev\Heroes 3 Exp 2\CampaignEditor\RawStream.h	include/CampaignEditor/RawStream.h	inferred: the campaign editor's own copy of the map editor's stream header (its member template bulk read and write), read by the campaign editor's copy of Army.cpp: Army.obj has TReadFailure's, TRuntimeError's and TWriteFailure's copy constructors behind the closing batch's last instances (h3ccmped 0x401910, 0x401bb0, 0x401d20), which only member templates give; the map editor's Army.obj has them behind operator>><short> and operator<< <short> (h3maped 0x402428, 0x402524), its own header's ordinary members

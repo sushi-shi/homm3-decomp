@@ -33,3 +33,4 @@ CampaignMapWnd	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignMapWnd.cpp		inferred
 CampaignView	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignView.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
 MainFrame	C:\Dev\Heroes 3 Exp 2\CampaignEditor\MainFrame.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
 StdAfx	C:\Dev\Heroes 3 Exp 2\CampaignEditor\StdAfx.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); StdAfx.cpp is the AppWizard stub that creates the precompiled header (/Yc)
+Army	C:\Dev\Heroes 3 Exp 2\CampaignEditor\Army.cpp		inferred: retail compiled the campaign editor's copies of the shared editor sources in its own directory (source-paths.tsv: CampaignEditor\TownTypeTraits.cpp); the file name is the tree's

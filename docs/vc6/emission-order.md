@@ -503,14 +503,21 @@ What retail shows with these rules:
   templates they close that batch too. So the two editors' stream headers
   differ here and each editor's `Army.cpp` read its own (retail compiled the
   campaign editor's copies of the shared sources in `CampaignEditor\`).
-  The tree compiles one `Army.cpp` against the map editor's header for both
-  images. With the campaign editor's directory ahead of `include/Editor` on
-  its INCLUDE and a plain `#include "RawStream.h"` the campaign editor's
-  object has retail's order (0 names out, 6/6 exact) and the map editor's is
-  unchanged, but the added directory alone moves RTTI groups in other
-  objects of the image (section lines at another place: `MainFrame` 40,
-  `CampaignEditor` 80, `Campaign` 24; their code order unchanged), so it is
-  not applied.
+  The tree compiles one `Army.cpp` for both images. An added INCLUDE
+  directory (the campaign editor's ahead of `include/Editor`) gives the
+  campaign editor's object retail's order, but every include then probes one
+  more directory and RTTI groups move in other objects (`MainFrame` 40,
+  `CampaignEditor` 80, `Campaign` 24 section lines). Applied instead (lane
+  OO), as retail had it: the campaign editor compiles `Army.cpp` as
+  `CampaignEditor\Army.cpp` (compile-paths.tsv) with its `RawStream.h`
+  staged beside it (`config/retail/h3ccmped/header-paths.tsv`, cc_wrap
+  `--beside`), and `Army.cpp` reads the plain `"RawStream.h"`, which a
+  quoted include finds in the source's own directory first; the map
+  editor's `Editor\Army.cpp` has no header beside it and reads its own
+  through INCLUDE. `Army` 1 -> 0 names out (6/6 exact), the map editor's
+  object unchanged; `MainFrame`, `CampaignEditor`, `Campaign` and the other
+  objects compiled in `CampaignEditor\` are byte-identical with and
+  without the staged header (nothing else names it plainly).
 - `Campaign`: `TRawIStream::read` (0x40d6c0) and `std::copy<char*>`
   (0x40d700) stand behind `TRefCountingPtr`'s out-of-class members for
   `TCampaign` and `TScenario` (0x40d420..0x40d620) and ahead of the cloners'
