@@ -174,6 +174,23 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // m_name's operator>>; retail's call needs (B - 149) / r < 41, i.e. a
 // budget below 2650 there (root cost about 93 lower) or at least 66
 // remaining root sites (five more after it), as the replay above finds.
+// Measured 2026-12-07 (lane CC1, inline replay windows from the traced
+// root): free sites before the town-type readBitset never move a decision;
+// with no insertion the root must be 1395..1414, with k free sites after the
+// last destructor 1418..1439 (k = 1), 1438..1460 (2), 1459..1480 (3). Every
+// `readValue<signed char>(stream) != 0` through an inline readBool (each site
+// byte-identical, 3 tuples cheaper) gives a root of 1448 (91.21%). With that,
+// an int heroID, the twin's per-pass first-identity pointer and three empty
+// inline calls at the end (diagnostic only) the body reaches 99.45%: every
+// call, block and the 0x4cc frame agree; left are the main-town else arm's
+// &m_mainTownLoc (EAX for retail's EDX), the version-13 reads one scratch
+// step ahead, and `cmp eax, 0xff` for retail's `cmp al, -1`. Under that
+// diagnostic the rotation does not move with the else arm's order, the
+// location read first, hasMainTown/generateHero/randomHero locals, readBool
+// at any single site, or the heroID spellings (field cast 98.03, byte local
+// 98.28); compile-m gives one assembly over all declaration offsets.
+// Ternary defaults (-14 tuples) and the location after the if (-13) contradict
+// retail's per-branch stores and calls.
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
