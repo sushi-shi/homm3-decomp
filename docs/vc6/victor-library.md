@@ -1396,6 +1396,51 @@ reconstructions, now have a byte target: matching them makes the
 `odmatch.py`, which searches each compiled function's masked bytes in
 0x732000..0x743000).
 
+### Matching the archive's bodies (lane OL, 2026-12-07)
+
+`OD_ADDRESS(addr, size)` claims a function's body in the /Od game and
+`homm3 --image h3ccmped odbuild claims [UNIT] [--keys] [--disasm NAME]`
+compares it with the unit's object (relocated fields masked); `--keys`
+also compares each section's `/OPT:ICF` key, the nop-padded size (VC5 pads
+an optimized COMDAT to 16 bytes; the int3-padded assembly kernels are not
+padded) and the relocation count. First results: 73 claims, 67 exact, 71
+with retail's key.
+
+- `victor_palconv`: `wintovicpal` compares the entry count with the
+  capacity (`count > capacity`): both functions exact.
+- `twoimage`: the palette helper is expanded into `twoimagefcts_` (the
+  archive calls `allocDIB`, `copyimgdes`, `setimagearea` and
+  `convertpaltorgb` from the driver itself), defined ahead of it; size and
+  key retail's, bytes 17% (register and slot choices). A failed palette
+  conversion returns without freeing the rows (retail bug).
+- `victor_mediancut`: the histogram and Shell-sort kernels are hand
+  assembly, out of line and int3-padded (0x742660, 0x7426b0) like the PCX
+  kernels; the histogram kernel is exact, the sort's frame slots differ.
+  `SelectPalette_` is 0x44a in the archive against our 0x480.
+
+The lock cleanups do not close their members: the TIFF member runs on
+past its cleanup (0x73d030) to 0x73e2b0, where `loadtga` starts with our
+key (0x4f0, 34 relocations), and the colour-matching member's helpers
+stand behind its cleanup (0x734a80). VC5 emits a member's functions in
+source order, so the archive's order is each original source's order:
+`viccore`, for example, has the small descriptor functions (`allocDIB`,
+`copyimgdes`, `imageareatorect`, `recttoimagearea`, `setimagearea`,
+`setupimgdes`) directly behind the allocation worker and `zeroimgdes`
+ahead of the palette upload. A key-by-key alignment of our 185 compiled
+Victor functions, in load and section order, with the archive's 203 pairs
+77 with equal keys; the rest is the remaining work: the source order of
+`viccore`, `savepcx` (the writer's helpers), `colproc` (three archive
+functions where we have eight), `prtimage`, `savejpg` (26 against 33),
+`savetif` and `savetga` (the TIFF member's tail), `victor_colorreduce` (7
+against 5), `rgbtopal` (6 against 4), `resize` (6 against 5) and `copy`.
+
+h3ccmped, full build with these: MAX 1610/1610; `padding` 20 -> 4 (one
+two-byte `.data` gap is left), `AddressOfEntryPoint` and every other header
+field retail's but the Rich block (the 10/8168 object), `code-order` 69. The
+LIBCMT fold survivors (`_strncnt`, the unwind filter) now come out as
+retail's; with the array still partly wrong that is not yet stable, and
+the remaining Victor keys are what decides it.
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions
