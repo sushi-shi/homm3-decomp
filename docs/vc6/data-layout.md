@@ -244,6 +244,40 @@ What each of the three size-moving objects needs (lane OD, 2026-12-07):
   ahead of `g_combinationArtifactTable` (635). The function's scopes ahead
   of the static (or the statics' names) differ from the tree's.
 
+The counter as one solve over the campaign editor (lane OD, 2026-12-07).
+Each walk-ordered (non-precompiled) object's guards were shifted together
+by d and kept where every placed symbol of the object stays in walk order
+(`build/` scratch `guards2.py`); the headers each object reads are ninja's
+dependency lists (`ninja -t deps`; the `--beside` RawStream.h staged for
+CampaignEditorText is no include of it). Allowed shifts: CampaignEditorText
+{-8, -2, +4}; GameResource {-2, +1} and Player {-3, -1, +1, +2, +3} under
+`CampaignEditor\`, SkillMasteryTraits {+1}; TownTypeTraits's first guard
+{0, -2, -8}; campaignmap, campaignmovie, campaignmusic, creaturetype and
+spelldefs their present 0 among many. A per-header delta (every reader of a
+header shifts by it) has no one-header solution. Every two-header solution
+gives +1 to `Editor/stdafx.h` (the one header GameResource, Player and
+SkillMasteryTraits read and no other walk object does) and moves
+CampaignEditorText alone by -8, -2 or +4 (its own header, its common.h or
+its source ahead of `SText::initialize`); the alternatives move
+`exceptions.h` by -2 or -8 with stdafx.h by +3 or +9, or `ownership.h` by
++4 with stdafx.h by +1. No evidence names any of them yet: no MFC header
+adds 1, and CampaignEditorText's retail `.bss` holds exactly the tree's
+static members (its four gaps are the alignment of the 8-byte buffers), so
+no extra or missing group member is visible. TownTypeTraits's second guard
+needs one number more than its first, between its two functions, which no
+header delta gives. This is the campaign editor alone; the map editor's
+non-precompiled readers of the same headers and the game's readers of the
+shared ones are further constraints not yet in the solve.
+
+artifact's statics, by scope number (the running count in their
+decorated names): retail's walk needs `artifactStrings` (now scope 8, key
+386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
+give, and `artifactSlotStrings` (now 39, key 902) between the guard and
+`g_combinationArtifactTable` (635): scopes 4, 11, 12, 19, 25, 37, 49, 61.
+The game's retail order (`artifactStrings`, then `artifactSlotStrings`, both
+behind the namespace) wants the opposite of the second for the same source,
+so the game's object is not this walk of these names either.
+
 #### What takes a counter number, and the guards as one cause (lane OB, 2026-12-07)
 
 Measured by compiling probes into an h3ccmped unit and reading the number
