@@ -271,7 +271,7 @@ static void __cdecl victorSortColors(unsigned short* colors, unsigned int count,
 {
     int shift;
     short key;
-    unsigned short item;
+    unsigned short entry;
     unsigned int gap;
     __asm {
         mov eax, axis
@@ -315,7 +315,7 @@ static void __cdecl victorSortColors(unsigned short* colors, unsigned int count,
         shl esi, 1
         xor eax, eax
         mov ax, [ebx+esi]
-        mov item, ax
+        mov entry, ax
         shr eax, cl
         and eax, 0x1f
         mov key, ax
@@ -344,7 +344,7 @@ static void __cdecl victorSortColors(unsigned short* colors, unsigned int count,
         mov esi, edx
         add esi, gap
         shl esi, 1
-        mov ax, item
+        mov ax, entry
         mov [ebx+esi], ax
         inc edi
         jmp nextItem
