@@ -1557,6 +1557,54 @@ builds: MAX 1610/1610 throughout; after the TIFF work `code-order` 60
 `section-sizes` 0, `code-order` 69, `padding` 17 (the fold survivors
 still churn while the remaining keys converge).
 
+### Matching the archive's bodies, round 4 (lane OK, 2026-12-07)
+
+- **The archive's key undercounted every SEH function.** A `__try`
+  frame's `fs:[0]` operands are DIR32 relocations to `__except_list` in
+  the object, but the image has no base relocation for them; `odbuild
+  claims --keys` now counts them (four per frame here). That alone gave
+  the JPEG decoder and encoder, the TIFF strip reader and others their
+  retail relocation counts.
+- **The name walk also lays out an optimized SEH frame.** In a function
+  with `__try`, every local assigned inside the guarded body is stored at
+  each assignment, so each takes a slot; the slots follow the same
+  16-bucket walk as the assembly kernels when the locals share one scope
+  (C style, all at the top). An expanded helper's locals follow, in the
+  order the helpers are expanded. The JPEG decoder, encoder and header
+  reader were set up this way (hash-picked names; `reOpenBuff`, the
+  Windows parameter name, puts the header reader's `OFSTRUCT` nearest EBP
+  as in the archive, which moves every scalar to a 32-bit displacement).
+  Statements computed before the `__try` (the archive's bytes-per-pixel)
+  are not stored.
+- **An expanded helper's parameter is stored in a guarded body when its
+  argument is an expression**, not when it is a plain variable. The
+  archive's header reader stores the marker pointer for each marker case
+  (seven more slots); no spelling tried reproduces it, so it stays 0x30
+  bytes short with the right relocations.
+- **Strength reduction picks its base from the declarations in scope.**
+  The JPEG header writer's component loops take the archive's base
+  register only with three more (unreferenced) locals declared; not
+  adopted.
+- Shapes found in the archive (a later Victor than repfiles98): the
+  colour tables scale by the full-precision constants (22970, 29032,
+  5638, 11700) and halve; the frame check, the header writer, the
+  component setup and the SOF/SOS readers index the component table
+  rather than walking a pointer; the SOF/SOS readers number components
+  from the frame's first identifier; the quantization and Huffman noting
+  index the tables; the memory-file callbacks return through one result
+  (the close clears the whole entry); the TGA footer is written from its
+  26-byte record (game 0x68d738); the BMP colour table is converted
+  through the `RGBQUAD` fields; the G4 row reader is external (0x73c6f0).
+
+Claims 187, 130 exact, 175 with retail's key (from 120/154). Open keys:
+the print worker, `resize` (its zero-size return is laid out at the end,
+the archive's in line), `loadbmp`, the RLE8 packer (register choice:
+the archive spills the run, ours the source), the JPEG header reader,
+`savetifpage`, the strip writer, `loadtifpage`, the strip reader and G4
+row reader (FillBits expanded once in the archive), the IFD reader. Full
+h3ccmped build: MAX 1610/1610, `code-order` 63, `padding` 22,
+`section-sizes` 16.
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions
