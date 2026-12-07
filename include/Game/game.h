@@ -1419,8 +1419,8 @@ public:
     void record_teleport(hero* current_hero, type_point destination);  // 0x49cf50
     void ShowLuckInfo(hero* thisHero, int iMBType);
     void ShowMoraleInfo(hero* thisHero, int iMBType);
-    void record_hide_hero(hero* who, char newOwner,
-                          unsigned char townGarrison);
+    // HD Android: game::record_hide_hero(hero*, char, bool).
+    void record_hide_hero(hero* who, char newOwner, bool townGarrison);
 
     VA(0x005296d0, 0x37)  // hd-crossbuild + anchor-callee x3
     DC_ADDRESS(0x01febc, 0x40)

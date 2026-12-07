@@ -1064,7 +1064,7 @@ bool playerData::add_garrison_hero(town* our_town)
     if (!our_hero->heroArmy.Merge(&our_town->get_army()))
         return false;
 
-    gpGame->record_hide_hero(our_hero, our_hero->playerOwner, 0);
+    gpGame->record_hide_hero(our_hero, our_hero->playerOwner, false);
 
     if (gbRemoteOn) {
         CMCHideHero hideHero(our_hero->id);

@@ -749,7 +749,7 @@ void town::SwapHeroes()
     std::swap(currentTown->garrisonHero, currentTown->occupyingHero);
 
     int rosterIndex = gpCurPlayer->FindHero(visitingHero->id);
-    gpGame->record_hide_hero(visitingHero, visitingHero->playerOwner, 0);
+    gpGame->record_hide_hero(visitingHero, visitingHero->playerOwner, false);
     visitingHero->restore_cell();
 
     {

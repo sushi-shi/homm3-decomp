@@ -1750,13 +1750,13 @@ MAC_ADDRESS(0x0f5d3c, 0x554)
 DC_LOC(1732, 95)
 void hero::Deallocate(bool bGameLoaded, bool remote_move)
 {
-    unsigned char freedTownVisitor = 0;
+    bool freedTownVisitor = false;
     int townId = gpGame->GetTownId(mapX, mapY, mapZ);
     if (townId >= 0) {
         town* visited = gpGame->GetTown(townId);
         if (visited->garrisonHero == id) {
             visited->garrisonHero = -1;
-            freedTownVisitor = 1;
+            freedTownVisitor = true;
         }
     }
 

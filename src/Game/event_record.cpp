@@ -749,7 +749,7 @@ MAC_COMPGEN_ADDRESS(0x0c0f04, 0x60, IMPLICIT_DTOR, type_record_hide_hero)
 
 MAC_ADDRESS(0x0c09ec, 0x70)
 inline type_record_hide_hero::type_record_hide_hero(hero* who, char newOwner,
-                                                    unsigned char townGarrison)
+                                                    bool townGarrison)
 {
     // DC preserves this helper boundary; the two retail inline expansions
     // prove the snapshot is written before the requested replacement owner.
@@ -856,7 +856,7 @@ DC_LOC(725, 6)
 inline type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
                                                     type_point _location,
                                                     bool _is_boat)
-    : type_record_hide_hero(_hero, _owner, 0)
+    : type_record_hide_hero(_hero, _owner, false)
 {
     m_previousBoat = (_hero->flags >> 18) & 1;
     m_onBoat = _is_boat;
@@ -1237,8 +1237,7 @@ VA(0x0049c720, 0x1DD)
 DC_ADDRESS(0x08e148, 0x44)
 MAC_ADDRESS(0x0c1e98, 0xdc)
 DC_LOC(1079, 3)
-void game::record_hide_hero(hero* who, char newOwner,
-                            unsigned char townGarrison)
+void game::record_hide_hero(hero* who, char newOwner, bool townGarrison)
 {
     recorded_events.push_back(new type_record_hide_hero(who, newOwner,
                                                      townGarrison));

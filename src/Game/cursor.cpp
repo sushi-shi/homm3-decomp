@@ -495,7 +495,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             curr->flags &= ~hero::HERO_FLAG_IN_BOAT;
         }
 
-        gpGame->record_hide_hero(curr, curr->playerOwner, 0);
+        gpGame->record_hide_hero(curr, curr->playerOwner, false);
         gpGame->record_show_boat(oldBoat, curr->get_location());
         gpGame->record_show_hero(curr, curr->playerOwner, trigger_point, false);
 
@@ -526,7 +526,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                                    iOrigX, iOrigY, standEnd,
                                    bFoughtBattle);
             else {
-                gpGame->record_hide_hero(curr, curr->playerOwner, 0);
+                gpGame->record_hide_hero(curr, curr->playerOwner, false);
                 // Mac 0x8fc38..0x8fc58 indexes the boat after recording the
                 // hero; DC records no boat local here.
                 gpGame->record_hide_boat(gpGame->GetBoat(destCell->extraInfo),

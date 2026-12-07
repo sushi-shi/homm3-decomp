@@ -243,8 +243,8 @@ public:
     virtual void replay(bool draw) OVERRIDE;
     virtual void undo() OVERRIDE;
 
-    type_record_hide_hero(hero* who, char newOwner,
-                          unsigned char townGarrison);
+    // HD Android: type_record_hide_hero(hero*, char, bool).
+    type_record_hide_hero(hero* who, char newOwner, bool townGarrison);
 
     DC_ADDRESS(0x08f090, 0x3c)
     DC_LOC(238, 1)
