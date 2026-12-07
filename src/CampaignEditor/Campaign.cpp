@@ -1249,6 +1249,23 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // copied onto the building path drops pBonusOptions to 81 (96.38). The
 // duplicated setPlayer arm (98.91) needs two more coloring decisions, the
 // starting-hero branch's among them (`states --knob color`: 99.48).
+// Round 4: accessor shapes. Same 87/87: getPlayer through pointer
+// arithmetic, getBGenerateHeroAtMainTown as `!= 0`, setPlayer by const int&,
+// getMainTownType as `-1 : type` negated, if/return, if/else into a local or
+// a local initialized from the ternary. Code changes: isHumanPlayable as
+// if/return 90.56 or a ternary 94.45, getHero or getPlayer returning const
+// int& (85/85, 86/87). Only a getMainTownType that sets -1 first and
+// overwrites it (`int townType = -1; if (m_bHasMainTown) townType = ...;`)
+// colors pBonusOptions first (93: the old town type is defined in the
+// bonus-branch entry and its -1 arm block goes away), but then C2 sets -1
+// ahead of the has-town test (`or edx, -1`) where retail branches to it:
+// 97.49, and 98.14 with the new town type written as a ternary; reading the
+// type first and writing -1 over it is the same (94, 97.67). Constants:
+// the branch's shared ones are -1 (entry, both -1 arms, the town test),
+// the has-town mask (entry, new town test), the playable masks (function
+// wide), the shared source RTTI (town test), the building RTTI (its
+// preheader) and the hero loop's RTTI, -3 and -2 (its preheader); none
+// is missing from a block retail's code would show it in.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
