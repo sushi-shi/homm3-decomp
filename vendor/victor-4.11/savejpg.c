@@ -2068,48 +2068,136 @@ nextCoefficient:
 OD_ADDRESS(0x00739f40, 0x15b)
 static void victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* component)
 {
-    int value;
-    int size;
-    unsigned int i;
-    memset(coefficients, 0, 64 * sizeof(short));
-    size = victorJpegDecodeHuffman(component->m_dc);
-    if (size) {
-        if ((unsigned int)g_victorJpegBitCount >= (unsigned int)size) {
-            value = (g_victorJpegBitBuffer >> (g_victorJpegBitCount - size)) & ((1 << size) - 1);
-            g_victorJpegBitCount -= size;
-        } else {
-            value = victorJpegGetBits(size);
-        }
-        if (value < 1 << (size - 1))
-            value += (-1 << size) + 1;
-        size = value;
+    int raw;
+    int nbits;
+    int zeros;
+    unsigned int k;
+    __asm {
+        cld
+        mov edi, coefficients
+        xor eax, eax
+        mov ecx, 0x20
+        rep stosd
+        mov eax, component
+        mov ecx, dword ptr [eax + 0x10]
+        push ecx
+        call victorJpegDecodeHuffman
+        add esp, 4
+        mov nbits, eax
+        mov esi, nbits
+        or esi, esi
+        je dcDone
+        mov ecx, g_victorJpegBitCount
+        cmp ecx, esi
+        jb dcRefill
+        mov eax, g_victorJpegBitBuffer
+        sub ecx, esi
+        shr eax, cl
+        mov edx, 1
+        mov ecx, esi
+        shl edx, cl
+        dec edx
+        and eax, edx
+        mov raw, eax
+        sub g_victorJpegBitCount, esi
+        jmp dcExtend
+    dcRefill:
+        mov edx, nbits
+        push edx
+        call victorJpegGetBits
+        add esp, 4
+        mov raw, eax
+    dcExtend:
+        mov eax, raw
+        mov edx, 1
+        mov ecx, esi
+        dec ecx
+        shl edx, cl
+        cmp eax, edx
+        jge dcPositive
+        mov edx, 0xffffffff
+        mov ecx, esi
+        shl edx, cl
+        inc edx
+        add eax, edx
+    dcPositive:
+        mov esi, eax
+    dcDone:
+        mov ebx, component
+        add si, word ptr [ebx + 0x1c]
+        mov word ptr [ebx + 0x1c], si
+        mov ebx, coefficients
+        mov word ptr [ebx], si
+        mov k, 1
+    nextCoefficient:
+        cmp k, 0x40
+        jae finished
+        mov eax, component
+        mov ecx, dword ptr [eax + 0x18]
+        push ecx
+        call victorJpegDecodeHuffman
+        add esp, 4
+        mov raw, eax
+        mov eax, raw
+        mov ebx, eax
+        shr ebx, 4
+        mov zeros, ebx
+        mov esi, eax
+        and esi, 0xf
+        or esi, esi
+        je zeroRun
+        add k, ebx
+        cmp k, 0x40
+        jae finished
+        mov ecx, g_victorJpegBitCount
+        cmp ecx, esi
+        jb acRefill
+        mov eax, g_victorJpegBitBuffer
+        sub ecx, esi
+        shr eax, cl
+        mov edx, 1
+        mov ecx, esi
+        shl edx, cl
+        dec edx
+        and eax, edx
+        mov raw, eax
+        sub g_victorJpegBitCount, esi
+        jmp acExtend
+    acRefill:
+        mov nbits, esi
+        mov edx, nbits
+        push edx
+        call victorJpegGetBits
+        add esp, 4
+        mov raw, eax
+    acExtend:
+        mov eax, raw
+        mov edx, 1
+        mov ecx, esi
+        dec ecx
+        shl edx, cl
+        cmp eax, edx
+        jge acStore
+        mov edx, 0xffffffff
+        mov ecx, esi
+        shl edx, cl
+        inc edx
+        add eax, edx
+    acStore:
+        mov esi, k
+        shl esi, 1
+        mov ebx, coefficients
+        mov word ptr [ebx + esi], ax
+        inc k
+        jmp nextCoefficient
+    zeroRun:
+        cmp zeros, 0xf
+        jne finished
+        add k, 0x10
+        jmp nextCoefficient
     }
-    component->m_predictor = (short)(component->m_predictor + size);
-    coefficients[0] = component->m_predictor;
-    for (i = 1; i < 64;) {
-        int symbol = victorJpegDecodeHuffman(component->m_ac);
-        unsigned int run = symbol >> 4;
-        size = symbol & 0xf;
-        if (size) {
-            i += run;
-            if (i >= 64)
-                break;
-            if ((unsigned int)g_victorJpegBitCount >= (unsigned int)size) {
-                value = (g_victorJpegBitBuffer >> (g_victorJpegBitCount - size)) & ((1 << size) - 1);
-                g_victorJpegBitCount -= size;
-            } else {
-                value = victorJpegGetBits(size);
-            }
-            if (value < 1 << (size - 1))
-                value += (-1 << size) + 1;
-            coefficients[i] = (short)value;
-            ++i;
-        } else {
-            if (run != 15)
-                break;
-            i += 16;
-        }
-    }
+finished:
+    ;
 }
 
 // repfiles98 0x40f084: decodes one Huffman symbol bit by bit; a code
