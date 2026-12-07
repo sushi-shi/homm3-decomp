@@ -63,44 +63,50 @@ static HINSTANCE g_victorInstance;
 // enables DIB sections on Windows 95 and on NT 3.50 or later, looking both
 // GDI entry points up by name; the last detach frees GDI32 and runs the
 // module cleanups.
+// The attach arm stands ahead of the detach arm. An object lists a
+// function's new externals in reverse order of their first relocation, and
+// retail's import slots have one dropped KERNEL32 import loaded ahead of
+// GetProcAddress, LoadLibraryA and GetVersion at the head of the pass-2 run
+// (`homm3 verify import-slots`, docs/reference/link-layout.md): FreeLibrary
+// is this member's only other one, so its call lies behind the three. With
+// the detach test first the object listed it last, and no placement of
+// retail's four missing imports reproduced retail's table.
 BOOL WINAPI victorLibMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 {
-    if (reason == DLL_PROCESS_DETACH) {
+    if (reason == DLL_PROCESS_ATTACH) {
+        if (g_victorAttachCount++ == 0) {
+            DWORD version = GetVersion();
+            g_victorWindowsVersion = (version & 0xff) * 100 + ((version >> 8) & 0xff);
+            if (version < 0x80000000) {
+                g_victorPlatform = 2;
+            } else {
+                g_victorPlatform = 0;
+                if (g_victorWindowsVersion >= 395)
+                    g_victorPlatform = 1;
+            }
+            g_victorDibMode = 0;
+            if (g_victorPlatform == 1
+                || (g_victorPlatform == 2 && g_victorWindowsVersion >= 350)) {
+                g_victorGdi = LoadLibraryA("GDI32.DLL");
+                if (g_victorGdi) {
+                    g_victorCreateDibSection = (VictorCreateDibSection)
+                        GetProcAddress(g_victorGdi, "CreateDIBSection");
+                    if (g_victorCreateDibSection) {
+                        g_victorSetDibColorTable = (VictorSetDibColorTable)
+                            GetProcAddress(g_victorGdi, "SetDIBColorTable");
+                        if (g_victorSetDibColorTable)
+                            g_victorDibMode = 1;
+                    }
+                }
+            }
+            g_victorInstance = instance;
+        }
+    } else if (reason == DLL_PROCESS_DETACH) {
         if (--g_victorAttachCount == 0) {
             if (g_victorGdi)
                 FreeLibrary(g_victorGdi);
             victorRunModuleCleanups();
         }
-        return TRUE;
-    }
-    if (reason != DLL_PROCESS_ATTACH)
-        return TRUE;
-    if (g_victorAttachCount++ == 0) {
-        DWORD version = GetVersion();
-        g_victorWindowsVersion = (version & 0xff) * 100 + ((version >> 8) & 0xff);
-        if (version < 0x80000000) {
-            g_victorPlatform = 2;
-        } else {
-            g_victorPlatform = 0;
-            if (g_victorWindowsVersion >= 395)
-                g_victorPlatform = 1;
-        }
-        g_victorDibMode = 0;
-        if (g_victorPlatform == 1
-            || (g_victorPlatform == 2 && g_victorWindowsVersion >= 350)) {
-            g_victorGdi = LoadLibraryA("GDI32.DLL");
-            if (g_victorGdi) {
-                g_victorCreateDibSection = (VictorCreateDibSection)
-                    GetProcAddress(g_victorGdi, "CreateDIBSection");
-                if (g_victorCreateDibSection) {
-                    g_victorSetDibColorTable = (VictorSetDibColorTable)
-                        GetProcAddress(g_victorGdi, "SetDIBColorTable");
-                    if (g_victorSetDibColorTable)
-                        g_victorDibMode = 1;
-                }
-            }
-        }
-        g_victorInstance = instance;
     }
     return TRUE;
 }
