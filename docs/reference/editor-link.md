@@ -499,6 +499,115 @@ retail's addresses, object by object).
   a `_TImpl` constructor; `Hero`'s `TSecondarySkills::write`, `Monster`'s
   and `Town`'s `write`).
 
+### Can the headers' contents be solved from retail? (2026-12-07, lane OP)
+
+The question: what the original `stdafx.h` files (and the headers every
+source read behind them) held, and in what order, solved as one
+constraint over all `/Yu` objects (121 map editor, 17 campaign editor).
+**Not as a solve: the evidence each object carries does not depend on most
+of the unknowns.** What it does decide is below; the trees' `stdafx.h`
+(AppWizard's MFC block) and `common.h` files stay as they are.
+
+Why the solve has no data:
+
+- **Guard numbers of `/Yu` objects are unobservable.** A guard is an
+  internal symbol, stripped from retail; its number enters no code byte;
+  and under `/Yu` `.bss` comes in insertion order, which the name does not
+  affect. 0 of the 138 `/Yu` objects yields a `$S` number. (The `$S`
+  numbers in `placements.tsv` are the candidate's names given to retail's
+  addresses.) The boundary moves the count, though: with `common.h` and
+  `terrain.h` moved into the map editor's `stdafx.h`, `MapEditor`'s three
+  guards go from `$S322/318/311` to `$S330/326/319` with the same text read
+  overall.
+- **Guards of the objects compiled without the header see only the total.**
+  For a source that reads `stdafx.h` textually, the count does not depend
+  on where the boundary is, only on the headers read, and lane OB
+  ([data layout](../vc6/data-layout.md), "What takes a counter number")
+  measured every share: `Editor/stdafx.h` 198 (without `<afxdtctl.h>` 196,
+  without `<afxcmn.h>` 170, `<afxwin.h>` alone 115; this lane's probes:
+  `<afxwin.h>` and `<afxext.h>` 163, `<afxdisp.h>` 5 only without
+  `<afxdtctl.h>`, which includes it), `common.h` 14, `VC_EXTRALEAN`, `<afxtempl.h>`, `<afxpriv.h>`
+  and `resource.h` 0. A guard's walk interval admits 15 to 40 % of the
+  numbers around it, and the units that fit at all need +1 or -5
+  (GameResource, Player, SkillMasteryTraits) while TownTypeTraits's two
+  guards and CampaignEditorText against campaignmovie need different shifts
+  inside one source. No MFC variant gives any of them (-2, -7, -28, -35,
+  ...), and the map editor's non-precompiled readers with a guard
+  (`GameMap` -1/+2, `Tile` -2/+5, `PannerCtrl` -12/+32 at the nearest fits;
+  `MapEditorText` none within 80) share no shift within 80 at all. So the
+  guards say nothing about the header set beyond OB's open +1.
+- **`.bss` separates only headers that define data.** Measured (map editor,
+  `MapEditor` and `Options`, then reverted): with `terrain.h` at the end of
+  `stdafx.h` the ten masks and their ten initializers leave every `/Yu`
+  object and are compiled once into `StdAfx.obj` (720 to 19,180 bytes,
+  `.CRT$XCU` included). Retail has its own masks in 92 of the map editor's
+  121 `/Yu` objects, none in the other 29 (the toolkits, the timed-event
+  and artifact dialogs, the traits units), and nothing in `StdAfx.obj`'s
+  slot behind `SpellsDlg` (behind `spelldefs` in the campaign editor). So
+  neither precompiled header nor any header common to all sources held
+  `terrain.h`, `<iostream>` (its `_Ios_init`) or another header defining an
+  object. A header of declarations, inline bodies and templates leaves no
+  such trace: MFC with `Editor/common.h` precompiled gives `StdAfx.obj` one
+  external symbol, the template initializer of
+  `std::ctype<unsigned short>::id`, which the library's other users define
+  as well.
+- **What remains observable is order and bytes, and it has been read.**
+  The MFC block is precompiled (the deferred MFC inline bodies above and in
+  the campaign editor's section); the standard library is not (map editor:
+  `std::runtime_error`'s destructor loses its frame with `<string>` or
+  `<vector>` precompiled; campaign editor: `logic_error`'s and
+  `out_of_range`'s constructors, `basic_string`'s tail, `MemoryDC`'s
+  `CGdiObject` constructor, which needs `<string>` behind the header and
+  not `<bitset>`/`<vector>`). Macro-only headers (`resource.h`) leave
+  nothing at all: they take no counter number and define nothing, so where
+  they were included is undecidable.
+
+The other builds and ports add no header evidence:
+
+- Every older Windows editor (RoE 1.0..1.2 and their localizations at VC6
+  RTM, AB 2.0/2.1, SoD 3.0, German and Russian SoD at SP3, CD Projekt 2002
+  and Buka 2003 at SP5) is an optimized release build like Complete
+  (18 % of the campaign editors' and 23..25 % of the map editors' direct
+  call targets set up a frame, no debug runtime names; the READMEs in
+  `homm3-orig/editors/`), stripped, so no object emits extra inline copies
+  and their guards are as invisible as retail's. SoD 3.0's and the German
+  SoD's `h3ccmped.exe` are Complete's size (1,212,416 bytes) with other
+  contents.
+- Loki's `h3maped` (g++ 2.95, `-O0`) has its own `stdafx.h`: its GTK+ MFC
+  shim, whose `CWnd::MoveWindow` asserts under `__FILE__` "stdafx.h" (66
+  copies). Of its 76 `.ctors` entries (the per-object static initializers,
+  in link order), 72 construct the ten masks
+  (`bitset<10>::operator<<` ten times); the four that do not belong to
+  `artifact`, `TilePoint`, ResourceManager's `LODFile` and `CSpriteFrame`,
+  and `Player` has none. But Loki's timed-event and artifact dialogs run
+  the masks where retail's do not, so the port changed the dialogs'
+  includes: it is evidence for what Loki's sources read, not for the
+  Windows header.
+- Dreamcast's line tables and Mac's per-object initializers cover only the
+  game's sources; the shared game sources the editors compile (artifact,
+  creaturetype, spelldefs, herodefs, ...) read no `stdafx.h` in either
+  editor.
+
+Inferred contents, with what supports each entry:
+
+| entry | map editor | campaign editor | evidence |
+| --- | --- | --- | --- |
+| MFC (`afxwin`, `afxext`, `afxdisp`, `afxdtctl`, `afxcmn`) in `stdafx.h` | high | high | deferred MFC inline bodies (code order, both editors); the 198 count fits as well as any variant (none fits OB's +1) |
+| `VC_EXTRALEAN`, `afxdisp`, `afxdtctl` individually | convention | convention | no counter, data or order effect measured |
+| `<string>`, `<vector>`, `<bitset>`/`<memory>`, `exceptions.h` behind the header, not in it | high | high | bytes (runtime_error's frame), library constructors' order, `MemoryDC` |
+| `terrain.h` or any data-defining header in a common header | excluded | excluded | per-object masks in 92 of 121 `/Yu` objects, none in 29; empty `StdAfx.obj` |
+| `resource.h`, typedef headers (`ubyte`, `uword`, `TColor`) | undecidable | undecidable | no trace by construction |
+| one more counter taker reached by the traits units (+1) | open | open | OB's joint fit; no header candidate found |
+
+For the campaign editor's open functions: `Campaign.cpp` and
+`CampaignEditorText.cpp` compile without the precompiled header, so only
+the text they read counts, not the boundary, and no evidenced header change
+touches that text. `TScenario::_TImpl::setMap` (lane OM) and
+`TCampaign::_TImpl::importText` get nothing from this: `importText`'s
+handle window (-8..+26 handles at the top of the unit) stays where the
+present text puts it, and a header edit made only to move it would not be
+recovered source.
+
 ## Compile paths and seconds
 
 Both editors were compiled with `/GR`, so every polymorphic class of an
