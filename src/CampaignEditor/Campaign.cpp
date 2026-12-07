@@ -1158,7 +1158,7 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // Re-pointing through m_aPlayer[firstPlayer] instead of getPlayer and
 // declaring pPlayer ahead of pOldMap are byte-identical; testing the
 // getPlayer(getPlayer()) expression with pPlayer defined from it first
-// 94.81. The map editor's first-player searches (MapValidation.cpp) and
+// 94.81; one map pointer taken for both reads 96.39. The map editor's first-player searches (MapValidation.cpp) and
 // the bonus dialog's town-type test (OnSelChangePlayerCombo, new type read
 // after the -1 check) do not fit retail's order here.
 VA(0x00408dd0, 0x573)
