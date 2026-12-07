@@ -14,6 +14,7 @@ Run via `homm3 configure` / `homm3 build`; ninja re-runs it as a generator rule.
 from __future__ import annotations
 
 import json
+import re
 import shlex
 import struct
 from pathlib import Path
@@ -124,12 +125,23 @@ def precompiled_header_readers(profiles: dict[str, list[str]],
     profile with `/Yu<header>` reads it (cc_wrap.shared_pch), so each /Yu
     object is built behind the /Yc object of the same header, as Developer
     Studio compiles the project's StdAfx.cpp first. A reader without a
-    creator, or two creators of one header, is a manifest error."""
+    creator, or two creators of one header, is a manifest error.
+
+    A reader whose profile names the file itself (`/Fp<file>.pch`, left alone
+    by cc_wrap and resolved in the objects' directory) reads that file
+    whatever header its /Yu names: a source shared with another project,
+    whose text includes that project's stdafx.h, compiled against this
+    project's precompiled header. It is built behind the creator of the
+    file."""
     def named(unit, kind):
         for flag in profiles[unit["flags"]]:
             if flag.upper().startswith(kind) and len(flag) > 3:
                 return flag[3:].strip('"')
         return None
+
+    def file_of(header):
+        # cc_wrap.shared_pch's name for the header's one file.
+        return re.sub(r"[\\/]+", "_", str(Path(header).with_suffix(""))) + ".pch"
     creators: dict[str, str] = {}
     for unit in units:
         header = named(unit, "/YC")
@@ -143,6 +155,15 @@ def precompiled_header_readers(profiles: dict[str, list[str]],
     for unit in units:
         header = named(unit, "/YU")
         if header is None:
+            continue
+        file = named(unit, "/FP")
+        if file is not None:
+            written = [made for made in creators
+                       if file_of(made).lower() == Path(file).name.lower()]
+            if not written:
+                raise SystemExit(f"configure: {unit['unit']} reads the precompiled header "
+                                 f"file {file} (/Fp), which no unit creates (/Yc)")
+            readers[unit["unit"]] = creators[written[0]]
             continue
         if header not in creators:
             raise SystemExit(f"configure: {unit['unit']} reads the precompiled header "

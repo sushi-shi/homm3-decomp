@@ -32,6 +32,17 @@ class PrecompiledHeaderOrderTest(unittest.TestCase):
         self.assertNotIn('StdAfx.obj', self.edge(graph, 'Army'))
         self.assertNotIn('StdAfx.obj', self.edge(graph, 'StdAfx'))
 
+    def test_reader_of_a_named_file_depends_on_its_creator(self):
+        # A source of another project keeps that project's stdafx.h in its
+        # text and reads this project's file.
+        self.profiles['shared'] = ['/c', '/Yuother/stdafx.h', '/Fpapp_stdafx.pch']
+        self.units.append({'unit': 'Shared', 'source': 'src/Army.cpp', 'flags': 'shared'})
+        self.assertEqual(configure.precompiled_header_readers(self.profiles, self.units),
+                         {'MainFrame': 'StdAfx', 'Shared': 'StdAfx'})
+        self.profiles['shared'][2] = '/Fpnone_stdafx.pch'
+        with self.assertRaises(SystemExit):
+            configure.precompiled_header_readers(self.profiles, self.units)
+
     def test_reader_without_creator_is_an_error(self):
         with self.assertRaises(SystemExit):
             configure.precompiled_header_readers(self.profiles, self.units[1:])
