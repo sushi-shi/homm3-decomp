@@ -18,7 +18,7 @@ Source constructs a reconstruction introduces and the original probably did not 
 
 |  | Category | Open | Lane | What closes it | Record |
 | --- | --- | ---: | --- | --- | --- |
-| [x] | Casts | 0 / 3,239 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](../cleanup/casts.md) |
+| [x] | Casts | 0 / 3,240 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](../cleanup/casts.md) |
 | [ ] | Unions | 1 / 8 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](../cleanup/unions.md) |
 | [ ] | gotos | 1 / 35 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](../reconstruction/goto-audit.md) |
 | [x] | Placeholder and padding members | 0 / 83 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `m_*Padding`, `reserved*` declarations: name them from their readers or record why they are unused | [members](../cleanup/members.md) |
@@ -36,7 +36,7 @@ Source constructs a reconstruction introduces and the original probably did not 
 | [x] | SDK macros and constants by hand | 0 | D | `LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, `WM_*`/`VK_*`/`MB_*` written as numbers | [sdk-constants](../cleanup/sdk-constants.md) |
 | [ ] | Bare blocks | 19 / 95 | C2 | `{ }` statement blocks with no control statement | [control-flow](../cleanup/control-flow.md) |
 | [x] | `#if 0` regions | 0 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](../cleanup/control-flow.md) |
-| [ ] | Flagged levers | 21 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](../cleanup/levers.md) |
+| [ ] | Flagged levers | 20 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](../cleanup/levers.md) |
 | [x] | Compiler expansions written as source | 0 | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](../cleanup/compiler-expansions.md) |
 | [x] | Negative offsets | 0 / 14 | D | `[-N]` indexing, pointer steps back and container-of | [address-arithmetic-audit](../reconstruction/address-arithmetic-audit.md) |
 | [x] | `this`-relative arithmetic | 0 / 2 | D | pointer arithmetic on `this` | [owner-pointer-audit](../reconstruction/owner-pointer-audit.md) |
