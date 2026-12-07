@@ -1168,6 +1168,14 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // to EDI gives 0.9808 strict similarity. It needs a priority above 83 with
 // the same instructions; `while (i-- > 0)` (81, other loop code) and the
 // forwarded getPlayer() re-read (unchanged) do not supply it.
+// Round 5 (color-trace over variants): copies, dead NULL/-1 inits, a named
+// options pointer, a bonus-options reference, a tested cast bool and a
+// copy-initialized pOldMap are optimized away before coloring (priorities
+// unchanged). Only computing pPlayer before the old town type reorders the
+// groups as retail does (zero/pBonusOptions 92, ESI; pOldMap's wrapper 83,
+// EDI; the re-read lands in EDX), but it emits the new player's address
+// ahead of the old town test: 95.93 (an old-player reference bound first,
+// pPlayer, then the old town type 95.70). Retail tests the old town first.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
