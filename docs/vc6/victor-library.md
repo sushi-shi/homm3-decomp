@@ -1647,6 +1647,31 @@ h3ccmped build: MAX 1610/1610, `code-order` 70, `padding` 17,
 
 Claims 187, 131 exact, 176 with retail's key.
 
+### The VC5 rotation probe (lane OK, round 6, 2026-12-07)
+
+`homm3 --image h3ccmped odbuild rotate UNIT --pass P [--requests LO:HI]
+[--steps 1,2]` (and `--find-passes LO:HI`) is the state oracle's `rotate`
+knob ported to VC5. VC5's backend is `c2.exe` 11.00, whose local register
+selector is the VC6 one in an older build: the selector at `0x435c37`, the
+rotation flag at `0x48fb60`, the cursor at `0x491120` over the
+EAX/ECX/EDX table at `0x491100`, reset per allocation pass at `0x42a90e`
+and wrapped at `0x435e34`. A private VC5 tree gets a patched `c2.exe`
+(code in the `.text` slack at `0x48cf00`) that counts passes and rotating
+requests and moves the cursor at one (pass, request); every `OD_ADDRESS`
+claim of the unit is scored. Pass 0 is inert (byte-identical object).
+Probes run one at a time: `cc_wrap`'s retail-path staging names one
+toolchain tree in the shared Wine prefix, so the build cannot run beside
+a sweep either.
+
+Result: no single rotation (one or two steps, any request) improves
+`matchcolorimageex` (pass 2, 220 requests), `loadbmp`, the RLE8 unpacker or
+`resize`. Their residues are not the rotating cursor: the preferred-register
+path or C2's global coloring and spill priorities decide them, and porting
+the `color` and `priority` knobs needs VC5's coloring pass located and
+hooked as the VC6 shim does (`shim/register_trace.c`, about a hundred
+hook offsets in `inline_trace.c`), which is not a bounded port. The open
+keys are worked by hand.
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions
