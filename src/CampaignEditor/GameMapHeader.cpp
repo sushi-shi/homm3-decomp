@@ -200,6 +200,19 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // eTownNeutral, braces, an else-if chain or the < 17 arm first; a bool local
 // for m_bRandomTown or an int local for the >= 17 town type gives retail's
 // EDX there but moves the slot pointer to EBX (94.0..94.3%).
+// Loki's RoE reader (h3maped 0x0813e38c, inside TGameMap::_TImpl's stream
+// constructor) reads each player byte into a reused signed char local and
+// passes it to a TPlayerInfo setter (setBHumanPlayable, setBComputerPlayable,
+// setBehaviorType, setBGenerateHero); it reads the random-hero and hero-ID
+// bytes with one chained `>>` into two signed char locals, skips the record
+// when the ID is <= -1 (`cmp byte, 0xff; jle`), and reads the location
+// straight into the map's TMapLoc. Round 4 (register trace, same diagnostic):
+// all 161 scratch requests rotate strictly; C2 takes them in two merged runs,
+// IL temporaries in ascending handle order and its own temporaries in
+// descending order, not in code order. Dropping either main-town location
+// read removes one request before the else arm's (index 79, EAX); retail's
+// EDX there needs one temporary fewer in that run. No spelling of the town
+// copy, the >= 16 branch or the custom-town read removes one.
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
