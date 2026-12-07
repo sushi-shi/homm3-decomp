@@ -5768,6 +5768,19 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
     return 0;
 }
 
+// A map location as the map file has it: one byte per coordinate, each
+// stored into its bit field. The editors' header readers read the same
+// three bytes through one location reader (`stream >> slot.m_mainTownLoc`,
+// GameMapHeader.cpp); this is the game's. Name inferred. Its one site in
+// readMapPlayerSlot is charged (65 tuples) where three readValue
+// assignments are free, which is what that reader's inline budget needs.
+inline void readMapPoint(TAbstractFile* infile, type_point& point)
+{
+    point.x = readValue<unsigned char>(infile);
+    point.y = readValue<unsigned char>(infile);
+    point.z = readValue<unsigned char>(infile);
+}
+
 // Complete's extracted player-slot reader.  Dreamcast's NewSMapHeader::Read
 // carries the corresponding logic inline, while the retail caller passes one
 // 0x44-byte slot as `this`, the stream, and the map-format version.  The two
@@ -5782,27 +5795,28 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // an untouched word, so the unused local is a whole type_map_hero_identity
 // (Mac's 8-byte element). Windows agrees: retail's frame is sub esp,0x3c,
 // four bytes above a bare string local, with the dead word at ebp-0x48 under
-// the string at ebp-0x44 (95.90 -> 96.59%, also fixing the final _Tidy
-// registers). The feature test reads through the bitset's reference proxy,
-// which puts test() at depth 2 where retail refuses it (.test(1) gives
-// 95.21%). Residual: retail also keeps resize's `_N - size()` call out of
-// line (resize body budget 97 here, retail < 84). A diagnostic with two more
-// free inline calls after resize matches exactly, so retail's root has more
-// late candidate sites or about 54 fewer cb. Flat: if-block in place of the
-// return, direct-init name, const bitset reference, char flag reads; a named
-// loop name local loses (95.56% before the identity local). predict-inline
-// --solve fits only budget edits (2 more free sites after resize, root cb
-// -54..-126, or every readValue site charged); a single-exit readHeroId body
-// gives 96.06%. The feature index is GAME_VERSION_AB, as the Loki editor's
-// g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB) spells it.
-// 2026-12-05: release bound checks after resize (m_heroes.size() against
-// heroCount, and each index against size(); cb 694 -> 726) are byte-flat:
-// the root is above the 1000-unit floor, so their tuples raise the budget
-// as much as their two sites divide it.
-// 2026-12-05 (lane LB): the replay also fits with readHeroId at cost
-// 132..174 (now 78; game.cpp inlines it only here, mapcell calls it across
-// units). No byte-identical spelling that much heavier is known: a two-case
-// switch costs 76, and Mac's single-exit body is CodeWarrior's merged return.
+// the string at ebp-0x44. The feature test reads through the bitset's
+// reference proxy, which puts test() at depth 2 where retail refuses it
+// (.test(1) gives 95.21%). The feature index is GAME_VERSION_AB, as the Loki
+// editor's g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB)
+// spells it.
+// Inline budget (2026-12-07, lane FW): retail keeps resize's `_N - size()`
+// call (0x4c4255) and expands the size() of its first test. In the trace
+// resize's body gets (B - 114) / 8, B the depth-1 budget left at its site,
+// and the second size() (42) is refused only below 84: B < 786 against 891
+// with every coordinate assigned in place. The state oracle (`homm3 vc6
+// states game --fn 0x004c3ef0 --knob inline`) confirms the replay's window
+// with real C2: exact at root cost 568..640, 96.59 from 641 (the body was
+// 693). The main town's location through readMapPoint gives a root of 648
+// and one more charged site ahead of resize (B = 736): 96.59 -> 100.
+// Measured before that and not adopted: two more free sites after resize or
+// readHeroId at cost 132..174 also fit the replay, with no source for
+// either; by-reference flag and number readers as in the editors' header
+// reader, unbraced arms and an index declared ahead of the loop reach 656,
+// still outside; release bound checks after resize are byte-flat (694 ->
+// 726); a single-exit readHeroId gives 96.06; an if-block in place of the
+// return, a direct-initialized name, a const bitset reference and char flag
+// reads are flat; a named loop name local loses (95.56).
 // 2026-11-28: staging every scalar through named char/uchar/short buffers
 // with direct stream calls, as Dreamcast's Read does for the fields it
 // shares, scores 86.87% here: retail homes each one-byte read in the dead
@@ -5845,9 +5859,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
             m_mainTownType = readValue<signed char>(infile);
         }
 
-        CastleLoc.x = readValue<unsigned char>(infile);
-        CastleLoc.y = readValue<unsigned char>(infile);
-        CastleLoc.z = readValue<unsigned char>(infile);
+        readMapPoint(infile, CastleLoc);
     }
 
     infile->read(&hasRandomHero, sizeof(hasRandomHero));
@@ -8729,6 +8741,8 @@ void game::ProcessOnMapHeroes()
 // 2026-12-06 (lane OA): 100 at 8d34e105e. The whole body from that commit
 // (pre-rename spellings) and an unsigned char done are both still 99.98 now,
 // so the drop is unit state outside this body.
+// 2026-12-07 (lane FW): 100 again once readMapPoint stands ahead of
+// readMapPlayerSlot; nothing in this body changed.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
