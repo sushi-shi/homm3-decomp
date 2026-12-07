@@ -154,9 +154,51 @@ def units(image: str | None) -> dict[str, str]:
     return {u["unit"]: u["source"] for u in data.get("unit", []) if "source" in u}
 
 
+def base_relocations(data: bytes) -> set[int]:
+    """The DIR32 sites (VAs) of a PE image's base relocation directory."""
+    pe = struct.unpack_from("<I", data, 0x3c)[0]
+    count, optsize = struct.unpack_from("<H", data, pe + 6)[0], struct.unpack_from("<H", data, pe + 20)[0]
+    base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
+    rva, size = struct.unpack_from("<II", data, pe + 24 + 96 + 5 * 8)
+    at = None
+    for k in range(count):
+        vsize, va, _rs, raw = struct.unpack_from("<IIII", data, pe + 24 + optsize + 40 * k + 8)
+        if va <= rva < va + vsize:
+            at = raw + rva - va
+    sites = set()
+    end = at + size if at is not None else 0
+    while at is not None and at < end:
+        page, block = struct.unpack_from("<II", data, at)
+        if not block:
+            break
+        for k in range((block - 8) // 2):
+            entry = struct.unpack_from("<H", data, at + 8 + 2 * k)[0]
+            if entry >> 12 == 3:
+                sites.add(base + page + (entry & 0xfff))
+        at += block
+    return sites
+
+
+def od_key(read, sites: set[int], va: int, size: int) -> tuple[int, int]:
+    """LINK's ICF key of the archive's COMDAT for a claimed body: VC5 pads an
+    optimized function's section with nops to 16 bytes; its relocations are
+    the body's DIR32 sites and its rel32 branches out of the body. An
+    unoptimized function (the PCX kernels) is not padded by the compiler."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    relocs = sum(1 for site in sites if va <= site < va + size)
+    for ins in md.disasm(read(va, size), va):
+        if ins.mnemonic in ("call", "jmp") and ins.op_str.startswith("0x") \
+                and not va <= int(ins.op_str, 16) < va + size:
+            relocs += 1
+    padded = read(va + size, 1) != b"\xcc"   # the linker fills with int3 behind
+    return ((size + 15) & ~15) if padded else size, relocs   # an unpadded section
+
+
 def reader():
     from homm3.analysis.od_build import Pe, read_od_image
     pe = Pe.parse(read_od_image(ROOT))
+    reader.sites = base_relocations(pe.data)
 
     def read(va: int, n: int) -> bytes:
         for _name, sva, vsize, raw, rawsize, _flags in pe.sections:
@@ -167,16 +209,31 @@ def reader():
     return read
 
 
+def print_side_by_side(ours: bytes, od: bytes, va: int) -> None:
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    left = [f"{i.address - va:4x} {i.mnemonic} {i.op_str}" for i in md.disasm(ours, va)]
+    right = [f"{i.address - va:4x} {i.mnemonic} {i.op_str}" for i in md.disasm(od, va)]
+    for k in range(max(len(left), len(right))):
+        a = left[k] if k < len(left) else ""
+        b = right[k] if k < len(right) else ""
+        mark = " " if a[5:] == b[5:] else "|"
+        print(f"{a:44.44} {mark} {b}")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="homm3 odbuild claims", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("units", nargs="*", help="units to compare (default: every claiming unit)")
     ap.add_argument("--diff", help="print the differing offsets of one function")
     ap.add_argument("--quiet", action="store_true", help="only non-exact rows and the total")
+    ap.add_argument("--disasm", help="print one function's two bodies side by side")
+    ap.add_argument("--keys", action="store_true",
+                    help="also compare each section's /OPT:ICF key (padded size, relocations)")
     args = ap.parse_args(argv)
     read = reader()
     objects = ROOT / image_path("build/objdiff/base")
-    total = exact = 0
+    total = exact = keyed = 0
     for unit, source in sorted(units(None).items()):
         if args.units and unit not in args.units:
             continue
@@ -195,8 +252,17 @@ def main(argv: list[str] | None = None) -> int:
             state = "exact" if r.exact else ("missing" if not r.found else
                                             f"{100.0 * r.same / max(r.compared, 1):6.2f}%"
                                             + ("" if r.tail_ok else " size"))
-            if not (args.quiet and r.exact):
+            if args.keys and r.found:
+                body, relocs = lookup(table, claim.name)
+                ours, theirs = (len(body), len(relocs)), od_key(read, reader.sites, claim.va, claim.size)
+                keyed += ours == theirs
+                if ours != theirs:
+                    state += f"  key ours (0x{ours[0]:x},{ours[1]}) od (0x{theirs[0]:x},{theirs[1]})"
+            if not (args.quiet and r.exact and not (args.keys and "key" in state)):
                 print(f"{unit:20} {claim.name:36} 0x{claim.va:08x} 0x{claim.size:04x} {state}")
+            if args.disasm == claim.name and r.found:
+                body, _relocs = lookup(table, claim.name)
+                print_side_by_side(body, read(claim.va, max(claim.size, len(body))), claim.va)
             if args.diff == claim.name and r.found:
                 body, relocs = lookup(table, claim.name)
                 target = read(claim.va, max(claim.size, len(body)))
@@ -205,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
                     a = body[k] if k < len(body) else None
                     if k not in masked and (a != target[k]):
                         print(f"  +0x{k:04x} ours {a if a is None else f'{a:02x}'} od {target[k]:02x}")
-    print(f"[odbuild claims] {exact}/{total} exact")
+    print(f"[odbuild claims] {exact}/{total} exact" + (f", {keyed}/{total} keys" if args.keys else ""))
     return 0 if exact == total else 1
 
 
