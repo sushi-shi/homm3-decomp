@@ -1,0 +1,58 @@
+; REVIEWED - IFC20.dll as the game links it: the exports its import library
+; supplied, in the export-name order of the vendor's table. `; gap N` stands
+; for N exports the game does not import (their names are not evidenced);
+; an export's position is its hint. Names and positions are those of the
+; retail import table (homm3.build.import_libraries --write-manifests).
+LIBRARY IFC20.dll
+EXPORTS
+; gap 20
+??0CImmEnclosure@@QAE@XZ
+; gap 7
+??0CImmMouse@@QAE@XZ
+; gap 21
+??1CImmEnclosure@@UAE@XZ
+; gap 3
+??1CImmMouse@@UAE@XZ
+; gap 1
+??1CImmProject@@QAE@XZ
+; gap 83
+?ChangeScreenResolution@CImmMouse@@UAEHHKK@Z
+; gap 6
+?Close@CImmProject@@QAEXXZ
+; gap 2
+?CreateEffect@CImmProject@@QAEPAVCImmCompoundEffect@@PBDPAVCImmDevice@@K@Z
+; gap 1
+?DestroyEffect@CImmProject@@QAEXPAVCImmCompoundEffect@@@Z
+; gap 2
+?GetAPI@CImmMouse@@UAEPAUIFeelit@@XZ
+; gap 4
+?GetDevice@CImmMouse@@UAEPAUIFeelitDevice@@XZ
+; gap 10
+?GetIsCompatibleGUID@CImmEnclosure@@UAEHAAU_GUID@@@Z
+; gap 41
+?Initialize@CImmEnclosure@@QAEHPAVCImmDevice@@PBUtagRECT@@JJKKKKKKPAVCImmEffect@@JK@Z
+?Initialize@CImmEnclosure@@UAEHPAVCImmDevice@@ABUFEELIT_EFFECT@@K@Z
+; gap 3
+?Initialize@CImmMouse@@QAEHPAX0K@Z
+; gap 6
+?InitializeFromProject@CImmEffect@@UAEHAAVCImmProject@@PBDPAVCImmDevice@@K@Z
+; gap 7
+?LoadProjectFromMemory@CImmProject@@QAEHPAXPAVCImmDevice@@@Z
+; gap 21
+?SetRect@CImmEnclosure@@QAEHPBUtagRECT@@@Z
+; gap 1
+?Start@CImmCompoundEffect@@QAEHKK@Z
+; gap 1
+?Start@CImmEffect@@UAEHKKH@Z
+; gap 1
+?Start@CImmEnclosure@@UAEHK@Z
+; gap 3
+?Stop@CImmEnclosure@@UAEHXZ
+; gap 3
+?SwitchToAbsoluteMode@CImmMouse@@UAEHH@Z
+; gap 15
+?m_dwErrHandlingFlags@CIFCErrors@@0KA DATA
+; gap 1
+?prepare_device@CImmMouse@@MAEHXZ
+; gap 4
+?reset@CImmMouse@@MAEXXZ

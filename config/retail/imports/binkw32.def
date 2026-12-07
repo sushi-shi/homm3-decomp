@@ -1,0 +1,25 @@
+; REVIEWED - binkw32.dll as the game links it: the exports its import library
+; supplied, in the export-name order of the vendor's table. `; gap N` stands
+; for N exports the game does not import (their names are not evidenced);
+; an export's position is its hint. Names and positions are those of the
+; retail import table (homm3.build.import_libraries --write-manifests).
+LIBRARY binkw32.dll
+EXPORTS
+; gap 23
+_BinkClose@4
+_BinkCopyToBuffer@28
+_BinkDDSurfaceType@4
+_BinkDoFrame@4
+; gap 3
+_BinkGetRects@8
+_BinkGetSummary@8
+_BinkGoto@12
+; gap 1
+_BinkNextFrame@4
+_BinkOpen@8
+_BinkOpenMiles@4
+_BinkPause@8
+; gap 5
+_BinkSetSoundSystem@8
+; gap 1
+_BinkWait@4

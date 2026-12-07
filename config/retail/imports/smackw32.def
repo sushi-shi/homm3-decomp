@@ -1,0 +1,25 @@
+; REVIEWED - smackw32.dll as the game links it: the exports its import library
+; supplied, in the export-name order of the vendor's table. `; gap N` stands
+; for N exports the game does not import (their names are not evidenced);
+; an export's position is its hint. Names and positions are those of the
+; retail import table (homm3.build.import_libraries --write-manifests).
+LIBRARY smackw32.dll
+EXPORTS
+; gap 28
+_SmackClose@4
+; gap 3
+_SmackDoFrame@4
+; gap 2
+_SmackGoto@8
+; gap 1
+_SmackNextFrame@4
+_SmackOpen@12
+; gap 9
+_SmackSoundUseMSS@4
+; gap 2
+_SmackToBuffer@28
+_SmackToBufferRect@8
+; gap 1
+_SmackUseMMX@4
+_SmackVolumePan@16
+_SmackWait@4

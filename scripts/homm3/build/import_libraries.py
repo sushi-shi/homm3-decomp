@@ -1,12 +1,21 @@
 """homm3.build.import_libraries - the vendor import libraries the toolchain lacks.
 
     python3 -m homm3.build.import_libraries [--out-dir build/exe/imports]
+    python3 -m homm3.build.import_libraries --write-manifests
 
 Retail imports mss32.dll, binkw32.dll, smackw32.dll and IFC20.dll, whose SDK
-import libraries are not pinned. They are rebuilt from the retail import
-table, which is ground truth for what the original libraries produced: each
-hint/name string (`_AIL_startup@0`, `?Close@CImmProject@@QAEXXZ`) and each
-hint. No SDK binary is copied; nothing here needs the vendor DLLs.
+import libraries are not pinned. They are rebuilt from the checked-in ABI
+manifests config/retail/imports/<dll>.def (HoMM2's imports/*.def): each
+names the DLL as retail spells it and lists, in export-name order, the
+exports the game links (`_AIL_startup@0`, `?Close@CImmProject@@QAEXXZ`,
+`DATA` for a data export), with a `; gap N` comment line for every N
+exports of the vendor's table that the game does not import. An export's
+position in that table is its hint, so the manifest states the hints
+without storing them. The link reads no retail image for its libraries;
+with the retail image at hand the manifests are checked against its import
+table (`manifest_findings`), which is where their names and positions were
+read (`--write-manifests` writes them again from it). No SDK binary is
+copied; nothing here needs the vendor DLLs.
 
 How (HoMM1's method, homm1.graph.implib): the vendor built each library
 alongside its DLL, so the library is the `/IMPLIB` of a stub DLL whose
@@ -47,6 +56,10 @@ from homm3.core.pe_layout import Layout
 
 ROOT = common.HOMM3_DIR
 FORMATS = ROOT / "config/retail/import-libraries.tsv"
+#: The checked-in ABI manifests, one `<dll stem, lower case>.def` per DLL.
+MANIFESTS = ROOT / "config/retail/imports"
+#: `; gap N`: N exports of the vendor's table the game does not import.
+_GAP = re.compile(r"^gap (\d+)$")
 VENDOR_DLLS = ('BINKW32.DLL', 'MSS32.DLL', 'SMACKW32.DLL', 'IFC20.dll')
 #: `linker` value of config/retail/import-libraries.tsv for a library this
 #: module writes itself in the long format without `@comp.id`.
@@ -99,6 +112,104 @@ def import_table(data: bytes) -> dict[str, list[tuple[str | int, int]]]:
                 hint, = struct.unpack_from('<H', data, offset(thunk, 2))
                 names.append((string(thunk + 2), hint))
     raise ValueError('unterminated import directory')
+
+
+# ---------------------------------------------------------------- manifests --
+
+def manifest_path(dll: str) -> Path:
+    return MANIFESTS / f"{Path(dll).stem.lower()}.def"
+
+
+def read_manifest(path: Path) -> tuple[str, dict[str, int], set[str]]:
+    """(DLL name, {export: hint}, data exports) of an ABI manifest: a module
+    definition file whose EXPORTS are in export-name order, one name a line
+    (`DATA` after a data export), with `; gap N` comment lines for exports
+    the game does not import. The hint of a name is its position."""
+    dll, exports, position = None, False, 0
+    hints: dict[str, int] = {}
+    data_exports: set[str] = set()
+    for number, raw in enumerate(path.read_text(encoding="ascii").splitlines(), 1):
+        text, _semicolon, comment = raw.partition(";")
+        words = text.split()
+        if not words:
+            gap = _GAP.match(comment.strip())
+            if gap and exports:
+                position += int(gap[1])
+            continue
+        if words[0].upper() == "LIBRARY" and len(words) == 2 and dll is None:
+            dll = words[1]
+        elif words == ["EXPORTS"] and dll is not None:
+            exports = True
+        elif exports and (len(words) == 1 or words[1:] == ["DATA"]):
+            if words[0] in hints:
+                raise ValueError(f"{path.name}:{number}: {words[0]} is listed twice")
+            hints[words[0]] = position
+            position += 1
+            if len(words) == 2:
+                data_exports.add(words[0])
+        else:
+            raise ValueError(f"{path.name}:{number}: expected LIBRARY, EXPORTS, "
+                             "an export name or a `; gap N` line")
+    if dll is None or not hints:
+        raise ValueError(f"{path.name}: no LIBRARY or no exports")
+    names = list(hints)
+    if names != sorted(names):
+        raise ValueError(f"{path.name}: exports are not in export-name order")
+    return dll, hints, data_exports
+
+
+def manifest_text(dll: str, hints: dict[str, int], data_exports: set[str]) -> str:
+    """The manifest of `dll` whose named exports sit at `hints`."""
+    lines = [f"; REVIEWED - {dll} as the game links it: the exports its import library",
+             "; supplied, in the export-name order of the vendor's table. `; gap N` stands",
+             "; for N exports the game does not import (their names are not evidenced);",
+             "; an export's position is its hint. Names and positions are those of the",
+             "; retail import table (homm3.build.import_libraries --write-manifests).",
+             f"LIBRARY {dll}", "EXPORTS"]
+    position = 0
+    for name in sorted(hints):
+        if hints[name] < position:
+            raise ValueError(f"{dll}: hints are not ascending in export-name order")
+        if hints[name] > position:
+            lines.append(f"; gap {hints[name] - position}")
+        lines.append(name + (" DATA" if name in data_exports else ""))
+        position = hints[name] + 1
+    return "\n".join(lines) + "\n"
+
+
+def retail_exports(data: bytes, vendor: str) -> tuple[str, dict[str, int], set[str]]:
+    """(DLL name, {import: hint}, data imports) of `vendor` in a retail image."""
+    table = import_table(data)
+    dll = next(name for name in table if name.lower() == vendor.lower())
+    rows = table[dll]
+    if any(isinstance(name, int) for name, _hint in rows):
+        raise ValueError(f"{dll}: ordinal imports need a reviewed symbol")
+    hints = {name: hint for name, hint in rows}
+    # C++ data members mangle with a storage digit after `@@`.
+    return dll, hints, {name for name in hints if re.match(r"^\?\w+@\w+@@[0-2]", name)}
+
+
+def manifest_findings(data: bytes) -> list[str]:
+    """Where the manifests and a retail image's import table disagree."""
+    findings = []
+    for vendor in VENDOR_DLLS:
+        want = retail_exports(data, vendor)
+        got = read_manifest(manifest_path(vendor))
+        if got != want:
+            findings.append(f"{manifest_path(vendor).name}: differs from the retail "
+                            f"import table of {want[0]}")
+    return findings
+
+
+def write_manifests(data: bytes) -> list[Path]:
+    MANIFESTS.mkdir(parents=True, exist_ok=True)
+    out = []
+    for vendor in VENDOR_DLLS:
+        dll, hints, data_exports = retail_exports(data, vendor)
+        path = manifest_path(dll)
+        path.write_text(manifest_text(dll, hints, data_exports), encoding="ascii")
+        out.append(path)
+    return out
 
 
 def named_imports(data: bytes) -> dict[str, list[str | int]]:
@@ -318,22 +429,21 @@ def synthesize(dll: str, hints: dict[str, int], data_exports: set[str],
     return library
 
 
-def build_vendor_libraries(data: bytes, directory: Path) -> list[Path]:
-    """One import library per vendor DLL, named as retail spells the DLL
-    (mss32.dll, binkw32.dll, smackw32.dll, IFC20.dll): LINK orders the IAT
-    by that name, case-sensitively."""
-    table = import_table(data)
+def build_vendor_libraries(data: bytes | None, directory: Path) -> list[Path]:
+    """One import library per vendor DLL, from its ABI manifest and named as
+    the manifest (and retail) spells the DLL (mss32.dll, binkw32.dll,
+    smackw32.dll, IFC20.dll): LINK orders the IAT by that name,
+    case-sensitively. `data`, the retail image, is not an input: with it
+    the manifests are checked against its import table first."""
+    if data is not None:
+        findings = manifest_findings(data)
+        if findings:
+            raise ValueError("; ".join(findings))
     linkers = formats()
     directory.mkdir(parents=True, exist_ok=True)
     out = []
     for vendor in VENDOR_DLLS:
-        dll = next(name for name in table if name.lower() == vendor.lower())
-        rows = table[dll]
-        if any(isinstance(name, int) for name, _hint in rows):
-            raise ValueError(f"{dll}: ordinal imports need a reviewed symbol")
-        hints = {name: hint for name, hint in rows}
-        # C++ data members mangle with a storage digit after `@@`.
-        data_exports = {name for name in hints if re.match(r"^\?\w+@\w+@@[0-2]", name)}
+        dll, hints, data_exports = read_manifest(manifest_path(vendor))
         out.append(synthesize(dll, hints, data_exports, linkers[dll.lower()], directory))
     return out
 
@@ -341,14 +451,21 @@ def build_vendor_libraries(data: bytes, directory: Path) -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out-dir", type=Path, default=ROOT / "build/exe/imports")
+    parser.add_argument("--write-manifests", action="store_true",
+                        help="write config/retail/imports/*.def from the retail import "
+                             "table instead of building the libraries")
     args = parser.parse_args(argv)
     try:
+        if args.write_manifests:
+            for path in write_manifests(common.load_image()[0].data):
+                print(f"[implib] {path.relative_to(ROOT)}")
+            return 0
         libraries = build_vendor_libraries(common.load_image()[0].data, args.out_dir)
     except (ValueError, OSError) as exc:
         print(f"[implib] {exc}", file=sys.stderr)
         return 1
     for library in libraries:
-        print(f"[implib] {library} (import names and hints equal retail)")
+        print(f"[implib] {library} (import names and hints equal its manifest and retail)")
     return 0
 
 

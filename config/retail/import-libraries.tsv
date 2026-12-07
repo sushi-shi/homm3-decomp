@@ -1,5 +1,7 @@
 # MANUALLY MANAGED - the linker that wrote each vendor import library
-# (homm3.build.import_libraries rebuilds them from the retail import table).
+# (homm3.build.import_libraries rebuilds them from the ABI manifests
+# config/retail/imports/<dll>.def: export names in table order, hints by
+# position).
 # `linker` is a config/project.toml compiler whose LINK.EXE runs the stub's
 # /IMPLIB link, or `long-format`: homm3.build.import_libraries writes the
 # library itself in the old long format without `@comp.id`. Retail's Rich

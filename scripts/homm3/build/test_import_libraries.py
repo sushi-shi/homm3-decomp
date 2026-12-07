@@ -4,8 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from homm3.build.import_libraries import (long_hint_name, long_members, verify_library,
-                                          write_long_library)
+from homm3.build import import_libraries
+from homm3.build.import_libraries import (long_hint_name, long_members, manifest_text,
+                                          read_manifest, verify_library, write_long_library)
 from homm3.verify.library_code import archive_members
 
 
@@ -78,3 +79,38 @@ class LongFormatTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ManifestTests(unittest.TestCase):
+    """config/retail/imports/<dll>.def: exports in name order, hints by position."""
+
+    HINTS = {"_BinkClose@4": 2, "_BinkOpen@8": 5, "_BinkWait@4": 6}
+
+    def _read(self, text: str):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "binkw32.def"
+            path.write_text(text)
+            return read_manifest(path)
+
+    def test_a_gap_line_moves_the_following_hints(self):
+        text = manifest_text("binkw32.dll", self.HINTS, set())
+        self.assertIn("; gap 2\n_BinkClose@4\n; gap 2\n_BinkOpen@8\n_BinkWait@4\n", text)
+        self.assertEqual(self._read(text), ("binkw32.dll", self.HINTS, set()))
+
+    def test_a_data_export_is_marked(self):
+        hints = {"?flags@C@@0KA": 0, "?run@C@@QAEXXZ": 3}
+        text = manifest_text("IFC20.dll", hints, {"?flags@C@@0KA"})
+        self.assertIn("?flags@C@@0KA DATA\n", text)
+        self.assertEqual(self._read(text), ("IFC20.dll", hints, {"?flags@C@@0KA"}))
+
+    def test_exports_out_of_name_order_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "export-name order"):
+            self._read("LIBRARY a.dll\nEXPORTS\n_b@0\n_a@0\n")
+        with self.assertRaisesRegex(ValueError, "expected LIBRARY"):
+            self._read("LIBRARY a.dll\nEXPORTS\n_a@0 @3\n")
+
+    def test_the_checked_in_manifests_read(self):
+        for vendor in import_libraries.VENDOR_DLLS:
+            dll, hints, _data = read_manifest(import_libraries.manifest_path(vendor))
+            self.assertEqual(dll.lower(), vendor.lower())
+            self.assertTrue(hints)
