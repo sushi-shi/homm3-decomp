@@ -1861,62 +1861,237 @@ static void victorJpegRestart(VictorJpegData* data)
 OD_ADDRESS(0x007397f0, 0x34a)
 static void victorJpegForwardDct(short* coefficients, unsigned char* pixels)
 {
-    short work[64];
-    int i;
-    short* source;
-    short* destination;
-    short passes;
-    for (i = 64; i; --i)
-        *coefficients++ = (short)(*pixels++ - 0x80);
-    coefficients -= 64;
-    source = coefficients;
-    destination = work;
-    passes = 2;
-    for (;;) {
-        short row;
-        for (row = 8; --row >= 0;) {
-            short sum07 = source[7] + source[0];
-            short sum16 = source[6] + source[1];
-            short sum25 = source[5] + source[2];
-            short sum34 = source[4] + source[3];
-            short difference34 = source[3] - source[4];
-            short difference25 = source[2] - source[5];
-            short difference16 = source[1] - source[6];
-            short difference07 = source[0] - source[7];
-            short even0 = sum07 + sum34;
-            short even1 = sum16 + sum25;
-            short even2 = sum16 - sum25;
-            short even3 = sum07 - sum34;
-            short odd0;
-            short odd1;
-            short odd6;
-            short odd2;
-            short odd8;
-            short odd4;
-            destination[0] = (short)(((short)(even0 + even1) * 0xb505 + 0x10000) >> 17);
-            destination[32] = (short)(((short)(even0 - even1) * 0xb505 + 0x10000) >> 17);
-            destination[16] = (short)((even3 * 0xec83 + even2 * 0x61f8 + 0x10000) >> 17);
-            destination[48] = (short)((even3 * 0x61f8 - even2 * 0xec83 + 0x10000) >> 17);
-            odd0 = (short)(((short)(difference16 + difference25) * 0xb505 + 0x2000) >> 14);
-            odd1 = (short)(((short)(difference16 - difference25) * 0xb505 + 0x2000) >> 14);
-            difference34 <<= 2;
-            difference07 <<= 2;
-            odd6 = difference34 + odd1;
-            odd2 = difference34 - odd1;
-            odd8 = difference07 + odd0;
-            odd4 = difference07 - odd0;
-            destination[8] = (short)((odd8 * 0x3ec5 + odd6 * 0xc7c + 0x10000) >> 17);
-            destination[56] = (short)((odd8 * 0xc7c - odd6 * 0x3ec5 + 0x10000) >> 17);
-            destination[40] = (short)((odd4 * 0x238e + odd2 * 0x3537 + 0x10000) >> 17);
-            destination[24] = (short)((odd4 * 0x3537 - odd2 * 0x238e + 0x10000) >> 17);
-            source += 8;
-            ++destination;
-        }
-        source = work;
-        destination = coefficients;
-        if (--passes <= 0)
-            break;
+    short t35;
+    short t29;
+    short t5;
+    short t34;
+    short t28;
+    short t4;
+    short t33;
+    short t27;
+    short pass;
+    short t32;
+    short t3;
+    short t26;
+    short t31;
+    short t25;
+    short t2;
+    short t19;
+    short i;
+    short t23;
+    short t17;
+    short t0;
+    short workspace[64];
+    __asm {
+        mov pass, 2
+        cld
+        mov esi, dword ptr pixels
+        mov edi, dword ptr coefficients
+        mov ecx, 0x40
+    L021:
+        lodsb
+        xor ah, ah
+        sub ax, 0x80
+        stosw
+        loop L021
+        mov esi, dword ptr coefficients
+        lea edi, workspace
+    L035:
+        mov i, 8
+    L03e:
+        dec i
+        jge L05e
+        lea esi, workspace
+        mov edi, dword ptr coefficients
+        dec pass
+        jg L035
+        jmp finished
+    L05e:
+        mov ax, word ptr [esi + 0xe]
+        add ax, word ptr [esi]
+        mov t33, ax
+        mov ax, word ptr [esi + 0xc]
+        add ax, word ptr [esi + 2]
+        mov t28, ax
+        mov ax, word ptr [esi + 0xa]
+        add ax, word ptr [esi + 4]
+        mov t34, ax
+        mov ax, word ptr [esi + 8]
+        add ax, word ptr [esi + 6]
+        mov t5, ax
+        mov ax, word ptr [esi + 6]
+        sub ax, word ptr [esi + 8]
+        mov t29, ax
+        mov ax, word ptr [esi + 4]
+        sub ax, word ptr [esi + 0xa]
+        mov t35, ax
+        mov ax, word ptr [esi + 2]
+        sub ax, word ptr [esi + 0xc]
+        mov t0, ax
+        mov ax, word ptr [esi]
+        sub ax, word ptr [esi + 0xe]
+        mov t23, ax
+        mov ax, t33
+        add ax, t5
+        mov t17, ax
+        mov ax, t28
+        add ax, t34
+        mov t19, ax
+        mov ax, t28
+        sub ax, t34
+        mov t2, ax
+        mov ax, t33
+        sub ax, t5
+        mov t25, ax
+        mov ax, t17
+        mov cx, ax
+        mov dx, t19
+        add ax, dx
+        movsx eax, ax
+        or eax, eax
+        je L151
+        imul eax, eax, 0xb505
+        add eax, 0x10000
+        sar eax, 0x11
+    L151:
+        mov word ptr [edi], ax
+        sub cx, dx
+        movsx eax, cx
+        or eax, eax
+        je L16c
+        imul eax, eax, 0xb505
+        add eax, 0x10000
+        sar eax, 0x11
+    L16c:
+        mov word ptr [edi + 0x40], ax
+        movsx eax, t25
+        or eax, eax
+        je L181
+        imul eax, eax, 0xec83
+    L181:
+        movsx ecx, t2
+        or ecx, ecx
+        je L192
+        imul ecx, ecx, 0x61f8
+    L192:
+        add eax, ecx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x20], ax
+        movsx eax, t25
+        or eax, eax
+        je L1b1
+        imul eax, eax, 0x61f8
+    L1b1:
+        movsx ecx, t2
+        or ecx, ecx
+        je L1c2
+        imul ecx, ecx, 0xec83
+    L1c2:
+        sub eax, ecx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x60], ax
+        mov ax, t0
+        mov cx, ax
+        mov dx, t35
+        add ax, dx
+        movsx eax, ax
+        or eax, eax
+        je L1f9
+        imul eax, eax, 0xb505
+        add eax, 0x2000
+        sar eax, 0xe
+    L1f9:
+        mov t3, ax
+        sub cx, dx
+        movsx eax, cx
+        or eax, eax
+        je L218
+        imul eax, eax, 0xb505
+        add eax, 0x2000
+        sar eax, 0xe
+    L218:
+        mov t26, ax
+        shl t29, 2
+        shl t23, 2
+        mov ax, t29
+        mov cx, ax
+        mov dx, t26
+        add ax, dx
+        mov t31, ax
+        sub cx, dx
+        mov t27, cx
+        mov ax, t23
+        mov cx, ax
+        mov dx, t3
+        add ax, dx
+        mov t32, ax
+        sub cx, dx
+        mov t4, cx
+        movsx eax, t32
+        or eax, eax
+        je L28a
+        imul eax, eax, 0x3ec5
+    L28a:
+        movsx ecx, t31
+        or ecx, ecx
+        je L29b
+        imul ecx, ecx, 0xc7c
+    L29b:
+        add eax, ecx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x10], ax
+        movsx eax, t32
+        or eax, eax
+        je L2ba
+        imul eax, eax, 0xc7c
+    L2ba:
+        movsx ecx, t31
+        or ecx, ecx
+        je L2cb
+        imul ecx, ecx, 0x3ec5
+    L2cb:
+        sub eax, ecx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x70], ax
+        movsx eax, t4
+        or eax, eax
+        je L2ea
+        imul eax, eax, 0x238e
+    L2ea:
+        movsx ecx, t27
+        or ecx, ecx
+        je L2fb
+        imul ecx, ecx, 0x3537
+    L2fb:
+        add eax, ecx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x50], ax
+        movsx eax, t4
+        or eax, eax
+        je L31a
+        imul eax, eax, 0x3537
+    L31a:
+        movsx ecx, t27
+        or ecx, ecx
+        je L32b
+        imul ecx, ecx, 0x238e
+    L32b:
+        sub eax, ecx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x30], ax
+        add esi, 0x10
+        inc edi
+        inc edi
+        jmp L03e
     }
+finished:
+    ;
 }
 
 // repfiles98 0x40cbfc: the 8x8 inverse DCT (two passes over 13-bit
@@ -1924,54 +2099,252 @@ static void victorJpegForwardDct(short* coefficients, unsigned char* pixels)
 OD_ADDRESS(0x00739b40, 0x319)
 static void victorJpegInverseDct(unsigned char* pixels, short* coefficients)
 {
-    short work[64];
-    short* source = coefficients;
-    short* destination = work;
-    short passes = 2;
-    int i;
-    for (;;) {
-        short column;
-        for (column = 8; --column >= 0;) {
-            long even0 = (short)(source[0] + source[4]) * 0xb505;
-            long even1 = (short)(source[0] - source[4]) * 0xb505;
-            long even2 = source[2] * 0x61f8 - source[6] * 0xec83;
-            long even3 = source[6] * 0x61f8 + source[2] * 0xec83;
-            long sum0 = even0 + even3;
-            long sum3 = even0 - even3;
-            long sum1 = even1 + even2;
-            long sum2 = even1 - even2;
-            short odd0 = (short)(((short)(source[3] + source[5]) * 0xb505 + 0x2000) >> 14);
-            short odd1 = (short)(((short)(source[3] - source[5]) * 0xb505 + 0x2000) >> 14);
-            short first = (short)(source[1] << 2);
-            short last = (short)(source[7] << 2);
-            short odd8 = first + odd0;
-            short odd4 = first - odd0;
-            short odd6 = last + odd1;
-            short odd2 = last - odd1;
-            long term0 = odd8 * 0x3ec5 + odd6 * 0xc7c;
-            long term1 = odd8 * 0xc7c - odd6 * 0x3ec5;
-            long term2 = odd4 * 0x238e + odd2 * 0x3537;
-            long term3 = odd4 * 0x3537 - odd2 * 0x238e;
-            destination[0] = (short)((sum0 + term0 + 0x10000) >> 17);
-            destination[56] = (short)((sum0 - term0 + 0x10000) >> 17);
-            destination[8] = (short)((sum1 + term3 + 0x10000) >> 17);
-            destination[48] = (short)((sum1 - term3 + 0x10000) >> 17);
-            destination[16] = (short)((sum2 + term2 + 0x10000) >> 17);
-            destination[40] = (short)((sum2 - term2 + 0x10000) >> 17);
-            destination[24] = (short)((sum3 + term1 + 0x10000) >> 17);
-            destination[32] = (short)((sum3 - term1 + 0x10000) >> 17);
-            source += 8;
-            ++destination;
-        }
-        source = work;
-        destination = coefficients;
-        if (--passes <= 0)
-            break;
+    short t36;
+    short t6;
+    short t35;
+    short phase;
+    short t29;
+    short t5;
+    long t34;
+    long t28;
+    long t4;
+    long t33;
+    long t27;
+    long t32;
+    long t3;
+    long t26;
+    short ctr;
+    long t1;
+    long t23;
+    long t17;
+    long t0;
+    short workspace[64];
+    // Unreferenced: the archive's frame keeps the slot nearest EBP free.
+    int spare;
+    __asm {
+        mov phase, 2
+        cld
+        mov esi, dword ptr coefficients
+        lea edi, workspace
+    L01f:
+        mov ctr, 8
+    L028:
+        dec ctr
+        jge L048
+        lea esi, workspace
+        mov edi, dword ptr coefficients
+        dec phase
+        jg L01f
+        jmp L2f3
+    L048:
+        mov ax, word ptr [esi]
+        add ax, word ptr [esi + 8]
+        movsx eax, ax
+        or eax, eax
+        je L05c
+        imul eax, eax, 0xb505
+    L05c:
+        mov t17, eax
+        mov ax, word ptr [esi]
+        sub ax, word ptr [esi + 8]
+        movsx eax, ax
+        or eax, eax
+        je L076
+        imul eax, eax, 0xb505
+    L076:
+        mov t1, eax
+        movsx ecx, word ptr [esi + 4]
+        or ecx, ecx
+        je L08a
+        imul ecx, ecx, 0x61f8
+    L08a:
+        movsx eax, word ptr [esi + 0xc]
+        or eax, eax
+        je L098
+        imul eax, eax, 0xec83
+    L098:
+        sub ecx, eax
+        mov t3, ecx
+        movsx ecx, word ptr [esi + 0xc]
+        or ecx, ecx
+        je L0ae
+        imul ecx, ecx, 0x61f8
+    L0ae:
+        movsx eax, word ptr [esi + 4]
+        or eax, eax
+        je L0bc
+        imul eax, eax, 0xec83
+    L0bc:
+        add eax, ecx
+        mov t27, eax
+        mov eax, t17
+        mov ecx, eax
+        mov edx, t27
+        add ecx, edx
+        mov t33, ecx
+        sub eax, edx
+        mov t34, eax
+        mov eax, t1
+        mov ecx, eax
+        mov edx, t3
+        add ecx, edx
+        mov t4, ecx
+        sub eax, edx
+        mov t28, eax
+        mov ax, word ptr [esi + 6]
+        add ax, word ptr [esi + 0xa]
+        movsx eax, ax
+        or eax, eax
+        je L11d
+        imul eax, eax, 0xb505
+        add eax, 0x2000
+        sar eax, 0xe
+    L11d:
+        mov t5, ax
+        mov ax, word ptr [esi + 6]
+        sub ax, word ptr [esi + 0xa]
+        movsx eax, ax
+        or eax, eax
+        je L141
+        imul eax, eax, 0xb505
+        add eax, 0x2000
+        sar eax, 0xe
+    L141:
+        mov t29, ax
+        mov bx, word ptr [esi + 2]
+        shl bx, 2
+        mov cx, word ptr [esi + 0xe]
+        shl cx, 2
+        mov dx, bx
+        mov ax, t5
+        add dx, ax
+        mov t35, dx
+        sub bx, ax
+        mov t36, bx
+        mov dx, cx
+        mov ax, t29
+        add dx, ax
+        mov t6, dx
+        sub cx, ax
+        mov word ptr [ebp - 4], cx
+        movsx ecx, t35
+        or ecx, ecx
+        je L1a2
+        imul ecx, ecx, 0x3ec5
+    L1a2:
+        movsx eax, t6
+        or eax, eax
+        je L1b3
+        imul eax, eax, 0xc7c
+    L1b3:
+        add eax, ecx
+        mov t0, eax
+        movsx ecx, t35
+        or ecx, ecx
+        je L1cc
+        imul ecx, ecx, 0xc7c
+    L1cc:
+        movsx eax, t6
+        or eax, eax
+        je L1dd
+        imul eax, eax, 0x3ec5
+    L1dd:
+        sub ecx, eax
+        mov t23, ecx
+        movsx ecx, t36
+        or ecx, ecx
+        je L1f6
+        imul ecx, ecx, 0x238e
+    L1f6:
+        movsx eax, word ptr [ebp - 4]
+        or eax, eax
+        je L204
+        imul eax, eax, 0x3537
+    L204:
+        add ecx, eax
+        mov t26, ecx
+        movsx ecx, t36
+        or ecx, ecx
+        je L21d
+        imul ecx, ecx, 0x3537
+    L21d:
+        movsx eax, word ptr [ebp - 4]
+        or eax, eax
+        je L22b
+        imul eax, eax, 0x238e
+    L22b:
+        sub ecx, eax
+        mov t32, ecx
+        mov eax, t33
+        mov edx, eax
+        mov ebx, t0
+        add eax, ebx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi], ax
+        sub edx, ebx
+        add edx, 0x10000
+        sar edx, 0x11
+        mov word ptr [edi + 0x70], dx
+        mov eax, t4
+        mov edx, eax
+        mov ebx, t32
+        add eax, ebx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x10], ax
+        sub edx, ebx
+        add edx, 0x10000
+        sar edx, 0x11
+        mov word ptr [edi + 0x60], dx
+        mov eax, t28
+        mov edx, eax
+        mov ebx, t26
+        add eax, ebx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x20], ax
+        sub edx, ebx
+        add edx, 0x10000
+        sar edx, 0x11
+        mov word ptr [edi + 0x50], dx
+        mov eax, t34
+        mov edx, eax
+        mov ebx, t23
+        add eax, ebx
+        add eax, 0x10000
+        sar eax, 0x11
+        mov word ptr [edi + 0x30], ax
+        sub edx, ebx
+        add edx, 0x10000
+        sar edx, 0x11
+        mov word ptr [edi + 0x40], dx
+        add esi, 0x10
+        inc edi
+        inc edi
+        jmp L028
+    L2e8:
+        xor ax, ax
+        jmp L30f
+    L2ed:
+        mov ax, 0xff
+        jmp L30f
+    L2f3:
+        mov esi, dword ptr coefficients
+        mov edi, dword ptr pixels
+        mov ecx, 0x40
     }
-    source = coefficients;
-    for (i = 64; i; --i) {
-        short value = (short)(*source++ + 0x80);
-        *pixels++ = value < 0 ? 0 : value > 255 ? 255 : (unsigned char)value;
+nextPixel:
+    __asm {
+        lodsw
+        add ax, 0x80
+        or ax, ax
+        jl L2e8
+        cmp ax, 0xff
+        jg L2ed
+    L30f:
+        stosb
+        loop nextPixel
     }
 }
 
