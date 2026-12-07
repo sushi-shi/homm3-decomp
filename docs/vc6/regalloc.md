@@ -479,12 +479,16 @@ for every symbol live in a block:
 ```
 priority = sum over live blocks b of   m_b * r_b   if the symbol is referenced in b
                                        -m_b        if it only lives through b
-m_b = (operations in b) * 2^depth(b)      depth: block byte +0x6e (loop nesting)
+m_b = (values b touches) * 2^depth(b)     depth: block byte +0x6e (loop nesting)
 r_b = the block's reference count (+0x18; 2 per occurrence)
 ```
 
 The three update sites are `0x22d4c` and `0x22d6b` (referenced: `prio +=
-m*refs`, refs reset) and `0x22d99` (live-through: `prio -= m`). The list is
+m*refs`, refs reset) and `0x22d99` (live-through: `prio -= m`). The
+block factor is not its instruction count: at `0x22570` it is the
+population of a register-class operand set the walk fills (`0x22779`) plus
+the length of the block's referenced-symbol list (flag 8, `0x2262a`),
+times the loop weight; a block of seven instructions can weigh 5. The list is
 kept in descending priority, ties by `+0x40` descending (`0x2371a`). So a
 value earns priority for references in long and loop-nested blocks and loses
 it for every block it is merely carried through, each weighted by that
@@ -512,8 +516,14 @@ setMap's zero/`pBonusOptions` group shows the mechanism exactly:
 | b16, after the old town ternary (the new player's address) | -6 | -3 |
 
 Computing `pPlayer` first moves the new player's index and address
-operations from b16, where the group is only carried, into b13, where it is
-referenced: +8 and +3. Retail needs at least +3 over ours (above the 83 of
+values from b16, where the group is only carried, into b13, where it is
+referenced: +8 and +3. CC3's test-first form (89) gets its +8 elsewhere:
+the `setPlayer` arm shrinks (`b18:+5x2` -> `+2x2`) and the join block
+that re-reads `pBonusOptions->getPlayer()` and recomputes `pPlayer`
+references the group (`b19:-2` -> `+6x2`). Retail emits neither the early
+address nor the reload, so its extra weight must come from one more value
+in a block that references the group (b13 or b18: +4 each) or from a
+reference in b19 that leaves no instruction. Retail needs at least +3 over ours (above the 83 of
 the building-bonus index, `b27:+14x4` in its loop) with the old town test
 still emitted first.
 
