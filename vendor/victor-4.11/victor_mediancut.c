@@ -52,7 +52,7 @@ int SelectPalette_(imgdes* srcimg, imgdes* desimg,
     unsigned short* list;
     unsigned long total;
     unsigned int count;
-    unsigned char* entry;
+    RGBQUAD* entry;
     set_rows_cols_(srcimg, desimg, &rows, &columns);
     histogram = (unsigned short*)(calloc(victorHistogramColors, sizeof(unsigned short)));
     if (!histogram)
@@ -122,18 +122,14 @@ int SelectPalette_(imgdes* srcimg, imgdes* desimg,
     }
     victorAverageBoxes(histogram, list, boxes, boxCount, desimg->palette);
     free(list);
-    entry = (unsigned char*)desimg->palette;
-    for (i = boxCount; i; --i) {
-        entry[0] = (unsigned char)((entry[0] >> 2) | (entry[0] << 3));
-        entry[1] = (unsigned char)((entry[1] >> 2) | (entry[1] << 3));
-        entry[2] = (unsigned char)((entry[2] >> 2) | (entry[2] << 3));
-        entry += sizeof(RGBQUAD);
+    entry = desimg->palette;
+    for (i = 0; i < boxCount; ++i) {
+        entry[i].rgbBlue <<= 3;
+        entry[i].rgbGreen <<= 3;
+        entry[i].rgbRed <<= 3;
     }
-    if (boxCount < palcolors) {
-        RGBQUAD* pad = (RGBQUAD*)entry;
-        for (i = palcolors - boxCount, boxCount = palcolors; i; --i)
-            *pad++ = desimg->palette[0];
-    }
+    for (; boxCount < palcolors; ++boxCount)
+        entry[boxCount] = desimg->palette[0];
     desimg->colors = boxCount;
 freeBoxes:
     free(boxes);
