@@ -468,6 +468,21 @@ puts the copy constructor into the run behind the first function that
 throws. A throw in a template is compiled in the closing batch, and the
 copy constructor comes behind the instances of that pass.
 
+The same holds for an inline member defined behind its class: its throw is
+compiled where the definition is read. `gzinflatebuf` (all three images)
+has `TGzInflateBuf(streambuf*)`, `TDataError()`, `~TDataError`,
+`TDataError`'s copy constructor, `??_GTGzInflateBuf`, `~TGzInflateBuf`
+(game 0x4d6050..0x4d6820). The deleting destructor is written when the
+constructor is compiled, so the copy constructor ahead of it means the
+first `throw TDataError()` was read before the constructor: `_mustGetC`
+(inline, throws) is defined beside the other byte readers ahead of it.
+Defined last, the copy constructor followed `??_GTGzInflateBuf`. The map
+editor, whose constructor calls `_mustGetC` out of line, shows the place:
+`_mustGetC` (0x4499bf) between `~TDataError` and the copy constructor.
+`TDataError()` (inline) stands right behind the constructor only as an
+in-class body; defined behind the constructor it followed the compiler's
+members written there.
+
 What retail shows with these rules:
 
 - `DIBSection` (both editors): `~TBitmapBase`, `??_GTBitmapBase`,

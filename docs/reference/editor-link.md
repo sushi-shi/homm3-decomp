@@ -768,6 +768,19 @@ fold-mates count, so only differences count), and the linked figure:
   `~TMemoryDC` as in retail (0x403af0, 0x403b10; the two are rows of
   another unit in the symbol table, so the per-object count above did not
   show them). No section's bytes change in any object.
+- Round 4 (lane OO): `gzinflatebuf`'s `TDataError()` is an in-class body
+  and `_mustGetC` is defined ahead of the inflater's constructor
+  ([emission order](../vc6/emission-order.md#the-closing-batch-template-instances-2026-12-07-lane-fo-b),
+  the copy constructor paragraph): 3 -> 1 names out (the one left is a fold
+  mate), the map editor's object 2 -> 0, the game's in retail's order;
+  code-order 88 -> 85. Left per object: `Campaign` 28 (fold mates and the
+  class order of the closing batch, which `TScenario::getPlayer` blocks:
+  its return type names `TCampaignScenarioMap::TPlayerInfo`, so the map's
+  class cannot follow `TScenario` as retail's instance order says),
+  `GameMapHeader` 3 (not exact), `EditStartingBonusDlg` 2 (`create` is a
+  fold mate; `CButton()` open, see emission order), `Army` 1 (the stream header, above),
+  `DIBSection`, `gzinflatebuf`, `ScenarioPropsProloguePage` 1 each, all
+  fold mates.
 
 ### Library load order and the last Rich object (2026-12-07, round 2)
 
