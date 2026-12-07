@@ -1131,6 +1131,42 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // EDI; the re-read lands in EDX), but it emits the new player's address
 // ahead of the old town test: 95.93 (an old-player reference bound first,
 // pPlayer, then the old town type 95.70). Retail tests the old town first.
+// Lane FS (2026-12-07), every form judged by a C2 replay with the
+// pBonusOptions group's priority raised (HOMM3_VC6_PRIO_ADD, state-oracle.md):
+// - the hero test as if/else with the player's heroes bound in the else arm
+//   gives retail's `add ecx, 0xc` / `mov ebp, [ecx + 4]` (the map's address
+//   is one value because its base, pPlayer, lives in the frame); C2 merges
+//   the two removeBonus calls. The `||` form with two getHeroes() calls,
+//   an else-if with two calls, and a contains(map, key) or hasHero() inline
+//   (end() out of line at depth 3) do not.
+// - the crossover choice bound before the test and written through, the
+//   player still read through getChoices()[i]: retail's `lea ecx, [eax +
+//   8*esi]` / `mov [ecx + 4], ebp`. Reading through the reference, an int
+//   player local, a named player reference or a choice pointer load m_pMap
+//   first and move firstPlayer to the frame (98.22 forced); setPlayer()
+//   on m_choices[i], with either read, keeps `lea [.. + 4]`. A more natural
+//   spelling with the same order (read, then m_pMap) is not found yet.
+// With both, the forced replay is byte-identical to retail (100.00); the
+// plain build is 96.73 because the coloring order is still a tie: the
+// pBonusOptions group and the hero loop's index both have priority 87 and
+// the index wins it (larger tie key; the building loop's index has 83).
+// Any single value more in a block that references pBonusOptions before
+// the hero loop (bonus-branch entry +4, setPlayer arm, the size() call
+// block or the hero size test +2), or one fewer in a block it is carried
+// through (+1), closes it. A block's weight counts every symbol it
+// references, constants included (bit masks, -1, the casts' RTTI
+// addresses hoisted to the loops' common dominator or preheader).
+// Not moving the tie (same priorities, same bytes): for-loop and guarded
+// do-while spellings, --i, continue forms, nested ifs or De Morgan for the
+// town test, named old-player/old-map/bonus-vector/bonus-pointer/count/
+// bool locals, getMainTownType as if/return, unsigned or int accessor and
+// town-type types, the hero count through getNumBonuses() (inlines there
+// from a root cost of about 1420; the trace has 1343). Moving it the wrong
+// way or changing code: a named building cast result (pBonusOptions 91,
+// building index 91, tie again), an int player local or direct m_aPlayer[]
+// indexing (player*28 shared, 97.0..97.3 forced), the new town type read in
+// the condition (97.8), the test-first player (natural priority 95 and
+// retail's registers, but the pointer is recomputed after the join, 95.35).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
@@ -1163,9 +1199,13 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                 TScenarioHeroBonus* pHeroBonus = dynamic_cast<TScenarioHeroBonus*>(pBonusOptions->getBonuses()[i].get());
                 if (pHeroBonus != NULL && pHeroBonus->getHero() != kMostPowerfulHero) {
                     int hero = pHeroBonus->getHero();
-                    if ((hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown())
-                            || pPlayer->getHeroes().find(hero) == pPlayer->getHeroes().end())
+                    if (hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown()) {
                         pBonusOptions->removeBonus(i);
+                    } else {
+                        const map<int, string>& heroes = pPlayer->getHeroes();
+                        if (heroes.find(hero) == heroes.end())
+                            pBonusOptions->removeBonus(i);
+                    }
                 }
             }
         } else {
@@ -1173,8 +1213,9 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                 TScenarioOptionsCrossoverScenario* pCrossoverOptions
                     = static_cast<TScenarioOptionsCrossoverScenario*>(m_pStartingOptions.get());
                 for (unsigned int i = 0; i < pCrossoverOptions->getChoices().size(); i++) {
+                    TScenarioOptionsCrossoverScenario::TChoice& choice = pCrossoverOptions->m_choices[i];
                     if (!m_pMap.get()->getPlayer(pCrossoverOptions->getChoices()[i].getPlayer()).isHumanPlayable())
-                        pCrossoverOptions->m_choices[i].m_player = firstPlayer;
+                        choice.m_player = firstPlayer;
                 }
             } else {
                 unsigned int playerIndex;
