@@ -7,8 +7,8 @@
 // Victor build `repfiles98.dll` (addresses below), where the module stands
 // as one group (0x402248..0x403018). The row matcher and both palette
 // searches are hand assembly there and are written as C with the same
-// operations. The original source and object names are unknown; internal
-// names are ours.
+// operations. Internal names are
+// ours where VICDEFS.H gives none.
 #include "va.h"
 
 #include <stdlib.h>

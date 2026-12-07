@@ -31,11 +31,9 @@
 // public wrappers use stdcall (ret N), while the allocation worker and
 // dimension helper use cdecl. The compiled wrappers omit EBP frames.
 
-// Recovered external-library code is in src/victor*.cpp, one file per
-// library member; original source/object filenames are unavailable.
-// Separate VC6 profiles reproduce the allocation/validation wrappers and
-// all three assembly kernels, including the RLE decoder's register saves.
-// The remaining library band is only partly reconstructed; vendor/ is pristine.
+// Recovered external-library code is in vendor/victor-4.11/, one C file per
+// library member under its original module name (viccore.c, flip.c,
+// savepcx.c, onebit.c, ...); see README.md there.
 #ifndef HOMM3_PCX_H
 #define HOMM3_PCX_H
 

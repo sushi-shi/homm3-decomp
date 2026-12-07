@@ -8,8 +8,8 @@
 // (addresses below), where the module stands as one group
 // (0x406948..0x4074dc). The row kernels use `cld`, string instructions and
 // `ror`/`adc` mask steps there (inline assembly); they are written as C
-// with the same control flow. The original source and object names are
-// unknown; internal names are ours.
+// with the same control flow. Internal names are
+// ours where VICDEFS.H gives none.
 #include "va.h"
 
 #include <stdlib.h>

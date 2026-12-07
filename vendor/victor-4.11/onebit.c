@@ -1,11 +1,11 @@
-// Reconstructed Victor bit-range helpers (Catenary Systems). The original
-// library object name is unknown; this filename is a provisional semantic
-// grouping. Retail links the two helpers after every other Victor function:
-// flipimage's member names them after the allocation member's cleanup table
-// has named the eight lock members. They reproduce retail register
-// allocation only in a unit of their own (with the full victor.cpp before
-// them VC5 swaps the insertion's final mask registers). flipimage and
-// loadpcx call them out of line.
+// onebit.c - Victor's one-bit row helpers (Catenary Systems), the 1993 DOS
+// library's module of that name (STORE1BPPBITS_, ALIGN1BPPBITS_). Retail
+// links the two after every other Victor function: flipimage's member names
+// them after the allocation member's cleanup table has named the eight lock
+// members. flipimage and loadpcx call them out of line.
+// Store1bppBits_'s final merge follows VC5's period-64 handle state, the
+// number of declarations ahead of the two mask tables
+// (docs/vc6/victor-library.md, "The declaration count").
 #include "va.h"
 
 #include <string.h>

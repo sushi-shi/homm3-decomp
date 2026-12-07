@@ -10,8 +10,8 @@
 // PackBits packer and unpacker (0x4062f8..0x406504). The DLL keeps the
 // last three in objects of their own; retail's member count leaves no room
 // for them outside a linked member, and the TIFF module is their caller.
-// The module's state is .bss (not claimed). The original source and object
-// names are unknown; internal names are ours.
+// The module's state is .bss (not claimed). Internal names are
+// ours where VICDEFS.H gives none.
 #include "va.h"
 
 #include <stdlib.h>

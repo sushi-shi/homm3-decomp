@@ -5,8 +5,8 @@
 // /OPT:REF drops every other function below (VC5's /O2 implies /Gy). The
 // bodies are reconstructed from the 1997 Victor build `repfiles98.dll`
 // (addresses below), where the module stands as one group
-// (0x408ce4..0x409cc8). Its state is .bss (not claimed). The original
-// source and object names are unknown; internal names are ours.
+// (0x408ce4..0x409cc8). Its state is .bss (not claimed). Internal names are
+// ours where VICDEFS.H gives none.
 #include "va.h"
 
 #include <stdlib.h>

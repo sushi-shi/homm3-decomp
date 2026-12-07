@@ -1292,6 +1292,16 @@ library has one profile here.
 
 The merge takes two members out of the link (21 units to 19).
 
+### h3ccmped, full build
+
+With all of the above and lane FB's `.bss` layout (full build, all gates
+pass, placements regenerated): MAX 1608/1610 as before; link-diff headers
+0, rich 3, imports 0, size 0, section-sizes 0 (was 112), bss-size 0,
+code-order 102 (was 112), padding 4 (was 13), bss-misplaced 113, data 0.
+Rich `@comp.id` 0/0 is retail 80, candidate 78: with the PCX code in one
+object, two members that only dropped code reaches are still missing (the
+split PCX units stood in for them in the count).
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions

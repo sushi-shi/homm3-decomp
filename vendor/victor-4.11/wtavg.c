@@ -4,8 +4,8 @@
 // nothing in the images averages images, so /OPT:REF drops `wtaverage` and
 // its row kernel (VC5's /O2 implies /Gy). The member has no .data or
 // .rdata; its weights are .bss (not claimed). The bodies are reconstructed
-// from the 1997 Victor build `repfiles98.dll` (addresses below). The
-// original source and object names are unknown; internal names are ours.
+// from the 1997 Victor build `repfiles98.dll` (addresses below). Internal names are
+// ours where VICDEFS.H gives none.
 #include "va.h"
 
 #include "victor.h"

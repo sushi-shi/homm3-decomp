@@ -9,8 +9,8 @@
 // kernels use `cld`, string instructions and `rcl` bit steps there (inline
 // assembly); they are written as C with the same control flow. Errors deep
 // in the decoder and the encoder raise exceptions that the scan loops
-// catch. The module's state is .bss (not claimed). The original source and
-// object names are unknown; internal names are ours.
+// catch. The module's state is .bss (not claimed). Internal names are
+// ours where VICDEFS.H gives none.
 #include "va.h"
 
 #include <stdlib.h>

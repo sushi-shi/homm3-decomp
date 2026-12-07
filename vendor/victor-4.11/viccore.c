@@ -1,6 +1,7 @@
-// Reconstructed Victor Image Processing Library code (Catenary Systems).
-// This grouping filename is provisional: the original library source/object
-// names are unavailable. Retail library ownership follows imgdes, the public
+// viccore.c - Victor's core module (Catenary Systems): image allocation and
+// release, validation, the default palette and the library initializer, as
+// the DOS libraries' VICCORE.C groups them (the one source file Catenary
+// shipped to customers). Retail library ownership follows imgdes, the public
 // PCX APIs and the image-allocation/Win32 import band described in pcx.h.
 #include "va.h"
 
