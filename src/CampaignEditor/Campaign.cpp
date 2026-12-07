@@ -1152,6 +1152,15 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // A static inline getBonusPlayer(map, options, firstPlayer) returning the
 // player info from both paths (88.00): one more root site sends the hero
 // test's map end() out of line and the two returns merge two branches.
+// Lane CC2 (2026-12-07): in the setPlayer arm both sides form the record's
+// address with the same lea; retail writes it over the dying index (EDX,
+// the join register), ours over the dying base (EAX) and copies it to EDX.
+// Re-pointing through m_aPlayer[firstPlayer] instead of getPlayer and
+// declaring pPlayer ahead of pOldMap are byte-identical; testing the
+// getPlayer(getPlayer()) expression with pPlayer defined from it first
+// 94.81. The map editor's first-player searches (MapValidation.cpp) and
+// the bonus dialog's town-type test (OnSelChangePlayerCombo, new type read
+// after the -1 check) do not fit retail's order here.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
