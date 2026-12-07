@@ -959,24 +959,15 @@ void town::destroy_extra_capitol()
 }
 
 // Dreamcast town.cpp:2087 copies the mask before the building loop.
-// VC6's expansion here changes which half of the 64-bit mask stays in EBX:
-// retail ANDs each loaded bit half with the mask (the low half reloaded, the
-// high half in EBX), this source ANDs a copy of the mask with the bit, the
-// operand choice docs/vc6/regalloc.md records for HasBuilding chains.
 // Dreamcast's scopes and rows give the statement shapes below: unbraced
 // arms at lines 1353/1355, 1367 and 1385 (one scope each), a braced body at
 // 1378 (a coincident pair), and the cell fetched on line 1372 before
-// ConvertObject on 1373. All are byte-neutral under VC6, as are a bool or
-// initialised form of the three leading locals and the helper's loop index
-// declared outside the for or as long (99.58% in every case).
-// 2026-12-06: bisected to 8420bdeb5, where bitNumber's definition left this
-// unit for castle.cpp (its retail data order): with the table defined here
-// VC6 kept the mask's high half in EBX. A sized extern declaration
-// (bitNumber[64]) and static linkage for g_hordeBuildings or g_siloIncome
-// are byte-flat. 2026-12-06: bitNumber defined back at the top of this unit
-// (castle.cpp extern) is flat here (99.58) and lowers SetupCastle to 98.47;
-// its definition's location is not what changed (behavior-catalog D28 does
-// not carry over to the 64-bit AND chains).
+// ConvertObject on 1373. The locals are the unoptimized SoD 3.1 game's
+// (versions/sod-chs-2000, 0x6d0fb0: one /Od frame slot per local, in
+// declaration order): hadFort, hadCapitol, then built from create_building,
+// and ONE hero pointer, declared behind the cell block, that both
+// special-effect arms assign. That declaration order takes this body from
+// 99.58% to exact.
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
 MAC_ADDRESS(0x1b43ac, 0x420)  // anchor-global
@@ -985,10 +976,9 @@ type_building_id town::BuildBuilding(int buildingId,
                                      bool SetBuiltFlag,
                                      bool apply_special_effect)
 {
-    type_building_id built;
     bool hadFort = IsCastle();
     bool hadCapitol = IsCapitol();
-    built = create_building(type_building_id(buildingId));
+    type_building_id built = create_building(type_building_id(buildingId));
 
     if (SetBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {
         if (gpGame->sSetup.difficulty >= 2
@@ -1030,13 +1020,14 @@ type_building_id town::BuildBuilding(int buildingId,
         }
     }
 
+    hero* pHero;
     if (garrisonHero != -1 && apply_special_effect) {
-        hero* pGarrisonHero = gpGame->GetHero(garrisonHero);
-        ApplySpecialBuildingEffect(pGarrisonHero);
+        pHero = gpGame->GetHero(garrisonHero);
+        ApplySpecialBuildingEffect(pHero);
     }
     if (occupyingHero != -1 && apply_special_effect) {
-        hero* visitingHero = gpGame->GetHero(occupyingHero);
-        ApplySpecialBuildingEffect(visitingHero);
+        pHero = gpGame->GetHero(occupyingHero);
+        ApplySpecialBuildingEffect(pHero);
     }
     return built;
 }
