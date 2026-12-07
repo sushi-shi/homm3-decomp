@@ -1119,10 +1119,10 @@ static int victorJpegBuildColorTables(void)
     g_victorJpegColorTables.m_greenFromCb = (long*)(tables + 0x800);
     for (i = 0; i < 256; ++i) {
         int value = i * 2 - 255;
-        g_victorJpegColorTables.m_redFromCr[i] = (short)((value * 11485 + 0x2000) / 16384);
-        g_victorJpegColorTables.m_blueFromCb[i] = (short)((value * 14516 + 0x2000) / 16384);
-        g_victorJpegColorTables.m_greenFromCb[i] = -(value * 2819);
-        g_victorJpegColorTables.m_greenFromCr[i] = 0x2000 - value * 5850;
+        g_victorJpegColorTables.m_redFromCr[i] = (short)((value * 22970 / 2 + 0x2000) / 16384);
+        g_victorJpegColorTables.m_blueFromCb[i] = (short)((value * 29032 / 2 + 0x2000) / 16384);
+        g_victorJpegColorTables.m_greenFromCb[i] = -value * 5638 / 2;
+        g_victorJpegColorTables.m_greenFromCr[i] = 0x2000 - value * 11700 / 2;
     }
     return 0;
 }
