@@ -11,6 +11,13 @@
 #include "bitset_iterator.h"
 #include "campaignmap.h"
 #include "herotraits.h"
+// The artifact header is read ahead of the campaign's own, as the bonus and
+// crossover pages read it: its combination records instantiate
+// bitset<kNumArtifacts> before the crossover's creature plane does, and
+// retail's closing batch has the artifact plane's reference assignment and
+// set ahead of the creature plane's (0x40f4e0 before 0x40f550, 0x40f940
+// before 0x40f9a0). Read behind it, the creature plane's came first.
+#include "artifact.h"
 #include "CampaignEditor/Campaign.h"
 // The stream header is read behind the campaign's own header. Its string
 // reader names the bulk read and std::copy<char*> when it is read, and the
