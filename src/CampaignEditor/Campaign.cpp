@@ -1280,6 +1280,15 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // break other Campaign functions) leave setMap at 96.73. The duplicated
 // setPlayer arm stays at 98.91 with pBonusOptions lowered back to 91 or 88
 // (HOMM3_VC6_PRIO_ADD), so its residue is not the overshoot.
+// Round 7: a generator over 66 transforms (loop forms, index types, named
+// bindings, accessor shapes, test forms and order, helper extraction,
+// repair before the town types) compiled 2,469 singles, pairs and triples.
+// The named building cast result is the only one that moves the priorities
+// without changing code. Best: that cast with the else arm's find written
+// as `pPlayer->getHeroes().find(hero) == pPlayer->getHeroes().end()`
+// (pBonusOptions 93, building index 91, hero index 89: retail's order) at
+// 99.39; without a bound map the heroes address folds into
+// `lea ecx, [eax + 0xc]` where retail adds 0xc to the reloaded player.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
