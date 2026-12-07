@@ -1663,9 +1663,13 @@ Probes run one at a time: `cc_wrap`'s retail-path staging names one
 toolchain tree in the shared Wine prefix, so the build cannot run beside
 a sweep either.
 
-Result: no single rotation (one or two steps, any request) improves
-`matchcolorimageex` (pass 2, 220 requests), `loadbmp`, the RLE8 unpacker or
-`resize`. Their residues are not the rotating cursor: the preferred-register
+Result: no single rotation (one or two steps, any request) brings a claim
+to retail: `matchcolorimageex` (pass 2, 220 requests), the cover row
+kernel, `loadbmp` (35.44 to 35.6 at best), the RLE8 unpacker and `resize`
+(36.38 to 36.79). `matchcolorimageex` and `colorscatter` share one residue,
+the image row setup (`from`, `lastRow = ibuff + buffwidth`): the archive
+holds `buffwidth` in EDX and `ibuff` in ECX, ours the reverse, under every
+operand and statement order tried. Their residues are not the rotating cursor: the preferred-register
 path or C2's global coloring and spill priorities decide them, and porting
 the `color` and `priority` knobs needs VC5's coloring pass located and
 hooked as the VC6 shim does (`shim/register_trace.c`, about a hundred
