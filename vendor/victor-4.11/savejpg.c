@@ -1907,9 +1907,10 @@ static void victorJpegFillBuffer(void)
             RaiseException(0xe0000071, 0, 0, 0);
     }
     margin = (int)(g_victorJpegBytesRead - 32);
-    g_victorJpegEnd = g_victorJpegBytesRead;
     if (margin > 0)
         g_victorJpegEnd = margin;
+    else
+        g_victorJpegEnd = g_victorJpegBytesRead;
     g_victorJpegPosition = 0;
 }
 
