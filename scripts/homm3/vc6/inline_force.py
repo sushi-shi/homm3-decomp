@@ -100,10 +100,16 @@ def parse_colors(text: str, symbol: str) -> list[dict]:
         if fields["root"] not in roots:
             continue
         mask = int(fields["eligible"], 16)
-        rows.append(dict(k=int(fields["k"]), chosen=int(fields["chosen"]),
-                         eligible=[r for r in range(1, 9) if mask >> r & 1],
-                         priority=int(fields["priority"]),
-                         forced=int(fields.get("forced", 0))))
+        row = dict(k=int(fields["k"]), chosen=int(fields["chosen"]),
+                   eligible=[r for r in range(1, 9) if mask >> r & 1],
+                   priority=int(fields["priority"]),
+                   forced=int(fields.get("forced", 0)))
+        if "cost" in fields:
+            # Signed per-register costs, EAX..EDI (index 0 = register 1).
+            row["cost"] = [int(value) for value in fields["cost"].split(",")]
+        if "group" in fields:
+            row["group"] = fields["group"]
+        rows.append(row)
     return rows
 
 

@@ -422,6 +422,52 @@ with its normal-profile compile. Artifacts and the 45-choice replay are under
 function remains at 96.6403%; none of these diagnostic hooks changes a
 compiler decision or constitutes a matching checkpoint.
 
+#### Tracing it: `homm3 vc6 color-trace` (2026-12-07)
+
+```sh
+homm3 --image h3ccmped vc6 color-trace 0x00408dd0            # order, priority, costs
+homm3 --image h3ccmped vc6 color-trace 0x00408dd0 --probe --save base
+homm3 --image h3ccmped vc6 color-trace 0x00408dd0 --only 6,8 --verbose
+homm3 vc6 color-trace --show base                            # saved, verbose
+homm3 vc6 color-trace --compare base variant                 # align by footprint
+```
+
+The forcing shim's `0x24748` hook (decision-forcing.md, stage C) also logs
+the cost array `0x9d868` (nine signed dwords, indexed by register number)
+and the group pointer. Each row prints C2's processing order `k`, the
+priority at `group+0x0c`, the eligible registers with their costs and the
+choice; every row is checked against the lowest-cost/preference-table rule
+(`!!` marks a row the rule does not reproduce). Groups have no source names:
+`--probe` forces each decision to its next eligible register (one replay per
+decision) and lists the instructions that move, which names the group, and
+scores that alternative against retail's strict stream (`<<<` marks a
+decision retail made the other way). `--only K,...` probes a subset. Forcing
+changes neither source nor TU state; it only shows which group's priority,
+eligibility or cost to move with a source hypothesis. A replay recaptures
+the unit once (a few minutes for a large TU); probing costs one C2 replay
+per decision.
+
+First use, `TScenario::_TImpl::setMap` (h3ccmped 0x408dd0, 96.90%): 78
+decisions, all reproduced by the rule. The ESI/EDI swap is an order
+difference between three groups that share the bonus branch:
+
+| k | priority | ours | members (footprint) | retail |
+|---|---|---|---|---|
+| 6 | 83 | ESI | `pOldMap`'s wrapper, the new player's index×7, the building-bonus loop index | EDI |
+| 7 | 81 | ESI | the hero-bonus loop index | EDI |
+| 8 | 81 | EDI | the zero constant and `pBonusOptions` | ESI |
+
+ESI is eligible for the zero/`pBonusOptions` group only while neither of the
+other two holds it, so retail must color it first: forcing k=6 and k=7 to
+EDI lets it take ESI and lifts the strict similarity 0.8456 -> 0.9808. The
+source target is that group's priority above 83 (or both others below 81)
+with the same instructions. Spelling the bonus loop `while (i-- > 0)` lowers
+k=6 to 81 but changes the loop code; re-reading the player through
+`pBonusOptions->getPlayer()` after `setPlayer` leaves the priorities
+unchanged (the read is forwarded before coloring); testing the player first
+and taking `pPlayer` once after the join raises the group to 89 (0.9511)
+but adds the reload retail does not have.
+
 #### Static storage class can prevent propagation (2026-09-07)
 
 The two end-pointer loads above diverge during propagation, before register

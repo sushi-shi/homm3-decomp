@@ -200,6 +200,19 @@ static void __cdecl colorDecision(unsigned long *regs)
         writeString(h, " eligible="); writeHex(h, eligible);
         writeString(h, " priority="); writeSignedDecimal(h, *(long *)(group + 0x0c));
         if (forced) { writeString(h, " forced="); writeDecimal(h, forced); }
+        /* 0x9d868 still holds this group's signed per-register costs (nine
+         * dwords indexed by C2 register number); C2 chose the eligible
+         * register of lowest cost, ties in preference-table order
+         * (regalloc.md section 3b). Read-only. */
+        {
+            const long *cost = (const long *)((char *)g_real + 0x9d868);
+            writeString(h, " cost=");
+            for (r = 1; r <= 8; ++r) {
+                if (r > 1) writeString(h, ",");
+                writeSignedDecimal(h, cost[r]);
+            }
+        }
+        writeString(h, " group="); writeHex(h, (unsigned long)group);
         writeString(h, "\n"); CloseHandle(h);
     }
     SetLastError(lastError);

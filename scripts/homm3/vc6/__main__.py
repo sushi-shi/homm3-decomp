@@ -193,6 +193,24 @@ def _build_parser() -> argparse.ArgumentParser:
     prr.add_argument("--iterations", type=int, default=6)
     prr.add_argument("--passes", type=int, default=2)
 
+    pct = ss.add_parser("color-trace", help="C2's global register assignment for one "
+                        "function: order, priority, eligible registers, costs; --probe "
+                        "names each group by its footprint and scores it against retail")
+    pct.add_argument("target", nargs="?")
+    pct.add_argument("--probe", action="store_true",
+                     help="force each decision to its next eligible register to find "
+                     "its instructions (one replay per decision)")
+    pct.add_argument("--no-retail", action="store_true",
+                     help="with --probe, skip scoring the alternatives against retail")
+    pct.add_argument("--save", metavar="NAME",
+                     help="keep the report as build/vc6/color-trace/NAME.json")
+    pct.add_argument("--compare", nargs=2, metavar=("A", "B"),
+                     help="line up two saved reports by footprint")
+    pct.add_argument("--verbose", action="store_true",
+                     help="list each probed group's moved instructions")
+    pct.add_argument("--show", metavar="NAME", help="print a saved report verbosely")
+    pct.add_argument("--only", metavar="K,K", help="probe only these decision numbers")
+
     pra = ss.add_parser("reg-reach-all", help="batch reg-reach over a VA list, reusing "
                         "each function's saved inline rules")
     pra.add_argument("list")
@@ -389,6 +407,7 @@ _TOOLS = {
     "reach-all": ("inline_force", "run_reach_all"),
     "reg-reach": ("inline_force", "run_register_reach"),
     "reg-reach-all": ("inline_force", "run_register_reach_all"),
+    "color-trace": ("color_trace", "run"),
     "cover": ("c2_cover", "run"),
     "state": ("unstable_state", "run_state"),
     "compile-m": ("unstable_state", "run_compile_m"),
