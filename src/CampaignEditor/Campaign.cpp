@@ -1292,6 +1292,12 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // That form is the source below (MAX 96.73 -> 99.39): `vc6 states` finds
 // no single coloring, priority or rotation state that completes it, so the
 // rest is the heroes map's address, an IL value the bound reference keeps.
+// Round 8: with the map bound again (a reference in the else arm, at the
+// hero test, before the loop, as a pointer, through a TPlayerInfo
+// reference, as the field, with a named iterator, a contains helper, a
+// switch on the hero, continue forms, a remove flag, the generated test on
+// the field) pBonusOptions and the building index tie at 91 or the code
+// changes; 189 compiled variants (singles, pairs, triples) never pass 99.39.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
