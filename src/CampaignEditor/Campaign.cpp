@@ -1307,6 +1307,13 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // the find (no spill to undo). With the map bound, `states --with prio`
 // gives 100.00 for pBonusOptions +1 or the building index -1; unbound, no
 // coloring, priority or rotation state passes 99.48.
+// Round 11: retail's bytes pin the type test (___RTDynamicCast from the
+// TScenarioStartingOptions to the TScenarioOptionsBonus descriptor, then a
+// reload of m_pStartingOptions); the options classes have no type getter
+// and the other dispatch sites use their visitor. With the map bound, the
+// options pointer through `&*`, a C cast, `this->`, a const pointer, a
+// named options pointer held across the cast, a const or implicit test are
+// all the same bytes and 91/91; a pointer declared in the test changes code.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
