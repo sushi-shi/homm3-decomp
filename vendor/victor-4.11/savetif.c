@@ -1895,7 +1895,6 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
     unsigned short count;
     long position;
     long valueOffset;
-    unsigned long values[3];
     int status = 0;
     int photometric = 0;
     int size;
@@ -1932,7 +1931,7 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
         *next = *(long*)(entries + size);
         for (offset = 0; offset < size; offset += 12) {
             VictorTiffEntry* entry = (VictorTiffEntry*)(entries + offset);
-            if (g_victorTiffMotorola)
+            if (g_victorTiffMotorola != 0)
                 victorSwapShorts(entry, 2);
             switch (entry->m_tag) {
             case 0x100:
@@ -1941,20 +1940,17 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
             case 0x101:
                 status = victorTiffEntryValue(entry, &data->m_length);
                 break;
-            case 0x102:
-                victorTiffEntryOffset(entry, &valueOffset, position + offset);
-                if (entry->m_count <= 3) {
-                    victorTiffReadValues(valueOffset, entry->m_type, values, entry->m_count);
-                    g_victorTiffBitsPerSample = (unsigned short)values[0];
-                    data->m_bitsPerSample = values[0] & 0xffff;
-                    if (values[2] == 8 && entry->m_count == 3)
-                        g_victorTiffBitsPerSample = 24;
-                } else {
-                    status = -6;
-                }
-                break;
             case 0x103:
                 status = victorTiffEntryValue(entry, &data->m_compression);
+                break;
+            case 0x115:
+                status = victorTiffEntryValue(entry, &data->m_samplesPerPixel);
+                break;
+            case 0x116:
+                status = victorTiffEntryValue(entry, &g_victorTiffRowsPerStrip);
+                break;
+            case 0x13d:
+                status = victorTiffEntryValue(entry, &g_victorTiffPredictor);
                 break;
             case 0x106:
                 status = victorTiffEntryValue(entry, &data->m_photometric);
@@ -1963,16 +1959,30 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
             case 0x10a:
                 status = victorTiffEntryValue(entry, &g_victorTiffFillOrder);
                 break;
+            case 0x124:
+                status = victorTiffEntryValue(entry, &g_victorTiffT4Options);
+                break;
+            case 0x11c:
+                status = victorTiffEntryValue(entry, &data->m_planarConfiguration);
+                break;
+            case 0x102: {
+                unsigned long bits[3];
+                victorTiffEntryOffset(entry, &valueOffset, position + offset);
+                if (entry->m_count <= 3) {
+                    victorTiffReadValues(valueOffset, entry->m_type, bits, entry->m_count);
+                    g_victorTiffBitsPerSample = (unsigned short)bits[0];
+                    data->m_bitsPerSample = bits[0] & 0xffff;
+                    if (bits[2] == 8 && entry->m_count == 3)
+                        g_victorTiffBitsPerSample = 24;
+                } else {
+                    status = -6;
+                }
+                break;
+            }
             case 0x111:
                 victorTiffEntryOffset(entry, &g_victorTiffStripOffsetsOffset, position + offset);
                 g_victorTiffStripOffsetsType = entry->m_type;
                 g_victorTiffStrips.m_count = entry->m_count;
-                break;
-            case 0x115:
-                status = victorTiffEntryValue(entry, &data->m_samplesPerPixel);
-                break;
-            case 0x116:
-                status = victorTiffEntryValue(entry, &g_victorTiffRowsPerStrip);
                 break;
             case 0x117:
                 victorTiffEntryOffset(entry, &g_victorTiffStripByteCountsOffset,
@@ -1980,39 +1990,34 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
                 g_victorTiffStripByteCountsType = entry->m_type;
                 break;
             case 0x11a:
-            case 0x11b:
+            case 0x11b: {
+                unsigned long resolution[2];
                 victorTiffEntryOffset(entry, &valueOffset, position + offset);
-                victorTiffReadValues(valueOffset, entry->m_type, values, entry->m_count);
+                victorTiffReadValues(valueOffset, entry->m_type, resolution, entry->m_count);
                 if (entry->m_tag == 0x11b)
-                    g_victorTiffYResolution = values[0];
+                    g_victorTiffYResolution = resolution[0];
                 else
-                    g_victorTiffXResolution = values[0];
+                    g_victorTiffXResolution = resolution[0];
                 break;
-            case 0x11c:
-                status = victorTiffEntryValue(entry, &data->m_planarConfiguration);
-                break;
-            case 0x124:
-                status = victorTiffEntryValue(entry, &g_victorTiffT4Options);
-                break;
+            }
             case 0x128:
                 status = victorTiffEntryValue(entry, &g_victorTiffResolutionUnit);
                 break;
-            case 0x129:
+            case 0x129: {
+                unsigned long pages[2];
                 link->m_pageNumberEntry = position + offset;
                 victorTiffEntryOffset(entry, &valueOffset, position + offset);
-                victorTiffReadValues(valueOffset, entry->m_type, values, entry->m_count);
-                g_victorTiffPageCount = (short)values[0];
-                g_victorTiffPageIndex = (short)values[1];
+                victorTiffReadValues(valueOffset, entry->m_type, pages, entry->m_count);
+                g_victorTiffPageCount = (short)pages[0];
+                g_victorTiffPageIndex = (short)pages[1];
                 break;
-            case 0x13d:
-                status = victorTiffEntryValue(entry, &g_victorTiffPredictor);
-                break;
+            }
             case 0x140:
                 victorTiffEntryOffset(entry, &g_victorTiffColormapOffset, position + offset);
                 g_victorTiffColormapSize = entry->m_count;
                 break;
             }
-            if (status)
+            if (status != 0)
                 break;
         }
         if (data->m_compression == 2 && !photometric)
@@ -2101,10 +2106,9 @@ static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned long* value)
     } else if (entry->m_type == 4) {
         if (g_victorTiffMotorola)
             victorSwapLongs(&entry->m_value, 4);
-    } else {
+    } else
         return -6;
-    }
-    *value = *(unsigned short*)(&entry->m_value);
+    *value = *(unsigned short*)&entry->m_value;
     return 0;
 }
 
