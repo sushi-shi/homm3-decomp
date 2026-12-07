@@ -933,6 +933,42 @@ fold-mates count, so only differences count), and the linked figure:
   editor's own `RawStream.h` (header-paths.tsv,
   [emission order](../vc6/emission-order.md)): `Army` 1 -> 0, code-order
   88 -> 82, no other object's bytes change.
+- Round 6 (lane OC): the copy-on-write handles' members that allocate or
+  release the wrapper (`TRefCountingPtr`'s constructors, destructor and
+  `operator=`, `TRefCountingAutoPtr`'s constructor, destructor and
+  `operator=`) are defined out of their classes and `TRefCountingWrapper`'s
+  destructor is the compiler's; `TScenario::_TImpl` is defined beside its
+  members; the equivalency testers dispatch through a member template, as
+  the map editor's quest and condition testers do; `Campaign.cpp` reads
+  `artifact.h` ahead of `Campaign.h`
+  ([emission order](../vc6/emission-order.md#the-closing-batch-template-instances-2026-12-07-lane-fo-b)).
+  `Campaign` 23 -> 7 names out, code-order 82 -> 71, and with them
+  section-sizes 16 -> 0, padding 24 -> 4 and data-absent 105 -> 53; no
+  function's bytes change in either editor (the map editor's 83 readers of
+  `RefCountingPtr.h` compiled before and after: only BlackBox's and Hero's
+  discarded copies of `~TAllocationFailure` lose their EH frame; rmg_support's
+  copies are the linked ones), and the map editor's `GameMap` object goes
+  from 142 to 69 names out of retail order (those 83 objects 539 -> 449).
+- Left after round 6 (71): 61 rows are `/OPT:ICF` survivors (35 in the
+  objects, 26 in NAFXCW, LIBCMT and LIBCPMT); a model of the array with every
+  object's placed sections in retail's order agrees with retail's survivor
+  no more often than the candidate's (47 and 55 of 123 identified groups),
+  so the survivors do not follow from the object order alone. The ten
+  others: `artifact`'s `basic_string::assign(const char*, size_t)`
+  (retail 0x402fb0 ahead of `bitset<19>::_Xran`, which in the tree first
+  names it; retail's unit named a string from a pointer earlier),
+  `Campaign`'s `ctype<unsigned short>::id` initializers (`_$E245`, retail
+  behind the stream readers' instances), `EditStartingBonusDlg`'s
+  `CButton()` and `??_GCSpinButtonCtrl` (the unit's own stream is about
+  38 KB longer than retail's, above), `GameMapHeader`'s
+  `vector<THeroIdentity>` members behind `bitset<8>`'s (retail instantiated
+  the vector before `TPlayerMask`: the campaign editor's copy of the header
+  read fewer of the map editor's headers ahead of it),
+  `resourcemanager`'s `ios_base::setf` (both editors emit it between
+  `loadSpreadsheet` and `GetSpreadsheet`, h3ccmped 0x445d60, h3maped
+  0x4dcc90, with `ios_base`'s constructor and deleting destructor behind
+  `GetSpreadsheet`, though `reportMissingTypedResource` is its only caller)
+  and four fold mates whose names the classifier does not pair.
 
 ### Library load order and the last Rich object (2026-12-07, round 2)
 

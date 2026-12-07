@@ -549,6 +549,30 @@ What retail shows with these rules:
   first) had no native name; its three callers in
   `ScenarioPropsStartingOptionsPage` (0x42e5a0, 0x42f780) are exact as
   `getMap()->getPlayer(player)`, so it is gone.
+- `Campaign`, lane OC (2026-12-07): rule 3's members enter the sequence of
+  rule 4 where the source first names them, not where they are defined.
+  `TRefCountingAutoPtr<TCampaignScenarioMap>`'s out-of-class constructor and
+  destructor (0x40e990, 0x40ea60) follow `operator<<(ostream&, char)`, the
+  last function template instance `TCampaign::_TImpl::exportText` names:
+  `TScenario::_TImpl`, whose inline bodies name them first, is defined with
+  its members behind `TCampaign`'s (with the implementation class beside
+  `TCampaign::_TImpl` they came ahead of the cloners' `setClone`).
+  `TRefCountingPtr`'s `operator=` (0x40ff90) and every
+  `~TRefCountingWrapper` (0x40ed50, 0x40ee30, behind `??_GTScenario`) are
+  out-of-class and implicit respectively; in the class, `operator=` pulled
+  the wrapper's destructor and the auto pointer's deleting destructor into
+  the first round. The map editor's `GameMap` shows the same members class
+  by class in declaration order (h3maped 0x432b58..0x433c73: constructor,
+  destructor, `operator=`, `_split`); its object went from 142 to 69 names
+  out of retail order with no byte changed.
+- `Campaign`: the right-hand equivalency testers' visits (0x40f7b0..0x40f8c0)
+  stand behind the auto pointer wrapper's constructor (0x40f790), a round
+  after rule 4's instances: the testers are class template instances that
+  a member template instance (`setEquivalent<T>`, the map editor's
+  `_test`) instantiates. Built in each ordinary visit they were in round 1.
+- `Campaign`: `bitset<144>`'s reference assignment and `set` lead
+  `bitset<145>`'s (0x40f4e0, 0x40f940): `artifact.h`'s combination record
+  instantiates `bitset<kNumArtifacts>` before the crossover's creature plane.
 
 ## Inline bodies of a precompiled header (2026-12-07)
 
