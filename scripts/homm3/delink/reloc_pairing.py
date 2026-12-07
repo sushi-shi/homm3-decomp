@@ -78,6 +78,20 @@ STATIC = 3
 LABEL = 6
 FILL = frozenset(b"\x90\xcc")
 
+#: The identity of a frame-handler thunk (`mov eax, OFFSET FuncInfo; jmp
+#: ___CxxFrameHandler`, the final label of a function's `.text$x`). VC6
+#: numbers that `$L` label per compile, so every handle more or fewer in the
+#: unit renumbers it; the identity names the thunk by the function whose EH
+#: prologue pushes it instead (`eh_thunk_key`), which a recompile keeps.
+EH_THUNK_PREFIX = "$ehthunk@"
+EH_THUNK_REASON = "EH handler thunk"
+
+
+def eh_thunk_key(owner_function: str) -> str:
+    """The stable identity name of `owner_function`'s frame-handler thunk."""
+    return EH_THUNK_PREFIX + owner_function
+
+
 #: Placeholder spellings a pairing may replace: the model's dense anchors and
 #: census vtables without a reviewed class.
 PLACEHOLDER_PREFIXES = ("data_", "const_", "bss_", "vtbl_")
@@ -998,7 +1012,7 @@ def data_pairings(claims, sizes: dict[int, int], rows: dict[int, dict],
         if pairing.verdict == "held":
             continue
         if eh_thunk_at(img.pe.read, pairing.owner):
-            pairing.kind, pairing.verdict, pairing.reason = "code", "unit", "EH handler thunk"
+            pairing.kind, pairing.verdict, pairing.reason = "code", "unit", EH_THUNK_REASON
         else:
             pairing.verdict, pairing.reason = "held", "retail operand is not a handler thunk"
     # An admitted anchor's interior operand must not already be another
@@ -1090,6 +1104,16 @@ def runtime_alias_identities(path: Path | None = None) -> list[tuple[int, str, s
             for row in read_tsv(path)[2]]
 
 
+def identity_name(pairing: Pairing) -> str:
+    """The name an identity row gives a unit pairing: its symbol, except a
+    frame-handler thunk, which is named by the one function pushing it."""
+    if pairing.kind == "code" and pairing.reason == EH_THUNK_REASON:
+        owners = {vote.function for vote in pairing.votes}
+        if len(owners) == 1:
+            return eh_thunk_key(owners.pop())
+    return pairing.symbol
+
+
 def address_identities(model, state: State | None = None,
                        base_dir: Path | None = None) -> list[tuple[int, str, str, str, str]]:
     """Phase 2 (resolved model): proven extra names of retail code addresses.
@@ -1123,7 +1147,7 @@ def address_identities(model, state: State | None = None,
         return rows
     for pairing in state.pairings:
         if pairing.verdict == "unit":
-            rows.append((pairing.owner, pairing.symbol,
+            rows.append((pairing.owner, identity_name(pairing),
                          "unit-private" if pairing.raw else "unit-copy", pairing.reason,
                          pairing.unit))
 

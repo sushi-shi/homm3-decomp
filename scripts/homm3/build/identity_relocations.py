@@ -88,6 +88,35 @@ def resolve_name(name: str, symbol_rvas: dict[str, tuple[int, str]],
     return next(iter(found)) if len(found) == 1 else None
 
 
+LABEL_STORAGE = 6
+
+
+def eh_thunk_label(coff: canon.CoffObject, symbol) -> bool:
+    """A local label in a code `.text$x` section: the candidate's spelling of
+    a frame-handler thunk, `$L<n>` with a number the compile chose."""
+    if symbol.section <= 0 or symbol.storage_class != LABEL_STORAGE:
+        return False
+    section = coff.sections[symbol.section - 1]
+    return section.name == ".text$x" and bool(section.characteristics & CNT_CODE)
+
+
+def eh_thunk_address(coff: canon.CoffObject, symbol, owner: str,
+                     identities: dict[tuple[str, str], set[int]],
+                     unit: str = "") -> int | None:
+    """The retail address of `owner`'s frame-handler thunk. The identity is
+    keyed by the pushing function (reloc_pairing.eh_thunk_key), never by
+    the label's number: after a recompile renumbers the labels, a number
+    can name another function's thunk. A table written before that key
+    (no `$ehthunk@` row at all) still resolves by the label, as it did."""
+    from homm3.delink.reloc_pairing import EH_THUNK_PREFIX, eh_thunk_key
+    if not unit:
+        return None
+    found = identities.get((unit, eh_thunk_key(owner)))
+    if not found and not any(name.startswith(EH_THUNK_PREFIX) for _unit, name in identities):
+        found = identities.get((unit, symbol.name))
+    return next(iter(found)) if found and len(found) == 1 else None
+
+
 def _pairs(coff: canon.CoffObject):
     ranges = canon._function_ranges(coff)
     names: dict[str, list] = {}
@@ -185,7 +214,9 @@ def canonicalize(base_payload: bytes, target_payload: bytes,
                     rewrites.append((trel, bsym, struct.unpack_from("<i", bdata, brel.site)[0],
                                      True))
             continue
-        mine = resolve_name(bsym.name, symbol_rvas, identities, unit)
+        mine = (eh_thunk_address(base, bsym, key[0], identities, unit)
+                if eh_thunk_label(base, bsym) else
+                resolve_name(bsym.name, symbol_rvas, identities, unit))
         # A delinked unit can name its own admitted literal copy through the
         # emitted COFF name while symbol_rvas names the DATA_COMPGEN owner.
         # The generated unit-copy proof applies to both sides of this pair.

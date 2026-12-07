@@ -87,16 +87,17 @@ def coff_with_datum(body, site, datum, data_section):
     return bytes(out)
 
 
-def coff_with_eh_thunk(body, site, thunk=b"\xb8\0\0\0\0\xe9\0\0\0\0", pad=b"\xc3"):
-    """.text holding `_f` (DIR32 at `site` to `$L7`) plus a `.text$x`
-    section: `pad` bytes then the `$L7` label on `thunk`."""
+def coff_with_eh_thunk(body, site, thunk=b"\xb8\0\0\0\0\xe9\0\0\0\0", pad=b"\xc3",
+                       label=b"$L7"):
+    """.text holding `_f` (DIR32 at `site` to `label`) plus a `.text$x`
+    section: `pad` bytes then the `label` label on `thunk`."""
     text_raw = 20 + 80
     x_raw = text_raw + len(body)
     child = pad + thunk
     reloc_at = x_raw + len(child)
     symtab = reloc_at + 10
     records = (b"_f\0\0\0\0\0\0" + struct.pack("<IhHBB", 0, 1, 0x20, 2, 0) +
-               b"$L7\0\0\0\0\0" + struct.pack("<IhHBB", len(pad), 2, 0, 6, 0))
+               label.ljust(8, b"\0") + struct.pack("<IhHBB", len(pad), 2, 0, 6, 0))
     out = bytearray(struct.pack("<HHIIIHH", 0x14C, 2, 0, symtab, 2, 0, 0))
     out += b".text\0\0\0" + struct.pack("<IIIIIIHHI", 0, 0, len(body), text_raw,
                                         reloc_at, 0, 1, 0, 0x60000020)
@@ -564,6 +565,35 @@ class EhThunkTests(unittest.TestCase):
         not_last = rp.CandidateObject(coff_with_eh_thunk(
             body, 6, thunk=b"\xb8\0\0\0\0\xe9\0\0\0\0\xc3"))
         self.assertEqual(not_last.eh_thunks, set())
+
+    def test_identity_names_the_thunk_by_its_pushing_function(self):
+        vote = rp.Vote("$L7", 0x22b4c0, 0x22b4c0, 0, 0x1000, 0x1006, DIR32, "exec",
+                       "_f", True, "$L7")
+        pairing = rp.Pairing("$L7", 0x22b4c0, "code", [vote], "unit",
+                             rp.EH_THUNK_REASON, "exec", "$L7")
+        self.assertEqual(rp.identity_name(pairing), rp.eh_thunk_key("_f"))
+        other = rp.Pairing("$S5", 0x22b4c0, "code", [vote], "unit", "x", "exec")
+        self.assertEqual(rp.identity_name(other), "$S5")
+
+    def test_a_renumbered_thunk_label_resolves_by_its_function(self):
+        # The identity outlives a recompile that renumbers `$L7` to `$L9`
+        # (one handle more in the unit); the stale label number does not
+        # resolve, since it may now name another function's thunk.
+        from homm3.build import identity_relocations as ir
+        body = self.PROLOGUE + bytes(4) + b"\xc3"
+        base = coff_with_eh_thunk(body, 6, label=b"$L9")
+        target = coff([("_f", body, [(6, "fn_22b4c0", DIR32)])])
+        keyed = {("exec", rp.eh_thunk_key("_f")): {0x22b4c0}}
+        _out, count = ir.canonicalize(base, target, {}, keyed, unit="exec")
+        self.assertEqual(count, 1)
+        stale = {("exec", rp.eh_thunk_key("_g")): {0x22b4d0},
+                 ("exec", "$L9"): {0x22b4c0}}
+        _out, count = ir.canonicalize(base, target, {}, stale, unit="exec")
+        self.assertEqual(count, 0)
+        # a table from before the key resolves by the label, as it did
+        legacy = {("exec", "$L9"): {0x22b4c0}}
+        _out, count = ir.canonicalize(base, target, {}, legacy, unit="exec")
+        self.assertEqual(count, 1)
 
     def test_retail_operand_must_be_a_thunk(self):
         image = {0x22b4c0: b"\xb8\x10\x20\x30\x00\xe9\x00\x00\x00\x00",
