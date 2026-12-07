@@ -157,10 +157,20 @@ Observed while fixing the game's objects against retail (2026-12-06):
   sources that retail compiled without the precompiled header fit retail's
   walk only without it (MapEditorText, GameObject, Generator, ObjectSprites,
   TownTypeTraits, CampaignEditorText). CampaignEditorText's two
-  `SText::initialize` guards and MapEditorText's remain 8 names above retail:
-  the static data members that `bitmap16.h`, `palette.h` and
-  `cspriteframe.h` declare through `resourcemanager.h`, which retail's text
-  units did not read.
+  `SText::initialize` guards and MapEditorText's remain 8 names above retail.
+  The static data members that `bitmap16.h`, `palette.h` and
+  `cspriteframe.h` declare through `resourcemanager.h`'s `csprite.h` are 8
+  names, and without that include both text units' guards take retail's
+  numbers; but h3ccmped's `TCampaign::_TImpl::importText`,
+  `TCampaignMapWnd::initialUpdate` and the `TScenarioPropsSheet`
+  constructor then lose their exact bytes (measured 2026-12-07 at
+  c1cc3ee58; the three come back when Campaign.cpp reads `csprite.h`, not
+  when a header declares 8 other static members), and h3ccmped's
+  campaignmovie, campaignmusic and creaturetype guards and TownTypeTraits's
+  first guard fit only with the 8 names. Those units reach
+  `resourcemanager.h` through `campaignmap.h` and `ownership.h`, which use
+  no CSprite, so no real include reconciles the two; the text units' 8
+  names stay unexplained.
 
 ## Packing
 
