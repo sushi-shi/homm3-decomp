@@ -468,6 +468,49 @@ unchanged (the read is forwarded before coloring); testing the player first
 and taking `pPlayer` once after the join raises the group to 89 (0.9511)
 but adds the reload retail does not have.
 
+#### The priority (2026-12-07)
+
+`group+0x0c` is computed per register class by `0x22463` (called from the
+allocation driver at `0x2d4c7`; the "groups" are back-end symbol records,
+the same objects `0x2450d` collects from the symbol hash and `0x2371a`
+inserts into the coloring list). It walks the function's basic blocks and,
+for every symbol live in a block:
+
+```
+priority = sum over live blocks b of   m_b * r_b   if the symbol is referenced in b
+                                       -m_b        if it only lives through b
+m_b = (operations in b) * 2^depth(b)      depth: block byte +0x6e (loop nesting)
+r_b = the block's reference count (+0x18; 2 per occurrence)
+```
+
+The three update sites are `0x22d4c` and `0x22d6b` (referenced: `prio +=
+m*refs`, refs reset) and `0x22d99` (live-through: `prio -= m`). The list is
+kept in descending priority, ties by `+0x40` descending (`0x2371a`). So a
+value earns priority for references in long and loop-nested blocks and loses
+it for every block it is merely carried through, each weighted by that
+block's size. Source edits move it only through the IL that survives to
+allocation: copies, dead initializations and re-reads that CSE removes do
+not count (setMap round 5); moving real operations between blocks does.
+
+`homm3 vc6 color-trace SEL --priority` (shim env `HOMM3_VC6_PRIO_TRACE`)
+prints each decision's terms (`b13:+8x4 b16:-6 ...`, block ordinals in walk
+order) and checks them against the priority; a symbol C2 walks twice keeps
+its last walk, and `!!` marks the few rows whose walk the log cannot
+separate.
+
+setMap's zero/`pBonusOptions` group shows the mechanism exactly:
+
+| block | ours (81) | `pPlayer` first (92) |
+|---|---|---|
+| b13, bonus-branch entry (`pBonusOptions` loaded, the old player's index) | +8x4 | +10x4 |
+| b16, after the old town ternary (the new player's address) | -6 | -3 |
+
+Computing `pPlayer` first moves the new player's index and address
+operations from b16, where the group is only carried, into b13, where it is
+referenced: +8 and +3. Retail needs at least +3 over ours (above the 83 of
+the building-bonus index, `b27:+14x4` in its loop) with the old town test
+still emitted first.
+
 #### Static storage class can prevent propagation (2026-09-07)
 
 The two end-pointer loads above diverge during propagation, before register

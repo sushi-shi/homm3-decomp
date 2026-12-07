@@ -169,6 +169,9 @@ class Session:
     last_merges: list = field(repr=False, default_factory=list)
     reference: bytes = field(repr=False, default=b"")
     runs: int = 0
+    # Log C2's priority accumulation (0x22463) for the selected root too.
+    trace_priority: bool = False
+    last_log: str = field(repr=False, default="")
 
     @classmethod
     def open(cls, unit: str, symbol: str, streams: dict | None = None) -> "Session":
@@ -206,6 +209,8 @@ class Session:
                     f"{k}:{reg}" for k, reg in sorted(registers.items()))
             if vetoes:
                 extra["HOMM3_VC6_MERGE_VETO"] = ",".join(str(k) for k in sorted(vetoes))
+            if self.trace_priority:
+                extra["HOMM3_VC6_PRIO_TRACE"] = "1"
         process = build._traceReplay(compiled, self.source, self.flags, self.streams, extra)
         if process.returncode or not compiled.is_file():
             raise RuntimeError("C2 replay failed:\n" + build._tail(process))
@@ -216,6 +221,7 @@ class Session:
               vetoes: set[int] | None = None) -> tuple[bytes, list[dict]]:
         data = self._replay(rules, registers, vetoes)
         log = (self.workdir / "sites.log").read_text(encoding="latin1")
+        self.last_log = log
         self.last_colors = parse_colors(log, self.symbol)
         self.last_merges = parse_merges(log, self.symbol)
         return data, parse_sites(log, self.symbol)

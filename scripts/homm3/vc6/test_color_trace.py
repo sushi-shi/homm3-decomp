@@ -60,5 +60,27 @@ class FootprintTest(unittest.TestCase):
         self.assertIn("esi", text)
 
 
+class PriorityTest(unittest.TestCase):
+    def test_contributions_sum_to_the_priority(self):
+        log = ("sym 00000010 ?root@@YAXXZ\n"
+               "prio root=00000010 sym=00a0b0c0 block=000b0001 depth=0 mult=8 refs=4 before=0 kind=ref\n"
+               "prio root=00000010 sym=00a0b0c0 block=000b0002 depth=0 mult=6 refs=0 before=32 kind=live\n"
+               "prio root=00000099 sym=00a0b0c0 block=000b0003 depth=0 mult=9 refs=2 before=0 kind=ref\n"
+               "prio root=00000010 sym=00a0b0c0 block=000b0004 depth=1 mult=14 refs=2 before=26 kind=ref\n")
+        rows = color_trace.parse_priority(log, "?root@@YAXXZ")["00a0b0c0"]
+        self.assertEqual([r["block"] for r in rows], [0, 1, 2])
+        self.assertEqual([r["delta"] for r in rows], [32, -6, 28])
+        self.assertEqual(color_trace.priority_sum(rows), 54)
+
+    def test_a_second_walk_replaces_the_first(self):
+        log = ("sym 00000010 ?root@@YAXXZ\n"
+               "prio root=00000010 sym=000000c0 block=00000001 depth=0 mult=8 refs=4 before=0 kind=ref\n"
+               "prio root=00000010 sym=000000c0 block=00000002 depth=0 mult=6 refs=0 before=32 kind=live\n"
+               "prio root=00000010 sym=000000c0 block=00000001 depth=0 mult=8 refs=2 before=5 kind=ref\n")
+        rows = color_trace.parse_priority(log, "?root@@YAXXZ")["000000c0"]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(color_trace.priority_sum(rows), 21)
+
+
 if __name__ == "__main__":
     unittest.main()

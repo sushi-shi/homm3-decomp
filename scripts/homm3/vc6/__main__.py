@@ -210,6 +210,8 @@ def _build_parser() -> argparse.ArgumentParser:
                      help="list each probed group's moved instructions")
     pct.add_argument("--show", metavar="NAME", help="print a saved report verbosely")
     pct.add_argument("--only", metavar="K,K", help="probe only these decision numbers")
+    pct.add_argument("--priority", action="store_true",
+                     help="also trace how C2 accumulated each group's priority, block by block")
 
     pra = ss.add_parser("reg-reach-all", help="batch reg-reach over a VA list, reusing "
                         "each function's saved inline rules")

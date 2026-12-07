@@ -235,6 +235,94 @@ static void __declspec(naked) colorHook(void)
     }
 }
 
+/* Priority accumulation (regalloc.md section 3b): the per-class pass at
+ * 0x22463 walks the basic blocks (EBP) and, for each symbol in its live
+ * list (EAX, chained at +0x14), adds ESI x the block's reference count
+ * (+0x18) to the priority (+0x0c) when the symbol is referenced in the block
+ * (0x22d4c and 0x22d6b), else subtracts ESI (0x22d99). ESI is the block's
+ * weight times its live-symbol count. Logged as
+ * "prio root= sym= block= depth= mult= refs= kind=ref|live"; read-only. */
+static void *g_prioRefReturn;
+static void *g_prioRef2Return;
+static void *g_prioLiveTarget;
+
+static void __cdecl prioUpdate(unsigned long *regs, unsigned long kind)
+{
+    /* pushad layout: EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX */
+    unsigned char *sym = (unsigned char *)regs[7];
+    unsigned char *block = (unsigned char *)regs[2];
+    HANDLE h;
+    DWORD lastError;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "prio root="); writeHex(h, g_root);
+        writeString(h, " sym="); writeHex(h, (unsigned long)sym);
+        writeString(h, " block="); writeHex(h, (unsigned long)block);
+        writeString(h, " depth="); writeDecimal(h, block ? block[0x6e] : 0);
+        writeString(h, " mult="); writeSignedDecimal(h, (long)regs[1]);
+        writeString(h, " refs="); writeSignedDecimal(h, *(long *)(sym + 0x18));
+        writeString(h, " before="); writeSignedDecimal(h, *(long *)(sym + 0x0c));
+        writeString(h, kind ? " kind=ref\n" : " kind=live\n");
+        CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) prioRefHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 1
+        push eax
+        call prioUpdate
+        add esp, 8
+        popad
+        popfd
+        mov edi, esi
+        mov ebx, [eax + 0x0c]
+        jmp dword ptr [g_prioRefReturn]
+    }
+}
+
+static void __declspec(naked) prioRef2Hook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 1
+        push eax
+        call prioUpdate
+        add esp, 8
+        popad
+        popfd
+        and cl, 0xef
+        mov edx, [eax + 0x0c]
+        jmp dword ptr [g_prioRef2Return]
+    }
+}
+
+static void __declspec(naked) prioLiveHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 0
+        push eax
+        call prioUpdate
+        add esp, 8
+        popad
+        popfd
+        sub [eax + 0x0c], esi
+        jmp dword ptr [g_prioLiveTarget]
+    }
+}
+
 /* Carried-over back-end state at the start of the selected function
  * (context-variants.md). HOMM3_VC6_SNAPSHOT names a file that receives, on
  * the first selected root only, raw copies of C2's writable image sections
@@ -1364,6 +1452,20 @@ static int installInlineTrace(void)
     if (!patchHook(0x19f8c, siteHook, siteBytes, sizeof siteBytes)) return 0;
     if (!patchHook(0x1a412, candidateHook, candidateBytes, sizeof candidateBytes)) return 0;
     if (!patchHook(0x24748, colorHook, colorBytes, sizeof colorBytes)) return 0;
+    {
+        static const unsigned char refBytes[] = {0x8b,0xfe,0x8b,0x58,0x0c};
+        static const unsigned char ref2Bytes[] = {0x80,0xe1,0xef,0x8b,0x50,0x0c};
+        static const unsigned char liveBytes[] = {0x29,0x70,0x0c,0xeb,0xe8};
+        char flag[4];
+        if (GetEnvironmentVariableA("HOMM3_VC6_PRIO_TRACE", flag, sizeof flag)) {
+            g_prioRefReturn = (char *)g_real + 0x22d51;
+            g_prioRef2Return = (char *)g_real + 0x22d71;
+            g_prioLiveTarget = (char *)g_real + 0x22d86;
+            if (!patchHook(0x22d4c, prioRefHook, refBytes, sizeof refBytes)) return 0;
+            if (!patchHook(0x22d6b, prioRef2Hook, ref2Bytes, sizeof ref2Bytes)) return 0;
+            if (!patchHook(0x22d99, prioLiveHook, liveBytes, sizeof liveBytes)) return 0;
+        }
+    }
     loadMergeVeto();
     loadHashShift();
     if (!loadHandleShift()) return 0;

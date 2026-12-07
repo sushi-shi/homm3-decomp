@@ -84,10 +84,48 @@ def _signature(row: str) -> str:
     return REGISTER_PATTERN.sub("R", row)
 
 
+def parse_priority(text: str, symbol: str) -> dict[str, list[dict]]:
+    """C2's priority accumulation (0x22463) for the root: per symbol (the
+    coloring group pointer), its contribution in each basic block, in block
+    order. A referenced block adds mult x refs, a live-through block
+    subtracts mult (docs/vc6/regalloc.md section 3b)."""
+    roots = inline_force._root_addresses(text, symbol)
+    blocks: dict[str, int] = {}
+    rows: dict[str, list[dict]] = {}
+    for line in text.splitlines():
+        if not line.startswith("prio "):
+            continue
+        fields = dict(word.split("=", 1) for word in line.split()[1:])
+        if fields["root"] not in roots:
+            continue
+        index = blocks.setdefault(fields["block"], len(blocks))
+        mult, refs = int(fields["mult"]), int(fields["refs"])
+        referenced = fields["kind"] == "ref"
+        symbol_rows = rows.setdefault(fields["sym"], [])
+        # C2 can walk a symbol again (a later class pass, or after a split);
+        # a walk restarts when the block order goes back. Keep the last walk
+        # and the value it started from.
+        if symbol_rows and index <= symbol_rows[-1]["block"]:
+            symbol_rows.clear()
+        symbol_rows.append(dict(
+            block=index, depth=int(fields["depth"]), mult=mult, refs=refs,
+            referenced=referenced, delta=mult * refs if referenced else -mult,
+            before=int(fields.get("before", 0))))
+    return rows
+
+
+def priority_sum(rows: list[dict]) -> int:
+    """The priority one walk produces: its starting value plus each block's term."""
+    if not rows:
+        return 0
+    return rows[0]["before"] + sum(row["delta"] for row in rows)
+
+
 def trace(selector: str, *, probe: bool = False, retail: bool = True,
-          only: set[int] | None = None) -> dict:
+          only: set[int] | None = None, priority: bool = False) -> dict:
     selected = _selection.retail(selector)
     session = inline_force.Session.open(selected.unit, selected.name)
+    session.trace_priority = priority
     retail_strict = None
     if probe and retail:
         retail_text, _label = _selection.reference_text(selector)
@@ -97,6 +135,13 @@ def trace(selector: str, *, probe: bool = False, retail: bool = True,
         data, _ = session.force([])
         base = inline_force.strict_stream(session.text(data))
         decisions = [dict(row) for row in session.last_colors]
+        if priority:
+            contributions = parse_priority(session.last_log, selected.name)
+            for decision in decisions:
+                rows = contributions.get(decision.get("group"), [])
+                decision["contributions"] = rows
+                decision["priority_sum"] = priority_sum(rows)
+        session.trace_priority = False
         base_score = (inline_force.similarity(base, retail_strict)
                       if retail_strict is not None else None)
         for decision in decisions:
@@ -138,6 +183,12 @@ def format_report(report: dict, verbose: bool = False) -> str:
             f"  !! rule picks {REGISTERS.get(rule, rule)}"
         lines.append(f"  k={d['k']:>3} prio={d['priority']:>6} -> {chosen:<5} "
                      f"costs: {_costs(d)}{flag}")
+        if "contributions" in d:
+            check = "" if d["priority_sum"] == d["priority"] else \
+                f"  !! sum {d['priority_sum']}"
+            terms = " ".join(f"b{r['block']}:{'+%dx%d' % (r['mult'], r['refs']) if r['referenced'] else '-%d' % r['mult']}"
+                             for r in d["contributions"])
+            lines.append(f"        blocks: {terms}{check}")
         p = d.get("probe")
         if p:
             delta = p.get("retail_delta")
@@ -195,7 +246,7 @@ def run(args) -> int:
         return 0
     only = {int(k) for k in args.only.split(",")} if args.only else None
     report = trace(args.target, probe=args.probe or bool(only), retail=not args.no_retail,
-                   only=only)
+                   only=only, priority=args.priority)
     print(format_report(report, verbose=args.verbose), end="")
     if args.save:
         path = _saved(args.save)
