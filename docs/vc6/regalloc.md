@@ -559,6 +559,82 @@ pointer defined once that of its definition, and a coalesced temporary
 that survives its named local keeps the same key. A single-definition
 symbol then loses every tie against a later loop's index.
 
+#### The register cost, read out of C2 (2026-12-07)
+
+`0x245c3` (group in ECX, register class in EDX, one stack argument: the
+set of interfering groups) fills the nine-dword array `0x9d868` and picks
+the register. Everything that can make a register dearer is in it:
+
+```
+cost[R] = 0                                               (0x245cc)
+for each interfering group N in the set, if N[+0x3c] > 0: (0x2467a..0x2469c)
+    for each preference p of N (list N[+0x34]):           (0x24643..0x24678)
+        if p.register is in N's candidate set (N[+0x20]):
+            cost[p.register] += p.weight
+    if N has exactly one candidate register S:            (0x246a5..0x246e7)
+        cost[S] += 100 * N[+0x3c]
+for each preference p of the group itself:                (0x245f9..0x2461d)
+    cost[p.register] -= p.weight
+choice = the first register of the class's order table (0x107a0a14[class],
+         zero-terminated) that is in the group's candidate set and whose
+         cost is strictly below the best so far           (0x246f0..0x24742)
+```
+
+A preference is a node `{next, register descriptor, weight}`; `0x230c9`
+adds one (weight 1, or +1 on an existing node) and does nothing for a
+group that already has its register. There are two sources and no other:
+
+* the priority walk `0x22463` (calls at `0x226a9`, `0x227ff`, `0x22905`,
+  `0x22931`, `0x22d23`): a move between the symbol and a physical register.
+  The traces show a call's result (a count taken from `size()`: EAX -1)
+  and its `this` argument (ECX -1 per call); the five sites were not
+  decoded one by one, so which other fixed operands (shift count in CL,
+  the EDX:EAX of a division, ESI/EDI/ECX of a string operation) reach
+  them is an expectation, not a reading. One per occurrence; the loop
+  depth does not weigh it;
+* after a group is colored (`0x24853`): every member of the set `0x9d860`
+  gets one preference for the register just chosen. The set is filled at
+  `0x23a5b` and `0x23e01` while the group's tuples are walked; as far as
+  those two sites were read, a member is an uncolored symbol that a move
+  connects to the group and that does not interfere with it. This is the only way a
+  callee-saved register is ever preferred or made dearer, string
+  operations aside.
+
+So a register costs a group more when an interfering neighbour wants it
+(a call's `this` in ECX, a result in EAX, a copy partner of something
+already in that register) and the neighbour could still take it, or when
+a neighbour has nothing else left (100 times the neighbour's `+0x3c`, a
+weighted count the priority walk keeps, updated at `0x226d9`, `0x2286d`,
+`0x229c2` and `0x22c33`; the 1700..13300 on EBX in setMap are neighbours
+that can only have EBX, `this` among them). It costs less when the group itself moves to
+or from it. Not in the cost: the save of a callee-saved register, block
+weights, and neighbours that are already colored (their register is
+simply taken out of the candidate set, `0x24775`..`0x247c4`). Equal costs
+go to the table order, ESI before EDI before EBP in the traces, so two
+callee-saved candidates at cost 0 always give ESI: order (priority, then
+the tie key) decides who meets that choice first.
+
+The tie key is written at `0x2cefe`, in a walk over definitions: the
+group of the defined live range takes the walk's running ordinal, each
+definition overwriting the last. That is the "last definition" the keys
+show.
+
+setMap as the worked case: the hero loop's index is colored at 87 ahead
+of `pBonusOptions` (same 87, smaller key) with ESI = EDI = 0 and takes
+ESI. For ESI to cost it more, `pBonusOptions`, `this`, the `end()`
+temporary or another neighbour live across that loop would have to be a
+copy partner of the one group already in ESI by then (the starting-hero
+loop's index, priority 129) or be left with ESI alone; for EDI to cost it
+less the index itself would have to be moved to or from the group in EDI
+(the starting-hero arm's hero value, 122). No statement of the bonus
+branch can copy to or from a local of the starting-hero branch, a fixed
+ESI/EDI operand needs a string instruction retail does not have, and the
+index's type does not enter. The cost side is closed for this function;
+only the order can produce retail, which is the priority tie. A counted
+`for (i = n; i > 0; i--)` over `i - 1` does split the index and color
+`pBonusOptions` first (79 against the split parts), but keeps `i` and
+`i - 1` in two registers (94.47).
+
 #### Static storage class can prevent propagation (2026-09-07)
 
 The two end-pointer loads above diverge during propagation, before register

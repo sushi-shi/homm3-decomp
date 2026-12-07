@@ -1184,6 +1184,14 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // back by C2 and gives pBonusOptions 97, but moves the new town type to
 // EDX and the starting-hero zero (98.91): the raise has to come without
 // other blocks changing.
+// Round 3: C2's cost routine (0x245c3, docs/vc6/regalloc.md section 3b)
+// makes ESI dearer for the index only through a neighbour that is a copy
+// partner of a group already in ESI (here only the starting-hero loop's
+// index) or has ESI alone; nothing in the bonus branch can be. Only the
+// order is left. Counted for-loops over `i - 1` split the index (so
+// pBonusOptions is colored first, 79) but keep i and i - 1 in two
+// registers (94.47 both loops, 96.72 building only, 94.71 hero only); an
+// `index = --i` copy is coalesced (identical).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
