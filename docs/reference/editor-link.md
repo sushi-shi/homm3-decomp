@@ -1033,6 +1033,33 @@ fold-mates count, so only differences count), and the linked figure:
   `GameMap.h` or `Hero.h` without `TPlayerInfo` and `kNumHeroes` from
   elsewhere).
 
+- Round 8 (lane OC), leads without a change:
+  - `artifact`'s `assign(const char*, size_t)`: the tree's front end first
+    names it through `bitset<19>::_Xran` (`_Xran`, `string(const char*)`,
+    `assign(const char*)`, `assign(const char*, size_t)`, one round each),
+    so it is written behind `_Xran`. Retail writes it ahead, so retail's
+    unit named a string built from a pointer in the first round: an inline
+    non-template function or an ordinary class's in-class body read by
+    `artifact.cpp`. The /Od Chinese SoD build does not show it: its
+    `artifact` object takes `assign` from an earlier object (0x41fbc0) and
+    only `_Xran` (0x48ee10) calls it there.
+  - `ctype<unsigned short>::id`'s initializers (`_$E`): nothing in the
+    objects references the member; the header instantiates it. Retail
+    writes them behind every `_read`/`_write` member-template instance in
+    `Campaign` (0x4107e0, 0x410800) and in `GameMapHeader` (0x424e50); the
+    tree writes them ahead of those instances in both.
+  - `TAbstractFile`'s deleting destructor stands in the same place (behind
+    `basic_streambuf`'s members, ahead of the cache map's constructor)
+    with the whole include block precompiled, with the tree's `hdrstop`
+    and without a precompiled header, so the precompiled boundary does not
+    move it; retail has it behind the string buffer's members (0x446810).
+  - `EditStartingBonusDlg`: retail compiled the town traits as
+    `CampaignEditor\TownTypeTraits.cpp` (source-paths.tsv), the campaign
+    editor's own copy, as with `Army.cpp`, whose `RawStream.h` is the
+    campaign editor's own. A campaign editor copy of the town and hero
+    headers beside those sources would read less ahead of the dialog's
+    visits; nothing yet shows their content.
+
 ### Library load order and the last Rich object (2026-12-07, round 2)
 
 LINK searches a library over its list of undefined symbols in the order
