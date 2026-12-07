@@ -2702,30 +2702,101 @@ finished:
 OD_ADDRESS(0x0073a160, 0x100)
 static void victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* tables)
 {
-    unsigned char* luminance;
-    unsigned char* blue;
-    unsigned char* red;
-    short count;
-    if (frame->m_components < 3)
-        return;
-    luminance = frame->m_planes[0];
-    blue = frame->m_planes[1];
-    red = frame->m_planes[2];
-    count = frame->m_mcuWidth * frame->m_mcuHeight;
-    while (--count >= 0) {
-        short y = *luminance;
-        short value = (short)((unsigned long)(tables->m_greenFromCr[*red] + tables->m_greenFromCb[*blue]) >> 14);
-        unsigned char green;
-        unsigned char r;
-        value += y;
-        green = value < 0 ? 0 : value > 255 ? 255 : (unsigned char)value;
-        value = tables->m_redFromCr[*red] + y;
-        r = value < 0 ? 0 : value > 255 ? 255 : (unsigned char)value;
-        value = tables->m_blueFromCb[*blue] + y;
-        *red++ = value < 0 ? 0 : value > 255 ? 255 : (unsigned char)value;
-        *luminance++ = r;
-        *blue++ = green;
+    short pixels;
+    unsigned char* cb;
+    unsigned char* y;
+    unsigned char* crpix;
+    if (frame->m_components >= 3) {
+        __asm {
+            mov esi, frame
+            mov eax, dword ptr [esi + 8]
+            mov y, eax
+            mov eax, dword ptr [esi + 0xc]
+            mov cb, eax
+            mov eax, dword ptr [esi + 0x10]
+            mov crpix, eax
+            mov ax, word ptr [esi + 4]
+            mul word ptr [esi + 6]
+            mov pixels, ax
+            mov edi, tables
+        L03e:
+            dec pixels
+            jl finished
+            mov esi, crpix
+            movzx ebx, byte ptr [esi]
+            shl ebx, 2
+            mov esi, dword ptr [edi + 8]
+            mov eax, dword ptr [esi + ebx]
+            mov esi, cb
+            movzx ebx, byte ptr [esi]
+            shl ebx, 2
+            mov esi, dword ptr [edi + 0xc]
+            add eax, dword ptr [esi + ebx]
+            shr eax, 0xe
+            mov esi, y
+            movzx dx, byte ptr [esi]
+            add ax, dx
+            or ax, ax
+            jl L086
+            cmp ax, 0xff
+            jg L080
+            jmp L089
+        L080:
+            mov ax, 0xff
+            jmp L089
+        L086:
+            xor ax, ax
+        L089:
+            mov ch, al
+            mov esi, crpix
+            movzx ebx, byte ptr [esi]
+            shl ebx, 1
+            mov esi, dword ptr [edi]
+            mov ax, word ptr [esi + ebx]
+            add ax, dx
+            or ax, ax
+            jl L0af
+            cmp ax, 0xff
+            jg L0a9
+            jmp L0b2
+        L0a9:
+            mov ax, 0xff
+            jmp L0b2
+        L0af:
+            xor ax, ax
+        L0b2:
+            mov cl, al
+            mov esi, cb
+            movzx ebx, byte ptr [esi]
+            shl ebx, 1
+            mov esi, dword ptr [edi + 4]
+            mov ax, word ptr [esi + ebx]
+            add ax, dx
+            or ax, ax
+            jl L0d9
+            cmp ax, 0xff
+            jg L0d3
+            jmp L0dc
+        L0d3:
+            mov ax, 0xff
+            jmp L0dc
+        L0d9:
+            xor ax, ax
+        L0dc:
+            mov ebx, crpix
+            mov byte ptr [ebx], al
+            inc crpix
+            mov ebx, y
+            mov byte ptr [ebx], cl
+            inc y
+            mov ebx, cb
+            mov byte ptr [ebx], ch
+            inc cb
+            jmp L03e
+        }
     }
+finished:
+    ;
 }
 
 // repfiles98 0x40c25c
