@@ -255,7 +255,7 @@ Campaign	?setEpilogue@_TImpl@TScenario@@QAEXV?$auto_ptr@VTScenarioPrologue@@@std
 Campaign	?setHeroes@TPlayerInfo@TCampaignScenarioMap@@QAEXABV?$map@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@Z	100.0000	100.0000	100.0000	0xa1b0	tokens1:82c70426416d
 Campaign	?setMainTown@TPlayerInfo@TCampaignScenarioMap@@QAEXH@Z	100.0000	100.0000	100.0000	0xa1a0	tokens1:8cba5ec14154
 Campaign	?setMap@TScenario@@QAEXV?$auto_ptr@VTCampaignScenarioMap@@@std@@@Z	100.0000	100.0000	100.0000	0x9e30	tokens1:9f81fc3521e2
-Campaign	?setMap@_TImpl@TScenario@@QAEXV?$auto_ptr@VTCampaignScenarioMap@@@std@@@Z	96.7271	96.7271	96.8998	0x8dd0	tokens1:86d183f1d67e
+Campaign	?setMap@_TImpl@TScenario@@QAEXV?$auto_ptr@VTCampaignScenarioMap@@@std@@@Z	100.0000	100.0000	100.0000	0x8dd0	tokens1:8b060dd00525
 Campaign	?setMusic@TCampaign@@QAEXH@Z	100.0000	100.0000	100.0000	0x7c50	tokens1:7b9faa19b19d
 Campaign	?setMusic@_TImpl@TCampaign@@QAEXH@Z	100.0000	100.0000	100.0000	0x7400	tokens1:2566ef40937a
 Campaign	?setName@TCampaign@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	100.0000	100.0000	100.0000	0x7bc0	tokens1:e01bb10f49aa
@@ -1105,7 +1105,7 @@ ScenarioPropsStartingOptionsPage	?OnRemoveButton@TScenarioOptionsCrossoverScenar
 ScenarioPropsStartingOptionsPage	?OnRemoveButton@TScenarioOptionsStartingHeroDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@IAEXXZ	100.0000	100.0000	100.0000	0x31360	tokens1:50f9ff1b046a
 ScenarioPropsStartingOptionsPage	?OnSelChangeBonusList@TScenarioOptionsBonusDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@IAEXXZ	100.0000	100.0000	100.0000	0x2f890	tokens1:e9ccae6a7131
 ScenarioPropsStartingOptionsPage	?OnSelChangeChoiceList@TScenarioOptionsCrossoverScenarioDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@IAEXXZ	100.0000	100.0000	100.0000	0x30670	tokens1:99db40e51fc6
-ScenarioPropsStartingOptionsPage	?OnSelChangePlayerCombo@TScenarioOptionsBonusDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@IAEXXZ	100.0000	100.0000	100.0000	0x2f780	tokens1:abd9d309c416
+ScenarioPropsStartingOptionsPage	?OnSelChangePlayerCombo@TScenarioOptionsBonusDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@IAEXXZ	100.0000	100.0000	100.0000	0x2f780	tokens1:edfd80ad3955
 ScenarioPropsStartingOptionsPage	?OnSetActive@TScenarioPropsStartingOptionsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x31db0	tokens1:2e5c0b39aa96
 ScenarioPropsStartingOptionsPage	?OnTypeRadio@TScenarioPropsStartingOptionsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x31fc0	tokens1:9814dc2f4163
 ScenarioPropsStartingOptionsPage	?OnVKeyToItem@TScenarioOptionsBonusDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@IAEHIPAVCListBox@@I@Z	100.0000	100.0000	100.0000	0x2f8e0	tokens1:c38e643fb801
@@ -1299,6 +1299,8 @@ campaignmovie	?initializeCampaignMovieTraitsTable@@YA_NXZ	100.0000	100.0000	100.
 campaignmovie	__h3cg$campaignmovie$static_dtor$campaignMovieNames	100.0000	100.0000	100.0000	0x1b830	-
 campaignmusic	?initializeCampaignMusicTable@@YA_NXZ	100.0000	100.0000	100.0000	0x1b880	tokens1:b92802cdece5
 campaignmusic	__h3cg$campaignmusic$static_dtor$campaignMusicTracks	100.0000	100.0000	100.0000	0x1b9f0	-
+colproc	_victorDestroyLock2	100.0000	100.0000	100.0000	0x63c00	tokens1:0eeeab123438
+cover	_victorDestroyLock1	100.0000	100.0000	100.0000	0x63be0	tokens1:cc562672895b
 crc32	@crc32@12	100.0000	100.0000	100.0000	0x3fb80	-
 creaturetype	??0TAutoStrPtr@?A0x2585fdc45b8dc6c5@@QAE@XZ	100.0000	100.0000	100.0000	0x265c0	tokens1:186010028b01
 creaturetype	??1TAutoStrPtr@?A0x2585fdc45b8dc6c5@@QAE@XZ	100.0000	100.0000	100.0000	0x265d0	tokens1:3ee87be2a632
@@ -1404,6 +1406,8 @@ lodfile	?insert@?$vector@ULODEntry@@V?$allocator@ULODEntry@@@std@@@std@@QAEXPAUL
 lodfile	?open@LODFile@@QAEHPBDH@Z	100.0000	100.0000	100.0000	0x4a080	tokens1:e44f557f69c5
 lodfile	?pointAt@LODFile@@QAE_NPBD@Z	100.0000	100.0000	100.0000	0x4a200	tokens1:f3862df3cbd4
 lodfile	?read@LODFile@@QAEHPAXH@Z	100.0000	100.0000	100.0000	0x4a270	tokens1:1acc35aaf03d
+onebit	_Align1bppBits_@16	100.0000	100.0000	100.0000	0x63d50	tokens1:f3c87d5541fa
+onebit	_Store1bppBits_@16	100.0000	100.0000	100.0000	0x63cc0	tokens1:caff31e13f22
 palette	??0TPalette16@@QAE@ABVTPalette24@@HHHHHH@Z	100.0000	100.0000	100.0000	0x4aa00	tokens1:6c2c7934d8dd
 palette	??0TPalette16@@QAE@PBV0@@Z	100.0000	100.0000	100.0000	0x4aa80	tokens1:4bd900e1df39
 palette	??0TPalette16@@QAE@XZ	100.0000	100.0000	100.0000	0x4a9c0	tokens1:2e0caf685dc1
@@ -1419,6 +1423,7 @@ palette	?HSVToRGB@@YAXMMMPAI00@Z$RVA4af80	100.0000	100.0000	100.0000	0x4af80	tok
 palette	?RGBToHSV@@YAXIIIPAM00@Z$RVA4ae20	100.0000	100.0000	100.0000	0x4ae20	tokens1:980f6c8c690b
 palette	?getSize@TPalette16@@UBEIXZ	100.0000	100.0000	100.0000	0x4ab50	tokens1:3e6d9e7a7ca1
 palette	?getSize@TPalette24@@UBEIXZ	100.0000	100.0000	100.0000	0x4abd0	tokens1:f78189693ca8
+prtimage	_victorDestroyLock3	100.0000	100.0000	100.0000	0x63c20	tokens1:24df375ad7e9
 resource	??0resource@@QAE@PBDW4EResourceType@@@Z	100.0000	100.0000	100.0000	0x4c780	tokens1:5aaf2c6cce8d
 resource	??1resource@@UAE@XZ	100.0000	100.0000	100.0000	0x4c7f0	tokens1:09a3e0d1a708
 resource	??_Gresource@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x4c7d0	-
@@ -1561,6 +1566,16 @@ resourcemanager	__h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles	100
 resourcemanager	__h3cg$resourcemanager$static_ctor$g_resourceCacheMap	100.0000	100.0000	100.0000	0x444f0	-
 resourcemanager	__h3cg$resourcemanager$static_ctor$g_resourceLodArchives	100.0000	100.0000	100.0000	0x441d0	-
 resourcemanager	__h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors	100.0000	100.0000	100.0000	0x44350	-
+savebmp	_victorDestroyLock7	100.0000	100.0000	100.0000	0x63ca0	tokens1:c25a64894bc5
+savejpg	_victorDestroyLock4	100.0000	100.0000	100.0000	0x63c40	tokens1:93b0cf4fdaa3
+savepcx	_loadpcx@8	100.0000	100.0000	100.0000	0x633a0	tokens1:ee09c6a5f267
+savepcx	_loadpcxpalette@8	100.0000	100.0000	100.0000	0x63970	-
+savepcx	_pcxinfo@8	100.0000	100.0000	100.0000	0x63840	tokens1:624d44c4714c
+savepcx	_victorConvertRgbPlanesToBgr	100.0000	100.0000	100.0000	0x63b80	tokens1:d403d9a12a69
+savepcx	_victorDecodeRleBytes	100.0000	100.0000	100.0000	0x63ab0	tokens1:b63dc72fa6b9
+savepcx	_victorUnpackFourPlanes	100.0000	100.0000	100.0000	0x63b10	tokens1:dc84c1664189
+savetga	_victorDestroyLock6	100.0000	100.0000	100.0000	0x63c80	tokens1:3c9346ee91bb
+savetif	_victorDestroyLock5	100.0000	100.0000	100.0000	0x63c60	tokens1:645f2a1ee488
 spelldefs	?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	100.0000	100.0000	100.0000	0x32760	tokens1:8b59396b7f08
 spelldefs	?InitializeSpellTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x326b0	tokens1:b08cd6068831
 spelldefs	__h3cg$spelldefs$static_dtor$aAbbNameAutoStrs	100.0000	100.0000	100.0000	0x32ad0	-
@@ -1598,30 +1613,15 @@ trees	@send_tree@12	100.0000	100.0000	100.0000	0x41350	-
 trees	@set_data_type@4	100.0000	100.0000	100.0000	0x41d10	-
 trees	@tr_static_init@0	100.0000	100.0000	100.0000	0x40480	-
 uncompr	@uncompress@16	100.0000	100.0000	100.0000	0x4c800	-
+viccore	_CreateDefaultPalette_@4	100.0000	100.0000	100.0000	0x62f60	tokens1:7457e7364eba
 viccore	_allocimage@16	100.0000	100.0000	100.0000	0x62b30	tokens1:1e64e3542de2
+viccore	_checkrange1_@4	100.0000	100.0000	100.0000	0x62f40	tokens1:47df7b37f009
+viccore	_checkrange_@4	100.0000	100.0000	100.0000	0x62e50	tokens1:745b489fc4bf
 viccore	_freeimage@4	100.0000	100.0000	100.0000	0x62d40	tokens1:04a42381c679
+viccore	_set_rows_cols_	100.0000	100.0000	100.0000	0x63060	tokens1:17d936a7f881
+viccore	_updatebitmapcolortable@4	100.0000	100.0000	100.0000	0x62db0	tokens1:eccfc506af0f
 viccore	_victorAllocateImage	100.0000	100.0000	100.0000	0x62b60	tokens1:bdf81f0f4854
-viccore	_victorInitializeGrayscalePalette@4	100.0000	100.0000	100.0000	0x62f60	tokens1:7457e7364eba
-viccore	_victorMinimumDimensions	100.0000	100.0000	100.0000	0x63060	tokens1:17d936a7f881
 viccore	_victorReleaseNothing	100.0000	100.0000	100.0000	0x630b0	tokens1:1418970b7bd2
-viccore	_victorUploadPalette@4	100.0000	100.0000	100.0000	0x62db0	tokens1:eccfc506af0f
-viccore	_victorValidateBitmap@4	100.0000	100.0000	100.0000	0x62f40	tokens1:47df7b37f009
-viccore	_victorValidateImage@4	100.0000	100.0000	100.0000	0x62e50	tokens1:745b489fc4bf
-victor_bits	_victorExtractBits@16	100.0000	100.0000	100.0000	0x63d50	tokens1:f3c87d5541fa
-victor_bits	_victorInsertBits@16	100.0000	100.0000	100.0000	0x63cc0	tokens1:caff31e13f22
-victor_bmp	_victorDestroyLock7	100.0000	100.0000	100.0000	0x63ca0	tokens1:e5164cecc31c
-victor_colormatch	_victorDestroyLock2	100.0000	100.0000	100.0000	0x63c00	tokens1:f768c255d726
-victor_cover	_victorDestroyLock1	100.0000	100.0000	100.0000	0x63be0	tokens1:9e1bd69edabc
-victor_jpeg	_victorDestroyLock4	100.0000	100.0000	100.0000	0x63c40	tokens1:89a29bd5571b
-victor_loadpcx	_loadpcx@8	99.9682	100.0000	100.0000	0x633a0	tokens1:ee09c6a5f267
-victor_pcx_kernels	_victorConvertRgbPlanesToBgr	100.0000	100.0000	100.0000	0x63b80	tokens1:d403d9a12a69
-victor_pcx_kernels	_victorDecodeRleBytes	100.0000	100.0000	100.0000	0x63ab0	tokens1:b63dc72fa6b9
-victor_pcx_kernels	_victorUnpackFourPlanes	100.0000	100.0000	100.0000	0x63b10	tokens1:dc84c1664189
-victor_pcxinfo	_pcxinfo@8	100.0000	100.0000	100.0000	0x63840	tokens1:624d44c4714c
-victor_pcxinfo	_victorReadPcxPalette@8	100.0000	100.0000	100.0000	0x63970	-
-victor_print	_victorDestroyLock3	100.0000	100.0000	100.0000	0x63c20	tokens1:249364aa9528
-victor_tga	_victorDestroyLock6	100.0000	100.0000	100.0000	0x63c80	tokens1:3b8bf54aa6d0
-victor_tiff	_victorDestroyLock5	100.0000	100.0000	100.0000	0x63c60	tokens1:f5d100be5db4
-victor_wtaverage	_victorDestroyLock0	100.0000	100.0000	100.0000	0x63bc0	tokens1:5cad0ff401fa
+wtavg	_victorDestroyLock0	100.0000	100.0000	100.0000	0x63bc0	tokens1:9abfdebdc7c0
 zutil	@zcalloc@12	100.0000	100.0000	100.0000	0x402b0	-
 zutil	@zcfree@8	100.0000	100.0000	100.0000	0x402d0	-
