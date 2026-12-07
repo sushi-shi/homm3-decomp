@@ -8,6 +8,18 @@
 // TBitmap allocates with operator new and pads rows to four bytes. Every
 // body is a COMDAT that DIBSection.cpp emits first (0x40d38f..0x40d6b1).
 // The member names are not recorded.
+//
+// Where the bodies stand is what both editors' DIBSection objects show
+// (h3maped 0x40d38f..0x40d6b1, h3ccmped 0x41d480..0x41d670):
+// ~TBitmapBase, ??_GTBitmapBase, ??_GTBitmap, then operator=, create,
+// destroy, ~TBitmap, allocate, free, computePitch and last copy. VC6 writes
+// the in-class bodies of a round of instances first, then the compiler's
+// own members, and the members defined behind their class after those,
+// class by class in declaration order (docs/vc6/emission-order.md). So
+// ~TBitmapBase is an in-class body and the seven behind the deleting
+// destructors are defined behind their classes; as in-class bodies
+// allocate, free and computePitch led the batch and ??_GTBitmapBase closed
+// it. copy follows whichever way it is defined: only operator= needs it.
 #ifndef HOMM3_EDITOR_T16BPPBITMAP_H
 #define HOMM3_EDITOR_T16BPPBITMAP_H
 
@@ -30,25 +42,7 @@ public:
     VA(0x0040d38f, 0x7)
     virtual ~TBitmapBase() {}
 
-    // VA instance: TBitmapBase<unsigned short>::operator=
-    VA(0x0040d3cf, 0x6e)
-    virtual TBitmapBase& operator=(const TBitmapBase& other)
-    {
-        if (&other == this)
-            return *this;
-        if (_m_pPixels != NULL) {
-            free(_m_pPixels);
-            _m_pPixels = NULL;
-        }
-        _m_width = other._m_width;
-        _m_height = other._m_height;
-        _m_pitch = computePitch(_m_width);
-        if (other._m_pPixels != NULL) {
-            _m_pPixels = allocate(_m_width, _m_height);
-            copy(0, 0, other, 0, 0, _m_width, _m_height, 0);
-        }
-        return *this;
-    }
+    virtual TBitmapBase& operator=(const TBitmapBase& other);
 
     unsigned int getWidth() const { return _m_width; }
     unsigned int getHeight() const { return _m_height; }
@@ -59,88 +53,10 @@ public:
     // through it; its inline argument binding fixes retail's row load order.
     TPixel* getLine(int y) { return (TPixel*)((unsigned char*)_m_pPixels + y * _m_pitch); }
 
-    // VA instance: TBitmapBase<unsigned short>::create
-    VA(0x0040d43d, 0x49)
-    void create(unsigned int width, unsigned int height)
-    {
-        if (_m_pPixels != NULL) {
-            free(_m_pPixels);
-            _m_pPixels = NULL;
-        }
-        _m_width = width;
-        _m_height = height;
-        if (_m_width > 0 && _m_height > 0) {
-            _m_pitch = computePitch(_m_width);
-            _m_pPixels = allocate(_m_width, _m_height);
-        }
-    }
-
-    // VA instance: TBitmapBase<unsigned short>::destroy
-    VA(0x0040d486, 0x22)
-    void destroy()
-    {
-        if (_m_pPixels != NULL) {
-            free(_m_pPixels);
-            _m_pPixels = NULL;
-            _m_pitch = 0;
-            _m_height = 0;
-            _m_width = 0;
-        }
-    }
-
-    // The postdecrement pixel countdown preserves retail's unsigned bottom
-    // test in both horizontal-flip arms, as in fillRect below (95.20 -> 99.82%).
-    // Residual: parameter spill homes. Explicit source-pixel pointers, a guarded
-    // do/while and moving the counter declaration did not improve the match;
-    // a separate row-byte count was flat; a separate row counter copied from
-    // height for all four loops is 87.77 (2026-12-06).
-    // VA instance: TBitmapBase<unsigned short>::copy
-    VA(0x0040d544, 0x16d)
+    void create(unsigned int width, unsigned int height);
+    void destroy();
     void copy(int x, int y, const TBitmapBase& src, int srcX, int srcY,
-              unsigned int width, unsigned int height, unsigned int flags)
-    {
-        if (!(flags & kFlipVertical)) {
-            unsigned char* pDest = (unsigned char*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
-            const unsigned char* pSrc = (const unsigned char*)src._m_pPixels + srcY * src._m_pitch
-                                        + srcX * sizeof(TPixel);
-            if (!(flags & kFlipHorizontal)) {
-                while (height-- > 0) {
-                    memcpy(pDest, pSrc, width * sizeof(TPixel));
-                    pDest += _m_pitch;
-                    pSrc += src._m_pitch;
-                }
-            } else {
-                while (height-- > 0) {
-                    TPixel* pDestPixel = (TPixel*)pDest;
-                    unsigned int i = width;
-                    while (i-- > 0)
-                        *pDestPixel++ = ((const TPixel*)pSrc)[i];
-                    pDest += _m_pitch;
-                    pSrc += src._m_pitch;
-                }
-            }
-        } else {
-            unsigned char* pDest = (unsigned char*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
-            const unsigned char* pSrc = (const unsigned char*)src._m_pPixels
-                                        + (srcY + height - 1) * src._m_pitch + srcX * sizeof(TPixel);
-            if (!(flags & kFlipHorizontal)) {
-                while (height-- > 0) {
-                    memcpy(pDest, pSrc, width * sizeof(TPixel));
-                    pDest += _m_pitch;
-                    pSrc -= src._m_pitch;
-                }
-            } else {
-                while (height-- > 0) {
-                    TPixel* pDestPixel = (TPixel*)pDest;
-                    unsigned int i = width;
-                    while (i-- > 0)
-                        *pDestPixel++ = ((const TPixel*)pSrc)[i];
-                    pDest += _m_pitch;
-                    pSrc -= src._m_pitch;
-                }
-            }
-        }
-    }
+              unsigned int width, unsigned int height, unsigned int flags);
 
     virtual TPixel* allocate(unsigned int width, unsigned int height) = 0;
     virtual void free(TPixel* pPixels) = 0;
@@ -153,35 +69,161 @@ protected:
     TPixel* _m_pPixels;
 };
 
+template <class TPixel>
+// VA instance: TBitmapBase<unsigned short>::operator=
+VA(0x0040d3cf, 0x6e)
+TBitmapBase<TPixel>& TBitmapBase<TPixel>::operator=(const TBitmapBase& other)
+{
+    if (&other == this)
+        return *this;
+    if (_m_pPixels != NULL) {
+        free(_m_pPixels);
+        _m_pPixels = NULL;
+    }
+    _m_width = other._m_width;
+    _m_height = other._m_height;
+    _m_pitch = computePitch(_m_width);
+    if (other._m_pPixels != NULL) {
+        _m_pPixels = allocate(_m_width, _m_height);
+        copy(0, 0, other, 0, 0, _m_width, _m_height, 0);
+    }
+    return *this;
+}
+
+template <class TPixel>
+// VA instance: TBitmapBase<unsigned short>::create
+VA(0x0040d43d, 0x49)
+void TBitmapBase<TPixel>::create(unsigned int width, unsigned int height)
+{
+    if (_m_pPixels != NULL) {
+        free(_m_pPixels);
+        _m_pPixels = NULL;
+    }
+    _m_width = width;
+    _m_height = height;
+    if (_m_width > 0 && _m_height > 0) {
+        _m_pitch = computePitch(_m_width);
+        _m_pPixels = allocate(_m_width, _m_height);
+    }
+}
+
+template <class TPixel>
+// VA instance: TBitmapBase<unsigned short>::destroy
+VA(0x0040d486, 0x22)
+void TBitmapBase<TPixel>::destroy()
+{
+    if (_m_pPixels != NULL) {
+        free(_m_pPixels);
+        _m_pPixels = NULL;
+        _m_pitch = 0;
+        _m_height = 0;
+        _m_width = 0;
+    }
+}
+
+// The postdecrement pixel countdown preserves retail's unsigned bottom
+// test in both horizontal-flip arms, as in fillRect below (95.20 -> 99.82%).
+// Residual: parameter spill homes. Explicit source-pixel pointers, a guarded
+// do/while and moving the counter declaration did not improve the match;
+// a separate row-byte count was flat; a separate row counter copied from
+// height for all four loops is 87.77 (2026-12-06).
+template <class TPixel>
+// VA instance: TBitmapBase<unsigned short>::copy
+VA(0x0040d544, 0x16d)
+void TBitmapBase<TPixel>::copy(int x, int y, const TBitmapBase& src, int srcX, int srcY,
+                               unsigned int width, unsigned int height, unsigned int flags)
+{
+    if (!(flags & kFlipVertical)) {
+        unsigned char* pDest = (unsigned char*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
+        const unsigned char* pSrc = (const unsigned char*)src._m_pPixels + srcY * src._m_pitch
+                                    + srcX * sizeof(TPixel);
+        if (!(flags & kFlipHorizontal)) {
+            while (height-- > 0) {
+                memcpy(pDest, pSrc, width * sizeof(TPixel));
+                pDest += _m_pitch;
+                pSrc += src._m_pitch;
+            }
+        } else {
+            while (height-- > 0) {
+                TPixel* pDestPixel = (TPixel*)pDest;
+                unsigned int i = width;
+                while (i-- > 0)
+                    *pDestPixel++ = ((const TPixel*)pSrc)[i];
+                pDest += _m_pitch;
+                pSrc += src._m_pitch;
+            }
+        }
+    } else {
+        unsigned char* pDest = (unsigned char*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
+        const unsigned char* pSrc = (const unsigned char*)src._m_pPixels
+                                    + (srcY + height - 1) * src._m_pitch + srcX * sizeof(TPixel);
+        if (!(flags & kFlipHorizontal)) {
+            while (height-- > 0) {
+                memcpy(pDest, pSrc, width * sizeof(TPixel));
+                pDest += _m_pitch;
+                pSrc -= src._m_pitch;
+            }
+        } else {
+            while (height-- > 0) {
+                TPixel* pDestPixel = (TPixel*)pDest;
+                unsigned int i = width;
+                while (i-- > 0)
+                    *pDestPixel++ = ((const TPixel*)pSrc)[i];
+                pDest += _m_pitch;
+                pSrc -= src._m_pitch;
+            }
+        }
+    }
+}
+
 template <class TPixel, class TPaletteIndex>
 class TBitmap : public TBitmapBase<TPixel> {
 public:
     TBitmap() {}
-    // VA instance: TBitmap<unsigned short, unsigned long>::~TBitmap
-    VA(0x0040d4a8, 0x33)
-    virtual ~TBitmap() { destroy(); }
+    virtual ~TBitmap();
 
     // Rows of whole pixels padded to a multiple of four bytes.
     static unsigned int _alignedPitch(unsigned int width) { return (width * sizeof(TPixel) + 3) & ~3; }
 
-    // VA instance: TBitmap<unsigned short, unsigned long>::allocate
-    VA(0x0040d4db, 0x38)
-    virtual TPixel* allocate(unsigned int width, unsigned int height)
-    {
-        TPixel* pPixels = static_cast<TPixel*>(operator new(_alignedPitch(width) * height));
-        if (pPixels == NULL)
-            throw TAllocationFailure();
-        return pPixels;
-    }
-
-    // VA instance: TBitmap<unsigned short, unsigned long>::free
-    VA(0x0040d52a, 0xd)
-    virtual void free(TPixel* pPixels) { operator delete(pPixels); }
-
-    // VA instance: TBitmap<unsigned short, unsigned long>::computePitch
-    VA(0x0040d537, 0xd)
-    virtual unsigned int computePitch(unsigned int width) const { return _alignedPitch(width); }
+    virtual TPixel* allocate(unsigned int width, unsigned int height);
+    virtual void free(TPixel* pPixels);
+    virtual unsigned int computePitch(unsigned int width) const;
 };
+
+template <class TPixel, class TPaletteIndex>
+// VA instance: TBitmap<unsigned short, unsigned long>::~TBitmap
+VA(0x0040d4a8, 0x33)
+TBitmap<TPixel, TPaletteIndex>::~TBitmap()
+{
+    destroy();
+}
+
+template <class TPixel, class TPaletteIndex>
+// VA instance: TBitmap<unsigned short, unsigned long>::allocate
+VA(0x0040d4db, 0x38)
+TPixel* TBitmap<TPixel, TPaletteIndex>::allocate(unsigned int width, unsigned int height)
+{
+    TPixel* pPixels = static_cast<TPixel*>(operator new(_alignedPitch(width) * height));
+    if (pPixels == NULL)
+        throw TAllocationFailure();
+    return pPixels;
+}
+
+template <class TPixel, class TPaletteIndex>
+// VA instance: TBitmap<unsigned short, unsigned long>::free
+VA(0x0040d52a, 0xd)
+void TBitmap<TPixel, TPaletteIndex>::free(TPixel* pPixels)
+{
+    operator delete(pPixels);
+}
+
+template <class TPixel, class TPaletteIndex>
+// VA instance: TBitmap<unsigned short, unsigned long>::computePitch
+VA(0x0040d537, 0xd)
+unsigned int TBitmap<TPixel, TPaletteIndex>::computePitch(unsigned int width) const
+{
+    return _alignedPitch(width);
+}
 
 // The 16-bit RGB 5:5:5 format over TBitmap (Loki's accessors). It adds no
 // virtual of its own: h3maped keeps no vtable for it, and its implicit
