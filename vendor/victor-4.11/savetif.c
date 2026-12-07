@@ -1768,7 +1768,7 @@ static int victorTiffScanPages(int* pageCount, int* pages, int maxPages,
                 ++g_victorTiffPageIndex;
             if (!pages || listed >= maxPages || status)
                 break;
-            *pages++ = g_victorTiffPageIndex;
+            pages[listed] = g_victorTiffPageIndex;
             ++listed;
             if (!next)
                 break;
