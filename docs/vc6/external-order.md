@@ -102,3 +102,21 @@ start, loop count, open, position, volume. Only open and loop count remain
 transposed. An earlier body must have named open before the worker named
 loop count. Neither the Dreamcast thread nor the Mac playback code has an
 equivalent Miles open that identifies that body's operation.
+
+**The play-only worker (lane FI, 2026-12-07).** The body that named start
+and open stood between `restoreStreamPosition` (which names set position)
+and `ProcessStopAndPlayMP3`, held open at a lower address than start and
+did not set a loop count; had it been expanded into the worker, the
+worker's own order (open, loop count, set position, start) would have put
+the loop count between them, so nothing called it. Dreamcast's line table
+has the room: `ProcessMP3Stop` is lines 1068..1071 and
+`ProcessStopAndPlayMP3` begins at 1162, ninety source lines for which that
+build emits nothing (the next gaps are 30 lines behind `ResumeStream` and 4
+ahead of `ThreadStopMP3`). The two retained thread procedures are the stop
+worker and the stop-and-play worker; `ProcessMP3Play`, a play-only worker
+that opens the waiting stream and starts it, is the third. With it defined
+there the object lists the six names in retail's order and all 29
+functions of `soundmgr` stay exact: `imports-pull` 264 of 264, every named
+import of the game in retail's load order. Only the two calls and their
+order are evidenced; the rest of the body follows the playing half of
+`ProcessStopAndPlayMP3` and the name follows the other two workers'.

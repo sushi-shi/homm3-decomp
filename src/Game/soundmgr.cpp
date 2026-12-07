@@ -739,6 +739,42 @@ void restoreStreamPosition()
     LeaveCriticalSection(&gpSoundManager->section_MP3_change);
 }
 
+// The play-only worker, between ProcessMP3Stop and ProcessStopAndPlayMP3.
+// No retail body: nothing starts it, so `/OPT:REF` drops it. Retail's mss32
+// names are pulled `AIL_set_stream_position`, `AIL_start_stream`,
+// `AIL_open_stream`, `AIL_set_stream_loop_count`, and the exact
+// ProcessStopAndPlayMP3 by itself lists start, loop count, open
+// (docs/vc6/external-order.md): a body compiled ahead of it opened a stream
+// and then started it without setting a loop count. Dreamcast's line table
+// leaves ninety source lines unrecorded between ProcessMP3Stop (1068..1071)
+// and ProcessStopAndPlayMP3 (1162), for which its build emits nothing. Only
+// the two calls and their order are evidenced; the rest follows the playing
+// half of ProcessStopAndPlayMP3, and the name follows the other two workers'.
+void __cdecl ProcessMP3Play(void* nothing)
+{
+    EnterCriticalSection(&gpSoundManager->section_MP3_change);
+    int volume = gpSoundManager->ConvertVolume(127, VOLUME_TYPE_MUSIC);
+    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
+    strcpy(currentStream, waitingStream);
+    char filename[100];
+    sprintf(filename, "mp3\\%s.mp3", waitingStream);
+    waitingStream[0] = 0;
+    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+
+    if (volume && !bInShutDown) {
+        gpSoundManager->MP3Playing = 1;
+        EnterCriticalSection(&gpSoundManager->section_sound_call);
+        MP3stream = AIL_open_stream(gpSoundManager->ds, filename, 0);
+        if (MP3stream && !bInShutDown) {
+            AIL_set_stream_volume(MP3stream, volume);
+            AIL_start_stream(MP3stream);
+        }
+        LeaveCriticalSection(&gpSoundManager->section_sound_call);
+    }
+    LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+    _endthread();
+}
+
 VA(0x0059a840, 0x3BB)
 DC_ADDRESS(0x14b7f4, 0xf4)
 DC_LOC(1162, 123)
