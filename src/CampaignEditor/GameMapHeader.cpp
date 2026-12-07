@@ -191,6 +191,15 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // 98.28); compile-m gives one assembly over all declaration offsets.
 // Ternary defaults (-14 tuples) and the location after the if (-13) contradict
 // retail's per-branch stores and calls.
+// Round 3 (same diagnostic): retail's hero-ID test (`and eax, 0xff;
+// cmp al, -1; mov [edi+0x24], eax`) comes out exactly from an int heroID
+// compared as static_cast<unsigned char>; the twin's field-cast form gives
+// the same instructions one scratch register on (`and ecx, 0xff; mov al, cl`),
+// so it is the rotation, not the spelling, that differs there. The rotation
+// starts at the else arm's &m_mainTownLoc and does not move with -1 spelled
+// eTownNeutral, braces, an else-if chain or the < 17 arm first; a bool local
+// for m_bRandomTown or an int local for the >= 17 town type gives retail's
+// EDX there but moves the slot pointer to EBX (94.0..94.3%).
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
