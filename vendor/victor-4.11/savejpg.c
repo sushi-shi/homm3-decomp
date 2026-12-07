@@ -939,59 +939,71 @@ static int victorJpegScaleQuantTables(int quality)
 OD_ADDRESS(0x00737640, 0x6f6)
 static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height)
 {
-    int status = 0;
+    int error;
+    VictorJpegComponent* comp;
+    unsigned int mcuCol;
+    unsigned int pixelWidth;
+    int lastRow;
+    unsigned char* pix;
+    unsigned char* begin;
+    unsigned int mcuColumns;
+    unsigned int rowStep;
+    int partial;
+    unsigned int mcuRows;
+    unsigned int row;
+    unsigned int blk;
+    unsigned int startOffset;
+    unsigned int mcuStep;
+    error = 0;
+    pixelWidth = image->bmh->biBitCount >> 3;
     __try {
-        unsigned short bytesPerPixel = (unsigned short)(image->bmh->biBitCount >> 3);
-        unsigned int mcuStep = g_victorJpegFrame.m_mcuWidth * bytesPerPixel;
-        unsigned int rowStep = image->buffwidth * g_victorJpegFrame.m_mcuHeight;
-        unsigned int mcuRows = g_victorJpegFrame.m_mcuHeight;
-        int lastRow = image->bmh->biHeight - image->sty - 1;
-        unsigned int offset = image->stx * bytesPerPixel + lastRow * image->buffwidth;
-        unsigned char* start = image->ibuff + offset;
-        unsigned int y;
-        for (y = 0; y < height; y += g_victorJpegFrame.m_mcuHeight) {
-            unsigned int mcuColumns = g_victorJpegFrame.m_mcuWidth;
-            unsigned char* pixels = start;
-            int partial = 0;
-            unsigned int x;
-            for (x = 0; x < width; x += g_victorJpegFrame.m_mcuWidth) {
-                unsigned int block;
-                if (g_victorJpegFrame.m_mcuWidth + x > width) {
-                    mcuColumns = width - x;
+        mcuStep = g_victorJpegFrame.m_mcuWidth * pixelWidth;
+        rowStep = image->buffwidth * g_victorJpegFrame.m_mcuHeight;
+        mcuRows = g_victorJpegFrame.m_mcuHeight;
+        lastRow = image->bmh->biHeight - image->sty - 1;
+        startOffset = image->stx * pixelWidth + lastRow * image->buffwidth;
+        begin = image->ibuff + startOffset;
+        for (row = 0; row < height; row += g_victorJpegFrame.m_mcuHeight) {
+            mcuColumns = g_victorJpegFrame.m_mcuWidth;
+            pix = begin;
+            partial = 0;
+            for (mcuCol = 0; mcuCol < width; mcuCol += g_victorJpegFrame.m_mcuWidth) {
+                if (g_victorJpegFrame.m_mcuWidth + mcuCol > width) {
+                    mcuColumns = width - mcuCol;
                     partial = 1;
                 }
-                if (g_victorJpegFrame.m_mcuHeight + y > height) {
-                    mcuRows = height - y;
+                if (g_victorJpegFrame.m_mcuHeight + row > height) {
+                    mcuRows = height - row;
                     partial = 1;
                 }
-                g_victorJpegFrame.m_fetch(image, pixels, mcuColumns, mcuRows);
-                pixels += mcuStep;
+                g_victorJpegFrame.m_fetch(image, pix, mcuColumns, mcuRows);
+                pix += mcuStep;
                 if (partial)
                     victorJpegPadEdges(mcuColumns, mcuRows);
                 victorJpegRgbToYcc();
                 victorJpegReduceBlocks();
-                for (block = 0; block < g_victorJpegFrame.m_blocks; ++block) {
-                    VictorJpegComponent* component;
+                for (blk = 0; blk < g_victorJpegFrame.m_blocks; ++blk) {
                     victorJpegForwardDct(g_victorJpegFrame.m_coefficients,
-                                         g_victorJpegFrame.m_blockPixels[block]);
-                    component = &g_victorJpegComponents[g_victorJpegFrame.m_blockComponents[block] - 1];
-                    victorJpegQuantize(component->m_quant, g_victorJpegFrame.m_coefficients);
-                    victorJpegEncodeBlock(g_victorJpegFrame.m_coefficients, component);
+                                         g_victorJpegFrame.m_blockPixels[blk]);
+                    comp = &g_victorJpegComponents[g_victorJpegFrame.m_blockComponents[blk] - 1];
+                    victorJpegQuantize(comp->m_quant, g_victorJpegFrame.m_coefficients);
+                    victorJpegEncodeBlock(g_victorJpegFrame.m_coefficients, comp);
                 }
             }
-            start -= rowStep;
+            begin -= rowStep;
         }
         victorJpegPutBits(0x7f, 7);
         if (_lwrite(g_victorJpegFile, (const char*)g_victorJpegBuffer,
                     g_victorJpegPosition)
             != g_victorJpegPosition)
-            status = -3;
+            error = -3;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         g_victorJpegError = GetExceptionCode();
-        status = -3;
+        error = -3;
     }
-    return status;
+    return error;
 }
+
 
 // repfiles98 0x40e580: copies each block's pixels out of its plane,
 // averaged down by the component's subsampling.
@@ -1056,60 +1068,69 @@ static void victorJpegReduceBlocks(void)
 // (14-bit fractions of ITU-R BT.601).
 static void victorJpegRgbToYcc(void)
 {
-    unsigned char* red;
-    unsigned char* green;
-    unsigned char* blue;
-    int count;
+    unsigned char* bluePos;
+    unsigned char* redPos;
+    unsigned char* cbPtr;
+    int k;
+    int lum;
+    int len;
+    unsigned char* yPlane;
+    unsigned char* g;
+    int cb;
+    int cr;
+    unsigned char* crPtr;
     if (g_victorJpegFrame.m_components < 3)
         return;
-    red = g_victorJpegFrame.m_planes[0];
-    green = g_victorJpegFrame.m_planes[1];
-    blue = g_victorJpegFrame.m_planes[2];
-    count = g_victorJpegFrame.m_mcuWidth * g_victorJpegFrame.m_mcuHeight;
-    if (count <= 0)
-        return;
-    do {
-        int r = *red;
-        int g = *green;
-        int b = *blue;
-        int y = (r * 4899 + g * 9617 + b * 1868 + 0x2000) >> 14;
-        int cb = (((b + 0x100) << 13) - g * 5427 - r * 2765) >> 14;
-        int cr = (((r + 0x100) << 13) - b * 1332 - g * 6860) >> 14;
-        *red++ = (unsigned char)y;
-        *green++ = (unsigned char)cb;
-        *blue++ = (unsigned char)cr;
-    } while (--count);
+    yPlane = g_victorJpegFrame.m_planes[0];
+    redPos = g_victorJpegFrame.m_planes[0];
+    cbPtr = g_victorJpegFrame.m_planes[1];
+    g = g_victorJpegFrame.m_planes[1];
+    crPtr = g_victorJpegFrame.m_planes[2];
+    bluePos = g_victorJpegFrame.m_planes[2];
+    len = g_victorJpegFrame.m_mcuWidth * g_victorJpegFrame.m_mcuHeight;
+    for (k = 0; k < len; k++) {
+        lum = (*redPos * 4899 + *g * 9617 + *bluePos * 1868 + 0x2000) >> 14;
+        cb = (((*bluePos + 0x100) << 13) - *g * 5427 - *redPos * 2765) >> 14;
+        cr = (((*redPos + 0x100) << 13) - *g * 6860 - *bluePos * 1332) >> 14;
+        *yPlane++ = (unsigned char)lum;
+        *cbPtr++ = (unsigned char)cb;
+        *crPtr++ = (unsigned char)cr;
+        redPos++;
+        g++;
+        bluePos++;
+    }
 }
+
 
 // repfiles98 0x40e854: fills a partial MCU's planes by repeating the last
 // column and the last row.
 static void victorJpegPadEdges(unsigned int columns, unsigned int rows)
 {
     unsigned int plane;
+    unsigned char* src;
+    unsigned char* dest;
+    unsigned int row;
+    int value;
     for (plane = 0; plane < g_victorJpegFrame.m_components; ++plane) {
         if (columns && columns < g_victorJpegFrame.m_mcuWidth) {
-            unsigned char* line = g_victorJpegFrame.m_planes[plane];
-            unsigned int row;
-            if (!rows)
-                continue;
-            for (row = rows; row; --row) {
-                unsigned char* edge = line + columns;
-                memset(edge, edge[-1], g_victorJpegFrame.m_mcuWidth - columns);
-                line += g_victorJpegFrame.m_mcuWidth;
+            dest = g_victorJpegFrame.m_planes[plane];
+            for (row = 0; row < rows; ++row) {
+                value = dest[columns - 1];
+                memset(dest + columns, value, g_victorJpegFrame.m_mcuWidth - columns);
+                dest += g_victorJpegFrame.m_mcuWidth;
             }
         }
         if (rows && rows < g_victorJpegFrame.m_mcuHeight) {
-            unsigned char* source = g_victorJpegFrame.m_planes[plane]
-                + (rows - 1) * g_victorJpegFrame.m_mcuWidth;
-            unsigned char* destination = source + g_victorJpegFrame.m_mcuWidth;
-            unsigned int row;
+            src = g_victorJpegFrame.m_planes[plane] + (rows - 1) * g_victorJpegFrame.m_mcuWidth;
+            dest = src + g_victorJpegFrame.m_mcuWidth;
             for (row = rows; row < g_victorJpegFrame.m_mcuHeight; ++row) {
-                memcpy(destination, source, g_victorJpegFrame.m_mcuWidth);
-                destination += g_victorJpegFrame.m_mcuWidth;
+                memcpy(dest, src, g_victorJpegFrame.m_mcuWidth);
+                dest += g_victorJpegFrame.m_mcuWidth;
             }
         }
     }
 }
+
 
 // repfiles98 0x40eacc: the YCbCr to RGB terms for every chroma value
 // (ITU-R BT.601 factors in 14-bit fractions of the doubled, centred value).
