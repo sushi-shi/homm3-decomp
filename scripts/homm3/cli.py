@@ -106,6 +106,12 @@ Subcommands
         and generated C++/JSON reference trees (structure), and aligned
         Dreamcast/ours structure files per paired function (compare-structure).
 
+  hd <symbols|show|calls|class> ...
+        The Heroes III HD Android port's libhomm3.so dynamic symbols
+        (homm3.analysis.hd_android): demangled names, parameter types,
+        weak (inline) vs strong, virtual slots, type_info bases and
+        globals, split into game, port and runtime origins.
+
   constants [VALUE ...] [--name TEXT] [--literals [--file F]] [--json]
         Named-constant index (homm3.analysis.constants): value -> every
         enumerator, integral const, numeric #define and array length in
@@ -451,6 +457,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_status(argv[1:])
     if argv and argv[0] == "dreamcast":
         return run_module("homm3.analysis.dreamcast", *argv[1:])
+    if argv and argv[0] == "hd":
+        return run_module("homm3.analysis.hd_android", *argv[1:])
     if argv and argv[0] == "mac":
         if argv[1:2] == ["build"] and not [a for a in argv[2:] if not a.startswith("-")] \
                 and _refuse_slow("`homm3 mac build` without units"):
