@@ -2096,11 +2096,13 @@ def _parse_base_authority(data: bytes) -> tuple:
                 # no safe key for them.
                 ordered.append((section, "@mangled:" + name, name,
                                 section_sizes.get(section, 0)))
-            elif (storage == 2 and section_code.get(section)
+            elif (section_code.get(section)
                   and re.fullmatch(r"_[A-Za-z_]\w*(@\d+)?", name)):
-                # A C-linkage function (Victor's victor.c, and the C++
-                # members' functions its extern "C" header declares): the
+                # A C-linkage function (Victor's C members, and the
+                # functions their extern "C" header declares to C++): the
                 # IR join's spelling is the object's `_name` / `_name@N`.
+                # A C file-static function (savepcx.c's kernels) has the
+                # same spelling with static storage.
                 ordered.append((section, "@mangled:" + name, name,
                                 section_sizes.get(section, 0)))
         aux = data[o + 17]
