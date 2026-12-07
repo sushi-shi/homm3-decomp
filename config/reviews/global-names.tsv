@@ -776,7 +776,7 @@ g_victorLock4	no-native-counterpart		Windows 0x6aafe8. The cleanup at 0x6046a0 t
 g_victorLock5	no-native-counterpart		Windows 0x6ab0c0. The cleanup at 0x6046c0 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 3 of the module cleanup table identifies its position.
 g_victorLock6	no-native-counterpart		Windows 0x6ab100. The cleanup at 0x6046e0 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 2 of the module cleanup table identifies its position.
 g_victorLock7	no-native-counterpart		Windows 0x6ab140. The cleanup at 0x604700 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 1 of the module cleanup table identifies its position.
-g_victorUseDibSection	no-native-counterpart		Windows 0x6abaa4. allocimage loads this zero-initialized common and passes it as the fifth allocation argument.
+g_victorDibMode	no-native-counterpart		Windows 0x6abaa4. allocimage loads this zero-initialized common and passes it as the fifth allocation argument.
 g_victorCreateDibSection	no-native-counterpart		Windows 0x6abaa8. The allocation worker calls this GDI function pointer with the device context, bitmap header, output pixels and section arguments.
 g_victorSetDibColorTable	no-native-counterpart		Windows 0x6abaac. The palette uploader calls this GDI function pointer with the memory DC, first index, color count and palette.
 g_chatSample	proven	g_chatSample	Dreamcast CChatManager field g_chatSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.

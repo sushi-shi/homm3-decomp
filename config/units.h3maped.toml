@@ -287,10 +287,10 @@ flags = "zlib_o2_ml_gr_c_windows"
 
 # Victor, byte-identical to the game's
 [[unit]]
-unit = "victor"
+unit = "viccore"
 library = "victor"
 module = "victor"
-source = "vendor/victor-4.12/victor.cpp"
+source = "vendor/victor-4.12/viccore.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 

@@ -3,7 +3,7 @@
 The former PCX exclusion conflated missing vendor source with inability to
 reconstruct its identified functions. `imgdes`, the public PCX API and the
 Win32 ownership calls establish Victor Image Processing Library ownership.
-The reconstructed C++ functions live in `vendor/victor-4.12/victor.cpp`, and the assembly
+The reconstructed functions live in `vendor/victor-4.12/viccore.c` (C, see "Compiled as C" below), and the assembly
 kernels in `vendor/victor-4.12/victor_pcx_kernels.cpp`, with explicitly provisional grouping
 filenames and separate profiles. Original library source and object filenames
 remain unknown; the vendor directory is unchanged.
@@ -379,7 +379,7 @@ section of the image shows that one member order. All three images link
 the same library: the editors' `.text` and data have the game's relative
 layout (h3ccmped's code from 0x462db0 has the game's offsets from 0x603810).
 
-Victor is C: its three uninitialized globals (`g_victorUseDibSection` and
+Victor is C: its three uninitialized globals (`g_victorDibMode` and
 the two GDI entry points) are COMMON symbols at the end of retail's `.bss`
 (0x6abaa4..), among the other images' commons, and the locks, which lie in
 the members' own `.bss`, are file statics. Each owning VC5 object now
@@ -463,7 +463,7 @@ function or archive member containing the lookups.
 
 Per member, the functions each image keeps and what they import (the
 editors' copies are the same bytes and name the same imports). The DIB
-mode and the two GDI entry points are the commons `g_victorUseDibSection`,
+mode and the two GDI entry points are the commons `g_victorDibMode`,
 `g_victorCreateDibSection` and `g_victorSetDibColorTable`; nothing linked
 writes them.
 
@@ -1115,3 +1115,37 @@ GetTempPathA. The demo 4.11 build lacked IsBadHugeReadPtr.
 
 The 4.11-era `VICDEFS.H` matches the 4.11 exports exactly, so it is the
 closest header to retail's.
+||||||| parent of f69873971 (Victor: viccore.c compiled as C, its three globals COMMON)
+
+## Compiled as C (lane CB3, 2026-12-07)
+
+`viccore.c` (formerly `victor.cpp`, unit `viccore`) is compiled as C by
+VC5's C1, as the library was. `pcx.h` and `victor.h` wrap their
+declarations in `extern "C"` for the C++ members and the game's callers,
+as the original `VICDEFS.H` does, and take `typedef struct` types, so every
+Victor function and datum now has a C name (`_allocimage@16`,
+`_victorAllocateImage`, `_g_victorDibMode`). The C89 body needs its
+declarations at block starts; `checkrange_` (our `victorValidateImage`)
+keeps `status = 0` ahead of its two locals' assignments, as retail's
+code orders them. Every Victor function's code is byte-identical in all
+three images to the C++ build's.
+
+The three uninitialized globals become COMMON symbols. C1 lists a C
+object's commons in its symbol table in the reverse of the front end's
+walk (descending name keys; inside a bucket, oldest first: measured on a
+scratch `int aj, bf, cb, zz, q, hA, hB;`), and LINK allocates them in the
+reverse of that, so the walk order of their names is their address order.
+Retail has the DIB mode, then the DIB-section and colour-table pointers:
+`g_victorUseDibSection` would follow the two pointers, so the mode is
+`g_victorDibMode` (a name ours, in the walk's slot).
+
+h3ccmped, full build at e04f6a90a, before and after: the commons now
+interleave as retail's do (`std::fpos::_Stz`, the `ctype<unsigned short>`
+id guard, the three Victor globals, then the `num_put` and `numpunct`
+guards), `bss-misplaced` 114 to 113, `rich` unchanged at 1 (VC5 objects
+carry no `@comp.id`, so C or C++ does not move a Rich count),
+`bss-size` 96 to 128 and `section-sizes` 208 to 240: the candidate's
+commons start 0x80 above retail's, and with the three Victor globals among
+them `___pioinfo` now takes the same 32-byte slot after the `collate` id
+guard as in retail, so the full 0x80 excess (from contributions ahead of
+the commons) shows instead of 0x60.

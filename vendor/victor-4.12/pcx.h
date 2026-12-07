@@ -49,7 +49,11 @@
 
 #include "platform.h"
 
-struct PcxData {
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct PcxData {
     int PCXvers;
     unsigned int width;
     unsigned int length;
@@ -58,9 +62,9 @@ struct PcxData {
     int BytesPerLine;
     int PalInt;
     int vbitcount;
-};
+} PcxData;
 
-struct imgdes {
+typedef struct imgdes {
     unsigned char* ibuff;
     unsigned int stx;
     unsigned int sty;
@@ -72,7 +76,7 @@ struct imgdes {
     int imgtype;
     BITMAPINFOHEADER* bmh;
     HBITMAP hBitmap;
-};
+} imgdes;
 
 int __stdcall pcxinfo(const char* filename, PcxData* data);
 int __stdcall allocimage(imgdes* image, int width, int height,
@@ -80,5 +84,9 @@ int __stdcall allocimage(imgdes* image, int width, int height,
 int __stdcall loadpcx(const char* filename, imgdes* image);
 int __stdcall flipimage(imgdes* source, imgdes* destination);
 void __stdcall freeimage(imgdes* image);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // HOMM3_PCX_H

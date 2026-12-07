@@ -419,7 +419,7 @@ def clip_data_extents(rows):
     A datum's compiled extent runs to the next symbol of its section, and
     the compiler need not lay a section out in the linked order: victor's
     .bss holds g_victorCreateDibSection, g_victorSetDibColorTable and then
-    g_victorUseDibSection, which the editors' retail images (as the game)
+    g_victorDibMode, which the editors' retail images (as the game)
     place first, so its compiled extent of 8 covered its neighbour."""
     data = sorted((row for row in rows if row[2] == "data"), key=lambda row: row[0])
     starts = [row[0] for row in data]

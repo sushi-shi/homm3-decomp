@@ -1097,11 +1097,15 @@ def _unescape_ir_cstr(text: str) -> str:
 
 def _ir_symbol_name(ref: str) -> str:
     """`@"?Value@Widget@@QBEHH@Z"` / `@_foo` -> the bare symbol. A `\\01`
-    prefix means clang already wrote the final object name."""
+    prefix means clang already wrote the final object name. A C-linkage
+    cdecl name (`@foo`, from a C source such as Victor's victor.c) takes
+    the i386 COFF global prefix the object spells (`_foo`)."""
     ref = ref[1:]
     if ref.startswith('"') and ref.endswith('"'):
         ref = ref[1:-1]
-    return ref[3:] if ref.startswith("\\01") else ref
+    if ref.startswith("\\01"):
+        return ref[3:]
+    return ref if ref.startswith("?") else "_" + ref
 
 
 def ir_va_names(ir: str, image: str | None = None) -> dict:
@@ -2040,6 +2044,7 @@ def _parse_base_authority(data: bytes) -> tuple:
     section_sizes = {}
     section_bytes = {}
     section_relocs = {}
+    section_code = {}
     for index in range(nsec):
         header = 20 + index * 40
         raw_size, raw_offset = struct.unpack_from("<II", data, header + 16)
@@ -2052,6 +2057,7 @@ def _parse_base_authority(data: bytes) -> tuple:
                 run += 1
             content = raw_size - run
         section_sizes[index + 1] = content
+        section_code[index + 1] = bool(struct.unpack_from("<I", data, header + 36)[0] & 0x20)
         reloc_offset, = struct.unpack_from("<I", data, header + 24)
         reloc_count, = struct.unpack_from("<H", data, header + 32)
         section_relocs[index + 1] = [
@@ -2088,6 +2094,13 @@ def _parse_base_authority(data: bytes) -> tuple:
                 # anonymous namespace (VC6's `?%<file><n>@` scope), in the
                 # authority set even when the weaker lexical-key join has
                 # no safe key for them.
+                ordered.append((section, "@mangled:" + name, name,
+                                section_sizes.get(section, 0)))
+            elif (storage == 2 and section_code.get(section)
+                  and re.fullmatch(r"_[A-Za-z_]\w*(@\d+)?", name)):
+                # A C-linkage function (Victor's victor.c, and the C++
+                # members' functions its extern "C" header declares): the
+                # IR join's spelling is the object's `_name` / `_name@N`.
                 ordered.append((section, "@mangled:" + name, name,
                                 section_sizes.get(section, 0)))
         aux = data[o + 17]

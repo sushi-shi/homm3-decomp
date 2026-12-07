@@ -112,7 +112,7 @@ static int execute()
     bool candidate = mode[0] == 'c';
     GetEnvironmentVariableA("VICTOR_ALLOCATION", allocation, sizeof(allocation));
     unsigned long useDib = allocation[0] == 'd';
-    g_victorUseDibSection = useDib;
+    g_victorDibMode = useDib;
     *(unsigned long*)0x6abaa4 = useDib;
     g_victorCreateDibSection = &CreateDIBSection;
     g_victorSetDibColorTable = &SetDIBColorTable;

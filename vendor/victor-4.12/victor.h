@@ -3,9 +3,13 @@
 
 #include "pcx.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // PCX disk header. Field roles and offsets follow the retail reader;
 // names are provisional. Natural WORD alignment gives the 128-byte layout.
-struct VictorPcxHeader {
+typedef struct VictorPcxHeader {
     unsigned char m_manufacturer;
     unsigned char m_version;
     unsigned char m_encoding;
@@ -17,7 +21,7 @@ struct VictorPcxHeader {
     unsigned short m_bytesPerLine, m_paletteType;
     unsigned short m_screenWidth, m_screenHeight;
     unsigned char m_filler[54];
-};
+} VictorPcxHeader;
 enum { victorPcxManufacturer = 10, victorPcxRleEncoding = 1,
        victorPcxEgaPlanes = 4, victorPcxVersionWithPalette = 2,
        victorPcxVersionThree = 5, victorPcxRgbPlanes = 3,
@@ -87,11 +91,11 @@ void __stdcall victorClearBits(unsigned char* destination, int offset, int count
 // A resampling bit map: bit i of m_steps (from the top bit of the first
 // byte) says whether step i takes a new pixel. m_enlarge is 1 when the
 // target is the longer length.
-struct VictorScaleMap {
+typedef struct VictorScaleMap {
     unsigned char* m_steps;
     unsigned int m_count;
     int m_enlarge;
-};
+} VictorScaleMap;
 void __stdcall victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength);
 void __stdcall zeroimgdes(imgdes* image);
 int __stdcall allocDIB(imgdes* image, int width, int height, int bitsPerPixel);
@@ -136,16 +140,16 @@ int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destina
 
 // Provisional role name. The allocation worker uses the fifth argument to
 // select a DIB section versus a single global-memory allocation.
-extern unsigned int g_victorUseDibSection;
+extern unsigned int g_victorDibMode;
 
 // Victor's per-module lock: each of eight unrecovered cleanups at
 // 0x604620..0x604700 runs `if (m_initialized) { DeleteCriticalSection(
 // &m_section); m_initialized = 0; }` on one record, the flag at +0x18.
 // Type and member names are invented.
-struct VictorLock {
+typedef struct VictorLock {
     CRITICAL_SECTION m_section;
     int m_initialized;
-};
+} VictorLock;
 SIZE(VictorLock, 0x1c);
 
 // Victor module cleanups reached only through g_victorModuleCleanups:
@@ -154,41 +158,45 @@ SIZE(VictorLock, 0x1c);
 // (locks 0..7: victor_wtaverage.cpp, victor_cover.cpp, victor_colormatch.cpp,
 // victor_print.cpp, victor_jpeg.cpp, victor_tiff.cpp, victor_tga.cpp,
 // victor_bmp.cpp). Names are invented.
-void __cdecl victorReleaseNothing();
-void __cdecl victorDestroyLock0();
-void __cdecl victorDestroyLock1();
-void __cdecl victorDestroyLock2();
-void __cdecl victorDestroyLock3();
-void __cdecl victorDestroyLock4();
-void __cdecl victorDestroyLock5();
-void __cdecl victorDestroyLock6();
-void __cdecl victorDestroyLock7();
+void __cdecl victorReleaseNothing(void);
+void __cdecl victorDestroyLock0(void);
+void __cdecl victorDestroyLock1(void);
+void __cdecl victorDestroyLock2(void);
+void __cdecl victorDestroyLock3(void);
+void __cdecl victorDestroyLock4(void);
+void __cdecl victorDestroyLock5(void);
+void __cdecl victorDestroyLock6(void);
+void __cdecl victorDestroyLock7(void);
 
 // TIFF 6.0 field layouts. The in-memory IFD image keeps the on-disk packing
 // (2-byte count, 12-byte entries at 2-byte offsets, next-IFD offset).
 #pragma pack(push, 2)
-struct VictorTiffEntry {
+typedef struct VictorTiffEntry {
     unsigned short m_tag;
     unsigned short m_type;
     unsigned long m_count;
     unsigned long m_value;
-};
-struct VictorTiffIfd {
+} VictorTiffEntry;
+typedef struct VictorTiffIfd {
     unsigned short m_count;
     VictorTiffEntry m_entries[19];
     unsigned long m_nextIfd;
-};
+} VictorTiffIfd;
 #pragma pack(pop)
 SIZE(VictorTiffIfd, 0xea);
 // A 16-byte tag row; the last dword is zero in every retail row and its
 // role is unknown. Type and member names are invented.
-struct VictorTiffTagDefault {
+typedef struct VictorTiffTagDefault {
     unsigned short m_tag;
     unsigned short m_type;
     unsigned long m_count;
     unsigned long m_value;
     unsigned long m_reserved;
-};
+} VictorTiffTagDefault;
 SIZE(VictorTiffTagDefault, 0x10);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

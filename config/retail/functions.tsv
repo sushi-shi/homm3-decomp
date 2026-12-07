@@ -35,7 +35,7 @@
 # to each start). 0x203b10 is a bare `ret` followed by fifteen NOPs;
 # 0x204620 + 0x20*n (n = 0..7) are 31-byte `mov eax,[lock+0x18]; test; je;
 # push lock; call [DeleteCriticalSection]; mov [lock+0x18],0; ret` bodies,
-# each followed by one NOP. vendor/victor-4.12/victor.cpp claims all nine.
+# each followed by one NOP. vendor/victor-4.12/viccore.c claims all nine.
 # 12022 functions; size INCLUDES jump tables
 # BOUNDARY CORRECTION 2026-09-06 (b): the EH try-block census over the
 # image's FuncInfo records (every `_s_FuncInfo` with nTryBlocks > 0, its

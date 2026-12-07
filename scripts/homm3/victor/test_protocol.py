@@ -16,7 +16,7 @@ class ProtocolTests(unittest.TestCase):
                 decode(invalid)
 
     def test_missing_victor_body_is_not_bound_to_retail(self):
-        with patch('homm3.victor.runtime.undefined_symbols', return_value={'?loadpcx@@YGHPBDPAUimgdes@@@Z'}):
+        with patch('homm3.victor.runtime.undefined_symbols', return_value={'_loadpcx@8'}):
             with self.assertRaisesRegex(ValueError, 'no retail Victor fallback'):
                 resolve([])
 
