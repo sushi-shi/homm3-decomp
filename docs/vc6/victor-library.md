@@ -1352,6 +1352,50 @@ copy, is now retail's survivor of the `_matherr` group): h3ccmped's
 reshuffle ([fold survivors](../reference/link-layout.md#fold-survivors)).
 The library's functions' bytes are unchanged.
 
+### Retail's whole members in the /Od SoD 3.1 game (lane OL, 2026-12-07)
+
+The unoptimized Chinese SoD 3.1 game (`versions/sod-chs-2000/Heroes3.exe`,
+[retail versions](../reference/retail-versions.md)) links the same
+prebuilt Victor archive as Complete, but its debug link has no `/OPT:REF`:
+every function of every loaded member stays, in retail's own VC5 `/O2
+/Gd` bytes. The retained functions are there byte for byte (masked
+relocations): the allocation worker at 0x732670, `freeimage` 0x7328a0,
+`updatebitmapcolortable` 0x732f40, `checkrange_` 0x732fe0,
+`CreateDefaultPalette_` 0x7330f0, `flipimage` 0x733310, `loadpcx`
+0x7335f0, `pcxinfo` 0x733e10, `loadpcxpalette` 0x733f40, the three PCX
+kernels, `Store1bppBits_` 0x741050 and `Align1bppBits_` 0x7410e0. The
+eight lock cleanups (0x734330, 0x734480, 0x734a80, 0x735dc0, 0x7381c0,
+0x73d030, 0x73f180, 0x7401d0) close their members, so the members stand
+in LINK's load order with their full code:
+
+| member | /Od range | note |
+| --- | --- | --- |
+| `viccore` | ..0x733300 | the view functions between `freeimage` and the upload (0x7329a0..0x732f20) |
+| `flip` | 0x733310..0x7335f0 | |
+| `savepcx` | 0x7335f0..0x734240 | `savepcx` and its writer kernels between `loadpcx` and `pcxinfo` |
+| `wtavg`, `cover` | 0x734240..0x7344a0 | |
+| `colproc` | 0x7344a0..0x734aa0 | |
+| `prtimage` | 0x734aa0..0x735de0 | |
+| `savejpg` | 0x735de0..0x7381e0 | |
+| `savetif` | 0x7381e0..0x73d050 | |
+| `savetga`, `savebmp` | 0x73d050..0x7401f0 | |
+| `victor_palconv` | 0x7401f0..0x740370 | `victowinpal` 0xb0, `wintovicpal` 0xd0: our sizes |
+| `victor_colorreduce`, `rgbtopal`, `onebit` | 0x740370..0x741270 | |
+| `twoimage` | 0x741270.. | one 0x450-byte driver (ours 0x460) |
+| `resize` | ..0x741e00 | |
+| `pack` | 0x741e00..0x7420a0 | `packbits_` 0x1f0, `unpackbits_` 0xb0: our sizes |
+| `victor_palette`, `victor_mediancut`, `copy` | 0x7420a0..0x742aa0 | the median cut is six functions (0xf0, 0x230, 0x130, 0x50, 0xd0, 0x90); ours inlines the five helpers into one 0x5c0 body |
+
+That confirms `twoimage` and `pack` as members in the places the load
+order gives them, and `tablemod` and `usertab` as unloaded (no body of
+either is there). Of the 186 functions our Victor units compile, 73 equal
+an /Od body with relocations masked, among them dropped ones (`prtimage`
+9, `savejpg` 10, `savetif` 9, `savetga` 6). The other 113, the 4.12-based
+reconstructions, now have a byte target: matching them makes the
+`/OPT:ICF` array's Victor keys retail's in all three images (scratch:
+`odmatch.py`, which searches each compiled function's masked bytes in
+0x732000..0x743000).
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions

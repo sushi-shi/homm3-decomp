@@ -881,6 +881,18 @@ experiments are described in the [link layout reference](link-layout.md#import-l
   image places gives scores that follow the position, not the member
   (the game's best, 103, comes from dozens of members at one position),
   because the arrays still differ from retail elsewhere (below).
+- **10/8168, round 3.** The /Od SoD 3.1 game (`homm3 odbuild`'s pairing)
+  names no unloaded C-library member either: the campaign units there are
+  `InitializeCampaignMapTraitsTable`, the unreferenced
+  `initializeCampaignMovieTraitsTable` and `initializeCampaignMusicTable`
+  with their static destructors, calling `strlen`, `memcpy` and `new`
+  only; every C-library callee of the bodies Complete dropped
+  (`odbuild lacking`) in units the campaign editor also compiles is a
+  member both links already load (`fopen`, `fseek`, `ftell`, `fread`,
+  `fclose`, `atof`, `_fullpath`, `_chkstk`), and the game-wide extra
+  calls of paired bodies (`sprintf`, `stricmp`, `strcpy`, `rand`, `strcat`,
+  `memcpy`, `getcwd`) are loaded by the game. The campaign editor alone
+  lacks `rand`, but no shared source calls it. Open.
 - **Fold survivors (round 2).** `_strncnt` (static in `a_map` and `a_cmp`,
   verbose `".text"` groups), the unwind filter (static in `ehvecdtr` and
   `frame`; retail keeps `frame.obj`'s), the funclets' destructor targets
@@ -890,7 +902,8 @@ experiments are described in the [link layout reference](link-layout.md#import-l
   selection rule fixes one of them alone. What keeps the array from
   retail's: 183 entries are Victor sections, about 160 of them dropped
   bodies rebuilt from the 4.12 DLL whose sizes and relocation counts are
-  not retail's (their keys go into the sort; 114 share a key with another
+  not retail's (the /Od SoD 3.1 game keeps retail's own bytes of all of
+  them: [Victor](../vc6/victor-library.md#retails-whole-members-in-the-od-sod-31-game-lane-ol-2026-12-07)) (their keys go into the sort; 114 share a key with another
   entry), the emission order inside objects (`code-order`, lane OC), the
   missing 10/8168 member, and the one non-exact function.
 
