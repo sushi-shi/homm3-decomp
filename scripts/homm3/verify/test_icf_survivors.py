@@ -187,3 +187,49 @@ class VerboseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RetailConstraintTests(unittest.TestCase):
+    """The survivors read back from an image laid out from the model."""
+
+    def _modules(self, rng):
+        modules = []
+        for m in range(6):
+            sections = []
+            for k in range(1, 13):
+                key = rng.choice([(16, 0), (16, 1), (32, 0)]) if k % 3 else (48 + 16 * k, k)
+                sections.append(IcfSection(f"m{m}", k, key[0], key[1], CODE, 2, symbol=f"s{m}_{k}"))
+            modules.append(icf.Module(f"m{m}", sections))
+        return modules
+
+    def test_the_image_of_the_model_gives_its_survivors(self):
+        rng = random.Random(3)
+        modules = self._modules(rng)
+        array = icf.icf_array(modules)
+        # fold groups: sections of one key whose symbol ends in an odd number
+        by_key = {}
+        for s in array:
+            if s.key[0] == 16 and int(s.symbol.split("_")[1]) % 2:
+                by_key.setdefault(s.key, []).append(s)
+        groups = [([(s.symbol, s.module) for s in run], [s.ident for s in run]) for run in by_key.values()]
+        survivors = icf.model_survivors(array, groups)
+        gone = {m for (_e, members), keep in zip(groups, survivors) for m in members if m != keep}
+        addresses, at = {}, 0x1000
+        for s in array:                       # the image: module order, kept and not folded away
+            if s.ident in gone:
+                continue
+            addresses[s.symbol] = at
+            at += s.size
+        for (entries, members), keep in zip(groups, survivors):
+            for symbol, _module in entries:  # every name of a group stands at its survivor
+                addresses[symbol] = addresses[next(sy for sy, mo in entries if (mo, int(sy.split("_")[1])) == keep)]
+        constraints = icf.retail_constraints(modules, groups, addresses, set(addresses))
+        met, known = icf.agreement(survivors, constraints)
+        self.assertEqual(known, len(groups))
+        self.assertEqual(met, known)
+
+    def test_edits(self):
+        a = [IcfSection("x", k, 16, 0, CODE, 2, symbol=f"x{k}") for k in (1, 2, 3)]
+        child = IcfSection("x", 4, 16, 0, CODE, 5, assoc=2)
+        out = icf.apply_edits(a + [child], ["drop\tx\t2", "move\tx\t3\t0"])
+        self.assertEqual([s.index for s in out], [3, 1])

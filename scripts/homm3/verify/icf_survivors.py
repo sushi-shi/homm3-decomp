@@ -398,6 +398,143 @@ def read_keys(path: Path) -> dict[tuple[str, int], tuple[int, int]]:
     return keys
 
 
+# ---------------------------------------------------------- retail check --
+#
+# Retail does not print its fold groups, but its image shows where each
+# group's body stands. A module's kept sections are laid out in array (section)
+# order, so the survivor is the member whose module brackets the group's
+# address between the retail addresses of its own linked, unfolded sections
+# around the member. Members of one module with the same bracket cannot be
+# told apart; the constraint is then the set of them.
+#
+# Measured on the campaign editor (2026-12-07, lane OC): the survivors are a
+# chaotic function of the array. Deleting one entry the image proves present
+# leaves anywhere from 35 to 65 of 123 constraints met (the candidate itself
+# meets 48), and a deletion near the array's start changes most groups while
+# one at its end changes few. A survivor therefore does not point at the
+# equal-key run or the module that is wrong; it agrees once the whole array
+# is retail's. `--retail` is a check of that, `--edits` predicts the effect
+# of a proposed array change, `--sensitivity` gives the null distribution an
+# edit's score has to be read against.
+
+
+def group_members(link: VerboseLink) -> list[tuple[list[tuple[str, str]], list[tuple[str, int] | None]]]:
+    """Each fold group's verbose entries and the sections they name."""
+    out = []
+    for selected, replaced in link.groups:
+        entries = [selected, *replaced]
+        out.append((entries, [link.resolve(sym, mod) for sym, mod in entries]))
+    return out
+
+
+def retail_constraints(modules: Sequence[Module],
+                       groups: Sequence[tuple[list[tuple[str, str]], list[tuple[str, int] | None]]],
+                       addresses: dict[str, int], linked: set[str]) -> list[set[tuple[str, int]] | None]:
+    """For each group, the members that can be retail's survivor (None when
+    the image does not place the group). `addresses`: retail address per
+    symbol; `linked`: symbols the candidate image contains."""
+    kept = {s.ident for s in icf_array(modules)}
+    folded = {m for _entries, members in groups for m in members if m}
+    anchors: dict[str, list[tuple[int, int]]] = {}
+    for module in modules:
+        anchors[module.name] = [(s.index, addresses[s.symbol]) for s in module.sections
+                                if s.ident in kept and s.ident not in folded and s.symbol in linked
+                                and s.symbol in addresses]
+    out: list[set[tuple[str, int]] | None] = []
+    for entries, members in groups:
+        address = next((addresses[sym] for sym, _mod in entries if sym in addresses), None)
+        if address is None:
+            out.append(None)
+            continue
+        hits: dict[tuple[int | None, int | None], set[tuple[str, int]]] = {}
+        best: list[tuple[int, tuple[int | None, int | None]]] = []
+        for member in members:
+            if not member:
+                continue
+            known = anchors.get(member[0], [])
+            before = [a for i, a in known if i < member[1]]
+            after = [a for i, a in known if i > member[1]]
+            lo = before[-1] if before else None
+            hi = after[0] if after else None
+            if (lo is None and hi is None) or (lo is not None and lo >= address) \
+                    or (hi is not None and hi <= address):
+                continue
+            bracket = (lo, hi)
+            hits.setdefault(bracket, set()).add(member)
+            best.append((min(abs(address - x) for x in bracket if x is not None), bracket))
+        if not best:
+            out.append(None)
+            continue
+        out.append(hits[min(best)[1]])
+    return out
+
+
+def model_survivors(array: Sequence[IcfSection], groups, keys=None) -> list[tuple[str, int] | None]:
+    """The model's survivor of each group for an array."""
+    position = {s.ident: k for k, s in enumerate(sort_array(array, keys))}
+    out = []
+    for _entries, members in groups:
+        present = [m for m in members if m in position]
+        out.append(min(present, key=position.__getitem__) if present else None)
+    return out
+
+
+def agreement(survivors, constraints) -> tuple[int, int]:
+    """(constraints met, constraints known)."""
+    known = [(s, c) for s, c in zip(survivors, constraints) if c]
+    return sum(s in c for s, c in known), len(known)
+
+
+def apply_edits(array: list[IcfSection], edits: Iterable[str]) -> list[IcfSection]:
+    """Edit lines: `drop MODULE INDEX` removes a section (and its associative
+    children); `move MODULE INDEX AFTER` puts a section behind section AFTER
+    of its module (0: first in the module). Tab-separated."""
+    out = list(array)
+    for line in edits:
+        if not line.strip() or line.startswith("#"):
+            continue
+        op, module, index, *rest = line.rstrip("\n").split("\t")
+        ident = (module, int(index))
+        if op == "drop":
+            out = [s for s in out if s.ident != ident
+                   and not (s.module == module and s.selection == SELECT_ASSOCIATIVE and s.assoc == int(index))]
+        elif op == "move":
+            section = next(s for s in out if s.ident == ident)
+            out.remove(section)
+            after = int(rest[0])
+            places = [k for k, s in enumerate(out) if s.module == module]
+            if after == 0:
+                at = places[0] if places else len(out)
+            else:
+                at = next(k for k, s in enumerate(out) if s.ident == (module, after)) + 1
+            out.insert(at, section)
+        else:
+            raise ValueError(f"unknown edit {op!r}")
+    return out
+
+
+def read_addresses(path: Path) -> dict[str, int]:
+    """Retail function addresses from the model's symbol_names.csv."""
+    out: dict[str, int] = {}
+    for line in Path(path).read_text(errors="replace").splitlines():
+        if line.startswith("#") or line.startswith("rva,"):
+            continue
+        fields = line.split(",")
+        if len(fields) > 4 and fields[4] == "func":
+            out.setdefault(fields[1], int(fields[0], 16))
+    return out
+
+
+def read_linked(map_path: Path) -> set[str]:
+    """The function symbols a link map places in .text."""
+    out = set()
+    for line in Path(map_path).read_text(errors="replace").splitlines():
+        hit = re.match(r"\s*0001:[0-9a-f]+\s+(\S+)\s+[0-9a-f]+\s+f\b", line)
+        if hit:
+            out.add(hit.group(1))
+    return out
+
+
 def relink(out: Path) -> Path:
     """A verbose relink of the selected image's candidate into `out`'s folder
     (the candidate itself is not touched). Returns the log path."""
@@ -418,6 +555,12 @@ def main(argv: list[str] | None = None) -> int:
                     help="relink the candidate with /VERBOSE into build/<image>/exe/icf first")
     ap.add_argument("--override", type=Path, help="keys to use instead (module, section, size, relocs)")
     ap.add_argument("--groups", action="store_true", help="list every group")
+    ap.add_argument("--retail", action="store_true",
+                    help="check the model's survivors against the ones the retail image places")
+    ap.add_argument("--edits", type=Path, help="array edits to try (drop/move lines) with --retail")
+    ap.add_argument("--sensitivity", type=int, metavar="N",
+                    help="with --retail: the constraints met after each of N random single deletions "
+                         "of sections the candidate image links (the null distribution)")
     args = ap.parse_args(argv)
     if args.relink:
         args.log = relink(HOMM3_DIR / image_path("build/exe") / "icf" / "ICF.EXE")
@@ -437,6 +580,29 @@ def main(argv: list[str] | None = None) -> int:
         if args.groups or not r.agrees:
             state = "ok" if r.agrees else ("unresolved" if not r.resolved else "DIFFERS")
             print(f"  {state:10} {r.selected[0]} ({r.selected[1]}) positions {r.positions}")
+    if args.retail:
+        groups = group_members(link)
+        addresses = read_addresses(HOMM3_DIR / image_path("build/gen") / "symbol_names.csv")
+        linked = read_linked(args.log.with_suffix("").with_suffix(".map"))
+        constraints = retail_constraints(link.modules, groups, addresses, linked)
+        met, known = agreement(model_survivors(array, groups, keys), constraints)
+        print(f"[icf] retail places {known} of {len(groups)} groups; the model meets {met}")
+        if args.edits:
+            edited = apply_edits(array, Path(args.edits).read_text().splitlines())
+            met2, _ = agreement(model_survivors(edited, groups, keys), constraints)
+            print(f"[icf] with {args.edits}: {met2} of {known}")
+        if args.sensitivity:
+            import random
+            rng = random.Random(1)
+            pool = [s for s in array if s.symbol in linked]
+            scores = []
+            for _ in range(args.sensitivity):
+                gone = rng.choice(pool).ident
+                scores.append(agreement(model_survivors([s for s in array if s.ident != gone], groups, keys),
+                                        constraints)[0])
+            scores.sort()
+            print(f"[icf] null distribution over {len(scores)} deletions: min {scores[0]}, "
+                  f"median {scores[len(scores) // 2]}, max {scores[-1]}")
     return 0 if agree + unresolved == len(results) else 1
 
 

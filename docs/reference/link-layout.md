@@ -831,6 +831,22 @@ Consequences:
   rows; they are a check that the array is retail's, not a list of
   individual facts.
 
+Retail's survivors as constraints (2026-12-07, lane OC; `homm3 verify
+icf-survivors --relink --retail [--sensitivity N] [--edits FILE]`): a
+group's survivor is the member whose module brackets the group's retail
+address between its own linked, unfolded sections (members with the same
+bracket form one set). Read back from the candidate's own image this gives
+the model's survivor for all 117 groups it places. Against retail the
+campaign editor's model meets 72 of 123 placed groups, and deleting one
+entry that the image proves present gives 62 to 82 (median 73): the
+candidate is at the level of a random array. The survivors are chaotic in
+the array (a deletion near its start changes most groups, one at its end
+few), so a wrong group does not point at its equal-key run or at the
+object that differs, and greedy single edits only sample that noise (the
+best of 680 deletions of unreferenced COMDATs reached 70 of 123 with the
+older heuristic, the null's tail). Retail's 11 Victor keys put into the
+model change no survivor. The fold rows close only with the whole array.
+
 A fold row (2026-12-03): retail's 0x41bed0, in
 objnames' run (the fourth object), is the scalar deleting destructor that
 calls `~runtime_error` (0x4b6be0). It is `??_Gruntime_error`, which
