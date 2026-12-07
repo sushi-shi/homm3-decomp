@@ -194,7 +194,9 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
 
 // The public release API validates the readable header range, releases
 // global-memory and optional DIB-section ownership, then clears imgdes.
-// This ordinary C reconstruction retains the two GlobalHandle calls.
+// This ordinary C reconstruction retains the two GlobalHandle calls. The
+// descriptor is cleared through zeroimgdes, as the 4.11 DLL calls it; VC5's
+// /Ob2 expands it here.
 // Dreamcast's PCX stub independently confirms the public void result;
 // the incidental EAX value does not justify changing that interface.
 VA(0x006037a0, 0x6e)  // anchor-caller PCX importers + Win32 ownership calls; external Victor library
@@ -212,7 +214,7 @@ void _export WINAPI freeimage(imgdes* image)
         }
         if (image->hBitmap)
             DeleteObject(image->hBitmap);
-        memset(image, 0, sizeof(*image));
+        zeroimgdes(image);
     }
 }
 
@@ -452,10 +454,8 @@ void _export WINAPI CreateDefaultPalette_(imgdes* image)
     int step = 255;
     if (image->palette && image->bmh->biBitCount != victorTrueColor) {
         BITMAPINFOHEADER* header = image->bmh;
-        int colors = header->biClrUsed;
+        int colors = calc_DIBcolors_(header);
         int i, shade;
-        if (!colors && header->biBitCount != victorTrueColor)
-            colors = 1 << header->biBitCount;
         image->colors = colors;
         if (colors > 2) {
             image->imgtype = 1;

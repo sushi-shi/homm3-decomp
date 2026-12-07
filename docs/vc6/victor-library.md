@@ -1261,25 +1261,24 @@ library has one profile here.
 
 The merge takes two members out of the link (21 units to 19).
 
-### What the 4.11 DLL says about helpers (leads, not done)
+### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions
 agree call for call once VC5's `/Ob2` expansions are counted:
 
 - `freeimage` ends with a call to `zeroimgdes`; retail has the eleven
-  dwords cleared in line.
+  dwords cleared in line. Restored: `freeimage` calls `zeroimgdes` and VC5
+  expands it to retail's bytes.
 - `CreateDefaultPalette_` calls a colour-count helper (4.11 0x4156c8,
-  `calc_DIBcolors_` by its role) and `updatebitmapcolortable`; retail has
-  both in line.
+  `calc_DIBcolors_`) and `updatebitmapcolortable`; retail has both in line.
+  Restored: the colour count is the `calc_DIBcolors_` call, exact.
 - `loadpcx` calls two file-static helpers between OpenFile and `_lclose`
   (4.11 0x40f40c ahead of the seek, and the row reader 0x40f1ac, the DOS
   `ReadPcxData`); retail has one body. The DLLs also keep a nibble helper
-  among the kernels.
+  among the kernels. Open: our `loadpcx` is still one body.
 - TIFF: the three tag defaults are three 12-byte directory entries (4.11
   0x41aa98, contiguous) that VC5 aligns to 8, not 16-byte rows; the write
-  defaults are two objects (three dwords and five).
-
-Restoring those helpers as functions that VC5 expands is open.
+  defaults are two objects (three dwords and five). Open.
 
 ## The lock members' .bss (lane FB, 2026-12-07)
 
