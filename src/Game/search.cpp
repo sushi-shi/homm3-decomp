@@ -447,7 +447,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
                    search_type);
         return true;
     }
-    return akAdvObjectTypeTraits[type].m_blocksLanding == 0;
+    return akAdvObjectTypeTraits[type].m_stopOnTrigger == 0;
 }
 
 // Dreamcast retains this file-static helper as a separate procedure and

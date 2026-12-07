@@ -979,7 +979,7 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
         int direction = RMG_DIRECTION_COUNT;
         if (current->isObjectEntrance()) {
             int objectType = current->getObjectType();
-            if (!akAdvObjectTypeTraits[objectType].m_enterableFromNorth)
+            if (!akAdvObjectTypeTraits[objectType].m_approachFromAnyDirection)
                 direction = RMG_FIRST_NORTHERN_DIRECTION;
         }
         while (direction--) {
@@ -994,9 +994,9 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
             if (next->isObjectEntrance()) {
                 int objectType = next->getObjectType();
                 const TAdvObjectTraits& traits = akAdvObjectTypeTraits[objectType];
-                if (traits.m_blocksLanding && !traits.m_clearedOnVisit)
+                if (traits.m_stopOnTrigger && !traits.m_clearedOnVisit)
                     continue;
-                if (!traits.m_enterableFromNorth
+                if (!traits.m_approachFromAnyDirection
                     && direction > RMG_DIRECTION_EAST && direction < RMG_DIRECTION_WEST)
                     continue;
             }
@@ -1166,7 +1166,7 @@ bool type_random_map::canPlaceObject(
     int objectType = prototype.getType();
     properties->buildOutline();
     if (!hasConnectedOutline(properties->m_outline, position,
-            akAdvObjectTypeTraits[objectType].m_clearedOnVisit && akAdvObjectTypeTraits[objectType].m_enterableFromNorth,
+            akAdvObjectTypeTraits[objectType].m_clearedOnVisit && akAdvObjectTypeTraits[objectType].m_approachFromAnyDirection,
             zone, RMG_IGNORE_PATH_CLEARANCE))
         return false;
     if (!prototype.hasTrigger())
@@ -3037,7 +3037,7 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
         TRmgMapPosition entrance = object->getPosition();
         triggerCell = prototype->getTriggerLoc();
         entrance -= TRmgPoint(triggerCell.x(), triggerCell.y());
-        unsigned int direction = akAdvObjectTypeTraits[prototype->getType()].m_enterableFromNorth
+        unsigned int direction = akAdvObjectTypeTraits[prototype->getType()].m_approachFromAnyDirection
             ? RMG_DIRECTION_COUNT : RMG_FIRST_NORTHERN_DIRECTION;
         while (direction--) {
             position = entrance + g_rmgDirections[direction];
@@ -3142,7 +3142,7 @@ bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
     TRmgVector origin(position.m_x, position.m_y);
     origin.m_x -= trigger.m_x;
     origin.m_y -= trigger.m_y;
-    if (!akAdvObjectTypeTraits[objectType].m_enterableFromNorth) {
+    if (!akAdvObjectTypeTraits[objectType].m_approachFromAnyDirection) {
         for (int direction = RMG_FIRST_NORTHERN_DIRECTION; direction < RMG_DIRECTION_COUNT; ++direction) {
             TRmgPoint nearby = g_rmgDirections[direction] + origin;
             if (m_map.getMapItem(nearby.m_x, nearby.m_y)->isObjectEntrance())
@@ -3155,7 +3155,7 @@ bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
         if (item->isObjectEntrance()) {
             int neighborType = item->getObjectType();
             if (!akAdvObjectTypeTraits[neighborType].m_clearedOnVisit
-                || !akAdvObjectTypeTraits[neighborType].m_enterableFromNorth)
+                || !akAdvObjectTypeTraits[neighborType].m_approachFromAnyDirection)
                 return false;
         }
     }
@@ -3218,7 +3218,7 @@ bool TRmgTreasureGroup::tryAddObject(type_object* object)
         entrance -= TRmgPoint(triggerCell.x(), triggerCell.y());
         int direction;
         int first;
-        if (akAdvObjectTypeTraits[existingPrototype->getType()].m_enterableFromNorth) {
+        if (akAdvObjectTypeTraits[existingPrototype->getType()].m_approachFromAnyDirection) {
             direction = RMG_DIRECTION_COUNT;
             first = RMG_DIRECTION_EAST;
         } else {
@@ -9453,7 +9453,7 @@ type_object* type_random_map_generator::createTreasureObject(TRmgZone* zone,
     for (unsigned int index = 0; index < m_objectGenerators.size(); ++index) {
         definition = m_objectGenerators[index];
         int objectType = definition->m_objectType;
-        if (!primary && akAdvObjectTypeTraits[objectType].m_blocksLanding
+        if (!primary && akAdvObjectTypeTraits[objectType].m_stopOnTrigger
             && !akAdvObjectTypeTraits[objectType].m_clearedOnVisit)
             continue;
         if (!allowLinkedPlacement && definition->requiresLinkedPlacement())
@@ -9836,7 +9836,7 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
     workingPosition = lastObject->getPosition();
     workingPosition -= offset;
     workingPosition.m_z = position.m_z;
-    if (!akAdvObjectTypeTraits[prototype->getType()].m_enterableFromNorth) {
+    if (!akAdvObjectTypeTraits[prototype->getType()].m_approachFromAnyDirection) {
         firstDirection = RMG_DIRECTION_SOUTH_EAST;
         lastDirection = RMG_DIRECTION_SOUTH_WEST + 1;
     }
@@ -10107,7 +10107,7 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
         if (objectEntrance) {
             int objectType = mapItem->getObjectType();
             const TAdvObjectTraits& traits = akAdvObjectTypeTraits[objectType];
-            if (!traits.m_enterableFromNorth && !traits.m_clearedOnVisit)
+            if (!traits.m_approachFromAnyDirection && !traits.m_clearedOnVisit)
                 direction = RMG_FIRST_NORTHERN_DIRECTION;
 
             switch (objectType) {
@@ -10187,9 +10187,9 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
             if (nextObjectEntrance) {
                 int objectType = nextMapItem->getObjectType();
                 const TAdvObjectTraits& traits = akAdvObjectTypeTraits[objectType];
-                if (traits.m_blocksLanding && !traits.m_clearedOnVisit)
+                if (traits.m_stopOnTrigger && !traits.m_clearedOnVisit)
                     continue;
-                if (!traits.m_enterableFromNorth && !traits.m_clearedOnVisit
+                if (!traits.m_approachFromAnyDirection && !traits.m_clearedOnVisit
                     && direction > RMG_DIRECTION_EAST && direction < RMG_DIRECTION_WEST)
                     continue;
             }

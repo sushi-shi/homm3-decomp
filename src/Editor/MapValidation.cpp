@@ -431,7 +431,7 @@ void TMapValidationFunc::_checkForUnreachableObjects()
             if (!obj.hasTrigger() || obj.getType() == EYE_OF_MAGI)
                 continue;
             TTilePoint objMapLoc = layer.getObjectLoc(*iter);
-            unsigned int numDirs = akAdvObjectTypeTraits[obj.getType()].m_enterableFromNorth ? TILE_DIR_COUNT : 5;
+            unsigned int numDirs = akAdvObjectTypeTraits[obj.getType()].m_approachFromAnyDirection ? TILE_DIR_COUNT : 5;
             bool bReachable = false;
             for (unsigned int objY = 0; objY < obj.getHeight(); ++objY) {
                 for (unsigned int objX = 0; objX < obj.getWidth(); ++objX) {
@@ -466,8 +466,8 @@ void TMapValidationFunc::_checkForUnreachableObjects()
                             if (adjObj.getBCellTrigger(adjObjX, adjObjY)) {
                                 assert(!adjObj.getBCellPassable(adjObjX, adjObjY));
                                 int adjObjType = adjObj.getType();
-                                if (akAdvObjectTypeTraits[adjObjType].m_blocksLanding
-                                    || (!akAdvObjectTypeTraits[adjObjType].m_enterableFromNorth
+                                if (akAdvObjectTypeTraits[adjObjType].m_stopOnTrigger
+                                    || (!akAdvObjectTypeTraits[adjObjType].m_approachFromAnyDirection
                                         && (dir == TILE_DIR_SOUTHEAST || dir == TILE_DIR_SOUTH
                                             || dir == TILE_DIR_SOUTHWEST)))
                                     break;

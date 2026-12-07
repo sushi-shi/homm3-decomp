@@ -2993,7 +2993,7 @@ static void mark_strategic_map(
         }
 
         was_trigger = cell->is_trigger;
-        if (akAdvObjectTypeTraits[type].m_blocksLanding)
+        if (akAdvObjectTypeTraits[type].m_stopOnTrigger)
             cell->is_trigger = 0;
 
         rect.left = max(0, point.x - 5);
@@ -3008,7 +3008,7 @@ static void mark_strategic_map(
             PATH_UNLIMITED_MOBILITY, false);
 
         short nearbyCost;
-        if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
+        if (!akAdvObjectTypeTraits[type].m_stopOnTrigger) {
             nearbyCost = 0;
         } else {
             cell->is_trigger = was_trigger;
@@ -3604,7 +3604,7 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
     type_point point = destination;
     NewmapCell* cell = gpAdvManager->GetCell(point);
     int type = cell->type;
-    if (cell->is_trigger && akAdvObjectTypeTraits[type].m_blocksLanding
+    if (cell->is_trigger && akAdvObjectTypeTraits[type].m_stopOnTrigger
         && (GetMapExtra(point) & giCurPlayerBit)) {
         point = path_cell->last_point;
         destination.move_cost -= path_cell->cost;
@@ -3621,7 +3621,7 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
         value += path_cell->danger_value;
 
     type_point monster;
-    if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
+    if (!akAdvObjectTypeTraits[type].m_stopOnTrigger) {
         point = destination;
         if (gpAdvManager->FindAdjacentMonster(point, monster, point)) {
             if (path_cell->monster != monster

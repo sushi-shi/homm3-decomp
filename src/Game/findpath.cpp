@@ -599,12 +599,12 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 
         if ((1 << direction) & 0x83) {
             if (srcCell->cell_is_trigger()
-                    && akAdvObjectTypeTraits[srcCell->get_map_object()].m_enterableFromNorth == 0)
+                    && akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection == 0)
                 flying_required = true;
         }
         if ((1 << direction) & 0x38) {
             if (destCell->cell_is_trigger()
-                    && akAdvObjectTypeTraits[destCell->get_map_object()].m_enterableFromNorth == 0)
+                    && akAdvObjectTypeTraits[destCell->get_map_object()].m_approachFromAnyDirection == 0)
                 continue;
         }
 
@@ -800,7 +800,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
         }
 
         if (source.can_stop || !destCell->is_trigger
-                || (akAdvObjectTypeTraits[destCell->type].m_blocksLanding == 0
+                || (akAdvObjectTypeTraits[destCell->type].m_stopOnTrigger == 0
                     && destCell->type != TOWN))
             PushPoint(source, dest, direction, cost, maxMobility,
                       dest.barrier_value, dest.monster,

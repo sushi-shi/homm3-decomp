@@ -3600,7 +3600,7 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 {
     if ((GetMapExtra(last_map_hover) & MAP_EXTRA_MONSTER)
         && (!currCell->is_trigger
-            || !akAdvObjectTypeTraits[currCell->type].m_blocksLanding))
+            || !akAdvObjectTypeTraits[currCell->type].m_stopOnTrigger))
         return ADV_SWORD_POINTER;
 
     if (cursorType == BOAT) {
@@ -8941,7 +8941,7 @@ bool advManager::FindAdjacentMonster(type_point point, type_point& result, type_
     map_cell = map->cell(point.x, point.y, point.z);
     bool centerIsWater = map_cell->GroundSet == eTerrainWater;
     if (map_cell->cell_is_trigger()
-        && !akAdvObjectTypeTraits[map_cell->get_map_object()].m_enterableFromNorth)
+        && !akAdvObjectTypeTraits[map_cell->get_map_object()].m_approachFromAnyDirection)
         rect.top = point.y;
 
     for (x = rect.left; x < rect.right; ++x) {

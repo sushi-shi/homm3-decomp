@@ -6283,7 +6283,7 @@ bool hero::can_land() const
     }
     if (!cell->Passable)
         return false;
-    if (cell->is_trigger && akAdvObjectTypeTraits[cell->type].m_blocksLanding)
+    if (cell->is_trigger && akAdvObjectTypeTraits[cell->type].m_stopOnTrigger)
         return false;
     return true;
 }

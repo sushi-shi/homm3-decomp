@@ -580,7 +580,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             break;
 
         default:
-            if (akAdvObjectTypeTraits[destCell->type].m_blocksLanding
+            if (akAdvObjectTypeTraits[destCell->type].m_stopOnTrigger
                 && (!curr->IsFlying(true)))
                 return handle_stop_on_trigger(
                     curr, destCell, bIsRemoteMove, standEnd,
@@ -673,7 +673,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             && eventCell->type == ANCHOR_POINT)) {
         if ((!curr->IsFlying(false)
              || curr->get_target() == trigger_point)
-            && (!akAdvObjectTypeTraits[eventCell->type].m_blocksLanding
+            && (!akAdvObjectTypeTraits[eventCell->type].m_stopOnTrigger
                 || !curr->IsFlying(true)
                 || eventCell->type == BOAT))
             returnCell = eventCell;
@@ -851,12 +851,12 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
     int stepsSouth = dirMask & 0x38;
     if (dirMask & 0x83) {
         if (srcCell->cell_is_trigger()
-                && !akAdvObjectTypeTraits[srcCell->get_map_object()].m_enterableFromNorth)
+                && !akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection)
             return 0;
     }
     if (stepsSouth) {
         if (destCell->cell_is_trigger()
-                && !akAdvObjectTypeTraits[destCell->get_map_object()].m_enterableFromNorth)
+                && !akAdvObjectTypeTraits[destCell->get_map_object()].m_approachFromAnyDirection)
             return 0;
     }
 

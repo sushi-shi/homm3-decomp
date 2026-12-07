@@ -67,14 +67,14 @@ static const int g_adventureObjectClearedOnVisitIds[] = {
 };
 
 DATA(0x0063aa58)
-static const int g_adventureObjectLandBlockedIds[] = {
+static const int g_stopOnTriggerIds[] = {
     3, 5, 6, 8, 9, 11, 12, 22, 26, 29, 34, 36, 52, 54, 59, 62, 65, 66,
     67, 68, 69, 70, 71, 72, 73, 74, 75, 162, 163, 164, 76, 79, 81, 82,
     85, 86, 92, 93, 95, 101, 214, 215
 };
 
 DATA(0x0063ab00)
-static const int g_adventureObjectEnterableFromNorthIds[] = {
+static const int g_approachFromAnyDirectionIds[] = {
     3, 5, 6, 8, 9, 11, 12, 22, 26, 29, 33, 34, 36, 54, 59, 65, 66, 67,
     68, 69, 70, 71, 72, 73, 74, 75, 162, 163, 164, 76, 79, 81, 82, 85,
     86, 93, 101, 111, 212, 214, 215, 219
@@ -103,9 +103,9 @@ void InitializeAdvObjectTypeTraitsTable()
     int i;
     TAdvObjectTraits* row = aAdvObjectTypeTraitsImp;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i, ++row) {
-        row->m_enterableFromNorth = false;
+        row->m_approachFromAnyDirection = false;
         row->m_clearedOnVisit = false;
-        row->m_blocksLanding = false;
+        row->m_stopOnTrigger = false;
         row->m_isDecoration = false;
         row->m_name = "";
         row->m_nameRow = i;
@@ -124,14 +124,14 @@ void InitializeAdvObjectTypeTraitsTable()
                         / sizeof(g_adventureObjectClearedOnVisitIds[0]); ++i) {
         aAdvObjectTypeTraitsImp[g_adventureObjectClearedOnVisitIds[i]].m_clearedOnVisit = true;
     }
-    for (i = 0; i < sizeof(g_adventureObjectLandBlockedIds)
-                        / sizeof(g_adventureObjectLandBlockedIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectLandBlockedIds[i]]
-            .m_blocksLanding = true;
+    for (i = 0; i < sizeof(g_stopOnTriggerIds)
+                        / sizeof(g_stopOnTriggerIds[0]); ++i) {
+        aAdvObjectTypeTraitsImp[g_stopOnTriggerIds[i]]
+            .m_stopOnTrigger = true;
     }
-    for (i = 0; i < sizeof(g_adventureObjectEnterableFromNorthIds)
-                        / sizeof(g_adventureObjectEnterableFromNorthIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectEnterableFromNorthIds[i]].m_enterableFromNorth = true;
+    for (i = 0; i < sizeof(g_approachFromAnyDirectionIds)
+                        / sizeof(g_approachFromAnyDirectionIds[0]); ++i) {
+        aAdvObjectTypeTraitsImp[g_approachFromAnyDirectionIds[i]].m_approachFromAnyDirection = true;
     }
 
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText(

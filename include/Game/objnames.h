@@ -17,12 +17,19 @@ enum {
 
 // 16-byte row, every offset written by the loader at 0x41b500 from the
 // object-type id tables in objnames.cpp.
+// The HD Android port (an older copy of the source) keeps the first two
+// flags as the parallel tables bool bStopOnTrigger[165] (read by
+// hero::can_land and advManager::get_normal_cursor) and
+// bApproachFromAnyDirection[165]; their set entries are exactly this
+// loader's two id lists below object 165. The members take those names.
 struct TAdvObjectTraits {
     // Trigger-object landing veto (mapcell.h).
-    bool m_blocksLanding;                // +0x00
-    // The trigger cell can be entered from and left to its north side
-    // (findpath, cursor); small objects such as pickups and monsters.
-    bool m_enterableFromNorth;  // +0x01
+    bool m_stopOnTrigger;                // +0x00
+    // The trigger cell can be entered from and left to every side, its
+    // north side included (findpath, cursor); small objects such as
+    // pickups and monsters. Others are approached from the five southern
+    // directions only.
+    bool m_approachFromAnyDirection;     // +0x01
     // Stops blocking once visited: pickups, monsters, prisons, guards,
     // border gates, events and heroes.
     bool m_clearedOnVisit;               // +0x02
