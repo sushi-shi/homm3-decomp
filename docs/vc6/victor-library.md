@@ -27,8 +27,8 @@ identical), 2 under VC4.0 and VC4.1, and 14 under VC5.0 SP3 (C1XX/C2
 it saves ESI at entry and compares through memory before one shared epilogue,
 the two residuals that no VC6 source or flag reproduced. Under VC5 `/O2`
 equals `/Ox`, `/G5` is flat, `/G6` and `/Oy-` are worse, and `/Ob2` improves
-the inlined palette initializer. The kernels still need `/Og-` for the RLE
-decoder's EBX save. The four Victor units therefore name
+the inlined palette initializer. The RLE decoder's EBX save comes from
+the kernels' own source ("One PCX object"). The four Victor units therefore name
 `compiler = "msvc5.0"` in `config/units.toml`; `nix develop .#build` exports
 the toolchain as `HOMM3_MSVC5_DIR` (the pinned Gruntz VC5 SP3 archive), and
 `homm3.core.cc_wrap` selects it from the unit owning the compiled source.
@@ -429,6 +429,8 @@ the five functions in one unit). Neither reading can be confirmed from
 retail's bytes. The register saves the kernels keep (EBX unused by the RLE
 decoder) are also what MASM's `PROC USES ebx esi edi` emits, so the kernels
 may have been an assembly module; that does not change the member problem.
+(Resolved by the one PCX object: the kernels' exits to C labels keep them
+unoptimized and out of line under the archive's profile.)
 
 String literals are COMDATs placed behind their object's plain `.data`
 (`/Gf` comes with `/O2`): retail's "JFIF" directly behind the EOI bytes and
@@ -1103,8 +1105,8 @@ kernel functions being emitted after their user.
 Points to test:
 - merging the three PCX units drops two members from the Rich 0/0 count;
 - the kernels' `/Og-` need could be a per-function
-  `#pragma optimize("g", off)` in `savepcx.c`. This is a hypothesis with no
-  evidence for it.
+  `#pragma optimize("g", off)` in `savepcx.c`. Superseded: the kernels'
+  jumps to C labels give it (see "One PCX object").
 
 ### Version
 
@@ -1275,20 +1277,32 @@ DLLs have loadpcx, loadpcxpalette, pcxinfo, then the RGB, nibble,
 four-plane and RLE kernels: their source order differs from retail's in
 both pairs.)
 
-The kernels are file-static inline-assembly functions between two inferred
-pragma pairs:
+The kernels are file-static inline-assembly functions, and retail calls
+them. Each leaves its `__asm` block by a jump to a C label: the RLE
+decoder's exits land on `finished:` ahead of a second block that computes
+the consumed count, the four-plane unpacker's on `finished: return;` and
+the RGB converter's on `finished:` ahead of `__asm pop ebp`. VC5 neither
+optimizes globally nor expands a function whose control flow leaves an
+`__asm` block (it gives no diagnostic; later compilers warn C4740), so
+one natural source form gives all three retail facts under the archive's
+`/O2 /Ob2`:
 
-- `#pragma optimize("g", off)`: with global optimization VC5 drops the RLE
-  decoder's unused EBX save (81 bytes for retail's 83).
-- `#pragma auto_inline(off)`: under the library's `/Ob2` VC5 expands all
-  three into `loadpcx` (static or external, prototyped or K&R, defined
-  ahead or behind; `optimize("", off)` does not stop it), and retail calls
-  them.
+- loadpcx calls the three kernels. With the labels inside the assembly
+  VC5 expands all three into `loadpcx` (static or external, prototyped or
+  K&R, defined ahead or behind; `optimize("", off)` does not stop it).
+  Moving one kernel's label out keeps that kernel alone out of line.
+- the RLE decoder keeps its unused EBX save (83 bytes; with global
+  optimization 81). The VC6-built 5.11 DLL (vic32.dll, 2000-08) has the
+  same save under its `/O1`-like profile (`leave` epilogue), so the source
+  kept global optimization away from the kernels there too.
+- the three kernels are padded with int3 and the module's other functions
+  with nop: VC5 pads an optimized function's COMDAT with nops itself and
+  leaves an unoptimized one to the linker's int3.
 
-Neither pragma is proven text. A unit profile without `/Ob2` gives the
-same six functions, but `viccore.c` needs `/Ob2`
-(`CreateDefaultPalette_` contains `updatebitmapcolortable`), and the
-library has one profile here.
+`loadpcx`, `pcxinfo` and `loadpcxpalette` are byte-identical to the
+`/Ob1` object's, and the unit keeps the archive's profile. Neither `#pragma optimize("g", off)` nor
+`#pragma auto_inline(off)`, nor a per-unit profile without `/Ob2`, is
+needed (lane OV, 2026-12-07).
 
 The merge takes two members out of the link (21 units to 19).
 

@@ -525,13 +525,13 @@ int _export WINAPI loadpcxpalette(const char* fname, RGBQUAD* paltab)
 // ---------------------------------------------------------------------------
 // The kernels are inline assembly in C functions local to the module, as in
 // the 4.11 and 4.25 DLLs (the DOS library kept them in WRITEPCX.ASM:
-// unpackpcx_, conv4to8_, packpcx_). Global optimization is off around them:
-// with it VC5 drops the run-length decoder's unused EBX save. Automatic
-// inlining is off too: under the library's /Ob2 VC5 would expand all three
-// into loadpcx, which calls them in retail. Both pragmas are inferred from
-// retail's bytes; the original text is not known.
-#pragma optimize("g", off)
-#pragma auto_inline(off)
+// unpackpcx_, conv4to8_, packpcx_). Each leaves its assembly by a jump to a
+// C label, and VC5 neither optimizes globally nor expands a function whose
+// control flow leaves an __asm block: retail calls all three from loadpcx
+// under the archive's /Ob2, keeps the run-length decoder's unused EBX save
+// and pads the three with int3 as its unoptimized functions (the VC6-built
+// 5.11 DLL keeps the same save). With the labels inside the assembly VC5
+// expands the three into loadpcx and drops that save.
 
 VA(0x00604510, 0x53)  // anchor-caller loadpcx + RLE marker semantics; external Victor library
 static int __cdecl victorDecodeRleBytes(unsigned char* destination,
@@ -568,7 +568,9 @@ static int __cdecl victorDecodeRleBytes(unsigned char* destination,
         dec esi
         add cl, 0c1h
         mov [esi], cl
-    finished:
+    }
+finished:
+    __asm {
         sub esi, source
         mov consumed, esi
     }
@@ -623,8 +625,9 @@ static void __cdecl victorUnpackFourPlanes(unsigned char* destination,
         ror ch, 1
         inc edi
         jmp nextPixel
-    finished:
     }
+finished:
+    return;
 }
 
 VA(0x006045e0, 0x34)  // anchor-caller loadpcx + RGB plane layout; external Victor library
@@ -650,10 +653,8 @@ static void __cdecl victorConvertRgbPlanesToBgr(unsigned char* destination,
         inc esi
         add edi, 3
         jmp nextPixel
-    finished:
-        pop ebp
     }
+finished:
+    __asm pop ebp
 }
 
-#pragma auto_inline(on)
-#pragma optimize("g", on)
