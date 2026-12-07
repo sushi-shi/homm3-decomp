@@ -6,10 +6,12 @@
 // diffusion taps are read by the halftone helpers in every period DLL. The
 // bodies are reconstructed from the 1997 Victor build `repfiles98.dll`
 // (addresses below), where the module stands as one group
-// (0x406948..0x4074dc). The row kernels use `cld`, string instructions and
-// `ror`/`adc` mask steps there (inline assembly); they are written as C
-// with the same control flow. Internal names are
-// ours where VICDEFS.H gives none.
+// (0x406948..0x4074dc). The archive's member (/Od SoD 3.1 game
+// 0x735730..0x736572) keeps this order: the exports, the print worker, the
+// lock cleanup, then the helpers. The halftone loop runs its column loop in
+// assembly between C statements (an unoptimized frame whose locals take the
+// name walk, docs/vc6/victor-library.md) and the two row kernels are
+// assembly. Internal names are ours where VICDEFS.H gives none.
 #include "va.h"
 
 #include <stdlib.h>
@@ -119,38 +121,6 @@ int _export WINAPI printimage(HWND hwnd, HDC hdcprn, int mode, imgdes* image,
     return victorPrintImage(hwnd, hdcprn, mode, image, rect, boxsiz, 1, dspfct);
 }
 
-// repfiles98 0x4069ec: validates the image and the area (thousandths of an
-// inch, converted to device pixels) and prints a palette image through the
-// halftone path when a mode is given, everything else through StretchDIBits.
-static int victorPrintImage(HWND window, HDC printer, int mode,
-                            imgdes* image, RECT* area, int frameWidth,
-                            int newPage, VictorPrintCallback callback)
-{
-    int status = checkrange1_(image);
-    if (status)
-        return status;
-    ENTER_CRITICAL_SECTION(g_victorLock3);
-    CopyRect(&g_victorPrintArea.m_rect, area);
-    victorSetPrintArea(printer, &g_victorPrintArea);
-    if (g_victorPrintArea.m_width && g_victorPrintArea.m_height
-        && (unsigned int)g_victorPrintArea.m_width >= (unsigned int)frameWidth
-        && (unsigned int)g_victorPrintArea.m_height >= (unsigned int)frameWidth
-        && GetDeviceCaps(printer, HORZRES) >= g_victorPrintArea.m_width + g_victorPrintArea.m_rect.left
-        && GetDeviceCaps(printer, VERTRES) >= g_victorPrintArea.m_height + g_victorPrintArea.m_rect.top) {
-        g_victorPrintAborted = 0;
-        g_victorPrintCallback = callback;
-        g_victorPrintProgress = 0;
-        if (image->bmh->biBitCount == victorIndexedColor && mode)
-            status = victorPrintHalftone(window, printer, mode, image, frameWidth, newPage);
-        else
-            status = victorPrintStretched(window, printer, image, frameWidth, newPage);
-    } else {
-        status = -1;
-    }
-    LEAVE_CRITICAL_SECTION(g_victorLock3);
-    return status;
-}
-
 // repfiles98 0x406b20: prints on the current page; the caller starts and
 // ends the document.
 OD_ADDRESS(0x007357f0, 0x30)
@@ -185,36 +155,37 @@ void _export WINAPI printimageenddoc(HDC hdcprn, int ejectPage)
     }
 }
 
-// repfiles98 0x406bc8: the image stretched onto the area by the printer
-// driver, with an optional frame.
-static int victorPrintStretched(HWND window, HDC printer, imgdes* image,
-                                int frameWidth, int newPage)
+// repfiles98 0x4069ec: validates the image and the area (thousandths of an
+// inch, converted to device pixels) and prints a palette image through the
+// halftone path when a mode is given, everything else through StretchDIBits.
+OD_ADDRESS(0x007358c0, 0x4f4)
+static int victorPrintImage(HWND window, HDC printer, int mode,
+                            imgdes* image, RECT* area, int frameWidth,
+                            int newPage, VictorPrintCallback callback)
 {
-    char title[80];
-    int status;
-    int width = image->endx - image->stx + 1;
-    int height = image->endy - image->sty + 1;
-    SetAbortProc(printer, (ABORTPROC)VicAbortProc);
-    if (newPage == 1) {
-        GetWindowText(window, title, sizeof(title));
-        status = printimagestartdoc(printer, title);
-        if (status)
-            return status;
+    int status = checkrange1_(image);
+    if (status)
+        return status;
+    ENTER_CRITICAL_SECTION(g_victorLock3);
+    CopyRect(&g_victorPrintArea.m_rect, area);
+    victorSetPrintArea(printer, &g_victorPrintArea);
+    if (g_victorPrintArea.m_width && g_victorPrintArea.m_height
+        && (unsigned int)g_victorPrintArea.m_width >= (unsigned int)frameWidth
+        && (unsigned int)g_victorPrintArea.m_height >= (unsigned int)frameWidth
+        && GetDeviceCaps(printer, HORZRES) >= g_victorPrintArea.m_width + g_victorPrintArea.m_rect.left
+        && GetDeviceCaps(printer, VERTRES) >= g_victorPrintArea.m_height + g_victorPrintArea.m_rect.top) {
+        g_victorPrintAborted = 0;
+        g_victorPrintCallback = callback;
+        g_victorPrintProgress = 0;
+        if (image->bmh->biBitCount == victorIndexedColor && mode)
+            status = victorPrintHalftone(window, printer, mode, image, frameWidth, newPage);
+        else
+            status = victorPrintStretched(window, printer, image, frameWidth, newPage);
+    } else {
+        status = -1;
     }
-    SetStretchBltMode(printer, image->bmh->biBitCount == victorMonochrome
-                                   ? BLACKONWHITE : COLORONCOLOR);
-    VicAbortProc(printer, 0);
-    if (!g_victorPrintAborted) {
-        StretchDIBits(printer, g_victorPrintArea.m_rect.left, g_victorPrintArea.m_rect.top,
-                      g_victorPrintArea.m_width, g_victorPrintArea.m_height, image->stx,
-                      image->bmh->biHeight - image->endy - 1, width, height, image->ibuff,
-                      (BITMAPINFO*)image->bmh, DIB_RGB_COLORS, SRCCOPY);
-        if (frameWidth)
-            victorDrawFrame(printer, &g_victorPrintArea.m_rect, frameWidth);
-    }
-    if (newPage == 1)
-        printimageenddoc(printer, !g_victorPrintAborted);
-    return 0;
+    LEAVE_CRITICAL_SECTION(g_victorLock3);
+    return status;
 }
 
 // repfiles98 0x406cb8: a palette image scaled to device pixels and reduced
@@ -321,109 +292,161 @@ static void victorSetPrintArea(HDC printer, VictorPrintArea* area)
     Escape(printer, SET_BOUNDS, sizeof(RECT), (LPCSTR)area, 0);
 }
 
-// repfiles98 0x407000: a black frame of the given width inside the rect.
-static void victorDrawFrame(HDC printer, RECT* rect, int width)
+VA(0x00604680, 0x1f)  // g_victorModuleCleanups[5]; external Victor library
+VA_AT(h3maped, 0x004fcec0, 0x1f)
+VA_AT(h3ccmped, 0x00463c20, 0x1f)
+OD_ADDRESS(0x00735dc0, 0x1f)
+void __cdecl victorDestroyLock3(void)
 {
-    HGDIOBJ previous = SelectObject(printer, CreatePen(PS_INSIDEFRAME, width, 0));
-    SelectObject(printer, GetStockObject(NULL_BRUSH));
-    Rectangle(printer, rect->left, rect->top, rect->right + 1, rect->bottom + 1);
-    DeleteObject(SelectObject(printer, previous));
+    if (g_victorLock3.initialized) {
+        DeleteCriticalSection(&g_victorLock3.cs);
+        g_victorLock3.initialized = 0;
+    }
 }
 
-// repfiles98 0x407058: sends the band's rows to the page.
-static void victorFlushBand(HDC printer, VictorPrintBand* band)
+// repfiles98 0x406bc8: the image stretched onto the area by the printer
+// driver, with an optional frame.
+OD_ADDRESS(0x00735de0, 0x21d)
+static int victorPrintStretched(HWND window, HDC printer, imgdes* image,
+                                int frameWidth, int newPage)
 {
-    SetBitmapBits(band->m_bitmap, band->m_rowBytes * band->m_rows, band->m_bits);
-    BitBlt(printer, g_victorPrintArea.m_rect.left, band->m_top, g_victorPrintArea.m_width,
-           band->m_rows, band->m_dc, 0, 0, SRCCOPY);
+    char title[80];
+    int status;
+    int width = image->endx - image->stx + 1;
+    int height = image->endy - image->sty + 1;
+    SetAbortProc(printer, (ABORTPROC)VicAbortProc);
+    if (newPage == 1) {
+        GetWindowText(window, title, sizeof(title));
+        status = printimagestartdoc(printer, title);
+        if (status)
+            return status;
+    }
+    SetStretchBltMode(printer, image->bmh->biBitCount == victorMonochrome
+                                   ? BLACKONWHITE : COLORONCOLOR);
+    VicAbortProc(printer, 0);
+    if (!g_victorPrintAborted) {
+        StretchDIBits(printer, g_victorPrintArea.m_rect.left, g_victorPrintArea.m_rect.top,
+                      g_victorPrintArea.m_width, g_victorPrintArea.m_height, image->stx,
+                      image->bmh->biHeight - image->endy - 1, width, height, image->ibuff,
+                      (BITMAPINFO*)image->bmh, DIB_RGB_COLORS, SRCCOPY);
+        if (frameWidth)
+            victorDrawFrame(printer, &g_victorPrintArea.m_rect, frameWidth);
+    }
+    if (newPage == 1)
+        printimageenddoc(printer, !g_victorPrintAborted);
+    return 0;
 }
 
 // repfiles98 0x40709c: scales each image row to the page width, repeats or
 // skips rows to the page height and halftones them; error diffusion lags
 // two rows behind, which the last calls flush. Returns -15 on abort.
+OD_ADDRESS(0x00736000, 0x22c)
 static int victorHalftoneImage(int mode, HDC printer, VictorPrintBand* band,
                                unsigned char* row, unsigned char* bits,
                                imgdes* image, VictorScaleMap* columns,
                                VictorScaleMap* rows)
 {
-    unsigned char* columnSteps = columns->m_steps;
-    int columnCount = columns->m_count;
-    int enlargeColumns = columns->m_enlarge;
-    unsigned char* rowSteps = rows->m_steps;
-    unsigned int rowCount = rows->m_count;
-    int enlargeRows = rows->m_enlarge;
-    unsigned int shown = (unsigned int)(-1);
-    int printed = 0;
-    unsigned char* source = image->ibuff + image->stx
-        + image->buffwidth * (image->bmh->biHeight - image->sty - 1);
-    unsigned int y;
-    unsigned char rowMask;
+    unsigned int progress;
+    int first;
+    unsigned int yy;
+    unsigned char* xstep;
+    int yenlarge;
+    unsigned int shown;
+    int xbig;
+    unsigned char* ymap;
+    int startrow;
+    unsigned char* src;
+    int ncols;
+    int output;
+    unsigned int yleft;
+    unsigned char bit;
+    xstep = columns->m_steps;
+    ncols = columns->m_count;
+    xbig = columns->m_enlarge;
+    ymap = rows->m_steps;
+    yleft = rows->m_count;
+    yenlarge = rows->m_enlarge;
+    shown = (unsigned int)(-1);
+    output = 0;
+    startrow = image->bmh->biHeight - 1 - image->sty;
+    first = image->stx + image->buffwidth * startrow;
+    src = image->ibuff + first;
     if (mode == 2) {
         victorSetupDiffusion(band->m_errorStride, 1);
-        printed = -2;
+        output = -2;
     }
-    y = 0;
-    rowMask = 0x80;
-    if (rowCount) {
-        do {
-            unsigned int progress = y * 10 / g_victorPrintArea.m_height;
-            if (progress != shown) {
-                VicAbortProc(printer, 0);
-                shown = progress;
+    bit = 0x80;
+    for (yy = 0; yy < yleft; yy++) {
+        progress = yy * 10 / g_victorPrintArea.m_height;
+        if (progress != shown) {
+            VicAbortProc(printer, 0);
+            shown = progress;
+        }
+        if (*ymap & bit) {
+            __asm {
+                cld
+                mov edi, row
+                mov esi, src
+                mov ebx, xstep
+                mov edx, 80h
+                mov ecx, ncols
+                cmp xbig, 0
+                je reduce
+            enlarge:
+                dec ecx
+                jl rowDone
+                test byte ptr [ebx], dl
+                je repeat
+                movsb
+                ror dl, 1
+                adc ebx, 0
+                jmp enlarge
+            repeat:
+                mov al, [esi-1]
+                stosb
+                ror dl, 1
+                adc ebx, 0
+                jmp enlarge
+            reduce:
+                dec ecx
+                jl rowDone
+                test byte ptr [ebx], dl
+                je skip
+                movsb
+                ror dl, 1
+                adc ebx, 0
+                jmp reduce
+            skip:
+                inc esi
+                ror dl, 1
+                adc ebx, 0
+                jmp reduce
             }
-            if (*rowSteps & rowMask) {
-                unsigned char* to = row;
-                unsigned char* from = source;
-                unsigned char* step = columnSteps;
-                unsigned char stepMask = 0x80;
-                int count = columnCount;
-                if (enlargeColumns) {
-                    while (--count >= 0) {
-                        if (*step & stepMask)
-                            *to++ = *from++;
-                        else
-                            *to++ = from[-1];
-                        if ((stepMask >>= 1) == 0) {
-                            stepMask = 0x80;
-                            ++step;
-                        }
-                    }
-                } else {
-                    while (--count >= 0) {
-                        if (*step & stepMask)
-                            *to++ = *from;
-                        ++from;
-                        if ((stepMask >>= 1) == 0) {
-                            stepMask = 0x80;
-                            ++step;
-                        }
-                    }
-                }
-                victorHalftoneRow(mode, printer, band, row, bits, y);
-                ++printed;
-                source -= image->buffwidth;
-            } else if (enlargeRows) {
-                victorHalftoneRow(mode, printer, band, row, bits, y);
-                ++printed;
-            } else {
-                source -= image->buffwidth;
-            }
-            if (g_victorPrintAborted == 1)
-                return -15;
-            if ((rowMask >>= 1) == 0) {
-                rowMask = 0x80;
-                ++rowSteps;
-            }
-            ++y;
-        } while (y < rowCount);
+        rowDone:
+            victorHalftoneRow(mode, printer, band, row, bits, yy);
+            output++;
+            src -= image->buffwidth;
+        } else if (yenlarge) {
+            victorHalftoneRow(mode, printer, band, row, bits, yy);
+            output++;
+        } else {
+            src -= image->buffwidth;
+        }
+        if (g_victorPrintAborted == 1)
+            return -15;
+        __asm {
+            ror bit, 1
+            adc ymap, 0
+        }
     }
-    while (g_victorPrintArea.m_height > printed++)
-        victorHalftoneRow(mode, printer, band, row, bits, y++);
+    while (output++ < g_victorPrintArea.m_height)
+        victorHalftoneRow(mode, printer, band, row, bits, yy++);
     return 0;
 }
 
 // repfiles98 0x407284: halftones one scaled row into the band and flushes
 // the band when it is full.
+OD_ADDRESS(0x00736230, 0x10c)
 static void victorHalftoneRow(int mode, HDC printer, VictorPrintBand* band,
                               unsigned char* row, unsigned char* bits, int y)
 {
@@ -445,9 +468,29 @@ static void victorHalftoneRow(int mode, HDC printer, VictorPrintBand* band,
     }
 }
 
+// repfiles98 0x407058: sends the band's rows to the page.
+OD_ADDRESS(0x00736340, 0x4a)
+static void victorFlushBand(HDC printer, VictorPrintBand* band)
+{
+    SetBitmapBits(band->m_bitmap, band->m_rowBytes * band->m_rows, band->m_bits);
+    BitBlt(printer, g_victorPrintArea.m_rect.left, band->m_top, g_victorPrintArea.m_width,
+           band->m_rows, band->m_dc, 0, 0, SRCCOPY);
+}
+
+// repfiles98 0x407000: a black frame of the given width inside the rect.
+OD_ADDRESS(0x00736390, 0x59)
+static void victorDrawFrame(HDC printer, RECT* rect, int width)
+{
+    HGDIOBJ previous = SelectObject(printer, CreatePen(PS_INSIDEFRAME, width, 0));
+    SelectObject(printer, GetStockObject(NULL_BRUSH));
+    Rectangle(printer, rect->left, rect->top, rect->right + 1, rect->bottom + 1);
+    DeleteObject(SelectObject(printer, previous));
+}
+
 // repfiles98 0x407350: the taps' offsets for an error row stride. This and
 // the two row kernels below are external: the DLL's convert8bitto1bit
 // (0x403920) calls them too, with a dither matrix of its own.
+OD_ADDRESS(0x007363f0, 0x3f)
 void victorSetupDiffusion(int stride, int step)
 {
     VictorDiffusionTap* tap = g_victorDiffusionTaps;
@@ -465,76 +508,151 @@ void victorSetupDiffusion(int stride, int step)
     }
 }
 
-// repfiles98 0x407390: ordered dither of one row to packed bits.
-void victorDitherRow(unsigned char* destination,
-                            const unsigned char* source, unsigned int width,
-                            int y, const unsigned char* matrix)
-{
-    const unsigned char* thresholds;
-    unsigned char bits;
-    unsigned int x;
-    width = (width + 7) & ~7;
-    thresholds = matrix + (y & 7) * 8;
-    bits = 0;
-    for (x = 0; x < width; ++x) {
-        int column = x & 7;
-        bits <<= 1;
-        if (*source++ > thresholds[column])
-            bits |= 1;
-        if (column == 7) {
-            *destination++ = bits;
-            bits = 0;
-        }
-    }
-}
-
 // repfiles98 0x4073ec: Stucki error diffusion of one row to packed bits,
 // from the second row on; then the three error rows move down by one.
+OD_ADDRESS(0x00736430, 0xe4)
 void victorDiffuseRow(unsigned char* destination,
-                             unsigned char* errors, int width, int y)
+                      unsigned char* errors, int width, int y)
 {
-    int stride = width + 4;
-    if (y >= 2) {
-        unsigned char* pixel;
-        unsigned char mask;
-        memset(destination, 0, (width + 7) >> 3);
-        pixel = errors + stride * 2 + 2;
-        mask = 0x80;
-        while (--width >= 0) {
-            int error = (signed char)(*pixel);
-            int tap;
-            if (error < 0) {
-                ++error;
-                *destination |= mask;
-            }
-            if ((mask >>= 1) == 0) {
-                mask = 0x80;
-                ++destination;
-            }
-            for (tap = 0; tap < 12; ++tap) {
-                unsigned char* target = pixel + g_victorDiffusionTaps[tap].m_offset;
-                short value = (short)((short)(error << g_victorDiffusionTaps[tap].m_shift) / 42 + *target);
-                if (value < 0)
-                    value = 0;
-                else if (value > 255)
-                    value = 255;
-                *target = (unsigned char)value;
-            }
-            ++pixel;
-        }
+    int stride;
+    stride = width + 4;
+    __asm {
+        cld
+        cmp dword ptr y, 2
+        jl L0ad
+        mov edi, dword ptr destination
+        xor eax, eax
+        mov ecx, dword ptr width
+        add ecx, 7
+        shr ecx, 3
+        mov edx, ecx
+        and edx, 3
+        shr ecx, 2
+        rep stosd
+        mov ecx, edx
+        rep stosb
+        mov edi, dword ptr errors
+        mov edx, stride
+        shl edx, 1
+        add edi, edx
+        add edi, 2
+        mov edx, dword ptr destination
+        mov esi, offset g_victorDiffusionTaps
+        mov cl, 0x80
+    L04e:
+        dec dword ptr width
+        jl L0ad
+        movsx eax, byte ptr [edi]
+        or al, al
+        jns L05d
+        inc eax
+        or byte ptr [edx], cl
+    L05d:
+        ror cl, 1
+        adc edx, 0
+        push edx
+        push ecx
+        push ebp
+        xor ebp, ebp
+        mov ebx, eax
+    L069:
+        mov eax, ebx
+        mov ecx, dword ptr [esi + ebp + 4]
+        shl ax, cl
+        cwd
+        mov cx, 0x2a
+        idiv cx
+        mov ecx, dword ptr [esi + ebp]
+        movzx dx, byte ptr [edi + ecx]
+        add ax, dx
+        or ax, ax
+        jl L093
+        cmp ax, 0xff
+        jg L098
+        jmp L09c
+    L093:
+        xor ax, ax
+        jmp L09c
+    L098:
+        mov ax, 0xff
+    L09c:
+        mov byte ptr [edi + ecx], al
+        add ebp, 8
+        cmp ebp, 0x60
+        jb L069
+        pop ebp
+        pop ecx
+        pop edx
+        inc edi
+        jmp L04e
     }
-    memcpy(errors + stride * 2, errors + stride, stride);
-    memcpy(errors + stride, errors, stride);
+L0ad:
+    __asm {
+        mov esi, dword ptr errors
+        mov ebx, esi
+        mov ecx, stride
+        mov edx, ecx
+        add esi, ecx
+        mov eax, esi
+        mov edi, esi
+        add edi, ecx
+        shr ecx, 2
+        rep movsd
+        mov ecx, edx
+        and ecx, 3
+        rep movsb
+        mov ecx, edx
+        mov esi, ebx
+        mov edi, eax
+        shr ecx, 2
+        rep movsd
+        mov ecx, edx
+        and ecx, 3
+        rep movsb
+    }
 }
 
-VA(0x00604680, 0x1f)  // g_victorModuleCleanups[5]; external Victor library
-VA_AT(h3maped, 0x004fcec0, 0x1f)
-VA_AT(h3ccmped, 0x00463c20, 0x1f)
-OD_ADDRESS(0x00735dc0, 0x1f)
-void __cdecl victorDestroyLock3(void)
+// repfiles98 0x407390: ordered dither of one row to packed bits.
+OD_ADDRESS(0x00736520, 0x52)
+void victorDitherRow(unsigned char* destination,
+                     const unsigned char* source, unsigned int width,
+                     int y, const unsigned char* matrix)
 {
-    if (g_victorLock3.initialized) {
-        DeleteCriticalSection(&g_victorLock3.cs);
-        g_victorLock3.initialized = 0;
+    __asm {
+        cld
+        mov eax, dword ptr width
+        add eax, 7
+        and eax, 0xfffffff8
+        mov dword ptr width, eax
+        mov esi, dword ptr source
+        mov edx, dword ptr destination
+        mov edi, dword ptr matrix
+        mov eax, dword ptr y
+        and eax, 7
+        shl eax, 3
+        add edi, eax
+        xor ecx, ecx
+        xor ah, ah
+    L02b:
+        cmp ecx, dword ptr width
+        jae finished
+        mov ebx, ecx
+        and ebx, 7
+        shl ah, 1
+        lodsb
+        cmp al, byte ptr [edi + ebx]
+        jbe L040
+        or ah, 1
+    L040:
+        cmp ebx, 7
+        jne L04a
+        mov byte ptr [edx], ah
+        inc edx
+        xor ah, ah
+    L04a:
+        inc ecx
+        jmp L02b
     }
+finished:
+    ;
 }
