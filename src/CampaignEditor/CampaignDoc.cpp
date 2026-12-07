@@ -895,7 +895,7 @@ auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const CString& path
             new TGzDeflatedScenarioMap(static_cast<LPCTSTR>(fileName), size, pData, _m_version, false));
         if (pMap.get() == NULL)
             throw TAllocationFailure();
-    } catch (TCampaignScenarioMap::TCreateFailure& failure) {
+    } catch (const TCampaignScenarioMap::TCreateFailure& failure) {
         reportCreateFailure(string(fileName), failure, NULL);
         return auto_ptr<TCampaignScenarioMap>();
     }
@@ -1011,7 +1011,7 @@ void TCampaignDoc::OnRefreshScenarioMaps()
                 _m_pCampaign->setScenarioMap(scenario, pNewMap);
                 SetModifiedFlag();
             }
-        } catch (TCampaignScenarioMap::TCreateFailure& failure) {
+        } catch (const TCampaignScenarioMap::TCreateFailure& failure) {
             reportCreateFailure(pMap->m_fileName, failure, NULL);
         }
     }
