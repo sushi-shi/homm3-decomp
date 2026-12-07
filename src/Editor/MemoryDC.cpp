@@ -6,10 +6,11 @@
 // The source reads <string> behind the precompiled header and not the
 // editors' common block: the object runs <string>'s guard (h3ccmped
 // 0x429440), and the campaign editor's object emits CGdiObject's
-// constructor (0x4293e0) in its closing batch, which VC6 does only while
-// few template instances stand between the precompiled header and
-// drawTransparentBitmap; with <bitset> and <vector> read as well the body
-// follows that function (docs/vc6/emission-order.md).
+// constructor (0x4293e0) behind setMenuItemText, which VC6 does only while
+// that function's offset in this source's compiler stream is below the
+// constructor's in the precompiled header's (0x109eb); <vector> adds 21.7 KB
+// and puts the body behind drawTransparentBitmap
+// (docs/vc6/emission-order.md).
 #include "Editor/stdafx.h"
 
 #include <string>

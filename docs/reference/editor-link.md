@@ -757,6 +757,17 @@ fold-mates count, so only differences count), and the linked figure:
   `TRuntimeError` and `TWriteFailure` (0x401910, 0x401bb0, 0x401d20) in the
   closing batch, among `basic_string`'s members; the tree emits them in the
   run behind the first function that throws. Not explained.
+- Round 3 (lane FO, the same day): VC6 orders an object's functions by
+  their offsets in the compiler's stream, a precompiled header's against
+  the unit's own ([emission order](../vc6/emission-order.md#function-order-ascending-offset-in-the-il-stream-2026-12-07)).
+  `campaignmap.h` no longer reads the resource owners (17,201 bytes of
+  bodies in every source that reads `Campaign.h`): `CampaignDoc` 3 -> 1
+  (`TRawOStream::write` is left), `ScenarioPropsCrossoverPage` 1 -> 0,
+  `EditStartingBonusDlg` 3 -> 2. `CampaignEditor.cpp` reads the resource
+  manager behind `MemoryDC.h`: `CDC::PtVisible` and `RectVisible` follow
+  `~TMemoryDC` as in retail (0x403af0, 0x403b10; the two are rows of
+  another unit in the symbol table, so the per-object count above did not
+  show them). No section's bytes change in any object.
 
 ### Library load order and the last Rich object (2026-12-07, round 2)
 

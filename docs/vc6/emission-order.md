@@ -236,6 +236,94 @@ batches; everything else is an order the source or the link decides.
 `build/order/classify.py LINKDIFF.json --list` prints each break under its
 class.
 
+## Function order: ascending offset in the IL stream (2026-12-07)
+
+**Rule.** The back end compiles functions, and the object lists them, in
+ascending order of the place each function's IL has in the front end's
+expression stream (the `ex` temporary file), each time taking the
+lowest-offset function that is needed and not yet compiled. A function that
+is not inline is needed from the start; an inline function becomes needed
+when a compiled function refers to it out of line (a call that was not
+expanded, an address, a vtable). A precompiled header's bodies keep the
+offsets of the `/Yc` compile and a `/Yu` compile starts its own stream at 0;
+both stand on the one axis.
+
+Where it is, in the front end (image base 0x10400000):
+
+- 0x10417b66..0x10417bbe, at the start of a function body: `ftell` of the
+  `ex` stream (object 0x104e1b58) goes to `[0x104e1668]`, of the `sy` stream
+  (0x104e1db8) to `[0x104e1664]`.
+- 0x1041a1b2..0x1041a348, at its end: both are stored in the function's
+  0x24-byte record (pointer at the symbol's +0x30; records come twenty to a
+  chunk on the list 0x104d241c/0x104d2420, index 0x104d2b7c): +4 `ex`
+  offset, +8 `sy` offset, +0x1c line, +0x20 flags, 0x10 for a body read
+  while a `.pch` is created (`[0x104d30ae]`).
+- 0x1043f28c, at the end of the unit: 0x1043f322 walks every record, the
+  header's first, and 0x1043f125 a work list (0x104dddbc); 0x1043f365 puts a
+  record's offsets back (0x1043f422) and 0x10402ccc writes them into the
+  function's symbol record. For a header body (`[0x104d30b2]`) the `sy`
+  offset gets a bias (`[0x104d2ba8]`); the `ex` offset is written as it is.
+
+In C2 12.00.8447 (image base 0x10700000) a function symbol has the `ex`
+offset at +0x4f, the `sy` offset at +0x53, a link at +0x6f and flags at
++0x73 (1 header body, 0x20 needed, 2 compiled):
+
+- 0x1071ccec..0x1071cd24 links every function symbol it reads into one list
+  (head 0x107ac6b0, cursor 0x1079ba00), ascending by +0x4f.
+- 0x107687a0..0x107687d1, the main loop, after every function: the first
+  entry of that list with 0x20 set is taken (0x10768216 unlinks it and sets
+  2) and compiled; 0x10768264 calls 0x1071b973, which seeks to +0x53 and
+  +0x4f in the unit's `sy`/`ex` files (0x107ac36c, 0x107ac364) or, for a
+  header body, in the header's own pair (0x107ac6d0, 0x107ac6cc, opened at
+  0x1071d584).
+- 0x20 is set at 0x1071ebe6 for a function compiled code refers to (also
+  0x1071e6dd, 0x1074ff63, 0x107848e7) and at 0x10768191 in a pass over the
+  symbols.
+
+Measured through a shim in both slots (breakpoints at 0x10768264 and at the
+five places that set 0x20; the offset read from the symbol):
+
+- Replaying the rule over the logged references gives the real function
+  order of all 17 `/Yu` units of the campaign editor (15 to 241 functions
+  each).
+- Predictions on scratch sources, `<vector>` behind the campaign editor's
+  header, `/Ob0`. `f1` uses `CTimeSpan`'s inline members and `f2` follows at
+  0x9e8b: the header's bodies below that are emitted behind `f1`
+  (`operator>`, 0x9e79, is the last), `operator<=` (0x9ef9) and `>=`
+  (0x9f79) behind `f2`. Two inline functions of 0x5d bytes ahead of `f1`
+  were predicted to put `f2` at 0x9f45 and `operator<=` into the run, a
+  third `operator>=` as well: both came out so. A unit's own inline `g1`
+  (0x995c) is emitted between the header's `GetMinutes` (0x98f8) and
+  `GetTotalSeconds` (0x9982). At the end of a unit header bodies at
+  0x9f79..0xa3d1 precede the template instances (0xb078 and up) and
+  `CWnd::GetSafeHwnd` (0x1cd57) follows them.
+
+What the offsets are made of (campaign editor flags; `/Ob0` gives slightly
+smaller figures):
+
+- Every body the front end parses adds its IL: the source's functions,
+  inline functions of headers where they are read, in-class bodies of an
+  ordinary class at the class, members of a template instance where they
+  are instantiated (the end of the unit), the compiler's own members where
+  it first needs them. A template that is not instantiated adds nothing; an
+  `#include` adds 18 bytes.
+- Behind the campaign editor's `stdafx.h`: `<memory>` 8,352, `<stdexcept>`
+  18,103, `<vector>` 39,845, `<string>` 51,014 (`<bitset>` the same),
+  `<string>` and `<vector>` 72,738 (the `vector<bool,
+  allocator<unsigned>>` class of `<vector>` and its iterators are 21.7 KB),
+  `CampaignEditor/common.h` 74,013; the resource manager's headers 17,147.
+- In that header's stream: `CString::GetLength` 0x86e9, `IsEmpty` 0x87d5,
+  `CSize(int, int)` 0xc80c, `CPoint(int, int)` 0xd22d, `CRect::Width`
+  0xe296, `CGdiObject()` 0x109eb, `CBitmap()` 0x12283, `CDC::PtVisible`
+  0x16006, `CWnd::GetSafeHwnd` 0x1cd57, `CWnd::BeginModalState` 0x2328b,
+  `CButton()` 0x242c2, `CDocument::IsModified` 0x2b9cc,
+  `CSpinButtonCtrl`'s deleting destructor 0x3c416; the last body 0x48d0b.
+
+The sections below are this rule seen from the object: bodies of one run in
+definition order, template instances behind the last source function, the
+compiler's own members where it first wrote them, and a precompiled
+header's bodies against the unit's.
+
 ## Nested classes against template instances
 
 The inline members of an ordinary class are emitted right after the first
@@ -313,52 +401,67 @@ where the compiler first wrote it. Measured on scratch sources (lane FO,
 
 ## Inline bodies of a precompiled header (2026-12-07)
 
-Under `/Yu` an inline body that came out of the precompiled header and that
-a source function needs out of line is not emitted behind that function. It
-waits for the closing batch, where the header's bodies come in the header's
-definition order (`afx.inl` ahead of `afxwin1.inl`, `CSize` ahead of
-`CGdiObject` ahead of `CDC`). A source that reads nothing but the header
-defers every one of them (scratch `e1`, `e2` of lane FO against the campaign
-editor's `.pch`, `/O2 /Ob0`).
+Under `/Yu` an inline body of the precompiled header that a source function
+needs out of line is emitted behind that function only when its offset in
+the header's stream is below the offset of the unit's next needed function
+in the unit's own stream
+([the rule](#function-order-ascending-offset-in-the-il-stream-2026-12-07)).
+Otherwise it waits until the unit's functions have passed it, the template
+instances of the closing batch included, and a body beyond the end of the
+unit's stream comes last. So the place of such a body says how many bytes
+of IL the source had read ahead of the functions around it: every header
+read behind `stdafx.h` moves all of the unit's functions up against the
+header's bodies.
 
-The bodies EARLY in the header's definition order are emitted behind the
-function after all, up to a limit that rises with what the source read
-behind the header:
+Scratch sources against the campaign editor's `.pch` (`/O2 /Ob0`; `f1`
+uses bodies from all over the header, `f2` follows it):
 
-| Read behind `stdafx.h` | Last header body emitted behind its user | First one deferred |
-| --- | --- | --- |
-| nothing; 400 inline functions; 100 classes; 100 uninstantiated templates; `<memory>`, `<stdexcept>`, `<xstring>`, `<utility>` | none | `CString::GetLength` |
-| `<vector>`, `<xlocale>`, `<ios>`, `<streambuf>` | `CString::IsEmpty` | `CSize::CSize(int, int)` |
-| `<istream>`, `<string>`, `<bitset>` | `CSize::CSize(int, int)` | `CPoint::CPoint(int, int)` |
-| `<bitset>`, `<string>`, `<vector>`, `exceptions.h` (the editors' common block) | `CRect::Width` | `CBitmap::CBitmap()` |
-| the same and `MemoryDC.cpp`'s three functions ahead of `drawTransparentBitmap` | `CBitmap::GetBitmap` | `CDC::CreateCompatibleDC` |
+| Read behind `stdafx.h` | `f2` at | Last header body emitted behind `f1` | First one deferred |
+| --- | --- | --- | --- |
+| nothing | 0x484 | none | `CString::GetLength` (0x86e9) |
+| `<vector>` | 0x9de0 | `CString::IsEmpty` (0x87d5) | `CSize::CSize(int, int)` (0xc80c) |
+| 400 inline functions | 0x9b36 | `CString::IsEmpty` | `CSize::CSize(int, int)` |
+| `<istream>` | 0xc897 | `CSize::CSize(int, int)` | `CPoint::CPoint(int, int)` (0xd22d) |
+| `<string>` | 0xc8a9 | `CSize::CSize(int, int)` | `CPoint::CPoint(int, int)` |
+| `<bitset>`, `<string>`, `<vector>`, `exceptions.h` | 0x12154 | `CFont::CreateFontIndirect` (0x11f4b) | `CBitmap::CBitmap()` (0x12283) |
 
-The limit is a running count: taking the members of `<vector>`'s
-`vector<bool>` out one at a time lowers it step by step, and no single
-declaration carries it. What is counted was not found; ordinary classes,
-inline functions and uninstantiated templates are not.
+Retail's objects against the tree's, from the replay with the header's
+offsets shifted by S (the same as the unit's shifted by -S):
 
-What follows from it:
-
-- `MemoryDC` (h3ccmped). Retail emits `CGdiObject::CGdiObject()` (0x4293e0)
-  in the closing batch, behind `setMenuItemText` and directly ahead of
-  `~TGDIObjectSelector<CBitmap>` (0x4293f0). That needs the campaign
-  editor's precompiled header (without one the body follows
-  `drawTransparentBitmap`) and a source that reads `<string>` but not
-  `<bitset>` and `<vector>` behind it (with the whole common block the limit
-  is past `CGdiObject`). The unit reads the campaign editor's `.pch` through
-  `/Yu"Editor/stdafx.h"` and a named `/Fp`; the map editor's object keeps
-  `CDC::SelectObject` and `BitBlt` behind `setMenuItemText` either way.
-- `CampaignEditor`: `CWnd::BeginModalState` and `EndModalState` moved from
-  the tail to retail's place when two class headers were read instead of
-  three declarations ([editor link](../reference/editor-link.md)). That
-  reads as this limit rather than as the classes themselves; it was not
-  measured again.
-- Open rows of this kind: `CampaignDoc` (`CDocument::IsModified`,
-  `SetModifiedFlag`), `EditStartingBonusDlg` (`CButton`'s constructor,
-  `CSpinButtonCtrl`'s deleting destructor), `ScenarioPropsCrossoverPage`
-  (`CCheckListBox`). Each says how much the source had read ahead of the
-  function concerned; none is an address-ordered batch.
+- `CampaignDoc`: `CDocument::IsModified`, `SetModifiedFlag` and
+  `~CWaitCursor` (0x415b90..0x415bb0) follow `basic_streambuf`'s members of
+  the closing batch, which needs S in 0x4040..0x7540.
+  `ScenarioPropsCrossoverPage`: `CCheckListBox`'s destructors (0x42aa00)
+  follow `bitset<145>::_Tidy`, S above 0x3807. `EditStartingBonusDlg`:
+  `CSpinButtonCtrl`'s deleting destructor (0x421bf0) follows
+  `~_TTypeDlgs`, S above 0xb62. `CampaignMapWnd` allows 0x6dc0 at most.
+  All three had read the resource manager's headers (17,201 bytes, 0x4331)
+  through `campaignmap.h`, which uses nothing of them; without that include
+  the three stand as in retail and no other object's placed names move.
+- `CampaignEditor`: retail has `TMemoryDC`'s destructors (0x403940,
+  0x403ae0) ahead of `CDC::PtVisible` and `RectVisible` (0x403af0,
+  0x403b10), so `MemoryDC.h`'s bodies stood below 0x16006 of the unit's
+  stream; the source reads the resource manager's headers behind it.
+  `CWnd::BeginModalState` and `EndModalState` (0x2328b, 0x2330e) follow the
+  source's last function (0x2195f in the tree) and precede the template
+  instances (0x27e98 and up); the two class headers that were tried in place
+  of three trait-table declarations
+  ([editor link](../reference/editor-link.md)) are 39 KB and put the
+  source's functions past them.
+- `MemoryDC` (h3ccmped): `CGdiObject::CGdiObject()` (0x109eb) follows
+  `setMenuItemText` (0xe706 in the tree) and precedes
+  `~TGDIObjectSelector<CBitmap>` (0x12aac). The unit can read 8.4 KB more
+  or 8.9 KB less than `<string>` ahead of its functions; `<vector>` is
+  21.7 KB. The map editor's object keeps `CDC::SelectObject` and `BitBlt`
+  behind `setMenuItemText` either way.
+- Open: `EditStartingBonusDlg`'s `CButton::CButton()` (0x421420, 0x242c2 of
+  the header's stream). The dialog's constructor (0x420cf0) needs it, and
+  retail emits it between `visit(const TScenarioBonusArtifact&)` and
+  `visit(const TScenarioBonusSpellScroll&)`, which stand 0xe6 bytes apart
+  (0x2d71b, 0x2d801 in the tree): the unit's stream ahead of them was
+  37,977 to 38,207 bytes shorter than the tree's. `Editor/Hero.h` and
+  `Editor/Town.h` add 39,007 there; the source uses `TTown`'s building
+  traits and the hero skill tables of the two.
 
 ## Known difference
 
@@ -371,7 +474,17 @@ the same unit. Function bytes are the same.
 
 ## Tools
 
-Kept under ignored `build/order/` of the lane's worktree, not in the tree:
+For the function order, kept in lane FO's scratch directory, not in the
+tree: `a_c1xx.c` and `a_c2.c`, shims for the C1XX and C2 slots (int3
+breakpoints at given addresses, hardware watchpoints, registers and chosen
+memory fields logged, a dump of the front end's memory); `exo.py UNIT`
+compiles a unit as the build does and lists its functions in C2's order
+with their offsets, `exs.py` replays the order with the header's offsets
+shifted and counts names out of retail's order, `prefix.py FILE` gives the
+offset reached after each `#include` of a file.
+
+For the address-ordered batches, kept under ignored `build/order/` of the
+lane's worktree, not in the tree:
 
 - `shim/c1xxshim.c` and `shim/build.py`: a `C1XX.DLL` that forwards to the
   pinned one (`C1XX_real.dll` in an overlay of the toolchain, as
