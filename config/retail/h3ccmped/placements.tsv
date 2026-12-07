@@ -36,9 +36,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x00002780	0x14f	func	__h3cg$artifact$static_ctor$g_artifactSlotMasks	artifact	external	masked body (335 bytes, 30 relocations) unique at a census start
 0x00002ef0	0x16	func	__h3cg$artifact$static_dtor$artifactStrings	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xd1
 0x00002f10	0x12	func	??1?$TResourcePtr@VTSpreadsheetResource@@@@QAE@XZ	artifact	external	masked body (18 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x00002f30	0x5d	func	?set@?$bitset@$0BD@@std@@QAEAAV12@I_N@Z	artifact	external	masked body (93 bytes, 1 relocations) unique at a census start
 0x00002f90	0x14	func	?_Tidy@?$bitset@$0BD@@std@@AAEXK@Z	artifact	external	masked body (20 bytes, 0 relocations) unique at a census start
 0x00002fb0	0x9c	func	?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z	resourcemanager	external	masked body (156 bytes, 4 relocations) unique at a census start
-0x00003050	0xe0	func	?_Xran@?$bitset@$0BD@@std@@ABEXXZ	artifact	external	string literal anchor (??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@)
+0x00003050	0xe0	func	?_Xran@?$bitset@$0BD@@std@@ABEXXZ	artifact	external	referenced by ?set@?$bitset@$0BD@@std@@QAEAAV12@I_N@Z at +0xe
 0x00003130	0x34	func	?test@?$bitset@$0JA@@std@@QBE_NI@Z	artifact	external	masked body (52 bytes, 1 relocations) unique at a census start
 0x00003170	0xe0	func	?_Xran@?$bitset@$0JA@@std@@ABEXXZ	artifact	external	referenced by ?test@?$bitset@$0JA@@std@@QBE_NI@Z at +0x11
 0x00003680	0x3	func	?Serialize@CObject@@UAEXAAVCArchive@@@Z	DIBSection	external	vtable of CBitmap (RTTI) slot 2; ICF-folded with 1 identical bodies
@@ -66,7 +67,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00004520	0xe	func	?free@?$TBitmap@GK@@UAEXPAG@Z	DIBSection	external	vtable of ?$TBitmap@GK (RTTI) slot 3
 0x00004540	0x173	func	??0TAllocationFailure@@QAE@ABV0@@Z	gzinflatebuf	external	referenced by __CT??_R0?AVTAllocationFailure@@@8??0TAllocationFailure@@QAE@ABV0@@Z32 at +0x18
 0x00004860	0x4c	func	??0TFormattedString@@QAA@PBDZZ	EditCrossoverScenarioOptionDlg	external	referenced by 0x0001fb20 at +0x57
-0x00004bb0	0x11a	func	??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z	artifact	external	masked body (282 bytes, 12 relocations) unique at a census start
+0x00004bb0	0x11a	func	??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z	Campaign	external	masked body (282 bytes, 12 relocations) unique at a census start
 0x00004cd0	0xd	func	?BeginModalState@CWnd@@UAEXXZ	CampaignPropsDlg	external	vtable of TCampaignPropsDlg (RTTI) slot 34
 0x00004ce0	0xd	func	?EndModalState@CWnd@@UAEXXZ	CampaignPropsDlg	external	vtable of TCampaignPropsDlg (RTTI) slot 35
 0x00004cf0	0x173	func	??0TError@?$TGDIObjectSelector@VCBitmap@@@@QAE@ABV01@@Z	MemoryDC	external	referenced by __CT??_R0?AVTError@?$TGDIObjectSelector@VCBitmap@@@@@8??0TError@?$TGDIObjectSelector@VCBitmap@@@@QAE@ABV01@@Z32 at +0x18
@@ -678,7 +679,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00045b60	0x96	func	?loadSpreadsheetData@ResourceManager@@YAPAVTSpreadsheetResource@@PBDPAVTAbstractFile@@H@Z	resourcemanager	external	masked body (150 bytes, 8 relocations) unique at a census start
 0x00045c00	0x159	func	?loadSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z at +0x14
 0x00045d60	0x25	func	?setf@ios_base@std@@QAEHHH@Z	resourcemanager	external	masked body (37 bytes, 0 relocations) unique at a census start
-0x00045d90	0x2e	func	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?InitializeCreatureTypeTraitsTable@@YA_NXZ at +0x7
+0x00045d90	0x2e	func	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x22
 0x00045dc0	0x4c	func	?Expunge@ResourceManager@@YAXXZ	resourcemanager	external	masked body (76 bytes, 5 relocations) unique at a census start
 0x00045e10	0xab	func	?dispose@resource@@UAEXXZ	resourcemanager	external	masked body (171 bytes, 9 relocations) unique at a census start
 0x00045ed0	0x240	func	??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x315
@@ -830,6 +831,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x00063d50	0x73	func	?victorExtractBits@@YGXPAEPBEHH@Z	victor_bits	external	masked body (115 bytes, 1 relocations) unique at a census start
 0x000876a0	0x1	data	?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB	resourcemanager	external	referenced by ?openArchiveResource@@YA_NH@Z at +0x56
 0x000876b4	0x4	data	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x32c
+0x000876e8	0x4c	data	_g_artifactSlotColumnBits	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x19d
+0x00087734	0xc	data	_g_disabledArtifacts	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x2ae
+0x00087740	0x24	data	_g_spellGivingArtifacts	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x2c9
 0x00088180	0x8	data	??_8?$basic_ostream@DU?$char_traits@D@std@@@std@@7B@	resourcemanager	external	referenced by ??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N1@Z at +0x31
 0x00088198	0x8	data	??_8?$basic_istream@DU?$char_traits@D@std@@@std@@7B@	CampaignDoc	external	referenced by ?OnImportText@TCampaignDoc@@IAEXXZ at +0xfa
 0x000881d8	0x54	data	_?aaCampaignMapRegionTraits@?1??InitializeCampaignMapTraitsTable@@YA_NXZ@4QBQAUTRegionTraits@TCampaignMapTraits@@B	campaignmap	internal	referenced by ?InitializeCampaignMapTraitsTable@@YA_NXZ at +0x21a
@@ -972,8 +976,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a11e8	0x8	data	__CTA1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by __TI1?AW4t_open_errors@ResourceManager@@ at +0xc
 0x000a11f0	0x10	data	__TI1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0xda
 0x000a566c	0x4	data	?akArtifactTraits@@3AAY0JA@$$CBUTArtifactTraits@@A	artifact	external	referenced by 0x0001f400 at +0x61
+0x000a5670	0x4	data	?g_combinationArtifacts@@3PBUTCombinationArtifact@@B	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x2ef
 0x000a56b8	0x1b	data	??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@	gamecontext	external	referenced by ?makeArtifactSlotMask@@YA?AV?$bitset@$0BD@@std@@IZZ at +0x49
-0x000a56d4	0xd	data	??_C@_0N@GIEN@artslots?4txt?$AA@	artifact	external	string literal referenced by ?InitializeArtifactTraitsTable@@YA_NXZ
+0x000a56d4	0xd	data	??_C@_0N@GIEN@artslots?4txt?$AA@	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x37f
 0x000a56e4	0xd	data	??_C@_0N@GEJI@artraits?4txt?$AA@	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x1d
 0x000a56f4	0x28	data	??_C@_0CI@LLPP@?2StringFileInfo?2040904B0?2Product@	CampaignEditor	external	referenced by ??0TProductVersion@@QAE@XZ at +0xaf
 0x000a571c	0x28	data	??_C@_0CI@HECI@?2StringFileInfo?2040904e4?2Product@	CampaignEditor	external	referenced by ??0TProductVersion@@QAE@XZ at +0xc8
@@ -4191,9 +4196,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c5a28	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ??0TDataError@TGzInflateBuf@@QAE@XZ at +0x45
 0x000c5a30	0x3c	data	?g_artifactSlotMasks@@3QBUTArtifactSlotMask@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$g_artifactSlotMasks at +0x1a
 0x000c5a6c	0x1	data	_?$S28@?7??InitializeArtifactTraitsTable@@YA_NXZ@4EA	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xb6
-0x000c5a70	0x8	data	_?artifactSlotStrings@?BG@??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by __h3cg$artifact$static_dtor$artifactSlotStrings at +0x1
+0x000c5a70	0x8	data	_?artifactSlotStrings@?CH@??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x410
 0x000c5a78	0x120	data	?g_combinationArtifactTable@@3QBUTCombinationArtifact@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$g_combinationArtifactTable at +0x3c
-0x000c5b98	0x1200	data	_g_artifactTraitsStorage	artifact	internal	referenced by ?akArtifactTraits@@3AAY0JA@$$CBUTArtifactTraits@@A at +0x0
+0x000c5b98	0x1200	data	_g_artifactTraitsStorage	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x10c
+0x000c6d98	0x98	data	?aArtifactSlotTraitsImp@?%C:\Dev\Heroes 3 Exp 2\src\Game\artifact.cpp3163521651@@3PAUTArtifactSlotTraits@@A	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x44a
 0x000c6e30	0x8	data	_?artifactStrings@?7??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xd7
 0x000c6f14	0x4	data	?_Nil@?$_Tree@HU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@U_Kfn@?$map@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@1PAU_Node@12@A	Campaign	external	referenced by ??0TPlayerInfo@TCampaignScenarioMap@@QAE@XZ at +0x4b
 0x000c6f18	0x4	data	?_Nilrefs@?$_Tree@HU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@U_Kfn@?$map@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@1IA	Campaign	external	referenced by ??0TPlayerInfo@TCampaignScenarioMap@@QAE@XZ at +0x7d
