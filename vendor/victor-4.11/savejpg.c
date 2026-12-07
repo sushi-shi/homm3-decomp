@@ -2868,7 +2868,7 @@ static long __stdcall victorJpegSeekMemory(int file, long offset, int origin)
 
 // repfiles98 0x40c1ac: the memory file's read, shortened to what can be
 // read.
-OD_ADDRESS(0x0073a2e0, 0x93)
+OD_ADDRESS(0x0073a2e0, 0x95)
 static unsigned int __stdcall victorJpegReadMemory(int file, void* buffer, unsigned int count)
 {
     unsigned int result = (unsigned int)(-1);
