@@ -459,7 +459,9 @@ static int victorJpegReadHuffmanTables(void)
 // one block.
 static int victorJpegReadQuantTables(void)
 {
-    int tables = 0;
+    unsigned int tables = 0;
+    unsigned int i;
+    short* quant;
     VictorJpegTable* table;
     for (table = g_victorJpegQuantTables;
          table < g_victorJpegQuantTables + 4; ++table) {
@@ -468,20 +470,17 @@ static int victorJpegReadQuantTables(void)
         ++tables;
     }
     if (tables) {
-        short* quant = (short*)(calloc(tables * 64, sizeof(short)));
+        quant = (short*)(calloc(tables * 64, sizeof(short)));
         if (!quant)
             return -14;
-        if (tables) {
-            VictorJpegTable* table = g_victorJpegQuantTables;
-            do {
-                victorJpegReadQuantTable(table, quant);
-                quant += 64;
-                ++table;
-            } while (--tables);
+        for (i = 0; i < tables; i++) {
+            victorJpegReadQuantTable(&g_victorJpegQuantTables[i], quant);
+            quant += 64;
         }
     }
     return 0;
 }
+
 
 // repfiles98 0x40c180
 static void victorJpegClearTables(void)
@@ -496,19 +495,22 @@ static void victorJpegClearTables(void)
 // only).
 static int victorJpegOpenMemory(unsigned char* buffer, int mode)
 {
+    int handle = -4;
     int i;
-    if (mode)
-        return -4;
-    for (i = 0; i < 4; ++i) {
-        if (!g_victorJpegMemoryFiles[i].m_handle) {
-            g_victorJpegMemoryFiles[i].m_buffer = buffer;
-            g_victorJpegMemoryFiles[i].m_position = 0;
-            g_victorJpegMemoryFiles[i].m_handle = i + 1;
-            return i + 1;
+    if (!mode) {
+        for (i = 0; i < 4; ++i) {
+            if (!g_victorJpegMemoryFiles[i].m_handle) {
+                handle = i + 1;
+                g_victorJpegMemoryFiles[i].m_handle = handle;
+                g_victorJpegMemoryFiles[i].m_buffer = buffer;
+                g_victorJpegMemoryFiles[i].m_position = 0;
+                break;
+            }
         }
     }
-    return -4;
+    return handle;
 }
+
 
 // repfiles98 0x40bc20: decodes the scan MCU by MCU into the bottom-up DIB,
 // clipped to the image area.
@@ -755,22 +757,22 @@ static void victorJpegReadQuantTable(VictorJpegTable* table, short* quant)
 {
     unsigned char values[128];
     unsigned char* bytes;
-    unsigned short* words;
+    short* words;
     int i;
     table->m_table = quant;
     g_victorJpegSeek(g_victorJpegFile, table->m_offset, 0);
     g_victorJpegRead(g_victorJpegFile, values, sizeof(values));
     bytes = values;
-    words = (unsigned short*)values;
+    words = (short*)values;
     for (i = 64; i; --i) {
-        unsigned short value;
+        int value;
         if (table->m_info) {
-            unsigned short word = *words++;
-            value = (unsigned short)((word << 8) | ((short)word >> 8));
+            value = (unsigned short)(*words << 8) | (unsigned short)(*words >> 8);
+            words++;
         } else {
             value = *bytes++;
         }
-        *quant++ = value;
+        *quant++ = (short)value;
     }
 }
 
