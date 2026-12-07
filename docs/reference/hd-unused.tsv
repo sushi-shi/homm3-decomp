@@ -110,3 +110,5 @@ hd:CSprite::DrawRoad	procedure	hd-only	An older interface Complete replaced, as 
 hd:CHotSeatDlg::WindowHandler	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (TResourceHandle members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
 hd:TAdventureMapWindow::SleepAllWidgets	procedure	represented	Complete moves the body into heroWindow::SleepAllWidgets (window.cpp), which the adventure window's callers reach.
 hd:MainMenu	data	conflict	Dreamcast's decorated ?mainMenu@@3PAVTMainMenu@@A spells the TMainMenu pointer mainMenu (mainmenu.cpp); the HD port's capitalized global is the port's spelling.
+hd:soundManager::Init	procedure	platform	SDL_mixer setup (Mix_OpenAudio, Mix_QuerySpec) the port calls from the constructor; Complete opens Miles in soundManager::Open.
+hd:soundManager::StartLastMP3	procedure	platform	The port's SDL_mixer music restart from Android external storage; no Complete counterpart.

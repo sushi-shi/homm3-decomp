@@ -573,12 +573,12 @@ the DotEmu `__FILE__` paths; the census does not read it.
 | runtime (STLport, libsupc++, EABI) | 903 (307) | 74 | 124 |
 
 Census (`native_census` reads it as source `hd`; its port and runtime
-symbols are `platform`; `docs/reference/hd-unused.tsv` records 106 reviewed
+symbols are `platform`; `docs/reference/hd-unused.tsv` records 108 reviewed
 names not taken):
 
 | kind | total | used | recorded | respelled | comment | platform | unused |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| procedure | 4,369 | 3,154 | 75 | 1 | 3 | 1,126 | 10 |
+| procedure | 4,369 | 3,154 | 77 | 1 | 2 | 1,126 | 9 |
 | data | 745 | 489 | 30 | 2 | 1 | 205 | 18 |
 | class | 338 | 198 | 1 | 0 | 0 | 139 | 0 |
 
@@ -626,7 +626,7 @@ the operation so), `TAdvObjectTraits::m_stopOnTrigger`/
 Open leads (still `unused`): `ExtractCampaignMap`, `GetNextPlayer`,
 `TSingleSelectionWindow::SendGameHeaders`, `TMultiPlayerWindow::OnJoinIPX`/
 `OnJoinTCP`, `TOverviewWindow::artifact_mode_click`, `combatManager::DoLuck`,
-`soundManager::StartLastMP3`/`Init`, `CampaignWait`,
+`CampaignWait`,
 `combatManager::CheckCastleAttack`, and globals such as
 `gDwellingBaseResourceValues`, `gWanderingMonsterSpriteNames`,
 `scrollCommands` and the campaign music tables: older bodies whose Complete
