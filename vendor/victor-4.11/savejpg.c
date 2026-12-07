@@ -1514,10 +1514,14 @@ static void victorJpegBuildHuffman(const unsigned char* bits, const unsigned cha
 
 // repfiles98 0x40da3c: SOI, the JFIF APP0, the quantization tables, the
 // frame, the standard Huffman tables (ITU T.81 Annex K.3) and the scan
-// header, written in one block.
+// header, written in one block. The archive's key; its bytes differ in the
+// component loops' strength-reduction base and register choice, which
+// three extra unreferenced locals (any names) reproduce to 99.5%: not
+// adopted, no evidence for them.
 OD_ADDRESS(0x00738d40, 0x448)
 static int victorJpegWriteHeaders(int height, int width)
 {
+    int used;
     int status = 0;
     unsigned char* header = (unsigned char*)(calloc(0x2fd, 1));
     if (!header) {
@@ -1525,12 +1529,8 @@ static int victorJpegWriteHeaders(int height, int width)
     } else {
         unsigned int size;
         unsigned int length;
-        unsigned int used;
         unsigned char* marker;
-        unsigned char* specification;
-        VictorJpegComponent* component;
         unsigned int i;
-        unsigned char* selectors;
         *(unsigned short*)header = 0xd8ff;
         marker = header + 2;
         *(unsigned short*)marker = 0xe0ff;
@@ -1572,14 +1572,11 @@ static int victorJpegWriteHeaders(int height, int width)
         *(unsigned short*)(marker + 5) =
             (unsigned short)((height << 8) | (height >> 8));
         marker[9] = (unsigned char)g_victorJpegFrame.m_components;
-        specification = marker + 10;
-        component = g_victorJpegComponents;
         for (i = 0; i < g_victorJpegFrame.m_components; ++i) {
-            specification[0] = (unsigned char)(i + 1);
-            specification[1] = (unsigned char)((component->m_vertical & 0xf) | (component->m_horizontal << 4));
-            specification[2] = (unsigned char)component->m_quantSelector;
-            ++component;
-            specification += 3;
+            marker[i * 3 + 10] = (unsigned char)(i + 1);
+            marker[i * 3 + 11] = (unsigned char)((g_victorJpegComponents[i].m_horizontal << 4)
+                                                 | (g_victorJpegComponents[i].m_vertical & 0xf));
+            marker[i * 3 + 12] = (unsigned char)g_victorJpegComponents[i].m_quantSelector;
         }
         marker = header + used;
         *(unsigned short*)marker = 0xc4ff;
@@ -1617,13 +1614,10 @@ static int victorJpegWriteHeaders(int height, int width)
             (unsigned short)(((length - 2) << 8) | ((length - 2) >> 8));
         used += length;
         marker[4] = (unsigned char)g_victorJpegFrame.m_components;
-        selectors = marker + 5;
-        component = g_victorJpegComponents;
         for (i = 0; i < g_victorJpegFrame.m_components; ++i) {
-            selectors[0] = (unsigned char)(i + 1);
-            selectors[1] = (unsigned char)((component->m_acSelector & 0xf) | (component->m_dcSelector << 4));
-            ++component;
-            selectors += 2;
+            marker[i * 2 + 5] = (unsigned char)(i + 1);
+            marker[i * 2 + 6] = (unsigned char)((g_victorJpegComponents[i].m_dcSelector << 4)
+                                                | (g_victorJpegComponents[i].m_acSelector & 0xf));
         }
         header[used - 2] = 0x3f;
         if (_lwrite(g_victorJpegFile, (const char*)header, used) != used)
@@ -1686,8 +1680,8 @@ static void victorJpegNoteHuffmanTables(unsigned char* marker, long offset)
 static void victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out)
 {
     short* quant = (short*)table->m_table;
-    unsigned short* words = (unsigned short*)out;
     unsigned char* bytes = out;
+    unsigned short* words = (unsigned short*)out;
     int i;
     for (i = 64; i; --i) {
         int value = *quant++;
