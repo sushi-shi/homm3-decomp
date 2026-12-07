@@ -534,9 +534,14 @@ What retail shows with these rules:
   scratch copy of `Campaign.cpp` with the header's classes in retail's order
   has the five names concerned in place (29 -> 24 names out on that copy);
   in the source file's own order (options, `TCampaign`, crossover,
-  `TScenario`, map) it has 27. Not applied: `TScenario::getPlayer`, an
-  in-class body, returns `TCampaignScenarioMap::TPlayerInfo` and needs the
-  map's class ahead of `TScenario`, which retail's order does not have.
+  `TScenario`, map) it has 27. Applied (lane OO): `Campaign.h` reads the
+  prologue, `TCampaign`, the crossover, `TScenario`, the options and the
+  map in that order, `Campaign.obj` 28 -> 23 names out and no other object
+  of the image moves. The tree's `TScenario::getPlayer(int)` (an in-class
+  body returning `TCampaignScenarioMap::TPlayerInfo`, which needed the map
+  first) had no native name; its three callers in
+  `ScenarioPropsStartingOptionsPage` (0x42e5a0, 0x42f780) are exact as
+  `getMap()->getPlayer(player)`, so it is gone.
 
 ## Inline bodies of a precompiled header (2026-12-07)
 

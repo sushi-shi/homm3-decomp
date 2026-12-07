@@ -51,7 +51,7 @@ private:
 
     const char* _getHeroName(const TScenarioHeroBonus& bonus) const;
     // The player whose bonuses these are (hero names, main town buildings).
-    const TCampaignScenarioMap::TPlayerInfo& _getPlayer() const { return _m_scenario.getPlayer(_m_player); }
+    const TCampaignScenarioMap::TPlayerInfo& _getPlayer() const { return _m_scenario.getMap()->getPlayer(_m_player); }
 
     const TScenario& _m_scenario;
     int _m_player;
@@ -575,9 +575,9 @@ void TScenarioOptionsBonusDlg::OnSelChangePlayerCombo()
 {
     int oldPlayer = _m_player;
     _m_player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
-    int oldTownType = _m_scenario.getPlayer(oldPlayer).getMainTownType();
+    int oldTownType = _m_scenario.getMap()->getPlayer(oldPlayer).getMainTownType();
     CListBox& bonusList = _m_bonusList;
-    if (oldTownType != -1 && _m_scenario.getPlayer(_m_player).getMainTownType() != oldTownType) {
+    if (oldTownType != -1 && _m_scenario.getMap()->getPlayer(_m_player).getMainTownType() != oldTownType) {
         int index = bonusList.GetCount();
         while (index > 0) {
             index--;

@@ -215,6 +215,212 @@ private:
     int m_amount;
 };
 
+// A scenario's prologue or epilogue: a movie (a row of the movie table), a
+// music theme and the text shown over them.
+class TScenarioPrologue {
+public:
+    TScenarioPrologue();
+    TScenarioPrologue(int movie, int music, const std::string& text);
+
+    int getMovie() const { return m_movie; }
+    int getMusic() const { return m_music; }
+    const std::string& getText() const { return m_text; }
+
+    bool operator==(const TScenarioPrologue& other) const
+    {
+        return getMovie() == other.getMovie() && getMusic() == other.getMusic()
+               && getText() == other.getText();
+    }
+    bool operator!=(const TScenarioPrologue& other) const { return !(*this == other); }
+
+private:
+    int m_movie;
+    int m_music;
+    std::string m_text;
+};
+
+TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue);
+TRawOStream& operator<<(TRawOStream& stream, const TScenarioPrologue& prologue);
+
+class TScenario;
+class TScenarioStartingOptions;
+class TCampaignScenarioMap;
+
+// The campaign: a copy-on-write handle. Defined ahead of TScenario, which it
+// names only by reference: Campaign.obj instantiates TCampaign's
+// TRefCountingPtr members before TScenario's (operator-> 0x40afc0 before
+// 0x40b090, the destructor and _split pairs 0x40d420 before 0x40d5f0,
+// ~TRefCountingWrapper 0x40ed50 before 0x40ee30), the order the two
+// classes' handle members are declared in.
+class TCampaign {
+public:
+    class TImportTextFailure : public exception {
+    };
+
+    // The properties dialog's edit limits.
+    enum { s_kMaxNameLen = 60, s_kMaxDescriptionLen = 300 };
+
+    explicit TCampaign(int type);
+    TCampaign(const TCampaign& other);
+    ~TCampaign();
+
+    TCampaign& operator=(const TCampaign& other);
+
+    void setName(const std::string& newName);
+    void setDescription(const std::string& newDescription);
+    void setBDifficultyChoice(bool bDifficultyChoice);
+    void setMusic(int newMusic);
+    void setScenarioMap(int scenario, std::auto_ptr<TCampaignScenarioMap> pMap);
+    void removeScenarioMap(int scenario);
+    void setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite);
+    void setScenarioStartingOptions(int scenario, std::auto_ptr<TScenarioStartingOptions> pOptions);
+    // The scenario to change: its copy of the campaign's data becomes this
+    // handle's own.
+    TScenario& modifyScenario(int scenario);
+    int getType() const;
+    const TCampaignMapTraits& getMapTraits() const { return akCampaignMapTraits[getType()]; }
+    const std::string& getName() const;
+    const std::string& getDescription() const;
+    bool getBDifficultyChoice() const;
+    int getMusic() const;
+    const TScenario& getScenario(int scenario) const;
+    bool getBPrerequisite(int scenario, int prerequisite) const;
+    bool getBDirectPrerequisite(int scenario, int prerequisite) const;
+    void importText(std::istream& stream, int version);
+    void exportText(std::ostream& stream, int version) const;
+
+private:
+    class _TImpl;
+
+    TRefCountingPtr<_TImpl> _m_pImpl;
+};
+
+// What crosses over into the scenario from the previous one: which hero
+// properties are kept, and the creatures and artifacts the heroes keep.
+class TScenarioCrossover {
+public:
+    enum TRetained {
+        eRetainExperience,
+        eRetainPrimarySkills,
+        eRetainSecondarySkills,
+        eRetainSpells,
+        eRetainArtifacts,
+        kNumRetained
+    };
+
+    // The creature and artifact planes: every creature type and artifact
+    // (the game's crossover reader sizes them the same way, customcampaign.cpp).
+    enum { kNumCreatures = kNumCreatureTypes, kNumArtifacts = ::kNumArtifacts };
+    // The planes as earlier campaign file formats stored them. The pages
+    // offer the same artifacts to the older campaign versions: 129 for
+    // Armageddon's Blade (the write's older plane), 127 for Restoration of
+    // Erathia.
+    enum {
+        kNumOldCreatures = 138,
+        kNumOldArtifacts = kNumABArtifacts,
+        kNumOriginalArtifacts = kNumRoEArtifacts
+    };
+
+    TScenarioCrossover();
+
+    void read(TRawIStream& stream, int version);
+    void write(TRawOStream& stream, int version) const;
+
+    bool getBRetained(TRetained retained) const { return m_retained[retained]; }
+    void setBRetained(TRetained retained, bool bRetained) { m_retained[retained] = bRetained; }
+    // The constructor's defaults (h3ccmped 0x407e90). Inferred from the inline
+    // budget, with no native name: docs/matching/inferred-helpers.md.
+    void setBRetained(TRetained retained) { m_retained[retained] = true; }
+    // The sets are read and replaced whole, as the crossover page does.
+    const std::bitset<kNumCreatures>& getCreatures() const { return m_creatures; }
+    const std::bitset<kNumArtifacts>& getArtifacts() const { return m_artifacts; }
+    void setCreatures(const std::bitset<kNumCreatures>& creatures) { m_creatures = creatures; }
+    void setArtifacts(const std::bitset<kNumArtifacts>& artifacts) { m_artifacts = artifacts; }
+
+    // A two-argument operator: the crossover page's OnOK is exact with it
+    // (89.74% as a member). VC6 walks the right operand's words through the
+    // left one's pointer in the member form and the other way round here.
+    friend bool operator==(const TScenarioCrossover& lhs, const TScenarioCrossover& rhs)
+    {
+        return lhs.m_retained == rhs.m_retained && lhs.m_creatures == rhs.m_creatures
+               && lhs.m_artifacts == rhs.m_artifacts;
+    }
+
+private:
+    std::bitset<kNumRetained> m_retained;
+    std::bitset<kNumCreatures> m_creatures;
+    std::bitset<kNumArtifacts> m_artifacts;
+};
+
+// The number of regions (scenarios) on a campaign map. Read through this
+// accessor, the count takes EAX: TCampaignMapWnd::initialUpdate stores the
+// tool count from EAX where the field read in place loads ECX and leaves the
+// rest of the body one scratch register behind (90.41 -> 99.74%). The
+// readers whose bytes it keeps call it too; loadCampaign,
+// initialUpdate's scenario count and the general page's prerequisite loop
+// read the field (each lower through the accessor); NewCampaignDlg, which
+// does not include this header, reads it too. No native symbol: the
+// name is role-derived; a member of the game's TCampaignMapTraits would do
+// the same but reaches every game object through game.h.
+inline int getNumRegions(const TCampaignMapTraits& mapTraits)
+{
+    return mapTraits.m_numRegions;
+}
+
+// A scenario of a campaign: a copy-on-write handle.
+class TScenario {
+public:
+    // The properties sheet's region text limit.
+    enum { s_kMaxRegionDescLen = 600 };
+
+    enum TDifficulty {
+        eDifficultyEasy,
+        eDifficultyNormal,
+        eDifficultyHard,
+        eDifficultyExpert,
+        eDifficultyImpossible,
+        kNumDifficulties
+    };
+
+    explicit TScenario(int numScenarios);
+
+    void setCrossover(const TScenarioCrossover& newCrossover);
+    const TCampaignScenarioMap* getMap() const;
+    int getRegionColor() const;
+    int getDifficulty() const;
+    const std::string& getRegionDesc() const;
+    const TScenarioPrologue* getPrologue() const;
+    const TScenarioPrologue* getEpilogue() const;
+    const TScenarioCrossover& getCrossover() const;
+    const TScenarioStartingOptions* getStartingOptions() const;
+    void setMap(std::auto_ptr<TCampaignScenarioMap> pMap);
+    void removeMap();
+    void setBPrerequisite(int scenario, bool bPrerequisite);
+    void setStartingOptions(std::auto_ptr<TScenarioStartingOptions> pOptions);
+    void removeStartingOptionsChoice(int index);
+    bool getBPrerequisite(int scenario) const;
+    void setRegionColor(int newRegionColor);
+    void setDifficulty(int newDifficulty);
+    void setRegionDesc(const std::string& newRegionDesc);
+    void setPrologue(std::auto_ptr<TScenarioPrologue> pPrologue);
+    void removePrologue();
+    void setEpilogue(std::auto_ptr<TScenarioPrologue> pEpilogue);
+    void removeEpilogue();
+
+private:
+    class _TImpl;
+
+    TRefCountingPtr<_TImpl> _m_pImpl;
+};
+
+// The starting options and the scenario map follow TScenario: Campaign.obj
+// writes the class template instances of its closing batch in the order the
+// classes holding them were read (docs/vc6/emission-order.md), and retail
+// has TCampaign's handle (0x40afc0), the crossover's bitset<5> (0x40afe0),
+// auto_ptr<TScenarioPrologue> and TScenario's handle (0x40b050, 0x40b090)
+// ahead of the options' vector<auto_ptr<TScenarioStartingBonus> >
+// (0x40b0b0) and the map's map<int, string> and bitset<156> (0x40b330,
+// 0x40b630). TScenario names the two by pointer only.
 class TScenarioOptionsBonus;
 class TScenarioOptionsCrossoverScenario;
 class TScenarioOptionsStartingHero;
@@ -422,205 +628,6 @@ public:
     TPlayerInfo m_aPlayer[kNumPlayers];
     std::bitset<kNumHeroes> m_heroes;
     std::map<int, std::string> m_heroNames;
-};
-
-// A scenario's prologue or epilogue: a movie (a row of the movie table), a
-// music theme and the text shown over them.
-class TScenarioPrologue {
-public:
-    TScenarioPrologue();
-    TScenarioPrologue(int movie, int music, const std::string& text);
-
-    int getMovie() const { return m_movie; }
-    int getMusic() const { return m_music; }
-    const std::string& getText() const { return m_text; }
-
-    bool operator==(const TScenarioPrologue& other) const
-    {
-        return getMovie() == other.getMovie() && getMusic() == other.getMusic()
-               && getText() == other.getText();
-    }
-    bool operator!=(const TScenarioPrologue& other) const { return !(*this == other); }
-
-private:
-    int m_movie;
-    int m_music;
-    std::string m_text;
-};
-
-TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue);
-TRawOStream& operator<<(TRawOStream& stream, const TScenarioPrologue& prologue);
-
-// What crosses over into the scenario from the previous one: which hero
-// properties are kept, and the creatures and artifacts the heroes keep.
-class TScenarioCrossover {
-public:
-    enum TRetained {
-        eRetainExperience,
-        eRetainPrimarySkills,
-        eRetainSecondarySkills,
-        eRetainSpells,
-        eRetainArtifacts,
-        kNumRetained
-    };
-
-    // The creature and artifact planes: every creature type and artifact
-    // (the game's crossover reader sizes them the same way, customcampaign.cpp).
-    enum { kNumCreatures = kNumCreatureTypes, kNumArtifacts = ::kNumArtifacts };
-    // The planes as earlier campaign file formats stored them. The pages
-    // offer the same artifacts to the older campaign versions: 129 for
-    // Armageddon's Blade (the write's older plane), 127 for Restoration of
-    // Erathia.
-    enum {
-        kNumOldCreatures = 138,
-        kNumOldArtifacts = kNumABArtifacts,
-        kNumOriginalArtifacts = kNumRoEArtifacts
-    };
-
-    TScenarioCrossover();
-
-    void read(TRawIStream& stream, int version);
-    void write(TRawOStream& stream, int version) const;
-
-    bool getBRetained(TRetained retained) const { return m_retained[retained]; }
-    void setBRetained(TRetained retained, bool bRetained) { m_retained[retained] = bRetained; }
-    // The constructor's defaults (h3ccmped 0x407e90). Inferred from the inline
-    // budget, with no native name: docs/matching/inferred-helpers.md.
-    void setBRetained(TRetained retained) { m_retained[retained] = true; }
-    // The sets are read and replaced whole, as the crossover page does.
-    const std::bitset<kNumCreatures>& getCreatures() const { return m_creatures; }
-    const std::bitset<kNumArtifacts>& getArtifacts() const { return m_artifacts; }
-    void setCreatures(const std::bitset<kNumCreatures>& creatures) { m_creatures = creatures; }
-    void setArtifacts(const std::bitset<kNumArtifacts>& artifacts) { m_artifacts = artifacts; }
-
-    // A two-argument operator: the crossover page's OnOK is exact with it
-    // (89.74% as a member). VC6 walks the right operand's words through the
-    // left one's pointer in the member form and the other way round here.
-    friend bool operator==(const TScenarioCrossover& lhs, const TScenarioCrossover& rhs)
-    {
-        return lhs.m_retained == rhs.m_retained && lhs.m_creatures == rhs.m_creatures
-               && lhs.m_artifacts == rhs.m_artifacts;
-    }
-
-private:
-    std::bitset<kNumRetained> m_retained;
-    std::bitset<kNumCreatures> m_creatures;
-    std::bitset<kNumArtifacts> m_artifacts;
-};
-
-class TScenario;
-
-// The campaign: a copy-on-write handle. Defined ahead of TScenario, which it
-// names only by reference: Campaign.obj instantiates TCampaign's
-// TRefCountingPtr members before TScenario's (operator-> 0x40afc0 before
-// 0x40b090, the destructor and _split pairs 0x40d420 before 0x40d5f0,
-// ~TRefCountingWrapper 0x40ed50 before 0x40ee30), the order the two
-// classes' handle members are declared in.
-class TCampaign {
-public:
-    class TImportTextFailure : public exception {
-    };
-
-    // The properties dialog's edit limits.
-    enum { s_kMaxNameLen = 60, s_kMaxDescriptionLen = 300 };
-
-    explicit TCampaign(int type);
-    TCampaign(const TCampaign& other);
-    ~TCampaign();
-
-    TCampaign& operator=(const TCampaign& other);
-
-    void setName(const std::string& newName);
-    void setDescription(const std::string& newDescription);
-    void setBDifficultyChoice(bool bDifficultyChoice);
-    void setMusic(int newMusic);
-    void setScenarioMap(int scenario, std::auto_ptr<TCampaignScenarioMap> pMap);
-    void removeScenarioMap(int scenario);
-    void setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite);
-    void setScenarioStartingOptions(int scenario, std::auto_ptr<TScenarioStartingOptions> pOptions);
-    // The scenario to change: its copy of the campaign's data becomes this
-    // handle's own.
-    TScenario& modifyScenario(int scenario);
-    int getType() const;
-    const TCampaignMapTraits& getMapTraits() const { return akCampaignMapTraits[getType()]; }
-    const std::string& getName() const;
-    const std::string& getDescription() const;
-    bool getBDifficultyChoice() const;
-    int getMusic() const;
-    const TScenario& getScenario(int scenario) const;
-    bool getBPrerequisite(int scenario, int prerequisite) const;
-    bool getBDirectPrerequisite(int scenario, int prerequisite) const;
-    void importText(std::istream& stream, int version);
-    void exportText(std::ostream& stream, int version) const;
-
-private:
-    class _TImpl;
-
-    TRefCountingPtr<_TImpl> _m_pImpl;
-};
-
-// The number of regions (scenarios) on a campaign map. Read through this
-// accessor, the count takes EAX: TCampaignMapWnd::initialUpdate stores the
-// tool count from EAX where the field read in place loads ECX and leaves the
-// rest of the body one scratch register behind (90.41 -> 99.74%). The
-// readers whose bytes it keeps call it too; loadCampaign,
-// initialUpdate's scenario count and the general page's prerequisite loop
-// read the field (each lower through the accessor); NewCampaignDlg, which
-// does not include this header, reads it too. No native symbol: the
-// name is role-derived; a member of the game's TCampaignMapTraits would do
-// the same but reaches every game object through game.h.
-inline int getNumRegions(const TCampaignMapTraits& mapTraits)
-{
-    return mapTraits.m_numRegions;
-}
-
-// A scenario of a campaign: a copy-on-write handle.
-class TScenario {
-public:
-    // The properties sheet's region text limit.
-    enum { s_kMaxRegionDescLen = 600 };
-
-    enum TDifficulty {
-        eDifficultyEasy,
-        eDifficultyNormal,
-        eDifficultyHard,
-        eDifficultyExpert,
-        eDifficultyImpossible,
-        kNumDifficulties
-    };
-
-    explicit TScenario(int numScenarios);
-
-    void setCrossover(const TScenarioCrossover& newCrossover);
-    const TCampaignScenarioMap* getMap() const;
-    // A player of the scenario's map (callers read the player before the
-    // map, h3ccmped 0x42e5a0 and 0x42f780).
-    const TCampaignScenarioMap::TPlayerInfo& getPlayer(int player) const { return getMap()->getPlayer(player); }
-    int getRegionColor() const;
-    int getDifficulty() const;
-    const std::string& getRegionDesc() const;
-    const TScenarioPrologue* getPrologue() const;
-    const TScenarioPrologue* getEpilogue() const;
-    const TScenarioCrossover& getCrossover() const;
-    const TScenarioStartingOptions* getStartingOptions() const;
-    void setMap(std::auto_ptr<TCampaignScenarioMap> pMap);
-    void removeMap();
-    void setBPrerequisite(int scenario, bool bPrerequisite);
-    void setStartingOptions(std::auto_ptr<TScenarioStartingOptions> pOptions);
-    void removeStartingOptionsChoice(int index);
-    bool getBPrerequisite(int scenario) const;
-    void setRegionColor(int newRegionColor);
-    void setDifficulty(int newDifficulty);
-    void setRegionDesc(const std::string& newRegionDesc);
-    void setPrologue(std::auto_ptr<TScenarioPrologue> pPrologue);
-    void removePrologue();
-    void setEpilogue(std::auto_ptr<TScenarioPrologue> pEpilogue);
-    void removeEpilogue();
-
-private:
-    class _TImpl;
-
-    TRefCountingPtr<_TImpl> _m_pImpl;
 };
 
 #endif  /* HOMM3_CAMPAIGN_EDITOR_CAMPAIGN_H */
