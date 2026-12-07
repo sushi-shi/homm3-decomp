@@ -2067,6 +2067,11 @@ def canonicalize_pair(base_payload: bytes, target_payload: bytes, unit: str,
         lambda name, rva: identity_relocations.resolve_name(
             name, symbol_rvas, identities[0], unit) == rva)
     counts["icf"] += icf_count
+    # An inline ??_B guard is proved through bodies whose every other
+    # referent agrees; a call to a folded twin agrees only after the ICF pass.
+    paired_base, guard_count = _canonicalize_claimed_guards(
+        paired_base, paired_target, unit)
+    counts["guard"] += guard_count
     paired_target, address_count = _canonicalize_equivalent_data_addresses(
         paired_base, paired_target, symbol_rvas)
     counts["address"] += address_count
