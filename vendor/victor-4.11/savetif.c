@@ -599,7 +599,7 @@ static int victorTiffCopyFile(HFILE destination, HFILE source)
     _llseek(source, 0, 0);
     do {
         count = _lread(source, buffer, 0x2000);
-        if (count && _lwrite(destination, (LPCSTR)buffer, count) != count)
+        if (count > 0 && _lwrite(destination, (LPCSTR)buffer, count) != count)
             status = -3;
     } while (count == 0x2000 && !status);
     free(buffer);
