@@ -41,10 +41,20 @@ public:
         return _read(value);
     }
 
-    TRawIStream& read(char* pData, unsigned int count)
+    // A run of count items (the string reader's pieces). A member template,
+    // like the scalar readers: retail emits the char instance among the
+    // function template instances of the closing batch, directly ahead of
+    // the string reader's std::copy<char*> (Campaign.obj 0x40d6c0, 0x40d700),
+    // although its first caller is a source function; an ordinary inline
+    // member stands in the run behind that caller (0x4085a0). An ordinary
+    // member that throws would also make the compiler write TReadFailure's
+    // copy constructor where the class is read; Army.obj has it behind the
+    // last template instance (0x401910). docs/vc6/emission-order.md.
+    template <class T>
+    TRawIStream& read(T* pData, unsigned int count)
     {
-        int nRead = m_pStreamBuf->sgetn(pData, count);
-        if (nRead < count)
+        int nRead = m_pStreamBuf->sgetn(reinterpret_cast<char*>(pData), count * sizeof(T));
+        if (nRead < count * sizeof(T))
             throw TReadFailure(nRead);
         return *this;
     }
@@ -116,10 +126,14 @@ public:
         return _write(value);
     }
 
-    TRawOStream& write(const char* pData, unsigned int count)
+    // A run of count items; a member template as read is (CampaignDoc.obj
+    // has the char instance among its template instances, 0x4167b0, and
+    // Army.obj TWriteFailure's copy constructor last, 0x401d20).
+    template <class T>
+    TRawOStream& write(const T* pData, unsigned int count)
     {
-        int nWritten = m_pStreamBuf->sputn(pData, count);
-        if (nWritten < count)
+        int nWritten = m_pStreamBuf->sputn(reinterpret_cast<const char*>(pData), count * sizeof(T));
+        if (nWritten < count * sizeof(T))
             throw TWriteFailure(nWritten);
         return *this;
     }

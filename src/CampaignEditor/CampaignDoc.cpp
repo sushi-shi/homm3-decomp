@@ -16,9 +16,12 @@
 #include "va.h"
 #include "gzinflatebuf.h"
 #include "Editor/MFCFileBuf.h"
+#include "CampaignEditor/Campaign.h"
+// Behind Campaign.h, as in Campaign.cpp: the string writer names the bulk
+// write when the stream header is read, and retail has that instance
+// (0x4167b0) behind ~TArray<unsigned, 4>, an instance of Campaign.h's.
 #include "CampaignEditor/RawStream.h"
 #include "Editor/RawStreamWriteValue.h"
-#include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignDoc.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/NewCampaignDlg.h"

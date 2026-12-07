@@ -11,8 +11,17 @@
 #include "bitset_iterator.h"
 #include "campaignmap.h"
 #include "herotraits.h"
-#include "CampaignEditor/RawStream.h"
 #include "CampaignEditor/Campaign.h"
+// The stream header is read behind the campaign's own header. Its string
+// reader names the bulk read and std::copy<char*> when it is read, and the
+// function template instances of the closing batch come in the order they
+// were first named, behind the members that TRefCountingPtr defines outside
+// its class for TCampaign and TScenario: retail has the two destructors and
+// _split (0x40d420..0x40d620) ahead of read and copy (0x40d6c0, 0x40d700)
+// and those ahead of the cloners' setClone (0x40d720). Read first, the
+// stream header put read and copy ahead of the four
+// (docs/vc6/emission-order.md).
+#include "CampaignEditor/RawStream.h"
 // The map header is read behind the campaign's own header: the run behind
 // TCampaignScenarioMap's stream constructor (0x40a1f0) has TPlayerInfo's
 // constructor, TCreateFailure's and map<int, string>'s destructor ahead of
