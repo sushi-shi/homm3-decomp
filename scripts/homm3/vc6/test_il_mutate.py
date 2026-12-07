@@ -20,6 +20,37 @@ class EditTest(unittest.TestCase):
         self.assertEqual(il_mutate.apply_edits(3, [Edit("dup", 0, 1, 3)]), [0, 1, 2, 0])
 
 
+class SymbolTest(unittest.TestCase):
+    def test_encode_and_tuple_bytes(self):
+        self.assertEqual(il_mutate.encode_handle(0x1234), b"\x34\x12")
+        self.assertEqual(il_mutate.encode_handle(100244), b"\x94\x87\x03\x00")
+        self.assertEqual(il_mutate.tuple_bytes("26{p} 3043", {"p": 0x10}), b"\x26\x10\x00\x30\x43")
+        with self.assertRaises(ValueError):
+            il_mutate.tuple_bytes("26{q}", {})
+
+    def test_ins_edit(self):
+        edit = Edit.parse("ins:1:4b", {})
+        self.assertEqual(il_mutate.apply_edits(3, [edit]), [0, b"\x4b", 1, 2])
+
+    def test_add_symbols(self):
+        block = b"\x0d\x01" + b"\x01\x08\x90\x87\x03\x00\x00p\x00\x03\x00" + bytes(6) + b"\x06"
+        out = il_mutate.add_symbols(block, [(0x20, 9, 2)], [(0x21, "q", "int", "p")])
+        self.assertTrue(out.startswith(b"\x03\x09\x20\x00\x1e\x00\x02\x01\x0d\x01"))
+        self.assertIn(b"\x01\x08\x21\x00\x00q\x00\x01\x00\x01\x04\x04\x00\x01\x00\x06", out)
+        with self.assertRaises(ValueError):
+            il_mutate.add_symbols(block, [], [(0x21, "q", "int", "missing")])
+
+    def test_relocate_sy(self):
+        ex = b"\x00" * 8 + b"BODY" + b"\x4d"
+        gl = b"\x11\x86\x03\x96\xba\x30\x01" + struct.pack("<I", 50) + b"\x80" + struct.pack("<i", 8) + \
+            b"\x80" + struct.pack("<i", 2)
+        out = il_mutate.relocate(dict(ex=ex, gl=gl, sy=b"ab" + b"SYBLK"), 8, 11, b"NEW",
+                                 b"SY2", 2, 60)
+        self.assertEqual(out["sy"], b"abSYBLKSY2")
+        self.assertEqual(struct.unpack_from("<i", out["gl"], 17)[0], 7)
+        self.assertEqual(struct.unpack_from("<I", out["gl"], 7)[0], 60)
+
+
 class StructureTest(unittest.TestCase):
     def test_statements_stop_at_control_and_lines(self):
         ops = [0x4F, 0x26, 0x30, 0x4B, 0x53, 0x26, 0x38, 0x26, 0x4B, 0x4F, 0x26, 0x4B]

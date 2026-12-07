@@ -162,6 +162,15 @@ plain replay (checked on every run). Edits: `dup:I:J[@K]`, `del:I:J`,
 `move:I:J@K` (end-exclusive tuple indices, `@K` = before tuple K). Families
 run one edit per expression statement (a tuple run ending in a discard) or
 scope pair on the given source lines: `dup`, `del`, `swap`, `unscope`.
+New symbols: `--local NAME:int|unsigned|pointer@LOCAL` (a local in an
+existing local's scope) and `--label NAME[:SCOPE]` take handles above the
+unit's high-water; `ins:K:HEX` inserts raw tuples before tuple K, `{NAME}`
+standing for a new symbol's handle (tuple bytes as `--list` shows them:
+`26` addr, `30`/`32` load/store with a type byte, `4b` discard, `29` label,
+`38`/`3a` jfalse/jump). The function's sy block is relocated with its body
+(label records `03 <scope> <handle> 1e 00 <refs> 01` first, the reference
+counts recomputed from the edited body); both relocations are inert.
+`--priority N` traces each variant's first N coloring decisions.
 Each variant is scored with objdiff once per distinct assembly. Like every
 oracle output, a patched IL is diagnostic: translate an improving edit into
 a source construct and verify that.
@@ -203,6 +212,16 @@ homes agree). Rotation, every coloring decision and the priority order
 leave them as they are (BuyBuild: 72 rotating requests and 70 coloring
 decisions; commitTreasureGroup: 31 and 43), so the order comes from where
 C2 inserts spill reloads, not from allocation.
+
+With new symbols (round 3): the building cast's result bound to a new
+pointer local reproduces the source experiment exactly (91/91 with the
+building index); a duplicate removeBonus arm behind a second test of the
+same result is folded before allocation (no change); a copy of the hero
+count's statement on the building path changes code and drops pBonusOptions
+to 81. Only duplicates whose conditions retail already tests survive to the
+post-allocation merge without new code, and in the bonus branch that is the
+setPlayer arm (two flag tests) alone: the source form of it (98.91) still
+needs two more coloring decisions under `states --knob color` (99.48).
 
 ## Cost
 

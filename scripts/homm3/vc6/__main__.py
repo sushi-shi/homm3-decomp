@@ -316,10 +316,17 @@ def _build_parser() -> argparse.ArgumentParser:
     pmu.add_argument("target", help="function selector")
     pmu.add_argument("--list", action="store_true", help="print the body's tuples by index")
     pmu.add_argument("--lines", metavar="A:B", help="source lines to list or to run a family on")
-    pmu.add_argument("--edit", action="append", metavar="dup:I:J[@K]|del:I:J|move:I:J@K",
+    pmu.add_argument("--edit", action="append", metavar="dup:I:J[@K]|del:I:J|move:I:J@K|ins:K:HEX",
                      help="one combined variant of these edits (repeatable)")
+    pmu.add_argument("--local", action="append", metavar="NAME:TYPE@LOCAL",
+                     help="new local (int, unsigned or pointer) in LOCAL's scope, for ins edits")
+    pmu.add_argument("--label", action="append", metavar="NAME[:SCOPE]",
+                     help="new label symbol, for ins edits")
     pmu.add_argument("--family", help="dup, del, swap (expression statements) or unscope "
                      "(scope pairs) on --lines, one variant per edit")
+    pmu.add_argument("--priority", type=int, default=0, metavar="N",
+                     help="also trace each variant's first N coloring decisions "
+                     "(priority, handle/tie key, register)")
     pmu.add_argument("--jobs", type=int, default=6)
     pmu.add_argument("--json", action="store_true")
     pim = ss.add_parser("impact", help="predict which functions a source edit moves and "

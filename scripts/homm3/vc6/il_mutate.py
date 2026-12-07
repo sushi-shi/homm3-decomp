@@ -16,9 +16,16 @@ only matters to callers that would inline this function.
     homm3 vc6 il-mutate SEL --list [--lines A:B]
     homm3 vc6 il-mutate SEL --edit dup:I:J[@K] --edit del:I:J --edit move:I:J@K
     homm3 vc6 il-mutate SEL --family dup|del|swap|unscope --lines A:B
+    homm3 vc6 il-mutate SEL --local p:pointer@pBonusOptions --label L1 \
+        --edit 'ins:422:26{p}' --edit 'ins:457:32434b26{p}3043'
 
 Indices are the function body's tuple indices as `--list` prints them,
 end-exclusive; `@K` inserts before tuple K (default: right after J-1).
+`ins:K:HEX` inserts raw tuple bytes before tuple K; `{NAME}` is a new
+symbol's encoded handle. `--local NAME:int|unsigned|pointer@LOCAL` adds a
+local in LOCAL's scope and `--label NAME[:SCOPE]` a label; both take handles
+above the unit's high-water, and the function's sy block is relocated like
+its body (label reference counts are recomputed from the edited body).
 Families enumerate single edits over the expression statements (tuple runs
 ending in a discard) or lexical scope pairs on source lines A..B.
 
@@ -48,14 +55,20 @@ CONTROL = (0x29, 0x38, 0x39, 0x3A, 0x53, 0x54)      # label, jfalse, jtrue, jump
 
 @dataclass(frozen=True)
 class Edit:
-    kind: str                     # dup | del | move
+    kind: str                     # dup | del | move | ins
     start: int
     end: int
     at: int | None = None
+    data: bytes = b""             # ins: raw tuple bytes, placed before tuple `start`
 
     @classmethod
-    def parse(cls, text: str) -> "Edit":
+    def parse(cls, text: str, symbols: dict[str, int] | None = None) -> "Edit":
         kind, _, rest = text.partition(":")
+        if kind == "ins":
+            at, _, hexdata = rest.partition(":")
+            if not at or not hexdata:
+                raise ValueError(f"edit {text!r}: want ins:K:HEX")
+            return cls("ins", int(at), int(at), None, tuple_bytes(hexdata, symbols or {}))
         span, _, at = rest.partition("@")
         start, _, end = span.partition(":")
         if kind not in ("dup", "del", "move") or not start or not end:
@@ -66,10 +79,15 @@ class Edit:
         return edit
 
 
-def apply_edits(count: int, edits: list[Edit]) -> list[int]:
-    """The tuple order after the edits, each indexing the ORIGINAL body."""
-    order = list(range(count))
+def apply_edits(count: int, edits: list[Edit]) -> list:
+    """The tuple order after the edits: ints index the ORIGINAL body's
+    tuples, bytes are inserted tuples."""
+    order: list = list(range(count))
     for edit in edits:
+        if edit.kind == "ins":
+            position = order.index(edit.start) if edit.start in order else len(order)
+            order = order[:position] + [edit.data] + order[position:]
+            continue
         span = list(range(edit.start, edit.end))
         if edit.kind == "del":
             order = [k for k in order if k not in span]
@@ -80,6 +98,54 @@ def apply_edits(count: int, edits: list[Edit]) -> list[int]:
         position = order.index(at) if at in order else len(order)
         order = order[:position] + span + order[position:]
     return order
+
+
+def encode_handle(handle: int) -> bytes:
+    """The ex/sy handle operand (C1XX 0x7fa2): u16, or a dword marked by bit 15."""
+    if handle < 0x8000:
+        return struct.pack("<H", handle)
+    return struct.pack("<HH", (handle & 0x7FFF) | 0x8000, handle >> 15)
+
+
+def tuple_bytes(text: str, symbols: dict[str, int]) -> bytes:
+    """Hex tuple bytes; `{NAME}` stands for a new symbol's encoded handle."""
+    out, rest = b"", text.replace(" ", "")
+    while rest:
+        if rest.startswith("{"):
+            name, _, rest = rest[1:].partition("}")
+            if name not in symbols:
+                raise ValueError(f"unknown symbol {{{name}}}: declare it with --local or --label")
+            out += encode_handle(symbols[name])
+            continue
+        cut = rest.find("{")
+        chunk, rest = (rest, "") if cut < 0 else (rest[:cut], rest[cut:])
+        out += bytes.fromhex(chunk)
+    return out
+
+
+LOCAL_TYPES = {"int": b"\x01\x00", "unsigned": b"\x02\x00", "pointer": b"\x03\x00"}
+
+
+def add_symbols(block: bytes, labels: list[tuple[int, int]],
+                locals_: list[tuple[int, str, str, str]]) -> bytes:
+    """A function's sy block with label records `03 <scope> <handle> 1e 00
+    <refs> 01` in front and local records `01 <scope> <handle> 00 <name> 00
+    <type> 01 04 04 00 01 00` behind the named existing local (same scope)."""
+    for handle, name, kind, after in locals_:
+        at = block.find(b"\x00" + after.encode("latin1") + b"\x00")
+        if at >= 6 and block[at - 6] == 0x01 and block[at - 4] & 0x80:
+            scope = block[at - 5]                     # dword handle
+        elif at >= 4 and block[at - 4] == 0x01:
+            scope = block[at - 3]                     # u16 handle
+        else:
+            raise ValueError(f"no local record named {after!r} in the function's sy block")
+        end = at + 1 + len(after) + 1 + 8
+        record = (bytes([1, scope]) + encode_handle(handle) + b"\x00" + name.encode("latin1")
+                  + b"\x00" + LOCAL_TYPES[kind] + bytes.fromhex("010404000100"))
+        block = block[:end] + record + block[end:]
+    front = b"".join(bytes([3, scope]) + encode_handle(handle) + b"\x1e\x00" + bytes([refs, 1])
+                     for handle, scope, refs in labels)
+    return front + block
 
 
 def statements(lines: list[int | None], ops: list[int], lo: int, hi: int) -> list[tuple]:
@@ -111,9 +177,13 @@ def scope_pairs(ops: list[int]) -> list[tuple[int, int]]:
     return out
 
 
-def relocate(streams: dict, body_offset: int, record_offset: int, body: bytes) -> dict:
+def relocate(streams: dict, body_offset: int, record_offset: int, body: bytes,
+             sy_block: bytes | None = None, sy_offset: int | None = None,
+             highwater: int | None = None) -> dict:
     """Streams with `body` appended before the unit's end tuple and the gl
-    record's EX field pointing at it."""
+    record's EX field pointing at it; with `sy_block`, that block appended to
+    sy and the record's SY field (behind EX) pointing at it; with
+    `highwater`, the gl handle high-water raised to it."""
     ex, gl = streams["ex"], streams["gl"]
     end = len(ex) - 1
     if ex[end] != 0x4D:
@@ -122,7 +192,17 @@ def relocate(streams: dict, body_offset: int, record_offset: int, body: bytes) -
         raise ValueError("gl record does not hold the body's EX offset")
     out = dict(streams)
     out["ex"] = ex[:end] + body + ex[end:]
-    out["gl"] = gl[:record_offset + 1] + struct.pack("<i", end) + gl[record_offset + 5:]
+    record = bytearray(gl)
+    struct.pack_into("<i", record, record_offset + 1, end)
+    if sy_block is not None:
+        if record[record_offset + 5] != 0x80 or \
+                struct.unpack_from("<i", record, record_offset + 6)[0] != sy_offset:
+            raise ValueError("gl record does not hold the function's SY offset behind EX")
+        struct.pack_into("<i", record, record_offset + 6, len(streams["sy"]))
+        out["sy"] = streams["sy"] + sy_block
+    if highwater is not None:
+        struct.pack_into("<I", record, 7, max(highwater, struct.unpack_from("<I", record, 7)[0]))
+    out["gl"] = bytes(record)
     return out
 
 
@@ -150,6 +230,13 @@ class Session:
         body = found[index]
         end = found[index + 1].start if index + 1 < len(found) else len(self.streams["ex"]) - 1
         self.body, self.record = body, body.record
+        starts = sorted(b.record["sy"] for b in found if b.record)
+        later = [x for x in starts if x > body.record["sy"]]
+        self.sy_span = (body.record["sy"], later[0] if later else len(self.streams["sy"]))
+        self.highwater = struct.unpack_from("<I", self.streams["gl"], 7)[0]
+        self.symbols: dict[str, int] = {}
+        self.labels: list[tuple[int, int]] = []
+        self.locals: list[tuple[int, str, str, str]] = []
         tuples = body.tuples
         self.spans = [self.streams["ex"][t.offset:(tuples[k + 1].offset if k + 1 < len(tuples)
                                                     else end)] for k, t in enumerate(tuples)]
@@ -162,13 +249,37 @@ class Session:
         self.cache: dict[str, float | None] = {}
         self.serial = 0
 
-    def replay(self, order: list[int] | None, tag: str) -> tuple[str, str, float | None]:
+    def declare(self, kind: str, spec: str) -> None:
+        """`--local NAME:TYPE@AFTER` or `--label NAME[:SCOPE]`: a new symbol
+        above the unit's handle high-water."""
+        handle = self.highwater + len(self.symbols) + 1
+        if kind == "local":
+            name, _, rest = spec.partition(":")
+            type_, _, after = rest.partition("@")
+            if type_ not in LOCAL_TYPES or not after:
+                _common.die(f"--local {spec!r}: want NAME:int|unsigned|pointer@EXISTING_LOCAL")
+            self.locals.append((handle, name, type_, after))
+        else:
+            name, _, scope = spec.partition(":")
+            self.labels.append((handle, int(scope or 1)))
+        self.symbols[name] = handle
+
+    def assemble(self, order: list) -> dict:
+        body = b"".join(self.spans[k] if isinstance(k, int) else k for k in order)
+        if not self.symbols:
+            return relocate(self.streams, self.body.start, self.record["offset"], body)
+        from homm3.vc6 import il_cost
+        jumps = [t.operands[0][1] for t in il_cost.parse(body, il_cost.pinned_formats(), 0)
+                 if t.op in (0x38, 0x39, 0x3A)]
+        labels = [(handle, scope, jumps.count(handle)) for handle, scope in self.labels]
+        block = add_symbols(self.streams["sy"][slice(*self.sy_span)], labels, self.locals)
+        return relocate(self.streams, self.body.start, self.record["offset"], body,
+                        block, self.sy_span[0], self.highwater + len(self.symbols))
+
+    def replay(self, order: list | None, tag: str) -> tuple[str, str, float | None]:
         from homm3.vc6 import unstable_state
         from homm3.vc6.shim import build
-        streams = self.streams
-        if order is not None:
-            streams = relocate(self.streams, self.body.start, self.record["offset"],
-                               b"".join(self.spans[k] for k in order))
+        streams = self.streams if order is None else self.assemble(order)
         self.serial += 1
         out = self.workdir / f"slot{self.serial}" / "compiled.obj"
         out.parent.mkdir(parents=True)
@@ -183,6 +294,27 @@ class Session:
             self.cache[sha] = unstable_state.score_object(self.unit, out).get(self.symbol)
         shutil.rmtree(out.parent, ignore_errors=True)
         return tag, sha, self.cache[sha]
+
+    def colors(self, order: list | None, tag: str, count: int) -> list[str]:
+        """The first `count` global coloring decisions of a traced replay
+        (priority, handle/tie key, register), as color-trace prints them."""
+        from homm3.core import cc_wrap
+        from homm3.vc6 import inline_force
+        from homm3.vc6.shim import build
+        self.serial += 1
+        out = self.workdir / f"trace{self.serial}" / "compiled.obj"
+        out.parent.mkdir(parents=True)
+        log = out.parent / "shim.log"
+        log.write_text("")
+        env = {"MSVC_DIR": str(build.OVERLAY_MSVC), "HOMM3_VC6_INLINE_TRACE": self.symbol,
+               "HOMM3_VC6_SHIM_LOG": cc_wrap.winepath_w(log), "HOMM3_VC6_PRIO_TRACE": "1"}
+        streams = self.streams if order is None else self.assemble(order)
+        build._traceReplay(out, self.source, self.flags, streams, env)
+        rows = inline_force.parse_colors(log.read_text(encoding="latin1"), self.symbol)
+        shutil.rmtree(out.parent, ignore_errors=True)
+        names = {1: "eax", 2: "ecx", 3: "edx", 4: "ebx", 6: "ebp", 7: "esi", 8: "edi"}
+        return [f"{r['priority']} h{r.get('handle', 0):x}/t{r.get('tie', 0):x}->"
+                f"{names.get(r['chosen'], r['chosen'])}" for r in rows[:count]]
 
     def run(self, jobs: list[tuple[list[int], str]]) -> list[tuple]:
         with ThreadPoolExecutor(max_workers=max(1, self.jobs)) as pool:
@@ -222,6 +354,10 @@ def _range(text: str | None) -> tuple[int, int]:
 
 def run(args) -> int:
     session = Session(args.target, args.jobs)
+    for spec in args.local or ():
+        session.declare("local", spec)
+    for spec in args.label or ():
+        session.declare("label", spec)
     lo, hi = _range(args.lines)
     if args.list:
         for k, t in enumerate(session.body.tuples):
@@ -230,7 +366,7 @@ def run(args) -> int:
         return 0
     jobs: list[tuple[list[int], str]] = [(list(range(len(session.ops))), "relocated, no edit")]
     if args.edit:
-        edits = [Edit.parse(text) for text in args.edit]
+        edits = [Edit.parse(text, session.symbols) for text in args.edit]
         jobs.append((apply_edits(len(session.ops), edits), " ".join(args.edit)))
     if args.family:
         jobs += family(session, args.family, lo, hi)
@@ -239,6 +375,11 @@ def run(args) -> int:
     if results[1][1] != plain[1]:
         _common.die("relocating the unedited body changed the function: the feed is not inert")
     rows = [dict(variant=tag, sha=sha, score=score) for tag, sha, score in results]
+    if args.priority:
+        from homm3.vc6 import inline_force
+        with inline_force.forcing_shim():
+            for row, (order, _) in zip(rows[1:], jobs):
+                row["colors"] = session.colors(order, row["variant"], args.priority)
     if args.json:
         print(json.dumps(dict(function=session.symbol, unit=session.unit, variants=rows), indent=2))
         return 0
@@ -248,5 +389,7 @@ def run(args) -> int:
         score = "-" if row["score"] is None else f"{row['score']:.2f}"
         mark = "  <== retail" if row["score"] == 100.0 else ""
         print(f"  {score:>7}  {row['sha']:12}  {row['variant']}{mark}")
+        if row.get("colors"):
+            print("           " + ", ".join(row["colors"]))
     print("  patched IL is diagnostic only: translate an improving edit into source")
     return 0

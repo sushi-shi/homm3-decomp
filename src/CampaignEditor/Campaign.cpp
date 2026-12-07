@@ -1243,6 +1243,12 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // delete, swap or unscope each statement of lines from the bonus test to
 // the hero loop) finds no single IL edit that gives retail: duplicated
 // idempotent statements and scope changes are folded before allocation.
+// Round 3: with new IL locals and labels, binding the building cast to a
+// pointer gives the source's 91/91 tie, a second removeBonus arm behind a
+// repeated test of that pointer folds before allocation, and the hero count
+// copied onto the building path drops pBonusOptions to 81 (96.38). The
+// duplicated setPlayer arm (98.91) needs two more coloring decisions, the
+// starting-hero branch's among them (`states --knob color`: 99.48).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
