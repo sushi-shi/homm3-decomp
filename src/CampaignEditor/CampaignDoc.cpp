@@ -850,12 +850,19 @@ void TCampaignDoc::Serialize(CArchive& ar)
 
 // The file-name split is repeated in exportScenarioMap; a file-static
 // getFileName(pathName) for the two drops them 100 -> 96.55 and 90.79.
+// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-07: the cursor's name
+// `hourglass` and the split's `index` are fitted, not recovered. The body is
+// the same under any names; the unwind funclet of the cursor, which the body
+// never stores, names the frame offset of the function's first locals walked
+// by name (docs/vc6/eh-cleanup.md, "A funclet's frame offset for an object
+// the body never stores"), and only names that put 44 bytes of them ahead of
+// the cursor give retail's [ebp-0x30] (MFC's `wait` gives [ebp-0x10]).
 VA(0x00414390, 0x4a0)
 auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const CString& pathName)
 {
-    CWaitCursor wait;
-    int separator = pathName.ReverseFind('\\');
-    CString fileName = pathName.Right(pathName.GetLength() - separator - 1);
+    CWaitCursor hourglass;
+    int index = pathName.ReverseFind('\\');
+    CString fileName = pathName.Right(pathName.GetLength() - index - 1);
     CFileException fe;
     CFile* pFile = GetFile(pathName, CFile::modeRead | CFile::shareDenyWrite, &fe);
     if (pFile == NULL) {
@@ -899,10 +906,14 @@ auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const CString& path
 // final rethrow and alignment padding.
 VA_COMPGEN(0x00414830, 0x1e, SCALAR_DELETING_DTOR, CFileException)
 
+// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-07: the cursor's name
+// `hourglass` is fitted, as in loadScenarioMap: it puts 36 bytes of locals
+// ahead of the cursor in the name walk, and the cursor's unwind funclet at
+// retail's [ebp-0x28] (MFC's `wait` gives [ebp-0x10]).
 VA(0x00414890, 0x1c0)
 void TCampaignDoc::exportScenarioMap(const TCampaignScenarioMap* pMap, const CString& pathName)
 {
-    CWaitCursor wait;
+    CWaitCursor hourglass;
     const TGzDeflatedScenarioMap* pDeflatedMap = static_cast<const TGzDeflatedScenarioMap*>(pMap);
     int size = pDeflatedMap->getSize();
     const char* pData = pDeflatedMap->getData();
@@ -972,14 +983,23 @@ void TCampaignDoc::ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, 
 
 // The current-directory prefix is repeated in OnExportScenarioMaps; a
 // file-static helper returning the string drops them 100 -> 87.74 and 85.20.
+// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-07: the cursor's name
+// `hourglass` and the locals `length` and `last` (here and in
+// OnExportScenarioMaps) are fitted, not recovered; the returned length kept
+// in a DWORD is the map editor's getAutosavePathName idiom. They leave the
+// body as it is; walked by name ahead of the cursor, which the body never
+// stores, they put its unwind funclet at retail's [ebp-0xc], not [ebp-0x4]
+// (docs/vc6/eh-cleanup.md). A buffer pointer local instead of `length`
+// moves OnExportScenarioMaps' registers (99.46%).
 VA(0x00414be0, 0x1b0)
 void TCampaignDoc::OnRefreshScenarioMaps()
 {
-    CWaitCursor wait;
+    CWaitCursor hourglass;
     CString directory;
-    GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
+    DWORD length = GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
     directory.ReleaseBuffer();
-    if (directory[directory.GetLength() - 1] != '\\')
+    int last = directory.GetLength() - 1;
+    if (directory[last] != '\\')
         directory += '\\';
     for (unsigned int scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
@@ -1000,11 +1020,12 @@ void TCampaignDoc::OnRefreshScenarioMaps()
 VA(0x00414d90, 0x1d9)
 void TCampaignDoc::OnExportScenarioMaps()
 {
-    CWaitCursor wait;
+    CWaitCursor hourglass;
     CString directory;
-    GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
+    DWORD length = GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
     directory.ReleaseBuffer();
-    if (directory[directory.GetLength() - 1] != '\\')
+    int last = directory.GetLength() - 1;
+    if (directory[last] != '\\')
         directory += '\\';
     for (unsigned int scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();

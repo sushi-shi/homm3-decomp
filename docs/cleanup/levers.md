@@ -514,3 +514,25 @@ indices, as retail has it. The state is a one-point priority tie
 about 3,000 compiled variants (setMap's notes list them). Cleanup target:
 a source form of the bonus branch that gives the options pointer the same
 weight without the redundant assignment.
+
+## Fitted local names for CampaignDoc's wait-cursor funclets (lane OD, 2026-12-07)
+
+h3ccmped `TCampaignDoc::loadScenarioMap`, `exportScenarioMap`,
+`OnRefreshScenarioMaps` and `OnExportScenarioMaps` (CampaignDoc.cpp; each
+100% before and after). The `CWaitCursor`'s inline constructor and
+destructor never store it, so only its unwind funclet names a frame offset,
+and VC6 takes that offset from a walk of the scope's local names
+([eh-cleanup](../vc6/eh-cleanup.md), "A funclet's frame offset for an object
+the body never stores"). MFC's `wait` and the tree's other names give
+[ebp-0x10], [ebp-0x10], [ebp-0x4] and [ebp-0x4]; retail has 0x30, 0x28,
+0xc and 0xc in every campaign editor build from AB 2.0 to the 2003 Buka
+recompile, so the source fixes it. IL handle shifts k = 0..63 (uniform and
+at five positions), the phase flag and C1XX heap pads 0..10240 leave the
+offsets unchanged. The fit: the cursor is `hourglass` in all four, the split
+position of loadScenarioMap is `index`, and the two directory scans keep
+GetCurrentDirectory's result in `DWORD length` (the map editor's
+getAutosavePathName idiom) and name the last index `last`. Adding a local
+instead of renaming one in loadScenarioMap moves a nested funclet
+([ebp-0x74] -> -0x78); a buffer pointer local moves OnExportScenarioMaps'
+registers (99.46%). No native record names these locals. Cleanup target:
+the original names, from any build with symbols or local debug data.
