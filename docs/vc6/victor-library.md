@@ -944,3 +944,174 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   unpacker without a retail body, 0x40f8d8 = `victorUnpackFourPlanes`,
   0x40f944) inside its PCX object, between `pcxinfo` and `savepcx`; retail
   orders the three it keeps the other way round.
+
+## Primary Victor sources (lane VX, 2026-12-07)
+
+Downloaded files were parsed with our own scripts and never run. They are
+stored under `/home/sheep/src/homm3-orig/victor-research/<source>/` (outside the repository), and each is listed with
+its SHA-256 below.
+
+### Sources
+
+| source | what | version / date | SHA-256 (first 16) |
+| --- | --- | --- | --- |
+| discmaster `/file/34859/pegasus_grafik.iso/programm/source/victor.zip` | Victor for DOS **source**: 66 `.C` and 24 `.ASM` files, `MAKMSVIC.BAT`, `VICDEFS.H`/`VICFCTS.H`, `MSVIC.LIB` | 2.0, 1991 | `9f29d4bba5f750d7` |
+| GitHub `amiadKorman/RTOS_2023` `BORLANDC/LIB/MSVIC.LIB` (SZDD-compressed) and `BORLANDC/INCLUDE/VICTOR.H` | Victor for DOS static library (OMF, 109 modules, each with its source file name and an "MS C" translator record) and its header | (c) 1989-1993 | `b1f3caea243b38da`, `8c6e573d0f571e27` |
+| GitHub `wilee-tootech/LaserNotchingSys` `VIC32__.DLL` | full (not demo) VIC32.DLL, linker 2.23 | **4.11**, 1996-08-26 | `92cd982026910497` |
+| GitHub `wilee-tootech/LaserNotchingSys` `VICDEFS.H` | Win32 header whose function list equals the 4.11 DLL's exports | 4.11 era | `b481b060b2c1e608` |
+| Wayback `catenary.com/download/vic425e.zip` (1998-04-28) | eval `VIC32.DLL` (FileVersion 4.25eval, 1998-03-30), `VICDEFS.H` (1997-11-19), import libraries, README | 4.25 | `462596092f19ee4f` |
+| Wayback `catenary.com/demvic32.zip` (1998-04-28) | `DEMVIC32.DLL` 4.25 (1997-12-05) | 4.25 | `5e2dc73c68f04aff` |
+| Wayback `catenary.com/download/vic_libe.zip` (1999) and `vicheaders.zip` (2006) | `VICDEFS.H` 5.0 (1999-01) and 2004; **import libraries only**, no static archive | 5.x | `778151c5e92fb405`, `0d784bb25cff2d1a` |
+| Wayback `catenary.com/download/vic32e.zip` (2000) | `vic32.dll` 5.11e, VC6 linker with Rich header | 5.11e | `a001f2a17338e2c1` |
+| Wayback `catenary.com/docs/filelist.txt` (2002), `news/new.html` (2000) | packing list for 5.4; release notes | | `bbb5bc277e15a059`, `024917b42aaaf1d8` |
+| discmaster `PC Plus 124` `componen/victorip/kits/*.cik` | ComponentSource encrypted product kits, not decrypted | 1996-11 | `598690a8c6b3e057`, `6f086febf1307d1d` |
+
+No 32-bit Victor static library (`.lib` with objects) was found. Every
+32-bit `VIC32MS.LIB`/`VIC32BC.LIB` found is an import library. Catenary
+sold the static form as "Option S" (`news/new.html`, v5.0 era). On
+discmaster, the FileVersion strings of 159 `VIC32.DLL` copies read 4.05,
+4.08, 4.10, 4.12, 4.25, 5.00, 5.10, 5.30, 5.32 and 5.40. No build between
+4.12 and 4.25 turned up.
+
+### The library is C
+
+- The 1991 sources are `.C` files compiled with `cl` and `.ASM` files
+  assembled with `masm` (`MAKMSVIC.BAT`). Every C module of the 1993 DOS
+  library carries an "MS C" translator comment.
+- The 1993 library's uninitialized globals are communal (OMF `COMDEF`):
+  `HuffData_` and `JPEGMark_` (savejpg.c), `TIFMark_` (savetif.c), and
+  `VIinfo_` and `Vflags_` (viewimag.c). These are C tentative definitions,
+  the same pattern as retail's three COMMON Victor globals.
+- The 4.25 README says: "The demo programs and C source code modules
+  provided with Victor can be compiled with C compilers from Microsoft or
+  Borland."
+- The 5.4 packing list ships `VICCORE.C`, "Source file for core Victor
+  functions", to every customer.
+- The headers wrap the declarations in `#ifdef __cplusplus extern "C"` for
+  C++ clients only.
+- Types follow C style. `typedef struct { ... } imgdes;` and
+  `typedef struct { ... } PcxData;` are anonymous typedefs. `UCHAR` is a
+  `#define`. Error codes are `#define`s: `BAD_RANGE -1`, `BAD_OPN -4`,
+  `BAD_DIB -12`, `BAD_MEM -14`, `BAD_PCX -16`, `BAD_BPP -26`, `BAD_LOCK -40`,
+  `BAD_IBUF -42`, `BAD_PTR -52`.
+
+### Calling conventions: the DLLs were built `/Gz`, retail's library `/Gd`
+
+The original header (4.11 and 4.25 `VICDEFS.H`) declares the public API
+and these internal helpers `_export WINAPI`: `checkrange_`, `checkrange1_`,
+`CreateDefaultPalette_`, `Align1bppBits_`, `Store1bppBits_`, `allocDIB`
+and `updatebitmapcolortable`. It declares the "Local routines" with no
+calling-convention keyword: `calc_DIBcolors_`, `drawRepBits_`,
+`matrixall_`, `modifyImage_`, `ConvertPalToRGB_`, `set_rows_cols_`,
+`table_mod_`, `twoimagefcts_` and `SelectPalette_`. The variadic
+`processPaletteColorImage` alone is declared `_cdecl`, which a build only
+needs if its default convention is stdcall.
+
+- In the 4.11 and 4.25 DLLs, the allocation worker returns with `ret 0x14`
+  and the PCX kernels with `ret 0xc`/`ret 0x10`. Unmarked functions are
+  therefore stdcall there (`/Gz`).
+- In retail, the worker, `set_rows_cols_` (our `victorMinimumDimensions`)
+  and the kernels are cdecl, while every `WINAPI` helper is stdcall.
+  Retail's library was built `/Gd`.
+- The DOS library declared the same helpers `_pascal`. The Win32 header
+  turned the exported ones into `WINAPI`.
+
+Consequence: helpers copied from repfiles98's `/Gz` bytes as `__stdcall`
+are probably `__cdecl` in retail's library. This applies to the Local
+routines and to file-static helpers:
+
+- `victorBitmapColors` = `calc_DIBcolors_`
+- `victorCombineImages` = `twoimagefcts_`, together with its row callback
+- `victorExpandPalette` = `ConvertPalToRGB_(UCHAR *buff, unsigned pels2conv, RGBQUAD *palette)`
+- `victorBuildOptimizedPalette` = `SelectPalette_(imgdes *srcimg, imgdes *desimg, int palcolors)`
+- the colour-reduction, scale-map and print row helpers
+
+These functions have no retail bodies, so the change moves no compared
+bytes.
+
+### Original names (header-proven)
+
+| ours | original |
+| --- | --- |
+| `victorValidateImage` | `checkrange_` |
+| `victorValidateBitmap` | `checkrange1_` |
+| `victorInitializeGrayscalePalette` | `CreateDefaultPalette_` |
+| `victorInsertBits` | `Store1bppBits_(UCHAR *des, UCHAR *sbuff, int stx, int bits2mov)` |
+| `victorExtractBits` | `Align1bppBits_(UCHAR *dbuff, UCHAR *src, int stx, int bits2mov)` |
+| `victorUploadPalette` | `updatebitmapcolortable` |
+| `victorMinimumDimensions` | `set_rows_cols_(imgdes *srcimg, imgdes *desimg, unsigned *rows, unsigned *cols)` |
+| `victorBitmapColors` | `calc_DIBcolors_(BITMAPINFOHEADER *bmHdr)` |
+| `victorCombineImages` | `twoimagefcts_(srcimg, oprimg, desimg, void (*twofct)(UCHAR*,UCHAR*,UCHAR*,int), BOOL allowOneBitFctn)` |
+| `victorFilterPaletteImage` | `processPaletteColorImage` |
+| `victorReadPcxPalette` | `loadpcxpalette(const char *fname, RGBQUAD *paltab)` |
+| `VictorLock` | `VIC_CRITICAL_SECTION { CRITICAL_SECTION cs; BOOL initialized; }` |
+
+Modules enter a `VIC_CRITICAL_SECTION` through the `ENTER_CRITICAL_SECTION`
+and `LEAVE_CRITICAL_SECTION` macros, which initialize the section lazily.
+The struct is in both the 4.11 and 4.25 headers.
+
+The 1991 `COVER.C` explains why `cover` has a lock: its row callback reads
+the module static `static int Threshold`.
+
+Naming conventions:
+- Internal names end in `_`, for example `Hbuff_` and `twoimagefcts_`.
+- File statics are capitalized, for example `Threshold`.
+
+### Members: original source modules
+
+The 1993 DOS library names each module after its source file. The
+4.11/4.25 DLLs link their objects in alphabetical source order: add, and,
+blur, ..., colproc, conv1to8, copy, cover, ctogray, ..., flip, ..., onebit,
+..., prtimage, ..., resize, rgbtopal, ..., savejpg, savepcx, savetga,
+savetif, ..., usertab, viccore, ..., wtavg, xor, zerobuff. The functions
+fall in the same groups as in DOS:
+
+| our unit | original module | evidence |
+| --- | --- | --- |
+| `victor` | `viccore.c` | DOS 1993: freeimage, the alloc family, CHECKRANGE_, CHECKRANGE1_, CREATEDEFAULTPALETTE_, SET_ROWS_COLS_, zeroimgdes, copyimgdes, imageareatorect, recttoimagearea, setimagearea, Victorversion. The 4.11 DLL keeps the same group in one run; the 5.4 package ships `VICCORE.C`. |
+| `victor_flip` | `flip.c` | DOS module `flip.c` |
+| `victor_bits` | `onebit.c` | DOS: `STORE1BPPBITS_`, `ALIGN1BPPBITS_` |
+| `victor_loadpcx`, `victor_pcxinfo`, `victor_pcx_kernels`, savepcx | `savepcx.c`, one object | DOS: `pcxinfo savepcx loadpcx loadpcxpalette`, with the kernels in `writepcx.asm` (`unpackpcx_ conv4to8_ packpcx_`). In both 4.11 and 4.25 the four PCX entry points are one contiguous object, and the kernels sit between `pcxinfo` and `savepcx`: RGB planes, a nibble helper, four planes, RLE. The 4.11 addresses are 0x40f568..0x40f698. |
+| `victor_wtaverage`, `victor_cover` | `wtavg.c`, `cover.c` | DOS |
+| `victor_colormatch` | `colproc.c` (DOS: matchcolorimage, hsv2rgb, rgb2hsv) | the DLL keeps matchcolorimage then hsv2rgb/rgb2hsv |
+| `victor_print`, `victor_jpeg`, `victor_tiff`, `victor_tga`, `victor_bmp` | `prtimage.c` (DOS also has `prtcore.c`), `savejpg.c`, `savetif.c`, `savetga.c`, `savebmp.c` (GIF: `savegif.c`) | DOS |
+| `victor_copyimage`, `victor_resize`, `victor_convert` | `copy.c`, `resize.c`, `rgbtopal.c` | DOS: copy.c = copyimage, copyimagebits, copyimagepalette |
+| `victor_mediancut` | probably `colredn.c` (DOS: AssignPalette_, SelectVgapals_, ...) | weak |
+| `victor_colorreduce`, `victor_palconv`, `victor_palette` | unknown | names fall alphabetically between col8to4 and colproc, between usertab and viccore, and between viccore and wtavg |
+
+The kernels are inline `__asm` in C functions, not MASM procedures. The
+4.25 RLE decoder keeps retail's pattern: a frame with one local and
+`mov [ebp-4],esi / mov eax,[ebp-4]`, which is
+`int n; __asm{...; mov n,esi} return n;`. The 4.11 and 4.25 kernels have
+the same instruction bodies as retail, except for the save sets and their
+stdcall `ret`.
+
+The single-object PCX member is what the "Library members" section needs
+for retail's code order (kernels ahead of the lock cleanups). Retail's
+order inside it differs from the DLLs' source order:
+
+- retail: loadpcx, pcxinfo, loadpcxpalette, then RLE, four-plane, RGB
+- DLLs: loadpcx, loadpcxpalette, pcxinfo, then RGB, nibble, four-plane, RLE
+
+The kernels come out exactly reversed. This is consistent with static
+kernel functions being emitted after their user.
+
+Points to test:
+- merging the three PCX units drops two members from the Rich 0/0 count;
+- the kernels' `/Og-` need could be a per-function
+  `#pragma optimize("g", off)` in `savepcx.c`. This is a hypothesis with no
+  evidence for it.
+
+### Version
+
+Both 4.25 builds (demo 1997-12-05, eval 1998-03-30) read files with
+CreateFileA/ReadFile/SetFilePointer and import no OpenFile or `_lread`.
+Their `pcxinfo` and `loadpcxpalette` call CreateFileA. Retail's
+OpenFile/`_lread` library therefore predates 4.25: it is 4.12 (1997-02) or
+a 4.13-4.2x build from 1997. None of those builds was found.
+
+The full 4.11 DLL (1996-08) already imports IsBadHugeReadPtr, `_lwrite` and
+GetTempPathA. The demo 4.11 build lacked IsBadHugeReadPtr.
+
+The 4.11-era `VICDEFS.H` matches the 4.11 exports exactly, so it is the
+closest header to retail's.
