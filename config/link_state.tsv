@@ -1,6 +1,8 @@
-# The last full build's `homm3 verify link-diff` counts for this image, which
-# the README's linked-executable line renders. Rewritten by every full
-# build of the image (and committed by `homm3 land`); not a gate.
+# The last full build's `homm3 verify link-diff` counts for this image. The
+# `file:` rows (the linked file against retail per PE segment, same-offset
+# bytes and sizes, `file:measured` the candidate's date) are what the
+# README's linked-executable line renders; `homm3 verify exe-diff
+# --write-state [--candidate PATH]` rewrites them alone. Not a gate.
 region	count
 headers	0
 rich	6
@@ -22,3 +24,40 @@ initializers	1
 retail-code	2328058
 retail-data	358684
 retail-rsrc	33784
+file:measured	20261206
+file:headers:same	3814
+file:headers:bytes	4096
+file:headers:size	4096
+file:headers:candidate	4096
+file:.text:same	79841
+file:.text:bytes	2330624
+file:.text:size	2330624
+file:.text:candidate	2330624
+file:.text:vsize	2328058
+file:.text:candidate-vsize	2327594
+file:.rdata:same	64087
+file:.rdata:bytes	139221
+file:.rdata:size	147456
+file:.rdata:candidate	147456
+file:.rdata:vsize	145692
+file:.rdata:candidate-vsize	145596
+file:.data:same	89110
+file:.data:bytes	212992
+file:.data:size	212992
+file:.data:candidate	212992
+file:.data:vsize	323168
+file:.data:candidate-vsize	323072
+file:.rsrc:same	36864
+file:.rsrc:bytes	36864
+file:.rsrc:size	36864
+file:.rsrc:candidate	36864
+file:.rsrc:vsize	33784
+file:.rsrc:candidate-vsize	33784
+file:.idata:same	1719
+file:.idata:bytes	8235
+file:.idata:size	8235
+file:.idata:candidate	8235
+file:file:same	275435
+file:file:bytes	2732032
+file:file:size	2732032
+file:file:candidate	2732032
