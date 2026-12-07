@@ -576,47 +576,81 @@ static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
 OD_ADDRESS(0x00736dc0, 0x169)
 static void victorJpegExpandBlocks(void)
 {
-    int last = 0xff;
-    int width = g_victorJpegFrame.m_mcuWidth;
-    unsigned int expandX;
-    unsigned int expandY;
-    int full;
-    unsigned int block;
-    for (block = 0; block < g_victorJpegFrame.m_blocks; ++block) {
-        unsigned char* source = g_victorJpegFrame.m_blockPixels[block];
-        unsigned char* destination = g_victorJpegFrame.m_blockTargets[block];
-        int index = g_victorJpegFrame.m_blockComponents[block];
-        int rows;
-        if (last != index) {
-            VictorJpegComponent* component = &g_victorJpegComponents[index - 1];
-            expandX = g_victorJpegFrame.m_maxHorizontal / component->m_horizontal;
-            expandY = g_victorJpegFrame.m_maxVertical / component->m_vertical;
-            full = component->m_horizontal == g_victorJpegFrame.m_maxHorizontal
-                && component->m_vertical == g_victorJpegFrame.m_maxVertical;
-            last = index;
+    int width;
+    int copy;
+    int row;
+    unsigned int blk;
+    int last;
+    int expandY;
+    unsigned char* source;
+    int expandX;
+    unsigned char* dst;
+    VictorJpegComponent* compptr;
+    int ci;
+    last = 0xff;
+    width = g_victorJpegFrame.m_mcuWidth;
+    for (blk = 0; blk < g_victorJpegFrame.m_blocks; blk++) {
+        source = g_victorJpegFrame.m_blockPixels[blk];
+        dst = g_victorJpegFrame.m_blockTargets[blk];
+        ci = g_victorJpegFrame.m_blockComponents[blk];
+        if (last != ci) {
+            compptr = &g_victorJpegComponents[ci - 1];
+            expandX = g_victorJpegFrame.m_maxHorizontal / compptr->m_horizontal;
+            expandY = g_victorJpegFrame.m_maxVertical / compptr->m_vertical;
+            copy = compptr->m_horizontal == g_victorJpegFrame.m_maxHorizontal
+                && compptr->m_vertical == g_victorJpegFrame.m_maxVertical;
+            last = ci;
         }
-        rows = 8;
-        if (full) {
-            while (--rows >= 0) {
-                memcpy(destination, source, 8);
-                source += 8;
-                destination += width;
-            }
-        } else {
-            while (--rows >= 0) {
-                int column;
-                unsigned int copy;
-                for (column = 8; --column >= 0;) {
-                    memset(destination, *source++, expandX);
-                    destination += expandX;
-                }
-                for (copy = expandY; --copy;) {
-                    int i;
-                    for (i = 0; i < width; ++i)
-                        destination[i] = destination[i - width];
-                    destination += width;
-                }
-            }
+        __asm {
+            push edi
+            push esi
+            cld
+            mov esi, source
+            mov edi, dst
+            mov row, 8
+            cmp copy, 0
+            je expand
+            mov eax, width
+            sub eax, 8
+        nextCopy:
+            dec row
+            jl done
+            mov ecx, 2
+            rep movsd
+            add edi, eax
+            jmp nextCopy
+        expand:
+            mov edx, expandX
+        nextRow:
+            dec row
+            jl done
+            mov ebx, 8
+        nextPixel:
+            dec ebx
+            jl repeatRows
+            mov ecx, edx
+            lodsb
+            rep stosb
+            jmp nextPixel
+        repeatRows:
+            push esi
+            mov ebx, expandY
+        nextRepeat:
+            dec ebx
+            je rowDone
+            mov ecx, width
+            mov esi, edi
+            sub esi, ecx
+            rep movsb
+            jmp nextRepeat
+        rowDone:
+            pop esi
+            jmp nextRow
+        }
+    done:
+        __asm {
+            pop esi
+            pop edi
         }
     }
 }
