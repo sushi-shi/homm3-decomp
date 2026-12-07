@@ -19,6 +19,7 @@ static void calc_freq(unsigned char* source, unsigned char* runs, int count);
 // 32773) in chunks of up to 127, from their runs: single bytes and pairs
 // between them collect into literal packets, longer runs become repeat
 // packets. Returns the coded length.
+OD_ADDRESS(0x00741e00, 0x1eb)
 int __cdecl packbits_(unsigned char* destination, unsigned char* source, int count)
 {
     unsigned char runs[128];
@@ -98,6 +99,7 @@ static void calc_freq(unsigned char* source, unsigned char* runs, int count)
 
 // repfiles98 0x406478: unpacks PackBits packets into `count` bytes;
 // returns the coded bytes read.
+OD_ADDRESS(0x00741ff0, 0xa3)
 int __cdecl unpackbits_(unsigned char* destination, unsigned char* source, int count)
 {
     unsigned char* start = source;

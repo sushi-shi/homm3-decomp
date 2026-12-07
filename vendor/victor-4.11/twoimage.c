@@ -17,12 +17,29 @@
 
 typedef int (__stdcall* VictorValidator)(imgdes* image);
 
+// repfiles98 0x415258: a 24-bit copy of a palette image (rgb), a view of
+// it over the image's area (area) and a view of the image over its whole
+// bitmap (view).
 static int victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
-                                   imgdes* area);
+                                   imgdes* area)
+{
+    int status = allocDIB(rgb, image->bmh->biWidth, image->bmh->biHeight, 24);
+    if (!status) {
+        copyimgdes(rgb, area);
+        setimagearea(area, image->stx, image->sty, image->endx, image->endy);
+        copyimgdes(image, view);
+        setimagearea(view, 0, 0, image->bmh->biWidth - 1, image->bmh->biHeight - 1);
+        status = convertpaltorgb(view, rgb);
+        if (status)
+            freeimage(rgb);
+    }
+    return status;
+}
 
 // repfiles98 0x414e80: runs the operation over the rows the three areas
 // share. Palette images (not grey) are combined in RGB through a 24-bit
 // copy of the destination, reduced back to 256 colours at the end.
+OD_ADDRESS(0x00741270, 0x44a)
 int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
                         VictorRowOperation twofct, int allowOneBitFctn)
 {
@@ -56,21 +73,23 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
     if (status)
         return status;
     bits = srcimg->bmh->biBitCount;
-    if (desimg->bmh->biBitCount != bits || oprimg->bmh->biBitCount != bits)
+    if (bits != desimg->bmh->biBitCount || bits != oprimg->bmh->biBitCount)
         return -26;
     set_rows_cols_(srcimg, oprimg, &height, &width);
     set_rows_cols_(srcimg, desimg, &otherHeight, &otherWidth);
-    if (otherHeight < height)
+    if (height > otherHeight)
         height = otherHeight;
     if (width > otherWidth)
         width = otherWidth;
-    palette = srcimg->bmh->biBitCount == 8 && !(srcimg->imgtype & 1) ? 1 : 0;
-    bytesPerPixel = srcimg->bmh->biBitCount >> 3;
-    copy = width;
-    if (bytesPerPixel)
-        copy *= bytesPerPixel;
+    if (srcimg->bmh->biBitCount == 8 && !(srcimg->imgtype & 1))
+        palette = 1;
     else
-        copy = (copy + 7) >> 3;
+        palette = 0;
+    bytesPerPixel = srcimg->bmh->biBitCount >> 3;
+    if (!bytesPerPixel)
+        copy = (width + 7) >> 3;
+    else
+        copy = bytesPerPixel * width;
     length = copy;
     if (palette == 1)
         length = copy * 3;
@@ -79,11 +98,10 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
         return -14;
     otherRow = row + length;
     if (palette == 1) {
+        // Retail bug: a failed conversion returns without freeing the rows.
         status = victorPaletteImageAsRgb(desimg, &view, &rgb, &area);
-        if (status) {
-            free(row);
+        if (status)
             return status;
-        }
     }
     firstPixels = srcimg->ibuff + ((srcimg->bmh->biBitCount * srcimg->stx) >> 3)
         + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
@@ -118,24 +136,5 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
         freeimage(&rgb);
     }
     free(row);
-    return status;
-}
-
-// repfiles98 0x415258: a 24-bit copy of a palette image (rgb), a view of
-// it over the image's area (area) and a view of the image over its whole
-// bitmap (view).
-static int victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
-                                   imgdes* area)
-{
-    int status = allocDIB(rgb, image->bmh->biWidth, image->bmh->biHeight, 24);
-    if (!status) {
-        copyimgdes(rgb, area);
-        setimagearea(area, image->stx, image->sty, image->endx, image->endy);
-        copyimgdes(image, view);
-        setimagearea(view, 0, 0, image->bmh->biWidth - 1, image->bmh->biHeight - 1);
-        status = convertpaltorgb(view, rgb);
-        if (status)
-            freeimage(rgb);
-    }
     return status;
 }

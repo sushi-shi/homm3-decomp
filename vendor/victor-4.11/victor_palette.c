@@ -114,6 +114,7 @@ int _export WINAPI defaultpalette(imgdes* srcimg)
 // repfiles98 0x4160b4: the first ten system colours, the 6x6x6 cube (red
 // slowest, from 255 down), twenty greys from 16 up and the last ten system
 // colours.
+OD_ADDRESS(0x00742120, 0xe1)
 int _export WINAPI rainbowpalette(imgdes* srcimg)
 {
     PALETTEENTRY system[victorSystemColors];

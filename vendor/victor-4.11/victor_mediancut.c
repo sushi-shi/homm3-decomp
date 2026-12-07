@@ -38,6 +38,7 @@ static void victorSortColors(unsigned short* colors, unsigned int count, int axi
 // repfiles98 0x403360: builds a palette of up to `colors` entries for the
 // common area of both images; a short palette is padded with its first
 // entry.
+OD_ADDRESS(0x00742210, 0x44a)
 int SelectPalette_(imgdes* srcimg, imgdes* desimg,
                                 unsigned int palcolors)
 {
