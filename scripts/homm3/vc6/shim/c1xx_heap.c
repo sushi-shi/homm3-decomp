@@ -26,6 +26,13 @@
  * delta just before that draw, so every later number (and every later guard
  * name) is shifted as N more counter takers at that point would shift it.
  * The two are diagnostic knobs of the state oracle (docs/vc6/state-oracle.md).
+ *
+ * With HOMM3_C1XX_DUMP=PATH (a Windows path) the VirtualFree import (RVA
+ * 0xbd238) becomes a no-op, so heap 0 survives the pass, and after the
+ * pass the shim writes PATH: four words {image base, image size, heap 0
+ * base, committed bytes}, the DLL's image, then heap 0. homm3 vc6
+ * rtti-keys reads the class symbols out of it (emission-order.md, RTTI
+ * groups). The pad applies as well when both are set.
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -38,6 +45,38 @@ static invoke_t g_invoke;
 static abort_t g_abort;
 static unsigned long g_desc0;
 static unsigned long g_pad;
+static unsigned long g_base0;
+static int g_dump;
+
+static BOOL WINAPI keepFree(LPVOID address, SIZE_T size, DWORD type)
+{
+    (void)address; (void)size; (void)type;
+    return TRUE;
+}
+
+static void dumpHeap(void)
+{
+    char path[MAX_PATH];
+    MEMORY_BASIC_INFORMATION mi;
+    unsigned long header[4];
+    unsigned char *p;
+    DWORD n, written;
+    HANDLE h;
+    n = GetEnvironmentVariableA("HOMM3_C1XX_DUMP", path, sizeof path);
+    if (!n || n >= sizeof path || !g_base0) return;
+    h = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
+    if (h == INVALID_HANDLE_VALUE) return;
+    p = (unsigned char *)g_base0;
+    while (VirtualQuery(p, &mi, sizeof mi) && mi.State == MEM_COMMIT) p += mi.RegionSize;
+    header[0] = (unsigned long)g_real;
+    header[1] = 0xe9000;
+    header[2] = g_base0;
+    header[3] = (unsigned long)(p - (unsigned char *)g_base0);
+    WriteFile(h, header, sizeof header, &written, 0);
+    WriteFile(h, g_real, header[1], &written, 0);
+    if (header[3]) WriteFile(h, (void *)g_base0, header[3], &written, 0);
+    CloseHandle(h);
+}
 
 static void __declspec(naked) resetHook(void)
 {
@@ -50,6 +89,8 @@ static void __declspec(naked) resetHook(void)
         mov dword ptr [ecx + 18h], edx
         cmp ecx, dword ptr [g_desc0]
         jne done
+        mov edx, dword ptr [ecx + 8]
+        mov dword ptr [g_base0], edx
         mov eax, dword ptr [g_pad]
         add dword ptr [ecx], eax
     done:
@@ -67,11 +108,19 @@ static int installPad(void)
     unsigned long value = 0, i;
     unsigned char *code;
     DWORD old;
-    if (!n || n >= sizeof text) return 1;
+    g_dump = GetEnvironmentVariableA("HOMM3_C1XX_DUMP", 0, 0) != 0;
+    if (n >= sizeof text) n = 0;
+    if (!n && !g_dump) return 1;
     for (i = 0; i < n; ++i)
         if (text[i] >= '0' && text[i] <= '9') value = value * 10 + (unsigned long)(text[i] - '0');
     value = (value + 3) & ~3ul;
-    if (!value) return 1;
+    if (!value && !g_dump) return 1;
+    if (g_dump) {
+        void **slot = (void **)((char *)g_real + 0xbd238);
+        if (!VirtualProtect(slot, 4, PAGE_READWRITE, &old)) return 0;
+        *slot = (void *)keepFree;
+        VirtualProtect(slot, 4, old, &old);
+    }
     code = (unsigned char *)g_real + 0x4efc6;
     for (i = 0; i < sizeof expected; ++i) if (code[i] != expected[i]) return 0;
     g_desc0 = (unsigned long)g_real + 0xe77f0;
@@ -197,8 +246,11 @@ static int resolveReal(void)
 
 int __stdcall InvokeCompilerPass(int argc, char **argv, int fLastTU)
 {
+    int result;
     if (!resolveReal()) return 2;
-    return g_invoke(argc, argv, fLastTU);
+    result = g_invoke(argc, argv, fLastTU);
+    if (g_dump) dumpHeap();
+    return result;
 }
 
 int __stdcall AbortCompilerPass(int code)

@@ -72,7 +72,17 @@ Shim hooks added for the oracle:
   creator under the same pad. The overlay is `build/vc6/toolchain-c1xx`
   (built by `shim/build.py:build_c1xx_overlay`); compiles go through the
   build's wrapper with retail's spellings. Retail's order is the unit's
-  largest run in `config/retail/<image>/placements.tsv`.
+  largest run in `config/retail/<image>/placements.tsv`. A pad moves every
+  record by the same amount, so it says whether an object's RTTI or batch
+  order is reachable at all, not which source change between two classes
+  reaches it.
+* **C1XX heap dump** (`HOMM3_C1XX_DUMP=PATH`, same shim): `VirtualFree`
+  becomes a no-op and heap 0 is written to PATH after the pass.
+  `homm3 vc6 rtti-keys UNIT` compiles the unit (and its `/Yc` creator)
+  that way and prints each flush of RTTI groups with every class's symbol
+  record, its key `(record >> 2) & 0xFFF`, retail's address of the group
+  and whether neighbouring records are near or far
+  ([emission order](emission-order.md#rtti-groups-the-key-is-the-class-symbol-2026-12-08-lane-ot)).
 
 ### The guard counter (`$S<n>`), C1XX-side
 

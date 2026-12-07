@@ -285,6 +285,10 @@ def _build_parser() -> argparse.ArgumentParser:
                      help="reuse scored compile-m.json files and append to scan.jsonl")
     psc.add_argument("--offset-units", help="JSON object whose keys are the units a handle "
                      "census found offset-sensitive; other units skip the offset axis")
+    prk = ss.add_parser("rtti-keys", help="the class symbols a unit's RTTI groups are "
+                        "ordered by: compile through the heap-dump shim and print each "
+                        "flush's classes with key, retail address and near/far distance")
+    prk.add_argument("unit")
     pso = ss.add_parser("states", help="compiler state oracle: score one function under "
                         "patched C1XX/C2 states (handles, phase, inline budget, scratch "
                         "rotation, coloring, C1XX heap) and name the states that give retail")
@@ -466,6 +470,7 @@ _TOOLS = {
     "state-scan": ("unstable_state", "run_scan"),
     "impact": ("state_impact", "run"),
     "states": ("states", "run"),
+    "rtti-keys": ("rtti_keys", "run"),
     "il-mutate": ("il_mutate", "run"),
     "variants": ("context_variants", "run"),
     "variants-all": ("context_variants", "run_all"),
