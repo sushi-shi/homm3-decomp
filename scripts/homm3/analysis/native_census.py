@@ -23,6 +23,8 @@ Native inventories:
   HD Android libhomm3.so dynsym (homm3.analysis.hd_android): the game's
   functions, globals and polymorphic classes as the 2015 port kept them;
   its port and runtime symbols count as platform.
+  HD Windows RTTI (homm3.analysis.hd_windows): the class names of the VS2012
+  game and map-editor builds; MFC, STL and DotEmu types count as platform.
 
 Usage
 -----
@@ -469,6 +471,24 @@ def hd_inventory(root: Path = ROOT) -> list[Native]:
     return items
 
 
+def hdwin_inventory(root: Path = ROOT) -> list[Native]:
+    """The Windows HD Edition builds' RTTI classes (homm3.analysis.hd_windows):
+    source `hdwin`, `module` the image (game, editor) or `library`."""
+    from homm3.analysis import hd_windows
+    if hd_windows.locate(root) is None:
+        return []
+    items: list[Native] = []
+    for image in ("game", "editor"):
+        for row in hd_windows.rows(image, root):
+            name = row["name"].replace("`anonymous namespace'", ANONYMOUS)
+            if "<" in name:
+                continue
+            items.append(Native("hdwin", "class", "::".join(scopes(name)), last_component(name),
+                                detail=f"{row['key']} {image} RTTI",
+                                module=image if row["origin"] == "source" else "library"))
+    return items
+
+
 # --------------------------------------------------------------------------
 # Classification
 
@@ -494,8 +514,8 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
     if item.dc_offset is not None and item.dc_offset in claims:
         item.status, item.via, item.ours = "claimed", "DC_ADDRESS", claims[item.dc_offset][0]
         return
-    if item.source == "hd":
-        if item.module in ("port", "runtime"):
+    if item.source in ("hd", "hdwin"):
+        if item.module in ("port", "runtime", "library"):
             item.status, item.via = "platform", f"hd {item.module}"
             return
     elif item.module and PLATFORM_MODULES.match(item.module):
@@ -671,6 +691,7 @@ def main(argv: list[str] | None = None) -> int:
             break
     items.extend(mac_inventory())
     items.extend(hd_inventory())
+    items.extend(hdwin_inventory())
     for item in items:
         classify(item, index, claims=claims, recorded=recorded, platform=platform)
     args.out.mkdir(parents=True, exist_ok=True)

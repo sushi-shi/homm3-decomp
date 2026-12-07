@@ -112,6 +112,12 @@ Subcommands
         weak (inline) vs strong, virtual slots, type_info bases and
         globals, split into game, port and runtime origins.
 
+  hdwin <rtti|asserts|files> ...
+        The Windows HD Edition builds (homm3.analysis.hd_windows): RTTI
+        type names, class keys, nesting, anonymous namespaces, direct bases
+        and vtable sizes of the game and the VS2012 map editor; the game's
+        DOTEMU_ASSERT sites and __FILE__ names.
+
   constants [VALUE ...] [--name TEXT] [--literals [--file F]] [--json]
         Named-constant index (homm3.analysis.constants): value -> every
         enumerator, integral const, numeric #define and array length in
@@ -459,6 +465,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.dreamcast", *argv[1:])
     if argv and argv[0] == "hd":
         return run_module("homm3.analysis.hd_android", *argv[1:])
+    if argv and argv[0] == "hdwin":
+        return run_module("homm3.analysis.hd_windows", *argv[1:])
     if argv and argv[0] == "mac":
         if argv[1:2] == ["build"] and not [a for a in argv[2:] if not a.startswith("-")] \
                 and _refuse_slow("`homm3 mac build` without units"):

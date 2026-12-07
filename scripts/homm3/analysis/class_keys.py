@@ -18,6 +18,11 @@ in include/ and src/) beside each native source's verdict:
          declaration with the other key)
   loki   `class X` / `struct X` in g++ 2.95 `__PRETTY_FUNCTION__` strings of
          the Loki map editor and game (GTK port; parameter and return types)
+  hdwin  the Windows HD Edition's Visual C++ 2012 RTTI (`homm3 hdwin`): the
+         game (`HOMM3 2.0.exe`, 262 types) and the rebuilt map editor
+         (`mapEditor.exe`, 861 types). Same compiler-recorded key as retail
+         RTTI, from a later export of the source: retail wins where both
+         speak, then this, then Dreamcast, then Loki.
 
 The Mac PEF's RTTI names (`*advManager`) carry no class-key.
 
@@ -381,8 +386,9 @@ class Row:
     def verdict(self) -> tuple[str, str] | None:
         """(source, key) of the strongest unambiguous native evidence."""
         rtti = set().union(*(v for s, v in self.native.items() if s.startswith("rtti:")))
+        hdwin = set().union(*(v for s, v in self.native.items() if s.startswith("hdwin:")))
         dc = self.native.get("dc", set()) | self.native.get("dc-names", set())
-        for source, keys in (("rtti", rtti), ("dc", dc),
+        for source, keys in (("rtti", rtti), ("hdwin", hdwin), ("dc", dc),
                              ("loki", self.native.get("loki", set()))):
             if len(keys) == 1:
                 return source, next(iter(keys))
@@ -459,6 +465,15 @@ def collect_natives(root: Path, *, use_dc: bool, loki: list[Path]) -> dict[str, 
         path = root / "build/orig" / exe
         if path.is_file():
             natives[f"rtti:{image}"] = {k: {v} for k, v in rtti_keys(path.read_bytes()).items()}
+    from homm3.analysis import hd_windows
+    if hd_windows.locate(root) is not None:
+        for image in ("game", "editor"):
+            table = {}
+            for row in hd_windows.rows(image, root):
+                name = row["name"].replace("`anonymous namespace'", ANONYMOUS)
+                if "<" not in name:
+                    table[name] = {row["key"]}
+            natives[f"hdwin:{image}"] = table
     if use_dc:
         natives["dc"], natives["dc-names"] = dc_keys()
     merged: dict[str, set[str]] = defaultdict(set)
