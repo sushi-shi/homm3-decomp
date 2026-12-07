@@ -334,6 +334,27 @@ its retail `.bss` holds exactly the tree's), and no scope numbering of
 keeping `pAutoTextBuf@?5?` in its window (406..504). No natural form was
 found for (a) or (b), and (c) is outside this model.
 
+CampaignEditorText verified against retail (lane OD, 2026-12-07, with the
+C1XX counter knob): the tree's source with the eight general strings
+renamed into their windows and `HOMM3_C1XX_SSHIFT=22:-8` (eight fewer
+counter numbers before `SText::initialize`) lays out all 178 `.bss` symbols
+at retail's offsets (placed through link-diff's references; the delinked
+target object puts SScenarioPropsCrossoverPageText's array 4 bytes off,
+retail code reads it at 0x4c6fd8), 1,320 bytes. The eight numbers are
+exactly the static members the object reads through `resourcemanager.h` ->
+`csprite.h`: `Bitmap16Bit::red_mask`, `green_mask`, `blue_mask`,
+`TPalette16::red_mask`, `green_mask`, `blue_mask`, `CSpriteFrame::div2mask`,
+`div4mask`, every one a static member by Loki's h3maped symbols and retail
+storage. So retail's object read `ResourceManager::GetText` without those
+class definitions; `resourcemanager.h` forward-declares `CSprite` and needs
+none of them, but dropping its `csprite.h` include would move every reader
+(campaignmovie, campaignmusic, creaturetype and the game's), whose guards
+the present names fit without the shift. The static members the other walk
+objects read are as proven: `TAllocationFailure::_s_kMessage`, Hero.h's
+traits pointers, `TGameObject::_s_objectTypeMap`, ObjectSpecializations.h's
+and Town.h's traits and link-id members all have Loki symbols or retail
+storage; none is a reconstruction's choice that could be an enum.
+
 artifact's statics, by scope number (the running count in their
 decorated names): retail's walk needs `artifactStrings` (now scope 8, key
 386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
