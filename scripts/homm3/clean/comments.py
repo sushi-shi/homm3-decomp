@@ -237,7 +237,7 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
     # The annotation macros themselves.
     ("annotation", r"\b(?:VA|VA_AT|VA_COMPGEN|VA_COMPGEN_AT|DC_ADDRESS|MAC_ADDRESS"
                    r"|MAC_COMPGEN_ADDRESS|DATA_COMPGEN|DATA_COMPGEN_GUARD|MAC_ABSTRACTION_FROM"
-                   r"|HOMM3_RELEASE_VERIFY|INLINE_GATE|HOMM3_ENUM_CAST_REVISION_BOUNDARY|DC_LOC)\b"
+                   r"|HOMM3_RELEASE_VERIFY|INLINE_GATE|HOMM3_ENUM_CAST_REVISION_BOUNDARY|DC_LOC|OD_ADDRESS)\b"
                    r"|\bDATA\(|\bSIZE\(|@carcass", 0),
 )
 EVIDENCE: tuple[tuple[str, re.Pattern], ...] = tuple(
@@ -278,7 +278,7 @@ SEPARATOR = _rx(r"^[-=*/#~_+]{4,}$")
 
 # A comment trailing a line that holds only an annotation macro.
 ANNOTATION_LINE = _rx(r"^(?:VA|VA_AT|VA_COMPGEN|VA_COMPGEN_AT|DC_ADDRESS|MAC_ADDRESS"
-                      r"|MAC_COMPGEN_ADDRESS|DATA_COMPGEN_GUARD|SIZE|DC_LOC)\s*\(.*\)\s*;?\s*$")
+                      r"|MAC_COMPGEN_ADDRESS|DATA_COMPGEN_GUARD|SIZE|DC_LOC|OD_ADDRESS)\s*\(.*\)\s*;?\s*$")
 
 # Layout tags: a struct member's offset, a virtual function's slot.
 OFFSET_TAG = _rx(r"^(?:\+\s?0x[0-9a-fA-F]+|\+\d+|slots? \d+(?:\s*(?:and|,|/)\s*\d+)*)"

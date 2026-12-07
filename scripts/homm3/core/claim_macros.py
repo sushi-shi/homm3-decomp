@@ -8,6 +8,7 @@ one macro per line, in this order (each optional):
     DC_ADDRESS(offset, size)      Dreamcast procedure (repeatable)
     DC_LOC(line, size)               Dreamcast source position and extent
     MAC_ADDRESS(offset, size)     Classic Mac body
+    OD_ADDRESS(addr, size)        the /Od SoD 3.1 game's body (homm3 odbuild claims)
 
 plus the compiler-generated forms (VA_COMPGEN, VA_COMPGEN_AT,
 MAC_COMPGEN_ADDRESS). ``DC_LOC`` is evidence, not an address: it names no
@@ -23,12 +24,13 @@ import re
 ADDRESS_MACROS = ("VA", "VA_AT", "VA_COMPGEN", "VA_COMPGEN_AT", "DC_ADDRESS",
                   "MAC_ADDRESS", "MAC_COMPGEN_ADDRESS")
 #: Claim lines that carry evidence but no address.
-EVIDENCE_MACROS = ("DC_LOC",)
+EVIDENCE_MACROS = ("DC_LOC", "OD_ADDRESS")
 #: Every macro a function's claim block may contain.
 CLAIM_MACROS = ADDRESS_MACROS + EVIDENCE_MACROS
 #: Claims after a VA that name other targets or evidence, never the Windows
 #: implementation: a ledger fingerprint starts after them.
-NON_WINDOWS_MACROS = ("DC_ADDRESS", "DC_LOC", "MAC_ADDRESS", "MAC_COMPGEN_ADDRESS")
+NON_WINDOWS_MACROS = ("DC_ADDRESS", "DC_LOC", "MAC_ADDRESS", "MAC_COMPGEN_ADDRESS",
+                      "OD_ADDRESS")
 #: Data claims, which also stand above the declaration they annotate.
 DATA_MACROS = ("DATA", "DATA_COMPGEN_GUARD")
 

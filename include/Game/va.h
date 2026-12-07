@@ -84,7 +84,14 @@
  *   MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
  *                                  compiler-generated Mac body; below the
  *                                  VA_COMPGEN it pairs with, same kind/owner
- * Address blocks use VA, DC_ADDRESS, MAC_ADDRESS, VA_AT order, then DC_LOC last,
+ *   OD_ADDRESS(addr, size)         the function's body in the unoptimized
+ *                                  SoD 3.1 game (`homm3 odbuild`), whose
+ *                                  debug link keeps the library bodies
+ *                                  Complete drops; a byte target for
+ *                                  `homm3 odbuild claims`, evidence for the
+ *                                  Windows images. Written after VA_AT
+ * Address blocks use VA, DC_ADDRESS, MAC_ADDRESS, VA_AT, OD_ADDRESS order,
+ * then DC_LOC last,
  * one macro per line.
  * Leave a blank line before the block's evidence comments (or its first
  * macro when there are no comments), keeping comments attached to the block.
@@ -132,6 +139,7 @@
 #define MAC_ADDRESS(offset, size) \
     __attribute__((annotate("mac:" #offset " size:" #size)))
 #define MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
+#define OD_ADDRESS(addr, size)
 #define DATA(addr) __attribute__((annotate("data:" #addr)))
 #define DATA_COMPGEN(addr, name, value) value
 #define DATA_COMPGEN_GUARD(addr, name, owner)
@@ -150,6 +158,7 @@
 #define DC_LOC(line, size)
 #define MAC_ADDRESS(offset, size)
 #define MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
+#define OD_ADDRESS(addr, size)
 #define DATA(addr)
 #define DATA_COMPGEN(addr, name, value) value
 #define DATA_COMPGEN_GUARD(addr, name, owner)
