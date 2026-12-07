@@ -559,6 +559,68 @@ slot of all three candidates from the verbose load order.
   whose sixteen lines Dreamcast compiles out; window.cpp has no Dreamcast
   candidate.
 
+### Where each dropped import stood (lane FX, 2026-12-07)
+
+`homm3 verify import-slots LOG` reads the load order of a `/VERBOSE` link
+and predicts the table (it reproduces all three candidates' tables slot for
+slot). With `--runs DLL:N=+K` it takes the candidate's load order with
+retail's run lengths and solves, DLL by DLL, which load positions were
+dropped imports so that the others read retail's slots: the kept positions,
+in the order the sort leaves them, must be order-isomorphic to retail's
+slots read as load ranks. For the game, with the vector above
+(`--runs KERNEL32.dll:1=+2 --runs IFC20.dll:1=+1 --runs KERNEL32.dll:2=+1`),
+every DLL has a solution, and the solutions place the dropped imports:
+
+| run | dropped | loaded after | which names |
+| --- | ---: | --- | --- |
+| KERNEL32 pass 1 | 2 | #1: one of `GlobalAlloc` .. `InitializeCriticalSection`; #2: one of `DeleteFileA` .. `FindNextFileA` (135 = 9 x 15 placements) | #1 an object from `dxplay` (behind its `GlobalAlloc`) to `mousemgr` (ahead of the first `TCSLock` user, `SetPointer`); #2 an object from `multiplayerwindow` (behind `DeleteFileA`) to the last one. Both are functions the objects emitted and `/OPT:REF` dropped: an external only optimized-away code names is not listed (probe: a call behind a constant-false inline, a dead store's branch, an empty loop and code behind `return` leave no undefined symbol) |
+| IFC20 | 1 | `??1CImmEnclosure@@UAE@XZ`, the last import of the run (one placement) | code of `ForceFeedback.cpp` compiled behind `CImmEnclosure`'s scalar deleting destructor (0x4b6c30): a member of the effect holder or the enclosure the game never calls |
+| KERNEL32 pass 2 | 13 | #1 ahead of `GetProcAddress`; #2..#8 among Victor's and LIBCPMT's (`GetVersion` .. `HeapReAlloc`); #9 `ResumeThread`; #10..#13 LIBCMT's four (5,184 placements) | #1..#8 are Victor's eight, in the candidate's order once `FreeLibrary` leads (below); #10..#13 are `FatalAppExitA`, `TlsFree`, `GetCurrentThread`, `SetConsoleCtrlHandler` where the candidate has them. **#9 is the missing one**: loaded right behind `thread.obj`'s `ResumeThread` and ahead of `wincrt0.obj`'s `GetModuleHandleA`, so a LIBCMT member that entered the search directly behind `_beginthread` and imports one KERNEL32 function nothing else names. Its symbol was first named by `soundmgr.obj` behind `_beginthread`, or by a later object (`window.obj`'s dropped file code, below, is one) |
+| USER32 pass 2 | 2 | `BeginPaint` (one placement) | as the candidate |
+| GDI32 pass 2 | 21 | at least three behind `CreateCompatibleDC`, two more behind `SelectObject` or later | Victor's; the candidate's order is among the 4,436 |
+
+- **Victor's `FreeLibrary` leads the pass-2 run.** Retail has a dropped
+  import ahead of `GetProcAddress`, `LoadLibraryA`, `GetVersion`. The
+  library initializer (`victorLibMain`, a body `/OPT:REF` drops) is the
+  only place the member names those three and `FreeLibrary`, and an object
+  lists a function's externals in reverse order of first relocation, so
+  the `FreeLibrary` call lies behind the lookups: attach handled ahead of
+  detach. With the detach test first the member listed `FreeLibrary` last
+  and **no** placement of the four missing imports reproduced retail's
+  table; with attach first the candidate's whole load order is consistent
+  with retail and exactly the 135 placements of the table remain (a search
+  over every position of the four, 1.2 million tables). `imports` 153 ->
+  151; both editors link to the same bytes as before.
+- **`winfile`'s two bodies.** `File::Rename` and `File::SetAttribute` have
+  no retail body, and Dreamcast compiles both hollow: `Rename` emits
+  nothing on lines 98..105, between its second existence check and `return
+  true`, and `SetAttribute` is the bare failure return over six lines.
+  `winfile.obj` is inside both open windows: its pass-1 names
+  (`GetFileAttributesA` .. `FindNextFileA`) are in #2's range of pass 1,
+  and a CRT function it names behind `_access` loads its member between
+  `access.obj` and `wincrt0.obj`, which is #9's place. With `Rename`
+  calling the C library's `rename` (as `Exists` calls `_access`; LIBCMT's
+  `rename.obj`, `/Gy`, no data, imports `MoveFileA`) and `SetAttribute`
+  calling `SetFileAttributesA` (as `GetAttribute` calls
+  `GetFileAttributesA`), the object lists `SetFileAttributesA` ahead of
+  `GetFileAttributesA`, LINK loads `rename.obj` behind `access.obj` and
+  discards both imports, and retail's table is then two imports away: a
+  search over both positions leaves nine placements, the IFC20 one fixed
+  and the KERNEL32 one in #1's window. The import names themselves cannot
+  be read from the image (any KERNEL32 function at those two places gives
+  the same bytes); the calls are the ones the class's other members make.
+  Rich `1/0` 266 -> 268 of 270, `Utc12_C` 8168 176 -> 177 of 178,
+  `imports` 151 -> 124, `winfile` 14/14 exact.
+- **What still separates the game's table from retail's**: one KERNEL32
+  name in an object from `dxplay` to `mousemgr` (`error`, `exec`, `game`,
+  `hiscore`, `initialize`, `inputmgr`, `kb`, `kbwin`, `lodfile`, `misc`
+  and `mousemgr`'s head are in that stretch), one IFC20 name in
+  `ForceFeedback.cpp` behind the enclosure's deleting destructor, one more
+  LIBCMT C member without data that needs no new import (anywhere), and
+  the `AIL_open_stream` / `AIL_set_stream_loop_count` transposition in
+  `soundmgr` ([external order](../vc6/external-order.md)). None of the
+  names is in the image; each needs the dropped caller's source.
+
 ### Initialized data beyond `data` (lane LX, 2026-12-06)
 
 `data` compares each contribution at its own retail address. After

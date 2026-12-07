@@ -110,7 +110,15 @@ bool File::Delete(const char* sFilename)
 
 // Dreamcast keeps both existence checks
 // with their messages and emits nothing between the second check and the
-// final `return true` (lines 98-105).
+// final `return true` (lines 98-105): the rename itself, which the console
+// build leaves out. Windows renames with the C library's rename, the way
+// Exists asks _access: retail's import slots have one dropped KERNEL32
+// import loaded directly behind thread.obj's ResumeThread and ahead of
+// wincrt0.obj's (`homm3 verify import-slots`), the place of a LIBCMT member
+// this object names behind `_access`, and rename.obj (MoveFileA, no data)
+// is one of the two LIBCMT C objects retail's Rich header counts beyond
+// the retained ones. The failure message's text is not recovered; it
+// follows GetAttribute's.
 DC_ADDRESS(0x198508, 0x3c)
 DC_LOC(88, 19)
 bool File::Rename(char* sOldName, char* sNewName)
@@ -125,16 +133,26 @@ bool File::Rename(char* sOldName, char* sNewName)
         return false;
     }
 
+    if (rename(sOldName, sNewName) != 0) {
+        UpdateError("Unable to rename file");
+        return false;
+    }
+
     return true;
 }
 
 // Dreamcast's whole body is the failure
-// return.
+// return. Windows sets the attribute word GetAttribute reads: retail's
+// import slots have a dropped KERNEL32 import among this object's pass-1
+// names (one of the two the game objects add; the other belongs to an
+// object from dxplay to mousemgr), and with it here, ahead of
+// GetAttribute's GetFileAttributesA, the object's list is in retail's
+// order.
 DC_ADDRESS(0x198544, 0x4)
 DC_LOC(114, 6)  // DC stub
 bool File::SetAttribute(char* sFilename, FileAttribute fileAttribute)
 {
-    return false;
+    return SetFileAttributesA(sFilename, fileAttribute) != 0;
 }
 
 // Dreamcast tests the attribute word

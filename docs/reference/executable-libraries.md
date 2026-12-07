@@ -101,13 +101,45 @@ the build now follows both:
   aliases. The source spells them without the underscore, and normalization
   binds an old name to its CRT function as LINK does.
 
-What the candidate's Rich header still lacks, at the current link: nine
-`Utc12_CPP` 8447 objects (game translation units the reconstruction does not
-yet have: units whose retail code interleaves, such as the victor, rmg and
-singleselection families, mark where one source file stands for several
-original ones), three `Utc12_C` 8168 objects, and the vendor import
-libraries' shapes (`Linker600` 8168 x4, the unmarked objects and the 270
-short imports).
+What the candidates' Rich headers still lack (fresh links of 2026-12-07):
+
+| image | entry | retail | candidate | what it is |
+|---|---|---:|---:|---|
+| game | `1/0` short imports | 270 | 268 | two import objects LINK loaded and `/OPT:REF` dropped: a KERNEL32 name of an object from `dxplay` to `mousemgr`, an IFC20 name of `ForceFeedback.cpp` ([link layout](link-layout.md#where-each-dropped-import-stood-lane-fx-2026-12-07)) |
+| game | `Utc12_C` 8168 | 178 | 177 | one LIBCMT C member only dropped code reached |
+| h3ccmped | `Utc12_C` 8168 | 200 | 199 | one member that leaves no byte ([editor link](editor-link.md)) |
+| h3maped | - | | | every count equal: the header is retail's, key `0xba082d7a` included |
+
+### The Rich block's length and the PE header offset
+
+LINK 6.00.8447 builds the block in one routine (`0x43fdd0` in the pinned
+`LINK.EXE`; its caller at `0x445817` adds the result to the stub's `0x80`
+bytes and stores the sum as `e_lfanew`). Read from the code:
+
+- The entries are a linked list in which each new `@comp.id` is put at the
+  head, so the header lists them in reverse order of first load (the
+  resource object, loaded first, is last).
+- The key is a checksum: the stub's length (`0x80`), plus every stub byte
+  rotated left by its offset, plus every entry's `@comp.id` rotated left by
+  its count (the low five bits of the count).
+- The block is `0x20 + 8 * (entries + (key >> 5) % 3)` bytes: zero, one or
+  two zero quadwords follow `Rich` and the key, and the number comes from
+  the key itself.
+
+So the PE header's offset is a function of the counts, not a separate
+input. All three retail images have eleven entries and end `Rich` at
+`0xf0`; the game's key `0x03e53e4c` gives `(key >> 5) % 3 = 2` and
+`e_lfanew = 0x108`, both editors' keys give 1 and `0x100`. The game
+candidate's counts differ in two entries, so its key is another one; the
+remainder is 1 today and its PE header starts at `0x100`, eight bytes
+early, which displaces every header byte behind it (the 252 differing
+header bytes of the file comparison; with the counts of the 2026-12-06
+link the remainder was 0 and the offset `0xf8`). The map editor's candidate has retail's
+counts and therefore retail's key, padding and offset; nothing else has to
+be supplied. `link-diff` compares the PE headers from each image's own
+signature (`header-layout` counts the fields that follow section sizes) and
+the entries by count (`rich`), so one missing object reads as one finding
+there and as the whole shifted header in `verify exe-diff`.
 
 ## Per-function runtime verdicts
 
@@ -282,6 +314,19 @@ and `SetupCDDrive`, bytes beyond `.text`'s end and import-table spelling.
 | shipped | the pinned exe as is | census, byte accounting and data coverage, placements, resources' gate input aside |
 | code view | the pinned exe with the `bytes` rows inside a reviewed function extent (`functions.tsv`) reverted: the six no-CD rows | the delinker (`build/exe/HEROES3.link.EXE`), hence every function score, the ledger and README's "% matched"; sema's target `.text` |
 | LINK's view | every `bytes` row and the orphan reverted; import rules compared semantically | `homm3 verify link-diff`, the resource payload gate |
+| linked view | LINK's view with the import rules reverted too: `KERNEL32.dll` as the import library spells it, zero descriptor timestamps, and every KERNEL32 and USER32 hint as the pinned `KERNEL32.LIB` and `USER32.LIB` give it (`post_link.linked_view`; all 161 hints are found) | the file comparison: `homm3 verify exe-diff` and the README's per-segment figures |
+
+The table has 20 `bytes` rows (203 file bytes: 35 header bytes, among them
+the three VirtualSize fields the appended bytes need; the 30-byte SafeDisc
+marker; 40 bytes of the three no-CD functions; 27 bytes beyond `.text`'s
+end and 71 behind the version resource) and five import rules (the
+`KeRNeL32.dll` spelling, 105 + 56 zeroed hints, 14 descriptor timestamps
+and the orphan `GetSysteminfo`). Every row names its evidence; for all of
+them LINK's byte is the byte of the Collector's Edition executable, which
+is the same link (equal TimeDateStamp, entry point and section starts) and
+never went through the protection. The editors have no table: their retail
+files are LINK's output as written (Characteristics `0x10f`, zero checksum,
+no load-configuration entry, real hints, zero timestamps).
 
 So the three no-CD functions score against the bodies LINK wrote (the
 original CD check), not the patched bytes the GOG image ships. The shipped
@@ -348,23 +393,46 @@ Open items, in the order they block a byte-identical link:
   byte-identical link needs, with the stated entry edit on top. The same
   holds for the CD edits in `EarlySetup` and `ReadPrefsFromRegistry`, both
   non-exact today; `mciSendStringA` (WINMM) is referenced only from that body.
-- **Vendor import libraries** (`homm3.build.import_libraries`). mss32,
-  binkw32 and smackw32 are the `/IMPLIB` of a stub DLL whose `__stdcall`
-  exports decorate to the retail names; IFC20's C++ exports are a `LIB
-  /DEF`; filler exports put every name at its retail hint, and each library
-  is checked against retail. LINK 6.00 RTM writes them
-  (`config/retail/import-libraries.tsv`). Retail counts only two libraries'
-  descriptor pairs as `Linker600` 8168; the producer of the other two (no
-  `@comp.id`) is unknown, so mss32 and smackw32 are provisional.
+- **Vendor import libraries** (`homm3.build.import_libraries`). The link
+  builds them from checked-in ABI manifests, `config/retail/imports/<dll>.def`
+  (as HoMM2's `imports/*.def`): the DLL name as retail spells it and, in
+  export-name order, the exports the game links, with a `; gap N` line for
+  every N exports of the vendor's table the game does not import, so a
+  name's position is its hint. binkw32's library is the `/IMPLIB` of a stub
+  DLL whose `__stdcall` exports decorate to those names, IFC20's C++
+  exports a `LIB /DEF`, both written by LINK 6.00 RTM
+  (`config/retail/import-libraries.tsv`), which also gives the link retail's
+  four `Linker600` 8168 objects (two descriptors, two null thunks); mss32
+  and smackw32 are written in the old long format, whose members carry no
+  `@comp.id`, as retail's 46 unmarked import objects were. The link reads
+  no retail image for them; with the image present the manifests are checked
+  against its import table, which is where their names and positions were
+  read (`--write-manifests`). The names of the exports in the gaps are not
+  evidenced (no vendor DLL or SDK library is pinned), so an import of
+  restored code that retail does not import needs its name and position
+  added to the manifest from the vendor's table.
 - **IAT order.** LINK sorts each DLL's thunks with its C runtime's `qsort`.
   The game link runs LINK against the VC6 SP3 MSVCRT.DLL from the pinned SP3
   media (`[toolchain.linker_runtime]`); the remaining order differences
   follow the imports and reference order the reconstruction still lacks.
-- **Rich header.** Retail counts 69 objects without `@comp.id`; the
-  VC5-compiled Victor library members are most of them
-  ([victor-library.md](../vc6/victor-library.md)). Nine `Utc12_CPP` 8447 and
-  three `Utc12_C` 8168 objects are still missing; their code is either
-  absent from retail (removed by `/OPT:REF`) or folded into other units.
+- **Rich header.** Retail counts 69 objects without `@comp.id`: 21 Victor
+  members ([victor-library.md](../vc6/victor-library.md)), cguid, dxguid
+  and the 46 long-format import objects. The candidate has all of them and
+  every C++ object; what is still missing is in the table under
+  [Library identity from the Rich header](#library-identity-from-the-rich-header).
+
+### The same link, read against HoMM2's
+
+HoMM2's native link is byte-identical to retail
+(`docs/retail-exact-link.md` there). Its techniques and this build's:
+
+| HoMM2 | here |
+|---|---|
+| project archives of untouched compiler output, in native archive order | the editors' `Libraries.lib` (with zlib's members merged), `victor.lib` and `zlib.lib` are archived from the raw `build/objdiff/base` objects by the pinned LIB; the game's own objects are loose, in retail object order, as its `.text` shows them ([link line](editor-link.md), `homm3.build.link`) |
+| import libraries from checked-in `.def` ABI manifests; a VC6-built stub DLL where LINK must write the library | `config/retail/imports/*.def`; stub DLL (binkw32), `LIB /DEF` (IFC20) and the long format (mss32, smackw32), above |
+| LINK's import slot order follows the C runtime Wine loads; `TZ=UTC0` | LINK runs as `link-native-crt.exe` against the pinned VC6 SP3 `MSVCRT.DLL` (middle-pivot `qsort`), in a UTC wineserver under libfaketime. That runtime, not Wine's builtin one, reproduces retail here: both editors' import tables equal retail's slot for slot |
+| the PDB's path, creation time and age | none of the three retail images has a debug directory (data directory 6 is empty, Characteristics `0x10f`): they were linked without `/DEBUG`, and nothing of a PDB is in them |
+| no COFF/PE correction or post-link normalizer | the candidate is LINK's output. `homm3 link --post-link` is the stated opposite direction (LINK's file to the shipped one) and writes a second file; no comparison reads it |
 
 ## Import inventory
 
