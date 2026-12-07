@@ -1289,6 +1289,9 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // (pBonusOptions 93, building index 91, hero index 89: retail's order) at
 // 99.39; without a bound map the heroes address folds into
 // `lea ecx, [eax + 0xc]` where retail adds 0xc to the reloaded player.
+// That form is the source below (MAX 96.73 -> 99.39): `vc6 states` finds
+// no single coloring, priority or rotation state that completes it, so the
+// rest is the heroes map's address, an IL value the bound reference keeps.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
@@ -1311,7 +1314,8 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                 unsigned int i = pBonusOptions->getNumBonuses();
                 while (i > 0) {
                     i--;
-                    if (dynamic_cast<TScenarioBonusBuilding*>(pBonusOptions->getBonuses()[i].get()) != NULL)
+                    TScenarioBonusBuilding* pBuildingBonus = dynamic_cast<TScenarioBonusBuilding*>(pBonusOptions->getBonuses()[i].get());
+                    if (pBuildingBonus != NULL)
                         pBonusOptions->removeBonus(i);
                 }
             }
@@ -1324,8 +1328,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                     if (hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown()) {
                         pBonusOptions->removeBonus(i);
                     } else {
-                        const map<int, string>& heroes = pPlayer->getHeroes();
-                        if (heroes.find(hero) == heroes.end())
+                        if (pPlayer->getHeroes().find(hero) == pPlayer->getHeroes().end())
                             pBonusOptions->removeBonus(i);
                     }
                 }
