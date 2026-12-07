@@ -833,6 +833,40 @@ experiments are described in the [link layout reference](link-layout.md#import-l
   `Bitmap8Bit` in either editor (no `GetBitmap8` in Dreamcast, Mac or Loki),
   so the Libraries' `bitmap8` is not it. Unidentified.
 
+### Rich 0/0, the section sizes and the padding (lane OL, 2026-12-07)
+
+- **Rich 0/0** (Victor's VC5 objects, 80 against 78 after the PCX merge):
+  the DOS library's TWOIMAGE.C and PACK.C are modules of their own, as in
+  the 4.11 DLL, and `wtavg`, `cover` and `savetif` name them, so both are
+  loaded members; `usetable` and `table_mod_` have modules of their own
+  that nothing loads ([Victor](../vc6/victor-library.md#the-two-members-the-merge-left-lane-ol-2026-12-07)).
+  `rich` 3 -> 1.
+- **section-sizes** (`.text` VirtualSize 0x10 short) and the 13 padding
+  bytes behind `_strncnt`: the fold group `_matherr` / `__init_collate` /
+  `__init_dummy` (`xor eax,eax; ret`). Retail keeps setlocal's
+  `__init_dummy` (0x453872, between `__expandlocale` and `__strcats`), the
+  candidate kept `matherr.obj`'s, so setlocal's run was three bytes short
+  and `strcat.obj`'s 16-byte alignment rounded that to 0x10. With the
+  Victor members the array gives retail's survivor: `section-sizes` 16 -> 0.
+- What `padding` (20) and the header still show are fold survivors and
+  data order, not padding of their own: `_strncnt` (retail keeps
+  `a_cmp.obj`'s copy, the candidate `a_map.obj`'s; the same 13 bytes),
+  `ArrayUnwindFilter` (the candidate keeps ehvecdtr's 0x16-byte copy
+  ahead of `??_L`, where retail's `??_L` starts the run; 6 bytes ahead of
+  `_strcspn`), the unwind funclets' `jmp` targets at 0x480555..0x48461f
+  (destructor survivors), a CatchableType pointer at 0x4950bc and a type
+  descriptor name in `.data` at 0x4b7834 (data order). The LIBCMT
+  survivors also move `AddressOfEntryPoint` by 0x10; the header's other 82
+  differing bytes are the Rich block, whose key follows the counts (the
+  one missing 10/8168 object).
+- **10/8168** (200 against 199) is still open. The three images narrow it:
+  the game is one short too and the map editor is not, which is what a
+  dropped call in a source the game and the campaign editor share and the
+  map editor does not would give. Those are `campaignmap.cpp`,
+  `campaignmovie.cpp` and `campaignmusic.cpp`; no native body of theirs
+  (Dreamcast keeps `InitializeCampaignMapTraitsTable` alone, Mac nothing
+  more) names a C-library function the candidates do not load.
+
 ### Emission order inside the objects (2026-12-07, lane FO)
 
 Each object's code sections against retail's addresses of the same names
