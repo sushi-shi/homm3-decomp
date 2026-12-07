@@ -6,6 +6,7 @@
 #include <string>
 
 #include "spelldefs.h"
+#include "spelleffect_traits.h"
 
 #include "resource.h"
 #include "resourcemanager.h"
@@ -100,7 +101,7 @@ TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects] = {
 
 DATA(0x00687f58) const TSpellTraits (&akSpellTraits)[kNumSpellsAndCreatureEffects] = g_spellTraitsImp;
 
-// One row per spell effect (spelleffect_type.h): its .def sprite, its
+// One row per spell effect (spelleffect_traits.h): its .def sprite, its
 // Immersion effect and its overlay placement word (83 rows of 12 bytes).
 // The table is spelldefs.obj's, not spells.obj's: it is the object's only
 // .rdata (game 0x641e08, between spellbookwindow's and spells' data;

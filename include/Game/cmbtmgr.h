@@ -10,6 +10,7 @@
 #include "armygrp.h"
 #include "basemgr.h"
 #include "hexcell.h"
+#include "spelleffect_traits.h"
 #include "struct.h"
 #include "town_type.h"
 #include "winmgr.h"
