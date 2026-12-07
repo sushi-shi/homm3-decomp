@@ -1139,6 +1139,16 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // test, with or without hasHero, 86.52..87.36; an in-class
 // getFirstHumanPlayer() with the setter 95.09; copy-initialized pOldMap,
 // a for-loop first-player search and a named old-map pointer identical.
+// The ESI/EDI swap and the this/temporary slot swap follow the player
+// pointer's definitions, not the hero test: testing
+// getPlayer(getPlayer()).isHumanPlayable() first and taking pPlayer once
+// after the setPlayer (96.05) gives retail's prologue, registers and slots,
+// but recomputes the pointer after the join where retail computes it in
+// each arm; an old-player reference in place of oldTownType also clears
+// the swap (95.17) but reads the old town type late. An int copy of the
+// bonus player, setting the player after the re-read (96.39) and an
+// explicit TRefCountingAutoPtr temporary for the assignment (93.82) do not,
+// nor does an if/else defining pPlayer in both arms (93.44).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
