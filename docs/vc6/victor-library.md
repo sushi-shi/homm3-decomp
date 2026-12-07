@@ -1552,8 +1552,10 @@ Per member (keys are `odbuild claims --keys`):
   encoder and the header reader and writer. 15/37 exact, 18/37 keys.
 
 Claims 185, 120 exact, 154 with retail's key (from 90/73/81). Full
-build: MAX 1610/1610, `code-order` 60 (65), `padding` 7, `section-sizes`
-16 (the fold survivors still churn while the remaining keys converge).
+builds: MAX 1610/1610 throughout; after the TIFF work `code-order` 60
+(65), `padding` 7, `section-sizes` 16, after the JPEG reorder
+`section-sizes` 0, `code-order` 69, `padding` 17 (the fold survivors
+still churn while the remaining keys converge).
 
 ### What the 4.11 DLL says about helpers
 
