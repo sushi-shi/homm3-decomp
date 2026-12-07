@@ -1180,7 +1180,11 @@ def pair_ours(od: Image, folder: Path) -> OursPairing:
                 leftover += os_
                 continue
             ctok = [_tokens(f.masked) for _n, f in cs]
-            score = [[similarity(ct, otok(va)) for va in os_] for ct in ctok]
+            # a small body's similarity says little: its pair must be close
+            floor = [0.4 if len(f.masked) >= 200 else 0.8 for _n, f in cs]
+            score = [[s if s >= floor[i] else 0.0
+                      for s in (similarity(ct, otok(va)) for va in os_)]
+                     for i, ct in enumerate(ctok)]
             n, m = len(cs), len(os_)
             dp = [[0.0] * (m + 1) for _ in range(n + 1)]
             for i in range(n - 1, -1, -1):
@@ -1625,6 +1629,7 @@ def main(argv: list[str] | None = None) -> int:
                 o = p.pairs[c][0]
         if o is None and hits[0] not in p.ours.od_of:
             raise SystemExit(f"[odbuild] {hits[0]}: no /Od pair")
+        name_callees(p, objects)
         print("\n".join(body_diff(p, objects, hits[0], o)))
         return 0
 
