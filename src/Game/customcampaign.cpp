@@ -2014,6 +2014,9 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // the option switch needs a shared budget of 164..245 at its three
 // constructor sites (now 19); raising the root's cb reaches it only past
 // 818, where four bitset reference helpers expand that retail calls.
+// 2026-12-07 state oracle: real C2 over root costs 482..642 is best at
+// this body's own 574..630 (95.83); no root cost gives retail's string
+// constructor calls with both option constructors kept out of line.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,

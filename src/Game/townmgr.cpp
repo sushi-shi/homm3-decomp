@@ -4791,6 +4791,10 @@ void townManager::doUniversity()
 // 2026-12-06 (lane OA): keeping this body out of line (auto_inline diagnostic)
 // gives Main 99.47: calls agree; jump tables 4 lower and the hall chain's
 // first two HasBuilding tests take regalloc.md's form B in retail.
+// 2026-12-07 (lane FW): the NULL initialiser, `srcStrip != NULL` and braces
+// around the two choice arms cost 177 and keep the call (Main 99.47, the same
+// residue). Not adopted: Dreamcast records those arms unbraced and the
+// spelling does not finish Main.
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)
@@ -7137,6 +7141,10 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 // Omitting the DC cache call changes the nested vector decision by 16
 // inline-cost units (99.97% to 100%). Its Complete helper has an empty
 // body, so the native absence of an out-of-line call permits the source call.
+// 2026-12-07 state oracle (real C2 at fixed root costs): 100% over
+// 15920..16003, 99.95 at 15890..15917, 99.97 at 16010..16020 (this body
+// costs 16017), 95.52 from 16030. The open fact is 14..97 tuples this
+// source spends that Complete's does not; no native evidence names them.
 VA(0x005d86f0, 0x445A)
 DC_ADDRESS(0x17b48c, 0x3c68)
 MAC_ADDRESS(0x1d6668, 0xa4e0)

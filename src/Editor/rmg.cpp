@@ -7272,6 +7272,9 @@ void type_random_map_generator::placeGuard(int value, TRmgMapPosition position)
 // lower in the game (the editor loses its exact state with most), and one
 // function-scope cell pointer for the scan and the crossings is byte-equal.
 // Keep the canonical helper calls.
+// 2026-12-07 state oracle (game): real C2 is best at 942..962 (99.03,
+// this body 962); no root cost from 842 to 1002 gives retail's retained
+// vector<TRmgMapPosition> destructor call.
 VA(0x00541140, 0x63A)
 MAC_ADDRESS(0x243af8, 0x53c) // anchor-callee ConnectZones 0x543550; retail-only
 bool type_random_map_generator::createGroundConnection(
@@ -10594,6 +10597,9 @@ void type_random_map_generator::markRiverOutletTargets()
 // rules the checks out. The solver's fits all change a shared callee cost
 // (TRmgMapPosition(int, int, int) +3 or more), which already breaks
 // floodWaterZoneDistances' calls.
+// 2026-12-07 state oracle (game): real C2 over root costs 1440..1600 tops
+// out at 90.79 (1568..1584; this body 1560, 90.01); the solver's fits all
+// change shared callee costs (the position constructor +3).
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
 void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)

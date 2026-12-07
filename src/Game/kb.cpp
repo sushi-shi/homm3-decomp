@@ -1036,6 +1036,8 @@ void ShowCredits()
 // retries on the dialog result; the old shape let a custom campaign's
 // congratulations retry on a stale dialog result. 89.05 -> 88.42%: retail
 // keeps the two `goto runGame` tails apart where VC6 merges ours.
+// 2026-12-07 state oracle: real C2 at root cost 2408 gives 96.10, 2432
+// 94.07, 2457 92.40; 2821..2965 all 89.18 (this body 2941).
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)

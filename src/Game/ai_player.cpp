@@ -4013,6 +4013,9 @@ static void check_gate_purchase(type_point point)
 // release pointer and bound checks to cb 1147 (window 1140..1175) expand
 // the final path destructor as retail does but reorder the tail: 84.80%.
 // Not adopted.
+// 2026-12-07 state oracle: real C2 is flat at 99.63 over root costs
+// 1098..1142 (this body 1110) and falls to 86.40 from 1143, where the path
+// destructor expands; no root cost gives retail's expansion alone.
 VA(0x0042fee0, 0x6b8)
 DC_ADDRESS(0x034b08, 0x4b0)
 MAC_ADDRESS(0x0346d4, 0x938)  // anchor-caller move_hero + order bracket

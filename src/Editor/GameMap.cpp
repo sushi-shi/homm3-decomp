@@ -1169,6 +1169,11 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // retail calls that get() before the pushes. A non-const getTimedEvents()
 // accessor keeps the same order (96.59%; also in the loop 96.32%), and an
 // explicit .get() hoists it but expands (budget 1276 against cb 49, veto 6/9).
+// 2026-12-07 state oracle: real C2 at root costs 2914..2926 gives 97.18
+// (this body 2894). With the twin constructor's member pointer for the
+// edition flag (98.25 here, root 2868) the same window gives 99.34, and
+// coloring group k=16 into ECX 99.41; no single state reaches 100, so
+// that flagged spelling stays out.
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
@@ -3395,6 +3400,8 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 // (`_m_pProperties->m_pTeamInfo->getBHasTeams()`) scores 93.10. Testing
 // presence through `(*_m_pProperties->m_paPlayer)[player].getBPresent()` in
 // the hero loop, as the team loops do, scores 87.75-88.92 (2026-12-06).
+// 2026-12-07 state oracle: real C2 is best at root costs 983..1007
+// (98.05; this body 1098, 97.44), so the budget alone does not finish it.
 VA(0x00427b17, 0x3d1)
 void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 {

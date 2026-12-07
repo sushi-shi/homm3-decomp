@@ -4512,6 +4512,11 @@ void game::match_underground_gates()
 // (-0.50). At that state retail emitted a separate jump-table arm for
 // g_blackBoxRandomRelic (0x4c19d1) where this build's cross-jumper folded
 // it onto the WARRIOR_TOMB if-chain's identical `push 0x10` block.
+// 2026-12-07 state oracle (real C2 at fixed root costs; this body 2925,
+// 93.44): 99.98 at 2745..2760, 99.52..99.62 at 2735..2740 and 2765..2800,
+// 98.29..98.64 at 2720..2730, 92.75 and lower under 2715. No root cost
+// gives 100% with this source, so the replay's 2734..2753 is the call set
+// only; about 170 tuples are still unidentified.
 VA(0x004c0cc0, 0x1668)
 DC_ADDRESS(0x0ac910, 0x1278)
 MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order
