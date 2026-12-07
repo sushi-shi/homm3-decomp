@@ -388,6 +388,42 @@ The other objects do not move under any model. "(bytes)":
   are in the object's tail. VC6 emits them in reverse order when the page
   reads its own header first or when it reads the trait tables first.
 
+### The project's `_MBCS` (2026-12-08, lane OT)
+
+Developer Studio's MFC AppWizard writes `/D "WIN32" /D "NDEBUG" /D
+"_WINDOWS" /D "_MBCS"` into a new project's release settings, and the
+static library it links (`NAFXCW`) is the MBCS build. The campaign editor's
+profiles had `NDEBUG` and `_WINDOWS` only. `_MBCS` changes what MFC's and
+the run time's headers declare (`<tchar.h>` maps the `_tcs` names to the
+`_mbs` functions), so every class the front end makes behind those headers
+stands at another heap address, and with it the order of each object's
+RTTI groups
+([emission order](../vc6/emission-order.md#rtti-groups-the-key-is-the-class-symbol-2026-12-08-lane-ot)).
+Added to every `ccmped_*` profile:
+
+- RTTI records out of retail's place: `CampaignDoc` (`TCampaignDocLoadFailure`
+  and `TCampaignDocInvalidFileVersion`), `CampaignPropsDlg` (the dialog
+  behind `CEdit`, `CComboBox`, `CButton`, `CStatic`),
+  `ScenarioPropsCrossoverPage` (`CCheckListBox` ahead of the page) and
+  `ScenarioPropsStartingOptionsPage` (the page ahead of `TVisitor`) come out
+  in retail's order; `EditStartingBonusDlg`'s `CSpinButtonCtrl` and
+  `TStartingBonusCreatureDlg` too. No object that had retail's order lost it.
+  Type descriptors out of place 19 -> 6, same-offset bytes `.data` 1,305 ->
+  889 and `.rdata` 6,056 -> 5,605 (the two-byte gap at 0x4b785e is gone).
+- Function bytes: none changes; `TCampaignMapWnd::initialUpdate` comes out
+  with retail's bytes in the build's state (CUR 98.78 -> 100; its MAX was
+  already 100), and the `TScenarioPropsSheet` constructor swaps two loads
+  (CUR 100 -> 99.98, MAX 100): the handle-state pair data-layout.md names
+  for the `csprite.h` statics. `.text` same-offset nonexact bytes 701 -> 10.
+- `WIN32` alone changes no object, `/W3` and `/FD` (also AppWizard's) none
+  either; they are not added. Writing `stdafx.h` in AppWizard's own form
+  (the `AFX_STDAFX_H__<GUID>__INCLUDED_` guard, `#pragma once`, the
+  `_AFX_NO_AFXCMN_SUPPORT` test) turns four objects' RTTI orders away from
+  retail and fixes none: not applied.
+- The map editor does not take it: in 43 of its dialog and window objects
+  compiled with `_MBCS` one order comes right (`EditTimedEventSheet`) and
+  four go wrong (`ArmyDlg`, `MapFrameWnd`, `ObjectPaletteWnd`, `MapView`).
+
 ## The map editor's precompiled header (2026-12-04)
 
 The map editor is the same AppWizard form as the campaign editor:
