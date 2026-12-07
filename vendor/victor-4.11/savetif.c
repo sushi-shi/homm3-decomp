@@ -1017,14 +1017,13 @@ static void victorTiffPutBits(unsigned int code, int length)
 {
     unsigned long bits;
     int count;
+    unsigned int bytes;
     if (!length)
         return;
-    bits = ((1 << length) - 1) & code;
-    count = g_victorTiffBitCount + length;
-    bits = (bits << (32 - count)) | g_victorTiffBits;
+    count = length + g_victorTiffBitCount;
+    bits = ((((1 << length) - 1) & code) << (32 - count)) | g_victorTiffBits;
     if (count >= 8) {
-        int bytes = count >> 3;
-        count -= bytes * 8;
+        bytes = (unsigned int)count >> 3;
         do {
             if (g_victorTiffBuffer.m_position >= 0x17ff0) {
                 if (_lwrite(g_victorTiffBuffer.m_file,
@@ -1036,12 +1035,14 @@ static void victorTiffPutBits(unsigned int code, int length)
             }
             g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++]
                 = (unsigned char)(bits >> 24);
+            count -= 8;
             bits <<= 8;
         } while (--bytes);
     }
     g_victorTiffBits = bits;
     g_victorTiffBitCount = count;
 }
+
 
 // repfiles98 0x41203c (assembly): the length of the run of `color` bits
 // (1 white) from `position` in a row of `width` bits: the bits of the
