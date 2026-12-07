@@ -866,6 +866,33 @@ experiments are described in the [link layout reference](link-layout.md#import-l
   `campaignmovie.cpp` and `campaignmusic.cpp`; no native body of theirs
   (Dreamcast keeps `InitializeCampaignMapTraitsTable` alone, Mac nothing
   more) names a C-library function the candidates do not load.
+- **10/8168, round 2.** Counting `@comp.id` over the modules a `/VERBOSE`
+  link loads reproduces each candidate's header: h3ccmped 199 = 180
+  LIBCMT, 6 LIBCPMT, 11 `zlib.lib` and the Libraries archive's `compress`
+  and `uncompr`; the game 177 = 157 LIBCMT, 6 LIBCPMT, 14 zlib. Retail holds
+  no CRT body the candidates lack (`code-absent` and `code-unplaced` 0), so
+  the missing object keeps no code: a `/Gy` C member without data whose
+  externals the link already defines (an import it named would move Rich
+  1/0, which is equal). Of LIBCMT's 10/8168 members, 153 qualify in the
+  campaign editor and 149 in the game, 124 in both (scratch list
+  `xcand`). The fold survivors do not pick one: inserting each candidate
+  at every LIBCMT load position of either link and scoring the survivors
+  against the 130 (h3ccmped) and 158 (game) groups whose retail copy the
+  image places gives scores that follow the position, not the member
+  (the game's best, 103, comes from dozens of members at one position),
+  because the arrays still differ from retail elsewhere (below).
+- **Fold survivors (round 2).** `_strncnt` (static in `a_map` and `a_cmp`,
+  verbose `".text"` groups), the unwind filter (static in `ehvecdtr` and
+  `frame`; retail keeps `frame.obj`'s), the funclets' destructor targets
+  and the entry point's 0x10 (the filter's 0x16 bytes ahead of
+  `WinMainCRTStartup`) are all one effect: the survivor is the first copy
+  in LINK's qsort of the whole COMDAT array, so no member order or
+  selection rule fixes one of them alone. What keeps the array from
+  retail's: 183 entries are Victor sections, about 160 of them dropped
+  bodies rebuilt from the 4.12 DLL whose sizes and relocation counts are
+  not retail's (their keys go into the sort; 114 share a key with another
+  entry), the emission order inside objects (`code-order`, lane OC), the
+  missing 10/8168 member, and the one non-exact function.
 
 ### Emission order inside the objects (2026-12-07, lane FO)
 
