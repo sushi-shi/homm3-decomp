@@ -228,6 +228,52 @@ Worked example — `Bitmap816`:
 The destructor's missing 14-byte funclet **is** the `mov [ebp-4],1` vs our
 `,2`. One immediate; the cause is two lines of TU input.
 
+## A funclet's frame offset for an object the body never stores (2026-12-07, lane OD)
+
+An object whose constructor and destructor are inlined and touch no member
+(MFC's `CWaitCursor`), or a temporary held in registers, has no home in the
+body, yet its unwind funclet still names a frame offset (`lea ecx,[ebp-X];
+jmp ~T`). The body's bytes do not depend on X, so the function scores 100
+while its `.text$x` section, and through it its `.xdata$x` tables, differ
+from retail's: `link-diff` then counts them under `code-exact` and the
+unplaced tables under `data-absent`.
+
+X comes from a first layout of the scope's locals that looks like the
+`/Od` one (homm2's 16-bucket rule, behavior catalog E1): every local of the scope
+(register-only or not, used or dead) is entered in a 16-bucket table keyed
+by `name_check(name) % 16` (`homm3.verify.bss_order.name_check`, the
+front end's identifier hash), the table is walked in ascending buckets,
+newest entry first within a bucket, and X is 4 plus the sizes of the
+locals walked ahead of the object (with or without a try block). Locals of nested blocks are not
+in the table; a `for` variable is (VC6 scope). Measured on scratch units:
+an `int` or pointer named into bucket 0 moves a `CWaitCursor wait` (bucket
+1) down by 4, the same local in bucket 15 or in a nested block does not; of
+two names in wait's bucket the one declared later is walked first; renaming
+`wait` alone moves only its own funclet, and handle shifts (`homm3 vc6
+states`' `HOMM3_VC6_HANDLE_SHIFT`, k = 0..14) move nothing.
+
+The campaign editor has five such sections (2026-12-07), all with the
+tree's local names:
+
+| function | object | retail X | ours | bytes walked ahead, retail / ours |
+| --- | --- | ---: | ---: | --- |
+| `TCampaignDoc::loadScenarioMap` | `wait` | 0x30 | 0x10 | 44 / 12 |
+| `TCampaignDoc::exportScenarioMap` | `wait` | 0x28 | 0x10 | 36 / 12 |
+| `TCampaignDoc::OnRefreshScenarioMaps` | `wait` | 0x0c | 0x04 | 8 / 0 |
+| `TCampaignDoc::OnExportScenarioMaps` | `wait` | 0x0c | 0x04 | 8 / 0 |
+| `TScenarioOptionsStartingHeroDlg::getOptions` | two temporaries | 0x1c, 0x2c | 0x18, 0x28 | one 4-byte local more in retail |
+
+So retail's local names (or scope set) differ. With the other locals'
+names held, `wait`'s bucket alone fits OnRefresh and OnExport at 15,
+exportScenarioMap at 4..7 and loadScenarioMap at none (44 lies between its
+bucket-4 sum 40 and bucket-5 sum 48): no one spelling of the cursor serves
+all four, and no native record names these locals. The sibling
+`TScenarioOptionsCrossoverScenarioDlg::getOptions`, whose `else` branch
+declares one local more (`const TScenario& scenario`), has retail's
+offsets. These are left for a decision on fitted local names; probe them
+with `lea`/`mov` offsets of the function's `.text$x` section (the four
+`CampaignDoc` ones compile in one `cc_wrap` run of the unit).
+
 ## Catch scopes can explain an apparent inliner wall
 
 The two variadic artifact-mask builders (`0x44c720`, `0x44c830`) reached
