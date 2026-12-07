@@ -9,7 +9,13 @@
 // retail's order under k<Town>Generator<N>Traits for every town and Conflux
 // spelled Elemental (kElementalGenerator<N>Traits, aElementalBuildingTraits);
 // under Conflux seven of them, and the building table, do not.
-#include "Editor/stdafx.h"
+//
+// No stdafx.h: the map model reads no MFC, and retail compiled this file
+// without the precompiled header in both editors. TIndeterminateGenerator-
+// Traits::initialize's guard is then $S42, which falls where both retail
+// images walk it (between pTypeNames and apTextTable in h3maped, behind the
+// anonymous namespace in h3ccmped); MFC's headers would put 198 more
+// compiler names ahead of it.
 #include "Editor/common.h"
 
 #include <string.h>
