@@ -1149,6 +1149,9 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // bonus player, setting the player after the re-read (96.39) and an
 // explicit TRefCountingAutoPtr temporary for the assignment (93.82) do not,
 // nor does an if/else defining pPlayer in both arms (93.44).
+// A static inline getBonusPlayer(map, options, firstPlayer) returning the
+// player info from both paths (88.00): one more root site sends the hero
+// test's map end() out of line and the two returns merge two branches.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
