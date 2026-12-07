@@ -1314,7 +1314,43 @@ pass, placements regenerated): MAX 1608/1610 as before; link-diff headers
 code-order 102 (was 112), padding 4 (was 13), bss-misplaced 113, data 0.
 Rich `@comp.id` 0/0 is retail 80, candidate 78: with the PCX code in one
 object, two members that only dropped code reaches are still missing (the
-split PCX units stood in for them in the count).
+split PCX units stood in for them in the count; found below).
+
+### The two members the merge left (lane OL, 2026-12-07)
+
+The 4.11 DLL links the library's objects in alphabetical source order, so
+an internal helper that sits between two exports' modules is an object of
+its own. Read against the DOS library's sources, four helpers the
+reconstruction had folded into linked members are separate modules:
+
+| module | DOS source | 4.11 DLL | callers in the 4.11 DLL | loaded in retail |
+| --- | --- | --- | --- | --- |
+| `twoimage.c`: `twoimagefcts_` and its palette helper | TWOIMAGE.C (`Contents: twoimagefcts_`) | 0x414b5c..0x414fbb, between the LZW codecs and `usetable` | every two-image operation (`addimage`, `andimage`, `cover`, `orimage`, `subimage`, `wtaverage`, `xorimage`) | yes: `wtavg` and `cover` name it |
+| `pack.c`: `packbits_`, `unpackbits_`, `calc_freq` | PACK.C (the same three names) | 0x4062d4..0x4064df, between `orimage` and `pixelcount` | the TIFF module only | yes: `savetif` names both |
+| `tablemod.c`: `table_mod_` | TABLEMOD.C | 0x413c94..0x413e7f, between `subimage` and `threshold` | `usetable`, `threshold` and the level operations | no |
+| `usertab.c`: `usetable` | USERTAB.C (`usetable` alone) | 0x414fbc, ahead of `victowinpal` (apart from it in dv95_124) | none | no |
+
+So `twoimage` and `pack` are the two members Rich 0/0 lacked since the PCX
+merge, and the units now follow the modules: 0/0 is 80 in the campaign
+editor's link again (`rich` 3 -> 1). Nothing linked names `usetable` or the
+level operations, so `tablemod` and `usertab` stay in the archive unloaded;
+before, `usetable` stood in `victor_palconv` and `table_mod_` in `savetif`,
+which put their COMDATs into LINK's ICF array.
+
+The LZW codecs are a third object in the 4.11 DLL (0x413f98..0x414b5b,
+between `threshold` and `twoimagefcts_`, with the unlock flag in its own
+data, 0x41ecfc). They stay in `savetif.c`: a member of their own would be
+loaded behind the last lock member (the TIFF module names it, and LINK
+loads in the order of the unresolved list), and retail's `.bss` has the
+commons (`MainFrame`'s `commandTexts` guard first, 0x4ce284) directly behind
+lock 7; the member count has no room for it either.
+
+The ICF array changed with the members (and `__init_dummy`, setlocal's
+copy, is now retail's survivor of the `_matherr` group): h3ccmped's
+`.text` VirtualSize is retail's (`section-sizes` 16 -> 0), `data-absent`
+105 -> 59, `padding` 24 -> 20; `code-order` 82 -> 83 is the fold survivors'
+reshuffle ([fold survivors](../reference/link-layout.md#fold-survivors)).
+The library's functions' bytes are unchanged.
 
 ### What the 4.11 DLL says about helpers
 

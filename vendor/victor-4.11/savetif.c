@@ -3,13 +3,14 @@
 // and the lock members"). Retail links its data and its lock cleanup only:
 // nothing in the images reads or writes TIFF files, so /OPT:REF drops every
 // other function below (VC5's /O2 implies /Gy), and with them the string
-// literals only they name ("NEW", "sss"). The bodies are reconstructed from
+// literal only they name ("NEW"). The bodies are reconstructed from
 // the 1997 Victor build `repfiles98.dll` (addresses below): the module
-// (0x410c4c..0x413dd4), the table worker behind it that `usetable` calls
-// (0x413fa4..0x414190), the LZW codecs (0x414304..0x414e7f) and the
-// PackBits packer and unpacker (0x4062f8..0x406504). The DLL keeps the
-// last three in objects of their own; retail's member count leaves no room
-// for them outside a linked member, and the TIFF module is their caller.
+// (0x410c4c..0x413dd4) and the LZW codecs (0x414304..0x414e7f). The DLLs
+// keep the codecs in an object of their own, with the flag that unlocks
+// them; retail's .bss has no room for that flag behind the last lock
+// member, where the member would stand (docs/vc6/victor-library.md), and
+// retail's member count none for the member, so they stand here with
+// their caller. The PackBits coder the module calls is pack.c.
 // The module's state is .bss (not claimed). Internal names are
 // ours where VICDEFS.H gives none.
 #include "va.h"
@@ -408,14 +409,6 @@ static void victorTiffEntryOffset(VictorTiffEntry* entry, long* offset,
 static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned long* value);
 static void victorSwapShorts(void* data, int bytes);
 static void victorSwapLongs(void* data, int bytes);
-int table_mod_(unsigned char* redtab, unsigned char* grntab, unsigned char* blutab,
-                      imgdes* srcimg, imgdes* desimg);
-static int __stdcall victorApplyTablesToRows(unsigned char* red, unsigned char* green,
-                                             unsigned char* blue, imgdes* source,
-                                             imgdes* destination);
-static void victorApplyTablesToRow(unsigned int count, int bits, unsigned char* red,
-                                   unsigned char* green, unsigned char* blue,
-                                   unsigned char* source, unsigned char* destination);
 static int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
                            unsigned int rows, int stripCount, unsigned char* pixels,
                            imgdes* image, unsigned long* offsets,
@@ -423,9 +416,9 @@ static int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns
 static int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
                            unsigned int rows, int stripBytes, unsigned char* pixels,
                            imgdes* image, unsigned long* offsets);
-int __cdecl victorPackBits(unsigned char* destination, unsigned char* source, int count);
-static void victorCountRuns(unsigned char* source, unsigned char* runs, int count);
-int __cdecl victorUnpackBits(unsigned char* destination, unsigned char* source, int count);
+// The PackBits coder (pack.c).
+int __cdecl packbits_(unsigned char* destination, unsigned char* source, int count);
+int __cdecl unpackbits_(unsigned char* destination, unsigned char* source, int count);
 
 // Victor's set-bit-range helper (onebit.c, repfiles98 0x406198).
 void victorSetBits(int offset, unsigned char* row, int count, int limit);
@@ -770,11 +763,11 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
                 victorSwapRedBlue(out, g_victorTiffColumns);
             } else if (g_victorTiffCodec == 6) {
                 memcpy(row, pixels, rowBytes);
-                length = victorPackBits(out, row, rowBytes);
+                length = packbits_(out, row, rowBytes);
             } else {
                 Align1bppBits_(row, pixels, image->stx, g_victorTiffColumns);
                 if (g_victorTiffCodec == 5)
-                    length = victorPackBits(out, row, rowBytes);
+                    length = packbits_(out, row, rowBytes);
                 else if (g_victorTiffCodec == 8)
                     victorTiffWriteRleRow(row, g_victorTiffColumns);
                 else if (g_victorTiffCodec == 9)
@@ -1370,11 +1363,11 @@ static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
                 memcpy(pixels, in, pixelBytes);
                 goto next;
             case 5:
-                length = victorUnpackBits(row, in, rowBytes);
+                length = unpackbits_(row, in, rowBytes);
                 break;
             case 6:
             case 11:
-                length = victorUnpackBits(row, in, rowBytes);
+                length = unpackbits_(row, in, rowBytes);
                 if (g_victorTiffCodec == 11) {
                     memcpy(samples, row, rowBytes);
                     victorTiffUnpackSamples(row, samples, rowBytes, g_victorTiffBitsPerSample,
@@ -2153,76 +2146,6 @@ int _export WINAPI loadtifpalette(const char* fname, RGBQUAD* paltab)
     return loadtifpalettepage(fname, paltab, -1);
 }
 
-// repfiles98 0x413fa4: maps each sample of the source area through a
-// lookup table (red, green and blue in RGB images, red otherwise) into the
-// destination; palette images go through RGB (processPaletteColorImage).
-// `usetable` (victor_palconv.c) calls it.
-int table_mod_(unsigned char* redtab, unsigned char* grntab, unsigned char* blutab,
-                      imgdes* srcimg, imgdes* desimg)
-{
-    int palette = srcimg->bmh->biBitCount == 8 && !(srcimg->imgtype & 1) ? 1 : 0;
-    if (!palette)
-        return victorApplyTablesToRows(redtab, grntab, blutab, srcimg, desimg);
-    return processPaletteColorImage((int (WINAPI *)())victorApplyTablesToRows,
-                                    srcimg, desimg, "sss", redtab, grntab, blutab);
-}
-
-// repfiles98 0x414004: the rows the two areas share, one at a time.
-static int __stdcall victorApplyTablesToRows(unsigned char* red, unsigned char* green,
-                                             unsigned char* blue, imgdes* source,
-                                             imgdes* destination)
-{
-    unsigned int rows;
-    unsigned int columns;
-    int status = checkrange_(source);
-    unsigned short bits;
-    int bytesPerPixel;
-    unsigned char* from;
-    unsigned char* to;
-    if (status)
-        return status;
-    status = checkrange_(destination);
-    if (status)
-        return status;
-    bits = source->bmh->biBitCount;
-    bytesPerPixel = bits >> 3;
-    if (destination->bmh->biBitCount != bits)
-        return -26;
-    set_rows_cols_(source, destination, &rows, &columns);
-    from = source->ibuff + source->stx * bytesPerPixel
-        + source->buffwidth * (source->bmh->biHeight - source->sty - 1);
-    to = destination->ibuff + destination->stx * bytesPerPixel
-        + destination->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
-    while (rows--) {
-        victorApplyTablesToRow(columns, source->bmh->biBitCount, red, green, blue, from, to);
-        from -= source->buffwidth;
-        to -= destination->buffwidth;
-    }
-    return status;
-}
-
-// repfiles98 0x414104 (assembly): one row: each byte through the red
-// table, or in RGB pixels blue, green and red each through its own.
-static void victorApplyTablesToRow(unsigned int count, int bits, unsigned char* red,
-                                   unsigned char* green, unsigned char* blue,
-                                   unsigned char* source, unsigned char* destination)
-{
-    unsigned int i;
-    if (!count)
-        return;
-    if (bits != 24) {
-        for (i = 0; i < count; ++i)
-            destination[i] = red[source[i]];
-        return;
-    }
-    for (i = 0; i < count; ++i)
-        destination[i * 3] = blue[source[i * 3]];
-    for (i = 0; i < count; ++i)
-        destination[i * 3 + 1] = green[source[i * 3 + 1]];
-    for (i = 0; i < count; ++i)
-        destination[i * 3 + 2] = red[source[i * 3 + 2]];
-}
-
 // The LZW codecs. Type and member names are invented.
 // A string-table entry of the decoder: the prefix code and the last byte.
 #pragma pack(push, 1)
@@ -2784,109 +2707,4 @@ static void victorLzwResetEncoder(VictorLzwEncoder* encoder)
 void victorUnlockLzw(void)
 {
     g_victorLzwUnlocked = 1;
-}
-
-// repfiles98 0x4062f8: PackBits-codes `count` bytes (TIFF compression
-// 32773) in chunks of up to 127, from their runs: single bytes and pairs
-// between them collect into literal packets, longer runs become repeat
-// packets. Returns the coded length.
-int __cdecl victorPackBits(unsigned char* destination, unsigned char* source, int count)
-{
-    unsigned char runs[128];
-    unsigned char* start = destination;
-    while (count) {
-        int chunk = count < 127 ? count : 127;
-        int literal;
-        int i;
-        int run;
-        victorCountRuns(source, runs, chunk);
-        literal = 0;
-        i = 0;
-        run = runs[0];
-        while (run) {
-            if (run == 1) {
-                ++literal;
-                if (runs[i + 1] == 1) {
-                    ++literal;
-                    i += 2;
-                    run = runs[i];
-                    continue;
-                }
-                if (runs[i + 1] == 2 && runs[i + 2] == 1) {
-                    literal += 2;
-                    i += 2;
-                    run = runs[i];
-                    continue;
-                }
-                *destination++ = (unsigned char)(literal - 1);
-                memcpy(destination, source, literal);
-                destination += literal;
-                source += literal;
-                literal = 0;
-            } else {
-                if (literal) {
-                    *destination++ = (unsigned char)(literal - 1);
-                    memcpy(destination, source, literal);
-                    destination += literal;
-                    source += literal;
-                    literal = 0;
-                }
-                *destination++ = (unsigned char)(1 - run);
-                *destination++ = *source;
-                source += run;
-            }
-            run = runs[++i];
-        }
-        if (literal) {
-            *destination++ = (unsigned char)(literal - 1);
-            memcpy(destination, source, literal);
-            destination += literal;
-            source += literal;
-        }
-        count -= chunk;
-    }
-    return destination - start;
-}
-
-// repfiles98 0x406430 (assembly): the lengths of the runs of equal bytes,
-// ended by a zero.
-static void victorCountRuns(unsigned char* source, unsigned char* runs, int count)
-{
-    int run = 1;
-    unsigned char value = *source++;
-    while (--count) {
-        unsigned char next = *source++;
-        if (next == value) {
-            ++run;
-        } else {
-            *runs++ = (unsigned char)run;
-            value = next;
-            run = 1;
-        }
-    }
-    *(int*)runs = run;
-}
-
-// repfiles98 0x406478: unpacks PackBits packets into `count` bytes;
-// returns the coded bytes read.
-int __cdecl victorUnpackBits(unsigned char* destination, unsigned char* source, int count)
-{
-    unsigned char* start = source;
-    while (count > 0) {
-        int code = *source++;
-        int repeat = code & 0x80;
-        int length = repeat ? 0x101 - code : code + 1;
-        count -= length;
-        if (count < 0)
-            length += count;
-        if (repeat) {
-            memset(destination, *source, length);
-            ++source;
-        } else {
-            memcpy(destination, source, length);
-            source += length;
-        }
-        destination += length;
-    }
-    return source - start;
 }

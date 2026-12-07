@@ -30,9 +30,12 @@ known.
   `savetif.c`, `savetga.c`, `savebmp.c`: retail keeps each one's lock and
   lock cleanup (and tables); the rest of their code is dropped by
   `/OPT:REF`.
-- `copy.c`, `resize.c`, `rgbtopal.c`, and `victor_mediancut.c`,
-  `victor_colorreduce.c`, `victor_palconv.c`, `victor_palette.c` (module
-  names unknown): members only dropped code reaches.
+- `copy.c`, `resize.c`, `rgbtopal.c`, `twoimage.c`, `pack.c`, and
+  `victor_mediancut.c`, `victor_colorreduce.c`, `victor_palconv.c`,
+  `victor_palette.c` (module names unknown): members only dropped code
+  reaches.
+- `tablemod.c`, `usertab.c`: members nothing in the images reaches; LINK
+  never loads them.
 
 Functions without a retail body are reconstructed from period DLL builds
 of the library (addresses in the comments, mostly of the 4.12 build

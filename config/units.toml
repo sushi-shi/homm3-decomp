@@ -1131,3 +1131,39 @@ source = "vendor/victor-4.11/victor_palconv.c"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
+
+[[unit]]
+unit = "twoimage"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.11/twoimage.c"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "pack"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.11/pack.c"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "tablemod"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.11/tablemod.c"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "usertab"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.11/usertab.c"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
