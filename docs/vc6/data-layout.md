@@ -150,9 +150,17 @@ Observed while fixing the game's objects against retail (2026-12-06):
   per object: every namespace-scope object with a dynamic initializer takes
   three numbers (`$E`, `$E`, `$S`), and whatever the includes declare first
   shifts the count. A guard's walk key moves with that count, so where
-  retail places a guard outside its key's interval (CampaignEditorText's two
-  `SText::initialize` guards, philai's `CheckDoMain` guard) retail's count
-  differed, and no name fixes it.
+  retail places a guard outside its key's interval (philai's `CheckDoMain`
+  guard) retail's count differed, and no name fixes it. The count is
+  evidence about the includes: `Editor/stdafx.h` (MFC) alone puts 198 names
+  ahead of a source's first guard, and the editors' map-model and text
+  sources that retail compiled without the precompiled header fit retail's
+  walk only without it (MapEditorText, GameObject, Generator, ObjectSprites,
+  TownTypeTraits, CampaignEditorText). CampaignEditorText's two
+  `SText::initialize` guards and MapEditorText's remain 8 names above retail:
+  the static data members that `bitmap16.h`, `palette.h` and
+  `cspriteframe.h` declare through `resourcemanager.h`, which retail's text
+  units did not read.
 
 ## Packing
 
