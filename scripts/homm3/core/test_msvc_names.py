@@ -53,8 +53,8 @@ class AnonymousNamespaceTests(unittest.TestCase):
                 # a checkout below a directory named src: the last one counts
                 ("Z:\\home\\src\\tree\\src\\Game\\hero.cpp", "src/Game/hero.cpp"),
                 # the reconstructed vendor sources are sources too
-                ("Z:\\home\\src\\tree\\vendor\\victor-4.12\\victor.cpp",
-                 "vendor/victor-4.12/victor.cpp")):
+                ("Z:\\home\\src\\tree\\vendor\\victor-4.11\\victor.cpp",
+                 "vendor/victor-4.11/victor.cpp")):
             self.assertEqual(msvc_names.anonymous_namespaces(f"?g@?%{spelled}123@@3HA"),
                              f"?g@{self.scope(tree)}@3HA", spelled)
 

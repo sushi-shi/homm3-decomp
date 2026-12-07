@@ -3,7 +3,7 @@
 The former PCX exclusion conflated missing vendor source with inability to
 reconstruct its identified functions. `imgdes`, the public PCX API and the
 Win32 ownership calls establish Victor Image Processing Library ownership.
-The reconstructed library lives in `vendor/victor-4.12/`, one C file per
+The reconstructed library lives in `vendor/victor-4.11/`, one C file per
 retail object under the library's original module names (`viccore.c`,
 `flip.c`, `savepcx.c`, `onebit.c` and the rest; see "Members: original
 source modules" and "All members as C" below). The sections before
@@ -20,7 +20,7 @@ editor build carries 80 unmarked objects whatever its own compiler (RoE VC6
 RTM through Buka 2003 VC6 SP5), and the SoD-era editors contain the same
 Victor bytes as the game: a prebuilt library linked unchanged.
 
-Compiling the unchanged `vendor/victor-4.12/victor.cpp` with each available compiler and
+Compiling the unchanged `vendor/victor-4.11/victor.cpp` with each available compiler and
 `/O2 /Ob2 /ML /Gd` gives 11 exact functions under VC6 SP3 (VC6 RTM is
 identical), 2 under VC4.0 and VC4.1, and 14 under VC5.0 SP3 (C1XX/C2
 11.00.7303). VC5 alone makes `freeimage` and `set_rows_cols_` exact:
@@ -78,7 +78,7 @@ matches all three bodies, so these results do not determine the other original
 optimization switches. `/O2 /Os` and `/O1 /Oi` instead shorten the RLE body to
 79 bytes and change the ordinary allocation wrapper from 37 to 33 bytes.
 
-The three consecutive kernels now share `vendor/victor-4.12/savepcx.c` and the
+The three consecutive kernels now share `vendor/victor-4.11/savepcx.c` and the
 profile with global optimization disabled. This is a provisional semantic
 grouping, not a claim that the original library's object boundaries or source
 filename have been recovered. The ordinary C++ wrappers retain their `/O2`
@@ -366,7 +366,7 @@ locks (12 to 492 bytes) are the lock members' other statics; nothing linked
 reads them. Their extents are accounted for member by member in "The lock
 members' .bss" below.
 
-The cleanup table points at nine bodies: `vendor/victor-4.12/victor.cpp` claims
+The cleanup table points at nine bodies: `vendor/victor-4.11/victor.cpp` claims
 `victorReleaseNothing`, a bare `ret` at 0x603b10, and each lock member
 claims its own `victorDestroyLock<n>`, eight 31-byte `if (m_initialized) {
 DeleteCriticalSection(&m_section); m_initialized = 0; }` cleanups at
@@ -560,7 +560,7 @@ entry points, including the internal helpers `checkrange_`, `checkrange1_`,
 Their version resources read FileVersion 4.05 (`corel8`), 4.08
 (`dv95_124`), 4.10 (`demvic32`), 4.12 (`repfiles98`, `mm35`) and 5.00
 (`radtools`). The source directory is named after 4.12
-(`vendor/victor-4.12`), the closest build available; retail may be a
+(`vendor/victor-4.11`), the closest build available; retail may be a
 nearby 4.1x build (see the GDI32 surplus below).
 
 Retail's retained `loadpcx` and `pcxinfo` use OpenFile, `_llseek`, `_lread`
@@ -1070,16 +1070,16 @@ blur, ..., colproc, conv1to8, copy, cover, ctogray, ..., flip, ..., onebit,
 savetif, ..., usertab, viccore, ..., wtavg, xor, zerobuff. The functions
 fall in the same groups as in DOS:
 
-| our unit | original module | evidence |
+| unit as it was | original module | evidence |
 | --- | --- | --- |
 | `victor` | `viccore.c` | DOS 1993: freeimage, the alloc family, CHECKRANGE_, CHECKRANGE1_, CREATEDEFAULTPALETTE_, SET_ROWS_COLS_, zeroimgdes, copyimgdes, imageareatorect, recttoimagearea, setimagearea, Victorversion. The 4.11 DLL keeps the same group in one run; the 5.4 package ships `VICCORE.C`. |
 | `victor_flip` | `flip.c` | DOS module `flip.c` |
-| `onebit` | `onebit.c` | DOS: `STORE1BPPBITS_`, `ALIGN1BPPBITS_` |
-| `savepcx`, `savepcx`, `savepcx`, savepcx | `savepcx.c`, one object | DOS: `pcxinfo savepcx loadpcx loadpcxpalette`, with the kernels in `writepcx.asm` (`unpackpcx_ conv4to8_ packpcx_`). In both 4.11 and 4.25 the four PCX entry points are one contiguous object, and the kernels sit between `pcxinfo` and `savepcx`: RGB planes, a nibble helper, four planes, RLE. The 4.11 addresses are 0x40f568..0x40f698. |
-| `wtavg`, `cover` | `wtavg.c`, `cover.c` | DOS |
-| `colproc` | `colproc.c` (DOS: matchcolorimage, hsv2rgb, rgb2hsv) | the DLL keeps matchcolorimage then hsv2rgb/rgb2hsv |
-| `prtimage`, `savejpg`, `savetif`, `savetga`, `savebmp` | `prtimage.c` (DOS also has `prtcore.c`), `savejpg.c`, `savetif.c`, `savetga.c`, `savebmp.c` (GIF: `savegif.c`) | DOS |
-| `copy`, `resize`, `rgbtopal` | `copy.c`, `resize.c`, `rgbtopal.c` | DOS: copy.c = copyimage, copyimagebits, copyimagepalette |
+| `victor_bits` | `onebit.c` | DOS: `STORE1BPPBITS_`, `ALIGN1BPPBITS_` |
+| `victor_loadpcx`, `victor_pcxinfo`, `victor_pcx_kernels`, savepcx | `savepcx.c`, one object | DOS: `pcxinfo savepcx loadpcx loadpcxpalette`, with the kernels in `writepcx.asm` (`unpackpcx_ conv4to8_ packpcx_`). In both 4.11 and 4.25 the four PCX entry points are one contiguous object, and the kernels sit between `pcxinfo` and `savepcx`: RGB planes, a nibble helper, four planes, RLE. The 4.11 addresses are 0x40f568..0x40f698. |
+| `victor_wtaverage`, `victor_cover` | `wtavg.c`, `cover.c` | DOS |
+| `victor_colormatch` | `colproc.c` (DOS: matchcolorimage, hsv2rgb, rgb2hsv) | the DLL keeps matchcolorimage then hsv2rgb/rgb2hsv |
+| `victor_print`, `victor_jpeg`, `victor_tiff`, `victor_tga`, `victor_bmp` | `prtimage.c` (DOS also has `prtcore.c`), `savejpg.c`, `savetif.c`, `savetga.c`, `savebmp.c` (GIF: `savegif.c`) | DOS |
+| `victor_copyimage`, `victor_resize`, `victor_convert` | `copy.c`, `resize.c`, `rgbtopal.c` | DOS: copy.c = copyimage, copyimagebits, copyimagepalette |
 | `victor_mediancut` | probably `colredn.c` (DOS: AssignPalette_, SelectVgapals_, ...) | weak |
 | `victor_colorreduce`, `victor_palconv`, `victor_palette` | unknown | names fall alphabetically between col8to4 and colproc, between usertab and viccore, and between viccore and wtavg |
 
@@ -1119,6 +1119,37 @@ GetTempPathA. The demo 4.11 build lacked IsBadHugeReadPtr.
 
 The 4.11-era `VICDEFS.H` matches the 4.11 exports exactly, so it is the
 closest header to retail's.
+
+**Settled for 4.11 (lane FV, 2026-12-07).** Checked against the full 4.11
+DLL module by module:
+
+- Code: for `allocimage`, `freeimage`, `checkrange_`, `checkrange1_`,
+  `CreateDefaultPalette_`, `updatebitmapcolortable`, `flipimage`,
+  `loadpcx`, `pcxinfo`, `loadpcxpalette`, `Store1bppBits_` and
+  `Align1bppBits_` the DLL's sequence of calls is retail's, with VC5's
+  `/Ob2` expansions (see "What the 4.11 DLL says about helpers").
+  `checkrange_` has the same limits (65535 columns at one bit, 32768
+  otherwise).
+- Data: every table retail keeps is in the DLL byte for byte: the GDI
+  names, the PCX palette and scratch rows, the three bit-mask tables, the
+  dither matrix and diffusion taps, the JFIF name and all JPEG tables, the
+  CCITT code tables, the IFD template and header, the TGA signature and
+  "Victor Image", the BMP row factors and the five colour tables. The TIFF
+  defaults and codec options are there with the DLL's packing (12-byte
+  records that VC5 spaces at 16).
+- Imports: all 61 imports of the reconstructed members are among the
+  DLL's; what the DLL imports beyond them belongs to its CRT and to
+  modules retail does not link (CreateDIBitmap, TextOutA, the viewport
+  calls, wsprintfA).
+- `.bss`: lane FB's lock offsets and sizes are the 4.11 DLL's.
+- 4.12 is excluded by `savejpgtobuffer` (no room for its table), 4.25 by
+  CreateFileA, the demo builds by IsBadHugeReadPtr. The editors' GDI32
+  surplus of the import-run model does not stand in the link (lane VR2),
+  so it tells no version apart.
+
+The directory is `vendor/victor-4.11`. The dropped bodies reconstructed
+from `repfiles98.dll` are 4.12 code and keep their address comments; where
+4.11 is known to differ (`savejpg`) the 4.11 form is in.
 
 ## Compiled as C (lane CB3, 2026-12-07)
 

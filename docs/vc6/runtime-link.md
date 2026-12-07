@@ -465,7 +465,7 @@ source facts, so they need no source change:
   retail from 0x6455b4, so every slot "differs". A tooling fix (read the
   rows as section starts), not a source one.
 - Victor (`g_victorJpegCoefficientOffsets`, `g_victorModuleCleanups`):
-  `vendor/victor-4.12/victor.cpp` defines the tables in retail order; the residue is the
+  `vendor/victor-4.11/victor.cpp` defines the tables in retail order; the residue is the
   data-only members the reconstruction does not have and the 8-byte member
   starts VC6 does not reproduce for byte arrays (see
   [victor-library.md](victor-library.md#linked-data-of-unlinked-victor-code)).

@@ -148,9 +148,9 @@ def own_files(root: Path, top: str, image: str | None = None) -> list[Path]:
 
 #: Directories of vendor/ whose sources are reconstructed here from retail's
 #: objects and carry VA()/DATA() claims like those of src/ (the Victor Image
-#: Processing Library: no upstream source; vendor/victor-4.12/README.md). Every
+#: Processing Library: no upstream source; vendor/victor-4.11/README.md). Every
 #: other vendor/ tree is pristine, and no scan of ours counts it.
-RECONSTRUCTED = ("vendor/victor-4.12",)
+RECONSTRUCTED = ("vendor/victor-4.11",)
 
 
 def is_source(relative: str) -> bool:

@@ -962,7 +962,7 @@ VERBATIM_TREES = ("vendor",)
 
 def verbatim(relative: str) -> bool:
     """Whether the file `relative` is copied as it is: below a verbatim tree
-    and not a reconstructed source of ours (vendor/victor-4.12, which carries
+    and not a reconstructed source of ours (vendor/victor-4.11, which carries
     the annotations of src/ and is cleaned like it)."""
     from homm3.core import images
     return (relative.split("/", 1)[0] in VERBATIM_TREES

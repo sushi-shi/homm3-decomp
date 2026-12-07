@@ -499,16 +499,16 @@ iconWidget	m_isFlipped	IsFlipped	normalized	renamed	DC CodeView member list of i
 iconWidget	m_postPostWalkSequence	PostPostWalkSequence	normalized	renamed	DC CodeView member list of iconWidget	include/Game/iconwdgt.h:39	4	1	
 iconWidget	m_seqId	seqId	normalized	renamed	DC CodeView member list of iconWidget	include/Game/iconwdgt.h:37	20	1	
 iconWidget	m_sprite	Sprite	normalized	renamed	DC CodeView member list of iconWidget	include/Game/iconwdgt.h:35	80	4	
-imgdes	m_bmh	bmh	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:73	66	3	
-imgdes	m_buffwidth	buffwidth	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:69	50	7	
-imgdes	m_colors	colors	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:71	28	2	
-imgdes	m_endx	endx	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:67	18	2	
-imgdes	m_endy	endy	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:68	18	2	
-imgdes	m_ibuff	ibuff	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:64	38	7	
-imgdes	m_imgtype	imgtype	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:72	4	2	
-imgdes	m_palette	palette	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:70	44	3	
-imgdes	m_stx	stx	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:65	28	3	
-imgdes	m_sty	sty	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.12/pcx.h:66	18	3	
+imgdes	m_bmh	bmh	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:73	66	3	
+imgdes	m_buffwidth	buffwidth	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:69	50	7	
+imgdes	m_colors	colors	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:71	28	2	
+imgdes	m_endx	endx	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:67	18	2	
+imgdes	m_endy	endy	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:68	18	2	
+imgdes	m_ibuff	ibuff	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:64	38	7	
+imgdes	m_imgtype	imgtype	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:72	4	2	
+imgdes	m_palette	palette	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:70	44	3	
+imgdes	m_stx	stx	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:65	28	3	
+imgdes	m_sty	sty	normalized	renamed	DC CodeView member list of imgdes	vendor/victor-4.11/pcx.h:66	18	3	
 inputManager	m_bufferBusy	bufferBusy	normalized	renamed	DC CodeView member list of inputManager	include/Game/inputmgr.h:114	7	1	
 inputManager	m_currWidgetId	currWidgetID	normalized	renamed	DC CodeView member list of inputManager	include/Game/inputmgr.h:127	1	1	
 inputManager	m_extendFlag	extendFlag	normalized	renamed	DC CodeView member list of inputManager	include/Game/inputmgr.h:124	1	1	
@@ -605,14 +605,14 @@ pathCell	m_moveLeft	move_left	normalized	renamed	DC CodeView member list of path
 pathCell	m_townPortal	town_portal	normalized	renamed	DC CodeView member list of pathCell	include/Game/findpath.h:52	4	2	
 pathCell	m_visited	visited	normalized	renamed	DC CodeView member list of pathCell	include/Game/findpath.h:46	30	6	
 pathCell	m_waterWalking	water_walking	normalized	renamed	DC CodeView member list of pathCell	include/Game/findpath.h:51	12	3	
-PcxData	m_bpPixel	BPPixel	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.12/pcx.h:56	28	6	
-PcxData	m_bytesPerLine	BytesPerLine	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.12/pcx.h:58	8	2	
-PcxData	m_length	length	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.12/pcx.h:55	26	6	
-PcxData	m_nplanes	Nplanes	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.12/pcx.h:57	26	6	
-PcxData	m_palInt	PalInt	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.12/pcx.h:59	2	1	
-PcxData	m_pcXvers	PCXvers	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.12/pcx.h:53	6	1	
-PcxData	m_vbitcount	vbitcount	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.12/pcx.h:60	4	1	
-PcxData	m_width	width	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.12/pcx.h:54	34	6	
+PcxData	m_bpPixel	BPPixel	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.11/pcx.h:56	28	6	
+PcxData	m_bytesPerLine	BytesPerLine	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.11/pcx.h:58	8	2	
+PcxData	m_length	length	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.11/pcx.h:55	26	6	
+PcxData	m_nplanes	Nplanes	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.11/pcx.h:57	26	6	
+PcxData	m_palInt	PalInt	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.11/pcx.h:59	2	1	
+PcxData	m_pcXvers	PCXvers	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.11/pcx.h:53	6	1	
+PcxData	m_vbitcount	vbitcount	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.11/pcx.h:60	4	1	
+PcxData	m_width	width	normalized	renamed	DC CodeView member list of PcxData	vendor/victor-4.11/pcx.h:54	34	6	
 playerData	m_ai	ai	normalized	renamed	DC CodeView member list of playerData	include/Game/game.h:964	74	5	
 playerData	m_color	color	normalized	renamed	DC CodeView member list of playerData	include/Game/game.h:880	4	1	
 playerData	m_deadGuyFlags	DeadGuyFlags	normalized	renamed	DC CodeView member list of playerData	include/Game/game.h:943	7	4	
@@ -1412,7 +1412,7 @@ game	m_borderTentVisitFlags	GuardFlags	offset	renamed	DC offset +0x31d3a (unsign
 game	m_generators	generatorPool	offset	renamed	DC offset +0x31d64 (std::vector<generator,std::allocator<generator> > generatorPool) = Windows +0x4e398 between minePool and garrisonPool	include/Game/game.h:1095			
 game	m_universities	university_pool	offset	renamed	DC offset +0x31d88 (std::vector<type_university,std::allocator<type_university> > university_pool) = Windows +0x4e3c8 between boatPool and creature_banks	include/Game/game.h:1100			
 hexcell	m_validMove	bValidMove	offset	renamed	DC offset +0x4a (unsigned char bValidMove) = Windows +0x4a between deadPartOfDouble and front_move, same offset delta	include/Game/hexcell.h:87			
-imgdes	m_bitmap	hBitmap	offset	renamed	DC offset +0x28 (void *hBitmap) = Windows +0x28 between bmh and (end), same offset delta	vendor/victor-4.12/pcx.h:74			
+imgdes	m_bitmap	hBitmap	offset	renamed	DC offset +0x28 (void *hBitmap) = Windows +0x28 between bmh and (end), same offset delta	vendor/victor-4.11/pcx.h:74			
 inputManager	m_buffer	iBuffer	offset	renamed	DC offset +0x38 (message iBuffer[64]) = Windows +0x38 between (start) and bufferBusy	include/Game/inputmgr.h:128			
 inputManager	m_head	iHead	offset	renamed	DC offset +0xa38 (int iHead) = Windows +0x838 between (start) and bufferBusy	include/Game/inputmgr.h:129			
 inputManager	m_tail	iTail	offset	renamed	DC offset +0xa3c (int iTail) = Windows +0x83c between (start) and bufferBusy	include/Game/inputmgr.h:130			
