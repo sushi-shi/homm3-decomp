@@ -71,10 +71,10 @@ int _export WINAPI loadbmp(const char* fname, imgdes* image)
             status = -4;
         } else {
             g_victorBmpRows = image->endy - image->sty + 1;
-            if ((unsigned int)header.biHeight < g_victorBmpRows)
+            if (g_victorBmpRows > (unsigned int)header.biHeight)
                 g_victorBmpRows = header.biHeight;
             g_victorBmpColumns = image->endx - image->stx + 1;
-            if ((unsigned int)header.biWidth < g_victorBmpColumns)
+            if (g_victorBmpColumns > (unsigned int)header.biWidth)
                 g_victorBmpColumns = header.biWidth;
             status = victorBmpCheck(image, &header);
             if (!status) {
@@ -106,7 +106,7 @@ static int victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header)
     unsigned int end = 0;
     unsigned int filled = 0;
     int layout;
-    unsigned int bits;
+    int bits;
     unsigned int lineBytes;
     unsigned char* buffer;
     unsigned char* row;
@@ -123,7 +123,7 @@ static int victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header)
     else
         layout = 1;
     bits = header->biBitCount;
-    lineBytes = ((header->biWidth * bits + 31) & ~0x18) >> 3;
+    lineBytes = ((header->biWidth * bits + 31) >> 3) & ~3;
     if (bits == 4)
         bits = 8;
     buffer = (unsigned char*)(malloc(g_victorBmpRowFactors[layout - 1] * lineBytes + 0x18004));
