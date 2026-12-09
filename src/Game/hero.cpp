@@ -1237,7 +1237,7 @@ MAC_ADDRESS(0x0f4a74, 0x84)
 const char* hero::getClassName()
 {
     if (id == eHeroGem && gbInCampaign &&
-        gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_GEM)
+        gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GEM)
         return (*GameText)[GENERAL_TEXT_SORCERESS_CLASS_NAME];
     return akHeroClassTraits[hero_class].m_name;
 }
@@ -1256,7 +1256,7 @@ const char* hero::getBiography()
         return m_biography.c_str();
 
     if (gbInCampaign &&
-        gpGame->sCampaign.iCurrentCampaign != CAMPAIGN_CUSTOM &&
+        gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_CUSTOM &&
         g_currentHero->portrait == CUSTOM_NAME_CAMPAIGN_PORTRAIT)
         return gHeroBio[156];
 
@@ -1819,7 +1819,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (gbInCampaign) {
-        switch (gpGame->sCampaign.iCurrentCampaign) {
+        switch (gpGame->sCampaign.getCurrentCampaign()) {
         case CAMPAIGN_BLOOD:
             if (portrait == DEALLOCATE_KEPT_PORTRAIT)
                 gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_TAVERN_POOL;
@@ -1978,7 +1978,7 @@ bool hero::isLevelUpCampaignOverride() const
 {
     if (!gbInCampaign)
         return false;
-    if (gpGame->sCampaign.iCurrentCampaign != CAMPAIGN_YOG)
+    if (gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_YOG)
         return false;
     return id == eHeroSolmyr;
 }

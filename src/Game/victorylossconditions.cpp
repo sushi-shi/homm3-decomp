@@ -23,6 +23,10 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
     return AppliesToComputer || gpGame->IsHumanTeam(gpGame->GetTeam(player_id));
 }
 
+// The /Od SoD 3.1 body (0x717e00) reads the campaign and the map through
+// SCampaign's getters (four and three calls). With them this exact body
+// scores 96.99% (the std::string built here is then expanded): kept on the
+// fields until the rest of its /Od shape is in.
 // Keep the campaign reference, native artifact-vector lifetime, and
 // explicit GetTeam/IsHumanTeam calls (DC line 41). The ordinary path
 // rejects the wrong condition, an absent current player, and a disabled
@@ -513,16 +517,16 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
     if (gbInCampaign) {
         int map;
         const SCampaign& campaign = gpGame->sCampaign;
-        switch (campaign.iCurrentCampaign) {
+        switch (campaign.getCurrentCampaign()) {
         case CAMPAIGN_GOOD3:
-            if (campaign.iCurMap == GAME_SCENARIO_2
+            if (campaign.getCurrentMap() == GAME_SCENARIO_2
                 && (loser->id == eHeroLordHaart
                     || loser->portrait == eHeroCatherine))
                 return true;
             break;
         case CAMPAIGN_AB:
-            if ((campaign.iCurMap == GAME_SCENARIO_6
-                 || campaign.iCurMap == GAME_SCENARIO_7)
+            if ((campaign.getCurrentMap() == GAME_SCENARIO_6
+                 || campaign.getCurrentMap() == GAME_SCENARIO_7)
                 && (loser->id == eHeroGelu || loser->id == eHeroRoland
                     || loser->id == eHeroCatherine))
                 return true;
@@ -530,8 +534,8 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         case CAMPAIGN_FESTIVAL:
             if (loser->id == eHeroKilgor)
                 return true;
-            if ((campaign.iCurMap == GAME_SCENARIO_1
-                 || campaign.iCurMap == GAME_SCENARIO_2)
+            if ((campaign.getCurrentMap() == GAME_SCENARIO_1
+                 || campaign.getCurrentMap() == GAME_SCENARIO_2)
                 && (loser->id == eHeroGird || loser->id == eHeroGurnisson
                     || loser->id == eHeroWystan))
                 return true;
@@ -547,7 +551,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         case CAMPAIGN_YOG: {
             if (loser->id == eHeroSolmyr)
                 return true;
-            map = campaign.iCurMap;
+            map = campaign.getCurrentMap();
             if (map == GAME_SCENARIO_2) {
                 if (loser->HasArtifact(eArtifactOrbOfTheFirmament)
                     || loser->HasArtifact(eArtifactOrbOfDrivingRain)
@@ -571,7 +575,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             break;
         }
         case CAMPAIGN_GEM:
-            map = campaign.iCurMap;
+            map = campaign.getCurrentMap();
             if (map == GAME_SCENARIO_1 && loser->id == eHeroClancy)
                 return true;
             if (map == GAME_SCENARIO_2
@@ -584,13 +588,13 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                 return true;
             break;
         case CAMPAIGN_SANDRO:
-            if ((campaign.iCurMap == GAME_SCENARIO_2
-                 || campaign.iCurMap == GAME_SCENARIO_3)
+            if ((campaign.getCurrentMap() == GAME_SCENARIO_2
+                 || campaign.getCurrentMap() == GAME_SCENARIO_3)
                 && (loser->id == eHeroSandro || loser->id == eHeroThant))
                 return true;
             break;
         case CAMPAIGN_FINAL:
-            map = campaign.iCurMap;
+            map = campaign.getCurrentMap();
             if (map == GAME_SCENARIO_4) {
                 if (loser->id == eHeroYog)
                     return true;
@@ -611,8 +615,8 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             }
             break;
         case CAMPAIGN_SECRET:
-            if ((campaign.iCurMap == GAME_SCENARIO_0
-                 || campaign.iCurMap == GAME_SCENARIO_2)
+            if ((campaign.getCurrentMap() == GAME_SCENARIO_0
+                 || campaign.getCurrentMap() == GAME_SCENARIO_2)
                 && loser->id == eHeroSandro)
                 return true;
             break;

@@ -194,7 +194,7 @@ DC_LOC(462, 14)
 void TCampaignBrief::SetupCurrentTerritory()
 {
     if (g_campaignBriefViewFromGame) {
-        m_selectedScenario = gpGame->sCampaign.iCurMap;
+        m_selectedScenario = gpGame->sCampaign.getCurrentMap();
     } else {
         for (int selectedIndex = 0;
              selectedIndex < m_campaign->getScenarioCount();
@@ -1150,7 +1150,7 @@ static int CampaignBriefHandler(message& msg)
         int difficulty = gpGame->sSetup.difficulty;
 
         gpGame->sCampaign.iCurMap = static_cast<signed char>(selected);
-        if (gpGame->sCampaign.iCurrentCampaign != CAMPAIGN_NEUTRAL1
+        if (gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_NEUTRAL1
             || selected != GAME_SCENARIO_2)
             gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
 

@@ -2521,16 +2521,16 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
 
             if (gbInCampaign
-                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_AB
-                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_1) {
+                && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
+                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_1) {
                 strcpy(gText, (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_COMPLETE]);
             } else if (gbInCampaign
-                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_FINAL
-                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_8) {
+                && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_FINAL
+                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_8) {
                 strcpy(gText, (*GameText)[GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED]);
             } else if (gbInCampaign
-                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_FINAL
-                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_9) {
+                && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_FINAL
+                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_9) {
                 strcpy(gText, (*GameText)[GENERAL_TEXT_ANGELIC_ALLIANCE_COMPONENTS_RECOVERED]);
             } else {
                 if (bGameWon) {

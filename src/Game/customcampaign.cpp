@@ -356,10 +356,10 @@ MAC_ADDRESS(0x0921ac, 0x218)
 void t_start_creature_bonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
-    if ((gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_GOOD2 &&
-         gpGame->sCampaign.iCurMap == GAME_SCENARIO_0) ||
-        (gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_GOOD3 &&
-         gpGame->sCampaign.iCurMap == GAME_SCENARIO_1)) {
+    if ((gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GOOD2 &&
+         gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_0) ||
+        (gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GOOD3 &&
+         gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_1)) {
         int creature = m_creature;
         int faction = gpGame->getAlignment(creature);
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
@@ -1355,9 +1355,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->id = sourceHero->id;
     int slot;
 
-    if (currentCampaign->iCurrentCampaign == CAMPAIGN_SLAYER
-        && (currentCampaign->iCurMap == GAME_SCENARIO_0
-            || currentCampaign->iCurMap == GAME_SCENARIO_1)
+    if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER
+        && (currentCampaign->getCurrentMap() == GAME_SCENARIO_0
+            || currentCampaign->getCurrentMap() == GAME_SCENARIO_1)
         && (currentCampaign->m_mapScores[0].m_completed
             || currentCampaign->m_mapScores[1].m_completed)) {
         m_crossoverCreatures.reset();
@@ -1427,8 +1427,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->portrait = sourceHero->portrait;
 
     if (gbInCampaign) {
-        if (currentCampaign->iCurrentCampaign == CAMPAIGN_BLOOD
-            && currentCampaign->iCurMap == GAME_SCENARIO_3
+        if (currentCampaign->getCurrentCampaign() == CAMPAIGN_BLOOD
+            && currentCampaign->getCurrentMap() == GAME_SCENARIO_3
             && sourceHero->id == eHeroMutare) {
             currentHero->portrait = eHeroMutareDrake;
             currentHero->SetPrimarySkill(
@@ -1438,9 +1438,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 1, currentHero->GetPrimarySkill(1)
                     + g_crossoverBonusAmount);
         }
-        if (currentCampaign->iCurrentCampaign == CAMPAIGN_AB
-            && (currentCampaign->iCurMap == GAME_SCENARIO_6
-                || currentCampaign->iCurMap == GAME_SCENARIO_7)
+        if (currentCampaign->getCurrentCampaign() == CAMPAIGN_AB
+            && (currentCampaign->getCurrentMap() == GAME_SCENARIO_6
+                || currentCampaign->getCurrentMap() == GAME_SCENARIO_7)
             && sourceHero->id == eHeroXeron) {
             currentHero->patrolRadius = g_crossoverPatrolRadius;
             currentHero->patrolX = static_cast<unsigned char>(triggerX);
@@ -2444,7 +2444,7 @@ void TCampaignBrief::MapTextStruct::play()
     const char* music = NULL;
     const char* speechName = NULL;
 
-    if (gpGame->sCampaign.iCurrentCampaign
+    if (gpGame->sCampaign.getCurrentCampaign()
         != CAMPAIGN_CUSTOM) {
         speechName = CampaignVoice[m_video];
         if (!*speechName)

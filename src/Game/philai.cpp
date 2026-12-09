@@ -186,7 +186,7 @@ void AI_enter_garrison(hero* current_hero, garrison* our_garrison)
         return;
     if (!our_garrison->m_removableTroops)
         return;
-    if (gbInCampaign && gpGame->sCampaign.iCurrentCampaign < CAMPAIGN_AB)
+    if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
         return;
 
     unsigned char hasAngelicAlliance =
@@ -1100,7 +1100,7 @@ static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
     garrison* currentGarrison = gpGame->GetGarrison(cell->extraInfo);
     if (currentGarrison->playerOwner == current_hero->playerOwner
         && currentGarrison->m_removableTroops) {
-        if (gbInCampaign && gpGame->sCampaign.iCurrentCampaign < CAMPAIGN_AB)
+        if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
             return 0;
 
         unsigned char hasAngelicAlliance =

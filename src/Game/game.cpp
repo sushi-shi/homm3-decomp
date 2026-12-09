@@ -3705,9 +3705,9 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     if (gameVersion == -1 || gbInCampaign) {
         m_gameVersion = 2;
         if (gbInCampaign) {
-            if (sCampaign.iCurrentCampaign < CAMPAIGN_AB)
+            if (sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
                 m_gameVersion = 0;
-            else if (sCampaign.iCurrentCampaign < CAMPAIGN_CRAG)
+            else if (sCampaign.getCurrentCampaign() < CAMPAIGN_CRAG)
                 m_gameVersion = 1;
         }
     } else {
@@ -3769,12 +3769,12 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     ValidateVictoryLossConditions(true);
 
-    if (gbInCampaign && sCampaign.iCurrentCampaign == CAMPAIGN_YOG) {
+    if (gbInCampaign && sCampaign.getCurrentCampaign() == CAMPAIGN_YOG) {
         hero* campaignHero = GetHero(eHeroSolmyr);
         if (campaignHero->get_artifact(eArtifactSlotSpellbook).type
             != eArtifactNone)
             campaignHero->remove_artifact(eArtifactSlotSpellbook);
-        if (sCampaign.iCurMap == GAME_SCENARIO_2) {
+        if (sCampaign.getCurrentMap() == GAME_SCENARIO_2) {
             type_artifact alliance(eArtifactAngelicAlliance);
             campaignHero->GiveArtifact(alliance, 0, false);
         }
@@ -6019,7 +6019,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         readVictoryCondition(x, infile);
 
     if (gbInCampaign) {
-        switch (gpGame->sCampaign.iCurrentCampaign) {
+        switch (gpGame->sCampaign.getCurrentCampaign()) {
         case CAMPAIGN_FESTIVAL:
             if (campaignMap == GAME_SCENARIO_2) {
                 m_victoryCondition.Type = eVCDefeatAllMonsters;
@@ -7796,7 +7796,7 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
         monsterOk[eCreatureEnchanter] = false;
         monsterOk[eCreatureSharpshooter] = false;
         if (gbInCampaign
-            && sCampaign.iCurrentCampaign >= CAMPAIGN_CRAG) {
+            && sCampaign.getCurrentCampaign() >= CAMPAIGN_CRAG) {
             monsterOk[eCreaturePixie] = false;
             monsterOk[eCreatureSprite] = false;
             monsterOk[eCreaturePsychicElemental] = false;
@@ -7973,8 +7973,8 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
 
     if (gbInCampaign
         && iHero == eHeroSolmyr
-        && sCampaign.iCurrentCampaign == CAMPAIGN_YOG
-        && sCampaign.iCurMap) {
+        && sCampaign.getCurrentCampaign() == CAMPAIGN_YOG
+        && sCampaign.getCurrentMap()) {
         traits = &akHeroTraits[eHeroYog];
     }
 
@@ -8317,8 +8317,8 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
         thisTown->GiveSpells(NULL);
 
         if (gbInCampaign
-            && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_BLOOD
-            && gpGame->sCampaign.iCurMap == GAME_SCENARIO_3)
+            && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
+            && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3)
             heroPool[HeroID].GiveExperience(
                 hero::GetExperience(gpGame->GetHero(eHeroMutare)->Level
                                     + SCampaign::MUTARE_START_LEVEL_BONUS),
@@ -9909,8 +9909,8 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
         if (gbInCampaign) {
             short currentTurn = get_current_turn();
             if (currentTurn == g_campaignPopulationEventDay
-                && sCampaign.iCurrentCampaign == CAMPAIGN_BLOOD
-                && sCampaign.iCurMap == GAME_SCENARIO_0) {
+                && sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
+                && sCampaign.getCurrentMap() == GAME_SCENARIO_0) {
                 for (i = 0; i < gpCurPlayer->numTowns; ++i) {
                     town* currentTown = GetTown(gpCurPlayer->towns[i]);
                     for (j = 0; j < 4; ++j) {
