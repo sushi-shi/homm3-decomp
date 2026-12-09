@@ -59,6 +59,24 @@ class ListingTests(unittest.TestCase):
                                  "add eax, dword ptr [L0]"])
         self.assertEqual(slots, ["-0x10", "-4"])
 
+    def test_loose_diff_reads_scratch_registers_as_one(self):
+        theirs = ["mov eax, dword ptr [L0]", "push eax", "call f", "mov cl, byte ptr [L1]"]
+        ours = ["mov edx, dword ptr [L0]", "push edx", "call g", "mov al, byte ptr [L1]"]
+        lines = od_build._loose_diff(theirs, ours, "a", "b")
+        self.assertEqual([x for x in lines if x[:1] in "+-" and x[:3] not in ("+++", "---")],
+                         ["-call f", "+call g"])
+        self.assertIn(" mov eax, dword ptr [L0]", lines)     # context keeps the /Od spelling
+
+    def test_loose_diff_renames_our_slots_to_theirs(self):
+        # the /Od build has one more local (L1): ours' later slots are one lower
+        theirs = ["mov dword ptr [L0], 1", "mov dword ptr [L1], 2", "mov eax, dword ptr [L2]",
+                  "push eax", "mov ecx, dword ptr [L2]", "call f"]
+        ours = ["mov dword ptr [L0], 1", "mov eax, dword ptr [L1]", "push eax",
+                "mov ecx, dword ptr [L1]", "call f"]
+        lines = od_build._loose_diff(theirs, ours, "a", "b")
+        self.assertEqual([x for x in lines if x[:1] in "+-" and x[:3] not in ("+++", "---")],
+                         ["-mov dword ptr [L1], 2"])
+
     def test_lcs(self):
         self.assertEqual(od_build._lcs(["a", "x", "b"], ["a", "b", "y"]), [(0, 0), (2, 1)])
 

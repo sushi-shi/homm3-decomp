@@ -1406,14 +1406,19 @@ def od_fields(p: Pairing, relocs: set[int], va: int) -> dict[int, str]:
 
 
 def body_diff(p: Pairing, objects: dict[str, ObjFunction], name: str, o: int | None = None,
-              slots: bool = True) -> list[str]:
+              slots: bool = True, registers: bool = False) -> list[str]:
     import difflib
     f = objects[name]
     o = o if o is not None else p.ours.od_of[name]
     relocs = base_relocations(p.od.pe)
     if not p.od_data:
         p.od_data = dict(p.ours.data)
-    ours = listing(f.masked, {k: "string" if v.startswith("??_C@") else v for k, v in f.fixups.items()})
+    def ours_field(k, v):
+        if v.startswith("??_C@"):
+            return "string"
+        plus = f.addends.get(k, 0)
+        return f"{v}+0x{plus:x}" if plus > 0 and k and f.masked[k - 1] not in (0xE8, 0xE9) else v
+    ours = listing(f.masked, {k: ours_field(k, v) for k, v in f.fixups.items()})
     theirs = listing(od_masked(p.od, relocs, o), od_fields(p, relocs, o))
     # branch targets move with every inserted byte; compare the opcodes
     norm = lambda line: re.sub(r"^(j\w+|loop\w*) (0x[0-9a-f]+|\d+)$", r"\1", line)
@@ -1435,7 +1440,68 @@ def body_diff(p: Pairing, objects: dict[str, ObjFunction], name: str, o: int | N
                     names.items(), key=lambda kv: -kv[0]) if o < 0))
     else:
         head = []
-    return head + list(difflib.unified_diff(theirs, ours, f"od:0x{o:08x}", f"ours:{name}", n=3, lineterm=""))
+    if registers:
+        return head + list(difflib.unified_diff(theirs, ours, f"od:0x{o:08x}", f"ours:{name}", n=3, lineterm=""))
+    return head + _loose_diff(theirs, ours, f"od:0x{o:08x}", f"ours:{name}")
+
+
+_SCRATCH = re.compile(r"\b(e?[acd]x|[acd]l)\b")
+_LSLOT = re.compile(r"\[L(\d+)\]")
+_NOTE = re.compile(r"  <([^>]*)>$")
+
+
+def _mask_registers(line: str) -> str:
+    return _SCRATCH.sub(lambda m: "Rb" if m.group(1)[-1] == "l" else "R", line)
+
+
+def _loose_diff(theirs: list[str], ours: list[str], a_name: str, b_name: str, context: int = 3) -> list[str]:
+    """A unified diff that reads past what one changed statement renames
+    in every line after it:
+
+    - the scratch registers: /Od takes eax, ecx, edx in turn through an
+      expression, so one more or one fewer operand renames the rest;
+    - the frame slots: they are numbered by first use on each side, so one
+      more local renumbers every later one. The two bodies are first
+      aligned with every slot read as one, the aligned lines say which
+      slot of ours is which of the /Od build's, and ours are renamed to
+      theirs (a slot of ours with no partner keeps its name, primed).
+
+    Lines equal but for those names are context (the /Od spelling shown)."""
+    import difflib
+    # a datum or handler only one side names is no difference
+    named = {m for line in theirs for m in _NOTE.findall(line) if not m.startswith(("data:", "od:"))}
+    note = lambda line: _NOTE.sub(lambda m: m.group(0) if m.group(1) in named else "", line)
+    theirs_shown = theirs
+    theirs, ours = [note(x) for x in theirs], [note(x) for x in ours]
+    blank = lambda line: _LSLOT.sub("[L]", _mask_registers(line))
+    first = difflib.SequenceMatcher(None, [blank(x) for x in theirs], [blank(x) for x in ours],
+                                    autojunk=False)
+    votes = collections.defaultdict(collections.Counter)
+    for i, j, n in first.get_matching_blocks():
+        for k in range(n):
+            for x, y in zip(_LSLOT.findall(theirs[i + k]), _LSLOT.findall(ours[j + k])):
+                votes[y][x] += 1
+    rename, taken = {}, set()
+    for y in sorted(votes, key=lambda y: -votes[y].most_common(1)[0][1]):
+        for x, _n in votes[y].most_common():
+            if x not in taken:
+                rename[y] = x; taken.add(x)
+                break
+    ours = [_LSLOT.sub(lambda m: f"[L{rename[m.group(1)]}]" if m.group(1) in rename
+                       else f"[L{m.group(1)}']", line) for line in ours]
+    ka, kb = [_mask_registers(x) for x in theirs], [_mask_registers(x) for x in ours]
+    matcher = difflib.SequenceMatcher(None, ka, kb, autojunk=False)
+    out = [f"--- {a_name}", f"+++ {b_name}"]
+    for group in matcher.get_grouped_opcodes(context):
+        i0, i1, j0, j1 = group[0][1], group[-1][2], group[0][3], group[-1][4]
+        out.append(f"@@ -{i0 + 1},{i1 - i0} +{j0 + 1},{j1 - j0} @@")
+        for tag, a0, a1, b0, b1 in group:
+            if tag == "equal":
+                out += [" " + x for x in theirs_shown[a0:a1]]
+                continue
+            out += ["-" + x for x in theirs_shown[a0:a1]]
+            out += ["+" + x for x in ours[b0:b1]]
+    return out
 
 
 def _our_frame_names(f: "ObjFunction", name: str) -> dict[int, str]:
@@ -1562,6 +1628,8 @@ def main(argv: list[str] | None = None) -> int:
     a = sub.add_parser("diff", help="the /Od body against ours compiled /Od")
     a.add_argument("name")
     a.add_argument("--od", help="the /Od function to diff against (default: its pair)")
+    a.add_argument("--registers", action="store_true",
+                   help="also show lines that differ only in the scratch register taken")
     a = sub.add_parser("lacking", help="/Od functions our source has no body for")
     a.add_argument("--out", type=Path, default=OUT)
     a = sub.add_parser("sites", help="equal bodies whose call sites name different callees")
@@ -1689,7 +1757,7 @@ def main(argv: list[str] | None = None) -> int:
                 o = p.pairs[c][0]
         if o is None and hits[0] not in p.ours.od_of:
             raise SystemExit(f"[odbuild] {hits[0]}: no /Od pair")
-        print("\n".join(body_diff(p, objects, hits[0], o)))
+        print("\n".join(body_diff(p, objects, hits[0], o, registers=args.registers)))
         return 0
 
     if args.command == "sites":
