@@ -374,6 +374,25 @@ The campaign editor's RTTI emission order moved with the front-end heap
 (data-order 10 -> 14; same-offset .rdata 5,506 -> 5,658, .data 987 -> 1,120,
 .text 319,038 -> 318,325 bytes differing).
 
+After the csprite.h change (lane OD, 2026-12-10): the four campaign-editor
+readers of `stdafx.h` (GameResource, Player, PrimarySkillTraits,
+SkillMasteryTraits) admit one common guard shift near 0, +3 (guard
+intervals against each object's other placed symbols); 0 fails only
+SkillMasteryTraits. +3 is VC5's AppWizard block (no afxdtctl) with
+`<afxsock.h>` or `<afxmt.h>`, or one more header of three static members
+(`bitmap16.h`, `palette.h`); the campaign editor imports no WSOCK32, uses
+no MFC synchronization objects and no bitmap class in those units, so none
+is a natural form. artifact: its two buffers' scope numbers and its guard
+number cannot put retail's order in both the game (guard between the slot
+masks and the combination table) and the campaign editor
+(`artifactSlotStrings` before the combination table) with the
+Dreamcast-named loader: `artifactStrings` sorts above the namespace in both
+only at scope 17, where the game's guard would need number 11 (the tree
+gives 20). Complete's Libraries objects (resource, sample, lodfile) run no
+terrain-mask initializers in any image (the game's one unmatched
+initializer sits between cspriteframe and cursor), so unlike SoD's they
+read no mask header and their counters are unaffected.
+
 artifact's statics, by scope number (the running count in their
 decorated names): retail's walk needs `artifactStrings` (now scope 8, key
 386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
