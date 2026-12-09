@@ -367,8 +367,9 @@ creaturetype at 01:43:32 and GameResource compiled as the campaign editor's
 copy at 01:43:28 (both objects exact; GameResource needs no +1 any more).
 Still open: Player (+1), SkillMasteryTraits (+9 now) and PrimarySkillTraits
 (no fit with its inferred names), TownTypeTraits's second guard (+1 between
-its functions), herodefs, artifact (+8 bytes, so everything behind
-MainFrame's object is now 8 above retail instead of 8 below), cspriteframe.
+its functions), herodefs, artifact (+8 bytes: with CampaignEditorText's -8 and GameResource's +8
+gone, it alone keeps everything behind MainFrame's object 8 above
+retail), cspriteframe.
 The campaign editor's RTTI emission order moved with the front-end heap
 (data-order 10 -> 14; same-offset .rdata 5,506 -> 5,658, .data 987 -> 1,120,
 .text 319,038 -> 318,325 bytes differing).
