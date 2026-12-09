@@ -278,7 +278,7 @@ TScenarioPropsProloguePage::TScenarioPropsProloguePage(const TScenario& oldScena
 VA(0x0042d530, 0x24)
 CString TScenarioPropsProloguePage::getCheckText() const
 {
-    return kHasPrologueStr;
+    return kWithPrologueStr;
 }
 
 VA(0x0042d560, 0xc)
@@ -310,7 +310,7 @@ TScenarioPropsEpiloguePage::TScenarioPropsEpiloguePage(const TScenario& oldScena
 VA(0x0042d660, 0x24)
 CString TScenarioPropsEpiloguePage::getCheckText() const
 {
-    return kHasEpilogueStr;
+    return kWithEpiloguePresentStr;
 }
 
 VA(0x0042d690, 0xc)

@@ -597,16 +597,16 @@ void reportCreateFailure(const string& fileName, const TCampaignScenarioMap::TCr
 {
     CString prompt;
     if (dynamic_cast<const TCampaignScenarioMap::TMapFileIsInvalid*>(&failure) != NULL) {
-        prompt.Format(kMapInvalidFmtStr, fileName.c_str());
+        prompt.Format(kMapBadFmtStr, fileName.c_str());
     } else if (dynamic_cast<const TCampaignScenarioMap::TMapIsUnplayable*>(&failure) != NULL) {
-        prompt.Format(kMapUnplayableFmtStr, fileName.c_str());
+        prompt.Format(kScenarioNoHumanPlayerFmtStr, fileName.c_str());
     } else {
         const TCampaignScenarioMap::TMapFileIsIncorrectVersion& versionFailure =
             static_cast<const TCampaignScenarioMap::TMapFileIsIncorrectVersion&>(failure);
         int maxVersion = versionFailure.m_maxVersion;
         if (versionFailure.m_version <= maxVersion
             && versionFailure.m_version >= maxVersion - 1)
-            prompt.Format(kMapOldVersionFmtStr, fileName.c_str());
+            prompt.Format(kOlderVersionFmtStr, fileName.c_str());
         else
             prompt.Format(kMapInvalidVersionFmtStr, fileName.c_str());
     }
@@ -1115,7 +1115,7 @@ void TCampaignDoc::OnImportText()
         *_m_pCampaign = campaign;
         SetModifiedFlag();
         CString prompt;
-        prompt.Format(kImportSucceededFmtStr, (LPCTSTR)pathName);
+        prompt.Format(kTextImportDoneFormatStr, (LPCTSTR)pathName);
         AfxMessageBox(prompt);
     }
 }

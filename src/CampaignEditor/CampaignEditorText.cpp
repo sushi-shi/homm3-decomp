@@ -82,14 +82,17 @@ VA_COMPGEN(0x00417060, 0xb, STATIC_CTOR, kPlayerNameFmtStr)
 DATA(0x004c7454) const char* const& kPlayerNameFmtStr = akGeneralStringImp[10];
 VA_COMPGEN(0x00417080, 0xb, STATIC_CTOR, kRandomTownStr)
 DATA(0x004c7160) const char* const& kRandomTownStr = akGeneralStringImp[11];
-VA_COMPGEN(0x004170a0, 0xb, STATIC_CTOR, kMapInvalidFmtStr)
-DATA(0x004c7080) const char* const& kMapInvalidFmtStr = akGeneralStringImp[12];
-VA_COMPGEN(0x004170c0, 0xb, STATIC_CTOR, kMapUnplayableFmtStr)
-DATA(0x004c7458) const char* const& kMapUnplayableFmtStr = akGeneralStringImp[13];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004170a0, 0xb, STATIC_CTOR, kMapBadFmtStr)
+DATA(0x004c7080) const char* const& kMapBadFmtStr = akGeneralStringImp[12];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004170c0, 0xb, STATIC_CTOR, kScenarioNoHumanPlayerFmtStr)
+DATA(0x004c7458) const char* const& kScenarioNoHumanPlayerFmtStr = akGeneralStringImp[13];
 VA_COMPGEN(0x004170e0, 0xb, STATIC_CTOR, kMapInvalidVersionFmtStr)
 DATA(0x004c7088) const char* const& kMapInvalidVersionFmtStr = akGeneralStringImp[14];
-VA_COMPGEN(0x00417100, 0xb, STATIC_CTOR, kMapOldVersionFmtStr)
-DATA(0x004c7028) const char* const& kMapOldVersionFmtStr = akGeneralStringImp[15];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417100, 0xb, STATIC_CTOR, kOlderVersionFmtStr)
+DATA(0x004c7028) const char* const& kOlderVersionFmtStr = akGeneralStringImp[15];
 VA_COMPGEN(0x00417120, 0xb, STATIC_CTOR, kInvalidCampaignVersionFmtStr)
 DATA(0x004c7050) const char* const& kInvalidCampaignVersionFmtStr = akGeneralStringImp[16];
 VA_COMPGEN(0x00417140, 0xb, STATIC_CTOR, kInvalidCampaignFileStr)
@@ -128,25 +131,29 @@ DATA(0x004c715c) const char* const& kMapFileFilterStr = akGeneralStringImp[30];
 // Name fits retail's .bss order; no native spelling.
 VA_COMPGEN(0x00417300, 0xb, STATIC_CTOR, kProloguePageTitleStr)
 DATA(0x004c6fc8) const char* const& kProloguePageTitleStr = akGeneralStringImp[31];
-VA_COMPGEN(0x00417320, 0xb, STATIC_CTOR, kHasPrologueStr)
-DATA(0x004c704c) const char* const& kHasPrologueStr = akGeneralStringImp[32];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417320, 0xb, STATIC_CTOR, kWithPrologueStr)
+DATA(0x004c704c) const char* const& kWithPrologueStr = akGeneralStringImp[32];
 // Name fits retail's .bss order; no native spelling.
 VA_COMPGEN(0x00417340, 0xb, STATIC_CTOR, kEpiloguePageTitleStr)
 DATA(0x004c7168) const char* const& kEpiloguePageTitleStr = akGeneralStringImp[33];
-VA_COMPGEN(0x00417360, 0xb, STATIC_CTOR, kHasEpilogueStr)
-DATA(0x004c7164) const char* const& kHasEpilogueStr = akGeneralStringImp[34];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417360, 0xb, STATIC_CTOR, kWithEpiloguePresentStr)
+DATA(0x004c7164) const char* const& kWithEpiloguePresentStr = akGeneralStringImp[34];
 VA_COMPGEN(0x00417380, 0xb, STATIC_CTOR, kScenarioPropsSheetCaptionStr)
 DATA(0x004c6f64) const char* const& kScenarioPropsSheetCaptionStr = akGeneralStringImp[35];
 // Name fits retail's .bss order; no native spelling.
 VA_COMPGEN(0x004173a0, 0xb, STATIC_CTOR, kBonusSpellFmtStr)
 DATA(0x004c6f70) const char* const& kBonusSpellFmtStr = akGeneralStringImp[36];
-VA_COMPGEN(0x004173c0, 0xb, STATIC_CTOR, kGiveBonusFmtStr)
-DATA(0x004c7190) const char* const& kGiveBonusFmtStr = akGeneralStringImp[37];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004173c0, 0xb, STATIC_CTOR, kGiveBonusToFormatStr)
+DATA(0x004c7190) const char* const& kGiveBonusToFormatStr = akGeneralStringImp[37];
 // Name fits retail's .bss order; no native spelling.
 VA_COMPGEN(0x004173e0, 0xb, STATIC_CTOR, kBuildingBonusFmtStr)
 DATA(0x004c7158) const char* const& kBuildingBonusFmtStr = akGeneralStringImp[38];
-VA_COMPGEN(0x00417400, 0xb, STATIC_CTOR, kReceiveBonusFmtStr)
-DATA(0x004c6fc4) const char* const& kReceiveBonusFmtStr = akGeneralStringImp[39];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x00417400, 0xb, STATIC_CTOR, kRecipientBonusFmtStr)
+DATA(0x004c6fc4) const char* const& kRecipientBonusFmtStr = akGeneralStringImp[39];
 VA_COMPGEN(0x00417420, 0xb, STATIC_CTOR, kCancelStr)
 DATA(0x004c705c) const char* const& kCancelStr = akGeneralStringImp[40];
 VA_COMPGEN(0x00417440, 0xb, STATIC_CTOR, kHelpStr)
@@ -156,8 +163,9 @@ DATA(0x004c7474) const char* const& kTextFileFilterStr = akGeneralStringImp[42];
 // Name fits retail's .bss order; no native spelling.
 VA_COMPGEN(0x00417480, 0xb, STATIC_CTOR, kImportFailFmtStr)
 DATA(0x004c6f6c) const char* const& kImportFailFmtStr = akGeneralStringImp[43];
-VA_COMPGEN(0x004174a0, 0xb, STATIC_CTOR, kImportSucceededFmtStr)
-DATA(0x004c7140) const char* const& kImportSucceededFmtStr = akGeneralStringImp[44];
+// Name fits retail's .bss order; no native spelling.
+VA_COMPGEN(0x004174a0, 0xb, STATIC_CTOR, kTextImportDoneFormatStr)
+DATA(0x004c7140) const char* const& kTextImportDoneFormatStr = akGeneralStringImp[44];
 VA_COMPGEN(0x004174c0, 0xb, STATIC_CTOR, kNameStr)
 DATA(0x004c7450) const char* const& kNameStr = akGeneralStringImp[45];
 VA_COMPGEN(0x004174e0, 0xb, STATIC_CTOR, kDescriptionStr)

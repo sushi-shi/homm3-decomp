@@ -257,7 +257,7 @@ const char* TGetScenarioStartingBonusNameFunc::_getHeroName(const TScenarioHeroB
 VA(0x0042e430, 0x97)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpell& bonus)
 {
-    _m_name.Format(kGiveBonusFmtStr,
+    _m_name.Format(kGiveBonusToFormatStr,
                    static_cast<const char*>(TFormattedString(kBonusSpellFmtStr, akSpellTraits[bonus.getSpell()].m_name)),
                    _getHeroName(bonus));
 }
@@ -268,7 +268,7 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusCreature& bonu
 {
     int creature = bonus.getStack().getCreatureType();
     unsigned int quantity = bonus.getStack().getQuantity();
-    _m_name.Format(kGiveBonusFmtStr,
+    _m_name.Format(kGiveBonusToFormatStr,
                    static_cast<const char*>(TFormattedString(
                        "%d %s", quantity,
                        creature >= 0 && creature <= 150
@@ -288,13 +288,13 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusBuilding& bonu
 VA(0x0042e5f0, 0x38)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusArtifact& bonus)
 {
-    _m_name.Format(kGiveBonusFmtStr, akArtifactTraits[bonus.getArtifact()].m_name, _getHeroName(bonus));
+    _m_name.Format(kGiveBonusToFormatStr, akArtifactTraits[bonus.getArtifact()].m_name, _getHeroName(bonus));
 }
 
 VA(0x0042e630, 0x9d)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& bonus)
 {
-    _m_name.Format(kGiveBonusFmtStr,
+    _m_name.Format(kGiveBonusToFormatStr,
                    static_cast<const char*>(TFormattedString("%s %s", akSpellTraits[bonus.getSpell()].m_name,
                                                              akArtifactTraits[eArtifactSpellScroll].m_name)),
                    _getHeroName(bonus));
@@ -322,13 +322,13 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusPrimarySkill& 
         if (quantity > 0)
             skills += TFormattedString(", +%d %s", quantity, akHeroPrimarySkillTraits[skill].m_name);
     }
-    _m_name.Format(kGiveBonusFmtStr, (const char*)skills, _getHeroName(bonus));
+    _m_name.Format(kGiveBonusToFormatStr, (const char*)skills, _getHeroName(bonus));
 }
 
 VA(0x0042e800, 0x9c)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSecondarySkill& bonus)
 {
-    _m_name.Format(kGiveBonusFmtStr,
+    _m_name.Format(kGiveBonusToFormatStr,
                    static_cast<const char*>(TFormattedString(
                        "%s %s", akHeroSkillMasteryTraits[bonus.getLevel() - eMasteryBasic].m_name,
                        akSSkillTraits[bonus.getSkill()].m_name)),
@@ -349,7 +349,7 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusResource& bonu
                         akGameResourceTypeTraits[eResourceGems].m_name);
     else
         resource = akGameResourceTypeTraits[bonus.getResource()].m_name;
-    _m_name.Format(kReceiveBonusFmtStr, bonus.getAmount(), static_cast<const char*>(resource));
+    _m_name.Format(kRecipientBonusFmtStr, bonus.getAmount(), static_cast<const char*>(resource));
 }
 
 VA(0x0042e990, 0x8)
