@@ -33,6 +33,9 @@ for the symbols. VC6 RTM and SP3 emit the same `/Od` code, so (od_ours.py)
 
 What it shows:
 
+  score     (od_score.py) every function of ours scored against its /Od
+            body, banked CUR/MAX/HIST in config/od_baseline.tsv: the
+            second byte target;
   compare   per function, the calls the /Od build makes that ours does not
             (a helper our source pastes or lacks) and the reverse;
   diff      one function's /Od body against ours, frame slots numbered by
@@ -55,6 +58,7 @@ retail, never a verdict. The executable is never run; it is only parsed and
 verified against its pinned size and SHA-256.
 
   homm3 odbuild compile [UNIT ...]
+  homm3 odbuild score [UNIT ...] [--bank] [--write-readme] [--list KIND]
   homm3 odbuild pair | compare | sites | ours | lacking | helpers [--out build/od-build]
   homm3 odbuild diff NAME [--od VA]
   homm3 odbuild show VA|NAME
