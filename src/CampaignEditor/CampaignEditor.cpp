@@ -281,9 +281,9 @@ BOOL TCampaignEditorApp::InitInstance()
         }
         if (!InitializeCampaignMapTraitsTable())
             throw TRuntimeError();
-        if (!initializeCampaignMusicTable())
+        if (!InitializeCampaignMusicTraitsTable())
             throw TRuntimeError();
-        if (!initializeCampaignMovieTraitsTable())
+        if (!InitializeCampaignMovieTraitsTable())
             throw TRuntimeError();
         InitializePlayerTraitsTable();
         InitializeArtifactTraitsTable();

@@ -920,7 +920,7 @@ experiments are described in the [link layout reference](link-layout.md#import-l
 - **10/8168, round 3.** The /Od SoD 3.1 game (`homm3 odbuild`'s pairing)
   names no unloaded C-library member either: the campaign units there are
   `InitializeCampaignMapTraitsTable`, the unreferenced
-  `initializeCampaignMovieTraitsTable` and `initializeCampaignMusicTable`
+  `InitializeCampaignMovieTraitsTable` and `InitializeCampaignMusicTraitsTable`
   with their static destructors, calling `strlen`, `memcpy` and `new`
   only; every C-library callee of the bodies Complete dropped
   (`odbuild lacking`) in units the campaign editor also compiles is a

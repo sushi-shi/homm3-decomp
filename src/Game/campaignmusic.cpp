@@ -80,9 +80,13 @@ DATA(0x0066c090) SCampaignMusicCue g_campaignMusicCues[49] = {
 
 DATA(0x0066c218) const SCampaignMusicCue* g_campaignMusicTraits = g_campaignMusicCues;
 
+// The table loader's and its buffer's names follow campaignmap's
+// InitializeCampaignMapTraitsTable and pAutoTextBuf; with them the guard and
+// the buffer take retail's .bss order in the game and the campaign editor.
+// No native spelling.
 VA(0x0045e250, 0x160)
 MAC_ADDRESS(0x21dd80, 0x1c4)
-bool initializeCampaignMusicTable()
+bool InitializeCampaignMusicTraitsTable()
 {
     TResourcePtr<TTextResource> textResource(
         ResourceManager::GetText(
@@ -95,15 +99,15 @@ bool initializeCampaignMusicTable()
     for (cue = 0; cue < CAMPAIGN_MUSIC_CUE_COUNT; ++cue)
         strSize += strlen(textResource->GetText(cue)) + 1;
 
-    DATA_COMPGEN_GUARD(0x00694e18, campaignMusicTracksGuard, campaignMusicTracks)
+    DATA_COMPGEN_GUARD(0x00694e18, pAutoTextBufGuard, pAutoTextBuf)
 
-    VA_COMPGEN(0x0045e3b0, 0x16, STATIC_DTOR, campaignMusicTracks)
+    VA_COMPGEN(0x0045e3b0, 0x16, STATIC_DTOR, pAutoTextBuf)
     DATA(0x00694e20)
-    static TAutoArrayPtr<char> campaignMusicTracks(new char[strSize]);
-    if (!campaignMusicTracks.get())
+    static TAutoArrayPtr<char> pAutoTextBuf(new char[strSize]);
+    if (!pAutoTextBuf.get())
         return false;
 
-    char* destination = campaignMusicTracks.get();
+    char* destination = pAutoTextBuf.get();
     for (cue = 0; cue < CAMPAIGN_MUSIC_CUE_COUNT; ++cue) {
         const char* source = textResource->GetText(cue);
         unsigned length = strlen(source) + 1;

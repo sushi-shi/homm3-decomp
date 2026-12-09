@@ -217,8 +217,8 @@ bool-returns	src/Game/army.cpp	*army::CanFit(*	Dreamcast public ?CanFit@army@@QB
 bool-returns	src/Game/army.cpp	*army::castEnchanterSpell(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Game/armygrp.cpp	*armyGroup::CanJoin(*	Dreamcast public ?CanJoin@armyGroup@@QBAHH@Z returns int (H): the interface is int
 bool-returns	src/Game/armygrp.cpp	*armyGroup::Add(*	Dreamcast public ?Add@armyGroup@@QAAHHHH@Z returns int (H): the interface is int
-bool-returns	src/Game/campaignmovie.cpp	*initializeCampaignMovieTraitsTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Game/campaignmusic.cpp	*initializeCampaignMusicTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/campaignmovie.cpp	*InitializeCampaignMovieTraitsTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/campaignmusic.cpp	*InitializeCampaignMusicTraitsTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Game/castle.cpp	*CanBuy(*	Dreamcast public ?CanBuy@@YAHPBVtown@@H@Z returns int (H): the interface is int
 bool-returns	src/Game/cmbtmgr.cpp	*combatManager::CheckApplyBadMorale(*	Dreamcast public ?CheckApplyBadMorale@combatManager@@QAAHHH@Z returns int (H): the interface is int
 bool-returns	src/Game/cmbtmgr.cpp	*combatManager::applyAzureDragonFear(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven

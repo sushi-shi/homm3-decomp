@@ -104,7 +104,7 @@ Comment-only commits (token streams unchanged), one or two headers each:
   `VisitedArena`, the mine padding byte, the MonPix note).
 - Editor follow-ups: `SPELL_FLAG_DISABLED_BY_DEFAULT` replaces `0x2000` at
   five sites in four map-editor dialogs; `CampaignEditor.cpp`'s local
-  declaration of `initializeCampaignMovieTraitsTable` removed
+  declaration of `InitializeCampaignMovieTraitsTable` removed
   (campaignmovie.h is in its closure).
 
 - Rename (pure, one commit): `hero::m_hasCustomName`/`m_customName` ->

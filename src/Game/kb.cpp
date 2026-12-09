@@ -392,7 +392,7 @@ void PollSound()
 //   0x405d80  advmgr.obj     InitializeExtraInfoText
 //   0x4d71a0  hero.obj       InitializeHeroSpecificAbilitiesTable
 //                                                             (herospec.txt)
-//   0x45e250  campaignmusic  initializeCampaignMusicTable (cmpmusic.txt); no
+//   0x45e250  campaignmusic  InitializeCampaignMusicTraitsTable (cmpmusic.txt); no
 //             Dreamcast row.
 // The remaining declarations below are the ordinary free functions whose
 // bodies are claimed elsewhere but whose owner headers carry them only as
@@ -403,7 +403,7 @@ bool InitializeCreatureGeneratorNames();
 void InitializeAdvObjectTypeTraitsTable();
 bool InitializeExtraInfoText();
 bool InitializeHeroSpecificAbilitiesTable();
-bool initializeCampaignMusicTable();
+bool InitializeCampaignMusicTraitsTable();
 static int InterpretCommandLine();
 // DC InitMainClasses is (static); EarlySetup calls it before its body.
 static void InitMainClasses();
@@ -3441,7 +3441,7 @@ static bool LoadGameData()
         return false;
     if (!InitializeArrayText())
         return false;
-    return initializeCampaignMusicTable();
+    return InitializeCampaignMusicTraitsTable();
 }
 
 // The helper is source-static and only oldmain calls
