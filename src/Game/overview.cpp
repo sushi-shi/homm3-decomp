@@ -1309,20 +1309,18 @@ static long get_last_backpack_index(long hero_number)
 {
     if (hero_number >= gpGame->GetLocalPlayer()->numHeroes)
         return 0;
-    hero* currHero = gpGame->GetHero(
-        gpGame->GetLocalPlayer()->heroes[hero_number]);
+    int heroId = gpGame->GetLocalPlayer()->heroes[hero_number];
+    hero* currHero = gpGame->GetHero(heroId);
     return currHero->get_last_backpack_index();
 }
 
 // Dreamcast proves these as two ordinary static source helpers, each with the
 // selected hero index, one backpack-bound query and one conditional refresh.
-// TOverviewWindow::WindowHandler's residual is in these expansions: where
-// the backpack-bound query is expanded, retail zero-extends the start byte
-// into eax for the three decrement rows and ours into edx; where retail
-// keeps the query as a call (row 3) both use edx. The page arms' scratch
-// registers differ from row 2 on. Byte-flat in decrement_backpack_start: the
-// four orders of the three addends, an int bound, an int hero index, and an
-// explicit unsigned char cast on the stored remainder.
+// TOverviewWindow::WindowHandler expands them exactly once the /Od SoD 3.1
+// shapes are all in: get_last_backpack_index holds the hero id in a local
+// (0x5da240) and the handler's two page-select arms start with
+// `if (rightMouse) break;` (0x5dd3f0). Either alone scores lower (97.69,
+// 95.77 against 98.29 without both); together the handler is exact.
 // Complete emits no standalone copies: VC6 expands every call below, while
 // independently choosing whether to expand get_last_backpack_index within
 // each expansion.
@@ -2693,11 +2691,15 @@ int TOverviewWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case OVERVIEW_SELECT_HEROES_ID:
+                if (rightMouse)
+                    break;
                 if (giOverviewType != 0)
                     gpGame->SetupNewOverviewType(0, true);
                 gpWindowManager->UpdateScreen();
                 break;
             case OVERVIEW_SELECT_TOWNS_ID:
+                if (rightMouse)
+                    break;
                 if (giOverviewType != 1)
                     gpGame->SetupNewOverviewType(1, true);
                 gpWindowManager->UpdateScreen();
@@ -2847,8 +2849,8 @@ int TOverviewWindow::WindowHandler(message& msg)
                 DoFlaggableButtons(OVERVIEW_FLAGGABLE_END);
                 break;
             case OVERVIEW_CONTROL_14_ID:
-                res = 1;
                 gpWindowManager->dialogReturn = msg.codeY;
+                res = 1;
                 break;
             }
             break;
