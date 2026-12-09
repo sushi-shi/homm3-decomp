@@ -165,9 +165,6 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
       EnemyGroup(g),
       m_magicTerrain(magicTerrain)
 {
-    // DC181 names the cache hook; its Complete body is empty.
-    ResourceManager::del_Spr_from_Cache();
-
     if (h.id != LastHero) {
         LastPage = -1;
         LastSchool = const_invalid_school;
@@ -370,7 +367,6 @@ TSpellbookWindow::~TSpellbookWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 VA(0x0059c970, 0x1B)

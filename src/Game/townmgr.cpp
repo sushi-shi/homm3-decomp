@@ -929,7 +929,6 @@ townObject::~townObject()
         ResourceManager::Dispose(objOutline);
     if (objHotspot)
         ResourceManager::Dispose(objHotspot);
-    ResourceManager::del_Spr_from_Cache();
 }
 
 DC_ADDRESS(0x16a224, 0x42)
@@ -1633,7 +1632,6 @@ DC_LOC(2716, 114)
 int townManager::Open(int newPriority)
 {
     gpInputManager->Flush();
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:2733
     StartMouseThread();
     gpGame->CheckHeroConsistency();
     PollSound();
@@ -1825,7 +1823,6 @@ MAC_ADDRESS(0x1be520, 0xac)
 DC_LOC(2833, 20)
 void townManager::ChangeTown(bool fade)
 {
-    ResourceManager::del_Spr_from_Cache();
     StartMouseThread();
     SetupExtraStuff();
     SetupTown(fade);
@@ -2090,7 +2087,6 @@ void townManager::UnloadTown()
         delete panorama;
         panorama = NULL;
     }
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:3169
 }
 
 // The manager's Close, slot 1 of vtable 0x643720 and the second of its
@@ -2630,7 +2626,6 @@ DC_LOC(3859, 78)
 TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
     : CAdvPopup(0, 0, 800, 600, SAVEBACK)
 {
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:3861
     Widgets.reserve(30);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(0, 0, 800, 600, 0,
@@ -2767,7 +2762,6 @@ TThievesGuildWindow::~TThievesGuildWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 // Eight player columns shared by the guild builder, rollover and click handler.
@@ -2914,7 +2908,6 @@ DC_LOC(4302, 160)
 THallWindow::THallWindow(int which)
     : CAdvPopup(0, 0, 800, 600, 0)
 {
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:4303
     const int slotX[7] = { 34, 131, 228, 325, 422, 519, 616 };
     const int slotY[5] = { 37, 141, 245, 349, 453 };
     const int hallX[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
@@ -3183,7 +3176,6 @@ THallWindow::~THallWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 VA(0x005cc980, 0x179F)
@@ -3193,7 +3185,6 @@ DC_LOC(4476, 128)
 TMageGuildWindow::TMageGuildWindow()
     : CAdvPopup(0, 0, 800, 600, 0)
 {
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:4477
     Widgets.reserve(77);
 
     Widgets.push_back(new bitmapBorder16(0, 0, 800, 600, 0,
@@ -3361,7 +3352,6 @@ TMageGuildWindow::~TMageGuildWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 // The mage guild page's rollover line. The page lays its thirty spell
@@ -3595,7 +3585,6 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     : CAdvPopup(125, 102, 549, 392,
                 SAVEBACK | DROP_SHADOW)
 {
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:4810
     thisHero = inHero;
     is_join_dialog = false;
     Widgets.reserve(51);
@@ -3810,7 +3799,6 @@ type_garrison_base_window::~type_garrison_base_window()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 // The garrison dialog's status line, and the town page's command with
@@ -4163,7 +4151,6 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
 {
     int cost = akCreatureTypeTraits[g_blacksmithMachines[townType]].cost[6];
     m_townType = townType;
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:5218
     Widgets.reserve(12);
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 0,
@@ -4254,7 +4241,6 @@ TBlacksmithWindow::~TBlacksmithWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 VA(0x005d1aa0, 0xB3)
@@ -4404,7 +4390,6 @@ TShipWindow::TShipWindow(int townType)
                 SAVEBACK | DROP_SHADOW)
 {
     m_boatFrame = 0;
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:5396
     Widgets.reserve(12);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(0, 0, width, height, 0,
@@ -4490,7 +4475,6 @@ TShipWindow::~TShipWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 DC_ADDRESS(0x174654, 0x4)
@@ -5935,7 +5919,6 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
     : CAdvPopup(x2, y2, 0x18b, 0x208,
                 SAVEBACK | DROP_SHADOW)
 {
-    ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:7211
     m_buildingId = Id;
     Widgets.reserve(18);
 
@@ -6003,7 +5986,6 @@ TBuyBuildWindow::~TBuyBuildWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 // The buy-build window's prerequisite-text formatter. It starts from the
@@ -6656,7 +6638,6 @@ TTavernWindow::~TTavernWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 VA(0x005d7920, 0x20A)
@@ -6857,7 +6838,6 @@ MAC_ADDRESS(0x1d5c14, 0x84)
 DC_LOC(8037, 8)
 int TTavernWindow::Open(int newPriority, bool update)
 {
-    ResourceManager::del_Spr_from_Cache();
     VideoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
     int result = heroWindow::Open(newPriority, update);
     if (result)
@@ -7624,7 +7604,6 @@ TCastleWindow::~TCastleWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 // ---------------------------------------------------------------------

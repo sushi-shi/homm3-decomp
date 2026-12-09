@@ -3831,7 +3831,6 @@ THeroScreenWindow::THeroScreenWindow()
     : CAdvPopup(0x40, 7, 0x2a0, 0x24a,
                 SAVEBACK | DROP_SHADOW)
 {
-    ResourceManager::del_Spr_from_Cache();  // DC hero.cpp:3965
     m_topHero = 0;
     Widgets.reserve(121);
     m_field64 = Widgets.back();

@@ -550,7 +550,6 @@ DC_LOC(764, 244)
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    ResourceManager::del_Spr_from_Cache();
     unsigned char bitMask[MAP_SELECTED_32_ID - MAP_SELECTED_1_ID + 1];
     int numPreReqs;
     int mx;
@@ -1151,7 +1150,6 @@ static int CampaignBriefHandler(message& msg)
         int difficulty = gpGame->sSetup.difficulty;
 
         gpGame->sCampaign.iCurMap = static_cast<signed char>(selected);
-        ResourceManager::del_Spr_from_Cache();
         if (gpGame->sCampaign.iCurrentCampaign != CAMPAIGN_NEUTRAL1
             || selected != GAME_SCENARIO_2)
             gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);

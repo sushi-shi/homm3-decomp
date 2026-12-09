@@ -8752,9 +8752,9 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 
     ResourceManager::Dispose(Resource);
-    for (unsigned int portrait = 0; portrait < kNumHeroPortraits + 1; ++portrait) {
-        if (HeroPix[portrait])
-            ResourceManager::Dispose(HeroPix[portrait]);
+    for (i = 0; i < kNumHeroPortraits + 1; ++i) {
+        if (HeroPix[i])
+            ResourceManager::Dispose(HeroPix[i]);
     }
 
     ResourceManager::Dispose(TownPix);
@@ -8784,9 +8784,16 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
         saveHeader = NULL;
     }
 
-    // Dreamcast line 4069 guards this cache cleanup; the Complete helper is empty.
+    // Dreamcast line 4069 is `if (!saveGameMode) del_Spr_from_Cache();`, its
+    // sprite-cache sweep. No Windows build has the sweep: the /Od SoD 3.1
+    // game has neither the function nor a call, and its destructor
+    // (0x679280) ends at the saveHeader block. An `if` whose statement is
+    // empty compiles to nothing at /Od and still counts here: with it the
+    // member destructors are expanded as in retail (100%), without it they
+    // are not (96.94%). So the statement stood in the Windows source with
+    // the sweep compiled away; how that was spelled is not known.
     if (!saveGameMode)
-        ResourceManager::del_Spr_from_Cache();
+        ;
 }
 
 VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // dc 0x1495e4

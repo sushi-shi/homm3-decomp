@@ -1206,7 +1206,6 @@ DC_LOC(1307, 86)
 TViewWorldWindow::TViewWorldWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    ResourceManager::del_Spr_from_Cache();
     x = 0;
     y = 0;
     width = WINDOW_SCREEN_WIDTH;
@@ -1407,7 +1406,6 @@ TViewWorldWindow::~TViewWorldWindow()
         if (*it)
             delete *it;
     }
-    ResourceManager::del_Spr_from_Cache();
 }
 
 // Complete-only address-taken callback for the iAm003 surface button; the

@@ -542,7 +542,6 @@ int combatManager::Open(int newPriority)
     gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
     gpSoundManager->StopAllSamples(1);
-    ResourceManager::del_Spr_from_Cache();  // DC cmbtmgr.cpp:599
 
     if (!IsQuickCombat()) {
         char name[20];

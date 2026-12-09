@@ -1870,9 +1870,6 @@ DC_LOC(2017, 67)
 TOverviewWindow::TOverviewWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    // DC overview.cpp:2018 calls the cache sweep before widget setup.
-    // Complete's canonical helper is empty and release-elided.
-    ResourceManager::del_Spr_from_Cache();
     Widgets.reserve(100);
 
     Widgets.push_back(new bitmapBorder(

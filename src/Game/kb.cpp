@@ -289,7 +289,6 @@ void IncProgressBar(bool bUpdate)
     DrawProgressCount();
     if (bUpdate)
         gpWindowManager->UpdateScreen(395, 548, 358, 16);
-    ResourceManager::del_Spr_from_Cache();
 }
 
 VA(0x004ed350, 0xF3)
