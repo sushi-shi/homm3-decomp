@@ -308,7 +308,7 @@ bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* spe
         return false;
 
     Add(new textWidget(30, 26, width - 60, 36,
-        GameText->GetText(GENERAL_TEXT_SCENARIO_STARTING_HERO_CAPTION), "medfont.fnt", font::PRIMARY,
+        (*GameText)[GENERAL_TEXT_SCENARIO_STARTING_HERO_CAPTION], "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
     Add(new CBitmapWidget((width - heroPick->GetWidth()) / 2, 56, heroPick));
 
@@ -318,7 +318,7 @@ bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* spe
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 
     Add(new textWidget(30, 122, width - 60, 36,
-        GameText->GetText(GENERAL_TEXT_SCENARIO_HERO_SPECIALTY_CAPTION), "medfont.fnt", font::PRIMARY,
+        (*GameText)[GENERAL_TEXT_SCENARIO_HERO_SPECIALTY_CAPTION], "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
     Add(new CSpriteWidget((width - specialtyIcon->GetWidth()) / 2, 149,
         specialtyIcon, frame));
@@ -366,14 +366,14 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
         return false;
 
     Add(new textWidget(10, 26, width - 20, 36,
-        GameText->GetText(GENERAL_TEXT_SCENARIO_TOWN_ALIGNMENT_CAPTION), "medfont.fnt", font::PRIMARY,
+        (*GameText)[GENERAL_TEXT_SCENARIO_TOWN_ALIGNMENT_CAPTION], "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
     Add(new CSpriteWidget((width - town->GetWidth()) / 2, 60, town, frame));
     Add(new textWidget(10, 95, width - 20, 18,
         townManager::GetTownTypeName(townType), "smalfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
     Add(new textWidget(10, 127, width - 20, 36,
-        GameText->GetText(GENERAL_TEXT_SCENARIO_ASSOCIATED_CREATURES_CAPTION), "medfont.fnt", font::PRIMARY,
+        (*GameText)[GENERAL_TEXT_SCENARIO_ASSOCIATED_CREATURES_CAPTION], "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
     int centerX = width / 2;
@@ -452,12 +452,12 @@ bool CTeamAlignmentDlg::CreateWin()
         return false;
 
     Add(new textWidget(10, 20, width - 20, 36,
-        GameText->GetText(GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION), "medfont.fnt", font::PRIMARY,
+        (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION], "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
     for (int team = 0; team < teamCount; ++team) {
         int rowY = team * 50 + 56;
-        sprintf(sTemp, GameText->GetText(GENERAL_TEXT_TEAM_NUMBER_FORMAT), team + 1);
+        sprintf(sTemp, (*GameText)[GENERAL_TEXT_TEAM_NUMBER_FORMAT], team + 1);
         Add(new textWidget(10, rowY, width - 20, 18, sTemp,
             "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 

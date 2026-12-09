@@ -504,6 +504,11 @@ void TViewArmyWindow::DoModal()
 // Influence slot, and the dialog/rollover texts call GetText directly
 // (the Dreamcast build uses operator=, TTextResource::operator[] and a
 // copied spell value).
+// The /Od SoD 3.1 build (0x71b790) has the Dreamcast's three spellings on
+// Windows too: basic_string::operator=, TTextResource::operator[] at all
+// nine lookups and no reference. They score 99.97 here (the tail's
+// `add eax, esi` commutes), so the three exact spellings stay until what
+// else differs is found.
 VA(0x005f4850, 0x7D7)
 DC_ADDRESS(0x191804, 0x604)
 MAC_ADDRESS(0x200864, 0x814)  // direct caller + convertID2HelpID + help table

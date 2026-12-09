@@ -665,8 +665,8 @@ bool LoadAnimHeaders()
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (g_expansionVideoFile == INVALID_HANDLE_VALUE) {
-            MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
-                GameText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
+            MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
+                (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
             return false;
         }
         ReadFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread, NULL);
@@ -677,8 +677,8 @@ bool LoadAnimHeaders()
     g_installedVideoFile = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_installedVideoFile == INVALID_HANDLE_VALUE) {
-        MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
-            GameText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
+        MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
+            (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
         return false;
     }
     ReadFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread, NULL);
@@ -719,8 +719,8 @@ bool LoadSoundHeaders()
     SoundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (SoundFile == INVALID_HANDLE_VALUE) {
-        MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
-            GameText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
+        MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
+            (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
         return false;
     }
     ReadFile(SoundFile, &numSound, sizeof(numSound), &nread, NULL);
@@ -733,8 +733,8 @@ bool LoadSoundHeaders()
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (SoundFileCD == INVALID_HANDLE_VALUE) {
-            MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
-                GameText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
+            MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
+                (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
             return false;
         }
         ReadFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread, NULL);

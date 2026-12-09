@@ -1419,7 +1419,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                                                 ARMAGEDDONS_BLADE_MAP)
         && ourHero->id != eHeroGelu) {
         NormalDialog(
-            GameText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY),
+            (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -1858,7 +1858,7 @@ int swapManager::Main(message& msg)
                         == eArtifactNone)
                     {
                         int level = m_heroes[0]->Level;
-                        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
+                        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                                 level, hero::GetExperience(level + 1),
                                 m_heroes[0]->experience);
                         NormalDialog(
@@ -1874,7 +1874,7 @@ int swapManager::Main(message& msg)
                     if (holding_artifact.type
                         == eArtifactNone)
                     {
-                        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
+                        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[0]->name, m_heroes[0]->mana,
                                 m_heroes[0]->GetMaxMana());
                         NormalDialog(
@@ -1928,7 +1928,7 @@ int swapManager::Main(message& msg)
                         == eArtifactNone)
                     {
                         int level = m_heroes[1]->Level;
-                        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
+                        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                                 level, hero::GetExperience(level + 1),
                                 m_heroes[1]->experience);
                         NormalDialog(
@@ -1944,7 +1944,7 @@ int swapManager::Main(message& msg)
                     if (holding_artifact.type
                         == eArtifactNone)
                     {
-                        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
+                        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[1]->name, m_heroes[1]->mana,
                                 m_heroes[1]->GetMaxMana());
                         NormalDialog(
@@ -2081,7 +2081,7 @@ void swapManager::SetRolloverText(int codeY)
         break;
 
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
-        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
+        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                 m_heroes[codeY - kSwapRolloverHeroLeft]->name,
                 m_heroes[codeY - kSwapRolloverHeroLeft]->getClassName());
         break;
@@ -2118,7 +2118,7 @@ void swapManager::SetRolloverText(int codeY)
 
     case kSwapRolloverSplitLeft: case kSwapRolloverSplitRight:
         sprintf(gText, cHeroScreen[20],
-                GameText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
+                (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL]);
         break;
 
     case kSwapRolloverQuestLogLeft: case kSwapRolloverQuestLogRight:

@@ -508,7 +508,7 @@ void THillFortWindow::HandleClick(message& msg)
     switch (msg.codeY) {
     case HERO_PORTRAIT_ID:
         sprintf(gText,
-                GameText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
+                (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                 gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->getClassName());
         if (rightClick)
             NormalDialog(gText,

@@ -59,7 +59,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         171, 66, 58, 64, PORTRAIT_ID,
         akHeroTraits[thisHero->portrait].m_large_portrait_name, 0x800));
 
-    sprintf(gText, GameText->GetText(GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT),
+    sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
             thisHero->name);
     Widgets.push_back(new textWidget(
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
@@ -92,7 +92,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
             169, 325, 50, 46,
-            GameText->GetText(GENERAL_TEXT_LEVEL_UP_OR),
+            (*GameText)[GENERAL_TEXT_LEVEL_UP_OR],
             "medfont.fnt", font::PRIMARY, TEXT5_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
