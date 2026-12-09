@@ -4023,15 +4023,13 @@ DC_LOC(4179, 135)
 void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                    long& best_raw_value, bool explore_mode)
 {
-    long total_cost;
+    // Declarations in the /Od SoD 3.1 body's order (0x461550): path,
+    // max_distance, step (it first holds the look-ahead index), the
+    // trigger arm's cell, then first_step, standEnd and total_cost where
+    // they are first set; destination is a copy made in the loop.
     std::vector<pathCell> path;
-    // DC's lowered byte local is ambiguous; retail passes first_step and
-    // standEnd straight to attempt_step's proven bool parameters. Bool
-    // locals remove both candidate test/setne conversions and recover the
-    // retail frame and first returned-location copy (85.26% -> 86.18%).
-    bool first_step;
     long max_distance;
-    type_point destination;
+    long step;
 
     // Dreamcast line 4188 groups both comparisons and all four accessors in
     // one short-circuit statement; retail likewise constructs get_target's
@@ -4054,21 +4052,22 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
 
     if (path[0].m_startAtTrigger) {
         gpAdvManager->MobilizeCurrHero(0, false, true);
-        type_point point = current_hero->get_location();
-        NewmapCell* cell = gpGame->get_cell(point);
+        NewmapCell* cell = gpGame->get_cell(current_hero->get_location());
         gpAdvManager->DoAIEvent(cell, current_hero,
                                 current_hero->get_location());
         return;
     }
 
-    max_distance = min(static_cast<long>(path.size()) - 1, 7);
-    max_distance = min(path[max_distance].cost, current_hero->currMobility);
+    step = min(static_cast<long>(path.size()) - 1, 7);
+    max_distance = min(path[step].cost, current_hero->currMobility);
     max_distance = max(max_distance, 350);
-    first_step = true;
+    // DC's lowered byte local is ambiguous; retail passes first_step and
+    // standEnd straight to attempt_step's proven bool parameters.
+    bool first_step = true;
     bool standEnd = false;
-    total_cost = 0;
+    long total_cost = 0;
 
-    for (long step = 0; step < path.size(); ++step) {
+    for (step = 0; step < path.size(); ++step) {
         if (path[step].castle_gate) {
             check_gate_purchase(current_hero->get_location());
             check_gate_purchase(path[step]);
@@ -4116,9 +4115,10 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                 return;
         }
 
-        if (step + 1 >= path.size()
-            || static_cast<long>(path[step + 1].cost) - total_cost
-                   > current_hero->currMobility)
+        if (step + 1 >= path.size())
+            standEnd = true;
+        else if (static_cast<long>(path[step + 1].cost) - total_cost
+                 > current_hero->currMobility)
             standEnd = true;
 
         if (!attempt_step(current_hero, path[step], standEnd, first_step))
@@ -4136,7 +4136,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
         if (path[step].can_stop
             && current_hero->currMobility >= 100
             && !best_point.is_critical) {
-            destination = best_point;
+            type_point destination = best_point;
             AI_choose_destination(current_hero, max_distance, best_point,
                                   best_raw_value, false, explore_mode);
             if (destination != best_point) {
