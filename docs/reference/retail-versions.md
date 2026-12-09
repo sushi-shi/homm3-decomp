@@ -755,6 +755,69 @@ whose differing bytes are known product deltas.
   debug CRT. Caveat: a localizer tree with changed font code (its
   `GetTickCount`, `GetFileSize` and "Init Font Error" loader are Chinese
   font code) and SoD 3.1's source, so a difference is a lead, not proof.
+- **Lane FC (2026-12-09/10): the pairing redone, and what the bodies gave.**
+  The units are compiled as the /Od project was: `/Od /ZI` and `__cdecl`
+  (no `/Gr`, `/D__fastcall=`; a second `/Gr` compile only supplies our
+  names). 9,019 of our 12,715 functions are then byte-equal to an /Od body,
+  frame offsets included. Equal bodies name each other's callees and data
+  field by field (`scripts/homm3/analysis/od_ours.py`), so one of many equal
+  template instances is told by its callers; 11,508 of ours pair and 5,239
+  of Complete's 5,974 named functions. The /Od link order is alphabetical
+  by file name; our unit names that fall out of order show the original
+  file names began otherwise (`rmg` between quicktownwindow and
+  random_object_placer, `rmg_terrain` among the `t`, `rmg_voronoi` among
+  the `v`, `rmg_support` among the `l`, `gamecontext` between inputmgr and
+  kb, customcampaignwindow ahead of customcampaign).
+  - **The frames are declaration order, not name hashes.** `/Od /ZI` (edit
+    and continue) lays locals out as declared, `this` first; the name-hash
+    buckets of plain `/Od` (behavior catalog E1) do not apply
+    (`homm3.analysis.od_slots`, `homm3 odbuild frames`).
+  - **A body byte-equal at /Od is not yet exact at /O2**: what a function
+    expands matters as much. `TOverviewWindow::WindowHandler` went from
+    98.29% to exact only with two facts together, each of which alone
+    lowered it: a local in the static `get_last_backpack_index` it expands
+    and two dead `if (rightMouse) break;` guards in its own body. Work a
+    non-exact function together with the callees `odbuild ours` shows
+    unequal.
+  - **What /O2 drops still counts**: locals nothing reads
+    (`townManager::BuyBuild`, two zeroed ints: 99.98% -> exact), local
+    constants (`SetupCastle`), a guard that is constant false, two
+    identical switch arms written out separately (`SetupCastle`, Dungeon
+    and Stronghold: 99.45% -> exact), an `if` whose statement is empty
+    (`~TSingleSelectionWindow`: Dreamcast's `if (!saveGameMode)
+    del_Spr_from_Cache();` with the sweep compiled away; nothing at /Od,
+    100% against 96.94% at /O2).
+  - **Dreamcast-only calls are visible**: the /Od game has no
+    `del_Spr_from_Cache` body or call (32 sites removed;
+    `TCastleWindow`'s constructor 99.97% -> exact).
+  - **Text lookups**: `TTextResource::operator[]` is a forwarder (0x41d320)
+    to `GetText` (0x41d350): 1,418 calls in 411 functions against 75 direct
+    `GetText` calls, all in the `Initialize*Text` loaders. Restored at 842
+    sites; the copy retail retains (0x5cc8d0) is `operator[]`.
+  - **SoD 3.1 is not Complete everywhere.** Written as the /Od bodies have
+    them, `t_crossover_options::getText` with
+    `SCampaign::findLatestCrossoverScenario` drops from 98.71% to 75.91%
+    and `randomize_witch_hut` lowers `RandomizeEvents`; `RandomizeArtifact`
+    is a full guard-and-price routine in SoD and three lines in Complete.
+    These are recorded beside the functions, not imported. Fitted exact
+    bodies that contradict the /Od shape (`advManager::DoCombat`,
+    `TViewArmyWindow::WindowHandler`) stay exact with the shape noted.
+  - **Helper queue** (`homm3 odbuild compare`, callee by callee): the /Od
+    build calls, where ours reads fields, `TPoint<unsigned>::x()/y()` (20
+    functions), `TRmgMapItem::getZone` (17), a `(x, y) -> item` accessor of
+    the random map (0x6014c0, 17), `type_random_map::getWidth/getHeight`
+    (11), `SCampaign`'s score accessor (0x4a5e40, 7) and its two getters
+    (0x4a29b0, 0x4a3920; restored in `ValidateVictoryLossConditions`, 12
+    and 24 more callers to go), a `return m_2c > 0` predicate (0x496310,
+    11). Ours calls where SoD 3.1 read fields: `hero::get_secondary_skill`
+    (49 functions), `game::GetMine` (15), `army::get_owning_side` (14),
+    `combatManager::GetObstacle` (7): later helpers, left alone.
+  - `homm3 odbuild sites` lists the call sites of equal bodies whose
+    callees paired apart and says what each row rests on: `distinct` (two
+    different bodies: a real difference), `twin` (equal bodies told apart
+    only by other sites' votes: a shape, not a spelling), `one-body` (one
+    /Od function for two of our names, e.g. `Dispose(CSprite*)` and
+    `Dispose(resource*)`).
 - Its `h3ccmped.exe` (2000-07-08, RTM, release) is 5,748 of 5,750 functions
   identical to the Buka SoD 2000 campaign editor: no new campaign-editor
   evidence. Its `h3cmaped.exe` is `editors/zh-2000` byte for byte. Both are

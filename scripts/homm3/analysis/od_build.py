@@ -1396,7 +1396,10 @@ def od_fields(p: Pairing, relocs: set[int], va: int) -> dict[int, str]:
                 fields[k] = p.od_data[target]
             else:
                 raw = p.od.pe.cstring(target)
-                fields[k] = "string" if _printable(raw) else f"data:0x{target:x}"
+                # a format as short as "%d" is a literal too
+                short = raw is not None and 1 <= len(raw) < 4 and all(32 <= c < 127 for c in raw) \
+                    and (p.od.pe.section_of(target) or ("",))[0] == ".rdata"
+                fields[k] = "string" if short or _printable(raw) else f"data:0x{target:x}"
     import capstone
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     for address, size, mnemonic, ops in md.disasm_lite(data[at:at + f.size], va):
