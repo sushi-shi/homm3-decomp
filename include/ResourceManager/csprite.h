@@ -593,4 +593,10 @@ inline void CSprite::DrawSpellEffect(int seqnum, int framenum, int sx, int sy, i
                     dst->GetPitch(), hflip, alpha);
 }
 
+namespace ResourceManager {
+DC_ADDRESS(0x1225dc, 0xf6)
+DC_LOC(2204, 73)  // resourcemanager.cpp
+inline void Dispose(CSprite* kill) { kill->dispose(); }
+}
+
 #endif  /* HOMM3_CSPRITE_H */

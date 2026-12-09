@@ -4,7 +4,6 @@
 #include "va.h"
 
 #include "resource.h"
-#include "csprite.h"
 #include "sample.h"
 
 class CSprite;
@@ -85,9 +84,6 @@ inline void Dispose(sample* sam)
         sam->dispose();
 }
 
-DC_ADDRESS(0x1225dc, 0xf6)
-DC_LOC(2204, 73)  // resourcemanager.cpp
-inline void Dispose(CSprite* kill) { kill->dispose(); }
 
 // Older DC resourcemanager.cpp:2280 had the cache sweep.
 // Complete has no cache-sweep work in the selection teardown; the original
