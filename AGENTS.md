@@ -304,8 +304,12 @@ treat a call to that helper as the leading source hypothesis. Compare its body
 and cross-references with the Mac and retail callers, then test the call and
 related caller structure under VC6. Try source-backed alternatives through a
 temporary score dip before concluding the caller has reached a local limit.
-Preserve existing `GameText->GetText(...)` calls. An older Dreamcast
-`TTextResource::operator[]` call does not by itself justify replacing them.
+Text lookups follow the native evidence, not a house spelling. The
+unoptimized SoD 3.1 build proves `TTextResource::operator[]` is a separate
+forwarder to `GetText` and that most callers went through it (188 sites
+against 33 direct `GetText` calls); spell each call site the way that
+evidence shows (`homm3 odbuild sites`), and keep `GetText` where it shows
+`GetText` or shows nothing.
 
 Preserve one canonical helper and its source calls. Preserve proven types and
 inline qualifiers; choose a clear name where the original is unknown. Match
