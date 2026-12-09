@@ -3569,33 +3569,31 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                 ++num_living_players;
         }
 
-        const int map = sCampaign.iCurMap;
-        const int campaign = sCampaign.iCurrentCampaign;
+        const int map = sCampaign.getCurrentMap();
+        const int campaign = sCampaign.getCurrentCampaign();
         if (num_living_players == 1) {
             sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
-        } else if (gbInCampaign) {
-            if ((campaign == CAMPAIGN_EVIL2 && map == GAME_SCENARIO_0)
-                || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
-                || (campaign == CAMPAIGN_NEUTRAL1 && map == GAME_SCENARIO_1)
-                || (campaign == CAMPAIGN_BLOOD && map == GAME_SCENARIO_2)
-                || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_1)
-                || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_3)
-                || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_6)
-                || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_1)
-                || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_2)
-                || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_3)
-                || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_1)
-                || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_8)
-                || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_9)
-                || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_1)
-                || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_2)
-                || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_3)
-                || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_2)
-                || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_3)
-                || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_4))
-                sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
-            else
-                sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
+        } else if (gbInCampaign
+                   && ((campaign == CAMPAIGN_EVIL2 && map == GAME_SCENARIO_0)
+                       || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
+                       || (campaign == CAMPAIGN_NEUTRAL1 && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_BLOOD && map == GAME_SCENARIO_2)
+                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_3)
+                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_6)
+                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_2)
+                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_3)
+                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_8)
+                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_9)
+                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_2)
+                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_3)
+                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_2)
+                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_3)
+                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_4))) {
+            sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
         } else {
             sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
         }

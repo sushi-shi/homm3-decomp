@@ -159,6 +159,11 @@ private:
     std::vector<std::vector<type_artifact> > carryover_artifact;
 
 public:
+    // The /Od SoD 3.1 game reads the two through these (0x4a29b0,
+    // `movsx eax, byte ptr [ecx + 2]`, from 13 functions; 0x4a3920,
+    // `mov eax, [ecx + 4]`, from 25); names inferred.
+    int getCurrentMap() const { return iCurMap; }
+    int getCurrentCampaign() const { return iCurrentCampaign; }
     // The campaign/map pair test the campaign code repeats; the name is
     // inferred.
     bool isCurrentScenario(int campaign, int map) const
