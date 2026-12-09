@@ -95,15 +95,22 @@ int CanBuy(const town* currTown, int buildingId)
     return 1;
 }
 
-// Residual (99.45): the canBuildMask test copies the bit (retail) where we
-// load the mask (regalloc.md HasBuilding forms). Writing either mask test
-// bit-first is byte-flat (VC6 canonicalises the AND).
+// The /Od SoD 3.1 body (0x4b0490) has the Dungeon and the Stronghold arm
+// written out separately, each with the same horde test; one shared arm
+// left the canBuildMask test loading the mask where retail copies the bit
+// (99.45%).
 VA(0x00461190, 0x91C)
 DC_ADDRESS(0x05c278, 0x60c)
 MAC_ADDRESS(0x06cb28, 0xa14)  // source-order + sole DoHall caller
 DC_LOC(328, 241)
 void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
 {
+    // The /Od SoD 3.1 body (0x4b0490) opens by storing three shorts 0, 1, 2
+    // that nothing loads: local constants, the three states of a hall
+    // button below. Their names are inferred.
+    const short buildingBuilt = 0;
+    const short buildingUnavailable = 1;
+    const short buildingUnaffordable = 2;
     int i;
     message msg;
 
@@ -227,6 +234,10 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
         break;
 
     case TOWN_DUNGEON:
+        if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
+            g_hallMenuSlots[13] = HORDE_UPG_ID;
+        break;
+
     case TOWN_STRONGHOLD:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
             g_hallMenuSlots[13] = HORDE_UPG_ID;
@@ -276,11 +287,11 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         int state = -1;
         if (currTown->HasBuilding(g_hallMenuSlots[i], true))
-            state = 0;
+            state = buildingBuilt;
         else if (!(canBuildMask & bitNumber[g_hallMenuSlots[i]]))
-            state = 1;
+            state = buildingUnavailable;
         else if (!(canBuyMask & bitNumber[g_hallMenuSlots[i]]))
-            state = 2;
+            state = buildingUnaffordable;
 
         if (state != -1) {
             msg.codeX = widget::WIDGET_SET_STATUS;
@@ -292,8 +303,8 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             g_buildMenuWindow->BroadcastMessage(msg);
         } else {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
             msg.extra = widget::WIDGET_DRAWN;
+            msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
             // Mac retains this clear-status call at 0:0x6d498.
             g_buildMenuWindow->BroadcastMessage(msg);
         }
