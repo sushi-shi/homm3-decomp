@@ -1096,7 +1096,8 @@ public:
     char cCurRumour[0x12d];  // +0x4e419
     unsigned char rumourAllocInfo[0x100];  // +0x4e546
     std::vector<TRumour> MapRumours;  // +0x4e648
-    char m_ssDisabled[kNumSecSkills];
+    // bool: the /Od SoD 3.1 game zero-extends every read of it.
+    bool m_ssDisabled[kNumSecSkills];
     // Dreamcast armyWindow: heroWindow*.
     heroWindow* armyWindow;
     // Dreamcast original viewFrame is int at +0x32010. InitVars

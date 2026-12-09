@@ -4175,6 +4175,12 @@ void game::randomize_university(NewmapCell* cell)
 
 // Inlined in RandomizeEvents. DC proves the
 // TSecondarySkill local but predates Complete's mask filtering.
+// SoD 3.1 differs (/Od 0x547970, 345 bytes, reproduced byte for byte by
+// this shape): `int i;` declared ahead of the bitset and used by both
+// loops, the count overwritten by its own draw (`count = Random(1,
+// count)`), `if (possibleSkills[i]) { if (--count <= 0) break; }` and
+// `set_witch_skill(TSecondarySkill(i))`. Complete's expansion in
+// RandomizeEvents is closer to the body below (93.44% against 93.20%).
 DC_ADDRESS(0x0ac168, 0x3a)
 MAC_ADDRESS(0x0d6c80, 0x16c)
 DC_LOC(4804, 9)
@@ -4546,6 +4552,12 @@ MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order
 DC_LOC(5003, 593)
 void game::RandomizeEvents()
 {
+    int id;
+    int x;
+    int y;
+    int z;
+    int i;
+    NewmapCell* tempCell;
     unsigned long numTrainingGround = 0;
     unsigned long numDefenseTower = 0;
     unsigned long numGardenOfRevelation = 0;
@@ -4564,12 +4576,6 @@ void game::RandomizeEvents()
     unsigned long numLithOneWay = 0;
     unsigned long numLithTwoWay = 0;
     unsigned long numWhirlpool = 0;
-    int x;
-    int i;
-    int y;
-    NewmapCell* tempCell;
-    int z;
-    int id;
 
     for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
@@ -4589,7 +4595,7 @@ void game::RandomizeEvents()
 
                 case BLACK_BOX:
                     if (static_cast<short>(tempCell->extraInfo) < 0) {
-                        switch (-static_cast<short>(tempCell->extraInfo)) {
+                        switch (0 - static_cast<short>(tempCell->extraInfo)) {
                         case g_blackBoxRandomAny:
                             tempCell->extraInfo = GetRandomArtifactId(
                                 ArtifactClassTreasure | ArtifactClassMinor

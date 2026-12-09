@@ -268,7 +268,7 @@ static short g_experienceForLevel[12] = {
 // - hence NOT const, the same reason that table is not. Read only through
 // get_skill_award's campaign arm, where it REPLACES the scenario's own
 // gpGame->m_ssDisabled row. Values read from the pinned image.
-DATA(0x00679ca0) static char g_campaignDisabledSkills[kNumSecSkills] = {
+DATA(0x00679ca0) static bool g_campaignDisabledSkills[kNumSecSkills] = {
     0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0,
     1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0
 };
@@ -2162,7 +2162,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
     };
     const THeroClassTraits& classTraits =
         akHeroClassTraits[current_hero->hero_class];
-    const char* skillDisabled = gpGame->m_ssDisabled;
+    const bool* skillDisabled = gpGame->m_ssDisabled;
     if (current_hero->isLevelUpCampaignOverride())
         skillDisabled = g_campaignDisabledSkills;
 
