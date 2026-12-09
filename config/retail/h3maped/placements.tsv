@@ -3,7 +3,7 @@
 # census, manifest or shared-source change.
 # generator: homm3.census.placements
 # exe: h3maped.exe sha256=4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37 size=2134016
-# date: 2026-12-06
+# date: 2026-12-09
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	size	kind	name	unit	linkage	evidence
 0x00001682	0x1c	func	?count@?$bitset@$09@std@@QBEIXZ	objecttype	external	masked body (28 bytes, 1 relocations) unique at a census start
@@ -71,7 +71,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000329d	0x68	func	?makeArtifactComponentMask@@YA?AV?$bitset@$0JA@@std@@IZZ	artifact	external	masked body (104 bytes, 5 relocations) unique at a census start
 0x0000330a	0x25e	func	__h3cg$artifact$static_ctor$g_combinationArtifactTable	artifact	external	masked body (606 bytes, 24 relocations) unique at a census start
 0x0000356d	0x13b	func	__h3cg$artifact$static_ctor$g_artifactSlotMasks	artifact	external	masked body (315 bytes, 30 relocations) unique at a census start
-0x00003b15	0x16	func	__h3cg$artifact$static_dtor$artifactStrings	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xbe (retail +0xb9, by operand order)
+0x00003b15	0x16	func	__h3cg$artifact$static_dtor$artifactStrings	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xb9
 0x00003b2b	0x4a	func	?set@?$bitset@$0BD@@std@@QAEAAV12@I_N@Z	artifact	external	masked body (74 bytes, 1 relocations) unique at a census start
 0x00003b75	0x14	func	?_Tidy@?$bitset@$0BD@@std@@AAEXK@Z	artifact	external	masked body (20 bytes, 0 relocations) unique at a census start
 0x00003b89	0x4d	func	?set@?$bitset@$0JA@@std@@QAEAAV12@I_N@Z	rmg	external	masked body (77 bytes, 1 relocations) unique at a census start
@@ -130,7 +130,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000078f3	0x59	func	??0?$vector@HV?$allocator@H@std@@@std@@QAE@ABV01@@Z	rmg	external	masked body (89 bytes, 1 relocations) unique at a census start
 0x00007968	0x8	func	??_ETBlackBox@@$4PPPPPPPM@A@AEPAXI@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 0
 0x00007970	0x2b	func	??_GTBlackBox@@UAEPAXI@Z	BlackBox	external	referenced by ??_ETBlackBox@@$4PPPPPPPM@A@AEPAXI@Z at +0x4
-0x0000799b	0x36	func	??1TBlackBox@@UAE@XZ	BlackBox	external	referenced by 0x000469bb at +0x31
+0x0000799b	0x36	func	??1TBlackBox@@UAE@XZ	BlackBox	external	referenced by 0x000463f4 at +0x31
 0x000079d1	0xb	func	?importText@TTreasure@@$4PPPPPPPM@3AEXPAV?$basic_istream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 1
 0x000079dc	0x8	func	?write@TBlackBox@@$4PPPPPPPM@A@BEXPAVTRawOStream@@H@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 3
 0x000079e4	0x8	func	?isCustomized@TBlackBox@@$4PPPPPPPM@A@BE_NXZ	BlackBox	external	vtable of TBlackBox (RTTI) slot 5
@@ -452,8 +452,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x0002cc4c	0x1a	func	?snextc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHXZ	objecttype	external	masked body (26 bytes, 2 relocations) unique at a census start
 0x0002cc99	0x2d	func	?test@?$bitset@$09@std@@QBE_NI@Z	rmg	external	masked body (45 bytes, 1 relocations) unique at a census start
 0x0002ccc6	0x2d	func	?test@?$bitset@$0DA@@std@@QBE_NI@Z	rmg	external	masked body (45 bytes, 1 relocations) unique at a census start
-0x0002ccf3	0x254	func	?insert@?$vector@VTObjectType@@V?$allocator@VTObjectType@@@std@@@std@@QAEXPAVTObjectType@@IABU3@@Z	objecttype	external	masked body (596 bytes, 2 relocations) unique at a census start
-0x0002cf47	0x41	func	?erase@?$vector@VTObjectType@@V?$allocator@VTObjectType@@@std@@@std@@QAEPAVTObjectType@@PAU3@0@Z	objecttype	external	masked body (65 bytes, 0 relocations) unique at a census start
+0x0002ccf3	0x254	func	?insert@?$vector@VTObjectType@@V?$allocator@VTObjectType@@@std@@@std@@QAEXPAVTObjectType@@IABV3@@Z	objecttype	external	masked body (596 bytes, 2 relocations) unique at a census start
+0x0002cf47	0x41	func	?erase@?$vector@VTObjectType@@V?$allocator@VTObjectType@@@std@@@std@@QAEPAVTObjectType@@PAV3@0@Z	objecttype	external	masked body (65 bytes, 0 relocations) unique at a census start
 0x0002cf88	0xa8	func	?erase@?$_Tree@VTObjectType@@U?$pair@$$CBVTObjectType@@I@std@@U_Kfn@?$map@VTObjectType@@IU?$less@VTObjectType@@@std@@V?$allocator@I@3@@3@U?$less@VTObjectType@@@3@V?$allocator@I@3@@std@@QAE?AViterator@12@V312@0@Z	GameMap	external	referenced by ??1?$_Tree@VTObjectType@@U?$pair@$$CBVTObjectType@@I@std@@U_Kfn@?$map@VTObjectType@@IU?$less@VTObjectType@@@std@@V?$allocator@I@3@@3@U?$less@VTObjectType@@@3@V?$allocator@I@3@@std@@QAE@XZ at +0x15
 0x0002d030	0xd	func	??_4?$bitset@$09@std@@QAEAAV01@ABV01@@Z	objecttype	external	masked body (13 bytes, 0 relocations) unique at a census start
 0x0002d03d	0x22	func	??8?$bitset@$07@std@@QBE_NABV01@@Z	GameMap	external	masked body (34 bytes, 0 relocations) unique at a census start
@@ -774,7 +774,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000373b1	0x4e	func	?_Save@?$_Tidyfac@V?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAPAV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@PAV32@@Z	objecttype	external	referenced by ?use_facet@std@@YAABV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@1@ABVlocale@1@PBV21@_N@Z at +0x8d
 0x000373ff	0x4e	func	?_Save@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAPAV?$numpunct@D@2@PAV32@@Z	objecttype	external	referenced by ?use_facet@std@@YAABV?$numpunct@D@1@ABVlocale@1@PBV21@_N@Z at +0x75
 0x0003744d	0xa9	func	??0_TPlayerBookkeeping@_TImpl@TGameMap@@QAE@ABU012@@Z	GameMap	external	masked body (169 bytes, 2 relocations) unique at a census start
-0x000374f6	0x89	func	?_Init@?$_Tree@VTMapObjectRef@@V1@U_Kfn@?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@U?$less@VTMapObjectRef@@@4@V?$allocator@VTMapObjectRef@@@4@@std@@IAEXXZ	GameMap	external	referenced by ??0_TPlayerBookkeeping@_TImpl@TGameMap@@QAE@XZ at +0x29
+0x000374f6	0x89	func	?_Init@?$_Tree@VTMapObjectRef@@V1@U_Kfn@?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@U?$less@VTMapObjectRef@@@4@V?$allocator@VTMapObjectRef@@@4@@std@@IAEXXZ	GameMap	external	referenced by ??0_TPlayerBookkeeping@_TImpl@TGameMap@@QAE@ABU012@@Z at +0x24
 0x0003757f	0x75	func	??0_TImpl@TGameMap@@QAE@ABV01@@Z	GameMap	external	masked body (117 bytes, 5 relocations) unique at a census start
 0x000375f4	0x3c	func	??0TTeamInfo@@QAE@ABV0@@Z	GameMap	external	masked body (60 bytes, 0 relocations) unique at a census start
 0x00037630	0xd7	func	??0_TProperties@_TImpl@TGameMap@@QAE@ABU012@@Z	GameMap	external	masked body (215 bytes, 9 relocations) unique at a census start
@@ -1010,7 +1010,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00041c36	0x8e	func	??0TGUIGenerator@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@QAE@ABV01@@Z	GUIGameObject	external	masked body (142 bytes, 9 relocations) unique at a census start
 0x00041cc4	0xaa	func	??0?$TGUIOwnableSpecializedObject@VTGenerator@@@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@QAE@ABV01@@Z	GUIGameObject	external	referenced by 0x00041c36 at +0x59
 0x00041d6e	0x7a	func	??0TGenerator@@QAE@ABV0@@Z	GUIGameObject	external	referenced by 0x00041cc4 at +0x65
-0x00041de8	0x57	func	??0TFlaggableObject@@QAE@ABV0@@Z	GUIGameObject	external	referenced by ??0TGarrison@@QAE@ABV0@@Z at +0x4e
+0x00041de8	0x57	func	??0TFlaggableObject@@QAE@ABV0@@Z	GUIGameObject	external	referenced by ??0TRandomGenerator@@QAE@ABV0@@Z at +0x6c
 0x00042038	0x8e	func	??0TGUIAbandonedMine@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@QAE@ABV01@@Z	GUIGameObject	external	masked body (142 bytes, 9 relocations) unique at a census start
 0x000420c6	0xaa	func	??0?$TGUIStandardSpecializedObject@VTAbandonedMine@@@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@QAE@ABV01@@Z	GUIGameObject	external	masked body (170 bytes, 10 relocations) unique at a census start
 0x00042170	0x80	func	??0TAbandonedMine@@QAE@ABV0@@Z	GUIGameObject	external	masked body (128 bytes, 7 relocations) unique at a census start
@@ -1816,7 +1816,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0008f975	0x36	func	??_3?$bitset@$0BM@@std@@QAEAAV01@I@Z	ObjectSpecializations	external	masked body (54 bytes, 0 relocations) unique at a census start
 0x0008f9ab	0x38	func	??6TRawOStream@@QAEAAV0@AAY02$$CBC@Z	Town	external	masked body (56 bytes, 3 relocations) unique at a census start
 0x0008f9e3	0x38	func	??5TRawIStream@@QAEAAV0@AAY05E@Z	objecttype	external	masked body (56 bytes, 3 relocations) unique at a census start
-0x0008ffdd	0x2b	func	?getImageNameSet@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@YAAAV?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@XZ	objecttype	external	referenced by ?setImageName@TObjectType@@QAEAAU1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0x16
+0x0008ffdd	0x2b	func	?getImageNameSet@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@YAAAV?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@XZ	objecttype	external	referenced by ?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0x16
 0x00090008	0xa	func	__h3cg$objecttype$static_dtor$imageNameSet	objecttype	external	referenced by 0x0008ffdd at +0x1b
 0x00090012	0x32	func	??0?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@QAE@XZ	objecttype	external	referenced by 0x0008ffdd at +0x16
 0x00090044	0x35	func	??1?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@QAE@XZ	objecttype	external	referenced by __h3cg$objecttype$static_dtor$imageNameSet at +0x6
@@ -1827,12 +1827,12 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009027e	0x7	func	??1TAllTerrainSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@UAE@XZ	objecttype	external	referenced by 0x000902b8 at +0x4; ICF-folded with 2 identical bodies
 0x000902b8	0x1c	func	??_GTAllTerrainSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@UAEPAXI@Z	objecttype	external	vtable of TAllTerrainSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164 (RTTI) slot 0; ICF-folded with 2 identical bodies
 0x00090366	0x82	func	??0TObjectType@@QAE@XZ	objecttype	external	masked body (130 bytes, 9 relocations) unique at a census start
-0x000903e8	0x227	func	?setImageName@TObjectType@@QAEAAU1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	objecttype	external	masked body (551 bytes, 33 relocations) unique at a census start
+0x000903e8	0x227	func	?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	objecttype	external	masked body (551 bytes, 33 relocations) unique at a census start
 0x0009060f	0x1e	func	??0_TImageInfo@TObjectType@@QAE@XZ	objecttype	external	masked body (30 bytes, 2 relocations) unique at a census start
 0x0009066a	0xa	func	?imageCache@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@$AV23@A	objecttype	external	referenced by ?_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ at +0x1d
 0x00090674	0x5d	func	?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	objecttype	external	masked body (93 bytes, 10 relocations) unique at a census start
 0x000906d1	0xd	func	__h3cg$objecttype$static_dtor$emptyImageName	objecttype	external	referenced by ?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ at +0x2b
-0x000906de	0x1d	func	?setTerrainMask@TObjectType@@QAEAAU1@ABV?$bitset@$09@std@@@Z	objecttype	external	masked body (29 bytes, 1 relocations) unique at a census start
+0x000906de	0x1d	func	?setTerrainMask@TObjectType@@QAEAAV1@ABV?$bitset@$09@std@@@Z	objecttype	external	masked body (29 bytes, 1 relocations) unique at a census start
 0x000907c9	0x17b	func	??5@YAAAV?$basic_istream@DU?$char_traits@D@std@@@std@@AAV01@AAVTObjectType@@@Z	objecttype	external	masked body (379 bytes, 26 relocations) unique at a census start
 0x00090c4c	0xe5	func	?load@TObjectTypeTable@@QAEXPBD@Z	objecttype	external	masked body (229 bytes, 14 relocations) unique at a census start
 0x00090d31	0x72	func	??0istrstream@std@@QAE@PBD@Z	objecttype	external	masked body (114 bytes, 8 relocations) unique at a census start
@@ -1841,7 +1841,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00090e18	0x2b	func	??_Gistrstream@std@@UAEPAXI@Z	objecttype	external	vtable of istrstream@std (RTTI) slot 0
 0x00090e43	0x14	func	??_Distrstream@std@@QAEXXZ	objecttype	external	masked body (20 bytes, 2 relocations) unique at a census start
 0x00090e66	0x3	func	?to_ulong@?$bitset@$08@std@@QBEKXZ	objecttype	external	referenced by ??5@YAAAV?$basic_istream@DU?$char_traits@D@std@@@std@@AAV01@AAVTObjectType@@@Z at +0xb0; ICF-folded with 1 identical bodies
-0x00090e69	0x2b	func	??9?$bitset@$09@std@@QBE_NABV01@@Z	objecttype	external	masked body (43 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x00090e69	0x2b	func	??9?$bitset@$09@std@@QBE_NABV01@@Z	objecttype	external	masked body (43 bytes, 0 relocations) unique at a census start
 0x00090e94	0x12	func	??0?$bitset@$0DA@@std@@QAE@XZ	objecttype	external	masked body (18 bytes, 0 relocations) unique at a census start
 0x00090ea6	0x3f	func	??0?$bitset@$0DA@@std@@QAE@K@Z	objecttype	external	masked body (63 bytes, 1 relocations) unique at a census start
 0x00090ee5	0x2b	func	??S?$bitset@$0DA@@std@@QBE?AV01@XZ	objecttype	external	masked body (43 bytes, 1 relocations) unique at a census start
@@ -2133,7 +2133,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a80dc	0x184	func	?traceBranchEnd@type_random_map@@QAE?AUTRmgPoint@@U2@0H@Z	rmg	external	masked body (388 bytes, 6 relocations) unique at a census start
 0x000a8bfc	0x19	func	?getEntranceCount@TRmgZone@@QBEHXZ	rmg	external	masked body (25 bytes, 0 relocations) unique at a census start
 0x000a8d2c	0x86	func	?placePrimaryTown@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	rmg	external	masked body (134 bytes, 4 relocations) unique at a census start
-0x000a901a	0x388	func	?tryPlaceAdditionalTown@type_random_map_generator@@QAE_NPAUTRmgZone@@HHEH@Z	rmg	external	referenced by ?placeAdditionalTowns@type_random_map_generator@@QAEXPAUTRmgZone@@@Z at +0x46
+0x000a901a	0x388	func	?tryPlaceAdditionalTown@type_random_map_generator@@QAE_NPAUTRmgZone@@HHEH@Z	rmg	external	masked body (904 bytes, 15 relocations) unique at a census start
 0x000a93a2	0x268	func	?tryPlacePrimaryTown@type_random_map_generator@@QAE_NPAUTRmgZone@@HHE@Z	rmg	external	masked body (616 bytes, 12 relocations) unique at a census start
 0x000a960a	0x37	func	?getZoneGuardValue@type_random_map_generator@@QBEHPBUTRmgZone@@H@Z	rmg	external	masked body (55 bytes, 1 relocations) unique at a census start
 0x000a9911	0x36b	func	?tryPlaceMine@type_random_map_generator@@QAE_NPAUTRmgZone@@H_NH@Z	rmg	external	masked body (875 bytes, 21 relocations) unique at a census start
@@ -2156,7 +2156,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ac3df	0xcf	func	?markRiverJoinTargets@type_random_map_generator@@QAEXXZ	rmg	external	masked body (207 bytes, 0 relocations) unique at a census start
 0x000ac4ae	0xa4	func	?createRivers@type_random_map_generator@@QAEXXZ	rmg	external	masked body (164 bytes, 4 relocations) unique at a census start
 0x000ac552	0x305	func	?generate@type_random_map_generator@@QAE_NXZ	rmg	external	masked body (773 bytes, 21 relocations) unique at a census start
-0x000ac857	0x8e9	func	?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z	rmg	external	referenced by ?writeMap@type_random_map_generator@@QAE_NPAVTAbstractFile@@@Z at +0x10
+0x000ac857	0x8e9	func	?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z	rmg	external	masked body (2281 bytes, 54 relocations) unique at a census start
 0x000ad1e3	0x208	func	?writeMap@type_random_map_generator@@QAE_NPAVTAbstractFile@@@Z	rmg	external	masked body (520 bytes, 7 relocations) unique at a census start
 0x000ad640	0x68	func	?selectPrisonHero@type_random_map_generator@@QAEHXZ	rmg	external	masked body (104 bytes, 1 relocations) unique at a census start
 0x000ad947	0x22b	func	?placeSeerHutForArtifact@type_random_map_generator@@QAE_NPAVt_quest_artifact@@@Z	rmg	external	masked body (555 bytes, 15 relocations) unique at a census start
@@ -2294,7 +2294,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b73a4	0xb	func	?exportText@TQuestLocation@@$4PPPPPPPM@7BEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	SeersHut	external	vtable ??_7TSeersHut@@6BTGameObject@@@ stored by ??0TSeersHut@@QAE@ABV0@@Z slot 7
 0x000b9221	0x8a	func	?InitializeSpellTraitsTable@@YA_NXZ	spelldefs	external	masked body (138 bytes, 6 relocations) unique at a census start
 0x000b92ab	0x290	func	?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	spelldefs	internal	masked body (656 bytes, 43 relocations) unique at a census start
-0x000b953b	0x6	func	??0?$bitset@$09@std@@QAE@XZ	objecttype	external	referenced by ??0TObjectType@@QAE@XZ at +0x41; ICF-folded with 4 identical bodies
+0x000b953b	0x6	func	??0?$bitset@$09@std@@QAE@XZ	objecttype	external	referenced by ??0TObjectType@@QAE@XZ at +0x41; ICF-folded with 3 identical bodies
 0x000b9541	0x17	func	__h3cg$spelldefs$static_dtor$aDescAutoStrs	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x22c
 0x000b9558	0x14	func	__h3cg$spelldefs$static_dtor$aAbbNameAutoStrs	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xa9
 0x000b956c	0x14	func	__h3cg$spelldefs$static_dtor$aNameAutoStrs	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x41
@@ -2523,9 +2523,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x000dac60	0x1b	func	?read@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPAXH@Z	resourcemanager	external	masked body (27 bytes, 1 relocations) unique at a census start
 0x000dac80	0x1f	func	?read@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPAXH@Z	resourcemanager	external	masked body (31 bytes, 1 relocations) unique at a census start
 0x000daca0	0x5	func	?write@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPBXH@Z	resourcemanager	external	vtable of t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager (RTTI) slot 2; ICF-folded with 1 identical bodies
-0x000dacc0	0x79	func	__h3cg$resourcemanager$static_ctor$g_resourceLodSlots	resourcemanager	external	masked body (121 bytes, 24 relocations) unique at a census start
+0x000dacc0	0x79	func	__h3cg$resourcemanager$static_ctor$g_resourceLodArchives	resourcemanager	external	masked body (121 bytes, 24 relocations) unique at a census start
 0x000dad40	0x17	func	??0TResourceLODSlot@@QAE@PBD@Z	resourcemanager	external	masked body (23 bytes, 1 relocations) unique at a census start
-0x000daec0	0xea	func	__h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts	resourcemanager	external	masked body (234 bytes, 16 relocations) unique at a census start
+0x000daec0	0xea	func	__h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles	resourcemanager	external	masked body (234 bytes, 16 relocations) unique at a census start
 0x000dafb0	0x1c	func	??MTCacheMapKey@ResourceManager@@QBA_NABV01@@Z	resourcemanager	external	masked body (28 bytes, 1 relocations) unique at a census start
 0x000db090	0x7e	func	?GetFromCache@ResourceManager@@YAPAVresource@@PBD@Z	resourcemanager	external	masked body (126 bytes, 7 relocations) unique at a census start
 0x000db110	0x44	func	?AddToCache@ResourceManager@@YAXPAVresource@@@Z	resourcemanager	external	masked body (68 bytes, 3 relocations) unique at a census start
@@ -2555,7 +2555,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000dccc0	0x2e	func	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?loadTemplates@type_random_map_generator@@QAEXXZ at +0x18
 0x000dccf0	0x10	func	??0ios_base@std@@IAE@XZ	resourcemanager	external	masked body (16 bytes, 1 relocations) unique at a census start
 0x000dcd00	0x1e	func	??_Gios_base@std@@UAEPAXI@Z	resourcemanager	external	vtable of ios_base@std (RTTI) slot 0
-0x000dd310	0xe	func	?PointToSpriteResource@ResourceManager@@YAPAVLODFile@@PBD@Z	resourcemanager	external	referenced by ?setImageName@TObjectType@@QAEAAU1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0x103
+0x000dd310	0xe	func	?PointToSpriteResource@ResourceManager@@YAPAVLODFile@@PBD@Z	resourcemanager	external	referenced by ?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0x103
 0x000dd320	0x14	func	?ReadFromBitmapResource@ResourceManager@@YAHPAVLODFile@@PAXH@Z	resourcemanager	external	masked body (20 bytes, 1 relocations) unique at a census start
 0x000dd340	0x4c	func	?Expunge@ResourceManager@@YAXXZ	resourcemanager	external	masked body (76 bytes, 5 relocations) unique at a census start
 0x000dd390	0xab	func	?dispose@resource@@UAEXXZ	resourcemanager	external	masked body (171 bytes, 9 relocations) unique at a census start
@@ -2708,8 +2708,11 @@ rva	size	kind	name	unit	linkage	evidence
 0x0012fa04	0x170	data	_g_adventureObjectNameRows	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x62
 0x0012fb74	0x17c	data	_g_adventureObjectDecorationIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x7f
 0x0012fcf0	0x88	data	_g_adventureObjectClearedOnVisitIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x9a
-0x0012fd78	0xa8	data	_g_adventureObjectLandBlockedIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0xb5
-0x0012fe20	0xa8	data	_g_adventureObjectEnterableFromNorthIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0xd0
+0x0012fd78	0xa8	data	_g_stopOnTriggerIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0xb5
+0x0012fe20	0xa8	data	_g_approachFromAnyDirectionIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0xd0
+0x00130420	0x4c	data	_g_artifactSlotColumnBits	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x14c
+0x0013046c	0xc	data	_g_disabledArtifacts	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x22f
+0x00130478	0x24	data	_g_spellGivingArtifacts	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x24a
 0x001309b0	0x8	data	??_8TBlackBox@@7B@	BlackBox	external	referenced by ??0TBlackBox@@QAE@ABVTObjectType@@@Z at +0x28
 0x00131cc4	0x140	data	?gCreatureGenerator1Types@@3QBW4TCreatureType@@B	creaturetype	external	referenced by ?getValue@type_map_dwelling_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z at +0xa
 0x00134a8c	0x14	data	?_s_kMessage@TAllocationFailure@@2QBDB	error	external	referenced by ??0TTerrainPlacementOp@@QAE@PAVTAbstractMap@0@HH@Z at +0x50
@@ -2827,9 +2830,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x00138a04	0x80	data	_g_rmgLineReflectedNeighbours	rmg_support	internal	referenced by 0x00058893 at +0xd7
 0x00138a84	0x8	data	_g_rmgLineReflections	rmg_support	internal	referenced by 0x00058893 at +0xbd
 0x0013997c	0x8	data	??_8?$basic_istream@DU?$char_traits@D@std@@@std@@7B@	objecttype	external	referenced by ??0?$basic_istream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z at +0x1e
-0x0013f974	0x4	data	?kMaxObjWidth@@3IB	objecttype	external	referenced by ?_setTriggerMask@TObjectType@@QAEAAU1@ABV?$bitset@$0DA@@std@@@Z at +0xb6
-0x0013f978	0x4	data	?kMaxObjHeight@@3IB	objecttype	external	referenced by ?_setTriggerMask@TObjectType@@QAEAAU1@ABV?$bitset@$0DA@@std@@@Z at +0xbc
-0x0013f97c	0x8	data	_?maskExtension@?4??setImageName@TObjectType@@QAEAAU2@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z@4QBDB	objecttype	internal	referenced by ?setImageName@TObjectType@@QAEAAU1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0xb5
+0x0013f974	0x4	data	?kMaxObjWidth@@3IB	objecttype	external	referenced by ?_setTriggerMask@TObjectType@@QAEAAV1@ABV?$bitset@$0DA@@std@@@Z at +0xb6
+0x0013f978	0x4	data	?kMaxObjHeight@@3IB	objecttype	external	referenced by ?_setTriggerMask@TObjectType@@QAEAAV1@ABV?$bitset@$0DA@@std@@@Z at +0xbc
+0x0013f97c	0x8	data	_?maskExtension@?4??setImageName@TObjectType@@QAEAAV2@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z@4QBDB	objecttype	internal	referenced by ?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0xb5
 0x0013f984	0x3c	data	?apObjectSlotTraits@@3QBQAVTObjectSlotTraits@@B	objecttype	external	referenced by ??R?$binder2nd@UTObjectTypeInSlotPred@@@std@@QBE_NABVTObjectType@@@Z at +0xa
 0x0013f9f8	0x8	data	??_8istrstream@std@@7B@	objecttype	external	referenced by ??0istrstream@std@@QAE@PBD@Z at +0x23
 0x00140470	0x8	data	??_8TQuestLocation@@7B@	QuestLocation	external	referenced by ??0TQuestLocation@@QAE@ABVTObjectType@@@Z at +0x29
@@ -2868,18 +2871,18 @@ rva	size	kind	name	unit	linkage	evidence
 0x0014b62c	0x7c	data	_cplext	inftrees	internal	referenced by @inflate_trees_dynamic@36 at +0x55
 0x0014b6a8	0x78	data	_cpdist	inftrees	internal	referenced by @inflate_trees_dynamic@36 at +0xa4
 0x0014b720	0x78	data	_cpdext	inftrees	internal	referenced by @inflate_trees_dynamic@36 at +0x9f
-0x0014b798	0x8	data	_g_roeSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x20
-0x0014b7a0	0x8	data	_g_roeBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x2c
-0x0014b7a8	0x8	data	_g_roeSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x38
-0x0014b7b0	0xc	data	_g_abSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x61
-0x0014b7bc	0xc	data	_g_abBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x69
-0x0014b7c8	0xc	data	_g_abSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x71
-0x0014b7d4	0x4	data	_g_sodSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x96
-0x0014b7d8	0x4	data	_g_sodBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x9e
-0x0014b7dc	0x8	data	_g_sodSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xaa
-0x0014b7e4	0x8	data	_g_completeSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xc6
-0x0014b7ec	0x8	data	_g_completeBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xd2
-0x0014b7f4	0x8	data	_g_completeSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xde
+0x0014b798	0x8	data	_g_roeSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x20
+0x0014b7a0	0x8	data	_g_roeBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x2c
+0x0014b7a8	0x8	data	_g_roeSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x38
+0x0014b7b0	0xc	data	_g_abSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x61
+0x0014b7bc	0xc	data	_g_abBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x69
+0x0014b7c8	0xc	data	_g_abSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x71
+0x0014b7d4	0x4	data	_g_sodSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x96
+0x0014b7d8	0x4	data	_g_sodBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x9e
+0x0014b7dc	0x8	data	_g_sodSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0xaa
+0x0014b7e4	0x8	data	_g_completeSpriteArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0xc6
+0x0014b7ec	0x8	data	_g_completeBitmapArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0xd2
+0x0014b7f4	0x8	data	_g_completeSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0xde
 0x0014b7fc	0xc	data	_?fallbackName@?M@??GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z@4QBDB	resourcemanager	internal	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x134
 0x0014b828	0xc	data	_?fallbackName@?9??loadPalette@ResourceManager@@YAPAVTPalette16@@PBD@Z@4QBDB	resourcemanager	internal	referenced by ?loadPalette@ResourceManager@@YAPAVTPalette16@@PBD@Z at +0xed
 0x0014b860	0x8	data	??_8?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@7B@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x2a
@@ -2889,8 +2892,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x0014b8d0	0x8	data	__real@8@3fff8000000000000000	bitmap16	external	referenced by ?AdjustHSV@TPalette24@@QAEXMMMM@Z at +0xd6
 0x0014b8d8	0x4	data	__real@4@4001c000000000000000	bitmap16	external	referenced by ?HSVToRGB@@YAXMMMPAI00@Z at +0x22
 0x0014b8dc	0x4	data	_?redHue@?1??RGBToHSV@@YAXIIIPAM00@Z@4MB	palette	internal	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0xea
-0x0014b8e0	0x4	data	__real@4@3ffdaaaaab0000000000	bitmap24	external	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0x106
-0x0014b8e4	0x4	data	__real@4@3ffeaaaaab0000000000	bitmap24	external	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0x122
+0x0014b8e0	0x4	data	_?greenHue@?1??RGBToHSV@@YAXIIIPAM00@Z@4MB	palette	internal	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0x106
+0x0014b8e4	0x4	data	_?blueHue@?1??RGBToHSV@@YAXIIIPAM00@Z@4MB	palette	internal	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0x122
 0x0014b908	0x8	data	__real@8@3ffd8000000000000000	bitmap24	external	referenced by ?AdjustHSV@TPalette24@@QAEXMMMM@Z at +0x17a
 0x0014b910	0x8	data	__real@8@3ffec000000000000000	bitmap24	external	referenced by ?AdjustHSV@TPalette24@@QAEXMMMM@Z at +0x169
 0x0014b918	0x4	data	__real@4@3ffcaaaaaaaaaaaaa800	bitmap24	external	referenced by ?RGBToHSV@@YAXIIIPAM00@Z at +0xe4
@@ -3038,9 +3041,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x0017c7c0	0x3	data	??_C@_02MECO@?$CFd?$AA@	HeroPrototypePropsGeneralPage	external	referenced by ?OnInitDialog@THeroPrototypePropsGeneralPage@@UAEHXZ at +0x36f
 0x0017c7c4	0x2	data	??_C@_01FBAH@1?$AA@	MapSpecsGeneralPage	external	referenced by ?OnLimitHeroLevelCheck@TMapSpecsGeneralPage@@IAEXXZ at +0x3a
 0x0017c7c8	0x4	data	?akArtifactSlotTraits@@3AAY0BD@$$CBUTArtifactSlotTraits@@A	artifact	external	referenced by ?OnInitDialog@TEditArtifactDlg@@MAEHXZ at +0x113
-0x0017c7cc	0x4	data	?akArtifactTraits@@3AAY0JA@$$CBUTArtifactTraits@@A	artifact	external	referenced by ?placeSeerHutForArtifact@type_random_map_generator@@QAE_NPAVt_quest_artifact@@@Z at +0x20
+0x0017c7cc	0x4	data	?akArtifactTraits@@3AAY0JA@$$CBUTArtifactTraits@@A	artifact	external	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x7da
 0x0017c7d0	0x4	data	?g_combinationArtifacts@@3PBUTCombinationArtifact@@B	artifact	external	referenced by ?_isAllowed@TEditArtifactDlg@@ABE_NW4TArtifact@@W4TArtifactSlot@@@Z at +0x75
-0x0017c7d4	0xd	data	??_C@_0N@GIEN@artslots?4txt?$AA@	artifact	external	string literal referenced by ?InitializeArtifactTraitsTable@@YA_NXZ
+0x0017c7d4	0xd	data	??_C@_0N@GIEN@artslots?4txt?$AA@	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x2e7
 0x0017c7e4	0xd	data	??_C@_0N@GEJI@artraits?4txt?$AA@	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x11
 0x0017c840	0x2	data	??_C@_01BJG@?6?$AA@	EditRumorDlg	external	referenced by ?OnOK@TEditRumorDlg@@MAEXXZ at +0x1d
 0x0017c844	0x3	data	??_C@_02PIMC@?$AN?6?$AA@	EditRumorDlg	external	referenced by ?OnOK@TEditRumorDlg@@MAEXXZ at +0x22
@@ -3348,7 +3351,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00183b40	0x7	data	??_C@_06DPKC@?$DN?$DN?$DN?$DN?$DN?5?$AA@	GameMap	external	referenced by ?importText@_TImpl@TGameMap@@QAEXPAV?$basic_istream@DU?$char_traits@D@std@@@std@@@Z at +0x41
 0x00183b48	0x3	data	??_C@_02JOFJ@?6?$CI?$AA@	GameMap	external	referenced by ?exportText@_TImpl@TGameMap@@QBEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@@Z at +0x7a9
 0x00183b4c	0x3	data	??_C@_02CEEM@?$CJ?5?$AA@	GameMap	external	referenced by ?exportText@_TImpl@TGameMap@@QBEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@@Z at +0x795
-0x00183b50	0x3	data	??_C@_02GIEM@?0?5?$AA@	rmg	external	referenced by ?exportText@_TImpl@TGameMap@@QBEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@@Z at +0x688
+0x00183b50	0x3	data	??_C@_02GIEM@?0?5?$AA@	rmg	external	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x173
 0x00183b54	0x3	data	??_C@_02JJJH@?6?6?$AA@	GameMap	external	referenced by ?exportText@_TImpl@TGameMap@@QBEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@@Z at +0x111
 0x00183fec	0x15	data	??_C@_0BF@MMAA@missing?5locale?5facet?$AA@	resourcemanager	external	referenced by ?use_facet@std@@YAABV?$numpunct@D@1@ABVlocale@1@PBV21@_N@Z at +0xa6
 0x00184064	0x2	data	??_C@_01FKHJ@C?$AA@	resourcemanager	external	referenced by ?use_facet@std@@YAABV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@1@ABVlocale@1@PBV21@_N@Z at +0x65
@@ -3769,7 +3772,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0018d094	0xa	data	??_C@_09JPIO@af02e?4def?$AA@	ObjectSprites	external	referenced by _?akFlagSpriteNames@?1??_lockSprite@THeroFlagSpritePtr@@CAPBVCSprite@@W4TPlayer@@@Z@4QBQBDB at +0x8
 0x0018d0a0	0xa	data	??_C@_09CBGO@af01e?4def?$AA@	ObjectSprites	external	referenced by _?akFlagSpriteNames@?1??_lockSprite@THeroFlagSpritePtr@@CAPBVCSprite@@W4TPlayer@@@Z@4QBQBDB at +0x4
 0x0018d0ac	0xa	data	??_C@_09LEMO@af00e?4def?$AA@	ObjectSprites	external	referenced by _?akFlagSpriteNames@?1??_lockSprite@THeroFlagSpritePtr@@CAPBVCSprite@@W4TPlayer@@@Z@4QBQBDB at +0x0
-0x0018d1f4	0xc	data	??_C@_0M@DCAP@default?4msk?$AA@	objecttype	external	referenced by ?setImageName@TObjectType@@QAEAAU1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0x110
+0x0018d1f4	0xc	data	??_C@_0M@DCAP@default?4msk?$AA@	objecttype	external	referenced by ?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0x110
 0x0018d264	0x17	data	??_C@_0BH@MNMO@invalid?5bitset?$DMN?$DO?5char?$AA@	objecttype	external	referenced by ?_Xinv@?$bitset@$0DA@@std@@ABEXXZ at +0x1f
 0x0018d27c	0xc	data	??_C@_0M@JBOE@objects?4txt?$AA@	rmg	external	referenced by ?loadObjectPrototypes@t_abstract_random_generator@@QAEXXZ at +0x13
 0x0018d2ec	0x2	data	??_C@_01PLFL@5?$AA@	OptionsDlg	external	referenced by ?OnAutosaveCheck@TOptionsDlg@@IAEXXZ at +0x55
@@ -3955,14 +3958,14 @@ rva	size	kind	name	unit	linkage	evidence
 0x00195b7c	0x4	data	?SoundFileCD@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x4b
 0x00195b80	0x4	data	?SoundFile@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x2b
 0x00195b84	0x4	data	?g_discSoundFile@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0xb
-0x00195b88	0xd	data	??_C@_0N@EKDM@h3abp_sp?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x6a
-0x00195b98	0xd	data	??_C@_0N@KGFB@h3abp_bm?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x5b
-0x00195ba8	0xd	data	??_C@_0N@LBBM@h3psprit?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x4c
-0x00195bb8	0xd	data	??_C@_0N@EPHN@h3pbitma?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x3d
-0x00195bc8	0xd	data	??_C@_0N@BELG@h3ab_spr?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x2e
-0x00195bd8	0xd	data	??_C@_0N@KHBA@h3ab_bmp?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x1f
-0x00195be8	0xd	data	??_C@_0N@IPMF@h3sprite?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x10
-0x00195bf8	0xd	data	??_C@_0N@LJNO@h3bitmap?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x1
+0x00195b88	0xd	data	??_C@_0N@EKDM@h3abp_sp?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x6a
+0x00195b98	0xd	data	??_C@_0N@KGFB@h3abp_bm?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x5b
+0x00195ba8	0xd	data	??_C@_0N@LBBM@h3psprit?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x4c
+0x00195bb8	0xd	data	??_C@_0N@EPHN@h3pbitma?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x3d
+0x00195bc8	0xd	data	??_C@_0N@BELG@h3ab_spr?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x2e
+0x00195bd8	0xd	data	??_C@_0N@KHBA@h3ab_bmp?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x1f
+0x00195be8	0xd	data	??_C@_0N@IPMF@h3sprite?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x10
+0x00195bf8	0xd	data	??_C@_0N@LJNO@h3bitmap?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x1
 0x00195c5c	0x10	data	??_C@_0BA@FCAH@ResourceManager?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x144
 0x00195c6c	0x12	data	??_C@_0BC@HPKI@ResourceManager?3?3?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xda
 0x00195c80	0x16	data	??_C@_0BG@CBKO@?5could?5not?5find?5the?5?$CC?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xd0
@@ -4006,19 +4009,20 @@ rva	size	kind	name	unit	linkage	evidence
 0x001982f8	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x51
 0x00198300	0xe80	data	?aAdvObjectTypeTraitsImp@@3PAUTAdvObjectTraits@@A	objnames	external	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x3c
 0x00199180	0x8	data	_?nameBuffer@?1??InitializeAdvObjectTypeTraitsTable@@YAXXZ@4V?$TAutoArrayPtr@D@@A	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x29
-0x00199188	0x1	data	_?$S23@?1??InitializeAdvObjectTypeTraitsTable@@YAXXZ@4EA	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x12
+0x00199188	0x1	data	_?$S15@?1??InitializeAdvObjectTypeTraitsTable@@YAXXZ@4EA	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x12
 0x00199190	0x120	data	?g_combinationArtifactTable@@3QBUTCombinationArtifact@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$g_combinationArtifactTable at +0x3a
 0x001992b0	0x1200	data	_g_artifactTraitsStorage	artifact	internal	referenced by ?akArtifactTraits@@3AAY0JA@$$CBUTArtifactTraits@@A at +0x0
 0x0019a4b0	0x98	data	?aArtifactSlotTraitsImp@?%C:\Dev\Heroes 3 Exp 2\src\Game\artifact.cpp3163521651@@3PAUTArtifactSlotTraits@@A	artifact	external	referenced by ?akArtifactSlotTraits@@3AAY0BD@$$CBUTArtifactSlotTraits@@A at +0x0
-0x0019a548	0x40	data	?g_artifactSlotMasks@@3QBUTArtifactSlotMask@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$g_artifactSlotMasks at +0x17
-0x0019a588	0x8	data	_?artifactSlotStrings@?BG@??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by __h3cg$artifact$static_dtor$artifactSlotStrings at +0x2
-0x0019a590	0x8	data	_?artifactStrings@?7??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xb2 (retail +0xad, by operand order)
+0x0019a548	0x3c	data	?g_artifactSlotMasks@@3QBUTArtifactSlotMask@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$g_artifactSlotMasks at +0x17
+0x0019a584	0x1	data	_?$S20@?7??InitializeArtifactTraitsTable@@YA_NXZ@4EA	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x92
+0x0019a588	0x8	data	_?artifactSlotStrings@?CH@??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by __h3cg$artifact$static_dtor$artifactSlotStrings at +0x2
+0x0019a590	0x8	data	_?artifactStrings@?7??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xad
 0x0019a610	0x4	data	?_Nil@?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@1PAU_Node@12@A	GameMap	external	referenced by ?_Inc@const_iterator@?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@QAEXXZ at +0x23
 0x0019a614	0x4	data	?_Nilrefs@?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@1IA	GameMap	external	referenced by ??1?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@QAE@XZ at +0x34
 0x0019a744	0x258	data	_?aPluralAutoStrs@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\creaturetype.cpp96944338@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xa0
 0x0019a99c	0x258	data	_?special_ability_strings@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\creaturetype.cpp96944338@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x231
 0x0019abf4	0x258	data	_?aNameAutoStrs@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\creaturetype.cpp96944338@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x34
-0x0019ae4c	0x1	data	_?$S27@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x14
+0x0019ae4c	0x1	data	_?$S19@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x14
 0x0019ae78	0x4	data	?_Nil@?$_Tree@W4TCreatureType@@U?$pair@$$CBW4TCreatureType@@H@std@@U_Kfn@?$map@W4TCreatureType@@HU?$less@W4TCreatureType@@@std@@V?$allocator@H@3@@3@U?$less@W4TCreatureType@@@3@V?$allocator@H@3@@std@@1PAU_Node@12@A	Quest	external	referenced by ?_Inc@const_iterator@?$_Tree@W4TCreatureType@@U?$pair@$$CBW4TCreatureType@@H@std@@U_Kfn@?$map@W4TCreatureType@@HU?$less@W4TCreatureType@@@std@@V?$allocator@H@3@@3@U?$less@W4TCreatureType@@@3@V?$allocator@H@3@@std@@QAEXXZ at +0x23
 0x0019ae7c	0x4	data	?_Nilrefs@?$_Tree@W4TCreatureType@@U?$pair@$$CBW4TCreatureType@@H@std@@U_Kfn@?$map@W4TCreatureType@@HU?$less@W4TCreatureType@@@std@@V?$allocator@H@3@@3@U?$less@W4TCreatureType@@@3@V?$allocator@H@3@@std@@1IA	Quest	external	referenced by ?_Init@?$_Tree@W4TCreatureType@@U?$pair@$$CBW4TCreatureType@@H@std@@U_Kfn@?$map@W4TCreatureType@@HU?$less@W4TCreatureType@@@std@@V?$allocator@H@3@@3@U?$less@W4TCreatureType@@@3@V?$allocator@H@3@@std@@IAEXXZ at +0x48
 0x0019ae80	0x4	data	?_Nil@?$_Tree@W4THeroID@@W41@U_Kfn@?$set@W4THeroID@@U?$less@W4THeroID@@@std@@V?$allocator@W4THeroID@@@3@@std@@U?$less@W4THeroID@@@4@V?$allocator@W4THeroID@@@4@@std@@1PAU_Node@12@A	GameMap	external	referenced by ?insert@?$_Tree@W4THeroID@@W41@U_Kfn@?$set@W4THeroID@@U?$less@W4THeroID@@@std@@V?$allocator@W4THeroID@@@3@@std@@U?$less@W4THeroID@@@4@V?$allocator@W4THeroID@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@W4THeroID@@W41@U_Kfn@?$set@W4THeroID@@U?$less@W4THeroID@@@std@@V?$allocator@W4THeroID@@@3@@std@@U?$less@W4THeroID@@@4@V?$allocator@W4THeroID@@@4@@std@@_N@2@ABW4THeroID@@@Z at +0x20
@@ -4059,7 +4063,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a1ec4	0x4	data	?_Nilrefs@?$_Tree@IU?$pair@$$CBIV?$vector@VTGameMapMask@@V?$allocator@VTGameMapMask@@@std@@@std@@@std@@U_Kfn@?$map@IV?$vector@VTGameMapMask@@V?$allocator@VTGameMapMask@@@std@@@std@@U?$less@I@2@V?$allocator@V?$vector@VTGameMapMask@@V?$allocator@VTGameMapMask@@@std@@@std@@@2@@2@U?$less@I@2@V?$allocator@V?$vector@VTGameMapMask@@V?$allocator@VTGameMapMask@@@std@@@std@@@2@@std@@1IA	MapView	external	referenced by ?_Init@?$_Tree@IU?$pair@$$CBIV?$vector@VTGameMapMask@@V?$allocator@VTGameMapMask@@@std@@@std@@@std@@U_Kfn@?$map@IV?$vector@VTGameMapMask@@V?$allocator@VTGameMapMask@@@std@@@std@@U?$less@I@2@V?$allocator@V?$vector@VTGameMapMask@@V?$allocator@VTGameMapMask@@@std@@@std@@@2@@2@U?$less@I@2@V?$allocator@V?$vector@VTGameMapMask@@V?$allocator@VTGameMapMask@@@std@@@std@@@2@@std@@IAEXXZ at +0x48
 0x001a1ec8	0x4	data	?_Nil@?$_Tree@PAVTMapView@@PAV1@U_Kfn@?$set@PAVTMapView@@U?$less@PAVTMapView@@@std@@V?$allocator@PAVTMapView@@@3@@std@@U?$less@PAVTMapView@@@4@V?$allocator@PAVTMapView@@@4@@std@@1PAU_Node@12@A	MapView	external	referenced by ?insert@?$_Tree@PAVTMapView@@PAV1@U_Kfn@?$set@PAVTMapView@@U?$less@PAVTMapView@@@std@@V?$allocator@PAVTMapView@@@3@@std@@U?$less@PAVTMapView@@@4@V?$allocator@PAVTMapView@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@PAVTMapView@@PAV1@U_Kfn@?$set@PAVTMapView@@U?$less@PAVTMapView@@@std@@V?$allocator@PAVTMapView@@@3@@std@@U?$less@PAVTMapView@@@4@V?$allocator@PAVTMapView@@@4@@std@@_N@2@ABQAVTMapView@@@Z at +0x20
 0x001a1ecc	0x4	data	?_Nilrefs@?$_Tree@PAVTMapView@@PAV1@U_Kfn@?$set@PAVTMapView@@U?$less@PAVTMapView@@@std@@V?$allocator@PAVTMapView@@@3@@std@@U?$less@PAVTMapView@@@4@V?$allocator@PAVTMapView@@@4@@std@@1IA	MapView	external	referenced by ??1?$_Tree@PAVTMapView@@PAV1@U_Kfn@?$set@PAVTMapView@@U?$less@PAVTMapView@@@std@@V?$allocator@PAVTMapView@@@3@@std@@U?$less@PAVTMapView@@@4@V?$allocator@PAVTMapView@@@4@@std@@QAE@XZ at +0x34
-0x001a2294	0x1	data	_?$S71@?1??getImageNameSet@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@YAAAV?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@XZ@4EA	objecttype	internal	referenced by 0x0008ffdd at +0x2
+0x001a2294	0x1	data	_?$S63@?1??getImageNameSet@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@YAAAV?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@XZ@4EA	objecttype	internal	referenced by 0x0008ffdd at +0x2
 0x001a22a8	0x10	data	_?emptyImageName@?1??getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ@4V34@A	objecttype	internal	referenced by ?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ at +0x1c
 0x001a22b8	0x20	data	_?imageNameSet@?1??getImageNameSet@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@YAAAV?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@XZ@4V3@A	objecttype	internal	referenced by 0x0008ffdd at +0x11
 0x001a22e8	0x8	data	?g_roughSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@3VTTerrainSlotTraits@1@A	objecttype	external	referenced by ?apObjectSlotTraits@@3QBQAVTObjectSlotTraits@@B at +0x14
@@ -4077,7 +4081,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a2348	0x8	data	?g_swampSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@3VTTerrainSlotTraits@1@A	objecttype	external	referenced by ?apObjectSlotTraits@@3QBQAVTObjectSlotTraits@@B at +0x10
 0x001a2350	0x8	data	?g_dirtSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@3VTTerrainSlotTraits@1@A	objecttype	external	referenced by ?apObjectSlotTraits@@3QBQAVTObjectSlotTraits@@B at +0x0
 0x001a2358	0x8	data	?g_sandSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@3VTTerrainSlotTraits@1@A	objecttype	external	referenced by ?apObjectSlotTraits@@3QBQAVTObjectSlotTraits@@B at +0x4
-0x001a2368	0x1	data	_?$S150@?1??getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ@4EA	objecttype	internal	referenced by ?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ at +0x3
+0x001a2368	0x1	data	_?$S142@?1??getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ@4EA	objecttype	internal	referenced by ?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ at +0x3
 0x001a2374	0x4	data	?_Nil@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@1PAU_Node@12@A	objecttype	external	referenced by ?insert@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@_N@2@ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@@Z at +0x2c
 0x001a2378	0x4	data	?_Nilrefs@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@1IA	objecttype	external	referenced by ??1?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE@XZ at +0x34
 0x001a2658	0x40	data	?g_rmgDirections@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PAUTRmgPoint@@A	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x175
@@ -4088,7 +4092,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a2e34	0x1	data	_?$S66@?CB@??createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z@4EA	rmg	internal	referenced by ?createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x3f7 (retail +0x3e4, by operand order)
 0x001a2ee8	0x50	data	?g_rmgRiverPatternTable@@3UTLineTilesetTraits@@A	rmg_river	external	referenced by ?getTilesetTraits@TRiverOp@@UBEABUTLineTilesetTraits@@I@Z at +0x1
 0x001a2f80	0x50	data	?g_rmgRoadPatternTable@@3UTLineTilesetTraits@@A	rmg_road	external	referenced by ?getTilesetTraits@TRoadOp@@UBEABUTLineTilesetTraits@@I@Z at +0x1
-0x001a310c	0x1	data	_?$S22@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1a
+0x001a310c	0x1	data	_?$S14@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1a
 0x001a3110	0x144	data	_?aNameAutoStrs@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\spelldefs.cpp199598842@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x37
 0x001a3254	0x510	data	_?aDescAutoStrs@?BC@??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAY03VTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\spelldefs.cpp199598842@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x222
 0x001a3764	0x144	data	_?aAbbNameAutoStrs@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\spelldefs.cpp199598842@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x9f
@@ -4097,17 +4101,17 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a3928	0x40	data	_?firstDiagonalOffsets@?1??isOutsideDiag@TRmgTerrainPainter@@QAE_NABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z@4PAY01V?$TPoint@H@@A	rmg_terrain	internal	referenced by ?isOutsideDiag@TRmgTerrainPainter@@QAE_NABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z at +0x24 (start fitted to the function's absolute fields)
 0x001a396c	0x8	data	_?flips@?1??computeGroundShape@@YAHPBHPAUTRmgTerrainFlip@@@Z@4PAU2@A	rmg_terrain	internal	referenced by ?computeGroundShape@@YAHPBHPAUTRmgTerrainFlip@@@Z at +0x21
 0x001a3984	0x1	data	_?$S109@?1??isOutsideDiag@TRmgTerrainPainter@@QAE_NABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z@4EA	rmg_terrain	internal	referenced by ?isOutsideDiag@TRmgTerrainPainter@@QAE_NABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z at +0x11
-0x001a3988	0x1e4	data	?kGrassTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$kGrassTraits at +0xe
-0x001a3b70	0x1e4	data	?kSnowTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by 0x001436b8 at +0xc
-0x001a3d58	0x1e4	data	?kSandTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$kSandTraits at +0xe
-0x001a3f40	0x1e8	data	?kSwampTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by 0x001436b8 at +0x10
-0x001a4128	0x8	data	?kRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTRockTraits@1@A	rmg_terrain	internal	referenced by 0x001436b8 at +0x24
-0x001a4130	0x1e8	data	?kDirtTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$kDirtTraits at +0xe
+0x001a3988	0x1e8	data	?kGrassTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by __h3cg$rmg_terrain$static_ctor$kGrassTraits at +0xe
+0x001a3b70	0x1e8	data	?kSnowTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by 0x001436b8 at +0xc
+0x001a3d58	0x1e8	data	?kSandTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by __h3cg$rmg_terrain$static_ctor$kSandTraits at +0xe
+0x001a3f40	0x1e8	data	?kSwampTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by 0x001436b8 at +0x10
+0x001a4128	0x8	data	?kRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTRockTraits@1@A	rmg_terrain	external	referenced by 0x001436b8 at +0x24
+0x001a4130	0x1e8	data	?kDirtTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by __h3cg$rmg_terrain$static_ctor$kDirtTraits at +0xe
 0x001a4318	0x3a0	data	?_s_kGroundShapeMap@TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@0V_TGroundShapeMap@12@B	rmg_terrain	external	referenced by 0x000baa94 at +0x1c
-0x001a46b8	0x1e4	data	?kRoughTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by 0x001436b8 at +0x14
-0x001a48a0	0x1e4	data	?kWaterTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$kWaterTraits at +0xd
-0x001a4a88	0x1e4	data	?kLavaTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by 0x001436b8 at +0x1c
-0x001a4c70	0x1e4	data	?kSubterraneanTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$kSubterraneanTraits at +0xe
+0x001a46b8	0x1e8	data	?kRoughTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by 0x001436b8 at +0x14
+0x001a48a0	0x1e8	data	?kWaterTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by __h3cg$rmg_terrain$static_ctor$kWaterTraits at +0xd
+0x001a4a88	0x1e8	data	?kLavaTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by 0x001436b8 at +0x1c
+0x001a4c70	0x1e4	data	?kSubterraneanTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@3VTNormalTerrainTypeTraits@1@A	rmg_terrain	external	referenced by __h3cg$rmg_terrain$static_ctor$kSubterraneanTraits at +0xe
 0x001a4e58	0x20	data	_?secondDiagonalOffsets@?1??isInsideDiag@TRmgTerrainPainter@@QAE_NABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z@4PAV?$TPoint@H@@A	rmg_terrain	internal	referenced by ?isInsideDiag@TRmgTerrainPainter@@QAE_NABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z at +0x24
 0x001a4e88	0x4	data	?_Nil@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@1PAU_Node@12@A	rmg_terrain	external	referenced by ?insert@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@_N@2@ABV?$TPoint@I@@@Z at +0x21
 0x001a4e8c	0x4	data	?_Nilrefs@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@1IA	rmg_terrain	external	referenced by ?_Init@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@IAEXXZ at +0x48
@@ -4123,11 +4127,11 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a8bc4	0x4	data	?RedMask@ResourceManager@@3KA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x49
 0x001a8bc8	0x4	data	?GreenMask@ResourceManager@@3KA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x4e
 0x001a8bcc	0x4	data	?BlueBits@ResourceManager@@3HA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0xe0
-0x001a8bd0	0xc80	data	?g_resourceLodSlots@@3PAUTResourceLODSlot@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x6
+0x001a8bd0	0xc80	data	?g_resourceLodArchives@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@3PAUTResourceLODSlot@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x6
 0x001a9850	0x10	data	_LODPath	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$LODPath at +0x6
-0x001a9860	0x24	data	?g_soundHeaderDescriptors@@3PAUTSoundHeaderDescriptor@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x10
-0x001a9888	0x10	data	?g_resourceCache@@3V?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceCache at +0xc
-0x001a9898	0x60	data	?g_resourceArchiveContexts@@3PAUTResourceArchiveContext@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x14
+0x001a9860	0x28	data	?g_soundHeaderDescriptors@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@3PAUTSoundHeaderDescriptor@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x10
+0x001a9888	0x10	data	?g_resourceCacheMap@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@3V?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceCacheMap at +0xc
+0x001a9898	0x60	data	?g_resourceArchiveProfiles@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@3PAUTResourceArchiveContext@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0x14
 0x001a98f8	0x4	data	?numSoundCD@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x46
 0x001a98fc	0x4	data	?numSound@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x26
 0x001a9900	0x4	data	?g_discSoundEntryCount@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x6
@@ -4144,12 +4148,12 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a9926	0x1	data	_?kOpaqueRunCode@?L@??DrawCreatureImpl@CSpriteFrame@@ABEXHHHHPAGHHHHHAAVTPalette16@@_NG2@Z@4EB	cspriteframe	internal	referenced by ?DrawCreatureImpl@CSpriteFrame@@ABEXHHHHPAGHHHHHAAVTPalette16@@_NG2@Z at +0xe5
 0x001a9928	0x4	data	?g_installedGameContext@@3AAHA	gamecontext	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0x96
 0x001a992c	0x10	data	?g_gameContextFeatures@@3PAUTGameContextFeatures@@A	gamecontext	external	referenced by __h3cg$gamecontext$static_ctor$g_gameContextFeatures at +0x39
-0x001a993c	0x4	data	?green_mask@Bitmap16Bit@@2IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x2c
-0x001a9940	0x4	data	?blue_mask@Bitmap16Bit@@2IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x32
-0x001a9944	0x4	data	?red_mask@Bitmap16Bit@@2IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x27
-0x001a9948	0x4	data	?green_mask@TPalette16@@0IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x3d
-0x001a994c	0x4	data	?red_mask@TPalette16@@0IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x38
-0x001a9950	0x4	data	?blue_mask@TPalette16@@0IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x43
+0x001a993c	0x4	data	?green_mask@Bitmap16Bit@@2IA	bitmap16	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x2c
+0x001a9940	0x4	data	?blue_mask@Bitmap16Bit@@2IA	bitmap16	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x32
+0x001a9944	0x4	data	?red_mask@Bitmap16Bit@@2IA	bitmap16	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x27
+0x001a9948	0x4	data	?green_mask@TPalette16@@0IA	palette	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x3d
+0x001a994c	0x4	data	?red_mask@TPalette16@@0IA	palette	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x38
+0x001a9950	0x4	data	?blue_mask@TPalette16@@0IA	palette	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x43
 0x001aa210	0x1c	data	_g_victorLock0$S22014	wtavg	internal	referenced by _victorDestroyLock0 at +0x1
 0x001aa238	0x1c	data	_g_victorLock1$S22014	cover	internal	referenced by _victorDestroyLock1 at +0x1
 0x001aa270	0x1c	data	_g_victorLock2$S22025	colproc	internal	referenced by _victorDestroyLock2 at +0x1
