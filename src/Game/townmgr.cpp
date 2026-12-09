@@ -7110,8 +7110,8 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 // why every group of eight ends in the same if/else and why the else
 // arm's x is the midpoint of the pair it replaces.
 
-// Retail retains getText at 0x5cc8d0 for the 54 general-text lookups below;
-// operator[] adds a distinct wrapper and is not the native call target.
+// Retail retains operator[] (with GetText expanded in it) at 0x5cc8d0 for
+// the 54 general-text lookups below.
 // A named base-widget sprite local and unsigned index are byte-flat. A
 // while-form final widget traversal does not recover the insert boundary
 // below. Keep push_back.
@@ -7126,25 +7126,16 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 // arm has two) and no separate summoned-type statement before the strcpy
 // (8311..8314); restoring both lowers the root cb from 16062 to 16017, and
 // the in-place loop then keeps retail's calls (99.6416 -> 99.9657).
-// Residual (99.97%): one insert-nested begin under the push_back at the
-// 0x31 text widget stays a call where retail expands it; the inline replay
-// puts this root at cb 16017 against retail's window 15917..16003. Loop
-// spelling (iterator type, post-increment, unbraced body) is cb-flat.
-// The trace puts the miss at the running total: 35013 when that begin is
-// tested against the 35000 limit, 35077 at the next push_back, so 13..76
-// fewer units before it reproduce retail.
 // Mac retail keeps vector operator[] (0x2a0c) at all 54 text sites, DC
 // records TTextResource::operator[] there and the /Od SoD 3.1 build calls
-// the operator[] forwarder: `(*GameText)[id]`. That spelling is cb-flat
-// (16017) and leaves the same residual; the 54 retained calls are to
+// the operator[] forwarder: `(*GameText)[id]`; the 54 retained calls are to
 // operator[]'s own copy (0x5cc8d0).
-// Omitting the DC cache call changes the nested vector decision by 16
-// inline-cost units (99.97% to 100%). Its Complete helper has an empty
-// body, so the native absence of an out-of-line call permits the source call.
-// 2026-12-07 state oracle (real C2 at fixed root costs): 100% over
-// 15920..16003, 99.95 at 15890..15917, 99.97 at 16010..16020 (this body
-// costs 16017), 95.52 from 16030. The open fact is 14..97 tuples this
-// source spends that Complete's does not; no native evidence names them.
+// DC 8256 calls ResourceManager::del_Spr_from_Cache() first (a console
+// operation; Complete's helper is empty). The /Od SoD 3.1 Windows body
+// (0x6f4900) goes from the vtable store straight to Widgets.reserve(156):
+// no such call on Windows, and without it the push_back at the 0x31 text
+// widget expands its insert-nested begin as retail does (root cb 16001,
+// inside retail's 15920..16003 window; 99.97% with the call).
 VA(0x005d86f0, 0x445A)
 DC_ADDRESS(0x17b48c, 0x3c68)
 MAC_ADDRESS(0x1d6668, 0xa4e0)
@@ -7152,9 +7143,7 @@ DC_LOC(8254, 375)
 TCastleWindow::TCastleWindow()
     : CAdvPopup(0, 0, 800, 600, 0)
 {
-    // DC 8256 names this operation. Complete omits the following console
-    // scroll-offset member. Mac 0x1d66b8..0x1d66d4 has no cache work.
-    ResourceManager::del_Spr_from_Cache();
+    // Complete omits DC's console scroll-offset member here.
     Widgets.reserve(156);
 
     if (gpTownManager->currTown->townType == TOWN_DUNGEON
