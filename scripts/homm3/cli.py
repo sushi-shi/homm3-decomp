@@ -118,7 +118,7 @@ Subcommands
         and vtable sizes of the game and the VS2012 map editor; the game's
         DOTEMU_ASSERT sites and __FILE__ names.
 
-  odbuild <compile|pair|compare|diff|lacking|helpers|show|disasm|unreferenced|claims|rotate> ...
+  odbuild <compile|pair|ours|compare|sites|diff|lacking|helpers|show|disasm|unreferenced|claims|rotate> ...
         The unoptimized (/Od) Simplified Chinese SoD 3.1 game
         (homm3.analysis.od_build): our units compiled /Od /ZI as it was,
         paired body by body; call lists, frame slots and bodies compared;

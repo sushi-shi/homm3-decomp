@@ -10,17 +10,23 @@ its source had is its own function, every local keeps its own frame slot,
 and statements compile one by one in source order.
 
 The decisive pairing is with OUR source compiled the same way:
-`homm3 odbuild compile` builds each game unit with `/Od /ZI` (and /Gr,
-which our sources need; the /Od project used `__cdecl`) into
-build/od-build/obj. VC6 RTM and SP3 emit the same `/Od` code, so
+`homm3 odbuild compile` builds each game unit with `/Od /ZI` and, as the
+/Od project did, `__cdecl` (no /Gr; `__fastcall` defined away) into
+build/od-build/obj; a second /Gr compile only supplies our build's names
+for the symbols. VC6 RTM and SP3 emit the same `/Od` code, so (od_ours.py)
 
   1. a body whose bytes, with relocated fields masked, are unique and equal
      on both sides pairs outright (ratio 1.0);
-  2. in each unit, the functions between two such bodies pair in emission
-     order by instruction similarity (ratio < 1.0);
-  3. /Od functions none of ours took are named from the call lists of
-     paired callers (`name_callees`);
-  4. Complete's functions pair through their names; the rest (CRT, library)
+  2. equal bodies name each other's callees, function addresses and data
+     field by field, so one of many equal template instances is told by
+     its callers, and a callee whose own bytes differ is still found;
+  3. a named vtable's slots pair in order;
+  4. a differing pair's call list names the callees between two calls both
+     sides name alike;
+  5. in each unit, in the /Od link order (alphabetical by file name), the
+     functions between two paired ones pair in emission order by
+     instruction similarity (ratio < 1.0);
+  6. Complete's functions pair through their names; the rest (CRT, library)
      through RTTI vtables, unique strings, import sets, vtable slots and the
      call graph, checked against each function's convention and argument
      bytes and against the link order.
@@ -31,6 +37,10 @@ What it shows:
             (a helper our source pastes or lacks) and the reverse;
   diff      one function's /Od body against ours, frame slots numbered by
             first use (`-0x28->-8`: the local order), calls and data named;
+  sites     call sites of bodies equal on both sides where the /Od build
+            calls another function of the same shape than our source does;
+  ours      our functions with their /Od bodies, the method that paired
+            them and how alike the bytes are; `--unpaired` lists the rest;
   lacking   /Od functions in our units' range that none of ours took: the
             helpers our source does not have and bodies Complete's link
             dropped (`/OPT:REF`);
@@ -43,7 +53,7 @@ retail, never a verdict. The executable is never run; it is only parsed and
 verified against its pinned size and SHA-256.
 
   homm3 odbuild compile [UNIT ...]
-  homm3 odbuild pair | compare | lacking | helpers [--out build/od-build]
+  homm3 odbuild pair | compare | sites | ours | lacking | helpers [--out build/od-build]
   homm3 odbuild diff NAME [--od VA]
   homm3 odbuild show VA|NAME
   homm3 odbuild disasm OD-VA|NAME [--retail]
@@ -74,7 +84,7 @@ OUT = ROOT / "build/od-build"
 RELATIVE = "versions/sod-chs-2000"
 PIN = ("Heroes3.exe", 4521984,
        "7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207")
-CACHE_VERSION = 6
+CACHE_VERSION = 9
 
 u32 = lambda data, at: struct.unpack_from("<I", data, at)[0]
 
@@ -336,6 +346,41 @@ def od_ilt(pe: Pe) -> dict[int, int]:
     return thunks
 
 
+def _called_starts(pe: Pe, found: set[int], thunks: dict[int, int]) -> set[int]:
+    """Add the direct call targets of the functions found so far, until
+    none is new: library code (assembler string routines, import stubs,
+    bodies behind a `ret N` without padding) has no thunk and no frame
+    prologue to find it by. A body is read up to its first jump table."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    lo, hi = pe.text()
+    base = pe.offset(lo)
+    text = pe.data[base:base + hi - lo]
+    found = set(found)
+    todo = sorted(found)
+    while todo:
+        ordered = sorted(found)
+        new = set()
+        for va in todo:
+            i = bisect.bisect_right(ordered, va)
+            end = ordered[i] if i < len(ordered) else hi
+            stop = end
+            for address, size, mnemonic, ops in md.disasm_lite(text[va - lo:end - lo], va):
+                if address >= stop:
+                    break
+                if mnemonic == "jmp" and "*4 +" in ops:
+                    for m in _HEX.findall(ops):
+                        if va < int(m, 16) < stop:
+                            stop = int(m, 16)
+                elif mnemonic == "call" and size == 5 and ops.startswith("0x"):
+                    target = int(ops, 16)
+                    if lo <= target < hi and target not in found and target not in thunks:
+                        new.add(target)
+        found |= new
+        todo = sorted(new)
+    return found
+
+
 def od_image(root: Path | None = None) -> Image:
     pe = Pe.parse(read_od_image(root))
     thunks = od_ilt(pe)
@@ -357,6 +402,7 @@ def od_image(root: Path | None = None) -> Image:
             k = t - lo
             if k and text[k - 1] in (0xCC, 0xC3) and text[k] in (0x55, 0x8B, 0x53, 0x56, 0x57, 0x83, 0x6A, 0x68, 0x51):
                 found.add(t)
+    found = _called_starts(pe, found, thunks)
     targets = sorted(found)
     starts = []
     for i, va in enumerate(targets):
@@ -516,6 +562,7 @@ class Pairing:
     rejected: set = field(default_factory=set)
     ours: "OursPairing | None" = None
     od_data: dict[int, str] = field(default_factory=dict)
+    od_masked: dict[int, bytes] = field(default_factory=dict)
 
     def add(self, c: int, o: int, method: str, conf: str) -> bool:
         if c in self.pairs or o in self.back:
@@ -928,6 +975,8 @@ class ObjFunction:
     unit: str = ""
     fixups: dict[int, str] = field(default_factory=dict)   # field offset -> symbol
     order: tuple[int, int] = (0, 0)                   # (section, offset) in its object
+    addends: dict[int, int] = field(default_factory=dict)  # field offset -> the field's own value
+    static: bool = False                              # a file-local symbol: its name is the unit's
 
 
 def object_functions(path: Path) -> dict[str, ObjFunction]:
@@ -957,25 +1006,27 @@ def object_functions(path: Path) -> dict[str, ObjFunction]:
         names[i] = name
         if section > 0 and sections[section - 1][4] & 0x20 and (typ >> 4) == 2 \
                 and storage in (2, 3):
-            funcs[section].append((value, name))
+            funcs[section].append((value, name, storage == 3))
         i += 1 + naux
     out = {}
     for section, rows in funcs.items():
         size, raw, relocs, nrel, _flags = sections[section - 1]
         rows.sort()
-        ends = [v for v, _n in rows[1:]] + [size]
+        ends = [v for v, _n, _s in rows[1:]] + [size]
         sites = []
         for k in range(nrel):
             va, index, typ = struct.unpack_from("<IIH", d, relocs + 10 * k)
             sites.append((va, typ, names.get(index, "?")))
         sites.sort()
-        for (start, name), end in zip(rows, ends):
+        for (start, name, static), end in zip(rows, ends):
             f = out[name] = ObjFunction(name, end - start)
             f.order = (section, start)
+            f.static = static
             code = bytearray(d[raw + start:raw + end])
             for va, typ, target in sites:
                 if not start <= va < end:
                     continue
+                f.addends[va - start] = struct.unpack_from("<i", code, va - start)[0]
                 code[va - start:va - start + 4] = bytes(4)
                 f.fixups[va - start] = target
                 if typ == 0x14 and va and d[raw + va - 1] in (0xE8, 0xE9):
@@ -1059,12 +1110,15 @@ def od_masked(image: Image, relocs: set[int], va: int) -> bytes:
 
 OD_FLAGS = ["/Od", "/ZI"]   # the /Od build's objects: /ZI's frame and register saves
 DROP_FLAGS = {"/O2", "/O1", "/Ox", "/Ob1", "/Ob2", "/Oy-", "/Og", "/Oi", "/Ot", "/Os", "/Gy"}
+#: The /Od project's default convention was __cdecl (Complete's is /Gr):
+#: its free functions and static members take every argument on the stack.
+CDECL_FLAGS = ["/D__fastcall="]
 
 
 def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, str, list[str], list[str]]]:
     """(unit, source, retail-source arguments, flags) of each game unit,
     read from build.ninja with the optimization flags replaced by /Od /ZI.
-    /Gr stays: our sources name __fastcall where retail's convention needs it."""
+    /Gr is among the flags returned; compile_units drops it."""
     import shlex
     text = (root / "build.ninja").read_text().replace("$\n    ", "")
     jobs = []
@@ -1081,20 +1135,77 @@ def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, 
     return jobs
 
 
+def object_symbols(path: Path) -> list[str]:
+    """Every symbol name of a COFF object, in table order."""
+    d = Path(path).read_bytes()
+    _m, _nsec, _t, symptr, nsym, _optsz, _c = struct.unpack_from("<HHIIIHH", d, 0)
+    strtab = symptr + nsym * 18
+    out, i = [], 0
+    while i < nsym:
+        at = symptr + 18 * i
+        raw = d[at:at + 8]
+        if raw[:4] == b"\0\0\0\0":
+            off = strtab + u32(raw, 4)
+            out.append(d[off:d.find(b"\0", off)].decode("latin1"))
+        else:
+            out.append(raw.rstrip(b"\0").decode("latin1"))
+        i += 1 + d[at + 17]
+    return out
+
+
+def convention_key(name: str) -> str:
+    """A symbol's name with its calling convention taken out: the same for
+    a function compiled __cdecl and /Gr (`?f@@YAXH@Z` and `?f@@YIXH@Z`,
+    `_f` and `@f@4`)."""
+    if name.startswith("?"):
+        return name.replace("I", "A")
+    if name.startswith("@") and "@" in name[1:]:
+        return name[1:].rsplit("@", 1)[0]
+    return name[1:] if name.startswith("_") else name
+
+
+def convention_names(cdecl: list[str], gr: list[str]) -> dict[str, str]:
+    """Each __cdecl-compiled symbol's name in the same unit compiled /Gr
+    (our build's and Complete's spelling), where exactly one answers."""
+    by_key = collections.defaultdict(set)
+    for name in gr:
+        by_key[convention_key(name)].add(name)
+    out = {}
+    for name in cdecl:
+        hits = by_key.get(convention_key(name), ())
+        if len(hits) == 1:
+            (hit,) = hits
+            if hit != name:
+                out[name] = hit
+    return out
+
+
 def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: int = 8) -> list[str]:
-    """Compile our units /Od into out/<unit>.obj; returns the units that failed."""
+    """Compile our units /Od /ZI and __cdecl, as the /Od build's were,
+    into out/<unit>.obj; returns the units that failed. Each unit is also
+    compiled /Gr, only for its symbols' names (out/<unit>.names): the
+    pairing speaks of our functions by the names our build gives them."""
     import concurrent.futures
     out.mkdir(parents=True, exist_ok=True)
+    side = out.parent / "gr"
+    side.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "PYTHONPATH": str(root / "scripts"), "PYTHONDONTWRITEBYTECODE": "1"}
+
+    def cl(folder, unit, source, retail, flags):
+        obj = folder / f"{unit}.obj"
+        r = subprocess.run([sys.executable, "-m", "homm3.core.cc_wrap", "--out", str(obj),
+                            "--src", source, *retail, "--", *flags, f"/Fd{folder / unit}.pdb"],
+                           cwd=root, env=env, capture_output=True, text=True)
+        return r.returncode == 0 and obj.is_file()
+
     def run(job):
         unit, source, retail, flags = job
-        obj = out / f"{unit}.obj"
-        flags = flags + [f"/Fd{out / unit}.pdb"]
-        r = subprocess.run([sys.executable, "-m", "homm3.core.cc_wrap", "--out", str(obj),
-                            "--src", source, *retail, "--", *flags], cwd=root,
-                           env={**os.environ, "PYTHONPATH": str(root / "scripts"),
-                                "PYTHONDONTWRITEBYTECODE": "1"},
-                           capture_output=True, text=True)
-        return unit, r.returncode == 0 and obj.is_file()
+        ok = cl(out, unit, source, retail, [f for f in flags if f != "/Gr"] + CDECL_FLAGS)
+        if ok and cl(side, unit, source, retail, flags):
+            (out / f"{unit}.names").write_text("\n".join(object_symbols(side / f"{unit}.obj")) + "\n")
+        for path in side.glob(f"{unit}.*"):
+            path.unlink()
+        return unit, ok
     failed = []
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for unit, ok in pool.map(run, compile_jobs(root, units)):
@@ -1104,11 +1215,12 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
 
 
 def our_objects(folder: Path) -> dict[str, ObjFunction]:
+    """Our functions by pairing key (od_ours.keyed), the first unit's copy."""
+    from homm3.analysis import od_ours
     out = {}
-    for path in sorted(Path(folder).glob("*.obj")):
-        for name, f in object_functions(path).items():
-            f.unit = path.stem
-            out.setdefault(name, f)
+    for unit in od_ours.load_units(Path(folder)):
+        for f in unit.functions:
+            out.setdefault(f.name, f)
     return out
 
 
@@ -1131,113 +1243,26 @@ def similarity(a: list[str], b: list[str]) -> float:
 @dataclass
 class OursPairing:
     """Our objects' functions (compiled /Od /ZI, as the /Od build was) on
-    the /Od build's: byte-identical bodies first, then in each unit the
-    functions between two identical ones, aligned in emission order."""
+    the /Od build's; od_ours.pair builds it."""
     od_name: dict[int, str]                    # /Od VA -> our symbol
     od_of: dict[str, int]                      # our symbol -> /Od VA
-    ratio: dict[str, float]                    # 1.0 identical masked bytes
+    ratio: dict[str, float]                    # 1.0 identical masked bytes; 0.0 no body of ours
     unit: dict[str, str]
     unmatched: dict[str, list[int]]            # unit -> /Od functions inside it no symbol took
+    method: dict[str, str] = field(default_factory=dict)
+    data: dict[int, str] = field(default_factory=dict)          # /Od data VA -> our symbol
+    mismatches: list = field(default_factory=list)   # (caller, offset, our callee, /Od VA, kind, note)
+    link_order: list = field(default_factory=list)
+    twins: dict = field(default_factory=dict)        # our symbol -> (ours, /Od functions) sharing its bytes
+    votes: dict = field(default_factory=dict)        # our symbol -> (sites naming its body, sites in all)
 
 
 def pair_ours(od: Image, folder: Path) -> OursPairing:
-    relocs = base_relocations(od.pe)
-    by_hash = collections.defaultdict(list)
-    masked = {}
-    for va in od.functions:
-        masked[va] = od_masked(od, relocs, va)
-        by_hash[masked[va]].append(va)
-    seq = []            # (unit, name, ObjFunction), first emission wins
-    seen = set()
-    for path in sorted(Path(folder).glob("*.obj")):
-        fs = object_functions(path)
-        for f in sorted(fs.values(), key=lambda f: f.order):
-            if f.name in seen:
-                continue
-            seen.add(f.name)
-            f.masked = f.masked.rstrip(b"\xcc")
-            seq.append((path.stem, f.name, f))
-    ours_hash = collections.Counter(f.masked for _u, _n, f in seq)
-    od_name, od_of, ratio, unit = {}, {}, {}, {}
-    def take(name, va, r, u):
-        od_name[va] = name; od_of[name] = va; ratio[name] = r; unit[name] = u
-    for u, name, f in seq:
-        hits = by_hash.get(f.masked, [])
-        if len(hits) == 1 and ours_hash[f.masked] == 1 and len(f.masked) >= 8:
-            take(name, hits[0], 1.0, u)
-    unmatched = {}
-    od_tokens = {}
-    def otok(va):
-        if va not in od_tokens:
-            od_tokens[va] = _tokens(masked[va], va)
-        return od_tokens[va]
-    starts = od.starts
-    units = collections.OrderedDict()
-    for u, name, f in seq:
-        units.setdefault(u, []).append((name, f))
-    for u, rows in units.items():
-        anchors = [(i, od_of[n]) for i, (n, _f) in enumerate(rows) if n in od_of]
-        # the anchors that rise with emission order mark the unit's place
-        values, tails, prev = [], [], [None] * len(anchors)
-        for k, (_i, va) in enumerate(anchors):
-            pos = bisect.bisect_left(values, va)
-            if pos == len(values):
-                values.append(va); tails.append(k)
-            else:
-                values[pos] = va; tails[pos] = k
-            prev[k] = tails[pos - 1] if pos else None
-        mono, k = [], tails[-1] if tails else None
-        while k is not None:
-            mono.append(anchors[k]); k = prev[k]
-        mono.reverse()
-        if not mono:
-            continue
-        lo_va = mono[0][1]; hi_va = mono[-1][1]
-        # extend the unit's range by the functions before its first and
-        # after its last identical body
-        lo_i = bisect.bisect_left(starts, lo_va); hi_i = bisect.bisect_left(starts, hi_va)
-        bounds = [(-1, starts[max(0, lo_i - mono[0][0] - 2)] - 1)] + mono + \
-            [(len(rows), starts[min(len(starts) - 1, hi_i + (len(rows) - mono[-1][0]) + 2)] + 1)]
-        leftover = []
-        for (i0, v0), (i1, v1) in zip(bounds, bounds[1:]):
-            cs = [(n, f) for n, f in rows[i0 + 1:i1] if n not in od_of]
-            a = bisect.bisect_right(starts, v0); b = bisect.bisect_left(starts, v1)
-            os_ = [va for va in starts[a:b] if va not in od_name]
-            if not os_:
-                continue
-            if not cs:
-                leftover += os_
-                continue
-            if len(cs) * len(os_) > 4000:
-                leftover += os_
-                continue
-            ctok = [_tokens(f.masked) for _n, f in cs]
-            # a small body's similarity says little: its pair must be close
-            floor = [0.4 if len(f.masked) >= 200 else 0.8 for _n, f in cs]
-            score = [[s if s >= floor[i] else 0.0
-                      for s in (similarity(ct, otok(va)) for va in os_)]
-                     for i, ct in enumerate(ctok)]
-            n, m = len(cs), len(os_)
-            dp = [[0.0] * (m + 1) for _ in range(n + 1)]
-            for i in range(n - 1, -1, -1):
-                for j in range(m - 1, -1, -1):
-                    best = max(dp[i + 1][j], dp[i][j + 1])
-                    if score[i][j] >= 0.4:
-                        best = max(best, dp[i + 1][j + 1] + score[i][j])
-                    dp[i][j] = best
-            i = j = 0
-            used = set()
-            while i < n and j < m:
-                if score[i][j] >= 0.4 and dp[i][j] == dp[i + 1][j + 1] + score[i][j]:
-                    take(cs[i][0], os_[j], round(score[i][j], 3), u); used.add(os_[j])
-                    i += 1; j += 1
-                elif dp[i][j] == dp[i + 1][j]:
-                    i += 1
-                else:
-                    j += 1
-            leftover += [va for va in os_ if va not in used]
-        unmatched[u] = leftover
-    return OursPairing(od_name, od_of, ratio, unit, unmatched)
+    from homm3.analysis import od_ours
+    r = od_ours.pair(od, folder)
+    ratio = {name: (0.0 if value is None else value) for name, value in r.ratio.items()}
+    return OursPairing(r.od_name, r.od_of, ratio, r.unit, r.unmatched, r.method, r.data,
+                       r.mismatches, r.link_order, r.twins, r.votes)
 
 
 def od_symbol(p: Pairing, va: int) -> str:
@@ -1268,58 +1293,51 @@ def _lcs(a: list, b: list) -> list[tuple[int, int]]:
     return out
 
 
-def name_callees(p: Pairing, objects: dict[str, ObjFunction], rounds: int = 6) -> int:
-    """Name /Od functions none of ours took from the call lists of paired
-    ones: between two calls both lists name alike, an equal number of
-    unnamed /Od calls and unmatched calls of ours pair in order. A name
-    is taken when every vote agrees, one /Od function to one name."""
-    added = 0
-    for _ in range(rounds):
-        known = set(p.ours.od_of)
-        votes = collections.defaultdict(collections.Counter)
-        for name, o in p.ours.od_of.items():
-            f = objects.get(name)
-            if f is None or o not in p.od.functions:
-                continue
-            calls = p.od.functions[o].calls
-            theirs = [od_symbol(p, x) for x in calls]
-            ours = f.calls
-            anchors = [(-1, -1)] + _lcs(theirs, ours) + [(len(theirs), len(ours))]
-            for (i0, j0), (i1, j1) in zip(anchors, anchors[1:]):
-                xs = [calls[i] for i in range(i0 + 1, i1) if calls[i] not in p.ours.od_name]
-                ns = [ours[j] for j in range(j0 + 1, j1) if ours[j] not in known]
-                if xs and len(xs) == len(ns):
-                    for x, n in zip(xs, ns):
-                        votes[x][n] += 1
-        best, taken = {}, collections.Counter()
-        for x, counter in votes.items():
-            (n, k), = counter.most_common(1)
-            if k * 4 >= 3 * sum(counter.values()):
-                best[x] = n; taken[n] += 1
-        new = 0
-        for x, n in best.items():
-            if taken[n] == 1 and n not in p.ours.od_of:
-                p.ours.od_name[x] = n; p.ours.od_of[n] = x
-                p.ours.ratio[n] = 0.0; p.ours.unit[n] = "(callee)"
-                new += 1
-        added += new
-        if not new:
-            break
-    return added
+def _twin_names(p: Pairing, objects: dict[str, ObjFunction], calls: list[int],
+                ours: list[str]) -> list[str]:
+    """An /Od call list by name. An /Od callee no symbol took reads as a
+    callee of ours with the same bytes, when our list has one: one of
+    several equal template instances, told from the rest by nothing."""
+    if not p.od_masked:
+        relocs = base_relocations(p.od.pe)
+        p.od_masked = {va: od_masked(p.od, relocs, va) for va in p.od.functions}
+    twins = collections.defaultdict(list)
+    for name in dict.fromkeys(ours):
+        f = objects.get(name)
+        if f is not None and name not in p.ours.od_of:
+            twins[f.masked].append(name)
+    out = []
+    for x in calls:
+        if x not in p.ours.od_name and x in p.od_masked and len(twins.get(p.od_masked[x], ())) == 1:
+            out.append(twins[p.od_masked[x]][0])
+        else:
+            out.append(od_symbol(p, x))
+    return out
+
+
+def site_differences(p: Pairing) -> list[dict]:
+    """Call sites of bodies equal on both sides whose callees paired apart,
+    with what each difference rests on (od_ours: distinct bodies, or equal
+    bodies told apart only by the other sites' votes)."""
+    rows = []
+    for caller, offset, symbol, target, kind, note in p.ours.mismatches:
+        rows.append({"caller": caller, "unit": p.ours.unit.get(caller, ""), "offset": f"0x{offset:x}",
+                     "ours": symbol, "od": od_symbol(p, target), "od_va": f"0x{target:08x}",
+                     "kind": kind, "note": note})
+    return rows
 
 
 def compare_ours(p: Pairing, objects: dict[str, ObjFunction]) -> list[dict]:
     """Per function of ours paired with an /Od body: the calls the /Od build
     makes that ours does not (missing) and ours makes that it does not
     (extra), by name."""
-    name_callees(p, objects)
     rows = []
     complete = {n: va for va, (n, _u) in p.names.items() if va in p.retail.functions}
     for name, o in sorted(p.ours.od_of.items(), key=lambda kv: kv[1]):
         f = objects.get(name)
         if f is None or p.ours.ratio[name] == 0.0 or o not in p.od.functions:
             continue
-        theirs = [od_symbol(p, x) for x in p.od.functions[o].calls]
+        theirs = _twin_names(p, objects, p.od.functions[o].calls, f.calls)
         ours = f.calls
         pairs = _lcs(theirs, ours)
         mi = {i for i, _j in pairs}; mj = {j for _i, j in pairs}
@@ -1387,24 +1405,6 @@ def od_fields(p: Pairing, relocs: set[int], va: int) -> dict[int, str]:
     return fields
 
 
-def od_data_names(p: Pairing, objects: dict[str, ObjFunction], relocs: set[int]) -> dict[int, str]:
-    """/Od data addresses named by our symbols: in each body identical to
-    ours, a relocated field names the same object on both sides."""
-    votes = collections.defaultdict(collections.Counter)
-    data = p.od.pe.data
-    for name, o in p.ours.od_of.items():
-        f = objects.get(name)
-        if f is None or p.ours.ratio.get(name) != 1.0 or o not in p.od.functions:
-            continue
-        at = p.od.pe.offset(o)
-        for k, symbol in f.fixups.items():
-            if o + k in relocs:
-                target = u32(data, at + k)
-                if not p.od.text_lo <= target < p.od.text_hi and target not in p.od.thunks:
-                    votes[target][symbol] += 1
-    return {t: c.most_common(1)[0][0] for t, c in votes.items()}
-
-
 def body_diff(p: Pairing, objects: dict[str, ObjFunction], name: str, o: int | None = None,
               slots: bool = True) -> list[str]:
     import difflib
@@ -1412,11 +1412,11 @@ def body_diff(p: Pairing, objects: dict[str, ObjFunction], name: str, o: int | N
     o = o if o is not None else p.ours.od_of[name]
     relocs = base_relocations(p.od.pe)
     if not p.od_data:
-        p.od_data = od_data_names(p, objects, relocs)
+        p.od_data = dict(p.ours.data)
     ours = listing(f.masked, {k: "string" if v.startswith("??_C@") else v for k, v in f.fixups.items()})
     theirs = listing(od_masked(p.od, relocs, o), od_fields(p, relocs, o))
     # branch targets move with every inserted byte; compare the opcodes
-    norm = lambda line: re.sub(r"^(j\w+|loop\w*) 0x[0-9a-f]+$", r"\1", line)
+    norm = lambda line: re.sub(r"^(j\w+|loop\w*) (0x[0-9a-f]+|\d+)$", r"\1", line)
     ours = [norm(x) for x in ours]
     theirs = [norm(x) for x in theirs]
     if slots:
@@ -1564,6 +1564,13 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--od", help="the /Od function to diff against (default: its pair)")
     a = sub.add_parser("lacking", help="/Od functions our source has no body for")
     a.add_argument("--out", type=Path, default=OUT)
+    a = sub.add_parser("sites", help="equal bodies whose call sites name different callees")
+    a.add_argument("--out", type=Path, default=OUT)
+    a.add_argument("--top", type=int, default=15)
+    a = sub.add_parser("ours", help="our functions and their /Od bodies")
+    a.add_argument("--out", type=Path, default=OUT)
+    a.add_argument("--unit", action="append")
+    a.add_argument("--unpaired", action="store_true")
     args = parser.parse_args(argv)
 
     if args.command == "compile":
@@ -1682,8 +1689,62 @@ def main(argv: list[str] | None = None) -> int:
                 o = p.pairs[c][0]
         if o is None and hits[0] not in p.ours.od_of:
             raise SystemExit(f"[odbuild] {hits[0]}: no /Od pair")
-        name_callees(p, objects)
         print("\n".join(body_diff(p, objects, hits[0], o)))
+        return 0
+
+    if args.command == "sites":
+        rows = site_differences(p)
+        _write_tsv(args.out / "sites.tsv", rows,
+                   ["unit", "caller", "offset", "kind", "ours", "od", "od_va", "note"])
+        kinds = collections.Counter((r["kind"], r["ours"], r["od"]) for r in rows)
+        by_kind = collections.Counter(r["kind"] for r in rows)
+        print(f"[odbuild] {len(rows)} call sites of equal bodies name different callees "
+              f"({len(kinds)} pairs of callees) -> {args.out / 'sites.tsv'}")
+        print("  " + ", ".join(f"{kind} {n}" for kind, n in by_kind.most_common())
+              + "  (only `distinct` is a difference the bytes prove; see od_ours.py)")
+        for (kind, mine, theirs), n in kinds.most_common(args.top):
+            print(f"  {n:4} {kind:9} {mine[:64]}  ->  {theirs[:64]}")
+        return 0
+
+    if args.command == "ours":
+        objects = our_objects(ROOT / "build/od-build/obj")
+        rows = []
+        for name, f in objects.items():
+            if args.unit and f.unit not in args.unit:
+                continue
+            o = p.ours.od_of.get(name)
+            if (o is None) != args.unpaired:
+                continue
+            # equal bytes shared by several functions: which of them this
+            # one is rests on the sites that call it (votes) or on its place
+            shared = p.ours.twins.get(name)
+            votes = p.ours.votes.get(name)
+            rows.append({"unit": f.unit, "od": f"0x{o:08x}" if o else "-",
+                         "method": p.ours.method.get(name, "-"),
+                         "ratio": p.ours.ratio.get(name, "-"), "size": len(f.masked),
+                         "od_size": p.od.functions[o].size if o else "-",
+                         "equal_bodies": f"{shared[0]}/{shared[1]}" if shared else "-",
+                         "sites": f"{votes[0]}/{votes[1]}" if votes else "-", "name": name})
+        columns = ["od", "method", "ratio", "size", "od_size", "equal_bodies", "sites", "name"]
+        if args.unit:
+            for r in rows:
+                print("\t".join(str(r[k]) for k in columns))
+        else:
+            path = args.out / ("ours-unpaired.tsv" if args.unpaired else "ours.tsv")
+            _write_tsv(path, rows, ["unit"] + columns)
+            methods = collections.Counter(r["method"] for r in rows)
+            equal = sum(1 for r in rows if r["ratio"] == 1.0)
+            shared = [r for r in rows if r["equal_bodies"] != "-"]
+            unvoted = sum(1 for r in shared if r["sites"] == "-")
+            print(f"[odbuild] {len(rows)} of our {len(objects)} functions"
+                  f"{' unpaired' if args.unpaired else f' paired, {equal} with equal bytes'}"
+                  f" -> {path}")
+            for method, n in methods.most_common():
+                print(f"  {method:10} {n}")
+            if shared:
+                print(f"  {len(shared)} pairs share their bytes with other functions (equal_bodies "
+                      f"ours/od): {len(shared) - unvoted} told apart by call sites, {unvoted} by "
+                      f"place alone")
         return 0
 
     if args.command == "lacking":
@@ -1695,22 +1756,22 @@ def main(argv: list[str] | None = None) -> int:
         for va, f in p.od.functions.items():
             for x in f.code_refs:
                 callers[x].append(va)
-        lo, hi = min(p.ours.od_name), max(p.ours.od_name)
+        unit_of = {o: unit for unit, vas in p.ours.unmatched.items() for o in vas}
         path = args.out / "lacking.tsv"
         n = 0
         with path.open("w") as fh:
-            fh.write("od\tsize\tsaves\targs\tret\tneighbours\tcallers\tcallees\n")
+            fh.write("od\tunit\tsize\tsaves\targs\tret\tneighbours\tcallers\tcallees\n")
             for o in p.od.starts:
-                if not lo <= o <= hi or o in p.ours.od_name:
+                if o not in unit_of or o in p.ours.od_name:
                     continue
                 f = p.od.functions[o]
-                k = p.od.starts.index(o)
+                k = bisect.bisect_left(p.od.starts, o)
                 near = [od_symbol(p, v) for v in p.od.starts[max(0, k - 1):k + 2] if v != o]
-                fh.write(f"0x{o:08x}\t{f.size}\t{f.saves or '-'}\t{f.stack_args}\t{f.ret}\t"
+                fh.write(f"0x{o:08x}\t{unit_of[o]}\t{f.size}\t{f.saves or '-'}\t{f.stack_args}\t{f.ret}\t"
                          f"{' | '.join(near)}\t{' '.join(od_symbol(p, x) for x in callers.get(o, [])[:6]) or '-'}\t"
                          f"{' '.join(od_symbol(p, x) for x in f.calls) or '-'}\n")
                 n += 1
-        print(f"[odbuild] {n} /Od functions in our units' range that our source lacks -> {path}")
+        print(f"[odbuild] {n} /Od functions inside our units that no function of ours took -> {path}")
         return 0
 
     if args.command == "unreferenced":
