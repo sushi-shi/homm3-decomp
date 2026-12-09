@@ -1568,7 +1568,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             }
 
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT), currHero->name,
+                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->name,
                         currHero->mana, currHero->GetMaxMana());
                 NormalDialog(
                     gText,
@@ -2466,7 +2466,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 11:
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 12:
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 13:
-                sprintf(gText, GameText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
+                sprintf(gText, (*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
                         GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID], 1));
                 break;
 
@@ -2484,13 +2484,13 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 11:
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 12:
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 13:
-                sprintf(gText, GameText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
+                sprintf(gText, (*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
                         GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID], 1));
                 break;
 
             case OVERVIEW_TOWN_SUMMONING_GROWTH_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_GROWTH_TEXT_ID:
-                sprintf(gText, GameText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
+                sprintf(gText, (*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
                         GetArmyName(currTown->summoningType, 1));
                 break;
 
@@ -2579,7 +2579,7 @@ void TOverviewWindow::DoRollover(int codeY)
         }
 
         case OVERVIEW_RESOURCE_TOTAL_ID:
-            strcpy(gText, GameText->GetText(GENERAL_TEXT_DAILY_INCOME));
+            strcpy(gText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
             break;
 
         case OVERVIEW_HELP_FIRST_ID:

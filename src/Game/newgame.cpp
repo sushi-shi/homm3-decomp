@@ -176,10 +176,10 @@ void game::GetLossConditionText(char* rText)
                 loss.TownX, loss.TownY, loss.TownZ));
             const char* targetType;
             if (targetTown->IsCastle())
-                targetType = GameText->GetText(GENERAL_TEXT_CASTLE_LOWERCASE);
+                targetType = (*GameText)[GENERAL_TEXT_CASTLE_LOWERCASE];
             else
-                targetType = GameText->GetText(GENERAL_TEXT_ATTACK_TARGET_TOWN);
-            sprintf(rText, GameText->GetText(GENERAL_TEXT_LOSS_CONDITION_LOSE_TOWN_FORMAT), targetType,
+                targetType = (*GameText)[GENERAL_TEXT_ATTACK_TARGET_TOWN];
+            sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_TOWN_FORMAT], targetType,
                     targetTown->cName.c_str());
             break;
         }

@@ -1657,7 +1657,7 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         && msg.codeY >= ADV_HELP_ID_FIRST && msg.codeY <= ADV_HELP_ID_LAST) {
         // Row 110 is the only help string the whole adventure-button band
         // answers with; its enum name describes that role.
-        NormalDialog(GameText->GetText(GENERAL_TEXT_STATUS_WINDOW_HELP),
+        NormalDialog((*GameText)[GENERAL_TEXT_STATUS_WINDOW_HELP],
                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
@@ -1722,7 +1722,7 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::ADVENTURE_OPTIONS_ID:
         DoAdventureOptions();
         if (gpWindowManager->dialogReturn == TCampaignBrief::RESTART_ID) {
-            NormalDialog(GameText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
+            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -1741,7 +1741,7 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
             && gConfig.MoveReminder) {
             // Row 56 is the "you still have heroes who can move" confirm;
             // its enum name describes that role.
-            NormalDialog(GameText->GetText(GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT),
+            NormalDialog((*GameText)[GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT],
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
@@ -1822,7 +1822,7 @@ DC_LOC(2307, 118)
 void advManager::ProcessRadarSelect(const message* msg)
 {
     if (msg->qualifier & MESSAGE_MODIFIER_RIGHT) {
-        NormalDialog(GameText->GetText(GENERAL_TEXT_WORLD_MAP_HELP),
+        NormalDialog((*GameText)[GENERAL_TEXT_WORLD_MAP_HELP],
                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
@@ -2125,7 +2125,7 @@ void set_hero_help(char* buffer, const NewmapCell* cell)
 {
     hero* current_hero = gpGame->GetHero(cell->extraInfo);
     sprintf(buffer,
-            GameText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
+            (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
             current_hero->name, current_hero->getClassName());
 }
 
@@ -2140,9 +2140,9 @@ void set_pyramid_help(
     if (cell->is_trigger && current_hero) {
         strcat(buffer, separator);
         if (cell->PlayerKnowsCell(current_hero->playerOwner))
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
     }
 }
 
@@ -2156,9 +2156,9 @@ static void set_wagon_help_text(
     if (cell->is_trigger) {
         strcat(buffer, separator);
         if (cell->PlayerKnowsCell(giCurPlayer))
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
     }
 }
 
@@ -2172,9 +2172,9 @@ static void set_tomb_help_text(
     if (cell->is_trigger) {
         strcat(buffer, separator);
         if (cell->PlayerKnowsCell(giCurPlayer))
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
     }
 }
 
@@ -2198,9 +2198,9 @@ static void set_water_wheel_help_text(
     if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
         strcat(buffer, separator);
         if (cell->get_wheel_gold() == 0)
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
     }
 }
 
@@ -2223,9 +2223,9 @@ static void set_windmill_help_text(
     if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
         strcat(buffer, separator);
         if (cell->get_windmill_amount() == 0)
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
     }
 }
 
@@ -2264,7 +2264,7 @@ std::string getArmyHelpText(const armyGroup* source,
     }
 
     std::string result;
-    result = GameText->GetText(GENERAL_TEXT_ARMY_HELP_PREFIX);
+    result = (*GameText)[GENERAL_TEXT_ARMY_HELP_PREFIX];
     result += " ";
     if (showFullList) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -2272,8 +2272,8 @@ std::string getArmyHelpText(const armyGroup* source,
                 break;
             if (i > 0) {
                 result += ", ";
-                result += GameText->GetText(
-                    GENERAL_TEXT_ARMY_ENTRY_SEPARATOR);
+                result += (*GameText)[
+                    GENERAL_TEXT_ARMY_ENTRY_SEPARATOR];
             }
             result += armyGroup::GetArmySizeName(
                 consolidatedArmy.numTroops[i], 2);
@@ -2286,7 +2286,7 @@ std::string getArmyHelpText(const armyGroup* source,
         if (consolidatedArmy.armies[1] == eCreatureNone) {
             armyName = GetArmyName(consolidatedArmy.armies[0], 2);
         } else {
-            armyName = GameText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL);
+            armyName = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
         }
         result += armyGroup::GetArmySizeName(amount, 2);
         result += " ";
@@ -2506,10 +2506,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->ArenaFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2533,10 +2533,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             visited = (gpGame->GuardFlags[testCell->objectIndex] & playerbit);
             if (visited) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                        (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
             } else {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                        (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
             strcat(gText, tempText);
         }
@@ -2555,10 +2555,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_BUOY);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2578,10 +2578,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2631,10 +2631,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (player->DeadGuyFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2655,10 +2655,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2701,10 +2701,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2738,10 +2738,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     + (currHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2761,10 +2761,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2785,10 +2785,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2824,10 +2824,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     + (currHero->flags & hero::HERO_FLAG_IDOL_LUCK);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2841,10 +2841,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (player->LeanToFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2864,10 +2864,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->LibraryFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2901,10 +2901,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2925,10 +2925,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     & (1UL << testCell->item_id.id);
                 if (visited && !testCell->MagicSpringIsFull()) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2948,10 +2948,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2971,10 +2971,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->MercCampFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -2994,10 +2994,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_MERMAID);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3029,10 +3029,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 & (1UL << testCell->item_id.id);
             if (visited && !testCell->GardenIsFull()) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                        (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
             } else {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                        (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
             strcat(gText, tempText);
         }
@@ -3051,10 +3051,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_OASIS);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3067,10 +3067,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             visited = (gpGame->obeliskPool[testCell->extraInfo] & playerbit);
             if (visited) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                        (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
             } else {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                        (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
             strcat(gText, tempText);
         }
@@ -3090,10 +3090,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3116,10 +3116,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3154,10 +3154,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_SIRENS);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3171,10 +3171,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_STABLES);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3195,10 +3195,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     + (currHero->flags & hero::HERO_FLAG_VISITED_TEMPLE);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3222,10 +3222,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                     & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3263,10 +3263,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->WarSchoolFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3292,10 +3292,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                            GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                            (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
                 strcat(gText, tempText);
             }
@@ -3348,12 +3348,12 @@ static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_cre
     strcat(buffer, separator);
 
     if (!cell->PlayerKnowsCell(player_id)) {
-        strcat(buffer, GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+        strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
     } else {
         unsigned long testFlag = cell->extraInfo;
         if ((testFlag & 0x02000000)
             || !cell->get_creature_bank().guards.HasCreatures()) {
-            strcat(buffer, GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         } else if (show_full_list) {
             strcat(buffer,
                 getArmyHelpText(&cell->get_creature_bank().guards, true).c_str());
@@ -3419,13 +3419,13 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
         SpellID spell = cell->GetShrineSpell();
         strcat(buffer, separator_1);
         char tempText[500];
-        sprintf(tempText, GameText->GetText(GENERAL_TEXT_SHRINE_SPELL_FORMAT),
+        sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
                 akSpellTraits[spell].m_name);
         strcat(buffer, tempText);
         if (current_hero && current_hero->SpellIsAvailable(spell)) {
             strcat(buffer, separator_2);
             strcat(buffer,
-                   GameText->GetText(GENERAL_TEXT_KNOWN_SHRINE_SPELL));
+                   (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
         }
     } else if (knows_shrine_type) {
         strcat(buffer, separator_1);
@@ -3463,10 +3463,10 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
         strcat(buffer, separator_2);
         if (heroVisited)
             strcat(buffer,
-                   GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                   (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
             strcat(buffer,
-                   GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                   (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
     }
 }
 
@@ -3488,14 +3488,14 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
         strcat(buffer, separator_1);
         char tempText[50];
         sprintf(tempText,
-                GameText->GetText(GENERAL_TEXT_WITCH_SKILL_FORMAT),
+                (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
                 akSSkillTraits[skill].m_name);
         strcat(buffer, tempText);
         if (current_hero
             && current_hero->get_secondary_skill(TSecondarySkill(skill))) {
             strcat(buffer, separator_2);
-            strcat(buffer, GameText->GetText(
-                GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL));
+            strcat(buffer, (*GameText)[
+                GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
         }
     } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
         strcat(buffer, separator_1);
@@ -6014,14 +6014,14 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         map_origin.y + cellY, z);
 
     if (!map_point.is_valid()) {
-        strcpy(gText, GameText->GetText(GENERAL_TEXT_MAP_BORDER));
+        strcpy(gText, (*GameText)[GENERAL_TEXT_MAP_BORDER]);
     } else {
         // DC names GetCell here; its ordinary retained body owns the
         // validity branch and canonical map indexing.
         testCell = GetCell(map_point);
 
         if (!(GetMapExtra(map_point) & playerBit)) {
-            strcpy(gText, GameText->GetText(GENERAL_TEXT_QUICK_INFO_SHROUDED));
+            strcpy(gText, (*GameText)[GENERAL_TEXT_QUICK_INFO_SHROUDED]);
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
@@ -6059,7 +6059,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 if (testCell->is_diggable()) {
                     result += '\n';
                     result +=
-                        GameText->GetText(GENERAL_TEXT_QUICK_INFO_DIGGABLE);
+                        (*GameText)[GENERAL_TEXT_QUICK_INFO_DIGGABLE];
                 }
                 strcpy(gText, result.c_str());
                 break;
@@ -6073,11 +6073,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6103,11 +6103,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (visited) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                     } else {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
                     strcat(gText, tempText);
                 }
@@ -6128,11 +6128,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6154,11 +6154,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6209,11 +6209,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6236,11 +6236,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6289,11 +6289,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6324,11 +6324,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6350,11 +6350,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6377,11 +6377,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6421,11 +6421,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6441,11 +6441,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x0066034c, quickInfoLeanToFormat, " %s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x0066034c, quickInfoLeanToFormat, " %s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6468,11 +6468,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6510,11 +6510,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6537,11 +6537,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited && !testCell->MagicSpringIsFull()) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6563,11 +6563,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6590,11 +6590,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6616,11 +6616,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6639,11 +6639,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (visited && !testCell->GardenIsFull()) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                     } else {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
                     strcat(gText, tempText);
                 }
@@ -6664,11 +6664,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6683,11 +6683,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (visited) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                     } else {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
                     strcat(gText, tempText);
                 }
@@ -6709,11 +6709,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6738,11 +6738,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6779,11 +6779,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6798,11 +6798,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6827,11 +6827,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6854,11 +6854,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6901,11 +6901,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -6933,11 +6933,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                    GameText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+                                    (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
                         strcat(gText, tempText);
                     }
@@ -7872,7 +7872,7 @@ bool SaveGame(bool bCampaignWinMode)
             strtok(saved_game_filename,
                    DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
             char tempText[100];
-            sprintf(tempText, GameText->GetText(GENERAL_TEXT_GAME_SAVED_FORMAT), saved_game_filename);
+            sprintf(tempText, (*GameText)[GENERAL_TEXT_GAME_SAVED_FORMAT], saved_game_filename);
             NormalDialog(tempText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }
@@ -8675,7 +8675,7 @@ void PopupPlayerTurnInfo()
     if (!gbGoSolo) {
         char cText[256];
         const char* format =
-            GameText->GetText(GENERAL_TEXT_PLAYER_TURN_FORMAT);
+            (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT];
         sprintf(cText, format, gpGame->GetLocalPlayer()->GetName());
 
         int dialogReturn;
@@ -8713,7 +8713,7 @@ void advManager::StartLocalPlayerTurn()
     if (gpCurPlayer->IsLocalHuman()) {
         if (gbGoSolo) {
             gbGoSolo = false;
-            NormalDialogTimeOut(GameText->GetText(GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE),
+            NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                                 NORMAL_DIALOG_YESNO, 2000, -1, -1,
                                 -1, 0, -1, 0, -1, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
@@ -8758,13 +8758,13 @@ void advManager::StartLocalPlayerTurn()
     if (gpGame->bIsCheater && !gbLastCheaterState) {
         gbLastCheaterState = 1;
         sprintf(gText, DATA_COMPGEN(0x0066040c, turnPopupLineFormat, "%s\n"),
-                GameText->GetText(GENERAL_TEXT_CHEAT_DETECTED));
+                (*GameText)[GENERAL_TEXT_CHEAT_DETECTED]);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
     if (giDebugLevel > 0 && !gbLastDebugState) {
         gbLastDebugState = 1;
-        sprintf(gText, "%s\n", GameText->GetText(GENERAL_TEXT_DEBUG_LEVEL_DETECTED));
+        sprintf(gText, "%s\n", (*GameText)[GENERAL_TEXT_DEBUG_LEVEL_DETECTED]);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
@@ -9150,7 +9150,7 @@ bool advManager::DoSystemOptions()
     switch (gpWindowManager->dialogReturn) {
     case TMainMenu::RESTART_ID:
         returnCommand = gpWindowManager->dialogReturn;
-        NormalDialog(GameText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
+        NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)

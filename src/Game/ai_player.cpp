@@ -759,7 +759,7 @@ void type_AI_player::make_gift(long player_id)
     std::string message;
     if (gpGame->player[player_id].IsLocalHuman()) {
         message = format_string(
-            GameText->GetText(GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT),
+            (*GameText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
             gColors[team]);
         extended_dialog(message.c_str(), list, -1, -1, 0);
     }
@@ -782,14 +782,14 @@ void type_AI_player::make_gift(long player_id)
     if (gpGame->player[player_id].IsLocalHuman() && list.size()) {
         if (list.size() == 1) {
             message = format_string(
-                GameText->GetText(
-                    GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT),
+                (*GameText)[
+                    GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
                 gColors[team],
                 gResourceNames[list[0].resource]);
         } else {
             message = format_string(
-                GameText->GetText(
-                    GENERAL_TEXT_AI_MULTIPLE_RESOURCE_REQUEST_FORMAT),
+                (*GameText)[
+                    GENERAL_TEXT_AI_MULTIPLE_RESOURCE_REQUEST_FORMAT],
                 gColors[team]);
         }
         int timeout = 0;

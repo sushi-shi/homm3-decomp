@@ -283,7 +283,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
         {
             char sTemp[256];
             sprintf(sTemp,
-                    GameText->GetText(GENERAL_TEXT_CHAT_PING_RESULT_FORMAT),
+                    (*GameText)[GENERAL_TEXT_CHAT_PING_RESULT_FORMAT],
                     GameTime::ElapsedSince(
                         static_cast<CPingMsg*>(pNetMsg)->m_pingTime));
             ReceiveChat(sTemp, pNetMsg->m_from);
@@ -303,7 +303,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
             if (dpid == gsThisNetPlayerInfo.dpid) {
                 RemoteCleanup();
                 NormalDialog(
-                    GameText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                    (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 ShutDown(NULL);
             }
@@ -508,7 +508,7 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
 
         if (retries >= 5 && !sent) {
             NormalDialogTimeOut(
-                GameText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
+                (*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
                 NORMAL_DIALOG_YESNO, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 retries = -1;
@@ -745,7 +745,7 @@ void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
-        GameText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
+        (*GameText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
         chatText);
 
     isSysMsg = true;
@@ -768,7 +768,7 @@ void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
-        GameText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
+        (*GameText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
         chatText);
 
     isSysMsg = true;
@@ -791,7 +791,7 @@ void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
-        GameText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
+        (*GameText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
         chatText);
 
     isSysMsg = true;
@@ -1297,11 +1297,11 @@ DC_LOC(1490, 37)
 void SendChat(const char* cChat, int toWho)
 {
     if (stricmp(cChat,
-                 GameText->GetText(GENERAL_TEXT_CHAT_PING_COMMAND)) == 0) {
+                 (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
         if (toWho == NET_MESSAGE_RECIPIENT_ALL) {
-            chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_CHAT_PING_ALL));
+            chatMan.SystemMsg((*GameText)[GENERAL_TEXT_CHAT_PING_ALL]);
         } else {
-            chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_CHAT_PING_PLAYER_FORMAT),
+            chatMan.SystemMsg((*GameText)[GENERAL_TEXT_CHAT_PING_PLAYER_FORMAT],
                 gpGame->GetPlayerName(toWho));
         }
 
@@ -1324,13 +1324,13 @@ void SendChat(const char* cChat, int toWho)
             DATA_COMPGEN(0x00682b44, chatNonHumanLineFormat,
                          "%s: (%s:%s) %s"),
             gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos()),
-            GameText->GetText(GENERAL_TEXT_CHAT_WHISPER_TO_LINE_TAG),
+            (*GameText)[GENERAL_TEXT_CHAT_WHISPER_TO_LINE_TAG],
             recipientName,
             cChat);
         sprintf(
             transformedChat,
             DATA_COMPGEN(0x00682b3c, chatNonHumanWireFormat, "(%s) %s"),
-            GameText->GetText(GENERAL_TEXT_CHAT_WHISPER_WIRE_TAG),
+            (*GameText)[GENERAL_TEXT_CHAT_WHISPER_WIRE_TAG],
             cChat);
         outgoingChat = transformedChat;
     } else {
@@ -1558,7 +1558,7 @@ public:
         while (creature == eCreatureArchDevil || creature == eCreatureDevil)
             creature = SRandom(0, 111);
 
-        Setup(GameText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), medFont,
+        Setup((*GameText)[GENERAL_TEXT_WAIT_FOR_READY_PLAYERS], medFont,
               akCreatureTypeTraits[creature].m_sprite_name, 0);
         DoModal(false);
 
@@ -1595,12 +1595,12 @@ public:
                         return OnPlayerDrop(netMsg, msg);
 
                     case RS_SET_AS_HOST:
-                        chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+                        chatMan.SystemMsg((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_IS_HOST]);
                         break;
 
                     case RS_SESSION_LOST:
                         NormalDialog(
-                            GameText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                            (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                             0);
                         ShutDown(NULL);
@@ -1881,7 +1881,7 @@ bool HandleMPlayerLaunch()
         sessions.Destroy(1);
 
         if (!connected) {
-            NormalDialog(GameText->GetText(GENERAL_TEXT_RECONNECT_FAILED),
+            NormalDialog((*GameText)[GENERAL_TEXT_RECONNECT_FAILED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             RemoteCleanup();
@@ -2052,7 +2052,7 @@ void UpdateCurrentPlayers()
         gpGame->player[i].isHuman = false;
         gpGame->player[i].isLocal = false;
         strcpy(gpGame->player[i].cName,
-               GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
+               (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
     }
 
     giNumHumanPlayers = playerArray.GetCount();
@@ -2073,7 +2073,7 @@ void HandlePlayerDrop(unsigned long dpid)
                             "Handling player drop [%d]"),
                 dpid);
     chatMan.PlayerDropMsg(
-                  GameText->GetText(GENERAL_TEXT_PLAYER_DROPPED_FORMAT),
+                  (*GameText)[GENERAL_TEXT_PLAYER_DROPPED_FORMAT],
                   gpGame->player[playerPos].cName);
     UpdateCurrentPlayers();
 
@@ -2123,7 +2123,7 @@ void HandleNewHost()
                 &msg, giCurPlayer, false, true);
         }
     }
-    chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+    chatMan.SystemMsg((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_IS_HOST]);
 }
 
 // Dreamcast supplies the public boundary and
@@ -2190,7 +2190,7 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
         RemoteCleanup();
 
         if (showMsg) {
-            strcpy(gText, GameText->GetText(GENERAL_TEXT_LOCAL_PLAYER_DEFEATED));
+            strcpy(gText, (*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED]);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }
@@ -2199,7 +2199,7 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
         gbGameOver = 1;
     } else {
         if (!gbGoSolo && showMsg) {
-            sprintf(gText, GameText->GetText(GENERAL_TEXT_PLAYER_DEFEATED_FORMAT),
+            sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                     gpGame->GetPlayerName(deadGuy));
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_COLOR, deadGuy, -1, -1, -1, 5000, -1, 0);
@@ -2266,12 +2266,12 @@ void HandleNormalWinMsg(CNetMsg* pNetMsg)
     int localPlayer = gpGame->GetLocalPlayerGamePos();
 
     if (gpGame->OnSameTeam(message->m_gamePos, localPlayer)) {
-        NormalDialog(GameText->GetText(GENERAL_TEXT_TEAM_VICTORY),
+        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         giEndSequence = 1;
         bDefeatedAllPlayers = true;
     } else {
-        NormalDialog(GameText->GetText(GENERAL_TEXT_TEAM_DEFEAT),
+        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_DEFEAT],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         giEndSequence = 0;
     }
@@ -2300,7 +2300,7 @@ void CLevelPickWaitDlg::WaitForLevels(int fromWho)
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
         creature = SRandom(0, 111);
 
-    Setup(GameText->GetText(GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION), medFont,
+    Setup((*GameText)[GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION], medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 0);
     DoModal(false);
 }
@@ -2333,7 +2333,7 @@ int CLevelPickWaitDlg::handle_message(message& msg)
 
             case RS_SESSION_LOST:
                 NormalDialog(
-                    GameText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                    (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 ShutDown(NULL);
                 break;
@@ -2415,7 +2415,7 @@ void CWaitForRemoteBattleDlg::Wait(int playerPos)
 {
     m_playerPos = playerPos;
     int creature = SRandom(0, 111);
-    Setup(GameText->GetText(GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE), medFont,
+    Setup((*GameText)[GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE], medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 12);
     DoModal(false);
 }
@@ -2440,12 +2440,12 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
                 return OnPlayerDrop(netMsg, msg);
 
             case RS_SET_AS_HOST:
-                chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+                chatMan.SystemMsg((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_IS_HOST]);
                 break;
 
             case RS_SESSION_LOST:
                 NormalDialog(
-                    GameText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                    (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 ShutDown(NULL);
                 break;
@@ -2597,9 +2597,9 @@ void CGameTransferSmack::SetPercentage(float pct)
     char cText[256];
     char sPct[256];
     if (m_sending)
-        strcpy(cText, GameText->GetText(GENERAL_TEXT_SENDING_GAME));
+        strcpy(cText, (*GameText)[GENERAL_TEXT_SENDING_GAME]);
     else
-        strcpy(cText, GameText->GetText(GENERAL_TEXT_RECEIVING_GAME));
+        strcpy(cText, (*GameText)[GENERAL_TEXT_RECEIVING_GAME]);
     sprintf(sPct,
             DATA_COMPGEN(0x00682e40, transferPercentageFormat, "\n%0.0f%%"),
             pct * 100.0f);
@@ -2761,7 +2761,7 @@ CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 
     case RS_SESSION_LOST:
         NormalDialog(
-            GameText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+            (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         ShutDown(NULL);
         break;

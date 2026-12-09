@@ -1377,13 +1377,13 @@ static void show_building_rewards(const town* this_town,
     for (int i = 0; i < rewards.size(); i++) {
         if (i > 0) {
             if (i == rewards.size() - 1)
-                text += GameText->GetText(GENERAL_TEXT_LIST_AND);
+                text += (*GameText)[GENERAL_TEXT_LIST_AND];
             else
                 text += ", ";
         }
         text += GetBuildingName(this_town->townType, rewards[i].qualifier);
     }
-    text = format_string(GameText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
+    text = format_string((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
                          this_town->cName.c_str(), text.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
@@ -1410,7 +1410,7 @@ static void show_creature_rewards(const town* this_town,
         int creature = LOWORD(rewards[i].qualifier);
         if (i > 0) {
             if (i == rewards.size() - 1)
-                msg += GameText->GetText(GENERAL_TEXT_LIST_AND);
+                msg += (*GameText)[GENERAL_TEXT_LIST_AND];
             else
                 msg += ", ";
             msg += format_string("%d ", count);
@@ -1418,7 +1418,7 @@ static void show_creature_rewards(const town* this_town,
         msg += GetArmyName(creature, count);
     }
     long firstCount = HIWORD(rewards[0].qualifier);
-    msg = format_string(GameText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
+    msg = format_string((*GameText)[GENERAL_TEXT_EVENT_CREATURES_FORMAT],
                          firstCount, msg.c_str(), this_town->cName.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)

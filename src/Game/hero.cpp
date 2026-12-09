@@ -1238,7 +1238,7 @@ const char* hero::getClassName()
 {
     if (id == eHeroGem && gbInCampaign &&
         gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_GEM)
-        return GameText->GetText(GENERAL_TEXT_SORCERESS_CLASS_NAME);
+        return (*GameText)[GENERAL_TEXT_SORCERESS_CLASS_NAME];
     return akHeroClassTraits[hero_class].m_name;
 }
 
@@ -1710,7 +1710,7 @@ int hero::showDisassembleArtifactDialog(int artifact)
     type_artifact record(static_cast<TArtifact>(artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
     std::string text = record.get_description();
     text += "\n\n";
-    text += GameText->GetText(GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT);
+    text += (*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT];
     NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
                  -1, 0, -1, 0, -1, 0, -1, 0);
     return gpWindowManager->dialogReturn;
@@ -2472,7 +2472,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
 
     case PORTRAIT_ID:
         sprintf(gText,
-                GameText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
+                (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                 g_currentHero->name, g_currentHero->getClassName());
         break;
 
@@ -2598,7 +2598,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
 
     case SPLIT_ID:
         sprintf(gText, cHeroScreen[20],
-                GameText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
+                (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL]);
         break;
 
     case QUEST_LOG_ID:
@@ -2718,7 +2718,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                 spell_book_window.DoModal(false);
             } else if (slot == eArtifactSlotWarMachine4) {
                 NormalDialog(
-                    GameText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
+                    (*GameText)[GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 3, -1, 0, -1,
                     0, -1, 0);
             } else if (gpCurPlayer->IsLocalHuman()) {

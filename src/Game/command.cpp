@@ -1587,7 +1587,7 @@ void combatManager::DoCommand(int command)
                 break;
             if (bSpellsCast[currControl] && !DebugNoSpellLimit) {
                 NormalDialog(
-                    GameText->GetText(GENERAL_TEXT_COMBAT_SPELL_ALREADY_CAST),
+                    (*GameText)[GENERAL_TEXT_COMBAT_SPELL_ALREADY_CAST],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
@@ -1655,12 +1655,12 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
         if (rewards.size() == 0) {
             // General text 222 is the "<hero> learns <spell>" opener;
             // its enum name describes those two arguments.
-            msg = format_string(GameText->GetText(GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT), winningHero->name,
+            msg = format_string((*GameText)[GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT], winningHero->name,
                                 akSpellTraits[spell].m_name);
         } else {
             if (x == EagleEyeSpellLearned[winning_group].end()
                 || rewards.size() == VICTORY_DIALOG_PAGE_SIZE - 1)
-                msg += GameText->GetText(GENERAL_TEXT_LIST_AND);
+                msg += (*GameText)[GENERAL_TEXT_LIST_AND];
             else
                 msg += DATA_COMPGEN(0x0066032c, listSeparator, ", ");
             msg += akSpellTraits[spell].m_name;
@@ -1708,7 +1708,7 @@ void combatManager::show_looted_artifacts(
                               SRandom(1, 7))
                     .c_str(),
                 -1, 3);
-            extended_dialog(GameText->GetText(GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT), rewards, -1, -1,
+            extended_dialog((*GameText)[GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT], rewards, -1, -1,
                             dialog_timeout);
             rewards.clear();
         }
@@ -1918,7 +1918,7 @@ DC_LOC(2800, 9)
 inline int combatManager::DoSurrender()
 {
     g_surrenderCost = get_surrender_cost();
-    sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT),
+    sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
             Heroes[1 - currControl]->name, g_surrenderCost);
     NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
@@ -2380,7 +2380,7 @@ void combatManager::process_first_aid(army* current_army)
                 DATA_COMPGEN(0x00660a94, regenerSampleName,
                              "Regener.wav"));
             std::string text = format_string(
-                GameText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->GetName(),
+                (*GameText)[GENERAL_TEXT_FIRST_AID_HEAL_FORMAT], current_army->GetName(),
                 targetArmy->GetName(), result);
             mainWindow->combat_message(text.c_str(), true, false);
             SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
@@ -2791,11 +2791,11 @@ std::string combatManager::get_tower_string(TWallSection wall, long archers,
 {
     if (wallLevel[wall] <= 0)
         return format_string(
-            GameText->GetText(GENERAL_TEXT_COMBAT_TOWER_DESTROYED_FORMAT),
+            (*GameText)[GENERAL_TEXT_COMBAT_TOWER_DESTROYED_FORMAT],
             akWallTraits[combatTown->townType][wall].name);
 
     return format_string(
-        GameText->GetText(GENERAL_TEXT_COMBAT_TOWER_STATUS_FORMAT),
+        (*GameText)[GENERAL_TEXT_COMBAT_TOWER_STATUS_FORMAT],
         akWallTraits[combatTown->townType][wall].name,
         skill, archers * 2, archers * 3);
 }
@@ -2844,7 +2844,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
 
     if (gamePos == iPlayer[0]) {
         NormalDialogTimeOut(
-            GameText->GetText(GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED),
+            (*GameText)[GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED],
             NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         msg.id = MESSAGE_EXECUTIVE;
         msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
@@ -2852,7 +2852,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
     }
 
     NormalDialogTimeOut(
-        GameText->GetText(GENERAL_TEXT_COMBAT_REMOTE_PLAYER_DROPPED),
+        (*GameText)[GENERAL_TEXT_COMBAT_REMOTE_PLAYER_DROPPED],
         NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
     SideRetreated[1] = 1;
     ResetCycleTimers();

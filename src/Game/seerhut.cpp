@@ -101,7 +101,7 @@ std::string joinTextList(const std::vector<std::string>& items)
     for (int i = 0; i < items.size(); ++i) {
         if (i > 0) {
             if (i == items.size() - 1)
-                result += GameText->GetText(GENERAL_TEXT_LIST_AND);
+                result += (*GameText)[GENERAL_TEXT_LIST_AND];
             else
                 result += DATA_COMPGEN(0x0066032c, seerHutListSeparator, ", ");
         }
@@ -2375,7 +2375,7 @@ std::string TSeerHut::getRolloverText(int player) const
 
     std::string text;
     text = format_string(
-        GameText->GetText(GENERAL_TEXT_SEER_HUT_NAME_FORMAT),
+        (*GameText)[GENERAL_TEXT_SEER_HUT_NAME_FORMAT],
         GetName());
 
     if (m_quest) {
@@ -2395,7 +2395,7 @@ std::string TSeerHut::getQuickInfoText(int player) const
 
     std::string text;
     text = format_string(
-        GameText->GetText(GENERAL_TEXT_SEER_HUT_NAME_FORMAT),
+        (*GameText)[GENERAL_TEXT_SEER_HUT_NAME_FORMAT],
         GetName());
 
     if (m_quest) {

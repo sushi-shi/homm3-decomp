@@ -52,13 +52,13 @@ void advManager::CheckCastSpell()
     if (objectType == CURSED_GROUND) {
         if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1) {
             NormalDialog(
-                GameText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
+                (*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             CastSpell(SpellID(gpWindowManager->dialogReturn));
         }
     } else if (objectType == GARRISON) {
-        NormalDialog(GameText->GetText(GENERAL_TEXT_ANTI_MAGIC_GARRISON),
+        NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
         CastSpell(SpellID(gpWindowManager->dialogReturn));
@@ -262,7 +262,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
     if (gpWindowManager->dialogReturn == 0) {
         NormalDialog(
-            GameText->GetText(GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET),
+            (*GameText)[GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -377,7 +377,7 @@ void advManager::DimensionDoor(TSkillMastery level)
 
     UpdateRadar(true, true, false, false, false);
     NormalDialog(
-        GameText->GetText(GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET),
+        (*GameText)[GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET],
         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
@@ -510,7 +510,7 @@ void advManager::Identify(TSkillMastery level)
     SAMPLE2 sample = LoadPlaySample(akSpellTraits[eSpellVisions].m_sample);
     who->identifyLevel = level;
     if (gpGame->IsLocalHuman(who->playerOwner)) {
-        NormalDialog(GameText->GetText(GENERAL_TEXT_VISIONS_CAST),
+        NormalDialog((*GameText)[GENERAL_TEXT_VISIONS_CAST],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
     who->UseSpell(who->GetManaCost(eSpellVisions));
@@ -566,7 +566,7 @@ void advManager::Flight(TSkillMastery level)
 
     if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
         NormalDialog(
-            GameText->GetText(GENERAL_TEXT_SPELL_NOT_WHILE_ON_BOAT),
+            (*GameText)[GENERAL_TEXT_SPELL_NOT_WHILE_ON_BOAT],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }

@@ -326,14 +326,14 @@ VA(0x00484230, 0x46)
 MAC_ADDRESS(0x092074, 0x70)
 std::string t_start_spell_bonus::getText() const
 {
-    return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT), akSpellTraits[m_spell].m_name);
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT], akSpellTraits[m_spell].m_name);
 }
 
 VA(0x00484280, 0x46)
 MAC_ADDRESS(0x0920e4, 0x70)
 std::string t_start_spell_scroll_bonus::getText() const
 {
-    return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SCROLL_FORMAT), akSpellTraits[m_spell].m_name);
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_SCROLL_FORMAT], akSpellTraits[m_spell].m_name);
 }
 
 VA(0x004842d0, 0x3B)
@@ -430,7 +430,7 @@ std::string t_start_creature_bonus::getText() const
         name = akCreatureTypeTraits[m_creature].m_name;
     else
         name = akCreatureTypeTraits[m_creature].m_plural_name;
-    return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT), m_count, name);
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT], m_count, name);
 }
 
 VA(0x004845f0, 0x24)
@@ -492,7 +492,7 @@ VA(0x004847a0, 0x3C)
 MAC_ADDRESS(0x092790, 0x70)
 std::string t_start_building_bonus::getText() const
 {
-    const char* format = GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT);
+    const char* format = (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT];
     return format_string(format, GetBuildingName(m_town, m_building));
 }
 
@@ -521,7 +521,7 @@ VA(0x00484820, 0x40)
 MAC_ADDRESS(0x092840, 0x6c)
 std::string t_start_artifact_bonus::getText() const
 {
-    return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT),
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT],
                          akArtifactTraits[m_artifact].m_name);
 }
 
@@ -596,12 +596,12 @@ std::string t_start_primary_skill_bonus::getText() const
                 m_skills[stat], gStatNames[stat]);
             --remaining;
             if (remaining == 1)
-                list += GameText->GetText(GENERAL_TEXT_LIST_AND);
+                list += (*GameText)[GENERAL_TEXT_LIST_AND];
             else if (remaining > 0)
                 list += ", ";
         }
     }
-    list = format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT), list.c_str());
+    list = format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT], list.c_str());
     return list;
 }
 
@@ -656,7 +656,7 @@ VA(0x00484c50, 0x4B)
 MAC_ADDRESS(0x092d3c, 0x80)
 std::string t_start_secondary_skill_bonus::getText() const
 {
-    return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SKILL_FORMAT),
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_SKILL_FORMAT],
                          gSecondarySkillLevels[m_level - 1],
                          akSSkillTraits[m_skill].m_name);
 }
@@ -729,15 +729,15 @@ std::string t_start_resource_bonus::getText() const
         name = gResourceNames[m_resource];
         break;
     case kWoodAndOre:
-        name = GameText->GetText(GENERAL_TEXT_CAMPAIGN_WOOD_AND_ORE);
+        name = (*GameText)[GENERAL_TEXT_CAMPAIGN_WOOD_AND_ORE];
         break;
     case kRareResources:
-        name = GameText->GetText(GENERAL_TEXT_CAMPAIGN_RARE_RESOURCES);
+        name = (*GameText)[GENERAL_TEXT_CAMPAIGN_RARE_RESOURCES];
         break;
     case const_no_resource:
         break;
     }
-    return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT), m_amount, name);
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT], m_amount, name);
 }
 
 VA(0x00484e20, 0xDE)
@@ -1072,7 +1072,7 @@ std::string t_crossover_options::getText(void* campaignHeader,
     campaign->loadScenario(source, &mapHeader);
     const char* mapName = mapHeader.Name.c_str();
     return format_string(
-        GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT),
+        (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT],
         mapName);
 }
 
@@ -1164,8 +1164,8 @@ MAC_ADDRESS(0x093cf0, 0xa4)
 std::string t_start_hero_options::getText(void* campaignHeader, int which) const
 {
     if (m_choices[which].m_hero == -1)
-        return GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_RANDOM_HERO);
-    return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT),
+        return (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_RANDOM_HERO];
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT],
                          akHeroTraits[m_choices[which].m_hero].m_name);
 }
 
@@ -2331,7 +2331,7 @@ bool TCampaignBrief::CampaignHeaderStruct::load()
         m_regionMap = readValue<unsigned char>(file);
         m_campaignName = readLengthPrefixedString(file);
         if (m_campaignName.length() == 0)
-            m_campaignName = GameText->GetText(GENERAL_TEXT_UNNAMED);
+            m_campaignName = (*GameText)[GENERAL_TEXT_UNNAMED];
         m_campaignDesc = readLengthPrefixedString(file);
         m_variableDifficulty = readValue<signed char>(file) != 0;
         if (m_campaignVersion < 5)

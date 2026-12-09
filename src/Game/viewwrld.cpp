@@ -1218,7 +1218,7 @@ TViewWorldWindow::TViewWorldWindow()
         607, 195, 190, 381, 14, "VWorld.pcx", 0x800));
     Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, 1));
     Widgets.push_back(new textWidget(
-        608, 194, 188, 49, GameText->GetText(GENERAL_TEXT_VIEW_WORLD), "bigfont.fnt",
+        608, 194, 188, 49, (*GameText)[GENERAL_TEXT_VIEW_WORLD], "bigfont.fnt",
         font::HEADING, 15, font::CENTER_JUSTIFIED, 0, 8));
 
     int firstFrame = gpGame->GetLocalPlayerGamePos() * 19;
@@ -1281,52 +1281,52 @@ TViewWorldWindow::TViewWorldWindow()
         iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
-        650, 260, 130, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_TOWN), "Calli10R.fnt",
+        650, 260, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_TOWN], "Calli10R.fnt",
         font::PRIMARY, 0, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        650, 280, 130, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_HERO), "Calli10R.fnt",
+        650, 280, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_HERO], "Calli10R.fnt",
         font::PRIMARY, 1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        650, 300, 130, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_ARTIFACT), "Calli10R.fnt",
+        650, 300, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_ARTIFACT], "Calli10R.fnt",
         font::PRIMARY, 2, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        650, 320, 130, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_TELEPORTER), "Calli10R.fnt",
+        650, 320, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_TELEPORTER], "Calli10R.fnt",
         font::PRIMARY, 3, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        650, 340, 130, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_GATE), "Calli10R.fnt",
+        650, 340, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_GATE], "Calli10R.fnt",
         font::PRIMARY, 4, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        614, 368, 60, 18, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_MINE), "Calli10R.fnt",
+        614, 368, 60, 18, (*GameText)[GENERAL_TEXT_VIEW_WORLD_MINE], "Calli10R.fnt",
         font::PRIMARY, 12, font::LEFT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        722, 368, 70, 18, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_RESOURCE), "Calli10R.fnt",
+        722, 368, 70, 18, (*GameText)[GENERAL_TEXT_VIEW_WORLD_RESOURCE], "Calli10R.fnt",
         font::PRIMARY, 13, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        648, 384, 120, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_WOOD), "Calli10R.fnt",
+        648, 384, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_WOOD], "Calli10R.fnt",
         font::PRIMARY, 6,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        648, 404, 120, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_MERCURY), "Calli10R.fnt",
+        648, 404, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_MERCURY], "Calli10R.fnt",
         font::PRIMARY, 7,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        648, 424, 120, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_ORE), "Calli10R.fnt",
+        648, 424, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_ORE], "Calli10R.fnt",
         font::PRIMARY, 8,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        648, 444, 120, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_SULFUR), "Calli10R.fnt",
+        648, 444, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_SULFUR], "Calli10R.fnt",
         font::PRIMARY, 9,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        648, 464, 120, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_CRYSTAL), "Calli10R.fnt",
+        648, 464, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_CRYSTAL], "Calli10R.fnt",
         font::PRIMARY, 10,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        648, 484, 120, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_GEMS), "Calli10R.fnt",
+        648, 484, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_GEMS], "Calli10R.fnt",
         font::PRIMARY, 11,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        648, 504, 120, 20, GameText->GetText(GENERAL_TEXT_VIEW_WORLD_GOLD), "Calli10R.fnt",
+        648, 504, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_GOLD], "Calli10R.fnt",
         font::PRIMARY, 5,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
