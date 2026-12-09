@@ -69,7 +69,7 @@ void CheckCombatCheatCode(std::string& chatString)
     }
 
     if (recognized) {
-        chatString = GameText->GetText(GENERAL_TEXT_CHEATER);
+        chatString = (*GameText)[GENERAL_TEXT_CHEATER];
         markGameAsCheated();
     }
 }

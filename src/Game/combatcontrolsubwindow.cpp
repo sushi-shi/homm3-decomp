@@ -367,7 +367,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x837, font::RIGHT_JUSTIFIED, 0, 8);
     Widgets.push_back(m_attackText);
 
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION));
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION]);
     Widgets.push_back(new textWidget(
         9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x838, font::LEFT_JUSTIFIED, 0, 8));
@@ -376,7 +376,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x839, font::RIGHT_JUSTIFIED, 0, 8);
     Widgets.push_back(m_defenseText);
 
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_POWER_ABBREVIATION));
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_POWER_ABBREVIATION]);
     Widgets.push_back(new textWidget(
         9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x83a, font::LEFT_JUSTIFIED, 0, 8));
@@ -385,7 +385,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x83b, font::RIGHT_JUSTIFIED, 0, 8);
     Widgets.push_back(m_powerText);
 
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_KNOWLEDGE_ABBREVIATION));
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_KNOWLEDGE_ABBREVIATION]);
     Widgets.push_back(new textWidget(
         9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x83c, font::LEFT_JUSTIFIED, 0, 8));
@@ -394,7 +394,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x83d, font::RIGHT_JUSTIFIED, 0, 8);
     Widgets.push_back(m_knowledgeText);
 
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_MORALE));
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_MORALE]);
     Widgets.push_back(new textWidget(
         9, 131, 60, 12, gText, "tiny.fnt", font::PRIMARY,
         0x83e, font::LEFT_JUSTIFIED, 0, 8));
@@ -403,7 +403,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         iconWidget::ICON_STYLE_PLAIN);
     Widgets.push_back(m_moraleIcon);
 
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_LUCK));
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_LUCK]);
     Widgets.push_back(new textWidget(
         9, 143, 60, 12, gText, "tiny.fnt", font::PRIMARY,
         0x840, font::LEFT_JUSTIFIED, 0, 8));
@@ -560,7 +560,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89b, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_attackText);
 
-        const char* defenseName = GameText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION);
+        const char* defenseName = (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION];
         sprintf(gText, "%s:", defenseName);
         Widgets.push_back(new textWidget(
             9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -570,7 +570,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89d, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_defenseText);
 
-        const char* damageName = GameText->GetText(GENERAL_TEXT_DAMAGE_ABBREVIATION);
+        const char* damageName = (*GameText)[GENERAL_TEXT_DAMAGE_ABBREVIATION];
         sprintf(gText, "%s:", damageName);
         Widgets.push_back(new textWidget(
             9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -580,7 +580,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89f, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_damageText);
 
-        const char* speedName = GameText->GetText(GENERAL_TEXT_HEALTH_LABEL);
+        const char* speedName = (*GameText)[GENERAL_TEXT_HEALTH_LABEL];
         sprintf(gText, "%s:", speedName);
         Widgets.push_back(new textWidget(
             9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -590,7 +590,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x8a1, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_speedText);
 
-        const char* moraleName = GameText->GetText(GENERAL_TEXT_MORALE);
+        const char* moraleName = (*GameText)[GENERAL_TEXT_MORALE];
         sprintf(gText, "%s:", moraleName);
         Widgets.push_back(new textWidget(
             9, 131, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -600,7 +600,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(m_moraleIcon);
 
-        const char* luckName = GameText->GetText(GENERAL_TEXT_LUCK);
+        const char* luckName = (*GameText)[GENERAL_TEXT_LUCK];
         sprintf(gText, "%s:", luckName);
         Widgets.push_back(new textWidget(
             9, 143, 60, 12, gText, "tiny.fnt", font::WHITE,
