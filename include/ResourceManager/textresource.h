@@ -938,11 +938,16 @@ public:
     // @dc-declaration-only: 0x19ea
     int GetNumberOfStrings() const { return Text.size(); }
 
-    VA(0x005cc8d0, 0x10)  // anchor-callee THallWindow ctor + /Gy COMDAT
     DC_ADDRESS(0x002d74, 0x18)
     DC_LOC(66, 2)
     const char* GetText(int r) const { return Text[r]; }
 
+    // The retained copy the castle windows call is this forwarder with
+    // GetText expanded in it (the same bytes as GetText alone): the /Od
+    // SoD 3.1 build (0x41d320, `call GetText`), Dreamcast and Mac all have
+    // their callers go through operator[]; only the Initialize*Text
+    // loaders call GetText itself.
+    VA(0x005cc8d0, 0x10)  // anchor-callee THallWindow ctor + /Gy COMDAT
     DC_ADDRESS(0x002d8c, 0x18)
     DC_LOC(73, 2)
     const char* operator[](int i) const { return GetText(i); }
