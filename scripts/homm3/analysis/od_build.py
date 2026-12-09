@@ -37,6 +37,8 @@ What it shows:
             (a helper our source pastes or lacks) and the reverse;
   diff      one function's /Od body against ours, frame slots numbered by
             first use (`-0x28->-8`: the local order), calls and data named;
+  frames    which rule laid the /Od build's frames out: declaration order
+            (its objects were /ZI) or the name-hash buckets of plain /Od;
   sites     call sites of bodies equal on both sides where the /Od build
             calls another function of the same shape than our source does;
   ours      our functions with their /Od bodies, the method that paired
@@ -1516,6 +1518,44 @@ def _our_frame_names(f: "ObjFunction", name: str) -> dict[int, str]:
     return {offset: var for offset, var in table}
 
 
+def frame_rule_census(p: Pairing, objects: dict[str, ObjFunction], folder: Path) -> dict[str, int]:
+    """Which rule the /Od build's frames follow, counted over the functions
+    whose bytes (frame offsets included) equal ours compiled /Od /ZI.
+
+    `/ZI` (edit and continue) lays locals out in declaration order; plain
+    `/Od` by the name-hash buckets. A function tells the two apart when its
+    first scope's locals, read from our object's CodeView in declaration
+    order, would stand in another order under the bucket rule."""
+    from homm3.analysis import od_slots
+    out = collections.Counter()
+    tables = {}
+    for name, f in objects.items():
+        if p.ours.ratio.get(name) != 1.0 or not f.unit:
+            continue
+        if f.unit not in tables:
+            tables[f.unit] = object_locals(Path(folder) / f"{f.unit}.obj")
+        rows = [(o, n) for o, n in _our_frame_rows(tables[f.unit], name) if o < 0 and n != "this"]
+        # the first scope: the run of locals whose offsets fall as declared
+        scope = []
+        for o, n in rows:
+            if scope and o >= scope[-1][0]:
+                break
+            scope.append((o, n))
+        names = [n for _o, n in scope]
+        if len(names) < 2 or len(set(names)) != len(names):
+            continue
+        out["functions"] += 1
+        rule = od_slots.rule_of(names, names)      # the frame is ours: declaration order
+        out["declaration order, not bucket order" if rule == "zi" else "both rules agree"] += 1
+    return dict(out)
+
+
+def _our_frame_rows(table: dict, name: str) -> list[tuple[int, str]]:
+    from homm3.core.undname import demangle, qualified
+    plain = demangle([name]).get(name)
+    return table.get((qualified(plain) if plain else name) or "", [])
+
+
 _SLOT = re.compile(r"ebp - (0x[0-9a-f]+|\d+)\]")
 
 
@@ -1632,6 +1672,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="also show lines that differ only in the scratch register taken")
     a = sub.add_parser("lacking", help="/Od functions our source has no body for")
     a.add_argument("--out", type=Path, default=OUT)
+    sub.add_parser("frames", help="which frame-layout rule the /Od build follows")
     a = sub.add_parser("sites", help="equal bodies whose call sites name different callees")
     a.add_argument("--out", type=Path, default=OUT)
     a.add_argument("--top", type=int, default=15)
@@ -1758,6 +1799,15 @@ def main(argv: list[str] | None = None) -> int:
         if o is None and hits[0] not in p.ours.od_of:
             raise SystemExit(f"[odbuild] {hits[0]}: no /Od pair")
         print("\n".join(body_diff(p, objects, hits[0], o, registers=args.registers)))
+        return 0
+
+    if args.command == "frames":
+        objects = our_objects(ROOT / "build/od-build/obj")
+        census = frame_rule_census(p, objects, ROOT / "build/od-build/obj")
+        print("[odbuild] frame layout of the /Od build, over functions byte-equal to ours "
+              "compiled /Od /ZI (offsets included):")
+        for key, n in census.items():
+            print(f"  {n:6}  {key}")
         return 0
 
     if args.command == "sites":

@@ -2074,6 +2074,17 @@ so none carry probes (the pinned toolchain is not MSVC 4.2).
   (`homm2/core/od_slots.py`, `docs/od-stack-layout.md`). Renaming `pos` → `p`
   changed 28 bytes with size and 13 relocs fixed. *Contrast VC6 /O2: B5
   live-range doubles, B6 declaration-order ints.*
+  **VC6 SP3, measured 2026-12-09** (`homm3.analysis.od_slots`, its tests are
+  the probes): `/Od`, `/Od /Zi` and `/Od /Z7` follow this bucket rule
+  (nine ints `first p r l replay x t zebra alpha` land as `p alpha r zebra
+  first t x l replay`; nested blocks after their scope, `this` last);
+  **`/Od /ZI` does not**: edit and continue lays the frame out in
+  declaration order, `this` first, a nested block's locals in place. The
+  unoptimized Chinese SoD 3.1 game is `/ZI`, so its frames give declaration
+  order and no names (`homm3 odbuild frames`: of the functions byte-equal
+  to ours compiled `/Od /ZI`, frame offsets included, 212 of 246 with two
+  or more locals in their first scope would stand in another order under
+  the bucket rule).
 - **E2.** `/Ob1` fingerprint: `jmp $+0` clusters = per-call-site continuation
   jumps of inlined accessors; the accessor's RETURN SHAPE controls the
   addressing mode (row-pointer defers `[x]` with scale; cell-pointer resolves
