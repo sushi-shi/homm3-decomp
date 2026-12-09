@@ -107,6 +107,9 @@ typedef std::map<TCacheMapKey, resource*> TCacheMap;
 SIZE(TCacheMapKey, 13);
 SIZE(TCacheMap, 16);
 
+TGenericResource* loadGenericResource(const char* name);
+TGenericResource* loadGenericResourceData(const char* name, TAbstractFile* stream,
+                                          int fileSize);
 Bitmap16Bit* loadBitmap16(const char* name);
 TPalette16* loadPalette(const char* name);
 TPalette16* loadPaletteData(const char* name, TAbstractFile* stream);
@@ -908,45 +911,78 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
     }
 }
 
-// Loki h3maped 0x0818e828 between
-// SetPixelFormat and GetBitmap816, as here. Nothing calls it, so /OPT:REF
-// drops it from every Complete image, but it is the one reference to
-// TGenericResource: the editors' Libraries archive loads genericresource
-// for it. Dreamcast and Loki look the item up in their one bitmap archive
-// (getItemIndex, the DATA type test, pointAt), each failure returning NULL
-// (Loki reports it as "GetResource"); Complete's archive search stands in
-// for that archive, as in loadText. Loki's loose-file branch is dead (its
-// FILE pointer and flag are never set) and is not written.
+// The generic (DATA) resources load as every other type does: a reader
+// over the open stream, a loader that tries the loose file and then the
+// bitmap archives, and the cache wrapper. The unoptimized Simplified Chinese
+// SoD 3.1 build keeps all three (0x640ba0, 0x640ca0, 0x641030), the reader
+// and loader between SetPixelFormat and the file adapters' deleting
+// destructors, which their first constructions bring in; the editors'
+// Libraries objects emit them there too (h3ccmped's adapters at 0x4452e0,
+// behind SetPixelFormat, the three unlinked). Dreamcast and Loki keep one
+// function instead: the item looked up in their one bitmap archive with a
+// DATA type test (Dreamcast's lines below are that function's; Loki
+// h3maped 0x0818e828). Nothing calls GetResource, so /OPT:REF drops the three
+// from every Complete image, but they are the one reference to
+// TGenericResource: the editors' Libraries archive loads genericresource for
+// them.
+TGenericResource* ResourceManager::loadGenericResourceData(const char* name,
+                                                           TAbstractFile* stream,
+                                                           int fileSize)
+{
+    TAutoArrayPtr<char> data(new char[fileSize]);
+    stream->read(data.get(), fileSize);
+    return new TGenericResource(name, fileSize, data.get());
+}
+
+TGenericResource* ResourceManager::loadGenericResource(const char* name)
+{
+    FILE* file = fopen((LODPath + name).c_str(), "rb");
+
+    if (file) {
+        try {
+            fseek(file, 0, SEEK_END);
+            int fileSize = ftell(file);
+            fseek(file, 0, SEEK_SET);
+
+            TGenericResource* result;
+            t_stdio_file_adapter stream(file);
+            TAbstractFile* streamInterface = &stream;
+            result = loadGenericResourceData(name, streamInterface, fileSize);
+
+            fclose(file);
+            return result;
+        }
+        catch (...) {
+            fclose(file);
+            throw;
+        }
+    }
+
+    LODFile* lodFile = findBitmapResource(name);
+
+    if (!lodFile)
+        return NULL;
+
+    int fileSize = lodFile->getItemIndex(name)->size;
+    t_lod_file_adapter stream(lodFile);
+    TAbstractFile* streamInterface = &stream;
+    return loadGenericResourceData(name, streamInterface, fileSize);
+}
+
 DC_ADDRESS(0x121a2c, 0x9c)
 DC_LOC(438, 98)
 TGenericResource* ResourceManager::GetResource(const char* name)
 {
-    TGenericResource* result = static_cast<TGenericResource*>(GetFromCache(name));
-    if (result)
-        return result;
+    TGenericResource* cached = static_cast<TGenericResource*>(GetFromCache(name));
+    if (cached)
+        return cached;
 
-    LODFile* lodFile = findBitmapResource(name);
-    if (!lodFile) {
+    TGenericResource* loaded = loadGenericResource(name);
+    if (loaded)
+        AddToCache(loaded);
+    else
         reportMissingTypedResource("GetResource", RType_data, name);
-        return NULL;
-    }
-
-    LODEntry* entry = lodFile->getItemIndex(name);
-    if (!entry || entry->attrib != RType_data) {
-        reportMissingTypedResource("GetResource", RType_data, name);
-        return NULL;
-    }
-
-    int size = entry->size;
-    unsigned char* data = new unsigned char[size];
-    lodFile->read(data, size);
-    result = new TGenericResource(name, size, data);
-    delete[] data;
-
-    if (result)
-        AddToCache(result);
-
-    return result;
+    return loaded;
 }
 
 VA_COMPGEN(0x0055a7a0, 0x21, SCALAR_DELETING_DTOR,
