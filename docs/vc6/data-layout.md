@@ -355,6 +355,24 @@ traits pointers, `TGameObject::_s_objectTypeMap`, ObjectSpecializations.h's
 and Town.h's traits and link-id members all have Loki symbols or retail
 storage; none is a reconstruction's choice that could be an enum.
 
+`resourcemanager.h` without `csprite.h` (lane OD, 2026-12-09, adopted):
+the header declares `CSprite` and needed the class only for the inline
+`Dispose(CSprite*)`, now behind the class in `csprite.h`. Full builds of all
+three images before and after, every function's MAX unchanged:
+bss-misplaced game 196 -> 195, h3maped 1,025 -> 904 (MapEditorText
+846 -> 727), h3ccmped 108 -> 23 with CampaignEditorText's eight remaining
+names fitted (the object exact), campaignmovie and campaignmusic spelled
+like campaignmap (`InitializeCampaign*TraitsTable`, `pAutoTextBuf`),
+creaturetype at 01:43:32 and GameResource compiled as the campaign editor's
+copy at 01:43:28 (both objects exact; GameResource needs no +1 any more).
+Still open: Player (+1), SkillMasteryTraits (+9 now) and PrimarySkillTraits
+(no fit with its inferred names), TownTypeTraits's second guard (+1 between
+its functions), herodefs, artifact (+8 bytes, so everything behind
+MainFrame's object is now 8 above retail instead of 8 below), cspriteframe.
+The campaign editor's RTTI emission order moved with the front-end heap
+(data-order 10 -> 14; same-offset .rdata 5,506 -> 5,658, .data 987 -> 1,120,
+.text 319,038 -> 318,325 bytes differing).
+
 artifact's statics, by scope number (the running count in their
 decorated names): retail's walk needs `artifactStrings` (now scope 8, key
 386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
