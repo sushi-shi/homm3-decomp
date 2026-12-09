@@ -6187,10 +6187,17 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     };
     EGameResource resources[NUM_RESOURCES];
     int amounts[NUM_RESOURCES];
-    int i;
+    // The /Od SoD 3.1 body (0x6f10a0) zeroes two locals nothing reads: one
+    // ahead of i, one after the cost query and again before the icon is
+    // loaded. Their names are inferred; i and numResources start at 0 too.
+    int iOffset = 0;
+    int i = 0;
+    int numResources = 0;
 
-    int numResources = currTown->get_build_cost(
+    numResources = currTown->get_build_cost(
         (type_building_id)buildingId, resources, amounts);
+    int iTotalWidth = 0;
+    int iThisWidth;
 
     TBuyBuildWindow* window = new TBuyBuildWindow(202, 40, buildingId);
     if (window == NULL)
@@ -6203,8 +6210,9 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     msg.extra = gpGame->GetLocalPlayerGamePos();
     window->BroadcastMessage(msg);
 
+    iTotalWidth = 0;
     CSprite* resourceIcon = ResourceManager::GetSprite("Resource.def");
-    int iThisWidth = resourceIcon->GetWidth();
+    iThisWidth = resourceIcon->GetWidth();
     for (i = 0; i < numResources; i++) {
         sprintf(gText, "%d", amounts[i]);
         textWidget* amountText = new textWidget(
