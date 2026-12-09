@@ -2924,6 +2924,16 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
 // epilogue wrapper. Its sole direct caller is getText at +0x93974; the
 // Windows caller expands the same loop. The provisional name describes
 // the returned score-table index.
+// SoD 3.1 differs (/Od 0x4f5820, reproduced byte for byte by this shape):
+// a const member that indexes m_mapScores at every use, `if (!completed ||
+// index != slot) continue; if (source >= 0 && order < order[source])
+// continue; source = score;`. Its caller t_crossover_options::getText
+// (/Od 0x4eefd0) reads `m_choices[which].m_scenario`, then the score's
+// index through an SCampaign accessor (0x4a5e40, `return m_mapScores[i]`,
+// called from seven functions), reuses the scenario variable for the
+// result and passes the header cast and Name.c_str() in place. Both
+// written so, Complete's getText scores 75.91% against 98.71% with the
+// bodies below: Complete reworked this code after 3.1.
 MAC_ADDRESS(0x098b7c, 0x74)
 int SCampaign::findLatestCrossoverScenario(int slot)
 {

@@ -1864,28 +1864,39 @@ MAC_ADDRESS(0x1f5ad8, 0x900)  // ordermap clean run + arity ret 4
 DC_LOC(995, 243)
 void TTradeResourceWindow::Update(bool bUpdate)
 {
-    int iTempMaxUnitsToTrade;
-    int bTempLeftDenominated;
-    int iTempTradeRatio;
+    // Declarations in the /Od SoD 3.1 body's order (0x70f020): msg, the two
+    // loop counters, an int zeroed here and never read (name inferred), the
+    // three GetTradeRatio results; in the offer arm rightQty, iLeftQty,
+    // wordRight, wordLeft, the two words chosen by if / else.
     message msg;
+    int side;
+    int i;
+    int iTradeQty = 0;
+    int iTempTradeRatio;
+    int bTempLeftDenominated;
+    int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1 &&
         g_offeredSelection != g_wantedSelection) {
-        int iLeftQty, rightQty;
-        const char* wordLeft;
+        int rightQty, iLeftQty;
         const char* wordRight;
+        const char* wordLeft;
         if (g_offeredPerUnit) {
-            iLeftQty = g_priceRatio;
             rightQty = 1;
+            iLeftQty = g_priceRatio;
         } else {
             rightQty = g_priceRatio;
             iLeftQty = 1;
         }
-        wordRight = rightQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
-                                : (*GameText)[GENERAL_TEXT_UNIT];
-        wordLeft = iLeftQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
-                              : (*GameText)[GENERAL_TEXT_UNIT];
+        if (rightQty > 1)
+            wordRight = (*GameText)[GENERAL_TEXT_UNITS];
+        else
+            wordRight = (*GameText)[GENERAL_TEXT_UNIT];
+        if (iLeftQty > 1)
+            wordLeft = (*GameText)[GENERAL_TEXT_UNITS];
+        else
+            wordLeft = (*GameText)[GENERAL_TEXT_UNIT];
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_RESOURCE_OFFER_FORMAT],
                 iLeftQty, wordLeft, gResourceNames[g_wantedSelection],
                 rightQty, wordRight, gResourceNames[g_offeredSelection]);
@@ -1964,7 +1975,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
         SetWidgetOn(MARKET_TAB_SELL_CREATURE_ID);
     }
 
-    for (int side = 0; side < 2; ++side) {
+    for (side = 0; side < 2; ++side) {
         if (g_offeredSelection != -1 && g_wantedSelection != -1 &&
             g_offeredSelection != g_wantedSelection) {
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -1999,7 +2010,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
             BroadcastMessage(msg);
         }
 
-        for (int i = 0; i < NUM_RESOURCES; ++i) {
+        for (i = 0; i < NUM_RESOURCES; ++i) {
             if (side == 0) {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = 0x15 + i;
