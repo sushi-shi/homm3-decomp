@@ -357,7 +357,7 @@ CampaignDoc	?GetRuntimeClass@TCampaignDocLoadFailure@@UBEPAUCRuntimeClass@@XZ	10
 CampaignDoc	?IsModified@CDocument@@UAEHXZ	100.0000	100.0000	100.0000	0x15b90	-
 CampaignDoc	?OnExportScenarioMaps@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x14d90	tokens1:e0f91c1ce4b8
 CampaignDoc	?OnExportText@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x150f0	tokens1:af7ec45bffba
-CampaignDoc	?OnImportText@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x15330	tokens1:ace06979318b
+CampaignDoc	?OnImportText@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x15330	tokens1:9b5bdd361999
 CampaignDoc	?OnNewDocument@TCampaignDoc@@UAEHXZ	100.0000	100.0000	100.0000	0x14160	tokens1:1f987b8a68b3
 CampaignDoc	?OnOpenDocument@TCampaignDoc@@UAEHPBD@Z	100.0000	100.0000	100.0000	0x14ae0	tokens1:bd83f349d792
 CampaignDoc	?OnRefreshScenarioMaps@TCampaignDoc@@IAEXXZ	100.0000	100.0000	100.0000	0x14be0	tokens1:fe3d91d628de
@@ -393,7 +393,7 @@ CampaignDoc	?promptTextFileName@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignD
 CampaignDoc	?read@TScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@QAEXAAVTRawIStream@@H@Z	100.0000	100.0000	100.0000	0x12400	tokens1:50fe8582f33a
 CampaignDoc	?readStartingBonus@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@YA?AV?$auto_ptr@VTScenarioStartingBonus@@@std@@AAVTRawIStream@@H@Z	100.0000	100.0000	100.0000	0x115a0	tokens1:12bbba3cfbed
 CampaignDoc	?readStartingOptions@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@YA?AV?$auto_ptr@VTScenarioStartingOptions@@@std@@AAVTRawIStream@@H@Z	100.0000	100.0000	100.0000	0x11ee0	tokens1:3895f49e2e23
-CampaignDoc	?reportCreateFailure@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@YAXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABVTCreateFailure@TCampaignScenarioMap@@PAVCWnd@@@Z	100.0000	100.0000	100.0000	0x12ca0	tokens1:7385cc3289da
+CampaignDoc	?reportCreateFailure@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@YAXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABVTCreateFailure@TCampaignScenarioMap@@PAVCWnd@@@Z	100.0000	100.0000	100.0000	0x12ca0	tokens1:ce242915f943
 CampaignDoc	?saveCampaign@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@YAXABVTCampaign@@HPAVCFile@@@Z	100.0000	100.0000	100.0000	0x12e00	tokens1:b3bc7c8dc5f7
 CampaignDoc	?setVersion@TCampaignDoc@@QAEXH@Z	100.0000	100.0000	100.0000	0x14a50	tokens1:0659db93c221
 CampaignDoc	?size@?$vector@UTChoice@TScenarioOptionsCrossoverScenario@@V?$allocator@UTChoice@TScenarioOptionsCrossoverScenario@@@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x15bd0	-
@@ -438,7 +438,7 @@ CampaignEditor	?GetDocString@TCampaignDocTemplate@?%C:\Dev\Heroes 3 Exp 2\Campai
 CampaignEditor	?GetMessageMap@CAboutDlg@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x46f0	tokens1:9d956c25ff11
 CampaignEditor	?GetMessageMap@TCampaignEditorApp@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x3d90	tokens1:406ab16ec53d
 CampaignEditor	?GetMessageMap@TSplashWnd@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\Campaign Editor.cpp2351922671@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x3490	tokens1:7c6cf659a975
-CampaignEditor	?InitInstance@TCampaignEditorApp@@UAEHXZ	100.0000	100.0000	100.0000	0x3e70	tokens1:0c334498d9c8
+CampaignEditor	?InitInstance@TCampaignEditorApp@@UAEHXZ	100.0000	100.0000	100.0000	0x3e70	tokens1:f6774d5d8054
 CampaignEditor	?OnAppAbout@TCampaignEditorApp@@IAEXXZ	100.0000	100.0000	100.0000	0x48d0	tokens1:f48456a36fad
 CampaignEditor	?OnCreate@CAboutDlg@@IAEHPAUtagCREATESTRUCTA@@@Z	100.0000	100.0000	100.0000	0x4700	tokens1:b0dbd3557441
 CampaignEditor	?OnFileNew@TCampaignEditorApp@@IAEXXZ	100.0000	100.0000	100.0000	0x4ad0	tokens1:876ad2018671
@@ -571,38 +571,38 @@ CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kEpilogueStr	100.0000	1
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kExpertDifficultyStr	100.0000	100.0000	100.0000	0x172a0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kFileExistsFmtStr	100.0000	100.0000	100.0000	0x17160	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kGeneratedHeroStr	100.0000	100.0000	100.0000	0x171c0	-
-CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kGiveBonusFmtStr	100.0000	100.0000	100.0000	0x173c0	-
-CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kHasEpilogueStr	100.0000	100.0000	100.0000	0x17360	-
-CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kHasPrologueStr	100.0000	100.0000	100.0000	0x17320	-
+CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kGiveBonusToFormatStr	100.0000	100.0000	100.0000	0x173c0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kHelpStr	100.0000	100.0000	100.0000	0x17440	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kImportFailFmtStr	100.0000	100.0000	100.0000	0x17480	-
-CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kImportSucceededFmtStr	100.0000	100.0000	100.0000	0x174a0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kImpossibleDifficultyStr	100.0000	100.0000	100.0000	0x172c0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kInvalidCampaignFileStr	100.0000	100.0000	100.0000	0x17140	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kInvalidCampaignVersionFmtStr	100.0000	100.0000	100.0000	0x17120	-
+CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kMapBadFmtStr	100.0000	100.0000	100.0000	0x170a0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kMapFileFilterStr	100.0000	100.0000	100.0000	0x172e0	-
-CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kMapInvalidFmtStr	100.0000	100.0000	100.0000	0x170a0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kMapInvalidVersionFmtStr	100.0000	100.0000	100.0000	0x170e0	-
-CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kMapOldVersionFmtStr	100.0000	100.0000	100.0000	0x17100	-
-CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kMapUnplayableFmtStr	100.0000	100.0000	100.0000	0x170c0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kMostPowerfulHeroStr	100.0000	100.0000	100.0000	0x171a0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kNameStr	100.0000	100.0000	100.0000	0x174c0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kNoneStr	100.0000	100.0000	100.0000	0x17220	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kNormalDifficultyStr	100.0000	100.0000	100.0000	0x17260	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kOKStr	100.0000	100.0000	100.0000	0x17020	-
+CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kOlderVersionFmtStr	100.0000	100.0000	100.0000	0x17100	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kPlayerNameFmtStr	100.0000	100.0000	100.0000	0x17060	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kProloguePageTitleStr	100.0000	100.0000	100.0000	0x17300	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kPrologueStr	100.0000	100.0000	100.0000	0x17520	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kPropertiesStr	100.0000	100.0000	100.0000	0x17180	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kRandomHeroStr	100.0000	100.0000	100.0000	0x17200	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kRandomTownStr	100.0000	100.0000	100.0000	0x17080	-
-CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kReceiveBonusFmtStr	100.0000	100.0000	100.0000	0x17400	-
+CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kRecipientBonusFmtStr	100.0000	100.0000	100.0000	0x17400	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kReleaseBuildStr	100.0000	100.0000	100.0000	0x17000	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kRightClickTextStr	100.0000	100.0000	100.0000	0x17500	-
+CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kScenarioNoHumanPlayerFmtStr	100.0000	100.0000	100.0000	0x170c0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kScenarioPropsSheetCaptionStr	100.0000	100.0000	100.0000	0x17380	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kTextFileFilterStr	100.0000	100.0000	100.0000	0x17460	-
+CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kTextImportDoneFormatStr	100.0000	100.0000	100.0000	0x174a0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kToughDifficultyStr	100.0000	100.0000	100.0000	0x17280	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kVersionFmtStr	100.0000	100.0000	100.0000	0x16f60	-
+CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kWithEpiloguePresentStr	100.0000	100.0000	100.0000	0x17360	-
+CampaignEditorText	__h3cg$CampaignEditorText$static_ctor$kWithPrologueStr	100.0000	100.0000	100.0000	0x17320	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_dtor$pAutoTextBuf$1	100.0000	100.0000	100.0000	0x190b0	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_dtor$pAutoTextBuf$10	100.0000	100.0000	100.0000	0x18f90	-
 CampaignEditorText	__h3cg$CampaignEditorText$static_dtor$pAutoTextBuf$11	100.0000	100.0000	100.0000	0x18f70	-
@@ -1037,8 +1037,8 @@ ScenarioPropsProloguePage	?OnSelChangeMovieCombo@TScenarioPropsProloguePageBase@
 ScenarioPropsProloguePage	?_getPrologue@TScenarioPropsProloguePageBase@@AAEXAAV?$auto_ptr@VTScenarioPrologue@@@std@@@Z	100.0000	100.0000	100.0000	0x2c720	tokens1:8c60216a6fa4
 ScenarioPropsProloguePage	?_showPrologue@TScenarioPropsProloguePageBase@@AAEXPBVTScenarioPrologue@@@Z	100.0000	100.0000	100.0000	0x2c340	tokens1:b2421c529eb6
 ScenarioPropsProloguePage	?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z	100.0000	100.0000	100.0000	0x2d8a0	-
-ScenarioPropsProloguePage	?getCheckText@TScenarioPropsEpiloguePage@@MBE?AVCString@@XZ	100.0000	100.0000	100.0000	0x2d660	tokens1:0e308c24cd4a
-ScenarioPropsProloguePage	?getCheckText@TScenarioPropsProloguePage@@MBE?AVCString@@XZ	100.0000	100.0000	100.0000	0x2d530	tokens1:777d904993e6
+ScenarioPropsProloguePage	?getCheckText@TScenarioPropsEpiloguePage@@MBE?AVCString@@XZ	100.0000	100.0000	100.0000	0x2d660	tokens1:6ecc5608ee62
+ScenarioPropsProloguePage	?getCheckText@TScenarioPropsProloguePage@@MBE?AVCString@@XZ	100.0000	100.0000	100.0000	0x2d530	tokens1:0642194b32a8
 ScenarioPropsProloguePage	?getPrologue@TScenarioPropsEpiloguePage@@MBEPBVTScenarioPrologue@@ABVTScenario@@@Z	100.0000	100.0000	100.0000	0x2d690	tokens1:79b52ec8e3ca
 ScenarioPropsProloguePage	?getPrologue@TScenarioPropsProloguePage@@MBEPBVTScenarioPrologue@@ABVTScenario@@@Z	100.0000	100.0000	100.0000	0x2d560	tokens1:161d937157f1
 ScenarioPropsProloguePage	?removePrologue@TScenarioPropsEpiloguePage@@MBEXAAVTScenario@@@Z	100.0000	100.0000	100.0000	0x2d6f0	tokens1:09c865bb9fde
@@ -1147,14 +1147,14 @@ ScenarioPropsStartingOptionsPage	?setOptions@TScenarioOptionsCrossoverScenarioDl
 ScenarioPropsStartingOptionsPage	?setOptions@TScenarioOptionsStartingHeroDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@QAEXABVTScenarioOptionsStartingHero@@@Z	100.0000	100.0000	100.0000	0x308e0	tokens1:f1b356d45938
 ScenarioPropsStartingOptionsPage	?show@TScenarioStartingOptionsTypeDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@UAEXXZ	100.0000	100.0000	100.0000	0x2e9a0	tokens1:6a6be526972b
 ScenarioPropsStartingOptionsPage	?update@TScenarioPropsStartingOptionsPage@@QAEXXZ	100.0000	100.0000	100.0000	0x31990	tokens1:82f84bb69502
-ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusArtifact@@@Z	100.0000	100.0000	100.0000	0x2e5f0	tokens1:a1442c8797d7
+ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusArtifact@@@Z	100.0000	100.0000	100.0000	0x2e5f0	tokens1:3cfdaf5c4e99
 ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusBuilding@@@Z	100.0000	100.0000	100.0000	0x2e5a0	tokens1:19e95be30d5d
-ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusCreature@@@Z	100.0000	100.0000	100.0000	0x2e4d0	tokens1:1150e19971f6
-ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusPrimarySkill@@@Z	100.0000	100.0000	100.0000	0x2e6d0	tokens1:5f11c607f62c
-ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusResource@@@Z	100.0000	100.0000	100.0000	0x2e8a0	tokens1:8e15a9bf5729
-ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusSecondarySkill@@@Z	100.0000	100.0000	100.0000	0x2e800	tokens1:52ffe9656a17
-ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusSpell@@@Z	100.0000	100.0000	100.0000	0x2e430	tokens1:d44e80af9363
-ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusSpellScroll@@@Z	100.0000	100.0000	100.0000	0x2e630	tokens1:1ed2a9db6a93
+ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusCreature@@@Z	100.0000	100.0000	100.0000	0x2e4d0	tokens1:60e4089dffbc
+ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusPrimarySkill@@@Z	100.0000	100.0000	100.0000	0x2e6d0	tokens1:23838c4542d6
+ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusResource@@@Z	100.0000	100.0000	100.0000	0x2e8a0	tokens1:21a8407f829a
+ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusSecondarySkill@@@Z	100.0000	100.0000	100.0000	0x2e800	tokens1:c1fb81d136f2
+ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusSpell@@@Z	100.0000	100.0000	100.0000	0x2e430	tokens1:a5983e70b06f
+ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400@@EAEXABVTScenarioBonusSpellScroll@@@Z	100.0000	100.0000	100.0000	0x2e630	tokens1:d9ee77571a9a
 ScenarioPropsStartingOptionsPage	?visit@TScenarioPropsStartingOptionsPage@@EAEXABVTScenarioOptionsBonus@@@Z	100.0000	100.0000	100.0000	0x31a80	tokens1:37f06c8dadcc
 ScenarioPropsStartingOptionsPage	?visit@TScenarioPropsStartingOptionsPage@@EAEXABVTScenarioOptionsCrossoverScenario@@@Z	100.0000	100.0000	100.0000	0x31ab0	tokens1:bb8503b55907
 ScenarioPropsStartingOptionsPage	?visit@TScenarioPropsStartingOptionsPage@@EAEXABVTScenarioOptionsStartingHero@@@Z	100.0000	100.0000	100.0000	0x31ae0	tokens1:0b79fae9342a
@@ -1295,10 +1295,10 @@ bitmap816	?zBufferDraw@Bitmap816@@QBEXHHHHPAGHHHHHH@Z	100.0000	100.0000	100.0000
 bitmap816	?zBufferDraw@Bitmap816@@UBEXHHHHPAGHHH@Z	100.0000	100.0000	100.0000	0x49a30	tokens1:e08e84456034
 campaignmap	?InitializeCampaignMapTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x19100	tokens1:9442346d40bd
 campaignmap	__h3cg$campaignmap$static_dtor$pAutoTextBuf	100.0000	100.0000	100.0000	0x19420	-
-campaignmovie	?initializeCampaignMovieTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x1b6c0	tokens1:360026e42997
-campaignmovie	__h3cg$campaignmovie$static_dtor$campaignMovieNames	100.0000	100.0000	100.0000	0x1b830	-
-campaignmusic	?initializeCampaignMusicTable@@YA_NXZ	100.0000	100.0000	100.0000	0x1b880	tokens1:b92802cdece5
-campaignmusic	__h3cg$campaignmusic$static_dtor$campaignMusicTracks	100.0000	100.0000	100.0000	0x1b9f0	-
+campaignmovie	?InitializeCampaignMovieTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x1b6c0	tokens1:ec9d673f9a8b
+campaignmovie	__h3cg$campaignmovie$static_dtor$pAutoTextBuf	100.0000	100.0000	100.0000	0x1b830	-
+campaignmusic	?InitializeCampaignMusicTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x1b880	tokens1:0e8cd1207b5c
+campaignmusic	__h3cg$campaignmusic$static_dtor$pAutoTextBuf	100.0000	100.0000	100.0000	0x1b9f0	-
 colproc	_victorDestroyLock2	100.0000	100.0000	100.0000	0x63c00	tokens1:0eeeab123438
 cover	_victorDestroyLock1	100.0000	100.0000	100.0000	0x63be0	tokens1:cc562672895b
 crc32	@crc32@12	100.0000	100.0000	100.0000	0x3fb80	-
