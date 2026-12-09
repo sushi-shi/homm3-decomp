@@ -393,6 +393,24 @@ terrain-mask initializers in any image (the game's one unmatched
 initializer sits between cspriteframe and cursor), so unlike SoD's they
 read no mask header and their counters are unaffected.
 
+What the unoptimized Chinese SoD 3.1 game (`homm3 odbuild`, 2026-12-10)
+shows of these objects' `.bss`, from the data its paired /Od loaders
+address (it has no symbols, so it orders the statics but does not name
+them): artifact lays out the traits storage (0x820000, 4,608 bytes), the
+slot traits (0x821200), the slot masks (0x821298), the first buffer
+(0x8212d8), the guard (0x8212e0) and the second buffer (0x8212e8); its
+loader is SoD's own (a six-entry column table local, separate loops), so its
+scope numbers are not Complete's. herodefs lays out the secondary-skill
+guard (0x826210), the class guard (0x826211), the hero names (0x826214), the
+skill storage (0x826488), the class names (0x826648), the skill names
+(0x826690), the descriptions (0x826700) and the hero guard (0x826850).
+Retail Complete's game has names, three adjacent guards (skill, hero,
+class), descriptions, then the storage, hero names and class names; with
+the tree's names no guard shift and no anonymous-namespace second (path
+`Game\herodefs.cpp`, 00:50..01:50) gives that order, with the storage at
+file scope or inside the namespace, so herodefs's function or static
+spellings or its function order differ from the tree's.
+
 artifact's statics, by scope number (the running count in their
 decorated names): retail's walk needs `artifactStrings` (now scope 8, key
 386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
