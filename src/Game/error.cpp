@@ -31,3 +31,12 @@ TRuntimeError::TRuntimeError(const char* text)
     : std::runtime_error(text)
 {
 }
+
+// The message-string overload: unreferenced in SoD 3.1 (/Od 0x50f880,
+// right after the const char* constructor) and linked out of every
+// retail image.
+OD_ADDRESS(0x50f880, 0x38)
+TRuntimeError::TRuntimeError(const std::string& text)
+    : std::runtime_error(text)
+{
+}
