@@ -3862,249 +3862,262 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // game, the map or nothing. An inline getter taking the cell and a static
 // ValueOfSeer(hero, cell) helper move the inline budget (98.3%).
 // Preserve all canonical helper paths.
+// 2026-12-10: the /Od build (od 0x5e90e0) gives the source shape: cell
+// declared ahead of player, the switch under `if (cell->is_trigger)`, the
+// garden and survivor arms testing positively, constants on the left of
+// the garden, training-grounds and wheel products, and a named seer hut
+// (its frame slot follows player, ahead of the switch temporary). The hut
+// reference gives retail's seer arm exactly, index scaled before the
+// vector base; every arm after it then takes its scratch registers one
+// rotation step behind retail (99.69 -> 99.02): `vc6 states --knob rotate` reaches
+// 100.00 with one more rotating request before request 136. SoD's own
+// tomb and survivor arms (a separate survivor arm after the shipwreck,
+// `knows || full` in the tomb) measure 98.44 without the hut and 98.27
+// with it; Complete's shared appraisal stays.
 DC_ADDRESS(0x113e24, 0x986)
 DC_LOC(3834, 286)
 long AI_value_of_event(const hero* current_hero, type_point point,
                        long& move_cost)
 {
+    NewmapCell* cell;
     playerData* player = current_hero->get_player();
-    NewmapCell* cell = gpAdvManager->GetCell(point);
-    if (!cell->is_trigger)
-        return 0;
+    cell = gpAdvManager->GetCell(point);
+    if (cell->is_trigger) {
+        switch (cell->type) {
+        case ARENA:
+            return ValueOfArena(current_hero, cell);
+        case ARTIFACT:
+            return ValueOfMapArtifact(current_hero, cell);
+        case BLACK_BOX:
+            return ValueOfBlackBox(current_hero, cell);
+        case BLACK_MARKET:
+            return value_of_black_market(current_hero, cell);
 
-    switch (cell->type) {
-    case ARENA:
-        return ValueOfArena(current_hero, cell);
-    case ARTIFACT:
-        return ValueOfMapArtifact(current_hero, cell);
-    case BLACK_BOX:
-        return ValueOfBlackBox(current_hero, cell);
-    case BLACK_MARKET:
-        return value_of_black_market(current_hero, cell);
+        case BORDER_TENT:
+            if (gpGame->GuardFlags[cell->objectIndex]
+                & giCurPlayerBit)
+                return 0;
+            return 5000;
+        case BUOY:
+            if (current_hero->flags & hero::HERO_FLAG_VISITED_BUOY)
+                return 0;
+            if (move_cost > current_hero->currMobility)
+                return 0;
+            return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
+        case CAMPFIRE:
+            return ValueOfCampfire(player, cell);
+        case CLOVER_FIELD:
+            if (current_hero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD)
+                return 0;
+            if (move_cost > current_hero->currMobility)
+                return 0;
+            if (move_cost + 200 < current_hero->currMobility)
+                return 0;
+            move_cost = max(move_cost, current_hero->currMobility);
+            return const_cast<hero*>(current_hero)->LuckIncreaseValue(2);
+        case CREATURE_BANK:
+            return value_of_bank(current_hero, cell);
+        case CREATURE_GENERATOR_1:
+        case CREATURE_GENERATOR_4:
+            return ValueOfGenerator(current_hero, point.x, point.y, point.z,
+                                    cell, move_cost);
+        case DEAD_GUY:
+            return ValueOfSkeleton(current_hero, cell);
+        case DEFENSE_TOWER:
+            return ValueOfDefenseTower(current_hero, cell);
+        case DERELICT_SHIP:
+        case DRAGON_CITY:
+            return value_of_bank(current_hero, cell);
+        case FAERIE_RING:
+            if (current_hero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING)
+                return 0;
+            if (move_cost > current_hero->currMobility)
+                return 0;
+            return const_cast<hero*>(current_hero)->LuckIncreaseValue(1);
+        case FLOTSAM:
+            return ValueOfFlotsam(player);
 
-    case BORDER_TENT:
-        if (gpGame->GuardFlags[cell->objectIndex]
-            & giCurPlayerBit)
-            return 0;
-        return 5000;
-    case BUOY:
-        if (current_hero->flags & hero::HERO_FLAG_VISITED_BUOY)
-            return 0;
-        if (move_cost > current_hero->currMobility)
-            return 0;
-        return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
-    case CAMPFIRE:
-        return ValueOfCampfire(player, cell);
-    case CLOVER_FIELD:
-        if (current_hero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD)
-            return 0;
-        if (move_cost > current_hero->currMobility)
-            return 0;
-        if (move_cost + 200 < current_hero->currMobility)
-            return 0;
-        move_cost = max(move_cost, current_hero->currMobility);
-        return const_cast<hero*>(current_hero)->LuckIncreaseValue(2);
-    case CREATURE_BANK:
-        return value_of_bank(current_hero, cell);
-    case CREATURE_GENERATOR_1:
-    case CREATURE_GENERATOR_4:
-        return ValueOfGenerator(current_hero, point.x, point.y, point.z,
-                                cell, move_cost);
-    case DEAD_GUY:
-        return ValueOfSkeleton(current_hero, cell);
-    case DEFENSE_TOWER:
-        return ValueOfDefenseTower(current_hero, cell);
-    case DERELICT_SHIP:
-    case DRAGON_CITY:
-        return value_of_bank(current_hero, cell);
-    case FAERIE_RING:
-        if (current_hero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING)
-            return 0;
-        if (move_cost > current_hero->currMobility)
-            return 0;
-        return const_cast<hero*>(current_hero)->LuckIncreaseValue(1);
-    case FLOTSAM:
-        return ValueOfFlotsam(player);
-
-    case FOUNTAIN_OF_FORTUNE:
-        if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
-            return 0;
-        if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
-            return 0;
-        if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
-            return 0;
-        if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)
-            return 0;
-        if (move_cost > current_hero->currMobility)
-            return 0;
-        if (cell->PlayerKnowsCell(current_hero->playerOwner))
+        case FOUNTAIN_OF_FORTUNE:
+            if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
+                return 0;
+            if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
+                return 0;
+            if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
+                return 0;
+            if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)
+                return 0;
+            if (move_cost > current_hero->currMobility)
+                return 0;
+            if (cell->PlayerKnowsCell(current_hero->playerOwner))
+                return static_cast<int>(AI_value_of_luck(
+                    current_hero->GetLuck(NULL, false, true),
+                    cell->fountain_of_fortune_info.luck_bonus));
             return static_cast<int>(AI_value_of_luck(
-                current_hero->GetLuck(NULL, false, true),
-                cell->fountain_of_fortune_info.luck_bonus));
-        return static_cast<int>(AI_value_of_luck(
-            current_hero->GetLuck(NULL, false, true), 1));
-    case FOUNTAIN_OF_YOUTH:
-        return value_of_move_source(
-            current_hero, 0x4000, 200, move_cost);
+                current_hero->GetLuck(NULL, false, true), 1));
+        case FOUNTAIN_OF_YOUTH:
+            return value_of_move_source(
+                current_hero, 0x4000, 200, move_cost);
 
-    case GARDEN_OF_REVELATION:
-        return ValueOfGarden(current_hero, cell);
-    case GARRISON:
-        return value_of_garrison(current_hero, cell);
-    case IDOL_OF_FORTUNE:
-        return value_of_idol(current_hero, move_cost);
-    case HERO:
-        return value_of_hero_event(current_hero, cell, point.x, point.y,
-                                   point.z, static_cast<short>(move_cost));
-    case HILL_FORT:
-        return value_of_hill_fort(current_hero, move_cost);
-    case HUT_OF_MAGI:
-        return value_of_magus_hut(current_hero->playerOwner);
-    case LEAN_TO:
-        return ValueOfLeanTo(cell, player);
-    case LIBRARY:
-        return ValueOfLibrary(current_hero, cell);
-    case LIGHTHOUSE:
-        return ValueOfLighthouse(cell);
-    case MAGIC_SCHOOL:
-        return ValueOfMagicSchool(current_hero, cell);
-    case MAGIC_SPRING:
-        return get_value_of_spring(
-            current_hero, cell,
-            static_cast<unsigned short>(move_cost));
-    case MAGIC_WELL:
-        return get_value_of_well(
-            current_hero, static_cast<unsigned short>(move_cost));
-    case MERC_CAMP:
-        return ValueOfMercenaryCamp(current_hero, cell);
-    case MERMAID:
-        if (current_hero->flags & hero::HERO_FLAG_VISITED_MERMAID)
-            return 0;
-        if (move_cost > current_hero->currMobility)
-            return 0;
-        return
-            const_cast<hero*>(current_hero)->LuckIncreaseValue(1);
-    case MINE:
-        return ValueOfMine(current_hero, cell);
-    case MONSTER:
-        return value_of_monsters(current_hero, cell, point);
+        case GARDEN_OF_REVELATION:
+            return ValueOfGarden(current_hero, cell);
+        case GARRISON:
+            return value_of_garrison(current_hero, cell);
+        case IDOL_OF_FORTUNE:
+            return value_of_idol(current_hero, move_cost);
+        case HERO:
+            return value_of_hero_event(current_hero, cell, point.x, point.y,
+                                       point.z, static_cast<short>(move_cost));
+        case HILL_FORT:
+            return value_of_hill_fort(current_hero, move_cost);
+        case HUT_OF_MAGI:
+            return value_of_magus_hut(current_hero->playerOwner);
+        case LEAN_TO:
+            return ValueOfLeanTo(cell, player);
+        case LIBRARY:
+            return ValueOfLibrary(current_hero, cell);
+        case LIGHTHOUSE:
+            return ValueOfLighthouse(cell);
+        case MAGIC_SCHOOL:
+            return ValueOfMagicSchool(current_hero, cell);
+        case MAGIC_SPRING:
+            return get_value_of_spring(
+                current_hero, cell,
+                static_cast<unsigned short>(move_cost));
+        case MAGIC_WELL:
+            return get_value_of_well(
+                current_hero, static_cast<unsigned short>(move_cost));
+        case MERC_CAMP:
+            return ValueOfMercenaryCamp(current_hero, cell);
+        case MERMAID:
+            if (current_hero->flags & hero::HERO_FLAG_VISITED_MERMAID)
+                return 0;
+            if (move_cost > current_hero->currMobility)
+                return 0;
+            return
+                const_cast<hero*>(current_hero)->LuckIncreaseValue(1);
+        case MINE:
+            return ValueOfMine(current_hero, cell);
+        case MONSTER:
+            return value_of_monsters(current_hero, cell, point);
 
-    case MYSTICAL_GARDEN:
-        if (!cell->GardenIsFull())
+        case MYSTICAL_GARDEN:
+            if (cell->GardenIsFull())
+                return static_cast<long>(
+                    (500.0 * player->ai.resource_value[GOLD]
+                     + 5.0 * player->ai.resource_value[GEMS])
+                    / 2.0);
             return 0;
-        return static_cast<long>(
-            (player->ai.resource_value[GOLD] * 500.0
-             + player->ai.resource_value[GEMS] * 5.0)
-            / 2.0);
 
-    case OASIS:
-        return value_of_move_source(
-            current_hero, 0x80, 400, move_cost);
-    case OBELISK:
-        return value_of_obelisk(cell, current_hero->playerOwner);
-    // Windows maps objects 58 and 60 to one arm at 0x529134. Mac's
-    // data1+0x4b7dc table also shares their AI_value_of_observatory call.
-    case OBSERVATORY:
-    case PILLAR_OF_FIRE:
-        return
-            AI_value_of_observatory(point, current_hero->playerOwner, 20);
-    case POWER_SCHOOL:
-        return ValueOfPowerSchool(current_hero, cell);
-    case PRISON:
-        return ValueOfPrison(cell, player);
-    case PYRAMID:
-        return value_of_pyramid(current_hero, cell);
-    case RALLY_FLAG:
-        if (move_cost > current_hero->currMobility)
+        case OASIS:
+            return value_of_move_source(
+                current_hero, 0x80, 400, move_cost);
+        case OBELISK:
+            return value_of_obelisk(cell, current_hero->playerOwner);
+        // Windows maps objects 58 and 60 to one arm at 0x529134. Mac's
+        // data1+0x4b7dc table also shares their AI_value_of_observatory call.
+        case OBSERVATORY:
+        case PILLAR_OF_FIRE:
+            return
+                AI_value_of_observatory(point, current_hero->playerOwner, 20);
+        case POWER_SCHOOL:
+            return ValueOfPowerSchool(current_hero, cell);
+        case PRISON:
+            return ValueOfPrison(cell, player);
+        case PYRAMID:
+            return value_of_pyramid(current_hero, cell);
+        case RALLY_FLAG:
+            if (move_cost > current_hero->currMobility)
+                return 0;
+            return ValueOfRallyFlag(current_hero, move_cost);
+        case REFUGEE_CAMP:
+            return ValueOfRefugeeCamp(current_hero, cell);
+        case RESOURCE:
+            return ValueOfResource(current_hero, cell, player);
+        case SCHOLAR:
+            return static_cast<int>(
+                current_hero->GetExperienceIncrement()
+                * current_hero->turnExperienceToRVRatio);
+        case SEA_CHEST:
+            return ValueOfSeaChest(current_hero, cell);
+        case SEER: {
+            TSeerHut& hut = gpGame->worldMap.SeerHutList[cell->extraInfo];
+            return hut.getValue(const_cast<hero*>(current_hero));
+        }
+        case SEPULCHER:
+        case SHIPWRECK:
+            return value_of_bank(current_hero, cell);
+        case SHIPYARD:
+            if (gpGame->OnSameTeam(
+                    cell->shipyard_info.owner, giCurPlayer))
+                return 0;
+            return 1000;
+        case SHRINE1:
+        case SHRINE2:
+        case SHRINE3:
+            return ValueOfShrine(current_hero, cell);
+        case SIREN:
+            return ValueOfSirens(current_hero);
+        case SPELL_SCROLL:
+            return ValueOfScroll(current_hero, cell);
+        case STABLES:
+            return ValueOfStables(current_hero, move_cost);
+        case TEMPLE:
+            if (current_hero->flags & hero::HERO_FLAG_VISITED_TEMPLE)
+                return 0;
+            if (current_hero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
+                return 0;
+            if (move_cost > current_hero->currMobility)
+                return 0;
+            return
+                const_cast<hero*>(current_hero)->MoraleIncreaseValue(2);
+        case TOWN:
+            return value_of_town(
+                current_hero, point.x, point.y, point.z,
+                static_cast<short>(move_cost));
+        case TRAINING_GROUNDS:
+            if (current_hero->TrainingGroundFlags
+                & (1UL << cell->GetItemId()))
+                return 0;
+            return static_cast<int>(
+                1000.0f * current_hero->turnExperienceToRVRatio);
+        case TREASURE_CHEST:
+            return ValueOfTreasure(current_hero);
+        case TREE_OF_KNOWLEDGE:
+            return ValueOfTree(current_hero, cell);
+        case UNIVERSITY:
+            return value_of_university(current_hero, cell);
+        case WAGON:
+            return value_of_wagon(cell, current_hero->playerOwner);
+        case WAR_MACHINE_FACTORY:
+            return value_of_war_factory(current_hero, move_cost);
+        case WAR_SCHOOL:
+            return value_of_war_school(current_hero, cell);
+        case WARRIOR_TOMB:
+            if (cell->PlayerKnowsCell(giCurPlayer))
+                return 0;
+            // An unvisited tomb shares the survivor appraisal below.
+        case SHIPWRECK_SURVIVOR:
+            if (current_hero
+                    ->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY)
+                return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
             return 0;
-        return ValueOfRallyFlag(current_hero, move_cost);
-    case REFUGEE_CAMP:
-        return ValueOfRefugeeCamp(current_hero, cell);
-    case RESOURCE:
-        return ValueOfResource(current_hero, cell, player);
-    case SCHOLAR:
-        return static_cast<int>(
-            current_hero->GetExperienceIncrement()
-            * current_hero->turnExperienceToRVRatio);
-    case SEA_CHEST:
-        return ValueOfSeaChest(current_hero, cell);
-    case SEER:
-        return gpGame->worldMap.SeerHutList[cell->extraInfo].getValue(
-            const_cast<hero*>(current_hero));
-    case SEPULCHER:
-    case SHIPWRECK:
-        return value_of_bank(current_hero, cell);
-    case SHIPYARD:
-        if (gpGame->OnSameTeam(
-                cell->shipyard_info.owner, giCurPlayer))
-            return 0;
-        return 1000;
-    case SHRINE1:
-    case SHRINE2:
-    case SHRINE3:
-        return ValueOfShrine(current_hero, cell);
-    case SIREN:
-        return ValueOfSirens(current_hero);
-    case SPELL_SCROLL:
-        return ValueOfScroll(current_hero, cell);
-    case STABLES:
-        return ValueOfStables(current_hero, move_cost);
-    case TEMPLE:
-        if (current_hero->flags & hero::HERO_FLAG_VISITED_TEMPLE)
-            return 0;
-        if (current_hero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
-            return 0;
-        if (move_cost > current_hero->currMobility)
-            return 0;
-        return
-            const_cast<hero*>(current_hero)->MoraleIncreaseValue(2);
-    case TOWN:
-        return value_of_town(
-            current_hero, point.x, point.y, point.z,
-            static_cast<short>(move_cost));
-    case TRAINING_GROUNDS:
-        if (current_hero->TrainingGroundFlags
-            & (1UL << cell->GetItemId()))
-            return 0;
-        return static_cast<int>(
-            current_hero->turnExperienceToRVRatio * 1000.0f);
-    case TREASURE_CHEST:
-        return ValueOfTreasure(current_hero);
-    case TREE_OF_KNOWLEDGE:
-        return ValueOfTree(current_hero, cell);
-    case UNIVERSITY:
-        return value_of_university(current_hero, cell);
-    case WAGON:
-        return value_of_wagon(cell, current_hero->playerOwner);
-    case WAR_MACHINE_FACTORY:
-        return value_of_war_factory(current_hero, move_cost);
-    case WAR_SCHOOL:
-        return value_of_war_school(current_hero, cell);
-    case WARRIOR_TOMB:
-        if (cell->PlayerKnowsCell(giCurPlayer))
-            return 0;
-        // An unvisited tomb shares the survivor appraisal below.
-    case SHIPWRECK_SURVIVOR:
-        if (current_hero
-                ->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
-            return 0;
-        return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
-    case WATER_WHEEL:
-        if (cell->PlayerKnowsCell(giCurPlayer))
+        case WATER_WHEEL:
+            if (cell->PlayerKnowsCell(giCurPlayer))
+                return static_cast<long>(
+                    cell->get_wheel_gold() * player->ai.resource_value[GOLD]);
             return static_cast<long>(
-                cell->get_wheel_gold() * player->ai.resource_value[GOLD]);
-        return static_cast<long>(
-            player->ai.resource_value[GOLD] * 1000.0);
-    case WATERING_HOLE:
-        return value_of_move_source(
-            current_hero, 0x40, 200, move_cost);
-    case WINDMILL:
-        if (cell->PlayerKnowsCell(giCurPlayer)
-            && cell->get_windmill_amount() == 0)
-            return 0;
-        return gpCurPlayer->ai.average_resource_value * 9 / 2;
-    case WITCH_HUT:
-        return value_of_witch_hut(current_hero, cell);
+                1000.0 * player->ai.resource_value[GOLD]);
+        case WATERING_HOLE:
+            return value_of_move_source(
+                current_hero, 0x40, 200, move_cost);
+        case WINDMILL:
+            if (cell->PlayerKnowsCell(giCurPlayer)
+                && cell->get_windmill_amount() == 0)
+                return 0;
+            return gpCurPlayer->ai.average_resource_value * 9 / 2;
+        case WITCH_HUT:
+            return value_of_witch_hut(current_hero, cell);
+        }
     }
     return 0;
 }
