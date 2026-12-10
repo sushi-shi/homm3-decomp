@@ -1,0 +1,298 @@
+# Dead code, cut features and retail bugs in Heroes III Complete
+
+What the code of `HEROES3.EXE` (Complete 4.0) and the unoptimized Chinese
+SoD 3.1 build say about mechanics players never get to see, and about bugs
+players do see. This is a research survey: nothing here changes the game
+source or its bytes.
+
+## The short version
+
+Tags: **[cut]** a feature that existed and was switched off or removed,
+**[hidden]** working code that normal play cannot reach, **[debug]** a
+developer leftover, **[bug]** wrong behaviour a player can meet.
+
+- **[cut] Map artifacts used to have a price.** In RoE 1.0 and 1.1, 52% of
+  the plain artifacts lying on the adventure map were not free:
+  - 6% were kept by a hermit who gives them only to a hero with Wisdom;
+  - 6% by a retired soldier who wants Leadership;
+  - 20% were sold by a leprechaun for 2000, 2500 or 3000 gold plus resources;
+  - 20% were guarded by a random monster stack you had to fight.
+
+  From patch 1.4, Armageddon's Blade and SoD on, the game still rolls the
+  dice and then throws the roll away, so every artifact is free. The
+  dialogs, the handlers and the computer player's valuation of these
+  encounters are all still in Complete, unreachable (section 4.1).
+- **[cut] Bad luck does nothing in combat.** Negative luck is shown,
+  Misfortune lowers it, and the computer player even values it as "half
+  damage", but the combat roll only exists for positive luck. The text "Bad
+  luck descends on the %s" is never shown (section 3.1).
+- **[cut] A lightning-bolt luck animation.** `combatManager::DoLuck`, a
+  bolt from the top of the screen onto a stack, exists in the Dreamcast port
+  and in SoD 3.1, but nothing calls it; good luck shows the "fortune"
+  spell effect instead (section 1.1).
+- **[cut] Market of Time** (object 50), the **two- and three-creature
+  dwellings** (objects 18/19), **three combination artifacts** (Diplomat's
+  Suit, Mired in Neutrality, Ironfist of the Ogre, "This is a kick-ass
+  artifact.") and **four creature slots** ("NOT USED (1)".."(4)") survive
+  only as names, data rows or a developer error message (section 3).
+- **[hidden] Two victory conditions the map editor cannot make**: "defeat
+  every monster on the map" and "survive N days". They work, but only three
+  Armageddon's Blade campaign scenarios use them, through hard-coded
+  overrides (section 2.3).
+- **[cut] A `/P<digit>` debug switch** (SoD 3.1) showed map coordinates in
+  every right-click popup and kept the computer players' planned routes on
+  screen. Complete removed the switch and kept the code it guarded
+  (section 2.1).
+- **[debug] Unused developer tools** in the SoD 3.1 build: a screenshot
+  counter (`SHOT0000.PCX`, without the image export), a "Hero found at
+  [x,y,z]" map scan, an AI profiler ("%7i msec, %5i hits: %s"), a screen-flash
+  transition and palette colorize/hue effects (section 1.2).
+- **[bug] The Marketplace's "sell artifact" tab pays for the wrong
+  artifact** once the backpack is scrolled: you sell the one you picked, but
+  you are paid the price of the one in the same slot before scrolling. You
+  can sell a trinket for the price of a relic (section 5.1).
+- **[bug] The Grail rumour in the tavern ignores north/south**, so it only
+  ever says "northwestern", "southeastern" or "central" (section 5.1).
+- **[bug] Enchanters pick their spell by looking only at the first stack**
+  of the side they want to affect, and cast nothing if that stack does not
+  qualify (section 5.1).
+- **[bug] Handicaps vanish on reload**: the save writes the player colours
+  twice and never the handicap (section 5.1).
+- **[bug] In network games Cover of Darkness reveals the area** on the
+  other players' machines instead of hiding it (section 5.1).
+- **[bug] Teal and Pink computer players never get the Expert/Impossible
+  movement bonus** (`playerOwner < 6`) (section 5.1).
+
+The rest of this page gives the evidence: functions, addresses, why each
+path is dead, and a confidence for each claim.
+
+## Sources and method
+
+- **Our reconstructed C++** (`src/`, `include/`), retail-exact for nearly
+  every function cited. VA = Complete's `HEROES3.EXE` (fixed base
+  0x400000), from the function's `VA(...)` claim.
+- **The Simplified Chinese SoD 3.1 game** (`versions/sod-chs-2000`,
+  2000-07-18), linked from `/Od /ZI` objects without `/OPT:REF`: every
+  function its source had is present, called or not
+  ([od-structure](../reference/od-structure.md),
+  [retail-versions](../reference/retail-versions.md#the-simplified-chinese-sod-31-an-unoptimized-build)).
+  Addresses in it are written `od:0x...`. It is parsed, never run.
+  `homm3 odbuild unreferenced` lists the bodies nothing calls, jumps to or
+  stores (code, vtables, data tables through the incremental-link thunks);
+  names come from the pairing with our functions (`homm3 odbuild ours`).
+- **Older Windows builds** in `homm3-orig/versions` (RoE 1.0 to SoD 3.2),
+  searched by byte pattern.
+- **Dreamcast** CodeView (`homm3 dreamcast`, addresses `DC 0x...`), the
+  game data in `H3bitmap.lod` (text tables), and the `Retail bug:` comments
+  in our source.
+
+Confidence: **high** means the code path and the reason it is dead or
+wrong are both clear. For "never written" claims about globals, this also
+means a scan of retail `.text` for the global's address found no write.
+**Medium** means the code is clear but the effect depends on data or memory
+not inspected, or the claim rests on source reading of class members only.
+**Low** means plausible, not traced end to end.
+
+## 1. Functions nothing calls
+
+`homm3 odbuild unreferenced` finds 1,454 bodies in the SoD 3.1 image with
+no caller and no stored address:
+
+| What | Count |
+| --- | --- |
+| compiler-generated static initializer/destructor stubs (`_$E`, 21-26 bytes) | about 1,180 |
+| CRT, STL and library bodies (od:0x74xxxx and up) | about 90 |
+| game functions our source has, by name | 152 |
+| game-range bodies our source has no name for | about 34 |
+
+Retail Complete links with `/OPT:REF`, so a body no code reaches is not in
+`HEROES3.EXE` at all. Of the 152 named ones, none has a retail body except
+`TImmMouseEffect::setRect` (0x4b6f50), which Complete calls. Our source
+keeps the others as ordinary functions without a retail address, from
+Dreamcast or `/Od` evidence. Rerun `homm3 odbuild unreferenced` for the
+full list.
+
+### 1.1 Gameplay-related
+
+| Function | Where | What it would do | Notes, confidence |
+| --- | --- | --- | --- |
+| `combatManager::DoLuck(int group, int index)` | od:0x6a5fd0 (348 B), DC 0x1564c4 (spells.cpp:4765); not in our source | Draws a lightning bolt (`DoBolt`, the Lightning Bolt/Chain Lightning renderer) from the screen edge or top onto the stack's middle; the start point depends on the stack's facing and screen position, clamped to 0..799 | A luck visual. Complete's `army::CheckLuck` (army.cpp:2071) shows good luck with `SpellEffect(eSpellEffectFortune)` and "goodluck.82m" instead. Cut effect; high that it is unused, medium on the purpose (inferred from the name and the bolt). |
+| `hero::GiveRandomArtifact()` | od:0x57c430, DC 0xd3e40, hero.cpp:5262 | Gives a random treasure, minor or major artifact; if none is left, 1000 gold | A generic reward helper with no caller (Pandora's boxes, events and seer huts use their own code). Unused; high. |
+| `armyGroup::DamageGroup(float casualtyRate)` | od:0x48b120, DC 0x4ee08, armygrp.cpp:818 | Kills each creature of every stack with probability `casualtyRate`, sparing the last creature of the first stack unless the rate is >= 0.999 | An attrition mechanic with no user. What it was meant for is not evidenced. Unused; high. |
+| `combatManager::CombineGroups(src, dest)` | od:0x4b5ab0, DC 0x5f1d0, cmbtmgr.cpp:1466 | Merges one army into another: matching stacks first, then free slots | Unused; high. |
+| `hero::reset_artifacts()` | od:0x57f980, DC 0xd5800, hero.cpp:6458 | Strips every equipped and backpack artifact except the spellbook and the catapult | Unused (the campaign carry-over code has its own logic); high. |
+| `playerData::BuildingsOwned(townType, building, mageLevel)` | od:0x53cf90, DC 0xa5f30, game.cpp:1622 | Counts a player's towns with a given building (mage guild by level) | Unused; high. |
+| `game::record_player_death(char player)` | od:0x513d40, DC 0x8e2bc, event_record.cpp:1294 | Records a "player eliminated" event for the replay of other players' moves | The record type exists, nothing records it; high. |
+| `army::GetBestDirection(cur, dest, mask)` | od:0x5e2c50 (1,951 B), DC 0x10cd50, path.cpp:193 | Picks the best of the six hex directions towards a target, avoiding blocked ones | An older combat stepping helper; the path search replaced it. Unused; high. |
+| `CNetPlayerHandler::SetComputer(pos)` | od:0x66a7e0, DC 0x1308d8 | Unassigns the human from a seat in the multiplayer setup, handing it to the computer | Unused; high. |
+| `CDPlayLobby::SendLobbyMsg`, `SendStandardLobbyMsg`, `ReceiveLobbyMsg` | od:0x50d3e0, 0x50d450, 0x50d4c0 | DirectPlay lobby messaging | Lobby launch is only received (see 2.2); unused; high. |
+| `CChatManager::HasChat`, `GetQueueSize`, `playerData::GetNetInfo` | od:0x6379e0, 0x63cf00, 0x53bc40 | Network chat and queue queries | Unused; high. |
+| `type_AI_combat_data::inflict_catagory_damage`, `AI_value_of_combat(hero, TCreatureType, size, cell)` | od:0x453ce0, 0x455700 | AI battle-prediction helpers (one speed category; a one-stack overload) | Superseded by `inflict_melee_damage` and the five-argument form; high. |
+| `combatManager::DrawCreatureAlpha` | od:0x5074a0, DC 0x85b50, drawing.cpp:1308 | Draws a combat creature translucent | No combat state uses it; medium on whether a feature was planned. |
+
+### 1.2 Debug leftovers
+
+| Function | Where | What it does |
+| --- | --- | --- |
+| `heroWindowManager::ScreenShot()` | od:0x730ba0, DC 0x19b490, winmgr.cpp:541 | Formats `SHOT%04d.PCX`, bumps a counter and flushes input, but writes no file (the exporter is gone in both builds). |
+| (no name) | od:0x427c90 (advmgr) | Walks the whole map and logs "Hero found at [%d,%d,%d]" for every hero object (type 34) through the log object. |
+| (no name) | od:0x5ee560 (philai) | Prints AI timing lines "%7i msec, %5i hits: %s"; a profiler for the computer player. |
+| `heroWindowManager::Flash`, (probably) `FadeBlit` | od:0x731330, od:0x731670 (1,463 B); DC 0x19bc54, 0x19be28 | Screen flash (alternates two images six times) and a cross-fade blit. |
+| `TPalette16::Colorize`, `AdjustHue`, `AdjustValue`; `TPalette24::Cycle`, `Colorize`, `Gray`; `Bitmap16Bit::Gray` | od:0x5e0000..0x5e1750, 0x491d90 | Palette and bitmap tinting effects. |
+| `LODFile::create`, `deleteItem`, `squishme`, `sort`, `getErrorString` | od:0x59e370..0x59f900 | Writing and compacting `.lod` archives: the archive tool's code, linked into the game. |
+| `game::SetupTowns()`, `UpdateDfltMenu(HMENU)`, an empty `game` member | od:0x552970, 0x59a800, 0x5c56a0 | Empty bodies. |
+
+### 1.3 Plumbing
+
+The rest are small helpers whose callers inline the same operation or that
+belong to the editors:
+
+- **Lookups:** `game::GetHeroId`, `GetGarrisonId`, `HeroIDToHeroPos`,
+  `TownIDToTownPos`, `Scan`, `RandomScan`, `TPickANumber::MarkOut`,
+  `GenerateStandardFileName` (8.3 file names).
+- **Combat geometry:** `army::RightX`, `LeftX`, `OtherArmyAdjacent`,
+  `searchArray::valid_move_adjacent`, and two unnamed `army`/`armyGroup`
+  helpers (troops x a traits field; 2 minus the alignment count).
+- **UI and drawing:** the help-id converters of the Hill Fort and Puzzle
+  windows, `heroWindow::MoveWindow`, `EnableAllWidgets`,
+  `RemoveAndDeleteWidget`, `type_skeleton_window::unselect`,
+  `swapManager::GetOurHero`, `town::is_disabled`,
+  `inputManager::SetKeyCodeType`, `CSprite`'s scaled and alpha draw
+  wrappers, sprite-name tables (`GetSequenceID`, `GetSequenceName`), default
+  constructors of widgets, bitmaps and palettes.
+- **Files:** the `CFindFile` class, `File::Rename`, `SetAttribute`,
+  `GetAttribute`, `GetLastError`, `ResourceManager::Report`, the
+  `TObjectType` stream operators (editor data).
+- **An older hero loader** (od:0x56adf0, 1,354 B, just before
+  `hero::load`): reads every hero field, then the army; a superseded
+  save-format reader.
+- **Audio:** an MP3 stream thread with a volume ramp (od:0x6937e0).
+- **Random map generator:** about 20 small `rmg` helpers (counts of
+  passable cells, entrances and zone connections, a remove-object variant at
+  od:0x622650). The generator is a map-editor feature the game links in.
+- `InitializeCampaignMovieTraitsTable`: the campaign editor uses it; the
+  game copy is never called.
+
+## 4. SoD 3.1 and Complete
+
+The SoD 3.1 `/Od` build pairs with 11,508 of our functions, 9,019 of them
+byte-equal at `/Od`. Most differences between it and Complete are code
+shape (declaration order, accessors, temporaries), not rules. The ones that
+matter to gameplay, and some that only look as if they do:
+
+### 4.1 Priced and guarded map artifacts (RoE 1.0/1.1, removed by 1.4)
+
+`RandomizeArtifact` runs once per plain (non-customized) artifact object
+when a map starts (`game::RandomizeEvents`, 0x4c0cc0). It sets the price
+field (`ArtifactPrices`, mapcell.h:207) that `advManager::DoEventArtifact`
+(0x49f7e0, events.cpp:560) switches on.
+
+**RoE 1.0 and 1.1** (US 1.0 at file offset 0xa4f47, US 1.1 at 0xb64d7,
+and the German, Italian, Russian (Buka), Japanese 1.1a, Traditional Chinese
+and 1999 demo builds) and the **Dreamcast port** (DC 0x0ab9d4, game.cpp:4524)
+roll `Random(0, 99)` and use it:
+
+| Roll | Price | What the hero meets (advevent.txt) |
+| --- | --- | --- |
+| 0-47 | free | the artifact |
+| 48-53 | `const_artifact_requires_wisdom` | a hermit who gives it only to a hero with Wisdom |
+| 54-59 | `const_artifact_requires_leadership` | a retired soldier who gives it only to a hero with Leadership |
+| 60-79 | 2000, 2500 or 3000 gold, by artifact class (treasure, minor, other), plus `Random(0, 5)` as the resource | a leprechaun selling it (`PayForArtifact`: 2000 gold; 2500 gold + 3 of the resource; 3000 gold + 5) |
+| 80-99 | `const_artifact_defended` | a guard: a random creature whose AI value is at most the artifact's cost, numbering (cost + value/2) / value; if no creature qualifies, free |
+
+The RoE builds scan 118 creatures (0x76) for a guard; SoD's body scans 145
+(0x91) when a game flag (`game+0x1f698`, presumably the expansion map
+format) is set.
+
+**RoE 1.4, Armageddon's Blade 2.1 and SoD 3.2** (offsets 0xbe50a, 0xbedca,
+0xc0a8a) call `Random(0, 99)` and then only clear the price bits:
+`mov eax,[esi]; and al,0xf0; mov [esi],eax`. Every artifact is free. The
+1.4 readme, which lists the changes of 1.1 to 1.4, does not mention it.
+
+**SoD 3.1's source still has the whole routine** (od:0x546f30, 682
+bytes), with one line added after the roll:
+
+```
+00546f59  call   Random            ; Random(0, 99)
+00546f61  mov    word ptr [ebp-4], ax
+00546f65  mov    word ptr [ebp-4], 0   ; the roll is overwritten with 0
+00546f6b  movsx  ecx, word ptr [ebp-4]
+00546f6f  cmp    ecx, 0x30          ; 0 < 48: always free
+```
+
+With optimization VC6 folds that constant and drops every other arm, which
+is the three-line body Complete's bytes show (game.cpp:3977:
+`Random(0, 99); price = const_free_artifact;`). So this is not a
+SoD-to-Complete change: the developers switched the feature off with one
+line between RoE 1.1 and 1.4, and the dead code stayed in the source.
+[retail-versions](../reference/retail-versions.md) describes the SoD body as
+"a full guard-and-price routine in SoD and three lines in Complete"; the
+`/Od` bytes show it was already disabled in SoD.
+
+Dead in Complete as a result (high confidence; no other code writes
+`artifact_info.price`):
+
+- the `requires_wisdom`, `requires_leadership` and three `costs_*` arms of
+  `DoEventArtifact`, with `DoArtifactSkillRequirement` and
+  `PayForArtifact`;
+- `FightForArtifact` (0x49ea40, events.cpp:333) for non-customized
+  artifacts and its "guarded artifact" prompt;
+- the computer player's valuation of priced and guarded artifacts
+  (philai.cpp:905-920);
+- advevent.txt rows 3-7, 9 and 10 (the hermit, soldier, leprechaun and
+  guard texts).
+
+The one way in would be an old saved game: `upgradeCellExtraInfo`
+(mapcell.cpp:1041) keeps the guard fields of saves before version 25.
+Whether Complete still loads such saves was not checked.
+
+### 4.2 Witch huts: same rule, different code
+
+`config/od_exceptions.tsv` says Complete "filters the witch hut skills
+through the map mask" and SoD 3.1 (od:0x547970) "draws from every skill".
+Its bytes say otherwise:
+
+- the SoD body starts from the hut's own skill mask (all skills if it is
+  empty);
+- it drops the skills the map disables (`game+0x4e658`, `m_ssDisabled`);
+- it rolls `Random(1, count)` and takes that set bit, or no skill if none is
+  left.
+
+That is the rule Complete's `randomize_witch_hut` (game.cpp:4186) has. The
+difference is code shape: one counter for both loops, the count overwritten
+by the roll. Complete's copy is inlined in `RandomizeEvents`, which is not
+yet byte-exact (93.44%), so the comparison rests on our reconstruction.
+Same behaviour; medium-high confidence.
+
+### 4.3 Crossover heroes: same rule, reworked code
+
+`SCampaign::findLatestCrossoverScenario` (customcampaign.cpp:2927) and its
+caller `t_crossover_options::getText` are written differently in SoD 3.1
+(od:0x4f5820, od:0x4eefd0): a const member indexing at every use, an
+accessor for the score, the scenario variable reused. Both pick the
+completed scenario with the highest completion order for the slot. No
+gameplay difference found; high on the selection rule.
+
+### 4.4 Command-line switches
+
+SoD 3.1's `InterpretCommandLine` (od:0x58f330) has `/P<digit>` (debug
+level) and `/K` (host network games without DirectPlay keep-alive) beside
+`/I`, `/N` and `/S`. Complete keeps `/I`, `/N` (the `NWCGRAIL` cheat menu)
+and `/S`. What `/P` controlled is in section 2.1.
+
+### 4.5 Other differences
+
+- **Chinese text:** six `font` functions step over double-byte characters
+  (a byte above 0xa0 takes the next byte with it); the localizer's change,
+  not Complete's.
+- **Debug reports in SoD 3.1:** `widget::widget` reports an off-screen
+  rectangle in a message box; `resource::dispose` has an `ostringstream`
+  diagnostic; `DDBlit` and `DDRestoreSurfaces` call `OutputDebugStringA`.
+  Debug-CRT builds only.
+- **Dreamcast-only:** `del_Spr_from_Cache` and its 32 call sites exist only
+  on the Dreamcast; no Windows build has them.
+- **Not surveyed:** a systematic semantic comparison of every paired body.
+  The `/Od` similarity score is low for many retail-exact functions, but the
+  cases checked (for example `AI_VisitSirens`, 31.9%) turned out to be
+  code shape with identical behaviour. A low score is not evidence of a
+  rule change.
