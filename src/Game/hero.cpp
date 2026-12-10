@@ -1299,10 +1299,11 @@ MAC_ADDRESS(0x0f4c84, 0x6c)
 DC_LOC(1338, 20)
 long hero::get_number_in_backpack(bool countWarMachines) const
 {
+    int slot;
     long count = 0;
     if (countWarMachines)
         return backpack_count;
-    for (int slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
+    for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
         int artifactId = backpack[slot].type;
         if (artifactId != -1 && artifactId != eArtifactCatapult && artifactId != eArtifactBallista &&
             artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
@@ -1609,10 +1610,11 @@ MAC_ADDRESS(0x0f56b8, 0x240)  // source-shape + retail body
 DC_LOC(1632, 74)
 void hero::UpdateArmies()
 {
+    int slot;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (heroArmy.armies[slot] == eCreatureNone) {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = slot + 0x36;
@@ -2872,7 +2874,7 @@ void hero::disassembleCombinationArtifact(long slot)
     const std::bitset<kNumArtifacts>& components =
         g_combinationArtifacts[combination].m_components;
     for (int artifactId = 0; artifactId < kNumArtifacts; artifactId++) {
-        if (components.test(artifactId)) {
+        if (components[artifactId]) {
             // Complete enumerates all 144 component bits, beyond DC's 128 artifact ids; each set bit becomes a typed artifact record.
             type_artifact artifact(static_cast<TArtifact>(artifactId) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             equip_artifact(artifact, -1);
@@ -3031,8 +3033,9 @@ std::string hero::get_morale_description() const
     if (playerOwner >= 0) {
         // Direct row: DC get_morale_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
+        town* ownedTown;
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->GetTown(player.towns[i]);
+            ownedTown = gpGame->GetTown(player.towns[i]);
             // Dreamcast hero.cpp:2989 names town::HasBuilding here.
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == TOWN_CASTLE) {
@@ -4686,8 +4689,9 @@ MAC_ADDRESS(0x102f5c, 0x4c)
 DC_LOC(4653, 11)
 int hero::CreatureTypeCount(int creatureType)
 {
+    int slot;
     int count = 0;
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         if (heroArmy.armies[slot] == creatureType && heroArmy.numTroops[slot] > 0)
             count++;
     }
@@ -6222,8 +6226,9 @@ MAC_ADDRESS(0x106948, 0x88)
 DC_LOC(6296, 7)
 short hero::get_primary_skill_total() const
 {
+    short skill;
     short total = 0;
-    for (short skill = 0; skill < kNumPrimarySkills; ++skill) {
+    for (skill = 0; skill < kNumPrimarySkills; ++skill) {
         total += GetPrimarySkill(skill);
     }
     return total;
