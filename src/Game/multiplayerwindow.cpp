@@ -1408,8 +1408,8 @@ bool TMultiPlayerWindow::OnJoin()
     gbWaitForRemoteReceive = 1;
     strcpy(gConfig.cNetName, playerName->GetText());
 
-    char userName[256];
     char sessName[256];
+    char userName[256];
     int numPlayers;
     CHeroSessions::eSessionStatus status;
     if (!pSessions->GetSessionInfo(static_cast<unsigned long>(currentGame),

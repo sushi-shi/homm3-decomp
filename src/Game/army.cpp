@@ -3564,8 +3564,8 @@ void army::AttackWall(int iTargetGridIndex)
     TWallTargetId wall;
     // GetTargetWallIndex returns int in Complete and an enum in Dreamcast.
     wall = TWallTargetId(combatManager::GetTargetWallIndex(iTargetGridIndex));
-    hero* controller = get_controller();
     long level;
+    hero* controller = get_controller();
     switch (armyType) {
     case eCreatureCatapult:
         level = controller->get_secondary_skill(eSecSkillSiegeBallistics);
