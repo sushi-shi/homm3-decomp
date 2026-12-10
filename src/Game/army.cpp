@@ -3361,6 +3361,7 @@ void army::GoBerserk()
     if (can_shoot(NULL)) {
         gpCombatManager->giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
         gpCombatManager->giNextActionGridIndex = target->gridIndex;
+        DEBUG_TRACE(("Berserk %s shooting at %s", GetName(), target->GetName()));
         if (target->get_owning_side() == get_owning_side())
             gpCombatManager->PlayDoh[get_owning_side()] = 1;
         return;
