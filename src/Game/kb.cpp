@@ -1037,6 +1037,18 @@ void ShowCredits()
 // keeps the two `goto runGame` tails apart where VC6 merges ours.
 // 2026-12-07 state oracle: real C2 at root cost 2408 gives 96.10, 2432
 // 94.07, 2457 92.40; 2821..2965 all 89.18 (this body 2941).
+// 2026-12-10 (/Od SoD 3.1 build, 0x58c710): the campaign paths read
+// SCampaign through getCurrentMap/getCurrentCampaign/getBriefingChoice/
+// getMapScore, the restart arm asks the header for the start option's
+// player in one call, the map-score test declares both indices (the
+// campaign's unused) and the quick-combat message is a call temporary:
+// 89.18 -> 91.36%, with one more DrawProgressCount call kept as in
+// retail; three expansions remain. Flat there: the bink ratios
+// through one numerator and a limit local, unused declared at its loop,
+// alignment ahead of the copy counter, legal_alignments first, both
+// loops' bool exit flags, the tutorial NewMap failure arm first. Not
+// retail: the /Od case order (restart before high score and credits)
+// 84.25; `gbInCampaign = gbGameOver = 0` flat and not kept.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1044,7 +1056,6 @@ DC_LOC(962, 876)
 int oldmain()
 {
     int command = -1;
-    int unused;
 
     if (gpExec->InitSystem())
         ShutDown("Initialization failed!");
@@ -1091,21 +1102,23 @@ int oldmain()
         gConfig.PreferBink = 0;
         VideoPlay(27, 0, 0, 800, 600);
 
-        // Numerator first, as retail orders it; see the oldmain note.
-        float decompTime = static_cast<float>(BinkSummary.TotalDecompTime * 100);
+        // The /Od SoD 3.1 build keeps one numerator local for the three
+        // ratios and the frame-time limit in another.
+        float numerator;
+        float limit;
+        numerator = static_cast<float>(BinkSummary.TotalDecompTime * 100);
         giTestDecomp = static_cast<int>(
-            decompTime / static_cast<float>(BinkSummary.TotalTime));
+            numerator / static_cast<float>(BinkSummary.TotalTime));
+        numerator = static_cast<float>(BinkSummary.TotalBlitTime * 100);
         giTestBlit = static_cast<int>(
-            static_cast<float>(BinkSummary.TotalBlitTime * 100)
-            / static_cast<float>(BinkSummary.TotalTime));
+            numerator / static_cast<float>(BinkSummary.TotalTime));
+        numerator = static_cast<float>(BinkSummary.TotalReadTime * 100);
         giTestRead = static_cast<int>(
-            static_cast<float>(BinkSummary.TotalReadTime * 100)
-            / static_cast<float>(BinkSummary.TotalTime));
+            numerator / static_cast<float>(BinkSummary.TotalTime));
+        limit = static_cast<float>(
+            1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate) + 500);
 
-        if (static_cast<float>(BinkSummary.TotalTime)
-                <= static_cast<float>(
-                    1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate)
-                    + 500)
+        if (static_cast<float>(BinkSummary.TotalTime) <= limit
             && giTestDecomp < 40
             && giTestBlit < 25
             && giTestRead < 10)
@@ -1141,7 +1154,7 @@ int oldmain()
 
     gpMouseManager->ShowPointer(false);
 
-    unused = 0;
+    int unused = 0;
     while (!unused) {
         if (!mainBack) {
             mainBack = ResourceManager::GetBitmap16(
@@ -1250,16 +1263,18 @@ int oldmain()
             ShowProgressBar();
             IncProgressBar(true);
 
+            // The /Od SoD 3.1 build declares alignment ahead of the copy
+            // loop's counter.
             playerData playerSave[kNumPlayers];
+            TTownType alignment[kNumPlayers];
             for (int i = 0; i < kNumPlayers; ++i)
                 playerSave[i] = gpGame->player[i];
 
-            TTownType alignment[kNumPlayers];
             memcpy(alignment, gpGame->sSetup.alignment, sizeof(alignment));
 
             if (gbInCampaign)
                 gpGame->ResetGame(gpGame->sSetup.difficulty,
-                                  gpGame->sCampaign.iCurMap,
+                                  gpGame->sCampaign.getCurrentMap(),
                                   &gpGame->sMapHeader);
             else
                 gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
@@ -1275,15 +1290,16 @@ int oldmain()
                     gpGame->sCampaign.getCampaignFileName().c_str();
                 TCampaignBrief::CampaignHeaderStruct campaignBrief(
                     campaignFilename);
-                int briefingChoice = gpGame->sCampaign.briefing_choice;
-                int currentMap = gpGame->sCampaign.iCurMap;
+                int briefingChoice = gpGame->sCampaign.getBriefingChoice();
+                int currentMap = gpGame->sCampaign.getCurrentMap();
                 campaignBrief.load();
                 gpGame->sCampaign.applyBriefingChoice(briefingChoice);
                 // Mac +0x980 retains the scenario vector's storage call, as
                 // CampaignBriefHandler's getScenario does at Mac 0x67fa4;
-                // with the header accessors 89.05 -> 89.13%.
-                int playerPos = campaignBrief.getScenario(currentMap)
-                                    ->getStartOptionPlayer(briefingChoice);
+                // the /Od SoD 3.1 build asks the header in one call
+                // (0x4a2b90), as CampaignBriefHandler does.
+                int playerPos =
+                    campaignBrief.getStartOptionPlayer(currentMap, briefingChoice);
                 gpGame->player[playerPos].isHuman = true;
                 gpGame->player[playerPos].isLocal = true;
                 giThisGamePos = playerPos;
@@ -1292,9 +1308,9 @@ int oldmain()
                 campaignBrief.startScenario(currentMap, briefingChoice);
             } else {
                 for (int j = 0; j < kNumPlayers; ++j) {
-                    if ((1 << alignment[j])
-                        & gpGame->sMapHeader.PlayerSlotAttributes[j]
-                              .legal_alignments) {
+                    if (gpGame->sMapHeader.PlayerSlotAttributes[j]
+                            .legal_alignments
+                        & (1 << alignment[j])) {
                         gpGame->sSetup.alignment[j] = alignment[j];
                         playerHeroFaces[j] =
                             THeroID(gpGame->sSetup.startingHero[j]);
@@ -1337,54 +1353,58 @@ int oldmain()
             gbGameInitialized = 1;
             gpSoundManager->StopAllSamples(1);
 
-            if (gbInCampaign
-                && gpGame->sCampaign.m_mapScores[gpGame->sCampaign.iCurMap]
-                       .m_completed) {
-                progressCount = 20;
-                ShowProgressBar();
-                giEndSequence = g_gameResultCampaignMapScored;
-                UnloadProgressBar();
-                // DC 1587 jumps straight to the game-over cleanup (1668),
-                // past the gbGameOver test; retail +0x19ae does the same.
-                goto gameOver;
-            } else {
-
-                if (gpExec->AddManager(gpAdvManager, -1))
-                    ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
-                UnloadProgressBar();
-
-                if (gbRemoteOn) {
-                    WaitForReadyToPlayMsg();
-                    gpGame->GetLocalPlayer()->quickCombat = gConfig.QuickCombat;
-                    CCombatTypeMsg combatTypeMsg(gConfig.QuickCombat);
-                    TransmitRemoteData(&combatTypeMsg, 0x7f, false, true);
+            if (gbInCampaign) {
+                // The /Od SoD 3.1 build reads both indices through their
+                // accessors here and never uses the campaign's.
+                int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
+                int currentMap = gpGame->sCampaign.getCurrentMap();
+                if (gpGame->sCampaign.getMapScore(currentMap).m_completed) {
+                    progressCount = 20;
+                    ShowProgressBar();
+                    giEndSequence = g_gameResultCampaignMapScored;
+                    UnloadProgressBar();
+                    // DC 1587 jumps straight to the game-over cleanup
+                    // (1668), past the gbGameOver test; retail +0x19ae
+                    // does the same.
+                    goto gameOver;
                 }
-
-                if (command == TMainMenu::NEW_GAME_ID
-                    || command == TMainMenu::RESTART_ID
-                    || g_runStartEventsOnEntry) {
-                    g_runStartEventsOnEntry = 0;
-                    launch_sample(
-                        DATA_COMPGEN(0x00660c80, oldMainNewDaySample,
-                                     "newday.wav"),
-                        30000, 3);
-                    gpGame->CheckForTimeEvent();
-                    gpGame->CheckForTownEvent();
-                }
-
-                g_turnDuration.Start();
-                gpExec->MainLoop();
-                gpSoundManager->m_playSounds = 1;
-                gbGoSolo = false;
-                gpSoundManager->StopAllSamples(1);
-                gpExec->RemoveManager(gpAdvManager);
-                gpWindowManager->FadeScreen(1, 4, false);
-
-                if (gGameCommand != TMainMenu::RESTART_ID)
-                    RemoteCleanup();
-                if (g_lobbyLaunched)
-                    unused = 1;
             }
+
+            if (gpExec->AddManager(gpAdvManager, -1))
+                ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
+            UnloadProgressBar();
+
+            if (gbRemoteOn) {
+                WaitForReadyToPlayMsg();
+                gpGame->GetLocalPlayer()->quickCombat = gConfig.QuickCombat;
+                TransmitRemoteData(&CCombatTypeMsg(gConfig.QuickCombat),
+                                   0x7f, false, true);
+            }
+
+            if (command == TMainMenu::NEW_GAME_ID
+                || command == TMainMenu::RESTART_ID
+                || g_runStartEventsOnEntry) {
+                g_runStartEventsOnEntry = 0;
+                launch_sample(
+                    DATA_COMPGEN(0x00660c80, oldMainNewDaySample,
+                                 "newday.wav"),
+                    30000, 3);
+                gpGame->CheckForTimeEvent();
+                gpGame->CheckForTownEvent();
+            }
+
+            g_turnDuration.Start();
+            gpExec->MainLoop();
+            gpSoundManager->m_playSounds = 1;
+            gbGoSolo = false;
+            gpSoundManager->StopAllSamples(1);
+            gpExec->RemoveManager(gpAdvManager);
+            gpWindowManager->FadeScreen(1, 4, false);
+
+            if (gGameCommand != TMainMenu::RESTART_ID)
+                RemoteCleanup();
+            if (g_lobbyLaunched)
+                unused = 1;
         }
 
         if (gbGameOver) {
@@ -1409,11 +1429,11 @@ int oldmain()
                     gpGame->sCampaign.completeCurrentMap(&campaignBrief);
                     SaveGame(true);
                     campaign.playScenarioEpilogue(&campaignBrief);
-                    if ((campaign.iCurrentCampaign == CAMPAIGN_GOOD3
+                    if ((campaign.getCurrentCampaign() == CAMPAIGN_GOOD3
                          && campaign.CampaignComplete())
-                        || (campaign.iCurrentCampaign == CAMPAIGN_FINAL
+                        || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL
                             && campaign.CampaignComplete())) {
-                        if (campaign.iCurrentCampaign == CAMPAIGN_GOOD3)
+                        if (campaign.getCurrentCampaign() == CAMPAIGN_GOOD3)
                             playFramedVideo(
                                 32,
                                 DATA_COMPGEN(0x0067f6d8,
@@ -1431,10 +1451,12 @@ int oldmain()
                 }
 
                 int nextCampaign;
-                if (campaign.iCurrentCampaign < CAMPAIGN_AB)
+                if (campaign.getCurrentCampaign() < CAMPAIGN_AB)
                     nextCampaign = 0;
+                else if (campaign.getCurrentCampaign() < CAMPAIGN_CRAG)
+                    nextCampaign = 1;
                 else
-                    nextCampaign = (campaign.iCurrentCampaign >= CAMPAIGN_CRAG) + 1;
+                    nextCampaign = 2;
 
                 if (campaign.CampaignComplete()
                     && giEndSequence
@@ -1444,7 +1466,7 @@ int oldmain()
                         gbShowHighScore = 0;
                         gpHighScoreManager->ViewHiScore();
                     }
-                    if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
+                    if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
                         if (DoCampaignWindow(false, nextCampaign)) {
                             gbGameOver = 0;
                             g_runStartEventsOnEntry = 1;
@@ -1457,7 +1479,7 @@ int oldmain()
                     // (custom campaigns included) goes straight on.
                     if (giEndSequence == g_gameResultCampaignMapScored
                         && campaign.CampaignComplete()) {
-                        if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
+                        if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
                             DoCampaignWindow(false, nextCampaign);
                         }
                     } else {
@@ -1521,7 +1543,7 @@ static int DoNewGame()
                          g_gameSelectBack->GetHeight(),
                          gpWindowManager->screenBitmap, 0, 0, false);
 
-    int exitNewGame = 0;
+    bool exitNewGame = false;
     while (!exitNewGame) {
         {
             TGameTypeWindow game_type_window(false);
@@ -1539,12 +1561,12 @@ static int DoNewGame()
             // ordinary depth is byte-flat (2026-09-07); cb 157 exceeds the
             // measured budget 143. Keep the ordinary helper call.
             if (DoSinglePlayerWindow())
-                exitNewGame = 1;
+                exitNewGame = true;
             break;
 
         case TGameTypeWindow::CAMPAIGN_ID:
             if (DoCampaignWindow())
-                exitNewGame = 1;
+                exitNewGame = true;
             else
                 gbInCampaign = false;
             break;
@@ -1559,7 +1581,7 @@ static int DoNewGame()
             // the five candidate pins in this body).
             if (DoMultiPlayerWindow()
                 && DoSinglePlayerWindow())
-                exitNewGame = 1;
+                exitNewGame = true;
             break;
 
         case TGameTypeWindow::TUTORIAL_ID: {
@@ -1592,22 +1614,22 @@ static int DoNewGame()
             giThisGamePos = 0;
             gpGame->SetupFirstPlayer();
 
-            if (gpGame->NewMap(gpGame->sSetup.m_path,
-                               gpGame->sSetup.cFilename, NULL, -1)) {
-                IncProgressBar(true);
-                IncProgressBar(true);
-                exitNewGame = 1;
-            } else {
+            if (!gpGame->NewMap(gpGame->sSetup.m_path,
+                                gpGame->sSetup.cFilename, NULL, -1)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING], 1, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
+            } else {
+                IncProgressBar(true);
+                IncProgressBar(true);
+                exitNewGame = true;
             }
             break;
         }
 
         case TGameTypeWindow::QUIT_ID:
             VideoRestart();
-            exitNewGame = 1;
+            exitNewGame = true;
             break;
         }
 
@@ -1819,7 +1841,7 @@ static int DoLoadGame()
                          g_gameSelectBack->GetHeight(),
                          gpWindowManager->screenBitmap, 0, 0, false);
 
-    int exitLoadGame = 0;
+    bool exitLoadGame = false;
     while (!exitLoadGame) {
         {
             TGameTypeWindow game_type_window(true);
@@ -1834,34 +1856,34 @@ static int DoLoadGame()
             // DC2096 and retail oldmain+0xc68 retain PickLoadGame.
             // The recovered helper/control flow needs no compiler pin.
             if (PickLoadGame())
-                exitLoadGame = 1;
+                exitLoadGame = true;
             break;
 
         case TGameTypeWindow::CAMPAIGN_ID:
             // Same proven PickLoadGame boundary, retail oldmain+0xc54.
             if (PickLoadGame()) {
                 gbInCampaign = true;
-                exitLoadGame = 1;
+                exitLoadGame = true;
             }
             break;
 
         case TGameTypeWindow::MULTIPLAYER_ID:
             // DC2110/2112 and retail oldmain+0xc5f/+0xc68 retain both calls.
             if (DoMultiPlayerWindow() && PickLoadGame())
-                exitLoadGame = 1;
+                exitLoadGame = true;
             break;
 
         case TGameTypeWindow::TUTORIAL_ID:
             gpGame->is_tutorial = true;
             // DC2122 and retail's tutorial-load arm retain PickLoadGame.
             if (PickLoadGame())
-                exitLoadGame = 1;
+                exitLoadGame = true;
             break;
 
         case TGameTypeWindow::QUIT_ID:
         case DIALOG_RETURN_CANCEL:
             VideoRestart();
-            exitLoadGame = 1;
+            exitLoadGame = true;
             break;
         }
 
