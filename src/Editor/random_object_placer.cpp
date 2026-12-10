@@ -30,6 +30,28 @@ int t_random_object_map::getHeight() const
     return m_height;
 }
 
+// The placer's own copy of the debugger trace (debugTrace's body), which
+// nothing here calls: the unoptimized SoD 3.1 game keeps it ahead of the
+// placer's constructor (0x62de40). Debug build only, as rmg.cpp's (no
+// retail image, game or editor, keeps a trace of it). Name ours.
+#ifdef _DEBUG
+#include <stdarg.h>
+#include <stdio.h>
+#include <windows.h>
+namespace {
+void placerTrace(const char* format, ...)
+{
+    va_list args;
+    char buffer[4096];
+    va_start(args, format);
+    vsprintf(buffer, format, args);
+    va_end(args);
+    OutputDebugString(buffer);
+    OutputDebugString("\n");
+}
+}  // namespace
+#endif
+
 namespace {
 
 int getPreferredTerrain(const TObjectType& objType);
