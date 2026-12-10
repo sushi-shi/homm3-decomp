@@ -2675,13 +2675,16 @@ MAC_ADDRESS(0x087e70, 0xa4)
 DC_LOC(3790, 20)
 void combatManager::ResetCycleTimers()
 {
+    int side;
+    int slot;
+    army* stack;
     unsigned long now = GameTime::Get();
     cmbtHeroLastFidgetTime[0] = now;
     cmbtHeroLastFidgetTime[1] = now;
 
-    for (int side = 0; side < NUM_SIDES; side++)
-        for (int slot = 0; slot < numArmies[side]; slot++) {
-            army* stack = &Armies[side][slot];
+    for (side = 0; side < NUM_SIDES; side++)
+        for (slot = 0; slot < numArmies[side]; slot++) {
+            stack = &Armies[side][slot];
             if (stack->sMonFrameInfo.iFidgetFrequency > 51)
                 stack->iLastFidgetTime =
                     now + 2 * Random(50, stack->sMonFrameInfo.iFidgetFrequency)
@@ -2809,9 +2812,9 @@ void combatManager::ViewCastleBallista(int bIsQuickInfo)
     if (fortificationLevel < eFortificationCitadel)
         return;
 
-    std::string msg;
     int iNumArchers;
     int iSkill;
+    std::string msg;
     combatTown->CalcNumLevelArchers(&iNumArchers, &iSkill);
     msg = get_tower_string(eWallSectionMainBuilding,
                            iNumArchers, iSkill);

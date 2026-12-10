@@ -96,9 +96,10 @@ VA(0x0056c960, 0x216)
 MAC_ADDRESS(0x163f0c, 0xe8)
 std::string joinTextList(const std::vector<std::string>& items)
 {
+    int i;
     std::string result;
 
-    for (int i = 0; i < items.size(); ++i) {
+    for (i = 0; i < items.size(); ++i) {
         if (i > 0) {
             if (i == items.size() - 1)
                 result += (*GameText)[GENERAL_TEXT_LIST_AND];
@@ -577,8 +578,9 @@ MAC_ADDRESS(0x1652cc, 0xc4)
 std::string type_skill_quest::skillRequirementText(
     const signed char (&skills)[4])
 {
+    int i;
     std::vector<std::string> requirements;
-    for (int i = 0; i < kNumPrimarySkills; ++i) {
+    for (i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0)
             requirements.push_back(format_string(
                 DATA_COMPGEN(0x00683220, skillRequirementFormat, "%s %i"),

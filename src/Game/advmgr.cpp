@@ -8974,8 +8974,8 @@ void ComputeAdvNetControl()
         return;
     }
 
-    int iLastHuman = -1;
     int i;
+    int iLastHuman = -1;
     if (gpGame->playerDead[giCurPlayer]) {
         i = (giCurPlayer + 1) % kNumPlayers;
         while (i != giCurPlayer) {
