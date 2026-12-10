@@ -3878,6 +3878,10 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // tomb and survivor arms (a separate survivor arm after the shipwreck,
 // `knows || full` in the tomb) measure 98.44 without the hut and 98.27
 // with it; Complete's shared appraisal stays.
+// 2026-12-10: no handle/heap/phase state reaches retail (`vc6 states --knob
+// handles,phase --offsets 64`, `--knob heap`). Request 136 is the shipyard
+// arm's owner load; moving the tomb/survivor block to the SoD survivor slot
+// before SHIPYARD (97.50) or after it (97.38) does not supply the request.
 DC_ADDRESS(0x113e24, 0x986)
 DC_LOC(3834, 286)
 long AI_value_of_event(const hero* current_hero, type_point point,

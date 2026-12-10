@@ -990,6 +990,8 @@ type_point advManager::get_mouse_map_point() const
 // 0x426980: one /Od slot per local, in declaration order): curr, newTown,
 // eventCell, msg, bSaveShowRoute; i, bNoMove, bFoughtBattle, bBreak in the
 // route walk (byte-neutral here).
+// 2026-12-10: no handle/heap/phase/linkage state reaches retail (`vc6
+// states --knob handles,phase --offsets 64`, `--knob heap`, `--knob linkage`).
 VA(0x00407b80, 0xBF0)
 DC_ADDRESS(0x007a8c, 0xbb8)
 MAC_ADDRESS(0x008258, 0xa44)  // anchor-global
