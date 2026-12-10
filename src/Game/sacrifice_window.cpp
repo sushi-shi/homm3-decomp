@@ -643,12 +643,16 @@ long type_sacrifice_window::create_creature_icons(
     iconWidget** selection_widgets, textWidget** text_widgets,
     unsigned char left_pane)
 {
+    long textX;
+    long text_y;
+    long row;
+    long column;
     long count = 0;
-    long textX = icon_x - 4;
-    long text_y = icon_y + 68;
+    textX = icon_x - 4;
+    text_y = icon_y + 68;
 
-    for (long row = 0; row < rows; ++row) {
-        for (long column = 0; column < columns; ++column) {
+    for (row = 0; row < rows; ++row) {
+        for (column = 0; column < columns; ++column) {
             text_widgets[count] = new textWidget(
                 textX, text_y, 66, 16, "",
                 "smalfont.fnt", font::PRIMARY, widget_id++,
@@ -2149,11 +2153,13 @@ void type_skeleton_window::create_creature_icons(
     iconWidget** icon_widgets, iconWidget** selection_widgets,
     textWidget** text_widgets)
 {
+    long textX;
+    long text_y;
     long row;
-    long count = 0;
     long column;
-    long textX = icon_x - 5;
-    long text_y = icon_y + 68;
+    long count = 0;
+    textX = icon_x - 5;
+    text_y = icon_y + 68;
 
     for (row = 0; row < rows; ++row) {
         for (column = 0; column < columns; ++column) {
