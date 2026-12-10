@@ -1224,6 +1224,8 @@ struct TRmgMapItem {
     // placeSeerHutForArtifact (game 94.22 -> 99.05 with that function's other
     // two facts). Other zone reads stay direct until measured.
     int getZone() const { return m_zoneState.m_zone; }
+    // The /Od SoD 3.1 game's getter (0x610f40). Role-derived name.
+    int getConnectionZone() const { return m_zoneState.m_connectionZone; }
 
     // The object-distance flood's cost word. The /Od SoD 3.1 game keeps
     // both out of line (0x611430, 0x611460, behind addObject, their first
@@ -1274,6 +1276,8 @@ struct TRmgMapItem {
     {
         return m_tileData.m_paintZoneTerrain;
     }
+    // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
+    void setPaintZoneTerrain(bool paint) { m_tileData.m_paintZoneTerrain = paint; }
 
     // Placement helpers 0x531170/0x5318b0/0x531cf0 all shift bit 22 and
     // test the truncated byte. Direct bitfield conditions fold to a dword
@@ -1750,7 +1754,8 @@ struct TRmgZone {
     // calls CodeWarrior keeps one inline level below an accessor; the
     // distance check in joinExtraZones (0x23f858, 0x23f870) reads the same
     // way, while initializeDistances' own subscripts expand. Role-derived.
-    short getZoneDistance(int column) const
+    // The /Od SoD 3.1 game's body (0x60dac0) sign-extends into an int result.
+    int getZoneDistance(int column) const
     {
         return m_zoneDistances[column];
     }
@@ -1792,6 +1797,14 @@ struct TRmgZone {
         return result;
     }
     void setLevelPosition(TRmgMapPosition position);
+    // The /Od SoD 3.1 game's coordinate setter (0x609d80, behind
+    // appendZonePositions, its first caller).
+    void setLevelPosition(int x, int y, int level)
+    {
+        m_levelPosition.m_x = x;
+        m_levelPosition.m_y = y;
+        m_levelPosition.m_z = level;
+    }
     // Mac WriteMapHeader copies the primary-town coordinate through a
     // separate value at 0x24ebbc and 0x24ec20 before assigning each player
     // entrance, with no call: a header-inline value query. Mine placement
