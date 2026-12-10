@@ -1032,6 +1032,7 @@ public:
     void offerCombinationArtifactAssembly(long slot);
     boat* find_summonable_boat() const;
     void PlaceInMap(int iPlayer, type_point point, bool reset_flags);
+    void loadUnversioned(TAbstractFile* infile);
     int load(TAbstractFile* infile, int saveVersion);
     int save(TAbstractFile* outfile);
 

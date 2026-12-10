@@ -770,6 +770,82 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
     SendMapChange(&change);
 }
 
+// Unreferenced in SoD 3.1 (/Od, between PlaceInMap and load) and linked
+// out of Complete: an older reader with no save-version gate. It reads the
+// members in declaration order (skipping m_order, m_lockedSlotCounts and
+// the biography), ignores type_obscuring_object::load's result and returns
+// nothing. No Dreamcast or Mac body; name ours.
+OD_ADDRESS(0x56adf0, 0x54a)
+void hero::loadUnversioned(TAbstractFile* infile)
+{
+    type_obscuring_object::load(infile);
+    mana = readValue<short>(infile);
+    id = static_cast<THeroID>(readValue<int>(infile));
+    playerOwner = readValue<char>(infile);
+    infile->read(name, sizeof(name));
+    hero_class = static_cast<THeroClass>(readValue<int>(infile));
+    portrait = readValue<unsigned char>(infile);
+    targetX = readValue<int>(infile);
+    targetY = readValue<int>(infile);
+    targetZ = readValue<short>(infile);
+    last_magic_school_level = readValue<short>(infile);
+    target_distance = readLittleEndianValue<short>(infile);
+    target_is_critical = readValue<char>(infile) != 0;
+    patrolX = readValue<unsigned char>(infile);
+    patrolY = readValue<unsigned char>(infile);
+    patrolRadius = readValue<char>(infile);
+    facing = readValue<unsigned char>(infile);
+    formation = readValue<unsigned char>(infile);
+    maxMobility = readValue<int>(infile);
+    currMobility = readValue<int>(infile);
+    experience = readValue<int>(infile);
+    Level = readValue<short>(infile);
+    TrainingGroundFlags = readLittleEndianValue<unsigned int>(infile);
+    DefenseTowerFlags = readLittleEndianValue<unsigned int>(infile);
+    GardenOfRevelationFlags = readLittleEndianValue<unsigned int>(infile);
+    MercCampFlags = readLittleEndianValue<unsigned int>(infile);
+    PowerSchoolFlags = readLittleEndianValue<unsigned int>(infile);
+    TreeOfKnowledgeFlags = readLittleEndianValue<unsigned int>(infile);
+    LibraryFlags = readLittleEndianValue<unsigned int>(infile);
+    ArenaFlags = readLittleEndianValue<unsigned int>(infile);
+    MagicSchoolFlags = readLittleEndianValue<unsigned int>(infile);
+    WarSchoolFlags = readLittleEndianValue<unsigned int>(infile);
+    UniversityFlags = readLittleEndianValue<unsigned int>(infile);
+    Shrine1Flags = readLittleEndianValue<unsigned int>(infile);
+    Shrine2Flags = readLittleEndianValue<unsigned int>(infile);
+    Shrine3Flags = readLittleEndianValue<unsigned int>(infile);
+    iLevelSeed = readValue<unsigned char>(infile);
+    lastWisdom = readValue<unsigned char>(infile);
+    heroArmy.load(infile);
+    infile->read(SSLevel, sizeof(SSLevel));
+    infile->read(SSOrder, sizeof(SSOrder));
+    numSSs = readValue<int>(infile);
+    flags = readLittleEndianValue<unsigned int>(infile);
+    turnExperienceToRVRatio = readValue<float>(infile);
+    dWalkSpellsCast = readValue<char>(infile);
+    disguiseLevel = static_cast<TSkillMastery>(readValue<int>(infile));
+    flightLevel = static_cast<TSkillMastery>(readValue<int>(infile));
+    waterWalkLevel = static_cast<TSkillMastery>(readValue<int>(infile));
+    identifyLevel = static_cast<TSkillMastery>(readValue<int>(infile));
+    moraleBonus = readValue<char>(infile);
+    luckBonus = readValue<char>(infile);
+    IsSleeping = readValue<char>(infile) != 0;
+    bounty = readValue<int>(infile);
+    TownSpecialGrantedMask = readPackedBits<48>(infile);
+    infile->read(equipped, sizeof(equipped));
+    infile->read(backpack, sizeof(backpack));
+    backpack_count = readValue<char>(infile);
+    infile->read(in_spellbook, sizeof(in_spellbook));
+    infile->read(available_spells, sizeof(available_spells));
+    infile->read(stats, sizeof(stats));
+    aggression = readValue<float>(infile);
+    value_of_power = readValue<int>(infile);
+    value_of_duration = readValue<int>(infile);
+    value_of_knowledge = readValue<int>(infile);
+    value_of_spring = readValue<int>(infile);
+    value_of_well = readValue<int>(infile);
+}
+
 // save's twin, field for field and in the same order. Three SAVE-VERSION
 // gates are the only asymmetry, and each is a real format migration:
 //   >= 25  the sex byte, the custom-name flag and the name itself;
