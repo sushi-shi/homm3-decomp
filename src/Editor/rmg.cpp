@@ -7569,6 +7569,10 @@ void type_random_map_generator::floodShipyardWater(type_object* shipyard)
 // entrance passed as the position itself. Exact in the game; the editor
 // residual above is unchanged. (The /Od build passes both guard inputs as
 // fields, the editor's form.)
+// 2026-12-10: under the /Od TRmgMapPosition(x, y, z) and placeGuard the
+// strength and value locals above (a budget fit; the /Od SoD 3.1 body,
+// 0x613900, passes both straight from their fields) drop the game copy to
+// 99.63; the direct call is exact in both images.
 VA(0x00541AD0, 0x5B0)
 MAC_ADDRESS(0x2446ac, 0x55c) // anchor-callee connectZones; thiscall, ret 8; retail-only
 bool type_random_map_generator::createShipyardConnection(
@@ -7638,11 +7642,8 @@ bool type_random_map_generator::createShipyardConnection(
     int guardValue;
     if (connection->m_unguarded)
         guardValue = 0;
-    else {
-        int strength = m_monsterStrength;
-        int value = connection->m_value;
-        guardValue = getRmgGuardValue(value, strength);
-    }
+    else
+        guardValue = getRmgGuardValue(connection->m_value, m_monsterStrength);
 
     if (connection->m_placeBorderObjects) {
         nearby.m_x = position.m_x - 1;
