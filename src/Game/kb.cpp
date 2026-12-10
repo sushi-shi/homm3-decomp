@@ -2994,14 +2994,15 @@ DC_LOC(3440, 121)
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
-    int localPos = gpGame->GetLocalPlayerGamePos();
     bool bShowedEndMessage = false;
+    int localPos = gpGame->GetLocalPlayerGamePos();
 
     switch (LossCondition.Type) {
     case eLCLoseTown:
         if (LossCondition.GameLost) {
             if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
+                bShowedEndMessage = true;
                 town* lostTown = gpGame->GetTown(
                     gpGame->GetTownId(LossCondition.TownX,
                                       LossCondition.TownY,
@@ -3014,7 +3015,6 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-                bShowedEndMessage = true;
             } else {
                 HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
@@ -3025,6 +3025,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
         if (LossCondition.GameLost) {
             if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
+                bShowedEndMessage = true;
                 if (localPos == LossCondition.playerLoser) {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT],
                             gpGame->GetHero(LossCondition.HeroID)->name);
@@ -3042,7 +3043,6 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-                bShowedEndMessage = true;
             } else {
                 HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
@@ -3056,9 +3056,9 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
             else
                 SendPlayerLost();
             bGameLost = 1;
+            bShowedEndMessage = true;
             NormalDialog((*GameText)[GENERAL_TEXT_TIME_LIMIT_DEFEAT], NORMAL_DIALOG_DEFAULT, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
-            bShowedEndMessage = true;
         }
         break;
     }
