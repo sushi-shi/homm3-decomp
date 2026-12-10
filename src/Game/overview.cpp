@@ -78,6 +78,12 @@ DATA(0x0069cc34) int iOverviewItems;
 // every loop (as the SoD /Od body has), and every oracle knob (handles,
 // phase, inline, rotate, color, priority). Open: whether static linkage
 // moves overview's .data order (check in the next link pass).
+// 2026-12-10 (`vc6 states --knob linkage`, HOMM3_VC6_KIND_TRACE): the state
+// is C2's operand substitution of the `new` results stored to overWin and
+// overviewBank (temporaries h149, h14b) by the global itself, which C2
+// refuses for an external (kind 7) and allows for a file static (kind 8);
+// either one substituted gives retail. The HD Android port's dynamic
+// symbols also name both as external globals.
 DATA(0x0069cc3c) static TOverviewWindow* overWin = NULL;
 DATA(0x0069cc40) textWidget** textWidgetDynamic = NULL;
 DATA(0x0069cc44) iconWidget** iconWidgetDynamic = NULL;

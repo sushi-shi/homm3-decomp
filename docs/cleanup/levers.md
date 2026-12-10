@@ -539,4 +539,8 @@ priority) reproduces retail with the external definition, an `extern`
 declaration in overview.h is flat, and so is the SoD /Od body's single
 shared loop counter. Open for the link pass: whether the static definition
 moves overview's .data order. Cleanup target: the source state that gives
-the external global the same effect on the mine walk.
+the external global the same effect on the mine walk. The `linkage` knob (lane
+MK) names that state: C2 substitutes the `new` result temporary stored to
+`overWin` (or to `overviewBank`) by the global only for a file static
+(state-oracle.md, "Linkage"); the HD Android port's dynamic symbols also
+name both as external globals.
