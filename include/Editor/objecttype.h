@@ -105,10 +105,8 @@ private:
     // Member spellings are Loki ObjectType.h's, proved by the restored text
     // writer in objecttype.cpp. Loki keeps every member private behind its
     // getters; the random-map generator reads them through those getters.
-    // The allowed-terrain mask stays public for now: the footprint scorer
-    // (0x536bc0) and one generator terrain scan still index it directly,
-    // through the non-const bitset subscript; Loki's const getTerrainMask
-    // would select the const one there.
+    // The allowed-terrain mask stays public: TGameObject::getTerrainMask
+    // (GameObject.h) reads the field directly.
     unsigned int _m_imageNum;
     std::bitset<OBJECT_MASK_CELLS> _m_passableMask;
     std::bitset<OBJECT_MASK_CELLS> _m_triggerMask;

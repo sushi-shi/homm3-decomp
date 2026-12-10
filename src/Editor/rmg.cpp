@@ -11335,24 +11335,23 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
 //    8  9 .. 14 15
 //   ..
 //   40 41 .. 46  P   (bit 47)
-// Both footprint passes restart the bit counter. Sharing its lifetime keeps
-// the game exact. Editor residual: the bit/x/y stack homes are permuted,
-// with the same calls and control flow (retail: bit in outfile's home, x in
-// prototype's, y in the frame slot). All six declaration orders of bit, x
-// and y are byte-flat in the editor.
+// Both footprint passes restart the bit counter. Written as the /Od SoD 3.1
+// game has it (0x620e40, byte-equal at /Od /ZI): the name's length(), the
+// locals in that frame order, the terrain scans reusing x through Loki's
+// getTerrainMask and the masks' const subscripts. Editor 99.65 -> 100; the
+// game stays exact.
 VA(0x0054AE30, 0x2C5)
 MAC_ADDRESS(0x24f980, 0x398) // MAC_ABSTRACTION_FROM(tokens1:faace9822d6e,22.7371): retail Mac 0x24fa14..0x24fa24 maps each cell as subfic 6-y, slwi 3, subf x, addi -1, the (height - y) * width - x - 1 form of Loki's TObjectType::_getBitPos now in objecttype.h; the candidate emits that sequence with permuted bit/x/y registers. Mac comparison scores 20.5128.
 VA_AT(h3maped, 0x004ad3eb, 0x255)
 void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
 {
-    unsigned char terrainMask[2];
-    int nameLength = prototype->getImageName().size();
+    int nameLength = prototype->getImageName().length();
     writeValue<int>(outfile, nameLength);
     outfile->write(prototype->getImageName().c_str(), nameLength);
-    int bit;
+    unsigned char mask[OBJECT_MASK_HEIGHT];
     int x;
     int y;
-    unsigned char mask[OBJECT_MASK_HEIGHT];
+    int bit;
     memset(mask, 0, sizeof(mask));
     bit = 0;
     for (y = OBJECT_MASK_HEIGHT; y--;)
@@ -11371,18 +11370,18 @@ void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
             ++bit;
         }
     outfile->write(mask, sizeof(mask));
+    unsigned char terrainMask[2];
     terrainMask[0] = 0;
     terrainMask[1] = 0;
-    int terrain;
-    for (terrain = 0; terrain < kNumTerrainTypes; ++terrain)
-        if (prototype->_m_terrainMask.test(terrain))
-            terrainMask[terrain / 8] |= 1 << (terrain % 8);
+    for (x = 0; x < kNumTerrainTypes; ++x)
+        if (prototype->getTerrainMask()[x])
+            terrainMask[x / 8] |= 1 << (x % 8);
     outfile->write(terrainMask, sizeof(terrainMask));
     terrainMask[0] = 0;
     terrainMask[1] = 0;
-    for (terrain = 0; terrain < kNumTerrainTypes; ++terrain)
-        if (prototype->getRecommendedTerrainMask().test(terrain))
-            terrainMask[terrain / 8] |= 1 << (terrain % 8);
+    for (x = 0; x < kNumTerrainTypes; ++x)
+        if (prototype->getRecommendedTerrainMask()[x])
+            terrainMask[x / 8] |= 1 << (x % 8);
     outfile->write(terrainMask, sizeof(terrainMask));
     writeValue<int>(outfile, prototype->getType());
     writeValue<int>(outfile, prototype->getExtra());
