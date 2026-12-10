@@ -750,27 +750,43 @@ void restoreStreamPosition()
 // (docs/vc6/external-order.md): a body compiled ahead of it opened a stream
 // and then started it without setting a loop count. Dreamcast's line table
 // leaves ninety source lines unrecorded between ProcessMP3Stop (1068..1071)
-// and ProcessStopAndPlayMP3 (1162), for which its build emits nothing. Only
-// the two calls and their order are evidenced; the rest follows the playing
-// half of ProcessStopAndPlayMP3, and the name follows the other two workers'.
+// and ProcessStopAndPlayMP3 (1162), for which its build emits nothing. The
+// unoptimized SoD 3.1 game keeps the body itself, unreferenced, between
+// restoreStreamPosition and ProcessStopAndPlayMP3 (/Od 0x6937e0), and it
+// agrees: while a stream is open it reopens the current one silent,
+// restores its position, starts it and ramps the volume up in ten steps,
+// with no loop count. The name follows the other two workers'.
+OD_ADDRESS(0x6937e0, 0x1b2)
 void __cdecl ProcessMP3Play(void* nothing)
 {
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
-    int volume = gpSoundManager->ConvertVolume(127, VOLUME_TYPE_MUSIC);
-    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
-    strcpy(currentStream, waitingStream);
-    char filename[100];
-    sprintf(filename, "mp3\\%s.mp3", waitingStream);
-    waitingStream[0] = 0;
-    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
-
-    if (volume && !bInShutDown) {
-        gpSoundManager->MP3Playing = 1;
+    if (MP3stream && !bInShutDown && currentStream[0]) {
         EnterCriticalSection(&gpSoundManager->section_sound_call);
+        char filename[100];
+        sprintf(filename, "mp3\\%s.mp3", currentStream);
         MP3stream = AIL_open_stream(gpSoundManager->ds, filename, 0);
-        if (MP3stream && !bInShutDown) {
-            AIL_set_stream_volume(MP3stream, volume);
+        if (MP3stream) {
+            AIL_set_stream_volume(MP3stream, 0);
+            gpSoundManager->MP3Playing = 1;
+            AIL_service_stream(MP3stream, 1);
+            restoreStreamPosition();
             AIL_start_stream(MP3stream);
+            float volume = static_cast<float>(
+                gpSoundManager->ConvertVolume(127, VOLUME_TYPE_MUSIC));
+            if (volume != 0.0f) {
+                float currentVolume = 0.0f;
+                for (int step = 1; step < 10; ++step) {
+                    if (bInShutDown)
+                        break;
+                    AIL_set_stream_volume(
+                        MP3stream,
+                        static_cast<int>(currentVolume += volume / 10.0f));
+                    AIL_serve();
+                    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+                    Sleep(100);
+                    EnterCriticalSection(&gpSoundManager->section_sound_call);
+                }
+            }
         }
         LeaveCriticalSection(&gpSoundManager->section_sound_call);
     }
