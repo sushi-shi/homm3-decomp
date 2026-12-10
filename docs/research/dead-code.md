@@ -470,3 +470,98 @@ and `/S`. What `/P` controlled is in section 2.1.
   cases checked (for example `AI_VisitSirens`, 31.9%) turned out to be
   code shape with identical behaviour. A low score is not evidence of a
   rule change.
+
+## 5. The `Retail bug:` list
+
+Our source marks behaviour it reproduces on purpose although it is wrong
+with a `Retail bug:` comment (`grep -rn "Retail bug" src include`: 81
+comments, about 70 distinct bugs, since some cover one bug at two sites).
+For each, the function and its callers were read to find where a player
+meets it. None is labelled as a known community bug, because none could be
+matched with certainty.
+
+### 5.1 Visible in the game
+
+| Bug | Function, VA | Where a player sees it | Confidence |
+| --- | --- | --- | --- |
+| Selling a backpack artifact pays the wrong price | `TSellArtifactWindow::ComputeTradeRatios`, 0x5ecdc0 (tradpost.cpp:2973) | Marketplace or Artifact Merchants, "sell artifacts", a hero with 6 or more backpack artifacts. Scroll the backpack, pick an artifact, pick a resource. The icon, the offer text and the removal use the scrolled slot; the price uses `get_backpack(slot)` without the scroll. You sell artifact A and are paid for whatever sits in that slot unscrolled, so a cheap artifact can fetch a relic's price | high |
+| The Grail rumour ignores north/south | `game::SetSpecialRumour`, 0x4cd170 (game.cpp:9810) | Tavern rumour "The Grail may be found in the %s regions". Every test reads `ultimateX`, so only "northwestern" (west third), "southeastern" (east third) and "central" can appear, whatever the Grail's Y | high |
+| "Defeat monster" victory text says "central" too often | `game::GetVictoryConditionText`, 0x5139e0 (newgame.cpp:270) | Scenario Information for a "defeat a specific monster" map. The north and south arms repeat X tests and are never reached, so a monster in the middle column is "central" even at the map's top or bottom edge | high |
+| The first canned rumour is never told, rumours repeat early | `game::SetCannedRumour`, 0x4ccf20 (game.cpp:9699) | Weekly tavern rumour from randtvrn.txt. The slot marked used is not the one shown (the text is taken by the 1-based roll). Row 0 ("The Black Dragon may be stronger than a Titan, but not even a Titan could defeat an Archangel without help.") never appears, and a roll of 256 reads one entry past the table | high |
+| The Speed label shows "Hit points remaining" help | `TViewArmyWindow::convertID2HelpID`, 0x5f46c0 (viewarmywindow.cpp:450) | Creature info window: hover over or right-click the word "Speed" | high |
+| Enchanters judge every spell by the first stack only | `enchanterSpellHasTarget`, inlined in `army::castEnchanterSpell`, 0x447fe0 (army.cpp:4501) | Enchanters' turn in combat. The "is there a stack this spell helps" loop never advances, so buffs look only at the first friendly stack and Slow/Weakness only at the first enemy stack. Bloodlust is never chosen if the first friendly stack shoots, Cure only if it is damaged, and if no spell suits that one stack the Enchanters cast nothing | high |
+| Cover of Darkness reveals instead of hiding over the network | `CAdvMgrNetMsgHandler::HandleNetMsg`, case `RS_RESET_VISIBILITY`, 0x405e30 (advmgr.cpp:380) | TCP/IP or DirectPlay game, a hero visits a Cover of Darkness. The visitor's machine shrouds radius 20 for the other teams; the other machines handle the message with `SetVisibility`, which reveals the area to the visitor's team, and shroud nothing. The copies of the game then disagree about the shroud. Dreamcast and Mac have the same handler | high |
+| Handicaps are lost on reload | `SGameSetupOptions::save`/`load`, 0x4be140/0x4be260 (game.cpp:2944, 2977) | Start with a Mild or Severe handicap, save, load. The save writes the colours twice and never the handicaps, so the 15%/30% cut of mine income stops and Scenario Information shows "None". The reduced starting resources stay | high |
+| Saves with 128 or more signs and bottles fail to load | `game::LoadSignPool`/`SaveSignPool`, 0x4b9070 (game.cpp:622) | The count is stored as a signed byte: 128-255 entries make a negative resize and the load fails or crashes; 256 or more wrap. Playing the map fresh works | medium-high |
+| "Not enough disk space" on large disks | `get_available_disk_space`, 0x50c7a0 (misc.cpp:963) | Free space is computed in 32 bits, i.e. modulo 4 GiB. Under 5 MiB of remainder the main menu warns and quits; under 1 MiB every save is refused. On a modern disk it fires seemingly at random | high (arithmetic) |
+| Kingdom Overview Page Down / End with 1-3 heroes or towns | `TOverviewWindow` handler 0x521960, rows built by `game::SetupDynamicStuff` 0x51bd50 (overview.cpp:2882) | The top row is clamped to `count - 4` with no lower bound and goes negative; rows are read from before the list: wrong rows, garbage or a crash. The scroll bar clamps correctly | medium |
+| Teal and Pink computer players get no difficulty movement bonus | `hero::GetMobility`, 0x4e4990 (hero.cpp:5859) | On Expert and Impossible, computer heroes get +75 movement (+50 more for Explorers), but the test is `playerOwner < 6`, so the 7th and 8th colours never do. Possibly intended | high on the code |
+| Random-map descriptions name the wrong towns | `type_random_map_generator::writeMapHeader`, 0x549cb0 (rmg.cpp:11027) | "Red town choice is ..." uses `g_rmgTownNames[player]`: Red is always Castle, Blue Rampart, and so on | high |
+| Random map generator crash while drawing rivers | `createRiverToOutlet`, 0x548df0 (rmg.cpp:10600) | Generating a random map: the river code tests the target flag of the last tile inspected, which may not have been reached, then walks a missing predecessor. The project's RMG oracle hit it 137 times in 100,000 maps ([rmg-undefined-behavior](../reference/rmg-undefined-behavior.md)) | high |
+| Random-map description overflow | `writeMapHeader` (rmg.cpp:10960) | 8 human players, each with a fixed town, need 525 bytes in a 500-byte buffer. Calculated, not run | medium |
+| Quick view during a network abort | `CNetMsgHandler::CheckHandleNet`, 0x557860 (remote.cpp:2715) | Network game: right-click quick view while a "player won/lost" abort is pending writes through a null pointer | low |
+| TCP/IP address line | `GetIPAddress` in `OnTCP`, 0x5113f0 (multiplayerwindow.cpp:1481) | If UDP port 2000 is taken (a second copy running) the "your IP address" line is missing; if `gethostbyname` fails the game crashes entering TCP/IP | medium |
+| Random-map team count | singleselectionwindow.cpp:5420, 0x5860e0 | More computer teams than computer players are clamped to the human count | medium |
+
+**The computer player** (visible only as odd decisions; high on the
+code, low on how noticeable):
+
+- the battle predictor never resets `value` per creature, so it overrates
+  mass-damage spells (`cast_mass_damage_spell`, ai_combat.cpp:624);
+- Fire Wall and moat danger use the lowest attack as both attack and
+  defence (`mark_firewalls`, `markMoat`, 0x4214f0, 0x421590);
+- teleport attacks on two-hex enemies consider only the front hex
+  (`searchArray::mark_teleport`, 0x4b2ff0);
+- a town with one creature stack gets no gold reserve (`size() - 2` on an
+  unsigned, 0x429ad0);
+- shooter splitting passes 5 x the strongest enemy stack's value through a
+  `short` (`split_armies`, ai_player.cpp:2766);
+- a friendly hero's distance adjustment is tested backwards and wraps
+  (0x42f570);
+- with the second tavern slot empty, hiring reads an uninitialized value
+  (ai_player.cpp:4356);
+- the "leave one-use objects to a closer hero" table marks object ids 0-36
+  instead of the listed one-use types (`type_AI_initializer`, table
+  0x660540), so resources (79), scrolls (93) and treasure chests (101) are
+  not treated as one-use;
+- a seer hut's luck reward is priced as a resource reward
+  (`TSeerReward::getValue`, 0x573a70).
+
+### 5.2 Visible in the editors
+
+- Map editor, 1/4 zoom: player-colour flags step by 2 pixels where the
+  other quarter-size loops step by 4, so flags are drawn too wide
+  (`CSpriteFrame::DrawAdvObjWithFlagScaled25`, cspriteframe.cpp:3751); a
+  partial shadow run does not advance, smearing shadows
+  (`DrawAdvObjShadowScaled25`, cspriteframe.cpp:3871). Medium.
+- Map editor panner, horizontal-only mode: dragging past the east edge
+  subtracts the height instead of the width (`TPannerCtrl::_track`,
+  h3maped 0x493d50). Medium.
+- "Is this text blank" checks pass `char` to `isspace`, so accented or
+  Cyrillic names index before the CRT's table: map validation, rumour,
+  town, timed event and hero text import (MapValidation.cpp:64,
+  Rumor.cpp:55 and others). The effect depends on the bytes there. Low.
+- The random map generator bugs of 5.1 are in the editor's copy too.
+
+### 5.3 Not visible with shipped data
+
+About forty more are latent:
+
+- axis mix-ups that are harmless because maps are square (`InMapArea`,
+  `ValidMove`, `setup_shipyards`, Grail placement, the monthly monster
+  spawn);
+- paths no shipped data reaches (`ShowSpellMessage`'s default arm,
+  `get_new_hero` returning 156, `font::LineWidth` on a newline, the MP3
+  resume table's 51st track);
+- random map generator rules hidden by the shipped templates, and two
+  that matter only for an RoE-format random map, which Complete makes only
+  in a network game with an RoE player: Fortress guards are banned where
+  Conflux was meant, and a Diamond Golem guard can be chosen regardless of
+  the zone;
+- leaks and double frees (the campaign window's 14 Bink handles,
+  `LODFile::clear`, `delete` versus `delete[]` in both editors);
+- overruns that need hand-edited input (the registry network name).
+
+The full write-up of every comment, with the situations, is not kept in
+the repository; each `Retail bug:` comment in the source explains its own
+case.
