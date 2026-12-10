@@ -286,6 +286,8 @@ void soundManager::Close()
             for (int waits = 0; waits < 20; ++waits) {
                 if (g_sampleWorkerCount <= 0)
                     break;
+                DEBUG_TRACE(("Waiting %d msec for threads to close...",
+                             (waits + 1) * 50));
                 Sleep(50);
             }
 
