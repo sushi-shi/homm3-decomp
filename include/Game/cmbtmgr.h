@@ -1598,6 +1598,7 @@ public:
                 int iSegmentLength, int iDrawsPerSegment,
                 int bDistortAlways, int iDelay,
                 int bFlashLighten);  // 0x5a5c20
+    void DoLuck(int iTargetGroup, int iTargetIndex);
     void display_failure_reason(SpellID spell, const char* msg,
                                 long hex);  // 0x5a2c60
 

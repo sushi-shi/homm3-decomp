@@ -4009,6 +4009,46 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     AddArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
 }
 
+// Unreferenced in every build that keeps it (SoD 3.1 /Od, Dreamcast) and
+// linked out of Complete: a lightning bolt onto the target stack, from
+// the side of the screen it faces, or from the battlefield's left or
+// right edge when the stack stands near the top. army::CheckLuck shows
+// good luck with the Fortune effect instead.
+DC_ADDRESS(0x1564c4, 0x11e)
+OD_ADDRESS(0x6a5fd0, 0x15c)
+DC_LOC(4765, 44)
+void combatManager::DoLuck(int iTargetGroup, int iTargetIndex)
+{
+    army* target = &Armies[iTargetGroup][iTargetIndex];
+    int targetX = target->MidX();
+    int targetY = target->TopY();
+    if (targetY < 50)
+        targetY = 50;
+    int startX;
+    int startY = 0;
+    if (target->facing == 1) {
+        if (targetX < 600)
+            startX = targetX + targetY / 2 + 150;
+        else
+            startX = targetX - 150 - targetY / 2;
+    } else {
+        if (targetX > 200)
+            startX = targetX - 150 - targetY / 2;
+        else
+            startX = targetX + targetY / 2 + 150;
+    }
+    if (targetY < 140) {
+        startX = iTargetGroup ? 799 : 0;
+        startY = targetY + 75;
+    }
+    if (startX < 0)
+        startX = 0;
+    if (startX > 799)
+        startX = 799;
+    DoBolt(0, startX, startY, targetX, targetY, 0, 0, 15, 15,
+           startX > targetX ? 300 : 303, 40, 40, 10, 1, 1, 30, 0);
+}
+
 // DC spells.cpp:4815 proves hexcell& with long group/index (side/slot here).
 VA(0x005a7320, 0x68)
 DC_ADDRESS(0x1565e4, 0xa8)
