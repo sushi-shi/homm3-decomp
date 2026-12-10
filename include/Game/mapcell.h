@@ -1359,9 +1359,9 @@ DC_ADDRESS(0x01fa40, 0x40)
 DC_LOC(914, 7)
 inline bool ExtraInfoUnion::PlayerKnowsCell(short player) const
 {
-    if (player < 0 || player >= kNumPlayers)
-        return false;
-    return (item_id.visited_bits & (1 << player)) != 0;
+    if (player >= 0 && player < kNumPlayers)
+        return (item_id.visited_bits & (1 << player)) != 0;
+    return false;
 }
 
 // MapCell.h:923-945. These are source-real accessors: Dreamcast publishes

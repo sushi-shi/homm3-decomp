@@ -124,9 +124,11 @@ public:
     pathCell* get_cell(type_point point, bool flying) const
     {
         if (!cellData)
-            return cellData;
-        return &cellData[((point.z * 2 + flying) * MAP_HEIGHT + point.y)
-                         * MAP_WIDTH + point.x];
+            return NULL;
+        // Operand order as the /Od SoD 3.1 body evaluates it (0x42a0e0).
+        return cellData + point.x
+            + MAP_WIDTH
+                  * (point.y + MAP_HEIGHT * flying + MAP_HEIGHT * 2 * point.z);
     }
     long get_danger_value(type_point point) const;  // 0x42ed30 (ai_player.obj)
 
@@ -352,7 +354,7 @@ DC_ADDRESS(0x037e98, 0x54)
 DC_LOC(265, 2)
 inline long& get_danger_cell(long* danger_zones, type_point point)
 {
-    return danger_zones[(point.z * MAP_HEIGHT + point.y) * MAP_WIDTH + point.x];
+    return danger_zones[point.x + MAP_WIDTH * (point.y + MAP_HEIGHT * point.z)];
 }
 
 VA(0x0042ed30, 0x4E)

@@ -559,9 +559,7 @@ public:
         DC_LOC(1150, 2)
         int get_blocked_hex() const
         {
-            if (blocked_row != -1)
-                return wallCell[blocked_row];
-            return -1;
+            return blocked_row != -1 ? wallCell[blocked_row] : -1;
         }
     };
     static const TWallTarget wallTargets[kNumWallTargets];
