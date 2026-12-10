@@ -1608,8 +1608,8 @@ DC_LOC(1558, 82)
 void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
                                 int drawheight)
 {
-    int row;
     int col;
+    int row;
 
     gpWindowManager->screenBitmap->FillRect(8, 8, 592, 544, 0);
     for (row = -1; row <= drawheight; row++) {

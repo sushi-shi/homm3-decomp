@@ -590,10 +590,11 @@ int highScoreManager::GetMonType(int iScore, int iScoreType)
     if (!iScoreType)
         iScore /= 5;
 
+    int monsterType;
     int i = 0;
     while (iScore > g_highScoreCreatureTable[i][0])
         ++i;
-    int monsterType = g_highScoreCreatureTable[i][1];
+    monsterType = g_highScoreCreatureTable[i][1];
     return monsterType;
 }
 

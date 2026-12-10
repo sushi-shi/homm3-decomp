@@ -4041,6 +4041,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
                                                    unsigned char flags)
     : type_garrison_base_window(inHero, inHero->playerOwner, *monsters)
 {
+    widget* new_widget;
     std::string title;
     is_join_dialog = true;
     if (flags) {
@@ -4057,7 +4058,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
             GetArmyName(monsters->armies[i], monsters->numTroops[i]));
     }
 
-    widget* new_widget = new textWidget(0, 20, width, 30, title.c_str(),
+    new_widget = new textWidget(0, 20, width, 30, title.c_str(),
                                        "medfont.fnt", font::HEADING,
                                        203, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(new_widget);
@@ -8485,8 +8486,10 @@ MAC_ADDRESS(0x1e3164, 0xa4)
 DC_LOC(9698, 24)
 void SortStats(long* value, signed char* index)
 {
-    for (int i = 0; i < gpGame->numPlayers - 1; ++i) {
-        for (int j = i + 1; j < gpGame->numPlayers; ++j) {
+    int j;
+    int i;
+    for (i = 0; i < gpGame->numPlayers - 1; ++i) {
+        for (j = i + 1; j < gpGame->numPlayers; ++j) {
             if (value[j] > value[i]) {
                 long swapValue = value[i];
                 value[i] = value[j];
