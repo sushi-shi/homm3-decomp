@@ -2042,7 +2042,15 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // expands); no single or paired site/cost edit fits at cb 749. So the
 // retail body is about 160..177 tuples lighter than this /Od form, or
 // spends that much more before the option switch; the Mac (0x960b0) and
-// /Od call lists show no statement Complete added.
+// /Od call lists show no statement Complete added. Per-line cost of the
+// SoD body: each `new` 42..45 tuples (operator new, delete-on-throw
+// cleanup, null test, ctor; fixed under /GX for any class with a ctor),
+// each string assignment 35 (temporary, operator=, destructor; retail's
+// calls require that temporary), the flags block 74. Moving the flags into
+// an inline reader (cb 92, charged) gives root cb 692 and every retail
+// decision but the bonus and crossover vector constructors; that form
+// needs root cb 620..635 (600 adds a bitset<129>::operator[] call), so
+// it is still about 60 tuples heavy, and /Od has the flags in place.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
