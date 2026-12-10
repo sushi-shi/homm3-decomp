@@ -59,7 +59,7 @@ from homm3.vc6 import _common
 STATES_ROOT = _common.EVIDENCE / "states"
 PERIOD = 64
 HEAP_PERIOD = 0x4000          # (address >> 2) & 0xFFF repeats every 16 KB
-KNOBS = ("handles", "phase", "inline", "rotate", "color", "priority", "heap")
+KNOBS = ("handles", "phase", "inline", "rotate", "color", "priority", "bins", "heap")
 DEFAULT_KNOBS = ("handles", "phase", "inline", "rotate", "color", "priority")
 REGISTERS = {1: "eax", 2: "ecx", 3: "edx", 4: "ebx", 6: "ebp", 7: "esi", 8: "edi"}
 
@@ -201,6 +201,10 @@ def parse_with(items: list[str]) -> tuple[dict[str, str], int]:
             env["HOMM3_VC6_REG_FORCE"] = value
         elif name == "prio":
             env["HOMM3_VC6_PRIO_ADD"] = value
+        elif name == "binfirst":
+            env["HOMM3_VC6_BIN_FIRST"] = value
+        elif name == "binswap":
+            env["HOMM3_VC6_BIN_SWAP"] = value
         elif name.startswith("HOMM3_VC6_"):
             env[name] = value
         else:
@@ -213,7 +217,8 @@ def merge_env(base: dict[str, str], extra: dict[str, str]) -> dict[str, str]:
     out = dict(base)
     for key, value in extra.items():
         if key in out and key in ("HOMM3_VC6_ROTATE", "HOMM3_VC6_REG_FORCE",
-                                  "HOMM3_VC6_PRIO_ADD"):
+                                  "HOMM3_VC6_PRIO_ADD", "HOMM3_VC6_BIN_FIRST",
+                                  "HOMM3_VC6_BIN_SWAP"):
             out[key] = out[key] + "," + value
         else:
             out[key] = value
@@ -614,6 +619,109 @@ def knob_rotate(oracle: Oracle, span: str | None) -> dict:
     return report
 
 
+_BIN_VAR = re.compile(r"^binvar root=(\w+) n=(\d+) kind=(\d+) sym=(\w+) var=(\d+)"
+                      r"(?: as=\w+(?:/(\S+))?)?")
+_BIN = re.compile(r"^bin root=(\w+) i=(\d+) (fixed|movable) size=(\d+) refs=(\d+) "
+                  r"key=(\d+)(?: members=(\S+))?")
+
+
+def parse_bins(log: str, roots: set[str] | None = None) -> tuple[list[dict], list[dict]]:
+    """The shim's stack-bin trace (HOMM3_VC6_BIN_TRACE): the back-end symbol
+    list AssignStackBins walks ("binvar", in walk order) and the bins it
+    built ("bin", in home order), each with its members (var index, handle,
+    name). A root C2 compiles twice keeps its last listing."""
+    variables: dict[str, list[dict]] = {}
+    bins: dict[str, list[dict]] = {}
+    for line in log.splitlines():
+        m = _BIN_VAR.match(line)
+        if m and (roots is None or m.group(1) in roots):
+            rows = variables.setdefault(m.group(1), [])
+            if m.group(2) == "0":
+                rows.clear()
+            rows.append(dict(n=int(m.group(2)), kind=int(m.group(3)),
+                             handle=int(m.group(4), 16), var=int(m.group(5)),
+                             name=m.group(6)))
+            continue
+        m = _BIN.match(line)
+        if m and (roots is None or m.group(1) in roots):
+            rows = bins.setdefault(m.group(1), [])
+            if m.group(2) == "0":
+                rows.clear()
+            members = []
+            for item in (m.group(7) or "").split(","):
+                if not item:
+                    continue
+                index, _, sym = item.partition(":")
+                handle, _, name = sym.partition("/")
+                members.append(dict(var=int(index), handle=int(handle, 16) if handle not in ("", "?") else None,
+                                    name=name or None))
+            rows.append(dict(i=int(m.group(2)), fixed=m.group(3) == "fixed",
+                             size=int(m.group(4)), refs=int(m.group(5)),
+                             key=int(m.group(6)), members=members))
+    last = lambda d: d[list(d)[-1]] if d else []
+    return last(variables), last(bins)
+
+
+def knob_bins(oracle: Oracle, limit: int = 160) -> dict:
+    """Stack-bin states: which value chooses its bin first (BIN_FIRST: the
+    membership a creation-order change would give) and which bins trade
+    homes (BIN_SWAP: the order a priority or tie change would give)."""
+    traced = oracle.run([Probe("bins", "trace", {"HOMM3_VC6_BIN_TRACE": "1"})], keep_log=True)[0]
+    roots = oracle.roots or None
+    variables, bins = parse_bins(traced.log, roots)
+    report: dict = {"variables": variables, "bins": bins}
+    if not bins:
+        report["note"] = "no stack bins traced for this function"
+        return report
+    probes = []
+    for v in variables:
+        if v["kind"] != 5 and v["n"] > 0:
+            probes.append(Probe("bins", f"first h{v['handle']:x}",
+                                {"HOMM3_VC6_BIN_FIRST": f"{v['handle']:x}"},
+                                params={"first": v["handle"], "name": v["name"]}))
+    movable = [b["i"] for b in bins if not b["fixed"]]
+    for x in range(len(movable)):
+        for y in range(x + 1, len(movable)):
+            a, b = movable[x], movable[y]
+            if bins[a]["size"] == bins[b]["size"] or y == x + 1:
+                probes.append(Probe("bins", f"swap {a}:{b}", {"HOMM3_VC6_BIN_SWAP": f"{a}:{b}"},
+                                    params={"swap": (a, b)}))
+    probes = probes[:limit]
+    results = oracle.run(probes)
+    base = oracle.base.score or 0
+    rows = []
+    for r in results:
+        row = dict(label=r.probe.label, score=r.score, sha=r.sha, **r.probe.params)
+        rows.append(row)
+    improving = sorted((r for r in rows if (r["score"] or 0) > base),
+                       key=lambda r: -(r["score"] or 0))
+    # Second round: two improving edits together (two symbols choosing
+    # first, in either order, or a first with a home swap).
+    firsts = [r for r in improving if "first" in r][:6]
+    swaps = [r for r in improving if "swap" in r][:4]
+    pairs = []
+    for a in firsts:
+        for b in firsts:
+            if a is not b:
+                pairs.append(Probe("bins", f"first h{a['first']:x},h{b['first']:x}",
+                                   {"HOMM3_VC6_BIN_FIRST": f"{a['first']:x},{b['first']:x}"},
+                                   params={"first": [a["first"], b["first"]]}))
+        for w in swaps:
+            x, y = w["swap"]
+            pairs.append(Probe("bins", f"first h{a['first']:x} + swap {x}:{y}",
+                               {"HOMM3_VC6_BIN_FIRST": f"{a['first']:x}",
+                                "HOMM3_VC6_BIN_SWAP": f"{x}:{y}"},
+                               params={"first": [a["first"]], "swap": (x, y)}))
+    for r in oracle.run(pairs):
+        row = dict(label=r.probe.label, score=r.score, sha=r.sha, **r.probe.params)
+        rows.append(row)
+        if (r.score or 0) > base:
+            improving.append(row)
+    report["probes"] = rows
+    report["improving"] = sorted(improving, key=lambda r: -(r["score"] or 0))
+    return report
+
+
 def knob_color(oracle: Oracle) -> dict:
     from homm3.vc6 import color_trace, inline_force
     decisions = inline_force.parse_colors(oracle.base.log, oracle.name)
@@ -967,6 +1075,18 @@ def format_report(report: dict) -> str:
             if (x["score"] or 0) >= 100:
                 reach.append(f"priority of h{x['handle']:x} {x['delta']:+d} "
                              f"({x['priority']} -> {x['priority'] + x['delta']})")
+    bn = report.get("bins")
+    if bn:
+        out.append(f"[bins] {len(bn.get('bins', []))} stack bins over "
+                   f"{len(bn.get('variables', []))} back-end symbols"
+                   + (f"; {bn['note']}" if bn.get("note") else "")
+                   + "; improving: " + (", ".join(
+                       f"{x['label']}{'/' + x['name'] if x.get('name') else ''} {_pct(x['score'])}"
+                       for x in bn.get("improving", [])[:8]) or "none"))
+        for x in bn.get("improving", []):
+            if (x["score"] or 0) >= 100:
+                reach.append(f"stack bins: {x['label']}"
+                             + (f" ({x['name']} chooses its bin first)" if x.get("name") else ""))
     hp = report.get("heap")
     if hp:
         out.append(f"[heap] {hp['orders']} function orders over {len(hp['pads'])} pads; "
@@ -1061,6 +1181,8 @@ def run(args) -> int:
             report["color"] = knob_color(oracle)
         if "priority" in knobs:
             report["priority"] = knob_priority(oracle, report["color"], args.prio_sweep)
+        if "bins" in knobs:
+            report["bins"] = knob_bins(oracle)
     if "heap" in knobs:
         report["heap"] = knob_heap(oracle.unit, heap_pads(args.heap_range), args.jobs,
                                    args.watch or [])

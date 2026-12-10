@@ -52,6 +52,7 @@ distinct assembly. `--with NAME=VALUE` fixes a state under every probe:
 | `rotate` | before scratch request n, the EAX/ECX/EDX cursor advanced 1 or 2 steps | `HOMM3_VC6_ROTATE="n:d"` (new hook at C2 `0x332d5`) | "one more / one fewer rotating request before request n" ([regalloc](regalloc.md) 3a) |
 | `color` | each global coloring decision forced to its next eligible register, then the improving ones together | `HOMM3_VC6_REG_FORCE` ([color-trace](regalloc.md#tracing-it-homm3-vc6-color-trace-2026-12-07)) | which group must be colored before which |
 | `priority` | the priority of a coloring group raised or lowered by what an improving alternative needs; C2 then orders and colors itself | `HOMM3_VC6_PRIO_ADD="handle:delta"` (new hook after the priority pass, C2 `0x2d4cc`) | "group hN needs priority >= P" ([regalloc](regalloc.md) 3b, `color-trace --priority` for the block terms) |
+| `bins` | stack-slot bins: one back-end symbol moved to the head of the list AssignStackBins walks, so it picks its bin first; two movable bins exchanged before homes are given; then the improving ones in pairs | `HOMM3_VC6_BIN_FIRST="handlehex,..."`, `HOMM3_VC6_BIN_SWAP="i:j,..."` (hooks at C2 `0x49846` and `0x49a68`); `HOMM3_VC6_BIN_TRACE` logs the list and the bins | "value X must choose its stack bin before Y" (membership) or "bin i before bin j" (home order; the sort's key or tie) ([regalloc](regalloc.md), "Stack-bin priorities have unstable ties") |
 | `heap` | N bytes at the start of C1XX heap 0 (`0x104e77f0`), N over the 16 KB hash cycle | `HOMM3_C1XX_HEAP_PAD` (diagnostic C1XX shim `shim/c1xx_heap.c`) | "N bytes of front-end allocation before class Y" ([emission order](emission-order.md)) |
 
 Shim hooks added for the oracle:
@@ -113,6 +114,32 @@ retail's $S459 and $S468 at the walk positions retail has them. GameResource
 draws 220 at 0x24b41 before its guard (221; retail's order wants 222);
 TownTypeTraits 41 before its first guard (42), then 81 dynamic initializers
 up to its second (287; retail wants one more between the two).
+
+### Stack bins (2026-12-10, lane MG)
+
+`AssignStackBins` (`0x49846`) walks the back-end symbol list at `0x9f220`
+(`+0x2c` next; `+0x38` indexes the variable table `0x9f218`, whose record
+names the symbol). Every parameter (kind 5) opens a fixed bin; every other
+stack value, in list order, joins the first bin in array order that is large
+enough and whose interference set does not name it, or opens a new one.
+Frames over 0x80 bytes then sort the movable bins (`0x5ac90`, key
+`1000 * refs / size`), and the walk from `0x49a68` gives homes in array
+order. Bin records are five dwords under `0x9f228` (count `0x9f224`, first
+movable `0x9f21c`): member set, interference set, size, counted references.
+The `bins` knob traces both (`binvar` and `bin` log rows, parsed by
+`states.parse_bins`), probes every non-parameter symbol first and every
+adjacent or equal-size pair of movable bins swapped, then combines the
+improving edits in pairs. `--with binfirst=8 --with binswap=9:10` fixes
+such a state under the other knobs.
+
+First use, `TCombatResultsWindow::TCombatResultsWindow` (game 0x4702d0,
+99.86%): retail's home swap is membership. With `my_hero` (handle 8) moved
+ahead of `videoId` and `amount` it takes the attacker parameter's bin, as
+retail's `[ebp+8]` home shows (99.99%); with bins 9 and 10 (`lossSide` and
+the `rowY`/`type` bin) exchanged as well, 99.99081%. The list is not
+declaration order (`videoId` stands second), and declaring `my_hero` before
+`amount` leaves it in place, so the source fact behind the list order is
+still open.
 
 ## Validation
 

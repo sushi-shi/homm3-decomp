@@ -104,6 +104,31 @@ class CompilerNameTest(unittest.TestCase):
         self.assertEqual(states.compiler_name({}, "?g@?A0x1@@YAXXZ"), "?g@?A0x1@@YAXXZ")
 
 
+class BinTraceTest(unittest.TestCase):
+    LOG = "\n".join([
+        "binvar root=10 n=0 kind=5 sym=3 var=0 as=3/_is_siege",
+        "binvar root=10 n=1 kind=4 sym=8 var=3 as=8/_my_hero",
+        "binvar root=10 n=2 kind=3 sym=10c5 var=4 as=?",
+        "bin root=10 i=0 fixed size=4 refs=0 key=0 members=0:3/_is_siege,3:8/_my_hero",
+        "bin root=10 i=1 movable size=4 refs=11 key=2750 members=4:10c5",
+        "bin root=20 i=0 fixed size=4 refs=0 key=0",
+    ])
+
+    def test_the_selected_roots_list_and_bins_are_read(self):
+        variables, bins = states.parse_bins(self.LOG, {"10"})
+        self.assertEqual([v["name"] for v in variables], ["_is_siege", "_my_hero", None])
+        self.assertEqual(variables[1]["handle"], 8)
+        self.assertEqual(variables[1]["var"], 3)
+        self.assertTrue(bins[0]["fixed"])
+        self.assertEqual([m["name"] for m in bins[0]["members"]], ["_is_siege", "_my_hero"])
+        self.assertEqual((bins[1]["refs"], bins[1]["key"]), (11, 2750))
+        self.assertEqual(bins[1]["members"][0]["handle"], 0x10c5)
+
+    def test_with_spells_the_bin_knobs(self):
+        env, _ = states.parse_with(["binfirst=8,f2", "binswap=9:10"])
+        self.assertEqual(env, {"HOMM3_VC6_BIN_FIRST": "8,f2", "HOMM3_VC6_BIN_SWAP": "9:10"})
+
+
 class WithTest(unittest.TestCase):
     def test_parse(self):
         env, shift = states.parse_with(["cb=1400", "handles=2864:12", "rotate=79:1"])

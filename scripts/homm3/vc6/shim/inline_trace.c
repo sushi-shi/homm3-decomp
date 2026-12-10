@@ -428,6 +428,221 @@ static void __declspec(naked) prioAddHook(void)
     }
 }
 
+/* Stack bins (regalloc.md, "Stack-slot sharing has a separate interference
+ * graph" and "Stack-bin priorities have unstable ties"). AssignStackBins
+ * (0x49846) walks the back-end symbol list at 0x9f220 (+0x2c next): every
+ * parameter (kind 5 at +4) opens a bin of its own, then every other stack
+ * value, in list order, joins the first bin in array order whose size holds
+ * it and whose interference set does not name it, or opens a new bin. A
+ * frame over 0x80 bytes then sorts the movable bins (0x5ac90, key
+ * 1000 * refs / size, unstable ties), and the walk from 0x49a68 gives homes
+ * in array order. Bin records are five dwords under 0x9f228 (count 0x9f224):
+ * +0 member set, +4 interference set, +8 size, +0xc counted references.
+ * HOMM3_VC6_BIN_TRACE logs the symbol list at entry ("binvar") and every bin
+ * at the home walk ("bin"). HOMM3_VC6_BIN_FIRST="handlehex,..." moves those
+ * symbols to the head of the list, so they choose their bins first (the
+ * membership a creation-order change would give). HOMM3_VC6_BIN_SWAP=
+ * "i:j,..." exchanges bins i and j before the homes are given (the order a
+ * priority or tie change would give). Diagnostic only (state-oracle.md). */
+#define BIN_EDIT_MAX 32
+static unsigned long g_binFirst[BIN_EDIT_MAX];
+static unsigned g_binFirstCount;
+static struct { unsigned long a, b; } g_binSwap[BIN_EDIT_MAX];
+static unsigned g_binSwapCount;
+static int g_binTrace;
+static void *g_binEntryReturn;
+static void *g_binJoinReturn;
+static unsigned long g_binCountSlot;
+
+static void loadBinKnobs(void)
+{
+    static char text[1024];
+    DWORD n;
+    unsigned long i, a = 0, b = 0;
+    int second = 0, any = 0;
+    char flag[4];
+    g_binTrace = GetEnvironmentVariableA("HOMM3_VC6_BIN_TRACE", flag, sizeof flag) != 0;
+    n = GetEnvironmentVariableA("HOMM3_VC6_BIN_FIRST", text, sizeof text);
+    if (n && n < sizeof text) {
+        for (i = 0; i <= n; ++i) {
+            char c = i < n ? text[i] : ',';
+            unsigned long d = (c >= '0' && c <= '9') ? (unsigned long)(c - '0')
+                : (c >= 'a' && c <= 'f') ? (unsigned long)(c - 'a' + 10)
+                : (c >= 'A' && c <= 'F') ? (unsigned long)(c - 'A' + 10) : 99;
+            if (d != 99) { a = a * 16 + d; any = 1; continue; }
+            if ((c == ',' || c == ' ') && any && g_binFirstCount < BIN_EDIT_MAX)
+                g_binFirst[g_binFirstCount++] = a;
+            a = 0; any = 0;
+        }
+    }
+    n = GetEnvironmentVariableA("HOMM3_VC6_BIN_SWAP", text, sizeof text);
+    if (n && n < sizeof text) {
+        a = b = 0; second = 0; any = 0;
+        for (i = 0; i <= n; ++i) {
+            char c = i < n ? text[i] : ',';
+            if (c >= '0' && c <= '9') {
+                if (second) b = b * 10 + (unsigned long)(c - '0'); else a = a * 10 + (unsigned long)(c - '0');
+                any = 1;
+            } else if (c == ':') {
+                second = 1;
+            } else if (c == ',' || c == ' ') {
+                if (any && second && g_binSwapCount < BIN_EDIT_MAX) {
+                    g_binSwap[g_binSwapCount].a = a;
+                    g_binSwap[g_binSwapCount].b = b;
+                    ++g_binSwapCount;
+                }
+                a = b = 0; second = 0; any = 0;
+            }
+        }
+    }
+}
+
+static void writeSymbolName(HANDLE h, const unsigned char *sym)
+{
+    const char *name;
+    if (!sym || IsBadReadPtr(sym, 0x40)) { writeString(h, "?"); return; }
+    writeHex(h, *(const unsigned long *)(sym + 0x1c));
+    name = *(const char **)(sym + 0x18);
+    if (name && !IsBadStringPtrA(name, 128)) { writeString(h, "/"); writeString(h, name); }
+}
+
+static void __cdecl binEntry(void)
+{
+    unsigned char **head = (unsigned char **)((char *)g_real + 0x9f220);
+    unsigned i;
+    DWORD lastError;
+    if (!g_selected || (!g_binFirstCount && !g_binTrace)) return;
+    lastError = GetLastError();
+    for (i = g_binFirstCount; i-- > 0; ) {
+        unsigned char *prev = 0, *sym = *head;
+        unsigned depth = 0;
+        while (sym && depth++ < 65536 && *(unsigned long *)(sym + 0x1c) != g_binFirst[i]) {
+            prev = sym;
+            sym = *(unsigned char **)(sym + 0x2c);
+        }
+        if (!sym || !prev) continue;
+        *(unsigned char **)(prev + 0x2c) = *(unsigned char **)(sym + 0x2c);
+        *(unsigned char **)(sym + 0x2c) = *head;
+        *head = sym;
+    }
+    if (g_binTrace) {
+        HANDLE h = logOpen();
+        unsigned char *sym = *head;
+        unsigned n = 0;
+        if (h != INVALID_HANDLE_VALUE) {
+            while (sym && n < 65536) {
+                writeString(h, "binvar root="); writeHex(h, g_root);
+                writeString(h, " n="); writeDecimal(h, n++);
+                writeString(h, " kind="); writeDecimal(h, sym[4]);
+                writeString(h, " sym="); writeHex(h, *(unsigned long *)(sym + 0x1c));
+                {
+                    /* the stack symbol's +0x38 indexes the variable table
+                     * 0x9f218, whose record names the back-end symbol */
+                    unsigned char **vars = *(unsigned char ***)((char *)g_real + 0x9f218);
+                    unsigned long index = *(unsigned long *)(sym + 0x38);
+                    writeString(h, " var="); writeDecimal(h, index);
+                    if (vars && !IsBadReadPtr(vars + index, 4) && vars[index]
+                        && !IsBadReadPtr(vars[index], 4)) {
+                        writeString(h, " as=");
+                        writeSymbolName(h, *(unsigned char **)vars[index]);
+                    }
+                }
+                writeString(h, "\n");
+                sym = *(unsigned char **)(sym + 0x2c);
+            }
+            CloseHandle(h);
+        }
+    }
+    SetLastError(lastError);
+}
+
+static void writeBinMembers(HANDLE h, const unsigned long *set)
+{
+    const unsigned long *node;
+    unsigned char **vars = *(unsigned char ***)((char *)g_real + 0x9f218);
+    unsigned count = 0;
+    if (!set || IsBadReadPtr(set, 4)) return;
+    for (node = (const unsigned long *)set[0]; node && count < 4096; node = (const unsigned long *)node[1]) {
+        unsigned long bit;
+        if (IsBadReadPtr(node, 12)) return;
+        for (bit = 0; bit < 32; ++bit) {
+            unsigned char *var;
+            if (!(node[2] & (1ul << bit))) continue;
+            var = vars[node[0] + bit];
+            writeString(h, count++ ? "," : " members=");
+            writeDecimal(h, node[0] + bit);
+            writeString(h, ":");
+            if (var && !IsBadReadPtr(var, 4)) writeSymbolName(h, *(unsigned char **)var);
+        }
+    }
+}
+
+static void __cdecl binJoin(void)
+{
+    unsigned long *bins = *(unsigned long **)((char *)g_real + 0x9f228);
+    unsigned long count = *(unsigned long *)((char *)g_real + 0x9f224);
+    unsigned long fixed = *(unsigned long *)((char *)g_real + 0x9f21c);
+    unsigned i, k;
+    DWORD lastError;
+    if (!g_selected || (!g_binSwapCount && !g_binTrace)) return;
+    lastError = GetLastError();
+    for (i = 0; i < g_binSwapCount; ++i) {
+        unsigned long a = g_binSwap[i].a, b = g_binSwap[i].b, t;
+        if (a >= count || b >= count || a == b) continue;
+        for (k = 0; k < 5; ++k) {
+            t = bins[a * 5 + k]; bins[a * 5 + k] = bins[b * 5 + k]; bins[b * 5 + k] = t;
+        }
+    }
+    if (g_binTrace) {
+        HANDLE h = logOpen();
+        if (h != INVALID_HANDLE_VALUE) {
+            for (i = 0; i < count; ++i) {
+                unsigned long *bin = bins + i * 5;
+                writeString(h, "bin root="); writeHex(h, g_root);
+                writeString(h, " i="); writeDecimal(h, i);
+                writeString(h, i < fixed ? " fixed" : " movable");
+                writeString(h, " size="); writeDecimal(h, bin[2]);
+                writeString(h, " refs="); writeDecimal(h, bin[3]);
+                writeString(h, " key=");
+                writeDecimal(h, bin[2] ? bin[3] * 1000 / bin[2] : 0);
+                writeBinMembers(h, (const unsigned long *)bin[0]);
+                writeString(h, "\n");
+            }
+            CloseHandle(h);
+        }
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) binEntryHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        call binEntry
+        popad
+        popfd
+        sub esp, 0x14
+        mov eax, dword ptr [g_binCountSlot]
+        mov eax, dword ptr [eax]
+        jmp dword ptr [g_binEntryReturn]
+    }
+}
+
+static void __declspec(naked) binJoinHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        call binJoin
+        popad
+        popfd
+        mov eax, dword ptr [esp + 0x1c]
+        xor ebx, ebx
+        jmp dword ptr [g_binJoinReturn]
+    }
+}
+
 /* Volatile-register rotation (regalloc.md section 3a). The scratch selector
  * 0x33273 takes its rotating path at 0x332d5, where it loads the cursor
  * 0x9d710: a pointer into the preference table 0xadff4 whose first three
@@ -1706,6 +1921,17 @@ static int installInlineTrace(void)
         g_cursorSlot = (unsigned long *)((char *)g_real + 0x9d710);
         g_rotateReturn = (char *)g_real + 0x332db;
         if (!patchHook(0x332d5, rotateHook, rotateBytes, sizeof rotateBytes)) return 0;
+    }
+    loadBinKnobs();
+    if (g_binTrace || g_binFirstCount || g_binSwapCount) {
+        unsigned char entryBytes[] = {0x83,0xec,0x14,0xa1,0,0,0,0};
+        static const unsigned char joinBytes[] = {0x8b,0x44,0x24,0x1c,0x33,0xdb};
+        g_binCountSlot = (unsigned long)g_real + 0x9f20c;
+        *(unsigned long *)(entryBytes + 4) = g_binCountSlot;
+        g_binEntryReturn = (char *)g_real + 0x4984e;
+        g_binJoinReturn = (char *)g_real + 0x49a6e;
+        if (!patchHook(0x49846, binEntryHook, entryBytes, sizeof entryBytes)) return 0;
+        if (!patchHook(0x49a68, binJoinHook, joinBytes, sizeof joinBytes)) return 0;
     }
     loadHashShift();
     if (!loadHandleShift()) return 0;
