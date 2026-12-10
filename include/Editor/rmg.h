@@ -1730,6 +1730,8 @@ struct TRmgZone {
     void chooseCreatureTownType(bool expanded);
     void chooseTerrain();
     ~TRmgZone();
+    // The /Od SoD 3.1 game's getter (0x618a20). Role-derived name.
+    bool hasPrimaryTown() const { return m_hasPrimaryTown; }
     int getTerrain() const
     {
         return m_terrain;

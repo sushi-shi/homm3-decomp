@@ -8806,83 +8806,85 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 // ranks valid sites by spacing score. The trigger's clipped 3x3 neighbourhood
 // must remain inside the zone. Retail delegates inactive zones to primary
 // placement and retains the normal town constructor and virtual addObject.
-// Residual: both CFGs have 61 blocks; the candidate-loop layout and
-// compiler-generated cleanup differ.
-// Preserve the alignment fallback, full neighbourhood scan and tied-site list.
-// Both Windows images form the fallback's town count before calling rand()
-// and keep it in alignment's home; Mac 0x248888 branches to 9 or 8 first,
-// straight into alignment's register r18 (0x248894/0x24889c), which then
-// receives the remainder. Holding the count in alignment itself moves the
-// editor's candidate allocator byte and new town into alignment's dead home
-// (+0xc), as retail has them (99.98 -> 100; the game is byte-equal); a
-// separate count local, an if/else count (both 99.98) and the count inside
-// the modulus (97.85) do not.
+// Written as the /Od SoD 3.1 game has it (0x618390): the slot through
+// getTemplateZone(), the fallback's town count assigned to alignment in
+// an if/else and then reduced by rand() in place (which retires the lane-OD
+// lever note: that is the original spelling), the primary-town test
+// through hasPrimaryTown() (0x618a20), locals up front in that frame order,
+// the bounds through getBounds(), the cells through getZone() and
+// getObjectDistance(), separate continue tests, the trigger through x()
+// and y(). Game 99.97 -> 100, the map editor stays exact. The /Od build
+// takes the object ID through a post-increment accessor (0x603400); with
+// it the game falls to 96.55 (clear() keeps std::copy a call), so the
+// field's post-increment stays, as at Complete's other creation sites.
 // Mac 0x248924..0x24893c copies only the level of the returned level
 // position into the scan position, scans the trigger's neighbourhood with a
 // whole cell position (level from the entrance, 0x248b4c..0x248b5c) and
 // looks every cell up by position.
-// The neighbourhood cell is a named pointer: the editor then adds the cell
-// base to the scaled index before the zone read, as retail does at
-// 0x4a9208 (99.39 -> 99.98; the game is byte-equal).
-// Residual (game; the editor is exact): the game reloads the column start
-// before `this` at the row latch (+0x310).
-// The latch order is source, not handle state: compile-m over 64
-// declaration offsets gives one assembly (2026-12-06). One function-scope
-// item pointer for the candidate, neighbour and final lookups is flat here
-// (it moves writeMapHeader's CUR through TU state only).
-// FLAGGED FOR CLEANUP (accepted for 100%): the town count held in alignment
-// (2026-12-06); a named count is the plainer spelling.
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
     int alignment, int player, unsigned char hasFort, int spacing)
 {
-    TRmgTemplateZone* slot = zone->m_templateZone;
+    TRmgTemplateZone* slot = zone->getTemplateZone();
     if ((player == RMG_NEUTRAL_PLAYER && !slot->m_neutralTownsMatchZone)
         || alignment == eTownNeutral) {
         alignment = slot->selectAllowedTown();
         if (alignment == eTownNeutral) {
-            alignment = m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? kNumTownTypes : TOWN_TYPE_ROE_COUNT;
+            if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
+                alignment = kNumTownTypes;
+            else
+                alignment = TOWN_TYPE_ROE_COUNT;
             alignment = rand() % alignment;
         }
     }
-    if (!zone->m_hasPrimaryTown)
+    if (!zone->hasPrimaryTown())
         return tryPlacePrimaryTown(zone, alignment, player, hasFort);
 
+    TRmgMapPosition position;
+    TRmgMapPosition entrance;
+    TRmgZoneBounds bounds;
+    TRmgZoneBounds nearby;
     std::vector<TRmgMapPosition> candidates;
     int zoneIndex = slot->m_zoneIndex;
     TRmgObjectPropertiesRef* properties = m_objectPrototypes[TOWN][alignment];
     TObjectType* prototype = properties->m_prototype;
     TTilePoint trigger = prototype->getTriggerLoc();
-    TRmgMapPosition position;
-    TRmgMapPosition entrance;
+    TRmgMapPosition cell;
+    TRmgMapItem* item;
+    TRmgMapItem* nearbyItem;
+    int otherZone;
+    bool valid;
+    int score;
+    unsigned int selected;
+    type_town* object;
     position.m_z = zone->getLevelPosition().m_z;
-    TRmgZoneBounds bounds = zone->m_bounds;
+    bounds = zone->getBounds();
     bounds.m_minimumY += prototype->getHeight();
     bounds.m_minimumX += prototype->getWidth();
     for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
         for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
             entrance = position;
-            entrance.m_x -= trigger.m_x;
-            entrance.m_y -= trigger.m_y;
-            TRmgMapItem* item = getMapItem(entrance);
-            if (item->m_zoneState.m_zone != zoneIndex)
+            entrance.m_x -= trigger.x();
+            entrance.m_y -= trigger.y();
+            item = getMapItem(entrance);
+            if (item->getZone() != zoneIndex)
                 continue;
-            int score = item->m_zoneState.m_objectDistance;
-            if (score < spacing || !m_map.canPlaceObject(properties, position, zone))
+            score = item->getObjectDistance();
+            if (score < spacing)
                 continue;
-            TRmgZoneBounds nearby;
+            if (!m_map.canPlaceObject(properties, position, zone))
+                continue;
             nearby.m_minimumY = max(entrance.m_y - 1, 0);
             nearby.m_minimumX = max(entrance.m_x - 1, 0);
-            nearby.m_maximumY = min(entrance.m_y + 2, m_map.m_mapHeight);
-            nearby.m_maximumX = min(entrance.m_x + 2, m_map.m_mapWidth);
-            bool valid = true;
-            TRmgMapPosition cell;
+            nearby.m_maximumY = min(entrance.m_y + 2, m_map.getHeight());
+            nearby.m_maximumX = min(entrance.m_x + 2, m_map.getWidth());
             cell.m_z = entrance.m_z;
+            valid = true;
             for (cell.m_y = nearby.m_minimumY; cell.m_y < nearby.m_maximumY; ++cell.m_y) {
                 for (cell.m_x = nearby.m_minimumX; cell.m_x < nearby.m_maximumX; ++cell.m_x) {
-                    TRmgMapItem* nearbyItem = getMapItem(cell);
-                    int otherZone = nearbyItem->m_zoneState.m_zone;
+                    nearbyItem = getMapItem(cell);
+                    otherZone = nearbyItem->getZone();
                     if (otherZone < 0 || otherZone != zoneIndex)
                         valid = false;
                 }
@@ -8896,19 +8898,18 @@ bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
             candidates.push_back(position);
         }
     }
-    if (!candidates.size())
+    if (candidates.size() == 0)
         return false;
-    type_town* object = new type_town(properties, player, hasFort, m_nextObjectId++);
-    unsigned int selected = rand() % candidates.size();
+    object = new type_town(properties, player, hasFort, m_nextObjectId++);
+    selected = rand() % candidates.size();
     position = candidates[selected];
     addObject(object, position);
     entrance = position;
-    entrance.m_x -= trigger.m_x;
-    entrance.m_y -= trigger.m_y;
+    entrance.m_x -= trigger.x();
+    entrance.m_y -= trigger.y();
     m_roadTargets.push_back(entrance);
     ++entrance.m_y;
-    TRmgMapItem* item = m_map.getMapItem(entrance);
-    item->setPathClearance(1);
+    m_map.getMapItem(entrance)->setPathClearance(1);
     return true;
 }
 
