@@ -54,6 +54,7 @@ distinct assembly. `--with NAME=VALUE` fixes a state under every probe:
 | `priority` | the priority of a coloring group raised or lowered by what an improving alternative needs; C2 then orders and colors itself | `HOMM3_VC6_PRIO_ADD="handle:delta"` (new hook after the priority pass, C2 `0x2d4cc`) | "group hN needs priority >= P" ([regalloc](regalloc.md) 3b, `color-trace --priority` for the block terms) |
 | `bins` | stack-slot bins: one back-end symbol moved to the head of the list AssignStackBins walks, so it picks its bin first; two movable bins exchanged before homes are given; then the improving ones in pairs | `HOMM3_VC6_BIN_FIRST="handlehex,..."`, `HOMM3_VC6_BIN_SWAP="i:j,..."` (hooks at C2 `0x49846` and `0x49a68`); `HOMM3_VC6_BIN_TRACE` logs the list and the bins | "value X must choose its stack bin before Y" (membership) or "bin i before bin j" (home order; the sort's key or tie) ([regalloc](regalloc.md), "Stack-bin priorities have unstable ties") |
 | `addr` | the base and index operands of one scale-1 `[base + index]` address exchanged as the tuple is formed, each address alone, then improving pairs | `HOMM3_VC6_ADDR_SWAP="n,..."` (hooks at the four 0x14d tuple stores `0x31929`, `0x5332a`, `0x7a7a4`, `0x7a98d`); `HOMM3_VC6_ADDR_TRACE` logs each address with its operands' handles | "address n is formed with its operands the other way round" ([regalloc](regalloc.md) 6a/6b) |
+| `linkage` | each data symbol the function addresses compiled with the other storage class (a file static as an external definition, an external as a file static), every function of the unit scored for collateral, then the improving flips in pairs | the gl record's storage varint (1 external definition, 2 external reference, 4 file static), edited in the frozen capture; `--with linkage=SYMBOL:extern\|ref\|static`, `--with rename=OLD:NEW` | "X is a file static / an external" (native evidence decides; the [linkage](#linkage-2026-12-10-lane-mk) section) |
 | `heap` | N bytes at the start of C1XX heap 0 (`0x104e77f0`), N over the 16 KB hash cycle | `HOMM3_C1XX_HEAP_PAD` (diagnostic C1XX shim `shim/c1xx_heap.c`) | "N bytes of front-end allocation before class Y" ([emission order](emission-order.md)) |
 
 Shim hooks added for the oracle:
@@ -167,6 +168,69 @@ hooks the four stores. The address folder's own `0x14d` result at `0x29d63`
 does not yet hold the operands in `+0x28`/`+0x2c` (a hook there logged
 handles 0 on `TTradeResourceWindow::Update`), so its caller, which stores
 the opcode, is the place to hook next.
+
+### Linkage (2026-12-10, lane MK)
+
+A data symbol's gl record (il-format.md 4.2) is its handle, its name
+(`$x` for a file static, whose object symbol is `_x`; the decorated
+`?x@@3...` for an external) and a tail of varints: type, 0, qualifiers,
+**storage**, size (bit 15: initialized), flags (0x20: its address is taken
+somewhere in the unit). Storage is 1 for an external definition, 2 for an
+external reference and 4 for a file static. `static` changes nothing else
+in the IL: `vc6 il-diff` of tradpost with `g_priceRatio` static and
+external has identical ex, in and sy streams, and only this record differs
+in gl. Editing the storage varint in the frozen capture therefore stands for the
+source change in C2 (the name keeps its static spelling, so only the
+relocation's symbol differs; tradpost's trade Update is exact either way),
+and the `linkage` knob does that for every
+data symbol the function addresses (string literals excepted). The
+address-taken flag and the initializer bit are separate states; on tradpost
+neither alone moves anything, and an initialized or merely referenced
+external is a third state (worse than both). `--with rename=OLD:NEW`
+respells a record (`$old` -> `$new`, `?old@@3..` -> `?new@@3..`) for the
+name-keyed effects of behavior-catalog C12; it has not yet been needed.
+
+Where C2 reads it: storage becomes the back-end symbol's kind (`+4`): 7 for
+an external, 8 for a file static. The operand substitution routine `0x70c7`
+(regalloc.md, "Static storage class can prevent propagation") tests the
+replacement's kind at `0x7365` and refuses a kind-7 replacement for a local
+unless the local is kind 7 too (`0x74d8`). So a local or compiler temporary
+that only copies a global is substituted by a static's storage and kept as
+a copy of an external. `HOMM3_VC6_KIND_TRACE=1` logs every such test of the
+selected root (`kind root= replacement=KIND:HANDLE original=KIND:HANDLE`);
+the `bins` trace (`binvar`) names the handles. Each refused or accepted
+substitution changes the back-end temporaries that follow, so a linkage
+change also renumbers later pseudos, which is how it reaches tie-breaks
+(reassociation order, `[base + index]` order) far from the global's uses.
+
+Findings:
+
+* **tradpost.** With the three resource Updates in their /Od SoD 3.1 shape
+  (equal but for the shared `""` literal), `g_priceRatio` alone moves them:
+  the substituted local is the offer arm's `rightQty` (trade, `h6`) and
+  `iRightQty` (sell creature, `h6`). Trade is exact only with it external
+  (substitution refused; static gives two more temporaries and the
+  `resources[i]` address sum reassociated, 99.78), the sell-creature body
+  only with it static (external keeps the load in `iRightQty`'s register
+  where retail loads a temporary and copies it, 99.81); give is exact both
+  ways. No other storage (reference, initialized, address flag), no other
+  global, and no handle, phase, rotation, coloring, priority, bin or address
+  state gives both; the HD Android port (dynamic symbols name every
+  external global) names none of tradpost's market state, consistent with
+  file statics. The static stays; trade's state is "rightQty not
+  substituted by the ratio".
+* **overview.** `game::Overview` is exact with `overWin` or `overviewBank`
+  static (both or either). The substituted temporaries (`h149`, `h14b`)
+  are the `new` results stored to `overWin` and `overviewBank`; external,
+  both are refused. Dreamcast and the HD port's dynamic symbols both name
+  `overWin` and `overviewBank` as external globals, so the flagged file
+  static stays a lever.
+* **No linkage state** (every addressed global flipped, alone and in
+  pairs): `TCampaignBrief::TCampaignBrief` (99.82; its zBuffer product
+  multiplies two members), `game::LoadMap` (99.99), `game::TransmitSaveGame`
+  (99.98), `THeroScreenWindow::WindowHandler` (99.99; `g_currentHero` is
+  already the file static its native evidence supports) and
+  `AI_value_of_event` (99.69). Their residues are another state.
 
 ## Validation
 

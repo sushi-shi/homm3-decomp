@@ -169,6 +169,57 @@ class WithTest(unittest.TestCase):
         self.assertEqual(len(states.heap_pads(None)), 64)
 
 
+class LinkageTest(unittest.TestCase):
+    # Two data records as tradpost's capture has them: a file static
+    # (`$name`, storage 4, address taken) and an external definition
+    # (decorated name, storage 1), each behind its record lead and handle.
+    STATIC = b"\x01\x00\x46\xcd\x02\x00$g_priceRatio\x00\x01\x00\x02\x04\x04\x00\x21\x00"
+    EXTERN = (b"\x01\x00\x32\xa0\x02\x00\x00?gpCurPlayer@@3PAVplayerData@@A\x00"
+              b"\x03\x00\x02\x01\x04\x00\x01\x00")
+    GL = b"\x11\x86junk\x00" + STATIC + EXTERN + b"\x00"
+
+    def test_records(self):
+        r = states.gl_data_record(self.GL, "_g_priceRatio")
+        self.assertEqual((r["name"], r["storage"]), ("$g_priceRatio", 4))
+        r = states.gl_data_record(self.GL, "?gpCurPlayer@@3PAVplayerData@@A")
+        self.assertEqual((r["name"], r["storage"]), ("?gpCurPlayer@@3PAVplayerData@@A", 1))
+        # A bare name finds either form.
+        self.assertEqual(states.gl_data_record(self.GL, "gpCurPlayer")["storage"], 1)
+        self.assertEqual(states.gl_data_record(self.GL, "g_priceRatio")["storage"], 4)
+        self.assertIsNone(states.gl_data_record(self.GL, "g_missing"))
+
+    def test_linkage_edit_changes_one_byte(self):
+        gl = states.apply_gl_edits(self.GL, [("linkage", "g_priceRatio", "extern")])
+        self.assertEqual(len(gl), len(self.GL))
+        self.assertEqual(sum(a != b for a, b in zip(gl, self.GL)), 1)
+        self.assertEqual(states.gl_data_record(gl, "g_priceRatio")["storage"], 1)
+        gl = states.apply_gl_edits(gl, [("linkage", "gpCurPlayer", "static")])
+        self.assertEqual(states.gl_data_record(gl, "gpCurPlayer")["storage"], 4)
+        with self.assertRaises(ValueError):
+            states.apply_gl_edits(self.GL, [("linkage", "g_priceRatio", "weak")])
+
+    def test_rename_keeps_the_form(self):
+        gl = states.apply_gl_edits(self.GL, [("rename", "g_priceRatio", "g_ratio")])
+        self.assertEqual(states.gl_data_record(gl, "g_ratio")["name"], "$g_ratio")
+        gl = states.apply_gl_edits(gl, [("rename", "gpCurPlayer", "gpPlayer")])
+        r = states.gl_data_record(gl, "gpPlayer")
+        self.assertEqual((r["name"], r["storage"]), ("?gpPlayer@@3PAVplayerData@@A", 1))
+
+    def test_with(self):
+        self.assertEqual(states.parse_gl_with(["linkage=g_priceRatio:extern", "cb=3",
+                                               "rename=a:b"]),
+                         [("linkage", "g_priceRatio", "extern"), ("rename", "a", "b")])
+        env, _ = states.parse_with(["linkage=g_priceRatio:extern"])
+        self.assertEqual(env, {})
+        with self.assertRaises(ValueError):
+            states.parse_gl_with(["linkage=g_priceRatio"])
+
+    def test_collateral(self):
+        base = {"f": 99.0, "g": 100.0, "h": 98.0}
+        moved = states.collateral(base, {"f": 100.0, "g": 99.5, "h": 98.0}, "f")
+        self.assertEqual(moved, [{"function": "g", "before": 100.0, "after": 99.5}])
+
+
 class ReportTest(unittest.TestCase):
     def test_reach_line(self):
         report = dict(symbol="?f@@YAXXZ", unit="u", rva=0x1000, plain_score=94.0,

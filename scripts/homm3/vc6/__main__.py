@@ -296,10 +296,11 @@ def _build_parser() -> argparse.ArgumentParser:
                      "(a unit alone with --knob heap)")
     pso.add_argument("--fn", help="function selector inside TARGET's unit")
     pso.add_argument("--image", help="image key (same as the global homm3 --image)")
-    pso.add_argument("--knob", help="comma list of handles,phase,inline,rotate,color,"
+    pso.add_argument("--knob", help="comma list of handles,phase,inline,rotate,color,linkage,"
                      "priority,heap (default all but heap)")
     pso.add_argument("--with", dest="with_", action="append", metavar="NAME=VALUE",
                      help="fix a state for every probe: cb=N, handles=[H0HEX:]K, phase=P, "
+                     "linkage=SYMBOL:extern|ref|static, rename=OLD:NEW, "
                      "rotate=N:D[,..], reg=K:R[,..], prio=HANDLEHEX:DELTA[,..] (repeatable)")
     pso.add_argument("--jobs", type=int, default=6)
     pso.add_argument("--offsets", type=int, default=64, help="handle shifts 0..N-1")

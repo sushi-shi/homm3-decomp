@@ -30,11 +30,17 @@ Knobs (`--knob`, comma separated, in order of value):
 * ``priority`` a coloring group's priority raised or lowered by the amount
                the improving color alternatives need (C2 reorders and
                colors itself; regalloc.md 3b, `color-trace --priority`).
+* ``linkage``  each addressed data symbol with the other storage class
+               (file static <-> external definition), edited in the frozen
+               gl record, every function of the unit scored for collateral
+               (C2 substitutes a local copy by a static's storage but keeps
+               it for an external: state-oracle.md, "Linkage").
 * ``heap``     N bytes at the start of C1XX heap 0 (emission-order.md):
                per-class batch order of the object against retail's.
 
 `--with` fixes a state for every probe (`cb=1400`, `handles=12`,
-`handles=2864:12`, `rotate=79:1`, `reg=6:8`, `prio=17:3`), so knobs
+`handles=2864:12`, `rotate=79:1`, `reg=6:8`, `prio=17:3`,
+`linkage=g_priceRatio:extern`, `rename=old:new`), so knobs
 compose.
 """
 from __future__ import annotations
@@ -60,7 +66,7 @@ STATES_ROOT = _common.EVIDENCE / "states"
 PERIOD = 64
 HEAP_PERIOD = 0x4000          # (address >> 2) & 0xFFF repeats every 16 KB
 KNOBS = ("handles", "phase", "inline", "rotate", "color", "priority", "bins", "addr",
-         "heap")
+         "linkage", "heap")
 DEFAULT_KNOBS = ("handles", "phase", "inline", "rotate", "color", "priority")
 REGISTERS = {1: "eax", 2: "ecx", 3: "edx", 4: "ebx", 6: "ebp", 7: "esi", 8: "edi"}
 
@@ -208,6 +214,8 @@ def parse_with(items: list[str]) -> tuple[dict[str, str], int]:
             env["HOMM3_VC6_BIN_SWAP"] = value
         elif name == "addrswap":
             env["HOMM3_VC6_ADDR_SWAP"] = value
+        elif name in GL_WITH:
+            continue                    # gl stream edits: parse_gl_with
         elif name.startswith("HOMM3_VC6_"):
             env[name] = value
         else:
@@ -229,6 +237,102 @@ def merge_env(base: dict[str, str], extra: dict[str, str]) -> dict[str, str]:
 
 
 # --------------------------------------------------------------------------
+# global symbol records (the linkage knob)
+# --------------------------------------------------------------------------
+#
+# A data symbol's gl record (il-format.md 4.2) is its handle, its name and a
+# tail of varints: type, 0, qualifiers, STORAGE, size (bit 15: initialized),
+# flags (0x20: address taken somewhere in the unit). Storage is 1 for a
+# definition with external linkage, 2 for an external reference (defined in
+# another unit) and 4 for a file static. A static's name is `$name` (its
+# object symbol `_name`), an external's the decorated `?name@@3...`. Editing
+# the storage varint is the C2-only form of changing `static`: the front
+# end's IL (ex, in, sy) is the same either way (il-diff of the two sources).
+
+GL_WITH = ("linkage", "rename")
+STORAGE = {"extern": 1, "ref": 2, "static": 4}
+STORAGE_NAME = {v: k for k, v in STORAGE.items()}
+
+
+def _varint(data: bytes, at: int) -> tuple[int, int]:
+    """C2's IL varint (0x1071ca09): a signed byte, or 0x80 and a signed u16."""
+    if data[at] == 0x80:
+        return struct.unpack_from("<h", data, at + 1)[0], at + 3
+    return struct.unpack_from("<b", data, at)[0], at + 1
+
+
+def il_data_names(name: str) -> list[bytes]:
+    """The gl spellings a data symbol can have: an object symbol `_x` (a C++
+    file static) is `$x` in the IL; a decorated name is itself; a bare name
+    is either a static's `$x` or an external's `?x@@3...` prefix."""
+    if name.startswith("_") and not name.startswith("__"):
+        return [b"$" + name[1:].encode("latin1")]
+    if name.startswith(("?", "$")):
+        return [name.encode("latin1")]
+    return [b"$" + name.encode("latin1"), b"?" + name.encode("latin1") + b"@@3"]
+
+
+def gl_data_record(gl: bytes, name: str) -> dict | None:
+    """The gl data record of *name*: name span and the storage varint's
+    offset, or None. Only a record whose tail parses as a data symbol's
+    (storage 1, 2 or 4) is accepted."""
+    for needle in il_data_names(name):
+        exact = not needle.endswith(b"@@3")
+        at = gl.find(needle)
+        while at >= 0:
+            end = gl.find(b"\0", at)
+            text = gl[at:end]
+            if end > 0 and (text == needle if exact else text.startswith(needle)) \
+                    and gl[at - 1] in (0, 0x02) and end + 8 <= len(gl):
+                _, i = _varint(gl, end + 1)            # type
+                _, i = _varint(gl, i)                  # 0
+                _, i = _varint(gl, i)                  # qualifiers
+                storage, after = _varint(gl, i)
+                if storage in STORAGE_NAME:
+                    return {"name": text.decode("latin1"), "start": at, "end": end,
+                            "storage_at": i, "storage": storage}
+            at = gl.find(needle, at + 1)
+    return None
+
+
+def apply_gl_edits(gl: bytes, edits: list[tuple[str, str, str]]) -> bytes:
+    """Apply ("linkage", name, extern|ref|static) and ("rename", old, new)
+    edits to a gl stream. A rename keeps the record's form: `$old` becomes
+    `$new`, `?old@@3...` becomes `?new@@3...`."""
+    for kind, name, value in edits:
+        record = gl_data_record(gl, name)
+        if record is None:
+            raise ValueError(f"no gl data record for {name!r}")
+        if kind == "linkage":
+            if value not in STORAGE:
+                raise ValueError(f"linkage {value!r}: choose extern, ref or static")
+            buf = bytearray(gl)
+            buf[record["storage_at"]] = STORAGE[value]
+            gl = bytes(buf)
+        elif kind == "rename":
+            old = record["name"]
+            bare = name.lstrip("_$?").split("@@")[0]
+            new = old.replace(bare, value.lstrip("_$?"), 1)
+            gl = gl[:record["start"]] + new.encode("latin1") + gl[record["end"]:]
+        else:
+            raise ValueError(f"unknown gl edit {kind!r}")
+    return gl
+
+
+def parse_gl_with(items: list[str]) -> list[tuple[str, str, str]]:
+    """--with linkage=NAME:extern|ref|static and rename=OLD:NEW -> gl edits."""
+    out = []
+    for item in items or ():
+        name, _, value = item.partition("=")
+        if name in GL_WITH:
+            symbol, sep, arg = value.rpartition(":")
+            if not sep or not symbol or not arg:
+                raise ValueError(f"--with {name} expects SYMBOL:VALUE, not {value!r}")
+            out.append((name, symbol, arg))
+    return out
+
+
+# --------------------------------------------------------------------------
 # the replay oracle
 # --------------------------------------------------------------------------
 
@@ -239,6 +343,7 @@ class Probe:
     env: dict = field(default_factory=dict)
     shift: int = 0                      # gl high-water raise (handle shifts)
     params: dict = field(default_factory=dict)
+    gl: list = field(default_factory=list)  # gl record edits (linkage, rename)
 
 
 @dataclass
@@ -247,6 +352,7 @@ class Result:
     sha: str
     score: float | None
     log: str = ""
+    unit: dict | None = None            # every function's score (run(unit_scores=True))
 
 
 _ANONYMOUS_SCOPE = re.compile(r"\?A0x[0-9A-Fa-f]+@|\?%[^@]+@")
@@ -279,6 +385,7 @@ class Oracle:
         self.flags = list(_unit.flags_for_unit(self.unit))
         self.jobs = jobs
         self.base_env, self.base_shift = parse_with(base)
+        self.base_gl = parse_gl_with(base)
         self.workdir = (STATES_ROOT / self.unit /
                         hashlib.sha256(self.symbol.encode()).hexdigest()[:12]).resolve()
         if self.workdir.exists():
@@ -308,8 +415,11 @@ class Oracle:
                     "HOMM3_VC6_INLINE_TRACE": self.name,
                     "HOMM3_VC6_SHIM_LOG": cc_wrap.winepath_w(log)})
         shift = self.base_shift + probe.shift
-        process = build._traceReplay(out, self.source, self.flags,
-                                     unstable_state.shifted_streams(self.streams, shift), env)
+        streams = unstable_state.shifted_streams(self.streams, shift)
+        edits = self.base_gl + probe.gl
+        if edits:
+            streams = dict(streams, gl=apply_gl_edits(streams["gl"], edits))
+        process = build._traceReplay(out, self.source, self.flags, streams, env)
         if process.returncode or not out.is_file():
             raise RuntimeError(f"replay {probe.label} failed:\n{build._tail(process)}")
         with self.lock:
@@ -347,12 +457,26 @@ class Oracle:
             event.wait()
         return sha, self.cache.get(sha)
 
-    def run(self, probes: list[Probe], keep_log: bool = False) -> list[Result]:
+    def run(self, probes: list[Probe], keep_log: bool = False,
+            unit_scores: bool = False) -> list[Result]:
+        """Replay and score each probe; with *unit_scores* every function
+        of the unit is scored too (Result.unit), for collateral."""
+        from homm3.vc6 import unstable_state
+
         def one(probe: Probe) -> Result:
             obj, log = self.replay(probe, keep_log)
-            sha, value = self.score(obj)
+            if unit_scores:
+                scores = unstable_state.score_object(self.unit, obj)
+                sha = hashlib.sha1(self.function(obj)).hexdigest()[:16]
+                with self.lock:
+                    self.cache.setdefault(sha, scores.get(self.symbol))
+                    self.bytes.setdefault(sha, self.function(obj))
+                result = Result(probe, sha, scores.get(self.symbol), log, scores)
+            else:
+                sha, value = self.score(obj)
+                result = Result(probe, sha, value, log)
             shutil.rmtree(obj.parent, ignore_errors=True)
-            return Result(probe, sha, value, log)
+            return result
         with ThreadPoolExecutor(max_workers=max(1, self.jobs)) as pool:
             return list(pool.map(one, probes))
 
@@ -375,20 +499,22 @@ class Oracle:
         # when that alone makes the function differ from the build's object.
         self.replay_is_build = (unstable_state.object_functions(built).get(self.name)
                                 == plain_code) if built is not None else None
-        saved, self.base_env, self.base_shift = (self.base_env, self.base_shift), {}, 0
+        saved = (self.base_env, self.base_shift, self.base_gl)
+        self.base_env, self.base_shift, self.base_gl = {}, 0, []
         try:
             inert = self.run([Probe("base", "captured", {"HOMM3_VC6_PRIO_TRACE": "1"})],
                              keep_log=True)[0]
         finally:
-            self.base_env, self.base_shift = saved
+            self.base_env, self.base_shift, self.base_gl = saved
         if self.bytes.get(inert.sha) != plain_code:
             raise RuntimeError("the trace shim with no knob set is not inert for this unit")
         self.roots = {line.split(" ", 2)[1] for line in inert.log.splitlines()
                       if line.startswith("sym ") and line.split(" ", 2)[2] == self.name}
         self.base_log = inert.log
         self.base_sha = inert.sha
-        if self.base_env or self.base_shift:
-            self.base = self.run([Probe("base", "with " + " ".join(sorted(self.base_env)))],
+        if self.base_env or self.base_shift or self.base_gl:
+            self.base = self.run([Probe("base", "with " + " ".join(
+                sorted(self.base_env) + [f"{k}={n}:{v}" for k, n, v in self.base_gl]))],
                                  keep_log=True)[0]
         else:
             self.base = inert
@@ -778,6 +904,68 @@ def knob_addr(oracle: Oracle, limit: int = 200) -> dict:
     return report
 
 
+def collateral(base: dict | None, scores: dict | None, skip: str) -> list[dict]:
+    """Functions of the unit, other than *skip*, whose score moved."""
+    if not base or not scores:
+        return []
+    out = []
+    for name, before in base.items():
+        after = scores.get(name)
+        if name != skip and after != before:
+            out.append({"function": name, "before": before, "after": after})
+    return sorted(out, key=lambda r: ((r["before"] or 0) < 100, r["function"]))
+
+
+def knob_linkage(oracle: Oracle, limit: int = 40) -> dict:
+    """Each data symbol the function addresses compiled with the other
+    linkage (a file static as an external definition, an external as a
+    file static) for C2 only, every function of the unit scored for
+    collateral; then the improving flips in pairs."""
+    # String literals (`??_C@`) are the compiler's: no source spelling
+    # changes their linkage.
+    names = [n for n in relevant_handles(oracle) if not n.startswith("??_C@")]
+    gl = apply_gl_edits(oracle.streams["gl"], oracle.base_gl)
+    records = {}
+    for name in names:
+        record = gl_data_record(gl, name)
+        if record is not None:
+            records[name] = record
+    report: dict = {"symbols": {n: STORAGE_NAME[r["storage"]] for n, r in records.items()}}
+    if not records:
+        report["note"] = "the function addresses no data symbol with a gl data record"
+        return report
+    base = oracle.run([Probe("linkage", "base")], unit_scores=True)[0]
+    report["base_unit"] = base.unit
+
+    def flip(name: str) -> tuple[str, str, str]:
+        return ("linkage", name, "static" if records[name]["storage"] != 4 else "extern")
+
+    probes = [Probe("linkage", f"{n} {flip(n)[2]}", gl=[flip(n)], params={"symbols": [n]})
+              for n in list(records)[:limit]]
+    rows = []
+    for r in oracle.run(probes, unit_scores=True):
+        rows.append(dict(label=r.probe.label, score=r.score, sha=r.sha,
+                         symbols=r.probe.params["symbols"],
+                         collateral=collateral(base.unit, r.unit, oracle.symbol)))
+    floor = base.score or 0
+    improving = [r for r in rows if (r["score"] or 0) > floor]
+    top = sorted(improving, key=lambda r: -(r["score"] or 0))[:6]
+    pairs = [Probe("linkage", f"{a['label']} + {b['label']}",
+                   gl=[flip(a["symbols"][0]), flip(b["symbols"][0])],
+                   params={"symbols": a["symbols"] + b["symbols"]})
+             for i, a in enumerate(top) for b in top[i + 1:]]
+    for r in oracle.run(pairs, unit_scores=True):
+        row = dict(label=r.probe.label, score=r.score, sha=r.sha,
+                   symbols=r.probe.params["symbols"],
+                   collateral=collateral(base.unit, r.unit, oracle.symbol))
+        rows.append(row)
+        if (r.score or 0) > floor:
+            improving.append(row)
+    report["probes"] = rows
+    report["improving"] = sorted(improving, key=lambda r: -(r["score"] or 0))
+    return report
+
+
 def knob_color(oracle: Oracle) -> dict:
     from homm3.vc6 import color_trace, inline_force
     decisions = inline_force.parse_colors(oracle.base.log, oracle.name)
@@ -1154,6 +1342,23 @@ def format_report(report: dict) -> str:
         for x in ad.get("improving", []):
             if (x["score"] or 0) >= 100:
                 reach.append(f"base/index exchanged at address {x['label'][5:]}")
+    lk = report.get("linkage")
+    if lk:
+        out.append("[linkage] " + (", ".join(f"{n} {v}" for n, v in lk["symbols"].items())
+                                   or "no data symbol")
+                   + (f"; {lk['note']}" if lk.get("note") else ""))
+        for x in lk.get("probes", []):
+            drops = [c for c in x["collateral"] if (c["before"] or 0) >= 100]
+            moved = len(x["collateral"])
+            out.append(f"  {x['label']}: {_pct(x['score'])}"
+                       + (f"; moves {moved} other function(s)" if moved else "")
+                       + (f", {len(drops)} exact: " + ", ".join(
+                           f"{c['function']} {_pct(c['after'])}" for c in drops[:4])
+                          if drops else ""))
+            if (x["score"] or 0) >= 100:
+                reach.append(f"linkage {x['label']}"
+                             + (f" ({len(drops)} exact function(s) of the unit drop)"
+                                if drops else " (no exact function of the unit drops)"))
     hp = report.get("heap")
     if hp:
         out.append(f"[heap] {hp['orders']} function orders over {len(hp['pads'])} pads; "
@@ -1252,6 +1457,8 @@ def run(args) -> int:
             report["bins"] = knob_bins(oracle)
         if "addr" in knobs:
             report["addr"] = knob_addr(oracle)
+        if "linkage" in knobs:
+            report["linkage"] = knob_linkage(oracle)
     if "heap" in knobs:
         report["heap"] = knob_heap(oracle.unit, heap_pads(args.heap_range), args.jobs,
                                    args.watch or [])

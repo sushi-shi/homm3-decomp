@@ -747,6 +747,63 @@ ADDR_HOOK(1)
 ADDR_HOOK(2)
 ADDR_HOOK(3)
 
+/* Storage-kind trace (state-oracle.md, "Linkage"). The operand
+ * substitution routine 0x70c7 asks at 0x7365 whether the replacement's
+ * symbol (EAX) is of kind 7, and at 0x74d8 whether the original (EBP) is
+ * too: a kind-7 replacement is refused unless both are. With
+ * HOMM3_VC6_KIND_TRACE set, every such test of the selected root is logged
+ * with both symbols' kind (+4) and name (+0x18); the test itself is replayed
+ * unchanged. */
+static int g_kindTrace;
+static void *g_kindNext, *g_kindTaken;
+
+static void writeSymbolBrief(HANDLE h, const char *label, const unsigned char *sym)
+{
+    writeString(h, label);
+    if (!sym || IsBadReadPtr(sym, 0x20)) { writeString(h, "-"); return; }
+    writeDecimal(h, sym[4]);
+    writeString(h, ":"); writeHex(h, *(const unsigned long *)(sym + 0x1c));
+    {
+        const char *name = *(const char *const *)(sym + 0x18);
+        if (name && !IsBadStringPtrA(name, 256)) { writeString(h, ":"); writeString(h, name); }
+    }
+}
+
+static void __cdecl kindTest(const unsigned char *replacement, const unsigned char *original)
+{
+    DWORD lastError;
+    HANDLE h;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "kind root="); writeHex(h, g_root);
+        writeSymbolBrief(h, " replacement=", replacement);
+        writeSymbolBrief(h, " original=", original);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) kindHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push ebp
+        push eax
+        call kindTest
+        add esp, 8
+        popad
+        popfd
+        cmp byte ptr [eax + 4], 7
+        je taken
+        jmp dword ptr [g_kindNext]
+    taken:
+        jmp dword ptr [g_kindTaken]
+    }
+}
+
 /* Volatile-register rotation (regalloc.md section 3a). The scratch selector
  * 0x33273 takes its rotating path at 0x332d5, where it loads the cursor
  * 0x9d710: a pointer into the preference table 0xadff4 whose first three
@@ -2026,6 +2083,16 @@ static int installInlineTrace(void)
         g_cursorSlot = (unsigned long *)((char *)g_real + 0x9d710);
         g_rotateReturn = (char *)g_real + 0x332db;
         if (!patchHook(0x332d5, rotateHook, rotateBytes, sizeof rotateBytes)) return 0;
+    }
+    {
+        char flag[8];
+        g_kindTrace = GetEnvironmentVariableA("HOMM3_VC6_KIND_TRACE", flag, sizeof flag) != 0;
+    }
+    if (g_kindTrace) {
+        static const unsigned char kindBytes[] = {0x80,0x78,0x04,0x07,0x0f,0x84,0x69,0x01,0x00,0x00};
+        g_kindNext = (char *)g_real + 0x736f;
+        g_kindTaken = (char *)g_real + 0x74d8;
+        if (!patchHook(0x7365, kindHook, kindBytes, sizeof kindBytes)) return 0;
     }
     loadAddrKnobs();
     if (g_addrTrace || g_addrSwapCount) {
