@@ -1755,6 +1755,13 @@ inline void addPal24(CSprite* sprite, const TPalette24* pal)
 // (and the plain member read) loads it late, so it is not the source. The
 // table getter at the cache lookup 96.42, at both arms 96.97; a name or
 // table local shared with either arm 94.56..96.05.
+// 2026-12-10: the /Od SoD 3.1 body (0x643760) declares Sdef ahead of the
+// buffer, takes the DEF cursor before the archive read, keeps AddFrame's
+// result and starts the frame pointer at NULL: its frame layout, flat in
+// all three images. It has none of the decode statements; leaving out the
+// sequence header's two self-assignments costs 97.98 -> 96.17 here, and
+// the other groups are flat. Its palette setters are CSprite members
+// (0x4d7dc0, 0x645950), also flat.
 VA(0x0055c7b0, 0x743)
 VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
@@ -1789,11 +1796,10 @@ CSprite* ResourceManager::GetSprite(const char* name)
     }
 
     LODEntry* entry = lodFile->getItemIndex(name);
-    unsigned char* fileData = new unsigned char[entry->size];
-    lodFile->read(fileData, entry->size);
-
     SpriteDefHeader Sdef;
+    unsigned char* fileData = new unsigned char[entry->size];
     unsigned char* definitionPosition = fileData;
+    lodFile->read(fileData, entry->size);
     memcpy(&Sdef, definitionPosition, sizeof(Sdef));
     definitionPosition += sizeof(Sdef);
     // Mac 154068..154098 decodes the copied DEF scalar header in place.
@@ -1850,6 +1856,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
             TCompactSpriteFrameHeader compactHeader;
             TCroppedSpriteFrameHeader croppedHeader;
             unsigned char* frameData;
+            int added;
 
             if (Sdef.type == RType_sprite ||
                 Sdef.type == RType_creature ||
@@ -1886,7 +1893,8 @@ CSprite* ResourceManager::GetSprite(const char* name)
                        compactHeader.m_dataSize);
             }
 
-            CSpriteFrame* frame = static_cast<CSpriteFrame*>(GetFromCache(
+            CSpriteFrame* frame = NULL;
+            frame = static_cast<CSpriteFrame*>(GetFromCache(
                 sequences[sequenceIndex].m_frameNames[frameIndex]));
 
             if (!frame) {
@@ -1920,7 +1928,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
                 AddToCache(frame);
             }
 
-            sprite->AddFrame(sequenceNumber, frame);
+            added = sprite->AddFrame(sequenceNumber, frame);
             delete[] frameData;
         }
     }
