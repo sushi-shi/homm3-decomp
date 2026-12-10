@@ -1220,30 +1220,24 @@ void t_start_bonus::setTown(int)
 // Retail freezes the resized string buffer, then reads/copies 512-byte chunks.
 
 // The length word goes through the canonical value reader, as ScenarioStruct::
-// read's map-size word does. Mac 0x93f80 decodes it with lwbrx straight after
-// the read, with no byte-count test (the value form), and VC6 places the
-// inlined reader's word below the saved infile/result slots and emits
-// retail's single zero store at 0x485dc5 itself: 100%. The earlier scoped
-// `length = 0` temporary, kept for that store, reached 95.1988%: VC6 then
-// zeroed the word twice and homed it beside `remaining`. Native 0x93f8c
-// copies the decoded count into remaining before constructing the string;
-// the loop then reuses count, with separate conditional arms (r31/r30/r29
-// count/remaining/destination roles). No Dreamcast counterpart.
+// read's map-size word does. The body is the unoptimized SoD 3.1 game's
+// (0x4ef6b0, byte for byte at /ZI): the length is the one running count,
+// and each chunk's size is a conditional expression into a loop-scope local
+// beside the chunk. Retail's /O2 bytes are the same as for the earlier
+// two-count form (count copied to remaining, an if/else chunk size), and so
+// are its callers'. Mac 0x93f80 decodes the word with lwbrx straight after
+// the read. No Dreamcast counterpart.
 VA(0x00485d90, 0x1BB)
 MAC_ADDRESS(0x093f48, 0xe8)  // anchor-caller(ScenarioStruct::Read +0x2b), retail-only
 std::string readLengthPrefixedString(TAbstractFile* infile)
 {
-    unsigned int count = readLittleEndianValue<unsigned int>(infile);
-    unsigned int remaining = count;
+    unsigned int remaining = readLittleEndianValue<unsigned int>(infile);
     std::string text;
-    text.resize(count);
+    text.resize(remaining);
     std::string::iterator dest = text.begin();
     while (remaining > 0) {
         char chunk[512];
-        if (remaining < sizeof(chunk))
-            count = remaining;
-        else
-            count = sizeof(chunk);
+        unsigned int count = remaining < sizeof(chunk) ? remaining : sizeof(chunk);
         infile->read(chunk, count);
         std::copy(chunk, chunk + count, dest);
         dest += count;
