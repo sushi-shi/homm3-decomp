@@ -482,6 +482,7 @@ MAC_ADDRESS(0x218bf4, 0xcc)
 DC_LOC(691, 39)
 void soundManager::AdjustSoundVolumes()
 {
+    ds_memsample* handle;
     if (gbNoSound)
         return;
     if (!ds)
@@ -489,7 +490,7 @@ void soundManager::AdjustSoundVolumes()
     if (m_playSounds == 0 && !gbGoSolo)
         return;
     for (int i = 1; i < m_sampleNum; i++) {
-        ds_memsample* handle = m_sampleHandles[i];
+        handle = m_sampleHandles[i];
         if (gConfig.soundOn) {
             if (DigitalReport(handle, SAMPLE_INFO_PLAYING))
                 ModifySample(handle, SAMPLE_MODIFY_RESTORE_VOLUME, iLastVolume[i]);

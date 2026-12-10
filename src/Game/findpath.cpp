@@ -1316,9 +1316,10 @@ MAC_ADDRESS(0x0c7744, 0x64)
 DC_LOC(1434, 9)
 long searchArray::get_travel_time(const army* current_army, long hex) const
 {
+    long turns;
     pathCell* cell = get_hex(hex);
     long speed = current_army->GetSpeed();
-    long turns = (cell->cost + speed - 1) / speed;
+    turns = (cell->cost + speed - 1) / speed;
 
     if (turns < 1)
         turns = 1;

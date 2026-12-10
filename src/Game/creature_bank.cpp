@@ -187,8 +187,8 @@ DC_LOC(166, 61)
 void initialize_creature_bank(type_creature_bank& bank,
                               type_creature_bank_type type)
 {
-    int roll = Random(1, 100);
     int which;
+    int roll = Random(1, 100);
     for (which = 0; which < CREATURE_BANK_LEVEL_COUNT - 1; ++which) {
         roll -= const_creature_bank_traits[type].m_levels[which].m_chance;
         if (roll <= 0)

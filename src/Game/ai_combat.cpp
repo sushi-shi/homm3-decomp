@@ -392,8 +392,9 @@ MAC_ADDRESS(0x026d84, 0x64)
 DC_LOC(437, 10)
 long type_AI_combat_data::get_fastest_speed() const
 {
+    long i;
     long fastest = 0;
-    for (long i = creatures.size(); i-- > 0; )
+    for (i = creatures.size(); i-- > 0; )
         if (creatures[i].number > 0)
             fastest = max(fastest, creatures[i].speed);
     return fastest;

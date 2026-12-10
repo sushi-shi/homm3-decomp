@@ -397,10 +397,12 @@ DC_LOC(365, 24)
 static long get_area_attack_value(const army& current_army, long hex, long our_group, type_AI_combat_parameters& data)
 {
     army_array targets;
+    unsigned i;
+    army* target;
     long total = 0;
     gpCombatManager->mark_area_effect(hex, 1, true, targets);
-    for (unsigned i = targets.size(); i-- != 0; ) {
-        army* target = targets[i];
+    for (i = targets.size(); i-- != 0; ) {
+        target = targets[i];
         if (current_army.Is(creatureUndead) && target->Is(creatureUndead)
                 && target->gridIndex != hex
                 && target->get_second_grid_index() != hex)

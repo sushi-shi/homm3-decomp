@@ -253,6 +253,7 @@ DC_LOC(367, 19)
 long type_AI_combat_parameters::get_exchange_effect(const army& current_army, const army& enemy, long distance) const
 {
     bool ranged = current_army.can_shoot(NULL);
+    long value;
     long our_hits = current_army.get_total_hit_points(simulated);
     long enemy_hits = enemy.get_total_hit_points(simulated);
     long ourLeft = our_hits;
@@ -260,9 +261,9 @@ long type_AI_combat_parameters::get_exchange_effect(const army& current_army, co
     simulate_attack(current_army, ourLeft, enemy, enemyLeft, ranged, distance);
     if (enemyLeft > 0)
         simulate_attack(enemy, enemyLeft, current_army, ourLeft, ranged, 0);
-    long value = enemy.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
-                                              enemy_hits - enemyLeft,
-                                              kills_only && !simulated);
+    value = enemy.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
+                                         enemy_hits - enemyLeft,
+                                         kills_only && !simulated);
     if (our_hits > ourLeft)
         value -= current_army.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
                                                      our_hits - ourLeft,
@@ -2018,13 +2019,14 @@ DC_LOC(2393, 16)
 long type_AI_spellcaster::get_berserk_value(const army* enemy, type_enchant_data caster) const
 {
     army_array targets;
+    unsigned i;
     if (win_likely)
         return 0;
     enemy->get_berserk_targets(targets);
     if (targets.size() == 0)
         return 0;
     long total = 0;
-    for (unsigned i = 0; i < targets.size(); i++)
+    for (i = 0; i < targets.size(); i++)
         total += get_traitor_value(enemy, targets[i]);
     return total / targets.size();
 }

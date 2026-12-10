@@ -313,8 +313,9 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
                                               pathCell& cell)
 {
     if (cell != cell.monster) {
+        long value;
         type_point point = cell;
-        long value = AI_value_of_event(current_hero, point);
+        value = AI_value_of_event(current_hero, point);
         if (value <= -500000000)
             return false;
         if (value < 0) {

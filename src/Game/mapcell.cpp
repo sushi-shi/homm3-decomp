@@ -82,8 +82,8 @@ MAC_ADDRESS(0x11d5f0, 0x284)  // order-map: callers readTimedEventList + readTow
 DC_LOC(85, 39)
 int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
 {
-    int count;
     std::string throwAway;
+    int count;
     count = NewSMapHeader::readString(infile, throwAway);
     count = NewSMapHeader::readString(infile, Message);
 
@@ -666,9 +666,10 @@ MAC_ADDRESS(0x11f834, 0x114)  // caller Load 0xfdbc0; TQuestGuard ctor/load + ve
 void NewfullMap::loadQuestGuardList(
     TAbstractFile* infile, int saveVersion)
 {
+    int i;
     int count = readLittleEndianValue<unsigned short>(infile);
     m_questGuardList.resize(count);
-    for (int i = 0; i < count; ++i) {
+    for (i = 0; i < count; ++i) {
         m_questGuardList[i].load(infile, saveVersion);
         CMapObjectData* quest = static_cast<CMapObjectData*>(
             static_cast<void*>(m_questGuardList[i].getQuest()));
@@ -1990,12 +1991,12 @@ DC_LOC(1914, 156)
 int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                              int saveVersion)
 {
-    char char_buffer;
-    short short_buffer;
-    int int_buffer;
     int count;
-    long number;
+    int int_buffer;
+    short short_buffer;
+    char char_buffer;
     int x;
+    long number;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3552,8 +3553,8 @@ MAC_ADDRESS(0x126268, 0x108)
 DC_LOC(3443, 31)
 int NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
 {
-    unsigned short ushort_buffer;
     int count;
+    unsigned short ushort_buffer;
     char char_buffer;
 
     char_buffer = tempObject.x;
@@ -3966,10 +3967,10 @@ MAC_ADDRESS(0x127278, 0x440)  // order-map: calls readObject 0x502e00 + readObje
 DC_LOC(3838, 84)
 int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
 {
-    int int_buffer;
-    int numObjects;
     int count;
+    int int_buffer;
     int x;
+    int numObjects;
 
     InvalidPlacementList.clear();
     count = infile->read(&int_buffer, sizeof(int_buffer));
@@ -4060,8 +4061,8 @@ MAC_ADDRESS(0x1276b8, 0x138)
 DC_LOC(3924, 36)
 int NewfullMap::saveMapObjects(TAbstractFile* outfile)
 {
-    int int_buffer;
     int count;
+    int int_buffer;
     int x;
 
     int_buffer = ObjectTypes.size();

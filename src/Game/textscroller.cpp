@@ -116,11 +116,12 @@ VA(0x005BA2E0, 0xC6)
 MAC_ADDRESS(0x25b444, 0xfc)
 int type_text_scroller::Open(int newPriority, heroWindow* parent)
 {
+    unsigned int i;
     int result = widget::Open(newPriority, parent);
     if (result)
         return result;
 
-    for (unsigned int i = 0; i < m_lineImages.size(); i++)
+    for (i = 0; i < m_lineImages.size(); i++)
         parent->AddWidget(m_lineImages[i], priority + i + 1);
     parent->AddWidget(m_textSlider, priority + m_lineImages.size() + 1);
 

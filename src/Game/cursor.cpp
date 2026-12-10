@@ -366,10 +366,10 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
             gpWindowManager->UpdateScreen(0, 8, 608, 544);
         } else {
             int walk_speed;
+            int iScrollDelayValue;
             int iterations;
             DATA(0x0063d6f0)
             static const int startVals[3] = { -32, 0, 32 };
-            int iScrollDelayValue;
 
             walk_speed = g_walkSpeedPixels[speedIndex];
             iScrollDelayValue = g_scrollDelayValues[speedIndex];

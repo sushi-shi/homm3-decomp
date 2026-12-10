@@ -742,8 +742,9 @@ DC_LOC(1133, 10)
 void CHeroWindowEx::SetHelpText(THelpText* pHelpText, int start, int stop,
                                 bool copyText)
 {
+    widget* current;
     for (int i = start; i < stop; i++) {
-        widget* current = GetWidget(i);
+        current = GetWidget(i);
         if (current)
             current->set_help_text(pHelpText[i - start].Rollover,
                                    pHelpText[i - start].RightClick, copyText);

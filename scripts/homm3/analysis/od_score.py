@@ -349,7 +349,7 @@ def load_ledger(path: Path = BASELINE) -> dict[tuple[str, str], Banked]:
 def advance(old: Banked | None, row: Row, src_hash: str | None) -> Banked:
     """The next ledger row: MAX holds under an unchanged or unknown source
     fingerprint and resets to CUR under a changed one."""
-    cur = row.score.percent if row.score else None
+    cur = round(row.score.percent, 4) if row.score else None
     value = cur or 0.0
     if old is None:
         maximum = value
@@ -528,7 +528,7 @@ def main(argv: list[str] | None = None) -> int:
                 "unpaired": r.state == "unpaired" and not r.exception,
                 "ambiguous": r.state == "ambiguous",
                 "exceptions": bool(r.exception)}.get(args.list)
-        moved = old is not None and now is not None and old.max != now.max
+        moved = old is not None and now is not None and round(old.max, 4) != round(now.max, 4)
         if args.list and not pick:
             continue
         if not args.list and not (units and (moved or not exact)):

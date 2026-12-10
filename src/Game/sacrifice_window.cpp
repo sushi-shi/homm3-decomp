@@ -703,12 +703,13 @@ DC_ADDRESS(0x1258ac, 0xec)
 DC_LOC(760, 18)
 static std::string convert_with_commas(long value)
 {
+    long position;
     long digits = 0;
     std::string result;
     result = format_string(
         DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), value);
 
-    long position = result.length();
+    position = result.length();
     while (position--) {
         if (++digits == COMMA_DIGIT_THRESHOLD) {
             result.insert(result.begin() + position + 1, ',');
@@ -2220,10 +2221,11 @@ int type_skeleton_window::all_creatures(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        long i;
         type_skeleton_window* window =
             static_cast<type_skeleton_window*>(msg.window);
         move_all_armies(window->armies[0], window->armies[1]);
-        for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             window->update(0, i);
             window->update(1, i);
         }
@@ -2279,9 +2281,10 @@ int type_skeleton_window::sacrifice(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        long i;
         type_skeleton_window* window =
             static_cast<type_skeleton_window*>(msg.window);
-        for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             TCreatureType creatureType = window->armies[1]->armies[i];
             if (creatureType == eCreatureNone)
                 continue;

@@ -43,15 +43,15 @@ bool TFileVersionInfo::GetVersionInfo(const char* name, std::string* buffer) con
         "\\StringFileInfo\\040904e4\\";
     bool found = false;
     if (VersionData) {
-        std::string subBlock;
-        subBlock = usEnglishUnicodeBlock;
-        subBlock += name;
-
+        unsigned int length;
         // VerQueryValue hands back a pointer into the version block, so
         // the SDK types it `LPVOID *`; the queried value is the character
         // buffer the caller copies out.
         void* value;
-        unsigned int length;
+        std::string subBlock;
+        subBlock = usEnglishUnicodeBlock;
+        subBlock += name;
+
         found = VerQueryValueA(VersionData, const_cast<char*>(subBlock.c_str()),
                 &value, &length) != 0;
         if (!found) {
