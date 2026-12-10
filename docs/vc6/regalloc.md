@@ -398,8 +398,9 @@ the inner forwarding body too, not only the caller's spelling.
 fewer before request 5 gives 100). The /Od SoD 3.1 game's body stores
 `getMovementCost()` into two locals that nothing reads, before the
 predecessor copy and after the step (a check the release build compiles
-out). Restoring those two dead stores gives 100: the expanded getter's
-temporary takes its request although the store itself is dead. When a
+out). Restoring those two dead stores gives 100: the stores vanish at /O2,
+but their expanded getters still change the request sequence ahead of the
+tile load. When a
 residual needs a value the code never shows, look for a dead local in the
 /Od body.
 
