@@ -9661,7 +9661,12 @@ VA_COMPGEN(0x0054df40, 0x25, STD_COPY, const_int)
 // (+0x26e); ours reloads it last. Reusing the first loop's index for the
 // completion loop, map and point accessors, the point overload of the
 // group lookup and a named destination position compile identically or
-// lower.
+// lower. The /Od SoD 3.1 body (0x61ab70) writes the placed-group position
+// out (object position plus the offset, the offset's level) into a named
+// position, shares one index between both object loops and reads the
+// extents through getWidth()/getHeight(); written that way the game falls
+// to 93.50 and the map editor to 90.77 (2026-12-10), so the shape here is
+// kept until the difference is found.
 VA(0x005469B0, 0x2B4)
 MAC_ADDRESS(0x24a8c0, 0x44c) // anchor-callee 0x547330; thiscall, ret 0x10
 VA_AT(h3maped, 0x004aa3e9, 0x21a)
