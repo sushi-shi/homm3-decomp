@@ -117,6 +117,12 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWnd;
 // selector, a reference or pointer bound to my_hero, a named background
 // widget (99.856). Initialised from one hero and overwritten 99.52..99.75;
 // a two-hero array 98.28.
+// 2026-12-10 state oracle (`vc6 states --knob bins`): the swap is stack-bin
+// membership. AssignStackBins lists same-size values by reference weight;
+// my_hero and amount both weigh 6 and amount, reaching it first, picks
+// first. With my_hero ahead of amount it takes attacker's parameter bin, as
+// retail's [ebp+8] does (99.99%). The source fact is one more counted
+// reference of my_hero or one fewer of amount.
 VA(0x004702d0, 0x176D)
 DC_ADDRESS(0x068364, 0xe34)
 MAC_ADDRESS(0x07df80, 0x1aec)  // CPResult.pcx + vtable/global stores

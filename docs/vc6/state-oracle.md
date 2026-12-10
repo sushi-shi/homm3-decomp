@@ -137,10 +137,13 @@ First use, `TCombatResultsWindow::TCombatResultsWindow` (game 0x4702d0,
 99.86%): retail's home swap is membership. With `my_hero` (handle 8) moved
 ahead of `videoId` and `amount` it takes the attacker parameter's bin, as
 retail's `[ebp+8]` home shows (99.99%); with bins 9 and 10 (`lossSide` and
-the `rowY`/`type` bin) exchanged as well, 99.99081%. The list is not
-declaration order (`videoId` stands second), and declaring `my_hero` before
-`amount` leaves it in place, so the source fact behind the list order is
-still open.
+the `rowY`/`type` bin) exchanged as well, 99.99081%. Moving `my_hero` just
+ahead of `amount` is enough (`--with binfirst=244,8`, 99.99%; `amount`
+first, 99.86%): both carry weight 6 (`videoId` 11 leads), and the list keeps
+whichever reached a weight first ahead, which here is `amount`. So retail's
+source gives `my_hero` one more weighted reference than `amount`, or
+`amount` one fewer; declaration order does not enter (declaring `my_hero`
+before `amount` is byte-flat).
 
 The list AssignStackBins walks is kept sorted when symbols enter it
 (`0x1fc89`): by size (`+0x20`), and within a size by the accumulated
