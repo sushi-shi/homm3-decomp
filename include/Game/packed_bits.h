@@ -27,6 +27,8 @@ inline void decodePackedBits(const unsigned char* packed, std::bitset<N>& result
 // Probe (2026-10-08): result.set(index, bit) in the loop lifts LoadMap
 // 88.60 -> 93.14 but drops NewSMapHeader::Read/load, ScenarioStruct::read
 // and hero::load and leaves four retained set/reference bodies unemitted.
+// The /Od SoD 3.1 bodies (0x4fce00, 0x4fcec0, 0x4fcf80 for ScenarioStruct::
+// read) take the bit as index % 8; byte-flat at /O2 in every reader.
 template <size_t N>
 inline std::bitset<N> readPackedBits(TAbstractFile* infile)
 {
@@ -34,7 +36,7 @@ inline std::bitset<N> readPackedBits(TAbstractFile* infile)
     unsigned char packed[(N + 7) / 8];
     infile->read(packed, sizeof(packed));
     for (unsigned int index = 0; index < N; ++index)
-        result[index] = (packed[index >> 3] & (1 << (index & 7))) != 0;
+        result[index] = (packed[index >> 3] & (1 << (index % 8))) != 0;
     return result;
 }
 
