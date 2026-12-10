@@ -2022,6 +2022,13 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // 2026-12-07 state oracle: real C2 over root costs 482..642 is best at
 // this body's own 574..630 (95.83); no root cost gives retail's string
 // constructor calls with both option constructors kept out of line.
+// 2026-12-10: the /Od SoD 3.1 body (0x4f2250) writes the option switch in
+// place (all three constructors are inline COMDATs after it, 0x4f2920..)
+// and tests and calls m_options directly. That form scores 87.56 (the
+// replay finds no root cost for it either: best real C2 93.86 at cb
+// 635..647); the direct guard alone on readStartOption 55.02. Its
+// begin/end iterator factories for the legacy copy (0x4fd040..0x4fd0c0,
+// byte-equal to bitsetBegin/bitsetEnd over the ctor) are flat here.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
