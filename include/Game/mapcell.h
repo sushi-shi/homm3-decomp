@@ -623,7 +623,7 @@ public:
     // moves DoEventSkeleton (94.46%) and game::RandomizeEvents: Complete
     // passes ints.
     int GetSkeletonArtifact() const;
-    void SetSkeleton(int id, bool has_treasure, short artifact);
+    void SetSkeleton(int id, bool has_treasure, int artifact);
     TArtifact GetTreasureArtifact() const;
     short GetTreasureSize() const;
     bool TreasureIsArtifact() const;
@@ -1589,11 +1589,11 @@ inline int ExtraInfoUnion::GetSkeletonArtifact() const { return skeleton_info.ar
 
 DC_ADDRESS(0x09c8e4, 0x32)
 DC_LOC(1104, 4)
-inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, short artifact)
+inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, int artifact)
 {
     skeleton_info.id = id;
-    skeleton_info.artifact = artifact;
     skeleton_info.has_treasure = has_treasure;
+    skeleton_info.artifact = artifact;
 }
 
 // DC MapCell.h:1111/1116. The original return domains

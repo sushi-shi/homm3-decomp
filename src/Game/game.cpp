@@ -4016,6 +4016,11 @@ MAC_ADDRESS(0x0d66c8, 0x64)
 DC_LOC(4639, 10)
 static void RandomizeShrine(NewmapCell* cell, const int level)
 {
+    // SoD 3.1 (/Od 0x5473a0, and RandomizeWiseTree at 0x5475c0) reads the
+    // spell and clears the visit bits through the fields, without the two
+    // accessors; both written so are byte-equal at /Od and lower
+    // RandomizeEvents here from 93.44% to 92.81%, so Complete's accessor
+    // calls stay.
     SpellID spell = cell->GetShrineSpell();
     if (spell == eSpellNone) {
         spell = gpGame->GetRandomSpell(level);
@@ -4137,39 +4142,34 @@ MAC_ADDRESS(0x0d6b44, 0x13c)  // dc-order + member receiver
 DC_LOC(4770, 29)
 void game::randomize_university(NewmapCell* cell)
 {
+    // As the /Od SoD 3.1 body has it (0x544e10): the first loop's counter
+    // walks the skills again, an empty for skipping the unavailable ones;
+    // the visit bits and the pool index are stored through the bitfields.
     type_university university;
     std::bitset<kNumSecSkills> availableSkills;
-    long choice;
     long i;
-    TSecondarySkill skill;
     for (i = 0; i < kNumSecSkills; ++i)
         availableSkills[i] = !gpGame->m_ssDisabled[i];
 
     int availableCount = availableSkills.count();
-    for (i = 0; i < 4; ++i) {
-        choice = Random(0, availableCount - 1);
-        skill = eSecSkillPathfinding;
-        for (;;) {
-            if (!availableSkills[skill]) {
-                skill = TSecondarySkill(skill + 1);
-                continue;
-            }
+    for (long slot = 0; slot < 4; ++slot) {
+        long choice = Random(0, availableCount - 1);
+        for (i = 0; ; ) {
+            for (; !availableSkills[i]; ++i)
+                ;
             if (choice == 0)
                 break;
             --choice;
-            skill = TSecondarySkill(skill + 1);
+            ++i;
         }
 
-        university.skills[i] = skill;
-        availableSkills[skill] = false;
+        university.skills[slot] = TSecondarySkill(i);
+        availableSkills[i] = false;
         --availableCount;
     }
 
-    const unsigned long universityIndexBits = 0x01ffe000;
-    cell->clear_visited_bits();
-    unsigned long universityIndex = university_pool.size() & 0xfff;
-    cell->extraInfo = (cell->extraInfo & ~universityIndexBits)
-        | (universityIndex << 13);
+    cell->university_info.visited_bits = 0;
+    cell->university_info.index = university_pool.size();
     university_pool.push_back(university);
 }
 
