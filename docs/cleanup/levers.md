@@ -544,3 +544,23 @@ MK) names that state: C2 substitutes the `new` result temporary stored to
 `overWin` (or to `overviewBank`) by the global only for a file static
 (state-oracle.md, "Linkage"); the HD Android port's dynamic symbols also
 name both as external globals.
+
+## `int` return type for AI_value_of_event (coordinator with Holista, 2026-12-10)
+
+Game `AI_value_of_event(const hero*, type_point, long&)` (philai.cpp,
+98.27% -> 100%). The structure is recovered from the SoD 3.1 /Od build: its
+own `case SHIPWRECK_SURVIVOR:` arm (tail-merged into the tomb by VC6; its
+`gpCurPlayer` load is the scratch request the shipyard arm was missing) and
+SoD's `knows || full` tomb test; the body is byte-equal to od 0x5e90e0. The
+inline oracle puts retail's call set at root cost 1850..1870; that source
+costs 1883. Declaring the overload `int` instead of `long` removes one
+int->long conversion tuple per int-valued return (about 25), giving 1858,
+and the function is exact. Dreamcast's CodeView types it `long` (RoE); the
+/Od build and retail cannot distinguish the two and the decorated name is
+ours, so `int` is a fit. Keeping `long` needs the same tuples elsewhere
+(casts to long at the int returns, long-returning `TSeerHut::getValue`,
+`hero::MoraleIncreaseValue`/`LuckIncreaseValue`), which only reaches the
+window's edge. Cleanup target: Complete's real declarations of those
+value helpers. Related mechanism (Holista): string literals passed to a
+`const char*` parameter cost one more convert tuple than to `char*`, which
+may bear on oldmain's lighter retail body.
