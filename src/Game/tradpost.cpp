@@ -1858,6 +1858,18 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
 // alone makes this body exact but moves TGiveResourceWindow::Update and
 // TSellCreatureWindow::Update (and no second linkage change repairs them),
 // so it is symbol-table state, not this statement's source.
+// 2026-12-10 (`vc6 states --knob linkage`): with the three Updates in their
+// /Od SoD 3.1 shape (odbuild diff: equal but for the shared "" literal) only
+// g_priceRatio's storage class moves them. As a file static C2 keeps two
+// more back-end temporaries here and the address sum is reassociated the
+// other way; as an external definition this body is exact, the give body
+// stays exact and the sell-creature body keeps its ratio load in the
+// iRightQty register instead of retail's temporary and copy (99.81). No
+// other storage (external reference, initialized definition, address-taken
+// flag) and no other global's linkage gives both, and no handle, phase,
+// rotation, coloring, priority, stack-bin or address state repairs the
+// sell body under the external one, so the static (the sell body's state)
+// stays.
 VA(0x005ea6e0, 0x862)
 DC_ADDRESS(0x188fa4, 0x602)
 MAC_ADDRESS(0x1f5ad8, 0x900)  // ordermap clean run + arity ret 4
@@ -2085,10 +2097,25 @@ MAC_ADDRESS(0x1f63d8, 0x794)
 DC_LOC(1240, 224)
 void TGiveResourceWindow::Update(bool bUpdate)
 {
+    // Declarations in the /Od SoD 3.1 body's order (0x70fa30), as in
+    // TTradeResourceWindow::Update: msg, the two loop counters, an int zeroed
+    // here and never read, and in the offer arm the two quantities, which
+    // this dialog computes and never prints.
     message msg;
+    int side;
+    int resource;
+    int iTradeQty = 0;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
+        int rightQty, iLeftQty;
+        if (g_offeredPerUnit) {
+            rightQty = 1;
+            iLeftQty = g_priceRatio;
+        } else {
+            rightQty = g_priceRatio;
+            iLeftQty = 1;
+        }
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_GIVE_RESOURCE_FORMAT],
                 gResourceNames[g_offeredSelection],
                 gColors[
@@ -2130,7 +2157,6 @@ void TGiveResourceWindow::Update(bool bUpdate)
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
-    int widgetOff = 6;
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
         SetWidgetOn(MARKET_DEAL_ID);
         SetWidgetOn(4);
@@ -2150,17 +2176,17 @@ void TGiveResourceWindow::Update(bool bUpdate)
         SetWidgetDisabled(6);
     }
 
-    if (g_marketSource != MARKET_SOURCE_TRADING_POST && g_sellingHero
-        && g_marketSource != MARKET_SOURCE_FREELANCER
-        && (gpTownManager->currTown->townType == TOWN_TOWER
-            || gpTownManager->currTown->townType == TOWN_DUNGEON)
-        && gpTownManager->currTown->HasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
-        SetWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
-    } else {
+    if (g_marketSource == MARKET_SOURCE_TRADING_POST || g_sellingHero == NULL ||
+        g_marketSource == MARKET_SOURCE_FREELANCER ||
+        (gpTownManager->currTown->townType != TOWN_TOWER &&
+         gpTownManager->currTown->townType != TOWN_DUNGEON) ||
+        !gpTownManager->currTown->HasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
         SetWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);
+    } else {
+        SetWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
     }
 
-    for (int side = 0; side < 2; ++side) {
+    for (side = 0; side < 2; ++side) {
         if (g_offeredSelection != -1 && g_wantedSelection != -1) {
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (side == 0) {
@@ -2170,7 +2196,6 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
                 msg.extra = reinterpret_cast<int>(gText);
-                int quantityPerTrade = g_priceRatio;
                 if (g_offeredPerUnit)
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
@@ -2180,7 +2205,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_selectedUnits * quantityPerTrade);
+                            g_selectedUnits * g_priceRatio);
             } else {
                 msg.extra = m_slotPlayerColor[g_wantedSelection];
                 msg.codeY = 13;
@@ -2195,11 +2220,11 @@ void TGiveResourceWindow::Update(bool bUpdate)
             BroadcastMessage(msg);
         }
 
-        for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+        for (resource = 0; resource < NUM_RESOURCES; ++resource) {
             if (side == 0) {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = resource + 21;
-                msg.extra = widgetOff;
+                msg.extra = 6;
                 BroadcastMessage(msg);
                 msg.codeY = MARKET_SELL_WOOD_ID + resource;
                 BroadcastMessage(msg);
@@ -2219,9 +2244,10 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 msg.extra = g_resourceValueWidgetY[resource];
                 BroadcastMessage(msg);
 
-                msg.codeX =
-                    g_offeredSelection == resource ? widget::WIDGET_SET_STATUS
-                                                   : widgetOff;
+                if (g_offeredSelection == resource)
+                    msg.codeX = widget::WIDGET_SET_STATUS;
+                else
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = MARKET_SELL_WOOD_ID + resource;
                 msg.extra = widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
@@ -2235,7 +2261,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_STATUS;
-                    msg.extra = widgetOff;
+                    msg.extra = 6;
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -2244,12 +2270,12 @@ void TGiveResourceWindow::Update(bool bUpdate)
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_STATUS;
-                    msg.extra = widgetOff;
+                    msg.extra = 6;
                     BroadcastMessage(msg);
                 } else {
-                    msg.codeX = widgetOff;
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
                     msg.codeY = resource + 77;
-                    msg.extra = widgetOff;
+                    msg.extra = 6;
                     BroadcastMessage(msg);
                     msg.codeY = resource + 49;
                     BroadcastMessage(msg);
@@ -2259,9 +2285,10 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 msg.codeY = GIVE_RECIPIENT_SLOT_0_ID + resource;
                 BroadcastMessage(msg);
 
-                msg.codeX =
-                    g_wantedSelection == resource ? widget::WIDGET_SET_STATUS
-                                               : widgetOff;
+                if (g_wantedSelection == resource)
+                    msg.codeX = widget::WIDGET_SET_STATUS;
+                else
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = GIVE_RECIPIENT_SLOT_0_ID + resource;
                 msg.extra = widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
@@ -2645,21 +2672,27 @@ MAC_ADDRESS(0x1f7964, 0x7e0)  // ordermap clean run + arity ret 4
 DC_LOC(1920, 235)
 void TSellCreatureWindow::Update(bool bUpdate)
 {
-    int iTempMaxUnitsToTrade;
-    int bTempLeftDenominated;
-    int iTempTradeRatio;
+    // Declarations in the /Od SoD 3.1 body's order (0x711340), as in
+    // TTradeResourceWindow::Update: msg, the two loop counters, an int zeroed
+    // here and never read, the three ComputeTradeRatios results; in the offer
+    // arm the two quantities.
     message msg;
-    int iRightQty;
-    int iLeftQty;
+    int side;
+    int row;
+    int iTradeQty = 0;
+    int iTempTradeRatio;
+    int bTempLeftDenominated;
+    int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
+        int iRightQty, iLeftQty;
         if (g_offeredPerUnit) {
-            iLeftQty = g_priceRatio;
             iRightQty = 1;
+            iLeftQty = g_priceRatio;
         } else {
-            iLeftQty = 1;
             iRightQty = g_priceRatio;
+            iLeftQty = 1;
         }
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_CREATURE_FOR_RESOURCE_FORMAT], iLeftQty,
                 iLeftQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
@@ -2699,7 +2732,6 @@ void TSellCreatureWindow::Update(bool bUpdate)
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
-    int widgetOff = 6;
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
         SetWidgetOn(MARKET_DEAL_ID);
         SetWidgetOn(MARKET_MAX_ID);
@@ -2727,7 +2759,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
         SetWidgetOff(MARKET_TAB_SELL_ARTIFACT_ID);
     }
 
-    for (int side = 0; side < 2; ++side) {
+    for (side = 0; side < 2; ++side) {
         if (g_offeredSelection != -1 && g_wantedSelection != -1) {
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (side == 0) {
@@ -2772,11 +2804,11 @@ void TSellCreatureWindow::Update(bool bUpdate)
         // Seven rows per pane: the hero's army slots on the creature side
         // (side 0) and the resources on the other; the bound is the resource
         // count, equal to armyGroup::ARMY_GROUP_SLOT_COUNT.
-        for (int row = 0; row < NUM_RESOURCES; ++row) {
+        for (row = 0; row < NUM_RESOURCES; ++row) {
             if (side == 0) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = MARKET_CREATURE_SLOT_0_ID + row;
-                msg.extra = widgetOff;
+                msg.extra = 6;
                 BroadcastMessage(msg);
 
                 if (g_sellingHero->heroArmy.numTroops[row] == 0) {
@@ -2789,7 +2821,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                     BroadcastMessage(msg);
 
                     msg.codeY = row + 132;
-                    msg.extra = widgetOff;
+                    msg.extra = 6;
                     BroadcastMessage(msg);
 
                     msg.codeY = row + 35;
@@ -2814,15 +2846,17 @@ void TSellCreatureWindow::Update(bool bUpdate)
                 }
                 BroadcastMessage(msg);
 
-                msg.codeX = g_offeredSelection == row
-                    ? widget::WIDGET_SET_STATUS : widgetOff;
+                if (g_offeredSelection == row)
+                    msg.codeX = widget::WIDGET_SET_STATUS;
+                else
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = MARKET_CREATURE_SLOT_0_ID + row;
                 msg.extra = widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = row + 42;
-                msg.extra = widgetOff;
+                msg.extra = 6;
                 BroadcastMessage(msg);
                 msg.codeY = MARKET_BUY_WOOD_ID + row;
                 BroadcastMessage(msg);
@@ -2837,26 +2871,27 @@ void TSellCreatureWindow::Update(bool bUpdate)
                                        &iTempTradeRatio,
                                        &bTempLeftDenominated,
                                        &iTempMaxUnitsToTrade);
-                    if (!bTempLeftDenominated && iTempTradeRatio != 1)
-                        sprintf(gText,
-                                DATA_COMPGEN(0x0068c5dc,
-                                             creatureInverseFormat,
-                                             "1/%d"),
-                                iTempTradeRatio);
-                    else
+                    if (bTempLeftDenominated || iTempTradeRatio == 1)
                         sprintf(gText,
                                 DATA_COMPGEN(0x00660a1c,
                                              decimalFormat,
                                              "%d"),
+                                iTempTradeRatio);
+                    else
+                        sprintf(gText,
+                                DATA_COMPGEN(0x0068c5dc,
+                                             creatureInverseFormat,
+                                             "1/%d"),
                                 iTempTradeRatio);
                 } else {
                     sprintf(gText, "");
                 }
                 BroadcastMessage(msg);
 
-                msg.codeX =
-                    g_wantedSelection == row ? widget::WIDGET_SET_STATUS
-                                               : widgetOff;
+                if (g_wantedSelection == row)
+                    msg.codeX = widget::WIDGET_SET_STATUS;
+                else
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = MARKET_BUY_WOOD_ID + row;
                 msg.extra = widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
