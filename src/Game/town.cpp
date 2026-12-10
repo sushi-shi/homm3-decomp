@@ -1375,8 +1375,9 @@ DC_LOC(1732, 22)
 static void show_building_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards)
 {
+    int i;
     std::string text;
-    for (int i = 0; i < rewards.size(); i++) {
+    for (i = 0; i < rewards.size(); i++) {
         if (i > 0) {
             if (i == rewards.size() - 1)
                 text += (*GameText)[GENERAL_TEXT_LIST_AND];
@@ -1768,9 +1769,10 @@ DC_LOC(2168, 25)
 __int64 town::get_buildable_mask() const
 {
     __int64 activeMask = get_building_mask();
+    __int64 requirements;
     __int64 mask = 0;
     for (int building = 0; building < MAX_BUILDING_TYPE; building++) {
-        __int64 requirements = gHierarchyMask[townType][building];
+        requirements = gHierarchyMask[townType][building];
         if (gpGame->is_tutorial && building == DWELLING_2_ID
             && townType == TOWN_CASTLE)
             requirements &= ~bitNumber[BLACKSMITH_ID];
@@ -1816,10 +1818,11 @@ DC_LOC(2224, 16)
 short town::get_build_cost(type_building_id building, EGameResource* types,
                          int* amounts) const
 {
+    short resource;
     short count = 0;
     const int* costs = get_build_cost_array(building);
     memset(amounts, 0, NUM_RESOURCES * sizeof(int));
-    for (short resource = 0; resource < NUM_RESOURCES; resource++) {
+    for (resource = 0; resource < NUM_RESOURCES; resource++) {
         if (costs[resource] > 0) {
             types[count] = EGameResource(resource);
             amounts[count++] = costs[resource];
@@ -1889,8 +1892,8 @@ DC_LOC(2312, 28)
 void town::hire(hero* new_hero, long player_id)
 {
     playerData* player = &gpGame->player[player_id];
-    int recruitSlot;
     THeroID heroId = new_hero->id;
+    int recruitSlot;
     for (recruitSlot = 0; recruitSlot < 2; recruitSlot++) {
         if (player->recruits[recruitSlot] == heroId)
             break;
