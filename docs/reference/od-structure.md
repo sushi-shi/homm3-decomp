@@ -49,9 +49,12 @@ changes, reported apart and not counted as misses:
   `fillLinesVector` step over a byte above 0xa0 (found by scanning every
   paired /Od body for `cmp reg, 0xa0` that ours lacks; no other function
   has it);
-- `randomize_witch_hut` (game.cpp): Complete's mask filtering;
 - `widget::widget(short x6)`: SoD 3.1 zeroes three more fields and reports
   an off-screen rectangle through an `ostringstream` message box.
+
+`randomize_witch_hut` was listed too, as Complete's mask filtering; SoD 3.1
+filters through the map's disabled skills as well (`game+0x4e658`), and
+the body now has the /Od shape.
 
 The /Od build links the debug CRT (`_CrtDbgReport`, `dbgheap.c`), so
 `_DEBUG` code is present: `widget`'s report, the `ostringstream` diagnostic

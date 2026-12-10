@@ -3976,9 +3976,72 @@ MAC_ADDRESS(0x0d6580, 0x50)
 DC_LOC(4524, 84)
 static void RandomizeArtifact(NewmapCell* cell)
 {
-    if (!cell->IsCustomized()) {
-        Random(0, 99);
-        cell->artifact_info.price = const_free_artifact;
+    // SoD 3.1's body (/Od 0x546f30). The roll is overwritten with 0 right
+    // after it is drawn (paid and guarded artifacts were switched off in
+    // RoE 1.4), so /O2 keeps only the Random call and the free price.
+    short roll;
+    MapArtifactInfo* info;
+    int artifactCost;
+    int count;
+    int fightValue;
+    int monster;
+    if (cell->IsCustomized())
+        return;
+    info = &cell->artifact_info;
+    roll = Random(0, 99);
+    roll = 0;
+    if (roll < 48) {
+        info->price = const_free_artifact;
+    } else if (roll < 54) {
+        info->price = const_artifact_requires_wisdom;
+    } else if (roll < 60) {
+        info->price = const_artifact_requires_leadership;
+    } else if (roll < 80) {
+        switch (akArtifactTraits[cell->objectIndex].m_class) {
+        case ArtifactClassTreasure:
+            info->price = const_artifact_costs_2000;
+            break;
+        case ArtifactClassMinor:
+            info->price = const_artifact_costs_2500;
+            break;
+        default:
+            info->price = const_artifact_costs_3000;
+        }
+        info->resource_price = EGameResource(Random(0, 5));
+    } else {
+        artifactCost = akArtifactTraits[cell->objectIndex].m_cost;
+        count = 0;
+        monster = eCreatureCatapult;
+        if (!gpGame->m_gameVersion)
+            monster = eCreaturePixie;
+        while (--monster >= 0) {
+            if (akCreatureTypeTraits[monster].AI_value > artifactCost)
+                continue;
+            if (akCreatureTypeTraits[monster].level < 0)
+                continue;
+            count++;
+        }
+        if (count == 0) {
+            info->price = const_free_artifact;
+            return;
+        }
+        count = Random(1, count);
+        monster = eCreatureCatapult;
+        if (!gpGame->m_gameVersion)
+            monster = eCreaturePixie;
+        while (--monster >= 0) {
+            if (akCreatureTypeTraits[monster].AI_value > artifactCost)
+                continue;
+            if (akCreatureTypeTraits[monster].level < 0)
+                continue;
+            count--;
+            if (count == 0)
+                break;
+        }
+        fightValue = akCreatureTypeTraits[monster].AI_value;
+        info->guard = TCreatureType(monster);
+        info->price = const_artifact_defended;
+        info->guard_qty = (artifactCost + fightValue / 2) / fightValue;
     }
 }
 
@@ -4017,16 +4080,15 @@ DC_LOC(4639, 10)
 static void RandomizeShrine(NewmapCell* cell, const int level)
 {
     // SoD 3.1 (/Od 0x5473a0, and RandomizeWiseTree at 0x5475c0) reads the
-    // spell and clears the visit bits through the fields, without the two
-    // accessors; both written so are byte-equal at /Od and lower
-    // RandomizeEvents here from 93.44% to 92.81%, so Complete's accessor
-    // calls stay.
-    SpellID spell = cell->GetShrineSpell();
+    // spell and clears the visit bits through the fields; Dreamcast calls
+    // GetShrineSpell and clear_visited_bits here. SoD is the closer
+    // ancestor of Complete.
+    SpellID spell = SpellID(cell->shrine_info.spell);
     if (spell == eSpellNone) {
         spell = gpGame->GetRandomSpell(level);
         cell->shrine_info.spell = spell;
     }
-    cell->clear_visited_bits();
+    cell->shrine_info.visited_bits = 0;
 }
 
 // Inlined in RandomizeEvents.
@@ -4050,7 +4112,9 @@ static void randomize_wagon(NewmapCell* cell)
     }
 }
 
-// DC 4682..4684 writes the id, clears visit bits, then draws the price.
+// DC 4682..4684 writes the id, clears visit bits, then draws the price;
+// SoD 3.1 (/Od 0x5475c0) clears them through the field, not
+// clear_visited_bits.
 // Complete's TREE_OF_KNOWLEDGE arm preserves those same packed lanes.
 DC_ADDRESS(0x0abe30, 0x5e)
 MAC_ADDRESS(0x0d6844, 0x60)
@@ -4058,7 +4122,7 @@ DC_LOC(4681, 5)
 static void RandomizeWiseTree(short id, NewmapCell* cell)
 {
     cell->tree_info.id = id;
-    cell->clear_visited_bits();
+    cell->tree_info.visited_bits = 0;
     cell->tree_info.price = WiseTreePrices(Random(0, 2));
 }
 
@@ -4093,8 +4157,8 @@ MAC_ADDRESS(0x0d698c, 0xa0)
 DC_LOC(4724, 24)
 static void randomize_tomb(NewmapCell* cell)
 {
-    int level;
     int i = Random(0, 99);
+    int level;
     if (i < 30) {
         level = ArtifactClassTreasure;
     }
@@ -4175,37 +4239,35 @@ void game::randomize_university(NewmapCell* cell)
 
 // Inlined in RandomizeEvents. DC proves the
 // TSecondarySkill local but predates Complete's mask filtering.
-// SoD 3.1 differs (/Od 0x547970, 345 bytes, reproduced byte for byte by
-// this shape): `int i;` declared ahead of the bitset and used by both
-// loops, the count overwritten by its own draw (`count = Random(1,
-// count)`), `if (possibleSkills[i]) { if (--count <= 0) break; }` and
-// `set_witch_skill(TSecondarySkill(i))`. Complete's expansion in
-// RandomizeEvents is closer to the body below (93.44% against 93.20%).
+// The body is SoD 3.1's (/Od 0x547970, byte-equal at /ZI), including the
+// filter on the map's disabled skills: `int i` serves both loops and the
+// count is overwritten by its own draw.
 DC_ADDRESS(0x0ac168, 0x3a)
 MAC_ADDRESS(0x0d6c80, 0x16c)
 DC_LOC(4804, 9)
 static void randomize_witch_hut(NewmapCell* cell)
 {
+    int i;
     std::bitset<kNumSecSkills> possibleSkills(cell->extraInfo);
+    int count;
     cell->extraInfo = 0;
     if (possibleSkills.none())
         possibleSkills = ~std::bitset<kNumSecSkills>();
 
-    int i;
     for (i = 0; i < kNumSecSkills; ++i)
         possibleSkills[i] = possibleSkills[i]
             && !gpGame->m_ssDisabled[i];
 
-    TSecondarySkill skill;
-    int count = possibleSkills.count();
+    count = possibleSkills.count();
     if (count > 0) {
-        int choice = Random(1, count);
-        for (skill = eSecSkillPathfinding; skill < kNumSecSkills;
-             skill = TSecondarySkill(skill + 1)) {
-            if (possibleSkills[skill] && --choice <= 0)
-                break;
+        count = Random(1, count);
+        for (i = 0; i < kNumSecSkills; ++i) {
+            if (possibleSkills[i]) {
+                if (--count <= 0)
+                    break;
+            }
         }
-        cell->set_witch_skill(skill);
+        cell->set_witch_skill(TSecondarySkill(i));
     }
     else {
         cell->set_witch_skill(eSecSkillNone);
@@ -4546,6 +4608,12 @@ void game::match_underground_gates()
 // 98.29..98.64 at 2720..2730, 92.75 and lower under 2715. No root cost
 // gives 100% with this source, so the replay's 2734..2753 is the call set
 // only; about 170 tuples are still unidentified.
+// 2026-12-10: with RandomizeArtifact, RandomizeShrine, RandomizeWiseTree,
+// randomize_witch_hut and randomize_tomb in their SoD 3.1 /Od shapes
+// (each byte-equal at /ZI) this body is 92.51% and SetWagon is called out
+// of line as retail does. `vc6 states --knob inline` reaches 100.00 at root
+// cost 2989..3009; this body costs 2927 (`vc6 cb`), so Complete's source
+// carries 62..82 more IL tuples than ours with the same /Od code.
 VA(0x004c0cc0, 0x1668)
 DC_ADDRESS(0x0ac910, 0x1278)
 MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order
