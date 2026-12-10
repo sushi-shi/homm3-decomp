@@ -5104,13 +5104,19 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // 2026-11-28: also flat or lower: pointer-plus-index, index[array], a
 // traits pointer local, an unsigned index, an own loop counter, the test
 // folded into the store, set(i, v) (93.90%) and set(i) under an if (98.35%).
+// 2026-12-10: the /Od SoD 3.1 body (0x547be0) reads the map index through
+// getCurrentMap() and stores the combo test without a local (both flat
+// here). Its direct `disabledArtifacts = readPackedBits(...)` and its
+// begin/end iterator factories for the copies each give 97.85 (the trailing
+// clear() expansions move); the state oracle finds no compiler state for
+// the [eax+esi] residual, and a combo-loop counter of its own is flat.
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
 DC_LOC(5600, 84)
 bool game::LoadMap(TAbstractFile* mapFile)
 {
-    if (sMapHeader.Read(mapFile, sCampaign.iCurMap) < 0) {
+    if (sMapHeader.Read(mapFile, sCampaign.getCurrentMap()) < 0) {
         return false;
     }
 
@@ -5146,8 +5152,8 @@ bool game::LoadMap(TAbstractFile* mapFile)
             disabledArtifacts = serializedArtifacts;
         } else {
             for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
-                bool isComboArtifact = akArtifactTraits[artifact].m_comboType != -1;
-                disabledArtifacts[artifact] = isComboArtifact;
+                disabledArtifacts[artifact] =
+                    akArtifactTraits[artifact].m_comboType != -1;
             }
 
             std::bitset<kNumABArtifacts> serializedArtifacts = readPackedBits<kNumABArtifacts>(mapFile);
