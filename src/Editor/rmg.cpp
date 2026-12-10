@@ -6957,46 +6957,65 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // prologue's parameter copies (requests 1 and 3), so it is a load-like
 // operation whose register the final code never shows. Its defining
 // expression is still unnamed.
+// 2026-12-10: written as the /Od SoD 3.1 game has it (0x6119a0), game
+// 99.90 -> 100, the editor stays exact. Every local at function scope in
+// its frame order (nearby, previous, bounds, item, two costs, zone); the
+// costs through getMovementCost(), the predecessor through getPreviousTile(),
+// the guard colour through a named local, both marks cleared by
+// setConnection(false, 0), the bounds from the position fields, one cell
+// pointer for the walk and the scan. The /Od body also reads the cell's
+// cost before and after each step into two locals nothing reads (a check
+// the release build compiles out, presumably): those two getMovementCost()
+// calls are the missing value ahead of the second setPathClearance.
+// SoD's /Od body also prints "(%i,%i,%i) is unconnected." on the early
+// return; Complete's has no such call.
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
 VA_AT(h3maped, 0x004a5a23, 0x1e4)
 void type_random_map_generator::openConnectionPath(
     TRmgMapPosition position, unsigned char narrow)
 {
-    TRmgMapItem* item = getMapItem(position);
-    int zone = item->getZone();
-    if (item->m_movement.m_cost >= RMG_REACHED_COST_LIMIT)
+    TRmgMapPosition nearby;
+    TRmgMapPosition previous;
+    TRmgZoneBounds bounds;
+    TRmgMapItem* item;
+    int cost;
+    int nextCost;
+    int zone;
+    item = getMapItem(position);
+    zone = item->getZone();
+    if (item->getMovementCost() >= RMG_REACHED_COST_LIMIT)
         return;
-    while (item->m_movement.m_cost > 0) {
+    while (item->getMovementCost() > 0) {
         if (item->isConnectionPresent()) {
+            int guardColor = item->getGuardColor();
             TRmgObjectPropertiesRef* properties = selectObjectPrototype(
-                eTerrainDirt, BORDER_GUARD, item->getGuardColor());
+                eTerrainDirt, BORDER_GUARD, guardColor);
             type_object* object = new type_object(properties);
-            item->m_connection.m_present = 0;
-            item->m_connection.m_guardColor = 0;
+            item->setConnection(false, 0);
             item->setPathClearance(1);
             addObject(object, position);
         }
         item->setPathClearance(1);
-        TRmgMapPosition previous = item->m_previousTile;
+        cost = item->getMovementCost();
+        previous = item->getPreviousTile();
         if (!narrow) {
-            TRmgZoneBounds bounds;
             bounds.m_minimumX = max(position.m_x - 1, 0);
             bounds.m_minimumY = max(position.m_y - 1, 0);
-            bounds.m_maximumX = min(position.getX() + 2, m_map.getWidth());
-            bounds.m_maximumY = min(position.getY() + 2, m_map.getHeight());
-            TRmgMapPosition nearby;
+            bounds.m_maximumX = min(position.m_x + 2, m_map.getWidth());
+            bounds.m_maximumY = min(position.m_y + 2, m_map.getHeight());
             nearby.m_z = position.m_z;
             for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                 for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                    TRmgMapItem* cell = m_map.getMapItem(nearby);
-                    if (cell->m_zoneState.m_zone == zone)
-                        cell->setObstacleFill(0);
+                    item = m_map.getMapItem(nearby);
+                    if (item->getZone() == zone)
+                        item->setObstacleFill(0);
                 }
             }
         }
         position = previous;
-        item = getMapItem(previous);
+        item = getMapItem(position);
+        nextCost = item->getMovementCost();
     }
 }
 

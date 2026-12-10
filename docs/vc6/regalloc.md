@@ -392,6 +392,17 @@ the caller (getScenario(), a named scenario local, direct m_scenarios[]) and
 stayed flat: when the rotation step sits between two nested inlines, check
 the inner forwarding body too, not only the caller's spelling.
 
+**Fourth case: a dead getter result (2026-12-10).** The RMG's
+`openConnectionPath` kept one rotating request too few ahead of its second
+`setPathClearance(1)` tile load (99.90; the state oracle said one request
+fewer before request 5 gives 100). The /Od SoD 3.1 game's body stores
+`getMovementCost()` into two locals that nothing reads, before the
+predecessor copy and after the step (a check the release build compiles
+out). Restoring those two dead stores gives 100: the expanded getter's
+temporary takes its request although the store itself is dead. When a
+residual needs a value the code never shows, look for a dead local in the
+/Od body.
+
 ### 3a-2. A local that one statement takes the address of stays in memory (2026-12-06)
 
 **Symptom.** Retail stores a pointer local to its frame home and reloads it
