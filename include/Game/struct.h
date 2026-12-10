@@ -75,7 +75,7 @@ public:
     {
         int dx = x - p2.x;
         int dy = y - p2.y;
-        return dx * dx + dy * dy;
+        return dy * dy + dx * dx;
     }
 };
 #if defined(__MWERKS__)
@@ -257,6 +257,13 @@ namespace GameTime {
     inline unsigned long NextFrameTime(unsigned long this_frame,
                                        long interval)
     {
+        // The /Od SoD 3.1 body (0x4ef1e0-style, `cmp; jle; tmp = interval;
+        // jmp; tmp = lag; return this_frame + tmp`) selects the longer of the
+        // two into a second slot and leaves lag as it was. Both spellings of
+        // that (a conditional expression; a second local set by if / else)
+        // move exact bodies that do not call this (initialize_game_data
+        // 97.04; CampaignBriefHandler 94.26 and army::Fly 99.92), so the
+        // reassigning form stays until those are understood.
         long lag = ElapsedSince(this_frame);
         if (interval > lag)
             lag = interval;

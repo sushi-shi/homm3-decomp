@@ -234,6 +234,9 @@ DC_ADDRESS(0x05abe4, 0x10)
 DC_LOC(236, 3)
 inline const char* widget::get_rclick_text() const
 {
+    // The /Od SoD 3.1 body returns from an if and from its else (0x4189f0
+    // shape; Dreamcast: three lines). Written so, the fitted
+    // CampaignBriefHandler, which expands this, drops from 100% to 94.26%.
     return RightClick ? RightClick : RollOver;
 }
 

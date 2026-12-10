@@ -1622,11 +1622,10 @@ public:
     // GetCurrTown.
     DC_ADDRESS(0x002ed4, 0x44)
     DC_LOC(991, 1)
+    // One expression (/Od SoD 3.1 0x4401f0-style temporary; DC one line).
     hero* GetCurrHero()
     {
-        if (GetCurrHeroId() != -1)
-            return &heroPool[GetCurrHeroId()];
-        return NULL;
+        return GetCurrHeroId() != -1 ? &heroPool[GetCurrHeroId()] : NULL;
     }
 
     // DC-attested inline Game.h member, inlined in CheckCastSpell.
@@ -1655,11 +1654,11 @@ public:
 
     DC_ADDRESS(0x01ff40, 0x58)
     DC_LOC(1023, 1)
+    // One expression, as the /Od SoD 3.1 body selects it into a temporary
+    // (0x43ff20) and Dreamcast's one-line span says.
     town* GetCurrTown()
     {
-        if (GetCurrTownId() != -1)
-            return &townPool[GetCurrTownId()];
-        return NULL;
+        return GetCurrTownId() != -1 ? &townPool[GetCurrTownId()] : NULL;
     }
 
     DC_ADDRESS(0x01ff98, 0x14)

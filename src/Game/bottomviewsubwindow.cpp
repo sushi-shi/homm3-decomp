@@ -627,6 +627,12 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
     };
 
+    // Locals as the /Od SoD 3.1 body has them (0x4994c0): i at function
+    // scope ahead of which; one level variable for the hall frame and then
+    // the fort frame; the silo icons through a typed local in each arm;
+    // displaySlot ahead of id.
+    int i;
+
     Widgets.reserve(25);
 
     Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
@@ -639,31 +645,30 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     Widgets.push_back(new textWidget(66, 1, 107, 16, which->cName.c_str(),
         "smalfont.fnt", font::WHITE, 0x7d2, 0, 0, 8));
 
-    int hallLevel = 0;
+    int level = 0;
     if (which->HasBuilding(HALL_TOWN_ID, false))
-        hallLevel = 1;
+        level = 1;
     else if (which->HasBuilding(HALL_CITY_ID, false))
-        hallLevel = 2;
+        level = 2;
     else if (which->HasBuilding(HALL_CAPITOL_ID, false))
-        hallLevel = 3;
+        level = 3;
 
-    std::string town_size_name = gTownSizeNames[hallLevel];
+    std::string town_size_name = gTownSizeNames[level];
 
     Widgets.push_back(new iconWidget(67, 31, 34, 34, 0x7d3, "itmtls.def",
-        hallLevel, 0, false, 0, 0x10));
+        level, 0, false, 0, 0x10));
 
-    int fortLevel;
     if (which->HasBuilding(CASTLE_FORT_ID, false))
-        fortLevel = 0;
+        level = 0;
     else if (which->HasBuilding(CASTLE_CITADEL_ID, false))
-        fortLevel = 1;
+        level = 1;
     else if (which->HasBuilding(CASTLE_CASTLE_ID, false))
-        fortLevel = 2;
+        level = 2;
     else
-        fortLevel = 3;
+        level = 3;
 
     Widgets.push_back(new iconWidget(105, 31, 34, 34, 0x7d4, "itmcls.def",
-        fortLevel, 0, false, 0, 0x10));
+        level, 0, false, 0, 0x10));
 
     if (which->garrisonHero != -1)
         Widgets.push_back(new bitmapBorder(149, 76, 22, 30, 0x7d8,
@@ -681,13 +686,16 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             }
         }
         if (found == BOTTOM_VIEW_SILO_TWO_RESOURCES) {
-            Widgets.push_back(new iconWidget(6, 75, 20, 18, 0x7d7,
-                "smalres.def", resource[1], 0, false, 0, 0x10));
-            Widgets.push_back(new iconWidget(6, 87, 20, 18, 0x7d7,
-                "smalres.def", resource[2], 0, false, 0, 0x10));
+            iconWidget* icon = new iconWidget(6, 75, 20, 18, 0x7d7,
+                "smalres.def", resource[1], 0, false, 0, 0x10);
+            Widgets.push_back(icon);
+            icon = new iconWidget(6, 87, 20, 18, 0x7d7,
+                "smalres.def", resource[2], 0, false, 0, 0x10);
+            Widgets.push_back(icon);
         } else if (found == BOTTOM_VIEW_SILO_ONE_RESOURCE) {
-            Widgets.push_back(new iconWidget(6, 81, 20, 18, 0x7d7,
-                "smalres.def", resource[1], 0, false, 0, 0x10));
+            iconWidget* icon = new iconWidget(6, 81, 20, 18, 0x7d7,
+                "smalres.def", resource[1], 0, false, 0, 0x10);
+            Widgets.push_back(icon);
         }
     }
 
@@ -697,11 +705,11 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     int numArmies = which->get_army().GetNumArmies();
     if (numArmies > 0) {
-        int id = 0x7d9;
         // DC lines 452/457/476 distinguish army slots from packed display
         // positions. Keep the two-dimensional army_pos table's row boundary.
         int displaySlot = 0;
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        int id = 0x7d9;
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             TCreatureType creature = which->get_army().armies[i];
             if (creature == eCreatureNone)
                 continue;

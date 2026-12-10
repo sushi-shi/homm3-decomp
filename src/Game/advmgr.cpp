@@ -8261,51 +8261,45 @@ MAC_ADDRESS(0x019480, 0x3c8)
 DC_LOC(10436, 88)
 void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
 {
-    int steps;
-    hero* curr;
+    // Locals where the /Od SoD 3.1 body first uses them (0x43ed10): only
+    // bMoveAvail is declared ahead; point is a copy of the hero's location,
+    // never default-constructed.
     int bMoveAvail = 0;
-    int testMobility;
-    int i;
-    TTerrainType native_terrain;
-    type_point point;
-    unsigned short* RouteArrayPtr;
-    int dir;
-    int nextDir;
-    int wStat;
 
     if (!gpCurPlayer->IsLocalHuman())
         return;
-    if (gpGame->GetCurrHeroId() == -1) {
+    if (gpCurPlayer->currHero == -1) {
         HideRoute(bUpdateScreen, 0, 1);
         return;
     }
-    curr = gpGame->GetCurrHero();
+    hero* curr = gpGame->GetCurrHero();
     if (curr->targetX == -1) {
         HideRoute(bUpdateScreen, 1, 1);
         return;
     }
 
     SeedTo(curr->get_target());
-    steps = gpSearchArray->BuildPath(curr, 59999);
+    int steps = gpSearchArray->BuildPath(curr, 59999);
     if (gpSearchArray->get_path_steps() > 0 && steps > 0) {
         memset(pRouteArray, 0,
-               gpGame->GetNumMapLevels() * MAP_WIDTH * MAP_HEIGHT
+               MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels()
                    * sizeof(unsigned short));
         bShowRoute = 1;
-        testMobility = curr->currMobility;
-        point = curr->get_location();
-        native_terrain = curr->heroArmy.GetNativeTerrain();
+        int testMobility = curr->currMobility;
+        type_point point = curr->get_location();
+        TTerrainType native_terrain = curr->heroArmy.GetNativeTerrain();
 
-        for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
-            dir = gpSearchArray->get_step(i);
+        for (int i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
+            int dir = gpSearchArray->get_step(i);
             testMobility -= GetTerrainCost(curr, point, dir, testMobility);
             point.x += normalDirTable[dir].m_x;
             point.y += normalDirTable[dir].m_y;
+            unsigned short* RouteArrayPtr;
             if (i == 0) {
                 RouteArrayPtr = GetRouteArrayPtr(point.x, point.y, point.z);
                 *RouteArrayPtr = 1;
             } else {
-                nextDir = gpSearchArray->get_step(i - 1);
+                int nextDir = gpSearchArray->get_step(i - 1);
                 RouteArrayPtr = GetRouteArrayPtr(point.x, point.y, point.z);
                 *RouteArrayPtr = gbArrow[nextDir][dir] + 2;
             }
@@ -8317,7 +8311,7 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
             }
         }
         if (bChangeButton) {
-            wStat = bMoveAvail ? widget::WIDGET_CLEAR_STATUS
+            int wStat = bMoveAvail ? widget::WIDGET_CLEAR_STATUS
                                      : widget::WIDGET_SET_STATUS;
             gpWindowManager->BroadcastMessage(
                 MESSAGE_WIDGET, wStat, TAdventureMapWindow::MOVE_ID,
