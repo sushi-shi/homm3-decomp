@@ -8033,11 +8033,13 @@ MAC_ADDRESS(0x245bd4, 0x6e8) // anchor-caller 0x543240; Complete-only, thiscall 
 void type_random_map_generator::createMonolithConnection(
     TRmgZone* source, TRmgZoneConnection* connection, int prototypeIndex)
 {
-    TRmgObjectPropertiesRef* exitProperties = NULL;
     TRmgZone* destination = m_zones[connection->m_destination->m_zoneIndex];
-    if (source->getTerrain() == eTerrainWater || destination->m_terrain == eTerrainWater)
-        return;
     TRmgObjectPropertiesRef* properties;
+    type_object* object;
+    TRmgObjectPropertiesRef* exitProperties = NULL;
+    int guardValue;
+    if (source->getTerrain() == eTerrainWater || destination->getTerrain() == eTerrainWater)
+        return;
     if (prototypeIndex < m_objectPrototypes[LITH_TWOWAY].size()) {
         properties = m_objectPrototypes[LITH_TWOWAY][prototypeIndex];
     } else {
@@ -8045,13 +8047,12 @@ void type_random_map_generator::createMonolithConnection(
         properties = m_objectPrototypes[LITH_ONEWAY_ENTRANCE][prototypeIndex];
         exitProperties = m_objectPrototypes[LITH_ONEWAY_EXIT][prototypeIndex];
     }
-    int guardValue;
     if (connection->m_unguarded)
         guardValue = 0;
     else
         guardValue = getRmgGuardValue(connection->m_value, m_monsterStrength);
 
-    type_object* object = new type_object(properties);
+    object = new type_object(properties);
     if (!placeObjectInZone(object, source)) {
         delete object;
     } else {
@@ -8059,7 +8060,7 @@ void type_random_map_generator::createMonolithConnection(
             m_monolithsTwoWay.push_back(object);
         else
             m_monolithsOneWay.push_back(object);
-        source->addEntrance(object->m_position.getPoint());
+        source->addEntrance(object->getPosition());
         if (connection->m_placeBorderObjects
             && placeMonolithBorderGuard(object->getPosition(), destination))
             guardValue = 0;
@@ -8074,28 +8075,28 @@ void type_random_map_generator::createMonolithConnection(
             m_monolithsTwoWay.push_back(object);
         else
             m_monolithsOneWay.push_back(object);
-        destination->addEntrance(object->m_position.getPoint());
+        destination->addEntrance(object->getPosition());
         if (connection->m_placeBorderObjects
             && placeMonolithBorderGuard(object->getPosition(), source))
             guardValue = 0;
         if (guardValue > 0)
             placeGuard(guardValue, object->getPosition() + TRmgPoint(0, 1));
     }
-    if (exitProperties) {
-        object = new type_object(exitProperties);
-        if (!placeObjectInZone(object, source)) {
-            delete object;
-        } else {
-            m_monolithsOneWay.push_back(object);
-            source->addEntrance(object->m_position.getPoint());
-        }
-        object = new type_object(exitProperties);
-        if (!placeObjectInZone(object, destination)) {
-            delete object;
-        } else {
-            m_monolithsOneWay.push_back(object);
-            destination->addEntrance(object->m_position.getPoint());
-        }
+    if (!exitProperties)
+        return;
+    object = new type_object(exitProperties);
+    if (!placeObjectInZone(object, source)) {
+        delete object;
+    } else {
+        m_monolithsOneWay.push_back(object);
+        source->addEntrance(object->getPosition());
+    }
+    object = new type_object(exitProperties);
+    if (!placeObjectInZone(object, destination)) {
+        delete object;
+    } else {
+        m_monolithsOneWay.push_back(object);
+        destination->addEntrance(object->getPosition());
     }
 }
 

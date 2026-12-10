@@ -523,8 +523,10 @@ struct TRmgMapPosition : TRmgPoint {
     // the replay. Kept until those three are explained.
     VA(0x005355C0, 0x1A)
     TRmgMapPosition(int newX, int newY, int newZ)
-        : TRmgPoint(newX, newY), m_z(newZ)
     {
+        m_x = newX;
+        m_y = newY;
+        m_z = newZ;
     }
 
     // The planar part by reference, for a by-value TRmgPoint parameter:
@@ -985,7 +987,7 @@ public:
     // name is inferred from the Complete-only retail use. Mac retail expands
     // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
     // addGuard) where an out-of-line body is called: a header inline.
-    TRmgMapPosition getPosition() const { return m_position; }
+    const TRmgMapPosition& getPosition() const { return m_position; }
     // The property reference by value. addObject reads its prototype through
     // it: retail takes the object, its properties and the prototype through
     // one register there, an inlined getter's result (rmg.cpp has the
@@ -1383,7 +1385,7 @@ struct TRmgMapItem {
     // buildRoadCostMap (100 -> 99.70) until that function takes its /Od
     // shape too, so the subscript's const reference stays for now.
     // Role-derived name.
-    type_object* const& getObject(int index) const { return m_objects[index]; }
+    type_object* getObject(int index) const { return m_objects[index]; }
     // The /Od SoD 3.1 game's object count (0x602310). Role-derived name.
     int getObjectCount() const { return m_objects.size(); }
 
@@ -1497,7 +1499,8 @@ inline void TRmgMapItem::removeObject(type_object* object)
 MAC_ADDRESS(0x22d308, 0x18)
 inline int TRmgMapItem::getObjectType() const
 {
-    return m_objects[0]->m_properties->m_prototype->getType();
+    TObjectType* prototype = m_objects[0]->getProperties()->m_prototype;
+    return prototype->getType();
 }
 
 class type_random_map : public TTerrainPlacementOp::TAbstractMap {
