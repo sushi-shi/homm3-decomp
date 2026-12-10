@@ -565,3 +565,21 @@ About forty more are latent:
 The full write-up of every comment, with the situations, is not kept in
 the repository; each `Retail bug:` comment in the source explains its own
 case.
+
+## Full working notes
+
+The sections above summarise the survey's working notes, kept in full beside
+this page:
+
+- [Retail bugs](dead-code/retail-bugs.md): every `Retail bug:` comment, with
+  the in-game situation, function and address.
+- [Unreachable branches](dead-code/unreachable.md): constant conditions,
+  removed command-line switches, debug-level code, victory conditions the
+  editor cannot create.
+- [Unused data](dead-code/unused-data.md): traits and text rows no code or
+  map can produce (the tenth town's building text, placeholder artifacts,
+  empty creature slots, unseen biographies, `Building.txt`'s reference-only
+  developer names).
+- [SoD 3.1 and unreferenced functions](dead-code/sod-and-unreferenced.md):
+  the priced map artifacts across releases, `DoLuck`, and the 152 named
+  game functions nothing calls.

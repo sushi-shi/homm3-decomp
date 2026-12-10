@@ -797,9 +797,14 @@ whose differing bytes are known product deltas.
   - **SoD 3.1 is not Complete everywhere.** Written as the /Od bodies have
     them, `t_crossover_options::getText` with
     `SCampaign::findLatestCrossoverScenario` drops from 98.71% to 75.91%
-    and `randomize_witch_hut` lowers `RandomizeEvents`; `RandomizeArtifact`
-    is a full guard-and-price routine in SoD and three lines in Complete.
-    These are recorded beside the functions, not imported. Fitted exact
+    and `randomize_witch_hut` lowers `RandomizeEvents`. `RandomizeArtifact`
+    is a full guard-and-price routine in SoD and three lines in Complete,
+    but that is not a SoD-to-Complete change: SoD 3.1 already zeroes the
+    roll right after making it (the priced map artifacts were switched off
+    in RoE 1.4), and VC6 /O2 folds that body into Complete's three lines.
+    The witch hut likewise filters the map's disabled skills in both
+    builds; only the code shape differs ([dead code](../research/dead-code.md)).
+    These are recorded beside the functions. Fitted exact
     bodies that contradict the /Od shape (`advManager::DoCombat`,
     `TViewArmyWindow::WindowHandler`) stay exact with the shape noted.
   - **Helper queue** (`homm3 odbuild compare`, callee by callee): the /Od
