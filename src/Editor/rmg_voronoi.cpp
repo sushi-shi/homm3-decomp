@@ -53,8 +53,8 @@ VA(0x005fcef0, 0x6c)
 MAC_ADDRESS(0x25c07c, 0x98) // anchor-callee 0x5fd078; Complete-only, ret 0x18
 TRmgHalfEdge::TRmgHalfEdge(
     TRmgPoint sitePosition, TRmgZone* zone, TRmgPoint twinSitePosition, TRmgZone* twinZone)
-    : m_zone(zone)
 {
+    m_zone = zone;
     m_sitePosition = sitePosition;
     m_twin = new TRmgHalfEdge(twinSitePosition, twinZone, this);
     initialize();
@@ -63,6 +63,13 @@ TRmgHalfEdge::TRmgHalfEdge(
 // Replacing the second pointer exchange with std::swap leaves this body exact
 // but lowers the Voronoi constructor through expansion. Graphics Gems order
 // (other's next read first) is byte-identical in both images' constructors.
+// The /Od SoD 3.1 game (0x725800) swaps both pairs with std::swap, and its
+// connectEdges (0x7261f0) reads first->getTwin()->getZone() and splices
+// first->getTwin()->getPrevious(). Written that way (all else here as the
+// /Od build has it) the map editor's constructor is exact (99.79 -> 100)
+// but the game's falls to 83.35 (92.48 with the connectEdges spelling
+// alone): retail keeps the fifth createEdge and one splice out of line.
+// Not adopted until the game's budget difference is found.
 VA(0x005fcf60, 0x31)
 MAC_ADDRESS(0x25c184, 0x34) // anchor-callee 0x5fd308; thiscall, ret 4; Complete-only
 void TRmgHalfEdge::splice(TRmgHalfEdge* other)
@@ -155,14 +162,17 @@ MAC_ADDRESS(0x25c8c8, 0x100) // anchor-caller 0x5fd790; Complete-only, thiscall 
 void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
 {
     edge->detach();
-    u32 index = 0;
-    while (index < m_edges.size() && m_edges[index] != edge)
-        ++index;
+    u32 index;
+    for (index = 0; index < m_edges.size(); ++index) {
+        if (m_edges[index] == edge)
+            break;
+    }
     m_edges.erase(m_edges.begin() + index);
     TRmgHalfEdge* twin = edge->getTwin();
-    index = 0;
-    while (index < m_edges.size() && m_edges[index] != twin)
-        ++index;
+    for (index = 0; index < m_edges.size(); ++index) {
+        if (m_edges[index] == twin)
+            break;
+    }
     m_edges.erase(m_edges.begin() + index);
     delete edge;
     delete twin;
@@ -176,23 +186,23 @@ void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
 // orientation below in the same cyclic order. The ccw layer is ordinary:
 // addSite expands RightOf with a nested budget of 54, expands ccw (cost 31)
 // and refuses the orientation call as retail does at 0x5fdfa7; locate's
-// budgets expand all three. Retail locate's first expanded orientation has
-// no spilled endpoint; the named twin restores all 215 bytes, which
-// flattening the call boundary loses.
+// budgets expand all three. locate, addSite, removeEdge and the circle test
+// are written as the /Od SoD 3.1 game has them (byte-equal at /Od /ZI;
+// addSite keeps its unread twin-predecessor local); both images stay exact.
 MAC_ADDRESS(0x25c304, 0x68)
-static s32 isRmgCounterClockwise(TRmgPoint first, TRmgPoint second, TRmgPoint third)
+static bool isRmgCounterClockwise(TRmgPoint first, TRmgPoint second, TRmgPoint third)
 {
     return getRmgPointOrientation(first, second, third) > 0;
 }
 
 // Mac 0x25c36c keeps this test out of line for addSite and locate. It
 // takes the edge in r3 and the point in r4/r5, then calls the ccw test with
-// the edge's site, the point and the twin's site.
+// the edge's site, the point and the twin's site: a half-edge member, as
+// the /Od SoD 3.1 game's body (0x725990, thiscall, ret 8) is.
 MAC_ADDRESS(0x25c36c, 0x48)
-static s32 isRmgPointRightOfEdge(TRmgPoint point, TRmgHalfEdge* edge)
+bool TRmgHalfEdge::isRightOf(TRmgPoint point) const
 {
-    TRmgHalfEdge* twin = edge->m_twin;
-    return isRmgCounterClockwise(edge->m_sitePosition, point, twin->m_sitePosition);
+    return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
 }
 
 VA(0x005fd6b0, 0xd7)
@@ -200,30 +210,25 @@ MAC_ADDRESS(0x25c9c8, 0x124) // anchor-callers 0x53dad0/0x53e050/0x5fd790; ret 8
 TRmgHalfEdge* TRmgVoronoi::locate(TRmgPoint point)
 {
     TRmgHalfEdge* edge = m_startingEdge;
-    for (;;) {
-        TRmgPoint origin = edge->getSitePosition();
-        if (point == origin)
-            break;
-        TRmgPoint destination = edge->getOppositeSitePosition();
-        if (point == destination) {
-            edge = edge->m_twin;
-            break;
+    while (1) {
+        if (point == edge->getSitePosition())
+            return edge;
+        if (point == edge->getOppositeSitePosition())
+            return edge->getTwin();
+        if (edge->isRightOf(point)) {
+            edge = edge->getTwin();
+            continue;
         }
-        if (isRmgPointRightOfEdge(point, edge)) {
-            edge = edge->m_twin;
-        } else {
-            TRmgHalfEdge* next = edge->m_next;
-            if (!isRmgPointRightOfEdge(point, next)) {
-                edge = next;
-                continue;
-            }
-            TRmgHalfEdge* previous = edge->m_twin->m_previous->m_twin;
-            if (isRmgPointRightOfEdge(point, previous))
-                break;
-            edge = previous;
+        TRmgHalfEdge* next = edge->getNext();
+        if (!next->isRightOf(point)) {
+            edge = next;
+            continue;
         }
+        TRmgHalfEdge* previous = edge->getTwin()->getPrevious()->getTwin();
+        if (previous->isRightOf(point))
+            return edge;
+        edge = previous;
     }
-    return edge;
 }
 
 // Provisional edge flip: retail saves both predecessors before detach,
@@ -300,8 +305,8 @@ bool TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
 // Mac 0x25cb80 retains four orientation calls, then combines the signed
 // products as first - second + third - point; it squares the four sites
 // together after the calls. The map editor expands the calls; the squared
-// lengths as their own locals after the areas give its input loads and
-// difference homes (exact). Squares embedded in the determinant kept the
+// lengths as their own 64-bit locals after the areas, each multiplied in
+// place, are the /Od SoD 3.1 game's (0x726520) and keep it exact. Squares embedded in the determinant kept the
 // 0x18 frame but loaded first.x/first.y into other registers. The game's
 // addSite expansion is identical either way.
 MAC_ADDRESS(0x25cb80, 0x1c4)
@@ -313,14 +318,15 @@ static bool isRmgPointInsideCircle(TRmgPoint first, TRmgPoint second,
     s32 secondArea = getRmgPointOrientation(first, third, point);
     s32 thirdArea = getRmgPointOrientation(first, second, point);
     s32 pointArea = getRmgPointOrientation(first, second, third);
-    s32 firstSquare = first.m_x * first.m_x + first.m_y * first.m_y;
-    s32 secondSquare = second.m_x * second.m_x + second.m_y * second.m_y;
-    s32 thirdSquare = third.m_x * third.m_x + third.m_y * third.m_y;
-    s32 pointSquare = point.m_x * point.m_x + point.m_y * point.m_y;
-    s64 determinant = static_cast<s64>(firstSquare) * firstArea
-        - static_cast<s64>(secondSquare) * secondArea
-        + static_cast<s64>(thirdSquare) * thirdArea
-        - static_cast<s64>(pointSquare) * pointArea;
+    s64 firstSquare = first.m_x * first.m_x + first.m_y * first.m_y;
+    s64 secondSquare = second.m_x * second.m_x + second.m_y * second.m_y;
+    s64 thirdSquare = third.m_x * third.m_x + third.m_y * third.m_y;
+    s64 pointSquare = point.m_x * point.m_x + point.m_y * point.m_y;
+    firstSquare *= firstArea;
+    secondSquare *= secondArea;
+    thirdSquare *= thirdArea;
+    pointSquare *= pointArea;
+    s64 determinant = firstSquare - secondSquare + thirdSquare - pointSquare;
     return determinant > 0;
 }
 
@@ -329,11 +335,7 @@ MAC_ADDRESS(0x25cd44, 0x218) // anchor-caller 0x53e050; Complete-only, thiscall 
 void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
 {
     TRmgHalfEdge* edge = locate(point);
-    TRmgPoint origin = edge->getSitePosition();
-    if (point == origin)
-        return;
-    TRmgPoint destination = edge->getOppositeSitePosition();
-    if (point == destination)
+    if (point == edge->getSitePosition() || point == edge->getOppositeSitePosition())
         return;
     if (edge->isPointOnSegment(point)) {
         edge = edge->getPrevious();
@@ -347,20 +349,20 @@ void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
         edge = base->getPrevious();
     } while (edge->getTwin()->getPrevious() != m_startingEdge);
 
-    for (;;) {
+    do {
         TRmgHalfEdge* previous = edge->getPrevious();
-        if (isRmgPointRightOfEdge(previous->getTwin()->getSitePosition(), edge)) {
-            if (isRmgPointInsideCircle(edge->getSitePosition(),
-                    previous->getTwin()->getSitePosition(), edge->getOppositeSitePosition(), point)) {
-                edge->flip();
-                edge = edge->getPrevious();
-                continue;
-            }
+        TRmgHalfEdge* twinPrevious = edge->getTwin()->getPrevious();
+        if (edge->isRightOf(previous->getOppositeSitePosition())
+            && isRmgPointInsideCircle(edge->getSitePosition(),
+                previous->getOppositeSitePosition(), edge->getOppositeSitePosition(), point)) {
+            edge->flip();
+            edge = edge->getPrevious();
+        } else {
+            if (edge->getNext() == m_startingEdge)
+                return;
+            edge = edge->getNext()->getNext()->getTwin();
         }
-        if (edge->getNext() == m_startingEdge)
-            return;
-        edge = edge->getNext()->getNext()->getTwin();
-    }
+    } while (1);
 }
 
 VA(0x005fdae0, 0x2b)

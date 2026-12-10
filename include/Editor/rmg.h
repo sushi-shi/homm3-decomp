@@ -1852,6 +1852,7 @@ struct TRmgHalfEdge {
     void detach();
     void flip();
     bool isPointOnSegment(TRmgPoint point) const;
+    bool isRightOf(TRmgPoint point) const;
     // Quad-edge navigation (Graphics Gems IV Sym/Onext/Oprev/Lnext/Lprev,
     // Org2d/Dest2d): these inline accessors are candidate sites for the
     // /Ob2 inliner, and their count is what makes retail refuse the fan
