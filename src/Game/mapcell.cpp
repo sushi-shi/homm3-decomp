@@ -3167,6 +3167,22 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     return 0;
 }
 
+// Unreferenced in SoD 3.1 (/Od 0x5aac80, between readGarrisonData and
+// readSeerData) and linked out of Complete: a length-prefixed map string
+// returned by value; it never frees its buffer (NewSMapHeader::readString
+// is what the map readers use). No native body; name ours.
+OD_ADDRESS(0x5aac80, 0x9a)
+std::string readMapString(TAbstractFile* infile)
+{
+    int length = readValue<int>(infile);
+    if (length <= 0)
+        return std::string("");
+    char* buffer = new char[length + 1];
+    infile->read(buffer, length);
+    buffer[length] = 0;
+    return std::string(buffer);
+}
+
 VA(0x00502b60, 0x29B)
 MAC_ADDRESS(0x125b78, 0x280)
 void NewfullMap::resolveRandomDwellings()
