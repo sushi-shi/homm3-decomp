@@ -1628,9 +1628,9 @@ public:
     // returns the pointer first; GetHero/GetTown keep the opposite spelling.
     // DC retains GetCurrHeroId inside this helper, and GetCurrTownId inside
     // GetCurrTown.
+    // One expression (/Od SoD 3.1 0x4401f0-style temporary; DC one line).
     DC_ADDRESS(0x002ed4, 0x44)
     DC_LOC(991, 1)
-    // One expression (/Od SoD 3.1 0x4401f0-style temporary; DC one line).
     hero* GetCurrHero()
     {
         return GetCurrHeroId() != -1 ? &heroPool[GetCurrHeroId()] : NULL;
@@ -1660,10 +1660,10 @@ public:
     DC_LOC(1022, 1)
     const town* GetTown(int which) const { return &townPool[which]; }
 
-    DC_ADDRESS(0x01ff40, 0x58)
-    DC_LOC(1023, 1)
     // One expression, as the /Od SoD 3.1 body selects it into a temporary
     // (0x43ff20) and Dreamcast's one-line span says.
+    DC_ADDRESS(0x01ff40, 0x58)
+    DC_LOC(1023, 1)
     town* GetCurrTown()
     {
         return GetCurrTownId() != -1 ? &townPool[GetCurrTownId()] : NULL;

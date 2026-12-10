@@ -13,36 +13,35 @@ executables.
 
 <!-- match-score:start -->
 
-**Windows `HEROES3.EXE`: 99.86% matched (MAX)**
+**Windows `HEROES3.EXE`: 99.92% matched (MAX)**
 
-- Functions exact: 4,733 / 4,785 (98.9%); 10 non-exact proven equivalent
-- Linked executable: 10.30% of the file identical to retail at the same offsets (281,360 / 2,732,032 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-07; per segment in the details
+- Functions exact: 4,761 / 4,785 (99.5%); 6 non-exact proven equivalent
+- Linked executable: 10.14% of the file identical to retail at the same offsets (277,132 / 2,732,032 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-10; per segment in the details
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,725 exact (99.85%), HIST 4,741 exact (99.88%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,756 exact (99.92%), HIST 4,763 exact (99.95%).
 
-**Linked executable vs retail** (the candidate linked 2026-12-07): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
+**Linked executable vs retail** (the candidate linked 2026-12-10): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
 
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
-| `headers`  |       3,844 / 4,096 |    93.85% |            4,096 / 4,096 |                                 |
-| `.text`    |  81,815 / 2,330,624 |     3.51% |    2,330,624 / 2,330,624 | 2,328,058 / 2,327,482 (differs) |
-| `.rdata`   |    66,380 / 139,221 |    47.68% |        147,456 / 147,456 |     145,692 / 145,596 (differs) |
-| `.data`    |    90,745 / 212,992 |    42.60% |        212,992 / 212,992 |     323,168 / 323,072 (differs) |
+| `headers`  |       4,088 / 4,096 |    99.80% |            4,096 / 4,096 |                                 |
+| `.text`    |  79,851 / 2,330,624 |     3.43% |    2,330,624 / 2,330,624 | 2,328,058 / 2,327,258 (differs) |
+| `.rdata`   |    65,586 / 139,221 |    47.11% |        147,456 / 147,456 |     145,692 / 145,588 (differs) |
+| `.data`    |    89,065 / 212,992 |    41.82% |        212,992 / 212,992 |     323,168 / 322,976 (differs) |
 | `.rsrc`    |     36,864 / 36,864 |      100% |          36,864 / 36,864 |                 33,784 / 33,784 |
-| `.idata`   |       1,712 / 8,235 |    20.79% |            8,235 / 8,235 |                                 |
-| whole file | 281,360 / 2,732,032 |    10.30% |    2,732,032 / 2,732,032 |                                 |
+| `.idata`   |       1,678 / 8,235 |    20.38% |            8,235 / 8,235 |                                 |
+| whole file | 277,132 / 2,732,032 |    10.14% |    2,732,032 / 2,732,032 |                                 |
 
-| Module        | Units | Functions exact MAX | Fuzzy MAX |
-| :------------ | ----: | ------------------: | --------: |
-| `game`        |   123 | 3961 / 3997 (99.1%) |    99.87% |
-| `rmg`         |     6 |   354 / 370 (95.7%) |    99.59% |
-| `network`     |     4 |  280 / 280 (100.0%) |   100.00% |
-| `zlib-1.1.3`  |    14 |    69 / 69 (100.0%) |   100.00% |
-| `codec`       |     4 |    43 / 43 (100.0%) |   100.00% |
-| `victor`      |    13 |    25 / 25 (100.0%) |   100.00% |
-| `victor_flip` |     1 |      1 / 1 (100.0%) |   100.00% |
+| Module       | Units | Functions exact MAX | Fuzzy MAX |
+| :----------- | ----: | ------------------: | --------: |
+| `game`       |   123 | 3982 / 3997 (99.6%) |    99.94% |
+| `rmg`        |     6 |   361 / 370 (97.6%) |    99.70% |
+| `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
+| `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
+| `codec`      |     4 |    43 / 43 (100.0%) |   100.00% |
+| `victor`     |    12 |    26 / 26 (100.0%) |   100.00% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
@@ -67,35 +66,34 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3maped-match-score:start -->
 
-**GOG Complete map editor `h3maped.exe`: 99.88% matched (MAX)**
+**GOG Complete map editor `h3maped.exe`: 99.96% matched (MAX)**
 
-- Functions exact: 6,128 / 6,161 (99.5%); 6 non-exact proven equivalent
-- Linked executable: 37.96% of the file identical to retail at the same offsets (810,156 / 2,134,016 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-07; per segment in the details
+- Functions exact: 6,136 / 6,161 (99.6%); 6 non-exact proven equivalent
+- Linked executable: 37.95% of the file identical to retail at the same offsets (809,950 / 2,134,016 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-10; per segment in the details
 
 <details><summary>Details</summary>
 
-Weighted by size over 821,520 bytes of code. CUR 6,106 exact (99.86%), HIST 6,128 exact (99.93%).
+Weighted by size over 821,520 bytes of code. CUR 6,116 exact (99.94%), HIST 6,136 exact (99.96%).
 
-**Linked executable vs retail** (the candidate linked 2026-12-07): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
+**Linked executable vs retail** (the candidate linked 2026-12-10): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
-| `headers`  |       4,087 / 4,096 |    99.78% |            4,096 / 4,096 |                                 |
-| `.text`    |  41,959 / 1,236,992 |     3.39% |    1,236,992 / 1,236,992 | 1,236,494 / 1,236,974 (differs) |
-| `.rdata`   |   214,321 / 295,399 |    72.55% |        307,200 / 307,200 |     304,046 / 304,086 (differs) |
-| `.data`    |    88,110 / 126,976 |    69.39% |        126,976 / 126,976 |     206,312 / 206,408 (differs) |
+| `headers`  |       4,088 / 4,096 |    99.80% |            4,096 / 4,096 |                                 |
+| `.text`    |  43,309 / 1,236,992 |     3.50% |    1,236,992 / 1,236,992 | 1,236,494 / 1,236,814 (differs) |
+| `.rdata`   |   216,933 / 295,399 |    73.44% |        307,200 / 307,200 |     304,046 / 304,086 (differs) |
+| `.data`    |    83,941 / 126,976 |    66.11% |        126,976 / 126,976 |     206,312 / 206,280 (differs) |
 | `.rsrc`    |   458,752 / 458,752 |      100% |        458,752 / 458,752 |               458,248 / 458,248 |
 | `.idata`   |      2,927 / 11,801 |    24.80% |          11,801 / 11,801 |                                 |
-| whole file | 810,156 / 2,134,016 |    37.96% |    2,134,016 / 2,134,016 |                                 |
+| whole file | 809,950 / 2,134,016 |    37.95% |    2,134,016 / 2,134,016 |                                 |
 
-| Module        | Units | Functions exact MAX | Fuzzy MAX |
-| :------------ | ----: | ------------------: | --------: |
-| `game`        |   164 | 5531 / 5544 (99.8%) |    99.91% |
-| `rmg`         |     6 |   461 / 481 (95.8%) |    99.69% |
-| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`       |     4 |    54 / 54 (100.0%) |   100.00% |
-| `victor`      |    13 |    25 / 25 (100.0%) |   100.00% |
-| `victor_flip` |     1 |      1 / 1 (100.0%) |   100.00% |
+| Module       | Units | Functions exact MAX | Fuzzy MAX |
+| :----------- | ----: | ------------------: | --------: |
+| `game`       |   164 | 5531 / 5544 (99.8%) |    99.96% |
+| `rmg`        |     6 |   469 / 481 (97.5%) |    99.94% |
+| `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`      |     4 |    54 / 54 (100.0%) |   100.00% |
+| `victor`     |    12 |    26 / 26 (100.0%) |   100.00% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
@@ -106,7 +104,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 | `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 2,763 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 2,764 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 
@@ -117,13 +115,13 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete campaign editor `h3ccmped.exe`: 100.00% matched (MAX)**
 
 - Functions exact: 1,609 / 1,609 (100.0%)
-- Linked executable: 58.70% of the file identical to retail at the same offsets (711,689 / 1,212,416 bytes; file size equal, sizes differ: .text), linked 2026-12-09; per segment in the details
+- Linked executable: 58.70% of the file identical to retail at the same offsets (711,689 / 1,212,416 bytes; file size equal, sizes differ: .text), linked 2026-12-10; per segment in the details
 
 <details><summary>Details</summary>
 
 Weighted by size over 265,949 bytes of code. CUR 1,607 exact (100.00%), HIST 1,609 exact (100.00%).
 
-**Linked executable vs retail** (the candidate linked 2026-12-09): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
+**Linked executable vs retail** (the candidate linked 2026-12-10): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) | Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ---------------------------: |
