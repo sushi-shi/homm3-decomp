@@ -17,6 +17,20 @@
 // Unqualified min/max also reach std's templates (VC6's library has none).
 using namespace std;
 
+void debugTrace(const char* format, ...);  // game.cpp; no retail body
+// The debug build's trace lines. The unoptimized SoD 3.1 game (a _DEBUG
+// link: debug CRT, NDEBUG still defined) calls debugTrace from the combat
+// AI, GoBerserk, the save/load and network transfer code and
+// soundManager::Close; Complete has none of their format strings, so the
+// release build compiles the whole call out, arguments included. VC6 has no
+// variadic macros: the argument list is passed in its own parentheses.
+// No native name survives for the macro; DEBUG_TRACE is ours.
+#ifdef _DEBUG
+#define DEBUG_TRACE(args) debugTrace args
+#else
+#define DEBUG_TRACE(args)
+#endif
+
 // The wrapper owns argument
 // copies, then dereferences the selector's returned argument address.
 DC_ADDRESS(0x01ef28, 0x34)

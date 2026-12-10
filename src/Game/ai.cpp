@@ -570,6 +570,7 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
     }
     giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
     giNextActionGridIndex = actionValue;
+    DEBUG_TRACE(("%s shooting at hex %d", current_army->GetName(), actionValue));
 }
 
 // E:\gamedcs\ai.cpp:597 - combatManager::find_move_order's std::sort
@@ -802,6 +803,10 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                 giNextAction = 8;
             if (giNextActionGridIndex == current_army->gridIndex)
                 giNextAction = consider_waiting ? 8 : 3;
+            if (giNextAction == 2) {
+                DEBUG_TRACE(("%s moving to hex %d", current_army->GetName(),
+                             giNextActionGridIndex));
+            }
             return true;
         }
     }
@@ -2021,6 +2026,7 @@ void combatManager::place_shooter(const army* current_army)
     }
     giNextAction = 2;
     giNextActionGridIndex = best_hex;
+    DEBUG_TRACE(("%s moving to hex %d", current_army->GetName(), best_hex));
     return;
 }
 
