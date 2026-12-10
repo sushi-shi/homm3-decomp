@@ -3309,6 +3309,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
             strcpy(gpGame->cGameFilename, filename);
     }
 
+    DEBUG_TRACE(("Saving file [%s]", fullPath));
     const char* compression =
         DATA_COMPGEN(0x00677d80, gzDeflateWriteMode, "wb6+");
     if (!compressIt)
@@ -3320,6 +3321,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
             Save(&outfile);
         }
         saveGameTimer.stop();
+        DEBUG_TRACE(("Saved Game Elapsed Time: %dms", saveGameTimer.elapsed()));
         return true;
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
@@ -3411,6 +3413,7 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
                 filename);
     }
 
+    DEBUG_TRACE(("Loading game: [%s]", cBuf));
     try {
         TGzFile infile(
             cBuf, DATA_COMPGEN(0x00677d6c, gzReadMode, "rb"));
@@ -9004,6 +9007,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     if (makeOrig)
         SaveGame(DATA_COMPGEN(0x00660410, remoteOriginalSaveName,
                              "orig.dat"), false, false, false, true);
+    DEBUG_TRACE(("Transmit Start: [%s]", cFileName));
 
     int iFileSize = ::FileSize(cFileName);
     int handle = open(cFileName, _O_BINARY);
@@ -9016,6 +9020,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     read(handle, data, iFileSize);
     close(handle);
     int iFullGameCRC = calc_crc_long(data, iFileSize);
+    DEBUG_TRACE(("Transmitting file size [%d], crc=[%d]", iFileSize,
+                 iFullGameCRC));
 
     // DC 10269 initializes pConfirmMsg before msg; 10274 saves iReturn.
     // The later destroy-player sends (10418/10437) each construct their
@@ -9075,6 +9081,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 pGameTransmitMainMsg->m_blockSize = bytesLeft;
             pSmack->SetPercentage(static_cast<float>(curBlock)
                                   / static_cast<float>(totalBlocks));
+            DEBUG_TRACE(("Transmitting block %d size %d (offset=%d)", curBlock,
+                         pGameTransmitMainMsg->m_blockSize, current - data));
 
             pGameTransmitMainMsg->m_blockNbr = curBlock;
             pGameTransmitMainMsg->Update(current,
@@ -9087,6 +9095,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
             ++curBlock;
         }
 
+        DEBUG_TRACE(("Game Transmit done."));
         logFile.Log(DATA_COMPGEN(
             0x00677f54, xferFinishedLog,
             "Finished sending data... Now handling requests.."));
@@ -9178,6 +9187,9 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 else
                     pGameTransmitMainMsg->m_blockSize = bytesLeft;
                 pGameTransmitMainMsg->Update(current, pGameTransmitMainMsg->m_blockSize);
+                DEBUG_TRACE(("Transmitting resend %d size %d (offset=%d)",
+                             pGameTransmitMainMsg->m_blockNbr,
+                             pGameTransmitMainMsg->m_blockSize, current - data));
                 logFile.Log(DATA_COMPGEN(
                                 0x00677f08, xferResendLog,
                                 "Transmitting resend %d size %d (offset=%d)"),
@@ -9275,6 +9287,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     0x006780ac, xferReceivingSaveLog,
                     "Receiving save game from [%d]"),
                 iFromWho);
+    DEBUG_TRACE(("Receiving save game of size [%d]", iFileSize));
 
     bool waitingForRetransmit = false;
     unsigned char* blockReceived = new unsigned char[totalBlocks];
@@ -9376,6 +9389,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 }
 
                 blockReceived[pMsg->m_blockNbr] = 1;
+                DEBUG_TRACE(("Received block #%d size=%d", pMsg->m_blockNbr,
+                             pMsg->m_blockSize));
                 if (waitingForRetransmit) {
                     logFile.Log(DATA_COMPGEN(
                                     0x00678070,
@@ -9490,6 +9505,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     pSmack->Stop();
     if (!inGame)
         dlg.Close(true);
+    DEBUG_TRACE(("ReceiveSaveGame complete."));
 
     if (isDiff) {
         File file;
