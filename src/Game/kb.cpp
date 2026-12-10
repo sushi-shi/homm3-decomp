@@ -1048,7 +1048,9 @@ void ShowCredits()
 // alignment ahead of the copy counter, legal_alignments first, both
 // loops' bool exit flags, the tutorial NewMap failure arm first. Not
 // retail: the /Od case order (restart before high score and credits)
-// 84.25; `gbInCampaign = gbGameOver = 0` flat and not kept.
+// 84.25; `gbInCampaign = gbGameOver = 0` flat and not kept. The lobby
+// test's else arm deletes pDPlay without a guard of its own, as there
+// (91.36 -> 91.41%).
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1092,8 +1094,7 @@ int oldmain()
             0x0067f738, oldMainLobbyLaunchLog,
             "We were launched by a DirectPlay lobby!!!"));
     } else {
-        if (pDPlay)
-            delete pDPlay;
+        delete pDPlay;
         pDPlay = NULL;
     }
     chatMan.Init();
