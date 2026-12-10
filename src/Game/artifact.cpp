@@ -347,7 +347,15 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // zeroes with an immediate, and the spreadsheet's vtable load moves to
 // EDX (direct construction: game 99.46, h3maped 97.75, h3ccmped 99.43;
 // constructing both iterators ahead of the stores: game 97.94). Moving
-// ++row after the defaults is flat.
+// ++row after the defaults is flat. The search loop is also _isAllowed's:
+// Mac 0x5abcc..0x5aca4 builds the end iterator afresh for the find_if call
+// and again for the test, and with those constructed ends the map editor's
+// out-of-line find_if result shares the spent traits sheet's slot (retail's
+// 0x28 frame; a named end gave 0x30). Game and h3ccmped, which expand
+// find_if, keep their bytes. Residual (h3maped): the slot-class search
+// tests [word + mask] where retail has [mask + word] (a separate counter
+// for the naming loop, a for-loop search, a hoisted mask, const [] and a
+// slot-traits reference are flat or lower; no oracle state, 2026-12-10).
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
 VA_AT(h3maped, 0x004036a8, 0x457)
@@ -431,14 +439,16 @@ bool InitializeArtifactTraitsTable()
         assembled.m_comboType = combo;
         assembled.m_cost = 0;
         TConstBitsetIterator<kNumArtifacts> current = TConstBitsetIterator<kNumArtifacts>(combination.m_components, 0);
-        TConstBitsetIterator<kNumArtifacts> end(combination.m_components, kNumArtifacts);
-        for (; (current = std::find_if(current, end,
-                    std::bind2nd(std::not_equal_to<bool>(), false))) != end;
-             ++current) {
+        for (;;) {
+            current = std::find_if(current, TConstBitsetIterator<kNumArtifacts>(combination.m_components, kNumArtifacts),
+                                   std::bind2nd(std::not_equal_to<bool>(), false));
+            if (!(current != TConstBitsetIterator<kNumArtifacts>(combination.m_components, kNumArtifacts)))
+                break;
             int component = current.position();
             TArtifactTraits& componentTraits = g_artifactTraitsStorage[component];
             componentTraits.m_targetCombo = combo;
             assembled.m_cost += componentTraits.m_cost;
+            ++current;
         }
     }
 
