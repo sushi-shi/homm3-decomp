@@ -193,6 +193,7 @@ MAC_ADDRESS(0x03d278, 0x108)
 DC_LOC(290, 30)
 long type_AI_combat_parameters::get_simple_attack_effect(const army& current_army, long our_total, const army& enemy, long enemy_total, bool ranged, long distance) const
 {
+    long value;
     long our_hits;
     long enemy_hits;
 
@@ -209,7 +210,7 @@ long type_AI_combat_parameters::get_simple_attack_effect(const army& current_arm
     our_hits = our_total;
     enemy_hits = enemy_total;
     simulate_attack(current_army, our_hits, enemy, enemy_hits, ranged, distance);
-    long value = enemy.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
+    value = enemy.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
                                               enemy_total - enemy_hits, kills_only);
     if (our_total > our_hits)
         value -= current_army.get_loss_combat_value(lowest_attack, lowest_defense,

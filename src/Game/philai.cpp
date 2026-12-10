@@ -2511,6 +2511,8 @@ MAC_ADDRESS(0x141728, 0xd8)
 DC_LOC(1632, 29)
 long type_spellvalue::get_best_spell_value(long bits) const
 {
+    int spell;
+    long value;
     long best = 0;
     bool capped = false;
     if (our_hero->IsWieldingArtifact(eArtifactRecantersCloak))
@@ -2518,14 +2520,14 @@ long type_spellvalue::get_best_spell_value(long bits) const
     if (power == 0)
         return 0;
 
-    for (int spell = 0; spell < kNumSpells; spell++) {
+    for (spell = 0; spell < kNumSpells; spell++) {
         if (!our_hero->SpellIsAvailable(spell))
             continue;
         if (!(akSpellTraits[spell].m_flags & bits))
             continue;
         if (capped && akSpellTraits[spell].m_level > 2)
             continue;
-        long value = get_raw_spell_value(SpellID(spell));
+        value = get_raw_spell_value(SpellID(spell));
         if (value > best)
             best = value;
     }
@@ -2972,9 +2974,10 @@ MAC_ADDRESS(0x142734, 0x318)
 DC_LOC(2128, 49)
 static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, NewmapCell* cell, int move_cost)
 {
+    short generatorId;
     generator current_generator;
     long value = 0;
-    short generatorId = gpGame->GetGeneratorId(x, y, z);
+    generatorId = gpGame->GetGeneratorId(x, y, z);
     current_generator = gpGame->generatorPool[generatorId];
 
     if (current_generator.get_owner() != giCurPlayer
@@ -2992,10 +2995,11 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
 
     type_AI_creature_purchaser purchaser(current_hero->playerOwner,
                                           &current_generator);
+    long purchaseValue;
     unsigned char hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
-    long purchaseValue = purchaser.get_purchase_value(
+    purchaseValue = purchaser.get_purchase_value(
         &current_hero->heroArmy,
         current_hero->GetMorale(NULL, false, true), NULL,
         gpCurPlayer->resources, hasAngelicAlliance);
