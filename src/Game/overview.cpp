@@ -69,7 +69,16 @@ DATA(0x0069cc34) int iOverviewItems;
 // Defined with zeros, in this order: retail lays them out behind
 // overview's walk-ordered .bss in definition order (docs/vc6/data-layout.md),
 // and Dreamcast's overview.cpp keeps them in its .data in the same order.
-DATA(0x0069cc3c) TOverviewWindow* overWin = NULL;
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-10): overWin is file-static,
+// which makes game::Overview exact (99.98 -> 100%; its mine walk then reads
+// the owner as [edi+esi], retail's operand order). Dreamcast's overview.obj
+// publishes overWin as an external global, and no Windows evidence settles
+// its linkage; nothing outside overview.cpp names it. Tried flat: an
+// `extern TOverviewWindow* overWin;` in overview.h, one shared counter for
+// every loop (as the SoD /Od body has), and every oracle knob (handles,
+// phase, inline, rotate, color, priority). Open: whether static linkage
+// moves overview's .data order (check in the next link pass).
+DATA(0x0069cc3c) static TOverviewWindow* overWin = NULL;
 DATA(0x0069cc40) textWidget** textWidgetDynamic = NULL;
 DATA(0x0069cc44) iconWidget** iconWidgetDynamic = NULL;
 DATA(0x0069cc48) bitmapBorder** bitmapBorderDynamic = NULL;

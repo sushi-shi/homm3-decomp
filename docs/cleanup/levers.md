@@ -536,3 +536,17 @@ instead of renaming one in loadScenarioMap moves a nested funclet
 ([ebp-0x74] -> -0x78); a buffer pointer local moves OnExportScenarioMaps'
 registers (99.46%). No native record names these locals. Cleanup target:
 the original names, from any build with symbols or local debug data.
+
+## File-static overWin for game::Overview (lane MG, 2026-12-10)
+
+Game `game::Overview` (overview.cpp, 99.98% -> 100%). The only residual
+was one scale-1 SIB operand order in the mine walk's owner load (`[esi+edi]`
+against retail's `[edi+esi]`). Giving `overWin` internal linkage closes it;
+`overviewBank` would too. Dreamcast's overview.obj lists both as external
+globals, so the linkage is a lever, not a recovered fact. No state-oracle
+knob (IL handle shifts, phase, inline budget, scratch rotation, coloring,
+priority) reproduces retail with the external definition, an `extern`
+declaration in overview.h is flat, and so is the SoD /Od body's single
+shared loop counter. Open for the link pass: whether the static definition
+moves overview's .data order. Cleanup target: the source state that gives
+the external global the same effect on the mine walk.
