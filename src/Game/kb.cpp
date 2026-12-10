@@ -1051,6 +1051,14 @@ void ShowCredits()
 // 84.25; `gbInCampaign = gbGameOver = 0` flat and not kept. The lobby
 // test's else arm deletes pDPlay without a guard of its own, as there
 // (91.36 -> 91.41%).
+// Conclusion (2026-12-10): with these, the /Od callee list equals ours
+// (odbuild compare: only the Complete-only intro playFramedVideo, the arm
+// order and the older /Od DoSinglePlayerWindow differ), and DoNewGame,
+// DoLoadGame, SetupCDRom and the progress-bar helpers are byte-equal at
+// /Od. The oracle still wants root cb 2859..2892 (ours 2985), 2 free
+// sites between lines ~1331 and ~1484, or DrawProgressCount +8..+11; the
+// /Od body pins everything but tuple-only syntax there, so the remaining
+// gap is Complete-only source the /Od build cannot show.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
