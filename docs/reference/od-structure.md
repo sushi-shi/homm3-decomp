@@ -12,8 +12,10 @@ pairing show:
 
 - `homm3 odbuild score [UNIT ...] [--bank] [--write-readme] [--list KIND]`
   (od_score.py): every game function of ours, compiled `/Od /ZI` `__cdecl`
-  as that project was (`homm3 odbuild compile`), scored against its paired
-  body; the ledger is `config/od_baseline.tsv`.
+  without `/Op` as that project was (`homm3 odbuild compile`), scored
+  against its paired body; the ledger is `config/od_baseline.tsv`. (Its
+  int-to-float conversions stay on the x87 stack where `/Op` stores and
+  reloads them.)
 - `homm3 odbuild structure` (od_structure.py): source files, definition
   order and helper first users read from the link.
 

@@ -1115,7 +1115,10 @@ def od_masked(image: Image, relocs: set[int], va: int) -> bytes:
 
 
 OD_FLAGS = ["/Od", "/ZI"]   # the /Od build's objects: /ZI's frame and register saves
-DROP_FLAGS = {"/O2", "/O1", "/Ox", "/Ob1", "/Ob2", "/Oy-", "/Og", "/Oi", "/Ot", "/Os", "/Gy"}
+#: /Op goes too: the /Od build's int-to-float conversions stay on the x87
+#: stack (`fild` then `fmul`), where /Op stores and reloads each one; without
+#: it 26 more functions are exact (9,076 -> 9,102).
+DROP_FLAGS = {"/O2", "/O1", "/Ox", "/Ob1", "/Ob2", "/Oy-", "/Og", "/Oi", "/Ot", "/Os", "/Gy", "/Op"}
 #: The /Od project's default convention was __cdecl (Complete's is /Gr):
 #: its free functions and static members take every argument on the stack.
 CDECL_FLAGS = ["/D__fastcall="]
