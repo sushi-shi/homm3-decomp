@@ -11597,54 +11597,66 @@ bool type_random_map_generator::placeQuestGroup(
 // origin's zone index takes edx where retail keeps it in eax. Drawing the
 // selection into `available` itself is flat; a plain artifact assignment
 // (no chained store) is 93.83 (2026-12-06).
+// 2026-12-10: written as the /Od SoD 3.1 game has it (0x6218f0; byte-equal
+// at /Od but for getPosition(), which the /Od body returns by reference):
+// the disabled test as its own continue, the countdown reusing available,
+// the hut through getSeerHut()/setArtifact(), the property swap through
+// setProperties(), the zone through getZone() into a named index, a TRmgPoint
+// for the hut's anchor, the treasure value through named definition and value
+// locals. Both images 94.77 (from 99.05): the group destructor at the final
+// return expands further than retail's. With the /Od TRmgMapPosition(x, y, z)
+// body the game is exact (see that constructor for what it lowers).
 VA(0x0054B490, 0x42E)
 MAC_ADDRESS(0x250588, 0x360) // anchor-caller + artifact/group/generator fields; retail-only
 bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object)
 {
-    type_seer_hut* seerHut = object->m_seerHut;
     int available = 0;
     int index;
+    type_seer_hut* seerHut = object->getSeerHut();
     // Only treasure-class artifacts (retail tests bit 2 at 0x54b4db and
     // 0x54b536).
     for (index = 0; index < kNumArtifacts; ++index) {
-        if (!akArtifactTraits[index].m_disabled && !m_usedQuestArtifacts[index]
-            && (akArtifactTraits[index].m_class & ArtifactClassTreasure)) {
+        if (akArtifactTraits[index].m_disabled)
+            continue;
+        if (!m_usedQuestArtifacts[index] && (akArtifactTraits[index].m_class & ArtifactClassTreasure))
             ++available;
-        }
     }
     if (available < RMG_LOW_QUEST_ARTIFACT_COUNT)
         m_questArtifactPoolLow = true;
-    if (!available)
+    if (available == 0)
         return false;
-    int selected = rand() % available;
+    available = rand() % available;
     for (index = 0; index < kNumArtifacts; ++index) {
-        if (!akArtifactTraits[index].m_disabled && !m_usedQuestArtifacts[index]
-            && (akArtifactTraits[index].m_class & ArtifactClassTreasure)
-            && selected-- <= 0)
+        if (akArtifactTraits[index].m_disabled)
+            continue;
+        if (!m_usedQuestArtifacts[index] && (akArtifactTraits[index].m_class & ArtifactClassTreasure)
+            && available-- <= 0)
             break;
     }
-    int artifact;
-    seerHut->m_artifact = artifact = index;
+    int artifact = index;
+    seerHut->setArtifact(artifact);
     for (index = 0; index < m_objectPrototypes[ARTIFACT].size(); ++index) {
         if (m_objectPrototypes[ARTIFACT][index]->m_prototype->getExtra() == artifact)
             break;
     }
     TRmgObjectPropertiesRef* properties = m_objectPrototypes[ARTIFACT][index];
-    --object->m_properties->m_refCount;
-    object->m_properties = properties;
-    ++properties->m_refCount;
+    object->setProperties(properties);
     TRmgMapItem* item = getMapItem(object->getPosition());
-    TRmgZone* origin = m_zones[item->m_zoneState.m_zone];
+    int zone = item->getZone();
+    TRmgZone* origin = m_zones[zone];
     TRmgTreasureGroup group;
-    TObjectType* prototype = seerHut->m_properties->m_prototype;
-    unsigned int x = (group.m_map.getWidth() + prototype->getWidth()) / 2u;
-    unsigned int y = (group.m_map.getHeight() + prototype->getHeight()) / 2u;
-    group.addObject(seerHut, TRmgPoint(x, y));
+    TRmgPoint point;
+    TObjectType* prototype = seerHut->getProperties()->m_prototype;
+    point.m_x = (group.m_map.getWidth() + prototype->getWidth()) / 2;
+    point.m_y = (group.m_map.getHeight() + prototype->getHeight()) / 2;
+    group.addObject(seerHut, point);
     group.updateBounds();
     group.traceOutline();
     group.markPlacementOutline();
     if (!placeQuestGroup(&group, origin)) {
-        replaceObjectWithTreasure(object, object->m_definition->getValue(origin, this));
+        type_treasure_def* definition = object->getDefinition();
+        int value = definition->getValue(origin, this);
+        replaceObjectWithTreasure(object, value);
         return false;
     }
     m_usedQuestArtifacts[artifact] = 1;

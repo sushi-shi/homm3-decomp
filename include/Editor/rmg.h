@@ -514,6 +514,13 @@ struct TRmgMapPosition : TRmgPoint {
     // Mac retail expands it where the Mac candidate calls an out-of-line body
     // (createRiverToOutlet, buildRoadCostMap) and claims no body of its own:
     // a header inline that VC6 still refuses at the retained call sites.
+    // The /Od SoD 3.1 game's body (0x5fd6f0) default-constructs the base and
+    // stores x, y and z (inline cost 58 against 48 here). With it (2026-12-10)
+    // the game's placeSeerHutForArtifact becomes exact and
+    // createGroundConnection 99.07, but floodWaterZoneDistances (94.24),
+    // buildRoadCostMap (99.70; its final count insert) and addGuard (97.60)
+    // drop: each wants the cheaper constructor or a different root cost in
+    // the replay. Kept until those three are explained.
     VA(0x005355C0, 0x1A)
     TRmgMapPosition(int newX, int newY, int newZ)
         : TRmgPoint(newX, newY), m_z(newZ)
@@ -985,6 +992,15 @@ public:
     // evidence). Role-derived name; other property reads stay direct until
     // measured.
     TRmgObjectPropertiesRef* getProperties() const { return m_properties; }
+    // The /Od SoD 3.1 game's property swap (0x621de0, from
+    // placeSeerHutForArtifact): release the old reference, take the new.
+    // Role-derived name.
+    void setProperties(TRmgObjectPropertiesRef* properties)
+    {
+        m_properties->m_refCount--;
+        m_properties = properties;
+        m_properties->m_refCount++;
+    }
     TRmgMapPosition getPlacedGroupPosition(const TRmgMapPosition& groupPosition) const;
 #if defined(HOMM3_RMG_HOTFIX)
     TRmgMapPosition getEntrance() const;
@@ -1122,6 +1138,9 @@ public:
     virtual void write(TAbstractFile* outfile, int version);
     // The /Od SoD 3.1 game's creature-reward setter (0x602710), called by
     // the creature quest definition's generate. Role-derived name.
+    // The /Od SoD 3.1 game's quest-artifact setter (0x621d70). Role-derived
+    // name.
+    void setArtifact(int artifact) { m_artifact = artifact; }
     void setCreatureReward(int creatureType, int creatureCount)
     {
         m_creatureType = creatureType;
@@ -1144,6 +1163,10 @@ public:
         type_treasure_def* definition);
     virtual ~t_quest_artifact();
     virtual bool completePlacement();
+    // The /Od SoD 3.1 game's getters (0x621dc0, 0x621da0). Role-derived
+    // names.
+    type_seer_hut* getSeerHut() const { return m_seerHut; }
+    type_treasure_def* getDefinition() const { return m_definition; }
 };
 SIZE(t_quest_artifact, 0x28);
 
