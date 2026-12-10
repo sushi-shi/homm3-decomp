@@ -542,27 +542,35 @@ static long check_match(long player, long first_x, long first_y,
                         type_point origin,
                         type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
+    // As the /Od SoD 3.1 body has it (0x5f17f0): the counters, the point,
+    // the mask, the cell and the tally declared at the top; origin moved
+    // by compound assignment; y set before its loop sets it again; the
+    // three-coordinate GetMapExtra; the cell held in its local.
+    long x;
+    long y;
+    type_point point;
     long playerMask = 1 << player;
-    origin.x = origin.x - first_x;
-    origin.y = origin.y - first_y;
+    NewmapCell* cell;
     long matches = 0;
 
-    type_point point;
+    origin.x -= first_x;
+    origin.y -= first_y;
     point.z = origin.z;
-    for (; first_y < 17; ++first_y) {
-        point.y = origin.y + first_y;
-        for (first_x = 0; first_x < 19; ++first_x) {
-            point.x = origin.x + first_x;
+    y = first_y;
+    for (y = first_y; y < 17; ++y) {
+        point.y = origin.y + y;
+        for (x = 0; x < 19; ++x) {
+            point.x = origin.x + x;
             if (!point.is_valid())
                 continue;
-            if (!puzzle_map[first_x][first_y].visible)
+            if (!puzzle_map[x][y].visible)
                 continue;
-            if (!(GetMapExtra(point) & playerMask))
+            if (!(GetMapExtra(point.x, point.y, point.z) & playerMask))
                 continue;
+            cell = gpGame->get_cell(point);
             // DC check_match and Mac call operator== on the constructed tile
             // with the board tile as its argument.
-            if (type_AI_puzzle_tile(gpGame->get_cell(point), point)
-                == puzzle_map[first_x][first_y])
+            if (type_AI_puzzle_tile(cell, point) == puzzle_map[x][y])
                 ++matches;
             else
                 return 0;
@@ -613,18 +621,18 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
 
     for (long x = 0; x < 19; ++x) {
         for (long y = 0; y < 17; ++y) {
-            if (puzzle_map[x][y].visible) {
-                if (!found) {
-                    first = puzzle_map[x][y];
-                    firstX = x;
-                    firstY = y;
-                    found = true;
-                }
-                extents.left = min(extents.left, x);
-                extents.right = max(extents.right, x + 1);
-                extents.top = min(extents.top, y);
-                extents.bottom = max(extents.bottom, y + 1);
+            if (!puzzle_map[x][y].visible)
+                continue;
+            if (!found) {
+                first = puzzle_map[x][y];
+                firstX = x;
+                firstY = y;
+                found = true;
             }
+            extents.left = min(extents.left, x);
+            extents.right = max(extents.right, x + 1);
+            extents.top = min(extents.top, y);
+            extents.bottom = max(extents.bottom, y + 1);
         }
     }
 
@@ -632,6 +640,9 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
         return result;
 
     type_point point;
+    // The /Od SoD 3.1 body (0x5f1240) computes the player's bit here and
+    // never reads it.
+    long playerMask = 1 << player;
     int ties = 0;
     int best = 0;
 
@@ -639,16 +650,16 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     rect.left = firstX - 9;
     rect.left = max(rect.left, firstX - extents.left);
     rect.left = max(rect.left, 0);
-    rect.right = MAP_WIDTH + firstX - 9;
+    rect.right = firstX + MAP_WIDTH - 9;
     rect.right = min(rect.right,
-                     MAP_WIDTH - extents.right + firstX);
+                     firstX - extents.right + MAP_WIDTH);
     rect.right = min(rect.right, MAP_WIDTH);
     rect.top = firstY - 8;
     rect.top = max(rect.top, firstY - extents.top);
     rect.top = max(rect.top, 0);
-    rect.bottom = MAP_HEIGHT + firstY - 8;
+    rect.bottom = firstY + MAP_HEIGHT - 8;
     rect.bottom = min(rect.bottom,
-                      MAP_WIDTH - extents.bottom + firstY);
+                      firstY - extents.bottom + MAP_WIDTH);
     rect.bottom = min(rect.bottom, MAP_HEIGHT);
 
     for (point.z = 0; point.z < gpGame->GetNumMapLevels(); ++point.z) {
@@ -656,7 +667,11 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
             for (point.x = rect.left; point.x < rect.right; ++point.x) {
                 int count =
                     check_match(player, firstX, firstY, point, puzzle_map);
-                if (count != 0 && count >= best && count * 2 >= best) {
+                if (count != 0) {
+                    if (count < best)
+                        continue;
+                    if (count * 2 < best)
+                        continue;
                     ++ties;
                     if (count > best) {
                         if (count > best * 2)
