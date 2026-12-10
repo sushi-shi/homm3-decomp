@@ -1174,21 +1174,23 @@ Bitmap16Bit* ResourceManager::loadBitmap16(const char* name)
 }
 
 // This getter family is one retail template: only the load callee and
-// result type differ, and AddToCache takes the std::pair conversion.
+// result type differ, and AddToCache takes the std::pair conversion. One
+// local holds the cached and then the loaded resource, as the /Od SoD 3.1
+// bodies (0x641ca0...) keep a single slot for both.
 // Complete removes ignore_cache: the body always performs the shared cache
 // lookup before loading.
 VA(0x0055afd0, 0x8A)
 MAC_ADDRESS(0x153204, 0x54)
 Bitmap16Bit* ResourceManager::GetBitmap16(const char* name)
 {
-    Bitmap16Bit* cached = static_cast<Bitmap16Bit*>(GetFromCache(name));
-    if (cached)
-        return cached;
+    Bitmap16Bit* result = static_cast<Bitmap16Bit*>(GetFromCache(name));
+    if (result)
+        return result;
 
-    Bitmap16Bit* loaded = loadBitmap16(name);
-    if (loaded)
-        AddToCache(loaded);
-    return loaded;
+    result = loadBitmap16(name);
+    if (result)
+        AddToCache(result);
+    return result;
 }
 
 // Mac retains this reader before loadPalette; Complete inlines it in both
@@ -1265,14 +1267,14 @@ MAC_ADDRESS(0x1533e0, 0x54)  // dc public GetPalette + retail getter family
 DC_LOC(1027, 97)
 TPalette16* ResourceManager::GetPalette(const char* name)
 {
-    TPalette16* cached = static_cast<TPalette16*>(GetFromCache(name));
-    if (cached)
-        return cached;
+    TPalette16* result = static_cast<TPalette16*>(GetFromCache(name));
+    if (result)
+        return result;
 
-    TPalette16* loaded = loadPalette(name);
-    if (loaded)
-        AddToCache(loaded);
-    return loaded;
+    result = loadPalette(name);
+    if (result)
+        AddToCache(result);
+    return result;
 }
 
 // The retained Mac helper owns the header/RGBA buffers, reads both from the
@@ -1437,14 +1439,14 @@ MAC_ADDRESS(0x153944, 0x54)
 DC_LOC(1221, 125)
 font* ResourceManager::GetFont(const char* name)
 {
-    font* cached = static_cast<font*>(GetFromCache(name));
-    if (cached)
-        return cached;
+    font* result = static_cast<font*>(GetFromCache(name));
+    if (result)
+        return result;
 
-    font* loaded = loadFont(name);
-    if (loaded)
-        AddToCache(loaded);
-    return loaded;
+    result = loadFont(name);
+    if (result)
+        AddToCache(result);
+    return result;
 }
 
 // Mac retains this reader before loadText; Complete inlines it in its file
@@ -1508,14 +1510,14 @@ MAC_ADDRESS(0x153ad8, 0x54)
 DC_LOC(1356, 95)
 TTextResource* ResourceManager::GetText(const char* name)
 {
-    TTextResource* cached = static_cast<TTextResource*>(GetFromCache(name));
-    if (cached)
-        return cached;
+    TTextResource* result = static_cast<TTextResource*>(GetFromCache(name));
+    if (result)
+        return result;
 
-    TTextResource* loaded = loadText(name);
-    if (loaded)
-        AddToCache(loaded);
-    return loaded;
+    result = loadText(name);
+    if (result)
+        AddToCache(result);
+    return result;
 }
 
 // Mac retains the corresponding spreadsheet reader.
@@ -1576,14 +1578,14 @@ MAC_ADDRESS(0x153c6c, 0x54)
 DC_LOC(1461, 96)
 TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
 {
-    TSpreadsheetResource* cached = static_cast<TSpreadsheetResource*>(GetFromCache(name));
-    if (cached)
-        return cached;
+    TSpreadsheetResource* result = static_cast<TSpreadsheetResource*>(GetFromCache(name));
+    if (result)
+        return result;
 
-    TSpreadsheetResource* loaded = loadSpreadsheet(name);
-    if (loaded)
-        AddToCache(loaded);
-    return loaded;
+    result = loadSpreadsheet(name);
+    if (result)
+        AddToCache(result);
+    return result;
 }
 
 namespace ResourceManager {
@@ -1693,14 +1695,14 @@ MAC_ADDRESS(0x153f78, 0x54)
 DC_LOC(1606, 86)
 sample* ResourceManager::GetSample(const char* name)
 {
-    sample* cached = static_cast<sample*>(GetFromCache(name));
-    if (cached)
-        return cached;
+    sample* result = static_cast<sample*>(GetFromCache(name));
+    if (result)
+        return result;
 
-    sample* loaded = loadSample(name);
-    if (loaded)
-        AddToCache(loaded);
-    return loaded;
+    result = loadSample(name);
+    if (result)
+        AddToCache(result);
+    return result;
 }
 
 // Complete moved DEF parsing from CSprite::SpriteDataReload into getSprite,
