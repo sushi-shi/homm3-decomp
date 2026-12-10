@@ -1927,6 +1927,22 @@ static int PickLoadGame()
     return 0;
 }
 
+// Unreferenced in SoD 3.1 (/Od 0x58f2c0, between PickLoadGame and
+// InterpretCommandLine) and linked out of Complete: copies a command-line
+// token, up to the next space, into gcTCPAddress, the host address
+// HandleMPlayerLaunch's client arm connects to; presumably the reader of a
+// removed command-line switch. No Dreamcast or Mac body; name ours.
+OD_ADDRESS(0x58f2c0, 0x58)
+void ReadTCPAddressArgument(const char* argument)
+{
+    int i = 0;
+    while (argument[i] != ' ' && argument[i] != 0) {
+        gcTCPAddress[i] = argument[i];
+        i++;
+    }
+    gcTCPAddress[i] = 0;
+}
+
 // EarlySetup's last gate: reset the process-wide session flags, take the
 // default scenario name from general text, then walk the upper-cased
 // command line once. A space followed by `?`/`h`/`H` asks for the usage
