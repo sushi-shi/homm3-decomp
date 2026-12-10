@@ -3071,12 +3071,17 @@ inline void SCampaign::readAssignedHeroes(TAbstractFile* infile, int count)
 // re-indexes the outer vector where retail reads the saved reference; not
 // kept. at() 95.82, an iterator loop 96.70, the accessor at any artifact
 // use 96.65..99.12.
+// 2026-12-10 (99.02 -> 100): the /Od SoD 3.1 body (0x4f59d0) has no pool
+// counter: both pool loops reuse i, as here. With it, the legacy arm's
+// first stores in its order, the unsigned short artifact count and the
+// score read without a reference local (all flat). Not kept from it: the
+// assigned-hero loop written in place 96.62, the legacy conversion
+// without its two references 96.79.
 VA(0x0048a310, 0xB1E)
 MAC_ADDRESS(0x098ec8, 0x6d4)  // SavedGameHeader::Load caller + member/helper graph
 void SCampaign::load(TAbstractFile* infile, int saveVersion)
 {
     int i;
-    int pool;
     int inner;
     m_mapScores.clear();
     carryover_pool.clear();
@@ -3085,12 +3090,12 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         LegacyCampaignSave saved;
         infile->read(&saved, sizeof(saved));
 
-        iCurMap = saved.m_currentMap;
         bIsCheater = saved.m_isCheater;
-        iCurrentCampaign = saved.m_currentCampaign;
         NumMapRegions = -1;
-        briefing_choice = saved.m_briefingChoice;
+        iCurMap = saved.m_currentMap;
+        iCurrentCampaign = saved.m_currentCampaign;
         m_crossoverArrayIndex = 0;
+        briefing_choice = saved.m_briefingChoice;
         CampaignFilename = saved.m_campaignFilename;
         bSecretActive = false;
 
@@ -3113,14 +3118,14 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         carryover_pool.resize(2);
         carryover_artifact.resize(2);
 
-        for (pool = 0; pool < 2; ++pool) {
-            std::vector<hero>& heroPool = getCrossoverHeroes(pool);
-            heroPool.resize(saved.m_carryOverHeroCounts[pool]);
+        for (i = 0; i < 2; ++i) {
+            std::vector<hero>& heroPool = getCrossoverHeroes(i);
+            heroPool.resize(saved.m_carryOverHeroCounts[i]);
 
             for (inner = 0;
-                 inner < saved.m_carryOverHeroCounts[pool]; ++inner) {
+                 inner < saved.m_carryOverHeroCounts[i]; ++inner) {
                 const LegacyCampaignHero& oldHero =
-                    saved.m_carryOverHeroes[pool][inner];
+                    saved.m_carryOverHeroes[i][inner];
                 hero& newHero = heroPool[inner];
 
                 convertLegacyCampaignHero(newHero, oldHero);
@@ -3155,25 +3160,22 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
 
     int count = readValue<unsigned char>(infile);
     m_mapScores.resize(count);
-    for (i = 0; i < count; ++i) {
-        CampaignScenarioInfo& scenario = m_mapScores[i];
-        scenario.read(infile);
-    }
+    for (i = 0; i < count; ++i)
+        m_mapScores[i].read(infile);
 
     count = readValue<unsigned char>(infile);
     carryover_pool.resize(count);
     carryover_artifact.resize(count);
 
-    for (pool = 0; pool < count; ++pool) {
-        std::vector<hero>& heroPool = getCrossoverHeroes(pool);
+    for (i = 0; i < count; ++i) {
+        std::vector<hero>& heroPool = getCrossoverHeroes(i);
         int heroCount = readValue<unsigned char>(infile);
         heroPool.resize(heroCount);
         for (inner = 0; inner < heroCount; ++inner)
             heroPool[inner].load(infile, saveVersion);
 
-        std::vector<type_artifact>& artifactPool = getCrossoverArtifacts(pool);
-        int artifactCount =
-            static_cast<unsigned short>(readValue<short>(infile));
+        std::vector<type_artifact>& artifactPool = getCrossoverArtifacts(i);
+        int artifactCount = readValue<unsigned short>(infile);
         artifactPool.resize(artifactCount);
         for (inner = 0; inner < artifactCount;
              ++inner) {
