@@ -164,11 +164,13 @@ public:
     // `mov eax, [ecx + 4]`, from 25); names inferred.
     int getCurrentMap() const { return iCurMap; }
     int getCurrentCampaign() const { return iCurrentCampaign; }
-    // The /Od SoD 3.1 game also reads the briefing choice (0x4a2b70, from
-    // oldmain, the campaign brief window and t_bonus_options::apply) and
+    // The /Od SoD 3.1 game also reads and sets the briefing choice
+    // (0x4a2b70 from oldmain, the campaign brief window and
+    // t_bonus_options::apply; 0x4a5e70 from the brief's constructor) and
     // one map's score (0x4a5e40, `m_mapScores[map]`) through accessors;
     // names inferred.
     int getBriefingChoice() const { return briefing_choice; }
+    void setBriefingChoice(int choice) { briefing_choice = choice; }
     MapScore& getMapScore(int map) { return m_mapScores[map]; }
     // The campaign/map pair test the campaign code repeats; the name is
     // inferred.

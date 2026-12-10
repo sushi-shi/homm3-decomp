@@ -229,6 +229,9 @@ public:
         };
 
         EFileError m_fileError;
+        // The /Od SoD 3.1 TCampaignBrief constructor reads the load error
+        // through this (0x4a5f10); name inferred.
+        EFileError getFileError() const { return m_fileError; }
 
         std::string m_fileName;
 

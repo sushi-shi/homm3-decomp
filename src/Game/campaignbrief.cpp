@@ -551,6 +551,15 @@ void TCampaignBrief::updateDifficultyButtons()
 // spelling. Here VC6 loads width (+0x20) first for `width * height` and for
 // `height * width`; retail loads height. In townmgr the same two spellings
 // both give TTownScreenWindow retail's height-first order.
+// 2026-12-10: written as the /Od SoD 3.1 body (0x4a3fd0) has it - one
+// function-scope i for every index loop but the bonus buttons, the
+// campaign read through getCurrentMap/setBriefingChoice/getBriefingChoice/
+// getMapScore and the load error through getFileError, a dead current-map
+// read after the load, the region map in a local, the availability flags
+// and widget sizes stored directly, bitMask declared at its fill - the
+// zBuffer product takes retail's order; the score holds at 99.82 with
+// `this` still loaded ahead of the region loop where retail reloads it at
+// the loop head.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
@@ -558,10 +567,8 @@ DC_LOC(764, 244)
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    unsigned char bitMask[MAP_SELECTED_32_ID - MAP_SELECTED_1_ID + 1];
+    int i;
     int numPreReqs;
-    int mx;
-    int my;
     widget* w;
 
     g_campaignBriefViewFromGame = bViewFromGame;
@@ -569,11 +576,11 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     if (bViewFromGame) {
         saveHeader = new game;
         BackupGameHeaders(saveHeader, gpGame);
-        m_selectedScenario = gpGame->sCampaign.iCurMap;
+        m_selectedScenario = gpGame->sCampaign.getCurrentMap();
     } else {
-        for (int i = 0; i < kNumPlayers; ++i)
+        for (i = 0; i < kNumPlayers; ++i)
             gpGame->player[i].Init();
-        gpGame->sCampaign.briefing_choice = -1;
+        gpGame->sCampaign.setBriefingChoice(-1);
     }
 
     zBuffer = new unsigned short[width * height];
@@ -587,7 +594,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         // Retail's dec/je/dec/jne dispatch proves a sparse switch rather
         // than an if-chain; VC6 sinks these two arms ahead of the shared
         // campaign teardown in reverse case order.
-        switch (m_campaign->m_fileError) {
+        switch (m_campaign->getFileError()) {
         case CampaignHeaderStruct::CAMPAIGN_FILE_OPEN_FAILED:
             NormalDialog(
                 format_string((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], campaignFilename).c_str(),
@@ -606,17 +613,20 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         return;
     }
 
+    // The /Od SoD 3.1 body (0x4a3fd0) reads the current map here and never
+    // uses it.
+    int currentMap = gpGame->sCampaign.getCurrentMap();
     if (bViewFromGame) {
         CampaignScenarioPreview preview;
         static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;
         preview.m_gameSetup = gpGame->sSetup;
-        for (int i = 0;
+        for (i = 0;
              i < m_campaign->getScenarioCount(); ++i) {
             m_scenarios.push_back(preview);
         }
     } else {
         NewSMapHeader mapHeader;
-        for (int i = 0;
+        for (i = 0;
              i < m_campaign->getScenarioCount(); ++i) {
             CampaignScenarioPreview preview;
             ScenarioStruct* scenario = m_campaign->getScenario(i);
@@ -633,48 +643,48 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         }
     }
 
+    unsigned char bitMask[MAP_SELECTED_32_ID - MAP_SELECTED_1_ID + 1];
     m_campaign->getAvailableScenarios(bitMask);
-    for (unsigned int availableIndex = 0;
-         availableIndex < m_scenarios.size(); ++availableIndex) {
-        m_scenarios[availableIndex].m_available = bitMask[availableIndex];
+    for (i = 0; i < m_scenarios.size(); ++i) {
+        m_scenarios[i].m_available = bitMask[i];
     }
 
-    const TCampaignMapTraits& mapTraits =
-        akCampaignMapTraits[m_campaign->getRegionMap()];
+    int regionMap = m_campaign->getRegionMap();
+    const TCampaignMapTraits& mapTraits = akCampaignMapTraits[regionMap];
     Widgets.push_back(new bitmapBorder16(
                     0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
                     mapTraits.m_imageName, 0x800));
 
-    for (int regionIndex = 0;
-         regionIndex < mapTraits.m_numRegions; ++regionIndex) {
+    for (i = 0;
+         i < mapTraits.m_numRegions; ++i) {
         const TCampaignMapTraits::TRegionTraits& region =
-            mapTraits.m_akRegionTraits[regionIndex];
+            mapTraits.m_akRegionTraits[i];
         int regionX = region.m_offsetX;
         int regionY = region.m_offsetY;
-        if (m_campaign->getScenario(regionIndex)->hasMap()) {
-            int color = m_campaign->getScenario(regionIndex)->getRegionColor();
-            if (gpGame->sCampaign.m_mapScores[regionIndex].m_completed) {
+        if (m_campaign->getScenario(i)->hasMap()) {
+            int color = m_campaign->getScenario(i)->getRegionColor();
+            if (gpGame->sCampaign.getMapScore(i).m_completed) {
                 Widgets.push_back(new bitmapBorder(
                                 regionX, regionY, 20, 20,
-                                MAP_CONQUERED_1_ID + regionIndex,
+                                MAP_CONQUERED_1_ID + i,
                                 region.m_conqueredImageName[color],
                                 0x800));
-                m_scenarios[regionIndex].m_available = 0;
+                m_scenarios[i].m_available = 0;
             }
-            if (m_scenarios[regionIndex].isAvailable()) {
+            if (m_scenarios[i].m_available) {
                 Widgets.push_back(new bitmapBorder(
                                 regionX, regionY, 20, 20,
-                                MAP_ENABLED_1_ID + regionIndex,
+                                MAP_ENABLED_1_ID + i,
                                 region.m_enabledImageName[color],
                                 0x800));
                 Widgets.push_back(new bitmapBorder(
                                 regionX, regionY, 20, 20,
-                                MAP_SELECTED_1_ID + regionIndex,
+                                MAP_SELECTED_1_ID + i,
                                 region.m_selectedImageName[color],
                                 0x800));
             }
         } else {
-            m_scenarios[regionIndex].m_available = 0;
+            m_scenarios[i].m_available = 0;
         }
     }
 
@@ -773,10 +783,10 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     font::WHITE, BACKGROUND_ID,
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    for (int flagIndex = 0; flagIndex < kNumPlayers; ++flagIndex) {
+    for (i = 0; i < kNumPlayers; ++i) {
         widget* flag = new iconWidget(
-            526 + flagIndex * 15, 406, 15, 20,
-            ALLY_FLAG1_ID + flagIndex,
+            526 + i * 15, 406, 15, 20,
+            ALLY_FLAG1_ID + i,
             DATA_COMPGEN(0x00660d18, campaignBriefFlagSprites,
                          "itgflags.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
@@ -785,8 +795,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         Widgets.push_back(flag);
 
         flag = new iconWidget(
-            673 + flagIndex * 15, 406, 15, 20,
-            ENEMY_FLAG1_ID + flagIndex,
+            673 + i * 15, 406, 15, 20,
+            ENEMY_FLAG1_ID + i,
             DATA_COMPGEN(0x00660d18, campaignBriefFlagSprites,
                          "itgflags.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
@@ -815,40 +825,34 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             // DC 970 calls widget::set_visible here.
             if (w)
-                w->set_visible(buttonIndex == gpGame->sCampaign.briefing_choice);
+                w->set_visible(buttonIndex == gpGame->sCampaign.getBriefingChoice());
         }
     }
 
-    for (int drawIndex = 0;
-         drawIndex < m_campaign->getScenarioCount();
-         ++drawIndex) {
-        if (m_campaign->getScenario(drawIndex)->hasMap()) {
-            if (gpGame->sCampaign.m_mapScores[drawIndex].m_completed) {
-                w = GetWidget(MAP_CONQUERED_1_ID + drawIndex);
-                mx = w->GetRealWidth();
-                w->width = mx;
-                my = w->GetRealHeight();
-                w->height = my;
+    for (i = 0;
+         i < m_campaign->getScenarioCount();
+         ++i) {
+        if (m_campaign->getScenario(i)->hasMap()) {
+            if (gpGame->sCampaign.getMapScore(i).m_completed) {
+                w = GetWidget(MAP_CONQUERED_1_ID + i);
+                w->width = w->GetRealWidth();
+                w->height = w->GetRealHeight();
                 w->zBufferDraw(zBuffer,
-                               MAP_CONQUERED_1_ID + drawIndex);
+                               MAP_CONQUERED_1_ID + i);
             }
-            if (m_scenarios[drawIndex].isAvailable()) {
-                w = GetWidget(MAP_SELECTED_1_ID + drawIndex);
-                mx = w->GetRealWidth();
-                w->width = mx;
-                my = w->GetRealHeight();
-                w->height = my;
+            if (m_scenarios[i].m_available) {
+                w = GetWidget(MAP_SELECTED_1_ID + i);
+                w->width = w->GetRealWidth();
+                w->height = w->GetRealHeight();
                 // DC line 970 names set_visible in the older UI. Complete
                 // sends CLEAR_STATUS with ACTIVE|DRAWN here (6, 6);
                 // set_visible(0) sends DRAWN alone (4, 6).
                 w->hide();
 
-                w = GetWidget(MAP_ENABLED_1_ID + drawIndex);
-                mx = w->GetRealWidth();
-                w->width = mx;
-                my = w->GetRealHeight();
-                w->height = my;
-                w->zBufferDraw(zBuffer, MAP_ENABLED_1_ID + drawIndex);
+                w = GetWidget(MAP_ENABLED_1_ID + i);
+                w->width = w->GetRealWidth();
+                w->height = w->GetRealHeight();
+                w->zBufferDraw(zBuffer, MAP_ENABLED_1_ID + i);
             }
         }
     }
