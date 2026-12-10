@@ -106,9 +106,9 @@ class CompilerNameTest(unittest.TestCase):
 
 class BinTraceTest(unittest.TestCase):
     LOG = "\n".join([
-        "binvar root=10 n=0 kind=5 sym=3 var=0 as=3/_is_siege",
-        "binvar root=10 n=1 kind=4 sym=8 var=3 as=8/_my_hero",
-        "binvar root=10 n=2 kind=3 sym=10c5 var=4 as=?",
+        "binvar root=10 n=0 kind=5 sym=3 size=4 weight=9 var=0 as=3/_is_siege",
+        "binvar root=10 n=1 kind=4 sym=8 size=4 weight=7 var=3 as=8/_my_hero",
+        "binvar root=10 n=2 kind=3 sym=10c5 size=4 weight=2 var=4 as=?",
         "bin root=10 i=0 fixed size=4 refs=0 key=0 members=0:3/_is_siege,3:8/_my_hero",
         "bin root=10 i=1 movable size=4 refs=11 key=2750 members=4:10c5",
         "bin root=20 i=0 fixed size=4 refs=0 key=0",
@@ -119,6 +119,7 @@ class BinTraceTest(unittest.TestCase):
         self.assertEqual([v["name"] for v in variables], ["_is_siege", "_my_hero", None])
         self.assertEqual(variables[1]["handle"], 8)
         self.assertEqual(variables[1]["var"], 3)
+        self.assertEqual((variables[1]["size"], variables[1]["weight"]), (4, 7))
         self.assertTrue(bins[0]["fixed"])
         self.assertEqual([m["name"] for m in bins[0]["members"]], ["_is_siege", "_my_hero"])
         self.assertEqual((bins[1]["refs"], bins[1]["key"]), (11, 2750))
@@ -127,6 +128,23 @@ class BinTraceTest(unittest.TestCase):
     def test_with_spells_the_bin_knobs(self):
         env, _ = states.parse_with(["binfirst=8,f2", "binswap=9:10"])
         self.assertEqual(env, {"HOMM3_VC6_BIN_FIRST": "8,f2", "HOMM3_VC6_BIN_SWAP": "9:10"})
+
+
+class AddressTraceTest(unittest.TestCase):
+    def test_the_last_listing_of_the_root_is_read(self):
+        log = "\n".join([
+            "addr root=10 n=1 site=31929 base=11 index=22 scale=0",
+            "addr root=10 n=1 site=5332a base=33 index=44 scale=2",
+            "addr root=10 n=2 site=7a7a4 base=55 index=66 scale=0 swapped",
+            "addr root=20 n=1 site=31929 base=1 index=2 scale=0",
+        ])
+        rows = states.parse_addresses(log, {"10"})
+        self.assertEqual([(r["n"], r["site"], r["base"], r["index"], r["scale"]) for r in rows],
+                         [(1, 0x5332a, 0x33, 0x44, 2), (2, 0x7a7a4, 0x55, 0x66, 0)])
+
+    def test_with_spells_the_address_knob(self):
+        env, _ = states.parse_with(["addrswap=3,7"])
+        self.assertEqual(env, {"HOMM3_VC6_ADDR_SWAP": "3,7"})
 
 
 class WithTest(unittest.TestCase):

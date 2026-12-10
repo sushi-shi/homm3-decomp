@@ -59,7 +59,8 @@ from homm3.vc6 import _common
 STATES_ROOT = _common.EVIDENCE / "states"
 PERIOD = 64
 HEAP_PERIOD = 0x4000          # (address >> 2) & 0xFFF repeats every 16 KB
-KNOBS = ("handles", "phase", "inline", "rotate", "color", "priority", "bins", "heap")
+KNOBS = ("handles", "phase", "inline", "rotate", "color", "priority", "bins", "addr",
+         "heap")
 DEFAULT_KNOBS = ("handles", "phase", "inline", "rotate", "color", "priority")
 REGISTERS = {1: "eax", 2: "ecx", 3: "edx", 4: "ebx", 6: "ebp", 7: "esi", 8: "edi"}
 
@@ -205,6 +206,8 @@ def parse_with(items: list[str]) -> tuple[dict[str, str], int]:
             env["HOMM3_VC6_BIN_FIRST"] = value
         elif name == "binswap":
             env["HOMM3_VC6_BIN_SWAP"] = value
+        elif name == "addrswap":
+            env["HOMM3_VC6_ADDR_SWAP"] = value
         elif name.startswith("HOMM3_VC6_"):
             env[name] = value
         else:
@@ -218,7 +221,7 @@ def merge_env(base: dict[str, str], extra: dict[str, str]) -> dict[str, str]:
     for key, value in extra.items():
         if key in out and key in ("HOMM3_VC6_ROTATE", "HOMM3_VC6_REG_FORCE",
                                   "HOMM3_VC6_PRIO_ADD", "HOMM3_VC6_BIN_FIRST",
-                                  "HOMM3_VC6_BIN_SWAP"):
+                                  "HOMM3_VC6_BIN_SWAP", "HOMM3_VC6_ADDR_SWAP"):
             out[key] = out[key] + "," + value
         else:
             out[key] = value
@@ -619,8 +622,8 @@ def knob_rotate(oracle: Oracle, span: str | None) -> dict:
     return report
 
 
-_BIN_VAR = re.compile(r"^binvar root=(\w+) n=(\d+) kind=(\d+) sym=(\w+) var=(\d+)"
-                      r"(?: as=\w+(?:/(\S+))?)?")
+_BIN_VAR = re.compile(r"^binvar root=(\w+) n=(\d+) kind=(\d+) sym=(\w+) size=(\d+) "
+                      r"weight=(\d+) var=(\d+)(?: as=\w+(?:/(\S+))?)?")
 _BIN = re.compile(r"^bin root=(\w+) i=(\d+) (fixed|movable) size=(\d+) refs=(\d+) "
                   r"key=(\d+)(?: members=(\S+))?")
 
@@ -639,8 +642,9 @@ def parse_bins(log: str, roots: set[str] | None = None) -> tuple[list[dict], lis
             if m.group(2) == "0":
                 rows.clear()
             rows.append(dict(n=int(m.group(2)), kind=int(m.group(3)),
-                             handle=int(m.group(4), 16), var=int(m.group(5)),
-                             name=m.group(6)))
+                             handle=int(m.group(4), 16), size=int(m.group(5)),
+                             weight=int(m.group(6)), var=int(m.group(7)),
+                             name=m.group(8)))
             continue
         m = _BIN.match(line)
         if m and (roots is None or m.group(1) in roots):
@@ -718,6 +722,58 @@ def knob_bins(oracle: Oracle, limit: int = 160) -> dict:
         if (r.score or 0) > base:
             improving.append(row)
     report["probes"] = rows
+    report["improving"] = sorted(improving, key=lambda r: -(r["score"] or 0))
+    return report
+
+
+_ADDR = re.compile(r"^addr root=(\w+) n=(\d+) site=(\w+) base=(\w+) index=(\w+) scale=(\d+)")
+
+
+def parse_addresses(log: str, roots: set[str] | None = None) -> list[dict]:
+    """The shim's two-register address trace (HOMM3_VC6_ADDR_TRACE): every
+    [base + index] tuple the selected root forms, in order, with the C2
+    site that formed it and the operands' symbol handles."""
+    rows: dict[str, list[dict]] = {}
+    for line in log.splitlines():
+        m = _ADDR.match(line)
+        if not m or (roots is not None and m.group(1) not in roots):
+            continue
+        out = rows.setdefault(m.group(1), [])
+        if m.group(2) == "1":
+            out.clear()
+        out.append(dict(n=int(m.group(2)), site=int(m.group(3), 16), base=int(m.group(4), 16),
+                        index=int(m.group(5), 16), scale=int(m.group(6))))
+    return rows[list(rows)[-1]] if rows else []
+
+
+def knob_addr(oracle: Oracle, limit: int = 200) -> dict:
+    """Base/index order of each scale-1 [base + index] address: the tuple
+    formed with its operands exchanged, one at a time, then improving pairs."""
+    traced = oracle.run([Probe("addr", "trace", {"HOMM3_VC6_ADDR_TRACE": "1"})], keep_log=True)[0]
+    rows = parse_addresses(traced.log, oracle.roots or None)
+    report: dict = {"addresses": rows}
+    swappable = [r for r in rows if r["scale"] == 0]
+    if not swappable:
+        report["note"] = "no scale-1 two-register address in this function"
+        return report
+    probes = [Probe("addr", f"swap #{r['n']}", {"HOMM3_VC6_ADDR_SWAP": str(r["n"])},
+                    params={"n": [r["n"]], "base": r["base"], "index": r["index"]})
+              for r in swappable[:limit]]
+    base = oracle.base.score or 0
+    results = oracle.run(probes)
+    out = [dict(label=r.probe.label, score=r.score, sha=r.sha, **r.probe.params) for r in results]
+    improving = sorted((r for r in out if (r["score"] or 0) > base), key=lambda r: -(r["score"] or 0))
+    top = improving[:6]
+    pairs = [Probe("addr", f"swap #{a['n'][0]},#{b['n'][0]}",
+                   {"HOMM3_VC6_ADDR_SWAP": f"{a['n'][0]},{b['n'][0]}"},
+                   params={"n": [a["n"][0], b["n"][0]]})
+             for i, a in enumerate(top) for b in top[i + 1:]]
+    for r in oracle.run(pairs):
+        row = dict(label=r.probe.label, score=r.score, sha=r.sha, **r.probe.params)
+        out.append(row)
+        if (r.score or 0) > base:
+            improving.append(row)
+    report["probes"] = out
     report["improving"] = sorted(improving, key=lambda r: -(r["score"] or 0))
     return report
 
@@ -1087,6 +1143,17 @@ def format_report(report: dict) -> str:
             if (x["score"] or 0) >= 100:
                 reach.append(f"stack bins: {x['label']}"
                              + (f" ({x['name']} chooses its bin first)" if x.get("name") else ""))
+    ad = report.get("addr")
+    if ad:
+        out.append(f"[addr] {len(ad.get('addresses', []))} two-register addresses"
+                   + (f"; {ad['note']}" if ad.get("note") else "")
+                   + "; improving: " + (", ".join(
+                       f"{x['label']}" + (f" (base h{x['base']:x}, index h{x['index']:x})"
+                                          if "base" in x else "") + f" {_pct(x['score'])}"
+                       for x in ad.get("improving", [])[:8]) or "none"))
+        for x in ad.get("improving", []):
+            if (x["score"] or 0) >= 100:
+                reach.append(f"base/index exchanged at address {x['label'][5:]}")
     hp = report.get("heap")
     if hp:
         out.append(f"[heap] {hp['orders']} function orders over {len(hp['pads'])} pads; "
@@ -1183,6 +1250,8 @@ def run(args) -> int:
             report["priority"] = knob_priority(oracle, report["color"], args.prio_sweep)
         if "bins" in knobs:
             report["bins"] = knob_bins(oracle)
+        if "addr" in knobs:
+            report["addr"] = knob_addr(oracle)
     if "heap" in knobs:
         report["heap"] = knob_heap(oracle.unit, heap_pads(args.heap_range), args.jobs,
                                    args.watch or [])

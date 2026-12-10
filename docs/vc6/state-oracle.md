@@ -53,6 +53,7 @@ distinct assembly. `--with NAME=VALUE` fixes a state under every probe:
 | `color` | each global coloring decision forced to its next eligible register, then the improving ones together | `HOMM3_VC6_REG_FORCE` ([color-trace](regalloc.md#tracing-it-homm3-vc6-color-trace-2026-12-07)) | which group must be colored before which |
 | `priority` | the priority of a coloring group raised or lowered by what an improving alternative needs; C2 then orders and colors itself | `HOMM3_VC6_PRIO_ADD="handle:delta"` (new hook after the priority pass, C2 `0x2d4cc`) | "group hN needs priority >= P" ([regalloc](regalloc.md) 3b, `color-trace --priority` for the block terms) |
 | `bins` | stack-slot bins: one back-end symbol moved to the head of the list AssignStackBins walks, so it picks its bin first; two movable bins exchanged before homes are given; then the improving ones in pairs | `HOMM3_VC6_BIN_FIRST="handlehex,..."`, `HOMM3_VC6_BIN_SWAP="i:j,..."` (hooks at C2 `0x49846` and `0x49a68`); `HOMM3_VC6_BIN_TRACE` logs the list and the bins | "value X must choose its stack bin before Y" (membership) or "bin i before bin j" (home order; the sort's key or tie) ([regalloc](regalloc.md), "Stack-bin priorities have unstable ties") |
+| `addr` | the base and index operands of one scale-1 `[base + index]` address exchanged as the tuple is formed, each address alone, then improving pairs | `HOMM3_VC6_ADDR_SWAP="n,..."` (hooks at the four 0x14d tuple stores `0x31929`, `0x5332a`, `0x7a7a4`, `0x7a98d`); `HOMM3_VC6_ADDR_TRACE` logs each address with its operands' handles | "address n is formed with its operands the other way round" ([regalloc](regalloc.md) 6a/6b) |
 | `heap` | N bytes at the start of C1XX heap 0 (`0x104e77f0`), N over the 16 KB hash cycle | `HOMM3_C1XX_HEAP_PAD` (diagnostic C1XX shim `shim/c1xx_heap.c`) | "N bytes of front-end allocation before class Y" ([emission order](emission-order.md)) |
 
 Shim hooks added for the oracle:
@@ -140,6 +141,25 @@ the `rowY`/`type` bin) exchanged as well, 99.99081%. The list is not
 declaration order (`videoId` stands second), and declaring `my_hero` before
 `amount` leaves it in place, so the source fact behind the list order is
 still open.
+
+The list AssignStackBins walks is kept sorted when symbols enter it
+(`0x1fc89`): by size (`+0x20`), and within a size by the accumulated
+reference weight (`+0x34`, each reference adding its weight and moving the
+symbol up past lighter ones); `binvar` rows log both. So "X chooses its
+bin first" means X carries more weighted references than the same-size
+symbols ahead of it.
+
+### Two-register addresses (2026-12-10, lane MG)
+
+An address tuple of opcode 0x14d is `[base + index*scale + disp]`: `+0x28`
+base operand, `+0x2c` index operand (operand `+0x18` -> symbol, handle at
+`+0x1c`), the low nibble of `+0x10` log2(scale), `+0x24` displacement (as
+the `/FA` listing printer `0x752ce` reads it). Four places give a tuple that
+form after setting both operands (`mov dword [esi+4], 0x14d` at `0x31929`
+address substitution, `0x5332a`, `0x7a7a4`, `0x7a98d`); the `addr` knob
+hooks the four stores. The address folder's own `0x14d` result at `0x29d63`
+(returned through `0x293bb`) is not hooked yet, so an address formed there
+is invisible to the knob.
 
 ## Validation
 

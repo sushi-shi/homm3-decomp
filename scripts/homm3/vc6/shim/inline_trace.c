@@ -535,6 +535,10 @@ static void __cdecl binEntry(void)
                 writeString(h, " n="); writeDecimal(h, n++);
                 writeString(h, " kind="); writeDecimal(h, sym[4]);
                 writeString(h, " sym="); writeHex(h, *(unsigned long *)(sym + 0x1c));
+                /* 0x1fc89 keeps the list sorted by size (+0x20) and, within a
+                 * size, by the accumulated reference weight (+0x34) */
+                writeString(h, " size="); writeDecimal(h, *(unsigned long *)(sym + 0x20));
+                writeString(h, " weight="); writeDecimal(h, *(unsigned long *)(sym + 0x34));
                 {
                     /* the stack symbol's +0x38 indexes the variable table
                      * 0x9f218, whose record names the back-end symbol */
@@ -642,6 +646,106 @@ static void __declspec(naked) binJoinHook(void)
         jmp dword ptr [g_binJoinReturn]
     }
 }
+
+/* Two-register memory operands (regalloc.md 6a/6b, B18). An address tuple
+ * of opcode 0x14d is [base + index*scale + disp]: +0x28 the base operand,
+ * +0x2c the index operand (operand+0x18 -> symbol, handle at +0x1c), the
+ * low nibble of +0x10 log2(scale), +0x24 the displacement (the /FA listing
+ * printer 0x752ce reads them so). Four places turn an address into that
+ * form with `mov dword [esi+4], 0x14d` after both operands are set:
+ * 0x31929 (address substitution), 0x5332a, 0x7a7a4 and 0x7a98d. Each is
+ * hooked; HOMM3_VC6_ADDR_TRACE logs every such tuple of the selected root
+ * ("addr root= n= site= base= index= scale="), HOMM3_VC6_ADDR_SWAP="n,..."
+ * exchanges base and index of the n-th scale-1 tuple as it is formed, as an
+ * IL sum with its operands the other way round would. Diagnostic only. */
+#define ADDR_SWAP_MAX 64
+static unsigned long g_addrSwap[ADDR_SWAP_MAX];
+static unsigned g_addrSwapCount;
+static int g_addrTrace;
+static unsigned long g_addrIndex;
+static void *g_addrReturn[4];
+static const unsigned long g_addrSite[4] = {0x31929, 0x5332a, 0x7a7a4, 0x7a98d};
+
+static void loadAddrKnobs(void)
+{
+    static char text[1024];
+    char flag[4];
+    DWORD n;
+    unsigned long i, v = 0;
+    int any = 0;
+    g_addrTrace = GetEnvironmentVariableA("HOMM3_VC6_ADDR_TRACE", flag, sizeof flag) != 0;
+    n = GetEnvironmentVariableA("HOMM3_VC6_ADDR_SWAP", text, sizeof text);
+    if (!n || n >= sizeof text) return;
+    for (i = 0; i <= n; ++i) {
+        char c = i < n ? text[i] : ',';
+        if (c >= '0' && c <= '9') { v = v * 10 + (unsigned long)(c - '0'); any = 1; continue; }
+        if (any && g_addrSwapCount < ADDR_SWAP_MAX) g_addrSwap[g_addrSwapCount++] = v;
+        v = 0; any = 0;
+    }
+}
+
+static unsigned long operandHandle(const unsigned char *operand)
+{
+    const unsigned char *sym;
+    if (!operand || IsBadReadPtr(operand, 0x1c)) return 0;
+    sym = *(const unsigned char **)(operand + 0x18);
+    if (!sym || IsBadReadPtr(sym, 0x20)) return 0;
+    return *(const unsigned long *)(sym + 0x1c);
+}
+
+static void __cdecl addrTuple(unsigned long site, unsigned char *tuple)
+{
+    unsigned i;
+    int swapped = 0;
+    DWORD lastError;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    ++g_addrIndex;
+    if (!(tuple[0x10] & 0xf)) {
+        for (i = 0; i < g_addrSwapCount; ++i) {
+            if (g_addrSwap[i] == g_addrIndex) {
+                unsigned long t = *(unsigned long *)(tuple + 0x28);
+                *(unsigned long *)(tuple + 0x28) = *(unsigned long *)(tuple + 0x2c);
+                *(unsigned long *)(tuple + 0x2c) = t;
+                swapped = 1;
+                break;
+            }
+        }
+    }
+    if (g_addrTrace) {
+        HANDLE h = logOpen();
+        if (h != INVALID_HANDLE_VALUE) {
+            writeString(h, "addr root="); writeHex(h, g_root);
+            writeString(h, " n="); writeDecimal(h, g_addrIndex);
+            writeString(h, " site="); writeHex(h, g_addrSite[site]);
+            writeString(h, " base="); writeHex(h, operandHandle(*(unsigned char **)(tuple + 0x28)));
+            writeString(h, " index="); writeHex(h, operandHandle(*(unsigned char **)(tuple + 0x2c)));
+            writeString(h, " scale="); writeDecimal(h, tuple[0x10] & 0xf);
+            if (swapped) writeString(h, " swapped");
+            writeString(h, "\n"); CloseHandle(h);
+        }
+    }
+    SetLastError(lastError);
+}
+
+#define ADDR_HOOK(k) \
+static void __declspec(naked) addrHook##k(void) \
+{ \
+    __asm { mov dword ptr [esi + 4], 0x14d } \
+    __asm { pushfd } \
+    __asm { pushad } \
+    __asm { push esi } \
+    __asm { push k } \
+    __asm { call addrTuple } \
+    __asm { add esp, 8 } \
+    __asm { popad } \
+    __asm { popfd } \
+    __asm { jmp dword ptr [g_addrReturn + 4 * k] } \
+}
+ADDR_HOOK(0)
+ADDR_HOOK(1)
+ADDR_HOOK(2)
+ADDR_HOOK(3)
 
 /* Volatile-register rotation (regalloc.md section 3a). The scratch selector
  * 0x33273 takes its rotating path at 0x332d5, where it loads the cursor
@@ -910,6 +1014,7 @@ static void __cdecl traceMain(unsigned long *body)
     g_selected = contains(*(const char **)(sym+0x18), g_filter);
     g_colorIndex = 0;
     g_rotateIndex = 0;
+    g_addrIndex = 0;
     g_mergeIndex = 0;
     g_vetoPairCount = 0;
     if (!g_selected) return;
@@ -1921,6 +2026,16 @@ static int installInlineTrace(void)
         g_cursorSlot = (unsigned long *)((char *)g_real + 0x9d710);
         g_rotateReturn = (char *)g_real + 0x332db;
         if (!patchHook(0x332d5, rotateHook, rotateBytes, sizeof rotateBytes)) return 0;
+    }
+    loadAddrKnobs();
+    if (g_addrTrace || g_addrSwapCount) {
+        static const unsigned char storeBytes[] = {0xc7,0x46,0x04,0x4d,0x01,0x00,0x00};
+        static void (*const hooks[4])(void) = {addrHook0, addrHook1, addrHook2, addrHook3};
+        unsigned k;
+        for (k = 0; k < 4; ++k) {
+            g_addrReturn[k] = (char *)g_real + g_addrSite[k] + 7;
+            if (!patchHook(g_addrSite[k], (void *)hooks[k], storeBytes, sizeof storeBytes)) return 0;
+        }
     }
     loadBinKnobs();
     if (g_binTrace || g_binFirstCount || g_binSwapCount) {
