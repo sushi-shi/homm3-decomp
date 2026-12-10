@@ -1022,9 +1022,10 @@ MAC_ADDRESS(0x02df5c, 0x13c)
 DC_LOC(1337, 23)
 long type_AI_player::get_total_value(long basic_value, int* cost)
 {
+    int i;
     bool tradeNeeded = false;
     playerData* player = &gpGame->player[team];
-    for (int i = 0; i < NUM_RESOURCES; i++) {
+    for (i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > player->resources[i]
             && player->ai.turnProductionResource[i] == 0)
             tradeNeeded = true;
@@ -1058,13 +1059,14 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
                                       int* supply,
                                       std::vector<long>& trade_qty)
 {
+    int resource;
     bool trade_needed = false;
     bool supplyAvailable = false;
-    playerData* player = &gpGame->player[team];
     long limit;
+    playerData* player = &gpGame->player[team];
 
     trade_qty.push_back(number);
-    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+    for (resource = 0; resource < NUM_RESOURCES; ++resource) {
         supply[resource] =
             player->resources[resource] - cost[resource] * number;
         if (supply[resource] < 0 && cost[resource] > 0) {
@@ -1104,8 +1106,8 @@ MAC_ADDRESS(0x02e438, 0x148)
 DC_LOC(1446, 19)
 void type_AI_player::trade_resources(const int* cost, long number)
 {
-    std::vector<long> trade_qty;
     int supply[NUM_RESOURCES];
+    std::vector<long> trade_qty;
     if (!check_trade_supply(cost, number, supply, trade_qty))
         return;
     if (!can_trade_resources(cost, supply, trade_qty))
@@ -2188,6 +2190,7 @@ long type_AI_creature_swapper::get_swap_value(
     const hero* second_hero, unsigned char newHasAngelicAlliance)
 {
     long value = 0;
+    long swapValue;
     armyGroup local_army(current_hero->heroArmy);
     armyGroup local_source(*source_army);
 
@@ -2200,7 +2203,6 @@ long type_AI_creature_swapper::get_swap_value(
     AI_consolidate_army(local_army);
     dump_extra_creature();
 
-    long swapValue;
     do {
         swapValue = do_best_swap(adjacent_army->GetNumArmies() > 1);
         value += swapValue;
@@ -2655,11 +2657,14 @@ MAC_ADDRESS(0x030ee0, 0x94)
 DC_LOC(2692, 17)
 void AI_consolidate_army(armyGroup& current_army)
 {
-    for (int first = 0; first < armyGroup::ARMY_GROUP_SLOT_COUNT - 1;
+    int first;
+    int duplicate;
+    TCreatureType type;
+    for (first = 0; first < armyGroup::ARMY_GROUP_SLOT_COUNT - 1;
          ++first) {
-        TCreatureType type = current_army.armies[first];
+        type = current_army.armies[first];
         if (type != eCreatureNone) {
-            for (int duplicate = first + 1;
+            for (duplicate = first + 1;
                 duplicate < armyGroup::ARMY_GROUP_SLOT_COUNT;
                 ++duplicate) {
                 if (current_army.armies[duplicate] == type) {
@@ -3786,6 +3791,7 @@ static void build_path(hero* current_hero, searchArray* search_array,
                       std::vector<pathCell>& path,
                       HeroDestination& destination)
 {
+    const pathCell* currentPathCell;
     path.clear();
     gpSearchArray->BuildPath(current_hero, 99999);
     long i = gpSearchArray->get_path_steps();
@@ -3795,7 +3801,7 @@ static void build_path(hero* current_hero, searchArray* search_array,
     }
 
     while (i-- > 0) {
-        const pathCell* currentPathCell = gpSearchArray->get_step_cell(i);
+        currentPathCell = gpSearchArray->get_step_cell(i);
         if (currentPathCell->flying
             && (abs(currentPathCell->x - currentPathCell->last_point.x) > 1
                 || abs(currentPathCell->y - currentPathCell->last_point.y) > 1
@@ -5004,8 +5010,10 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
     if (!caster.can_cast_spells())
         return 0;
 
+    SpellID spell;
+    long value;
     long best_value = 0;
-    for (SpellID spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
+    for (spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (owner->is_in_spellbook(spell))
             continue;
         if (!equipped && owner->SpellIsAvailable(spell))
@@ -5013,7 +5021,7 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
         if (!(akSpellTraits[spell].m_school & m_school))
             continue;
 
-        long value = caster.get_raw_spell_value(spell);
+        value = caster.get_raw_spell_value(spell);
         best_value = max(value, best_value);
     }
     return best_value;
