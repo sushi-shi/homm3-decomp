@@ -6070,7 +6070,10 @@ VA_COMPGEN(0x00434600, 0x20, VECTOR_SIZE, type_creature_source)
 
 VA_COMPGEN(0x00434620, 0x23, VECTOR_SIZE, pathCell)
 
-VA_COMPGEN(0x00434650, 0x26, VECTOR_DTOR, pathCell)
+// The element destructor const_artifact_effects' eh vector iterators
+// register (0x432460, 0x432490); nothing calls it. Every vector<pathCell>
+// destruction calls the folded copy at 0x46a650 (73 call sites).
+VA_COMPGEN(0x00434650, 0x26, VECTOR_DTOR, type_artifact_effect)
 
 VA_COMPGEN(0x00434680, 0x4D, VECTOR_ERASE, type_creature_source)
 
