@@ -45,6 +45,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import struct
 import sys
@@ -240,6 +241,19 @@ class Result:
     log: str = ""
 
 
+_ANONYMOUS_SCOPE = re.compile(r"\?A0x[0-9A-Fa-f]+@|\?%[^@]+@")
+
+
+def compiler_name(functions: dict[str, bytes], symbol: str) -> str:
+    """`symbol` as the compiled object spells it: itself when present, else
+    the one function equal to it outside its anonymous-namespace scopes."""
+    if symbol in functions or not _ANONYMOUS_SCOPE.search(symbol):
+        return symbol
+    key = _ANONYMOUS_SCOPE.sub("?%@", symbol)
+    matches = [name for name in functions if _ANONYMOUS_SCOPE.sub("?%@", name) == key]
+    return matches[0] if len(matches) == 1 else symbol
+
+
 class Oracle:
     """One function: its unit's frozen capture, parallel replays through the
     inline-trace shim, and objdiff scores cached per distinct assembly."""
@@ -249,6 +263,10 @@ class Oracle:
         self.selector = selector if unit is None else f"{unit}:{selector}"
         selected = _selection.retail(self.selector)
         self.unit, self.symbol, self.rva = selected.unit, selected.name, selected.rva
+        # The compiler's own spelling of the function: the ledger names an
+        # anonymous namespace by its normalized `?A0x..` form, the object
+        # by VC6's `?%<path><number>` (baseline resolves it).
+        self.name = self.symbol
         self.source = Path(_unit.source_for_unit(self.unit)).resolve()
         self.flags = list(_unit.flags_for_unit(self.unit))
         self.jobs = jobs
@@ -279,7 +297,7 @@ class Oracle:
         log.write_text("")
         env = merge_env(self.base_env, probe.env)
         env.update({"MSVC_DIR": str(build.OVERLAY_MSVC),
-                    "HOMM3_VC6_INLINE_TRACE": self.symbol,
+                    "HOMM3_VC6_INLINE_TRACE": self.name,
                     "HOMM3_VC6_SHIM_LOG": cc_wrap.winepath_w(log)})
         shift = self.base_shift + probe.shift
         process = build._traceReplay(out, self.source, self.flags,
@@ -296,9 +314,9 @@ class Oracle:
 
     def function(self, obj: Path) -> bytes:
         from homm3.vc6 import unstable_state
-        code = unstable_state.object_functions(obj).get(self.symbol)
+        code = unstable_state.object_functions(obj).get(self.name)
         if code is None:
-            raise RuntimeError(f"{self.symbol} not emitted in {obj}")
+            raise RuntimeError(f"{self.name} not emitted in {obj}")
         return code
 
     def score(self, obj: Path) -> tuple[str, float | None]:
@@ -340,13 +358,14 @@ class Oracle:
         process = build._traceReplay(out, self.source, self.flags, self.streams, None)
         if process.returncode or not out.is_file():
             raise RuntimeError("plain replay failed:\n" + build._tail(process))
+        self.name = compiler_name(unstable_state.object_functions(out), self.symbol)
         plain_code = self.function(out)
         self.plain_score = unstable_state.score_object(self.unit, out).get(self.symbol)
         from homm3.vc6 import _unit
         built = _unit.base_obj(self.unit)
         # The capture has checkout spellings and no precompiled header; say
         # when that alone makes the function differ from the build's object.
-        self.replay_is_build = (unstable_state.object_functions(built).get(self.symbol)
+        self.replay_is_build = (unstable_state.object_functions(built).get(self.name)
                                 == plain_code) if built is not None else None
         saved, self.base_env, self.base_shift = (self.base_env, self.base_shift), {}, 0
         try:
@@ -357,7 +376,7 @@ class Oracle:
         if self.bytes.get(inert.sha) != plain_code:
             raise RuntimeError("the trace shim with no knob set is not inert for this unit")
         self.roots = {line.split(" ", 2)[1] for line in inert.log.splitlines()
-                      if line.startswith("sym ") and line.split(" ", 2)[2] == self.symbol}
+                      if line.startswith("sym ") and line.split(" ", 2)[2] == self.name}
         self.base_log = inert.log
         self.base_sha = inert.sha
         if self.base_env or self.base_shift:
@@ -397,7 +416,7 @@ def relevant_handles(oracle: Oracle) -> dict[str, int]:
     (handle-period.md section 2): every non-function relocation target."""
     from homm3.vc6 import _il, state_impact
     obj = oracle.workdir / "plain" / "compiled.obj"
-    refs = state_impact.object_references(obj).get(oracle.symbol, [])
+    refs = state_impact.object_references(obj).get(oracle.name, [])
     functions = function_typed(obj)
     names = []
     for target in refs:
@@ -493,7 +512,7 @@ def knob_inline(oracle: Oracle, cb_range: str | None) -> dict:
         try:
             with contextlib.redirect_stdout(sys.stderr):
                 trace = inline_trace.capture_tu(oracle.source, oracle.flags, base_obj,
-                                                filter_text=oracle.symbol)
+                                                filter_text=oracle.name)
         except (ValueError, RuntimeError) as exc:
             trace = None
             report["note"] = f"no inline trace: {exc}"
@@ -501,7 +520,7 @@ def knob_inline(oracle: Oracle, cb_range: str | None) -> dict:
             # capture_tu restores the hook-free shim; the knobs need the trace shim
             _trace_shim()
         if trace is not None:
-            roots = [r for r in trace["roots"] if r["symbol"] == oracle.symbol]
+            roots = [r for r in trace["roots"] if r["symbol"] == oracle.name]
             targets = inline_model._unit_targets(oracle.unit)
             rows = (inline_model.site_divergences(roots, targets) if targets is not None
                     else [])
@@ -550,7 +569,7 @@ def _solve(oracle: Oracle, trace: dict) -> list[dict]:
     import argparse
     from homm3.vc6 import inline_model
     out = oracle.workdir / "solve.json"
-    args = argparse.Namespace(tu=oracle.unit, root=oracle.symbol, json=False,
+    args = argparse.Namespace(tu=oracle.unit, root=oracle.name, json=False,
                               json_out=str(out), max_edits=2, max_insert=12, top=6,
                               seconds=60.0)
     rows = inline_model.site_divergences(trace["roots"], inline_model._unit_targets(oracle.unit))
@@ -573,7 +592,7 @@ def _solve(oracle: Oracle, trace: dict) -> list[dict]:
 def knob_rotate(oracle: Oracle, span: str | None) -> dict:
     from homm3.vc6 import inline_force
     rows = parse_rotations(oracle.base.log,
-                           inline_force._root_addresses(oracle.base.log, oracle.symbol))
+                           inline_force._root_addresses(oracle.base.log, oracle.name))
     report = {"requests": len(rows)}
     if not rows:
         report["note"] = "no rotating scratch request in this function"
@@ -597,7 +616,7 @@ def knob_rotate(oracle: Oracle, span: str | None) -> dict:
 
 def knob_color(oracle: Oracle) -> dict:
     from homm3.vc6 import color_trace, inline_force
-    decisions = inline_force.parse_colors(oracle.base.log, oracle.symbol)
+    decisions = inline_force.parse_colors(oracle.base.log, oracle.name)
     probes = []
     for d in decisions:
         other = color_trace.alternative(d) if d["chosen"] else 0
@@ -672,7 +691,7 @@ def priority_needs(decisions: list[dict], k: int, reg: int,
 
 def knob_priority(oracle: Oracle, color: dict | None, sweep: str | None) -> dict:
     from homm3.vc6 import inline_force
-    decisions = inline_force.parse_colors(oracle.base.log, oracle.symbol)
+    decisions = inline_force.parse_colors(oracle.base.log, oracle.name)
     by_handle = {d.get("handle"): d for d in decisions if "handle" in d}
     asks: list[tuple[int, int]] = []
     for row in (color or {}).get("improving", []):

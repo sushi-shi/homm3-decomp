@@ -93,6 +93,17 @@ class OrderTest(unittest.TestCase):
         self.assertEqual(moved, {("a", "b")})
 
 
+class CompilerNameTest(unittest.TestCase):
+    def test_a_normalized_anonymous_scope_finds_the_compiled_spelling(self):
+        compiled = "??0TMap@?%C:\\Dev\\Heroes 3 Exp 2\\Editor\\GameMap.cpp17579874@@QAE@XZ"
+        functions = {compiled: b"", "??0TMap@@QAE@XZ": b""}
+        self.assertEqual(states.compiler_name(functions, "??0TMap@?A0x751a4a4f@@QAE@XZ"), compiled)
+
+    def test_a_present_or_unscoped_name_is_kept(self):
+        self.assertEqual(states.compiler_name({"?f@@YAXXZ": b""}, "?f@@YAXXZ"), "?f@@YAXXZ")
+        self.assertEqual(states.compiler_name({}, "?g@?A0x1@@YAXXZ"), "?g@?A0x1@@YAXXZ")
+
+
 class WithTest(unittest.TestCase):
     def test_parse(self):
         env, shift = states.parse_with(["cb=1400", "handles=2864:12", "rotate=79:1"])

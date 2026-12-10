@@ -80,15 +80,19 @@ def _wine(exe: Path, args: list[str], cwd: Path,
 
 
 def _cc_wrap(out: Path, src: Path, flags: list[str],
-             extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
-    """One compile through the canonical wrapper (what ninja itself runs)."""
+             extra_env: dict[str, str] | None = None,
+             presentation: list[str] | None = None) -> subprocess.CompletedProcess:
+    """One compile through the canonical wrapper (what ninja itself runs).
+    `presentation` is the wrapper's --retail-source/--compiled/--beside
+    arguments (retail_presentation), when the compile must name its
+    anonymous namespaces as the build's object does."""
     env = os.environ.copy()
     env.pop("MSVC_DIR", None)               # default = the real toolchain
     env.update(extra_env or {})
     scripts = str(_common.REPO / "scripts")
     env["PYTHONPATH"] = scripts + os.pathsep + env.get("PYTHONPATH", "")
     cmd = [sys.executable, "-m", "homm3.core.cc_wrap",
-           "--out", str(out), "--src", str(src), "--", *flags]
+           "--out", str(out), "--src", str(src), *(presentation or []), "--", *flags]
     return subprocess.run(cmd, env=env, capture_output=True, text=True)
 
 
@@ -492,13 +496,33 @@ def without_precompiled_header(flags: list[str]) -> list[str]:
                                          "-YX", "-YC", "-YU", "-YD", "-FP"))]
 
 
-def _traceCapture(source: Path, flags: list[str], output: Path) -> dict[str, bytes]:
-    """Freeze one front-end result without changing the source/include paths.
+def retail_presentation(unit: str) -> list[str]:
+    """The cc_wrap arguments the build's ninja edge gives `unit`: retail's
+    source spelling, its frozen second and the headers staged beside it
+    (homm3.core.retail_source, homm3.build.configure). The front end draws
+    the anonymous-namespace number from that spelling and second, so a
+    capture compiled from the checkout path names `?A0x...` functions
+    differently from the build's object and the retail target."""
+    from homm3.core import retail_source
+    from homm3.vc6 import _unit
+    presented = retail_source.presentations(
+        _common.REPO, _unit._manifest()["unit"])[unit]
+    args = ["--retail-source", presented.source, "--compiled", str(presented.compiled)]
+    for name, header in retail_source.headers_beside(_common.REPO, presented.source):
+        args += ["--beside", f"{name}={header}"]
+    return args
+
+
+def _traceCapture(source: Path, flags: list[str], output: Path,
+                  presentation: list[str] | None = None) -> dict[str, bytes]:
+    """Freeze one front-end result.
 
     VC6 salts anonymous-namespace names on each front-end invocation. Even
     identical section bytes can then have different symbol/relocation table
     order. Replaying one unmodified IL capture keeps the full-object identity
     gate strict; no symbol names, indices, or section contents are masked.
+    With `presentation` (retail_presentation) the front end sees the build's
+    spelling and second, so its names are the build object's.
     """
     from homm3.vc6 import _il, il
 
@@ -508,7 +532,8 @@ def _traceCapture(source: Path, flags: list[str], output: Path) -> dict[str, byt
     capture.mkdir()
     prefix = cc_wrap.winepath_w(capture / "il")
     process = _cc_wrap(capture / "unused.obj", source,
-                       [*without_precompiled_header(flags), f"/d1il{prefix}"])
+                       [*without_precompiled_header(flags), f"/d1il{prefix}"],
+                       presentation=presentation)
     # C2's missing seed input is expected: /d1il redirects only pass one.
     errors = il._real_errors(process)
     streams = {suffix: (capture / f"il{suffix}").read_bytes()

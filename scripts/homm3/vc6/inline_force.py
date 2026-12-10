@@ -466,7 +466,8 @@ def capture_unit(unit: str) -> dict:
         build.ensure_overlay()
     output = (FORCE_ROOT / unit / "capture").resolve()
     output.mkdir(parents=True, exist_ok=True)
-    return build._traceCapture(Path(source).resolve(), list(flags), output)
+    return build._traceCapture(Path(source).resolve(), list(flags), output,
+                               build.retail_presentation(unit))
 
 
 @contextlib.contextmanager
