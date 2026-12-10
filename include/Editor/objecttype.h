@@ -198,6 +198,8 @@ public:
     TObjectType& setImageName(
         const std::basic_string<char, std::char_traits<char>,
                                 std::allocator<char> >& name);
+    TObjectType& setBCellPassable(unsigned x, unsigned y, bool passable);
+    TObjectType& setBCellTrigger(unsigned x, unsigned y, bool trigger);
     TObjectType& _setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& mask);
     // Provisional fluent setter names: retail objects.txt extraction retains
     // the two setters above and expands this ordered field/invariant chain.

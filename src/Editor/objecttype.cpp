@@ -343,6 +343,30 @@ TObjectType::getImageName() const
     return emptyImageName;
 }
 
+// Loki h3maped's per-cell mask setters (TObjectType::setBCellPassable and
+// setBCellTrigger, 0x81a5cb0/0x81a5e1c, between getImageName and
+// setTerrainMask). Unreferenced in the SoD 3.1 game (/Od 0x5c7a50 and
+// 0x5c7af0, in Loki's order) and linked out of the game and h3maped. A cell
+// outside the image stays passable; the trigger mask goes through
+// _setTriggerMask, which keeps it off passable cells.
+OD_ADDRESS(0x5c7a50, 0x77)
+TObjectType& TObjectType::setBCellPassable(unsigned x, unsigned y, bool passable)
+{
+    if (!_m_placedMask[_getBitPos(x, y)])
+        passable = true;
+    _m_passableMask[_getBitPos(x, y)] = passable;
+    return *this;
+}
+
+OD_ADDRESS(0x5c7af0, 0x5b)
+TObjectType& TObjectType::setBCellTrigger(unsigned x, unsigned y, bool trigger)
+{
+    std::bitset<OBJECT_MASK_CELLS> mask = _m_triggerMask;
+    mask[_getBitPos(x, y)] = trigger;
+    _setTriggerMask(mask);
+    return *this;
+}
+
 VA(0x00514a60, 0x11D)
 VA_AT(h3maped, 0x004906fb, 0xce)
 MAC_ADDRESS(0x223f44, 0x134)
