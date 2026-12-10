@@ -1057,23 +1057,28 @@ const char* t_crossover_options::getIconResourceName(void* activeCampaign,
 // declaration and initialization order of score and source in findLatest
 // (for-head, comma, score first); a pointer to the campaign or a nested
 // slot argument are flat, gpGame->sCampaign written at either call 84.83.
+// 2026-12-10 (98.71 -> 99.35): as the /Od SoD 3.1 body (0x4eefd0) has it,
+// the header cast and the map name's c_str() stand at their uses (no
+// locals) and the campaign is held through a pointer (flat). Left: the
+// scan's -1 store before the offset counter's (state oracle: no compiler
+// state reaches it). The SoD score accessor in getCrossoverSlot 98.71,
+// reusing one index variable flat, the compare's operands swapped 97.82,
+// the scan indexing m_mapScores at every use 94.91.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
 std::string t_crossover_options::getText(void* campaignHeader,
                                                    int which) const
 {
-    TCampaignBrief::CampaignHeaderStruct* campaign =
-        static_cast<TCampaignBrief::CampaignHeaderStruct*>(campaignHeader);
-    SCampaign& currentCampaign = gpGame->sCampaign;
-    int slot = getCrossoverSlot(currentCampaign, which);
-    int source = currentCampaign.findLatestCrossoverScenario(slot);
+    SCampaign* currentCampaign = &gpGame->sCampaign;
+    int slot = getCrossoverSlot(*currentCampaign, which);
+    int source = currentCampaign->findLatestCrossoverScenario(slot);
 
     NewSMapHeader mapHeader;
-    campaign->loadScenario(source, &mapHeader);
-    const char* mapName = mapHeader.Name.c_str();
+    static_cast<TCampaignBrief::CampaignHeaderStruct*>(campaignHeader)
+        ->loadScenario(source, &mapHeader);
     return format_string(
         (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT],
-        mapName);
+        mapHeader.Name.c_str());
 }
 
 // The player position the pool is handed to. Slot 12 asks with -1 when the
