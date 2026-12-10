@@ -219,17 +219,23 @@ bool combatManager::failed_siege()
 // 2026-12-06 (lane OA): an inline float fraction(num, den) helper for the
 // ratio is byte-flat (98.99); the two-statement ratio with implicit
 // conversions is 98.98.
+// 2026-12-10: the body follows the /Od build (od 0x448300), whose frame
+// declares owner, player, count, i, besiegedTownOnly, currentTown,
+// artifactsValue, slot, artifact, value, surrender_cost, currentArmy,
+// side, iSideFV, threshold, ratio, combat_value (in the side loop) and
+// experienceBonus in that order: one `i` serves the town census, the
+// backpack, the stack walk's count and the army loop; one `value` and one
+// `currentArmy` serve every loop; the town tests read currControl itself.
+// Two SoD forms differ in Complete: SoD scales iSideFV[side] by 1.1
+// where retail multiplies the combat_value register, and SoD divides by a
+// double sum where retail rounds both operands to float. Byte-flat in
+// retail (98.99).
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
 DC_LOC(162, 167)
 bool combatManager::AICheckRetreat()
 {
-    // Native NB11 records these scalar/array declarations outside S_BLOCK32.
-    // Keep their acquisitions at their original statements below.
-    long surrender_cost;
-    long combat_value;
-    int fightValues[NUM_SIDES];
     if (!Heroes[currControl])
         return false;
     if (!IsHuman[currControl]) {
@@ -245,13 +251,12 @@ bool combatManager::AICheckRetreat()
         && gpGame->sMapHeader.m_victoryCondition.HeroID
            == Heroes[currControl]->id)
         return false;
-    long iSideFV = currControl;
+    long owner = Heroes[currControl]->playerOwner;
+    playerData* player = &gpGame->player[owner];
     long count = 0;
-    bool besiegedTownOnly = false;
-    playerData* player = &gpGame->player[Heroes[currControl]->playerOwner];
-    long numTowns = player->numTowns;
     long i;
-    for (i = 0; i < numTowns; i++) {
+    bool besiegedTownOnly = false;
+    for (i = 0; i < player->numTowns; i++) {
         town* currentTown = gpGame->GetTown(player->towns[i]);
         if (currentTown->HasBuilding(TAVERN_ID, true)) {
             count++;
@@ -261,9 +266,9 @@ bool combatManager::AICheckRetreat()
     }
     if (!count)
         return false;
-    if (count == 1 && iSideFV == 1 && besiegedTownOnly)
+    if (count == 1 && currControl == 1 && besiegedTownOnly)
         return false;
-    if (combatTown && iSideFV == 1
+    if (combatTown && currControl == 1
         && (combatTown->townType != TOWN_STRONGHOLD
             || !combatTown->HasBuilding(SPECIAL_BUILDING_ID, true)))
         return false;
@@ -271,76 +276,76 @@ bool combatManager::AICheckRetreat()
         return true;
 
     long artifactsValue = 0;
+    long slot;
     type_artifact artifact;
-    for (i = 0; i < kNumArtifactSlots + 1; i++) {
-        artifact = Heroes[currControl]->get_artifact(TArtifactSlot(i));
-        if (artifact.type == eArtifactNone)
-            continue;
-        long artifactValue = AI_get_value_of_artifact(
-            artifact, iPlayer[currControl]);
-        artifactsValue += max(
-            artifactValue,
-            static_cast<long>(
-                akArtifactTraits[artifact.type].m_cost / 2));
+    long value;
+    for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+        artifact = Heroes[currControl]->get_artifact(TArtifactSlot(slot));
+        if (artifact.type != eArtifactNone) {
+            value = AI_get_value_of_artifact(artifact, iPlayer[currControl]);
+            value = max(value,
+                        static_cast<long>(
+                            akArtifactTraits[artifact.type].m_cost / 2));
+            artifactsValue += value;
+        }
     }
     for (i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
         artifact = Heroes[currControl]->get_backpack(i);
-        if (artifact.type == eArtifactNone)
-            continue;
-        long artifactValue = AI_get_value_of_artifact(
-            artifact, iPlayer[currControl]);
-        artifactsValue += max(
-            artifactValue,
-            static_cast<long>(
-                akArtifactTraits[artifact.type].m_cost / 2));
+        if (artifact.type != eArtifactNone) {
+            value = AI_get_value_of_artifact(artifact, iPlayer[currControl]);
+            value = max(value,
+                        static_cast<long>(
+                            akArtifactTraits[artifact.type].m_cost / 2));
+            artifactsValue += value;
+        }
     }
     if (artifactsValue < 1000
         && Heroes[currControl]->experience < 2000)
         return false;
-    surrender_cost = get_surrender_cost();
+    long surrender_cost = get_surrender_cost();
     simulate_combat(currControl, true);
 
     army* currentArmy;
-    long remaining;
-    for (currentArmy = Armies[currControl],
-         remaining = numArmies[currControl];
-         remaining-- > 0; currentArmy++) {
+    for (currentArmy = Armies[currControl], i = numArmies[currControl];
+         i-- > 0; currentArmy++) {
         if (!currentArmy->Is(creatureImmobilized)
             && !currentArmy->Is(creatureSiegeWeapon)
             && currentArmy->get_total_hit_points(true) > 0)
             break;
     }
-    if (remaining < 0)
+    if (i < 0)
         return true;
     if (player->resources[GOLD] < surrender_cost + 2500)
         return false;
-    for (long side = 0; side < NUM_SIDES; side++) {
-        combat_value = 0;
-        for (long i = 0; i < combatManager::MAX_COMBAT_ARMIES; i++) {
-            army* sideArmy = &Armies[side][i];
-            if (!sideArmy->IsActive())
-                continue;
-            long value =
-                sideArmy->numTroops
-                * sideArmy->sMonInfo.baseFightValue;
-            if (!(sideArmy->sMonInfo.attributes & creatureDone))
-                value = static_cast<long>(value * 1.2);
-            combat_value += value;
+    long side;
+    int iSideFV[NUM_SIDES];
+    float threshold;
+    float ratio;
+    for (side = 0; side < NUM_SIDES; side++) {
+        long combat_value = 0;
+        for (i = 0; i < combatManager::MAX_COMBAT_ARMIES; i++) {
+            currentArmy = &Armies[side][i];
+            if (currentArmy->IsActive()) {
+                value = currentArmy->numTroops
+                        * currentArmy->sMonInfo.baseFightValue;
+                if (!(currentArmy->sMonInfo.attributes & creatureDone))
+                    value = static_cast<long>(value * 1.2);
+                combat_value += value;
+            }
         }
-        fightValues[side] = combat_value;
+        iSideFV[side] = combat_value;
         if (combatTown && side == 1)
-            fightValues[1] =
+            iSideFV[side] =
                 static_cast<long>(combat_value * 1.1);
     }
-    fightValues[1 - currControl] = static_cast<long>(
-        fightValues[1 - currControl] * 1.1);
+    iSideFV[1 - currControl] *= 1.1;
 
     // Mac 0+0x1fef4..0x1ff2c loads 0.16f and adds
     // 0.06f, 0.05f, or 0.04f in the selected arm.
     // VC6 also needs the third increment: 0.16f +
     // 0.04f rounds to retail 0x3e4ccccc in single
     // precision; the decimal 0.2f is 0x3e4ccccd.
-    float threshold = 0.16f;
+    threshold = 0.16f;
     if (artifactsValue > 10000)
         threshold += 0.06f;
     else if (artifactsValue > 5000)
@@ -357,10 +362,8 @@ bool combatManager::AICheckRetreat()
         threshold -= 0.06f;
     if (threshold > 0.16)
         threshold = 0.16f;
-    float ratio =
-        static_cast<float>(fightValues[currControl])
-        / static_cast<float>(fightValues[0]
-                             + fightValues[1]);
+    ratio = static_cast<float>(iSideFV[currControl])
+            / static_cast<float>(iSideFV[0] + iSideFV[1]);
     if (ratio < threshold)
         return true;
     return false;
