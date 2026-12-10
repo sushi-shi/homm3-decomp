@@ -1316,32 +1316,44 @@ static long value_of_building(town* current_town, type_building_id building,
                             bool* prohibited_creatures,
                             int* extra_cost)
 {
+    // One result variable, as the /Od SoD 3.1 body has it (0x45a620): every
+    // arm above the default stores into it and breaks, the Necropolis tally
+    // reuses it, and only the default's own returns leave early.
+    long value = 0;
     playerData* player = &gpGame->player[current_town->playerOwner];
     switch (building) {
     case CASTLE_CITADEL_ID:
     case CASTLE_CASTLE_ID:
-        return value_of_castle_upgrade(current_town, extra_cost);
+        value = value_of_castle_upgrade(current_town, extra_cost);
+        break;
     case HALL_VILLAGE_ID:
     case HALL_TOWN_ID:
     case HALL_CITY_ID:
     case HALL_CAPITOL_ID:
-        return value_of_hall(current_town, building);
+        value = value_of_hall(current_town, building);
+        break;
     case MARKETPLACE_SILO_ID:
         if (current_town->threatening_heroes)
-            return -1;
-        return value_of_silo(current_town, player);
+            value = -1;
+        else
+            value = value_of_silo(current_town, player);
+        break;
     case HORDE_ID:
     case HORDE_2_ID:
         if (current_town->threatening_heroes)
-            return -1;
-        return value_of_horde(current_town, building, prohibited_creatures,
-                              extra_cost);
+            value = -1;
+        else
+            value = value_of_horde(current_town, building,
+                                   prohibited_creatures, extra_cost);
+        break;
     case HORDE_UPG_ID:
     case HORDE_2_UPG_ID:
         if (current_town->threatening_heroes)
-            return -1;
-        return value_of_horde_upgrade(current_town, building,
-                                      prohibited_creatures, extra_cost);
+            value = -1;
+        else
+            value = value_of_horde_upgrade(current_town, building,
+                                           prohibited_creatures, extra_cost);
+        break;
     case DWELLING_0_ID:
     case DWELLING_1_ID:
     case DWELLING_2_ID:
@@ -1350,9 +1362,11 @@ static long value_of_building(town* current_town, type_building_id building,
     case DWELLING_5_ID:
     case DWELLING_6_ID:
         if (current_town->threatening_heroes)
-            return -1;
-        return value_of_dwelling(current_town, building - DWELLING_0_ID,
-                                 prohibited_creatures, extra_cost);
+            value = -1;
+        else
+            value = value_of_dwelling(current_town, building - DWELLING_0_ID,
+                                      prohibited_creatures, extra_cost);
+        break;
     case DWELLING_0_UPG_ID:
     case DWELLING_1_UPG_ID:
     case DWELLING_2_UPG_ID:
@@ -1361,10 +1375,12 @@ static long value_of_building(town* current_town, type_building_id building,
     case DWELLING_5_UPG_ID:
     case DWELLING_6_UPG_ID:
         if (current_town->threatening_heroes)
-            return -1;
-        return value_of_dwelling_upgrade(current_town,
-                                         building - DWELLING_0_ID,
-                                         extra_cost);
+            value = -1;
+        else
+            value = value_of_dwelling_upgrade(current_town,
+                                              building - DWELLING_0_ID,
+                                              extra_cost);
+        break;
     default:
         switch (current_town->townType) {
         case TOWN_RAMPART:
@@ -1391,7 +1407,7 @@ static long value_of_building(town* current_town, type_building_id building,
             break;
         case TOWN_NECROPOLIS:
             if (building == EXTRA_0_ID) {
-                long value = 0;
+                value = 0;
                 for (int i = 0; i < player->numHeroes; ++i) {
                     if (gpGame->GetHero(player->heroes[i])->hero_class
                         == eClassNecromancer)
@@ -1412,6 +1428,7 @@ static long value_of_building(town* current_town, type_building_id building,
         }
         return 0;
     }
+    return value;
 }
 
 // E:\gamedcs\ai_player.cpp:1279
