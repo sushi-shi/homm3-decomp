@@ -462,11 +462,10 @@ static bool check_summon_boat(const hero* current_hero)
         return false;
 
     type_point point = current_hero->get_location();
-    type_point new_point;
-    // DC has no breakpoint row for source line 502 between new_point (501)
-    // and the loop (503). The original VC6-era spelling declares the
-    // register-promoted counter separately; both target compilers erase it.
+    // The /Od SoD 3.1 build declares the counter ahead of new_point. DC has
+    // no breakpoint row for source line 502 before the loop (503).
     int i;
+    type_point new_point;
     for (i = 0; i < MAP_DIRECTION_COUNT; ++i) {
         new_point.x = point.x + normalDirTable[i].m_x;
         new_point.y = point.y + normalDirTable[i].m_y;
@@ -555,10 +554,11 @@ void searchArray::enterStartTrigger(const hero* currentHero,
                                     type_search_type searchType)
 {
     NewmapCell* mapCell = gpGame->get_cell(*startCell);
-    if (mapCell->is_trigger
-        && (mapCell->type == LITH_ONEWAY_ENTRANCE
-            || mapCell->type == LITH_TWOWAY
-            || mapCell->type == UNDERGROUND_GATE)) {
+    if (!mapCell->is_trigger)
+        return;
+    if (mapCell->type == LITH_ONEWAY_ENTRANCE
+        || mapCell->type == LITH_TWOWAY
+        || mapCell->type == UNDERGROUND_GATE) {
         pathCell triggerCell = *startCell;
         triggerCell.m_startAtTrigger = 1;
         triggerCell.adjusted_cost += 50;
@@ -577,12 +577,16 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                                int iCurTempMobility,
                                bool bSeedContinuation)
 {
+    long turnMobility;
+    bool was_on_map;
+    unsigned char flying;
+    unsigned char waterWalking;
     TSkillMastery iPathfinding =
         current_hero->get_secondary_skill(eSecSkillPathfinding);
     this_turns_movement = iCurTempMobility;
     // Complete snapshots the validity byte directly (`mov dl,[hero+6]`).
     // The native bool accessor returns its bool field without normalization.
-    bool was_on_map = current_hero->is_on_map();
+    was_on_map = current_hero->is_on_map();
     current_hero->restore_cell();
 
     limit_reached = false;
@@ -601,16 +605,15 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
         water_walk_level = eMasteryExpert;
 
-    unsigned char flying = flight_level > eMasteryInvalid && !is_boat;
-    unsigned char waterWalking =
+    flying = flight_level > eMasteryInvalid && !is_boat;
+    waterWalking =
         water_walk_level > eMasteryInvalid && !is_boat;
 
     if (search_type >= const_AI_search) {
         pay_transition_costs = true;
         if (search_type == const_AI_search) {
-            const int manaReserve = 20;
             if (current_hero->SpellIsAvailable(eSpellDimensionDoor)
-                && current_hero->GetManaCost(eSpellDimensionDoor) + manaReserve
+                && current_hero->GetManaCost(eSpellDimensionDoor) + 20
                        <= current_hero->mana)
                 can_cast_teleport = true;
 
@@ -621,7 +624,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             } else {
                 can_cast_flight =
                     current_hero->SpellIsAvailable(eSpellFly)
-                    && current_hero->GetManaCost(eSpellFly) + manaReserve
+                    && current_hero->GetManaCost(eSpellFly) + 20
                            <= current_hero->mana;
                 flight_level = current_hero->get_spell_level(eSpellFly);
             }
@@ -631,7 +634,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             } else {
                 can_cast_water_walk =
                     current_hero->SpellIsAvailable(eSpellWaterWalk)
-                    && current_hero->GetManaCost(eSpellWaterWalk) + manaReserve
+                    && current_hero->GetManaCost(eSpellWaterWalk) + 20
                            <= current_hero->mana;
                 water_walk_level =
                     current_hero->get_spell_level(eSpellWaterWalk);
@@ -665,8 +668,10 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     }
 
     gpAdvManager->seedingValid = 1;
-    // Both retail builds store 255 in X/Y and -1 in the four-bit Z field.
-    type_point monster(NO_MONSTER_COORDINATE, NO_MONSTER_COORDINATE, -1);
+    // The /Od SoD 3.1 build passes 255 for all three; the four-bit Z field
+    // keeps -1 of it.
+    type_point monster(NO_MONSTER_COORDINATE, NO_MONSTER_COORDINATE,
+                       NO_MONSTER_COORDINATE);
     pathCell cell;
 
     if (!bSeedContinuation) {
@@ -677,16 +682,15 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.cost = 0;
         cell.danger_value = 0;
         // Dreamcast's older order is flying, move_left, transition flags,
-        // then water_walking (lines 727..733). Complete's retail lowering
-        // clears bits 4..9 with one 0xfffffc0f mask, then inserts both mode
-        // bits before the movement store. With the pinned VC6 compiler, that
-        // sequence requires the later revision's contiguous flag group.
-        cell.town_portal = 0;
-        cell.dimension_door = 0;
-        cell.castle_gate = 0;
-        cell.m_startAtTrigger = 0;
+        // then water_walking (lines 727..733); the /Od SoD 3.1 build stores
+        // the two mode bits first, then the four transition flags in this
+        // order. Retail's single 0xfffffc0f mask comes from either.
         cell.flying = flying;
         cell.water_walking = waterWalking;
+        cell.dimension_door = 0;
+        cell.town_portal = 0;
+        cell.castle_gate = 0;
+        cell.m_startAtTrigger = 0;
         cell.move_left = iCurTempMobility;
         cell.can_stop = 1;
 
@@ -719,14 +723,15 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     pathCell next_cell;
     TTerrainType native_terrain = current_hero->heroArmy.GetNativeTerrain();
 
-    while (queue.size()) {
+    while (queue.size() > 0) {
         cell = queue.back();
         queue.pop_back();
         cell = *get_cell(cell, !cell.can_stop);
 
-        if (queue.size()) {
+        if (queue.size() > 0) {
             next_cell = queue.back();
-            if (next_cell == cell
+            if (next_cell.x == cell.x && next_cell.y == cell.y
+                && next_cell.z == cell.z
                 && next_cell.can_stop == cell.can_stop)
                 continue;
         }
@@ -734,7 +739,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.town_portal = 0;
         cell.castle_gate = 0;
         cell.m_startAtTrigger = 0;
-        long turnMobility = iCurTempMobility - cell.cost;
+        turnMobility = iCurTempMobility - cell.cost;
 
         // DC 776/777 and 782/783: each guard is one `if` (row at depth 3)
         // whose `continue` sits one level deeper (unbraced); byte-flat.
@@ -763,14 +768,12 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                                maxMobility, adjacentMonster, monster,
                                iPathfinding, search_type, native_terrain);
 
-        // Retail retains separate obscureCell expansions for this exit and
-        // the exhausted queue because its loop keeps searchType in EDI (from
-        // enter_trigger's argument through TestPossibleDirections) and loads
-        // currentHero into ESI for TestPossibleDirections; this exit then
-        // passes ESI while the final call reloads [ebp+8]. Ours reads
-        // searchType from its home and passes currentHero in ECX, so both
-        // calls reload the parameter and VC6 merges them. Six natural guard
-        // forms leave VC6 sharing them.
+        // Retail keeps searchType in EDI and currentHero in ESI through this
+        // loop, so this exit and the exhausted queue keep separate
+        // obscure_cell calls. That register state follows from the queue
+        // test above comparing x, y, z and can_stop field by field, as DC
+        // line 767 and the /Od SoD 3.1 build do; type_point::operator==
+        // there gave 96.34%.
         if (target.is_valid() && get_cell(target, false)->visited) {
             if (was_on_map)
                 current_hero->obscure_cell();
