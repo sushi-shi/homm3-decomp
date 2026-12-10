@@ -955,15 +955,45 @@ def _linker_fold_mates(candidates: dict[str, FunctionBody], name: str) -> set[st
     the same bytes stay two copies, as in retail)."""
     global _FOLD_GROUPS
     if _FOLD_GROUPS is None or _FOLD_GROUPS[0] is not candidates:
-        groups: dict = {}
-        for other, body in candidates.items():
-            key = _fold_key(body)
-            if key is not None:
-                groups.setdefault(key, set()).add(other)
-        _FOLD_GROUPS = (candidates, groups)
-    body = candidates.get(name)
-    key = None if body is None else _fold_key(body)
-    return set(_FOLD_GROUPS[1].get(key, {name})) if key is not None else {name}
+        _FOLD_GROUPS = (candidates, _fold_partition(candidates))
+    group_of, members = _FOLD_GROUPS[1]
+    group = group_of.get(name)
+    return set(members[group]) if group is not None else {name}
+
+
+def _fold_partition(candidates: dict[str, FunctionBody]
+                    ) -> tuple[dict[str, int], dict[int, list[str]]]:
+    """/OPT:ICF's groups over the candidate functions, folded transitively.
+
+    Two COMDAT functions fold when their bytes, selection and relocation
+    sites and types agree and each relocation reaches the same function or
+    a function of the same group (a ~vector<T> calling its own _Destroy<T>
+    folds with ~vector<U> once both _Destroy bodies fold). Partition
+    refinement from the referent-blind key until no group splits."""
+    keys = {name: _fold_key(body) for name, body in candidates.items()}
+    keys = {name: key for name, key in keys.items() if key is not None}
+
+    def numbered(signatures):
+        ids: dict = {}
+        return {name: ids.setdefault(signature, len(ids))
+                for name, signature in signatures.items()}
+
+    group_of = numbered({
+        name: (payload, selection, tuple((site, typ) for site, typ, _ref in references))
+        for name, (payload, (selection, references)) in keys.items()})
+    while True:
+        refined = numbered({
+            name: (group_of[name],
+                   tuple(("group", group_of[ref]) if ref in group_of else ("name", ref)
+                         for _site, _typ, ref in keys[name][1][1]))
+            for name in keys})
+        if len(set(refined.values())) == len(set(group_of.values())):
+            break
+        group_of = refined
+    members: dict[int, list[str]] = {}
+    for name, group in group_of.items():
+        members.setdefault(group, []).append(name)
+    return group_of, members
 
 
 def _function_references(coff: canon.CoffObject) -> dict[str, list[canon.Relocation]]:
@@ -1105,11 +1135,14 @@ def _canonicalize_icf_aliases(
         verified = set()
         for twin in twins:
             if (retail_copies and not folded_at(twin, authority[0])
-                    and mates_place(twin) != authority[0]):
+                    and mates_place(twin) != authority[0]
+                    and label not in _linker_fold_mates(candidates, twin)):
                 # Retail keeps an identical copy elsewhere: unless the pairing
-                # rule identified this twin as another function, or its own
-                # ICF group's mates name the label, it could equally be
-                # folded onto either, so its sites stay visible.
+                # rule identified this twin as another function, its own ICF
+                # group's mates name the label, or the label itself is one of
+                # those mates (the candidate link folds the twin onto the very
+                # body this site reaches), it could equally be folded onto
+                # either, so its sites stay visible.
                 continue
             candidate = candidates.get(twin)
             if candidate is None or twin in symbol_rvas:

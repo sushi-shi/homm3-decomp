@@ -214,6 +214,23 @@ class IcfAliasRewriteTest(unittest.TestCase):
                          (1, "?unlock"))
 
     def test_an_icf_group_naming_two_retail_bodies_stays_visible(self):
+        # The twin folds with ?other only; retail's label is not its mate.
+        base = coff(CALL, [("??_GA", 0)], [(1, "?unlock")], ["?unlock"])
+        target = coff(CALL, [("??_GA", 0)], [(1, "??1Folded")], ["??1Folded"])
+        nodup = (1, ())
+        candidates = {"?unlock": FunctionBody(b"\xc3", (), nodup),
+                      "??1Folded": FunctionBody(b"\xc3", (), (2, ())),
+                      "?other": FunctionBody(b"\xc3", (), nodup)}
+        index = (candidates, {"??1Folded": FunctionBody(b"\xc3", ())})
+        rvas = dict(self.rvas, **{"?other": (0x50, "func")})
+        self.assertEqual(_canonicalize_icf_aliases(
+            base, target, rvas, index, lambda rva: (0x50,) if rva == 0x30 else ()),
+            (base, target, 0))
+
+    def test_a_twin_folding_with_the_label_names_it_beside_retail_copies(self):
+        # placeKeyTentGuard's ~vector<TRmgPoint>: the candidate link folds it
+        # with ~vector<widget*>, the very body the retail site reaches, even
+        # though retail keeps other identical copies elsewhere.
         base = coff(CALL, [("??_GA", 0)], [(1, "?unlock")], ["?unlock"])
         target = coff(CALL, [("??_GA", 0)], [(1, "??1Folded")], ["??1Folded"])
         nodup = (1, ())
@@ -222,9 +239,11 @@ class IcfAliasRewriteTest(unittest.TestCase):
                       "?other": FunctionBody(b"\xc3", (), nodup)}
         index = (candidates, {"??1Folded": FunctionBody(b"\xc3", ())})
         rvas = dict(self.rvas, **{"?other": (0x50, "func")})
-        self.assertEqual(_canonicalize_icf_aliases(
-            base, target, rvas, index, lambda rva: (0x50,) if rva == 0x30 else ()),
-            (base, target, 0))
+        _new_base, new_target, count = _canonicalize_icf_aliases(
+            base, target, rvas, index, lambda rva: (0x50,) if rva == 0x30 else ())
+        parsed = canon.CoffObject(new_target)
+        self.assertEqual((count, parsed.symbols[parsed.relocations[0].symbol_index].name),
+                         (1, "?unlock"))
 
     def test_other_selections_or_referents_are_other_groups(self):
         nodup = FunctionBody(b"\xe9\0\0\0\0", (1,), (1, ((1, REL32, "?f"),)))
@@ -235,6 +254,19 @@ class IcfAliasRewriteTest(unittest.TestCase):
                       "?e": FunctionBody(b"\xe9\0\0\0\0", (1,))}
         self.assertEqual(_linker_fold_mates(candidates, "?a"), {"?a", "?d"})
         self.assertEqual(_linker_fold_mates(candidates, "?e"), {"?e"})
+
+    def test_referents_of_one_group_fold_their_callers(self):
+        # ~vector<A> and ~vector<B> call their own _Destroy, whose bodies fold:
+        # the two destructors then fold too (link applies ICF transitively).
+        def calls(referent):
+            return FunctionBody(b"\xe9\0\0\0\0", (1,), (1, ((1, REL32, referent),)))
+        candidates = {"?dtorA": calls("?destroyA"), "?dtorB": calls("?destroyB"),
+                      "?dtorC": calls("?destroyC"),
+                      "?destroyA": FunctionBody(b"\xc3", (), (1, ())),
+                      "?destroyB": FunctionBody(b"\xc3", (), (1, ())),
+                      "?destroyC": FunctionBody(b"\x90\xc3", (), (1, ()))}
+        self.assertEqual(_linker_fold_mates(candidates, "?dtorA"), {"?dtorA", "?dtorB"})
+        self.assertEqual(_linker_fold_mates(candidates, "?dtorC"), {"?dtorC"})
 
 
 class LocalFunctionNameTest(unittest.TestCase):
