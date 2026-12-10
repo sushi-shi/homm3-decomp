@@ -1224,6 +1224,8 @@ struct TRmgMapItem {
     // placeSeerHutForArtifact (game 94.22 -> 99.05 with that function's other
     // two facts). Other zone reads stay direct until measured.
     int getZone() const { return m_zoneState.m_zone; }
+    // The /Od SoD 3.1 game's setter (0x60b610). Role-derived name.
+    void setZone(int zone) { m_zoneState.m_zone = zone; }
     // The /Od SoD 3.1 game's getter (0x610f40). Role-derived name.
     int getConnectionZone() const { return m_zoneState.m_connectionZone; }
 
@@ -1247,6 +1249,12 @@ struct TRmgMapItem {
     // colour separately, and the two inline sites are part of the count
     // that leaves its first map lookup a call. Role-derived names.
     unsigned char isConnectionPresent() const { return m_connection.m_present; }
+    // The /Od SoD 3.1 game's setter (0x611dc0). Role-derived name.
+    void setConnection(bool present, int guardColor)
+    {
+        m_connection.m_present = present;
+        m_connection.m_guardColor = guardColor;
+    }
     int getGuardColor() const { return m_connection.m_guardColor; }
 
     TRmgMapItem();
@@ -1270,9 +1278,11 @@ struct TRmgMapItem {
     bool isNearRiver() const { return m_tileData.m_nearRiver != 0; }
 
     // PaintZoneTerrain extracts bit 28 then tests its byte result. The
-    // direct field condition instead folds to a dword mask. Retail-only
-    // accessor hypothesis, consistent with the adjacent flag queries.
-    unsigned char shouldPaintZoneTerrain() const
+    // direct field condition instead folds to a dword mask. The /Od SoD 3.1
+    // game's body (0x60ccd0) converts the bit to bool (neg/sbb/neg), as do
+    // the other flag queries below (0x5ffb70, 0x5ff860, 0x5ff830, 0x61b6c0,
+    // 0x613370); byte-neutral in both images against an unsigned char result.
+    bool shouldPaintZoneTerrain() const
     {
         return m_tileData.m_paintZoneTerrain;
     }
@@ -1282,7 +1292,7 @@ struct TRmgMapItem {
     // Placement helpers 0x531170/0x5318b0/0x531cf0 all shift bit 22 and
     // test the truncated byte. Direct bitfield conditions fold to a dword
     // mask; keep this same ordinary query at each recovered boundary.
-    unsigned char isObjectEntrance() const
+    bool isObjectEntrance() const
     {
         return m_tileData.m_objectEntrance;
     }
@@ -1290,7 +1300,7 @@ struct TRmgMapItem {
     // ScoreObjectPlacement reads path clearance (bit 27) with shr/test dl.
     // This byte result preserves that narrow test; a direct bitfield
     // condition instead folds to test dword ptr [item+0x28],imm.
-    unsigned char hasPathClearance() const
+    bool hasPathClearance() const
     {
         return m_tileData.m_pathClearance;
     }
@@ -1300,15 +1310,21 @@ struct TRmgMapItem {
     // omit its Boolean result. This class body reproduces that predicate
     // shape; its seven-unit Windows control loses no exact functions.
     // Water remains passable here; callers apply their own water policy.
+    // The /Od SoD 3.1 game's body (0x5ffb10) reads the land type field
+    // directly, with no getLandType() call. That costs 44 (not free, against
+    // 39 through the getter): placeMineSite then keeps retail's third clear()
+    // a call (98.38 -> 100 with the direct-return getLevelPosition), and the
+    // /Od-shaped decorateMapCell and buildRoadCostMap need their braced
+    // bodies (rmg.cpp has the measurements).
     bool isPassable() const
     {
-        return m_tileData.m_passable && getLandType() != eTerrainRock;
+        return m_tileData.m_passable && m_tile.m_landType != eTerrainRock;
     }
 
     // RepairWaterZoneBorders tests this flag after truncating it to a byte
     // at 0x53fe30, then isPassable(), whose rock test folds into the
     // caller's own and leaves the dword bit test.
-    unsigned char hasObstacleFill() const
+    bool hasObstacleFill() const
     {
         return m_tileData.m_obstacleFill;
     }
@@ -1338,13 +1354,13 @@ struct TRmgMapItem {
     int getObjectCount() const { return m_objects.size(); }
 
     // Group fit 0x546ed5 shifts bit 23 and tests the byte result.
-    unsigned char isPlacementOutline() const
+    bool isPlacementOutline() const
     {
         return m_tileData.m_placementOutline;
     }
     // Connection flood: the visited bit is read and written through the
     // same byte boundary the other flag queries use.
-    unsigned char isConnectionVisited() const
+    bool isConnectionVisited() const
     {
         return m_tileData.m_connectionVisited;
     }
@@ -1786,17 +1802,15 @@ struct TRmgZone {
     // FilterZonePositions copy the whole coordinate before selecting a
     // component; no DC name is known. Retail Mac expands it in
     // joinExtraZones (0x23f578, 0x23f5b0) where an ordinary member would
-    // stay a call, so it is an in-class inline. Keep an owned result before
-    // returning it: with assigned caller snapshots this retains both
-    // single-position insert calls in positionZone (0x53b970) and both
-    // vector destructor expansions in buildZoneBoundaries (0x53e050); a
-    // direct member return (Mac's single copy) also lowers fillIslandInterior,
-    // appendZonePositions and joinExtraZones in the game.
+    // stay a call, so it is an in-class inline. The /Od SoD 3.1 game's body
+    // (0x609ab0) returns the member directly, Mac's single copy. With the
+    // /Od shapes of appendZonePositions, fillZoneArea, joinExtraZones,
+    // createSubterraneanGate, decorateMapCell, placeGuard and buildRoadCostMap
+    // every game RMG function exact before stays exact (joinExtraZones
+    // 93.94 -> 100); an owned result copy lowers those reshaped callers.
     TRmgMapPosition getLevelPosition() const
     {
-        TRmgMapPosition result;
-        result = m_levelPosition;
-        return result;
+        return m_levelPosition;
     }
     void setLevelPosition(TRmgMapPosition position);
     // The /Od SoD 3.1 game's coordinate setter (0x609d80, behind
@@ -1915,6 +1929,11 @@ struct TRmgHalfEdge {
     bool isPositionComputed() const
     {
         return m_vertexComputed;
+    }
+    // The /Od SoD 3.1 game's vertex getter (0x60c210, by value).
+    TRmgPoint getPosition() const
+    {
+        return m_vertex;
     }
     void setPosition(const TRmgPoint& position)
     {
