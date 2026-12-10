@@ -330,3 +330,67 @@ void game::GetVictoryConditionText(char* rText)
         strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD]);
     }
 }
+
+// Names one alliance, the setup slots iStartPos..iEndPos, from the local
+// player's point of view ("You and your allies Red, Blue and Tan", "the
+// enemy alliance of ...") and returns whether the local player is in it.
+// Dreamcast newgame.cpp:826 (dc 0x103fb4) names it and its three locals; the
+// SoD 3.1 game keeps it unreferenced (/Od 0x5c6250), and in Complete it is
+// linked out: GENRLTXT 236, 237 and 239-241 have no other reader.
+DC_ADDRESS(0x103fb4, 0x244)
+OD_ADDRESS(0x5c6250, 0x2e5)
+DC_LOC(826, 65)
+int game::GetSideDesc(char* rText, int iStartPos, int iEndPos)
+{
+    int i;
+    int iThisSetupPos = -1;
+    for (i = 0; i < sMapHeader.numPlayers; i++) {
+        if (sSetup.playerPos[i] == GetLocalPlayerGamePos())
+            iThisSetupPos = i;
+    }
+    int bYourSide = iThisSetupPos >= iStartPos && iThisSetupPos <= iEndPos;
+    int numMembers = iEndPos - iStartPos + 1;
+    int numOthers = numMembers - (bYourSide != 0);
+    int count;
+    char cTemp[100];
+    if (bYourSide) {
+        if (numOthers) {
+            if (numOthers > 1)
+                strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_YOU_AND_ALLIES]);
+            else
+                strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_YOU_AND_ALLY]);
+            count = 0;
+            for (i = iStartPos; i <= iEndPos; i++) {
+                if (i != iThisSetupPos) {
+                    count++;
+                    sprintf(cTemp, gColors[sSetup.color[i]]);
+                    cTemp[0] = toupper(cTemp[0]);
+                    strcat(rText, cTemp);
+                    if (count < numOthers - 1)
+                        strcat(rText, ", ");
+                    else if (count < numOthers)
+                        strcat(rText, (*GameText)[GENERAL_TEXT_ARMY_ENTRY_SEPARATOR]);
+                }
+            }
+        } else {
+            strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_YOU]);
+        }
+    } else {
+        if (numMembers > 1)
+            strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_ENEMY_ALLIANCE]);
+        else
+            strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_ENEMY]);
+        count = 0;
+        for (i = iStartPos; i <= iEndPos; i++) {
+            count++;
+            sprintf(cTemp, gColors[sSetup.color[i]]);
+            cTemp[0] = toupper(cTemp[0]);
+            strcat(rText, cTemp);
+            if (count < numOthers - 1)
+                strcat(rText, ", ");
+            else if (count < numOthers)
+                strcat(rText, (*GameText)[GENERAL_TEXT_ARMY_ENTRY_SEPARATOR]);
+        }
+    }
+    return bYourSide;
+}

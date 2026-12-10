@@ -1726,6 +1726,7 @@ public:
     NewmapCell* get_cell(type_point point);
     void GetLossConditionText(char* rText);
     void GetVictoryConditionText(char* rText);
+    int GetSideDesc(char* rText, int iStartPos, int iEndPos);
 
     // Accessor boundary inferred from the existing property interface and
     // external field operations; these additional names are project names.
