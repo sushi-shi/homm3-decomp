@@ -7228,7 +7228,8 @@ void type_random_map_generator::placeGuard(int value, TRmgMapPosition position)
     if (item->getZone() == RMG_NO_ZONE)
         return;
 #endif
-    TRmgZone* zone = m_zones[item->getZone()];
+    int zoneIndex = item->getZone();
+    TRmgZone* zone = m_zones[zoneIndex];
     if (item->getObjectCount() > 0)
         return;
     type_object* guard = createGuard(value, zone);
