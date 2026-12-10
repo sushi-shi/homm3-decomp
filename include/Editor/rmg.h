@@ -1322,6 +1322,7 @@ struct TRmgMapItem {
     // game's body (0x60ccd0) converts the bit to bool (neg/sbb/neg), as do
     // the other flag queries below (0x5ffb70, 0x5ff860, 0x5ff830, 0x61b6c0,
     // 0x613370); byte-neutral in both images against an unsigned char result.
+    // isObjectEntrance and isConnectionVisited keep the bare read (below).
     bool shouldPaintZoneTerrain() const
     {
         return m_tileData.m_paintZoneTerrain != 0;
@@ -1332,9 +1333,15 @@ struct TRmgMapItem {
     // Placement helpers 0x531170/0x5318b0/0x531cf0 all shift bit 22 and
     // test the truncated byte. Direct bitfield conditions fold to a dword
     // mask; keep this same ordinary query at each recovered boundary.
+    // FLAGGED FOR CLEANUP (accepted for 100%): the /Od body (0x5ffb70)
+    // converts with an explicit compare (`!= 0`, `!!` and `0 !=` are all
+    // byte-identical there); each of them, and an unsigned char result,
+    // moves the map editor's buildRoadCostMap 100 -> 99.06 (the operands
+    // of the last cost store's bitfield merge swap). The bare bit read
+    // keeps it exact (docs/cleanup/levers.md).
     bool isObjectEntrance() const
     {
-        return m_tileData.m_objectEntrance != 0;
+        return m_tileData.m_objectEntrance;
     }
 
     // ScoreObjectPlacement reads path clearance (bit 27) with shr/test dl.
@@ -1400,9 +1407,14 @@ struct TRmgMapItem {
     }
     // Connection flood: the visited bit is read and written through the
     // same byte boundary the other flag queries use.
+    // FLAGGED FOR CLEANUP (accepted for 100%): the /Od body (0x613370)
+    // converts with an explicit compare; with it the game's
+    // createShipyardConnection is 97.61 (the expanded getRmgGuardValue
+    // takes other registers). The bare bit read keeps it exact
+    // (docs/cleanup/levers.md).
     bool isConnectionVisited() const
     {
-        return m_tileData.m_connectionVisited != 0;
+        return m_tileData.m_connectionVisited;
     }
     void setConnectionVisited()
     {
@@ -1573,29 +1585,35 @@ public:
 
     // Retail keeps this lookup out of line inside nested reset, discard and
     // outline expansions, so its /Ob2 cost exceeds the free threshold of 40:
-    // the direct return costs 39 and always expanded; the named index costs
-    // 44. The three-coordinate position overload keeps its direct return
+    // the subscript return costs 39 and always expanded. Written as the /Od
+    // SoD 3.1 game has it (0x6014c0: the column added to the base, then the
+    // scaled row), cost 41; the named index it replaces (44) was
+    // replay-neutral and byte-neutral in every rmg unit of both images.
+    // The three-coordinate position overload keeps its direct return
     // (cost 53): any 55..58 spelling loses connectZones' floodShipyardWater
     // expansion. Mac retail expands it in canPlaceTreasureGroup and
     // commitTreasureGroup where the Mac candidate called it: a header inline.
     VA(0x00546990, 0x1E) // anchor-callee reset expansions; Complete-only helper
     TRmgMapItem* getMapItem(int x, int y)
     {
-        int index = y * m_mapWidth + x;
-        return &m_mapItems[index];
+        return m_mapItems + x + y * m_mapWidth;
     }
     // Mac addGuard copies a complete XY argument at 0x233228, 0x233490 and
     // 0x2335cc before the surface indexing expansion, and expands this
     // point-valued lookup where it calls nothing: a header inline through the
     // canonical scalar lookup. The retained ret-8 scalar body's ABI alone does
     // not establish whether the original interface took two integers.
+    // The /Od SoD 3.1 game's body (0x601330) is the scalar lookup's own
+    // arithmetic on the point's fields, with no nested call; written so.
     TRmgMapItem* getMapItem(TRmgPoint point)
     {
-        return getMapItem(point.getX(), point.getY());
+        return m_mapItems + point.m_x + point.m_y * m_mapWidth;
     }
+    // The /Od SoD 3.1 game's body (0x601540): the column added to the
+    // base, then the scaled row of the level.
     inline TRmgMapItem* getMapItem(int x, int y, int z)
     {
-        return m_mapItems + (z * m_mapHeight + y) * m_mapWidth + x;
+        return m_mapItems + x + (y + z * m_mapHeight) * m_mapWidth;
     }
     // Flatten the level, row and column into one cell index. A direct index
     // return preserves all 39 retained bytes and restores

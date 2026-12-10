@@ -579,3 +579,19 @@ body gives 1129 and 1132 and keeps both exact in both images. No native
 record shows the brace style, so it is a cost-only device. Cleanup target:
 the root-cost source (statements the release build drops, or a helper
 boundary) that the /Od bodies do not show.
+
+## Bare flag reads in isObjectEntrance and isConnectionVisited (lane MR3, 2026-12-10)
+
+`TRmgMapItem::isObjectEntrance` and `isConnectionVisited` (rmg.h). The /Od
+SoD 3.1 bodies (0x5ffb70, 0x613370) convert the bit to bool with an
+explicit compare (neg/sbb/neg); `!= 0`, `!!`, `0 !=` and `!= 0U` are all
+byte-identical there, and the bare read is not (it emits no conversion).
+Every compare spelling, and an unsigned char result, moves the map
+editor's buildRoadCostMap 100 -> 99.06 (isObjectEntrance: the operands of
+the last expanded cost store's bitfield merge swap) and the game's
+createShipyardConnection 100 -> 97.61 (isConnectionVisited: the expanded
+getRmgGuardValue takes other registers); the inline decisions are the
+same. The bare read keeps both exact, so it is a codegen-only device. The
+other four flag queries take the /Od compare, neutral in both images.
+Cleanup target: the caller-side source that gives the /Od compare the
+same register outcome.
