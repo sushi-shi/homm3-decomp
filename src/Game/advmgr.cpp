@@ -1325,6 +1325,28 @@ int advManager::Main(message& msg)
     return iReturn;
 }
 
+// Unreferenced in SoD 3.1 (/Od, between Main and ProcessKeyPress; it is the
+// first user of game::get_cell, NewfullMap::cell and CLogFile::Log there)
+// and linked out of Complete: logs every hero standing on the surface map.
+// The point's level stays 0. No Dreamcast or Mac body; name ours.
+OD_ADDRESS(0x427c90, 0xfd)
+void LogHeroLocations()
+{
+    type_point point;
+    point.z = 0;
+    NewmapCell* cell;
+    for (int x = 0; x < MAP_WIDTH; x++) {
+        for (int y = 0; y < MAP_HEIGHT; y++) {
+            point.x = x;
+            point.y = y;
+            cell = gpGame->get_cell(point);
+            if (cell->type == HERO)
+                logFile.Log("Hero found at [%d,%d,%d]", point.x, point.y,
+                            point.z);
+        }
+    }
+}
+
 bool SaveGame(bool bCampaignWinMode);
 
 // The direction initializer precedes the chat-focus guard (DC1690/1692).
