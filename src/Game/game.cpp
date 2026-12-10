@@ -4611,9 +4611,13 @@ void game::match_underground_gates()
 // 2026-12-10: with RandomizeArtifact, RandomizeShrine, RandomizeWiseTree,
 // randomize_witch_hut and randomize_tomb in their SoD 3.1 /Od shapes
 // (each byte-equal at /ZI) this body is 92.51% and SetWagon is called out
-// of line as retail does. `vc6 states --knob inline` reaches 100.00 at root
-// cost 2989..3009; this body costs 2927 (`vc6 cb`), so Complete's source
-// carries 62..82 more IL tuples than ours with the same /Od code.
+// of line as retail does. `vc6 states --knob inline` reached 100.00 at root
+// cost 2989..3009 against 2927. The missing tuples are the block scopes the
+// Dreamcast line table records (`dreamcast asm --blocks`: an arm's
+// statements one level below its `break`, an if body two below its `if`):
+// every assignment arm is braced, call-only arms are not (UNDERGROUND_GATE
+// and WATER_WHEEL included), and the fountain, resource, survivor and
+// black-box bodies are braced. /Od code is unchanged; cb 3007, exact.
 VA(0x004c0cc0, 0x1668)
 DC_ADDRESS(0x0ac910, 0x1278)
 MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order
@@ -4654,7 +4658,9 @@ void game::RandomizeEvents()
 
                 switch (tempCell->type) {
                 case ARENA:
-                    tempCell->extraInfo = numArena++;
+                    {
+                        tempCell->extraInfo = numArena++;
+                    }
                     break;
 
                 case ARTIFACT:
@@ -4662,29 +4668,41 @@ void game::RandomizeEvents()
                     break;
 
                 case BLACK_BOX:
-                    if (static_cast<short>(tempCell->extraInfo) < 0) {
-                        switch (0 - static_cast<short>(tempCell->extraInfo)) {
-                        case g_blackBoxRandomAny:
-                            tempCell->extraInfo = GetRandomArtifactId(
-                                ArtifactClassTreasure | ArtifactClassMinor
-                                | ArtifactClassMajor);
-                            break;
-                        case g_blackBoxRandomTreasure:
-                            tempCell->extraInfo =
-                                GetRandomArtifactId(ArtifactClassTreasure);
-                            break;
-                        case g_blackBoxRandomMinor:
-                            tempCell->extraInfo =
-                                GetRandomArtifactId(ArtifactClassMinor);
-                            break;
-                        case g_blackBoxRandomMajor:
-                            tempCell->extraInfo =
-                                GetRandomArtifactId(ArtifactClassMajor);
-                            break;
-                        case g_blackBoxRandomRelic:
-                            tempCell->extraInfo =
-                                GetRandomArtifactId(ArtifactClassRelic);
-                            break;
+                    {
+                        if (static_cast<short>(tempCell->extraInfo) < 0) {
+                            switch (0 - static_cast<short>(tempCell->extraInfo)) {
+                            case g_blackBoxRandomAny:
+                                {
+                                    tempCell->extraInfo = GetRandomArtifactId(
+                                        ArtifactClassTreasure | ArtifactClassMinor
+                                        | ArtifactClassMajor);
+                                }
+                                break;
+                            case g_blackBoxRandomTreasure:
+                                {
+                                    tempCell->extraInfo =
+                                        GetRandomArtifactId(ArtifactClassTreasure);
+                                }
+                                break;
+                            case g_blackBoxRandomMinor:
+                                {
+                                    tempCell->extraInfo =
+                                        GetRandomArtifactId(ArtifactClassMinor);
+                                }
+                                break;
+                            case g_blackBoxRandomMajor:
+                                {
+                                    tempCell->extraInfo =
+                                        GetRandomArtifactId(ArtifactClassMajor);
+                                }
+                                break;
+                            case g_blackBoxRandomRelic:
+                                {
+                                    tempCell->extraInfo =
+                                        GetRandomArtifactId(ArtifactClassRelic);
+                                }
+                                break;
+                            }
                         }
                     }
                     break;
@@ -4712,8 +4730,10 @@ void game::RandomizeEvents()
                     break;
 
                 case CAMPFIRE:
-                    tempCell->extraInfo = Random(4, 6) << 4;
-                    tempCell->extraInfo |= Random(0, 5);
+                    {
+                        tempCell->extraInfo = Random(4, 6) << 4;
+                        tempCell->extraInfo |= Random(0, 5);
+                    }
                     break;
 
                 case CREATURE_BANK:
@@ -4730,33 +4750,41 @@ void game::RandomizeEvents()
                     break;
 
                 case CREATURE_GENERATOR_1:
-                    id = GetGeneratorId(x, y, z);
-                    ClaimGenerator(id, generatorPool[id].get_owner());
+                    {
+                        id = GetGeneratorId(x, y, z);
+                        ClaimGenerator(id, generatorPool[id].get_owner());
+                    }
                     break;
 
                 case CREATURE_GENERATOR_2:
-                    sprintf(gText,
-                            DATA_COMPGEN(0x00677e38, invalidCreatureGenerator2Format,
-                                "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
-                            x, y, z);
-                    MessageBoxA(hwndApp, gText,
-                        DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
-                            "Invalid Generator"), MB_OK);
+                    {
+                        sprintf(gText,
+                                DATA_COMPGEN(0x00677e38, invalidCreatureGenerator2Format,
+                                    "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
+                                x, y, z);
+                        MessageBoxA(hwndApp, gText,
+                            DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
+                                "Invalid Generator"), MB_OK);
+                    }
                     break;
 
                 case CREATURE_GENERATOR_3:
-                    sprintf(gText,
-                            DATA_COMPGEN(0x00677db0, invalidCreatureGenerator3Format,
-                                "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
-                            x, y, z);
-                    MessageBoxA(hwndApp, gText,
-                        DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
-                            "Invalid Generator"), MB_OK);
+                    {
+                        sprintf(gText,
+                                DATA_COMPGEN(0x00677db0, invalidCreatureGenerator3Format,
+                                    "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
+                                x, y, z);
+                        MessageBoxA(hwndApp, gText,
+                            DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
+                                "Invalid Generator"), MB_OK);
+                    }
                     break;
 
                 case CREATURE_GENERATOR_4:
-                    id = GetGeneratorId(x, y, z);
-                    ClaimGenerator(id, generatorPool[id].get_owner());
+                    {
+                        id = GetGeneratorId(x, y, z);
+                        ClaimGenerator(id, generatorPool[id].get_owner());
+                    }
                     break;
 
                 case DEAD_GUY:
@@ -4778,7 +4806,9 @@ void game::RandomizeEvents()
                     break;
 
                 case DEFENSE_TOWER:
-                    tempCell->extraInfo = numDefenseTower++;
+                    {
+                        tempCell->extraInfo = numDefenseTower++;
+                    }
                     break;
 
                 case DERELICT_SHIP:
@@ -4834,22 +4864,28 @@ void game::RandomizeEvents()
                     }
 
                 case FLOTSAM:
-                    tempCell->extraInfo = Random(0, 3);
+                    {
+                        tempCell->extraInfo = Random(0, 3);
+                    }
                     break;
 
                 case FOUNTAIN_OF_FORTUNE:
                     {
                         int luck_bonus = Random(0, 3);
-                        if (luck_bonus == 0)
+                        if (luck_bonus == 0) {
                             tempCell->fountain_of_fortune_info.luck_bonus = -1;
-                        else
+                        }
+                        else {
                             tempCell->fountain_of_fortune_info.luck_bonus = luck_bonus;
+                        }
                         tempCell->clear_visited_bits();
                     }
                     break;
 
                 case GARDEN_OF_REVELATION:
-                    tempCell->extraInfo = numGardenOfRevelation++;
+                    {
+                        tempCell->extraInfo = numGardenOfRevelation++;
+                    }
                     break;
 
                 case GARRISON:
@@ -4875,91 +4911,113 @@ void game::RandomizeEvents()
                     break;
 
                 case LIBRARY:
-                    tempCell->extraInfo = numLibrary++;
+                    {
+                        tempCell->extraInfo = numLibrary++;
+                    }
                     break;
 
                 case LIGHTHOUSE:
-                    // DC 5309 stores GetMineId through a fresh cell lookup
-                    // without the id local; retail recomputes that address.
-                    worldMap.cell(x, y, z)->extraInfo = GetMineId(x, y, z);
+                    {
+                        // DC 5309 stores GetMineId through a fresh cell lookup
+                        // without the id local; retail recomputes that address.
+                        worldMap.cell(x, y, z)->extraInfo = GetMineId(x, y, z);
+                    }
                     break;
 
                 case LITH_ONEWAY_EXIT:
-                    // DC 5317/5318 indexes the vector separately for both operations.
-                    tempCell->extraInfo = lith_exits[tempCell->objectIndex].size();
-                    lith_exits[tempCell->objectIndex].push_back(type_point(x, y, z));
+                    {
+                        // DC 5317/5318 indexes the vector separately for both operations.
+                        tempCell->extraInfo = lith_exits[tempCell->objectIndex].size();
+                        lith_exits[tempCell->objectIndex].push_back(type_point(x, y, z));
+                    }
                     break;
 
                 case UNDERGROUND_GATE:
-                    {
-                        tempCell->extraInfo = underground_gates.size();
-                        underground_gates.push_back(type_point(x, y, z));
-                        underground_gate_exits.push_back(-1);
-                    }
+                    tempCell->extraInfo = underground_gates.size();
+                    underground_gates.push_back(type_point(x, y, z));
+                    underground_gate_exits.push_back(-1);
                     break;
 
                 case LITH_TWOWAY:
-                    // DC 5332/5333 indexes the vector separately for both operations.
-                    tempCell->extraInfo = two_way_liths[tempCell->objectIndex].size();
-                    two_way_liths[tempCell->objectIndex].push_back(type_point(x, y, z));
+                    {
+                        // DC 5332/5333 indexes the vector separately for both operations.
+                        tempCell->extraInfo = two_way_liths[tempCell->objectIndex].size();
+                        two_way_liths[tempCell->objectIndex].push_back(type_point(x, y, z));
+                    }
                     break;
 
                 case MAGIC_SCHOOL:
-                    tempCell->extraInfo = numMagicSchool++;
+                    {
+                        tempCell->extraInfo = numMagicSchool++;
+                    }
                     break;
 
                 case MAGIC_SPRING:
-                    if (x > 0
-                            && worldMap.cell(x - 1, y, z)->type == MAGIC_SPRING
-                            && worldMap.cell(x - 1, y, z)->is_trigger) {
-                        tempCell->extraInfo =
-                            worldMap.cell(x - 1, y, z)->extraInfo;
-                    }
-                    else {
-                        tempCell->SetMagicSpring(numMagicSpring, true);
-                        ++numMagicSpring;
+                    {
+                        if (x > 0
+                                && worldMap.cell(x - 1, y, z)->type == MAGIC_SPRING
+                                && worldMap.cell(x - 1, y, z)->is_trigger) {
+                            tempCell->extraInfo =
+                                worldMap.cell(x - 1, y, z)->extraInfo;
+                        }
+                        else {
+                            tempCell->SetMagicSpring(numMagicSpring, true);
+                            ++numMagicSpring;
+                        }
                     }
                     break;
 
                 case MERC_CAMP:
-                    tempCell->extraInfo = numMercCamp++;
+                    {
+                        tempCell->extraInfo = numMercCamp++;
+                    }
                     break;
 
                 case MINE:
-                    id = GetMineId(x, y, z);
-                    if (minePool[id].is_abandoned) {
-                        minePool[id].m_guards.armies[0] = eCreatureTroglodyte;
-                        minePool[id].m_guards.numTroops[0] = Random(100, 200);
+                    {
+                        id = GetMineId(x, y, z);
+                        if (minePool[id].is_abandoned) {
+                            minePool[id].m_guards.armies[0] = eCreatureTroglodyte;
+                            minePool[id].m_guards.numTroops[0] = Random(100, 200);
+                        }
+                        ClaimMine(id, minePool[id].playerOwner,
+                                  const_initialization_action);
                     }
-                    ClaimMine(id, minePool[id].playerOwner,
-                              const_initialization_action);
                     break;
 
                 case MONSTER:
-                    if ((tempCell->extraInfo & 0xfff) == 0) {
-                        tempCell->monster_info.qty =
-                            GetRandomNumTroops(tempCell->objectIndex);
+                    {
+                        if ((tempCell->extraInfo & 0xfff) == 0) {
+                            tempCell->monster_info.qty =
+                                GetRandomNumTroops(tempCell->objectIndex);
+                        }
                     }
                     break;
 
                 case MYSTICAL_GARDEN:
-                    // DC 5400 keeps Random and SetGarden in one statement;
-                    // 5401 increments the pool counter after the setter.
-                    tempCell->SetGarden(numMysticalGarden,
-                                    Random(0, 1) ? GOLD : GEMS);
-                    ++numMysticalGarden;
+                    {
+                        // DC 5400 keeps Random and SetGarden in one statement;
+                        // 5401 increments the pool counter after the setter.
+                        tempCell->SetGarden(numMysticalGarden,
+                                        Random(0, 1) ? GOLD : GEMS);
+                        ++numMysticalGarden;
+                    }
                     break;
 
                 case OBELISK:
-                    // DC 5410 stores the obelisk index; 5411 advances it.
-                    if (gpGame->numObelisks < g_obeliskCount) {
-                        tempCell->extraInfo = gpGame->numObelisks;
-                        gpGame->numObelisks++;
+                    {
+                        // DC 5410 stores the obelisk index; 5411 advances it.
+                        if (gpGame->numObelisks < g_obeliskCount) {
+                            tempCell->extraInfo = gpGame->numObelisks;
+                            gpGame->numObelisks++;
+                        }
                     }
                     break;
 
                 case POWER_SCHOOL:
-                    tempCell->extraInfo = numPowerSchool++;
+                    {
+                        tempCell->extraInfo = numPowerSchool++;
+                    }
                     break;
 
                 case PYRAMID:
@@ -4967,24 +5025,34 @@ void game::RandomizeEvents()
                     break;
 
                 case REFUGEE_CAMP:
-                    randomizeRefugeeCamp(tempCell);
+                    {
+                        randomizeRefugeeCamp(tempCell);
+                    }
                     break;
 
                 case RESOURCE:
-                    // DC 5439 dispatches the resource type before the
-                    // separate quantity tests at 5444 and 5453. Mac
-                    // 0xd7e04..0xd7e78 retains those same two write arms.
-                    switch (tempCell->objectIndex) {
-                    case WOOD:
-                    case ORE:
-                    case GOLD:
-                        if (tempCell->custom_resource_info.qty == 0)
-                            tempCell->custom_resource_info.qty = Random(5, 10);
-                        break;
-                    default:
-                        if (tempCell->custom_resource_info.qty == 0)
-                            tempCell->custom_resource_info.qty = Random(3, 6);
-                        break;
+                    {
+                        // DC 5439 dispatches the resource type before the
+                        // separate quantity tests at 5444 and 5453. Mac
+                        // 0xd7e04..0xd7e78 retains those same two write arms.
+                        switch (tempCell->objectIndex) {
+                        case WOOD:
+                        case ORE:
+                        case GOLD:
+                            {
+                                if (tempCell->custom_resource_info.qty == 0) {
+                                    tempCell->custom_resource_info.qty = Random(5, 10);
+                                }
+                            }
+                            break;
+                        default:
+                            {
+                                if (tempCell->custom_resource_info.qty == 0) {
+                                    tempCell->custom_resource_info.qty = Random(3, 6);
+                                }
+                            }
+                            break;
+                        }
                     }
                     break;
 
@@ -4997,20 +5065,26 @@ void game::RandomizeEvents()
                     break;
 
                 case SHIPWRECK_SURVIVOR:
-                    // DC 5473 keeps the draw in i (sp+0x68), not id.
-                    i = Random(0, 99);
-                    if (i < 55)
-                        tempCell->extraInfo =
-                            GetRandomArtifactId(ArtifactClassTreasure);
-                    else if (i < 75)
-                        tempCell->extraInfo =
-                            GetRandomArtifactId(ArtifactClassMinor);
-                    else if (i < 95)
-                        tempCell->extraInfo =
-                            GetRandomArtifactId(ArtifactClassMajor);
-                    else
-                        tempCell->extraInfo =
-                            GetRandomArtifactId(ArtifactClassRelic);
+                    {
+                        // DC 5473 keeps the draw in i (sp+0x68), not id.
+                        i = Random(0, 99);
+                        if (i < 55) {
+                            tempCell->extraInfo =
+                                GetRandomArtifactId(ArtifactClassTreasure);
+                        }
+                        else if (i < 75) {
+                            tempCell->extraInfo =
+                                GetRandomArtifactId(ArtifactClassMinor);
+                        }
+                        else if (i < 95) {
+                            tempCell->extraInfo =
+                                GetRandomArtifactId(ArtifactClassMajor);
+                        }
+                        else {
+                            tempCell->extraInfo =
+                                GetRandomArtifactId(ArtifactClassRelic);
+                        }
+                    }
                     break;
 
                 case SHIPYARD:
@@ -5038,7 +5112,9 @@ void game::RandomizeEvents()
                     break;
 
                 case TRAINING_GROUNDS:
-                    tempCell->extraInfo = numTrainingGround++;
+                    {
+                        tempCell->extraInfo = numTrainingGround++;
+                    }
                     break;
 
                 case TREASURE_CHEST:
@@ -5058,7 +5134,9 @@ void game::RandomizeEvents()
                     break;
 
                 case WAR_SCHOOL:
-                    tempCell->extraInfo = numWarSchool++;
+                    {
+                        tempCell->extraInfo = numWarSchool++;
+                    }
                     break;
 
                 case WARRIOR_TOMB:
@@ -5066,12 +5144,10 @@ void game::RandomizeEvents()
                     break;
 
                 case WATER_WHEEL:
-                    {
-                        // DC 5558..5559; retail combines both operations
-                        // into (extraInfo & 0xffffe001) | 1.
-                        tempCell->set_wheel_gold(500);
-                        tempCell->clear_visited_bits();
-                    }
+                    // DC 5558..5559; retail combines both operations
+                    // into (extraInfo & 0xffffe001) | 1.
+                    tempCell->set_wheel_gold(500);
+                    tempCell->clear_visited_bits();
                     break;
 
                 case WHIRLPOOL:
