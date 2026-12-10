@@ -1135,10 +1135,12 @@ short town::get_gold_income(bool include_silo) const
         income = 1000;
     if (HasBuilding(HALL_CITY_ID, false))
         income = 2000;
-    if (IsCapitol())
+    if (HasBuilding(HALL_CAPITOL_ID, false))
         income = 4000;
-    if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false))
-        income += get_silo_income()[GOLD];
+    if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false)) {
+        int* siloIncome = get_silo_income();
+        income += siloIncome[GOLD];
+    }
     if (HasBuilding(HOLY_GRAIL_ID, true))
         income += 5000;
     return income;

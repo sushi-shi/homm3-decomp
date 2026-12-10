@@ -41,7 +41,10 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
       BackColor(static_cast<unsigned short>(back_color)),
       PostPostWalkSequence(cs_wait)
 {
-    Sprite = image ? ResourceManager::GetSprite(image) : NULL;
+    if (image)
+        Sprite = ResourceManager::GetSprite(image);
+    else
+        Sprite = NULL;
 }
 
 // Complete removed widget's focusable field (DC +0x20); preserve the
