@@ -4779,13 +4779,16 @@ void townManager::doUniversity()
 // around the two choice arms cost 177 and keep the call (Main 99.47, the same
 // residue). Not adopted: Dreamcast records those arms unbraced and the
 // spelling does not finish Main.
+// 2026-12-10: the /Od build (od 0x6ecbe0) initialises transformGroup to
+// NULL; with it this body costs 171 (`vc6 states --knob inline`), four
+// short of the 175 that keeps it out of line in Main.
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)
 DC_LOC(5705, 23)
 void townManager::DoSkeletonTransformer()
 {
-    armyGroup* transformGroup;
+    armyGroup* transformGroup = NULL;
     if (currTown->occupyingHero >= 0)
         transformGroup = &gpGame->GetHero(currTown->occupyingHero)->heroArmy;
     else
@@ -4927,14 +4930,28 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 // first test. HasBuilding with an unbraced arm, an implicit bool return, an
 // if/else pair of `return true` tests (its own body 99.41%) or one
 // conditional return leaves both chains unchanged.
+// 2026-12-10: the body is the /Od build's (od 0x6ecf70, byte-equal at /ZI):
+// cTemp, exitFlag, rclick, i, code and building declared at the top, rclick
+// set by if/else, the cheat loop on its own counter, the panorama interval
+// subtracted in place and named for max, code shared by the widget and
+// hover arms, the building popups passing code, the quick windows and town
+// knobs built straight from their getters, a dead boatBuilt on a failed
+// CreateBoat, CastleBank deleted without a test, the close arm first in the
+// deselect switch, exitFlag counted up, the garrison command falling through
+// to the end. The inlined DoSkeletonTransformer (above) keeps 96.51; with it
+// out of line Main measures 99.47.
 VA(0x005d3240, 0x19CF)
 DC_ADDRESS(0x175160, 0x14d2)
 MAC_ADDRESS(0x1d00c0, 0x19e4)  // anchor-caller(the three pure managers Open/Close/Main) + order-map(handle_hall_click 0x5d30d0 .. DoCommand 0x5d4c10) + anchor-callee(service_sounds/IsExpired/GetLocalPlayer) + arity(ret 4, message&)
 DC_LOC(5854, 708)
 int townManager::Main(message& msg)
 {
-    int exitFlag = 0;
     char cTemp[400];
+    int exitFlag = 0;
+    int rclick;
+    int i;
+    int code;
+    int building;
     playerData* thisPlayer = gpGame->GetLocalPlayer();
     bool msgReceived;
 
@@ -4953,16 +4970,19 @@ int townManager::Main(message& msg)
         }
     }
 
-    int rclick = (msg.qualifier & 0x200) != 0;
+    if (msg.qualifier & 0x200)
+        rclick = 1;
+    else
+        rclick = 0;
     if (giDebugBuildingToBuild != -1) {
         int build = giDebugBuildingToBuild;
         giDebugBuildingToBuild = -1;
         if (build == TTownScreenWindow::TOWN_CHEAT_BUILD_ALL) {
-            for (build = 0; build < MAX_BUILDING_TYPE; build++) {
+            for (i = 0; i < MAX_BUILDING_TYPE; i++) {
                 if ((gTownEligibleBuildMask[currTown->townType]
-                     & (1 << build))
-                    || build == TTownScreenWindow::TOWN_CHEAT_BUILD_EXTRA)
-                    BuildObj(build);
+                     & (1 << i))
+                    || i == TTownScreenWindow::TOWN_CHEAT_BUILD_EXTRA)
+                    BuildObj(i);
             }
         } else if ((gTownEligibleBuildMask[currTown->townType]
                     & (1 << build))
@@ -4973,11 +4993,14 @@ int townManager::Main(message& msg)
 
     // DC 5917 calls Get on its own line at function scope; 5918 and 5920
     // each subtract the timer from it again, so the difference is unnamed.
+    // The /Od build subtracts here (no Elapsed call) and names the
+    // interval it hands max.
     unsigned long now = GameTime::Get();
-    if (GameTime::Elapsed(now, glTimers[0]) >= 0) {
+    if (static_cast<long>(now - glTimers[0]) >= 0) {
         // DC townmgr.cpp:5920 calls max; retail 0x5d33c2 selects
         // the larger interval, keeping panorama updates 150 ms apart.
-        glTimers[0] += max(150, GameTime::Elapsed(now, glTimers[0]));
+        long interval = now - glTimers[0];
+        glTimers[0] += max(150, interval);
         DrawTown(1, 1, false);
     }
 
@@ -4985,11 +5008,12 @@ int townManager::Main(message& msg)
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-        case widget::WIDGET_RIGHT_SELECT: {
-            int code = (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
-                ? townWindow
-                      ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1
-                : msg.codeY;
+        case widget::WIDGET_RIGHT_SELECT:
+            if (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
+                code = townWindow
+                           ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
+            else
+                code = msg.codeY;
             g_outlinedTownObjectId = -1;
             switch (code) {
             case DWELLING_0_ID:
@@ -5104,8 +5128,7 @@ int townManager::Main(message& msg)
                     if (pNetMsgHandler)
                         pNetMsgHandler->SetResourceDisplay(townBank);
                     castleOpen = 0;
-                    if (castleWin->CastleBank)
-                        delete castleWin->CastleBank;
+                    delete castleWin->CastleBank;
                     delete castleWin;
                     RedrawTownScreen();
                 }
@@ -5122,6 +5145,7 @@ int townManager::Main(message& msg)
                 if (rclick)
                     goto building_popup;
                 else {
+                    int boatBuilt;
                     gpWindowManager->BroadcastMessage(
                         MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
                         DIALOG_RETURN_CLOSE, 0x4008);
@@ -5144,6 +5168,8 @@ int townManager::Main(message& msg)
                                     gpGame->GetLocalPlayerGamePos()]
                                     .resources[0] -= 10;
                                 townBank->Update(true, true);
+                            } else {
+                                boatBuilt = 0;
                             }
                         }
                     } else {
@@ -5172,10 +5198,9 @@ int townManager::Main(message& msg)
                     goto building_popup;
                 else {
                     sprintf(cTemp,
-                            GetBuildingInfo(currTown, MARKETPLACE_SILO_ID,
-                                            true, true));
+                            GetBuildingInfo(currTown, code, true, true));
                     NormalDialog(cTemp, 1, -1, -1, currTown->townType + 0x16,
-                                 MARKETPLACE_SILO_ID, -1, 0, -1, 0, -1, 0);
+                                 code, -1, 0, -1, 0, -1, 0);
                 }
                 break;
             case BLACKSMITH_ID:
@@ -5238,10 +5263,9 @@ int townManager::Main(message& msg)
                     case TOWN_TOWER:
                     case TOWN_FORTRESS:
                         strcpy(cTemp,
-                               GetBuildingInfo(currTown, EXTRA_1_ID,
-                                               true, true));
+                               GetBuildingInfo(currTown, code, true, true));
                         NormalDialog(cTemp, 1, -1, -1,
-                                     currTown->townType + 0x16, EXTRA_1_ID,
+                                     currTown->townType + 0x16, code,
                                      -1, 0, -1, 0, -1, 0);
                         break;
                     }
@@ -5257,10 +5281,9 @@ int townManager::Main(message& msg)
                         goto building_popup;
                     else {
                         strcpy(cTemp,
-                               GetBuildingInfo(currTown, EXTRA_2_ID,
-                                               true, true));
+                               GetBuildingInfo(currTown, code, true, true));
                         NormalDialog(cTemp, 1, -1, -1,
-                                     currTown->townType + 0x16, EXTRA_2_ID,
+                                     currTown->townType + 0x16, code,
                                      -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -5280,11 +5303,10 @@ int townManager::Main(message& msg)
                         break;
                     default:
                         strcpy(cTemp,
-                               GetBuildingInfo(currTown, SPECIAL_BUILDING_ID,
-                                               true, true));
+                               GetBuildingInfo(currTown, code, true, true));
                         NormalDialog(cTemp, 1, -1, -1,
                                      currTown->townType + 0x16,
-                                     SPECIAL_BUILDING_ID, -1, 0, -1, 0, -1, 0);
+                                     code, -1, 0, -1, 0, -1, 0);
                         break;
                     }
                 }
@@ -5305,13 +5327,11 @@ building_popup:
             case TTownScreenWindow::TOWN_1_ID:
             case TTownScreenWindow::TOWN_2_ID:
                 if (rclick) {
-                    int townId = gpCurPlayer->towns[
-                        townWindow
-                            ->topTown
-                        + msg.codeY - TTownScreenWindow::TOWN_0_ID];
-                    town* t = gpGame->GetTown(townId);
                     TQuickTownWindow infowin(
-                        t, TQuickTownWindow::ViewAll);
+                        gpGame->GetTown(gpCurPlayer->towns[
+                            townWindow->topTown
+                            + msg.codeY - TTownScreenWindow::TOWN_0_ID]),
+                        TQuickTownWindow::ViewAll);
                     infowin.x = 0x208;
                     infowin.y = 0x172;
                     infowin.QuickWindowWait();
@@ -5322,8 +5342,8 @@ building_popup:
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID;
                     if (g_activeTownSlot != index) {
                         g_activeTownSlot = index;
-                        int townId = thisPlayer->towns[index];
-                        currTown = gpGame->GetTown(townId);
+                        currTown = gpGame->GetTown(
+                            thisPlayer->towns[g_activeTownSlot]);
                         ChangeTown(true);
                     }
                 }
@@ -5351,17 +5371,6 @@ building_popup:
                 if (rclick)
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_TEXT_ID);
-                break;
-            case TTownScreenWindow::TOWN_UP_ARROW_ID:
-            case TTownScreenWindow::TOWN_DOWN_ARROW_ID:
-                strcpy(cTemp,
-                       gAdventureWindowHelp[code - 0x89].RightClick);
-                if (rclick)
-                    NormalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
-                                 -1, 0);
-                else
-                    NormalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
-                                 -1, 0);
                 break;
             case TResourceDisplay::WOOD_ICON_ID:
             case TResourceDisplay::MERCURY_ICON_ID:
@@ -5403,9 +5412,19 @@ building_popup:
                     NormalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 break;
+            case TTownScreenWindow::TOWN_UP_ARROW_ID:
+            case TTownScreenWindow::TOWN_DOWN_ARROW_ID:
+                strcpy(cTemp,
+                       gAdventureWindowHelp[code - 0x89].RightClick);
+                if (rclick)
+                    NormalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
+                                 -1, 0);
+                else
+                    NormalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
+                                 -1, 0);
+                break;
             case TTownScreenWindow::HALL_ICON_ID:
                 if (rclick) {
-                    int building;
                     if (currTown->HasBuilding(HALL_VILLAGE_ID, false))
                         building = HALL_VILLAGE_ID;
                     else if (currTown->HasBuilding(HALL_TOWN_ID, false))
@@ -5471,10 +5490,9 @@ building_popup:
                             == TTownScreenWindow::
                                    VISITING_PORTRAIT_SELECTOR_ID
                         && currTown->occupyingHero != -1) {
-                        hero* h =
-                            gpGame->GetHero(currTown->occupyingHero);
                         TQuickHeroWindow infowin(
-                            h, TQuickHeroWindow::ViewAll);
+                            gpGame->GetHero(currTown->occupyingHero),
+                            TQuickHeroWindow::ViewAll);
                         infowin.x = 0x140;
                         infowin.y = 0x172;
                         infowin.QuickWindowWait();
@@ -5482,10 +5500,9 @@ building_popup:
                                    == TTownScreenWindow::
                                           GARRISON_PORTRAIT_SELECTOR_ID
                                && currTown->garrisonHero != -1) {
-                        hero* h =
-                            gpGame->GetHero(currTown->garrisonHero);
                         TQuickHeroWindow infowin(
-                            h, TQuickHeroWindow::ViewAll);
+                            gpGame->GetHero(currTown->garrisonHero),
+                            TQuickHeroWindow::ViewAll);
                         infowin.x = 0x140;
                         infowin.y = 0x172;
                         infowin.QuickWindowWait();
@@ -5510,10 +5527,9 @@ building_popup:
                             currIndex =
                                 msg.codeY
                                 - TTownScreenWindow::HERO_ARMY_0_SELECTOR_ID;
-                        } else if (!found) {
-                            break;
+                            found = 1;
                         }
-                        if (currStrip->m_group
+                        if (found && currStrip->m_group
                             && currStrip->m_group->armies[currIndex]
                                    != eCreatureNone) {
                             gpGame->ViewArmy(*currStrip->m_group,
@@ -5523,20 +5539,21 @@ building_popup:
                         }
                     }
                 } else {
-                    DoCommand(command, false);
+                    DoCommand(command, false, NULL);
                     SetCommandAndText(msg);
-                    // Retail 0x5d4c1x emits the return-1 epilogue directly
-                    // after this call (exitFlag is still 0 on this path).
-                    return 1;
                 }
                 break;
             }
             break;
-        }
         case widget::WIDGET_DESELECT:
             // DC line 6454 and Mac 0x1d1840 put the divide arm before the
             // town arrows, and Mac 0x1d1854 the up arrow before the down.
             switch (msg.codeY) {
+            case DIALOG_RETURN_CLOSE:
+                if (rclick)
+                    break;
+                exitFlag++;
+                break;
             case TTownScreenWindow::DIVIDE_ID: {
                 // DC line 6454 and Mac 0x1d1820 set the split mode before
                 // redrawing both strips (retail 0x5d481a).
@@ -5547,74 +5564,60 @@ building_popup:
                 heroStrip->Draw(creatureType);
                 break;
             }
-            case TTownScreenWindow::TOWN_UP_ARROW_ID: {
-                TTownScreenWindow* win =
-                    townWindow;
-                win->DoTownKnob(true);
+            case TTownScreenWindow::TOWN_UP_ARROW_ID:
+                townWindow->DoTownKnob(true);
                 RedrawTownScreen();
                 break;
-            }
-            case TTownScreenWindow::TOWN_DOWN_ARROW_ID: {
-                TTownScreenWindow* win =
-                    townWindow;
-                win->DoTownKnob(false);
+            case TTownScreenWindow::TOWN_DOWN_ARROW_ID:
+                townWindow->DoTownKnob(false);
                 RedrawTownScreen();
-                break;
-            }
-            case DIALOG_RETURN_CLOSE:
-                if (!rclick)
-                    exitFlag = 1;
                 break;
             }
             break;
         case widget::WIDGET_END_DIALOG:
-            exitFlag = 1;
+            exitFlag++;
             break;
         }
         break;
-    case MESSAGE_MOUSE_MOVE: {
+    case MESSAGE_MOUSE_MOVE:
         gpWindowManager->ConvertToHover(msg);
-        int hover = msg.codeY;
-        if (hover >= 0 && hover <= DWELLING_6_UPG_ID)
-            hover = townWindow
-                        ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
-        if (hover != lastHover || msg.qualifier != lastQualifier) {
-            lastHover = hover;
-            lastQualifier = msg.qualifier;
-            SetCommandAndText(msg);
-        }
-        break;
-    }
+        if (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
+            code = townWindow
+                       ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
+        else
+            code = msg.codeY;
+        if (code == lastHover && msg.qualifier == lastQualifier)
+            return 1;
+        lastHover = code;
+        lastQualifier = msg.qualifier;
+        SetCommandAndText(msg);
+        return 1;
     case MESSAGE_KEY_UP:
         // Mac 0x1d1950..0x1d1a68 emits keypad 8, keypad 2, then space.
         switch (msg.codeX) {
         case KEYCODE_KP_8:
             if (g_activeTownSlot > 0) {
-                TTownScreenWindow* win =
-                    townWindow;
-                win->DoTownKnob(true);
+                townWindow->DoTownKnob(true);
                 g_activeTownSlot--;
-                int townId = thisPlayer->towns[g_activeTownSlot];
-                currTown = gpGame->GetTown(townId);
+                currTown = gpGame->GetTown(
+                    thisPlayer->towns[g_activeTownSlot]);
                 ChangeTown(true);
             }
             break;
         case KEYCODE_KP_2:
             if (g_activeTownSlot
                 < gpGame->GetLocalPlayer()->numTowns - 1) {
-                TTownScreenWindow* win =
-                    townWindow;
-                win->DoTownKnob(false);
+                townWindow->DoTownKnob(false);
                 g_activeTownSlot++;
-                int townId = thisPlayer->towns[g_activeTownSlot];
-                currTown = gpGame->GetTown(townId);
+                currTown = gpGame->GetTown(
+                    thisPlayer->towns[g_activeTownSlot]);
                 ChangeTown(true);
             }
             break;
         case KEYCODE_SPACE:
             if (currTown->occupyingHero != -1
                 && currTown->garrisonHero != -1)
-                DoCommand(9, false);
+                DoCommand(9, false, NULL);
             break;
         }
         break;

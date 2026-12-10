@@ -872,16 +872,11 @@ public:
     // the three-parameter function (dc 0x176634) and emits no body for it.
     // Both records read the flag as unsigned char, CodeView's 0x20 for a
     // lowered bool: the three-parameter decorated name spells it _N.
-    // Main's two keyboard sites give no garrison window; the forwarding body
-    // is inferred from them. Every function of the twelve units that include
-    // this header keeps its bytes with it.
-    // The DC declaration survives, but no body source location does.
-    // Header ownership is provisional; no source order is claimed.
+    // The DC declaration survives, but no body source location does: the
+    // /Od build's Main passes its two keyboard commands to the
+    // three-parameter function with no garrison window.
     // @dc-declaration-only: 0x1baf
-    void DoCommand(int inCommand, bool isGarrison)
-    {
-        DoCommand(inCommand, isGarrison, NULL);
-    }
+    void DoCommand(int inCommand, bool isGarrison);
     void DoCommand(int inCommand, bool isGarrison,
                    type_garrison_base_window* garrisonWindow);
 
