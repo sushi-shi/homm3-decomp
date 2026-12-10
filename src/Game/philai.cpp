@@ -2887,7 +2887,7 @@ bool AI_choose_resource_or_experience(const hero* current_hero,
 // Keep the address claim in retail order; the definition follows DC source order.
 VA(0x00528040, 0x1648)
 MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
-long AI_value_of_event(const hero* current_hero, type_point point,
+int AI_value_of_event(const hero* current_hero, type_point point,
                    long& move_cost);
 
 VA(0x00529750, 0x78)
@@ -3878,6 +3878,14 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // tomb and survivor arms (a separate survivor arm after the shipwreck,
 // `knows || full` in the tomb) measure 98.44 without the hut and 98.27
 // with it; Complete's shared appraisal stays.
+// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-10: the `int` return type
+// is fitted. Dreamcast's CodeView types this overload `long` (RoE era); the
+// SoD /Od build and retail cannot tell int from long, and the decorated name
+// is ours. With `int`, the ~25 int-valued arms need no int->long conversion
+// tuple, which puts the root cost at 1858, inside the 1850..1870 window the
+// inline oracle gives for retail's call set (Holista). Keeping `long` needs
+// the same ~25 tuples found elsewhere (casts to long, long-returning
+// getValue/MoraleIncreaseValue/LuckIncreaseValue), measured to the edge only.
 // 2026-12-10 (Holista): SoD 3.1 has its own `case SHIPWRECK_SURVIVOR:` in
 // alphabetical order, and retail's survivor jump slot (47) lands inside the
 // tomb arm right after its PlayerKnowsCell test: VC6 tail-merges the two,
@@ -3895,7 +3903,7 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // before SHIPYARD (97.50) or after it (97.38) does not supply the request.
 DC_ADDRESS(0x113e24, 0x986)
 DC_LOC(3834, 286)
-long AI_value_of_event(const hero* current_hero, type_point point,
+int AI_value_of_event(const hero* current_hero, type_point point,
                        long& move_cost)
 {
     NewmapCell* cell;

@@ -45,8 +45,8 @@ long AI_get_spell_value(const hero* our_hero, SpellID spell);
 // move-cost parameter in the decorated name (`AAJ`) as well as the local and
 // statement records. Complete retains the same register/stack ABI at
 // 0x528040.
-long AI_value_of_event(const hero* current_hero, type_point point,
-                       long& move_cost);
+int AI_value_of_event(const hero* current_hero, type_point point,
+                      long& move_cost);
 long AI_value_of_event(const hero* current_hero, type_point point);
 void AI_join_decision(hero* current_hero, TCreatureType creature,
                       short amount);
