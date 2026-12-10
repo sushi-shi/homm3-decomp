@@ -2031,8 +2031,7 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
     m_name = readLengthPrefixedString(infile);
 
     // Native 0x9611c/0x96154 decode the size and zero-filled bit word.
-    int size = readLittleEndianValue<int>(infile);
-    m_mapDataSize = size;
+    m_mapDataSize = readLittleEndianValue<int>(infile);
 
     int prerequisiteBits = 0;
     infile->read(&prerequisiteBits, (numScenarios + 7) / 8);
@@ -2041,8 +2040,8 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
         m_prerequisites.push_back((prerequisiteBits & (1 << prereq)) != 0);
     }
 
-    m_regionColor = readValue<unsigned char>(infile);
-    m_difficulty = readValue<unsigned char>(infile);
+    m_regionColor = readValue<char>(infile);
+    m_difficulty = readValue<char>(infile);
 
     m_regionDesc = readLengthPrefixedString(infile);
 
