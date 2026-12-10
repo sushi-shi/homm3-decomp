@@ -150,8 +150,9 @@ bool type_record_move_hero::load(TAbstractFile* infile, int version)
         return false;
     if (infile->read(&m_source, sizeof(m_source)) != sizeof(m_source))
         return false;
-    bool ok = infile->read(&m_destination, sizeof(m_destination)) == sizeof(m_destination);
-    return ok;
+    if (infile->read(&m_destination, sizeof(m_destination)) != sizeof(m_destination))
+        return false;
+    return true;
 }
 
 VA(0x0049a750, 0x63)
@@ -165,8 +166,9 @@ bool type_record_move_hero::save(TAbstractFile* outfile)
     outfile->write(&heroId, sizeof(heroId));
     outfile->write(&m_direction, 1);
     outfile->write(&m_source, sizeof(m_source));
-    bool ok = outfile->write(&m_destination, sizeof(m_destination)) == sizeof(m_destination);
-    return ok;
+    if (outfile->write(&m_destination, sizeof(m_destination)) != sizeof(m_destination))
+        return false;
+    return true;
 }
 
 VA(0x0049a7c0, 0x144)
@@ -308,8 +310,9 @@ bool type_record_claim_mine::load(TAbstractFile* infile, int version)
         return false;
     if (infile->read(&m_oldOwner, 1) != 1)
         return false;
-    bool ok = infile->read(&m_newOwner, 1) == 1;
-    return ok;
+    if (infile->read(&m_newOwner, 1) != 1)
+        return false;
+    return true;
 }
 
 VA(0x0049aaf0, 0x4A)
@@ -321,8 +324,9 @@ bool type_record_claim_mine::save(TAbstractFile* outfile)
     type_event_record::save(outfile);
     outfile->write(&m_id, sizeof(m_id));
     outfile->write(&m_oldOwner, 1);
-    bool ok = outfile->write(&m_newOwner, 1) == 1;
-    return ok;
+    if (outfile->write(&m_newOwner, 1) != 1)
+        return false;
+    return true;
 }
 
 VA(0x0049ab40, 0x74)
@@ -583,9 +587,10 @@ bool type_record_show_boat::load(TAbstractFile* infile, int version)
         return false;
     if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
         return false;
-    bool ok = infile->read(&m_previousLocation, sizeof(m_previousLocation))
-                       == sizeof(m_previousLocation);
-    return ok;
+    if (infile->read(&m_previousLocation, sizeof(m_previousLocation))
+            != sizeof(m_previousLocation))
+        return false;
+    return true;
 }
 
 VA(0x0049afa0, 0x9F)
@@ -596,9 +601,10 @@ bool type_record_show_boat::save(TAbstractFile* outfile)
 {
     type_record_hide_boat::save(outfile);
     outfile->write(&m_location, sizeof(m_location));
-    bool ok = outfile->write(&m_previousLocation, sizeof(m_previousLocation))
-                       == sizeof(m_previousLocation);
-    return ok;
+    if (outfile->write(&m_previousLocation, sizeof(m_previousLocation))
+            != sizeof(m_previousLocation))
+        return false;
+    return true;
 }
 
 VA(0x0049b040, 0xB5)
@@ -686,8 +692,9 @@ bool type_record_erase::load(TAbstractFile* infile, int version)
         return false;
     if (infile->read(&m_extraInfo, sizeof(m_extraInfo)) != sizeof(m_extraInfo))
         return false;
-    bool ok = infile->read(&m_objectIndex, sizeof(m_objectIndex)) == sizeof(m_objectIndex);
-    return ok;
+    if (infile->read(&m_objectIndex, sizeof(m_objectIndex)) != sizeof(m_objectIndex))
+        return false;
+    return true;
 }
 
 VA(0x0049b220, 0x57)
@@ -700,8 +707,9 @@ bool type_record_erase::save(TAbstractFile* outfile)
     outfile->write(&m_location, sizeof(m_location));
     outfile->write(&m_objectId, sizeof(m_objectId));
     outfile->write(&m_extraInfo, sizeof(m_extraInfo));
-    bool ok = outfile->write(&m_objectIndex, sizeof(m_objectIndex)) == sizeof(m_objectIndex);
-    return ok;
+    if (outfile->write(&m_objectIndex, sizeof(m_objectIndex)) != sizeof(m_objectIndex))
+        return false;
+    return true;
 }
 
 VA(0x0049b280, 0xEA)
@@ -805,8 +813,9 @@ bool type_record_hide_hero::save(TAbstractFile* outfile)
     unsigned char packed = m_prevOwner;
     if (m_townGarrison)
         packed |= 0x40;
-    bool ok = outfile->write(&packed, 1) == 1;
-    return ok;
+    if (outfile->write(&packed, 1) != 1)
+        return false;
+    return true;
 }
 
 VA(0x0049b570, 0x102)
@@ -901,8 +910,9 @@ bool type_record_show_hero::load(TAbstractFile* infile, int version)
         return false;
     if (infile->read(&m_onBoat, 1) != 1)
         return false;
-    bool ok = infile->read(&m_previousBoat, 1) == 1;
-    return ok;
+    if (infile->read(&m_previousBoat, 1) != 1)
+        return false;
+    return true;
 }
 
 VA(0x0049b760, 0x95)
@@ -915,8 +925,9 @@ bool type_record_show_hero::save(TAbstractFile* outfile)
     outfile->write(&m_location, sizeof(m_location));
     outfile->write(&m_previousLocation, sizeof(m_previousLocation));
     outfile->write(&m_onBoat, 1);
-    bool ok = outfile->write(&m_previousBoat, 1) == 1;
-    return ok;
+    if (outfile->write(&m_previousBoat, 1) != 1)
+        return false;
+    return true;
 }
 
 VA(0x0049b800, 0x15E)
@@ -1008,8 +1019,9 @@ bool type_record_player_death::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
         return false;
-    bool ok = infile->read(&m_extra, 1) == 1;
-    return ok;
+    if (infile->read(&m_extra, 1) != 1)
+        return false;
+    return true;
 }
 
 VA(0x0049ba80, 0x30)
@@ -1019,8 +1031,9 @@ DC_LOC(878, 4)
 bool type_record_player_death::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
-    bool ok = outfile->write(&m_extra, 1) == 1;
-    return ok;
+    if (outfile->write(&m_extra, 1) != 1)
+        return false;
+    return true;
 }
 
 VA(0x0049bab0, 0x11A)
