@@ -73,7 +73,7 @@ At the ledger's first checkpoint (commit "odbuild score", on lane FC's
 | unpaired | 1,206 |
 | reviewed SoD 3.1 changes | 8 |
 
-After this lane's fixes: 9,056 exact, 2,259 exact at both, 1,930 leads.
+After this lane's fixes: 9,060 exact, 2,263 exact at both, 1,926 leads.
 
 The unpaired 1,207 are 313 dynamic initializers (`_$E`), 213 compiler-made
 deleting destructors, 172 `std` template instances, 234 functions with a
@@ -196,6 +196,10 @@ build --fast`, all three images for the shared `resourcemanager`):
   `setge al`.
 - **One local reused** (`resourcemanager`, the six `Get*` resource
   getters): the cache hit and the loaded resource share one `result`.
+- **No result local** (`event_record`, 13 `load`/`save` members): `if
+  (file->read(...) != size) return false; return true;`; 4 become exact,
+  9 rise (the /Od `type_record_erase::save`, for one, writes the type
+  byte itself where ours calls `type_event_record::save`).
 
 ## Open leads
 
@@ -212,6 +216,5 @@ build --fast`, all three images for the shared `resourcemanager`):
   named local. No spelling tried reproduces it (a chain of temporaries
   moves the construction order); the rule for that slot is not known.
 - The 676 leads whose frame is larger in ours are the next class: a local
-  the original did not have. `event_record`'s `load`/`save` members keep
-  the `bool ok` shape above; `text`'s `Initialize*` tables use a second
-  counter `j` where the /Od build has one `i`.
+  the original did not have; `text`'s `Initialize*` tables, for one, use
+  a second counter `j` where the /Od build has one `i`.
