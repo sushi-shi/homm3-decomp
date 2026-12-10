@@ -84,8 +84,9 @@ bool CDPlay::Init()
     }
     m_hRes = CoCreateInstance(CLSID_DirectPlay, NULL, CLSCTX_INPROC_SERVER,
         IID_IDirectPlay4A, reinterpret_cast<void**>(&m_lpDP));
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00496d70, 0x33)
@@ -96,8 +97,9 @@ bool CDPlay::InitConnection(CDPlayConnection* pConnection)
     if (!m_lpDP)
         return false;
     m_hRes = m_lpDP->InitializeConnection(pConnection->pConnection, 0);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00496db0, 0xB0)
@@ -175,8 +177,9 @@ DC_LOC(239, 7)
 bool CDPlay::UpdateSessionDesc(DPSESSIONDESC2* lpSessionDesc)
 {
     m_hRes = m_lpDP->SetSessionDesc(lpSessionDesc, 0);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00496fc0, 0x72)
@@ -207,8 +210,9 @@ bool CDPlay::DestroyPlayer(unsigned long playerId)
     if (!m_lpDP)
         return false;
     m_hRes = m_lpDP->DestroyPlayer(playerId);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00497070, 0x66)
@@ -266,8 +270,9 @@ DC_LOC(346, 7)
 bool CDPlay::DeleteGroupFromGroup(unsigned long dpidParent, unsigned long dpidGroup)
 {
     m_hRes = m_lpDP->DeleteGroupFromGroup(dpidParent, dpidGroup);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x004971b0, 0x94)
@@ -281,8 +286,9 @@ bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
     pConnectionArray->Destroy(1);
     m_hRes = m_lpDP->EnumConnections(NULL, EnumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAY);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00497250, 0x34)
@@ -315,8 +321,9 @@ bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInsta
     m_pGroupArray = pGroupArray;
     pGroupArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroups(lpGuidInstance, EnumGroupsCallback, this, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00497340, 0x71)
@@ -327,8 +334,9 @@ bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidIn
     m_pPlayerArray = pPlayerArray;
     pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumPlayers(lpGuidInstance, EnumPlayersCallback, this, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x004973c0, 0x75)
@@ -339,8 +347,9 @@ bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned l
     m_pPlayerArray = pPlayerArray;
     pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, EnumPlayersCallback, this, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00497440, 0xB5)
@@ -357,8 +366,9 @@ bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned lon
     dpDesc.dwSize = sizeof(dpDesc);
     dpDesc.guidApplication = m_guid;
     m_hRes = m_lpDP->EnumSessions(&dpDesc, timeOut, EnumSession, this, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00497500, 0x53)
@@ -373,8 +383,9 @@ bool CDPlay::SendChat(char* sMsg, unsigned long idFrom, unsigned long idTo)
     dpChat.dwFlags = 0;
     dpChat.lpszMessageA = sMsg;
     m_hRes = m_lpDP->SendChatMessage(idFrom, idTo, 0, &dpChat);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00497560, 0x48)
@@ -388,8 +399,9 @@ bool CDPlay::Send(void* lpData, unsigned long dwSize, unsigned long idFrom, unsi
     if (!guaranteed)
         flags = 0;
     m_hRes = m_lpDP->Send(idFrom, idTo, flags, lpData, dwSize);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x004975b0, 0xF3)
@@ -743,8 +755,9 @@ DC_LOC(896, 7)
 bool CDPlay::AddPlayerToGroup(unsigned long groupId, unsigned long playerId)
 {
     m_hRes = m_lpDP->AddPlayerToGroup(groupId, playerId);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498220, 0x24)
@@ -753,8 +766,9 @@ DC_LOC(908, 7)
 bool CDPlay::DeletePlayerFromGroup(unsigned long groupId, unsigned long playerId)
 {
     m_hRes = m_lpDP->DeletePlayerFromGroup(groupId, playerId);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498250, 0x4D)
@@ -771,8 +785,9 @@ bool CDPlay::SetPlayerName(unsigned long playerId, char* sShort, char* sLong, un
     dpn.lpszShortNameA = sShort;
     dpn.lpszLongNameA = longValue;
     m_hRes = m_lpDP->SetPlayerName(playerId, &dpn, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x004982a0, 0x115)
@@ -811,8 +826,9 @@ DC_LOC(977, 5)
 bool CDPlay::SetGroupData(unsigned long groupId, void* pData, unsigned long dwDataSize, unsigned long dwFlags)
 {
     m_hRes = m_lpDP->SetGroupData(groupId, pData, dwDataSize, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x004983f0, 0xB1)
@@ -857,8 +873,9 @@ bool CDPlay::SetGroupName(unsigned long groupId, char* sShort, char* sLong, unsi
     dpn.lpszShortNameA = sShort;
     dpn.lpszLongNameA = longValue;
     m_hRes = m_lpDP->SetGroupName(groupId, &dpn, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498500, 0x115)
@@ -897,8 +914,9 @@ DC_LOC(1081, 5)
 bool CDPlay::SetPlayerData(unsigned long playerId, void* pData, unsigned long dwDataSize, unsigned long dwFlags)
 {
     m_hRes = m_lpDP->SetPlayerData(playerId, pData, dwDataSize, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498650, 0xB1)
@@ -962,8 +980,9 @@ bool CDPlay::GetCaps(DPCAPS* dpCaps, bool guaranteed)
     if (guaranteed)
         flags = DPGETCAPS_GUARANTEED;
     m_hRes = m_lpDP->GetCaps(dpCaps, flags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x004987f0, 0x31)
@@ -972,8 +991,9 @@ DC_LOC(1176, 9)  // DC stub
 bool CDPlay::GetSendQueueSize(unsigned long from, unsigned long to, unsigned long& numMsgs, unsigned long& numBytes)
 {
     m_hRes = m_lpDP->GetMessageQueue(from, to, DPMESSAGEQUEUE_SEND, &numMsgs, &numBytes);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498830, 0x31)
@@ -983,8 +1003,9 @@ bool CDPlay::GetReceiveQueueSize(unsigned long from, unsigned long to, unsigned 
 {
     m_hRes = m_lpDP->GetMessageQueue(from, to, DPMESSAGEQUEUE_RECEIVE, &numMsgs,
                                      &numBytes);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498870, 0x82)
@@ -1032,8 +1053,9 @@ bool CDPlayLobby::RegisterApp(char* szAppName, char* fileName, char* commandLine
     desc.lpszCommandLineA = commandLine;
     desc.lpszAppLauncherNameA = executableName;
     m_hRes = m_lpLobby->RegisterApplication(0, &desc);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498a60, 0x72)
@@ -1049,8 +1071,9 @@ bool CDPlayLobby::Init()
     }
     m_hRes = CoCreateInstance(CLSID_DirectPlayLobby, NULL, CLSCTX_INPROC_SERVER,
         IID_IDirectPlayLobby3A, reinterpret_cast<void**>(&m_lpLobby));
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498ae0, 0x8C)
@@ -1115,8 +1138,9 @@ bool CDPlayLobby::SetConnectionSettings(unsigned long dwAppId, DPLCONNECTION* pC
     if (!m_lpLobby)
         return false;
     m_hRes = m_lpLobby->SetConnectionSettings(0, dwAppId, pConnection);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498c20, 0x29)
@@ -1125,8 +1149,9 @@ DC_LOC(1399, 8)
 bool CDPlayLobby::SetGroupConnectionSettings(unsigned long dpidGroup, DPLCONNECTION* pConnection)
 {
     m_hRes = m_lpDP->SetGroupConnectionSettings(0, dpidGroup, pConnection);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00498c50, 0x80)
@@ -1163,8 +1188,9 @@ bool CDPlayLobby::Connect()
         m_lpDP = NULL;
     }
     m_hRes = m_lpLobby->ConnectEx(0, IID_IDirectPlay4A, reinterpret_cast<void**>(&m_lpDP), NULL);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 // The ordinary lobby-message APIs use the same interface and HRESULT state
@@ -1394,8 +1420,9 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
     pConnectionArray->Destroy(1);
     m_hRes = m_lpDP->EnumConnections(&m_guid, EnumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAYLOBBY);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x004999a0, 0x75)
@@ -1406,8 +1433,9 @@ bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsign
     m_pGroupArray = pGroupArray;
     pGroupArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupsInGroup(dpidParent, NULL, EnumGroupsCallback, this, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00499a20, 0x72)
@@ -1418,8 +1446,9 @@ bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsig
     m_pPlayerArray = pPlayerArray;
     pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, NULL, EnumPlayersCallback, this, dwFlags);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00499aa0, 0x78)
@@ -1431,8 +1460,9 @@ bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray,
     pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, EnumPlayersCallback, this,
                                       dwFlags | DPENUMPLAYERS_SESSION);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00499b20, 0x89)
@@ -1443,8 +1473,9 @@ bool CDPlayLobby::EnumAddress(void* pConn, unsigned long size, CAutoArray<CDPlay
     m_pAddressArray = pArray;
     pArray->Destroy(1);
     m_hRes = m_lpLobby->EnumAddress(EnumAddressCallback, pConn, size, this);
-    bool ok = m_hRes >= 0;
-    return ok;
+    if (m_hRes < 0)
+        return false;
+    return true;
 }
 
 VA(0x00499bb0, 0xAA)
