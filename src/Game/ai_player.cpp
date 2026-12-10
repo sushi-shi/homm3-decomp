@@ -4483,17 +4483,21 @@ DC_LOC(4320, 131)
 static long value_of_hiring(town* current_town, hero* candidate,
                           searchArray& search_array)
 {
+    // Declarations and statements in the /Od SoD 3.1 body's order
+    // (0x4633d0): the two saved arrays ahead of the purchaser; i, mapCell,
+    // cell and monster_cell declared ahead of destination; one value local
+    // for both loops; the best hero's value added to the total.
     short player_id = current_town->playerOwner;
     playerData* player = &gpGame->player[current_town->playerOwner];
     armyGroup hero_army = candidate->heroArmy;
     armyGroup town_army = current_town->get_army();
+    int resources[NUM_RESOURCES];
+    short population[TOWN_DWELLING_SLOTS];
     type_AI_creature_purchaser purchaser(player_id, current_town);
 
-    candidate->turnExperienceToRVRatio = 0;
     candidate->playerOwner = static_cast<char>(player_id);
-    int resources[NUM_RESOURCES];
+    candidate->turnExperienceToRVRatio = 0;
     memcpy(resources, player->resources, sizeof(resources));
-    short population[TOWN_DWELLING_SLOTS];
     memcpy(population, current_town->population, sizeof(population));
     player->resources[GOLD] -= gHeroGoldCost;
 
@@ -4512,27 +4516,33 @@ static long value_of_hiring(town* current_town, hero* candidate,
                           true, false, false);
 
     std::vector<pathCell*> monsters;
-    long totalValue = 0;
-    HeroDestination destination;
+    int i;
+    NewmapCell* mapCell;
+    pathCell* cell;
     pathCell* monster_cell;
-    unsigned int i;
+    HeroDestination destination;
+    long value;
+    long totalValue = 0;
     for (i = 0; i < destinations.size(); ++i) {
         destination = destinations[i];
-        pathCell* cell = search_array.get_cell(destination, false);
-        NewmapCell* mapCell = gpAdvManager->GetCell(destination);
+        cell = search_array.get_cell(destination, false);
+        value = destination.value;
+        mapCell = gpAdvManager->GetCell(destination);
         if (mapCell->type == HERO && mapCell->is_trigger
             && gpGame->GetHero(mapCell->extraInfo)->playerOwner == player_id) {
-            cell->barrier_value = destination.value;
-        } else if (cell->barrier_value < 0
-                   && cell->monster.x < NO_MONSTER_COORDINATE) {
+            cell->barrier_value = value;
+            continue;
+        }
+        if (cell->barrier_value < 0
+            && cell->monster.x < NO_MONSTER_COORDINATE) {
             monster_cell = search_array.get_cell(cell->monster, false);
             if (monster_cell->visited) {
                 monsters.push_back(monster_cell);
                 monster_cell->visited = 0;
             }
-            monster_cell->barrier_value += destination.value;
+            monster_cell->barrier_value += value;
         } else {
-            totalValue += destination.value;
+            totalValue += value;
         }
     }
     for (i = 0; i < monsters.size(); ++i) {
@@ -4542,32 +4552,34 @@ static long value_of_hiring(town* current_town, hero* candidate,
     }
 
     long heroes_touched = 1;
+    hero* other = NULL;
     long best_hero_value = 0;
-    for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
-        hero* other = gpGame->GetHero(player->heroes[heroIndex]);
-        if (other->mapZ == candidate->mapZ) {
-            pathCell* cell = search_array.get_cell(
-                type_point(other->mapX, other->mapY, other->mapZ), false);
+    for (i = 0; i < player->numHeroes; ++i) {
+        other = gpGame->GetHero(player->heroes[i]);
+        if (other->mapZ != candidate->mapZ)
+            continue;
+        cell = search_array.get_cell(
+            type_point(other->mapX, other->mapY, other->mapZ), false);
 
-            if (cell->visited) {
-                ++heroes_touched;
-                long value = cell->barrier_value;
-                if (cell->monster.x < NO_MONSTER_COORDINATE) {
-                    monster_cell = search_array.get_cell(cell->monster, false);
-                    if (monster_cell->barrier_value < 0)
-                        value += monster_cell->barrier_value;
-                }
-                if (value > best_hero_value)
-                    best_hero_value = value;
+        if (cell->visited) {
+            ++heroes_touched;
+            value = cell->barrier_value;
+            if (cell->monster.x < NO_MONSTER_COORDINATE) {
+                monster_cell = search_array.get_cell(cell->monster, false);
+                if (monster_cell->barrier_value < 0)
+                    value += monster_cell->barrier_value;
             }
+            if (value > best_hero_value)
+                best_hero_value = value;
         }
     }
+    totalValue += best_hero_value;
 
     candidate->playerOwner = -1;
     candidate->heroArmy = hero_army;
     memcpy(player->resources, resources, sizeof(resources));
     memcpy(current_town->population, population, sizeof(population));
-    return (best_hero_value + totalValue) / heroes_touched;
+    return totalValue / heroes_touched;
 }
 
 VA(0x00432220, 0x233)
