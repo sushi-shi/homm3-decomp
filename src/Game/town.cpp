@@ -1803,8 +1803,8 @@ MAC_ADDRESS(0x1b6c74, 0x40)
 DC_LOC(2212, 5)
 void town::get_build_cost(type_building_id building, int* resources) const
 {
-    memcpy(resources, get_build_cost_array(building),
-           NUM_RESOURCES * sizeof(int));
+    const int* costs = get_build_cost_array(building);
+    memcpy(resources, costs, NUM_RESOURCES * sizeof(int));
 }
 
 VA(0x005c1180, 0xA9)
@@ -1857,7 +1857,7 @@ MAC_ADDRESS(0x1b6de0, 0x40)
 DC_LOC(2283, 2)
 bool town::is_legal_building(type_building_id building) const
 {
-    return (bitNumber[building] & legal_buildings) != 0;
+    return (legal_buildings & bitNumber[building]) != 0;
 }
 
 DC_ADDRESS(0x168a10, 0x3e)

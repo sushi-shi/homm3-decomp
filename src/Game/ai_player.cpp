@@ -1022,8 +1022,8 @@ MAC_ADDRESS(0x02df5c, 0x13c)
 DC_LOC(1337, 23)
 long type_AI_player::get_total_value(long basic_value, int* cost)
 {
-    playerData* player = &gpGame->player[team];
     bool tradeNeeded = false;
+    playerData* player = &gpGame->player[team];
     for (int i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > player->resources[i]
             && player->ai.turnProductionResource[i] == 0)
@@ -1039,8 +1039,7 @@ long type_AI_player::get_total_value(long basic_value, int* cost)
             return -1;
     }
 
-    long totalCost = get_resource_value(cost);
-    return basic_value * 1000 / totalCost;
+    return basic_value * 1000 / get_resource_value(cost);
 }
 
 // Exact: the reserve clamp is a ternary on the reserved-funds load, and the
@@ -1537,61 +1536,67 @@ DC_LOC(1686, 113)
 bool type_AI_player::purchase_building(
     bool* prohibited_creatures)
 {
-    int extra_costs[MAX_BUILDING_TYPE][NUM_RESOURCES];
-    long full_value[MAX_BUILDING_TYPE];
-    long basic_value[MAX_BUILDING_TYPE];
+    // Declarations in the /Od SoD 3.1 body's order (0x45a130); the town id
+    // is held in a short of its own and an already built-on town skips the
+    // whole body through one if; the one short counter serves both loops.
+    short i;
+    short townId;
+    town* currentTown;
     long best_value = 0;
     town* bestTown = NULL;
+    int building;
     int bestBuilding = MAX_BUILDING_TYPE;
-    __int64 requirements;
-    __int64 build_mask;
-    int cost[NUM_RESOURCES];
     playerData* player = &gpGame->player[team];
+    __int64 build_mask;
+    int extra_costs[MAX_BUILDING_TYPE][NUM_RESOURCES];
+    long basic_value[MAX_BUILDING_TYPE];
+    long full_value[MAX_BUILDING_TYPE];
+    __int64 requirements;
+    long totalValue;
+    int cost[NUM_RESOURCES];
 
-    for (short townIndex = 0; townIndex < player->numTowns;
-         ++townIndex) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
+    for (i = 0; i < player->numTowns; ++i) {
+        townId = player->towns[i];
+        currentTown = gpGame->GetTown(townId);
         build_mask = currentTown->get_buildable_mask();
-        if (gpGame->TownAlreadyBuiltOn(currentTown->id))
-            continue;
-
-        memset(extra_costs, 0, sizeof(extra_costs));
-        int building;
-        for (building = 0; building < MAX_BUILDING_TYPE; ++building) {
-            if (!currentTown->is_legal_building(H3_ENUM_DECODE(type_building_id, building))
-                || currentTown->HasBuilding(building, true)
-                || building == HOLY_GRAIL_ID) {
-                basic_value[building] = -1;
-                continue;
+        if (!gpGame->TownAlreadyBuiltOn(currentTown->id)) {
+            memset(extra_costs, 0, sizeof(extra_costs));
+            for (building = 0; building < MAX_BUILDING_TYPE; ++building) {
+                if (!currentTown->is_legal_building(H3_ENUM_DECODE(type_building_id, building))
+                    || currentTown->HasBuilding(building, true)
+                    || building == HOLY_GRAIL_ID) {
+                    basic_value[building] = -1;
+                    continue;
+                }
+                basic_value[building] = value_of_building(
+                    currentTown, H3_ENUM_DECODE(type_building_id, building),
+                    prohibited_creatures, extra_costs[building]);
             }
-            basic_value[building] = value_of_building(
-                currentTown, H3_ENUM_DECODE(type_building_id, building),
-                prohibited_creatures, extra_costs[building]);
-        }
 
-        memset(full_value, 0, sizeof(full_value));
-        for (building = 0; building < MAX_BUILDING_TYPE; ++building) {
-            if (basic_value[building] <= 0)
-                continue;
-            requirements = get_requirements(
-                currentTown, H3_ENUM_DECODE(type_building_id, building));
-            if (requirements == 0)
-                continue;
-            get_full_cost(currentTown, extra_costs[building],
-                          requirements);
-            long totalValue = get_total_value(basic_value[building],
-                                               extra_costs[building]);
-            if (totalValue < 0)
-                continue;
-            mark_values(full_value, totalValue, requirements);
-        }
+            memset(full_value, 0, sizeof(full_value));
+            for (building = 0; building < MAX_BUILDING_TYPE; ++building) {
+                if (basic_value[building] <= 0)
+                    continue;
+                requirements = get_requirements(
+                    currentTown, H3_ENUM_DECODE(type_building_id, building));
+                if (requirements == 0)
+                    continue;
+                get_full_cost(currentTown, extra_costs[building],
+                              requirements);
+                totalValue = get_total_value(basic_value[building],
+                                             extra_costs[building]);
+                if (totalValue < 0)
+                    continue;
+                mark_values(full_value, totalValue, requirements);
+            }
 
-        for (building = 0; building < MAX_BUILDING_TYPE; ++building) {
-            if ((build_mask & bitNumber[building])
-                && full_value[building] > best_value) {
-                best_value = full_value[building];
-                bestTown = currentTown;
-                bestBuilding = building;
+            for (building = 0; building < MAX_BUILDING_TYPE; ++building) {
+                if ((build_mask & bitNumber[building])
+                    && full_value[building] > best_value) {
+                    best_value = full_value[building];
+                    bestTown = currentTown;
+                    bestBuilding = building;
+                }
             }
         }
     }
@@ -1610,8 +1615,8 @@ bool type_AI_player::purchase_building(
     } else {
         // MAX 97.8283 was measured with `i != 7` - an unnamed domain compare
         // that fails the cleanliness floor (docs/vc6/behavior-catalog.md D24).
-        for (short i = 0; i < NUM_RESOURCES; ++i) {
-            if (reserved_funds[i] + cost[i] > player->resources[i])
+        for (i = 0; i < NUM_RESOURCES; ++i) {
+            if (cost[i] + reserved_funds[i] > player->resources[i])
                 return false;
         }
     }
