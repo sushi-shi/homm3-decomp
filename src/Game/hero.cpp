@@ -1664,20 +1664,21 @@ void hero::UpdateArmies()
 }
 
 // Reads both arguments and passes gStatDesc plus the quick/normal dialog
-// type to NormalDialog, as DC does.
+// type to NormalDialog, as DC does; the /Od build reads the skill inside
+// the argument list (no local).
 VA(0x004d9990, 0x65)
 DC_ADDRESS(0x0cc708, 0x54)
 MAC_ADDRESS(0x0f58f8, 0xd0)  // stat-dialog semantics and two-argument ABI
 DC_LOC(1709, 5)
 void hero::ViewStat(int whichStat, int isQuickView)
 {
-    unsigned short statValue = GetPrimarySkill(whichStat);
     NormalDialog(gStatDesc[whichStat],
                  isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                              : hero::PRIMARY_STAT_DIALOG_TYPE,
                  -1, PRIMARY_STAT_DIALOG_Y,
                  whichStat + PRIMARY_STAT_RESOURCE_FIRST,
-                 statValue | PRIMARY_STAT_RESOURCE_QUANTITY,
+                 (unsigned short)GetPrimarySkill(whichStat)
+                     | PRIMARY_STAT_RESOURCE_QUANTITY,
                  -1, 0, -1, 0, -1, 0);
 }
 
@@ -3454,6 +3455,16 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // 2026-12-07: all calls now equal retail's (`vc6 states`: no budget
 // difference at root cost 2422); the nested frontiers above are history and
 // the SIB order is the one instruction difference left.
+// 2026-12-10: exact in the /Od build's shape (od 0x5726d0): its frame
+// declares exitFlag, slot, slotCreature (a dead read), rightMouse and nth
+// ahead of result; the shift keys are a two-case switch under each key
+// test, the widget dispatch sits under `if (msg.id == MESSAGE_WIDGET)`,
+// the deselect switch under `if (!rightMouse)`, each guarded arm positive
+// on holding_artifact, the experience arm keeps level and its threshold in
+// locals and the source-slot test recomputes codeY - ARMY_SLOT_0_ID.
+// /Od differs only in the specialty arm (a direct akHeroSpecificAbilities
+// read; Dreamcast expands the accessor) and the skill-range chain, whose
+// failed third test jumps straight past the popup there.
 VA(0x004dd2d0, 0x143E)
 DC_ADDRESS(0x0cf54c, 0xc38)
 MAC_ADDRESS(0x0f96b0, 0xf40)  // anchor-bracket + absent-callees
@@ -3461,12 +3472,15 @@ DC_LOC(3486, 473)
 int THeroScreenWindow::WindowHandler(message& msg)
 {
     int exitFlag = 0;
+    long slot;
+    TCreatureType slotCreature;
+    bool rightMouse;
+    int nth;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
     playerData* localPlayer = gpGame->GetLocalPlayer();
-    bool rightMouse;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         rightMouse = true;
     else
@@ -3481,161 +3495,158 @@ int THeroScreenWindow::WindowHandler(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.id == MESSAGE_KEY_UP
-        && (msg.codeX == KEYCODE_LEFT_SHIFT
-            || msg.codeX == KEYCODE_RIGHT_SHIFT)) {
-        gpWindowManager->lastHover = -1;
-        gpInputManager->ForceMouseMove();
-    }
-    if (msg.id == MESSAGE_KEY_DOWN
-        && (msg.codeX == KEYCODE_LEFT_SHIFT
-            || msg.codeX == KEYCODE_RIGHT_SHIFT)) {
-        gpWindowManager->lastHover = -1;
-        gpInputManager->ForceMouseMove();
-    }
-    if (msg.id != MESSAGE_WIDGET)
-        return MESSAGE_DISPATCH_CONSUME;
-
-    gpWindowManager->lastHover = -1;
-
-    switch (msg.codeX) {
-    case widget::WIDGET_DESELECT:
-        if (rightMouse)
-            break;
-        switch (msg.codeY) {
-        case DISMISS_ID:
-            NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                exitFlag = 1;
-            }
-            break;
-        case BACKPACK_SCROLL_LEFT_ID:
-            g_currentHero->rotate_backpack_left();
-            UpdateBackpack();
-            DrawWindow(true, 0xffff0001, 0xffff);
-            break;
-        case BACKPACK_SCROLL_RIGHT_ID:
-            g_currentHero->rotate_backpack_right();
-            UpdateBackpack();
-            DrawWindow(true, 0xffff0001, 0xffff);
-            break;
-        case SPLIT_ID:
-            divideStatus = 1;
-            g_currentHero->UpdateArmies();
-            DrawWindow(true, 0xffff0001, 0xffff);
-            break;
-        case FORMATION_LOOSE_ID:
-            g_currentHero->formation &= ~hero::GroupedFormation;
-            SetupHeroView();
-            DrawWindow(true, 0xffff0001, 0xffff);
-            break;
-        case FORMATION_TIGHT_ID:
-            g_currentHero->formation |= hero::GroupedFormation;
-            SetupHeroView();
-            DrawWindow(true, 0xffff0001, 0xffff);
-            break;
-        case TACTICS_ID:
-            g_currentHero->formation ^= hero::PlacementFormation;
-            SetupHeroView();
-            DrawWindow(true, 0xffff0001, 0xffff);
-            break;
-        case QUEST_LOG_ID:
-            DoQuestLog(g_currentHero->playerOwner);
-            break;
+    if (msg.id == MESSAGE_KEY_UP) {
+        switch (msg.codeX) {
+        case KEYCODE_LEFT_SHIFT:
+        case KEYCODE_RIGHT_SHIFT:
+            gpWindowManager->lastHover = -1;
+            gpInputManager->ForceMouseMove();
         }
-        break;
+    }
+    if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
+        case KEYCODE_LEFT_SHIFT:
+        case KEYCODE_RIGHT_SHIFT:
+            gpWindowManager->lastHover = -1;
+            gpInputManager->ForceMouseMove();
+        }
+    }
 
-    case widget::WIDGET_SELECT:
-    case widget::WIDGET_RIGHT_SELECT:
-        switch (msg.codeY) {
-        case PRIMARY_SKILL_0_ID:
-        case PRIMARY_SKILL_1_ID:
-        case PRIMARY_SKILL_2_ID:
-        case PRIMARY_SKILL_3_ID:
-            if (holding_artifact.type != eArtifactNone)
-                break;
-            g_currentHero->ViewStat(msg.codeY - PRIMARY_SKILL_0_ID,
-                                            rightMouse);
-            break;
+    if (msg.id == MESSAGE_WIDGET) {
+        gpWindowManager->lastHover = -1;
 
-        case PORTRAIT_ID:
-            if (holding_artifact.type != eArtifactNone)
-                break;
-            NormalDialog(g_currentHero->getBiography(),
-                         rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                     : hero::PRIMARY_STAT_DIALOG_TYPE,
-                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            break;
-
-        case MORALE_ID:
-            if (holding_artifact.type != eArtifactNone)
-                break;
-            gpGame->ShowMoraleInfo(g_currentHero,
-                                   rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                               : hero::PRIMARY_STAT_DIALOG_TYPE);
-            break;
-
-        case LUCK_ID:
-            if (holding_artifact.type != eArtifactNone)
-                break;
-            gpGame->ShowLuckInfo(g_currentHero,
-                                 rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                             : hero::PRIMARY_STAT_DIALOG_TYPE);
-            break;
-
-        case SPECIALTY_LABEL_ID:
-        case SPECIALTY_ICON_ID:
-        case SPECIALTY_TEXT_ID:
-            if (holding_artifact.type != eArtifactNone)
-                break;
-            strcpy(gText, g_currentHero->GetSpecificAbilityText());
-            NormalDialog(gText,
-                         rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                     : hero::PRIMARY_STAT_DIALOG_TYPE,
-                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            break;
-
-        case MANA_LABEL_ID:
-        case MANA_TEXT_ID:
-        case MANA_ICON_ID:
-            {
-                if (holding_artifact.type != eArtifactNone)
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            if (!rightMouse) {
+                switch (msg.codeY) {
+                case DISMISS_ID:
+                    NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
+                                 -1, 0, -1, 0, -1, 0);
+                    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
+                        exitFlag = 1;
                     break;
-                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
-                        g_currentHero->name, g_currentHero->mana,
-                        g_currentHero->GetMaxMana());
-                NormalDialog(gText,
-                             rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                         : hero::PRIMARY_STAT_DIALOG_TYPE,
-                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                case BACKPACK_SCROLL_LEFT_ID:
+                    g_currentHero->rotate_backpack_left();
+                    UpdateBackpack();
+                    DrawWindow(true, 0xffff0001, 0xffff);
+                    break;
+                case BACKPACK_SCROLL_RIGHT_ID:
+                    g_currentHero->rotate_backpack_right();
+                    UpdateBackpack();
+                    DrawWindow(true, 0xffff0001, 0xffff);
+                    break;
+                case SPLIT_ID:
+                    divideStatus = 1;
+                    g_currentHero->UpdateArmies();
+                    DrawWindow(true, 0xffff0001, 0xffff);
+                    break;
+                case FORMATION_LOOSE_ID:
+                    g_currentHero->formation &= ~hero::GroupedFormation;
+                    SetupHeroView();
+                    DrawWindow(true, 0xffff0001, 0xffff);
+                    break;
+                case FORMATION_TIGHT_ID:
+                    g_currentHero->formation |= hero::GroupedFormation;
+                    SetupHeroView();
+                    DrawWindow(true, 0xffff0001, 0xffff);
+                    break;
+                case TACTICS_ID:
+                    g_currentHero->formation ^= hero::PlacementFormation;
+                    SetupHeroView();
+                    DrawWindow(true, 0xffff0001, 0xffff);
+                    break;
+                case QUEST_LOG_ID:
+                    DoQuestLog(g_currentHero->playerOwner);
+                    break;
+                }
             }
             break;
 
-        case EXPERIENCE_LABEL_ID:
-        case EXPERIENCE_TEXT_ID:
-        case EXPERIENCE_ICON_ID:
-            if (holding_artifact.type != eArtifactNone)
+        case widget::WIDGET_SELECT:
+        case widget::WIDGET_RIGHT_SELECT:
+            switch (msg.codeY) {
+            case PRIMARY_SKILL_0_ID:
+            case PRIMARY_SKILL_1_ID:
+            case PRIMARY_SKILL_2_ID:
+            case PRIMARY_SKILL_3_ID:
+                if (holding_artifact.type == eArtifactNone)
+                    g_currentHero->ViewStat(msg.codeY - PRIMARY_SKILL_0_ID,
+                                            rightMouse);
                 break;
-            sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
-                    g_currentHero->Level,
-                    hero::GetExperience(g_currentHero->Level + 1),
-                    g_currentHero->experience);
-            NormalDialog(gText,
-                         rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                     : hero::PRIMARY_STAT_DIALOG_TYPE,
-                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            break;
 
-        case ARMY_SLOT_0_ID:
-        case ARMY_SLOT_1_ID:
-        case ARMY_SLOT_2_ID:
-        case ARMY_SLOT_3_ID:
-        case ARMY_SLOT_4_ID:
-        case ARMY_SLOT_5_ID:
-        case ARMY_SLOT_6_ID:
-            {
-                long slot = msg.codeY - ARMY_SLOT_0_ID;
+            case PORTRAIT_ID:
+                if (holding_artifact.type == eArtifactNone)
+                    NormalDialog(g_currentHero->getBiography(),
+                                 rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                                            : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                 -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+
+            case MORALE_ID:
+                if (holding_artifact.type == eArtifactNone)
+                    gpGame->ShowMoraleInfo(g_currentHero,
+                                           rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                                                      : hero::PRIMARY_STAT_DIALOG_TYPE);
+                break;
+
+            case LUCK_ID:
+                if (holding_artifact.type == eArtifactNone)
+                    gpGame->ShowLuckInfo(g_currentHero,
+                                         rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                                                    : hero::PRIMARY_STAT_DIALOG_TYPE);
+                break;
+
+            case SPECIALTY_LABEL_ID:
+            case SPECIALTY_ICON_ID:
+            case SPECIALTY_TEXT_ID:
+                if (holding_artifact.type == eArtifactNone) {
+                    // The /Od build reads akHeroSpecificAbilities here
+                    // directly; Dreamcast line 3718 expands this accessor.
+                    strcpy(gText, g_currentHero->GetSpecificAbilityText());
+                    NormalDialog(gText,
+                                 rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                                            : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                 -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                }
+                break;
+
+            case MANA_LABEL_ID:
+            case MANA_TEXT_ID:
+            case MANA_ICON_ID:
+                if (holding_artifact.type == eArtifactNone) {
+                    sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
+                            g_currentHero->name, g_currentHero->mana,
+                            g_currentHero->GetMaxMana());
+                    NormalDialog(gText,
+                                 rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                                            : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                 -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                }
+                break;
+
+            case EXPERIENCE_LABEL_ID:
+            case EXPERIENCE_TEXT_ID:
+            case EXPERIENCE_ICON_ID:
+                if (holding_artifact.type == eArtifactNone) {
+                    int level = g_currentHero->Level;
+                    int nextLevelExperience = hero::GetExperience(level + 1);
+                    sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
+                            level, nextLevelExperience, g_currentHero->experience);
+                    NormalDialog(gText,
+                                 rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                                            : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                 -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                }
+                break;
+
+            case ARMY_SLOT_0_ID:
+            case ARMY_SLOT_1_ID:
+            case ARMY_SLOT_2_ID:
+            case ARMY_SLOT_3_ID:
+            case ARMY_SLOT_4_ID:
+            case ARMY_SLOT_5_ID:
+            case ARMY_SLOT_6_ID:
+                slot = msg.codeY - ARMY_SLOT_0_ID;
                 if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
                     if (g_currentHero->heroArmy.armies[slot] != eCreatureNone) {
@@ -3645,7 +3656,9 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 } else if ((rightMouse
                             && g_currentHero->heroArmy.armies[slot]
                                    != eCreatureNone)
-                           || (!rightMouse && giHeroScreenSrcIndex == slot)) {
+                           || (!rightMouse
+                               && giHeroScreenSrcIndex
+                                      == msg.codeY - ARMY_SLOT_0_ID)) {
                     divideStatus = 0;
                     gpGame->ViewArmy(g_currentHero->heroArmy, slot, g_currentHero,
                                      NULL, 0x77, 0x14,
@@ -3662,6 +3675,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         g_currentHero->HeroScreenUpdate();
                     }
                 } else if (!rightMouse) {
+                    slotCreature = g_currentHero->heroArmy.armies[slot];
                     if ((divideStatus
                          || (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS))
                         && (g_currentHero->heroArmy.armies[slot] == eCreatureNone
@@ -3691,123 +3705,118 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     gpWindowManager->lastHover = -1;
                     UpdateHeroScreenStatusBar(&msg);
                 }
+                break;
+
+            case ARTIFACT_SLOT_0_ID:  case ARTIFACT_SLOT_1_ID:
+            case ARTIFACT_SLOT_2_ID:  case ARTIFACT_SLOT_3_ID:
+            case ARTIFACT_SLOT_4_ID:  case ARTIFACT_SLOT_5_ID:
+            case ARTIFACT_SLOT_6_ID:  case ARTIFACT_SLOT_7_ID:
+            case ARTIFACT_SLOT_8_ID:  case ARTIFACT_SLOT_9_ID:
+            case ARTIFACT_SLOT_10_ID: case ARTIFACT_SLOT_11_ID:
+            case ARTIFACT_SLOT_12_ID: case ARTIFACT_SLOT_13_ID:
+            case ARTIFACT_SLOT_14_ID: case ARTIFACT_SLOT_15_ID:
+            case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
+            case ARTIFACT_SLOT_18_ID:
+                handle_artifact_click(msg.codeY, rightMouse);
+                break;
+
+            case BACKPACK_SLOT_0_ID: case BACKPACK_SLOT_1_ID:
+            case BACKPACK_SLOT_2_ID: case BACKPACK_SLOT_3_ID:
+            case BACKPACK_SLOT_4_ID:
+                handle_backpack_click(msg.codeY, rightMouse);
+                break;
+
+            case HERO_LOCATOR_0_ID: case HERO_LOCATOR_1_ID:
+            case HERO_LOCATOR_2_ID: case HERO_LOCATOR_3_ID:
+            case HERO_LOCATOR_4_ID: case HERO_LOCATOR_5_ID:
+            case HERO_LOCATOR_6_ID: case HERO_LOCATOR_7_ID:
+                if (rightMouse) {
+                    // DC local: infowin.
+                    TQuickHeroWindow infowin(
+                        gpGame->GetHero(localPlayer->heroes[
+                            m_topHero + msg.codeY - HERO_LOCATOR_0_ID]),
+                        TQuickHeroWindow::ViewAll);
+                    infowin.x = 0x1a4;
+                    infowin.y = 0x172;
+                    infowin.QuickWindowWait();
+                } else if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT
+                           && holding_artifact.type == eArtifactNone) {
+                    g_selectedHeroIndex =
+                        m_topHero + msg.codeY - HERO_LOCATOR_0_ID;
+                    g_currentHero =
+                        gpGame->GetHero(localPlayer->heroes[g_selectedHeroIndex]);
+                    SetupHeroView();
+                    DrawWindow(true, 0xffff0001, 0xffff);
+                }
+                break;
+
+            case QUEST_LOG_ID:
+                if (rightMouse)
+                    NormalDialog(gAdventureWindowHelp[4].RightClick, 4, -1, -1, -1, 0,
+                                 -1, 0, -1, 0, -1, 0);
+                break;
+            case DISMISS_ID:
+                if (rightMouse)
+                    NormalDialog(cHeroScreen[28], 4, -1, -1, -1, 0,
+                                 -1, 0, -1, 0, -1, 0);
+                break;
+            case FORMATION_LOOSE_ID:
+                if (rightMouse)
+                    NormalDialog(cHeroScreen[29], 4, -1, -1, -1, 0,
+                                 -1, 0, -1, 0, -1, 0);
+                break;
+            case FORMATION_TIGHT_ID:
+                if (rightMouse)
+                    NormalDialog(cHeroScreen[30], 4, -1, -1, -1, 0,
+                                 -1, 0, -1, 0, -1, 0);
+                break;
+            case TACTICS_ID:
+                if (rightMouse)
+                    NormalDialog(cHeroScreen[31], 4, -1, -1, -1, 0,
+                                 -1, 0, -1, 0, -1, 0);
+                break;
+            case SPLIT_ID:
+                if (rightMouse)
+                    NormalDialog(cHeroScreen[32], 4, -1, -1, -1, 0,
+                                 -1, 0, -1, 0, -1, 0);
+                break;
+
+            default:
+                // Retail 0x4de4fc..0x4de5d4 handles the skill-popup range here.
+                // DC show_skills instead calls GetWidget/show; it cannot own
+                // this widget-id/rightMouse popup or justify a new wrapper.
+                if (holding_artifact.type == eArtifactNone) {
+                    if (msg.codeY >= THeroScreenWindow::SKILL_ICON_FIRST_ID
+                        && msg.codeY <= THeroScreenWindow::SKILL_ICON_LAST_ID)
+                        nth = msg.codeY - THeroScreenWindow::SKILL_ICON_FIRST_ID;
+                    else if (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID
+                             && msg.codeY <= THeroScreenWindow::SKILL_NAME_LAST_ID)
+                        nth = msg.codeY - THeroScreenWindow::SKILL_NAME_FIRST_ID;
+                    else if (msg.codeY >= THeroScreenWindow::SKILL_LEVEL_FIRST_ID
+                             && msg.codeY <= THeroScreenWindow::SKILL_LEVEL_LAST_ID)
+                        nth = msg.codeY - THeroScreenWindow::SKILL_LEVEL_FIRST_ID;
+                    else
+                        break;
+                    if (nth < g_currentHero->numSSs) {
+                        int skill = g_currentHero->GetNthSS(nth);
+                        // DC 0xd00de/0xd010c index skillLevel directly, although hero.obj
+                        // keeps jsr calls to get_secondary_skill in IsMobile and
+                        // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
+                        strcpy(gText,
+                               akSSkillTraits[skill]
+                                   .m_levelNames[g_currentHero->SSLevel[skill] - 1]);
+                        NormalDialog(gText,
+                                     rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                     -1, -1, 0x14,
+                                     3 * skill + g_currentHero->SSLevel[skill] + 2,
+                                     -1, 0, -1, 0, -1, 0);
+                    }
+                }
+                break;
             }
             break;
-
-        case ARTIFACT_SLOT_0_ID:  case ARTIFACT_SLOT_1_ID:
-        case ARTIFACT_SLOT_2_ID:  case ARTIFACT_SLOT_3_ID:
-        case ARTIFACT_SLOT_4_ID:  case ARTIFACT_SLOT_5_ID:
-        case ARTIFACT_SLOT_6_ID:  case ARTIFACT_SLOT_7_ID:
-        case ARTIFACT_SLOT_8_ID:  case ARTIFACT_SLOT_9_ID:
-        case ARTIFACT_SLOT_10_ID: case ARTIFACT_SLOT_11_ID:
-        case ARTIFACT_SLOT_12_ID: case ARTIFACT_SLOT_13_ID:
-        case ARTIFACT_SLOT_14_ID: case ARTIFACT_SLOT_15_ID:
-        case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
-        case ARTIFACT_SLOT_18_ID:
-            handle_artifact_click(msg.codeY, rightMouse);
-            break;
-
-        case BACKPACK_SLOT_0_ID: case BACKPACK_SLOT_1_ID:
-        case BACKPACK_SLOT_2_ID: case BACKPACK_SLOT_3_ID:
-        case BACKPACK_SLOT_4_ID:
-            handle_backpack_click(msg.codeY, rightMouse);
-            break;
-
-        case HERO_LOCATOR_0_ID: case HERO_LOCATOR_1_ID:
-        case HERO_LOCATOR_2_ID: case HERO_LOCATOR_3_ID:
-        case HERO_LOCATOR_4_ID: case HERO_LOCATOR_5_ID:
-        case HERO_LOCATOR_6_ID: case HERO_LOCATOR_7_ID:
-            if (rightMouse) {
-                // DC local: infowin.
-                TQuickHeroWindow infowin(
-                    gpGame->GetHero(localPlayer->heroes[
-                        m_topHero + msg.codeY - HERO_LOCATOR_0_ID]),
-                    TQuickHeroWindow::ViewAll);
-                infowin.x = 0x1a4;
-                infowin.y = 0x172;
-                infowin.QuickWindowWait();
-                break;
-            }
-            if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT)
-                break;
-            if (holding_artifact.type != eArtifactNone)
-                break;
-            g_selectedHeroIndex =
-                m_topHero + msg.codeY - HERO_LOCATOR_0_ID;
-            g_currentHero =
-                gpGame->GetHero(localPlayer->heroes[g_selectedHeroIndex]);
-            SetupHeroView();
-            DrawWindow(true, 0xffff0001, 0xffff);
-            break;
-
-        case QUEST_LOG_ID:
-            if (rightMouse)
-                NormalDialog(gAdventureWindowHelp[4].RightClick, 4, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
-            break;
-        case DISMISS_ID:
-            if (rightMouse)
-                NormalDialog(cHeroScreen[28], 4, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
-            break;
-        case FORMATION_LOOSE_ID:
-            if (rightMouse)
-                NormalDialog(cHeroScreen[29], 4, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
-            break;
-        case FORMATION_TIGHT_ID:
-            if (rightMouse)
-                NormalDialog(cHeroScreen[30], 4, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
-            break;
-        case TACTICS_ID:
-            if (rightMouse)
-                NormalDialog(cHeroScreen[31], 4, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
-            break;
-        case SPLIT_ID:
-            if (rightMouse)
-                NormalDialog(cHeroScreen[32], 4, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
-            break;
-
-        default: {
-            // Retail 0x4de4fc..0x4de5d4 handles the skill-popup range here.
-            // DC show_skills instead calls GetWidget/show; it cannot own
-            // this widget-id/rightMouse popup or justify a new wrapper.
-            if (holding_artifact.type != eArtifactNone)
-                break;
-            int nth;
-            if (msg.codeY >= THeroScreenWindow::SKILL_ICON_FIRST_ID
-                && msg.codeY <= THeroScreenWindow::SKILL_ICON_LAST_ID)
-                nth = msg.codeY - THeroScreenWindow::SKILL_ICON_FIRST_ID;
-            else if (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID
-                     && msg.codeY <= THeroScreenWindow::SKILL_NAME_LAST_ID)
-                nth = msg.codeY - THeroScreenWindow::SKILL_NAME_FIRST_ID;
-            else if (msg.codeY >= THeroScreenWindow::SKILL_LEVEL_FIRST_ID
-                     && msg.codeY <= THeroScreenWindow::SKILL_LEVEL_LAST_ID)
-                nth = msg.codeY - THeroScreenWindow::SKILL_LEVEL_FIRST_ID;
-            else
-                break;
-            if (nth >= g_currentHero->numSSs)
-                break;
-            int skill = g_currentHero->GetNthSS(nth);
-            // DC 0xd00de/0xd010c index skillLevel directly, although hero.obj
-            // keeps jsr calls to get_secondary_skill in IsMobile and
-            // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
-            strcpy(gText,
-                   akSSkillTraits[skill]
-                       .m_levelNames[g_currentHero->SSLevel[skill] - 1]);
-            NormalDialog(gText,
-                         rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                     : hero::PRIMARY_STAT_DIALOG_TYPE,
-                         -1, -1, 0x14,
-                         3 * skill + g_currentHero->SSLevel[skill] + 2,
-                         -1, 0, -1, 0, -1, 0);
-            break;
         }
-        }
-        break;
     }
 
     if (exitFlag) {
