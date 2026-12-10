@@ -15,12 +15,12 @@ executables.
 
 **Windows `HEROES3.EXE`: 99.92% matched (MAX)**
 
-- Functions exact: 4,761 / 4,785 (99.5%); 6 non-exact proven equivalent
+- Functions exact: 4,761 / 4,785 (99.5%); 12 non-exact proven equivalent
 - Linked executable: 10.14% of the file identical to retail at the same offsets (277,132 / 2,732,032 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-10; per segment in the details
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,756 exact (99.92%), HIST 4,763 exact (99.95%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,756 exact (99.91%), HIST 4,763 exact (99.95%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-10): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
 
@@ -36,7 +36,7 @@ Weighted by size over 2,000,564 bytes of code. CUR 4,756 exact (99.92%), HIST 4,
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
-| `game`       |   123 | 3982 / 3997 (99.6%) |    99.94% |
+| `game`       |   123 | 3982 / 3997 (99.6%) |    99.93% |
 | `rmg`        |     6 |   361 / 370 (97.6%) |    99.70% |
 | `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
 | `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
