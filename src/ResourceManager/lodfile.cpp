@@ -376,6 +376,72 @@ void LODFile::sort()
     qsort(&subindex[0], numEntries, sizeof(LODEntry), compare);
 }
 
+// Loki h3maped's LODFile::pack (0x08197474, between sort and squishme):
+// copies every item's stored bytes into a new "packed.lod" through a
+// 128 KB buffer, rewrites their offsets, drops the nameless and empty
+// entries and writes the compacted directory, padding the removed slots
+// with empty records. Unreferenced in the SoD 3.1 game (/Od 0x59f3b0) and
+// linked out of every retail image. Both buffers go back through scalar
+// delete, as the /Od body has it.
+OD_ADDRESS(0x59f3b0, 0x43d)
+int LODFile::pack()
+{
+    int i;
+    FILE* packedFile;
+    if (!opened)
+        return 1;
+
+    LODHeader newHeader;
+    packedFile = fopen("packed.lod", "wb+");
+    if (!packedFile)
+        return 1;
+
+    LODEntry* entries = new LODEntry[10000];
+    memset(entries, 0, 10000 * sizeof(LODEntry));
+    fwrite(&newHeader, sizeof(newHeader), 1, packedFile);
+    fwrite(entries, sizeof(LODEntry), 10000, packedFile);
+    delete entries;
+    entries = NULL;
+
+    int bufferSize = 0x20000;
+    unsigned char* buffer = new unsigned char[bufferSize];
+    for (i = 0; i < numEntries; i++) {
+        fseek(fileptr, subindex[i].offset, SEEK_SET);
+        int remaining = subindex[i].csize > 0 ? subindex[i].csize
+                                              : subindex[i].size;
+        int position = ftell(packedFile);
+        while (remaining > 0) {
+            int chunk = remaining > bufferSize ? bufferSize : remaining;
+            fread(buffer, 1, chunk, fileptr);
+            fwrite(buffer, 1, chunk, packedFile);
+            remaining -= chunk;
+        }
+        subindex[i].offset = position;
+    }
+    delete buffer;
+
+    i = 0;
+    int oldCount = numEntries;
+    while (i < numEntries) {
+        if (!strlen(subindex[i].name) || !subindex[i].size) {
+            subindex.erase(subindex.begin() + i);
+            header.numEntries = subindex.size();
+            numEntries = header.numEntries;
+        } else {
+            i++;
+        }
+    }
+
+    fseek(packedFile, 0, SEEK_SET);
+    fwrite(&header, sizeof(header), 1, packedFile);
+    fwrite(&subindex[0], sizeof(LODEntry), numEntries, packedFile);
+    LODEntry emptyEntry;
+    for (i = 0; i < oldCount - numEntries; i++)
+        fwrite(&emptyEntry, sizeof(emptyEntry), 1, packedFile);
+    fclose(packedFile);
+    return 0;
+}
+
 // Loki h3maped 0x08197930. Retail pulls realloc.obj directly behind
 // lodfile's ftell, fopen, fread and stricmp members, before misc.obj's
 // lseek. No other retained member of the LOD reader calls realloc.

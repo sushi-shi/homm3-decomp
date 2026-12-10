@@ -75,6 +75,7 @@ public:
     char* getErrorString(int LODErr);
     int addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem);
     int GetFileSize();
+    int pack();
     int squishme();
     bool pointAt(const char* itemName);
     int read(void* dest, int numBytes);
