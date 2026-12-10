@@ -3017,6 +3017,9 @@ bool TRmgTreasureGroup::objectsAllowEntrances() const
 
 // Mac keeps this shared group insertion at 0x233d78. Its four callers
 // pass one object and a two-dimensional point; map storage uses level zero.
+// The /Od SoD 3.1 body (0x5ff190) passes the position as a temporary
+// (copied from the constructor's result); that spelling lowers the game's
+// placeSeerHutForArtifact 100 -> 94.77 and addGuard (2026-12-10).
 MAC_ADDRESS(0x233d78, 0xd4)
 void TRmgTreasureGroup::addObject(type_object* object, TRmgPoint point)
 {
@@ -6384,6 +6387,19 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
 // TRmgMapPosition(x, y, z) body (cost 58 against 48) the game copy drops to
 // 94.24: the replay wants that constructor at 41..50 here, and at 56..63 in
 // createGroundConnection.
+// Replay of the traced budgets (2026-12-10, lane MR3): retail expands the
+// helper's position insert (64) only when its nested budget
+// (B - insertRmgWorkItem) / 3 reaches 106, where B is what is left after the
+// charged sites before it: 3 x getMapItem(position) + 2 x setZonePath +
+// operator+ + the constructor it expands + insertRmgWorkItem <= 538. With
+// the /Od constructor (58) the cheapest spellings that keep each callee's
+// /Od body give 3 x 53 + 2 x 62 + 56 + 58 + 145 = 542 (getMapItem's /Od
+// form is 55; setZonePath(unsigned, unsigned, int) is its cheapest /Od
+// spelling; operator+ and insertRmgWorkItem have none cheaper, the helper's
+// cost-neutral respellings measure 143..151). Every single change that
+// closes it is outside those spellings: the constructor at <= 54 with
+// setZonePath at 62, insertRmgWorkItem at 128..134 (which also closes
+// buildRoadCostMap), or getMapItem(position) at <= 50.
 VA(0x0053F1A0, 0x2C6)
 MAC_ADDRESS(0x240ee4, 0x358)
 void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position, int zoneIndex)
@@ -10111,6 +10127,14 @@ void type_random_map_generator::countPrimaryTownZones()
 // bodies give root cost 1132; retail's final insertion expands its count
 // insert from 1128 up, the unbraced body is 1112 (99.70). See
 // decorateMapCell.
+// Under the /Od TRmgMapPosition(x, y, z) (58), getPosition by reference and
+// the /Od getObjectType (49) the braced root costs 1122 and the game copy is
+// 99.70: the last helper expansion's count insert needs its nested budget
+// (B - insertRmgWorkItem) / 3 at 170, 42 more than B leaves (replay,
+// 2026-12-10). Single changes that close it: root cost >= 1143,
+// insertRmgWorkItem at <= 134 (128 keeps it out of the editor's candidates),
+// getObjectType at <= 40 (its /Od body has the named prototype local; the
+// cheapest form without it is 42). The editor copy is exact.
 // FLAGGED FOR CLEANUP (accepted for 100%): the braced if bodies, a root-cost
 // device without native proof (2026-12-10; docs/cleanup/levers.md).
 VA(0x00547880, 0x7B1)
