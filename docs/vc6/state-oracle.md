@@ -143,7 +143,9 @@ first, 99.86%): both carry weight 6 (`videoId` 11 leads), and the list keeps
 whichever reached a weight first ahead, which here is `amount`. So retail's
 source gives `my_hero` one more weighted reference than `amount`, or
 `amount` one fewer; declaration order does not enter (declaring `my_hero`
-before `amount` is byte-flat).
+before `amount` is byte-flat). The Chinese SoD /Od body supplied the fact:
+each strongest-stack walk has its own `amount` and `type` (separate frame
+slots), so each weighs 3 and `my_hero` goes first: 100%.
 
 The list AssignStackBins walks is kept sorted when symbols enter it
 (`0x1fc89`): by size (`+0x20`), and within a size by the accumulated

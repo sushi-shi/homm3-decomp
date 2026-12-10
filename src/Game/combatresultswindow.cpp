@@ -68,8 +68,12 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWnd;
 //      to creatureType instead, which is retail's +0x5500 base. (+0.1%)
 
 // Dreamcast lines 101/107/108/110/111 also settle the strongest-stack source
-// shape: one shared `amount`, one shared enum-typed `type`, scoped `numMons`,
-// and a separately loaded AI value. The SH4 line-111 assignment copies the
+// shape: an `amount` and an enum-typed `type`, scoped `numMons`, and a
+// separately loaded AI value. Each walk keeps its own amount and type (the
+// older Dreamcast body shares one pair): the
+// Chinese SoD /Od body (0x4c7410) compares the AI value with [ebp-0x1c] in
+// the attacker's walk and [ebp-0x34] in the defender's, and the casualty
+// loop uses a third pair. The SH4 line-111 assignment copies the
 // loop slot into `type`, exactly matching retail's retained ESI slot; the odd
 // enum type is therefore shared source, not a port difference. Dreamcast also
 // proves TTextResource::operator[] at all eighteen text sites, two source
@@ -108,7 +112,7 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWnd;
 // mass axis has a three-statement window, and naming more widgets overshoots
 // it (M=20 is 95.5336, M=24 96.1640). What is left is the frame-slot
 // permutation described above, not the inliner.
-// The 99.86% residual is one home swap: retail keeps my_hero in attacker's
+// The former 99.86% residual was one home swap: retail keeps my_hero in attacker's
 // dead parameter slot [ebp+8] (it even stores attacker back there at
 // 0x47032a) and the push_back temporary at [ebp-0x14]; this compile does
 // the reverse. Byte-flat: a non-const pointer, `!mySide`, a parenthesised
@@ -121,8 +125,9 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWnd;
 // membership. AssignStackBins lists same-size values by reference weight;
 // my_hero and amount both weigh 6 and amount, reaching it first, picks
 // first. With my_hero ahead of amount it takes attacker's parameter bin, as
-// retail's [ebp+8] does (99.99%). The source fact is one more counted
-// reference of my_hero or one fewer of amount.
+// retail's [ebp+8] does (99.99%). The source fact is the walks' own
+// amount and type, as the SoD /Od frame has them: each then weighs 3, and
+// my_hero goes first (99.86 -> 100%).
 VA(0x004702d0, 0x176D)
 DC_ADDRESS(0x068364, 0xe34)
 MAC_ADDRESS(0x07df80, 0x1aec)  // CPResult.pcx + vtable/global stores
@@ -173,8 +178,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         // instead, ranked by the embedded traits row's AI value, and say it
         // in the plural as soon as more than one stack is alive. The war
         // machine (0x95) never counts.
-        amount = 0;
-        type = TCreatureType(0);
+        long amount = 0;
+        TCreatureType type = TCreatureType(0);
         int numMons = 0;
         for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             army& stack = gpCombatManager->Armies[0][slot];
@@ -214,8 +219,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             392, 38, 58, 64, DEFENDER_PORTRAIT_ID,
             akHeroTraits[defender->portrait].m_large_portrait_name, 0x800));
     } else {
-        amount = 0;
-        type = TCreatureType(0);
+        long amount = 0;
+        TCreatureType type = TCreatureType(0);
         int numMons = 0;
         for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             army& stack = gpCombatManager->Armies[1][slot];
