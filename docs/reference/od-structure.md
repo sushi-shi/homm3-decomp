@@ -223,3 +223,76 @@ build --fast`, all three images for the shared `resourcemanager`):
 - The 676 leads whose frame is larger in ours are the next class: a local
   the original did not have; `text`'s `Initialize*` tables, for one, use
   a second counter `j` where the /Od build has one `i`.
+
+## Asserts, release checks and traces
+
+What the /Od build can say about statements release code drops:
+
+- **No assert is compiled into any game function.** The only callers of the
+  debug CRT's `_CrtDbgReport` (0x76c3c0) are CRT functions; `_assert`
+  (assert.c) is not linked at all, and the only game source paths in the
+  image are `Remote.cpp` and `WINGRAPH.CPP`, both runtime error reports
+  that retail keeps. The project defined `NDEBUG` beside its debug CRT:
+  `TGzInflateBuf::underflow` (0x5693c0) stores `inflateEnd`'s result into
+  a local that nothing reads, the release shape of Loki's
+  `result = inflateEnd(...); assert(result == 0)`. So the build is neutral
+  on `assert()`: absence of code is not evidence against one.
+- **A release check (`HOMM3_RELEASE_VERIFY`) is visible only through its
+  calls.** VC6 `/Od` emits nothing for a discarded comparison of loads
+  (probe: `static_cast<void>(p != 0)`, `(i >= 0 && i < 8)`, `(gp == s)` and
+  `(idx[1] >= 0)` compile to nothing), but keeps every call (`s->len()`).
+- **Traces.** The debug build keeps `debugTrace` (game.cpp, 0x538e10)
+  calls whose format strings retail lacks: `choose_shooter_action` ("%s
+  shooting at hex %d", before `giNextAction = COMBAT_ACTION_ARMY_SHOOT_
+  ATTACK`), `move_toward` and `place_shooter` ("%s moving to hex %d",
+  before the next-action stores), `army::GoBerserk` ("Berserk %s shooting
+  at %s", in the `can_shoot` arm), `game::SaveGame` ("Saving file [%s]"
+  before the TGzFile, "Saved Game Elapsed Time: %dms" after the CTimer
+  stop), `game::LoadGame` ("Loading game: [%s]" before the TGzFile),
+  `TransmitSaveGame` (five), `ReceiveSaveGame` (three),
+  `soundManager::Close` ("Waiting %d msec for threads to close..." after
+  VideoShutDown) and an unpaired profiler dump ("%7i msec, %5i hits: %s",
+  0x5ee560). `rmg.cpp` has its own `OutputDebugString` wrapper (0x5f6590)
+  called from `openConnectionPath` ("(%i,%i,%i) is unconnected.") and
+  `generate` ("zone %i (%i,%i,%i) size %i"); `random_object_placer` has an
+  uncalled one (0x62de40). Our source has none of these calls.
+
+### The 24 release checks in src/Game
+
+| Function (/Od) | Checks | Verdict | Outcome |
+| --- | --- | --- | --- |
+| `type_quest::load` (0x65d1d0), `loadFromMap` (0x65d360) | `m_completionText.length() <= size()` | contradicted: no `length`/`size` call | kept, flagged: without it six other `readLengthPrefixedString` callers drop |
+| `TSingleSelectionWindow::UpdateGameVars` (0x678d20) | `begin() + currentMap < end()` | contradicted: no `begin`/`end` call | replaced by `SavedGameHeader`'s two getters, which the /Od body calls; exact at /ZI and in retail |
+| `TThievesGuildWindow::SetupThievesGuild` (0x6fe080) | 11 index and pointer checks | not testable (comparisons) | kept; the /Od body differs broadly (45%) |
+| `DisplayLCWinLoss` (0x592210) | `localPos != playerLoser` (2) | not testable; they sit in the empty else arms Dreamcast's zero-length scopes show | kept (retail 81.85% without); the body is now exact at /ZI |
+| `heroWindow::RestoreBackground` (0x7297e0) | `background != NULL` | not testable; /Od body equal to ours | kept |
+| `TCampaignBrief::AddBonusIcons` (0x4a2c10) | `m_startBonusBorders[i]`, `m_difficultyButtons[i]` | not testable | kept; the /Od form (two unused locals, a help-row reference) is exact at /ZI but 97.04% in retail |
+| `game::saveString` (0x53ea20) | `outfile != NULL` | not testable | kept (callers expand without it); exact at /ZI now |
+| `game::Save` (0x541900) | `outfile`, `gpGame == this`, `MapExtraSize > 0`, `mapExtra` | not testable | kept; the /Od statement shapes tried (direct compare of the hero table write, `MAP_HEIGHT * MAP_WIDTH * levels`) reach 92.77% with the checks, 91.77% without |
+
+### The 51 asserts in src/Game
+
+Loki's `h3maped` keeps its asserts' texts (macros expanded), with one
+string reference per site:
+
+- **Same check in Loki** (29): `gzinflatebuf` 24 (GzBuf.cpp, site counts
+  equal per function: six `result == 0`, one `result == 1`, five
+  `result == 0 || (result == (-5) && ...)`, three `pptr()` bounds, the
+  pointer, `next_in` and `egptr` checks), `tiles` 5 (TilePoint.cpp).
+- **Same check, Complete's column count or spelling** (17): `herodefs` 330, 331, 356,
+  394, 395 and 357 (Loki `>= 50`, ours `42 + kNumTownTypes`), `spelldefs`
+  294, 295 (Loki 32, ours 33), 333, 336, 342 (`col == 11/12/16`), 348
+  (Loki `col == 24`, ours 25), `artifact` 258, 259 (Loki 22, ours 23), 282
+  (Loki `*resource[20] == 'S'`, ours the class byte from column 21),
+  `creaturetype` 371 (Loki `id < kNumCreatureAndSiegeWeaponTypes`), 372
+  (Loki 23, ours 24).
+- **No native text** (5, guesses): `spelldefs` 356 (`column ==
+  SPELL_TRAITS_COLUMN_DESCRIPTION`: Loki checks only four columns),
+  `hero::GiveSS` 4660, `hero::GetHeroSpellBonus` 6379 and 6380, and
+  `TCSLock`'s constructor (`mousemgr` 100). Their comments cite only
+  Dreamcast line gaps (GiveSS 4628..4631, GetHeroSpellBonus 6432..6435,
+  TCSLock 292..293), and TCSLock's says the assert is what keeps the
+  constructor a call, a cost claim no native text supports.
+
+Loki also asserts in `GetBaseCreature` (`townType != eTownNeutral` and the
+creature-number bounds) where our `creaturetype` has none.
