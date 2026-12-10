@@ -1977,6 +1977,23 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
     }
 }
 
+// GetBackdrop's 24-bit twin. Unreferenced in SoD 3.1 (/Od 0x644370, right
+// after GetBackdrop) and linked out of every retail image; its error
+// context string spells its name, which Complete's game lacks. It reports
+// the 8-bit type, as GetBackdrop does (the /Od body pushes 16).
+OD_ADDRESS(0x644370, 0x6c)
+void ResourceManager::GetBackdrop24(const char* resName, Bitmap16Bit* destBmap)
+{
+    Bitmap24Bit* source = GetBitmap24(resName);
+    if (source) {
+        source->Draw(0, 0, source->GetWidth(), source->GetHeight(),
+                     destBmap, 0, 0);
+        ResourceManager::Dispose(source);
+    } else {
+        reportMissingTypedResource("GetBackdrop24", RType_bitmap, resName);
+    }
+}
+
 VA(0x0055cf50, 0x83)
 DC_ADDRESS(0x122484, 0x16)
 MAC_ADDRESS(0x154660, 0x20)

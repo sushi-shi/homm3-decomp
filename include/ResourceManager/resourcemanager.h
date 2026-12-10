@@ -58,6 +58,7 @@ Bitmap816* GetBitmap816(const char* name);
 Bitmap24Bit* GetBitmap24(const char* name);
 Bitmap16Bit* GetBitmap16(const char* name);
 void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);
+void GetBackdrop24(const char* resName, Bitmap16Bit* destBmap);
 TTextResource* GetText(const char* name);
 TSpreadsheetResource* GetSpreadsheet(const char* name);
 void AddToCache(resource* r);
