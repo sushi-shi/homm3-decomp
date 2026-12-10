@@ -1165,55 +1165,58 @@ void type_random_map::markObstacleFillPatch(TRmgMapPosition position)
 // The footprint/outline helper calls are retained, followed by an expanded
 // entrance lookup one row below the trigger. Retail checks a negative zone
 // separately from a different zone, then compares water membership as ints.
-// The ordinary land predicate and cell-first water comparison preserve the
-// native failure/return paths. Mac 0x22e788..0x22e7b4 captures both trigger
-// coordinates before subtraction, constructs entrance X/Y/Z, then advances Y.
-// Copying the existing getTriggerLoc result and using the three-coordinate
-// constructor together recover all 421 game bytes; either change alone falls
-// short, and scalar assignments and whole-position copies do not recover the
-// combined lifetime. Mac can keep the trivial trigger copy in registers
-// rather than a separate stack slot.
 // The water-membership test is one more early failure return: the map
 // editor's /O1 copy then keeps the shared false-return block after the first
-// placement query, as retail does (93.79% -> 100%; the game is exact either
-// way). Returning the comparison, directly or through a byte local, leaves
-// that block at the end.
+// placement query, as retail does. Returning the comparison, directly or
+// through a byte local, leaves that block at the end.
+// Written as the /Od SoD 3.1 game has it (0x5f80e0): the entrance position
+// default-constructed at entry and its coordinates stored from the trigger
+// accessors, the zone index through getTemplateZone(), the cell's zone and
+// the zone's terrain through their getters, and the entrance object's type
+// read through getObject(0)->getProperties() into the same type local (the
+// /Od body calls no getObjectType here; the editor's /O1 veto refuses the
+// /Od getObjectType body, 10 against 9, where retail expands this chain).
+// Exact in both images. The /Od body also zeroes two int locals at entry
+// that nothing reads; they are not reproduced.
 VA(0x00531CF0, 0x1A5)
 MAC_ADDRESS(0x22e6a8, 0x270) // anchor-callee 0x541c73; thiscall, ret 0x14; retail-only
 bool type_random_map::canPlaceObject(
     TRmgObjectPropertiesRef* properties, TRmgMapPosition position, TRmgZone* zone)
 {
-    TObjectType& prototype = *properties->m_prototype;
-    int zoneIndex = zone->m_templateZone->m_zoneIndex;
+    TRmgMapPosition entrance;
+    TRmgMapItem* item;
+    TObjectType* prototype = properties->m_prototype;
+    int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
     if (isPlacementBlocked(properties, position, zoneIndex, RMG_ALLOW_OBSTACLE_ENTRANCES))
         return false;
-    int objectType = prototype.getType();
+    int objectType = prototype->getType();
     properties->buildOutline();
     if (!hasConnectedOutline(properties->m_outline, position,
             akAdvObjectTypeTraits[objectType].m_clearedOnVisit && akAdvObjectTypeTraits[objectType].m_approachFromAnyDirection,
             zone, RMG_IGNORE_PATH_CLEARANCE))
         return false;
-    if (!prototype.hasTrigger())
+    if (!prototype->hasTrigger())
         return true;
-    TTilePoint trigger = prototype.getTriggerLoc();
-    TRmgMapPosition entrance(position.m_x - trigger.m_x,
-        position.m_y - trigger.m_y, position.m_z);
+    TTilePoint trigger = prototype->getTriggerLoc();
+    entrance.m_x = position.m_x - trigger.x();
+    entrance.m_y = position.m_y - trigger.y();
+    entrance.m_z = position.m_z;
     ++entrance.m_y;
     if (entrance.m_y >= m_mapHeight)
         return false;
-    TRmgMapItem* item = getMapItem(entrance);
+    item = getMapItem(entrance);
     if (!item->isPassable())
         return false;
-    if (item->m_zoneState.m_zone < 0)
+    if (item->getZone() < 0)
         return false;
-    if (item->m_zoneState.m_zone != zoneIndex)
+    if (item->getZone() != zoneIndex)
         return false;
     if (item->isObjectEntrance()) {
-        int entranceType = item->getObjectType();
-        if (!akAdvObjectTypeTraits[entranceType].m_clearedOnVisit)
+        objectType = item->getObject(0)->getProperties()->m_prototype->getType();
+        if (!akAdvObjectTypeTraits[objectType].m_clearedOnVisit)
             return false;
     }
-    if ((item->getLandType() == eTerrainWater) != (zone->m_terrain == eTerrainWater))
+    if ((item->getLandType() == eTerrainWater) != (zone->getTerrain() == eTerrainWater))
         return false;
     return true;
 }
@@ -3156,6 +3159,10 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
 // Both Windows builds reproduce the direct-return model. Keep direction<8
 // and direction==8: retail's adjacent shipyard-table symbol in the final
 // CMP is the same address as the one-past-end direction pointer.
+// The neighbour's type is read through getObject(0)->getProperties(), the
+// chain the /Od canPlaceObject and canPlaceTreasureGroup spell at their
+// entrance tests; Mac expands it here (its const vector data() call at
+// +0x1b0) where it calls getObjectType out of line elsewhere.
 VA(0x005355E0, 0x1F9)
 MAC_ADDRESS(0x2336d0, 0x374) // anchor-callee 0x535ab9; thiscall, ret 0x10
 bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
@@ -3178,7 +3185,7 @@ bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
         TRmgPoint nearby = g_rmgDirections[direction] + origin;
         TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
         if (item->isObjectEntrance()) {
-            int neighborType = item->getObjectType();
+            int neighborType = item->getObject(0)->getProperties()->m_prototype->getType();
             if (!akAdvObjectTypeTraits[neighborType].m_clearedOnVisit
                 || !akAdvObjectTypeTraits[neighborType].m_approachFromAnyDirection)
                 return false;
@@ -9823,6 +9830,8 @@ void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
 // against -0x20); either declaration order of the two positions is one
 // object, and one shared point for the guard, trigger offset and bounds
 // scan is lower (98.07) (2026-12-06).
+// The guard scan reads the entrance object's type through
+// getObject(0)->getProperties(), as the /Od SoD 3.1 body (0x61af20) does.
 VA(0x00546C70, 0x452)
 MAC_ADDRESS(0x24ad0c, 0x6cc) // anchor-callee 0x54721c; thiscall, ret 0x14
 VA_AT(h3maped, 0x004aa603, 0x3b4)
@@ -9851,7 +9860,7 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
             for (scanPosition.m_y = workingPosition.getY() - 1; scanPosition.m_y <= workingPosition.getY() + 1; ++scanPosition.m_y) {
                 TRmgMapItem* item = m_map.getMapItem(scanPosition);
                 if (item->isObjectEntrance()
-                    && item->getObjectType() == MONSTER)
+                    && item->getObject(0)->getProperties()->m_prototype->getType() == MONSTER)
                     return false;
             }
         }
