@@ -514,13 +514,17 @@ struct TRmgMapPosition : TRmgPoint {
     // Mac retail expands it where the Mac candidate calls an out-of-line body
     // (createRiverToOutlet, buildRoadCostMap) and claims no body of its own:
     // a header inline that VC6 still refuses at the retained call sites.
-    // The /Od SoD 3.1 game's body (0x5fd6f0) default-constructs the base and
-    // stores x, y and z (inline cost 58 against 48 here). With it (2026-12-10)
-    // the game's placeSeerHutForArtifact becomes exact and
-    // createGroundConnection 99.07, but floodWaterZoneDistances (94.24),
-    // buildRoadCostMap (99.70; its final count insert) and addGuard (97.60)
-    // drop: each wants the cheaper constructor or a different root cost in
-    // the replay. Kept until those three are explained.
+    // The /Od SoD 3.1 game's body (0x5fd6f0): the base default-constructed,
+    // then x, y and z stored (inline cost 58; the member-initializer form
+    // was 48). Adopted 2026-12-10 as the base of the RMG cascade: with it
+    // and placeGuard's named zone index, createGroundConnection and
+    // placeSeerHutForArtifact are exact in the game. Still below 100 under
+    // it: game floodWaterZoneDistances (94.24; byte-equal at /Od, and every
+    // callee it expands but getMapItem is /Od-identical), buildRoadCostMap
+    // (99.70), addGuard; editor canPlaceObject, canFitObject,
+    // canPlaceTreasureGroup, addGuard. The /Od getMapItem(TRmgMapPosition)
+    // spelling does not help floodWaterZoneDistances and lowers
+    // scoreObjectPlacement and fillZoneArea.
     VA(0x005355C0, 0x1A)
     TRmgMapPosition(int newX, int newY, int newZ)
     {
