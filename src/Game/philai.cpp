@@ -3878,6 +3878,17 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // tomb and survivor arms (a separate survivor arm after the shipwreck,
 // `knows || full` in the tomb) measure 98.44 without the hut and 98.27
 // with it; Complete's shared appraisal stays.
+// 2026-12-10 (Holista): SoD 3.1 has its own `case SHIPWRECK_SURVIVOR:` in
+// alphabetical order, and retail's survivor jump slot (47) lands inside the
+// tomb arm right after its PlayerKnowsCell test: VC6 tail-merges the two,
+// but the survivor arm's gpCurPlayer load is the missing rotating request
+// before the shipyard owner load. With it and SoD's `knows || full` tomb the
+// body is byte-equal to the /Od build (od 0x5e90e0) and every arm from the
+// shipyard on takes retail's registers; the root cost is 1883 where
+// `vc6 states --knob inline` puts retail's call set at 1850..1870 (exact
+// there), so retail's body is 13..33 IL tuples lighter than SoD's
+// statement-identical one. Return statements without the explicit
+// float-to-long casts cost 6 less (1877, 98.48%), not enough.
 // 2026-12-10: no handle/heap/phase state reaches retail (`vc6 states --knob
 // handles,phase --offsets 64`, `--knob heap`). Request 136 is the shipyard
 // arm's owner load; moving the tomb/survivor block to the SoD survivor slot
@@ -4054,6 +4065,11 @@ long AI_value_of_event(const hero* current_hero, type_point point,
         case SEPULCHER:
         case SHIPWRECK:
             return value_of_bank(current_hero, cell);
+        case SHIPWRECK_SURVIVOR:
+            if (current_hero
+                    ->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY)
+                return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
+            return 0;
         case SHIPYARD:
             if (gpGame->OnSameTeam(
                     cell->shipyard_info.owner, giCurPlayer))
@@ -4101,14 +4117,11 @@ long AI_value_of_event(const hero* current_hero, type_point point,
         case WAR_SCHOOL:
             return value_of_war_school(current_hero, cell);
         case WARRIOR_TOMB:
-            if (cell->PlayerKnowsCell(giCurPlayer))
+            if (cell->PlayerKnowsCell(giCurPlayer)
+                || current_hero->get_number_in_backpack(true)
+                       >= HERO_BACKPACK_CAPACITY)
                 return 0;
-            // An unvisited tomb shares the survivor appraisal below.
-        case SHIPWRECK_SURVIVOR:
-            if (current_hero
-                    ->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY)
-                return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
-            return 0;
+            return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
         case WATER_WHEEL:
             if (cell->PlayerKnowsCell(giCurPlayer))
                 return static_cast<long>(
