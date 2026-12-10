@@ -425,10 +425,12 @@ type_map_creation_bar::type_map_creation_bar(int totalSteps)
     m_window = new TDialogBox(240, 236, 320, 128,
         heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
 
+    textWidget* captionWidget;
     const char* caption = (*GameText)[GENERAL_TEXT_CREATING_MAP];
+    int captionX;
     int captionWidth = medFont->get_string_width(caption);
-    int captionX = (m_window->width - captionWidth) / 2;
-    textWidget* captionWidget = new textWidget(
+    captionX = (m_window->width - captionWidth) / 2;
+    captionWidget = new textWidget(
         captionX, 30, captionWidth, 20, caption,
         DATA_COMPGEN(0x0065F2EC, progressBarFontName, "medfont.fnt"),
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
@@ -1629,10 +1631,10 @@ DC_LOC(1375, 16)
 inline void CNewPlayerUpdateProc::HandleRequests()
 {
     int count = m_requests.size();
+    GameSelectionHeadersStruct* row;
     if (count == 0)
         return;
     for (int i = 0; i < count; ++i) {
-        GameSelectionHeadersStruct* row;
         if (m_requests[i].m_flag)
             row = &g_scenarioSelectionWindow->m_randomMapHeaders[m_requests[i].m_number];
         else
@@ -7700,8 +7702,9 @@ DC_LOC(7665, 15)
 void TSingleSelectionWindow::CheckFaces()
 {
     // DC 7673 gates the player; 7675 separately tests the occupied face.
+    CNetPlayerHandlerPlayer* pPlayer;
     for (int i = 7; i >= 0; --i) {
-        CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(i);
+        pPlayer = netPlayerHandler.GetPlayerInPos(i);
         if (pPlayer && pPlayer->m_heroIndex != -1) {
             if (netPlayerHandler.IsFaceTaken(pPlayer->m_availableHeroes[pPlayer->m_heroIndex], i))
                 GetHeroFace(1, pPlayer);
@@ -7715,8 +7718,9 @@ MAC_ADDRESS(0x1835d8, 0xc0)
 DC_LOC(7682, 14)
 void TSingleSelectionWindow::SendPlayerFaces()
 {
+    CNetPlayerHandlerPlayer* pPlayer;
     for (int i = 1; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* pPlayer = &netPlayerHandler.m_humanPlayers[i];
+        pPlayer = &netPlayerHandler.m_humanPlayers[i];
         if (pPlayer->IsHuman() && pPlayer->m_playerPos != -1) {
             CRequestHeroFaceReplyMsg msg(pPlayer->m_playerPos,
                                          pPlayer->m_heroIndex);
