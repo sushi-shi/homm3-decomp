@@ -2271,13 +2271,14 @@ int __fastcall game::saveString(TAbstractFile* outfile, std::string& s)
     // this stream precondition expands saveString at the retained retail
     // calls in SaveSignPool (0x4b9301) and SaveRumours (0x4bbca1, 0x4bbd88).
     HOMM3_RELEASE_VERIFY(outfile != NULL);
+    int count;
     short size = s.size();
     // Platform difference: Mac byte-swaps the length; Windows writes it
     // directly.
 #if defined(__POWERPC__)
-    int count = writeLittleEndianValue(outfile, size);
+    count = writeLittleEndianValue(outfile, size);
 #else
-    int count = outfile->write(&size, sizeof(size));
+    count = outfile->write(&size, sizeof(size));
 #endif
     if (count < sizeof(size))
         return -1;
