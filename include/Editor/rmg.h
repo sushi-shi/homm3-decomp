@@ -1211,6 +1211,12 @@ struct TRmgMapItem {
     // two facts). Other zone reads stay direct until measured.
     int getZone() const { return m_zoneState.m_zone; }
 
+    // The object-distance flood's cost word. The /Od SoD 3.1 game keeps
+    // both out of line (0x611430, 0x611460, behind addObject, their first
+    // caller). Role-derived names.
+    unsigned int getObjectDistance() const { return m_zoneState.m_objectDistance; }
+    void setObjectDistance(int distance) { m_zoneState.m_objectDistance = distance; }
+
     // Connection-mark reads of the path opener (openConnectionPath has the
     // evidence): retail tests the present bit in memory and loads the key
     // colour separately, and the two inline sites are part of the count
@@ -1678,8 +1684,18 @@ struct TRmgZone {
     std::vector<TRmgPoint> m_entrances;   // +0x404
 
     TRmgZone(TRmgTemplateZone* slot);
-    void incrementObjectCount(TAdventureObjectType objectType);
     void decrementObjectCount(TAdventureObjectType objectType);
+    // The /Od SoD 3.1 game keeps both out of line (0x6114a0, 0x6114d0,
+    // emitted behind addObject, their first caller): addObject sets the
+    // zone's count to its read count plus one. Role-derived names.
+    int getObjectCount(TAdventureObjectType objectType) const
+    {
+        return m_objectCountByType[objectType];
+    }
+    void setObjectCount(TAdventureObjectType objectType, int count)
+    {
+        m_objectCountByType[objectType] = count;
+    }
     void chooseCreatureTownType(bool expanded);
     void chooseTerrain();
     ~TRmgZone();

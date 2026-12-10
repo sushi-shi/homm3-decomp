@@ -6758,13 +6758,6 @@ void type_random_map_generator::repairWaterZoneBorders()
     }
 }
 
-// Provisional Complete-only bookkeeping boundary, the counterpart of
-// decrementObjectCount; no separate retained body is known.
-void TRmgZone::incrementObjectCount(TAdventureObjectType objectType)
-{
-    ++m_objectCountByType[objectType];
-}
-
 // Derived generator vtable 0x640c44 slot 1; the existing base interface
 // fixes the object/by-value-position signature (ret 0x10). Retail expands
 // base registration, increments +0x1110's object-type count, and, for a
@@ -6774,59 +6767,21 @@ void TRmgZone::incrementObjectCount(TAdventureObjectType objectType)
 // last + first, exit on last <= first) while the road and river floods call
 // the helper's body at 0x240e18 (first + last, exit on first >= last), and
 // the map editor likewise expands it here but calls its copy 0x4a489d from
-// buildRoadCostMap and createRiverToOutlet. Mac 0x242870 adds the step cost
-// 2 to the popped cell's distance inside the direction loop, and 0x242674
-// reads the trigger cell before constructing the two vectors.
-// The neighbour bounds read through the point and map accessors, as in the
-// guard fan's identical test. Keep the ordinary base call and the canonical
-// position-plus-direction operator recovered with the Mac-supported helpers
-// (#111); a field-wise step drops that helper.
-// The prototype is read through the object's getProperties(): retail loads
-// `this` between the object and its properties and takes both chain loads
-// through EAX (mov eax,[ebp+8]; mov ecx,[ebp-0x14]; mov eax,[eax+4];
-// mov eax,[eax] at game 0x540301), an inlined getter's result
-// (docs/vc6/regalloc.md, 3a-1). The direct m_properties read takes ECX for
-// the chain and loads `this` after it, and the map editor then keeps the
-// object type in the dead argument slot and zero in ESI where retail keeps
-// the type in EDI (editor 91.01 -> 98.91). A type_object::getPrototype()
-// holding both loads is byte-equal to the direct read in the game.
-// nextPosition is declared beside currentPosition and assigned in the loop:
-// Mac's frame order is positions, costs, currentPosition, nextPosition, then
-// the step cost (0x98, 0x8c, 0x80, 0x74, 0x70), which CodeWarrior gives
-// only for that declaration. The step cost is declared at function scope:
-// it then takes retail's own slot at the top of the frame (-0x10) in both
-// images. Mac compares the step cost with the cell's distance unsigned
-// (cmplw, 0x242960) and with costs[middle] signed (0x242998), as both
-// Windows images do; CodeWarrior promotes the 16-bit field and compares
-// signed, so one side is unsigned in the original by a spelling not found.
-// The zone's count goes through incrementObjectCount, the counterpart of
-// removeObject's decrementObjectCount: retail increments the zone's slot in
-// place (inc [ecx+4*edx+0x44]) where the written-out increment formed the
-// address first (lea, then inc [ecx]).
-// Inline budget (game; state oracle 2026-12-07, `homm3 vc6 states rmg --fn
-// 0x005402a0 --knob inline --cb-range 740:800:1`): retail expands costs'
-// pop_back erase (it calls the mutable int* std::copy and _Destroy) and
-// calls positions' erase. Real C2 makes that split at a root cost of
-// 752..786 and nowhere else (95.44 below, 94.95 above); the replay reported
-// no window. The body costs 763: 728 with field reads and a loop-scope
-// nextPosition, +9 for the declaration above, +2 for getProperties(), +12
-// for the trigger's x() and y() (the canonical trigger reads, as in
-// tryAddObject) and +12 for the position's getX() and getY() beside them.
-// Budget-pinned: that last +12. Without it the root is 751, one short; any
-// 1..35 tuples would do, and the accessors match this body's own neighbour
-// test. The map editor's copy keeps its calls over 740..800. Game 94.96 ->
-// 100.
-// Residual (map editor, 98.91): retail increments the zone's count as
-// mov edx,[slot]; lea ecx,[slot]; inc edx; mov [ecx],edx (0x4a557f) where
-// this build emits inc [slot] and a dead lea. The helper's body does not
-// move it: a postfix or written-out increment, a returned count (prefix or
-// postfix) and a reference local are all the same bytes.
-// Earlier probes (before the getter): release checks of object,
-// object->m_properties and prototype reach the budget too (cb 753, game
-// 99.28) and are not source; !positions.empty() is byte-identical; moving
-// the direction declaration, ++/+=/post-increment spellings and an inline
-// search helper (frame 0x54) do not move the stack slots; one cell pointer
-// for the seed, the popped cell and the neighbour is byte-equal.
+// buildRoadCostMap and createRiverToOutlet.
+// Written as the /Od SoD 3.1 game has it (0x610f70, byte-equal at /Od /ZI):
+// an early return without a trigger, the locals declared together in that
+// frame order with one cell pointer for the seed, the popped cell and the
+// neighbour, the position's and the neighbour's fields read directly, the
+// cell's zone and object distance through TRmgMapItem's accessors and the
+// zone's count read into a local and stored back through its getter and
+// setter (0x6114a0, 0x6114d0). That last pair gives the map editor's
+// mov edx,[slot]; lea ecx,[slot]; inc edx; mov [ecx],edx (0x4a557f), and the
+// whole shape reaches the game's inline split (costs' pop_back expanded,
+// positions' erase called) with no budget pin: game 94.96 and map editor
+// 90.99 -> exact. Mac's frame order (positions, costs, currentPosition,
+// nextPosition, then the step cost) agrees. Mac compares the step cost with
+// the cell's distance unsigned (cmplw, 0x242960) as getObjectDistance's
+// unsigned result does, and with costs[middle] signed (0x242998).
 VA(0x005402A0, 0x32A)
 MAC_ADDRESS(0x24260c, 0x434) // anchor-vtable + generator/map layouts; retail-only
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
@@ -6835,55 +6790,65 @@ void type_random_map_generator::addObject(type_object* object, TRmgMapPosition p
     TObjectType* prototype = object->getProperties()->m_prototype;
     TAdventureObjectType objectType = prototype->getType();
     ++m_objectCountByType[objectType];
+    if (!prototype->hasTrigger())
+        return;
+    TTilePoint trigger = prototype->getTriggerLoc();
+    std::vector<TRmgMapPosition> positions;
+    std::vector<int> costs;
+    TRmgMapPosition currentPosition;
+    TRmgMapPosition nextPosition;
+    int direction;
+    int cost;
     int nextCost;
-    if (prototype->hasTrigger()) {
-        TTilePoint trigger = prototype->getTriggerLoc();
-        std::vector<TRmgMapPosition> positions;
-        std::vector<int> costs;
-        TRmgMapPosition currentPosition;
-        TRmgMapPosition nextPosition;
-        currentPosition.m_x = position.getX() - trigger.x();
-        currentPosition.m_y = position.getY() - trigger.y();
-        currentPosition.m_z = position.m_z;
-        TRmgMapItem* seed = m_map.getMapItem(currentPosition);
-        int zoneIndex = seed->m_zoneState.m_zone;
-        if (zoneIndex >= 0)
-            m_zones[zoneIndex]->incrementObjectCount(objectType);
-        seed->m_zoneState.m_objectDistance = 0;
-        positions.push_back(currentPosition);
-        costs.push_back(0);
-        while (positions.size() > 0) {
-            currentPosition = positions.back();
-            positions.pop_back();
-            costs.pop_back();
-            int cost = m_map.getMapItem(currentPosition)->m_zoneState.m_objectDistance;
-            for (int direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
-                nextCost = cost + 2;
-                if (direction & 1)
-                    ++nextCost;
-                nextPosition = currentPosition + g_rmgDirections[direction];
-                if (nextPosition.getX() < 0 || nextPosition.getX() >= m_map.getWidth()
-                    || nextPosition.getY() < 0 || nextPosition.getY() >= m_map.getHeight())
-                    continue;
-                TRmgMapItem* next = m_map.getMapItem(nextPosition);
-                if (nextCost >= next->m_zoneState.m_objectDistance)
-                    continue;
-                next->m_zoneState.m_objectDistance = nextCost;
-                int last = positions.size();
-                int first = 0;
-                int middle;
-                while (1) {
-                    middle = (last + first) >> 1;
-                    if (last <= first)
-                        break;
-                    if (nextCost < costs[middle])
-                        first = middle + 1;
-                    else
-                        last = middle;
-                }
-                positions.insert(positions.begin() + middle, nextPosition);
-                costs.insert(costs.begin() + middle, nextCost);
+    int last;
+    int first;
+    int middle;
+    TRmgMapItem* item;
+    int zoneIndex;
+    currentPosition.m_x = position.m_x - trigger.x();
+    currentPosition.m_y = position.m_y - trigger.y();
+    currentPosition.m_z = position.m_z;
+    item = m_map.getMapItem(currentPosition);
+    zoneIndex = item->getZone();
+    if (zoneIndex >= 0) {
+        TRmgZone* zone = m_zones[zoneIndex];
+        int count = zone->getObjectCount(objectType);
+        zone->setObjectCount(objectType, count + 1);
+    }
+    item->setObjectDistance(0);
+    positions.push_back(currentPosition);
+    costs.push_back(0);
+    while (positions.size() > 0) {
+        currentPosition = positions.back();
+        positions.pop_back();
+        costs.pop_back();
+        item = m_map.getMapItem(currentPosition);
+        cost = item->getObjectDistance();
+        for (direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
+            nextCost = cost + 2;
+            if (direction & 1)
+                ++nextCost;
+            nextPosition = currentPosition + g_rmgDirections[direction];
+            if (nextPosition.m_x < 0 || nextPosition.m_x >= m_map.getWidth()
+                || nextPosition.m_y < 0 || nextPosition.m_y >= m_map.getHeight())
+                continue;
+            item = m_map.getMapItem(nextPosition);
+            if (nextCost >= item->getObjectDistance())
+                continue;
+            item->setObjectDistance(nextCost);
+            last = positions.size();
+            first = 0;
+            while (1) {
+                middle = (last + first) >> 1;
+                if (last <= first)
+                    break;
+                if (nextCost < costs[middle])
+                    first = middle + 1;
+                else
+                    last = middle;
             }
+            positions.insert(positions.begin() + middle, nextPosition);
+            costs.insert(costs.begin() + middle, nextCost);
         }
     }
 }
