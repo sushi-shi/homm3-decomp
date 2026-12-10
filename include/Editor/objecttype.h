@@ -183,12 +183,6 @@ public:
     {
         return _m_recommendedTerrainMask.test(terrain);
     }
-    // Project name: allowed-terrain query used by the random-map footprint
-    // scorer (0x536bc0), through the non-const subscript.
-    bool isAllowedTerrain(int terrain)
-    {
-        return _m_terrainMask[terrain];
-    }
     unsigned int getHeight() const { return _m_height; }
     // Mac conversion 0x128d7c..0x128d94 reads this metadata after the
     // masks. These read-only counterparts of the existing fluent setters
@@ -218,6 +212,13 @@ public:
     TObjectType& setSlotCategory(TSlotCategory newSlotCategory);
     TObjectType& setBUnderlay(bool underlay);
 
+    // Loki h3maped TObjectType::getTerrainMask (0x8363aac). The /Od SoD 3.1
+    // game calls it (0x601770) and then the const bitset subscript in the
+    // random map's footprint scorer and prototype writer.
+    const std::bitset<kNumTerrainTypes>& getTerrainMask() const
+    {
+        return _m_terrainMask;
+    }
     // Loki h3maped TObjectType::getRecommendedTerrainMask/getSlotCategory/
     // getTriggerLoc (0x8363ac0, 0x8363ad4, 0x8363b48).
     const std::bitset<kNumTerrainTypes>& getRecommendedTerrainMask() const

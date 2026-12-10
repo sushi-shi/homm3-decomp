@@ -248,6 +248,11 @@ public:
         const TTilePoint& start);
     virtual ~TRiverPlacementOp();
 
+    // Paints the river on to the given cell. The /Od SoD 3.1 game calls
+    // this forwarder (0x61d7e0); Loki's TRiverPlacementOp::operator() takes
+    // the cell's two coordinates.
+    void operator()(const TTilePoint& point) { m_walker.drawTo(point); }
+
     TRmgLineWalker m_walker;
 };
 

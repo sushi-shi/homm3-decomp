@@ -992,10 +992,24 @@ public:
 
     void clearPlacementMarks();
 
-    bool isPlacementTouched() const
+    // The footprint scorer's marks, each read and set through its own
+    // accessor in the /Od SoD 3.1 game (0x602340..0x6024b0, behind the
+    // scorer). Role-derived names.
+    bool isAdjacentToCandidate() const { return m_adjacentToCandidate; }
+    bool isCandidateBehind() const { return m_candidateBehind; }
+    bool isCandidateCovers() const { return m_candidateCovers; }
+    bool isBlockedByCandidate() const { return m_blockedByCandidate; }
+    bool isOverlapsCandidate() const { return m_overlapsCandidate; }
+    // This object's overlap priority at map cell (x, y) of its footprint.
+    int getOverlapPriority(int x, int y) const
     {
-        return m_adjacentToCandidate || m_blockedByCandidate || m_overlapsCandidate;
+        return m_properties->m_overlapPriorities[m_position.m_x - x][m_position.m_y - y];
     }
+    void setAdjacentToCandidate() { m_adjacentToCandidate = true; }
+    void setCandidateBehind() { m_candidateBehind = true; }
+    void setCandidateCovers() { m_candidateCovers = true; }
+    void setBlockedByCandidate() { m_blockedByCandidate = true; }
+    void setOverlapsCandidate() { m_overlapsCandidate = true; }
 };
 
 // Group objects have local XY coordinates; placement replaces the level.
@@ -1217,6 +1231,15 @@ struct TRmgMapItem {
     unsigned int getObjectDistance() const { return m_zoneState.m_objectDistance; }
     void setObjectDistance(int distance) { m_zoneState.m_objectDistance = distance; }
 
+    // Routing reads of the /Od SoD 3.1 game (movement cost 0x5ff450, road
+    // type 0x5ff800, blocked sides 0x61ec30, predecessor 0x611d20, outlet
+    // mark 0x601150). Role-derived names.
+    unsigned int getMovementCost() const { return m_movement.m_cost; }
+    int getRoadType() const { return m_tile.m_roadType; }
+    unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
+    TRmgMapPosition getPreviousTile() const { return m_previousTile; }
+    void setRiverOutletTarget(bool target) { m_tileData.m_riverOutletTarget = target; }
+
     // Connection-mark reads of the path opener (openConnectionPath has the
     // evidence): retail tests the present bit in memory and loads the key
     // colour separately, and the two inline sites are part of the count
@@ -1300,11 +1323,15 @@ struct TRmgMapItem {
     // Mac footprint scoring (0x235640) and both monolith arms of the road
     // flood (0x24be74, 0x24bf94) keep the const vector data() call that
     // CodeWarrior retains one inline level below a const accessor, as in
-    // getObjectType's expansions; direct subscripts expand it. Returning
-    // the subscript's const reference is byte-neutral on Windows, where a
-    // pointer copy changes the editor scorer's register choices.
+    // getObjectType's expansions; direct subscripts expand it. The /Od
+    // SoD 3.1 game's body (0x5ff740) returns the pointer by value; that
+    // spelling keeps scoreObjectPlacement exact but lowers the game's
+    // buildRoadCostMap (100 -> 99.70) until that function takes its /Od
+    // shape too, so the subscript's const reference stays for now.
     // Role-derived name.
     type_object* const& getObject(int index) const { return m_objects[index]; }
+    // The /Od SoD 3.1 game's object count (0x602310). Role-derived name.
+    int getObjectCount() const { return m_objects.size(); }
 
     // Group fit 0x546ed5 shifts bit 23 and tests the byte result.
     unsigned char isPlacementOutline() const

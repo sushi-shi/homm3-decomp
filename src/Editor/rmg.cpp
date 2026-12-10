@@ -3618,37 +3618,6 @@ void t_abstract_random_generator::readObjectPlacementRules()
 // at 0x5375ff keeps only positive scores in its weighted candidate pool.
 // This method temporarily marks affected objects and clears all five marks
 // before returning. Names describe retail roles; there is no DC counterpart.
-// memset zeroing of terrainSeen/marks (dword,dword,word + one rep stosd, as
-// retail) and a non-const terrain-mask reference keep the two <48> tests out
-// of line (88.46 -> 90.95); a const mask, .test() or a bool local re-inline them.
-// Residual: retail retains bitset<48>::test at 0x536ca3/0x536cc1 and
-// bitset<10>::test at 0x536d06; these subscript/conversion expansions
-// still inline test and retain _Xran. Direct .test calls also expand the
-// exception construction. Provisional footprint wrappers did not recover
-// those calls, so they were removed.
-// A temporary inline_depth(0) diagnostic on just those three .test calls
-// (since removed) matched the opening draw/passability call sequence and left
-// the gate extraction, clamp operands, neighbor-loop lowering and local
-// homes divergent. Canonical min/max with (coordinate, bound) gives retail's
-// compare polarity; the byte gate accessor gives its shr/test-byte form.
-// The remaining neighbor loop is strength-reduced to pointers here while
-// retail recomputes its array address. Do not infer source assertions from
-// its redundant lea. The insert callee's widget* name is an ICF alias of
-// this pointer-vector instantiation, not another inlining difference.
-// Further public-API/lifetime controls leave all three tests expanded: a
-// const prototype (selecting const operator[]), the position-value getMapItem
-// overload (byte-flat) and aggregate zero initialization of both scratch
-// arrays. None emits bitset<10>::test. Aggregate zero initialization scores
-// above memset; keep the accesses while resolving the caller's inliner state.
-// Mac 0x2351c8..0x235208 keeps one cell position in memory for both scans
-// (level stored once, row and column rewritten per iteration) and looks it
-// up through the generator's by-value getMapItem (the dead second copy at
-// 0x235294/0x235598).
-// Replay: both images refuse test (cost 58; isPlacementBlocked expands it
-// at 61) only if this root's budget per remaining site falls about a third,
-// i.e. a root cost near 754..825 or 19+ more free sites after the terrain
-// mask read. Mac 0x2352fc returns -5000 straight after destroying the
-// vector, so the footprint scan is not an inlined helper.
 // The 8x6 footprint plus a one-cell border; footprint cell (column, row)
 // is marks[column + 1][row + 1].
 // marks[c][r] lies at P + (1 - c, 1 - r): c grows west, r north. North is
@@ -3658,34 +3627,24 @@ void t_abstract_random_generator::readObjectPlacementRules()
 //      o # # # o  r = 2
 //      o # # P o  r = 1
 //      o o o o o  r = 0
-// The row and column counters are function-scope unsigned ints shared by the
-// cell scan and the footprint loops. This raises the game copy 91.6960 ->
-// 91.7438 and the h3maped copy 88.6247 -> 88.6538.
-// Semantic re-derivation (2026-12-06): every condition, clamp and bound
-// agrees with retail. Retail evaluates all four neighbor bounds before
-// either loop, in the order first row (0x536d42, min(y + 1, height)), last
-// row (0x536d57, max(y - 2, 0)), first column (0x536d81, min(x + 1,
-// width)), last column (0x536d9e, max(x - 2, 0)); the inner loop starts
-// from the hoisted first row (`mov eax, ebx` at 0x536dc2). Function-scope
-// bound locals in that order: game 91.74 -> 92.35%, h3maped 88.65 -> 93.48%.
-// Residual there: ours strength-reduces the mark loop to a pointer walk.
-// Failed probes: neighbor bounds hoisted into block-scoped locals with a
-// reference marks update (86.34); unsigned neighbor counters with static_cast
-// bounds (87.89); an 80-step declaration-order search found no order above
-// 91.7438, and equal-score orders are not adopted without retail evidence.
-// 2026-12-06: both retail copies leave the mark loop unreduced (index
-// recomputed, a dead `lea` of the cell address after the `or`); h3maped's is
-// also unrotated. `nearRow = firstRow; while (1) { if (nearRow >= lastRow)
-// break; ...; ++nearRow; }` reproduces h3maped's loop exactly (93.48 ->
-// 94.43) but costs ~6 cb, so getBCellPassable's test is no longer refused
-// and the call stays out of line; the game copy then stays unrotated where
-// retail rotates (91.74 -> 89.41). Not adopted. A plain while, for(;;)+break,
-// a reference local per cell and a function-scope cell pointer shared with
-// the first scan all keep the reduced loop (86.32-93.48).
-// 2026-12-07: the game build's calls now equal retail's (the three bitset
-// tests stay calls; `vc6 states` finds no budget difference at root cost
-// 1498), so the "Residual" and "Replay" lines above are history; what is
-// left is the mark loop's reduction and the frame.
+// Written as the /Od SoD 3.1 game has it (0x6017e0, byte-equal at /Od /ZI
+// but for getObject's by-value return, see TRmgMapItem, and the marks):
+// every local declared up front in that frame order
+// (the neighbour bounds as one rectangle, the neighbour cell a point), the
+// marks indexed in place, the terrain test through Loki's const
+// getTerrainMask and the bitset's const subscript, the object count and
+// the five placement marks through accessors, and the touched test written
+// out twice. Both images then exact: game 92.35, map editor 93.48 -> 100.
+// That retires the earlier probes (memset versus aggregate zeroing, bound
+// orders, the pointer-reduced mark loop, the bitset test budget). The /Od
+// frame opens with the three marks as local constants (1, 2, 4 at -0x14..
+// -0x1c); the header enum is kept: written as locals with the enum
+// dropped, the game's type_quest_creature_def::generate leaves exact.
+// Mac 0x2351c8..0x235208 keeps one cell position in memory for both scans
+// (level stored once, row and column rewritten per iteration) and looks it
+// up through the generator's by-value getMapItem; Mac 0x2352fc returns
+// -5000 straight after destroying the vector, so the footprint scan is not
+// an inlined helper.
 VA(0x00536BC0, 0x5F4)
 MAC_ADDRESS(0x23515c, 0x7a0) // anchor-callee 0x5375ff; thiscall, ret 0x10; retail-only
 VA_AT(h3maped, 0x0049e1bf, 0x50e)
@@ -3693,72 +3652,69 @@ int t_abstract_random_generator::scoreObjectPlacement(
     TRmgObjectPropertiesRef* properties, TRmgMapPosition position)
 {
     TObjectType* prototype = properties->m_prototype;
+    unsigned int column = 0;
+    unsigned int row = 0;
+    TRmgMapPosition cell;
+    TRmgMapItem* item;
     std::vector<type_object*> affected;
     unsigned char terrainSeen[kNumTerrainTypes];
+    TRmgPoint nearCell;
     unsigned int marks[OBJECT_MASK_WIDTH + 2][OBJECT_MASK_HEIGHT + 2];
-    TRmgMapPosition cell;
-    type_object* object;
+    TRmgZoneBounds nearBounds;
     int index;
-    unsigned int mark;
-    int priority;
-    TRmgMapItem* item;
-    bool wasTouched;
+    int score;
+    int ruleIndex;
+    bool hasPositiveTerrain;
     TRmgObjectPlacementRule* rule;
-    unsigned int row;
-    unsigned int column;
-    int nearColumn;
-    int nearRow;
-    int firstRow;
-    int lastRow;
-    int firstColumn;
-    int lastColumn;
+    type_object* object;
+    bool wasTouched;
+    int priority;
+    int objectPriority;
+    unsigned int mark;
     memset(terrainSeen, 0, sizeof(terrainSeen));
     memset(marks, 0, sizeof(marks));
     cell.m_z = position.m_z;
     for (row = 0; row < prototype->getHeight(); ++row) {
-        cell.m_y = position.getY() - row;
-        if (cell.getY() < 0 || cell.getY() >= m_map.getHeight())
+        cell.m_y = position.m_y - row;
+        if (cell.m_y < 0 || cell.m_y >= m_map.getHeight())
             continue;
         for (column = 0; column < prototype->getWidth(); ++column) {
-            cell.m_x = position.getX() - column;
-            if (cell.getX() < 0 || cell.getX() >= m_map.getWidth())
+            cell.m_x = position.m_x - column;
+            if (cell.m_x < 0 || cell.m_x >= m_map.getWidth())
                 continue;
             if (!prototype->getBCellPlaced(column, row))
                 continue;
-            unsigned int& markCell = marks[column + 1][row + 1];
-            markCell |= RMG_PLACEMENT_OVERLAP;
-            if (!prototype->getBCellPassable(column, row)) {
-                markCell |= RMG_PLACEMENT_BLOCKED;
-                item = getMapItem(cell);
-                if (!prototype->isAllowedTerrain(item->getLandType()))
-                    return RMG_PLACEMENT_INVALID;
-                if (item->hasPathClearance())
-                    return RMG_PLACEMENT_INVALID;
-
-                // Retail 0x536d34 overwrites the complete mark with one
-                // before marking the surrounding area; retain that store.
-                terrainSeen[item->getLandType()] = 1;
-                markCell = RMG_PLACEMENT_ADJACENT;
-                firstRow = position.getY() - min(cell.getY() + 1, m_map.getHeight()) + 1;
-                lastRow = position.getY() - max(cell.getY() - 2, 0) + 1;
-                firstColumn = position.getX() - min(cell.getX() + 1, m_map.getWidth()) + 1;
-                lastColumn = position.getX() - max(cell.getX() - 2, 0) + 1;
-                for (nearColumn = firstColumn; nearColumn < lastColumn; ++nearColumn) {
-                    for (nearRow = firstRow; nearRow < lastRow; ++nearRow)
-                        marks[nearColumn][nearRow] |= RMG_PLACEMENT_ADJACENT;
-                }
+            marks[column + 1][row + 1] |= RMG_PLACEMENT_OVERLAP;
+            if (prototype->getBCellPassable(column, row))
+                continue;
+            marks[column + 1][row + 1] |= RMG_PLACEMENT_BLOCKED;
+            item = getMapItem(cell);
+            if (!prototype->getTerrainMask()[item->getLandType()])
+                return RMG_PLACEMENT_INVALID;
+            if (item->hasPathClearance())
+                return RMG_PLACEMENT_INVALID;
+            terrainSeen[item->getLandType()] = 1;
+            // Retail bug: the blocked cell's whole mark is overwritten with
+            // the adjacent bit, dropping its overlap and blocked bits.
+            marks[column + 1][row + 1] = RMG_PLACEMENT_ADJACENT;
+            nearBounds.m_minimumY = position.m_y - min(cell.m_y + 1, m_map.getHeight()) + 1;
+            nearBounds.m_maximumY = position.m_y - max(cell.m_y - 2, 0) + 1;
+            nearBounds.m_minimumX = position.m_x - min(cell.m_x + 1, m_map.getWidth()) + 1;
+            nearBounds.m_maximumX = position.m_x - max(cell.m_x - 2, 0) + 1;
+            for (nearCell.m_x = nearBounds.m_minimumX; nearCell.m_x < nearBounds.m_maximumX; ++nearCell.m_x) {
+                for (nearCell.m_y = nearBounds.m_minimumY; nearCell.m_y < nearBounds.m_maximumY; ++nearCell.m_y)
+                    marks[nearCell.m_x][nearCell.m_y] |= RMG_PLACEMENT_ADJACENT;
             }
         }
     }
 
+    score = 0;
+    hasPositiveTerrain = false;
     rule = properties->m_placementRule;
-    int score = 0;
-    bool hasPositiveTerrain = false;
-    for (int terrain = 0; terrain < kNumTerrainTypes; ++terrain) {
-        if (terrainSeen[terrain]) {
-            int terrainScore = rule->m_terrainScores[terrain];
-            score += terrainScore;
-            if (terrainScore > 0)
+    for (index = 0; index < kNumTerrainTypes; ++index) {
+        if (terrainSeen[index]) {
+            score += rule->m_terrainScores[index];
+            if (rule->m_terrainScores[index] > 0)
                 hasPositiveTerrain = true;
         }
     }
@@ -3769,13 +3725,12 @@ int t_abstract_random_generator::scoreObjectPlacement(
 
     properties->buildOverlapPriorities();
     for (row = 0; row < prototype->getHeight() + 2; ++row) {
-        cell.m_y = position.getY() - row + 1;
-        if (cell.getY() < 0 || cell.getY() >= m_map.getHeight())
+        cell.m_y = position.m_y - row + 1;
+        if (cell.m_y < 0 || cell.m_y >= m_map.getHeight())
             continue;
-        for (column = 0; column < prototype->getWidth() + 2;
-             ++column) {
-            cell.m_x = position.getX() - column + 1;
-            if (cell.getX() < 0 || cell.getX() >= m_map.getWidth())
+        for (column = 0; column < prototype->getWidth() + 2; ++column) {
+            cell.m_x = position.m_x - column + 1;
+            if (cell.m_x < 0 || cell.m_x >= m_map.getWidth())
                 continue;
             mark = marks[column][row];
             if (!mark)
@@ -3785,27 +3740,28 @@ int t_abstract_random_generator::scoreObjectPlacement(
                 continue;
             if (mark & RMG_PLACEMENT_OVERLAP)
                 priority = properties->m_overlapPriorities[column - 1][row - 1];
-            for (index = 0; index < static_cast<int>(item->m_objects.size());
-                 ++index) {
+            for (index = 0; index < item->getObjectCount(); ++index) {
                 object = item->getObject(index);
-                wasTouched = object->isPlacementTouched();
+                wasTouched = object->isAdjacentToCandidate() || object->isBlockedByCandidate()
+                    || object->isOverlapsCandidate();
                 if (mark & RMG_PLACEMENT_OVERLAP) {
-                    object->m_properties->buildOverlapPriorities();
-                    if (object->m_properties->m_overlapPriorities
-                            [object->m_position.getX() - cell.getX()][object->m_position.getY() - cell.getY()]
-                        <= priority)
-                        object->m_candidateCovers = true;
+                    object->getProperties()->buildOverlapPriorities();
+                    objectPriority = object->getOverlapPriority(cell.m_x, cell.m_y);
+                    if (objectPriority <= priority)
+                        object->setCandidateCovers();
                     else
-                        object->m_candidateBehind = true;
-                    object->m_overlapsCandidate = true;
+                        object->setCandidateBehind();
+                    object->setOverlapsCandidate();
                 }
                 if (mark & RMG_PLACEMENT_ADJACENT)
-                    object->m_adjacentToCandidate = true;
+                    object->setAdjacentToCandidate();
                 if (mark & RMG_PLACEMENT_BLOCKED)
-                    object->m_blockedByCandidate = true;
-                if (!wasTouched && object->isPlacementTouched())
+                    object->setBlockedByCandidate();
+                if (!wasTouched
+                    && (object->isAdjacentToCandidate() || object->isBlockedByCandidate()
+                        || object->isOverlapsCandidate()))
                     affected.push_back(object);
-                if (object->m_candidateBehind && object->m_candidateCovers)
+                if (object->isCandidateBehind() && object->isCandidateCovers())
                     break;
             }
         }
@@ -3813,16 +3769,20 @@ int t_abstract_random_generator::scoreObjectPlacement(
 
     for (index = 0; index < affected.size(); ++index) {
         object = affected[index];
-        if (object->m_blockedByCandidate) {
-            if (!object->m_properties->m_placementRule)
+        if (object->isBlockedByCandidate()) {
+            if (!object->getProperties()->m_placementRule) {
                 score = RMG_PLACEMENT_INVALID;
-            else
-                score += rule->m_blockedScores[object->m_properties->m_placementRule->m_index];
-        } else if (object->m_adjacentToCandidate) {
-            if (object->m_properties->m_placementRule)
-                score += rule->m_adjacentScores[object->m_properties->m_placementRule->m_index];
+            } else {
+                ruleIndex = object->getProperties()->m_placementRule->m_index;
+                score += rule->m_blockedScores[ruleIndex];
+            }
+        } else if (object->isAdjacentToCandidate()) {
+            if (object->getProperties()->m_placementRule) {
+                ruleIndex = object->getProperties()->m_placementRule->m_index;
+                score += rule->m_adjacentScores[ruleIndex];
+            }
         }
-        if (object->m_candidateBehind && object->m_candidateCovers)
+        if (object->isCandidateBehind() && object->isCandidateCovers())
             score = RMG_PLACEMENT_INVALID;
         object->clearPlacementMarks();
     }
@@ -10509,91 +10469,25 @@ void type_random_map_generator::markRiverOutletTargets()
 
 // The view-map constructor takes the fourth level-count argument retained by
 // Mac 0x24db6c/0x24dba8 (its single-plane default emits identical bytes).
-// The bounds test and map view read the dimensions through the map's
-// accessors, as createRiverToJoin does: their sites restore the retained
-// getMapItem(0, 0) call of the expanded reset.
-// The delta prototype filter calls bitset::test, as Mac 0x24dcac does; the
-// editor then keeps retail's direct _Xran call, where operator[] leaves
-// reference::operator bool vetoed. Reading the neighbour, delta and painter
-// coordinates through the point accessors (as markRiverCoastTarget does)
-// restores the bounds-loop position constructor; the delta block's drawTo
-// back to the outlet keeps fields.
 // The river delta is placed at a translated outlet: Mac 0x24dd44..0x24ddac
 // copies the outlet and an 8-byte offset entry as operator+'s by-value
-// operands and stores the sum back into the outlet's slot (0x188) before
-// addObject; its step then translates the saved outlet (`position`, slot
-// 0x1ac). The offset table is therefore a TRmgPoint array (a class with a
-// constructor and no destructor: VC6 registers the bare-`ret` atexit
-// callback 0x549790). That shape makes h3maped's CFG exact (93.04 ->
-// 96.44) and names the delta-index tables (const_1409e0/const_1409f0).
-// Residual (game): retail retains the delta and step position
-// constructors inside the two translations, bitset::test's _Xran and one
-// early _Destroy; the inline solver finds no fit within three edits (all
-// four need smaller nested budgets). h3maped: the prototype loop keeps the
-// terrain mask in a register where retail keeps 1 in edi, and the step's
-// table index is scaled differently; the g_rmgDirections loop bound that
-// retail labels as the adjacent shipyard offsets and the ICF-folded
-// ~vector label (retail names the vector<unsigned char> twin) are labels.
-// Mac 0x24d524..0x24d544 stores the three seeds' (-1, -1, -1) predecessor
-// in the slot (0x1ac) that later holds the popped and drawn position, and
-// 0x24db88/0x24dbc0 read the level map's plane and the painter's start from
-// it: one position variable serves both roles.
-// Mac 0x24d9b0..0x24d9dc tests the translated position's bounds before the
-// tile lookup with a branch per comparison (x read once, y through the
-// position's address), as createRiverToJoin's and addObject's in-place
-// accessor tests compile. With contains() CodeWarrior materialises the
-// partial results (li 1 / clrlwi.) and emits 718 instructions against
-// retail's 704; the in-place test gives 702. Not adopted: the in-place
-// form measures game 86.34 (caller cb 1616; contains()'s 74 no longer
-// charged), editor unchanged, so contains() stays until the budget below is
-// explained.
-// Game inline state with contains() (cb 1560, 2026-12-04): the call
-// sequence differs from retail in two decisions only. type_object's
-// constructor must expand clearPlacementMarks (nested budget 51 against cb
-// 52) and the delta's operator+ must refuse the position constructor (50
-// against 48); the step's already refuses it (47). Replay: with B the
-// depth-1 budget at the type_object constructor and n the depth-1 sites
-// left there, both hold only for n <= 14 and 96 + 52n <= B < 156 + 48n
-// (now n = 19, B = 1069; in-place bounds B = 1206). Retail therefore spends
-// about 290 more before the delta (430 with the Mac bounds form) and has
-// at least five fewer depth-1 sites after it. unsigned nextCost (Mac
-// compares it unsigned, 0x24da8c) adds two tuples and flips the step's
-// constructor (84.77).
-// The delta and the step follow Mac 0x24dd44..0x24de24: both translations
-// copy their by-value operator+ operands and store the sum into
-// nextPosition's slot (0x188), the delta before addObject reads it, and the
-// step translates position (slot 0x1ac). The explicit TRmgMapPosition(
-// nextPosition.m_x + ...) step this replaced (game 93.55, editor 90.53) was
-// field arithmetic standing in for that operator; this form measures game
-// 86.61, editor 93.65 (2026-12-04). Game residue is the inline budget:
-// retail calls the position constructor inside both operator+ sites (our
-// nested budgets 55 and 52 against its cb 48) and keeps vector<int>'s
-// _Destroy at the early return (63 against 49), which needs about 430 less
-// depth-1 budget by then (caller cb 1616, initial budget 3232).
+// operands. The offset table is therefore a TRmgPoint array (a class with
+// a constructor and no destructor: VC6 registers the bare-`ret` atexit
+// callback 0x549790).
+// Written as the /Od SoD 3.1 game has it (0x61dfa0, byte-equal at /Od /ZI):
+// the locals declared up front in that frame order, one index for the
+// opposite side and the delta choice, the bounds tested in place, the cell
+// read through TRmgMapItem's routing accessors, the delta prototype through
+// getRecommendedTerrainMask's const subscript, the painter through its
+// forwarder, the step's direction doubled by a shift. Map editor 93.13 ->
+// exact. Game 90.01 -> 88.85: retail calls the position constructor inside
+// both operator+ sites, expands type_object's clearPlacementMarks and
+// bitset<10>::test. The /Od constructor (0x5fd6f0, the point default-
+// constructed and the three coordinates assigned in the body) gives 95.51
+// but leaves floodWaterZoneDistances, connectZones and buildRoadCostMap
+// exact no longer until they take their /Od shapes too.
 // Retail 0x630000 has seven unwind actions in the same destructor order
-// as the reconstructed object. The fourth destroys type_river_map at
-// [ebp-0x78]. VC6 placed it at [ebp-0x90] in the measured object, so
-// its lea needs a four-byte displacement. This accounts for the entire
-// 71 vs. 68 byte difference across the seven actions before the handler.
-// Release-evaluated bounds checks (2026-12-05, refuted): the two game
-// decisions are joint constraints at type_object's constructor (B the
-// depth-1 budget there, n the depth-1 sites from it on): clearPlacementMarks
-// expands only if (B - 96) / n >= 52 and the delta's operator+ refuses the
-// position constructor only if (B - 204) / (n - 1) < 48, so n <= 14 and
-// B <= 828 wherever any charge sits, while the tail's expansions (three
-// TPoint, three getMapItem, ~type_random_map with ??_E, two ~vector with
-// _Destroy) need B >= ~1100. No root edit fits both ends. Measured with the
-// in-place bounds test, game / editor: three HOMM3_RELEASE_VERIFY(contains())
-// seed checks 90.79 / flat (only the delta constructor still differs), one
-// 86.15 / 93.80, the popped and outlet positions lower; fields for the
-// TTilePoint arguments 78.31 / 90.41. CodeWarrior keeps each discarded
-// contains() (about 20 instructions; 763 against retail's 704), so Mac
-// rules the checks out. The solver's fits all change a shared callee cost
-// (TRmgMapPosition(int, int, int) +3 or more), which already breaks
-// floodWaterZoneDistances' calls.
-// 2026-12-07 state oracle (game): real C2 over root costs 1440..1600 tops
-// out at 90.79 (1568..1584; this body 1560, 90.01); the solver's fits all
-// change shared callee costs (the position constructor +3).
+// as the reconstructed object.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
 void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
@@ -10601,21 +10495,22 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
     resetMovementCosts();
 
     TRmgMapPosition position(-1, -1, -1);
-    TRmgMapPosition nextPosition;
-    int direction;
-
-    TRmgMapItem* mapItem;
-
     std::vector<TRmgMapPosition> openPositions;
     std::vector<int> openCosts;
+    int positionCost;
+    int nextCost;
+    TRmgMapItem* mapItem;
+    TRmgMapPosition nextPosition;
+    int direction;
+    int index;
+    bool sourceIsSnow;
+    int riverType;
 
     openPositions.push_back(source);
     openCosts.push_back(0);
     mapItem = m_map.getMapItem(source);
     mapItem->setMovementCost(0, position);
 
-    bool sourceIsSnow;
-    int riverType;
     if (mapItem->getLandType() == eTerrainSnow) {
         sourceIsSnow = true;
         riverType = 2;
@@ -10642,35 +10537,35 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
         openPositions.pop_back();
 
         mapItem = m_map.getMapItem(position);
-        int positionCost = mapItem->m_movement.m_cost;
+        positionCost = mapItem->getMovementCost();
         for (direction = 0; direction < RMG_DIRECTION_COUNT; direction += RMG_CARDINAL_DIRECTION_STEP) {
             nextPosition = position + g_rmgDirections[direction];
-
-            if (!contains(nextPosition))
+            if (nextPosition.m_x < 0 || nextPosition.m_x >= m_map.getWidth()
+                || nextPosition.m_y < 0 || nextPosition.m_y >= m_map.getHeight())
                 continue;
 
             mapItem = m_map.getMapItem(nextPosition);
-            if (mapItem->getLandType() == eTerrainWater
-                || mapItem->getLandType() == eTerrainRock
-                || mapItem->isNearRiver()
-                || (mapItem->getLandType() == eTerrainSnow) != sourceIsSnow)
+            if (mapItem->getLandType() == eTerrainWater || mapItem->getLandType() == eTerrainRock)
+                continue;
+            if (mapItem->isNearRiver())
+                continue;
+            if ((mapItem->getLandType() == eTerrainSnow) != sourceIsSnow)
                 continue;
 
-            int nextCost = positionCost + (rand() & 31) + 1;
-            if (mapItem->m_tile.m_roadType)
+            nextCost = positionCost + (rand() & 31) + 1;
+            if (mapItem->getRoadType())
                 nextCost += 30;
-
-            if (nextCost >= mapItem->m_movement.m_cost)
+            if (nextCost >= mapItem->getMovementCost())
                 continue;
 
-            int oppositeDirection = ((direction - 4) >> 1) & 3;
-            if (mapItem->m_tileData.m_blockedDirections
-                & (1 << oppositeDirection))
+            // The side of the next cell facing this one (cardinal steps).
+            index = (direction + 4) & 7;
+            index >>= 1;
+            if ((1 << index) & mapItem->getBlockedDirections())
                 continue;
 
             mapItem->setMovementCost(nextCost, position);
-            insertRmgWorkItem(
-                openPositions, openCosts, nextPosition, nextCost);
+            insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
 
             if (mapItem->isRiverOutletTarget()) {
                 openPositions.clear();
@@ -10681,7 +10576,7 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
 
 #if defined(HOMM3_RMG_HOTFIX)
     // Draw only to an outlet target the search reached.
-    if (!mapItem->isRiverOutletTarget() || mapItem->m_movement.m_cost >= RMG_UNREACHED_COST)
+    if (!mapItem->isRiverOutletTarget() || mapItem->getMovementCost() >= RMG_UNREACHED_COST)
         return;
 #else
     // Retail bug: tests the last inspected tile, even an unreached one.
@@ -10690,17 +10585,21 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
 #endif
 
     position = nextPosition;
-    mapItem->m_tileData.m_riverOutletTarget = 1;
+    mapItem->setRiverOutletTarget(true);
 
     type_random_map levelMap(m_map.getMapItem(0, 0, position.m_z),
         m_map.getWidth(), m_map.getHeight(), 1);
     type_river_map mapAdapter(&levelMap);
     TRiverPlacementOp riverPainter(
-        &mapAdapter, riverType, TTilePoint(position.getX(), position.getY()));
+        &mapAdapter, riverType, TTilePoint(position.m_x, position.m_y));
 
-    if (mapItem->m_tileData.m_blockedDirections) {
+    if (mapItem->getBlockedDirections()) {
+        int prototypeIndex;
+        TObjectType* prototype;
+        type_object* riverDelta;
+        int landType;
         for (direction = 0; direction < RMG_CARDINAL_DIRECTION_COUNT; ++direction) {
-            if (mapItem->m_tileData.m_blockedDirections & (1 << direction))
+            if (mapItem->getBlockedDirections() & (1 << direction))
                 break;
         }
 
@@ -10719,43 +10618,42 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
             TRmgPoint(1, -2)
         };
 
-        int deltaIndex = sourceIsSnow
-            ? g_rmgSnowRiverDeltaIndex[direction]
-            : g_rmgLandRiverDeltaIndex[direction];
-        int landType = mapItem->getLandType();
-        int prototypeIndex = 0;
-        for (; prototypeIndex < m_objectPrototypes[TERRAIN_RIVER_DELTA].size();
+        if (sourceIsSnow)
+            index = g_rmgSnowRiverDeltaIndex[direction];
+        else
+            index = g_rmgLandRiverDeltaIndex[direction];
+        landType = mapItem->getLandType();
+        for (prototypeIndex = 0; prototypeIndex < m_objectPrototypes[TERRAIN_RIVER_DELTA].size();
              ++prototypeIndex) {
-            TRmgObjectPropertiesRef* properties =
-                m_objectPrototypes[TERRAIN_RIVER_DELTA][prototypeIndex];
-            const TObjectType* prototype = properties->m_prototype;
-            if (prototype->isRecommendedTerrain(landType)
-                && deltaIndex-- == 0)
+            prototype = m_objectPrototypes[TERRAIN_RIVER_DELTA][prototypeIndex]->m_prototype;
+            if (!prototype->getRecommendedTerrainMask()[landType])
+                continue;
+            if (!index--)
                 break;
         }
 
         if (prototypeIndex == m_objectPrototypes[TERRAIN_RIVER_DELTA].size())
             return;
 
-        type_object* riverDelta = new type_object(
-            m_objectPrototypes[TERRAIN_RIVER_DELTA][prototypeIndex]);
-        nextPosition = nextPosition + riverDeltaOffsets[direction];
+        riverDelta = new type_object(m_objectPrototypes[TERRAIN_RIVER_DELTA][prototypeIndex]);
+        nextPosition = position + riverDeltaOffsets[direction];
         addObject(riverDelta, nextPosition);
 
-        nextPosition = position + g_rmgDirections[direction * 2];
-        riverPainter.m_walker.drawTo(TTilePoint(nextPosition.getX(), nextPosition.getY()));
+        direction <<= 1;
+        nextPosition = position + g_rmgDirections[direction];
+        riverPainter(TTilePoint(nextPosition.m_x, nextPosition.m_y));
         mapItem = m_map.getMapItem(nextPosition);
-        mapItem->m_tileData.m_riverOutletTarget = 1;
+        mapItem->setRiverOutletTarget(true);
 
-        riverPainter.m_walker.drawTo(TTilePoint(position.getX(), position.getY()));
+        riverPainter(TTilePoint(position.m_x, position.m_y));
         mapItem = m_map.getMapItem(position);
     }
 
-    while (mapItem->m_movement.m_cost > 0) {
-        position = mapItem->m_previousTile;
+    while (mapItem->getMovementCost() > 0) {
+        position = mapItem->getPreviousTile();
         mapItem = m_map.getMapItem(position);
-        mapItem->m_tileData.m_riverOutletTarget = 1;
-        riverPainter.m_walker.drawTo(TTilePoint(position.getX(), position.getY()));
+        mapItem->setRiverOutletTarget(true);
+        riverPainter(TTilePoint(position.m_x, position.m_y));
     }
 }
 
