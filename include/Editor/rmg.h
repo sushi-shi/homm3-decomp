@@ -1120,6 +1120,13 @@ public:
 
     type_seer_hut(TRmgObjectPropertiesRef* properties);
     virtual void write(TAbstractFile* outfile, int version);
+    // The /Od SoD 3.1 game's creature-reward setter (0x602710), called by
+    // the creature quest definition's generate. Role-derived name.
+    void setCreatureReward(int creatureType, int creatureCount)
+    {
+        m_creatureType = creatureType;
+        m_creatureCount = creatureCount;
+    }
 };
 SIZE(type_seer_hut, 0x34);
 
@@ -1239,6 +1246,10 @@ struct TRmgMapItem {
     // type 0x5ff800, blocked sides 0x61ec30, predecessor 0x611d20, outlet
     // mark 0x601150). Role-derived names.
     unsigned int getMovementCost() const { return m_movement.m_cost; }
+    // The /Od SoD 3.1 game's zone-crossing reads (path cost 0x5ff420,
+    // direction 0x6130b0, both in createGroundConnection). Role-derived names.
+    unsigned int getZonePathCost() const { return m_movement.m_zonePathCost; }
+    unsigned int getConnectionDirection() const { return m_tileData.m_connectionDirection; }
     int getRoadType() const { return m_tile.m_roadType; }
     unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
     TRmgMapPosition getPreviousTile() const { return m_previousTile; }

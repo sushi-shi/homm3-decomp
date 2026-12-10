@@ -2769,6 +2769,9 @@ int type_quest_creature_def::getValue(TRmgZone* zone, type_random_map_generator*
     return (2 * value - 4000) / 3;
 }
 
+// The hut's creature reward goes through its setter, as the /Od SoD 3.1
+// game has it (0x5fcf30 calls 0x602710; byte-equal at /Od), in place of a
+// count local and two field stores.
 VA(0x00534B90, 0xE7)
 MAC_ADDRESS(0x2327ec, 0xa4) // anchor-vtable + canonical hut/wrapper allocations; ret 0xc
 type_object* type_quest_creature_def::generate(TRmgObjectPropertiesRef* properties,
@@ -2777,9 +2780,7 @@ type_object* type_quest_creature_def::generate(TRmgObjectPropertiesRef* properti
     type_seer_hut* seerHut = new type_seer_hut(properties);
     TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, 0x41, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
-    int count = m_creatureCount;
-    seerHut->m_creatureType = m_creatureType;
-    seerHut->m_creatureCount = count;
+    seerHut->setCreatureReward(m_creatureType, m_creatureCount);
     return object;
 }
 
@@ -6341,40 +6342,49 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
 // against 212 without it; retail 214) and is byte-identical in both
 // Windows images, so the sum takes the entry directly. The seed appends
 // use push_back directly.
-// The neighbour bounds read through getX()/getY(), as in the identical
-// tests of addObject and the river floods (Mac reads y through the
-// neighbour's address in both). The four free accessor sites leave the
-// popped position's erase out of line and expand the helper's position
-// insert to its count form, as retail does; field reads did the reverse.
+// Written as the /Od SoD 3.1 game has it (0x60f910, byte-equal at /Od):
+// locals at function scope in its frame order, one cell pointer for the
+// seed, the popped cell and the neighbours, the path cost through
+// getZonePathCost() and the zone through getZone(), the neighbour bounds
+// as field reads. Both images are exact (the getX()/getY() bounds were
+// needed before only to balance the direct cell fields). With the /Od
+// TRmgMapPosition(x, y, z) body (cost 58 against 48) the game copy drops to
+// 94.24: the replay wants that constructor at 41..50 here, and at 56..63 in
+// createGroundConnection.
 VA(0x0053F1A0, 0x2C6)
 MAC_ADDRESS(0x240ee4, 0x358)
 void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position, int zoneIndex)
 {
     std::vector<TRmgMapPosition> positions;
     std::vector<int> costs;
+    unsigned int currentCost;
+    unsigned int nextCost;
+    TRmgMapItem* item;
+    TRmgMapPosition next;
+    int direction;
     positions.push_back(position);
     costs.push_back(0);
-    TRmgMapItem* seed = m_map.getMapItem(position);
-    seed->setZonePath(0, 0, 0);
+    item = m_map.getMapItem(position);
+    item->setZonePath(0, 0, 0);
     while (positions.size() > 0) {
         position = positions.back();
         costs.pop_back();
         positions.pop_back();
-        unsigned currentCost = m_map.getMapItem(position)->m_movement.m_zonePathCost;
-        for (int direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
-            TRmgMapPosition next = position + g_rmgDirections[direction];
-            if (next.getX() < 0 || next.getX() >= m_map.getWidth()
-                || next.getY() < 0 || next.getY() >= m_map.getHeight())
+        item = m_map.getMapItem(position);
+        currentCost = item->getZonePathCost();
+        for (direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
+            next = position + g_rmgDirections[direction];
+            if (next.m_x < 0 || next.m_x >= m_map.getWidth()
+                || next.m_y < 0 || next.m_y >= m_map.getHeight())
                 continue;
-            TRmgMapItem* item = m_map.getMapItem(next);
-            if (item->m_zoneState.m_zone != zoneIndex)
+            item = m_map.getMapItem(next);
+            if (item->getZone() != zoneIndex)
                 continue;
-            unsigned nextCost;
             if (direction & 1)
                 nextCost = currentCost + 3;
             else
                 nextCost = currentCost + 2;
-            if (nextCost >= item->m_movement.m_zonePathCost)
+            if (nextCost >= item->getZonePathCost())
                 continue;
             item->setZonePath(nextCost, direction, 0);
             insertRmgWorkItem(positions, costs, next, nextCost);
@@ -7223,6 +7233,18 @@ void type_random_map_generator::placeGuard(int value, TRmgMapPosition position)
 // the registers above. (`vc6 states` reported a destructor difference here
 // from a capture compiled without the unit's .pch; that report does not hold
 // for the real object.)
+// 2026-12-10: written as the /Od SoD 3.1 game has it (0x6128f0, byte-equal
+// at /Od): function-scope candidates, index, item, cost, other, count,
+// selected, position and border colour in its frame order; one index for
+// both loops, one item and one other position for the scan and the
+// crossings; the cell reads through getZone(), getConnectionZone(),
+// getObjectCount(), getConnectionDirection() and getZonePathCost(); the
+// destination's template and terrain through their getters; the entrances
+// sliced from the positions. The editor stays exact; the game is 95.91 (from
+// 99.03): retail's early-return destructor expansion needs root cost
+// 886..911 (919 here) or a heavier TRmgMapPosition(x, y, z). The /Od body of
+// that constructor (the base default-constructed, then three stores) makes
+// this function exact but lowers floodWaterZoneDistances (see there).
 VA(0x00541140, 0x63A)
 MAC_ADDRESS(0x243af8, 0x53c) // anchor-callee ConnectZones 0x543550; retail-only
 bool type_random_map_generator::createGroundConnection(
@@ -7233,38 +7255,42 @@ bool type_random_map_generator::createGroundConnection(
 {
     int sourceZone = source->getTemplateZone()->m_zoneIndex;
     TRmgZone* destination = m_zones[connection->m_destination->m_zoneIndex];
-    int destinationZone = destination->m_templateZone->m_zoneIndex;
+    int destinationZone = destination->getTemplateZone()->m_zoneIndex;
     if (source->getLevelPosition().m_z != destination->getLevelPosition().m_z)
         return false;
     if (source->getTerrain() == eTerrainWater)
         return false;
-    if (destination->m_terrain == eTerrainWater)
+    if (destination->getTerrain() == eTerrainWater)
         return false;
 
     std::vector<TRmgMapPosition> candidates;
+    int index;
+    TRmgMapItem* item;
+    int cost;
     int eligibleCount = 0;
     int bestCost = RMG_MAXIMUM_CROSSING_COST;
-    for (int index = 0; index < borderItems->size(); ++index) {
-        TRmgMapItem* item = (*borderItems)[index];
-        if (item->m_zoneState.m_zone == sourceZone
-            && item->m_zoneState.m_connectionZone == destinationZone
-            && static_cast<int>(item->m_objects.size()) <= 0) {
-            TRmgMapPosition other = (*borderPositions)[index]
-                + g_rmgDirections[item->m_tileData.m_connectionDirection];
-            if (static_cast<int>(m_map.getMapItem(other)->m_objects.size()) <= 0) {
-                ++eligibleCount;
-                int cost = item->m_movement.m_zonePathCost;
-                if (cost <= bestCost) {
-                    if (cost < bestCost) {
-                        candidates.clear();
-                        bestCost = cost;
-                    }
-                    candidates.push_back((*borderPositions)[index]);
-                }
-            }
+    TRmgMapPosition other;
+    for (index = 0; index < borderItems->size(); ++index) {
+        item = (*borderItems)[index];
+        if (item->getZone() != sourceZone)
+            continue;
+        if (item->getConnectionZone() != destinationZone)
+            continue;
+        if (item->getObjectCount() > 0)
+            continue;
+        other = (*borderPositions)[index] + g_rmgDirections[item->getConnectionDirection()];
+        if (m_map.getMapItem(other)->getObjectCount() > 0)
+            continue;
+        ++eligibleCount;
+        cost = item->getZonePathCost();
+        if (cost > bestCost)
+            continue;
+        if (cost < bestCost) {
+            candidates.clear();
+            bestCost = cost;
         }
+        candidates.push_back((*borderPositions)[index]);
     }
-
     if (candidates.size() == 0)
         return false;
 
@@ -7273,43 +7299,40 @@ bool type_random_map_generator::createGroundConnection(
         guardValue = 0;
     else
         guardValue = getRmgGuardValue(connection->m_value, m_monsterStrength);
-
     if (bestCost == 1 && guardValue == 0 && !connection->m_placeBorderObjects)
         return true;
 
     int count = min((eligibleCount + 39) / 40, candidates.size());
-    for (int crossing = 0; crossing < count; ++crossing) {
-        int selected = rand() % candidates.size();
-        TRmgMapPosition position = candidates[selected];
-        TRmgMapItem* item = getMapItem(position);
-        TRmgMapPosition otherPosition = candidates[selected]
-            + g_rmgDirections[item->m_tileData.m_connectionDirection];
-
-        openConnectionPath(candidates[selected], connection->m_placeBorderObjects);
-        source->addEntrance(TRmgPoint(position.m_x, position.m_y));
-        openConnectionPath(otherPosition, connection->m_placeBorderObjects);
-        destination->addEntrance(TRmgPoint(otherPosition.m_x, otherPosition.m_y));
+    int selected;
+    TRmgMapPosition position;
+    int borderColor;
+    for (index = 0; index < count; ++index) {
+        selected = rand() % candidates.size();
+        position = candidates[selected];
+        item = getMapItem(position);
+        other = position + g_rmgDirections[item->getConnectionDirection()];
+        openConnectionPath(position, connection->m_placeBorderObjects);
+        source->addEntrance(position);
+        openConnectionPath(other, connection->m_placeBorderObjects);
+        destination->addEntrance(other);
         candidates.erase(candidates.begin() + selected);
-
         if (connection->m_placeBorderObjects) {
-            int borderColor = placeBorderGuard(position, RMG_SINGLE_BORDER_GUARD, destination);
+            borderColor = placeBorderGuard(position, RMG_SINGLE_BORDER_GUARD, destination);
             if (borderColor >= 0) {
                 markBorderObjectArea(position, borderColor);
                 guardValue = 0;
             }
-            borderColor = placeBorderGuard(otherPosition, RMG_SINGLE_BORDER_GUARD, source);
+            borderColor = placeBorderGuard(other, RMG_SINGLE_BORDER_GUARD, source);
             if (borderColor >= 0) {
-                markBorderObjectArea(otherPosition, borderColor);
+                markBorderObjectArea(other, borderColor);
                 guardValue = 0;
             }
         }
-
         if (guardValue > 0) {
-            if (!(rand() & 1)) {
+            if (!(rand() & 1))
                 placeGuard(guardValue, position);
-            } else {
-                placeGuard(guardValue, otherPosition);
-            }
+            else
+                placeGuard(guardValue, other);
         }
     }
     return true;
