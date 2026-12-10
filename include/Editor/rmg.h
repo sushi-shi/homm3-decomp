@@ -1324,7 +1324,7 @@ struct TRmgMapItem {
     // 0x613370); byte-neutral in both images against an unsigned char result.
     bool shouldPaintZoneTerrain() const
     {
-        return m_tileData.m_paintZoneTerrain;
+        return m_tileData.m_paintZoneTerrain != 0;
     }
     // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
     void setPaintZoneTerrain(bool paint) { m_tileData.m_paintZoneTerrain = paint; }
@@ -1334,7 +1334,7 @@ struct TRmgMapItem {
     // mask; keep this same ordinary query at each recovered boundary.
     bool isObjectEntrance() const
     {
-        return m_tileData.m_objectEntrance;
+        return m_tileData.m_objectEntrance != 0;
     }
 
     // ScoreObjectPlacement reads path clearance (bit 27) with shr/test dl.
@@ -1342,7 +1342,7 @@ struct TRmgMapItem {
     // condition instead folds to test dword ptr [item+0x28],imm.
     bool hasPathClearance() const
     {
-        return m_tileData.m_pathClearance;
+        return m_tileData.m_pathClearance != 0;
     }
 
     // Native Mac group callers expand this byte-valued predicate. The
@@ -1366,7 +1366,7 @@ struct TRmgMapItem {
     // caller's own and leaves the dword bit test.
     bool hasObstacleFill() const
     {
-        return m_tileData.m_obstacleFill;
+        return m_tileData.m_obstacleFill != 0;
     }
 
     // Border connections protect their cells from changes to path
@@ -1396,13 +1396,13 @@ struct TRmgMapItem {
     // Group fit 0x546ed5 shifts bit 23 and tests the byte result.
     bool isPlacementOutline() const
     {
-        return m_tileData.m_placementOutline;
+        return m_tileData.m_placementOutline != 0;
     }
     // Connection flood: the visited bit is read and written through the
     // same byte boundary the other flag queries use.
     bool isConnectionVisited() const
     {
-        return m_tileData.m_connectionVisited;
+        return m_tileData.m_connectionVisited != 0;
     }
     void setConnectionVisited()
     {
