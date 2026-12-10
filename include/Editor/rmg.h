@@ -1828,6 +1828,12 @@ struct TRmgZone {
     {
         return m_templateZone;
     }
+    // Only generate's debug trace reads it (the /Od SoD 3.1 game's body
+    // 0x60c1b0 returns the member). Role-derived name.
+    int getScaledSize() const
+    {
+        return m_scaledSize;
+    }
     const TRmgZoneBounds& getBounds() const
     {
         return m_bounds;

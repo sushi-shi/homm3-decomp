@@ -487,6 +487,30 @@ static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
     { WITCH_HUT, 3 },
 };
 
+// The generator's own debugger trace: debugTrace's body (game.cpp), under
+// the debug build only. The unoptimized SoD 3.1 game keeps it as this
+// object's first code (0x5f6590), called from openConnectionPath and
+// generate; Complete and every map editor lack its format strings, and
+// h3maped's import table has no dropped OutputDebugStringA a release body
+// would leave, so the body is compiled out with its calls. Name ours.
+#ifdef _DEBUG
+namespace {
+void rmgTrace(const char* format, ...)
+{
+    va_list args;
+    char buffer[4096];
+    va_start(args, format);
+    vsprintf(buffer, format, args);
+    va_end(args);
+    OutputDebugString(buffer);
+    OutputDebugString("\n");
+}
+}  // namespace
+#define RMG_TRACE(args) rmgTrace args
+#else
+#define RMG_TRACE(args)
+#endif
+
 namespace {
 
 // Defined ahead of the progress bar: retail's initializer (0x530da0) is the
@@ -6984,8 +7008,11 @@ void type_random_map_generator::openConnectionPath(
     int zone;
     item = getMapItem(position);
     zone = item->getZone();
-    if (item->getMovementCost() >= RMG_REACHED_COST_LIMIT)
+    if (item->getMovementCost() >= RMG_REACHED_COST_LIMIT) {
+        RMG_TRACE(("(%i,%i,%i) is unconnected.", position.m_x, position.m_y,
+                   position.m_z));
         return;
+    }
     while (item->getMovementCost() > 0) {
         if (item->isConnectionPresent()) {
             int guardColor = item->getGuardColor();
@@ -10880,10 +10907,17 @@ bool type_random_map_generator::generate()
         return false;
 #endif
     prepareZoneConnections();
-    for (zone = 0; zone < m_zones.size(); ++zone)
+    for (zone = 0; zone < m_zones.size(); ++zone) {
+        RMG_TRACE(("zone %i (%i,%i,%i) size %i",
+                   m_zones[zone]->getTemplateZone()->m_zoneIndex,
+                   m_zones[zone]->getLevelPosition().m_x,
+                   m_zones[zone]->getLevelPosition().m_y,
+                   m_zones[zone]->getLevelPosition().m_z,
+                   m_zones[zone]->getScaledSize()));
         if (m_zones[zone]->m_templateZone->m_kind == RMG_TEMPLATE_JUNCTION
             && m_zones[zone]->m_terrain != eTerrainWater)
             prepareJunctionZone(m_zones[zone]);
+    }
     placeMines();
     countPrimaryTownZones();
     buildZoneConnectionPaths();
