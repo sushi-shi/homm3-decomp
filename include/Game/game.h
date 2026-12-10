@@ -707,12 +707,20 @@ struct SavedGameHeader {
     unsigned char m_deadPlayer[kNumPlayers];
     int m_humanPlayer[kNumPlayers];
     int m_currentPlayer;
+    unsigned char* getDeadPlayers();
+    int* getHumanPlayers();
     SavedGameHeader();
     void Reset();
     int Save(TAbstractFile* outfile);
     int Load(TAbstractFile* infile);
 };
 SIZE(SavedGameHeader, 0x5a4);
+
+// The saved player tables' getters: the unoptimized SoD 3.1 game calls them
+// from TSingleSelectionWindow::UpdateGameVars (0x678ef0, 0x678f20). The names
+// are ours.
+inline unsigned char* SavedGameHeader::getDeadPlayers() { return m_deadPlayer; }
+inline int* SavedGameHeader::getHumanPlayers() { return m_humanPlayer; }
 
 struct TBlackMarket {
 public:

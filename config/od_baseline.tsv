@@ -10919,7 +10919,7 @@ singleselectionwindow	??0TSortMapsByVersion@@QAE@EE@Z	100.0000	100.0000	100.0000
 singleselectionwindow	??0TSortMapsByVictory@@QAE@E@Z	100.0000	100.0000	100.0000	0x0067b5a0	ambiguous	-
 singleselectionwindow	??0message@@QAE@XZ	100.0000	100.0000	100.0000	0x0041edc0	paired	tokens1:db1db9444520
 singleselectionwindow	??0t_map_list_update@@QAE@K@Z	100.0000	100.0000	100.0000	0x006806d0	ambiguous	tokens1:bb76c3485a66
-singleselectionwindow	??0type_map_creation_bar@@QAE@H@Z	94.9045	94.9045	94.9045	0x00668db0	paired	tokens1:2c933579418a
+singleselectionwindow	??0type_map_creation_bar@@QAE@H@Z	100.0000	100.0000	100.0000	0x00668db0	paired	tokens1:715393412f7f
 singleselectionwindow	??1?$auto_ptr@H@std@@QAE@XZ	-	0.0000	0.0000	-	unpaired	-
 singleselectionwindow	??1?$vector@UGameSelectionHeadersStruct@@V?$allocator@UGameSelectionHeadersStruct@@@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x006872b0	paired	-
 singleselectionwindow	??1?$vector@USHeaderRequest@@V?$allocator@USHeaderRequest@@@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x00687810	paired	-
@@ -10947,7 +10947,7 @@ singleselectionwindow	??8const_iterator@?$_Tree@HU?$pair@$$CBHUtype_map_hero_inf
 singleselectionwindow	??9const_iterator@?$_Tree@HU?$pair@$$CBHUtype_map_hero_info@@@std@@U_Kfn@?$map@HUtype_map_hero_info@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@@@3@@2@U?$less@H@2@V?$allocator@Utype_map_hero_info@@@2@@std@@QBE_NABV012@@Z	100.0000	100.0000	100.0000	0x00559b80	paired	-
 singleselectionwindow	??A?$bitset@$03@std@@QBE_NI@Z	-	0.0000	0.0000	-	unpaired	-
 singleselectionwindow	??A?$vector@UGameSelectionHeadersStruct@@V?$allocator@UGameSelectionHeadersStruct@@@std@@@std@@QAEAAUGameSelectionHeadersStruct@@I@Z	100.0000	100.0000	100.0000	0x00687680	paired	-
-singleselectionwindow	??A?$vector@USHeaderRequest@@V?$allocator@USHeaderRequest@@@std@@@std@@QAEAAUSHeaderRequest@@I@Z	100.0000	100.0000	100.0000	0x006878e0	ambiguous	-
+singleselectionwindow	??A?$vector@USHeaderRequest@@V?$allocator@USHeaderRequest@@@std@@@std@@QAEAAUSHeaderRequest@@I@Z	100.0000	100.0000	100.0000	0x006878e0	paired	-
 singleselectionwindow	??Cconst_iterator@?$_Tree@HU?$pair@$$CBHUtype_map_hero_info@@@std@@U_Kfn@?$map@HUtype_map_hero_info@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@@@3@@2@U?$less@H@2@V?$allocator@Utype_map_hero_info@@@2@@std@@QBEPBU?$pair@$$CBHUtype_map_hero_info@@@2@XZ	100.0000	100.0000	100.0000	0x00559b20	paired	-
 singleselectionwindow	??Dconst_iterator@?$_Tree@HU?$pair@$$CBHUtype_map_hero_info@@@std@@U_Kfn@?$map@HUtype_map_hero_info@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@@@3@@2@U?$less@H@2@V?$allocator@Utype_map_hero_info@@@2@@std@@QBEABU?$pair@$$CBHUtype_map_hero_info@@@2@XZ	100.0000	100.0000	100.0000	0x0055c580	paired	-
 singleselectionwindow	??RTSortMapsByLoss@@QBE_NABUGameSelectionHeadersStruct@@0@Z	100.0000	100.0000	100.0000	0x0068b030	paired	tokens1:c23bb46aefa6
@@ -10979,7 +10979,7 @@ singleselectionwindow	?BeginSavedGame@TSingleSelectionWindow@@QAE_NXZ	100.0000	1
 singleselectionwindow	?CalcPosition@TSingleSelectionWindow@@QAEHH@Z	100.0000	100.0000	100.0000	0x00686560	paired	-
 singleselectionwindow	?CanChooseHero@TSingleSelectionWindow@@QAE_NH@Z	87.7778	87.7778	87.7778	0x00684c70	paired	tokens1:cd95f7e6a4fd
 singleselectionwindow	?CanChooseTown@TSingleSelectionWindow@@QAE_NH@Z	100.0000	100.0000	100.0000	0x00684b10	paired	tokens1:86f39212abff
-singleselectionwindow	?CheckFaces@TSingleSelectionWindow@@QAEXXZ	74.0000	74.0000	74.0000	0x006836d0	paired	tokens1:75f095e7bf85
+singleselectionwindow	?CheckFaces@TSingleSelectionWindow@@QAEXXZ	100.0000	100.0000	100.0000	0x006836d0	paired	tokens1:3e8e133fa462
 singleselectionwindow	?CheckHandleNet@CSingleSelectionNetMsgHandler@@UAEPAVCNetMsg@@_NPA_N@Z	100.0000	100.0000	100.0000	0x00686a00	paired	tokens1:77c4a496d0a4
 singleselectionwindow	?CheckMissingHeaders@TSingleSelectionWindow@@QAE_NK@Z	100.0000	100.0000	100.0000	0x00680b30	paired	tokens1:5c0011f50e8d
 singleselectionwindow	?Clear@CNetPlayerHandlerPlayer@@QAEXXZ	100.0000	100.0000	100.0000	0x0066a550	paired	-
@@ -11027,7 +11027,7 @@ singleselectionwindow	?Go@CNewPlayerUpdateProc@@UAEXXZ	100.0000	100.0000	100.000
 singleselectionwindow	?Go@t_map_list_update@@UAEXXZ	72.4138	72.4138	72.4138	0x0066a960	paired	tokens1:d1840a8d7533
 singleselectionwindow	?HandleNetMsg@CSingleSelectionNetMsgHandler@@UAEPAVCNetMsg@@PAV2@@Z	75.6757	75.6757	75.6757	0x00686a60	paired	tokens1:55639c4c9974
 singleselectionwindow	?HandleNetMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@AA_N@Z	92.1124	92.1124	92.1124	0x0067fbc0	paired	tokens1:0eb99eec8250
-singleselectionwindow	?HandleRequests@CNewPlayerUpdateProc@@QAEXXZ	88.0000	88.0000	88.0000	0x0066ace0	paired	tokens1:8d45ae5a2e27
+singleselectionwindow	?HandleRequests@CNewPlayerUpdateProc@@QAEXXZ	100.0000	100.0000	100.0000	0x0066ace0	paired	tokens1:f362a6e74f83
 singleselectionwindow	?HasMultipleTowns@TSingleSelectionWindow@@QAE_NH@Z	100.0000	100.0000	100.0000	0x00684a90	paired	tokens1:2b2dd4c5290e
 singleselectionwindow	?HasNonRandomHero@@YI_NH@Z@singleselectionwindow	100.0000	100.0000	100.0000	0x006780e0	paired	-
 singleselectionwindow	?HasRandomHero@@YI_NH@Z@singleselectionwindow	100.0000	100.0000	100.0000	0x00678130	paired	-
@@ -11104,7 +11104,7 @@ singleselectionwindow	?SaveValid@@YI_NPBD@Z	89.9083	89.9083	89.9083	0x00669550	p
 singleselectionwindow	?SavedGameExists@@YI_NPAD@Z	95.1220	95.1220	95.1220	0x006694c0	paired	-
 singleselectionwindow	?SendChat@CSingleSelectionChatEdit@@UAEXPBDH@Z	100.0000	100.0000	100.0000	0x00670cd0	paired	tokens1:7ef6716205e3
 singleselectionwindow	?SendChat@TSingleSelectionWindow@@QAEXKPBD@Z	74.7826	74.7826	74.7826	0x00682660	paired	-
-singleselectionwindow	?SendPlayerFaces@TSingleSelectionWindow@@QAEXXZ	79.5918	79.5918	79.5918	0x00683780	paired	tokens1:b3442d8b5e68
+singleselectionwindow	?SendPlayerFaces@TSingleSelectionWindow@@QAEXXZ	100.0000	100.0000	100.0000	0x00683780	paired	tokens1:e06ebc59cf31
 singleselectionwindow	?SendPlayerPositions@TSingleSelectionWindow@@QAE_NK@Z	100.0000	100.0000	100.0000	0x00681aa0	paired	-
 singleselectionwindow	?SendSetupInfo@TSingleSelectionWindow@@QAE_NK@Z	100.0000	100.0000	100.0000	0x00681bc0	paired	-
 singleselectionwindow	?SetComputer@CNetPlayerHandler@@QAE_NH@Z	100.0000	100.0000	100.0000	0x0066a7e0	paired	-
@@ -11138,7 +11138,7 @@ singleselectionwindow	?TurnOffScenarioOptions@TSingleSelectionWindow@@QAEXXZ	100
 singleselectionwindow	?Update@@YIHAAUmessage@@@Z@singleselectionwindow	100.0000	100.0000	100.0000	0x00686940	paired	tokens1:c10a24572e4c
 singleselectionwindow	?Update@TSingleSelectionWindow@@QAEHXZ	47.4453	47.4453	47.4453	0x0067a060	paired	tokens1:9292d3e122ee
 singleselectionwindow	?UpdateAllyEnemyFlags@TSingleSelectionWindow@@QAEX_N@Z	81.2680	81.2680	81.2680	0x0067b6e0	paired	tokens1:c6123d428fe9
-singleselectionwindow	?UpdateGameVars@TSingleSelectionWindow@@QAEXXZ	64.4860	64.4860	64.4860	0x00678d20	paired	tokens1:6404ff063990
+singleselectionwindow	?UpdateGameVars@TSingleSelectionWindow@@QAEXXZ	100.0000	100.0000	100.0000	0x00678d20	paired	tokens1:d8efce98a316
 singleselectionwindow	?UpdateMainWindow@TSingleSelectionWindow@@QAEXXZ	98.5075	98.5075	98.5075	0x00674d30	paired	tokens1:75fcd6b9f9fd
 singleselectionwindow	?UpdateNameLists@TSingleSelectionWindow@@QAEXXZ	82.1053	82.1053	82.1053	0x006844c0	paired	tokens1:8e2ac654cbf7
 singleselectionwindow	?UpdateNames@TSingleSelectionWindow@@QAEXXZ	72.5490	72.5490	72.5490	0x00685470	paired	-
@@ -11220,7 +11220,7 @@ singleselectionwindow	?begin@?$vector@UGameSelectionHeadersStruct@@V?$allocator@
 singleselectionwindow	?begin@?$vector@USHeaderRequest@@V?$allocator@USHeaderRequest@@@std@@@std@@QAEPAUSHeaderRequest@@XZ	100.0000	100.0000	100.0000	0x006880f0	paired	-
 singleselectionwindow	?capacity@?$vector@UGameSelectionHeadersStruct@@V?$allocator@UGameSelectionHeadersStruct@@@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x00687b70	paired	-
 singleselectionwindow	?clear@?$vector@UGameSelectionHeadersStruct@@V?$allocator@UGameSelectionHeadersStruct@@@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x00687780	paired	-
-singleselectionwindow	?clear@?$vector@USHeaderRequest@@V?$allocator@USHeaderRequest@@@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x00687950	ambiguous	-
+singleselectionwindow	?clear@?$vector@USHeaderRequest@@V?$allocator@USHeaderRequest@@@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x00687950	paired	-
 singleselectionwindow	?construct@?$allocator@UGameSelectionHeadersStruct@@@std@@QAEXPAUGameSelectionHeadersStruct@@ABU3@@Z	100.0000	100.0000	100.0000	0x00688330	paired	-
 singleselectionwindow	?construct@?$allocator@USHeaderRequest@@@std@@QAEXPAUSHeaderRequest@@ABU3@@Z	100.0000	100.0000	100.0000	0x00688850	paired	-
 singleselectionwindow	?copy@std@@YIPACPAC00@Z	100.0000	100.0000	100.0000	0x006888e0	ambiguous	-
@@ -11255,7 +11255,9 @@ singleselectionwindow	?generateRandomMap@TSingleSelectionWindow@@QAE_NPBD@Z	75.6
 singleselectionwindow	?get@?$auto_ptr@H@std@@QBEPAHXZ	-	0.0000	0.0000	-	unpaired	-
 singleselectionwindow	?getCommonGameVersion@TSingleSelectionWindow@@QAEHXZ	57.3770	57.3770	57.3770	0x00686fa0	paired	tokens1:4e905065e0fe
 singleselectionwindow	?getCurrentScenario@SCampaign@@QAEPAUCampaignScenarioInfo@@XZ	100.0000	100.0000	100.0000	0x004f1950	paired	tokens1:8f63a52e629b
+singleselectionwindow	?getDeadPlayers@SavedGameHeader@@QAEPAEXZ	100.0000	100.0000	100.0000	0x00678ef0	paired	-
 singleselectionwindow	?getHeaderDirectory@TSingleSelectionWindow@@QAEPADXZ	100.0000	100.0000	100.0000	0x006713b0	paired	-
+singleselectionwindow	?getHumanPlayers@SavedGameHeader@@QAEPAHXZ	100.0000	100.0000	100.0000	0x00678f20	paired	-
 singleselectionwindow	?getRandomMapName@@YI?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	-	0.0000	0.0000	-	unpaired	tokens1:5560d4154b05
 singleselectionwindow	?getSourceHeaders@TSingleSelectionWindow@@QAEPAV?$vector@UGameSelectionHeadersStruct@@V?$allocator@UGameSelectionHeadersStruct@@@std@@@std@@XZ	73.4694	73.4694	73.4694	0x0067c410	paired	-
 singleselectionwindow	?handle_message@CHostWaitDlg@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x006804f0	paired	tokens1:7c5741808d5f
