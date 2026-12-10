@@ -163,8 +163,10 @@ the `/FA` listing printer `0x752ce` reads it). Four places give a tuple that
 form after setting both operands (`mov dword [esi+4], 0x14d` at `0x31929`
 address substitution, `0x5332a`, `0x7a7a4`, `0x7a98d`); the `addr` knob
 hooks the four stores. The address folder's own `0x14d` result at `0x29d63`
-(returned through `0x293bb`) is not hooked yet, so an address formed there
-is invisible to the knob.
+(returned through `0x293bb`) is not hooked: at `0x29d63` the tuple in EDI
+does not yet hold the operands in `+0x28`/`+0x2c` (a hook there logged
+handles 0 on `TTradeResourceWindow::Update`), so its caller, which stores
+the opcode, is the place to hook next.
 
 ## Validation
 
