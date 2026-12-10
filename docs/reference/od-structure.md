@@ -1,0 +1,217 @@
+# The /Od SoD 3.1 build: second target and source structure
+
+The Simplified Chinese SoD 3.1 `Heroes3.exe` (`versions/sod-chs-2000`,
+2000-07-18, two months before Complete) was linked from `/Od /ZI` objects:
+incremental link, no `/OPT:REF`, no ICF, nothing inlined. Its frames keep
+every local in declaration order (edit and continue), its objects lie in
+link order (alphabetical by file name) and each object's functions in
+emission order. [retail-versions](retail-versions.md) describes the image;
+`homm3 odbuild` (scripts/homm3/analysis/od_build.py, od_ours.py) pairs our
+functions with its bodies. This page is what two commands built on that
+pairing show:
+
+- `homm3 odbuild score [UNIT ...] [--bank] [--write-readme] [--list KIND]`
+  (od_score.py): every game function of ours, compiled `/Od /ZI` `__cdecl`
+  as that project was (`homm3 odbuild compile`), scored against its paired
+  body; the ledger is `config/od_baseline.tsv`.
+- `homm3 odbuild structure` (od_structure.py): source files, definition
+  order and helper first users read from the link.
+
+Lane FC works the non-exact retail functions with the same build; this
+page and its fixes concern the structure and the functions retail already
+matches.
+
+## The ledger
+
+The score is instruction-level, like objdiff's: both bodies with relocated
+fields zeroed (base relocations and call displacements on the /Od side,
+COFF relocations on ours), aligned instruction by instruction; an aligned
+call counts only when both sides call the same function (paired to each
+other, or two bodies with equal bytes). 100 means equal masked bytes and
+no callee differing. Frame offsets are compared as they are: under `/ZI`
+they encode declaration order.
+
+`config/od_baseline.tsv` keeps CUR/MAX/HIST like `config/match_baseline.tsv`:
+MAX holds while the function's source fingerprint (`status`'s `tokens1`)
+is unchanged or unknown (a helper with no retail address has none) and a
+changed fingerprint resets it; HIST keeps the peak. Each row carries its
+pairing state: `paired`, `ambiguous` (equal bytes shared with other
+functions on both sides and no call site telling them apart: the score is
+right, the identity rests on emission order) or `unpaired`.
+
+`config/od_exceptions.tsv` lists the reviewed Complete-versus-SoD 3.1
+changes, reported apart and not counted as misses:
+
+- the localizer's double-byte font code: `font::DrawStringExecute`,
+  `LineLength`, `LineWidth`, `LongestLineWidth`, `LongestWrappedLineWidth`,
+  `fillLinesVector` step over a byte above 0xa0 (found by scanning every
+  paired /Od body for `cmp reg, 0xa0` that ours lacks; no other function
+  has it);
+- `randomize_witch_hut` (game.cpp): Complete's mask filtering;
+- `widget::widget(short x6)`: SoD 3.1 zeroes three more fields and reports
+  an off-screen rectangle through an `ostringstream` message box.
+
+The /Od build links the debug CRT (`_CrtDbgReport`, `dbgheap.c`), so
+`_DEBUG` code is present: `widget`'s report, the `ostringstream` diagnostic
+in `resource::dispose`, `OutputDebugStringA` in `DDBlit` and
+`DDRestoreSurfaces`. Only `widget` is excepted; the other three also differ
+in leads of their own.
+
+### First numbers
+
+At the ledger's first checkpoint (commit "odbuild score", on lane FC's
+`native/chs-od-build` at 73ad97f51):
+
+| | |
+| --- | --- |
+| our functions (each key once: a header inline counts in one unit) | 12,718 |
+| paired with an /Od body | 11,504 (of them 1,993 ambiguous) |
+| exact at /ZI | 9,011 (78.3%), fuzzy 94.29% |
+| with a Windows ledger row | 4,228 |
+| exact at both /ZI and retail | 2,213 |
+| exact in retail, not at /ZI (structure leads) | 1,976 |
+| unpaired | 1,206 |
+| reviewed SoD 3.1 changes | 8 |
+
+After this lane's fixes: 9,056 exact, 2,259 exact at both, 1,930 leads.
+
+The unpaired 1,207 are 313 dynamic initializers (`_$E`), 213 compiler-made
+deleting destructors, 172 `std` template instances, 234 functions with a
+retail address (units with no unique identical anchor in the /Od image,
+such as `global`, `gzio`, `hexcell`, `unnamed_59b2c0`, `playvideo`, and
+Complete-only code) and 275 others.
+
+Each non-exact pair gets a class (`score.tsv` column `kind`), first match
+wins: `order` (equal once frame slots are numbered by first use: locals
+declared in another order), `frame` (equal but for the frame size too: a
+local nothing reads), `calls` (the call lists differ: a helper, an
+accessor) and `code`. Over the 1,930 retail-exact leads: code 1,279, calls
+573, order 77, frame 1. Comparing the prologues' `sub esp` over the
+1,953 leads left after the first fixes: 906 equal frames, 676 where ours
+is larger (a local or temporary the original does not have: `bool ok =
+...; return ok;`, two locals where the original reuses one) and 371 where
+the /Od frame is larger (a local ours folds away: a switch temporary, a
+local constant table, a copied pointer).
+
+`homm3 odbuild score UNIT` compiles the units (`/Od /ZI` and the `/Gr`
+names), re-pairs (about 40 s for the whole image, which the pairing always
+reads) and lists each listed unit's non-exact rows and MAX movements; with
+no units it scores the objects in `build/od-build/obj`. That is too slow
+for every `homm3 build --fast`, so it stays a separate command. The README
+line under the game's score block is rendered from the ledger
+(`--write-readme`).
+
+## Source files
+
+Over the 6,354 of our ordinary definitions (COMDAT selection NODUPLICATES
+in our `/ZI` objects; inline bodies are ANY) that have an /Od pair:
+
+- **no function lies in another unit's object.** Every unit is one run of
+  the image. Our file assignment of these functions is the original's.
+  (The pairing's `order` step aligns within a unit's own gaps, so a stray
+  could only come from the identical, site, calls or vtable steps; none
+  does.)
+- **The units' order is retail's.** The ten adjacent pairs out of
+  file-name order are those [vc6-projects](vc6-projects.md#units-whose-file-name-is-not-in-retails-object-slot)
+  already lists from Complete's link: `objnames` (between `advmgr` and
+  `advspells`), `customcampaignwindow` (ahead of `customcampaign`),
+  `gzinflatebuf` (between `genericresource` and `gzfile`), `gamecontext`
+  (between `inputmgr` and `kb`), `rmg_support` (between `levelupwindow`
+  and `lodfile`), `rmg` (ahead of `random_object_placer`), `seerhuttext`
+  (ahead of `seerhut`), `rmg_terrain` (between `systemoptionswindow` and
+  `text`), `textscroller` (ahead of `textntry`), `rmg_voronoi` (between
+  `viewwrld` and `widget`). An independent link two months older confirms
+  every one of those name constraints and adds none.
+
+## Definition order
+
+VC6 emits an ordinary function where it is defined, with one exception
+measured for this page (SP3 and RTM alike, `/Od /ZI`): a `static` function
+whose body comes before its first reference is emitted right behind the
+first function that references it, several such in definition order;
+one defined after its first reference is emitted at its definition. Our
+objects follow the same rule, so the two emission orders are compared
+directly.
+
+`homm3 odbuild structure` keeps every function with a retail address in
+place (Complete's order wins) and finds the fewest others to move:
+
+- **232 functions without a retail address lie elsewhere in the /Od
+  object** (189 of them not `static`): `ai_player` 27 (the
+  `type_*_artifact` constructors each before their class's `get_value`),
+  `singleselectionwindow` 25 (the `CNewPlayerUpdateMan` members among the
+  network message handlers), `rmg` 20, `philai` 20, `game` 10,
+  `rmg_support` 9, `mapcell` 9, `multiplayerwindow` 8, and 1 to 7 in 36
+  other units. Without a retail address nothing contradicts the /Od place,
+  but a body that Complete inlined everywhere must stay ahead of its
+  callers for `/O2` to expand it, and a `static` one moves by its first
+  reference, so each unit needs its own move-and-build pass; none is made
+  yet. `structure.tsv` gives, for each, the function the /Od build has it
+  behind.
+- **24 functions with a retail address lie elsewhere in /Od than in
+  Complete and ours** (kept): `army` `is_valid_caliph_spell`,
+  `combatcontrolsubwindow` `type_combat_sub_window::DisableAllButtons`,
+  `customcampaign` `t_start_bonus::setTown`, `customcampaignwindow`
+  `CampaignHeaderPointerLess::operator()`, `event_record`
+  `~type_event_record`, `multiplayerwindow` `CMPEdit::OnKeyPress`, five in
+  `philai`, two in `rmg`, `rmg_river` `~TRiverPlacementOp`, `rmg_terrain`
+  `paintRectangle`, `rmg_voronoi` `getRmgPointOrientation`, `seerhut`
+  `type_experience_quest::loadFromMap`, six in `singleselectionwindow`,
+  `smackmgr` `drawSmackerFrame`.
+
+## Helper first users
+
+An inline function's /Od copy lies behind its first caller in the first
+object (in link order) that calls it. 74 inline functions of ours have
+their /Od copy in another object than our first caller; 32 are not `std`
+templates, and in 23 the holding object of ours does not call the helper
+at all, so the original called it there and ours does not:
+`adventuremapwindow` calls `widget::sleep`, `message::message()` and
+`min`; `advmgr` calls `CLogFile::Log`, `mouseManager::Enable` and
+`Disable` and `game::get_cell`; `ai` calls `army::GetName`; `campaignbrief`
+calls `SCampaign::getCurrentMap` and `getCurrentCampaign`; `command`
+calls `combatManager::get_current_army`; `customcampaign` calls
+`writeValue<unsigned char>`, `writeValue<unsigned short>`,
+`readLittleEndianValue<short>` and `writeLittleEndianValue<int>`; `rmg`
+calls `TRmgVector::operator+`, `TRmgHalfEdge::getTwin`, `getLeftNext` and
+`getOppositeSitePosition`; `rmg_support` calls `TPoint<unsigned>::x`/`y`
+setters and `TUncopyable`'s constructor. These are leads for the helper
+sweep (lane FC); the list is `structure.tsv`'s `first-user` rows.
+
+## Locals and scopes: fixes made
+
+Each change below is exact at `/ZI` and stays exact in retail (`homm3
+build --fast`, all three images for the shared `resourcemanager`):
+
+- **Declaration order** (21 functions, commit "Locals declared in the /Od
+  build's order"): loop counters and read/write buffers declared at the top
+  of their block, an initialization split into an assignment where the
+  local is declared ahead of its first value. `ai`, `ai_combat`,
+  `ai_tactical`, `creature_bank`, `cursor`, `findpath`, `mapcell` (6),
+  `sacrifice_window` (3), `search`, `soundmgr`, `textscroller`, `u2dvers`,
+  `window`.
+- **No result local** (`dxplay`, 30 DirectPlay wrappers): `if (m_hRes < 0)
+  return false; return true;` instead of `bool ok = m_hRes >= 0; return
+  ok;`; 18 become exact at /ZI, 12 rise. Retail's `/O2` folds both into
+  `setge al`.
+- **One local reused** (`resourcemanager`, the six `Get*` resource
+  getters): the cache hit and the loaded resource share one `result`.
+
+## Open leads
+
+- 77 retail-exact functions still differ only in declaration order, most
+  in units lane FC is editing: `game` 9, `ai_player` 7,
+  `singleselectionwindow` 6, `hero` 6, `seerhut` 5, `rmg` 5, `town` 4,
+  `townmgr`, `swapmgr`, `remote`, `customcampaign`, `army` 3 each, and 14
+  more units. `homm3 odbuild score --list leads` with `odbuild diff NAME`
+  (its second line maps the /Od declaration order onto our names) is the
+  worklist.
+- A temporary's slot: `CSprite::ResetPalette` (/Od 0x4d7ce0) has the
+  `TPalette16` temporary of `SetPalette(TPalette16(palette24))` above the
+  named `palette24`, while VC6 SP3 and RTM put temporaries below every
+  named local. No spelling tried reproduces it (a chain of temporaries
+  moves the construction order); the rule for that slot is not known.
+- The 676 leads whose frame is larger in ours are the next class: a local
+  the original did not have. `event_record`'s `load`/`save` members keep
+  the `bool ok` shape above; `text`'s `Initialize*` tables use a second
+  counter `j` where the /Od build has one `i`.

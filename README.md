@@ -59,6 +59,12 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- match-score:end -->
 
+<!-- od-match-score:start -->
+
+**Second target, the unoptimized Chinese SoD 3.1 build (/Od /ZI): 9,056 / 11,503 paired functions exact, 94.37% (MAX)** — 2,259 exact both here and in retail, 1,930 retail-exact functions differ here (structure leads); 1,207 unpaired, 1,984 paired by place alone, 8 reviewed SoD 3.1 changes apart ([od-structure](docs/reference/od-structure.md)).
+
+<!-- od-match-score:end -->
+
 <!-- h3maped-match-score:start -->
 
 **GOG Complete map editor `h3maped.exe`: 99.88% matched (MAX)**
