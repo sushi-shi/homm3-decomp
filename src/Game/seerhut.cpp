@@ -181,6 +181,13 @@ bool type_quest::hasExpired() const
 // type_quest body exists, and the Mac pairs fall from 100% to 94.16% (load)
 // and 95.09% (loadFromMap) because CodeWarrior gives the discarded
 // expression frame slots; Mac's calls stay identical.
+// Contradicted by the unoptimized SoD 3.1 bodies (0x65d1d0, 0x65d360): /Od
+// keeps every call of a discarded expression, and both end with the third
+// string's destructor, no length() or size(). The check is not the
+// original's. Redone with that build's readLengthPrefixedString body inline
+// in hero.h: both quest loaders exact without it, and the same six callers
+// in customcampaign and game drop (ScenarioStruct::read 52.84%), so no exact
+// form without it is known.
 // FLAGGED FOR CLEANUP (accepted for 100%): closing HOMM3_RELEASE_VERIFY of
 // m_completionText.length() <= size(), here and in loadFromMap.
 VA(0x0056cd00, 0x14F)

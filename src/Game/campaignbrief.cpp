@@ -278,6 +278,14 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
 // (campaignbrief.cpp:584..640, 27 unrecorded lines) is the older
 // push_back/back() version and cannot place or refute a check; Mac
 // 0x064720 is release code and shows none. The cost is not a recovered fact.
+// The unoptimized SoD 3.1 body (0x4a2c10) cannot show a discarded check, but
+// it shows the source around them: after the first push_back two unused
+// locals, `int currentCampaign = gpGame->sCampaign.getCurrentCampaign()` and
+// `int selectedScenario = m_selectedScenario`, the counter declared by the
+// first loop (`for (int i = 0; ...)`) and the second loop reading
+// `THelpText& help = gSingleSelectionHelp[i + 7]`. That form, without the
+// checks, is exact at /ZI but 97.04% in retail (98.83% without the two
+// locals; with the checks added 97.04%), so the checks stay.
 // FLAGGED FOR CLEANUP (accepted for 100%): two HOMM3_RELEASE_VERIFY
 // pointer checks, one at the top of each widget loop.
 VA(0x00458120, 0xC1C)
