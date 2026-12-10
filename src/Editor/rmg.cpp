@@ -11625,37 +11625,22 @@ bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object
 // inference from four repeated retail scans, is not adopted). Mac
 // 0x250910..0x250944 and 0x250a3c..0x250a7c test the loop bound at the
 // bottom and leave on a match: for loops with break, not while (a && b).
-// The origin cell is a separate item binding read through the object's
-// position getter (Mac 0x250958..0x250998 copies the returned position
-// into both nested by-value lookups): the map editor is exact and the game
-// loads the cell array before the zone list, as retail does. A folded
-// m_zones[getMapItem(...)] lookup or a zone-index local leaves those loads
-// reversed; reading the properties before the origin reorders the frame.
-// The named objectProperties local (object->m_properties, read at the colour,
-// not in the origin binding) gives the m_prototype load its retail temporary
-// EAX and puts the index zeroing ahead of it, as in retail: 97.09 -> 97.23
-// for the game. The map editor's function instructions are unchanged; only
-// its EH label number moves, which the normalized game object canonicalizes
-// too. Editor score not re-measured here (its retail targets are absent and
-// a full build is not run).
-// Failed probes: getPosition() -> m_position in the origin lookup and a named
-// TRmgMapPosition local (game codegen unchanged); folded
-// m_zones[getMapItem(...)] (93.18, editor changed); a named TObjectType
-// prototype local (97.23 game, but the editor's colour leaves ESI); bare or
-// const colour declarations (codegen-neutral). Retail's origin order differs
-// from placeSeerHutForArtifact's: the cell base loads before the position
-// reads and the zone base before the cell scale.
-// Residual (game): retail keeps the object in EDI and the colour in EBX, the
-// reverse of this build, so its cell base takes EBX after the loop. The outline
-// vector's destructor call is the ICF-folded ~vector<widget*> label in retail.
+// The origin cell is read through the object's position getter (Mac
+// 0x250958..0x250998 copies the returned position into both nested by-value
+// lookups). Written as the /Od SoD 3.1 game has it (0x621e40): the index
+// declared before the colour, the properties through getProperties(), the
+// cell's zone through getZone() into a named index, and the rejection arm
+// (delete the guard) ahead of the placement arm. Game 97.23 -> 99.98; the
+// map editor stays exact. Residual (game): one label only, retail's call of
+// the group outline's destructor is the ICF-folded ~vector<widget*>, which
+// the normalizer does not name because retail keeps other identical copies.
 // Also byte-flat: m_disabledKeyTents as the Mac's std::vector<bool>.
 VA(0x0054B8C0, 0x385)
 MAC_ADDRESS(0x2508e8, 0x334) // anchor-callee 0x5338e0; retail-only
 bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxValue)
 {
-    TRmgObjectPropertiesRef* objectProperties = object->m_properties;
-    int color = objectProperties->m_prototype->getExtra();
     unsigned int index;
+    int color = object->getProperties()->m_prototype->getExtra();
     for (index = 0; index < m_objectPrototypes[BORDER_GUARD].size(); ++index) {
         if (m_objectPrototypes[BORDER_GUARD][index]->m_prototype->getExtra() == color)
             break;
@@ -11663,7 +11648,8 @@ bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxVa
     if (index == m_objectPrototypes[BORDER_GUARD].size())
         return false;
     TRmgMapItem* item = getMapItem(object->getPosition());
-    TRmgZone* origin = m_zones[item->m_zoneState.m_zone];
+    int zoneIndex = item->getZone();
+    TRmgZone* origin = m_zones[zoneIndex];
     TRmgObjectPropertiesRef* properties = m_objectPrototypes[BORDER_GUARD][index];
     TRmgTreasureGroup group;
     type_object* guard = new type_object(properties);
@@ -11674,13 +11660,13 @@ bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxVa
             break;
     }
     bool placed = false;
-    if (fillTreasureGroup(origin, &group, false, maxValue) && group.addGuard(guard)) {
+    if (!fillTreasureGroup(origin, &group, false, maxValue) || !group.addGuard(guard)) {
+        delete guard;
+    } else {
         group.updateBounds();
         group.traceOutline();
         group.markPlacementOutline();
         placed = placeQuestGroup(&group, origin);
-    } else {
-        delete guard;
     }
     if (placed)
         return true;
