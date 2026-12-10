@@ -9841,8 +9841,11 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
 // as in the town placers. The translated centre is a named position, which
 // gives the lookup retail's height-times-level operand order (+0xf7); the
 // unnamed temporary multiplies level by height.
-// The game is exact. Editor residual (98.58%): the scan X lives in EAX
-// rather than EDI across the inner loop head.
+// Written as the /Od SoD 3.1 game has it (0x61b6f0, byte-equal at /Od /ZI
+// but for the centre's type, a TRmgVector there): locals up front in that
+// frame order (the template zone and the centre position named), the zone
+// bounds through getBounds(), the cell through its accessors and three
+// separate continue tests. Editor 98.58 -> 100; the game stays exact.
 // A candidate position is where the group map's origin O lands, so group cell
 // g goes to position + g. Its occupied bounds (#) must fit the zone bounds,
 // and the object distance under their centre c must reach the spacing.
@@ -9857,36 +9860,43 @@ VA_AT(h3maped, 0x004aa9b7, 0x1c7)
 bool type_random_map_generator::placeTreasureGroup(TRmgTreasureGroup* group,
     TRmgZone* zone, int spacing)
 {
-    int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
+    TRmgTemplateZone* templateZone = zone->getTemplateZone();
+    int zoneIndex = templateZone->m_zoneIndex;
     std::vector<TRmgMapPosition> candidates;
-    TRmgZoneBounds bounds = zone->m_bounds;
+    unsigned int selected;
+    TRmgZoneBounds bounds = zone->getBounds();
     TRmgZoneBounds groupBounds = group->m_bounds;
+    TRmgPoint center;
     TRmgMapPosition position;
+    TRmgMapPosition centerPosition;
+    TRmgMapItem* item;
     position.m_z = zone->getLevelPosition().m_z;
     bounds.m_maximumX -= groupBounds.m_maximumX - 1;
     bounds.m_maximumY -= groupBounds.m_maximumY - 1;
     bounds.m_minimumX -= groupBounds.m_minimumX;
     bounds.m_minimumY -= groupBounds.m_minimumY;
-    TRmgPoint center;
     center.m_x = (groupBounds.m_maximumX + groupBounds.m_minimumX) / 2;
     center.m_y = (groupBounds.m_maximumY + groupBounds.m_minimumY) / 2;
     for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
         for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
-            TRmgMapPosition centerPosition = position + center;
-            TRmgMapItem* item = m_map.getMapItem(centerPosition);
-            if (item->m_zoneState.m_zone == zoneIndex && item->m_zoneState.m_objectDistance >= spacing
-                && canPlaceTreasureGroup(group, position, zone)) {
-                if (item->m_zoneState.m_objectDistance > spacing) {
-                    spacing = item->m_zoneState.m_objectDistance;
-                    candidates.clear();
-                }
-                candidates.push_back(position);
+            centerPosition = position + center;
+            item = m_map.getMapItem(centerPosition);
+            if (item->getZone() != zoneIndex)
+                continue;
+            if (item->getObjectDistance() < spacing)
+                continue;
+            if (!canPlaceTreasureGroup(group, position, zone))
+                continue;
+            if (item->getObjectDistance() > spacing) {
+                spacing = item->getObjectDistance();
+                candidates.clear();
             }
+            candidates.push_back(position);
         }
     }
     if (candidates.size() == 0)
         return false;
-    unsigned int selected = rand() % candidates.size();
+    selected = rand() % candidates.size();
     position = candidates[selected];
     commitTreasureGroup(group, position);
     return true;
