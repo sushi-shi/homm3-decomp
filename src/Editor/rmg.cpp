@@ -4233,40 +4233,26 @@ bool TRmgTemplate::isUsable(s32 humanPlayers, s32 computerPlayers) const
 // Retail-only rmg.txt coordinator. The normalized map volume uses 36*36
 // cells per size unit; islands halve it with a minimum of one. Rows 76..84
 // describe bidirectional connections after the canonical zone reader.
-// The shared rejection arm restores retail's single destructor/delete pair;
-// acceptance first, acceptance plus continue, and two independent delete
-// sites all fall short. Mac keeps the player-slot check as a TRmgTemplate
-// method after findZone. The map editor's /O1 copy (0x49f0cd) scans the
-// block with the row cursor itself, after saving its first row
-// (mov edi,[row]; inc [row]); in the editor only the connection reader's
-// unplaced label differs.
-// The sheet is released through ResourceManager::Dispose, as every other
-// spreadsheet loader does (creature traits, hero and spell definitions,
-// seer huts, creature banks): that remaining inline site after the
-// template push_back is what keeps the name's assign(const char*, size_t)
-// a call in the game, as retail does. Residual (game): sheet and template
-// register homes and the volume product's operand order. Mac deletes the
-// rejected template at two sites (size, then slots); both Windows images
-// keep one destructor/delete pair, and the editor is exact with one.
-// Frame/register homes and field-pointer reloads also differ. The four
-// size() calls and the template push_back's
-// insert are retained in retail under ICF-folded labels. Assignment
-// operator, a named name pointer, explicit strlen, volume-product order and
-// separate island division are flat; separate size-reject and slot-reject
-// deletes (Mac's order) keep two destructor calls; flattened
-// parsing/validation passes expand findZone and vector calls retail
-// retains. Preserve the ordinary helpers and the single cleanup.
+// Written as the /Od SoD 3.1 game has it (0x603c80, byte-equal at /Od /ZI):
+// the row cursor, first and end rows and the template declared up front,
+// the volume through the map's accessors, and a delete-and-continue at
+// each rejection (size, then player slots), as Mac 0x2372ec also has them.
+// Game 98.93 -> 100; the map editor stays exact. The sheet is released
+// through ResourceManager::Dispose, as every other spreadsheet loader does.
 VA(0x00537FF0, 0x482)
 MAC_ADDRESS(0x2372ec, 0x304)
 void type_random_map_generator::loadTemplates()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00682804, rmgTemplatesFilename, "rmg.txt"));
-    int mapSize = m_map.getHeight() * m_map.getWidth() * m_map.m_numberLevels / 1296;
     int row = RMG_FIRST_DATA_ROW;
+    int firstRow;
+    int endRow;
+    TRmgTemplate* mapTemplate;
+    int mapSize = m_map.getHeight() * m_map.getWidth() * m_map.getNumberLevels() / 1296;
     if (m_waterContent == RMG_WATER_ISLANDS)
         mapSize = max(mapSize / 2, 1);
-    for (; row < sheet->GetNumberOfRows();) {
+    while (row < sheet->GetNumberOfRows()) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
 #if defined(HOMM3_RMG_HOTFIX)
         if (values.size() <= RMG_TEMPLATE_COLUMN_MAXIMUM_SIZE)
@@ -4279,35 +4265,35 @@ void type_random_map_generator::loadTemplates()
             ++row;
             continue;
         }
-        TRmgTemplate* mapTemplate = new TRmgTemplate;
+        mapTemplate = new TRmgTemplate;
         mapTemplate->m_minimumSize = atoi(values[RMG_TEMPLATE_COLUMN_MINIMUM_SIZE]);
         mapTemplate->m_maximumSize = atoi(values[RMG_TEMPLATE_COLUMN_MAXIMUM_SIZE]);
         mapTemplate->m_name = values[RMG_TEMPLATE_COLUMN_NAME];
-        int firstRow = row++;
+        firstRow = row++;
         while (row < sheet->GetNumberOfRows()
             && (!sheet->GetRow(row)[0][0] || sheet->GetRow(row)[0][0] == ' '))
             ++row;
-        bool accepted = mapSize >= mapTemplate->m_minimumSize
-            && mapSize <= mapTemplate->m_maximumSize;
-        if (accepted) {
-            readRmgTemplateZones(sheet, mapTemplate, firstRow, row,
-                m_humanPlayerCount, m_computerPlayerCount, m_mapVersion);
-            readRmgTemplateConnections(sheet, mapTemplate, firstRow, row,
-                m_humanPlayerCount, m_computerPlayerCount);
-#if defined(HOMM3_RMG_HOTFIX)
-            accepted = mapTemplate->isUsable(m_humanPlayerCount, m_computerPlayerCount);
-#else
-            accepted = mapTemplate->hasPlayerSlots(
-                m_humanPlayerCount, m_computerPlayerCount);
-#endif
-        }
-        if (!accepted) {
+        endRow = row;
+        if (mapSize < mapTemplate->m_minimumSize || mapSize > mapTemplate->m_maximumSize) {
             delete mapTemplate;
-        } else {
-            for (unsigned int zone = 0; zone < mapTemplate->m_zones.size(); ++zone)
-                mapTemplate->m_zones[zone]->m_zoneIndex = zone;
-            m_templates.push_back(mapTemplate);
+            continue;
         }
+        readRmgTemplateZones(sheet, mapTemplate, firstRow, endRow,
+            m_humanPlayerCount, m_computerPlayerCount, m_mapVersion);
+        readRmgTemplateConnections(sheet, mapTemplate, firstRow, endRow,
+            m_humanPlayerCount, m_computerPlayerCount);
+#if defined(HOMM3_RMG_HOTFIX)
+        if (!mapTemplate->isUsable(m_humanPlayerCount, m_computerPlayerCount))
+#else
+        if (!mapTemplate->hasPlayerSlots(m_humanPlayerCount, m_computerPlayerCount))
+#endif
+        {
+            delete mapTemplate;
+            continue;
+        }
+        for (unsigned int zone = 0; zone < mapTemplate->m_zones.size(); ++zone)
+            mapTemplate->m_zones[zone]->m_zoneIndex = zone;
+        m_templates.push_back(mapTemplate);
     }
     ResourceManager::Dispose(sheet);
 }
