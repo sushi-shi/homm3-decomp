@@ -90,6 +90,23 @@ void TAdventureMapWindow::Close(bool update)
     heroWindow::Close(update);
 }
 
+// The adventure window's own flat sleep: every widget straight to sleep or
+// awake, without heroWindow::SleepAllWidgets' nesting counter. Dreamcast
+// names it TAdventureMapWindow::SleepAllWidgets (adventuremapwindow.cpp:52,
+// dc 0x370, the file's first function, ahead of the constructor); the SoD
+// 3.1 game keeps the body unreferenced between Close and the constructor
+// (/Od 0x41af00), and its executive already calls the nested heroWindow
+// SleepAllWidgets through advWindow, which a member of that name here would
+// hide. The name is therefore ours.
+DC_ADDRESS(0x000370, 0x3e)
+OD_ADDRESS(0x41af00, 0x4e)
+DC_LOC(52, 5)
+void TAdventureMapWindow::sleepWidgets(bool put_to_sleep)
+{
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        (*it)->sleep(put_to_sleep);
+}
+
 VA(0x00402450, 0x5D3)
 DC_ADDRESS(0x0003b0, 0x4ec)
 MAC_ADDRESS(0x0002ac, 0x69c)  // anchor-global

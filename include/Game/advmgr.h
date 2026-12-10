@@ -634,6 +634,7 @@ public:
     virtual int Open(int zOrder, bool update);
     virtual void Close(bool update);
     virtual void onSleepChange(bool on);
+    void sleepWidgets(bool put_to_sleep);
     bool ProcessRightSelect(const message* msg);
     bool ProcessHover(int hx, int hy);
     void DoHeroKnob(bool up);
