@@ -1234,10 +1234,11 @@ MAC_ADDRESS(0x1a6d94, 0x160)
 DC_LOC(1004, 25)
 void swapManager::UpdateBackpack(int iHero)
 {
+    int i;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
-    for (int i = 0; i < 5; ++i)
+    for (i = 0; i < 5; ++i)
         UpdateBackpackItem(iHero, i);
 
     msg.codeX = (m_heroes[iHero]->get_last_backpack_index() + 1 > 5)
@@ -2251,8 +2252,9 @@ MAC_ADDRESS(0x1a8d74, 0x1ac)
 DC_LOC(2030, 39)
 void swapManager::SwapMons()
 {
+    int slot;
     int nonemptyTroops = 0;
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
         if (m_heroes[m_sourceHeroIndex]->heroArmy.armies[slot] != eCreatureNone
             && m_heroes[m_sourceHeroIndex]->heroArmy.numTroops[slot] > 0)
             ++nonemptyTroops;
@@ -2285,11 +2287,12 @@ MAC_ADDRESS(0x1a8f20, 0x2a4)  // body/callee corroborates
 DC_LOC(2072, 63)
 void swapManager::Update()
 {
+    int i;
+    int side;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
-    int i;
-    for (int side = 0; side < 2; ++side)
+    for (side = 0; side < 2; ++side)
     {
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.extra = reinterpret_cast<int>(gText);

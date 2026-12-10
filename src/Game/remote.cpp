@@ -2223,8 +2223,8 @@ void HandlePlayerWon(CNetMsg* pNetMsg)
     CPlayerWonMsg* message = static_cast<CPlayerWonMsg*>(pNetMsg);
     gpGame->sMapHeader.m_victoryCondition = message->m_victoryConditionStruct;
 
-    int bGameLost;
     int bGameWon;
+    int bGameLost;
     bGameWon = 0;
     bGameLost = 0;
     gbGameOver = 1;
@@ -2243,8 +2243,8 @@ DC_LOC(2441, 14)
 void HandlePlayerLost(CNetMsg* pNetMsg)
 {
     CPlayerLostMsg* message = static_cast<CPlayerLostMsg*>(pNetMsg);
-    int bGameLost;
     int bGameWon;
+    int bGameLost;
     bGameWon = 0;
     bGameLost = 0;
     DisplayLCWinLoss(message->m_lossConditionStruct,

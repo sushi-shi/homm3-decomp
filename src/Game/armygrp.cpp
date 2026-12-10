@@ -846,8 +846,9 @@ MAC_ADDRESS(0x05874c, 0x94)
 DC_LOC(921, 10)
 int armyGroup::get_creature_total() const
 {
+    int i;
     int total = 0;
-    for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
+    for (i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
         if (armies[i] != eCreatureNone)
             total += numTroops[i];
     }
@@ -860,8 +861,9 @@ MAC_ADDRESS(0x0587e0, 0x94)
 DC_LOC(935, 10)
 int armyGroup::get_creature_total(TCreatureType monType) const
 {
+    int i;
     int total = 0;
-    for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
+    for (i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
         if (armies[i] == monType)
             total += numTroops[i];
     }
