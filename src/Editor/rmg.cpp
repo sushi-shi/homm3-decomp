@@ -3876,6 +3876,8 @@ void t_abstract_random_generator::addObject(type_object* object, TRmgMapPosition
 // (replay); the braced body costs 1129 and both images are exact. The same
 // held for the /Od-shaped buildRoadCostMap (1128 or more against 1112), so
 // braced if bodies are read as the original style of these two passes.
+// FLAGGED FOR CLEANUP (accepted for 100%): the braced if bodies, a root-cost
+// device without native proof (2026-12-10; docs/cleanup/levers.md).
 VA(0x005373A0, 0x53D)
 MAC_ADDRESS(0x2359b4, 0x76c)
 void t_abstract_random_generator::decorateMapCell(TRmgMapPosition position, int progressSteps)
@@ -10097,6 +10099,8 @@ void type_random_map_generator::countPrimaryTownZones()
 // bodies give root cost 1132; retail's final insertion expands its count
 // insert from 1128 up, the unbraced body is 1112 (99.70). See
 // decorateMapCell.
+// FLAGGED FOR CLEANUP (accepted for 100%): the braced if bodies, a root-cost
+// device without native proof (2026-12-10; docs/cleanup/levers.md).
 VA(0x00547880, 0x7B1)
 MAC_ADDRESS(0x24bbe0, 0x7e4)  // roadTargets caller + monolith vectors; retail-only
 void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)

@@ -564,3 +564,18 @@ window's edge. Cleanup target: Complete's real declarations of those
 value helpers. Related mechanism (Holista): string literals passed to a
 `const char*` parameter cost one more convert tuple than to `char*`, which
 may bear on oldmain's lighter retail body.
+
+## Braced if bodies in decorateMapCell and buildRoadCostMap (lane MR2, 2026-12-10)
+
+Game and map editor `t_abstract_random_generator::decorateMapCell` and
+`type_random_map_generator::buildRoadCostMap` (rmg.cpp). Both bodies are
+byte-equal to the /Od SoD 3.1 game (0x6027d0, 0x61c230). With the /Od
+`isPassable` (cost 44, no longer a free inline site) retail's inline
+decisions need a higher root cost than the unbraced bodies give: the
+bitset test inside getBCellPassable expands only for root cost 1120..1140
+(decorateMapCell, 1109 unbraced) and the last count insert only from 1128
+(buildRoadCostMap, 1112 unbraced), by the inline replay. Bracing every if
+body gives 1129 and 1132 and keeps both exact in both images. No native
+record shows the brace style, so it is a cost-only device. Cleanup target:
+the root-cost source (statements the release build drops, or a helper
+boundary) that the /Od bodies do not show.
