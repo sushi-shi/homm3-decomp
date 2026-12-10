@@ -2023,6 +2023,26 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // 635..647); the direct guard alone on readStartOption 55.02. Its
 // begin/end iterator factories for the legacy copy (0x4fd040..0x4fd0c0,
 // byte-equal to bitsetBegin/bitsetEnd over the ctor) are flat here.
+// Per-site inline table (2026-12-10, predict-inline --tu trace; retail =
+// call list; SoD = the /Od form above, cb 749; ours = this body, cb 597):
+//   site                      retail  SoD (budget)      ours (budget)
+//   push_back -> insert(P,x)  call    expands (65>=62)  call (54)
+//   readPackedBits<145> op=   call    expands (47>=43)  call (32)
+//     ... then set<145>       -       call              -
+//   readPackedBits<144/129>   call    call (36, 28)     call (23, 12)
+//   copy: op*<129>            expand  expand            expand
+//   copy: op*<144>            call    expands (50>=48)  call (25)
+//   bonus ctor / its vector   exp/call exp/exp (396,104) call (16, in helper)
+//   crossover ctor / vector   exp/call exp/exp (263,90)  call (16)
+//   hero ctor                 call    expands (130>=82) call (16)
+// The SoD form's first divergence is the prerequisite push_back (budget
+// 1498/23 sites must fall below 62*23 = 1426). Replayed at root cb
+// 572..590 (budget 1144..1180) the SoD body gives exactly retail's call
+// set (565: one more bitset<129>::operator[] call; 600: the bonus vector
+// expands); no single or paired site/cost edit fits at cb 749. So the
+// retail body is about 160..177 tuples lighter than this /Od form, or
+// spends that much more before the option switch; the Mac (0x960b0) and
+// /Od call lists show no statement Complete added.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
