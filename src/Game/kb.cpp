@@ -3212,9 +3212,10 @@ int GetEnemyCount()
 {
     int enemyCount = 0;
     int teamMask = gpGame->GetTeamMask(gpGame->GetLocalPlayerGamePos());
+    int playerBit;
     for (int i = 0; i < kNumPlayers; ++i) {
         if (!gpGame->playerDead[i]) {
-            int playerBit = 1 << i;
+            playerBit = 1 << i;
             if (!(teamMask & playerBit))
                 ++enemyCount;
         }
@@ -3873,10 +3874,10 @@ short game::get_base_map_score() const
     playerData* pPlayer = gpGame->GetLocalPlayer();
     int gamePos = gpGame->GetLocalPlayerGamePos();
 
-    return static_cast<short>((iWhichPlayerFoundGrail == gamePos ? 25 : 0)
-                              - (turn + 10) / (pPlayer->numTowns + 5)
-                              + (bDefeatedAllPlayers ? 25 : 0)
-                              + 200);
+    short score = 200 - (turn + 10) / (pPlayer->numTowns + 5)
+                  + (bDefeatedAllPlayers ? 25 : 0)
+                  + (iWhichPlayerFoundGrail == gamePos ? 25 : 0);
+    return score;
 }
 
 // DC kb.cpp:4096 records the base-score call as its own statement and
@@ -5294,7 +5295,7 @@ MAC_ADDRESS(0x11972c, 0x38)  // decorated identity + map-extents arithmetic
 DC_LOC(5954, 3)
 unsigned short GetMapExtra(int x, int y, int z)
 {
-    return mapExtra[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+    return mapExtra[x + y * MAP_WIDTH + z * MAP_WIDTH * MAP_HEIGHT];
 }
 
 VA(0x004f79e0, 0x24)
@@ -5303,5 +5304,5 @@ MAC_ADDRESS(0x119764, 0x38)  // decorated identity + map-extents arithmetic
 DC_LOC(5960, 3)
 unsigned short* GetMapExtraPtr(int x, int y, int z)
 {
-    return &mapExtra[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+    return &mapExtra[x + y * MAP_WIDTH + z * MAP_WIDTH * MAP_HEIGHT];
 }
