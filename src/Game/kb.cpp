@@ -334,43 +334,46 @@ MAC_ADDRESS(0x10eaf0, 0x1e0)
 DC_LOC(318, 81)
 void PollSound()
 {
-    if (!gbInPollSound) {
-        gbInPollSound = 1;
-        gpMouseManager->CheckUpdate();
-        if (GameTime::IsPast(glTimers[7])) {
-            const int fastCycleType = 3;
-            if (giCycleType == 1
-                || giCycleType == fastCycleType)
-                glTimers[7] = GameTime::Get() + 110;
-            else
-                glTimers[7] = GameTime::Get() + 200;
-            if (ColorCyclingEnabled) {
-                if (gpAdvManager->groundTileset[8]) {
-                    gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
-                    gpAdvManager->groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
-                }
-                if (gpAdvManager->groundTileset[7])
-                    gpAdvManager->groundTileset[7]->ColorCycle(0xf6, 0xfe, -1);
-                if (gpAdvManager->riverTileset[1]) {
-                    gpAdvManager->riverTileset[1]->ColorCycle(0xb7, 0xc2, -1);
-                    gpAdvManager->riverTileset[1]->ColorCycle(0xc3, 0xc8, -1);
-                }
-                if (gpAdvManager->riverTileset[3]) {
-                    gpAdvManager->riverTileset[3]->ColorCycle(0xe4, 0xef, -1);
-                    gpAdvManager->riverTileset[3]->ColorCycle(0xb7, 0xbc, -1);
-                    gpAdvManager->riverTileset[3]->ColorCycle(0xf0, 0xf5, -1);
-                }
-                if (gpAdvManager->riverTileset[4])
-                    gpAdvManager->riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
+    // SoD 3.1 (/Od) names its delays; the 300 ms one is unused.
+    const int slowCycleDelay = 200;
+    const int fastCycleDelay = 110;
+    const int unusedDelay = 300;
+    const int remotePollDelay = 60;
+    if (gbInPollSound)
+        return;
+    gbInPollSound = 1;
+    gpMouseManager->CheckUpdate();
+    if (GameTime::IsPast(glTimers[7])) {
+        if (giCycleType == 1 || giCycleType == 3)
+            glTimers[7] = GameTime::Get() + fastCycleDelay;
+        else
+            glTimers[7] = GameTime::Get() + slowCycleDelay;
+        if (ColorCyclingEnabled) {
+            if (gpAdvManager->groundTileset[8]) {
+                gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
+                gpAdvManager->groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
             }
+            if (gpAdvManager->groundTileset[7])
+                gpAdvManager->groundTileset[7]->ColorCycle(0xf6, 0xfe, -1);
+            if (gpAdvManager->riverTileset[1]) {
+                gpAdvManager->riverTileset[1]->ColorCycle(0xb7, 0xc2, -1);
+                gpAdvManager->riverTileset[1]->ColorCycle(0xc3, 0xc8, -1);
+            }
+            if (gpAdvManager->riverTileset[3]) {
+                gpAdvManager->riverTileset[3]->ColorCycle(0xe4, 0xef, -1);
+                gpAdvManager->riverTileset[3]->ColorCycle(0xb7, 0xbc, -1);
+                gpAdvManager->riverTileset[3]->ColorCycle(0xf0, 0xf5, -1);
+            }
+            if (gpAdvManager->riverTileset[4])
+                gpAdvManager->riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
         }
-        if (GameTime::IsPast(glTimers[5])) {
-            glTimers[5] = GameTime::Get() + 60;
-            PollRemote();
-            g_turnDuration.CheckForWarning();
-        }
-        gbInPollSound = 0;
     }
+    if (GameTime::IsPast(glTimers[5])) {
+        glTimers[5] = GameTime::Get() + remotePollDelay;
+        PollRemote();
+        g_turnDuration.CheckForWarning();
+    }
+    gbInPollSound = 0;
 }
 
 // LoadGameData's table run calls these readers; each body is claimed in its
