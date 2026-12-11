@@ -2028,6 +2028,347 @@ static void writeCover(void)
     CloseHandle(h);
 }
 
+/* Operand-rank trace (regalloc.md 6n). rankAndSortOperands (0xcee1, and its
+ * recursive twin 0xd010) sorts a commutative tuple's source list by the
+ * packed rank at operand +0xc (demand byte, cost byte, 16-bit hash), larger
+ * first, at 0xcffb / 0xd189. With HOMM3_VC6_RANK_TRACE set, every such sort
+ * of the selected root is logged before it runs: the tuple's opcode and each
+ * source operand's kind, opcode, rank, symbol category:key, displacement and
+ * (for a defined temporary) its defining tuple's opcode. Passive. */
+static int g_rankTrace;
+static void *g_rankReturnA, *g_rankReturnB, *g_rankCompare;
+static unsigned long g_rankSeq;
+
+static void writeRankOperand(HANDLE h, const unsigned char *op, int depth)
+{
+    unsigned kind;
+    if (!op || IsBadReadPtr(op, 0x30)) { writeString(h, "-"); return; }
+    kind = op[8];
+    writeString(h, "k="); writeDecimal(h, kind);
+    writeString(h, " op="); writeHex(h, *(const unsigned short *)(op + 4));
+    writeString(h, " r="); writeHex(h, *(const unsigned long *)(op + 0xc));
+    if (kind >= 1 && kind <= 4) {
+        const unsigned char *sym = *(const unsigned char *const *)(op + 0x14);
+        if (sym && !IsBadReadPtr(sym, 0x30)) {
+            const unsigned char *def = *(const unsigned char *const *)(sym + 0x14);
+            const char *name = *(const char *const *)(sym + 0x18);
+            writeString(h, " s="); writeDecimal(h, sym[4]);
+            writeString(h, ":"); writeHex(h, *(const unsigned long *)(sym + 0x1c));
+            writeString(h, ":"); writeHex(h, *(const unsigned long *)(sym + 0x28));
+            if (name && !IsBadStringPtrA(name, 256)) { writeString(h, ":"); writeString(h, name); }
+            if (kind <= 2 && def && !IsBadReadPtr(def, 0x30)) {
+                writeString(h, " def="); writeHex(h, (unsigned long)def);
+                writeString(h, "/"); writeHex(h, *(const unsigned short *)(def + 4));
+                writeString(h, "/"); writeHex(h, *(const unsigned long *)(def + 0xc));
+            }
+        }
+    } else if (kind == 5 || kind == 6) {
+        writeString(h, " d="); writeHex(h, *(const unsigned long *)(op + 0x24));
+        if (depth < 2) {
+            writeString(h, " base{"); writeRankOperand(h, *(const unsigned char *const *)(op + 0x28), depth + 1);
+            writeString(h, "} index{"); writeRankOperand(h, *(const unsigned char *const *)(op + 0x2c), depth + 1);
+            writeString(h, "}");
+        }
+    } else if (kind == 7) {
+        writeString(h, " c="); writeHex(h, *(const unsigned long *)(op + 0x18));
+    } else if (depth < 2 && (kind == 0 || kind >= 12)) {
+        const unsigned char *src = *(const unsigned char *const *)(op + 0x18);
+        unsigned n = 0;
+        writeString(h, " src[");
+        while (src && !IsBadReadPtr(src, 0x30) && n < 6) {
+            writeString(h, "("); writeRankOperand(h, src, depth + 1); writeString(h, ")");
+            src = *(const unsigned char *const *)src; ++n;
+        }
+        writeString(h, "]");
+    }
+}
+
+static void __cdecl rankTuple(const unsigned char *tuple, unsigned long site)
+{
+    DWORD lastError;
+    HANDLE h;
+    const unsigned char *op;
+    unsigned n = 0;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "rank n="); writeDecimal(h, g_rankSeq++);
+        writeString(h, " site="); writeDecimal(h, site);
+        writeString(h, " tuple="); writeHex(h, (unsigned long)tuple);
+        writeString(h, " op="); writeHex(h, *(const unsigned short *)(tuple + 4));
+        writeString(h, " kind="); writeDecimal(h, tuple[8]);
+        op = *(const unsigned char *const *)(tuple + 0x18);
+        while (op && !IsBadReadPtr(op, 0x30) && n < 16) {
+            writeString(h, " | "); writeRankOperand(h, op, 0);
+            op = *(const unsigned char *const *)op; ++n;
+        }
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) rankHookA(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 0
+        push ebp
+        call rankTuple
+        add esp, 8
+        popad
+        popfd
+        mov ecx, dword ptr [ebp + 18h]
+        mov edx, dword ptr [g_rankCompare]
+        jmp dword ptr [g_rankReturnA]
+    }
+}
+
+static void __declspec(naked) rankHookB(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 1
+        push ebx
+        call rankTuple
+        add esp, 8
+        popad
+        popfd
+        mov ecx, dword ptr [ebx + 18h]
+        mov edx, dword ptr [g_rankCompare]
+        jmp dword ptr [g_rankReturnB]
+    }
+}
+
+/* Field-symbol and phase trace, with HOMM3_VC6_RANK_TRACE. findOrCreateField
+ * Symbol (0x37fc) returns through 0x3867 (ESI = the field symbol, found or
+ * new) and allocates a new record at 0x3890 (EAX at 0x3895); phaseCheckpoint
+ * (0x9ab4) runs between the passes of optimizeFunction. Passive. */
+static void *g_fieldReturn, *g_fieldNewReturn, *g_checkpointReturn;
+static unsigned long g_phaseSeq;
+
+static void __cdecl fieldSymbol(const unsigned char *sym, const unsigned long *frame, unsigned long fresh)
+{
+    DWORD lastError;
+    HANDLE h;
+    if (!g_selected || !sym || IsBadReadPtr(sym, 0x30)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        const unsigned char *root = *(const unsigned char *const *)(sym + 8);
+        writeString(h, fresh ? "fieldnew key=" : "field key=");
+        writeHex(h, *(const unsigned long *)(sym + 0x1c));
+        writeString(h, " kind="); writeDecimal(h, sym[4]);
+        writeString(h, " type="); writeHex(h, *(const unsigned short *)(sym + 0x10));
+        writeString(h, " off="); writeHex(h, *(const unsigned long *)(sym + 0x24));
+        writeString(h, " size="); writeHex(h, *(const unsigned long *)(sym + 0x20));
+        writeString(h, " want="); writeHex(h, frame[4]);
+        writeString(h, " ret="); writeHex(h, frame[5] - (unsigned long)g_real);
+        if (!fresh && root && !IsBadReadPtr(root, 0x30)) {
+            const char *name = *(const char *const *)(root + 0x18);
+            writeString(h, " root="); writeHex(h, *(const unsigned long *)(root + 0x1c));
+            if (name && !IsBadStringPtrA(name, 256)) { writeString(h, ":"); writeString(h, name); }
+        }
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) fieldHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        lea eax, [esp + 24h]
+        push 0
+        push eax
+        push esi
+        call fieldSymbol
+        add esp, 0Ch
+        popad
+        popfd
+        mov eax, esi
+        pop edi
+        pop esi
+        pop ebp
+        jmp dword ptr [g_fieldReturn]
+    }
+}
+
+static void __declspec(naked) fieldNewHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        lea ecx, [esp + 24h]
+        push 1
+        push ecx
+        push eax
+        call fieldSymbol
+        add esp, 0Ch
+        popad
+        popfd
+        mov cx, word ptr [esp + 10h]
+        jmp dword ptr [g_fieldNewReturn]
+    }
+}
+
+static void __cdecl phaseMark(unsigned long ret)
+{
+    DWORD lastError;
+    HANDLE h;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "phase n="); writeDecimal(h, g_phaseSeq++);
+        writeString(h, " ret="); writeHex(h, ret - (unsigned long)g_real);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) checkpointHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, [esp + 24h]
+        push eax
+        call phaseMark
+        add esp, 4
+        popad
+        popfd
+        mov eax, dword ptr ds:[107ac2e8h]
+        jmp dword ptr [g_checkpointReturn]
+    }
+}
+
+/* Expression-symbol trace, with HOMM3_VC6_RANK_TRACE: makeExpressionSymbol
+ * (0x64bb) has its new record in EAX at 0x64c5; its key (+0x1c) is the
+ * arena slot the operand-rank hash reads. Logs key, type, caller and the
+ * pending expression's opcode (0x99620). Passive. */
+static void *g_exprReturn;
+static unsigned long g_valueFresh;
+
+static void __cdecl exprSymbol(const unsigned char *sym, unsigned long type, unsigned long ret)
+{
+    DWORD lastError;
+    HANDLE h;
+    g_valueFresh = 1;
+    if (!g_selected || !sym || IsBadReadPtr(sym, 0x30)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        const unsigned char *pending = *(const unsigned char *const *)((char *)g_real + 0x99620);
+        writeString(h, "expr key="); writeHex(h, *(const unsigned long *)(sym + 0x1c));
+        writeString(h, " type="); writeHex(h, type & 0xffff);
+        writeString(h, " ret="); writeHex(h, ret - (unsigned long)g_real);
+        if (pending && !IsBadReadPtr(pending, 0x30)) {
+            writeString(h, " op="); writeHex(h, *(const unsigned short *)(pending + 4));
+            writeString(h, " {"); writeRankOperand(h, pending, 1); writeString(h, "}");
+            {
+                const unsigned char *next = *(const unsigned char *const *)pending;
+                if (next && !IsBadReadPtr(next, 0x30)) { writeString(h, " {"); writeRankOperand(h, next, 1); writeString(h, "}"); }
+            }
+        }
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) exprHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov ecx, [esp + 28h]
+        push ecx
+        push esi
+        push eax
+        call exprSymbol
+        add esp, 0Ch
+        popad
+        popfd
+        mov word ptr [eax + 10h], si
+        and esi, 0FFFh
+        jmp dword ptr [g_exprReturn]
+    }
+}
+
+/* Expression value trace, with HOMM3_VC6_RANK_TRACE: makeExpressionValue
+ * Operand (0x6ab4; ECX opcode, EDX type, two stacked operands) has its
+ * value symbol in EAX at 0x6ac8. Logs the request and whether the symbol
+ * was created for it. Passive. */
+static void *g_valueEntryReturn, *g_valueReadyReturn;
+static unsigned long g_valueOpcode, g_valueType;
+static const unsigned char *g_valueA, *g_valueB;
+
+static void __cdecl valueEntry(unsigned long opcode, unsigned long type,
+                               const unsigned char *a, const unsigned char *b)
+{
+    g_valueOpcode = opcode; g_valueType = type; g_valueA = a; g_valueB = b;
+    g_valueFresh = 0;
+}
+
+static void __cdecl valueReady(const unsigned char *sym)
+{
+    DWORD lastError;
+    HANDLE h;
+    if (!g_selected || !sym || IsBadReadPtr(sym, 0x30)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, g_valueFresh ? "valuenew key=" : "value key=");
+        writeHex(h, *(const unsigned long *)(sym + 0x1c));
+        writeString(h, " op="); writeHex(h, g_valueOpcode);
+        writeString(h, " type="); writeHex(h, g_valueType & 0xffff);
+        writeString(h, " a{"); writeRankOperand(h, g_valueA, 1);
+        writeString(h, "} b{"); writeRankOperand(h, g_valueB, 1);
+        writeString(h, "}\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) valueEntryHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, [esp + 2Ch]
+        mov ebx, [esp + 28h]
+        push eax
+        push ebx
+        push edx
+        push ecx
+        call valueEntry
+        add esp, 10h
+        popad
+        popfd
+        mov eax, dword ptr [esp + 8]
+        push esi
+        jmp dword ptr [g_valueEntryReturn]
+    }
+}
+
+static void __declspec(naked) valueReadyHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push eax
+        call valueReady
+        add esp, 4
+        popad
+        popfd
+        mov edx, esi
+        mov ecx, 14Ah
+        jmp dword ptr [g_valueReadyReturn]
+    }
+}
+
 static int installInlineTrace(void)
 {
     static int installed;
@@ -2093,6 +2434,43 @@ static int installInlineTrace(void)
         g_kindNext = (char *)g_real + 0x736f;
         g_kindTaken = (char *)g_real + 0x74d8;
         if (!patchHook(0x7365, kindHook, kindBytes, sizeof kindBytes)) return 0;
+    }
+    {
+        char flag[8];
+        g_rankTrace = GetEnvironmentVariableA("HOMM3_VC6_RANK_TRACE", flag, sizeof flag) != 0;
+    }
+    if (g_rankTrace) {
+        static const unsigned char rankBytesA[] = {0x8b,0x4d,0x18,0xba,0x2f,0xe1,0x70,0x10};
+        static const unsigned char rankBytesB[] = {0x8b,0x4b,0x18,0xba,0x2f,0xe1,0x70,0x10};
+        g_rankCompare = (char *)g_real + 0xe12f;
+        g_rankReturnA = (char *)g_real + 0xd003;
+        g_rankReturnB = (char *)g_real + 0xd191;
+        if (!patchHook(0xcffb, rankHookA, rankBytesA, sizeof rankBytesA)) return 0;
+        if (!patchHook(0xd189, rankHookB, rankBytesB, sizeof rankBytesB)) return 0;
+        {
+            static const unsigned char fieldBytes[] = {0x8b,0xc6,0x5f,0x5e,0x5d};
+            static const unsigned char fieldNewBytes[] = {0x66,0x8b,0x4c,0x24,0x10};
+            static const unsigned char phaseBytes[] = {0xa1,0xe8,0xc2,0x7a,0x10};
+            g_fieldReturn = (char *)g_real + 0x386c;
+            g_fieldNewReturn = (char *)g_real + 0x389a;
+            g_checkpointReturn = (char *)g_real + 0x9ab9;
+            if (!patchHook(0x3867, fieldHook, fieldBytes, sizeof fieldBytes)) return 0;
+            if (!patchHook(0x3895, fieldNewHook, fieldNewBytes, sizeof fieldNewBytes)) return 0;
+            if (!patchHook(0x9ab4, checkpointHook, phaseBytes, sizeof phaseBytes)) return 0;
+            {
+                static const unsigned char exprBytes[] = {0x66,0x89,0x70,0x10,0x81,0xe6,0xff,0x0f,0x00,0x00};
+                g_exprReturn = (char *)g_real + 0x64cf;
+                if (!patchHook(0x64c5, exprHook, exprBytes, sizeof exprBytes)) return 0;
+                {
+                    static const unsigned char entryBytes[] = {0x8b,0x44,0x24,0x08,0x56};
+                    static const unsigned char readyBytes[] = {0x8b,0xd6,0xb9,0x4a,0x01,0x00,0x00};
+                    g_valueEntryReturn = (char *)g_real + 0x6ab9;
+                    g_valueReadyReturn = (char *)g_real + 0x6acf;
+                    if (!patchHook(0x6ab4, valueEntryHook, entryBytes, sizeof entryBytes)) return 0;
+                    if (!patchHook(0x6ac8, valueReadyHook, readyBytes, sizeof readyBytes)) return 0;
+                }
+            }
+        }
     }
     loadAddrKnobs();
     if (g_addrTrace || g_addrSwapCount) {
