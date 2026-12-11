@@ -2677,6 +2677,7 @@ void advManager::DoEventSurvivor(hero* current_hero, NewmapCell* cell,
         }
         type_artifact artifact;
         artifact.type = TArtifact(cell->extraInfo);
+        artifact.spell = eSpellNone;
         current_hero->GiveArtifact(artifact, 1, true);
         if (!human_player)
             AI_equip_artifacts(current_hero);

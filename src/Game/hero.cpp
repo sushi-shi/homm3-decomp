@@ -4780,7 +4780,10 @@ MAC_ADDRESS(0x102fa8, 0x38)
 DC_LOC(4667, 7)
 void hero::UpgradeCreatures(int sourceCreatureType, int destCreatureType)
 {
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+    // SoD 3.1 (/Od) keeps an unread zero ahead of the loop.
+    int slot;
+    int upgraded = 0;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         if (heroArmy.armies[slot] == sourceCreatureType)
             heroArmy.armies[slot] = static_cast<TCreatureType>(destCreatureType);
     }
@@ -5159,8 +5162,8 @@ bool hero::remove_artifact(TArtifact artifact)
     if (artifact == eArtifactSpellScroll) {
         return false;
     }
+    short slot = 0;
     long last = get_last_backpack_index();
-    short slot;
     for (slot = 0; slot <= last; slot++) {
         if (backpack[slot].type == artifact) {
             remove_backpack_artifact(slot);
