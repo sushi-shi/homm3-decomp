@@ -1908,6 +1908,49 @@ global is widened with a dword load and a mask that retail does not have
 - status: observed, one function
 - probe: none
 
+### D29. Two bit-field inserts into one unit: merged masks against the xor form (2026-12-11, lane FD)
+`type_point(short, short, short)` stores `x:10` in its first word and
+`y:10`, `z:4` in the second. Expanded with loaded arguments
+(`hero::get_location`), the usual code inserts y in the xor form and then
+clears z: `xor dx,[w1]; and edx,0x3ff; xor edx,w1; and dh,0xc3; or edx,z`
+(the retained `type_obscuring_object::get_location`, 0x42ec70). The other
+form forwards the y store into the z insert and merges the masks:
+`and w1,0xffffc000; and y,0x3ff; xor; or`. Which one a site gets is decided
+outside the statement. A C2 entry-coverage difference (`vc6 cover`) of two
+reduced sources that differ in one offset names the tree walk `0x48661` /
+`0x4867a` as run only for the merged form. Its caller there is `0xe407`
+(the tree comparison `0xf6f4` first, then this walk), reached from
+`0xe2ff`; what that routine replaces is not decoded.
+
+Reduced case (standalone, advmgr flags): `A::f(P& tp, H* h)` with
+`c = GetCell(h->loc()); Seed(h->tgt());` in a switch arm, `loc()` returning
+`P(mx, my, mz)` from shorts. Measured:
+
+* neither site merges with nothing else in the function;
+* the first site merges when BOTH an earlier statement reads through a
+  bare pointer (`tp.x = -1`, `tp.x = 0`, `*q |= 1`, `++*q`, `g = *q`; not
+  `tp.y = -1`, `q[1] |= 1`, `tp.x = 5`, `*q = 1`, `g |= 1` or
+  `hover.x = -1`) AND
+  a later statement touches the y argument's location again (`h->my` read
+  as short, int or char, or stored). A later read of the x or z argument
+  does nothing;
+* an earlier access to that location keeps the xor form, and so does one
+  of these between the two in the site's own block: a global load and
+  branch, a store through a pointer or to a global. A test of other fields
+  of `h`, a call or a store to a local there does not;
+* an int argument (`h->ty` into the short parameter) merges after an
+  earlier read of the same field alone.
+
+`advManager::DoAdvCommand` (99.26) is this: its first `get_location`
+merges where retail does not, because of the leading
+`trigger_point.x = -1` and the arrival test's `curr->mapY` (remove either
+and the site is retail's). Retail has both statements, and the body equals
+its /Od SoD 3.1 body, so what keeps retail's first site apart is not found;
+a store to a global or through `trigger_point` after the MOVE_HERO arm's
+stores reaches retail's shape, which no /Od-equal source has.
+- status: OPEN (rule measured on a reduced case, pass located, cause not decoded)
+- probe: none (the reduced sources are in the lane's scratch; the table above reproduces them)
+
 ### D17. STL/library shape as codegen
 `get_total()` is VC6's own `_First == 0 ? 0 : _Last - _First` (the null arm
 explains the shared `test ecx,ecx`); `monsters.size()` via begin()/end()

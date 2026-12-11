@@ -977,21 +977,33 @@ type_point advManager::get_mouse_map_point() const
 // to SetEnvironmentOrigin, and 1410/1411 and 1431 guard the town and hero
 // views with one braced condition each (byte-neutral). DC 1262..1265 and
 // Mac 0x82cc..0x82fc test the player's hero id ahead of GetCurrHero, and DC
-// 1420 stores the town cell in eventCell (97.87 -> 97.98). Residual: the
-// first get_location construction's y/z bitfield inserts fold into one mask
-// here (retail keeps the out-of-line xor/`and dh` form), get_target's load
-// order, and the shipyard pair's scheduling. That last one is TU state: the
-// former `while (1)` walk scored 99.22 with every other byte unchanged, and
-// there a direct get_obscured_town (DC 1398) in place of the GetOccupiedTown
-// wrapper flipped it back to 97.98.
+// 1420 stores the town cell in eventCell (97.87 -> 97.98).
+// Residual (99.26%): only the first get_location construction. Retail
+// inserts y in the xor form (`xor dx, [w1]` ... `and dh, 0xc3`, as the
+// retained type_obscuring_object::get_location and every other hero
+// expansion do); here C2 forwards the y store into the z insert and merges
+// the masks (`and eax, 0xffffc000`). It is not scheduling: one more
+// rotating request before request 9 moves the registers (99.59) and
+// leaves the merged form. Diagnostics of 2026-12-11, none kept: the merge
+// needs both the leading `trigger_point.x = -1` and the arrival test's
+// later `curr->mapY`. Without the first, get_location and get_target both
+// stay unmerged (retail merges get_target); with the arrival test reading
+// another field the body is retail's but for that displacement (99.9989);
+// a store to a global or through trigger_point after the MOVE_HERO stores
+// also gives retail's shape, one before the switch or to a member does
+// not. long for targetX/targetY, currHero or advCommand and a function
+// compiled ahead of this one change nothing. docs/vc6/behavior-catalog.md
+// D29 has the reduced case. The earlier residues (get_target's load order,
+// the shipyard pair) are gone at this tree.
 // Retail immediately accesses the supplied point address; all thirteen
 // adventure callers forward a valid point. The locals are declared in the
 // order the unoptimized SoD 3.1 game's frame keeps them (versions/sod-chs-2000,
 // 0x426980: one /Od slot per local, in declaration order): curr, newTown,
 // eventCell, msg, bSaveShowRoute; i, bNoMove, bFoughtBattle, bBreak in the
 // route walk (byte-neutral here).
-// 2026-12-10: no handle/heap/phase/linkage state reaches retail (`vc6
-// states --knob handles,phase --offsets 64`, `--knob heap`, `--knob linkage`).
+// No handle, heap, phase, linkage, coloring or priority state reaches
+// retail (`vc6 states`, 2026-12-10 and 2026-12-11). The body
+// and the helpers it expands equal their /Od SoD 3.1 bodies (odbuild diff).
 VA(0x00407b80, 0xBF0)
 DC_ADDRESS(0x007a8c, 0xbb8)
 MAC_ADDRESS(0x008258, 0xa44)  // anchor-global
