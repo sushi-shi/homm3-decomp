@@ -910,7 +910,7 @@ DC_LOC(977, 45)
 int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
                          const hero* otherHero, const armyGroup* otherGroup,
                          bool on_cursed_ground,
-                         unsigned char groupAlignments,
+                         unsigned char hasAngelicAlliance,
                          bool apply_limits) const
 {
     if (on_cursed_ground)
@@ -920,7 +920,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         morale = ownerHero->GetMorale(otherHero, false, false);
     unsigned char alignments[kNumTownTypes + 1];
     int numAlignments = GetAlignments(alignments);
-    if (groupAlignments) {
+    if (hasAngelicAlliance) {
         int grouped = 0;
         for (int a = -1; a < kNumTownTypes; ++a) {
             if (alignments[a + 1] > 0 && a != -1) {
@@ -951,7 +951,8 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
 }
 
 // Complete has six parameters, extending the older DC five-argument API:
-// `mode` is the magic-terrain id and `groupAlignments` the byte that
+// `mode` is the magic-terrain id and `hasAngelicAlliance` the side's
+// Angelic Alliance byte (it merges the alliance alignments), which
 // Complete also adds to DC's six-argument GetMorale and forwards there.
 VA(0x0044b100, 0x1C9)
 DC_ADDRESS(0x04f160, 0xac)
@@ -959,7 +960,7 @@ MAC_ADDRESS(0x058b60, 0x270)
 DC_LOC(1030, 33)
 int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
                              const town* ownerTown, int mode,
-                             unsigned char groupAlignments,
+                             unsigned char hasAngelicAlliance,
                              bool apply_limits) const
 {
     if (mode == MAGIC_TERRAIN_CURSED_GROUND)
@@ -967,7 +968,7 @@ int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
     if (akCreatureTypeTraits[armies[index]].attributes & creatureNoMorale)
         return 0;
     int morale = GetMorale(ownerHero, ownerTown, NULL, NULL, false,
-                           groupAlignments, false);
+                           hasAngelicAlliance, false);
     if (mode == MAGIC_TERRAIN_HOLY_GROUND) {
         TCreatureType type = armies[index];
         int alignment = classifyTownAlignment(gpGame->getAlignment(type));
@@ -1230,7 +1231,7 @@ std::string armyGroup::get_morale_description(
     TCreatureType creature, int morale, const hero* ownerHero,
     const town* ownerTown, const hero* other_hero,
     const armyGroup* other_group, int magicTerrain,
-    unsigned char groupAlignments) const
+    unsigned char hasAngelicAlliance) const
 {
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return cMoraleInfo[27];
@@ -1241,7 +1242,7 @@ std::string armyGroup::get_morale_description(
 
     int currentMorale = GetMorale(
         ownerHero, ownerTown, other_hero, other_group, false,
-        groupAlignments, false);
+        hasAngelicAlliance, false);
     std::string result;
 
     if (ownerHero)
@@ -1270,7 +1271,7 @@ std::string armyGroup::get_morale_description(
 
     unsigned char alignments[kNumTownTypes + 1];
     int numAlignments = GetAlignments(alignments);
-    if (groupAlignments) {
+    if (hasAngelicAlliance) {
         int grouped = 0;
         for (int alignment = -1; alignment < kNumTownTypes; ++alignment) {
             if (alignments[alignment + 1] > 0 && alignment != -1) {

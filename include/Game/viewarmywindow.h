@@ -35,12 +35,12 @@ public:
     TViewArmyWindow(int army_type, int x0, int y0, bool show_ok);
     TViewArmyWindow(const army* this_army, int x0, int y0,
                     bool show_ok);
-    // Complete adds the tenth groupAlignments argument (ret 0x28) and
+    // Complete adds the tenth hasAngelicAlliance argument (ret 0x28) and
     // uses the mutable group pointer required by GetArmyMorale/GetArmyLuck.
     TViewArmyWindow(armyGroup* group, int iarmy, const hero* thisHero,
                     const town* thisTown, int x0, int y0, int upgrade,
                     bool showDismiss, bool showOk,
-                    unsigned char groupAlignments);
+                    unsigned char hasAngelicAlliance);
     virtual ~TViewArmyWindow();
     void DoModal();
     void QuickView();

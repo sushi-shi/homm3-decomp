@@ -958,7 +958,7 @@ public:
     void SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                    const town* ownerTown, const hero* otherHero,
                    const armyGroup* otherGroup, int magicTerrain,
-                   unsigned char groupAlignments);
+                   unsigned char hasAngelicAlliance);
     int GetMorale(bool apply_limits) const;
     int GetSpeed() const;
 

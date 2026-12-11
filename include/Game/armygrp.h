@@ -670,11 +670,11 @@ public:
     int GetMorale(const class hero* ownerHero, const class town* ownerTown,
                   const class hero* otherHero, const armyGroup* otherGroup,
                   bool on_cursed_ground,
-                  unsigned char groupAlignments,
+                  unsigned char hasAngelicAlliance,
                   bool apply_limits) const;
     int GetArmyMorale(int index, const class hero* ownerHero,
                       const class town* ownerTown, int mode,
-                      unsigned char groupAlignments,
+                      unsigned char hasAngelicAlliance,
                       bool apply_limits) const;
     int GetArmyLuck(int index, const class hero* ownerHero,
                     const class town* ownerTown, int mode,
@@ -688,7 +688,7 @@ public:
                                const class hero* otherHero,
                                const armyGroup* otherGroup,
                                int magicTerrain,
-                               unsigned char groupAlignments) const;
+                               unsigned char hasAngelicAlliance) const;
     // Retail Complete added CREATURE and widened the final magic-terrain
     // parameter relative to the older Dreamcast prototype. The body indexes
     // creature traits from the first argument and returns with `ret 20h`.

@@ -500,14 +500,14 @@ DC_LOC(540, 52)
 void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                      const town* ownerTown, const hero* otherHero,
                      const armyGroup* otherGroup, int magicTerrain,
-                     unsigned char groupAlignments)
+                     unsigned char hasAngelicAlliance)
 {
     int morale = 0;
     if (magicTerrain != MAGIC_TERRAIN_CURSED_GROUND && !Is(creatureNoMorale)) {
         if (ownerGroup) {
             morale = ownerGroup->GetMorale(
                 ownerHero, ownerTown, otherHero, otherGroup, false,
-                groupAlignments, false);
+                hasAngelicAlliance, false);
         }
         if (spellInfluence[eSpellMirth])
             morale += mirthBonus;

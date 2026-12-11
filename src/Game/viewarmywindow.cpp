@@ -156,7 +156,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     hero* enemy_hero = gpCombatManager->Heroes[1 - side];
     armyGroup* group = gpCombatManager->ArmyGroups[side];
     armyGroup* enemies = gpCombatManager->ArmyGroups[1 - side];
-    unsigned char groupAlignments = gpCombatManager->m_hasAngelicAlliance[side];
+    unsigned char hasAngelicAlliance = gpCombatManager->m_hasAngelicAlliance[side];
     if (side == 1)
         ourTown = gpCombatManager->combatTown;
     // DC 81..86 fix side, owner, enemy hero, group, enemy group, alignment
@@ -190,7 +190,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     morale_help += group->get_morale_description(
         ArmyType, getMorale(), this_hero, ourTown,
         enemy_hero, enemies, gpCombatManager->m_magicTerrain,
-        groupAlignments);
+        hasAngelicAlliance);
 
     create_luck_widget(this_army->GetLuck(false));
     int currentLuck = getLuck();
@@ -268,7 +268,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
                                  int x0, int y0, int upgrade,
                                  bool show_dismiss,
                                  bool show_ok,
-                                 unsigned char groupAlignments)
+                                 unsigned char hasAngelicAlliance)
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(group->armies[iarmy]),
@@ -306,10 +306,10 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     create_speed_widget(typeTraits->speed, traits.speed);
 
     create_morale_widget(group->GetArmyMorale(
-        iarmy, this_hero, this_town, -1, groupAlignments, false));
+        iarmy, this_hero, this_town, -1, hasAngelicAlliance, false));
     morale_help = group->get_morale_description(
         ArmyType, morale, this_hero, this_town,
-        NULL, NULL, -1, groupAlignments);
+        NULL, NULL, -1, hasAngelicAlliance);
 
     create_luck_widget(group->GetArmyLuck(iarmy, this_hero, this_town, -1, true));
     luck_help = group->get_luck_description(
