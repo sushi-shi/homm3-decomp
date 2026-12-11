@@ -2791,9 +2791,10 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     if (saved.version < 31) {
-        unsigned char legacyHeroPoolMap[8];
-        if (infile->read(legacyHeroPoolMap, sizeof(legacyHeroPoolMap))
-            < sizeof(legacyHeroPoolMap))
+        // Dreamcast's game::tavern_heroes (THeroID[2] at +0xe188), dropped.
+        unsigned char legacyTavernHeroes[8];
+        if (infile->read(legacyTavernHeroes, sizeof(legacyTavernHeroes))
+            < sizeof(legacyTavernHeroes))
             return -1;
     }
 
