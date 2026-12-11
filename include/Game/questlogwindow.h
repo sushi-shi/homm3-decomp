@@ -25,11 +25,13 @@ public:
     };
 
     TQuestLogWindow();
-    std::vector<int> m_seerHutLogList;
+    // DoQuestLog's listed quests: seer-hut indices, then quest-guard
+    // indices offset by SeerHutList.size(); UpdateQuestLocator decodes both.
+    std::vector<int> m_questLogList;
     // Scroll offset of the topmost listed quest: zeroed by the constructor,
     // untouched by the destructor, and read by UpdateQuestLocator (0x52e270)
     // as the base of the row index it then uses to select out of
-    // seerHutLogList, bailing when the sum reaches size(). The spelling is
+    // m_questLogList, bailing when the sum reaches size(). The spelling is
     // a house placeholder; no dump names it.
     int m_firstVisibleQuest;  // +0x70
 

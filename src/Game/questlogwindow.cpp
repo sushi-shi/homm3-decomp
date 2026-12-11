@@ -143,8 +143,8 @@ void TQuestLogWindow::UpdateQuestLocator(int i)
     message msg;
     msg.id = MESSAGE_WIDGET;
 
-    if (m_firstVisibleQuest + i < m_seerHutLogList.size()) {
-        int quest = m_seerHutLogList[m_firstVisibleQuest + i];
+    if (m_firstVisibleQuest + i < m_questLogList.size()) {
+        int quest = m_questLogList[m_firstVisibleQuest + i];
 
         if (quest >= gpGame->worldMap.SeerHutList.size())
             strcpy(gText, gpGame->worldMap.m_questGuardList[
@@ -204,19 +204,19 @@ void DoQuestLog(int player)
     for (i = 0; i < numberSeerHuts; ++i) {
         TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
         if (hut.QuestActiveforPlayer(player))
-            g_questLogWnd->m_seerHutLogList.push_back(i);
+            g_questLogWnd->m_questLogList.push_back(i);
     }
 
     for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); ++i) {
         TQuestGuard& guard = gpGame->worldMap.m_questGuardList[i];
         if (guard.questActiveforPlayer(player))
-            g_questLogWnd->m_seerHutLogList.push_back(numberSeerHuts + i);
+            g_questLogWnd->m_questLogList.push_back(numberSeerHuts + i);
     }
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
     msg.codeY = TQuestLogWindow::QUEST_LOG_SLIDER_ID;
-    msg.extra = g_questLogWnd->m_seerHutLogList.size()
+    msg.extra = g_questLogWnd->m_questLogList.size()
         - (TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS - 1);
     g_questLogWnd->BroadcastMessage(msg);
 
