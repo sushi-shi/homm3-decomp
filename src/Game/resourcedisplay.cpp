@@ -144,8 +144,9 @@ MAC_ADDRESS(0x151c24, 0x110)
 DC_LOC(183, 23)
 void TResourceDisplay::Clear()
 {
-    // Dead in retail (SoD 3.1 /Od 0x63ecc0): the watched player's record
-    // taken into a local nothing reads (name ours); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x63ecc0, unconfirmed in
+    // Complete): the watched player's record taken into a local nothing reads
+    // (name ours).
     playerData* player = &gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)
