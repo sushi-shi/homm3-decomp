@@ -162,7 +162,7 @@ const int g_specialRumourChance = 80;
 const int g_specialRumourLocationChance = 50;
 
 // The map's full obelisk roster and the puzzle it uncovers are the same
-// 48: game::obeliskFlags is 0x30 entries, puzzlePiecesRemoved is a
+// 48: game::obeliskPool is 0x30 entries, puzzlePiecesRemoved is a
 // std::bitset<48>, and GetNumObelisks scans exactly 48. The placement
 // loop works over the 47 pieces below the last one.
 const int g_obeliskCount = 48;
@@ -1777,7 +1777,7 @@ void ComputeUALoc(int whichPlayer)
 // the same pieces in the same order.
 
 // GetNumObelisks is expanded THREE times by /Ob2 - three 48-iteration
-// scans of obeliskFlags - because retail calls it three times in source,
+// scans of obeliskPool - because retail calls it three times in source,
 // not because a CSE failed. The Dreamcast dump names every local here:
 // iPiecesRemoved, iExtraPieces, piece, i, j and the two
 // floats. `47 - i` is an induction expression, not a variable, which is
