@@ -92,7 +92,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
             169, 325, 50, 46,
-            (*GameText)[GENERAL_TEXT_LEVEL_UP_OR],
+            (*GameText)[GENERAL_TEXT_OR],
             "medfont.fnt", font::PRIMARY, TEXT5_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 

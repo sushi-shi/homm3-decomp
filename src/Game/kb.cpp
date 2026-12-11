@@ -5096,13 +5096,13 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     if (dialog_info.iSpecial == 1) {
         long textWidth = medFont->LineWidth(
-            (*GameText)[GENERAL_TEXT_LEVEL_UP_OR]);
+            (*GameText)[GENERAL_TEXT_OR]);
         long textHeight = medFont->fs.height;
         long text_x = (dialog_info.width - textWidth) / 2;
         long text_y = dialog_info.icons[0].m_textY - textHeight;
         textWidget* special = new textWidget(
             text_x, text_y, textWidth, textHeight,
-            (*GameText)[GENERAL_TEXT_LEVEL_UP_OR],
+            (*GameText)[GENERAL_TEXT_OR],
             DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
                          "medfont.fnt"),
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);

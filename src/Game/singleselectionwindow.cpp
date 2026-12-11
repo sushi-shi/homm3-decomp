@@ -3946,7 +3946,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             if (pPlayer->m_heroIndex == -1 && displayFace == -1) {
                 CBonusDlg dlg(!saveGameMode && !loadMode);
                 dlg.CreateWin((*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], randomHero,
-                              (*GameText)[GENERAL_TEXT_RANDOM_HERO],
+                              (*GameText)[GENERAL_TEXT_SETUP_RANDOM],
                               (*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_DESCRIPTION]);
                 dlg.DoModal(false);
             } else {
@@ -3988,7 +3988,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
         if (townType == eTownNeutral) {
             CBonusDlg dlg(!saveGameMode && !loadMode);
             dlg.CreateWin((*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_CAPTION], randomTown,
-                          (*GameText)[GENERAL_TEXT_RANDOM_HERO],
+                          (*GameText)[GENERAL_TEXT_SETUP_RANDOM],
                           (*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_DESCRIPTION]);
             dlg.DoModal(false);
         } else {
@@ -4548,7 +4548,7 @@ void GetVCText(VictoryConditionStruct* vc, char* sText)
         sprintf(sText,
                 DATA_COMPGEN(0x006837b4, vcOrFormat, "%s %s %s"),
                 desc,
-                (*GameText)[GENERAL_TEXT_LEVEL_UP_OR], VictoryText[0]);
+                (*GameText)[GENERAL_TEXT_OR], VictoryText[0]);
     else
         strcpy(sText, desc);
 }
@@ -8268,7 +8268,7 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
         }
         int heroId = gpGame->sSetup.startingHero[gamePos];
         if (heroId == eHeroNone)
-            return (*GameText)[GENERAL_TEXT_NO_HERO];
+            return (*GameText)[GENERAL_TEXT_SETUP_NONE];
         std::map<int, type_map_hero_info>& setups =
             gpGame->sMapHeader.m_heroPlayerSetups;
         std::map<int, type_map_hero_info>::iterator it = setups.find(heroId);
@@ -8279,7 +8279,7 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     }
     int heroId = GetHeroInPos(gamePos);
     if (heroId == eHeroNone)
-        return (*GameText)[GENERAL_TEXT_NO_HERO];
+        return (*GameText)[GENERAL_TEXT_SETUP_NONE];
     if (slotAtt->nonRandomHeroId != eHeroNone) {
         if (strlen(slotAtt->nonRandomHeroCustomName) != 0)
             return slotAtt->nonRandomHeroCustomName;
@@ -8404,7 +8404,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         } else {
             noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
                 gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
-            tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_NO_HERO],
+            tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_SETUP_NONE],
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         }
@@ -8428,7 +8428,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                          Resource->GetHeight(),
                          gpWindowManager->screenBitmap, 328, position * 50 + 130, false, true);
         if (agr == NEW_MAP_BONUS_RANDOM)
-            tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_RANDOM_HERO],
+            tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_SETUP_RANDOM],
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         else
@@ -8456,7 +8456,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             randomTown->Draw(0, 0, randomHero->GetWidth(),
                 randomHero->GetHeight(), gpWindowManager->screenBitmap,
                 176, position * 50 + 130, false);
-            tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_RANDOM_HERO],
+            tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_SETUP_RANDOM],
                 gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         } else {
@@ -8493,7 +8493,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
                     gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
                 tinyFont->DrawBoundedString(
-                    (*GameText)[GENERAL_TEXT_NO_HERO],
+                    (*GameText)[GENERAL_TEXT_SETUP_NONE],
                     gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             } else {
@@ -8501,7 +8501,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                     randomHero->GetHeight(),
                     gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
                 tinyFont->DrawBoundedString(
-                    (*GameText)[GENERAL_TEXT_RANDOM_HERO],
+                    (*GameText)[GENERAL_TEXT_SETUP_RANDOM],
                     gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
@@ -8541,7 +8541,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             break;
         }
         if (agr == NEW_MAP_BONUS_RANDOM)
-            tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_RANDOM_HERO],
+            tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_SETUP_RANDOM],
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         else

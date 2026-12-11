@@ -365,7 +365,7 @@ by the renamed enumerators; its CUR held.
 | `sacrifice_window` `g_deathCreature[145]` | Complete creature count has no game-wide name | rmg.h's `RMG_CREATURE_TYPE_COUNT` became Dreamcast `kNumCreatureTypes` (armygrp.h) in round 18: a lead for this extent |
 | `tradpost` give/sell-creature `update` | one `int widgetOff = 6` serves as the WIDGET_CLEAR_STATUS command and as the ACTIVE\|DRAWN mask | a single local in exact code; renaming or splitting is codegen-relevant |
 | `tradpost` `TSellCreatureWindow::Update` | the `resource` loop indexes army slots on its first side | retail (NUM_RESOURCES == ARMY_GROUP_SLOT_COUNT) |
-| `singleselectionwindow` | `GENERAL_TEXT_RANDOM_HERO` (523) also captions random towns and bonuses: the row is likely plain "Random" | textresource.h rename reaches every image; not measured |
+| `singleselectionwindow` | `GENERAL_TEXT_SETUP_RANDOM` (523) also captions random towns and bonuses: the row is likely plain "Random" | textresource.h rename reaches every image; not measured |
 | `singleselectionwindow` | `GetDisplayFace` reads the custom portrait it has just found to be -1 (GetHeroInPos reads the hero id); random-town draw uses the random-hero bitmap's size; `BeginSavedGame` repeats a two-line block; `OnNameClick` null-tests then dereferences; `OnBadVersionMsg` passes 20000 as the dialog x | retail; noted at the first site only |
 | `singleselectionwindow` `SetNewPlayerSlot`, `getCommonGameContext` | bare `{ for ... }` blocks | lever-like; untouched |
 | `town` | hero `m_flags & 2` (stables visit); cell flags 0x100/0x1000; the 9/14 cost-table extents | EHeroFlags header batch; no names |

@@ -445,7 +445,7 @@ void CAdvancedOption::Draw() const
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
         tinyFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_NO_HERO], gpWindowManager->screenBitmap,
+            (*GameText)[GENERAL_TEXT_SETUP_NONE], gpWindowManager->screenBitmap,
             windowX + 237, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -475,7 +475,7 @@ void CAdvancedOption::Draw() const
 
     if (m_startingBonus == NEW_MAP_BONUS_RANDOM) {
         tinyFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_RANDOM_HERO], gpWindowManager->screenBitmap,
+            (*GameText)[GENERAL_TEXT_SETUP_RANDOM], gpWindowManager->screenBitmap,
             windowX + 313, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
