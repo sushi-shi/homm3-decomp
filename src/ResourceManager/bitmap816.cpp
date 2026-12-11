@@ -223,6 +223,8 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
     }
 }
 
+// SoD 3.1 /Od 0x495910 form: the clip arithmetic, the early return, the
+// source address written out and a palette pointer local.
 VA(0x0044fc70, 0x136)
 DC_ADDRESS(0x0540a8, 0x108)
 MAC_ADDRESS(0x05dd34, 0x21c)
@@ -232,52 +234,53 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                      bool tblit) const
 {
     if (dx < 0) {
-        sx -= dx;
-        sw += dx;
+        sx += -dx;
+        sw -= -dx;
         dx = 0;
     }
     if (dy < 0) {
-        sy -= dy;
-        sh += dy;
+        sy += -dy;
+        sh -= -dy;
         dy = 0;
     }
     if (dx + sw > dw)
         sw = dw - dx;
     if (dy + sh > dh)
         sh = dh - dy;
+    if (sw <= 0 || sh <= 0)
+        return;
 
-    if (sw > 0 && sh > 0) {
-        const unsigned char* src = GetMap(sx, sy);
-        dst = static_cast<unsigned short*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst))
-            + dy * dpitch + dx * 2));
-        if (tblit) {
-            for (int y = 0; y < sh; ++y) {
-                unsigned short* out = dst;
-                const unsigned char* in = src;
-                for (int x = 0; x < sw; ++x) {
-                    unsigned char pixel = *in++;
-                    if (pixel)
-                        *out = Palette.Palette[pixel];
-                    ++out;
-                }
-                dst = static_cast<unsigned short*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(dst))
-                    + dpitch));
-                src += Pitch;
+    const unsigned char* src = map + sy * Pitch + sx;
+    dst = static_cast<unsigned short*>(static_cast<void*>(
+        static_cast<unsigned char*>(static_cast<void*>(dst))
+        + dy * dpitch + dx * 2));
+    const unsigned short* palette = Palette.Palette;
+    if (tblit) {
+        for (int y = 0; y < sh; ++y) {
+            unsigned short* out = dst;
+            const unsigned char* in = src;
+            for (int x = 0; x < sw; ++x) {
+                unsigned char pixel = *in++;
+                if (pixel)
+                    *out = palette[pixel];
+                ++out;
             }
-        } else {
-            for (int y = 0; y < sh; ++y) {
-                unsigned short* out = dst;
-                const unsigned char* in = src;
-                for (int x = 0; x < sw; ++x) {
-                    *out++ = Palette.Palette[*in++];
-                }
-                dst = static_cast<unsigned short*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(dst))
-                    + dpitch));
-                src += Pitch;
+            dst = static_cast<unsigned short*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst))
+                + dpitch));
+            src += Pitch;
+        }
+    } else {
+        for (int y = 0; y < sh; ++y) {
+            unsigned short* out = dst;
+            const unsigned char* in = src;
+            for (int x = 0; x < sw; ++x) {
+                *out++ = palette[*in++];
             }
+            dst = static_cast<unsigned short*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst))
+                + dpitch));
+            src += Pitch;
         }
     }
 }
