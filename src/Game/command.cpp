@@ -1934,17 +1934,16 @@ void combatManager::CheckChangeSelector()
         return;
 
     army* currentArmy = get_current_army();
-    if (m_selectorArmy == currentArmy)
-        return;
-
-    UpdateGrid(0, 1);
-    m_selectorArmy = currentArmy;
-    if (!currentArmy->Is(creatureImmobilized)
-            && currentArmy->currFrameType != cs_wait) {
-        currentArmy->currFrameType = cs_wait;
-        currentArmy->currFrameIndex = 0;
+    if (m_selectorArmy != currentArmy) {
+        UpdateGrid(0, 1);
+        m_selectorArmy = currentArmy;
+        if (!currentArmy->Is(creatureImmobilized)
+                && currentArmy->currFrameType != cs_wait) {
+            currentArmy->currFrameType = cs_wait;
+            currentArmy->currFrameIndex = 0;
+        }
+        DrawFrame(true, false, false, 0, true, false);
     }
-    DrawFrame(true, false, false, 0, true, false);
 }
 
 VA(0x00477b60, 0xB6)
@@ -2021,19 +2020,18 @@ MAC_ADDRESS(0x086180, 0xfc)
 DC_LOC(2964, 19)
 void combatManager::TurnOffHighlighter(bool draw_it)
 {
-    if (!highlighterOn)
-        return;
+    if (highlighterOn) {
+        if (draw_it) {
+            ResetLimitCreature();
+            MarkCreatureEffect(cell[highlighterIndex].armyGroup,
+                               cell[highlighterIndex].armyIndex);
+        }
 
-    if (draw_it) {
-        ResetLimitCreature();
-        MarkCreatureEffect(cell[highlighterIndex].armyGroup,
-                           cell[highlighterIndex].armyIndex);
+        highlighterOn = false;
+        highlighterIndex = -1;
+        if (draw_it)
+            DrawFrame(true, true, false, 0, true, false);
     }
-
-    highlighterOn = false;
-    highlighterIndex = -1;
-    if (draw_it)
-        DrawFrame(true, true, false, 0, true, false);
 }
 
 // Complete-only bool is inferred from exclusively 0/1 returns. Mac retains

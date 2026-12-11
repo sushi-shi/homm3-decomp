@@ -639,9 +639,8 @@ DC_LOC(653, 12)
 bool armyGroup::HasAllUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (armies[i] == eCreatureNone)
-            continue;
-        if (!(akCreatureTypeTraits[armies[i]].attributes & creatureUndead))
+        if (armies[i] != eCreatureNone
+                && !(akCreatureTypeTraits[armies[i]].attributes & creatureUndead))
             return false;
     }
     return true;
