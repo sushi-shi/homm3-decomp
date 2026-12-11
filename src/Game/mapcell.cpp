@@ -2285,41 +2285,49 @@ void NewfullMap::initializeShipyardBoatPositions()
         {  2, -1 }, { -1, -1 }, {  1, -1 }, {  0, -1 }
     };
 
-    type_point newPoint;
+    int x;
+    int y;
+    int z;
+    int checkX;
+    int count;
+    NewmapCell* cell;
 
-    for (int z = 0; z < GetNumLevels(); ++z) {
-        for (int y = 0; y < MAP_HEIGHT; ++y) {
-            for (int x = 0; x < MAP_WIDTH; ++x) {
-                NewmapCell* cell = this->cell(x, y, z);
-                if (!cell->is_trigger || cell->type != SHIPYARD)
+    for (z = 0; z < GetNumLevels(); ++z) {
+        for (y = 0; y < MAP_HEIGHT; ++y) {
+            for (x = 0; x < MAP_WIDTH; ++x) {
+                cell = this->cell(x, y, z);
+                if (!cell->is_trigger)
+                    continue;
+                if (cell->type != SHIPYARD)
                     continue;
 
+                type_point newPoint;
                 newPoint.z = z;
-                for (int count = 0; count < 12; ++count) {
+                for (count = 0; count < 12; ++count) {
                     newPoint.x = x + legal_cells[count].x;
                     newPoint.y = y + legal_cells[count].y;
                     if (!newPoint.is_valid())
                         continue;
 
                     NewmapCell* boatCell = this->cell(newPoint);
-                    if (boatCell->GroundSet == eTerrainWater
-                        && !boatCell->IsBlocked
-                        && (!boatCell->is_trigger
-                            || boatCell->type == BOAT)) {
-                        for (int checkX = x - 1; checkX <= x + 1; ++checkX) {
-                            if (checkX < 0 || checkX >= MAP_WIDTH)
-                                continue;
-                            NewmapCell* shipyardCell = this->cell(checkX, y, z);
-                            if (shipyardCell->type != SHIPYARD)
-                                continue;
-                            ShipyardInfo* shipyardInfo =
-                                static_cast<ShipyardInfo*>(static_cast<void*>(
-                                    &shipyardCell->extraInfo));
-                            shipyardInfo->boatX = newPoint.x;
-                            shipyardInfo->boatY = newPoint.y;
-                        }
-                        break;
+                    TTerrainType terrain = boatCell->GroundSet;
+                    if (boatCell->GroundSet != eTerrainWater)
+                        continue;
+                    if (boatCell->IsBlocked)
+                        continue;
+                    if (boatCell->is_trigger && boatCell->type != BOAT)
+                        continue;
+
+                    for (checkX = x - 1; checkX <= x + 1; ++checkX) {
+                        if (checkX < 0 || checkX >= MAP_WIDTH)
+                            continue;
+                        cell = this->cell(checkX, y, z);
+                        if (cell->type != SHIPYARD)
+                            continue;
+                        cell->shipyard_info.boatX = newPoint.x;
+                        cell->shipyard_info.boatY = newPoint.y;
                     }
+                    break;
                 }
             }
         }
@@ -2678,6 +2686,12 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 // DC 2919's spell loop body is braced.
 // The alignment byte is read into its own block-scoped scratch byte; the -1
 // default is never stored.
+// Locals are declared in the /Od SoD 3.1 body's order (0x5a9540), the three
+// custom flags are tested through char_buffer and the random-town arms are
+// nested as there. Three SoD spellings change retail and stay Complete's:
+// m_objRef assigned straight from readLittleEndianValue<int> (91.47%), the
+// event count read through int_buffer with a plain read (86.76%) and the
+// alignment byte through readValue<char> (92.21%).
 VA(0x005019f0, 0x7CC)
 DC_ADDRESS(0x0f094c, 0x4a8)
 MAC_ADDRESS(0x124278, 0x700)  // order-map: calls TTimedEvent::Read 0x4fc1a0 (TTownEvent::Read inlined) + bitset<70> throw helper + vector<TTownEvent> grow 0x508250 + vector<TownExtra> grow 0x508cf0; called by readObject; EH-bearing
@@ -2685,16 +2699,15 @@ DC_LOC(2798, 150)
 int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                              int mapVersion)
 {
-    char padding[3];
-    int int_buffer;
-    TownExtra tempTown;
-    short short_buffer;
     int count;
-    int x;
-    int numTownEvents;
-    unsigned char inBuf[6];
+    int int_buffer;
+    short short_buffer;
     char char_buffer;
+    TownExtra tempTown;
+    int x;
+    unsigned char inBuf[6];
     unsigned char spellBuf[9];
+    int numTownEvents;
 
     townObject->extraInfo = gpGame->townExtraPool.size();
     tempTown.townType = ObjectTypes[townObject->TypeID].Extra;
@@ -2715,14 +2728,14 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     if (count < sizeof(char_buffer))
         return -1;
     tempTown.bCustomName = char_buffer;
-    if (tempTown.bCustomName)
+    if (char_buffer)
         NewSMapHeader::readString(infile, tempTown.cName);
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     tempTown.bCustomArmies = char_buffer;
-    if (tempTown.bCustomArmies) {
+    if (char_buffer) {
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             tempTown.townArmy.armies[x] =
                 readMapCreatureId(infile, mapVersion);
@@ -2745,7 +2758,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         return -1;
     tempTown.bCustomBuildings = char_buffer;
 
-    if (tempTown.bCustomBuildings) {
+    if (char_buffer) {
         count = infile->read(inBuf, sizeof(inBuf));
         if (count < sizeof(inBuf))
             return -1;
@@ -2798,31 +2811,34 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     }
 
     if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
-        if (alignmentPlayer != -1
-            && (gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer].CanBeHuman
-                || gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer]
-                       .CanBeComputer)) {
-            tempTown.townType = gpGame->sSetup.alignment[alignmentPlayer];
-        } else if (tempTown.playerOwner == -1) {
-            // Eight town bits, widened to the ninth only for an
-            // expansion-era scenario in the two game states that allow it.
+        if (alignmentPlayer == -1
+            || (!gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer].CanBeHuman
+                && !gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer]
+                        .CanBeComputer)) {
+            if (tempTown.playerOwner == -1) {
+                // Eight town bits, widened to the ninth only for an
+                // expansion-era scenario in the two game states that allow it.
 
-            // The enumerator reads oddly: smackmgr named this domain (global
-            // 0x69923c) from its own use; the pointee is a small
-            // game/resource-context ordinal, not a video flag.
-            int legalAlignments = 0xff;
-            if ((g_installedGameContext == GAME_CONTEXT_AB
-                 || g_installedGameContext == GAME_CONTEXT_COMPLETE)
-                && gpGame->m_gameVersion >= GAME_VERSION_AB)
-                legalAlignments = 0x1ff;
-            tempTown.townType = pick_alignment(legalAlignments, false);
+                // The enumerator reads oddly: smackmgr named this domain (global
+                // 0x69923c) from its own use; the pointee is a small
+                // game/resource-context ordinal, not a video flag.
+                int legalAlignments = 0xff;
+                if ((g_installedGameContext == GAME_CONTEXT_AB
+                     || g_installedGameContext == GAME_CONTEXT_COMPLETE)
+                    && gpGame->m_gameVersion >= GAME_VERSION_AB)
+                    legalAlignments = 0x1ff;
+                tempTown.townType = pick_alignment(legalAlignments, false);
+            } else {
+                tempTown.townType = gpGame->sSetup.alignment[tempTown.playerOwner];
+            }
         } else {
-            tempTown.townType = gpGame->sSetup.alignment[tempTown.playerOwner];
+            tempTown.townType = gpGame->sSetup.alignment[alignmentPlayer];
         }
     }
 
     gpGame->townExtraPool.push_back(tempTown);
 
+    char padding[3];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -3772,6 +3788,8 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
 }
 
 // The final Write returns 1, not 0, on success.
+// Written as the /Od SoD 3.1 body (0x5ac2f0): a hundred-byte tempText,
+// zero-filled and never read, and every write's result through count.
 VA(0x00503c40, 0x2B9)
 DC_ADDRESS(0x0f22cc, 0x4b6)
 MAC_ADDRESS(0x1269a0, 0x3a0)
@@ -3779,25 +3797,32 @@ DC_LOC(3658, 90)
 int NewfullMap::saveObjectType(TAbstractFile* outfile,
                                CObjectType* tempObjectType)
 {
+    int count;
+    int int_buffer;
+    char char_buffer;
+    short typeValue;
+    char tempText[100] = { 0 };
+    int i;
+    unsigned char packed[6];
+
     game::saveString(outfile, tempObjectType->ImageName);
 
-    char char_buffer = tempObjectType->Width;
-    if (static_cast<unsigned>(writeScalar(outfile, char_buffer)) < 1)
+    char_buffer = tempObjectType->Width;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = tempObjectType->Height;
-    if (static_cast<unsigned>(writeScalar(outfile, char_buffer)) < 1)
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-
-    unsigned char packed[6];
-    int i;
 
     memset(packed, 0, sizeof(packed));
     for (i = 0; i < sizeof(packed) * 8; ++i) {
         if (tempObjectType->PlacementMask[i])
             packed[i / 8] |= 1 << (i % 8);
     }
-    if (static_cast<unsigned>(outfile->write(packed, sizeof(packed)))
-        < sizeof(packed))
+    count = outfile->write(packed, sizeof(packed));
+    if (count < sizeof(packed))
         return -1;
 
     memset(packed, 0, sizeof(packed));
@@ -3805,8 +3830,8 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
         if (tempObjectType->PassableMask[i])
             packed[i / 8] |= 1 << (i % 8);
     }
-    if (static_cast<unsigned>(outfile->write(packed, sizeof(packed)))
-        < sizeof(packed))
+    count = outfile->write(packed, sizeof(packed));
+    if (count < sizeof(packed))
         return -1;
 
     memset(packed, 0, sizeof(packed));
@@ -3814,8 +3839,8 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
         if (tempObjectType->ShadowMask[i])
             packed[i / 8] |= 1 << (i % 8);
     }
-    if (static_cast<unsigned>(outfile->write(packed, sizeof(packed)))
-        < sizeof(packed))
+    count = outfile->write(packed, sizeof(packed));
+    if (count < sizeof(packed))
         return -1;
 
     memset(packed, 0, sizeof(packed));
@@ -3823,20 +3848,25 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
         if (tempObjectType->TriggerMask[i])
             packed[i / 8] |= 1 << (i % 8);
     }
-    if (static_cast<unsigned>(outfile->write(packed, sizeof(packed)))
-        < sizeof(packed))
+    count = outfile->write(packed, sizeof(packed));
+    if (count < sizeof(packed))
         return -1;
 
-    short typeValue = tempObjectType->Type;
-    if (static_cast<unsigned>(writeScalar(outfile, typeValue)) < 2)
+    typeValue = tempObjectType->Type;
+    count = outfile->write(&typeValue, sizeof(typeValue));
+    if (count < sizeof(typeValue))
         return -1;
 
-    int int_buffer = tempObjectType->Extra;
-    if (static_cast<unsigned>(writeScalar(outfile, int_buffer)) < 4)
+    int_buffer = tempObjectType->Extra;
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
 
     char_buffer = tempObjectType->IsUnderlay;
-    return static_cast<unsigned>(writeScalar(outfile, char_buffer)) < 1 ? -1 : 1;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
+        return -1;
+    return 1;
 }
 
 // The trailing byte is normalized to bool, not copied. Like Save, this
