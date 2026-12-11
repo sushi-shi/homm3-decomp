@@ -587,6 +587,9 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
     BroadcastMessage(msg);
 }
 
+// SoD 3.1 /Od 0x658e20 form: each dialog closes its block before the case's
+// return, the town case names its player position, Conflux's frame is an
+// if/else and the gold texts are set title first.
 VA(0x005699C0, 0x320)
 DC_ADDRESS(0x12ac28, 0x368)
 MAC_ADDRESS(0x1606a0, 0x390)
@@ -598,8 +601,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
         CTeamAlignmentDlg dlg(false);
         dlg.CreateWin();
         dlg.DoModal(false);
-        return true;
     }
+        return true;
 
     case SCENARIO_INFO_TOWN_FIRST_ID:
     case SCENARIO_INFO_TOWN_FIRST_ID + 1:
@@ -609,8 +612,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     case SCENARIO_INFO_TOWN_FIRST_ID + 5:
     case SCENARIO_INFO_TOWN_FIRST_ID + 6:
     case SCENARIO_INFO_TOWN_FIRST_ID + 7: {
-        int townType =
-            gpGame->sSetup.alignment[id - SCENARIO_INFO_TOWN_FIRST_ID];
+        int playerPosition = id - SCENARIO_INFO_TOWN_FIRST_ID;
+        int townType = gpGame->sSetup.alignment[playerPosition];
         if (townType != -1) {
             CTownDlg dlg(false);
             dlg.CreateWin(
@@ -618,8 +621,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
                 static_cast<TTownType>(townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             dlg.DoModal(false);
         }
-        return true;
     }
+        return true;
 
     case SCENARIO_INFO_HERO_FIRST_ID:
     case SCENARIO_INFO_HERO_FIRST_ID + 1:
@@ -643,8 +646,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
                           startingHero->getClassName());
             dlg.DoModal(false);
         }
-        return true;
     }
+        return true;
 
     case SCENARIO_INFO_BONUS_FIRST_ID:
     case SCENARIO_INFO_BONUS_FIRST_ID + 1:
@@ -654,8 +657,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     case SCENARIO_INFO_BONUS_FIRST_ID + 5:
     case SCENARIO_INFO_BONUS_FIRST_ID + 6:
     case SCENARIO_INFO_BONUS_FIRST_ID + 7: {
-        int playerPosition = id - SCENARIO_INFO_BONUS_FIRST_ID;
         CBonusDlg dlg(false);
+        int playerPosition = id - SCENARIO_INFO_BONUS_FIRST_ID;
         int frame = 9;
         const char* title =
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, "");
@@ -672,15 +675,16 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
             break;
         case NEW_MAP_BONUS_GOLD:
             frame = 8;
-            botTitle = (*GameText)[GENERAL_TEXT_STARTING_GOLD_RANGE];
             title = (*GameText)[GENERAL_TEXT_GOLD_BONUS];
+            botTitle = (*GameText)[GENERAL_TEXT_STARTING_GOLD_RANGE];
             description = (*GameText)[GENERAL_TEXT_STARTING_GOLD_DESCRIPTION];
             break;
         case NEW_MAP_BONUS_RESOURCE:
             // Conflux shares Inferno's icon frame exactly as it shares
             // Inferno's text row in GetResourceBonusCaption.
-            frame = TOWN_INFERNO;
-            if (gpGame->sSetup.alignment[playerPosition] != TOWN_CONFLUX)
+            if (gpGame->sSetup.alignment[playerPosition] == TOWN_CONFLUX)
+                frame = TOWN_INFERNO;
+            else
                 frame = gpGame->sSetup.alignment[playerPosition];
             title = (*GameText)[GENERAL_TEXT_RESOURCE_BONUS];
             botTitle = GetResourceBonusCaption(
@@ -697,8 +701,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
 
         dlg.CreateWin(title, bonusSprite, frame, botTitle, description);
         dlg.DoModal(false);
-        return true;
     }
+        return true;
     }
 
     return CHeroWindowEx::ProcessRightSelect(id);
