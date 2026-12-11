@@ -1032,8 +1032,8 @@ command.obj	0x6b318	7e402c9b9fc7	8	Represented by Complete's finishCreaturePlace
 command.obj	0x6c070	6b2f5272d059	8	Represented by Complete's finishCreaturePlacement (Mac 0x82384), which calls EndPlacementPhase and ResetRound.
 command.obj	0x6c070	5552b762261e	8	Represented by Complete's finishCreaturePlacement (Mac 0x82384), which calls EndPlacementPhase and ResetRound.
 command.obj	0x6d060	3928379e2ac7	8	Represented by Complete's finishCreaturePlacement (Mac 0x82384), which calls EndPlacementPhase.
-command.obj	0x6eb18	9ce9e986d767	8	Complete tracks the selector as m_selectorArmy and tests Is(creatureImmobilized); Dreamcast's hex-based ValidHex/HasArmy guard has no Complete counterpart.
-command.obj	0x6eb18	235727ed881f	8	Complete tracks the selector as m_selectorArmy and tests Is(creatureImmobilized); Dreamcast's hex-based ValidHex/HasArmy guard has no Complete counterpart.
+command.obj	0x6eb18	9ce9e986d767	8	Complete tracks the selector as m_selectorArmy and tests Is(creatureDead); Dreamcast's hex-based ValidHex/HasArmy guard has no Complete counterpart.
+command.obj	0x6eb18	235727ed881f	8	Complete tracks the selector as m_selectorArmy and tests Is(creatureDead); Dreamcast's hex-based ValidHex/HasArmy guard has no Complete counterpart.
 command.obj	0x6b318	006d21daf96a	6	Dreamcast-only CheckCastleAttack: Complete has no body of that name and its exact Main makes no such call.
 cmbtmgr.obj	0x5f518	df9955b8ef03	6	Dreamcast-only CheckCastleAttack: Complete has no body of that name and its exact NextArmy makes no such call.
 cmbtmgr.obj	0x63704	2f1702a99a1d	8	Represented by hero::GiveArtifact, which equips the artifact or adds it to the backpack.

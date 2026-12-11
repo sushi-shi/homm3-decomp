@@ -52,7 +52,7 @@ src/Game/game.cpp	dimension	9	unsigned char spellMask[[]9];	the byte count of th
 src/Game/game.cpp	bound	0xffff	*	the largest block size the reader accepts (16-bit length)
 src/Game/game.cpp	template	5	*bitset<5>*	the five spell levels of a random-spell request
 include/Game/game.h	template	5	*bitset<5>*	the five spell levels of a random-spell request
-include/Game/game.h	template	12	*bitset<12> m_assembledCombinations*	one bit per combination artifact (g_combinationArtifactTable has twelve rows; no count name)
+include/Game/game.h	template	12	*bitset<12> m_offeredCombinations*	one bit per combination artifact (g_combinationArtifactTable has twelve rows; no count name)
 src/Game/game.cpp	template	12	*readPackedBits<12>*	one bit per combination artifact (g_combinationArtifactTable has twelve rows; no count name)
 src/Game/game.cpp	dimension	8	*value[[]8];	a local pick list of up to eight rumour candidates
 src/Game/game.cpp	dimension	8	*index[[]8];	a local pick list of up to eight rumour candidates
@@ -400,7 +400,7 @@ include/ResourceManager/gamecontext.h	template	4	*bitset<4>*	the width of an ins
 include/ResourceManager/gamecontext.h	dimension	4	extern TGameContextFeatures g_gameContextFeatures[[]4];	one feature mask per game-version class (retail data, gamecontext.cpp)
 src/ResourceManager/gamecontext.cpp	template	4	*bitset<4>*	the width of an installed-game feature mask (TGameContextFeatures); its four bits have no recovered names
 src/ResourceManager/gamecontext.cpp	dimension	4	TGameContextFeatures g_gameContextFeatures[[]4] = {	one feature mask per game-version class (retail data, DATA on the line above)
-include/Game/mapcell.h	dimension	232	std::vector<CObjectType> m_objectTypeIndex[[]232];	one list per adventure object type (232; objnames.h's count is not visible in mapcell.h)
+include/Game/mapcell.h	dimension	232	std::vector<CObjectType> m_objectTypeTemplates[[]232];	one list per adventure object type (232; objnames.h's count is not visible in mapcell.h)
 src/Game/mapcell.cpp	bound	8	for (; type < 8; ++type) {	the eight bits of a mine-type mask (mineTypes & 0xff)
 src/Game/mapcell.cpp	bound	28	*mapVersion >= 28*	a map-file format version number (the map format has no named versions)
 src/Game/mapcell.cpp	bound	[68]	for (unsigned [xy] = 0; [xy] < [68]; [xy]++) {	an object's 8 x 6 tile footprint (the object-type passability masks are eight columns by six rows)
@@ -423,7 +423,7 @@ include/ResourceManager/font.h	dimension	5	unsigned short* pal[[]5];	the font's 
 src/Game/herodefs.cpp	bound	*	assert(resource.size() >= *);	the column count of the text-resource row this loader reads
 src/Game/herodefs.cpp	bound	3	for (level = 0; level < 3; ++level) {	the three named secondary-skill levels (basic, advanced, expert): kNumMasteries less eMasteryNone
 src/Game/herodefs.cpp	dimension	3	static TAutoStrPtr aDescAutoStrs[[]kNumSecSkills][[]3];	the three named secondary-skill levels (basic, advanced, expert): kNumMasteries less eMasteryNone
-include/Game/sskilltraits.h	dimension	3	const char* m_levelNames[[]3];	the three named secondary-skill levels (basic, advanced, expert): kNumMasteries less eMasteryNone
+include/Game/sskilltraits.h	dimension	3	const char* m_levelDescriptions[[]3];	the three named secondary-skill levels (basic, advanced, expert): kNumMasteries less eMasteryNone
 src/Game/inputmgr.cpp	bound	128	*index < 128*	the keyboard scan-code table's length (scanCodeTable[128])
 include/Game/inputmgr.h	dimension	*	*[[]*];	a fixed input buffer's capacity (inputManager: Dreamcast MAX_NUM_MESSAGES 64, lane M; the 128 scan codes)
 src/Game/sacrifice_window.cpp	bound	5	for (j = 0; j < 5; ++j) {	the five backpack slots the altar of sacrifice shows
