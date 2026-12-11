@@ -1270,11 +1270,11 @@ VA(0x0049cb20, 0x226)
 DC_ADDRESS(0x08e1d0, 0xa0)
 MAC_ADDRESS(0x0c2058, 0xe4)
 DC_LOC(1096, 4)
-void game::record_show_hero(hero* who, char owner, type_point point,
-                            bool reset)
+void game::record_show_hero(hero* current_hero, char owner,
+                            type_point location, bool is_boat)
 {
-    recorded_events.push_back(new type_record_show_hero(who, owner, point,
-                                                     reset));
+    recorded_events.push_back(new type_record_show_hero(current_hero, owner,
+                                                     location, is_boat));
 }
 
 VA(0x0049cd50, 0x1FA)

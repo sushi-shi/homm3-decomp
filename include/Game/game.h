@@ -1412,8 +1412,8 @@ private:
 
 public:
     void clear_event_records();
-    void record_show_hero(hero* who, char owner, type_point point,
-                          bool reset);  // 0x49cb20
+    void record_show_hero(hero* current_hero, char owner, type_point location,
+                          bool is_boat);  // 0x49cb20
     void ProcessRandomObjects();  // 0x4c9dd0
     // The random-object pass and the monster roll it drives. Both bodies
     // are claimed in game.cpp.
