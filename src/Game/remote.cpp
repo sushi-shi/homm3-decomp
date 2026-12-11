@@ -1847,6 +1847,9 @@ bool TestIfLobbyLaunched()
 // bootstrap around the same DC function. The client explicitly clears its
 // enumerated session pointers before leaving the loop, so the automatic
 // CAutoArray destructor only matters on the two failure exits.
+// SoD 3.1 /Od 0x639cf0 form: the protocol is set before the base type, the
+// first session is held in a local and InitRemote's result is tested (its
+// constant true folds away once retail inlines it).
 VA(0x00555aa0, 0x443)  // anchor-IAT/vtable/data + dc-xref/order-map
 DC_ADDRESS(0x11d9ac, 0x210)
 DC_LOC(1960, 82)
@@ -1856,8 +1859,8 @@ bool HandleMPlayerLaunch()
                             "Detected MPlayer launch."));
 
     giNumHumanPlayers = 1;
-    iMPBaseType = 1;
     iMPNetProtocol = MP_TCP;
+    iMPBaseType = 1;
 
     if (gbMPlayerHost) {
         logFile.Log(DATA_COMPGEN(0x00682c34, remoteMPlayerHost,
@@ -1882,8 +1885,8 @@ bool HandleMPlayerLaunch()
         for (int attempt = 0; attempt < 3; ++attempt) {
             if (pDPlay->EnumSessions(&sessions, 0, 2)
                 && sessions.GetCount() > 0) {
-                if (!pDPlay->JoinSession(
-                        &sessions.Get(0)->guidInstance, NULL)) {
+                CDPlaySession* session = sessions.Get(0);
+                if (!pDPlay->JoinSession(&session->guidInstance, NULL)) {
                     sessions.Destroy(1);
                     return false;
                 }
@@ -1903,7 +1906,8 @@ bool HandleMPlayerLaunch()
         }
     }
 
-    InitRemote(MP_TCP, gConfig.cNetName);
+    if (!InitRemote(MP_TCP, gConfig.cNetName))
+        return false;
 
     int version = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
@@ -1919,9 +1923,9 @@ bool HandleMPlayerLaunch()
     return true;
 }
 
-// SoD 3.1 (replaced in Complete): /Od 0x63a070 tests InitRemote's result
-// and returns false when it fails (through the hourglass's destructor);
-// Complete calls it and goes on.
+// SoD 3.1 /Od 0x63a070 form: InitRemote's result is tested (false leaves
+// through the hourglass's destructor); retail inlines InitRemote, whose
+// constant true folds the test away.
 VA(0x00555ef0, 0x3E4)
 DC_ADDRESS(0x11dbbc, 0x22c)
 DC_LOC(2045, 99)
@@ -2004,7 +2008,8 @@ bool LobbyLaunchConnect()
     giNumHumanPlayers = 1;
     iMPNetProtocol = MP_TCP;
     iMPBaseType = 1;
-    InitRemote(MP_TCP, gConfig.cNetName);
+    if (!InitRemote(MP_TCP, gConfig.cNetName))
+        return false;
     int version = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
