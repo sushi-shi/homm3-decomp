@@ -4956,7 +4956,7 @@ DC_LOC(5355, 16)
 long type_antimagic_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     long value;
-    if (m_bonus == 0)
+    if (m_maxLevel == 0)
         value = owner->heroArmy.get_AI_value() / 5;
     else
         value = owner->heroArmy.get_AI_value() / 8;
@@ -4964,7 +4964,7 @@ long type_antimagic_artifact::get_value(const hero* owner, bool equipped, bool e
         return value;
     if (!equipped)
         return value;
-    if (m_bonus == 0) {
+    if (m_maxLevel == 0) {
         int m = owner->GetPrimarySkill(ePriSkillPower);
         return value - m * 50;
     }
@@ -5088,28 +5088,28 @@ long type_creature_growth_artifact::get_value(const hero* owner,
             return 0;
 
         town* currentTown = gpGame->GetTown(townId);
-        if (!currentTown->HasBuilding(DWELLING_0_ID + m_bonus, true))
+        if (!currentTown->HasBuilding(DWELLING_0_ID + m_level, true))
             return 0;
         if (currentTown->garrisonHero != owner->id)
             return 1;
 
-        int dwelling = m_bonus;
-        if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
+        int dwelling = m_level;
+        if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_level, true))
             dwelling += TOWN_DWELLING_COUNT;
         TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
-        return akCreatureTypeTraits[creature].AI_value * m_growthBonus;
+        return akCreatureTypeTraits[creature].AI_value * m_bonus;
     }
 
     for (int i = 0; i < player.numTowns; ++i) {
         town* currentTown = gpGame->GetTown(player.towns[i]);
-        if (!currentTown->HasBuilding(DWELLING_0_ID + m_bonus, true))
+        if (!currentTown->HasBuilding(DWELLING_0_ID + m_level, true))
             continue;
-        int dwelling = m_bonus;
-        if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
+        int dwelling = m_level;
+        if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_level, true))
             dwelling += TOWN_DWELLING_COUNT;
         TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
         value = max(
-            value, akCreatureTypeTraits[creature].AI_value * m_growthBonus);
+            value, akCreatureTypeTraits[creature].AI_value * m_bonus);
     }
     return value;
 }
@@ -5810,7 +5810,7 @@ MAC_ADDRESS(0x037734, 0x48)
 DC_LOC(5347, 3)
 type_antimagic_artifact::type_antimagic_artifact(long _max_level)
 {
-    m_bonus = _max_level;
+    m_maxLevel = _max_level;
 }
 
 DC_ADDRESS(0x036ab4, 0x48)
@@ -5852,8 +5852,8 @@ DC_LOC(5495, 4)
 type_creature_growth_artifact::type_creature_growth_artifact(
     long new_level, long new_bonus)
 {
-    m_bonus = new_level;
-    m_growthBonus = new_bonus;
+    m_level = new_level;
+    m_bonus = new_bonus;
 }
 
 MAC_ADDRESS(0x0384a4, 0x3c)

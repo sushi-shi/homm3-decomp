@@ -434,10 +434,9 @@ public:
     type_creature_growth_artifact(long new_level, long new_bonus);
     virtual long get_value(const hero* owner, bool equipped,
                            bool exact) const;
-    // This concrete type's +4 word is its dwelling level; its growth bonus
-    // is the second constructor argument stored at +8.
+    // The dwelling level (+4) and the weekly growth it adds (+8).
+    long m_level;
     long m_bonus;
-    long m_growthBonus;
 };
 
 class type_undead_king_cloak_artifact
@@ -468,7 +467,10 @@ public:
     type_antimagic_artifact(long _max_level);
     virtual long get_value(const hero* owner, bool equipped,
                            bool exact) const;
-    long m_bonus;
+    // The constructor's native _max_level: 3 for Recanter's Cloak (which
+    // bars level 3 and up in combat), 0 for the Orb of Inhibition (no
+    // spells). get_value only tests it for 0. Not a bonus.
+    long m_maxLevel;
 };
 
 // Retail's vtable at 0x63b74c identifies the concrete spell-granting
