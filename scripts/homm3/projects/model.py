@@ -20,9 +20,10 @@ there, so the prebuilt archives become projects of their own (compiled by
 the installed compiler, or by the archive's own compiler where a build can
 select one), the toolchain overlays the build stages under `build/` are the
 installed Visual C++ 6.0 SP3's own directories, and the inputs rebuilt from
-the user's executables (the game's icon, the editors' resources, the vendor
-import libraries) are read from RETAIL_INPUTS, which the clean tree's
-`tools/retail_inputs.py` writes.
+the user's executables are where the clean tree's `tools/retail_inputs.py`
+writes them: the files a resource script names relative to the script (the
+game's icon beside it, the editors' icons, bitmaps and cursors in `res/`),
+the vendor import libraries in RETAIL_INPUTS.
 """
 from __future__ import annotations
 
@@ -41,10 +42,9 @@ CONVENTIONS = "config/vc6-projects.toml"
 CONFIGURATION = "Win32 Release"
 APPLICATION, LIBRARY = "application", "library"
 #: Tree directory of the standalone (clean) tree's inputs rebuilt from the
-#: user's own executables (tools/retail_inputs.py there): `<image>/` holds
-#: the files an image's resource script names (the game's `heroes3.ico`,
-#: the editors' icons, bitmaps and cursors under `res/`), `imports/` the
-#: vendor import libraries.
+#: user's own executables (tools/retail_inputs.py there): `imports/` holds
+#: the vendor import libraries. The files a resource script names go beside
+#: the script instead (pictures()).
 RETAIL_INPUTS = "retail"
 
 
@@ -90,8 +90,6 @@ class Project:
     archives: list[str] = field(default_factory=list)    # prebuilt .lib files of the project
     headers: list[str] = field(default_factory=list)     # tree-relative, "Header Files"
     pictures: list[str] = field(default_factory=list)    # tree-relative, "Resource Files"
-    # standalone workspace only
-    rc_includes: list[str] = field(default_factory=list)  # tree-relative RC /i directories
     compiler: str | None = None     # a non-default compiler key its units name
 
     @property
@@ -185,23 +183,23 @@ def headers(sources: list[str], includes: list[str]) -> list[str]:
     return sorted(found, key=lambda path: (ide_key(path), path.lower()))
 
 
-def pictures(script: str, retail: str | None) -> list[str]:
-    """The files `script`'s ICON, CURSOR and BITMAP statements name, as the
-    resource compiler finds them: beside the script where the tree holds
-    the file, else in `retail`, the standalone tree's inputs directory the
-    script's `/i` names (tools/retail_inputs.py writes them there). Our
-    build rebuilds them from the user's executables in a temporary stage
-    (homm3.build.resources), so without `retail` such a file is not listed.
+def pictures(script: str, standalone: bool = False) -> list[str]:
+    """The files `script`'s ICON, CURSOR and BITMAP statements name, where
+    the resource compiler finds them: relative to the script's folder (the
+    game's `heroes3.ico` beside it, an editor's `res\\` files in the `res/`
+    folder AppWizard gave an MFC project). The standalone tree lists them
+    whether or not they are there yet, as a project lists the files a fresh
+    checkout lacks until its tools/retail_inputs.py rebuilds them from the
+    user's executables; our build rebuilds them in a temporary stage instead
+    (homm3.build.resources), so here only a file the tree holds is listed.
     In Developer Studio's order."""
     from homm3.build.retail_inputs import named_files
     found = []
     for name in named_files((ROOT / script).read_text(encoding="latin-1")):
         name = name.replace("\\", "/")
         beside = posixpath.normpath(posixpath.join(posixpath.dirname(script), name))
-        if (ROOT / beside).is_file():
+        if standalone or (ROOT / beside).is_file():
             found.append(beside)
-        elif retail:
-            found.append(f"{retail}/{name}")
     return sorted(dict.fromkeys(found), key=lambda path: (ide_key(path), path.lower()))
 
 
@@ -372,13 +370,11 @@ def workspace(standalone: bool = False) -> Workspace:
                            if unit.get("library")} - linked)
         if unlinked:
             raise ValueError(f"{key}: no link line library holds {', '.join(unlinked)}")
-        libpaths, rc_includes = [], []
+        libpaths = []
         if standalone:
             if line.vendor:
                 libpaths.append(f"{RETAIL_INPUTS}/imports")
             libpaths += [path for path in line.libpaths if _in_tree(path)]
-            if image["script"]:
-                rc_includes.append(f"{RETAIL_INPUTS}/{key}")
         else:
             if any(PurePosixPath(name).stem in prebuilt for name in explicit):
                 libpaths.append(image["archives"])
@@ -396,13 +392,11 @@ def workspace(standalone: bool = False) -> Workspace:
             options=link.link_options(image["base"]) + list(line.flags),
             libpaths=libpaths,
             dependencies=[built[PurePosixPath(name).stem].name for name in depends],
-            resource=image["script"], rc_includes=rc_includes,
+            resource=image["script"],
             headers=headers([unit.source for unit in units]
                             + ([image["script"]] if image["script"] else []),
                             includes(image)),
-            pictures=(pictures(image["script"],
-                               f"{RETAIL_INPUTS}/{key}" if standalone else None)
-                      if image["script"] else [])))
+            pictures=(pictures(image["script"], standalone) if image["script"] else [])))
 
     # Projects that share a directory keep their objects apart, under the
     # name Developer Studio gives a further configuration's directory.

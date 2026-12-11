@@ -5,16 +5,20 @@
                                    [--h3ccmped h3ccmped.exe] [--out retail]
 
 The source tree carries no binary taken from the retail programs. What the
-build needs of them is rebuilt here from the executables you own, into OUT
-(default: `retail/` at the top of the tree, which Git ignores):
+build needs of them is rebuilt here from the executables you own:
 
-  <image>/...     every file the image's resource script names in an ICON,
-                  CURSOR or BITMAP statement (the game's heroes3.ico, the
-                  editors' icons, bitmaps and cursors under res/): an .ico
-                  or .cur container rebuilt from the RT_GROUP_ICON or
-                  RT_GROUP_CURSOR directory of that name and its RT_ICON or
-                  RT_CURSOR images, a .bmp from the RT_BITMAP payload behind
-                  a file header;
+  every file an image's resource script names in an ICON, CURSOR or BITMAP
+  statement, where the script names it: beside the script for the game
+  (`src/Game/heroes3.ico`), in the `res/` folder beside the script for the
+  editors, as AppWizard laid out an MFC project (`src/Editor/res/MapEditor.ico`,
+  its bitmaps and cursors). An .ico or .cur container is rebuilt from the
+  RT_GROUP_ICON or RT_GROUP_CURSOR directory of that name and its RT_ICON
+  or RT_CURSOR images, a .bmp from the RT_BITMAP payload behind a file
+  header; the resource compiler turns them back into retail's payloads.
+  Git ignores them (.gitignore);
+
+and into OUT (default: `retail/` at the top of the tree, which Git ignores):
+
   imports/*.lib   for the game, the import libraries of the vendor DLLs
                   (Miles mss32, Smacker smackw32, Bink binkw32, IFC20),
                   whose SDK libraries are not part of the tree: one import
@@ -28,8 +32,9 @@ GOG Complete 4.0 programs); --no-check accepts another. Nothing is read
 from a vendor DLL. Standard library only.
 
 The decomp tree keeps this file as homm3.build.retail_inputs, whose
-builders homm3.build.resources and homm3.build.import_libraries share;
-`homm3 clean` copies it into the clean tree with IMAGES filled in.
+builders homm3.build.resources (which stages the files in a temporary
+folder instead) and homm3.build.import_libraries share; `homm3 clean`
+copies it into the clean tree with IMAGES filled in.
 """
 from __future__ import annotations
 
@@ -408,8 +413,11 @@ def tree_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def extract(key: str, exe: Path, out: Path, check: bool = True) -> list[Path]:
-    """Write what image `key` needs of its executable `exe` into `out`."""
+def extract(key: str, exe: Path, out: Path, check: bool = True,
+            root: Path | None = None) -> list[Path]:
+    """Write what image `key` needs of its executable `exe`: the files its
+    resource script names beside the script in the tree at `root` (default:
+    this tree), the vendor import libraries and the stamp into `out`."""
     spec = IMAGES[key]
     data = exe.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -418,15 +426,16 @@ def extract(key: str, exe: Path, out: Path, check: bool = True) -> list[Path]:
                          f"SHA-256 {digest}; expected {spec['size']}, {spec['sha256']}); "
                          "--no-check accepts it anyway")
     written = []
-    script = tree_root() / spec["script"]
+    script = (root or tree_root()) / spec["script"]
     staged = staged_files(script.read_text(encoding="latin-1"), resource_leaves(data))
     for name, payload in staged.items():
-        target = out.joinpath(key, *name.split("\\"))
+        target = script.parent.joinpath(*name.split("\\"))
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(payload)
         written.append(target)
     if spec.get("vendor"):
         written += vendor_libraries(data, spec["vendor"], out / "imports")
+    out.mkdir(parents=True, exist_ok=True)
     stamp = out / f"{key}.stamp"
     stamp.write_text(f"{digest}  {exe.name}\n")
     written.append(stamp)
@@ -441,7 +450,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.add_argument(f"--{key}", type=Path, metavar=spec["program"],
                             help=f"your {spec['program']}")
     parser.add_argument("--out", type=Path, default=tree_root() / "retail",
-                        help="output directory (default: retail/ at the top of the tree)")
+                        help="directory of the import libraries and stamps (default: "
+                             "retail/ at the top of the tree); the resource files go "
+                             "beside their scripts")
     parser.add_argument("--no-check", action="store_true",
                         help="accept executables that are not the pinned builds")
     args = parser.parse_args(argv)
@@ -452,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         for key, exe in chosen.items():
             files = extract(key, exe, args.out, check=not args.no_check)
-            print(f"[retail_inputs] {key}: {len(files)} files from {exe} in {args.out}")
+            print(f"[retail_inputs] {key}: {len(files)} files from {exe}")
     except (OSError, ValueError) as error:
         print(f"[retail_inputs] ERROR: {error}", file=sys.stderr)
         return 1

@@ -33,7 +33,7 @@ def application() -> Project:
         resource="src/editor/MapEditor.rc",
         headers=["include/editor/Army.h", "include/editor/resource.h",
                  "include/game/resource.h", "include/editor/stdafx.h"],
-        pictures=["retail/h3maped/res/MapEditor.ico"])
+        pictures=["src/editor/res/MapEditor.ico"])
 
 
 class SpellingTest(unittest.TestCase):
@@ -144,7 +144,7 @@ class ProjectTextTest(unittest.TestCase):
             "..\\..\\include\\game\\resource.h": "Header Files",
             "..\\..\\include\\editor\\resource.h": "Header Files",
             "..\\..\\include\\editor\\stdafx.h": "Header Files",
-            "..\\..\\retail\\h3maped\\res\\MapEditor.ico": "Resource Files"})
+            ".\\res\\MapEditor.ico": "Resource Files"})
         self.assertEqual(len(read.sources()), 4)
 
     def test_library_project(self):
@@ -231,12 +231,14 @@ class ModelTest(unittest.TestCase):
                                                                  path.lower())))
 
     def test_pictures(self):
-        self.assertEqual(model.pictures("src/Game/heroes3.rc", None), [])
-        self.assertEqual(model.pictures("src/Game/heroes3.rc", "retail/game"),
-                         ["retail/game/heroes3.ico"])
-        found = model.pictures("src/Editor/MapEditor.rc", "retail/h3maped")
-        self.assertIn("retail/h3maped/res/MapEditor.ico", found)
-        self.assertIn("retail/h3maped/res/cursor219.cur", found)
+        # this tree lists only what it holds (no retail file is committed)
+        self.assertEqual(model.pictures("src/Game/heroes3.rc"), [])
+        # the standalone tree lists where tools/retail_inputs.py writes them
+        self.assertEqual(model.pictures("src/Game/heroes3.rc", standalone=True),
+                         ["src/Game/heroes3.ico"])
+        found = model.pictures("src/Editor/MapEditor.rc", standalone=True)
+        self.assertIn("src/Editor/res/MapEditor.ico", found)
+        self.assertIn("src/Editor/res/cursor219.cur", found)
 
     def test_ide_order(self):
         names = ["creaturetype.cpp", "Campaign.cpp", "creature_bank.cpp",

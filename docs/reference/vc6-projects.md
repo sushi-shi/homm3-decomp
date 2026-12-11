@@ -117,7 +117,7 @@ it):
 | --- | --- | --- |
 | `Source Files` | `cpp;c;cxx;rc;def;r;odl;idl;hpj;bat` | the units and the resource script |
 | `Header Files` | `h;hpp;hxx;hm;inl` | the tree's headers the project's sources include |
-| `Resource Files` | `ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe` | the files the resource script names, where the tree holds them |
+| `Resource Files` | `ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe` | the files the resource script names, relative to the script (here: where the tree holds them; the clean tree: always) |
 
 Developers of the time added their headers to `Header Files`; which ones
 the original files listed is not recovered. The generator lists every
@@ -138,11 +138,14 @@ use, the archive `include/Game`'s `va.h` and `platform.h` among others.
 `Resource Files` is empty in this tree: the icons, bitmaps and cursors the
 scripts name are never repository files (`homm3.build.resources` rebuilds
 them from the user's executables in a temporary stage). The clean tree
-lists them where its `tools/retail_inputs.py` writes them and its resource
-compiler's `/i` finds them, `retail/<image>/` (`res\MapEditor.ico` of the
-map editor is `..\..\retail\h3maped\res\MapEditor.ico`), and leaves
-out the headers its cleaned sources no longer include (`va.h`, `domains.h`,
-`codewarrior_prefix.h`).
+lists them where the scripts name them, which is where its
+`tools/retail_inputs.py` writes them from the user's executables (Git
+ignores them): the game's `heroes3.ico` beside `heroes3.rc`, the editors'
+files in the `res\` folder AppWizard gave an MFC project (`.\res\MapEditor.ico`
+in `Map Editor.dsp`). A fresh checkout lacks them until the script has run,
+as a project of the time listed files its checkout lacked; its README says
+so. The clean tree also leaves out the headers its cleaned sources no longer
+include (`va.h`, `domains.h`, `codewarrior_prefix.h`).
 
 Within a group the files are in Developer Studio's order, the file name
 with letter case ignored; the full path orders two files of one name
@@ -322,11 +325,12 @@ affected: it takes retail's order from the objects
 without our build's output: Victor and zlib become projects
 (`src/Victor/Victor.dsp`, `src/zlib/zlib.dsp`, `[standalone.library]`) that
 the programs and ResourceManager depend on, nothing names `build/` (the MFC
-SP3 overlay is the installed compiler's own MFC), and each program's
-resource compiler searches `retail/<image>/` (`# ADD RSC /i`), the game's
-linker `retail/imports/`, where the clean tree's `tools/retail_inputs.py`
-rebuilds the icons, bitmaps, cursors and vendor import libraries from the
-user's executables. The tree's CMake files and Visual Studio solution are
+SP3 overlay is the installed compiler's own MFC), each program's resource
+compiler finds the icons, bitmaps and cursors beside its script (no `# ADD
+RSC /i`) and the game's linker the vendor import libraries in
+`retail/imports/`, where the clean tree's `tools/retail_inputs.py` rebuilds
+them from the user's executables. `check --tree` also requires each
+program's `Resource Files` to list exactly the files its script names. The tree's CMake files and Visual Studio solution are
 written from the same model; [clean-source.md](../tooling/clean-source.md#building-the-tree)
 describes them and what was verified. `homm3 projects check --tree DIR`
 evaluates the written `.dsp`, `.dsw` and `CMakeLists.txt` files against the

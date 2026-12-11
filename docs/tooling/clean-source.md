@@ -393,12 +393,21 @@ our build replaced:
   (`build/mfc-sp3`, the toolchain's `mfc/INCLUDE`) is the installed Visual
   C++ 6.0 SP3's own MFC, and the prebuilt archives' library directory is
   gone.
-- **Inputs rebuilt from the user's executables** live in `retail/` (Git
-  ignores it): `retail/<image>/` holds the files the image's resource script
-  names, which the resource compiler finds through `/i` (`# ADD RSC` in a
-  `.dsp`); `retail/imports/` the import libraries of the vendor DLLs, a
-  library directory of the game. `tools/retail_inputs.py` writes them, the
-  CMake build into `HOMM3_RETAIL_DIR` on its own.
+- **Inputs rebuilt from the user's executables** are where a project of
+  the time had them, and Git ignores them (the tree's `.gitignore`): the
+  files a resource script names relative to the script, where the resource
+  compiler looks first, so no `.dsp` needs an `# ADD RSC /i`. That is the
+  game's `src/Game/heroes3.ico` beside `heroes3.rc` (a plain Win32
+  application) and the `res/` folder AppWizard gave an MFC project beside
+  the editors' scripts (`src/Editor/res/MapEditor.ico`, its bitmaps and
+  cursors; `src/CampaignEditor/res/`). The projects list them in `Resource
+  Files` whether or not they are there yet, as a project lists files a
+  fresh checkout lacks. `retail/imports/` holds the import libraries of the
+  vendor DLLs, a library directory of the game. `tools/retail_inputs.py`
+  writes them, the CMake build the libraries and stamps into
+  `HOMM3_RETAIL_DIR` on its own. No retail evidence names the original
+  files (no `.rc2` either, so none is added): the paths are the editors'
+  scripts' own `res\` names.
 
 **Resources and import libraries.** The tree carries no retail binary. All
 three images have resource scripts (`src/Game/heroes3.rc`,

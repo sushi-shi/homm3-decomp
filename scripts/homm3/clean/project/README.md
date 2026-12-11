@@ -30,7 +30,11 @@ Layout:
   and a `.vcxproj` per project (current Visual Studio), `CMakeLists.txt`,
   `cmake/` and a `CMakeLists.txt` per project (CMake and Ninja);
 - `tools/retail_inputs.py` - rebuilds the build's binary inputs from your own
-  copies of the programs.
+  copies of the programs: the icons, bitmaps and cursors the resource scripts
+  name, where the scripts name them (`src/Game/heroes3.ico`, and `res/`
+  beside each editor's script as AppWizard laid out an MFC project:
+  `src/Editor/res/MapEditor.ico`, `src/CampaignEditor/res/Toolbar.bmp`), and
+  the vendor import libraries under `retail/`. Git ignores all of them.
 
 ## Building
 
@@ -53,10 +57,12 @@ What you supply:
 - **Your GOG Complete 4.0 `HEROES3.EXE`, `h3maped.exe` and `h3ccmped.exe`.**
   The tree carries no binary of the retail programs: `tools/retail_inputs.py`
   (Python 3, standard library) rebuilds from them the icons, bitmaps and
-  cursors the resource scripts name and the import libraries of the vendor
-  DLLs the game uses (Miles `mss32`, Smacker `smackw32`, Bink `binkw32`,
-  `IFC20`), whose SDK libraries are not in the tree either. The vendor DLLs
-  themselves ship with the game.
+  cursors the resource scripts name, beside the scripts, and into `retail/`
+  the import libraries of the vendor DLLs the game uses (Miles `mss32`,
+  Smacker `smackw32`, Bink `binkw32`, `IFC20`), whose SDK libraries are not
+  in the tree either. The vendor DLLs themselves ship with the game. It
+  refuses an executable whose size or SHA-256 is not the pinned GOG
+  Complete 4.0 build's (`--no-check` accepts it anyway).
 - Optionally the compilers retail used for two archives: Visual C++ 5.0 SP3
   for Victor (`HOMM3_MSVC5_DIR`) and Visual C++ 6.0 RTM for zlib
   (`HOMM3_MSVC6_RTM_DIR`). Without them both compile with Visual C++ 6.0
@@ -84,17 +90,28 @@ program whose executable is not given is not built. The programs are
 `src/CampaignEditor/h3ccmped.exe`. Cache variables: `HOMM3_MSVC_OVERLAYS`
 (directories with `include/` and `lib/` searched ahead of the toolchain's
 MFC), `HOMM3_MSVC5_DIR`, `HOMM3_MSVC6_RTM_DIR`, `HOMM3_RETAIL_DIR` (where
-the rebuilt inputs go, default `build/cmake/retail`), `HOMM3_LINK_MAP` (a
+the rebuilt import libraries go, default `build/cmake/retail`; the resource
+files go beside their scripts), `HOMM3_LINK_MAP` (a
 `.map` beside each program) and `HOMM3_CHECK_EXECUTABLES` (off accepts
 executables other than the pinned GOG builds).
 
-### Visual C++ 6
+### Opening the projects in Visual C++ 6 or Visual Studio
 
-Rebuild the inputs once into `retail/`, where the projects look for them:
+The projects list the icons, bitmaps and cursors of each program under
+`Resource Files`, but a fresh checkout does not have them, so the resource
+step fails until you rebuild them from your own executables (any subset of
+the three; a program whose executable you leave out cannot be built):
 
 ```sh
 python3 tools/retail_inputs.py --game HEROES3.EXE --h3maped h3maped.exe --h3ccmped h3ccmped.exe
 ```
+
+This writes `src/Game/heroes3.ico`, `src/Editor/res/` and
+`src/CampaignEditor/res/` (where the resource scripts name the files) and
+the game's vendor import libraries into `retail/imports/` (where its
+project's linker looks for them). Then open the projects as below.
+
+### Visual C++ 6
 
 Open `src/Heroes3.dsw` in Developer Studio and build the `Win32 Release`
 configuration of `Heroes3`, `Map Editor` or `Campaign Editor`, or from a
@@ -107,7 +124,7 @@ archives, `Victor` and `zlib`.
 
 `src/Heroes3.sln` and its `.vcxproj` files are the Visual C++ 6 projects
 converted (`src/Heroes3.upgrade.md` lists what had no exact equivalent).
-They describe the same build with the same `retail/` inputs, but a current
+They describe the same build with the same rebuilt inputs, but a current
 compiler and MFC do not accept Visual C++ 6 code unchanged: the solution is
 a starting point for porting, not a working build, and never the retail
 object code.

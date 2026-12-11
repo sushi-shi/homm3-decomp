@@ -1,2 +1,8 @@
 build/
 retail/
+# Rebuilt from your own executables by tools/retail_inputs.py, where the
+# resource scripts name them: the game's icon beside heroes3.rc, the
+# editors' icons, bitmaps and cursors in res/ beside their scripts.
+/src/Game/heroes3.ico
+/src/Editor/res/
+/src/CampaignEditor/res/

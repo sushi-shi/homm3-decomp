@@ -97,9 +97,7 @@ def project_text(project: Project) -> str:
     if any(items for _keyword, items in link):
         lines += [""] + _block("homm3_link", [name], link)
     if project.resource:
-        lines += [""] + _block("homm3_resources", [name, _path(project.resource, start)],
-                               [("INCLUDES", [_path(path, start)
-                                              for path in project.rc_includes])])
+        lines += [""] + _block("homm3_resources", [name, _path(project.resource, start)], [])
     return "\n".join(lines) + "\n"
 
 

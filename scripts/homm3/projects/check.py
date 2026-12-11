@@ -385,13 +385,32 @@ def evaluate_tree(root: Path) -> tuple[list[str], list[str]]:
         scripts = [dsp.tree(path, directory) for path in project.named(".rc")]
         if line.resources and scripts != [resources_script(image)]:
             problems.append(f"{image} {name}: resource scripts {scripts}")
-        retail = [dsp.tree(path, directory) for path in project.rc_includes]
-        if line.resources and retail != [f"{model.RETAIL_INPUTS}/{image}"]:
-            problems.append(f"{image} {name}: resource include directories {retail}")
+        if project.rc_includes:
+            problems.append(f"{image} {name}: resource include directories "
+                            f"{project.rc_includes}; the files the script names "
+                            "belong beside it")
+        if line.resources and scripts == [resources_script(image)]:
+            listed = [dsp.tree(f.path, directory) for f in project.files
+                      if f.group == "Resource Files"]
+            named = sorted(resource_files(root, scripts[0]),
+                           key=lambda path: (model.ide_key(path), path.lower()))
+            if listed != named:
+                problems.append(f"{image} {name}: Resource Files {listed}; the script "
+                                f"names {named}")
         summary.append(f"{image}: {sum(len(u) for u in checked.values())} units of "
                        f"{', '.join(checked)} compile as configured in the .dsp files and "
                        f"CMake; link line {' '.join(ours)}")
     return problems, summary
+
+
+def resource_files(root: Path, script: str) -> list[str]:
+    """The tree paths of the files `script` (in the tree at `root`) names,
+    relative to the script's folder, where its tools/retail_inputs.py
+    writes them."""
+    from homm3.build.retail_inputs import named_files
+    return list(dict.fromkeys(
+        posixpath.normpath(posixpath.join(posixpath.dirname(script), name.replace("\\", "/")))
+        for name in named_files((root / script).read_text(encoding="latin-1"))))
 
 
 def resources_script(image: str) -> str:

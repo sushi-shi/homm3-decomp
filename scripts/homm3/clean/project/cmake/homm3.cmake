@@ -20,7 +20,8 @@ endfunction()
 #
 # One of the three programs. HOMM3_<KEY>_EXE names your own copy of it, from
 # which tools/retail_inputs.py rebuilds the files its resource script names
-# (and for the game the vendor import libraries) into HOMM3_RETAIL_DIR.
+# beside the script (src/Game/heroes3.ico, src/Editor/res/...) and for the
+# game the vendor import libraries in HOMM3_RETAIL_DIR, with a stamp there.
 # HOMM3_BUILD_<key> tells whether it is built: only with its executable.
 function(homm3_image key)
   cmake_parse_arguments(PARSE_ARGV 1 arg "" "PROGRAM;SIZE;SHA256" "")
@@ -165,8 +166,8 @@ endfunction()
 
 # homm3_resources(<target> <script> [INCLUDES <directory>...])
 #
-# The project's resource script; INCLUDES are searched for the files it
-# names (the image's directory in HOMM3_RETAIL_DIR).
+# The project's resource script, whose named files tools/retail_inputs.py
+# writes beside it; INCLUDES are further directories the compiler searches.
 function(homm3_resources target script)
   cmake_parse_arguments(PARSE_ARGV 2 arg "" "" "INCLUDES")
   target_sources(${target} PRIVATE "${script}")

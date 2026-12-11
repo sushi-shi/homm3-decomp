@@ -253,10 +253,6 @@ def project_text(project: Project, comment: list[str] = COMMENT) -> str:
                   f'# PROP {base}Intermediate_Dir "{project.intermediate}"',
                   f'# PROP {base}Target_Dir ""']
     lines += [f"# ADD BASE CPP {cpp}", f"# ADD CPP {cpp}"]
-    if project.rc_includes:
-        rsc = " ".join(f'/i "{windows(path, project.directory)}"'
-                       for path in project.rc_includes)
-        lines += [f"# ADD BASE RSC {rsc}", f"# ADD RSC {rsc}"]
     if project.kind == LIBRARY:
         output = ([f' /out:"{project.intermediate}\\{project.output}"']
                   if posixpath.splitext(project.output)[0].lower() != name.lower() else [""])
