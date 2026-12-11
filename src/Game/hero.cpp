@@ -263,7 +263,10 @@ static short g_experienceForLevel[12] = {
     0, 1000, 2000, 3200, 4600, 6200,
     8000, 10000, 12200, 14700, 17500, 20600
 };
-// Per-campaign disabled secondary skills, one byte per TSecondarySkill.
+// The Yog campaign's disabled secondary skills, one byte per
+// TSecondarySkill: exactly the magic skills (Wisdom, Mysticism, Eagle Eye,
+// Necromancy, the four schools, Scholar, Intelligence, Sorcery). Used only
+// when isLevelUpCampaignOverride holds (CAMPAIGN_YOG, eHeroSolmyr).
 // Retail .DATA at 0x679ca0, directly after g_experienceForLevel's 24 bytes
 // - hence NOT const, the same reason that table is not. Read only through
 // get_skill_award's campaign arm, where it REPLACES the scenario's own

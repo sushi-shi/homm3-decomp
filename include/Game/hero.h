@@ -889,8 +889,12 @@ public:
     // machine dies.
     void DestroySiegeWeaponArtifact(int creature_type);
     std::string get_backpack_error(TArtifact artifact) const;
-    // Dreamcast's ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z takes an int
-    // announce; int moves the body (99.84%): Complete passes the byte.
+    // Dreamcast's ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z is
+    // (artifact, int bCheckEnd, bool equip_it), with equip_it gating the
+    // equip attempt. Complete always equips first; its byte gates the
+    // combination-assembly offer (announce) and its bool the end-game check
+    // (parameter-differences.tsv). An int moves the body (99.84%): Complete
+    // passes the byte.
     unsigned char GiveArtifact(const type_artifact& artifact,
                                unsigned char announce,
                                bool bCheckEnd);
