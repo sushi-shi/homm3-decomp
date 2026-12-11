@@ -142,7 +142,11 @@ measured each removal separately against the current source.
   136/136). The invariant is weak (the accessors return the same count).
   The Mac pairs fall from 100% to 94.16% and 95.09%: CodeWarrior gives the
   discarded expression frame slots, while the calls are unchanged. No
-  Dreamcast body: flagged for cleanup.
+  Dreamcast body: flagged for cleanup. Removed 2026-12-11 (lane OS): the
+  two free sites stood in for readLengthPrefixedString's own charge.
+  Made the inline header function it is (hero.h, the /Od SoD 3.1 body),
+  C2 charges it at each read and still calls it, and both loaders are
+  exact without the check.
 - `type_random_map_generator::createSubterraneanGate` (rmg.cpp, 2026-12-06,
   lane FC): closing
   `HOMM3_RELEASE_VERIFY(source->getTemplateZone() != destination->getTemplateZone())`.
@@ -629,3 +633,33 @@ same register outcome.
   decisions (99.35 -> 100); the long's conversions give 163 without changing
   the /Od bytes. Cleanup target: Complete's real local and field types in
   this scan.
+
+## readLengthPrefixedString charged: the SoD 3.1 readers (lane OS, 2026-12-11)
+
+`readLengthPrefixedString` is an inline function of `hero.h` with its /Od
+SoD 3.1 body (177 tuples). C2 budget-tests and charges a string-returning
+inline body at each call site and still emits the call, so every reader that
+calls it spends that cost. With it, `SCampaign::load`,
+`CampaignHeaderStruct::load`, `CMapHeaderData::TPlayerSlotAttributes::
+readMapPlayerSlot`, `NewSMapHeader::Read` and both `type_quest` loaders are
+exact in their /Od SoD 3.1 forms, without the helpers and checks that had
+been fitted to the missing charge (`readScenarios`, `readAssignedHeroes`,
+`readMapPoint`, the two closing release checks). Two bodies still need a few
+tuples more than their SoD statements:
+
+- **`TCampaignBrief::ScenarioStruct::read`** (`src/Game/customcampaign.cpp`,
+  game `0x487e40`): the two text-presence tests are spelled
+  `readValue<unsigned char>(infile) == 0` (3 tuples each over `!`, the same
+  /Od bytes). The SoD statements give 743 against retail's 748..768
+  (95.83 -> 100).
+- **`game::readMapHeroSetups`** (`src/Game/game.cpp`, game `0x4c2ce0`):
+  every flag test compares explicitly (`== 0` for the record's presence,
+  `!= 0` for the six field flags), 615 -> 636 against 621..842. The SoD
+  body shares one index between the two artifact loops; declared ahead of
+  them (the project's clang-clean form) it costs 3 tuples less than VC6's
+  leaking for-init.
+
+A reader of 161..172 tuples fits both bodies without the spelling (and every
+other caller); `dest = std::copy(...)` gives 172 but costs the reader its
+bytes (69.87). Cleanup target: Complete's reader spelling, or the tuples
+these two bodies really had.

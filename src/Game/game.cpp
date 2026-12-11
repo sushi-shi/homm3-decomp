@@ -5445,24 +5445,34 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // intact; present fields overlay only the editor-selected portions. The
 // second argument is part of the proved retail arity (`ret 8`) but this body
 // never reads it.
-// The artifact records are assigned as complete two-dword values, and the
-// custom name assigns the complete returned string.
+// The body is the /Od SoD 3.1 one (0x548640): the record located after the
+// presence test, one index for both artifact loops, the artifacts assigned
+// from the TArtifact (an implicit conversion, so the temporary itself is
+// copied), char reads of the sex and unsigned ones of the primary skills.
+// With readLengthPrefixedString charged at the biography (hero.h) the
+// biography temporary's _Tidy expands only from root cost 621 (or with a
+// reader cost of 172 or less); the SoD statements give 615 with the shared
+// index declared ahead of its loops (618 as VC6's leaking for-init).
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-11): every flag test
+// compares explicitly (`== 0`, `!= 0`: 3 tuples each over the plain truth
+// test, /Od-identical), which gives 636, inside retail's 621..842; the
+// same spelling as ScenarioStruct::read's text tests (customcampaign.cpp).
 VA(0x004c2ce0, 0x3A8)
 MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller LoadMap + HeroExtra field-offset walk
 void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 {
     for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
-        HeroExtra* heroRecord = &heroExtraPool[heroId];
-
-        if (!readValue<char>(mapFile))
+        if (readValue<char>(mapFile) == 0)
             continue;
 
-        if (readValue<char>(mapFile)) {
+        HeroExtra* heroRecord = &heroExtraPool[heroId];
+
+        if (readValue<char>(mapFile) != 0) {
             heroRecord->m_customExperience = true;
             heroRecord->Experience = readLittleEndianValue<int>(mapFile);
         }
 
-        if (readValue<char>(mapFile)) {
+        if (readValue<char>(mapFile) != 0) {
             heroRecord->bCustomSecondarySkills = 1;
             heroRecord->NumSecondarySkills = readLittleEndianValue<int>(mapFile);
             for (int skill = 0;
@@ -5473,37 +5483,35 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             }
         }
 
-        if (readValue<char>(mapFile)) {
+        if (readValue<char>(mapFile) != 0) {
             heroRecord->bCustomArtifacts = 1;
-            for (int equipped = 0; equipped < kNumArtifactSlots + 1; ++equipped) {
-                heroRecord->artifacts[equipped] =
-                    // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
-                    type_artifact(static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+            int i;
+            for (i = 0; i < kNumArtifactSlots + 1; ++i) {
+                // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
+                heroRecord->artifacts[i] =
+                    static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             }
 
-            heroRecord->numInBackpack =
-                static_cast<unsigned char>(readLittleEndianValue<short>(mapFile));
-            for (int carried = 0;
-                 carried < heroRecord->numInBackpack; ++carried) {
-                heroRecord->backpack[carried] =
-                    // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
-                    type_artifact(static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+            heroRecord->numInBackpack = readLittleEndianValue<short>(mapFile);
+            for (i = 0; i < heroRecord->numInBackpack; ++i) {
+                // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
+                heroRecord->backpack[i] =
+                    static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             }
 
-            heroRecord->artifacts[eArtifactSlotWarMachine4] =
-                type_artifact(eArtifactCatapult);
+            heroRecord->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
         }
 
-        if (readValue<char>(mapFile)) {
+        if (readValue<char>(mapFile) != 0) {
             heroRecord->m_hasCustomBiography = true;
             heroRecord->m_biography = readLengthPrefixedString(mapFile);
         }
 
-        int sex = readValue<signed char>(mapFile);
+        int sex = readValue<char>(mapFile);
         if (sex != -1)
             heroRecord->m_sex = sex;
 
-        if (readValue<char>(mapFile)) {
+        if (readValue<char>(mapFile) != 0) {
             heroRecord->m_customSpells = true;
             unsigned char spellMask[9];
             mapFile->read(spellMask, sizeof(spellMask));
@@ -5513,10 +5521,10 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             }
         }
 
-        if (readValue<char>(mapFile)) {
+        if (readValue<char>(mapFile) != 0) {
             heroRecord->m_customPrimarySkills = true;
             for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
-                heroRecord->m_primarySkills[skill] = readValue<char>(mapFile);
+                heroRecord->m_primarySkills[skill] = readValue<unsigned char>(mapFile);
             }
         }
     }
@@ -5993,19 +6001,6 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
     return 0;
 }
 
-// A map location as the map file has it: one byte per coordinate, each
-// stored into its bit field. The editors' header readers read the same
-// three bytes through one location reader (`stream >> slot.m_mainTownLoc`,
-// GameMapHeader.cpp); this is the game's. Name inferred. Its one site in
-// readMapPlayerSlot is charged (65 tuples) where three readValue
-// assignments are free, which is what that reader's inline budget needs.
-inline void readMapPoint(TAbstractFile* infile, type_point& point)
-{
-    point.x = readValue<unsigned char>(infile);
-    point.y = readValue<unsigned char>(infile);
-    point.z = readValue<unsigned char>(infile);
-}
-
 // Complete's extracted player-slot reader.  Dreamcast's NewSMapHeader::Read
 // carries the corresponding logic inline, while the retail caller passes one
 // 0x44-byte slot as `this`, the stream, and the map-format version.  The two
@@ -6020,59 +6015,43 @@ inline void readMapPoint(TAbstractFile* infile, type_point& point)
 // an untouched word, so the unused local is a whole type_map_hero_identity
 // (Mac's 8-byte element). Windows agrees: retail's frame is sub esp,0x3c,
 // four bytes above a bare string local, with the dead word at ebp-0x48 under
-// the string at ebp-0x44. The feature test reads through the bitset's
-// reference proxy, which puts test() at depth 2 where retail refuses it
-// (.test(1) gives 95.21%). The feature index is GAME_VERSION_AB, as the Loki
+// the string at ebp-0x44. The feature index is GAME_VERSION_AB, as the Loki
 // editor's g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB)
 // spells it.
-// Inline budget (2026-12-07, lane FW): retail keeps resize's `_N - size()`
-// call (0x4c4255) and expands the size() of its first test. In the trace
-// resize's body gets (B - 114) / 8, B the depth-1 budget left at its site,
-// and the second size() (42) is refused only below 84: B < 786 against 891
-// with every coordinate assigned in place. The state oracle (`homm3 vc6
-// states game --fn 0x004c3ef0 --knob inline`) confirms the replay's window
-// with real C2: exact at root cost 568..640, 96.59 from 641 (the body was
-// 693). The main town's location through readMapPoint gives a root of 648
-// and one more charged site ahead of resize (B = 736): 96.59 -> 100.
-// Measured before that and not adopted: two more free sites after resize or
-// readHeroId at cost 132..174 also fit the replay, with no source for
-// either; by-reference flag and number readers as in the editors' header
-// reader, unbraced arms and an index declared ahead of the loop reach 656,
-// still outside; release bound checks after resize are byte-flat (694 ->
-// 726); a single-exit readHeroId gives 96.06; an if-block in place of the
-// return, a direct-initialized name, a const bitset reference and char flag
-// reads are flat; a named loop name local loses (95.56).
-// 2026-11-28: staging every scalar through named char/uchar/short buffers
-// with direct stream calls, as Dreamcast's Read does for the fields it
-// shares, scores 86.87% here: retail homes each one-byte read in the dead
-// infile slot byte [ebp+0xb], which the per-call value temporaries give and
-// one named buffer does not, and resize's expansions change with the site
-// count (std::copy<type_map_hero_identity> is no longer emitted).
+// The body is the /Od SoD 3.1 one (0x549b90, byte-equal at /ZI): unsigned
+// char flag reads and char signed ones, the feature test through the const
+// bitset operator[] (0x558e60, which calls test), the main town's location
+// assigned in place, the hero-flag read's byte count kept in the count that
+// later holds the hero total, and the hero list read in an if-block. With
+// readLengthPrefixedString charged at its two sites (hero.h) it is exact;
+// the readMapPoint helper and the reference-proxy feature test that had
+// stood in for that charge (2026-12-07) are gone.
 VA(0x004c3ef0, 0x498)
 MAC_ADDRESS(0x0da6b4, 0x478)  // sole NewSMapHeader::Read caller + slot stride/layout
 void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     TAbstractFile* infile, int mapVersion)
 {
-    CanBeHuman = readValue<signed char>(infile) != 0;
-    CanBeComputer = readValue<signed char>(infile) != 0;
-    AIStrategy = readValue<signed char>(infile);
+    CanBeHuman = readValue<unsigned char>(infile) != 0;
+    CanBeComputer = readValue<unsigned char>(infile) != 0;
+    AIStrategy = readValue<char>(infile);
 
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         legal_alignments = readValue<unsigned char>(infile);
     } else {
         if (mapVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
-            readValue<signed char>(infile);
+            readValue<char>(infile);
         legal_alignments = readLittleEndianValue<unsigned short>(infile);
     }
 
-    HasRandomAlignment = readValue<signed char>(infile) != 0;
+    HasRandomAlignment = readValue<unsigned char>(infile) != 0;
     // Bit 8 is Conflux (1 << TOWN_CONFLUX), the Armageddon's Blade town.
     if (HasRandomAlignment)
         legal_alignments |= 0x100;
-    if (!g_gameContextFeatures[g_installedGameContext][GAME_VERSION_AB])
+    if (!static_cast<const std::bitset<4>&>(
+            g_gameContextFeatures[g_installedGameContext])[GAME_VERSION_AB])
         legal_alignments &= 0xfeff;
 
-    m_hasMainTown = readValue<signed char>(infile) != 0;
+    m_hasMainTown = readValue<unsigned char>(infile) != 0;
     m_mainTownType = -1;
     if (!m_hasMainTown) {
         GenerateHero = 0;
@@ -6080,20 +6059,20 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
         if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             GenerateHero = 1;
         } else {
-            GenerateHero = readValue<signed char>(infile) != 0;
-            m_mainTownType = readValue<signed char>(infile);
+            GenerateHero = readValue<unsigned char>(infile) != 0;
+            m_mainTownType = readValue<char>(infile);
         }
-
-        readMapPoint(infile, CastleLoc);
+        CastleLoc.x = readValue<unsigned char>(infile);
+        CastleLoc.y = readValue<unsigned char>(infile);
+        CastleLoc.z = readValue<unsigned char>(infile);
     }
 
-    infile->read(&hasRandomHero, sizeof(hasRandomHero));
+    int count = infile->read(&hasRandomHero, sizeof(hasRandomHero));
     nonRandomHeroId = static_cast<THeroID>(readHeroId(infile, mapVersion));
     m_defaultPlaceholders = 0;
     if (nonRandomHeroId != eHeroNone) {
         nonRandomHeroCustomPortrait =
             static_cast<THeroID>(readHeroId(infile, mapVersion));
-        // Keep the decoded name alive through the copy into the player slot.
         std::string name = readLengthPrefixedString(infile);
         strcpy(nonRandomHeroCustomName, name.c_str());
     } else {
@@ -6102,20 +6081,16 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     }
 
     m_heroes.clear();
-    if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
-        return;
-
-    m_defaultPlaceholders = readValue<unsigned char>(infile);
-
-    int heroCount = readLittleEndianValue<int>(infile);
-    type_map_hero_identity identity;
-    m_heroes.resize(heroCount);
-    for (int heroIndex = 0; heroIndex < heroCount; ++heroIndex) {
-        // The version-14 return above makes readHeroId's legacy
-        // remapping unreachable here; Windows expands only its sentinel
-        // check, while Mac retains the call at 0xdaac0.
-        m_heroes[heroIndex].m_heroId = readHeroId(infile, mapVersion);
-        m_heroes[heroIndex].m_name = readLengthPrefixedString(infile);
+    if (mapVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        m_defaultPlaceholders = readValue<unsigned char>(infile);
+        count = readLittleEndianValue<int>(infile);
+        int heroIndex;
+        type_map_hero_identity identity;
+        m_heroes.resize(count);
+        for (heroIndex = 0; heroIndex < count; ++heroIndex) {
+            m_heroes[heroIndex].m_heroId = readHeroId(infile, mapVersion);
+            m_heroes[heroIndex].m_name = readLengthPrefixedString(infile);
+        }
     }
 }
 
@@ -6125,37 +6100,50 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 // setup records. Dreamcast CodeView proves the method/local identities.
 // Complete adds the campaign-map ordinal, and its setup records compare the
 // saved hero ID as a byte before mapping 0xff to -1.
+// The body is the /Od SoD 3.1 one (0x54a0c0): every stream read's byte count
+// stored in count before its test (the shape DC records for the string
+// reads), the old-format label through assign, the slots indexed by player,
+// char condition and team bytes, the RoE copy through the bitsetBegin/
+// bitsetEnd factories, the hero mask assigned straight from its reader, the
+// placeholder count in count, and the padding declared last. It is exact
+// with readLengthPrefixedString's charge at the setup names (hero.h).
 VA(0x004c4390, 0x92E)
 DC_ADDRESS(0x0af64c, 0xb3a)
 MAC_ADDRESS(0x0dab84, 0xa60)  // DC Read + LoadMap/Get callers + stream order
 DC_LOC(6513, 276)
 int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 {
-    char padding[g_mapHeaderPaddingSize];
     int count;
+    char bool_buffer;
+    char x;
+    unsigned char uchar_buffer;
+    int i;
 
     Name.erase();
     Description.erase();
 
-    if (infile->read(&iVersion, sizeof(iVersion)) < sizeof(iVersion))
+    count = infile->read(&iVersion, sizeof(iVersion));
+    if (count < sizeof(iVersion))
         return -1;
 
     if (iVersion != MAP_FORMAT_SHADOW_OF_DEATH
         && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        Name = (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL];
+        Name.assign((*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
         return -1;
     }
 
-    char bool_buffer;
-    if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
+    count = infile->read(&bool_buffer, sizeof(bool_buffer));
+    if (count < sizeof(bool_buffer))
         return -1;
     IsPlayable = bool_buffer != 0;
 
-    if (infile->read(&Size, sizeof(Size)) < sizeof(Size))
+    count = infile->read(&Size, sizeof(Size));
+    if (count < sizeof(Size))
         return -1;
 
-    if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
+    count = infile->read(&bool_buffer, sizeof(bool_buffer));
+    if (count < sizeof(bool_buffer))
         return -1;
     HasTwoLayers = bool_buffer != 0;
 
@@ -6168,14 +6156,13 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (count < 0)
         return -1;
 
-    unsigned char uchar_buffer;
-    if (infile->read(&uchar_buffer, sizeof(uchar_buffer))
-        < sizeof(uchar_buffer))
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
     iDifficulty = uchar_buffer;
 
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        m_maxHeroLevel = readValue<char>(infile);
+        m_maxHeroLevel = readValue<unsigned char>(infile);
     } else {
         m_maxHeroLevel = 0;
     }
@@ -6186,27 +6173,28 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     // returned string per hero name.
     std::string strTemp;
 
-    TPlayerSlotAttributes* player = PlayerSlotAttributes;
-    for (int i = 0; i < kNumPlayers; ++i, ++player) {
-        player->readMapPlayerSlot(infile, iVersion);
-        if (player->CanBeHuman && !player->CanBeComputer)
+    for (int player = 0; player < kNumPlayers; ++player) {
+        PlayerSlotAttributes[player].readMapPlayerSlot(infile, iVersion);
+        if (PlayerSlotAttributes[player].CanBeHuman
+            && !PlayerSlotAttributes[player].CanBeComputer)
             ++minNumHumanPlayers;
-        if (player->CanBeHuman)
+        if (PlayerSlotAttributes[player].CanBeHuman)
             ++maxNumHumanPlayers;
-        if (player->CanBeComputer || player->CanBeHuman)
+        if (PlayerSlotAttributes[player].CanBeComputer
+            || PlayerSlotAttributes[player].CanBeHuman)
             ++numPlayers;
     }
 
     if (!minNumHumanPlayers)
         minNumHumanPlayers = 1;
 
-    int x;
-    if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
+    count = infile->read(&x, sizeof(x));
+    if (count < sizeof(x))
         return -1;
     m_victoryCondition.Type = x;
     m_victoryCondition.GameWon = false;
     m_victoryCondition.playerWinner = -1;
-    if (static_cast<unsigned char>(x) != g_savedConditionNone)
+    if (x != -1)
         readVictoryCondition(x, infile);
 
     if (gbInCampaign) {
@@ -6234,22 +6222,25 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         }
     }
 
-    if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
+    count = infile->read(&x, sizeof(x));
+    if (count < sizeof(x))
         return -1;
     m_lossCondition.Type = x;
     m_lossCondition.GameLost = false;
     m_lossCondition.playerLoser = -1;
-    if (static_cast<unsigned char>(x) != g_savedConditionNone)
+    if (x != -1)
         readLossCondition(x, infile);
 
-    if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
+    count = infile->read(&x, sizeof(x));
+    if (count < sizeof(x))
         return -1;
     numTeams = x;
     if (numTeams) {
-        if (infile->read(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))
+        count = infile->read(teamInfo, sizeof(teamInfo));
+        if (count < sizeof(teamInfo))
             return -1;
     } else {
-        for (int i = 0; i < kNumPlayers; ++i)
+        for (i = 0; i < kNumPlayers; ++i)
             teamInfo[i] = i;
     }
 
@@ -6257,29 +6248,21 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         m_availableHeroes.reset();
         std::bitset<kNumRoEHeroes> AvailableHeroesMask =
             readPackedBits<kNumRoEHeroes>(infile);
-
-        std::copy(
-            bitset_iterator<kNumRoEHeroes>(
-                AvailableHeroesMask, 0),
-            bitset_iterator<kNumRoEHeroes>(
-                AvailableHeroesMask, kNumRoEHeroes),
-            bitset_iterator<kNumHeroes>(m_availableHeroes, 0));
+        std::copy(bitsetBegin(AvailableHeroesMask),
+                  bitsetEnd(AvailableHeroesMask),
+                  bitsetBegin(m_availableHeroes));
 
         if (!gbInCampaign) {
-            for (int i = eHeroPasis;
-                 i <= eHeroGrindan; ++i)
+            for (int i = eHeroPasis; i <= eHeroGrindan; ++i)
                 m_availableHeroes[i] = true;
         }
     } else {
-        std::bitset<kNumHeroes> AvailableHeroesMask =
-            readPackedBits<kNumHeroes>(infile);
-        m_availableHeroes = AvailableHeroesMask;
+        m_availableHeroes = readPackedBits<kNumHeroes>(infile);
     }
 
     m_placeholders.clear();
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        // Dreamcast types both counts int; Complete's Read bytes need them unsigned.
-        unsigned int count = readLittleEndianValue<unsigned int>(infile);
+        count = readLittleEndianValue<int>(infile);
         while (count--)
             m_placeholders.push_back(
                 H3_ENUM_DECODE(THeroID, readValue<unsigned char>(infile)));
@@ -6288,8 +6271,8 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     m_heroPlayerSetups.clear();
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        unsigned int count = readValue<unsigned char>(infile);
-        while (count > 0) {
+        unsigned int numSetups = readValue<unsigned char>(infile);
+        while (numSetups > 0) {
             int heroKey = readValue<unsigned char>(infile);
 
             // The portrait byte is tested against the 0xff sentinel in
@@ -6305,11 +6288,13 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
                 std::pair<const int, type_map_hero_info>(
                     heroKey,
                     type_map_hero_info(portrait, heroName, availability)));
-            --count;
+            --numSetups;
         }
     }
 
-    if (infile->read(padding, sizeof(padding)) < sizeof(padding))
+    char padding[g_mapHeaderPaddingSize];
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
     return 0;
 }
@@ -8974,7 +8959,10 @@ void game::ProcessOnMapHeroes()
 // (pre-rename spellings) and an unsigned char done are both still 99.98 now,
 // so the drop is unit state outside this body.
 // 2026-12-07 (lane FW): 100 again once readMapPoint stands ahead of
-// readMapPlayerSlot; nothing in this body changed.
+// readMapPlayerSlot; nothing in this body changed. 2026-12-11: with the map
+// readers in their SoD 3.1 form it is 99.98 again (one load scheduled after
+// the next); `homm3 vc6 states` finds it exact at most handle shifts (mod
+// 64), a unit-state dip of an unchanged body.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables

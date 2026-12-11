@@ -247,11 +247,6 @@ public:
     {
         return &m_mapScores[iCurMap];
     }
-
-private:
-    // Final serialized field of load; operates solely on this campaign's
-    // assigned-hero list. Member ownership and name are inferred.
-    void readAssignedHeroes(TAbstractFile* infile, int count);
 };
 SIZE(SCampaign, 0x7c);
 

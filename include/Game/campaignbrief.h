@@ -132,7 +132,6 @@ public:
         // deletes it. External setup mutates the option through its API;
         // callers never replace the owned pointer. Name/visibility inferred.
         t_scenario_start_options* m_options;
-        void readStartOption(TAbstractFile* infile);
 
     public:
         // Native callers repeatedly expand this pointer lookup before the
@@ -294,9 +293,6 @@ public:
         }
 
         void clearScenarios();
-
-    private:
-        int readScenarios(TAbstractFile* file, ScenarioStruct*& scenario);
     };
 
     // Dreamcast's LF_FIELDLIST preserves this complete nested enum.  The

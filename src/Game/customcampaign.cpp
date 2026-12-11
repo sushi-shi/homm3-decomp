@@ -1047,7 +1047,7 @@ const char* t_crossover_options::getIconResourceName(void* activeCampaign,
 // guard (+7); const findLatest (+3). The residual is scheduling: the
 // source -1 store, the gpGame reload, loadScenario's scenario pointer
 // through EAX and the GameText register. CampaignHeaderStruct::load
-// expands the same _Destroy (since readScenarios, 2026-12-06).
+// expands the same _Destroy.
 // 2026-12-06 (95.31 -> 98.71): loadScenario reaches its scenario through
 // getScenario(which). Retail forms the pointer in EAX and moves it to ECX
 // (0x4856d5..0x4856e6), an inlined getter's result, and the GameText
@@ -1228,37 +1228,6 @@ VA(0x00485d80, 0x3)
 MAC_ADDRESS(0x091f94, 0x4)
 void t_start_bonus::setTown(int)
 {
-}
-
-// Retail-only length-prefixed string reader, declared in hero.h and owned
-// by this TU. /Gr passes the hidden return object in ECX and infile in EDX.
-// Retail freezes the resized string buffer, then reads/copies 512-byte chunks.
-
-// The length word goes through the canonical value reader, as ScenarioStruct::
-// read's map-size word does. The body is the unoptimized SoD 3.1 game's
-// (0x4ef6b0, byte for byte at /ZI): the length is the one running count,
-// and each chunk's size is a conditional expression into a loop-scope local
-// beside the chunk. Retail's /O2 bytes are the same as for the earlier
-// two-count form (count copied to remaining, an if/else chunk size), and so
-// are its callers'. Mac 0x93f80 decodes the word with lwbrx straight after
-// the read. No Dreamcast counterpart.
-VA(0x00485d90, 0x1BB)
-MAC_ADDRESS(0x093f48, 0xe8)  // anchor-caller(ScenarioStruct::Read +0x2b), retail-only
-std::string readLengthPrefixedString(TAbstractFile* infile)
-{
-    unsigned int remaining = readLittleEndianValue<unsigned int>(infile);
-    std::string text;
-    text.resize(remaining);
-    std::string::iterator dest = text.begin();
-    while (remaining > 0) {
-        char chunk[512];
-        unsigned int count = remaining < sizeof(chunk) ? remaining : sizeof(chunk);
-        infile->read(chunk, count);
-        std::copy(chunk, chunk + count, dest);
-        dest += count;
-        remaining -= count;
-    }
-    return text;
 }
 
 VA(0x00485f50, 0x8B)
@@ -1955,124 +1924,26 @@ void TCampaignBrief::MapTextStruct::read(TAbstractFile* infile)
     m_subtitles = readLengthPrefixedString(infile);
 }
 
-// The tag selects the new record owned by this scenario. Mac 0x966cc..0x9676c
-// and retail store m_options in each switch arm. Its virtual read follows
-// the common null check. Keeping construction here recovers the three
-// allocation cleanups and the retained hero-option constructor. Retail
-// also expands the bonus and crossover constructors through their base.
-inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infile)
-{
-    unsigned char optionType = readValue<unsigned char>(infile);
-    switch (optionType) {
-    case eOptionsBonus:
-        m_options = new t_bonus_options;
-        break;
-    case eOptionsCrossoverScenario:
-        m_options = new t_crossover_options;
-        break;
-    case eOptionsStartingHero:
-        m_options = new t_start_hero_options;
-        break;
-    default:
-        m_options = NULL;
-        break;
-    }
-}
-
-// Byte versus promoted result locals for color, difficulty and retention flags,
-// coupled with the size result lifetime: 36 states / 24 objects reproduce no
-// improvement over 84.5181%. Preserve the actual serialized widths and helpers.
-// Budget lead (2026-09-29 trace): retail calls vector<unsigned char>::insert
-// (the h3cg vector_insert_single COMDAT, 0% until emitted) from push_back and
-// keeps the t_start_hero_options constructor and both option vector
-// constructors out of line. This body's cb 807 gives budget 1614: push_back's
-// child 1614/23 = 70 admits insert (62), and the hero-option site still has
-// 291. All three retail decisions fit a caller cb of at most about 615, so
-// this reader's IL is heavier than retail's by roughly 190 units; no
-// source-backed trim has been found yet.
-// Budget replay (2026-09-29) over the traced tree: with readPackedBits
-// delegating to decodePackedBits (cost 81), no caller cb reproduces retail's
-// set. Retail expands bitset::operator[] inside each decode loop, which needs
-// a decode child budget of 41..83 and so a depth-1 budget near 1400 at the
-// first plane, yet the hero-option constructor stays called, which needs
-// under 235 at the option switch. A free (<= 40) decode body or a loop kept
-// in readPackedBits reproduces every other decision near cb 650..710; the
-// copy loop's legacy dereference still differs. DC and Mac show no extra
-// accessor calls in this Complete-only reader.
-// The optional texts and the retention flags are plain statements of this
-// body (2026-11-28). Mac keeps every one-byte read's local in one descending
-// run - color 0x1cf, difficulty 0x1ce, prologue flag 0x1cd, epilogue flag
-// 0x1c5, retention flags 0x1bc - and CodeWarrior reproduces exactly that run
-// from this source. Moving the flags into an inline reader or an in-class
-// setter that takes the byte sends that local below the option-type byte, and
-// an inline optional-text reader sends both presence bytes there. On Windows a
-// text reader pushes MapTextStruct::read and its string constructor to inline
-// depth 2, where VC6 calls them; retail expands both (91.78 -> 79.71%).
-// Inline-budget lead: either flags helper lowers this root's cb from 767 to
-// 704 and keeps the bonus and crossover option vectors' constructors out of
-// line as retail does (91.78 -> 94.64%), but the hero option's constructor
-// still expands and no root cb reproduces all three decisions, so the lighter
-// part of retail's body is not the flags.
-// 2026-11-29: retail's three option decisions need the depth-1 budget at
-// the bonus constructor in [164, 302) (ours 549). An inline option factory
-// (cost 160) calls all three constructors (93.51%), and its single return
-// store contradicts retail's per-arm `mov [esi+0xa4]` stores; not kept.
-// Retail has two t_scenario_start_options base cleanups and calls the hero
-// option constructor. Wrapping the per-arm m_options stores in a setter
-// preserved the current score. None of the 20 dispatch and setter variants
-// reproduced both the cleanup count and the retained constructor call.
-// 2026-12-06: the solver reports no fit here because the two expanded
-// option constructors call their vector member's constructor under an
-// ICF twin's label (retail names it vector<TRmgTemplateZone*>), which the
-// replay books as two extra string-constructor calls. With that set aside
-// the option switch needs a shared budget of 164..245 at its three
-// constructor sites (now 19); raising the root's cb reaches it only past
-// 818, where four bitset reference helpers expand that retail calls.
-// 2026-12-07 state oracle: real C2 over root costs 482..642 is best at
-// this body's own 574..630 (95.83); no root cost gives retail's string
-// constructor calls with both option constructors kept out of line.
-// 2026-12-10: the /Od SoD 3.1 body (0x4f2250) writes the option switch in
-// place (all three constructors are inline COMDATs after it, 0x4f2920..)
-// and tests and calls m_options directly. That form scores 87.56 (the
-// replay finds no root cost for it either: best real C2 93.86 at cb
-// 635..647); the direct guard alone on readStartOption 55.02. Its
-// begin/end iterator factories for the legacy copy (0x4fd040..0x4fd0c0,
-// byte-equal to bitsetBegin/bitsetEnd over the ctor) are flat here.
-// Per-site inline table (2026-12-10, predict-inline --tu trace; retail =
-// call list; SoD = the /Od form above, cb 749; ours = this body, cb 597):
-//   site                      retail  SoD (budget)      ours (budget)
-//   push_back -> insert(P,x)  call    expands (65>=62)  call (54)
-//   readPackedBits<145> op=   call    expands (47>=43)  call (32)
-//     ... then set<145>       -       call              -
-//   readPackedBits<144/129>   call    call (36, 28)     call (23, 12)
-//   copy: op*<129>            expand  expand            expand
-//   copy: op*<144>            call    expands (50>=48)  call (25)
-//   bonus ctor / its vector   exp/call exp/exp (396,104) call (16, in helper)
-//   crossover ctor / vector   exp/call exp/exp (263,90)  call (16)
-//   hero ctor                 call    expands (130>=82) call (16)
-// The SoD form's first divergence is the prerequisite push_back (budget
-// 1498/23 sites must fall below 62*23 = 1426). Replayed at root cb
-// 572..590 (budget 1144..1180) the SoD body gives exactly retail's call
-// set (565: one more bitset<129>::operator[] call; 600: the bonus vector
-// expands); no single or paired site/cost edit fits at cb 749. So the
-// retail body is about 160..177 tuples lighter than this /Od form, or
-// spends that much more before the option switch; the Mac (0x960b0) and
-// /Od call lists show no statement Complete added. Per-line cost of the
-// SoD body: each `new` 42..45 tuples (operator new, delete-on-throw
-// cleanup, null test, ctor; fixed under /GX for any class with a ctor),
-// each string assignment 35 (temporary, operator=, destructor; retail's
-// calls require that temporary), the flags block 74. Moving the flags into
-// an inline reader (cb 92, charged) gives root cb 692 and every retail
-// decision but the bonus and crossover vector constructors; that form
-// needs root cb 620..635 (600 adds a bitset<129>::operator[] call), so
-// it is still about 60 tuples heavy, and /Od has the flags in place.
-// 2026-12-11 declaration types: no native symbol covers this reader or its
-// helpers. Type-only tuples here are few: readValue<signed char> for the
-// two signed-char members saves 2 (597 -> 595, unbacked, not kept); the
-// flags byte's five promotions are pinned by Mac's byte local and /Od; the
-// option `new`s' derived-to-base converts and every `new`'s delete-on-throw
-// cleanup (retail sets EH state 2 around each constructor) are fixed. Real
-// C2 is 95.83 over 585..600, so types cannot supply the ~165.
+// The /Od SoD 3.1 body (0x4f2250), statement for statement: the option
+// switch in place, m_options tested and called directly, the legacy copy
+// through the bitsetBegin/bitsetEnd factories (0x4fd040..0x4fd0c0), the size
+// read through readValue<int> (0x4ef830). Its frame (/ZI declaration order)
+// puts one more local between prereq and flags: the prerequisite flag is a
+// named bool, and a function-scope one. As a loop-body local (or a temporary)
+// it frees infile's dead home for the size word and the bonus option's
+// pointer; retail keeps both off it ([ebp-0x18], [ebp+0x10]).
+// The ~165-tuple budget gap of the earlier forms was readLengthPrefixedString:
+// an inline header function, budget-tested and charged at both string reads
+// though still called (hero.h). With that charge this body needs root cost
+// 748..768 for retail's set (the bonus and crossover constructors expanded
+// with their vector constructors called, the hero option's constructor
+// called; push_back's insert and readPackedBits
+// <145>'s reference assignment called); the SoD statements give 743.
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-11): the two text-presence
+// tests are spelled `== 0` (3 tuples each over `!`, /Od-identical), the cost
+// that brings the body to 749. readMapHeroSetups (game.cpp) needs the same
+// spelling; a readLengthPrefixedString of 161..172 tuples would fit both
+// without it, but no spelling of that body under 177 keeps its bytes.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
@@ -2087,8 +1958,11 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
     int prerequisiteBits = 0;
     infile->read(&prerequisiteBits, (numScenarios + 7) / 8);
     DECODE_LITTLE_ENDIAN_LONG(prerequisiteBits);
-    for (int prereq = 0; prereq < numScenarios; ++prereq) {
-        m_prerequisites.push_back((prerequisiteBits & (1 << prereq)) != 0);
+    int prereq;
+    bool required;
+    for (prereq = 0; prereq < numScenarios; ++prereq) {
+        required = (prerequisiteBits & (1 << prereq)) != 0;
+        m_prerequisites.push_back(required);
     }
 
     m_regionColor = readValue<char>(infile);
@@ -2096,14 +1970,14 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
 
     m_regionDesc = readLengthPrefixedString(infile);
 
-    if (!readValue<unsigned char>(infile)) {
+    if (readValue<unsigned char>(infile) == 0) {
         m_prologue = NULL;
     } else {
         m_prologue = new MapTextStruct;
         m_prologue->read(infile);
     }
 
-    if (!readValue<unsigned char>(infile)) {
+    if (readValue<unsigned char>(infile) == 0) {
         m_epilogue = NULL;
     } else {
         m_epilogue = new MapTextStruct;
@@ -2126,18 +2000,26 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
         m_crossoverArtifacts = readPackedBits<kNumArtifacts>(infile);
     } else {
         std::bitset<kNumABArtifacts> legacyArtifacts = readPackedBits<kNumABArtifacts>(infile);
-        std::copy(
-            bitset_iterator<kNumABArtifacts>(legacyArtifacts, 0),
-            bitset_iterator<kNumABArtifacts>(legacyArtifacts, kNumABArtifacts),
-            bitset_iterator<kNumArtifacts>(m_crossoverArtifacts, 0));
+        std::copy(bitsetBegin(legacyArtifacts), bitsetEnd(legacyArtifacts),
+                  bitsetBegin(m_crossoverArtifacts));
     }
 
-    readStartOption(infile);
-    // The guard reads the option through its accessor too, as the native
-    // callers do before each virtual operation; that one more inline site
-    // keeps the prerequisite push_back's insert out of line, as retail does.
-    if (getStartOptions())
-        getStartOptions()->read(infile);
+    switch (readValue<unsigned char>(infile)) {
+    case eOptionsBonus:
+        m_options = new t_bonus_options;
+        break;
+    case eOptionsCrossoverScenario:
+        m_options = new t_crossover_options;
+        break;
+    case eOptionsStartingHero:
+        m_options = new t_start_hero_options;
+        break;
+    default:
+        m_options = NULL;
+        break;
+    }
+    if (m_options)
+        m_options->read(infile);
 }
 
 VA_COMPGEN(0x004883d0, 0x21, CLASS_CTOR, t_start_hero_options)
@@ -2282,64 +2164,16 @@ int TCampaignBrief::CampaignHeaderStruct::getNumMaps() const
 // TGzInflateBuf for the header block, and again per scenario for the map
 // header the start-options record then folds into the scenario.
 
-// Region count of the campaign's map traits row. Name inferred.
-static inline int getCampaignRegionCount(int regionMap)
-{
-    return akCampaignMapTraits[regionMap].m_numRegions;
-}
-
-// Reads the region map's scenario records and returns how many there are;
-// the map pass that follows walks the same count. Mac expands the whole
-// body in load (0x9710c..0x971cc: the region count, then per record new,
-// constructor, read and the push_back expansion), so it is `inline`; the
-// name and boundary are inferred. The caller's scenario pointer is the
-// record cursor: Mac stores each new record to 0x44c(r1) before read and
-// appends from that home, and the map loop stores and reloads its scenario
-// in the same slot; retail likewise keeps one memory home for both loops
-// (0x488bd3, 0x488ca4..). Mac also expands the append's push_back (three
-// compressed_pair::second calls and reserve) that CodeWarrior calls from
-// the candidate one inline level deeper. Keep reads through
-// TAbstractFile*: retail uses the virtual slot at +4.
-inline int TCampaignBrief::CampaignHeaderStruct::readScenarios(
-    TAbstractFile* file, TCampaignBrief::ScenarioStruct*& scenario)
-{
-    int numScenarios = getCampaignRegionCount(m_regionMap);
-    for (int newValue = 0; newValue < numScenarios; ++newValue) {
-        scenario = new TCampaignBrief::ScenarioStruct;
-        scenario->read(file, numScenarios, m_campaignVersion);
-        m_scenarios.push_back(scenario);
-    }
-    return numScenarios;
-}
-
 // Complete shares clearScenarios with the exact destructor; Mac calls it
-// (0x96afc), VC6 expands it here and there. The header and record passes
-// read the version straight into its member (Mac stores it at 8(r31) and
-// reloads it for both tests). Calling streamFile.read directly instead of
-// the TAbstractFile* readers devirtualizes and expands the reads.
-// 2026-12-06 (93.87 -> 100): readScenarios owns the whole record pass and
-// returns the region count. With the per-record reader the loop sat here
-// and the region count was read here; every instruction already matched,
-// but VC6 then expanded the map header's second string constructor and
-// its destructor's second _Tidy and kept ~CMapHeaderData's
-// vector<THeroID>::_Destroy out of line, the reverse of retail's three
-// inline decisions. The map-header transfer is ScenarioStruct's own member
-// (applyMapHeader, Mac order), byte-neutral here.
-// Failed probes on the per-record reader (93.87): the record read pasted
-// into the loop 82.63; a reader returning the record 93.96; a block-scoped
-// map-loop pointer 88.80; an inline stream opener 82.27; an inline
-// LOD-fallback opener 91.59; the header declared before the offset query
-// 72.93; staging the header scalars through named buffers 82.01; the
-// region count read directly 87.65; the whole map loop behind a helper
-// 68.88; reads through &streamFile instead of the TAbstractFile* alias
-// cost more tuples. On the whole-pass reader: its own local record pointer
-// with a separate map-loop pointer 94.38 (the map loop then keeps the
-// scenario in ESI and the offset in memory); the loop in the helper with
-// the region count left here 98.99 (the second string constructor still
-// expands); with both the version local and a zero-initialized count
-// (root cb 805; the replay keeps retail's decisions for cb 776..802, this
-// source 797) 99.00. Older negative controls: direct insert(end(), 1,
-// scenario) 44.46; currentDirectory limited to the file-open scope 53.97.
+// (0x96afc), VC6 expands it here and there. The body is the /Od SoD 3.1 one
+// (0x4f32d0): the opened file stream first, the scenario records read in
+// place through &streamFile with one index for both passes, the map pass
+// skipping scenarios without a map. Every instruction already matched in
+// the earlier per-record form; its inline decisions (the map header's second
+// string constructor, its destructor's _Tidy, ~CMapHeaderData's _Destroy)
+// came out right only once readLengthPrefixedString's two charged sites
+// were in the budget (hero.h). The fitted readScenarios/getCampaignRegionCount
+// helpers that stood in for that charge are gone.
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 bool TCampaignBrief::CampaignHeaderStruct::load()
@@ -2349,15 +2183,15 @@ bool TCampaignBrief::CampaignHeaderStruct::load()
 
     clearScenarios();
 
-    int numScenarios;
-    ScenarioStruct* scenario;
     std::filebuf* fileBuf = new std::filebuf;
     char currentDirectory[200];
     getcwd(currentDirectory, sizeof(currentDirectory));
     chdir(DATA_COMPGEN(0x006772d0, oldMainMapsDir, "maps"));
     fileBuf->open(m_fileName.c_str(), std::ios::in | std::ios::binary);
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
-    if (!fileBuf->is_open()) {
+    if (fileBuf->is_open()) {
+        m_stream = fileBuf;
+    } else {
         delete fileBuf;
         LODFile* resource =
             ResourceManager::PointToBitmapResource(m_fileName.c_str());
@@ -2370,42 +2204,47 @@ bool TCampaignBrief::CampaignHeaderStruct::load()
         m_data = new unsigned char[resourceSize];
         ResourceManager::ReadFromBitmapResource(resource, m_data, resourceSize);
         m_stream = new std::strstreambuf(m_data, resourceSize);
-    } else {
-        m_stream = fileBuf;
     }
 
+    int i;
+    int numScenarios;
+    ScenarioStruct* scenario;
     {
         TGzInflateBuf inflateBuf(m_stream);
         TStreamBufFile streamFile(&inflateBuf);
-        TAbstractFile* file = &streamFile;
-        m_campaignVersion = readLittleEndianValue<int>(file);
+        m_campaignVersion = readLittleEndianValue<int>(&streamFile);
         if (m_campaignVersion < 4) {
             m_fileError = CAMPAIGN_FILE_VERSION_UNSUPPORTED;
             return false;
         }
-        m_regionMap = readValue<unsigned char>(file);
-        m_campaignName = readLengthPrefixedString(file);
+        m_regionMap = readValue<unsigned char>(&streamFile);
+        m_campaignName = readLengthPrefixedString(&streamFile);
         if (m_campaignName.length() == 0)
             m_campaignName = (*GameText)[GENERAL_TEXT_UNNAMED];
-        m_campaignDesc = readLengthPrefixedString(file);
-        m_variableDifficulty = readValue<signed char>(file) != 0;
+        m_campaignDesc = readLengthPrefixedString(&streamFile);
+        m_variableDifficulty = readValue<char>(&streamFile) != 0;
         if (m_campaignVersion < 5)
             m_campaignMusic = 0x25;
         else
-            m_campaignMusic = readValue<signed char>(file);
-        numScenarios = readScenarios(file, scenario);
+            m_campaignMusic = readValue<char>(&streamFile);
+        numScenarios = akCampaignMapTraits[m_regionMap].m_numRegions;
+        for (i = 0; i < numScenarios; ++i) {
+            scenario = new ScenarioStruct;
+            scenario->read(&streamFile, numScenarios, m_campaignVersion);
+            m_scenarios.push_back(scenario);
+        }
     }
 
     int mapOffset = m_stream->pubseekoff(0, std::ios::cur, std::ios::in);
     NewSMapHeader mapHeader;
-    for (int scenario2 = 0; scenario2 < numScenarios; ++scenario2) {
-        scenario = m_scenarios[scenario2];
+    for (i = 0; i < numScenarios; ++i) {
+        scenario = m_scenarios[i];
         scenario->setOffset(mapOffset);
-        if (scenario->hasMap()) {
-            mapOffset += scenario->getMapDataSize();
-            scenario->loadMapHeader(m_stream, &mapHeader, scenario2);
-            scenario->applyMapHeader(&mapHeader);
-        }
+        if (!scenario->hasMap())
+            continue;
+        mapOffset += scenario->getMapDataSize();
+        scenario->loadMapHeader(m_stream, &mapHeader, i);
+        scenario->applyMapHeader(&mapHeader);
     }
     return true;
 }
@@ -3087,22 +2926,6 @@ static void convertLegacyCampaignHero(hero& newHero,
         newHero.SetPrimarySkill(stat, oldHero.m_stats[stat]);
 }
 
-// Inferred serialized-record operations: the assigned-hero signed ID stream
-// belongs to the campaign, while a scenario score reader fills one
-// already selected record. The assigned-list reader is an ordinary private
-// campaign member; only load calls it, and its list belongs to that receiver.
-// They preserve the scalar read order and widths; no DC declaration or
-// retained retail procedure proves these names or interfaces. Mac load
-// expands the reader (0x99510..0x99584) where the Mac candidate calls an
-// out-of-line body, so it is an inline definition (Windows-flat).
-inline void SCampaign::readAssignedHeroes(TAbstractFile* infile, int count)
-{
-    assigned_carryover.resize(count);
-    for (int assignedIndex = 0; assignedIndex < count; ++assignedIndex) {
-        assigned_carryover[assignedIndex] = readValue<short>(infile);
-    }
-}
-
 // Before pool-query recovery, 99.0228%: record readers, score ownership and shared
 // inner counter recover every retail call decision, stack home and the
 // legacy arm. Of 89 blocks, 88 have exact sizes; the modern hero-load loop
@@ -3134,6 +2957,13 @@ inline void SCampaign::readAssignedHeroes(TAbstractFile* infile, int count)
 // score read without a reference local (all flat). Not kept from it: the
 // assigned-hero loop written in place 96.62, the legacy conversion
 // without its two references 96.79.
+// 2026-12-11: those two and the rest of the /Od body are this source now:
+// the pools indexed directly (0x4f7220, 0x4f73f0, not an accessor), the
+// legacy conversion without references, char reads of the three signed
+// fields, `false` filling the completion flags, one per-pool count for the
+// heroes and the artifacts, and the assigned-hero loop in place (the
+// inferred readAssignedHeroes is gone). It is exact once the
+// CampaignFilename read charges readLengthPrefixedString's cost (hero.h).
 VA(0x0048a310, 0xB1E)
 MAC_ADDRESS(0x098ec8, 0x6d4)  // SavedGameHeader::Load caller + member/helper graph
 void SCampaign::load(TAbstractFile* infile, int saveVersion)
@@ -3176,16 +3006,13 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         carryover_artifact.resize(2);
 
         for (i = 0; i < 2; ++i) {
-            std::vector<hero>& heroPool = getCrossoverHeroes(i);
+            std::vector<hero>& heroPool = carryover_pool[i];
             heroPool.resize(saved.m_carryOverHeroCounts[i]);
 
             for (inner = 0;
                  inner < saved.m_carryOverHeroCounts[i]; ++inner) {
-                const LegacyCampaignHero& oldHero =
-                    saved.m_carryOverHeroes[i][inner];
-                hero& newHero = heroPool[inner];
-
-                convertLegacyCampaignHero(newHero, oldHero);
+                convertLegacyCampaignHero(heroPool[inner],
+                                          saved.m_carryOverHeroes[i][inner]);
             }
         }
         return;
@@ -3202,9 +3029,9 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
     if (saveVersion < 36
             && iCurrentCampaign == PRE36_CAMPAIGN_REMAP_SOURCE)
         iCurrentCampaign = CAMPAIGN_CUSTOM;
-    NumMapRegions = static_cast<signed char>(readValue<unsigned char>(infile));
-    m_crossoverArrayIndex = readValue<unsigned char>(infile);
-    briefing_choice = static_cast<signed char>(readValue<unsigned char>(infile));
+    NumMapRegions = readValue<char>(infile);
+    m_crossoverArrayIndex = readValue<char>(infile);
+    briefing_choice = readValue<char>(infile);
 
     CampaignFilename = readLengthPrefixedString(infile);
     if (saveVersion >= 36) {
@@ -3212,10 +3039,11 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
     } else {
         infile->read(bCampaignCompleted, 14);
         std::fill(bCampaignCompleted + 14,
-                  bCampaignCompleted + sizeof(bCampaignCompleted), 0);
+                  bCampaignCompleted + sizeof(bCampaignCompleted), false);
     }
 
     int count = readValue<unsigned char>(infile);
+    int size;
     m_mapScores.resize(count);
     for (i = 0; i < count; ++i)
         m_mapScores[i].read(infile);
@@ -3225,25 +3053,26 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
     carryover_artifact.resize(count);
 
     for (i = 0; i < count; ++i) {
-        std::vector<hero>& heroPool = getCrossoverHeroes(i);
-        int heroCount = readValue<unsigned char>(infile);
-        heroPool.resize(heroCount);
-        for (inner = 0; inner < heroCount; ++inner)
+        std::vector<hero>& heroPool = carryover_pool[i];
+        size = readValue<unsigned char>(infile);
+        heroPool.resize(size);
+        for (inner = 0; inner < size; ++inner)
             heroPool[inner].load(infile, saveVersion);
 
-        std::vector<type_artifact>& artifactPool = getCrossoverArtifacts(i);
-        int artifactCount = readValue<unsigned short>(infile);
-        artifactPool.resize(artifactCount);
-        for (inner = 0; inner < artifactCount;
-             ++inner) {
+        std::vector<type_artifact>& artifactPool = carryover_artifact[i];
+        size = readValue<unsigned short>(infile);
+        artifactPool.resize(size);
+        for (inner = 0; inner < size; ++inner) {
             artifactPool[inner].type =
                 TArtifact(readValue<short>(infile));
             artifactPool[inner].spell = SpellID(readValue<short>(infile));
         }
     }
 
-    int assignedCount = readValue<unsigned char>(infile);
-    readAssignedHeroes(infile, assignedCount);
+    count = readValue<unsigned char>(infile);
+    assigned_carryover.resize(count);
+    for (i = 0; i < count; ++i)
+        assigned_carryover[i] = readValue<short>(infile);
 }
 
 // The fixed pre-v28 record uses the old 0x462 hero layout; declaration-order

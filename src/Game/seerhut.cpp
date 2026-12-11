@@ -152,44 +152,15 @@ bool type_quest::hasExpired() const
 // together and contradicts those cleanups. Those peaks remain history; the
 // expression lifetimes restore the two-slot layout and cleanup ordering.
 
-// Two inline boundaries remain: retail calls the FIRST temporary's _Tidy
-// and expands the other two, while retaining all three string assign calls.
-// The candidate expands that first cleanup and the final assign. The old
-// note claiming three retail _Tidy calls was wrong. Negative controls on
-// LoadFromMap: assign(ReadLengthPrefixedString(file)) and a value-returning
-// scalar reader are byte-flat to plain assignment (10.50%); separate
-// block-local string values give 6.64%, like block-local const references.
-// None recovers the missing boundaries, and a longer lifetime is not a fix.
-
-// The short-lived form also recycles the incoming argument slot for the
-// row and deadline. Its byte-typed row lowers to retail's dword load and
-// mask; explicitly reading one byte into an int and masking is byte-flat,
-// so that instruction choice does not prove the source buffer was an int.
-// Earlier controls on the reference-bound Load were that dword row (48.83%),
-// one shared scalar block (49.60%), and hoisting extra (49.60%), against the
-// 49.7043% peak. Those results do not justify retaining the wrong lifetimes.
-// Two extra inline candidates after the third assignment reproduce retail's
-// retained calls. Neither the file format nor either native body establishes
-// a postcondition at that point.
-// The closing release check supplies them: length() and size() are two free
-// root candidates (the body is under the 1000-unit budget floor, so only
-// their count matters), giving retail's split exactly (25.52 -> 100%, and
-// loadFromMap below 10.38 -> 100%; seerhut 136/136). The invariant is weak:
-// the two accessors return the same count, so the check states only that
-// the loaded text is a well-formed string. It is the lever removed on
-// 2026-12-04 (4cc418e0f), restored for 100%. Not evidence: no Dreamcast
-// type_quest body exists, and the Mac pairs fall from 100% to 94.16% (load)
-// and 95.09% (loadFromMap) because CodeWarrior gives the discarded
-// expression frame slots; Mac's calls stay identical.
-// Contradicted by the unoptimized SoD 3.1 bodies (0x65d1d0, 0x65d360): /Od
-// keeps every call of a discarded expression, and both end with the third
-// string's destructor, no length() or size(). The check is not the
-// original's. Redone with that build's readLengthPrefixedString body inline
-// in hero.h: both quest loaders exact without it, and the same six callers
-// in customcampaign and game drop (ScenarioStruct::read 52.84%), so no exact
-// form without it is known.
-// FLAGGED FOR CLEANUP (accepted for 100%): closing HOMM3_RELEASE_VERIFY of
-// m_completionText.length() <= size(), here and in loadFromMap.
+// Retail calls the FIRST temporary's _Tidy and expands the other two, while
+// retaining all three string assign calls. Those are the decisions of the
+// /Od SoD 3.1 bodies (0x65d1d0, 0x65d360) once readLengthPrefixedString is
+// the inline header function it is (hero.h): C2 budget-tests and charges its
+// body at each of the three reads and still emits the call, and the charges
+// leave exactly retail's split. The closing release check that had stood in
+// for them (two free accessor sites, flagged 2026-12-05) is gone; the
+// customcampaign and game readers it had kept apart are exact in their SoD
+// forms with the same header body.
 VA(0x0056cd00, 0x14F)
 MAC_ADDRESS(0x164178, 0x134)  // anchor-vtable 0x64174c slot 11 + the chain from all eight leaf Loads, retail-only
 void type_quest::load(TAbstractFile* file, int version)
@@ -200,7 +171,6 @@ void type_quest::load(TAbstractFile* file, int version)
     m_proposalText = readLengthPrefixedString(file);
     m_progressText = readLengthPrefixedString(file);
     m_completionText = readLengthPrefixedString(file);
-    HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size());
 }
 
 // Slot 12's base body: the h3m form. Same three strings, but only the
@@ -208,8 +178,8 @@ void type_quest::load(TAbstractFile* file, int version)
 // which is the split quest.h records between the two loaders.
 // The current expression lifetimes match retail's 0x20 frame and EH states
 // 0/-1/1/-1/2; the first two results reuse one slot and the third uses a
-// second. See Load above for the two remaining inline boundaries and the
-// preserved 41.9271% peak from the rejected longer-lived form.
+// second. See Load above for the inline boundaries and the preserved
+// 41.9271% peak from the rejected longer-lived form.
 // C2 measures cb=147, budget=1000 and six root candidates. The first _Tidy
 // gets 200 units for its 152-unit body; the final three-argument assign gets
 // 348 for its 307-unit body. Both expand, contrary to these retail sites.
@@ -256,11 +226,9 @@ void type_quest::load(TAbstractFile* file, int version)
 // differences close completely at a cost of 60..158 and 41..177). All 19
 // Mac sites call the one shared reader, and Windows passes it the result in
 // ECX and the file in EDX (a free or static function, not a file member).
-// No spelling of the reader 30 tuples lighter keeps its bytes: cppMin
-// (81.99%), dest = std::copy (69.87%), memcpy (27.04%), a direct read
-// (81.60%), an inline chunk-copy template (cost 115, 82.71%).
-// FLAGGED FOR CLEANUP (accepted for 100%): the closing release check, as in
-// load above (Windows 10.38 -> 100%, Mac 100 -> 95.09%).
+// 2026-12-11: adopted. Those callers were fitted to the uncharged reader;
+// in their /Od SoD 3.1 forms all of them are exact with the inline header
+// body (SoD form, 177 tuples), and the closing release checks are removed.
 VA(0x0056ce50, 0x11E)
 MAC_ADDRESS(0x1642ac, 0xe0)  // anchor-vtable 0x64174c slot 12 + the chain from all eight leaf LoadFromMaps, retail-only
 void type_quest::loadFromMap(TAbstractFile* file)
@@ -269,7 +237,6 @@ void type_quest::loadFromMap(TAbstractFile* file)
     m_proposalText = readLengthPrefixedString(file);
     m_progressText = readLengthPrefixedString(file);
     m_completionText = readLengthPrefixedString(file);
-    HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size());
 }
 
 // Mac retains this base writer; all nine derived quest writers call it after

@@ -63,4 +63,19 @@ private:
     size_t m_position;
 };
 
+// The /Od SoD 3.1 build (0x4fd040, 0x4fd080, 0x4fd0c0) traverses a whole
+// set through these two factories: each returns the iterator constructed at
+// the set's first bit or one past its last. Names are inferred.
+template <size_t N>
+inline bitset_iterator<N> bitsetBegin(std::bitset<N>& bits)
+{
+    return bitset_iterator<N>(bits, 0);
+}
+
+template <size_t N>
+inline bitset_iterator<N> bitsetEnd(std::bitset<N>& bits)
+{
+    return bitset_iterator<N>(bits, N);
+}
+
 #endif
