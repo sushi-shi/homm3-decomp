@@ -5529,8 +5529,10 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
         current_hero_y = current_hero->mapY;
     }
 
-    int xTwoThirds = 0;
+    // The /Od SoD 3.1 frame (0x435c20) and Dreamcast's local roster both
+    // declare yTwoThirds ahead of xTwoThirds.
     int yTwoThirds = 0;
+    int xTwoThirds = 0;
     unsigned short* radarRowStart;
     unsigned short* curRadar;
     // DC7059..7062 bounds the full map; 7097..7117 derives the pixel
