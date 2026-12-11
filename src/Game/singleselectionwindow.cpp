@@ -115,7 +115,8 @@ public:
 // on its +1 byte; 0x590e00 ranks numPlayers*10+maxNumHumanPlayers).
 // Dreamcast SortMaps (dc 0x13b780) instead uses qsort with alphaCompare,
 // numberCompare, sizeCompare, victoryCompare and lossCompare. Complete's
-// predicates carry direction and, for name/version, a network-name flag.
+// predicates carry direction and, for name/version, a sort-by-file-name
+// flag (SortMaps passes saveGameMode || loadMode).
 // DC numberComp (source890) is the old three-way integer adapter;
 // Complete predicates compare directly and return bool. The six old free
 // comparator identities have exact reviewed rows in config/source/dc_only.tsv.
@@ -123,17 +124,18 @@ public:
 // operator() definitions below own their VA annotations directly; they are
 // not compiler-generated functions. The size predicate expands in retail's
 // sort machinery. The constructor assigns direction first, in member order;
-// VC6 schedules the isNet store ahead of it at SortMaps 0x5850b4/0x5850b7
-// and 0x58510a/0x58510d. Assigning isNet first leaves both direction loads
-// late and moves SortMaps' shared zero from ESI to EDX (92.73%).
+// VC6 schedules the byFileName store ahead of it at SortMaps
+// 0x5850b4/0x5850b7 and 0x58510a/0x58510d. Assigning byFileName first
+// leaves both direction loads late and moves SortMaps' shared zero from ESI to EDX (92.73%).
 struct TSortMapsByName {
     unsigned char m_direction;  // +0
-    // Kept a byte (with `net`): as bool the by-name _Unguarded_partition drops.
-    unsigned char m_isNet;      // +1
-    TSortMapsByName(unsigned char dir, unsigned char net)
+    // Kept a byte (with `byFileName`): as bool the by-name
+    // _Unguarded_partition drops.
+    unsigned char m_byFileName;  // +1
+    TSortMapsByName(unsigned char dir, unsigned char byFileName)
     {
         m_direction = dir;
-        m_isNet = net;
+        m_byFileName = byFileName;
     }
     bool operator()(const GameSelectionHeadersStruct& a,
                     const GameSelectionHeadersStruct& b) const;
@@ -154,8 +156,8 @@ struct TSortMapsByPlayers {
 // itself, which is what identifies the base as this class rather than a
 // constructed temporary.
 struct TSortMapsByVersion : public TSortMapsByName {
-    TSortMapsByVersion(unsigned char dir, unsigned char net)
-        : TSortMapsByName(dir, net)
+    TSortMapsByVersion(unsigned char dir, unsigned char byFileName)
+        : TSortMapsByName(dir, byFileName)
     {
     }
     bool operator()(const GameSelectionHeadersStruct& a,
@@ -4983,7 +4985,7 @@ inline void TSingleSelectionWindow::OnSortMaps(int how)
 // predicate constructor's member-order assignments then put the shared zero
 // in retail's ESI and make this byte-exact (92.73 -> 100%). Resetting the
 // indices before getSourceHeaders (90.24%), erase(begin, end) for clear
-// (86.21%) and one hoisted isNet flag (73.14%) are worse; a vector
+// (86.21%) and one hoisted byFileName flag (73.14%) are worse; a vector
 // reference, mem-initializers and unbraced cases are byte-identical.
 // DC uses qsort and an index array; Complete's vector/functor details
 // therefore require retail evidence.
@@ -8927,7 +8929,7 @@ int TSingleSelectionWindow::getCommonGameVersion()
 // and retail expands the same body inside _Median and _Unguarded_partition.
 
 // The two text comparators share one shape - two 256-byte " "-seeded buffers,
-// the net-mode switch from the +0x58c title to setup.filename (+0x33d), and
+// the file-name switch (load and save lists) from the +0x58c title to setup.filename (+0x33d), and
 // the "AUTOSAVE." prefix rule that re-seats a savegame name behind a leading
 // space so it sorts first - and BY_VERSION simply guards it with the format
 // compare. `direction` swaps the operands rather than the predicate: retail
@@ -8954,7 +8956,7 @@ inline bool TSortMapsByName::operator()(const GameSelectionHeadersStruct& a,
     char nameA[256] = " ";
     char nameB[256] = " ";
 
-    if (m_isNet) {
+    if (m_byFileName) {
         sa = a.m_setup.cFilename;
         sb = b.m_setup.cFilename;
         if (strnicmp(sa, DATA_COMPGEN(0x00683968, autosavePrefix,
