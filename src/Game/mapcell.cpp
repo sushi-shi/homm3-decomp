@@ -2688,15 +2688,15 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 // (2814/2815, 2821/2822); DC 2887/2888, 2894/2895, 2913/2914 and 2942/2943
 // read every checked field through the shared count before testing it, and
 // DC 2919's spell loop body is braced.
-// The alignment byte is read into its own block-scoped scratch byte; the -1
-// default is never stored.
-// Locals are declared in the /Od SoD 3.1 body's order (0x5a9540), the three
-// custom flags are tested through char_buffer and the random-town arms are
-// nested as there.
-// SoD 3.1 (replaced in Complete): /Od 0x5a9540 assigns m_objRef straight
-// from readLittleEndianValue<int> (retail 91.47% with it), reads the event
-// count into int_buffer with a plain read and loops on numTownEvents
-// (86.76%), and takes the alignment byte through readValue<char> (92.21%).
+// SoD 3.1 /Od 0x5a9540 form: locals in its declaration order, the three
+// custom flags tested through char_buffer, the random-town arms nested as
+// there, m_objRef assigned straight from the reader, the event count read
+// into int_buffer and the loop bounded by numTownEvents, and the alignment
+// byte taken through readValue<char>. Those forms alone leave retail at
+// 91.47 (the inline budget needs root cost 1265..1325, ours 1256); each
+// checked read's `return -1;` is braced, as DC's one unrecorded line after
+// every such return records (2817, 2824, 2844, 2856, 2863, 2872, 2881, 2890,
+// 2897, 2906, 2916, 2926, 2945), which is +24 and exact.
 VA(0x005019f0, 0x7CC)
 DC_ADDRESS(0x0f094c, 0x4a8)
 MAC_ADDRESS(0x124278, 0x700)  // order-map: calls TTimedEvent::Read 0x4fc1a0 (TTownEvent::Read inlined) + bitset<70> throw helper + vector<TTownEvent> grow 0x508250 + vector<TownExtra> grow 0x508cf0; called by readObject; EH-bearing
@@ -2720,25 +2720,27 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_objRef = 0;
     } else {
-        int_buffer = readLittleEndianValue<int>(infile);
-        tempTown.m_objRef = int_buffer;
+        tempTown.m_objRef = readLittleEndianValue<int>(infile);
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     tempTown.playerOwner = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     tempTown.bCustomName = char_buffer;
     if (char_buffer)
         NewSMapHeader::readString(infile, tempTown.cName);
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     tempTown.bCustomArmies = char_buffer;
     if (char_buffer) {
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
@@ -2746,36 +2748,42 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                 readMapCreatureId(infile, mapVersion);
 
             count = infile->read(&short_buffer, sizeof(short_buffer));
-            if (count < sizeof(short_buffer))
+            if (count < sizeof(short_buffer)) {
                 return -1;
+            }
             DECODE_LITTLE_ENDIAN_SHORT(short_buffer);
             tempTown.townArmy.numTroops[x] = short_buffer;
         }
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     tempTown.bIsGrouped = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     tempTown.bCustomBuildings = char_buffer;
 
     if (char_buffer) {
         count = infile->read(inBuf, sizeof(inBuf));
-        if (count < sizeof(inBuf))
+        if (count < sizeof(inBuf)) {
             return -1;
+        }
         memcpy(&tempTown.BuildingBuiltMask, inBuf, sizeof(inBuf));
         count = infile->read(inBuf, sizeof(inBuf));
-        if (count < sizeof(inBuf))
+        if (count < sizeof(inBuf)) {
             return -1;
+        }
         memcpy(&tempTown.BuildingDisabledMask, inBuf, sizeof(inBuf));
     } else {
         count = infile->read(&char_buffer, sizeof(char_buffer));
-        if (count < sizeof(char_buffer))
+        if (count < sizeof(char_buffer)) {
             return -1;
+        }
         tempTown.HasFort = char_buffer;
     }
 
@@ -2789,19 +2797,20 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     }
 
     count = infile->read(spellBuf, sizeof(spellBuf));
-    if (count < sizeof(spellBuf))
+    if (count < sizeof(spellBuf)) {
         return -1;
+    }
     for (x = 0; x < kNumSpells; ++x) {
         tempTown.SpellDisabledMask[x] =
             (spellBuf[x / 8] & (1 << (x % 8))) != 0;
     }
 
-    count = readLittleEndianValue(infile, numTownEvents);
-    if (count < sizeof(numTownEvents))
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer)) {
         return -1;
-
-    count = numTownEvents;
-    for (x = 0; x < count; ++x) {
+    }
+    numTownEvents = int_buffer;
+    for (x = 0; x < numTownEvents; ++x) {
         TTownEvent thisEvent;
         thisEvent.Read(infile, mapVersion);
         thisEvent.TownNum = gpGame->townExtraPool.size();
@@ -2809,11 +2818,8 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     }
 
     char alignmentPlayer = -1;
-    if (mapVersion >= 28) {
-        char value;
-        infile->read(&value, sizeof(value));
-        alignmentPlayer = value;
-    }
+    if (mapVersion >= 28)
+        alignmentPlayer = readValue<char>(infile);
 
     if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
         if (alignmentPlayer == -1
@@ -2845,8 +2851,9 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
-    if (count < sizeof(padding))
+    if (count < sizeof(padding)) {
         return -1;
+    }
     return 0;
 }
 
