@@ -953,6 +953,7 @@ DC_LOC(1129, 23)
 unsigned char* CDPlay::GetPlayerAddress(unsigned long dpid, unsigned long* pSize)
 {
     unsigned long size = 0;
+    unsigned char* buf = NULL;
     if (!m_lpDP)
         return NULL;
     m_hRes = m_lpDP->GetPlayerAddress(dpid, NULL, &size);
@@ -960,7 +961,7 @@ unsigned char* CDPlay::GetPlayerAddress(unsigned long dpid, unsigned long* pSize
         return NULL;
     if (pSize)
         *pSize = size;
-    unsigned char* buf = new unsigned char[size];
+    buf = new unsigned char[size];
     m_hRes = m_lpDP->GetPlayerAddress(dpid, buf, &size);
     if (m_hRes < 0) {
         delete[] buf;
