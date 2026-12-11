@@ -1576,7 +1576,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // Dreamcast spells.cpp:1632..1660 preserves the obstacle lookup,
     // secondary-effect split, drawing-limit capture and the two fizzle
     // helper boundaries; 1649/1652 call the SLimitData overloads with
-    // m_extent, whose expansion matches retail's load order (97.43 ->
+    // Extent, whose expansion matches retail's load order (97.43 ->
     // 97.64). Retail fixes both the cell's obstacle index and the
     // obstacle's optional replacement effect (dispel_effect).
     case eSpellRemoveObstacle: {
@@ -3074,7 +3074,7 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
 // BOLT_COLOR_SPECTRUM_REVERSED - the same ramp read in both directions, which is what
 // the two colours are FOR.
 // The bolt RASTERISER: step the pen one pixel along the bolt's current
-// heading drawLength times and, at every position it actually moved
+// heading iDrawLength times and, at every position it actually moved
 // to, paint a thickness-wide span straight into the screen bitmap.
 
 // THE ARRIVAL LATCH is two-stage and reads off the last block. m_done is
@@ -3392,7 +3392,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
 
     iStepLength = iSegmentLength;
     bComplete = 0;
-    // Quirk: drawsPerSegment is never read; this is 1 for every positive
+    // Quirk: iDrawsPerSeg is never read; this is 1 for every positive
     // segment length.
     iDrawsPerSeg = (iSegmentLength - 1) / iStepLength + 1;
     iSplitChanceTimes100 = iSplitFrequency * 100 / iSegmentLength;
@@ -4459,7 +4459,7 @@ int combatManager::ModifySpellDamageForSpells(int damage, int spell,
 // call per segment. When there is nothing to draw, or the combat is
 // quick, the same eight DamageWall calls happen in one sweep instead.
 
-// Each frame rectangle is built straight in m_extent; DC 5271..5293
+// Each frame rectangle is built straight in Extent; DC 5271..5293
 // records no bounds local either.
 //
 // SoD 3.1 /Od 0x6a6ff0 form: EARTHQUAKE_FRAMES (Dreamcast's constant) in
