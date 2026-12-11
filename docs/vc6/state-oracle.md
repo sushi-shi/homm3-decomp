@@ -144,7 +144,16 @@ Shim hooks added for the oracle:
   site's line, and in kb.cpp the reported lines run 66 above the file's (no
   `#line` mapping was attempted). Depth forcing is a diagnostic like
   `REG_FORCE`: it tells whether a loop-nesting difference could explain a
-  wall, not which source gives it.
+  wall, not which source gives it. With `HOMM3_VC6_BLOCK_CFG` set as well,
+  each row adds `num=` (`+0x6c`), `loop=` (`+0x68`) with the node's
+  `lhdr=`/`llatch=` block numbers, `lflag=` (`+0x24`, bit 0 irreducible or
+  ancestor of one) and `lpar=`, and the `preds=`/`succs=` block numbers
+  (`-1` for a block inserted after the last numbering). The lines there run
+  104 above kb.cpp's at lane OM10's state. `HOMM3_VC6_DEPTH_ADD=
+  "lo:hi:delta,..."` adds `delta` (may be negative) to the depth of the
+  blocks whose list index `n` is in `[lo,hi]`, once per function; inlined
+  bodies share their call line, so this is the finer selector. How the
+  loop tree is built: regalloc.md, lane OM10.
 * **C1XX heap pad**: the heap reset `0x1044efc6` sets current = limit =
   base; the shim's copy adds N to heap 0's current. Every heap-0 object
   then stands N bytes higher. A `/Yu` unit is compiled behind its `/Yc`

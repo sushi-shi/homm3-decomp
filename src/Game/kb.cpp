@@ -1342,6 +1342,21 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // The inlined bodies' IL and block numbering do not depend on where the
 // callees are defined. The Draw forwarding overload is a header inline
 // (DC Bitmap16.h:162; retail COMDAT 0x4f0010 right after oldmain).
+// 2026-12-11 lane OM10 (loop depth): C2's loop tree comes from the CFG and
+// the block order at each flow-graph rebuild, not from loop statements
+// (regalloc.md, lane OM10): DoNewGame's loop as do/while gives the same
+// tree and bytes, and a `for (;;)` or label form with this body's jump
+// targets has the same edges. Here the menu is a natural loop (latch the
+// credits arm) and the runGame/gameOver cycle two irreducible list ranges
+// (the gbGameOver test to the post-MainLoop `unused = 1`, depth 2; the
+// gameOver arm to `goto gameOver`, depth 3). A depth-only oracle
+// (HOMM3_VC6_DEPTH_ADD by block index) peaks at 99.80: DoNewGame's
+// preheader +1 (99.18), its loop -1 (99.54), the restart arm +1 (99.72),
+// the lobby-connect test -1. Left there: the menu loop's zero (retail
+// `xor edi, edi` inside the backdrop Draw, cached to the gbInSetupDialog
+// store) and two 1s (+0xde2, +0x1424; retail immediates). That pattern (a
+// preheader deeper than its loop) is not a tree C2 can build from this
+// CFG, so it measures weights, not a missing loop statement.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)

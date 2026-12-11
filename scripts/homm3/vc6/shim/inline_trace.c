@@ -272,6 +272,10 @@ static int g_blockDumped;
 static unsigned long g_blockDumpRoot;
 static struct { long lo, hi; unsigned char d; } g_depthSet[32];
 static unsigned g_depthSetCount, g_depthSetLoaded;
+static struct { long lo, hi, delta; } g_depthAdd[32];
+static unsigned g_depthAddCount;
+static const unsigned char *g_depthAddFunc;
+static unsigned long g_depthAddRoot;
 
 static void loadDepthSet(void)
 {
@@ -280,6 +284,32 @@ static void loadDepthSet(void)
     char *p;
     if (g_depthSetLoaded) return;
     g_depthSetLoaded = 1;
+    {
+        /* HOMM3_VC6_DEPTH_ADD="lo:hi:delta,..." adds delta (may be negative)
+         * to the depth of blocks whose list index n lies in [lo,hi]. */
+        static char at[512];
+        DWORD an = GetEnvironmentVariableA("HOMM3_VC6_DEPTH_ADD", at, sizeof at);
+        char *q = at;
+        if (an && an < sizeof at) {
+            while (*q && g_depthAddCount < 32) {
+                long v[3] = {0, 0, 0};
+                int i, neg;
+                for (i = 0; i < 3; ++i) {
+                    neg = 0;
+                    if (*q == '-') { neg = 1; ++q; }
+                    while (*q >= '0' && *q <= '9') v[i] = v[i] * 10 + (*q++ - '0');
+                    if (neg) v[i] = -v[i];
+                    if (*q == ':') ++q;
+                }
+                g_depthAdd[g_depthAddCount].lo = v[0];
+                g_depthAdd[g_depthAddCount].hi = v[1];
+                g_depthAdd[g_depthAddCount].delta = v[2];
+                ++g_depthAddCount;
+                while (*q && *q != ',') ++q;
+                if (*q == ',') ++q;
+            }
+        }
+    }
     n = GetEnvironmentVariableA("HOMM3_VC6_DEPTH_SET", text, sizeof text);
     if (!n || n >= sizeof text) return;
     p = text;
@@ -315,6 +345,11 @@ static void __cdecl blockWalk(const unsigned char *func)
         && !(g_blockDumped && g_blockDumpRoot == g_root);
     base = *(const long *)(func + 0x24);
     if (dump) { g_blockDumped = 1; g_blockDumpRoot = g_root; h = logOpen(); }
+    {
+        int applyAdd = g_depthAddCount && !(g_depthAddFunc == func && g_depthAddRoot == g_root);
+        if (applyAdd) { g_depthAddFunc = func; g_depthAddRoot = g_root; }
+        else g_depthAddCount = g_depthAddCount ? g_depthAddCount | 0x80000000u : 0;
+    }
     b = *(const unsigned char *const *)(func + 8);
     b = b && !IsBadReadPtr(b, 4) ? *(const unsigned char *const *)b : 0;
     while (b && n < 100000 && !IsBadReadPtr(b, 0x70)) {
@@ -333,6 +368,11 @@ static void __cdecl blockWalk(const unsigned char *func)
         for (i = 0; i < g_depthSetCount; ++i)
             if (first >= g_depthSet[i].lo && first <= g_depthSet[i].hi)
                 *(unsigned char *)(b + 0x6e) = g_depthSet[i].d;
+        for (i = 0; !(g_depthAddCount & 0x80000000u) && i < g_depthAddCount; ++i)
+            if ((long)n >= g_depthAdd[i].lo && (long)n <= g_depthAdd[i].hi) {
+                long nd = (long)*(unsigned char *)(b + 0x6e) + g_depthAdd[i].delta;
+                *(unsigned char *)(b + 0x6e) = (unsigned char)(nd < 0 ? 0 : nd);
+            }
         if (h != INVALID_HANDLE_VALUE) {
             writeString(h, "block n="); writeDecimal(h, n);
             writeString(h, " ptr="); writeHex(h, (unsigned long)b);
@@ -340,11 +380,45 @@ static void __cdecl blockWalk(const unsigned char *func)
             writeString(h, " lines="); writeSignedDecimal(h, first);
             writeString(h, ".."); writeSignedDecimal(h, last);
             writeString(h, " tuples="); writeDecimal(h, count);
+            if (GetEnvironmentVariableA("HOMM3_VC6_BLOCK_CFG", flag, sizeof flag)) {
+                const unsigned char *lp = *(const unsigned char *const *)(b + 0x68);
+                const unsigned char *e;
+                unsigned g2;
+                writeString(h, " num="); writeSignedDecimal(h, *(const short *)(b + 0x6c));
+                writeString(h, " loop="); writeHex(h, (unsigned long)lp);
+                if (lp && !IsBadReadPtr(lp, 0x28)) {
+                    const unsigned char *hd = *(const unsigned char *const *)(lp + 0x14);
+                    const unsigned char *lt = *(const unsigned char *const *)(lp + 0x18);
+                    writeString(h, " lhdr=");
+                    writeSignedDecimal(h, hd && !IsBadReadPtr(hd, 0x70) ? *(const short *)(hd + 0x6c) : -9);
+                    writeString(h, " llatch=");
+                    writeSignedDecimal(h, lt && !IsBadReadPtr(lt, 0x70) ? *(const short *)(lt + 0x6c) : -9);
+                    writeString(h, " lflag="); writeHex(h, *(const unsigned long *)(lp + 0x24));
+                    writeString(h, " lpar="); writeHex(h, *(const unsigned long *)(lp + 0x8));
+                }
+                writeString(h, " preds=");
+                e = *(const unsigned char *const *)(b + 0x8);
+                for (g2 = 0; e && g2 < 64 && !IsBadReadPtr(e, 0x10); ++g2) {
+                    const unsigned char *pb = *(const unsigned char *const *)(e + 0x8);
+                    writeSignedDecimal(h, pb && !IsBadReadPtr(pb, 0x70) ? *(const short *)(pb + 0x6c) : -9);
+                    writeString(h, ",");
+                    e = *(const unsigned char *const *)(e + 0x4);
+                }
+                writeString(h, " succs=");
+                e = *(const unsigned char *const *)(b + 0xc);
+                for (g2 = 0; e && g2 < 64 && !IsBadReadPtr(e, 0x10); ++g2) {
+                    const unsigned char *sb = *(const unsigned char *const *)(e + 0xc);
+                    writeSignedDecimal(h, sb && !IsBadReadPtr(sb, 0x70) ? *(const short *)(sb + 0x6c) : -9);
+                    writeString(h, ",");
+                    e = *(const unsigned char *const *)e;
+                }
+            }
             writeString(h, "\n");
         }
         ++n;
         b = *(const unsigned char *const *)b;
     }
+    g_depthAddCount &= 0x7fffffffu;
     if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
     SetLastError(lastError);
 }
@@ -3122,7 +3196,8 @@ static int installInlineTrace(void)
             if (!patchHook(0x2d681, popHook, popBytes, sizeof popBytes)) return 0;
         }
         if (GetEnvironmentVariableA("HOMM3_VC6_BLOCK_DUMP", flag, sizeof flag)
-            || GetEnvironmentVariableA("HOMM3_VC6_DEPTH_SET", flag, sizeof flag)) {
+            || GetEnvironmentVariableA("HOMM3_VC6_DEPTH_SET", flag, sizeof flag)
+            || GetEnvironmentVariableA("HOMM3_VC6_DEPTH_ADD", flag, sizeof flag)) {
             static const unsigned char blockBytes[] = {0x8b,0x95,0x58,0xd8,0x79,0x10};
             g_blockSlot = (unsigned long)g_real + 0x9d858;
             g_blockReturn = (char *)g_real + 0x2d4c0;

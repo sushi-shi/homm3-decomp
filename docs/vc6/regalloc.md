@@ -716,8 +716,48 @@ oldmain the `goto runGame`/`goto gameOver` cycle puts the runGame head and
 the game-over arm at depth 3 (the inlined `DoCampaignWindow` loop at 4)
 and the MainLoop part at 2. Depth is the word at block `+0x6e`, set
 from the loop tree by `0x434aa` (recursive, children `+4`, siblings `+0`)
-through `0x434e1` (every block whose innermost loop `+0x68` is the node);
-how that tree is built for an irreducible cycle was not read.
+through `0x434e1` (every block whose innermost loop `+0x68` is the node).
+
+Lane OM10 (2026-12-11): the tree is rebuilt from the CFG alone at every
+`rebuildFlowGraph` (`0x4256c` -> `0xb20b` -> `0xace7`); front-end loop
+statements reach it only through the blocks and edges they leave. `0xa5ed`
+numbers the blocks in list order (`+0x6c`), `0xa756` gives each block the
+set of blocks that can reach it (`+0x64`), `0xaeb3` skips the loop pass
+unless some block has a predecessor numbered at or after it, and
+`findNaturalLoops` (`0xa811`) walks the blocks in list order:
+
+* A predecessor `P` numbered after `H` that `H` reaches (`P+0x64`) but does
+  not dominate (`P+0x60`) makes an **irreducible** node: header `H`, latch
+  the highest-numbered such `P`, flag `+0x24 |= 1` (also set on every
+  ancestor), and its body is the *list range* `H..latch` (`0xab13`),
+  whatever the edges inside it.
+* Otherwise a dominated back edge makes a **natural** node: latch the
+  highest-numbered predecessor of `H`, body the reverse walk from that latch
+  through predecessors (`0x43198`), stopped by blocks already marked and by
+  `H`'s list predecessor (the preheader).
+* A node nests under the loop that holds its header at the time (`H+0x68`);
+  later (inner) nodes overwrite `+0x68`. `0x434e1` then gives depth only to
+  blocks in the list range `header..latch` whose `+0x68` is the node.
+
+So `while` against `do/while` (same CFG once the first test folds), or a
+label against a loop statement with the same edges, cannot change a depth;
+only a different CFG or block order at the last rebuild can (DoNewGame's
+loop as `do/while`: same tree, same bytes). In oldmain the outer `while` is
+flagged (an ancestor), the menu loop is natural (header the `mainMenu`
+block, latch the credits arm), and the runGame/gameOver cycle is two
+irreducible nodes: header the `if (gbGameOver)` test (range to the
+`unused = 1` after MainLoop, depth 2) and inside it header the gameOver arm
+(range to `goto gameOver`, depth 3), because the layout already puts the
+runGame head after the gameOver arm's last `goto runGame`.
+
+Depth-only oracle at 96.84 (`HOMM3_VC6_DEPTH_ADD`, greedy over 22 regions):
+DoNewGame's preheader blocks +1 alone 99.18; with DoNewGame's loop -1 99.54;
+with the restart arm +1 as well 99.72. What remains there is the menu
+loop's zero (retail `xor edi, edi` inside the backdrop Draw, EDI to the
+`gbInSetupDialog` store; ours immediates) and two 1s in the restart and
+runGame parts (retail immediates, ours EBX). No loop tree that the rules
+above can build from oldmain's CFG gives that depth pattern (a preheader
+deeper than its loop), so it describes weights, not a source structure.
 
 Lane OM5 (2026-12-11): the pieces are not fixed before coloring. One
 priority change of a value colored earlier (oldmain's DoLoadGame Draw
