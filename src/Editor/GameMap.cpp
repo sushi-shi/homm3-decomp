@@ -2956,6 +2956,13 @@ bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGam
 // an array reference or a begin() local 89.44; an unsigned hero counter
 // 91.09; a `TRawIStream& stream = *pIStream;` alias for every read
 // (constructors given pIStream or &stream) is byte-identical.
+// The register split follows one operand-rank tie (HOMM3_VC6_RANK_TRACE,
+// 2026-12-11): the prototype is `data + offset`, the loaded array data
+// (hash 0x8007) against the strength-reduced offset, value symbol 0x1a6
+// (hash (0x1a6 & 0x3ff) << 6 = 0x6980), so the data leads and its handle
+// register is reused. Retail's `offset + data` needs the offset's value
+// number at 0x201..0x3ff mod 0x400, 91 to 601 more value-numbered
+// expressions ahead of it.
 VA(0x00426a65, 0x215)
 void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
 {
@@ -3221,6 +3228,9 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // typed lookup (pointer ternary, early return, typed local, or a bool &&)
 // stays out of line under /O1, 0% (2026-12-06). One shared pTarget for both
 // arms is flat in this form and in the `||` form (92.85).
+// The state oracle on the `||` form (2026-12-11, `--knob color`): coloring
+// group k=3 (h6, priority 25, cost tie edi=0 ebx=0) into EBX instead of EDI
+// gives 100; no priority or rotation state does.
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)

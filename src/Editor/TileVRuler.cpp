@@ -164,6 +164,18 @@ void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 // helper (VC6 keeps it out of line even when forced), SIZE instead of CSize,
 // advancing the destination column, a source-point cursor, byte-offset pixel
 // addressing and complete source-rectangle models scored lower.
+// The residual is the first copy loop's end, `lea edx, [eax + ecx]` where
+// retail has [ecx + eax], an operand-rank tie (HOMM3_VC6_RANK_TRACE; see
+// docs/vc6/behavior-catalog.md D29): the hoisted span 2 * (right - first)
+// is value symbol 0x400, whose hash ((key & 0x3ff) << 6) is 0, against the
+// source pointer's field hash 0x1f00. One to 125 fewer value-numbered
+// expressions ahead of it give retail's order and keep the highlight loop's
+// [pSrc + span] (its span is 0x47d); more ahead of it (diagnostic
+// statements, +5) keep ours. `CPoint destPos;` with only y assigned drops
+// the dead zero store, moves the span to 0x3fe and fixes this lea, but
+// reallocates both copy loops (98.05). The equivalent spellings tried
+// (max/min macros against written clamps, cast forms, reassociated row
+// terms, copy-initialized sizes) leave the count unchanged.
 VA(0x004bfa12, 0x730)
 void TTileVRuler::OnPaint()
 {
