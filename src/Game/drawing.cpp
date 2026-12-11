@@ -502,37 +502,38 @@ void combatManager::UpdateCombatArea()
 // separate facade at this older source-order slot. No explicit inline
 // qualifier is recovered from that placement inference.
 
+// Dead in retail (SoD 3.1 /Od 0x504ab0, unconfirmed in Complete): the
+// unread attackMask. The joined first guard, the side passed in place
+// and the per-cell reference are /Od's form.
 VA(0x004937d0, 0x155)
 DC_ADDRESS(0x0842a8, 0x176)
 MAC_ADDRESS(0x0a4f6c, 0x1c8)
 DC_LOC(689, 55)
 void combatManager::SetupGridForArmy(const army* thisArmy)
 {
-    if (IsQuickCombat())
-        return;
-    if (thisArmy->armyType == eCreatureArrowTower)
+    if (IsQuickCombat() || thisArmy->armyType == eCreatureArrowTower)
         return;
     // DC 0x842c8 tests gConfig+0x6c, the shade preference.
     if (!gConfig.iCombatGridLevel && !InPlacementPhase)
         return;
 
-    thisArmy->GetAttackMask(thisArmy->gridIndex, 2, -1);
+    unsigned int attackMask = thisArmy->GetAttackMask(thisArmy->gridIndex, 2, -1);
     memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
 
-    int side = thisArmy->get_controlling_side();
-    gpSearchArray->SeedCombatPosition(thisArmy, side, thisArmy->GetSpeed(),
-                                      InPlacementPhase, -1);
+    gpSearchArray->SeedCombatPosition(thisArmy, thisArmy->get_controlling_side(),
+                                      thisArmy->GetSpeed(), InPlacementPhase, -1);
 
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
+        hexcell& current = cell[i];
         if (i == thisArmy->gridIndex) {
             iCurDrawGridShade[i] = 1;
         } else if (thisArmy->Is(creatureDoubleWide)
                    && i == thisArmy->gridIndex
                        + thisArmy->OffsetToFront(-1)) {
             iCurDrawGridShade[i] = 1;
-        } else if (cell[i].bValidMove || cell[i].front_move) {
-            if (cell[i].HasArmy()) {
-                if (cell[i].get_army()->get_owning_side()
+        } else if (current.bValidMove || current.front_move) {
+            if (current.HasArmy()) {
+                if (current.get_army()->get_owning_side()
                         != thisArmy->get_controlling_side())
                     iCurDrawGridShade[i] = 1;
             } else
