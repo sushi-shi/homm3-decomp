@@ -64,7 +64,7 @@ enum EMarketWidgetId {
     MARKET_COMMAND_ID = 0x7802
 };
 
-// The buy-artifact left column: one widget id per artifact-for-sale slot
+// The buy-artifact right column: one widget id per artifact-for-sale slot
 // (0x3f..0x45). The same numeric range other windows use for the buy-side
 // resource buttons here selects an artifact out of gpMarketArtifacts, so it
 // needs its own named cases.
@@ -286,12 +286,13 @@ void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts);
 extern float fTradingPostEfficency[];
 
 // The two eleven-float efficiency rows immediately after fTradingPostEfficency
-// (0x678370, 0x67839c), byte-verified from the retail image. The artifact-sale
-// window divides an artifact's gold cost by the first; the creature-sale window
-// divides a creature's gold cost by the second - both indexed by the owned
-// Marketplace count. fArtifactPurchaseEfficency carries philai.h's spelling
-// (get_artifact_purchase_price shares it); the creature row's name is
-// provisional. global.cpp owns both admitted definitions.
+// (0x678370, 0x67839c), byte-verified from the retail image, both indexed
+// by the owned Marketplace count. The artifact row prices both artifact
+// windows (the sale windows multiply the gold cost by it, and the buy
+// window's ComputeTradeRatios uses it too); the AI's
+// get_artifact_purchase_price divides by it. The creature-sale window
+// multiplies a creature's gold cost by the second. The creature row's name
+// is provisional. global.cpp owns both admitted definitions.
 extern float fArtifactEfficency[];
 extern float fCreatureEfficency[];
 

@@ -51,9 +51,9 @@ extern int gbNoDialogMenusOn;            // 0x699618
 extern int gbRemoteOn;                // 0x69954c
 extern HMENU gDefaultMenu;                  // 0x6989e4 (CallManager's resume
                                         // arm restores it; name provisional)
-// .bss 0x698a34, the single-player menu gate advmgr's Open tests: when
-// clear, the non-multiplayer LoadMenu pair (0x6f/0x71) is skipped
-// entirely. Role wider than that is unattested; ordinal name.
+// .bss 0x698a34, the /NWCGRAIL command-line switch (kb.cpp): InitVars and
+// advManager::Open load the cheat menu pair 0x6f/0x71 instead of
+// 0x6e/0x70 when it is set.
 extern int gbCheatMenus;
 extern HMENU gCombatMenu;                  // 0x6989e8 (dfltMenu's .bss
                                         // neighbour: kb's InitMainClasses
