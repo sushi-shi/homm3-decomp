@@ -91,13 +91,21 @@ Shim hooks added for the oracle:
   (`0x2c6ce`, ECX the using tuple, EDX the operand) logs each use as
   `cpseudo use tuple= op=<tuple opcode> const=<kind>:<value>`, and the one at
   `releaseUnusedPseudos`' test (`0x2ce61`) logs each pseudo with its use
-  count and live-range key (`cpseudo keep|drop pseudo= count= key= const=`).
+  count, live-range key and live-range record (`cpseudo keep|drop pseudo=
+  handle= count= key= range= const=`; `range` is the `group=` of a `color`
+  row when the pseudo's own record reaches global coloring).
   oldmain (2026-12-11, lane OM): the 1 pseudo (key 0xc, 70 uses: 50 stores
   or moves, opcode 1, and 20 arguments, opcode 0xd) is kept but never
-  appears among the global coloring decisions (no `color` row has handle
-  0xc; the zero's key 0xa does, k=105). The registers that hold 1 in each
-  region are therefore assigned by a later pass not yet located, and the
-  use count alone does not decide them. Nothing forces that pass yet.
+  appears among the global coloring decisions (no `color` row has its
+  record; nor does -1's). The zero's record (241 uses) is colored only as a
+  small EAX/EDX group (k=105, priority 96). The callee-saved registers that
+  hold 0 and 1 in the menu loop therefore come from a pass after global
+  coloring, not yet located; the use count alone does not decide them.
+  `vc6 cover` on a scratch pair (one constant stored four times across
+  calls against four different constants) shows that when a toy constant is
+  cached the whole global path runs (0x22463, 0x2450d, 0x245c3 and the
+  0x23031/0x2311c..0x237a7 family), and none of it without; that pair does
+  not yet separate the post-coloring pass.
 * **C1XX heap pad**: the heap reset `0x1044efc6` sets current = limit =
   base; the shim's copy adds N to heap 0's current. Every heap-0 object
   then stands N bytes higher. A `/Yu` unit is compiled behind its `/Yc`

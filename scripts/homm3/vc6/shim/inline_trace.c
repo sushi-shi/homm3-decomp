@@ -860,11 +860,13 @@ static void __cdecl constKeep(const unsigned char *pseudo)
         long count = use && !IsBadReadPtr(use, 0x18) ? *(const long *)(use + 0x14) : -999;
         writeString(h, count >= 1 ? "cpseudo keep" : "cpseudo drop");
         writeString(h, " pseudo="); writeHex(h, (unsigned long)pseudo);
+        writeString(h, " handle="); writeHex(h, *(const unsigned long *)(pseudo + 0x1c));
         writeString(h, " count="); writeDecimal(h, (unsigned long)count);
         if (use && !IsBadReadPtr(use, 0x10)) {
             const unsigned char *range = *(const unsigned char *const *)(use + 0xc);
             if (range && !IsBadReadPtr(range, 0x20)) {
                 writeString(h, " key="); writeHex(h, *(const unsigned long *)(range + 0x1c));
+                writeString(h, " range="); writeHex(h, (unsigned long)range);
             }
         }
         writeString(h, " const=");
