@@ -165,9 +165,9 @@ void mouseManager::Close()
 {
     if (status != STATUS_ACTIVE)
         return;
-    bool wasHidden = SystemPointerIsOn;
+    bool systemPointerWasOn = SystemPointerIsOn;
     status = 0;
-    if (!wasHidden) {
+    if (!systemPointerWasOn) {
         ShowCursor(1);
         SystemPointerIsOn = true;
     }
