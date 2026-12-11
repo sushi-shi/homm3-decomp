@@ -813,6 +813,8 @@ void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
     GameTime::DelayTil(next_frame_time);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x731330, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // The default fade time is the unoptimized SoD 3.1 game's 100 (/Od
 // 0x731330, unreferenced there and linked out of Complete); Dreamcast's
 // body has 10.
