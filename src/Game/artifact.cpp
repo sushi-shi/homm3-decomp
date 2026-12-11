@@ -244,76 +244,42 @@ const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = g_artifactTraitsStora
 DATA(0x00660b6c)
 const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 
-// Dreamcast's InitializeArtifactTraits (DC 0x050058, artifact.cpp:112..174)
-// parses one artraits.txt row as a static two-argument procedure. Complete
-// keeps that row parse but no image calls it: the game, both editors and Mac
-// (0x5a70c) all parse each row in line, and the map editor's /O1 never even
-// considers a callee of cost 128 or more for inlining, so in Complete the
-// parse is a macro expanded into the table loop. It keeps Dreamcast's
-// arguments and statements (the record pointer is Loki h3maped's
-// `TArtifactTraits* const traits`); the pooled string copies and the
-// Complete-only defaults stay with the caller.
-#define INITIALIZE_ARTIFACT_TRAITS(id, resource) \
-    { \
-        assert((id) >= 0 && (id) < kNumArtifacts); \
-        assert((resource).size() >= 23); \
-        TArtifactTraits* const traits = &g_artifactTraitsStorage[id]; \
-        traits->m_cost = atoi((resource)[1]); \
-        std::bitset<kNumArtifactSlots + 1> allowableSlots; \
-        for (int column = 0; column < kNumArtifactSlots + 1; ++column) { \
-            int bit = g_artifactSlotColumnBits[column]; \
-            allowableSlots[bit] = (resource)[column + 2][0] != 0 \
-                && (resource)[column + 2][0] != ' '; \
-        } \
-        int mask = 0; \
-        while (!(allowableSlots == g_artifactSlotMasks[mask])) \
-            ++mask; \
-        traits->m_allowableSlotMask = mask; \
-        char artifactClass = *(resource)[21]; \
-        if (artifactClass == 'R') \
-            traits->m_class = ArtifactClassRelic; \
-        else if (artifactClass == 'J') \
-            traits->m_class = ArtifactClassMajor; \
-        else if (artifactClass == 'N') \
-            traits->m_class = ArtifactClassMinor; \
-        else if (artifactClass == 'T') \
-            traits->m_class = ArtifactClassTreasure; \
-        else { \
-            assert(artifactClass == 'S'); \
-            traits->m_class = ArtifactClassSpecial; \
-        } \
-    }
-
 // Complete requires 146 rows,
 // packs names/descriptions into one owned buffer, derives the slot classes,
 // applies disabled/spell/combination metadata, and loads 19 slot names.
 //
-// The row parse is Dreamcast's InitializeArtifactTraits kept as the
-// INITIALIZE_ARTIFACT_TRAITS macro (above). As an ordinary or inline
-// function it measured game 90.20, h3maped 68.35, h3ccmped 89.89: the map
-// editor's /O1 never considers a 318-cb callee, and elsewhere its nested
-// bitset _Tidy (72), operator= (43) and == (75) starve at depth 2
-// (docs/vc6/inliner.md, "A row helper that no editor budget reaches");
-// __forceinline and defining it ahead of the caller were flat in h3maped.
-// The macro gives game 99.46, h3maped 97.75, h3ccmped 99.43 before the
-// component iterator below. Its bitset is
-// declared after the cost (Complete-only local; DC kept the mask in the
-// record): declared before atoi, retail's zero store moves ahead of the
-// string copies (game 98.81, h3maped 95.35, h3ccmped 98.67). A for-loop
-// mask search, a for(;;)/break search and declaring mask ahead of column
-// are flat. The search tests !(slots == mask), as Mac retail calls
-// bitset<19>::operator== there (a != test leaves Mac's candidate calling
-// operator!=); flat in VC6.
+// The body follows the /Od SoD 3.1 game's (0x48db00): six constant column
+// locals stored at entry (0, 1, 2, 19, 21, 22, folded at every use), the
+// sizing loop's two strlen calls in one expression, the rows read as
+// GetRow(id + 2), the row parse written in the loop (no call; Dreamcast's
+// InitializeArtifactTraits, DC 0x050058, and Loki's are separate functions)
+// through the loop's one traits record, the slot column held in its own
+// local, both class searches `for (mask = 0; true; ++mask)` with a break,
+// and separate counters for the disabled and spell-giving loops. Each of
+// these is byte-identical in all three images. Complete changes kept: the
+// bitset iterator API (SoD calls free begin/end/==/difference helpers), and
+// GetRow(slot)[0] in both slot loops where SoD calls GetSpreadsheet(slot, 0)
+// (the game falls to 93.09, h3ccmped to 97.15, from the sizing loop alone).
+// SoD also destroys slotsSheet before computing the `true` result (a block
+// around the slot part); that block would renumber artifactSlotStrings'
+// decorated scope, so it is not restored.
+//
+// Its bitset is declared after the cost (Complete-only local; DC kept the
+// mask in the record): declared before atoi, retail's zero store moves ahead
+// of the string copies (game 98.81, h3maped 95.35, h3ccmped 98.67). The
+// search tests slots == mask, as Mac retail calls bitset<19>::operator==
+// there. As an ordinary or inline function the row parse measured game
+// 90.20, h3maped 68.35, h3ccmped 89.89: the map editor's /O1 never
+// considers a 318-cb callee (docs/vc6/inliner.md, "A row helper that no
+// editor budget reaches").
 //
 // The spreadsheet is held only through its TResourcePtr: retail and Mac
 // keep the pointer in the guard slot and reload it for every query.
-// The Complete-only sizing loop counts the artifact id and adds 2 for the
-// row, as Mac's r25/r20 counters do. In the DC-attested parsing loop
-// (artifact.cpp:70..78) the id and the spreadsheet row have separate owners:
-// 0x4fef8 starts the id at zero, 0x4ff12 passes it to the row parser and
-// 0x4ff16/0x4ff18 increment id and row independently. With the id as the
-// loop owner this is byte-identical to deriving id + 2 in all three images;
-// the row as loop owner lowers the game to 84.31% (h3maped 69.19%).
+// The sizing loop counts the artifact id and adds 2 for the row, as Mac's
+// r25/r20 counters do. Dreamcast's parsing loop (artifact.cpp:70..78) has a
+// separate row counter beside the id; that is byte-identical to SoD's
+// id + 2 in all three images, and the row as loop owner lowers the game to
+// 84.31% (h3maped 69.19%).
 // Restoring strcpy at the pooled copies makes VC6 scan each source twice:
 // once for the cursor's length and again inside intrinsic strcpy. Retail
 // scans once and reuses that count for copying, supporting memcpy here.
@@ -326,13 +292,13 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // testing R/J/N/T; retail has one subscript and one byte load, kept in AL
 // in all three images. The class letter in a char local gives that; a
 // pointer local (classCell) took EDI in h3maped (95.92) and Loki's
-// repeated *resource[20] tests reload it in the game (98.14). The macro's
+// repeated *resource[20] tests reload it in the game (98.14). The
 // for-scope column index keeps the game and h3ccmped roots at cost 1386,
-// inside the 1384..1468 inline window (the hoisted index is 1383). Mac (0x5aa64/0x5aa74) and the h3maped /O1
-// body (0x4038a7..0x4038b7) both store the four Complete-only defaults as
-// combo, target, disabled, spells, in field order; only the game's /O2
-// schedule hoists the disabled byte. Mac stores the combination's type
-// before its cost.
+// inside the 1384..1468 inline window (the hoisted index is 1383). Mac
+// (0x5aa64/0x5aa74) and the h3maped /O1 body (0x4038a7..0x4038b7) both store
+// the four Complete-only defaults as combo, target, disabled, spells, in
+// field order; only the game's /O2 schedule hoists the disabled byte. Mac
+// stores the combination's type before its cost.
 // Retail retains bitset<19> set (game, h3ccmped) and ==, const [], flip and
 // none (h3maped) out of line. An explicit bitset<19> instantiation used to
 // emit them; DC artifact.obj holds only the bitset members it calls, so no
@@ -346,16 +312,24 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // then no longer lends a register to the assembled cost, which retail
 // zeroes with an immediate, and the spreadsheet's vtable load moves to
 // EDX (direct construction: game 99.46, h3maped 97.75, h3ccmped 99.43;
-// constructing both iterators ahead of the stores: game 97.94). Moving
-// ++row after the defaults is flat. The search loop is also _isAllowed's:
-// Mac 0x5abcc..0x5aca4 builds the end iterator afresh for the find_if call
-// and again for the test, and with those constructed ends the map editor's
-// out-of-line find_if result shares the spent traits sheet's slot (retail's
-// 0x28 frame; a named end gave 0x30). Game and h3ccmped, which expand
-// find_if, keep their bytes. Residual (h3maped): the slot-class search
-// tests [word + mask] where retail has [mask + word] (a separate counter
-// for the naming loop, a for-loop search, a hoisted mask, const [] and a
-// slot-traits reference are flat or lower; no oracle state, 2026-12-10).
+// constructing both iterators ahead of the stores: game 97.94). The search
+// loop is also _isAllowed's: Mac 0x5abcc..0x5aca4 builds the end iterator
+// afresh for the find_if call and again for the test, and with those
+// constructed ends the map editor's out-of-line find_if result shares the
+// spent traits sheet's slot (retail's 0x28 frame; a named end gave 0x30).
+// Game and h3ccmped, which expand find_if, keep their bytes.
+// LEVER (flagged; it makes the map editor's body exact, 99.97 -> 100, and
+// keeps the game and h3ccmped exact): the slot-class search tests the copy
+// `slotType`, which neither SoD's /Od body nor Mac has. Without it h3maped
+// tests [word + mask] where retail has [mask + word]: the operand-rank tie
+// at that address (HOMM3_VC6_RANK_TRACE, docs/vc6/behavior-catalog.md D29)
+// is decided by the two value symbols' hashes, (key & 0x3ff) << 6, and the
+// hoisted word offset's value number is 0x3e9 against the mask pointer's
+// 0x680, so the word leads. Retail needs the word's number past 0x3ff (any
+// 23..383 more value-numbered expressions ahead of it); the copy moves it to
+// 0x4e5 (pointer 0x68b). The source those numbers come from is open: every
+// SoD restoration above, a separate naming-loop counter, a for-loop search,
+// a hoisted mask, const [] and a slot-traits reference leave 0x3e9.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
 VA_AT(h3maped, 0x004036a8, 0x457)
@@ -366,6 +340,12 @@ MAC_ADDRESS(0x05a70c, 0x7ec)  // anchor-strings/caller
 DC_LOC(56, 53)
 bool InitializeArtifactTraitsTable()
 {
+    const int kNameColumn = 0;
+    const int kCostColumn = 1;
+    const int kFirstSlotColumn = 2;
+    const int kNumSlotColumns = kNumArtifactSlots + 1;
+    const int kClassColumn = 21;
+    const int kDescriptionColumn = 22;
     {
         TResourcePtr<TSpreadsheetResource> traitsSheet(
             ResourceManager::GetSpreadsheet(
@@ -378,9 +358,8 @@ bool InitializeArtifactTraitsTable()
         unsigned stringBytes = 0;
         int id;
         for (id = 0; id < kNumArtifacts; ++id) {
-            const char* name = traitsSheet->GetSpreadsheet(id + 2, 0);
-            const char* description = traitsSheet->GetSpreadsheet(id + 2, 22);
-            stringBytes += strlen(description) + strlen(name) + 2;
+            stringBytes += strlen(traitsSheet->GetSpreadsheet(id + 2, kNameColumn))
+                + strlen(traitsSheet->GetSpreadsheet(id + 2, kDescriptionColumn)) + 2;
         }
 
         // DC artifact.cpp:33..38 used an anonymous four-byte TAutoStrPtr:
@@ -398,25 +377,46 @@ bool InitializeArtifactTraitsTable()
             return false;
 
         char* destination = artifactStrings.get();
-        int row = 2;
         for (id = 0; id < kNumArtifacts; ++id) {
             const TSpreadsheetResource::TStringVector& values =
-                traitsSheet->GetRow(row);
+                traitsSheet->GetRow(id + 2);
             TArtifactTraits& traits = g_artifactTraitsStorage[id];
-            const char* source = values[0];
+            const char* source = values[kNameColumn];
             unsigned length = strlen(source) + 1;
             memcpy(destination, source, length);
             traits.m_name = destination;
             destination += length;
 
-            source = values[22];
+            source = values[kDescriptionColumn];
             length = strlen(source) + 1;
             memcpy(destination, source, length);
             traits.m_description = destination;
             destination += length;
 
-            INITIALIZE_ARTIFACT_TRAITS(id, values)
-            ++row;
+            traits.m_cost = atoi(values[kCostColumn]);
+            std::bitset<kNumArtifactSlots + 1> allowableSlots;
+            for (int column = 0; column < kNumSlotColumns; ++column) {
+                int resourceColumn = column + kFirstSlotColumn;
+                int bit = g_artifactSlotColumnBits[column];
+                allowableSlots[bit] = values[resourceColumn][0] != 0 && values[resourceColumn][0] != ' ';
+            }
+            int mask;
+            for (mask = 0; true; ++mask) {
+                if (allowableSlots == g_artifactSlotMasks[mask])
+                    break;
+            }
+            traits.m_allowableSlotMask = mask;
+            char artifactClass = *values[kClassColumn];
+            if (artifactClass == 'R')
+                traits.m_class = ArtifactClassRelic;
+            else if (artifactClass == 'J')
+                traits.m_class = ArtifactClassMajor;
+            else if (artifactClass == 'N')
+                traits.m_class = ArtifactClassMinor;
+            else if (artifactClass == 'T')
+                traits.m_class = ArtifactClassTreasure;
+            else
+                traits.m_class = ArtifactClassSpecial;
             traits.m_comboType = -1;
             traits.m_targetCombo = -1;
             traits.m_disabled = 0;
@@ -424,11 +424,10 @@ bool InitializeArtifactTraitsTable()
         }
     }
 
-    unsigned artifactId;
-    for (artifactId = 0; artifactId < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]); ++artifactId)
-        g_artifactTraitsStorage[g_disabledArtifacts[artifactId]].m_disabled = 1;
-    for (artifactId = 0; artifactId < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]); ++artifactId)
-        g_artifactTraitsStorage[g_spellGivingArtifacts[artifactId]].m_givesSpells = true;
+    for (unsigned disabled = 0; disabled < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]); ++disabled)
+        g_artifactTraitsStorage[g_disabledArtifacts[disabled]].m_disabled = 1;
+    for (unsigned spellGiving = 0; spellGiving < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]); ++spellGiving)
+        g_artifactTraitsStorage[g_spellGivingArtifacts[spellGiving]].m_givesSpells = true;
 
     int combo;
     for (combo = 0; combo < static_cast<int>(sizeof(g_combinationArtifactTable) / sizeof(g_combinationArtifactTable[0])); ++combo) {
@@ -477,15 +476,18 @@ bool InitializeArtifactTraitsTable()
 
     char* destination = artifactSlotStrings.get();
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+        int slotType = slot;
         const char* source = slotsSheet->GetRow(slot)[0];
         unsigned length = strlen(source) + 1;
         memcpy(destination, source, length);
         aArtifactSlotTraitsImp[slot].m_name = destination;
         destination += length;
 
-        int mask = 0;
-        while (!g_artifactSlotMasks[mask].test(slot))
-            ++mask;
+        int mask;
+        for (mask = 0; true; ++mask) {
+            if (g_artifactSlotMasks[mask].test(slotType))
+                break;
+        }
         aArtifactSlotTraitsImp[slot].m_type = mask;
     }
     return true;
