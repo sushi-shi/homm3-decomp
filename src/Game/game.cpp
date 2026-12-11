@@ -5278,6 +5278,14 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // assignment noted above. The [eax + esi] residual is an operand-rank
 // order (regalloc.md 6n), so it wants all of them at once at retail's
 // inline cost; that combination is not found yet.
+// All four together (two bitset_begin/bitset_end factory templates added
+// for the test): 87.09, root cb 1430. `vc6 states --knob inline` finds no
+// root cost with retail's calls (ours expands bitset<28>::test and
+// bitset<144>::test once each and has one _Xran call fewer); the best real
+// cost is 1446..1458 at 98.58, below the 99.99 of the body kept here. Its
+// two-edit fits remove an operator[] site, which the /Od body does not
+// support. Still /Od-only and untried in that state: the stream read as a
+// virtual call into a local where this body calls readLittleEndianValue.
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
