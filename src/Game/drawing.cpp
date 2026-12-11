@@ -1957,7 +1957,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     int x;
     int y;
     switch (traits.m_flags & 0xf) {
-    case SPELL_EFFECT_PLACE_OVERHEAD:
+    case SPELL_EFFECT_PLACE_BOTTOM:
         x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
         y = cell[hex].hexULY - gCurLoadedSpellIcon->GetHeight() + 52;
         break;

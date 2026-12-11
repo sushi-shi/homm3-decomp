@@ -732,7 +732,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             x = akSpellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
                     .m_flags;
             switch (x & 0xf) {
-            case SPELL_EFFECT_PLACE_OVERHEAD:
+            case SPELL_EFFECT_PLACE_BOTTOM:
                 powX = MidX() - gpCombatManager->gCurLoadedSpellIcon->GetWidth() / 2;
                 powY = BottomY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight();
                 break;

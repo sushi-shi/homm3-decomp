@@ -1921,8 +1921,10 @@ extern int g_combatSeed;
 // army::DrawToBuffer (0x43e140) anchors the pow sprite against the
 // target's hex. BOOTSTRAP INVENTION - the four modes are named from
 // that one decoded switch and nothing else attests spellings.
+// BOTTOM stands the sprite on the stack's feet (BottomY, or the hex's
+// lower edge in the hex overload); ABOVE puts it over the head (TopY).
 enum TSpellEffectPlacement {
-    SPELL_EFFECT_PLACE_OVERHEAD = 0x0,
+    SPELL_EFFECT_PLACE_BOTTOM = 0x0,
     SPELL_EFFECT_PLACE_CENTERED = 0x1,
     SPELL_EFFECT_PLACE_ABOVE = 0x2,
     SPELL_EFFECT_PLACE_FLANK = 0x3,
