@@ -2141,7 +2141,7 @@ int ExitNormalDialog(message& msg)
 {
     switch (giNormalDialogMBType) {
     case NORMAL_DIALOG_DEFAULT:
-    case NORMAL_DIALOG_ORDINAL_5:
+    case NORMAL_DIALOG_WAIT_OK:
         gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
         break;
     case NORMAL_DIALOG_YESNO:
@@ -4917,7 +4917,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         break;
     }
 
-    case NORMAL_DIALOG_ORDINAL_3:
+    case NORMAL_DIALOG_OK_CANCEL:
     case NORMAL_DIALOG_CHOOSE_OPTIONAL: {
         bitmapBorder* cancelBorder = new bitmapBorder(
             rightButtonLoc, buttonY, 66, 32, 0x7865,
@@ -4949,7 +4949,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     }
 
     case NORMAL_DIALOG_DEFAULT:
-    case NORMAL_DIALOG_ORDINAL_5: {
+    case NORMAL_DIALOG_WAIT_OK: {
         bitmapBorder* okayBorder = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7866,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
@@ -4980,7 +4980,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         break;
     }
 
-    case NORMAL_DIALOG_ORDINAL_6: {
+    case NORMAL_DIALOG_WAIT_CANCEL: {
         bitmapBorder* cancelBorder = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7865,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
@@ -5072,8 +5072,8 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     if (gbGoSolo)
         giDialogTimeout = GameTime::Get() + 2000;
 
-    if (dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_6
-            || dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_5) {
+    if (dialog_info.iMBType == NORMAL_DIALOG_WAIT_CANCEL
+            || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
         gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler, 0);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
         gpWindowManager->DoQuickView(g_normalDialogWindow);

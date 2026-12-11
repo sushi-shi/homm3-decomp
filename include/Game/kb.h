@@ -37,16 +37,18 @@ struct type_dialog_icon {
 SIZE(type_dialog_icon, 0x4c);
 
 // Dreamcast CodeView publishes the five named members of EMBType. Complete's
-// DoNormalDialog jump table independently proves that the domain remains dense
-// through ten and uses the five intervening values too. Their source names did
-// not survive, so keep ordinal placeholders for those Complete-only facts.
+// DoNormalDialog jump table proves that the domain stays dense through ten.
+// 3, 5 and 6 take HoMM2's KB.h names, which the arms bear out: 3 is OK beside
+// Cancel, 5 a centred OK and 6 a centred Cancel, both run under WaitHandler
+// (ExitNormalDialog answers 5 with OK). 8 and 9 have no arm and keep ordinal
+// placeholders.
 enum EMBType {
     NORMAL_DIALOG_DEFAULT = 1,
     NORMAL_DIALOG_YESNO = 2,
-    NORMAL_DIALOG_ORDINAL_3 = 3,
+    NORMAL_DIALOG_OK_CANCEL = 3,
     NORMAL_DIALOG_POPUP = 4,
-    NORMAL_DIALOG_ORDINAL_5 = 5,
-    NORMAL_DIALOG_ORDINAL_6 = 6,
+    NORMAL_DIALOG_WAIT_OK = 5,
+    NORMAL_DIALOG_WAIT_CANCEL = 6,
     NORMAL_DIALOG_CHOOSE = 7,
     NORMAL_DIALOG_ORDINAL_8 = 8,
     NORMAL_DIALOG_ORDINAL_9 = 9,
