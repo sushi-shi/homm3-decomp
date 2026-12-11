@@ -1568,22 +1568,18 @@ int type_river_map::getTerrain(const TTilePoint& point)
     return m_map->getMapItem(point.x(), point.y())->getLandType();
 }
 
+// SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through writeValue and
+// keeps one local, the flag byte.
 VA(0x00532890, 0x104)
 MAC_ADDRESS(0x22f434, 0x1d4)
 void TRmgMapItem::write(TAbstractFile* outfile)
 {
-    char land = m_tile.m_landType;
-    outfile->write(&land, sizeof(land));
-    char value = m_tile.m_terrainFrame;
-    outfile->write(&value, sizeof(value));
-    value = m_tile.m_riverType;
-    outfile->write(&value, sizeof(value));
-    value = m_tile.m_riverFrame;
-    outfile->write(&value, sizeof(value));
-    value = m_tile.m_roadType;
-    outfile->write(&value, sizeof(value));
-    value = m_tileData.m_roadFrame;
-    outfile->write(&value, sizeof(value));
+    writeValue<char>(outfile, m_tile.m_landType);
+    writeValue<char>(outfile, m_tile.m_terrainFrame);
+    writeValue<char>(outfile, m_tile.m_riverType);
+    writeValue<char>(outfile, m_tile.m_riverFrame);
+    writeValue<char>(outfile, m_tile.m_roadType);
+    writeValue<char>(outfile, m_tileData.m_roadFrame);
     char flags = 0;
     if (m_tileData.m_terrainFlipX) flags |= RMG_TILE_TERRAIN_FLIP_X;
     if (m_tileData.m_terrainFlipY) flags |= RMG_TILE_TERRAIN_FLIP_Y;
@@ -1592,8 +1588,7 @@ void TRmgMapItem::write(TAbstractFile* outfile)
     if (m_tileData.m_roadFlipX) flags |= RMG_TILE_ROAD_FLIP_X;
     if (m_tileData.m_roadFlipY) flags |= RMG_TILE_ROAD_FLIP_Y;
     if (m_tileData.m_coastal) flags |= RMG_TILE_COASTAL;
-    value = flags;
-    outfile->write(&value, sizeof(value));
+    writeValue<char>(outfile, flags);
 }
 
 VA_COMPGEN(0x005329A0, 0x32, IMPLICIT_DTOR, TRmgTemplateZone)
@@ -2017,15 +2012,15 @@ type_town::type_town(TRmgObjectPropertiesRef* properties, int player,
     m_objectId = objectId;
 }
 
+// SoD 3.1 /Od 0x5fa860 writes the object id and the SoD byte through the
+// scalar writers; its only locals are the two zero-filled arrays.
 VA(0x005332F0, 0x16A)
 MAC_ADDRESS(0x2307d8, 0x20c)
 void type_town::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        int value = m_objectId;
-        outfile->write(&value, sizeof(value));
-    }
+    if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
+        writeValue<int>(outfile, m_objectId);
     writeValue<char>(outfile, m_player);
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, 0);
@@ -2038,10 +2033,8 @@ void type_town::write(TAbstractFile* outfile, int version)
         outfile->write(spells, sizeof(spells));
     outfile->write(spells, sizeof(spells));
     writeValue<int>(outfile, 0);
-    if (version >= RMG_MAP_SHADOW_OF_DEATH) {
-        char value = -1;
-        outfile->write(&value, sizeof(value));
-    }
+    if (version >= RMG_MAP_SHADOW_OF_DEATH)
+        writeValue<char>(outfile, -1);
     char reserved[3];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
