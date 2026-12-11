@@ -2995,7 +2995,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
         akArtifactTraits[equipped[slot].type].m_comboType;
 
     if (comboType != -1) {
-        player.m_assembledCombinations[comboType] = true;
+        player.m_offeredCombinations[comboType] = true;
         return;
     }
 
@@ -3003,13 +3003,13 @@ void hero::offerCombinationArtifactAssembly(long slot)
         akArtifactTraits[equipped[slot].type].m_targetCombo;
     if (targetCombo == -1)
         return;
-    if (player.m_assembledCombinations[targetCombo])
+    if (player.m_offeredCombinations[targetCombo])
         return;
 
     if (!hasCombinationArtifactComponents(targetCombo))
         return;
 
-    player.m_assembledCombinations[targetCombo] = true;
+    player.m_offeredCombinations[targetCombo] = true;
 
     int assembled = g_combinationArtifacts[targetCombo].m_artifactId;
     std::string prompt = format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
@@ -5340,7 +5340,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
                 playerData& player = gpGame->player[playerOwner];
                 if (announce) {
                     if (playerOwner == gpGame->GetLocalPlayerGamePos() &&
-                        !player.m_assembledCombinations[targetCombo]) {
+                        !player.m_offeredCombinations[targetCombo]) {
                         int assembled =
                             g_combinationArtifacts[targetCombo].m_artifactId;
                         std::string prompt = format_string(
@@ -5355,7 +5355,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
                         assembleCombinationArtifact(targetCombo, -1);
                     }
                 }
-                player.m_assembledCombinations[targetCombo] = true;
+                player.m_offeredCombinations[targetCombo] = true;
             }
         }
     } else {
@@ -5366,7 +5366,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
 
     if (akArtifactTraits[artifact.type].m_comboType != -1
         && playerOwner >= 0 && playerOwner < kNumPlayers)
-        gpGame->player[playerOwner].m_assembledCombinations[
+        gpGame->player[playerOwner].m_offeredCombinations[
             akArtifactTraits[artifact.type].m_comboType] = true;
 
     if (bCheckEnd

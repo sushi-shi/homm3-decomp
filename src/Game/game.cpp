@@ -1051,7 +1051,7 @@ void playerData::Init()
     isHuman = false;
     quickCombat = 0;
     placement_help_enabled = 1;
-    m_assembledCombinations.reset();
+    m_offeredCombinations.reset();
     ClearNetInfo();
 }
 
@@ -1289,7 +1289,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
     placement_help_enabled = uchar_buffer != 0;
 
     if (saveVersion >= 37) {
-        m_assembledCombinations = readPackedBits<12>(infile);
+        m_offeredCombinations = readPackedBits<12>(infile);
     }
     return 0;
 }
@@ -1420,7 +1420,7 @@ int playerData::save(TAbstractFile* outfile)
         return -1;
 
     // Mac passes the bitset and index directly to test; no mutable proxy.
-    writePackedBits(outfile, m_assembledCombinations);
+    writePackedBits(outfile, m_offeredCombinations);
     return 0;
 }
 

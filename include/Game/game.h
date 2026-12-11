@@ -906,7 +906,10 @@ public:
     // hero::offerCombinationArtifactAssembly uses its Dinkumware bounds check and word index.
     // +0xec..+0xef is implicit alignment padding: retail assignment skips
     // it, then copies the complete AI member, including its internal pad.
-    std::bitset<12> m_assembledCombinations;  // +0xe8
+    // One bit per combination: its assembly was offered (or done) once,
+    // so it is not offered again. offerCombinationArtifactAssembly sets it
+    // before the yes/no prompt and GiveArtifact whatever the answer.
+    std::bitset<12> m_offeredCombinations;  // +0xe8
 
     playerData();
     // AI's production row lands at +0x108, resource values at +0x128,
