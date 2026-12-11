@@ -602,11 +602,11 @@ void TRmgTerrainPainter::initializePackedCell(
 {
     TRmgTerrainTile tile = m_adapter->getTile(point);
     TRmgPackedTerrainCell& packed = m_packedCells[index];
-    packed.setInitialized();
-    packed.setTerrain(tile.m_terrain);
-    packed.setFrame(tile.m_frame);
-    packed.setFlipX(tile.m_flipX);
-    packed.setFlipY(tile.m_flipY);
+    packed.m_initialized = 1;
+    packed.m_terrain = tile.m_terrain;
+    packed.m_frame = tile.m_frame;
+    packed.m_flipX = tile.m_flipX;
+    packed.m_flipY = tile.m_flipY;
 }
 
 // The map editor's repaint: every full tile of a terrain with special
@@ -959,21 +959,19 @@ u32 TRmgTerrainPainter::getHeight() const
 // Mac 0x2550f0 and initializePackedCell both write validity before the four
 // values, including the terrain and frame slices.
 // This ordinary helper is inferred from retail expansions, with no DC name.
-// Residual (editor): the terrain and frame slices are inserted from dword
-// rather than byte reads of the tile fields. Const-reference setter inputs
-// reproduce those reads but have no native support (Loki's TCellInfo and
-// Mac 0x2550f0 read full words), so the value setters stay.
+// The cell's fields are assigned directly, as the /Od SoD 3.1 game's
+// initializePackedCell does (0x6bb7c0): it has no packed-cell setters.
 MAC_ADDRESS(0x2550f0, 0xc4)
 void TRmgTerrainPainter::setTile(
     const TTilePoint& point, const TRmgTerrainTile& tile)
 {
     m_adapter->setTile(point, tile);
     TRmgPackedTerrainCell& packed = m_packedCells[point.m_y * m_size.m_x + point.m_x];
-    packed.setInitialized();
-    packed.setTerrain(tile.m_terrain);
-    packed.setFrame(tile.m_frame);
-    packed.setFlipX(tile.m_flipX);
-    packed.setFlipY(tile.m_flipY);
+    packed.m_initialized = 1;
+    packed.m_terrain = tile.m_terrain;
+    packed.m_frame = tile.m_frame;
+    packed.m_flipX = tile.m_flipX;
+    packed.m_flipY = tile.m_flipY;
 }
 
 // The configured paint terrain by reference; _validateTile reads it

@@ -118,11 +118,6 @@ struct TRmgPackedTerrainCell {
 
     TRmgPackedTerrainCell() : m_initialized(0) {}
 
-    inline void setInitialized() { m_initialized = 1; }
-    inline void setTerrain(s32 value) { m_terrain = value; }
-    inline void setFrame(s32 value) { m_frame = value; }
-    inline void setFlipX(b8 value) { m_flipX = value; }
-    inline void setFlipY(b8 value) { m_flipY = value; }
 };
 
 // RepairTerrainPoint ranks up to four disjoint runs in an eight-cell ring.
