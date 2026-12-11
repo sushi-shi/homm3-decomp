@@ -4892,25 +4892,36 @@ void type_random_map_generator::getInitialZoneBounds(int& minimumY, int& minimum
 // level-block while counters commute the first. Exact; an unsigned helper
 // index, swapped result/slot births and a named second-pass count were flat
 // before the shared index.
-// Map editor (/O1) residue 98.74: the first two candidate passes form
-// `offset + begin` where retail forms `begin + offset` (+0x10a and two in the
-// second pass). Measured 2026-12-04 over the four index choices (level-block
-// zone loop, level-block while counters, candidate passes, zone-bounds pass;
-// shared function-scope index or own declaration): only the fully shared
-// index is exact in the game, and only own indices for the passes and the
-// bounds pass (with a separate level-block zone index) are exact in the
-// editor (that form: game 99.71). Declaring the shared index ahead of
-// bestConnections is flat in both; declaring bestConnections after the level
-// block lowers both. No single form serves both images yet.
+// Written as the /Od SoD 3.1 game has it (0x60a020, byte-equal at /Od):
+// the locals up front in that frame order but the bounds-pass position,
+// declared after the best size is reset, the second connection pass
+// storing its count, the bounds pass skipping the zone with a continue and
+// both sizes read through getTemplateZone(). Map editor 98.74 -> 100 (the
+// `begin + offset` residue is gone); the game stays exact.
 VA(0x0053B2F0, 0x678)
 MAC_ADDRESS(0x23c454, 0x62c) // anchor-callee 0x53bb38; thiscall, ret 0xc
 void type_random_map_generator::filterZonePositions(
     TRmgZone* zone, std::vector<TRmgMapPosition>& candidates, int mapSize)
 {
-    int bestConnections = 0;
     int i;
-    if (m_map.m_numberLevels > 1) {
-        unsigned char occupiedLevels[2] = {0, 0};
+    int bestConnections = 0;
+    int connections;
+    unsigned char occupiedLevels[2];
+    int size;
+    int minimumY;
+    int maximumY;
+    int minimumX;
+    int maximumX;
+    int candidateMinimumY;
+    int candidateMaximumY;
+    int candidateMinimumX;
+    int candidateMaximumX;
+    int candidateSize;
+    int bestSize;
+
+    if (m_map.getNumberLevels() > 1) {
+        occupiedLevels[0] = 0;
+        occupiedLevels[1] = 0;
         for (i = 0; i < m_zones.size(); ++i) {
             if (m_zones[i] != zone)
                 occupiedLevels[m_zones[i]->getLevelPosition().m_z] = 1;
@@ -4935,48 +4946,49 @@ void type_random_map_generator::filterZonePositions(
 
     for (i = 0; i < candidates.size(); ++i) {
         zone->setLevelPosition(candidates[i]);
-        int connections = countPlacedZoneConnections(zone);
+        connections = countPlacedZoneConnections(zone);
         if (connections > bestConnections)
             bestConnections = connections;
     }
     for (i = candidates.size() - 1; i >= 0; --i) {
         zone->setLevelPosition(candidates[i]);
-        if (countPlacedZoneConnections(zone) < bestConnections)
+        connections = countPlacedZoneConnections(zone);
+        if (connections < bestConnections)
             candidates.erase(candidates.begin() + i);
     }
 
-    int bestSize = 32000;
-    int minimumY = 0;
-    int minimumX = 0;
-    int maximumY = 0;
-    int maximumX = 0;
+    bestSize = 32000;
+    TRmgMapPosition position;
+    minimumY = 0;
+    minimumX = 0;
+    maximumY = 0;
+    maximumX = 0;
     for (i = 0; i < m_zones.size(); ++i) {
-        if (m_zones[i] != zone) {
-            TRmgMapPosition position;
-            position = m_zones[i]->getLevelPosition();
-            int size = m_zones[i]->getSize();
-            minimumY = min(minimumY, position.m_y - size);
-            minimumX = min(minimumX, position.m_x - size);
-            maximumY = max(maximumY, position.m_y + size + 1);
-            maximumX = max(maximumX, position.m_x + size + 1);
-        }
+        if (m_zones[i] == zone)
+            continue;
+        position = m_zones[i]->getLevelPosition();
+        size = m_zones[i]->getTemplateZone()->m_size;
+        minimumY = min(minimumY, position.m_y - size);
+        minimumX = min(minimumX, position.m_x - size);
+        maximumY = max(maximumY, position.m_y + size + 1);
+        maximumX = max(maximumX, position.m_x + size + 1);
     }
-    int size = zone->getSize();
+    size = zone->getTemplateZone()->m_size;
     for (i = 0; i < candidates.size(); ++i) {
-        int candidateMinimumY = min(minimumY, candidates[i].m_y - size);
-        int candidateMinimumX = min(minimumX, candidates[i].m_x - size);
-        int candidateMaximumY = max(maximumY, candidates[i].m_y + size + 1);
-        int candidateMaximumX = max(maximumX, candidates[i].m_x + size + 1);
-        int candidateSize = max(mapSize, candidateMaximumY - candidateMinimumY);
+        candidateMinimumY = min(minimumY, candidates[i].m_y - size);
+        candidateMinimumX = min(minimumX, candidates[i].m_x - size);
+        candidateMaximumY = max(maximumY, candidates[i].m_y + size + 1);
+        candidateMaximumX = max(maximumX, candidates[i].m_x + size + 1);
+        candidateSize = max(mapSize, candidateMaximumY - candidateMinimumY);
         candidateSize = max(candidateSize, candidateMaximumX - candidateMinimumX);
         bestSize = min(bestSize, candidateSize);
     }
     for (i = candidates.size() - 1; i >= 0; --i) {
-        int candidateMinimumY = min(minimumY, candidates[i].m_y - size);
-        int candidateMinimumX = min(minimumX, candidates[i].m_x - size);
-        int candidateMaximumY = max(maximumY, candidates[i].m_y + size + 1);
-        int candidateMaximumX = max(maximumX, candidates[i].m_x + size + 1);
-        int candidateSize = max(mapSize, candidateMaximumY - candidateMinimumY);
+        candidateMinimumY = min(minimumY, candidates[i].m_y - size);
+        candidateMinimumX = min(minimumX, candidates[i].m_x - size);
+        candidateMaximumY = max(maximumY, candidates[i].m_y + size + 1);
+        candidateMaximumX = max(maximumX, candidates[i].m_x + size + 1);
+        candidateSize = max(mapSize, candidateMaximumY - candidateMinimumY);
         candidateSize = max(candidateSize, candidateMaximumX - candidateMinimumX);
         if (bestSize < candidateSize)
             candidates.erase(candidates.begin() + i);
