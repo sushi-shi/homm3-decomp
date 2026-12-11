@@ -4,6 +4,9 @@
 #include "platform.h"
 #include <ddraw.h>
 #include <string.h>
+#ifdef _DEBUG
+#include <stdio.h>
+#endif
 
 #include "wingraph.h"
 
@@ -1336,6 +1339,9 @@ void DDInitGraphics()
     DDCreateMouseSurfaces();
 }
 
+// Dead in retail (SoD 3.1 /Od 0x72ecf0, unconfirmed in Complete): BeginPaint's
+// device context kept in the unused hdc parameter, and the debug build's
+// trace of the paint rectangle.
 VA(0x00601820, 0x70)
 DC_ADDRESS(0x19a440, 0x4)
 DC_LOC(1882, 30)  // DC stub
@@ -1343,17 +1349,25 @@ int AppPaint(void* hwnd, void* hdc)
 {
     PAINTSTRUCT ps;
     RECT clientRect;
-    HWND window = static_cast<HWND>(hwnd);
 
-    BeginPaint(window, &ps);
+    hdc = BeginPaint(static_cast<HWND>(hwnd), &ps);
     if (!ps.rcPaint.right || !ps.rcPaint.bottom) {
-        GetClientRect(window, &clientRect);
+        GetClientRect(static_cast<HWND>(hwnd), &clientRect);
         ps.rcPaint = clientRect;
     }
     if (ps.rcPaint.right - ps.rcPaint.left > 0
-        && ps.rcPaint.bottom - ps.rcPaint.top > 0)
+        && ps.rcPaint.bottom - ps.rcPaint.top > 0) {
+#ifdef _DEBUG
+        char cTemp[200];
+        sprintf(cTemp,
+                "AppPaint: ps.rcPaint - left = %d, top = %d, right = %d, bottom = %d.\n",
+                ps.rcPaint.left, ps.rcPaint.top, ps.rcPaint.right,
+                ps.rcPaint.bottom);
+        OutputDebugString(cTemp);
+#endif
         RobAppBlit(&ps.rcPaint);
-    EndPaint(window, &ps);
+    }
+    EndPaint(static_cast<HWND>(hwnd), &ps);
     return 1;
 }
 
