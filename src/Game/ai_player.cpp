@@ -3370,8 +3370,8 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 // Builds the candidate-destination list: every visited search cell that is
 // a trigger (or an unexplored tile while the player still has towns) inside
 // the patrol radius becomes a HeroDestination - valued 100/100000 for
-// exploration or by AI_value_of_event, cost-adjusted, with the escort
-// classes gated on the friendly-distance map. Inside a town only enemy
+// exploration or by AI_value_of_event, cost-adjusted, with one-use objects
+// left to a friendly hero who reaches them more cheaply. Inside a town only enemy
 // heroes within this turn's movement qualify (is_critical). The tail adds
 // the player's puzzle-guess grail spot, valued 5000000 under the build-grail
 // victory or as the Holy Grail artifact otherwise. Returns the danger under
@@ -3616,8 +3616,8 @@ static long mark_destinations(hero* current_hero, long max_distance,
 // scope; currentPathCell is reused after the refund. DC3510 groups the three
 // refund guards; its monster local is declared at 3531, after danger
 // accumulation.
-// Prices one candidate destination: a pickupable trigger already visited by
-// this player refunds the final step (move_cost re-based to last_point's
+// Prices one candidate destination: a stop-on-trigger cell already revealed
+// to this player (its shroud bit) refunds the final step (move_cost re-based to last_point's
 // cost), the strategic map plus the path's barrier/danger fields give the
 // base value, an adjacent monster other than the path's own adds its event
 // value, and the hero's current path target scales the result by 1.5 (+20)

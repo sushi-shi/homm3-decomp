@@ -265,11 +265,12 @@ int AI_choose_destination(hero* current_hero, long max_distance,
                           bool allow_spells,
                           bool explore_mode);
 
-// Retail .bss 0x693718, one byte per TAdventureObjectType.
+// Retail .bss 0x693718, one byte per TAdventureObjectType, filled by
+// type_AI_initializer from the native const_one_use_events table (a
+// retail bug there flags indices 0..36 rather than the listed types).
 // find_all_destinations tests it for each trigger destination and, when
-// set, requires the friendly-distance map to cover the cell at least as
-// cheaply - a "wait for backup" class of objects. No DC symbol reaches
-// it; the name is role-derived.
+// set, skips the cell if another friendly hero reaches it more cheaply:
+// a one-use object is left to the nearer hero.
 DATA(0x00693718)
 extern unsigned char g_oneUseFlags[];
 
