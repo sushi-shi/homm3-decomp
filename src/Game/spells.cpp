@@ -709,26 +709,38 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 // declared once and reused, which also puts them in retail's parameter
 // slots.
 // Death Ripple and Destroy Undead: DC CodeView names their counters
-// iGroup/iIndex and flags bAnyEffects/multiple_victims, and lists two
-// `const int damage` locals besides the two arm-level `int damage`: each
-// arm's fallback message declares its own const damage (99.98 -> 99.99%).
+// iGroup/iIndex and flags bAnyEffects/multiple_victims. The fallback
+// message tests `multiple_victims || !bAnyEffects` first (DC 1166..1173,
+// SoD 3.1 /Od). DC and the /Od build pass ComputeSpellDamage straight to
+// sprintf; Complete computes it before the GameText lookup, which a named
+// `const int damage` gives (inline, VC6 loads GameText first: 98.48%).
+// DC's two listed `const int damage` locals are Land Mine's and Fire
+// Wall's, not these.
 // SoD 3.1 /Od 0x69bcb0 forms (2026-12-11, lane OG2): power declared ahead
 // of castX/castY and castX's `GetWidth() + 693 - castX` order; one
 // function-scope damage for the Magic Arrow, Ice Bolt, Lightning Bolt and
 // Implosion arms; each obstacle arm holds its TObstacleInfo row in a local
-// (Force Field's through `mastery < eMasteryAdvanced ? [0] : [1]`, which
-// is also retail's order) and Force Field and Fire Wall name the duration
-// (`const int duration = 2;`, the /Od build's dead stores); Sacrifice
-// leaves early on an invalid hex, sums power + bonus + hit points, multiplies
-// numTroops * hitPoints and sets the sacrificed flag before the pow effect.
-// Together 99.9966 -> 99.9972; the Destroy Undead row/index order residue
-// is gone. Residual: one inlined basic_string erase in the message tail
-// forms `[ecx + esi]` where we form `[esi + ecx]` (an operand-rank state;
-// `vc6 states --knob inline`: every inline decision already retail's).
-// Still not taken from /Od: it reads the Eagle Eye skill, spell times and
-// the obstacle directly where this body calls accessors, and tests and
-// disposes a CSprite where this body disposes a sample; which of those are
-// Complete's own changes is not established.
+// and Force Field and Fire Wall name the duration (`const int duration =
+// 2;`, the /Od build's dead stores); Sacrifice leaves early on an invalid
+// hex, sums power + bonus + hit points, multiplies numTroops * hitPoints
+// and sets the sacrificed flag before the pow effect. 99.9966 -> 99.9972.
+// The rest of the /Od body (2026-12-11, lane OT) makes it exact: Force
+// Field takes the address of the ternary row (`&(c ? row0 : row1)`, the
+// /Od temporary copy), Bloodlust's mass arm shares one side and one index
+// for its four loops and passes `target` to its message, Dispel walks the
+// obstacles with an iterator and a separate obstacle reference, Teleport
+// keeps a dead copy of the target hex, Remove Obstacle passes -1, Quicksand
+// and Land Mine test the sample before disposing it, the Eagle Eye skill,
+// the spell times and the obstacle row are read directly, and
+// ComputeSpellDamage (expanded in every damage arm) is the /Od
+// `power_factor * power + bonus` with its result assigned back. With
+// everything else /Od-equal, the expanded ComputeSpellDamage alone, the
+// Force Field address, the Bloodlust index, the Dispel iterator, the
+// Teleport copy or the direct spell-time reads each still move one
+// `[base + index]` operand order (the erase in the message tail or the
+// Berserk ArmyEffected store); the other forms are byte-flat. The base and
+// index order is the operand-rank sort over C2's symbol keys, so every
+// local and expanded temporary before the site counts (regalloc.md 6n).
 VA(0x0059fe30, 0x2A4F)
 DC_ADDRESS(0x14f7dc, 0x2366)
 MAC_ADDRESS(0x190540, 0x29f4)  // retail largest-unadmitted row
@@ -763,9 +775,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
 
         if (other_hero
-            && other_hero->get_secondary_skill(eSecSkillEagleEye) > eMasteryNone
+            && other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone
             && !other_hero->is_in_spellbook(spellId)
-            && other_hero->get_secondary_skill(eSecSkillEagleEye) + 1
+            && other_hero->SSLevel[eSecSkillEagleEye] + 1
                 >= traits->m_level) {
             if (SRandom(1, 100)
                 <= static_cast<int>(other_hero->GetEagleEyeChance()
@@ -932,9 +944,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 gpSoundManager->WaitSample(place_sample, -1);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
-        // DC 860/936 names ResourceManager::Dispose. Complete Mac
-        // 0x190d64/0x190ff8 expands its null-guarded virtual disposal.
-        if (!IsQuickCombat())
+        // DC 859/860 and SoD 3.1 /Od test the sample before
+        // ResourceManager::Dispose; Complete Mac 0x190d64/0x190ff8 expands
+        // the virtual disposal.
+        if (!IsQuickCombat() && sample2b)
             ResourceManager::Dispose(sample2b);
         break;
     }
@@ -988,9 +1001,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 gpSoundManager->WaitSample(place_sample, -1);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
-        // DC 860/936 names ResourceManager::Dispose. Complete Mac
-        // 0x190d64/0x190ff8 expands its null-guarded virtual disposal.
-        if (!IsQuickCombat())
+        // DC 859/860 and SoD 3.1 /Od test the sample before
+        // ResourceManager::Dispose; Complete Mac 0x190d64/0x190ff8 expands
+        // the virtual disposal.
+        if (!IsQuickCombat() && sample2b)
             ResourceManager::Dispose(sample2b);
         break;
     }
@@ -1000,8 +1014,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         SpellEffect(mastery >= eMasteryAdvanced ? eSpellEffectForcefield_3
                                                : eSpellEffectForcefield_2,
                     targetIndex, 100, true);
-        const TObstacleInfo* shape = mastery < eMasteryAdvanced
-            ? &WallObstacleInfo[0] : &WallObstacleInfo[1];
+        const TObstacleInfo* shape = &(mastery < eMasteryAdvanced
+            ? WallObstacleInfo[0] : WallObstacleInfo[1]);
 
         TObstacle new_wall = {
             ResourceManager::GetSprite(shape->FileName),
@@ -1180,12 +1194,12 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             }
         }
         if (!IsQuickCombat()) {
-            if (!multiple_victims && bAnyEffects) {
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT], damage);
-            } else {
+            if (multiple_victims || !bAnyEffects) {
                 const int damage = ComputeSpellDamage(
                     eSpellDeathRipple, power, mastery,
                     castingHero, NULL, NULL, false);
+                sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT], damage);
+            } else {
                 sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT], damage);
             }
             mainWindow->combat_message(gText, true, false);
@@ -1223,15 +1237,13 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         if (bAnyEffects)
             ShowMassSpell(ArmyEffected, traits->m_effect, true);
         if (!IsQuickCombat()) {
-            if (!multiple_victims && bAnyEffects) {
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name,
-                        damage);
-            } else {
+            if (multiple_victims || !bAnyEffects) {
                 const int damage = ComputeSpellDamage(
                     eSpellDestroyUndead, power, mastery,
                     castingHero, NULL, NULL, false);
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name,
-                        damage);
+                sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name, damage);
+            } else {
+                sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name, damage);
             }
             mainWindow->combat_message(gText, true, false);
             DrawFrame(true, false, false, 0, true, false);
@@ -1334,13 +1346,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             SetMassSpellInfluence(castingHero, spellId, mastery,
                                   power, currControl,
                                   bIsMonsterSpell);
-            ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
+            ShowSpellMessage(bIsMonsterSpell, spellId, target);
             if (IsQuickCombat())
                 break;
             ResetLimitCreature();
             int side;
+            int index;
             for (side = 0; side < NUM_SIDES; ++side) {
-                for (int index = 0; index < numArmies[side]; ++index) {
+                for (index = 0; index < numArmies[side]; ++index) {
                     if (ArmyEffected[side][index]) {
                         Armies[side][index].sMonInfo.attributes |= creatureRedColoring;
                         MarkCreatureEffect(side, index);
@@ -1352,7 +1365,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             int frame;
             for (frame = 0; frame < 10; ++frame) {
                 for (side = 0; side < NUM_SIDES; ++side) {
-                    for (int index = 0; index < numArmies[side]; ++index) {
+                    for (index = 0; index < numArmies[side]; ++index) {
                         if (ArmyEffected[side][index])
                             Armies[side][index].PaletteEffect = frame * 0.1;
                     }
@@ -1361,7 +1374,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             }
             for (frame = 10; frame > 0; --frame) {
                 for (side = 0; side < NUM_SIDES; ++side) {
-                    for (int index = 0; index < numArmies[side]; ++index) {
+                    for (index = 0; index < numArmies[side]; ++index) {
                         if (ArmyEffected[side][index])
                             Armies[side][index].PaletteEffect = frame * 0.1;
                     }
@@ -1369,7 +1382,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 DrawFrame(true, true, false, 100, true, true);
             }
             for (side = 0; side < NUM_SIDES; ++side) {
-                for (int index = 0; index < numArmies[side]; ++index) {
+                for (index = 0; index < numArmies[side]; ++index) {
                     if (ArmyEffected[side][index])
                         Armies[side][index].sMonInfo.attributes &= ~creatureRedColoring;
                 }
@@ -1428,13 +1441,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
             ShowMassSpell(ArmyEffected, traits->m_effect, false);
 
-            for (TObstacle* obstacle = Obstacles.begin();
-                 obstacle != Obstacles.end(); ++obstacle) {
-                if (obstacle->sprite
-                    && (cell[obstacle->grid_index].attributes & hexcell::IS_MAGIC_OBSTACLE)) {
-                    RemoveObstacle(obstacle - Obstacles.begin());
-                    if (obstacle->dispel_effect != eSpellEffectNone)
-                        SpellEffect(obstacle->dispel_effect, obstacle->grid_index,
+            for (TObstacle* it = Obstacles.begin();
+                 it != Obstacles.end(); ++it) {
+                TObstacle& obstacle = *it;
+                if (obstacle.sprite
+                    && (cell[obstacle.grid_index].attributes & hexcell::IS_MAGIC_OBSTACLE)) {
+                    RemoveObstacle(it - Obstacles.begin());
+                    if (obstacle.dispel_effect != eSpellEffectNone)
+                        SpellEffect(obstacle.dispel_effect, obstacle.grid_index,
                                     100, false);
                 }
             }
@@ -1448,7 +1462,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellDispelHelpful: {
         for (int dispelledSpell = 10; dispelledSpell < kNumSpells;
              ++dispelledSpell) {
-            if (target->get_spell_time(SpellID(dispelledSpell))
+            if (target->spellInfluence[dispelledSpell]
                 && akSpellTraits[dispelledSpell].m_karma > 0) {
                 target->CancelIndividualSpell(dispelledSpell);
             }
@@ -1473,7 +1487,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 // DC this_army is army& in the lexical scope at
                 // 0x15126e..0x1512da, spells.cpp:1517.
                 army& this_army = Armies[currControl][index];
-                if (!this_army.get_spell_time(eSpellHypnotize)
+                if (!this_army.spellInfluence[eSpellHypnotize]
                     && ValidSpellTargetArmy(eSpellCure, currControl,
                                              &this_army, true,
                                              bIsMonsterSpell)) {
@@ -1564,8 +1578,16 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         target->remove_binding();
         target->CancelIndividualSpell(eSpellBind);
         RemoveArmyFromGrid(*target);
-        if (target->Is(creatureDoubleWide))
+        if (target->Is(creatureDoubleWide)) {
+            // Dead in retail (never read; SoD 3.1 /Od 0x69bcb0, confirmed
+            // in Complete): the hex before CanFit moves a wide stack.
+            //
+            // Evidence: /Od stores it at [ebp-0x1c4]; without it two
+            // ArmyEffected stores in CastSpell take the other operand
+            // order. Name not recorded.
+            int previous_hex = targetIndex;
             target->CanFit(targetIndex, 1, &targetIndex);
+        }
         PlaceArmyInGrid(*target, targetIndex);
         target->gridIndex = targetIndex;
         target->add_aura();
@@ -1581,7 +1603,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // obstacle's optional replacement effect (dispel_effect).
     case eSpellRemoveObstacle: {
         int obstacleIndex = cell[targetIndex].obstacleIndex;
-        int replacementEffect = GetObstacle(obstacleIndex).dispel_effect;
+        int replacementEffect = Obstacles[obstacleIndex].dispel_effect;
         SpellEffect(traits->m_effect, targetIndex, 100, false);
         if (replacementEffect == -1) {
             SaveBiggestExtent = true;
@@ -1592,7 +1614,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             gpWindowManager->SaveFizzleSourceX(Extent);
             RemoveObstacle(obstacleIndex);
             DrawFrame(false, false, false, 0, true, false);
-            gpWindowManager->FizzleForwardX(Extent, replacementEffect);
+            gpWindowManager->FizzleForwardX(Extent, -1);
         } else {
             RemoveObstacle(obstacleIndex);
             SpellEffect(replacementEffect, targetIndex, 100, false);
@@ -4330,6 +4352,9 @@ inline void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
     }
 }
 
+// SoD 3.1 /Od 0x6a6b00: the power product before the mastery bonus, and
+// the modified damage assigned back before it is returned. Byte-flat here;
+// CastSpell's expanded copies need it (see the note there).
 VA(0x005a7890, 0x4D)
 DC_ADDRESS(0x156b94, 0x9c)
 MAC_ADDRESS(0x198cbc, 0x5c)
@@ -4338,10 +4363,11 @@ int combatManager::ComputeSpellDamage(SpellID spell, int spellPower, int mastery
                                       const hero* casting_hero, const hero* targetHero,
                                       const army* target, bool print_result) const
 {
-    long damage = akSpellTraits[spell].m_mastery_bonus[mastery]
-        + akSpellTraits[spell].m_power_factor * spellPower;
-    return ModifySpellDamage(damage, spell, casting_hero, targetHero, target,
-                             print_result);
+    long damage = akSpellTraits[spell].m_power_factor * spellPower
+        + akSpellTraits[spell].m_mastery_bonus[mastery];
+    damage = ModifySpellDamage(damage, spell, casting_hero, targetHero, target,
+                               print_result);
+    return damage;
 }
 
 // THE THREE MODIFIER STAGES, in the order the pushes fix them: the
