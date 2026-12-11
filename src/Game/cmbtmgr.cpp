@@ -3562,6 +3562,9 @@ void combatManager::UpdateArmyLuckAndMorale()
 }
 
 // DC cmbtmgr.cpp:4584 names const SMonFrameInfo& sMonFrameInfo.
+// SoD 3.1 /Od 0x4bc490 form: the degrees factor in a double local (retail
+// folds it back to the .rdata constant) and the frame search as a for loop
+// with a break, its two angles summed in SoD's order.
 VA(0x00469880, 0x190)
 DC_ADDRESS(0x062fe4, 0x282)
 MAC_ADDRESS(0x075f18, 0x214)
@@ -3582,22 +3585,24 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
     int deltaX = dest_x - *start_x;
     int deltaY = dest_y - *start_y;
     float angle;
+    // Retail's double is 180/3.1415926535, not 180/PI.
+    double radiansToDegrees =
+        DATA_COMPGEN(0x0063d408, radiansToDegrees, 57.29577951471995);
     if (!deltaX) {
         angle = deltaY > 0 ? 90.0 : -90.0;
     } else {
         angle = atan(-static_cast<double>(deltaY) / fabs(deltaX))
-                // Retail's double is 180/3.1415926535, not 180/PI.
-                * DATA_COMPGEN(0x0063d408, radiansToDegrees,
-                               57.29577951471995);
+                * radiansToDegrees;
     }
 
     if (missile) {
         int frames = missile->GetNumFrames(0);
-        int frame = 1;
-        while (frame < frames
-                && (sMonFrameInfo.fArrowAngle[frame - 1] + sMonFrameInfo.fArrowAngle[frame]) / 2.0f
-                   >= angle)
-            ++frame;
+        int frame;
+        for (frame = 1; frame < frames; frame++) {
+            if ((sMonFrameInfo.fArrowAngle[frame] + sMonFrameInfo.fArrowAngle[frame - 1]) / 2.0f
+                    < angle)
+                break;
+        }
         *missile_frame = frame - 1;
     } else {
         *missile_frame = 0;
