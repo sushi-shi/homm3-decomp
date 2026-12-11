@@ -1428,12 +1428,12 @@ DC_ADDRESS(0x0bc95c, 0x16)
 DC_LOC(969, 3)
 inline void ExtraInfoUnion::clear_visited_bits() { item_id.visited_bits = 0; }
 
-// Complete narrows MonsterInfo::index from DC's 12 bits to eight; retail
-// MonstersGiveReward (0x4a6b30) and DoWanderingMonsterResult (0x4a7740)
-// both extract that eight-bit field before indexing the custom list.
+// The twelve-bit custom record index (bits 19..30): DC 0x9c7c8 shifts it
+// out, and SoD 3.1 /Od 0x5175c0 masks it with 0xfff for get_treasure_data.
+// The monster arm's eight-bit index is read directly, not through here.
 DC_ADDRESS(0x09c7c8, 0xc)
 DC_LOC(974, 2)
-inline short ExtraInfoUnion::get_custom_index() const { return monster_info.index; }
+inline short ExtraInfoUnion::get_custom_index() const { return custom_resource_info.index; }
 
 // The short result is what narrows retail's id loads to a byte in
 // DoEventSkeleton (0x4a55e1), AI_value_of_event (0x528723) and QuickInfo's garden; an int

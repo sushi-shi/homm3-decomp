@@ -1580,12 +1580,12 @@ public:
     DC_LOC(917, 12)
     void SetInfoFlag(const enum GlobalInfoFlags flag, const int playerNum)
     {
-        if (playerNum < 0 || playerNum >= kNumPlayers)
-            return;
-        int team = GetTeam(playerNum);
-        for (int i = 0; i < kNumPlayers; i++) {
-            if (sMapHeader.teamInfo[i] == team)
-                InfoFlags[flag] |= 1 << i;
+        if (playerNum >= 0 && playerNum < kNumPlayers) {
+            int team = GetTeam(playerNum);
+            for (int i = 0; i < kNumPlayers; i++) {
+                if (sMapHeader.teamInfo[i] == team)
+                    InfoFlags[flag] |= 1 << i;
+            }
         }
     }
 
