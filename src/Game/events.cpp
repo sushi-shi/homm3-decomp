@@ -5797,6 +5797,14 @@ inline CTurnDurationPause::~CTurnDurationPause()
 // gives 99.62 with the reload of iRightPlayer at combatFinished sunk into
 // both arms. Kept exact; the lookups stay GetText until the callees
 // expanded here are as the /Od build has them.
+// The frame slots follow scope: with winnerId and iFromWho declared at the
+// top of the `!IsHuman(iLeftPlayer)` block (still /Od-identical; at
+// function scope winnerId's range reaches combatFinished and interferes
+// with rightHero's parameter bin), every stack home is retail's and only
+// the 99.62 reload remains. That is a period-64 class: `vc6 states
+// --knob handles` makes it exact at +1..+21 handles before any of its
+// header-declared data (akCreatureTypeTraits .. gpExec); inline, rotate
+// and three extra body locals leave it at 99.62.
 VA(0x004ad470, 0x1531)
 DC_ADDRESS(0x09b970, 0x9ec)
 MAC_ADDRESS(0x0bad6c, 0x1770)  // anchor-callee CTurnDuration::Pause, ret 0x28=p11 (unique)
