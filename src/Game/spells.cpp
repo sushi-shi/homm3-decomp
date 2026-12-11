@@ -3334,6 +3334,15 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
 
 // Both retail builds use sin(angle) for the fork's X offset and
 // cos(angle) for Y, matching DrawBolt's coordinate convention.
+//
+// Dead in retail (SoD 3.1 /Od 0x6a3cd0, unconfirmed in Complete): the
+// segment length's copy that DrawBolt is given, and two unread zeros after
+// the split chance; their meaning is unknown. The locals declared at the
+// top, the swap through i, the while loop, the fork test's continue and
+// the frame loop are /Od's form.
+// SoD 3.1 (replaced in Complete): /Od 0x6a3cd0 pushes each step's union
+// with gpWindowManager->UpdateScreen; Complete scrolls the combat area to
+// it first and repaints through UpdateCombatArea only when ScrollTo did not.
 VA(0x005a5c20, 0x5C2)
 DC_ADDRESS(0x154c50, 0x82c)
 MAC_ADDRESS(0x196794, 0x80c)
@@ -3346,17 +3355,49 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                            int iSegmentLength, int iDrawsPerSegment,
                            int bDistortAlways, int iDelay, int bFlashLighten)
 {
+    SBolt* bolts;
+    long i;
+    int j;
+    int iStepLength;
+    int bComplete;
+    int iDrawsPerSeg;
+    long updTLX;
+    long updTLY;
+    long updBRX;
+    int iUpdBRY;
+    int iHalfThickness;
+    int iMaxBolt;
+    int iAbsDist;
+    int iSplitChanceTimes100;
+    int iMaxBoltForThisCycle;
+    int iUnusedA;
+    int iUnusedB;
+    unsigned long iDelayTil;
+    int iForkDist;
+    float angle;
+    float offset;
+    long splitX;
+    long splitY;
+    int iDrawLength;
+    long splitThickness;
+    army* currentArmy;
+    long frames;
+    long frameDelay;
+
     if (IsQuickCombat())
         return;
 
     if (bHandleResets)
         gpMouseManager->HidePointer();
 
-    int bComplete = 0;
+    iStepLength = iSegmentLength;
+    bComplete = 0;
     // Quirk: drawsPerSegment is never read; this is 1 for every positive
     // segment length.
-    int iDrawsPerSeg = (iSegmentLength - 1) / iSegmentLength + 1;
-    int iSplitChanceTimes100 = iSplitFrequency * 100 / iSegmentLength;
+    iDrawsPerSeg = (iSegmentLength - 1) / iStepLength + 1;
+    iSplitChanceTimes100 = iSplitFrequency * 100 / iSegmentLength;
+    iUnusedA = 0;
+    iUnusedB = 0;
 
     // A bolt fired leftwards wanders the other way, and the band is
     // normalised so the Random() below always gets a low-high pair.
@@ -3365,14 +3406,14 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
         iAngleDistortMax = -iAngleDistortMax;
     }
     if (iAngleDistortMin > iAngleDistortMax) {
-        int swap = iAngleDistortMax;
+        i = iAngleDistortMax;
         iAngleDistortMax = iAngleDistortMin;
-        iAngleDistortMin = swap;
+        iAngleDistortMin = i;
     }
 
-    SBolt* bolts = new SBolt[25];
+    bolts = new SBolt[25];
     // Dreamcast spells.cpp:3998 records the project max helper.
-    int iHalfThickness = max(iStartThickness, iEndThickness) >> 1;
+    iHalfThickness = max(iStartThickness, iEndThickness) >> 1;
 
     AddBolt(bolts, iSourceX, iSourceY, iDestX, iDestY, iSplitFrequency,
             iStartThickness, iEndThickness, iColor, iAngleDistortMin,
@@ -3381,17 +3422,14 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
     iDelay = static_cast<long>(
         static_cast<float>(iDelay)
         * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
-    unsigned long iDelayTil = GameTime::Get() + iDelay;
-    int iMaxBolt = 1;
+    iDelayTil = GameTime::Get() + iDelay;
+    iMaxBolt = 1;
 
-    long i;
-    do {
-        for (int j = 0; j < iDrawsPerSeg; j++) {
+    while (!bComplete) {
+        for (j = 0; j < iDrawsPerSeg; j++) {
             bComplete = 1;
-            long updTLY = 9999;
-            long updTLX = 9999;
-            int iUpdBRY = -1;
-            long updBRX = -1;
+            updTLX = updTLY = 9999;
+            updBRX = iUpdBRY = -1;
 
             // The extremes are taken BOTH SIDES of the draw because
             // DrawBolt advances the pen: the segment just drawn runs
@@ -3407,7 +3445,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                         iUpdBRY = bolts[i].m_pixelY;
                     if (bolts[i].m_pixelY < updTLY)
                         updTLY = bolts[i].m_pixelY;
-                    DrawBolt(&bolts[i], iSegmentLength);
+                    DrawBolt(&bolts[i], iStepLength);
                     if (bolts[i].m_pixelX > updBRX)
                         updBRX = bolts[i].m_pixelX;
                     if (bolts[i].m_pixelX < updTLX)
@@ -3419,8 +3457,8 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                 }
             }
 
-            updTLX -= iHalfThickness;
             updBRX += iHalfThickness;
+            updTLX -= iHalfThickness;
             iUpdBRY += iHalfThickness;
             updTLY -= iHalfThickness;
             if (updTLX < 0)
@@ -3448,59 +3486,61 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                 goto done;
 
             if (iSplitFrequency) {
-                int iMaxBoltForThisCycle = iMaxBolt;
+                iMaxBoltForThisCycle = iMaxBolt;
                 for (i = 0; i < iMaxBoltForThisCycle; i++) {
                     if (!bolts[i].m_atDestination) {
-                        int iAbsDist = abs(bolts[i].m_destX - bolts[i].m_pixelX)
+                        iAbsDist = abs(bolts[i].m_destX - bolts[i].m_pixelX)
                             + abs(bolts[i].m_destY - bolts[i].m_pixelY);
                         if (iMaxBolt < 25 && iAbsDist > iSegmentLength * 2
                             && Random(0, iSplitChanceTimes100) < 100) {
-                            // m_startX is the last fork's position, so the
-                            // second test throttles how often one bolt can
-                            // fork; a bolt that has never forked from the
-                            // screen's left edge skips it outright.
-                            if (bolts[i].m_startX == 0
-                                || abs(bolts[i].m_startY - bolts[i].m_pixelY)
-                                        + abs(bolts[i].m_startX
-                                              - bolts[i].m_pixelX)
-                                    >= iSplitFrequency * 0.75) {
-                                bolts[i].m_startX = bolts[i].m_pixelX;
-                                bolts[i].m_startY = bolts[i].m_pixelY;
-                                float offset =
-                                    static_cast<float>(Random(50, 80))
-                                    / 100.0f;
-                                if (Random(0, 1))
-                                    offset = -offset;
-                                float angle = bolts[i].m_distortedAngle;
-                                angle += offset;
-                                int iDrawLength = Random(iMaxSplitLength >> 1,
-                                                        iMaxSplitLength);
-                                if (iDrawLength > (iAbsDist >> 1))
-                                    iDrawLength = iAbsDist >> 1;
-                                long splitX = static_cast<long>(
-                                    sin(static_cast<double>(angle))
-                                        * iDrawLength
-                                    + bolts[i].m_pixelX);
-                                long splitY = static_cast<long>(
-                                    cos(static_cast<double>(angle))
-                                        * iDrawLength
-                                    + bolts[i].m_pixelY);
-                                long splitThickness = bolts[i].m_thickness;
-                                if (bolts[i].m_endThickness
-                                    < bolts[i].m_startThickness)
-                                    splitThickness--;
-                                AddBolt(&bolts[iMaxBolt], bolts[i].m_pixelX,
-                                        bolts[i].m_pixelY, splitX, splitY,
-                                        iSplitFrequency, splitThickness, 1,
-                                        iColor,
-                                        static_cast<long>(
-                                            iAngleDistortMin * 0.66 - 20),
-                                        static_cast<long>(
-                                            iAngleDistortMax * 0.66 + 20),
-                                        iSegmentLength,
-                                        bolts[i].m_distortAlways);
-                                iMaxBolt++;
+                            // m_startX is the last fork's position, so this
+                            // throttles how often one bolt can fork; a bolt
+                            // that has never forked from the screen's left
+                            // edge skips the test outright.
+                            if (bolts[i].m_startX != 0) {
+                                iForkDist = abs(bolts[i].m_startX
+                                                - bolts[i].m_pixelX)
+                                    + abs(bolts[i].m_startY
+                                          - bolts[i].m_pixelY);
+                                if (iForkDist < iSplitFrequency * 0.75)
+                                    continue;
                             }
+                            bolts[i].m_startX = bolts[i].m_pixelX;
+                            bolts[i].m_startY = bolts[i].m_pixelY;
+                            offset = static_cast<float>(Random(50, 80))
+                                / 100.0f;
+                            if (Random(0, 1))
+                                offset = -offset;
+                            angle = bolts[i].m_distortedAngle;
+                            angle += offset;
+                            iDrawLength = Random(iMaxSplitLength >> 1,
+                                                 iMaxSplitLength);
+                            if (iDrawLength > (iAbsDist >> 1))
+                                iDrawLength = iAbsDist >> 1;
+                            splitX = static_cast<long>(
+                                bolts[i].m_pixelX
+                                + iDrawLength
+                                    * sin(static_cast<double>(angle)));
+                            splitY = static_cast<long>(
+                                bolts[i].m_pixelY
+                                + iDrawLength
+                                    * cos(static_cast<double>(angle)));
+                            if (bolts[i].m_endThickness
+                                < bolts[i].m_startThickness)
+                                splitThickness = bolts[i].m_thickness - 1;
+                            else
+                                splitThickness = bolts[i].m_thickness;
+                            AddBolt(&bolts[iMaxBolt], bolts[i].m_pixelX,
+                                    bolts[i].m_pixelY, splitX, splitY,
+                                    iSplitFrequency, splitThickness, 1,
+                                    iColor,
+                                    static_cast<long>(
+                                        -20 + iAngleDistortMin * 0.66),
+                                    static_cast<long>(
+                                        20 + iAngleDistortMax * 0.66),
+                                    iSegmentLength,
+                                    bolts[i].m_distortAlways);
+                            iMaxBolt++;
                         }
                     }
                 }
@@ -3510,7 +3550,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
         for (i = 0; i < iMaxBolt; i++)
             if (!bolts[i].m_atDestination)
                 ResetBoltAngle(&bolts[i]);
-    } while (!bComplete);
+    }
 
 done:
     delete [] bolts;
@@ -3520,18 +3560,16 @@ done:
         // The caster's own attack animation is flushed to its last
         // frame before the pointer comes back, so the stack is not
         // left frozen mid-swing behind the bolt.
-        army* currentArmy = get_current_army();
+        currentArmy = get_current_army();
         if (currentArmy->sMonFrameInfo.iAttackFrames) {
-            long frames;
-            CSprite* icon = currentArmy->stdIcon;
-            frames = icon->GetNumFrames(currentArmy->currFrameType);
-            long frameDelay = currentArmy->sMonFrameInfo.iAttackStartCycleTime / frames;
-            while (currentArmy->currFrameIndex < frames) {
+            frames = currentArmy->stdIcon->GetNumFrames(currentArmy->currFrameType);
+            frameDelay = currentArmy->sMonFrameInfo.iAttackStartCycleTime / frames;
+            for (; currentArmy->currFrameIndex < frames;
+                 currentArmy->currFrameIndex++) {
                 if (currentArmy->currFrameIndex == frames - 1)
                     DrawFrame(false, true, false, frameDelay, true, true);
                 else
                     DrawFrame(true, true, false, frameDelay, true, true);
-                currentArmy->currFrameIndex++;
             }
             currentArmy->currFrameIndex =
                 currentArmy->stdIcon->GetNumFrames(currentArmy->currFrameType) - 1;
@@ -3862,6 +3900,10 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
     checkRebirth();
 }
 
+// Dead in retail (SoD 3.1 /Od 0x6a5630, unconfirmed in Complete): the
+// slide's delay scaled by the combat speed, never read (the frames pass
+// the base period). The goto out of the search and the clone's code after
+// the failure message are /Od's form.
 VA(0x005a6c70, 0x405)
 DC_ADDRESS(0x155f0c, 0x370)
 MAC_ADDRESS(0x197c40, 0x4c4)
@@ -3912,39 +3954,10 @@ void combatManager::MirrorImage(int targetIndex, int level)
                 for (int iHexCount = 0; iHexCount < distance;
                      iHexCount++) {
                     hex = GetAdjacentCellIndexNoArmy(hex, dir);
-                    if (ValidHex(hex) && !InInvisibleColumn(hex) &&
-                        source->CanFit(hex, 0, NULL)) {
-                        AddArmy(currControl, source->armyType,
-                                source->numTroops, hex,
-                                creatureClone, 0);
-                        army* mirror = cell[hex].get_army();
-                        mirror->sMonInfo.attributes |= creatureSummoned;
-                        mirror->iRoundsLeftBeforeVanish =
-                            Heroes[currControl]->GetSpellDurationBonus()
-                            + iSideSpellPower[currControl];
-                        source->iMirrorDestIndex = mirror->index;
-                        mirror->iMirrorSourceIndex = source->index;
-                        long dx = cell[source->gridIndex].refX
-                            - cell[mirror->gridIndex].refX;
-                        long dy = cell[source->gridIndex].refY
-                            - cell[mirror->gridIndex].refY;
-                        ResetLimitCreature();
-                        MarkCreatureEffect(cell[hex].armyGroup,
-                                           cell[hex].armyIndex);
-                        MarkCreatureEffect(cell[targetIndex].armyGroup,
-                                           cell[targetIndex].armyIndex);
-                        ComputeMaxExtent();
-                        for (int frame = 0; frame < 16; frame++) {
-                            mirror->xSpecialMod = dx * (16 - frame) / 16;
-                            mirror->ySpecialMod = dy * (16 - frame) / 16;
-                            DrawFrame(true, true, false, BASE_COMBAT_ANIMATION_PERIOD, true, true);
-                        }
-                        mirror->xSpecialMod = 0;
-                        mirror->ySpecialMod = 0;
-                        UpdateGrid(0, 1);
-                        DrawFrame(true, false, false, 0, true, false);
-                        return;
-                    }
+                    if (!ValidHex(hex) || InInvisibleColumn(hex))
+                        continue;
+                    if (source->CanFit(hex, 0, NULL))
+                        goto found;
                 }
             }
         }
@@ -3952,6 +3965,35 @@ void combatManager::MirrorImage(int targetIndex, int level)
     NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED],
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     return;
+
+found:
+    AddArmy(currControl, source->armyType, source->numTroops, hex,
+            creatureClone, 0);
+    army* mirror = cell[hex].get_army();
+    mirror->sMonInfo.attributes |= creatureSummoned;
+    mirror->iRoundsLeftBeforeVanish = iSideSpellPower[currControl]
+        + Heroes[currControl]->GetSpellDurationBonus();
+    source->iMirrorDestIndex = mirror->index;
+    mirror->iMirrorSourceIndex = source->index;
+    long dx = cell[source->gridIndex].refX - cell[mirror->gridIndex].refX;
+    long dy = cell[source->gridIndex].refY - cell[mirror->gridIndex].refY;
+    ResetLimitCreature();
+    MarkCreatureEffect(cell[hex].armyGroup, cell[hex].armyIndex);
+    MarkCreatureEffect(cell[targetIndex].armyGroup,
+                       cell[targetIndex].armyIndex);
+    ComputeMaxExtent();
+    long iDelay = static_cast<long>(
+        BASE_COMBAT_ANIMATION_PERIOD
+        * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
+    for (int frame = 0; frame < 16; frame++) {
+        mirror->xSpecialMod = dx * (16 - frame) / 16;
+        mirror->ySpecialMod = dy * (16 - frame) / 16;
+        DrawFrame(true, true, false, BASE_COMBAT_ANIMATION_PERIOD, true, true);
+    }
+    mirror->xSpecialMod = 0;
+    mirror->ySpecialMod = 0;
+    UpdateGrid(0, 1);
+    DrawFrame(true, false, false, 0, true, false);
 }
 
 // E:\gamedcs\spells.cpp:4705
@@ -4403,12 +4445,12 @@ int combatManager::ModifySpellDamageForSpells(int damage, int spell,
 // combat back-buffer and blitted back fifteen times at the offsets in
 // the table above, three times over.
 
-// THEN the wall sections are drawn by lot. `counts[i]` accumulates how
+// THEN the wall sections are drawn by lot. `damage[i]` accumulates how
 // many levels each of wallTargets' eight segments takes; each round
 // censuses the segments that still have more strength than they have
 // already been dealt, rolls Random(1, that), and walks the table again
 // to the roll-th STANDING segment. The two walks disagree - the census
-// tests `strength > counts[i]` and the picker tests `strength != 0` -
+// tests `strength > damage[i]` and the picker tests `strength != 0` -
 // and that is retail's, not a transcription slip.
 
 // LAST the SGEXPL explosion plays over every segment that drew a level,
@@ -4418,6 +4460,12 @@ int combatManager::ModifySpellDamageForSpells(int damage, int spell,
 
 // Each frame rectangle is built straight in m_extent; DC 5271..5293
 // records no bounds local either.
+//
+// SoD 3.1 /Od 0x6a6ff0 form: EARTHQUAKE_FRAMES (Dreamcast's constant) in
+// the first slot, damage and the draw's locals declared after the shake,
+// one i for every walk and the roll kept in candidates.
+// SoD 3.1 (replaced in Complete): /Od 0x6a6ff0 pushes each blast rectangle
+// with gpWindowManager->UpdateScreen; Complete scrolls to it first.
 VA(0x005a7c80, 0x408)
 DC_ADDRESS(0x156ec4, 0x490)
 MAC_ADDRESS(0x1991d0, 0x688)  // order-map+arity
@@ -4432,15 +4480,14 @@ void combatManager::Earthquake(int level)
         { -1,  3 }, { -5,  4 }, { -8,  6 }, { -4,  2 }, { -1,  1 },
         { -3, -3 }, { -7, -5 }, { -5, -7 }, { -2, -3 }, {  0,  0 }
     };
-    // DC records damage[8] at procedure scope; initialization follows the shake.
-    int counts[kNumWallTargets];
+    const int EARTHQUAKE_FRAMES = 15;
     if (!IsQuickCombat()) {
         gpMouseManager->HidePointer();
         SaveScreenPostGrid->Grab(gpWindowManager->screenBitmap, 0, 0);
         const int FRAME_PERIOD = static_cast<int>(
-            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
+            15 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
         for (int pass = 0; pass < 3; ++pass) {
-            for (int step = 0; step < 15; step++) {
+            for (int step = 0; step < EARTHQUAKE_FRAMES; step++) {
                 unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
                 PollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
@@ -4455,43 +4502,45 @@ void combatManager::Earthquake(int level)
         DrawFrame(true, false, false, 0, true, false);
     }
 
+    int damage[kNumWallTargets];
     int remaining = akSpellTraits[eSpellEarthquake].m_mastery_bonus[level];
+    int candidates;
     int drawn = 0;
-    memset(counts, 0, sizeof counts);
+    int i;
+    memset(damage, 0, sizeof damage);
     while (remaining-- > 0) {
-        int candidates = 0;
-        for (int i = 0; i < kNumWallTargets; i++) {
-            if (get_wall_strength(static_cast<TWallTargetId>(i)) > counts[i])
+        candidates = 0;
+        for (i = 0; i < kNumWallTargets; i++) {
+            if (get_wall_strength(static_cast<TWallTargetId>(i)) > damage[i])
                 candidates++;
         }
         if (candidates == 0)
             break;
         // DC calls Random here.
-        int roll = Random(1, candidates);
-        int chosen;
-        for (chosen = 0; chosen < kNumWallTargets; chosen++) {
-            if (get_wall_strength(static_cast<TWallTargetId>(chosen)) != 0) {
-                roll--;
-                if (roll == 0)
+        candidates = Random(1, candidates);
+        for (i = 0; i < kNumWallTargets; i++) {
+            if (get_wall_strength(static_cast<TWallTargetId>(i)) != 0) {
+                candidates--;
+                if (candidates == 0)
                     break;
             }
         }
-        if (counts[chosen] == 0)
+        if (damage[i] == 0)
             drawn++;
-        counts[chosen]++;
+        damage[i]++;
     }
 
     if (drawn != 0
         && !IsQuickCombat()) {
         const int FRAME_PERIOD = static_cast<int>(
-            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
+            15 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
         launch_sample("WallHit.82m", -1, 3);
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
             unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
             DrawFrame(false, false, true, 0, false, false);
-            for (int i = 0; i < kNumWallTargets; i++) {
-                if (counts[i] == 0)
+            for (i = 0; i < kNumWallTargets; i++) {
+                if (damage[i] == 0)
                     continue;
                 long destX = wallTargets[i].hit_x;
                 long destY = wallTargets[i].hit_y;
@@ -4502,7 +4551,7 @@ void combatManager::Earthquake(int level)
                     destY - blast->GetHeight() / 2 + blast->GetHeight() - 1);
                 Extent.Clip(combatManager::CombatAreaLimits);
                 if (frame == g_earthquakeImpactFrame) {
-                    DamageWall(H3_ENUM_DECODE(TWallTargetId, i), counts[i]);
+                    DamageWall(H3_ENUM_DECODE(TWallTargetId, i), damage[i]);
                 }
                 blast->Draw(0, frame, 0, 0,
                             Extent.Width(), Extent.Height(),
@@ -4519,8 +4568,8 @@ void combatManager::Earthquake(int level)
         ResourceManager::Dispose(blast);
         DrawFrame(true, false, false, 0, true, false);
     } else {
-        for (int i = 0; i < kNumWallTargets; i++) {
-            DamageWall(H3_ENUM_DECODE(TWallTargetId, i), counts[i]);
+        for (i = 0; i < kNumWallTargets; i++) {
+            DamageWall(H3_ENUM_DECODE(TWallTargetId, i), damage[i]);
         }
     }
     gpMouseManager->ShowPointer(false);
