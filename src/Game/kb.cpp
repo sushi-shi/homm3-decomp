@@ -1069,6 +1069,16 @@ void ShowCredits()
 // Unbacked `char*` for playFramedVideo (-2) and a non-const
 // completeCurrentMap (-1) reach 2980; real C2 is 91.16 over 2960..2990,
 // so types cannot supply the ~95..125 tuples.
+// 2026-12-11 free sites: the solver also fits 2 more cb <= 40 root sites
+// anywhere after the restart arm's last IncProgressBar. Diagnostic inline
+// setters there (not source): two for the colorCyclingOn stores 93.22%
+// (the plain restart expansion still takes DrawProgressCount at budget
+// 99 = cb 99), adding gbGameInitialized 94.76% (all five refused; retail
+// expands the last). Either way an ebx/edi swap of the 0/1 constants
+// from the main-menu loop (:1195) on remains. No native source has an
+// accessor there: /Od SoD 3.1 writes every field after the restart arm
+// directly while keeping each inline call, and Dreamcast and Mac read
+// the same fields directly.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
