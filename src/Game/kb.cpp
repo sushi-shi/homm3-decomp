@@ -1378,6 +1378,30 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // def markers at the head of the colorCyclingOn arm that cut the Draw's
 // six zeros off. Retail needs that arm entry killed before the component
 // forms.
+// 2026-12-12 lane FX1 (fresh reconstruction from the /Od body, Dreamcast
+// and retail): nothing to change. The /Od SoD 3.1 body equals ours but
+// for Complete's intro playFramedVideo and the bool gbInCampaign store,
+// and retail's 158 frame references use our 37 offsets with equal counts,
+// so statements, locals and their lifetimes are settled; what is left is
+// invisible at /Od. Correction to OM11: blocks 141..148 and the EBX
+// temporary of k=114 belong to the RESTART arm (SetPointer, the expanded
+// ShowProgressBar's loadBar Draw at loop depth 1, IncProgressBar), not to
+// DoLoadGame, whose first block is 116 (k=49..54) with DoNewGame's at 92
+// (k=57..62). After the menu Draw's last temporary (k=78) the zero's
+// component runs on from the switch into the three successors that are
+// not kill blocks: the high-score arm (138, its Draw fully expanded in
+// EAX/ECX/EDX), the restart arm's entry (141) and the common tail (201).
+// Retail's pieces all end before the switch: EDI 0 to the gbInSetupDialog
+// store, EBX 1 with `push 1`s in the restart arm and `unused = 1` as an
+// immediate in the quit arm, ESI -1 in the dialog path; its tail zero is
+// loaded after the first Dispose call, inside the block, where ours loads
+// at the block's head. Flat or lower: g_gameSelectBack or
+// g_runStartEventsOnEntry without `static` (same code), `#pragma
+// optimize("p", off)` (same), ("s", on) 36.45, the whole menu loop one
+// depth lower 92.33, the restart arm one deeper alone 93.41. Diagnostic
+// only: `giTestRead < 11` changes the coloring (97.01) and leaves the
+// DoLoadGame prologue; a store of 10 ahead of `command = -1` 96.87, same
+// prologue, so the 1/10 order does not follow first appearance.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)

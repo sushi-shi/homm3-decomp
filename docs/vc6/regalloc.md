@@ -842,6 +842,20 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   priority that low cannot be unless it stops at the switch (retail keeps
   it to `gbInSetupDialog = 0`, `+0x812`): the DoLoadGame arm's entry must
   already be a kill block when it forms.
+  Correction (lane FX1, 2026-12-12): the arm named here is the **restart**
+  arm. Blocks `141..148` carry kb.cpp's `SetPointer(ADV_WAIT_POINTER, ...)`,
+  the expanded `ShowProgressBar` and `IncProgressBar` lines (depth 1), and
+  `k=112..117` are the six temporaries of `ShowProgressBar`'s `loadBar`
+  Draw in block 143 (factor 26). DoLoadGame's first block is 116
+  (`k=49..54`, handle `a4` among them) and DoNewGame's 92 (`k=57..62`).
+  At the split after `k=78` the zero's component leaves the switch through
+  the three successors that are not kill blocks: the high-score arm (138,
+  whose Draw is fully expanded and needs only EAX/ECX/EDX), the restart
+  arm's entry (141) and the common tail (201). All three must be closed,
+  or the switch block itself, for the component to end at
+  `gbInSetupDialog = 0`. Retail's tail zero is loaded after the first
+  `Dispose` call, inside block 201, where ours loads it at the block's
+  head, so retail's tail piece also starts at a kill point inside a block.
 * **SoD's optimized builds share the residue** (lane OM11). The SoD 3.0,
   3.1 and 3.2 executables (`versions/sod-3.*-unwrapped`; oldmain at file
   offset `0xeee90` in 3.1) are optimized VC6 builds with the same menu-loop
