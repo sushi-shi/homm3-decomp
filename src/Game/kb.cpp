@@ -1809,45 +1809,48 @@ static bool DoCampaignWindow()
 // at 0x4f0490. Retail independently proves the modal object's 0x1970 size,
 // the cancel/okay pair, the map-header refresh, and the final boolean.
 // DC 2003 (CANCEL test, then OK test, shared return at 2032) and Mac's
-// 0x7802 compare tree support a switch with an empty CANCEL arm. That switch
+// 0x7802 compare tree support a switch. With an empty CANCEL arm that switch
 // scores 94.92%: VC6 drops the empty case and emits cmp, where retail keeps
-// sub/je/dec/jne. Measured 2026-11-05: OK first, an explicit default, a
-// switch local or braces are all 94.92%; switching on dialogReturn - CANCEL
-// scores 98.58%, and if/else-if chains 98.30%. Only a goto from the CANCEL
-// arm to a label after the switch keeps the case (100%); that is the form
-// below.
+// sub/je/dec/jne (measured 2026-11-05; a goto out of the arm was the only
+// form that kept it). The unoptimized SoD 3.1 body (/Od 0x58ec30) has the
+// arm's statement: a dead flag store, which is 100% and replaces the goto.
+// SoD 3.1 (replaced in Complete): /Od 0x58ec30 also reports a map whose
+// format is none of 0x1c, 0xe and 0x15 in the OK arm, through sprintf and a
+// MessageBoxA captioned "DoSingleSelectionWindow" ("The map '%s' has an
+// incompatible format.\nThe map file's format is version %d, but this
+// version of the game loads only version %d maps."); retail has neither
+// the text nor the call.
 VA(0x004f0490, 0xFB)
 DC_ADDRESS(0x0e1630, 0x110)
 MAC_ADDRESS(0x11171c, 0xec)
 DC_LOC(1988, 45)
 static int DoSinglePlayerWindow()
 {
+    // Dead in retail (SoD 3.1 /Od 0x58ec30): a flag cleared here and set in
+    // both arms that nothing reads (name ours). The CANCEL arm's store is
+    // what keeps that case in retail's compare tree.
+    bool done = false;
     gpGame->is_tutorial = false;
     {
         TSingleSelectionWindow singleSelectionWindow(0);
         singleSelectionWindow.DoModal(false);
     }
 
-    // The empty CANCEL arm is kept as a goto to the shared return (100%).
-    // The former dead dialogResult subtraction/assignment pushed the front-end
-    // size estimate past the 175 save gate, so oldmain's two lobby sites
-    // could not expand this helper; the goto form stays under it (oldmain
-    // 80.81% -> 88.67% CUR).
     switch (gpWindowManager->dialogReturn) {
-    case DIALOG_RETURN_CANCEL:
-        goto done;
-
-    case DIALOG_RETURN_OK: {
-        game* currentGame = gpGame;
-        if (!currentGame->sMapHeader.Get(currentGame->sSetup.m_path,
-                                        currentGame->sSetup.cFilename, 0)
-            && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers)
+    case DIALOG_RETURN_OK:
+        if (!gpGame->sMapHeader.Get(gpGame->sSetup.m_path,
+                                    gpGame->sSetup.cFilename, 0)
+            && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers) {
             strcpy(gMapName, gpGame->sSetup.cFilename);
+            done = true;
+        }
+        break;
+
+    case DIALOG_RETURN_CANCEL:
+        done = true;
         break;
     }
-    }
 
-done:
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
 
