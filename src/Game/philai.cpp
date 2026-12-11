@@ -662,11 +662,17 @@ DC_LOC(934, 110)
 static void move_hero(hero* current_hero, unsigned char is_last_hero,
                      bool& explore_mode)
 {
-    HeroDestination destination;
-    type_point old_target = current_hero->get_target();
-    long raw_value;
-    type_point original_destination;
     int rv;
+    HeroDestination destination;
+    long raw_value;
+    // Dead in retail (SoD 3.1 /Od 0x5e6e40): a flag cleared here and again
+    // ahead of IncrementHourGlass, the old target's distance copied beside
+    // old_target, and the town GetTown returns below; nothing reads any of
+    // the three (names ours). Unconfirmed, but retail keeps the GetTown
+    // call and old_target, which is as dead, is Dreamcast's.
+    bool hero_moved = false;
+    type_point old_target = current_hero->get_target();
+    int old_distance = current_hero->target_distance;
 
     long maximumDistance = 32000;
     if (current_hero->targetX < 0)
@@ -678,35 +684,39 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     long maxDistance = 1000;
     if (current_hero->targetX >= 0) {
         maxDistance = max(
-            current_hero->currMobility
-                + current_hero->target_distance
+            current_hero->target_distance
+                + current_hero->currMobility
                 + 200,
-            1000);
+            maxDistance);
     }
     if (is_last_hero)
         maxDistance = 32000;
 
     if (current_hero->patrolX != hero::kPatrolNone) {
-        maximumDistance = 200
-            * (abs(current_hero->mapX - current_hero->patrolX)
-               + abs(current_hero->mapY - current_hero->patrolY)
-               + current_hero->patrolRadius);
+        maximumDistance =
+            (abs(current_hero->mapX - current_hero->patrolX)
+             + abs(current_hero->mapY - current_hero->patrolY)
+             + current_hero->patrolRadius)
+            * 200;
         maxDistance = min(maxDistance, maximumDistance);
     }
 
     for (int attempt = 0; attempt < 5; ++attempt) {
         rv = AI_choose_destination(current_hero, maxDistance, destination,
                                    raw_value, true, explore_mode);
-        if (!((destination.x < 0
-               || (rv < 0 && !destination.is_critical))
-              && gpSearchArray->limit_was_reached()
-              && maxDistance < maximumDistance))
+        if (destination.x >= 0 && (rv >= 0 || destination.is_critical))
+            break;
+        if (!gpSearchArray->limit_was_reached())
+            break;
+        if (maxDistance >= maximumDistance)
             break;
         maxDistance = min(maxDistance * 2, maximumDistance);
     }
 
-    if (current_hero->maxMobility == current_hero->currMobility)
+    if (current_hero->maxMobility == current_hero->currMobility) {
+        hero_moved = false;
         IncrementHourGlass();
+    }
 
     if (destination.x < 0) {
         current_hero->targetX = -1;
@@ -715,14 +725,15 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         return;
     }
 
-    original_destination = destination;
-    bool destinationWasUnvisited =
-        !(GetMapExtra(original_destination)
-          & giCurPlayerBit);
-    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                                    current_hero->mapZ);
+    bool destinationWasUnvisited;
+    int townId;
+    type_point original_destination = destination;
+    destinationWasUnvisited =
+        !(GetMapExtra(destination) & giCurPlayerBit);
+    townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
+                               current_hero->mapZ);
     if (townId != -1) {
-        gpGame->GetTown(townId);
+        town* current_town = gpGame->GetTown(townId);
         if (rv < 75
             && gpGame->day == DAY_OF_WEEK_SUNDAY) {
             current_hero->IsSleeping = 1;
@@ -738,8 +749,10 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
             & giCurPlayerBit)) {
         AI_player[giCurPlayer].reset_magus_hut_value();
         explore_mode = false;
-        for (int i = 0; i < gpCurPlayer->numHeroes; ++i)
-            gpGame->GetHero(gpCurPlayer->heroes[i])->IsSleeping = 0;
+        for (int i = 0; i < gpCurPlayer->numHeroes; ++i) {
+            hero* sleeper = gpGame->GetHero(gpCurPlayer->heroes[i]);
+            sleeper->IsSleeping = 0;
+        }
     }
 }
 
@@ -2668,47 +2681,46 @@ void philAI::GetTurnAIVars(int whichPlayer)
     iCurHourGlassPhase = 0;
     iSandAnim = 0;
 
-    for (int heroIndex = 0;
-         heroIndex < gpCurPlayer->numHeroes; ++heroIndex) {
-        AI_set_hero_bonuses(
-            gpGame->GetHero(gpCurPlayer->heroes[heroIndex]));
+    // Dead in retail (SoD 3.1 /Od 0x5e86c0): a second local, zeroed with
+    // the two artifact sums and never read (name not recovered);
+    // unconfirmed.
+    int heroIndex;
+    int unused;
+    hero* currentHero;
+    int artifactId;
+    long artifactCount;
+    long totalArtifactValue;
+
+    for (heroIndex = 0; heroIndex < gpCurPlayer->numHeroes; ++heroIndex) {
+        currentHero = gpGame->GetHero(gpCurPlayer->heroes[heroIndex]);
+        AI_set_hero_bonuses(currentHero);
     }
 
-    long artifactCount = 0;
-    long totalArtifactValue = 0;
-    for (int artifactId = eArtifactFirstAidTent + 1;
+    unused = 0;
+    artifactCount = 0;
+    totalArtifactValue = 0;
+    for (artifactId = eArtifactFirstAidTent + 1;
          artifactId < kNumArtifacts; ++artifactId) {
-        if (!akArtifactTraits[artifactId].m_disabled) {
-            ++artifactCount;
-            // The loop walks ordinal storage; type_artifact consumes the
-            // artifact enum at this revision boundary.
-            type_artifact artifact(H3_ENUM_DECODE(TArtifact, artifactId));
-            totalArtifactValue +=
-                AI_get_value_of_artifact(artifact, whichPlayer);
-        }
+        if (akArtifactTraits[artifactId].m_disabled)
+            continue;
+        ++artifactCount;
+        // The loop walks ordinal storage; type_artifact consumes the
+        // artifact enum at this revision boundary.
+        type_artifact artifact(H3_ENUM_DECODE(TArtifact, artifactId));
+        totalArtifactValue +=
+            AI_get_value_of_artifact(artifact, whichPlayer);
     }
     gpCurPlayer->ai.turnValueOfAvgArtifact =
         static_cast<float>(quotient(static_cast<double>(totalArtifactValue),
                                     static_cast<double>(artifactCount)));
 
-    signed char difficulty = gpGame->sSetup.difficulty;
-    if (!difficulty) {
+    if (gpGame->sSetup.difficulty == 0) {
         type_AI_player::set_attack_bonuses(1.0f, -0.4f);
-        return;
+    } else {
+        type_AI_player::set_attack_bonuses(
+            0.75f - gpGame->sSetup.difficulty * 0.25f,
+            gpGame->sSetup.difficulty * 0.25f + 0.25f);
     }
-
-    float difficultyValue = static_cast<float>(difficulty);
-    // Windows 0x527a67..0x527a7f computes (difficulty + 1) * 0.25
-    // for humans, then difficulty * 0.25 for computers. Mac 0x141d70
-    // shares one quarter product with the DC build. Naming that shared
-    // product changes the Windows instruction sequence (97.87 -> 91.28),
-    // while Mac reaches 88.70; neither proves a unique shared spelling.
-    // Signed-byte difficulty makes these formulas exactly equivalent, so
-    // keep the Windows expression without introducing a platform branch.
-    float humanBonus = (difficultyValue + 1.0f) * 0.25f;
-    float computerBonus = 0.75f - difficultyValue * 0.25f;
-
-    type_AI_player::set_attack_bonuses(computerBonus, humanBonus);
 }
 
 // Mac retains this member wrapper's call to value_of_learning.
@@ -3452,22 +3464,27 @@ DC_LOC(3131, 138)
 static long value_of_town(const hero* current_hero, int x, int y, int z, short move_cost)
 {
     short town_id = static_cast<short>(gpGame->GetTownId(x, y, z));
-    type_point point(static_cast<short>(x), static_cast<short>(y),
-                     static_cast<short>(z));
-    NewmapCell* cell = gpGame->get_cell(point);
+    NewmapCell* cell = gpGame->get_cell(
+        type_point(static_cast<short>(x), static_cast<short>(y),
+                   static_cast<short>(z)));
     if (town_id < 0)
         return 0;
 
     town* currentTown = gpGame->GetTown(town_id);
     if (currentTown->playerOwner != current_hero->playerOwner) {
+        // Dead in retail (SoD 3.1 /Od 0x5ecbe0): the garrison fight's
+        // value kept in a local that nothing reads (name ours);
+        // unconfirmed. Retail keeps the AI_value_of_combat call.
+        long combat_value = 0;
         if (OnMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(current_hero, currentTown);
 
         if (currentTown->occupyingHero >= 0) {
             hero* visitingHero =
                 gpGame->GetHero(currentTown->occupyingHero);
-            AI_value_of_combat(current_hero, visitingHero,
-                               visitingHero->heroArmy, NULL, cell);
+            combat_value = AI_value_of_combat(current_hero, visitingHero,
+                                              visitingHero->heroArmy, NULL,
+                                              cell);
         }
         return value_of_enemy_town(current_hero, currentTown, move_cost,
                                    cell);
@@ -3488,9 +3505,8 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
                 value += 5000000;
             }
         } else {
-            type_artifact grail(eArtifactHolyGrail);
-            value += AI_get_value_of_artifact(grail,
-                                                   current_hero->playerOwner);
+            value += AI_get_value_of_artifact(eArtifactHolyGrail,
+                                              current_hero->playerOwner);
         }
     }
 
@@ -3530,8 +3546,8 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         for (int i = 0; i < 5; ++i) {
             if (current_hero->HasArtifact(
                     legion_artifacts[i])) {
-                type_artifact artifact(legion_artifacts[i]);
-                value += AI_get_equip_value(artifact, garrisonHero, true);
+                value += AI_get_equip_value(
+                    type_artifact(legion_artifacts[i]), garrisonHero, true);
             }
         }
     }
@@ -3553,7 +3569,8 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
     }
 
     // The by-value includes.h wrapper, not the bare selector.
-    return min(value, 5000000);
+    value = min(value, 5000000);
+    return value;
 }
 
 VA(0x0052b090, 0x14e)
