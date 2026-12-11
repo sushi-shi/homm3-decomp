@@ -9060,7 +9060,7 @@ VA_COMPGEN(0x0058fe40, 0x3B, VECTOR_UCOPY, CampaignScenarioInfo)
 VA_COMPGEN(0x00593f50, 0x259, IMPLICIT_COPY_CTOR, SavedGameHeader)
 
 // The _Tree copy ctor NewSMapHeader's own copy calls for heroPlayerSetups.
-VA_COMPGEN(0x0058ff80, 0x31, IMPLICIT_COPY_CTOR, _Tree)
+VA_COMPGEN(0x0058ff80, 0x31, TREE_CTOR, type_map_hero_info)
 
 VA_COMPGEN(0x0058f750, 0x30A, IMPLICIT_COPY_ASSIGN, playerData)
 
