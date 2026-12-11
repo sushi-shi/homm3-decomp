@@ -260,18 +260,18 @@ bool combatManager::AICheckRetreat()
     playerData* player = &gpGame->player[owner];
     long count = 0;
     long i;
-    bool besiegedTownOnly = false;
+    bool besiegedTownHasTavern = false;
     for (i = 0; i < player->numTowns; i++) {
         town* currentTown = gpGame->GetTown(player->towns[i]);
         if (currentTown->HasBuilding(TAVERN_ID, true)) {
             count++;
             if (combatTown == currentTown)
-                besiegedTownOnly = true;
+                besiegedTownHasTavern = true;
         }
     }
     if (!count)
         return false;
-    if (count == 1 && currControl == 1 && besiegedTownOnly)
+    if (count == 1 && currControl == 1 && besiegedTownHasTavern)
         return false;
     if (combatTown && currControl == 1
         && (combatTown->townType != TOWN_STRONGHOLD
