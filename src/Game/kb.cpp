@@ -1245,6 +1245,28 @@ void ShowCredits()
 // tie keys are block ordinals of oldmain's own walk, so /Od forms of
 // kb's other functions (13 done) cannot move them. Swapping the new and
 // load arms: 87.76 (the layout follows that order).
+// 2026-12-11 lane OM7 (96.75, after kb.h's enums became macros): the
+// declared types are natively pinned. Dreamcast's decorated names give
+// gbInCampaign `_N`, giSetupGameType `E`, gbInSetupDialog `H`,
+// TGameTypeWindow(`_N`), IncProgressBar(`_N`), ShowPointer(`_N`) and
+// FadeScreen(int, int, `_N`); retail's store widths fix the rest. SoD
+// 3.1's char gbInCampaign with its `gbInCampaign = gbGameOver = 0` is
+// flat here (96.75, same bytes) and breaks SavedGameHeader::Reset
+// (100 -> 97.86: m_campaignGame's bool copy then normalizes), so DC's
+// bool stays. Mac's callers test DoNewGame/DoLoadGame with `cmpwi` (an
+// int return; the callees' `clrlwi` widens the bool comparison). Flat:
+// `inline` on both; the handles knob gives at most 96.84. DoLoadGame's
+// prologue is two 2-use constant pieces in its first block, the 1 and
+// the 10, tied at priority 104 (factor 52 x refs 2) and popped 1 first
+// (EAX); in DoNewGame's block the 10 has 96, so 1 first is right there.
+// Retail pops the 10 first (EAX), and its 1 in ECX then survives to the
+// giSetupGameType byte store (a local reuse, `mov [..], cl`). Storing
+// the two 10s first (not Dreamcast's 2060..2071 order) gives 96.46. In
+// the tutorial arm the -1 piece over DoNewGame's loop (12 uses, weight
+// 4, its second pop at priority -48) takes EBX before any piece of the 1
+// there; the 1 is re-split straight after into 2-use pieces (EAX for the
+// gConfig stores). Retail needs the -1 piece to weigh <= 0 or the 1's
+// tutorial piece to be popped first.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
