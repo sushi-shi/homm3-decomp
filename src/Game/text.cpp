@@ -374,9 +374,10 @@ const char* NewLoadSaveText[3];
 
 // These checks have empty release bodies in the DC image; the named calls
 // in the help/array initializers preserve their source boundaries and labels.
-// Dead in retail (debug build only; SoD 3.1 /Od 0x6c82a0 and 0x6c7460,
-// unconfirmed in Complete): each check compares the line (or cell) with the
-// label the loader expects and reports a mismatch in a message box.
+// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
+// headers of the two checks' debug bodies. Each check compares the line (or
+// cell) with the label the loader expects and reports a mismatch in a
+// message box.
 //
 // Dreamcast's 25-line spans with no code are these bodies compiled out.
 #ifdef _DEBUG
@@ -384,6 +385,8 @@ const char* NewLoadSaveText[3];
 #include "kbwin.h"
 #endif
 
+// Dead in retail (debug build only; SoD 3.1 /Od 0x6c82a0, unconfirmed in
+// Complete): the text check; its release body is empty.
 DC_ADDRESS(0x160ff4, 0x4)
 OD_ADDRESS(0x6c82a0, 0x1be)
 DC_LOC(49, 25)  // DC stub
@@ -408,6 +411,8 @@ static void CheckTextResource(const TTextResource& text, int line,
 #endif
 }
 
+// Dead in retail (debug build only; SoD 3.1 /Od 0x6c7460, unconfirmed in
+// Complete): the spreadsheet check; its release body is empty.
 DC_ADDRESS(0x160ff8, 0x4)
 OD_ADDRESS(0x6c7460, 0x1fa)
 DC_LOC(86, 25)  // DC stub
