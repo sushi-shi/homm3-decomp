@@ -1083,6 +1083,8 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
 // `aLineOffset` precedes the const `kOpaqueRunCode`. The three-quarter
 // blends' word AND of div4mask follows the unit's .bss order (the note above
 // DrawTileShadow), which needs EncodeGeneral's two statics.
+// The dispatch's second test is an `else if`, as in Draw: it opens the scope
+// that numbers kOpaqueRunCode `?M@`, which both retail .bss layouts need.
 VA(0x0047c9e0, 0x6BC)
 DC_ADDRESS(0x075b20, 0x540)
 MAC_ADDRESS(0x08bb40, 0x6f4)  // unique PC/DC renderer identity; retail byte verdict
@@ -1104,7 +1106,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                      pal, hflip, false);
             return;
         }
-        if (EncodingMethod == eEncodeAdvObjRLE) {
+        else if (EncodingMethod == eEncodeAdvObjRLE) {
             DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
                            pal, hflip, outcolor);
             return;
@@ -2372,33 +2374,22 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 // (docs/vc6/data-layout.md), and a local static's guard is named from the
 // unit's one running counter (`$S<n>`), so the layout follows how much the
 // compiler numbered before EncodeGeneral.
-// Game: exact as written; EncodeGeneral's guard is `$S12`.
-// h3maped (2026-11-29): DrawCreatureImpl, DrawAdvObjShadowImpl and both
-// DrawAdvObjShadowScaled bodies miss only that AND (99.96-99.97%). Retail
-// has div4mask at +0xc, with Draw's kOpaqueRunCode at +0, div2mask +8,
-// kGeneralRLEOpaqueRunCode +0xb, Draw's guard +0xf, kGeneralRLEMaxRunLength
-// +0x10, DrawCreatureImpl's guard +0x14 and its kOpaqueRunCode +0x16; ours
-// puts DrawCreatureImpl's kOpaqueRunCode at +0xc and div4mask at +0xe. A
-// counter 13 higher (`$S25`) gives retail's layout and all four exact:
-// `#include <string>` before cspriteframe.h supplies exactly that. It is not
-// the cause, though: with it the editors' ~CSpriteFrame calls the array
-// operator delete that <new> declares (47.16%), and the game's guards move
-// too (Draw, DrawCreatureImpl, DrawAdvObjShadowImpl, DrawTileShadow and
-// DrawSpellEffect 99.95-99.98%). The game's retail object does run the
-// std::ctype<wchar_t>::id guard (docs/vc6/runtime-link.md), yet needs `$S12`;
-// only an include after DrawSpellEffect gives both. What numbers thirteen
-// more entities before EncodeGeneral in the editor's object is open
-// (HOMM3_C1XX_SLOG, 2026-12-11: today's editor compile draws five
-// static-member numbers, two initializers, then the guards from `$S12`).
-// <new> anywhere in the unit, even after ~CSpriteFrame, gives operator
-// delete its throw() and drops the destructor's EH frame (47.16), so the
-// editor's object never saw <new>; every standard header that reaches
-// `$S25` (<string>, <istream>, <sstream>, <strstream>, <fstream>, <bitset>
-// through gamecontext.h) brings it. The Libraries headers forced alone or
-// together reach `$S17` at most (csprite.h with exceptions.h); windows.h
-// and the MFC headers do not compile in this unit. Moving
-// Draw's or DrawCreatureImpl's static to the top of its function reordered
-// them but reached neither layout.
+// The local statics' names count too: `?<n>` is the scope the static opens
+// in, numbered through the function. Both retail layouts need
+// DrawCreatureImpl's kOpaqueRunCode in scope 12 (`?M@`), Draw's form of
+// the leading dispatch (`if ... else if`); a plain second `if` gives 11.
+// With scope 12, `homm3 verify bss-order`'s walk reproduces the game's
+// retail .bss (0x69689c..0x6968b7) only with EncodeGeneral's guard at
+// `$S38` (26 numbers before it; HOMM3_C1XX_SSHIFT 7:26 gives the object
+// byte for byte), and the editor's (h3maped 0x1a9910..0x1a9927) at `$S15`
+// or `$S21`. The game's precompiled header (the forced `<string>` of
+// game_o2_mt_gr_windows_string, `$S25`) and the editors' Libraries compile
+// (`$S12`) do not reach those numbers, but each puts div4mask where its
+// image's AND width needs it (game word, editors dword), so every function
+// is exact in all three images. Which headers numbered the other 13 (game)
+// and 3 or 9 (editor) entities is open; the editors saw no `<new>`, which
+// `<string>` would bring (~CSpriteFrame's EH frame, 47.16%), and the MFC
+// headers number too many (afx.h `$S39`, afxwin.h `$S127`).
 // A single row cursor. The three-quarter blend evaluates its div2mask term
 // first, as Loki's h3maped does; div4mask's placement (and so its AND
 // width) depends on EncodeGeneral's dynamically initialized kMaxRunLength in

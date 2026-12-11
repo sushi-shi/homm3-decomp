@@ -112,6 +112,9 @@ game_o2_mt_gr_windows_yx = [
 # (docs/vc6/runtime-link.md, "Static initializers name each unit's headers").
 # genericresource takes it as a ResourceManager source of the same kind
 # (2026-12-05): its game object's guard 0x4d5b80 is its only contribution.
+# cspriteframe takes it too (2026-12-11): with DrawCreatureImpl's static in
+# its retail scope the forced header's numbering puts div4mask where the
+# game's word AND needs it (note above CSpriteFrame::DrawTileShadow).
 game_o2_mt_gr_windows_string = [
   "/nologo",
   "/c",
@@ -595,7 +598,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "cspriteframe"
 module = "codec"
 source = "src/ResourceManager/cspriteframe.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "events"

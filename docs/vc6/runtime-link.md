@@ -176,6 +176,17 @@ Those calls identify no later Windows stream or locale dependency. The
 initializer table proves the guard at 0x47f3e0 ran. Its exact include path
 and position in the original game source remain unknown.
 
+Resolved (2026-12-11, lane OV4): the `$S12` requirement came from a wrong
+local-static name, not from the header. A static's decorated name carries
+the scope it opens in, and DrawCreatureImpl's `else if` dispatch (Draw's
+form) numbers its kOpaqueRunCode `?M@` rather than `?L@`. With that name the
+walk model reproduces the game's retail `.bss` only at `$S38` and the
+editor's at `$S15` or `$S21`; the forced `<string>` (`$S25`) gives the game
+its word AND and the editors' bare compile (`$S12`) their dword AND, so
+cspriteframe now takes game_o2_mt_gr_windows_string and is exact in all
+three images. What numbered 26 entities in the game and 3 or 9 in the
+editors is still unknown.
+
 Six more game objects take the forced header (2026-12-03): `font`,
 `csprite`, `palette`, `sample`, `resource` and `csequence`. Both editors
 link the same six from the Libraries archive and neither retail image runs
