@@ -85,8 +85,8 @@ enum ERecruitCreatureSlot {
 // numberToBuy != 0 && maxAvail > 0 && !view_only (the confirm
 // control), +0x54 on maxAvail > 0 && !view_only, and +0x58 is the
 // dialog's slider - the same pass drives its SetResolution/SetState
-// slots. Their NAMES are unattested, so they keep ordinal
-// placeholders. The constructor proves +0x4c is recruit_info and proves
+// slots: m_acceptButton, m_maximumButton and m_quantitySlider (role
+// names; no native spelling). The constructor proves +0x4c is recruit_info and proves
 // +0x50/+0x54 are button pointers: their derived-to-widget conversions
 // materialize the exact temporary consumed by vector<widget*>::push_back.
 class TRecruitWindow : public heroWindow {
@@ -204,7 +204,7 @@ public:
     // only the town constructor tags itself, and ::Close tests the tag
     // before it refreshes the town page behind the dialog. The 0x62
     // spelling is retail's own immediate, stored and compared; the name
-    // is the house ordinal placeholder.
+    // is a role name.
     enum ERecruitSource {
         RECRUIT_SOURCE_NONE = -1,
         RECRUIT_SOURCE_TOWN = 0x62

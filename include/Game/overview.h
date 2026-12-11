@@ -101,9 +101,11 @@ enum EOverviewIconId {
 // the retail helper at 0x51e670. Dreamcast only exposes a forward reference
 // for this class; the member names below describe retail-proven roles.
 struct overview_item_record {
-    // The adventure-object type of this category; UpdateFlaggableIcon
-    // (0x51e670) also uses it as the icon frame, and DoRollover selects the
-    // corresponding object description.
+    // The category code: a creature-generator subtype (below 80) or an
+    // ASCII letter ('R' lighthouse, 'P' elemental and 'Q' golem
+    // conflux dwellings, 'S'/'T' garrisons, 'U' abandoned mine, 'W'
+    // shipyard). UpdateFlaggableIcon (0x51e670) uses it as the FlagPort.def
+    // frame and DoRollover branches on it; it is not an object type.
     int m_itemType;
     // How many of the player's flagged objects fall in this category,
     // incremented during construction and formatted as "%i".

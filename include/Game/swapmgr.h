@@ -31,11 +31,13 @@ public:
     // 0x5ae430 switches the arrows; the manager feeds chatText to CChatManager.
     textWidget* m_chatText;  // +0x4c  chat transcript consumed by CChatManager
     CSwapManagerChatEdit* m_chatEdit;  // +0x50, rollover suppressed while focused
-    bitmapBorder* m_leftArrow;  // +0x54  left-army count arrow
-    bitmapBorder* m_rightArrow;  // +0x58  right-army count arrow
-    // 0x5ae500 sets this for a network trade between distinct human owners;
-    // SendHeroUpdate and CanModHero use it for the two-player handshake.
-    button* m_receiveButton;        // +0x5c  transfer control
+    // The trade-direction overlays (trarrowl/trarrowr.pcx); UpdateArrows
+    // shows the one pointing from the giver to the receiver.
+    bitmapBorder* m_leftArrow;  // +0x54
+    bitmapBorder* m_rightArrow;  // +0x58
+    // The "trrecb.def" receive-from-ally button UpdateArrows enables and
+    // disables.
+    button* m_receiveButton;        // +0x5c
     int m_field60;       // +0x60  Complete-only tail (allocation extent proof)
 
     TSwapWindow(hero** heroes);

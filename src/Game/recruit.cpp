@@ -490,14 +490,10 @@ void recruitUnit::Close()
 }
 
 // E:\gamedcs\recruit.cpp:492
-// The last two arms are NOT a typo and NOT the inverse of
-// SiegeMonsterToSiegeArtifact: retail's jump table sends the Ammo Cart
-// artifact (5) to the First Aid Tent creature (0x93) and the First Aid
-// Tent artifact (6) to the Ammo Cart creature (0x94), while the
-// creature->artifact switch inlined into recruitUnit::Update pairs
-// them the other way round (0x93->6, 0x94->5). Both directions are
-// transcribed exactly as the bytes read them.
-// no out-of-line retail body:
+// Both directions pair each war machine with its own artifact (Ammo Cart
+// artifact 5 with creature 0x94, First Aid Tent 6 with 0x93), exactly
+// inverse to each other.
+// SiegeMonsterToSiegeArtifact has no out-of-line retail body:
 // recruitUnit::Update is its only call site, so /Ob2
 // inlined it there as the jump table at 0x5504d4 and /OPT:REF dropped
 // the unreferenced standalone copy. Dreamcast records an external
