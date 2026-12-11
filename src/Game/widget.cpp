@@ -11,18 +11,20 @@
 #include "window.h"
 #include "winmgr.h"
 
+// Dead in retail (debug build only; SoD 3.1 /Od 0x727850, unconfirmed in
+// Complete): the headers of the constructor's off-screen report.
 #ifdef _DEBUG
 #include <strstream>
 
 #include "kbwin.h"
 #endif
 
-// Dead in retail (SoD 3.1 /Od 0x727850): the off-screen report is _DEBUG
-// code. The /Od build (debug CRT) has it between the rectangle and the id
-// stores; DC, a release build, leaves exactly there a 22-line gap
-// (56..77) in an otherwise contiguous body, and no release build (SoD 3.1
-// English, SoD 3.2, Complete) has its strings. The stores follow the /Od
-// order, which retail's scheduled body does not contradict.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x727850, unconfirmed in
+// Complete): the off-screen report. The /Od build (debug CRT) has it between
+// the rectangle and the id stores; DC, a release build, leaves exactly there
+// a 22-line gap (56..77) in an otherwise contiguous body, and no release
+// build (SoD 3.1 English, SoD 3.2, Complete) has its strings. The stores
+// follow the /Od order, which retail's scheduled body does not contradict.
 VA(0x005fe340, 0x62)
 DC_ADDRESS(0x196b4c, 0x88)
 MAC_ADDRESS(0x20a504, 0x54)
