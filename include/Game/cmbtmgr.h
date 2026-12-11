@@ -548,9 +548,9 @@ public:
         int Facing;                 // +0x14
         int Sequence;                 // +0x18
         int Frame;                 // +0x1c
-        // The army slot of the main building's, lower tower's or upper
-        // tower's defender. DamageWall reads it when that target falls and
-        // marks the stack removed.
+        // Army-slot indexes for the main building, lower tower and upper
+        // tower defenders. DamageWall reads one selected slot when the
+        // corresponding target falls and marks that stack dead.
         int m_armySlot;                 // +0x20
     };
     // Original nested TArcherID (DC 0x431f), in the same order used by
@@ -681,16 +681,18 @@ public:
     // gpCombatManager, with and without the hypnotize flip.
     hero* Heroes[NUM_SIDES];  // +0x53cc
     int iSideSpellPower[NUM_SIDES];  // +0x53d4
-    // A per-side latch berserk_attack (0x4222c0) raises, indexed by
-    // SIDE as a byte, on exactly one path: when a berserked stack's
-    // chosen target turns out to be on its OWN side. Name awaits a
-    // writer - no roster or string reaches the pair.
+    // The hero reactions, per side. PlayDoh asks the side's hero for its
+    // defeat pose (chs_defeat) and PlayYeah for its victory pose
+    // (chs_victory); drawing's hero cycle plays each once a round while a
+    // local human controls the acting stack. ProcessDeath raises
+    // PlayDoh for the owner of a dying stack (60%), else PlayYeah for the
+    // enemy; PlayDoh also follows friendly fire: a berserk stack hitting
+    // its own side (GoBerserk, berserk_attack) and Chain Lightning
+    // reaching it. InitNonVisualVars (0x463c60) clears the four pairs in
+    // the order (0x53e0, 0x53e1), (0x53e2, 0x53e3), (0x53dc, 0x53dd),
+    // (0x53de, 0x53df) - each pair written HIGH slot first, which is the
+    // `x[0] = x[1] = 0` chained form.
     unsigned char PlayDoh[NUM_SIDES];  // +0x53dc
-    // Three more per-side byte pairs, all cleared together by
-    // InitNonVisualVars (0x463c60) in the order (0x53e0, 0x53e1),
-    // (0x53e2, 0x53e3), (0x53dc, 0x53dd), (0x53de, 0x53df) - each pair
-    // written HIGH slot first, which is the `x[0] = x[1] = 0` chained
-    // form. No reader is decoded for any of them.
     unsigned char PlayYeah[NUM_SIDES];  // +0x53de
     unsigned char DohPlayedThisRound[NUM_SIDES];  // +0x53e0
     unsigned char YeahPlayedThisRound[NUM_SIDES];  // +0x53e2
@@ -826,7 +828,9 @@ public:
     // excludes that stack from both of its censuses.
     int currArmyGroup;  // +0x132b8
     int currArmyIndex;  // +0x132bc
-    // The side whose stack is acting: get_hex_attack_value (0x436180)
+    // The side CONTROLLING the acting stack: SetNextArmy stores the
+    // stack's get_controlling_side(), which Hypnotize flips, while
+    // currArmyGroup keeps the owner. get_hex_attack_value (0x436180)
     // rejects a neighbour whose army::group equals it.
     int currControl;  // +0x132c0
     // The automation-preference gate. is_computer_action (0x474bf0)
@@ -952,7 +956,8 @@ public:
     bool InPlacementPhase;  // +0x13d68
     // Cleared by Open just before the acting pair is stamped.
     long turn_number;  // +0x13d6c
-    // Placement inset measured in combat-grid columns. command.obj's
+    // The attacker's Tactics level minus the defender's (Open). Its sign
+    // picks the side that places its stacks (Open, NextArmy); command.obj's
     // is_outside_placement_boundry reads it at +0x13d70 and forms the
     // two side limits as 2*n+1 and 2*n+15 respectively.
     int BattleTacticsAdvantage;  // +0x13d70
@@ -972,13 +977,13 @@ private:
 
     static const TArcherTraits ArcherTraits[kNumTownTypes];
 
-    // "Move order is reversed for this combat": find_move_order
-    // (0x41f179) reads it through the gpCombatManager GLOBAL - not
-    // through its own `this` - and, when it is set, keys every stack
-    // that is not already flagged with the NEGATED speed, which turns
-    // the descending sort into an ascending one. move_toward (0x41f580)
-    // is the second reader. Byte width is proven by the `mov al, [ecx +
-    // 0x13de4] / test al, al` pair.
+    // The round's wait phase. NextArmy raises it once every stack that
+    // did not wait has acted, clearing each creatureWaiting flag; Open
+    // and ResetRound lower it. While it is set actsBefore orders by
+    // ascending speed (find_move_order's AI prediction negates the speed
+    // for the same reason), new_turn and bad morale are skipped, and
+    // SetNextArmy skips the Wraith drain. Byte width is proven by the
+    // `mov al, [ecx + 0x13de4] / test al, al` pair.
     bool in_second_phase;  // +0x13de4
 
     // The DEFENDING hero's combat snapshot, taken by InitNonVisualVars
@@ -1892,9 +1897,10 @@ extern combatManager* gpCombatManager;
 // Two single-byte .bss flags that are always read as a PAIR, in this
 // order, and always to suppress something: CalculateGainedExperience
 // (0x46a350) docks 500 experience when either is set, and two more
-// cmbtmgr bodies (0x463fc9, 0x46a077) test the same pair. NAMES ARE
-// UNATTESTED - no DC global, roster or string reaches either byte; the
-// names are role-derived. Both are declared below g_surrenderCost.
+// cmbtmgr bodies (0x463fc9, 0x46a077) test the same pair. They are
+// gbRetreatWin and gbSurrenderWin (Dreamcast has bRetreatWin), defined in
+// global.cpp and declared in hero.h; CheckWin raises them from
+// SideRetreated and SideSurrendered.
 // Open also takes two GameTime stamps on its way in, both shared with other
 // compilands - 0x698998 with advmgr.obj's own Open/Main/ProcessKeyPress
 // and command.obj's animation frame pacer, 0x6989b8 with Main and

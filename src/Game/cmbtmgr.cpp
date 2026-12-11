@@ -808,7 +808,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
     // the row tables are indexed [numArmies-1][nth stack placed] and yield a
     // position ordinal, which indexes initial_positions [side][ordinal]; the
     // surrounded table gives the hex directly. Which row table applies turns
-    // on the defending hero's formation byte.
+    // on each side's own hero: its formation bit, for a human side only.
     DATA(0x0063d0a8) static const int initial_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 1, 35, 69, 86, 103, 137, 171 },
         { 15, 49, 83, 100, 117, 151, 185 }

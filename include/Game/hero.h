@@ -238,7 +238,7 @@ public:
 class boat;
 
 // The two combat latches hero::Deallocate consults before dismissing the
-// army and before re-rolling the garrison. Defined in cmbtmgr.cpp
+// army and before re-rolling the garrison. Defined in global.cpp
 // (0x6985a3 / 0x697744); declared here rather than by including
 // cmbtmgr.h, which hero.obj's include closure does not otherwise need.
 extern bool gbRetreatWin;
