@@ -1174,6 +1174,25 @@ value symbol (`value` / `valuenew`: key, opcode, operands) and the phase
 checkpoints. All hooks are passive (the replay's object equals the plain
 one).
 
+**A dereference's hash follows its base's symbol number (2026-12-12, lane
+FY3).** For a kind-6 operand (a load through a base) the low 16 bits are
+`7 + (hash(base) << 8)`: a category-3 base (an expression symbol, hash
+`key << 6`) contributes its key's low two bits at bits 14..15, a
+category-4 base (a declared local, a temporary or an inlined callee's
+`this`, hash `key << 5`) its key's low three bits at bits 13..15. Category-4
+keys run through the function's declared locals and temporaries in
+declaration order first (whole body, 4 upwards after `this` and the
+parameters) and the inliner's symbols after them, so one declared local
+more or fewer moves every inlined handle's key by one. The map editor's
+`TGameMap::_TImpl::_readHeroSettings` (h3maped 0x426a65) adds its loaded
+array data (base: the inlined `get()`'s handle address) to a
+strength-reduced offset (category 3, key 0x1a6, hash 0x6980). With a bool
+per flag (four of them) the handle was symbol 0x14 (hash 0x8007, data
+first, 91.44); with the one bool every flag is read into it is 0x11 (hash
+0x2007, offset first, exact). Read the `rank` line's `base{... s=4:KEY}`
+before counting value-numbered expressions: the base's key is usually the
+nearer of the two.
+
 #### Destructive operands can constrain wide getter results (2026-10-05)
 
 The mage-guild handler (`0x005ce370`, 96.8650%) distinguishes operand

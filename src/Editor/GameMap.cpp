@@ -2948,55 +2948,43 @@ bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGam
 // The map's customized heroes (Shadow of Death maps): per hero a flag,
 // then each customized part behind its own flag. The flags, experience and
 // sex come through readValue, the Complete-era read form of the campaign
-// editor's header reader (h3ccmped GameMapHeader.cpp); Loki's one reused
-// byte flag local is RoE-era. The inline replay fits the lighter,
-// free-helper reads: they leave retail's budget for the prototype handles'
-// get() splits and the skills map constructor. Retail normalizes the
-// secondary-skills, artifacts, biography and primary-skills flags
-// (setne/test) before testing them, so those keep bool locals; it
-// sign-extends the sex before testing -1. The secondary-skills stream
-// temporary preserves its construction/assignment EH states. Retail keeps
-// ~TArtifactContainer out of line: TArray's destructor with its cursor
-// declared ahead of the loop (Array.h) is cheap enough to expand in it,
-// and the veto then reverts the container's (89.64 -> 91.44). Residual,
-// registers only: retail has the stream in EBX from entry, the prototype
-// in EDI and no zero register (cmp byte [..], 0 / push 0 / and [..], 0);
-// here the prototype shares ESI with its handle, the stream takes EDI and
-// zero EBX. readValue<string> for the biography fixes EBX (93.36 before
-// the destructor) but is an out-of-line call retail does not make. Failed
-// probes: an empty explicit ~TArtifactContainer, named artifact or
-// secondary-skills locals, a signed char sex, a bool experience flag; for
-// the registers (2026-12-06, 91.44 unless noted) the prototype through
-// begin()[heroID], *(begin() + heroID), a pointer, (&array[0])[heroID];
-// an array reference or a begin() local 89.44; an unsigned hero counter
-// 91.09; a `TRawIStream& stream = *pIStream;` alias for every read
-// (constructors given pIStream or &stream) is byte-identical.
-// The register split follows one operand-rank tie (HOMM3_VC6_RANK_TRACE,
-// 2026-12-11): the prototype is `data + offset`, the loaded array data
-// (hash 0x8007) against the strength-reduced offset, value symbol 0x1a6
-// (hash (0x1a6 & 0x3ff) << 6 = 0x6980), so the data leads and its handle
-// register is reused. Retail's `offset + data` needs the offset's value
-// number at 0x201..0x3ff mod 0x400, 91 to 601 more value-numbered
-// expressions ahead of it. compile-m (2026-12-12): one assembly over 64
-// declaration offsets, so the count is the function's own; a THeroID loop
-// counter (as _onRemovingPlayable's) or a THeroID subscript is flat.
+// editor's header reader (h3ccmped GameMapHeader.cpp). Every flag goes
+// through the one bool: retail normalizes four of them (setne/test; the
+// four whose guarded statement builds a temporary with a destructor) and
+// tests the other three as bytes, and VC6 makes both forms of the same
+// two statements. It sign-extends the sex before testing -1. The
+// secondary-skills stream temporary preserves its construction/assignment
+// EH states. Retail keeps ~TArtifactContainer out of line: TArray's
+// destructor with its cursor declared ahead of the loop (Array.h) is cheap
+// enough to expand in it, and the veto then reverts the container's.
+// A bool per flag is three declared locals too many (2026-12-12): the
+// prototype is `array data + strength-reduced offset`, the operand sort
+// (docs/vc6/regalloc.md, operand ranks) ties on cost and compares the
+// hashes, and the data's hash is the low three bits of its handle
+// temporary's symbol number, which follows the function's declared locals
+// and temporaries. With four bools the handle is symbol 0x14 and leads
+// (the prototype then shares ESI with it, the stream takes EDI and zero
+// EBX, 91.44); with 0x10..0x13 the offset leads as in retail (prototype
+// EDI, stream EBX, no zero register).
 VA(0x00426a65, 0x215)
 void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
 {
     for (int heroID = 0; heroID < kNumHeroes; heroID++) {
-        if (!readValue<signed char>(*pIStream))
+        bool bCustom = readValue<signed char>(*pIStream) != 0;
+        if (!bCustom)
             continue;
         THeroPrototype& prototype = (*_m_pProperties->m_aHeroPrototype)[heroID];
-        if (readValue<signed char>(*pIStream))
+        bCustom = readValue<signed char>(*pIStream) != 0;
+        if (bCustom)
             prototype.setExperience(readValue<long>(*pIStream));
-        bool bHasSecondarySkills = readValue<signed char>(*pIStream) != 0;
-        if (bHasSecondarySkills)
+        bCustom = readValue<signed char>(*pIStream) != 0;
+        if (bCustom)
             prototype.setSecondarySkills(THeroPrototype::TSecondarySkills(pIStream, version));
-        bool bHasArtifacts = readValue<signed char>(*pIStream) != 0;
-        if (bHasArtifacts)
+        bCustom = readValue<signed char>(*pIStream) != 0;
+        if (bCustom)
             prototype.setArtifacts(THeroPrototype::TArtifactContainer(pIStream, version));
-        bool bHasBiography = readValue<signed char>(*pIStream) != 0;
-        if (bHasBiography) {
+        bCustom = readValue<signed char>(*pIStream) != 0;
+        if (bCustom) {
             string biography;
             *pIStream >> biography;
             prototype.setBiography(biography);
@@ -3004,10 +2992,11 @@ void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
         int sex = readValue<signed char>(*pIStream);
         if (sex != -1)
             prototype.setSex(sex);
-        if (readValue<signed char>(*pIStream))
+        bCustom = readValue<signed char>(*pIStream) != 0;
+        if (bCustom)
             prototype.setSpells(THeroPrototype::TSpells(pIStream, version));
-        bool bHasPrimarySkills = readValue<signed char>(*pIStream) != 0;
-        if (bHasPrimarySkills)
+        bCustom = readValue<signed char>(*pIStream) != 0;
+        if (bCustom)
             prototype.setPrimarySkills(THeroPrototype::TPrimarySkills(pIStream, version));
     }
 }
