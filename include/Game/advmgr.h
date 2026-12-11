@@ -760,15 +760,16 @@ public:
         // `max(180, elapsed)`, so it is the least step, not a ceiling.
         ADVENTURE_ANIMATION_INTERVAL = 180
     };
-    // The adventure screen's help-id band, proven by ProcessSelect's
-    // shared tail: after the widget switch it answers a right-click
-    // (MESSAGE_MODIFIER_RIGHT) on any id in this inclusive range with one
-    // general-text row through NormalDialog, and ignores every id outside
-    // it. Bounds are retail's own `cmp 0x7d0 / jl` and `cmp 0x898 / jg`;
-    // no surviving symbol names the band, so the spelling is provisional.
-    enum EAdventureHelpIds {
-        ADV_HELP_ID_FIRST = 2000,
-        ADV_HELP_ID_LAST = 2200
+    // The bottom view's (status window's) widget band: 0x7d0 is
+    // type_bottom_view_window's BOTTOM_VIEW_BACKGROUND_ID and its ids run
+    // up from there. ProcessSelect answers a right-click
+    // (MESSAGE_MODIFIER_RIGHT) on any id in this inclusive range with
+    // GENERAL_TEXT_STATUS_WINDOW_HELP, and ProcessDeSelect cycles the
+    // bottom view on a click in it. Bounds are retail's own `cmp 0x7d0 /
+    // jl` and `cmp 0x898 / jg`; no surviving symbol names the band.
+    enum EBottomViewIdBand {
+        BOTTOM_VIEW_ID_FIRST = 2000,
+        BOTTOM_VIEW_ID_LAST = 2200
     };
     enum EAdventureSoundExtent {
         ADVENTURE_ACTIVE_SOUND_COUNT = 4,

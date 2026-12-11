@@ -1692,7 +1692,7 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
     }
 
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
-        && msg.codeY >= ADV_HELP_ID_FIRST && msg.codeY <= ADV_HELP_ID_LAST) {
+        && msg.codeY >= BOTTOM_VIEW_ID_FIRST && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
         // Row 110 is the only help string the whole adventure-button band
         // answers with; its enum name describes that role.
         NormalDialog((*GameText)[GENERAL_TEXT_STATUS_WINDOW_HELP],
@@ -1836,7 +1836,7 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         break;
     }
 
-    if (msg.codeY >= ADV_HELP_ID_FIRST && msg.codeY <= ADV_HELP_ID_LAST) {
+    if (msg.codeY >= BOTTOM_VIEW_ID_FIRST && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
         if (BottomViewOverride == BVTYPE_KINGDOM) {
             OverrideBottomView(BVTYPE_NEW_TURN, -1);
         } else if (BottomViewOverride != BVTYPE_NONE) {
