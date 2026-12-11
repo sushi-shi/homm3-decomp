@@ -1859,7 +1859,7 @@ void TCampaignBrief::ScenarioStruct::applyMapHeader(NewSMapHeader* mapHeader)
     m_heroPlaceholders = mapHeader->m_placeholders;
     for (int slotIndex = 0; slotIndex < kNumPlayers; ++slotIndex)
         setCrossoverHeroCount(slotIndex,
-            mapHeader->PlayerSlotAttributes[slotIndex].m_defaultPlaceholders);
+            mapHeader->PlayerSlotAttributes[slotIndex].m_numPlaceholders);
 }
 
 // The original name is unknown; it returns the virtual pool query directly,

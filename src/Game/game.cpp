@@ -6086,7 +6086,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 
     int count = infile->read(&hasRandomHero, sizeof(hasRandomHero));
     nonRandomHeroId = static_cast<THeroID>(readHeroId(infile, mapVersion));
-    m_defaultPlaceholders = 0;
+    m_numPlaceholders = 0;
     if (nonRandomHeroId != eHeroNone) {
         nonRandomHeroCustomPortrait =
             static_cast<THeroID>(readHeroId(infile, mapVersion));
@@ -6099,7 +6099,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 
     m_heroes.clear();
     if (mapVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        m_defaultPlaceholders = readValue<unsigned char>(infile);
+        m_numPlaceholders = readValue<unsigned char>(infile);
         count = readLittleEndianValue<int>(infile);
         int heroIndex;
         type_map_hero_identity identity;

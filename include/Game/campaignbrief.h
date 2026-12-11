@@ -116,7 +116,7 @@ public:
 
     private:
         // Per-player crossover hero counts: applyMapHeader copies
-        // each player slot's m_defaultPlaceholders here. External
+        // each player slot's m_numPlaceholders here. External
         // initialization uses the setter; scenario queries own the reads.
         int m_crossoverHeroCounts[kNumPlayers];
 

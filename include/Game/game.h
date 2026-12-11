@@ -362,7 +362,7 @@ public:
         THeroID nonRandomHeroId;
         THeroID nonRandomHeroCustomPortrait;
         char nonRandomHeroCustomName[12];
-        int m_defaultPlaceholders;
+        int m_numPlaceholders;
         // Hero IDs and names read from the map player slot.
         std::vector<type_map_hero_identity> m_heroes;
 
@@ -382,7 +382,7 @@ public:
             nonRandomHeroId = eHeroNone;
             nonRandomHeroCustomPortrait = eHeroNone;
             nonRandomHeroCustomName[0] = 0;
-            m_defaultPlaceholders = 0;
+            m_numPlaceholders = 0;
         }
 
         // Retail extracts this PC-only reader from NewSMapHeader::Read and
