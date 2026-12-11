@@ -39,7 +39,8 @@ DATA(0x0069ca50) CHotSeatMan* pHotSeatMan = NULL;
 bool InitRemote(eNetGameType netGameType, const char* sUserName);
 bool InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 
-// Unreferenced in SoD 3.1 (/Od 0x5be2c0) and linked out of Complete.
+// Dead in retail (never called; SoD 3.1 /Od 0x5be2c0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0ffaac, 0x12)
 OD_ADDRESS(0x5be2c0, 0x32)
 DC_LOC(94, 8)
@@ -257,8 +258,9 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     : CHeroWindowEx(284, 194, 232, 212,
                     SAVEBACK | DROP_SHADOW)
 {
-    // Dead in retail (SoD 3.1 /Od 0x5c1280): a first local zeroed here
-    // that nothing reads (name not recovered); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5c1280, unconfirmed in
+    // Complete): a first local zeroed here that nothing reads (name not
+    // recovered).
     int unused = 0;
 
     Widgets.reserve(6);
@@ -1103,9 +1105,9 @@ DC_ADDRESS(0x100f94, 0xc4)
 DC_LOC(1495, 42)
 bool TMultiPlayerWindow::OnDirectHost()
 {
-    // Dead in retail (SoD 3.1 /Od 0x5c0ee0): four of a DPCOMPORTADDRESS's
-    // five fields filled (never the parity) while InitRemote is passed NULL;
-    // unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5c0ee0, unconfirmed in
+    // Complete): four of a DPCOMPORTADDRESS's five fields filled (never the
+    // parity) while InitRemote is passed NULL.
     DPCOMPORTADDRESS comportInfo;
     comportInfo.dwComPort = 1;
     comportInfo.dwBaudRate = CBR_19200;
@@ -1363,9 +1365,10 @@ DC_ADDRESS(0x101374, 0x19c)
 DC_LOC(1665, 73)
 bool TMultiPlayerWindow::OnDirectJoin()
 {
-    // Dead in retail (SoD 3.1 /Od 0x5c2180): the unused port settings, as
-    // in OnDirectHost but at 57600 baud, and enumFailed cleared ahead of
-    // the retry loop that always assigns it; unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5c2180, unconfirmed in
+    // Complete): the unused port settings, as in OnDirectHost but at 57600
+    // baud, and enumFailed cleared ahead of the retry loop that always assigns
+    // it.
     DPCOMPORTADDRESS comportInfo;
     comportInfo.dwComPort = 1;
     comportInfo.dwBaudRate = CBR_57600;
@@ -1640,8 +1643,9 @@ bool TMultiPlayerWindow::OnHotSeat()
     return true;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5c3dc0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // The ordinary platform query uses the PC ANSI OSVERSIONINFO representation.
-// Unreferenced in SoD 3.1 (/Od 0x5c3dc0) and linked out of Complete.
 DC_ADDRESS(0x101cfc, 0x5c)
 OD_ADDRESS(0x5c3dc0, 0x4b)
 DC_LOC(2061, 15)
