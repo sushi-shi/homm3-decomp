@@ -1669,8 +1669,8 @@ int swapManager::Main(message& msg)
                     NormalDialog(
                         gText,
                         rightMouse
-                            ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                            : hero::PRIMARY_STAT_DIALOG_TYPE,
+                            ? NORMAL_DIALOG_POPUP
+                            : NORMAL_DIALOG_DEFAULT,
                         -1, -1, RES_SECONDARY_SKILL,
                         m_heroes[skillHero]->get_secondary_skill(
                             TSecondarySkill(skill))
@@ -1851,8 +1851,8 @@ int swapManager::Main(message& msg)
                         gpGame->ShowMoraleInfo(
                             m_heroes[0],
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE);
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT);
                     break;
 
                 case kSwapRolloverLuckLeft:
@@ -1861,8 +1861,8 @@ int swapManager::Main(message& msg)
                         gpGame->ShowLuckInfo(
                             m_heroes[0],
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE);
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT);
                     break;
 
                 case kSwapRolloverExperienceLeft:
@@ -1876,8 +1876,8 @@ int swapManager::Main(message& msg)
                         NormalDialog(
                             gText,
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -1892,8 +1892,8 @@ int swapManager::Main(message& msg)
                         NormalDialog(
                             gText,
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -1907,8 +1907,8 @@ int swapManager::Main(message& msg)
                         NormalDialog(
                             gText,
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -1921,8 +1921,8 @@ int swapManager::Main(message& msg)
                         gpGame->ShowMoraleInfo(
                             m_heroes[1],
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE);
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT);
                     break;
 
                 case kSwapRolloverLuckRight:
@@ -1931,8 +1931,8 @@ int swapManager::Main(message& msg)
                         gpGame->ShowLuckInfo(
                             m_heroes[1],
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE);
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT);
                     break;
 
                 case kSwapRolloverExperienceRight:
@@ -1946,8 +1946,8 @@ int swapManager::Main(message& msg)
                         NormalDialog(
                             gText,
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -1962,8 +1962,8 @@ int swapManager::Main(message& msg)
                         NormalDialog(
                             gText,
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -1977,8 +1977,8 @@ int swapManager::Main(message& msg)
                         NormalDialog(
                             gText,
                             rightMouse
-                                ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;

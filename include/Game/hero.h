@@ -275,10 +275,11 @@ public:
     enum {
         // The first portrait row past the heroes' own (a campaign hero's).
         CUSTOM_NAME_CAMPAIGN_PORTRAIT = kNumHeroes,
-        PRIMARY_STAT_DIALOG_TYPE = 1,
-        PRIMARY_STAT_QUICK_DIALOG_TYPE = 4,
-        PRIMARY_STAT_DIALOG_Y = 28,
-        PRIMARY_STAT_RESOURCE_FIRST = 31,
+        // The y of the hero screen's NormalDialogs: ViewStat, ViewArtifact
+        // and the two dismiss prompts.
+        HERO_SCREEN_DIALOG_Y = 28,
+        // The dialog icon's qualifier high word 1: type_dialog_icon::set
+        // prints the low word as a quantity ("%d %s").
         PRIMARY_STAT_RESOURCE_QUANTITY = 0x10000
     };
     // The nineteenth equipped position - the one Shadow of Death added on
@@ -1057,7 +1058,7 @@ DC_LOC(634, 2)
 inline int hero::GetMaxMana() const
 {
     return static_cast<int>(
-        GetPrimarySkill(3) * 10 * GetIntelligenceFactor());
+        GetPrimarySkill(ePriSkillKnowledge) * 10 * GetIntelligenceFactor());
 }
 
 // Hero.h source helpers called by Dreamcast and inlined in Complete's
@@ -1104,7 +1105,7 @@ inline int hero::GetPrimarySkill(int skill) const
         return 99;
     if (stats[skill] > 0)
         return stats[skill];
-    if (skill >= 2)
+    if (skill >= ePriSkillPower)
         return 1;
     return 0;
 }

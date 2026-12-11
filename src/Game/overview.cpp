@@ -1171,7 +1171,7 @@ void game::Overview()
         if (minePool[mineIndex].playerOwner == gpGame->GetLocalPlayerGamePos()
                 && !minePool[mineIndex].is_abandoned
                 && minePool[mineIndex].type >= 0
-                && minePool[mineIndex].type <= 6)
+                && minePool[mineIndex].type <= GOLD)
             res[minePool[mineIndex].type]++;
     }
 
@@ -1386,8 +1386,8 @@ static void show_artifact(hero* currHero,
     } else if (artifact.type != eArtifactNone) {
         NormalDialog(
             artifact.get_description().c_str(),
-            right_mouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                        : hero::PRIMARY_STAT_DIALOG_TYPE,
+            right_mouse ? NORMAL_DIALOG_POPUP
+                        : NORMAL_DIALOG_DEFAULT,
             -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 }
@@ -1492,8 +1492,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 NormalDialog(
                     akSSkillTraits[skill].m_levelNames[
                         currHero->get_secondary_skill(TSecondarySkill(skill)) - 1],
-                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                    bRightMouse ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                     -1, -1, RES_SECONDARY_SKILL, frame,
                     -1, 0, -1, 0, -1, 0);
                 break;
@@ -1546,22 +1546,22 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 3:
                 NormalDialog(
                     gStatDesc[codeY - OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID],
-                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                    bRightMouse ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
 
             case OVERVIEW_HERO_MORALE_ID:
                 gpGame->ShowMoraleInfo(
                     currHero,
-                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE);
+                    bRightMouse ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT);
                 break;
             case OVERVIEW_HERO_LUCK_ID:
                 gpGame->ShowLuckInfo(
                     currHero,
-                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE);
+                    bRightMouse ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT);
                 break;
 
             case OVERVIEW_HERO_LEVEL_ID: {
@@ -1572,8 +1572,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                         currHero->experience);
                 NormalDialog(
                     gText,
-                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                    bRightMouse ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
@@ -1583,8 +1583,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                         currHero->mana, currHero->GetMaxMana());
                 NormalDialog(
                     gText,
-                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                    bRightMouse ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
 
@@ -1593,8 +1593,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                        akHeroSpecificAbilities[currHero->id].m_longText);
                 NormalDialog(
                     gText,
-                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
-                                : hero::PRIMARY_STAT_DIALOG_TYPE,
+                    bRightMouse ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
