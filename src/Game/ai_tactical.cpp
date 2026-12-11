@@ -1711,6 +1711,11 @@ long type_AI_spellcaster::get_haste_value(const army* our_army, type_enchant_dat
 
 // canShoot's bool result goes straight to get_loss_combat_value's bool
 // parameter.
+// Retail bug: the protection is priced by the damage that still passes,
+// chance * (damage - damage * amount / 100). The four elemental
+// protections pass their reduction percentage as amount, so a 30%
+// protection is valued as if it stopped 70%. Antimagic passes 0 and gets
+// the whole damage, which is right for it.
 VA(0x004396e0, 0x2BC)
 DC_ADDRESS(0x03fde4, 0x27c)
 MAC_ADDRESS(0x041bd8, 0x2d8)
@@ -1759,12 +1764,12 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
             damage = total_hits;
         if (reduction >= damage)
             continue;
-        long blocked = static_cast<long>(
+        long passedDamage = static_cast<long>(
             gpCombatManager->SpellCastWorkChance(i, enemy_group, our_army, false, true, 0)
             * (damage - reduction));
         long loss = our_army->get_loss_combat_value(estimate.lowest_attack,
                                                     estimate.lowest_defense,
-                                                    ranged, blocked, false);
+                                                    ranged, passedDamage, false);
         if (loss > value)
             value = loss;
     }
