@@ -262,8 +262,14 @@ public:
         bool hasVariableDifficulty() const { return m_variableDifficulty; }
         bool load();
         bool loadScenario(int which, NewSMapHeader* mapHeader);
-        std::string getCampaignName() const;
-        std::string getCampaignDescription() const;
+        // Header inlines: the /Od SoD 3.1 build emits both as COMDATs in the
+        // getter run after TCampaignBrief's constructor (0x4a5f50, 0x4a5fa0).
+        VA(0x0045a520, 0x134)
+        MAC_ADDRESS(0x067098, 0x24)
+        std::string getCampaignName() const { return m_campaignName; }
+        VA(0x0045a660, 0x134)
+        MAC_ADDRESS(0x067074, 0x24)
+        std::string getCampaignDescription() const { return m_campaignDesc; }
         std::string getFileName() const;
         void startMusic();
         void getAvailableScenarios(unsigned char* available) const;

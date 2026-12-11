@@ -884,28 +884,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     bSetupFlash = true;
 }
 
-// Complete retains these three by-value accessors adjacent to the campaign
-// constructor; each is a plain string copy of the member.
-VA(0x0045a3e0, 0x134)
-MAC_ADDRESS(0x06774c, 0x24)
-std::string SCampaign::getCampaignFileName() const
-{
-    return CampaignFilename;
-}
-
-VA(0x0045a520, 0x134)
-MAC_ADDRESS(0x067098, 0x24)
-std::string TCampaignBrief::CampaignHeaderStruct::getCampaignName() const
-{
-    return m_campaignName;
-}
-
-VA(0x0045a660, 0x134)
-MAC_ADDRESS(0x067074, 0x24)
-std::string TCampaignBrief::CampaignHeaderStruct::getCampaignDescription() const
-{
-    return m_campaignDesc;
-}
+// Complete retains SCampaign::getCampaignFileName (customcampaign.h) and
+// the header's getCampaignName and getCampaignDescription (campaignbrief.h)
+// out of line here, adjacent to the campaign constructor.
 
 // Canonical body and VA: include/Game/game.h.
 VA_COMPGEN(0x0045a990, 0x119, CLASS_CTOR, CMapHeaderData)

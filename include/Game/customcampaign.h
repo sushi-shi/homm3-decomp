@@ -142,7 +142,12 @@ struct SCampaign {
     // basic_string::_Tidy(true) against it. Same 0x10 width, so nothing
     // after it moves.
     std::string CampaignFilename;
-    std::string getCampaignFileName() const;
+    // A header inline: the /Od SoD 3.1 build emits it as a COMDAT in the
+    // run of header getters after TCampaignBrief's constructor (0x4a5df0),
+    // and retail's out-of-line copy sits among campaignbrief.obj's COMDATs.
+    VA(0x0045a3e0, 0x134)
+    MAC_ADDRESS(0x06774c, 0x24)
+    std::string getCampaignFileName() const { return CampaignFilename; }
     unsigned char bCampaignCompleted[21];
     // TCampaignWindow's constructor (0x45ea40), the only reader outside
     // this class, needs its thirteen tests to be inline candidates for
