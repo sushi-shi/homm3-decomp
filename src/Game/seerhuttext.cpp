@@ -53,11 +53,11 @@ void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
     column->m_name = sheet->GetRow(1)[col];
 
     for (int q = 1; q < 10; ++q) {
-        column->m_quest[q].m_text0 = sheet->GetRow(5 * q - 3)[col];
-        column->m_quest[q].m_text1 = sheet->GetRow(5 * q - 2)[col];
-        column->m_quest[q].m_text2 = sheet->GetRow(5 * q - 1)[col];
-        column->m_quest[q].m_text3 = sheet->GetRow(5 * q)[col];
-        column->m_quest[q].m_text4 = sheet->GetRow(5 * q + 1)[col];
+        column->m_quest[q].m_proposalFormat = sheet->GetRow(5 * q - 3)[col];
+        column->m_quest[q].m_progressFormat = sheet->GetRow(5 * q - 2)[col];
+        column->m_quest[q].m_completionFormat = sheet->GetRow(5 * q - 1)[col];
+        column->m_quest[q].m_descriptionFormat = sheet->GetRow(5 * q)[col];
+        column->m_quest[q].m_questLogFormat = sheet->GetRow(5 * q + 1)[col];
     }
 
     column->m_completion = sheet->GetRow(47)[col];

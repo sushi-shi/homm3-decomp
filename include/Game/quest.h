@@ -244,11 +244,11 @@ public:
     {
         const TSeerHutQuestText& texts = questTexts();
         switch (column) {
-        case QUEST_TEXT_PROPOSAL: return texts.m_text0;
-        case QUEST_TEXT_PROGRESS: return texts.m_text1;
-        case QUEST_TEXT_COMPLETION: return texts.m_text2;
-        case QUEST_TEXT_DESCRIPTION: return texts.m_text3;
-        default: return texts.m_text4;
+        case QUEST_TEXT_PROPOSAL: return texts.m_proposalFormat;
+        case QUEST_TEXT_PROGRESS: return texts.m_progressFormat;
+        case QUEST_TEXT_COMPLETION: return texts.m_completionFormat;
+        case QUEST_TEXT_DESCRIPTION: return texts.m_descriptionFormat;
+        default: return texts.m_questLogFormat;
         }
     }
 

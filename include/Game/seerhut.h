@@ -59,7 +59,7 @@ public:
         const unsigned char playerNum) const
     {
         return m_quest
-            && m_quest->questTexts().m_text4.length()
+            && m_quest->questTexts().m_questLogFormat.length()
             && playerHasInfo(playerNum)
             && m_quest;
     }
@@ -189,7 +189,7 @@ public:
         const unsigned char playerNum) const
     {
         return m_quest
-            && m_quest->questTexts().m_text4.length()
+            && m_quest->questTexts().m_questLogFormat.length()
             && PlayerHasInfo(playerNum)
             && m_quest;
     }

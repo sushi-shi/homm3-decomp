@@ -18,13 +18,16 @@ class TSpreadsheetResource;
 // at 0x56bed0 and destructor at 0x56bf30 unroll all five in place, where an
 // array member routes through the ??_L / ??_M vector iterators - which is
 // exactly what the enclosing record's own pair does for its ten quests. The
-// ordinal names are placeholders; only the count and the order are proven.
+// roles follow type_quest's QUEST_TEXT_* slots: every setDefaultText fills
+// the proposal, progress and completion texts from the first three, the
+// getQuestDescription bodies read the fourth, and the quest-log builders
+// (and the questActiveforPlayer tests) the fifth.
 struct TSeerHutQuestText {
-    std::string m_text0;
-    std::string m_text1;
-    std::string m_text2;
-    std::string m_text3;
-    std::string m_text4;
+    std::string m_proposalFormat;
+    std::string m_progressFormat;
+    std::string m_completionFormat;
+    std::string m_descriptionFormat;
+    std::string m_questLogFormat;
 };
 SIZE(TSeerHutQuestText, 0x50);
 
