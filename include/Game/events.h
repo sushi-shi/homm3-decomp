@@ -97,11 +97,11 @@ enum EAdventureEventText {
     ADV_EVENT_TEXT_ARTIFACT_COST_2000_FORMAT = 5,
     ADV_EVENT_TEXT_ARTIFACT_COST_2500_FORMAT = 6,
     ADV_EVENT_TEXT_ARTIFACT_COST_3000_FORMAT = 7,
-    // The sprintf format BOTH customised guarded arms pay out with -
-    // DoCustomSpellScroll (0x4a5a80) formats the spell name into it and
-    // DoCustomArtifact (0x49f070) the artifact name - one row after the
-    // artifact-cost block.
-    ADV_EVENT_TEXT_CUSTOM_GUARDED_REWARD_FORMAT = 8,
+    // The sprintf format every guarded pickup pays out with - FightForArtifact
+    // (the plain guarded artifact) and DoCustomArtifact (0x49f070) format the
+    // artifact name into it, DoCustomSpellScroll (0x4a5a80) the spell name -
+    // one row after the artifact-cost block.
+    ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT = 8,
     ADV_EVENT_TEXT_ARTIFACT_FIGHT_DECLINED = 11,
     // PayForArtifact (0x49ed50): the affordability refusal followed by
     // the line shown when the player declines the offered artifact.

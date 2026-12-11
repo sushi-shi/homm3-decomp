@@ -365,7 +365,7 @@ void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
 
     current_hero->CheckLevel();
     if (human_player) {
-        sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_CUSTOM_GUARDED_REWARD_FORMAT],
+        sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT],
                 akArtifactTraits[artifact].m_name);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_ARTIFACT, artifact, -1, 0, -1, 0, -1, 0);
@@ -505,7 +505,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
         current_hero->CheckLevel();
         if (human_player) {
             sprintf(gText,
-                    (*AdventureEventText)[ADV_EVENT_TEXT_CUSTOM_GUARDED_REWARD_FORMAT],
+                    (*AdventureEventText)[ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT],
                     akArtifactTraits[artifactId].m_name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
@@ -2867,7 +2867,7 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
         current_hero->CheckLevel();
         if (human_player) {
             sprintf(gText,
-                    (*AdventureEventText)[ADV_EVENT_TEXT_CUSTOM_GUARDED_REWARD_FORMAT],
+                    (*AdventureEventText)[ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT],
                     akSpellTraits[spell].m_name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
