@@ -212,9 +212,18 @@ static const TCappedObjectTypeGroup<5> kCappedGeneratorTypes = {
 // Complete adds the type. Retail resets the ordinal before keying the shared
 // infos and discards every insertion result. The ordinal is a plain int (no
 // native type; an unsigned counter leaves two result-pair constructors out of
-// line, int one, 85.94% -> 91.55%). Residual: retail reads each row's type
-// before its cap and expands the remaining insertion result pair; aggregate
-// infos and (void) casts recover both, but Loki has neither. The tables'
+// line, int one, 85.94% -> 91.55%). Each info is a named local built with
+// Loki's constructor, then pushed (91.55 -> 96.29%, 2026-12-12): the lighter
+// push_back leaves the inline budget every insertion result pair, as in
+// retail. Residual: retail builds all four infos in one 12-byte slot (frame
+// 0x2c, ours 0x44), strength-reduces each row loop's pointer at its cap (ours
+// at the row) and copies the ordinal first for the mine info. Rows without
+// references give the cap pointer but swap the this and vector registers
+// (96.16); one reused info assigned member by member 92.90, assigned from
+// constructed temporaries 69.06; an inline _addInfo(type, ordinal, cap)
+// member 70.91 (67.10 with a named info); named loop infos with temporary
+// mine and generator infos 91.32 (aggregate infos with (void) insertions,
+// which Loki has neither of, gave 93.06). The tables'
 // end-address names also differ. No gain: ctor parameter order or body
 // assignments, no row references, loop-step ordinal increments, a for-init
 // counter, an out-of-class ctor, this->insert, inline sizeof bounds; info
@@ -230,14 +239,18 @@ TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap()
     unsigned int i;
     for (i = 0; i < kNumSingles; i++) {
         const TCappedObjectType& type = akCappedObjectTypes[i];
-        _m_aInfo.push_back(TCappedObjectTypeInfo(type.m_type, ordinal++, type.m_cap));
+        TCappedObjectTypeInfo info(type.m_type, ordinal++, type.m_cap);
+        _m_aInfo.push_back(info);
     }
     for (i = 0; i < kNumPairs; i++) {
         const TCappedObjectTypeGroup<2>& type = akCappedObjectTypePairs[i];
-        _m_aInfo.push_back(TCappedObjectTypeInfo(type.m_aType[0], ordinal++, type.m_cap));
+        TCappedObjectTypeInfo info(type.m_aType[0], ordinal++, type.m_cap);
+        _m_aInfo.push_back(info);
     }
-    _m_aInfo.push_back(TCappedObjectTypeInfo(kCappedMineTypes.m_aType[0], ordinal++, kCappedMineTypes.m_cap));
-    _m_aInfo.push_back(TCappedObjectTypeInfo(kCappedGeneratorTypes.m_aType[0], ordinal++, kCappedGeneratorTypes.m_cap));
+    TCappedObjectTypeInfo mineInfo(kCappedMineTypes.m_aType[0], ordinal++, kCappedMineTypes.m_cap);
+    _m_aInfo.push_back(mineInfo);
+    TCappedObjectTypeInfo generatorInfo(kCappedGeneratorTypes.m_aType[0], ordinal++, kCappedGeneratorTypes.m_cap);
+    _m_aInfo.push_back(generatorInfo);
 
     ordinal = 0;
     for (i = 0; i < kNumSingles; i++)
