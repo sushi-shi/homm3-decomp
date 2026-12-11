@@ -192,6 +192,8 @@ TPuzzleWindow::~TPuzzleWindow()
     }
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5eff60, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // The old help-index query remains separate from Complete's window handler,
 // whose hover handling now delegates to CAdvPopup.
 DC_ADDRESS(0x11530c, 0x1a)
