@@ -556,6 +556,14 @@ class OwnershipTest(unittest.TestCase):
         raw += 'void next() {}\n'
         self.assertEqual(origin_hint(raw, raw.index('next()')), ('', 0, ''))
 
+    def test_original_hint_reaches_across_every_claim_macro(self):
+        from homm3.match.source_ownership import original_name_hint
+        raw = ('// Original: Window::SleepAllWidgets.\n'
+               'DC_ADDRESS(0x000370, 0x3e)\nOD_ADDRESS(0x41af00, 0x4e)\n'
+               'DC_LOC(52, 5)\nvoid Window::sleepWidgets(bool) {}\n')
+        self.assertEqual(original_name_hint(raw, raw.index('void Window')),
+                         'Window::SleepAllWidgets')
+
     def test_generated_member_is_not_a_written_source_owner(self):
         from dataclasses import replace
         d = definition(name='Widget::~Widget')

@@ -98,6 +98,7 @@ void TAdventureMapWindow::Close(bool update)
 // (/Od 0x41af00), and its executive already calls the nested heroWindow
 // SleepAllWidgets through advWindow, which a member of that name here would
 // hide. The name is therefore ours.
+// Original: TAdventureMapWindow::SleepAllWidgets.
 DC_ADDRESS(0x000370, 0x3e)
 OD_ADDRESS(0x41af00, 0x4e)
 DC_LOC(52, 5)

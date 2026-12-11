@@ -363,7 +363,7 @@ class LineIndex:
 
 # Standalone Mac address lines sit between a definition and its comments,
 # as do the Dreamcast address and its DC_LOC(line, size) line evidence.
-MAC_ANNOTATION_PREFIXES = ('MAC_ADDRESS(', 'MAC_COMPGEN_ADDRESS(', 'DC_ADDRESS(', 'DC_LOC(')
+MAC_ANNOTATION_PREFIXES = ('MAC_ADDRESS(', 'MAC_COMPGEN_ADDRESS(', 'DC_ADDRESS(', 'OD_ADDRESS(', 'DC_LOC(')
 
 
 def attached_prefix(raw: str | LineIndex, start: int) -> list[str]:
