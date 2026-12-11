@@ -739,6 +739,10 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 // result is discarded in the original.
 //
 // `location` is a named local built before the sentinel.
+// Dead in retail (SoD 3.1 /Od 0x4e8a00, unconfirmed in Complete): the
+// unread zero and heroCell. The point built from the hero's fields, the
+// uninitialised monster and the 0xff search point passed as a temporary
+// are /Od's form.
 VA(0x00481900, 0x1C1)
 DC_ADDRESS(0x07bbbc, 0x210)
 MAC_ADDRESS(0x090b18, 0x1a4)  // exhaustive cursor-tail order/call set
@@ -746,18 +750,21 @@ DC_LOC(961, 25)
 void advManager::CheckAdjacentMon(int* bFoughtBattle)
 {
     hero* curr = gpGame->GetCurrHero();
-    type_point location = curr->get_location();
-    type_point monster(0xff, 0xff, 0xff);
+    type_point location(curr->mapX, curr->mapY, curr->mapZ);
+    type_point monster;
+    int unusedZero = 0;
+    NewmapCell* monsterCell;
+    NewmapCell* heroCell;
 
-    if (FindAdjacentMonster(location, monster, monster)) {
+    if (FindAdjacentMonster(location, monster, type_point(0xff, 0xff, 0xff))) {
         StopCursor(true);
         curr->targetY = -1;
         curr->targetX = -1;
         CompleteDraw(false);
         UpdateScreen(0, 0);
 
-        NewmapCell* monsterCell = GetCell(monster);
-        GetCell(curr->get_location());
+        monsterCell = GetCell(monster);
+        heroCell = GetCell(curr->get_location());
         DoEventWanderingMonster(monsterCell, curr, monster,
                                 gpCurPlayer->IsLocalHuman()
                                     && !gbGoSolo);
