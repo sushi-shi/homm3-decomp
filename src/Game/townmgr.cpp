@@ -4038,7 +4038,7 @@ int type_garrison_base_window::WindowHandler(message& msg)
 // DC line 5149 names GetArmyName. With no occupied slot the scan ends at
 // i == 7 and the title reads one slot past both arrays (retail).
 
-// The third parameter is a byte; both entry points pass 0.
+// The third parameter is a byte: the mine-guard mode (see townmgr.h).
 
 VA(0x005d0b40, 0x21F)
 DC_ADDRESS(0x172f34, 0x184)
@@ -4046,13 +4046,13 @@ MAC_ADDRESS(0x1ccb80, 0x284)  // anchor-vtable 0x643854 + ??_G call edge + arity
 DC_LOC(5136, 21)
 type_monster_join_window::type_monster_join_window(hero* inHero,
                                                    armyGroup* monsters,
-                                                   unsigned char flags)
+                                                   unsigned char leaveGuards)
     : type_garrison_base_window(inHero, inHero->playerOwner, *monsters)
 {
     widget* new_widget;
     std::string title;
     is_join_dialog = true;
-    if (flags) {
+    if (leaveGuards) {
         title = (*GameText)[GENERAL_TEXT_LEAVE_GUARDS];
     } else {
         int i;
@@ -4142,9 +4142,9 @@ VA(0x005d12b0, 0xA5)
 DC_ADDRESS(0x1732a8, 0x3e)
 MAC_ADDRESS(0x1cd214, 0x84)
 DC_LOC(5201, 7)
-void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flags)
+void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int leaveGuards)
 {
-    type_monster_join_window monster_window(inHero, monsters, flags);
+    type_monster_join_window monster_window(inHero, monsters, leaveGuards);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
     monster_window.DoModal(false);

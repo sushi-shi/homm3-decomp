@@ -619,7 +619,7 @@ void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
 // monsters_* family below.
 void AI_join_decision(hero* current_hero, TCreatureType creature,
                     short amount);
-void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flag);
+void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int leaveGuards);
 
 // DC and Mac
 // place show_rewards before add_reward and GiveBlackBoxReward. Restoring
@@ -2107,7 +2107,7 @@ void advManager::DoEventMercenaryCamp(hero* current_hero, NewmapCell* cell,
     }
 }
 
-void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flag);
+void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int leaveGuards);
 
 VA(0x004a39a0, 0x21D)
 DC_ADDRESS(0x094314, 0x1c0)

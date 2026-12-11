@@ -509,10 +509,12 @@ public:
     // which is inside the base's own sixteen-byte tail, so it is
     // declared there rather than here.
 
-    // Three parameters, not the Dreamcast's two: both retail entry
-    // points push a third literal 0 behind the army pointer.
+    // Three parameters, not the Dreamcast's two: Complete adds the
+    // mine-guard mode. DoEventMine passes 1 when the owner visits his own
+    // mine (the title becomes GENERAL_TEXT_LEAVE_GUARDS); the creature
+    // joins pass 0.
     type_monster_join_window(hero* inHero, armyGroup* monsters,
-                             unsigned char flags);
+                             unsigned char leaveGuards);
 
     // Implicit destructor; CodeView dc 0x181638 compgenx.
 };
