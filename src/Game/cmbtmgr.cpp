@@ -3453,7 +3453,9 @@ VA(0x004693a0, 0x9F)
 MAC_ADDRESS(0x075a1c, 0xc0)
 void combatManager::cheatKillSide(int side)
 {
-    markGameAsCheated();
+    gpGame->bIsCheater = 1;
+    if (gbInCampaign)
+        gpGame->sCampaign.setCheater(true);
     TurnOffHighlighter(true);
 
     army* stack = &Armies[side][0];

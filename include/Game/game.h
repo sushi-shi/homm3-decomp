@@ -2019,20 +2019,6 @@ inline bool game::TownAlreadyBuiltOn(int id) const
     return townPool[id].builtThisTurn != 0;
 }
 
-// Mac expands this complete global operation in CheckAdvCheatCode
-// (0x908..0x930), CheckCombatCheatCode (0x8004c..0x80074), and the
-// combat cheat worker (0x75a40..0x75a60). Each reloads gpGame for the
-// campaign write; a game member caching this would change that operation.
-// The shared boundary/name and header visibility are inferred from those
-// cross-TU expansions. Inline supplies one ODR-safe header body, not a
-// Dreamcast qualifier claim: the older DC callers spell these stores out.
-inline void markGameAsCheated()
-{
-    gpGame->bIsCheater = 1;
-    if (gbInCampaign)
-        gpGame->sCampaign.bIsCheater = 1;
-}
-
 // --- type_creature_bank ---
 
 // Dreamcast Game.h proves the complete 200-byte class and its single char

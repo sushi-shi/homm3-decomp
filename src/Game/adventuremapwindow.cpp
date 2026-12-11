@@ -246,7 +246,9 @@ static void CheckAdvCheatCode(std::string& chatString)
         // DC line211 calls TTextResource::operator[] here; the getText path
         // goes together with the shared cheat marker.
         chatString = (*GameText)[GENERAL_TEXT_CHEATER];
-        markGameAsCheated();
+        gpGame->bIsCheater = 1;
+        if (gbInCampaign)
+            gpGame->sCampaign.setCheater(true);
     }
 }
 

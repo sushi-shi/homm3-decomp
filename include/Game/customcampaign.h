@@ -171,6 +171,10 @@ public:
     // names inferred.
     int getBriefingChoice() const { return briefing_choice; }
     void setBriefingChoice(int choice) { briefing_choice = choice; }
+    // Every cheat sets the campaign's flag through this (/Od 0x41d3f0,
+    // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
+    // cheatKillSide and twelve menu cheats); name inferred.
+    void setCheater(bool cheater) { bIsCheater = cheater; }
     MapScore& getMapScore(int map) { return m_mapScores[map]; }
     // The campaign/map pair test the campaign code repeats; the name is
     // inferred.

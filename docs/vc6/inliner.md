@@ -3343,6 +3343,12 @@ second global load supports a free operation, rather than a member caching
 inferred from the three expansions; the older Dreamcast handlers have direct
 owning-source rows and do not prove an inline declaration.
 
+Superseded (2026-12-11): the /Od SoD 3.1 build has no free marking helper.
+All fifteen sites (both chat handlers, `cheatKillSide`, thirteen menu
+cheats) store gpGame's flag in place and set the campaign's through an
+`SCampaign` member (od:0x41d3f0, our `setCheater`); that form keeps every
+one of them exact in retail.
+
 The preceding passive C2 trace reproduces the compiled object and measures
 caller cost 309, at the 1000 budget floor. Its assignment is the last candidate;
 `_Grow` receives 210, `max_size` spends 41, and `_Tidy(false)` costs 152,
