@@ -1216,7 +1216,7 @@ void armyGroup::merge_armies(armyGroup& source)
 }
 
 // Complete adds the full-width magic-terrain
-// mode and alignment-grouping byte (a hidden result and eight explicit
+// id and the Angelic Alliance byte (a hidden result and eight explicit
 // parameters). DC lines 1347..1451 retain result, alignments[9],
 // angel_type, the GetArmyName calls and nested modifier scopes. Complete's
 // neutral alignment requires the ten-byte array below. The source keeps
