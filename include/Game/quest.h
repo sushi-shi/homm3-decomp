@@ -349,7 +349,7 @@ public:
     int m_mapMonster;             // +0x40, the h3m identity slot 12 fills
     TQuestPosition m_position;     // +0x44
 
-    int m_monsterId;       // +0x48
+    int m_creatureType;    // +0x48, the guarding monster's creature type
 
 public:
     int m_defeatedBy;      // +0x4c, -1 until some player kills it

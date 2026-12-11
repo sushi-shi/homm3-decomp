@@ -731,7 +731,7 @@ type_monster_quest::type_monster_quest(bool seerHut)
 {
     m_defeatedBy = -1;
     m_position.x = -1;
-    m_monsterId = -1;
+    m_creatureType = -1;
 }
 
 // Both quest text operations use the canonical GetArmyName with a plural
@@ -740,7 +740,7 @@ VA(0x0056ea30, 0xF9)
 MAC_ADDRESS(0x165b7c, 0x54)
 std::string type_monster_quest::getRequirementText()
 {
-    return GetArmyName(m_monsterId, 2);
+    return GetArmyName(m_creatureType, 2);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -754,7 +754,7 @@ std::string type_monster_quest::getQuestDescription()
 {
     return format_string(
         questTexts().m_descriptionFormat.c_str(),
-        GetArmyName(m_monsterId, 2));
+        GetArmyName(m_creatureType, 2));
 }
 
 VA(0x0056ebc0, 0x06)
@@ -781,7 +781,7 @@ void type_monster_quest::doProgressDialog(hero* currentHero)
 {
     NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
-                 m_monsterId, -1, 0, -1, 0, -1, 0);
+                 m_creatureType, -1, 0, -1, 0, -1, 0);
 }
 
 VA(0x0056eca0, 0x9B)
@@ -790,7 +790,7 @@ void type_monster_quest::doProposalDialog()
 {
     NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
-                 m_monsterId, -1, 0, -1, 0, -1, 0);
+                 m_creatureType, -1, 0, -1, 0, -1, 0);
 }
 
 VA(0x0056ed40, 0x45)
@@ -810,7 +810,7 @@ MAC_ADDRESS(0x165e78, 0xc0)
 void type_monster_quest::load(TAbstractFile* file, int version)
 {
     file->read(&m_position, sizeof(m_position));
-    m_monsterId = readValue<short>(file);
+    m_creatureType = readValue<short>(file);
     m_defeatedBy = readValue<signed char>(file);
     type_quest::load(file, version);
 }
@@ -842,7 +842,7 @@ MAC_ADDRESS(0x165fa0, 0xac)
 void type_monster_quest::save(TAbstractFile* file)
 {
     file->write(&m_position, sizeof(m_position));
-    writeValue<short>(file, m_monsterId);
+    writeValue<short>(file, m_creatureType);
     writeValue<unsigned char>(file, static_cast<unsigned char>(m_defeatedBy));
 
     type_quest::save(file);
@@ -867,8 +867,8 @@ void type_monster_quest::setDefaultText()
         return;
 
     const TSeerHutQuestText& texts = questTexts();
-    m_monsterId = gpGame->get_cell(m_position)->objectIndex;
-    const char* monsterName = GetArmyName(m_monsterId, 0);
+    m_creatureType = gpGame->get_cell(m_position)->objectIndex;
+    const char* monsterName = GetArmyName(m_creatureType, 0);
 
     std::string direction;
     if (m_position.x < MAP_WIDTH / 3) {
