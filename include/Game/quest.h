@@ -71,8 +71,9 @@ public:
 
     // +0x04 is a two-valued selector: slot 7 and slot 14 pick between
     // the two text tables at 0x68320c and 0x683210 on it and on nothing
-    // else. +0x38 is the ROW of whichever table that picks, scaled by
-    // 832. TSeerHut::getValue proves +0x3c is the quest deadline;
+    // else. +0x38 is the COLUMN record (one seerhut.txt column) of
+    // whichever table that picks, scaled by 832. TSeerHut::getValue
+    // proves +0x3c is the quest deadline;
     // NH3API supplies its reference name, limit.
     // Inferred bool interface: native load normalizes an unsigned file byte
     // before storing +4 (Mac 0x1641b0..0x1641cc; Windows load 0x56cd00).
@@ -383,7 +384,7 @@ public:
 
 public:
     type_artifact_quest(bool seerHut);
-    type_artifact_quest(TArtifact artifact, int textRow);
+    type_artifact_quest(TArtifact artifact, int textVariant);
 
     virtual int getAIPaymentValue(int player);
     virtual bool isSatisfied(hero* currentHero);

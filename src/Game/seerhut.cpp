@@ -951,14 +951,14 @@ int type_artifact_quest::getAIPaymentValue(int player)
 // construction. Retail 0x574610 and 0x574a90 keep the append, text-row
 // override, disabled-artifact store, and direct SetDefaultText call inside the
 // allocation-success arm. These support a shared single-artifact constructor.
-// Mac 0x1665b8 takes artifact/textRow in r4/r5 and supplies literal 1
+// Mac 0x1665b8 takes artifact/textVariant in r4/r5 and supplies literal 1
 // to the base constructor; both legacy reader call sites use this overload.
 MAC_ADDRESS(0x1665b8, 0xb8)
-type_artifact_quest::type_artifact_quest(TArtifact artifact, int textRow)
+type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
     : type_quest(true)
 {
     m_artifacts.push_back(artifact);
-    m_textVariant = textRow;
+    m_textVariant = textVariant;
     gpGame->m_artifactDisabled[artifact] = 1;
     setDefaultText();
 }
@@ -2400,7 +2400,7 @@ std::string TSeerHut::getQuickInfoText(int player) const
 // The quest. Restoration of Erathia's map format has no quest record at all:
 // the seer hut carries one artifact ordinal, and the reader synthesises the
 // quest around it - a type_artifact_quest whose single artifact is that
-// ordinal, whose m_textVariant row is picked at random out of three, and
+// ordinal, whose m_textVariant column is picked at random out of three, and
 // whose artifact is struck off the map's own pool. Every later format reads
 // the quest type byte and hands the record to the factory, exactly as the
 // guard's reader does; the only difference from TQuestGuard::read is the
@@ -2436,7 +2436,7 @@ MAC_ADDRESS(0x16aae8, 0x534)  // anchor-caller readObject SEER arm; bracket seer
 void TSeerHut::read(TAbstractFile* infile)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        int textRow = rand() % 3;
+        int textVariant = rand() % 3;
         // The signed serialized ordinal is promoted before the sentinel guard
         // and kept for the artifact constructor.
         int artifact = readValue<signed char>(infile);
@@ -2444,7 +2444,7 @@ void TSeerHut::read(TAbstractFile* infile)
             m_quest = NULL;
         } else {
             m_quest = new type_artifact_quest(
-                static_cast<TArtifact>(artifact), textRow); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(artifact), textVariant); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         }
     } else {
         m_quest = readQuestFromMap(infile, true);
@@ -2567,17 +2567,17 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         int intBuffer;
         infile->read(&intBuffer, sizeof(intBuffer));
         infile->read(&m_reward, sizeof(m_reward));
-        bool noQuest = readValue<unsigned char>(infile) != 0;
+        bool questCompleted = readValue<unsigned char>(infile) != 0;
         CompletedByPlayer = readValue<unsigned char>(infile);
         m_visitedPlayers = readValue<unsigned char>(infile);
-        readValue<unsigned char>(infile);  // reserved legacy byte
-        int textRow = readValue<unsigned char>(infile);
+        readValue<unsigned char>(infile);  // Dreamcast's playerGivenQuest, dropped
+        int textVariant = readValue<unsigned char>(infile);
         NameIndex = readValue<unsigned char>(infile);
-        if (noQuest || intBuffer == -1)
+        if (questCompleted || intBuffer == -1)
             m_quest = NULL;
         else
             m_quest = new type_artifact_quest(
-                static_cast<TArtifact>(intBuffer), textRow); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(intBuffer), textVariant); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
     } else {
         type_quest* newQuest = createQuest(readValue<unsigned char>(infile), true);
         m_quest = newQuest;
