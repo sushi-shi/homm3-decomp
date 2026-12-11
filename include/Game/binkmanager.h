@@ -57,7 +57,7 @@ namespace BinkManager {
     // VideoOpen forwards the same Boolean flag, and retail stores its low
     // byte without normalization.
     void OpenBink(int id, int x, int y, int w, int h, int loop,
-                  bool useDirtyRects);
+                  bool autoDraw);
     void DrawCurrentBinkFrame();
     void RestartBink();
     void NextBinkFrame();

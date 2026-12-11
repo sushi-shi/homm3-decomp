@@ -143,7 +143,7 @@ DC_ADDRESS(0x050a84, 0x4)
 MAC_ADDRESS(0x25d6ac, 0x19c)
 DC_LOC(132, 64)  // DC stub
 void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
-                   bool useDirtyRects)
+                   bool autoDraw)
 {
     if (gbNoSound == 0 && gpSoundManager->ds != NULL
         && gConfig.soundOn != 0)
@@ -173,7 +173,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
         return;
     }
 
-    updateScreen = useDirtyRects;
+    updateScreen = autoDraw;
     if (w <= 0)
         w = playingBINK.bink->Width;
     if (h <= 0)
