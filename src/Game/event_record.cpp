@@ -986,7 +986,7 @@ DC_ADDRESS(0x08da80, 0x40)
 DC_LOC(842, 3)
 type_record_player_death::type_record_player_death(char _player_id)
 {
-    m_extra = _player_id;
+    m_deadPlayer = _player_id;
 }
 
 VA(0x0049ba00, 0x27)
@@ -1020,7 +1020,7 @@ bool type_record_player_death::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
         return false;
-    if (infile->read(&m_extra, 1) != 1)
+    if (infile->read(&m_deadPlayer, 1) != 1)
         return false;
     return true;
 }
@@ -1032,7 +1032,7 @@ DC_LOC(878, 4)
 bool type_record_player_death::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
-    if (outfile->write(&m_extra, 1) != 1)
+    if (outfile->write(&m_deadPlayer, 1) != 1)
         return false;
     return true;
 }
@@ -1046,8 +1046,8 @@ void type_record_player_death::replay(bool draw)
     if (draw) {
         std::string result;
         result = format_string((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
-                             gpGame->GetPlayerName(m_extra));
-        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_extra,
+                             gpGame->GetPlayerName(m_deadPlayer));
+        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_deadPlayer,
                      -1, -1, -1, 5000, -1, 0);
     }
 }

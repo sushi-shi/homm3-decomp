@@ -297,7 +297,7 @@ public:
     // Retail replay sign-extends this serialized byte for both the player-name
     // lookup and the dialog payload; the role is still unknown, but its
     // signedness is byte-proven.
-    signed char m_extra;  // +0x08 - second serialized byte (role TBD)
+    signed char m_deadPlayer;  // +0x08 - the player who died (replay names him)
 };
 
 class type_record_shroud : public type_event_record {
