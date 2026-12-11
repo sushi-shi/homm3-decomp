@@ -80,7 +80,7 @@ public:
     char* _m_pInBuf;               // +0x74, new[0x400]
     char* _m_pOutBuf;              // +0x78, buffer + 0x200
     unsigned long m_crc;           // +0x7c
-    bool m_ok;             // +0x80
+    bool m_isGzip;         // +0x80: the source began with the gzip magic
     bool m_sourceEof;     // +0x81
     bool m_inflating;      // +0x82
     char m_open;

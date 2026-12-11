@@ -317,7 +317,7 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
       _m_pInBuf(NULL),
       _m_pOutBuf(NULL),
       m_crc(crc32(0, NULL, 0)),
-      m_ok(true),
+      m_isGzip(true),
       m_sourceEof(false),
       m_inflating(false)
 {
@@ -358,9 +358,9 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
             throw;
         }
     } catch (bool) {
-        m_ok = false;
+        m_isGzip = false;
     }
-    if (m_ok) {
+    if (m_isGzip) {
         assert(_m_pSrcBuf != NULL);
         if (_mustGetC() != Z_DEFLATED)
             throw TDataError();
@@ -415,7 +415,7 @@ TGzInflateBuf::~TGzInflateBuf()
             -static_cast<long>(_m_zstream.avail_in),
             std::ios_base::cur, std::ios_base::in);
     }
-    if (m_ok) {
+    if (m_isGzip) {
         if (m_inflating) {
             int result = inflateEnd(&_m_zstream);
             assert(result == Z_OK);
@@ -457,7 +457,7 @@ int TGzInflateBuf::underflow()
             _m_zstream.avail_in = count;
         }
         if (_m_zstream.avail_in > 0) {
-            if (m_ok) {
+            if (m_isGzip) {
                 if (m_inflating) {
                     int result = inflate(&_m_zstream, Z_SYNC_FLUSH);
                     switch (result) {
