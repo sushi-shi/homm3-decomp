@@ -46,7 +46,7 @@ table no longer vary at all.
 
 | image | unit | function | k=0 | exact at k | other classes (score: k) |
 | --- | --- | --- | ---: | --- | --- |
-| game | army | `army::do_attack(army*, int)` | 99.96 | 8..11, 26..27, 48..51, 59 | - |
+| game | army | `army::do_attack(army*, int)` | 100 | 0..11, 14..34, 36..45, 47..51 | 99.96: the rest |
 | game | campaignbrief | `TCampaignBrief::TCampaignBrief` | 99.78 | - | 99.96: 45 |
 | game | command | `combatManager::GetCommand` | 100 | 0..16, 38, 40..63 | 99.95: 17..37, 39 |
 | game | customcampaign | `t_crossover_options::getText` | 95.31 | - | 95.95: 60..62 |
@@ -80,7 +80,7 @@ function's window. Where a unit has several, the exact rows must stay exact:
 | --- | --- | --- |
 | events | all but 2, 32..33, 56..57 | none needed |
 | singleselectionwindow | 0..25, 61..63 | none needed |
-| army | all | `do_attack` at 8..11, 26..27, 48..51, 59 |
+| army | all | `do_attack` at 0..11, 14..34, 36..45, 47..51 |
 | initialize | all | `initialize_game_data` at 21..22, 27..29 |
 | rmg (game) | 0..2, 14..63 | `writeMapHeader` at 1..2, 14..16, 37..47, 55..56 |
 | game | all | `TransmitSaveGame` at 9..29, 42..45, 49..51, 53, 57..59 |
@@ -153,6 +153,26 @@ each `if`/`else` pair of assignments replaced by one conditional expression
 -2 (two loops, -4); the five `continue`s and the tail's early `return`
 replaced by nested tests -2 in all. Statements, not only declarations,
 move the count.
+`kb.h`'s six constant enums turned into `#define`s (lane OT3, for the
+`TCampaignBrief` constructor) put it at 0x175f3 (99.96). **Lane OA2
+(2026-12-11):** every army.cpp body ahead of `CheckLuck` brought to its /Od
+SoD 3.1 form where retail stays exact (283 -> 294 /Od-exact army
+functions; only Complete's own changes remain: `GetObstacle`'s index
+argument, the `ScrollTo`s, `GetName(numTroops - dead)`, `GetNumFrames(0)`,
+`get_owning_side()`). Measured per change: the two sample early returns +2,
+`add_aura`'s nested tests -1, `animate_missile`'s conditional expression -2
+and its `const` 40 +1 and unguarded loop -1, `SetLuck`/`SetMorale`'s empty
+disqualifier arms +3 each, `WalkTo`'s two `attributes` locals +2, the
+Gorgon's reused `stares` (no `dead`) -1, `DrawToBuffer`'s `selected` +1,
+if/else `drawX` +2, two number-box constants +2, the count and effect
+flags read without reusing `x` -1, the missile switch's two SoD arms +2;
+moves, reorders, braces, breaks for returns and `+=` cost 0. Net 0x175ff,
+one short of the window (0x17600..0x1760b, 0x1760d..0x1762d). The SoD form
+of `get_clockwise` (parameter reassigned) is contradicted by retail (best
+99.98 at every offset) and is not used. Closed with one flagged lever: a
+`bool scrolled` result local in `animate_missile`'s flight loop (fly.cpp's
+spelling of the same pair), goodluck.82m at 0x17600, exact at +0..+11 and
++14..+34: no margin below.
 
 **`game::TransmitSaveGame`.** Mostly literals first used in its own body; the
 window (21 of 64 residues) is reached by any count change ahead of line 8622
