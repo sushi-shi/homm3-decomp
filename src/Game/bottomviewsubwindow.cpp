@@ -149,9 +149,9 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     Widgets.push_back(m_icon);
 
     m_frameDelay = 100;
-    m_backdrop = new textWidget(10, 10, 148, 146, text.c_str(), "medfont.fnt",
+    m_caption = new textWidget(10, 10, 148, 146, text.c_str(), "medfont.fnt",
         font::WHITE, id++, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_backdrop);
+    Widgets.push_back(m_caption);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -187,7 +187,7 @@ void TBottomViewNewTurn::animate()
     ++m_frame;
     m_icon->SetIconFrame(m_frame);
     m_icon->Draw();
-    m_backdrop->Draw();
+    m_caption->Draw();
     m_icon->force_update();
     m_lastStepTime = GameTime::Get();
 }

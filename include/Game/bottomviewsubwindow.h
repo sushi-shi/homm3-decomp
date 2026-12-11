@@ -90,8 +90,9 @@ public:
     // changes - which is what pairs it with lastPlayerPos below.
     iconWidget* m_crest;
     // +0x38 / +0x3c, the two halves of the hourglass at (98,51):
-    // 'HourGlas.def' is the animated one (animate reads ITS sprite's
-    // sequence-0 frame count) and 'HourSand.def' the level indicator.
+    // 'HourGlas.def' is the level indicator (animate steps it toward the
+    // share of the AI's mobility spent, scaled by ITS sprite's frame count)
+    // and 'HourSand.def' the looping animation.
     iconWidget* m_hourGlass;
     iconWidget* m_sand;
     unsigned long m_lastStepTime;  // +0x40, GameTime::Get at the last step
@@ -130,7 +131,9 @@ public:
     // handing it to Widgets.push_back, and only a textWidget*->widget*
     // conversion makes that temporary exist - a plain widget* member is
     // passed by address (`lea ecx,[esi+0x34]`).
-    textWidget* m_backdrop;
+    // The "Week N" / "Day N" caption over the icon (the AdStatOt.pcx
+    // backdrop is not kept).
+    textWidget* m_caption;
     // +0x38. An iconWidget: animate calls SetIconFrame and send_message
     // on it and reads Sprite->GetNumFrames(0) through it.
     iconWidget* m_icon;
