@@ -2119,16 +2119,16 @@ void combatManager::berserk_attack(army* current_army, const army* target)
             PlayDoh[target->group] = 1;
         return;
     }
-    long step = gpSearchArray->get_step_cell(1)->x;
+    long stepHex = gpSearchArray->get_step_cell(1)->x;
     const pathCell* pathHex = gpSearchArray->get_hex(target->gridIndex);
     if (pathHex->cost > current_army->GetSpeed()) {
         current_army->groupToAttack = -1;
         current_army->indexToAttack = -1;
-        move_toward(current_army, step, NULL, false);
+        move_toward(current_army, stepHex, NULL, false);
         return;
     }
     giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
-    giNextActionExtra = step;
+    giNextActionExtra = stepHex;
     giNextActionGridIndex = target->gridIndex;
     if (target->group == current_army->group)
         PlayDoh[target->group] = 1;
