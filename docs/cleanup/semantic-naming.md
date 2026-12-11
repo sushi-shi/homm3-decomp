@@ -462,9 +462,8 @@ looks like `ADV_WAIT_POINTER`, but the adventure cursor names belong to
 
   This is the HoMM2 `MONSTER_STRENGTH_FLEE` lesson: a value shared by
   several readers is named for what they share.
-- **Changed:** every reader outside spells.cpp, and the stores, spell
-  `MAGIC_TERRAIN_*`. The enum stays, marked retiring, until spells.cpp's
-  level test (line 128, a lane-owned file) moves.
+- **Changed:** every reader and store spells `MAGIC_TERRAIN_*`, and the
+  enum is gone (spells.cpp's level test followed in round 2).
 
 ### The number 1 spelled as a dispatch verdict
 - **Old reading:** `TSystemOptionsWindow::WindowHandler` used
@@ -585,33 +584,47 @@ December 5 census lists of native names that appear only in comments.
   that state now spells it. The local's first `state = 0` is a slot
   count and stays a number.
 
-### Decision list (not renamed)
+### Round 2: the held renames (2026-12-11)
+
+The user released the lane-owned files for these renames. Each is its own
+commit.
+
+| Old | New | Evidence |
+|---|---|---|
+| `EMBType` `NORMAL_DIALOG_ORDINAL_3/5/6` | `NORMAL_DIALOG_OK_CANCEL`, `NORMAL_DIALOG_WAIT_OK`, `NORMAL_DIALOG_WAIT_CANCEL` | HoMM2's KB.h names for the same values. DoNormalDialog's arms agree: OK beside Cancel; a centred OK, and a centred Cancel, both under `WaitHandler`. 8 and 9 have no arm and stay ordinal. |
+| `TCombatWindow::COMBAT_LEFT/RIGHT/PLACEMENT_COMMAND_n_ID` | `COMBAT_SURRENDER_ID`, `_RETREAT_`, `_OPTIONS_`, `_AUTO_COMBAT_`, `_CAST_SPELL_`, `_WAIT_`, `_DEFEND_`, `_PLACEMENT_NEXT_`, `_END_PLACEMENT_ID` | combatManager's WIDGET_DESELECT arms. Dreamcast names none of the ids. |
+| `ECombatSpellRestriction` | deleted | spells.cpp's level test was its last reader and now spells `MAGIC_TERRAIN_CURSED_GROUND`. |
+| `type_AI_creature_swapper::getAlignments` | `update_alignments` | It refills two members and returns nothing. snake_case because every Dreamcast-proven method of the class is (`add_creatures`, `do_best_swap`, `get_swap_value` ...). |
+| `ERmgTerrainShape`, `ERmgTerrainNeighbourKind` | `TGroundShape`, `TTransType` | Loki h3maped's `computeGroundShape(TTransType const (&)[7], TGroundShape*, TFlippedState*)`. |
+| `m_transition` (the terrain frame records), and `transition` locals and parameters that hold a shape | `m_groundShape`, `groundShape` | The Loki-named `getTileGroundShape` returns the field. The Rust generator and the data exporter changed with it. |
+
+The comments that called Dreamcast member names provisional or ordinal
+are corrected:
+- cmbtmgr.h: `bMoatOn`, `moatIsWide`, `currArmyGroup`, `currControl`,
+  `autoCombatOn`, `bBattleOver`, `winner`, `turn_number` and the `Debug*`
+  flags;
+- army.h: `residualDamage`.
+
+`in_second_phase`'s comment had carried the archers' army-slot note,
+which moves to `TArcher::m_armySlot`.
+
+### Decision list (still not renamed)
 
 | Name | Reading | Why it waits |
 |---|---|---|
-| `TCombatWindow::COMBAT_LEFT/RIGHT/PLACEMENT_COMMAND_n_ID` | command.cpp's WIDGET_DESELECT switch gives each role: surrender, retreat, options and auto combat (left); cast spell, wait and defend (right); next stack and end placement (tactics). | spells.cpp:782 uses `RIGHT_0`, a lane-owned file. Rename the family once that file is free. |
-| `EMBType` `NORMAL_DIALOG_ORDINAL_3/5/6` | OK plus Cancel; a centred OK under `WaitHandler`; a centred Cancel. 8 and 9 have no arm. | Every user is in kb.cpp (lane-owned). |
-| `type_AI_creature_swapper::getAlignments` | Returns nothing; it refills `alignments`/`alignment_count`. | Complete-only, no native name; `update_alignments` is a proposal. |
-| `ERmgTerrainShape`, `ERmgTerrainNeighbourKind`, the `m_transition` fields | Loki's `TGroundShape` and `TTransType`; the fields are ground shapes, not transitions. | The Rust exporter and tools/homm3-rmg read these spellings; rename with the generator crates. |
-| `TRmgLineWalker`, `TRmgTerrainPainter`, `TRmgTerrainTile` and the line classes' `m_painter` | The map editor's line placement op, terrain brush and filter: not random-map-generator code. | Loki's class is unproven for the walker (original-names-loki.tsv), and the painter split is Complete's. |
+| `TRmgLineWalker`, `TRmgTerrainPainter`, `TRmgTerrainTile` and the line classes' `m_painter` | The map editor's line placement op, terrain brush and filter, not random-map-generator code. | Loki does not prove the walker's class (original-names-loki.tsv), and the painter split is Complete's. |
 | `m_disabledKeyTents` (rmg.h) | The key colours already placed. | Roughly right; `m_usedKeyColors` would be clearer. |
-| The thieves guild constructor's `+ 30`, `SetPointer(n, DEFAULT_SET)` frames, `castle.cpp`'s `CASTLE_BUILDING_NONE` (a building sentinel in a widget enum), `SpellScrollPropsGeneralPage`'s `m_nIDHelp = IDD_ARTIFACT_PROPS_GENERAL` | Literal or sentinel kept on purpose. | No native name for the default-set frames or the none building; the help id is retail's value (the artifact page's help). |
+| `type_AI_creature_swapper::normalizeAlignment` | A project lowerCamelCase name in a snake_case class. | Respell as `normalize_alignment` with `update_alignments`'s reasoning if wanted. |
+| The thieves guild constructor's `+ 30`; the `SetPointer(n, DEFAULT_SET)` frames; castle.cpp's `CASTLE_BUILDING_NONE`, a building sentinel in a widget enum; `SpellScrollPropsGeneralPage`'s `m_nIDHelp = IDD_ARTIFACT_PROPS_GENERAL` | A literal or sentinel kept on purpose. | No native name exists for the default-set frames or the none building. The help id is retail's value, the artifact page's help. |
 
-The `m_fieldNN` members (hero.h `m_field64`; townmgr.h `m_field60`,
-`m_field68`; tradpost.h `m_field80`; swapmgr.h `m_field60`; cmbtmgr.h
-`m_field1c`) and rmg.h's `m_unknownNN`/`m_opaqueNNNN` have no reader that
-gives a role. They stay.
+The `m_fieldNN` members stay, because no reader gives them a role:
+- hero.h `m_field64`;
+- townmgr.h `m_field60` and `m_field68`;
+- tradpost.h `m_field80`;
+- swapmgr.h `m_field60`;
+- cmbtmgr.h `m_field1c`.
 
-Lane-owned sites to change later:
-- `spells.cpp:128`, `COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS` to
-  `MAGIC_TERRAIN_CURSED_GROUND`, then delete `ECombatSpellRestriction`;
-- `spells.cpp:782`, the combat window ids;
-- `kb.cpp`, the `NORMAL_DIALOG_ORDINAL_*` users.
-
-Comments that still call native names provisional (cmbtmgr.h `bMoatOn`,
-`moatIsWide`, `currArmyGroup`, `currControl`, `autoCombatOn`,
-`in_second_phase`, `winner`; army.h `residualDamage`) are left for the
-comment sweep.
+rmg.h's `m_unknownNN` and `m_opaqueNNNN` stay for the same reason.
 
 ## Reported but not changed
 
