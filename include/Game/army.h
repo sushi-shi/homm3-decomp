@@ -396,11 +396,11 @@ public:
     // akCreatureTypeTraits[0x30].hitPoints, which retail addresses at
     // +0x160c == 0x30*0x74 + 0x4c. The extra dword retail carries is
     // the one CRTRAITS.TXT column the Dreamcast port dropped, and it
-    // sits exactly here at +0x68 in the row. Name provisional.
+    // sits exactly here at +0x68 in the row: the casts left (m_numSpells).
 
     // An original class member: keep it declared in every TU (hiding it
     // changes VC6's member-handle population).
-    // -> sMonInfo.hasSpell        (+0xdc, row +0x68)
+    // -> sMonInfo.m_numSpells     (+0xdc, row +0x68)
     // -> sMonInfo.wanderingLow/wanderingHigh (+0xe0/+0xe4)
     TCreatureTypeTraits sMonInfo;  // +0x74 .. +0xe8, 116 B
     // Named from the Dreamcast member table: DC army@212 is show_fire_shield
@@ -1034,7 +1034,7 @@ inline bool army::can_cast_resurrect() const
     {
         return (armyType == eCreatureArchangel
                 || armyType == eCreaturePitLord)
-               && sMonInfo.m_hasSpell > 0;
+               && sMonInfo.m_numSpells > 0;
     }
 
 DC_ADDRESS(0x0429c0, 0x34)

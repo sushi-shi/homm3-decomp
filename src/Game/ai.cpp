@@ -1600,7 +1600,7 @@ bool combatManager::choose_spell_action(const army* current_army, long& best_val
         return false;
     if (!can_cast_spells(estimate.get_group(), false))
         return false;
-    if (current_army->sMonInfo.m_hasSpell == 0)
+    if (current_army->sMonInfo.m_numSpells == 0)
         return false;
     switch (current_army->armyType) {
     case eCreatureArchangel:

@@ -577,7 +577,9 @@ struct TCreatureTypeTraits {
     int damageLowBound;
     int damageHighBound;
     int numShots;
-    int m_hasSpell;
+    // Complete-only column (CRTRAITS "Spells"): the casts a stack has left.
+    // A creature cast and each Phoenix rebirth decrement the stack's copy.
+    int m_numSpells;
     int wanderingLow;
     int wanderingHigh;
 };

@@ -414,7 +414,7 @@ static void InitializeCreatureTypeTraits(int id,
     traits.damageLowBound = atoi(resource[17]);
     traits.damageHighBound = atoi(resource[18]);
     traits.numShots = atoi(resource[19]);
-    traits.m_hasSpell = atoi(resource[20]);
+    traits.m_numSpells = atoi(resource[20]);
     traits.wanderingLow = atoi(resource[21]);
     traits.wanderingHigh = atoi(resource[22]);
 

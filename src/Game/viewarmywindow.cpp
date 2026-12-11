@@ -215,7 +215,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
             && this_army->get_controlling_side()
                    == gpCombatManager->currControl
             && this_army->armyType == eCreatureFaerieDragon
-            && stackTraits->m_hasSpell > 0
+            && stackTraits->m_numSpells > 0
             && !gpCombatManager->InPlacementPhase) {
         Widgets.push_back(new bitmapBorder(
             74, 236, 48, 34, -1,

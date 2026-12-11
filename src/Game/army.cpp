@@ -4311,7 +4311,7 @@ void army::chooseFaerieDragonSpell()
 {
     long total = 0;
     const int* p = g_faerieDragonSpells;
-    if (sMonInfo.m_hasSpell == 0)
+    if (sMonInfo.m_numSpells == 0)
         return;
     while (*p >= 0) {
         total += *++p;
@@ -4349,7 +4349,7 @@ MAC_ADDRESS(0x053bc8, 0x338)
 DC_LOC(5359, 31)
 bool army::can_cast_spell(long hex) const
 {
-    if (sMonInfo.m_hasSpell == 0)
+    if (sMonInfo.m_numSpells == 0)
         return false;
     if (!gpCombatManager->can_cast_spells(get_controlling_side(), false))
         return false;
@@ -4717,7 +4717,7 @@ void army::cast_spell(long hex)
         }
         currFrameIndex = frames - 1;
     }
-    sMonInfo.m_hasSpell--;
+    sMonInfo.m_numSpells--;
     switch (armyType) {
     case eCreatureArchangel:
         cast_resurrect(hex);

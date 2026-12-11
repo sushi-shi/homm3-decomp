@@ -3477,11 +3477,11 @@ void combatManager::checkRebirth()
         for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
             if (stack->armyType != eCreaturePhoenix
                     || !stack->Is(creatureImmobilized)
-                    || stack->sMonInfo.m_hasSpell <= 0
+                    || stack->sMonInfo.m_numSpells <= 0
                     || stack->Is(creatureClone))
                 continue;
 
-            stack->sMonInfo.m_hasSpell--;
+            stack->sMonInfo.m_numSpells--;
             stack->numTroops = 0;
             stack->residualDamage = 0;
             int resurrected = stack->origNumTroops / 5;

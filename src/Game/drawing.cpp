@@ -229,7 +229,7 @@ bool combatManager::show_creature_spell_error(
             return false;
         }
 
-        if (!current_army->sMonInfo.m_hasSpell) {
+        if (!current_army->sMonInfo.m_numSpells) {
             if (current_army->numTroops == 1) {
                 sprintf(buffer, (*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_ONE_FORMAT],
                         current_army->GetName());
