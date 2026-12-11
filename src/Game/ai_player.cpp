@@ -3872,7 +3872,7 @@ static bool attempt_teleport(hero* current_hero,
     DATA(0x00660500) static long const_thresholds[6] = {
         1000, 150, 100, 75, 50, 25
     };
-    bool atManaSource;
+    bool targetIsManaSource;
     bool will_teleport;
     type_point start_point;
     long start_cost;
@@ -3908,12 +3908,12 @@ static bool attempt_teleport(hero* current_hero,
     long castsRemaining = (current_hero->mana - 20) / mana_cost;
     TAdventureObjectType targetType =
         gpGame->get_cell(current_hero->get_target())->type;
-    atManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
+    targetIsManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
     if (castsRemaining > 6)
         castsRemaining = 6;
     threshold = const_thresholds[castsRemaining - 1]
                 * current_hero->maxMobility / 100;
-    if (atManaSource && castsRemaining > 1)
+    if (targetIsManaSource && castsRemaining > 1)
         threshold = 200;
 
     in_boat = (current_hero->flags & hero::HERO_FLAG_IN_BOAT) != 0;
@@ -3950,7 +3950,7 @@ static bool attempt_teleport(hero* current_hero,
                 continue;
 
             savings = path[i].cost - start_cost;
-            if (atManaSource && savings > 0 && i + 2 == path.size())
+            if (targetIsManaSource && savings > 0 && i + 2 == path.size())
                 will_teleport = true;
             if (!will_teleport && savings < threshold)
                 continue;
