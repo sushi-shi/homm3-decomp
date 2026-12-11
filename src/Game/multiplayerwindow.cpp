@@ -661,20 +661,20 @@ MAC_ADDRESS(0x21ace4, 0x184)  // anchor-callee: sole big drawing method (font::D
 DC_LOC(1083, 107)
 void TMultiPlayerWindow::Update()
 {
-    char userBuf[256];
-    char nameBuf[256];
-    char countBuf[100];
+    char userName[256];
+    char sessName[256];
+    char temp[100];
 
     int gx = x;
     int gy = y;
     int numPlayers;
     CHeroSessions::eSessionStatus status;
     unsigned long count = pSessions->GetCount();
-    int shown = 0;
+    int numOpen = 0;
     bool haveName = false;
 
     const char* pn = playerName->GetText();
-    bool anySelected = false;
+    bool selOpen = false;
     if (pn && strlen(pn))
         haveName = true;
 
@@ -685,15 +685,15 @@ void TMultiPlayerWindow::Update()
                 count = 12;
             for (int row = 0; row < count; ++row) {
                 if (!pSessions->GetSessionInfo(
-                        row + currentIndex, nameBuf, userBuf, numPlayers,
+                        row + currentIndex, sessName, userName, numPlayers,
                         status))
                     return;
 
                 int isSelected = currentGame == row + currentIndex;
                 if (status != CHeroSessions::closed) {
                     if (isSelected)
-                        anySelected = true;
-                    shown++;
+                        selOpen = true;
+                    numOpen++;
                 }
 
                 // DC line 1125 computes the row coordinate.
@@ -706,21 +706,21 @@ void TMultiPlayerWindow::Update()
                 int fontColor = isSelected ? font::WHITE_HIGHLIGHT
                                            : font::PRIMARY;
                 smallFont->DrawBoundedString(
-                    nameBuf, gpWindowManager->screenBitmap, gx + 0x2b, rowY,
+                    sessName, gpWindowManager->screenBitmap, gx + 0x2b, rowY,
                     0x80, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 smallFont->DrawBoundedString(
-                    userBuf, gpWindowManager->screenBitmap, gx + 0xad, rowY,
+                    userName, gpWindowManager->screenBitmap, gx + 0xad, rowY,
                     0x80, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                sprintf(countBuf, "%d", numPlayers);
+                sprintf(temp, "%d", numPlayers);
                 smallFont->DrawBoundedString(
-                    countBuf, gpWindowManager->screenBitmap, gx + 0x130,
+                    temp, gpWindowManager->screenBitmap, gx + 0x130,
                     rowY, 0x1e, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
 
-            if (shown > 0 && haveName && anySelected)
+            if (numOpen > 0 && haveName && selOpen)
                 join->enable(true);
             else
                 join->enable(false);
