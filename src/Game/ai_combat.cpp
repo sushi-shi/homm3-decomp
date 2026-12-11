@@ -1141,7 +1141,7 @@ bool type_AI_combat_data::choose_melee(
         return false;
 
     long best_value;
-    long bestIndex;
+    long bestRound;
     long meleeRound;
     for (meleeRound = const_slow;
          meleeRound >= current_round;
@@ -1177,10 +1177,10 @@ bool type_AI_combat_data::choose_melee(
             value = -local_enemy.get_total();
         if (meleeRound == const_slow || best_value < value) {
             best_value = value;
-            bestIndex = meleeRound;
+            bestRound = meleeRound;
         }
     }
-    return static_cast<short>(bestIndex) == current_round;
+    return static_cast<short>(bestRound) == current_round;
 }
 
 VA(0x00426bc0, 0x224)
