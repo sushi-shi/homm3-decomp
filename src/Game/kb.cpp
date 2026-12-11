@@ -3382,59 +3382,61 @@ void ShutDown(const char* cInExitMessage)
     DATA(0x0069958d)
     static bool __inside__ = false;
 
-    if (!__inside__) {
-        __inside__ = true;
-        gbClosingApp = 1;
-        bInShutDown = true;
-        gpSoundManager->Close();
+    // The /Od SoD 3.1 body (0x593360) returns at once when re-entered.
+    if (__inside__)
+        return;
 
-        if (cInExitMessage) {
-            if (gpWindowManager && gpWindowManager->screenBitmap)
-                SetFullScreenStatus(0);
-            MessageBox(hwndApp, cInExitMessage,
-                       DATA_COMPGEN(0x0067f7f4, shutDownCaption,
-                                    "Unexpected Program Termination"),
-                       MB_ICONHAND);
-        }
+    __inside__ = true;
+    gbClosingApp = 1;
+    bInShutDown = true;
+    gpSoundManager->Close();
 
-        AI_shut_down();
-        if (caligFont) {
-            ResourceManager::Dispose(caligFont);
-            caligFont = NULL;
-        }
-        if (bigFont) {
-            ResourceManager::Dispose(bigFont);
-            bigFont = NULL;
-        }
-        if (smallFont) {
-            ResourceManager::Dispose(smallFont);
-            smallFont = NULL;
-        }
-        if (gPlayerPalette24) {
-            delete gPlayerPalette24;
-            gPlayerPalette24 = NULL;
-        }
-        RemoteCleanup();
-        gpExec->ShutDownSystem();
-        chatMan.ShutDown();
-        DeleteAnimHeaders();
-        DeleteSoundHeaders();
-
-        if (gEventHandle) {
-            CloseHandle(gEventHandle);
-            gEventHandle = NULL;
-        }
-        if (mapExtra) {
-            delete[] mapExtra;
-            mapExtra = NULL;
-        }
-        DeleteMainClasses();
-        ResourceManager::Close();
-        AppExit();
-        timeEndPeriod(1);
-        __inside__ = false;
-        exit(0);
+    if (cInExitMessage) {
+        if (gpWindowManager && gpWindowManager->screenBitmap)
+            SetFullScreenStatus(0);
+        MessageBox(hwndApp, cInExitMessage,
+                   DATA_COMPGEN(0x0067f7f4, shutDownCaption,
+                                "Unexpected Program Termination"),
+                   MB_ICONHAND);
     }
+
+    AI_shut_down();
+    if (caligFont) {
+        ResourceManager::Dispose(caligFont);
+        caligFont = NULL;
+    }
+    if (bigFont) {
+        ResourceManager::Dispose(bigFont);
+        bigFont = NULL;
+    }
+    if (smallFont) {
+        ResourceManager::Dispose(smallFont);
+        smallFont = NULL;
+    }
+    if (gPlayerPalette24) {
+        delete gPlayerPalette24;
+        gPlayerPalette24 = NULL;
+    }
+    RemoteCleanup();
+    gpExec->ShutDownSystem();
+    chatMan.ShutDown();
+    DeleteAnimHeaders();
+    DeleteSoundHeaders();
+
+    if (gEventHandle) {
+        CloseHandle(gEventHandle);
+        gEventHandle = NULL;
+    }
+    if (mapExtra) {
+        delete[] mapExtra;
+        mapExtra = NULL;
+    }
+    DeleteMainClasses();
+    ResourceManager::Close();
+    AppExit();
+    timeEndPeriod(1);
+    __inside__ = false;
+    exit(0);
 }
 
 // The two compiler-generated destructors DeleteMainClasses instantiates:
@@ -3768,12 +3770,13 @@ MAC_ADDRESS(0x115c34, 0x2a8)  // anchor-callee (CongratsWait/AddScoreToHighScore
 DC_LOC(4102, 55)
 static void ShowCongrats(int hsType)
 {
-    std::string land_name;
-    int base_score;
+    // The /Od SoD 3.1 body (0x594330) declares these in this order.
+    char cTemp[30];
     int score;
     int dayz;
+    int base_score;
     int rating;
-    char cTemp[30];
+    std::string land_name;
 
     gpMouseManager->HidePointer();
     gpWindowManager->colorCyclingOn = 0;
@@ -3782,7 +3785,7 @@ static void ShowCongrats(int hsType)
         score = gpGame->get_map_score();
         dayz = gpGame->get_current_turn();
         rating = static_cast<int>(
-            diffPercent[gpGame->sSetup.difficulty] * 100.0f);
+            100.0f * diffPercent[gpGame->sSetup.difficulty]);
         land_name = gpGame->sMapHeader.Name.c_str();
     } else {
         score = gpGame->sCampaign.get_score();
