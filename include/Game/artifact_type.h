@@ -251,8 +251,8 @@ enum TArtifact {
     eArtifactPendantOfAgitation = 0x6a,
     eArtifactPendantOfTotalRecall = 0x6b,
     eArtifactOrbOfInhibition = 0x7e,
-    // NH3API VIAL_OF_DRAGON_BLOOD; the first SoD id, one past Dreamcast's
-    // RoE kNumArtifacts (127).
+    // NH3API VIAL_OF_DRAGON_BLOOD; the first Armageddon's Blade id, one past
+    // Dreamcast's RoE kNumArtifacts (127).
     eArtifactVialOfDragonBlood = 0x7f,
     eArtifactPowerOfTheDragonFather = 0x86,
     eArtifactBowOfTheSharpshooter = 0x89,

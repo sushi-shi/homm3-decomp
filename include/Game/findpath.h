@@ -26,7 +26,7 @@ enum type_search_type {
     const_AI_alternate_search
 };
 
-// The AI search seeds the monster position with (255, 255, -1).
+// SeedPosition seeds every search's monster position with (255, 255, -1).
 enum EPathMonsterCoordinate { NO_MONSTER_COORDINATE = 255 };
 
 // A movement allowance no path exhausts: build_path's limit and

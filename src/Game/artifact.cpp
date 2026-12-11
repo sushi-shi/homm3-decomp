@@ -21,8 +21,8 @@
 namespace {
 
 // Column 2 of artraits.txt names the final physical slot, while column 20
-// names slot zero. The one exception is column 7, the two-handed weapon
-// class (slot 18), which sits between slots 13 and 12 in the file.
+// names slot zero. The one exception is column 7, Complete's fifth misc
+// slot (18), which sits between slots 13 and 12 in the file.
 DATA(0x0063b940)
 static const int g_artifactSlotColumnBits[kNumArtifactSlots + 1] = {
     17, 16, 15, 14, 13, 18, 12, 11, 10, 9,
@@ -201,7 +201,7 @@ VA_COMPGEN(0x0044c960, 0x298, STATIC_CTOR, g_combinationArtifactTable)
 
 // The fifteen allowable-slot classes searched by the traits initializer,
 // recovered from 0x44cc00. Class 0 is empty; classes 7 and 9 are the ring
-// pair (6, 7) and misc/backpack group (9, 10, 11, 12, 18).
+// pair (6, 7) and the five misc slots (9, 10, 11, 12, 18).
 // Each entry is a TArtifactSlotMask built from its mask, as the combination
 // table above builds TCombinationArtifact records. The empty mask's
 // constructor is the first of sixteen depth-2 candidates (cb 363

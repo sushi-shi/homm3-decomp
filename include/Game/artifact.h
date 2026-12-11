@@ -40,8 +40,9 @@ enum TArtifactSlot {
 
 // The per-artifact traits record. The 32-byte STRIDE is byte-proven by
 // hero::IsWieldingArtifact's `shl esi,5` index, and +0x18 by the same
-// body: it holds the id of the COMBINATION artifact this piece belongs
-// to, -1 when the artifact is not a component of one.
+// body: it holds the index (into g_combinationArtifacts) of the
+// combination this piece belongs to, -1 when the artifact is not a
+// component of one.
 // The DC's own TArtifactTraits (NB11 member records) is only
 // 20 bytes - m_name 0, m_cost 4, m_allowableSlotMask 8, m_class 12,
 // m_description 16 - i.e. the AB-era record without the Shadow of Death

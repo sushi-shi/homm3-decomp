@@ -83,7 +83,8 @@ int AI_resource_cost(const playerData* player, const int* resources);
 
 // A monster guarding the cell being entered: the pathCell's `monster`
 // slot remembers the one already charged for, so a second sighting of the
-// same stack costs nothing. The enemy-only search never prices it.
+// same stack costs nothing. The enemy-only search treats any adjacent
+// monster as impassable (it returns true at once).
 // Mac stores the found monster before loading the barrier value, as retail
 // does. Reversing the addition operands and hoisting `value` to function scope
 // were byte-flat in VC6 (93.26%, before the GetMapExtra overload below);
@@ -127,8 +128,9 @@ bool check_adjacent_monster(const hero* current_hero,
 // shared barrier, then pushes one exit cell per list entry: an enemy hero
 // standing on an exit is a target, a friendly one is skipped, and the
 // exit must be a live trigger of the entry's own type that is not the
-// entry itself. Whirlpools cost 16 per exit and a flat 500 of barrier
-// value; liths 100 per exit. DC records list and entry_point as references.
+// entry itself. Every exit gets the same extra cost, (count - 1) * 16 for
+// whirlpools and * 100 for liths; a whirlpool also lowers the shared
+// barrier by 500 per pushed exit, so the penalty grows exit by exit. DC records list and entry_point as references.
 // There is no separate count guard outside the for-loop test.
 VA(0x0056a400, 0x32F)
 DC_ADDRESS(0x12b4a8, 0x34c)
@@ -330,9 +332,11 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
 // THE TRIGGER-CELL DISPATCH: what the search does on landing on an
 // object cell, keyed on the object type (retail lowers it as one
 // 208-entry jump table over types 8..215, so the arm order below is the
-// source's). The normal search only ever stops at garrisons and border
-// gates; the AI searches price and seed everything else. Returns whether
-// the cell is enterable at all.
+// source's). Returns whether the search keeps expanding past the cell:
+// the normal search passes only an own garrison and a border gate whose
+// tent was visited and stops at every other trigger; the AI searches price
+// and seed the rest (liths, gates and whirlpools return false after
+// seeding their exits).
 
 // The border-guard/gate pair shares one arm (the guard first insists on
 // the full AI search), the garrison falls into the monster's
