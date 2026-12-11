@@ -25,7 +25,7 @@ struct HighScoreRec {
     char m_land[41];
     int m_score;
     int m_days;
-    int m_difficulty;
+    int m_difficultyRating;
     bool m_cheated;
 };
 

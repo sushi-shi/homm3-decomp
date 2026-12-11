@@ -569,7 +569,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
         cheater ? (*GameText)[GENERAL_TEXT_CHEATER] : cLand);
     scores[rank].m_score = iScore;
     scores[rank].m_days = iDays;
-    scores[rank].m_difficulty = iDiffRating;
+    scores[rank].m_difficultyRating = iDiffRating;
     scores[rank].m_cheated = cheater;
     iLastSpot[iHighScoreType == 1] = rank;
 
