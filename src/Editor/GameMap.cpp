@@ -1110,6 +1110,8 @@ void TGameMap::_TImpl::streamObject(streambuf* pStreamBuf, const TGameObject& ob
 // pointer the named flags keep a per-hero branch (a ternary on a hoisted bool
 // 91.54%, a per-hero ternary local 84.93%); an edition-indexed bool array
 // m_available[2] (98.37%, an edition enum; a bool index 95.08%).
+// A `const bool&` bound to the edition's ternary selects the address per
+// hero (lea/jge in the loop, 85.95%, 2026-12-11).
 // FLAGGED FOR CLEANUP (accepted for 100%): the member pointer selecting
 // m_availableInOriginal or m_availableInExpansion, restored for the exact
 // match; the array form above is the cleaner spelling.
@@ -3226,7 +3228,8 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // (2026-12-06): the `||` form is one assembly (M=1, 92.85), so the EDI/EBX
 // swap is source, not handle state. An inline template helper for the
 // typed lookup (pointer ternary, early return, typed local, or a bool &&)
-// stays out of line under /O1, 0% (2026-12-06). One shared pTarget for both
+// stays out of line under /O1, 0% (2026-12-06); so do plain inline bool
+// predicates `p != NULL && dynamic_cast(p) != NULL` (2026-12-11). One shared pTarget for both
 // arms is flat in this form and in the `||` form (92.85).
 // The state oracle on the `||` form (2026-12-11, `--knob color`): coloring
 // group k=3 (h6, priority 25, cost tie edi=0 ebx=0) into EBX instead of EDI
