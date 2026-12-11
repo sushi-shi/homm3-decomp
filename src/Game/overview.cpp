@@ -766,14 +766,14 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             if (g_kingdomOverviewHeroArtifactPages[iHero]
                     == OVERVIEW_HERO_BACKPACK_PAGE) {
                 item = 0;
-                int lastBackpackIndex =
+                int backpackCount =
                     currHero->get_last_backpack_index() + 1;
                 // Mac 0x135634 tests the eight-slot limit before the
                 // backpack extent. Keep the native order.
-                while (item < 8 && item < lastBackpackIndex) {
+                while (item < 8 && item < backpackCount) {
                     artifact = currHero->get_backpack(
                         (g_overviewBackpackStarts[iHero] + item)
-                            % lastBackpackIndex);
+                            % backpackCount);
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         item * 48 + 316, row * 116 + 90,
                         44, 44,
@@ -1280,7 +1280,7 @@ static void UpdateBackpack(int iSlot)
     int iSlotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
     int heroNumber = giOverviewTop[giOverviewType] + iSlot;
     hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
-    int lastBackpackIndex = currHero->get_last_backpack_index() + 1;
+    int backpackCount = currHero->get_last_backpack_index() + 1;
     type_artifact artifact;
     // DC 0x1076c4 calls the default message constructor.
     message msg;
@@ -1288,10 +1288,10 @@ static void UpdateBackpack(int iSlot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
 
-    for (; i < 8 && i < lastBackpackIndex; ++i) {
+    for (; i < 8 && i < backpackCount; ++i) {
         msg.codeY = i + iSlotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID;
         artifact = currHero->get_backpack(
-            (g_overviewBackpackStarts[heroNumber] + i) % lastBackpackIndex);
+            (g_overviewBackpackStarts[heroNumber] + i) % backpackCount);
         msg.extra = artifact.type;
         overWin->BroadcastMessage(msg);
 
@@ -1343,10 +1343,10 @@ DC_LOC(1612, 12)
 static void increment_backpack_start(long slot)
 {
     long heroNumber = giOverviewTop[giOverviewType] + slot;
-    long lastBackpackIndex = get_last_backpack_index(heroNumber) + 1;
-    if (lastBackpackIndex > 8) {
+    long backpackCount = get_last_backpack_index(heroNumber) + 1;
+    if (backpackCount > 8) {
         g_overviewBackpackStarts[heroNumber] =
-            (g_overviewBackpackStarts[heroNumber] + 1) % lastBackpackIndex;
+            (g_overviewBackpackStarts[heroNumber] + 1) % backpackCount;
         UpdateBackpack(slot);
     }
 }
@@ -1526,16 +1526,16 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 5:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 6:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 7: {
-                int lastBackpackIndex =
+                int backpackCount =
                     get_last_backpack_index(selectedIndex) + 1;
-                if (!lastBackpackIndex)
+                if (!backpackCount)
                     break;
                 show_artifact(
                     currHero,
                     currHero->get_backpack(
                         (g_overviewBackpackStarts[selectedIndex]
                          + codeY - OVERVIEW_HERO_BACKPACK_FIRST_ID)
-                        % lastBackpackIndex),
+                        % backpackCount),
                     bRightMouse);
                 break;
             }
@@ -2308,10 +2308,10 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 5:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 6:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 7: {
-                int lastBackpackIndex =
+                int backpackCount =
                     get_last_backpack_index(
                         top) + 1;
-                if (!lastBackpackIndex) {
+                if (!backpackCount) {
                     strcpy(gText, "");
                     break;
                 }
@@ -2319,7 +2319,7 @@ void TOverviewWindow::DoRollover(int codeY)
                     (g_overviewBackpackStarts[
                          top] + codeY
                      - OVERVIEW_HERO_BACKPACK_FIRST_ID)
-                    % lastBackpackIndex).get_rollover_text(gText);
+                    % backpackCount).get_rollover_text(gText);
                 break;
             }
 
