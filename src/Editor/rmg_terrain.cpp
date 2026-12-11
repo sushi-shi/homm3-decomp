@@ -976,27 +976,11 @@ void TRmgTerrainPainter::setTile(
     packed.setFlipY(tile.m_flipY);
 }
 
-// Provisional terrain-comparison interface, inferred from the first
-// eight-neighbour read at retail 0x5b4e55. Both accessors participate:
-// flattening the configured-terrain read into the predicate expands that
-// cache call. Keep these ordinary helpers and the base-tile constructor;
-// their combined expansions recover the first and final cache boundaries.
-// The guard return costs 47 against the comparison return's 38 (free).
-// Under the trivial grid copy and a direct-initialized neighbour the free
-// form expands the loop erase's distance wrapper; the 47-unit form refuses
-// it while the final insert's pair constructor still expands, as in retail.
-// Reading the configured terrain as the field, or swapping the operands,
-// lowers the caller.
+// The configured paint terrain by reference; _validateTile reads it
+// through this accessor. Provisional name.
 const s32& TRmgTerrainPainter::getPaintTerrain() const
 {
     return m_paintTerrain;
-}
-
-bool TRmgTerrainPainter::isPaintTerrain(const TTilePoint& point)
-{
-    if (getTerrain(point) != getPaintTerrain())
-        return false;
-    return true;
 }
 
 // Loki's TTerrainPlacementOp::operator() repaints a cell that already has
@@ -1025,62 +1009,31 @@ void TRmgTerrainPainter::paintRectangle(
     }
 }
 
-namespace {
-
 // Mac retains this adapter in both point painting and terrain repair. Loki's
 // inline layer overload of computeAdjacentDirs performs the same dimension
 // lookup in TerrainPlacement.cpp's anonymous namespace (h3maped 0x836cf20,
-// computeAdjacentDirs__37_GLOBAL_.N.TerrainPlacement.cpp...); only this TU
-// expands it on Windows.
+// computeAdjacentDirs__37_GLOBAL_.N.TerrainPlacement.cpp...); the /Od SoD
+// 3.1 game calls it with the painter as this (0x6bfd80): a member here.
 MAC_ADDRESS(0x258a64, 0x3c)
-inline void computeAdjacentDirs(
-    const TRmgTerrainPainter* painter, const TTilePoint& point, bool (&available)[8])
+inline void TRmgTerrainPainter::computeAdjacentDirs(
+    const TTilePoint& point, bool (&available)[8]) const
 {
-    ::computeAdjacentDirs(painter->getWidth(), painter->getHeight(),
-                          point.x(), point.y(), available);
+    ::computeAdjacentDirs(getWidth(), getHeight(), point.x(), point.y(), available);
 }
 
-} // namespace
-
-// Coordinate accessors preserve the cardinal probes' value temporaries when
-// the native neighbour-mask adapter is present. The editor is exact.
-// Game residual: the loop erase expands the three-argument std::_Distance
-// into its category overload, where retail keeps the wrapper call. Value
-// accessors for the signed loop-point origin, or its converting
-// constructor, are lower. The solver fits a root one tuple lighter (or a
-// callee 1..6 heavier); Loki's direct getCell(adjPt).getTerrainType() test
-// in place of isPaintTerrain drops the game to 90.23. Declaring the loop's
-// direction ahead of the loop (block or function scope) meets that window,
-// as the unscoped frame does: all 56 calls then agree with retail, but
-// the offset walk takes ebx where retail uses edx and its x/y sums swap
-// registers (99.09, stable over 16 declaration offsets); the converting
-// constructor (90.57), point + offset (90.52), accessor origin (93.57) and
-// a named offset reference do not fix that. A bare block around the frame
-// (99.62) was dropped on 2026-12-04: it is not a source fact. Also flat at
-// 99.62 with that block (2026-12-03): the neighbour test as an enclosing
-// block instead of `continue`, and the loop point direct-initialised from
-// the sum. An inline member for the two opening statements, which
-// paintRectangle's else arm repeats, is no substitute for that block: game
-// 81.92 (84.87 as one expression), and the editor loses both callers
-// (92.98, paintRectangle 52.08) (2026-12-06).
-// The EDX walk follows the wrapper decision, not the initialisation: with
-// the loop point direct-initialised (no block) the root is 976 cb against
-// copy-init's 972, the erase site sees 620/5 = 124 (retail's refusal
-// needs <= 122) and the expanded wrapper gives the EDX walk (99.62, editor
-// exact); every variant that keeps the wrapper a call (copy-init, or
-// direct init with field reads in the cardinal probes) takes EBX (99.09).
-// Field reads in those probes 88.02-99.09, an int direction 99.51;
-// compile-m gives one assembly over 154 states (2026-12-06).
-// 2026-12-07: with the copy-initialised loop point all 56 calls equal
-// retail's (`vc6 states` finds no budget difference at root cost 972), so
-// the wrapper decision above is settled; what is left is the EBX walk.
+// Written as the /Od SoD 3.1 game has it (0x6bcf20): the picked frame
+// passed straight into the tile, the lower and right bounds read from
+// m_size, the neighbour's terrain compared with the paint terrain in place,
+// the loop point built through TPoint<int>'s converting constructor. Its
+// _pickFullTile takes two more zero arguments than Complete's (the editor
+// retains the two-argument form, h3maped 0x4bcfc3); otherwise byte-equal at
+// /Od. Both images are exact (game 99.09 in the earlier shape).
 VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
 void TRmgTerrainPainter::_placeTile(const TTilePoint& point)
 {
-    s32 frame = _pickFullTile(point, m_paintTerrain);
-    setTile(point, TRmgTerrainTile(m_paintTerrain, frame));
+    setTile(point, TRmgTerrainTile(m_paintTerrain, _pickFullTile(point, m_paintTerrain)));
 
     if (m_otherTerrainPoints.find(point) != m_otherTerrainPoints.end())
         m_otherTerrainPoints.erase(point);
@@ -1094,7 +1047,7 @@ void TRmgTerrainPainter::_placeTile(const TTilePoint& point)
                 _validTilePlaced(nearby);
             }
         }
-        if (point.y() < getHeight() - 1) {
+        if (point.y() < m_size.y() - 1) {
             TTilePoint nearby(point.x(), point.y() + 1);
             if (m_repairPoints.find(nearby) != m_repairPoints.end()
                 && !isInvalidHoriz(nearby)) {
@@ -1110,7 +1063,7 @@ void TRmgTerrainPainter::_placeTile(const TTilePoint& point)
                 _validTilePlaced(nearby);
             }
         }
-        if (point.x() < getWidth() - 1) {
+        if (point.x() < m_size.x() - 1) {
             TTilePoint nearby(point.x() + 1, point.y());
             if (m_repairPoints.find(nearby) != m_repairPoints.end()
                 && !isInvalidVert(nearby)) {
@@ -1120,12 +1073,12 @@ void TRmgTerrainPainter::_placeTile(const TTilePoint& point)
         }
     } else {
         bool neighbourExists[TILE_DIR_COUNT];
-        computeAdjacentDirs(this, point, neighbourExists);
+        computeAdjacentDirs(point, neighbourExists);
         for (u32 direction = 0; direction < TILE_DIR_COUNT; ++direction) {
             if (!neighbourExists[direction])
                 continue;
-            TTilePoint nearby = TPoint<int>(static_cast<int>(point.m_x), static_cast<int>(point.m_y)) + akAdjOffset[direction];
-            if (isPaintTerrain(nearby))
+            TTilePoint nearby = TPoint<int>(point) + akAdjOffset[direction];
+            if (getTerrain(nearby) == m_paintTerrain)
                 if (m_repairPoints.find(nearby) != m_repairPoints.end()) {
                     if (!isInvalid(nearby)) {
                         m_repairPoints.erase(nearby);
@@ -1223,57 +1176,39 @@ inline bool TRmgTerrainPainter::isInvalid(const TTilePoint& point)
 // gap in the neighbour ring. Cardinal directions have weight two and
 // diagonals weight one. The worklist at 0x5b72f0 passes its first primary
 // point to this method; PaintPoint consumes the resulting repairs.
-// Separate paint statements let the preceding predicate temporaries expire:
-// retail reuses EBP-0x10 at +0x32 and +0xbd. Canonical dimension and
-// paint-terrain accessors keep every cache read through getPackedCell;
-// returning the configured terrain by const reference refers to the painter
-// member, not a temporary. Retain the coordinate construction supported by
-// _placeTile's separate retail evidence (retail retains copied x at +0x5bb).
-// The neighbour-ring scan uses an explicit while(1) header and a word-sized
-// diagonal local: retail +0x4de has a single advance/test header and +0x511
-// copies the full direction before masking its low bit. Retail +0x52d leaves
-// both loops directly, so the multi-level exit remains; a top-tested
-// for(;;), header label, do(1), assignment-condition while, compound inner
-// condition, break plus an outer equality test, a bottom-tested outer cycle
-// or a cycle-complete result all rotate the exit or change the loop CFG.
-// The repaint loop tests the selected gap's end in its condition, as Loki
-// does and Mac 0x2570d0 reloads it; a separately named end extends its
-// lifetime and changes the editor's loop allocation. The editor body is
-// exact.
-// Game residual: an ESI/EDI permutation of the painter/point roles; frame,
-// scalar copies and all 46 calls agree. Query-result widths, owned scalar
-// results, shared gap counters or indices, workspace lifetimes, gap-record
-// construction/compaction, positive guards, byte choice locals, explicit
-// helper edge returns and named coordinate-value origins do not resolve it.
+// Written as the /Od SoD 3.1 game has it (0x6bdbe0, byte-equal at /Od):
+// both repair tests choose the lower/left cell first (the condition is the
+// complement of the earlier spelling), the cells built through the point
+// accessors, the paint terrain read as the field; the gap scan as a
+// do-while advancing to the next unmatched direction inside for (;;), both
+// exits as gotos, the direction wrapped with & 7, the diagonal weight
+// tested in place; the compaction walks the chosen gap index itself. Both
+// images are exact (game 99.18 in the earlier shape).
 VA_AT(h3maped, 0x004bbd01, 0x2cb)
 VA(0x005b5440, 0x628)
 MAC_ADDRESS(0x256be4, 0x630) // anchor-callee 0x5b7358; thiscall, ret 4; retail-only
 void TRmgTerrainPainter::_validateTile(const TTilePoint& point)
 {
     if (isInvalidVert(point)) {
-        if (!isInvalid(TTilePoint(point.m_x, point.m_y - 1)) &&
-            (isInvalid(TTilePoint(point.m_x, point.m_y + 1)) ||
-             (wouldBeInvalidHoriz(TTilePoint(point.m_x, point.m_y - 1),
-                              getPaintTerrain()) &&
-              !wouldBeInvalidHoriz(TTilePoint(point.m_x, point.m_y + 1),
-                               getPaintTerrain()))))
-            _placeTile(TTilePoint(point.m_x, point.m_y + 1));
+        if (isInvalid(TTilePoint(point.x(), point.y() - 1))
+            || (!isInvalid(TTilePoint(point.x(), point.y() + 1))
+                && (!wouldBeInvalidHoriz(TTilePoint(point.x(), point.y() - 1), m_paintTerrain)
+                    || wouldBeInvalidHoriz(TTilePoint(point.x(), point.y() + 1), m_paintTerrain))))
+            _placeTile(TTilePoint(point.x(), point.y() - 1));
         else
-            _placeTile(TTilePoint(point.m_x, point.m_y - 1));
+            _placeTile(TTilePoint(point.x(), point.y() + 1));
     }
     if (isInvalidHoriz(point)) {
-        if (!isInvalid(TTilePoint(point.m_x - 1, point.m_y)) &&
-            (isInvalid(TTilePoint(point.m_x + 1, point.m_y)) ||
-             (wouldBeInvalidVert(TTilePoint(point.m_x - 1, point.m_y),
-                            getPaintTerrain()) &&
-              !wouldBeInvalidVert(TTilePoint(point.m_x + 1, point.m_y),
-                             getPaintTerrain()))))
-            _placeTile(TTilePoint(point.m_x + 1, point.m_y));
+        if (isInvalid(TTilePoint(point.x() - 1, point.y()))
+            || (!isInvalid(TTilePoint(point.x() + 1, point.y()))
+                && (!wouldBeInvalidVert(TTilePoint(point.x() - 1, point.y()), m_paintTerrain)
+                    || wouldBeInvalidVert(TTilePoint(point.x() + 1, point.y()), m_paintTerrain))))
+            _placeTile(TTilePoint(point.x() - 1, point.y()));
         else
-            _placeTile(TTilePoint(point.m_x - 1, point.m_y));
+            _placeTile(TTilePoint(point.x() + 1, point.y()));
     }
 
-    if (!g_rmgTerrainRules[getPaintTerrain()]->m_allowsSeparatedNeighbours &&
+    if (!g_rmgTerrainRules[m_paintTerrain]->m_allowsSeparatedNeighbours &&
         hasMultipleAdjSimilarSpans(point)) {
         b8 matches[TILE_DIR_COUNT];
         computeAdjacentSimilar(point, matches);
@@ -1284,29 +1219,28 @@ void TRmgTerrainPainter::_validateTile(const TTilePoint& point)
             ++first;
 
         u32 direction = first;
-        while (1) {
-            direction = (direction + 1) % TILE_DIR_COUNT;
-            if (direction == first)
-                break;
-            if (!matches[direction]) {
-                u32 currentGap = gapCount++;
-                gaps[currentGap].m_weight = 0;
-                gaps[currentGap].m_start = direction;
-                gaps[currentGap].m_length = 0;
-                do {
-                    u32 diagonal = direction & 1;
-                    gaps[currentGap].m_weight += diagonal ? 1 : 2;
-                    ++gaps[currentGap].m_length;
-                    direction = (direction + 1) % TILE_DIR_COUNT;
-                    if (direction == first)
-                        goto gapsBuilt;
-                } while (!matches[direction]);
-            }
+        for (;;) {
+            do {
+                direction = (direction + 1) & 7;
+                if (direction == first)
+                    goto gapsBuilt;
+            } while (matches[direction]);
+            u32 currentGap = gapCount++;
+            gaps[currentGap].m_weight = 0;
+            gaps[currentGap].m_start = direction;
+            gaps[currentGap].m_length = 0;
+            do {
+                gaps[currentGap].m_weight += (direction & 1) ? 1 : 2;
+                ++gaps[currentGap].m_length;
+                direction = (direction + 1) & 7;
+                if (direction == first)
+                    goto gapsBuilt;
+            } while (!matches[direction]);
         }
 
     gapsBuilt:
         bool neighbourExists[TILE_DIR_COUNT];
-        computeAdjacentDirs(this, point, neighbourExists);
+        computeAdjacentDirs(point, neighbourExists);
         do {
             u32 smallest = 0;
             u32 smallestWeight = gaps[0].m_weight;
@@ -1318,15 +1252,16 @@ void TRmgTerrainPainter::_validateTile(const TTilePoint& point)
                 }
             }
             for (direction = gaps[smallest].m_start;
-                 direction != (gaps[smallest].m_start + gaps[smallest].m_length)
-                     % TILE_DIR_COUNT;
-                 direction = (direction + 1) % TILE_DIR_COUNT) {
+                 direction != ((gaps[smallest].m_start + gaps[smallest].m_length) & 7);
+                 direction = (direction + 1) & 7) {
                 if (neighbourExists[direction])
                     _placeTile(TPoint<int>(point) + akAdjOffset[direction]);
             }
             --gapCount;
-            for (gap = smallest; gap < gapCount; ++gap)
-                gaps[gap] = gaps[gap + 1];
+            while (smallest < gapCount) {
+                gaps[smallest] = gaps[smallest + 1];
+                ++smallest;
+            }
         } while (gapCount > 1);
     }
 }

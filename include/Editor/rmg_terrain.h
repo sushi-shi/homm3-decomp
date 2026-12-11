@@ -188,7 +188,6 @@ public:
     s32 _pickFullTile(const TTilePoint& point, s32 terrain, s32 oldFrame);
     void setTile(const TTilePoint& point, const TRmgTerrainTile& tile);
     const s32& getPaintTerrain() const;
-    bool isPaintTerrain(const TTilePoint& point);
 
     void _placeTile(const TTilePoint& point);
     void _validTilePlaced(const TTilePoint& point);
@@ -208,6 +207,7 @@ public:
     bool isInvalidVert(const TTilePoint& point);
     bool isInvalid(const TTilePoint& point);
     bool hasMultipleAdjSimilarSpans(const TTilePoint& point);
+    void computeAdjacentDirs(const TTilePoint& point, bool (&available)[8]) const;
     void computeAdjacentSimilar(
         const TTilePoint& point, b8* matches);
 
