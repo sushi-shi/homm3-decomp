@@ -343,6 +343,8 @@ TObjectType::getImageName() const
     return emptyImageName;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5c7a50, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Loki h3maped's per-cell mask setters (TObjectType::setBCellPassable and
 // setBCellTrigger, 0x81a5cb0/0x81a5e1c, between getImageName and
 // setTerrainMask). Unreferenced in the SoD 3.1 game (/Od 0x5c7a50 and
@@ -358,6 +360,8 @@ TObjectType& TObjectType::setBCellPassable(unsigned x, unsigned y, bool passable
     return *this;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5c7af0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 OD_ADDRESS(0x5c7af0, 0x5b)
 TObjectType& TObjectType::setBCellTrigger(unsigned x, unsigned y, bool trigger)
 {
