@@ -151,8 +151,8 @@ bool combatManager::failed_siege()
 // The whole retreat decision, and the DC local roster names four of its
 // variables verbatim (surrender_cost, combat_value, iSideFV, artifact).
 // Five gates, then a value model:
-//   - a non-AI side is gated on the scenario difficulty, and difficulty 1
-//     only retreats on a coin flip;
+//   - a computer (non-human) side is gated on the scenario difficulty,
+//     and difficulty 1 only retreats on a coin flip;
 //   - either hero wielding artifact 0x7d (Shackles of War) forbids it, and
 //     so does being the target of a defeat-hero victory condition;
 //   - a retreating hero needs a Tavern to arrive in, so the owner's town
@@ -394,10 +394,10 @@ long combatManager::get_total_combat_value(long side, long lowest_attack, long l
 
 // DC ai.cpp:365 identifies this as a TU-local helper before the shooter
 // chooser.
-// THE TWO-HEX SKIP is a four-term conjunction and its polarity is the
-// whole shape: an area effect is only DOUBLE-counted against a wide
-// stack when the centre hex is neither of the stack's two hexes, so
-// the body drops such a target and prices every other one.
+// THE UNDEAD SKIP is a four-term conjunction and its polarity is the
+// whole shape: when the attacker is undead (the Lich's cloud), an undead
+// target is dropped unless the centre hex is one of its two hexes, so
+// only the stack aimed at directly is priced among the undead.
 VA(0x0041eda0, 0xFD)
 DC_ADDRESS(0x02400c, 0xd8)
 MAC_ADDRESS(0x020180, 0x114)
@@ -1401,12 +1401,13 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
 VA_COMPGEN(0x00420cf0, 0x26, IMPLICIT_DTOR, type_spellvalue)
 
 // E:\gamedcs\ai.cpp:1635
-// The Master Genie / Dragon Fly chooser: it walks OUR OWN side from the
+// The Master Genie / Ogre Mage chooser: it walks OUR OWN side from the
 // last slot down, skips anything the caster cannot legally target, and
-// takes the best-scoring friend. Two gates are worth naming - once a
-// spell has already been chosen this round the whole call is abandoned
-// three times in ten, and once *best_value is positive a friend is only
-// considered when it is worth at least as much as the caster itself.
+// takes the best-scoring friend. Two gates are worth naming - once the
+// caller's best_value (the melee or spell action already priced) is
+// non-zero the whole call is abandoned three times in ten, and once
+// best_value is positive a friend is only considered when it is worth at
+// least as much as the caster itself.
 
 // `value` IS UNINITIALISED on the fall-through arm (it reads the dead
 // `estimate` parameter slot back). Only choose_spell_action reaches this
@@ -1722,7 +1723,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 // The melee chooser: score every enemy stack the mover could reach,
 // keep the best, and turn that into an order - or, when nothing is
 // worth attacking, into a defensive one. Four danger-map passes run
-// first (fire walls always, the moat above fortification level 2, the
+// first (fire walls always, the moat from game version 2 on, the
 // enemy and friendly maps under the difficulty/AI gates), then the
 // mover's reachability is seeded, then the enemy walk, then a tail
 // with SEVEN exits.

@@ -95,8 +95,8 @@ public:
 
     // DC ai_spellvalue.h:124 - the one-store setter, inlined at every call
     // site (DC retains an out-of-line copy).
-    // combatManager::do_combat_ai writes the side's whole combat value
-    // here before asking for a spell value.
+    // combatManager::has_ranged_advantage writes the side's whole combat
+    // value here before asking for a spell value.
     DC_ADDRESS(0x027c74, 0x4)
     DC_LOC(124, 2)  // DC stub
     void set_stack_value(long arg) { stack_value = arg; }

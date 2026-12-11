@@ -35,7 +35,7 @@
 // makes the member the base's rather than TCombatControlSubWindow's.
 
 // The tail dims 0x7d4 through the PARENT window rather than through this
-// sub-window, and only when both sides are AI.
+// sub-window, and only when both sides are human.
 VA(0x0046b610, 0x570)
 DC_ADDRESS(0x064a84, 0x468)
 MAC_ADDRESS(0x07765c, 0x894)
