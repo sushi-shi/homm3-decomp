@@ -1522,15 +1522,15 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
                 }
 
                 if (currTown->playerOwner >= 0) {
-                    long legionBonus = currTown->getAssembledLegionBonus(slot);
-                    if (legionBonus > 0) {
+                    long statueBonus = currTown->getAssembledLegionBonus(slot);
+                    if (statueBonus > 0) {
                         right_text += format_string(
                             DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
-                            akArtifactTraits[0x85].m_name, legionBonus);
-                        iOffsetToMon -= legionBonus;
+                            akArtifactTraits[0x85].m_name, statueBonus);
+                        iOffsetToMon -= statueBonus;
                     }
-                    long generatorBonus = currTown->get_legion_bonus(slot);
-                    if (generatorBonus > 0) {
+                    long legionPieceBonus = currTown->get_legion_bonus(slot);
+                    if (legionPieceBonus > 0) {
                         // Tier n's growth artifact, eArtifactLegsOfLegion
                         // (0x76) .. eArtifactHeadOfLegion (0x7a) in DC
                         // enum order. The dispatch domain is the dwelling
@@ -1556,8 +1556,8 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
                         }
                         right_text += format_string(
                             DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
-                            akArtifactTraits[artifact].m_name, generatorBonus);
-                        iOffsetToMon -= generatorBonus;
+                            akArtifactTraits[artifact].m_name, legionPieceBonus);
+                        iOffsetToMon -= legionPieceBonus;
                     }
                 }
 
