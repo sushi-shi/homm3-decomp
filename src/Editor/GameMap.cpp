@@ -2977,7 +2977,9 @@ bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGam
 // (hash (0x1a6 & 0x3ff) << 6 = 0x6980), so the data leads and its handle
 // register is reused. Retail's `offset + data` needs the offset's value
 // number at 0x201..0x3ff mod 0x400, 91 to 601 more value-numbered
-// expressions ahead of it.
+// expressions ahead of it. compile-m (2026-12-12): one assembly over 64
+// declaration offsets, so the count is the function's own; a THeroID loop
+// counter (as _onRemovingPlayable's) or a THeroID subscript is flat.
 VA(0x00426a65, 0x215)
 void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
 {
@@ -3251,7 +3253,9 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // 26 or more is colored first and takes EDI: `--with prio=1:2` gives 100,
 // +1 (a tie at 25) does not (2026-12-11). So the `||` form wants one more
 // zero use in a block of weight 2 or more, or the quest location's group
-// two units lighter.
+// two units lighter. An else-if chain with the casts declared in its
+// conditions is flat in both forms (92.85 with `||`, 99.17 with the typed
+// targets; 2026-12-12).
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)

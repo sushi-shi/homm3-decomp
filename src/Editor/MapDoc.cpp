@@ -1502,7 +1502,8 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
 // the bare read-back alone 86.74; a TMapDoc member holding the five stays
 // a call, 71.52). Retail also swaps the this/parameter registers and overlaps the
 // field loads; reference borrowing, direct auto_ptr access, a late capture
-// and player-first stores score lower.
+// and player-first stores score lower. Capturing the parameters before the
+// string keeps this in ESI and the parameters in EDI (94.46, 2026-12-12).
 VA(0x004602c1, 0x29c)
 bool TMapDoc::_generateRandomMap()
 {
