@@ -1079,6 +1079,20 @@ void ShowCredits()
 // accessor there: /Od SoD 3.1 writes every field after the restart arm
 // directly while keeping each inline call, and Dreamcast and Mac read
 // the same fields directly.
+// 2026-12-11 the menu loop's 0/1 registers: from the backdrop Draw on,
+// retail keeps the zero in edi and the one in ebx, while ours swaps them.
+// The Draw block's own temporaries are equal on both sides
+// ([eax+0x2c]/[eax+0x28] in edi, [eax+0x24] in ebx), so the zero chooses
+// between two free registers after them. No globally colored group covers
+// those constants there; the t0 constant groups that C2 colors last only
+// span the startup (b2..b22), the restart arm (b12, b91..b109) and the
+// tail. color-trace --probe over all 202 decisions finds no single
+// decision that does it: best k=122 (the Draw's [eax+0x2c] temporary)
+// at 92.06, k=111 92.04, all improving ones together 91.78. The priority,
+// rotate and handles knobs give at most 91.41. The /Od body writes the
+// loop's statements and constants as ours (Draw ... 0, 0, false;
+// SetPointer(0, DEFAULT_SET); colorCyclingOn = 1; the lobby block's
+// g_runStartEventsOnEntry = 1), and so do Mac and Dreamcast.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
