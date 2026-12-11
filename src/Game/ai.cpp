@@ -561,21 +561,21 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
     type_AI_combat_parameters data(this, side);
     data.simulated = simulated;
     find_AI_targets(1 - side, NULL, false, data, NULL);
-    long actionValue = choose_shooter_target(current_army, data, best_value);
+    long targetHex = choose_shooter_target(current_army, data, best_value);
     if (!simulated && current_army->Is(creatureCatapult)
             && choose_cyclops_action(best_value, side, data))
         return;
-    if (actionValue < 0) {
+    if (targetHex < 0) {
         giNextAction = 3;
         return;
     }
     if (data.kills_only && !best_value) {
         data.kills_only = false;
-        actionValue = choose_shooter_target(current_army, data, best_value);
+        targetHex = choose_shooter_target(current_army, data, best_value);
     }
     giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
-    giNextActionGridIndex = actionValue;
-    DEBUG_TRACE(("%s shooting at hex %d", current_army->GetName(), actionValue));
+    giNextActionGridIndex = targetHex;
+    DEBUG_TRACE(("%s shooting at hex %d", current_army->GetName(), targetHex));
 }
 
 // E:\gamedcs\ai.cpp:597 - combatManager::find_move_order's std::sort
