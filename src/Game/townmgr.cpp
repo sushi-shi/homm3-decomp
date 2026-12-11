@@ -4336,9 +4336,10 @@ int TBlacksmithWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// The blacksmith, opened both from the town page and from the adventure
-// map. `heroId` is the buyer; -1 means nobody is standing here, and the
-// dialog is a one-line refusal.
+// The blacksmith, opened from the town page only: townManager::Main's
+// BLACKSMITH_ID arm, and Stronghold's Ballista Works (type 0). `heroId`
+// is the buyer; -1 means nobody is standing here, and the dialog is a
+// one-line refusal.
 
 // The purchase is settled by the DIALOG RETURN, not by the handler: the
 // window closes, and only then does this function look at the window
@@ -4614,8 +4615,9 @@ void townManager::DoHall()
 }
 
 // The Portal of Summoning: Dungeon's external dwelling. The generator is
-// rolled lazily - if the town has no summoned creature yet, the town
-// picks one out of the map's object list - and if there is still none
+// rolled lazily - if the town has no summoned creature yet,
+// SetSummoningGenerator picks one of the owner's generators at random -
+// and if there is still none
 // afterwards, the page says so and stops. Otherwise it is exactly the
 // fort page's summoning row: the generic recruit dialog over the town's
 // own garrison, with the portal's creature and its stock as slot one.
@@ -5826,8 +5828,9 @@ void townManager::MoveHeroToGarrison()
 // MoveHeroToGarrison's mirror image, and the row DoCommand's
 // TOWN_COMMAND_MOVE_HERO_FROM_GARRISON arm reaches: the garrison hero comes
 // OUT onto the town square. It refuses twice - the acting player is already
-// at the eight-hero cap, or the garrison would be left with no troops at
-// all - and only then calls town::remove_garrison_hero and rebuilds the two
+// at the eight-hero cap, or the hero has no troops to leave with (get_army()
+// is the garrison hero's own army, which took in the town's) - and only
+// then calls town::remove_garrison_hero and rebuilds the two
 // strips.
 VA(0x005d5220, 0x1E7)
 DC_ADDRESS(0x176cf8, 0x1b8)
@@ -6483,8 +6486,8 @@ void townManager::BuildObj(int buildingId)
         gpWindowManager->FizzleForwardX(boxX, boxY, boxW, boxH, -1);
         CycleOutline(builtIndex, boxX, boxY, boxW, boxH);
     } else {
-        // Dungeon's Mage Guild 5 raises the Portal of Summoning's own
-        // object by ten frames once that extra is standing.
+        // Dungeon's Mage Guild 5 moves the Mana Vortex (EXTRA_0, draw slot
+        // 19) ten frames on once the Vortex is standing.
         if (currTown->townType == TOWN_DUNGEON
             && newBuilding == MAGE_GUILD5_ID
             && (currTown->HasBuilding(EXTRA_0_ID, false)))

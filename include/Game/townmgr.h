@@ -550,15 +550,15 @@ public:
 };
 
 // The shipyard dialog. Constructor 0x5d1ef0 writes both members past
-// CAdvPopup's 0x60: +0x60 is cleared and nothing else in the compiland
-// reads it yet, and +0x64 keeps the boat picture the dialog shows.
+// CAdvPopup's 0x60: +0x60 is the boat animation frame, and +0x64 keeps
+// the boat picture the dialog shows.
 class TShipWindow : public CAdvPopup {
 public:
     // The two buttons are DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK.
     // +0x60, the boat animation's current frame. The constructor clears
     // it and WindowHandler 0x5d25a0 is the only other body that touches
-    // it: it steps the frame on every message and wraps at the boat
-    // sequence's own length.
+    // it: it steps the frame when the adventure animation timer has
+    // elapsed and wraps at the boat sequence's own length.
     int m_boatFrame;  // +0x60
     iconWidget* m_boatIcon;  // +0x64
 
