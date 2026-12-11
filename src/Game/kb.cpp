@@ -1139,6 +1139,37 @@ void ShowCredits()
 // 1017/1018, 972/973, 1009/1010). Its Allman layout braces single
 // statements freely, so the evidence adds tuples rather than removing the
 // ~30 the inline placement wants; nothing applied.
+// 2026-12-11 lane OM3 (inline placement solved in the model): a replay of
+// C2's budget rule over the traced site tree reproduces all 183 budgets
+// and gives retail's sites (the forced-2950 trace) for exactly these
+// single edits: root cb 2944..2959; DrawProgressCount 101..102;
+// IncProgressBar 80..83; one more charged (call-free or kept-call)
+// candidate of 48..78 anywhere before the plain arm's IncProgressBar
+// (or a free one between the closing pair); GetMap 69..84; any callee
+// before that point 48..78 dearer. `if (progDots == NULL) return;` in
+// DrawProgressCount (101; with the same guard in IncProgressBar, 70,
+// still inside) is real C2 95.86 with retail's five DrawProgressCount
+// decisions and kb's other 61 functions exact, but it is a cost-only
+// spelling: Dreamcast's 241/242 rows and the /Od guard
+// (`cmp; jne; jmp`) cannot tell it from `!progDots`, so it is not applied
+// until it completes the function. Not reaching: `0, 0` or `FALSE` for
+// the Draw's bools (folded, 99), a braced guard (100, and /Od's
+// early-return jumps rule it out), getCampaignFileName spelled through a
+// temporary (57) or a named copy (77; 97 needed).
+// `gbInCampaign = gbGameOver = 0` is not SoD's statement either: the /Od
+// build reads the int back as a byte (`mov cl, byte ptr [gbGameOver]`),
+// a char-typed gbInCampaign there, while Complete's bool gives `setne`.
+// The constant-caching residue at 95.86: retail gives EBX to the 1 in the
+// menu loop and in DoNewGame's tutorial setup (`mov cl, bl`, byte stores
+// of bl), ours to the 0 (menu loop) and -1 (tutorial strlen); retail
+// also leaves more 0/-1 operands as immediates (89/22 `push` against our
+// 72/16). Forcing the Draw's [eax+0x2c] temporary (k=113) to EBX gives
+// 97.04 (the 0 then takes EDI, the 1 ESI). A store of 1 placed ahead of
+// `command = -1` (so 1 is the first constant met) changes nothing there,
+// so first-use key order does not decide it. HOMM3_VC6_COVER_SEQ over
+// the replay overflows its 2M-hit buffer unless the 161 hottest entries
+// are dropped; with them dropped the post-coloring order is 0x32467,
+// 0x31ae7, 0x31e76, 0x335b0 (one call each), the pass still unnamed.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1767,7 +1798,8 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
             return true;
     }
-    // Dead in retail (SoD 3.1 /Od 0x58e0d5): the loop never falls out.
+    // Dead in retail (never reached; SoD 3.1 /Od 0x58e0d5, confirmed in
+    // Complete): the loop never falls out.
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
 
@@ -1923,9 +1955,9 @@ MAC_ADDRESS(0x111808, 0x58)
 DC_LOC(2036, 20)
 static int DoMultiPlayerWindow()
 {
-    // Dead in retail (SoD 3.1 /Od 0x58ee40): DoSinglePlayerWindow's unread
-    // flag, set in both arms of a switch (DC's 2037..2039 and 2043..2054
-    // gaps; name ours).
+    // Dead in retail (never read; SoD 3.1 /Od 0x58ee40, unconfirmed in
+    // Complete): DoSinglePlayerWindow's unread flag, set in both arms of a
+    // switch (DC's 2037..2039 and 2043..2054 gaps; name ours).
     bool done = false;
     {
         TMultiPlayerWindow multi_player_window;
