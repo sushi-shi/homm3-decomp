@@ -50,8 +50,8 @@ void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y, COLORREF tr
     CDC maskDC;
     CDC backgroundDC;
     CDC foregroundDC;
-    CBitmap maskBitmap;
     CBitmap inverseMaskBitmap;
+    CBitmap maskBitmap;
     CBitmap backgroundBitmap;
     CBitmap foregroundBitmap;
     try {
@@ -59,13 +59,13 @@ void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y, COLORREF tr
             return;
         TGDIObjectSelector<CBitmap> imageSelector(&imageDC, pBitmap);
         if (!inverseMaskDC.CreateCompatibleDC(pDC)
-            || !maskBitmap.CreateBitmap(size.cx, size.cy, 1, 1, NULL))
-            return;
-        TGDIObjectSelector<CBitmap> inverseMaskSelector(&inverseMaskDC, &maskBitmap);
-        if (!maskDC.CreateCompatibleDC(pDC)
             || !inverseMaskBitmap.CreateBitmap(size.cx, size.cy, 1, 1, NULL))
             return;
-        TGDIObjectSelector<CBitmap> maskSelector(&maskDC, &inverseMaskBitmap);
+        TGDIObjectSelector<CBitmap> inverseMaskSelector(&inverseMaskDC, &inverseMaskBitmap);
+        if (!maskDC.CreateCompatibleDC(pDC)
+            || !maskBitmap.CreateBitmap(size.cx, size.cy, 1, 1, NULL))
+            return;
+        TGDIObjectSelector<CBitmap> maskSelector(&maskDC, &maskBitmap);
         if (!backgroundDC.CreateCompatibleDC(pDC)
             || !backgroundBitmap.CreateCompatibleBitmap(pDC, size.cx, size.cy))
             return;
