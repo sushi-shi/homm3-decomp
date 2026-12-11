@@ -3347,6 +3347,11 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     }
 }
 
+// SoD 3.1 /Od 0x542d90 clears playerDead, heroAllocInfo, m_heroPoolMap and
+// the spell and cartographer tables with std::fill_n, stores the grail
+// radius and validity before the date, and writes gpAdvManager's flag
+// directly. Its obeliskPool fill_n takes a signed char pointer (our member
+// is plain char), so that clear keeps the counted loop.
 VA(0x004bf1a0, 0x183)
 DC_ADDRESS(0x0a9e88, 0x246)
 MAC_ADDRESS(0x0d47e4, 0x3fc)
@@ -3366,29 +3371,25 @@ void game::SetupOrigData()
 
     strncpy(cGameFilename, (*GameText)[GENERAL_TEXT_NEW_GAME_SAVE_NAME], sizeof(cGameFilename));
     cGameFilename[sizeof(cGameFilename) - 1] = 0;
-    MEMSET(playerDead, 0, sizeof(playerDead), i);
+    std::fill_n(playerDead, sizeof(playerDead), 0);
     memset(playerHeroFaces, -1, sizeof(playerHeroFaces));
 
     ultimateX = -1;
     ultimateY = -1;
     ultimateZ = -1;
+    ultimateRadius = 0x7f;
+    ultimateValid = 0;
     month = 1;
     week = 1;
     day = 1;
-    ultimateRadius = 0x7f;
-    ultimateValid = 0;
 
     for (i = 0; i < kNumPlayers; ++i)
         cUniqueSystemID[i][0] = 0;
 
     numObelisks = 0;
-    advManager* manager = gpAdvManager;
-    manager->bCurHeroMobile = false;
-    MEMSET(heroAllocInfo, -1, sizeof(heroAllocInfo), i);
-
-    std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
-    for (i = 0; i < kNumHeroes; ++i)
-        m_heroPoolMap[i] = allPlayers;
+    gpAdvManager->bCurHeroMobile = false;
+    std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
+    std::fill_n(m_heroPoolMap, static_cast<int>(kNumHeroes), ~std::bitset<kNumPlayers>());
 
     for (i = 0; i < kNumHeroes; ++i) {
         heroExtraPool[i].reset(i);
@@ -3396,9 +3397,9 @@ void game::SetupOrigData()
     }
 
     MEMSET(obeliskPool, 0, sizeof(obeliskPool), i);
-    MEMSET(spellAllocInfo, 0, sizeof(spellAllocInfo), i);
-    MEMSET(m_spellDisabledInfo, 0, sizeof(m_spellDisabledInfo), i);
-    MEMSET(cartographerFlags, 0, sizeof(cartographerFlags), i);
+    std::fill_n(spellAllocInfo, sizeof(spellAllocInfo), false);
+    std::fill_n(m_spellDisabledInfo, sizeof(m_spellDisabledInfo), false);
+    std::fill_n(cartographerFlags, sizeof(cartographerFlags), 0);
 }
 
 VA(0x004bf330, 0x23B)
