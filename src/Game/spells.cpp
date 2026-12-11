@@ -4072,6 +4072,8 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     AddArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x6a5fd0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in every build that keeps it (SoD 3.1 /Od, Dreamcast) and
 // linked out of Complete: a lightning bolt onto the target stack, from
 // the side of the screen it faces, or from the battlefield's left or
