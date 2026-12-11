@@ -7067,17 +7067,22 @@ void game::TurnOffAIMusic()
 // visiting/recruit hero refreshes.
 // The owned hero is acquired directly, without getHero's -1 guard (DC 7741);
 // the later recruit/garrison refreshes use getHero.
+// Dead in retail (SoD 3.1 /Od 0x54d290, unconfirmed in Complete): the
+// unread currentWeek copy of week. The declaration order, the direct
+// recruit reads, the inline TransmitSaveGame test and the two store
+// orders are /Od's form.
 VA(0x004c6fe0, 0x947)
 DC_ADDRESS(0x0b1fd0, 0xb04)
 MAC_ADDRESS(0x0dd7dc, 0x89c)  // dc-name/order + retail caller/callee/body
 DC_LOC(7603, 290)
 void game::NextPlayer()
 {
-    int iToWho;
-    int iHumans;
     int i;
-    bool last_was_human;
+    int iHumans;
     int giCurPlayerSave;
+    int iToWho;
+    bool last_was_human;
+    int currentWeek;
     bool weekSave;
 
     sMapHeader.m_victoryCondition.CheckForArtifactWin();
@@ -7092,9 +7097,8 @@ void game::NextPlayer()
     giCurPlayerSave = giCurPlayer;
 
     for (i = 0; i < 2; ++i) {
-        int recruitId = gpCurPlayer->recruits[i];
-        if (recruitId != -1)
-            heroPool[recruitId].flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
+        if (gpCurPlayer->recruits[i] != -1)
+            heroPool[gpCurPlayer->recruits[i]].flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
     }
 
     if (gpCurPlayer->IsLocalHuman())
@@ -7120,6 +7124,7 @@ void game::NextPlayer()
     gpAdvManager->DeactivateCurrHero(false);
 
     last_was_human = player[giCurPlayer].IsHuman();
+    currentWeek = week;
     weekSave = false;
     do {
         while (++giCurPlayer < kNumPlayers) {
@@ -7163,8 +7168,8 @@ void game::NextPlayer()
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
             gpGame->player[giSoloPos].isHuman = true;
             gpGame->player[giSoloPos].isLocal = true;
-            gbGoSolo = false;
             giCurWatchPlayerBit = 1 << giSoloPos;
+            gbGoSolo = false;
         } else {
             gbGoSolo = true;
         }
@@ -7220,10 +7225,10 @@ void game::NextPlayer()
                 gbPlayerDrop = false;
                 makeOrig = true;
             }
-            int save = gpGame->TransmitSaveGame(iToWho, 0, true, makeOrig);
-            if (!save && gbPlayerDrop) {
-                giCurPlayer = giCurPlayerSave;
+            if (!gpGame->TransmitSaveGame(iToWho, 0, true, makeOrig)
+                && gbPlayerDrop) {
                 gbPlayerDrop = false;
+                giCurPlayer = giCurPlayerSave;
                 gpCurPlayer = &gpGame->player[giCurPlayer];
                 giCurPlayerBit = 1 << giCurPlayer;
                 NextPlayer();
