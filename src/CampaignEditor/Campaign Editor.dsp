@@ -163,8 +163,13 @@ SOURCE=.\MainFrame.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=..\Editor\MemoryDC.cpp
+SOURCE=..\Editor\MapFileVersion.cpp
 # SUBTRACT CPP /YX /Yc /Yu
+# End Source File
+# Begin Source File
+
+SOURCE=..\Editor\MemoryDC.cpp
+# ADD CPP /Yu"Editor/stdafx.h" /FpCampaignEditor_stdafx.pch
 # End Source File
 # Begin Source File
 

@@ -351,6 +351,10 @@ SOURCE=.\MapEditWnd.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\MapFileVersion.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MapFrameWnd.cpp
 # End Source File
 # Begin Source File
