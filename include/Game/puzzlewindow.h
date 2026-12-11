@@ -30,7 +30,7 @@ public:
         NWIDGETS = 5,
         // UpdatePuzzle's return domain: the count of pieces still down.
         // 48 = the full board (puzzlePieces' extent) - ViewPuzzle skips
-        // the reveal fizzle when every piece is already removed.
+        // the reveal fizzle when no piece has been removed yet.
         PUZZLE_PIECE_COUNT = 48
     };
 

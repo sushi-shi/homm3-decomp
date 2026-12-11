@@ -9146,8 +9146,8 @@ int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit)
 // player's ALIGNMENT (setup.alignment[pos], the faction), the grail
 // X-mark is the arrow tileset's frame 0 centred on the ultimate-
 // artifact cell over a CompleteDraw of the puzzle origin, colorized
-// to 0.625 hue and fizzled forward over 220ms unless every piece is
-// already revealed (PUZZLE_PIECE_COUNT).
+// to 0.625 hue and fizzled forward over 220ms unless no piece has been
+// removed yet (all PUZZLE_PIECE_COUNT still down; Dreamcast piecesNotFound).
 // PuzzleDraw keeps the Bitmap16Bit-taking DrawTile wrapper recorded by DC
 // at 0x1e398; both helpers are inlined here. DC advmgr.cpp:11281 calls
 // get_map_center at the closing recenter step.
@@ -9174,9 +9174,9 @@ void advManager::ViewPuzzle()
                    gpGame->ultimateX, gpGame->ultimateY);
         gpWindowManager->screenBitmap->Colorize(8, 8, 592, 544, 0.625f,
                                                 0.0f);
-        int revealed = puzzle_window.UpdatePuzzle(0);
+        int piecesNotFound = puzzle_window.UpdatePuzzle(0);
         DrawAdventureMapGems();
-        if (revealed != TPuzzleWindow::PUZZLE_PIECE_COUNT)
+        if (piecesNotFound != TPuzzleWindow::PUZZLE_PIECE_COUNT)
             gpWindowManager->FizzleForwardX(8, 8, 592, 544, 220);
         else
             gpWindowManager->ReleaseFizzleSource();
