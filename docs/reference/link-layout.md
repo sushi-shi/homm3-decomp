@@ -772,11 +772,9 @@ Open, with what is known:
 - `.data` 0x65f1e8: the `__xc` table is one entry short, cspriteframe's
   ctype guard (see runtime-link; the guard needs `<string>` reached behind
   `DrawSpellEffect`, no native source shows where).
-- `.rdata` 0x6422fc: 44 to 48 bytes behind Earthquake's `iOff`, a byte ramp
-  0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,3,3,4,5,6,6,6,7x5,6,6,6,5,4,3,3,2x4,1x5,
-  unreferenced in retail and in the /Od SoD 3.1 game (0x7ccf04, also right
-  behind `iOff`). VC6 drops an unread local or internal-linkage constant,
-  so the original had an external-linkage table there.
+- (closed in round 2) `.rdata` 0x6422fc: Earthquake's 45 shake amplitudes,
+  now `g_earthquakeShakeAmplitudes`; `.rdata` matches in place up to the
+  exception tables.
 - `.data` 0x681718: a dword 1 (and 4 bytes to the next 8-aligned type
   descriptor) between multiplayerwindow's literals and objecttype's RTTI,
   unreferenced: `netmsg` or `newgame` .data (Dreamcast has neither).
@@ -786,6 +784,50 @@ Open, with what is known:
   (compiled even unreferenced, which emits the iterator; the /Od game has
   it at the same place); Dreamcast attributes its copy to
   `CustomCampaign.h:977`. This tree emits the first `??_H` in advmgr.
+
+### Round 2 and handover (lane OX, 2026-12-11)
+
+Method: link the current objects (`homm3 link`), then
+`/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OX/shifts.py OUTDIR SECTION --fresh`
+(from `scripts/`, inside `nix develop .#build`) prints where the
+candidate-minus-retail shift of the placed contributions changes, using
+`homm3.verify.link_diff.measure()`; `walk.py OUTDIR/report.pkl LO HI` lists
+one range, `objsecs.py OBJ [SECTION]` an object's section table. Scratch
+units for VC6 rules are compiled with
+`python3 -m homm3.core.cc_wrap --out X.obj --src X.cpp -- /nologo /c /O2 /Ob2 /Gr /GX`.
+
+Facts added in round 2:
+
+- VC6 /O2 emits header inline members a function calls out of line behind
+  it in definition (parse) order, not call order. campaignbrief.obj's
+  retail order (`SCampaign::getCampaignFileName` ahead of
+  `CampaignHeaderStruct::getCampaignName`/`getCampaignDescription`, then
+  `NewSMapHeader()` ..) says the original parsed customcampaign.h's
+  `SCampaign` body before those getters; moving the getters out of the
+  class reproduces the order but leaves `TCampaignBrief`'s constructor at
+  99.82% (not committed). Retail's `~NewSMapHeader` (0x45ad00, behind
+  `SGameSetupOptions()`) suggests a user-declared inline destructor.
+
+Open, in section order:
+
+- `.rdata` exception tables from 0x648700 (objnames): retail emits
+  `TRuntimeError`'s and `TAllocationFailure`'s copy constructors ahead of
+  `runtime_error`'s two constructors (0x41b7b0, 0x41b920, 0x41ba90,
+  0x41bc30); this tree the reverse, and the FuncInfo records follow.
+  Further rows there (bottomviewsubwindow, forcefeedback, objecttype,
+  resourcemanager) are the same kind: function emission order or fold
+  survivors, each followed by its EH records.
+- `.bss`: 197 misplaced symbols, 176 bytes of total size. Most objects
+  differ by one slot around the `terrain.h` masks (ai_player, philai,
+  campaignbrief: `kLavaMask` at -4, i.e. one 4-byte object fewer ahead of
+  the masks than retail), which is a missing or differently named
+  uninitialized global per object; `homm3 verify bss-order` orders one
+  object. Not worked yet.
+- `.data` 0x65f1e8 (cspriteframe guard), 0x681718 (dword 1 of netmsg or
+  newgame), 0x6830a4 (resourcemanager's 4 zero bytes): as above.
+- adventuremapwindow's `??_H`: as above; this tree reads `terrain.h` late
+  in that source (after game.h), so the header holding the original inline
+  and `terrain.h`'s place in the include order are both open.
 
 ## Fold survivors
 
