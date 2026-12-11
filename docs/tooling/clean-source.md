@@ -128,7 +128,14 @@ Two self-checks run after generation and fail the run:
   again, loses nothing more);
 - stranded punctuation: no line reduced to `;` or `,` beyond those the input
   already has, measured as a delta against the comment-free input because a
-  lone `;` can be a real empty statement.
+  lone `;` can be a real empty statement;
+- dead code (`dead_code_findings`, on the matching sources of `src/` and
+  `include/`): every `Dead in retail (` heading reads
+  `Dead in retail (<why>; [SoD 3.1[ /Od 0xADDR], ](confirmed|unconfirmed) in
+  Complete):` with `<why>` one of `never read`, `never called`, `never
+  reached`, `never used`, `redundant`, `debug build only`, and one stands
+  directly above each definition claimed only by `OD_ADDRESS` (no `VA`) and
+  each `#ifdef _DEBUG` block.
 
 Generation also fails closed before any recursive deletion. Output inside
 the repository must be a child of `build/`; an existing output directory
@@ -160,13 +167,16 @@ the table can be reviewed against the tree.
 | `Retail bug:` / `Retail quirk:` note | kept, its evidence sentences removed; the sentence that names the bug is always kept |
 | `Dead in retail (...):` note (code Complete's source had that retail never runs) | kept like a `Retail bug:`; `SoD 3.1 /Od 0x...` in the heading becomes `SoD 3.1` |
 | `SoD 3.1 (replaced in Complete):` note (older behaviour, comment only) | kept like a `Retail bug:`, with its `Complete ...` contrast; a leading `/Od 0x...` becomes `it` |
+| a paragraph opened with `Evidence:` | dropped whole |
+| `FLAGGED FOR CLEANUP` lever note | its paragraph dropped from the marker on (a heading line ends it); the lever itself is code and stays |
 | anything else | sentence by sentence, below |
 
 **Sentences.** The text is split into paragraphs (blank `//` lines), list
 items and table rows (indented lines), sentences, and clauses (`;`, ` - `).
 Before a clause is judged, evidence inside an explanation is pruned: a
 parenthetical that holds evidence (`(h3maped 0x4395c8 stores the word 8)`),
-an address phrase (`at 0x699240`), an evidence word used as an adjective
+an address phrase (`at 0x699240`), a `docs/` path (the clean tree carries no
+docs), an evidence word used as an adjective
 (`the retail artslots.txt table`, `the retained TeleportTo call`), a
 trailing phrase that cites evidence (`, as in DC 0x44d0c and Mac 0x4a570`),
 a leading one (`In DC, ...`), a short evidence label before a colon
@@ -179,14 +189,14 @@ it hits an **evidence marker**:
 | address | `0x4d1230`, `0x0057c780` (five or more hex digits) |
 | offset | `+0x2c`, `-0x1c`, `@68`, `sp+0x20`, `at 0x5c` |
 | dc-path, source-line | `E:\gamedcs\army.cpp`, `army.cpp:4864`, `line 457`, `DC 5410`, `1017..1103` |
-| dreamcast, mac, loki | `Dreamcast`, `DC` (not an MFC device context), `CodeView`, `LF_ENUM`, `Mac`, `CodeWarrior`, PowerPC mnemonics, `Loki`, `h3maped`, `h3ccmped` |
+| dreamcast, mac, loki | `HD` (a port), `Dreamcast`, `DC` (not an MFC device context), `CodeView`, `LF_ENUM`, `Mac`, `CodeWarrior`, PowerPC mnemonics, `Loki`, `h3maped`, `h3ccmped` |
 | retail, build-variant | `retail`, `pinned`, `Complete-only`, `Complete adds ...`, `GOG only` |
 | compiler, linker | `VC6`, `/Ob2`, `/Od`, `od:0x...`, `/OPT:ICF`, `codegen`, `COMDAT`, `ICF`, `fold`, `unwind`, `thunk`, `.rdata`, `RTTI`, `vtable`, `foo.obj` |
 | inline | `inline`, `inlined`, `expands`, `out of line` |
 | register | `EAX`, `[ebp+8]`, an instruction in backticks, `jump table`, `CFG`, `epilogue`, `thiscall`, `ret 8`, `ABI` |
 | score | `97.8723%`, `MAX`, `CUR`, `scores 93`, `byte-exact`, `residual` |
-| process | `probe`, `measured`, `lever`, `FLAGGED`, `budget`, `claim`, `proves`, `evidence`, `recovered`, `provisional`, `canonical`, `retains`, `role-derived`, `source order`, `TODO` |
-| native-name | `Original: ...`, `original name`, `?Turn@@QAAX_N@Z`, `_N`, `symbol name` |
+| process | match outcomes (`Exact in both images`, `keeps it exact`, `is flat`, `lowers six functions`, `reproduces all 83 bytes`), `probe`, `measured`, `lever`, `FLAGGED`, `budget`, `claim`, `proves`, `evidence`, `recovered`, `provisional`, `canonical`, `retains`, `role-derived`, `source order`, `TODO` |
+| native-name | `original name` (a bare `Original: Name.` sentence is kept), `?Turn@@QAAX_N@Z`, `_N`, `symbol name` |
 | annotation | `VA`, `DC_ADDRESS`, `MAC_ADDRESS`, `DATA_COMPGEN`, `DC_LOC`, `@carcass` |
 
 A clause that hits none is an explanation (or a tag, at five words or

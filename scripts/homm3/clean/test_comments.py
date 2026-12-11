@@ -77,6 +77,42 @@ class KeepTest(unittest.TestCase):
         out = cleaned(text)
         self.assertIn("\n// SoD 3.1 (replaced in Complete): it writes the flags in place.\n", out)
 
+    def test_lever_paragraph_is_dropped_from_its_marker(self):
+        d = decide("// The bit is read through the shared byte. FLAGGED FOR CLEANUP\n"
+                   "// (accepted for 100%): the return type is fitted. The bare read keeps\n"
+                   "// it exact.\n//\n// The flood marks every cell once.\nint x;\n")
+        self.assertEqual(" ".join(d.text.split()),
+                         "The bit is read through the shared byte. The flood marks every "
+                         "cell once.")
+
+    def test_evidence_paragraph_is_dropped(self):
+        d = decide("// The flood marks every cell once.\n//\n// Evidence: the game keeps\n"
+                   "// the order.\nint x;\n")
+        self.assertEqual(" ".join(d.text.split()), "The flood marks every cell once.")
+
+    def test_docs_paths_are_pruned(self):
+        d = decide("// Id 1 is unused. Diagrams: docs/reference/rmg-terrain-shapes.md\n"
+                   "// The basic blend shapes as their main rules find them.\nint x;\n")
+        self.assertEqual(" ".join(d.text.split()),
+                         "Id 1 is unused. The basic blend shapes as their main rules find them.")
+
+    def test_bare_original_note_is_kept(self):
+        d = decide("// Original: TAdvMenu::SetAdvWinButtonPalette. Mac receives id and\n"
+                   "// player and loads the window through gpAdvManager.\nint x;\n")
+        self.assertEqual(d.text, "Original: TAdvMenu::SetAdvWinButtonPalette.")
+
+    def test_match_outcomes_are_process(self):
+        for text in ("Exact in both images.", "A by-value getBounds() is flat.",
+                     "The setters lower six functions.",
+                     "This factory reproduces all 83 bytes.",
+                     "HD Android names the allocator."):
+            with self.subTest(text=text):
+                self.assertIsNotNone(comments.evidence(text))
+        for text in ("The adventure window's own flat sleep.",
+                     "The hero keeps the exact tile he stood on."):
+            with self.subTest(text=text):
+                self.assertIsNone(comments.evidence(text))
+
     def test_od_is_a_compiler_switch(self):
         self.assertEqual(comments.evidence("Written as the /Od SoD 3.1 game has it."),
                          "compiler")

@@ -11,6 +11,21 @@ what code, fields, constants and tables mean, the original program's bugs
 (`Retail bug:`), and a `// fall through` on every `case` that runs into the
 next.
 
+Three comment headings mark notes about the program's history, each on one
+line so `grep -rn` finds them all:
+
+- `Retail bug:` - wrong behaviour the released game has, reproduced on
+  purpose;
+- `Dead in retail (<why>; <witness>):` - code the original source had that
+  the released program never runs, kept as code. `<why>` is `never read`
+  (a store or local nothing reads), `never called` (a function the linker
+  drops), `never reached` (a branch no input takes), `never used` (data no
+  code touches), `redundant` (a repeat of what is already there) or `debug
+  build only`; the witness says whether only the older unoptimized SoD 3.1
+  build shows it, or whether the Complete program confirms it;
+- `SoD 3.1 (replaced in Complete):` - how the SoD 3.1 build did something
+  Complete does differently; history only, no code.
+
 Do not edit this tree or its branch by hand: it is a pure function of the
 matching tree. Every change belongs upstream, in the matching source or the
 generator (`scripts/homm3/clean`, documented in `docs/tooling/clean-source.md`

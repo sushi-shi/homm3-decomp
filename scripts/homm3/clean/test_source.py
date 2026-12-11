@@ -318,5 +318,27 @@ class OutputGuardTest(unittest.TestCase):
             source.validate_out_root(target, self.repo)
 
 
+class DeadCodeGateTest(unittest.TestCase):
+    def findings(self, text):
+        return source.dead_code_findings(text, "a.cpp")
+
+    def test_headed_dead_code_passes(self):
+        text = ("// Dead in retail (never called; SoD 3.1 /Od 0x5be2c0, unconfirmed in\n"
+                "// Complete): nothing calls it.\n"
+                "DC_ADDRESS(0x1, 0x2)\nOD_ADDRESS(0x5be2c0, 0x32)\nvoid f() {}\n"
+                "// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): a\n"
+                "// trace.\n#ifdef _DEBUG\n#endif\n"
+                "VA(0x401000, 0x10)\nOD_ADDRESS(0x6cb170, 0x7e)\nvoid g() {}\n")
+        self.assertEqual(self.findings(text), [])
+
+    def test_unheaded_dead_code_and_stray_headings_fail(self):
+        text = ("// Unreferenced.\nOD_ADDRESS(0x5be2c0, 0x32)\nvoid f() {}\n"
+                "#ifdef _DEBUG\n#endif\n"
+                "// Dead in retail (SoD 3.1 /Od 0x6512f0): a flag.\nint x;\n")
+        found = self.findings(text)
+        self.assertEqual(len(found), 3, found)
+        self.assertIn("OD_ADDRESS-only", found[1] + found[2])
+
+
 if __name__ == "__main__":
     unittest.main()

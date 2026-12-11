@@ -152,7 +152,7 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
                   r"|\bLF_[A-Z]+\b|\bfieldlist\b|\bcompgenx\b", 0),
     ("mac", r"\bMac\b|\bCodeWarrior\b|\bCW\b|\bPowerPC\b|\bPPC\b|\bPEF\b|\bTOC\b", 0),
     ("mac", r"\b(?:lwz|lwbrx|stwu?|rlwinm|slwi|srwi|subfic|subf|addi|mflr|mtctr|bctrl|blr)\b", 0),
-    ("loki", r"\bLoki\b|\bh3maped\b|\bh3ccmped\b|\bg\+\+", 0),
+    ("loki", r"\bLoki\b|\bh3maped\b|\bh3ccmped\b|\bg\+\+|\bHD\b", 0),
     ("retail", r"\bretail(?:'s)?\b|\bpinned\b", _I),
     ("build-variant", r"\bComplete-only\b|\bRetail-only\b|\bhd-crossbuild\b|\bGOG only\b"
                       r"|\bComplete (?:adds|keeps|widens|moves|inserts|uses|replaces|delegates"
@@ -193,6 +193,17 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
               r"|\bexact(?:ly)? (?:match|body)|\bmatch(?:es|ed|ing)? (?:retail|exactly)\b"
               r"|\bmatching (?:tree|build|source)\b|\bsimilarity\b|\bscore-neutral\b", _I),
     ("process", r"\bFLAGGED\b|\bPROVEN\b|\bTODO\b|\bFIXME\b|\bXXX\b", 0),
+    # A match outcome: "Exact in both images", "keeps it exact", "is flat",
+    # "lowers six functions", "reproduces all 83 bytes", a docs/ path.
+    ("process", r"\bExact (?:in|with|for|as|on|at)\b|\bexact (?:in (?:both|the)|game|editor"
+                r"|bod(?:y|ies)|functions?|match)\b"
+                r"|\b(?:keeps?|leaves?|stays?|remains?|makes?|gives?|preserv\w*) (?:\w+ ){0,3}exact\b(?! [a-z])"
+                r"|\b(?:is|are|was|were|stays?|stay|leaves? \w+|keeps? \w+) flat\b"
+                r"|\bflat or (?:lower|worse|higher)\b|\b(?:lower|worse) or flat\b|[:;] flat\b"
+                r"|\b(?:is|are|was|were) (?:lower|worse)\b|\blowers? (?:the (?:game|editor)|both"
+                r"|\w+ functions?)\b|\bfalls? below\b"
+                r"|\breproduc\w* (?:all |every )?(?:\d+ )?(?:\w+ )?bytes?\b"
+                r"|\b\d+ bytes and \d+ blocks\b", 0),
     ("process", r"\bprob(?:e|es|ed|ing)\b|\bmeasured (?:at|form|alternatives?|variants?|\d)"
                 r"|\bmeasures \d|\bwas measured\b|\bthe candidate\b|\blevers?\b"
                 r"|\bbudget\b|\btuples?\b|\bC1's\b|\blane\b|\bcommit [0-9a-f]{7,}|\bhomm3 |\bobjdiff\b"
@@ -275,6 +286,12 @@ NAMESPACE_CLOSER = _rx(r"^(?:end(?: of)? )?(?:anonymous |unnamed )?namespace(?: 
 FALL_THROUGH = _rx(r"^(?:intentional(?:ly)?|deliberate(?:ly)?)?\s*(?:fall(?:s|ing)?[- ]?"
                    r"thr(?:ough|u)|no break|FALLTHROUGH)\b[\s:,.-]*", re.I)
 RETAIL_BUG = _rx(r"\bRetail bug\b")
+# A bare original-spelling note (`Original: TAdvMenu::SetAdvWinButtonPalette.`)
+# names the original developers' identifier: kept on its own.
+ORIGINAL_NOTE = _rx(r"Original: [A-Za-z_~][\w:~<>*& ,]*\.?")
+# A lever note runs from its marker to the end of its paragraph.
+LEVER = _rx(r"\bFLAGGED FOR CLEANUP\b")
+EVIDENCE_PARAGRAPH = _rx(r"Evidence:")
 # Reader-facing headings for the two kinds of dead code (docs/research/
 # dead-code.md): code Complete's source still had that retail never runs,
 # kept as code, and SoD 3.1 behaviour Complete replaced, kept as history.
@@ -429,10 +446,20 @@ _HEAD_WORD = _rx(r"^(?:as|like|unlike|per|in|on|at|from|by|with|for|after|before
                  r"|following|since|because|when|where|while)\b", re.I)
 
 
+# A pointer into the matching tree's docs/, which the clean tree does not
+# carry: "(docs/vc6/regalloc.md, "x87 rounding temporaries")", "Diagrams:
+# docs/reference/rmg-terrain-shapes.md".
+DOCS_PHRASE = _rx(r"\s*\((?:see )?docs/[^()]*\)|\s*\b(?:[Ss]ee |[A-Z][a-z]+: )?docs/[\w./-]*\w"
+                  r"(?:, \"[^\"]*\")?")
+
+
 def _prune(clause: str) -> tuple[str, list[tuple[str, str]]]:
     """Remove evidence parentheticals and a leading or trailing evidence
     phrase from a clause. Returns the remainder and what was removed."""
     removed: list[tuple[str, str]] = []
+    for match in DOCS_PHRASE.finditer(clause):
+        removed.append((match.group().strip(), "docs path"))
+    clause = DOCS_PHRASE.sub("", clause)
     # An address phrase: "the four feature masks at 0x699240".
     for match in ADDRESS_PHRASE.finditer(clause):
         removed.append((match.group().strip(), "address"))
@@ -557,6 +584,8 @@ def _sentence_results(text: str, pieces: list[Piece], state: dict,
             if not body:
                 continue
             rule = evidence(body)
+            if ORIGINAL_NOTE.fullmatch(body.strip()):
+                rule = None
             if force_bug and KEEP_HEADING.search(body):
                 rule = None
             if force_bug and rule == "build-variant" and KEEP_HEADING.search(sentence):
@@ -742,6 +771,32 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
     # Per paragraph: (original lines, structured, [(kept text, unchanged, pieces range)])
     entries: list[tuple[int, str | None, bool, int, int]] = []
     paragraphs = _paragraphs(lines)
+    # A lever note (`FLAGGED FOR CLEANUP ...`) records how a match was made:
+    # its paragraph is dropped from the marker on (a heading line ends it).
+    for index, paragraph in enumerate(paragraphs):
+        for at, line in enumerate(paragraph):
+            lever = LEVER.search(line)
+            if lever is None:
+                continue
+            end = at + 1
+            while end < len(paragraph) and not HEADING_TEXT.match(paragraph[end].strip()):
+                end += 1
+            cut = " ".join(l.strip() for l in [line[lever.start():]] + paragraph[at + 1:end])
+            pieces_lever = Piece(cut, False, "lever")
+            head = line[:lever.start()].rstrip()
+            paragraphs[index] = paragraph[:at] + ([head] if head.strip() else []) \
+                + paragraph[end:]
+            normalized = True
+            pieces.append(pieces_lever)
+            break
+    # A paragraph opened with `Evidence:` is the matcher's, whole.
+    for index, paragraph in enumerate(paragraphs):
+        if paragraph and EVIDENCE_PARAGRAPH.match(paragraph[0].strip()):
+            pieces.append(Piece(" ".join(l.strip() for l in paragraph), False,
+                                "evidence paragraph"))
+            paragraphs[index] = []
+            normalized = True
+    paragraphs = [p for p in paragraphs if p]
     for index, paragraph in enumerate(paragraphs):
         for kind, item in _items(paragraph):
             joined = " ".join(line.strip() for line in item)

@@ -1032,6 +1032,70 @@ class Result:
     residue: dict[str, collections.Counter] = field(default_factory=dict)
     images: list[Image] = field(default_factory=list)
     policy: CommentPolicy = field(default_factory=CommentPolicy)
+    dead_code: list[str] = field(default_factory=list)       # dead-code gate findings
+
+
+# --------------------------------------------------------------------------
+# The dead-code gate. Code Complete's source had that retail never runs is
+# kept as code with a reader-facing heading (docs/research/dead-code.md):
+#
+#   Dead in retail (<why>; [SoD 3.1[ /Od 0xADDR], ](confirmed|unconfirmed) in Complete):
+#
+# The gate holds every heading to that vocabulary and requires one above
+# each definition claimed only in the /Od SoD 3.1 game (OD_ADDRESS without
+# a VA) and each `#ifdef _DEBUG` block of src/ and include/.
+# --------------------------------------------------------------------------
+
+DEAD_WHY = ("never read", "never called", "never reached", "never used", "redundant",
+            "debug build only")
+DEAD_HEADING = re.compile(
+    r"Dead in retail \((?:%s); (?:SoD 3\.1(?: /Od 0x[0-9a-f]+)?, )?(?:un)?confirmed in "
+    r"Complete\):" % "|".join(DEAD_WHY))
+_DEAD_ANY = re.compile(r"Dead in retail \(")
+_CLAIM_LINE = re.compile(r"^\s*(?:VA|VA_AT|VA_COMPGEN|VA_COMPGEN_AT|DC_ADDRESS|DC_LOC|MAC_ADDRESS"
+                         r"|MAC_COMPGEN_ADDRESS|OD_ADDRESS)\s*\(")
+_RETAIL_CLAIM = re.compile(r"^\s*VA(?:_AT|_COMPGEN|_COMPGEN_AT)?\s*\(")
+_DEBUG_BLOCK = re.compile(r"^\s*#\s*(?:ifdef\s+_DEBUG\b|if\s+defined\s*\(?\s*_DEBUG\b)")
+
+
+def _comment_above(lines: list[str], index: int) -> str:
+    """The `//` lines directly above `lines[index]`, joined."""
+    start = index
+    while start > 0 and lines[start - 1].lstrip().startswith("//"):
+        start -= 1
+    return " ".join(line.strip()[2:].strip() for line in lines[start:index])
+
+
+def dead_code_findings(text: str, relative: str) -> list[str]:
+    """Where `text` breaks the dead-code heading rules."""
+    from homm3.clean import comments
+    findings: list[str] = []
+    lines = text.split("\n")
+    for unit in comments.find_units(text):
+        joined = unit.text
+        for match in _DEAD_ANY.finditer(joined):
+            if not DEAD_HEADING.match(joined, match.start()):
+                findings.append(f"{relative}:{unit.line}: heading outside the vocabulary: "
+                                f"{joined[match.start():match.start() + 90]}")
+    at = 0
+    while at < len(lines):
+        if not _CLAIM_LINE.match(lines[at]):
+            if _DEBUG_BLOCK.match(lines[at]) and not _DEAD_ANY.search(_comment_above(lines, at)):
+                findings.append(f"{relative}:{at + 1}: `#ifdef _DEBUG` without a "
+                                "`Dead in retail (debug build only; ...)` heading")
+            at += 1
+            continue
+        end = at
+        while end + 1 < len(lines) and _CLAIM_LINE.match(lines[end + 1]):
+            end += 1
+        block = lines[at:end + 1]
+        if any(re.match(r"\s*OD_ADDRESS\s*\(", line) for line in block) \
+                and not any(_RETAIL_CLAIM.match(line) for line in block) \
+                and not _DEAD_ANY.search(_comment_above(lines, at)):
+            findings.append(f"{relative}:{at + 1}: OD_ADDRESS-only definition without a "
+                            "`Dead in retail (never called; ...)` heading")
+        at = end + 1
+    return findings
 
 
 def build_tree(repo: Path, policy: CommentPolicy | None = None) -> Result:
@@ -1056,6 +1120,8 @@ def build_tree(repo: Path, policy: CommentPolicy | None = None) -> Result:
         if relative in DROP_FILES:
             raise CleanError(f"a dropped header is still reached: {relative}")
         source = (repo / relative).read_text()
+        if relative.split("/", 1)[0] in ("src", "include"):
+            result.dead_code.extend(dead_code_findings(source, relative))
         counts: collections.Counter = collections.Counter()
         cleaned = apply_patches(relative, clean_text(source, relative, counts, policy))
         result.files[relative] = cleaned
@@ -1165,6 +1231,15 @@ def report(result: Result, stream=sys.stdout) -> int:
             print(f"          {site}", file=sys.stderr)
         if len(result.debris) > MAX_REPORTED:
             print(f"          ... and {len(result.debris) - MAX_REPORTED} more", file=sys.stderr)
+    if result.dead_code:
+        status = 1
+        print("[clean] FAILED: dead code without its heading (docs/tooling/clean-source.md, "
+              "\"Dead code\"):", file=sys.stderr)
+        for site in result.dead_code[:MAX_REPORTED]:
+            print(f"          {site}", file=sys.stderr)
+        if len(result.dead_code) > MAX_REPORTED:
+            print(f"          ... and {len(result.dead_code) - MAX_REPORTED} more",
+                  file=sys.stderr)
     if status == 0:
         print("[clean] no scaffolding macros, resolved switches, stranded punctuation or "
               "comments the classifier would change remain", file=stream)
