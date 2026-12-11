@@ -1888,12 +1888,6 @@ struct TRmgZone {
     }
     int getBoundaryCount() const;
     int getEntranceCount() const;
-    // Template slot radius; the position filter reads it through this
-    // accessor, which is what makes its first counting pass call size().
-    int getSize() const
-    {
-        return m_templateZone->m_size;
-    }
     void initializeDistances(int originalZones);
     void extendBounds(TRmgMapPosition position);
     bool canConnect(const TRmgZone* other) const;

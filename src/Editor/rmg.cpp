@@ -1764,14 +1764,13 @@ MAC_ADDRESS(0x22fdc0, 0xc8) // anchor-callee 0x53b4b7/0x53b5ae; thiscall, ret 4
 bool TRmgZone::canConnect(const TRmgZone* other) const
 {
     int distance = getRmgDistance(m_levelPosition, other->m_levelPosition);
-    int combinedSize = getSize();
-    combinedSize += other->getSize();
+    int combinedSize = m_templateZone->m_size + other->m_templateZone->m_size;
     if (other->m_levelPosition.m_z != m_levelPosition.m_z) {
         if (combinedSize < distance)
             return false;
-        int minimumSize = getSize();
-        if (other->getSize() < minimumSize)
-            minimumSize = other->getSize();
+        int minimumSize = m_templateZone->m_size;
+        if (other->m_templateZone->m_size < minimumSize)
+            minimumSize = other->m_templateZone->m_size;
         return combinedSize - distance > minimumSize / 2;
     }
     return 11 * combinedSize >= 10 * distance;
@@ -4876,22 +4875,10 @@ void type_random_map_generator::getInitialZoneBounds(int& minimumY, int& minimum
 // the role and call ABI are retail-proven; source names remain provisional.
 // The ordinary by-value position setter preserves three loads before the
 // stores; direct field assignment interleaves them. Retail retains all four
-// connection-vector size calls: the first expanded counting pass has a
-// nested budget of exactly the size call's cost (42) unless the two later
-// zone sizes are read through getSize, whose two extra candidate sites lower
-// that budget to 40. Default construction followed by assignment of the
-// bounds-pass position, as in getInitialZoneBounds, fixes the LEA operand
-// order at +0x3e5; copy initialization and a lifetime-extended const
-// reference emit the other order. Keeping the connection helper's
-// destination pointer recovers both receiver chains; localizing
-// bestConnections or grouping the connection/bounds phases in scopes does
-// not. One function-scope index serves every pass, as Mac 0x23c454 keeps
-// every loop counter in r27: a separate bounds-pass index takes another
-// slot and reorders its zero stores, a level-block-scoped index commutes the
-// second expanded helper's [connections + offset] load, and separate
-// level-block while counters commute the first. Exact; an unsigned helper
-// index, swapped result/slot births and a named second-pass count were flat
-// before the shared index.
+// connection-vector size calls. Default construction followed by
+// assignment of the bounds-pass position fixes the LEA operand order at
+// +0x3e5. One function-scope index serves every pass, as Mac 0x23c454 keeps
+// every loop counter in r27.
 // Written as the /Od SoD 3.1 game has it (0x60a020, byte-equal at /Od):
 // the locals up front in that frame order but the bounds-pass position,
 // declared after the best size is reset, the second connection pass
