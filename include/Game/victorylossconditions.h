@@ -152,8 +152,4 @@ public:
 };
 SIZE(LossConditionStruct, 0x24);
 
-// --- VictoryConditionStruct ---
-// Retail returns the full EAX value (`int`); the Dreamcast byte return above
-// documents a platform/build divergence, not the PC signature.
-
 #endif  /* HOMM3_VICTORYLOSSCONDITIONS_H */

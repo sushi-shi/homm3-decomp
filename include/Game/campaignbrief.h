@@ -49,8 +49,9 @@ class type_text_scroller;
 // three ways: the reader stores the FIRST byte it reads there, slot 10
 // hands it to t_start_bonus::Apply as `whichPlayer`, and slot 11 indexes
 // `header->playerSlotAttributes[+4]` with the 0x44 stride.
-// NAMES ARE ROLE INVENTIONS: customcampaign.obj has no Dreamcast twin and
-// no RTTI descriptor names any of these classes. Slots 5, 7 and 12 keep
+// The class names are native (the Mac RTTI records them; see
+// customcampaign.h); the slot and method names are role inventions, since
+// customcampaign.obj has no Dreamcast twin. Slots 5, 7 and 12 keep
 // ordinal-derived names because only their bodies, not their callers, are
 // decoded; their first parameter is the same opaque per-scenario record in
 // all three (it carries a byte vector at +0x18, an int row at +0x4c, a
