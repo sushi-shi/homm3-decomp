@@ -2006,6 +2006,8 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
     }
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x644370, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // GetBackdrop's 24-bit twin. Unreferenced in SoD 3.1 (/Od 0x644370, right
 // after GetBackdrop) and linked out of every retail image; its error
 // context string spells its name, which Complete's game lacks. It reports
@@ -2093,6 +2095,8 @@ void ResourceManager::Expunge()
     g_resourceCacheMap.clear();
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x644620, confirmed in Complete):
+// nothing calls it, so the linker drops its body.
 // Writes the resource cache, one line per entry. Nothing calls it, so retail
 // keeps no body (/OPT:REF), but its literals and C-library calls remain:
 // - the /Od SoD 3.1 game keeps the body (0x644620, behind Expunge): fopen
