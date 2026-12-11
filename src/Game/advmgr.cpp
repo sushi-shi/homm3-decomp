@@ -9392,13 +9392,13 @@ CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
     exitId = MESSAGE_WIDGET;
     exitCodeX = widget::WIDGET_END_DIALOG;
     exitCommand = DIALOG_RETURN_CANCEL;
-    m_savedPlayerState = false;
+    m_wasInPopup = false;
 
     if (gbRemoteOn) {
         CNetMsgHandler* netMsgHandler = pDPlay->GetNetMsgHandler();
         if (netMsgHandler) {
             if (netMsgHandler->IsInPopup())
-                m_savedPlayerState = true;
+                m_wasInPopup = true;
             netMsgHandler->SetInPopup(true);
         }
     }
@@ -9420,7 +9420,7 @@ CAdvPopup::~CAdvPopup()
     if (gbRemoteOn) {
         CNetMsgHandler* netMsgHandler = pDPlay->GetNetMsgHandler();
         if (netMsgHandler)
-            netMsgHandler->SetInPopup(m_savedPlayerState);
+            netMsgHandler->SetInPopup(m_wasInPopup);
     }
 }
 
