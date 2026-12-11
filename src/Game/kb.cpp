@@ -2341,7 +2341,9 @@ DC_LOC(2452, 90)
 bool type_normal_dialog_frame::handle_click(bool down_click,
                                                      bool right_click)
 {
-    if (down_click && right_click) {
+    if (!down_click)
+        return false;
+    if (right_click) {
         switch (m_resource) {
         case RES_GOOD_LUCK:
             NormalDialog(cLuckInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
@@ -2377,7 +2379,10 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
             break;
         case RES_ARTIFACT: {
             // The Complete resource message packs an artifact ordinal in its low word and scroll payload in its high word; the constructor keeps DC TArtifact.
-            type_artifact artifact(static_cast<TArtifact>(LOWORD(m_qualifier)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+            // The /Od SoD 3.1 body (0x58faa0) builds an empty artifact and
+            // assigns both halves.
+            type_artifact artifact(eArtifactNone);
+            artifact.type = static_cast<TArtifact>(LOWORD(m_qualifier)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             artifact.spell = SpellID(HIWORD(m_qualifier));
 
             if (artifact.type == eArtifactSpellScroll)
@@ -2396,10 +2401,10 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         case RES_SECONDARY_SKILL: {
-            int skill = m_qualifier / 3;
+            int skill = m_qualifier / 3 - 1;
             int mastery = m_qualifier % 3;
 
-            NormalDialog(akSSkillTraits[skill - 1].m_levelDescriptions[mastery],
+            NormalDialog(akSSkillTraits[skill].m_levelDescriptions[mastery],
                          NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
