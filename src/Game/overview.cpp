@@ -409,7 +409,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             if (occupyingHero) {
                 (bitmapBorderDynamic + row * 70)[iCurBitmap] = new bitmapBorder(
                     497, row * 116 + 30, 58, 64,
-                    rowWidgetId + OVERVIEW_TOWN_VISITING_HERO_LEFT_ID,
+                    rowWidgetId + OVERVIEW_TOWN_VISITING_HERO_ID,
                     akHeroTraits[occupyingHero->portrait].m_large_portrait_name,
                     0x800);
                 if (!(bitmapBorderDynamic + row * 70)[iCurBitmap])
@@ -698,7 +698,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                 352, row * 116 + 29, 32, 32,
-                rowWidgetId + OVERVIEW_HERO_LEVEL_ID,
+                rowWidgetId + OVERVIEW_HERO_EXPERIENCE_ID,
                 "pskil32.def", 4, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!(iconWidgetDynamic + row * 70)[curIcon])
@@ -1564,7 +1564,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                                 : NORMAL_DIALOG_DEFAULT);
                 break;
 
-            case OVERVIEW_HERO_LEVEL_ID: {
+            case OVERVIEW_HERO_EXPERIENCE_ID: {
                 int level = currHero->Level;
                 // DC overview.cpp:1801 calls the text resource indexer here.
                 sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
@@ -1612,8 +1612,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                         giOverviewTop[giOverviewType] + iSlot];
                 return 1;
 
-            case OVERVIEW_TOWN_VISITING_HERO_LEFT_ID:
-            case OVERVIEW_TOWN_VISITING_HERO_RIGHT_ID: {
+            case OVERVIEW_TOWN_VISITING_HERO_ID:
+            case OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID: {
                 if (currTown->occupyingHero == -1)
                     break;
                 giOverviewReturnActionExtra = currTown->occupyingHero;
@@ -1973,7 +1973,7 @@ TOverviewWindow::TOverviewWindow()
         font::CENTER_JUSTIFIED, 0, 8));
 
     Widgets.push_back(
-        new border(590, 505, 126, 57, OVERVIEW_RESOURCE_TOTAL_ID, 1));
+        new border(590, 505, 126, 57, OVERVIEW_DAILY_INCOME_ID, 1));
     Widgets.push_back(new bitmapBorder(
         9, 555, 730, 19, 36, "TStatBar.pcx", 0x800));
     Widgets.push_back(new textWidget(
@@ -2256,7 +2256,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_SPECIALTY_ID:
                 sprintf(gText, cHeroScreen[27]);
                 break;
-            case OVERVIEW_HERO_LEVEL_ID:
+            case OVERVIEW_HERO_EXPERIENCE_ID:
                 sprintf(gText, cHeroScreen[9]);
                 break;
             case OVERVIEW_HERO_MANA_ID:
@@ -2334,8 +2334,8 @@ void TOverviewWindow::DoRollover(int codeY)
             strcpy(gText, "");
 
             switch (codeY) {
-            case OVERVIEW_TOWN_VISITING_HERO_LEFT_ID:
-            case OVERVIEW_TOWN_VISITING_HERO_RIGHT_ID:
+            case OVERVIEW_TOWN_VISITING_HERO_ID:
+            case OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID:
                 if (currTown->occupyingHero < 0)
                     break;
                 {
@@ -2586,7 +2586,7 @@ void TOverviewWindow::DoRollover(int codeY)
             break;
         }
 
-        case OVERVIEW_RESOURCE_TOTAL_ID:
+        case OVERVIEW_DAILY_INCOME_ID:
             strcpy(gText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
             break;
 
