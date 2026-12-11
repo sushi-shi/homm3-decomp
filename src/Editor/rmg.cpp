@@ -517,18 +517,24 @@ namespace {
 // object's first code, before type_progress_bar's constructor at 0x530e20.
 // The cinit at 0x530da0 writes these eight clockwise neighbours.  The river
 // search advances by two entries, selecting only the four cardinal offsets.
-// The current TRmgPoint constructor reproduces all 127 initializer bytes after
+// The /Od SoD 3.1 game shows the table's element type: markRiverCoastTarget
+// copies an entry into a step built by TRmgVector's default constructor
+// (0x5fd7f0, not TRmgPoint's 0x5fd6a0), and addGuard and canFitObject pass
+// an entry as operator+(TRmgPoint, TRmgVector)'s second operand. Relative
+// offsets (this table, the shipyard and river-delta offsets, the outlines,
+// the treasure-group guard offset) are TRmgVectors; positions are points.
+// The TRmgVector constructor reproduces all 127 initializer bytes after
 // resolving the 16 table references, including repeated constant loads.
 DATA(0x0069CDC0)
-TRmgPoint g_rmgDirections[RMG_DIRECTION_COUNT] = {
-    TRmgPoint(1, 0),
-    TRmgPoint(1, 1),
-    TRmgPoint(0, 1),
-    TRmgPoint(-1, 1),
-    TRmgPoint(-1, 0),
-    TRmgPoint(-1, -1),
-    TRmgPoint(0, -1),
-    TRmgPoint(1, -1)
+TRmgVector g_rmgDirections[RMG_DIRECTION_COUNT] = {
+    TRmgVector(1, 0),
+    TRmgVector(1, 1),
+    TRmgVector(0, 1),
+    TRmgVector(-1, 1),
+    TRmgVector(-1, 0),
+    TRmgVector(-1, -1),
+    TRmgVector(0, -1),
+    TRmgVector(1, -1)
 };
 
 }  // namespace
@@ -841,7 +847,7 @@ void type_random_map::clear()
 VA(0x00531170, 0x19C)
 MAC_ADDRESS(0x22d534, 0x244)
 bool type_random_map::hasConnectedOutline(
-    const std::vector<TRmgPoint>& outline, TRmgMapPosition position,
+    const std::vector<TRmgVector>& outline, TRmgMapPosition position,
     unsigned char allowEntrances, TRmgZone* zone, unsigned char requirePathClearance)
 {
     bool blocked = true;
@@ -850,7 +856,7 @@ bool type_random_map::hasConnectedOutline(
     int zoneIndex = zone->m_templateZone->m_zoneIndex;
     for (unsigned int index = 0; index < outline.size() + 1; ++index) {
         bool previouslyBlocked = blocked;
-        TRmgPoint offset(outline[index % outline.size()]);
+        TRmgVector offset(outline[index % outline.size()]);
         int x = position.m_x + offset.m_x;
         int y = position.m_y + offset.m_y;
         if (x < 0 || x >= m_mapWidth || y < 0 || y >= m_mapHeight) {
@@ -1781,7 +1787,7 @@ void TRmgObjectPropertiesRef::buildOutline()
 {
     if (m_outline.size() > 0)
         return;
-    TRmgPoint position;
+    TRmgVector position;
     position.m_y = 0;
     position.m_x = 0;
     while (static_cast<unsigned int>(-position.m_x) < m_prototype->getWidth()) {
@@ -1792,14 +1798,14 @@ void TRmgObjectPropertiesRef::buildOutline()
     if (position.m_x == -m_prototype->getWidth())
         return;
     position.m_y = 1;
-    TRmgPoint start = position;
+    TRmgVector start = position;
     int direction = RMG_DIRECTION_NORTH;
     do {
         m_outline.push_back(position);
         int attempts = 0;
         do {
             direction = (direction - 2) & 7;
-            TRmgPoint offset = g_rmgDirections[direction];
+            TRmgVector offset = g_rmgDirections[direction];
             TRmgPoint nearby(position.m_x + offset.m_x, position.m_y + offset.m_y);
             if (nearby.m_x > 0 || static_cast<unsigned int>(-nearby.m_x) >= m_prototype->getWidth()
                 || nearby.m_y > 0 || static_cast<unsigned int>(-nearby.m_y) >= m_prototype->getHeight())
@@ -1807,7 +1813,7 @@ void TRmgObjectPropertiesRef::buildOutline()
             if (m_prototype->getBCellPassable(-nearby.m_x, -nearby.m_y) && !m_prototype->getBCellTrigger(-nearby.m_x, -nearby.m_y))
                 break;
         } while (++attempts < 4);
-        position = position + TRmgVector(g_rmgDirections[direction].m_x, g_rmgDirections[direction].m_y);
+        position = position + g_rmgDirections[direction];
         direction = (direction - 4) & 7;
     } while (start != position);
 }
@@ -3030,18 +3036,17 @@ void TRmgTreasureGroup::addObject(type_object* object, TRmgPoint point)
     m_map.addObject(*object, position);
 }
 
-// Complete-only guard placement. Mac 0x233088/0x2333fc captures the same
-// trigger snapshot before translating the entrance and selected guard point.
-// The position at sp+0xac survives the entrance scan and outline filtering;
-// 0x233304..0x233310 reads the outline count before setting its level once.
-// The two-coordinate scan at sp+0xa4 also serves the later outward fan.
-// Retain the surface-point lookups whose copied arguments are visible at
-// 0x233228, 0x233490 and 0x2335cc, and the shared point additions.
-// These lifetimes recover the 0x3c game frame and all 73 branch-flow blocks.
-// Residual: the expanded addition's Y-result register is compiler state; a
-// named direction offset lowers the game, so keep the canonical operator+.
-// The selected guard point uses the two-coordinate constructor: retail loads
-// y before x and keeps the outline element address alive.
+// Guard placement around a treasure group. Written as the /Od SoD 3.1 game
+// has it (0x5fdd10, byte-equal at /Od): the locals up front in its frame
+// order (index, object, entrance, trigger cell, position, scan point,
+// direction, prototype, one cell pointer, the guard's properties), the
+// entrance and guard point translated by field subtractions, the outline
+// filter through the two-coordinate lookup, the guard point and the
+// neighbour default-constructed where they are first needed, both point
+// additions as point + direction (operator+(TRmgPoint, TRmgVector): the
+// direction table is a TRmgVector array), the index reused as the fan
+// count and the guard offset stored field by field. Both images are exact
+// (game 95.96, editor 96.99 before).
 // The game's final direction comparison names the adjacent shipyard table
 // at the same physical address as g_rmgDirections+0x40; retain direction<8.
 // Open the next cell outward too; diagonals fan out to three cells.
@@ -3057,88 +3062,100 @@ VA_AT(h3maped, 0x0049cf34, 0x393)
 bool TRmgTreasureGroup::addGuard(type_object* guard)
 {
     traceOutline();
+
+    unsigned int index;
+    type_object* object;
+    TRmgMapPosition entrance;
+    TTilePoint triggerCell;
+    TRmgMapPosition position;
+    TRmgPoint scanPosition;
+    int direction;
     // Retail 0x535150 saves the existing object's prototype; 0x535405
     // still reads that last prototype's trigger after inserting the guard.
     TObjectType* prototype;
-    TRmgPoint scanPosition;
-    TTilePoint triggerCell;
-    TRmgMapPosition position;
-    unsigned int index;
+    TRmgMapItem* item;
+    TRmgObjectPropertiesRef* guardProperties;
+
     for (index = 0; index < m_objects.size(); ++index) {
-        type_object* object = m_objects[index];
-        prototype = object->m_properties->m_prototype;
-        TRmgMapPosition entrance = object->getPosition();
+        object = m_objects[index];
+        prototype = object->getProperties()->m_prototype;
+        entrance = object->getPosition();
         triggerCell = prototype->getTriggerLoc();
-        entrance -= TRmgPoint(triggerCell.x(), triggerCell.y());
-        unsigned int direction = akAdvObjectTypeTraits[prototype->getType()].m_approachFromAnyDirection
-            ? RMG_DIRECTION_COUNT : RMG_FIRST_NORTHERN_DIRECTION;
+        entrance.m_x -= triggerCell.x();
+        entrance.m_y -= triggerCell.y();
+        if (akAdvObjectTypeTraits[prototype->getType()].m_approachFromAnyDirection)
+            direction = RMG_DIRECTION_COUNT;
+        else
+            direction = RMG_FIRST_NORTHERN_DIRECTION;
         while (direction--) {
             position = entrance + g_rmgDirections[direction];
-            TRmgMapItem* item = m_map.getMapItem(position);
+            item = m_map.getMapItem(position);
             if (item->isObjectEntrance() || !item->isPassable())
                 continue;
             item->setObstacleFill(1);
             for (scanPosition.m_x = position.m_x - 1; scanPosition.m_x <= position.m_x + 1; ++scanPosition.m_x) {
                 for (scanPosition.m_y = position.m_y - 1; scanPosition.m_y <= position.m_y + 1; ++scanPosition.m_y) {
-                    TRmgMapItem* nearby = m_map.getMapItem(scanPosition);
-                    if (nearby->isPassable() && !nearby->isObjectEntrance())
-                        nearby->setPathClearance(0);
+                    item = m_map.getMapItem(scanPosition);
+                    if (item->isPassable() && !item->isObjectEntrance())
+                        item->setPathClearance(0);
                 }
             }
         }
     }
-    TRmgObjectPropertiesRef* guardProperties = guard->m_properties;
+
+    guardProperties = guard->getProperties();
     index = m_outline.size();
     position.m_z = 0;
     while (index--) {
         position.m_x = m_outline[index].m_x;
         position.m_y = m_outline[index].m_y;
-        if (!m_map.getMapItem(position.m_x, position.m_y)->hasObstacleFill()
-            || !canFitObject(guardProperties, position))
+        item = m_map.getMapItem(position.m_x, position.m_y);
+        if (!item->hasObstacleFill() || !canFitObject(guardProperties, position))
             m_outline.erase(m_outline.begin() + index);
     }
     if (!m_outline.size())
         return false;
-    unsigned int outlineCount = m_outline.size();
-    index = rand() % outlineCount;
-    TRmgPoint guardPosition(m_outline[index].m_x, m_outline[index].m_y);
+
+    TRmgPoint guardPosition;
+    index = rand() % m_outline.size();
+    guardPosition.m_x = m_outline[index].m_x;
+    guardPosition.m_y = m_outline[index].m_y;
     addObject(guard, guardPosition);
     triggerCell = prototype->getTriggerLoc();
     guardPosition.m_x -= triggerCell.x();
     guardPosition.m_y -= triggerCell.y();
+
+    TRmgPoint point;
     int guardType = guardProperties->m_prototype->getType();
-    for (int direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
-        TRmgPoint point = g_rmgDirections[direction]
-            + TRmgVector(guardPosition.m_x, guardPosition.m_y);
-        TRmgMapItem* item = m_map.getMapItem(point);
+    for (direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
+        point = guardPosition + g_rmgDirections[direction];
+        item = m_map.getMapItem(point);
         if (!item->isPassable())
             continue;
         if (guardType == BORDER_GUARD && item->hasObstacleFill())
             continue;
         item->setPathClearance(1);
         int fanDirection;
-        unsigned int count;
         if (direction & 1) {
-            fanDirection = (direction - 1) & 7;
-            count = 3;
+            fanDirection = (direction + 7) & 7;
+            index = 3;
         } else {
             fanDirection = direction;
-            count = 1;
+            index = 1;
         }
-        while (count--) {
-            scanPosition = g_rmgDirections[fanDirection]
-                + TRmgVector(point.m_x, point.m_y);
-            if (scanPosition.getX() >= 0 && scanPosition.getX() < m_map.getWidth()
-                && scanPosition.getY() >= 0 && scanPosition.getY() < m_map.getHeight()) {
-                TRmgMapItem* next = m_map.getMapItem(scanPosition);
-                if (!next->hasObstacleFill() && !next->hasPathClearance()
-                    && next->isPassable())
-                    next->setPathClearance(1);
+        while (index--) {
+            scanPosition = point + g_rmgDirections[fanDirection];
+            if (scanPosition.m_x >= 0 && scanPosition.m_x < m_map.getWidth()
+                && scanPosition.m_y >= 0 && scanPosition.m_y < m_map.getHeight()) {
+                item = m_map.getMapItem(scanPosition);
+                if (!item->hasObstacleFill() && !item->hasPathClearance() && item->isPassable())
+                    item->setPathClearance(1);
             }
             fanDirection = (fanDirection + 1) & 7;
         }
     }
-    m_guardPosition = guardPosition;
+    m_guardPosition.m_x = guardPosition.m_x;
+    m_guardPosition.m_y = guardPosition.m_y;
     m_hasGuard = true;
     m_outline.clear();
     updateBounds();
@@ -3168,6 +3185,8 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
 // chain the /Od canPlaceObject and canPlaceTreasureGroup spell at their
 // entrance tests; Mac expands it here (its const vector data() call at
 // +0x1b0) where it calls getObjectType out of line elsewhere.
+// The origin is a point and each neighbour origin + direction, the /Od
+// SoD 3.1 game's operand order (0x5fe860).
 VA(0x005355E0, 0x1F9)
 MAC_ADDRESS(0x2336d0, 0x374) // anchor-callee 0x535ab9; thiscall, ret 0x10
 bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
@@ -3176,18 +3195,18 @@ bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
     TObjectType* prototype = properties->m_prototype;
     int objectType = prototype->getType();
     TTilePoint trigger = prototype->getTriggerLoc();
-    TRmgVector origin(position.m_x, position.m_y);
+    TRmgPoint origin(position.m_x, position.m_y);
     origin.m_x -= trigger.m_x;
     origin.m_y -= trigger.m_y;
     if (!akAdvObjectTypeTraits[objectType].m_approachFromAnyDirection) {
         for (int direction = RMG_FIRST_NORTHERN_DIRECTION; direction < RMG_DIRECTION_COUNT; ++direction) {
-            TRmgPoint nearby = g_rmgDirections[direction] + origin;
+            TRmgPoint nearby = origin + g_rmgDirections[direction];
             if (m_map.getMapItem(nearby.m_x, nearby.m_y)->isObjectEntrance())
                 return false;
         }
     }
     for (int direction = 0; direction < RMG_FIRST_NORTHERN_DIRECTION; ++direction) {
-        TRmgPoint nearby = g_rmgDirections[direction] + origin;
+        TRmgPoint nearby = origin + g_rmgDirections[direction];
         TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
         if (item->isObjectEntrance()) {
             int neighborType = item->getObject(0)->getProperties()->m_prototype->getType();
@@ -3201,7 +3220,7 @@ bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
             return false;
         int direction;
         for (direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
-            TRmgPoint nearby = g_rmgDirections[direction] + origin;
+            TRmgPoint nearby = origin + g_rmgDirections[direction];
             TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
             if (!item->isObjectEntrance() && item->isPassable()
                 && !item->hasObstacleFill())
@@ -3243,7 +3262,7 @@ bool TRmgTreasureGroup::tryAddObject(type_object* object)
     bounds.m_maximumX = m_map.getWidth() - 3;
     bounds.m_maximumY = m_map.getHeight() - 3;
     TTilePoint triggerCell = prototype->getTriggerLoc();
-    TRmgPoint trigger(triggerCell.x(), triggerCell.y());
+    TRmgVector trigger(triggerCell.x(), triggerCell.y());
     std::vector<TRmgMapPosition> candidates;
     TRmgMapPosition position;
     unsigned index;
@@ -3324,7 +3343,7 @@ void TRmgTreasureGroup::traceOutline()
 {
     if (m_outline.size() > 0)
         return;
-    TRmgPoint position;
+    TRmgVector position;
     position.m_x = 0;
     for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
         for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x) {
@@ -3338,14 +3357,14 @@ void TRmgTreasureGroup::traceOutline()
     if (position.m_x == m_map.m_mapWidth)
         return;
     --position.m_y;
-    TRmgPoint start = position;
+    TRmgVector start = position;
     int direction = RMG_DIRECTION_SOUTH;
     do {
         m_outline.push_back(position);
         int attempts = 0;
         do {
             direction = (direction - 2) & 7;
-            TRmgPoint offset = g_rmgDirections[direction];
+            TRmgVector offset = g_rmgDirections[direction];
             TRmgPoint nearby(position.m_x + offset.m_x, position.m_y + offset.m_y);
             if (nearby.m_x < 0 || nearby.m_x >= m_map.m_mapWidth
                 || nearby.m_y < 0 || nearby.m_y >= m_map.m_mapHeight)
@@ -3354,7 +3373,7 @@ void TRmgTreasureGroup::traceOutline()
             if (!item->isObjectEntrance() && item->isPassable() && item->hasPathClearance())
                 break;
         } while (++attempts < 4);
-        position = position + TRmgVector(g_rmgDirections[direction].m_x, g_rmgDirections[direction].m_y);
+        position = position + g_rmgDirections[direction];
         direction = (direction - 4) & 7;
     } while (start != position);
 }
@@ -7465,11 +7484,11 @@ namespace {
 //   0 # # P 1
 //   2 . . . 3
 DATA(0x0069CE00)
-TRmgPoint g_rmgShipyardWaterOffsets[RMG_SHIPYARD_WATER_OFFSET_COUNT] = {
-    TRmgPoint(-3, 0),
-    TRmgPoint(1, 0),
-    TRmgPoint(-3, 1),
-    TRmgPoint(1, 1)
+TRmgVector g_rmgShipyardWaterOffsets[RMG_SHIPYARD_WATER_OFFSET_COUNT] = {
+    TRmgVector(-3, 0),
+    TRmgVector(1, 0),
+    TRmgVector(-3, 1),
+    TRmgVector(1, 1)
 };
 
 }  // namespace
@@ -7960,8 +7979,8 @@ MAC_ADDRESS(0x245870, 0x364) // anchor-callers 0x542ec5/0x54304f; Complete-only,
 bool type_random_map_generator::placeMonolithBorderGuard(
     TRmgMapPosition position, TRmgZone* zone)
 {
-    TRmgPoint offsets[5] = {
-        TRmgPoint(0, 1), TRmgPoint(1, 0), TRmgPoint(-1, 0), TRmgPoint(1, 1), TRmgPoint(-1, 1)
+    TRmgVector offsets[5] = {
+        TRmgVector(0, 1), TRmgVector(1, 0), TRmgVector(-1, 0), TRmgVector(1, 1), TRmgVector(-1, 1)
     };
     TRmgMapPosition borderPosition;
     const int directionCount = sizeof(offsets) / sizeof(offsets[0]);
@@ -7983,13 +8002,13 @@ bool type_random_map_generator::placeMonolithBorderGuard(
                 break;
         }
         if (direction == directionCount) {
-            borderPosition = position + TRmgPoint(0, 1);
+            borderPosition = position + TRmgVector(0, 1);
         }
     }
     int color = placeBorderGuard(borderPosition, RMG_SINGLE_BORDER_GUARD, zone);
     if (color >= 0) {
         for (int direction = 0; direction < directionCount; ++direction) {
-            TRmgPoint offset = offsets[direction];
+            TRmgVector offset = offsets[direction];
             TRmgMapPosition nearby = position + offset;
             TRmgMapItem* neighbor = m_map.getMapItem(nearby);
             neighbor->setObstacleFill(1);
@@ -8082,7 +8101,7 @@ void type_random_map_generator::createMonolithConnection(
             && placeMonolithBorderGuard(object->getPosition(), destination))
             guardValue = 0;
         if (guardValue > 0)
-            placeGuard(guardValue, object->getPosition() + TRmgPoint(0, 1));
+            placeGuard(guardValue, object->getPosition() + TRmgVector(0, 1));
     }
     object = new type_object(properties);
     if (!placeObjectInZone(object, destination)) {
@@ -8097,7 +8116,7 @@ void type_random_map_generator::createMonolithConnection(
             && placeMonolithBorderGuard(object->getPosition(), source))
             guardValue = 0;
         if (guardValue > 0)
-            placeGuard(guardValue, object->getPosition() + TRmgPoint(0, 1));
+            placeGuard(guardValue, object->getPosition() + TRmgVector(0, 1));
     }
     if (!exitProperties)
         return;
@@ -9775,7 +9794,7 @@ void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
     bounds.m_minimumY = max(0, -position.m_y);
     bounds.m_maximumX = min(group->m_map.m_mapWidth, m_map.m_mapWidth - position.m_x);
     bounds.m_maximumY = min(group->m_map.m_mapHeight, m_map.m_mapHeight - position.m_y);
-    TRmgPoint point;
+    TRmgVector point;
     for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
         for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
             TRmgMapItem* destination = m_map.getMapItem(position + point);
@@ -9858,7 +9877,7 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
     }
     TRmgMapPosition scanPosition;
     if (group->m_hasGuard) {
-        TRmgPoint localGuard = group->m_guardPosition;
+        TRmgVector localGuard = group->m_guardPosition;
         workingPosition = position + localGuard;
         if (workingPosition.getX() < 1 || workingPosition.getX() + 1 >= m_map.getWidth()
             || workingPosition.getY() < 1 || workingPosition.getY() + 1 >= m_map.getHeight())
@@ -9910,7 +9929,7 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
     int allowEntrances = group->objectsAllowEntrances() && !group->m_hasGuard;
     if (!m_map.hasConnectedOutline(group->m_outline, position, allowEntrances, zone, RMG_REQUIRE_PATH_CLEARANCE))
         return false;
-    TRmgPoint point;
+    TRmgVector point;
     for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
         for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
             TRmgMapItem* source = group->m_map.getMapItem(point.m_x, point.m_y);
@@ -9970,7 +9989,7 @@ bool type_random_map_generator::placeTreasureGroup(TRmgTreasureGroup* group,
     unsigned int selected;
     TRmgZoneBounds bounds = zone->getBounds();
     TRmgZoneBounds groupBounds = group->m_bounds;
-    TRmgPoint center;
+    TRmgVector center;
     TRmgMapPosition position;
     TRmgMapPosition centerPosition;
     TRmgMapItem* item;
@@ -10481,7 +10500,7 @@ MAC_ADDRESS(0x24ce88, 0x404)
 void type_random_map_generator::markRiverCoastTarget(TRmgMapPosition position, int direction)
 {
     TRmgMapPosition point = position + g_rmgDirections[(direction + 2) & 7];
-    TRmgPoint step = g_rmgDirections[(direction - 2) & 7];
+    TRmgVector step = g_rmgDirections[(direction - 2) & 7];
     TRmgMapItem* item;
     for (int waterCount = 0; waterCount < 3; ++waterCount) {
 #if defined(HOMM3_RMG_HOTFIX)
@@ -10567,7 +10586,7 @@ void type_random_map_generator::markRiverOutletTargets()
 // Mac 0x24db6c/0x24dba8 (its single-plane default emits identical bytes).
 // The river delta is placed at a translated outlet: Mac 0x24dd44..0x24ddac
 // copies the outlet and an 8-byte offset entry as operator+'s by-value
-// operands. The offset table is therefore a TRmgPoint array (a class with
+// operands. The offset table is therefore a TRmgVector array (a class with
 // a constructor and no destructor: VC6 registers the bare-`ret` atexit
 // callback 0x549790).
 // Written as the /Od SoD 3.1 game has it (0x61dfa0, byte-equal at /Od /ZI):
@@ -10706,11 +10725,11 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
 
         VA_COMPGEN(0x00549790, 0x1, STATIC_DTOR, riverDeltaOffsets)
         DATA(0x0069ce28)
-        static TRmgPoint riverDeltaOffsets[4] = {
-            TRmgPoint(4, 1),
-            TRmgPoint(1, 4),
-            TRmgPoint(-2, 1),
-            TRmgPoint(1, -2)
+        static TRmgVector riverDeltaOffsets[4] = {
+            TRmgVector(4, 1),
+            TRmgVector(1, 4),
+            TRmgVector(-2, 1),
+            TRmgVector(1, -2)
         };
 
         if (sourceIsSnow)

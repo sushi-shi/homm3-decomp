@@ -430,6 +430,12 @@ struct TRmgVector {
 
     int length() const;
     TRmgVector operator+(TRmgVector other) const;
+    // The /Od SoD 3.1 game's comparison (0x5fd9d0), the outline walks'
+    // closure test.
+    bool operator!=(const TRmgVector& other) const
+    {
+        return m_x != other.m_x || m_y != other.m_y;
+    }
     TRmgVector operator*(int scale) const;
     TRmgVector operator/(int divisor) const;
     // The analogous Graphics Gems vector dot is a tiny header inline. Retail
@@ -535,12 +541,12 @@ struct TRmgMapPosition : TRmgPoint {
     // createMonolithConnection's four entrances (rmg.cpp has the evidence
     // and the measured alternatives). Role-derived name.
     const TRmgPoint& getPoint() const { return *this; }
-    TRmgMapPosition& operator+=(const TRmgPoint& offset);
+    TRmgMapPosition& operator+=(const TRmgVector& offset);
     TRmgMapPosition& operator-=(const TRmgPoint& offset);
 };
 
 // Native callers copy both operands before constructing the translated value.
-TRmgMapPosition operator+(TRmgMapPosition position, TRmgPoint offset);
+TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset);
 
 // Complete's zone-connection records are walked at a 0x1c-byte stride by
 // the connection pass.  The first pointer identifies the opposite template
@@ -737,14 +743,14 @@ inline TRmgVector operator-(TRmgPoint left, TRmgPoint right)
 // The ground, shipyard and road callers improve with it; object-score
 // propagation still needs its surrounding lowering recovered, so it is
 // lower there; do not flatten the addition.
-inline TRmgMapPosition operator+(TRmgMapPosition position, TRmgPoint offset)
+inline TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset)
 {
     return TRmgMapPosition(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
 }
 
 // Y-before-X leaves the shipyard residual. Explicit sum operands are
 // neutral; keep X-before-Y.
-inline TRmgMapPosition& TRmgMapPosition::operator+=(const TRmgPoint& offset)
+inline TRmgMapPosition& TRmgMapPosition::operator+=(const TRmgVector& offset)
 {
     m_x += offset.m_x;
     m_y += offset.m_y;
@@ -924,7 +930,7 @@ struct TRmgObjectPropertiesRef {
     // Lazy builder 0x532c80 owns outline; 0x532e40
     // initializes overlapPriorities and the +0xe4 flag. +0xe5..e7 aligns the tail.
     TRmgObjectPlacementRule* m_placementRule; // +0x10
-    std::vector<TRmgPoint> m_outline;         // +0x14
+    std::vector<TRmgVector> m_outline;        // +0x14
     int m_overlapPriorities[8][6];         // +0x24
     bool m_prioritiesInitialized; // +0xe4
 
@@ -1647,7 +1653,7 @@ public:
     TRmgPoint traceBranchEnd(TRmgPoint from, TRmgPoint toward, int level);
 
     bool hasConnectedOutline(
-        const std::vector<TRmgPoint>& outline, TRmgMapPosition position,
+        const std::vector<TRmgVector>& outline, TRmgMapPosition position,
         unsigned char allowEntrances, TRmgZone* zone, unsigned char requirePathClearance);
     bool isPlacementBlocked(
         TRmgObjectPropertiesRef* properties, TRmgMapPosition position,
@@ -1666,14 +1672,14 @@ struct TRmgTreasureGroup {
     type_random_map m_map;                  // +0x00
     TRmgZoneBounds m_bounds;                // +0x18
     std::vector<type_object*> m_objects;    // +0x28
-    std::vector<TRmgPoint> m_outline;           // +0x38
+    std::vector<TRmgVector> m_outline;          // +0x38
     // addGuard 0x535575 sets this flag with the guard's local coordinates;
     // canPlaceTreasureGroup checks them.
     bool m_hasGuard;                        // +0x48, cleared by reset
     // addGuard stores x/y at 0x53556f.
     // canPlaceTreasureGroup reads x/y
     // from +0x4c/+0x50 before translating the guard's neighborhood.
-    TRmgPoint m_guardPosition;                 // +0x4c
+    TRmgVector m_guardPosition;                // +0x4c
     // Retail commitTreasureGroup 0x5469ca stores the selected map offset.
     TRmgMapPosition m_position;             // +0x54
     bool m_ready;                           // +0x60, set after assembly
