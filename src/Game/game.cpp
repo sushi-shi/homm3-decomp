@@ -124,7 +124,7 @@ const int g_saveVersionCustomHeroAvailability = 31;
 const int g_mapHeaderPaddingSize = 31;
 const int g_campaignVictoryOverrideDays = 112;
 
-// saveGame and LoadGame share one .rdata copy (0x63e65c) ahead of this
+// SaveGame and LoadGame share one .rdata copy (0x63e65c) ahead of this
 // unit's other constant tables; the pooled "%s%s" format stays in .data.
 DATA(0x0063e65c) static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
 
@@ -3441,7 +3441,7 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
 }
 
 // DC records town_army as armyGroup&. townPool is subscripted directly,
-// without getTown's sentinel guard.
+// without GetTown's sentinel guard.
 VA(0x004bf570, 0x203)
 DC_ADDRESS(0x0aa3f0, 0x308)
 MAC_ADDRESS(0x0d4d2c, 0x2d4)
@@ -4516,7 +4516,7 @@ void game::match_underground_gates()
 // source families, preserving every canonical body/call and sibling MAX.
 // Inline replay (2026-10-25): this caller at cb 2701..2725 (ours 2868)
 // reproduces every retail call difference once folded labels are read:
-// randomize_wagon keeps setWagon(resource, amount) (0x4c2360) and the witch
+// randomize_wagon keeps SetWagon(resource, amount) (0x4c2360) and the witch
 // hut keeps bitset<28>(unsigned long) (0x4cf870), operator[] x2 (labelled
 // bitset<145>) and reference::operator= instead of _Tidy and two set calls.
 // The same budget results from ~300 more units expanded before the wagon.
@@ -4533,7 +4533,7 @@ void game::match_underground_gates()
 // Declaring x/y/z adjacently changes nothing. Residual: retail caches z in
 // edx across the loop nest (pushing it directly in both generator messages)
 // and x/y take swapped frame slots; the caller still has more inline budget
-// than retail (predict-inline cb 2884, no single-cb window), so setWagon and
+// than retail (predict-inline cb 2884, no single-cb window), so SetWagon and
 // the witch-hut bitset ctor/operator[] still expand here. The wagon needs a
 // nested budget under 87 (now (1142-112)/11 = 93) and the witch hut one in
 // 42..82 (now 278): about 300 more spent before the wagon fixes both.
@@ -4565,13 +4565,13 @@ void game::match_underground_gates()
 // 2026-12-05 (lane LB): randomize_witch_hut is the root's last candidate
 // (budget 598, nothing after it, cost 274: nested 324). Its own decisions
 // alone would follow from a cost of 516..556 or three to six free sites after
-// it; with the wagon's (nested under 71 so that both setWagon overloads stay
+// it; with the wagon's (nested under 71 so that both SetWagon overloads stay
 // calls) only five or more trailing sites fit, which breaks other decisions.
 // The bitset<28>(unsigned long) constructor is the pinned SP3 <bitset> body.
 // 2026-11-28 budget census (`predict-inline --tu game --root RandomizeEvents`
 // with --cb, --add, --cost, --solve; docs/vc6/inliner.md, "A shared inline's
 // cost is a constraint from every TU"). Retail keeps five calls we expand:
-// setWagon(resource, amount) and, in the witch hut, the bitset<28> ctor,
+// SetWagon(resource, amount) and, in the witch hut, the bitset<28> ctor,
 // operator[] x2 and reference::operator=. They are seven traced decisions;
 // the other ~250 agree. Retail's witch hut nested budget is 42..82 (ours 302)
 // and the wagon's under 87 (ours 95), i.e. about 310..350 more budget is
@@ -4609,7 +4609,7 @@ void game::match_underground_gates()
 //    scope. Dreamcast records 115 scopes against our 78, so missing braces are
 //    not the difference either.
 // Earlier probes, measured at 87.01% and rejected: reordering the black-box
-// arms so the relic comes second (-0.20); pinning the two-argument setWagon
+// arms so the relic comes second (-0.20); pinning the two-argument SetWagon
 // (-1.51, a knock-on re-price); narrowing RandomizeShrine's bitset pin to
 // the subscript alone so the ctor expands onto retail's `_Tidy` call
 // (-0.50). At that state retail emitted a separate jump-table arm for
@@ -6773,7 +6773,7 @@ int __fastcall NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
 }
 
 // DC game.cpp:7290 subscripts townPool and 7317 names IsComputerTeam followed
-// by IsHumanTeam on GetTeam results, not the getTown/is_human_ally wrappers.
+// by IsHumanTeam on GetTeam results, not the GetTown/is_human_ally wrappers.
 VA(0x004c61e0, 0x4A8)
 DC_ADDRESS(0x0b1230, 0x518)
 MAC_ADDRESS(0x0dc98c, 0x3dc)
@@ -9773,7 +9773,7 @@ int game::GetBoatsBuilt()
     return count;
 }
 
-// The town list is indexed without the mutable getTown's -1 sentinel arm
+// The town list is indexed without the mutable GetTown's -1 sentinel arm
 // (the const overload).
 VA(0x004cce30, 0xB8)
 DC_ADDRESS(0x0b9a34, 0xf0)
