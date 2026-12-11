@@ -2936,6 +2936,9 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
+// Dead in retail (SoD 3.1 /Od 0x51fb10, unconfirmed in Complete): the two
+// grant constants' own storage. The or-assigned movement grant and the
+// dialog switch under `if (human_player)` are /Od's form.
 VA(0x004a60a0, 0x160)
 DC_ADDRESS(0x095f18, 0x194)
 MAC_ADDRESS(0x0b29b4, 0x23c)
@@ -2943,6 +2946,8 @@ DC_LOC(3246, 56)
 void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
                                 bool human_player)
 {
+    const int movementGranted = STABLES_MOVEMENT;
+    const int upgradeGranted = STABLES_UPGRADE;
     char granted = STABLES_NOTHING;
 
     if (!(current_hero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
@@ -2951,36 +2956,35 @@ void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
         current_hero->currMobility += stables_bonus;
         if (human_player)
             advWindow->UpdateHeroLocators(-1, true, true);
-        granted = STABLES_MOVEMENT;
+        granted |= movementGranted;
     }
     // The reward dialogs below show the Champion as their picture.
     if (current_hero->CreatureTypeCount(eCreatureCavalier)) {
         current_hero->UpgradeCreatures(eCreatureCavalier, eCreatureChampion);
-        granted |= STABLES_UPGRADE;
+        granted |= upgradeGranted;
     }
 
-    if (!human_player)
-        return;
-
-    switch (granted) {
-    case STABLES_NOTHING:
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_NOTHING],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        break;
-    case STABLES_MOVEMENT:
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_MOVEMENT],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        break;
-    case STABLES_UPGRADE:
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_UPGRADE],
-                     NORMAL_DIALOG_DEFAULT, -1, -1,
-                     RES_MONSTER, eCreatureChampion, -1, 0, -1, 0, -1, 0);
-        break;
-    case STABLES_MOVEMENT_AND_UPGRADE:
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_BOTH],
-                     NORMAL_DIALOG_DEFAULT, -1, -1,
-                     RES_MONSTER, eCreatureChampion, -1, 0, -1, 0, -1, 0);
-        break;
+    if (human_player) {
+        switch (granted) {
+        case STABLES_NOTHING:
+            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_NOTHING],
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case STABLES_MOVEMENT:
+            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_MOVEMENT],
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case STABLES_UPGRADE:
+            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_UPGRADE],
+                         NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_MONSTER, eCreatureChampion, -1, 0, -1, 0, -1, 0);
+            break;
+        case STABLES_MOVEMENT_AND_UPGRADE:
+            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_BOTH],
+                         NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_MONSTER, eCreatureChampion, -1, 0, -1, 0, -1, 0);
+            break;
+        }
     }
 }
 
