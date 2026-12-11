@@ -1009,8 +1009,7 @@ DC_LOC(1170, 44)
 void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
-    unsigned index = cell->extraInfo & 0x3ff;
-    BlackBoxData* BlackBox = &map->BlackBoxList[index];
+    BlackBoxData* BlackBox = &map->BlackBoxList[cell->extraInfo & 0x3ff];
     const char* text = BlackBox->Message.c_str();
 
     if (BlackBox->HasCustomGuardians && BlackBox->Guardians.GetNumArmies()) {
@@ -1034,10 +1033,10 @@ void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
     GiveBlackBoxReward(text, current_hero, cell, point, human_player,
                        BlackBox);
 
-    if (cell->extraInfo & 0x80000) {
-        cell->cellFlags &= 0xefff;
+    if (cell->event_info.cancel_after_visit) {
         cell->extraInfo = 0;
         cell->type = NOTHING;
+        cell->is_trigger = 0;
     }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
         CheckEndGame(0);
@@ -1057,7 +1056,7 @@ MAC_ADDRESS(0x0abba4, 0x148)
 DC_LOC(1219, 41)
 void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
 {
-    boat* heroBoat = gpGame->GetBoat(cell->extraInfo);
+    boat* heroBoat = &gpGame->boatPool[cell->extraInfo];
 
     heroBoat->restore_cell();
     current_hero->flags |= hero::HERO_FLAG_IN_BOAT;
@@ -1067,10 +1066,9 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
         if (current_hero->IsWieldingArtifact(eArtifactAdmiralsHat)) {
             int oldMaxMovePoints = current_hero->maxMobility;
             int oldMovePoints = current_hero->currMobility;
-            int newMaxMovePoints = current_hero->GetMobility(true);
-            current_hero->maxMobility = newMaxMovePoints;
+            current_hero->maxMobility = current_hero->GetMobility(true);
             current_hero->currMobility =
-                newMaxMovePoints * oldMovePoints / oldMaxMovePoints;
+                oldMovePoints * current_hero->maxMobility / oldMaxMovePoints;
         } else {
             current_hero->currMobility = 0;
         }
@@ -1079,9 +1077,8 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
 
     heroBoat->occupying_hero = current_hero->id;
     heroBoat->occupied = 1;
-    char owner = current_hero->playerOwner;
-    heroBoat->playerOwner = owner;
-    if (gpGame->IsLocalHuman(owner)) {
+    heroBoat->playerOwner = current_hero->playerOwner;
+    if (gpGame->IsLocalHuman(heroBoat->playerOwner)) {
         cursorType = BOAT;
         cursorDirection = heroBoat->facing;
         cursorBaseFrame = 0;
@@ -1184,6 +1181,8 @@ void advManager::DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
     UpdateScreen(0, 0);
 }
 
+// Dead in retail (never read; SoD 3.1 /Od 0x51a270, unconfirmed in Complete):
+// the AI arm's short zeroed ahead of the AI_value_of_event test.
 VA(0x004a15a0, 0x301)
 DC_ADDRESS(0x0925fc, 0x218)
 MAC_ADDRESS(0x0ac978, 0x274)
@@ -1195,7 +1194,7 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
     std::string dialog_text;
 
     cell->SetCellVisited(current_hero->playerOwner);
-    if (cell->extraInfo & 0x2000000) {
+    if (cell->creature_bank_info.empty) {
         if (human_player) {
             dialog_text = format_string((*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_EMPTY_FORMAT],
                                         name.c_str());
@@ -1214,8 +1213,10 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
-    } else if (AI_value_of_event(current_hero, point) <= 0) {
-        return;
+    } else {
+        short choice = 0;
+        if (AI_value_of_event(current_hero, point) <= 0)
+            return;
     }
 
     CreatureBankEvent(current_hero, cell, "", point,
@@ -1498,8 +1499,7 @@ void advManager::DoEventFountain(hero* current_hero, ExtraInfoUnion* cell,
         break;
     }
 
-    game* g = gpGame;
-    g->SetInfoFlag(FountainOfFortuneInfo, giCurPlayer);
+    gpGame->SetInfoFlag(FountainOfFortuneInfo, giCurPlayer);
     current_hero->luckBonus += cell->fountain_of_fortune_info.luck_bonus;
 }
 
@@ -1741,7 +1741,8 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    if (gpGame->GetTownId(point.x, point.y, point.z) >= 0) {
+    int townId = gpGame->GetTownId(point.x, point.y, point.z);
+    if (townId >= 0) {
         TownEvent(cell, point, human_player);
         return;
     }
@@ -2016,8 +2017,7 @@ void advManager::DoEventMagicSpring(hero* current_hero, ExtraInfoUnion* cell,
 {
     game* g = gpGame;
     g->SetInfoFlag(MagicSpringInfo, giCurPlayer);
-    short itemId = cell->GetItemId();
-    gpCurPlayer->MagicSpringFlags |= 1 << itemId;
+    gpCurPlayer->MagicSpringFlags |= 1 << cell->GetItemId();
 
     if (!cell->MagicSpringIsFull()) {
         if (human_player)
@@ -2116,9 +2116,10 @@ DC_LOC(2350, 67)
 void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
                              type_point point, bool human)
 {
-    mine* current_mine = gpGame->GetMine(cell->extraInfo);
-    if (gpGame->OnSameTeam(current_mine->playerOwner, giCurPlayer)) {
-        if (current_mine->playerOwner == giCurPlayer && human)
+    mine* current_mine = &gpGame->minePool[cell->extraInfo];
+    int owner = current_mine->playerOwner;
+    if (gpGame->OnSameTeam(owner, giCurPlayer)) {
+        if (owner == giCurPlayer && human)
             do_monster_join_dialog(current_hero, &current_mine->m_guards, 1);
         return;
     }
@@ -2144,11 +2145,12 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
         if (current_mine->playerOwner < 0
             && current_mine->m_guards.GetNumArmies() == 1) {
             int guard_count = current_mine->m_guards.numTroops[0];
-            if (CombatMonsterEvent(
-                    current_hero, current_mine->m_guards.armies[0],
-                    &guard_count, cell, point,
-                    eCreatureNone, 0, 0,
-                    eCreatureNone, 0, 0)) {
+            int result = CombatMonsterEvent(
+                current_hero, current_mine->m_guards.armies[0],
+                &guard_count, cell, point,
+                eCreatureNone, 0, 0,
+                eCreatureNone, 0, 0);
+            if (result) {
                 current_mine->m_guards.numTroops[0] = guard_count;
                 return;
             }
@@ -2165,11 +2167,11 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
         current_hero->restore_cell();
     }
 
-    if (human)
-        NormalDialog(gMineEventText[current_mine->type],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, current_mine->type,
-                     -gMineCharacteristics[current_mine->type], -1, 0, -1, 0,
-                     -1, 0);
+    if (human) {
+        int type = current_mine->type;
+        NormalDialog(gMineEventText[type], NORMAL_DIALOG_DEFAULT, -1, -1,
+                     type, -gMineCharacteristics[type], -1, 0, -1, 0, -1, 0);
+    }
     gpGame->ClaimMine(cell->extraInfo, giCurPlayer, const_normal_action);
 }
 
@@ -2576,14 +2578,12 @@ DC_LOC(2863, 49)
 void advManager::DoEventScholar(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
-    ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
-        static_cast<void*>(&cell->extraInfo));
-    ScholarAwards award = info->GetScholarAward();
+    ScholarAwards award = cell->GetScholarAward();
     if (award == const_scholar_spell) {
-        SpellID spell = info->GetScholarSpell();
+        SpellID spell = cell->GetScholarSpell();
         if (current_hero->is_in_spellbook(spell)
             || akSpellTraits[spell].m_level
-                   > current_hero->get_secondary_skill(eSecSkillWisdom) + 2
+                   > current_hero->SSLevel[eSecSkillWisdom] + 2
             || !current_hero->IsWieldingArtifact(eArtifactSpellbook)) {
             award = const_scholar_primary_skill;
         } else {
@@ -2595,20 +2595,20 @@ void advManager::DoEventScholar(hero* current_hero, NewmapCell* cell,
         }
     }
     if (award == const_scholar_secondary_skill) {
-        int skill = info->GetScholarSecondarySkill();
+        int skill = cell->GetScholarSecondarySkill();
         if (!current_hero->GiveSS(skill, 1)) {
             award = const_scholar_primary_skill;
         } else {
             if (human_player)
                 NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SCHOLAR],
                     NORMAL_DIALOG_DEFAULT, -1, -1, RES_SECONDARY_SKILL,
-                    current_hero->get_secondary_skill(TSecondarySkill(skill)) + skill * 3 + 2,
+                    skill * 3 + current_hero->SSLevel[skill] + 2,
                     -1, 0, -1, 0, -1, 0);
         }
     }
 
     if (award == const_scholar_primary_skill) {
-        int primary = info->GetScholarPrimarySkill();
+        int primary = cell->GetScholarPrimarySkill();
         if (human_player)
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SCHOLAR],
                          NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -3067,8 +3067,8 @@ void advManager::DoTreasureDialog(hero* current_hero, int amount,
                                   bool human_player)
 {
     bool takeGold;
-    int experience = static_cast<int>(current_hero->GetExperienceBonusFactor()
-                                      * (amount - 500));
+    int experience = static_cast<int>(static_cast<float>(amount - 500)
+                                      * current_hero->GetExperienceBonusFactor());
 
     if (human_player) {
         OverrideBottomView(BVTYPE_NONE, -1);
@@ -3261,7 +3261,7 @@ void advManager::monsters_give_reward(hero* current_hero, NewmapCell* cell,
     if (!cell->IsCustomized())
         return;
 
-    MonsterData* reward = &map->CustomMonsterList[cell->get_custom_index()];
+    MonsterData* reward = &map->CustomMonsterList[cell->monster_info.index];
     if (reward->Artifact != eArtifactNone) {
         if (current_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY) {
             if (human_player)
@@ -3272,27 +3272,21 @@ void advManager::monsters_give_reward(hero* current_hero, NewmapCell* cell,
             if (human_player)
                 NormalDialog("", NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT,
                              reward->Artifact, -1, 0, -1, 0, -1, 0);
-            type_artifact artifact(reward->Artifact);
-            current_hero->GiveArtifact(artifact, 1, true);
+            current_hero->GiveArtifact(type_artifact(reward->Artifact), 1,
+                                       true);
             if (!human_player)
                 AI_equip_artifacts(current_hero);
         }
     }
 
-    int resource = 0;
-    const int* qty = reward->ResQty;
-    int remaining = NUM_RESOURCES;
-    do {
-        if (*qty) {
+    for (short resource = 0; resource < NUM_RESOURCES; resource++) {
+        if (reward->ResQty[resource]) {
             if (human_player)
                 NormalDialog("", NORMAL_DIALOG_DEFAULT, -1, -1, resource,
-                             *qty, -1, 0, -1, 0, -1, 0);
-            current_hero->GiveResource(resource, *qty);
+                             reward->ResQty[resource], -1, 0, -1, 0, -1, 0);
+            current_hero->GiveResource(resource, reward->ResQty[resource]);
         }
-        ++resource;
-        ++qty;
-        --remaining;
-    } while (remaining);
+    }
 }
 
 // EraseAndFizzle is inlined here, and FizzleCenter inside it in turn: the
@@ -3507,7 +3501,8 @@ int advManager::get_like_modifier(hero* current_hero, TCreatureType creature)
     int armyCount = 0;
     TCreatureType like;
 
-    if (gpGame->getAlignment(creature) == -1) {
+    int alignment = gpGame->getAlignment(creature);
+    if (alignment == -1) {
         like = eCreatureNone;
     } else {
         like = gpGame->upgradedCreatureType(creature);
@@ -3526,7 +3521,9 @@ int advManager::get_like_modifier(hero* current_hero, TCreatureType creature)
 
     if (kinCount == 0)
         return 0;
-    return kinCount > armyCount ? 2 : 1;
+    if (kinCount <= armyCount)
+        return 1;
+    return 2;
 }
 
 VA(0x004a76c0, 0x75)
