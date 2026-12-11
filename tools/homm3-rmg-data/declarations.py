@@ -16,7 +16,7 @@ DOMAIN_TYPES = (
     'EMapDimension', 'ETileDirection', 'EGameResource', 'TAdventureObjectType',
     'EObjectMaskFrame', 'TSpellSchool', 'EKeyColor', 'TSecondarySkill',
     'TQuestType', 'TSeerRewardType', 'EMapFormatVersion',
-    'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'ESpellId',
+    'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'SpellID',
     'TRoadType', 'TRiverType', 'TLineShape', 'THeroID', 'TCreatureType',
 )
 RECORDS = (

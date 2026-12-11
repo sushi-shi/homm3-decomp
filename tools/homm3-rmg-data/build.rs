@@ -41,6 +41,11 @@ fn extract_sources(manifest: &Path, output: &Path) -> PathBuf {
 fn main() {
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let include = manifest.join("../../include");
+    // The headers live in the original project folders under include/.
+    let include_dirs: Vec<PathBuf> = ["Game", "Editor", "ResourceManager"]
+        .iter()
+        .map(|folder| include.join(folder))
+        .collect();
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let source = extract_sources(&manifest, &output);
     let wrapper = output.join("declarations.h");
@@ -50,7 +55,7 @@ fn main() {
     let bindings = bindgen::Builder::default()
         .header(wrapper.to_string_lossy())
         .clang_args(["-x", "c++", "-std=c++14", "-fms-extensions", "-DHOMM3_RMG_BINDGEN"])
-        .clang_arg(format!("-I{}", include.display()))
+        .clang_args(include_dirs.iter().map(|dir| format!("-I{}", dir.display())))
         .allowlist_type("TRandomMapRequest|TRmgTerrain(Pattern|Transition)Entry|TTownType|ETownConstants|TTerrainType|TArtifact|ERmg.*|ERandomMapResult|EMapDimension|ETileDirection|EGameResource|EGameResourceCount|TAdventureObjectType|TAdvObjectNameRow|EObjectMaskFrame|TSpellSchool|EKeyColor|TSecondarySkill|TQuestType|TSeerRewardType|EMapFormatVersion|TRoadType|TRiverType|TLineShape|THeroID|TCreatureType")
         .allowlist_var("RMG_.*|RANDOM_MAP_.*|TOWN_.*|ARTIFACT_.*|MAP_DIMENSION_.*|NUM_RESOURCES|SHAPE_.*|ADVENTURE_OBJECT_TRAIT_COUNT")
         .ignore_functions()
@@ -91,14 +96,13 @@ fn main() {
         compile
             .arg("/nologo")
             .arg("/EHsc")
-            .arg(format!("/I{}", include.display()))
+            .args(include_dirs.iter().map(|dir| format!("/I{}", dir.display())))
             .arg(&source)
             .arg(format!("/Fe{}", executable.display()));
     } else {
         compile
             .arg("-std=c++11")
-            .arg("-I")
-            .arg(&include)
+            .args(include_dirs.iter().map(|dir| format!("-I{}", dir.display())))
             .arg(&source)
             .arg("-o")
             .arg(&executable);

@@ -35,6 +35,7 @@ struct TPoint {
 // river-delta offsets are TRmgPoint constructors).
 typedef TPoint TRmgPoint;
 typedef TPoint TRmgRiverDeltaOffset;
+typedef TPoint TRmgVector;
 static const int riverDeltaLand[@count] =
 // @rmg initializer src/Editor/rmg.cpp g_rmgLandRiverDeltaIndex
 ;
@@ -143,10 +144,10 @@ static const int objectClearedIds[@count] =
 // @rmg initializer src/Game/objnames.cpp g_adventureObjectClearedOnVisitIds
 ;
 static const int objectLandBlockedIds[@count] =
-// @rmg initializer src/Game/objnames.cpp g_adventureObjectLandBlockedIds
+// @rmg initializer src/Game/objnames.cpp g_stopOnTriggerIds
 ;
 static const int objectNorthIds[@count] =
-// @rmg initializer src/Game/objnames.cpp g_adventureObjectEnterableFromNorthIds
+// @rmg initializer src/Game/objnames.cpp g_approachFromAnyDirectionIds
 ;
 
 static const TRmgTerrainTransitionEntry rockFrames[@count] =
@@ -172,34 +173,34 @@ struct RuleMetadata {
     unsigned count;
     const TRmgTerrainPatternEntry* entries;
 };
-static const RuleMetadata g_rmgDirtRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgDirtRule
+static const RuleMetadata kDirtTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kDirtTraits
 };
-static const RuleMetadata g_rmgSandRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgSandRule
+static const RuleMetadata kSandTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kSandTraits
 };
-static const RuleMetadata g_rmgGrassRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgGrassRule
+static const RuleMetadata kGrassTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kGrassTraits
 };
-static const RuleMetadata g_rmgSnowRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgSnowRule
+static const RuleMetadata kSnowTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kSnowTraits
 };
-static const RuleMetadata g_rmgSwampRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgSwampRule
+static const RuleMetadata kSwampTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kSwampTraits
 };
-static const RuleMetadata g_rmgRoughRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgRoughRule
+static const RuleMetadata kRoughTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kRoughTraits
 };
-static const RuleMetadata g_rmgSubterraneanRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgSubterraneanRule
+static const RuleMetadata kSubterraneanTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kSubterraneanTraits
 };
-static const RuleMetadata g_rmgLavaRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgLavaRule
+static const RuleMetadata kLavaTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kLavaTraits
 };
-static const RuleMetadata g_rmgWaterRule = {
-// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgWaterRule
+static const RuleMetadata kWaterTraits = {
+// @rmg arguments src/Editor/rmg_terrain.cpp kWaterTraits
 };
-static const RuleMetadata g_rmgRockRule = {};
+static const RuleMetadata kRockTraits = {};
 static const RuleMetadata* const terrainRules[@count] =
 // @rmg initializer src/Editor/rmg_terrain.cpp g_rmgTerrainRules
 ;
@@ -234,7 +235,7 @@ void emitTerrainRules()
     std::printf("#[derive(Clone, Copy, Debug)] pub enum TerrainRuleData { Pattern { blends: bool, separated: bool, chance: u32, entries: &'static [TRmgTerrainPatternEntry] }, Fixed }\n");
     std::printf("pub const TERRAIN_RULES: [TerrainRuleData; %lu] = [", sizeof(terrainRules)/sizeof(terrainRules[0]));
     for (const auto* rule : terrainRules) {
-        if (rule == &g_rmgRockRule) { std::printf("TerrainRuleData::Fixed,"); continue; }
+        if (rule == &kRockTraits) { std::printf("TerrainRuleData::Fixed,"); continue; }
         const char* table = isPatternTable(*rule, g_rmgLandPatternEntries) ? "LAND_FRAMES"
             : isPatternTable(*rule, g_rmgDirtPatternEntries) ? "DIRT_FRAMES"
             : isPatternTable(*rule, g_rmgSandPatternEntries) ? "SAND_FRAMES"
@@ -387,8 +388,8 @@ int main()
     std::printf("];\n");
     std::printf("pub const HERO_AVAILABILITY: [(bool, bool, bool); %lu] = [", sizeof(heroTraits)/sizeof(heroTraits[0]));
     for (const auto& row : heroTraits)
-        std::printf("(%s,%s,%s),", row.m_available[THeroTraits::eOriginalMaps] ? "true" : "false",
-            row.m_available[THeroTraits::eExpansionMaps] ? "true" : "false", row.m_special ? "true" : "false");
+        std::printf("(%s,%s,%s),", row.m_availableInOriginal ? "true" : "false",
+            row.m_availableInExpansion ? "true" : "false", row.m_special ? "true" : "false");
     std::printf("];\n");
     emitArray("DISABLED_ARTIFACTS", disabledArtifacts);
     emitArray("ARTIFACT_SLOT_COLUMNS", artifactSlotColumns);

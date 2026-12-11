@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import clang.cindex as cx
 from homm3.core.compiler_profile import Profiles
 from homm3.core.project import Project
-from homm3.retail_labels.data import _error_bodies
+from homm3.retail_labels.data import error_bodies
 
 
 def _recipe_name(spelling):
@@ -63,7 +63,7 @@ class Sources:
             # VC6 permits constructs Clang rejects in unrelated function bodies.
             # Header/file-scope errors invalidate the TU; an erroneous body must
             # never supply an extracted declaration or recipe.
-            bad = _error_bodies(tu, path, errors) if errors else set()
+            bad = error_bodies(tu, path, errors) if errors else set()
             if bad is None:
                 raise ValueError('\n'.join(map(str, errors)))
             self.dependencies.add(path)

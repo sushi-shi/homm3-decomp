@@ -155,8 +155,8 @@ def generate(sources):
     spell_count = one((n for n in native.nodes
                        if n.kind == cx.CursorKind.ENUM_CONSTANT_DECL
                        and n.spelling == 'kNumSpells'
-                       and n.semantic_parent.spelling == 'ESpellId'),
-                      'ESpellId::kNumSpells')
+                       and n.semantic_parent.spelling == 'SpellID'),
+                      'SpellID::kNumSpells')
     values['HERO_SPELL_COUNT'] = str(spell_count.enum_value)
     for alias, name in (('0', 'eCategoryGeneric'), ('4', 'eCategoryArtifact'),
                         ('5', 'eCategoryTreasure')):
