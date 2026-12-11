@@ -709,7 +709,7 @@ void GetGameVersion(char* version)
 
 // Original HasNonRandomHero is DC S_LPROC32. Complete internal linkage
 // follows its same-TU ownership; retail does not independently distinguish it.
-// DC 383..386 names the mp and slotAtt locals; retail processRightSelect's
+// DC 383..386 names the mp and slotAtt locals; retail ProcessRightSelect's
 // expansion indexes gpGame afresh for each of these helpers.
 DC_ADDRESS(0x12fe84, 0x2c)
 MAC_ADDRESS(0x16e3ac, 0x34)
@@ -797,10 +797,10 @@ bool CNewMapHeaderInfoMsg::write(TAbstractFile* outfile) const
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:429
-// The host-wait animated dialog. CAnimatedDlg base is 0x78; handleMessage
+// The host-wait animated dialog. CAnimatedDlg base is 0x78; handle_message
 // proves the two tail fields (the polled message pointer at +0x78, the awaited
 // dpid at +0x7c). Its vtable 0x241cf8 replaces CAnimatedDlg slot 0 (the ??_G)
-// and slot 3 (handleMessage).
+// and slot 3 (handle_message).
 class CHostWaitDlg : public CAnimatedDlg {
 public:
 
@@ -821,7 +821,7 @@ public:
     // Setup and DoModal remain virtual through this canonical body.
     // DC 442/445 and Mac call SRandom before and inside a while loop; VC6
     // folds both forms to one call, but only this do-while's smaller inline
-    // cost (cb 107 against 118) leaves handleNetMsg retail's budget.
+    // cost (cb 107 against 118) leaves HandleNetMsg retail's budget.
     void Wait(unsigned long forWho, const char* text)
     {
         m_waitForDPID = forWho;
@@ -838,9 +838,9 @@ public:
 
     // Defined in the class, as Dreamcast's line table has it (ctor 429, Wait
     // 437, handle_message 454, the class's end 465): retail emits it
-    // (0x5891b0) behind handleNetMsg, the first function to need the vtable,
+    // (0x5891b0) behind HandleNetMsg, the first function to need the vtable,
     // and ahead of the deleting destructor (0x589200); an out-of-line
-    // definition behind handleNetMsg would follow the destructors.
+    // definition behind HandleNetMsg would follow the destructors.
     VA(0x005891b0, 0x45)
     DC_ADDRESS(0x1477b0, 0x78)
     MAC_ADDRESS(0x186528, 0x88)
@@ -5520,7 +5520,7 @@ void TSingleSelectionWindow::refreshRandomMapOptionWidgets()
 }
 
 // Dreamcast kept these ordinary helpers in newgame.cpp; Windows inlines both
-// in onWidgetDeselect. Complete uses the nine-town alignment mask for both.
+// in OnWidgetDeselect. Complete uses the nine-town alignment mask for both.
 DC_ADDRESS(0x1037f8, 0x14)
 MAC_ADDRESS(0x17e364, 0x30)
 DC_LOC(355, 8)  // newgame.cpp
