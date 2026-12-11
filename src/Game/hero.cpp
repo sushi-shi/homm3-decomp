@@ -1389,6 +1389,8 @@ long hero::get_number_in_backpack(bool countWarMachines) const
     return count;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x56d320, unconfirmed in Complete): the
+// east/west arm, identical to the default.
 VA(0x004d9110, 0x4C)
 DC_ADDRESS(0x0cc1b0, 0x38)
 MAC_ADDRESS(0x0f4cf0, 0x50)
@@ -1413,6 +1415,8 @@ hero_seqid hero::GetStandSequence()
     return hs_stand_e;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x56d3b0, unconfirmed in Complete): the
+// east/west arm, identical to the default.
 VA(0x004d9160, 0x4C)
 DC_ADDRESS(0x0cc1e8, 0x38)
 MAC_ADDRESS(0x0f4d40, 0x54)
@@ -4781,13 +4785,14 @@ int hero::CreatureTypeCount(int creatureType)
     return count;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x57af50, unconfirmed in Complete): the
+// unread zero ahead of the loop.
 VA(0x004e2370, 0x26)
 DC_ADDRESS(0x0d3874, 0x3a)
 MAC_ADDRESS(0x102fa8, 0x38)
 DC_LOC(4667, 7)
 void hero::UpgradeCreatures(int sourceCreatureType, int destCreatureType)
 {
-    // SoD 3.1 (/Od) keeps an unread zero ahead of the loop.
     int slot;
     int upgraded = 0;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
@@ -5160,6 +5165,8 @@ void hero::remove_backpack_artifact(short slot)
     backpack_count--;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x57bdc0, unconfirmed in Complete): slot's
+// zero before the loop's own.
 VA(0x004e2dd0, 0xFC)
 DC_ADDRESS(0x0d3bec, 0x78)
 MAC_ADDRESS(0x103b04, 0xd4)

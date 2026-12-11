@@ -632,6 +632,7 @@ void armyGroup::Initialize()
     memset(numTroops, 0, sizeof(numTroops));
 }
 
+// SoD 3.1 /Od 0x48ab20 form: one combined slot test.
 VA(0x0044ab20, 0x3A)
 DC_ADDRESS(0x04eb50, 0x36)
 MAC_ADDRESS(0x05814c, 0x48)

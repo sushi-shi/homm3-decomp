@@ -661,6 +661,8 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, const
     }
 }
 
+// Dead in retail (SoD 3.1 /Od 0x453350, unconfirmed in Complete): the
+// dispel arm's unread zero. The single-if tail is /Od's form.
 VA(0x00425510, 0x382)
 DC_ADDRESS(0x02ad58, 0x108)
 MAC_ADDRESS(0x027720, 0x160)
@@ -678,7 +680,6 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
             || choice.spell == eSpellCure)
             return;
     }
-    // SoD 3.1 (/Od) keeps an unread zero in the dispel arm.
     if (choice.spell == eSpellDispel) {
         long dispelValue = 0;
         get_enchantment_value(choice, current_hero);
@@ -718,13 +719,14 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero
     }
 }
 
+// Dead in retail (SoD 3.1 /Od 0x4535e0, unconfirmed in Complete): the
+// dispel arm's unread zero. The early return is /Od's form.
 VA(0x00425b10, 0xB4)
 DC_ADDRESS(0x02af04, 0xb2)
 MAC_ADDRESS(0x027958, 0x114)
 DC_LOC(871, 31)
 void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_combat_data& defender)
 {
-    // SoD 3.1 (/Od) keeps an unread zero in the dispel arm.
     if (choice.spell == eSpellDispel) {
         long dispelValue = 0;
         if (choice.mastery < eMasteryExpert) {

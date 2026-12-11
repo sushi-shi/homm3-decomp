@@ -1471,9 +1471,9 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
 // combat row and asks the creature-specific spell valuer for the best hex;
 // positive ties do not replace an earlier choice.
 
-// bestValue is stored before bestHex on acceptance. The loop is the /Od SoD
-// 3.1 one: value and hex declared ahead of the caster, the spell read
-// through army's getter as the call's argument.
+// bestValue is stored before bestHex on acceptance.
+// SoD 3.1 /Od 0x44c520 form: value and hex declared ahead of the caster,
+// the spell read through army's getter as the call's argument.
 VA(0x00420f00, 0xFB)
 MAC_ADDRESS(0x022e64, 0x130)
 bool combatManager::chooseFaerieDragonSpellTarget(
@@ -2050,6 +2050,8 @@ void combatManager::place_shooter(const army* current_army)
 
 // DC lines 2289-2292 put army::Is in a nested branch, then assign 2 and 3 in
 // separate scoped arms.
+// Dead in retail (SoD 3.1 /Od 0x44e480, unconfirmed in Complete): action's
+// zero before its real assignment.
 VA(0x004221f0, 0xD0)
 DC_ADDRESS(0x027138, 0xc8)
 MAC_ADDRESS(0x0245e4, 0x110)  // anchor-callee

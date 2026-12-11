@@ -207,6 +207,7 @@ void CSprite::Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, tblit);
 }
 
+// SoD 3.1 /Od 0x4d8010 form: the named size.
 VA(0x0047bd50, 0x06)
 MAC_ADDRESS(0x08a810, 0x8)  // CSprite vtable slot 2 + literal sizeof(CSprite)
 unsigned int CSprite::getSize() const

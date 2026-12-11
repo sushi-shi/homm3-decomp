@@ -1924,6 +1924,7 @@ inline int combatManager::DoSurrender()
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
+// SoD 3.1 /Od 0x4d1720 form: one guarding if.
 VA(0x00477ac0, 0x95)
 DC_ADDRESS(0x06ea10, 0x108)
 MAC_ADDRESS(0x085d6c, 0xcc)
@@ -2014,6 +2015,7 @@ void combatManager::CheckChangeHighlighter(int current_index)
     DrawFrame(true, true, false, 0, true, false);
 }
 
+// SoD 3.1 /Od 0x4d1b30 form: one guarding if.
 VA(0x00477e10, 0xC2)
 DC_ADDRESS(0x06ed18, 0xa4)
 MAC_ADDRESS(0x086180, 0xfc)
@@ -2393,6 +2395,7 @@ void combatManager::process_first_aid(army* current_army)
 // the by-value int wrapper (?max@@YAHHH@Z). DC3625's extra FullUpdate in
 // the surrender-error arm is absent in Complete, and TestRaiseDoor is
 // called here.
+// SoD 3.1 /Od 0x4d2f10 form: the normal-path result local.
 VA(0x00478d80, 0x1054)
 DC_ADDRESS(0x06f984, 0x82a)
 MAC_ADDRESS(0x0871d0, 0xb3c)  // anchor-callee exhaustive + single-fn gap

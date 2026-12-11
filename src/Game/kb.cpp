@@ -328,13 +328,15 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x58b150, unconfirmed in Complete): the
+// named delays' storage and the unused 300 ms one. The early return is
+// /Od's form.
 VA(0x004ed490, 0x1B5)
 DC_ADDRESS(0x0df330, 0x1b4)
 MAC_ADDRESS(0x10eaf0, 0x1e0)
 DC_LOC(318, 81)
 void PollSound()
 {
-    // SoD 3.1 (/Od) names its delays; the 300 ms one is unused.
     const int slowCycleDelay = 200;
     const int fastCycleDelay = 110;
     const int unusedDelay = 300;
@@ -3134,6 +3136,9 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
 
 void PlayerDead(int gamePos);
 
+// Dead in retail (SoD 3.1 /Od 0x592580, unconfirmed in Complete): the
+// unread remoteOn copy of gbRemoteOn. The int handled flag set from both
+// checks is /Od's form.
 VA(0x004f2ce0, 0x5BA)
 DC_ADDRESS(0x0e3780, 0x282)
 MAC_ADDRESS(0x114cdc, 0x380)
@@ -3152,7 +3157,6 @@ void CheckEndGame(int bForceWin)
     if (__inside__)
         return;
     __inside__ = true;
-    // SoD 3.1 (/Od) copies gbRemoteOn into a local it never reads.
     int remoteOn = gbRemoteOn;
     int conditionHandled = 0;
     check_player_loss();
@@ -3798,6 +3802,10 @@ int GameUnsaved()
 // These menu cheats perform the same game/campaign marking operation as
 // both chat handlers and the combat cheat worker, through the canonical free
 // helper.
+// SoD 3.1 (replaced in Complete): /Od 0x594cf0 writes each cheat's flags
+// in place (gpGame's cheater byte at +0x1f69c, then the campaign's when
+// gbInCampaign) where Complete calls markGameAsCheated; it also zeroes an
+// unread local first.
 VA(0x004f4350, 0x7F2)
 DC_ADDRESS(0x0e49b0, 0x79c)
 DC_LOC(4477, 280)

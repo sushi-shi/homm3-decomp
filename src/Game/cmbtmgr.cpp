@@ -965,6 +965,8 @@ void combatManager::CheckNativeTerrain()
     }
 }
 
+// Dead in retail (SoD 3.1 /Od 0x4b3ec0, unconfirmed in Complete): the
+// unread per-side sideHero read.
 VA(0x004639f0, 0x270)
 DC_ADDRESS(0x05e464, 0x22a)
 MAC_ADDRESS(0x06f0b8, 0x330)
@@ -2663,6 +2665,7 @@ void combatManager::TestRaiseDoor()
     RaiseDoor();
 }
 
+// SoD 3.1 /Od 0x4b94e0 form: the row local.
 VA(0x00467460, 0x22)
 DC_ADDRESS(0x061160, 0x20)
 MAC_ADDRESS(0x073610, 0x34)
@@ -2673,6 +2676,7 @@ bool combatManager::InCastle(int index)
     return index >= wallCell[row];
 }
 
+// SoD 3.1 /Od 0x4b9520 form: the row local.
 VA(0x00467490, 0x22)
 DC_ADDRESS(0x061180, 0x20)
 MAC_ADDRESS(0x073644, 0x38)
@@ -2723,6 +2727,8 @@ unsigned char combatManager::ShotIsThroughWall(const army* shooter, int sourceIn
     return InLineOfSight(sourceIndex, destIndex) == 0;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x4b9730, unconfirmed in Complete): the
+// maxShotRange constant's own storage; its uses fold.
 VA(0x00467600, 0x23A)
 DC_ADDRESS(0x061284, 0x92)
 MAC_ADDRESS(0x07388c, 0x134)
@@ -3161,6 +3167,9 @@ void combatManager::PlaceArmyInGrid(const army& a, int hex)
 // DC's older tail draws and updates the combat area after DoModal; Complete
 // instead tests the dialog result, casts the Faerie Dragon spell and adjusts
 // nextAction.
+// Dead in retail (SoD 3.1 /Od 0x4bae00, unconfirmed in Complete): the
+// unread window width and height. The early return, separate clamps and
+// guarded delete are /Od's form.
 VA(0x00468860, 0x124)
 DC_ADDRESS(0x062478, 0xe8)
 MAC_ADDRESS(0x074dcc, 0x120)
@@ -3169,7 +3178,6 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 {
     if (!thisArmy)
         return;
-    // SoD 3.1 (/Od) keeps the window's unread width and height.
     int width = 298;
     int height = 281;
     int x = cell[thisArmy->gridIndex].refX;

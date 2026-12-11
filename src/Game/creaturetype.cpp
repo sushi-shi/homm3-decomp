@@ -250,6 +250,7 @@ bool IsSiegeWeapon(TCreatureType creature)
     return false;
 }
 
+// SoD 3.1 /Od 0x4d6260 form: the town type local.
 VA(0x0047b1a0, 0x71)
 DC_ADDRESS(0x071948, 0x20)
 MAC_ADDRESS(0x0889a0, 0x6c)
@@ -263,6 +264,7 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
     return gDwellingType[townType][creatureIndex + TOWN_DWELLING_COUNT];
 }
 
+// SoD 3.1 /Od 0x4d62d0 form: the town type local.
 VA(0x0047B220, 0x6D)
 MAC_ADDRESS(0x088a0c, 0x64)
 TCreatureType downgradedCreatureType(TCreatureType type)
