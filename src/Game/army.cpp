@@ -2933,10 +2933,10 @@ void army::ProcessDeath(int bFadeElementals)
             }
         }
         if (iMirrorSourceIndex != -1) {
-            army* mirror =
+            army* original =
                 &gpCombatManager->Armies[get_owning_side()][iMirrorSourceIndex];
-            if (mirror->iMirrorDestIndex == index)
-                mirror->iMirrorDestIndex = -1;
+            if (original->iMirrorDestIndex == index)
+                original->iMirrorDestIndex = -1;
         }
         if (iMirrorDestIndex != -1) {
             army* clone =
