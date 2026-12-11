@@ -751,8 +751,8 @@ TBottomViewTown::~TBottomViewTown()
 
 // E:\gamedcs\bottomviewsubwindow.cpp:515
 // The kingdom-overview banner: a hall-level census of the acting player's
-// towns above a two-row flag strip splitting the other players into
-// allies and enemies.
+// towns above a two-row flag strip splitting the living players into
+// allies (the watching player's own flag included) and enemies.
 // The hall census calls town::HasBuilding three times (dc lines
 // 531/533/535), the check_included arm reading `active`.
 

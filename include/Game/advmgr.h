@@ -565,9 +565,9 @@ public:
         // above it and then indexes topHero + slot, and
         // TAdventureMapWindow::ProcessRightSelect (0x402e70) does exactly
         // the same - so 39..43 answer for the same five hero slots as the
-        // portrait buttons. ProcessHover (0x403010) leaves them at the
-        // default rollover text, which is why the row is the highlight
-        // strip rather than a second set of buttons.
+        // portrait buttons, and ProcessHover (0x403010) gives them the same
+        // hero rollover. They are the selected-hero highlight frames laid
+        // over the portraits (hpsyyy.pcx, shown only for the current hero).
         HERO_LOCATOR_0_ID = 39,
         HERO_LOCATOR_1_ID = 40,
         HERO_LOCATOR_2_ID = 41,
