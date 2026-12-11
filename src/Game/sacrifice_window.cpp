@@ -1576,8 +1576,9 @@ int type_sacrifice_window::all_creatures(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        // Dead in retail (SoD 3.1 /Od 0x6512f0): a flag cleared here that
-        // nothing reads (name not recovered); unconfirmed.
+        // Dead in retail (never read; SoD 3.1 /Od 0x6512f0, unconfirmed in
+        // Complete): a flag cleared here that nothing reads (name not
+        // recovered).
         bool unused = false;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
