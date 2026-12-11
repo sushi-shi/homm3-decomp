@@ -1871,6 +1871,9 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // above it ([ebp-0x14..-0x11]) are touched by no instruction. The class
 // declares that trailing dword (include/Game/campaign.h); int/bool exitCampaigns
 // (99.77/99.89%) and a named switch selector are flat or lower.
+// The /Od SoD 3.1 body (0x58e900) is a do/while on exitCampaigns (no test
+// at the top, the `je` back to the modal at the bottom) with the cancel arm
+// written first; that form is byte-identical at /Od and in retail.
 VA(0x004f00a0, 0x3EE)
 MAC_ADDRESS(0x111028, 0x264)
 static bool DoCampaignWindow()
@@ -1881,13 +1884,17 @@ static bool DoCampaignWindow()
                          g_gameSelectBack->GetHeight(),
                          gpWindowManager->screenBitmap, 0, 0, false);
 
-    while (1) {
+    do {
         {
             t_campaign_type_window campaignSetWindow;
             campaignSetWindow.doModal();
         }
 
         switch (gpWindowManager->dialogReturn) {
+        case DIALOG_RETURN_CANCEL:
+            exitCampaigns = true;
+            break;
+
         case t_campaign_type_window::CAMPAIGN_SET_SOD_ID: {
             VideoPause();
             if (DoCampaignWindow(true, 2))
@@ -1927,10 +1934,6 @@ static bool DoCampaignWindow()
             }
             break;
         }
-
-        case DIALOG_RETURN_CANCEL:
-            exitCampaigns = true;
-            break;
         }
 
         VideoResume();
@@ -1938,9 +1941,9 @@ static bool DoCampaignWindow()
         g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                              g_gameSelectBack->GetHeight(),
                              gpWindowManager->screenBitmap, 0, 0, false);
-        if (exitCampaigns)
-            return false;
-    }
+    } while (!exitCampaigns);
+
+    return false;
 }
 
 // Complete retains this static helper out of line
