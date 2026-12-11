@@ -2418,12 +2418,12 @@ long type_spellvalue::get_damage_spell_value(SpellID spell, TSkillMastery master
     while (row < 13 && damage_ratio < g_spellValueCurve[row].m_threshold)
         row++;
 
-    double byRatio = damage_ratio * g_spellValueCurve[row].m_slope
+    double power_limit = damage_ratio * g_spellValueCurve[row].m_slope
         + g_spellValueCurve[row].m_intercept;
-    double byCount = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
-    if (byRatio > byCount)
-        return static_cast<long>(static_cast<double>(combat_value) * byCount);
-    return static_cast<long>(static_cast<double>(combat_value) * byRatio);
+    double knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
+    if (power_limit > knowledge_limit)
+        return static_cast<long>(static_cast<double>(combat_value) * knowledge_limit);
+    return static_cast<long>(static_cast<double>(combat_value) * power_limit);
 }
 
 VA(0x005271c0, 0xC1)
@@ -2433,23 +2433,23 @@ DC_LOC(1439, 24)
 long type_spellvalue::get_mass_damage_spell_value(SpellID spell, TSkillMastery mastery,
     long times_castable) const
 {
-    long total = 0;
+    long immune_value = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TCreatureType creature = our_hero->heroArmy.armies[i];
         if (creature != eCreatureNone) {
             double effect = get_spell_work_chance(SpellID(spell), creature, our_hero, NULL);
-            total = static_cast<long>(
+            immune_value = static_cast<long>(
                 static_cast<double>(akCreatureTypeTraits[creature].AI_value)
                 * static_cast<double>(our_hero->heroArmy.numTroops[i])
                 * (1.0 - effect)
-                + static_cast<double>(total));
+                + static_cast<double>(immune_value));
         }
     }
-    if (total == 0)
+    if (immune_value == 0)
         return 0;
 
-    long value = total - stack_value;
-    value += get_damage_spell_value(spell, mastery, times_castable, total);
+    long value = immune_value - stack_value;
+    value += get_damage_spell_value(spell, mastery, times_castable, immune_value);
     return value < 0 ? 0 : value;
 }
 
