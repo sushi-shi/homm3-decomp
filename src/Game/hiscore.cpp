@@ -889,13 +889,13 @@ static int HighScoreWindowHandler(message& msg)
 
             WriteHighScores();
 
-            for (int reset = 0; reset < 11; ++reset) {
-                g_highScoreDialog->Creatures[1][reset]->SetSprite(
-                    highScoreCreatureImageName(reset, 1));
-                g_highScoreDialog->Creatures[1][reset]->SetIconFrame(0);
-                g_highScoreDialog->Creatures[0][reset]->SetSprite(
-                    highScoreCreatureImageName(reset, 0));
-                g_highScoreDialog->Creatures[0][reset]->SetIconFrame(0);
+            for (int row = 0; row < 11; ++row) {
+                g_highScoreDialog->Creatures[1][row]->SetSprite(
+                    highScoreCreatureImageName(row, 1));
+                g_highScoreDialog->Creatures[1][row]->SetIconFrame(0);
+                g_highScoreDialog->Creatures[0][row]->SetSprite(
+                    highScoreCreatureImageName(row, 0));
+                g_highScoreDialog->Creatures[0][row]->SetIconFrame(0);
             }
             }
             break;
@@ -915,11 +915,11 @@ static int HighScoreWindowHandler(message& msg)
             return MESSAGE_DISPATCH_CONSUME;
 
         g_highScoreDialog->lLastServe = now;
-        for (int frame = 0; frame < 11; ++frame) {
+        for (int row = 0; row < 11; ++row) {
             int& frameNumber = g_highScoreDialog
-                ->CreatureFrames[g_highScoreDialog->bIsStandard][frame];
+                ->CreatureFrames[g_highScoreDialog->bIsStandard][row];
             iconWidget*& creature = g_highScoreDialog
-                ->Creatures[g_highScoreDialog->bIsStandard][frame];
+                ->Creatures[g_highScoreDialog->bIsStandard][row];
             ++frameNumber;
             if (frameNumber >= creature->Sprite->GetNumFrames(0))
                 frameNumber = 0;
