@@ -177,6 +177,8 @@ DATA(0x0069952c)
 int giTestRead = 0;
 DATA(0x00699530)
 int giTestBlit = 0;
+// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
+// and no code reads or writes it.
 // No retail reference. Dreamcast has gbSkipIntro, gbDoMemCheck, gbAllBlack
 // here; gbAllBlack is the referenced cell behind it, and the one next to it
 // in Dreamcast's order is gbDoMemCheck (the alternative, gbSkipIntro, is
@@ -211,6 +213,8 @@ int gbGameInitialized = 0;
 DATA(0x0069955c) int gbShowHighScore = 0;
 // ProcessDeselect drops/restores environment sounds around overview.
 DATA(0x00699560) int gbLowMemory = 0;
+// Dead in retail (never used; confirmed in Complete): retail keeps the two
+// cells, and no code reads or writes them.
 // No retail reference. Dreamcast has giHighMemBuffer, gLowPage and
 // gbLowPageGrabbed between gbLowMemory and loadBar; Complete initializes
 // giHighMemBuffer (retail .data 0x67f570 = 5, read by the sound and event
@@ -328,8 +332,8 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x58b150, unconfirmed in Complete): the
-// named delays' storage and the unused 300 ms one. The early return is
+// Dead in retail (never read; SoD 3.1 /Od 0x58b150, unconfirmed in Complete):
+// the named delays' storage and the unused 300 ms one. The early return is
 // /Od's form.
 VA(0x004ed490, 0x1B5)
 DC_ADDRESS(0x0df330, 0x1b4)
@@ -1826,9 +1830,10 @@ MAC_ADDRESS(0x11171c, 0xec)
 DC_LOC(1988, 45)
 static int DoSinglePlayerWindow()
 {
-    // Dead in retail (SoD 3.1 /Od 0x58ec30): a flag cleared here and set in
-    // both arms that nothing reads (name ours). The CANCEL arm's store is
-    // what keeps that case in retail's compare tree.
+    // Dead in retail (never read; SoD 3.1 /Od 0x58ec30, confirmed in
+    // Complete): a flag cleared here and set in both arms that nothing reads
+    // (name ours). The CANCEL arm's store is what keeps that case in retail's
+    // compare tree.
     bool done = false;
     gpGame->is_tutorial = false;
     {
@@ -1985,6 +1990,8 @@ static int PickLoadGame()
     return 0;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x58f2c0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in SoD 3.1 (/Od 0x58f2c0, between PickLoadGame and
 // InterpretCommandLine) and linked out of Complete: copies a command-line
 // token, up to the next space, into gcTCPAddress, the host address
@@ -3152,8 +3159,8 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
 
 void PlayerDead(int gamePos);
 
-// Dead in retail (SoD 3.1 /Od 0x592580, unconfirmed in Complete): the
-// unread remoteOn copy of gbRemoteOn. The int handled flag set from both
+// Dead in retail (never read; SoD 3.1 /Od 0x592580, unconfirmed in Complete):
+// the unread remoteOn copy of gbRemoteOn. The int handled flag set from both
 // checks is /Od's form.
 VA(0x004f2ce0, 0x5BA)
 DC_ADDRESS(0x0e3780, 0x282)
