@@ -162,7 +162,7 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
                       r"|copy|form|order|layout)\b", 0),
     # Compiler, linker and object code.
     ("compiler", r"\bVC[456]\b|\bMSVC\b|\bVisual C\+\+|\bclang\b|(?<!\w)/(?:O[12bgityxs]\w*"
-                 r"|Z[7i]|Gr|Gz|Gd|GX|OPT\b)", 0),
+                 r"|Od\b|Z[7i]|Gr|Gz|Gd|GX|OPT\b)|\bod:0x", 0),
     ("compiler", r"\bcode ?gen(?:eration)?\b|\bobject code\b|\bcompiler(?:-generated)?\b"
                  r"|\bcomp(?:iler)?gen\b|\boptimi[sz](?:er|ation|ed)\b|\bscheduling\b|\bspill",
      _I),
@@ -246,6 +246,9 @@ EVIDENCE: tuple[tuple[str, re.Pattern], ...] = tuple(
 NEUTRAL: tuple[tuple[str, re.Pattern], ...] = (
     # The keep heading for a reproduced original defect.
     ("retail-bug heading", _rx(r"\bRetail (?:bug|quirk)\b:?")),
+    # The keep headings for dead code and replaced SoD 3.1 behaviour.
+    ("dead-code heading", _rx(r"\bDead in retail \([^()]*\):")),
+    ("sod-history heading", _rx(r"\bSoD 3\.1 \(replaced in Complete\):")),
     # An MFC/GDI device context, in the editors' drawing code.
     ("device context", _rx(
         r"\b(?:memory|client|window|screen|compatible|device|paint|printer|back-buffer)\s+DCs?\b"
@@ -272,6 +275,37 @@ NAMESPACE_CLOSER = _rx(r"^(?:end(?: of)? )?(?:anonymous |unnamed )?namespace(?: 
 FALL_THROUGH = _rx(r"^(?:intentional(?:ly)?|deliberate(?:ly)?)?\s*(?:fall(?:s|ing)?[- ]?"
                    r"thr(?:ough|u)|no break|FALLTHROUGH)\b[\s:,.-]*", re.I)
 RETAIL_BUG = _rx(r"\bRetail bug\b")
+# Reader-facing headings for the two kinds of dead code (docs/research/
+# dead-code.md): code Complete's source still had that retail never runs,
+# kept as code, and SoD 3.1 behaviour Complete replaced, kept as history.
+# Their sentence is always kept, like a Retail bug's.
+DEAD_IN_RETAIL = _rx(r"\bDead in retail \([^()]*\):")
+SOD_REPLACED = _rx(r"\bSoD 3\.1 \(replaced in Complete\):")
+KEEP_HEADING = _rx(r"\bRetail bug\b|\bDead in retail \([^()]*\):"
+                   r"|\bSoD 3\.1 \(replaced in Complete\):")
+# A heading's /Od address is matching evidence: `Dead in retail (SoD 3.1
+# /Od 0x6512f0, ...)` keeps `(SoD 3.1, ...)`, and a sentence led by `/Od
+# 0x481520` names the build instead.
+_OD_AFTER_SOD = _rx(r"\bSoD 3\.1\s+(?:/Od|od:)(?:\s*0x[0-9a-fA-F]+)?\b")
+_OD_ADDRESS = _rx(r"(?:(?<!\w)/Od\s+|\bod:)0x[0-9a-fA-F]+\b")
+_OD_LEADS_HISTORY = _rx(r"(\bSoD 3\.1 \(replaced in Complete\):\s+)"
+                        r"(?:(?<!\w)/Od\s+|\bod:)0x[0-9a-fA-F]+\b")
+# A heading is never broken across lines, so one grep finds every note.
+HEADING_TEXT = _rx(r"\bRetail (?:bug|quirk)\b:?|\bDead in retail \([^()]*\):"
+                   r"|\bSoD 3\.1 \(replaced in Complete\):")
+_NO_BREAK = "\x04"
+
+
+def normalize_headings(lines: list[str]) -> list[str]:
+    """A dead-code or SoD-history unit without its /Od addresses."""
+    joined = "\n".join(lines)
+    if not (DEAD_IN_RETAIL.search(_OD_AFTER_SOD.sub("SoD 3.1", joined))
+            or SOD_REPLACED.search(joined)):
+        return lines
+    joined = _OD_AFTER_SOD.sub("SoD 3.1", joined)
+    joined = _OD_LEADS_HISTORY.sub(r"\1it", joined)
+    joined = _OD_ADDRESS.sub("SoD 3.1", joined)
+    return joined.split("\n")
 GUARD_CLOSER = _rx(r"^!?\s*(?:defined\s*\(?\s*)?[A-Za-z_]\w*\s*\)?$")
 DIRECTIVE_CLOSER = _rx(r"^\s*#\s*(?:endif|else|elif)\b")
 SEPARATOR = _rx(r"^[-=*/#~_+]{4,}$")
@@ -376,7 +410,7 @@ def evidence(text: str) -> str | None:
 # artslots.txt table", "before the retained TeleportTo call"): the word is
 # deleted from the kept text, unless the noun it qualifies is about code.
 EVIDENCE_ADJECTIVE = _rx(
-    r"\b((?:the|The|a|A|an|An|its|Its|their|this|This|that|by|in|of|for|from|on|with|to"
+    r"(?<!Dead )\b((?:the|The|a|A|an|An|its|Its|their|this|This|that|by|in|of|for|from|on|with|to"
     r"|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en|\d+"
     r"|\w+'s|\w+s') )"
     r"(retail|retained|recovered|canonical|provisional|native|restored|reconstructed) "
@@ -439,7 +473,8 @@ def _prune(clause: str) -> tuple[str, list[tuple[str, str]]]:
             return _finish(_capitalize(rest.lstrip()) + separator, removed)
         # An explanation whose colon introduces the evidence for it: "The
         # eighteen combat hero animations, indexed [townType][sex]: DC's ..."
-        if not evidence(head) and evidence(rest) and _words(head) >= 5:
+        if not evidence(head) and evidence(rest) and _words(head) >= 5 \
+                and not KEEP_HEADING.search(head):
             removed.append((rest.strip(), evidence(rest)))
             end = re.search(r"[.!?]\s*$", rest)
             return _finish(head.rstrip().rstrip(":") + (end.group().strip() if end else "")
@@ -522,8 +557,10 @@ def _sentence_results(text: str, pieces: list[Piece], state: dict,
             if not body:
                 continue
             rule = evidence(body)
-            if force_bug and RETAIL_BUG.search(body):
+            if force_bug and KEEP_HEADING.search(body):
                 rule = None
+            if force_bug and rule == "build-variant" and KEEP_HEADING.search(sentence):
+                rule = None                          # "...; Complete calls it instead"
             if rule is None and INSTRUCTION.match(body):
                 rule = "instruction"
             if rule is None and first_dropped:
@@ -623,7 +660,7 @@ def _items(paragraph: list[str]) -> list[tuple[str, list[str]]]:
             items[-1][1].append(line)
         elif indent > base or _table_line(line):
             items.append(("row", [line]))
-        elif items and items[-1][0] == "prose":
+        elif items and items[-1][0] == "prose" and not HEADING_TEXT.match(line.strip()):
             items[-1][1].append(line)
         else:
             items.append(("prose", [line]))
@@ -646,8 +683,9 @@ def _paragraphs(lines: list[str]) -> list[list[str]]:
 
 def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
     """Decide what the clean tree keeps of one comment unit."""
-    text = unit.text
-    lines = unit.lines
+    lines = normalize_headings(unit.lines)
+    normalized = lines != unit.lines
+    text = " ".join(line.strip() for line in lines if line.strip())
     if not text:
         return Decision("drop", "empty")
     if unit.kind == "trailing" and ANNOTATION_LINE.match(unit.before):
@@ -680,7 +718,7 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
     offset = OFFSET_TAG.match(text) if unit.kind == "trailing" or len(lines) == 1 else None
     if offset is None and unit.kind == "trailing":
         offset = TRAILING_OFFSET_TAG.match(text)
-    if offset and not RETAIL_BUG.search(text):
+    if offset and not KEEP_HEADING.search(text):
         tag = offset.group().strip().rstrip(",:;").strip()
         pieces.append(Piece(tag, keep_offsets, "offset tag"))
         rest = text[offset.end():].strip()
@@ -699,6 +737,7 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
         return Decision("rewrite", "mixed", [[line]], [False], pieces)
 
     retail_bug = bool(RETAIL_BUG.search(text))
+    heading = bool(KEEP_HEADING.search(text))
     state: dict = {}
     # Per paragraph: (original lines, structured, [(kept text, unchanged, pieces range)])
     entries: list[tuple[int, str | None, bool, int, int]] = []
@@ -708,14 +747,14 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
             joined = " ".join(line.strip() for line in item)
             if kind == "prose":
                 for kept, unchanged, start, stop in _sentence_results(joined, pieces, state,
-                                                                      retail_bug):
+                                                                      heading):
                     entries.append((index, kept, unchanged, start, stop, kind, item))
                 continue
             start = len(pieces)
             bullet = _BULLET.match(item[0])
             prefix = bullet.group() if bullet else re.match(r"\s*", item[0]).group()
             results = _sentence_results(joined[len(prefix.strip()):].strip(), pieces, state,
-                                        retail_bug)
+                                        heading)
             kept = " ".join(r[0] for r in results if r[0])
             unchanged = all(r[1] for r in results)
             if kind == "row" and (not unchanged or (_words(joined) == 0
@@ -756,7 +795,8 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
             end += 1
         for position, i in enumerate(group):
             entry = entries[i]
-            if entry[1] is not None and entry[5] == "prose" and not at <= position < end:
+            if entry[1] is not None and entry[5] == "prose" and not at <= position < end \
+                    and not KEEP_HEADING.search(entry[1]):
                 for piece in pieces[entry[3]:entry[4]]:
                     if piece.keep:
                         piece.keep, piece.rule = False, "after evidence"
@@ -803,6 +843,10 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
         return Decision("drop", "evidence: " + rule, pieces=pieces)
     if retail_bug:
         category = "retail bug"
+    elif DEAD_IN_RETAIL.search(text):
+        category = "dead in retail"
+    elif SOD_REPLACED.search(text):
+        category = "sod 3.1 history"
     elif dropped:
         # An orphan: a scrap left over from a comment that was all evidence.
         kept_words = sum(len(re.findall(r"\w+", p.text)) for p in kept_pieces)
@@ -815,7 +859,7 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
     else:
         words = len(re.findall(r"\w+", text))
         category = "tag" if words <= TAG_WORDS else "explanation"
-    if all(verbatim) and not dropped:
+    if all(verbatim) and not dropped and not normalized:
         return Decision("keep", category, out, verbatim, pieces, wrap)
     return Decision("rewrite", category, out, verbatim, pieces, wrap)
 
@@ -829,8 +873,10 @@ MIN_WIDTH = 72
 
 def _wrap(content: str, first: str, rest: str, width: int) -> list[str]:
     import textwrap
-    return textwrap.wrap(content, width=width, initial_indent=first, subsequent_indent=rest,
-                         break_long_words=False, break_on_hyphens=False) or [first.rstrip()]
+    content = HEADING_TEXT.sub(lambda m: m.group().replace(" ", _NO_BREAK), content)
+    return [line.replace(_NO_BREAK, " ") for line in textwrap.wrap(
+        content, width=width, initial_indent=first, subsequent_indent=rest,
+        break_long_words=False, break_on_hyphens=False)] or [first.rstrip()]
 
 
 def render(text: str, unit: Unit, decision: Decision) -> str:

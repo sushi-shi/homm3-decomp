@@ -49,6 +49,38 @@ class KeepTest(unittest.TestCase):
         self.assertEqual((d.action, d.category), ("rewrite", "retail bug"))
         self.assertEqual(d.text, "Retail bug: sw is passed as the source x.")
 
+    def test_dead_code_heading_survives_without_its_address(self):
+        d = decide("// Dead in retail (SoD 3.1 /Od 0x6512f0, unconfirmed in Complete): a\n"
+                   "// flag cleared here that nothing reads (name not recovered).\nint x;\n")
+        self.assertEqual((d.action, d.category), ("rewrite", "dead in retail"))
+        self.assertEqual(d.text, "Dead in retail (SoD 3.1, unconfirmed in Complete): a flag "
+                                 "cleared here that nothing reads.")
+
+    def test_dead_code_heading_outlives_a_dense_paragraph(self):
+        d = decide("// Dreamcast reads it at 0x19c5f0. Dead in retail (SoD 3.1 /Od 0x495750):\n"
+                   "// the unread palette pointer. The early return is /Od's form.\nint x;\n")
+        self.assertEqual(d.text, "Dead in retail (SoD 3.1): the unread palette pointer.")
+
+    def test_sod_history_heading_keeps_the_contrast(self):
+        d = decide("// SoD 3.1 (replaced in Complete): /Od 0x63a070 tests the result and\n"
+                   "// returns false; Complete calls it and goes on.\nint x;\n")
+        self.assertEqual((d.action, d.category), ("rewrite", "sod 3.1 history"))
+        self.assertEqual(" ".join(d.text.split()),
+                         "SoD 3.1 (replaced in Complete): it tests the result and "
+                         "returns false; Complete calls it and goes on.")
+
+    def test_heading_starts_its_line_and_is_never_wrapped(self):
+        text = ("// These cheats mark the game through the free helper, as both chat\n"
+                "// handlers do (DC 0x1234).\n"
+                "// SoD 3.1 (replaced in Complete): /Od 0x594cf0 writes the flags in place.\n"
+                "int x;\n")
+        out = cleaned(text)
+        self.assertIn("\n// SoD 3.1 (replaced in Complete): it writes the flags in place.\n", out)
+
+    def test_od_is_a_compiler_switch(self):
+        self.assertEqual(comments.evidence("Written as the /Od SoD 3.1 game has it."),
+                         "compiler")
+
     def test_fall_through_is_normalized(self):
         self.assertEqual(decide("    // fall through\n    case 2:\n").action, "keep")
         d = decide("        /* FALLS THROUGH into ADV_COMMAND_WALK_ROUTE - retail's own */\n")

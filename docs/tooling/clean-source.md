@@ -158,6 +158,8 @@ the table can be reviewed against the tree.
 | fall-through marker (`fall through`, `FALLS THROUGH ...`, `no break`) | normalized to `// fall through`, or `// fall through: <explanation>` |
 | layout tag at the start (`+0x1c`, `slot 4`; a bare small hex number on a member's line) | dropped, unless `--keep-offsets`; the rest of the tag is classified as below (`// +0x24, defaults to gold` becomes `// defaults to gold`) |
 | `Retail bug:` / `Retail quirk:` note | kept, its evidence sentences removed; the sentence that names the bug is always kept |
+| `Dead in retail (...):` note (code Complete's source had that retail never runs) | kept like a `Retail bug:`; `SoD 3.1 /Od 0x...` in the heading becomes `SoD 3.1` |
+| `SoD 3.1 (replaced in Complete):` note (older behaviour, comment only) | kept like a `Retail bug:`, with its `Complete ...` contrast; a leading `/Od 0x...` becomes `it` |
 | anything else | sentence by sentence, below |
 
 **Sentences.** The text is split into paragraphs (blank `//` lines), list
@@ -179,7 +181,7 @@ it hits an **evidence marker**:
 | dc-path, source-line | `E:\gamedcs\army.cpp`, `army.cpp:4864`, `line 457`, `DC 5410`, `1017..1103` |
 | dreamcast, mac, loki | `Dreamcast`, `DC` (not an MFC device context), `CodeView`, `LF_ENUM`, `Mac`, `CodeWarrior`, PowerPC mnemonics, `Loki`, `h3maped`, `h3ccmped` |
 | retail, build-variant | `retail`, `pinned`, `Complete-only`, `Complete adds ...`, `GOG only` |
-| compiler, linker | `VC6`, `/Ob2`, `/OPT:ICF`, `codegen`, `COMDAT`, `ICF`, `fold`, `unwind`, `thunk`, `.rdata`, `RTTI`, `vtable`, `foo.obj` |
+| compiler, linker | `VC6`, `/Ob2`, `/Od`, `od:0x...`, `/OPT:ICF`, `codegen`, `COMDAT`, `ICF`, `fold`, `unwind`, `thunk`, `.rdata`, `RTTI`, `vtable`, `foo.obj` |
 | inline | `inline`, `inlined`, `expands`, `out of line` |
 | register | `EAX`, `[ebp+8]`, an instruction in backticks, `jump table`, `CFG`, `epilogue`, `thiscall`, `ret 8`, `ABI` |
 | score | `97.8723%`, `MAX`, `CUR`, `scores 93`, `byte-exact`, `residual` |
@@ -205,6 +207,11 @@ fewer) and is kept, except that:
   (after any location notes such as a Dreamcast path or an offset). The
   scraps after the evidence explain the evidence;
 - an indented table row made only of hex numbers is an address dump.
+
+The three keep headings (`Retail bug:`, `Dead in retail (...):`, `SoD 3.1
+(replaced in Complete):`) are never broken across lines, and one that opens
+a source line still opens a line after rewrapping, so `grep -rn` finds
+every note. The dense-paragraph rule never drops a heading's sentence.
 
 An explanation whose colon introduces its evidence keeps the part before
 the colon (`The eighteen combat hero animations, indexed [townType][sex]:
