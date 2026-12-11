@@ -4394,6 +4394,8 @@ int GetFlaggedObjectOwner(NewmapCell* thisCell)
 // getHero's early null-return scope. HeroCellY and HeroCellX are the
 // Dreamcast local names, here and in the shadow twin: Y holds the part's
 // column (part % 3) and X its row.
+// SoD 3.1 /Od 0x431c00 form: the beach test reads the cell in place and
+// the owner check returns early.
 VA(0x0040fe30, 0x484)
 DC_ADDRESS(0x011424, 0x534)
 MAC_ADDRESS(0x01056c, 0x560)
@@ -4409,9 +4411,7 @@ void advManager::DrawHeroPart(int part, TDrawParts& heroParts, int baseX,
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->get_location());
-
-        if (!heroCell->IsBeachBorder) {
+        if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
                 currHero->GetStandSequence(),
                 animCtr
@@ -4439,7 +4439,9 @@ void advManager::DrawHeroPart(int part, TDrawParts& heroParts, int baseX,
             tiley + (2 - HeroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->GetHflip());
-    } else if (currHero->playerOwner >= 0 && currHero->playerOwner < kNumPlayers) {
+    } else {
+        if (currHero->playerOwner < 0 || currHero->playerOwner >= kNumPlayers)
+            return;
         flagIcons[currHero->playerOwner]->DrawHero(
             currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
@@ -4459,6 +4461,8 @@ void advManager::DrawHeroPart(int part, TDrawParts& heroParts, int baseX,
     }
 }
 
+// SoD 3.1 /Od 0x432230 form: the beach test reads the cell in place and
+// the owner check returns early.
 VA(0x004102c0, 0x494)
 DC_ADDRESS(0x011958, 0x54c)
 MAC_ADDRESS(0x010acc, 0x57c)
@@ -4477,9 +4481,7 @@ void advManager::DrawHeroPartShadow(int part, TDrawParts& heroParts,
             return;
 
         boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->get_location());
-
-        if (!heroCell->IsBeachBorder) {
+        if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHeroShadow(
                 currHero->GetStandSequence(),
                 animCtr
@@ -4507,7 +4509,9 @@ void advManager::DrawHeroPartShadow(int part, TDrawParts& heroParts,
             tiley + (2 - HeroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->GetHflip());
-    } else if (currHero->playerOwner >= 0 && currHero->playerOwner < kNumPlayers) {
+    } else {
+        if (currHero->playerOwner < 0 || currHero->playerOwner >= kNumPlayers)
+            return;
         flagIcons[currHero->playerOwner]->DrawHeroShadow(
             currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
@@ -4528,6 +4532,7 @@ void advManager::DrawHeroPartShadow(int part, TDrawParts& heroParts,
 }
 
 // DC advmgr.cpp:5881/5894 and 5918/5931 call boat::GetHflip.
+// SoD 3.1 /Od 0x432790 form: the hero painters' cell offsets.
 VA(0x00410760, 0x24F)
 DC_ADDRESS(0x011ea4, 0x248)
 MAC_ADDRESS(0x011048, 0x2a8)
@@ -4544,8 +4549,8 @@ void advManager::DrawBoatPart(int part, TDrawParts& boatParts, int baseX,
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (2 - BoatCellY) * 32,
-            tiley - BoatCellX * 32 + 32, tilew, tileh,
+            tilex + (3 - BoatCellY - 1) * 32,
+            tiley + (2 - BoatCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
             currBoat->GetHflip());
     }
@@ -4553,12 +4558,13 @@ void advManager::DrawBoatPart(int part, TDrawParts& boatParts, int baseX,
     boatIcons[currBoat->type]->DrawHero(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (2 - BoatCellY) * 32,
-        tiley - BoatCellX * 32 + 32, tilew, tileh,
+        tilex + (3 - BoatCellY - 1) * 32,
+        tiley + (2 - BoatCellX - 1) * 32, tilew, tileh,
         gpWindowManager->screenBitmap, baseX, baseY + 8,
         currBoat->GetHflip());
 }
 
+// SoD 3.1 /Od 0x4329d0 form: the hero painters' cell offsets.
 VA(0x004109b0, 0x24F)
 DC_ADDRESS(0x0120ec, 0x248)
 MAC_ADDRESS(0x0112f0, 0x2a8)
@@ -4575,8 +4581,8 @@ void advManager::DrawBoatPartShadow(int part, TDrawParts& boatParts,
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (2 - BoatCellY) * 32,
-            tiley - BoatCellX * 32 + 32, tilew, tileh,
+            tilex + (3 - BoatCellY - 1) * 32,
+            tiley + (2 - BoatCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
             currBoat->GetHflip());
     }
@@ -4584,8 +4590,8 @@ void advManager::DrawBoatPartShadow(int part, TDrawParts& boatParts,
     boatIcons[currBoat->type]->DrawHeroShadow(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (2 - BoatCellY) * 32,
-        tiley - BoatCellX * 32 + 32, tilew, tileh,
+        tilex + (3 - BoatCellY - 1) * 32,
+        tiley + (2 - BoatCellX - 1) * 32, tilew, tileh,
         gpWindowManager->screenBitmap, baseX, baseY + 8,
         currBoat->GetHflip());
 }
