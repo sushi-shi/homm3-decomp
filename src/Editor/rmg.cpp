@@ -487,6 +487,8 @@ static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
     { WITCH_HUT, 3 },
 };
 
+// Dead in retail (debug build only; SoD 3.1 /Od 0x5f6590, unconfirmed in
+// Complete): the release build compiles the trace and its calls out.
 // The generator's own debugger trace: debugTrace's body (game.cpp), under
 // the debug build only. The unoptimized SoD 3.1 game keeps it as this
 // object's first code (0x5f6590), called from openConnectionPath and
@@ -7027,8 +7029,9 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // cost before and after each step into two locals nothing reads (a check
 // the release build compiles out, presumably): those two getMovementCost()
 // calls are the missing value ahead of the second setPathClearance.
-// SoD's /Od body also prints "(%i,%i,%i) is unconnected." on the early
-// return; Complete's has no such call.
+// SoD 3.1 (replaced in Complete): /Od 0x6119a0 also prints
+// "(%i,%i,%i) is unconnected." on the early return; Complete's has no such
+// call.
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
 VA_AT(h3maped, 0x004a5a23, 0x1e4)
