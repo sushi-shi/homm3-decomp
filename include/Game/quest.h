@@ -325,7 +325,7 @@ public:
     int m_mapHero;         // +0x40, the h3m identity slot 12 fills
 
     // The hero to defeat (-1 until setDefaultText finds the hero whose
-    // m_order matches m_mapHero); who defeated it is m_satisfiedMask.
+    // m_mapIdentifier matches m_mapHero); who defeated it is m_satisfiedMask.
     int m_targetHero;    // +0x44
 
 public:

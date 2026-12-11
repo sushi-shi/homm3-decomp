@@ -711,7 +711,7 @@ void type_defeat_hero_quest::setDefaultText()
     for (m_targetHero = kNumHeroes - 1; m_targetHero > -1;
          --m_targetHero) {
         targetHero = gpGame->GetHero(m_targetHero);
-        if (targetHero->m_order == m_mapHero)
+        if (targetHero->m_mapIdentifier == m_mapHero)
             break;
     }
     if (m_targetHero != -1 && m_proposalText.length() == 0)

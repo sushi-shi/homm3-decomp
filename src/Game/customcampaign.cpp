@@ -1334,7 +1334,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     CObject* object = placeholder->m_object;
     hero* currentHero = gpGame->GetHero(sourceHero->id);
     SCampaign* currentCampaign = &gpGame->sCampaign;
-    currentHero->m_order = 0;
+    currentHero->m_mapIdentifier = 0;
     currentHero->id = sourceHero->id;
     int slot;
 
@@ -1572,7 +1572,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     CObject* object = placeholder->m_object;
     hero* currentHero = gpGame->GetHero(heroId);
     currentHero->initialize(static_cast<short>(heroId));
-    currentHero->m_order = 0;
+    currentHero->m_mapIdentifier = 0;
 
     int triggerX;
     int triggerY;

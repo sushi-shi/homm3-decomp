@@ -293,7 +293,7 @@ extern int stables_bonus;
 
 // Data members carry their Dreamcast CodeView spellings (the four complete
 // hero records 0x1a6e/0x4d63/0x6311/0x71dc). The retail-only members
-// (m_order, m_lockedSlotCounts, m_sex, m_hasCustomBiography,
+// (m_mapIdentifier, m_lockedSlotCounts, m_sex, m_hasCustomBiography,
 // m_biography) have no native name and follow the project convention.
 class hero : public type_obscuring_object {
     // DC DoCombat (events.cpp:6569, dc 0x9bf56) and Loki's (0x080f9ca9)
@@ -359,15 +359,12 @@ public:
     // (0x1a6e/0x4d63/0x6311/0x71dc). The enum's underlying int and the
     // Windows town callers' dword loads agree with this packed offset.
     THeroID id;  // +0x1a
-    // +0x1e. hero::initialize_hero copies the setup record's +0x08 dword
-    // straight in here, which is the only retail body that touches these
-    // four bytes at all - hence a full DWORD and hence a member rather
-    // than a pad. No name survives and nothing else reads it. (The h3m
-    // Shadow of Death hero record's
-    // leading questIdentifier is the obvious candidate and is exactly
-    // the field retail's HeroExtra has that the Dreamcast's lacks, but
-    // that is inference, not evidence.)
-    int m_order;  // +0x1e
+    // +0x1e. The map object identifier: hero::initialize_hero copies the
+    // setup record's m_objRef (readHeroData's leading identifier, absent on
+    // Restoration of Erathia maps) in here, and type_defeat_hero_quest's
+    // setDefaultText finds its target by matching it with m_mapHero. The
+    // custom campaign code zeroes it. No name survives.
+    int m_mapIdentifier;  // +0x1e
     // Owning player. SIGNED char: town::View widens it with
     // `movsx edx, byte [gpGame + 1170*id + 0x21642]` before comparing
     // it against the acting-player id. Name provisional.

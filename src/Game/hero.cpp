@@ -777,7 +777,7 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 // Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in SoD 3.1 (/Od, between PlaceInMap and load) and linked
 // out of Complete: an older reader with no save-version gate. It reads the
-// members in declaration order (skipping m_order, m_lockedSlotCounts and
+// members in declaration order (skipping m_mapIdentifier, m_lockedSlotCounts and
 // the biography), ignores type_obscuring_object::load's result and returns
 // nothing. No Dreamcast or Mac body; name ours.
 OD_ADDRESS(0x56adf0, 0x54a)
@@ -1217,7 +1217,7 @@ DC_LOC(9912, 143)  // game.cpp
 void hero::initialize_hero(const HeroExtra* setup)
 {
     long i;
-    m_order = setup->m_objRef;
+    m_mapIdentifier = setup->m_objRef;
     mapX = setup->location.x;
     mapY = setup->location.y;
     mapZ = setup->location.z;

@@ -80,7 +80,7 @@ lines and definition positions to lane C.
 Comment-only commits (token streams unchanged), one or two headers each:
 
 - Old placeholder member names in comments replaced by the current members
-  (`game::m_day`, `hero::m_order`, `town::m_builtThisTurn`,
+  (`game::m_day`, `hero::m_mapIdentifier`, `town::m_builtThisTurn`,
   `combatManager::m_nextAction`/`m_nextActionExtra`/`m_nextActionGridIndex`,
   `m_magicTerrain`, `m_moatOn`, `m_debugNoSpellLimit`, `m_artifactCast`,
   `m_spellsCast`, `m_sideRetreated`, `m_winner`, `army::m_onNativeTerrain`,

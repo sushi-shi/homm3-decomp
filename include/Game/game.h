@@ -153,7 +153,7 @@ struct HeroExtra {
     // Dreamcast HeroExtra::Owner is plain char.
     char Owner;  // +0x00
     int id;  // +0x04
-    int m_objRef;  // +0x08 - copied to hero::m_order (+0x1e)
+    int m_objRef;  // +0x08 - copied to hero::m_mapIdentifier (+0x1e)
     char bCustomName;  // +0x0c
     char Name[13];  // +0x0d - Complete strcpy destination
     bool m_customExperience;  // +0x1a
