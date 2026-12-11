@@ -336,8 +336,8 @@ void TCampaignMapWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 }
 
 // TMemoryDC's CDC::CreateCompatibleDC call reproduces retail's zero-register
-// comparison; all blocks and calls agree. Residual: retail's push 0x4821be EH
-// handler has no relocation paired to the compiler's local EH label.
+// comparison; all blocks and calls agree. Former residual (exact now): retail's push 0x4821be EH
+// handler had no relocation paired to the compiler's local EH label.
 VA(0x0041a630, 0x399)
 void TCampaignMapWnd::OnPaint()
 {

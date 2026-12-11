@@ -1592,6 +1592,11 @@ is not an equivalent control. Both source pragma probes were removed.
 
 ### Recover the tile constructor and terrain predicate together
 
+Superseded 2026-12-11 (0a90195cd): `_placeTile` (formerly `paintPoint`) now
+compares the neighbour's terrain with the paint terrain in place, as the /Od
+SoD 3.1 body does; `isPaintTerrain` had no native record and is gone. The
+measurements below are kept as inliner evidence.
+
 `paintPoint` now constructs a base tile from terrain/frame and tests matching
 terrain through an ordinary `isPaintTerrain(point)` helper. That helper calls
 both `getTerrain(point)` and `getPaintTerrain()`. Each operation has a meaningful
@@ -1649,6 +1654,11 @@ the point/flip-construction failures are recorded beside `paintPoint`, rather
 than inferred to be compiler limitations.
 
 ### A guard-return predicate crosses the free-expansion cutoff
+
+Superseded 2026-12-11 (0a90195cd): `_placeTile` (formerly `paintPoint`) now
+compares the neighbour's terrain with the paint terrain in place, as the /Od
+SoD 3.1 body does; `isPaintTerrain` had no native record and is gone. The
+measurements below are kept as inliner evidence.
 
 `TRmgTerrainPainter::isPaintTerrain` exposes the remaining distance-wrapper
 boundary through ordinary source control flow:

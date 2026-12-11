@@ -598,7 +598,7 @@ static long check_match(long player, long first_x, long first_y,
 // Omitting DC's unused first-tile snapshot gives the same score. The remaining
 // differences are four size-only blocks with matching branch/call structure.
 // Whole-board references, long census counters and uncast RECT bounds retain
-// Windows 95.80%; residual is the ebx/edi assignment of the first scan loop.
+// Windows 95.80%; the residual was the ebx/edi assignment of the first scan loop.
 // Mac reference selectors remain a non-exact source lead.
 // Byte-flat for that ebx/edi swap: int scan counters, bool found, long
 // firstX/firstY, declaration moves, a separate inner x in check_match, DC's

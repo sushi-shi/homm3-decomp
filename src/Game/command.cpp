@@ -576,7 +576,7 @@ int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 // Mac retains the policy wrapper and abs(x), abs(y), in that order.
 // CodeWarrior -O3 preserves three calls in the old abs(y)-guard followed
 // by abs(x)/abs(y) spelling; it does not merge the repeated library call.
-// Windows is 98.5874%; its residual is x87 ratio temporary scheduling.
+// Without `quotient` (below) Windows was 98.5874%: x87 ratio temporary scheduling.
 // Initializing the vertical default before the guard scores 96.07%.
 // Separate numerator assignment followed by /= is also byte-flat in
 // Windows; the paired Mac compilation still has unresolved references.
@@ -584,7 +584,7 @@ int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 // border terms: these equal the Windows 14/112 offsets. This shared
 // decomposition is Windows-flat. yDifference preceding direction, named
 // float ratio components, and separate x-border subtraction recover every
-// Mac byte (488 bytes); Windows remains 98.5874% at its x87 scheduling wall.
+// Mac byte (488 bytes); Windows stayed 98.5874% at its x87 scheduling wall.
 // Six const/order/implicit/one-component ratio controls are Windows-flat.
 // Computing both components before the zero guard drops Windows to 86.91%
 // and Mac to 87.70%; the native conversion lifetime stays inside that arm.

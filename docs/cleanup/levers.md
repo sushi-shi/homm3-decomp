@@ -436,7 +436,7 @@ slot.
 ## Brace forms for the inline budget (lane FA, 2026-12-06)
 
 - `advManager::GiveBlackBoxReward` (events.cpp, adopted 2026-12-06 for
-  100%): `if (joinDialogNeeded)` guards `do_monster_join_dialog` without
+  100%): `if (join_dialog_needed)` guards `do_monster_join_dialog` without
   braces, although Dreamcast's scope depth at events.cpp:1098 is a braced
   arm. `type_dialog_resource::qualifier` took Dreamcast's `long`
   (dd01beab7), which removes one conversion from the inlined `add_reward`

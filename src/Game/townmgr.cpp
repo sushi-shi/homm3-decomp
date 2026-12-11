@@ -6158,7 +6158,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
 // gain under it is only the /Ob2 accounting moving, and confirms the
 // direction below rather than the header.
 
-// Residual (95.12%): the multiset matches but the per-site DEPTH
+// Former residual (95.12%, exact now): the multiset matched but the per-site DEPTH
 // alternates - at one insert site retail expands _Ucopy's loop and CALLS
 // _Construct per element (the cmp/je loop around 0x404dc0) where we call
 // _Ucopy whole; at another the roles reverse. That is the /Ob2
