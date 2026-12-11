@@ -73,14 +73,18 @@ void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
 // HANDLE in place of a file name.
 // Four service_sounds calls; the Windows body is source-local to
 // soundmgr.cpp, whose comment explains that visibility.
+// Dead in retail (SoD 3.1 /Od 0x48f330, unconfirmed in Complete): each
+// SetFilePointer result kept in an unread filePos. SoD's comparisons call
+// _stricmp where ours (and retail) name strcmpi.
 VA(0x0044d5a0, 0x283)
 DC_ADDRESS(0x050a7c, 0x4)
 MAC_ADDRESS(0x25d430, 0x27c)
 DC_LOC(79, 32)  // DC stub
 HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 {
-    char name[40];
     int i;
+    char name[40];
+    unsigned long filePos;
 
     strcpy(name, filename);
     strcat(name, DATA_COMPGEN(0x00660b98, binkFileExtension, ".bik"));
@@ -88,7 +92,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (strcmpi(g_armageddonSmackIndex[i].filename, name) == 0) {
-                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
+                filePos = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
@@ -99,7 +103,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 
     for (i = 0; i < g_installedSmackCount; i++) {
         if (strcmpi(g_installedSmackIndex[i].filename, name) == 0) {
-            SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
+            filePos = SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
             gpSoundManager->service_sounds();
             return BinkOpen(static_cast<const char*>(g_installedVideoFile),
                 binkOptions | BINKFILEHANDLE);
@@ -109,7 +113,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     if (g_discVideoFile) {
         for (i = 0; i < g_cdRomSmackHeaderCount; i++) {
             if (strcmpi(g_cdRomSmackHeaders[i].filename, name) == 0) {
-                SetFilePointer(g_discVideoFile, g_cdRomSmackHeaders[i].offset, NULL,
+                filePos = SetFilePointer(g_discVideoFile, g_cdRomSmackHeaders[i].offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_discVideoFile),
@@ -121,7 +125,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (strcmpi(g_armageddonSmackIndex[i].filename, name) == 0) {
-                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
+                filePos = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
