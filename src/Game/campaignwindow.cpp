@@ -93,7 +93,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
 // EH frame with twelve unwind states and `sub esp, 0x8c`.
 
 // Retail's SCampaign copy assignment and destructor are compiler-generated;
-// this constructor expands them for the newGame arm, while game::Load calls
+// this constructor expands them for the newCampaign (reset) arm, while game::Load calls
 // the same COMDATs (0x4bdc70, 0x45f110) out of line. DC 93 calls
 // SCampaign::clear(); an inline `clear() { *this = SCampaign(); }` call site
 // measured 94.12% (87.06% later), so the direct assignment stays.
@@ -119,21 +119,21 @@ VA(0x0045ea40, 0x692)
 DC_ADDRESS(0x05b570, 0x790)
 MAC_ADDRESS(0x069f7c, 0xb58)  // campbkx2.pcx + vtable/global stores; Complete narrows the reset flag and adds the campaign-set slot;
 DC_LOC(86, 173)
-TCampaignWindow::TCampaignWindow(bool newGame, int newCampaign)
+TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     g_campaignWindow = this;
     lastActive = 0;
     currentCampVideo = -1;
 
-    if (newGame)
+    if (newCampaign)
         gpGame->sCampaign = SCampaign();
 
     std::fill_n(m_campaignAvailable, sizeof(m_campaignAvailable), 0);
 
     // Retail dispatches this three ways with `sub eax,0; je / dec; je /
     // dec; jne`, the switch selector form, not a compare chain.
-    switch (newCampaign) {
+    switch (campaignSet) {
     case CAMPAIGN_SET_ROE:
         m_firstCampaign = 0;
         m_campaignAvailable[0] = 1;
@@ -190,7 +190,7 @@ TCampaignWindow::TCampaignWindow(bool newGame, int newCampaign)
 
     Widgets.push_back(new bitmapBorder16(0, 0, WINDOW_SCREEN_WIDTH,
         WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
-        newCampaign == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
+        campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
         0x800));
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
         "cmpscan.def", 0, 1, false, 0, 2));
@@ -200,19 +200,19 @@ TCampaignWindow::TCampaignWindow(bool newGame, int newCampaign)
             openPreview(row);
     }
 
-    if ((newCampaign == CAMPAIGN_SET_ROE && !m_campaignAvailable[6])
-            || newCampaign == CAMPAIGN_SET_AB
-            || (newCampaign == CAMPAIGN_SET_SOD && !m_campaignAvailable[19]))
+    if ((campaignSet == CAMPAIGN_SET_ROE && !m_campaignAvailable[6])
+            || campaignSet == CAMPAIGN_SET_AB
+            || (campaignSet == CAMPAIGN_SET_SOD && !m_campaignAvailable[19]))
         Widgets.push_back(new bitmapBorder16(385, 401, 238, 143,
             BACKGROUND_ID, "campnosc.pcx", 0x800));
 
     if (!m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED]
-            && newCampaign == CAMPAIGN_SET_AB)
+            && campaignSet == CAMPAIGN_SET_AB)
         Widgets.push_back(new bitmapBorder16(30, 414, 204, 119,
             BACKGROUND_ID, "camp1fwX.pcx", 0x800));
 
     int last;
-    switch (newCampaign) {
+    switch (campaignSet) {
     case CAMPAIGN_SET_ROE:
         last = 6;
         break;

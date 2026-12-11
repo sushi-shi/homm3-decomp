@@ -105,11 +105,12 @@ public:
     // campaign the current page shows; the constructor seeds 0, 7 or 13.
     int m_firstCampaign;
 
-    // DC's sole int newCampaign is the reset flag (test at dc 0x5b5c0).
-    // Complete narrows that flag to a byte and adds the campaign-set slot.
-    // Native bool versus unsigned char remains unresolved; the second
-    // parameter's current spelling is not a recovered DC name.
-    TCampaignWindow(bool newGame, int newCampaign);
+    // DC's sole int newCampaign is the reset flag (test at dc 0x5b5c0), so
+    // it keeps that name. Complete narrows that flag to a byte and adds the
+    // campaign set (CAMPAIGN_SET_ROE/AB/SOD) as a second parameter, which
+    // DoCampaignWindow passes as campaignSet. Native bool versus unsigned
+    // char remains unresolved.
+    TCampaignWindow(bool newCampaign, int campaignSet);
     virtual ~TCampaignWindow();
     void DoModal();
     void openPreview(int campaignIndex);
