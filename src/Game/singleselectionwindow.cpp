@@ -569,6 +569,11 @@ DATA(0x0069fb0c) int saveCurPlayer;
 // singleselectionwindow.obj's in Dreamcast and in retail's .bss.
 DATA(0x0069fb24) THeroID playerHeroFaces[8];
 DATA(0x0069fbf8) int ArtifactGoldResource[kNumPlayers];
+// Dreamcast's global `?tew@@3PAPAVtextEntryWidget@@A`. No Complete
+// instruction reads it, but VC6 keeps an unreferenced global's cell: retail
+// holds 64 unreferenced bytes between VictoryText and the scenario window
+// pointer, where the walk puts `tew`, so Complete's array has 16 entries.
+DATA(0x0069fba8) textEntryWidget* tew[16];
 
 VA(0x00577530, 0x20C)
 DC_ADDRESS(0x12f9c8, 0x3a0)
