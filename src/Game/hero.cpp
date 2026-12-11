@@ -5334,7 +5334,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
     bool placed = false;
     if (equip_artifact(artifact, -1)) {
         placed = true;
-        if (gpGame->m_gameVersion >= 2) {
+        if (gpGame->iGameType >= 2) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;
             if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers
