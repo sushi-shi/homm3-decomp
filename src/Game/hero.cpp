@@ -3907,7 +3907,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
                         strcpy(gText,
                                akSSkillTraits[skill]
-                                   .m_levelNames[g_currentHero->SSLevel[skill] - 1]);
+                                   .m_levelDescriptions[g_currentHero->SSLevel[skill] - 1]);
                         NormalDialog(gText,
                                      rightMouse ? NORMAL_DIALOG_POPUP
                                                 : NORMAL_DIALOG_DEFAULT,

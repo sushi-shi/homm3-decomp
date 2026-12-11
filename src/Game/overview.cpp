@@ -1490,7 +1490,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 int frame = skill * 3
                     + currHero->get_secondary_skill(TSecondarySkill(skill)) + 2;
                 NormalDialog(
-                    akSSkillTraits[skill].m_levelNames[
+                    akSSkillTraits[skill].m_levelDescriptions[
                         currHero->get_secondary_skill(TSecondarySkill(skill)) - 1],
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,

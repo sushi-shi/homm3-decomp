@@ -488,7 +488,7 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
             new char[strlen(resource[level + 1]) + 1]);
         strcpy(aDescAutoStrs[id][level].get(),
                resource[level + 1]);
-        traits.m_levelNames[level] =
+        traits.m_levelDescriptions[level] =
             aDescAutoStrs[id][level].get();
     }
 }

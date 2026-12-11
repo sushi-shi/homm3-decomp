@@ -261,14 +261,14 @@ int TLevelUpWindow::WindowHandler(message& msg)
             case SKILLBORDER_1_ID:
                 NormalDialog(
                     akSSkillTraits[g_levelUpDlg->left_skill / 3 - 1]
-                        .m_levelNames[g_levelUpDlg->left_skill % 3],
+                        .m_levelDescriptions[g_levelUpDlg->left_skill % 3],
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             case SKILLICON_2_ID:
             case SKILLBORDER_2_ID:
                 NormalDialog(
                     akSSkillTraits[g_levelUpDlg->right_skill / 3 - 1]
-                        .m_levelNames[g_levelUpDlg->right_skill % 3],
+                        .m_levelDescriptions[g_levelUpDlg->right_skill % 3],
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }

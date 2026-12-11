@@ -2336,7 +2336,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
             int skill = m_qualifier / 3;
             int mastery = m_qualifier % 3;
 
-            NormalDialog(akSSkillTraits[skill - 1].m_levelNames[mastery],
+            NormalDialog(akSSkillTraits[skill - 1].m_levelDescriptions[mastery],
                          NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;

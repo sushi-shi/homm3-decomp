@@ -58,7 +58,7 @@ bool type_university_skill_button::handle_click(
 {
     if (down_click) {
         if (right_click) {
-            NormalDialog(akSSkillTraits[m_skill].m_levelNames[0],
+            NormalDialog(akSSkillTraits[m_skill].m_levelDescriptions[0],
                          NORMAL_DIALOG_POPUP,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return true;

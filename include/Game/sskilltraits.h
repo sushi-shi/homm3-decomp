@@ -8,10 +8,12 @@
 
 // The 28 secondary-skill rows loaded by herodefs.obj. Rollover text
 // independently proves the 16-byte stride and name at +0; retail's loader
-// fills the three mastery strings at +4/+8/+c.
+// fills the three mastery descriptions (SSTRAITS' Basic, Advanced and
+// Expert texts, kept in aDescAutoStrs) at +4/+8/+c; every reader shows one
+// as a dialog body.
 struct TSSkillTraits {
     const char* m_name;
-    const char* m_levelNames[3];
+    const char* m_levelDescriptions[3];
 };
 SIZE(TSSkillTraits, 0x10);
 

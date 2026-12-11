@@ -1663,7 +1663,7 @@ int swapManager::Main(message& msg)
                 {
                     int skill = m_heroes[skillHero]->GetNthSS(skillIndex);
                     strcpy(gText,
-                           akSSkillTraits[skill].m_levelNames[
+                           akSSkillTraits[skill].m_levelDescriptions[
                                m_heroes[skillHero]->get_secondary_skill(
                                    TSecondarySkill(skill)) - 1]);
                     NormalDialog(
