@@ -218,7 +218,16 @@ Findings:
   state gives both; the HD Android port (dynamic symbols name every
   external global) names none of tradpost's market state, consistent with
   file statics. The static stays; trade's state is "rightQty not
-  substituted by the ratio".
+  substituted by the ratio". **Closed by source (2026-12-11, lane FD):**
+  the accepted substitution leaves the later back-end temporaries one
+  handle higher (`KIND_TRACE`: `0x3c4` static against `0x3c3` external), and
+  what retail has is one symbol more from the expanded
+  `TTradeResourceWindow::ComputeTradeRatios`, whose /Od SoD 3.1 body
+  (`0x711d70`) stores the right resource's market value in a local of its
+  own (`fild`, `fst`, `fdiv`). With that local (`0x3c5`: the same bytes as
+  `0x3c3`) the trade Update is exact and the ratio stays static. A linkage state can therefore stand for a
+  temporary count: compare the /Od bodies of the function's expanded
+  callees (`homm3 odbuild diff`), not only its own.
 * **overview.** `game::Overview` is exact with `overWin` or `overviewBank`
   static (both or either). The substituted temporaries (`h149`, `h14b`)
   are the `new` results stored to `overWin` and `overviewBank`; external,

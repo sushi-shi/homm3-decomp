@@ -1832,13 +1832,6 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
 // command fields. Restoring them raises Windows98.73 ->99.10 (2026-09-27).
 // Mac 0x1f6148..0x1f6164 and 0x1f6230..0x1f624c assign each resource
 // widget ID before its status mask (99.78% Windows). All 54 named calls agree.
-// The one differing statement is the sell arm's gpCurPlayer->m_resources[i]:
-// both builds walk g_resourceValueWidgetY with one pointer p and keep
-// delta = 0x9c - &g_resourceValueWidgetY in a frame slot, but retail adds
-// (delta + p) and then indexes by the player pointer, ours adds
-// (delta + player) and indexes by p. Byte-flat: post-increment, a long
-// counter, and a function-scope counter.
-// Earlier word-order controls were flat; volatile scratch aliases remain unsupported.
 // DC 1174..1177 and 1223..1226 select each m_codeX with if/else (score-neutral).
 // DC line 1208 calls the ordinary private ComputeTradeRatios
 // helper (0x18ad48); lines 1210..1213 choose decimal versus inverse text
@@ -1850,26 +1843,16 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
 // Earlier duplicated decimal-format calls scored 86.8941%; a do/while(0)
 // formatting scope scores 86.9674%. Keep the proven helper and its full
 // three-output contract instead of copied arithmetic in this caller.
-// 2026-12-06 byte-flat for the sell arm's gpCurPlayer->resources[i]: a
-// named amount, const reference or player pointer local, a funds pointer,
-// *(resources + i), an EGameResource index, and inline getters taking the
-// player, the player reference, the resource row or nothing. compile-m
-// finds two assemblies, neither retail's. External linkage for g_priceRatio
-// alone makes this body exact but moves TGiveResourceWindow::Update and
-// TSellCreatureWindow::Update (and no second linkage change repairs them),
-// so it is symbol-table state, not this statement's source.
-// 2026-12-10 (`vc6 states --knob linkage`): with the three Updates in their
-// /Od SoD 3.1 shape (odbuild diff: equal but for the shared "" literal) only
-// g_priceRatio's storage class moves them. As a file static C2 keeps two
-// more back-end temporaries here and the address sum is reassociated the
-// other way; as an external definition this body is exact, the give body
-// stays exact and the sell-creature body keeps its ratio load in the
-// iRightQty register instead of retail's temporary and copy (99.81). No
-// other storage (external reference, initialized definition, address-taken
-// flag) and no other global's linkage gives both, and no handle, phase,
-// rotation, coloring, priority, stack-bin or address state repairs the
-// sell body under the external one, so the static (the sell body's state)
-// stays.
+// The sell arm's gpCurPlayer->resources[i] address sum (99.78%: retail adds
+// the row pointer to the hoisted offset and indexes by the player, the other
+// association indexed by the row pointer) is settled by the expanded
+// ComputeTradeRatios below, not by this body: its /Od SoD 3.1 body keeps the
+// right resource's market value in a local of its own, and with that local
+// this body is exact. Byte-flat before that: a named amount, const
+// reference, player or funds pointer, *(resources + i), an EGameResource
+// index, inline getters, post-increment and counter types. External linkage
+// for g_priceRatio also gave retail's bytes here (one back-end temporary
+// fewer) but cost TSellCreatureWindow::Update; the ratio is a file static.
 VA(0x005ea6e0, 0x862)
 DC_ADDRESS(0x188fa4, 0x602)
 MAC_ADDRESS(0x1f5ad8, 0x900)  // ordermap clean run + arity ret 4
@@ -2932,6 +2915,12 @@ double get_trade_ratio(EGameResource source, EGameResource dest, double efficien
 // bInLeftDenominated, iInMaxUnitsToTrade. DC 2184..2197 proves both
 // rounded ratios and the resource-limited maximum. Complete expands this
 // ordinary helper in Update; the discarded maximum then disappears.
+// The /Od SoD 3.1 body (0x711d70) stores the right resource's market value
+// to a frame slot between leftValue and ratio (fild, fst, fdiv), so it is a
+// local of its own (name inferred). Optimized code never stores it, but
+// with it TTradeResourceWindow::Update is exact (99.78% -> 100%). The
+// sell-creature helper's /Od body (0x7120e0) has the same local, and the
+// sell-artifact one (0x711fd0) declares its three floats ahead of artifact.
 DC_ADDRESS(0x18ad48, 0x140)
 MAC_ADDRESS(0x1f823c, 0xc0)
 DC_LOC(2181, 19)
@@ -2941,7 +2930,8 @@ void TTradeResourceWindow::ComputeTradeRatios(int inLeftResource,
 {
     float leftValue = static_cast<float>(g_marketValues[inLeftResource + 1])
         * fTradingPostEfficency[g_numMarketplaces];
-    float ratio = static_cast<float>(g_marketValues[inRightResource + 1]) / leftValue;
+    float rightValue = static_cast<float>(g_marketValues[inRightResource + 1]);
+    float ratio = rightValue / leftValue;
     if (ratio >= 1.0f) {
         *bInLeftDenominated = 0;
         *iInTradeRatio = static_cast<long>(ratio + 0.5);
@@ -3001,6 +2991,9 @@ MAC_ADDRESS(0x1f845c, 0x118)
 DC_LOC(2229, 19)
 void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightResource, int* iInTradeRatio, int* bInLeftDenominated, int* iInMaxUnitsToTrade)
 {
+    float leftValue;
+    float marketValue;
+    float result;
     type_artifact artifact;
     if (inLeftResource < kNumArtifactSlots)
         artifact = g_sellingHero->get_artifact(TArtifactSlot(inLeftResource));
@@ -3010,12 +3003,12 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
         // so a scrolled backpack is priced from the unscrolled row.
         artifact = g_sellingHero->get_backpack(inLeftResource - kNumArtifactSlots);
 
-    float leftValue =
+    leftValue =
         static_cast<float>(akArtifactTraits[artifact.type].m_cost)
         * fArtifactEfficency[g_numMarketplaces];
-    float marketValue =
+    marketValue =
         static_cast<float>(g_marketValues[inRightResource + 1]);
-    float result = leftValue / marketValue;
+    result = leftValue / marketValue;
     if (result < 1.0f)
         result = 1.0f;
 
@@ -3039,7 +3032,8 @@ void TSellCreatureWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     float denominator = static_cast<float>(akCreatureTypeTraits[
                             g_sellingHero->heroArmy.armies[inLeftResource]].cost[GOLD])
                       * fCreatureEfficency[g_numMarketplaces];
-    float ratio = static_cast<float>(g_marketValues[inRightResource + 1]) / denominator;
+    float marketValue = static_cast<float>(g_marketValues[inRightResource + 1]);
+    float ratio = marketValue / denominator;
     if (ratio >= 1.0f) {
         *bInLeftDenominated = 0;
         *iInTradeRatio = static_cast<long>(ratio + 0.5);
