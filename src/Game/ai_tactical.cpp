@@ -1636,10 +1636,11 @@ long type_AI_spellcaster::get_poison_value(const army* enemy, type_enchant_data 
     if (win_likely)
         return 0;
     long damage = (enemy->sMonInfo.hitPoints - enemy->residualDamage) / 2;
-    return enemy->get_loss_combat_value(estimate.lowest_attack,
-                                        estimate.lowest_defense,
-                                        enemy->can_shoot(NULL), damage,
-                                        estimate.kills_only);
+    damage = enemy->get_loss_combat_value(estimate.lowest_attack,
+                                          estimate.lowest_defense,
+                                          enemy->can_shoot(NULL), damage,
+                                          estimate.kills_only);
+    return damage;
 }
 
 VA(0x00439550, 0x153)

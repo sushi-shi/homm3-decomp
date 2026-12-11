@@ -2669,7 +2669,8 @@ MAC_ADDRESS(0x073610, 0x34)
 DC_LOC(3459, 6)
 bool combatManager::InCastle(int index)
 {
-    return index >= wallCell[GridY(index)];
+    int row = GridY(index);
+    return index >= wallCell[row];
 }
 
 VA(0x00467490, 0x22)
@@ -2678,7 +2679,8 @@ MAC_ADDRESS(0x073644, 0x38)
 DC_LOC(3475, 6)
 bool combatManager::LeftOfMoat(int index)
 {
-    return index < moatCell[GridY(index)];
+    int row = GridY(index);
+    return index < moatCell[row];
 }
 
 VA(0x004674c0, 0x4C)
