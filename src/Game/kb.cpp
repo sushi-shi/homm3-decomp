@@ -1570,13 +1570,13 @@ int oldmain()
                     }
                 }
 
-                int nextCampaign;
+                int campaignSet;
                 if (campaign.getCurrentCampaign() < CAMPAIGN_AB)
-                    nextCampaign = 0;
+                    campaignSet = 0;
                 else if (campaign.getCurrentCampaign() < CAMPAIGN_CRAG)
-                    nextCampaign = 1;
+                    campaignSet = 1;
                 else
-                    nextCampaign = 2;
+                    campaignSet = 2;
 
                 if (campaign.CampaignComplete()
                     && giEndSequence
@@ -1587,7 +1587,7 @@ int oldmain()
                         gpHighScoreManager->ViewHiScore();
                     }
                     if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
-                        if (DoCampaignWindow(false, nextCampaign)) {
+                        if (DoCampaignWindow(false, campaignSet)) {
                             gbGameOver = 0;
                             g_runStartEventsOnEntry = 1;
                             goto runGame;
@@ -1600,7 +1600,7 @@ int oldmain()
                     if (giEndSequence == g_gameResultCampaignMapScored
                         && campaign.CampaignComplete()) {
                         if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
-                            DoCampaignWindow(false, nextCampaign);
+                            DoCampaignWindow(false, campaignSet);
                         }
                     } else {
                         TCampaignBrief campaignBriefWindow(false, false);
