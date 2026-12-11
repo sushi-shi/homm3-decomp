@@ -946,7 +946,7 @@ void type_sacrifice_window::update_creature_offering(
 
     std::string help_text;
     help_text = format_string(
-        (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURE],
+        (*GameText)[GENERAL_TEXT_SACRIFICE_SELECT_FORMAT],
         GetArmyName(creatureType, 0));
     creature.m_sourceSelectionFrame->set_help_text(help_text.c_str(), NULL, true);
     creature.m_offeringSelectionFrame->set_help_text(help_text.c_str(), NULL, true);
@@ -1704,7 +1704,7 @@ void type_sacrifice_window::creature_click(
         } else {
             std::string buffer;
             buffer = format_string(
-                (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURE_NAME],
+                (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURE_FORMAT],
                 GetArmyName(current_hero->heroArmy.armies[slot], 0));
             creature_name_widget->SetText(buffer.c_str());
             creature_name_widget->set_visible(true);
@@ -2039,7 +2039,7 @@ void type_skeleton_window::update(long group, long index)
 
     if (group == 0) {
         result = format_string(
-            (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURE], name);
+            (*GameText)[GENERAL_TEXT_SACRIFICE_SELECT_FORMAT], name);
     } else {
         int transformed = g_deathCreature[type];
         if (transformed != type) {
