@@ -310,6 +310,6 @@ widget* widget::last_hover_widget;
 // empty one-argument body. The body stays out of the header:
 // button::onSleepChange keeps its qualified base call.
 MAC_ADDRESS(0x20ac58, 0x4)
-void widget::onSleepChange(int on)
+void widget::onSleepChange(int goToSleep)
 {
 }

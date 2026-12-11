@@ -1321,12 +1321,12 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 
 VA(0x004040b0, 0x38)
 MAC_ADDRESS(0x003ddc, 0x20)
-void TAdventureMapWindow::onSleepChange(bool on)
+void TAdventureMapWindow::onSleepChange(bool goToSleep)
 {
     // Mac 0:0x3ddc forwards only; the mouse-effect edge is Windows-specific.
-    heroWindow::onSleepChange(on);
+    heroWindow::onSleepChange(goToSleep);
 
-    if (on) {
+    if (goToSleep) {
         if (m_immersion)
             static_cast<TImmMouseEffect*>(m_immersion)->stop();
     } else {

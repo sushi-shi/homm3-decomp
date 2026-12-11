@@ -617,10 +617,10 @@ void heroWindow::SleepAllWidgets(bool sleep)
 
 VA(0x005ff5f0, 0x4F)
 MAC_ADDRESS(0x20bdb4, 0xbc)
-void heroWindow::onSleepChange(bool on)
+void heroWindow::onSleepChange(bool goToSleep)
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
-        (*it)->sleep(on);
+        (*it)->sleep(goToSleep);
 }
 
 VA(0x005ff640, 0x61)

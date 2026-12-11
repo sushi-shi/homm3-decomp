@@ -408,9 +408,9 @@ void button::SetPlayerPaletteColors(int whichPlayer)
 // widget::onSleepChange has no definition visible here.
 VA(0x00456a10, 0x10)
 MAC_ADDRESS(0x06383c, 0x20)  // anchor-vtable (slot 12 of 0x63bb54/0x63bb88/0x63bbbc), retail-only
-void button::onSleepChange(int on)
+void button::onSleepChange(int goToSleep)
 {
-    widget::onSleepChange(on);
+    widget::onSleepChange(goToSleep);
 }
 
 // E:\gamedcs\button.cpp:488 - textButton::`scalar deleting destructor'
