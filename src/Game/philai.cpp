@@ -264,38 +264,46 @@ static void check_for_town(hero* current_hero)
 // Inlined into AI_enter_town. Dreamcast proves
 // the helper boundary and its five named locals; Complete widens the two
 // cost rows from short to int.
+// The body is the /Od SoD 3.1 one (od 0x5e5610, byte-equal at /ZI): nine
+// locals declared at the top, the slot's creature named, one index for the
+// affordability and the debit loop. AI_enter_town is exact with it under
+// town.h's sized bitNumber declaration (the separate debit index and the
+// unnamed creature left the debit loop's [player + index] address the other
+// way round, 99.96%).
 DC_ADDRESS(0x10d684, 0x132)
 MAC_ADDRESS(0x13d8d8, 0x1d0)
 DC_LOC(207, 47)
 static void upgrade_creatures(hero* current_hero, const town* current_town)
 {
-    int difference[NUM_RESOURCES];
-    long amount;
     long dwelling;
-    const int* upgrade_cost;
+    long slot;
+    long resource;
+    long amount;
+    TCreatureType type;
+    TCreatureType upgrade;
     const int* base_cost;
+    const int* upgrade_cost;
+    int difference[NUM_RESOURCES];
 
     for (dwelling = 0; dwelling < TOWN_DWELLING_COUNT; ++dwelling) {
         if (!current_town->HasBuilding(
                 DWELLING_0_UPG_ID + dwelling, true))
             continue;
 
-        TCreatureType upgrade = gDwellingType[current_town->townType][dwelling + TOWN_DWELLING_COUNT];
+        upgrade = gDwellingType[current_town->townType][dwelling + TOWN_DWELLING_COUNT];
 
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            if (current_hero->heroArmy.armies[slot]
-                    != gDwellingType[current_town->townType][dwelling])
+        for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+            type = current_hero->heroArmy.armies[slot];
+            if (type != gDwellingType[current_town->townType][dwelling])
                 continue;
 
             // DC :232/:236 retains base_cost and upgrade_cost as pointers
             // into akCreatureTypeTraits.cost. Complete widens cost entries
             // from short to int; retail proves +0x20 in a 116-byte record.
-            base_cost = akCreatureTypeTraits[
-                current_hero->heroArmy.armies[slot]].cost;
+            base_cost = akCreatureTypeTraits[type].cost;
             upgrade_cost = akCreatureTypeTraits[upgrade].cost;
             amount = current_hero->heroArmy.numTroops[slot];
 
-            int resource;
             for (resource = 0; resource < NUM_RESOURCES; ++resource) {
                 difference[resource] =
                     (upgrade_cost[resource] - base_cost[resource]) * amount;
@@ -307,9 +315,8 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
             if (resource < NUM_RESOURCES)
                 continue;
 
-            for (int debitResource = 0; debitResource < NUM_RESOURCES; ++debitResource)
-                gpCurPlayer->resources[debitResource] -=
-                    difference[debitResource];
+            for (resource = 0; resource < NUM_RESOURCES; ++resource)
+                gpCurPlayer->resources[resource] -= difference[resource];
             current_hero->heroArmy.armies[slot] = upgrade;
         }
     }
@@ -1889,8 +1896,10 @@ void consider_garrisoning(hero* current_hero, town* current_town)
 // DC philai.cpp:803 records game::GetHero followed by
 // town::ApplySpecialBuildingEffect inside a nested scope; DC line 767 puts
 // the spellbook resource check at function scope. The Conflux building
-// check is nested. upgradeCreatures uses a separate debit-loop index: DC
-// lines 240/241 and 250 keep affordability and debit as separate loops.
+// check is nested. DC lines 240/241 and 250 keep upgrade_creatures'
+// affordability and debit as separate loops; the /Od body gives them one
+// index. The visiting hero is passed straight to
+// ApplySpecialBuildingEffect, as the /Od body (od 0x5e5260) has it.
 VA(0x005253d0, 0x60c)
 DC_ADDRESS(0x10e3f8, 0x280)
 MAC_ADDRESS(0x13f8dc, 0x368)  // MAC_ABSTRACTION_FROM(tokens1:46b741d4bc9b,95.5275): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
@@ -1963,8 +1972,8 @@ void AI_enter_town(hero* current_hero, town* current_town)
     if (garrisonHero)
         current_town->ApplySpecialBuildingEffect(garrisonHero);
     if (current_town->occupyingHero != -1) {
-        hero* visitingHero = gpGame->GetHero(current_town->occupyingHero);
-        current_town->ApplySpecialBuildingEffect(visitingHero);
+        current_town->ApplySpecialBuildingEffect(
+            gpGame->GetHero(current_town->occupyingHero));
     }
 }
 

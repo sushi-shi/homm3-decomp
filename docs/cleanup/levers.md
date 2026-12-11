@@ -595,3 +595,20 @@ same. The bare read keeps both exact, so it is a codegen-only device. The
 other four flag queries take the /Od compare, neutral in both images.
 Cleanup target: the caller-side source that gives the /Od compare the
 same register outcome.
+
+## townManager::DoSkeletonTransformer braces, game::SetupDynamicStuff (lane FA, 2026-12-11)
+
+- **`townManager::DoSkeletonTransformer`** (game `0x5d2f90`,
+  `src/Game/townmgr.cpp`): braces around the two unbraced choice arms, 2
+  tuples each, bring the body from 171 to the 175 C1 no longer saves, so
+  `townManager::Main` keeps the call (96.51 -> 100 together with the sized
+  `bitNumber[64]` declaration, which is source and not a lever). Dreamcast
+  records the arms unbraced. Cleanup target: Complete's real four tuples
+  (`long` town hero ids give two but cost `type_AI_player::buy_creatures`
+  its match).
+- **`game::SetupDynamicStuff`** (game `0x51bd50`, `src/Game/overview.cpp`):
+  `row = 0` at the declaration and one function-scope `iLookup` for both
+  branches. They replace the earlier unflagged levers (the same initialiser
+  and `curButton` counting the cleanup loops), now that the body follows the
+  /Od SoD 3.1 one; the three addresses they order are `[top + row]` twice
+  and the skill byte's `[hero + lookup]`.

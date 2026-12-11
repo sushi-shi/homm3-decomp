@@ -793,6 +793,51 @@ fort chain, which no evidenced source supplies yet. Without effect: int `0` for 
 in `include/Game/town.h`, and the first-function phase flag (83.38% for
 SetupCastle).
 
+**Resolved (2026-12-11, lane FA): the array bound of the `bitNumber`
+declaration.** The form is the operand-rank sort of section 6n applied to
+the 64-bit AND: `rankAndSortOperands` (`0xcee1`) puts the larger rank first,
+and the first operand is the AND's destination. After CSE both operands
+cost 1, so the 16-bit hash decides: the cached mask is an expression symbol
+(category 3, `(key << 6) & 0xffff`), the bit a field symbol of the external
+(category 7, `key << 5`). The bit's key is where the two declarations part:
+
+* `extern __int64 bitNumber[];` gives the external no extent.
+  `foldAddressOffset` (`0xc6fd`) then makes `&bitNumber[11]` an address
+  field symbol of size 0, `propagateDereference` (`0x41ed0`) cannot fold the
+  load through it, and the element's value symbol is only created by the
+  later substitution pass (`0x7007`), from a fresh arena (key `0x463`, hash
+  `0x8c60`, above the mask's `0x2dc0`): the bit is the destination (form A).
+  `findOrCreateFieldSymbol` (`0x37fc`) grows the root's extent with every
+  such symbol, so a later test of a lower element (the fort ids after the
+  hall ids) finds an extent, is folded at once and takes a key from the
+  first kind-7 arena (`0x3c`, hash `0x780`, below the mask): form B. That
+  is the whole table above ("a test after a larger id takes the mask").
+* `extern __int64 bitNumber[64];` gives every element an extent. All are
+  folded in the first expression pass, in source order: the hall bits take
+  the first arena's keys (below the mask: B, B, D), the fort chain's first
+  bit its last slot and the other two the next arena (B, A, A). That is
+  retail, byte for byte, in `TBottomViewTown::TBottomViewTown` (98.76 ->
+  100) and in `townManager::Main`'s hall chain; `TTradeResourceWindow::
+  Update` (99.78 -> 100) moves with it.
+
+Four exact functions fell by one operand order each under the bound
+(`AI_enter_town`, `game::ConvertObject`, `consider_hiring`,
+`game::SetupDynamicStuff`). Each had been fitted to the unsized state and
+each is exact again once its body, and the bodies C2 expands into it, are
+the /Od SoD 3.1 ones (`homm3 odbuild diff`): a value-numbered expression
+more or fewer (one loop index against two in `total_artifact_value`)
+changes an expression key by one and with it a rank. So before reading an
+operand-order residue as compiler state, make the function and its inlined
+callees /Od-equal.
+
+The trace: `HOMM3_VC6_RANK_TRACE=1` in the inline-trace shim logs, for the
+selected root, every operand sort (`rank`: opcode, each operand's kind,
+rank, symbol category:key, definition), every field symbol found or made
+(`field` / `fieldnew`: key, type, offset, size, caller), every expression
+value symbol (`value` / `valuenew`: key, opcode, operands) and the phase
+checkpoints. All hooks are passive (the replay's object equals the plain
+one).
+
 #### Destructive operands can constrain wide getter results (2026-10-05)
 
 The mage-guild handler (`0x005ce370`, 96.8650%) distinguishes operand

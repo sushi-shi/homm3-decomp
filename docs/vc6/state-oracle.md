@@ -57,6 +57,13 @@ distinct assembly. `--with NAME=VALUE` fixes a state under every probe:
 | `linkage` | each data symbol the function addresses compiled with the other storage class (a file static as an external definition, an external as a file static), every function of the unit scored for collateral, then the improving flips in pairs | the gl record's storage varint (1 external definition, 2 external reference, 4 file static), edited in the frozen capture; `--with linkage=SYMBOL:extern\|ref\|static`, `--with rename=OLD:NEW` | "X is a file static / an external" (native evidence decides; the [linkage](#linkage-2026-12-10-lane-mk) section) |
 | `heap` | N bytes at the start of C1XX heap 0 (`0x104e77f0`), N over the 16 KB hash cycle | `HOMM3_C1XX_HEAP_PAD` (diagnostic C1XX shim `shim/c1xx_heap.c`) | "N bytes of front-end allocation before class Y" ([emission order](emission-order.md)) |
 
+An operand-order residue (which AND or multiply operand is the destination,
+`[a + b]` against `[b + a]`) is usually no knob's: it is the operand-rank
+sort over C2's symbol keys. `HOMM3_VC6_RANK_TRACE=1` (inline-trace shim)
+logs the ranks, the field symbols and the expression value symbols of the
+selected root; see regalloc.md, "Which AND operand a HasBuilding chain
+overwrites", for how it found the `bitNumber[64]` declaration.
+
 Shim hooks added for the oracle:
 
 * **Scratch rotation** (`0x332d5`, the rotating path of the selector

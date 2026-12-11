@@ -608,12 +608,10 @@ TBottomViewHero::~TBottomViewHero()
 // DC line 443 (get_army + GetNumArmies) has its own row before the line-447
 // `if` scope, so the army count is a separate numArmies local (byte-flat).
 // DC 369..374 and 382..389 leave every hall and fort arm unbraced
-// (byte-flat). Residual: retail's hall tests copy, copy and then overwrite
-// the cached mask and its fort tests copy once; this compile loads the bit
-// for all three hall tests and copies twice in the fort chain. With the
-// hall chain testing the fort ids instead it compiles to retail's hall
-// form exactly (99.75% with the wrong bits); see "Which AND operand a
-// HasBuilding chain overwrites" in docs/vc6/regalloc.md.
+// (byte-flat). Retail's hall tests copy, copy and then overwrite the cached
+// mask and its fort tests copy once: that is the sized `bitNumber[64]`
+// declaration of town.h (98.76 -> 100; "Which AND operand a HasBuilding
+// chain overwrites" in docs/vc6/regalloc.md).
 VA(0x004521f0, 0x8D4)
 DC_ADDRESS(0x055df4, 0x5c4)
 MAC_ADDRESS(0x060788, 0xcac)  // anchor-vtable 0x63bb34 + advManager::UpdBottomViewTown

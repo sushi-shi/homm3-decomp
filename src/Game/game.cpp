@@ -8241,10 +8241,12 @@ DATA(0x00677a54) const char* gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.de
 // DC's twelve locals include short objectToConvert (sp+0x12), not int;
 // the entry load and later comparison preserve that signed interpretation.
 // Keep its recorded local identities, named tempSprite, and the canonical
-// IsCapitol/IsCastle calls. The image name is assigned through a reference
-// to the copied type's string. Assigning the member directly, or through
-// assign(), leaves the inlined _Eos terminator encoded [eax+ecx] instead of
-// retail's [ecx+eax] (99.98%); reusing the reference for GetSprite does too.
+// IsCapitol/IsCastle calls. The body is the /Od SoD 3.1 one (od 0x5510e0):
+// tempText declared after object_type, the monster's object type named in
+// its arm, the image name assigned to the member directly. That direct
+// assignment needed a reference local while bitNumber was declared without
+// its bound ([eax+ecx] for the inlined _Eos terminator, 99.98%); with
+// town.h's `bitNumber[64]` it is exact.
 // DC lines 9245/9246 store the monster cell type before the local type.
 // Restoring that order, explicit iterator sequencing and the town predicates'
 // public-symbol-proven bool returns are all byte-flat; the latter also preserve
@@ -8257,14 +8259,13 @@ MAC_ADDRESS(0x0e0be8, 0x448)  // anchor-global
 DC_LOC(9195, 122)
 void game::ConvertObject(NewmapCell* tempCell)
 {
-    char tempText[100];
-
     short objectToConvert = tempCell->object_type_index;
     CObject* object = &worldMap.Objects[objectToConvert];
 
     worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->TypeID]);
     CObjectType* object_type = &worldMap.ObjectTypes.back();
 
+    char tempText[100];
     TAdventureObjectType type = NOTHING;
     if (tempCell->is_trigger) {
         type = tempCell->get_map_object();
@@ -8276,14 +8277,14 @@ void game::ConvertObject(NewmapCell* tempCell)
             sprintf(tempText, gArtifactSpritePrefix, tempCell->GetArtifactIndex());
             break;
         case MONSTER:
-        case RANDOM_MONSTER:
-            strcpy(tempText,
-                   worldMap.findObjectType(MONSTER,
-                                                  tempCell->objectIndex)
-                       ->ImageName.c_str());
+        case RANDOM_MONSTER: {
+            CObjectType* monsterType =
+                worldMap.findObjectType(MONSTER, tempCell->objectIndex);
+            strcpy(tempText, monsterType->ImageName.c_str());
             tempCell->type = MONSTER;
             type = MONSTER;
             break;
+        }
         case RANDOM_TOWN:
         case TOWN: {
             town* thisTown = gpGame->GetTown(tempCell->get_map_extraInfo());
@@ -8301,8 +8302,7 @@ void game::ConvertObject(NewmapCell* tempCell)
     }
 
     int oldType = object_type->Type;
-    std::string& imageName = object_type->ImageName;
-    imageName = tempText;
+    object_type->ImageName = tempText;
     object_type->Type = type;
     object_type->Extra = tempCell->objectIndex;
     CSprite* tempSprite =

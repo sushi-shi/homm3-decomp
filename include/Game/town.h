@@ -389,8 +389,17 @@ SIZE(type_horde_effect, 8);
 // For give_event_reward's parameter below.
 class TTownEvent;
 
+// The bound is part of the declaration. With `bitNumber[]` C2 gives the
+// external no extent: the first constant-index element it meets becomes a
+// size-0 address symbol whose dereference is folded only in a later pass,
+// so the element's value symbol is created late (large key) and loses the
+// operand-rank sort to the cached building mask. With the bound every
+// element is folded at once, in source order: the hall tests of
+// TBottomViewTown::TBottomViewTown and townManager::Main then take the mask
+// as the AND's destination, as retail does (regalloc.md, "Which AND operand
+// a HasBuilding chain overwrites").
 DATA(0x0066cd98)
-extern __int64 bitNumber[];
+extern __int64 bitNumber[64];
 
 class town {
 public:

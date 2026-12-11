@@ -4207,21 +4207,26 @@ static bool attempt_teleport(hero* currentHero,
 // control: CFG stays 77/77 exact but the caller frame is four bytes short
 // (99.97449%). The caller gates both recruit ids, so this helper has no
 // source-false null guard.
+// The /Od SoD 3.1 body (od 0x462ee0) declares the two loop indices ahead of
+// total and gives each loop its own. One shared index is one value-numbered
+// `index + 1` fewer in consider_hiring, where this body is expanded, and
+// that count decides the operand order of its resource product.
 DC_ADDRESS(0x035400, 0xbc)
 MAC_ADDRESS(0x035864, 0xa8)
 DC_LOC(4457, 13)
 static long total_artifact_value(hero* candidate, long player_id)
 {
+    long i;
+    long j;
     long total = 0;
-    long slot;
-    for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
         type_artifact backpackArtifact(
-            candidate->get_backpack(slot).type);
+            candidate->get_backpack(i).type);
         total += AI_get_value_of_artifact(backpackArtifact, player_id);
     }
-    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+    for (j = 0; j < kNumArtifactSlots + 1; ++j) {
         type_artifact equippedArtifact(
-            candidate->get_artifact(TArtifactSlot(slot)).type);
+            candidate->get_artifact(TArtifactSlot(j)).type);
         total += AI_get_value_of_artifact(equippedArtifact, player_id);
     }
     return total;
@@ -4380,48 +4385,64 @@ bool type_AI_player::hire_heroes()
 static long value_of_hiring(town* current_town, hero* candidate,
                           searchArray& search_array);
 
+// The body is the /Od SoD 3.1 one (od 0x462fc0, byte-equal at /ZI): the
+// scalars declared ahead of the player reference, one index for the slot
+// and town loops, the troop count multiplied in place (Mac 0x35980 converts
+// it in every unrolled iteration, so there is no double local), the town id
+// and the tavern cost row named. With town.h's sized bitNumber declaration
+// it is exact only in this form together with total_artifact_value's two
+// indices; the earlier `double troops` local fitted the unsized state.
 VA(0x00431800, 0x3c2)
 DC_ADDRESS(0x0354bc, 0x32e)
 MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 DC_LOC(4476, 83)
 static bool consider_hiring(long player_id, hero* candidate)
 {
+    long total;
+    long i;
+    long j;
+    long townId;
+    town* currentTown;
+    const int* creature_cost;
+    TCreatureType type;
     playerData& player = gpGame->player[player_id];
-    long total = total_artifact_value(candidate, player_id);
-    int slot;
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = candidate->heroArmy.armies[slot];
+    long base_value;
+    long bestValue;
+    town* bestTown;
+    int* cost;
+
+    total = total_artifact_value(candidate, player_id);
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        type = candidate->heroArmy.armies[i];
         if (type != eCreatureNone) {
-            const int* creature_cost = akCreatureTypeTraits[type].cost;
-            double troops = candidate->heroArmy.numTroops[slot];
-            for (int resource = 0; resource < NUM_RESOURCES; ++resource)
-                total = static_cast<long>(
-                    creature_cost[resource]
-                    * player.ai.resource_value[resource] * troops + total);
+            creature_cost = akCreatureTypeTraits[type].cost;
+            for (j = 0; j < NUM_RESOURCES; ++j)
+                total += player.ai.resource_value[j] * creature_cost[j]
+                    * candidate->heroArmy.numTroops[i];
         }
     }
 
-    town* bestTown = NULL;
+    bestTown = NULL;
     searchArray search_array;
-    long bestValue = static_cast<long>(
-        static_cast<double>(player.numHeroes)
-        * player.ai.resource_value[GOLD] * gHeroGoldCost);
+    bestValue = player.ai.resource_value[GOLD] * gHeroGoldCost
+        * player.numHeroes;
     if (bestValue > total
-        && player.resources[GOLD] < player.numHeroes * gHeroGoldCost)
+        && player.resources[GOLD] < gHeroGoldCost * player.numHeroes)
         return false;
 
-    for (int i = 0; i < player.numTowns; ++i) {
-        town* currentTown = gpGame->GetTown(player.towns[i]);
+    for (i = 0; i < player.numTowns; ++i) {
+        townId = player.towns[i];
+        currentTown = gpGame->GetTown(townId);
         if (currentTown->occupyingHero >= 0)
             continue;
-        long base_value = total;
+        base_value = total;
         if (!currentTown->HasBuilding(TAVERN_ID, true)) {
             if (!currentTown->can_build(TAVERN_ID))
                 continue;
             if (!CanBuy(currentTown, TAVERN_ID))
                 continue;
-            base_value -= AI_resource_cost(
-                player_id, currentTown->get_build_cost_array(TAVERN_ID));
+            cost = currentTown->get_build_cost_array(TAVERN_ID);
+            base_value -= AI_resource_cost(player_id, cost);
         }
         base_value += value_of_hiring(currentTown, candidate, search_array);
         if (base_value > bestValue) {

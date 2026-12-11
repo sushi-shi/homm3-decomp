@@ -4783,6 +4783,14 @@ void townManager::doUniversity()
 // 2026-12-10: the /Od build (od 0x6ecbe0) initialises transformGroup to
 // NULL; with it this body costs 171 (`vc6 states --knob inline`), four
 // short of the 175 that keeps it out of line in Main.
+// 2026-12-11: `long` town hero ids would add 2 here but turn
+// type_AI_player::buy_creatures into 90.87, so the ids stay int.
+// FLAGGED FOR CLEANUP (accepted for 100%): the braces around the two choice
+// arms (2026-12-11). They cost 2 tuples each and bring the body to exactly
+// 175, which keeps it a call in Main; with the sized bitNumber declaration
+// Main is then 100%. Dreamcast records both arms unbraced; the /Od build
+// cannot show braces. Cleanup target: what Complete's body really holds
+// for those four tuples.
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)
@@ -4790,10 +4798,11 @@ DC_LOC(5705, 23)
 void townManager::DoSkeletonTransformer()
 {
     armyGroup* transformGroup = NULL;
-    if (currTown->occupyingHero >= 0)
+    if (currTown->occupyingHero >= 0) {
         transformGroup = &gpGame->GetHero(currTown->occupyingHero)->heroArmy;
-    else
+    } else {
         transformGroup = &currTown->get_army();
+    }
 
     if (srcStrip && srcStrip == garrisonStrip) {
         transformGroup = &currTown->get_army();
@@ -4920,17 +4929,13 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 // Retail 0x5d3bd0 retains DoSkeletonTransformer (depth-1 site, budget 8377;
 // the helper's callee cost must exceed C1's 175 save limit, see its comment).
 // Locals keep their DC CodeView names (cTemp, thisPlayer, msgReceived,
-// infowin). Residual: the hall- and castle-icon HasBuilding chains swap
-// retail's two 64-bit AND register forms (unchanged by those names, by a
-// function-top `building`; a ternary chain drops to 99.06%), and the
-// resource-border help row resolves as akSpellEffectTraits+0xa4 in retail.
-// Retail's rule in every chain is that the cached mask is the AND's
-// destination: copied while a later test still needs it (hall tests one and
-// two here), loaded or overwritten otherwise. Ours makes the bit the
-// destination in the hall chain and copies the mask in the castle chain's
-// first test. HasBuilding with an unbraced arm, an implicit bool return, an
-// if/else pair of `return true` tests (its own body 99.41%) or one
-// conditional return leaves both chains unchanged.
+// infowin). The resource-border help row resolves as
+// akSpellEffectTraits+0xa4 in retail.
+// The hall- and castle-icon HasBuilding chains take retail's AND forms (the
+// cached mask as destination in hall tests one and two) with town.h's sized
+// `bitNumber[64]` declaration; see "Which AND operand a HasBuilding chain
+// overwrites" in docs/vc6/regalloc.md. No HasBuilding body variant moved
+// them.
 // 2026-12-10: the body is the /Od build's (od 0x6ecf70, byte-equal at /ZI):
 // cTemp, exitFlag, rclick, i, code and building declared at the top, rclick
 // set by if/else, the cheat loop on its own counter, the panorama interval
@@ -4939,8 +4944,8 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 // knobs built straight from their getters, a dead boatBuilt on a failed
 // CreateBoat, CastleBank deleted without a test, the close arm first in the
 // deselect switch, exitFlag counted up, the garrison command falling through
-// to the end. The inlined DoSkeletonTransformer (above) keeps 96.51; with it
-// out of line Main measures 99.47.
+// to the end. With DoSkeletonTransformer out of line (its flagged braces
+// above) and the sized bitNumber declaration: 96.51 -> 100.
 VA(0x005d3240, 0x19CF)
 DC_ADDRESS(0x175160, 0x14d2)
 MAC_ADDRESS(0x1d00c0, 0x19e4)  // anchor-caller(the three pure managers Open/Close/Main) + order-map(handle_hall_click 0x5d30d0 .. DoCommand 0x5d4c10) + anchor-callee(service_sounds/IsExpired/GetLocalPlayer) + arity(ret 4, message&)
