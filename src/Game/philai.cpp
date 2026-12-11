@@ -665,11 +665,11 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     int rv;
     HeroDestination destination;
     long raw_value;
-    // Dead in retail (SoD 3.1 /Od 0x5e6e40): a flag cleared here and again
-    // ahead of IncrementHourGlass, the old target's distance copied beside
-    // old_target, and the town GetTown returns below; nothing reads any of
-    // the three (names ours). Unconfirmed, but retail keeps the GetTown
-    // call and old_target, which is as dead, is Dreamcast's.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5e6e40, unconfirmed in
+    // Complete): a flag cleared here and again ahead of IncrementHourGlass,
+    // the old target's distance copied beside old_target, and the town GetTown
+    // returns below; nothing reads any of the three (names ours). Retail keeps
+    // the GetTown call, and old_target, which is as dead, is Dreamcast's.
     bool hero_moved = false;
     type_point old_target = current_hero->get_target();
     int old_distance = current_hero->target_distance;
@@ -2681,9 +2681,9 @@ void philAI::GetTurnAIVars(int whichPlayer)
     iCurHourGlassPhase = 0;
     iSandAnim = 0;
 
-    // Dead in retail (SoD 3.1 /Od 0x5e86c0): a second local, zeroed with
-    // the two artifact sums and never read (name not recovered);
-    // unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5e86c0, unconfirmed in
+    // Complete): a second local, zeroed with the two artifact sums and never
+    // read (name not recovered).
     int heroIndex;
     int unused;
     hero* currentHero;
@@ -3472,9 +3472,9 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
 
     town* currentTown = gpGame->GetTown(town_id);
     if (currentTown->playerOwner != current_hero->playerOwner) {
-        // Dead in retail (SoD 3.1 /Od 0x5ecbe0): the garrison fight's
-        // value kept in a local that nothing reads (name ours);
-        // unconfirmed. Retail keeps the AI_value_of_combat call.
+        // Dead in retail (never read; SoD 3.1 /Od 0x5ecbe0, unconfirmed in
+        // Complete): the garrison fight's value kept in a local that nothing
+        // reads (name ours). Retail keeps the AI_value_of_combat call.
         long combat_value = 0;
         if (OnMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(current_hero, currentTown);
