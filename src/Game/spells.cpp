@@ -4604,6 +4604,17 @@ void combatManager::Earthquake(int level)
     gpMouseManager->ShowPointer(false);
 }
 
+// Forty-five shake amplitudes, one per frame of Earthquake's three
+// fifteen-frame passes, rising 0..7 and falling back to 0. Nothing in
+// Complete reads them (Earthquake blits at iOff's fixed offsets), yet retail
+// keeps them directly behind iOff (0x6422fc) and the /Od SoD 3.1 game
+// likewise (0x7ccf04): VC6 drops an unread internal-linkage constant, so the
+// table had external linkage. Name and element type inferred.
+DATA(0x006422fc) extern const unsigned char g_earthquakeShakeAmplitudes[45] = {
+    0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 5, 6, 6, 6,
+    7, 7, 7, 7, 7, 6, 6, 6, 5, 4, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0
+};
+
 VA(0x005a8090, 0x5A4)
 DC_ADDRESS(0x157354, 0x4d2)
 MAC_ADDRESS(0x199858, 0x5a0)
