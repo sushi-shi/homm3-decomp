@@ -3057,8 +3057,8 @@ bool AI_choose_resource_or_experience(const hero* current_hero,
                                       EGameResource resource,
                                       int cost, int value);
 
-// The gold-or-experience offer shared by the
-// treasure chest and the campfire-style pickups.
+// The treasure chest's gold-or-experience offer: both callers are
+// DoEventTreasure's (the campfire pays directly).
 VA(0x004a6440, 0xD8)
 DC_ADDRESS(0x0962dc, 0xfc)
 MAC_ADDRESS(0x0b30e4, 0x174)  // dc-bracket forced, ret 0xc=p4

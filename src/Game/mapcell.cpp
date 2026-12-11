@@ -2916,8 +2916,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     char tempText[100] = { 0 };
     HeroExtra* hero_data;
 
-    // The Shadow of Death quest identifier: absent on the oldest format, and
-    // it survives the whole body to reach HeroExtra::m_objRef.
+    // The map object identifier (Armageddon's Blade and later formats;
+    // absent on Restoration of Erathia). It survives the whole body to
+    // reach HeroExtra::m_objRef, which defeat-hero quests match.
     int identifier;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         identifier = 0;
