@@ -128,18 +128,11 @@ public:
         std::bitset<kNumCreatureTypes> m_crossoverCreatures;
         std::bitset<kNumArtifacts> m_crossoverArtifacts;
 
-    private:
         // Owned by this scenario: read constructs it and the destructor
-        // deletes it. External setup mutates the option through its API;
-        // callers never replace the owned pointer. Name/visibility inferred.
+        // deletes it. The /Od SoD 3.1 callers (getBonusText 0x4a3dd0) read
+        // the field directly; no accessor exists. Name inferred.
         t_scenario_start_options* m_options;
 
-    public:
-        // Native callers repeatedly expand this pointer lookup before the
-        // option's virtual operation. Header placement serves both TUs;
-        // the accessor name and const overload boundary remain inferred.
-        t_scenario_start_options* getStartOptions() { return m_options; }
-        const t_scenario_start_options* getStartOptions() const { return m_options; }
         int getStartOptionCount() const;
         // Forwards to the owned option record like getStartOptionCount and
         // getBonusText. UpdateAllyEnemyFlags' evaluation order needs the

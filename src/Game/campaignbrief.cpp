@@ -56,7 +56,7 @@ int increaseCampaignDifficulty(message& msg);
 // available-scenario path inside its 0x587e8..0x5892a lexical scope; the
 // positive guard is byte-flat to the former early return in VC6.
 // 2026-12-05 (flat 97.87): getScenario(which)->getStartOptionCount(), its
-// getStartOptions()->getCount() form, and a named ScenarioStruct* local.
+// m_options->getCount() form, and a named ScenarioStruct* local.
 // 2026-12-06 (flat 97.87): isAvailable() at the guard, a header-level count
 // query, a (const) preview reference bound at the top, in every
 // combination. Copying the map header before the setup 92.14; a preview
@@ -64,7 +64,7 @@ int increaseCampaignDifficulty(message& msg);
 // (customcampaign.h) gives retail's registers here: 97.87 -> 100.
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
-MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor); MAC_ABSTRACTION_FROM(tokens1:a3b0da7ff4ad,16.5939): scenario count query now preserves nested getStartOptions and private option ownership; native count dispatch remains expanded.
+MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor)
 DC_LOC(392, 42)
 void TCampaignBrief::Select(int which)
 {
@@ -102,7 +102,7 @@ void TCampaignBrief::Select(int which)
         }
         BroadcastMessage(msg);
 
-        if (!m_campaign->m_scenarios[which]->getStartOptionCount()) {
+        if (!m_campaign->getScenario(which)->getStartOptionCount()) {
             widget* ok = GetWidget(DIALOG_RETURN_OK);
             if (ok)
                 ok->enable(true);
@@ -238,6 +238,10 @@ int playerSlot;
 // itself (customcampaign.h); through getStartOptions() the extra inline
 // level rotated the scenario pointer into EDX where retail keeps ECX
 // (regalloc.md 3a-1). 99.8958 -> 100.
+// 2026-12-11 (lane OT2): written as the /Od SoD 3.1 body (0x4a29d0) has it:
+// the choice through getBriefingChoice, an empty position skipped with
+// `continue`, and each flag id computed at both GetWidget calls (no id local;
+// Mac's single r25 is CodeWarrior's common subexpression). Retail stays 100.
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity
@@ -246,25 +250,25 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
 {
     playerSlot =
         m_campaign->getStartOptionPlayer(m_selectedScenario,
-            gpGame->sCampaign.briefing_choice);
+            gpGame->sCampaign.getBriefingChoice());
     int enemyFlag = 0;
     int allyFlag = 0;
     int i = 0;
     for (; i < kNumPlayers; i++) {
         GetWidget(i + ENEMY_FLAG1_ID)->hide();
         GetWidget(i + ALLY_FLAG1_ID)->hide();
-        if (gpGame->sSetup.playerPos[i] >= 0) {
-            if (gpGame->OnSameTeam(i, playerSlot)) {
-                int id = ALLY_FLAG1_ID + allyFlag;
-                GetWidget(id)->show();
-                GetWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
-                allyFlag++;
-            } else {
-                int id = ENEMY_FLAG1_ID + enemyFlag;
-                GetWidget(id)->show();
-                GetWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
-                enemyFlag++;
-            }
+        if (gpGame->sSetup.playerPos[i] < 0)
+            continue;
+        if (gpGame->OnSameTeam(i, playerSlot)) {
+            GetWidget(ALLY_FLAG1_ID + allyFlag)->show();
+            GetWidget(ALLY_FLAG1_ID + allyFlag)
+                ->send_message(widget::WIDGET_SET_ICON_FRAME, i);
+            allyFlag++;
+        } else {
+            GetWidget(ENEMY_FLAG1_ID + enemyFlag)->show();
+            GetWidget(ENEMY_FLAG1_ID + enemyFlag)
+                ->send_message(widget::WIDGET_SET_ICON_FRAME, i);
+            enemyFlag++;
         }
     }
 }
@@ -434,15 +438,15 @@ void TCampaignBrief::UpdateBonusIcons()
             border->set_visible(false);
         }
         SCampaign* activeCampaign = &gpGame->sCampaign;
-        const char* name = scenario->getStartOptions()->getIconResourceName(activeCampaign, i);
-        if (scenario->getStartOptions()->usesBitmapIcon(i)) {
+        const char* name = scenario->m_options->getIconResourceName(activeCampaign, i);
+        if (scenario->m_options->usesBitmapIcon(i)) {
             m_bitmapBonusImages[i]->show();
             m_bitmapBonusImages[i]->SetImage(name);
             m_spriteBonusImages[i]->hide();
         } else {
             m_spriteBonusImages[i]->show();
             m_spriteBonusImages[i]->SetSprite(name);
-            m_spriteBonusImages[i]->SetIconFrame(scenario->getStartOptions()->getIconIndex(i));
+            m_spriteBonusImages[i]->SetIconFrame(scenario->m_options->getIconIndex(i));
             m_bitmapBonusImages[i]->hide();
         }
         std::string text;
@@ -458,11 +462,11 @@ void TCampaignBrief::UpdateBonusIcons()
 }
 
 VA(0x00458fe0, 0x2C)
-MAC_ADDRESS(0x065394, 0x3c)  // MAC_ABSTRACTION_FROM(tokens1:23c1176bf9ea,100.0000): replace owned-pointer access with canonical getStartOptions; the native virtual text call and 60-byte body remain, with register differences.
+MAC_ADDRESS(0x065394, 0x3c)
 std::string TCampaignBrief::ScenarioStruct::getBonusText(
     CampaignHeaderStruct* campaign, int option)
 {
-    return getStartOptions()->getText(campaign, option);
+    return m_options->getText(campaign, option);
 }
 
 // Complete-only; see campaignbrief.h.
@@ -968,7 +972,8 @@ TCampaignBrief::~TCampaignBrief()
         gpAdvManager->RedrawAdvScreen(true, false);
     }
 
-    delete m_campaign;
+    if (m_campaign)
+        delete m_campaign;
     if (zBuffer)
         delete[] zBuffer;
 

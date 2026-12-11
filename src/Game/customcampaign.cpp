@@ -1656,8 +1656,8 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 {
     SCampaign* campaign = &gpGame->sCampaign;
     int choice = campaign->briefing_choice;
-    int player = getStartOptions()->getPlayer(choice);
-    int slot = getStartOptions()->getCrossoverPoolIndex(this, choice);
+    int player = m_options->getPlayer(choice);
+    int slot = m_options->getCrossoverPoolIndex(this, choice);
     campaign->getCurrentScenario()->m_index = slot;
 
     std::vector<hero> heroes;
@@ -1774,8 +1774,8 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
 {
     SCampaign* campaign = &gpGame->sCampaign;
     int choice = campaign->briefing_choice;
-    int player = getStartOptions()->getPlayer(choice);
-    int slot = getStartOptions()->getCrossoverPoolIndex(this, choice);
+    int player = m_options->getPlayer(choice);
+    int slot = m_options->getCrossoverPoolIndex(this, choice);
     if (slot >= 0) {
         std::vector<hero>& heroes = campaign->getCrossoverHeroes(slot);
         type_artifact artifact(eArtifactNone);
@@ -1800,7 +1800,7 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
         }
     }
 
-    getStartOptions()->apply(this);
+    m_options->apply(this);
 }
 
 // Complete-only. Seeks the campaign stream to this scenario's map data
@@ -1841,10 +1841,10 @@ int TCampaignBrief::ScenarioStruct::getMaxCrossoverHeroes() const
     if (!hasMap())
         return 0;
     if (getStartOptionCount() == 0)
-        best = getCrossoverHeroCount(getStartOptions()->getPlayer(-1));
+        best = getCrossoverHeroCount(m_options->getPlayer(-1));
     else
         for (int option = getStartOptionCount(); option--;)
-            best = max(best, getCrossoverHeroCount(getStartOptions()->getPlayer(option)));
+            best = max(best, getCrossoverHeroCount(m_options->getPlayer(option)));
     return best;
 }
 
@@ -1855,7 +1855,7 @@ int TCampaignBrief::ScenarioStruct::getMaxCrossoverHeroes() const
 MAC_ADDRESS(0x095fb0, 0xb0)
 void TCampaignBrief::ScenarioStruct::applyMapHeader(NewSMapHeader* mapHeader)
 {
-    getStartOptions()->setTown(mapHeader);
+    m_options->setTown(mapHeader);
     m_heroPlaceholders = mapHeader->m_placeholders;
     for (int slotIndex = 0; slotIndex < kNumPlayers; ++slotIndex)
         setCrossoverHeroCount(slotIndex,
@@ -1868,7 +1868,7 @@ MAC_ADDRESS(0x096060, 0x50)
 bool TCampaignBrief::ScenarioStruct::usesCrossoverPool(int pool) const
 {
     if (hasMap())
-        return getStartOptions()->canUseCrossoverPool(this, pool);
+        return m_options->canUseCrossoverPool(this, pool);
     return false;
 }
 
@@ -2039,14 +2039,14 @@ MAC_ADDRESS(0x0967f8, 0x13c)  // CampaignHeaderStruct::StartScenario sole caller
 void TCampaignBrief::ScenarioStruct::startScenario(
     std::streambuf* stream, int option)
 {
-    int position = getStartOptions()->getPlayer(option);
+    int position = m_options->getPlayer(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
 
     THeroID playerHeroFaces[kNumPlayers];
     int i;
     MEMSET(playerHeroFaces, eHeroNone, sizeof(playerHeroFaces), i);
-    playerHeroFaces[position] = THeroID(getStartOptions()->getStartingHeroId(option));
+    playerHeroFaces[position] = THeroID(m_options->getStartingHeroId(option));
     gpGame->SetupFirstPlayer();
 
     stream->pubseekoff(m_offset, std::ios::beg, std::ios::in);
