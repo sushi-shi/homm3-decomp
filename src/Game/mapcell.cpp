@@ -3997,8 +3997,8 @@ void NewfullMap::rebuildObjectTypeIndex()
 {
     for (int objectClass = 0; objectClass < ADVENTURE_OBJECT_TRAIT_COUNT; ++objectClass) {
         for (int typeIndex = 0;
-             typeIndex < m_objectTypeIndex[objectClass].size(); ++typeIndex) {
-            m_objectTypeIndex[objectClass][typeIndex].m_objectTypeIndex = 0xffff;
+             typeIndex < m_objectTypeTemplates[objectClass].size(); ++typeIndex) {
+            m_objectTypeTemplates[objectClass][typeIndex].m_mapTypeId = 0xffff;
         }
     }
 
@@ -4006,15 +4006,15 @@ void NewfullMap::rebuildObjectTypeIndex()
         int objectClass = ObjectTypes[i].Type;
         int extra = ObjectTypes[i].Extra;
         const std::string& imageName = ObjectTypes[i].ImageName;
-        int typeIndex = m_objectTypeIndex[objectClass].size();
+        int typeIndex = m_objectTypeTemplates[objectClass].size();
         while (typeIndex--) {
-            CObjectType& candidate = m_objectTypeIndex[objectClass][typeIndex];
+            CObjectType& candidate = m_objectTypeTemplates[objectClass][typeIndex];
             if (candidate.Extra == extra
                 && candidate.ImageName == imageName)
                 break;
         }
         if (typeIndex >= 0)
-            m_objectTypeIndex[objectClass][typeIndex].m_objectTypeIndex =
+            m_objectTypeTemplates[objectClass][typeIndex].m_mapTypeId =
                 static_cast<unsigned short>(i);
     }
 }
@@ -4568,7 +4568,7 @@ void NewfullMap::loadObjectTypeTemplates()
     for (unsigned int i = 0; i < objectTypeTable.m_objectTypes.size(); ++i) {
         TAdventureObjectType objectType =
             objectTypeTable.m_objectTypes[i].getType();
-        m_objectTypeIndex[objectType].push_back(
+        m_objectTypeTemplates[objectType].push_back(
             CObjectType(objectTypeTable.m_objectTypes[i]));
     }
 }
@@ -4577,18 +4577,18 @@ VA(0x00505ea0, 0x80)
 MAC_ADDRESS(0x1289dc, 0x50)  // linkorder + this@+0xdc=objectTypeIndex; reverse-find CObjectType by extra, caller game::ConvertObject, retail-only
 CObjectType* NewfullMap::findObjectType(int objectType, int extra)
 {
-    int i = m_objectTypeIndex[objectType].size();
+    int i = m_objectTypeTemplates[objectType].size();
     while (i--) {
-        if (m_objectTypeIndex[objectType][i].Extra == extra)
+        if (m_objectTypeTemplates[objectType][i].Extra == extra)
             break;
     }
-    return &m_objectTypeIndex[objectType][i];
+    return &m_objectTypeTemplates[objectType][i];
 }
 
-// game::InsertObject's helper reverse-scans object_type_index[objectType] for
+// game::InsertObject's helper reverse-scans m_objectTypeTemplates[objectType] for
 // the record matching `objectIndex` (its m_extra) and, when terrain != -1,
 // recommended for `terrain` (its mask bit). If the matched record has no
-// resolved ObjectTypes index yet (object_type_index < 0), it appends a copy
+// resolved ObjectTypes index yet (m_mapTypeId < 0), it appends a copy
 // to ObjectTypes and its sprite to Sprites and records the new index,
 // then writes the resolved index into object->TypeID.
 // No direct DC counterpart; Complete retains both vector count-insert
@@ -4599,25 +4599,25 @@ MAC_ADDRESS(0x128a2c, 0x158)  // linkorder + this@+0xdc=objectTypeIndex; caller 
 void NewfullMap::setObjectType(CObject* object, int objectType,
                                int objectIndex, int terrain)
 {
-    int i = m_objectTypeIndex[objectType].size();
+    int i = m_objectTypeTemplates[objectType].size();
     while (i--) {
-        if (m_objectTypeIndex[objectType][i].Extra == objectIndex) {
+        if (m_objectTypeTemplates[objectType][i].Extra == objectIndex) {
             if (terrain == -1)
                 break;
-            if (m_objectTypeIndex[objectType][i].m_recommendedTerrainMask[terrain])
+            if (m_objectTypeTemplates[objectType][i].m_recommendedTerrainMask[terrain])
                 break;
         }
     }
 
-    if (static_cast<short>(m_objectTypeIndex[objectType][i].m_objectTypeIndex) < 0) {
-        m_objectTypeIndex[objectType][i].m_objectTypeIndex =
+    if (static_cast<short>(m_objectTypeTemplates[objectType][i].m_mapTypeId) < 0) {
+        m_objectTypeTemplates[objectType][i].m_mapTypeId =
             static_cast<unsigned short>(ObjectTypes.size());
-        ObjectTypes.push_back(m_objectTypeIndex[objectType][i]);
+        ObjectTypes.push_back(m_objectTypeTemplates[objectType][i]);
         Sprites.push_back(ResourceManager::GetSprite(
-            m_objectTypeIndex[objectType][i].ImageName.c_str()));
+            m_objectTypeTemplates[objectType][i].ImageName.c_str()));
     }
 
-    object->TypeID = m_objectTypeIndex[objectType][i].m_objectTypeIndex;
+    object->TypeID = m_objectTypeTemplates[objectType][i].m_mapTypeId;
 }
 
 // The map-editor template's conversion into the runtime object-type record,

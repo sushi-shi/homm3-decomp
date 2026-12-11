@@ -840,7 +840,9 @@ public:
     // +0x41 remains implicit alignment, but retail's generated assignment
     // explicitly copies a word at +0x42; the old pad_41[3] hid that real
     // field and also made VC6 copy the otherwise-skipped +0x41 byte.
-    unsigned short m_objectTypeIndex;
+    // On a template: its index in this map's ObjectTypes once setObjectType
+    // has added it (the TypeID it stamps), 0xffff until then.
+    unsigned short m_mapTypeId;
 };
 SIZE(CObjectType, 0x44);
 
@@ -1120,7 +1122,9 @@ private:
     unsigned char HasTwoLevels;
 
 public:
-    std::vector<CObjectType> m_objectTypeIndex[232];
+    // objects.txt's object-type templates per object class, which
+    // findObjectType and setObjectType search by subtype and terrain.
+    std::vector<CObjectType> m_objectTypeTemplates[232];
     // DC records this public const MapCell.h accessor; retail callers
     // read the same size member used by zCell's row and level strides.
     // Retail callers read the size used by the map stride calculations.
@@ -1283,7 +1287,7 @@ public:
     void setObjectType(CObject* object, int objectType,
                                int objectIndex, int terrain);
     // Used by ConvertObject and hiscore. It scans
-    // object_type_index[objectType] backwards for a matching extra and
+    // m_objectTypeTemplates[objectType] backwards for a matching extra and
     // returns its address.
     //
     // Retail-only helper at 0x505ea0. The array is a Complete addition
