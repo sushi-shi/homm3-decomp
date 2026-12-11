@@ -191,23 +191,12 @@ inline TRiverOp::~TRiverOp() {}
 // by distance, then updates their coordinate and step through those pointers.
 // It walks from destination back toward the stored position; unsigned bounds
 // at 0x4fa2c8/0x4fa2f4 and 0x4fa30c establish the coordinate/distance types.
-// This Complete-only role name is provisional, not a recovered source name.
+// The role name is provisional, not a recovered source name. The /Od SoD 3.1
+// walk (0x59d900) fills both records in place; they have no constructor.
 struct TRmgLineWalkAxis {
     unsigned int m_position;
     unsigned int m_distance;
     int m_step;
-
-    TRmgLineWalkAxis(const unsigned int& destination, const unsigned int& previous)
-        : m_position(destination)
-    {
-        if (destination <= previous) {
-            m_distance = previous - destination;
-            m_step = 1;
-        } else {
-            m_distance = destination - previous;
-            m_step = -1;
-        }
-    }
 };
 SIZE(TRmgLineWalkAxis, 0x0c);
 

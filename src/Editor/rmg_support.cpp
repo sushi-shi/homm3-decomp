@@ -380,12 +380,30 @@ TRmgLineWalker::TRmgLineWalker(
     paintPoint(m_position);
 }
 
+// SoD 3.1 /Od 0x59d900 form: each axis record filled in place through the
+// point's accessors, and the walk counting its major distance down.
 VA(0x004fa2b0, 0x110)
 MAC_ADDRESS(0x222c8c, 0x190) // anchor-caller 0x548040 and createRiver; thiscall ret 4
 void TRmgLineWalker::drawTo(const TTilePoint& destination)
 {
-    TRmgLineWalkAxis x(destination.m_x, m_position.m_x);
-    TRmgLineWalkAxis y(destination.m_y, m_position.m_y);
+    TRmgLineWalkAxis x;
+    x.m_position = destination.x();
+    if (destination.x() <= m_position.x()) {
+        x.m_distance = m_position.x() - destination.x();
+        x.m_step = 1;
+    } else {
+        x.m_distance = destination.x() - m_position.x();
+        x.m_step = -1;
+    }
+    TRmgLineWalkAxis y;
+    y.m_position = destination.y();
+    if (destination.y() <= m_position.y()) {
+        y.m_distance = m_position.y() - destination.y();
+        y.m_step = 1;
+    } else {
+        y.m_distance = destination.y() - m_position.y();
+        y.m_step = -1;
+    }
     TRmgLineWalkAxis* major;
     TRmgLineWalkAxis* minor;
     if (x.m_distance >= y.m_distance) {
@@ -396,8 +414,7 @@ void TRmgLineWalker::drawTo(const TTilePoint& destination)
         minor = &x;
     }
     u32 error = 0;
-    u32 distance = major->m_distance;
-    for (u32 index = 0; index < distance; ++index) {
+    for (u32 count = major->m_distance; count > 0; --count) {
         paintPoint(TTilePoint(x.m_position, y.m_position));
         error += minor->m_distance;
         if (error >= major->m_distance) {
