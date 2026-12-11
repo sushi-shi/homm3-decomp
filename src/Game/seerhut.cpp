@@ -915,6 +915,17 @@ void type_monster_quest::setDefaultText()
 VA_COMPGEN(0x0056e990, 0xA0, IMPLICIT_DTOR, type_experience_quest)
 MAC_COMPGEN_ADDRESS(0x16b5ec, 0x60, IMPLICIT_DTOR, type_experience_quest)
 
+// Ahead of the class's deleting destructor and its other members, where
+// the /Od SoD 3.1 game has it (0x65f8e0, behind the monster quest's
+// setDefaultText): VC6 emits the vtable with this body (createQuest expands
+// it; /OPT:REF drops the body), which puts the artifact quest's vtable
+// behind the monster quest's in retail's .rdata (0x641878).
+MAC_ADDRESS(0x1664dc, 0x5c)
+type_artifact_quest::type_artifact_quest(bool seerHut)
+    : type_quest(seerHut)
+{
+}
+
 // The vector-owning artifact leaf has its own wrapper/body pair.
 VA_COMPGEN(0x0056f4a0, 0x21, SCALAR_DELETING_DTOR, type_artifact_quest)
 
@@ -933,6 +944,23 @@ int type_artifact_quest::getAIPaymentValue(int player)
         total += AI_get_value_of_artifact(wanted, player);
     }
     return total;
+}
+
+// Behind getAIPaymentValue, as the /Od SoD 3.1 game has it (0x65fad0).
+// Both legacy seer-hut readers capture the artifact argument before base/member
+// construction. Retail 0x574610 and 0x574a90 keep the append, text-row
+// override, disabled-artifact store, and direct SetDefaultText call inside the
+// allocation-success arm. These support a shared single-artifact constructor.
+// Mac 0x1665b8 takes artifact/textRow in r4/r5 and supplies literal 1
+// to the base constructor; both legacy reader call sites use this overload.
+MAC_ADDRESS(0x1665b8, 0xb8)
+type_artifact_quest::type_artifact_quest(TArtifact artifact, int textRow)
+    : type_quest(true)
+{
+    m_artifacts.push_back(artifact);
+    m_textVariant = textRow;
+    gpGame->m_artifactDisabled[artifact] = 1;
+    setDefaultText();
 }
 
 VA(0x0056f5f0, 0x136)
@@ -1823,28 +1851,6 @@ std::string TQuestGuard::getRolloverText(int player)
     }
 
     return text;
-}
-
-MAC_ADDRESS(0x1664dc, 0x5c)
-type_artifact_quest::type_artifact_quest(bool seerHut)
-    : type_quest(seerHut)
-{
-}
-
-// Both legacy seer-hut readers capture the artifact argument before base/member
-// construction. Retail 0x574610 and 0x574a90 keep the append, text-row
-// override, disabled-artifact store, and direct SetDefaultText call inside the
-// allocation-success arm. These support a shared single-artifact constructor.
-// Mac 0x1665b8 takes artifact/textRow in r4/r5 and supplies literal 1
-// to the base constructor; both legacy reader call sites use this overload.
-MAC_ADDRESS(0x1665b8, 0xb8)
-type_artifact_quest::type_artifact_quest(TArtifact artifact, int textRow)
-    : type_quest(true)
-{
-    m_artifacts.push_back(artifact);
-    m_textVariant = textRow;
-    gpGame->m_artifactDisabled[artifact] = 1;
-    setDefaultText();
 }
 
 VA(0x00573240, 0x23C)
