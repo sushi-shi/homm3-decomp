@@ -137,27 +137,6 @@ enum EBoltColor {
     BOLT_COLOR_CHAIN_LIGHTNING = 0x131
 };
 
-// Retiring: these are armygrp.h's EMagicTerrain values, the battlefield
-// kind combatManager::m_magicTerrain holds (DetermineCombatTerrain stores
-// -1 or 0..9 by the cell's special terrain). The names described one
-// reader each: 2 is Cursed Ground, which can_cast_spells refuses to
-// creatures, drawing's status line reports with
-// GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT, army::Init denies the native
-// terrain bonus on, and the spell code limits to level 1; 1, 6, 7, 8 and 9
-// are Magic Plains, Lucid Pools, Fiery Fields, Rocklands and Magic Clouds,
-// whose expert-mastery rule spellIsExpertOnMagicTerrain reads. Every
-// reader now spells EMagicTerrain except spells.cpp's level test, a
-// lane-owned file; the enum goes when that site moves.
-enum ECombatSpellRestriction {
-    COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS = 0x2
-    ,
-    COMBAT_SPELL_RESTRICTION_ALL_EXPERT = 0x1,
-    COMBAT_SPELL_RESTRICTION_WATER_EXPERT = 0x6,
-    COMBAT_SPELL_RESTRICTION_FIRE_EXPERT = 0x7,
-    COMBAT_SPELL_RESTRICTION_EARTH_EXPERT = 0x8,
-    COMBAT_SPELL_RESTRICTION_AIR_EXPERT = 0x9
-};
-
 // Combat-grid geometry, byte-proven wherever a cmbtmgr or findpath body
 // touches it: the cell array is 187 entries (`cmp esi, 0xbb` guards it
 // in move_toward, SeedCombatPosition and FindCombatPath alike) laid out

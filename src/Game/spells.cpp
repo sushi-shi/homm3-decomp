@@ -125,7 +125,7 @@ SpellID combatManager::ViewSpells() const
         return eSpellNone;
 
     int level = akSpellTraits[gpWindowManager->dialogReturn].m_level;
-    if (level > 1 && m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS) {
+    if (level > 1 && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
         NormalDialog((*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
