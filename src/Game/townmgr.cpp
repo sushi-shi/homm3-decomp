@@ -7207,8 +7207,8 @@ TCastleWindow::TCastleWindow()
         Widgets.push_back(new bitmapBorder(467, 424, 23, 121, -1, "TPCaInfo.pcx",
                                        0x800));
 
-    int whichTown = gpTownManager->currTown->townType;
-    strcpy(gText, g_fortCreatureBackgroundNames[whichTown + 1]);
+    int townType = gpTownManager->currTown->townType;
+    strcpy(gText, g_fortCreatureBackgroundNames[townType + 1]);
 
     Widgets.push_back(new bitmapBorder(169, 26, 100, 120, -1, gText, 0x800));
     Widgets.push_back(new bitmapBorder(563, 26, 100, 120, -1, gText, 0x800));
@@ -7267,7 +7267,7 @@ TCastleWindow::TCastleWindow()
         Widgets.push_back(new textWidget(210, 532, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x27, 1, 0, 8));
 
-    strcpy(gText, townBuildingSpriteNames[whichTown]);
+    strcpy(gText, townBuildingSpriteNames[townType]);
 
     Widgets.push_back(new iconWidget(14, 43, 150, 70, 1, gText, 0, 0, false, 0,
                                      0x10));
@@ -7291,26 +7291,26 @@ TCastleWindow::TCastleWindow()
                                      0x10));
 
     SpriteWidget[0] = new iconWidget(169, 26, 99, 119, -1,
-                                     akCreatureTypeTraits[gDwellingType[whichTown][gpTownManager->currentDwellingIDOff[0]]].m_sprite_name,
+                                     akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[0]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
     SpriteWidget[1] = new iconWidget(563, 26, 99, 119, -1,
-                                     akCreatureTypeTraits[gDwellingType[whichTown][gpTownManager->currentDwellingIDOff[1]]].m_sprite_name,
+                                     akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[1]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
     SpriteWidget[2] = new iconWidget(169, 159, 99, 119, -1,
-                                     akCreatureTypeTraits[gDwellingType[whichTown][gpTownManager->currentDwellingIDOff[2]]].m_sprite_name,
+                                     akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[2]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
     SpriteWidget[3] = new iconWidget(563, 159, 99, 119, -1,
-                                     akCreatureTypeTraits[gDwellingType[whichTown][gpTownManager->currentDwellingIDOff[3]]].m_sprite_name,
+                                     akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[3]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
     SpriteWidget[4] = new iconWidget(169, 292, 99, 119, -1,
-                                     akCreatureTypeTraits[gDwellingType[whichTown][gpTownManager->currentDwellingIDOff[4]]].m_sprite_name,
+                                     akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[4]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
     SpriteWidget[5] = new iconWidget(563, 292, 99, 119, -1,
-                                     akCreatureTypeTraits[gDwellingType[whichTown][gpTownManager->currentDwellingIDOff[5]]].m_sprite_name,
+                                     akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[5]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
     if (use8) {
         SpriteWidget[6] = new iconWidget(169, 425, 99, 119, -1,
-                                     akCreatureTypeTraits[gDwellingType[whichTown][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
+                                     akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
         SpriteWidget[7] = new iconWidget(563, 425, 99, 119, -1,
                                      akCreatureTypeTraits[
@@ -7319,7 +7319,7 @@ TCastleWindow::TCastleWindow()
         Widgets.push_back(SpriteWidget[7]);
     } else
         SpriteWidget[6] = new iconWidget(365, 425, 99, 119, -1,
-                                     akCreatureTypeTraits[gDwellingType[whichTown][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
+                                     akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
 
     for (int i = 0; i < TOWN_DWELLING_COUNT; ++i)
