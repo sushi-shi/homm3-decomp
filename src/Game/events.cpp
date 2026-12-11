@@ -3424,6 +3424,14 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
 // pieces: the lead-in is copied whole into gText and the (count, name,
 // gold) tail is formatted into a 300-byte local and appended. Both forms
 // carry the price as an iResType1 GOLD picture on the dialog.
+// The insult test repeats human_player, as the /Od SoD 3.1 body (0x521160)
+// does (byte-flat here). 2026-12-11 (lane OU): the 99.95 CUR is TU handle
+// state (exact at +3..+63 before akCreatureTypeTraits). Removing the fifteen
+// `game* g = gpGame;` copies ahead of SetInfoFlag, which neither the /Od
+// build nor Dreamcast has, makes this exact but drops DoCombat to 99.62
+// (its known exact spelling is state-fitted; DoCombat's full /Od order,
+// winnerId and iFromWho hoisted, gives 99.49 in that state). Both kept until
+// DoCombat's own state is found.
 VA(0x004a7250, 0x36F)
 DC_ADDRESS(0x096eec, 0x258)
 MAC_ADDRESS(0x0b40ac, 0x330)
@@ -3459,7 +3467,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
-            if (want_to_fight)
+            if (human_player && want_to_fight)
                 NormalDialog(
                     (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_INSULTED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
