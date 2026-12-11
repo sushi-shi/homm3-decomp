@@ -678,7 +678,9 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
             || choice.spell == eSpellCure)
             return;
     }
+    // SoD 3.1 (/Od) keeps an unread zero in the dispel arm.
     if (choice.spell == eSpellDispel) {
+        long dispelValue = 0;
         get_enchantment_value(choice, current_hero);
         if (choice.mastery < eMasteryAdvanced)
             return;
@@ -686,18 +688,15 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
         // compared after the second pass.
         type_spell_choice our_choice = choice;
         defender.get_enchantment_value(choice, current_hero);
-        if (choice.mastery != eMasteryAdvanced)
-            return;
-        if (our_choice.value >= choice.value)
-            return;
-        choice.second_target_hex = choice.target_hex;
-        choice.target_hex = -1;
-        return;
-    }
-    if (akSpellTraits[choice.spell].m_karma > 0)
+        if (choice.mastery == eMasteryAdvanced && our_choice.value < choice.value) {
+            choice.second_target_hex = choice.target_hex;
+            choice.target_hex = -1;
+        }
+    } else if (akSpellTraits[choice.spell].m_karma > 0) {
         get_enchantment_value(choice, current_hero);
-    else
+    } else {
         defender.get_enchantment_value(choice, current_hero);
+    }
 }
 
 VA(0x004258a0, 0x269)
@@ -725,13 +724,15 @@ MAC_ADDRESS(0x027958, 0x114)
 DC_LOC(871, 31)
 void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_combat_data& defender)
 {
+    // SoD 3.1 (/Od) keeps an unread zero in the dispel arm.
     if (choice.spell == eSpellDispel) {
+        long dispelValue = 0;
         if (choice.mastery < eMasteryExpert) {
             if (choice.target_hex < 0) {
-                if (choice.second_target_hex >= 0) {
-                    choice.target_hex = choice.second_target_hex;
-                    defender.cast_enchantment(choice, current_hero, false);
-                }
+                if (choice.second_target_hex < 0)
+                    return;
+                choice.target_hex = choice.second_target_hex;
+                defender.cast_enchantment(choice, current_hero, false);
             } else {
                 cast_enchantment(choice, current_hero, true);
             }
