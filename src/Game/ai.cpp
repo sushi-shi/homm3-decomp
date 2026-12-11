@@ -2059,9 +2059,9 @@ void combatManager::DoCompAI(int whichGroup)
     m_selectorArmy = NULL;
     TurnOffHighlighter(true);
     army* currentArmy = get_current_army();
+    long action = 0;
     currentArmy->groupToAttack = -1;
     currentArmy->indexToAttack = -1;
-    long action;
     if (currentArmy->can_shoot(NULL)
             || currentArmy->armyType == eCreatureBallista)
         action = 1;

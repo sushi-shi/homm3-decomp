@@ -1330,8 +1330,9 @@ DC_LOC(1523, 15)
 long type_AI_spellcaster::get_prayer_value(const army* our_army, type_enchant_data caster) const
 {
     long bonus = akSpellTraits[eSpellPrayer].m_mastery_bonus[caster.mastery];
+    long value = 0;
     const army* target = our_army->get_AI_target();
-    long value = get_defense_skill_value(our_army, caster.duration, bonus);
+    value = get_defense_skill_value(our_army, caster.duration, bonus);
     value += get_speed_value(our_army, bonus, caster.duration);
     if (target != NULL
             && our_army->get_AI_target_time() == 1)
