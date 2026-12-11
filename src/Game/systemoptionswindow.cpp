@@ -367,7 +367,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     }
-    else if (msg.id != MESSAGE_DISPATCH_CONSUME)
+    else if (msg.id != MESSAGE_KEY_DOWN)
     {
         if (msg.id == MESSAGE_WIDGET)
         {
@@ -380,8 +380,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     button::click_sample)
                 {
                     button::click_sample->memSample.memVolume = 0x40;
-                    button::click_sample->memSample.memLooping =
-                        MESSAGE_DISPATCH_CONSUME;
+                    button::click_sample->memSample.memLooping = 1;
                     button::click_sample->memSample.memCindex = 3;
                     gpSoundManager->MemorySample(button::click_sample);
                 }
@@ -507,7 +506,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
                         save = gpSoundManager->m_playSounds;
-                        gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
+                        gpSoundManager->m_playSounds = 1;
                         gpSoundManager->AdjustMusicVolumes();
                         gpSoundManager->m_playSounds = save;
                         prefsChanged = true;
@@ -530,7 +529,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         {
                             NormalDialog(
                                 (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                                MESSAGE_DISPATCH_CONSUME, -1, -1, -1, 0, -1, 0, -1, 0,
+                                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                                 -1, 0);
                             return MESSAGE_DISPATCH_CONSUME;
                         }
@@ -545,7 +544,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
                         save = gpSoundManager->m_playSounds;
-                        gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
+                        gpSoundManager->m_playSounds = 1;
                         gpSoundManager->AdjustSoundVolumes();
                         gpSoundManager->m_playSounds = save;
                         prefsChanged = true;
@@ -554,7 +553,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     }
 
                     case SHOW_PATH_ID:
-                        gConfig.ShowRoute ^= MESSAGE_DISPATCH_CONSUME;
+                        gConfig.ShowRoute ^= 1;
                         GetWidget(SHOW_PATH_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.ShowRoute);
@@ -562,7 +561,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         bPrefsChanged = true;
                         break;
                     case MOVE_REMINDER_ID:
-                        gConfig.MoveReminder ^= MESSAGE_DISPATCH_CONSUME;
+                        gConfig.MoveReminder ^= 1;
                         GetWidget(MOVE_REMINDER_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.MoveReminder);
@@ -570,7 +569,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         bPrefsChanged = true;
                         break;
                     case QUICK_COMBAT_ID:
-                        gConfig.QuickCombat ^= MESSAGE_DISPATCH_CONSUME;
+                        gConfig.QuickCombat ^= 1;
                         GetWidget(QUICK_COMBAT_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.QuickCombat);
@@ -578,7 +577,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         bPrefsChanged = true;
                         break;
                     case TOWN_OUTLINES_ID:
-                        gConfig.TownOutlines ^= MESSAGE_DISPATCH_CONSUME;
+                        gConfig.TownOutlines ^= 1;
                         GetWidget(TOWN_OUTLINES_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.TownOutlines);
@@ -586,7 +585,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         bPrefsChanged = true;
                         break;
                     case VIDEO_SUBTITLES_ID:
-                        gConfig.VideoSubtitles ^= MESSAGE_DISPATCH_CONSUME;
+                        gConfig.VideoSubtitles ^= 1;
                         GetWidget(VIDEO_SUBTITLES_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.VideoSubtitles);
@@ -594,7 +593,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         bPrefsChanged = true;
                         break;
                     case ANIMATE_SPELLBOOK_ID:
-                        gConfig.AnimateSpellBook ^= MESSAGE_DISPATCH_CONSUME;
+                        gConfig.AnimateSpellBook ^= 1;
                         GetWidget(ANIMATE_SPELLBOOK_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.AnimateSpellBook);

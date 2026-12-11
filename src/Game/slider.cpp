@@ -639,10 +639,10 @@ void slider::enable(bool arg)
 {
     if (arg) {
         send_message(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);
-        send_message(WIDGET_CLEAR_STATUS, WIDGET_STYLE_AUTO_REPEAT);
+        send_message(WIDGET_CLEAR_STATUS, WIDGET_DIMMED_NODRAW);
     } else {
         send_message(WIDGET_SET_STATUS, WIDGET_DISABLED);
-        send_message(WIDGET_SET_STATUS, WIDGET_STYLE_AUTO_REPEAT);
+        send_message(WIDGET_SET_STATUS, WIDGET_DIMMED_NODRAW);
     }
 }
 
