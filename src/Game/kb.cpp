@@ -4824,9 +4824,9 @@ void get_quickview_size(const char* text, int* width, int* height)
 {
     TNormalDialogInfo dialog_info;
     dialog_info.dialog_text = text;
-    dialog_info.iMBType = NORMAL_DIALOG_POPUP;
     dialog_info.x = -1;
     dialog_info.y = -1;
+    dialog_info.iMBType = NORMAL_DIALOG_POPUP;
     for (int i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         dialog_info.icons[i].set(const_no_resource, 0);
     CalculateNormalDialogSize(dialog_info);
