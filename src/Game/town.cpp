@@ -1091,14 +1091,18 @@ bool town::CanBuildDock() const
     return boatX != TOWN_DOCK_SITE_NONE;
 }
 
-// Dreamcast town.cpp:1491 calls is_legal_building and HasBuilding.
+// Dreamcast town.cpp:1491 calls is_legal_building and HasBuilding. The
+// /Od SoD 3.1 body (0x6d15f0) stores 10 into a first local before the
+// assignment: a named constant (name ours), in Dreamcast's unrecorded
+// lines 1474..1477.
 VA(0x005bf4f0, 0x7A)
 DC_ADDRESS(0x167388, 0x52)
 MAC_ADDRESS(0x1b4b80, 0xa0)
 DC_LOC(1473, 24)
 void town::CalcNumLevelArchers(int* numArchers, int* archerLevel)
 {
-    *archerLevel = 10;
+    const int kArcherLevel = 10;
+    *archerLevel = kArcherLevel;
     int level = 4;
     for (int building = 0; building < MAX_BUILDING_TYPE; building++) {
         if (is_legal_building(type_building_id(building))
@@ -1659,37 +1663,30 @@ void town::initialize(const TownExtra* town_setup)
     initialize_spells(town_setup);
 }
 
-// The whole +0xc flags word is read before bits 8 and 12 are tested: the
-// canonical NewmapCell union's cellFlags word.
+// Written as the /Od SoD 3.1 body (0x6d3140) has it: one bounds test, the
+// terrain copied into a local nothing reads, then an early return per
+// condition, each flag read through its own NewmapCell bitfield. Retail
+// folds the two flag tests into one load of the +0xc word.
 VA(0x005c0c90, 0x89)
 DC_ADDRESS(0x167f68, 0x8a)
 MAC_ADDRESS(0x1b5f84, 0xc8)
 DC_LOC(1889, 19)
 static bool check_shipyard_square(town* current_town, long x, long y)
 {
-    if (x >= 0) {
-        if (x < MAP_WIDTH) {
-            if (y >= 0) {
-                if (y < MAP_HEIGHT) {
+    if (x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT)
+        return false;
 
-                    NewmapCell* cell = gpGame->worldMap.cell(x, y, current_town->mapZ);
-                    if (cell->GroundSet == eTerrainWater) {
-                        unsigned short flags = cell->cellFlags;
-                        if (!(flags & 0x100)) {
-                            if (!(flags & 0x1000) || cell->type == BOAT) {
-                                current_town->boatX =
-                                    static_cast<unsigned char>(x);
-                                current_town->boatY =
-                                    static_cast<unsigned char>(y);
-                                return true;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return false;
+    NewmapCell* cell = gpGame->worldMap.cell(x, y, current_town->mapZ);
+    TTerrainType terrain = cell->GroundSet;
+    if (cell->GroundSet != eTerrainWater)
+        return false;
+    if (cell->IsBlocked)
+        return false;
+    if (cell->is_trigger && cell->type != BOAT)
+        return false;
+    current_town->boatX = static_cast<unsigned char>(x);
+    current_town->boatY = static_cast<unsigned char>(y);
+    return true;
 }
 
 // DC records three scopes here and no more: the for statement and the if
