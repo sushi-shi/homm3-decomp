@@ -458,6 +458,7 @@ static void __cdecl colorPop(const unsigned char *group)
         writeString(h, " weight="); writeSignedDecimal(h, *(const long *)(group + 0x3c));
         writeString(h, " tie="); writeHex(h, *(const unsigned long *)(group + 0x40));
         writeString(h, " r24="); writeHex(h, *(const unsigned long *)(group + 0x24));
+        writeString(h, " handle="); writeHex(h, *(const unsigned long *)(group + 0x1c));
         /* A constant piece is the block interval [+0x28, +0x30] in list
          * order (0x3ff0f walks it by block +0); match `block ptr=`. */
         writeString(h, " first="); writeHex(h, *(const unsigned long *)(group + 0x28));
@@ -697,6 +698,7 @@ static void __cdecl pcompLog(const unsigned char *rec)
             writeString(h, " rec="); writeHex(h, (unsigned long)rec);
             writeString(h, " sym="); writeHex(h, *(const unsigned long *)rec);
             writeString(h, " mask="); writeHex(h, mask);
+            writeString(h, " handle="); writeHex(h, *(const unsigned long *)(rec + 0x1c));
             writeString(h, " first="); writeHex(h, (unsigned long)blk);
             writeString(h, " last="); writeHex(h, (unsigned long)last);
             writeString(h, "\n");
@@ -734,6 +736,125 @@ static void __declspec(naked) pcompHook(void)
         push ebx
         push ebp
         jmp dword ptr [g_pcompReturn]
+    }
+}
+
+
+/* Constant-piece def markers (regalloc.md, "Def markers cut a constant
+ * piece", lane OM11): 0x3e86c builds an opcode-0x1b tuple whose +0x14 set
+ * names the live-range records it defines; 0x3f9f7 (from the piece split
+ * 0x3ff0f and 0x40472/0x4051e) and 0x3ffc4 (from the commit path at
+ * 0x2414d and 0x3fcbf..0x3fe74) insert it. HOMM3_VC6_MK1B_TRACE logs each
+ * creation ("mk1b ret= ret2= set=", the return address, a deeper stack
+ * word and the first set words); read-only. */
+static void *g_mk1bReturn;
+static void __cdecl mk1bLog(unsigned long *regs)
+{
+    const unsigned long *esp0 = (const unsigned long *)((const char *)regs + 36);
+    const unsigned long *set = (const unsigned long *)regs[6];
+    HANDLE h; DWORD lastError; int i;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "mk1b ret="); writeHex(h, esp0[0] - (unsigned long)g_real);
+        writeString(h, " ret2="); writeHex(h, esp0[4] - (unsigned long)g_real);
+        writeString(h, " set=");
+        for (i = 0; i < 8 && !IsBadReadPtr(set + i, 4); ++i) { writeHex(h, set[i]); writeString(h, ","); }
+        writeString(h, "\n");
+        CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+static void __declspec(naked) mk1bHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push eax
+        call mk1bLog
+        add esp, 4
+        popad
+        popfd
+        push esi
+        mov esi, ecx
+        mov cl, 0x1b
+        jmp dword ptr [g_mk1bReturn]
+    }
+}
+
+
+/* Kill bits of the constant-piece dataflow (regalloc.md, "Def markers cut a
+ * constant piece", lane OM11): 0x3eb6e scans each block's tuples and sets a
+ * record's +0x34 bit at the first def of the record that precedes any use
+ * (0x3ed13, an operand of the tuple's +0x1c list without a 0x0f flag) or at
+ * an opcode-0x1b marker naming it (0x3ec98). HOMM3_VC6_DEF_TRACE logs both
+ * ("pdef block= tuple= op= rec= sym= mask= oflags=", "pdef1b block= tuple=
+ * op= set="); read-only. */
+static void *g_pdefReturn;
+static void *g_pdef1bReturn;
+static void __cdecl pdefLog(unsigned long *regs, unsigned long kind)
+{
+    /* pushad layout: EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX; then pushfd */
+    const unsigned char *tuple = (const unsigned char *)regs[0];
+    const unsigned char *operand = (const unsigned char *)regs[5];
+    const unsigned long *origEsp = (const unsigned long *)((const char *)regs + 36);
+    HANDLE h; DWORD lastError;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, kind ? "pdef1b block=" : "pdef block=");
+        writeHex(h, origEsp[0x2c / 4]);
+        writeString(h, " tuple="); writeHex(h, (unsigned long)tuple);
+        writeString(h, " op="); writeHex(h, tuple[8]);
+        if (kind) {
+            writeString(h, " set="); writeHex(h, regs[7]);
+        } else {
+            const unsigned char *rec = *(const unsigned char *const *)(operand + 0x18);
+            writeString(h, " rec="); writeHex(h, (unsigned long)rec);
+            writeString(h, " sym="); writeHex(h, *(const unsigned long *)rec);
+            writeString(h, " mask="); writeHex(h, regs[6]);
+            writeString(h, " oflags="); writeHex(h, operand[0x10]);
+        }
+        writeString(h, "\n");
+        CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+static void __declspec(naked) pdefHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 0
+        push eax
+        call pdefLog
+        add esp, 8
+        popad
+        popfd
+        mov eax, dword ptr [esp + 0x1c]
+        or eax, ecx
+        jmp dword ptr [g_pdefReturn]
+    }
+}
+static void __declspec(naked) pdef1bHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 1
+        push eax
+        call pdefLog
+        add esp, 8
+        popad
+        popfd
+        mov ecx, dword ptr [esp + 0x10]
+        mov dword ptr [edi + 0x1c], eax
+        jmp dword ptr [g_pdef1bReturn]
     }
 }
 
@@ -3209,6 +3330,19 @@ static int installInlineTrace(void)
         static const unsigned char ref2Bytes[] = {0x80,0xe1,0xef,0x8b,0x50,0x0c};
         static const unsigned char liveBytes[] = {0x29,0x70,0x0c,0xeb,0xe8};
         char flag[4];
+        if (GetEnvironmentVariableA("HOMM3_VC6_DEF_TRACE", flag, sizeof flag)) {
+            static const unsigned char defBytes[] = {0x8b,0x44,0x24,0x1c,0x0b,0xc1};
+            static const unsigned char def1bBytes[] = {0x8b,0x4c,0x24,0x10,0x89,0x47,0x1c};
+            g_pdefReturn = (char *)g_real + 0x3ed19;
+            g_pdef1bReturn = (char *)g_real + 0x3ec9f;
+            if (!patchHook(0x3ed13, pdefHook, defBytes, sizeof defBytes)) return 0;
+            if (!patchHook(0x3ec98, pdef1bHook, def1bBytes, sizeof def1bBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_MK1B_TRACE", flag, sizeof flag)) {
+            static const unsigned char mkBytes[] = {0x56,0x8b,0xf1,0xb1,0x1b};
+            g_mk1bReturn = (char *)g_real + 0x3e871;
+            if (!patchHook(0x3e86c, mk1bHook, mkBytes, sizeof mkBytes)) return 0;
+        }
         if (GetEnvironmentVariableA("HOMM3_VC6_PIECE_TRACE", flag, sizeof flag)) {
             static const unsigned char pcompBytes[] = {0x83,0xec,0x14,0x53,0x55};
             g_pcompReturn = (char *)g_real + 0x3efed;

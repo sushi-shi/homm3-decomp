@@ -815,6 +815,44 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   literal width and height (diagnostic only) the zero is one `[b47..b89]`
   piece of 26 uses and weight 4. Retail's EDI zero runs from inside that
   Draw (`+0x4d5`) to `gbInSetupDialog = 0` (`+0x812`), one load.
+* **Def markers cut a constant piece** (lane OM11, `HOMM3_VC6_DEF_TRACE`,
+  `HOMM3_VC6_MK1B_TRACE`). The `kill` bit (`+0x34`) of a block is set by
+  the mask scan `0x3eb6e` at the first def of the record that precedes a
+  use (then the uses after it are not upward exposed, `w30=0`) or at an
+  opcode-0x1b tuple whose set names the record. Those tuples are def
+  markers built by `0x3e86c`: the piece split `0x3ff0f` puts one at the
+  head of each successor of a block that loads the piece (opcode `0x163`),
+  and the commit path (`0x2414d`, `0x3fcbf..0x3fe74` through `0x3ffc4`)
+  inserts runs of them when a value is colored. In oldmain the six live
+  temporaries of the menu loop's backdrop Draw make that block a kill
+  block, and at the split after the last of them (`k=78`) the zero is one
+  component from inside that block to the runGame part (`[b49..b284]`,
+  weight 120): retail's shape, the load after the temporaries. It is never
+  popped as such: its interval runs through the menu switch into the
+  DoLoadGame arm (`b141..b148`, which has an upward-exposed zero and no
+  kill yet), so its priority is far below the pieces colored next. The
+  coloring of DoLoadGame's last Draw temporary (`k=114`, EBX only) inserts
+  markers that cut it, including two at the head of `b50` (the
+  `colorCyclingOn` arm) and one on the other edge, so the Draw's six zeros
+  fall into a `[b49]` piece of weight -4 and the rest into `[b52..]`.
+  With DoLoadGame's temporaries forced ahead (all six at +72) the component
+  forms as `[b49..b148]` (weight 4) and is cut the same way later, by the
+  markers the 1's `[b50..b141]` piece (EBX, `k=186`) leaves in `b50`. So
+  retail's EDI zero needs the component colored before both, which a
+  priority that low cannot be unless it stops at the switch (retail keeps
+  it to `gbInSetupDialog = 0`, `+0x812`): the DoLoadGame arm's entry must
+  already be a kill block when it forms.
+* **SoD's optimized builds share the residue** (lane OM11). The SoD 3.0,
+  3.1 and 3.2 executables (`versions/sod-3.*-unwrapped`; oldmain at file
+  offset `0xeee90` in 3.1) are optimized VC6 builds with the same menu-loop
+  `xor edi, edi` inside the backdrop Draw. Masking numbers, SoD 3.1's
+  oldmain equals Complete's except Complete's intro `playFramedVideo`
+  (five instructions), the `openCampaignVideo` origin (`push 0x172`) and,
+  from the restart arm on, 0 and 0x7801 in ESI/EDI the other way round.
+  Our source with those two Complete edits reverted differs from SoD 3.1
+  where ours differs from Complete (menu zero, 1s, prologues), so the cause
+  is in source both versions share, or in TU state, not in how Complete's
+  edits are spelled.
 * **Equal-priority pieces.** Constant pieces have tie key 0, so neither
   priority nor tie key orders two pieces of equal priority. DoLoadGame's
   prologue 1 and 10 pieces are both 104 and go 1 (record key `0x40`,

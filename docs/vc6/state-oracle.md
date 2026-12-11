@@ -115,7 +115,7 @@ Shim hooks added for the oracle:
   `+0x0c` priority, `+0x24` use count, `+0x3c` weight, `+0x40` tie key) and
   `g0=` (the symbol's first 0x30 bytes), and every group the driver pops
   off its list (`0x2d681`) is logged as `pop group= sym= flags= priority=
-  weight= tie= r24=`, including the deferred and split ones that never get a
+  weight= tie= r24= handle=`, including the deferred and split ones that never get a
   `color` row. Join `sym` with `cpseudo keep pseudo=` (CONST_TRACE) to name
   constant pieces; group pointers are recycled, so match rows by time, not
   by pointer. `pop` rows also carry `first= last=`, the record's block
@@ -128,9 +128,18 @@ Shim hooks added for the oracle:
   whose blocks lie in its interval.
 * **Piece components** (passive, `HOMM3_VC6_PIECE_TRACE`): each call of
   the component split `0x3efe8` logs its records (`pcomp call= rec= sym=
-  mask= first= last=`) and, per block of each record's interval, that
-  record's bit in the block's masks (`pblk rec= block= in= out= w2c= w30=
-  kill=`). Large: about 45,000 rows for oldmain.
+  mask= handle= first= last=`) and, per block of each record's interval,
+  that record's bit in the block's masks (`pblk rec= block= in= out= w2c=
+  w30= kill=`). Large: about 45,000 rows for oldmain.
+* **Kill sources** (passive, `HOMM3_VC6_DEF_TRACE`, lane OM11): what sets
+  a `pblk` row's `kill=` bit, read in the mask scan `0x3eb6e`: a def of the
+  record ahead of any use (`pdef block= tuple= op= rec= sym= mask=
+  oflags=`, `0x3ed13`) or an opcode-0x1b def marker naming it (`pdef1b
+  block= tuple= op= set=`, `0x3ec98`). Rows repeat at every scan; dedupe by
+  tuple. `HOMM3_VC6_MK1B_TRACE` logs each marker's creation in `0x3e86c`
+  (`mk1b ret= ret2= set=`, return addresses as C2 offsets), so a run of
+  rows after a `color` row names the coloring or split that inserted them
+  (regalloc.md, "Def markers cut a constant piece").
 * **Pressure cuts** (passive, `HOMM3_VC6_CUT_TRACE`): the over/equal paths
   of `0x2e339` (`0x8e4f9` -> `0x8e9de`, `0x8e511` -> `0x3ffc4`), logged as
   `cut kind= block= tuple= op= line= ebp= esi= result=`. oldmain reaches

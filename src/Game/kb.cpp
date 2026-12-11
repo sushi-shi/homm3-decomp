@@ -1357,6 +1357,27 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // store) and two 1s (+0xde2, +0x1424; retail immediates). That pattern (a
 // preheader deeper than its loop) is not a tree C2 can build from this
 // CFG, so it measures weights, not a missing loop statement.
+// 2026-12-12 lane OM11 (the backdrop Draw's original form): the header
+// overload is SoD's. The /Od SoD 3.1 COMDATs of Draw(..., Bitmap16Bit*,
+// ...), GetMap, GetWidth, GetHeight and GetPitch equal ours, Dreamcast
+// (Bitmap16.h:162, dc 0x4ca8c) calls the four accessors in that one
+// argument list, and retail's out-of-line copies (0x4f0010, 0x4efff0)
+// score 100; the menu loop's call is SoD's too. openCampaignVideo with
+// literal origins gives the same bytes, with non-const locals 95.50.
+// SoD 3.0/3.1/3.2 are optimized VC6 builds whose oldmain has the same
+// EDI zero inside the Draw; masking numbers, SoD 3.1's (file offset
+// 0xeee90) differs from Complete's only by the intro playFramedVideo, the
+// 0x172 origin and the tail's 0/0x7801 in ESI/EDI the other way round.
+// Our source with those two edits reverted misses SoD 3.1 exactly where it
+// misses Complete, so the cause is shared SoD source or TU state, not
+// Complete's edits. Mechanism (regalloc.md, "Def markers cut a constant
+// piece"): the zero's component from inside the Draw block forms whole
+// (retail's shape), but it reaches through the menu switch into the
+// DoLoadGame arm, whose entry has no kill yet; the coloring of DoLoadGame's
+// last Draw temporary (or, with those forced first, the 1's piece) leaves
+// def markers at the head of the colorCyclingOn arm that cut the Draw's
+// six zeros off. Retail needs that arm entry killed before the component
+// forms.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
