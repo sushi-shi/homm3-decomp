@@ -2483,7 +2483,7 @@ with explicit or default arguments and double, float, int or templated
 parameters: `GetTurnAIVars`, `SetupPuzzlePieces` and
 `CheckSetMouseDirection` (with the conversions as direct arguments, not
 the named float components) reach 100%, and `AICheckRetreat` reaches 99.98%
-(its multiply residual remains). It also keeps the three assignment-form
+(its multiply residual remains; with that recovered, 100% on 2026-12-11). It also keeps the three assignment-form
 sites exact. `num - base` with 0 and `num / scale` with 1 behave
 identically. A weight (`num * 1.0`), a trailing `/ 1.0` and an offset added
 in integer arithmetic before the conversion keep the ordinary order. The
@@ -2493,7 +2493,7 @@ one fdiv, and Dreamcast has no inline residue at its six sites, so the
 original spelling (helper name, or a macro) is unknown. Developers call
 helpers and VC6 inlines them, so a helper that reproduces retail is taken as
 recovered source, not a lever: `quotient` in `homm3_quotient.h` serves the
-six sites it makes exact.
+seven sites it makes exact.
 
 ### Stack-bin priorities have unstable ties
 

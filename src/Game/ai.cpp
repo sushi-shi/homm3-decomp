@@ -11,6 +11,7 @@
 #include "csprite.h"
 #include "findpath.h"
 #include "game.h"
+#include "homm3_quotient.h"
 #include "hero.h"
 #include "misc.h"
 #include "prefs.h"
@@ -230,6 +231,10 @@ bool combatManager::failed_siege()
 // where retail multiplies the combat_value register, and SoD divides by a
 // double sum where retail rounds both operands to float. Byte-flat in
 // retail (98.99).
+// 2026-12-11: the ratio goes through the quotient helper the other x87
+// division sites use (docs/vc6/regalloc.md, "x87 rounding temporaries"):
+// the dividend is loaded before the divisor is rounded into the shared
+// slot, 98.99 -> 100%.
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
@@ -362,8 +367,8 @@ bool combatManager::AICheckRetreat()
         threshold -= 0.06f;
     if (threshold > 0.16)
         threshold = 0.16f;
-    ratio = static_cast<float>(iSideFV[currControl])
-            / static_cast<float>(iSideFV[0] + iSideFV[1]);
+    ratio = quotient(static_cast<float>(iSideFV[currControl]),
+                     static_cast<float>(iSideFV[0] + iSideFV[1]));
     if (ratio < threshold)
         return true;
     return false;
