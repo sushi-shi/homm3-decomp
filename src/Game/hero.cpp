@@ -1327,8 +1327,10 @@ const char* hero::getClassName()
     return akHeroClassTraits[hero_class].m_name;
 }
 
-// The custom name when its flag is set; otherwise the shared name table
-// entry, but only while the live name still equals the akHeroTraits default.
+// The custom biography when its flag is set; a campaign hero on the
+// CAMPAIGN_BIOGRAPHY_PORTRAIT row gets gHeroBio[156]; otherwise the hero's
+// gHeroBio row while the live name still equals the akHeroTraits default,
+// and the name itself once the hero was renamed.
 // Mac 0xf4b70/0xf4ba4 rematerializes `addi r3,r31,0x23` for the return, so
 // strcmp and the return read name directly with no name/default locals;
 // this body stays exact and WindowHandler's expansion then keeps retail's
@@ -1342,7 +1344,7 @@ const char* hero::getBiography()
 
     if (gbInCampaign &&
         gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_CUSTOM &&
-        g_currentHero->portrait == CUSTOM_NAME_CAMPAIGN_PORTRAIT)
+        g_currentHero->portrait == CAMPAIGN_BIOGRAPHY_PORTRAIT)
         return gHeroBio[156];
 
     if (strcmp(name, akHeroTraits[id].m_name) == 0)
@@ -1815,8 +1817,8 @@ int hero::showDisassembleArtifactDialog(int artifact)
 }
 
 // Complete-only: the ASSEMBLE partner of showDisassembleArtifactDialog. It
-// reads the component's targetCombo, describes the ASSEMBLED artifact, and
-// asks general text 733 - the same prompt
+// reads the component's targetCombo, describes the COMPONENT, and asks
+// general text 733 - the same prompt
 // hero::offerCombinationArtifactAssembly uses - with the assembled
 // artifact's name formatted in and its icon shown beside the question. The
 // record describes the COMPONENT, not the assembled artifact.

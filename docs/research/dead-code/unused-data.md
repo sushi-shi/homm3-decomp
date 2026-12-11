@@ -145,7 +145,7 @@ game indexes them.
 - **HeroBios rows 156-162** are loaded (`InitializeHeroBioText` 0x5b9680
   reads 163) beside 156 heroes. `hero::getBiography` (0x4d8fb0) indexes the
   table by hero id (< 156), plus row 156 for a campaign hero whose portrait is
-  `CUSTOM_NAME_CAMPAIGN_PORTRAIT` (= 156). So:
+  `CAMPAIGN_BIOGRAPHY_PORTRAIT` (= 156). So:
   - 156 "General Morgan Kendal ... the only ruler of Erathia who allowed the
     capitol city of Steadwick to be captured" is shown only in that campaign
     case. The Dreamcast hero enum had `eHeroGeneralKendal = 129` (`kNumHeroBios

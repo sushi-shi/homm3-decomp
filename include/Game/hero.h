@@ -302,8 +302,9 @@ class hero : public type_obscuring_object {
 
 public:
     enum {
-        // The first portrait row past the heroes' own (a campaign hero's).
-        CUSTOM_NAME_CAMPAIGN_PORTRAIT = kNumHeroes,
+        // The first portrait row past the heroes' own (a campaign hero's):
+        // getBiography gives such a hero the biography row gHeroBio[156].
+        CAMPAIGN_BIOGRAPHY_PORTRAIT = kNumHeroes,
         // The y of the hero screen's NormalDialogs: ViewStat, ViewArtifact
         // and the two dismiss prompts.
         HERO_SCREEN_DIALOG_Y = 28,
@@ -775,8 +776,8 @@ public:
     int showDisassembleArtifactDialog(int artifact);
     // 0x4d9cc0, the ASSEMBLE partner of the row above and the same
     // shape: `ret 4`, `this` unused, one artifact id in. It resolves the
-    // component's targetCombo, describes the ASSEMBLED artifact and asks
-    // general text 733 with the component's name formatted in. The old DC
+    // component's targetCombo, describes the COMPONENT and asks general
+    // text 733 with the assembled artifact's name formatted in. The old DC
     // bracket assignment to ViewArtifact is disproved by that name's exact
     // retail identity at 0x4d9a00; this retail-only name is provisional.
     int showAssembleArtifactDialog(int artifact);
@@ -1514,11 +1515,10 @@ SIZE(THeroScreenWindow, 0x68);
 // hero-screen block plus hero::hero's clear. Spelling role-derived; no
 // public symbol survives for it.
 extern THeroScreenWindow* heroWin;
-// Retail 0x698a44, the hero screen's "army strip is live" flag. HeroView
-// clears it on entry; the army repaint at 0x4d97f0 uses it three ways -
-// it decides whether an EMPTY slot's widget is drawn at all, and it
-// gates both selection-highlight arms of an occupied slot. Role
-// inferred from those three reads.
+// Retail 0x698a44, the hero screen's split mode: the SPLIT button raises
+// it and the army-slot arms clear it once they have split. HeroView
+// clears it on entry; the army repaint at 0x4d97f0 uses it to mark empty
+// slots and stacks of the same type as split targets.
 extern int divideStatus;
 
 #endif  /* HOMM3_HERO_H */
