@@ -372,7 +372,7 @@ static void SetMenus(HMENU menu, int enabled)
     unsigned int commandId;
     unsigned int scanPosition;
     unsigned int commandPosition;
-    int disableFlag;
+    int changeItem;
     int index;
 
     count = GetMenuItemCount(menu);
@@ -380,11 +380,11 @@ static void SetMenus(HMENU menu, int enabled)
         commandId = GetMenuItemID(menu, index);
         if (commandId == static_cast<unsigned int>(-1)) {
             SetMenus(GetSubMenu(menu, index), enabled);
-            disableFlag = 0;
+            changeItem = 0;
         } else {
-            disableFlag = 0;
+            changeItem = 0;
             if (enabled) {
-                disableFlag = 1;
+                changeItem = 1;
             } else {
                 scanPosition = 0;
                 for (commandPosition = 0; commandPosition < KBWIN_MENU_ENTRY_COUNT;
@@ -394,12 +394,12 @@ static void SetMenus(HMENU menu, int enabled)
                     }
                 }
                 if (gbInSetupDialog)
-                    disableFlag = 1 - g_menuEnableStatus[scanPosition].m_setupEnabled;
+                    changeItem = 1 - g_menuEnableStatus[scanPosition].m_setupEnabled;
                 else
-                    disableFlag = 1 - g_menuEnableStatus[scanPosition].m_normalEnabled;
+                    changeItem = 1 - g_menuEnableStatus[scanPosition].m_normalEnabled;
             }
         }
-        if (disableFlag != 0) {
+        if (changeItem != 0) {
             EnableMenuItem(menu, commandId, enabled == 0 ? MF_GRAYED : MF_ENABLED);
         }
     }
