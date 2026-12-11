@@ -50,7 +50,7 @@ MAC_ADDRESS(0x2543f0, 0x1fc)  // anchor-string(seerhut.txt caller 0x56c3e0) + an
 void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
                            TSeerHutTextColumn* column, int col)
 {
-    column->m_name = sheet->GetRow(1)[col];
+    column->m_emptyText = sheet->GetRow(1)[col];
 
     for (int q = 1; q < 10; ++q) {
         column->m_quest[q].m_proposalFormat = sheet->GetRow(5 * q - 3)[col];
@@ -60,7 +60,7 @@ void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
         column->m_quest[q].m_questLogFormat = sheet->GetRow(5 * q + 1)[col];
     }
 
-    column->m_completion = sheet->GetRow(47)[col];
+    column->m_timeLimitFormat = sheet->GetRow(47)[col];
 }
 
 // Retail's object runs to the guard at 0x56c570: the reference and the

@@ -204,17 +204,20 @@ public:
         QUEST_TEXT_PROGRESS = 1,
         QUEST_TEXT_COMPLETION = 2,
         QUEST_TEXT_DESCRIPTION = 3,
-        // Column 4, the QUEST-LOG line: TQuestGuard 0x572d60 and TSeerHut
-        // 0x574070 are its only readers, and they are the two builders the
-        // quest log's own window calls.
+        // Slot 4, the QUEST-LOG line: TQuestGuard 0x572d60 and TSeerHut
+        // 0x574070 build the log text from it, and the two
+        // questActiveforPlayer predicates test its length.
         QUEST_TEXT_LOG = 4,
         QUEST_TEXT_COLUMNS = 5,
-        // One row-wide line follows the ten five-column quest groups.
-        // TQuestGuard::DoEvent is its byte-proven reader when a deadline
-        // has passed; unlike the grouped lines, it does not call quest_type.
+        // One column-wide line follows the ten five-string quest groups
+        // (m_emptyText, spreadsheet row 1). TQuestGuard::DoEvent shows it
+        // once a deadline has passed and TSeerHut::DoEmptyDialog when a hut
+        // has no live quest; unlike the grouped lines, it does not call
+        // quest_type.
         QUEST_TEXT_EXPIRED = 50,
-        // Column 51, the last of the row's 52 strings and the deadline
-        // suffix's format line: get_time_limit_text() is its only reader
+        // Slot 51, the last of the column's 52 strings (spreadsheet row 47)
+        // and the deadline suffix's format line: getTimeLimitText() is its
+        // only reader
         // and takes it at `[row + 0x334]`, i.e. 51 * sizeof(std::string)
         // plus the _Ptr member, with no quest_type() in the address.
         QUEST_TEXT_TIME_LIMIT = 51

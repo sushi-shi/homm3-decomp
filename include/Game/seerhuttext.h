@@ -36,10 +36,13 @@ SIZE(TSeerHutQuestText, 0x50);
 // +0x50, so index 0 is the reserved no-quest slot and the nine written
 // entries are quest types 1..9; the two trailing strings are the row-1 and
 // row-47 cells, which the loader writes before and after the block.
+// Row 1 is what a hut or guard says with no live quest (DoEmptyDialog,
+// and TQuestGuard::doEvent once the deadline passed); row 47 formats the
+// deadline suffix (getTimeLimitText).
 struct TSeerHutTextColumn {
     TSeerHutQuestText m_quest[10];  // +0x000, quest[0] never written
-    std::string m_name;             // +0x320, spreadsheet row 1
-    std::string m_completion;       // +0x330, spreadsheet row 47
+    std::string m_emptyText;        // +0x320, spreadsheet row 1
+    std::string m_timeLimitFormat;  // +0x330, spreadsheet row 47
 };
 SIZE(TSeerHutTextColumn, 0x340);
 

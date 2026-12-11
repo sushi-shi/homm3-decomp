@@ -270,8 +270,8 @@ std::string type_quest::getTimeLimitText()
     int days = gpGame->get_current_turn();
     std::string text(DATA_COMPGEN(0x00660330, questTimeLimitSeparator, " "));
     int remainingDays = m_limit - days;
-    const TSeerHutTextColumn* row = getTextColumn();
-    text += format_string(row->m_completion.c_str(), remainingDays);
+    const TSeerHutTextColumn* column = getTextColumn();
+    text += format_string(column->m_timeLimitFormat.c_str(), remainingDays);
     return text;
 }
 
@@ -1778,8 +1778,8 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
 
     if (m_quest->hasExpired()) {
         if (humanPlayer) {
-            const TSeerHutTextColumn* row = m_quest->getTextColumn();
-            NormalDialog(row->m_name.c_str(),
+            const TSeerHutTextColumn* column = m_quest->getTextColumn();
+            NormalDialog(column->m_emptyText.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         return;
@@ -2028,7 +2028,7 @@ void TSeerHut::DoEmptyDialog()
     std::string text;
     int textIndex = rand() % 3;
     text = format_string(
-        g_seerHutQuestText[textIndex].m_name.c_str(),
+        g_seerHutQuestText[textIndex].m_emptyText.c_str(),
         GetName());
     NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                  -1, 0, -1, 0, -1, 0);
