@@ -171,10 +171,6 @@ public:
     // names inferred.
     int getBriefingChoice() const { return briefing_choice; }
     void setBriefingChoice(int choice) { briefing_choice = choice; }
-    // Every cheat sets the campaign's flag through this (/Od 0x41d3f0,
-    // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
-    // cheatKillSide and twelve menu cheats); name inferred.
-    void setCheater(bool cheater) { bIsCheater = cheater; }
     MapScore& getMapScore(int map) { return m_mapScores[map]; }
     // The campaign/map pair test the campaign code repeats; the name is
     // inferred.
@@ -195,6 +191,10 @@ public:
     {
         return carryover_artifact[pool];
     }
+    // Every cheat sets the campaign's flag through this (/Od 0x41d3f0,
+    // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
+    // cheatKillSide and twelve menu cheats); name inferred.
+    void setCheater(bool cheater);
 
     std::vector<MapScore> m_mapScores;
 
@@ -254,6 +254,13 @@ private:
     void readAssignedHeroes(TAbstractFile* infile, int count);
 };
 SIZE(SCampaign, 0x7c);
+
+// Defined after the class: inside it, the extra in-class body moves
+// t_crossover_options::getText (customcampaign) off its exact form.
+inline void SCampaign::setCheater(bool cheater)
+{
+    bIsCheater = cheater;
+}
 
 // The eight campaign start bonuses. THE HIERARCHY IS BYTE-PROVEN by the
 // bonus-list reader at 0x485190, which switches a type byte 0..7 and
