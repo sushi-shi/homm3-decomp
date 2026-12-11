@@ -608,6 +608,9 @@ static void DDReleaseMouseSurfaces()
 // statements: a 200-byte cTemp, every HRESULT case, one MessageBeep, the
 // low-word error code passed to wsprintfA, and the final guard reset. The
 // shared HoMM2 DDSD body supplies the source lineage.
+// Dead in retail (SoD 3.1 /Od 0x72cd20, unconfirmed in Complete):
+// RestoreDisplayMode's result kept in a local nothing reads, and an unread
+// zero after it; its meaning is unknown.
 VA(0x006006E0, 0xCBF)  // DC DDSD identity + retail literals/CFG + HoMM2 lineage
 DC_ADDRESS(0x199724, 0x978)
 DC_LOC(1313, 160)
@@ -616,13 +619,16 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
     // The re-entry latch: Dreamcast's local static.
     DATA(0x006aacd4) static bool __inside__ = false;
     char cTemp[200];
+    HRESULT ddrval;
+    int iUnused;
 
     if (__inside__)
         return;
 
     __inside__ = true;
     if (lpDD)
-        lpDD->RestoreDisplayMode();
+        ddrval = lpDD->RestoreDisplayMode();
+    iUnused = 0;
 
     switch (iDDErr) {
     case DD_OK:
