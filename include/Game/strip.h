@@ -8,13 +8,14 @@
 class hero;
 class heroWindow;
 
-// The one attested sentinel of the ctor's newIcons icon-set id:
-// DrawOwner's SET_ICON_FRAME arm fires only for this set (every other
-// set draws the akHeroTraits portrait by name). Name is a bootstrap
-// invention - no DC/NH3API name survives; homm2's ctor slot was a
-// portraitIconId.
+// The one attested sentinel of the ctor's newIcons icon-set id: the
+// no-hero owner set. Its callers pass the owning player as the frame and
+// DrawOwner's SET_ICON_FRAME arm shows that crest (widget 100,
+// "crest58.def"); every other set (162 with a hero's portrait index)
+// draws the akHeroTraits portrait by name. No DC/NH3API name survives;
+// homm2's ctor slot was a portraitIconId.
 enum EStripIconSet {
-    STRIP_PORTRAIT_FRAME_SET = 0xa1
+    STRIP_OWNER_CREST_SET = 0xa1
 };
 
 // The seven-slot troop strip: a widget-id remote control over an
@@ -27,7 +28,7 @@ enum EStripIconSet {
 //             icons 126+i, numbers 133+i, selectors 140+i
 // Names invented from that layout; i is the army slot 0..6.
 enum EStripWidgetIds {
-    STRIP_TOP_OWNER_FRAME_ID = 100,
+    STRIP_TOP_OWNER_CREST_ID = 100,
     STRIP_TOP_ICON_ID = 101,
     STRIP_TOP_NUMBER_ID = 108,
     STRIP_TOP_SELECTOR_ID = 115,
@@ -57,7 +58,7 @@ public:
     long m_owner;         // +0x28 ctor new_owner (dead in the retail bodies)
     int m_current;        // +0x2c ctor -2; selected slot (-1 = owner, 0..6)
     char m_pad30[0x34];  // +0x30 untouched by the five retail bodies
-    int m_icons;          // +0x64 ctor newIcons (icon-set id; 161 = frame set)
+    int m_icons;          // +0x64 ctor newIcons (icon-set id; 161 = owner crest)
     heroWindow* m_win;    // +0x68 ctor inWin
     armyGroup* m_group;   // +0x6c ctor groupToDraw (0 = empty strip)
     int m_iconFrame;      // +0x70 ctor newIconFrame (-1 = no owner picture)

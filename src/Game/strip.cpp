@@ -126,12 +126,12 @@ void strip::DrawOwner(int frame)
         if (m_iconFrame == -1) {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
-            msg.codeY = STRIP_TOP_OWNER_FRAME_ID;
+            msg.codeY = STRIP_TOP_OWNER_CREST_ID;
             m_win->BroadcastMessage(msg);
             msg.codeY = STRIP_TOP_PORTRAIT_ID;
             m_win->BroadcastMessage(msg);
-        } else if (m_icons == STRIP_PORTRAIT_FRAME_SET) {
-            msg.codeY = STRIP_TOP_OWNER_FRAME_ID;
+        } else if (m_icons == STRIP_OWNER_CREST_SET) {
+            msg.codeY = STRIP_TOP_OWNER_CREST_ID;
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.extra = frame;
             m_win->BroadcastMessage(msg);
@@ -150,7 +150,7 @@ void strip::DrawOwner(int frame)
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
             m_win->BroadcastMessage(msg);
-            msg.codeY = STRIP_TOP_OWNER_FRAME_ID;
+            msg.codeY = STRIP_TOP_OWNER_CREST_ID;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
             m_win->BroadcastMessage(msg);
