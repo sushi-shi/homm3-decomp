@@ -384,6 +384,10 @@ static void __cdecl colorPop(const unsigned char *group)
         writeString(h, " weight="); writeSignedDecimal(h, *(const long *)(group + 0x3c));
         writeString(h, " tie="); writeHex(h, *(const unsigned long *)(group + 0x40));
         writeString(h, " r24="); writeHex(h, *(const unsigned long *)(group + 0x24));
+        /* A constant piece is the block interval [+0x28, +0x30] in list
+         * order (0x3ff0f walks it by block +0); match `block ptr=`. */
+        writeString(h, " first="); writeHex(h, *(const unsigned long *)(group + 0x28));
+        writeString(h, " last="); writeHex(h, *(const unsigned long *)(group + 0x30));
         writeString(h, "\n"); CloseHandle(h);
     }
     SetLastError(lastError);
@@ -402,6 +406,260 @@ static void __declspec(naked) popHook(void)
         mov eax, dword ptr [ecx + 14h]
         mov esi, ecx
         jmp dword ptr [g_popReturn]
+    }
+}
+
+/* Weight accumulation (regalloc.md, "Cached constants are split pieces"):
+ * the priority pass 0x22463 scales each term by the block multiplier
+ * [esp+0x24] with an `imul ...,[esp+0x24]` at four sites, ESI the group:
+ * 0x226cc (EAX: a load's cost, subtracted), 0x2285b (EAX: an opcode-0x163
+ * load's cost, subtracted), 0x229b5 (EDX: a use's saving, added) and
+ * 0x22c1e (EAX: a use's saving, added). [esp+0x28] is the block.
+ * HOMM3_VC6_WEIGHT_TRACE logs each as "wt site= group= sym= amount= mult=
+ * block= ebp= ebx= edi="; read-only. */
+static void *g_wtReturn[4];
+
+static void __cdecl weightTerm(unsigned long *regs, unsigned long site)
+{
+    /* pushad layout: EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX; the frame of
+     * 0x22463 starts 36 bytes above (pushad 32 + pushfd 4). */
+    const unsigned long *frame = (const unsigned long *)((char *)regs + 36);
+    const unsigned char *group = (const unsigned char *)regs[1];
+    unsigned long amount = site == 2 ? regs[5] : regs[7];
+    HANDLE h;
+    DWORD lastError;
+    if (!g_selected || !group || IsBadReadPtr(group, 0x34)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "wt site="); writeDecimal(h, site);
+        writeString(h, " group="); writeHex(h, (unsigned long)group);
+        writeString(h, " sym="); writeHex(h, *(const unsigned long *)group);
+        writeString(h, " amount="); writeSignedDecimal(h, (long)amount);
+        writeString(h, " mult="); writeSignedDecimal(h, (long)frame[0x24 / 4]);
+        writeString(h, " block="); writeHex(h, frame[0x28 / 4]);
+        writeString(h, " ebp="); writeHex(h, regs[2]);
+        writeString(h, " ebx="); writeHex(h, regs[4]);
+        writeString(h, " edi="); writeHex(h, regs[0]);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) wtLoadHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 0
+        push eax
+        call weightTerm
+        add esp, 8
+        popad
+        popfd
+        imul eax, dword ptr [esp + 0x24]
+        jmp dword ptr [g_wtReturn + 0]
+    }
+}
+static void __declspec(naked) wtLoad163Hook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 1
+        push eax
+        call weightTerm
+        add esp, 8
+        popad
+        popfd
+        imul eax, dword ptr [esp + 0x24]
+        jmp dword ptr [g_wtReturn + 4]
+    }
+}
+static void __declspec(naked) wtUseHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 2
+        push eax
+        call weightTerm
+        add esp, 8
+        popad
+        popfd
+        imul edx, dword ptr [esp + 0x24]
+        jmp dword ptr [g_wtReturn + 8]
+    }
+}
+static void __declspec(naked) wtUse2Hook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, esp
+        push 3
+        push eax
+        call weightTerm
+        add esp, 8
+        popad
+        popfd
+        imul eax, dword ptr [esp + 0x24]
+        jmp dword ptr [g_wtReturn + 12]
+    }
+}
+
+/* Constant cutting at high register pressure (regalloc.md, "Cached
+ * constants are split pieces"): the pre-coloring pass 0x2e339 walks each
+ * block's tuples (EBX the tuple, [esp+0x18] the block) and, where the live
+ * count exceeds the class's registers, calls 0x8e9de once per excess unit
+ * (0x8e4f9; it returns the symbol it cut); at exactly the register count it
+ * calls 0x3ffc4 (0x8e511). HOMM3_VC6_CUT_TRACE logs both as "cut kind=
+ * over|equal block= tuple= op= line= ebp= esi= result="; read-only. */
+static void *g_cutOverTarget, *g_cutOverReturn, *g_cutEqualTarget, *g_cutEqualReturn;
+static unsigned long g_cutBlock, g_cutTuple, g_cutEbp, g_cutEsi;
+
+static void __cdecl cutLog(unsigned long kind, unsigned long result)
+{
+    HANDLE h;
+    DWORD lastError;
+    const unsigned char *tuple = (const unsigned char *)g_cutTuple;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, kind ? "cut kind=equal" : "cut kind=over");
+        writeString(h, " block="); writeHex(h, g_cutBlock);
+        writeString(h, " tuple="); writeHex(h, g_cutTuple);
+        if (tuple && !IsBadReadPtr(tuple, 0x14)) {
+            writeString(h, " op="); writeHex(h, *(const unsigned long *)(tuple + 4));
+            writeString(h, " line="); writeDecimal(h, *(const unsigned short *)(tuple + 0x10));
+        }
+        writeString(h, " ebp="); writeSignedDecimal(h, (long)g_cutEbp);
+        writeString(h, " esi="); writeSignedDecimal(h, (long)g_cutEsi);
+        writeString(h, " result="); writeHex(h, result);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) cutOverHook(void)
+{
+    __asm {
+        mov g_cutTuple, ebx
+        mov g_cutEbp, ebp
+        mov g_cutEsi, esi
+        push eax
+        mov eax, [esp + 8 + 0x18]
+        mov g_cutBlock, eax
+        pop eax
+        call dword ptr [g_cutOverTarget]
+        pushfd
+        pushad
+        push eax
+        push 0
+        call cutLog
+        add esp, 8
+        popad
+        popfd
+        jmp dword ptr [g_cutOverReturn]
+    }
+}
+
+static void __declspec(naked) cutEqualHook(void)
+{
+    __asm {
+        mov g_cutTuple, ebx
+        mov g_cutEbp, ebp
+        mov g_cutEsi, esi
+        push eax
+        mov eax, [esp + 12 + 0x18]
+        mov g_cutBlock, eax
+        pop eax
+        call dword ptr [g_cutEqualTarget]
+        pushfd
+        pushad
+        push eax
+        push 1
+        call cutLog
+        add esp, 8
+        popad
+        popfd
+        jmp dword ptr [g_cutEqualReturn]
+    }
+}
+
+/* Constant piece components (regalloc.md, "Cached constants are split
+ * pieces"): 0x3efe8 (ECX a list of live-range records chained at +0x14,
+ * each with its bit at +0x10 and its block interval +0x28..+0x30) cuts
+ * each record into the connected components of the blocks whose bit is set
+ * in +0x24 (live in) or +0x28 (live out); a block with the bit in +0x34
+ * starts a new component for its live-out part. HOMM3_VC6_PIECE_TRACE logs
+ * every record ("pcomp call= rec= sym= mask= first= last=") and every block
+ * of its interval ("pblk rec= block= in= out= w2c= w30= kill=", the
+ * record's bit of +0x24/+0x28/+0x2c/+0x30/+0x34); read-only. */
+static void *g_pcompReturn;
+static unsigned long g_pcompCalls;
+
+static void __cdecl pcompLog(const unsigned char *rec)
+{
+    HANDLE h;
+    DWORD lastError;
+    if (!g_selected) return;
+    ++g_pcompCalls;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        int guard = 0;
+        for (; rec && !IsBadReadPtr(rec, 0x34) && guard < 4096; ++guard,
+                rec = *(const unsigned char *const *)(rec + 0x14)) {
+            unsigned long mask = *(const unsigned long *)(rec + 0x10);
+            const unsigned char *blk = *(const unsigned char *const *)(rec + 0x28);
+            const unsigned char *last = *(const unsigned char *const *)(rec + 0x30);
+            int n = 0;
+            writeString(h, "pcomp call="); writeDecimal(h, g_pcompCalls);
+            writeString(h, " rec="); writeHex(h, (unsigned long)rec);
+            writeString(h, " sym="); writeHex(h, *(const unsigned long *)rec);
+            writeString(h, " mask="); writeHex(h, mask);
+            writeString(h, " first="); writeHex(h, (unsigned long)blk);
+            writeString(h, " last="); writeHex(h, (unsigned long)last);
+            writeString(h, "\n");
+            for (; blk && !IsBadReadPtr(blk, 0x58) && n < 2000; ++n,
+                    blk = *(const unsigned char *const *)blk) {
+                const unsigned long *w = (const unsigned long *)blk;
+                writeString(h, "pblk rec="); writeHex(h, (unsigned long)rec);
+                writeString(h, " block="); writeHex(h, (unsigned long)blk);
+                writeString(h, " f18="); writeDecimal(h, blk[0x18] & 1);
+                writeString(h, " in="); writeDecimal(h, (w[0x24 / 4] & mask) != 0);
+                writeString(h, " out="); writeDecimal(h, (w[0x28 / 4] & mask) != 0);
+                writeString(h, " w2c="); writeDecimal(h, (w[0x2c / 4] & mask) != 0);
+                writeString(h, " w30="); writeDecimal(h, (w[0x30 / 4] & mask) != 0);
+                writeString(h, " kill="); writeDecimal(h, (w[0x34 / 4] & mask) != 0);
+                writeString(h, "\n");
+                if (blk == last) break;
+            }
+        }
+        CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) pcompHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push ecx
+        call pcompLog
+        add esp, 4
+        popad
+        popfd
+        sub esp, 0x14
+        push ebx
+        push ebp
+        jmp dword ptr [g_pcompReturn]
     }
 }
 
@@ -2876,6 +3134,33 @@ static int installInlineTrace(void)
         static const unsigned char ref2Bytes[] = {0x80,0xe1,0xef,0x8b,0x50,0x0c};
         static const unsigned char liveBytes[] = {0x29,0x70,0x0c,0xeb,0xe8};
         char flag[4];
+        if (GetEnvironmentVariableA("HOMM3_VC6_PIECE_TRACE", flag, sizeof flag)) {
+            static const unsigned char pcompBytes[] = {0x83,0xec,0x14,0x53,0x55};
+            g_pcompReturn = (char *)g_real + 0x3efed;
+            if (!patchHook(0x3efe8, pcompHook, pcompBytes, sizeof pcompBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_CUT_TRACE", flag, sizeof flag)) {
+            static const unsigned char overBytes[] = {0xe8,0xe0,0x04,0x00,0x00};
+            static const unsigned char equalBytes[] = {0xe8,0xae,0x1a,0xfb,0xff};
+            g_cutOverTarget = (char *)g_real + 0x8e9de;
+            g_cutOverReturn = (char *)g_real + 0x8e4fe;
+            g_cutEqualTarget = (char *)g_real + 0x3ffc4;
+            g_cutEqualReturn = (char *)g_real + 0x8e516;
+            if (!patchHook(0x8e4f9, cutOverHook, overBytes, sizeof overBytes)) return 0;
+            if (!patchHook(0x8e511, cutEqualHook, equalBytes, sizeof equalBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_WEIGHT_TRACE", flag, sizeof flag)) {
+            static const unsigned char imulEax[] = {0x0f,0xaf,0x44,0x24,0x24};
+            static const unsigned char imulEdx[] = {0x0f,0xaf,0x54,0x24,0x24};
+            g_wtReturn[0] = (char *)g_real + 0x226d1;
+            g_wtReturn[1] = (char *)g_real + 0x22860;
+            g_wtReturn[2] = (char *)g_real + 0x229ba;
+            g_wtReturn[3] = (char *)g_real + 0x22c23;
+            if (!patchHook(0x226cc, wtLoadHook, imulEax, sizeof imulEax)) return 0;
+            if (!patchHook(0x2285b, wtLoad163Hook, imulEax, sizeof imulEax)) return 0;
+            if (!patchHook(0x229b5, wtUseHook, imulEdx, sizeof imulEdx)) return 0;
+            if (!patchHook(0x22c1e, wtUse2Hook, imulEax, sizeof imulEax)) return 0;
+        }
         if (GetEnvironmentVariableA("HOMM3_VC6_PRIO_TRACE", flag, sizeof flag)) {
             g_prioRefReturn = (char *)g_real + 0x22d51;
             g_prioRef2Return = (char *)g_real + 0x22d71;

@@ -1267,6 +1267,27 @@ void ShowCredits()
 // there; the 1 is re-split straight after into 2-use pieces (EAX for the
 // gConfig stores). Retail needs the -1 piece to weigh <= 0 or the 1's
 // tutorial piece to be popped first.
+// 2026-12-11 lane OM8 (96.75; traces WEIGHT_TRACE/PIECE_TRACE, regalloc.md
+// "Cached constants are split pieces"): there is no pre-coloring cut;
+// each constant starts as one record live from its first to its last use
+// and is split into connected components inside the coloring loop
+// (0x3efe8, 38 calls here). Weights are exact: a use saves 0 (pushes,
+// compares with zero) or 1 (dword stores), a load costs 1, each times
+// 1 << depth. That -1 piece (b93..b111) has one load, in DoNewGame's loop
+// preheader at depth 2 (-4), and one saving use, the EH store after
+// TGameTypeWindow (+8); everything else saves 0. With its load at depth 3
+// it would weigh 0 and be deferred, which is what OM6's DoNewGame-at-
+// depth-3 probe (98.98) does. In the menu loop the backdrop Draw's six
+// live temporaries split the zero into [b47..b48], [b49] (its six
+// argument zeros, weight -4) and [b52..b76] (weight 0); with literal
+// width and height it is one [b47..b89] piece of weight 4, the shape of
+// retail's EDI zero (+0x4d5..+0x812). The DoLoadGame 1/10 tie goes by
+// record key (0x40 before 0x3d, both recycled pseudo keys). Every
+// constant use has retail's width and form: the masked diff is
+// register-only, and the 0x20 bytes are the caching plus the unmerged
+// twin tail (+22); tail merging runs after coloring. `do { } while` for
+// DoNewGame's loop is byte-identical. The cause of the coloring order is
+// still open.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)

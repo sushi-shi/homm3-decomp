@@ -118,7 +118,23 @@ Shim hooks added for the oracle:
   weight= tie= r24=`, including the deferred and split ones that never get a
   `color` row. Join `sym` with `cpseudo keep pseudo=` (CONST_TRACE) to name
   constant pieces; group pointers are recycled, so match rows by time, not
-  by pointer.
+  by pointer. `pop` rows also carry `first= last=`, the record's block
+  interval `+0x28..+0x30` (match with `block ptr=`).
+* **Weight terms** (passive, `HOMM3_VC6_WEIGHT_TRACE`): every term the
+  priority pass adds to a group's weight, `wt site= group= sym= amount=
+  mult= block=`: site 1 and 2 are loads (subtracted), 3 and 4 uses (added),
+  `amount` before the multiplier (regalloc.md, lane OM8). A group pointer is
+  reused, so a pop's own terms are the last run of rows for its pointer
+  whose blocks lie in its interval.
+* **Piece components** (passive, `HOMM3_VC6_PIECE_TRACE`): each call of
+  the component split `0x3efe8` logs its records (`pcomp call= rec= sym=
+  mask= first= last=`) and, per block of each record's interval, that
+  record's bit in the block's masks (`pblk rec= block= in= out= w2c= w30=
+  kill=`). Large: about 45,000 rows for oldmain.
+* **Pressure cuts** (passive, `HOMM3_VC6_CUT_TRACE`): the over/equal paths
+  of `0x2e339` (`0x8e4f9` -> `0x8e9de`, `0x8e511` -> `0x3ffc4`), logged as
+  `cut kind= block= tuple= op= line= ebp= esi= result=`. oldmain reaches
+  neither.
 * **Blocks and loop depth** (`HOMM3_VC6_BLOCK_DUMP`; forcing
   `HOMM3_VC6_DEPTH_SET="lo:hi:d,..."`): a hook at `0x2d4ba`, between
   `0x2e339` and each class's priority pass, lists the root's blocks

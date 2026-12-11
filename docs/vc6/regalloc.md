@@ -733,6 +733,60 @@ switch reached the loop test where SoD, Dreamcast and retail jump past it
 to a label at the top of the body. In the optimized body only the jump
 targets differ, which the scored instruction diff masks.
 
+Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
+`HOMM3_VC6_PIECE_TRACE` and the `first=`/`last=` fields of `pop` rows
+(state-oracle.md):
+
+* **A piece is a live-range record, not an interval cut once.** Every
+  distinct constant starts as one record (its pseudo's, `cpseudo keep
+  key=`) that is live in every block from its first to its last use; in
+  oldmain the zero's record has no excluded block when it is first split.
+  The cutting happens inside the coloring loop, Chow-Hennessy style:
+  `0x3efe8` (called from `0x3e9b2`, the driver's split path) splits each
+  record of a batch (one bit per record, `+0x10`) into the connected
+  components of the blocks whose bit is set in `+0x24` (live in) or
+  `+0x28` (live out), following predecessor (`+0x08`) and successor
+  (`+0x0c`) lists; a block whose bit is set in `+0x34` starts a new
+  component for its live-out part. The masks come from the bit-vector
+  dataflow just before it (`0x3ee40..0x3efcc`, iterated to a fixpoint, gen
+  `+0x30`, kill `+0x34`), and the blocks with the bit in `+0x34` are those
+  where the registers the record could use are already taken. Each component
+  but the first gets a new record from `getLiveRangeRecord` (`0x3f15e`).
+  oldmain runs `0x3efe8` 38 times, interleaved with the `color` rows.
+* **The interval** `[+0x28, +0x30]` that `0x3ff0f` walks is written by the
+  priority pass itself: at `0x22518` every record in the block's live list
+  gets `+0x30 = block` and, the first time, `+0x28 = block` (`0x8e713`).
+  Consecutive blocks share one live list only when the previous block (in
+  list order) is a predecessor (`0x23669`) and its live-out set equals this
+  block's live-in set (`0x23bd`).
+* **Weight terms, exactly** (`wt` rows): a use adds its saving times the
+  block multiplier `1 << depth` (`0x229b5`, `0x22c1e`; the multiplier is 1
+  unless `0xac0b0` is set, as it is for the game); a load subtracts its cost
+  times the multiplier (`0x226cc`, `0x2285b`). In oldmain every saving is 0
+  or 1 and every load costs 1: `push 0` and a compare against zero save 0,
+  a dword store of the constant to memory saves 1. So a piece whose uses are
+  all arguments weighs minus its loads and is never colored: the menu loop's
+  `[b49..b49]` zero (the backdrop Draw's four zeros and SetPointer's two) is
+  `-1 x 4`.
+* **No pressure cut before coloring.** The over/equal paths of `0x2e339`
+  (`0x8e4f9`, `0x8e511`; `HOMM3_VC6_CUT_TRACE`) are never reached in
+  oldmain. What separates the menu loop's zero into `[b47..b48]`, `[b49]`
+  and `[b52..b76]` is the backdrop Draw's six live temporaries: with
+  literal width and height (diagnostic only) the zero is one `[b47..b89]`
+  piece of 26 uses and weight 4. Retail's EDI zero runs from inside that
+  Draw (`+0x4d5`) to `gbInSetupDialog = 0` (`+0x812`), one load.
+* **Equal-priority pieces go by record key.** Constant pieces have tie key
+  0, so between equal priorities the list order is the records' keys
+  (`handle=` of the `color` row, higher first): DoLoadGame's prologue 1 and
+  10 pieces are both 104 and go 1 (key `0x40`) before 10 (key `0x3d`).
+  Split records take their keys from the free list of released records
+  (handle-period.md), so the order of constant pseudos and their release
+  decides such ties, not the source position of the two stores.
+* **Tail merging runs after coloring** (`merge` rows follow every `color`
+  and `rotate` row): retail's two unmerged `gbGameOver = 0;
+  g_runStartEventsOnEntry = 1; goto runGame` tails (+0x1735, +0x1860) are a
+  consequence of its register state, as OM4 stated, not an IL difference.
+
 #### Static storage class can prevent propagation (2026-09-07)
 
 The two end-pointer loads above diverge during propagation, before register
