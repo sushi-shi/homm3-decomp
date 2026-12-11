@@ -1043,9 +1043,10 @@ MAC_ADDRESS(0x1a67d8, 0x204)
 DC_LOC(816, 94)
 void swapManager::DrawSelector()
 {
-    // Dead in retail (SoD 3.1 /Od 0x6b3ba0): the two columns' left edges,
-    // the row's top and the slot size stored into four short locals that
-    // nothing reads, named constants (names ours); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x6b3ba0, unconfirmed in
+    // Complete): the two columns' left edges, the row's top and the slot size
+    // stored into four short locals that nothing reads, named constants (names
+    // ours).
     const short kLeftArmyX = 0x43;
     const short kRightArmyX = 0x1e5;
     const short kArmyY = 0x83;
