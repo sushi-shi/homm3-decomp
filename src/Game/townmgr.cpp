@@ -838,6 +838,8 @@ DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithBuyWindow;
 // Name fits retail's .bss order; no native spelling.
 DATA(0x006aa62c) static TThievesGuildWindow* g_guildDialog;
 
+// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
+// and no code reads or writes it.
 // Dreamcast's townmgr.obj global (beside townManager's own multiWin
 // member); no retail code reads it, and retail keeps an unreferenced cell
 // where its name falls in the .bss walk.
@@ -6196,6 +6198,8 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     };
     EGameResource resources[NUM_RESOURCES];
     int amounts[NUM_RESOURCES];
+    // Dead in retail (never read; SoD 3.1 /Od 0x6f10a0, unconfirmed in
+    // Complete): iOffset and iTotalWidth.
     // The /Od SoD 3.1 body (0x6f10a0) zeroes two locals nothing reads: one
     // ahead of i, one after the cost query and again before the icon is
     // loaded. Their names are inferred; i and numResources start at 0 too.
@@ -6364,9 +6368,10 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 {
     g_outlinedTownObjectId = objects[objectIndex]->objId;
     TPalette16& pal = objects[objectIndex]->objOutline->GetPalette();
-    // Dead in retail (SoD 3.1 /Od 0x6f1e60): the band's two ends, the
-    // outline's palette entry and the step's delay stored into four locals
-    // that nothing reads, named constants (names ours); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x6f1e60, unconfirmed in
+    // Complete): the band's two ends, the outline's palette entry and the
+    // step's delay stored into four locals that nothing reads, named constants
+    // (names ours).
     const int kFirstCycleColor = 128;
     const int kEndCycleColor = 135;
     const int kOutlineColor = 96;
