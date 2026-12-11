@@ -1840,10 +1840,10 @@ static bool DoCampaignWindow()
 // sub/je/dec/jne (measured 2026-11-05; a goto out of the arm was the only
 // form that kept it). The unoptimized SoD 3.1 body (/Od 0x58ec30) has the
 // arm's statement: a dead flag store, which is 100% and replaces the goto.
-// Dead in retail (SoD 3.1 /Od 0x58ec30): the OK arm's incompatible-format
-// report is _DEBUG code. DC's release body leaves a 14-line gap (2008..2021)
-// between the arm's test and its strcpy, and no release build (SoD 3.1
-// English, SoD 3.2, Complete) has the strings.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x58ec30, unconfirmed in
+// Complete): the OK arm's incompatible-format report. DC's release body
+// leaves a 14-line gap (2008..2021) between the arm's test and its strcpy,
+// and no release build (SoD 3.1 English, SoD 3.2, Complete) has the strings.
 VA(0x004f0490, 0xFB)
 DC_ADDRESS(0x0e1630, 0x110)
 MAC_ADDRESS(0x11171c, 0xec)
@@ -3876,8 +3876,8 @@ DC_ADDRESS(0x0e49b0, 0x79c)
 DC_LOC(4477, 280)
 int HandleAppSpecificMenuCommands(int idItem)
 {
-    // Dead in retail (SoD 3.1 /Od 0x594cf0): a local cleared here that
-    // nothing reads (name ours).
+    // Dead in retail (never read; SoD 3.1 /Od 0x594cf0, unconfirmed in
+    // Complete): a local cleared here that nothing reads (name ours).
     int handled = 0;
     int i;
     hero* currentHero = NULL;
