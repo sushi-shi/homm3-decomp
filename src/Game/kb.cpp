@@ -1130,6 +1130,15 @@ void ShowCredits()
 // traced (HOMM3_VC6_CONST_TRACE, docs/vc6/state-oracle.md): the 1 pseudo
 // has 70 uses and is not a global coloring group, so the per-region
 // choice is made by a later pass, still unhooked.
+// 2026-12-11 lane OM, round 4 (braces): a braced body costs two tuples
+// more than an unbraced one (open/close). Dreamcast's line positions put
+// braces where ours has them (lobby then/else 1029/1031/1033, LostGame
+// 1678/1680, the scored-campaign DoCampaignWindow 1743/1745) and on one
+// body ours leaves bare (the player Init loop: 1021..1022 gap, `}` row
+// 1024); the unbraced ifs ours has are unbraced there too (1014/1015,
+// 1017/1018, 972/973, 1009/1010). Its Allman layout braces single
+// statements freely, so the evidence adds tuples rather than removing the
+// ~30 the inline placement wants; nothing applied.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
