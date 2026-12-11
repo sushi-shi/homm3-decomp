@@ -905,7 +905,7 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
         long other = 1 - current_group;
         const army* enemy = gpCombatManager->Armies[other];
         for (long j = 0; j < gpCombatManager->numArmies[other]; j++, enemy++) {
-            if (!enemy->Is(creatureImmobilized)
+            if (!enemy->Is(creatureDead)
                     && enemy->armyType != eCreatureArrowTower) {
                 gpCombatManager->cell[enemy->gridIndex].bValidMove = true;
                 if (enemy->Is(creatureDoubleWide))
@@ -951,7 +951,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
                 i < gpCombatManager->numArmies[otherGroup];
                 ++i, ++enemy) {
             if (enemy == current_army
-                    || enemy->Is(creatureImmobilized)
+                    || enemy->Is(creatureDead)
                     || enemy->armyType == eCreatureArrowTower)
                 continue;
 

@@ -674,7 +674,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
     }
 
     if (gpCombatManager->ComputeExtentOnly != 0
-        || (!Is(creatureImmobilized) && !Is(creatureSiegeWeapon) && !IsMoving
+        || (!Is(creatureDead) && !Is(creatureSiegeWeapon) && !IsMoving
             && (currFrameType == cs_wait
                 || currFrameType == cs_fidget))) {
         int step = 1;
@@ -822,7 +822,7 @@ void erase_item(army_array& array, const army* arg)
 // Wire this stack into the unicorn aura in both directions: every
 // adjacent unicorn on its own side gains it as a client, and if this
 // stack IS a unicorn every adjacent ally of its own becomes one.
-// creatureImmobilized (0x200000) is the bit ProcessDeath raises; a corpse
+// creatureDead (0x200000) is the bit ProcessDeath raises; a corpse
 // neither gives nor takes an aura.
 VA(0x0043ea70, 0x1DD)
 DC_ADDRESS(0x044f0c, 0xf2)
@@ -846,14 +846,14 @@ void army::add_aura()
         if ((other->armyType == eCreatureUnicorn
              || other->armyType == eCreatureWarUnicorn)
             && other->get_controlling_side() == get_owning_side()
-            && !other->Is(creatureImmobilized)) {
+            && !other->Is(creatureDead)) {
             add_item(other->aura_clients, this);
             add_item(aura_sources, other);
         }
         if ((armyType == eCreatureUnicorn
              || armyType == eCreatureWarUnicorn)
             && other->get_owning_side() == get_controlling_side()
-            && !other->Is(creatureImmobilized)) {
+            && !other->Is(creatureDead)) {
             add_item(other->aura_sources, this);
             add_item(aura_clients, other);
         }
@@ -1933,7 +1933,7 @@ void army::do_attack(int direction)
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
         do_attack(armyToAttack, direction);
     }
-    if (!armyToAttack->Is(creatureImmobilized)) {
+    if (!armyToAttack->Is(creatureDead)) {
         if (savedArmyToAttackFacing != armyToAttack->facing) {
             int savedSide = gpCombatManager->currArmyGroup;
             int savedSlot = gpCombatManager->currArmyIndex;
@@ -2319,7 +2319,7 @@ bool army::enemy_is_adjacent(const army* excluded) const
 // Dreamcast recovers the source boundaries: attack/defense modifiers,
 // defense-damage adjustment, can_shoot(0), three independent controller
 // reads, get_average_damage, and two get_total_hit_points(0) calls.
-// The side-mass exclusion mask is 0x600040: siege, immobilized and summoned
+// The side-mass exclusion mask is 0x600040: siege, dead and summoned
 // armies.
 VA(0x00442a50, 0x410)
 DC_ADDRESS(0x047cf4, 0x472)
@@ -2368,7 +2368,7 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
         army* stack = gpCombatManager->Armies[group];
         for (long i = 0; i < gpCombatManager->numArmies[group];
              i++, stack++) {
-            if (!stack->Is(creatureSiegeWeapon | creatureImmobilized | creatureSummoned)) {
+            if (!stack->Is(creatureSiegeWeapon | creatureDead | creatureSummoned)) {
                 sum += stack->get_total_hit_points(false);
             }
         }
@@ -2869,7 +2869,7 @@ MAC_ADDRESS(0x0500f8, 0x338)
 DC_LOC(3492, 130)
 void army::ProcessDeath(int bFadeElementals)
 {
-    if (Is(creatureImmobilized))
+    if (Is(creatureDead))
         return;
 
     remove_aura();
@@ -2885,7 +2885,7 @@ void army::ProcessDeath(int bFadeElementals)
     // DC 0x49420 calls the canonical member (army.cpp:3512).
     CancelAllSpells();
 
-    sMonInfo.attributes |= creatureImmobilized;
+    sMonInfo.attributes |= creatureDead;
     bAllUnitsKilled = false;
 
     if (gpCombatManager->ValidHex(gridIndex)) {
@@ -3327,7 +3327,7 @@ void army::get_berserk_targets(army_array& armies) const
         target = gpCombatManager->Armies[side];
         long count = gpCombatManager->numArmies[side];
         for (; count-- > 0; target++) {
-            if (target->Is(creatureImmobilized))
+            if (target->Is(creatureDead))
                 continue;
             if (target == this)
                 continue;
@@ -3504,7 +3504,7 @@ bool army::attack_hex(int hex, bool restore_facing)
                 turned = false;
             }
             do_attack(direction);
-            if (!Is(creatureImmobilized) && turned) {
+            if (!Is(creatureDead) && turned) {
                 SetupAnimation();
                 Turn(true);
             }
@@ -4646,7 +4646,7 @@ bool army::castEnchanterSpell()
         for (long i = 0; i < gpCombatManager->numArmies[side]; i++, stack++) {
             if (stack->armyType == eCreatureEnchanter
                 && !stack->IsIncapacitated()
-                && !stack->Is(creatureImmobilized)) {
+                && !stack->Is(creatureDead)) {
                 stack->bShowAttackFrames = true;
                 stack->iShowAttackFrameType = cs_range_r;
             }

@@ -180,7 +180,7 @@ static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
         army* thisArmy = gpCombatManager->Armies[side];
         for (int i = 0; i < gpCombatManager->numArmies[side];
              i++, thisArmy++) {
-            if (thisArmy->Is(creatureImmobilized))
+            if (thisArmy->Is(creatureDead))
                 continue;
             if (!gpCombatManager->ValidSpellTargetArmy(
                     spell, gpCombatManager->currControl, thisArmy, true, 0))
@@ -360,7 +360,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
                                              giNextActionGridIndex, true, 0);
             if (target && spellToCast != eSpellDispel
                     && target->get_owning_side() != currControl
-                    && !target->Is(creatureImmobilized)) {
+                    && !target->Is(creatureDead)) {
                 int mirrorChance = target->getMagicMirrorChance();
                 if (mirrorChance >= Random(1, 100)) {
                     TPickANumber picker(0, numArmies[currControl] - 1);
@@ -369,7 +369,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
                     do {
                         picked = picker.Pick();
                     } while (picked >= 0
-                             && (Armies[currControl][picked].Is(creatureImmobilized)
+                             && (Armies[currControl][picked].Is(creatureDead)
                                  || Armies[currControl][picked].armyType
                                         == eCreatureArrowTower));
                     giNextActionGridIndex2 = Armies[currControl][picked].gridIndex;
@@ -1972,7 +1972,7 @@ static void clear_area_highlights()
         army* thisArmy = gpCombatManager->Armies[side];
         for (int i = 0; i < gpCombatManager->numArmies[side];
              i++, thisArmy++) {
-            if (!thisArmy->Is(creatureImmobilized))
+            if (!thisArmy->Is(creatureDead))
                 thisArmy->set_inside_area_effect(false);
         }
     }
@@ -2686,7 +2686,7 @@ void combatManager::mark_area_effect(long target_hex, long radius,
         army* target = cell[hexes[i]].get_army();
         if (target == NULL)
             continue;
-        if (target->Is(creatureImmobilized))
+        if (target->Is(creatureDead))
             continue;
         if (ArmyEffected[target->group][target->index])
             continue;
@@ -2712,7 +2712,7 @@ void combatManager::mark_berserk_area_effect(long hex, TSkillMastery mastery,
         army* target = cell[hexes[i]].get_army();
         if (target == NULL)
             continue;
-        if (target->Is(creatureImmobilized))
+        if (target->Is(creatureDead))
             continue;
         if (ArmyEffected[target->group][target->index])
             continue;
@@ -4279,7 +4279,7 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
         }
     }
 
-    target_army->sMonInfo.attributes &= ~creatureImmobilized;
+    target_army->sMonInfo.attributes &= ~creatureDead;
     target_army->bShowPowEffect = false;
     DrawFrame(true, false, false, 0, true, false);
 }
@@ -4632,7 +4632,7 @@ float combatManager::SpellCastWorkChance(int spell, int side,
         && traits->m_level < target->antiMagicSpellLevel
         && !(traits->m_flags & SPELL_FLAG_CREATURE_EFFECT))
         return 0.0f;
-    if (target->Is(creatureImmobilized) && spell != eSpellResurrection
+    if (target->Is(creatureDead) && spell != eSpellResurrection
         && spell != eSpellAnimateDead && spell != eSpellSacrifice)
         return 0.0f;
     if (target->bAllUnitsKilled)

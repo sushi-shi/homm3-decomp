@@ -48,7 +48,7 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
     long i;
     for (i = 0; i < numArmies[target_group]; i++) {
         army* currentArmy = &Armies[target_group][i];
-        if (currentArmy->Is(creatureImmobilized))
+        if (currentArmy->Is(creatureDead))
             continue;
 #ifdef HOMM3_TARGET_MAC
         value = static_cast<long>(
@@ -77,7 +77,7 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
 
     for (i = 0; i < numArmies[target_group]; i++) {
         army* currentArmy = &Armies[target_group][i];
-        if (currentArmy->Is(creatureImmobilized))
+        if (currentArmy->Is(creatureDead))
             continue;
 #ifdef HOMM3_TARGET_MAC
         value = static_cast<long>(
@@ -122,7 +122,7 @@ bool combatManager::failed_siege()
 
     long i;
     for (i = 0; i < numArmies[currControl]; i++, currentArmy++) {
-        if (currentArmy->Is(creatureImmobilized))
+        if (currentArmy->Is(creatureDead))
             continue;
         if (currentArmy->Is(creatureFlyingArmy | creatureCatapult))
             return false;
@@ -137,7 +137,7 @@ bool combatManager::failed_siege()
 
     army* enemyArmy = Armies[1 - currControl];
     for (i = 0; i < numArmies[1 - currControl]; i++, enemyArmy++) {
-        if (enemyArmy->Is(creatureImmobilized))
+        if (enemyArmy->Is(creatureDead))
             continue;
         if (enemyArmy->armyType == eCreatureArrowTower)
             continue;
@@ -313,7 +313,7 @@ bool combatManager::AICheckRetreat()
     army* currentArmy;
     for (currentArmy = Armies[currControl], i = numArmies[currControl];
          i-- > 0; currentArmy++) {
-        if (!currentArmy->Is(creatureImmobilized)
+        if (!currentArmy->Is(creatureDead)
             && !currentArmy->Is(creatureSiegeWeapon)
             && currentArmy->get_total_hit_points(true) > 0)
             break;
@@ -383,7 +383,7 @@ long combatManager::get_total_combat_value(long side, long lowest_attack, long l
     long total = 0;
     const army* currentArmy = Armies[side];
     for (long i = 0; i < numArmies[side]; i++, currentArmy++) {
-        if (currentArmy->Is(creatureImmobilized) || currentArmy->armyType == eCreatureArrowTower)
+        if (currentArmy->Is(creatureDead) || currentArmy->armyType == eCreatureArrowTower)
             continue;
         if (!include_cripples && currentArmy->cannot_attack())
             continue;
@@ -445,7 +445,7 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
 
     for (long i = 0; i < numArmies[enemy_group]; i++) {
         const army* target = &Armies[enemy_group][i];
-        if (target->Is(creatureImmobilized) || target->armyType == eCreatureArrowTower)
+        if (target->Is(creatureDead) || target->armyType == eCreatureArrowTower)
             continue;
         if (data.simulated && target->get_total_hit_points(true) == 0)
             continue;
@@ -631,7 +631,7 @@ void combatManager::find_move_order(army_array* result)
             army* current_army = &Armies[side][i];
             if (current_army->armyType == eCreatureArrowTower)
                 continue;
-            if (current_army->Is(creatureImmobilized))
+            if (current_army->Is(creatureDead))
                 continue;
             current_army->expected_move_order = get_move_order(current_army);
             order.push_back(current_army);
@@ -920,7 +920,7 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
     long limit_value = get_enemy_attack_limit(our_army, estimate);
     const army* friendly = Armies[estimate.get_group()];
     for (long i = 0; i < numArmies[estimate.get_group()]; i++, friendly++) {
-        if (friendly->Is(creatureImmobilized))
+        if (friendly->Is(creatureDead))
             continue;
         if (friendly->armyType == eCreatureArrowTower)
             continue;
@@ -1025,7 +1025,7 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
     std::vector<long> hexes;
     memset(priced, 0, COMBAT_GRID_CELLS);
     for (long i = numArmies[estimate.get_group()]; i-- > 0; allied_army++) {
-        if (allied_army->Is(creatureImmobilized))
+        if (allied_army->Is(creatureDead))
             continue;
         if (allied_army == our_army)
             continue;
@@ -1110,7 +1110,7 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
         long j;
         const army* friendly = Armies[our_group];
         for (j = 0; j < numArmies[our_group]; j++, friendly++) {
-            if (friendly->Is(creatureImmobilized))
+            if (friendly->Is(creatureDead))
                 continue;
             if (friendly->armyType == eCreatureArrowTower)
                 continue;
@@ -1246,7 +1246,7 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
     long bestTime = 0;
     long best_value = 0;
     for (long i = 0; i < numArmies[currControl]; i++, our_army++) {
-        if (our_army->Is(creatureImmobilized))
+        if (our_army->Is(creatureDead))
             continue;
         if (our_army->armyType == eCreatureArrowTower
                 || our_army->armyType == eCreatureCatapult)
@@ -1337,7 +1337,7 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
 }
 
 // Per side it sums get_total_combat_value over every stack that can
-// still act - not immobilized (creatureImmobilized), none of the three
+// still act - not dead (creatureDead), none of the three
 // disable counters set, and not the immovable Arrow Tower - and keeps a
 // second running total over just the shooters. A side whose hero can
 // still cast then adds the best spell that hero has, priced by
@@ -1358,7 +1358,7 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
         totalValue[side] = 0;
         const army* stack = Armies[side];
         for (long i = 0; i < numArmies[side]; i++, stack++) {
-            if (!stack->Is(creatureImmobilized)
+            if (!stack->Is(creatureDead)
                     && !stack->IsIncapacitated()
                     && stack->armyType != eCreatureArrowTower) {
                 long combat_value = stack->get_total_combat_value(
@@ -1547,7 +1547,7 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
                         estimate.get_group(), hex) != target)
                     continue;
             }
-            if (!target->Is(creatureImmobilized))
+            if (!target->Is(creatureDead))
                 continue;
         } else {
             if (find_resurrection_target(
@@ -1653,7 +1653,7 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
         return false;
     const army* ourArmy = &Armies[estimate->get_group()][0];
     for (long i = 0; i < numArmies[estimate->get_group()]; i++, ourArmy++) {
-        if (!ourArmy->Is(creatureImmobilized)
+        if (!ourArmy->Is(creatureDead)
                 && ourArmy->armyType != eCreatureArrowTower
                 && !combatManager::InCastle(ourArmy->gridIndex))
             return false;
@@ -1782,7 +1782,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
 
     for (long i = 0; i < numArmies[enemy_group]; i++) {
         army* enemy = &Armies[enemy_group][i];
-        if (enemy->Is(creatureImmobilized))
+        if (enemy->Is(creatureDead))
             continue;
         if (enemy->armyType == eCreatureArrowTower)
             continue;
@@ -2350,7 +2350,7 @@ void combatManager::find_AI_targets(long our_group, const army* current_army,
     bool shooter;
     for (i = 0; i < numArmies[our_group]; i++, ours++) {
         ours->clear_AI_values();
-        if (ours->Is(creatureImmobilized))
+        if (ours->Is(creatureDead))
             continue;
         if (ours->Is(creatureSiegeWeapon)
             && ours->armyType != eCreatureBallista)

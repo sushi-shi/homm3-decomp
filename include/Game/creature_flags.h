@@ -23,7 +23,7 @@ enum creatureFlags {
     creatureUndead                = 0x00040000U,  // CF_UNDEAD
     creatureMultiHeaded           = 0x00080000U,  // CF_MULTI_HEADED
     creatureFireballAttack        = 0x00100000U,  // CF_FIREBALL_ATTACK
-    creatureImmobilized           = 0x00200000U,  // CF_IMMOBILIZED
+    creatureDead                  = 0x00200000U,  // CF_IMMOBILIZED (a misreading: set at death, cleared by resurrection)
     creatureSummoned              = 0x00400000U,  // CF_SUMMONED
     creatureClone                 = 0x00800000U,  // CF_CLONE
     creatureMorale                = 0x01000000U,  // CF_MORALE

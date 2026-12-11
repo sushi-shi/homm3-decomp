@@ -1220,7 +1220,7 @@ DC_ADDRESS(0x027e1c, 0x54)
 DC_LOC(855, 6)
 inline bool army::cannot_attack() const
     {
-        return IsIncapacitated() || Is(creatureImmobilized)
+        return IsIncapacitated() || Is(creatureDead)
                || armyType == eCreatureFirstAidTent
                || armyType == eCreatureAmmoCart;
     }

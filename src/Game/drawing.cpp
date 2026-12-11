@@ -220,11 +220,11 @@ bool combatManager::show_creature_spell_error(
         if (targetArmy->get_owning_side() != currControl) {
             return false;
         }
-        if ((targetArmy->Is(creatureImmobilized))
+        if ((targetArmy->Is(creatureDead))
                 && current_army->armyType == eCreatureOgreMage) {
             return false;
         }
-        if (!(targetArmy->Is(creatureImmobilized))
+        if (!(targetArmy->Is(creatureDead))
                 && current_army->armyType == eCreaturePitLord) {
             return false;
         }
@@ -1744,7 +1744,7 @@ void combatManager::CycleCombatScreen()
     for (side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
-            if (!(stack->Is(creatureImmobilized))
+            if (!(stack->Is(creatureDead))
                     && !stack->IsIncapacitated()
                     && stack->armyType != eCreatureArrowTower
                     && (stack->currFrameType == cs_fidget

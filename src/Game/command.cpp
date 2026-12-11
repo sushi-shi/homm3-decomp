@@ -191,7 +191,7 @@ bool combatManager::automate_first_aid_tent()
     int bestDamage = 0;
     for (int i = 0; i < numArmies[side]; ++i) {
         army* target = &Armies[side][i];
-        if (target->Is(creatureSiegeWeapon | creatureImmobilized))
+        if (target->Is(creatureSiegeWeapon | creatureDead))
             continue;
         if (target->residualDamage == 0)
             continue;
@@ -1234,7 +1234,7 @@ void combatManager::auto_resolve_combat()
                 stack->numTroops =
                     local_armies[side].numTroops[stack->origPos];
                 if (stack->numTroops == 0)
-                    stack->sMonInfo.attributes |= creatureImmobilized;
+                    stack->sMonInfo.attributes |= creatureDead;
             }
         }
     }
@@ -1938,7 +1938,7 @@ void combatManager::CheckChangeSelector()
     if (m_selectorArmy != currentArmy) {
         UpdateGrid(0, 1);
         m_selectorArmy = currentArmy;
-        if (!currentArmy->Is(creatureImmobilized)
+        if (!currentArmy->Is(creatureDead)
                 && currentArmy->currFrameType != cs_wait) {
             currentArmy->currFrameType = cs_wait;
             currentArmy->currFrameIndex = 0;
@@ -1958,7 +1958,7 @@ void combatManager::TurnOffSelector(bool draw_it)
 
     if (draw_it) {
         ResetLimitCreature();
-        if (!m_selectorArmy->Is(creatureImmobilized))
+        if (!m_selectorArmy->Is(creatureDead))
             MarkCreatureEffect(m_selectorArmy->get_owning_side(),
                                m_selectorArmy->index);
     }
@@ -2063,7 +2063,7 @@ inline bool combatManager::automateTower()
     }
 
     if (wallLevel[wall] == 0) {
-        currentArmy->sMonInfo.attributes |= creatureImmobilized;
+        currentArmy->sMonInfo.attributes |= creatureDead;
         giNextAction = COMBAT_ACTION_SKIP_TURN;
         return true;
     }
@@ -2318,11 +2318,11 @@ bool combatManager::process_move_then_attack(message& msg)
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra) {
         if (current_army->move_to(giNextActionExtra, false)) {
-            if (!current_army->Is(creatureImmobilized))
+            if (!current_army->Is(creatureDead))
                 current_army->attack_hex(giNextActionGridIndex, false);
         }
     } else {
-        if (!current_army->Is(creatureImmobilized))
+        if (!current_army->Is(creatureDead))
             current_army->attack_hex(giNextActionGridIndex, false);
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
         current_army->check_obstacle_attacks(false);
@@ -2334,13 +2334,13 @@ bool combatManager::process_move_then_attack(message& msg)
             && (current_army->armyType == eCreatureHarpy
                 || current_army->armyType
                        == eCreatureHarpyHag)
-            && !current_army->Is(creatureImmobilized)
+            && !current_army->Is(creatureDead)
             && !current_army->IsIncapacitated()) {
         current_army->move_to(oldGridIndex, false);
     }
 
     if (oldFacing != current_army->facing
-            && !current_army->Is(creatureImmobilized)) {
+            && !current_army->Is(creatureDead)) {
         current_army->SetupAnimation();
         current_army->Turn(true);
     }
@@ -2641,7 +2641,7 @@ void combatManager::ResetCyclingCreatures()
     for (int side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
-            if (!stack->Is(creatureImmobilized)
+            if (!stack->Is(creatureDead)
                     && stack->currFrameType == cs_fidget) {
                 cyclingCreatures++;
                 MarkCreatureEffect(side, slot);
@@ -2654,7 +2654,7 @@ void combatManager::ResetCyclingCreatures()
         for (int side = 0; side < NUM_SIDES; side++) {
             for (int slot = 0; slot < numArmies[side]; slot++) {
                 army* stack = &Armies[side][slot];
-                if (!stack->Is(creatureImmobilized)) {
+                if (!stack->Is(creatureDead)) {
                     stack->currFrameType = cs_wait;
                     stack->currFrameIndex = 0;
                     stack->iLastFidgetTime = GameTime::Get();
@@ -2757,7 +2757,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
             break;
         }
         if (stack->numTroops == 0
-                && stack->Is(creatureImmobilized) && stack->Is(creatureSummoned)) {
+                && stack->Is(creatureDead) && stack->Is(creatureSummoned)) {
             iSlot = candidate;
             replaced = 1;
             break;

@@ -1232,7 +1232,7 @@ void combatManager::UpdateArmyGroup(int whichSide)
         if (current.numTroops <= 0)
             continue;
 
-        if (current.Is(creatureImmobilized))
+        if (current.Is(creatureDead))
             continue;
         if (iPlayer[whichSide] != -1) {
             if (current.Is(creatureSummoned))
@@ -1642,7 +1642,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
                     army* stack = &Armies[group][i];
                     if (stack->Is(creatureDone))
                         continue;
-                    if (stack->Is(creatureImmobilized))
+                    if (stack->Is(creatureDead))
                         continue;
                     if (stack->Is(creatureWaiting))
                         continue;
@@ -1825,7 +1825,7 @@ bool combatManager::CombatIsOver() const
             const army& currentArmy = Armies[side][slot];
             if (currentArmy.armyType == eCreatureNone)
                 continue;
-            if (currentArmy.Is(creatureImmobilized))
+            if (currentArmy.Is(creatureDead))
                 continue;
             if (currentArmy.Is(creatureSiegeWeapon))
                 continue;
@@ -1855,7 +1855,7 @@ bool combatManager::IsWinner(int this_side) const
             continue;
         if (a.Is(creatureSiegeWeapon))
             continue;
-        if (!a.Is(creatureImmobilized)) {
+        if (!a.Is(creatureDead)) {
             noStacks = false;
             break;
         }
@@ -1867,7 +1867,7 @@ bool combatManager::IsWinner(int this_side) const
             const army& a = Armies[other_side][other];
             if (a.armyType == eCreatureNone)
                 continue;
-            if (a.Is(creatureImmobilized))
+            if (a.Is(creatureDead))
                 continue;
             if (!a.Is(creatureSiegeWeapon))
                 return false;
@@ -1920,21 +1920,21 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
             int slot = Archers[eArcherUpperTower].m_armySlot;
             wallLevel[17] = 0;
             wall_frame[17] = 0;
-            Armies[1][slot].sMonInfo.attributes |= creatureImmobilized;
+            Armies[1][slot].sMonInfo.attributes |= creatureDead;
             break;
         }
         case eTargetLowerTower: {
             int slot = Archers[eArcherLowerTower].m_armySlot;
             wallLevel[16] = 0;
             wall_frame[16] = 0;
-            Armies[1][slot].sMonInfo.attributes |= creatureImmobilized;
+            Armies[1][slot].sMonInfo.attributes |= creatureDead;
             break;
         }
         case eTargetMainBuilding: {
             int slot = Archers[eArcherMainBuilding].m_armySlot;
             wallLevel[15] = 0;
             wall_frame[15] = 0;
-            Armies[1][slot].sMonInfo.attributes |= creatureImmobilized;
+            Armies[1][slot].sMonInfo.attributes |= creatureDead;
             break;
         }
         }
@@ -3304,7 +3304,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
                 army& stack = Armies[side][slot];
-                if (!stack.Is(creatureImmobilized)
+                if (!stack.Is(creatureDead)
                         && (stack.bSomeUnitsDamaged || stack.bShowAttackFrames
                             || stack.bShowRangeFrames))
                     MarkCreatureEffect(side, slot);
@@ -3476,7 +3476,7 @@ void combatManager::checkRebirth()
         army* stack = &Armies[side][0];
         for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
             if (stack->armyType != eCreaturePhoenix
-                    || !stack->Is(creatureImmobilized)
+                    || !stack->Is(creatureDead)
                     || stack->sMonInfo.m_numSpells <= 0
                     || stack->Is(creatureClone))
                 continue;

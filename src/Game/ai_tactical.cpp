@@ -760,7 +760,7 @@ bool type_AI_spellcaster::is_last_action() const
     const army* current = gpCombatManager->get_current_army();
     for (long j = 0; j < gpCombatManager->numArmies[our_group]; j++) {
         const army* other = &gpCombatManager->Armies[our_group][j];
-        if (other->Is(creatureSiegeWeapon | creatureImmobilized) || other->IsIncapacitated())
+        if (other->Is(creatureSiegeWeapon | creatureDead) || other->IsIncapacitated())
             continue;
         if (other->Is(creatureDone))
             continue;
@@ -791,7 +791,7 @@ bool type_AI_spellcaster::should_attack_now(const army& enemy) const
     long total = gpCombatManager->numArmies[our_group];
     for (long j = 0; j < total; j++) {
         const army* ourArmy = &gpCombatManager->Armies[our_group][j];
-        if (ourArmy->Is(creatureImmobilized) || ourArmy->IsIncapacitated())
+        if (ourArmy->Is(creatureDead) || ourArmy->IsIncapacitated())
             continue;
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
@@ -809,7 +809,7 @@ MAC_ADDRESS(0x03e7d4, 0x234) // MAC_ABSTRACTION_FROM(tokens1:8acf25749253,18.439
 DC_LOC(912, 34)
 long type_AI_spellcaster::get_damage_value(SpellID spell, long base_damage, const hero* target_hero, const army* target) const
 {
-    if (target->Is(creatureImmobilized) || target->armyType == eCreatureArrowTower)
+    if (target->Is(creatureDead) || target->armyType == eCreatureArrowTower)
         return 0;
     long damage = gpCombatManager->ModifySpellDamage(base_damage, spell, current_hero,
                                                      target_hero, target, false);
@@ -978,7 +978,7 @@ void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) co
     for (long i = 0; i < gpCombatManager->numArmies[targetSide]; ++i) {
         target = &gpCombatManager->Armies[targetSide][i];
         long creatureCast = is_creature_spell != 0;
-        if (target->Is(creatureImmobilized)
+        if (target->Is(creatureDead)
                 || !gpCombatManager->ValidSpellTargetArmy(eSpellChainLightning,
                                                     our_group, target, true,
                                                     creatureCast))
@@ -2081,7 +2081,7 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
     for (; count-- > 0; enemyRow++) {
         if (enemyRow == enemy)
             continue;
-        if (enemyRow->Is(creatureImmobilized))
+        if (enemyRow->Is(creatureDead))
             continue;
         if (!gpCombatManager->cell[enemyRow->gridIndex].bValidMove)
             continue;
@@ -2203,7 +2203,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
     const army* ourArmy = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++ourArmy) {
-        if (ourArmy->Is(creatureImmobilized))
+        if (ourArmy->Is(creatureDead))
             continue;
         if (ourArmy->Is(creatureDone))
             continue;
@@ -2339,7 +2339,7 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
     army* target = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++target) {
-        if (target->Is(creatureImmobilized))
+        if (target->Is(creatureDead))
             continue;
         if (target == healed_army)
             continue;
@@ -2626,7 +2626,7 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
     const army* enemy = gpCombatManager->Armies[enemy_group];
     long count = gpCombatManager->numArmies[enemy_group];
     for (; count-- > 0; ++enemy) {
-        if (enemy->Is(creatureImmobilized))
+        if (enemy->Is(creatureDead))
             continue;
         if (enemy->armyType == eCreatureArrowTower)
             continue;
@@ -2640,9 +2640,9 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
     long damage = min(choice.get_mastery_value(), total);
     long remaining = gpCombatManager->numArmies[our_group];
     for (; remaining-- > 0; ++ourArmy) {
-        // Immobilization is tested before the three spell influences; the
+        // Death is tested before the three spell influences; the
         // broader cannot_attack helper covers the remaining cases.
-        if (ourArmy->Is(creatureImmobilized) || ourArmy->cannot_attack())
+        if (ourArmy->Is(creatureDead) || ourArmy->cannot_attack())
             continue;
         const army* target = ourArmy->get_AI_target();
         if (target == NULL) {
@@ -2824,7 +2824,7 @@ void type_AI_spellcaster::find_enemy_attacks()
     set_melee_enemies();
     const army* ourArmy = &gpCombatManager->Armies[our_group][0];
     for (long i = 0; i < gpCombatManager->numArmies[our_group]; i++, ourArmy++) {
-        if (ourArmy->Is(creatureImmobilized))
+        if (ourArmy->Is(creatureDead))
             continue;
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
@@ -2933,7 +2933,7 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
     case eSpellChainLightning:
         if (target) {
             long creatureCast = is_creature_spell != 0;
-            if (!target->Is(creatureImmobilized)
+            if (!target->Is(creatureDead)
                     && gpCombatManager->ValidSpellTargetArmy(
                         eSpellChainLightning, our_group, target, true,
                         creatureCast)) {
@@ -2954,8 +2954,8 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
 }
 
 // The scan itself: walk the OTHER side's stacks and answer "the fight
-// is already decided" in win_likely unless some enemy is still mobile
-// (creatureImmobilized, bit 21, clear), still alive, and not a siege
+// is already decided" in win_likely unless some enemy is still standing
+// (creatureDead, bit 21, clear), with troops left, and not a siege
 // weapon (creatureSiegeWeapon, bit 6, clear). The walk is the TU's
 // `count-- > 0` pointer form, as in consider_teleport.
 DC_ADDRESS(0x0425a8, 0x68)
@@ -2966,7 +2966,7 @@ void type_AI_spellcaster::check_simulation()
     const army* enemy = gpCombatManager->Armies[enemy_group];
     long count = gpCombatManager->numArmies[enemy_group];
     for (; count-- > 0; ++enemy) {
-        if (enemy->Is(creatureImmobilized))
+        if (enemy->Is(creatureDead))
             continue;
         if (enemy->get_total_hit_points(true) <= 0)
             continue;
@@ -2990,7 +2990,7 @@ bool type_AI_spellcaster::spells_not_required() const
     const army* ourArmy = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++ourArmy) {
-        if (ourArmy->Is(creatureImmobilized))
+        if (ourArmy->Is(creatureDead))
             continue;
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
