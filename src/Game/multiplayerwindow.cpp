@@ -252,6 +252,10 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     : CHeroWindowEx(284, 194, 232, 212,
                     SAVEBACK | DROP_SHADOW)
 {
+    // The /Od SoD 3.1 body (0x5c1280) zeroes a first local here that
+    // nothing reads; its name is not recovered.
+    int unused = 0;
+
     Widgets.reserve(6);
     Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                        "MuDialog.pcx", 0x800));
@@ -1094,6 +1098,14 @@ DC_ADDRESS(0x100f94, 0xc4)
 DC_LOC(1495, 42)
 bool TMultiPlayerWindow::OnDirectHost()
 {
+    // The /Od SoD 3.1 body (0x5c0ee0) fills four of a DPCOMPORTADDRESS's five
+    // fields (never the parity) and passes InitRemote NULL all the same.
+    DPCOMPORTADDRESS comportInfo;
+    comportInfo.dwComPort = 1;
+    comportInfo.dwBaudRate = CBR_19200;
+    comportInfo.dwStopBits = 1;
+    comportInfo.dwFlowControl = DPCPA_DTRFLOW;
+
     if (!InitRemote(MP_SERIAL, NULL, NULL)) {
         NormalDialog(
             (*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR],
@@ -1345,6 +1357,14 @@ DC_ADDRESS(0x101374, 0x19c)
 DC_LOC(1665, 73)
 bool TMultiPlayerWindow::OnDirectJoin()
 {
+    // As OnDirectHost: the unused port settings of the /Od SoD 3.1 body
+    // (0x5c2180), here at 57600 baud.
+    DPCOMPORTADDRESS comportInfo;
+    comportInfo.dwComPort = 1;
+    comportInfo.dwBaudRate = CBR_57600;
+    comportInfo.dwStopBits = 1;
+    comportInfo.dwFlowControl = DPCPA_DTRFLOW;
+
     if (!InitRemote(MP_SERIAL, NULL, NULL)) {
         NormalDialog(
             (*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR],
@@ -1354,8 +1374,9 @@ bool TMultiPlayerWindow::OnDirectJoin()
 
     pSessions->Destroy();
     ShowCursor(1);
+    bool enumFailed = false;
     for (int retry = 0; retry < 2; ++retry) {
-        bool enumFailed = !pDPlay->EnumSessions(
+        enumFailed = !pDPlay->EnumSessions(
             pSessions, sessionRefreshTimeout,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
         if (pDPlay->GetLastError() == DPERR_USERCANCEL)
