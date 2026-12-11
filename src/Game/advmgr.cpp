@@ -3480,9 +3480,9 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
     if (!cell->is_trigger)
         return;
 
-    unsigned char visited =
+    unsigned char knowsTreeType =
         gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
-    int infolevel = visited;
+    int infolevel = knowsTreeType;
     if (cell->PlayerKnowsCell(giCurPlayer)) {
         strcat(buffer, separator_1);
         int price = cell->GetTreePrice();
@@ -3493,12 +3493,12 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
     }
 
     if (current_hero) {
-        bool heroVisited =
+        bool visited =
             (current_hero->TreeOfKnowledgeFlags
              & (1UL << (static_cast<unsigned char>(cell->extraInfo)
                         & 0x1f))) != 0;
         strcat(buffer, separator_2);
-        if (heroVisited)
+        if (visited)
             strcat(buffer,
                    (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
