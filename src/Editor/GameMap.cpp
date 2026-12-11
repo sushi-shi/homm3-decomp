@@ -3217,59 +3217,34 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 }
 
 // A defeat quest keeps its target only if the map still has it, as a hero
-// or a monster. The typed target, null unless the link resolves, gives
-// retail's quest-location EBX and zero EDI (99.17%). The remaining residual
-// is the merged final test: retail `test eax, eax`, ours `cmp eax, edi`.
-// Tested: `pTarget == NULL || dynamic_cast(..) == NULL`, split ifs, a bool
-// of that test, a hoisted target or quest local, an early return (92.85% or
-// lower); a ternary typed target (96.25%); one arm alone (90.76%).
-// The `pTarget == NULL || dynamic_cast(..) == NULL` form (92.85%) emits
-// retail's instructions exactly, with the quest location and zero in EDI/EBX
-// swapped; dynamic_cast of the lookup result alone has no null test (84.10%).
-// The nested `if (pTarget != NULL) { if (cast == NULL) clear; } else clear;`
-// form also gives 92.85% (same swap); forms differing between the arms lose
-// the shared tail (82-84%). compile-m over 64 declaration offsets
-// (2026-12-06): the `||` form is one assembly (M=1, 92.85), so the EDI/EBX
-// swap is source, not handle state. An inline template helper for the
-// typed lookup (pointer ternary, early return, typed local, or a bool &&)
-// stays out of line under /O1, 0% (2026-12-06); so do plain inline bool
-// predicates `p != NULL && dynamic_cast(p) != NULL` (2026-12-11). One shared pTarget for both
-// arms is flat in this form and in the `||` form (92.85).
-// The state oracle on the `||` form (2026-12-11, `--knob color`): coloring
-// group k=3 (h6, priority 25, cost tie edi=0 ebx=0) into EBX instead of EDI
-// gives 100; no priority or rotation state does. The zero register's group
-// (h1, priority 24: b1 +4x2, b3 +2x2, b5 +5x2, b7 +2x2, two -1 terms) at
-// 26 or more is colored first and takes EDI: `--with prio=1:2` gives 100,
-// +1 (a tie at 25) does not (2026-12-11). So the `||` form wants one more
-// zero use in a block of weight 2 or more, or the quest location's group
-// two units lighter. An else-if chain with the casts declared in its
-// conditions is flat in both forms (92.85 with `||`, 99.17 with the typed
-// targets; 2026-12-12).
+// or a monster. One flag for both kinds and one clearQuest behind it: VC6
+// threads the flag away and merges the two casts' tails (retail's shared
+// `test eax, eax`), and the quest location, used once less than with a
+// clearQuest per arm, is colored after the zero (zero EDI, location EBX).
+// A clearQuest in each arm behind `pTarget == NULL || dynamic_cast(..) ==
+// NULL` gives the same instructions with the two registers exchanged
+// (92.85; the state oracle wanted the location's group two units lighter),
+// typed targets cleared on a null lookup 99.17.
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)
 {
     if (pQuestLocation->getPQuest() != NULL) {
+        bool bTargetOnMap = true;
         const TQuestDefeatHero* pDefeatHero = dynamic_cast<const TQuestDefeatHero*>(pQuestLocation->getPQuest());
         if (pDefeatHero != NULL) {
             const TLinkableObject* pTarget = _findLinkableObject(pDefeatHero->getHeroLinkID());
-            const THero* pHero = NULL;
-            if (pTarget != NULL)
-                pHero = dynamic_cast<const THero*>(pTarget);
-            if (pHero == NULL)
-                pQuestLocation->clearQuest();
+            bTargetOnMap = pTarget != NULL && dynamic_cast<const THero*>(pTarget) != NULL;
         } else {
             const TQuestDefeatMonster* pDefeatMonster =
                 dynamic_cast<const TQuestDefeatMonster*>(pQuestLocation->getPQuest());
             if (pDefeatMonster != NULL) {
                 const TLinkableObject* pTarget = _findLinkableObject(pDefeatMonster->getMonsterLinkID());
-                const TMonster* pMonster = NULL;
-                if (pTarget != NULL)
-                    pMonster = dynamic_cast<const TMonster*>(pTarget);
-                if (pMonster == NULL)
-                    pQuestLocation->clearQuest();
+                bTargetOnMap = pTarget != NULL && dynamic_cast<const TMonster*>(pTarget) != NULL;
             }
         }
+        if (!bTargetOnMap)
+            pQuestLocation->clearQuest();
     }
     return _placeNewObject(bSecondLayer, static_cast<TGameObject*>(pQuestLocation), loc, pUpdatedExtent);
 }
