@@ -925,8 +925,8 @@ module = "rmg"
 source = "src/Editor/rmg_terrain.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
-# objnames read a precompiled header (docs/reference/link-layout.md,
-# "objnames"): retail emits the loader's own generated functions (the
+# objnames read a precompiled header (docs/reference/link-layout.md, round 3
+# of "Data order recovered from the linked image"): retail emits the loader's own generated functions (the
 # nameBuffer atexit thunk, the two throw copy constructors) ahead of the
 # header inlines (runtime_error's constructors, what, _Doraise), as /YX
 # does and no non-precompiled compile does, and its .bss is in reverse
