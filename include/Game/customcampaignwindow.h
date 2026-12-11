@@ -17,7 +17,7 @@ class type_text_scroller;
 // +0x50 / +0x98 (ids 100..117 name, 118..135 count - the deselect
 // override maps that range back to a row), the selected-name text at
 // +0xe0, the description scroller at +0xe4, the slider at +0xe8, the
-// scroll origin at +0xec, the selection at +0xf0, the double-click
+// scroll origin at +0xec, the selected visible row at +0xf0, the double-click
 // timestamp at +0xf4 (GameTime::Get) and the header vector at +0xf8.
 // Names INVENTED (no Dreamcast twin).
 // Mac RTTI names this class t_custom_campaign_window (type_info of vtable data+0x5bd84); formerly TCustomCampaignWindow.
@@ -32,7 +32,7 @@ public:
     type_text_scroller* m_description;  // +0xe4
     slider* m_campaignSlider;  // +0xe8
     int m_firstVisible;  // +0xec
-    int m_selected;  // +0xf0
+    int m_selectedRow;  // +0xf0
     unsigned long m_lastClickTime;  // +0xf4
     // LoadCampaignList binds insert's const T& straight to its
     // CampaignHeaderStruct* local (address-taken, memory-homed), which a

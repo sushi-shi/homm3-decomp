@@ -114,7 +114,7 @@ t_custom_campaign_window::t_custom_campaign_window()
     Widgets.push_back(m_campaignSlider);
 
     m_firstVisible = 0;
-    m_selected = 0;
+    m_selectedRow = 0;
     AddWidgetsToMessageStream();
     loadCampaignList();
     m_lastClickTime = GameTime::Get();
@@ -209,7 +209,7 @@ void t_custom_campaign_window::updateList()
             format_string(DATA_COMPGEN(0x006755b4, campaignMapCountFormat,
                                        "%i"),
                           header->getNumMaps()).c_str());
-        if (i == m_selected) {
+        if (i == m_selectedRow) {
             m_nameWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
             m_countWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
         } else {
@@ -225,7 +225,7 @@ void t_custom_campaign_window::updateList()
         m_countWidgets[i]->hide();
     }
 
-    int index = m_selected + m_firstVisible;
+    int index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size()) {
         m_description->setText("");
     } else {
@@ -247,7 +247,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
         row = id - 118;
     else
         row = id - 100;
-    m_selected = row;
+    m_selectedRow = row;
 
     if (GameTime::ElapsedSince(m_lastClickTime) < 400) {
         if (acceptSelection()) {
@@ -268,7 +268,7 @@ VA(0x00483670, 0xCE)
 MAC_ADDRESS(0x21fb88, 0x80)
 bool t_custom_campaign_window::acceptSelection()
 {
-    int index = m_selected + m_firstVisible;
+    int index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size())
         return false;
     gpGame->sCampaign.selectCampaign(
