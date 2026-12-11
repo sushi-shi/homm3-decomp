@@ -1728,6 +1728,20 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 // 3a-1); with the getter at all three sites the old 99.96 returns. Mac
 // 0x4d3e8 expands the owning-side accessor at each site; the retained
 // pre-/Od helper markForEffect had no native counterpart and is gone.
+// Handover (lane OH, 2026-12-11): the 99.96 residue is handle state. `vc6
+// states --knob handles` finds it exact when the goodluck.82m literal
+// (first used in CheckLuck, army.cpp's inline body after this one, which
+// retail expands here) sits 8..40 or 42..53 handles lower than at 40e2cfe2c's
+// parent; 40e2cfe2c's /Od forms moved it 6 lower (0x17635 -> 0x1762f), so
+// two more named symbols must go before CheckLuck. Read the handle with
+// `vc6 states 0x00441610 --knob handles --offsets 1 --positions 0`.
+// Measured: braces alone move nothing (DC's unbraced sample-clearing loops
+// in army() and InitClean are handle-neutral); TResourceHandle is already
+// the members' type (SoD's /Od 0x487780/0x487840/0x487860 are its
+// instances); WalkTo's two /Od frame slots (0x47f1c0) are cell-field
+// temporaries, which would add handles, not remove them; DrawToBuffer and
+// do_post_attack differ only in declaration order. Untried: comparing
+// Dreamcast locals with ours for every body before CheckLuck.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates
