@@ -37,9 +37,9 @@ enum type_speed_catagory {
 //                       it for slot adjacency.
 //   +0x04 creature    - get_spell_work_chance's TCreatureType argument
 //                       (0x423e06) and modify_spell_damage's third.
-//   +0x08 count       - take_damage zeroes it with total_hit_points
+//   +0x08 number      - take_damage zeroes it with total_value
 //                       (0x423eb4) and recomputes it as
-//                       ceil(total/hit_points) (0x423ecc).
+//                       ceil(total_value/value) (0x423ecc).
 //   +0x0c original    - get_resurrection_value returns 0 unless it
 //                       exceeds count (0x423d10).
 //   +0x10 speed       - get_fastest_speed's max operand (0x4249a1).
@@ -112,14 +112,16 @@ SIZE(type_monster_data, 0x48);
 //                     dismisses the whole group when it is 0
 //                     (0x42488b), inflict_damage subtracts into it
 //                     (0x42630a).
-//   +0x24 my_hero   - get_spell_work_chance's hero arguments
+//   +0x24 current_hero - get_spell_work_chance's hero arguments
 //                     (0x424a19/0x424c66), check_wall_archery_penalty's
 //                     skill source (0x424824).
-//   +0x28 my_army   - armyGroup::Dismiss's this (0x424899) and the
+//   +0x28 current_army - armyGroup::Dismiss's this (0x424899) and the
 //                     numTroops write target (0x42493d).
 //   +0x2c enemy_hero - the ctor's fourth parameter (0x423f30).
-//   +0x30 wall_penalty / +0x32 penalty_distance -
-//                     check_wall_archery_penalty's only outputs.
+//   +0x30 wall_archery_penalty / +0x32 wall_speed_limit -
+//                     check_wall_archery_penalty's only outputs; the
+//                     second is a speed-category floor (4, 5 or 6 by
+//                     the walls' level), not a distance.
 class type_AI_combat_data {
 public:
     // DC ai_combat.h:245-246, dc 0x2c6a4; retained const mana getter.
