@@ -465,8 +465,8 @@ std::string TCampaignBrief::ScenarioStruct::getBonusText(
 }
 
 // Complete-only; see campaignbrief.h.
-// Dead in retail (SoD 3.1 /Od 0x4a3e30, unconfirmed in Complete): the
-// selected scenario's index and getScenario result, both unread. The early
+// Dead in retail (never read; SoD 3.1 /Od 0x4a3e30, unconfirmed in Complete):
+// the selected scenario's index and getScenario result, both unread. The early
 // returns and the hasVariableDifficulty getter are /Od's form.
 VA(0x00459010, 0xB0)
 MAC_ADDRESS(0x0653d0, 0x148)
