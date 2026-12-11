@@ -1891,10 +1891,25 @@ MAC_ADDRESS(0x111808, 0x58)
 DC_LOC(2036, 20)
 static int DoMultiPlayerWindow()
 {
+    // Dead in retail (SoD 3.1 /Od 0x58ee40): DoSinglePlayerWindow's unread
+    // flag, set in both arms of a switch (DC's 2037..2039 and 2043..2054
+    // gaps; name ours).
+    bool done = false;
     {
         TMultiPlayerWindow multi_player_window;
         multi_player_window.DoModal(false);
     }
+
+    switch (gpWindowManager->dialogReturn) {
+    case DIALOG_RETURN_OK:
+        done = true;
+        break;
+
+    case DIALOG_RETURN_CANCEL:
+        done = true;
+        break;
+    }
+
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
 
@@ -1993,8 +2008,14 @@ static int PickLoadGame()
         TSingleSelectionWindow single_selection_window(1);
         single_selection_window.DoModal(false);
     }
-    if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
+    // The /Od SoD 3.1 body (0x58f200) switches on the reply: CANCEL leaves
+    // the switch for the final return, any other reply returns 1.
+    switch (gpWindowManager->dialogReturn) {
+    case DIALOG_RETURN_CANCEL:
+        break;
+    default:
         return 1;
+    }
     return 0;
 }
 
