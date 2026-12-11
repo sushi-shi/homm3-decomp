@@ -258,6 +258,9 @@ public:
 
         CampaignHeaderStruct(const char* filename);
         ~CampaignHeaderStruct();
+        // SoD 3.1 /Od 0x4a3fb0: the briefing's difficulty arrows read the
+        // flag through this getter; name ours.
+        bool hasVariableDifficulty() const { return m_variableDifficulty; }
         bool load();
         bool loadScenario(int which, NewSMapHeader* mapHeader);
         std::string getCampaignName() const;

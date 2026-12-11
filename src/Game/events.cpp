@@ -2173,6 +2173,10 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
     gpGame->ClaimMine(cell->extraInfo, giCurPlayer, const_normal_action);
 }
 
+// SoD 3.1 /Od 0x51d290 form: the item id read in place and amount set in
+// an if/else. Dead in retail there too (unconfirmed in Complete), not
+// restored: an unread dword at cell+0x1e in the dialog arm, where SoD's
+// cell is a NewmapCell (HD agrees) and ours an ExtraInfoUnion.
 VA(0x004a3bc0, 0xDC)
 DC_ADDRESS(0x0944d4, 0xc8)
 MAC_ADDRESS(0x0b0298, 0x168)
@@ -2182,9 +2186,8 @@ void advManager::DoEventMysticalGarden(hero* current_hero, ExtraInfoUnion* cell,
 {
     // Retail records the visit before the empty-garden branch; Dreamcast's
     // GetItemId call follows GiveResource on the reward path instead.
-    short itemId = cell->GetItemId();
     EGameResource resource = cell->GetGardenResource();
-    gpCurPlayer->MysticalGardenFlags |= 1 << itemId;
+    gpCurPlayer->MysticalGardenFlags |= 1 << cell->GetItemId();
 
     if (!cell->GardenIsFull()) {
         if (human_player)
@@ -2194,7 +2197,11 @@ void advManager::DoEventMysticalGarden(hero* current_hero, ExtraInfoUnion* cell,
         return;
     }
 
-    short amount = resource == GOLD ? 500 : 5;
+    short amount;
+    if (resource == GOLD)
+        amount = 500;
+    else
+        amount = 5;
     if (human_player)
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MYSTICAL_GARDEN],
                      NORMAL_DIALOG_DEFAULT, -1, -1, resource, amount, -1, 0,

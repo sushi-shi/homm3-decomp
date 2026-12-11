@@ -465,26 +465,33 @@ std::string TCampaignBrief::ScenarioStruct::getBonusText(
 }
 
 // Complete-only; see campaignbrief.h.
+// Dead in retail (SoD 3.1 /Od 0x4a3e30, unconfirmed in Complete): the
+// selected scenario's index and getScenario result, both unread. The early
+// returns and the hasVariableDifficulty getter are /Od's form.
 VA(0x00459010, 0xB0)
 MAC_ADDRESS(0x0653d0, 0x148)
 void TCampaignBrief::updateDifficultyButtons()
 {
+    int selected = m_selectedScenario;
+    ScenarioStruct* scenario = m_campaign->getScenario(selected);
     for (int i = 0; i < 5; i++) {
         if (i == gpGame->sSetup.difficulty)
             m_difficultyButtons[i]->show();
         else
             m_difficultyButtons[i]->hide();
     }
-    if (!g_campaignBriefViewFromGame && m_difficultyDecrButton) {
-        if (gpGame->sSetup.difficulty > 0 && m_campaign->m_variableDifficulty)
-            m_difficultyDecrButton->show();
-        else
-            m_difficultyDecrButton->hide();
-        if (gpGame->sSetup.difficulty < 4 && m_campaign->m_variableDifficulty)
-            m_difficultyIncrButton->show();
-        else
-            m_difficultyIncrButton->hide();
-    }
+    if (g_campaignBriefViewFromGame)
+        return;
+    if (!m_difficultyDecrButton)
+        return;
+    if (gpGame->sSetup.difficulty > 0 && m_campaign->hasVariableDifficulty())
+        m_difficultyDecrButton->show();
+    else
+        m_difficultyDecrButton->hide();
+    if (gpGame->sSetup.difficulty < 4 && m_campaign->hasVariableDifficulty())
+        m_difficultyIncrButton->show();
+    else
+        m_difficultyIncrButton->hide();
 }
 
 // Dreamcast supplies the original helper, local, scope, and statement order;
