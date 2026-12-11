@@ -3382,8 +3382,8 @@ static long mark_destinations(hero* current_hero, long max_distance,
                              searchArray* search_array,
                              unsigned short* friendly_distances,
                              type_search_type search_type);
-long AI_value_of_event(const hero* current_hero, type_point point,
-                    long& move_cost);
+int AI_value_of_event(const hero* current_hero, type_point point,
+                      long& move_cost);
 
 // DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
 // extraction; DC 3300 is one if scope, so the trigger/explored test is one
