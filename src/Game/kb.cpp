@@ -183,7 +183,7 @@ int giTestBlit = 0;
 // then retail's initialized 0x67f56c; see there).
 DATA(0x00699534) int gbDoMemCheck = 0;
 // Dreamcast's gbAllBlack: retail reads this cell in drawShroud,
-// updateRadar, completeDraw, UpdBottomView, the locator updates and
+// UpdateRadar, CompleteDraw, UpdBottomView, the locator updates and
 // game::ShowComputerScreen; Dreamcast's gbSkipIntro and gbDoMemCheck have no
 // reference at all.
 DATA(0x00699538) int gbAllBlack = 0;
