@@ -584,7 +584,7 @@ compare = false
 # insertRmgWorkItem 0x4a489d and std::_Construct<TRmgObjectPlacementRule>
 # 0x4af09c read [ebp+8] and their callers pop (`add esp`), as do
 # computeLineShape 0x458893, recalcLineShape 0x458a2f and
-# clearRmgLineRectangle 0x458af6. The game's /Gr build passes them in
+# eraseLines 0x458af6. The game's /Gr build passes them in
 # registers.
 [[unit]]
 unit = "rmg"
