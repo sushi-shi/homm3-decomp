@@ -87,9 +87,11 @@ public:
         struct {
             signed int m_bonus : 8;
         } m_signedLow;
+        // Dreamcast's SecondarySkillData {type, level}: the mastery the
+        // reward raises the skill to, not an increment.
         struct {
             int m_skillType;
-            int m_bonus;
+            int m_level;
         } m_secondarySkill;
         struct {
             int m_resourceType;

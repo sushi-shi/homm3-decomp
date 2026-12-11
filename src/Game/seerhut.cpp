@@ -2159,7 +2159,7 @@ int TSeerReward::getValue(const hero* currentHero)
 
     case eRewardSecondarySkill:
         return const_cast<hero*>(currentHero)->getSeerSkillRewardValue(
-            m_value.m_secondarySkill.m_skillType, m_value.m_secondarySkill.m_bonus);
+            m_value.m_secondarySkill.m_skillType, m_value.m_secondarySkill.m_level);
 
     case eRewardArtifact: {
         if (const_cast<hero*>(currentHero)->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
@@ -2229,17 +2229,17 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
     case eRewardSecondarySkill:
     {
         int skill = m_value.m_secondarySkill.m_skillType;
-        int bonus = m_value.m_secondarySkill.m_bonus;
+        int level = m_value.m_secondarySkill.m_level;
         if (currentHero->get_secondary_skill(TSecondarySkill(skill)) == eMasteryNone) {
             if (currentHero->numSSs < kNumSecSkillsPerHero) {
-                currentHero->GiveSS(skill, bonus);
+                currentHero->GiveSS(skill, level);
                 break;
             }
         }
         if (currentHero->get_secondary_skill(TSecondarySkill(skill)) > 0
-            && currentHero->get_secondary_skill(TSecondarySkill(skill)) < bonus)
+            && currentHero->get_secondary_skill(TSecondarySkill(skill)) < level)
             currentHero->GiveSS(skill,
-                bonus - currentHero->get_secondary_skill(TSecondarySkill(skill)));
+                level - currentHero->get_secondary_skill(TSecondarySkill(skill)));
         break;
     }
 
@@ -2303,7 +2303,7 @@ int TSeerReward::getRewardExtra(const hero* thisHero)
         return m_value.m_primarySkill.m_bonus;
     case eRewardSecondarySkill:
         return m_value.m_secondarySkill.m_skillType * 3
-            + m_value.m_secondarySkill.m_bonus + 2;
+            + m_value.m_secondarySkill.m_level + 2;
     case eRewardArtifact:
         return m_value.m_artifact;
     case eRewardSpell:
@@ -2493,7 +2493,7 @@ void TSeerHut::read(TAbstractFile* infile)
     case eRewardSecondarySkill: {
         m_reward.m_value.m_secondarySkill.m_skillType =
             readValue<signed char>(infile);
-        m_reward.m_value.m_secondarySkill.m_bonus =
+        m_reward.m_value.m_secondarySkill.m_level =
             readValue<signed char>(infile);
         break;
     }
