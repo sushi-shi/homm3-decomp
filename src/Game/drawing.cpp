@@ -1457,13 +1457,14 @@ int combatManager::DrawCreatureAndHeroSubwindows()
     return 1;
 }
 
+// SoD 3.1 /Od 0x507d40 form: indexes Obstacles directly (Dreamcast does too).
 VA(0x00495730, 0x73)
 DC_ADDRESS(0x085f70, 0x64)
 MAC_ADDRESS(0x0a7724, 0x9c)
 DC_LOC(1948, 5)
 int combatManager::DrawObstacle(const hexcell& c)
 {
-    TObstacle& obstacle = GetObstacle(c.obstacleIndex);
+    TObstacle& obstacle = Obstacles[c.obstacleIndex];
     int yOffset = 42 * (obstacle.info->height - 1);
     return DrawSpriteObject(
         obstacle.sprite,

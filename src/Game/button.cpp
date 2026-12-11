@@ -417,6 +417,7 @@ textButton::textButton() : button()
 {
 }
 
+// SoD 3.1 /Od 0x4a0a50 form: assigns Text directly (Dreamcast does too).
 VA(0x00456a50, 0x193)
 DC_ADDRESS(0x057ab4, 0xa8)
 MAC_ADDRESS(0x06385c, 0xd4)  // linkorder bracket; initialize/GetSprite/GetFont callees byte-proven
@@ -425,7 +426,7 @@ textButton::textButton(int x, int y, int w, int h, int id, const char* image, co
     : button()
 {
     initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
-    SetText(text_);
+    Text = text_;
     Font = ResourceManager::GetFont(font_name);
     textColor = new_color;
 }

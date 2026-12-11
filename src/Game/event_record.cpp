@@ -346,13 +346,14 @@ void type_record_claim_mine::replay(bool draw)
     }
 }
 
+// SoD 3.1 /Od 0x510bf0 form: indexes minePool directly (Dreamcast does too).
 VA(0x0049abc0, 0x19)
 DC_ADDRESS(0x08ccd8, 0x24)
 MAC_ADDRESS(0x0bfaac, 0x24)
 DC_LOC(312, 4)
 void type_record_claim_mine::undo()
 {
-    gpGame->GetMine(m_id)->playerOwner = m_oldOwner;
+    gpGame->minePool[m_id].playerOwner = m_oldOwner;
 }
 
 VA(0x0049abe0, 0x7)
