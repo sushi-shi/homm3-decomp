@@ -39,12 +39,17 @@ DATA(0x0069ca50) CHotSeatMan* pHotSeatMan = NULL;
 bool InitRemote(eNetGameType netGameType, const char* sUserName);
 bool InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 
+// Unreferenced in SoD 3.1 (/Od 0x5be2c0) and linked out of Complete.
 DC_ADDRESS(0x0ffaac, 0x12)
+OD_ADDRESS(0x5be2c0, 0x32)
 DC_LOC(94, 8)
 void AddHelp(THelpText* pHelpText, const char* rollover, const char* RightClick)
 {
     pHelpText->Rollover = rollover;
-    pHelpText->RightClick = RightClick ? RightClick : rollover;
+    if (RightClick == NULL)
+        pHelpText->RightClick = rollover;
+    else
+        pHelpText->RightClick = RightClick;
 }
 
 // CMultiPlayerWindowEdit - the text-entry widget the session-host name field
@@ -1636,16 +1641,17 @@ bool TMultiPlayerWindow::OnHotSeat()
 }
 
 // The ordinary platform query uses the PC ANSI OSVERSIONINFO representation.
+// Unreferenced in SoD 3.1 (/Od 0x5c3dc0) and linked out of Complete.
 DC_ADDRESS(0x101cfc, 0x5c)
+OD_ADDRESS(0x5c3dc0, 0x4b)
 DC_LOC(2061, 15)
 bool TMultiPlayerWindow::IsNT()
 {
     OSVERSIONINFOA versionInfo;
     versionInfo.dwOSVersionInfoSize = sizeof(versionInfo);
-    if (GetVersionExA(&versionInfo)) {
-        if (versionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT)
-            return true;
-    }
+    BOOL gotVersion = GetVersionExA(&versionInfo);
+    if (gotVersion && versionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT)
+        return true;
     return false;
 }
 

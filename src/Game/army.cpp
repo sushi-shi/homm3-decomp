@@ -2842,11 +2842,13 @@ int army::Damage(int damage)
 
 // DC3482 multiplies the current troop count by baseFightValue (traits+46);
 // Complete widens that traits field to int at +64.
+// Unreferenced in SoD 3.1 (/Od 0x4819a0) and linked out of Complete.
 DC_ADDRESS(0x04935c, 0x44)
+OD_ADDRESS(0x4819a0, 0x2f)
 DC_LOC(3481, 2)
 unsigned long army::Strength()
 {
-    return numTroops * akCreatureTypeTraits[armyType].baseFightValue;
+    return akCreatureTypeTraits[armyType].baseFightValue * numTroops;
 }
 
 // cell2 and iGI2 (DC pCell2, iGI2) are function-scope locals assigned only

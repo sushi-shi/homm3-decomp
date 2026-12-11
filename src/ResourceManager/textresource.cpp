@@ -6,9 +6,12 @@
 
 #include "textresource.h"
 
+// Unreferenced in SoD 3.1 (/Od 0x6cb170) and linked out of Complete; the
+// vector takes a zero count there.
 DC_ADDRESS(0x163808, 0x50)
+OD_ADDRESS(0x6cb170, 0x7e)
 DC_LOC(33, 2)
-TTextResource::TTextResource() : resource(NULL, RType_null), Data(NULL)
+TTextResource::TTextResource() : resource(NULL, RType_null), Text(0), Data(NULL)
 {
 }
 
@@ -96,11 +99,15 @@ unsigned int TTextResource::getSize() const
     return sizeof(*this) + Text.size();
 }
 
+// Unreferenced in SoD 3.1 (/Od 0x6cb670) and linked out of Complete; the
+// vector takes a zero count and the size is cleared in the body.
 DC_ADDRESS(0x1639ec, 0x84)
+OD_ADDRESS(0x6cb670, 0x88)
 DC_LOC(177, 2)
 TSpreadsheetResource::TSpreadsheetResource()
-    : resource(NULL, RType_null), Data(NULL)
+    : resource(NULL, RType_null), Spreadsheet(0), Data(NULL)
 {
+    m_dataSize = 0;
 }
 
 VA_COMPGEN(0x005bbe40, 0x21, SCALAR_DELETING_DTOR, TSpreadsheetResource)

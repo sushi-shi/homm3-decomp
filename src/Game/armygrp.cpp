@@ -716,11 +716,14 @@ int armyGroup::GetAlignments(unsigned char* alignments) const
 
 // Complete getMorale additionally groups allied alignments before applying
 // this adjustment, through getMoraleAlignmentCount's shared census.
+// Unreferenced in SoD 3.1 (/Od 0x48ade0) and linked out of Complete.
 DC_ADDRESS(0x04ec98, 0x16)
+OD_ADDRESS(0x48ade0, 0x28)
 DC_LOC(748, 11)
 int armyGroup::GetHomogeneityMoraleAdjust() const
 {
-    return 2 - GetAlignments(NULL);
+    int alignments = GetAlignments(NULL);
+    return 2 - alignments;
 }
 
 VA(0x0044ac50, 0x2E)
