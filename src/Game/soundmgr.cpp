@@ -22,7 +22,7 @@ DATA(0x00684ab0) int g_soundOutputChannels = 2;
 // Mac 21873c..2187dc builds groups {0}, {1..4}, {5..12}; this Windows
 // table has an extra singleton group. The four/eight-channel groups are
 // therefore categories 1/2 on Mac and 2/3 here (e.g. spell launch_sample).
-// Open updates the final group's m_last at 0x684ae0 after allocating handles.
+// Open updates the final group's m_end at 0x684ae0 after allocating handles.
 DATA(0x00684ab8) SoundChannelRange SCS[4] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, 14, 6 }
 };
@@ -156,7 +156,7 @@ void soundManager::AllocateSampleHandles()
                 break;
         }
         m_sampleNum = count;
-        SCS[SOUND_CHANNEL_COUNT - 1].m_last = count;
+        SCS[SOUND_CHANNEL_COUNT - 1].m_end = count;
     }
 }
 
@@ -536,18 +536,18 @@ ds_memsample* soundManager::MemorySample(sample* sPtr)
         SoundChannelRange* range = &SCS[sPtr->memSample.memCindex];
         EnterCriticalSection(&section_sound_call);
         int slot = range->m_first;
-        while (slot < range->m_last) {
+        while (slot < range->m_end) {
             if (AIL_sample_status(m_sampleHandles[slot]) == SMP_DONE)
                 break;
             slot++;
         }
-        if (slot == range->m_last) {
+        if (slot == range->m_end) {
             if (sPtr->memSample.memCindex == SOUND_CHANNEL_COUNT) {
                 LeaveCriticalSection(&section_sound_call);
                 return NULL;
             }
             slot = range->m_next++;
-            if (range->m_next >= range->m_last) {
+            if (range->m_next >= range->m_end) {
                 slot = range->m_next = range->m_first;
             }
             StopSample(m_sampleHandles[slot]);

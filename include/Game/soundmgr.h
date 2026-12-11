@@ -206,8 +206,8 @@ extern int g_sampleWasPlaying[14];
 // unattested; the roles are byte-proven.
 struct SoundChannelRange {
     int m_first;
-    int m_last;
-    int m_next;
+    int m_end;   // exclusive: the slot loops run slot < m_end
+    int m_next;  // the round-robin steal cursor
 };
 extern SoundChannelRange SCS[4];  // 0x684ab8
 
