@@ -959,7 +959,7 @@ type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
 {
     m_artifacts.push_back(artifact);
     m_textVariant = textVariant;
-    gpGame->m_artifactDisabled[artifact] = 1;
+    gpGame->reservedArtifactInfo[artifact] = 1;
     setDefaultText();
 }
 
@@ -1089,7 +1089,7 @@ void type_artifact_quest::loadFromMap(TAbstractFile* file)
         TArtifact artifact;
         artifact = TArtifact(id);
         m_artifacts.push_back(artifact);
-        gpGame->m_artifactDisabled[artifact] = 1;
+        gpGame->reservedArtifactInfo[artifact] = 1;
     }
     type_quest::loadFromMap(file);
 }

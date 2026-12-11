@@ -2743,11 +2743,11 @@ int game::Load(TAbstractFile* infile)
     }
 
     if (saved.version >= 34) {
-        infile->read(m_artifactDisabled, sizeof(m_artifactDisabled));
-        infile->read(m_artifactUsed, sizeof(m_artifactUsed));
+        infile->read(reservedArtifactInfo, sizeof(reservedArtifactInfo));
+        infile->read(artifactAllocInfo, sizeof(artifactAllocInfo));
     } else if (saved.version >= 25) {
-        infile->read(m_artifactDisabled, 0x81);
-        infile->read(m_artifactUsed, 0x81);
+        infile->read(reservedArtifactInfo, 0x81);
+        infile->read(artifactAllocInfo, 0x81);
     }
 
     if (saved.version >= 29)
@@ -3081,8 +3081,8 @@ int game::Save(TAbstractFile* outfile)
         return -1;
 
     writeValue<char>(outfile, iWhichPlayerFoundGrail);
-    outfile->write(m_artifactDisabled, sizeof(m_artifactDisabled));
-    outfile->write(m_artifactUsed, sizeof(m_artifactUsed));
+    outfile->write(reservedArtifactInfo, sizeof(reservedArtifactInfo));
+    outfile->write(artifactAllocInfo, sizeof(artifactAllocInfo));
     outfile->write(m_ssDisabled, sizeof(m_ssDisabled));
 
     if (SaveRumours(outfile) < 0)
@@ -4372,8 +4372,8 @@ MAC_ADDRESS(0x0d705c, 0x104)
 DC_LOC(4907, 38)
 void game::InitRandomArtifacts()
 {
-    std::copy(m_artifactDisabled,
-              m_artifactDisabled + sizeof(m_artifactDisabled), m_artifactUsed);
+    std::copy(reservedArtifactInfo,
+              reservedArtifactInfo + sizeof(reservedArtifactInfo), artifactAllocInfo);
 
     int z;
     int x;
@@ -4383,7 +4383,7 @@ void game::InitRandomArtifacts()
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 NewmapCell* tempCell = worldMap.cell(x, y, z);
                 if (tempCell->type == ARTIFACT && tempCell->is_trigger)
-                    m_artifactUsed[tempCell->GetArtifactIndex()] = 1;
+                    artifactAllocInfo[tempCell->GetArtifactIndex()] = 1;
             }
         }
     }
@@ -5332,7 +5332,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     int artifact;
     for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
-        m_artifactDisabled[artifact] = akArtifactTraits[artifact].m_disabled;
+        reservedArtifactInfo[artifact] = akArtifactTraits[artifact].m_disabled;
     }
 
     if (m_gameVersion < 2) {
@@ -5342,7 +5342,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
             artifact = 129;
         }
         for (; artifact < kNumArtifacts; ++artifact) {
-            m_artifactDisabled[artifact] = 1;
+            reservedArtifactInfo[artifact] = 1;
         }
     }
 
@@ -5363,9 +5363,9 @@ bool game::LoadMap(TAbstractFile* mapFile)
                       bitset_begin(disabledArtifacts));
         }
 
-        std::transform(m_artifactDisabled, m_artifactDisabled + kNumArtifacts,
+        std::transform(reservedArtifactInfo, reservedArtifactInfo + kNumArtifacts,
                        bitset_begin(disabledArtifacts),
-                       m_artifactDisabled, std::logical_or<unsigned char>());
+                       reservedArtifactInfo, std::logical_or<unsigned char>());
     }
 
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
@@ -5376,8 +5376,8 @@ bool game::LoadMap(TAbstractFile* mapFile)
             if (serializedSpells[spell]) {
                 for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
                     if (akArtifactTraits[artifact].m_givesSpells) {
-                        m_artifactDisabled[artifact] =
-                            m_artifactDisabled[artifact]
+                        reservedArtifactInfo[artifact] =
+                            reservedArtifactInfo[artifact]
                             || markArtifactSpells(artifact)[spell];
                     }
                 }
@@ -6350,7 +6350,7 @@ void game::applyMapHeaderAvailability()
     if (sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
         || sMapHeader.m_victoryCondition.Type
                == eVCTransportArtifact) {
-        m_artifactDisabled[sMapHeader.m_victoryCondition.ArtifactNum] = 1;
+        reservedArtifactInfo[sMapHeader.m_victoryCondition.ArtifactNum] = 1;
     }
 }
 
@@ -8045,7 +8045,7 @@ TArtifact game::GetRandomArtifactId(int ArtifactClass)
         if (!akArtifactTraits[i].m_disabled
             && (akArtifactTraits[i].m_class & ArtifactClass)) {
             ++TotalInClass;
-            if (!m_artifactUsed[i])
+            if (!artifactAllocInfo[i])
                 ++UnallocatedInClass;
         }
     }
@@ -8056,21 +8056,21 @@ TArtifact game::GetRandomArtifactId(int ArtifactClass)
         for (i = 0; i < kNumArtifacts; ++i) {
             if (!akArtifactTraits[i].m_disabled
                 && (akArtifactTraits[i].m_class & ArtifactClass)
-                && !m_artifactUsed[i]) {
+                && !artifactAllocInfo[i]) {
                 if (curCount == x)
                     break;
                 ++curCount;
             }
         }
-        m_artifactUsed[i] = 1;
+        artifactAllocInfo[i] = 1;
         return TArtifact(i);
     } else {
         curCount = 0;
         for (i = 0; i < kNumArtifacts; ++i) {
             if (!akArtifactTraits[i].m_disabled
                 && (akArtifactTraits[i].m_class & ArtifactClass)) {
-                m_artifactUsed[i] = m_artifactDisabled[i];
-                if (!m_artifactUsed[i])
+                artifactAllocInfo[i] = reservedArtifactInfo[i];
+                if (!artifactAllocInfo[i])
                     ++curCount;
             }
         }
@@ -10348,8 +10348,8 @@ game::game()
 
     std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
     std::fill_n(m_heroPoolMap, static_cast<int>(kNumHeroes), allPlayers);
-    std::fill_n(m_artifactUsed, sizeof(m_artifactUsed), static_cast<unsigned char>(0));
-    std::fill_n(m_artifactDisabled, sizeof(m_artifactDisabled), static_cast<unsigned char>(0));
+    std::fill_n(artifactAllocInfo, sizeof(artifactAllocInfo), static_cast<unsigned char>(0));
+    std::fill_n(reservedArtifactInfo, sizeof(reservedArtifactInfo), static_cast<unsigned char>(0));
     std::fill_n(obeliskPool, sizeof(obeliskPool), static_cast<signed char>(0));
     ultimateX = -1;
     ultimateY = -1;

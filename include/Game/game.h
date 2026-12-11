@@ -1068,8 +1068,14 @@ public:
     // the caller's player position through Dinkumware bitset::test(), and
     // the hero-placement path sets the same bit through bitset::set().
     std::bitset<kNumPlayers> m_heroPoolMap[kNumHeroes];  // +0x4dfb4
-    unsigned char m_artifactUsed[kNumArtifacts];
-    unsigned char m_artifactDisabled[kNumArtifacts];
+    // Dreamcast's artifactAllocInfo and reservedArtifactInfo (signed
+    // char[127] at +0x31c1c/+0x31c9b), in the same order between
+    // heroAllocInfo and InfoFlags. The first marks artifacts already
+    // handed out; the second every artifact withheld from random rolls:
+    // trait-disabled and map-banned ones, the victory artifact and seer-hut
+    // quest artifacts (GetRandomArtifactId refills the first from it).
+    unsigned char artifactAllocInfo[kNumArtifacts];
+    unsigned char reservedArtifactInfo[kNumArtifacts];
 
 private:
     unsigned char InfoFlags[32];
