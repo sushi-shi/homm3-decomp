@@ -991,3 +991,134 @@ with no MAX change.
 | `InvalidPlacementList` | The `ObjectTypes` indices whose mask fell back to default.msk. | A global symbol; it needs a delink. |
 | `give_event_reward` `grantable`/`mask`, `get_buildable_mask` `activeMask`/`mask` | Dreamcast's `reward_mask`/`exclude_mask` and `built_mask`/`result`. | Native-spelling restore for the locals pass. |
 | Dreamcast `iGameType` for `m_gameVersion` | The same slot by Load's read order. | Native-spelling restore for the member pass. |
+
+### Native spellings restored (ON2, user decision)
+
+Where a Dreamcast spelling exists for something we named ourselves, it is
+restored directly ("proven original spelling wins"):
+
+| was | native | evidence |
+|---|---|---|
+| `TSeerData`/`TQuestGuard::m_visitedPlayers` | `playerInfo` | Dreamcast `TSeerHut::playerInfo`, read by `PlayerHasInfo`. The guard's mask mirrors it. |
+| `game::m_gameVersion` | `iGameType` | Dreamcast `game::Load` reads the byte after `ultimateValid` into `iGameType`. `SavedGameHeader::m_gameVersion` (Dreamcast padding) is unchanged. |
+| `give_event_reward` `grantable`/`mask` | `reward_mask`/`exclude_mask` | Dreamcast locals |
+| `get_buildable_mask` `activeMask`/`mask` | `built_mask`/`result` | Dreamcast locals |
+| `game::record_show_hero(who, owner, point, reset)` | `(current_hero, owner, location, is_boat)` | Dreamcast parameters. The flag is the boat flag, not a reset. |
+| `FindCombatPath` `step` (and `move_cost` holding `pc.cost`) | `move_cost` (the step); the copy is `currentCost` | Dreamcast scopes `move_cost` beside `flight_cost` in the direction loop. |
+| `TMultiPlayerWindow::Update` `nameBuf`/`userBuf`/`countBuf`/`anySelected`/`shown` | `sessName`/`userName`/`temp`/`selOpen`/`numOpen` | Dreamcast locals. `anySelected` meant "the selected session is open". |
+| `kbwin` `WinMain`/`AppInit`/`AppWndProc`/`AppCommand` parameters, `appClass`/`windowRect` | `hInst`/`hPrev`/`szCmdLine`; `hwnd`/`msg`/`wParam`/`lParam`; `cls`/`rectWind` | Dreamcast |
+| `winmgr` `target`/`savedColorCycling`/`sourcePalette` | `bmpFizzleTarget`/`iColorCyclingSave`/`spal` | Dreamcast |
+| `TGiveResourceWindow::WindowHandler` `color` | `dest` | Dreamcast |
+| `ViewPuzzle` `revealed` | `piecesNotFound` | Dreamcast. The old name was inverted. |
+| `TCampaignWindow(newGame, newCampaign)` | `(newCampaign, campaignSet)` | Dreamcast's sole `newCampaign` is the reset flag. Our second parameter, the campaign set, had taken its name. |
+
+### UI windows, network and save (ON2 round 3)
+
+#### Contradicted names (renamed)
+| old | actual | new |
+|---|---|---|
+| `TViewArmyWindow::OK_ID` (301) | The Faerie Dragon's cast button. combatManager casts its spell when the dialog returns it. OK is `ACCEPT_ID`. | `CAST_SPELL_ID` |
+| `mouseManager::Close` `wasHidden` | It copies `SystemPointerIsOn`. | `systemPointerWasOn` |
+| `SoundChannelRange::m_last` | An exclusive end (`slot < m_last`; `slot == m_last` means full). | `m_end` |
+| `SVideoDescriptor::m_smkAudioStem` | The second, looping clip (rtstart/rtloop...), not an audio track. | `m_loopStem` |
+| `SVideoDescriptor::m_fadeOnAbort` | It is read at the abort, at the clip switch and at the natural end. | `m_fadeOut` |
+| `VIDEO_ID_STATE_GATED` (0x21) | The "Credits" row. Its SoD/Complete test is dead (`m_useBink` is 0). | `VIDEO_ID_CREDITS` |
+| `onSleepChange(on)` | True means going to sleep (it is forwarded to the native `sleep(go_to_sleep)`). | `goToSleep` |
+| `OpenBink(..., useDirtyRects)` | `VideoOpen`'s `autoDraw`. | `autoDraw` |
+| `type_text_scroller::m_lineImages` | Text widgets. | `m_lineWidgets` |
+| `type_record_player_death::m_extra` | The dead player. | `m_deadPlayer` |
+| `type_record_move_hero::m_restoreFlag` | The hero's previous facing. | `m_previousFacing` |
+| `TGzInflateBuf::m_ok` | The source began with the gzip magic; clearing it is not an error. | `m_isGzip` |
+| `FindCombatPath` `siegePressure`, `front`/`tail` | The flag makes the stack avoid moat hexes. Both locals are second hexes. | `avoidMoat`, `currentSecond`/`adjacentSecond` |
+| `STRIP_PORTRAIT_FRAME_SET` (0xa1) | The owner-crest set: callers pass the player as the frame. | `STRIP_OWNER_CREST_SET` |
+| `m_inFilterOptions` | The random-map options pane flag. There is no scenario filter. | `m_inRandomMapOptions` |
+| `TSortMapsByName::m_isNet` | Sort by file name, for the load and save lists. | `m_byFileName` |
+| `CGameHeaderInfoInitMsg::m_netGame` | Its native `loadGameMode`. | `m_loadGameMode` |
+| The lobby messages' `m_flag` | 1 selects the random-map list. `CNewSetupInfoMsg`'s byte is `m_randomMapSelected`. | `m_randomMapList` / `m_randomMapSelected` |
+| `getCommonGameVersion`, `onGameHeaderInfoInitMsgEx`/`RS_GAME_HEADER_INFO_INIT_EX`, `RS_GAME_TRANSMIT_PENDING`, `RS_HEADERS_REQUEST`/`requestMapHeaders` | The Complete random-map protocol. | `getCommonGameContext`, `onRandomMapHeaderInfoInitMsg`/`RS_RANDOM_MAP_HEADER_INFO_INIT`, `RS_RANDOM_MAP_GENERATING`, `RS_RANDOM_MAP_HEADERS_REQUEST`/`requestRandomMapHeaders` |
+| `CNetPlayerHandlerPlayer::m_townIndex` | A `TTownType`. | `m_townType` |
+| `TCampaignWindow::PREVIEW_FIRST/LAST_ID` | The caption texts. The previews answer 108..127. | `CAPTION_FIRST/LAST_ID` |
+| `CAdvancedOption::m_playerPosition` | The display row. | `m_rowIndex` |
+| `t_custom_campaign_window::m_selected` | The selected visible row. | `m_selectedRow` |
+| `HighScoreRec::m_difficulty` | `iDiffRating`, a percentage. | `m_difficultyRating` |
+| `HighScoreWindowHandler` `reset`/`frame` | Creature rows. | `row` |
+| `kb.cpp` `nextCampaign` | The campaign set. | `campaignSet` |
+| `type_creature_offering::m_iconWidget`/`m_selectionWidget` | The left and right portraits. | `m_sourceIconWidget`/`m_offeringIconWidget` |
+| `SetMenus` `disableFlag` | It means "change this item"; enabled items are enabled. | `changeItem` |
+| `TGiveResourceWindow::Update` `resource` | Recipient slots on side 1. | `row` |
+| `g_sellingHero`, `g_tradeWindowClass`, `g_offeredPerUnit` | The market hero, the `EMarketWindow` pane, and the left-denomination flag. | `g_marketHero`, `g_marketWindow`, `g_leftDenominated` |
+| `kSwapNoRefreshWidget` (300) | The chat edit box. | `kSwapChatEdit` |
+| `OVERVIEW_HERO_LEVEL_ID`, `OVERVIEW_RESOURCE_TOTAL_ID`, `OVERVIEW_TOWN_VISITING_HERO_LEFT/RIGHT_ID` | The experience icon, the daily-income border, the one visiting-hero portrait (and an id that is never created). | `..._EXPERIENCE_ID`, `..._DAILY_INCOME_ID`, `..._VISITING_HERO_ID`/`_UNUSED_ID` |
+| `lastBackpackIndex` (overview, five sites) | Index + 1, a count. | `backpackCount` |
+| `TBottomViewNewTurn::m_backdrop` | The "Week N"/"Day N" caption. | `m_caption` |
+| `dimensiondoorwindow` `lastFrame` | The next frame's due time. | `nextFrameTime` |
+| Text rows 5, 523/524, 54, 359-361, 468, 329, 482/485 | "or"; the setup screen's "Random"/"None"; the system-chat prefix; gifts from any player; the first host connection; any lost connection; "Select %s"/"Sacrifice %s". | `GENERAL_TEXT_OR`, `SETUP_RANDOM`/`SETUP_NONE`, `SYSTEM_CHAT_PREFIX`, `GIFT_RECEIVED_FORMAT`..., `HOST_CONNECT_FAILED`, `CONNECTION_LOST`, `SACRIFICE_SELECT_FORMAT`/`SACRIFICE_CREATURE_FORMAT` |
+| remote.cpp `turnDurationLineFormat`, `chatNonHuman*Format` | The system-chat join and the whisper formats. | `systemChatLineFormat`, `chatWhisper*Format` |
+
+#### Comments the code contradicted (fixed)
+- **Search:**
+  - `enter_trigger` returns whether the search continues through the
+    cell.
+  - `enter_lith`'s extra cost is per list, and the whirlpool barrier
+    penalty accumulates.
+  - The enemy-only search blocks on any monster.
+  - The no-monster seed applies to every search.
+- **Artifacts:**
+  - artraits column 7 is the fifth misc slot.
+  - +0x18 is a combination index.
+  - Artifact 127 is the first Armageddon's Blade id.
+- **Network:**
+  - `GameMode` is the network game type.
+  - `g_weMoved`'s reader is `OnPlayerDropUpdateMsg`.
+  - The three-dword resource message is `CGiftMsg`.
+  - A stray line on `iCombatControlNetPos`.
+- **Toolkit:**
+  - `type_text_scroller::setText` wraps narrow first.
+  - The system-options rows have enum names.
+- **Lobby:**
+  - The sliders: +0x1840 is the duration slider, and only the chat slider
+    is a `CChatSlider`.
+  - `SetHumanSlot`'s 0x69fda4 is `g_wasHuman`.
+  - `CalcPosition`'s veto is the dead-player flag in load mode.
+  - `iMPExtendedType`'s comment described a removed buffer.
+- **Campaign:**
+  - The sealed AB row gates its own locked overlay (camp1fwX).
+  - The hiscore table is defined.
+  - There are seven AI/combat themes.
+  - The start-option class names are native Mac RTTI.
+  - An orphaned "int return" note sat in victorylossconditions.h.
+- **Markets and town UI:**
+  - The buy-artifact slots are the right column.
+  - The efficiency rows multiply.
+  - castle.h has three name tables.
+  - `gbCheatMenus` is /NWCGRAIL.
+- **Hero and army UI:**
+  - The siege-artifact mapping has no swap.
+  - The swap window's arrows and receive button.
+  - `overview_item_record::m_itemType` is a category code.
+  - Stale recruit.h placeholders.
+- **Adventure UI:**
+  - The hourglass halves were swapped.
+  - The hero locators take the hero rollover.
+  - The kingdom allies row includes the watching player.
+
+#### CUR moved by a native respelling (for lane OU)
+- **`game::TransmitSaveGame`, CUR 100 → 99.98.** Restoring
+  `TSeerData::playerInfo` moves it; this was bisected to that commit. The
+  function's own source did not change. It is the identifier-spelling
+  effect (behavior-catalog C12), a hint that the original spelling hashed
+  differently.
+
+#### Decision list (ON2 round 3)
+| name | reading | why it waits |
+|---|---|---|
+| `AI_auto_combat`'s `defenderModifier` | Dreamcast records one float, `attacker_luck`. Ours feeds the defender's data. | The native name sits on a variable with a different use: the evidence conflicts. |
+| winmgr fade colour locals (`oldRed`/`red` hold `blue_mask` bits) | The names are swapped against their masks. | Dreamcast names `or`/`og`/`r` here; which of our locals each one is needs the SH4 body. |
+| `KEYCODE_KP_0..9`/`KP_DECIMAL` | Every consumer uses them as the grey navigation keys (same scan codes). | NH3API spellings, and both readings are true. |
+| `g_saveVersionCompleteHeroRoster` (25), `g_saveVersionWideAlignments` (28) | General format steps (AB, SoD) shared with raw literals. | Which expansion each step belongs to is a guess. |
+| `CNetPlayerHandler::m_playerPos`/`m_assignedPos` | The last clicked seat and the vacated seat. | Medium confidence. |
+| `SSW_RANDOM_MAP_WATER_FIRST/LAST`, `MONSTERS_FIRST/LAST`, `EScenarioFilterCategory` | The None/Random buttons and Weak/Strong; the enum has no readers. | Medium confidence; enum cleanup. |
+| `g_artMerchantDialog`/`g_buyWindow`, `g_tradeBackpackScroll` | The sell-artifact and buy-artifact dialogs; the backpack start. | Low confidence. |
+| `castleOpen`, `MAP_ID`, `MAGNIFY_FULL_ID`, `SINGLE/DOUBLE_RESOURCE_BONUS`, `selectTown`, `m_click`, `GENERAL_TEXT_RECRUIT_TITLE`, `WIDGET_RETURN_32`, `CAMPAIGN_ROW_AB_SEALED`, the music cue `m_track` | Each has a clearer name. | Low confidence. |
+| The VW `heroCellX/Y` copies | Row and column swapped, as in the native `HeroCellX/Y`. | It needs a note or the native capitalised spelling. |
+| `get_disease_value`-style retail-bug candidates: `CAdvancedOption::Draw` indexes `AGRText[4]`; the sacrifice "all artifacts" bound skips misc slot 5; `RS_PLAYER_ACTIVE` names the local player | Possible retail bugs. | Byte checks are needed. |
