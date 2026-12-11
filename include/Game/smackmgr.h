@@ -100,14 +100,15 @@ std::string getDriveArchivePath();
 
 // Video ids as the wrappers dispatch them. Names are bootstrap ROLE
 // inventions (no DC/NH3API roster survives for the numeric ids): ids
-// below FIRST_TABLED always take the bink arm; the STATE_GATED id is
-// forced onto bink while g_installedGameContext holds either forced-bink
-// state; the OVERLAY_BLIT id draws through the primary-surface Blt
+// below FIRST_TABLED always take the bink arm; the CREDITS id (row 0x21,
+// "Credits") is kept on Smacker unless g_installedGameContext is SoD or
+// Complete, but its row's m_useBink is 0, so that gate never changes the
+// outcome; the OVERLAY_BLIT id draws through the primary-surface Blt
 // instead of the merged dirty rect.
 enum EVideoId {
     VIDEO_ID_FIRST_TABLED = 0x1c,
     VIDEO_ID_OVERLAY_BLIT = 0x1d,
-    VIDEO_ID_STATE_GATED = 0x21,
+    VIDEO_ID_CREDITS = 0x21,
     // Rows of g_videoDescriptors by their file stems: the spell book's
     // two page turns ("PgTrnLft", "PgTrnRgh") and the game-transfer
     // animation ("ProgressBar").

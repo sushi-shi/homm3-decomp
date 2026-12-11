@@ -11,8 +11,9 @@
 // only, 3 adds Armageddon's Blade, 5 is Shadow of Death without Armageddon's
 // Blade maps, 15 is Complete, the value the retail binding starts at. The
 // readers agree: AB and COMPLETE open the h3ab_ahd expansion archives
-// (LoadAnimHeaders / LoadSoundHeaders), SOD and COMPLETE force
-// VIDEO_ID_STATE_GATED onto the bink arm (VideoPlay / VideoOpen), the lobby
+// (LoadAnimHeaders / LoadSoundHeaders), SOD and COMPLETE lift the Smacker
+// pin on VIDEO_ID_CREDITS (VideoPlay / VideoOpen; a dead test, since the
+// Credits row never asks for Bink), the lobby
 // maps SOD and COMPLETE to a Shadow of Death random map and AB to an
 // Armageddon's Blade one, and the map editor offers the Conflux alignment
 // only under COMPLETE (h3maped 0x473db5). Not EGameVersion: a context is

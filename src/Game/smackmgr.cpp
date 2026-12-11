@@ -311,7 +311,7 @@ int VideoPlay(int id, int x, int y, int w, int h)
 {
     if (id >= VIDEO_ID_FIRST_TABLED
         && (!g_videoDescriptors[id].m_useBink || !gConfig.PreferBink
-            || (id == VIDEO_ID_STATE_GATED
+            || (id == VIDEO_ID_CREDITS
                 && g_installedGameContext != GAME_CONTEXT_SOD
                 && g_installedGameContext != GAME_CONTEXT_COMPLETE))) {
         return SmackManager::playSmacker(id, x, y, w, h);
@@ -331,7 +331,7 @@ void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
 {
     if (id >= VIDEO_ID_FIRST_TABLED
         && (!g_videoDescriptors[id].m_useBink || !gConfig.PreferBink
-            || (id == VIDEO_ID_STATE_GATED
+            || (id == VIDEO_ID_CREDITS
                 && g_installedGameContext != GAME_CONTEXT_SOD
                 && g_installedGameContext != GAME_CONTEXT_COMPLETE)))
         openSmackerVideo(id, x, y, w, h, loop, autoDraw, advance);
