@@ -1043,60 +1043,70 @@ MAC_ADDRESS(0x1a67d8, 0x204)
 DC_LOC(816, 94)
 void swapManager::DrawSelector()
 {
+    // Dead in retail (SoD 3.1 /Od 0x6b3ba0): the two columns' left edges,
+    // the row's top and the slot size stored into four short locals that
+    // nothing reads, named constants (names ours); unconfirmed.
+    const short kLeftArmyX = 0x43;
+    const short kRightArmyX = 0x1e5;
+    const short kArmyY = 0x83;
+    const short kSlotSize = 0x24;
     int x = 0;
     int y = 0;
 
-    if (m_sourceHeroIndex == -1)
-        return;
-    if (m_sourceArmySlot == -1)
-        return;
-
-    if (g_divideMode)
-    {
-        TCreatureType selectedType = m_heroes[m_sourceHeroIndex]->heroArmy.armies[m_sourceArmySlot];
-        x = 0x43;
-        for (int hero = 0; hero < 2; hero++)
+    if (m_sourceHeroIndex != -1 && m_sourceArmySlot != -1) {
+        if (g_divideMode)
         {
-            for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++, x += 0x24)
+            int hero;
+            int armyX;
+            int slot;
+            TCreatureType selected_creature = m_heroes[m_sourceHeroIndex]->heroArmy.armies[m_sourceArmySlot];
+            armyX = kLeftArmyX;
+            for (hero = 0; hero < 2; hero++)
             {
-                if (!(hero == m_sourceHeroIndex && slot == m_sourceArmySlot))
+                for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++)
                 {
-                    TCreatureType selected_creature = m_heroes[hero]->heroArmy.armies[slot];
-                    if (selected_creature == eCreatureNone || selected_creature == selectedType)
-                    {
-                        m_border->Draw(0, 0, 0x24, 0x24,
-                                     gpWindowManager->screenBitmap,
-                                     x - 2, 0x81, true);
-                        gpWindowManager->UpdateScreen(x - 2, 129,
-                                                      36, 36);
-                    }
+                    if (hero == m_sourceHeroIndex && slot == m_sourceArmySlot)
+                        continue;
+                    if (m_heroes[hero]->heroArmy.armies[slot] != eCreatureNone
+                        && m_heroes[hero]->heroArmy.armies[slot] != selected_creature)
+                        continue;
+                    x = armyX + slot * kSlotSize - 2;
+                    y = kArmyY - 2;
+                    m_border->Draw(0, 0, kSlotSize, kSlotSize,
+                                 gpWindowManager->screenBitmap,
+                                 x, y, true);
+                    gpWindowManager->UpdateScreen(x, y, kSlotSize, kSlotSize);
                 }
+                armyX = kRightArmyX;
             }
-            x = 0x1e5;
         }
-    }
-    else
-    {
-        switch (m_sourceHeroIndex)
+        else
         {
-        case kSwapSelectLeft:
-            if (m_armySelectionPending == 0)
+            switch (m_sourceHeroIndex)
             {
-                x = m_sourceArmySlot * 36 + 0x41;
-                y = 0x81;
+            case kSwapSelectLeft:
+                switch (m_armySelectionPending)
+                {
+                case 0:
+                    x = m_sourceArmySlot * kSlotSize + kLeftArmyX - 2;
+                    y = kArmyY - 2;
+                    break;
+                }
+                break;
+            case kSwapSelectRight:
+                switch (m_armySelectionPending)
+                {
+                case 0:
+                    x = m_sourceArmySlot * kSlotSize + kRightArmyX - 2;
+                    y = kArmyY - 2;
+                    break;
+                }
+                break;
             }
-            break;
-        case kSwapSelectRight:
-            if (m_armySelectionPending == 0)
-            {
-                x = m_sourceArmySlot * 36 + 0x1e3;
-                y = 0x81;
-            }
-            break;
+            m_border->Draw(0, 0, kSlotSize, kSlotSize, gpWindowManager->screenBitmap,
+                         x, y, true);
+            gpWindowManager->UpdateScreen(x, y, kSlotSize, kSlotSize);
         }
-        m_border->Draw(0, 0, 0x24, 0x24, gpWindowManager->screenBitmap,
-                     x, y, true);
-        gpWindowManager->UpdateScreen(x, y, 36, 36);
     }
 }
 

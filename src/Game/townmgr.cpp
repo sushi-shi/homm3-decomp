@@ -6364,11 +6364,18 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 {
     g_outlinedTownObjectId = objects[objectIndex]->objId;
     TPalette16& pal = objects[objectIndex]->objOutline->GetPalette();
-    unsigned short saved = pal.Palette[96];
+    // Dead in retail (SoD 3.1 /Od 0x6f1e60): the band's two ends, the
+    // outline's palette entry and the step's delay stored into four locals
+    // that nothing reads, named constants (names ours); unconfirmed.
+    const int kFirstCycleColor = 128;
+    const int kEndCycleColor = 135;
+    const int kOutlineColor = 96;
+    unsigned short saved = pal.Palette[kOutlineColor];
+    const int kCycleDelay = 100;
 
-    for (int i = 128; i < 135; i++) {
-        unsigned long nextFrame = GameTime::Get() + 100;
-        pal.Palette[96] = gGamePalette->Palette[i];
+    for (int i = kFirstCycleColor; i < kEndCycleColor; i++) {
+        unsigned long nextFrame = GameTime::Get() + kCycleDelay;
+        pal.Palette[kOutlineColor] = gGamePalette->Palette[i];
 
         DrawTown(0, 1, true);
 
@@ -6377,7 +6384,7 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
         GameTime::DelayTil(nextFrame);
     }
 
-    pal.Palette[96] = saved;
+    pal.Palette[kOutlineColor] = saved;
 
     DrawTown(0, 1, true);
 

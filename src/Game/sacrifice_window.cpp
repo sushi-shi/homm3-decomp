@@ -1558,6 +1558,9 @@ MAC_ADDRESS(0x15afe0, 0x120)
 DC_LOC(1626, 28)
 int type_sacrifice_window::all_creatures(message& msg)
 {
+    long slot;
+    long amount;
+
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
             gSacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].RightClick,
@@ -1567,13 +1570,18 @@ int type_sacrifice_window::all_creatures(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        // Dead in retail (SoD 3.1 /Od 0x6512f0): a flag cleared here that
+        // nothing reads (name not recovered); unconfirmed.
+        bool unused = false;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        long slot = armyGroup::ARMY_GROUP_SLOT_COUNT;
-        while (slot--)
-            window->set_creature_sacrifice(slot, window->get_max_amount(slot));
-        window->creature_slider->SetState(
-            window->creature_slider->get_maximum() - 1);
+        slot = armyGroup::ARMY_GROUP_SLOT_COUNT;
+        while (slot--) {
+            amount = window->get_max_amount(slot);
+            window->set_creature_sacrifice(slot, amount);
+        }
+        amount = window->creature_slider->get_maximum();
+        window->creature_slider->SetState(amount);
         window->update_experience();
         window->DrawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1599,7 +1607,7 @@ int type_sacrifice_window::max_creatures(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        int maximum = window->creature_slider->get_maximum() - 1;
+        int maximum = window->creature_slider->get_maximum();
         window->creature_slider->SetState(maximum);
         creature_slider_change(maximum, window);
         return MESSAGE_DISPATCH_CONSUME;

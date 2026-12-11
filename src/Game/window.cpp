@@ -690,6 +690,9 @@ MAC_ADDRESS(0x20c094, 0x104)  // anchor-vtable (slot 9 of 0x243ce8)
 DC_LOC(1036, 77)
 int CHeroWindowEx::WindowHandler(message& msg)
 {
+    // Dead in retail (SoD 3.1 /Od 0x72a560): OnWidgetDeselect's result kept
+    // in a zeroed local nothing reads (name ours); unconfirmed.
+    int rv = 0;
     bool bExitFlag = false;
 
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -700,11 +703,12 @@ int CHeroWindowEx::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         if (ProcessHover(msg.mouseX, msg.mouseY))
             return 1;
-    } else if (msg.id == MESSAGE_WIDGET
-               && msg.codeX == widget::WIDGET_DESELECT) {
-        OnWidgetDeselect(msg.codeY, bExitFlag);
-    } else {
-        return 0;
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            rv = OnWidgetDeselect(msg.codeY, bExitFlag);
+            break;
+        }
     }
     if (bExitFlag) {
         msg.id = MESSAGE_WIDGET;

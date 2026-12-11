@@ -144,17 +144,19 @@ MAC_ADDRESS(0x151c24, 0x110)
 DC_LOC(183, 23)
 void TResourceDisplay::Clear()
 {
+    // Dead in retail (SoD 3.1 /Od 0x63ecc0): the watched player's record
+    // taken into a local nothing reads (name ours); unconfirmed.
+    playerData* player = &gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->SetText("");
 
-    const TTextResource* labels = GameText;
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
-        (*labels)[GENERAL_TEXT_CALENDAR_MONTH],
+        (*GameText)[GENERAL_TEXT_CALENDAR_MONTH],
         static_cast<unsigned short>(gpGame->month),
-        (*labels)[GENERAL_TEXT_CALENDAR_WEEK],
+        (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
         static_cast<unsigned short>(gpGame->week),
-        (*labels)[GENERAL_TEXT_CALENDAR_DAY],
+        (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
     DayWidget->SetText(gText);
     Draw(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

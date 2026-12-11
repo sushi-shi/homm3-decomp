@@ -257,10 +257,24 @@ MAC_ADDRESS(0x25e3f8, 0x6c)
 DC_LOC(75, 28)  // DC stub
 void VideoSoundOnOff(int on)
 {
-    if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2)
+    // Dead in retail (SoD 3.1 /Od 0x68f0a0): each arm picks the playing
+    // track, video first, into a local nothing reads (names ours), the
+    // handle a per-track volume call would take; unconfirmed.
+    if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
+        Smack* smack = NULL;
+        if (SmackManager::g_playingSmackState.m_smack)
+            smack = SmackManager::g_playingSmackState.m_smack;
+        else if (SmackManager::g_playingSmackState.m_smack2)
+            smack = SmackManager::g_playingSmackState.m_smack2;
         gpSoundManager->service_sounds();
-    else if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2)
+    } else if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) {
+        HBINK bink = NULL;
+        if (BinkManager::playingBINK.bink)
+            bink = BinkManager::playingBINK.bink;
+        else if (BinkManager::playingBINK.bink2)
+            bink = BinkManager::playingBINK.bink2;
         gpSoundManager->service_sounds();
+    }
 }
 
 VA(0x005971f0, 0xD9)
@@ -793,8 +807,11 @@ MAC_ADDRESS(0x25f474, 0x270)
 Smack* openSmackerTrack(const char* stem, unsigned long flags,
                         unsigned long extraFlags)
 {
-    char name[40];
+    // Dead in retail (SoD 3.1 /Od 0x690b60): each SetFilePointer result
+    // stored in a local nothing reads (name ours); unconfirmed.
     int i;
+    unsigned long position;
+    char name[40];
 
     strcpy(name, stem);
     strcat(name, ".smk");
@@ -803,7 +820,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (strcmpi(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
+                position = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -815,7 +832,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     for (i = 0; i < g_installedSmackCount; i++) {
         if (strcmpi(g_installedSmackIndex[i].filename, name) == 0) {
             gpSoundManager->service_sounds();
-            SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
+            position = SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
             return SmackOpen(static_cast<const char*>(g_installedVideoFile),
                 flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
                     | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
@@ -826,7 +843,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
         for (i = 0; i < g_cdRomSmackHeaderCount; i++) {
             if (strcmpi(g_cdRomSmackHeaders[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_discVideoFile, g_cdRomSmackHeaders[i].offset, NULL,
+                position = SetFilePointer(g_discVideoFile, g_cdRomSmackHeaders[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_discVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -839,7 +856,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (strcmpi(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
+                position = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA

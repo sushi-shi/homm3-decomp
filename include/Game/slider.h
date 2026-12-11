@@ -80,9 +80,11 @@ public:
     // widget::Close (0x5bc690); no independent source body is claimable.
     virtual void onValueChanged();
 
+    // The last state: Dreamcast (0x1285a8) and the /Od SoD 3.1 copy
+    // (0x651440) both subtract the one here, not in the callers.
     DC_ADDRESS(0x1285a8, 0x8)
     DC_LOC(104, 2)
-    int get_maximum() const { return numStates; }
+    int get_maximum() const { return numStates - 1; }
     // Dreamcast declares get_state after get_maximum and never calls it; no
     // native image has a body.
     int get_state() const;
