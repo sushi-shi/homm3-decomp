@@ -336,7 +336,9 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
     if (msgQueue.empty())
         return NULL;
 
-    CNetMsg* netMsg = msgQueue.front();
+    std::deque<CNetMsg*>::iterator first;
+    first = msgQueue.begin();
+    CNetMsg* netMsg = *first;
     if (netMsg) {
         if (removeFromQueue)
             msgQueue.pop_front();
@@ -472,6 +474,9 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
     bool sent = false;
 
     int retries = 0;
+    // Dead in retail (SoD 3.1 /Od 0x636540): a third local zeroed here and
+    // never read (name not recovered); unconfirmed.
+    int unused = 0;
 
     while (!sent && retries <= 5) {
         sent = Send(pMsg, pMsg->m_size, gsThisNetPlayerInfo.dpid,
@@ -868,8 +873,10 @@ bool CChatManager::HasOldChat()
 {
     if (msgCount == 0)
         return false;
-    unsigned long killTime = msgArray[currMsg].killTime;
-    return GameTime::ElapsedSince(killTime) > 20000;
+    // Dead in retail (SoD 3.1 /Od 0x6373e0): the current message's index
+    // copied into a local nothing reads (name ours); unconfirmed.
+    int msgNbr = currMsg;
+    return GameTime::ElapsedSince(msgArray[currMsg].killTime) > 20000;
 }
 
 VA(0x00553df0, 0xE4)
@@ -926,24 +933,27 @@ MAC_ADDRESS(0x211d84, 0x16c)
 DC_LOC(1128, 65)
 void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
 {
-    int numLineArray[20];
-
     widgetText[0] = 0;
     if (msgCount == 0)
         return;
     if (position == -1)
         position = msgCount - 1;
 
-    int lastMsg = position;
-    int firstMsg = position - numLines + 1;
+    // Dead in retail (SoD 3.1 /Od 0x6376c0): firstMsg zeroed ahead of its
+    // first value, and a counter zeroed beside totalLines that nothing
+    // touches again (name not recovered); unconfirmed.
+    int lastMsg = msgCount - (msgCount - position);
+    int firstMsg = 0;
+    firstMsg = lastMsg - numLines + 1;
     if (firstMsg < 0)
         firstMsg = 0;
 
-    int msgNbr = (firstMsg + currMsg) % maxLines;
-    int totalLines = 0;
+    int msgNbr = (currMsg + firstMsg) % maxLines;
+    int unused = 0;
+    int numLineArray[20];
     int lineNbr = 0;
-    int i;
-    for (i = firstMsg; i <= lastMsg; i++) {
+    int totalLines = 0;
+    for (int i = firstMsg; i <= lastMsg; i++) {
         numLineArray[lineNbr] =
             widget->Font->LineLength(msgArray[msgNbr].sText, widget->width);
         msgNbr = GetNextMsgNbr(msgNbr);
@@ -951,19 +961,20 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
         lineNbr++;
     }
 
-    lineNbr = 0;
+    int droppedLine = 0;
     while (totalLines > numLines) {
-        totalLines -= numLineArray[lineNbr];
+        totalLines -= numLineArray[droppedLine];
         firstMsg++;
-        lineNbr++;
+        droppedLine++;
     }
 
-    msgNbr = (firstMsg + currMsg) % maxLines;
-    for (i = firstMsg; i <= lastMsg;) {
+    msgNbr = (currMsg + firstMsg) % maxLines;
+    int msg = firstMsg;
+    while (msg <= lastMsg) {
         strcat(widgetText, msgArray[msgNbr].sText);
-        if (i < lastMsg)
+        if (msg < lastMsg)
             strcat(widgetText, DATA_COMPGEN(0x006603bc, chatLineBreak, "\n"));
-        i++;
+        msg++;
         msgNbr = GetNextMsgNbr(msgNbr);
         if (msgNbr == currMsg)
             break;
@@ -1905,6 +1916,9 @@ bool HandleMPlayerLaunch()
     return true;
 }
 
+// SoD 3.1 (replaced in Complete): /Od 0x63a070 tests InitRemote's result
+// and returns false when it fails (through the hourglass's destructor);
+// Complete calls it and goes on.
 VA(0x00555ef0, 0x3E4)
 DC_ADDRESS(0x11dbbc, 0x22c)
 DC_LOC(2045, 99)
@@ -1915,10 +1929,11 @@ bool LobbyLaunchConnect()
         gpGame->sSetup.m_path, gpGame->sSetup.cFilename, 0);
 
     if (gbMPlayer) {
-        if (HandleMPlayerLaunch())
-            return true;
-        RemoteCleanup();
-        return false;
+        if (!HandleMPlayerLaunch()) {
+            RemoteCleanup();
+            return false;
+        }
+        return true;
     }
 
     logFile.Log(DATA_COMPGEN(0x00682d7c, lobbyGettingSettings,
@@ -1928,11 +1943,16 @@ bool LobbyLaunchConnect()
     if (!connection)
         return false;
 
+    // Dead in retail (SoD 3.1 /Od 0x63a070): a host flag set in the
+    // create-session arm, and the connection pointer cleared after its
+    // delete below; nothing reads either (flag name ours). Unconfirmed.
+    bool isHost = false;
     if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
             DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE;
         logFile.Log(DATA_COMPGEN(0x00682d68, lobbyIsHost,
                                 "We are the host...."));
+        isHost = true;
     } else {
         logFile.Log(DATA_COMPGEN(0x00682d54, lobbyIsGuest,
                                 "We are a guest...."));
@@ -1970,6 +1990,7 @@ bool LobbyLaunchConnect()
     strncpy(gConfig.cNetName,
             connection->lpPlayerName->lpszShortNameA, 21);
     delete connection;
+    connection = NULL;
     // Retail bug: the name field is char[21], so this terminator lands on
     // the byte after it in gConfig.
     gConfig.cNetName[21] = 0;
@@ -1977,8 +1998,8 @@ bool LobbyLaunchConnect()
                             "Username=[%s]"),
                 gConfig.cNetName);
 
-    iMPNetProtocol = MP_TCP;
     giNumHumanPlayers = 1;
+    iMPNetProtocol = MP_TCP;
     iMPBaseType = 1;
     InitRemote(MP_TCP, gConfig.cNetName);
     int version = g_installedGameContext;
@@ -2079,9 +2100,11 @@ void HandlePlayerDrop(unsigned long dpid)
 
     if (g_playerTurn == playerPos
         && !gpGame->playerDead[playerPos]) {
-        int priorPlayer = GetPriorPlayer(g_playerTurn);
-        giCurPlayer = priorPlayer;
-        g_playerTurn = priorPlayer;
+        giCurPlayer = GetPriorPlayer(g_playerTurn);
+        // Dead in retail (SoD 3.1 /Od 0x63a830): the dropped player's turn
+        // slot saved in a local nothing reads (name ours); unconfirmed.
+        int droppedTurn = g_playerTurn;
+        g_playerTurn = giCurPlayer;
 
         if (pDPlay->IsHost()) {
             if (giCurPlayer == gpGame->GetLocalPlayerGamePos()) {
