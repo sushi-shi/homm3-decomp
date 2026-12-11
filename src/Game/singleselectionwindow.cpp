@@ -1363,7 +1363,7 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
             m_assignedPos = m_humanPlayers[i].m_playerPos;
             m_humanPlayers[i].m_playerPos = pos;
             m_humanPlayers[i].m_heroIndex = -1;
-            m_humanPlayers[i].m_townIndex = -1;
+            m_humanPlayers[i].m_townType = -1;
             return true;
         }
         ++i;
@@ -3435,9 +3435,9 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 
     for (i = 0; i < kNumPlayers; ++i) {
         netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
-        netPlayerHandler.m_humanPlayers[i].m_townIndex = -1;
+        netPlayerHandler.m_humanPlayers[i].m_townType = -1;
         netPlayerHandler.m_computerPlayers[i].m_heroIndex = -1;
-        netPlayerHandler.m_computerPlayers[i].m_townIndex = -1;
+        netPlayerHandler.m_computerPlayers[i].m_townType = -1;
     }
     SetHumanSlot();
     MakeHeroFilter();
@@ -4917,7 +4917,7 @@ void TSingleSelectionWindow::SetHumanSlot()
                             ? &m_localHeader
                             : &SelectionHeaders[currentMap];
                         player->m_playerPos = x;
-                        player->m_townIndex = header->m_setup.alignment[x];
+                        player->m_townType = header->m_setup.alignment[x];
                     }
                 }
                 return;
@@ -5186,9 +5186,9 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         UpdateGameVars();
         for (i = 0; i < kNumPlayers; ++i) {
             netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
-            netPlayerHandler.m_humanPlayers[i].m_townIndex = -1;
+            netPlayerHandler.m_humanPlayers[i].m_townType = -1;
             netPlayerHandler.m_computerPlayers[i].m_heroIndex = -1;
-            netPlayerHandler.m_computerPlayers[i].m_townIndex = -1;
+            netPlayerHandler.m_computerPlayers[i].m_townType = -1;
         }
         SetHumanSlot();
         MakeHeroFilter();
@@ -5472,8 +5472,8 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
                 player = netPlayerHandler.GetCompPlayerInPos(i);
             if (player->IsHuman())
                 request.m_isHumanSeat[i] = 1;
-            int townIndex = player->m_townIndex;
-            townChoice = static_cast<TTownType>(townIndex);
+            int townType = player->m_townType;
+            townChoice = static_cast<TTownType>(townType);
         }
 
         std::string path(DATA_COMPGEN(0x006837d4, randomMapsPrefix,
@@ -5697,11 +5697,11 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             if (!m_commonGameContext)
                 legal &= ~0x100;
             townType = pick_prev_alignment(legal, townType);
-            pThisPlayer->m_townIndex = townType;
+            pThisPlayer->m_townType = townType;
             CTownUpdateMsg netMsg(i, townType);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
-                       static_cast<TTownType>(pThisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
+                       static_cast<TTownType>(pThisPlayer->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                        false);
         }
         break;
@@ -5726,11 +5726,11 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             if (!m_commonGameContext)
                 legal &= ~0x100;
             townType = pick_next_alignment(legal, townType);
-            pThisPlayer->m_townIndex = townType;
+            pThisPlayer->m_townType = townType;
             CTownUpdateMsg netMsg(i, townType);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
-                       static_cast<TTownType>(pThisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
+                       static_cast<TTownType>(pThisPlayer->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                        false);
         }
         break;
@@ -6459,8 +6459,8 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
                 gpGame->sSetup.startingBonus[i] =
                     static_cast<signed char>(pPlayer->m_startBonusIndex);
                 gpGame->sSetup.startingHero[i] = -1;
-                if (pPlayer->m_townIndex != -1)
-                    gpGame->sSetup.alignment[i] = TTownType(pPlayer->m_townIndex);
+                if (pPlayer->m_townType != -1)
+                    gpGame->sSetup.alignment[i] = TTownType(pPlayer->m_townType);
                 else if (pPlayer->IsHuman())
                     gpGame->sSetup.alignment[i] =
                         m_currentHeader->m_setup.alignment[i];
@@ -7652,7 +7652,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
             setup->playerPos[pos] = pos;
             player->m_playerPos = pos;
             player->m_heroIndex = -1;
-            player->m_townIndex = -1;
+            player->m_townType = -1;
             MakeHeroFilter();
         }
     }
@@ -8094,7 +8094,7 @@ void TSingleSelectionWindow::UpdateTown(
     if (!pPlayer)
         pPlayer = netPlayerHandler.GetCompPlayerInPos(pos);
     if (pPlayer) {
-        pPlayer->m_townIndex = town;
+        pPlayer->m_townType = town;
         pPlayer->m_heroIndex = -1;
         MakeHeroFilter();
         CheckFaces();
@@ -8248,7 +8248,7 @@ TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (slotAtt->HasRandomAlignment || HasMultipleTowns(gamePos))
-        return static_cast<TTownType>(player->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        return static_cast<TTownType>(player->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     return pick_alignment(
         static_cast<unsigned short>(slotAtt->legal_alignments), true);
 }
@@ -8889,9 +8889,9 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
             if (!player)
                 player = netPlayerHandler.GetCompPlayerInPos(i);
             if (player && GetDisplayTown(i) == TOWN_CONFLUX) {
-                player->m_townIndex = eTownNeutral;
+                player->m_townType = eTownNeutral;
                 // Mac 0:0x1863d8 passes the stored town, not a literal.
-                UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townIndex), false);
+                UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townType), false);
             }
         }
     }

@@ -182,7 +182,7 @@ SIZE(GameSelectionHeadersStruct, 0xCA4);
 class CNetPlayerHandlerPlayer : public CNetPlayerInfo {
 public:
     int m_heroIndex;  // +0x20
-    int m_townIndex;  // +0x24
+    int m_townType;  // +0x24
 
     int m_availableHeroesCount;  // +0x28
     int m_availableHeroes[16];  // +0x2c
@@ -203,7 +203,7 @@ public:
     CNetPlayerHandlerPlayer()
     {
         m_heroIndex = -1;
-        m_townIndex = -1;
+        m_townType = -1;
         m_availableHeroesCount = 0;
         m_startBonusIndex = 3;
         m_playerPos = -1;
@@ -228,7 +228,7 @@ public:
     {
         dpid = 0;
         m_playerPos = -1;
-        m_townIndex = -1;
+        m_townType = -1;
         m_heroIndex = -1;
     }
 
@@ -239,7 +239,7 @@ public:
     DC_LOC(138, 5)
     void ResetAdvancedOptions()
     {
-        m_townIndex = -1;
+        m_townType = -1;
         m_playerPos = -1;
         m_heroIndex = -1;
     }
