@@ -265,6 +265,8 @@ bool InitializeHeroTraitsTable()
     return true;
 }
 
+// Dead in retail (debug build only; SoD 3.1 /Od 0x580180, unconfirmed in
+// Complete): the headers of InitializeHeroClassTraitsTable's check below.
 #ifdef _DEBUG
 #include <stdio.h>
 #include <windows.h>
