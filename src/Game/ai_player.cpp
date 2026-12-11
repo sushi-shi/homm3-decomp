@@ -5464,8 +5464,8 @@ long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
     playerData* player = &gpGame->player[player_id];
     long best = 10;
     for (int i = 0; i < player->numHeroes; ++i) {
-        hero* bestHero = gpGame->GetHero(player->heroes[i]);
-        long value = AI_get_equip_value(artifact, bestHero, false);
+        hero* currentHero = gpGame->GetHero(player->heroes[i]);
+        long value = AI_get_equip_value(artifact, currentHero, false);
         if (value > best)
             best = value;
     }
