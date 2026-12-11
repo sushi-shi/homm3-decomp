@@ -1848,20 +1848,20 @@ MAC_ADDRESS(0x0f5d3c, 0x554)
 DC_LOC(1732, 95)
 void hero::Deallocate(bool bGameLoaded, bool remote_move)
 {
-    bool freedTownVisitor = false;
+    bool wasTownGarrison = false;
     int townId = gpGame->GetTownId(mapX, mapY, mapZ);
     if (townId >= 0) {
         town* visited = gpGame->GetTown(townId);
         if (visited->garrisonHero == id) {
             visited->garrisonHero = -1;
-            freedTownVisitor = true;
+            wasTownGarrison = true;
         }
     }
 
     if (bGameLoaded && !remote_move) {
         CMCDeadHero change(id, get_location());
         SendMapChange(&change);
-        gpGame->record_hide_hero(this, -1, freedTownVisitor);
+        gpGame->record_hide_hero(this, -1, wasTownGarrison);
     }
 
     int oldOwner = playerOwner;
