@@ -5261,6 +5261,10 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // begin/end iterator factories for the copies each give 97.85 (the trailing
 // clear() expansions move); the state oracle finds no compiler state for
 // the [eax+esi] residual, and a combo-loop counter of its own is flat.
+// 2026-12-11: the oracle's addr knob sees no two-register address here (the
+// strength-reduced traits address is not formed through its hooks), and
+// its bins knob finds nothing. Flat: a block-scoped counter for the first
+// traits copy; a traits reference local in the combo loop 99.97.
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence

@@ -1064,6 +1064,14 @@ const char* t_crossover_options::getIconResourceName(void* activeCampaign,
 // state reaches it). The SoD score accessor in getCrossoverSlot 98.71,
 // reusing one index variable flat, the compare's operands swapped 97.82,
 // the scan indexing m_mapScores at every use 94.91.
+// 2026-12-11: the residual is the order of the two strength-reduced
+// induction variables' preheader stores (score*20 into [ebp+0x10], source*20
+// = -20); the state oracle (handles, phase, inline, rotate, color,
+// priority, bins, addr) finds no state for it. Flat: `!(order < ...)`, a
+// const info reference, a static_cast source store, an info pointer
+// local, getMapScore(source) in the compare, the score zero hoisted out
+// of the for head. The SoD continue form and nested ifs (95.55, inline
+// budget) keep the same store order.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
 std::string t_crossover_options::getText(void* campaignHeader,
