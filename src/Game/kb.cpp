@@ -909,7 +909,7 @@ static void ShowCongrats(int hsType);
 
 static int DoNewGame();
 static bool DoCampaignWindow();
-static int DoCampaignWindow(bool newGame, int campaignSet);
+static bool DoCampaignWindow(bool newGame, int campaignSet);
 static int DoSinglePlayerWindow();
 static int DoMultiPlayerWindow();
 static int DoLoadGame();
@@ -920,7 +920,12 @@ static int PickLoadGame();
 MAC_ADDRESS(0x10e810, 0x40)
 static void openCampaignVideo()
 {
-    VideoOpen(33, 0, 0, 800, 600, 1, false, true);
+    // The /Od SoD 3.1 build (0x58ae70) keeps the origin in two constant
+    // locals (0, 370); Complete opens the video at the top (retail
+    // +0x484 pushes 0).
+    const int x = 0;
+    const int y = 0;
+    VideoOpen(33, x, y, 800, 600, 1, false, true);
 }
 
 // Dreamcast exposes this source boundary and its
@@ -1699,10 +1704,11 @@ static int DoNewGame()
     return gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID;
 }
 
-// Original DoCampaignWindow, DC kb.cpp:1962, dc 0xe15b0. DC proves the int
-// return and records a lowered byte newGame; semantic bool here is inferred.
-// Oldmain1732/1744 call this operation: the first tests its int result,
-// the second discards it. Complete expands both calls and adds a campaign
+// Original DoCampaignWindow, DC kb.cpp:1962, dc 0xe15b0. DC's older build
+// returns int and records a lowered byte newGame; the /Od SoD 3.1 body
+// (0x58e000, with the campaign-set parameter) returns bool, and its callers
+// mask the result. Oldmain1732/1744 call this operation: the first tests its
+// result, the second discards it. Complete expands both calls and adds a campaign
 // set to the window constructor; the overload's second parameter is inferred
 // from those retail arguments. Keep the two modal-object lifetimes here.
 // Mac 0x10fd08 returns zero on chooser cancellation; 0x10fd44 retries
@@ -1710,7 +1716,7 @@ static int DoNewGame()
 // the campaign-set front end below retail's 30 blocks and 44 calls; a common
 // recomputed return adds two comparison blocks. An int/byte return is flat.
 MAC_ADDRESS(0x10fca0, 0xc8)
-static int DoCampaignWindow(bool newGame, int campaignSet)
+static bool DoCampaignWindow(bool newGame, int campaignSet)
 {
     gbInCampaign = true;
     while (1) {
@@ -1721,14 +1727,16 @@ static int DoCampaignWindow(bool newGame, int campaignSet)
         openCampaignVideo();
         VideoPause();
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
-            return 0;
+            return false;
         {
             TCampaignBrief campaignBrief(newGame, false);
             campaignBrief.DoModal();
         }
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
-            return 1;
+            return true;
     }
+    // Dead in retail (SoD 3.1 /Od 0x58e0d5): the loop never falls out.
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
 
 // Mac retains DoCampaignWindow(true, set) in all three campaign-set arms

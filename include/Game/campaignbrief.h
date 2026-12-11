@@ -285,10 +285,12 @@ public:
         // to. CampaignBriefHandler's OK arm asks the header in one call:
         // retail keeps the campaign, storage and scenario pointers in EAX
         // (0x45b9d4..) and prices the lookup as one top-level inline site
-        // between the map header's constructor and destructor. Name inferred.
+        // between the map header's constructor and destructor. The /Od
+        // SoD 3.1 body (0x4a2b90) indexes the vector itself, not through
+        // getScenario.
         int getStartOptionPlayer(int which, int choice)
         {
-            return getScenario(which)->getStartOptionPlayer(choice);
+            return m_scenarios[which]->getStartOptionPlayer(choice);
         }
 
         void clearScenarios();
