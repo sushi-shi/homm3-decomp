@@ -7976,14 +7976,13 @@ bool type_random_map_generator::placeObjectInZone(type_object* object, TRmgZone*
 // cover the entrance's lower and side neighbors. A reachable positive-cost
 // cell uses its path predecessor; a zero-cost cell selects a same-zone open
 // neighbor, falling back to the cell directly below. All names are provisional.
-// Exact with canonical position addition at the search, fallback and marking
-// sites, a copied marking offset, and the byte-valued gate query. The initial
-// scalar lookup and named unsigned movement cost recover the level/zone homes.
-// Copy then += falls well short. Declaring the result coordinate beside the
-// offsets restores the final three-load order.
-// Both retained calls, all 466 bytes, and the five local offsets reproduce.
-// Editor residual (99.48): an ESI/EDI swap; one direction counter for both
-// loops, declared at any of three points, is flat (2026-12-06).
+// Written as the /Od SoD 3.1 game has it (0x614d20, byte-equal at /Od):
+// locals up front in that frame order, one direction counter and one cell
+// pointer for both loops, the cell read through getZone(),
+// getMovementCost() (twice), getPreviousTile() and the by-value map
+// lookup, separate continue/break tests, the fallback from offsets[0] and
+// the marking through setObstacleFill() and setConnection(). Map editor
+// 99.48 -> 100, the game stays exact.
 // North is up; digits are offset indices (probe order) around the
 // portal position P.
 //   2 P 1
@@ -7996,38 +7995,39 @@ bool type_random_map_generator::placeMonolithBorderGuard(
     TRmgVector offsets[5] = {
         TRmgVector(0, 1), TRmgVector(1, 0), TRmgVector(-1, 0), TRmgVector(1, 1), TRmgVector(-1, 1)
     };
+    int direction;
+    TRmgMapItem* item;
     TRmgMapPosition borderPosition;
-    const int directionCount = sizeof(offsets) / sizeof(offsets[0]);
+    TRmgMapPosition nearby;
+    int zoneIndex;
+    int color;
+
     buildZoneConnectionPaths();
-    TRmgMapItem* item = m_map.getMapItem(position.m_x, position.m_y, position.m_z);
-    int zoneIndex = item->m_zone;
-    unsigned movementCost = item->m_cost;
-    if (movementCost >= RMG_REACHED_COST_LIMIT)
+    item = m_map.getMapItem(position);
+    zoneIndex = item->getZone();
+    if (item->getMovementCost() >= RMG_REACHED_COST_LIMIT)
         return false;
-    if (movementCost > 0) {
-        borderPosition = item->m_previousTile;
+    if (item->getMovementCost() > 0) {
+        borderPosition = item->getPreviousTile();
     } else {
-        int direction;
-        for (direction = 0; direction < directionCount; ++direction) {
+        for (direction = 0; direction < 5; ++direction) {
             borderPosition = position + offsets[direction];
-            TRmgMapItem* nearby = m_map.getMapItem(borderPosition);
-            if (nearby->m_zone == zoneIndex
-                && nearby->hasPathClearance())
+            item = m_map.getMapItem(borderPosition);
+            if (item->getZone() != zoneIndex)
+                continue;
+            if (item->hasPathClearance())
                 break;
         }
-        if (direction == directionCount) {
-            borderPosition = position + TRmgVector(0, 1);
-        }
+        if (direction == 5)
+            borderPosition = position + offsets[0];
     }
-    int color = placeBorderGuard(borderPosition, RMG_SINGLE_BORDER_GUARD, zone);
+    color = placeBorderGuard(borderPosition, RMG_SINGLE_BORDER_GUARD, zone);
     if (color >= 0) {
-        for (int direction = 0; direction < directionCount; ++direction) {
-            TRmgVector offset = offsets[direction];
-            TRmgMapPosition nearby = position + offset;
-            TRmgMapItem* neighbor = m_map.getMapItem(nearby);
-            neighbor->setObstacleFill(1);
-            neighbor->m_connection.m_guardColor = color;
-            neighbor->m_connection.m_present = 1;
+        for (direction = 0; direction < 5; ++direction) {
+            nearby = position + offsets[direction];
+            item = m_map.getMapItem(nearby);
+            item->setObstacleFill(1);
+            item->setConnection(true, color);
         }
     }
     return color >= 0;
