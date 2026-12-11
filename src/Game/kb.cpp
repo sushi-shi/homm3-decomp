@@ -1194,6 +1194,17 @@ void ShowCredits()
 // `gbGameOver = 0; g_runStartEventsOnEntry = 1; goto runGame` tails
 // (+0x1735, +0x1860, each `xor edi, edi; jmp`), where ours tail-merges
 // the first into the second: a consequence of the register choice.
+// 2026-12-11 lane OM5: the menu arms that go back to the menu (DoNewGame
+// or DoLoadGame refused, high scores, credits) jump to the top of the loop
+// body, past the `!unused` test, in all three native bodies: /Od SoD 3.1
+// (0x58cba0, where the game-over `continue` and the loop end go to the test
+// at 0x58cb96), Dreamcast (1442/1539 branch to line 1204, scope depth 2,
+// while 1718 and 1828/1829 branch to the 1202 test) and retail (five jumps
+// to +0x462, three to +0x457). `continue` reached the test; a label at the
+// top of the body and `goto` restore the arms and make the menu its own
+// natural loop (depth 2 inside the outer one): 93.22 -> 93.84, and with
+// the DrawProgressCount guard lever 95.86 -> 96.84. Every /Od jump now
+// targets SoD's statement (the arm order and the intro video aside).
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1300,6 +1311,12 @@ int oldmain()
 
     int unused = 0;
     while (!unused) {
+        // The menu arms that return to the menu jump here, past the loop
+        // test: /Od SoD 3.1 (0x58ce4f, 0x58ce62, 0x58d310, 0x58d31a ->
+        // 0x58cba0), Dreamcast (1442, 1539 -> line 1204) and retail
+        // (+0xb5f.. -> +0x462) all bypass `!unused`; the game-over
+        // `continue` and the loop end reach the test (+0x457).
+    mainMenu:
         if (!mainBack) {
             mainBack = ResourceManager::GetBitmap16(
                 DATA_COMPGEN(0x0067f708, oldMainMenuBackground,
@@ -1375,13 +1392,13 @@ int oldmain()
         switch (command) {
         case TMainMenu::NEW_GAME_ID: {
             if (!DoNewGame())
-                continue;
+                goto mainMenu;
             break;
         }
 
         case TMainMenu::LOAD_GAME_ID: {
             if (!DoLoadGame())
-                continue;
+                goto mainMenu;
             g_runStartEventsOnEntry = 0;
             break;
         }
@@ -1396,11 +1413,11 @@ int oldmain()
             g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                                    g_gameSelectBack->GetHeight(),
                                    gpWindowManager->screenBitmap, 0, 0, false);
-            continue;
+            goto mainMenu;
 
         case TMainMenu::CREDITS_ID:
             ShowCredits();
-            continue;
+            goto mainMenu;
 
         case TMainMenu::RESTART_ID: {
             gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
