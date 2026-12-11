@@ -2848,7 +2848,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
 
     if (gamePos == iPlayer[0]) {
         NormalDialogTimeOut(
-            (*GameText)[GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED],
+            (*GameText)[GENERAL_TEXT_COMBAT_CURRENT_PLAYER_LEFT],
             NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         msg.id = MESSAGE_EXECUTIVE;
         msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
@@ -2856,7 +2856,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
     }
 
     NormalDialogTimeOut(
-        (*GameText)[GENERAL_TEXT_COMBAT_REMOTE_PLAYER_DROPPED],
+        (*GameText)[GENERAL_TEXT_COMBAT_OTHER_PLAYER_LEFT],
         NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
     SideRetreated[1] = 1;
     ResetCycleTimers();

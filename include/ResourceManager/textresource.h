@@ -551,9 +551,11 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_COMBAT_ROUND = 413,
     GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT = 414,
     GENERAL_TEXT_FIRST_AID_HEAL_FORMAT = 415,
-    // HandleCombatPlayerDrop's two 15-second notification rows.
-    GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED = 416,
-    GENERAL_TEXT_COMBAT_REMOTE_PLAYER_DROPPED = 417,
+    // HandleCombatPlayerDrop's two 15-second notices: "The current player
+    // left the game!" when the attacker dropped, "Other player left the
+    // game!  You won!" when the defender did.
+    GENERAL_TEXT_COMBAT_CURRENT_PLAYER_LEFT = 416,
+    GENERAL_TEXT_COMBAT_OTHER_PLAYER_LEFT = 417,
     GENERAL_TEXT_VIEW_HERO_STATS = 418,
     GENERAL_TEXT_VIEW_ENEMY_HERO_STATS = 419,
     GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT = 420,
