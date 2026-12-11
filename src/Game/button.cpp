@@ -39,9 +39,16 @@
 #include "winmgr.h"
 #include "winmm_thunks.h"
 
+// Both defined with a zero, the sample first: retail's button .bss holds
+// click_sample (0x694da4) ahead of the latch (0x694da8), the definition
+// order of VC6's explicit zeros (the walk would put the latch first), and
+// Dreamcast's button.obj keeps both in .data in that order.
+DATA(0x00694da4)
+sample* button::click_sample = NULL;
+
 // homm2 BUTTON.cpp's file-static modifier latch, same name and role.
 DATA(0x00694da8)
-static int g_leftRightSave;
+static int g_leftRightSave = 0;
 
 // No claim: inlined at the head of the textButton constructor.
 DC_ADDRESS(0x0570a4, 0x8c)
@@ -520,5 +527,3 @@ int type_func_button::Main(message& msg)
     return result;
 }
 
-DATA(0x00694da4)
-sample* button::click_sample;
