@@ -1059,6 +1059,16 @@ void ShowCredits()
 // sites between lines ~1331 and ~1484, or DrawProgressCount +8..+11; the
 // /Od body pins everything but tuple-only syntax there, so the remaining
 // gap is Complete-only source the /Od build cannot show.
+// 2026-12-11 declaration types (they change convert tuples, not /Od code):
+// of this body's 43 convert-bearing statements, the literal arguments'
+// second converts are pinned `const char*` by Dreamcast and HD Android for
+// ShutDown, GetPalette, GetPalette24, GetFont, GetBitmap16, launch_sample
+// and StartMP3; base-pointer converts by HD's Dispose/AddManager/
+// RemoveManager/TransmitRemoteData; the integer ones by field layout and
+// /Od. Only NewMap's `char*` (DC/HD) is native-backed: 2985 -> 2983.
+// Unbacked `char*` for playFramedVideo (-2) and a non-const
+// completeCurrentMap (-1) reach 2980; real C2 is 91.16 over 2960..2990,
+// so types cannot supply the ~95..125 tuples.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)

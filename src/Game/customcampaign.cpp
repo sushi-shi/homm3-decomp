@@ -2051,6 +2051,13 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // decision but the bonus and crossover vector constructors; that form
 // needs root cb 620..635 (600 adds a bitset<129>::operator[] call), so
 // it is still about 60 tuples heavy, and /Od has the flags in place.
+// 2026-12-11 declaration types: no native symbol covers this reader or its
+// helpers. Type-only tuples here are few: readValue<signed char> for the
+// two signed-char members saves 2 (597 -> 595, unbacked, not kept); the
+// flags byte's five promotions are pinned by Mac's byte local and /Od; the
+// option `new`s' derived-to-base converts and every `new`'s delete-on-throw
+// cleanup (retail sets EH state 2 around each constructor) are fixed. Real
+// C2 is 95.83 over 585..600, so types cannot supply the ~165.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
