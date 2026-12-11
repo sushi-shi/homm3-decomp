@@ -742,6 +742,8 @@ void restoreStreamPosition()
     LeaveCriticalSection(&gpSoundManager->section_MP3_change);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x6937e0, confirmed in Complete):
+// nothing calls it, so the linker drops its body.
 // The play-only worker, between ProcessMP3Stop and ProcessStopAndPlayMP3.
 // No retail body: nothing starts it, so `/OPT:REF` drops it. Retail's mss32
 // names are pulled `AIL_set_stream_position`, `AIL_start_stream`,
