@@ -552,7 +552,7 @@ void type_AI_combat_data::cast_area_effect(type_spell_choice& choice, type_AI_co
 
 VA(0x00425260, 0x180)
 DC_ADDRESS(0x02aa7c, 0xbe)
-MAC_ADDRESS(0x02731c, 0x130)  // MAC_ABSTRACTION_FROM(tokens1:2e83d8cf12a8,47.7564): DC 0x2aaba/0x2aabc reads both heroes directly; the getHero facade was inferred from an indistinguishable Mac load.
+MAC_ADDRESS(0x02731c, 0x130)  // DC 0x2aaba/0x2aabc reads both heroes directly; the getHero facade was inferred from an indistinguishable Mac load.
 DC_LOC(658, 31)
 void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_combat_data& defender) const
 {

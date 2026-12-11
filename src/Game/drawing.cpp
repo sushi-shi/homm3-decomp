@@ -477,7 +477,7 @@ void combatManager::ResetLimitCreature()
 
 VA(0x00493780, 0x44)
 DC_ADDRESS(0x083e58, 0x34)
-MAC_ADDRESS(0x0a4ef0, 0x7c)  // MAC_ABSTRACTION_FROM(tokens1:a5bce575ad68,100.0000): restore DC 0x83e80's coordinate update overload; Mac expands the same bounds, but the wrapper changes width/height instruction scheduling.
+MAC_ADDRESS(0x0a4ef0, 0x7c)
 DC_LOC(492, 11)
 void combatManager::UpdateCombatArea()
 {

@@ -5561,7 +5561,7 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
 }
 
 VA(0x004e3c60, 0x70)
-MAC_ADDRESS(0x104904, 0x84)  // MAC_ABSTRACTION_FROM(tokens1:1e1c32ce6d8d,53.0303): canonical Hero.h:981 getSecondarySkill reads replace the direct packed-mastery loads; same lbz/extsb tests, but the inline boundary grows the CW frame by 16 bytes.
+MAC_ADDRESS(0x104904, 0x84)
 TCreatureType hero::getNecromancyCreature()
 {
     if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
