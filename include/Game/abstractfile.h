@@ -20,24 +20,6 @@ public:
     virtual int write(const void* data, int size) = 0;
 };
 
-// TODO: sweep the codebase for hand-rolled scalar read/write patterns and
-// route them through these helpers. The shape to look for is a local staging
-// scalar whose address is handed straight to read()/write() - e.g.
-// `charBuffer = m_owner; outfile->write(&charBuffer, sizeof(charBuffer));` or
-// the same with a braced scope per field. hero::save has 49 scalar helper
-// calls and eleven direct buffer writes. The helper lifetimes reproduce
-// retail's 0x8 frame; the earlier function-scope staging buffers used 0x1c.
-// This is an inferred interface, not a recovered template declaration.
-// The rmg record writers (78 braced fields) and the seer-hut quest writers
-// (7) were such braced scopes: each is byte-identical as a writeValue call,
-// where merely dropping the braces moves bytes.
-// town::save, SavedGameHeader::Save, and the NewSMapHeader and mapcell
-// readers still stage by hand, and several of them sit below 100%
-// on frame-size residuals. Check each against its own retail bytes before
-// converting - a staging local that is genuinely two distinct variables
-// (town::load and town::save each need a SECOND char local for the position
-// and dock fields) must stay two.
-
 // Complete native serialization: the output-reference overload
 // reads one native scalar into caller-owned storage and preserves the actual
 // int byte count, including short reads and errors. The existing value reader
