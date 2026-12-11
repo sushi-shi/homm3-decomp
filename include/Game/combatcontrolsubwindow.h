@@ -136,7 +136,7 @@ public:
     textWidget* m_attackText;           // +0x3c, full-stat arm only
     textWidget* m_defenseText;          // +0x40, full-stat arm only
     textWidget* m_damageText;           // +0x44, full-stat arm only
-    textWidget* m_speedText;            // +0x48, full-stat arm only
+    textWidget* m_healthText;            // +0x48, full-stat arm only
     iconWidget* m_moraleIcon;            // +0x4c, full-stat arm only
     iconWidget* m_luckIcon;              // +0x50, full-stat arm only
     textWidget* m_countText;             // +0x54, full-stat arm only

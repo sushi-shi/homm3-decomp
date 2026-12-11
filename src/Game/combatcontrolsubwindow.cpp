@@ -580,15 +580,15 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89f, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_damageText);
 
-        const char* speedName = (*GameText)[GENERAL_TEXT_HEALTH_LABEL];
-        sprintf(gText, "%s:", speedName);
+        const char* healthName = (*GameText)[GENERAL_TEXT_HEALTH_LABEL];
+        sprintf(gText, "%s:", healthName);
         Widgets.push_back(new textWidget(
             9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a0, font::LEFT_JUSTIFIED, 0, 8));
-        m_speedText = new textWidget(
+        m_healthText = new textWidget(
             9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x8a1, font::RIGHT_JUSTIFIED, 0, 8);
-        Widgets.push_back(m_speedText);
+        Widgets.push_back(m_healthText);
 
         const char* moraleName = (*GameText)[GENERAL_TEXT_MORALE];
         sprintf(gText, "%s:", moraleName);
@@ -706,7 +706,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         m_damageText->SetText(buffer);
 
         sprintf(buffer, "%d", info.sMonInfo.hitPoints);
-        m_speedText->SetText(buffer);
+        m_healthText->SetText(buffer);
 
         m_moraleIcon->SetIconFrame(info.GetMorale(true) + 3);
         m_luckIcon->SetIconFrame(info.GetLuck(true) + 3);
