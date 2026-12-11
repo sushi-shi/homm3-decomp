@@ -8979,6 +8979,15 @@ void game::ProcessOnMapHeroes()
 // readers in their SoD 3.1 form it is 99.98 again (one load scheduled after
 // the next); `homm3 vc6 states` finds it exact at most handle shifts (mod
 // 64), a unit-state dip of an unchanged body.
+// 2026-12-11 (lane OU): the body now follows the /Od SoD 3.1 build
+// (0x5531a0) where it differed: bSChangeSounds and a dead terrain-music copy
+// declared ahead of isDiff (the copy as ReceiveSaveGame keeps it), pSmack
+// initialized between smack and dlg, two dead counters (Dreamcast's attempts
+// and queueSize) zeroed after Start, the end message a temporary whose
+// result goes to iReturn, done set on the declined retry, the confirmation
+// test a separate if, and no numMsgs increment. Retail bytes are unchanged
+// (99.98, still the same handle-state residue: exact at +11..+22 and other
+// shifts before the top of the unit).
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
@@ -8991,10 +9000,13 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
 
     CGameTransmitMainMsg* pGameTransmitMainMsg =
         CGameTransmitMainMsg::CreateMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
+    int bSChangeSounds;
+    int changeSounds;
     bool isDiff = false;
     unsigned long diffSize = 0;
-    int bSChangeSounds = gpSoundManager->m_playSounds;
+    bSChangeSounds = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
+    changeSounds = gpSoundManager->m_currentTerrainMusic;
     gpSoundManager->SwitchAmbientMusic(-1);
     gpSoundManager->m_playSounds = bSChangeSounds;
 
@@ -9092,8 +9104,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
         ++totalBlocks;
 
     CGameTransferSmack smack;
+    CGameTransferSmack* pSmack = NULL;
     CGameTransferDlg dlg(1);
-    CGameTransferSmack* pSmack;
     if (inGame) {
         smack.Setup(622, 403, true, true);
         smack.SaveScreen();
@@ -9115,6 +9127,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     }
 
     pSmack->Start();
+    int attempts = 0;
+    unsigned long queueSize = 0;
     while (!done) {
         current = data;
         bytesLeft = iFileSize;
@@ -9148,9 +9162,10 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
             0x00677f54, xferFinishedLog,
             "Finished sending data... Now handling requests.."));
         done = true;
-        CGameTransmitEndMsg endMsg(giMonthType, giMonthTypeExtra,
-                                 giWeekType, giWeekTypeExtra, diffSize);
-        TransmitRemoteData(&endMsg, iToWho, false, true);
+        iReturn = TransmitRemoteData(
+            &CGameTransmitEndMsg(giMonthType, giMonthTypeExtra,
+                                 giWeekType, giWeekTypeExtra, diffSize),
+            iToWho, false, true);
     }
     done = false;
 
@@ -9178,6 +9193,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
+                    done = true;
                     if (inGame && iToWho != NET_MESSAGE_RECIPIENT_ALL) {
                         unsigned long killDPID = player[iToWho].dpid;
                         pDPlay->DestroyPlayer(player[iToWho].dpid);
@@ -9217,9 +9233,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                     TransmitRemoteData(&resendEnd, i, false, true);
                 }
             }
-        } else if (pConfirmMsg) {
-
-            ++numMsgs;
+        }
+        if (pConfirmMsg) {
             dataTimeOutStart = GameTime::Get();
             switch (pConfirmMsg->m_subType) {
             case RS_GAME_TRANSMIT_REQ: {
