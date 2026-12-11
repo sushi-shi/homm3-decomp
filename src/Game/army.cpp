@@ -1127,7 +1127,8 @@ void army::animate_missile(army* armyToAttack)
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
             // DC army.cpp:1335/1336 retains the extent calls.
-            // LEVER (flagged, lane OA2): the named result is fly.cpp's
+            // FLAGGED FOR CLEANUP (accepted for 100%, lane OA2, 2026-12-11):
+            // the named result is fly.cpp's
             // Complete-era spelling of this ScrollTo/UpdateCombatArea pair,
             // not proven here; it adds the one handle ahead of CheckLuck
             // that makes do_attack exact (see the note above do_attack).

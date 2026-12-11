@@ -675,3 +675,14 @@ these two bodies really had.
   `kCustomExperienceCheckStr`) do the same: the identifier feeds C2's symbol
   hashes (behavior-catalog C12). The old spelling stays, with a comment
   saying what the string labels, until a spelling with evidence turns up.
+
+## army::animate_missile's named ScrollTo result (lane OA2, 2026-12-11)
+
+- **`army::animate_missile`** (`src/Game/army.cpp`): `bool scrolled =
+  ScrollTo(...); if (!scrolled) UpdateCombatArea(...)` in the flight loop
+  copies fly.cpp's Complete-era spelling of the same pair; nothing proves it
+  here. It adds the one handle ahead of `CheckLuck` that puts the
+  `goodluck.82m` literal (0x17600) inside `army::do_attack`'s handle window
+  after the SoD 3.1 /Od forms of the bodies before `CheckLuck` supplied the
+  other 12 (docs/vc6/handle-offsets.md). Dreamcast's `int luck = iLuck` in
+  CheckLuck would also close it but breaks CheckLuck's /Od exactness.
