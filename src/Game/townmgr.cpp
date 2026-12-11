@@ -7948,6 +7948,11 @@ int TCastleWindow::WindowHandler(message& msg)
 // ones at i == 7 - except the growth column, which the portal has none of.
 // DC 9118/9170 test the built dwelling through town::HasBuilding and
 // 9127/9140 name each row through GetArmyName(type, 2); retail expands both.
+// The row bases are const shorts (DC names BUILDING_ICON_ID, the first; the
+// other names are ours) and the damage suffix is DC's cTemp.
+// Dead in retail (SoD 3.1 /Od 0x6fd850, unconfirmed in Complete): CREATURE_ID,
+// 0x11, the base nothing here reads. Its order and the text sent straight to
+// BroadcastMessage are /Od's form.
 
 VA(0x005dd390, 0x67E)
 DC_ADDRESS(0x17fd08, 0x4fa)
@@ -7955,8 +7960,18 @@ MAC_ADDRESS(0x1e1580, 0x6c4)  // anchor-bracket + arity + townManager thiscall
 DC_LOC(9067, 136)
 void townManager::SetupWell(TCastleWindow* wellWin)
 {
+    const short BUILDING_ICON_ID = 1;
+    const short BUILDING_NAME_ID = 9;
+    const short CREATURE_ID = 0x11;
+    const short CREATURE_NAME_ID = 0x19;
+    const short AVAILABLE_ID = 0x21;
+    const short ATTACK_ID = 0x29;
+    const short DEFENSE_ID = 0x31;
+    const short DAMAGE_ID = 0x69;
+    const short HEALTH_ID = 0x71;
+    const short SPEED_ID = 0x79;
+    const short GROWTH_ID = 0x81;
     message msg;
-    message textMessage;
 
     castleOpen = 1;
     msg.id = MESSAGE_WIDGET;
@@ -7972,7 +7987,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
         else
             currentDwellingIDOff[i] = i;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.codeY = i + 1;
+        msg.codeY = i + BUILDING_ICON_ID;
         msg.extra = DWELLING_0_ID + currentDwellingIDOff[i];
         wellWin->BroadcastMessage(msg);
     }
@@ -7982,17 +7997,17 @@ void townManager::SetupWell(TCastleWindow* wellWin)
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
         sprintf(gText, GetBuildingName(currTown->townType,
                                        DWELLING_0_ID + currentDwellingIDOff[i]));
-        msg.codeY = i + 9;
+        msg.codeY = i + BUILDING_NAME_ID;
         msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
         if (currTown->HasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
             sprintf(gText, "%s %d", (*GameText)[GENERAL_TEXT_CREATURES_AVAILABLE_LABEL],
                     currTown->population[currentDwellingIDOff[i]]);
-            msg.codeY = i + 0x21;
+            msg.codeY = i + AVAILABLE_ID;
             msg.extra = reinterpret_cast<int>(gText);
             wellWin->BroadcastMessage(msg);
         }
-        msg.codeY = i + 0x19;
+        msg.codeY = i + CREATURE_NAME_ID;
         strcpy(gText,
                GetArmyName(gDwellingType[currTown->townType]
                                          [currentDwellingIDOff[i]],
@@ -8004,51 +8019,45 @@ void townManager::SetupWell(TCastleWindow* wellWin)
     if (wellWin->use8) {
         sprintf(gText, "%s %d", (*GameText)[GENERAL_TEXT_CREATURES_AVAILABLE_LABEL],
                 gpTownManager->currTown->summoningPopulation);
-        msg.codeY = 0x28;
+        msg.codeY = AVAILABLE_ID + 7;
         msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
 
-        msg.codeY = 0x20;
+        msg.codeY = CREATURE_NAME_ID + 7;
         strcpy(gText,
                GetArmyName(gpTownManager->currTown->summoningType, 2));
         msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
     }
 
+    char cTemp[40];
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
         TCreatureTypeTraits sMonInfo =
             akCreatureTypeTraits[gDwellingType[currTown->townType][currentDwellingIDOff[i]]];
         sprintf(gText, "%d", sMonInfo.attackSkill);
-        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x29, textMessage.extra);
+                                  i + ATTACK_ID, reinterpret_cast<int>(gText));
         sprintf(gText, "%d", sMonInfo.defenseSkill);
-        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x31, textMessage.extra);
+                                  i + DEFENSE_ID, reinterpret_cast<int>(gText));
         sprintf(gText, "%d", sMonInfo.damageLowBound);
         if (sMonInfo.damageLowBound != sMonInfo.damageHighBound) {
-            char damageText[40];
-            sprintf(damageText, "-%d", sMonInfo.damageHighBound);
-            strcat(gText, damageText);
+            sprintf(cTemp, "-%d", sMonInfo.damageHighBound);
+            strcat(gText, cTemp);
         }
-        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x69, textMessage.extra);
+                                  i + DAMAGE_ID, reinterpret_cast<int>(gText));
         sprintf(gText, "%d", sMonInfo.hitPoints);
-        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x71, textMessage.extra);
+                                  i + HEALTH_ID, reinterpret_cast<int>(gText));
         sprintf(gText, "%d", sMonInfo.speed);
-        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x79, textMessage.extra);
+                                  i + SPEED_ID, reinterpret_cast<int>(gText));
         if (currTown->HasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
             int growth = currTown->get_growth_rate(currentDwellingIDOff[i]);
             sprintf(gText, "%d", growth);
-            textMessage.extra = reinterpret_cast<int>(gText);
             wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                      i + 0x81, textMessage.extra);
+                                      i + GROWTH_ID, reinterpret_cast<int>(gText));
         }
     }
 
@@ -8056,30 +8065,24 @@ void townManager::SetupWell(TCastleWindow* wellWin)
         TCreatureTypeTraits sMonInfo =
             akCreatureTypeTraits[gpTownManager->currTown->summoningType];
         sprintf(gText, "%d", sMonInfo.attackSkill);
-        textMessage.extra = reinterpret_cast<int>(gText);
-        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x30,
-                                  textMessage.extra);
+        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+                                  ATTACK_ID + 7, reinterpret_cast<int>(gText));
         sprintf(gText, "%d", sMonInfo.defenseSkill);
-        textMessage.extra = reinterpret_cast<int>(gText);
-        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x38,
-                                  textMessage.extra);
+        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+                                  DEFENSE_ID + 7, reinterpret_cast<int>(gText));
         sprintf(gText, "%d", sMonInfo.damageLowBound);
         if (sMonInfo.damageLowBound != sMonInfo.damageHighBound) {
-            char damageText[40];
-            sprintf(damageText, "-%d", sMonInfo.damageHighBound);
-            strcat(gText, damageText);
+            sprintf(cTemp, "-%d", sMonInfo.damageHighBound);
+            strcat(gText, cTemp);
         }
-        textMessage.extra = reinterpret_cast<int>(gText);
-        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x70,
-                                  textMessage.extra);
+        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+                                  DAMAGE_ID + 7, reinterpret_cast<int>(gText));
         sprintf(gText, "%d", sMonInfo.hitPoints);
-        textMessage.extra = reinterpret_cast<int>(gText);
-        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x78,
-                                  textMessage.extra);
+        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+                                  HEALTH_ID + 7, reinterpret_cast<int>(gText));
         sprintf(gText, "%d", sMonInfo.speed);
-        textMessage.extra = reinterpret_cast<int>(gText);
-        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x80,
-                                  textMessage.extra);
+        wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+                                  SPEED_ID + 7, reinterpret_cast<int>(gText));
     }
 }
 
