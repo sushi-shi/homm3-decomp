@@ -135,7 +135,11 @@ Two self-checks run after generation and fail the run:
   Complete):` with `<why>` one of `never read`, `never called`, `never
   reached`, `never used`, `redundant`, `debug build only`, and one stands
   directly above each definition claimed only by `OD_ADDRESS` (no `VA`) and
-  each `#ifdef _DEBUG` block.
+  each `#ifdef _DEBUG` block (a file-scope `debug build only` heading above a
+  definition covers the blocks inside it). `homm3 claim-comments` and the
+  full build's claim-comment gate report the same findings over the whole
+  tree, and `homm3 build --fast` fails on them in the sources changed
+  against HEAD.
 
 Generation also fails closed before any recursive deletion. Output inside
 the repository must be a child of `build/`; an existing output directory

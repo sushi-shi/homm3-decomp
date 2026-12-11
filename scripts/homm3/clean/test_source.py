@@ -331,6 +331,14 @@ class DeadCodeGateTest(unittest.TestCase):
                 "VA(0x401000, 0x10)\nOD_ADDRESS(0x6cb170, 0x7e)\nvoid g() {}\n")
         self.assertEqual(self.findings(text), [])
 
+    def test_a_definition_heading_covers_its_debug_blocks(self):
+        text = ("// Dead in retail (debug build only; SoD 3.1 /Od 0x72ecf0, unconfirmed in\n"
+                "// Complete): a trace.\nVA(0x601820, 0x70)\nint f()\n{\n#ifdef _DEBUG\n"
+                "#endif\n    return 1;\n}\n\nint g()\n{\n#ifdef _DEBUG\n#endif\n}\n")
+        found = self.findings(text)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("a.cpp:13:", found[0])
+
     def test_unheaded_dead_code_and_stray_headings_fail(self):
         text = ("// Unreferenced.\nOD_ADDRESS(0x5be2c0, 0x32)\nvoid f() {}\n"
                 "#ifdef _DEBUG\n#endif\n"

@@ -244,7 +244,7 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
     print(f"[build] {key}: {status.overall_line(report, fingerprint_pair=fingerprint_pair)}")
     if fast:
         status.fast_max_movements(report, selected or None, fingerprint_pair)
-        return 0
+        return _fast_source_gate()
     history_patch = status.baseline_history()
     status.cmd_check(report, fingerprint_pair=fingerprint_pair)
     status.cmd_update(report, fingerprint_pair=fingerprint_pair, history_patch=history_patch)
@@ -296,6 +296,25 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
         print(f"[build] {key}: FAILED gates: " + "; ".join(failures), file=sys.stderr)
         return 1
     print(f"[build] {key}: all gates passed")
+    return 0
+
+
+def _fast_source_gate() -> int:
+    """The claim-comment and dead-code heading checks on the sources changed
+    against HEAD: milliseconds, so a fast build catches them before commit."""
+    from homm3.cleanliness import claim_comments
+    try:
+        fatal = claim_comments.run_changed_gate()
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        print(f"[build] fast: source comment gate skipped ({exc})", file=sys.stderr)
+        return 0
+    for line in fatal:
+        print(f"[build] {line}", file=sys.stderr)
+    if fatal:
+        print(f"[build] fast: {len(fatal)} claim-comment/dead-code heading finding(s) in "
+              "changed sources (`homm3 claim-comments`; AGENTS.md, \"Dead in retail\")",
+              file=sys.stderr)
+        return 1
     return 0
 
 
@@ -382,7 +401,7 @@ def _main(argv: list[str]) -> int:
         status.fast_max_movements(report, selected or None, fingerprint_pair)
         print("[build] fast: delink + checkpoint ledger + gates + README skipped - "
               "bank measured scores and regenerate README before committing")
-        return 0
+        return _fast_source_gate()
 
     # A byte score is a checkpoint, not an admissibility invariant. Coherent
     # restoration of a Dreamcast-proven source shape may lower several local

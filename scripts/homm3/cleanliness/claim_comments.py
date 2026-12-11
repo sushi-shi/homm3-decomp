@@ -18,6 +18,12 @@ several addresses with one note each) and is not a finding; neither is a
 trailing comment on a claim line. `--fix` moves each offending comment run
 above its claim block. `run_gate()` is one of the build's source-evidence
 gates (homm3.build.build): the build fails on any finding.
+
+The same pass holds the dead-code headings of src/ and include/ to the
+clean tree's rule (homm3.clean.source.dead_code_findings): every
+`Dead in retail (` heading in the vocabulary, one above each OD_ADDRESS-only
+definition and each `#ifdef _DEBUG` block. `run_changed_gate()` checks only
+the sources changed against HEAD, for `homm3 build --fast`.
 """
 from __future__ import annotations
 
@@ -102,14 +108,44 @@ def source_files(root: Path) -> list[Path]:
     return sorted(files)
 
 
-def check(root: Path) -> list[str]:
-    out = []
-    for path in source_files(root):
-        text = path.read_text(encoding="utf-8", errors="replace")
-        for _start, comment, _end in findings(text):
-            out.append(f"{path.relative_to(root)}:{comment + 1}: comment between "
-                       "a claim macro and its definition; move it above the claims")
+def _check_file(root: Path, path: Path) -> list[str]:
+    from homm3.clean.source import dead_code_findings
+    relative = path.relative_to(root).as_posix()
+    text = path.read_text(encoding="utf-8", errors="replace")
+    out = [f"{relative}:{comment + 1}: comment between a claim macro and its "
+           "definition; move it above the claims" for _s, comment, _e in findings(text)]
+    if relative.split("/", 1)[0] in ("src", "include"):
+        out += dead_code_findings(text, relative)
     return out
+
+
+def check(root: Path, paths: list[Path] | None = None) -> list[str]:
+    out = []
+    for path in source_files(root) if paths is None else paths:
+        out += _check_file(root, path)
+    return out
+
+
+def changed_files(root: Path) -> list[Path]:
+    """The scanned sources that differ from HEAD (staged, unstaged or new)."""
+    import subprocess
+    listed = subprocess.run(
+        ("git", "status", "--porcelain", "--untracked-files=all", "--", *_ROOTS),
+        cwd=root, capture_output=True, text=True, check=True).stdout
+    paths = []
+    for line in listed.splitlines():
+        name = line[3:].split(" -> ")[-1].strip('"')
+        path = root / name
+        if path.suffix in _SUFFIXES and path.is_file():
+            paths.append(path)
+    return sorted(paths)
+
+
+def run_changed_gate() -> list[str]:
+    """`homm3 build --fast`'s entry: the same findings, changed sources only."""
+    from homm3.core import common
+    root = Path(common.HOMM3_DIR)
+    return check(root, changed_files(root))
 
 
 def run_gate() -> list[str]:
@@ -141,7 +177,7 @@ def main(argv=None) -> int:
     rows = check(args.root)
     for row in rows:
         print(row)
-    print(f"claim comments: {len(rows)} finding(s)")
+    print(f"claim comments and dead-code headings: {len(rows)} finding(s)")
     return 1 if rows else 0
 
 

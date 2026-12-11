@@ -1055,6 +1055,7 @@ _DEAD_ANY = re.compile(r"Dead in retail \(")
 _CLAIM_LINE = re.compile(r"^\s*(?:VA|VA_AT|VA_COMPGEN|VA_COMPGEN_AT|DC_ADDRESS|DC_LOC|MAC_ADDRESS"
                          r"|MAC_COMPGEN_ADDRESS|OD_ADDRESS)\s*\(")
 _RETAIL_CLAIM = re.compile(r"^\s*VA(?:_AT|_COMPGEN|_COMPGEN_AT)?\s*\(")
+_DEBUG_HEADING = re.compile(r"^// Dead in retail \(debug build only;")
 _DEBUG_BLOCK = re.compile(r"^\s*#\s*(?:ifdef\s+_DEBUG\b|if\s+defined\s*\(?\s*_DEBUG\b)")
 
 
@@ -1077,10 +1078,18 @@ def dead_code_findings(text: str, relative: str) -> list[str]:
             if not DEAD_HEADING.match(joined, match.start()):
                 findings.append(f"{relative}:{unit.line}: heading outside the vocabulary: "
                                 f"{joined[match.start():match.start() + 90]}")
+    # A file-scope `debug build only` heading above a definition also covers
+    # the `#ifdef _DEBUG` blocks inside it, up to its closing brace.
+    covered = False
     at = 0
     while at < len(lines):
+        if _DEBUG_HEADING.match(lines[at]):
+            covered = True
+        elif covered and lines[at].startswith("}"):
+            covered = False
         if not _CLAIM_LINE.match(lines[at]):
-            if _DEBUG_BLOCK.match(lines[at]) and not _DEAD_ANY.search(_comment_above(lines, at)):
+            if _DEBUG_BLOCK.match(lines[at]) and not covered \
+                    and not _DEAD_ANY.search(_comment_above(lines, at)):
                 findings.append(f"{relative}:{at + 1}: `#ifdef _DEBUG` without a "
                                 "`Dead in retail (debug build only; ...)` heading")
             at += 1
