@@ -538,19 +538,19 @@ void game::calculate_production()
             continue;
         playerData& current_player = player[player_id];
         long (&production)[NUM_RESOURCES] = current_player.ai.turnProductionResource;
-        int cornucopias = current_player.NumOfGivenArtifact(
+        int cornucopiaBonus = current_player.NumOfGivenArtifact(
             eArtifactCornucopia) * 5;
-        production[SULFUR] += cornucopias + current_player.NumOfGivenArtifact(
+        production[SULFUR] += cornucopiaBonus + current_player.NumOfGivenArtifact(
             eArtifactEversmokingRingOfSulfur);
-        production[MERCURY] += cornucopias + current_player.NumOfGivenArtifact(
+        production[MERCURY] += cornucopiaBonus + current_player.NumOfGivenArtifact(
             eArtifactEverpouringVialOfMercury);
-        production[GEMS] += cornucopias + current_player.NumOfGivenArtifact(
+        production[GEMS] += cornucopiaBonus + current_player.NumOfGivenArtifact(
             eArtifactRingOfInfiniteGems);
         production[WOOD] += current_player.NumOfGivenArtifact(
             eArtifactInexhaustableCartOfLumber);
         production[ORE] += current_player.NumOfGivenArtifact(
             eArtifactInexhaustableCartOfOre);
-        production[CRYSTAL] += cornucopias + current_player.NumOfGivenArtifact(
+        production[CRYSTAL] += cornucopiaBonus + current_player.NumOfGivenArtifact(
             eArtifactEverflowingCrystalCloak);
         production[GOLD] += ComputeDailyGold(player_id, false);
     }
