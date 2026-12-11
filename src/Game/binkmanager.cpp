@@ -156,9 +156,9 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
     playingBINK.id = id;
     playingBINK.paused = 0;
 
-    if (g_videoDescriptors[id].m_smkAudioStem != "") {
+    if (g_videoDescriptors[id].m_loopStem != "") {
         playingBINK.bink2 = BinkManager::GetBinkFilePtr(
-            g_videoDescriptors[id].m_smkAudioStem, BINKNOSKIP);
+            g_videoDescriptors[id].m_loopStem, BINKNOSKIP);
         if (!playingBINK.bink2) {
             BinkManager::CloseBink();
             return;
@@ -249,7 +249,7 @@ void BinkManager::NextBinkFrame()
     if (video->FrameNum == video->Frames) {
         if (playingBINK.loop) {
             if (playingBINK.bink && playingBINK.bink2) {
-                if (g_videoDescriptors[playingBINK.id].m_fadeOnAbort)
+                if (g_videoDescriptors[playingBINK.id].m_fadeOut)
                     gpWindowManager->FadeScreen(1, 4, false);
                 gpSoundManager->service_sounds();
                 BinkClose(playingBINK.bink);
@@ -268,7 +268,7 @@ void BinkManager::NextBinkFrame()
         } else {
             BinkGetSummary(video, &BinkSummary);
             BinkManager::CloseBink();
-            if (g_videoDescriptors[playingBINK.id].m_fadeOnAbort)
+            if (g_videoDescriptors[playingBINK.id].m_fadeOut)
                 gpWindowManager->FadeScreen(1, 4, false);
             else
                 gpWindowManager->UpdateScreen();
@@ -389,7 +389,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
                 VideoDrawRects();
         }
         BinkManager::CloseBink();
-        if (aborted && g_videoDescriptors[id].m_fadeOnAbort)
+        if (aborted && g_videoDescriptors[id].m_fadeOut)
             gpWindowManager->FadeScreen(1, 4, false);
         else
             gpWindowManager->UpdateScreen(updateX, updateY, vw, vh);

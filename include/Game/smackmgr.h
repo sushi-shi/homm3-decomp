@@ -27,7 +27,7 @@ namespace SmackManager {
 // Windows keeps the same eleven fields contiguous at 0x69fdf8..0x69fe23.
 struct SmackManagerStruct {
     Smack* m_smack;               // +0x00 video track handle
-    Smack* m_smack2;              // +0x04 audio-only track handle
+    Smack* m_smack2;              // +0x04 second (looping) clip handle
     int m_x;                      // +0x08 blit origin on the screen bitmap
     int m_y;                      // +0x0c
     int m_w;                      // +0x10 requested extent
@@ -75,12 +75,16 @@ struct VideoHeaderStruct {
 // not establish the descriptor's original name or owning translation unit.
 struct SVideoDescriptor {
     char* m_smkStem;              // +0   video track archive stem
-    char* m_smkAudioStem;         // +4   audio-only track ("" = none)
+    // The second clip ("" = none): opened beside the first, it takes over
+    // and loops once the first ends (rtstart/rtloop, lbstart/lbloop...).
+    char* m_loopStem;             // +4
     bool m_useBink;               // +8
     // Role-derived: both frame pumps decode the second track and call
     // FadeScreen(0, 4, 0) when this byte is set at the track transition.
     bool m_fadeInSecondTrack;               // +9
-    bool m_fadeOnAbort;  // +0x0a
+    // Fade out on the user's abort, at the clip-1 to loop-clip switch and
+    // at the natural end (in place of UpdateScreen).
+    bool m_fadeOut;  // +0x0a
     // Role-derived: the Bink opener maps this byte to BINKNOSKIP
     // (0x00400000), proven by vendor/bink-0.5a/orig/bink.h.
     // The parallel Smacker opener maps the same policy to SMACKPRELOADALL.
