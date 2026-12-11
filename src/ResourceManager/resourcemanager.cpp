@@ -404,22 +404,28 @@ inline bool nextArchive(const int*& archive, int& remaining)
 // Mac retains the archive searches; resource loaders reuse them, and the
 // public pointTo* wrappers near the end of this file stay separate. Both
 // bind the selected context row.
+// The sprite search is the /Od SoD 3.1 body (od 0x63f740, byte-equal at
+// /ZI): an unsigned count, the archive's file named inside one do-while and
+// returned from it, the step written out. GetSprite expands it twice and is
+// exact only with it (the nextArchive form left two value-numbered
+// expressions more ahead of the frame-name address, 97.98%); the editors'
+// retained copies (h3maped 0x4db220) stay exact.
 MAC_ADDRESS(0x1522ec, 0x88)
 LODFile* findSpriteResource(const char* name)
 {
     TResourceArchiveContext& context =
         ResourceManager::g_resourceArchiveProfiles[g_installedGameContext];
-    int remaining = context.m_sprites.m_count;
+    unsigned int remaining = context.m_sprites.m_count;
     const int* archive = context.m_sprites.m_indices;
-    LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
+    do {
+        LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
+        if (file->pointAt(name))
+            return file;
+        ++archive;
+        --remaining;
+    } while (remaining > 0);
 
-    while (!file->pointAt(name)) {
-        if (!nextArchive(archive, remaining))
-            return NULL;
-        file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
-    }
-
-    return file;
+    return NULL;
 }
 
 MAC_ADDRESS(0x152374, 0x88)
@@ -1731,9 +1737,9 @@ inline void addPal24(CSprite* sprite, const TPalette24* pal)
 // frame decoder is platform-specific. The completed Linux loader supplies
 // typed 13-byte frame names, indexed sequence/frame traversal and the advancing
 // DEF cursor. Together these reproduce all map-editor retail bytes; the game
-// retains its canonical cache/resource helpers and currently reaches 97.9790%.
-// Its residual is frame-name load scheduling in the expanded cache lookup and
-// compact-frame constructor. Separate frame initialization and AddFrame status
+// retains its canonical cache/resource helpers (97.9790% until 2026-12-11,
+// below; the residual was frame-name load scheduling in the expanded cache
+// lookup and compact-frame constructor). Separate frame initialization and AddFrame status
 // assignment are byte-flat; caching the name across allocation worsens both
 // images. Mac reloads that table after allocation, supporting repeated indexing.
 // Mac 0x153fcc..0x1545e4 independently supports the same DEF decoding and
@@ -1762,6 +1768,17 @@ inline void addPal24(CSprite* sprite, const TPalette24* pal)
 // sequence header's two self-assignments costs 97.98 -> 96.17 here, and
 // the other groups are flat. Its palette setters are CSprite members
 // (0x4d7dc0, 0x645950), also flat.
+// 2026-12-11 (lane FA): 97.98 -> 100 with the two things the /Od body says
+// together. findSpriteResource in its /Od shape (above), and no decode
+// statement on Windows: the Mac byte swaps are PowerPC-only source, as the
+// frame-offset loop already was, not `x = (x)` assignments. Either alone is
+// lower (the /Od search with the sequence header's two self-assignments
+// 97.20, one of them 96.17). The rank trace named the state: the frame-name
+// sum is `index * 13` (an expression symbol) plus the table loaded through
+// a strength-reduced pointer, whose hash is its key's low two bits; the
+// lookup's pointer needed them 0 or 1 and the constructor arms' 2 or 3,
+// which is a count of value-numbered expressions, i.e. source
+// (regalloc.md, "Which AND operand a HasBuilding chain overwrites").
 VA(0x0055c7b0, 0x743)
 VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
@@ -1802,11 +1819,13 @@ CSprite* ResourceManager::GetSprite(const char* name)
     lodFile->read(fileData, entry->size);
     memcpy(&Sdef, definitionPosition, sizeof(Sdef));
     definitionPosition += sizeof(Sdef);
+#if defined(__POWERPC__)
     // Mac 154068..154098 decodes the copied DEF scalar header in place.
     Sdef.type = EResourceType(LITTLE_ENDIAN_LONG(Sdef.type));
     Sdef.width = LITTLE_ENDIAN_LONG(Sdef.width);
     Sdef.height = LITTLE_ENDIAN_LONG(Sdef.height);
     Sdef.numseqs = LITTLE_ENDIAN_LONG(Sdef.numseqs);
+#endif
 
     sprite = new CSprite(
         name, Sdef.type, Sdef.width, Sdef.height);
@@ -1821,8 +1840,10 @@ CSprite* ResourceManager::GetSprite(const char* name)
          sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
         memcpy(&sequences[sequenceIndex], definitionPosition, sizeof(TSpriteDataHeader));
+#if defined(__POWERPC__)
         sequences[sequenceIndex].m_sequenceNumber = LITTLE_ENDIAN_LONG(sequences[sequenceIndex].m_sequenceNumber);
         sequences[sequenceIndex].m_numFrames = LITTLE_ENDIAN_LONG(sequences[sequenceIndex].m_numFrames);
+#endif
         definitionPosition += sizeof(TSpriteDataHeader);
 
         sequences[sequenceIndex].m_frameNames = new char[sequences[sequenceIndex].m_numFrames][13];
@@ -1868,6 +1889,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
                 Sdef.type == RType_combat_hero) {
                 memcpy(&croppedHeader,
                        fileData + sequences[sequenceIndex].m_frameOffsets[frameIndex], sizeof(croppedHeader));
+#if defined(__POWERPC__)
                 croppedHeader.m_dataSize = LITTLE_ENDIAN_LONG(croppedHeader.m_dataSize);
                 croppedHeader.m_encoding = TEncodingMethod(LITTLE_ENDIAN_LONG(croppedHeader.m_encoding));
                 croppedHeader.m_width = LITTLE_ENDIAN_LONG(croppedHeader.m_width);
@@ -1876,16 +1898,19 @@ CSprite* ResourceManager::GetSprite(const char* name)
                 croppedHeader.m_croppedHeight = LITTLE_ENDIAN_LONG(croppedHeader.m_croppedHeight);
                 croppedHeader.m_croppedX = LITTLE_ENDIAN_LONG(croppedHeader.m_croppedX);
                 croppedHeader.m_croppedY = LITTLE_ENDIAN_LONG(croppedHeader.m_croppedY);
+#endif
                 frameData = new unsigned char[croppedHeader.m_dataSize];
                 memcpy(frameData, fileData + (sequences[sequenceIndex].m_frameOffsets[frameIndex] + sizeof(croppedHeader)),
                        croppedHeader.m_dataSize);
             } else {
                 memcpy(&compactHeader, definitionPosition,
                        sizeof(compactHeader));
+#if defined(__POWERPC__)
                 compactHeader.m_dataSize = LITTLE_ENDIAN_LONG(compactHeader.m_dataSize);
                 compactHeader.m_encoding = LITTLE_ENDIAN_LONG(compactHeader.m_encoding);
                 compactHeader.m_width = LITTLE_ENDIAN_LONG(compactHeader.m_width);
                 compactHeader.m_height = LITTLE_ENDIAN_LONG(compactHeader.m_height);
+#endif
                 definitionPosition += sizeof(compactHeader);
                 frameData = new unsigned char[compactHeader.m_dataSize];
                 memcpy(frameData,
