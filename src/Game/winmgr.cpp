@@ -692,6 +692,9 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
 // for the whole fade and restores it with the saved source.
 
 // Mac retains BlitToScreenWithPointer at both update sites; inlined here.
+//
+// SoD 3.1 /Od 0x730db0 form: frame declared second, the early returns and
+// the 16.16 fraction's shift as a named constant in the frame loop.
 VA(0x00602dc0, 0x2F7)
 DC_ADDRESS(0x19b8fc, 0x2aa)
 MAC_ADDRESS(0x20e200, 0x3e0)  // anchor-import + exhaustive tail order
@@ -705,85 +708,87 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
     // green, then blue channels; 1396..1402 interpolates and combines them
     // in that order.
     const int DEFAULT_FADE_TIME = 33;
-    if (bShowIt) {
-        if (startX < 0) {
-            width += startX;
-            startX = 0;
-        }
-        if (startY < 0) {
-            height += startY;
-            startY = 0;
-        }
-        if (startX + width > WINDOW_SCREEN_WIDTH)
-            width = WINDOW_SCREEN_WIDTH - startX;
-        if (startY + height > WINDOW_SCREEN_HEIGHT)
-            height = WINDOW_SCREEN_HEIGHT - startY;
-
-        if (width > 0 && height > 0) {
-            int iColorCyclingSave = colorCyclingOn;
-            colorCyclingOn = 0;
-            if (iFadeTime == -1)
-                iFadeTime = DEFAULT_FADE_TIME;
-
-            Bitmap16Bit bmpFizzleTarget(width, height);
-            bmpFizzleTarget.Grab(screenBitmap, startX, startY);
-
-            for (int frame = 0; frame < 8; frame++) {
-                unsigned long next_frame_time = GameTime::Get() + iFadeTime;
-                const int factor = (frame << 16) / 8;
-
-                const unsigned short* src = bmpFizzleTarget.GetMap(0, 0);
-                unsigned short* dst = screenBitmap->GetMap(startX, startY);
-                const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
-
-                for (int y = 0; y < height; y++) {
-                    unsigned short* d = dst;
-                    const unsigned short* s = src;
-                    const unsigned short* od = odst;
-                    for (int x = 0; x < width; x++) {
-                        int fromRed = *od & Bitmap16Bit::red_mask;
-                        int toRed = *s & Bitmap16Bit::red_mask;
-                        int fromGreen = *od & Bitmap16Bit::green_mask;
-                        int toGreen = *s & Bitmap16Bit::green_mask;
-                        int fromBlue = *od & Bitmap16Bit::blue_mask;
-                        int toBlue = *s & Bitmap16Bit::blue_mask;
-                        const int outRed =
-                            ((toRed - fromRed) * factor >> 16) + fromRed;
-                        const int outGreen =
-                            ((toGreen - fromGreen) * factor >> 16) + fromGreen;
-                        const int outBlue =
-                            ((toBlue - fromBlue) * factor >> 16) + fromBlue;
-                        *d = static_cast<unsigned short>(
-                            (outRed & Bitmap16Bit::red_mask)
-                            | (outGreen & Bitmap16Bit::green_mask)
-                            | (outBlue & Bitmap16Bit::blue_mask));
-                        d++;
-                        s++;
-                        od++;
-                    }
-                    // Canonical DC GetPitch boundaries (lines 1407/1409).
-                    dst = reinterpret_cast<unsigned short*>(
-                        reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
-                    src = reinterpret_cast<const unsigned short*>(
-                        reinterpret_cast<const unsigned char*>(src) + bmpFizzleTarget.GetPitch());
-                    odst = reinterpret_cast<const unsigned short*>(
-                        reinterpret_cast<const unsigned char*>(odst) + bmpFizzleSource->GetPitch());
-                }
-
-                PollSound();
-                BlitToScreenWithPointer(startX, startY, width, height);
-                GameTime::DelayTil(next_frame_time);
-            }
-
-            bmpFizzleTarget.Draw(0, 0, width, height, screenBitmap,
-                             startX, startY, false);
-            BlitToScreenWithPointer(startX, startY, width, height);
-
-            colorCyclingOn = iColorCyclingSave;
-            // DC line 1434 calls the ordinary helper; inlined.
-            ReleaseFizzleSource();
-        }
+    int frame;
+    if (!bShowIt)
+        return;
+    if (startX < 0) {
+        width += startX;
+        startX = 0;
     }
+    if (startY < 0) {
+        height += startY;
+        startY = 0;
+    }
+    if (startX + width > WINDOW_SCREEN_WIDTH)
+        width = WINDOW_SCREEN_WIDTH - startX;
+    if (startY + height > WINDOW_SCREEN_HEIGHT)
+        height = WINDOW_SCREEN_HEIGHT - startY;
+
+    if (width <= 0 || height <= 0)
+        return;
+    int iColorCyclingSave = colorCyclingOn;
+    colorCyclingOn = 0;
+    if (iFadeTime == -1)
+        iFadeTime = DEFAULT_FADE_TIME;
+
+    Bitmap16Bit bmpFizzleTarget(width, height);
+    bmpFizzleTarget.Grab(screenBitmap, startX, startY);
+
+    for (frame = 0; frame < 8; frame++) {
+        unsigned long next_frame_time = GameTime::Get() + iFadeTime;
+        const int FRACTION_BITS = 16;
+        const int factor = (frame << FRACTION_BITS) / 8;
+
+        const unsigned short* src = bmpFizzleTarget.GetMap(0, 0);
+        unsigned short* dst = screenBitmap->GetMap(startX, startY);
+        const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
+
+        for (int y = 0; y < height; y++) {
+            unsigned short* d = dst;
+            const unsigned short* s = src;
+            const unsigned short* od = odst;
+            for (int x = 0; x < width; x++) {
+                int fromRed = *od & Bitmap16Bit::red_mask;
+                int toRed = *s & Bitmap16Bit::red_mask;
+                int fromGreen = *od & Bitmap16Bit::green_mask;
+                int toGreen = *s & Bitmap16Bit::green_mask;
+                int fromBlue = *od & Bitmap16Bit::blue_mask;
+                int toBlue = *s & Bitmap16Bit::blue_mask;
+                const int outRed =
+                    ((toRed - fromRed) * factor >> FRACTION_BITS) + fromRed;
+                const int outGreen =
+                    ((toGreen - fromGreen) * factor >> FRACTION_BITS) + fromGreen;
+                const int outBlue =
+                    ((toBlue - fromBlue) * factor >> FRACTION_BITS) + fromBlue;
+                *d = static_cast<unsigned short>(
+                    (outRed & Bitmap16Bit::red_mask)
+                    | (outGreen & Bitmap16Bit::green_mask)
+                    | (outBlue & Bitmap16Bit::blue_mask));
+                d++;
+                s++;
+                od++;
+            }
+            // Canonical DC GetPitch boundaries (lines 1407/1409).
+            dst = reinterpret_cast<unsigned short*>(
+                reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+            src = reinterpret_cast<const unsigned short*>(
+                reinterpret_cast<const unsigned char*>(src) + bmpFizzleTarget.GetPitch());
+            odst = reinterpret_cast<const unsigned short*>(
+                reinterpret_cast<const unsigned char*>(odst) + bmpFizzleSource->GetPitch());
+        }
+
+        PollSound();
+        BlitToScreenWithPointer(startX, startY, width, height);
+        GameTime::DelayTil(next_frame_time);
+    }
+
+    bmpFizzleTarget.Draw(0, 0, width, height, screenBitmap,
+                     startX, startY, false);
+    BlitToScreenWithPointer(startX, startY, width, height);
+
+    colorCyclingOn = iColorCyclingSave;
+    // DC line 1434 calls the ordinary helper; inlined.
+    ReleaseFizzleSource();
 }
 
 VA(0x006030c0, 0x19)
@@ -968,16 +973,21 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
 // and the source row owner stays const across pitch advances (DC FadeFrom
 // 19c450/19c468/19c502). DC locals: bmpFadeSource, red_mask_2,
 // green_mask_2, blue_mask_2, next_fade_time and time1.
+//
+// SoD 3.1 /Od 0x731e00 form: FADE_PERIOD and the pass count declared first,
+// each mask spelled plain | shifted, and the second time read into its own
+// local. /Od reads *pixelSrc for each channel; DC's const r is kept.
 VA(0x006030e0, 0x1F9)
 DC_ADDRESS(0x19c1bc, 0x1fa)
 MAC_ADDRESS(0x20e634, 0x444) // MAC_ABSTRACTION_FROM(tokens1:a24615a82ad2,6.7766): restore bitmap Grab/Draw wrappers; Mac 0x20e6a8/0x20e7b8 and 0x20e8c8/0x20ea54 expand them in its separate fade paths.
 DC_LOC(1707, 150)
 void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
 {
-    const unsigned int red_mask_2 = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
-    const unsigned int green_mask_2 = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;
-    const unsigned int blue_mask_2 = (Bitmap16Bit::blue_mask << 16) | Bitmap16Bit::blue_mask;
     const int FADE_PERIOD = 50;
+    const int FADE_STEPS = 3;
+    const unsigned int red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
+    const unsigned int green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
+    const unsigned int blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
     Bitmap16Bit bmpFadeSource(WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
 
@@ -985,7 +995,7 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
     // is unused.
     gpMouseManager->Disable();
 
-    for (int shift = 0; shift < 3; shift++) {
+    for (int shift = 0; shift < FADE_STEPS; shift++) {
         unsigned long next_fade_time = GameTime::Get() + FADE_PERIOD;
         unsigned long time1 = GameTime::Get();
         unsigned int* dst = reinterpret_cast<unsigned int*>(
@@ -1012,7 +1022,8 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
         }
         BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);
-        if (GameTime::Get() - time1 > FADE_PERIOD)
+        unsigned long time2 = GameTime::Get();
+        if (time2 - time1 > FADE_PERIOD)
             break;
         GameTime::DelayTil(next_fade_time);
     }
@@ -1040,22 +1051,28 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
 // row's pixel walkers are register locals, src's loaded first (1962/1965).
 // Unrecorded row 1975 is the source increment: `*pixelSrc` is read and
 // incremented after the store.
+//
+// Dead in retail (SoD 3.1 /Od 0x732140, unconfirmed in Complete): the pass
+// count FadeToBlack loops to, declared here too but never read. FADE_PERIOD
+// first, the masks spelled plain | shifted and the second time's own local
+// are /Od's form; DC's next_fade_time and time1 name the first two.
 VA(0x006032e0, 0x1E5)
 DC_ADDRESS(0x19c3b8, 0x230)
 MAC_ADDRESS(0x20ea78, 0x26c)  // anchor-caller
 DC_LOC(1866, 155)
 void heroWindowManager::FadeFromBlack(int speed)
 {
-    const unsigned int red_mask_2 = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
-    const unsigned int green_mask_2 = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;
-    const unsigned int blue_mask_2 = (Bitmap16Bit::blue_mask << 16) | Bitmap16Bit::blue_mask;
-    const int fadePeriod = 50;
+    const int FADE_PERIOD = 50;
+    const int FADE_STEPS = 3;
+    const unsigned int red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
+    const unsigned int green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
+    const unsigned int blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
     Bitmap16Bit bmpFadeSource(WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
 
-    for (int shift = 2; shift > 0; shift--) {
-        unsigned long deadline = GameTime::Get() + fadePeriod;
-        unsigned long started = GameTime::Get();
+    for (int shift = FADE_STEPS - 1; shift > 0; shift--) {
+        unsigned long next_fade_time = GameTime::Get() + FADE_PERIOD;
+        unsigned long time1 = GameTime::Get();
         unsigned int* dst = reinterpret_cast<unsigned int*>(
             screenBitmap->GetMap(0, 0));
         const unsigned int* src = reinterpret_cast<const unsigned int*>(
@@ -1064,10 +1081,9 @@ void heroWindowManager::FadeFromBlack(int speed)
             const unsigned int* pixelSrc = src;
             unsigned int* pixelDst = dst;
             for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
-                unsigned long pair = *pixelSrc;
-                unsigned long blue = (pair & red_mask_2) >> shift;
-                unsigned long green = (pair & green_mask_2) >> shift;
-                unsigned long red = (pair & blue_mask_2) >> shift;
+                unsigned long blue = (*pixelSrc & red_mask_2) >> shift;
+                unsigned long green = (*pixelSrc & green_mask_2) >> shift;
+                unsigned long red = (*pixelSrc & blue_mask_2) >> shift;
                 *pixelDst = (red & blue_mask_2) | (green & green_mask_2)
                     | (blue & red_mask_2);
                 pixelDst++;
@@ -1080,9 +1096,10 @@ void heroWindowManager::FadeFromBlack(int speed)
         }
         BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);
-        if (GameTime::Get() - started > fadePeriod)
+        unsigned long time2 = GameTime::Get();
+        if (time2 - time1 > FADE_PERIOD)
             break;
-        GameTime::DelayTil(deadline);
+        GameTime::DelayTil(next_fade_time);
     }
 
     bmpFadeSource.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
