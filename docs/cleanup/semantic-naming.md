@@ -833,3 +833,161 @@ with no MAX change.
 | `ONE/TWO/THREE_ACTIVE_HERO(ES)` | Compared with `numHeroes`, every hero rather than active ones. | Low value. |
 | `get_cure_value` `mastery`, `ValueOfBlackBox` `primarySkillValue`, `get_fortune_value` `strikes`, `ValueOfStables` `movementValue`, `mark_friendly_armies` `meleeValue`, `AI_arrange_army` `shooter`/`walker` | Vague rather than contradicted: a base heal; a level's worth; luck steps; movement points; friendly breath loss; plain indices. | Low confidence. |
 | `GetNextChainLightningTarget` `bestIndex` (spells.cpp) | It returns `gridIndex`, a hex. | Low; spells.cpp is lane-owned. |
+
+### Adventure layer (ON2 round 2)
+
+#### Hero availability 0x40 reserves a hero
+- **Old reading:** `hero::HERO_AVAILABILITY_TAVERN_POOL`, said to mean
+  that the hero "sits in a tavern recruit pool". The comment also said
+  two campaigns "keep one specific hero recruitable after death".
+- **Actual:** every allocator accepts only -1, the free pool.
+  - 0x40 holds a hero outside that pool. It marks:
+    - tavern recruit slots and heroes who fled there;
+    - heroes the map disables;
+    - heroes past the RoE roster in older games and saves;
+    - campaign carry-overs.
+  - `Deallocate`'s Blood and Fire arms set it so that one dead hero is
+    never offered again, which is the opposite of what the comment said.
+- **Changed:** `HERO_AVAILABILITY_RESERVED`, with the comment rewritten.
+
+#### Wandering-monster disposition, not quantity
+- **Old reading:** `EMonsterQuantityPreset` (`MONSTER_QTY_UNRESOLVED`,
+  `_RANDOM_1_7` and so on), with grade 0's -4 "resolved elsewhere".
+- **Actual:** `readMonsterData` stores the roll in
+  `monster_info.disposition`; the quantity is the next field.
+  - `DoWanderingMonsterResult` compares the value with the like, force
+    and diplomacy modifiers. The -4 is used as stored, so the stack
+    always offers to join.
+  - The five values are the editor's Compliant, Friendly, Aggressive,
+    Hostile and Savage.
+- **Changed:** `EMonsterDisposition`, `MONSTER_DISPOSITION_*`.
+
+#### Map object identifiers
+- **`hero::m_order`:** the comment said "nothing else reads it".
+  - `initialize_hero` copies `readHeroData`'s identifier
+    (`HeroExtra::m_objRef`) into it.
+  - `type_defeat_hero_quest::setDefaultText` finds its target by
+    matching it.
+  - Now `m_mapIdentifier`.
+- **`RandomDwellingData::m_castleId`:** it is a town's map identifier,
+  matched against `townExtraPool[i].m_objRef`, with 0 for none. It is
+  not a town id. Now `m_linkedTownIdentifier`.
+- **`TAdvObjectTraits::m_nameRow`:** it is never used for a name.
+  - It holds the base object type the SoD variants (165..205, 219, 220,
+    221, 223, 230) map to.
+  - `readObjectType` and the editor's placers rewrite every template's
+    type through it.
+  - Now `m_baseType`. The override table's own spellings
+    (`TAdvObjectNameRow`, `g_adventureObjectNameRows`) wait for the
+    random-map generator's Rust exporter, which binds them.
+- **`NewfullMap::m_objectTypeIndex[232]`:** the per-class objects.txt
+  templates, now `m_objectTypeTemplates`.
+- **`CObjectType::m_objectTypeIndex`:** the template's index in this
+  map's `ObjectTypes` (0xffff until it is added), now `m_mapTypeId`.
+
+#### Seer huts and quests
+- **`TSeerHutQuestText::m_text0..4`:** every role is now proven.
+  - `setDefaultText` fills the proposal, progress and completion texts.
+  - `getQuestDescription` reads the description.
+  - The quest-log builders read the log line.
+  - Now `m_proposalFormat`, `m_progressFormat`, `m_completionFormat`,
+    `m_descriptionFormat` and `m_questLogFormat`.
+- **`TSeerHutTextColumn::m_name`/`m_completion`:**
+  - Row 1 is shown by `DoEmptyDialog` and by an expired guard; it is
+    not a name.
+  - Row 47 is `getTimeLimitText`'s deadline format.
+  - Now `m_emptyText` and `m_timeLimitFormat`.
+  - Locals holding a column record are `column`, not `row`.
+  - `textRow` is `textVariant`: it picks a spreadsheet column.
+- **The secondary-skill reward's `m_bonus`:** Dreamcast's
+  `SecondarySkillData` is `{type, level}`, and the reward raises the
+  skill to that level. Now `m_level`.
+- **`m_signedLow`:** Dreamcast's `MoraleBonus`/`LuckBonus` byte, now
+  `m_moraleLuck`.
+- **`type_defeat_hero_quest::m_defeatedHero`:** it is the hero to defeat;
+  who won is `m_satisfiedMask`. Now `m_targetHero`.
+- **`type_monster_quest::m_monsterId`:** a creature type, now
+  `m_creatureType`.
+- **`TQuestLogWindow::m_seerHutLogList`:** it also lists quest guards.
+  Now `m_questLogList`.
+- **Pre-SoD load arm:** the bytes are Dreamcast's `QuestCompleted`
+  (was `noQuest`) and `playerGivenQuest` (was "reserved").
+- **Retail bug:** a negative mana reward that would go below zero
+  doubles the hero's mana.
+
+#### Smaller adventure names
+| old | actual | new |
+|---|---|---|
+| `playerData::m_assembledCombinations` | Set when the assembly is offered, whatever the answer; readers only suppress the offer. | `m_offeredCombinations` |
+| `game::m_artifactUsed`/`m_artifactDisabled` | Dreamcast holds `artifactAllocInfo` and `reservedArtifactInfo` in the same place (between `heroAllocInfo` and `InfoFlags`). "Disabled" covered only one of the reserved kinds. | the Dreamcast names |
+| `TPlayerSlotAttributes::m_defaultPlaceholders` | A count, passed to `setCrossoverHeroCount`. Both editors spell it `m_numPlaceholders`. | `m_numPlaceholders` |
+| `game::Load` `legacyHeroPoolMap` | Dreamcast reads these 8 bytes into `game::tavern_heroes`. | `legacyTavernHeroes` |
+| `readHeroId`'s `g_mapVersionOldCampaignHeroIds` (14) | Every RoE map. | `MAP_FORMAT_RESTORATION_OF_ERATHIA` |
+| `calculate_production` `cornucopias` | It is the bonus, `count * 5`. | `cornucopiaBonus` |
+| `MonsterQuickView` `disposition`/`mood` | Dreamcast records `const int creature_join_value` for the cell value and `TDisposition disposition` for the answer. | the Dreamcast names |
+| `SetTreeHelpText` `visited`/`heroVisited` | Dreamcast's `visited` is the hero test, inside the hero arm. | `knowsTreeType`, `visited` |
+| `ADV_HELP_ID_FIRST/LAST` | The bottom view's widget band (0x7d0 = `BOTTOM_VIEW_BACKGROUND_ID`). | `BOTTOM_VIEW_ID_FIRST/LAST` |
+| `CAdvPopup::m_savedPlayerState` | The handler's previous in-popup flag. | `m_wasInPopup` |
+| `advManager::Main` `lastFrame` | The next frame's due time. | `nextFrameTime` |
+| `CCombatInitMsg::m_leftHero/m_rightTown/m_rightHero` | Presence flags; the payloads are separate members. | `m_has*` |
+| `ADV_EVENT_TEXT_CUSTOM_GUARDED_REWARD_FORMAT` | The plain `FightForArtifact` uses it too. | `ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT` |
+| `loadSeerList` `spriteNum` | A seer-hut index. | `hutIndex` |
+| `hero::Deallocate` `freedTownVisitor` | The town's `garrisonHero` was this hero. | `wasTownGarrison` |
+| `TSSkillTraits::m_levelNames` | The mastery descriptions; every reader shows them as a dialog body. | `m_levelDescriptions` |
+| `CUSTOM_NAME_CAMPAIGN_PORTRAIT` | Selects the biography row `gHeroBio[156]`. | `CAMPAIGN_BIOGRAPHY_PORTRAIT` |
+| `equip_artifact`/`remove_artifact` `componentSlot` | A slot class. | `componentClass` |
+| `set_bonus_display` `legionBonus`/`generatorBonus` | The Statue of Legion's bonus, then a Legion piece's. The real generator bonus is read later. | `statueBonus`, `legionPieceBonus` |
+| `TBuyBuildWindow::m_rolloverText` | Widget 5, the prerequisite list. The rollover line is the status bar's widget 7. | `m_prerequisiteText` |
+| `type_monster_join_window`/`do_monster_join_dialog` `flags` | `DoEventMine` passes 1 for the owner's own mine, and the title becomes "leave guards". | `leaveGuards` |
+| `GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT` (36) | "Make room for the %s in your army", the join title. | `GENERAL_TEXT_JOIN_MAKE_ROOM_FORMAT` |
+| `CalcNumLevelArchers` `level` | The arrow-tower stack count. | `archerCount` |
+| `TCastleWindow` `whichTown` | `townType`. | `townType` |
+
+#### Adventure comments the code contradicted
+- **`giCurPlayer`/`giCurPlayerBit`:** these are the acting player and
+  `giCurWatchPlayerBit` the local viewer. The comments had the pair
+  swapped.
+- **`gAdvDisposeLevel`:** it is a keep-graphics level from the
+  free-memory tier, written by `town::View` and `DoCombat`, not a
+  nesting depth.
+- **`gTerrainNames`:** its reader is `QuickInfo`, not the refugee camp.
+- **`giShowComputerRoute`:** philai writes it and `HideRoute` reads it.
+- **`gbArrow`:** it is indexed `[next][incoming]`.
+- **`m_immersion`:** it is the force-feedback mouse effect.
+- **The 19x17 window:** it is the adventure view at `map_origin`, not
+  the radar (the HoMM2 radar-rectangle confusion).
+- **townmgr:**
+  - Dungeon's Mage Guild 5 moves the Mana Vortex.
+  - The blacksmith opens only from the town page.
+  - `MoveHeroFromGarrison` refuses a hero who has no troops.
+  - The shipyard's +0x60 is the boat frame.
+  - The Portal of Summoning picks one of the owner's generators.
+- **hero:**
+  - `divideStatus` is the split mode.
+  - `showAssembleArtifactDialog` describes the component.
+  - `getBiography`'s order is spelled out.
+  - `GiveArtifact`'s Dreamcast parameters are
+    `(artifact, int bCheckEnd, bool equip_it)`.
+  - The Yog row holds exactly the magic skills.
+- **mapcell/events:**
+  - The hero map identifier is read on every format but RoE.
+  - The treasure offer belongs only to the chest.
+- **quest.h:**
+  - The text slot roles are now proven.
+  - The quest-log string has two readers.
+  - Slots and spreadsheet rows/columns are named the right way round.
+
+#### Decision list (ON2 round 2)
+| name | reading | why it waits |
+|---|---|---|
+| `TAdvObjectNameRow`, `g_adventureObjectNameRows` and the field `m_nameRow` | The table remaps variant object types to base types. | The Rust exporter (`tools/homm3-rmg-data`, `homm3-rmg/src/object.rs`) binds these spellings, so they are renamed with the generator crates. |
+| `m_heroLocators`, `HERO_LOCATOR_0..4_ID` | The selected-hero highlight frames over the portraits. They also take the slot's clicks and hover. | Dreamcast's "locator" is the whole hero slot, so the name is arguable. |
+| `castleOpen` | Raised by the fort page and the tavern: "a modal town page is up". | It may be a HoMM2-era spelling. |
+| `TQuestGuard`/`TSeerData::m_visitedPlayers` | Behaviour is correct. Dreamcast spells it `playerInfo` (read by `PlayerHasInfo`). | Native-spelling restore, not a contradiction. |
+| `type_artifact_quest`/creature/resource `hasExpired` redeclarations | Undefined `unsigned char` redeclarations that hide `type_quest::hasExpired`. | They are declarations, so they need a build check. |
+| `get_equipped_artifacts(countWarMachines)` | Always 0 when the flag is true. | A possible `Retail bug:` that needs a byte check. |
+| `type_movement_constants::m_seaCaptainsHatBonus` | Loaded but never read; the hat adds `m_lighthouseBonus`. | It needs the movement.txt row labels. |
+| `monsters_fight` `survived` | It holds `ECombatWinner` (non-zero means the hero did not win). | It is ambiguous rather than wrong. |
+| `InvalidPlacementList` | The `ObjectTypes` indices whose mask fell back to default.msk. | A global symbol; it needs a delink. |
+| `give_event_reward` `grantable`/`mask`, `get_buildable_mask` `activeMask`/`mask` | Dreamcast's `reward_mask`/`exclude_mask` and `built_mask`/`result`. | Native-spelling restore for the locals pass. |
+| Dreamcast `iGameType` for `m_gameVersion` | The same slot by Load's read order. | Native-spelling restore for the member pass. |
