@@ -1926,7 +1926,7 @@ void TCampaignBrief::MapTextStruct::read(TAbstractFile* infile)
 
 // The /Od SoD 3.1 body (0x4f2250), statement for statement: the option
 // switch in place, m_options tested and called directly, the legacy copy
-// through the bitsetBegin/bitsetEnd factories (0x4fd040..0x4fd0c0), the size
+// through the bitset_begin/bitset_end factories (0x4fd040..0x4fd0c0), the size
 // read through readValue<int> (0x4ef830). Its frame (/ZI declaration order)
 // puts one more local between prereq and flags: the prerequisite flag is a
 // named bool, and a function-scope one. As a loop-body local (or a temporary)
@@ -2000,8 +2000,8 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
         m_crossoverArtifacts = readPackedBits<kNumArtifacts>(infile);
     } else {
         std::bitset<kNumABArtifacts> legacyArtifacts = readPackedBits<kNumABArtifacts>(infile);
-        std::copy(bitsetBegin(legacyArtifacts), bitsetEnd(legacyArtifacts),
-                  bitsetBegin(m_crossoverArtifacts));
+        std::copy(bitset_begin(legacyArtifacts), bitset_end(legacyArtifacts),
+                  bitset_begin(m_crossoverArtifacts));
     }
 
     switch (readValue<unsigned char>(infile)) {

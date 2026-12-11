@@ -6119,8 +6119,8 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 // The body is the /Od SoD 3.1 one (0x54a0c0): every stream read's byte count
 // stored in count before its test (the shape DC records for the string
 // reads), the old-format label through assign, the slots indexed by player,
-// char condition and team bytes, the RoE copy through the bitsetBegin/
-// bitsetEnd factories, the hero mask assigned straight from its reader, the
+// char condition and team bytes, the RoE copy through the bitset_begin/
+// bitset_end factories, the hero mask assigned straight from its reader, the
 // placeholder count in count, and the padding declared last. It is exact
 // with readLengthPrefixedString's charge at the setup names (hero.h).
 VA(0x004c4390, 0x92E)
@@ -6264,9 +6264,9 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         m_availableHeroes.reset();
         std::bitset<kNumRoEHeroes> AvailableHeroesMask =
             readPackedBits<kNumRoEHeroes>(infile);
-        std::copy(bitsetBegin(AvailableHeroesMask),
-                  bitsetEnd(AvailableHeroesMask),
-                  bitsetBegin(m_availableHeroes));
+        std::copy(bitset_begin(AvailableHeroesMask),
+                  bitset_end(AvailableHeroesMask),
+                  bitset_begin(m_availableHeroes));
 
         if (!gbInCampaign) {
             for (int i = eHeroPasis; i <= eHeroGrindan; ++i)
