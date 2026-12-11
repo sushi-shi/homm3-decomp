@@ -5265,6 +5265,14 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // strength-reduced traits address is not formed through its hooks), and
 // its bins knob finds nothing. Flat: a block-scoped counter for the first
 // traits copy; a traits reference local in the combo loop 99.97.
+// 2026-12-11 (lane FA, `homm3 odbuild diff LoadMap`): what the /Od body
+// still spells differently and retail cannot show: std::fill_n(m_ssDisabled,
+// 28, false) for the skill clear (alone 95.84, the caller cost moves), a
+// const_iterator over m_heroPlayerSetups (alone flat), both 88.60; the
+// begin/end bitset iterator factories and the direct readPackedBits
+// assignment noted above. The [eax + esi] residual is an operand-rank
+// order (regalloc.md 6n), so it wants all of them at once at retail's
+// inline cost; that combination is not found yet.
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence

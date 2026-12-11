@@ -716,6 +716,17 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 // adds the row pointer and iIndex in the other order, as does the inlined
 // MarkCreatureEffect in the mass Bloodlust loop. Local renames and hoisting
 // side and index declarations in any order are flat.
+// 2026-12-11 (lane FA, `homm3 odbuild diff CastSpell@combatManager`): the
+// /Od SoD 3.1 body (od 0x69bcb0) differs from this one in 41 places. Those
+// retail cannot show, and so candidates for the bCreatureEffect address
+// order (an operand-rank state, regalloc.md 6n): dead `= 2` stores ahead of
+// two mass-spell arms, one damage local shared by the three
+// ComputeSpellDamage arms where this body has three, the operand order of
+// one three-term sum and one product late in the body, and a table row's
+// address held in a local before three GetSprite calls. It also reads the
+// skill, spell time and obstacle directly where this body calls accessors,
+// and tests and disposes a CSprite where this body disposes a sample; which
+// of those are Complete's own changes is not established. Not attempted.
 VA(0x0059fe30, 0x2A4F)
 DC_ADDRESS(0x14f7dc, 0x2366)
 MAC_ADDRESS(0x190540, 0x29f4)  // retail largest-unadmitted row
