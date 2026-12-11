@@ -51,7 +51,8 @@ enum ESingleSelectionLaunchContext {
 // CNewPlayerUpdateProc::HandleRequests drains a vector of these. Field
 // order is byte-proven by both ends: HeaderRequested's push_back fills
 // the byte at +0 and the dword at +4, and HandleRequests reads
-// [elem+8*i] as the random-map-list flag (1 = m_randomMapHeaders, 0 = m_fileHeaders) and [elem+8*i+4] as the row number.
+// [elem+8*i] as the random-map-list flag (1 = m_randomMapHeaders,
+// 0 = m_fileHeaders) and [elem+8*i+4] as the row number.
 struct SHeaderRequest {
 public:
     unsigned char m_randomMapList;
