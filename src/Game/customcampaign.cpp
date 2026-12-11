@@ -1072,18 +1072,25 @@ const char* t_crossover_options::getIconResourceName(void* activeCampaign,
 // local, getMapScore(source) in the compare, the score zero hoisted out
 // of the for head. The SoD continue form and nested ifs (95.55, inline
 // budget) keep the same store order.
+// 2026-12-11 (lane FA): 99.35 -> 100. The two induction stores follow the
+// scan's /Od shape, which had only been tried without the cost it needs:
+// the scenario named and reused for the result, the slot read through
+// getMapScore (no getCrossoverSlot here; Mac expands that lookup too) and
+// findLatestCrossoverScenario as SoD 3.1 wrote it, at cost 163 (its note).
+// The body is byte-equal to od 0x4eefd0 at /ZI.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
 std::string t_crossover_options::getText(void* campaignHeader,
                                                    int which) const
 {
     SCampaign* currentCampaign = &gpGame->sCampaign;
-    int slot = getCrossoverSlot(*currentCampaign, which);
-    int source = currentCampaign->findLatestCrossoverScenario(slot);
+    int scenario = m_choices[which].m_scenario;
+    int slot = currentCampaign->getMapScore(scenario).m_index;
+    scenario = currentCampaign->findLatestCrossoverScenario(slot);
 
     NewSMapHeader mapHeader;
     static_cast<TCampaignBrief::CampaignHeaderStruct*>(campaignHeader)
-        ->loadScenario(source, &mapHeader);
+        ->loadScenario(scenario, &mapHeader);
     return format_string(
         (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT],
         mapHeader.Name.c_str());
@@ -2972,27 +2979,34 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
 // epilogue wrapper. Its sole direct caller is getText at +0x93974; the
 // Windows caller expands the same loop. The provisional name describes
 // the returned score-table index.
-// SoD 3.1 differs (/Od 0x4f5820, reproduced byte for byte by this shape):
-// a const member that indexes m_mapScores at every use, `if (!completed ||
-// index != slot) continue; if (source >= 0 && order < order[source])
-// continue; source = score;`. Its caller t_crossover_options::getText
-// (/Od 0x4eefd0) reads `m_choices[which].m_scenario`, then the score's
-// index through an SCampaign accessor (0x4a5e40, `return m_mapScores[i]`,
-// called from seven functions), reuses the scenario variable for the
-// result and passes the header cast and Name.c_str() in place. Both
-// written so, Complete's getText scores 75.91% against 98.71% with the
-// bodies below: Complete reworked this code after 3.1.
+// The body is the /Od SoD 3.1 one (od 0x4f5820, byte-equal at /ZI): a const
+// member that indexes m_mapScores at every use, a completed test around an
+// index `continue` and an order `continue`, the index signed. Its caller
+// t_crossover_options::getText (od 0x4eefd0) reads the choice's score
+// through getMapScore in place. Written so, getText is 100% once this body
+// costs 161..174 tuples (`vc6 states --knob inline`: at 157..160 retail's
+// loadMapHeader call is expanded and ~CMapHeaderData's _Destroy is not,
+// 76.55%; that is the 75.91 once read as "Complete reworked this code").
+// FLAGGED FOR CLEANUP (accepted for 100%): `long source` (2026-12-11). With
+// an int result the body costs 160; the long's two conversions bring it to
+// 163 and leave the /Od bytes as they are. Cleanup target: Complete's real
+// declaration types here (an unsigned index is 157, an unsigned char
+// completed flag one less).
 MAC_ADDRESS(0x098b7c, 0x74)
-int SCampaign::findLatestCrossoverScenario(int slot)
+int SCampaign::findLatestCrossoverScenario(int slot) const
 {
-    unsigned int score;
-    int source = -1;
+    int score;
+    long source = -1;
     for (score = 0; score < m_mapScores.size(); ++score) {
-        MapScore& info = m_mapScores[score];
-        if (info.m_completed && info.m_index == slot
-            && (source < 0
-                || info.m_completeOrder >= m_mapScores[source].m_completeOrder))
+        if (m_mapScores[score].m_completed) {
+            if (m_mapScores[score].m_index != slot)
+                continue;
+            if (source >= 0
+                && m_mapScores[score].m_completeOrder
+                       < m_mapScores[source].m_completeOrder)
+                continue;
             source = score;
+        }
     }
     return source;
 }

@@ -217,7 +217,7 @@ public:
     void completeCurrentMap(const TCampaignBrief::CampaignHeaderStruct* header);
     // Completion and pruning only query the supplied campaign header.
     void pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct* header);
-    int findLatestCrossoverScenario(int slot);
+    int findLatestCrossoverScenario(int slot) const;
     void playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* header);
     void applyBriefingChoice(int option);
     void DoPreLoadCustomization();
