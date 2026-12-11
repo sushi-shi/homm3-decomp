@@ -1093,13 +1093,19 @@ hero::hero()
 // Failed probes (measured before the body matched): skillCount before
 // heroClass and initialSex read directly both lose; int or bool fill values,
 // `short i` at the loop, post-increment and assign("") are byte-flat.
+// Dead in retail (SoD 3.1 /Od 0x56c400, unconfirmed in Complete): the
+// unread class-traits reference. The hero-traits reference (for the sex),
+// `short i` first and the aggression expression's operand order are /Od's
+// form; SoD's two spell-table fills are bool fill_n where ours are byte.
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
 DC_LOC(1233, 65)
 void hero::initialize(short index)
 {
-    const TSex& initialSex = akHeroTraits[index].m_sex;
+    short i;
+    const THeroTraits& traits = akHeroTraits[index];
+    const THeroClassTraits& classTraits = akHeroClassTraits[traits.m_class];
 
     type_obscuring_object::initialize();
     std::fill_n(in_spellbook, sizeof(in_spellbook),
@@ -1107,7 +1113,6 @@ void hero::initialize(short index)
     std::fill_n(available_spells, sizeof(available_spells),
                 static_cast<unsigned char>(0));
 
-    short i;
     std::fill_n(equipped, kNumArtifactSlots + 1, eArtifactNone);
 
     std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), 0);
@@ -1120,7 +1125,7 @@ void hero::initialize(short index)
     patrolX = kPatrolNone;
     id = static_cast<THeroID>(index);
     portrait = static_cast<unsigned char>(index);
-    m_sex = initialSex;
+    m_sex = traits.m_sex;
     TownSpecialGrantedMask.reset();
     playerOwner = -1;
     facing = MAP_DIRECTION_EAST;
@@ -1147,9 +1152,8 @@ void hero::initialize(short index)
     if (akHeroTraits[index].m_startingSpell != eSpellNone)
         AddSpell(akHeroTraits[index].m_startingSpell);
 
-    aggression = static_cast<float>(Random(75, 100)) *
-                akHeroClassTraits[hero_class].m_aggression /
-                static_cast<float>(Random(100, 125));
+    aggression = akHeroClassTraits[hero_class].m_aggression * Random(75, 100)
+                 / Random(100, 125);
 
     equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
     MEMSET(heroArmy.armies, eCreatureNone, sizeof(heroArmy.armies), i);
