@@ -1151,14 +1151,14 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                         drawX = archer->X - archer->Sprite->GetWidth();
                         drawX += army::OFFSET_X;
                         if (akCreatureTypeTraits[archer->type].attributes
-                                & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
+                                & creatureDoubleWide)
                             drawX += COMBAT_WALL_HEX_WIDTH;
                         if (archer->type == eCreatureMedusa)
                             drawX -= 5;
                     } else {
                         drawX = archer->X - army::OFFSET_X;
                         if (akCreatureTypeTraits[archer->type].attributes
-                                & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
+                                & creatureDoubleWide)
                             drawX -= COMBAT_WALL_HEX_WIDTH;
                         if (archer->type == eCreatureMedusa)
                             drawX += 5;
@@ -1169,7 +1169,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                         archer->Sprite, archer->Sequence, archer->Frame,
                         drawX, drawY, NULL,
                         !archer->Facing,
-                        archer->Sequence == COMBAT_ARCHER_ACTIVE_SEQUENCE
+                        archer->Sequence == cs_wait
                             && currArmyGroup == COMBAT_ARCHER_DEFENDING_SIDE
                             && currArmyIndex == archer->m_armySlot);
                 }
@@ -1644,14 +1644,14 @@ void combatManager::ComputeMaxExtent()
                 drawX = archer.X - archer.Sprite->GetWidth()
                          + army::OFFSET_X;
                 if (akCreatureTypeTraits[archer.type].attributes
-                        & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
+                        & creatureDoubleWide)
                     drawX += COMBAT_WALL_HEX_WIDTH;
                 if (archer.type == eCreatureMedusa)
                     drawX -= 5;
             } else {
                 drawX = archer.X - army::OFFSET_X;
                 if (akCreatureTypeTraits[archer.type].attributes
-                        & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
+                        & creatureDoubleWide)
                     drawX -= COMBAT_WALL_HEX_WIDTH;
                 if (archer.type == eCreatureMedusa)
                     drawX += 5;
