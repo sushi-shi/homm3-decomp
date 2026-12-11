@@ -1082,8 +1082,11 @@ bool searchArray::check_enemy_armies(long hex, long cost,
     return hex == destination;
 }
 
-// The siege-pressure preamble is absent from the older DC body. Defending-
-// town computer stacks compare HP with moat damage and may press blocked cells.
+// The moat-avoidance preamble is absent from the older DC body. In a siege
+// a computer-controlled stack that defends, meets a gate not up, or is too
+// frail for the moat (HP at most 4x its damage) treats moat hexes as
+// occupied - it may attack there but never walks in - unless its HP is
+// above 40x the moat damage.
 // Preserve the repeated town/type and get_total_hit_points reads.
 //
 // DC1325..1333 share a successful enemy condition, update the reached
@@ -1108,21 +1111,21 @@ bool searchArray::FindCombatPath(const army* current_army,
     if (current_army == NULL)
         return false;
 
-    bool siegePressure = false;
+    bool avoidMoat = false;
     if (gpCombatManager->combatTown != NULL
             && gpCombatManager->is_computer_action(current_army)) {
         if (current_group == 1
                 || gpCombatManager->iDoorStatus != combatManager::DOOR_UP)
-            siegePressure = true;
+            avoidMoat = true;
         if (current_army->get_total_hit_points(false)
                 <= g_moatDamage[
                         gpCombatManager->combatTown->townType] * 4)
-            siegePressure = true;
-        if (siegePressure
+            avoidMoat = true;
+        if (avoidMoat
                 && current_army->get_total_hit_points(false)
                     > g_moatDamage[
                             gpCombatManager->combatTown->townType] * 40)
-            siegePressure = false;
+            avoidMoat = false;
     }
 
     for (long clearHex = 0; clearHex < COMBAT_GRID_CELLS; clearHex++) {
@@ -1160,8 +1163,8 @@ bool searchArray::FindCombatPath(const army* current_army,
         pc = queue.back();
         queue.pop_back();
 
-        int move_cost = pc.cost;
-        if (move_cost > limit)
+        int currentCost = pc.cost;
+        if (currentCost > limit)
             continue;
 
         if (combatManager::ValidHex(destination)
@@ -1188,20 +1191,20 @@ bool searchArray::FindCombatPath(const army* current_army,
             if (!current_army->Is(creatureDoubleWide)) {
                 in_moat = is_moat(adjacent);
             } else {
-                long front = pc.x + current_army->OffsetToFront(-1);
-                long tail = adjacent + current_army->OffsetToFront(-1);
-                if (is_moat(adjacent) && adjacent != front)
+                long currentSecond = pc.x + current_army->OffsetToFront(-1);
+                long adjacentSecond = adjacent + current_army->OffsetToFront(-1);
+                if (is_moat(adjacent) && adjacent != currentSecond)
                     in_moat = true;
-                if (is_moat(tail) && tail != end_hex)
+                if (is_moat(adjacentSecond) && adjacentSecond != end_hex)
                     in_moat = true;
             }
 
-            int step = 1;
+            int move_cost = 1;
             if (in_moat && base_speed > 0)
-                step = base_speed - move_cost % base_speed;
+                move_cost = base_speed - currentCost % base_speed;
 
             if (!current_army->CanFit(adjacent, 0, NULL)
-                    || (siegePressure && in_moat)) {
+                    || (avoidMoat && in_moat)) {
                 long enemyCost = pc.cost;
                 bool blocked = false;
                 if (is_moat(pc.x))
@@ -1238,8 +1241,8 @@ bool searchArray::FindCombatPath(const army* current_army,
                 if (flight_cost >= current_army->GetSpeed())
                     continue;
             }
-            PushCombatPoint(adjacent, direction, pc.cost + step, flight_cost,
-                            limit);
+            PushCombatPoint(adjacent, direction, pc.cost + move_cost,
+                            flight_cost, limit);
         }
 
         // DC 1358/1360 read the result vector directly here as well.
