@@ -1400,6 +1400,9 @@ hero_seqid hero::GetStandSequence()
     case MAP_DIRECTION_NORTHEAST:
     case MAP_DIRECTION_NORTHWEST:
         return hs_stand_ne;
+    case MAP_DIRECTION_EAST:
+    case MAP_DIRECTION_WEST:
+        return hs_stand_e;
     case MAP_DIRECTION_SOUTHEAST:
     case MAP_DIRECTION_SOUTHWEST:
         return hs_stand_se;
@@ -1421,6 +1424,9 @@ hero_seqid boat::GetStandSequence()
     case MAP_DIRECTION_NORTHEAST:
     case MAP_DIRECTION_NORTHWEST:
         return hs_stand_ne;
+    case MAP_DIRECTION_EAST:
+    case MAP_DIRECTION_WEST:
+        return hs_stand_e;
     case MAP_DIRECTION_SOUTHEAST:
     case MAP_DIRECTION_SOUTHWEST:
         return hs_stand_se;
