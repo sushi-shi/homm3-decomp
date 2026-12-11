@@ -179,6 +179,7 @@ inline void army::WaitSample(army::TSampleID which)
         gpSoundManager->WaitSample(armySample[which]->memSample.memHSample, -1);
 }
 
+// SoD 3.1 /Od 0x479120 copies the traits into sMonInfo with no pointer local.
 VA(0x0043d730, 0x17D)
 DC_ADDRESS(0x0439b0, 0x3ea)
 MAC_ADDRESS(0x049108, 0x1d8)
@@ -190,11 +191,10 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     armyType = type;
     numTroops = number;
     iDrawPriority = combatManager::DP_NORMAL;
-    TCreatureTypeTraits* traits = &sMonInfo;
-    *traits = akCreatureTypeTraits[type];
-    traits->townType = gpGame->getAlignment(type);
+    sMonInfo = akCreatureTypeTraits[type];
+    sMonInfo.townType = gpGame->getAlignment(type);
     if (owner != NULL)
-        owner->applyCreatureStatBonuses(type, traits);
+        owner->applyCreatureStatBonuses(type, &sMonInfo);
     if (gpCombatManager->m_magicTerrain
             != MAGIC_TERRAIN_CURSED_GROUND
         && townManager::GetNativeTerrain(sMonInfo.townType)
@@ -262,6 +262,8 @@ void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
     set_retaliation_count();
 }
 
+// SoD 3.1 /Od 0x479540 stores each GetSample/GetSprite result straight into
+// its member; its only named locals are the loop index and missileName.
 VA(0x0043d9f0, 0x525)
 DC_ADDRESS(0x043e80, 0x3ca)
 MAC_ADDRESS(0x04941c, 0x774)
@@ -274,13 +276,11 @@ void army::LoadResources()
     sMonFrameInfo = gMonFrameInfo[armyType];
     origWalkCycleTime = sMonFrameInfo.iWalkCycleTime;
 
-    sample* s;
     if (!Is(creatureSiegeWeapon)) {
         sprintf(gText, DATA_COMPGEN(0x00660a10, moveSampleFormat,
                                     "%smove.82M"),
                 sMonInfo.cSamplePrefix);
-        s = ResourceManager::GetSample(gText);
-        armySample[WALK_SAMPLE] = s;
+        armySample[WALK_SAMPLE] = ResourceManager::GetSample(gText);
     } else {
         armySample[WALK_SAMPLE] = NULL;
     }
@@ -297,20 +297,17 @@ void army::LoadResources()
         sprintf(gText, DATA_COMPGEN(0x006609ec, attackSampleFormat,
                                     "%sattk.82M"),
                 sMonInfo.cSamplePrefix);
-    s = ResourceManager::GetSample(gText);
-    armySample[ATTACK_SAMPLE] = s;
+    armySample[ATTACK_SAMPLE] = ResourceManager::GetSample(gText);
 
     sprintf(gText, DATA_COMPGEN(0x006609f8, winceSampleFormat,
                                 "%swnce.82M"),
             sMonInfo.cSamplePrefix);
-    s = ResourceManager::GetSample(gText);
-    armySample[WINCE_SAMPLE] = s;
+    armySample[WINCE_SAMPLE] = ResourceManager::GetSample(gText);
 
     sprintf(gText, DATA_COMPGEN(0x006609e0, killSampleFormat,
                                 "%skill.82M"),
             sMonInfo.cSamplePrefix);
-    s = ResourceManager::GetSample(gText);
-    armySample[DIE_SAMPLE] = s;
+    armySample[DIE_SAMPLE] = ResourceManager::GetSample(gText);
 
     if (Is(creatureSiegeWeapon))
         sprintf(gText, DATA_COMPGEN(0x006609f8, winceSampleFormat,
@@ -320,16 +317,14 @@ void army::LoadResources()
         sprintf(gText, DATA_COMPGEN(0x006609d4, defendSampleFormat,
                                     "%sdfnd.82M"),
                 sMonInfo.cSamplePrefix);
-    s = ResourceManager::GetSample(gText);
-    armySample[DEFEND_SAMPLE] = s;
+    armySample[DEFEND_SAMPLE] = ResourceManager::GetSample(gText);
 
     if (Is(creatureShootingArmy) || armyType == eCreatureMasterGenie
         || armyType == eCreatureOgreMage) {
         sprintf(gText, DATA_COMPGEN(0x00660a04, shotSampleFormat,
                                     "%sshot.82M"),
                 sMonInfo.cSamplePrefix);
-        s = ResourceManager::GetSample(gText);
-        armySample[SHOOT_SAMPLE] = s;
+        armySample[SHOOT_SAMPLE] = ResourceManager::GetSample(gText);
     } else {
         armySample[SHOOT_SAMPLE] = NULL;
     }
@@ -341,13 +336,11 @@ void army::LoadResources()
         sprintf(gText, DATA_COMPGEN(0x006609c8, ext1SampleFormat,
                                     "%sext1.82M"),
                 sMonInfo.cSamplePrefix);
-        s = ResourceManager::GetSample(gText);
-        armySample[PRE_WALK_SAMPLE] = s;
+        armySample[PRE_WALK_SAMPLE] = ResourceManager::GetSample(gText);
         sprintf(gText, DATA_COMPGEN(0x006609bc, ext2SampleFormat,
                                     "%sext2.82M"),
                 sMonInfo.cSamplePrefix);
-        s = ResourceManager::GetSample(gText);
-        armySample[POST_WALK_SAMPLE] = s;
+        armySample[POST_WALK_SAMPLE] = ResourceManager::GetSample(gText);
     } else {
         armySample[PRE_WALK_SAMPLE] = NULL;
         armySample[POST_WALK_SAMPLE] = NULL;
@@ -361,10 +354,8 @@ void army::LoadResources()
         }
     }
 
-    CSprite* icon =
-        ResourceManager::GetSprite(akCreatureTypeTraits[armyType]
-                                       .m_sprite_name);
-    stdIcon = icon;
+    stdIcon = ResourceManager::GetSprite(akCreatureTypeTraits[armyType]
+                                             .m_sprite_name);
     image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
     if (Is(creatureShootingArmy)) {
@@ -450,8 +441,7 @@ void army::LoadResources()
                                        "cprgtix.def");
             break;
         }
-        CSprite* missile = ResourceManager::GetSprite(missileName);
-        missileIcon = missile;
+        missileIcon = ResourceManager::GetSprite(missileName);
     } else {
         missileIcon = NULL;
     }
@@ -863,6 +853,8 @@ void army::add_aura()
 
 // Tear this stack out of both halves of the aura relationship: every
 // stack whose aura reaches it, and every stack its own aura reaches.
+// SoD 3.1 /Od 0x47b370 (and 0x47b470 for remove_binding) reuses i for
+// the second list.
 VA(0x0043ec50, 0x1B4)
 DC_ADDRESS(0x045000, 0xbc)
 MAC_ADDRESS(0x04aa84, 0xa8)
@@ -875,9 +867,9 @@ void army::remove_aura()
     }
     aura_sources.clear();
 
-    long j = aura_clients.size();
-    while (j-- > 0) {
-        erase_item(aura_clients[j]->aura_sources, this);
+    i = aura_clients.size();
+    while (i-- > 0) {
+        erase_item(aura_clients[i]->aura_sources, this);
     }
     aura_clients.clear();
 }
@@ -900,9 +892,9 @@ void army::remove_binding()
     }
     bound_armies.clear();
 
-    long j = binders.size();
-    while (j-- > 0) {
-        erase_item(binders[j]->bound_armies, this);
+    i = binders.size();
+    while (i-- > 0) {
+        erase_item(binders[i]->bound_armies, this);
     }
     binders.clear();
 }
