@@ -490,6 +490,13 @@ again. MAX stays 100 while CUR returns to 96.06 and 99.96 until the units'
 real declaration counts are recovered. This replaces lane OA's two flagged
 includes.
 
+2026-12-11 (lane OK): `initialize.cpp` includes its own `initialize.h`
+instead of the carcass's commented-out include and local redeclaration of
+`initialize_game_data`, and the claim sits on the definition (a reviewed
+`va-order-placements.tsv` row: VC6 emits the static mask helpers after
+their caller). With that, `initialize_game_data` is CUR 100 with no extra
+include; `army::do_attack` is unchanged.
+
 ## Options pointer re-read in setMap's setPlayer arm (lane OM, 2026-12-07)
 
 h3ccmped `TScenario::_TImpl::setMap` (Campaign.cpp, 96.73% -> 100%). The

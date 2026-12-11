@@ -4,11 +4,7 @@
 
 #include "terrain.h"
 #include "town.h"
-
-// #include "initialize.h"
-VA(0x004eb730, 0x3D5)
-MAC_ADDRESS(0x10d9b0, 0x28)
-void initialize_game_data();
+#include "initialize.h"
 
 // The nine town_buildings walks create_building_masks feeds to
 // create_requirement_masks, town types 0..8, then the ten include
@@ -303,8 +299,12 @@ static void create_building_masks()
 // enumerators moved the count, and c93a1c294's enum dedup moved it again.
 // MAX 100 was banked (2026-12-07) from a commit that included castle.h
 // after town.h; the include was removed after banking, and without it
-// CUR is 96.06.
+// CUR was 96.06. 2026-12-11: with initialize.h included in place of the
+// carcass's commented-out include and local redeclaration (which carried
+// this claim), CUR is 100 without any extra include.
+VA(0x004eb730, 0x3D5)
 DC_ADDRESS(0x0dc614, 0x20)
+MAC_ADDRESS(0x10d9b0, 0x28)
 DC_LOC(625, 5)
 void initialize_game_data()
 {
