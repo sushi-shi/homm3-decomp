@@ -640,3 +640,196 @@ rmg.h's `m_unknownNN` and `m_opaqueNNNN` stay for the same reason.
 - **Quest text columns (lane S3):** the Loki `seerhut.txt` is the older
   single-column layout, so `type_quest`'s `QUEST_TEXT_*` columns cannot be
   read against it. GENRLTXT rows from 710 on are past the Loki file.
+
+## Name contracts (lane ON2, 2026-12-11)
+
+A second pass after lane ON, following the HoMM2 categories: names the
+code contradicts, names that describe one writer of a wider value, unit
+and domain slips, and comments that state the wrong meaning. Lane ON's
+items (Cursed Ground, the dispatch verdict, dialog types, combat
+buttons, getAlignments, the rmg types) are not repeated.
+
+Method: the scan listed every identifier in a module group whose
+spelling, normalised for case, underscores, scope and Hungarian
+prefixes, is in neither the native census (Dreamcast, Loki, Mac) nor
+the Dreamcast parameter and local inventory. Each such name was then
+read against all its writers and readers. Native names were kept; where
+a native local fitted a project name, the native spelling came back.
+Every edit is a rename or a comment, and every game unit was fast-built
+with no MAX change.
+
+### Combat
+
+#### `m_hasSpell` counts casts left
+- **Old reading:** `TCreatureTypeTraits::m_hasSpell`, a flag.
+- **Actual:** the Complete-only CRTRAITS Spells column, which Dreamcast
+  lacks.
+  - `army::cast_spell` decrements the stack's copy after a creature
+    cast, and `checkRebirth` after each Phoenix rebirth.
+  - The readers test it as a count: `> 0`, `<= 0`, `== 0`.
+- **Changed:** `m_numSpells`, beside the native `numShots`.
+
+#### Creature flag 0x200000 marks a dead stack
+- **Old reading:** `creatureImmobilized`, after NH3API's
+  `CF_IMMOBILIZED`.
+- **Actual:** these raise it:
+  - `ProcessDeath`;
+  - `DamageWall` for each destroyed arrow tower;
+  - a tower turn whose wall level is 0;
+  - quick combat, for stacks left with no troops.
+
+  Only resurrection clears it. Every reader treats it as a corpse:
+  auras, berserk targets, Enchanter targets, Phoenix rebirth, and the
+  side mass.
+- **Changed:** `creatureDead`. The NH3API spelling stays in the
+  comment.
+
+#### The Grail test compares the losing side
+- **Old reading:** command.h's `ELastAliveSide`: `LAST_ALIVE_ATTACKER`
+  (0), `_DEFENDER` (1) and `_NEITHER` (2).
+- **Actual:** `DoVictory` compares these values with `1 - winningGroup`,
+  which is the loser.
+  - Value 0 removes the attacker's Grail when the defender won.
+  - Value 2, when nobody won, removes both heroes' Grails.
+  - The same value selects the side whose dead stacks feed Necromancy,
+    the hero who gets `ApplyBattleLossTemps`, and the results window's
+    `my_side`.
+- **Changed:** `ELosingSide`, with `LOSING_SIDE_ATTACKER`, `_DEFENDER`
+  and `_BOTH`.
+
+#### Smaller combat names
+| old | actual | new |
+|---|---|---|
+| `SPELL_EFFECT_PLACE_OVERHEAD` (0) | Draws the sprite at the stack's feet: `BottomY() - height`, or the hex's lower edge. The over-the-head mode is `ABOVE` (`TopY() - height`). | `SPELL_EFFECT_PLACE_BOTTOM` |
+| `TCombatCreatureSubWindow::m_speedText`, local `speedName` | The row is labelled `GENERAL_TEXT_HEALTH_LABEL`, and `Update` writes `hitPoints` into it. The panel shows no speed. | `m_healthText`, `healthName` |
+| `SBolt::m_done` | Raised when the bolt comes within 15 px of its end. The bolt keeps drawing; `m_atDestination` ends the segment. | `m_nearDestination` |
+| `TCombatWindow::m_combatMessageCount` | The recently posted lines (0..2) shown at the log's foot until `ClearCombatMessages`. The log's length is `m_combatMessages.size()`. | `m_recentMessageLines` |
+| `applyMoatDamage(..., playSound)` | Its caller passes `isWalking`. The walk sample pauses around the hit, as in `check_fire_wall` and `check_landmine`, whose parameter is the native `is_walking`. | `isWalking` |
+| `army::SetMorale`/`GetMorale`/`GetArmyMorale`/`get_morale_description`/`TViewArmyWindow` `groupAlignments` | Both callers pass `m_hasAngelicAlliance[side]`, and the readers only test it. | `hasAngelicAlliance` |
+| `GetArmyMorale`/`GetArmyLuck` `mode` | It is compared only with `MAGIC_TERRAIN_*`. The description siblings already call it `magicTerrain`. | `magicTerrain` |
+| `army::do_attack(int)` local `killed` | `do_attack(army*, dir)`'s result: blind, stone or paralysis landed. It only gates the retaliation. | `incapacitated` |
+| `ProcessDeath` local `mirror` | `iMirrorSourceIndex` points to the original. The clone is the sibling local, as in spells.cpp's `MirrorImage`. | `original` |
+| `army::new_turn` local `heal` | It holds `residualDamage`. The amount healed is `min(wound, 50)`. | `wound` |
+| `UpdateArmyLuckAndMorale` local `ownerSide` | It holds `get_controlling_side()`, which Hypnotize flips. | `controllingSide` |
+| `GetBackgroundName` local `nearbyTrees` | `MoreTreesNear` returns a scenery column: 0 for dead trees, 1 for mountains, 2 for trees. It indexes `CombatBkgNames`. | `sceneryVariant` |
+| `GENERAL_TEXT_COMBAT_LOCAL/REMOTE_PLAYER_DROPPED` (416/417) | "The current player left the game!" is shown when the attacker drops, and "Other player left the game! You won!" when the defender does. Neither row is about the local machine. | `GENERAL_TEXT_COMBAT_CURRENT/OTHER_PLAYER_LEFT` |
+| `GENERAL_TEXT_UNDEAD_RISE_MANY/ONE_FORMAT` (117/118) | "%d %s rise(s) from the dead!" is used for the Pit Lord's Demons and for every resurrection. | `GENERAL_TEXT_RISE_FROM_DEAD_*` |
+
+#### Combat comments the code contradicted
+- **`in_second_phase`:** it was described as "move order reversed for
+  this combat". It is the round's wait phase.
+  - `NextArmy` raises it after the first pass and clears every
+    `creatureWaiting`.
+  - While it is set, `actsBefore` orders by ascending speed.
+  - A misplaced paragraph about it belonged to `TArcher::m_armySlot`,
+    so it moved there.
+- **`currControl`:** it is the side controlling the acting stack.
+- **`PlayDoh`/`PlayYeah`:** these are the hero's defeat and victory
+  poses.
+  - `ProcessDeath` raises them, and `PlayDoh` also follows friendly fire
+    (berserk, Chain Lightning).
+  - The drawing code plays them.
+  - This is the HoMM2 "hero death reaction" lesson.
+- **`BattleTacticsAdvantage`:** it is the Tactics level difference, not
+  a column inset.
+- **`LoadArmies`:** each side reads its own hero's formation, not the
+  defender's.
+- **`gbRetreatWin`/`gbSurrenderWin`:** these are named, and live in
+  global.cpp.
+- **army.h:**
+  - `facing` was described as attacker/defender; it is left/right.
+  - `DrawToBuffer`'s tint list had the clone and Bloodlust swapped.
+  - `expected_move_order`, `OnNativeTerrain` and `DefendBonus` have
+    writers.
+  - Anti-Magic cancels only hostile spells.
+- **Combat results:**
+  - 0x95 is the Arrow Tower.
+  - `combatMusic` is an index.
+  - The native `type` local holds a slot.
+- **The control panel:** it dims auto-combat when both sides are
+  human, not AI.
+
+### AI
+
+#### The AI artifact effects' level words
+- **`type_antimagic_artifact::m_bonus`:** the class is forward-only on
+  Dreamcast. The word is the constructor's native `_max_level`: 3 for
+  Recanter's Cloak, 0 for the Orb of Inhibition. `get_value` tests it
+  for 0. Now `m_maxLevel`.
+- **`type_creature_growth_artifact`:** `m_bonus` held `new_level` and
+  indexed the dwelling, while `m_growthBonus` held `new_bonus`. They are
+  now `m_level` and `m_bonus`.
+
+#### Native locals restored
+| function | was | Dreamcast | why |
+|---|---|---|---|
+| `type_monster_data::cast_enchantment` | `previous` | `old_hits` | The same pre-image double. |
+| `get_mirth/sorrow/misfortune_value` | `scale` (double), `modifier` (long) | `modifier` (double) | Dreamcast's one double is the duration factor. The long is `get_total_combat_value`, now `combatValue`. |
+| `type_spellvalue::get_damage_spell_value` | `byRatio`, `byCount` | `power_limit`, `knowledge_limit` | `get_summoning_value` already spells the times-castable cap `knowledge_limit`. |
+| `type_spellvalue::get_mass_damage_spell_value` | `total` | `immune_value` | It sums `AI_value * troops * (1 - work chance)` over our own stacks. |
+| `consider_earthquake` | `lowest` | `weakest_wall` | The minimum wall strength. |
+
+#### Retail bugs the names hid
+- **`cast_enchantment`:** `old_hits` is
+  `total_value * combat_value_per_hit` in both builds (Dreamcast's
+  `__muld`, retail's `fmul`). That is not a hit count, so the rewritten
+  per-hit value comes out inverted. This is marked `Retail bug:`.
+- **`get_protection_value`:**
+  - It prices `chance * (damage - damage * amount / 100)`, the damage
+    that still passes.
+  - Antimagic passes 0 and is priced right.
+  - The four elemental protections pass their reduction percentage, so
+    a 30% protection is priced as 70%.
+  - The local `blocked` is now `passedDamage`, with a `Retail bug:`
+    note.
+- **`value_of_luck_and_morale`:** retail tests `cmp edx,ecx; jg` at
+  0x435899, so the recovery-only arm (`change <= value` with
+  `value < 0 < change`) is dead.
+- **`get_disease_value`:** it rolls Weakness's resistance (`push 0x2d`).
+
+#### Smaller AI names
+| old | actual | new |
+|---|---|---|
+| `AI_VisitSirens` `sacrifice` | `troops * 0.7` becomes the stack's new count. The experience is paid on the 30% lost. | `survivors` |
+| `choose_shooter_action` `actionValue` | `choose_shooter_target` returns a hex, which goes to `giNextActionGridIndex` and the "shooting at hex %d" trace. | `targetHex` |
+| `buy_artifacts` `bestArtifact` | An index into `artifact_list`. | `bestSlot` |
+| `inflict_melee_damage` `hits` | `total_value`, in the units of `sum`. | `stackValue` |
+| `choose_melee` `bestIndex` | It stores `meleeRound` and is compared with `current_round`. | `bestRound` |
+| `consider_summon` `power` | `mastery value * power`: the elementals summoned. | `summonedCount` |
+| `type_AI_spellcaster::cast_spell` `inhibited` | Only Recanter's Cloak raises it. | `recantersCloak` |
+| `do_resource_trade` `cost` | `traded / trade_ratio`, the amount received. | `received` |
+| `attempt_teleport` `atManaSource` | It reads the cell at the hero's target. | `targetIsManaSource` |
+| `AI_get_value_of_artifact` `bestHero` | It walks every hero. | `currentHero` |
+| `AICheckRetreat` `besiegedTownOnly` | It is set when the besieged town has a tavern. "Only" is the separate count test. | `besiegedTownHasTavern` |
+| `berserk_attack` `step` | `get_step_cell(1)->x`, a hex. | `stepHex` |
+| `fill_prohibited_array` `localGrowth` | `AI_value * growth`, compared with the native `human_strength`. | `ownStrength` |
+
+#### AI comments the code contradicted
+- **`AICheckRetreat`:** the difficulty gate applies to a computer side.
+- **`get_area_attack_value`:** the "two-hex skip" is an undead rule (the
+  Lich's cloud).
+- **`choose_creature_spell`:** it handles the Master Genie and the Ogre
+  Mage (there is no Dragon Fly). Its 30% abandon tests the caller's
+  `best_value`.
+- **The moat pass:** it is gated on the game version, not the
+  fortification.
+- **`set_stack_value`:** its caller is `has_ranged_advantage`.
+- **`g_oneUseFlags`:** a one-use object is left to a friendly hero who
+  reaches it more cheaply. The old comment had the test backwards.
+- **`net_value_of_location`:** it tests the shroud bit, not a visited
+  flag.
+- **ai_combat.h's layout notes:** they used stale member names. One
+  called `wall_speed_limit` a "penalty distance".
+- **`enemy_can_attack`:** its writer is `add_enemy`.
+
+### Decision list (ON2)
+| name | reading | why it waits |
+|---|---|---|
+| `DoVictory`'s `iLastAliveSideIndex` (native) | Our local holding `1 - winningGroup` is the losing side. Dreamcast records `iLastAliveSideIndex` only in scope S21 (lines 2551+), after the Grail block. So it may be the survivor loop's last-alive slot, which we call `lastAliveSlot`. | Moving a native name between locals needs a scope-tree reading of S21's extent. |
+| `get_protection_value`'s native `amount` | The callers disagree: the protections pass a reduction percentage and antimagic passes 0. | A native parameter name. The retail bug note documents it. |
+| `hexcell::front_move` comment ("TAIL hex") | `SeedCombatPosition` sets it on `OffsetToFront(-1)`, the hex `get_second_grid_index` returns. Both native names say "front". | Dreamcast's `back_cell` local in `Init` names the same cell, so the convention is unsettled. |
+| `TSplitWindow::m_minimumTransfer`/`m_sourceMustKeep` | The first is a floor on the destination's total, not a transfer. The second is set by either restriction. | Medium confidence; it needs the split dialog's full reading. |
+| `DrawArcher(..., colorRow)` | True only for the acting tower archer: the selection palette range 96..103. | Low confidence: `isActive` or `highlighted`. |
+| `ONE/TWO/THREE_ACTIVE_HERO(ES)` | Compared with `numHeroes`, every hero rather than active ones. | Low value. |
+| `get_cure_value` `mastery`, `ValueOfBlackBox` `primarySkillValue`, `get_fortune_value` `strikes`, `ValueOfStables` `movementValue`, `mark_friendly_armies` `meleeValue`, `AI_arrange_army` `shooter`/`walker` | Vague rather than contradicted: a base heal; a level's worth; luck steps; movement points; friendly breath loss; plain indices. | Low confidence. |
+| `GetNextChainLightningTarget` `bestIndex` (spells.cpp) | It returns `gridIndex`, a hex. | Low; spells.cpp is lane-owned. |
