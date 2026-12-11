@@ -1373,10 +1373,11 @@ inline bool ExtraInfoUnion::PlayerKnowsCell(short player) const
 // MapCell.h:923-945. These are source-real accessors: Dreamcast publishes
 // their decorated signatures and bodies, and Complete inlines them into the
 // artifact event/appraisal paths. The value-returning helper tests the top
-// bit.
+// bit; the /Od SoD 3.1 body (0x517ea0, `shr 0x1f; and 1`) returns the bit
+// field as it is.
 DC_ADDRESS(0x09c778, 0x8)
 DC_LOC(923, 2)
-inline bool ExtraInfoUnion::IsCustomized() const { return artifact_info.custom != 0; }
+inline bool ExtraInfoUnion::IsCustomized() const { return artifact_info.custom; }
 
 DC_ADDRESS(0x09c780, 0xa)
 DC_LOC(928, 2)
