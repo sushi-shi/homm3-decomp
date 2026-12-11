@@ -17,7 +17,7 @@ class TMapSpecsGeneralPage : public CPropertyPage {
 public:
     enum { s_kMaxNameLen = 30, s_kMaxDescLen = 300, s_kMaxHeroLevel = 99 };
 
-    TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, int terrainStrength);
+    TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, int specialTileFrequency);
     virtual ~TMapSpecsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -49,7 +49,7 @@ protected:
 private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
-    int _m_terrainStrength;
+    int _m_specialTileFrequency;
     bool _m_bModified;
 };
 

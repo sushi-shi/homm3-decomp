@@ -31,7 +31,7 @@ class TMapSpecsSecSkillsPage;
 // RTTI: the interface base is private (attributes 9).
 class TMapSpecsSheet : public CPropertySheet, private TMapSpecsPlayerSpecsPage::TParentSheet {
 public:
-    TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int terrainStrength);
+    TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int specialTileFrequency);
     virtual ~TMapSpecsSheet();
 
     // Stores the edited copy in the map when OK is pressed on a changed

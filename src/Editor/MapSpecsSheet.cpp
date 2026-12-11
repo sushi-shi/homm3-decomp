@@ -25,7 +25,7 @@
 #include "Editor/Town.h"
 
 VA(0x00475a1d, 0x902)
-TMapSpecsSheet::TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int terrainStrength)
+TMapSpecsSheet::TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int specialTileFrequency)
     : CPropertySheet(kMapSpecsSheetCaptionStr, pParentWnd),
       _m_pMap(pMap),
       _m_disableOKCtr(0)
@@ -54,7 +54,7 @@ TMapSpecsSheet::TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int terrainStre
     }
 
     _m_pGeneralPage = std::auto_ptr<TMapSpecsGeneralPage>(
-        new TMapSpecsGeneralPage(*_m_pMap, *_m_pNewMap, terrainStrength));
+        new TMapSpecsGeneralPage(*_m_pMap, *_m_pNewMap, specialTileFrequency));
     if (!_m_pGeneralPage.get())
         throw TAllocationFailure();
     _m_pPlayerSpecsPage = std::auto_ptr<TMapSpecsPlayerSpecsPage>(

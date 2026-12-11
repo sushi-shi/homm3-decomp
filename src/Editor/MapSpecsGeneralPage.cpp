@@ -98,11 +98,11 @@ int TTerrainPlacementMapAdapter::getFrame(const TTilePoint& loc)
 }
 
 VA(0x00470eac, 0x15c)
-TMapSpecsGeneralPage::TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, int terrainStrength)
+TMapSpecsGeneralPage::TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, int specialTileFrequency)
     : CPropertyPage(TMapSpecsGeneralPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
-      _m_terrainStrength(terrainStrength),
+      _m_specialTileFrequency(specialTileFrequency),
       _m_bModified(false)
 {
     _m_difficulty = -1;
@@ -218,7 +218,7 @@ void TMapSpecsGeneralPage::OnOK()
     } else if (_m_bTwoLevel) {
         _m_newMap.addSecondLayer();
         TTerrainPlacementMapAdapter map(&_m_newMap, true);
-        TTerrainPlacementOp op(&map, eTerrainRock, _m_terrainStrength);
+        TTerrainPlacementOp op(&map, eTerrainRock, _m_specialTileFrequency);
         op.paintRectangle(0, 0, _m_newMap.getWidth(), _m_newMap.getHeight());
     }
     _m_bModified = _m_bModified || _m_newMap.getVersion() != _m_oldMap.getVersion()
