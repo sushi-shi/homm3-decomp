@@ -5010,34 +5010,43 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
 
 // DC bitfields 0x3e18..0x3e1b name the river/road flips at positions
 // 2..5. The native DrawTile callers extract those four one-bit fields.
+// SoD 3.1 /Od 0x4344c0 form: C-style declarations and the clip arithmetic.
 VA(0x00411b80, 0x1D7)
 DC_ADDRESS(0x013890, 0x1d4)
 MAC_ADDRESS(0x012620, 0x1cc)  // MAC_ABSTRACTION_FROM(tokens1:aa6d92caff70,53.6957): named river-flip bitfields replace the shift/mask reads; masked shape rises from 84 to 112 of 115 retail instructions, leaving CW register numbering.
 DC_LOC(6441, 55)
 void advManager::DrawRiver(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+    NewmapCell* thisCell;
+    int tilex;
+    int tiley;
+    int tilew;
+    int tileh;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
-    NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
+    thisCell = GetCell(type_point(srcX, srcY, z));
     if (!thisCell->RiverSet)
         return;
 
-    int baseX = scrollX + destX * 32;
-    int baseY = scrollY + destY * 32;
-    int tilex = 0;
-    int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY;
+    tilex = 0;
+    tiley = 0;
+    tilew = 32;
+    tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex = ADVENTURE_VIEW_LEFT - baseX;
-        tilew = baseX + 24;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley = -baseY;
-        tileh = baseY + 32;
+        tiley += -baseY;
+        tileh -= -baseY;
         baseY = 0;
     }
     if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
@@ -5054,34 +5063,43 @@ void advManager::DrawRiver(int srcX, int srcY, int z, int destX, int destY)
         thisCell->RiverFlippedVertical);
 }
 
+// SoD 3.1 /Od 0x434780 form: C-style declarations and the clip arithmetic.
 VA(0x00411d60, 0x1EC)
 DC_ADDRESS(0x013a64, 0x204)
 MAC_ADDRESS(0x0127ec, 0x1d8)  // MAC_ABSTRACTION_FROM(tokens1:9e801879380c,50.2119): named road-flip bitfields replace the shift/mask reads; masked shape rises from 84 to 94 of 118 retail instructions, leaving CW register numbering.
 DC_LOC(6504, 61)
 void advManager::DrawRoad(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+    NewmapCell* thisCell;
+    int tilex;
+    int tiley;
+    int tilew;
+    int tileh;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
-    NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
+    thisCell = GetCell(type_point(srcX, srcY, z));
     if (!thisCell->RoadSet)
         return;
 
-    int baseX = scrollX + destX * 32;
-    int baseY = scrollY + destY * 32 + 16;
-    int tilex = 0;
-    int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY + 16;
+    tilex = 0;
+    tiley = 0;
+    tilew = 32;
+    tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex = ADVENTURE_VIEW_LEFT - baseX;
-        tilew = baseX + 24;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley = -baseY;
-        tileh = baseY + 32;
+        tiley += -baseY;
+        tileh -= -baseY;
         baseY = 0;
     }
     if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
@@ -5391,30 +5409,39 @@ void advManager::DrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     }
 }
 
+// SoD 3.1 /Od 0x435720 form: C-style declarations, the clip arithmetic,
+// the border arm first with its `(x + 16) & 3` indices, ground in else.
 VA(0x00412900, 0x2CB)
 DC_ADDRESS(0x0147c4, 0x342)
 MAC_ADDRESS(0x0133d4, 0x324)
 DC_LOC(6911, 106)
 void advManager::DrawGround(int srcX, int srcY, int z, int destX, int destY)
 {
-    NewmapCell* thisCell = GetCell(
-        type_point(srcX, srcY, z));
+    int baseX;
+    int baseY;
+    NewmapCell* thisCell;
+    int tilex;
+    int tiley;
+    int tilew;
+    int tileh;
+    int iTile;
 
-    int baseX = scrollX + destX * 32;
-    int baseY = scrollY + destY * 32;
-    int tilex = 0;
-    int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    thisCell = GetCell(type_point(srcX, srcY, z));
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY;
+    tilex = 0;
+    tiley = 0;
+    tilew = 32;
+    tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex = ADVENTURE_VIEW_LEFT - baseX;
-        tilew = baseX + 24;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley = -baseY;
-        tileh = baseY + 32;
+        tiley += -baseY;
+        tileh -= -baseY;
         baseY = 0;
     }
     if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
@@ -5424,47 +5451,45 @@ void advManager::DrawGround(int srcX, int srcY, int z, int destX, int destY)
     if (tilew <= 0 || tileh <= 0)
         return;
 
-    if (srcX >= 0 && srcY >= 0 && srcX < MAP_WIDTH
-        && srcY < MAP_HEIGHT) {
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT) {
+        iTile = -1;
+        if (srcX == -1) {
+            if (srcY == -1)
+                iTile = 16;
+            else if (srcY == MAP_HEIGHT)
+                iTile = 19;
+            else if (srcY >= 0 && srcY < MAP_HEIGHT)
+                iTile = ((srcY + 16) & 3) + 32;
+        } else if (srcX == MAP_WIDTH) {
+            if (srcY == -1)
+                iTile = 17;
+            else if (srcY == MAP_HEIGHT)
+                iTile = 18;
+            else if (srcY >= 0 && srcY < MAP_HEIGHT)
+                iTile = ((srcY + 16) & 3) + 24;
+        } else if (srcY == -1) {
+            if (srcX >= 0 && srcX < MAP_WIDTH)
+                iTile = ((srcX + 16) & 3) + 20;
+        } else if (srcY == MAP_HEIGHT) {
+            // Retail bug: srcX is bounded by MAP_HEIGHT (harmless: maps are
+            // square).
+            if (srcX >= 0 && srcX < MAP_HEIGHT)
+                iTile = ((srcX + 16) & 3) + 28;
+        }
+
+        if (iTile == -1)
+            iTile = (srcX + 16) % 4 + ((srcY + 16) % 4) * 4;
+
+        borderTileset->DrawTile(
+            iTile, tilex, tiley, tilew, tileh,
+            gpWindowManager->screenBitmap, baseX, baseY + 8, false, false);
+    } else {
         groundTileset[thisCell->GroundSet]->DrawTile(
             thisCell->GroundIndex, tilex, tiley, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
             thisCell->GroundFlippedHorizontal,
             thisCell->GroundFlippedVertical);
-        return;
     }
-
-    int iTile = -1;
-    if (srcX == -1) {
-        if (srcY == -1)
-            iTile = 16;
-        else if (srcY == MAP_HEIGHT)
-            iTile = 19;
-        else if (srcY >= 0 && srcY < MAP_HEIGHT)
-            iTile = 32 + (srcY & 3);
-    } else if (srcX == MAP_WIDTH) {
-        if (srcY == -1)
-            iTile = 17;
-        else if (srcY == MAP_HEIGHT)
-            iTile = 18;
-        else if (srcY >= 0 && srcY < MAP_HEIGHT)
-            iTile = 24 + (srcY & 3);
-    } else if (srcY == -1) {
-        if (srcX >= 0 && srcX < MAP_WIDTH)
-            iTile = 20 + (srcX & 3);
-    } else if (srcY == MAP_HEIGHT) {
-        // Retail bug: srcX is bounded by MAP_HEIGHT (harmless: maps are
-        // square).
-        if (srcX >= 0 && srcX < MAP_HEIGHT)
-            iTile = 28 + (srcX & 3);
-    }
-
-    if (iTile == -1)
-        iTile = (srcX + 16) % 4 + 4 * ((srcY + 16) % 4);
-
-    borderTileset->DrawTile(
-        iTile, tilex, tiley, tilew, tileh,
-        gpWindowManager->screenBitmap, baseX, baseY + 8, false, false);
 }
 
 DC_ADDRESS(0x014b08, 0x88)
