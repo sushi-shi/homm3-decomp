@@ -804,6 +804,110 @@ static void __declspec(naked) kindHook(void)
     }
 }
 
+/* Constant-pseudo trace (handle-period.md, decision-forcing.md). Before
+ * register allocation buildLiveRanges gives each distinct constant operand
+ * a pseudo: findOrAddConstantPseudo (0x2c6ce, ECX the using tuple, EDX the
+ * operand: kind +8, value +0x18) inserts a 0x149 load of it ahead of the
+ * use, and releaseUnusedPseudos (0x2cdf4) drops every pseudo whose use
+ * count (pseudo+0x30 -> +0x14) is below 1 at 0x2ce61. With
+ * HOMM3_VC6_CONST_TRACE set, both are logged for the selected root
+ * (`cpseudo use` / `cpseudo keep|drop`); nothing is changed. */
+static int g_constTrace;
+static void *g_constUseReturn, *g_constKeepReturn;
+
+static void writeOperandBrief(HANDLE h, const unsigned char *op)
+{
+    if (!op || IsBadReadPtr(op, 0x20)) { writeString(h, "?"); return; }
+    writeDecimal(h, op[8]);
+    writeString(h, ":"); writeHex(h, *(const unsigned long *)(op + 0x18));
+    if (op[8] != 7) {
+        const unsigned char *sym = *(const unsigned char *const *)(op + 0x14);
+        if (sym && !IsBadReadPtr(sym, 0x20)) {
+            const char *name = *(const char *const *)(sym + 0x18);
+            if (name && !IsBadStringPtrA(name, 256)) { writeString(h, ":"); writeString(h, name); }
+        }
+    }
+}
+
+static void __cdecl constUse(const unsigned char *tuple, const unsigned char *op)
+{
+    DWORD lastError;
+    HANDLE h;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "cpseudo use tuple="); writeHex(h, (unsigned long)tuple);
+        if (tuple && !IsBadReadPtr(tuple, 8)) {
+            writeString(h, " op="); writeHex(h, *(const unsigned long *)(tuple + 4));
+        }
+        writeString(h, " const="); writeOperandBrief(h, op);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __cdecl constKeep(const unsigned char *pseudo)
+{
+    DWORD lastError;
+    HANDLE h;
+    const unsigned char *use;
+    if (!g_selected || !pseudo || IsBadReadPtr(pseudo, 0x34)) return;
+    use = *(const unsigned char *const *)(pseudo + 0x30);
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        long count = use && !IsBadReadPtr(use, 0x18) ? *(const long *)(use + 0x14) : -999;
+        writeString(h, count >= 1 ? "cpseudo keep" : "cpseudo drop");
+        writeString(h, " pseudo="); writeHex(h, (unsigned long)pseudo);
+        writeString(h, " count="); writeDecimal(h, (unsigned long)count);
+        if (use && !IsBadReadPtr(use, 0x10)) {
+            const unsigned char *range = *(const unsigned char *const *)(use + 0xc);
+            if (range && !IsBadReadPtr(range, 0x20)) {
+                writeString(h, " key="); writeHex(h, *(const unsigned long *)(range + 0x1c));
+            }
+        }
+        writeString(h, " const=");
+        writeOperandBrief(h, *(const unsigned char *const *)(pseudo + 0x28));
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) constUseHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push edx
+        push ecx
+        call constUse
+        add esp, 8
+        popad
+        popfd
+        push ebp
+        mov ebp, esp
+        sub esp, 20h
+        jmp dword ptr [g_constUseReturn]
+    }
+}
+
+static void __declspec(naked) constKeepHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push esi
+        call constKeep
+        add esp, 4
+        popad
+        popfd
+        mov eax, dword ptr [esi + 30h]
+        cmp dword ptr [eax + 14h], ebp
+        jmp dword ptr [g_constKeepReturn]
+    }
+}
+
 /* Operand-pair trace of the commutative combiner (behavior-catalog.md D29).
  * 0xe268 walks an n-ary operator node (opcode +4, kind byte +8, type word
  * +0xa, first operand +0x18, next operand +0) and at 0xe2ff asks 0xe407
@@ -2621,6 +2725,18 @@ static int installInlineTrace(void)
         g_kindNext = (char *)g_real + 0x736f;
         g_kindTaken = (char *)g_real + 0x74d8;
         if (!patchHook(0x7365, kindHook, kindBytes, sizeof kindBytes)) return 0;
+    }
+    {
+        char flag[8];
+        g_constTrace = GetEnvironmentVariableA("HOMM3_VC6_CONST_TRACE", flag, sizeof flag) != 0;
+    }
+    if (g_constTrace) {
+        static const unsigned char useBytes[] = {0x55,0x8b,0xec,0x83,0xec,0x20};
+        static const unsigned char keepBytes[] = {0x8b,0x46,0x30,0x39,0x68,0x14};
+        g_constUseReturn = (char *)g_real + 0x2c6d4;
+        g_constKeepReturn = (char *)g_real + 0x2ce67;
+        if (!patchHook(0x2c6ce, constUseHook, useBytes, sizeof useBytes)) return 0;
+        if (!patchHook(0x2ce61, constKeepHook, keepBytes, sizeof keepBytes)) return 0;
     }
     {
         char flag[8];

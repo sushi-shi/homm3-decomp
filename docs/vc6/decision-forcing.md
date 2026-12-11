@@ -216,6 +216,8 @@ batch was not run.
   call effects are distinguished by the replay, not by the rule derivation.
 * Tail-merge forcing can only decline merges. Walls where retail merges
   more than we do (the constant-caching family) stay unclassified; the
-  constant-to-register caching decision is not hooked.
+  constant-to-register caching decision is not hooked. Its input, the
+  per-constant pseudo and use count, is traced passively
+  (`HOMM3_VC6_CONST_TRACE`, state-oracle.md).
 * `reg-reach` is greedy and capped (`--max-trials`). An unreached wall can
   still need a combination of choices that no single improving step finds.

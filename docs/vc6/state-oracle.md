@@ -85,6 +85,19 @@ Shim hooks added for the oracle:
   reuse | fresh key= kind= type= size= ret=`). A field symbol's key, and
   with it its rank hash, is the key of the record on top of the released
   list when the symbol is made.
+* **Constant pseudos** (passive, `HOMM3_VC6_CONST_TRACE`): before
+  allocation, buildLiveRanges gives every distinct constant operand one
+  pseudo (handle-period.md). The hook at `findOrAddConstantPseudo`
+  (`0x2c6ce`, ECX the using tuple, EDX the operand) logs each use as
+  `cpseudo use tuple= op=<tuple opcode> const=<kind>:<value>`, and the one at
+  `releaseUnusedPseudos`' test (`0x2ce61`) logs each pseudo with its use
+  count and live-range key (`cpseudo keep|drop pseudo= count= key= const=`).
+  oldmain (2026-12-11, lane OM): the 1 pseudo (key 0xc, 70 uses: 50 stores
+  or moves, opcode 1, and 20 arguments, opcode 0xd) is kept but never
+  appears among the global coloring decisions (no `color` row has handle
+  0xc; the zero's key 0xa does, k=105). The registers that hold 1 in each
+  region are therefore assigned by a later pass not yet located, and the
+  use count alone does not decide them. Nothing forces that pass yet.
 * **C1XX heap pad**: the heap reset `0x1044efc6` sets current = limit =
   base; the shim's copy adds N to heap 0's current. Every heap-0 object
   then stands N bytes higher. A `/Yu` unit is compiled behind its `/Yc`
