@@ -1866,6 +1866,8 @@ void TTradeResourceWindow::Update(bool bUpdate)
     message msg;
     int side;
     int i;
+    // Dead in retail (never read; SoD 3.1 /Od 0x70f020, unconfirmed in
+    // Complete): iTradeQty.
     int iTradeQty = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
@@ -2087,6 +2089,8 @@ void TGiveResourceWindow::Update(bool bUpdate)
     message msg;
     int side;
     int resource;
+    // Dead in retail (never read; SoD 3.1 /Od 0x70fa30, unconfirmed in
+    // Complete): iTradeQty.
     int iTradeQty = 0;
     msg.id = MESSAGE_WIDGET;
 
@@ -2662,6 +2666,8 @@ void TSellCreatureWindow::Update(bool bUpdate)
     message msg;
     int side;
     int row;
+    // Dead in retail (never read; SoD 3.1 /Od 0x711340, unconfirmed in
+    // Complete): iTradeQty.
     int iTradeQty = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
