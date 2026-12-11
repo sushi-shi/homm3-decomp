@@ -4527,8 +4527,13 @@ void readRmgTemplateZones(
 // - Mac counts the first creature loop, the key tents and the dwellings in
 //   r30 but the seer-hut creature loop in r27. CodeWarrior gives one shared
 //   counter r27 in both loops (compiled) and r30/r27 for two declarations:
-//   the seer-hut loop declares its own counter (reusing the first loop's
-//   measures h3maped 99.87 -> 99.95, against that record).
+//   the seer-hut loop declares its own counter. The /Od SoD 3.1 game
+//   (0x604c70) also keeps the first three in one slot ([ebp-0x14]), so they
+//   share one counter `i` here (h3maped 99.87 -> 99.95). /Od puts the
+//   seer-hut index in that slot too, but Complete's game falls to 96.41 with
+//   it (retained inline calls move), and /Od's `continue` tests in both
+//   creature loops to 99.77 (the root cost below): both keep their
+//   Complete spelling.
 // - The root's cost must be 8011..8013 for the game's pattern (replay): at
 //   8010 the expansion of insert(pos, value) starts one site late (the
 //   artifact 0x45 and resource 0x4c registrations swap their retained call).
@@ -4545,7 +4550,7 @@ void readRmgTemplateZones(
 // Retail calls vector<type_treasure_def*>::insert(pos, n, value) at 0x54d120,
 // the pointer-vector body recruit.cpp labels for widget; `homm3 delink`
 // admits that fold once this caller matches.
-// Residual (h3maped 99.87): the fourth key tent's inlined constructor stores
+// Residual (h3maped 99.95): the fourth key tent's inlined constructor stores
 // subtype, value, type, density; ours stores type first, as retail does at
 // the other four sites.
 VA(0x00538B10, 0x2241)
@@ -4555,15 +4560,15 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(ALTAR_OF_SACRIFICE, 0, 100, 20));
     m_objectGenerators.push_back(new type_treasure_def(ARENA, 0, 3000, 50));
 
-    int creature;
+    int i;
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
-        creature = kNumCreatureTypes;
+        i = kNumCreatureTypes;
     else
-        creature = kNumRoECreatureTypes;
-    for (; creature--;) {
-        if (akCreatureTypeTraits[creature].level >= 0) {
+        i = kNumRoECreatureTypes;
+    for (; i--;) {
+        if (akCreatureTypeTraits[i].level >= 0) {
             m_objectGenerators.push_back(
-                new type_black_box_creature_def(creature));
+                new type_black_box_creature_def(i));
         }
     }
 
@@ -4592,15 +4597,15 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_black_box_spells_def(15000, 1, 5, eSchoolEarth));
     m_objectGenerators.push_back(new type_black_box_spells_def(30000, 1, 5, eSchoolAll));
 
-    int color = m_objectPrototypes[BORDER_TENT].size();
-    m_disabledKeyTents.resize(color);
-    for (; color--;) {
-        m_disabledKeyTents[color] = 0;
-        m_objectGenerators.push_back(new type_key_tent_def(color, 5000));
-        m_objectGenerators.push_back(new type_key_tent_def(color, 7500));
-        m_objectGenerators.push_back(new type_key_tent_def(color, 10000));
-        m_objectGenerators.push_back(new type_key_tent_def(color, 15000));
-        m_objectGenerators.push_back(new type_key_tent_def(color, 20000));
+    i = m_objectPrototypes[BORDER_TENT].size();
+    m_disabledKeyTents.resize(i);
+    for (; i--;) {
+        m_disabledKeyTents[i] = 0;
+        m_objectGenerators.push_back(new type_key_tent_def(i, 5000));
+        m_objectGenerators.push_back(new type_key_tent_def(i, 7500));
+        m_objectGenerators.push_back(new type_key_tent_def(i, 10000));
+        m_objectGenerators.push_back(new type_key_tent_def(i, 15000));
+        m_objectGenerators.push_back(new type_key_tent_def(i, 20000));
     }
 
     m_objectGenerators.push_back(new type_treasure_def(BLACK_MARKET, 0, 8000, 20));
@@ -4618,11 +4623,11 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 5, 3000, 100));
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 6, 9000, 100));
 
-    int dwelling = RMG_DWELLING_SUBTYPE_COUNT;
+    i = RMG_DWELLING_SUBTYPE_COUNT;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
-        dwelling = RMG_ROE_DWELLING_SUBTYPE_COUNT;
-    for (; dwelling--;)
-        m_objectGenerators.push_back(new type_map_dwelling_def(dwelling));
+        i = RMG_ROE_DWELLING_SUBTYPE_COUNT;
+    for (; i--;)
+        m_objectGenerators.push_back(new type_map_dwelling_def(i));
 
     m_objectGenerators.push_back(new type_treasure_def(DEAD_GUY, 0, 500, 100));
     m_objectGenerators.push_back(new type_treasure_def(DEFENSE_TOWER, 0, 1500, 100));
