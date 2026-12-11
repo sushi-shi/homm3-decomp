@@ -257,9 +257,9 @@ public:
         : t_complex_net_message(RS_COMBAT_INIT)
     {
         m_point = type_point(0, 0, 0);
-        m_leftHero = 0;
-        m_rightTown = 0;
-        m_rightHero = 0;
+        m_hasLeftHero = 0;
+        m_hasRightTown = 0;
+        m_hasRightHero = 0;
         m_seed = 0;
         m_winner = 0;
         m_retreatWin = false;
@@ -272,9 +272,11 @@ public:
     virtual bool read(TAbstractFile* infile);
     virtual bool write(TAbstractFile* outfile) const;
     type_point m_point;  // +0x018
-    unsigned char m_leftHero;  // +0x01c
-    unsigned char m_rightTown;  // +0x01d
-    unsigned char m_rightHero;  // +0x01e
+    // Presence flags; the payloads are m_leftHeroData, m_town and
+    // m_rightHeroData.
+    unsigned char m_hasLeftHero;  // +0x01c
+    unsigned char m_hasRightTown;  // +0x01d
+    unsigned char m_hasRightHero;  // +0x01e
     int m_seed;  // +0x020
     int m_winner;  // +0x024
     bool m_retreatWin;  // +0x028

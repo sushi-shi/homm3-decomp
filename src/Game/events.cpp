@@ -5631,9 +5631,9 @@ MAC_ADDRESS(0x0ba8b4, 0x290)  // anchor-vtable 0x63e508 slot 0; anchor-callee to
 bool CCombatInitMsg::read(TAbstractFile* infile)
 {
     infile->read(&m_point, sizeof(m_point));
-    m_leftHero = readValue<char>(infile) != 0;
-    m_rightTown = readValue<char>(infile) != 0;
-    m_rightHero = readValue<char>(infile) != 0;
+    m_hasLeftHero = readValue<char>(infile) != 0;
+    m_hasRightTown = readValue<char>(infile) != 0;
+    m_hasRightHero = readValue<char>(infile) != 0;
     m_seed = readValue<int>(infile);
     m_winner = readValue<char>(infile);
     m_retreatWin = readValue<char>(infile) != 0;
@@ -5661,9 +5661,9 @@ bool CCombatInitMsg::write(TAbstractFile* outfile) const
     CCombatInitMsg* record = const_cast<CCombatInitMsg*>(this);
 
     outfile->write(&m_point, sizeof(m_point));
-    writeValue<char>(outfile, m_leftHero);
-    writeValue<char>(outfile, m_rightTown);
-    writeValue<char>(outfile, m_rightHero);
+    writeValue<char>(outfile, m_hasLeftHero);
+    writeValue<char>(outfile, m_hasRightTown);
+    writeValue<char>(outfile, m_hasRightHero);
     writeValue<int>(outfile, m_seed);
     writeValue<char>(outfile, m_winner);
     writeValue<char>(outfile, m_retreatWin);
@@ -6071,9 +6071,9 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
 {
     CCombatInitMsg msg;
     msg.m_point = point;
-    msg.m_leftHero = leftHero != NULL;
-    msg.m_rightHero = rightHero != NULL;
-    msg.m_rightTown = rightTown != NULL;
+    msg.m_hasLeftHero = leftHero != NULL;
+    msg.m_hasRightHero = rightHero != NULL;
+    msg.m_hasRightTown = rightTown != NULL;
     msg.m_seed = iSeed;
     msg.m_winner = iWinner;
     msg.m_retreatWin = bRetreatWin;
@@ -6123,9 +6123,9 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
 
     *iFromWho = pCombatInitMsg->m_netmsg.m_from;
     point = pCombatInitMsg->m_point;
-    int bLeftHero = pCombatInitMsg->m_leftHero;
-    int hasRightTown = pCombatInitMsg->m_rightTown;
-    int hasRightHero = pCombatInitMsg->m_rightHero;
+    int bLeftHero = pCombatInitMsg->m_hasLeftHero;
+    int hasRightTown = pCombatInitMsg->m_hasRightTown;
+    int hasRightHero = pCombatInitMsg->m_hasRightHero;
     *iSeed = pCombatInitMsg->m_seed;
     *iWinner = pCombatInitMsg->m_winner;
     *bRetreatWin = pCombatInitMsg->m_retreatWin;
