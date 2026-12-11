@@ -2862,11 +2862,11 @@ int AI_VisitSirens(const hero* current_hero, armyGroup& army)
         if (creature != eCreatureNone) {
             int troops = army.numTroops[i];
             if (troops > 1) {
-                short sacrifice = static_cast<short>(
+                short survivors = static_cast<short>(
                     static_cast<float>(troops) * 0.7);
-                army.numTroops[i] = sacrifice;
+                army.numTroops[i] = survivors;
                 total += akCreatureTypeTraits[creature].hitPoints
-                    * (troops - sacrifice);
+                    * (troops - survivors);
             }
         }
     }
