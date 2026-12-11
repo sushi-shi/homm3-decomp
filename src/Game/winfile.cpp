@@ -99,13 +99,12 @@ DC_ADDRESS(0x1984f0, 0x18)
 DC_LOC(77, 8)
 bool File::Delete(const char* sFilename)
 {
-    bool deleted;
-
     if (!Exists(sFilename))
         return false;
 
-    deleted = DeleteFileA(sFilename) != 0;
-    return deleted;
+    if (DeleteFileA(sFilename))
+        return true;
+    return false;
 }
 
 // Dreamcast keeps both existence checks
@@ -117,9 +116,10 @@ bool File::Delete(const char* sFilename)
 // wincrt0.obj's (`homm3 verify import-slots`), the place of a LIBCMT member
 // this object names behind `_access`, and rename.obj (MoveFileA, no data)
 // is one of the two LIBCMT C objects retail's Rich header counts beyond
-// the retained ones. The failure message's text is not recovered; it
-// follows GetAttribute's.
+// the retained ones. Unreferenced in SoD 3.1 (/Od 0x72b070), which keeps
+// the rename's result in a local and gives the failure message's text.
 DC_ADDRESS(0x198508, 0x3c)
+OD_ADDRESS(0x72b070, 0x8d)
 DC_LOC(88, 19)
 bool File::Rename(char* sOldName, char* sNewName)
 {
@@ -133,12 +133,12 @@ bool File::Rename(char* sOldName, char* sNewName)
         return false;
     }
 
-    if (rename(sOldName, sNewName) != 0) {
-        UpdateError("Unable to rename file");
-        return false;
-    }
+    int result = rename(sOldName, sNewName);
+    if (result == 0)
+        return true;
 
-    return true;
+    UpdateError("Access to file to rename was denied");
+    return false;
 }
 
 // Dreamcast's whole body is the failure
@@ -148,11 +148,15 @@ bool File::Rename(char* sOldName, char* sNewName)
 // object from dxplay to mousemgr), and with it here, ahead of
 // GetAttribute's GetFileAttributesA, the object's list is in retail's
 // order.
+// Unreferenced in SoD 3.1 (/Od 0x72b120), written as there.
 DC_ADDRESS(0x198544, 0x4)
+OD_ADDRESS(0x72b120, 0x2d)
 DC_LOC(114, 6)  // DC stub
 bool File::SetAttribute(char* sFilename, FileAttribute fileAttribute)
 {
-    return SetFileAttributesA(sFilename, fileAttribute) != 0;
+    if (SetFileAttributesA(sFilename, fileAttribute))
+        return true;
+    return false;
 }
 
 // Dreamcast tests the attribute word
@@ -177,7 +181,10 @@ DC_ADDRESS(0x198568, 0x4e)
 DC_LOC(139, 39)
 bool File::Open(const char* sFilename, FileMode mode)
 {
-    File::Close();
+    if (m_hFile) {
+        CloseHandle(m_hFile);
+        m_hFile = NULL;
+    }
 
     if (Exists(sFilename)) {
         m_hFile = CreateFileA(sFilename, mode, FILE_SHARE_READ, NULL, OPEN_EXISTING,
@@ -206,7 +213,9 @@ unsigned long File::Write(void* pData, unsigned long dBytes)
     if (!m_hFile)
         return 0;
 
-    return WriteFile(m_hFile, pData, dBytes, &dBytesWritten, NULL) ? dBytesWritten : 0;
+    if (!WriteFile(m_hFile, pData, dBytes, &dBytesWritten, NULL))
+        return 0;
+    return dBytesWritten;
 }
 
 VA(0x005ffc80, 0x30)
@@ -219,7 +228,9 @@ unsigned long File::Read(void* pData, unsigned long dBytes)
     if (!m_hFile)
         return 0;
 
-    return ReadFile(m_hFile, pData, dBytes, &dBytesRead, NULL) ? dBytesRead : 0;
+    if (!ReadFile(m_hFile, pData, dBytes, &dBytesRead, NULL))
+        return 0;
+    return dBytesRead;
 }
 
 VA(0x005ffcb0, 0x16)
@@ -436,10 +447,15 @@ unsigned long CFindFile::GetLength()
     return m_findData.nFileSizeHigh * MAXDWORD + m_findData.nFileSizeLow;
 }
 
+// Unreferenced in SoD 3.1 (/Od 0x72ba60), which refuses a search that
+// found nothing; Dreamcast's body is the bare name.
 DC_ADDRESS(0x1987d4, 0x6)
+OD_ADDRESS(0x72ba60, 0x2e)
 DC_LOC(421, 9)
 char* CFindFile::GetFilename()
 {
+    if (m_searchHandle == INVALID_HANDLE_VALUE)
+        return NULL;
     return m_findData.cFileName;
 }
 
@@ -471,10 +487,16 @@ bool CFindFile::IsNormal()
 }
 
 // Dreamcast: `return false` behind four lines that emit nothing (458-461).
+// Those lines are the test the unoptimized SoD 3.1 game has (/Od 0x72bb30,
+// unreferenced there and linked out of Complete).
 DC_ADDRESS(0x198810, 0x4)
+OD_ADDRESS(0x72bb30, 0x41)
 DC_LOC(457, 6)  // DC stub
 bool CFindFile::IsDots()
 {
+    if (strcmp(m_findData.cFileName, ".") == 0
+        || strcmp(m_findData.cFileName, "..") == 0)
+        return true;
     return false;
 }
 
