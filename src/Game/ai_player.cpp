@@ -2016,7 +2016,7 @@ type_AI_creature_swapper::type_AI_creature_swapper()
     army_value_increase = 0;
 }
 
-// Mac retains this Complete-era helper before getAlignments; VC6 inlines it
+// Mac retains this Complete-era helper before update_alignments; VC6 inlines it
 // at its three call sites. The older DC build has no corresponding named
 // helper, so the original spelling is unknown.
 MAC_ADDRESS(0x02f990, 0x78)
@@ -2035,9 +2035,11 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
     return normalizedAlignment;
 }
 
+// Refills alignments and alignment_count from the army, counting the
+// Angelic Alliance's alignments as one. Returns nothing; no native name.
 VA(0x0042c060, 0xC3)
 MAC_ADDRESS(0x02fa08, 0xc8)
-void type_AI_creature_swapper::getAlignments()
+void type_AI_creature_swapper::update_alignments()
 {
     alignment_count = army->GetAlignments(alignments);
     if (!m_hasAngelicAlliance) {
@@ -2087,7 +2089,7 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
     short best_slot = -1;
     short best_source_slot = -1;
     short bestAmount = 0;
-    getAlignments();
+    update_alignments();
 
     for (short source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
         TCreatureType type = adjacent_army->armies[source];
@@ -2231,7 +2233,7 @@ void type_AI_creature_swapper::dump_extra_creature()
 
             int count = army->numTroops[slot];
             army->Dismiss(slot);
-            getAlignments();
+            update_alignments();
 
             short addSlot;
             if (value_of_adding_army(type, count, addSlot, false) <= 0) {
@@ -2523,7 +2525,7 @@ long type_AI_creature_purchaser::do_best_purchase(
     short bestSource = -1;
     short best_slot = -1;
 
-    getAlignments();
+    update_alignments();
     for (sourceIndex = 0; sourceIndex < creatures.size(); ++sourceIndex) {
         TCreatureType type = creatures[sourceIndex].type;
         short available = creatures[sourceIndex].number;

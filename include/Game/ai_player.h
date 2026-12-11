@@ -175,7 +175,7 @@ protected:
     long army_value_increase;
     short improvement;
     int normalizeAlignment(int alignment) const;
-    void getAlignments();
+    void update_alignments();
 
 public:
     type_AI_creature_swapper();
