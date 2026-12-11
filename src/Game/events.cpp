@@ -2660,6 +2660,8 @@ void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
+// Dead in retail (SoD 3.1 /Od 0x51ec50, unconfirmed in Complete): the
+// artifact's spell set again to none after its constructor did.
 VA(0x004a52a0, 0x1DE)
 DC_ADDRESS(0x095564, 0xea)
 MAC_ADDRESS(0x0b1bbc, 0x174)
@@ -3325,6 +3327,8 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // The two monsters_fight calls are separate sites: the human arm forwards
 // `human_player` and the AI arm the literal false.
+// SoD 3.1 /Od 0x520de0 form: the AI arm passes human_player, which retail
+// folds to false.
 VA(0x004a6df0, 0x20B)
 DC_ADDRESS(0x096c18, 0x13c)
 MAC_ADDRESS(0x0b3d24, 0x18c)
@@ -3346,7 +3350,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
             return;
         }
     } else if (AI_value_of_event(current_hero, point) > 0) {
-        monsters_fight(current_hero, cell, point, false);
+        monsters_fight(current_hero, cell, point, human_player);
         return;
     }
 

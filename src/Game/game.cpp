@@ -8189,6 +8189,8 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
     }
 }
 
+// SoD 3.1 /Od 0x550f50 form: the hole arm passes objType, which retail
+// folds to TERRAIN_HOLE.
 VA(0x004c9890, 0xFD)
 DC_ADDRESS(0x0b52fc, 0x1fc)
 MAC_ADDRESS(0x0e0ad4, 0x114)
@@ -8204,7 +8206,7 @@ void game::InsertObject(int x, int y, int z, int objType, int objectIndex, int e
 
     if (objType == TERRAIN_HOLE) {
         worldMap.setObjectType(
-            &Obj, TERRAIN_HOLE, 0, worldMap.cell(x, y, z)->GroundSet);
+            &Obj, objType, 0, worldMap.cell(x, y, z)->GroundSet);
     } else {
         worldMap.setObjectType(
             &Obj, objType, objectIndex, -1);

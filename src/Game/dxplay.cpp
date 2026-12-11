@@ -947,6 +947,8 @@ void* CDPlay::GetPlayerData(unsigned long playerId, unsigned long* pdwSize, unsi
     return pData;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x50ca20, unconfirmed in Complete): buf's
+// NULL before its allocation.
 VA(0x00498710, 0x8C)
 DC_ADDRESS(0x08b494, 0x88)
 DC_LOC(1129, 23)
@@ -1031,15 +1033,19 @@ CDPlayLobby::~CDPlayLobby()
 
 // DC's older RegisterApp takes four arguments. Complete's caller supplies
 // executableName as a fifth argument for DPAPPLICATIONDESC2's app launcher.
+// Dead in retail (SoD 3.1 /Od 0x50cdd0, unconfirmed in Complete): an
+// unread 64 stored first; its meaning is unknown (not the descriptor's
+// size). Declaring the descriptor before the directory is /Od's order.
 VA(0x004989a0, 0xB7)
 DC_ADDRESS(0x08b60c, 0x4)
 DC_LOC(1224, 41)  // DC stub
 bool CDPlayLobby::RegisterApp(char* szAppName, char* fileName, char* commandLine, GUID appGuid, char* executableName)
 {
+    unsigned long unusedLength = 0x40;
+    DPAPPLICATIONDESC2 desc;
+    char curDir[0x105];
     if (!m_lpLobby)
         return false;
-    char curDir[0x105];
-    DPAPPLICATIONDESC2 desc;
     desc.dwSize = sizeof(desc);
     desc.dwFlags = 0;
     desc.lpszApplicationNameA = szAppName;

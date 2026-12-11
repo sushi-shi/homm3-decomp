@@ -276,6 +276,8 @@ void BinkManager::NextBinkFrame()
 }
 
 // () - namespace-qualified entry
+// SoD 3.1 /Od 0x48fcc0 form: both handles cleared in one chained
+// assignment.
 VA(0x0044dcc0, 0x60)
 DC_ADDRESS(0x050a94, 0x4)
 MAC_ADDRESS(0x25dc20, 0x9c)
@@ -290,8 +292,7 @@ void BinkManager::CloseBink()
         BinkPause(playingBINK.bink2, 1);
         BinkClose(playingBINK.bink2);
     }
-    playingBINK.bink2 = NULL;
-    playingBINK.bink = NULL;
+    playingBINK.bink = playingBINK.bink2 = NULL;
     playingBINK.paused = 0;
     PlayingBink = false;
     needsUpdate = false;

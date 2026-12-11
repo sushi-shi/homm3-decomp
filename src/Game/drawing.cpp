@@ -1527,6 +1527,8 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
     return 1;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x508020, unconfirmed in Complete): an
+// unread 6 after the traits; its meaning is unknown.
 VA(0x00495a10, 0x1d7)
 DC_ADDRESS(0x0861cc, 0x1b2)
 MAC_ADDRESS(0x0a7b2c, 0x28c)
@@ -1536,6 +1538,7 @@ int combatManager::DrawMoatOverlay(int index)
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
         akWallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
+    int unusedSix = 6;
     SLimitData moat_extent(tcell.hexULX, tcell.hexULY + 36,
                            tcell.hexULX + 43, tcell.hexULY + 41);
     moat_extent.Clip(combatManager::CombatAreaLimits);
