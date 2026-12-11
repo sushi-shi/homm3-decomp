@@ -61,11 +61,17 @@ void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
     value *= this_hero->GetExperienceBonusFactor();
 }
 
-// Inlined in the artifact widget builder.
+// Inlined in the artifact widget builder. Each slot widget's constructor
+// is an ordinary definition ahead of its handle_click, at its Dreamcast line
+// (doll 170/178, backpack 204/213, offering 235/243, army 263/272): VC6
+// emits each class's vtable with the constructor's own body (which /OPT:REF
+// drops), which gives retail's .rdata order doll, backpack, offering, army,
+// sacrifice window (0x641540..0x641620). As inline bodies grouped ahead of
+// the clicks the three artifact vtables came behind the window's.
 DC_ADDRESS(0x123f08, 0x80)
 MAC_ADDRESS(0x1553cc, 0x80)
 DC_LOC(170, 3)
-inline type_doll_slot_widget::type_doll_slot_widget(
+type_doll_slot_widget::type_doll_slot_widget(
     const type_doll_slot_definition& def, long _id)
     : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
                  0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
@@ -77,41 +83,6 @@ inline type_doll_slot_widget::type_doll_slot_widget(
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d604, 0x60, IMPLICIT_DTOR, type_doll_slot_widget)
-
-// Inlined in the artifact widget builder.
-DC_ADDRESS(0x123fb0, 0x78)
-MAC_ADDRESS(0x15548c, 0x80)
-DC_LOC(204, 3)
-inline type_backpack_slot_widget::type_backpack_slot_widget(
-    const type_icon_definition& def, long _slot, long _id)
-    : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
-                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
-{
-    m_slot = _slot;
-}
-
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
-MAC_COMPGEN_ADDRESS(0x15d5a4, 0x60, IMPLICIT_DTOR, type_backpack_slot_widget)
-
-// Inlined in the artifact widget builder.
-DC_ADDRESS(0x124050, 0x74)
-MAC_ADDRESS(0x15554c, 0x6c)
-DC_LOC(235, 3)
-inline type_artifact_offering_widget::type_artifact_offering_widget(
-    long new_x, long new_y, long new_width, long new_height, long new_item_number,
-    long new_id, const char* image)
-    : iconWidget(new_x, new_y, new_width, new_height, new_id, image, 0, 0, false, 0,
-                 iconWidget::ICON_STYLE_PLAIN)
-{
-    m_itemNumber = new_item_number;
-}
-
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
-MAC_COMPGEN_ADDRESS(0x15d544, 0x60, IMPLICIT_DTOR, type_artifact_offering_widget)
 
 // The doll-slot twin of the two below, in the Dreamcast roster's own order
 // (doll, backpack, offering, army), forwarding to artifact_click - the
@@ -132,6 +103,23 @@ bool type_doll_slot_widget::handle_click(
     return false;
 }
 
+// Inlined in the artifact widget builder.
+DC_ADDRESS(0x123fb0, 0x78)
+MAC_ADDRESS(0x15548c, 0x80)
+DC_LOC(204, 3)
+type_backpack_slot_widget::type_backpack_slot_widget(
+    const type_icon_definition& def, long _slot, long _id)
+    : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
+                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
+{
+    m_slot = _slot;
+}
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x15d5a4, 0x60, IMPLICIT_DTOR, type_backpack_slot_widget)
+
 // The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x0055fd10, 0x26)
 DC_ADDRESS(0x124028, 0x28)
@@ -147,6 +135,24 @@ bool type_backpack_slot_widget::handle_click(
     }
     return false;
 }
+
+// Inlined in the artifact widget builder.
+DC_ADDRESS(0x124050, 0x74)
+MAC_ADDRESS(0x15554c, 0x6c)
+DC_LOC(235, 3)
+type_artifact_offering_widget::type_artifact_offering_widget(
+    long new_x, long new_y, long new_width, long new_height, long new_item_number,
+    long new_id, const char* image)
+    : iconWidget(new_x, new_y, new_width, new_height, new_id, image, 0, 0, false, 0,
+                 iconWidget::ICON_STYLE_PLAIN)
+{
+    m_itemNumber = new_item_number;
+}
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x15d544, 0x60, IMPLICIT_DTOR, type_artifact_offering_widget)
 
 // The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x0055fd40, 0x26)
@@ -169,6 +175,24 @@ bool type_artifact_offering_widget::handle_click(
 // E:\gamedcs\sacrifice_window.cpp:1894
 VA_COMPGEN(0x0055fd70, 0x21, SCALAR_DELETING_DTOR,
            type_transformer_slot)
+
+// Inlined at both calls in create_creature_icons.
+// Dreamcast types _left_pane bool (..._N), as it does create_creature_icons'
+// and creature_click's left_pane; the chain stays unsigned char here because
+// bool lets VC6 inline vector::push_back in create_creature_icons (97.15%)
+// where retail calls it (config/reviews/bool-literals.tsv).
+DC_ADDRESS(0x1240ec, 0x80)
+MAC_ADDRESS(0x1555f8, 0x7c)
+DC_LOC(263, 4)
+type_army_slot_widget::type_army_slot_widget(
+    long new_x, long new_y, long new_w, long new_h, long new_slot,
+    long new_id, const char* image, unsigned char _left_pane)
+    : iconWidget(new_x, new_y, new_w, new_h, new_id, image,
+                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
+{
+    m_slot = new_slot;
+    m_leftPane = _left_pane;
+}
 
 // The army-slot member of the same family; it forwards a THIRD value, the
 // byte at +0x4c alongside the dword at +0x48: creature_click's (slot,
@@ -194,24 +218,6 @@ bool type_army_slot_widget::handle_click(
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d4e4, 0x60, IMPLICIT_DTOR, type_army_slot_widget)
-
-// Inlined at both calls in create_creature_icons.
-// Dreamcast types _left_pane bool (..._N), as it does create_creature_icons'
-// and creature_click's left_pane; the chain stays unsigned char here because
-// bool lets VC6 inline vector::push_back in create_creature_icons (97.15%)
-// where retail calls it (config/reviews/bool-literals.tsv).
-DC_ADDRESS(0x1240ec, 0x80)
-MAC_ADDRESS(0x1555f8, 0x7c)
-DC_LOC(263, 4)
-type_army_slot_widget::type_army_slot_widget(
-    long new_x, long new_y, long new_w, long new_h, long new_slot,
-    long new_id, const char* image, unsigned char _left_pane)
-    : iconWidget(new_x, new_y, new_w, new_h, new_id, image,
-                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
-{
-    m_slot = new_slot;
-    m_leftPane = _left_pane;
-}
 
 VA(0x0055fdd0, 0x574)
 DC_ADDRESS(0x12419c, 0x51c)
