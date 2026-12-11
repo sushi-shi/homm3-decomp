@@ -2174,8 +2174,9 @@ long army::get_defense_modifier() const
     return adjusted - akCreatureTypeTraits[armyType].defenseSkill;
 }
 
-// the recovered base modifier returns 1.0.
-// Complete's full damage-reduction operation starts from the same baseline.
+// The recovered base modifier returns 1.0 (DC emits it; no surviving
+// caller: ComputeDefenderDamageReduction writes the 1.0 itself in /Od SoD
+// 3.1, DC and Mac).
 DC_ADDRESS(0x0478fc, 0x8)
 DC_LOC(2680, 5)
 inline double army::get_defense_damage_modifier(
@@ -2725,15 +2726,17 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     return reduction;
 }
 
-// SoD 3.1 (replaced in Complete): /Od 0x481520 starts the reduction at
-// 1.0; Complete starts it from get_defense_damage_modifier.
+// SoD 3.1 /Od 0x481520 form: the reduction starts at a literal 1.0 (no
+// get_defense_damage_modifier call; DC 3320 stores it inline too, and the
+// Mac body calls only get_controller and GetDefenseFactor). Retail is equal
+// either way.
 VA(0x00443d90, 0x9C)
 DC_ADDRESS(0x048fc4, 0x12e)
 MAC_ADDRESS(0x04fd04, 0x88)
 DC_LOC(3319, 28)
 double army::ComputeDefenderDamageReduction(bool is_shooting) const
 {
-    double reduction = get_defense_damage_modifier(is_shooting);
+    double reduction = 1.0;
     if (is_shooting) {
         if (spellInfluence[eSpellAirShield])
             reduction *= airShieldDamageFactor;
