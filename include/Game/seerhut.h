@@ -33,7 +33,9 @@ class TQuestGuard {
 public:
     type_quest* m_quest;
 
-    unsigned char m_visitedPlayers;
+    // The visited-player mask, spelled as the seer hut's native playerInfo
+    // that playerHasInfo mirrors.
+    unsigned char playerInfo;
 
     // readObject (0x502e00) retains constructor 0x572b50 on its quest-guard
     // local. This Complete-only class has no DC inline declaration; keep
@@ -68,7 +70,7 @@ public:
     // pair and enterTrigger expand this predicate over the guard's +4 byte.
     bool playerHasInfo(const unsigned char playerNum) const
     {
-        return (m_visitedPlayers & (1 << playerNum)) != 0;
+        return (playerInfo & (1 << playerNum)) != 0;
     }
     void load(TAbstractFile* infile, int saveVersion);
 };
@@ -121,7 +123,7 @@ SIZE(TSeerReward, 0xc);
 
 struct TSeerData {
     type_quest* m_quest;              // Prior role: quest.
-    unsigned char m_visitedPlayers;  // Prior role: visitedPlayers.
+    unsigned char playerInfo;        // Dreamcast TSeerHut::playerInfo.
     TSeerReward m_reward;            // Prior role: reward.
 };
 SIZE(TSeerData, 0x11);
@@ -202,7 +204,7 @@ public:
     DC_LOC(117, 3)
     bool PlayerHasInfo(const unsigned char playerNum) const
     {
-        return (m_visitedPlayers & (1 << playerNum)) != 0;
+        return (playerInfo & (1 << playerNum)) != 0;
     }
 
     // The signed NameIndex load, 16-byte vector

@@ -1763,7 +1763,7 @@ MAC_ADDRESS(0x1691b8, 0x10)
 TQuestGuard::TQuestGuard()
 {
     m_quest = NULL;
-    m_visitedPlayers = 0;
+    playerInfo = 0;
 }
 
 // Complete-only caller of the hasExpired expiry test and the row selector;
@@ -1792,7 +1792,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
             m_quest->doProgressDialog(currentHero);
     }
 
-    m_visitedPlayers |= 1 << giCurPlayer;
+    playerInfo |= 1 << giCurPlayer;
     if (!m_quest->isSatisfied(currentHero))
         return;
 
@@ -1894,7 +1894,7 @@ void TQuestGuard::load(TAbstractFile* infile, int saveVersion)
     m_quest = createQuest(readValue<unsigned char>(infile), false);
     if (m_quest)
         m_quest->load(infile, saveVersion);
-    m_visitedPlayers = readValue<unsigned char>(infile);
+    playerInfo = readValue<unsigned char>(infile);
 }
 
 // The guard's h3m reader and its savegame writer, both reached from
@@ -1922,7 +1922,7 @@ int TQuestGuard::save(TAbstractFile* outfile)
         m_quest->save(outfile);
     }
 
-    return writeValue<unsigned char>(outfile, m_visitedPlayers);
+    return writeValue<unsigned char>(outfile, playerInfo);
 }
 
 // Dreamcast defines this constructor in seerhut.h (line 108). Complete
@@ -1937,7 +1937,7 @@ DC_LOC(108, 2)  // seerhut.h
 TSeerHut::TSeerHut()
 {
     m_quest = NULL;
-    m_visitedPlayers = 0;
+    playerInfo = 0;
     NameIndex = 0;
     CompletedByPlayer = 0;
 }
@@ -1983,7 +1983,7 @@ DC_LOC(148, 29)
 void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
 {
     if (!m_quest || m_quest->hasExpired()) {
-        m_visitedPlayers |= 1 << giCurPlayer;
+        playerInfo |= 1 << giCurPlayer;
         if (human_player)
             DoEmptyDialog();
     } else {
@@ -1994,7 +1994,7 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
                 m_quest->doProgressDialog(current_hero);
         }
 
-        m_visitedPlayers |= 1 << giCurPlayer;
+        playerInfo |= 1 << giCurPlayer;
         if (m_quest->isSatisfied(current_hero)) {
             if (human_player) {
                 NormalDialog(m_quest->getCompletionText().c_str(),
@@ -2334,7 +2334,7 @@ int TSeerHut::save(TAbstractFile* outfile)
     outfile->write(&m_reward, sizeof(m_reward));
 
     writeValue<unsigned char>(outfile, CompletedByPlayer);
-    writeValue<unsigned char>(outfile, m_visitedPlayers);
+    writeValue<unsigned char>(outfile, playerInfo);
     return writeValue<unsigned char>(outfile, NameIndex);
 }
 
@@ -2569,7 +2569,7 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         infile->read(&m_reward, sizeof(m_reward));
         bool questCompleted = readValue<unsigned char>(infile) != 0;
         CompletedByPlayer = readValue<unsigned char>(infile);
-        m_visitedPlayers = readValue<unsigned char>(infile);
+        playerInfo = readValue<unsigned char>(infile);
         readValue<unsigned char>(infile);  // Dreamcast's playerGivenQuest, dropped
         int textVariant = readValue<unsigned char>(infile);
         NameIndex = readValue<unsigned char>(infile);
@@ -2585,7 +2585,7 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
             newQuest->load(infile, saveVersion);
         infile->read(&m_reward, sizeof(m_reward));
         CompletedByPlayer = readValue<unsigned char>(infile);
-        m_visitedPlayers = readValue<unsigned char>(infile);
+        playerInfo = readValue<unsigned char>(infile);
         NameIndex = readValue<unsigned char>(infile);
     }
 }
