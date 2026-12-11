@@ -5957,10 +5957,10 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
         GetBuildingInfo(gpTownManager->currTown, m_buildingId, false, false),
         "medfont.fnt", font::PRIMARY, 4,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_rolloverText = new textWidget(
+    m_prerequisiteText = new textWidget(
         32, 215, 332, 70, "", "smalfont.fnt", font::PRIMARY, 5,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_rolloverText);
+    Widgets.push_back(m_prerequisiteText);
 
     Widgets.push_back(new bitmapBorder(7, 494, 381, 19, 6,
                                        "StatBar.pcx", 0x800));
@@ -6045,7 +6045,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
 
     char* lineStart = gText;
     char* namePos = gText;
-    font* this_font = m_rolloverText->Font;
+    font* this_font = m_prerequisiteText->Font;
     for (int j = 0; j < MAX_BUILDING_TYPE; ++j) {
         if ((bitNumber[j] & mask) != 0) {
             if (iPreReqCount == 0) {
@@ -6054,7 +6054,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
                 lineStart = gText;
             } else {
                 strcat(gText, DATA_COMPGEN(0x00660db4, commaText, ","));
-                if (this_font->get_string_width(lineStart) > m_rolloverText->width) {
+                if (this_font->get_string_width(lineStart) > m_prerequisiteText->width) {
                     namePos[-1] = '\n';
                     lineStart = namePos;
                 }
@@ -6063,7 +6063,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
             ++iPreReqCount;
             namePos = lineStart + strlen(lineStart);
             strcat(gText, GetBuildingName(current_town->townType, j));
-            if (this_font->get_string_width(lineStart) > m_rolloverText->width) {
+            if (this_font->get_string_width(lineStart) > m_prerequisiteText->width) {
                 namePos[-1] = '\n';
                 lineStart = namePos;
             }
@@ -6072,26 +6072,26 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
 
     if (building == HALL_CAPITOL_ID) {
         if (gpGame->player[current_town->playerOwner].HasCapitol()) {
-            m_rolloverText->SetText(cHallInfo[0]);
+            m_prerequisiteText->SetText(cHallInfo[0]);
             return;
         }
     }
     if (building == DOCK_ID) {
         if (!gpTownManager->currTown->CanBuildDock()) {
-            m_rolloverText->SetText(cHallInfo[1]);
+            m_prerequisiteText->SetText(cHallInfo[1]);
             return;
         }
     }
 
     if (!gpTownManager->currTown->can_ever_build(building)) {
-        m_rolloverText->SetText(cHallInfo[2]);
+        m_prerequisiteText->SetText(cHallInfo[2]);
         return;
     }
 
     if (iPreReqCount != 0)
-        m_rolloverText->SetText(gText);
+        m_prerequisiteText->SetText(gText);
     else
-        m_rolloverText->SetText((*GameText)[GENERAL_TEXT_BUILDING_PREREQUISITES_MET]);
+        m_prerequisiteText->SetText((*GameText)[GENERAL_TEXT_BUILDING_PREREQUISITES_MET]);
 }
 
 // E:\gamedcs\townmgr.cpp:7354

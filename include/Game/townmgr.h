@@ -568,8 +568,10 @@ public:
 };
 
 // The "build this?" confirmation popup. Both members past CAdvPopup's
-// 0x60 are written by the constructor 0x5d55c0: the rollover text widget
-// it keeps a handle on at +0x60, and the building id it is asking about
+// 0x60 are written by the constructor 0x5d55c0: the prerequisite text
+// widget (id 5; set_prerequisite_text writes the REQUIRES list or the
+// refusal into it, while the rollover line is StatBar's widget 7) at
+// +0x60, and the building id it is asking about
 // at +0x64 - the latter stored immediately after the vptr, which is the
 // member-initializer-list slot.
 class TBuyBuildWindow : public CAdvPopup {
@@ -578,7 +580,7 @@ public:
     // DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK (BuyBuild returns
     // `dialogReturn == DIALOG_RETURN_OK`); the rest of this dialog's
     // widgets are numbered 1..9 and stay literal.
-    textWidget* m_rolloverText;  // +0x60
+    textWidget* m_prerequisiteText;  // +0x60
     int m_buildingId;  // +0x64
 
     TBuyBuildWindow(int x2, int y2, int Id);
