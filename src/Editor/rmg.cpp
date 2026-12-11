@@ -9828,125 +9828,116 @@ void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
 
 // Complete-only fit test: group, three-coordinate offset, owning zone.
 // Returns AL; its cell and object filters are retained independently.
-// Point-plus-vector forms the direction join; the post-call guard-point copy
-// restores constructor argument loading; the explicit allow arm restores
-// policy flow; a three-coordinate guard scan recovers the 0x48 frame, and
-// sharing the real object/guard working position restores its initial Z
-// home. Native retains objectsAllowEntrances before the caller's guard
-// check, which removes any search-exit goto; keep the conjunction as one
-// result expression. Mac 0x24b0c8/0x24b1cc preserves two land-predicate
-// results; restore the same shared calls and surface-map queries here.
-// Native 0x24ae00..0x24ae58 translates the copied position by the guard
-// point; preserve that canonical addition. Retail keeps operator+'s
-// three-int position constructor as a call at the guard translation; reading
-// the guard bounds, the 3x3 scan limits, the entrance and the outline bounds
-// through the point and map accessors adds the free /Ob2 sites that refuse
-// it. Native 0x24afc8..0x24b018 snapshots the trigger offset before copying
-// the object position and replacing its Z. The guard, entrance and outline
-// queries copy all three coordinates; preserve the position overload and
-// canonical additions throughout. Mac uses A4/A8/AC for both guard and
-// direction scans; sharing that position restores the editor's scan-Y
-// stores and direction-result copy homes. Native controls check live vector
-// bounds, cached bounds/zone, ordered helper arguments and every placement
-// veto.
-// Residual: the game's later entrance value takes six displacement bytes in
-// B19/B24/B25 (entrance at -0x38..-0x30 instead of -0x2c..-0x24, neighbor X
-// at -0x28 instead of -0x38), and the trigger snapshot's scheduling;
-// declaration moves, shared-coordinate or returned-value references, shorter
-// scopes and sharing all three positions do not close them. Editor: the
-// first placement's temporary, guard-bound register allocation and one LEA
-// operand order. Separate scans, copy-initializing the guard scan, a zeroed
-// result assigned conditionally, and byte/bool predicate result forms are
-// lower; moving the shared declaration to entry or splitting the X/Y bounds
-// checks is editor-flat. One guard y read as a bare field (the bounds test
-// or the scan start) raises the editor to 99.99 and leaves the game; both
-// lower the game (99.58). One function-scope source cell is byte-equal.
-// The editor homes the working position 12 bytes lower than retail (-0x2c
-// against -0x20); either declaration order of the two positions is one
-// object, and one shared point for the guard, trigger offset and bounds
-// scan is lower (98.07) (2026-12-06).
-// The guard scan reads the entrance object's type through
-// getObject(0)->getProperties(), as the /Od SoD 3.1 body (0x61af20) does.
+// Mac 0x24b0c8/0x24b1cc preserves two land-predicate results; native
+// 0x24ae00..0x24ae58 translates the copied position by the guard offset.
+// Written as the /Od SoD 3.1 game has it (0x61af20, byte-equal at /Od):
+// the locals in its frame order (the bounds copy and the scan vector up
+// front, the scan position after the object loop, the trigger cell and the
+// direction range after the guard block), each object's placed position
+// written out, one object pointer reused for the last object, one source
+// and one destination cell pointer, the water and walkable tests as
+// separate continues, the outline's entrance policy passed as the
+// expression itself. Both images are exact (game 99.91, editor 99.84 in
+// the earlier fitted shape).
 VA(0x00546C70, 0x452)
 MAC_ADDRESS(0x24ad0c, 0x6cc) // anchor-callee 0x54721c; thiscall, ret 0x14
 VA_AT(h3maped, 0x004aa603, 0x3b4)
 bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
     TRmgMapPosition position, TRmgZone* zone)
 {
+    unsigned int index;
+    type_object* object;
     TRmgMapPosition workingPosition;
     TRmgZoneBounds bounds = group->m_bounds;
-    int zoneIndex = zone->m_templateZone->m_zoneIndex;
-    for (unsigned int i = 0; i < group->m_objects.size(); ++i) {
-        type_object* object = group->m_objects[i];
-        workingPosition = object->getPlacedGroupPosition(position);
-        TRmgObjectPropertiesRef* properties = object->m_properties;
-        if (m_map.isPlacementBlocked(properties, workingPosition, zoneIndex, RMG_REJECT_OBSTACLE_ENTRANCES))
+    TRmgMapItem* source;
+    TRmgMapItem* destination;
+    TRmgVector point;
+    int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
+
+    for (index = 0; index < group->m_objects.size(); ++index) {
+        object = group->m_objects[index];
+        workingPosition = object->getPosition();
+        workingPosition.m_x += position.m_x;
+        workingPosition.m_y += position.m_y;
+        workingPosition.m_z = position.m_z;
+        if (m_map.isPlacementBlocked(object->getProperties(), workingPosition, zoneIndex,
+                RMG_REJECT_OBSTACLE_ENTRANCES))
             return false;
     }
+
     TRmgMapPosition scanPosition;
     if (group->m_hasGuard) {
-        TRmgVector localGuard = group->m_guardPosition;
-        workingPosition = position + localGuard;
-        if (workingPosition.getX() < 1 || workingPosition.getX() + 1 >= m_map.getWidth()
-            || workingPosition.getY() < 1 || workingPosition.getY() + 1 >= m_map.getHeight())
+        workingPosition = position + group->m_guardPosition;
+        if (workingPosition.m_x < 1 || workingPosition.m_x + 1 >= m_map.getWidth()
+            || workingPosition.m_y < 1 || workingPosition.m_y + 1 >= m_map.getHeight())
             return false;
         scanPosition.m_z = workingPosition.m_z;
-        for (scanPosition.m_x = workingPosition.getX() - 1; scanPosition.m_x <= workingPosition.getX() + 1; ++scanPosition.m_x) {
-            for (scanPosition.m_y = workingPosition.getY() - 1; scanPosition.m_y <= workingPosition.getY() + 1; ++scanPosition.m_y) {
-                TRmgMapItem* item = m_map.getMapItem(scanPosition);
-                if (item->isObjectEntrance()
-                    && item->getObject(0)->getProperties()->m_prototype->getType() == MONSTER)
+        for (scanPosition.m_x = workingPosition.m_x - 1; scanPosition.m_x <= workingPosition.m_x + 1; ++scanPosition.m_x) {
+            for (scanPosition.m_y = workingPosition.m_y - 1; scanPosition.m_y <= workingPosition.m_y + 1; ++scanPosition.m_y) {
+                destination = m_map.getMapItem(scanPosition);
+                if (!destination->isObjectEntrance())
+                    continue;
+                if (destination->getObject(0)->getProperties()->m_prototype->getType() == MONSTER)
                     return false;
             }
         }
     }
+
+    TTilePoint triggerCell;
+    TObjectType* prototype;
+    int objectType;
+    int direction;
     int firstDirection = 0;
     int lastDirection = RMG_DIRECTION_COUNT;
-    bool waterZone = zone->m_terrain == eTerrainWater;
-    type_object* lastObject = group->m_objects.back();
-    TObjectType* prototype = lastObject->m_properties->m_prototype;
-    TTilePoint triggerCell = prototype->getTriggerLoc();
-    TRmgPoint offset(triggerCell.x(), triggerCell.y());
-    workingPosition = lastObject->getPosition();
-    workingPosition -= offset;
+    bool waterZone = zone->getTerrain() == eTerrainWater;
+    object = group->m_objects.back();
+    prototype = object->getProperties()->m_prototype;
+    objectType = prototype->getType();
+    triggerCell = prototype->getTriggerLoc();
+    workingPosition = object->getPosition();
+    workingPosition.m_x -= triggerCell.x();
+    workingPosition.m_y -= triggerCell.y();
     workingPosition.m_z = position.m_z;
-    if (!akAdvObjectTypeTraits[prototype->getType()].m_approachFromAnyDirection) {
+    if (!akAdvObjectTypeTraits[objectType].m_approachFromAnyDirection) {
         firstDirection = RMG_DIRECTION_SOUTH_EAST;
         lastDirection = RMG_DIRECTION_SOUTH_WEST + 1;
     }
-    int direction;
     for (direction = firstDirection; direction < lastDirection; ++direction) {
         scanPosition = workingPosition + g_rmgDirections[direction];
-        TRmgMapItem* source = group->m_map.getMapItem(scanPosition.m_x, scanPosition.m_y);
+        source = group->m_map.getMapItem(scanPosition.m_x, scanPosition.m_y);
         if (!source->hasPathClearance() || !source->isPassable() || source->isObjectEntrance()
             || !source->isPlacementOutline())
             continue;
         scanPosition.m_x += position.m_x;
         scanPosition.m_y += position.m_y;
-        if (scanPosition.getX() < 0 || scanPosition.getX() >= m_map.getWidth()
-            || scanPosition.getY() < 0 || scanPosition.getY() >= m_map.getHeight())
+        if (scanPosition.m_x < 0 || scanPosition.m_x >= m_map.getWidth()
+            || scanPosition.m_y < 0 || scanPosition.m_y >= m_map.getHeight())
             continue;
-        TRmgMapItem* destination = m_map.getMapItem(scanPosition);
-        if ((destination->getLandType() == eTerrainWater) == waterZone
-            && destination->isPassable()
-            && !destination->isObjectEntrance() && destination->hasPathClearance())
+        destination = m_map.getMapItem(scanPosition);
+        if ((destination->getLandType() == eTerrainWater) != waterZone)
+            continue;
+        if (destination->isPassable() && !destination->isObjectEntrance()
+            && destination->hasPathClearance())
             break;
     }
     if (direction == lastDirection)
         return false;
-    int allowEntrances = group->objectsAllowEntrances() && !group->m_hasGuard;
-    if (!m_map.hasConnectedOutline(group->m_outline, position, allowEntrances, zone, RMG_REQUIRE_PATH_CLEARANCE))
+    if (!m_map.hasConnectedOutline(group->m_outline, position,
+            group->objectsAllowEntrances() && !group->m_hasGuard, zone,
+            RMG_REQUIRE_PATH_CLEARANCE))
         return false;
-    TRmgVector point;
+
     for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
         for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
-            TRmgMapItem* source = group->m_map.getMapItem(point.m_x, point.m_y);
-            if (!source->hasPathClearance()) {
-                workingPosition = position + point;
-                if (workingPosition.getX() < m_map.getWidth() && workingPosition.getY() < m_map.getHeight()
-                    && m_map.getMapItem(workingPosition)->isObjectEntrance())
-                    return false;
-            }
+            source = group->m_map.getMapItem(point.m_x, point.m_y);
+            if (source->hasPathClearance())
+                continue;
+            workingPosition = position + point;
+            if (workingPosition.m_x >= m_map.getWidth() || workingPosition.m_y >= m_map.getHeight())
+                continue;
+            destination = m_map.getMapItem(workingPosition);
+            if (destination->isObjectEntrance())
+                return false;
         }
     }
     return true;

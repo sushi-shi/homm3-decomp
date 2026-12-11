@@ -992,7 +992,6 @@ public:
         m_properties = properties;
         m_properties->m_refCount++;
     }
-    TRmgMapPosition getPlacedGroupPosition(const TRmgMapPosition& groupPosition) const;
 #if defined(HOMM3_RMG_HOTFIX)
     TRmgMapPosition getEntrance() const;
 #endif
@@ -1018,19 +1017,6 @@ public:
     void setBlockedByCandidate() { m_blockedByCandidate = true; }
     void setOverlapsCandidate() { m_overlapsCandidate = true; }
 };
-
-// Group objects have local XY coordinates; placement replaces the level.
-// Mac canPlaceTreasureGroup and commitTreasureGroup expand it where the Mac
-// candidate called an out-of-line body: a header inline.
-inline TRmgMapPosition type_object::getPlacedGroupPosition(
-    const TRmgMapPosition& groupPosition) const
-{
-    TRmgMapPosition position = getPosition();
-    position.m_x += groupPosition.m_x;
-    position.m_y += groupPosition.m_y;
-    position.m_z = groupPosition.m_z;
-    return position;
-}
 
 // Provisional Complete-only role: createGuard (0x540b20) allocates 0x2c and
 // installs vtable 0x640a84. Slot 3 (0x5331f0) serializes the id, count and
