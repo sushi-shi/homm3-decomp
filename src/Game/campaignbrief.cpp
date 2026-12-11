@@ -5,6 +5,19 @@
 #include <string.h>
 struct message;
 static int CampaignBriefHandler(message& msg);
+// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-11 (lane OT3): this
+// prototype's only effect is its two front-end handles ahead of kb.h's
+// gText, the one handle the constructor's register choice reads (`this`
+// reloaded in the region loop's two predecessors): exact only at gText
+// mod 64 == 40 (`vc6 states 0x4590c0 --knob handles --positions 10`). The
+// name is native - Dreamcast's file-scope ShowTerritorySmacker
+// (campaignbrief.cpp:365) and HD's global ShowTerritorySmacker(bool),
+// defined between CampaignWait and ResetMapAndDescription - but neither
+// SoD 3.1 /Od nor Complete has a body, and its place here is chosen for
+// the count. Units reading campaignbrief.h after kb.h (sacrifice_window's
+// create_artifact_widgets, CEnterNameEdit::OnKillFocus) are exact only up
+// to +9 there, so the two handles cannot sit in a shared header.
+void ShowTerritorySmacker(bool evilPost);
 #include "campaignbrief.h"
 #include "game.h"
 
@@ -591,6 +604,11 @@ void TCampaignBrief::updateDifficultyButtons()
 // slots where DC's numPreReqs and one function-scope w stood; hasMap, the
 // only expanded callee that was not /Od-equal, reads the field. Both flat
 // here (99.82): the residue is the handle window above, not an /Od shape.
+// 2026-12-11 (lane OT3): the window is gText's handle alone (positional
+// sweep: any shift ahead of gText, none after it), exact at gText mod 64 ==
+// 40. kb.h's invented constant enums, now macros, were 56 handles ahead of
+// it; the flagged ShowTerritorySmacker prototype at the top of this file
+// supplies the last two: 100%.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable

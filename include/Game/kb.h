@@ -99,20 +99,28 @@ public:
 };
 SIZE(type_normal_dialog_frame, 0x40);
 
+// The six constant groups below (timer slots, the two-team count, the app
+// menu commands and amounts, CheckEndGame's forced result, the congrats
+// columns) are this project's names for literals: no Dreamcast, Loki, HD or
+// Mac record has an enum for any of them, every parameter and field they
+// meet is a plain int, and the menu commands are Developer Studio resource
+// ids (ID_ range 40001..). They are macros, as the original resource.h ids
+// and constants were, so they add no symbols: as enums they were 56 front-end
+// handles (enum 1 + 1 per member) ahead of gText that the original kb.h did
+// not have (2026-12-11, lane OT3: every game and h3maped rmg row unchanged
+// but oldmain, 93.59 -> 93.79; the TCampaignBrief constructor's gText note
+// is in campaignbrief.cpp).
+
 // homm2's KB timer array survives (DC glTimers: unsigned long[10];
 // retail base 0x698998 - button::Select stores slot 2 at 0x6989a0).
 // Slot 2's name is the homm2 2.1 KB.h value. UpdateScreen independently
 // proves slot 0's adventure-animation role from retail.
-enum EKbTimerSlots {
-    GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT = 0,
-    GLOBAL_BUTTON_REPEAT_TIMER_SLOT = 2
-};
+#define GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT 0
+#define GLOBAL_BUTTON_REPEAT_TIMER_SLOT 2
 
 // GetTeamNames selects the natural-language conjunction only for a team of
 // exactly two active players; larger teams use comma-separated forms.
-enum EKbTeamNameCount {
-    TEAM_NAMES_PAIR = 2
-};
+#define TEAM_NAMES_PAIR 2
 
 // HandleAppSpecificMenuCommands' command domain. The shared names and values
 // come from the original HoMM2 source lineage; Complete retail independently
@@ -120,72 +128,64 @@ enum EKbTeamNameCount {
 // guards. Combat menu 113 supplies the captions for the three debug toggles.
 // Both Complete and Collector's Edition end menu 113 at 47005. Command
 // 47006 has its own empty arm in the Complete dispatch table.
-enum EAppMenuCommand {
-    APP_MENU_FORCE_VICTORY = 0x9c7b,
-    APP_MENU_FORCE_DEFEAT = 0x9c7c,
-    APP_MENU_TOGGLE_VIEW_ALL = 0x9c7e,
-    APP_MENU_EXIT = 0x9ccc,
-    APP_MENU_CHEAT_REVEAL = 0x9ccd,
-    APP_MENU_CHEAT_MOVEMENT = 0x9cce,
-    APP_MENU_CHEAT_RESOURCES = 0x9cd0,
+#define APP_MENU_FORCE_VICTORY 0x9c7b
+#define APP_MENU_FORCE_DEFEAT 0x9c7c
+#define APP_MENU_TOGGLE_VIEW_ALL 0x9c7e
+#define APP_MENU_EXIT 0x9ccc
+#define APP_MENU_CHEAT_REVEAL 0x9ccd
+#define APP_MENU_CHEAT_MOVEMENT 0x9cce
+#define APP_MENU_CHEAT_RESOURCES 0x9cd0
 
-    APP_MENU_ARMY_FIRST = 0xa028,
-    APP_MENU_ARMY_LAST = 0xa0b9,
-    APP_MENU_SECONDARY_FIRST = 0xa410,
-    APP_MENU_SECONDARY_LAST = 0xa480,
-    APP_MENU_ARTIFACT_FIRST = 0xafc8,
-    APP_MENU_ARTIFACT_LAST = 0xb058,
+#define APP_MENU_ARMY_FIRST 0xa028
+#define APP_MENU_ARMY_LAST 0xa0b9
+#define APP_MENU_SECONDARY_FIRST 0xa410
+#define APP_MENU_SECONDARY_LAST 0xa480
+#define APP_MENU_ARTIFACT_FIRST 0xafc8
+#define APP_MENU_ARTIFACT_LAST 0xb058
 
-    APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT = 0xb798,
-    APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY = 0xb799,
-    APP_MENU_COMBAT_DESTROY_ACTING_ARMY = 0xb79a,
-    APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS = 0xb79b,
-    APP_MENU_COMBAT_SHOW_BLOCKED_HEXES = 0xb79c,
-    APP_MENU_COMBAT_REBUILD_OBSTACLES = 0xb79d,
-    APP_MENU_COMBAT_ORDINAL_B79E = 0xb79e,
+#define APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT 0xb798
+#define APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY 0xb799
+#define APP_MENU_COMBAT_DESTROY_ACTING_ARMY 0xb79a
+#define APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS 0xb79b
+#define APP_MENU_COMBAT_SHOW_BLOCKED_HEXES 0xb79c
+#define APP_MENU_COMBAT_REBUILD_OBSTACLES 0xb79d
+#define APP_MENU_COMBAT_ORDINAL_B79E 0xb79e
 
-    APP_MENU_SPELL_ALL = 0xb3b0,
-    APP_MENU_SPELL_SCHOOL_FIRST = 0xb3b1,
-    APP_MENU_SPELL_SCHOOL_SECOND = 0xb3b2,
-    APP_MENU_SPELL_SCHOOL_THIRD = 0xb3b3,
-    APP_MENU_SPELL_SCHOOL_FOURTH = 0xb3b4,
-    APP_MENU_SPELL_LEVEL_BASE = 0xb3b4,
-    APP_MENU_SPELL_LEVEL_ONE = 0xb3b5,
-    APP_MENU_SPELL_LEVEL_TWO = 0xb3b6,
-    APP_MENU_SPELL_LEVEL_THREE = 0xb3b7,
-    APP_MENU_SPELL_LEVEL_FOUR = 0xb3b8,
-    APP_MENU_SPELL_LEVEL_FIVE = 0xb3b9,
-    APP_MENU_SPELL_LAST = 0xb415
-};
+#define APP_MENU_SPELL_ALL 0xb3b0
+#define APP_MENU_SPELL_SCHOOL_FIRST 0xb3b1
+#define APP_MENU_SPELL_SCHOOL_SECOND 0xb3b2
+#define APP_MENU_SPELL_SCHOOL_THIRD 0xb3b3
+#define APP_MENU_SPELL_SCHOOL_FOURTH 0xb3b4
+#define APP_MENU_SPELL_LEVEL_BASE 0xb3b4
+#define APP_MENU_SPELL_LEVEL_ONE 0xb3b5
+#define APP_MENU_SPELL_LEVEL_TWO 0xb3b6
+#define APP_MENU_SPELL_LEVEL_THREE 0xb3b7
+#define APP_MENU_SPELL_LEVEL_FOUR 0xb3b8
+#define APP_MENU_SPELL_LEVEL_FIVE 0xb3b9
+#define APP_MENU_SPELL_LAST 0xb415
 
-enum EAppMenuConstant {
-    APP_MENU_REVEAL_COORDINATE = 30,
-    APP_MENU_REVEAL_RADIUS = 180,
-    APP_MENU_MOVEMENT_BONUS = 299999,
-    APP_MENU_RESOURCE_BONUS = 100,
-    APP_MENU_GOLD_BONUS = 100000,
-    APP_MENU_ARMY_QUANTITY = 5,
-    APP_MENU_SPELL_POINTS = 999
-};
+#define APP_MENU_REVEAL_COORDINATE 30
+#define APP_MENU_REVEAL_RADIUS 180
+#define APP_MENU_MOVEMENT_BONUS 299999
+#define APP_MENU_RESOURCE_BONUS 100
+#define APP_MENU_GOLD_BONUS 100000
+#define APP_MENU_ARMY_QUANTITY 5
+#define APP_MENU_SPELL_POINTS 999
 
-enum ECheckEndGameForcedResult {
-    END_GAME_FORCE_VICTORY = 1,
-    END_GAME_FORCE_DEFEAT = 2
-};
+#define END_GAME_FORCE_VICTORY 1
+#define END_GAME_FORCE_DEFEAT 2
 
 // The five columns of the end-of-game score sheet CongratsWait draws.
 // Retail dispatches the value line through a five-entry jump table on the
 // column ordinal, and each arm is what names the column: the calendar day
 // count, the base map score, the difficulty row from the ARRAYTXT table,
 // the rated final score, and the rank string ShowCongrats formats.
-enum ECongratsColumn {
-    CONGRATS_COLUMN_DAYS = 0,
-    CONGRATS_COLUMN_BASE_SCORE = 1,
-    CONGRATS_COLUMN_DIFFICULTY = 2,
-    CONGRATS_COLUMN_SCORE = 3,
-    CONGRATS_COLUMN_RANK = 4,
-    CONGRATS_COLUMN_COUNT = 5
-};
+#define CONGRATS_COLUMN_DAYS 0
+#define CONGRATS_COLUMN_BASE_SCORE 1
+#define CONGRATS_COLUMN_DIFFICULTY 2
+#define CONGRATS_COLUMN_SCORE 3
+#define CONGRATS_COLUMN_RANK 4
+#define CONGRATS_COLUMN_COUNT 5
 
 DATA(0x00698998) extern unsigned long glTimers[10];
 
