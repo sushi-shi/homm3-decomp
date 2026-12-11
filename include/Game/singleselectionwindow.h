@@ -643,11 +643,12 @@ public:
     int durationIndex;  // 0x378
     bool inAdvancedOptions;  // 0x37c
     bool inScenarioOptions;  // 0x37d
-    // The third right-panel mode byte of the run: the scenario-filter
-    // panel (retail-only - no DC counterpart). Update gates the
-    // general-text 739/740 title pair and the filter-widget refresh
-    // (0x57ef70) on it.
-    bool m_inFilterOptions;  // 0x37e
+    // The third right-panel mode byte of the run: the random-map options
+    // pane (retail-only - no DC counterpart). toggleRandomMapOptions raises
+    // it and hideRandomMapOptions clears it; Update draws the general-text
+    // 739/740 title pair ("Random Map Setup") under it and the option-widget
+    // refresh (0x57ef70) returns early without it.
+    bool m_inRandomMapOptions;  // 0x37e
     // 0x37f: a setup byte the duration slider snapshots into
     // CNewSetupInfoMsg and OnNewSetupInfoMsg writes back.
     // Role-derived: entering random-map options sets this flag;

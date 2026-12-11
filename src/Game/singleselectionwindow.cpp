@@ -2032,7 +2032,7 @@ void CNewPlayerUpdateProc::Finish()
         if (g_scenarioSelectionWindow->inScenarioOptions) {
             CClickMsg clickMsg(128);
             TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
-        } else if (g_scenarioSelectionWindow->m_inFilterOptions) {
+        } else if (g_scenarioSelectionWindow->m_inRandomMapOptions) {
             CClickMsg clickMsg(130);
             TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
         }
@@ -2152,7 +2152,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     inAdvancedOptions = false;
     scenarioOptionsStarted = false;
     inScenarioOptions = false;
-    m_inFilterOptions = false;
+    m_inRandomMapOptions = false;
     m_randomMapSelected = false;
     clickTime = GameTime::Get();
 
@@ -3026,7 +3026,7 @@ VA(0x0057ef70, 0x3B9)
 MAC_ADDRESS(0x17730c, 0x480)
 void TSingleSelectionWindow::updateRandomMapOptionWidgets()
 {
-    if (!m_inFilterOptions)
+    if (!m_inRandomMapOptions)
         return;
     int i;
     for (i = SSW_RANDOM_MAP_SIZE_SMALL; i <= SSW_RANDOM_MAP_SIZE_XLARGE; ++i)
@@ -3273,13 +3273,13 @@ void TSingleSelectionWindow::UpdateMainWindow()
 }
 
 VA(0x0057FEB0, 0x57A)
-MAC_ADDRESS(0x1780e4, 0x5ec)  // Complete-only filter-option control builder
+MAC_ADDRESS(0x1780e4, 0x5ec)  // Complete-only random-map option control builder
 void TSingleSelectionWindow::toggleRandomMapOptions()
 {
     if (loadMode || saveGameMode)
         return;
 
-    if (m_inFilterOptions) {
+    if (m_inRandomMapOptions) {
         hideRandomMapOptions();
         return;
     }
@@ -3346,17 +3346,17 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
     GetWidget(SSW_SHOW_RANDOM_MAPS)->show();
 
     UpdateGameVars();
-    m_inFilterOptions = true;
+    m_inRandomMapOptions = true;
     if (!m_randomMapSelected) {
         m_randomMapSelected = true;
         rebuildRandomMapPlayerSetup();
     }
 }
 
-// Synthesize a random-map header from the eight filter slots and install it
+// Synthesize a random-map header from the eight random-map option slots and install it
 // as the window's own selection row. The map-format version follows the
 // running game context (RoE 14, AB 21, SoD 28), the seat table is filled
-// from the two player-count filters, and the header/setup transfer into
+// from the two player-count options, and the header/setup transfer into
 // gpGame repeats UpdateGameVars' field_37F arm verbatim (retail duplicates
 // those statements rather than sharing the guarded body). The tail resets
 // every seat's hero/town choice, redraws, and mirrors the new positions to
@@ -3373,7 +3373,7 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
 // three arms, but an if / else if / else here is 90.63%: retail needs the
 // 21/14 ternary.
 VA(0x00580430, 0x63B)
-MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only filtered player/setup rebuild
+MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
 void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 {
     int i;
@@ -3879,7 +3879,7 @@ void TSingleSelectionWindow::hideRandomMapOptions()
     GetWidget(SSW_RANDOM_MAP_MONSTERS_LAST)->hide();
     GetWidget(SSW_RANDOM_MAP_MONSTERS_ANY)->hide();
     GetWidget(SSW_SHOW_RANDOM_MAPS)->hide();
-    m_inFilterOptions = false;
+    m_inRandomMapOptions = false;
 }
 
 // DC has no function-scope position: nbr is local to the hero load path
@@ -4789,7 +4789,7 @@ int TSingleSelectionWindow::Update()
                 }
             }
         }
-        if (m_inFilterOptions) {
+        if (m_inRandomMapOptions) {
             bigFont->DrawBoundedString(
                 (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP], gpWindowManager->screenBitmap,
                 58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED, -1);
@@ -5371,7 +5371,7 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
     BroadcastMessage(msg);
 }
 
-// Generates a map after resolving any random filter rungs. Its single
+// Generates a map after resolving any random option rungs. Its single
 // const-char* argument and return byte are fixed by both retained callers.
 // Every "random" rung (-1) is rolled here first, clamped against the seat
 // count, and the resolved values plus the eight seats' town picks go into
@@ -5521,7 +5521,7 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Mac retains this three-call helper; Windows inlines it in the filter arms.
+// Mac retains this three-call helper; Windows inlines it in the random-map option arms.
 MAC_ADDRESS(0x17e308, 0x5c)
 void TSingleSelectionWindow::refreshRandomMapOptionWidgets()
 {
@@ -6952,7 +6952,7 @@ bool TSingleSelectionWindow::SendPlayerPositions(
 }
 
 // DC keeps this source helper out of line; Complete's larger setup message
-// adds the window's mode byte and eight filter dwords. Inlined in Finish.
+// adds the window's mode byte and eight random-map option dwords. Inlined in Finish.
 DC_ADDRESS(0x140ee4, 0x40)
 MAC_ADDRESS(0x181c70, 0x110)
 DC_LOC(7009, 6)
@@ -8817,7 +8817,7 @@ VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // d
 
 // It seats the player, recomputes the shared game-context level through
 // the same feature-bitset intersection GetPlayerCount runs, and when that
-// level MOVES it rebuilds the filtered setup, re-gates the advanced pane
+// level MOVES it rebuilds the random-map setup, re-gates the advanced pane
 // against the new level, and - when the level drops to zero - walks the
 // eight map slots and clears every seat still holding the ninth (Conflux)
 // alignment. The inner GetPlayerInPos scan is expanded THREE times, once
