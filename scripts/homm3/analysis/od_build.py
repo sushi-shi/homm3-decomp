@@ -1114,9 +1114,11 @@ def od_masked(image: Image, relocs: set[int], va: int) -> bytes:
     return bytes(code)
 
 
-OD_FLAGS = ["/Od", "/ZI", "/D_DEBUG"]   # the /Od build's objects: /ZI's frame and register saves
-#: _DEBUG: the /Od build linked the debug CRT, and its `#ifdef _DEBUG` code
-#: (widget's off-screen report, the DEBUG_TRACE lines) is in its bodies.
+#: /ZI's frame and register saves, and _DEBUG: the /Od build links the debug
+#: CRT, and its bodies keep the debug build's statements (debugTrace calls,
+#: the text-resource checks, DDBlit's OutputDebugString), which our source
+#: spells under `#ifdef _DEBUG`. NDEBUG stays defined, as in that project.
+OD_FLAGS = ["/Od", "/ZI", "/D_DEBUG"]
 #: /Op goes too: the /Od build's int-to-float conversions stay on the x87
 #: stack (`fild` then `fmul`), where /Op stores and reloads each one; without
 #: it 26 more functions are exact (9,076 -> 9,102).

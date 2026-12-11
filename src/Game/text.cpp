@@ -372,20 +372,64 @@ const char* HumanCPU[3];
 DATA(0x006a8098)
 const char* NewLoadSaveText[3];
 
-// These checks have empty release bodies in the DC image. The named calls
-// in the help/array initializers preserve their source boundaries and labels;
-// the checker body itself has no recovered debug behavior.
+// These checks have empty release bodies in the DC image; the named calls
+// in the help/array initializers preserve their source boundaries and labels.
+// Dead in retail (SoD 3.1 /Od 0x6c82a0, 0x6c7460): the debug build's bodies.
+// Each compares the line (or cell) with the label the loader expects and
+// reports a mismatch in a message box; Dreamcast's 25-line spans with no
+// code are these bodies compiled out. Unconfirmed for Complete beyond that.
+#ifdef _DEBUG
+#include <strstream>
+#include "kbwin.h"
+#endif
+
 DC_ADDRESS(0x160ff4, 0x4)
+OD_ADDRESS(0x6c82a0, 0x1be)
 DC_LOC(49, 25)  // DC stub
-static void CheckTextResource(const TTextResource&, int, const char*)
+static void CheckTextResource(const TTextResource& text, int line,
+                              const char* expected)
 {
+#ifdef _DEBUG
+    const char* found = text[line];
+    if (strcmp(found, expected) != 0) {
+        std::ostrstream message;
+        message << "Something is wrong with a text resource. Either a row was"
+                << std::endl;
+        message << "inserted or deleted, or text that should never change was changed."
+                << std::endl;
+        message << "File '" << text.get_Name() << "' - Line " << line + 1
+                << ":" << std::endl;
+        message << "Expecting: \"" << expected << "\"," << std::endl;
+        message << "Found: \"" << found << "\"" << std::ends;
+        MessageBoxA(hwndApp, message.str(), "CheckTextResource", MB_OK);
+        message.freeze(false);
+    }
+#endif
 }
 
 DC_ADDRESS(0x160ff8, 0x4)
+OD_ADDRESS(0x6c7460, 0x1fa)
 DC_LOC(86, 25)  // DC stub
-static void CheckSpreadsheetResource(const TSpreadsheetResource&, int, int,
-                                     const char*)
+static void CheckSpreadsheetResource(const TSpreadsheetResource& spreadsheet,
+                                     int row, int column,
+                                     const char* expected)
 {
+#ifdef _DEBUG
+    const char* found = spreadsheet.GetRow(row)[column];
+    if (strcmp(spreadsheet.GetRow(row)[column], expected) != 0) {
+        std::ostrstream message;
+        message << "Something is wrong with a spreadsheet resource. Either a row or column"
+                << std::endl;
+        message << "was inserted or deleted, or text that should never change was changed."
+                << std::endl;
+        message << "File '" << spreadsheet.get_Name() << "' - Line " << row + 1
+                << ", Column " << column << ":" << std::endl;
+        message << "Expecting: \"" << expected << "\"," << std::endl;
+        message << "Found: \"" << found << "\"" << std::ends;
+        MessageBoxA(hwndApp, message.str(), "CheckSpreadsheetResource", MB_OK);
+        message.freeze(false);
+    }
+#endif
 }
 
 VA(0x005b90f0, 0x19)

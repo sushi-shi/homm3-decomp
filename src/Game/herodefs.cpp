@@ -265,6 +265,11 @@ bool InitializeHeroTraitsTable()
     return true;
 }
 
+#ifdef _DEBUG
+#include <stdio.h>
+#include <windows.h>
+#endif
+
 VA(0x004e6920, 0x1E2)
 DC_ADDRESS(0x0d5ab4, 0x72)
 MAC_ADDRESS(0x1078cc, 0xd4)
@@ -282,11 +287,75 @@ bool InitializeHeroClassTraitsTable()
         return false;
     }
 
+    int i;
+    int row = 0;
     int id = 0;
-    int row = 2;
-    for (; id < kNumHeroClasses; ++id, ++row) {
+    row += 2;
+    for (i = 0; i < kNumHeroClasses; ++i) {
         InitializeHeroClassTraits(id, resource->GetRow(row));
+        ++id;
+        ++row;
     }
+
+    // Dead in retail (SoD 3.1 /Od 0x580180): the debug build sums each
+    // class's three probability rows and each town's selection column and
+    // reports a wrong total in a message box. Dreamcast's 108-line span for
+    // 0x72 bytes of code is these blocks compiled out; unconfirmed for
+    // Complete beyond that.
+#ifdef _DEBUG
+    for (i = 0; i < kNumHeroClasses; ++i) {
+        int total = 0;
+        for (int skill = 0; skill < kNumPrimarySkills; ++skill)
+            total += g_heroClassTraits[i].m_gainPrimarySkillChance[skill];
+        if (total != 100) {
+            char message[256];
+            sprintf(message,
+                    "The numbers under 'Probability of gaining a skill (levels 2 - 9)' should add up\n"
+                    "to 100 for the %s, but they add up to %d.",
+                    g_heroClassTraits[i].m_name, total);
+            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+        }
+    }
+    for (i = 0; i < kNumHeroClasses; ++i) {
+        int total = 0;
+        for (int skill = 0; skill < kNumPrimarySkills; ++skill)
+            total += g_heroClassTraits[i].m_gainPrimarySkillChance10P[skill];
+        if (total != 100) {
+            char message[256];
+            sprintf(message,
+                    "The numbers under 'Probability of gaining a skill (levels 10+)' should add up\n"
+                    "to 100 for the %s, but they add up to %d.",
+                    g_heroClassTraits[i].m_name, total);
+            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+        }
+    }
+    for (i = 0; i < kNumHeroClasses; ++i) {
+        int total = 0;
+        for (int skill = 0; skill < kNumSecSkills; ++skill)
+            total += g_heroClassTraits[i].m_gainSecondarySkillChance[skill];
+        if (total != 112) {
+            char message[256];
+            sprintf(message,
+                    "The numbers under 'Probability of gaining a secondary skill' should add up\n"
+                    "to 112 for the %s, but they add up to %d.",
+                    g_heroClassTraits[i].m_name, total);
+            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+        }
+    }
+    for (i = 0; i < kNumTownTypes; ++i) {
+        int total = 0;
+        for (int heroClass = 0; heroClass < kNumHeroClasses; ++heroClass)
+            total += g_heroClassTraits[heroClass].m_foundInTownType[i];
+        if (total != 100) {
+            char message[256];
+            sprintf(message,
+                    "The column under 'Selection Probability' should add up\n"
+                    "to 100 for town type %d, but they add up to %d.",
+                    i, total);
+            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+        }
+    }
+#endif
 
     ResourceManager::Dispose(resource);
     return true;
