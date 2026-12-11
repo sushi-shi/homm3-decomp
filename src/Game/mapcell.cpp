@@ -690,11 +690,11 @@ int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
         return -1;
 
     SeerHutList.resize(seerCount);
-    int spriteNum;
-    for (spriteNum = 0; spriteNum < SeerHutList.size(); ++spriteNum) {
-        SeerHutList[spriteNum].load(infile, saveVersion);
+    int hutIndex;
+    for (hutIndex = 0; hutIndex < SeerHutList.size(); ++hutIndex) {
+        SeerHutList[hutIndex].load(infile, saveVersion);
         CMapObjectData* quest = static_cast<CMapObjectData*>(
-            static_cast<void*>(SeerHutList[spriteNum].m_quest));
+            static_cast<void*>(SeerHutList[hutIndex].m_quest));
         if (quest)
             m_mapObjectData.push_back(quest);
     }
