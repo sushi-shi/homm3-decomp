@@ -27,7 +27,9 @@ public:
     // Complete retains public action IDs; the older DC enum records UPGRADE_ID.
     enum EWidgetIDs {
         UPGRADE_ID = 300,
-        OK_ID = 301,
+        // The battle view's Faerie Dragon cast button (icm005.def);
+        // combatManager casts getFaerieDragonSpell when the dialog returns it.
+        CAST_SPELL_ID = 301,
         ACCEPT_ID = 0x7802,
         DISMISS_ID = 0x7803
     };

@@ -28,15 +28,9 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The Faerie Dragon's in-combat cast button handler, retail 0x5f5030:
-// 48 bytes sitting in this TU's own band that
-// config/retail/functions.tsv has NO row for (the 0x5f4850 row's 2007
-// bytes end at 0x5f5027 and the next row is 0x5f5060 - a carve defect,
-// reported not fixed). The body is
-// `if (msg->codeX == 13 && !(msg->qualifier & 0x200)) { msg->id =
-// MESSAGE_WIDGET; msg->codeX = 10; msg->codeY = OK_ID; return
-// MESSAGE_DISPATCH_FORWARD; } return 0;`. DECLARED ONLY - defining it
-// would put an unpaired function in this object.
+// The Faerie Dragon's in-combat cast button handler, retail 0x5f5030
+// (0x2b bytes, defined below): it turns the button's click into a
+// CAST_SPELL_ID widget message.
 int viewArmyCastSpellHandler(message& msg);
 
 // The two rows of convertID2HelpID's compact 0..15 domain that
@@ -45,7 +39,7 @@ const int g_moraleHelpIndex = 9;
 const int g_luckHelpIndex = 10;
 
 // InitializeHelpText fills fifteen rows at 0x6a7458. gMineDescriptions
-// begins immediately afterward at 0x6a74d0. Retail's OK_ID -> 15 mapping
+// begins immediately afterward at 0x6a74d0. Retail's CAST_SPELL_ID -> 15 mapping
 // below does not prove an additional help row; preserve that dispatch.
 
 // Two ARRAYTXT.TXT runs text.obj's second loader (0x5b9cc0) fills with
@@ -222,7 +216,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
             "Box46x32.pcx",  // pooled with create_upgrade_widget's 0x68c664
             0x800));
         Widgets.push_back(new type_func_button(
-            75, 237, 48, 36, OK_ID,
+            75, 237, 48, 36, CAST_SPELL_ID,
             DATA_COMPGEN(0x0066ffd4, viewArmyCastButton, "icm005.def"),
             viewArmyCastSpellHandler, 0, 1));
     } else if (stackTraits->special_ability) {
@@ -457,7 +451,7 @@ int TViewArmyWindow::convertID2HelpID(int id) const
     case DISMISS_ID: return 12;
     case UPGRADE_ID: return 13;
     case ACCEPT_ID: return 14;
-    case OK_ID: return 15;
+    case CAST_SPELL_ID: return 15;
     default: return -1;
     }
 }
@@ -693,7 +687,7 @@ int viewArmyCastSpellHandler(message& msg)
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
-        msg.codeY = TViewArmyWindow::OK_ID;
+        msg.codeY = TViewArmyWindow::CAST_SPELL_ID;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;

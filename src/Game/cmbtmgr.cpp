@@ -3206,7 +3206,7 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
         view->QuickView();
     } else {
         view->DoModal();
-        if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
+        if (gpWindowManager->dialogReturn == TViewArmyWindow::CAST_SPELL_ID) {
             InitiateSpell(thisArmy->getFaerieDragonSpell(), 1);
             if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                 giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
