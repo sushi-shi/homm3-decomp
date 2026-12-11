@@ -1422,22 +1422,10 @@ int oldmain()
             break;
         }
 
-        case TMainMenu::HIGH_SCORE_ID:
-            VideoPause();
-            gpHighScoreManager->ViewHiScore();
-            VideoResume();
-            VideoRestart();
-            // Complete repaints the game-selection backdrop (retail 0x4ef10c
-            // loads g_gameSelectBack, 0x699518); DC 1530..1535 does not repaint.
-            g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                                   g_gameSelectBack->GetHeight(),
-                                   gpWindowManager->screenBitmap, 0, 0, false);
-            goto mainMenu;
-
-        case TMainMenu::CREDITS_ID:
-            ShowCredits();
-            goto mainMenu;
-
+        // SoD 3.1's arm order (/Od 0x58c710: restart, high scores, credits,
+        // quit). Retail emits the high-score and credits arms first: they go
+        // back to mainMenu, and VC6 lays the menu loop's blocks out ahead of
+        // the restart arm, which leaves it.
         case TMainMenu::RESTART_ID: {
             gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
             ShowProgressBar();
@@ -1510,6 +1498,22 @@ int oldmain()
             IncProgressBar(true);
             break;
         }
+
+        case TMainMenu::HIGH_SCORE_ID:
+            VideoPause();
+            gpHighScoreManager->ViewHiScore();
+            VideoResume();
+            VideoRestart();
+            // Complete repaints the game-selection backdrop (retail 0x4ef10c
+            // loads g_gameSelectBack, 0x699518); DC 1530..1535 does not repaint.
+            g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                                   g_gameSelectBack->GetHeight(),
+                                   gpWindowManager->screenBitmap, 0, 0, false);
+            goto mainMenu;
+
+        case TMainMenu::CREDITS_ID:
+            ShowCredits();
+            goto mainMenu;
 
         case TMainMenu::QUIT_ID:
             unused = 1;
