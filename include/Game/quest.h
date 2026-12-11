@@ -322,7 +322,9 @@ class type_defeat_hero_quest : public type_quest {
 public:
     int m_mapHero;         // +0x40, the h3m identity slot 12 fills
 
-    int m_defeatedHero;    // +0x44
+    // The hero to defeat (-1 until setDefaultText finds the hero whose
+    // m_order matches m_mapHero); who defeated it is m_satisfiedMask.
+    int m_targetHero;    // +0x44
 
 public:
     int m_satisfiedMask;   // +0x48, one bit per player

@@ -597,7 +597,7 @@ type_defeat_hero_quest::type_defeat_hero_quest(bool seerHut)
     : type_quest(seerHut)
 {
     m_mapHero = 0;
-    m_defeatedHero = -1;
+    m_targetHero = -1;
     m_satisfiedMask = 0;
 }
 
@@ -605,7 +605,7 @@ VA(0x0056e240, 0xF2)
 MAC_ADDRESS(0x165520, 0x54)
 std::string type_defeat_hero_quest::getRequirementText()
 {
-    return gpGame->GetHero(m_defeatedHero)->name;
+    return gpGame->GetHero(m_targetHero)->name;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -618,7 +618,7 @@ MAC_ADDRESS(0x165574, 0xc8)
 std::string type_defeat_hero_quest::getQuestDescription()
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
-                         gpGame->GetHero(m_defeatedHero)->name);
+                         gpGame->GetHero(m_targetHero)->name);
 }
 
 VA(0x0056e3d0, 0x06)
@@ -659,7 +659,7 @@ VA(0x0056e550, 0x26)
 MAC_ADDRESS(0x165764, 0x30)
 void type_defeat_hero_quest::notifyHeroDefeated(int heroId, int player)
 {
-    if (player >= 0 && heroId == m_defeatedHero)
+    if (player >= 0 && heroId == m_targetHero)
         m_satisfiedMask |= 1 << player;
 }
 
@@ -667,7 +667,7 @@ VA(0x0056e580, 0x6E)
 MAC_ADDRESS(0x165794, 0xc0)
 void type_defeat_hero_quest::load(TAbstractFile* file, int version)
 {
-    m_defeatedHero = readValue<short>(file);
+    m_targetHero = readValue<short>(file);
     if (version < 30 || (version > 30 && version < 36)) {
         m_satisfiedMask = 0;
     } else {
@@ -695,7 +695,7 @@ VA(0x0056e5f0, 0xF4)
 MAC_ADDRESS(0x1658bc, 0x8c)
 void type_defeat_hero_quest::save(TAbstractFile* file)
 {
-    short id = m_defeatedHero;
+    short id = m_targetHero;
     file->write(&id, sizeof(id));
     writeValue<unsigned char>(file, static_cast<unsigned char>(m_satisfiedMask));
 
@@ -707,22 +707,22 @@ MAC_ADDRESS(0x165948, 0x1e4)
 void type_defeat_hero_quest::setDefaultText()
 {
     const TSeerHutQuestText& texts = questTexts();
-    hero* defeatedHero;
-    for (m_defeatedHero = kNumHeroes - 1; m_defeatedHero > -1;
-         --m_defeatedHero) {
-        defeatedHero = gpGame->GetHero(m_defeatedHero);
-        if (defeatedHero->m_order == m_mapHero)
+    hero* targetHero;
+    for (m_targetHero = kNumHeroes - 1; m_targetHero > -1;
+         --m_targetHero) {
+        targetHero = gpGame->GetHero(m_targetHero);
+        if (targetHero->m_order == m_mapHero)
             break;
     }
-    if (m_defeatedHero != -1 && m_proposalText.length() == 0)
+    if (m_targetHero != -1 && m_proposalText.length() == 0)
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
-                              defeatedHero->name);
-    if (m_defeatedHero != -1 && m_progressText.length() == 0)
+                              targetHero->name);
+    if (m_targetHero != -1 && m_progressText.length() == 0)
         m_progressText = format_string(texts.m_progressFormat.c_str(),
-                              defeatedHero->name);
-    if (m_defeatedHero != -1 && m_completionText.length() == 0)
+                              targetHero->name);
+    if (m_targetHero != -1 && m_completionText.length() == 0)
         m_completionText = format_string(texts.m_completionFormat.c_str(),
-                              defeatedHero->name);
+                              targetHero->name);
 }
 
 MAC_ADDRESS(0x165b2c, 0x50)
