@@ -94,13 +94,13 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
             m_textLines[line].c_str(), m_fontFilename, color, -1,
             font::LEFT_JUSTIFIED, 0, 8);
         lineY += textFont->fs.height;
-        m_lineImages.push_back(lineWidget);
+        m_lineWidgets.push_back(lineWidget);
     }
 
     m_textSlider = new type_text_slider(
         this, this->x + width - 16, this->y, 16, height, -1,
-        max(1, m_textLines.size() - m_lineImages.size() + 1),
-        graphics, m_lineImages.size(), true);
+        max(1, m_textLines.size() - m_lineWidgets.size() + 1),
+        graphics, m_lineWidgets.size(), true);
     // The resource-disposal wrapper setText also uses; the resource overload
     // has no null guard.
     ResourceManager::Dispose(textFont);
@@ -121,11 +121,11 @@ int type_text_scroller::Open(int newPriority, heroWindow* parent)
     if (result)
         return result;
 
-    for (i = 0; i < m_lineImages.size(); i++)
-        parent->AddWidget(m_lineImages[i], priority + i + 1);
-    parent->AddWidget(m_textSlider, priority + m_lineImages.size() + 1);
+    for (i = 0; i < m_lineWidgets.size(); i++)
+        parent->AddWidget(m_lineWidgets[i], priority + i + 1);
+    parent->AddWidget(m_textSlider, priority + m_lineWidgets.size() + 1);
 
-    if (m_textLines.size() <= m_lineImages.size()) {
+    if (m_textLines.size() <= m_lineWidgets.size()) {
         m_textSlider->SetState(0);
         m_textSlider->SetResolution(1);
         m_textSlider->hide();
@@ -137,8 +137,8 @@ VA(0x005BA3B0, 0x101)
 MAC_ADDRESS(0x25b540, 0x12c)
 type_text_scroller::~type_text_scroller()
 {
-    for (unsigned int i = 0; i < m_lineImages.size(); i++)
-        delete m_lineImages[i];
+    for (unsigned int i = 0; i < m_lineWidgets.size(); i++)
+        delete m_lineWidgets[i];
     delete m_textSlider;
     delete m_background;
 }
@@ -161,10 +161,10 @@ int type_text_scroller::Main(message& msg)
             break;
         case WIDGET_SET_STATUS:
         case WIDGET_CLEAR_STATUS:
-            for (unsigned int i = 0; i < m_lineImages.size(); i++)
-                m_lineImages[i]->send_message(
+            for (unsigned int i = 0; i < m_lineWidgets.size(); i++)
+                m_lineWidgets[i]->send_message(
                     static_cast<widget::ECommands>(msg.codeX), msg.extra);
-            if (m_textLines.size() > m_lineImages.size())
+            if (m_textLines.size() > m_lineWidgets.size())
                 m_textSlider->send_message(
                     static_cast<widget::ECommands>(msg.codeX), msg.extra);
             break;
@@ -184,8 +184,8 @@ void type_text_scroller::refresh(int firstLine)
                      x + parentWindow->x, y + parentWindow->y,
                      false);
 
-    for (unsigned int i = 0; i < m_lineImages.size(); i++) {
-        textWidget* lineWidget = m_lineImages[i];
+    for (unsigned int i = 0; i < m_lineWidgets.size(); i++) {
+        textWidget* lineWidget = m_lineWidgets[i];
         lineWidget->SetText(m_textLines[firstLine + i].c_str());
         lineWidget->Draw();
     }
@@ -207,11 +207,11 @@ void type_text_scroller::setText(const char* text)
     m_textLines.clear();
     textFont->fillLinesVector(text, width - 24, m_textLines);
 
-    if (m_textLines.size() <= m_lineImages.size()) {
+    if (m_textLines.size() <= m_lineWidgets.size()) {
         m_textLines.clear();
         textFont->fillLinesVector(text, width - 3, m_textLines);
         for (unsigned int pad = m_textLines.size();
-             pad < m_lineImages.size(); pad++)
+             pad < m_lineWidgets.size(); pad++)
             m_textLines.push_back(std::string(""));
         m_textSlider->SetState(0);
         m_textSlider->SetResolution(1);
@@ -220,12 +220,12 @@ void type_text_scroller::setText(const char* text)
         if (status & WIDGET_DRAWN)
             m_textSlider->show();
         m_textSlider->SetResolution(
-            m_textLines.size() - m_lineImages.size() + 1);
+            m_textLines.size() - m_lineWidgets.size() + 1);
         m_textSlider->SetState(0);
     }
 
-    for (unsigned int i = 0; i < m_lineImages.size(); i++)
-        m_lineImages[i]->SetText(m_textLines[i].c_str());
+    for (unsigned int i = 0; i < m_lineWidgets.size(); i++)
+        m_lineWidgets[i]->SetText(m_textLines[i].c_str());
     ResourceManager::Dispose(textFont);
 }
 

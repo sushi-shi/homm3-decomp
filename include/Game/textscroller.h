@@ -41,7 +41,7 @@ public:
 
     std::vector<std::string> m_textLines;
 
-    std::vector<textWidget*> m_lineImages;
+    std::vector<textWidget*> m_lineWidgets;
 
     type_text_slider* m_textSlider;
 
