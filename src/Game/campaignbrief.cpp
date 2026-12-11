@@ -567,6 +567,11 @@ void TCampaignBrief::updateDifficultyButtons()
 // zBuffer product takes retail's order; the score holds at 99.82 with
 // `this` still loaded ahead of the region loop where retail reloads it at
 // the loop head.
+// 2026-12-11 (lane FA): three more /Od facts, all flat here (99.82): the
+// briefing choice is read into a local inside the border test, and
+// numPreReqs and w are declared after bitMask (the /Od frame; only w's own
+// slot still differs). The residue is not an /Od-shape difference: the
+// constructor is /Od-equal but for that slot.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
@@ -575,8 +580,6 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     int i;
-    int numPreReqs;
-    widget* w;
 
     g_campaignBriefViewFromGame = bViewFromGame;
 
@@ -651,6 +654,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     }
 
     unsigned char bitMask[MAP_SELECTED_32_ID - MAP_SELECTED_1_ID + 1];
+    int numPreReqs;
+    widget* w;
     m_campaign->getAvailableScenarios(bitMask);
     for (i = 0; i < m_scenarios.size(); ++i) {
         m_scenarios[i].m_available = bitMask[i];
@@ -831,8 +836,10 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         for (int buttonIndex = 0; buttonIndex < 3; ++buttonIndex) {
             w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             // DC 970 calls widget::set_visible here.
-            if (w)
-                w->set_visible(buttonIndex == gpGame->sCampaign.getBriefingChoice());
+            if (w) {
+                int choice = gpGame->sCampaign.getBriefingChoice();
+                w->set_visible(buttonIndex == choice);
+            }
         }
     }
 
