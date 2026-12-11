@@ -253,10 +253,16 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
 // Dreamcast's LODFile record declares deleteItem (type 0x46a5) and emits no
 // body.
 // @dc-unemitted-body: 0x46a5 loki:0x08196fc4 deleteItem__7LODFilePCc
+OD_ADDRESS(0x59ee00, 0x159)
 int LODFile::deleteItem(const char* item_name)
 {
     if (!opened)
         return LOD_NOT_OPEN;
+
+    // The unoptimized SoD 3.1 body (/Od 0x59ee00, unreferenced) zeroes two
+    // locals here that nothing reads; their names are not recovered.
+    int unused1 = 0;
+    int unused2 = 0;
 
     if (exist(item_name)) {
         Find(0, numEntries, item_name);

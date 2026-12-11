@@ -219,3 +219,40 @@ regeneration, Azure Dragon fear, Admiral's Hat movement conversion
 other single-reference artifacts, Sir Mullich's speed specialty (kind 5 in
 `get_combat_speed_bonus`), all 80 dwelling subtypes and the seven creature
 banks.
+
+## The /Od objects' data against ours (lane FE, 2026-12-11)
+
+Two comparisons of the unoptimized SoD 3.1 image's data with our units
+compiled `/Od /ZI` (`build/od-build/obj`), both read-only:
+
+- **Layout.** Each data symbol of ours whose /Od address the pairing knows
+  (83 of 261 non-COMDAT `.data` symbols, 68 of 279 `.rdata`, 412 of 1,583
+  `.bss`) gives its unit a base address; inside a unit, two located symbols
+  that lie further apart in the /Od image than in our object would mean data
+  between them that our source lacks. No `.data` or `.rdata` pair differs.
+  `.bss` differs in 32 places. Of the eleven gaps of 4 to 64 bytes checked
+  for references, six are read by code the pairing knows (static
+  initializers, guard variables, `CheckDoMain`, `OpenBink` and
+  `NextBinkFrame`), so they are ordering or a variable ours spells
+  elsewhere, and five are referenced by nothing in the image (advmgr
+  od:0x81d4dc, game od:0x8243a0, townmgr od:0x83b978 and od:0x83b9d8,
+  singleselectionwindow od:0x82e904): neither a type nor a name can be
+  recovered for those. The 21 larger differences lie among local statics
+  and tables whose sizes changed in Complete (creaturetype, herodefs,
+  objecttype, rmg, rmg_terrain, resourcemanager) and were not examined one
+  by one. The incremental link pads every object's contribution by about a
+  fifth, so an object's tail cannot be checked this way.
+- **Strings.** Every string a game-range /Od function references and none
+  of our objects contains. Apart from the localizer's font code (`HZK12`,
+  `HZK24h`, "Init Font Error"), the build date and the two `__FILE__`
+  paths, they are:
+
+| /Od function | Strings | What it is | Status |
+| --- | --- | --- | --- |
+| `CheckTextResource` od:0x6c82a0 (25 calls from the array-text loader od:0x6c7710), `CheckSpreadsheetResource` od:0x6c7460 (24 calls from `InitializeHelpText` od:0x6c64d0) | "Something is wrong with a text resource. Either a row was inserted or deleted, or text that should never change was changed.", "File '", "' - Line ", ", Column ", "Expecting: \"", "Found: \"" | Each loader names its table ("Moat Names", ...) and a line it expects; a mismatch pops a message box. Complete has neither the strings nor the calls | not restored: debug-build validation, 49 call sites |
+| od:0x580180, called once from `LoadGameData` | "The numbers under 'Probability of gaining a secondary skill' should add up\nto 112 for the %s, but they add up to %d." and three more | Sums the hero-class probability columns after the traits load | not restored |
+| `DoSinglePlayerWindow` od:0x58ec30 | "The map '%s' has an incompatible format. ..." | recorded on the function (kb.cpp) | SoD 3.1, replaced in Complete |
+| `DDBlit` callees od:0x72c510, od:0x72ca10; `AppWndProc` callee od:0x72ecf0 | "DDBlitToFront: DDERR_SURFACEBUSY\n", "AppPaint: ps.rcPaint - left = %d, ..." | `OutputDebugString` traces of the debug build | not restored |
+| od:0x5ee340..0x5ee560 (philai) | "%7i msec, %5i hits: %s" | The AI profiler: a named timer (constructor od:0x5ee340), a scope guard (od:0x5ee440, od:0x5ee490 around start od:0x5ee4c0 and stop od:0x5ee500) and the unreferenced dump od:0x5ee560 | not restored |
+| `File::Rename` od:0x72b070 | "Access to file to rename was denied" | the failure text our body had guessed | restored (winfile.cpp) |
+| `createRandomMapOptionWidgets` | "adopb2b.def" | a button sprite Complete's body does not name | open (singleselectionwindow is another lane's) |

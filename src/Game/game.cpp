@@ -2234,18 +2234,22 @@ int game::GetGarrisonId(int x, int y, int z)
 // DC retains this ordinary utility without a recorded named caller. Keep its
 // source operation without assigning it a retail address or inventing a use.
 DC_ADDRESS(0x0a7320, 0xf2)
+OD_ADDRESS(0x53e7e0, 0xf6)
 DC_LOC(2448, 41)
 void GenerateStandardFileName(char* cLongName, char* cRetName)
 {
+    int i;
+    int iLen;
+    int iCharCtr;
     char* cPeriod = strrchr(cLongName, '.');
     if (!cPeriod) {
         strcpy(cRetName, cLongName);
         return;
     }
     *cPeriod = 0;
-    int iCharCtr = 0;
-    int iLen = strlen(cLongName);
-    for (int i = 0; i < iLen; ++i) {
+    iCharCtr = 0;
+    iLen = strlen(cLongName);
+    for (i = 0; i < iLen; ++i) {
         char cCur = cLongName[i];
         cCur = toupper(cCur);
         if ((cCur >= 'A' && cCur <= 'Z')
