@@ -842,7 +842,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             (textButtonDynamic + row * 3)[curTextButton] = new textButton(
                 386, row * 116 + 70, 108, 16,
-                rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID,
+                rowWidgetId + OVERVIEW_HERO_EQUIPPED_PAGE_ID,
                 "OvButn3.def", (*GameText)[GENERAL_TEXT_EQUIPPED],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!(textButtonDynamic + row * 3)[curTextButton])
@@ -852,7 +852,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             (textButtonDynamic + row * 3)[curTextButton] = new textButton(
                 498, row * 116 + 70, 108, 16,
-                rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID,
+                rowWidgetId + OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID,
                 "OvButn3.def", (*GameText)[GENERAL_TEXT_MISCELLANEOUS],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!(textButtonDynamic + row * 3)[curTextButton])
@@ -862,7 +862,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             (textButtonDynamic + row * 3)[curTextButton] = new textButton(
                 610, row * 116 + 70, 108, 16,
-                rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_3_ID,
+                rowWidgetId + OVERVIEW_HERO_BACKPACK_PAGE_ID,
                 "OvButn3.def", (*GameText)[GENERAL_TEXT_BACKPACK],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!(textButtonDynamic + row * 3)[curTextButton])
@@ -871,22 +871,22 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curTextButton++;
 
             switch (g_kingdomOverviewHeroArtifactPages[giOverviewTop[0] + row]) {
-            case OVERVIEW_HERO_EQUIPPED_PAGE_1:
+            case OVERVIEW_HERO_EQUIPPED_PAGE:
                 overWin->BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
-                    rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID,
+                    rowWidgetId + OVERVIEW_HERO_EQUIPPED_PAGE_ID,
                     widget::WIDGET_HIGHLIGHTED);
                 break;
-            case OVERVIEW_HERO_EQUIPPED_PAGE_2:
+            case OVERVIEW_HERO_MISCELLANEOUS_PAGE:
                 overWin->BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
-                    rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID,
+                    rowWidgetId + OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID,
                     widget::WIDGET_HIGHLIGHTED);
                 break;
             case OVERVIEW_HERO_BACKPACK_PAGE:
                 overWin->BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
-                    rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_3_ID,
+                    rowWidgetId + OVERVIEW_HERO_BACKPACK_PAGE_ID,
                     widget::WIDGET_HIGHLIGHTED);
                 break;
             }
@@ -1424,19 +1424,19 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             hero* currHero = GetHero(g_overviewHeroesIds[selectedIndex]);
 
             switch (codeY) {
-            case OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
+            case OVERVIEW_HERO_EQUIPPED_PAGE_ID:
                 if (bRightMouse)
                     NormalDialog(cOverviewText[8],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
-            case OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
+            case OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID:
                 if (bRightMouse)
                     NormalDialog(cOverviewText[9],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
-            case OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
+            case OVERVIEW_HERO_BACKPACK_PAGE_ID:
                 if (bRightMouse)
                     NormalDialog(cOverviewText[10],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
@@ -2119,13 +2119,13 @@ DC_LOC(2096, 5)
 void TOverviewWindow::ClearButtons(int slot)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                     slot + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID,
+                     slot + OVERVIEW_HERO_EQUIPPED_PAGE_ID,
                      widget::WIDGET_HIGHLIGHTED);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                     slot + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID,
+                     slot + OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID,
                      widget::WIDGET_HIGHLIGHTED);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                     slot + OVERVIEW_HERO_ARTIFACT_PAGE_3_ID,
+                     slot + OVERVIEW_HERO_BACKPACK_PAGE_ID,
                      widget::WIDGET_HIGHLIGHTED);
 }
 
@@ -2183,13 +2183,13 @@ void TOverviewWindow::DoRollover(int codeY)
                 g_overviewHeroesIds[top]);
 
             switch (codeY) {
-            case OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
+            case OVERVIEW_HERO_EQUIPPED_PAGE_ID:
                 strcpy(gText, cOverviewText[13]);
                 break;
-            case OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
+            case OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID:
                 strcpy(gText, cOverviewText[14]);
                 break;
-            case OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
+            case OVERVIEW_HERO_BACKPACK_PAGE_ID:
                 strcpy(gText, cOverviewText[15]);
                 break;
 
@@ -2638,12 +2638,12 @@ MAC_ADDRESS(0x13ac30, 0x74)
 void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 {
     if (giOverviewType == 0) {
-        if (pageId == OVERVIEW_HERO_ARTIFACT_PAGE_1_ID)
+        if (pageId == OVERVIEW_HERO_EQUIPPED_PAGE_ID)
             g_kingdomOverviewHeroArtifactPages[giOverviewTop[0] + row] =
-                OVERVIEW_HERO_EQUIPPED_PAGE_1;
+                OVERVIEW_HERO_EQUIPPED_PAGE;
         else
             g_kingdomOverviewHeroArtifactPages[giOverviewTop[0] + row] =
-                OVERVIEW_HERO_EQUIPPED_PAGE_2;
+                OVERVIEW_HERO_MISCELLANEOUS_PAGE;
         gpGame->SetupNewOverviewType(0, true);
     }
 }
@@ -2718,49 +2718,49 @@ int TOverviewWindow::WindowHandler(message& msg)
                 gpWindowManager->UpdateScreen();
                 break;
 
-            case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
+            case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_EQUIPPED_PAGE_ID:
                 artifact_mode_click(0, OVERVIEW_ROW_FIRST_ID,
-                    OVERVIEW_HERO_ARTIFACT_PAGE_1_ID);
+                    OVERVIEW_HERO_EQUIPPED_PAGE_ID);
                 break;
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
+                    + OVERVIEW_HERO_EQUIPPED_PAGE_ID:
                 artifact_mode_click(1, OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE,
-                    OVERVIEW_HERO_ARTIFACT_PAGE_1_ID);
+                    OVERVIEW_HERO_EQUIPPED_PAGE_ID);
                 break;
             case OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
+                    + OVERVIEW_HERO_EQUIPPED_PAGE_ID:
                 artifact_mode_click(2, OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE,
-                    OVERVIEW_HERO_ARTIFACT_PAGE_1_ID);
+                    OVERVIEW_HERO_EQUIPPED_PAGE_ID);
                 break;
             case OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
+                    + OVERVIEW_HERO_EQUIPPED_PAGE_ID:
                 artifact_mode_click(3, OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE,
-                    OVERVIEW_HERO_ARTIFACT_PAGE_1_ID);
+                    OVERVIEW_HERO_EQUIPPED_PAGE_ID);
                 break;
-            case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
+            case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID:
                 artifact_mode_click(0, OVERVIEW_ROW_FIRST_ID,
-                    OVERVIEW_HERO_ARTIFACT_PAGE_2_ID);
+                    OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID);
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
+                    + OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID:
                 artifact_mode_click(1, OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE,
-                    OVERVIEW_HERO_ARTIFACT_PAGE_2_ID);
+                    OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID);
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
+                    + OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID:
                 artifact_mode_click(2, OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE,
-                    OVERVIEW_HERO_ARTIFACT_PAGE_2_ID);
+                    OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID);
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
+                    + OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID:
                 artifact_mode_click(3, OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE,
-                    OVERVIEW_HERO_ARTIFACT_PAGE_2_ID);
+                    OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID);
                 break;
 
-            case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
+            case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_BACKPACK_PAGE_ID:
                 if (giOverviewType == 0
                         && g_kingdomOverviewHeroArtifactPages[
                                giOverviewTop[0]]
@@ -2771,7 +2771,7 @@ int TOverviewWindow::WindowHandler(message& msg)
                 }
                 break;
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
+                    + OVERVIEW_HERO_BACKPACK_PAGE_ID:
                 if (giOverviewType == 0
                         && g_kingdomOverviewHeroArtifactPages[
                                giOverviewTop[0] + 1]
@@ -2783,7 +2783,7 @@ int TOverviewWindow::WindowHandler(message& msg)
                 }
                 break;
             case OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
+                    + OVERVIEW_HERO_BACKPACK_PAGE_ID:
                 if (giOverviewType == 0
                         && g_kingdomOverviewHeroArtifactPages[
                                giOverviewTop[0] + 2]
@@ -2795,7 +2795,7 @@ int TOverviewWindow::WindowHandler(message& msg)
                 }
                 break;
             case OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE
-                    + OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
+                    + OVERVIEW_HERO_BACKPACK_PAGE_ID:
                 if (giOverviewType == 0
                         && g_kingdomOverviewHeroArtifactPages[
                                giOverviewTop[0] + 3]

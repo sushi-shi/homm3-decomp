@@ -8,12 +8,13 @@
 class textWidget;
 
 // Per-hero artifact subpage selected in the kingdom overview. Retail's
-// SetupDynamicStuff and click handler prove that the two equipped pages are
-// nine slots each and the third page is the backpack. Names are provisional;
-// the domain and values are byte-proven.
+// SetupDynamicStuff and click handler prove that the first two pages show
+// nine equipped slots each and the third page is the backpack. The tabs
+// that select them are labelled GENERAL_TEXT_EQUIPPED,
+// GENERAL_TEXT_MISCELLANEOUS and GENERAL_TEXT_BACKPACK.
 enum EOverviewHeroArtifactPage {
-    OVERVIEW_HERO_EQUIPPED_PAGE_1 = 0,
-    OVERVIEW_HERO_EQUIPPED_PAGE_2 = 1,
+    OVERVIEW_HERO_EQUIPPED_PAGE = 0,
+    OVERVIEW_HERO_MISCELLANEOUS_PAGE = 1,
     OVERVIEW_HERO_BACKPACK_PAGE = 2
 };
 
@@ -67,10 +68,10 @@ enum EOverviewIconId {
     OVERVIEW_HERO_ARMY_FIRST_ID = 105,
     OVERVIEW_HERO_ARMY_COUNT_FIRST_ID = 112,
     OVERVIEW_HERO_ARTIFACT_FIRST_ID = 119,
-    OVERVIEW_HERO_ARTIFACT_PAGE_1_ID = 128,
-    OVERVIEW_HERO_ARTIFACT_PAGE_2_ID = 129,
+    OVERVIEW_HERO_EQUIPPED_PAGE_ID = 128,
+    OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID = 129,
     OVERVIEW_HERO_BACKPACK_FIRST_ID = 130,
-    OVERVIEW_HERO_ARTIFACT_PAGE_3_ID = 138,
+    OVERVIEW_HERO_BACKPACK_PAGE_ID = 138,
     OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID = 158,
     OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID = 182,
     OVERVIEW_HERO_LUCK_ID = 187,
