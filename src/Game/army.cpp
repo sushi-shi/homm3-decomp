@@ -4169,9 +4169,9 @@ void army::new_turn()
                 && gpCombatManager->Heroes[group] != NULL
                 && gpCombatManager->Heroes[group]
                        ->IsWieldingArtifact(eArtifactElixirOfLife))) {
-            long heal = residualDamage;
-            long amount = heal > 50 ? 50 : heal;
-            residualDamage = heal - amount;
+            long wound = residualDamage;
+            long amount = wound > 50 ? 50 : wound;
+            residualDamage = wound - amount;
             if (!gpCombatManager->IsQuickCombat()) {
                 SAMPLE2 sample = LoadPlaySample(
                     DATA_COMPGEN(0x00660a94, regenerSampleName,
