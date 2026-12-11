@@ -1816,12 +1816,10 @@ static bool DoCampaignWindow()
 // sub/je/dec/jne (measured 2026-11-05; a goto out of the arm was the only
 // form that kept it). The unoptimized SoD 3.1 body (/Od 0x58ec30) has the
 // arm's statement: a dead flag store, which is 100% and replaces the goto.
-// SoD 3.1 (replaced in Complete): /Od 0x58ec30 also reports a map whose
-// format is none of 0x1c, 0xe and 0x15 in the OK arm, through sprintf and a
-// MessageBoxA captioned "DoSingleSelectionWindow" ("The map '%s' has an
-// incompatible format.\nThe map file's format is version %d, but this
-// version of the game loads only version %d maps."); retail has neither
-// the text nor the call.
+// Dead in retail (SoD 3.1 /Od 0x58ec30): the OK arm's incompatible-format
+// report is _DEBUG code. DC's release body leaves a 14-line gap (2008..2021)
+// between the arm's test and its strcpy, and no release build (SoD 3.1
+// English, SoD 3.2, Complete) has the strings.
 VA(0x004f0490, 0xFB)
 DC_ADDRESS(0x0e1630, 0x110)
 MAC_ADDRESS(0x11171c, 0xec)
@@ -1843,6 +1841,24 @@ static int DoSinglePlayerWindow()
         if (!gpGame->sMapHeader.Get(gpGame->sSetup.m_path,
                                     gpGame->sSetup.cFilename, 0)
             && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers) {
+#ifdef _DEBUG
+            if (gpGame->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+                && gpGame->sMapHeader.iVersion
+                       != MAP_FORMAT_RESTORATION_OF_ERATHIA
+                && gpGame->sMapHeader.iVersion
+                       != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+                char message[1024];
+                sprintf(message,
+                        "The map '%s' has an incompatible format.\n"
+                        "The map file's format is version %d, but this "
+                        "version of the game loads only version %d maps.",
+                        gpGame->sSetup.cFilename,
+                        gpGame->sMapHeader.iVersion,
+                        MAP_FORMAT_SHADOW_OF_DEATH);
+                MessageBoxA(hwndApp, message, "DoSingleSelectionWindow",
+                            MB_OK);
+            }
+#endif
             strcpy(gMapName, gpGame->sSetup.cFilename);
             done = true;
         }
