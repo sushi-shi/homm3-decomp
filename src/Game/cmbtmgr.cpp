@@ -1408,10 +1408,10 @@ const char* combatManager::GetBackgroundName()
                 background = DATA_COMPGEN(
                     0x0066ff40, beachCombatBackground, "CmBkBch.pcx");
             } else {
-                int nearbyTrees = gpAdvManager->MoreTreesNear(map_point);
+                int sceneryVariant = gpAdvManager->MoreTreesNear(map_point);
                 int terrainType = combatTerrain;
                 background = CombatBkgNames[terrainType]
-                    [nearbyTrees];
+                    [sceneryVariant];
             }
         }
     }
