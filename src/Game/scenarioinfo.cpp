@@ -43,14 +43,14 @@ public:
     const char* m_playerName;           // +0x40
     const char* m_handicapText;         // +0x44
     const char* m_playerTypeText;       // +0x48
-    int m_playerPosition;               // +0x4c
+    int m_rowIndex;                     // +0x4c display row (Draw: y = row * 50)
     int m_startingBonus;                // +0x50
     CSprite* m_bonusSprite;             // +0x54
     Bitmap816* m_heroPortrait;          // +0x58, owned
     hero* m_startingHero;               // +0x5c
 
     // Retail's inlined constructor ends with `mov word ptr [edi+0x10], dx`
-    // (0x568160) - the widget id, `390 + playerPosition`, which is exactly
+    // (0x568160) - the widget id, `390 + i` (the player index), which is exactly
     // the row ProcessRightSelect fetches back with GetWidget to reach
     // heroPortrait.  The store sits INSIDE the new-expression's
     // allocation-succeeded arm, so it is the constructor's, not the caller's.
@@ -65,7 +65,7 @@ public:
         m_playerName = NULL;
         m_handicapText = NULL;
         m_playerTypeText = NULL;
-        m_playerPosition = 0;
+        m_rowIndex = 0;
         m_bonusSprite = NULL;
         m_heroPortrait = NULL;
         m_startingBonus = 4;
@@ -79,12 +79,12 @@ public:
     // This inferred setter restores the Windows 0xa78 frame and argument
     // homes; direct caller assignments miss that capture boundary. Original
     // method name and parameter spellings are unknown; both builds inline it.
-    void setPlayerInfo(int playerPosition, const char* playerName,
+    void setPlayerInfo(int rowIndex, const char* playerName,
                        const char* handicapText, const char* playerTypeText,
                        Bitmap816* panel, Bitmap816* flag, int townType,
                        CSprite* bonusSprite, int startingBonus, hero* startingHero)
     {
-        m_playerPosition = playerPosition;
+        m_rowIndex = rowIndex;
         m_playerName = playerName;
         m_handicapText = handicapText;
         m_playerTypeText = playerTypeText;
@@ -398,24 +398,24 @@ void CAdvancedOption::Draw() const
 
     m_panel->Draw(0, 0, m_panel->GetWidth(), m_panel->GetHeight(),
                 gpWindowManager->screenBitmap,
-                windowX + 54, windowY + m_playerPosition * 50 + 122, true);
+                windowX + 54, windowY + m_rowIndex * 50 + 122, true);
     m_flag->Draw(0, 0, m_flag->GetWidth(), m_flag->GetHeight(),
                gpWindowManager->screenBitmap,
-               windowX + 11, windowY + m_playerPosition * 50 + 124, true);
+               windowX + 11, windowY + m_rowIndex * 50 + 124, true);
 
     smallFont->DrawBoundedString(
         m_playerName, gpWindowManager->screenBitmap,
-        windowX + 59, windowY + m_playerPosition * 50 + 124,
+        windowX + 59, windowY + m_rowIndex * 50 + 124,
         97, 17, font::PRIMARY, font::CENTER_JUSTIFIED, -1);
     tinyFont->DrawBoundedString(
         m_playerTypeText, gpWindowManager->screenBitmap,
-        windowX + 59, windowY + m_playerPosition * 50 + 145,
+        windowX + 59, windowY + m_rowIndex * 50 + 145,
         46, 24, font::WHITE,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     if (gpGame->IsMultiplayer()) {
         tinyFont->DrawBoundedString(
             m_handicapText, gpWindowManager->screenBitmap,
-            windowX + 107, windowY + m_playerPosition * 50 + 145,
+            windowX + 107, windowY + m_rowIndex * 50 + 145,
             50, 24, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
@@ -423,11 +423,11 @@ void CAdvancedOption::Draw() const
     m_townSprite->Draw(0, m_townType * 2 + 2, 0, 0,
                      m_townSprite->GetWidth(), m_townSprite->GetHeight(),
                      gpWindowManager->screenBitmap,
-                     windowX + 173, windowY + m_playerPosition * 50 + 124,
+                     windowX + 173, windowY + m_rowIndex * 50 + 124,
                      false, true);
     tinyFont->DrawBoundedString(
         gTownTypeNames[m_townType + 1], gpWindowManager->screenBitmap,
-        windowX + 161, windowY + m_playerPosition * 50 + 156,
+        windowX + 161, windowY + m_rowIndex * 50 + 156,
         71, 16, font::WHITE,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
@@ -435,18 +435,18 @@ void CAdvancedOption::Draw() const
         m_heroPortrait->Draw(0, 0, m_heroPortrait->GetWidth(), m_heroPortrait->GetHeight(),
                            gpWindowManager->screenBitmap,
                            windowX + 249,
-                           windowY + m_playerPosition * 50 + 124, false);
+                           windowY + m_rowIndex * 50 + 124, false);
     }
     if (m_startingHero) {
         tinyFont->DrawBoundedString(
             m_startingHero->name, gpWindowManager->screenBitmap,
-            windowX + 237, windowY + m_playerPosition * 50 + 156,
+            windowX + 237, windowY + m_rowIndex * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
         tinyFont->DrawBoundedString(
             (*GameText)[GENERAL_TEXT_SETUP_NONE], gpWindowManager->screenBitmap,
-            windowX + 237, windowY + m_playerPosition * 50 + 156,
+            windowX + 237, windowY + m_rowIndex * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
@@ -470,19 +470,19 @@ void CAdvancedOption::Draw() const
     m_bonusSprite->Draw(0, bonusFrame, 0, 0,
                       m_bonusSprite->GetWidth(), m_bonusSprite->GetHeight(),
                       gpWindowManager->screenBitmap,
-                      windowX + 325, windowY + m_playerPosition * 50 + 124,
+                      windowX + 325, windowY + m_rowIndex * 50 + 124,
                       false, true);
 
     if (m_startingBonus == NEW_MAP_BONUS_RANDOM) {
         tinyFont->DrawBoundedString(
             (*GameText)[GENERAL_TEXT_SETUP_RANDOM], gpWindowManager->screenBitmap,
-            windowX + 313, windowY + m_playerPosition * 50 + 156,
+            windowX + 313, windowY + m_rowIndex * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
         tinyFont->DrawBoundedString(
             AGRText[m_startingBonus], gpWindowManager->screenBitmap,
-            windowX + 313, windowY + m_playerPosition * 50 + 156,
+            windowX + 313, windowY + m_rowIndex * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
