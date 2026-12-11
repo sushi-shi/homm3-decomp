@@ -515,7 +515,7 @@ void TCampaignBrief::updateDifficultyButtons()
 // The widgets are appended to Widgets directly; DC lists no reference
 // alias (its only widget local is `w`), and the former alias kept EBX on the
 // vector where retail has `this`. Mac computes the map-name width as
-// 281 - (viewFromGame ? 64 : 0) (subfic 0x119), the shape retail's and/sub
+// 281 - (bViewFromGame ? 64 : 0) (subfic 0x119), the shape retail's and/sub
 // emits. 93.90% -> 95.02%.
 // The flag loop keeps its own widget pointer. Retail gives that pointer no
 // home of its own: it shares [ebp-0x20] with the push_back temporaries,
@@ -552,7 +552,7 @@ void TCampaignBrief::updateDifficultyButtons()
 // offsets only (93.85), colour only (93.55), no colour local (87.85),
 // scenario before offsets (94.24), const or signed-char locals; pointer
 // rather than reference forms of mapTraits/region and swapped id operands
-// (no change); `!viewFromGame ? 281 : 217` and reading the global flag (no
+// (no change); `!bViewFromGame ? 281 : 217` and reading the global flag (no
 // gain).
 // 2026-12-06: the zBuffer product's operand order is TU state, not
 // spelling. Here VC6 loads width (+0x20) first for `width * height` and for
