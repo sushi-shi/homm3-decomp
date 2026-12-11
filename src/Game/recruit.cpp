@@ -43,6 +43,20 @@
 DATA(0x0069d5e8) static TRecruitWindow* g_recruitWindow;
 DATA(0x0069d5f4) HMENU__* hmnuRecruitSave;
 
+// Dreamcast original: CreatureBackgroundNames. Complete adds Conflux.
+// Retail stores the neutral entry at 0x68290c; callers fold alignment + 1
+// into the indexed address 0x682910. Mac create_portrait_widget (0x201300)
+// likewise loads table[alignment + 1], retaining the four-byte displacement.
+// Defined here, not in armygrp.cpp: retail's table and its ten literals
+// open recruit.obj's .data (0x68290c..0x6829d3, then iCN6432.def), and
+// Dreamcast has the same run directly ahead of recruit.obj's strings
+// (0x1ce660, then TPrcrt.pcx ... recruitManager).
+DATA(0x0068290c) const char* CreatureBackgroundNames[10] = {
+    "CrBkgNeu.pcx", "CrBkgCas.pcx", "CrBkgRam.pcx", "CrBkgTow.pcx",
+    "CrBkgInf.pcx", "CrBkgNec.pcx", "CrBkgDun.pcx", "CrBkgStr.pcx",
+    "CrBkgFor.pcx", "CrBkgEle.pcx"
+};
+
 // recruit.cpp-owned rollover text pointers. Each has exactly one retail
 // reader, the SetRolloverText expansion in recruitUnit::Main; the adjacent
 // TRecruitWindow constructor initializes the dialog family that owns them.

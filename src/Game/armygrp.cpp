@@ -32,16 +32,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Dreamcast original: CreatureBackgroundNames. Complete adds Conflux.
-// Retail stores the neutral entry at 0x68290c; callers fold alignment + 1
-// into the indexed address 0x682910. Mac create_portrait_widget (0x201300)
-// likewise loads table[alignment + 1], retaining the four-byte displacement.
-DATA(0x0068290c) const char* CreatureBackgroundNames[10] = {
-    "CrBkgNeu.pcx", "CrBkgCas.pcx", "CrBkgRam.pcx", "CrBkgTow.pcx",
-    "CrBkgInf.pcx", "CrBkgNec.pcx", "CrBkgDun.pcx", "CrBkgStr.pcx",
-    "CrBkgFor.pcx", "CrBkgEle.pcx"
-};
-
 // Name fits retail's .bss order; no native spelling.
 DATA(0x00693878)
 static TSplitWindow* g_armySplitWindow;
