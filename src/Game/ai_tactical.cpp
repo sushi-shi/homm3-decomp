@@ -2618,13 +2618,13 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
         return;
     if (gpCombatManager->fortificationLevel == eFortificationNone)
         return;
-    long lowest = 0x7fff;
+    long weakest_wall = 0x7fff;
     long total = 0;
     for (long i = 0; i < kNumWallTargets; i++) {
         long strength = gpCombatManager->get_wall_strength(
             static_cast<TWallTargetId>(i));
         total += strength;
-        lowest = min(lowest, strength);
+        weakest_wall = min(weakest_wall, strength);
     }
     if (total == 0)
         return;
@@ -2651,7 +2651,7 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
             continue;
         const army* target = ourArmy->get_AI_target();
         if (target == NULL) {
-            if (lowest > 0)
+            if (weakest_wall > 0)
                 value += ourArmy->get_total_combat_value(estimate.lowest_attack,
                                                           estimate.lowest_defense);
             continue;
