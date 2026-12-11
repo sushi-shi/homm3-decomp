@@ -1142,3 +1142,92 @@ Method for whoever continues:
 The editors round (h3maped, h3ccmped) follows below once it is done. If
 it is not there, the editor groups still need the pass; the rmg*
 files belong to the generator lane.
+
+### Editors (ON2 round 4)
+
+#### Renamed
+| old | actual | new |
+|---|---|---|
+| `TMapSpecsSheet`/`TMapSpecsGeneralPage` `terrainStrength` | `TMapDoc::getSpecialTileFrequency()` (a Loki name), passed into the terrain op | `specialTileFrequency` / `_m_specialTileFrequency` |
+| `TMapEditWnd::_computeFloatingObjRect(point)` | Every caller passes a tile position, and the result is a tile rectangle. | `tilePos` |
+| `drawTransparentBitmap`'s `maskBitmap`/`inverseMaskBitmap` | Each held the other's contents (the DC names were right). | swapped |
+| `SHeroPropsGeneralPageText::kCustomizeGenderCheckStr` | Labels `IDC_CUSTOMIZE_EXPERIENCE_CHECK`; gender is a radio group. | `kCustomizeExperienceCheckStr` |
+
+Comments fixed:
+- **MapValidation:** the northern neighbours are tried only for objects
+  that can be approached from any direction.
+- **`TTown::TGeneratorBonuses`:** these are creatures added once, when the
+  event fires, not weekly growth.
+
+#### Leads still to apply (handover)
+Native (Loki) spellings to restore. These are member functions with
+claims, so the owning unit must be delinked and the review and Loki
+tables updated:
+- **`TMapSpecsRumorsPage`:** `OnSelChangeRumorsList`/`OnSelCancelRumorsList`/
+  `OnDblClkRumorsList` become Loki's
+  `OnSelChangeRumorListbox`/`OnSelCancelRumorListbox`/`OnDblclkRumorListbox`.
+- **`TEditTimedEventGeneralPage::OnChangeNameEdit`:** becomes Loki's
+  `OnChangeEventNameEdit`.
+- **`TTownPropsGeneralPage`:** `OnAdd/Edit/RemoveHeroButton` become Loki's
+  `OnVisitingAdd/Edit/RemoveButton`. Also fix loki-unused.tsv rows
+  464-466.
+- **`THeroPropsArtifactsPage::_m_bCustomize`:** becomes Loki's `_m_bCustom`
+  (from the assert in `OnAddArtifactButton`). The strings list is in
+  `/tmp/.../ON2/e2-loki-members.txt`; regenerate it with
+  `strings h3maped | grep _m_`.
+- **`TSecondarySkillsDlg::OnSelChangeSkillCombo1..8`:** possibly Loki's
+  `OnSelChangeSkill<N>Combo`. This is medium-low confidence, because in
+  Loki those handlers belong to `THeroPropsSecSkillsPage`, a different
+  class.
+
+Contradicted names:
+- **`TTown::TBuildingTraits::m_building`:** this is the building's
+  prerequisite, its tree parent. Rename to `m_requiredBuilding`.
+- **`TMapEditWnd::_m_id` and its constructor `id`:** this is the map file
+  format version (MapView passes 28, and it is
+  `reconstructObject`'s read version). Rename to `_m_fileVersion`.
+- **The editor's `write(..., int version)`:** it receives an
+  `EGameVersion` (0..2), while the readers take the file version
+  (14/21/28). Rename to `gameVersion` and fix the GameObject.h comment
+  that cites "h3maped 0x41f217 passes 2". The campaign editor has the
+  same split: `saveCampaign`/`TScenarioRecord::write` take the campaign
+  version, the readers the file version (3/5/6). The `kFileVersions`
+  comment "the last is written" is wrong: `saveCampaign` writes
+  `kFileVersions[version]`.
+- **Campaign editor:**
+  - `kRecipientBonusFmtStr` ("Receive %d %s") becomes
+    `kReceiveBonusFmtStr`.
+  - `TCampaignScenarioMap::m_heroes`/`getHeroes()` (the map's available
+    heroes) becomes `m_availableHeroes`/`getAvailableHeroes()`.
+  - `TStartingBonusPrimarySkillDlg::_m_numSkills` counts the raised
+    skills: `_m_numRaisedSkills`.
+  - `TPlayerInfo::m_bGenerateHeroAtMainTown`: maybe the map editor's
+    Loki `getBGenerateHero`/`m_bGenerateHero` (it is a different class,
+    so low confidence).
+- **Medium or low confidence:**
+  - `_TPlayerBookkeeping::m_numHeroPlaceholders` counts only power-rank
+    placeholders. `clearPlaceholderHeroID` never increments it: a
+    possible retail bug, so check the bytes.
+  - `TArtifactsDlg::_m_slotClassCounts` is the locked-slot counts (the
+    game's `m_lockedSlotCounts` contract).
+  - `_m_owner` in the flaggable and garrison dialogs is the radio index
+    (owner + 1).
+  - `TFindDlg` `findType` is a pattern index (`getFindType` is Loki's).
+  - `TGameMapMask::_TLayer::m_numTiles` counts marked tiles.
+  - `lastRow` in `TObjectPaletteWnd` is an exclusive end (`endRow`).
+  - `_m_quantityChoice` is the custom-quantity radio.
+  - `_m_numTeams` is the radio index (teams - 2).
+- **Comment fixes still open:**
+  - The MiniMapWnd "owned objects win" comment: it is ownable
+    (flaggable) objects.
+  - objecttype.cpp's "unplaced object (category 0)": it is the generic
+    category.
+  - `TSecondarySkillRecord`'s mastery asserts use Loki's three-mastery
+    `kNumMasteries`.
+  - TownPropsSheet's "Loki object 90" (probably 94), and the other
+    duplicated Loki object numbers (19, 15, 56).
+  - `kToughDifficultyStr` ("Hard").
+  - `SAddStartingBonusDlgText`: the same group serves editing too.
+  - The crossover `kNumOldArtifacts` comment.
+  - Possible retail bug, to check: an RoE campaign saved as file
+    version 3 writes the 145-creature plane but reads 138.
