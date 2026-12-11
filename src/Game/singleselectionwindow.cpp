@@ -2071,6 +2071,11 @@ CUpdatePlayerPosMsg::CUpdatePlayerPosMsg(
 // GetText forwarder nested) the player Init loop and the hero-portrait load
 // take the other SIB order (99.9948%); any ten or more GetText sites restore
 // retail. Exact at ce6b7776a with GetText, lost when 2cd606bc8 changed them.
+// 2026-12-11 (lane OG2): with operator[] at all twenty, `vc6 states` finds
+// no state: every inline decision is already retail's (root cb 9229), and
+// rotate, color, handles (any shift) and addr leave 99.99. The two residues
+// are operand orders: the Init loop's `[eax + esi + d]` (retail esi first)
+// and the portrait load's `[edi + edx + d]` (retail edx first).
 VA(0x00579960, 0x2d63)
 DC_ADDRESS(0x1309f0, 0x4d6c)
 MAC_ADDRESS(0x170b90, 0x4a20)  // anchor-callee CAdvPopup base ctor + embedded header/player/net-handler construction; tail proven by the retail preload/setup call run at +0x2a56..+0x2d45;
