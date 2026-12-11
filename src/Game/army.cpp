@@ -2677,6 +2677,8 @@ inline int army::ComputeDefenderDamageBonuses(int base_damage) const
     return 0;
 }
 
+// SoD 3.1 /Od 0x481210 form: the clamped attack-vs-defense factor is
+// multiplied into the 1.0 reduction.
 VA(0x00443b90, 0x1FE)
 DC_ADDRESS(0x048c60, 0x364)
 MAC_ADDRESS(0x04fac0, 0x244)
@@ -2691,7 +2693,7 @@ double army::ComputeAttackerDamageReduction(const army* defender,
         double attack_vs_defense = 1.0 - (defense - attack) * 0.025;
         if (attack_vs_defense < 0.3)
             attack_vs_defense = 0.3;
-        reduction = attack_vs_defense;
+        reduction *= attack_vs_defense;
     }
     if (armyType == eCreaturePsychicElemental
             && defender->Is(creatureImmuneToMindSpells))
