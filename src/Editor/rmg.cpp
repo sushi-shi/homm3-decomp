@@ -3513,27 +3513,22 @@ static s32 countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
 
 #endif
 
-// The final lookup's temporary reverse iterator preserves the signed match
-// sentinel and last-duplicate precedence. Construct it only on the guarded
-// RHS: an empty group never forms a pointer offset. This natural iterator
-// form also restores the reader's retained single-insert call and all six
-// vector helper bodies while preserving the earlier constructor expansions.
-// The indexed-lookup control over-inlines single-insert; persistent
-// subtype cursors load end() eagerly, and an outer nonempty guard changes
-// retail's CFG. Before enum recovery, combined lifetime/range families matched;
-// these bytes do not prove unique original syntax. See docs/vc6/source-families.md.
 // Mac 0x234998/0x2349a4 use separate object/terrain enum-vector families,
 // distinct from the subtype integer/POD vector at 0x2348e4. The object list
 // indexes the adventure-object traits/prototypes, establishing its domain.
 // Loki's const getRecommendedTerrainMask accessor preserves the read-only
 // bitset query retained by Mac 0x234db4 and expanded by editor 0x49dc9e.
-// The game is exact. Editor residual: stack homes, with all 49 blocks,
-// calls and relocations aligned. A const
-// prototype pointer and direct mask.test spelling do not improve the editor;
-// isRecommendedTerrain retains an extra editor call and changes game inlining.
-// One function-scope index for the rule, score and prototype loops (99.36),
-// or the prototype loop reusing the rule loop's index, is not better
-// (2026-12-06).
+// Written as the /Od SoD 3.1 game has it (0x600790, byte-equal at /Od):
+// objectType, terrain and subtype declared in that order, the leftover
+// terrain scores filled in a while loop, one index (declared with match
+// after the rule count) for the score, table and prototype loops, the
+// sheet disposed through ResourceManager::Dispose, the table entry pushed
+// straight from m_placementRules, the prototype locals declared after the
+// tables, a continue for an unrecommended prototype and for a missing
+// subtype, and the subtype found by a plain indexed backward search. This
+// retires the reverse-iterator lookup and the sheet->dispose() spelling
+// that had been fitted to the inline budget: game exact, map editor
+// 99.86 -> 100, and the game's writeMapHeader 99.99 dip closes with it.
 
 VA(0x00536560, 0x5F2)
 MAC_ADDRESS(0x23486c, 0x6a0) // anchor-string rand_trn.txt; thiscall, ret 0; retail-only
@@ -3546,8 +3541,8 @@ void t_abstract_random_generator::readObjectPlacementRules()
     std::vector<TTerrainType> terrains;
     std::vector<int> subtypes;
     TAdventureObjectType objectType;
-    int subtype;
     TTerrainType terrain;
+    int subtype;
 #if defined(HOMM3_RMG_HOTFIX)
     s32 tableRows = countRmgPlacementRuleRows(sheet);
 #endif
@@ -3587,23 +3582,27 @@ void t_abstract_random_generator::readObjectPlacementRules()
         for (terrain = eTerrainDirt; terrain <= eTerrainWater;
              terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1))
             rule.m_terrainScores[terrain] = atoi(values[terrain + RMG_PLACEMENT_COLUMN_TERRAIN_SCORES]);
-        for (; terrain < kNumTerrainTypes; terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1))
+        while (terrain < kNumTerrainTypes) {
             rule.m_terrainScores[terrain] = RMG_PLACEMENT_INVALID;
+            terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1);
+        }
         m_placementRules.push_back(rule);
         ++row;
     }
     int ruleCount = m_placementRules.size();
+    int index;
+    int match;
 #if defined(HOMM3_RMG_HOTFIX)
     // Score columns retain their source row indices, including skipped rows.
-    for (s32 ruleIndex = 0; ruleIndex < ruleCount; ++ruleIndex) {
-        TRmgObjectPlacementRule& rule = m_placementRules[ruleIndex];
+    for (index = 0; index < ruleCount; ++index) {
+        TRmgObjectPlacementRule& rule = m_placementRules[index];
         const TSpreadsheetResource::TStringVector& values =
             sheet->getRow(rule.m_index + RMG_FIRST_DATA_ROW);
         rule.m_adjacentScores.resize(tableRows, 0);
         rule.m_blockedScores.resize(tableRows, 0);
-        for (s32 index = 0; index < tableRows; ++index) {
-            rule.m_adjacentScores[index] = atoi(values[index + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
-            rule.m_blockedScores[index] = atoi(values[index + tableRows + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
+        for (s32 column = 0; column < tableRows; ++column) {
+            rule.m_adjacentScores[column] = atoi(values[column + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
+            rule.m_blockedScores[column] = atoi(values[column + tableRows + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
         }
     }
 #else
@@ -3611,14 +3610,14 @@ void t_abstract_random_generator::readObjectPlacementRules()
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
         TRmgObjectPlacementRule& rule = m_placementRules[row - RMG_FIRST_DATA_ROW];
         rule.m_adjacentScores.resize(ruleCount, 0);
-        for (int index = 0; index < ruleCount; ++index)
+        for (index = 0; index < ruleCount; ++index)
             rule.m_adjacentScores[index] = atoi(values[index + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
         rule.m_blockedScores.resize(ruleCount, 0);
         for (index = 0; index < ruleCount; ++index)
             rule.m_blockedScores[index] = atoi(values[index + ruleCount + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
     }
 #endif
-    sheet->dispose();
+    ResourceManager::Dispose(sheet);
 
 #if defined(HOMM3_TARGET_MAC)
     // CodeWarrior's 32K frame limit: Mac 0x23486c news both tables in one 0xd980 block.
@@ -3635,17 +3634,18 @@ void t_abstract_random_generator::readObjectPlacementRules()
     std::vector<TRmgObjectPlacementRule*> rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
     std::vector<int> subtypesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
 #endif
-    for (int index = 0; index < ruleCount; ++index) {
-        TRmgObjectPlacementRule* rule = &m_placementRules[index];
-        rulesByType[objectTypes[index]][terrains[index]].push_back(rule);
+    int mappedType;
+    TRmgObjectPropertiesRef* properties;
+    TObjectType* prototype;
+    for (index = 0; index < ruleCount; ++index) {
+        rulesByType[objectTypes[index]][terrains[index]].push_back(&m_placementRules[index]);
         subtypesByType[objectTypes[index]][terrains[index]].push_back(subtypes[index]);
     }
     for (objectType = NOTHING; objectType < ADVENTURE_OBJECT_TRAIT_COUNT;
          objectType = H3_ENUM_DECODE(TAdventureObjectType, objectType + 1)) {
-        for (int index = 0; index < m_objectPrototypes[objectType].size();
-             ++index) {
-            TRmgObjectPropertiesRef* properties = m_objectPrototypes[objectType][index];
-            TObjectType* prototype = properties->m_prototype;
+        for (index = 0; index < m_objectPrototypes[objectType].size(); ++index) {
+            properties = m_objectPrototypes[objectType][index];
+            prototype = properties->m_prototype;
             properties->m_placementRule = NULL;
             for (terrain = eTerrainDirt; terrain < eTerrainRock;
                  terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1)) {
@@ -3653,17 +3653,19 @@ void t_abstract_random_generator::readObjectPlacementRules()
                     break;
             }
             properties->m_preferredTerrain = terrain;
-            if (terrain != eTerrainRock) {
-                subtype = prototype->getExtra();
-                // The traits row remaps aliases to their objnames.txt row.
-                int mappedType = akAdvObjectTypeTraits[objectType].m_baseType;
-                int match = rulesByType[mappedType][terrain].size();
-                while (match-- && *std::vector<int>::reverse_iterator(
-                    subtypesByType[mappedType][terrain].begin() + match + 1) != subtype)
-                    ;
-                if (match >= 0)
-                    properties->m_placementRule = rulesByType[mappedType][terrain][match];
+            if (terrain == eTerrainRock)
+                continue;
+            subtype = prototype->getExtra();
+            // The traits row remaps aliases to their objnames.txt row.
+            mappedType = akAdvObjectTypeTraits[objectType].m_baseType;
+            match = rulesByType[mappedType][terrain].size();
+            while (match--) {
+                if (subtypesByType[mappedType][terrain][match] == subtype)
+                    break;
             }
+            if (match < 0)
+                continue;
+            properties->m_placementRule = rulesByType[mappedType][terrain][match];
         }
     }
 #if defined(HOMM3_TARGET_MAC)
