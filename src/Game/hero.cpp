@@ -2084,6 +2084,10 @@ bool hero::isLevelUpCampaignOverride() const
 // braces in the third arm matter: that window's destructor runs before the
 // dialogReturn chain, where the second arm's GiveSS runs inside its window's
 // lifetime. The primary-skill roll reseeds from the level and iLevelSeed.
+// Dead in retail (SoD 3.1 /Od 0x56f190, unconfirmed in Complete): the
+// unread levelsGained. The early return, `Level++` and the seed's operand
+// order are /Od's form; SoD calls isLevelUpCampaignOverride as a free
+// function and get_skill_award with external linkage (not restored).
 VA(0x004da720, 0x5DD)
 DC_ADDRESS(0x0cd17c, 0x510)
 MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
@@ -2091,134 +2095,135 @@ DC_LOC(2147, 188)
 void hero::CheckLevel()
 {
     int new_level = GetLevel(experience);
-    if (Level != new_level) {
-        while (Level < new_level) {
-            Level = Level + 1;
-            sprintf(gText,
-                    (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
-                    name);
-            SRand(static_cast<unsigned>(Level) * 214013
-                  + iLevelSeed * 156823 + 154079);
+    if (new_level == Level)
+        return;
+    int levelsGained = new_level - Level;
+    while (Level < new_level) {
+        Level++;
+        sprintf(gText,
+                (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
+                name);
+        SRand(iLevelSeed * 156823 + static_cast<unsigned>(Level) * 214013
+              + 154079);
 
-            // DC names SRandom here.
-            int roll = SRandom(1, 100);
-            int stat = 0;
-            const char* chances;
+        // DC names SRandom here.
+        int roll = SRandom(1, 100);
+        int stat = 0;
+        const char* chances;
+        if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
+            chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance;
+        else
+            chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance10P;
+        if (isLevelUpCampaignOverride()) {
             if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
-                chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance;
+                chances = akHeroClassTraits[eClassBarbarian]
+                              .m_gainPrimarySkillChance;
             else
-                chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance10P;
-            if (isLevelUpCampaignOverride()) {
-                if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
-                    chances = akHeroClassTraits[eClassBarbarian]
-                                  .m_gainPrimarySkillChance;
-                else
-                    chances = akHeroClassTraits[eClassBarbarian]
-                                  .m_gainPrimarySkillChance10P;
-                roll = chances[0] + chances[1];
-                roll = SRandom(1, roll);
-            }
-            while (roll > chances[stat]) {
-                roll -= chances[stat];
-                stat++;
-            }
+                chances = akHeroClassTraits[eClassBarbarian]
+                              .m_gainPrimarySkillChance10P;
+            roll = chances[0] + chances[1];
+            roll = SRandom(1, roll);
+        }
+        while (roll > chances[stat]) {
+            roll -= chances[stat];
+            stat++;
+        }
 
-            AdjustPrimarySkill(stat, 1);
-            char text[200];
-            sprintf(text, "\n%s +1", gStatNames[stat]);
-            strcat(gText, text);
+        AdjustPrimarySkill(stat, 1);
+        char text[200];
+        sprintf(text, "\n%s +1", gStatNames[stat]);
+        strcat(gText, text);
 
-            TSecondarySkill skills[LEVEL_UP_SKILL_CHOICES];
-            skills[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
-                                        eSecSkillNone);
-            if (skills[0] == eSecSkillNone)
-                skills[0] = get_skill_award(this, eMasteryNone,
-                                            eMasteryExpert, eSecSkillNone);
-            if (skills[0] == eSecSkillSchoolOfFireMagic ||
-                skills[0] == eSecSkillSchoolOfAirMagic ||
-                skills[0] == eSecSkillSchoolOfWaterMagic ||
-                skills[0] == eSecSkillSchoolOfEarthMagic)
+        TSecondarySkill skills[LEVEL_UP_SKILL_CHOICES];
+        skills[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
+                                    eSecSkillNone);
+        if (skills[0] == eSecSkillNone)
+            skills[0] = get_skill_award(this, eMasteryNone,
+                                        eMasteryExpert, eSecSkillNone);
+        if (skills[0] == eSecSkillSchoolOfFireMagic ||
+            skills[0] == eSecSkillSchoolOfAirMagic ||
+            skills[0] == eSecSkillSchoolOfWaterMagic ||
+            skills[0] == eSecSkillSchoolOfEarthMagic)
+            last_magic_school_level = Level;
+
+        skills[1] = get_skill_award(this, eMasteryNone, eMasteryBasic,
+                                    skills[0]);
+        if (skills[1] == eSecSkillNone)
+            skills[1] = get_skill_award(this, eMasteryNone,
+                                        eMasteryExpert, skills[0]);
+
+        for (int i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
+            if (skills[i] == eSecSkillWisdom)
+                lastWisdom = static_cast<unsigned char>(Level);
+            if (skills[i] == eSecSkillSchoolOfFireMagic ||
+                skills[i] == eSecSkillSchoolOfAirMagic ||
+                skills[i] == eSecSkillSchoolOfWaterMagic ||
+                skills[i] == eSecSkillSchoolOfEarthMagic)
                 last_magic_school_level = Level;
+        }
 
-            skills[1] = get_skill_award(this, eMasteryNone, eMasteryBasic,
-                                        skills[0]);
-            if (skills[1] == eSecSkillNone)
-                skills[1] = get_skill_award(this, eMasteryNone,
-                                            eMasteryExpert, skills[0]);
+        if (!gbInNewGameSetup && playerOwner >= 0 &&
+            gpGame->IsLocalHuman(playerOwner)) {
+            launch_sample("nwherolv.82m", -1, 3);
+            if (gbRemoteOn)
+                gpCurPlayer->IsLocalHuman();
 
-            for (int i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
-                if (skills[i] == eSecSkillWisdom)
-                    lastWisdom = static_cast<unsigned char>(Level);
-                if (skills[i] == eSecSkillSchoolOfFireMagic ||
-                    skills[i] == eSecSkillSchoolOfAirMagic ||
-                    skills[i] == eSecSkillSchoolOfWaterMagic ||
-                    skills[i] == eSecSkillSchoolOfEarthMagic)
-                    last_magic_school_level = Level;
-            }
-
-            if (!gbInNewGameSetup && playerOwner >= 0 &&
-                gpGame->IsLocalHuman(playerOwner)) {
-                launch_sample("nwherolv.82m", -1, 3);
-                if (gbRemoteOn)
-                    gpCurPlayer->IsLocalHuman();
-
-                if (skills[0] == eSecSkillNone) {
-                    TLevelUpWindow level_up_window(this, stat, -1, -1);
-                    if (gpGame->IsMultiplayer() &&
-                        g_turnDuration.IsExpired())
-                        giDialogTimeout = 15000;
-                    level_up_window.DoModal(false);
-                } else if (skills[1] == eSecSkillNone) {
+            if (skills[0] == eSecSkillNone) {
+                TLevelUpWindow level_up_window(this, stat, -1, -1);
+                if (gpGame->IsMultiplayer() &&
+                    g_turnDuration.IsExpired())
+                    giDialogTimeout = 15000;
+                level_up_window.DoModal(false);
+            } else if (skills[1] == eSecSkillNone) {
+                TLevelUpWindow level_up_window(
+                    this, stat,
+                    skills[0] * 3 + 3 + SSLevel[skills[0]], -1);
+                if (gpGame->IsMultiplayer() &&
+                    g_turnDuration.IsExpired())
+                    giDialogTimeout = 15000;
+                level_up_window.DoModal(false);
+                GiveSS(skills[0], 1);
+            } else {
+                sprintf(text,
+                        (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
+                        gSecondarySkillLevels[SSLevel[skills[0]]],
+                        akSSkillTraits[skills[0]].m_name,
+                        gSecondarySkillLevels[SSLevel[skills[1]]],
+                        akSSkillTraits[skills[1]].m_name);
+                strcat(gText, text);
+                {
                     TLevelUpWindow level_up_window(
                         this, stat,
-                        skills[0] * 3 + 3 + SSLevel[skills[0]], -1);
+                        skills[0] * 3 + 3 + SSLevel[skills[0]],
+                        skills[1] * 3 + 3 + SSLevel[skills[1]]);
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
                     level_up_window.DoModal(false);
-                    GiveSS(skills[0], 1);
-                } else {
-                    sprintf(text,
-                            (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
-                            gSecondarySkillLevels[SSLevel[skills[0]]],
-                            akSSkillTraits[skills[0]].m_name,
-                            gSecondarySkillLevels[SSLevel[skills[1]]],
-                            akSSkillTraits[skills[1]].m_name);
-                    strcat(gText, text);
-                    {
-                        TLevelUpWindow level_up_window(
-                            this, stat,
-                            skills[0] * 3 + 3 + SSLevel[skills[0]],
-                            skills[1] * 3 + 3 + SSLevel[skills[1]]);
-                        if (gpGame->IsMultiplayer() &&
-                            g_turnDuration.IsExpired())
-                            giDialogTimeout = 15000;
-                        level_up_window.DoModal(false);
-                    }
-                    if (gpWindowManager->dialogReturn ==
-                        DIALOG_RETURN_TIMEOUT) {
-                        GiveSS(AI_choose_secondary_skill(
-                                   this, skills[0], skills[1],
-                                   !gbInNewGameSetup && playerOwner >= 0), 1);
-                    } else if (gpWindowManager->dialogReturn ==
-                               TLevelUpWindow::SKILLICON_1_ID) {
-                        GiveSS(skills[0], 1);
-                    } else if (gpWindowManager->dialogReturn ==
-                               TLevelUpWindow::SKILLICON_2_ID) {
-                        GiveSS(skills[1], 1);
-                    }
                 }
-            } else if (skills[0] != eSecSkillNone) {
-                if (skills[1] != eSecSkillNone)
+                if (gpWindowManager->dialogReturn ==
+                    DIALOG_RETURN_TIMEOUT) {
                     GiveSS(AI_choose_secondary_skill(
                                this, skills[0], skills[1],
                                !gbInNewGameSetup && playerOwner >= 0), 1);
-                else
+                } else if (gpWindowManager->dialogReturn ==
+                           TLevelUpWindow::SKILLICON_1_ID) {
                     GiveSS(skills[0], 1);
+                } else if (gpWindowManager->dialogReturn ==
+                           TLevelUpWindow::SKILLICON_2_ID) {
+                    GiveSS(skills[1], 1);
+                }
             }
+        } else if (skills[0] != eSecSkillNone) {
+            if (skills[1] != eSecSkillNone)
+                GiveSS(AI_choose_secondary_skill(
+                           this, skills[0], skills[1],
+                           !gbInNewGameSetup && playerOwner >= 0), 1);
+            else
+                GiveSS(skills[0], 1);
         }
-        Level = new_level;
     }
+    Level = new_level;
 }
 
 // E:\gamedcs\hero.cpp:2014
