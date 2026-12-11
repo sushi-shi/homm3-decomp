@@ -2541,12 +2541,11 @@ type_object* type_artifact_def::generate(TRmgObjectPropertiesRef* properties,
 VA(0x00534250, 0xB5)
 MAC_ADDRESS(0x231dfc, 0x108)
 type_black_box_creature_def::type_black_box_creature_def(int newCreatureType)
-    : type_treasure_def(BLACK_BOX, 0, -1, 3),
-      m_creatureType(newCreatureType)
+    : type_treasure_def(BLACK_BOX, 0, -1, 3)
 {
-    m_creatureCount =
-        g_rmgCreatureValueByLevel[akCreatureTypeTraits[newCreatureType].level]
-        / akCreatureTypeTraits[newCreatureType].AI_value;
+    m_creatureType = newCreatureType;
+    int value = g_rmgCreatureValueByLevel[akCreatureTypeTraits[m_creatureType].level];
+    m_creatureCount = value / akCreatureTypeTraits[m_creatureType].AI_value;
 
     if (m_creatureCount > 50)
         m_creatureCount = ((m_creatureCount + 5) / 10) * 10;
