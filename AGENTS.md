@@ -387,7 +387,17 @@ and observed span), the last line above the definition: run
 position in a comment.
 Mark behaviour the source reproduces on purpose although it is wrong with a
 comment that starts `Retail bug:` (one spelling, so `grep -rn "Retail bug"`
-lists them all).
+lists them all). Head restored code Complete's source had but retail never
+runs with `Dead in retail (<why>; SoD 3.1 /Od 0xADDR, unconfirmed|confirmed
+in Complete):`, `<why>` one of `never read`, `never called`, `never reached`,
+`never used`, `redundant`, `debug build only` (drop the SoD part when only
+retail shows it); `homm3 clean` refuses an `OD_ADDRESS`-only definition or
+`#ifdef _DEBUG` block without one. Record older behaviour Complete replaced,
+as a comment only, under `SoD 3.1 (replaced in Complete):`.
+`homm3 clean` keeps these notes and the comments that explain the game and
+drops evidence: put evidence (addresses, scores, probes, Mac/DC citations)
+in its own paragraph, optionally opened with `Evidence:`, and write behaviour
+as "the game" or "the editor" does it, not "retail".
 
 A type is `bool` where a native decorated name says so (Dreamcast `_N`, Loki
 `b`), and a `bool` receives `true`/`false`, not `1`/`0` or `TRUE`/`FALSE`;
