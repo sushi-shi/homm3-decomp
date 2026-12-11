@@ -1099,6 +1099,26 @@ void ShowCredits()
 // loop's statements and constants as ours (Draw ... 0, 0, false;
 // SetPointer(0, DEFAULT_SET); colorCyclingOn = 1; the lobby block's
 // g_runStartEventsOnEntry = 1), and so do Mac and Dreamcast.
+// 2026-12-11 lane OM: the callees oldmain expands and the kb ones it
+// retains now equal their /Od SoD 3.1 bodies (DoCampaignWindow's bool,
+// openCampaignVideo's origin locals, getStartOptionPlayer's direct index,
+// the DoMultiPlayerWindow and PickLoadGame switches, LostGame and
+// playFramedVideo's message and loop, ShowCongrats, ShutDown), except the
+// large CreditsWait/CongratsWait and NormalDialog's Complete frame size:
+// 91.16 -> 92.85 through candidate costs alone.
+// The oracle then wants root cb 2870..2885 (ours 2983), DrawProgressCount
+// +6..+9, or 2 free candidate sites anywhere after the restart arm's
+// closing IncProgressBar pair; DrawProgressCount at 107 gives retail's call
+// sites exactly and 95.86, and that state's bytes are the same as before
+// these callee fixes. There the residue is constant caching, not inlining:
+// retail keeps 0 in EDI and 1 in EBX in the menu loop (EBX loaded on both
+// edges of the QUIT test, so the colorCyclingOn store uses it), -1 and 1 in
+// EBX/ESI later, and is 0x2b bytes longer; ours keeps 0 in EBX and 1 in EDI.
+// No knob reaches it at that state: color best single 97.04 (all improving
+// 96.01), priority 96.19, handles 96.11 (+27..+38), rotate 95.89, bins
+// 95.88, phase flat; the constant-to-register caching decision is not
+// hooked (docs/vc6/decision-forcing.md). Not retail there: SoD's arm order
+// (restart first) 89.43, `gbInCampaign = gbGameOver = 0` 95.85.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
