@@ -94,15 +94,15 @@ inline const T& clampToRange(const T& minimum, const T& value,
 
 #include "rmg_terrain_tile.h"
 
-struct TRmgTerrainFlip {
+struct TFlippedState {
     bool m_flipX;
     bool m_flipY;
 
-    TRmgTerrainFlip() {}
-    TRmgTerrainFlip(bool x, bool y) : m_flipX(x), m_flipY(y) {}
-    // Loki's TFlippedState::operator!; Mac and Windows retain the indexed
+    TFlippedState() {}
+    TFlippedState(bool x, bool y) : m_flipX(x), m_flipY(y) {}
+    // Loki's operator!; Mac and Windows retain the indexed
     // object's address across both inverted member reads in the selector.
-    TRmgTerrainFlip operator!() const { return TRmgTerrainFlip(!m_flipX, !m_flipY); }
+    TFlippedState operator!() const { return TFlippedState(!m_flipX, !m_flipY); }
 };
 
 // The cache word is decoded identically throughout the 0x5b3dd0..0x5b76f0
@@ -213,9 +213,9 @@ public:
 
     void getTransitions(const TTilePoint& point, s32* neighbours);
     bool isOutsideDiag(
-        const TTilePoint& point, const TRmgTerrainFlip& flip);
+        const TTilePoint& point, const TFlippedState& flip);
     bool isInsideDiag(
-        const TTilePoint& point, const TRmgTerrainFlip& flip);
+        const TTilePoint& point, const TFlippedState& flip);
     s32 getTransitionStrength(const TTilePoint& point, s32 terrain);
 
     static void repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency);
@@ -224,7 +224,7 @@ public:
 };
 
 SIZE(TRmgTerrainTile, 0x0c);
-SIZE(TRmgTerrainFlip, 0x02);
+SIZE(TFlippedState, 0x02);
 SIZE(TRmgPackedTerrainCell, 0x02);
 SIZE(TRmgTerrainPainter, 0x44);
 SIZE(TTerrainPlacementOp, 0x08);

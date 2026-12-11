@@ -301,7 +301,8 @@ TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& point)
 
 namespace {
 
-// The first pass uses the filter factory, as Loki eraseLines does. Complete
+// Loki's eraseLines, without the client and its dirty-rectangle outputs.
+// The first pass uses the filter factory, as Loki's does. Complete
 // retains the resulting proxy copy in the editor and expands it in the game;
 // both Windows bodies are exact with the ordinary factory call.
 // Clears the rectangle, then refreshes the line tiles around it. North is up;
@@ -312,14 +313,14 @@ namespace {
 VA(0x004fa080, 0x1fb)
 MAC_ADDRESS(0x2228b8, 0x388) // anchor-callee 0x4fa42c; fastcall, no stack args
 VA_AT(h3maped, 0x00458af6, 0x241)
-void clearRmgLineRectangle(TMapLineFilter* painter, const TRmgGridRectangle& rectangle)
+void eraseLines(TMapLineFilter* pMapFilter, const TRmgGridRectangle& rectangle)
 {
     TTilePoint point;
     for (point.m_y = rectangle.m_origin.m_y;
          point.m_y < rectangle.m_origin.m_y + rectangle.m_size.m_y; ++point.m_y) {
         for (point.m_x = rectangle.m_origin.m_x;
              point.m_x < rectangle.m_origin.m_x + rectangle.m_size.m_x; ++point.m_x) {
-            TMapLineFilter::TCellRef tile = painter->getCell(point);
+            TMapLineFilter::TCellRef tile = pMapFilter->getCell(point);
             if (tile.getType())
                 tile.setTile(TRmgTerrainTile(0, 0));
         }
@@ -327,42 +328,42 @@ void clearRmgLineRectangle(TMapLineFilter* painter, const TRmgGridRectangle& rec
     if (rectangle.m_origin.m_x > 0) {
         point.m_x = rectangle.m_origin.m_x - 1;
         u32 first = rectangle.m_origin.m_y > 0 ? rectangle.m_origin.m_y - 1 : 0;
-        u32 end = rectangle.m_origin.m_y + rectangle.m_size.m_y < painter->m_size.m_y
+        u32 end = rectangle.m_origin.m_y + rectangle.m_size.m_y < pMapFilter->m_size.m_y
             ? rectangle.m_origin.m_y + rectangle.m_size.m_y + 1
             : rectangle.m_origin.m_y + rectangle.m_size.m_y;
         for (point.m_y = first; point.m_y < end; ++point.m_y) {
-            if (painter->getCell(point).getType())
-                recalcLineShape(painter, point);
+            if (pMapFilter->getCell(point).getType())
+                recalcLineShape(pMapFilter, point);
         }
     }
-    if (rectangle.m_origin.m_x + rectangle.m_size.m_x < painter->m_size.m_x) {
+    if (rectangle.m_origin.m_x + rectangle.m_size.m_x < pMapFilter->m_size.m_x) {
         point.m_x = rectangle.m_origin.m_x + rectangle.m_size.m_x;
         u32 first = rectangle.m_origin.m_y > 0 ? rectangle.m_origin.m_y - 1 : 0;
         // Quirk: this side tests against the height less one where the left
         // side tests against the height, so the cell below the right column
         // is not refreshed when the rectangle ends one row above the bottom.
-        u32 end = rectangle.m_origin.m_y + rectangle.m_size.m_y < painter->m_size.m_y - 1
+        u32 end = rectangle.m_origin.m_y + rectangle.m_size.m_y < pMapFilter->m_size.m_y - 1
             ? rectangle.m_origin.m_y + rectangle.m_size.m_y + 1
             : rectangle.m_origin.m_y + rectangle.m_size.m_y;
         for (point.m_y = first; point.m_y < end; ++point.m_y) {
-            if (painter->getCell(point).getType())
-                recalcLineShape(painter, point);
+            if (pMapFilter->getCell(point).getType())
+                recalcLineShape(pMapFilter, point);
         }
     }
     if (rectangle.m_origin.m_y > 0) {
         point.m_y = rectangle.m_origin.m_y - 1;
         for (point.m_x = rectangle.m_origin.m_x;
              point.m_x < rectangle.m_origin.m_x + rectangle.m_size.m_x; ++point.m_x) {
-            if (painter->getCell(point).getType())
-                recalcLineShape(painter, point);
+            if (pMapFilter->getCell(point).getType())
+                recalcLineShape(pMapFilter, point);
         }
     }
-    if (rectangle.m_origin.m_y + rectangle.m_size.m_y < painter->m_size.m_y) {
+    if (rectangle.m_origin.m_y + rectangle.m_size.m_y < pMapFilter->m_size.m_y) {
         point.m_y = rectangle.m_origin.m_y + rectangle.m_size.m_y;
         for (point.m_x = rectangle.m_origin.m_x;
              point.m_x < rectangle.m_origin.m_x + rectangle.m_size.m_x; ++point.m_x) {
-            if (painter->getCell(point).getType())
-                recalcLineShape(painter, point);
+            if (pMapFilter->getCell(point).getType())
+                recalcLineShape(pMapFilter, point);
         }
     }
 }
@@ -438,7 +439,7 @@ void TRmgLineWalker::paintPoint(const TTilePoint& point)
     if (oldType == m_lineType || tile.isBlocked())
         return;
     if (oldType)
-        clearRmgLineRectangle(m_painter, TRmgGridRectangle(point, TTilePoint(1, 1)));
+        eraseLines(m_painter, TRmgGridRectangle(point, TTilePoint(1, 1)));
     tile.setType(m_lineType);
     recalcLineShape(m_painter, point);
 
@@ -461,6 +462,6 @@ VA_AT(h3maped, 0x00458f5d, 0x33)
 void TLineEraseOp::operator()(unsigned int left, unsigned int top, unsigned int width,
                               unsigned int height)
 {
-    clearRmgLineRectangle(m_painter, TRmgGridRectangle(TTilePoint(left, top),
+    eraseLines(m_painter, TRmgGridRectangle(TTilePoint(left, top),
                                                        TTilePoint(width, height)));
 }

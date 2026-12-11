@@ -199,7 +199,7 @@ impl PlacementMap<'_> {
         rng: &mut RetailRng,
     ) -> Result<(), PlacementError> {
         let index = self.view().native_index(at)?;
-        // clearRmgLineRectangle's only generation call is a 1x1 replacement.
+        // eraseLines's only generation call is a 1x1 replacement.
         // North is up; # is cleared and digits give border refresh order:
         //   1 3 2
         //   1 # 2

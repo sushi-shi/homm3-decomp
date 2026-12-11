@@ -55,8 +55,8 @@ public:
     virtual s32 pickFullTile(s32 strength, s32 oldFrame) = 0;
     virtual s32 pickTransitionTile(
         s32 transition,
-        TRmgTerrainFlip requestedFlip,
-        TRmgTerrainFlip& selectedFlip,
+        TFlippedState requestedFlip,
+        TFlippedState& selectedFlip,
         s32 oldFrame) = 0;
 };
 
@@ -99,8 +99,8 @@ public:
     virtual s32 pickFullTile(s32 strength, s32 oldFrame);
     virtual s32 pickTransitionTile(
         s32 transition,
-        TRmgTerrainFlip requestedFlip,
-        TRmgTerrainFlip& selectedFlip,
+        TFlippedState requestedFlip,
+        TFlippedState& selectedFlip,
         s32 oldFrame);
 
 private:
@@ -133,7 +133,7 @@ public:
         _TTileSubsetProps m_ranges[RMG_TERRAIN_SHAPE_COUNT][2][2];  // [shape][flipX][flipY]
 
         _TGroundShapeMap();
-        const _TTileSubsetProps& getSubsetProps(s32 shape, TRmgTerrainFlip flip) const
+        const _TTileSubsetProps& getSubsetProps(s32 shape, TFlippedState flip) const
         {
             return m_ranges[shape][flip.m_flipX][flip.m_flipY];
         }
@@ -146,8 +146,8 @@ public:
     virtual s32 pickFullTile(s32 strength, s32 oldFrame);
     virtual s32 pickTransitionTile(
         s32 transition,
-        TRmgTerrainFlip requestedFlip,
-        TRmgTerrainFlip& selectedFlip,
+        TFlippedState requestedFlip,
+        TFlippedState& selectedFlip,
         s32 oldFrame);
 
     // Public: VC6 gives the nested _TGroundShapeMap no access to private
@@ -260,8 +260,8 @@ VA(0x005b38f0, 0x41)
 MAC_ADDRESS(0x254dd0, 0x88)
 s32 TNormalTerrainTypeTraits::pickTransitionTile(
     s32 transition,
-    TRmgTerrainFlip requestedFlip,
-    TRmgTerrainFlip& selectedFlip,
+    TFlippedState requestedFlip,
+    TFlippedState& selectedFlip,
     s32 oldFrame)
 {
     s32 frame;
@@ -336,7 +336,7 @@ s32 TRockTraits::pickFullTile(s32, s32 oldFrame)
     if (oldFrame == RMG_NO_TERRAIN_FRAME
         || _s_akTileProps[oldFrame].m_transition != SHAPE_FILL) {
         const _TTileSubsetProps& range =
-            _s_kGroundShapeMap.getSubsetProps(SHAPE_FILL, TRmgTerrainFlip(false, false));
+            _s_kGroundShapeMap.getSubsetProps(SHAPE_FILL, TFlippedState(false, false));
         oldFrame = rand() % range.m_numTiles + range.m_firstFrame;
     }
     return oldFrame;
@@ -345,8 +345,8 @@ s32 TRockTraits::pickFullTile(s32, s32 oldFrame)
 VA(0x005b3ae0, 0x74)
 MAC_ADDRESS(0x255018, 0xd8)
 s32 TRockTraits::pickTransitionTile(
-    s32 transition, TRmgTerrainFlip requestedFlip,
-    TRmgTerrainFlip& selectedFlip, s32 oldFrame)
+    s32 transition, TFlippedState requestedFlip,
+    TFlippedState& selectedFlip, s32 oldFrame)
 {
     if (oldFrame == RMG_NO_TERRAIN_FRAME
         || _s_akTileProps[oldFrame].m_transition != transition
@@ -356,7 +356,7 @@ s32 TRockTraits::pickTransitionTile(
             _s_kGroundShapeMap.getSubsetProps(transition, requestedFlip);
         oldFrame = rand() % range.m_numTiles + range.m_firstFrame;
     }
-    selectedFlip = TRmgTerrainFlip(false, false);
+    selectedFlip = TFlippedState(false, false);
     return oldFrame;
 }
 
@@ -588,9 +588,9 @@ const s32 g_rmgReflectedNeighbours[2][2][TILE_DIR_COUNT] = {
 // them at ebp-8 and ebp-4; replacing the helper calls with direct
 // construction changes the fourth reflection loop's registers.
 // An explicit empty flip destructor prevents the helper from auto-inlining.
-static TRmgTerrainFlip makeTerrainFlip(bool x, bool y)
+static TFlippedState makeTerrainFlip(bool x, bool y)
 {
-    return TRmgTerrainFlip(x, y);
+    return TFlippedState(x, y);
 }
 
 // Mac 0x255224..0x255268 writes validity, terrain, frame and both flips
@@ -695,7 +695,7 @@ VA_AT(h3maped, 0x004bb075, 0x558)
 VA(0x005b3e80, 0x75f)
 MAC_ADDRESS(0x2552e8, 0x980)  // _processTransitions calls it at 0x5b5f5b (fastcall)
 s32 computeGroundShape(
-    const s32* neighbours, TRmgTerrainFlip* flip)
+    const s32* neighbours, TFlippedState* flip)
 {
     // Retail construction guard byte 0x6a52a1 (tested and set in this body).
     DATA_COMPGEN_GUARD(0x006a52a1, terrainFlipsGuard, flips)
@@ -703,7 +703,7 @@ s32 computeGroundShape(
     // atexit(0x5b45e0): the table's empty cleanup, right after this function.
     VA_COMPGEN(0x005b45e0, 0x1, STATIC_DTOR, flips)
     DATA(0x006A52B8)
-    static TRmgTerrainFlip flips[4] = {
+    static TFlippedState flips[4] = {
         makeTerrainFlip(false, false), makeTerrainFlip(false, true),
         makeTerrainFlip(true, false), makeTerrainFlip(true, true)
     };
@@ -1352,7 +1352,7 @@ void TRmgTerrainPainter::_processTransitions()
                 getTransitions(point, neighbours);
 
                 s32 transition;
-                TRmgTerrainFlip flip;
+                TFlippedState flip;
                 transition = computeGroundShape(neighbours, &flip);
                 if (transition == SHAPE_N_W_BLEND) {
                     if (isOutsideDiag(point, flip))
@@ -1575,7 +1575,7 @@ VA(0x005b6ba0, 0x24c)
 MAC_ADDRESS(0x258f18, 0x360)
 VA_AT(h3maped, 0x004bcb91, 0x1b1)
 bool TRmgTerrainPainter::isOutsideDiag(
-    const TTilePoint& point, const TRmgTerrainFlip& flip)
+    const TTilePoint& point, const TFlippedState& flip)
 {
     // Retail construction guard byte 0x6a52a0 (tested and set in this body).
     DATA_COMPGEN_GUARD(0x006a52a0, firstDiagonalOffsetsGuard, firstDiagonalOffsets)
@@ -1617,7 +1617,7 @@ bool TRmgTerrainPainter::isOutsideDiag(
 VA(0x005b6e00, 0x1b3)
 MAC_ADDRESS(0x259278, 0x288)
 bool TRmgTerrainPainter::isInsideDiag(
-    const TTilePoint& point, const TRmgTerrainFlip& flip)
+    const TTilePoint& point, const TFlippedState& flip)
 {
     // Retail construction guard byte 0x6a3d64 (tested and set in this body).
     DATA_COMPGEN_GUARD(0x006a3d64, secondDiagonalOffsetsGuard, secondDiagonalOffsets)
