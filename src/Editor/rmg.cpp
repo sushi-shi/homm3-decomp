@@ -1270,16 +1270,15 @@ void type_random_map::addObject(type_object& object, TRmgMapPosition position)
     }
 }
 
+// SoD 3.1 /Od 0x5f8580..0x5f9090: every adapter method passes point.x()
+// and point.y() to getMapItem, and setTile forwards the tile's fields
+// straight to setTerrain.
 VA(0x00532190, 0x6D)
 MAC_ADDRESS(0x22eadc, 0x70)
 void type_random_map::setTile(const TTilePoint& point, const TRmgTerrainTile& tile)
 {
-    TRmgMapItem& item = *getMapItem(point.m_x, point.m_y);
-    unsigned char flipY = tile.m_flipY;
-    unsigned char flipX = tile.m_flipX;
-    int frame = tile.m_frame;
-    int terrain = tile.m_terrain;
-    item.setTerrain(terrain, frame, flipX, flipY);
+    TRmgMapItem& item = *getMapItem(point.x(), point.y());
+    item.setTerrain(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
 }
 
 // Slot 2 updates only the packed eight-bit terrain frame.
@@ -1287,7 +1286,7 @@ VA(0x00532200, 0x3C)
 MAC_ADDRESS(0x22eb4c, 0x38)
 void type_random_map::setFrame(const TTilePoint& point, int value)
 {
-    TRmgMapItem& item = *getMapItem(point.m_x, point.m_y);
+    TRmgMapItem& item = *getMapItem(point.x(), point.y());
     item.m_tile.m_terrainFrame = value;
 }
 
@@ -1316,7 +1315,7 @@ VA(0x00532260, 0x60)
 MAC_ADDRESS(0x22eb98, 0x80)
 TRmgTerrainTile type_random_map::getTile(const TTilePoint& point)
 {
-    TRmgMapItem& item = *getMapItem(point.m_x, point.m_y);
+    TRmgMapItem& item = *getMapItem(point.x(), point.y());
     TRmgTerrainTile tile;
     tile.m_terrain = item.getLandType();
     tile.m_frame = item.m_tile.m_terrainFrame;
@@ -1332,14 +1331,14 @@ VA(0x005322C0, 0x2A)
 MAC_ADDRESS(0x22ec18, 0x34)
 int type_random_map::getTerrain(const TTilePoint& point)
 {
-    return getMapItem(point.m_x, point.m_y)->getLandType();
+    return getMapItem(point.x(), point.y())->getLandType();
 }
 
 VA(0x005322F0, 0x2A)
 MAC_ADDRESS(0x22ec4c, 0x34)
 int type_random_map::getFrame(const TTilePoint& point)
 {
-    return getMapItem(point.m_x, point.m_y)->m_tile.m_terrainFrame;
+    return getMapItem(point.x(), point.y())->m_tile.m_terrainFrame;
 }
 
 // The road map's implicit destructor: its body is the inline base
@@ -1380,7 +1379,7 @@ MAC_ADDRESS(0x22ece0, 0x6c)
 void type_road_map::setTile(
     const TTilePoint& point, const TRmgTerrainTile& tile)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.m_x, point.m_y);
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
     item.setRoad(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
 }
 
@@ -1388,7 +1387,7 @@ VA(0x005323D0, 0x3C)
 MAC_ADDRESS(0x22ed4c, 0x3c)
 void type_road_map::setLineType(const TTilePoint& point, int value)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.m_x, point.m_y);
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
     item.m_tile.m_roadType = value;
 }
 
@@ -1396,7 +1395,7 @@ VA(0x00532410, 0x62)
 MAC_ADDRESS(0x22edc4, 0xa0)
 TRmgTerrainTile type_road_map::getTile(const TTilePoint& point)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.m_x, point.m_y);
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
     TRmgTerrainTile tile;
     tile.m_terrain = item.m_tile.m_roadType;
     tile.m_frame = item.m_tileData.m_roadFrame;
@@ -1409,14 +1408,14 @@ VA(0x00532480, 0x2D)
 MAC_ADDRESS(0x22ee64, 0x38)
 int type_road_map::getLineType(const TTilePoint& point)
 {
-    return m_map->getMapItem(point.m_x, point.m_y)->m_tile.m_roadType;
+    return m_map->getMapItem(point.x(), point.y())->m_tile.m_roadType;
 }
 
 VA(0x005324B0, 0x2D)
 MAC_ADDRESS(0x22ee9c, 0x38)
 int type_road_map::getTerrain(const TTilePoint& point)
 {
-    return m_map->getMapItem(point.m_x, point.m_y)->getLandType();
+    return m_map->getMapItem(point.x(), point.y())->getLandType();
 }
 
 // The two concrete adapter vtables share retail 0x532790. Keep both source
@@ -1478,7 +1477,7 @@ VA(0x00532520, 0x205)
 MAC_ADDRESS(0x22ef34, 0x35c)
 void type_river_map::setTile(const TTilePoint& point, const TRmgTerrainTile& tile)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.m_x, point.m_y);
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
     item.setRiver(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
     unsigned char present = tile.m_terrain != 0;
     item.m_tileData.m_riverJoinTarget = present;
@@ -1510,11 +1509,13 @@ void type_river_map::setTile(const TTilePoint& point, const TRmgTerrainTile& til
     }
 }
 
+// Failed probe (2026-12-11): SoD 3.1 /Od 0x5f8ee0 has no `present` local;
+// storing `value != 0` directly drops this body from 100 to 83.28.
 VA(0x00532730, 0x57)
 MAC_ADDRESS(0x22f290, 0x54) // anchor-vtable + packed-field evidence; Complete-only
 void type_river_map::setLineType(const TTilePoint& point, int value)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.m_x, point.m_y);
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
     item.m_tile.m_riverType = value;
     unsigned char present = value != 0;
     item.m_tileData.m_riverJoinTarget = present;
@@ -1542,7 +1543,7 @@ VA(0x005327C0, 0x63)
 MAC_ADDRESS(0x22f320, 0xa4) // anchor-vtable + packed-field evidence; Complete-only
 TRmgTerrainTile type_river_map::getTile(const TTilePoint& point)
 {
-    const TRmgMapItem& item = *m_map->getMapItem(point.m_x, point.m_y);
+    const TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
     TRmgTerrainTile tile;
     tile.m_terrain = item.m_tile.m_riverType;
     tile.m_frame = item.m_tile.m_riverFrame;
@@ -1557,14 +1558,14 @@ VA(0x00532830, 0x2D)
 MAC_ADDRESS(0x22f3c4, 0x38)
 int type_river_map::getLineType(const TTilePoint& point)
 {
-    return m_map->getMapItem(point.m_x, point.m_y)->m_tile.m_riverType;
+    return m_map->getMapItem(point.x(), point.y())->m_tile.m_riverType;
 }
 
 VA(0x00532860, 0x2D)
 MAC_ADDRESS(0x22f3fc, 0x38)
 int type_river_map::getTerrain(const TTilePoint& point)
 {
-    return m_map->getMapItem(point.m_x, point.m_y)->getLandType();
+    return m_map->getMapItem(point.x(), point.y())->getLandType();
 }
 
 VA(0x00532890, 0x104)
@@ -2148,8 +2149,9 @@ VA_COMPGEN(0x00533680, 0x21, SCALAR_DELETING_DTOR, type_black_box)
 VA_COMPGEN(0x005336B0, 0x36, IMPLICIT_DTOR, type_black_box)
 MAC_COMPGEN_ADDRESS(0x251488, 0x7c, IMPLICIT_DTOR, type_black_box)
 
+// SoD 3.1 /Od 0x5fae90 writes every field through the scalar writers.
 VA(0x005336F0, 0x1E0)
-MAC_ADDRESS(0x230cac, 0x32c)
+MAC_ADDRESS(0x230cac, 0x32c)  // MAC_ABSTRACTION_FROM(tokens1:79803ada35cf,40.7635): SoD 3.1 /Od 0x5fae90 writes the spells and creature fields through writeValue with no staging locals; CodeWarrior gives each expanded writer its own slot (37.56).
 void type_black_box::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
@@ -2163,22 +2165,16 @@ void type_black_box::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, m_spells.size());
-    for (unsigned int i = 0; i < m_spells.size(); ++i) {
-        char spell = m_spells[i];
-        outfile->write(&spell, sizeof(spell));
-    }
+    for (unsigned int i = 0; i < m_spells.size(); ++i)
+        writeValue<char>(outfile, m_spells[i]);
     if (m_creatureType == eCreatureNone) {
-        char creatureCount = 0;
-        outfile->write(&creatureCount, sizeof(creatureCount));
+        writeValue<char>(outfile, 0);
     } else {
         writeValue<char>(outfile, 1);
-        if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-            short creatureType = m_creatureType;
-            outfile->write(&creatureType, sizeof(creatureType));
-        } else {
-            char creatureType = m_creatureType;
-            outfile->write(&creatureType, sizeof(creatureType));
-        }
+        if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
+            writeValue<short>(outfile, m_creatureType);
+        else
+            writeValue<char>(outfile, m_creatureType);
         writeValue<short>(outfile, m_creatureCount);
     }
     writeValue<int>(outfile, 0);
@@ -2291,6 +2287,8 @@ type_seer_hut::type_seer_hut(TRmgObjectPropertiesRef* properties)
 // Vtable 0x640b04 serializes the artifact quest followed by exactly one
 // reward: experience, creatures, or resources, in that precedence order.
 // AB adds the quest kind, artifact count, deadline and three empty strings.
+// SoD 3.1 /Od 0x5fb4d0 writes the RoE artifact and creature bytes through
+// writeValue as well.
 VA(0x00533A90, 0x1E0)
 MAC_ADDRESS(0x2312d0, 0x31c)  // MAC_ABSTRACTION_FROM(tokens1:f1626baa7ad9,78.7688): the braced staging scalars are the canonical inline writeValue (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_seer_hut::write(TAbstractFile* outfile, int version)
@@ -2305,8 +2303,7 @@ void type_seer_hut::write(TAbstractFile* outfile, int version)
         writeLittleEndianCopy<int>(outfile, 0);
         writeLittleEndianCopy<int>(outfile, 0);
     } else {
-        char artifact = m_artifact;
-        outfile->write(&artifact, sizeof(artifact));
+        writeValue<char>(outfile, m_artifact);
     }
     if (m_experience > 0) {
         writeValue<char>(outfile, 1);
@@ -2316,8 +2313,7 @@ void type_seer_hut::write(TAbstractFile* outfile, int version)
         if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
             writeLittleEndianCopy<short>(outfile, m_creatureType);
         } else {
-            char creature = m_creatureType;
-            outfile->write(&creature, sizeof(creature));
+            writeValue<char>(outfile, m_creatureType);
         }
         writeLittleEndianCopy<short>(outfile, m_creatureCount);
     } else {
@@ -2360,27 +2356,24 @@ void type_hero::releaseReservation()
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x2513c8, 0x60, IMPLICIT_DTOR, type_hero)
 
+// SoD 3.1 /Od 0x5fb7d0 writes the object id, experience and spell through
+// the scalar writers, with no staging locals.
 VA(0x00533C80, 0x1E4)
 MAC_ADDRESS(0x23165c, 0x318) // anchor-vtable + ordered versioned H3M writes; ret 8
 void type_hero::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        int objectId = m_objectId;
-        outfile->write(&objectId, sizeof(objectId));
-    }
+    if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
+        writeValue<int>(outfile, m_objectId);
     writeValue<char>(outfile, -1);
     writeValue<char>(outfile, m_heroIndex);
     writeValue<char>(outfile, 0);
     if (version >= RMG_MAP_SHADOW_OF_DEATH) {
         writeValue<char>(outfile, m_experience != 0);
-        if (m_experience != 0) {
-            int experience = m_experience;
-            outfile->write(&experience, sizeof(experience));
-        }
+        if (m_experience != 0)
+            writeValue<int>(outfile, m_experience);
     } else {
-        int experience = m_experience;
-        outfile->write(&experience, sizeof(experience));
+        writeValue<int>(outfile, m_experience);
     }
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, 0);
@@ -2395,8 +2388,7 @@ void type_hero::write(TAbstractFile* outfile, int version)
             writeValue<char>(outfile, 0);
             writeValue<char>(outfile, 0);
         } else {
-            char spell = -2;
-            outfile->write(&spell, sizeof(spell));
+            writeValue<char>(outfile, -2);
         }
     }
     char reserved[16];
@@ -2479,15 +2471,14 @@ type_witch_hut::type_witch_hut(TRmgObjectPropertiesRef* properties)
 {
 }
 
+// SoD 3.1 /Od 0x5fbe40 passes the skill mask to the scalar writer.
 VA(0x005340C0, 0x93)
 MAC_ADDRESS(0x231c84, 0x68) // anchor-vtable + version guard and mask 0xefdf; ret 8
 void type_witch_hut::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        unsigned int allowedSkills = RMG_WITCH_HUT_ALLOWED_SKILLS;
-        outfile->write(&allowedSkills, sizeof(allowedSkills));
-    }
+    if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
+        writeValue<unsigned int>(outfile, RMG_WITCH_HUT_ALLOWED_SKILLS);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete

@@ -9,8 +9,9 @@
 // top plus height, bottomRight() the sum of the two points. TTilePoint and
 // TTileExtent are the map's names for the unsigned forms (__PRETTY_FUNCTION__
 // spells them "class TTilePoint"/"class TTileExtent"). The header's file
-// name and the members' names are not recorded; the game reads the
-// coordinates directly.
+// name and the members' names are not recorded; the game mostly reads the
+// coordinates directly, though the RMG map adapters call x() and y() (SoD 3.1
+// /Od 0x5f8580..0x5f9090).
 #ifndef HOMM3_POINT_H
 #define HOMM3_POINT_H
 
