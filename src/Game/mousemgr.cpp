@@ -544,19 +544,24 @@ DC_LOC(955, 63)
 void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
+    // The /Od SoD 3.1 body (0x5bd8e0) stores 33 and 100 into two locals
+    // behind the lock and reads neither: the two periods as named constants
+    // (names ours).
+    const int kUpdatePeriod = 33;
+    const int kAnimatePeriod = 100;
     // DC procedure 0xff484 owns update_time and animate_time as unsigned
     // long function statics (NB11 owner record 5144).
     DATA_COMPGEN_GUARD(0x0069ca20, mouseTimersGuard, update_time)
     DATA(0x0069ca18)
-    static unsigned long update_time = GameTime::Get() + 33;
+    static unsigned long update_time = GameTime::Get() + kUpdatePeriod;
     DATA(0x0069ca1c)
-    static unsigned long animate_time = GameTime::Get() + 100;
+    static unsigned long animate_time = GameTime::Get() + kAnimatePeriod;
     // DC 986..999 tests the off-screen case first (ShowSystemCursor(1)) and
     // keeps the on-screen reset in a separate else block.
     if (IsIconic(hwndApp))
         return;
     if (GameTime::IsPast(update_time) && !isBusy()) {
-        update_time = GameTime::NextFrameTime(update_time, 33);
+        update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
         if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
             if (CurrentX < 0 || CurrentX >= 800
@@ -574,7 +579,7 @@ void mouseManager::CheckUpdate()
         }
     }
     if (GameTime::IsPast(animate_time) && !isBusy()) {
-        animate_time = GameTime::NextFrameTime(animate_time, 100);
+        animate_time = GameTime::NextFrameTime(animate_time, kAnimatePeriod);
         if (Set == SPELL_SET) {
             LoadFrame((Frame + 1) % Sprite->GetNumFrames(0));
             Update(true);
