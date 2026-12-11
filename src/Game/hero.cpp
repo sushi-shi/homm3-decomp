@@ -6418,6 +6418,9 @@ TSkillMastery hero::getIdentifyLevel() const
     return identifyLevel;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x57f290, unconfirmed in Complete): the
+// minRange constant's own storage. The operand order and the hero point
+// as a temporary are /Od's form.
 VA(0x004e5e10, 0x11C)
 DC_ADDRESS(0x0d55c0, 0x82)
 MAC_ADDRESS(0x106d34, 0x138)
@@ -6425,17 +6428,16 @@ DC_LOC(6385, 14)
 bool hero::IsInIdentifyRange(const type_point& location) const
 {
     TSkillMastery identifyMastery = getIdentifyLevel();
-    int range = akSpellTraits[eSpellVisions].m_mastery_bonus[identifyMastery]
-        * GetPrimarySkill(ePriSkillPower);
-    if (range < 3)
-        range = 3;
+    int range = GetPrimarySkill(ePriSkillPower)
+        * akSpellTraits[eSpellVisions].m_mastery_bonus[identifyMastery];
+    const int minRange = 3;
+    if (range < minRange)
+        range = minRange;
 
     if (mapZ == location.z) {
-        type_point heroLocation(mapX, mapY, mapZ);
-
         // Dreamcast hero.cpp:6395 passes location as the DistanceSquared
         // receiver and the constructed hero point as its argument.
-        if (location.DistanceSquared(heroLocation) < range * range)
+        if (location.DistanceSquared(type_point(mapX, mapY, mapZ)) < range * range)
             return true;
     }
     return false;

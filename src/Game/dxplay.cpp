@@ -275,6 +275,7 @@ bool CDPlay::DeleteGroupFromGroup(unsigned long dpidParent, unsigned long dpidGr
     return true;
 }
 
+// SoD 3.1 /Od 0x50a6c0 form: the array is cleared through the member just set.
 VA(0x004971b0, 0x94)
 DC_ADDRESS(0x08a3cc, 0x46)
 DC_LOC(359, 13)
@@ -283,7 +284,7 @@ bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
     if (!m_lpDP)
         return false;
     m_pConnectionArray = pConnectionArray;
-    pConnectionArray->Destroy(1);
+    m_pConnectionArray->Destroy(1);
     m_hRes = m_lpDP->EnumConnections(NULL, EnumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAY);
     if (m_hRes < 0)
@@ -313,39 +314,42 @@ bool CDPlay::CloseSession()
     return m_hRes >= 0;
 }
 
+// SoD 3.1 /Od 0x50a820 form: the array is cleared through the member just set.
 VA(0x004972c0, 0x71)
 DC_ADDRESS(0x08a484, 0x44)
 DC_LOC(397, 11)
 bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pGroupArray = pGroupArray;
-    pGroupArray->Destroy(1);
+    m_pGroupArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroups(lpGuidInstance, EnumGroupsCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
     return true;
 }
 
+// SoD 3.1 /Od 0x50a8a0 form: the array is cleared through the member just set.
 VA(0x00497340, 0x71)
 DC_ADDRESS(0x08a4c8, 0x44)
 DC_LOC(413, 11)
 bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    pPlayerArray->Destroy(1);
+    m_pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumPlayers(lpGuidInstance, EnumPlayersCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
     return true;
 }
 
+// SoD 3.1 /Od 0x50a920 form: the array is cleared through the member just set.
 VA(0x004973c0, 0x75)
 DC_ADDRESS(0x08a50c, 0x4c)
 DC_LOC(429, 11)
 bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    pPlayerArray->Destroy(1);
+    m_pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, EnumPlayersCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -1416,6 +1420,9 @@ bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
     return true;
 }
 
+// SoD 3.1 (replaced in Complete): /Od 0x50e680 passes m_guid only when it
+// is not GUID_NULL (NULL otherwise); Complete always passes &m_guid.
+// Clearing the array through the member is /Od's form.
 VA(0x00499900, 0x97)
 DC_ADDRESS(0x08b964, 0x4)
 DC_LOC(1807, 21)  // DC stub
@@ -1424,7 +1431,7 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
     if (!m_lpDP)
         return false;
     m_pConnectionArray = pConnectionArray;
-    pConnectionArray->Destroy(1);
+    m_pConnectionArray->Destroy(1);
     m_hRes = m_lpDP->EnumConnections(&m_guid, EnumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAYLOBBY);
     if (m_hRes < 0)
@@ -1432,39 +1439,42 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
     return true;
 }
 
+// SoD 3.1 /Od 0x50e750 form: the array is cleared through the member just set.
 VA(0x004999a0, 0x75)
 DC_ADDRESS(0x08b968, 0x48)
 DC_LOC(1831, 11)
 bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsigned long dpidParent, unsigned long dwFlags)
 {
     m_pGroupArray = pGroupArray;
-    pGroupArray->Destroy(1);
+    m_pGroupArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupsInGroup(dpidParent, NULL, EnumGroupsCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
     return true;
 }
 
+// SoD 3.1 /Od 0x50e7e0 form: the array is cleared through the member just set.
 VA(0x00499a20, 0x72)
 DC_ADDRESS(0x08b9b0, 0x46)
 DC_LOC(1847, 11)
 bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    pPlayerArray->Destroy(1);
+    m_pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, NULL, EnumPlayersCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
     return true;
 }
 
+// SoD 3.1 /Od 0x50e860 form: the array is cleared through the member just set.
 VA(0x00499aa0, 0x78)
 DC_ADDRESS(0x08b9f8, 0x70)
 DC_LOC(1863, 13)
 bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    pPlayerArray->Destroy(1);
+    m_pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, EnumPlayersCallback, this,
                                       dwFlags | DPENUMPLAYERS_SESSION);
     if (m_hRes < 0)
@@ -1472,13 +1482,14 @@ bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray,
     return true;
 }
 
+// SoD 3.1 /Od 0x50e8f0 form: the array is cleared through the member just set.
 VA(0x00499b20, 0x89)
 DC_ADDRESS(0x08ba68, 0x46)
 DC_LOC(1881, 8)
 bool CDPlayLobby::EnumAddress(void* pConn, unsigned long size, CAutoArray<CDPlayAddressElement>* pArray)
 {
     m_pAddressArray = pArray;
-    pArray->Destroy(1);
+    m_pAddressArray->Destroy(1);
     m_hRes = m_lpLobby->EnumAddress(EnumAddressCallback, pConn, size, this);
     if (m_hRes < 0)
         return false;

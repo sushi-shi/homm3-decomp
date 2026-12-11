@@ -2723,6 +2723,8 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     return reduction;
 }
 
+// SoD 3.1 (replaced in Complete): /Od 0x481520 starts the reduction at
+// 1.0; Complete starts it from get_defense_damage_modifier.
 VA(0x00443d90, 0x9C)
 DC_ADDRESS(0x048fc4, 0x12e)
 MAC_ADDRESS(0x04fd04, 0x88)

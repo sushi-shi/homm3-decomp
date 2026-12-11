@@ -7038,30 +7038,37 @@ void advManager::ClearBottomView()
     CurrentBottomView = BVTYPE_NONE;
 }
 
+// Dead in retail (SoD 3.1 /Od 0x43ab90, unconfirmed in Complete): the
+// named delay constants' storage; the case order is /Od's.
 VA(0x00415d60, 0x78)
 DC_ADDRESS(0x018c84, 0xb4)
 MAC_ADDRESS(0x016600, 0xb0)
 DC_LOC(8822, 39)
 void advManager::OverrideBottomView(advManager::EBottomViewType view, int time)
 {
+    const int resourceMessageTime = 5000;
+    const int newTurnTime = 3000;
+    const int kingdomTime = 3000;
+    const int heroTime = 3000;
+    const int townTime = 3000;
     BottomViewOverride = view;
     if (view != BVTYPE_NONE && view != BVTYPE_HOLD) {
         if (time < 0) {
             switch (view) {
-            case BVTYPE_RESOURCE_MESSAGE:
-                time = 5000;
-                break;
             case BVTYPE_NEW_TURN:
-                time = 3000;
+                time = newTurnTime;
+                break;
+            case BVTYPE_RESOURCE_MESSAGE:
+                time = resourceMessageTime;
                 break;
             case BVTYPE_KINGDOM:
-                time = 3000;
+                time = kingdomTime;
                 break;
             case BVTYPE_HERO:
-                time = 3000;
+                time = heroTime;
                 break;
             case BVTYPE_TOWN:
-                time = 3000;
+                time = townTime;
                 break;
             case BVTYPE_ENEMY_TURN:
                 break;
