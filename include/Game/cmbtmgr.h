@@ -547,6 +547,9 @@ public:
         int Facing;                 // +0x14
         int Sequence;                 // +0x18
         int Frame;                 // +0x1c
+        // The army slot of the main building's, lower tower's or upper
+        // tower's defender. DamageWall reads it when that target falls and
+        // marks the stack removed.
         int m_armySlot;                 // +0x20
     };
     // Original nested TArcherID (DC 0x431f), in the same order used by
@@ -633,12 +636,11 @@ public:
     int iDoorStatus;  // +0x53a4
     // "This combat has a moat at all": IsInMoat (0x469dc0) answers 0
     // outright while this byte is clear, before it looks at any row.
-    // Name provisional.
     bool bMoatOn;  // +0x53a8
     // "This combat has a SECOND moat row": searchArray::set_moat
     // (0x4b3290) stamps the eleven hexes of the second table, and later
     // re-opens that table's gate hex, only while this byte is set -
-    // always nested inside the bMoatOn test above. Name provisional.
+    // always nested inside the bMoatOn test above.
     bool moatIsWide;  // +0x53a9
     // Dreamcast bMoatOn/moatIsWide are bytes at +0x53b8/9 before the saved-
     // screen pointer at +0x53bc; retail shifts this run by -0x10.
@@ -820,13 +822,11 @@ public:
     // The stack whose turn it is, as a (side, slot) pair into armies:
     // should_attack_now (0x436c60) forms armies[actingSide][actingSlot]
     // with the flattened index actingSide*21 + actingSlot and then
-    // excludes that stack from both of its censuses. Names provisional.
-    // Dreamcast name.
+    // excludes that stack from both of its censuses.
     int currArmyGroup;  // +0x132b8
-    // Dreamcast name.
     int currArmyIndex;  // +0x132bc
     // The side whose stack is acting: get_hex_attack_value (0x436180)
-    // rejects a neighbour whose army::group equals it. Name provisional.
+    // rejects a neighbour whose army::group equals it.
     int currControl;  // +0x132c0
     // The automation-preference gate. is_computer_action (0x474bf0)
     // reads this dword before every one of the four preference fields it
@@ -834,7 +834,6 @@ public:
     // combatBallista for the ballista and the arrow tower,
     // combatFirstAidTent for the tent, combatAutoCreatures for every
     // other stack) and only honours the preference while it is non-zero.
-    // Name is an address ordinal.
     int autoCombatOn;  // +0x132c4
     // The stack wearing the selector, the outline army::DrawToBuffer draws
     // in colour 0x60 and CycleCombatScreen marks. CheckChangeSelector puts it on the
@@ -871,7 +870,7 @@ public:
     // HexIsBlocked and door routing use the same tier that selects the
     // defending town's wall targets.
     TFortificationLevel fortificationLevel;  // +0x132f4
-    // Cleared by InitNonVisualVars at full width. Ordinal.
+    // Cleared by InitNonVisualVars at full width.
     int bBattleOver;  // +0x132f8
     TCombatWindow* mainWindow;  // +0x132fc
     int bCombatShowIt;  // +0x13300
@@ -927,7 +926,7 @@ public:
     // at 0x694f30 before a drawbridge animation.
     SLimitData Extent;  // +0x13d38
     // Set to 3 by InitNonVisualVars, out of the same register as
-    // field_5418. Ordinal.
+    // field_5418.
     int winner;  // +0x13d48
     // Pending post-combat raised stack. RaiseSkeletons first attempts
     // this pair unchanged, then promotes the creature and converts the
@@ -950,7 +949,7 @@ public:
     // to 99 while it is set. Main sets it, and the value is forwarded
     // directly to the bool SeedCombatPosition/FindCombatPath flags.
     bool InPlacementPhase;  // +0x13d68
-    // Cleared by Open just before the acting pair is stamped. Ordinal.
+    // Cleared by Open just before the acting pair is stamped.
     long turn_number;  // +0x13d6c
     // Placement inset measured in combat-grid columns. command.obj's
     // is_outside_placement_boundry reads it at +0x13d70 and forms the
@@ -958,11 +957,10 @@ public:
     int BattleTacticsAdvantage;  // +0x13d70
     // Second half of DoCommand's spell-book gate: the dialog only fires
     // while bSpellsCast[currentSide] is set AND this byte is clear, so it
-    // reads as a "casting restriction lifted" latch. Name role-derived -
-    // nothing else decoded reaches it.
+    // reads as a "casting restriction lifted" latch.
     bool DebugNoSpellLimit;  // +0x13d74
     // Its two neighbours, cleared with it in one run by
-    // InitNonVisualVars. Ordinals.
+    // InitNonVisualVars.
     bool DebugShowHiddenObjects;  // +0x13d75
     bool DebugShowBlockedHexes;  // +0x13d76
 
@@ -979,10 +977,7 @@ private:
     // that is not already flagged with the NEGATED speed, which turns
     // the descending sort into an ascending one. move_toward (0x41f580)
     // is the second reader. Byte width is proven by the `mov al, [ecx +
-    // 0x13de4] / test al, al` pair. Name provisional.
-    // Army-slot indexes for the main building, lower tower and upper
-    // tower defenders. DamageWall reads one selected slot when the
-    // corresponding target falls and marks that stack removed.
+    // 0x13de4] / test al, al` pair.
     bool in_second_phase;  // +0x13de4
 
     // The DEFENDING hero's combat snapshot, taken by InitNonVisualVars

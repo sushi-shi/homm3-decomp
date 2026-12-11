@@ -340,7 +340,7 @@ public:
     // Damage already carried by the stack's top creature: the AI adds
     // its expected extra damage to it and compares against hitPoints to
     // decide whether a boost saves a creature (get_defense_boost_value
-    // 0x4387c0). Name provisional.
+    // 0x4387c0).
     int residualDamage;        // +0x58
     // Original army-group slot, restored by combatManager::UpdateArmyGroup
     // when it writes surviving stacks back after combat.
