@@ -96,14 +96,17 @@ SIZE(type_doll_slot_definition, 0x18);
 // Retail update_creature_offering independently proves the six widget
 // pointers followed by the group/amount pair at +0x18/+0x1c.
 struct type_creature_offering {
-    iconWidget* m_iconWidget;
+    // The left (army) pane's creature portrait.
+    iconWidget* m_sourceIconWidget;
     // create_creature_widgets 0x5610f0 assigns the source grid's selection
     // frames from create_creature_icons' iconWidget** output. Role-derived name.
     iconWidget* m_sourceSelectionFrame;
     // update_creature_offering 0x562da0 displays the available stack count,
     // or the selected amount for the current-creature editor record.
     textWidget* m_creatureCountText;
-    iconWidget* m_selectionWidget;
+    // The right (offering) pane's creature portrait, shown while m_amount
+    // is above zero.
+    iconWidget* m_offeringIconWidget;
     // The same builder supplies the offered-creature grid's selection
     // frame; its producer also proves iconWidget*, not an untyped widget view.
     iconWidget* m_offeringSelectionFrame;

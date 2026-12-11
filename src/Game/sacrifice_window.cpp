@@ -546,7 +546,7 @@ void type_sacrifice_window::create_creature_widgets(
             const_source_sizes[defIndex][1], itemNumber, widget_id,
             new_icon_widgets, selection_frames, new_text_widgets, 1);
         for (long i = 0; i < count; ++i) {
-            creature_offerings[itemNumber + i].m_iconWidget =
+            creature_offerings[itemNumber + i].m_sourceIconWidget =
                 new_icon_widgets[i];
             creature_offerings[itemNumber + i].m_creatureCountText =
                 new_text_widgets[i];
@@ -567,7 +567,7 @@ void type_sacrifice_window::create_creature_widgets(
         for (long i = 0; i < count; ++i) {
             type_creature_offering& offering =
                 creature_offerings[itemNumber + i];
-            offering.m_selectionWidget = new_icon_widgets[i];
+            offering.m_offeringIconWidget = new_icon_widgets[i];
             offering.m_experienceText = new_text_widgets[i];
             offering.m_offeringSelectionFrame = selection_frames[i];
         }
@@ -583,13 +583,13 @@ void type_sacrifice_window::create_creature_widgets(
     Widgets.push_back(current_creature.m_creatureCountText);
     creature_widgets.push_back(current_creature.m_creatureCountText);
 
-    current_creature.m_iconWidget = new type_army_slot_widget(
+    current_creature.m_sourceIconWidget = new type_army_slot_widget(
         149, 421, 58, 64, -1, widget_id++, "Twcrport.def", 1);
-    current_creature.m_iconWidget->set_help_text(
+    current_creature.m_sourceIconWidget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_SOURCE_CREATURE].Rollover,
         NULL, true);
-    Widgets.push_back(current_creature.m_iconWidget);
-    creature_widgets.push_back(current_creature.m_iconWidget);
+    Widgets.push_back(current_creature.m_sourceIconWidget);
+    creature_widgets.push_back(current_creature.m_sourceIconWidget);
     current_creature.m_sourceSelectionFrame = NULL;
 
     current_creature.m_experienceText = new textWidget(
@@ -601,13 +601,13 @@ void type_sacrifice_window::create_creature_widgets(
     Widgets.push_back(current_creature.m_experienceText);
     creature_widgets.push_back(current_creature.m_experienceText);
 
-    current_creature.m_selectionWidget = new type_army_slot_widget(
+    current_creature.m_offeringIconWidget = new type_army_slot_widget(
         395, 421, 58, 64, -2, widget_id++, "TwCrPort.def", 0);
-    current_creature.m_selectionWidget->set_help_text(
+    current_creature.m_offeringIconWidget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_CREATURE].Rollover,
         NULL, true);
-    Widgets.push_back(current_creature.m_selectionWidget);
-    creature_widgets.push_back(current_creature.m_selectionWidget);
+    Widgets.push_back(current_creature.m_offeringIconWidget);
+    creature_widgets.push_back(current_creature.m_offeringIconWidget);
     current_creature.m_offeringSelectionFrame = NULL;
 
     creature_slider = new slider(
@@ -905,9 +905,9 @@ void type_sacrifice_window::update_creature_offering(
     }
 
     if (creatureType == eCreatureNone) {
-        creature.m_iconWidget->set_visible(false);
+        creature.m_sourceIconWidget->set_visible(false);
         creature.m_creatureCountText->set_visible(false);
-        creature.m_selectionWidget->set_visible(false);
+        creature.m_offeringIconWidget->set_visible(false);
         creature.m_experienceText->set_visible(false);
     } else {
         long total_hits = static_cast<long>(
@@ -915,8 +915,8 @@ void type_sacrifice_window::update_creature_offering(
             * current_hero->GetExperienceBonusFactor());
         std::string result;
 
-        creature.m_iconWidget->SetIconFrame(creatureType + 2);
-        creature.m_iconWidget->set_visible(true);
+        creature.m_sourceIconWidget->SetIconFrame(creatureType + 2);
+        creature.m_sourceIconWidget->set_visible(true);
         if (!creature.m_sourceSelectionFrame) {
             result = convert_with_commas(creature.m_amount);
         } else {
@@ -925,8 +925,8 @@ void type_sacrifice_window::update_creature_offering(
         creature.m_creatureCountText->SetText(result.c_str());
         creature.m_creatureCountText->set_visible(true);
 
-        creature.m_selectionWidget->SetIconFrame(creatureType + 2);
-        creature.m_selectionWidget->set_visible(creature.m_amount > 0);
+        creature.m_offeringIconWidget->SetIconFrame(creatureType + 2);
+        creature.m_offeringIconWidget->set_visible(creature.m_amount > 0);
         result = convert_with_commas(total_hits);
         result = format_string(
             (*GameText)[GENERAL_TEXT_SACRIFICE_EXPERIENCE],
