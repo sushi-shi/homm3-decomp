@@ -474,8 +474,9 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
     bool sent = false;
 
     int retries = 0;
-    // Dead in retail (SoD 3.1 /Od 0x636540): a third local zeroed here and
-    // never read (name not recovered); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x636540, unconfirmed in
+    // Complete): a third local zeroed here and never read (name not
+    // recovered).
     int unused = 0;
 
     while (!sent && retries <= 5) {
@@ -873,8 +874,9 @@ bool CChatManager::HasOldChat()
 {
     if (msgCount == 0)
         return false;
-    // Dead in retail (SoD 3.1 /Od 0x6373e0): the current message's index
-    // copied into a local nothing reads (name ours); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x6373e0, unconfirmed in
+    // Complete): the current message's index copied into a local nothing reads
+    // (name ours).
     int msgNbr = currMsg;
     return GameTime::ElapsedSince(msgArray[currMsg].killTime) > 20000;
 }
@@ -939,9 +941,10 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
     if (position == -1)
         position = msgCount - 1;
 
-    // Dead in retail (SoD 3.1 /Od 0x6376c0): firstMsg zeroed ahead of its
-    // first value, and a counter zeroed beside totalLines that nothing
-    // touches again (name not recovered); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x6376c0, unconfirmed in
+    // Complete): firstMsg zeroed ahead of its first value, and a counter
+    // zeroed beside totalLines that nothing touches again (name not
+    // recovered).
     int lastMsg = msgCount - (msgCount - position);
     int firstMsg = 0;
     firstMsg = lastMsg - numLines + 1;
@@ -1003,6 +1006,8 @@ void CChatManager::ResumeTimeOuts()
     pauseTime = 0;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x6379e0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x11ca60, 0x10)
 OD_ADDRESS(0x6379e0, 0x22)
 DC_LOC(1213, 3)
@@ -1950,9 +1955,10 @@ bool LobbyLaunchConnect()
     if (!connection)
         return false;
 
-    // Dead in retail (SoD 3.1 /Od 0x63a070): a host flag set in the
-    // create-session arm, and the connection pointer cleared after its
-    // delete below; nothing reads either (flag name ours). Unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x63a070, unconfirmed in
+    // Complete): a host flag set in the create-session arm, and the connection
+    // pointer cleared after its delete below; nothing reads either (flag name
+    // ours).
     bool isHost = false;
     if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
@@ -2109,8 +2115,9 @@ void HandlePlayerDrop(unsigned long dpid)
     if (g_playerTurn == playerPos
         && !gpGame->playerDead[playerPos]) {
         giCurPlayer = GetPriorPlayer(g_playerTurn);
-        // Dead in retail (SoD 3.1 /Od 0x63a830): the dropped player's turn
-        // slot saved in a local nothing reads (name ours); unconfirmed.
+        // Dead in retail (never read; SoD 3.1 /Od 0x63a830, unconfirmed in
+        // Complete): the dropped player's turn slot saved in a local nothing
+        // reads (name ours).
         int droppedTurn = g_playerTurn;
         g_playerTurn = giCurPlayer;
 
