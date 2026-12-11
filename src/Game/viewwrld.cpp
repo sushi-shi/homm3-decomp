@@ -51,6 +51,8 @@ DATA(0x0068c6b8) float giViewWorldScaleFloat = 11.84f;
 DATA(0x0068c6bc) int giViewWorldScale = 11;
 DATA(0x006aab68)
 bool iVWMines;
+// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
+// and no code reads or writes it.
 // Dreamcast's viewwrld.obj public; no retail code reads it, and retail
 // keeps an unreferenced cell where its name falls in the .bss walk.
 DATA(0x006aab70) int iVWPlayerColor;
@@ -70,6 +72,8 @@ static int iVWCenterOffsetW;
 DATA(0x006aab84) int scaleLine[32];
 DATA(0x006aac08)
 bool iVWArtifacts;
+// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
+// and no code reads or writes it.
 // Unreferenced by retail and Dreamcast code; the
 // Dreamcast public sits between iVWArtifacts and iVWTowns at the same offsets
 // as these two retail flags.
