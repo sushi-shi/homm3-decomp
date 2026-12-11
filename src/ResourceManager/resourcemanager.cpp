@@ -628,6 +628,8 @@ void reportMissingSpriteResource(const char* caller,
     reportMissingResource(caller, typeName.c_str(), resourceName);
 }
 
+// SoD 3.1 /Od 0x640040 form: the prefix increment, the 16-bit bitmap named
+// once and the other casts written at each use.
 VA(0x00559e30, 0x1E5)
 DC_ADDRESS(0x1213a0, 0x182)
 MAC_ADDRESS(0x1523fc, 0x1f4)
@@ -635,15 +637,16 @@ DC_LOC(158, 59)
 void ResourceManager::RemapGraphics()
 {
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
-         position != g_resourceCacheMap.end(); position++) {
+         position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
 
         switch (value->get_resType()) {
         case RType_bitmap16: {
-            std::auto_ptr<Bitmap16Bit> loaded(loadBitmap16(value->get_Name()));
+            Bitmap16Bit* bitmap = static_cast<Bitmap16Bit*>(value);
+            std::auto_ptr<Bitmap16Bit> loaded(loadBitmap16(bitmap->get_Name()));
             if (loaded.get()) {
                 loaded->Draw(0, 0, loaded->GetWidth(), loaded->GetHeight(),
-                             static_cast<Bitmap16Bit*>(value), 0, 0, false);
+                             bitmap, 0, 0, false);
             }
             break;
         }
@@ -672,10 +675,10 @@ void ResourceManager::RemapGraphics()
         }
 
         case RType_palette: {
-            TPalette16* destination = static_cast<TPalette16*>(value);
             std::auto_ptr<TPalette16> loaded(loadPalette(value->get_Name()));
             if (loaded.get())
-                memcpy(destination->Palette, loaded->Palette, sizeof(destination->Palette));
+                memcpy(static_cast<TPalette16*>(value)->Palette,
+                       loaded->Palette, sizeof(loaded->Palette));
             break;
         }
         }
@@ -683,6 +686,8 @@ void ResourceManager::RemapGraphics()
     }
 }
 
+// SoD 3.1 /Od 0x640330 form: the prefix increment, the 16-bit bitmap named
+// once and the other casts written at each use.
 VA(0x0055a020, 0x221)
 DC_ADDRESS(0x121524, 0x216)
 MAC_ADDRESS(0x152700, 0x224)
@@ -690,15 +695,16 @@ DC_LOC(222, 61)
 void ResourceManager::SaturateGraphics()
 {
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
-         position != g_resourceCacheMap.end(); position++) {
+         position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
 
         switch (value->get_resType()) {
         case RType_bitmap16: {
-            std::auto_ptr<Bitmap16Bit> loaded(loadBitmap16(value->get_Name()));
+            Bitmap16Bit* bitmap = static_cast<Bitmap16Bit*>(value);
+            std::auto_ptr<Bitmap16Bit> loaded(loadBitmap16(bitmap->get_Name()));
             if (loaded.get()) {
                 loaded->Draw(0, 0, loaded->GetWidth(), loaded->GetHeight(),
-                             static_cast<Bitmap16Bit*>(value), 0, 0, false);
+                             bitmap, 0, 0, false);
             }
             break;
         }
@@ -709,19 +715,17 @@ void ResourceManager::SaturateGraphics()
         case RType_tileset:
         case RType_pointer:
         case RType_interface:
-        case RType_combat_hero: {
-            CSprite* sprite = static_cast<CSprite*>(value);
-            sprite->GetPalette24().AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
-            sprite->ResetPalette();
+        case RType_combat_hero:
+            static_cast<CSprite*>(value)->GetPalette24().AdjustHSV(
+                -1.0f, -1.0f, 1.5f, 1.2f);
+            static_cast<CSprite*>(value)->ResetPalette();
             break;
-        }
 
-        case RType_bitmap: {
-            Bitmap816* bitmap = static_cast<Bitmap816*>(value);
-            bitmap->GetPalette24().AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
-            bitmap->ResetPalette();
+        case RType_bitmap:
+            static_cast<Bitmap816*>(value)->GetPalette24().AdjustHSV(
+                -1.0f, -1.0f, 1.5f, 1.2f);
+            static_cast<Bitmap816*>(value)->ResetPalette();
             break;
-        }
 
         case RType_font: {
             std::auto_ptr<TPalette16> palette(loadPalette("game.pal"));
@@ -731,10 +735,10 @@ void ResourceManager::SaturateGraphics()
         }
 
         case RType_palette: {
-            TPalette16* destination = static_cast<TPalette16*>(value);
             std::auto_ptr<TPalette16> loaded(loadPalette(value->get_Name()));
             if (loaded.get())
-                memcpy(destination->Palette, loaded->Palette, sizeof(destination->Palette));
+                memcpy(static_cast<TPalette16*>(value)->Palette,
+                       loaded->Palette, sizeof(loaded->Palette));
             break;
         }
         }
