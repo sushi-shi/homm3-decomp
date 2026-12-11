@@ -7585,26 +7585,25 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
                 / static_cast<float>(akCreatureTypeTraits[id].AI_value
                                      * count);
             int force_modifier = get_force_modifier(fStrengthRatio);
-            TQuickCreatureWindow::TDisposition disposition =
-                static_cast<TQuickCreatureWindow::TDisposition>(
-                    static_cast<long>(cell->extraInfo << 15) >> 27);
+            const int creature_join_value =
+                static_cast<long>(cell->extraInfo << 15) >> 27;
 
-            TQuickCreatureWindow::TDisposition mood;
-            if (disposition > force_modifier + diplomacy + like_modifier)
-                mood = TQuickCreatureWindow::Attack;
-            else if (disposition <= diplomacy + like_modifier + 1)
-                mood = TQuickCreatureWindow::Join;
-            else if (disposition <= like_modifier + 2 * diplomacy + 1)
-                mood = TQuickCreatureWindow::JoinPrice;
+            TQuickCreatureWindow::TDisposition disposition;
+            if (creature_join_value > force_modifier + diplomacy + like_modifier)
+                disposition = TQuickCreatureWindow::Attack;
+            else if (creature_join_value <= diplomacy + like_modifier + 1)
+                disposition = TQuickCreatureWindow::Join;
+            else if (creature_join_value <= like_modifier + 2 * diplomacy + 1)
+                disposition = TQuickCreatureWindow::JoinPrice;
             else if ((cell->extraInfo & 0x20000)
-                     || disposition == force_modifier + diplomacy + like_modifier)
-                mood = TQuickCreatureWindow::Attack;
+                     || creature_join_value == force_modifier + diplomacy + like_modifier)
+                disposition = TQuickCreatureWindow::Attack;
             else
-                mood = TQuickCreatureWindow::Flee;
+                disposition = TQuickCreatureWindow::Flee;
 
             int cost = akCreatureTypeTraits[id].cost[GOLD] * count;
             infowin = new TQuickCreatureWindow(
-                TQuickCreatureWindow::ViewAll, id, count, mood, cost);
+                TQuickCreatureWindow::ViewAll, id, count, disposition, cost);
             showDetails = true;
         }
     }
