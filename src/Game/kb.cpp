@@ -1205,6 +1205,25 @@ void ShowCredits()
 // natural loop (depth 2 inside the outer one): 93.22 -> 93.84, and with
 // the DrawProgressCount guard lever 95.86 -> 96.84. Every /Od jump now
 // targets SoD's statement (the arm order and the intro video aside).
+// At that state (`homm3 vc6 states 0x004ee3e0 --with cb=2950` reproduces
+// the lever's bytes without editing) the residue is register choice only:
+// the menu loop (retail 0 in EDI from the backdrop Draw to the
+// gbInSetupDialog store, 1 in EBX loaded on both QUIT-test edges; ours
+// leaves the 0s as immediates and loads 1 once after the join), the
+// tutorial setup (retail 1 in EBX, ours -1), DoLoadGame's prologue and
+// Draw temporaries, and the tail (retail 0 EDI, -1 EBX, 0x7801 ESI). The
+// constant pieces are not fixed before coloring: a deferred piece is
+// re-split around what is already colored, so one tie moves them all.
+// Color knob best 97.22 (k=58->EBX). Priority knob: handle a4 (k=51,
+// DoLoadGame's backdrop Draw, one of a run of priority-192 Draw
+// temporaries ordered only by their tie keys) at 191 gives 98.82 with the
+// whole tail retail's; with that, k=57->EBX 99.35, and nothing single
+// beyond (best 99.38). What is left there is the menu loop's zero and the
+// two Draw prologues. So retail colors DoLoadGame's Draw temporaries
+// after DoNewGame's (or with a lower priority), although both expansions
+// sit at depth 2 with equal reference counts; the source cause is open.
+// Flat: the case LOAD_GAME braces (Dreamcast's 1449 at scope depth 5,
+// an unbraced case there), the intro as nested ifs.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
