@@ -86,9 +86,10 @@ public:
     // only when EVERY one of them has this set, and it skips a bolt's
     // ResetBoltAngle and its split check on the same test.
     int m_atDestination;  // +0x40
-    // ResetBoltAngle returns at once while this is set - the "this
-    // segment is finished" latch.
-    int m_done;  // +0x44
+    // DrawBolt raises it once the bolt is within 15 pixels (Manhattan) of
+    // its end; the bolt keeps drawing, but ResetBoltAngle stops re-aiming
+    // it. m_atDestination, raised later, is what ends the segment.
+    int m_nearDestination;  // +0x44
     // Retail DrawBolt 0x5a5440 seeds this when Manhattan distance to the
     // endpoint falls below 15, then only lowers it. Passing the closest
     // approach by more than one pixel ends the bolt. Role-derived name.

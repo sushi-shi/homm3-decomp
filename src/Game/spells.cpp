@@ -3004,7 +3004,7 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     float wobble = 0;
     float angle;
 
-    if (psBolt->m_done)
+    if (psBolt->m_nearDestination)
         return;
 
     long dx = abs(psBolt->m_destX - psBolt->m_pixelX);
@@ -3077,12 +3077,12 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
 // heading iDrawLength times and, at every position it actually moved
 // to, paint a thickness-wide span straight into the screen bitmap.
 
-// THE ARRIVAL LATCH is two-stage and reads off the last block. m_done is
-// raised the first time the remaining manhattan distance drops under
-// 15, and m_closestDistance then tracks the CLOSEST approach; once the bolt
-// is either within 2 pixels or has started moving AWAY again (further than
-// m_closestDistance + 1), m_atDestination goes up and DoBolt stops
-// re-aiming it.
+// THE ARRIVAL LATCH is two-stage and reads off the last block.
+// m_nearDestination is raised the first time the remaining manhattan
+// distance drops under 15, and m_closestDistance then tracks the CLOSEST
+// approach; once the bolt is either within 2 pixels or has started
+// moving AWAY again (further than m_closestDistance + 1),
+// m_atDestination goes up and DoBolt stops re-aiming it.
 
 // The pixel store uses the fixed 800-pixel stride (Mac reads the bitmap
 // pitch).
@@ -3210,7 +3210,7 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
 
         remaining = abs(psBolt->m_destY - psBolt->m_pixelY)
             + abs(psBolt->m_destX - psBolt->m_pixelX);
-        if (psBolt->m_done) {
+        if (psBolt->m_nearDestination) {
             if (remaining > psBolt->m_closestDistance + 1 || remaining <= 2) {
                 psBolt->m_atDestination = 1;
                 return;
@@ -3218,7 +3218,7 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
                 psBolt->m_closestDistance = remaining;
             }
         } else if (remaining < 15) {
-            psBolt->m_done = 1;
+            psBolt->m_nearDestination = 1;
             psBolt->m_closestDistance = remaining;
         }
     }
@@ -3304,7 +3304,7 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
     psBolt->m_startX = iSourceX;
     psBolt->m_startY = iSourceY;
     psBolt->m_atDestination = 0;
-    psBolt->m_done = 0;
+    psBolt->m_nearDestination = 0;
     psBolt->m_progress = 0;
     psBolt->m_distortAlways = bDistortAlways;
 
