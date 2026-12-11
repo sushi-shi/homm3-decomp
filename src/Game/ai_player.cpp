@@ -4687,6 +4687,30 @@ type_artifact_effect::~type_artifact_effect()
 {
 }
 
+// Complete keeps the DC artifact-effect class boundaries but expands these
+// tiny construction helpers into initialize_artifact_effects. DC also proves
+// the explicit type_artifact_effect default constructor (line 5043); spelling
+// it here is byte-flat but preserves that real source/inliner boundary.
+// Retail writes the concrete vtable before the member stores for scouting,
+// school, antimagic, tome, income, and creature growth. Assigning those
+// members in the constructor bodies reproduces that order. The recovered
+// no-data necromancy base accounts for the two retained combat-base calls.
+// Mac initialize_artifact_effects retains these ordinary constructors;
+// VC6 still expands their calls in the Windows body. The two unpaired elixir
+// and statue constructors remain inline: Mac retains their effect-base calls.
+// Each constructor stands directly ahead of its class's get_value, as
+// Dreamcast's lines (5057 ctor, 5065 get_value, 5073, 5081, 5090, ...) and
+// the /Od SoD 3.1 game (0x464140..0x466620) have them. VC6 emits a vtable
+// where the first constructor is compiled, so this order is retail's .rdata
+// vtable order (scouting ahead of combat, 0x63b6b8/0x63b6c0).
+DC_ADDRESS(0x036214, 0x44)
+MAC_ADDRESS(0x036c50, 0x48)
+DC_LOC(5057, 3)
+type_scouting_artifact::type_scouting_artifact(long new_bonus)
+{
+    m_bonus = new_bonus;
+}
+
 VA(0x00432510, 0x24)
 DC_ADDRESS(0x036258, 0x1c)
 MAC_ADDRESS(0x036c98, 0x28)
@@ -4719,6 +4743,14 @@ long type_combat_artifact::get_value(const hero* owner, bool, bool) const
     return owner->heroArmy.get_AI_value() * m_bonus / 100;
 }
 
+DC_ADDRESS(0x0362e0, 0x40)
+MAC_ADDRESS(0x036d58, 0x38)
+DC_LOC(5090, 2)
+type_might_artifact::type_might_artifact(long new_bonus)
+    : type_combat_artifact(new_bonus)
+{
+}
+
 VA(0x004325a0, 0x40)
 DC_ADDRESS(0x036320, 0x2e)
 MAC_ADDRESS(0x036df0, 0x60)
@@ -4734,6 +4766,14 @@ long type_might_artifact::get_value(const hero* owner, bool, bool exact) const
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0381cc, 0x6c, IMPLICIT_DTOR, type_might_artifact)
+
+DC_ADDRESS(0x036350, 0x40)
+MAC_ADDRESS(0x036e50, 0x38)
+DC_LOC(5109, 2)
+type_power_artifact::type_power_artifact(long new_bonus)
+    : type_combat_artifact(new_bonus)
+{
+}
 
 VA(0x004325e0, 0x21)
 DC_ADDRESS(0x036390, 0x24)
@@ -4751,6 +4791,14 @@ long type_power_artifact::get_value(const hero* owner, bool, bool exact) const
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x037478, 0x6c, IMPLICIT_DTOR, type_power_artifact)
 
+DC_ADDRESS(0x0363b4, 0x3c)
+MAC_ADDRESS(0x036ea8, 0x38)
+DC_LOC(5127, 2)
+type_knowledge_artifact::type_knowledge_artifact(long new_bonus)
+    : type_combat_artifact(new_bonus)
+{
+}
+
 VA(0x00432610, 0x21)
 DC_ADDRESS(0x0363f0, 0x24)
 MAC_ADDRESS(0x036ee0, 0x20)
@@ -4766,6 +4814,13 @@ long type_knowledge_artifact::get_value(const hero* owner, bool, bool exact) con
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039ef0, 0x6c, IMPLICIT_DTOR, type_knowledge_artifact)
+
+MAC_ADDRESS(0x036f00, 0x38)
+type_base_necromancy_artifact::type_base_necromancy_artifact(
+    long newBonus)
+    : type_combat_artifact(newBonus)
+{
+}
 
 // Mac retains this evaluator as a base-class call from both necromancy
 // artifacts; inlined in their getValue bodies.
@@ -4792,6 +4847,14 @@ long type_base_necromancy_artifact::get_value(
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x03706c, 0x6c, IMPLICIT_DTOR, type_base_necromancy_artifact)
 
+DC_ADDRESS(0x036414, 0x3c)
+MAC_ADDRESS(0x037034, 0x38)
+DC_LOC(5145, 2)
+type_necromancy_artifact::type_necromancy_artifact(long new_bonus)
+    : type_base_necromancy_artifact(new_bonus)
+{
+}
+
 // DC's older body contains the calculation directly; its std::min call
 // corroborates the shared evaluator's minimum operation.
 VA(0x00432640, 0x97)
@@ -4810,6 +4873,14 @@ long type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool 
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039e78, 0x78, IMPLICIT_DTOR, type_necromancy_artifact)
 
+DC_ADDRESS(0x0364dc, 0x50)
+MAC_ADDRESS(0x03710c, 0x38)
+DC_LOC(5182, 2)
+type_movement_artifact::type_movement_artifact(long new_bonus)
+    : type_combat_artifact(new_bonus)
+{
+}
+
 VA(0x004326e0, 0x38)
 DC_ADDRESS(0x03652c, 0x2a)
 MAC_ADDRESS(0x037144, 0x54)
@@ -4823,6 +4894,14 @@ long type_movement_artifact::get_value(const hero* owner, bool, bool) const
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039e0c, 0x6c, IMPLICIT_DTOR, type_movement_artifact)
+
+DC_ADDRESS(0x036558, 0x44)
+MAC_ADDRESS(0x037198, 0x38)
+DC_LOC(5198, 2)
+type_spellcaster_artifact::type_spellcaster_artifact(long new_bonus)
+    : type_combat_artifact(new_bonus)
+{
+}
 
 VA(0x00432720, 0x54)
 DC_ADDRESS(0x03659c, 0x46)
@@ -4849,6 +4928,14 @@ MAC_COMPGEN_ADDRESS(0x039da0, 0x6c, IMPLICIT_DTOR, type_spellcaster_artifact)
 double AI_value_of_morale(long morale, long change);
 double AI_value_of_luck(long luck, long change);
 
+DC_ADDRESS(0x0365e4, 0x48)
+MAC_ADDRESS(0x037248, 0x38)
+DC_LOC(5219, 2)
+type_morale_artifact::type_morale_artifact(long new_bonus)
+    : type_combat_artifact(new_bonus)
+{
+}
+
 VA(0x00432780, 0x68)
 DC_ADDRESS(0x03662c, 0xaa)
 MAC_ADDRESS(0x037280, 0xc4)
@@ -4868,6 +4955,14 @@ long type_morale_artifact::get_value(const hero* owner, bool equipped, bool exac
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039d34, 0x6c, IMPLICIT_DTOR, type_morale_artifact)
+
+DC_ADDRESS(0x0366d8, 0x48)
+MAC_ADDRESS(0x037344, 0x38)
+DC_LOC(5243, 2)
+type_luck_artifact::type_luck_artifact(long new_bonus)
+    : type_combat_artifact(new_bonus)
+{
+}
 
 VA(0x004327f0, 0x68)
 DC_ADDRESS(0x036720, 0xaa)
@@ -4889,6 +4984,14 @@ long type_luck_artifact::get_value(const hero* owner, bool equipped, bool exact)
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039cc8, 0x6c, IMPLICIT_DTOR, type_luck_artifact)
 
+DC_ADDRESS(0x0367cc, 0x48)
+MAC_ADDRESS(0x037440, 0x38)
+DC_LOC(5267, 2)
+type_duration_artifact::type_duration_artifact(long new_bonus)
+    : type_power_artifact(new_bonus)
+{
+}
+
 VA(0x00432860, 0x21)
 DC_ADDRESS(0x036814, 0x24)
 MAC_ADDRESS(0x0374e4, 0x20)
@@ -4904,6 +5007,16 @@ long type_duration_artifact::get_value(const hero* owner, bool, bool exact) cons
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039c50, 0x78, IMPLICIT_DTOR, type_duration_artifact)
+
+DC_ADDRESS(0x036838, 0x44)
+MAC_ADDRESS(0x037504, 0x4c)
+DC_LOC(5285, 3)
+type_school_artifact::type_school_artifact(TSpellSchool new_school,
+                                           long new_bonus)
+    : type_power_artifact(new_bonus)
+{
+    m_school = new_school;
+}
 
 VA(0x00432890, 0x1b2)
 DC_ADDRESS(0x03687c, 0x160)
@@ -4955,6 +5068,14 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039bd8, 0x78, IMPLICIT_DTOR, type_school_artifact)
 
+DC_ADDRESS(0x0369dc, 0x40)
+MAC_ADDRESS(0x037734, 0x48)
+DC_LOC(5347, 3)
+type_antimagic_artifact::type_antimagic_artifact(long _max_level)
+{
+    m_maxLevel = _max_level;
+}
+
 VA(0x00432a50, 0xc3)
 DC_ADDRESS(0x036a1c, 0x98)
 MAC_ADDRESS(0x03777c, 0x110)
@@ -4983,6 +5104,13 @@ long type_antimagic_artifact::get_value(const hero* owner, bool equipped, bool e
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039b78, 0x60, IMPLICIT_DTOR, type_antimagic_artifact)
 
+DC_ADDRESS(0x036ab4, 0x48)
+MAC_ADDRESS(0x03788c, 0x38)
+DC_LOC(5380, 2)
+type_antimorale_artifact::type_antimorale_artifact()
+{
+}
+
 VA(0x00432b20, 0x78)
 DC_ADDRESS(0x036afc, 0x142)
 MAC_ADDRESS(0x0378c4, 0xe4)
@@ -5004,6 +5132,13 @@ long type_antimorale_artifact::get_value(const hero* owner, bool, bool exact) co
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039b18, 0x60, IMPLICIT_DTOR, type_antimorale_artifact)
 
+DC_ADDRESS(0x036c40, 0x50)
+MAC_ADDRESS(0x0379a8, 0x38)
+DC_LOC(5406, 2)
+type_antiluck_artifact::type_antiluck_artifact()
+{
+}
+
 VA(0x00432ba0, 0x78)
 DC_ADDRESS(0x036c90, 0x142)
 MAC_ADDRESS(0x0379e0, 0xe4)
@@ -5024,6 +5159,15 @@ long type_antiluck_artifact::get_value(const hero* owner, bool equipped, bool ex
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039ab8, 0x60, IMPLICIT_DTOR, type_antiluck_artifact)
+
+DC_ADDRESS(0x036dd4, 0x54)
+MAC_ADDRESS(0x037ac4, 0x4c)
+DC_LOC(5433, 3)
+type_tome_artifact::type_tome_artifact(TSpellSchool new_school)
+    : type_combat_artifact(0)
+{
+    m_school = new_school;
+}
 
 VA(0x00432c20, 0xf5)
 DC_ADDRESS(0x036e28, 0xbe)
@@ -5061,6 +5205,16 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039a4c, 0x6c, IMPLICIT_DTOR, type_tome_artifact)
 
+DC_ADDRESS(0x036ee8, 0x6c)
+MAC_ADDRESS(0x037c40, 0x58)
+DC_LOC(5477, 4)
+type_income_artifact::type_income_artifact(
+    long new_amount, EGameResource new_resource)
+{
+    m_amount = new_amount;
+    m_resource = new_resource;
+}
+
 VA(0x00432d20, 0x49)
 DC_ADDRESS(0x036f54, 0x96)
 MAC_ADDRESS(0x037c98, 0x64)
@@ -5076,6 +5230,16 @@ long type_income_artifact::get_value(const hero* owner, bool,
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0399ec, 0x60, IMPLICIT_DTOR, type_income_artifact)
+
+DC_ADDRESS(0x036fec, 0x60)
+MAC_ADDRESS(0x037cfc, 0x58)
+DC_LOC(5495, 4)
+type_creature_growth_artifact::type_creature_growth_artifact(
+    long new_level, long new_bonus)
+{
+    m_level = new_level;
+    m_bonus = new_bonus;
+}
 
 VA(0x00432d70, 0x219)
 DC_ADDRESS(0x03704c, 0x148)
@@ -5125,6 +5289,12 @@ long type_creature_growth_artifact::get_value(const hero* owner,
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x03998c, 0x60, IMPLICIT_DTOR, type_creature_growth_artifact)
 
+MAC_ADDRESS(0x037fcc, 0x48)
+type_spell_artifact::type_spell_artifact(SpellID newSpell)
+    : m_spell(newSpell)
+{
+}
+
 // Complete extends initialize_artifact_effects from DC's effect kinds 0..17
 // to 0..23; the six new kinds construct these concrete effects, each with
 // the shared deleting destructor at slot 0 and its getValue at slot 1.
@@ -5156,6 +5326,12 @@ MAC_COMPGEN_ADDRESS(0x03992c, 0x60, IMPLICIT_DTOR, type_spell_artifact)
 VA_COMPGEN(0x00433080, 0x21, SCALAR_DELETING_DTOR, type_combat_artifact)
 MAC_COMPGEN_ADDRESS(0x036d90, 0x60, SCALAR_DELETING_DTOR, type_combat_artifact)
 
+MAC_ADDRESS(0x0380e8, 0x38)
+type_shooter_bonus_artifact::type_shooter_bonus_artifact(long newBonus)
+    : type_combat_artifact(newBonus)
+{
+}
+
 VA(0x004330b0, 0x73)
 MAC_ADDRESS(0x038120, 0x70)
 long type_shooter_bonus_artifact::get_value(const hero* owner, bool, bool) const
@@ -5174,6 +5350,12 @@ long type_shooter_bonus_artifact::get_value(const hero* owner, bool, bool) const
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0398c0, 0x6c, IMPLICIT_DTOR, type_shooter_bonus_artifact)
+
+MAC_ADDRESS(0x038190, 0x3c)
+type_angelic_alliance_artifact::type_angelic_alliance_artifact()
+    : type_might_artifact(8)
+{
+}
 
 VA(0x00433130, 0x26f)
 MAC_ADDRESS(0x038238, 0x26c)
@@ -5227,6 +5409,12 @@ long type_angelic_alliance_artifact::get_value(
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039848, 0x78, IMPLICIT_DTOR, type_angelic_alliance_artifact)
+
+MAC_ADDRESS(0x0384a4, 0x3c)
+type_undead_king_cloak_artifact::type_undead_king_cloak_artifact()
+    : type_base_necromancy_artifact(30)
+{
+}
 
 // Mac calls the shared base evaluator twice, once for each mastery path.
 VA(0x004333a0, 0x174)
@@ -5701,189 +5889,6 @@ void AI_swap_artifacts(hero* source, hero* dest)
             source->remove_backpack_artifact(backpackSlot);
         }
     }
-}
-
-// Complete keeps the DC artifact-effect class boundaries but expands these
-// tiny construction helpers into initialize_artifact_effects. DC also proves
-// the explicit type_artifact_effect default constructor (line 5043); spelling
-// it here is byte-flat but preserves that real source/inliner boundary.
-// Retail writes the concrete vtable before the member stores for scouting,
-// school, antimagic, tome, income, and creature growth. Assigning those
-// members in the constructor bodies reproduces that order. The recovered
-// no-data necromancy base accounts for the two retained combat-base calls.
-// Mac initialize_artifact_effects retains the ordinary constructors below;
-// VC6 still expands their calls in the Windows body. The two unpaired elixir
-// and statue constructors remain inline: Mac retains their effect-base calls.
-DC_ADDRESS(0x036214, 0x44)
-MAC_ADDRESS(0x036c50, 0x48)
-DC_LOC(5057, 3)
-type_scouting_artifact::type_scouting_artifact(long new_bonus)
-{
-    m_bonus = new_bonus;
-}
-
-DC_ADDRESS(0x0362e0, 0x40)
-MAC_ADDRESS(0x036d58, 0x38)
-DC_LOC(5090, 2)
-type_might_artifact::type_might_artifact(long new_bonus)
-    : type_combat_artifact(new_bonus)
-{
-}
-
-DC_ADDRESS(0x036350, 0x40)
-MAC_ADDRESS(0x036e50, 0x38)
-DC_LOC(5109, 2)
-type_power_artifact::type_power_artifact(long new_bonus)
-    : type_combat_artifact(new_bonus)
-{
-}
-
-DC_ADDRESS(0x0363b4, 0x3c)
-MAC_ADDRESS(0x036ea8, 0x38)
-DC_LOC(5127, 2)
-type_knowledge_artifact::type_knowledge_artifact(long new_bonus)
-    : type_combat_artifact(new_bonus)
-{
-}
-
-MAC_ADDRESS(0x036f00, 0x38)
-type_base_necromancy_artifact::type_base_necromancy_artifact(
-    long newBonus)
-    : type_combat_artifact(newBonus)
-{
-}
-
-DC_ADDRESS(0x036414, 0x3c)
-MAC_ADDRESS(0x037034, 0x38)
-DC_LOC(5145, 2)
-type_necromancy_artifact::type_necromancy_artifact(long new_bonus)
-    : type_base_necromancy_artifact(new_bonus)
-{
-}
-
-DC_ADDRESS(0x0364dc, 0x50)
-MAC_ADDRESS(0x03710c, 0x38)
-DC_LOC(5182, 2)
-type_movement_artifact::type_movement_artifact(long new_bonus)
-    : type_combat_artifact(new_bonus)
-{
-}
-
-DC_ADDRESS(0x036558, 0x44)
-MAC_ADDRESS(0x037198, 0x38)
-DC_LOC(5198, 2)
-type_spellcaster_artifact::type_spellcaster_artifact(long new_bonus)
-    : type_combat_artifact(new_bonus)
-{
-}
-
-DC_ADDRESS(0x0365e4, 0x48)
-MAC_ADDRESS(0x037248, 0x38)
-DC_LOC(5219, 2)
-type_morale_artifact::type_morale_artifact(long new_bonus)
-    : type_combat_artifact(new_bonus)
-{
-}
-
-DC_ADDRESS(0x0366d8, 0x48)
-MAC_ADDRESS(0x037344, 0x38)
-DC_LOC(5243, 2)
-type_luck_artifact::type_luck_artifact(long new_bonus)
-    : type_combat_artifact(new_bonus)
-{
-}
-
-DC_ADDRESS(0x0367cc, 0x48)
-MAC_ADDRESS(0x037440, 0x38)
-DC_LOC(5267, 2)
-type_duration_artifact::type_duration_artifact(long new_bonus)
-    : type_power_artifact(new_bonus)
-{
-}
-
-DC_ADDRESS(0x036838, 0x44)
-MAC_ADDRESS(0x037504, 0x4c)
-DC_LOC(5285, 3)
-type_school_artifact::type_school_artifact(TSpellSchool new_school,
-                                           long new_bonus)
-    : type_power_artifact(new_bonus)
-{
-    m_school = new_school;
-}
-
-DC_ADDRESS(0x0369dc, 0x40)
-MAC_ADDRESS(0x037734, 0x48)
-DC_LOC(5347, 3)
-type_antimagic_artifact::type_antimagic_artifact(long _max_level)
-{
-    m_maxLevel = _max_level;
-}
-
-DC_ADDRESS(0x036ab4, 0x48)
-MAC_ADDRESS(0x03788c, 0x38)
-DC_LOC(5380, 2)
-type_antimorale_artifact::type_antimorale_artifact()
-{
-}
-
-DC_ADDRESS(0x036c40, 0x50)
-MAC_ADDRESS(0x0379a8, 0x38)
-DC_LOC(5406, 2)
-type_antiluck_artifact::type_antiluck_artifact()
-{
-}
-
-DC_ADDRESS(0x036dd4, 0x54)
-MAC_ADDRESS(0x037ac4, 0x4c)
-DC_LOC(5433, 3)
-type_tome_artifact::type_tome_artifact(TSpellSchool new_school)
-    : type_combat_artifact(0)
-{
-    m_school = new_school;
-}
-
-DC_ADDRESS(0x036ee8, 0x6c)
-MAC_ADDRESS(0x037c40, 0x58)
-DC_LOC(5477, 4)
-type_income_artifact::type_income_artifact(
-    long new_amount, EGameResource new_resource)
-{
-    m_amount = new_amount;
-    m_resource = new_resource;
-}
-
-DC_ADDRESS(0x036fec, 0x60)
-MAC_ADDRESS(0x037cfc, 0x58)
-DC_LOC(5495, 4)
-type_creature_growth_artifact::type_creature_growth_artifact(
-    long new_level, long new_bonus)
-{
-    m_level = new_level;
-    m_bonus = new_bonus;
-}
-
-MAC_ADDRESS(0x0384a4, 0x3c)
-type_undead_king_cloak_artifact::type_undead_king_cloak_artifact()
-    : type_base_necromancy_artifact(30)
-{
-}
-
-MAC_ADDRESS(0x037fcc, 0x48)
-type_spell_artifact::type_spell_artifact(SpellID newSpell)
-    : m_spell(newSpell)
-{
-}
-
-MAC_ADDRESS(0x0380e8, 0x38)
-type_shooter_bonus_artifact::type_shooter_bonus_artifact(long newBonus)
-    : type_combat_artifact(newBonus)
-{
-}
-
-MAC_ADDRESS(0x038190, 0x3c)
-type_angelic_alliance_artifact::type_angelic_alliance_artifact()
-    : type_might_artifact(8)
-{
 }
 
 inline type_elixir_of_life_artifact::type_elixir_of_life_artifact()
