@@ -278,7 +278,7 @@ public:
     unsigned long m_numMaps;  // +0x14
 
     CRandomMapHeaderInfoInitMsg(unsigned long numMaps)
-        : CNetMsg(RS_GAME_HEADER_INFO_INIT_EX,
+        : CNetMsg(RS_RANDOM_MAP_HEADER_INFO_INIT,
                   sizeof(CRandomMapHeaderInfoInitMsg))
     {
         m_numMaps = numMaps;
@@ -345,7 +345,7 @@ public:
                          int number);
     void NewPlayer(unsigned long dpid);  // retail 0x58a280
     // Complete-only map-list transfer; source name remains provisional.
-    void requestMapHeaders(unsigned long dpid);
+    void requestRandomMapHeaders(unsigned long dpid);
 };
 
 // RESOLVED (round 2): the round-1 "LoadHeadersList" at 0x58eab0 is the
@@ -3482,7 +3482,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
                 if (!gbRemoteOn || IsHost()) {
                     GetHeaders(&m_randomMapHeaders);
                 } else {
-                    CNetMsg msg(RS_HEADERS_REQUEST, sizeof(CNetMsg));
+                    CNetMsg msg(RS_RANDOM_MAP_HEADERS_REQUEST, sizeof(CNetMsg));
                     TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
                 }
             }
@@ -6510,9 +6510,9 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         case RS_SETUP_PING:
         case RS_SETUP_PING_RESPONSE:
         case RS_SESSION_LOST:
-        case RS_GAME_TRANSMIT_PENDING:
-        case RS_GAME_HEADER_INFO_INIT_EX:
-        case RS_HEADERS_REQUEST:
+        case RS_RANDOM_MAP_GENERATING:
+        case RS_RANDOM_MAP_HEADER_INFO_INIT:
+        case RS_RANDOM_MAP_HEADERS_REQUEST:
             break;
         default:
             DestroyMsg(pNetMsg);
@@ -6530,9 +6530,9 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     case RS_NEW_PLAYER:
         OnNewPlayerMsg(pNetMsg);
         break;
-    case RS_HEADERS_REQUEST:
+    case RS_RANDOM_MAP_HEADERS_REQUEST:
         if (IsHost())
-            pNewPlayerUpdateMan->requestMapHeaders(pNetMsg->m_dpidFrom);
+            pNewPlayerUpdateMan->requestRandomMapHeaders(pNetMsg->m_dpidFrom);
         break;
     case RS_GAME_TRANSMIT_INIT: {
         receivedMaps = true;
@@ -6590,8 +6590,8 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
             return true;
         }
         break;
-    case RS_GAME_HEADER_INFO_INIT_EX:
-        onGameHeaderInfoInitMsgEx(pNetMsg);
+    case RS_RANDOM_MAP_HEADER_INFO_INIT:
+        onRandomMapHeaderInfoInitMsg(pNetMsg);
         break;
     case RS_SORT_MAPS: {
         CSortMapsMsg* pMsg = static_cast<CSortMapsMsg*>(pNetMsg);
@@ -6639,7 +6639,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     case RS_TOWN_UPDATE:
         OnTownUpdateMsg(pNetMsg, false);
         break;
-    case RS_GAME_TRANSMIT_PENDING: {
+    case RS_RANDOM_MAP_GENERATING: {
         CHostWaitDlg dlg;
         dlg.Wait(pNetMsg->m_dpidFrom, (*GameText)[GENERAL_TEXT_RANDOM_MAP_GENERATING]);
         HandleNetMsg(dlg.m_pNetMsg, cancel);
@@ -6915,7 +6915,7 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 {
     CNetPlayerInfo* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
     netPlayerHandler.DeletePlayer(pNetMsg->m_dpidFrom);
-    m_commonGameContext = getCommonGameVersion();
+    m_commonGameContext = getCommonGameContext();
     pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
     if (pPlayer)
         chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT], pPlayer->sName);
@@ -7214,7 +7214,7 @@ void CNewPlayerUpdateMan::NewPlayer(unsigned long dpid)
 
 // Provisional Complete-only transfer owner, inferred from HandleNetMsg's
 // retained t_map_list_update ctor and the NewPlayer slot protocol.
-void CNewPlayerUpdateMan::requestMapHeaders(unsigned long dpid)
+void CNewPlayerUpdateMan::requestRandomMapHeaders(unsigned long dpid)
 {
     int index = GetFirstAvailable();
     if (index != -1) {
@@ -7260,7 +7260,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
 
 VA(0x0058A780, 0x2BA)
 MAC_ADDRESS(0x181ecc, 0x98)  // anchor-callee the 1083 arm's single call
-void TSingleSelectionWindow::onGameHeaderInfoInitMsgEx(CNetMsg* netMsg)
+void TSingleSelectionWindow::onRandomMapHeaderInfoInitMsg(CNetMsg* netMsg)
 {
     CRandomMapHeaderInfoInitMsg* msg =
         static_cast<CRandomMapHeaderInfoInitMsg*>(netMsg);
@@ -7757,7 +7757,7 @@ bool TSingleSelectionWindow::OnBeginGame()
     if (m_randomMapSelected) {
         std::string name = getRandomMapName();
         if (gbRemoteOn) {
-            CNetMsg msg(RS_GAME_TRANSMIT_PENDING, sizeof(CNetMsg));
+            CNetMsg msg(RS_RANDOM_MAP_GENERATING, sizeof(CNetMsg));
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
         if (!generateRandomMap(name.c_str()))
@@ -8852,7 +8852,7 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
 {
     netPlayerHandler.AddNewPlayer(playerInfo);
 
-    int level = getCommonGameVersion();
+    int level = getCommonGameContext();
     if (level == m_commonGameContext)
         return;
 
@@ -8902,12 +8902,12 @@ MAC_ADDRESS(0x18640c, 0x3c)
 void TSingleSelectionWindow::removePlayer(unsigned long dpid)
 {
     netPlayerHandler.DeletePlayer(dpid);
-    m_commonGameContext = getCommonGameVersion();
+    m_commonGameContext = getCommonGameContext();
 }
 
 VA(0x0058ea00, 0x6E)
 MAC_ADDRESS(0x186448, 0xe0)
-int TSingleSelectionWindow::getCommonGameVersion()
+int TSingleSelectionWindow::getCommonGameContext()
 {
     std::bitset<4> features = ~std::bitset<4>();
     CNetPlayerHandlerPlayer* player = netPlayerHandler.m_humanPlayers;
@@ -9188,7 +9188,7 @@ VA_COMPGEN(0x0045c1a0, 0x28, BITSET_TIDY, Bitset156)
 // four-bit feature test at 0x4cf960. The game TU expands it; this consumer
 // retains the native 52-byte body and its call to _Xran at 0x4d1850.
 // The same throw helper is called by SetupAdvancedOptions, OnBeginGame
-// and getCommonGameVersion. Keep the unreachable post-throw epilogue within
+// and getCommonGameContext. Keep the unreachable post-throw epilogue within
 // the admitted extent.
 // These are the canonical <bitset> bodies, with no forced instantiation.
 VA_COMPGEN(0x004cf960, 0x34, BITSET_TEST, Bitset4)

@@ -421,7 +421,7 @@ harmless because maps are square.
   zone's water twice and never the destination's.
 
 **Reachable only from an RoE-format random map:** in Complete this happens
-only in a network game with an RoE-version peer (`getCommonGameVersion`).
+only in a network game with an RoE-version peer (`getCommonGameContext`).
 - `readRmgTemplateZones` (rmg.cpp:4409, 0x00538480) clears index 8 =
   Fortress instead of Conflux, so Fortress guards are banned. Conflux
   creatures are removed anyway by the version filter.

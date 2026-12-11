@@ -388,7 +388,7 @@ The first eighty-six evidence passes handle 312 of the starting declarations:
   window's +0x1898 integer caches the highest common version derived by
   intersecting seated players' feature sets. Its helper was incorrectly
   named GetPlayerCount after a different class's Dreamcast method; it is
-  now getCommonGameVersion, with the old bootstrap spelling documented.
+  now getCommonGameContext, with the old bootstrap spelling documented.
   One full build validates both changes: all 4,406 identities and every
   current score agree with the preceding checkpoint (3,753 exact).
 

@@ -1208,7 +1208,7 @@ calls and protected manager query methods also survive, even where byte-flat.
 The Complete-only header request is modelled as a manager operation, matching
 the existing NewPlayer ownership pattern: the manager chooses a free slot,
 constructs its specialization, publishes the pointer and starts that job.
-`requestMapHeaders` is explicitly a provisional name/ownership inference;
+`requestRandomMapHeaders` is explicitly a provisional name/ownership inference;
 the protected DC `GetFirstAvailable` signature corroborates manager ownership.
 The chosen form retains the retail specialization constructor and all three
 nested `GetPlayer` calls without pins, at 96.4597%.
@@ -1233,7 +1233,7 @@ The last 0.0115% is a semantic jump-table error: every one of the 85 instruction
 blocks already agrees. Decode the byte index at function `+0x998` and the
 dword table at `+0x914`: subtype 1045 (`RS_LAUNCHING_GAME`) selects entry
 `+0x974`, destination `+0x795`, title 534; subtype 1082
-(`RS_GAME_TRANSMIT_PENDING`) selects entry `+0x988`, destination `+0x6d4`,
+(`RS_RANDOM_MAP_GENERATING`) selects entry `+0x988`, destination `+0x6d4`,
 title 731. The old source swapped these labels. Correcting just the labels,
 preserving both bodies and their physical order, closes the match.
 

@@ -873,7 +873,7 @@ public:
     // DC ordinary member, source line 6968.
     bool OnNewMapHeaderInfo(CNetMsg* pNetMsg);
     bool OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg);
-    void onGameHeaderInfoInitMsgEx(CNetMsg* netMsg);
+    void onRandomMapHeaderInfoInitMsg(CNetMsg* netMsg);
     void MakeHeroFilter();
     void SortMaps(int how, bool sendSortMsg, bool bUpdate);
     bool OnSetAsHostMsg(CNetMsg* pNetMsg);
@@ -915,7 +915,7 @@ public:
     void removePlayer(unsigned long dpid);
     void SetupLoadGameMode();
     void SetupNewGameMode();
-    int getCommonGameVersion();
+    int getCommonGameContext();
     // Retail 0x583580: copies the selected header's planes into
     // gpGame (+0x1f6a0 header band, +0x4df18 setup band) - the DC
     // UpdateGameVars role (dc 0x139090, void()). Called after the
