@@ -1999,6 +1999,10 @@ int TSeerHut::getValue(hero* currentHero)
 // Complete revised the human completion arm: declining returns, while an
 // accepted dialog and a sufficiently valuable AI visit converge on the same
 // payment/reward tail.
+//
+// SoD 3.1 /Od 0x663c80 form: the completion arm nested under isSatisfied.
+// SoD 3.1 (replaced in Complete): /Od 0x663c80 writes the empty-hut dialog
+// in place; Complete has the DoEmptyDialog helper Dreamcast keeps.
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)
 MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admitted row
@@ -2018,26 +2022,26 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
         }
 
         m_visitedPlayers |= 1 << giCurPlayer;
-        if (!m_quest->isSatisfied(current_hero))
-            return;
+        if (m_quest->isSatisfied(current_hero)) {
+            if (human_player) {
+                NormalDialog(m_quest->getCompletionText().c_str(),
+                             NORMAL_DIALOG_YESNO, -1, -1,
+                             m_reward.getRewardType(),
+                             m_reward.getRewardExtra(current_hero),
+                             -1, 0, -1, 0, -1, 0);
 
-        if (human_player) {
-            NormalDialog(m_quest->getCompletionText().c_str(),
-                         NORMAL_DIALOG_YESNO, -1, -1, m_reward.getRewardType(),
-                         m_reward.getRewardExtra(current_hero),
-                         -1, 0, -1, 0, -1, 0);
-
-            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
-                && gpWindowManager->dialogReturn
-                       != DIALOG_RETURN_CHOICE_1)
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
+                    && gpWindowManager->dialogReturn
+                           != DIALOG_RETURN_CHOICE_1)
+                    return;
+            } else if (getValue(current_hero) <= 0)
                 return;
-        } else if (getValue(current_hero) <= 0)
-            return;
 
-        m_quest->takePayment(current_hero);
-        m_reward.giveReward(current_hero, human_player);
-        m_quest = NULL;
-        return;
+            m_quest->takePayment(current_hero);
+            m_reward.giveReward(current_hero, human_player);
+            m_quest = NULL;
+            return;
+        }
     }
 }
 
