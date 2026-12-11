@@ -466,15 +466,6 @@ struct TRmgPoint {
     TRmgPoint() {}
     TRmgPoint(int newX, int newY) : m_x(newX), m_y(newY) {}
 
-    // Retail Mac copies the offset before adding it (connectJunctionEntrance
-    // 0x247d28..0x247d54, drawStraightZoneBoundary 0x23dc50): a by-value
-    // operand. Windows-flat.
-    TRmgPoint& operator+=(TRmgVector offset)
-    {
-        m_x += offset.m_x;
-        m_y += offset.m_y;
-        return *this;
-    }
     bool operator==(const TRmgPoint& other) const
     {
         return m_x == other.m_x && m_y == other.m_y;
@@ -494,6 +485,17 @@ struct TRmgPoint {
     int getX() const { return m_x; }
     int getY() const { return m_y; }
 };
+
+// Retail Mac copies the offset before adding it (connectJunctionEntrance
+// 0x247d28..0x247d54, drawStraightZoneBoundary 0x23dc50): a by-value
+// operand. The /Od SoD 3.1 game's body (0x60b4f0) takes the point as its
+// first argument, not as this: a free operator.
+inline TRmgPoint& operator+=(TRmgPoint& point, TRmgVector offset)
+{
+    point.m_x += offset.m_x;
+    point.m_y += offset.m_y;
+    return point;
+}
 
 // The native distance callers pass the position's XY subobject as a TRmgPoint
 // value, without constructing another point. This shared base reproduces
@@ -2269,18 +2271,6 @@ public:
     void connectZones();
     // Retail 0x543e20: random midpoint displacement, queued side branches,
     // then terrain and border cleanup. No Dreamcast RMG names survive.
-    // Complete-only live map-domain query shared by both branch checks.
-    // Retail tests X before loading the generator receiver, then reads its
-    // map dimensions and forms the map address only for openPathPatch.
-    // Owning this query on the generator reproduces that sequence; a
-    // map-owned query forms its receiver too early. The name is provisional.
-    // Mac carveBranchingPaths expands both queries (0x247338..0x247364,
-    // 0x2474a8..0x2474d4) where an out-of-line body is called: header inline.
-    bool contains(const TRmgPoint& point) const
-    {
-        return point.getX() >= 0 && point.getX() < m_map.getWidth()
-            && point.getY() >= 0 && point.getY() < m_map.getHeight();
-    }
     void carveBranchingPaths();
     void repairWaterZoneBorders();
     // Complete-only roles proved by the predecessor walk at 0x5408e0 and

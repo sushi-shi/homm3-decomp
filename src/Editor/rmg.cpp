@@ -8452,66 +8452,41 @@ TRmgPoint type_random_map::traceBranchEnd(TRmgPoint from, TRmgPoint toward, int 
 // arithmetic prove TRmgPoint, independently of the ICF-shared vector labels.
 // Pending segments use a vector as a LIFO; deferred branches use a plain
 // list as a FIFO: Mac constructs it with no queue copy of a default list
-// and calls its push_back/pop_front bodies directly (0x252608, 0x252590),
-// and both Windows images then expand its constructor around _Buynode.
-// Both containers live within one level, after the seed switch and before
-// the level back edge. Hoisting them contradicts retail's cleanup lifetime.
-// The point difference supplies SUB/SUB/NEG, and canonical terrain/border
-// queries preserve the exact 69-byte range erase.
-// The shared bounds query and direct vector operations recover both seed
-// single-inserts, both vector erases, the queue cleanup and the 0x6c frame.
-// Dimension accessors in the entry product and seed switch restore retail
-// load order and shared joins. The item pointer precedes the height/width/level
-// product. Mac 0x247098..0x2470f0 and 0x247708..0x247718 store each path mark
-// in the setters' order (the set mark, then the cleared one), so both mark
-// passes call setObstacleFill/setPathClearance.
-// Mac expands both bounds queries with direct compares (0x247338..0x247364,
-// 0x2474a8..0x2474d4); writing them out in place lowers the game 96.10 ->
-// 89.10, so the ordinary generator query stays.
-// Mac 0x2472f0..0x247334 materializes middle == first, then middle == last,
-// and lays the patch arm out first (Windows-flat). Mac 0x247548..0x247570
-// stores the mirrored branch end field by field, x first, with no constructed
-// point (game 96.14 -> 98.25). The traced branch is measured through
-// getRmgSquaredDistance(last, first): both images then read the returned end
-// straight into the two differences as retail does (game 99.26 -> 99.98,
-// editor 98.57 -> 99.01), where dx/dy locals copied the result pointer.
-// Mac 0x24761c..0x24763c squares the offset in place, x first, without the
-// operand copies its other expansions of that helper show. The level loop
-// reads the level count through getNumberLevels(): the editor then loads it
-// before the compare (0x4a82db; 99.01 -> 99.86, the game is byte-equal).
-// Measured with the helper: the arguments swapped 99.34 / 97.71, y-first
-// difference locals 98.39 / 98.49, a TRmgVector difference 97.95 / 98.02.
-// Residual: the game reloads the final scan's row before its level after
-// markObstacleFillPatch (+0x528); the editor homes the final position
-// between the two containers (-0x6c..-0x64, frame 0x70) where this build
-// lets it share the loop temporaries' slots (0x68). The position declared
-// first, after the cell pointer, after the cell count or ahead of the
-// level loop, alone or with every loop local at function scope, is flat
-// in both images (2026-12-06); an earlier build measured the function-scope
-// position at game 99.12 -> 91.56. Naming an
-// extra endpoint copy adds a reload absent from retail. Pair-operation
-// helpers lose the container boundaries; shared midpoint and perpendicular
-// helpers were recorded as disturbing the three exact path callers; point
-// getters alone over-expand cleanup. The by-value getRmgPerpendicular does
-// not disturb them (Mac copies the difference at 0x2473c0..0x2473e0; rmg.h
-// has the evidence): game 99.12 -> 99.26, the editor flat, the three exact
-// path callers unchanged in both images.
+// and calls its push_back/pop_front bodies directly (0x252608, 0x252590).
+// Mac 0x247098..0x2470f0 and 0x247708..0x247718 store each path mark in the
+// setters' order, so both mark passes call setObstacleFill/setPathClearance.
+// Written as the /Od SoD 3.1 game has it (0x6168e0, byte-equal at /Od):
+// the cell pointer from getMapItem(0, 0), the dimensions and level count
+// through the map accessors, the level declared ahead of its loop, the
+// segment locals (end points, length, displacement, midpoint, the
+// perpendicular) per level, the midpoint built field by field, both map
+// bounds tests and the short-length test written out as continues, the
+// perpendicular taken straight from last - first, the midpoint displaced
+// through the free point += (0x60b4f0), the traced branch's squared
+// length written out, the open-list test as size() == 0. Both images are
+// exact (game 99.98, editor 99.86 in the earlier fitted shape, which used
+// a generator contains() query and getRmgSquaredDistance; neither is
+// called by the /Od body).
 VA(0x00543E20, 0x574)
 MAC_ADDRESS(0x24705c, 0x750) // anchor-callee 0x544920; Complete-only, thiscall, no arguments
 VA_AT(h3maped, 0x004a8260, 0x4c2)
 void type_random_map_generator::carveBranchingPaths()
 {
-    TRmgMapItem* item = m_map.m_mapItems;
-    int remaining = m_map.getHeight() * m_map.getWidth() * m_map.m_numberLevels;
-    for (; remaining--; ++item) {
-        if (!item->m_objects.size())
+    TRmgMapItem* item = m_map.getMapItem(0, 0);
+    int remaining = m_map.getHeight() * m_map.getWidth() * m_map.getNumberLevels();
+    while (remaining--) {
+        if (!item->getObjectCount())
             item->setObstacleFill(1);
         else
             item->setPathClearance(1);
+        ++item;
     }
-    for (int level = 0; level < m_map.getNumberLevels(); ++level) {
+    int level;
+    for (level = 0; level < m_map.getNumberLevels(); ++level) {
         TRmgPoint first;
         TRmgPoint last;
+        int length;
+        int displacement;
         switch (rand() % RMG_BRANCH_SEED_PATTERN_COUNT) {
         case RMG_BRANCH_SEED_MAIN_DIAGONAL:
             first.m_x = 0;
@@ -8538,6 +8513,8 @@ void type_random_map_generator::carveBranchingPaths()
             last.m_y = first.m_y;
             break;
         }
+        TRmgPoint middle;
+        TRmgVector perpendicular;
         std::vector<TRmgPoint> pending;
         std::list<TRmgPoint> branches;
         pending.push_back(first);
@@ -8548,52 +8525,57 @@ void type_random_map_generator::carveBranchingPaths()
                 pending.pop_back();
                 first = pending.back();
                 pending.pop_back();
-                TRmgPoint middle((first.m_x + last.m_x + 1) / 2,
-                    (first.m_y + last.m_y + 1) / 2);
+                middle.m_x = (first.m_x + last.m_x + 1) / 2;
+                middle.m_y = (first.m_y + last.m_y + 1) / 2;
                 if (middle == first || middle == last) {
-                    if (contains(first))
-                        m_map.openPathPatch(first.m_x, first.m_y, level);
+                    if (first.m_x < 0 || first.m_x >= m_map.getWidth()
+                        || first.m_y < 0 || first.m_y >= m_map.getHeight())
+                        continue;
+                    m_map.openPathPatch(first.m_x, first.m_y, level);
                 } else {
-                    TRmgVector delta = last - first;
-                    TRmgVector perpendicular = getRmgPerpendicular(delta);
-                    int length = perpendicular.length();
+                    perpendicular = getRmgPerpendicular(last - first);
+                    length = perpendicular.length();
                     if (length > 1) {
-                        int displacement = rand() % length - length / 2;
+                        displacement = rand() % length - length / 2;
                         middle += perpendicular * displacement / length;
                     }
                     pending.push_back(last);
                     pending.push_back(middle);
                     pending.push_back(middle);
                     pending.push_back(first);
-                    if (length >= 8 && contains(middle)) {
-                        first = middle + perpendicular;
-                        branches.push_back(middle);
-                        branches.push_back(first);
-                        first.m_x = middle.m_x - perpendicular.m_x;
-                        first.m_y = middle.m_y - perpendicular.m_y;
-                        branches.push_back(middle);
-                        branches.push_back(first);
-                    }
+                    if (length < 8)
+                        continue;
+                    if (middle.m_x < 0 || middle.m_x >= m_map.getWidth()
+                        || middle.m_y < 0 || middle.m_y >= m_map.getHeight())
+                        continue;
+                    first = middle + perpendicular;
+                    branches.push_back(middle);
+                    branches.push_back(first);
+                    first.m_x = middle.m_x - perpendicular.m_x;
+                    first.m_y = middle.m_y - perpendicular.m_y;
+                    branches.push_back(middle);
+                    branches.push_back(first);
                 }
             }
-            while (branches.size() > 0 && pending.empty()) {
+            while (branches.size() > 0 && pending.size() == 0) {
                 first = branches.front();
                 branches.pop_front();
                 last = branches.front();
                 branches.pop_front();
                 last = m_map.traceBranchEnd(first, last, level);
-                if (getRmgSquaredDistance(last, first) >= 25) {
-                    pending.push_back(last);
-                    pending.push_back(first);
-                }
+                if ((last.m_x - first.m_x) * (last.m_x - first.m_x)
+                    + (last.m_y - first.m_y) * (last.m_y - first.m_y) < 25)
+                    continue;
+                pending.push_back(last);
+                pending.push_back(first);
             }
         }
     }
-    item = m_map.m_mapItems;
+    item = m_map.getMapItem(0, 0);
     TRmgMapPosition position;
-    for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
-        for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
-            for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++item) {
+    for (position.m_z = 0; position.m_z < m_map.getNumberLevels(); ++position.m_z) {
+        for (position.m_y = 0; position.m_y < m_map.getHeight(); ++position.m_y) {
+            for (position.m_x = 0; position.m_x < m_map.getWidth(); ++position.m_x, ++item) {
                 if (item->getLandType() == eTerrainWater || item->getLandType() == eTerrainRock)
                     item->setPathClearance(1);
                 if (item->hasObstacleFill())
