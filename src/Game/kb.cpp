@@ -3956,15 +3956,15 @@ void MemError()
     DATA(0x0069958e)
     static bool __inside__ = false;
 
-    if (!__inside__) {
-        __inside__ = true;
-        sprintf(gText,
-            DATA_COMPGEN(0x0067f694, memErrorFormat,
-                "\n%s\n\nHeroes III encountered an error\n\n"),
-            (*GameText)[GENERAL_TEXT_OUT_OF_MEMORY]);
-        ShutDown(gText);
-        __inside__ = false;
-    }
+    if (__inside__)
+        return;
+    __inside__ = true;
+    sprintf(gText,
+        DATA_COMPGEN(0x0067f694, memErrorFormat,
+            "\n%s\n\nHeroes III encountered an error\n\n"),
+        (*GameText)[GENERAL_TEXT_OUT_OF_MEMORY]);
+    ShutDown(gText);
+    __inside__ = false;
 }
 
 VA(0x004f4310, 0x35)
@@ -4265,60 +4265,59 @@ MAC_ADDRESS(0x1164bc, 0x2c4)
 DC_LOC(4806, 38)
 void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg)
 {
-    if (gbRemoteOn) {
-        if (iDPGamePos == gpGame->GetLocalPlayerGamePos()) {
-            int nextPlayer = GetNextHumanPlayer(iDPGamePos);
-            if (nextPlayer != -1) {
-                CPlayerDeadMsg msg(iDPGamePos);
-                TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false,
-                                   true);
-                if (iDPGamePos == giCurPlayer) {
-                    int i;
+    if (!gbRemoteOn)
+        return;
+    if (iDPGamePos == gpGame->GetLocalPlayerGamePos()) {
+        int nextPlayer = GetNextHumanPlayer(iDPGamePos);
+        if (nextPlayer != -1) {
+            CPlayerDeadMsg msg(iDPGamePos);
+            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false,
+                               true);
+            if (iDPGamePos == giCurPlayer) {
+                int i;
 
-                    giCurPlayer = nextPlayer;
-                    gpCurPlayer = &gpGame->player[nextPlayer];
-                    giCurPlayerBit = 1 << nextPlayer;
-                    for (i = 0;
-                         i < gpGame->player[giCurPlayer].numHeroes;
-                         i++) {
-                        hero* currentHero = &gpGame->heroPool
-                            [gpGame->player[giCurPlayer].heroes[i]];
+                giCurPlayer = nextPlayer;
+                gpCurPlayer = &gpGame->player[giCurPlayer];
+                giCurPlayerBit = 1 << giCurPlayer;
+                for (i = 0;
+                     i < gpGame->player[giCurPlayer].numHeroes;
+                     i++) {
+                    hero* currentHero = &gpGame->heroPool
+                        [gpGame->player[giCurPlayer].heroes[i]];
+                    currentHero->maxMobility = currentHero->currMobility =
+                        currentHero->GetMobility();
+                }
+                for (i = 0; i < 2; i++) {
+                    if (gpGame->player[giCurPlayer].recruits[i]
+                        == eHeroNone)
+                        continue;
+                    hero* currentHero = gpGame->GetHero(
+                        gpGame->player[giCurPlayer].recruits[i]);
+                    currentHero->maxMobility = currentHero->currMobility =
+                        currentHero->GetMobility();
+                }
+                for (i = 0;
+                     i < gpGame->player[giCurPlayer].numTowns;
+                     i++) {
+                    town* currentTown = gpGame->GetTown(
+                        gpGame->player[giCurPlayer].towns[i]);
+                    if (currentTown->garrisonHero >= 0) {
+                        hero* currentHero =
+                            gpGame->GetHero(currentTown->garrisonHero);
                         currentHero->maxMobility = currentHero->currMobility =
                             currentHero->GetMobility();
-                    }
-                    for (i = 0; i < 2; i++) {
-                        if (gpGame->player[giCurPlayer].recruits[i]
-                            != eHeroNone) {
-                            hero* currentHero = gpGame->GetHero(
-                                gpGame->player[giCurPlayer]
-                                    .recruits[i]);
-                            currentHero->maxMobility = currentHero->currMobility =
-                                currentHero->GetMobility();
-                        }
-                    }
-                    for (i = 0;
-                         i < gpGame->player[giCurPlayer].numTowns;
-                         i++) {
-                        town* currentTown = gpGame->GetTown(
-                            gpGame->player[giCurPlayer].towns[i]);
-                        if (currentTown->garrisonHero >= 0) {
-                            hero* currentHero =
-                                gpGame->GetHero(currentTown->garrisonHero);
-                            currentHero->maxMobility = currentHero->currMobility =
-                                currentHero->GetMobility();
-                            currentHero->IsSleeping = 0;
-                        }
+                        currentHero->IsSleeping = 0;
                     }
                 }
-                if (!gpGame->TransmitSaveGame(nextPlayer, 0, true, false))
-                    ShutDown(NULL);
             }
-            RemoteCleanup();
-        } else {
-            CPlayerDeadMsg msg(iDPGamePos);
-            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
-            HandlePlayerDead(iDPGamePos, showMsg);
+            if (!gpGame->TransmitSaveGame(nextPlayer, 0, true, false))
+                ShutDown(NULL);
         }
+        RemoteCleanup();
+    } else {
+        CPlayerDeadMsg msg(iDPGamePos);
+        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        HandlePlayerDead(iDPGamePos, showMsg);
     }
 }
 
