@@ -85,6 +85,14 @@ private:
 // value_type, the position declared first or inside the loop; inlining the
 // properties lookup into new (95.02) or reading the location before the
 // type (93.68) reorders the calls.
+// The /Od SoD 3.1 game has this constructor (0x62deb0, after the trace):
+// its map queries take the TTilePoint by value (no x()/y() calls; the
+// interface's two unsigned ints are the same pushes), getMapItem takes two
+// coordinates, a separate default-constructed point and the position are
+// declared ahead of getFirstObject, the returned point is assigned to that
+// point, and m_z is set to 0 inside the loop. Neither that loop shape nor
+// the by-value queries move the two homes (2026-12-11, 99.98), and the
+// state oracle's `bins` knob finds no state.
 VA(0x004af463, 0x1df)
 t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress,
                                                int version)
