@@ -391,9 +391,11 @@ lists them all). Head restored code Complete's source had but retail never
 runs with `Dead in retail (<why>; SoD 3.1 /Od 0xADDR, unconfirmed|confirmed
 in Complete):`, `<why>` one of `never read`, `never called`, `never reached`,
 `never used`, `redundant`, `debug build only` (drop the SoD part when only
-retail shows it); `homm3 clean` refuses an `OD_ADDRESS`-only definition or
-`#ifdef _DEBUG` block without one. Record older behaviour Complete replaced,
-as a comment only, under `SoD 3.1 (replaced in Complete):`.
+retail shows it); an `OD_ADDRESS`-only definition or `#ifdef _DEBUG` block
+needs one (a `debug build only` heading above a function covers its blocks).
+`homm3 build --fast` checks the sources you changed, `homm3 claim-comments`
+the whole tree. Record older behaviour Complete replaced, as a comment only,
+under `SoD 3.1 (replaced in Complete):`.
 `homm3 clean` keeps these notes and the comments that explain the game and
 drops evidence: put evidence (addresses, scores, probes, Mac/DC citations)
 in its own paragraph, optionally opened with `Evidence:`, and write behaviour
