@@ -749,6 +749,44 @@ Victor `.data` at 0x68d2d5, EH tables of 88..160 bytes at 0x64bb58,
 0x6911dc; the editors' `.rdata` is about 1 KB and `.data` 2 KB short of
 retail's (section virtual sizes).
 
+## Data order recovered from the linked image (lane OX, 2026-12-11)
+
+Walking the placed contributions of the game link in candidate order and
+reporting where the candidate-minus-retail shift changes gave each section's
+first difference; fixed in order, each a source fact (rules in
+[data layout](../vc6/data-layout.md#sections-and-literals-of-initialized-data-lane-ox-2026-12-11)):
+objnames' name table is `int[][2]`; ai_player's 1.5 is a named constant
+ahead of the effect table and its artifact-effect constructors interleave
+with the get_value bodies (Dreamcast lines, /Od order); multiplayerwindow's
+`CHeroSessions` constructor is inline at its Dreamcast line; sacrifice_window's
+slot-widget constructors are ordinary definitions at their Dreamcast lines;
+seerhut's artifact-quest constructors stand where the /Od game has them;
+singleselectionwindow's turn-duration table has eleven rows and
+`getHeaderDirectory` stands behind `CSaveGameEdit::OnKeyPress`;
+`CreatureBackgroundNames` is recruit.cpp's; cmbtmgr's and townmgr's `.data`
+tables stand ahead of their `.rdata` name tables. `.rdata` is then identical
+in place from 0x63a480 to 0x642330 and `.data` from 0x65f220 to 0x681720.
+
+Open, with what is known:
+
+- `.data` 0x65f1e8: the `__xc` table is one entry short, cspriteframe's
+  ctype guard (see runtime-link; the guard needs `<string>` reached behind
+  `DrawSpellEffect`, no native source shows where).
+- `.rdata` 0x6422fc: 44 to 48 bytes behind Earthquake's `iOff`, a byte ramp
+  0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,3,3,4,5,6,6,6,7x5,6,6,6,5,4,3,3,2x4,1x5,
+  unreferenced in retail and in the /Od SoD 3.1 game (0x7ccf04, also right
+  behind `iOff`). VC6 drops an unread local or internal-linkage constant,
+  so the original had an external-linkage table there.
+- `.data` 0x681718: a dword 1 (and 4 bytes to the next 8-aligned type
+  descriptor) between multiplayerwindow's literals and objecttype's RTTI,
+  unreferenced: `netmsg` or `newgame` .data (Dreamcast has neither).
+- `.data` 0x6830a4: the 4 zero bytes behind resourcemanager's "w".
+- adventuremapwindow's `??_H` (0x4013d0, ahead of `Open`): an inline body
+  read behind `terrain.h` constructs an array of objects with constructors
+  (compiled even unreferenced, which emits the iterator; the /Od game has
+  it at the same place); Dreamcast attributes its copy to
+  `CustomCampaign.h:977`. This tree emits the first `??_H` in advmgr.
+
 ## Fold survivors
 
 Which copy `/OPT:ICF` keeps decides about half of the game's code-order

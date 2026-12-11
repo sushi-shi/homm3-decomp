@@ -35,6 +35,38 @@ these rules.
   source can still order `.bss` differently (see [inliner](inliner.md)):
   the anonymous-namespace names, which hold the compile second, are keys.
 
+## Sections and literals of initialized data (lane OX, 2026-12-11)
+
+Inside one `.data` or `.rdata` section objects lie in definition order
+(above), but the sections themselves, and the string-literal COMDATs the
+tables point at, are created from the unit's LAST definition backwards,
+before any function. Scratch units (`/O2 /Gr /GX`):
+
+- `const R tA[] = {.."A1".."A2"}; R tC[] = {.."C1".."C2"};` gives
+  `.data` (tC), "C2", "C1", `.rdata` (tA), "A2", "A1": the later table's
+  section and literals first, each table's literals last-first. Swapping the
+  two definitions swaps the two groups. Functions come behind all of it.
+- So an object's literals that stand AHEAD of its main `.data` in retail
+  belong to tables defined BEHIND every `.data` definition (cmbtmgr,
+  townmgr), and a table's names in reverse order are the normal case.
+- A float literal (`1.5f`) is a COMDAT numbered when its first user is
+  emitted, behind everything above; a named `static const float` is part
+  of the main `.rdata` at its definition (ai_player 0x63ac78).
+- A function-local `static const` array nothing reads is not emitted, nor
+  an internal-linkage constant; data that retail holds unreferenced needs
+  external linkage or a reader `/OPT:REF` dropped (spells 0x6422fc).
+- An array of an 8-byte class makes the main `.rdata` section ALIGN_8;
+  `int[][2]` keeps it on 4 (objnames 0x63a6e4).
+
+A class's vtable is emitted with the first constructor body the compiler
+generates: an ordinary out-of-line constructor emits it at its definition,
+even when every call expands it and `/OPT:REF` drops the body; an inline
+one emits it where its first caller expands it, with the class's
+destructor batch behind that caller. VC6 expands an inline function
+defined after its caller. Unreferenced inline bodies are compiled (an
+array of class objects in one emits `??_H` there) but emit no literals
+and no vtable.
+
 ## Uninitialized data: the front end's symbol tables
 
 Recovered 2026-12-06 from the pinned C1XX.DLL 12.00.8472 (and C1.DLL for C)
