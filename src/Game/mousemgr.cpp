@@ -544,9 +544,9 @@ DC_LOC(955, 63)
 void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
-    // The /Od SoD 3.1 body (0x5bd8e0) stores 33 and 100 into two locals
-    // behind the lock and reads neither: the two periods as named constants
-    // (names ours).
+    // Dead in retail (SoD 3.1 /Od 0x5bd8e0): 33 and 100 stored into two
+    // locals behind the lock and never read, the two periods as named
+    // constants (names ours); unconfirmed.
     const int kUpdatePeriod = 33;
     const int kAnimatePeriod = 100;
     // DC procedure 0xff484 owns update_time and animate_time as unsigned

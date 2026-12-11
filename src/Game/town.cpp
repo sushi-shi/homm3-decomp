@@ -1091,10 +1091,10 @@ bool town::CanBuildDock() const
     return boatX != TOWN_DOCK_SITE_NONE;
 }
 
-// Dreamcast town.cpp:1491 calls is_legal_building and HasBuilding. The
-// /Od SoD 3.1 body (0x6d15f0) stores 10 into a first local before the
-// assignment: a named constant (name ours), in Dreamcast's unrecorded
-// lines 1474..1477.
+// Dreamcast town.cpp:1491 calls is_legal_building and HasBuilding.
+// Dead in retail (SoD 3.1 /Od 0x6d15f0): 10 stored into a first local ahead
+// of the assignment and never read, a named constant (name ours);
+// unconfirmed, though Dreamcast leaves lines 1474..1477 unrecorded there.
 VA(0x005bf4f0, 0x7A)
 DC_ADDRESS(0x167388, 0x52)
 MAC_ADDRESS(0x1b4b80, 0xa0)
@@ -1663,10 +1663,11 @@ void town::initialize(const TownExtra* town_setup)
     initialize_spells(town_setup);
 }
 
-// Written as the /Od SoD 3.1 body (0x6d3140) has it: one bounds test, the
-// terrain copied into a local nothing reads, then an early return per
-// condition, each flag read through its own NewmapCell bitfield. Retail
-// folds the two flag tests into one load of the +0xc word.
+// Written as the /Od SoD 3.1 body (0x6d3140) has it: one bounds test, then
+// an early return per condition, each flag read through its own NewmapCell
+// bitfield. Retail folds the two flag tests into one load of the +0xc word.
+// Dead in retail (SoD 3.1 /Od 0x6d3140): the terrain copied into a local
+// nothing reads (name ours); unconfirmed.
 VA(0x005c0c90, 0x89)
 DC_ADDRESS(0x167f68, 0x8a)
 MAC_ADDRESS(0x1b5f84, 0xc8)

@@ -2267,6 +2267,10 @@ int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
 // legal_cells order must be water, unblocked, and either non-triggering
 // or a boat. Its coordinates are then copied into the ShipyardInfo overlay of
 // every shipyard cell in the object's three-wide horizontal footprint.
+// Written as the /Od SoD 3.1 body (0x5a8530): function-scope counters and
+// one cell pointer, a continue per condition.
+// Dead in retail (SoD 3.1 /Od 0x5a8530): the boat cell's terrain copied
+// into a local nothing reads (name ours); unconfirmed.
 VA(0x00500de0, 0x239)
 MAC_ADDRESS(0x1232e8, 0x264)
 void NewfullMap::initializeShipyardBoatPositions()
@@ -2688,10 +2692,11 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 // default is never stored.
 // Locals are declared in the /Od SoD 3.1 body's order (0x5a9540), the three
 // custom flags are tested through char_buffer and the random-town arms are
-// nested as there. Three SoD spellings change retail and stay Complete's:
-// m_objRef assigned straight from readLittleEndianValue<int> (91.47%), the
-// event count read through int_buffer with a plain read (86.76%) and the
-// alignment byte through readValue<char> (92.21%).
+// nested as there.
+// SoD 3.1 (replaced in Complete): /Od 0x5a9540 assigns m_objRef straight
+// from readLittleEndianValue<int> (retail 91.47% with it), reads the event
+// count into int_buffer with a plain read and loops on numTownEvents
+// (86.76%), and takes the alignment byte through readValue<char> (92.21%).
 VA(0x005019f0, 0x7CC)
 DC_ADDRESS(0x0f094c, 0x4a8)
 MAC_ADDRESS(0x124278, 0x700)  // order-map: calls TTimedEvent::Read 0x4fc1a0 (TTownEvent::Read inlined) + bitset<70> throw helper + vector<TTownEvent> grow 0x508250 + vector<TownExtra> grow 0x508cf0; called by readObject; EH-bearing
@@ -3788,8 +3793,11 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
 }
 
 // The final Write returns 1, not 0, on success.
-// Written as the /Od SoD 3.1 body (0x5ac2f0): a hundred-byte tempText,
-// zero-filled and never read, and every write's result through count.
+// Written as the /Od SoD 3.1 body (0x5ac2f0): every write's result through
+// count.
+// Dead in retail (SoD 3.1 /Od 0x5ac2f0): a hundred-byte tempText,
+// zero-filled and never read; unconfirmed (readHeroData and its siblings
+// keep the same buffer in retail).
 VA(0x00503c40, 0x2B9)
 DC_ADDRESS(0x0f22cc, 0x4b6)
 MAC_ADDRESS(0x1269a0, 0x3a0)

@@ -70,9 +70,11 @@ DC_LOC(224, 111)
 void game::InitNewGame(int difficulty, int campaignMap,
                        NewSMapHeader* mapHeader, TAbstractFile* infile)
 {
-    // The /Od SoD 3.1 body (0x5c5200) zeroes four counters here. Dreamcast
-    // names iCurColor and iCurComputer; the second is never touched again
-    // and iCurComputer is only counted (the other two names are ours).
+    // The /Od SoD 3.1 body (0x5c5200) zeroes four counters here; Dreamcast
+    // names iCurColor and iCurComputer (the other two names are ours).
+    // Dead in retail (SoD 3.1 /Od 0x5c5200): the second counter, never
+    // touched again, and iCurComputer, counted in the computer-only arm and
+    // never read; Dreamcast's iCurComputer local confirms that one.
     int iCurColor = 0;
     int iCurPlayer = 0;
     int humanCount = 0;

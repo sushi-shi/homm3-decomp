@@ -252,8 +252,8 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     : CHeroWindowEx(284, 194, 232, 212,
                     SAVEBACK | DROP_SHADOW)
 {
-    // The /Od SoD 3.1 body (0x5c1280) zeroes a first local here that
-    // nothing reads; its name is not recovered.
+    // Dead in retail (SoD 3.1 /Od 0x5c1280): a first local zeroed here
+    // that nothing reads (name not recovered); unconfirmed.
     int unused = 0;
 
     Widgets.reserve(6);
@@ -1098,8 +1098,9 @@ DC_ADDRESS(0x100f94, 0xc4)
 DC_LOC(1495, 42)
 bool TMultiPlayerWindow::OnDirectHost()
 {
-    // The /Od SoD 3.1 body (0x5c0ee0) fills four of a DPCOMPORTADDRESS's five
-    // fields (never the parity) and passes InitRemote NULL all the same.
+    // Dead in retail (SoD 3.1 /Od 0x5c0ee0): four of a DPCOMPORTADDRESS's
+    // five fields filled (never the parity) while InitRemote is passed NULL;
+    // unconfirmed.
     DPCOMPORTADDRESS comportInfo;
     comportInfo.dwComPort = 1;
     comportInfo.dwBaudRate = CBR_19200;
@@ -1357,8 +1358,9 @@ DC_ADDRESS(0x101374, 0x19c)
 DC_LOC(1665, 73)
 bool TMultiPlayerWindow::OnDirectJoin()
 {
-    // As OnDirectHost: the unused port settings of the /Od SoD 3.1 body
-    // (0x5c2180), here at 57600 baud.
+    // Dead in retail (SoD 3.1 /Od 0x5c2180): the unused port settings, as
+    // in OnDirectHost but at 57600 baud, and enumFailed cleared ahead of
+    // the retry loop that always assigns it; unconfirmed.
     DPCOMPORTADDRESS comportInfo;
     comportInfo.dwComPort = 1;
     comportInfo.dwBaudRate = CBR_57600;
