@@ -1818,14 +1818,13 @@ extern int iCurHourGlassPhase;
 // Dreamcast public `iSandAnim`, defined beside it in advmgr.cpp; cleared with
 // the hourglass phase by philAI::GetTurnAIVars, with no other surviving reader.
 extern int iSandAnim;
-// Retail .bss 0x69ccc4, and the SIBLING of advmgr.h's gMapVisibilityBit
+// Retail .bss 0x69ccc4, and the SIBLING of advmgr.h's giCurWatchPlayerBit
 // (0x69ccbc) rather than an alias of it - it has 38 relocation sites of
 // its own, and advManager::ProcessHover gates fog on it with the same
-// `test byte ptr [...], al` shape. game::Load's tail writes the pair one
-// after the other and that is what separates them: 0x69ccbc takes
-// `1 << giCurWatchPlayer` (the acting player) while this one takes
-// `1 << gNetLocalGamePos` (this machine's own seat). The name is project-assigned:
-// no Dreamcast or NH3API symbol covers this byte.
+// `test byte ptr [...], al` shape. This one is `1 << giCurPlayer`, the
+// ACTING player (SetupFirstPlayer, NextPlayer, game::Load's tail);
+// 0x69ccbc is `1 << giCurWatchPlayer`, the local viewer
+// (GetLocalPlayerGamePos). Dreamcast spelling.
 extern unsigned char giCurPlayerBit;
 // E:\gamedcs\philai.cpp:4126; defined in philai.cpp, called by game::NewMap
 // and game::Load.
@@ -1841,9 +1840,10 @@ extern int gbInNewGameSetup;
 // --- the local-player pair, read by GetLocalPlayer and
 // GetLocalPlayerGamePos (both in this TU). The mode selector they
 // branch on is iMPNetProtocol, in netgame.h.
-// 0x69cca8: the hot-seat game position of this machine's player - the
-// dword eight bytes ahead of gpCurrentPlayer, and range-checked
-// against [0,8) before use.
+// 0x69cca8: the game position of the player whose turn it is
+// (gpCurPlayer = &player[giCurPlayer]) - the dword eight bytes ahead of
+// gpCurrentPlayer, and range-checked against [0,8) before use. Only
+// under hot-seat is that also this machine's player.
 DATA(0x0069cca8)
 extern int giCurPlayer;                // .bss 0x69cca8
 
