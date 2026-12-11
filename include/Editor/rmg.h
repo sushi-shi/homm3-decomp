@@ -518,13 +518,11 @@ struct TRmgMapPosition : TRmgPoint {
     // then x, y and z stored (inline cost 58; the member-initializer form
     // was 48). Adopted 2026-12-10 as the base of the RMG cascade: with it
     // and placeGuard's named zone index, createGroundConnection and
-    // placeSeerHutForArtifact are exact in the game. Still below 100 under
-    // it: game floodWaterZoneDistances (94.24; byte-equal at /Od, and every
-    // callee it expands but getMapItem is /Od-identical), buildRoadCostMap
-    // (99.70), addGuard; editor canPlaceObject, canFitObject,
-    // canPlaceTreasureGroup, addGuard. The /Od getMapItem(TRmgMapPosition)
-    // spelling does not help floodWaterZoneDistances and lowers
-    // scoreObjectPlacement and fillZoneArea.
+    // placeSeerHutForArtifact are exact in the game; floodWaterZoneDistances,
+    // buildRoadCostMap and createRiverToOutlet are exact with it since the
+    // cell's cost words are bitfields of TRmgMapItem (2026-12-11). The /Od
+    // getMapItem(TRmgMapPosition) spelling (cost 55) still lowers
+    // floodWaterZoneDistances, scoreObjectPlacement and fillZoneArea.
     VA(0x005355C0, 0x1A)
     TRmgMapPosition(int newX, int newY, int newZ)
     {
@@ -823,25 +821,6 @@ void subdivideRmgNoiseRegion(std::vector<TRmgNoiseRegion>& pending,
     int centerValue);
 
 class type_object;
-
-struct TRmgMovementCost {
-    unsigned m_cost : 16;
-    // Zone flood 0x53f1a0 clears this high word at the seed (0x53f242),
-    // stays in the supplied zone (0x53f339), and relaxes it with step
-    // costs 2/3 (0x53f34a..0x53f377). Ground-connection selection reads
-    // it at 0x5412e9..0x5412ef to rank candidate crossings.
-    unsigned m_zonePathCost : 16;
-};
-
-// The connection pass extracts the signed zone id from bits 16..23 with
-// `shl 8; sar 24` while ranking candidate squares by the low word.  Keeping
-// both fields in one dword reproduces the retail bitfield loads rather than
-// masking raw storage in the algorithm.
-struct TRmgZoneCellState {
-    unsigned m_objectDistance : 16;
-    signed m_zone : 8;
-    signed m_connectionZone : 8;
-};
 
 // The six-bit signed land field is fixed by retail's `shl 26; sar 26`
 // extraction in the river-delta path.  The four-bit field at bit 26 is
@@ -1249,8 +1228,26 @@ SIZE(type_hero, 0x2c);
 struct TRmgMapItem {
     std::vector<type_object*> m_objects;    // +0x00
     TRmgMapPosition m_previousTile;         // +0x10
-    TRmgMovementCost m_movement;            // +0x1c
-    TRmgZoneCellState m_zoneState;           // +0x20
+    // The two cost words are bitfields of the cell itself, not members of
+    // nested records: every access in the /Od SoD 3.1 game is a plain
+    // field mask either way, but a nested record costs each access two
+    // more IL tuples, and retail's inline decisions need the lighter
+    // accessors (setMovementCost at 39, a free site; setZonePath at 60):
+    // with them buildRoadCostMap, floodWaterZoneDistances and
+    // createRiverToOutlet are exact under the /Od TRmgMapPosition(x, y, z)
+    // (lane GA, 2026-12-11). The tile, tile-data and connection words stay
+    // records: TRmgMapItem::clear copies two of them whole.
+    unsigned m_cost : 16;                   // +0x1c
+    // Zone flood 0x53f1a0 clears this high word at the seed (0x53f242),
+    // stays in the supplied zone (0x53f339), and relaxes it with step
+    // costs 2/3 (0x53f34a..0x53f377). Ground-connection selection reads
+    // it at 0x5412e9..0x5412ef to rank candidate crossings.
+    unsigned m_zonePathCost : 16;
+    // The connection pass extracts the signed zone id from bits 16..23
+    // with `shl 8; sar 24` while ranking candidate squares by the low word.
+    unsigned m_objectDistance : 16;         // +0x20
+    signed m_zone : 8;
+    signed m_connectionZone : 8;
     TRmgGroundTile m_tile;                  // +0x24
     TRmgGroundTileData m_tileData;          // +0x28
     TRmgBorderConnection m_connection;  // +0x2c
@@ -1259,25 +1256,25 @@ struct TRmgMapItem {
     // cell's zone through it: the inline site restores retail's call set in
     // placeSeerHutForArtifact (game 94.22 -> 99.05 with that function's other
     // two facts). Other zone reads stay direct until measured.
-    int getZone() const { return m_zoneState.m_zone; }
+    int getZone() const { return m_zone; }
     // The /Od SoD 3.1 game's setter (0x60b610). Role-derived name.
-    void setZone(int zone) { m_zoneState.m_zone = zone; }
+    void setZone(int zone) { m_zone = zone; }
     // The /Od SoD 3.1 game's getter (0x610f40). Role-derived name.
-    int getConnectionZone() const { return m_zoneState.m_connectionZone; }
+    int getConnectionZone() const { return m_connectionZone; }
 
     // The object-distance flood's cost word. The /Od SoD 3.1 game keeps
     // both out of line (0x611430, 0x611460, behind addObject, their first
     // caller). Role-derived names.
-    unsigned int getObjectDistance() const { return m_zoneState.m_objectDistance; }
-    void setObjectDistance(int distance) { m_zoneState.m_objectDistance = distance; }
+    unsigned int getObjectDistance() const { return m_objectDistance; }
+    void setObjectDistance(int distance) { m_objectDistance = distance; }
 
     // Routing reads of the /Od SoD 3.1 game (movement cost 0x5ff450, road
     // type 0x5ff800, blocked sides 0x61ec30, predecessor 0x611d20, outlet
     // mark 0x601150). Role-derived names.
-    unsigned int getMovementCost() const { return m_movement.m_cost; }
+    unsigned int getMovementCost() const { return m_cost; }
     // The /Od SoD 3.1 game's zone-crossing reads (path cost 0x5ff420,
     // direction 0x6130b0, both in createGroundConnection). Role-derived names.
-    unsigned int getZonePathCost() const { return m_movement.m_zonePathCost; }
+    unsigned int getZonePathCost() const { return m_zonePathCost; }
     unsigned int getConnectionDirection() const { return m_tileData.m_connectionDirection; }
     int getRoadType() const { return m_tile.m_roadType; }
     unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
@@ -1391,10 +1388,7 @@ struct TRmgMapItem {
     // flood (0x24be74, 0x24bf94) keep the const vector data() call that
     // CodeWarrior retains one inline level below a const accessor, as in
     // getObjectType's expansions; direct subscripts expand it. The /Od
-    // SoD 3.1 game's body (0x5ff740) returns the pointer by value; that
-    // spelling keeps scoreObjectPlacement exact but lowers the game's
-    // buildRoadCostMap (100 -> 99.70) until that function takes its /Od
-    // shape too, so the subscript's const reference stays for now.
+    // SoD 3.1 game's body (0x5ff740) returns the pointer by value.
     // Role-derived name.
     type_object* getObject(int index) const { return m_objects[index]; }
     // The /Od SoD 3.1 game's object count (0x602310). Role-derived name.
@@ -1430,10 +1424,15 @@ struct TRmgMapItem {
     // boundary is inferred from those repeated x86 copies; the name is
     // provisional because Dreamcast contains no RMG compiland. Keeping
     // the scalar cost write and struct assignment directly in each caller
-    // loses that snapshot in BuildRoadCostMap.
-    void setMovementCost(int cost, TRmgMapPosition previous)
+    // loses that snapshot in BuildRoadCostMap. The /Od SoD 3.1 game
+    // (0x6000d0) also resets cells through it with the constant 32000
+    // (resetMovementCosts, buildZoneConnectionPaths, prepareJunctionZone).
+    // The cost is unsigned, the bitfield's own type: with an int the map
+    // editor's resetMovementCosts writes the constant as an xor (98.21)
+    // and the game's createRoads and createRiverToJoin fall below 100.
+    void setMovementCost(unsigned int cost, TRmgMapPosition previous)
     {
-        m_movement.m_cost = cost;
+        m_cost = cost;
         m_previousTile = previous;
     }
 
@@ -1447,21 +1446,11 @@ struct TRmgMapItem {
     VA_AT(h3maped, 0x004a59e2, 0x41)
     void setZonePath(int cost, int direction, int connectionZone)
     {
-        m_movement.m_zonePathCost = cost;
+        m_zonePathCost = cost;
         m_tileData.m_connectionDirection = direction;
-        m_zoneState.m_connectionZone = connectionZone;
+        m_connectionZone = connectionZone;
     }
 
-    // CreateRiver's reset pass copies a by-value predecessor before a
-    // constant 32000 cost write, motivating this ordinary reset helper.
-    // Its role name is provisional; Dreamcast has no RMG compiland.  A
-    // generic cost parameter instead lowers the constant write as XOR,
-    // whereas retail retains the constant AND/OR form.
-    void resetMovement(TRmgMapPosition previous)
-    {
-        m_movement.m_cost = 32000;
-        m_previousTile = previous;
-    }
 };
 
 // Each path mark is stored as the given byte; setting one clears the other.
@@ -1504,7 +1493,7 @@ inline void TRmgMapItem::removeObject(type_object* object)
             m_tileData.m_objectEntrance = 0;
             m_tileData.m_passable = 1;
         }
-        m_zoneState.m_objectDistance = 32700;
+        m_objectDistance = 32700;
     }
 }
 
@@ -1640,10 +1629,10 @@ public:
     // and 3 lose; the index forms and `m_mapItems + rows + x` do not). That
     // spelling leaves both retained Windows bodies byte-identical but costs
     // cb 55, not 53: the game's connectZones (floodShipyardWater's nested
-    // lookup has budget 53) and floodWaterZoneDistances (the helper's
-    // position insert: 62 against 64) lose their exact state (96.86, 94.24);
-    // the editor is unchanged. Not adopted until those two budgets are
-    // explained.
+    // lookup has budget 53) and floodWaterZoneDistances (its helper's
+    // position insert needs all of its budget at 53) lose their exact
+    // state; the editor is unchanged. Not adopted until those two budgets
+    // are explained.
     VA(0x005378E0, 0x27)
     VA_AT(h3maped, 0x0049eb6d, 0x20)
     TRmgMapItem* getMapItem(TRmgMapPosition point)
@@ -2362,8 +2351,6 @@ public:
 SIZE(TRmgMapPosition, 0x0c);
 SIZE(TRmgPoint, 0x08);
 SIZE(TTilePoint, 0x08);
-SIZE(TRmgMovementCost, 0x04);
-SIZE(TRmgZoneCellState, 0x04);
 SIZE(TRmgGroundTile, 0x04);
 SIZE(TRmgGroundTileData, 0x04);
 SIZE(TRmgBorderConnection, 0x04);

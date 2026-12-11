@@ -486,10 +486,11 @@ The first eighty-six evidence passes handle 312 of the starting declarations:
   that limit from their proven reference names and surrounding anchors.
   One full VC6 checkpoint passes with all current scores unchanged.
 
-- TRmgMovementCost's upper halfword is now m_zonePathCost. Retail flood
-  0x53f1a0 zeros it at the seed, limits neighbours to the supplied zone,
-  and relaxes their costs by 2/3 per step. Ground-connection selection
-  reads the same high word at 0x5412e9 to rank empty crossing candidates.
+- The movement word's upper halfword is now m_zonePathCost (a bitfield of
+  TRmgMapItem itself since 2026-12-11). Retail flood 0x53f1a0 zeros it at
+  the seed, limits neighbours to the supplied zone, and relaxes their
+  costs by 2/3 per step. Ground-connection selection reads the same high
+  word at 0x5412e9 to rank empty crossing candidates.
   This name is derived from retail behavior; the 16-bit layout and the
   independent low-halfword movement cost remain intact. One full VC6
   checkpoint passes with all current matching scores unchanged.

@@ -769,11 +769,11 @@ void TRmgMapItem::clear()
     tileData.m_riverOutletTarget = 0;
     tileData.m_nearRiver = 0;
     m_connection = connection;
-    m_movement.m_cost = RMG_CLEARED_CELL_COST;
-    m_movement.m_zonePathCost = RMG_CLEARED_CELL_COST;
-    m_zoneState.m_objectDistance = RMG_CLEARED_CELL_COST;
-    m_zoneState.m_zone = RMG_NO_ZONE;
-    m_zoneState.m_connectionZone = RMG_NO_ZONE;
+    m_cost = RMG_CLEARED_CELL_COST;
+    m_zonePathCost = RMG_CLEARED_CELL_COST;
+    m_objectDistance = RMG_CLEARED_CELL_COST;
+    m_zone = RMG_NO_ZONE;
+    m_connectionZone = RMG_NO_ZONE;
     m_previousTile.m_x = RMG_NO_POSITION;
     m_tileData = tileData;
 }
@@ -864,7 +864,7 @@ bool type_random_map::hasConnectedOutline(
                 blocked = true;
             if ((item->getLandType() == eTerrainWater) != waterZone)
                 blocked = true;
-            if (item->m_zoneState.m_zone != zoneIndex)
+            if (item->m_zone != zoneIndex)
                 blocked = true;
         }
         if (blocked && !previouslyBlocked) {
@@ -987,7 +987,7 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
     std::vector<int> costs;
     std::vector<TRmgMapPosition> positions;
     TRmgMapItem* seed = getMapItem(position);
-    int zone = seed->m_zoneState.m_zone;
+    int zone = seed->m_zone;
     positions.push_back(position);
     costs.push_back(0);
     seed->setMovementCost(0, TRmgMapPosition(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
@@ -997,9 +997,9 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
         TRmgMapItem* current = getMapItem(currentPosition);
         positions.pop_back();
         costs.pop_back();
-        int currentZone = current->m_zoneState.m_zone;
+        int currentZone = current->m_zone;
         int currentCost = currentZone == zone
-            ? current->m_movement.m_cost : current->m_movement.m_zonePathCost;
+            ? current->m_cost : current->m_zonePathCost;
         int direction = RMG_DIRECTION_COUNT;
         if (current->isObjectEntrance()) {
             int objectType = current->getObjectType();
@@ -1013,7 +1013,7 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
                 || nextPosition.m_y < 0 || nextPosition.m_y >= getHeight())
                 continue;
             TRmgMapItem* next = getMapItem(nextPosition);
-            if (next->m_zoneState.m_zone < 0 || !next->isPassable())
+            if (next->m_zone < 0 || !next->isPassable())
                 continue;
             if (next->isObjectEntrance()) {
                 int objectType = next->getObjectType();
@@ -1024,11 +1024,11 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
                     && direction > RMG_DIRECTION_EAST && direction < RMG_DIRECTION_WEST)
                     continue;
             }
-            if (next->m_zoneState.m_zone != zone) {
+            if (next->m_zone != zone) {
                 cost = currentCost + 10;
-                if (currentZone != zone && currentZone != next->m_zoneState.m_zone)
+                if (currentZone != zone && currentZone != next->m_zone)
                     continue;
-                if (next->m_movement.m_zonePathCost <= cost)
+                if (next->m_zonePathCost <= cost)
                     continue;
                 next->setZonePath(cost, direction - 4, zone);
             } else {
@@ -1036,7 +1036,7 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
                     continue;
                 if (next->getLandType() == eTerrainWater)
                     cost = currentCost + 10;
-                if (next->m_movement.m_cost <= cost)
+                if (next->m_cost <= cost)
                     continue;
                 if (!currentCost && next->hasPathClearance()
                     && (next->getLandType() != eTerrainWater || waterZone))
@@ -1085,14 +1085,14 @@ bool type_random_map::isPlacementBlocked(
             TRmgMapItem* item = getMapItem(TRmgMapPosition(position.m_x - x, position.m_y - y, position.m_z));
             if (prototype.getBCellTrigger(maskPoint.m_x, maskPoint.m_y)) {
                 if (!item->isPassable()
-                    || item->isObjectEntrance() || item->m_zoneState.m_zone != zoneIndex)
+                    || item->isObjectEntrance() || item->m_zone != zoneIndex)
                     return true;
                 if (rejectObstacleFill && item->hasObstacleFill())
                     return true;
             }
             if (!prototype.getBCellPassable(maskPoint.m_x, maskPoint.m_y)) {
                 if (!item->isPassable()
-                    || item->isObjectEntrance() || item->m_zoneState.m_zone != zoneIndex)
+                    || item->isObjectEntrance() || item->m_zone != zoneIndex)
                     return true;
                 if (item->getLandType() == eTerrainWater) {
                     if (prototype.getSlotCategory() != eCategoryGeneric
@@ -1454,10 +1454,12 @@ void TRmgMapItem::setRiver(int riverType, int frame,
 
 // Written out like the road adapter's: retail emits the class's deleting
 // destructor (0x5324e0) and destructor (0x532510) here, behind
-// type_road_map::getTerrain and ahead of setTile.
+// type_road_map::getTerrain and ahead of setTile. The /Od SoD 3.1 game
+// (0x5f8b30) stores the vptr before the map pointer: assigned in the body.
 MAC_ADDRESS(0x22eed4, 0x18)
-type_river_map::type_river_map(type_random_map* newMap) : m_map(newMap)
+type_river_map::type_river_map(type_random_map* newMap)
 {
+    m_map = newMap;
 }
 
 // Mac 0x22f09c..0x22f0c0 walks one point (-0x20/-0x1c) through both
@@ -3883,9 +3885,9 @@ void t_abstract_random_generator::addObject(type_object* object, TRmgMapPosition
 // named local declared after bounds. Every if body is braced: with the /Od
 // isPassable (cost 44, no longer a free site) retail's expanded bitset
 // test in getBCellPassable needs root cost 1120..1140 against 1109 unbraced
-// (replay); the braced body costs 1129 and both images are exact. The same
-// held for the /Od-shaped buildRoadCostMap (1128 or more against 1112), so
-// braced if bodies are read as the original style of these two passes.
+// (replay); the braced body costs 1129 and both images are exact. Still
+// needed with the cost words folded into the cell (unbraced: game 80.00,
+// editor 97.42); buildRoadCostMap no longer needs its braces.
 // FLAGGED FOR CLEANUP (accepted for 100%): the braced if bodies, a root-cost
 // device without native proof (2026-12-10; docs/cleanup/levers.md).
 VA(0x005373A0, 0x53D)
@@ -5017,8 +5019,8 @@ void type_random_map_generator::calculateZoneBounds()
     for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
         for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
             for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++item) {
-                if (item->m_zoneState.m_zone >= 0)
-                    m_zones[item->m_zoneState.m_zone]->extendBounds(position);
+                if (item->m_zone >= 0)
+                    m_zones[item->m_zone]->extendBounds(position);
             }
         }
     }
@@ -5124,7 +5126,7 @@ void type_random_map_generator::drawIrregularZoneBoundary(
             position.m_y = cppMax<long>(position.m_y, 0);
             position.m_y = cppMin<long>(position.m_y, m_map.m_mapHeight - 1);
             TRmgMapItem* item = getMapItem(position);
-            item->m_zoneState.m_zone = zoneIndex;
+            item->m_zone = zoneIndex;
             if (markBoundary)
                 item->m_tileData.m_paintZoneTerrain = 1;
             from = to;
@@ -5188,7 +5190,7 @@ void type_random_map_generator::drawStraightZoneBoundary(
     int error = major / 2;
     while (from != to) {
         TRmgMapItem* item = m_map.getMapItem(from.m_x, from.m_y, level);
-        item->m_zoneState.m_zone = zoneIndex;
+        item->m_zone = zoneIndex;
         if (markBoundary)
             item->m_tileData.m_paintZoneTerrain = 1;
         error += minor;
@@ -5200,7 +5202,7 @@ void type_random_map_generator::drawStraightZoneBoundary(
         }
     }
     TRmgMapItem* lastItem = m_map.getMapItem(from.m_x, from.m_y, level);
-    lastItem->m_zoneState.m_zone = zoneIndex;
+    lastItem->m_zone = zoneIndex;
 }
 
 // The zone coordinator at 0x53e050 calls this with its generator receiver
@@ -5418,7 +5420,7 @@ void type_random_map_generator::drawIslandBoundary(TRmgPoint from, TRmgPoint to,
             position.m_y = cppMax<long>(position.m_y, 0);
             position.m_y = cppMin<long>(position.m_y, m_map.m_mapHeight - 1);
             TRmgMapItem* item = m_map.getMapItem(position);
-            if (item->m_zoneState.m_zone == zoneIndex)
+            if (item->m_zone == zoneIndex)
                 item->m_tileData.m_paintZoneTerrain = 1;
             from = to;
         } else {
@@ -5510,7 +5512,7 @@ void type_random_map_generator::recenterZone(TRmgZone* zone)
     total.m_y = 0;
     for (cell.m_y = bounds.m_minimumY; cell.m_y < bounds.m_maximumY; ++cell.m_y) {
         for (cell.m_x = bounds.m_minimumX; cell.m_x < bounds.m_maximumX; ++cell.m_x) {
-            if (m_map.getMapItem(cell)->m_zoneState.m_zone == zoneIndex) {
+            if (m_map.getMapItem(cell)->m_zone == zoneIndex) {
                 ++count;
                 total.m_x += cell.m_x;
                 total.m_y += cell.m_y;
@@ -6162,7 +6164,7 @@ void type_random_map_generator::paintZoneTerrain()
         for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
             for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
                 TRmgMapItem* item = m_map.getMapItem(position);
-                if (item->m_zoneState.m_zone == zoneIndex && item->shouldPaintZoneTerrain())
+                if (item->m_zone == zoneIndex && item->shouldPaintZoneTerrain())
                     brush.paintRectangle(position.m_x, position.m_y, 1, 1);
             }
         }
@@ -6382,24 +6384,14 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
 // locals at function scope in its frame order, one cell pointer for the
 // seed, the popped cell and the neighbours, the path cost through
 // getZonePathCost() and the zone through getZone(), the neighbour bounds
-// as field reads. Both images are exact (the getX()/getY() bounds were
-// needed before only to balance the direct cell fields). With the /Od
-// TRmgMapPosition(x, y, z) body (cost 58 against 48) the game copy drops to
-// 94.24: the replay wants that constructor at 41..50 here, and at 56..63 in
-// createGroundConnection.
-// Replay of the traced budgets (2026-12-10, lane MR3): retail expands the
-// helper's position insert (64) only when its nested budget
-// (B - insertRmgWorkItem) / 3 reaches 106, where B is what is left after the
-// charged sites before it: 3 x getMapItem(position) + 2 x setZonePath +
-// operator+ + the constructor it expands + insertRmgWorkItem <= 538. With
-// the /Od constructor (58) the cheapest spellings that keep each callee's
-// /Od body give 3 x 53 + 2 x 62 + 56 + 58 + 145 = 542 (getMapItem's /Od
-// form is 55; setZonePath(unsigned, unsigned, int) is its cheapest /Od
-// spelling; operator+ and insertRmgWorkItem have none cheaper, the helper's
-// cost-neutral respellings measure 143..151). Every single change that
-// closes it is outside those spellings: the constructor at <= 54 with
-// setZonePath at 62, insertRmgWorkItem at 128..134 (which also closes
-// buildRoadCostMap), or getMapItem(position) at <= 50.
+// as field reads. Both images are exact.
+// Budget (replay, lanes MR3 and GA): retail expands insertRmgWorkItem's
+// position insert (64) only when that helper's nested budget
+// (B - insertRmgWorkItem) / 3 reaches 106, B being what the charged sites
+// before it leave of 1000: two vector constructors, 3 x getMapItem(position),
+// 2 x setZonePath, size(), operator+ and the /Od TRmgMapPosition(x, y, z)
+// it expands (58). With the cost words as nested records setZonePath cost
+// 64 and B fell 8 short (94.24); as bitfields of the cell it costs 60.
 VA(0x0053F1A0, 0x2C6)
 MAC_ADDRESS(0x240ee4, 0x358)
 void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position, int zoneIndex)
@@ -6496,7 +6488,7 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
     for (position.m_y = surrounding.m_minimumY; position.m_y < surrounding.m_maximumY; ++position.m_y) {
         for (position.m_x = surrounding.m_minimumX; position.m_x < surrounding.m_maximumX; ++position.m_x) {
             item = getMapItem(position);
-            if (item->m_zoneState.m_zone != zoneIndex)
+            if (item->m_zone != zoneIndex)
                 floodWaterZoneDistances(position, zoneIndex);
         }
     }
@@ -6509,7 +6501,7 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
         for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
             for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
                 item = m_map.getMapItem(position);
-                if (item->m_movement.m_zonePathCost >= RMG_ISLAND_CLEARANCE)
+                if (item->m_zonePathCost >= RMG_ISLAND_CLEARANCE)
                     candidates.push_back(position);
             }
         }
@@ -6517,7 +6509,7 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
             break;
         position = candidates[rand() % candidates.size()];
         item = m_map.getMapItem(position);
-        int range = item->m_movement.m_zonePathCost / 3 - 5;
+        int range = item->m_zonePathCost / 3 - 5;
         int radius = rand() % range + RMG_ISLAND_MINIMUM_RADIUS;
         if (radius > RMG_ISLAND_MAXIMUM_RADIUS)
             radius = RMG_ISLAND_MAXIMUM_RADIUS;
@@ -6577,7 +6569,7 @@ void type_random_map_generator::markZoneBoundaryObstacles()
     for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
         for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
             for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++current) {
-                int zoneIndex = current->m_zoneState.m_zone;
+                int zoneIndex = current->m_zone;
                 if (zoneIndex < 0 || current->getLandType() == eTerrainWater)
                     continue;
                 TRmgZoneBounds bounds;
@@ -6592,7 +6584,7 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         item = getMapItem(nearby);
-                        int otherZone = item->m_zoneState.m_zone;
+                        int otherZone = item->m_zone;
                         if (otherZone < 0) {
                             if (item->getLandType() == eTerrainWater)
                                 found = true;
@@ -6687,10 +6679,10 @@ void type_random_map_generator::repairWaterZoneBorders()
     for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
         for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
             for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++current) {
-                int zoneIndex = current->m_zoneState.m_zone;
+                int zoneIndex = current->m_zone;
                 if (zoneIndex < 0 || current->getLandType() != eTerrainWater)
                     continue;
-                int destinationZone = current->m_zoneState.m_connectionZone;
+                int destinationZone = current->m_connectionZone;
                 if (destinationZone < 0)
                     continue;
 
@@ -6888,7 +6880,7 @@ void type_random_map_generator::buildZoneConnectionPaths()
         previous.m_x = RMG_NO_POSITION;
         previous.m_y = RMG_NO_POSITION;
         previous.m_z = RMG_NO_POSITION;
-        item->resetMovement(previous);
+        item->setMovementCost(RMG_UNREACHED_COST, previous);
         ++item;
     }
     for (unsigned int zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {
@@ -6906,7 +6898,7 @@ void type_random_map_generator::buildZoneConnectionPaths()
              pathPosition.m_y < bounds.m_maximumY && !found; ++pathPosition.m_y) {
             for (pathPosition.m_x = bounds.m_minimumX; pathPosition.m_x < bounds.m_maximumX; ++pathPosition.m_x) {
                 TRmgMapItem* current = m_map.getMapItem(pathPosition);
-                if (current->m_zoneState.m_zone == zoneIndex
+                if (current->m_zone == zoneIndex
                     && (current->getLandType() != eTerrainWater || zone->m_terrain == eTerrainWater)
                     && static_cast<int>(current->m_objects.size()) <= 0) {
                     seed = pathPosition;
@@ -6934,8 +6926,8 @@ void type_random_map_generator::buildZoneConnectionPaths()
         for (pathPosition.m_y = bounds.m_minimumY; pathPosition.m_y < bounds.m_maximumY; ++pathPosition.m_y) {
             for (pathPosition.m_x = bounds.m_minimumX; pathPosition.m_x < bounds.m_maximumX; ++pathPosition.m_x) {
                 TRmgMapItem* current = m_map.getMapItem(pathPosition);
-                if (current->m_zoneState.m_zone == zoneIndex
-                    && current->hasPathClearance() && current->isPassable() && current->m_movement.m_cost
+                if (current->m_zone == zoneIndex
+                    && current->hasPathClearance() && current->isPassable() && current->m_cost
                     && current->getLandType() != eTerrainWater) {
                     openConnectionPath(pathPosition, RMG_WIDE_CONNECTION_PATH);
                     m_map.floodConnectionCosts(pathPosition, zone->m_terrain == eTerrainWater);
@@ -7316,7 +7308,7 @@ void type_random_map_generator::placeGuard(int value, TRmgMapPosition position)
 // 99.03): retail's early-return destructor expansion needs root cost
 // 886..911 (919 here) or a heavier TRmgMapPosition(x, y, z). The /Od body of
 // that constructor (the base default-constructed, then three stores) makes
-// this function exact but lowers floodWaterZoneDistances (see there).
+// this function exact.
 VA(0x00541140, 0x63A)
 MAC_ADDRESS(0x243af8, 0x53c) // anchor-callee ConnectZones 0x543550; retail-only
 bool type_random_map_generator::createGroundConnection(
@@ -7934,7 +7926,7 @@ bool type_random_map_generator::placeObjectInZone(type_object* object, TRmgZone*
     position.m_z = zone->getLevelPosition().m_z;
     for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
         for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
-            if (getMapItem(position)->m_zoneState.m_zone == zoneIndex
+            if (getMapItem(position)->m_zone == zoneIndex
                 && m_map.canPlaceObject(properties, position, zone))
                 candidates.push_back(position);
         }
@@ -7975,8 +7967,8 @@ bool type_random_map_generator::placeMonolithBorderGuard(
     const int directionCount = sizeof(offsets) / sizeof(offsets[0]);
     buildZoneConnectionPaths();
     TRmgMapItem* item = m_map.getMapItem(position.m_x, position.m_y, position.m_z);
-    int zoneIndex = item->m_zoneState.m_zone;
-    unsigned movementCost = item->m_movement.m_cost;
+    int zoneIndex = item->m_zone;
+    unsigned movementCost = item->m_cost;
     if (movementCost >= RMG_REACHED_COST_LIMIT)
         return false;
     if (movementCost > 0) {
@@ -7986,7 +7978,7 @@ bool type_random_map_generator::placeMonolithBorderGuard(
         for (direction = 0; direction < directionCount; ++direction) {
             borderPosition = position + offsets[direction];
             TRmgMapItem* nearby = m_map.getMapItem(borderPosition);
-            if (nearby->m_zoneState.m_zone == zoneIndex
+            if (nearby->m_zone == zoneIndex
                 && nearby->hasPathClearance())
                 break;
         }
@@ -8169,7 +8161,7 @@ void type_random_map_generator::connectZones()
         for (position.m_y = 0; position.m_y < m_map.getHeight(); ++position.m_y) {
             for (position.m_x = 0; position.m_x < m_map.getWidth();
                  ++position.m_x, ++mapItem) {
-                if (mapItem->m_zoneState.m_connectionZone < 0)
+                if (mapItem->m_connectionZone < 0)
                     continue;
 
                 if (mapItem->getLandType() == eTerrainWater
@@ -8180,8 +8172,8 @@ void type_random_map_generator::connectZones()
                 TRmgMapItem* otherMapItem = m_map.getMapItem(
                     position + g_rmgDirections[direction]);
                 if (otherMapItem->getLandType() != eTerrainWater
-                    && otherMapItem->m_zoneState.m_zone
-                           != mapItem->m_zoneState.m_zone) {
+                    && otherMapItem->m_zone
+                           != mapItem->m_zone) {
                     borderItems.push_back(mapItem);
                     borderPositions.push_back(position);
                 }
@@ -8276,7 +8268,7 @@ void type_random_map_generator::connectZones()
             type_object* object = m_objects[objectIndex];
             if (object->m_properties->m_prototype->getType() == SHIPYARD) {
                 position = object->getPosition();
-                if (m_map.getMapItem(position)->m_zoneState.m_zone == zoneIndex) {
+                if (m_map.getMapItem(position)->m_zone == zoneIndex) {
                     floodShipyardWater(object);
                 }
             }
@@ -8361,7 +8353,7 @@ void type_random_map_generator::decorateUnderground()
             for (int x = bounds.m_minimumX; x < bounds.m_maximumX; ++x) {
                 TRmgMapItem* item = m_map.getMapItem(x, y, RMG_UNDERGROUND_LEVEL);
                 if (item->getLandType() == eTerrainRock
-                    && item->m_zoneState.m_zone == zone
+                    && item->m_zone == zone
                     && (item->hasPathClearance() || item->m_objects.size())) {
                     if (terrain != currentTerrain) {
                         brush.changeTerrain(terrain, RMG_BRUSH_STRENGTH);
@@ -8624,7 +8616,7 @@ void type_random_map_generator::connectJunctionEntrance(TRmgPoint from, TRmgPoin
             long y = cppMax<long>(from.m_y, 0);
             y = cppMin<long>(y, m_map.m_mapHeight - 1);
             TRmgMapItem* item = m_map.getMapItem(x, y, position.m_z);
-            if (item->m_zoneState.m_zone == zoneIndex) {
+            if (item->m_zone == zoneIndex) {
                 item->setPathClearance(1);
                 TRmgZoneBounds bounds;
                 bounds.m_minimumX = cppMax<long>(x - 1, 0);
@@ -8634,7 +8626,7 @@ void type_random_map_generator::connectJunctionEntrance(TRmgPoint from, TRmgPoin
                 for (int row = bounds.m_minimumY; row < bounds.m_maximumY; ++row) {
                     for (int column = bounds.m_minimumX; column < bounds.m_maximumX; ++column) {
                         TRmgMapItem* nearby = m_map.getMapItem(column, row, position.m_z);
-                        if (nearby->m_zoneState.m_zone == zoneIndex)
+                        if (nearby->m_zone == zoneIndex)
                             nearby->setObstacleFill(0);
                     }
                 }
@@ -8688,13 +8680,13 @@ void type_random_map_generator::prepareJunctionZone(TRmgZone* zone)
     for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
         for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
             TRmgMapItem* item = m_map.getMapItem(position);
-            if (item->m_zoneState.m_zone == zoneIndex
+            if (item->m_zone == zoneIndex
                 && item->getLandType() != eTerrainWater) {
                 TRmgMapPosition previous;
                 previous.m_x = RMG_NO_POSITION;
                 previous.m_y = RMG_NO_POSITION;
                 previous.m_z = RMG_NO_POSITION;
-                item->resetMovement(previous);
+                item->setMovementCost(RMG_UNREACHED_COST, previous);
                 if (static_cast<int>(item->m_objects.size()) <= 0)
                     item->setObstacleFill(1);
             }
@@ -8714,11 +8706,11 @@ void type_random_map_generator::prepareJunctionZone(TRmgZone* zone)
         position.m_x = from.m_x;
         position.m_y = from.m_y;
         item = m_map.getMapItem(position);
-        unsigned int cost = item->m_movement.m_cost;
+        unsigned int cost = item->m_cost;
         if (!cost || cost > RMG_REACHED_COST_LIMIT)
             continue;
         TRmgMapPosition previous = position;
-        while (item->m_movement.m_cost > 0) {
+        while (item->m_cost > 0) {
             previous = item->m_previousTile;
             item = m_map.getMapItem(previous);
         }
@@ -8753,7 +8745,7 @@ void type_random_map_generator::prepareZoneConnections()
             for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++item) {
                 if (!item->hasObstacleFill() && item->isPassable() && !item->isObjectEntrance()
                     && static_cast<int>(item->m_objects.size()) <= 0
-                    && item->m_zoneState.m_zone < 0 && item->getLandType() != eTerrainWater
+                    && item->m_zone < 0 && item->getLandType() != eTerrainWater
                     && item->getLandType() != eTerrainRock)
                     m_map.markObstacleFillPatch(position);
             }
@@ -9050,7 +9042,7 @@ bool type_random_map_generator::tryPlacePrimaryTown(
     TRmgZoneBounds bounds = zone->m_bounds;
     for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
         for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-            if (getMapItem(nearby)->m_zoneState.m_zone != zoneIndex)
+            if (getMapItem(nearby)->m_zone != zoneIndex)
                 continue;
             int dy = nearby.m_y - position.m_y;
             int dx = nearby.m_x - position.m_x;
@@ -10123,20 +10115,12 @@ void type_random_map_generator::countPrimaryTownZones()
 // monolith destinations and the neighbours; the monolith tests as nested
 // ifs reading the table entry each time; the water and passability tests
 // as separate continues; the off-road cost first; the diagonal factor as
-// `stepCost += stepCost * 2` (lea, where `*= 3` is an imul). Braced if
-// bodies give root cost 1132; retail's final insertion expands its count
-// insert from 1128 up, the unbraced body is 1112 (99.70). See
-// decorateMapCell.
-// Under the /Od TRmgMapPosition(x, y, z) (58), getPosition by reference and
-// the /Od getObjectType (49) the braced root costs 1122 and the game copy is
-// 99.70: the last helper expansion's count insert needs its nested budget
-// (B - insertRmgWorkItem) / 3 at 170, 42 more than B leaves (replay,
-// 2026-12-10). Single changes that close it: root cost >= 1143,
-// insertRmgWorkItem at <= 134 (128 keeps it out of the editor's candidates),
-// getObjectType at <= 40 (its /Od body has the named prototype local; the
-// cheapest form without it is 42). The editor copy is exact.
-// FLAGGED FOR CLEANUP (accepted for 100%): the braced if bodies, a root-cost
-// device without native proof (2026-12-10; docs/cleanup/levers.md).
+// `stepCost += stepCost * 2` (lea, where `*= 3` is an imul). Both images
+// are exact. Retail's last insertion expands its count insert: with the
+// cost words as nested records setMovementCost cost 41, a charged site,
+// and that needed braced if bodies and more (root cost 1143 against 1122);
+// as bitfields of the cell it costs 39, a free site, and the plain body
+// (1106) fits.
 VA(0x00547880, 0x7B1)
 MAC_ADDRESS(0x24bbe0, 0x7e4)  // roadTargets caller + monolith vectors; retail-only
 void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
@@ -10169,9 +10153,8 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
         if (mapItem->isObjectEntrance()) {
             int objectType = mapItem->getObjectType();
             const TAdvObjectTraits& traits = akAdvObjectTypeTraits[objectType];
-            if (!traits.m_approachFromAnyDirection && !traits.m_clearedOnVisit) {
+            if (!traits.m_approachFromAnyDirection && !traits.m_clearedOnVisit)
                 direction = RMG_FIRST_NORTHERN_DIRECTION;
-            }
             switch (objectType) {
             case LITH_ONEWAY_ENTRANCE:
             case LITH_ONEWAY_EXIT:
@@ -10219,39 +10202,31 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
         while (direction--) {
             nextPosition = position + g_rmgDirections[direction];
             if (nextPosition.m_x < 0 || nextPosition.m_x >= m_map.getWidth()
-                || nextPosition.m_y < 0 || nextPosition.m_y >= m_map.getHeight()) {
+                || nextPosition.m_y < 0 || nextPosition.m_y >= m_map.getHeight())
                 continue;
-            }
             mapItem = m_map.getMapItem(nextPosition);
-            if (mapItem->getLandType() == eTerrainWater) {
+            if (mapItem->getLandType() == eTerrainWater)
                 continue;
-            }
-            if (!mapItem->isPassable()) {
+            if (!mapItem->isPassable())
                 continue;
-            }
             if (mapItem->isObjectEntrance()) {
                 int objectType = mapItem->getObjectType();
                 const TAdvObjectTraits& traits = akAdvObjectTypeTraits[objectType];
-                if (traits.m_stopOnTrigger && !traits.m_clearedOnVisit) {
+                if (traits.m_stopOnTrigger && !traits.m_clearedOnVisit)
                     continue;
-                }
                 if (!traits.m_approachFromAnyDirection && !traits.m_clearedOnVisit
-                    && direction > RMG_DIRECTION_EAST && direction < RMG_DIRECTION_WEST) {
+                    && direction > RMG_DIRECTION_EAST && direction < RMG_DIRECTION_WEST)
                     continue;
-                }
             }
-            if (!currentHasRoad || !mapItem->getRoadType()) {
+            if (!currentHasRoad || !mapItem->getRoadType())
                 stepCost = RMG_ROAD_OFF_ROAD_COST;
-            } else {
+            else
                 stepCost = RMG_ROAD_ALONG_ROAD_COST;
-            }
-            if (direction & 1) {
+            if (direction & 1)
                 stepCost += stepCost * 2;
-            }
             nextCost = positionCost + stepCost;
-            if (nextCost >= mapItem->getMovementCost()) {
+            if (nextCost >= mapItem->getMovementCost())
                 continue;
-            }
             mapItem->setMovementCost(nextCost, position);
             insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
         }
@@ -10284,7 +10259,7 @@ bool type_random_map_generator::paintRoad(TRmgMapPosition position, int roadType
             TRmgMapItem* existing = m_map.getMapItem(position);
             if (existing->m_tile.m_roadType != roadType)
                 break;
-            if (existing->m_movement.m_cost == 0)
+            if (existing->m_cost == 0)
                 return painted;
             previous = position;
             position = existing->m_previousTile;
@@ -10297,7 +10272,7 @@ bool type_random_map_generator::paintRoad(TRmgMapPosition position, int roadType
             painted = true;
             for (;;) {
                 TRmgMapItem* item = m_map.getMapItem(position);
-                if (item->m_movement.m_cost == 0)
+                if (item->m_cost == 0)
                     return painted;
                 position = item->m_previousTile;
                 if (position.m_z != level
@@ -10316,25 +10291,22 @@ bool type_random_map_generator::paintRoad(TRmgMapPosition position, int roadType
 // those source calls; retail expands both in createRoads but retains them at
 // createRiverToJoin +0x2f/+0x3d. RMG has no Dreamcast counterpart, so the
 // role name and linkage remain inferred from retail callers.
-// The dimensions are read through the map accessors into width and height
-// locals before the width * height * levels product (Mac
-// 0x24bb78..0x24bb8c multiplies width by height, then by the level count).
-// The locals give the river callers retail's early dimension loads and
-// spilled height (join 96.80 -> 100, outlet 92.81 -> 93.53) and keep
-// createRoads exact in both images; direct field locals leave the join's
-// reset copy in swapped registers (99.89), and a product read straight
-// from the fields, a level-size or row-count local, or the cell lookup
-// before the position leave the river loads folded into the multiplies.
+// Written as the /Od SoD 3.1 game has it (0x61c160, byte-equal at /Od):
+// the count declared first, the product of the three map accessors (Mac
+// 0x24bb78..0x24bb8c multiplies width by height, then by the level count)
+// and each cell reset through setMovementCost(32000, position). The
+// earlier width and height locals and the reset helper (cost 118) were
+// fitted to the river callers; this body costs 110 and, with the folded
+// cost words, keeps createRoads and both river searches exact.
 MAC_ADDRESS(0x24bb68, 0x78)
 void type_random_map_generator::resetMovementCosts()
 {
+    int mapItemCount;
     TRmgMapPosition resetPosition(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION);
     TRmgMapItem* mapItem = m_map.getMapItem(0, 0);
-    int width = m_map.getWidth();
-    int height = m_map.getHeight();
-    int mapItemCount = width * height * m_map.getNumberLevels();
+    mapItemCount = m_map.getWidth() * m_map.getHeight() * m_map.getNumberLevels();
     while (mapItemCount--) {
-        mapItem->resetMovement(resetPosition);
+        mapItem->setMovementCost(RMG_UNREACHED_COST, resetPosition);
         ++mapItem;
     }
 }
@@ -10360,7 +10332,7 @@ void type_random_map_generator::createRoads()
         buildRoadCostMap(source);
         for (unsigned int second = first + 1; second < m_roadTargets.size(); ++second) {
             TRmgMapPosition destination = m_roadTargets[second];
-            if (m_map.getMapItem(destination)->m_movement.m_cost <= RMG_REACHED_COST_LIMIT
+            if (m_map.getMapItem(destination)->m_cost <= RMG_REACHED_COST_LIMIT
                 && paintRoad(destination, roadType)
                 && second < m_roadTargets.size() - 1) {
                 resetMovementCosts();
@@ -10385,22 +10357,36 @@ void type_random_map_generator::createRoads()
 // Keep all four queries, that seed setter and the canonical helper calls.
 // The open-list test is size() > 0: the map editor's /O1 copies of both
 // river searches branch on it with an unsigned jbe, where empty() emits je
-// (the /O2 game folds both spellings to je). The neighbour bounds and
-// painter points read through the point accessors, as in
-// markRiverCoastTarget. Both images are exact.
+// (the /O2 game folds both spellings to je).
+// Written as the /Od SoD 3.1 game has it (0x61d1b0, byte-equal at /Od),
+// as createRiverToOutlet is: the locals up front in its frame order, the
+// cell read through the routing accessors, the bounds and painter points
+// from the position fields, the water/rock and snow tests as separate
+// continues, the painter through its forwarder. Both images are exact
+// (the earlier accessor-read body lost the game copy, 93.09, once the
+// movement word's setter became a free site).
 VA(0x00548500, 0x533)
 MAC_ADDRESS(0x24c8ac, 0x588)
 void type_random_map_generator::createRiverToJoin(TRmgMapPosition source)
 {
     resetMovementCosts();
+
+    TRmgMapPosition position;
     std::vector<TRmgMapPosition> openPositions;
     std::vector<int> openCosts;
-    openPositions.push_back(source);
-    openCosts.push_back(0);
-    TRmgMapItem* mapItem = m_map.getMapItem(source);
-    mapItem->setMovementCost(0, TRmgMapPosition(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
+    int positionCost;
+    int nextCost;
+    TRmgMapItem* mapItem;
+    TRmgMapPosition nextPosition;
+    int direction;
     bool sourceIsSnow;
     int riverType;
+
+    openPositions.push_back(source);
+    openCosts.push_back(0);
+    mapItem = m_map.getMapItem(source);
+    mapItem->setMovementCost(0, TRmgMapPosition(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
+
     if (mapItem->getLandType() == eTerrainSnow) {
         sourceIsSnow = true;
         riverType = eRiverIcy;
@@ -10408,55 +10394,63 @@ void type_random_map_generator::createRiverToJoin(TRmgMapPosition source)
         sourceIsSnow = false;
         riverType = eRiverClear;
     }
-    TRmgMapPosition position;
-    TRmgMapPosition nextPosition;
+
     while (openPositions.size() > 0) {
         position = openPositions.back();
         openCosts.pop_back();
         openPositions.pop_back();
+
         mapItem = m_map.getMapItem(position);
-        int positionCost = mapItem->m_movement.m_cost;
-        for (int direction = 0; direction < RMG_DIRECTION_COUNT; direction += RMG_CARDINAL_DIRECTION_STEP) {
+        positionCost = mapItem->getMovementCost();
+        for (direction = 0; direction < RMG_DIRECTION_COUNT; direction += RMG_CARDINAL_DIRECTION_STEP) {
             nextPosition = position + g_rmgDirections[direction];
-            if (nextPosition.getX() < 0 || nextPosition.getX() >= m_map.getWidth()
-                || nextPosition.getY() < 0 || nextPosition.getY() >= m_map.getHeight())
+            if (nextPosition.m_x < 0 || nextPosition.m_x >= m_map.getWidth()
+                || nextPosition.m_y < 0 || nextPosition.m_y >= m_map.getHeight())
                 continue;
+
             mapItem = m_map.getMapItem(nextPosition);
-            if (mapItem->getLandType() == eTerrainWater
-                || mapItem->getLandType() == eTerrainRock
-                || (mapItem->getLandType() == eTerrainSnow) != sourceIsSnow)
+            if (mapItem->getLandType() == eTerrainWater || mapItem->getLandType() == eTerrainRock)
                 continue;
-            int nextCost = positionCost + (rand() & 31) + 1;
-            if (mapItem->m_tile.m_roadType)
+            if ((mapItem->getLandType() == eTerrainSnow) != sourceIsSnow)
+                continue;
+
+            nextCost = positionCost + (rand() & 31) + 1;
+            if (mapItem->getRoadType())
                 nextCost += 30;
-            if (nextCost >= mapItem->m_movement.m_cost)
+            if (nextCost >= mapItem->getMovementCost())
                 continue;
+
             mapItem->setMovementCost(nextCost, position);
             insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
+
             if (mapItem->isRiverJoinTarget()) {
                 openPositions.clear();
                 break;
             }
         }
     }
+
 #if defined(HOMM3_RMG_HOTFIX)
     // Draw only to a join target the search reached.
-    if (!mapItem->isRiverJoinTarget() || mapItem->m_movement.m_cost >= RMG_UNREACHED_COST)
+    if (!mapItem->isRiverJoinTarget() || mapItem->getMovementCost() >= RMG_UNREACHED_COST)
         return;
 #else
     // Retail bug: tests the last inspected tile, as in createRiverToOutlet.
     if (!mapItem->isRiverJoinTarget())
         return;
 #endif
-    type_random_map levelMap(m_map.getMapItem(0, 0, nextPosition.m_z),
+
+    position = nextPosition;
+    type_random_map levelMap(m_map.getMapItem(0, 0, position.m_z),
         m_map.getWidth(), m_map.getHeight());
     type_river_map mapAdapter(&levelMap);
     TRiverPlacementOp riverPainter(
-        &mapAdapter, riverType, TTilePoint(nextPosition.getX(), nextPosition.getY()));
-    while (mapItem->m_movement.m_cost > 0) {
-        position = mapItem->m_previousTile;
+        &mapAdapter, riverType, TTilePoint(position.m_x, position.m_y));
+
+    while (mapItem->getMovementCost() > 0) {
+        position = mapItem->getPreviousTile();
         mapItem = m_map.getMapItem(position);
-        riverPainter.m_walker.drawTo(TTilePoint(position.getX(), position.getY()));
+        riverPainter(TTilePoint(position.m_x, position.m_y));
     }
 }
 
@@ -10581,13 +10575,12 @@ void type_random_map_generator::markRiverOutletTargets()
 // opposite side and the delta choice, the bounds tested in place, the cell
 // read through TRmgMapItem's routing accessors, the delta prototype through
 // getRecommendedTerrainMask's const subscript, the painter through its
-// forwarder, the step's direction doubled by a shift. Map editor 93.13 ->
-// exact. Game 90.01 -> 88.85: retail calls the position constructor inside
-// both operator+ sites, expands type_object's clearPlacementMarks and
-// bitset<10>::test. The /Od constructor (0x5fd6f0, the point default-
-// constructed and the three coordinates assigned in the body) gives 95.51
-// but leaves floodWaterZoneDistances, connectZones and buildRoadCostMap
-// exact no longer until they take their /Od shapes too.
+// forwarder, the step's direction doubled by a shift. Both images are
+// exact: retail calls the position constructor inside both operator+
+// sites, expands type_object's clearPlacementMarks and bitset<10>::test,
+// which takes the /Od constructor (0x5fd6f0, the point default-constructed
+// and the three coordinates assigned in the body; 95.51 alone), the /Od
+// resetMovementCosts and the cost words folded into the cell (2026-12-11).
 // Retail 0x630000 has seven unwind actions in the same destructor order
 // as the reconstructed object.
 VA(0x00548DF0, 0x99F)
@@ -11832,7 +11825,7 @@ void type_random_map_generator::removeObject(type_object* object)
         TAdventureObjectType objectType = prototype->getType();
         TTilePoint trigger = prototype->getTriggerLoc();
         int zone = m_map.getMapItem(position.m_x - trigger.m_x,
-            position.m_y - trigger.m_y, position.m_z)->m_zoneState.m_zone;
+            position.m_y - trigger.m_y, position.m_z)->m_zone;
         if (zone >= 0) {
             m_zones[zone]->decrementObjectCount(objectType);
         }
