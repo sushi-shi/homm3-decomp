@@ -829,6 +829,69 @@ Open, in section order:
   in that source (after game.h), so the header holding the original inline
   and `terrain.h`'s place in the include order are both open.
 
+### Round 3 (lane OX2, 2026-12-11)
+
+Scratch: `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OX2/`
+(from `scripts/`, inside `nix develop .#build`): `bssall.py OUT` dumps every
+candidate `.bss` symbol with its retail address (`homm3.verify.bss_order`'s
+slots), `gaps.py`/`between.py OUT` list retail gaps inside and between
+objects, `dcmod.py MODULE..` Dreamcast's named data per module (by segment
+contribution), `dcmissing.py` Dreamcast data names an object lacks,
+`odrefs.py LO HI` the /Od SoD 3.1 game's references to an address range
+(its mask initializers name each mask cell), `crefs.py IMAGE MAP VA..`
+references in an image, `sc4.py FUNC name:T:lo-hi` local-static scope
+numbers whose walk key falls in an interval. Link numbers: `.bss`
+`bss-misplaced` 197 -> 185, `bss-size` 176 -> 80 (bytes short); `.text`
+same-offset bytes 78,658 -> 87,360, `.rdata` 120,085 -> 120,184,
+`code-order` 214 -> 210, `data-order` 13 -> 12, `data-spacing` 24 -> 22.
+
+Facts:
+
+- VC6 keeps the cell of an unreferenced static with no symbol
+  ([data layout](../vc6/data-layout.md)). A retail cell no instruction
+  reads, between walked neighbours, is a static or global of that object.
+  The /Od SoD 3.1 game (which keeps every function) has the same unread
+  cells where checked (game: 263..466, 529..771 and 16 zero bytes ahead of
+  `gbGameOver`; advmgr: between `kRoughMask` and `kSwampMask`; campaignbrief:
+  one in 263..466), so they are declared, never used, in the SoD source too.
+- binkmanager's three unread statics are members of namespace
+  `BinkManager` (namespace buckets 112, 168, 254); singleselectionwindow
+  holds Dreamcast's `textEntryWidget* tew[16]` (64 unread bytes, bucket
+  394); button's `click_sample` and latch are explicit zeros, the sample
+  defined first. All three objects' `.bss` now equal retail's.
+- objnames read a precompiled header: retail emits the loader's generated
+  functions (atexit thunk, throw copy constructors) ahead of the
+  `<stdexcept>` inlines, as `/YX` does, and its `.bss` (nameBuffer, guard,
+  rows) is reverse insertion order, which only a source that READ a
+  `.pch` shows (`/Yu`, or `/YX` reusing the previous source's). The unit is
+  `/YX` now; its `.bss` keeps the walk until the build reuses a `.pch`.
+- `recruit` and `random_object_placer` rows of `bss-misplaced` are the
+  tool's: their mask initializers are paired crosswise. Retail's first mask
+  set (0x69d5a8) is random_object_placer's (initializer 0x54e296), the second
+  recruit's, whose `g_recruitWindow` and `hmnuRecruitSave` lie in its walk.
+- Two `.rdata` EH-record swaps are function emission order: ai_player's
+  template tail has `bitset<144>::_Xran` (0x4346d0) ahead of
+  `bitset<9>::_Xran` (0x434ad0), although its code calls the second first
+  (0x42c0a9): something parsed ahead of ai_player's bodies instantiates the
+  first; campaignbrief's `~CampaignScenarioPreview`/`~NewSMapHeader`
+  (retail 0x45ad00 first, see round 2).
+
+Open `.bss` rows (bucket windows of the missing names; all cells unread):
+
+| object | what retail has that the tree lacks | evidence |
+| --- | --- | --- |
+| advmgr | one cell in 468..527 | Dreamcast's `long XInc` hashes to 471, but Dreamcast keeps XInc/YInc in `.data` and YInc (540) has no cell |
+| ai_player | its `static type_AI_initializer` object named in 263..466 (the tree's `g_aiInitializer` walks to 850..944) | no native name |
+| campaignbrief | cells in 263..466 and 722..793; `flashTime` keyed 31..205; `flashLeft` and the view flag explicit zeros | Dreamcast's handler statics `x`, `q` (int); `flashLeft` is in Dreamcast's `.data`; SoD 3.1 has one cell and `flashTime` between Sub and Water; scope counts unsettled |
+| campaignwindow | cells in 263..466 and 529..793 | Dreamcast's `x`, `q`; both hash into 263..466 at `?1?`, so one is declared lower |
+| cmbtmgr | one cell in 953..990 | none |
+| forcefeedback | `immMouse` keyed above 337 (now 279) | the function and static names are Complete-only |
+| game | cells in 263..466 and 529..771; 16 zero bytes defined ahead of `gbGameOver` | Dreamcast's explicit zeros `char bMapInitialized`, `Buffer* saveBuffer`, `saveBuffer2` (12 bytes, defined after `gbGameOver` there); adding them leaves `TransmitSaveGame` at 99.98 (exact at handle shifts -1..-3, -7..-11, -19..-22, +13..+22 before the unit) |
+| mainmenu | `mainMenu` keyed 529..793 | Dreamcast's `mainMenu` is kb.obj's global |
+| newgame | five cells: 207..242, 263..466, 529..793, 833..951, 953..990 | Dreamcast's newgame `.bss` is 0x3c, the masks and five more |
+| objnames | `nameBuffer` ahead of its guard | reuse of a `.pch` (above) |
+| artifact, herodefs, creaturetype, spelldefs, rmg_terrain, objecttype | statics' keys | the anonymous namespaces' numbers (path and second) are unknown, see data layout |
+
 ## Fold survivors
 
 Which copy `/OPT:ICF` keeps decides about half of the game's code-order
