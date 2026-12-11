@@ -281,6 +281,11 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect);
 // empty there. The source rectangle arrives by value because the
 // DDERR_WRONGMODE recovery re-origins it in place, and the primary is the
 // implied source, re-read at each use.
+// Dead in retail (SoD 3.1 /Od 0x72ca10, unconfirmed in Complete): the debug
+// build's OutputDebugString traces of the lost surface and the mode change.
+// SoD 3.1 (replaced in Complete): /Od 0x72ca10 loops while Blt fails, traces
+// DDERR_SURFACEBUSY and returns, and passes any other error to DDSD;
+// Complete returns on every result but DDERR_SURFACELOST.
 DC_ADDRESS(0x19916c, 0x4)
 DC_LOC(861, 2)  // DC stub
 static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
@@ -295,11 +300,17 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
             != DDERR_SURFACELOST) {
             return;
         }
+#ifdef _DEBUG
+        OutputDebugString("DDBlitFromFront: DDERR_SURFACELOST\n");
+#endif
         if (lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
             HRESULT result = lpFrontBuffer->Restore();
-            if (result == DDERR_WRONGMODE)
+            if (result == DDERR_WRONGMODE) {
+#ifdef _DEBUG
+                OutputDebugString("DDBlitFromFront: DDERR_WRONGMODE\n");
+#endif
                 DDRestoreFrontBuffer(srcRect);
-            else if (result != DD_OK)
+            } else if (result != DD_OK)
                 DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1ef);
         }
@@ -327,6 +338,11 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
 // DDBlit keeps its source interface and retry scopes with the Windows
 // surface type. DC's signature also proves both rectangles are const
 // references (udst_rect/usrc_rect), not nullable pointers.
+// Dead in retail (SoD 3.1 /Od 0x72c360, unconfirmed in Complete): the debug
+// build's OutputDebugString trace of a lost surface in the last loop.
+// SoD 3.1 (replaced in Complete): /Od 0x72c360 hands the to-front arm to a
+// DDBlitToFront of its own (0x72c510, with the same traces) and its loops
+// trace and return on DDERR_SURFACEBUSY and pass any other error to DDSD.
 VA(0x006001d0, 0x1E1)
 DC_ADDRESS(0x199170, 0x140)
 MAC_ADDRESS(0x217e10, 0x1d0)  // anchor-caller(mousemgr, six sites) + header identification
@@ -377,6 +393,9 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
             != DDERR_SURFACELOST) {
             return;
         }
+#ifdef _DEBUG
+        OutputDebugString("DDBlit: DDERR_SURFACELOST\n");
+#endif
         HRESULT result = DDRestoreSurfaces();
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
