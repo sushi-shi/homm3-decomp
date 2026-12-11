@@ -496,8 +496,8 @@ void TCampaignBrief::updateDifficultyButtons()
 
 // Dreamcast supplies the original helper, local, scope, and statement order;
 // Complete independently fixes the PC-only campaign preview layout, widget
-// constructors, campaign-header ABI, and every branch below.  The otherwise
-// unused numPreReqs local is retained as a positive source-shape fact.
+// constructors, campaign-header ABI, and every branch below. DC's unused
+// numPreReqs local is gone by SoD 3.1: the /Od frame has no slot for it.
 // Older insert(end(), value) experiments changed VC6's inline depth, but
 // did not establish original source spelling. Keep ordinary push_back
 // appends, as in the DC widget-construction sequence.
@@ -580,6 +580,12 @@ void TCampaignBrief::updateDifficultyButtons()
 // flat, and the /Od object emits the same functions before the constructor
 // as ours (UpdateAllyEnemyFlags and UpdateBonusIcons included, unpaired
 // only by their bodies).
+// 2026-12-11 (lane OT): the constructor is now /Od-equal. The bonus-border
+// loop declares its own `widget* w` (after buttonIndex, before choice) and
+// the scenario loop a second one declared after it, the /Od frame's two
+// slots where DC's numPreReqs and one function-scope w stood; hasMap, the
+// only expanded callee that was not /Od-equal, reads the field. Both flat
+// here (99.82): the residue is the handle window above, not an /Od shape.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
@@ -662,8 +668,6 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     }
 
     unsigned char bitMask[MAP_SELECTED_32_ID - MAP_SELECTED_1_ID + 1];
-    int numPreReqs;
-    widget* w;
     m_campaign->getAvailableScenarios(bitMask);
     for (i = 0; i < m_scenarios.size(); ++i) {
         m_scenarios[i].m_available = bitMask[i];
@@ -842,7 +846,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     if (bViewFromGame) {
         for (int buttonIndex = 0; buttonIndex < 3; ++buttonIndex) {
-            w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
+            widget* w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             // DC 970 calls widget::set_visible here.
             if (w) {
                 int choice = gpGame->sCampaign.getBriefingChoice();
@@ -851,6 +855,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         }
     }
 
+    widget* w;
     for (i = 0;
          i < m_campaign->getScenarioCount();
          ++i) {

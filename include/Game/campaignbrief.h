@@ -212,7 +212,8 @@ public:
         void setOffset(int offset) { m_offset = offset; }
         // Mac repeats this positive-size scenario predicate in the map
         // count, pool query and pruning path. Name/boundary are inferred.
-        bool hasMap() const { return getMapDataSize() > 0; }
+        // SoD 3.1 /Od 0x4a5ee0 reads the field, not getMapDataSize().
+        bool hasMap() const { return m_mapDataSize > 0; }
         int getMaxCrossoverHeroes() const;
         void applyMapHeader(NewSMapHeader* mapHeader);
         bool usesCrossoverPool(int pool) const;
