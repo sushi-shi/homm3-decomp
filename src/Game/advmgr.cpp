@@ -4608,31 +4608,40 @@ void advManager::DrawBoatPartShadow(int part, TDrawParts& boatParts,
 // inside the case list, each draw is one statement (no frame local), and
 // 6093 re-points SprPtr at monAttackSprites before the 6102 draw, which
 // lets the flag arm share the loop tail.
+// SoD 3.1 /Od 0x432be0 form (prefix): C-style declarations and the clip
+// arithmetic.
 VA(0x00410c00, 0x98E)
 DC_ADDRESS(0x012334, 0xc98)
 MAC_ADDRESS(0x011598, 0xa08)  // anchor-callee
 DC_LOC(5941, 289)
 void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+    NewmapCell* thisCell;
+    int tilex;
+    int tiley;
+    int tilew;
+    int tileh;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
-    NewmapCell* thisCell = GetCell(srcX, srcY, z);
-
-    int baseX = scrollX + destX * 32;
-    int baseY = scrollY + destY * 32;
-    int tilex = 0;
-    int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    thisCell = GetCell(srcX, srcY, z);
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY;
+    tilex = 0;
+    tiley = 0;
+    tilew = 32;
+    tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += ADVENTURE_VIEW_LEFT - baseX;
-        tilew -= ADVENTURE_VIEW_LEFT - baseX;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley -= baseY;
+        tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
@@ -4842,31 +4851,41 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 // three draw sites. DC locals retain ThisCell/ObjCell/ObjType/SprPtr. DC
 // 6255..6264 preserves the clipping deltas, and 6412/6413 names the
 // partLow/partHigh bounds of the final hero/boat part loop.
+// Dead in retail (SoD 3.1 /Od 0x433b10, unconfirmed in Complete): the
+// scan flags' false before their assignment. The C-style declarations and
+// clip arithmetic are /Od's form (prefix only).
 VA(0x00411590, 0x5E4)
 DC_ADDRESS(0x012fcc, 0x8c4)
 MAC_ADDRESS(0x011fa0, 0x680)  // anchor-callee
 DC_LOC(6239, 192)
 void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+    NewmapCell* thisCell;
+    int tilex;
+    int tiley;
+    int tilew;
+    int tileh;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
-    NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
-
-    int baseX = scrollX + destX * 32;
-    int baseY = scrollY + destY * 32;
-    int tilex = 0;
-    int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    thisCell = GetCell(type_point(srcX, srcY, z));
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY;
+    tilex = 0;
+    tiley = 0;
+    tilew = 32;
+    tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += ADVENTURE_VIEW_LEFT - baseX;
-        tilew -= ADVENTURE_VIEW_LEFT - baseX;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley -= baseY;
+        tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
@@ -4879,10 +4898,10 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
-    bool foundHero =
-        ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
-    bool foundBoat =
-        ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
+    bool foundHero = false;
+    bool foundBoat = false;
+    foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
+    foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
         NewmapCell::TObjectCell* ObjCell = &thisCell->ObjectCellList[numObj];
