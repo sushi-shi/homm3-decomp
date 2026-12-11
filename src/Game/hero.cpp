@@ -5086,15 +5086,15 @@ bool hero::equip_artifact(const type_artifact& artifact, long slot)
                         g_artifactPrimarySkillBonuses[component][skill]);
                 updateSpells = updateSpells
                     || akArtifactTraits[component].m_givesSpells;
-                int componentSlot =
+                int componentClass =
                     akArtifactTraits[component].m_allowableSlotMask;
-                if (componentSlot
+                if (componentClass
                         == akArtifactTraits[artifact.type]
                                .m_allowableSlotMask
                     && !keptSlot)
                     keptSlot = true;
                 else
-                    m_lockedSlotCounts[componentSlot]++;
+                    m_lockedSlotCounts[componentClass]++;
             }
         }
     }
@@ -5142,14 +5142,14 @@ void hero::remove_artifact(TArtifactSlot slot)
                         -g_artifactPrimarySkillBonuses[component][skill]);
                 updateSpells = updateSpells
                     || akArtifactTraits[component].m_givesSpells;
-                int componentSlot =
+                int componentClass =
                     akArtifactTraits[component].m_allowableSlotMask;
-                if (componentSlot
+                if (componentClass
                         == akArtifactTraits[artifact.type].m_allowableSlotMask
                     && !keptSlot)
                     keptSlot = true;
                 else
-                    m_lockedSlotCounts[componentSlot]--;
+                    m_lockedSlotCounts[componentClass]--;
             }
         }
     }
