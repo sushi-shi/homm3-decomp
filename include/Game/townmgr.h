@@ -40,7 +40,7 @@ enum EThievesGuildStat {
 enum EMageGuildSlotState {
     // The slot holds a real spell: its frame stays drawn and the scroll
     // takes that spell's icon.
-    MAGE_SLOT_KNOWN = 0,
+    MAGE_SLOT_STOCKED = 0,
     // The guild reaches this slot but the town has not rolled a spell
     // into it - frame drawn on icon 1, scroll hidden.
     MAGE_SLOT_EMPTY = 1,

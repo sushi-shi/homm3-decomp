@@ -6558,7 +6558,7 @@ void townManager::SetupMage(heroWindow* mageWin)
             if (!currTown->is_legal_building(type_building_id(storage)))
                 state = 0;
             if (slot < currTown->maxTownSpellAvailable[level])
-                state = 0;
+                state = MAGE_SLOT_STOCKED;
             else
                 state = slot < state ? MAGE_SLOT_EMPTY : MAGE_SLOT_ABSENT;
 
