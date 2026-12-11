@@ -844,7 +844,6 @@ public:
                               bool ranged, long distance) const;
     void get_berserk_targets(army_array& armies) const;
     int get_owning_side() const;
-    void markForEffect();
     int get_controlling_side() const;
     // SoD 3.1 /Od 0x44c6b0: a 28-byte getter for the Faerie Dragon's
     // stored spell, called from ViewArmy, ProcessCombatMsg and

@@ -134,7 +134,13 @@ after the includes, or directly above `do_attack` (line 1736) all give 100;
 27 directly above it gives 99.96. The window is set by string literals created
 after line 1736 (`CheckLuck`'s `"goodluck.82m"`, [state impact](state-impact.md)
 §4), so every declaration, local and block in `army.cpp`'s bodies ahead of
-`CheckLuck` counts as well as the headers. Open.
+`CheckLuck` counts as well as the headers. **Closed by source (2026-12-11,
+lane OU):** the body itself was not SoD's. Written as the /Od SoD 3.1 build
+has it (0x47e6e0: a `special` bool declared first, one reassigned `hex`
+local, the frame-row if / else-if chain, direct `group` / `index` marking of
+the target and the stack behind it; the invented `markForEffect` helper
+gone) no handle shift reaches retail any more (two classes, best 99.98), and with Complete's `get_owning_side()` at the self-marking
+site it is exact (an inline getter's result not advancing the rotation).
 
 **`game::TransmitSaveGame`.** Mostly literals first used in its own body; the
 window (21 of 64 residues) is reached by any count change ahead of line 8622

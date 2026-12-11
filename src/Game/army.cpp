@@ -173,10 +173,10 @@ MAC_ADDRESS(0x048f98, 0x70)
 DC_LOC(109, 6)
 inline void army::WaitSample(army::TSampleID which)
 {
-    if (!gpCombatManager->IsQuickCombat()
-        && armySample[which]) {
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    if (armySample[which])
         gpSoundManager->WaitSample(armySample[which]->memSample.memHSample, -1);
-    }
 }
 
 VA(0x0043d730, 0x17D)
@@ -940,14 +940,14 @@ MAC_ADDRESS(0x04ad08, 0x8c)
 DC_LOC(1062, 15)
 void army::EndWalk()
 {
-    if (!gpCombatManager->IsQuickCombat()) {
-        play_sample(POST_WALK_SAMPLE);
-        if (armySample[WALK_SAMPLE])
-            gpSoundManager->StopSample(
-                armySample[WALK_SAMPLE]->memSample.memHSample);
-        PlayAnimation(cs_postwalk, -1, 0);
-        PlayAnimation(cs_wait, 1, 0);
-    }
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    play_sample(POST_WALK_SAMPLE);
+    if (armySample[WALK_SAMPLE])
+        gpSoundManager->StopSample(
+            armySample[WALK_SAMPLE]->memSample.memHSample);
+    PlayAnimation(cs_postwalk, -1, 0);
+    PlayAnimation(cs_wait, 1, 0);
 }
 
 // One hex of a walk: turn to face the step if it needs turning, publish
@@ -1715,17 +1715,6 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
     }
 }
 
-// Queue this stack for the next combat redraw. No native counterpart:
-// DC do_attack calls MarkCreatureEffect directly and Mac expands the
-// marking at each do_attack site. Retail do_attack's three marking sequences
-// fit one expanded helper per site; the slot copy follows
-// combatManager::CheckChangeHighlighter's marking.
-void army::markForEffect()
-{
-    int slot = index;
-    gpCombatManager->MarkCreatureEffect(get_owning_side(), slot);
-}
-
 // One swing, fully resolved: mark who gets hit (the hydra's whole
 // adjacency mask - widened by the Cerberus's two ring neighbours - or
 // the struck stack plus the dragon's-breath cell behind it), roll the
@@ -1735,47 +1724,25 @@ void army::markForEffect()
 // the blow incapacitated the defender (the special's own answer, or a
 // fresh full blind).
 //
-// Dreamcast line 2100 calls MarkCreatureEffect for this stack directly;
-// the target and the stack behind it go through markForEffect.
-// Mac 0x4d3e8 expands the same owning-side accessor for this stack as for
-// the target and the stack behind it.
-//
-// The direction overload is the public entry; all calls to the single-swing
-// helper remain inside army. Mac forwards CheckSpecialAttack's byte result,
-// replacing it with true for fresh blind.
-// Mac 0x4d3e8, 0x4d488 and 0x4d4e4 load the same full-width side
-// returned by get_owning_side at each marking site. Residual: the EDI/EBX
-// reload order after the hydra call.
-// 2026-11-28: that reload is period-64 handle state, not this body. The
-// unit's only offset-sensitive row is this one (compile-m: retail at top
-// offsets 28, 36..44, 48..51, 58, 59). Typedefs placed just above CheckLuck,
-// which move only its "goodluck.82m" literal, give 100% at +28, +41..44,
-// +58 and +59. The source was exact until 9dad4ba60 added the inferred
-// ScenarioStruct::getStartOptionPlayer to the game.h chain; removing that
-// accessor alone restores 100%, as does removing getDifficulty and
-// TQuestGuard::getQuest together. Replacing markForEffect with direct
-// MarkCreatureEffect calls scores 99.92.
-// 2026-12-07 compile-m, without an extra include: 100 at top-of-TU offsets
-// 11, 24..27 and 48..51 (both phases), 99.96 elsewhere; no other function
-// in the unit moves. The 2026-12-06 window (12..15, 30, 31, 48..51, 63,
-// where ai_spellvalue.h fitted) moved when hero.h, cmbtmgr.h, widget.h and
-// cspriteframe.h moved inline bodies (7952f99c9..156b290bb). Of the 107
-// headers outside the unit's closure, five included alone after winmgr.h
-// give 100: combatwindowchatedit.h, customcampaignwindow.h, event_record.h,
-// gametypewindow.h and levelupwindow.h. None is evidenced: army uses
-// nothing from them, and none changes the object's symbols, data or
-// initializers. Retail army.obj runs the ten terrain-mask initializers and
-// the <string> guard (0x4492b0) as ours does, and every header Dreamcast's
-// army.obj line table names is already in our closure.
-// MAX 100 was banked (2026-12-07) from a commit that included
-// combatwindowchatedit.h after winmgr.h; the include was removed after
-// banking, and without it CUR is 99.96.
+// The body is the /Od SoD 3.1 build's (0x47e6e0, byte-equal at /ZI): the
+// result is a bool declared first and set by check_special_attack and the
+// fresh-blind test, the dragon's-breath cell is one local reassigned, the
+// frame row is an if / else-if chain with its own hydra and quick-combat
+// arms, and the target and the stack behind it are marked through their
+// group and index fields. The one Complete difference is the self-marking
+// call's get_owning_side(): with SoD's direct group the inlined
+// MarkCreatureEffect address takes its registers the other way round (an
+// inline getter's result does not advance the scratch rotation, regalloc.md
+// 3a-1); with the getter at all three sites the old 99.96 returns. Mac
+// 0x4d3e8 expands the owning-side accessor at each site; the retained
+// pre-/Od helper markForEffect had no native counterpart and is gone.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates
 DC_LOC(2044, 166)
 bool army::do_attack(army* armyToAttack, int direction)
 {
+    bool special = false;
     unsigned attackMask;
     army* behind = NULL;
     gpCombatManager->ResetHitByCreature();
@@ -1794,10 +1761,10 @@ bool army::do_attack(army* armyToAttack, int direction)
     } else {
         armyToAttack->hitByCreature = true;
         if (Is(creatureHasExtendedAttack)) {
-            int adjacentHex = get_adjacent_hex(direction);
-            long behindHex = GetAdjacentCellIndex(adjacentHex, direction);
-            if (gpCombatManager->ValidHex(behindHex)) {
-                behind = gpCombatManager->cell[behindHex].get_army();
+            int hex = get_adjacent_hex(direction);
+            hex = GetAdjacentCellIndex(hex, direction);
+            if (gpCombatManager->ValidHex(hex)) {
+                behind = gpCombatManager->cell[hex].get_army();
                 if (behind) {
                     if (behind->hitByCreature)
                         behind = NULL;
@@ -1820,9 +1787,10 @@ bool army::do_attack(army* armyToAttack, int direction)
         do_multi_head_attack(attackMask, &iDamage, &iKilled,
                              &fire_damage);
     } else {
-        armyToAttack->markForEffect();
+        gpCombatManager->MarkCreatureEffect(armyToAttack->group,
+                                            armyToAttack->index);
         if (behind)
-            behind->markForEffect();
+            gpCombatManager->MarkCreatureEffect(behind->group, behind->index);
         total_life = armyToAttack->get_total_hit_points(false);
         fire_damage = DamageEnemy(armyToAttack, &iDamage, &iKilled, false);
         if (fire_damage > 0)
@@ -1832,38 +1800,36 @@ bool army::do_attack(army* armyToAttack, int direction)
     }
     gpCombatManager->ComputeMaxExtent();
     bShowAttackFrames = true;
-    if (armyType != eCreatureHydra && armyType != eCreatureChaosHydra
-        && !gpCombatManager->IsQuickCombat()) {
-        if (direction == COMBAT_DIRECTION_WIDE_UPPER
-            || direction == COMBAT_DIRECTION_NORTHWEST
-            || direction == COMBAT_DIRECTION_NORTHEAST) {
-            if (behind && stdIcon->IsValidSeq(cs_special_ur))
-                iShowAttackFrameType = cs_special_ur;
-            else if (armyType == eCreatureBallista)
-                iShowAttackFrameType = cs_range_ur;
-            else
-                iShowAttackFrameType = cs_attack_ur;
-        } else if (direction == COMBAT_DIRECTION_EAST
-                   || direction == COMBAT_DIRECTION_WEST) {
-            if (behind && stdIcon->IsValidSeq(cs_special_r)) {
-                iShowAttackFrameType = cs_special_r;
-            } else if (armyType == eCreatureBallista) {
-                iShowAttackFrameType = cs_range_r;
-            } else {
-                iShowAttackFrameType = cs_attack_r;
-            }
-        } else {
-            if (behind && stdIcon->IsValidSeq(cs_special_dr))
-                iShowAttackFrameType = cs_special_dr;
-            else if (armyType == eCreatureBallista)
-                iShowAttackFrameType = cs_range_dr;
-            else
-                iShowAttackFrameType = cs_attack_dr;
-        }
-    } else {
+    if (armyType == eCreatureHydra || armyType == eCreatureChaosHydra) {
         iShowAttackFrameType = cs_attack_r;
+    } else if (gpCombatManager->IsQuickCombat()) {
+        iShowAttackFrameType = cs_attack_r;
+    } else if (direction == COMBAT_DIRECTION_WIDE_UPPER
+               || direction == COMBAT_DIRECTION_NORTHWEST
+               || direction == COMBAT_DIRECTION_NORTHEAST) {
+        if (behind && stdIcon->IsValidSeq(cs_special_ur))
+            iShowAttackFrameType = cs_special_ur;
+        else if (armyType == eCreatureBallista)
+            iShowAttackFrameType = cs_range_ur;
+        else
+            iShowAttackFrameType = cs_attack_ur;
+    } else if (direction == COMBAT_DIRECTION_EAST
+               || direction == COMBAT_DIRECTION_WEST) {
+        if (behind && stdIcon->IsValidSeq(cs_special_r))
+            iShowAttackFrameType = cs_special_r;
+        else if (armyType == eCreatureBallista)
+            iShowAttackFrameType = cs_range_r;
+        else
+            iShowAttackFrameType = cs_attack_r;
+    } else {
+        if (behind && stdIcon->IsValidSeq(cs_special_dr))
+            iShowAttackFrameType = cs_special_dr;
+        else if (armyType == eCreatureBallista)
+            iShowAttackFrameType = cs_range_dr;
+        else
+            iShowAttackFrameType = cs_attack_dr;
     }
-    bool special = check_special_attack(armyToAttack);
+    special = check_special_attack(armyToAttack);
     gpCombatManager->PowEffect(eSpellEffectNone, 0);
     if (!Is(creatureMultiHeaded)) {
         if (behind && behind->armyType != armyToAttack->armyType)
@@ -1878,9 +1844,8 @@ bool army::do_attack(army* armyToAttack, int direction)
     if (fire_damage > 0)
         do_fire_shield(fire_damage);
     if (armyToAttack->residualBlindness && armyToAttack->blindFactor == 0.0)
-        return true;
-    else
-        return special;
+        special = true;
+    return special;
 }
 
 // The whole melee exchange in one direction: turn the defender to face
@@ -2062,11 +2027,10 @@ bool army::WalkTo(int destIndex, bool restore_facing)
 }
 
 // Dreamcast line 2535 tests get_controller and line 2536 is that test's
-// unbraced return: its scope pair closes before the luck load, which sits at
-// function level ahead of the roll's own scope. The load stays in r11 across
-// the SRandom call and feeds min afterwards, so luck is a local copy rather
-// than a second member read. Lines 2537..2541 carry no row for the copy or
-// the combined condition; luckStatus = 1 follows at 2542.
+// unbraced return. Dreamcast keeps the luck load in r11 across the SRandom
+// call (a local copy in its source); the /Od SoD 3.1 body (0x47f640) reads
+// iLuck twice, once for the test and once for min, with no local, and that
+// is the form Complete inherits (retail inlines it into do_attack either way).
 DC_ADDRESS(0x0475ec, 0xa4)
 MAC_ADDRESS(0x04e014, 0x160)
 DC_LOC(2528, 41)
@@ -2075,9 +2039,8 @@ inline void army::CheckLuck()
     iLuckStatus = 0;
     if (!get_controller())
         return;
-    int luck = iLuck;
     // Mac 0x4e084 calls SRandom; Windows folds its body with random.
-    if (luck > 0 && SRandom(1, 24) <= min(luck, 3)) {
+    if (iLuck > 0 && SRandom(1, 24) <= min(iLuck, 3)) {
         iLuckStatus = 1;
         if (!gpCombatManager->IsQuickCombat()) {
             launch_sample(DATA_COMPGEN(0x00660a20, goodLuckSampleName,
