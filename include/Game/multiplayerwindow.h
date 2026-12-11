@@ -15,8 +15,8 @@
 
 struct _DPCOMPORTADDRESS;
 
-// multiplayerwindow.cpp owns this 21-byte preference-backed player name.
-// DoNewGame and the campaign launch copy it into a player cName slot.
+// Dreamcast iMPExtendedType, defined in kb.cpp: the host paths store 1,
+// OnJoin 2, and kb.cpp 10.
 extern int iMPExtendedType;
 extern int gbWaitForRemoteReceive;
 
