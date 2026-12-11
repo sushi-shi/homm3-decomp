@@ -863,8 +863,16 @@ Facts:
   functions (atexit thunk, throw copy constructors) ahead of the
   `<stdexcept>` inlines, as `/YX` does, and its `.bss` (nameBuffer, guard,
   rows) is reverse insertion order, which only a source that READ a
-  `.pch` shows (`/Yu`, or `/YX` reusing the previous source's). The unit is
-  `/YX` now; its `.bss` keeps the walk until the build reuses a `.pch`.
+  `.pch` shows. The unit is `/YX` now. Measured by lane OY (2026-12-11,
+  [data layout](../vc6/data-layout.md) rule 6): a `/YX` reuse keeps the
+  walk, also of another source's `.pch`, so the read was `/Yu`. `/Yu` of
+  the whole leading block (`textresource.h` last) gives retail's `.bss`
+  (nameBuffer, guard, rows 8 bytes apart) and the current object's code
+  sections in the current order, every function byte-identical; `/Yu` of
+  `va.h` alone reverses the `.bss` too but changes the code order. Not
+  applied: `/Yu` needs a `/Yc` source of the same project, and the Rich
+  header counts no object beyond the 145 units, so one of them created it
+  (its own `.bss` keeps the walk under `/Yc`).
 - `recruit` and `random_object_placer` rows of `bss-misplaced` are the
   tool's: their mask initializers are paired crosswise. Retail's first mask
   set (0x69d5a8) is random_object_placer's (initializer 0x54e296), the second
@@ -889,7 +897,7 @@ Open `.bss` rows (bucket windows of the missing names; all cells unread):
 | game | cells in 263..466 and 529..771; 16 zero bytes defined ahead of `gbGameOver` | Dreamcast's explicit zeros `char bMapInitialized`, `Buffer* saveBuffer`, `saveBuffer2` (12 bytes, defined after `gbGameOver` there); adding them leaves `TransmitSaveGame` at 99.98 (exact at handle shifts -1..-3, -7..-11, -19..-22, +13..+22 before the unit) |
 | mainmenu | `mainMenu` keyed 529..793 | Dreamcast's `mainMenu` is kb.obj's global |
 | newgame | five cells: 207..242, 263..466, 529..793, 833..951, 953..990 | Dreamcast's newgame `.bss` is 0x3c, the masks and five more |
-| objnames | `nameBuffer` ahead of its guard | reuse of a `.pch` (above) |
+| objnames | `nameBuffer` ahead of its guard | `/Yu` of its whole leading block (above); which unit was the `/Yc` creator is open |
 | artifact, herodefs, creaturetype, spelldefs, rmg_terrain, objecttype | statics' keys | the anonymous namespaces' numbers (path and second) are unknown, see data layout |
 
 ## Fold survivors

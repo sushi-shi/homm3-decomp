@@ -930,7 +930,10 @@ flags = "game_o2_mt_gr_windows_yx"
 # nameBuffer atexit thunk, the two throw copy constructors) ahead of the
 # header inlines (runtime_error's constructors, what, _Doraise), as /YX
 # does and no non-precompiled compile does, and its .bss is in reverse
-# insertion order (nameBuffer, guard, rows), the /Yu signature.
+# insertion order (nameBuffer, guard, rows), the /Yu signature. /Yu of the
+# whole leading block gives both with every function byte-identical; a /YX
+# reuse keeps the walk (lane OY, 2026-12-11), so /YX stands in until the
+# /Yc creator among the game's units is known.
 [[unit]]
 unit = "objnames"
 source = "src/Game/objnames.cpp"

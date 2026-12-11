@@ -391,6 +391,23 @@ arithmetic.
   anew only when it is not a prefix. With one `.pch` for a project (the
   Developer Studio default) the precompiled part of a source can therefore
   be shorter than its own leading block, by the source compiled before it.
+- **What a reused `.pch` changes in the source's own code** (lane OY,
+  2026-12-11; `/d1il` captures and objects, scratch units and the game's
+  `events`, `game`, `hero`, `campaignbrief`, `kb`). The `.pch` carries the
+  handle counter: every symbol of the precompiled part keeps the handle a
+  parse gives it. Created by the same source, a reused `.pch` changes
+  nothing; created by ANOTHER source (any creator with the same header
+  list, whatever its own code), it adds exactly one handle where the
+  source's own text resumes (behind the includes compiled after the
+  `.pch`, or at the first function body when the `.pch` holds the whole
+  leading block), so the source's own symbols are +1 (high-water +1 in
+  all five units, at a prefix of 1, 4 or all of their includes). A
+  compile that writes the `.pch` gives the object a compile without a
+  precompiled header gives, byte for byte. `/YX` cannot reuse a `/Yc`
+  file: it writes it anew. A `.pch` written for another object directory
+  is written anew too: the file records the default `vc60.pdb` beside
+  `/Fo`, so a seeded `.pch` must come from a compile into the same
+  directory.
 - An in-class member of a class template is written at the end of the
   source with the other template bodies, so `/YX` does not move it; a
   non-template class of a standard header (`ctype<char>`, `logic_error`,

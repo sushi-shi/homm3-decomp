@@ -138,6 +138,16 @@ walk order), and C2 lays `.bss` out in record order.
    candidate and in retail alike. `/Yc` and the game's `/YX` units (which
    create their own header) keep the walk.
 
+   `/YX` keeps the walk when it REUSES a `.pch` as well, also one another
+   source wrote (lane OY, 2026-12-11, scratch units and the game's
+   `objnames`: a foreign `.pch` of its first 1, 2, 3, 4 or all 9 includes
+   leaves its `.bss` guard, rows, nameBuffer). Any `/Yu` read reverses
+   it, whatever the precompiled part holds: `objnames` with `/Yu` of only
+   `va.h` (macros, no symbols), of `exceptions.h` or of its whole leading
+   block gives nameBuffer, guard, rows at +0, +8, +0x10, retail's order
+   and spacing (0x691688). So a reversed retail `.bss` means `/Yu`, never
+   a `/YX` reuse, and a walk-ordered one rules `/Yu` out.
+
 Measured consequences:
 
 - Single-letter globals come out alphabetically (`h = c`), two-letter ones

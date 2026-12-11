@@ -179,6 +179,22 @@ alternated between 100 and 99.9866 with header churn since 2026-11-29.
 `t_crossover_options::getText` (95.95 at -2..-4; a MAX lead if a
 natural edit of that size turns up), `oldmain`, `TCampaignMapWnd::initialUpdate`.
 
+**Not the build's precompiled header** (lane OY, 2026-12-11). Developer
+Studio's one `.pch` per project, reused by a source whose includes it
+prefixes, shifts that source's own symbols by exactly +1 handle when
+another source wrote it ([runtime link](runtime-link.md), "What a reused
+`.pch` changes"), and no other way; none of the windows above contains
++1. Measured on the real objects: `campaignbrief`, `hero`, `game`, `kb`
+(and `rmg`, whose profile is `/YX` already) on `/YX` reading a `.pch`
+another source wrote of their first 1, 4 or all includes, `events` of 1 or
+all, leave `TCampaignBrief` (99.82), `GiveArtifact` (99.91),
+`TransmitSaveGame` (99.98), `oldmain` (93.22), `writeMapHeader` (99.99) and
+`monsters_sell_out` (99.95) where they are, and every other function of
+those units exact. `/Yu`, which could load another source's header set,
+reverses an object's `.bss` ([data layout](data-layout.md) rule 6) and
+these six objects' `.bss` follow the walk in retail, so they did not read
+one that way.
+
 ## Margins of the exact rows
 
 A header edit that moves a unit by an amount outside these windows breaks the
