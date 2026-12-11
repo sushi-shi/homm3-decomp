@@ -152,7 +152,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
     m_creatureSubWindows[3] =
         new TCombatCreatureSubWindow(721, 429, 78, 126, this, 2);
 
-    m_combatMessageCount = 0;
+    m_recentMessageLines = 0;
     m_combatMessageStart = 0;
 }
 
@@ -337,7 +337,7 @@ DC_LOC(393, 15)
 void TCombatWindow::handle_widget_hover(widget* current_widget)
 {
     const char* newText = current_widget->get_help_text();
-    if (m_combatMessageCount > 0
+    if (m_recentMessageLines > 0
         && (!newText || current_widget->id == COMBAT_LOG_SCROLL_UP_ID
             || current_widget->id == COMBAT_LOG_SCROLL_DOWN_ID))
         return;
@@ -355,9 +355,9 @@ MAC_ADDRESS(0x080adc, 0x6c)
 DC_LOC(417, 9)
 void TCombatWindow::ClearCombatMessages()
 {
-    if (m_combatMessageCount
+    if (m_recentMessageLines
         && GameTime::ElapsedSince(m_combatMessageTime) >= 3000) {
-        m_combatMessageCount = 0;
+        m_recentMessageLines = 0;
         combat_message(
             DATA_COMPGEN(0x00691210, combatRolloverEmptyText, ""), false, false);
     }
@@ -448,7 +448,7 @@ void TCombatWindow::combat_message(const char* new_text,
         return;
 
     if (!keep) {
-        if (m_combatMessageCount > 0
+        if (m_recentMessageLines > 0
                 && GameTime::ElapsedSince(m_combatMessageTime) < 3000
                 && !priority)
             return;
@@ -459,7 +459,7 @@ void TCombatWindow::combat_message(const char* new_text,
     std::string cTemp(new_text);
     unsigned int split = cTemp.find('\n');
     m_combatMessageTime = GameTime::Get();
-    m_combatMessageCount++;
+    m_recentMessageLines++;
 
     if (split == std::string::npos) {
         m_combatMessages.push_back(new std::string(cTemp));
@@ -469,18 +469,18 @@ void TCombatWindow::combat_message(const char* new_text,
                 cTemp.c_str(), m_controlSubWindow->m_rolloverWidget->width) < 2) {
             m_combatMessages.push_back(new std::string(cTemp));
         } else {
-            m_combatMessageCount++;
+            m_recentMessageLines++;
             m_combatMessages.push_back(new std::string(cTemp.substr(0, split)));
             m_combatMessages.push_back(new std::string(
                 cTemp.substr(split + 1, std::string::npos)));
         }
     }
 
-    if (m_combatMessageCount > 2)
-        m_combatMessageCount = 2;
+    if (m_recentMessageLines > 2)
+        m_recentMessageLines = 2;
     if (!m_controlSubWindow)
         return;
-    show_messages(m_combatMessages.size() - m_combatMessageCount);
+    show_messages(m_combatMessages.size() - m_recentMessageLines);
 }
 
 VA(0x004731f0, 0x99)

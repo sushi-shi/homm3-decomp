@@ -59,7 +59,11 @@ public:
     // +0x58/+0x5c/+0x60 is byte-proven by combat_message, scroll_rollover,
     // and the destructor.
     std::vector<std::string*> m_combatMessages;
-    int m_combatMessageCount;
+    // Lines posted recently (each message adds 1 or 2, capped at 2),
+    // shown at the log's foot until ClearCombatMessages drops them after
+    // three seconds; hover text waits while any remain. The log's size
+    // is m_combatMessages.size().
+    int m_recentMessageLines;
     int m_combatMessageStart;
     unsigned long m_combatMessageTime;
 
