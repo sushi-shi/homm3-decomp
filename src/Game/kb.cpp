@@ -1119,6 +1119,17 @@ void ShowCredits()
 // 95.88, phase flat; the constant-to-register caching decision is not
 // hooked (docs/vc6/decision-forcing.md). Not retail there: SoD's arm order
 // (restart first) 89.43, `gbInCampaign = gbGameOver = 0` 95.85.
+// 2026-12-11 lane OM, round 2: with SCampaign::getCampaignFileName a
+// header inline as in SoD 3.1 (its body is charged at both call sites
+// though retail still calls it), 92.60 -> 93.22 and every inline decision
+// gives retail's call counts; only the restart arm is off by one site
+// (ours expands DrawProgressCount in the plain arm's IncProgressBar,
+// retail in the last final one). Real C2 at root cb 2948..2954 (ours
+// 2983) places it as retail and gives 95.86, the same bytes as the forced
+// state above, so the constant-caching residue stands. Its input is now
+// traced (HOMM3_VC6_CONST_TRACE, docs/vc6/state-oracle.md): the 1 pseudo
+// has 70 uses and is not a global coloring group, so the per-region
+// choice is made by a later pass, still unhooked.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
