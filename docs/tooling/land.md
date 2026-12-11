@@ -27,8 +27,8 @@ lock. While holding both it:
    worktrees, so another lane's fetch moves `origin/decomp-complete-4.0`
    during the turn). Conflicts in generated files are resolved as lanes resolve them by
    hand: score ledgers three ways with `homm3 [--image KEY] status
-   merge-baseline`, README score blocks, `config/retail/*/placements.tsv` and
-   `build.ninja` from origin (the cycle regenerates them). A README conflict
+   merge-baseline`, README score blocks and `config/retail/*/placements.tsv`
+   from origin (the cycle regenerates them). A README conflict
    outside a `<!-- *match-score:start/end -->` block, or any other conflicted
    file, aborts the rebase, releases the lock and fails gate `rebase`;
 2. runs the full `homm3 build -- -j4` and reads its summary: every pinned
@@ -47,8 +47,7 @@ lock. While holding both it:
    (`src`, `include`, `[build].includes`) outside the editors' own trees
    (`src/<dir>`, `include/<dir>` of each image's `sources`),
    `config/units.toml` and `config/mac/`;
-5. commits what the cycle rewrote (README score blocks, `build.ninja`, the
-   ledgers, placements tables, the Mac ledger and profiles, cleanliness
+5. commits what the cycle rewrote (README score blocks, the ledgers, placements tables, the Mac ledger and profiles, cleanliness
    floors) as `Refresh scores [and placements] after the rebase`. Any other
    changed file fails gate `refresh commit`;
 6. checks that HEAD contains the fetched origin commit and pushes

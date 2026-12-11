@@ -85,7 +85,8 @@ def comdat_selection(path: Path) -> dict[str, int]:
 def retail_file_names(root: Path = ROOT) -> dict[str, str]:
     """unit -> the file name Complete's compile gave (`--retail-source`),
     lower case, else our source's."""
-    text = (root / "build.ninja").read_text().replace("$\n    ", "")
+    from homm3.build import configure
+    text = configure.ensure_game_graph(root).read_text().replace("$\n    ", "")
     out = {}
     for m in re.finditer(r"^build build/objdiff/base/(\S+)\.obj: cl (\S+) \|[^\n]*\n((?:  [^\n]*\n)+)",
                          text, re.M):

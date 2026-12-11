@@ -377,6 +377,18 @@ def configure() -> list[dict]:
     return units
 
 
+def ensure_game_graph(root: Path = ROOT) -> Path:
+    """The game's build.ninja under `root`, generated first when missing.
+
+    build.ninja is not tracked: `homm3 build` and `homm3 worktree new`
+    configure, and a reader that needs the graph before either ran calls this.
+    """
+    graph = root / "build.ninja"
+    if not graph.is_file() and root == ROOT and paths.is_game():
+        configure()
+    return graph
+
+
 def main() -> None:
     configure()
 
