@@ -4,6 +4,8 @@
 #include "platform.h"
 #include <ddraw.h>
 #include <string.h>
+// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
+// header of AppPaint's trace.
 #ifdef _DEBUG
 #include <stdio.h>
 #endif
