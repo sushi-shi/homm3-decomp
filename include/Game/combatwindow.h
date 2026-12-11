@@ -25,19 +25,21 @@ class Bitmap16Bit;
 // two hero panels and four creature panels that fill the remaining tail.
 class TCombatWindow : public heroWindow {
 public:
+    // The control bar's ids. combatManager's WIDGET_DESELECT arms give the
+    // command buttons their roles; Dreamcast names none of them.
     enum EWidgetIds {
-        COMBAT_LEFT_COMMAND_0_ID = 0x7d1,
-        COMBAT_LEFT_COMMAND_1_ID = 0x7d2,
-        COMBAT_LEFT_COMMAND_2_ID = 0x7d3,
-        COMBAT_LEFT_COMMAND_3_ID = 0x7d4,
+        COMBAT_SURRENDER_ID = 0x7d1,
+        COMBAT_RETREAT_ID = 0x7d2,
+        COMBAT_OPTIONS_ID = 0x7d3,
+        COMBAT_AUTO_COMBAT_ID = 0x7d4,
         COMBAT_ROLLOVER_ID = 0x7d5,
         COMBAT_LOG_SCROLL_UP_ID = 0x7d6,
         COMBAT_LOG_SCROLL_DOWN_ID = 0x7d7,
-        COMBAT_RIGHT_COMMAND_0_ID = 0x7d8,
-        COMBAT_RIGHT_COMMAND_1_ID = 0x7d9,
-        COMBAT_RIGHT_COMMAND_2_ID = 0x7da,
-        COMBAT_PLACEMENT_COMMAND_0_ID = 0x8fc,
-        COMBAT_PLACEMENT_COMMAND_1_ID = 0x7802
+        COMBAT_CAST_SPELL_ID = 0x7d8,
+        COMBAT_WAIT_ID = 0x7d9,
+        COMBAT_DEFEND_ID = 0x7da,
+        COMBAT_PLACEMENT_NEXT_ID = 0x8fc,
+        COMBAT_END_PLACEMENT_ID = 0x7802
     };
 
     // Project-inferred owner boundary for the complete data block. DC type

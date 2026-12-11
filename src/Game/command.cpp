@@ -840,7 +840,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 break;
 
             switch (msg.codeY) {
-            case TCombatWindow::COMBAT_LEFT_COMMAND_3_ID:
+            case TCombatWindow::COMBAT_AUTO_COMBAT_ID:
                 autoCombatOn = !autoCombatOn;
                 if (autoCombatOn)
                     GetControl();
@@ -850,15 +850,15 @@ int combatManager::ProcessCombatMsg(message& msg)
                 }
                 break;
 
-            case TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID:
+            case TCombatWindow::COMBAT_DEFEND_ID:
                 giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
                 break;
 
-            case TCombatWindow::COMBAT_LEFT_COMMAND_2_ID:
+            case TCombatWindow::COMBAT_OPTIONS_ID:
                 CombatSystemOptions();
                 break;
 
-            case TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID:
+            case TCombatWindow::COMBAT_CAST_SPELL_ID:
                 if (!Heroes[currControl]) {
                     NormalDialog(
                         (*GameText)[GENERAL_TEXT_COMBAT_NO_HERO_FOR_SPELL],
@@ -870,7 +870,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 }
                 return MESSAGE_DISPATCH_CONSUME;
 
-            case TCombatWindow::COMBAT_LEFT_COMMAND_1_ID:
+            case TCombatWindow::COMBAT_RETREAT_ID:
                 NormalDialog(
                     (*GameText)[GENERAL_TEXT_COMBAT_RETREAT_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -879,7 +879,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 ResetMouse();
                 return MESSAGE_DISPATCH_CONSUME;
 
-            case TCombatWindow::COMBAT_LEFT_COMMAND_0_ID:
+            case TCombatWindow::COMBAT_SURRENDER_ID:
                 if (DoSurrender()) {
                     if (gpGame->player[iPlayer[currControl]].resources[GOLD]
                             < g_surrenderCost) {
@@ -895,12 +895,12 @@ int combatManager::ProcessCombatMsg(message& msg)
                 ResetMouse();
                 break;
 
-            case TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID:
-            case TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID:
+            case TCombatWindow::COMBAT_WAIT_ID:
+            case TCombatWindow::COMBAT_PLACEMENT_NEXT_ID:
                 giNextAction = COMBAT_ACTION_ARMY_WAIT;
                 break;
 
-            case TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID:
+            case TCombatWindow::COMBAT_END_PLACEMENT_ID:
                 m_selectorArmy = NULL;
                 if (gbRemoteOn) {
                     TransmitRemoteData(

@@ -134,9 +134,9 @@ TCombatWindow::TCombatWindow(bool do_placement)
 
     if (do_placement) {
         m_controlSubWindow = new TCombatPlacementSubWindow(this);
-        WidgetSetStatus(COMBAT_RIGHT_COMMAND_0_ID, widget::WIDGET_DIMMED);
-        WidgetSetStatus(COMBAT_RIGHT_COMMAND_1_ID, widget::WIDGET_DIMMED);
-        WidgetSetStatus(COMBAT_RIGHT_COMMAND_2_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(COMBAT_CAST_SPELL_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(COMBAT_WAIT_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(COMBAT_DEFEND_ID, widget::WIDGET_DIMMED);
     } else {
         m_controlSubWindow = new TCombatControlSubWindow(this);
     }
@@ -281,18 +281,18 @@ inline int TCombatWindow::convertID2HelpID(int id)
         return -1;
 
     switch (id) {
-    case COMBAT_LEFT_COMMAND_0_ID: return 0;
-    case COMBAT_LEFT_COMMAND_1_ID: return 1;
-    case COMBAT_LEFT_COMMAND_2_ID: return 2;
-    case COMBAT_LEFT_COMMAND_3_ID: return 3;
+    case COMBAT_SURRENDER_ID: return 0;
+    case COMBAT_RETREAT_ID: return 1;
+    case COMBAT_OPTIONS_ID: return 2;
+    case COMBAT_AUTO_COMBAT_ID: return 3;
     case COMBAT_ROLLOVER_ID: return 4;
     case COMBAT_LOG_SCROLL_UP_ID:
     case COMBAT_LOG_SCROLL_DOWN_ID: return 5;
-    case COMBAT_RIGHT_COMMAND_0_ID: return 6;
-    case COMBAT_RIGHT_COMMAND_1_ID: return 7;
-    case COMBAT_RIGHT_COMMAND_2_ID: return 8;
-    case COMBAT_PLACEMENT_COMMAND_0_ID: return 9;
-    case COMBAT_PLACEMENT_COMMAND_1_ID: return 10;
+    case COMBAT_CAST_SPELL_ID: return 6;
+    case COMBAT_WAIT_ID: return 7;
+    case COMBAT_DEFEND_ID: return 8;
+    case COMBAT_PLACEMENT_NEXT_ID: return 9;
+    case COMBAT_END_PLACEMENT_ID: return 10;
     default: return -1;
     }
 }

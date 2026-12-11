@@ -58,7 +58,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     // The hotkeys are scancodes: S, R, O, A, C, W, then D and SPACE.
     button* b = new button(54, 5, 48, 36,
-        TCombatWindow::COMBAT_LEFT_COMMAND_0_ID, "icm001.def",
+        TCombatWindow::COMBAT_SURRENDER_ID, "icm001.def",
         0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[0].Rollover,
         gCombatWindowHelp[0].RightClick, true);
@@ -67,7 +67,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     b = new button(105, 5, 48, 36,
 
-        TCombatWindow::COMBAT_LEFT_COMMAND_1_ID, "icm002.def", 0, 1, false, 0, 2);
+        TCombatWindow::COMBAT_RETREAT_ID, "icm002.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[1].Rollover,
         gCombatWindowHelp[1].RightClick, true);
     b->set_hotkey(KEYCODE_R);
@@ -75,7 +75,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     b = new button(3, 5, 48, 36,
 
-        TCombatWindow::COMBAT_LEFT_COMMAND_2_ID, "icm003.def", 0, 1, false, 0, 2);
+        TCombatWindow::COMBAT_OPTIONS_ID, "icm003.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[2].Rollover,
         gCombatWindowHelp[2].RightClick, true);
     b->set_hotkey(KEYCODE_O);
@@ -83,7 +83,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     b = new button(156, 5, 48, 36,
 
-        TCombatWindow::COMBAT_LEFT_COMMAND_3_ID, "icm004.def", 0, 1, false, 0, 2);
+        TCombatWindow::COMBAT_AUTO_COMBAT_ID, "icm004.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[3].Rollover,
         gCombatWindowHelp[3].RightClick, true);
     b->set_hotkey(KEYCODE_A);
@@ -91,7 +91,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     b = new button(645, 5, 48, 36,
 
-        TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID, "icm005.def", 0, 1, false, 0, 2);
+        TCombatWindow::COMBAT_CAST_SPELL_ID, "icm005.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[6].Rollover,
         gCombatWindowHelp[6].RightClick, true);
     b->set_hotkey(KEYCODE_C);
@@ -99,7 +99,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     b = new button(696, 5, 48, 36,
 
-        TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID, "icm006.def", 0, 1, false, 0, 2);
+        TCombatWindow::COMBAT_WAIT_ID, "icm006.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[7].Rollover,
         gCombatWindowHelp[7].RightClick, true);
     b->set_hotkey(KEYCODE_W);
@@ -107,7 +107,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     b = new button(747, 5, 48, 36,
 
-        TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID, "icm007.def", 0, 1, false, 0, 2);
+        TCombatWindow::COMBAT_DEFEND_ID, "icm007.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[8].Rollover,
         gCombatWindowHelp[8].RightClick, true);
     b->set_hotkey(KEYCODE_D);
@@ -120,7 +120,7 @@ type_combat_sub_window::type_combat_sub_window(
     }
 
     if (gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1])
-        parent->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
+        parent->WidgetSetStatus(TCombatWindow::COMBAT_AUTO_COMBAT_ID,
                                 widget::WIDGET_DIMMED_NODRAW);
 }
 
@@ -251,19 +251,19 @@ MAC_ADDRESS(0x077fc4, 0xdc)
 DC_LOC(148, 21)
 void type_combat_sub_window::DisableAllButtons()
 {
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_0_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_SURRENDER_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_1_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RETREAT_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_2_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_OPTIONS_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_AUTO_COMBAT_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_WAIT_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_DEFEND_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
     ParentWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                              heroWindow::MAX_WIDGET_ID);
@@ -296,7 +296,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
     // winmgr.h's DIALOG_RETURN_OK, but nothing here proves this id is that
     // domain. The hotkeys are the SPACE and ENTER scancodes.
     widget* new_widget = new button(213, 4, 198, 36,
-        TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID, "ICM011.def",
+        TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
         0, 1, false, 0x39, 2);
     new_widget->set_help_text(gCombatWindowHelp[9].Rollover,
         gCombatWindowHelp[9].RightClick, true);
@@ -304,7 +304,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
 
     new_widget = new button(419, 4, 198, 36,
 
-        TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID, "ICM012.def",
+        TCombatWindow::COMBAT_END_PLACEMENT_ID, "ICM012.def",
         0, 1, false, 0x1c, 2);
     new_widget->set_help_text(gCombatWindowHelp[10].Rollover,
         gCombatWindowHelp[10].RightClick, true);
@@ -335,9 +335,9 @@ MAC_ADDRESS(0x078934, 0x50)
 DC_LOC(327, 8)
 void TCombatPlacementSubWindow::DisableAllButtons()
 {
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_NEXT_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_END_PLACEMENT_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
     type_combat_sub_window::DisableAllButtons();
 }

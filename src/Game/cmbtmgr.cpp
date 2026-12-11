@@ -603,10 +603,10 @@ int combatManager::Open(int newPriority)
         currControl = BattleTacticsAdvantage <= 0;
         if (!gpGame->IsLocalHuman(iPlayer[currControl])) {
             mainWindow->WidgetSetStatus(
-                TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
+                TCombatWindow::COMBAT_WAIT_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
             mainWindow->WidgetSetStatus(
-                TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
+                TCombatWindow::COMBAT_END_PLACEMENT_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
         }
     }

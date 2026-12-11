@@ -60,7 +60,7 @@ enum EMarketWidgetId {
     MARKET_BUY_GOLD_ID = 0x45,
 
     // The shared exit/command widget (the same 0x7802 combatwindow names
-    // COMBAT_PLACEMENT_COMMAND_1_ID).
+    // COMBAT_END_PLACEMENT_ID).
     MARKET_COMMAND_ID = 0x7802
 };
 
