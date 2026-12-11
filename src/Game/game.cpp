@@ -5652,15 +5652,18 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
     return 0;
 }
 
-// DC records int_buffer/count/char_buffer at procedure scope.
+// DC records int_buffer/count/char_buffer at procedure scope. SoD 3.1 /Od
+// 0x548f40 declares them count, int_buffer, char_buffer, writes each
+// unchecked field through writeValue and breaks every arm to the final
+// return.
 VA(0x004c35a0, 0x2E8)
 DC_ADDRESS(0x0ae5b4, 0x5ae)
 MAC_ADDRESS(0x0d98a8, 0x4cc)
 DC_LOC(5921, 186)
 int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
 {
-    int int_buffer;
     int count;
+    int int_buffer;
     char char_buffer;
 
     char_buffer = m_victoryCondition.AllowNormalVictory;
@@ -5674,21 +5677,17 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         return -1;
 
     switch (type) {
-    case eVCAquireArtifact: {
-        char artifact = m_victoryCondition.ArtifactNum;
-        outfile->write(&artifact, sizeof(artifact));
-        return 0;
-    }
+    case eVCAquireArtifact:
+        writeValue<char>(outfile, m_victoryCondition.ArtifactNum);
+        break;
 
-    case eVCAccumulateCreature: {
-        char creature = m_victoryCondition.CreatureType;
-        outfile->write(&creature, sizeof(creature));
+    case eVCAccumulateCreature:
+        writeValue<char>(outfile, m_victoryCondition.CreatureType);
         int_buffer = m_victoryCondition.NumCreatures;
         count = outfile->write(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
             return -1;
         break;
-    }
 
     case eVCAccumulateResource:
         char_buffer = m_victoryCondition.ResourceType;
@@ -5701,13 +5700,10 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
             return -1;
         break;
 
-    case eVCUpgradeTown: {
-        char townValue = m_victoryCondition.TownX;
-        outfile->write(&townValue, sizeof(townValue));
-        townValue = m_victoryCondition.TownY;
-        outfile->write(&townValue, sizeof(townValue));
-        townValue = m_victoryCondition.TownZ;
-        outfile->write(&townValue, sizeof(townValue));
+    case eVCUpgradeTown:
+        writeValue<char>(outfile, m_victoryCondition.TownX);
+        writeValue<char>(outfile, m_victoryCondition.TownY);
+        writeValue<char>(outfile, m_victoryCondition.TownZ);
         char_buffer = m_victoryCondition.HallLevel;
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
@@ -5717,61 +5713,39 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         if (count < sizeof(char_buffer))
             return -1;
         break;
-    }
 
-    case eVCBuildHolyGrailStruct: {
-        char grailTown = m_victoryCondition.TownX;
-        outfile->write(&grailTown, sizeof(grailTown));
-        grailTown = m_victoryCondition.TownY;
-        outfile->write(&grailTown, sizeof(grailTown));
-        grailTown = m_victoryCondition.TownZ;
-        outfile->write(&grailTown, sizeof(grailTown));
-        return 0;
-    }
+    case eVCBuildHolyGrailStruct:
+        writeValue<char>(outfile, m_victoryCondition.TownX);
+        writeValue<char>(outfile, m_victoryCondition.TownY);
+        writeValue<char>(outfile, m_victoryCondition.TownZ);
+        break;
 
-    case eVCDefeatHero: {
-        char heroId = m_victoryCondition.HeroID;
-        outfile->write(&heroId, sizeof(heroId));
-        return 0;
-    }
+    case eVCDefeatHero:
+        writeValue<char>(outfile, m_victoryCondition.HeroID);
+        break;
 
-    case eVCCaptureTown: {
-        char capturedTown = m_victoryCondition.TownX;
-        outfile->write(&capturedTown, sizeof(capturedTown));
-        capturedTown = m_victoryCondition.TownY;
-        outfile->write(&capturedTown, sizeof(capturedTown));
-        capturedTown = m_victoryCondition.TownZ;
-        outfile->write(&capturedTown, sizeof(capturedTown));
-        return 0;
-    }
+    case eVCCaptureTown:
+        writeValue<char>(outfile, m_victoryCondition.TownX);
+        writeValue<char>(outfile, m_victoryCondition.TownY);
+        writeValue<char>(outfile, m_victoryCondition.TownZ);
+        break;
 
-    case eVCDefeatMonster: {
-        char monster = m_victoryCondition.MonsterX;
-        outfile->write(&monster, sizeof(monster));
-        monster = m_victoryCondition.MonsterY;
-        outfile->write(&monster, sizeof(monster));
-        monster = m_victoryCondition.MonsterZ;
-        outfile->write(&monster, sizeof(monster));
-        return 0;
-    }
+    case eVCDefeatMonster:
+        writeValue<char>(outfile, m_victoryCondition.MonsterX);
+        writeValue<char>(outfile, m_victoryCondition.MonsterY);
+        writeValue<char>(outfile, m_victoryCondition.MonsterZ);
+        break;
 
-    case eVCSurviveTime: {
-        int days = m_victoryCondition.m_numDays;
-        outfile->write(&days, sizeof(days));
-        return 0;
-    }
+    case eVCSurviveTime:
+        writeValue<int>(outfile, m_victoryCondition.m_numDays);
+        break;
 
-    case eVCTransportArtifact: {
-        char transport = m_victoryCondition.ArtifactNum;
-        outfile->write(&transport, sizeof(transport));
-        transport = m_victoryCondition.TownX;
-        outfile->write(&transport, sizeof(transport));
-        transport = m_victoryCondition.TownY;
-        outfile->write(&transport, sizeof(transport));
-        transport = m_victoryCondition.TownZ;
-        outfile->write(&transport, sizeof(transport));
-        return 0;
-    }
+    case eVCTransportArtifact:
+        writeValue<char>(outfile, m_victoryCondition.ArtifactNum);
+        writeValue<char>(outfile, m_victoryCondition.TownX);
+        writeValue<char>(outfile, m_victoryCondition.TownY);
+        writeValue<char>(outfile, m_victoryCondition.TownZ);
+        break;
     }
 
     return 0;
@@ -7354,6 +7328,8 @@ bool game::GrowCoverOfDarkness()
     return changed;
 }
 
+// SoD 3.1 /Od 0x54e270 reads the shipyard owner through the cell's
+// extraInfo at both uses, with no shipyardInfo local.
 VA(0x004c7c50, 0x389)
 DC_ADDRESS(0x0b317c, 0x6da)
 MAC_ADDRESS(0x0de438, 0x3e0)
@@ -7418,11 +7394,11 @@ void game::ResetAllPlayerVisibility()
         for (int y = 0; y < MAP_HEIGHT; ++y) {
             for (int x = 0; x < MAP_WIDTH; ++x) {
                 NewmapCell* tempCell = gpGame->worldMap.cell(x, y, z);
-                ShipyardInfo* shipyardInfo = static_cast<ShipyardInfo*>(
-                    static_cast<void*>(&tempCell->extraInfo));
                 if (tempCell->is_trigger && tempCell->type == SHIPYARD
-                    && shipyardInfo->owner != -1) {
-                    SetVisibility(x, y, z, shipyardInfo->owner, 3, false);
+                    && reinterpret_cast<ShipyardInfo*>(&tempCell->extraInfo)->owner != -1) {
+                    SetVisibility(x, y, z,
+                                  reinterpret_cast<ShipyardInfo*>(&tempCell->extraInfo)->owner,
+                                  3, false);
                 }
             }
         }
@@ -8081,28 +8057,32 @@ TArtifact game::GetRandomArtifactId(int ArtifactClass)
     }
 }
 
-// Complete adds the level-mask overload.
+// Complete adds the level-mask overload. SoD 3.1 /Od 0x550860 takes the mask
+// by non-const value, reads it through operator[] and declares its four
+// locals at the top.
 VA(0x004c95a0, 0x18E)
 DC_ADDRESS(0x0b4e04, 0x19c)
 MAC_ADDRESS(0x0e0610, 0x1e4)
 DC_LOC(8828, 66)
-SpellID game::GetRandomSpell(const std::bitset<5> spellLevels)
+SpellID game::GetRandomSpell(std::bitset<5> spellLevels)
 {
-    int UnallocatedInLevel = 0;
     int i;
+    int x;
+    int UnallocatedInLevel = 0;
+    int curCount;
     for (i = 0; i < kNumSpells; ++i) {
-        if (spellLevels.test(akSpellTraits[i].m_level - 1)
+        if (spellLevels[akSpellTraits[i].m_level - 1]
             && akSpellTraits[i].m_school != const_invalid_school
             && !spellAllocInfo[i]) {
             ++UnallocatedInLevel;
         }
     }
 
-    int curCount = 0;
+    curCount = 0;
     if (UnallocatedInLevel != 0) {
-        int x = Random(0, UnallocatedInLevel - 1);
+        x = Random(0, UnallocatedInLevel - 1);
         for (i = 0; i < kNumSpells; ++i) {
-            if (spellLevels.test(akSpellTraits[i].m_level - 1)
+            if (spellLevels[akSpellTraits[i].m_level - 1]
                 && akSpellTraits[i].m_school != const_invalid_school
                 && !spellAllocInfo[i]) {
                 if (curCount == x)
@@ -8116,7 +8096,7 @@ SpellID game::GetRandomSpell(const std::bitset<5> spellLevels)
 
     curCount = 0;
     for (i = 0; i < kNumSpells; ++i) {
-        if (spellLevels.test(akSpellTraits[i].m_level - 1)
+        if (spellLevels[akSpellTraits[i].m_level - 1]
             && akSpellTraits[i].m_school != const_invalid_school
             && !m_spellDisabledInfo[i]) {
             spellAllocInfo[i] = 0;
@@ -8138,6 +8118,9 @@ SpellID game::GetRandomSpell(int level)
 
 // Inlined in NewMap, including Complete's enlarged roster and separate
 // last-Wisdom/last-magic-school tracking bytes; Mac retains the body.
+// Failed probe (2026-12-11): SoD 3.1 /Od 0x550b70 stores GetMobility()
+// straight into currMobility and copies that into maxMobility; spelled so,
+// NewMap's expansion falls from 100 to 93.27, so the local stays.
 DC_ADDRESS(0x0b4fa0, 0xf4)
 MAC_ADDRESS(0x0e085c, 0xb4)
 DC_LOC(8896, 19)
@@ -8547,6 +8530,7 @@ void game::MakeTerrainVisible(int whichPlayer, unsigned short visMask)
     }
 }
 
+// SoD 3.1 /Od 0x551f70 reuses the first loop's i for the empty-slot scan.
 VA(0x004ca340, 0x6F)
 DC_ADDRESS(0x0b6054, 0xbe)
 DC_LOC(9539, 35)
@@ -8563,10 +8547,10 @@ void game::GiveArmy(armyGroup* thisMonInfo, int iMonType, int iMonNum, int slot)
             return;
         }
     }
-    for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
-        if (thisMonInfo->armies[j] < 0) {
-            thisMonInfo->armies[j] = static_cast<TCreatureType>(iMonType);
-            thisMonInfo->numTroops[j] = iMonNum;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        if (thisMonInfo->armies[i] < 0) {
+            thisMonInfo->armies[i] = static_cast<TCreatureType>(iMonType);
+            thisMonInfo->numTroops[i] = iMonNum;
             return;
         }
     }
@@ -8990,6 +8974,10 @@ void game::ProcessOnMapHeroes()
 // test a separate if, and no numMsgs increment. Retail bytes are unchanged
 // (99.98, still the same handle-state residue: exact at +11..+22 and other
 // shifts before the top of the unit).
+// 2026-12-11 (lane OH): 100 once the bodies between SaveGame and here take
+// their /Od forms (saveVictoryCondition's writeValue calls, GetRandomSpell,
+// GiveArmy, ResetAllPlayerVisibility), which moves the "data\\orig.dat"
+// literal's handle into the window; LoadMap stays exact.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
