@@ -155,10 +155,12 @@ VA_COMPGEN(0x00490770, 0x6B, IMPLICIT_DTOR, CTextDialog)
 MAC_COMPGEN_ADDRESS(0x0a23a8, 0x60, IMPLICIT_DTOR, CTextDialog)
 
 DC_ADDRESS(0x081d8c, 0x74)
+OD_ADDRESS(0x500e40, 0x74)
 DC_LOC(139, 5)
 CTextDialog::CTextDialog(const char* cText, font* pFont, unsigned winType)
-    : TDialogBox(winType), pTextWidget(NULL)
+    : TDialogBox(winType)
 {
+    pTextWidget = NULL;
     Setup(cText, pFont);
 }
 

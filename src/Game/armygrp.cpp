@@ -816,11 +816,12 @@ void armyGroup::Swap(int srcIndex, armyGroup* destGroup, int destIndex)
 }
 
 DC_ADDRESS(0x04ee08, 0x180)
+OD_ADDRESS(0x48b120, 0x136)
 DC_LOC(885, 32)
 void armyGroup::DamageGroup(float casualtyRate)
 {
     int limit = static_cast<int>(casualtyRate * 100.0);
-    bool first = true;
+    int first = 1;
     for (int slot = 0; slot < ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (armies[slot] != eCreatureNone) {
             int casualties = 0;
@@ -833,9 +834,10 @@ void armyGroup::DamageGroup(float casualtyRate)
                 --casualties;
             numTroops[slot] -= casualties;
             if (numTroops[slot] <= 0 || casualtyRate >= 1.0) {
-                Dismiss(slot);
+                numTroops[slot] = 0;
+                armies[slot] = eCreatureNone;
             }
-            first = false;
+            first = 0;
         } else {
             numTroops[slot] = 0;
         }

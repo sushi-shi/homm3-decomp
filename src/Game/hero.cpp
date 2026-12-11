@@ -579,11 +579,12 @@ type_obscuring_object::type_obscuring_object()
 }
 
 DC_ADDRESS(0x0caac8, 0x3a)
+OD_ADDRESS(0x56a5b0, 0x50)
 DC_LOC(380, 4)
 mine* type_obscuring_object::get_obscured_mine() const
 {
     if (valid && type == MINE && was_trigger)
-        return gpGame->GetMine(extra_info);
+        return &gpGame->minePool[extra_info];
     return NULL;
 }
 
@@ -5356,11 +5357,13 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
 }
 
 DC_ADDRESS(0x0d3e40, 0x46)
+OD_ADDRESS(0x57c430, 0x57)
 DC_LOC(5064, 12)
 int hero::GiveRandomArtifact()
 {
-    type_artifact artifact(gpGame->GetRandomArtifactId(
-        ArtifactClassTreasure | ArtifactClassMinor | ArtifactClassMajor));
+    type_artifact artifact(eArtifactNone);
+    artifact.type = gpGame->GetRandomArtifactId(
+        ArtifactClassTreasure | ArtifactClassMinor | ArtifactClassMajor);
     if (artifact.type == eArtifactNone)
         GiveResource(GOLD, 1000);
     else
@@ -6553,14 +6556,17 @@ void hero::applyCreatureStatBonuses(int creatureType,
 }
 
 DC_ADDRESS(0x0d5800, 0xcc)
+OD_ADDRESS(0x57f980, 0xb6)
 DC_LOC(6493, 30)
 void hero::reset_artifacts()
 {
+    int slot;
     type_artifact artifact;
     // Complete adds the nineteenth equipped slot; use the owning array's
     // extent while preserving DC's spellbook/catapult exceptions.
-    int slot;
-    for (slot = 0; slot < sizeof(equipped) / sizeof(equipped[0]); ++slot) {
+    for (slot = 0;
+         slot < static_cast<int>(sizeof(equipped) / sizeof(equipped[0]));
+         ++slot) {
         artifact = equipped[slot];
         if (artifact.type != eArtifactNone
             && artifact.type != eArtifactSpellbook
@@ -6568,10 +6574,10 @@ void hero::reset_artifacts()
             remove_artifact(TArtifactSlot(slot));
         }
     }
-    for (slot = HERO_BACKPACK_CAPACITY - 1; slot >= 0; --slot) {
-        artifact = backpack[slot];
+    for (int i = HERO_BACKPACK_CAPACITY - 1; i >= 0; --i) {
+        artifact = backpack[i];
         if (artifact.type != eArtifactNone) {
-            remove_backpack_artifact(static_cast<short>(slot));
+            remove_backpack_artifact(static_cast<short>(i));
         }
     }
 }

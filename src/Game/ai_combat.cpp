@@ -918,16 +918,17 @@ void type_AI_combat_data::cast_spells(
 // proportional distribution over a range, which both DC inflict_damage and
 // Complete use; no separate retail body.
 DC_ADDRESS(0x02b380, 0x88)
+OD_ADDRESS(0x453ce0, 0x76)
 DC_LOC(1100, 13)
 long type_AI_combat_data::inflict_catagory_damage(long damage,
                                                type_speed_catagory catagory)
 {
     for (unsigned i = 0; i < creatures.size(); i++) {
-        if (creatures[i].catagory != catagory)
-            continue;
-        damage -= creatures[i].take_damage(damage);
-        if (damage == 0)
-            return 0;
+        if (creatures[i].catagory == catagory) {
+            damage -= creatures[i].take_damage(damage);
+            if (damage == 0)
+                return 0;
+        }
     }
     return damage;
 }

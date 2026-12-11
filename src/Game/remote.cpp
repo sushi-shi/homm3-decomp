@@ -1004,10 +1004,13 @@ void CChatManager::ResumeTimeOuts()
 }
 
 DC_ADDRESS(0x11ca60, 0x10)
+OD_ADDRESS(0x6379e0, 0x22)
 DC_LOC(1213, 3)
 bool CChatManager::HasChat()
 {
-    return msgCount > 0;
+    if (msgCount > 0)
+        return true;
+    return false;
 }
 
 VA(0x005540b0, 0x20)

@@ -2101,7 +2101,10 @@ void ResourceManager::Expunge()
 //   game and the map editor load it for zlib's gzio).
 // Dreamcast keeps only `return true` (lines 2405..2420 leave no code: the
 // console build compiles the body out).
+// The unoptimized SoD 3.1 game's body (/Od 0x644620, unreferenced) walks
+// the cache with a const_iterator.
 DC_ADDRESS(0x1229f8, 0x68)
+OD_ADDRESS(0x644620, 0xcc)
 DC_LOC(2404, 18)
 bool ResourceManager::Report(const char* filename)
 {
@@ -2109,7 +2112,7 @@ bool ResourceManager::Report(const char* filename)
     if (!file)
         return false;
 
-    for (TCacheMap::iterator position = g_resourceCacheMap.begin();
+    for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
         fprintf(file, "%13s: %13s 0x%08x %d\n", position->first.getName(),

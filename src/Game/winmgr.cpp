@@ -808,12 +808,16 @@ void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
     GameTime::DelayTil(next_frame_time);
 }
 
+// The default fade time is the unoptimized SoD 3.1 game's 100 (/Od
+// 0x731330, unreferenced there and linked out of Complete); Dreamcast's
+// body has 10.
 DC_ADDRESS(0x19bc54, 0x1d2)
+OD_ADDRESS(0x731330, 0x28f)
 DC_LOC(1463, 71)
 void heroWindowManager::Flash(int startX, int startY, int width, int height,
                              int iFadeTime)
 {
-    const int DEFAULT_FADE_TIME = 10;
+    const int DEFAULT_FADE_TIME = 100;
     if (!bShowIt)
         return;
     if (startX < 0) {

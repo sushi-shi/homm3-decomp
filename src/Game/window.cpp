@@ -395,22 +395,25 @@ void heroWindow::RestoreBackground(bool update)
 // Complete's CenterWindow, with desktop 800x600 clipping. No standalone
 // MoveWindow address is claimed.
 DC_ADDRESS(0x197874, 0x106)
+OD_ADDRESS(0x7298f0, 0x1ac)
 DC_LOC(707, 61)
 void heroWindow::MoveWindow(int deltaX, int deltaY)
 {
+    int newX;
+    int newY;
     int startX = x;
     int startY = y;
-    int newX = x + deltaX;
-    int newY = y + deltaY;
     int startW = width;
     int startH = height;
+    newX = x + deltaX;
+    newY = y + deltaY;
     if (newX < 0)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (width + newX > WINDOW_SCREEN_WIDTH)
+    if (newX + width > WINDOW_SCREEN_WIDTH)
         newX = WINDOW_SCREEN_WIDTH - width;
-    if (height + newY > WINDOW_SCREEN_HEIGHT)
+    if (newY + height > WINDOW_SCREEN_HEIGHT)
         newY = WINDOW_SCREEN_HEIGHT - height;
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
                        gpWindowManager->screenBitmap, x, y, false);

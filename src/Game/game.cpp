@@ -1618,12 +1618,13 @@ int GetNumObelisks(int whichPlayer)
 }
 
 DC_ADDRESS(0x0a5f30, 0xbe)
+OD_ADDRESS(0x53cf90, 0xc9)
 DC_LOC(1873, 24)
 int playerData::BuildingsOwned(int townType, int buildingId, int mageLevel)
 {
     int count = 0;
     for (int i = 0; i < numTowns; ++i) {
-        town* tempTown = gpGame->GetTown(towns[i]);
+        town* tempTown = &gpGame->townPool[towns[i]];
         if (buildingId < DWELLING_0_ID || tempTown->townType == townType) {
             if (buildingId == MAGE_GUILD_ID) {
                 if (tempTown->HasBuilding(MAGE_GUILD_ID, false)

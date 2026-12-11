@@ -195,15 +195,18 @@ TPuzzleWindow::~TPuzzleWindow()
 // The old help-index query remains separate from Complete's window handler,
 // whose hover handling now delegates to CAdvPopup.
 DC_ADDRESS(0x11530c, 0x1a)
+OD_ADDRESS(0x5eff60, 0x44)
 DC_LOC(179, 14)
 int TPuzzleWindow::convertID2HelpID(int id) const
 {
     if (id < 0)
         return -1;
+    int helpID;
     switch (id) {
-    case ACCEPT_ID: return ACCEPT_HELP_ID;
-    default: return -1;
+    case ACCEPT_ID: helpID = ACCEPT_HELP_ID; break;
+    default: helpID = -1; break;
     }
+    return helpID;
 }
 
 VA(0x0052c640, 0x78)
