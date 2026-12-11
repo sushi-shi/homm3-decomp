@@ -200,7 +200,9 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverRightSkill5,
     kSwapRolloverRightSkill6,
     kSwapRolloverRightSkill7,
-    kSwapNoRefreshWidget = 300,
+    // The chat edit box (m_chatEdit; the transcript is 0x12d): Main skips
+    // the redraw when it is clicked.
+    kSwapChatEdit = 300,
 };
 
 // Complete's campaign-only guard in handle_artifact_click: in the

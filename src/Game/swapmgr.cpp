@@ -2025,7 +2025,7 @@ int swapManager::Main(message& msg)
                     break;
                 }
 
-                if (!rightMouse && msg.codeY != kSwapNoRefreshWidget)
+                if (!rightMouse && msg.codeY != kSwapChatEdit)
                 {
                     this->Update();
                     DrawSwapWin();
