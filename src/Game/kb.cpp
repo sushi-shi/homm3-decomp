@@ -1170,6 +1170,30 @@ void ShowCredits()
 // the replay overflows its 2M-hit buffer unless the 161 hottest entries
 // are dropped; with them dropped the post-coloring order is 0x32467,
 // 0x31ae7, 0x31e76, 0x335b0 (one call each), the pass still unnamed.
+// 2026-12-11 lane OM4 (at the 95.86 state): there is no post-coloring
+// pass. 0x31ae7 is the scratch fix-up for opcodes needing one, 0x31e76
+// the stack layout. The cached constants are split pieces of each
+// constant's live range, colored by the global driver like any group
+// (regalloc.md "Cached constants are split pieces"; COLOR_DUMP names
+// them): in the menu loop the zero is a 90-use piece (k=181, priority
+// -344, weight 116) that finds only EBX free (k=179/180, DoLoadGame's
+// 6 and 0x68 in ESI/EDI, were colored just before), and the 1
+// is a 25-use piece first deferred at weight -6, then colored EDI at +6
+// (k=192). Retail's 0 in EDI needs a smaller zero piece or one colored
+// before 6/0x68: retail keeps the game-over arm's zeros as immediates
+// (push 0) and caches 0x7801 in ESI there, ours caches the zero. Weights
+// and priorities scale with loop depth (2^depth); ours puts the runGame
+// head and game-over arm at depth 3 (the goto cycle), the MainLoop part
+// at 2, the inlined DoCampaignWindow loop at 4. Forcing depths there
+// (DEPTH_SET, 54 combinations) peaks at 96.88 (runGame head 1, rest
+// unchanged) and gives retail's four `mov esi, 0x7801`, as does forcing
+// k=113 (97.04); nothing tried reaches 100, so the residue is still a
+// whole-function coloring order, with the source cause open (an IL
+// difference that changes loop nesting, block factors or a constant's
+// use set without changing an instruction). Retail also keeps both
+// `gbGameOver = 0; g_runStartEventsOnEntry = 1; goto runGame` tails
+// (+0x1735, +0x1860, each `xor edi, edi; jmp`), where ours tail-merges
+// the first into the second: a consequence of the register choice.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)

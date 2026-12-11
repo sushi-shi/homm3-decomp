@@ -215,9 +215,12 @@ batch was not run.
 * Retail call streams only reveal kept calls. Two decisions with identical
   call effects are distinguished by the replay, not by the rule derivation.
 * Tail-merge forcing can only decline merges. Walls where retail merges
-  more than we do (the constant-caching family) stay unclassified; the
-  constant-to-register caching decision is not hooked. Its input, the
-  per-constant pseudo and use count, is traced passively
-  (`HOMM3_VC6_CONST_TRACE`, state-oracle.md).
+  more than we do (the constant-caching family) stay unclassified.
+  Constant caching itself is global coloring: each cached constant is a
+  split piece colored like any group, so `REG_FORCE` already reaches the
+  pieces that have more than one eligible register; `HOMM3_VC6_COLOR_DUMP`
+  names them and logs the driver's deferrals (state-oracle.md, regalloc.md
+  "Cached constants are split pieces"). How a constant's record is first cut
+  into pieces (`0x2e339`, before the list is built) is not hooked.
 * `reg-reach` is greedy and capped (`--max-trials`). An unreached wall can
   still need a combination of choices that no single improving step finds.

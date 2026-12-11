@@ -216,6 +216,26 @@ static void __cdecl colorDecision(unsigned long *regs)
         /* +0x40 breaks priority ties (0x2371a); +0x1c is the symbol handle. */
         writeString(h, " tie="); writeHex(h, *(unsigned long *)(group + 0x40));
         writeString(h, " handle="); writeHex(h, *(unsigned long *)(group + 0x1c));
+        {
+            /* HOMM3_VC6_COLOR_DUMP: the group's first 0x48 bytes and those
+             * of the record at +0 (diagnostic; layout not yet read). */
+            char flag[4];
+            if (GetEnvironmentVariableA("HOMM3_VC6_COLOR_DUMP", flag, sizeof flag)) {
+                const unsigned char *g0 = *(const unsigned char *const *)group;
+                writeString(h, " raw=");
+                for (r = 0; r < 0x48; r += 4) {
+                    if (r) writeString(h, ",");
+                    writeHex(h, *(unsigned long *)(group + r));
+                }
+                if (g0 && !IsBadReadPtr(g0, 0x30)) {
+                    writeString(h, " g0=");
+                    for (r = 0; r < 0x30; r += 4) {
+                        if (r) writeString(h, ",");
+                        writeHex(h, *(const unsigned long *)(g0 + r));
+                    }
+                }
+            }
+        }
         writeString(h, "\n"); CloseHandle(h);
     }
     SetLastError(lastError);
@@ -235,6 +255,153 @@ static void __declspec(naked) colorHook(void)
         lea eax, [edi*8]
         sub eax, edi
         jmp dword ptr [g_colorReturn]
+    }
+}
+
+/* Block depth (diagnostic). The allocation driver's per-class loop calls
+ * the priority pass 0x22463 right after 0x2e339 (0x2d4ba, EBX the function).
+ * HOMM3_VC6_BLOCK_DUMP logs every block of the selected root in list order
+ * (function +8 -> first, +0 next): its loop depth byte +0x6e and the line
+ * offsets (+0x10, function line base +0x24) of its first and last tuples
+ * (+0x20 first, +0x0c next). HOMM3_VC6_DEPTH_SET="lo:hi:d,..." sets the
+ * depth of every block whose first line lies in [lo,hi] to d before the
+ * priority pass reads it. Forcing only; not a source state. */
+static void *g_blockReturn;
+static unsigned long g_blockSlot;
+static int g_blockDumped;
+static unsigned long g_blockDumpRoot;
+static struct { long lo, hi; unsigned char d; } g_depthSet[32];
+static unsigned g_depthSetCount, g_depthSetLoaded;
+
+static void loadDepthSet(void)
+{
+    static char text[512];
+    DWORD n;
+    char *p;
+    if (g_depthSetLoaded) return;
+    g_depthSetLoaded = 1;
+    n = GetEnvironmentVariableA("HOMM3_VC6_DEPTH_SET", text, sizeof text);
+    if (!n || n >= sizeof text) return;
+    p = text;
+    while (*p && g_depthSetCount < 32) {
+        long v[3] = {0, 0, 0};
+        int i;
+        for (i = 0; i < 3; ++i) {
+            while (*p >= '0' && *p <= '9') v[i] = v[i] * 10 + (*p++ - '0');
+            if (*p == ':') ++p;
+        }
+        g_depthSet[g_depthSetCount].lo = v[0];
+        g_depthSet[g_depthSetCount].hi = v[1];
+        g_depthSet[g_depthSetCount].d = (unsigned char)v[2];
+        ++g_depthSetCount;
+        while (*p && *p != ',') ++p;
+        if (*p == ',') ++p;
+    }
+}
+
+static void __cdecl blockWalk(const unsigned char *func)
+{
+    const unsigned char *b;
+    unsigned n = 0;
+    long base;
+    HANDLE h = INVALID_HANDLE_VALUE;
+    DWORD lastError;
+    char flag[4];
+    int dump;
+    if (!g_selected || !func || IsBadReadPtr(func, 0x28)) return;
+    lastError = GetLastError();
+    loadDepthSet();
+    dump = GetEnvironmentVariableA("HOMM3_VC6_BLOCK_DUMP", flag, sizeof flag) != 0
+        && !(g_blockDumped && g_blockDumpRoot == g_root);
+    base = *(const long *)(func + 0x24);
+    if (dump) { g_blockDumped = 1; g_blockDumpRoot = g_root; h = logOpen(); }
+    b = *(const unsigned char *const *)(func + 8);
+    b = b && !IsBadReadPtr(b, 4) ? *(const unsigned char *const *)b : 0;
+    while (b && n < 100000 && !IsBadReadPtr(b, 0x70)) {
+        const unsigned char *t = *(const unsigned char *const *)(b + 0x20);
+        const unsigned char *end = *(const unsigned char *const *)(b + 0x1c);
+        long first = -1, last = -1;
+        unsigned guard = 0, count = 0;
+        unsigned i;
+        while (t && guard++ < 100000 && !IsBadReadPtr(t, 0x14)) {
+            unsigned short line = *(const unsigned short *)(t + 0x10);
+            ++count;
+            if (line) { if (first < 0) first = base + line; last = base + line; }
+            if (t == end) break;
+            t = *(const unsigned char *const *)(t + 0xc);
+        }
+        for (i = 0; i < g_depthSetCount; ++i)
+            if (first >= g_depthSet[i].lo && first <= g_depthSet[i].hi)
+                *(unsigned char *)(b + 0x6e) = g_depthSet[i].d;
+        if (h != INVALID_HANDLE_VALUE) {
+            writeString(h, "block n="); writeDecimal(h, n);
+            writeString(h, " ptr="); writeHex(h, (unsigned long)b);
+            writeString(h, " depth="); writeDecimal(h, b[0x6e]);
+            writeString(h, " lines="); writeSignedDecimal(h, first);
+            writeString(h, ".."); writeSignedDecimal(h, last);
+            writeString(h, " tuples="); writeDecimal(h, count);
+            writeString(h, "\n");
+        }
+        ++n;
+        b = *(const unsigned char *const *)b;
+    }
+    if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) blockHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push ebx
+        call blockWalk
+        add esp, 4
+        popad
+        popfd
+        mov edx, dword ptr [g_blockSlot]
+        mov edx, dword ptr [edx + ebp]
+        jmp dword ptr [g_blockReturn]
+    }
+}
+
+/* HOMM3_VC6_COLOR_DUMP also logs every group the allocation driver pops
+ * off its coloring list (0x2d681, ECX the group): pointer, the symbol at
+ * +0, priority +0x0c, weight +0x3c and the flag dword +4. Diagnostic. */
+static void *g_popReturn;
+static void __cdecl colorPop(const unsigned char *group)
+{
+    HANDLE h;
+    DWORD lastError;
+    if (!g_selected || !group || IsBadReadPtr(group, 0x48)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "pop group="); writeHex(h, (unsigned long)group);
+        writeString(h, " sym="); writeHex(h, *(const unsigned long *)group);
+        writeString(h, " flags="); writeHex(h, *(const unsigned long *)(group + 4));
+        writeString(h, " priority="); writeSignedDecimal(h, *(const long *)(group + 0x0c));
+        writeString(h, " weight="); writeSignedDecimal(h, *(const long *)(group + 0x3c));
+        writeString(h, " tie="); writeHex(h, *(const unsigned long *)(group + 0x40));
+        writeString(h, " r24="); writeHex(h, *(const unsigned long *)(group + 0x24));
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) popHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push ecx
+        call colorPop
+        add esp, 4
+        popad
+        popfd
+        mov eax, dword ptr [ecx + 14h]
+        mov esi, ecx
+        jmp dword ptr [g_popReturn]
     }
 }
 
@@ -2689,6 +2856,21 @@ static int installInlineTrace(void)
     if (!patchHook(0x19f8c, siteHook, siteBytes, sizeof siteBytes)) return 0;
     if (!patchHook(0x1a412, candidateHook, candidateBytes, sizeof candidateBytes)) return 0;
     if (!patchHook(0x24748, colorHook, colorBytes, sizeof colorBytes)) return 0;
+    {
+        static const unsigned char popBytes[] = {0x8b,0x41,0x14,0x8b,0xf1};
+        char flag[4];
+        if (GetEnvironmentVariableA("HOMM3_VC6_COLOR_DUMP", flag, sizeof flag)) {
+            g_popReturn = (char *)g_real + 0x2d686;
+            if (!patchHook(0x2d681, popHook, popBytes, sizeof popBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_BLOCK_DUMP", flag, sizeof flag)
+            || GetEnvironmentVariableA("HOMM3_VC6_DEPTH_SET", flag, sizeof flag)) {
+            static const unsigned char blockBytes[] = {0x8b,0x95,0x58,0xd8,0x79,0x10};
+            g_blockSlot = (unsigned long)g_real + 0x9d858;
+            g_blockReturn = (char *)g_real + 0x2d4c0;
+            if (!patchHook(0x2d4ba, blockHook, blockBytes, sizeof blockBytes)) return 0;
+        }
+    }
     {
         static const unsigned char refBytes[] = {0x8b,0xfe,0x8b,0x58,0x0c};
         static const unsigned char ref2Bytes[] = {0x80,0xe1,0xef,0x8b,0x50,0x0c};

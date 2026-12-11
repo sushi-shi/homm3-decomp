@@ -678,6 +678,47 @@ only the order can produce retail, which is the priority tie. A counted
 `pBonusOptions` first (79 against the split parts), but keeps `i` and
 `i - 1` in two registers (94.47).
 
+#### Cached constants are split pieces colored by the same driver (2026-12-11, lane OM4)
+
+A constant held in a callee-saved register (`xor edi, edi` ... `push edi`,
+`mov ebx, 1` on both edges into a join) is not chosen by a pass after
+coloring. Every distinct constant has one pseudo (handle-period.md), and
+its live range is cut into pieces before the coloring list is built; each
+piece is a group of its own (`group+0` is the constant's pseudo, so
+`HOMM3_VC6_COLOR_DUMP` names it) and goes through the allocation driver's
+loop (`0x2d401..0x2d784`) like any value. In oldmain 30 of the 192 color
+rows are such pieces (the zero alone has eleven, 2..90 uses each).
+
+* **Weight** (`group+0x3c`, filled by the priority pass `0x22463`): each
+  use adds its saving times `2^depth` (`0x23031`/`0x23685`, at `0x229b2` and
+  `0x22c1b`), each load of the constant (opcodes 0x163/0x164) subtracts its
+  cost times `2^depth` (`0x226d1`, `0x22860`). The savings look like byte
+  counts (a dword store of 1 saves 4, a `push` 1); `+0x24` counts the uses.
+* **Driver**: a popped group with weight > 0 is colored (`0x237a7`
+  interference set, `0x245c3` choice, `0x24877` commit). A group with
+  weight <= 0 goes to `0x24bb0`: the first time it is re-queued behind
+  everything (flag `+5 & 0x40`, priority shown as -3072 when popped again);
+  the second time it is split (`0x3ff0f` for flag `+6 & 1`, else `0x50e1f`)
+  and the new pieces get priorities from a re-run of `0x22463` and are merged
+  into the list (`0x2d5c5..0x2d62b`, `0x3f9af`). A weight can turn
+  positive between the two pops (oldmain's menu-loop 1: -6, then +6 and EDI).
+* **Priority** of a piece is the ordinary block sum; constants have no
+  reference count, so it is minus the factors of the blocks it is carried
+  through (oldmain's 90-use zero piece: -344).
+
+So which constant gets which register is decided by the order in which the
+pieces are popped and the registers left free by everything colored before
+them: forcing one temporary of oldmain's menu-loop Draw (k=113) to EBX
+moves the cached 1 to ESI and 0 to EDI and changes the 0x7801 caching
+1500 bytes later. Loop depth enters every weight and priority:
+`HOMM3_VC6_DEPTH_SET` (state-oracle.md) rewrites a block's `+0x6e`; in
+oldmain the `goto runGame`/`goto gameOver` cycle puts the runGame head and
+the game-over arm at depth 3 (the inlined `DoCampaignWindow` loop at 4)
+and the MainLoop part at 2. Depth is the word at block `+0x6e`, set
+from the loop tree by `0x434aa` (recursive, children `+4`, siblings `+0`)
+through `0x434e1` (every block whose innermost loop `+0x68` is the node);
+how that tree is built for an irreducible cycle was not read.
+
 #### Static storage class can prevent propagation (2026-09-07)
 
 The two end-pointer loads above diverge during propagation, before register

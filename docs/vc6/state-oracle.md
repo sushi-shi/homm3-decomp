@@ -106,6 +106,29 @@ Shim hooks added for the oracle:
   cached the whole global path runs (0x22463, 0x2450d, 0x245c3 and the
   0x23031/0x2311c..0x237a7 family), and none of it without; that pair does
   not yet separate the post-coloring pass.
+  Corrected (lane OM4): there is no such pass. The pseudo's record is cut
+  into pieces, each a group with the pseudo at `group+0`, and the pieces are
+  colored by the global driver itself; `k=105`'s record had been reused by
+  then. See regalloc.md, "Cached constants are split pieces".
+* **Group records** (passive, `HOMM3_VC6_COLOR_DUMP`): each `color` row
+  gains `raw=` (the group's first 0x48 bytes: `+0` symbol, `+4` flags,
+  `+0x0c` priority, `+0x24` use count, `+0x3c` weight, `+0x40` tie key) and
+  `g0=` (the symbol's first 0x30 bytes), and every group the driver pops
+  off its list (`0x2d681`) is logged as `pop group= sym= flags= priority=
+  weight= tie= r24=`, including the deferred and split ones that never get a
+  `color` row. Join `sym` with `cpseudo keep pseudo=` (CONST_TRACE) to name
+  constant pieces; group pointers are recycled, so match rows by time, not
+  by pointer.
+* **Blocks and loop depth** (`HOMM3_VC6_BLOCK_DUMP`; forcing
+  `HOMM3_VC6_DEPTH_SET="lo:hi:d,..."`): a hook at `0x2d4ba`, between
+  `0x2e339` and each class's priority pass, lists the root's blocks
+  (`block n= ptr= depth= lines=first..last tuples=`) and can set the depth
+  word `+0x6e` of every block whose first line is in `[lo,hi]`. A line is
+  `function+0x24` plus the tuple's `+0x10`; an inlined body carries its call
+  site's line, and in kb.cpp the reported lines run 66 above the file's (no
+  `#line` mapping was attempted). Depth forcing is a diagnostic like
+  `REG_FORCE`: it tells whether a loop-nesting difference could explain a
+  wall, not which source gives it.
 * **C1XX heap pad**: the heap reset `0x1044efc6` sets current = limit =
   base; the shim's copy adds N to heap 0's current. Every heap-0 object
   then stands N bytes higher. A `/Yu` unit is compiled behind its `/Yc`
