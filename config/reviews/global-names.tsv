@@ -830,7 +830,6 @@ g_savedConditionNone	no-native-counterpart		NewSMapHeader::Read skips the victor
 g_savedHeroPre25First	no-native-counterpart		Both hero readers compare the legacy roster input with 0x80 at 0x4ba1ee and 0x4ba23e before translating Catherine's ID.
 g_savedHeroPre25Second	no-native-counterpart		Both hero readers compare the second legacy input with 0x81 at 0x4ba1ff and 0x4ba24f before returning the Complete-format value 0x9c.
 g_heroPre25SecondRemap	no-native-counterpart		readHeroId and loadHeroId return the literal 0x9c at 0x4ba206 and 0x4ba256 for old hero byte 0x81. This is a conversion result in the file format.
-g_mapVersionOldCampaignHeroIds	no-native-counterpart		readHeroId compares the map version with 14 at 0x4ba1e9 and performs the two campaign hero translations only on equality.
 g_saveVersionLossHeroCoordinates	no-native-counterpart		The loss-condition loader tests for save revision 16 at 0x4c3de0. This revision stores three coordinates for the loss hero where the other reader path consumes a hero ID.
 g_saveVersionCompleteHeroRoster	no-native-counterpart		loadHeroId compares the save version with 25 at 0x4ba239. Revisions at or above that boundary already use the newer hero IDs.
 g_saveVersionMaxHeroLevel	no-native-counterpart		NewSMapHeader::Load tests for revision 27 at 0x4c5788 before reading the maximum hero level byte.

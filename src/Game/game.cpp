@@ -103,10 +103,12 @@ bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector);
 const int g_savedCreatureNone = 0xff;
 const int g_savedMapCoordinateNone = 0xff;
 // The on-disk hero-id domain playerData::load reads. 0xff is the "no
-// hero" sentinel the roster stores as -1. Saves older than version 25
-// spell two heroes 0x80/0x81 where the shipped roster carries them at
-// 0x92/0x9c, so the reader rewrites them on the way in - the retail
-// bytes prove the remap, not the two heroes' identities.
+// hero" sentinel the roster stores as -1. Restoration of Erathia maps and
+// saves older than version 25 spell two heroes 0x80/0x81, which the
+// reader rewrites on the way in: 0x80 to eHeroCatherine (0x92), and 0x81
+// to 0x9c, which is kNumHeroes - one past the roster, the first campaign
+// portrait row - not a hero id. The retail bytes prove the remap, not the
+// second hero's identity.
 const int g_savedHeroNone = 0xff;
 // The byte a map or save stores for no victory or loss condition
 // (eVCNone, eLCNone).
@@ -114,7 +116,6 @@ const int g_savedConditionNone = 0xff;
 const int g_savedHeroPre25First = 0x80;
 const int g_savedHeroPre25Second = 0x81;
 const int g_heroPre25SecondRemap = 0x9c;
-const int g_mapVersionOldCampaignHeroIds = 14;
 const int g_saveVersionLossHeroCoordinates = 16;
 const int g_saveVersionCompleteHeroRoster = 25;
 const int g_saveVersionMaxHeroLevel = 27;
@@ -1167,7 +1168,7 @@ int __fastcall readHeroId(TAbstractFile* infile, int mapVersion)
     int heroId = readValue<unsigned char>(infile);
     if (heroId == g_savedHeroNone)
         return -1;
-    if (mapVersion == g_mapVersionOldCampaignHeroIds) {
+    if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
         if (heroId == g_savedHeroPre25Second)
