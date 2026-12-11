@@ -85,6 +85,10 @@ double AI_value_of_morale(long morale, long change)
                                 g_aiBadMoraleValue);
 }
 
+// Retail bug: a gain from a negative value tests change <= value, which a
+// positive change never passes below zero (retail `cmp edx,ecx; jg`). The
+// recovery-only arm is dead, so a gain that stays negative (-2 to -1) is
+// priced as if it crossed zero. The loss half tests -change <= value.
 VA(0x00435850, 0x102)
 DC_ADDRESS(0x03c29c, 0x2be)
 MAC_ADDRESS(0x03cb04, 0x1a0)
@@ -1310,6 +1314,8 @@ long type_AI_spellcaster::get_defense_skill_value(const army* our_army, long dur
 
 // The SpellCastWorkChance creature-spell flag is a named local, not an
 // inline `creature_spell != 0` argument.
+// Retail bug: the resistance roll asks for Weakness's chance (retail
+// pushes 0x2d), not Disease's.
 VA(0x00438a10, 0xAD)
 DC_ADDRESS(0x03ed34, 0x174)
 MAC_ADDRESS(0x040960, 0x174)
