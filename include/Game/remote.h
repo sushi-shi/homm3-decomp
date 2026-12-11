@@ -426,9 +426,9 @@ SIZE(CTurnDuration, 0x14);
 
 extern CTurnDuration g_turnDuration;
 
-// Written together by advManager::StartLocalPlayerTurn (the acting
-// player's game position and an armed byte) and read back by
-// CAdvMgrNetMsgHandler::HandleNetMsg.
+// Raised by advManager::StartLocalPlayerTurn (and set by InitRemote);
+// OnPlayerDropUpdateMsg reads it to choose between NextPlayer and
+// StartLocalPlayerTurn. The game position goes to g_playerTurn.
 extern bool g_weMoved;
 
 // Retail's constructor/destructor pair stores and tests only this byte;

@@ -250,7 +250,6 @@ DATA(0x006976dc) int giTCPHostStatus;
 DATA(0x006976e0) int giTCPNumPlayers;
 DATA(0x006976f0) __int64 gTownEligibleBuildMask[kNumTownTypes];
 DATA(0x00697738) int giHeroScreenSrcIndex;
-// Retail table initializers, in the layouts used by their named consumers.
 DATA(0x0069773c) int iCombatControlNetPos[2];
 DATA(0x00697744) bool gbSurrenderWin;
 DATA(0x00697748) int giMonthTypeExtra;

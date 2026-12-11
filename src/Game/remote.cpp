@@ -39,8 +39,8 @@
 
 // The PC layout is crossed from the HD build through whole-function operand
 // correspondence; the names and types are the Dreamcast CodeView globals.
-// Retail-only byte armed when player-drop recovery resumes through
-// game::NextPlayer. No surviving symbol attests a semantic name.
+// The network game type: InitRemote stores iMPType here and RemoteCleanup
+// clears it. (The player-drop recovery byte is gbPlayerDrop below.)
 DATA(0x0069d804) unsigned char GameMode = 0;
 // DC names the network singleton pDPlay; retail's remote/front-end call
 // graph locates the pointer at 0x69d808.

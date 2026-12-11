@@ -293,15 +293,11 @@ public:
 };
 SIZE(CCombatInitMsg, 0xb40);
 
-// Complete retail's resource-trade notification is a compact CNetMsg with
-// three dwords at +0x14. HandleTradeRequestMsg proves their player/resource/
-// amount roles. The Dreamcast port's same-named class instead embeds two hero
-// snapshots, a protocol-level platform divergence.
 // The dispatcher-facing message views advmgr's HandleNetMsg reads. Field
 // offsets are the handler's own byte-proven reads; the class names come
 // from the DC ctor publics (CGameTransmitInitMsg KKK_N_N, CChatMsg PBD,
-// CCombatTypeMsg H). Payload member names are ordinal where the DC member
-// roster has not been consulted.
+// CCombatTypeMsg H). (The three-dword resource message is CGiftMsg;
+// CTradeRequestMsg embeds two heroes, as on Dreamcast.)
 class CGameTransmitInitMsg : public CNetMsg {
 public:
     unsigned long m_fileSize;
