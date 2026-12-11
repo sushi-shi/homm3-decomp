@@ -1224,6 +1224,27 @@ void ShowCredits()
 // sit at depth 2 with equal reference counts; the source cause is open.
 // Flat: the case LOAD_GAME braces (Dreamcast's 1449 at scope depth 5,
 // an unbraced case there), the intro as nested ifs.
+// 2026-12-11 lane OM6: with the goto, SoD's arm order (restart right
+// after load, then high scores, credits, quit) is retail's: VC6 still
+// emits the high-score and credits arms first (they loop back to
+// mainMenu), so the layout is unchanged, but the source order moves the
+// inline decisions: 93.59 -> 96.75, the state the DrawProgressCount guard
+// lever and `--with cb=2950` used to force, which are no longer needed.
+// The /Od body now differs from SoD's only by Complete's intro
+// playFramedVideo, NewMap's const (game.h) and `gbInCampaign = gbGameOver`
+// (SoD's char store; with Complete's bool the bytes are the same, root
+// cost +5, flat). The residue is OM5's register order. Probes at this
+// state: all six DoLoadGame backdrop-Draw temporaries (a2/a3/a4/b1/d9/b3)
+// at 176, as if their block counted one value fewer, 98.90; DoNewGame's
+// six at 208 98.84; DoNewGame's whole expansion at loop depth 3
+// (DEPTH_SET on its call line) 98.98. Left at each: the menu loop's zero
+// (retail EDI), the tutorial's 1 (retail EBX, ours -1 with the -1 piece of
+// DoNewGame's loop at weight 4) and DoLoadGame's prologue (retail 0xa in
+// EAX, 1 in ECX through the giSetupGameType store). Not TU state: the
+// handles knob at the 98.90 state gives 3 assemblies, none better, and the
+// tie keys are block ordinals of oldmain's own walk, so /Od forms of
+// kb's other functions (13 done) cannot move them. Swapping the new and
+// load arms: 87.76 (the layout follows that order).
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)

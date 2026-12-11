@@ -579,6 +579,20 @@ candidate surface, not proof of the original RMG declaration: the DC
 corpus has no identified counterpart, and its retained `type_point`
 comparison methods concern a different packed coordinate type.
 
+## Switch arm order survives a loop-driven layout (2026-12-11, lane OM6)
+
+In oldmain the menu switch's high-score and credits arms jump back to
+the `mainMenu` label (a loop inside the outer `while (!unused)`), and the
+restart arm leaves it. VC6 emits the two looping arms ahead of the
+restart arm whichever order the source gives, so retail's layout does not
+show the source order. The order still reaches the code: the inliner
+walks the call sites in source order, and SoD 3.1's order (/Od 0x58c710:
+restart first) moved oldmain's DrawProgressCount expansions to retail's
+sites, 93.59 -> 96.75, with the same layout. Swapping two arms that both
+stay in the loop (new and load game) does change the layout (87.76).
+When an /Od body orders arms differently from a retail layout, test its
+order before treating the layout as the source order.
+
 ## A separate case can preserve the switch table despite an equal default
 
 `ReadRmgTemplateZones` (0x538480) dispatches on `tolower` of a template
