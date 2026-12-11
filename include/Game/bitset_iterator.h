@@ -51,11 +51,18 @@ public:
     // Mac GetRandomMonster 0xdffa0 compares owner before position. A
     // symmetric comparison preserves that operation and lets VC6 expand it
     // inside std::fill, as retail does, while retaining operator*'s call.
-    // Free-function placement is inferred; no native declaration survives.
+    // SoD 3.1 /Od 0x4feda0 form: operator!= calls this operator== (0x4ff310,
+    // owner then position) and negates it; both are free functions there.
+    friend bool operator==(const bitset_iterator& left,
+                           const bitset_iterator& right)
+    {
+        return left.m_bits == right.m_bits && left.m_position == right.m_position;
+    }
+
     friend bool operator!=(const bitset_iterator& left,
                            const bitset_iterator& right)
     {
-        return left.m_bits != right.m_bits || left.m_position != right.m_position;
+        return !(left == right);
     }
 
 private:
@@ -63,17 +70,18 @@ private:
     size_t m_position;
 };
 
-// The /Od SoD 3.1 build (0x4fd040, 0x4fd080, 0x4fd0c0) traverses a whole
-// set through these two factories: each returns the iterator constructed at
-// the set's first bit or one past its last. Names are inferred.
+// SoD 3.1 /Od 0x4fd040 / 0x4fd080 / 0x4fd0c0 form: the range factories
+// game::LoadMap's legacy-artifact copy and transform take their iterators
+// from (each builds the iterator in a local and returns it). The names are
+// inferred; no native declaration survives.
 template <size_t N>
-inline bitset_iterator<N> bitsetBegin(std::bitset<N>& bits)
+inline bitset_iterator<N> bitset_begin(std::bitset<N>& bits)
 {
     return bitset_iterator<N>(bits, 0);
 }
 
 template <size_t N>
-inline bitset_iterator<N> bitsetEnd(std::bitset<N>& bits)
+inline bitset_iterator<N> bitset_end(std::bitset<N>& bits)
 {
     return bitset_iterator<N>(bits, N);
 }

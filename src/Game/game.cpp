@@ -5295,6 +5295,21 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // two-edit fits remove an operator[] site, which the /Od body does not
 // support. Still /Od-only and untried in that state: the stream read as a
 // virtual call into a local where this body calls readLittleEndianValue.
+// 2026-12-11 (lane OL), closed: the [eax + esi] order is the 6n rank sort
+// after strength reduction (HOMM3_VC6_RANK_TRACE): the combo loop's offset
+// temporary (category 3, hash (key << 6) & 0xffff) outranks the traits
+// pointer (0x0400) unless its key is 0x800..0x80f; ours was 0x7cf. The /Od
+// body's forms move that key: SoD 3.1 /Od 0x547be0 form: the
+// bitset_begin/bitset_end factories, a const_iterator over the hero setups,
+// and one `hr` declared ahead of rumour_list_size, taking the virtual read
+// and both readString results; with the /Od operator== behind
+// bitset_iterator's operator!= (0x4feda0) they give key 0x801 and 100%.
+// SoD 3.1 /Od 0x547be0 form, not adopted: `disabledArtifacts =
+// readPackedBits<kNumArtifacts>(mapFile)` with no named copy, and
+// std::fill_n(m_ssDisabled, ...) for the skill clear. With them (root cb
+// 1440) 91.72; `vc6 states --knob inline` reproduces retail at root cb
+// 1478..1484, so both stay open as an inline-cost miss (no cost source
+// found yet), not as Complete changes.
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
@@ -5342,13 +5357,13 @@ bool game::LoadMap(TAbstractFile* mapFile)
             }
 
             std::bitset<kNumABArtifacts> serializedArtifacts = readPackedBits<kNumABArtifacts>(mapFile);
-            std::copy(bitset_iterator<kNumABArtifacts>(serializedArtifacts, 0),
-                      bitset_iterator<kNumABArtifacts>(serializedArtifacts, kNumABArtifacts),
-                      bitset_iterator<kNumArtifacts>(disabledArtifacts, 0));
+            std::copy(bitset_begin(serializedArtifacts),
+                      bitset_end(serializedArtifacts),
+                      bitset_begin(disabledArtifacts));
         }
 
         std::transform(m_artifactDisabled, m_artifactDisabled + kNumArtifacts,
-                       bitset_iterator<kNumArtifacts>(disabledArtifacts, 0),
+                       bitset_begin(disabledArtifacts),
                        m_artifactDisabled, std::logical_or<unsigned char>());
     }
 
@@ -5388,16 +5403,17 @@ bool game::LoadMap(TAbstractFile* mapFile)
     std::copy(m_spellDisabledInfo,
               m_spellDisabledInfo + sizeof(m_spellDisabledInfo), spellAllocInfo);
 
+    int hr;
     int rumour_list_size;
-    if (readLittleEndianValue(mapFile, rumour_list_size)
-        < sizeof(rumour_list_size)) {
+    hr = mapFile->read(&rumour_list_size, sizeof(rumour_list_size));
+    if (hr < sizeof(rumour_list_size)) {
         return false;
     }
     MapRumours.resize(rumour_list_size);
     TRumour* rit;
     for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         std::string throwAway;
-        int hr = NewSMapHeader::readString(mapFile, throwAway);
+        hr = NewSMapHeader::readString(mapFile, throwAway);
         if (hr < 0)
             return false;
         hr = NewSMapHeader::readString(mapFile, rit->RumourText);
@@ -5408,11 +5424,11 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        for (std::map<int, type_map_hero_info>::iterator it =
+        for (std::map<int, type_map_hero_info>::const_iterator it =
                  sMapHeader.m_heroPlayerSetups.begin();
              it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
             HeroExtra* setupRecord = &heroExtraPool[it->first];
-            type_map_hero_info* headerRecord = &it->second;
+            const type_map_hero_info* headerRecord = &it->second;
             if (headerRecord->m_portrait != -1) {
                 setupRecord->bCustomPortraitNumber = 1;
                 setupRecord->PortraitNumber = headerRecord->m_portrait;
