@@ -1421,7 +1421,9 @@ bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
 }
 
 // SoD 3.1 (replaced in Complete): /Od 0x50e680 passes m_guid only when it
-// is not GUID_NULL (NULL otherwise); Complete always passes &m_guid.
+// is not GUID_NULL (NULL otherwise, through its GUID operator); Complete
+// always passes &m_guid. Rechecked 2026-12-11: retail has no comparison at
+// all, which no inline or state choice could fold away.
 // Clearing the array through the member is /Od's form.
 VA(0x00499900, 0x97)
 DC_ADDRESS(0x08b964, 0x4)
