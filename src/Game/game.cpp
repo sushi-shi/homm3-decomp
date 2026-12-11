@@ -3913,9 +3913,12 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 // exactly those latter two values to the stream-based NewMap overload.
 // Keep path construction outside the try: only opening and using TGzFile
 // participates in the TOpenFailure catch and its VC6 EH state.
+// The name it replaces is `char*`: Dreamcast `game::NewMap(char *MapName,
+// THeroID *)` and HD Android `_ZN4game6NewMapEPcP7THeroID`; the path beside
+// it takes the same type. Byte-flat; oldmain's root cost drops by 2.
 VA(0x004c0520, 0x106)
 MAC_ADDRESS(0x0d6350, 0xc0)  // anchor-callers + contiguous catch funclets, retail-only
-bool game::NewMap(const char* mapPath, const char* mapName,
+bool game::NewMap(char* mapPath, char* mapName,
                   THeroID* playerHeroFaces, int gameVersion)
 {
     strcpy(gText, mapPath);
