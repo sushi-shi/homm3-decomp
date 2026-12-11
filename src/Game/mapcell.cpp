@@ -2269,8 +2269,8 @@ int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
 // every shipyard cell in the object's three-wide horizontal footprint.
 // Written as the /Od SoD 3.1 body (0x5a8530): function-scope counters and
 // one cell pointer, a continue per condition.
-// Dead in retail (SoD 3.1 /Od 0x5a8530): the boat cell's terrain copied
-// into a local nothing reads (name ours); unconfirmed.
+// Dead in retail (never read; SoD 3.1 /Od 0x5a8530, unconfirmed in Complete):
+// the boat cell's terrain copied into a local nothing reads (name ours).
 VA(0x00500de0, 0x239)
 MAC_ADDRESS(0x1232e8, 0x264)
 void NewfullMap::initializeShipyardBoatPositions()
@@ -3195,6 +3195,8 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     return 0;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5aac80, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in SoD 3.1 (/Od 0x5aac80, between readGarrisonData and
 // readSeerData) and linked out of Complete: a length-prefixed map string
 // returned by value; it never frees its buffer (NewSMapHeader::readString
@@ -3802,9 +3804,9 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
 // The final Write returns 1, not 0, on success.
 // Written as the /Od SoD 3.1 body (0x5ac2f0): every write's result through
 // count.
-// Dead in retail (SoD 3.1 /Od 0x5ac2f0): a hundred-byte tempText,
-// zero-filled and never read; unconfirmed (readHeroData and its siblings
-// keep the same buffer in retail).
+// Dead in retail (never read; SoD 3.1 /Od 0x5ac2f0, unconfirmed in Complete):
+// a hundred-byte tempText, zero-filled and never read (readHeroData and its
+// siblings keep the same buffer in retail).
 VA(0x00503c40, 0x2B9)
 DC_ADDRESS(0x0f22cc, 0x4b6)
 MAC_ADDRESS(0x1269a0, 0x3a0)
