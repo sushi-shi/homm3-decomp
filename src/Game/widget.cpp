@@ -11,6 +11,18 @@
 #include "window.h"
 #include "winmgr.h"
 
+#ifdef _DEBUG
+#include <strstream>
+
+#include "kbwin.h"
+#endif
+
+// Dead in retail (SoD 3.1 /Od 0x727850): the off-screen report is _DEBUG
+// code. The /Od build (debug CRT) has it between the rectangle and the id
+// stores; DC, a release build, leaves exactly there a 22-line gap
+// (56..77) in an otherwise contiguous body, and no release build (SoD 3.1
+// English, SoD 3.2, Complete) has its strings. The stores follow the /Od
+// order, which retail's scheduled body does not contradict.
 VA(0x005fe340, 0x62)
 DC_ADDRESS(0x196b4c, 0x88)
 MAC_ADDRESS(0x20a504, 0x54)
@@ -18,14 +30,26 @@ DC_LOC(43, 52)
 widget::widget(short widgetX, short widgetY, short widgetWidth, short widgetHeight, short widgetId, short widgetStyle)
     : m_sleepCount(0)
 {
+    parentWindow = NULL;
+    prevWidget = NULL;
+    nextWidget = NULL;
     x = widgetX;
     y = widgetY;
     width = widgetWidth;
     height = widgetHeight;
+#ifdef _DEBUG
+    if (x < 0 || y < 0 || x + width > 800 || y + height > 600) {
+        std::ostrstream message;
+        message << "Widget ID " << widgetId
+                << " is off the edge of the screen."
+                << "\nleft = " << x << "   top = " << y
+                << "\nright = " << x + width - 1
+                << "   bottom = " << y + height - 1 << std::ends;
+        MessageBoxA(hwndApp, message.str(), "widget", MB_OK);
+        message.freeze(0);
+    }
+#endif
     id = widgetId;
-    parentWindow = NULL;
-    prevWidget = NULL;
-    nextWidget = NULL;
     status = WIDGET_ACTIVE | WIDGET_DRAWN;
     priority = -1;
     style = widgetStyle;
