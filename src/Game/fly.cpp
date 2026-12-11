@@ -130,6 +130,13 @@ int army::FlyTo(int destIndex, bool restore_facing)
 
 // The typed SaveScreenPostGrid bitmap restores the previous draw bounds.
 // Keep the by-value frame extent and the canonical renderer calls.
+// 2026-12-11 (lane OT2): the locals follow the /Od SoD 3.1 body (0x531370):
+// iLoop declared with the grid columns, the destination's pixel origin read
+// before the source's, the rounded distance kept apart from the hop count,
+// and the frame extent copied after the x/y steps. Complete adds the
+// ScrollTo/UpdateCombatArea pair where SoD redraws through UpdateScreen.
+// The one /Od difference left: SoD divides each span by the hop count with
+// `fild; fild; fdivp` where every cast spelling tried here gives `fidiv`.
 VA(0x004b4a40, 0x44E)
 DC_ADDRESS(0x0a1590, 0x40e)
 MAC_ADDRESS(0x0c82a0, 0x5dc)
@@ -139,6 +146,7 @@ int army::Fly(int destIndex)
     bool turn;
     int sourceX = combatManager::GridX(gridIndex);
     int destX = combatManager::GridX(destIndex);
+    int iLoop;
 
     if (sourceX > destX)
         turn = facing == FACING_RIGHT;
@@ -161,14 +169,17 @@ int army::Fly(int destIndex)
     if (turn)
         this->Turn(true);
 
+    int endX = gpCombatManager->cell[destIndex].refX;
+    int endY = gpCombatManager->cell[destIndex].refY;
     int startX = gpCombatManager->cell[gridIndex].refX;
     long startY = gpCombatManager->cell[gridIndex].refY;
-    long spanX = gpCombatManager->cell[destIndex].refX - startX;
-    long spanY = gpCombatManager->cell[destIndex].refY - startY;
-    int iTtlLoops = static_cast<int>(
+    long spanX = endX - startX;
+    long spanY = endY - startY;
+    int distance = static_cast<int>(
         sqrt(static_cast<double>(spanX * spanX + spanY * spanY)));
+    int iTtlLoops;
     if (sMonFrameInfo.iFlightPixelSpan > 0)
-        iTtlLoops = (iTtlLoops + sMonFrameInfo.iFlightPixelSpan / 2)
+        iTtlLoops = (distance + sMonFrameInfo.iFlightPixelSpan / 2)
                     / sMonFrameInfo.iFlightPixelSpan;
     else
         iTtlLoops = 1;
@@ -177,7 +188,6 @@ int army::Fly(int destIndex)
                   / static_cast<float>(iTtlLoops);
     float stepY = static_cast<float>(spanY)
                   / static_cast<float>(iTtlLoops);
-    int iLoop;
 
     if (!gpCombatManager->IsQuickCombat()) {
         IsMoving = true;
@@ -193,14 +203,14 @@ int army::Fly(int destIndex)
         const int FLY_PERIOD = static_cast<long>(
             static_cast<float>(sMonFrameInfo.iWalkCycleTime)
             * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
-            / static_cast<float>(numFlapFrames));
+            / numFlapFrames);
 
         for (iLoop = 0; iLoop < iTtlLoops; iLoop++) {
             for (currFrameIndex = 0; currFrameIndex < numFlapFrames;
                     currFrameIndex++) {
+                x += stepX / numFlapFrames;
+                y += stepY / numFlapFrames;
                 SLimitData TtlExtent = gpCombatManager->Extent;
-                x += stepX / static_cast<float>(numFlapFrames);
-                y += stepY / static_cast<float>(numFlapFrames);
                 gpCombatManager->SaveScreenPostGrid->Draw(
                            gpCombatManager->Extent.iMinX,
                            gpCombatManager->Extent.iMinY,

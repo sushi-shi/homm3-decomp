@@ -168,6 +168,9 @@ public:
     // `movsx eax, byte ptr [ecx + 2]`, from 13 functions; 0x4a3920,
     // `mov eax, [ecx + 4]`, from 25); names inferred.
     int getCurrentMap() const { return iCurMap; }
+    // The /Od SoD 3.1 campaign brief sets the map through this (0x4a74f0,
+    // `mov [ecx + 2], byte arg` from an int argument); name inferred.
+    void setCurrentMap(int map) { iCurMap = map; }
     int getCurrentCampaign() const { return iCurrentCampaign; }
     // The /Od SoD 3.1 game also reads and sets the briefing choice
     // (0x4a2b70 from oldmain, the campaign brief window and

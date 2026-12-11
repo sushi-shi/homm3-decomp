@@ -480,6 +480,12 @@ public:
         maxNumHumanPlayers = 0;
         lastTownNameAssigned = 0;
         mapHasNotBeenSaved = 0;
+        // Dead in retail (never read; SoD 3.1 /Od 0x4a5ff0, unconfirmed in
+        // Complete): the /Od body sets two locals of its own here, a dword
+        // to -1 and a byte to 0, inside Dreamcast's unrecorded lines
+        // 296..303. Names unknown.
+        int unusedIndex = -1;
+        bool unusedFlag = false;
         Name = "";
         Description = "";
     }

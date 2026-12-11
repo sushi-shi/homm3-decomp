@@ -257,13 +257,17 @@ namespace GameTime {
     inline unsigned long NextFrameTime(unsigned long this_frame,
                                        long interval)
     {
-        // The /Od SoD 3.1 body (0x4ef1e0-style, `cmp; jle; tmp = interval;
-        // jmp; tmp = lag; return this_frame + tmp`) selects the longer of the
-        // two into a second slot and leaves lag as it was. Both spellings of
-        // that (a conditional expression; a second local set by if / else)
-        // move exact bodies that do not call this (initialize_game_data
-        // 97.04; CampaignBriefHandler 94.26 and army::Fly 99.92), so the
-        // reassigning form stays until those are understood.
+        // The /Od SoD 3.1 body (0x485290, `cmp; jle; tmp = interval; jmp;
+        // tmp = lag; return this_frame + tmp`) selects the longer of the two
+        // into a second slot and leaves lag as it was. Both spellings of that
+        // are /Od-equal, and each breaks one exact caller (2026-12-11, lane
+        // OT2, with CampaignBriefHandler and army::Fly in their /Od forms):
+        // `this_frame + (interval > lag ? interval : lag)` prices this at
+        // 38, under the 41..61 CampaignBriefHandler's OK-arm map header needs
+        // (95.08%); a second local set by if / else prices it at 54 but adds
+        // this_frame into its own register in army::Fly (99.92%). The
+        // reassigning form (45) keeps both, so it stays until the missing
+        // fact is found.
         long lag = ElapsedSince(this_frame);
         if (interval > lag)
             lag = interval;

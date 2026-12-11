@@ -479,12 +479,6 @@ public:
     CampaignHeaderStruct* m_campaign;
     int m_field68;
     int m_selectedScenario;
-    // The handler reaches the three start-bonus frames through this accessor
-    // when it moves the selection: one free inline site behind the OK arm's
-    // map header, which leaves its destructor retail's nested budget (the
-    // hero-info map's destructor and vector::_Destroy stay calls). Name
-    // inferred; no native build keeps the body.
-    coloredBorderFrame* getStartBonusBorder(int which) { return m_startBonusBorders[which]; }
     coloredBorderFrame* m_startBonusBorders[CHOICE_3_ID - CHOICE_1_ID + 1];
     bitmapBorder* m_bitmapBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
     iconWidget* m_spriteBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
