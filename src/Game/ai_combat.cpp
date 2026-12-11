@@ -43,15 +43,21 @@ long type_monster_data::get_enchantment_value(type_spell_choice& choice, const h
 }
 
 // Reconstructed from its two inlined copies inside cast_enchantment: the
-// pre-image total_hit_points*damage_modifier is taken BEFORE the update,
-// the per-creature delta is a 64-bit division, and damage_modifier is
-// rewritten as the new total over that pre-image.
+// pre-image old_hits is taken BEFORE the update, the per-creature delta
+// is a 64-bit division, and combat_value_per_hit is rewritten as the new
+// total over that pre-image.
+// Retail bug: old_hits (the Dreamcast name) should be the stack's hit
+// points, total_value / combat_value_per_hit, which would rescale the
+// per-hit value in proportion. Dreamcast and retail both multiply, so
+// after an enchantment combat_value_per_hit becomes roughly
+// hit_points / value, the inverse of what initialize_creatures stores,
+// and later spell-damage and resurrection estimates use it.
 DC_ADDRESS(0x029a30, 0x162)
 MAC_ADDRESS(0x025f6c, 0x10c)
 DC_LOC(56, 22)
 void type_monster_data::cast_enchantment(long spell_value, bool increase)
 {
-    double previous = total_value * combat_value_per_hit;
+    double old_hits = total_value * combat_value_per_hit;
     // 64-bit local, not a long: retail spills the __alldiv result's
     // HIGH dword to a slot nothing ever reads (0x4258fa / 0x425a2c)
     // while consuming the low half straight out of eax.
@@ -64,7 +70,7 @@ void type_monster_data::cast_enchantment(long spell_value, bool increase)
         total_value -= spell_value;
         value -= static_cast<long>(perCreature);
     }
-    combat_value_per_hit = total_value / previous;
+    combat_value_per_hit = total_value / old_hits;
 }
 
 VA(0x00423d00, 0xDA)
