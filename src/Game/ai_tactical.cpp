@@ -2680,12 +2680,12 @@ void type_AI_spellcaster::consider_summon(type_spell_choice& choice) const
         return;
     if (!gpCombatManager->AbleToSummonElemental(choice.spell, our_group))
         return;
-    long power = choice.get_mastery_value() * choice.power;
+    long summonedCount = choice.get_mastery_value() * choice.power;
     if (estimate.kills_only) {
-        choice.value = power * 1000;
+        choice.value = summonedCount * 1000;
     } else {
         TCreatureType summoned = get_elemental_type(choice.spell);
-        choice.value = akCreatureTypeTraits[summoned].AI_value * power;
+        choice.value = akCreatureTypeTraits[summoned].AI_value * summonedCount;
     }
     choice.cast_now = true;
 }
