@@ -1222,7 +1222,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     }
     readContainer(stream, *_m_pProperties->m_paRumor);
     if (_m_pProperties->m_paRumor->size() > s_kMaxRumors)
-        _m_pProperties->m_paRumor->resize(s_kMaxRumors, TRumor());
+        _m_pProperties->m_paRumor->resize(s_kMaxRumors);
     if (fileVersion >= 25)
         _readHeroSettings(&stream, fileVersion);
     _m_aLayer.resize(_m_bTwoLayer ? 2 : 1, TLayer(_m_size));
@@ -1290,7 +1290,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         }
     }
     long numTimedEvents = readValue<long>(stream);
-    _m_pProperties->m_paTimedEvent->resize(numTimedEvents, TTimedEvent());
+    _m_pProperties->m_paTimedEvent->resize(numTimedEvents);
     for (unsigned int event = 0; event < numTimedEvents; event++)
         (*_m_pProperties->m_paTimedEvent)[event].read(&stream, fileVersion);
     for (int player = 0; player < kNumPlayers; player++) {
