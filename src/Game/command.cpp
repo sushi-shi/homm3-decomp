@@ -2411,6 +2411,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         mainWindow->m_creatureSubWindows[3]->UnShow();
     }
 
+    int result = 1;
     gbProcessingCombatAction = 1;
     if (!IsQuickCombat()) {
         if (giNextAction)
@@ -2626,7 +2627,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     UpdateArmyLuckAndMorale();
     gbProcessingCombatAction = 0;
     ResetMouse();
-    return 1;
+    return result;
 }
 
 VA(0x00479de0, 0x14F)

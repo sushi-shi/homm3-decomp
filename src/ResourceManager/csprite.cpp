@@ -211,7 +211,8 @@ VA(0x0047bd50, 0x06)
 MAC_ADDRESS(0x08a810, 0x8)  // CSprite vtable slot 2 + literal sizeof(CSprite)
 unsigned int CSprite::getSize() const
 {
-    return sizeof(*this);
+    unsigned int size = sizeof(*this);
+    return size;
 }
 
 VA(0x0047bd60, 0x54)
