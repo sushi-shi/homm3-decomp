@@ -156,6 +156,8 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
 // source pointer, three channel-scale locals, nested row/pixel scopes and the
 // two GetPitch boundaries; Complete converts 24-bit to 16-bit channels.
 // Dreamcast line 342 advances both row pointers after the inner pixel loop.
+// SoD 3.1 /Od 0x4937f0 form: the clip arithmetic, the early return, out
+// before in, and red, green, blue computed and joined in that order.
 VA(0x0044f010, 0x161)
 DC_ADDRESS(0x052968, 0x13e)
 MAC_ADDRESS(0x05d00c, 0x210)  // source-order bracket + RGB mask/data flow
@@ -164,49 +166,49 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                        int dx, int dy, int dw, int dh, int dpitch) const
 {
     if (dx < 0) {
-        sx -= dx;
-        sw += dx;
+        sx += -dx;
+        sw -= -dx;
         dx = 0;
     }
     if (dy < 0) {
-        sy -= dy;
-        sh += dy;
+        sy += -dy;
+        sh -= -dy;
         dy = 0;
     }
     if (dx + sw > dw)
         sw = dw - dx;
     if (dy + sh > dh)
         sh = dh - dy;
+    if (sw <= 0 || sh <= 0)
+        return;
 
-    if (sw > 0 && sh > 0) {
-        const unsigned char* src = m_data + sy * GetPitch() + sx * 3;
+    const unsigned char* src = m_data + sy * GetPitch() + sx * 3;
+    dst = static_cast<unsigned short*>(static_cast<void*>(
+        static_cast<unsigned char*>(static_cast<void*>(dst))
+        + dy * dpitch + dx * 2));
+    // The later-revision declaration order, with all three DC-named
+    // scale locals.
+    const unsigned int rm1 = (Bitmap16Bit::red_mask << 1) & ~Bitmap16Bit::red_mask;
+    const unsigned int gm1 = (Bitmap16Bit::green_mask << 1) & ~Bitmap16Bit::green_mask;
+    const unsigned int bm1 = (Bitmap16Bit::blue_mask << 1) & ~Bitmap16Bit::blue_mask;
+
+    for (int y = 0; y < sh; ++y) {
+        unsigned short* out = dst;
+        const unsigned char* in = src;
+        for (int x = 0; x < sw; ++x) {
+            unsigned int red =
+                ((in[2] * rm1) >> 8) & Bitmap16Bit::red_mask;
+            unsigned int green =
+                ((in[1] * gm1) >> 8) & Bitmap16Bit::green_mask;
+            unsigned int blue =
+                ((in[0] * bm1) >> 8) & Bitmap16Bit::blue_mask;
+            *out++ = static_cast<unsigned short>(red | green | blue);
+            in += 3;
+        }
         dst = static_cast<unsigned short*>(static_cast<void*>(
             static_cast<unsigned char*>(static_cast<void*>(dst))
-            + dy * dpitch + dx * 2));
-        // The later-revision declaration order, with all three DC-named
-        // scale locals.
-        const unsigned int rm1 = (Bitmap16Bit::red_mask << 1) & ~Bitmap16Bit::red_mask;
-        const unsigned int gm1 = (Bitmap16Bit::green_mask << 1) & ~Bitmap16Bit::green_mask;
-        const unsigned int bm1 = (Bitmap16Bit::blue_mask << 1) & ~Bitmap16Bit::blue_mask;
-
-        for (int y = 0; y < sh; ++y) {
-            const unsigned char* in = src;
-            unsigned short* out = dst;
-            for (int x = 0; x < sw; ++x) {
-                unsigned int blue =
-                    ((in[0] * bm1) >> 8) & Bitmap16Bit::blue_mask;
-                unsigned int green =
-                    ((in[1] * gm1) >> 8) & Bitmap16Bit::green_mask;
-                unsigned int red =
-                    ((in[2] * rm1) >> 8) & Bitmap16Bit::red_mask;
-                *out++ = static_cast<unsigned short>(blue | red | green);
-                in += 3;
-            }
-            dst = static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dpitch));
-            src += GetPitch();
-        }
+            + dpitch));
+        src += GetPitch();
     }
 }
 

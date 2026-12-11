@@ -269,6 +269,8 @@ int Bitmap16Bit::importPCXFile(const char* filename)
 // The draw/grab/rectangle family reads dimension and byte pitch through the
 // canonical Bitmap16.h getters (DC header lines 111-113); the source-call
 // spelling is inferred.
+// SoD 3.1 /Od 0x490cc0 form: the clip arithmetic and operand order, the
+// early return, out before in, and the row step through Pitch.
 VA(0x0044e2b0, 0x139)
 DC_ADDRESS(0x051378, 0xf0)
 MAC_ADDRESS(0x05c0f8, 0x158)  // MAC_ABSTRACTION_FROM(tokens1:172e459daefb,41.2791): canonical getPitch calls replace the two direct row-stride loads; Windows remains exact.
@@ -278,51 +280,51 @@ void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
                        int dh, int dpitch, bool alpha) const
 {
     if (dx < 0) {
-        sx -= dx;
-        sw += dx;
+        sx += -dx;
+        sw -= -dx;
         dx = 0;
     }
     if (dy < 0) {
-        sy -= dy;
-        sh += dy;
+        sy += -dy;
+        sh -= -dy;
         dy = 0;
     }
-    if (sw + dx > dw)
+    if (dx + sw > dw)
         sw = dw - dx;
-    if (sh + dy > dh)
+    if (dy + sh > dh)
         sh = dh - dy;
+    if (sw <= 0 || sh <= 0)
+        return;
 
-    if (sw > 0 && sh > 0) {
-        const unsigned short* src = GetMap(sx, sy);
-        dst = reinterpret_cast<unsigned short*>(
-            reinterpret_cast<unsigned char*>(dst) + dy * dpitch
-            + dx * sizeof(unsigned short));
+    const unsigned short* src = GetMap(sx, sy);
+    dst = reinterpret_cast<unsigned short*>(
+        reinterpret_cast<unsigned char*>(dst) + dy * dpitch
+        + dx * sizeof(unsigned short));
 
-        // Dreamcast alpha: the color-keyed blit that skips source pixels
-        // equal to the key 1 (the flag's own value).
-        if (alpha) {
-            for (int row = 0; row < sh; ++row) {
-                const unsigned short* in = src;
-                unsigned short* out = dst;
-                for (int col = 0; col < sw; ++col) {
-                    if (*in != static_cast<unsigned short>(alpha))
-                        *out = *in;
-                    ++in;
-                    ++out;
-                }
-                src = reinterpret_cast<const unsigned short*>(
-                    reinterpret_cast<const unsigned char*>(src) + GetPitch());
-                dst = reinterpret_cast<unsigned short*>(
-                    reinterpret_cast<unsigned char*>(dst) + dpitch);
+    // Dreamcast alpha: the color-keyed blit that skips source pixels
+    // equal to the key 1 (the flag's own value).
+    if (alpha) {
+        for (int row = 0; row < sh; ++row) {
+            unsigned short* out = dst;
+            const unsigned short* in = src;
+            for (int col = 0; col < sw; ++col) {
+                if (*in != static_cast<unsigned short>(alpha))
+                    *out = *in;
+                ++in;
+                ++out;
             }
-        } else {
-            for (int row = 0; row < sh; ++row) {
-                memcpy(dst, src, sw * sizeof(unsigned short));
-                src = reinterpret_cast<const unsigned short*>(
-                    reinterpret_cast<const unsigned char*>(src) + GetPitch());
-                dst = reinterpret_cast<unsigned short*>(
-                    reinterpret_cast<unsigned char*>(dst) + dpitch);
-            }
+            src = reinterpret_cast<const unsigned short*>(
+                reinterpret_cast<const unsigned char*>(src) + Pitch);
+            dst = reinterpret_cast<unsigned short*>(
+                reinterpret_cast<unsigned char*>(dst) + dpitch);
+        }
+    } else {
+        for (int row = 0; row < sh; ++row) {
+            memcpy(dst, src, sw * sizeof(unsigned short));
+            src = reinterpret_cast<const unsigned short*>(
+                reinterpret_cast<const unsigned char*>(src) + Pitch);
+            dst = reinterpret_cast<unsigned short*>(
+                reinterpret_cast<unsigned char*>(dst) + dpitch);
         }
     }
 }
