@@ -317,7 +317,8 @@ SIZE(RandomMapOptions, 0x20);
 // the ones the reconstructed methods reach and each is retail-byte proven:
 // two mode bytes at +0x64/+0x65 (DoModal/ExitDialog test them), the embedded
 // CNetPlayerHandler at +0x1064 (ExitDialog walks it at a 0x7c stride) and the
-// file-list slider* at +0x1840 (DoModal calls its SetState). The exact
+// duration slider* at +0x1840 (DoModal calls its SetState(11); the file
+// slider is +0x183c). The exact
 // UpdateAllyEnemyFlags body adds the DC-named saved-background pointer
 // flagBack at +0x1870. The constructor further proves the DC-named embedded
 // netMsgHandler at +0x1888; the tail after it remains under reconstruction.

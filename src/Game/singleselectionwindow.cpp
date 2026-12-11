@@ -1817,7 +1817,8 @@ inline CNewPlayerUpdateProc* CNewPlayerUpdateMan::GetProc(unsigned long dpid)
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:1569
-// The chat/duration/file-menu slider. DC gives it a `slider` base and a
+// The chat slider (only chatSlider is one; the file and duration sliders
+// are plain `slider`s). DC gives it a `slider` base and a
 // SetResolution/SetState override pair (slots 13/14 of the 0x241b8c vtable).
 // Both bodies read the slider base fields retail's slider.obj proves
 // (numStates +0x48, currentState +0x3c, oldState +0x38, knobPos +0x40,
@@ -4821,8 +4822,9 @@ void TSingleSelectionWindow::DoModal(bool fade)
 
 // DC SetHumanSlot: refresh the game vars, clear every seat and the
 // disabled slots' CanBeHuman, then re-seat. Multiplayer fills seats
-// from the unassigned pool (the join-order table 0x69fda4 first in
-// net-new-game mode); single-player walks the attribute rungs -
+// from the unassigned pool (g_wasHuman, the saved
+// game's human-seat table at 0x69fda4, first in load mode); single-player
+// walks the attribute rungs -
 // first human-only slot (converting the rest to computer-only and
 // seeding townIndex from the row's alignment), else first human
 // slot, else the first enabled slot with its CanBeComputer dropped.
@@ -8584,7 +8586,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
 // DC keeps this source helper separate (i/nextColor locals and the two
 // ordered eligibility tests); Complete inlines it into OnNameClick. The
 // first byte is setup.playerPos; the second PC-only veto is the game's
-// per-seat disabled byte when the network header mode is active.
+// dead-player flag in load mode (loadMode && gpGame->playerDead[i]).
 DC_ADDRESS(0x145008, 0xa0)
 MAC_ADDRESS(0x185cbc, 0x58)
 DC_LOC(8643, 16)
@@ -8818,7 +8820,7 @@ VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // d
 // CNetPlayerInfo record and returns nothing (no exit sets a result).
 
 // It seats the player, recomputes the shared game-context level through
-// the same feature-bitset intersection GetPlayerCount runs, and when that
+// getCommonGameContext's feature-bitset intersection, and when that
 // level MOVES it rebuilds the random-map setup, re-gates the advanced pane
 // against the new level, and - when the level drops to zero - walks the
 // eight map slots and clears every seat still holding the ninth (Conflux)
