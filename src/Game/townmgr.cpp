@@ -3916,7 +3916,7 @@ void type_garrison_base_window::ViewArmy()
 // and not at the receiver.
 
 // A left click on a troop slot does not act on it here: it re-runs the
-// manager's dispatch on whatever command the last setCommandAndText
+// manager's dispatch on whatever command the last SetCommandAndText
 // left in m_command, then rewrites the line. A RIGHT click is the info
 // panel - the slot is latched into the manager's currStrip/currIndex
 // pair and handed to game::ViewArmy with the strip's own hero.
@@ -5641,7 +5641,7 @@ building_popup:
 // stops.
 
 // `lastHover` is cleared after the switch on every path that reaches it,
-// including the arms that refuse on isLocalHuman; the three arms that
+// including the arms that refuse on IsLocalHuman; the three arms that
 // find no strip at all `return` outright and skip even that.
 
 // MoveHeroToGarrison remains an ordinary townManager member, inlined here.
@@ -8121,7 +8121,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // goto 98.91%). The best hero resets inside the first gate (DC B80). DC 9414/
 // 9415 and retail load the portrait byte before operator new: a portrait
 // local, not a hero pointer (96.30%). DC 9398/9530/9550 fold the id loads
-// into the getHero/getTown calls (byte-flat). Retail broadcasts the crest as
+// into the GetHero/GetTown calls (byte-flat). Retail broadcasts the crest as
 // WIDGET_SET_IMAGE (11), as DC 9387 does.
 // 2026-12-06 (98.34 -> 100): the root cost alone decides the rest. Retail
 // expands vector<widget*>::size in the rank loop's insert and, in the last

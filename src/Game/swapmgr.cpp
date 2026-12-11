@@ -848,7 +848,7 @@ int swapManager::DrawSwapWin()
 // Dreamcast proves the single message local, constructor/helper boundaries,
 // two-by-eight widget walk and final network-handler lifetime; Complete
 // shifts the widget ids and replaces swap_side() with Update(). The portrait
-// pointer goes directly through the four-argument broadcastMessage ABI (a
+// pointer goes directly through the four-argument BroadcastMessage ABI (a
 // pointer-to-int cast). DC line 703 uses TTextResource::operator[] for the
 // hero-name format.
 VA(0x005ae750, 0x3A2)

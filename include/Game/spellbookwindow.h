@@ -168,7 +168,7 @@ private:
     const TSpellContext AllowedContext;       // +0x60
     // Dreamcast CodeView: `const hero &Hero`, `const armyGroup * const
     // EnemyGroup`. The pointer's top-level const is not adopted: with it VC6
-    // stops expanding a std::string copy that retail windowHandler 0x59d040
+    // stops expanding a std::string copy that retail WindowHandler 0x59d040
     // inlines (100 -> 98.91).
     const hero& Hero;                         // +0x64
     const armyGroup* EnemyGroup;              // +0x68

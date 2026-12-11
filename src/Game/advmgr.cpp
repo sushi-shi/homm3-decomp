@@ -62,7 +62,7 @@
 #include "window.h"
 #include "winmgr.h"
 
-// DC name: suffix (char[20] in the Dreamcast build). Retail saveGame passes
+// DC name: suffix (char[20] in the Dreamcast build). Retail SaveGame passes
 // 0x691268 to sprintf/strcat, and this TU's verified terrain-mask initializers
 // write independent objects at 0x691270, 0x691274 and 0x691278, so the retail
 // slot ends eight bytes in. The observed suffixes need five bytes; the
@@ -507,7 +507,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 }
 
 // DC716/717 assign the two heroes and DC719 calls HeroSwap on their table
-// entries, without GetHero's -1 guard. Inlined in handleNetMsg's
+// entries, without GetHero's -1 guard. Inlined in HandleNetMsg's
 // RS_TRADE_REQUEST arm.
 DC_ADDRESS(0x006428, 0x2cc)
 MAC_ADDRESS(0x006890, 0x794)
@@ -2433,8 +2433,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero,
 //   row, addressed once through that reference. The DC's `cTemp` buffers
 //   and its `abandoned`/`guarded` pair do not transfer: Complete writes
 //   gText here, and the mine arm is the separate getMineHelpText body the
-//   DC had inlined. DC `this_generator`/`type` are `mapGenerator`/
-//   `generatorType`.
+//   DC had inlined. DC `type` is `generatorType`.
 // - The explicit type_cell_adjuster restore at the foot of the body is a
 //   statement, not a scope exit (see that site).
 // - The thirteen visit-id shifts read the five-bit id field directly, as
@@ -8319,7 +8318,7 @@ void advManager::InsertSound(int x, int y, int z, int soundPriority,
     if (soundId == invalid_sound)
         return;
 
-    // Quirk: m_touchedSounds is a 32-bit mask, but sound ids run to
+    // Quirk: touchedSounds is a 32-bit mask, but sound ids run to
     // max_environment_sounds (70); x86 masks the shift count, so ids 32 and
     // up alias lower bits.
     int i;

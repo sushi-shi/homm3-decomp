@@ -534,7 +534,7 @@ public:
         HERO_FLAG_VISITED_SIRENS = 0x100000,
         HERO_FLAG_VISITED_WARRIOR_TOMB = 0x200000,     // morale -3
         // The three hero cheats: maximum luck, maximum morale, and
-        // unlimited movement (getMobility returns 1000000).
+        // unlimited movement (GetMobility returns 1000000).
         HERO_FLAG_CHEAT_LUCK = 0x400000,
         HERO_FLAG_CHEAT_MORALE = 0x800000,
         HERO_FLAG_CHEAT_MOVEMENT = 0x1000000,

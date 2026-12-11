@@ -115,8 +115,8 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWnd;
 // The former 99.86% residual was one home swap: retail keeps my_hero in attacker's
 // dead parameter slot [ebp+8] (it even stores attacker back there at
 // 0x47032a) and the push_back temporary at [ebp-0x14]; this compile does
-// the reverse. Byte-flat: a non-const pointer, `!mySide`, a parenthesised
-// test. `mySide ? defender : attacker` and `mySide != 0 ? ...` give 99.73%.
+// the reverse. Byte-flat: a non-const pointer, `!my_side`, a parenthesised
+// test. `my_side ? defender : attacker` and `my_side != 0 ? ...` give 99.73%.
 // 2026-12-06, also byte-flat: an if/else assignment, an inline side
 // selector, a reference or pointer bound to my_hero, a named background
 // widget (99.856). Initialised from one hero and overwritten 99.52..99.75;

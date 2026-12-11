@@ -131,7 +131,7 @@ protected:
 public:
     // The battlefield's magic terrain, the value combatManager keeps as
     // m_magicTerrain: set from the cell's special terrain and passed with
-    // it to hero::get_spell_level and getManaCost. Dreamcast's byte here was
+    // it to hero::get_spell_level and GetManaCost. Dreamcast's byte here was
     // on_magic_plains; Complete widened it to the terrain kind.
     long m_magicTerrain;  // +0x10
 

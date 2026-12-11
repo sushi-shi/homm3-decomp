@@ -398,7 +398,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
 // and Complete expands it into AI_value_of_event's BLACK_MARKET arm: reject
 // a full backpack, select the cell's seven-artifact market record, and sum
 // the five-marketplace purchase value of every slot.
-// Mac aiValueOfEvent retains this helper and the Campfire, Defense Tower,
+// Mac AI_value_of_event retains this helper and the Campfire, Defense Tower,
 // Flotsam, Garden and Skeleton helpers. Their definitions restore the
 // candidate call boundaries; VC6 still expands them in the Windows dispatcher.
 // Dreamcast emits this and the other AI_value_of_event appraisals below
@@ -1148,7 +1148,7 @@ static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
 // 0.5 at 0x142f34). VC6 folds the dead test, but its second moveCost use
 // is why retail loads moveCost once into EDI (0x528b13) for the guard at
 // 0x528b2e; without it the IDOL arm reloads it there. The path's front-end
-// cost is also part of what makes aiValueOfEvent retain its school and
+// cost is also part of what makes AI_value_of_event retain its school and
 // spring calls.
 DC_ADDRESS(0x110db4, 0x1d4)
 MAC_ADDRESS(0x142dd8, 0x184)
@@ -1553,7 +1553,7 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 }
 
 // Retail 0x524690 (1668 bytes; DC 1334)
-// takes the hero in ECX, the skill in EDX and complexChoice on the stack,
+// takes the hero in ECX, the skill in EDX and complex_choice on the stack,
 // opens on the hero's skill level and walks the seven army slots, as DC
 // get_skill_value does; AI_choose_secondary_skill (0x52bbd0) calls it at
 // DC's two sites. Retail and Mac share the 28-entry jump table with its
@@ -1580,14 +1580,14 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 //   Mac's mullw operand order (that order raised Windows 78.20 -> 86.50%
 //   and Mac 97.59 -> 97.98%).
 // - The DC 3491 creature-traits reference, Estates' double
-//   getResourceValue result and the water factor first in Navigation fix
+//   get_resource_value result and the water factor first in Navigation fix
 //   Mac register ownership and are Windows byte-flat.
 // - The level and getPrimarySkill locals stay bytes: int promotions lowered
 //   the function (76.22% and 74.42% from 78.20%).
 // - DC philai.obj never calls get_secondary_skill: get_skill_value and
 //   wants_skill index skillLevel directly (dc 0x1135c6,
 //   0x11382c..0x1139ac, 0x113b0c). Direct reads are byte-flat here but
-//   lowered aiValueOfEvent 96.69 -> 95.25% through its inlined helpers.
+//   lowered AI_value_of_event 96.69 -> 95.25% through its inlined helpers.
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
@@ -2147,7 +2147,7 @@ void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero)
 }
 
 // Keep the two movement phases, nested player guards, and canonical helper
-// chain. DC proves both moveHero helpers are file-static, take exploreMode
+// chain. DC proves both move_hero helpers are file-static, take explore_mode
 // by reference, and precede the selector.
 VA(0x00525e80, 0x362)
 DC_ADDRESS(0x10f16c, 0xc0)
@@ -3812,7 +3812,7 @@ static long get_value_of_spring(const hero* current_hero, const NewmapCell* cell
 
     // DC records one value-type target local, not a path-to-target copy;
     // separate declaration/assignment keeps the retained call in
-    // aiValueOfEvent.
+    // AI_value_of_event.
     type_point target;
     target = current_hero->get_target();
     if (target.is_valid() && move_cost > 300) {

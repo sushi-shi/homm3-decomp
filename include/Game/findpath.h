@@ -45,9 +45,9 @@ enum EPathMobilityLimit {
 // would round sizeof up to 32. Hence pack(1), the same tool hero.h
 // and mapcell.h already use.
 
-// Complete adds a starting-trigger flag at bit 9, shifting canStop and
-// lastCanStop to bits 10 and 11, direction to 12..15, and flightCost to 26..31.
-// Path reconstruction uses lastCanStop to select the flying or ground predecessor.
+// Complete adds a starting-trigger flag at bit 9, shifting can_stop and
+// last_can_stop to bits 10 and 11, direction to 12..15, and flight_cost to 26..31.
+// Path reconstruction uses last_can_stop to select the flying or ground predecessor.
 // The trigger flag lets AI movement process an event at the starting tile.
 // The cell's own map point is its public type_point base (DC LF_BCLASS at
 // +0), not a member.

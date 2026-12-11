@@ -405,7 +405,7 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 // (positive DC evidence; byte-flat when tested on 2026-09-06).
 // Access recovery: DC cursor.cpp:731/750/905 switches to hero.h:641/645
 // for IsFlying, including its can_land call. Complete expands that same
-// checkTerrain=1 wrapper; can_land is private, not a direct cursor API.
+// check_terrain=1 wrapper; can_land is private, not a direct cursor API.
 // Mac 90374..903d0 and 904fc..9055c construct the fixed viewport center
 // before GetCell and SetEnvironmentOrigin; preserve get_map_center there.
 VA(0x004805e0, 0x131C)

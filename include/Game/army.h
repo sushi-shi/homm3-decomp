@@ -999,7 +999,7 @@ private:
     army_array aura_sources;      // +0x524
     // The combat AI's per-stack target record, in the original Dreamcast
     // spellings. consider_attack keeps the best enemy, its value and the
-    // attack DISTANCE in hexes; getAITargetTime divides that distance by
+    // attack DISTANCE in hexes; get_AI_target_time divides that distance by
     // the stack's speed to get turns.
     long AI_expected_damage;               // +0x534
     // Dreamcast records the target as const army*.

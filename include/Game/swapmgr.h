@@ -55,7 +55,7 @@ enum ESwapSelectSide {
 
 // Complete moved the four backpack controls two widget ids above the
 // Dreamcast build. kSwapSplitLeft/Right are the two tsbtns.def split buttons
-// (onWidgetDeselect enters split mode). kSwapLeftArtifactUnderlay0 starts
+// (OnWidgetDeselect enters split mode). kSwapLeftArtifactUnderlay0 starts
 // the icons created beneath the paper-doll slots: while a dragged artifact
 // fits a slot, update_slot shows the slot's artifact there and the highlight
 // frame in the slot itself; the right hero's band follows 19 ids later. The

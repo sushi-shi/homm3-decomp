@@ -304,7 +304,7 @@ void TCombatOptionsWindow::HighlightMouseShadow()
 }
 
 // UpdateCombatOptions (DC 0x68098, combatoptionswindow.cpp:651..654), below
-// the handler. The helper only redraws when firstUpdate
+// the handler. The helper only redraws when bFirstUpdate
 // is zero; preference-member writes belong to the individual handler cases.
 // Its original source position is after the handler.
 // E:\gamedcs\combatoptionswindow.cpp:278

@@ -2625,8 +2625,8 @@ void TOverviewWindow::DoRollover(int codeY)
     UpdateRollover(gText);
 }
 
-// Mac keeps this helper at 0x13ac30 between DoRollover and windowHandler;
-// windowHandler calls it for the first two artifact pages in each of four rows.
+// Mac keeps this helper at 0x13ac30 between DoRollover and WindowHandler;
+// WindowHandler calls it for the first two artifact pages in each of four rows.
 // Windows expands those calls into the eight case arms. The Mac callers pass
 // each row's first widget id, but the retained body does not use that argument.
 // CodeWarrior emits the 116-byte helper and all eight calls; its current body
@@ -2663,7 +2663,7 @@ void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 // Fresh ordered calls identify a retained DoFlaggableButtons call at +0xe6
 // where retail expands the arm (three calls versus two), and a later nested
 // getHero expansion where retail retains its call (+0x5d4). Jump-table labels
-// paired with windowHandler itself are aliases, not helper frontiers. Keep
+// paired with WindowHandler itself are aliases, not helper frontiers. Keep
 // the canonical helpers and source calls; raw totals cannot locate inlining.
 // Retail's flaggable jump-table order is HOME/PREVIOUS/NEXT/END/control, its
 // keyboard order is PRIOR/NEXT/HOME/END, and all page arms read overviewTop[0].

@@ -1308,8 +1308,8 @@ int type_sacrifice_window::empty_backpack(message& msg)
 
 // The all-artifacts callback first offers each of the sixteen admissible doll
 // slots, then expands empty_backpack to fill whatever offering slots remain.
-// all_artifacts inlines UpdateBackpack after emptyBackpack's nested
-// add_artifact; the unbraced emptyBackpack loop body, `m_value *=` and the
+// all_artifacts inlines UpdateBackpack after empty_backpack's nested
+// add_artifact; the unbraced empty_backpack loop body, `m_value *=` and the
 // const-reference update_offering keep set, update_artifact_offering and
 // UpdateBackpack's size call out of line there (docs/vc6/inliner.md).
 VA(0x00564340, 0x35f)
@@ -1815,7 +1815,7 @@ bool type_transformer_slot::handle_click(
 
 // Skeleton transformer targets, indexed by creature type; retail .rdata
 // 0x6412fc directly after create_artifact_widgets' row_size (read by
-// update, creatureClick, allCreatures and sacrifice). Defined with the
+// update, creature_click, all_creatures and sacrifice). Defined with the
 // transformer code: at the top of the file VC6 would place it ahead of
 // that function's local statics.
 DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] = {

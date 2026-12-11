@@ -3532,9 +3532,9 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // The army-slot view test is two guarded disjuncts, not a ternary: retail
 // branches on rightMouse into each comparison and duplicates the slot-pick
 // tail, where the ternary materialised a setne/sete value (91.27 -> 97.32%).
-// rightMouse is a bool: retail pushes its dword home to viewArmy's bool
+// rightMouse is a bool: retail pushes its dword home to ViewArmy's bool
 // parameter unconverted. DC 3775 passes the dismiss test inline as
-// viewArmy's argument (3772 clears divideStatus, 3773..3774 are empty); that
+// ViewArmy's argument (3772 clears divideStatus, 3773..3774 are empty); that
 // gives retail's 1/0 arms and its `this`/localPlayer frame homes. Alone it
 // reshuffled the expanded artifact-click registers (97.33 -> 95.92%);
 // together with the skill popup reading msg.codeY directly, as
@@ -4881,7 +4881,7 @@ void hero::TransferArtifacts(hero* src)
 // exit test rotated to the bottom; a top-tested `for` lets VC6 merge the
 // guard into the signed exit test and fold the throw away. The same do/while
 // on the other three `component < 144` loops in this file (update_spell_list,
-// equip_artifact, removeArtifact) is byte-flat: VC6 already rotates those.
+// equip_artifact, remove_artifact) is byte-flat: VC6 already rotates those.
 // The two component-capacity failures set slotFits and break the component
 // scan; a false result continues the enclosing slot scan. The retail
 // capacity checks and one spared component establish the result, without

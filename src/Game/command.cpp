@@ -2733,7 +2733,7 @@ void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
     WritePrefs();
 }
 
-// THE FIZZLE TAIL. ComputeMaxExtent refreshes m_extent and
+// THE FIZZLE TAIL. ComputeMaxExtent refreshes Extent and
 // AddArmy hands it to the window manager as (left, top,
 // right-left+1, bottom-top+1) - which is what fixes their roles as a
 // left/top/right/bottom rectangle. The save/redraw/fizzle triple around

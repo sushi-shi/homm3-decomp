@@ -1133,7 +1133,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
 }
 
 // Dreamcast and Mac retain this constructor;
-// inlined into the sole Windows caller, quickViewRecruit.
+// inlined into the sole Windows caller, QuickViewRecruit.
 DC_ADDRESS(0x11af24, 0x74)
 MAC_ADDRESS(0x150a6c, 0x58)
 DC_LOC(1219, 3)

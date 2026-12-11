@@ -22,7 +22,7 @@ enum EKeyCodes {
     KEYCODE_ENTER = H3_NATIVE_KEY_CODE(0x1c, 0x24),
     KEYCODE_A = 0x1e,
     KEYCODE_C = 0x2e,
-    // Button hotkeys: button::set_hotkey takes a key message's m_codeX, and
+    // Button hotkeys: button::set_hotkey takes a key message's codeX, and
     // the windows give their buttons the standard set-1 code of the letter
     // on the button (adventure map, combat bar, campaign plates).
     KEYCODE_Q = 0x10,
@@ -94,7 +94,7 @@ enum EKeyCodes {
     KEYCODE_BACKSLASH = 0x2b,
     KEYCODE_COMMA = 0x33,
     KEYCODE_PERIOD = 0x34,
-    // The two SHIFT keys: hero::windowHandler re-evaluates its rollover
+    // The two SHIFT keys: THeroScreenWindow::WindowHandler re-evaluates its rollover
     // when either is pressed or released.
     KEYCODE_LEFT_SHIFT = 0x2a,
     KEYCODE_RIGHT_SHIFT = 0x36,

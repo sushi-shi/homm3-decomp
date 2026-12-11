@@ -761,7 +761,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     int offset = 0;
     for (i = 0; i < hexes.size(); ++i) {
         hexcell& tcell = cell[hexes[i]];
-        // Retail bug: offsetUsed[offset] is read before the bound test.
+        // Retail bug: offset_used[offset] is read before the bound test.
         while (offset_used[offset] && offset < 19)
             ++offset;
 

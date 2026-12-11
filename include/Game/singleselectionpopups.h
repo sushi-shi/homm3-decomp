@@ -101,7 +101,7 @@ public:
         return ExitDialog(msg);
     }
 
-    // Inlined at both handleMessage exits with this message rewrite.
+    // Inlined at both handle_message exits with this message rewrite.
     DC_ADDRESS(0x12efc0, 0x1c)
     DC_LOC(75, 5)
     int ExitDialog(message& msg)

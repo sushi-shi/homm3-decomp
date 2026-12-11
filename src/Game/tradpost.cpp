@@ -1832,7 +1832,7 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
 // command fields. Restoring them raises Windows98.73 ->99.10 (2026-09-27).
 // Mac 0x1f6148..0x1f6164 and 0x1f6230..0x1f624c assign each resource
 // widget ID before its status mask (99.78% Windows). All 54 named calls agree.
-// DC 1174..1177 and 1223..1226 select each m_codeX with if/else (score-neutral).
+// DC 1174..1177 and 1223..1226 select each codeX with if/else (score-neutral).
 // DC line 1208 calls the ordinary private ComputeTradeRatios
 // helper (0x18ad48); lines 1210..1213 choose decimal versus inverse text
 // using its outputs. Restore those function-scope Temp locals and the
@@ -2999,7 +2999,7 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
         artifact = g_sellingHero->get_artifact(TArtifactSlot(inLeftResource));
     else
         // Retail bug: the backpack index ignores g_tradeBackpackScroll, which
-        // update, windowHandler's sale and update_sell_artifact_widget apply,
+        // update, WindowHandler's sale and update_sell_artifact_widget apply,
         // so a scrolled backpack is priced from the unscrolled row.
         artifact = g_sellingHero->get_backpack(inLeftResource - kNumArtifactSlots);
 
@@ -3652,12 +3652,12 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
 
 // Mac 0x1f99a4/0x1f99d8 and widget defaults reach the common flag phase;
 // mouse movement returns separately at 0x1f9c98. Arrow arms set update before
-// setupNewTrade. Two separate ViewArtifact source calls remain separate on Mac;
+// SetupNewTrade. Two separate ViewArtifact source calls remain separate on Mac;
 // keep its shared call. Widget-local flags lower both compiler comparisons.
 // As in DC 3029..3036, the quick view works inside its slot case (its default
 // reaches the flag phase) and each backpack slot is one expression around
 // get_number_in_backpack (DC 3034 has no slot/count locals). That caller cb (826)
-// leaves the first setupNewTrade's nested budget below computeTradeRatios'
+// leaves the first SetupNewTrade's nested budget below ComputeTradeRatios'
 // cb 162, so retail's resource arm calls it while the artifact arm expands it.
 // DC 2957..2961 and 2985..2990 nest both select arms under the changed test.
 VA(0x005edf60, 0x75f)

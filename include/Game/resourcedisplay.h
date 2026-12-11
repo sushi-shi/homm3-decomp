@@ -12,12 +12,12 @@ class textWidget;
 // PROVEN retail layout, size 0x78. The constructor stores the seven
 // text pointers at +0x38..+0x50, the seven border pointers at
 // +0x54..+0x6c, the bitmap background at +0x70 and the final status
-// text at +0x74. TSubWindow is exactly 0x34 bytes; isSmall occupies
+// text at +0x74. TSubWindow is exactly 0x34 bytes; IsSmall occupies
 // the derived head byte at +0x34.
 class TResourceDisplay : public TSubWindow {
 public:
     // The widget-id bands the constructor stamps in its resource loop
-    // (0x3e9 + i on the seven textWidgets, 0x3f1 + i on the seven
+    // (0x3e9 + i on the seven ResourceWidgets, 0x3f1 + i on the seven
     // borders). townManager::SetCommandAndText dispatches rollover
     // text on both bands one id wider - the shared building-record
     // table it indexes carries eight rows. Names are Dreamcast CodeView's

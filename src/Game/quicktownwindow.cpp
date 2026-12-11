@@ -116,7 +116,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     }
 
     // DC116/118/120 reuses HasBuilding through r11 with ids 7/8/9 and
-    // checkIncluded=0.
+    // check_included=0.
     int castleLevel;
     if (thisTown->HasBuilding(CASTLE_FORT_ID, false))
         castleLevel = 0;

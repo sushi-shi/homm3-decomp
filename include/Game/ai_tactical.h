@@ -121,7 +121,7 @@ public:
                                 bool ranged, long distance) const;
     long lowest_attack;  // +0x00
     long lowest_defense;  // +0x04
-    // Bool inference: killsOnly is written only 0/1; simulated is written
+    // Bool inference: kills_only is written only 0/1; simulated is written
     // 0 or native bool choose-action parameters. Retail forwards both fields
     // unchanged to native bool get_loss_combat_value/get_total_hit_points parameters.
     // The lowered DC member byte types alone do not distinguish bool/uchar.

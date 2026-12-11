@@ -1119,7 +1119,7 @@ void army::animate_missile(army* armyToAttack)
     }
 }
 
-// One landed volley: the luck roll (CheckLuck, as in doAttack), then the
+// One landed volley: the luck roll (CheckLuck, as in do_attack), then the
 // missile flies (animate_missile), the ammo counts down unless the owner
 // wields the Ammo Cart, and the damage routes three ways: the Magog's
 // fireball and the two Liches' death cloud each play their pseudo-spell's
@@ -1716,7 +1716,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 
 // Queue this stack for the next combat redraw. No native counterpart:
 // DC do_attack calls MarkCreatureEffect directly and Mac expands the
-// marking at each doAttack site. Retail doAttack's three marking sequences
+// marking at each do_attack site. Retail do_attack's three marking sequences
 // fit one expanded helper per site; the slot copy follows
 // combatManager::CheckChangeHighlighter's marking.
 void army::markForEffect()
@@ -2861,7 +2861,7 @@ unsigned long army::Strength()
 // cell2 and iGI2 (DC pCell2, iGI2) are function-scope locals assigned only
 // in the two-hex arm, and every read is behind a two-hex test; retail
 // leaves them uninitialised on the one-hex path - do not initialise them.
-// `fadeElementals` is never read: a dead parameter, transcribed faithfully.
+// `bFadeElementals` is never read: a dead parameter, transcribed faithfully.
 VA(0x00444120, 0x3A6)
 DC_ADDRESS(0x0493a0, 0x2f4)
 MAC_ADDRESS(0x0500f8, 0x338)

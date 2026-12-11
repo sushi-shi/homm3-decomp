@@ -314,7 +314,7 @@ const char* cRumourTerrainDescriptions[10];
 // reads: that name arrived here by FILL POSITION, and retail's own bytes
 // refute it. The whole image references 0x6a5d60 exactly twice - the fill
 // below and 0x469ecc, inside combatManager's moat worker at 0x469e50,
-// which loads `[4*defendingTown->type + 0x6a5d60]` and hands it to
+// which loads `[4*combatTown->type + 0x6a5d60]` and hands it to
 // damage_message as the message string. Nine entries, indexed by TOWN
 // TYPE, consumed as a message: that is the moat attacker line per faction,
 // and no border-guard consumer reads the array at all. Name is still an

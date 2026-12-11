@@ -495,7 +495,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
 // byte-flat at 99.2%; all other findpath Windows/Mac scores are unchanged.
 // Mac's extra get_special_terrain calls are nested in getSpellLevel(spell),
 // not missing caller operations; its Nomad predicate follows the terrain
-// read and uses the retained canonical getCreatureTotal(eCreatureNomad).
+// read and uses the retained canonical get_creature_total(eCreatureNomad).
 // Preserve the caller's 0/1 adjacent_monster latch, which retail forwards
 // without normalization.
 VA(0x004b2300, 0xA94)

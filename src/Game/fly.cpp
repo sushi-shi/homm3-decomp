@@ -1,5 +1,5 @@
 // Seven DC procedures: five retained Complete bodies and two canonical
-// findFlyerAttackCell overloads expanded in ValidFlight. Retail ValidFlight
+// find_flyer_attack_cell overloads expanded in ValidFlight. Retail ValidFlight
 // starts at 0x4b46c0; the old 0x4b4420 correlation is a bitset initializer.
 #include "va.h"
 

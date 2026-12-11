@@ -670,7 +670,7 @@ static int HillFortWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// DC764 branches on firstUpdate: 766..773 builds the initial palette message;
+// DC764 branches on bFirstUpdate: 766..773 builds the initial palette message;
 // 777..778 recalculates and redraws. These are the constructor's final block
 // and the handler's post-upgrade block; it has no retail body.
 DC_ADDRESS(0x0d76ec, 0x78)

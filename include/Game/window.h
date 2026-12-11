@@ -79,7 +79,7 @@ public:
         SAVEBACK = 2,
         DROP_SHADOW = 0x10
     };
-    // The m_status bits: Dreamcast CodeView's heroWindow::TStatus; the
+    // The status bits: Dreamcast CodeView's heroWindow::TStatus; the
     // constructor and the widget teardown reset to NO_STATUS, Open/Close
     // test and assign VISIBLE.
     enum TStatus {

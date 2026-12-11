@@ -79,7 +79,7 @@ heroWindow::~heroWindow()
         delete background;
 }
 
-// update is forwarded as is to drawWindow.
+// update is forwarded as is to DrawWindow.
 VA(0x005feae0, 0x17A)
 DC_ADDRESS(0x19721c, 0xc4)
 MAC_ADDRESS(0x20af50, 0x208)

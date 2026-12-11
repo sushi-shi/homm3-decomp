@@ -1346,7 +1346,7 @@ private:
     long get_area_effect(long side, const army* our_army,
                          long marked_enemies,
                          const type_AI_combat_parameters& estimate) const;  // 0x41f920
-    // Recorded const-reference interface; getSimpleAttackEffect is const.
+    // Recorded const-reference interface; get_simple_attack_effect is const.
     void mark_enemy_attacks(const army* our_army, long* enemy_attacks,
                             long& dangerous_enemies,
                             const type_AI_combat_parameters& estimate) const;  // 0x420260
@@ -1996,12 +1996,12 @@ extern const char* g_moatAttackMessages[kNumTownTypes];
 // overload takes the rectangle by const reference: VC6 gives an expanded
 // by-value SLimitData parameter its own sixteen-byte copy, which retail's
 // frames lack. It presents the rectangle with one updateScreen call rather
-// than through the four-int overload, and the coordinate scrollTo facade
+// than through the four-int overload, and the coordinate ScrollTo facade
 // is a fixed-viewport stub like the extent one instead of building and
 // forwarding a rectangle. Each extra expansion level costs the missile
 // animators (ShootBallisticMissile, ShootAnimatedMissile, ShootMissile,
-// army::animate_missile and attackWall, PowEffect, DrawFrame,
-// updateMouseGrid) the budget for their final bitmap Draw's getMap. Defining
+// army::animate_missile and attack_wall, PowEffect, DrawFrame,
+// UpdateMouseGrid) the budget for their final bitmap Draw's getMap. Defining
 // the stub in the class body instead perturbs events.cpp's DoCombat.
 inline void combatManager::UpdateCombatArea(int x, int y, int width, int height)
 {

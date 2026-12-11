@@ -98,7 +98,7 @@ SIZE(type_doll_slot_definition, 0x18);
 struct type_creature_offering {
     iconWidget* m_iconWidget;
     // create_creature_widgets 0x5610f0 assigns the source grid's selection
-    // frames from createCreatureIcons' iconWidget** output. Role-derived name.
+    // frames from create_creature_icons' iconWidget** output. Role-derived name.
     iconWidget* m_sourceSelectionFrame;
     // update_creature_offering 0x562da0 displays the available stack count,
     // or the selected amount for the current-creature editor record.

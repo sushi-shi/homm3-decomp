@@ -102,7 +102,7 @@ void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 
 // DC DDSD and DDCleanUpWinGraphics are (static) procedures of this file;
 // their callers precede the bodies. mousemgr.h declares the static
-// ddSetFullScreenStatus its mouseManager friendship names.
+// DDSetFullScreenStatus its mouseManager friendship names.
 static void DDSD(int iDDErr, char* cFile, int iLine);
 static void DDCleanUpWinGraphics();
 

@@ -457,7 +457,7 @@ float type_AI_player::get_attack_bonus(short player)
 // The initialization and valuation loops count in that record's type field:
 // DC keeps both counters in creature.m_type (@(40,r14) = sp+0x6c) and Mac in
 // its 0xc0 home. The final running sum is an explicit assignment, as in
-// getResourceValue. Together they let VC6 expand sort's _Unguarded_insert as
+// get_resource_value. Together they let VC6 expand sort's _Unguarded_insert as
 // retail does (the += sum and independent counters keep it out of line).
 // The building and dwelling passes count their towns in one townIndex; the
 // marketplace pass has its own counter. One shared counter gives retail's
@@ -3858,7 +3858,7 @@ static bool check_move_spell(hero* current_hero,
 // DC4145 copies the destination point to its own stack slot (sp+0x44),
 // separate from start_point (sp+0x24); DC's local list is a lower bound.
 // A named destination copy reproduces all 1217 retail bytes, including the
-// EDX mana-cost argument after teleportTo; passing the path cell's point
+// EDX mana-cost argument after TeleportTo; passing the path cell's point
 // directly leaves that argument in EAX. Keep the recorded DC local spellings.
 DC_ADDRESS(0x034630, 0x44a)
 DC_LOC(4000, 148)

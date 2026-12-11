@@ -88,7 +88,7 @@ DATA(0x006aac30)
 bool iVWHeroes;
 // ViewWorld owns its set/reset lifetime. An "adventure repaint suppressed"
 // latch: DemobilizeCurrHero's draw gate, ViewPuzzle's closing redraw and
-// updateRadar (its in-popup early return and its radar-icon frame select)
+// UpdateRadar (its in-popup early return and its radar-icon frame select)
 // read it. viewwrld.obj's in Dreamcast (.data, a zero) and in retail, behind
 // the walk-ordered .bss.
 DATA(0x006aac3c) int gbInViewWorld = 0;
@@ -1591,7 +1591,7 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 // This ordinary method's only source
 // operation is the five-argument adventure repaint; the Mac build retains
 // six calls across the level callbacks, ViewWorld, update_view_world,
-// updateRadar and the puzzle path in the window handler.
+// UpdateRadar and the puzzle path in the window handler.
 DC_ADDRESS(0x195ffc, 0x42)
 MAC_ADDRESS(0x2097b0, 0x58)
 DC_LOC(1549, 4)

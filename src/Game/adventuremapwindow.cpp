@@ -816,7 +816,7 @@ generic_help:
                 rolloverText = gAdventureWindowHelp[helpID].Rollover;
         }
 
-        // The text pointer goes as the integer payload; broadcastMessage owns
+        // The text pointer goes as the integer payload; BroadcastMessage owns
         // the actual message object.
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_ID, reinterpret_cast<int>(rolloverText));

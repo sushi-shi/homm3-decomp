@@ -478,8 +478,8 @@ static bool check_summon_boat(const hero* current_hero)
     return true;
 }
 
-// DC search.cpp:535 proves the pathCell reference. getManaCost/getPlayer/
-// getSpellLevel have recovered const contracts.
+// DC search.cpp:535 proves the pathCell reference. GetManaCost/get_player/
+// get_spell_level have recovered const contracts.
 VA(0x0056b050, 0x3E7)
 DC_ADDRESS(0x12bfe0, 0x38c)
 MAC_ADDRESS(0x162c18, 0x45c)
@@ -695,7 +695,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.can_stop = 1;
 
         // Complete adds terrain-aware stopping here. Use the canonical
-        // Hero.h helpers (checkTerrain=1), which own the private can_land call.
+        // Hero.h helpers (check_terrain=1), which own the private can_land call.
         if (current_hero->IsFlying(true) || current_hero->CanWalkOnWater(true))
             cell.can_stop = 0;
 

@@ -1036,7 +1036,7 @@ public:
     // Dreamcast bIsCheater: signed char.
     signed char bIsCheater;
     // DC is_tutorial: retail SaveGame (0x418160) passes this byte directly
-    // to the native bool determineSuffix parameter, with no normalization.
+    // to the native bool bDetermineSuffix parameter, with no normalization.
     bool is_tutorial;
     // Dreamcast bIsCheater/is_tutorial are adjacent bytes; retail places them
     // at +0x1f69c/d before setup at +0x1f6a0.

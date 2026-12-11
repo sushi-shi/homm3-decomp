@@ -1429,7 +1429,7 @@ DC_LOC(974, 2)
 inline short ExtraInfoUnion::get_custom_index() const { return monster_info.index; }
 
 // The short result is what narrows retail's id loads to a byte in
-// DoEventSkeleton (0x4a55e1), aiValueOfEvent (0x528723) and QuickInfo's garden; an int
+// DoEventSkeleton (0x4a55e1), AI_value_of_event (0x528723) and QuickInfo's garden; an int
 // result loses DoEventSkeleton's exact match.
 DC_ADDRESS(0x01fa80, 0x12)
 DC_LOC(979, 3)

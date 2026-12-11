@@ -84,7 +84,7 @@ public:
     bool applies_to_player(long player_id) const;
     // 0x5f1b10, CheckForTotalResources' twin. advManager::DoEvent
     // (0x4aaaa0) calls the pair back to back on the same
-    // `gpGame->mapHeader.victoryCondition`, each followed by its own
+    // `gpGame->sMapHeader.m_victoryCondition`, each followed by its own
     // CheckEndGame(0).
     bool CheckForTotalCreatures();
     bool CheckForTotalResources();

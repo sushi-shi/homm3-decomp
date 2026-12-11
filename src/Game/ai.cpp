@@ -1739,7 +1739,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 //     moat, pricing BOTH cells of a two-hex stack.
 // DC ai.cpp:1899/1900 names value locals our_group and enemy_group and calls
 // get_group/get_enemy_group; the incapacity assignment is conditional
-// (1925/1926). chooser.getAttackTime() stays at its query and acceptance
+// (1925/1926). chooser.get_attack_time() stays at its query and acceptance
 // sites (1976, 2027/2028, 2052), with the by-value max at 2059.
 VA(0x00421680, 0x8F9)
 DC_ADDRESS(0x0266d4, 0x80c)

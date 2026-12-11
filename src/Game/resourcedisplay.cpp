@@ -13,7 +13,7 @@
 #include "town.h"
 #include "window.h"
 
-// `isSmall(is_small)` is a real member initializer.
+// `IsSmall(is_small)` is a real member initializer.
 VA(0x00558ba0, 0x2A1)
 DC_ADDRESS(0x120c54, 0x294)
 MAC_ADDRESS(0x151684, 0x328)  // anchor-global

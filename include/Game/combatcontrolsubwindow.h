@@ -94,7 +94,7 @@ SIZE(TCombatPlacementSubWindow, 0x3c);
 // fields at +0x34..+0x54, and the shown byte at +0x58.
 class TCombatHeroSubWindow : public TSubWindow {
 public:
-    // Project-inferred complete popup state; callers use update/show/unShow.
+    // Project-inferred complete popup state; callers use update/show/UnShow.
     // DC 0x54c2 is only a forward declaration. Keep the retail data order.
     bitmapBorder* m_backgroundWidget;
     bitmapBorder* m_portrait;
@@ -145,7 +145,7 @@ public:
 
     bool m_shown;
 
-    // Retail shown is a byte at +0x68; viewLevel is an int at +0x6c.
+    // Retail shown is a byte at +0x68; m_viewLevel is an int at +0x6c.
     int m_viewLevel;                     // +0x6c
 
 public:

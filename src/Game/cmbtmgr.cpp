@@ -1048,7 +1048,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
 // `_Head` are what VC6's `void clear() { erase(begin(), end()); }` pushes.
 // The DC roster names the member (std::set<SpellID>::clear, dc 0x63b98).
 
-// The town arm is a real six-entry JUMP TABLE on `defendingTown->type`,
+// The town arm is a real six-entry JUMP TABLE on `combatTown->type`,
 // not a compare chain, and slot 2 (Necropolis) points at the default -
 // VC6 built a dense 2..7 table over five live cases.
 
@@ -2642,7 +2642,7 @@ void combatManager::RaiseDoor()
 }
 
 // The occupancy guards, then the animation;
-// WalkTo, FlyTo, teleportTo and ProcessNextAction all call it.
+// WalkTo, FlyTo, TeleportTo and ProcessNextAction all call it.
 VA(0x004672e0, 0x177)
 DC_ADDRESS(0x0610e0, 0x7e)
 MAC_ADDRESS(0x07357c, 0x94)
