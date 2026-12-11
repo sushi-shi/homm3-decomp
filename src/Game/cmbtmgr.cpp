@@ -3546,19 +3546,19 @@ void combatManager::UpdateArmyLuckAndMorale()
     for (int side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
-            int ownerSide = stack.get_controlling_side();
+            int controllingSide = stack.get_controlling_side();
             town* this_town;
-            if (!ownerSide)
+            if (!controllingSide)
                 this_town = NULL;
             else
                 this_town = combatTown;
-            stack.SetLuck(Heroes[ownerSide], ArmyGroups[ownerSide],
-                          this_town, Heroes[1 - ownerSide],
-                          ArmyGroups[1 - ownerSide], m_magicTerrain);
-            stack.SetMorale(Heroes[ownerSide], ArmyGroups[ownerSide],
-                            this_town, Heroes[1 - ownerSide],
-                            ArmyGroups[1 - ownerSide], m_magicTerrain,
-                            m_hasAngelicAlliance[ownerSide]);
+            stack.SetLuck(Heroes[controllingSide], ArmyGroups[controllingSide],
+                          this_town, Heroes[1 - controllingSide],
+                          ArmyGroups[1 - controllingSide], m_magicTerrain);
+            stack.SetMorale(Heroes[controllingSide], ArmyGroups[controllingSide],
+                            this_town, Heroes[1 - controllingSide],
+                            ArmyGroups[1 - controllingSide], m_magicTerrain,
+                            m_hasAngelicAlliance[controllingSide]);
         }
     }
 }
