@@ -186,6 +186,9 @@ const int g_gameDifficultyEasy = 0;
 const int g_gameDifficultyExpert = 3;
 const int g_gameDifficultyImpossible = 4;
 
+// Dead in retail (never called; SoD 3.1 /Od 0x538e10, confirmed in Complete):
+// its callers' trace lines are compiled out of the release build, so nothing
+// calls it.
 // The debugger trace: formats into a 4 KB buffer and hands it, then a line
 // break, to OutputDebugString. No retail body: its callers' trace lines are
 // compiled out of the release build (their format strings are absent), so
@@ -1617,6 +1620,8 @@ int GetNumObelisks(int whichPlayer)
     return numFound;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x53cf90, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0a5f30, 0xbe)
 OD_ADDRESS(0x53cf90, 0xc9)
 DC_LOC(1873, 24)
@@ -2231,6 +2236,8 @@ int game::GetGarrisonId(int x, int y, int z)
     return -1;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x53e7e0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // DC retains this ordinary utility without a recorded named caller. Keep its
 // source operation without assigning it a retail address or inventing a use.
 DC_ADDRESS(0x0a7320, 0xf2)
@@ -3988,8 +3995,10 @@ MAC_ADDRESS(0x0d6580, 0x50)
 DC_LOC(4524, 84)
 static void RandomizeArtifact(NewmapCell* cell)
 {
-    // SoD 3.1's body (/Od 0x546f30). The roll is overwritten with 0 right
-    // after it is drawn (paid and guarded artifacts were switched off in
+    // SoD 3.1's body (/Od 0x546f30).
+    // Dead in retail (never reached; SoD 3.1 /Od 0x546f30, confirmed in
+    // Complete): every arm but the free one. The roll is overwritten with 0
+    // right after it is drawn (paid and guarded artifacts were switched off in
     // RoE 1.4), so /O2 keeps only the Random call and the free price.
     short roll;
     MapArtifactInfo* info;
@@ -7075,10 +7084,10 @@ void game::TurnOffAIMusic()
 // visiting/recruit hero refreshes.
 // The owned hero is acquired directly, without getHero's -1 guard (DC 7741);
 // the later recruit/garrison refreshes use getHero.
-// Dead in retail (SoD 3.1 /Od 0x54d290, unconfirmed in Complete): the
-// unread currentWeek copy of week. The declaration order, the direct
-// recruit reads, the inline TransmitSaveGame test and the two store
-// orders are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x54d290, unconfirmed in Complete):
+// the unread currentWeek copy of week. The declaration order, the direct
+// recruit reads, the inline TransmitSaveGame test and the two store orders are
+// /Od's form.
 VA(0x004c6fe0, 0x947)
 DC_ADDRESS(0x0b1fd0, 0xb04)
 MAC_ADDRESS(0x0dd7dc, 0x89c)  // dc-name/order + retail caller/callee/body
