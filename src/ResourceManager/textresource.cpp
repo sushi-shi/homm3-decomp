@@ -6,6 +6,8 @@
 
 #include "textresource.h"
 
+// Dead in retail (never called; SoD 3.1 /Od 0x6cb170, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in SoD 3.1 (/Od 0x6cb170) and linked out of Complete; the
 // vector takes a zero count there.
 DC_ADDRESS(0x163808, 0x50)
@@ -99,6 +101,8 @@ unsigned int TTextResource::getSize() const
     return sizeof(*this) + Text.size();
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x6cb670, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in SoD 3.1 (/Od 0x6cb670) and linked out of Complete; the
 // vector takes a zero count and the size is cleared in the body.
 DC_ADDRESS(0x1639ec, 0x84)
