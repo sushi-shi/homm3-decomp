@@ -719,6 +719,20 @@ from the loop tree by `0x434aa` (recursive, children `+4`, siblings `+0`)
 through `0x434e1` (every block whose innermost loop `+0x68` is the node);
 how that tree is built for an irreducible cycle was not read.
 
+Lane OM5 (2026-12-11): the pieces are not fixed before coloring. One
+priority change of a value colored earlier (oldmain's DoLoadGame Draw
+temporary, handle a4, 192 -> 191) gives a different piece set for the
+zero, the 1 and -1 later in the list (the tail's -1 becomes one 74-block
+piece in EBX, the zero a 53-block piece in EDI), because a deferred piece
+is re-split around the registers already taken. A run of equal-priority
+temporaries ordered only by their tie keys can therefore decide constant
+caching thousands of bytes away. Before chasing such a residue, check
+the control structure against the /Od build's jump targets
+(`homm3 odbuild disasm` both sides): oldmain's `continue` in the menu
+switch reached the loop test where SoD, Dreamcast and retail jump past it
+to a label at the top of the body. In the optimized body only the jump
+targets differ, which the scored instruction diff masks.
+
 #### Static storage class can prevent propagation (2026-09-07)
 
 The two end-pointer loads above diverge during propagation, before register
