@@ -127,7 +127,7 @@ STEERING_PRAGMAS = frozenset(("inline_depth", "auto_inline"))
 KEPT_PRAGMAS = frozenset((
     "pack", "warning", "once", "comment", "message", "intrinsic", "function",
     "init_seg", "code_seg", "data_seg", "bss_seg", "const_seg", "push_macro",
-    "pop_macro", "component", "pointers_to_members", "vtordisp",
+    "pop_macro", "component", "pointers_to_members", "vtordisp", "hdrstop",
     "code_page",                # resource scripts (RC)
 ))
 
