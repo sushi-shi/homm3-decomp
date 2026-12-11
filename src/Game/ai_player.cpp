@@ -37,6 +37,12 @@
 
 DATA(0x006604f8) float type_AI_player::attack_computer_bonus = 0.5f;
 DATA(0x006604fc) float type_AI_player::attack_human_bonus = 0.5f;
+// The current-target scale of net_value_of_location. Retail's 1.5f is no
+// float-literal COMDAT: it sits at 0x63ac78 directly ahead of the effect
+// table, at the head of this object's own .rdata (the /Od SoD 3.1 game has
+// it at the same place, 0x7af9dc), which only a named constant gives; a
+// literal would follow the object's vtables. Name inferred.
+DATA(0x0063ac78) static const float kTargetDestinationScale = 1.5f;
 DATA(0x0063ac7c) const int g_aiArtifactEffectDefinitions[637] = {
     2, 16, 5000, 6, 17, 0, 5, 17, 1, 4, 17, 2, 3, 17, 3, 2, 17, 4, 1, 17, 5, 1, 17, 6, 1, -1,
     7, 0, 1, -1,
@@ -3664,9 +3670,9 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
         && destination.y == current_hero->targetY
         && destination.z == current_hero->targetZ) {
         if (value < 0)
-            value = static_cast<float>(value) / 1.5f;
+            value = static_cast<float>(value) / kTargetDestinationScale;
         else
-            value = static_cast<float>(value) * 1.5f;
+            value = static_cast<float>(value) * kTargetDestinationScale;
         value += 20;
         if (current_hero->target_is_critical) {
             destination.is_critical = true;
