@@ -951,8 +951,8 @@ void* CDPlay::GetPlayerData(unsigned long playerId, unsigned long* pdwSize, unsi
     return pData;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x50ca20, unconfirmed in Complete): buf's
-// NULL before its allocation.
+// Dead in retail (never read; SoD 3.1 /Od 0x50ca20, unconfirmed in Complete):
+// buf's NULL before its allocation.
 VA(0x00498710, 0x8C)
 DC_ADDRESS(0x08b494, 0x88)
 DC_LOC(1129, 23)
@@ -1037,8 +1037,8 @@ CDPlayLobby::~CDPlayLobby()
 
 // DC's older RegisterApp takes four arguments. Complete's caller supplies
 // executableName as a fifth argument for DPAPPLICATIONDESC2's app launcher.
-// Dead in retail (SoD 3.1 /Od 0x50cdd0, unconfirmed in Complete): an
-// unread 64 stored first; its meaning is unknown (not the descriptor's
+// Dead in retail (never read; SoD 3.1 /Od 0x50cdd0, unconfirmed in Complete):
+// an unread 64 stored first; its meaning is unknown (not the descriptor's
 // size). Declaring the descriptor before the directory is /Od's order.
 VA(0x004989a0, 0xB7)
 DC_ADDRESS(0x08b60c, 0x4)

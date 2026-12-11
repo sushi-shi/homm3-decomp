@@ -73,8 +73,8 @@ void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
 // HANDLE in place of a file name.
 // Four service_sounds calls; the Windows body is source-local to
 // soundmgr.cpp, whose comment explains that visibility.
-// Dead in retail (SoD 3.1 /Od 0x48f330, unconfirmed in Complete): each
-// SetFilePointer result kept in an unread filePos. SoD's comparisons call
+// Dead in retail (never read; SoD 3.1 /Od 0x48f330, unconfirmed in Complete):
+// each SetFilePointer result kept in an unread filePos. SoD's comparisons call
 // _stricmp where ours (and retail) name strcmpi.
 VA(0x0044d5a0, 0x283)
 DC_ADDRESS(0x050a7c, 0x4)

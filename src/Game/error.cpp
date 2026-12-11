@@ -32,6 +32,8 @@ TRuntimeError::TRuntimeError(const char* text)
 {
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x50f880, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // The message-string overload: unreferenced in SoD 3.1 (/Od 0x50f880,
 // right after the const char* constructor) and linked out of every
 // retail image.

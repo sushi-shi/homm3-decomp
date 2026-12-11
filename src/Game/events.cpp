@@ -2667,8 +2667,8 @@ void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
-// Dead in retail (SoD 3.1 /Od 0x51ec50, unconfirmed in Complete): the
-// artifact's spell set again to none after its constructor did.
+// Dead in retail (redundant; SoD 3.1 /Od 0x51ec50, unconfirmed in Complete):
+// the artifact's spell set again to none after its constructor did.
 VA(0x004a52a0, 0x1DE)
 DC_ADDRESS(0x095564, 0xea)
 MAC_ADDRESS(0x0b1bbc, 0x174)
@@ -2936,8 +2936,8 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
-// Dead in retail (SoD 3.1 /Od 0x51fb10, unconfirmed in Complete): the two
-// grant constants' own storage. The or-assigned movement grant and the
+// Dead in retail (never read; SoD 3.1 /Od 0x51fb10, unconfirmed in Complete):
+// the two grant constants' own storage. The or-assigned movement grant and the
 // dialog switch under `if (human_player)` are /Od's form.
 VA(0x004a60a0, 0x160)
 DC_ADDRESS(0x095f18, 0x194)

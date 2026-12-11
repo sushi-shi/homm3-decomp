@@ -739,10 +739,10 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 // result is discarded in the original.
 //
 // `location` is a named local built before the sentinel.
-// Dead in retail (SoD 3.1 /Od 0x4e8a00, unconfirmed in Complete): the
-// unread zero and heroCell. The point built from the hero's fields, the
-// uninitialised monster and the 0xff search point passed as a temporary
-// are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x4e8a00, unconfirmed in Complete):
+// the unread zero and heroCell. The point built from the hero's fields, the
+// uninitialised monster and the 0xff search point passed as a temporary are
+// /Od's form.
 VA(0x00481900, 0x1C1)
 DC_ADDRESS(0x07bbbc, 0x210)
 MAC_ADDRESS(0x090b18, 0x1a4)  // exhaustive cursor-tail order/call set

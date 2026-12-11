@@ -154,6 +154,8 @@ VA_COMPGEN(0x00490740, 0x21, SCALAR_DELETING_DTOR, CTextDialog)
 VA_COMPGEN(0x00490770, 0x6B, IMPLICIT_DTOR, CTextDialog)
 MAC_COMPGEN_ADDRESS(0x0a23a8, 0x60, IMPLICIT_DTOR, CTextDialog)
 
+// Dead in retail (never called; SoD 3.1 /Od 0x500e40, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x081d8c, 0x74)
 OD_ADDRESS(0x500e40, 0x74)
 DC_LOC(139, 5)

@@ -2847,9 +2847,10 @@ int army::Damage(int damage)
     return killed;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x4819a0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // DC3482 multiplies the current troop count by baseFightValue (traits+46);
 // Complete widens that traits field to int at +64.
-// Unreferenced in SoD 3.1 (/Od 0x4819a0) and linked out of Complete.
 DC_ADDRESS(0x04935c, 0x44)
 OD_ADDRESS(0x4819a0, 0x2f)
 DC_LOC(3481, 2)

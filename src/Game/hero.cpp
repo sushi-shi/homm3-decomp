@@ -578,6 +578,8 @@ type_obscuring_object::type_obscuring_object()
     initialize();
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x56a5b0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0caac8, 0x3a)
 OD_ADDRESS(0x56a5b0, 0x50)
 DC_LOC(380, 4)
@@ -771,6 +773,8 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
     SendMapChange(&change);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x56adf0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in SoD 3.1 (/Od, between PlaceInMap and load) and linked
 // out of Complete: an older reader with no save-version gate. It reads the
 // members in declaration order (skipping m_order, m_lockedSlotCounts and
@@ -1093,8 +1097,8 @@ hero::hero()
 // Failed probes (measured before the body matched): skillCount before
 // heroClass and initialSex read directly both lose; int or bool fill values,
 // `short i` at the loop, post-increment and assign("") are byte-flat.
-// Dead in retail (SoD 3.1 /Od 0x56c400, unconfirmed in Complete): the
-// unread class-traits reference. The hero-traits reference (for the sex),
+// Dead in retail (never read; SoD 3.1 /Od 0x56c400, unconfirmed in Complete):
+// the unread class-traits reference. The hero-traits reference (for the sex),
 // `short i` first and the aggression expression's operand order are /Od's
 // form; SoD's two spell-table fills are bool fill_n where ours are byte.
 VA(0x004d8720, 0x410)
@@ -1393,8 +1397,8 @@ long hero::get_number_in_backpack(bool countWarMachines) const
     return count;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x56d320, unconfirmed in Complete): the
-// east/west arm, identical to the default.
+// Dead in retail (redundant; SoD 3.1 /Od 0x56d320, unconfirmed in Complete):
+// the east/west arm, identical to the default.
 VA(0x004d9110, 0x4C)
 DC_ADDRESS(0x0cc1b0, 0x38)
 MAC_ADDRESS(0x0f4cf0, 0x50)
@@ -1419,8 +1423,8 @@ hero_seqid hero::GetStandSequence()
     return hs_stand_e;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x56d3b0, unconfirmed in Complete): the
-// east/west arm, identical to the default.
+// Dead in retail (redundant; SoD 3.1 /Od 0x56d3b0, unconfirmed in Complete):
+// the east/west arm, identical to the default.
 VA(0x004d9160, 0x4C)
 DC_ADDRESS(0x0cc1e8, 0x38)
 MAC_ADDRESS(0x0f4d40, 0x54)
@@ -2084,10 +2088,10 @@ bool hero::isLevelUpCampaignOverride() const
 // braces in the third arm matter: that window's destructor runs before the
 // dialogReturn chain, where the second arm's GiveSS runs inside its window's
 // lifetime. The primary-skill roll reseeds from the level and iLevelSeed.
-// Dead in retail (SoD 3.1 /Od 0x56f190, unconfirmed in Complete): the
-// unread levelsGained. The early return, `Level++` and the seed's operand
-// order are /Od's form; SoD calls isLevelUpCampaignOverride as a free
-// function and get_skill_award with external linkage (not restored).
+// Dead in retail (never read; SoD 3.1 /Od 0x56f190, unconfirmed in Complete):
+// the unread levelsGained. The early return, `Level++` and the seed's operand
+// order are /Od's form; SoD calls isLevelUpCampaignOverride as a free function
+// and get_skill_award with external linkage (not restored).
 VA(0x004da720, 0x5DD)
 DC_ADDRESS(0x0cd17c, 0x510)
 MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
@@ -4794,8 +4798,8 @@ int hero::CreatureTypeCount(int creatureType)
     return count;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x57af50, unconfirmed in Complete): the
-// unread zero ahead of the loop.
+// Dead in retail (never read; SoD 3.1 /Od 0x57af50, unconfirmed in Complete):
+// the unread zero ahead of the loop.
 VA(0x004e2370, 0x26)
 DC_ADDRESS(0x0d3874, 0x3a)
 MAC_ADDRESS(0x102fa8, 0x38)
@@ -5174,8 +5178,8 @@ void hero::remove_backpack_artifact(short slot)
     backpack_count--;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x57bdc0, unconfirmed in Complete): slot's
-// zero before the loop's own.
+// Dead in retail (never read; SoD 3.1 /Od 0x57bdc0, unconfirmed in Complete):
+// slot's zero before the loop's own.
 VA(0x004e2dd0, 0xFC)
 DC_ADDRESS(0x0d3bec, 0x78)
 MAC_ADDRESS(0x103b04, 0xd4)
@@ -5372,6 +5376,8 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
     return 1;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x57c430, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0d3e40, 0x46)
 OD_ADDRESS(0x57c430, 0x57)
 DC_LOC(5064, 12)
@@ -6427,9 +6433,9 @@ TSkillMastery hero::getIdentifyLevel() const
     return identifyLevel;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x57f290, unconfirmed in Complete): the
-// minRange constant's own storage. The operand order and the hero point
-// as a temporary are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x57f290, unconfirmed in Complete):
+// the minRange constant's own storage. The operand order and the hero point as
+// a temporary are /Od's form.
 VA(0x004e5e10, 0x11C)
 DC_ADDRESS(0x0d55c0, 0x82)
 MAC_ADDRESS(0x106d34, 0x138)
@@ -6573,6 +6579,8 @@ void hero::applyCreatureStatBonuses(int creatureType,
     traits->hitPoints += get_hit_point_bonus(creatureType);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x57f980, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0d5800, 0xcc)
 OD_ADDRESS(0x57f980, 0xb6)
 DC_LOC(6493, 30)

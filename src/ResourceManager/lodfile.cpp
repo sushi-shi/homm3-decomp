@@ -245,6 +245,8 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
     return LOD_NO_ERROR;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x59ee00, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Loki h3maped 0x08196fc4, between addItem and LODEntry's constructor as
 // here. Nothing calls it in any native image. It drops the entry from the
 // directory, rewrites the header and directory, and writes one blank entry
@@ -382,6 +384,8 @@ void LODFile::sort()
     qsort(&subindex[0], numEntries, sizeof(LODEntry), compare);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x59f3b0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Loki h3maped's LODFile::pack (0x08197474, between sort and squishme):
 // copies every item's stored bytes into a new "packed.lod" through a
 // 128 KB buffer, rewrites their offsets, drops the nameless and empty

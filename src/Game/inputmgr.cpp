@@ -15,6 +15,8 @@
 #include "textntry.h"
 #include "winmgr.h"
 
+// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
+// and no code reads or writes it.
 // Dreamcast's inputmgr.obj global; no retail code reads it, and retail keeps
 // an unreferenced cell at 0x699224, where its name falls in the .bss walk
 // (between the rough and swamp masks).

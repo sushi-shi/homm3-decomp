@@ -962,9 +962,9 @@ long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery ma
     return get_mass_damage_effect(enemyDamage, friendlyDamage);
 }
 
-// Dead in retail (SoD 3.1 /Od 0x470810, unconfirmed in Complete): the
-// unread bestValue zero. The early-declared value/target and the
-// continue are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x470810, unconfirmed in Complete):
+// the unread bestValue zero. The early-declared value/target and the continue
+// are /Od's form.
 VA(0x00437310, 0xD1)
 DC_ADDRESS(0x03dde8, 0xa8)
 MAC_ADDRESS(0x03ef30, 0xe8)
@@ -1154,8 +1154,8 @@ long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchan
     return 0;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x4719c0, unconfirmed in Complete): the
-// unread `side` read of army::group. The morale and modifier locals are
+// Dead in retail (never read; SoD 3.1 /Od 0x4719c0, unconfirmed in Complete):
+// the unread `side` read of army::group. The morale and modifier locals are
 // /Od's form (retail-neutral).
 VA(0x00438170, 0x142)
 DC_ADDRESS(0x03e50c, 0x14c)
@@ -1177,8 +1177,8 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
     return static_cast<long>(modifier * scale * increase);
 }
 
-// Dead in retail (SoD 3.1 /Od 0x471b20, unconfirmed in Complete): the
-// unread `side` read; the morale and modifier locals are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x471b20, unconfirmed in Complete):
+// the unread `side` read; the morale and modifier locals are /Od's form.
 VA(0x004382c0, 0x1C6)
 DC_ADDRESS(0x03e658, 0x224)
 MAC_ADDRESS(0x03fe68, 0x1e8)
@@ -1217,8 +1217,8 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
 // the FULL damage its resulting POSITIVE luck would add - each
 // weighted by how many luck points that arm actually moves and
 // divided by 24, which is the per-point chance a lucky strike fires.
-// Dead in retail (SoD 3.1 /Od 0x471ce0, unconfirmed in Complete): the
-// unread `side` read; `luck + bonus` is /Od's operand order.
+// Dead in retail (never read; SoD 3.1 /Od 0x471ce0, unconfirmed in Complete):
+// the unread `side` read; `luck + bonus` is /Od's operand order.
 VA(0x00438490, 0x32B)
 DC_ADDRESS(0x03e87c, 0x15c)
 MAC_ADDRESS(0x040050, 0x1a0)
@@ -1333,8 +1333,8 @@ long type_AI_spellcaster::get_disease_value(const army* enemy, type_enchant_data
     return value;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x472340, unconfirmed in Complete): value's
-// zero before its real assignment.
+// Dead in retail (never read; SoD 3.1 /Od 0x472340, unconfirmed in Complete):
+// value's zero before its real assignment.
 VA(0x00438ac0, 0x85)
 DC_ADDRESS(0x03eea8, 0x7c)
 MAC_ADDRESS(0x040ad4, 0xcc)
@@ -1485,8 +1485,8 @@ long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_dat
     return 0;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x472a80, unconfirmed in Complete): the
-// unread `side` read; the luck and modifier locals are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x472a80, unconfirmed in Complete):
+// the unread `side` read; the luck and modifier locals are /Od's form.
 VA(0x00438f60, 0x199)
 DC_ADDRESS(0x03f5f0, 0x200)
 MAC_ADDRESS(0x041228, 0x1c0)
@@ -2139,8 +2139,8 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
 
 // DC ai_tactical.cpp:2532/2533 calls CannotAttack and GetSpellTime. The
 // +0x198 row is read here by spell id.
-// Dead in retail (SoD 3.1 /Od 0x474a40, unconfirmed in Complete): the
-// unread spell flags word. The early declarations and the continue are
+// Dead in retail (never read; SoD 3.1 /Od 0x474a40, unconfirmed in Complete):
+// the unread spell flags word. The early declarations and the continue are
 // /Od's form.
 VA(0x0043a910, 0x150)
 DC_ADDRESS(0x040dc8, 0xf6)

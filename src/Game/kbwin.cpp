@@ -489,6 +489,8 @@ char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
 DATA(0x0069960c)
 HANDLE gEventHandle = NULL;
 
+// Dead in retail (never used; confirmed in Complete): retail keeps the zero
+// cell, and no code reads or writes it.
 // Dreamcast's kbwin.obj global; no retail code reads it, and retail keeps an
 // unreferenced zero cell between gEventHandle and g_musicWasPlaying.
 DATA(0x00699610)
@@ -509,6 +511,8 @@ LONG lTemp;
 DATA(0x00699598)
 RECT rcTemp;
 
+// Dead in retail (never used; confirmed in Complete): iTempX and iTempY;
+// retail keeps their cells, and no code reads or writes them.
 DATA(0x006995ac)
 int iTempX;
 

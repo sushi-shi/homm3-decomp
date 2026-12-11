@@ -715,9 +715,10 @@ int armyGroup::GetAlignments(unsigned char* alignments) const
     return count;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x48ade0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Complete getMorale additionally groups allied alignments before applying
 // this adjustment, through getMoraleAlignmentCount's shared census.
-// Unreferenced in SoD 3.1 (/Od 0x48ade0) and linked out of Complete.
 DC_ADDRESS(0x04ec98, 0x16)
 OD_ADDRESS(0x48ade0, 0x28)
 DC_LOC(748, 11)
@@ -816,6 +817,8 @@ void armyGroup::Swap(int srcIndex, armyGroup* destGroup, int destIndex)
     destGroup->numTroops[destIndex] = troops;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x48b120, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x04ee08, 0x180)
 OD_ADDRESS(0x48b120, 0x136)
 DC_LOC(885, 32)

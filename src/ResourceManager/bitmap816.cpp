@@ -174,8 +174,8 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
 
 // Dreamcast addresses the source through Bitmap816.h's const GetMap (DC
 // 0x19c5f0); SoD 3.1 writes the address out here, and SoD beats DC.
-// Dead in retail (SoD 3.1 /Od 0x495750, unconfirmed in Complete): the
-// unread palette pointer. The clip arithmetic and the early return are
+// Dead in retail (never read; SoD 3.1 /Od 0x495750, unconfirmed in Complete):
+// the unread palette pointer. The clip arithmetic and the early return are
 // /Od's form too.
 VA(0x0044fba0, 0xCB)
 DC_ADDRESS(0x053fe4, 0xc4)

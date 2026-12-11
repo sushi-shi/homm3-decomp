@@ -227,10 +227,10 @@ bool combatManager::failed_siege()
 // experienceBonus in that order: one `i` serves the town census, the
 // backpack, the stack walk's count and the army loop; one `value` and one
 // `currentArmy` serve every loop; the town tests read currControl itself.
-// Two SoD forms differ in Complete: SoD scales iSideFV[side] by 1.1
-// where retail multiplies the combat_value register, and SoD divides by a
-// double sum where retail rounds both operands to float. Byte-flat in
-// retail (98.99).
+// SoD 3.1 (replaced in Complete): it scales iSideFV[side] by 1.1 where
+// Complete multiplies combat_value, and divides by a double sum where
+// Complete rounds both operands to float.
+// Byte-flat in retail (98.99).
 // 2026-12-11: the ratio goes through the quotient helper the other x87
 // division sites use (docs/vc6/regalloc.md, "x87 rounding temporaries"):
 // the dividend is loaded before the divisor is rounded into the shared
@@ -2050,8 +2050,8 @@ void combatManager::place_shooter(const army* current_army)
 
 // DC lines 2289-2292 put army::Is in a nested branch, then assign 2 and 3 in
 // separate scoped arms.
-// Dead in retail (SoD 3.1 /Od 0x44e480, unconfirmed in Complete): action's
-// zero before its real assignment.
+// Dead in retail (never read; SoD 3.1 /Od 0x44e480, unconfirmed in Complete):
+// action's zero before its real assignment.
 VA(0x004221f0, 0xD0)
 DC_ADDRESS(0x027138, 0xc8)
 MAC_ADDRESS(0x0245e4, 0x110)  // anchor-callee

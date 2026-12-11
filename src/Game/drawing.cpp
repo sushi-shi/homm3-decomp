@@ -502,9 +502,9 @@ void combatManager::UpdateCombatArea()
 // separate facade at this older source-order slot. No explicit inline
 // qualifier is recovered from that placement inference.
 
-// Dead in retail (SoD 3.1 /Od 0x504ab0, unconfirmed in Complete): the
-// unread attackMask. The joined first guard, the side passed in place
-// and the per-cell reference are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x504ab0, unconfirmed in Complete):
+// the unread attackMask. The joined first guard, the side passed in place and
+// the per-cell reference are /Od's form.
 VA(0x004937d0, 0x155)
 DC_ADDRESS(0x0842a8, 0x176)
 MAC_ADDRESS(0x0a4f6c, 0x1c8)
@@ -1529,8 +1529,8 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
     return 1;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x508020, unconfirmed in Complete): an
-// unread 6 after the traits; its meaning is unknown.
+// Dead in retail (never read; SoD 3.1 /Od 0x508020, unconfirmed in Complete):
+// an unread 6 after the traits; its meaning is unknown.
 VA(0x00495a10, 0x1d7)
 DC_ADDRESS(0x0861cc, 0x1b2)
 MAC_ADDRESS(0x0a7b2c, 0x28c)

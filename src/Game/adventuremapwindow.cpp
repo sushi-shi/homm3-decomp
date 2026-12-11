@@ -90,6 +90,8 @@ void TAdventureMapWindow::Close(bool update)
     heroWindow::Close(update);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x41af00, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // The adventure window's own flat sleep: every widget straight to sleep or
 // awake, without heroWindow::SleepAllWidgets' nesting counter. Dreamcast
 // names it TAdventureMapWindow::SleepAllWidgets (adventuremapwindow.cpp:52,

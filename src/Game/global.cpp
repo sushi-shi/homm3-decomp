@@ -218,6 +218,10 @@ DATA(0x00698a3c) int gbShowAllMaps = 0;
 // Zero for DoNewGame, one for DoLoadGame.
 DATA(0x006972e8)
 unsigned char giSetupGameType;
+// Dead in retail (never used; confirmed in Complete): cOverrideMIDIDriver,
+// bSaveMusicPosition, cOverrideDigitalDriver, bMusicIsLooping,
+// gLastFilename, giTCPType, giTCPNumPlayers, gcTCPName and gbRemoteGameOpen
+// below; retail keeps their cells, and no code reads or writes them.
 // Unreferenced globals of the retail game-globals .bss run (0x6972ec..
 // 0x698a3c and 0x699250..0x69961b, each bounded by one TU's ten terrain-mask
 // statics). Neither retail nor Dreamcast code reads them. Each identity is

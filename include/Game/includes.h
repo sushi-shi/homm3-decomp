@@ -18,6 +18,8 @@
 using namespace std;
 
 void debugTrace(const char* format, ...);  // game.cpp; no retail body
+// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
+// trace calls compile to nothing in the release build.
 // The debug build's trace lines. The unoptimized SoD 3.1 game (a _DEBUG
 // link: debug CRT, NDEBUG still defined) calls debugTrace from the combat
 // AI, GoBerserk, the save/load and network transfer code and

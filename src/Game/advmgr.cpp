@@ -166,6 +166,8 @@ DATA(0x0069136c) int g_completeDrawFrameTicks[COMPLETE_DRAW_FPS_FRAME_COUNT];
 DATA(0x006912ec) char g_frameRateText[100];
 DATA(0x00691240) unsigned long g_lastFrameTicks;
 
+// Dead in retail (never used; confirmed in Complete): the three cells below;
+// retail keeps them, and no code reads or writes them.
 // Dreamcast's advmgr.obj globals that no Windows code reads: retail keeps
 // them where their names fall in the .bss walk (unreferenced 0x691244,
 // 0x691260 and 0x691264). TAdvMenu is Dreamcast's controller menu.
@@ -1335,6 +1337,8 @@ int advManager::Main(message& msg)
     return iReturn;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x427c90, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in SoD 3.1 (/Od, between Main and ProcessKeyPress; it is the
 // first user of game::get_cell, NewfullMap::cell and CLogFile::Log there)
 // and linked out of Complete: logs every hero standing on the surface map.
@@ -4854,11 +4858,11 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 // three draw sites. DC locals retain ThisCell/ObjCell/ObjType/SprPtr. DC
 // 6255..6264 preserves the clipping deltas, and 6412/6413 names the
 // partLow/partHigh bounds of the final hero/boat part loop.
-// Dead in retail (SoD 3.1 /Od 0x433b10, unconfirmed in Complete): the
-// scan flags' false before their assignment. The C-style declarations,
-// clip arithmetic, the loop body under one `mask && !underlay` test and
-// the puzzle arm's inline frame are /Od's form; the puzzle switch's draw
-// placement still differs.
+// Dead in retail (never read; SoD 3.1 /Od 0x433b10, unconfirmed in Complete):
+// the scan flags' false before their assignment. The C-style declarations,
+// clip arithmetic, the loop body under one `mask && !underlay` test and the
+// puzzle arm's inline frame are /Od's form; the puzzle switch's draw placement
+// still differs.
 VA(0x00411590, 0x5E4)
 DC_ADDRESS(0x012fcc, 0x8c4)
 MAC_ADDRESS(0x011fa0, 0x680)  // anchor-callee
@@ -5139,8 +5143,8 @@ void advManager::DrawRoad(int srcX, int srcY, int z, int destX, int destY)
         thisCell->RoadFlippedVertical);
 }
 
-// Dead in retail (SoD 3.1 /Od 0x4349d0, unconfirmed in Complete): the
-// unread cell, read after the base point here (retail keeps that order).
+// Dead in retail (never read; SoD 3.1 /Od 0x4349d0, unconfirmed in Complete):
+// the unread cell, read after the base point here (retail keeps that order).
 VA(0x00411f50, 0x15F)
 DC_ADDRESS(0x013c68, 0x1c0)
 MAC_ADDRESS(0x0129c4, 0x19c)
@@ -5194,9 +5198,9 @@ void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
                                  baseY + 8, false, false);
 }
 
-// Dead in retail (SoD 3.1 /Od 0x434c60, unconfirmed in Complete): the
-// unread cell. The C-style declarations and the clip arithmetic
-// (`-baseX + ADVENTURE_VIEW_LEFT`) are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x434c60, unconfirmed in Complete):
+// the unread cell. The C-style declarations and the clip arithmetic (`-baseX +
+// ADVENTURE_VIEW_LEFT`) are /Od's form.
 VA(0x004120b0, 0x162)
 DC_ADDRESS(0x013e28, 0x19e)
 MAC_ADDRESS(0x012b60, 0x198)
@@ -7100,8 +7104,8 @@ void advManager::ClearBottomView()
     CurrentBottomView = BVTYPE_NONE;
 }
 
-// Dead in retail (SoD 3.1 /Od 0x43ab90, unconfirmed in Complete): the
-// named delay constants' storage; the case order is /Od's.
+// Dead in retail (never read; SoD 3.1 /Od 0x43ab90, unconfirmed in Complete):
+// the named delay constants' storage; the case order is /Od's.
 VA(0x00415d60, 0x78)
 DC_ADDRESS(0x018c84, 0xb4)
 MAC_ADDRESS(0x016600, 0xb0)
