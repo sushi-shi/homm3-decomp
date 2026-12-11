@@ -2819,6 +2819,21 @@ int CSaveGameEdit::OnKeyPress(message* msg)
     return ret;
 }
 
+// Mac retains this helper as guarded returns; retail inlines it in
+// GetHeaders and OnMapFileNameMsg. Defined behind CSaveGameEdit::OnKeyPress,
+// where the /Od SoD 3.1 game has it (0x6713b0): its body, which /OPT:REF
+// drops, emits "random_maps" there, and retail's literal stands between
+// the IsHost trace and the random-map option names (0x6836ac).
+MAC_ADDRESS(0x175674, 0x48)
+char* TSingleSelectionWindow::getHeaderDirectory()
+{
+    if (m_randomMapMode)
+        return const_cast<char*>(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"));
+    if (loadMode || saveGameMode)
+        return const_cast<char*>(DATA_COMPGEN(0x00677d70, gamesDir, "games"));
+    return const_cast<char*>(DATA_COMPGEN(0x006772d0, mapsDir, "maps"));
+}
+
 VA_COMPGEN(0x0057d100, 0x21, SCALAR_DELETING_DTOR, CEnterNameEdit)
 MAC_COMPGEN_ADDRESS(0x186970, 0x60, SCALAR_DELETING_DTOR, CEnterNameEdit)
 
@@ -4083,18 +4098,6 @@ int TSingleSelectionWindow::GetFileSpecNbr()
         return 4;
     }
     return (loadMode || saveGameMode) + campaignMode;
-}
-
-// Mac retains this helper as guarded returns; retail inlines it in
-// GetHeaders and OnMapFileNameMsg.
-MAC_ADDRESS(0x175674, 0x48)
-char* TSingleSelectionWindow::getHeaderDirectory()
-{
-    if (m_randomMapMode)
-        return const_cast<char*>(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"));
-    if (loadMode || saveGameMode)
-        return const_cast<char*>(DATA_COMPGEN(0x00677d70, gamesDir, "games"));
-    return const_cast<char*>(DATA_COMPGEN(0x006772d0, mapsDir, "maps"));
 }
 
 VA(0x00582B40, 0x345)
