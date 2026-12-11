@@ -70,7 +70,13 @@ DC_LOC(224, 111)
 void game::InitNewGame(int difficulty, int campaignMap,
                        NewSMapHeader* mapHeader, TAbstractFile* infile)
 {
+    // The /Od SoD 3.1 body (0x5c5200) zeroes four counters here. Dreamcast
+    // names iCurColor and iCurComputer; the second is never touched again
+    // and iCurComputer is only counted (the other two names are ours).
+    int iCurColor = 0;
+    int iCurPlayer = 0;
     int humanCount = 0;
+    int iCurComputer = 0;
 
     sSetup.bThisFileInitialized = 0;
     sSetup.curSelectedPlayer = -1;
@@ -95,8 +101,10 @@ void game::InitNewGame(int difficulty, int campaignMap,
     SetMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
 
     int slot;
-    for (slot = 0; slot < kNumPlayers; slot++)
-        sSetup.color[slot] = static_cast<signed char>(slot);
+    for (slot = 0; slot < kNumPlayers; slot++) {
+        sSetup.color[iCurColor] = static_cast<signed char>(slot);
+        iCurColor++;
+    }
 
     for (slot = 0; slot < kNumPlayers; slot++) {
         if (!this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
@@ -122,6 +130,7 @@ void game::InitNewGame(int difficulty, int campaignMap,
         } else if (!this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
             sSetup.playerPos[slot] = g_setupPlayerPosComputer;
             sSetup.canFlipFromToComputer[slot] = 0;
+            iCurComputer++;
         } else if (this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
             sSetup.canFlipFromToComputer[slot] = 1;
         }
@@ -139,8 +148,8 @@ void game::InitNewGame(int difficulty, int campaignMap,
         }
     }
 
-    sSetup.bThisFileInitialized = 1;
     sSetup.difficulty = static_cast<signed char>(difficulty);
+    sSetup.bThisFileInitialized = 1;
 }
 
 VA(0x00513740, 0xBC)
