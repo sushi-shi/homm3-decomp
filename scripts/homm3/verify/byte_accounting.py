@@ -557,7 +557,8 @@ _ANON = re.compile(r'\?A0x[0-9A-Fa-f]+')
 
 def _guard_owners(root):
     """{guard claim name: owner static} from source DATA_COMPGEN_GUARD rows."""
-    head = re.compile(r'\bDATA_COMPGEN_GUARD\s*\(\s*0x[0-9a-fA-F]+\s*,\s*(\w+)\s*,\s*(\w+)\s*\)')
+    # A class-scope owner is qualified (TMapDoc::s_kDefaultNewMapParams).
+    head = re.compile(r'\bDATA_COMPGEN_GUARD\s*\(\s*0x[0-9a-fA-F]+\s*,\s*(\w+)\s*,\s*(\w+(?:::\w+)*)\s*\)')
     data = re.compile(r'\bDATA\s*\(\s*(0x[0-9a-fA-F]+)\s*\)')
     out = {}
     from homm3.core import images

@@ -358,6 +358,7 @@ def _canonicalize_except_list_literals(
 def _canonicalize_equivalent_relocations(
         base_payload: bytes, target_payload: bytes,
         symbol_rvas: dict[str, tuple[int, str]], *, image_base: int,
+        manifest_rvas: dict[str, int] | None = None,
         ) -> tuple[bytes, int, int]:
     """Normalize two stripped-image relocation representations.
 
@@ -512,6 +513,12 @@ def _canonicalize_equivalent_relocations(
                 r"(?:data|bss)_([0-9a-fA-F]+)", target_symbol.name)
             if placeholder is not None:
                 authority = int(placeholder.group(1), 16), "data"
+            elif target_symbol.name in (manifest_rvas or {}):
+                # The delink data manifest enrolled the label from the
+                # candidate COFF (a neighbouring message map): the address
+                # the target was carved at. An end pointer of the aggregate
+                # before it (`_s_kaBonus + sizeof`) names that label.
+                authority = manifest_rvas[target_symbol.name], "data"
         if authority is None or authority[1] != "data":
             continue
         base_owner = base_functions.get(key[0], ())
@@ -1919,12 +1926,32 @@ def _canonicalize_claimed_guards(base_payload: bytes, target_payload: bytes,
     names = {symbol.name for symbol in base.symbols.values()}
     emitted = {name: True for name in names}
     renames: dict[int, str] = {}
+    paired_with: dict[str, set[str]] | None = None
     for claim in claims:
         if claim in names:
             continue
         spelling = bridge_data_name(claim, emitted, owners)
         if spelling is None and (owner := owners[claim][0]):
             spelling = _inline_guard_from_body(base, target, claim, owner)
+        if spelling is None:
+            # A namespace- or class-scope static's guard is a bare `_$S<n>`
+            # in no owner scope (TMapDoc::s_kDefaultNewMapParams' destructor
+            # registration), renamed by content before this pass. It is the
+            # claim when every paired reference to the claim names one such
+            # candidate symbol, and that symbol pairs with nothing else.
+            if paired_with is None:
+                paired_with = {}
+                for base_row, target_row in _paired_references(base, target):
+                    paired_with.setdefault(
+                        target.symbols[target_row.symbol_index].name, set()).add(
+                        base.symbols[base_row.symbol_index].name)
+                    paired_with.setdefault(
+                        base.symbols[base_row.symbol_index].name, set()).add(
+                        "\0" + target.symbols[target_row.symbol_index].name)
+            mates = paired_with.get(claim, set())
+            if len(mates) == 1 and (mate := next(iter(mates))).startswith("_$S") \
+                    and paired_with.get(mate) == {"\0" + claim}:
+                spelling = mate
         if spelling is None:
             continue
         indices = [symbol.index for symbol in base.symbols.values()
@@ -2105,7 +2132,8 @@ def canonicalize_pair(base_payload: bytes, target_payload: bytes, unit: str,
     paired_target, literal_count, aggregate_count = \
         _canonicalize_equivalent_relocations(
             paired_base, target_payload, symbol_rvas,
-            image_base=retail_image_base() if image_base is None else image_base)
+            image_base=retail_image_base() if image_base is None else image_base,
+            manifest_rvas=data_names_for_unit(unit))
     counts["literal"] += literal_count
     counts["aggregate"] += aggregate_count
     from homm3.build import identity_relocations
