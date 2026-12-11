@@ -1024,16 +1024,18 @@ public:
 // seven-dword resource array but widens the leading STL string from 12 to 16
 // bytes, placing Artifact at +0x2c; saveMonsterData independently proves both
 // the array base/extent and that final offset.
-// The map file's five wandering-monster quantity presets.  PROVISIONAL
-// NAMES: no Dreamcast enum covers this domain, so each is named for the roll
-// readMonsterData performs on it (0x5013b0's five-arm jump table).  Grade 0
-// stores the sentinel -4 and is resolved elsewhere.
-enum EMonsterQuantityPreset {
-    MONSTER_QTY_UNRESOLVED = 0,
-    MONSTER_QTY_RANDOM_1_7 = 1,
-    MONSTER_QTY_RANDOM_1_10 = 2,
-    MONSTER_QTY_RANDOM_4_10 = 3,
-    MONSTER_QTY_FIXED_10 = 4
+// The map file's five wandering-monster dispositions (the editor's
+// Compliant, Friendly, Aggressive, Hostile and Savage). readMonsterData
+// (0x5013b0's five-arm jump table) turns each into monster_info.disposition:
+// -4, 1..7, 1..10, 4..10 and 10. DoWanderingMonsterResult compares that
+// with the like, force and diplomacy modifiers, so -4 always offers to
+// join. No Dreamcast enum covers the file byte.
+enum EMonsterDisposition {
+    MONSTER_DISPOSITION_COMPLIANT = 0,
+    MONSTER_DISPOSITION_FRIENDLY = 1,
+    MONSTER_DISPOSITION_AGGRESSIVE = 2,
+    MONSTER_DISPOSITION_HOSTILE = 3,
+    MONSTER_DISPOSITION_SAVAGE = 4
 };
 
 class MonsterData {

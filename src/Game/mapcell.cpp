@@ -2501,19 +2501,19 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     // there is no default assignment.
     char disposition;
     switch (static_cast<signed char>(char_buffer)) {
-    case MONSTER_QTY_UNRESOLVED:
+    case MONSTER_DISPOSITION_COMPLIANT:
         disposition = -4;
         break;
-    case MONSTER_QTY_RANDOM_1_7:
+    case MONSTER_DISPOSITION_FRIENDLY:
         disposition = static_cast<signed char>(Random(1, 7));
         break;
-    case MONSTER_QTY_RANDOM_1_10:
+    case MONSTER_DISPOSITION_AGGRESSIVE:
         disposition = static_cast<signed char>(Random(1, 10));
         break;
-    case MONSTER_QTY_RANDOM_4_10:
+    case MONSTER_DISPOSITION_HOSTILE:
         disposition = static_cast<signed char>(Random(4, 10));
         break;
-    case MONSTER_QTY_FIXED_10:
+    case MONSTER_DISPOSITION_SAVAGE:
         disposition = 10;
         break;
     default:
