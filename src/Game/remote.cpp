@@ -726,7 +726,7 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
     if (!g_turnDuration.IsClose(59000) || canDisplay) {
         sprintf(
             finalText,
-            DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
+            DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
             (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
             chatText);
         isSysMsg = true;
@@ -750,7 +750,7 @@ void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
     vsprintf(chatText, cChatMsg, args);
     sprintf(
         finalText,
-        DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
+        DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
         (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
         chatText);
 
@@ -773,7 +773,7 @@ void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
     vsprintf(chatText, cChatMsg, args);
     sprintf(
         finalText,
-        DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
+        DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
         (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
         chatText);
 
@@ -796,7 +796,7 @@ void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
     vsprintf(chatText, cChatMsg, args);
     sprintf(
         finalText,
-        DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
+        DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
         (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
         chatText);
 
@@ -1340,7 +1340,7 @@ void SendChat(const char* cChat, int toWho)
                 0x00682b54, chatUnknownRecipient, "???");
 
         chatMan.AddChat(
-            DATA_COMPGEN(0x00682b44, chatNonHumanLineFormat,
+            DATA_COMPGEN(0x00682b44, chatWhisperLineFormat,
                          "%s: (%s:%s) %s"),
             gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos()),
             (*GameText)[GENERAL_TEXT_CHAT_WHISPER_TO_LINE_TAG],
@@ -1348,7 +1348,7 @@ void SendChat(const char* cChat, int toWho)
             cChat);
         sprintf(
             transformedChat,
-            DATA_COMPGEN(0x00682b3c, chatNonHumanWireFormat, "(%s) %s"),
+            DATA_COMPGEN(0x00682b3c, chatWhisperWireFormat, "(%s) %s"),
             (*GameText)[GENERAL_TEXT_CHAT_WHISPER_WIRE_TAG],
             cChat);
         outgoingChat = transformedChat;
