@@ -2810,7 +2810,7 @@ int game::Load(TAbstractFile* infile)
             return -1;
         std::fill(heroAllocInfo + kNumRoEHeroes,
                   heroAllocInfo + kNumHeroes,
-                  static_cast<signed char>(hero::HERO_AVAILABILITY_TAVERN_POOL));
+                  static_cast<signed char>(hero::HERO_AVAILABILITY_RESERVED));
     }
 
     if (saved.version >= 31) {
@@ -5325,7 +5325,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     if (m_gameVersion < 1) {
         for (int heroId = 128; heroId < kNumHeroes; ++heroId) {
-            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
         }
     }
 
@@ -6335,7 +6335,7 @@ void game::applyMapHeaderAvailability()
         if (sMapHeader.m_availableHeroes.test(heroId))
             heroAllocInfo[heroId] = -1;
         else
-            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     }
 
     for (std::map<int, type_map_hero_info>::iterator it =
@@ -7628,7 +7628,7 @@ void game::set_weekly_recruits(int playerPos)
         if (hero_id == eHeroNone)
             continue;
 
-        heroAllocInfo[hero_id] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+        heroAllocInfo[hero_id] = hero::HERO_AVAILABILITY_RESERVED;
         new_hero = GetHero(hero_id);
         i = HERO_BACKPACK_CAPACITY;
         while (i--) {
@@ -7657,7 +7657,7 @@ void game::replace_recruit(int playerPos, long recruitSlot)
     THeroID heroId = GetNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     pPlayer->recruits[recruitSlot] = heroId;
     if (heroId != eHeroNone) {
-        heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+        heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
         heroPool[heroId].mana = static_cast<short>(heroPool[heroId].GetMaxMana());
         SetRandomHeroArmies(heroId, 0, true);
     }

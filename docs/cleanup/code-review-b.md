@@ -894,7 +894,7 @@ previous batch's builds) received comments only.
     `set_weekly_recruits` tests for -1.
   - `CreateTownHeroes`: the campaign arm and the plain arm are the same call.
 - Names in exact functions: `heroIdNone`, `ARTIFACT_NONE`,
-  `VICTORY_CONDITION_NONE`, `hero::HERO_AVAILABILITY_TAVERN_POOL` (the 0x40
+  `VICTORY_CONDITION_NONE`, `hero::HERO_AVAILABILITY_RESERVED` (the 0x40
   and 64 stores into `m_heroAvailability`), `NET_MESSAGE_RECIPIENT_ALL`
   (`toWho = 0x7f`), `NUM_PLAYERS`, `WINDOW_SCREEN_WIDTH/HEIGHT`,
   `TOWN_DWELLING_COUNT`, `LITH_ONEWAY_EXIT`/`LITH_TWOWAY`/`WHIRLPOOL` for

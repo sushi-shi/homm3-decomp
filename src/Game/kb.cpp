@@ -2504,7 +2504,7 @@ void PlayerDead(int iWhichPlayer)
     for (i = 0; i < 2; i++) {
         int recruitId = player->recruits[i];
         if (recruitId != -1 && gpGame->heroAllocInfo[recruitId] ==
-                hero::HERO_AVAILABILITY_TAVERN_POOL)
+                hero::HERO_AVAILABILITY_RESERVED)
             gpGame->heroAllocInfo[recruitId] = -1;
     }
 

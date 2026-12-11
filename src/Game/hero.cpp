@@ -1908,11 +1908,11 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
                 slot = 1 - slot;
                 other = gpGame->player[playerOwner].recruits[slot];
             }
-            if (other != -1 && gpGame->heroAllocInfo[other] == HERO_AVAILABILITY_TAVERN_POOL)
+            if (other != -1 && gpGame->heroAllocInfo[other] == HERO_AVAILABILITY_RESERVED)
                 gpGame->heroAllocInfo[other] = -1;
         }
         gpGame->player[playerOwner].recruits[slot] = id;
-        gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_TAVERN_POOL;
+        gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_RESERVED;
         flags |= HERO_FLAG_FLED_TO_TAVERN;
     }
 
@@ -1920,12 +1920,12 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         switch (gpGame->sCampaign.getCurrentCampaign()) {
         case CAMPAIGN_BLOOD:
             if (portrait == DEALLOCATE_KEPT_PORTRAIT)
-                gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_TAVERN_POOL;
+                gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_RESERVED;
             break;
         case CAMPAIGN_FIRE:
             if (id == eHeroLordHaartLich)
                 gpGame->heroAllocInfo[eHeroLordHaartLich] =
-                    HERO_AVAILABILITY_TAVERN_POOL;
+                    HERO_AVAILABILITY_RESERVED;
             break;
         }
     }

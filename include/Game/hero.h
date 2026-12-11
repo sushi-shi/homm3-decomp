@@ -316,16 +316,18 @@ public:
     // hero::canEquipArtifactInEmptySlot (0x4e2550) refuses it outright while the
     // engine gate reports a pre-SoD game.
     enum { EQUIPPED_SLOT_SOD_MISC = kNumArtifactSlots };
-    // hero::Deallocate's domain. The
-    // availability byte's 0x40 rung is the "sits in a tavern recruit
-    // pool" sentinel game::Load memsets the whole array with; two
-    // campaigns (CAMPAIGN_BLOOD and CAMPAIGN_FIRE) keep one specific hero
-    // recruitable after death, addressed once by portrait (one of the
+    // game::heroAllocInfo's ownerless rungs (-1 is the free pool, which
+    // every allocator requires). 0x40 reserves a hero outside the pool: a
+    // tavern recruit slot (also a hero who fled there), a hero the map
+    // disables, heroes past the RoE roster in older games and saves, and
+    // campaign carry-overs. hero::Deallocate's campaign arms
+    // (CAMPAIGN_BLOOD and CAMPAIGN_FIRE) reserve one specific dead hero so
+    // it is never offered again, addressed once by portrait (one of the
     // portrait rows past the 156 heroes) and once by id, eHeroLordHaartLich
     // (retail stores through a CONSTANT displacement for the second, so
-    // the id really is written twice in the source).
+    // the id really is written twice in the source). 0x41 is a prisoner.
     enum {
-        HERO_AVAILABILITY_TAVERN_POOL = 0x40,
+        HERO_AVAILABILITY_RESERVED = 0x40,
         HERO_AVAILABILITY_PRISON = 0x41,
         DEALLOCATE_KEPT_PORTRAIT = 0x9e
     };

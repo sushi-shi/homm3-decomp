@@ -1282,7 +1282,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
     newSetup.id = newHeroId;
     setup.location.x = -1;
     heroAllocInfo[newHeroId] = setup.Owner;
-    heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+    heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     if (newSetup.PortraitNumber == heroId)
         newSetup.PortraitNumber = newHeroId;
 }
@@ -1298,7 +1298,7 @@ void SCampaign::DoPreLoadCustomization()
         std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
         for (unsigned int heroIndex = pool.size(); heroIndex--;)
             gpGame->heroAllocInfo[pool[heroIndex].id] =
-                hero::HERO_AVAILABILITY_TAVERN_POOL;
+                hero::HERO_AVAILABILITY_RESERVED;
     }
 
     for (poolIndex = carryover_pool.size(); poolIndex--;) {
@@ -1785,7 +1785,7 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
         for (itemIndex = 0; itemIndex < heroes.size(); ++itemIndex) {
             hero& carried = heroes[itemIndex];
             if (gpGame->heroAllocInfo[carried.id]
-                != hero::HERO_AVAILABILITY_TAVERN_POOL)
+                != hero::HERO_AVAILABILITY_RESERVED)
                 continue;
             collectCrossoverArtifacts(artifacts, carried);
         }
