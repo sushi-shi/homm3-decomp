@@ -553,11 +553,12 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
 // the caller's point, a mid-step walk displacement (44/42 pixels per
 // full walk cycle, halved on the diagonals, the vertical half
 // published through giWalkingYMod), then - unless only the count box
-// is wanted - the highlight color (hover 0x70, last-moved 0x60, area
+// is wanted - the highlight color (hover 0x70, selector 0x60, area
 // effect 0x70, read out of gSystemPalette), one of four palette tints
-// under the /GX frame (the clone's rolling AdjustHSV over
-// PaletteEffect, the petrify AdjustSaturation, the Stone-row Gray,
-// the Bloodlust red AdjustHSV), DrawCreature, and the palette restore.
+// under the /GX frame (creatureRedColoring's rolling AdjustHSV over
+// PaletteEffect, which Bloodlust raises; creatureGreyColoring's
+// AdjustSaturation; the Stone Gray; the clone's fixed 0.67 hue
+// AdjustHSV), DrawCreature, and the palette restore.
 // The count box picks its side off facing and the neighbour hex's
 // occupancy, clips against combatGridBitmap, colorizes 28x9 (a plain
 // 0.75 hue, or the standing-spell AFFINITY hue - signed row sum over

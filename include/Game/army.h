@@ -320,8 +320,9 @@ public:
     // per-step frame loop's induction variable.
     int currFrameType;            // +0x3c
     int currFrameIndex;           // +0x40
-    // 0 = attacker-facing, 1 = defender-facing: selects the 6/7
-    // special-direction remaps in GetAdjacentCellIndex.
+    // EFacing: 0 = left, 1 = right (initialize stores 1 - side, so the
+    // attacker starts facing right). Selects the 6/7 special-direction
+    // remaps in GetAdjacentCellIndex.
     int facing;                   // +0x44
     // DC army.walkDirection (members.csv army@72), the direction id of
     // the step in progress - the run 48..100 this class already pairs
@@ -533,10 +534,11 @@ public:
     // DC army::armySample is sample*[8] at +0x15c; retail's preceding STL
     // expansion shifts it to +0x170, independently confirmed by play_sample.
     TResourceHandle<sample> armySample[MAX_SAMPLES];  // +0x170
-    // Ordering key the AI compares BETWEEN stacks: should_attack_now
-    // (0x436c60) refuses to cast now when any other still-able stack
-    // on our side outranks the target's own value here. Name pending a
-    // writer.
+    // The AI's predicted move order: find_move_order keys each stack with
+    // get_move_order, sorts, alternates the sides and rewrites it as
+    // size - position, so a larger value moves sooner. should_attack_now
+    // (0x436c60) refuses to cast now when any other still-able stack on
+    // our side outranks the target's own value here.
     long expected_move_order;                // +0x190
     // DC army.numSpellInfluences (members.csv army@384, which is retail
     // +0x194 on the flat +0x14 shift this class carries from
@@ -613,7 +615,8 @@ public:
     // PROVEN FROM BOTH SIDES:
     //   * the WRITER - army::SetSpellInfluence (0x4448f0): its ANTI_MAGIC
     //     arm stores the per-mastery amount here and then cancels every
-    //     standing spell whose traits level sits below it;
+    //     standing hostile (negative karma) spell, creature effects
+    //     excepted, whose traits level sits below it;
     //   * the READER - combatManager::SpellCastWorkChance (0x5a8090): a
     //     cast is refused outright while the stack's Anti-Magic round
     //     counter (spellInfluence[34], +0x220) is up AND the cast spell's
@@ -726,18 +729,19 @@ public:
     int tailwindBonus;            // +0x4cc
     int diseaseDefensePenalty;    // +0x4d0
     int diseaseAttackPenalty;     // +0x4d4
-    // +0x4d8. combatManager::InitNonVisualVars (0x463c60) is the one
-    // decoded reader: its closing walk scans each side's stacks and
-    // raises the per-side latch at combatManager+0x1329c the moment it
-    // finds a stack whose byte here is non-zero, so the byte is a
-    // per-stack "this side has one of these" marker whose meaning that
-    // latch does not name either.
+    // +0x4d8. army::initialize sets it when the stack's town's native
+    // terrain is the battlefield's and the ground is not cursed, and
+    // gives the stack +1 speed (siege weapons excepted), attack and
+    // defense. combatManager::InitNonVisualVars (0x463c60) walks each
+    // side's stacks and raises the per-side latch at
+    // combatManager+0x1329c when any stack has it; spells.cpp reads that
+    // latch.
     bool OnNativeTerrain;               // +0x4d8
     // The DEFEND stance's banked defense bonus: new_turn (0x446e30)
     // subtracts it back out of defenseSkill and clears creatureId bit
     // 27 in the same breath, so the bit is "is defending" and this word
-    // is what the stance added. The name is role-derived - no roster row
-    // reaches it and the writer (the defend command) is not decoded.
+    // is what the stance added. The defend command (DoCommand in
+    // command.cpp) is the writer.
     int DefendBonus;                // +0x4dc
     // Read by combatManager::ViewArmy and forwarded as the first
     // argument of the post-dialog command. The DC name for the nearby
