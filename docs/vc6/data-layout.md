@@ -164,6 +164,20 @@ holds 1/1,024 of all names. It proves a spelling only together with a
 candidate from native evidence (Dreamcast, Loki, Mac); an invented name
 that merely lands in the right bucket is not a recovery.
 
+An unreferenced static keeps its cell (lane OX2, 2026-12-11). A file
+`static int x;`, an unreferenced function-local `static int x;`, a file
+`static char c;` and a static object of a class with an empty inline
+constructor all keep their storage in `.bss`, at their walk position, and
+the object lists no symbol for them (scratch units: five 4-byte cells, three
+symbols). So a retail `.bss` cell that no instruction references, between
+two walked neighbours, is such a static of that object, and its name hashes
+into the bucket interval of its neighbours; the candidate shows the same
+cell only as a gap. `ai_player`'s `static type_AI_initializer` is one (a gap
+between `const_artifact_effects` and `g_oneUseFlags` in the candidate, a cell
+between `kSnowMask` and `kRoughMask` in retail, so its original name hashes
+into 263..466), and Dreamcast's `CampaignBriefHandler::x`/`q` and binkmanager's
+`gbPlayedThrough`/`bBinkNum`/`bMainDone` are others.
+
 Observed while fixing the game's objects against retail (2026-12-06):
 
 - Dreamcast's SH compiler shares the front end: a module's `.bss` symbols
@@ -570,6 +584,13 @@ Measured on scratch units (VC6 SP3, `/O2 /Gr /GX`) against clang 21
   block's `z` and the function-scope `z` declared after it). `.data` holds
   the tied pair in definition order; in `.bss` their order comes from the
   names (see Order above), so the object alone does not tell them apart.
+- What one statement adds to the count (2026-12-11, one function, statics
+  declared between the statements): a braced `if` +3, an unbraced `if` +2,
+  a braced `if`/`else` +5, an unbraced `for` with a declaration +1, a braced
+  `while` +2, a `switch` +2, a braced `if` inside a braced `if` +6. The
+  function body's first statics are `?1?`. A static's walk key moves with
+  the count, so a static that retail walks elsewhere than this tree's may
+  have been declared below other statements.
 - clang's code generator numbers the same-named statics of a function 1, 2,
   3 in declaration order, whatever their scopes, encoded as rank + 1 (`?1?`
   .. `?9?`, `?L@` for the tenth, `?BA@` for the fifteenth). libclang's
