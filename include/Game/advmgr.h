@@ -103,13 +103,15 @@ enum ECartographerType {
 
 #include "retailobjecttype.h"
 
-// The refugee camp (0x4a4600) names the object it is standing on in both
-// of its dialogs from this table.
+// The terrain names (filled from the terrain-name text resource); QuickInfo's
+// empty-ground arm reads them by GroundSet. The refugee camp names its
+// object through gQuickViewText instead.
 extern const char* gTerrainNames[];
 extern int giCurWatchPlayer;
 extern int giDebugLevel;
-// Paired with giDebugLevel by every non-local adventure command gate.
-// The role is byte-proven; no surviving symbol attests a semantic name.
+// Raised by philai around AI_AttemptMove and cleared afterwards; HideRoute
+// is its one reader. The role is byte-proven; no surviving symbol attests
+// a semantic name.
 extern int giShowComputerRoute;
 // Written at startup by InitializeExtraInfoText (28 rows of
 // xtrainfo.txt), so the ELEMENT is not const.
@@ -142,7 +144,8 @@ extern const char* gMineDescriptions[8];
 extern int gMineCharacteristics[NUM_RESOURCES];
 extern const char* gMineEventText[];
 // Route-arrow frame selector, retail .data 0x6782ac: sixty-four signed
-// bytes read as [previous step direction][current step direction], both
+// bytes read as [outgoing (next) step direction][incoming step direction]
+// (ShowRoute's gbArrow[nextDir][dir]), both
 // in the eight-way order gStepDeltaX/gStepDeltaY use. ShowRoute adds 2 to
 // the result, clearing the two non-directional frames. The orientation is
 // fixed by the matrix itself - the straight-through diagonal runs
@@ -625,9 +628,10 @@ private:
     class type_bottom_view_window* bottom_view;
 
 public:
-    // Complete-only owned popup state: Open constructs it and Close deletes
-    // it; the ctor initializes the pointer before installing this vtable.
-    // The public name is not attested, so retain the cross-build role name.
+    // Complete-only force-feedback mouse effect (a TImmMouseEffect*): Open
+    // creates and starts it, Close deletes it, onSleepChange stops and
+    // restarts it; the ctor initializes the pointer before installing this
+    // vtable. The public name is not attested.
     void* m_immersion;
     TAdventureMapWindow();
     ~TAdventureMapWindow();
@@ -723,13 +727,13 @@ public:
     // The view-relative tile the acting hero is always parked on. The
     // adventure view shows 19 by 17 tiles (608 by 544 pixels); the draw
     // loops run -1..COMPLETE_DRAW_LAST_X/Y, one margin cell on each side.
-    // Every recentring path derives radarOrigin as
+    // Every recentring path derives map_origin as
     // `mapX - 9 / mapY - 8` (ProcessRadarSelect and the kingdom-overview
     // arm of ProcessDeSelect both spell it out), so this pair is that
     // offset read back: ProcessMapSelect compares lastHoverX/lastHoverY
     // against it to recognise a click on the hero's own square,
     // type_cell_adjuster::get_trigger_cell its view cell, and get_map_center
-    // adds it to the radar origin.
+    // adds it to map_origin.
     enum EHeroViewTile {
         HERO_VIEW_TILE_X = 9,
         HERO_VIEW_TILE_Y = 8
@@ -1503,12 +1507,13 @@ DATA(0x00699268)
 extern advManager* gpAdvManager;
 extern int gbThisNetGotAdventureControl;
 
-// Two town.obj-owned globals advManager::Close reads (retail .data
-// 0x6aa5f0 and 0x699548); town::View is the only body that WRITES them.
-// town::View raises 0x6aa5f0 for as long as a town
-// screen is up and parks the map's size band in 0x699548, which is exactly
-// the nesting Close tests: it skips the ambient-music switch and keeps the
-// shared tile and cursor sprite sets alive while a town is open.
+// Two globals advManager::Close reads (retail .data 0x6aa5f0 and 0x699548).
+// town::View raises 0x6aa5f0 for as long as a town screen is up. 0x699548
+// is a keep-graphics level from the free-memory tier (giHighMemBuffer):
+// town::View and advManager::DoCombat set it to 2 or 1 when memory allows
+// and back to 0 afterwards. Close skips the ambient-music switch for a
+// town, and keeps the shared tile and cursor sprite sets alive while the
+// level is above 0.
 extern int bEnteringTown;
 extern int gAdvDisposeLevel;
 

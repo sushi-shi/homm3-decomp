@@ -132,7 +132,7 @@ void advManager::CastSpell(SpellID whichSpell)
 // first free water tile in the eight-neighbour order findpath's
 // normalDirTable fixes, rolls against the mastery row, and either MOVES the
 // hero's own summonable boat there (fizzling it out of its old square first,
-// but only while that square is on the displayed 19x17 radar window) or, at
+// but only while that square is on the displayed 19x17 adventure view) or, at
 // advanced mastery and above, builds a new one.
 
 // The old-position visibility test is what the two SLimitData clips are
@@ -194,8 +194,8 @@ void advManager::SummonBoat(TSkillMastery level)
         boat* theBoat = who->find_summonable_boat();
         if (theBoat != NULL) {
             theBoat->restore_cell();
-            // Only fizzle the boat's OLD square while it is on the radar
-            // window - 19 cells across and 17 down from radarOrigin.
+            // Only fizzle the boat's OLD square while it is in the adventure
+            // view - 19 cells across and 17 down from map_origin.
             if (theBoat->mapZ == map_origin.z
                 && theBoat->mapX >= map_origin.x
                 && theBoat->mapX < map_origin.x + 19
@@ -280,7 +280,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
         // The fizzle covers the boat's sprite footprint: one cell of slack
         // left and above, three cells wide and two deep, in 32-pixel map
-        // cells relative to the current radar origin.
+        // cells relative to map_origin.
         SLimitData boat_limits(
             32 * (theBoat.mapX - map_origin.x) - 32,
             32 * (theBoat.mapY - map_origin.y) - 32,

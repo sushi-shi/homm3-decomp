@@ -529,7 +529,7 @@ void CAdvMgrNetMsgHandler::HandleTradeRequestMsg(CNetMsg* pNetMsg)
 // the never-loaded "none" entry), the boat and froth rows share a second
 // counted loop, and the flag, boat-flag and looped-sample fills are counted
 // loops too; cursorIcons is the one memset. radarIcons is nulled twice -
-// both stores are retail's. radarOrigin is a body assignment from a
+// both stores are retail's. map_origin is a body assignment from a
 // type_point(0,0,0) temporary, not an init-list item.
 VA(0x00406df0, 0x1DF)
 DC_ADDRESS(0x0066f4, 0x430)
@@ -810,7 +810,8 @@ VA_COMPGEN(0x004077b0, 0x21, SCALAR_DELETING_DTOR,
 VA_COMPGEN(0x0057d160, 0x05, IMPLICIT_DTOR, CAdvMgrNetMsgHandler)
 MAC_COMPGEN_ADDRESS(0x01c034, 0x60, IMPLICIT_DTOR, CAdvMgrNetMsgHandler)
 
-// The sprite teardown, gated on the town-nesting depth. The river and road
+// The sprite teardown, gated on gAdvDisposeLevel (a keep-graphics level
+// from the free-memory tier, not a nesting depth). The river and road
 // tilesets start at index 1 (slot 0 is never loaded), the ground tileset
 // and the hero sample run share one counted loop, and the four gem icons
 // are four statements rather than a loop. DC records two signed int
