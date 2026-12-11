@@ -1557,18 +1557,10 @@ void TRmgTerrainPainter::getTransitions(
 //   ? e o
 //   e C ?
 //   o ? ?
-// h3maped residual (97%): only the table stores differ; retail copies the
-// guard's 1 into ECX/EDX, VC6 stores EBX directly. Reading flip before
-// getTerrain (pair or index first) gives retail's stores but swaps the
-// terrain and zero-temporary parameter homes; Mac reads flip after it.
-// Const, flat or unbraced tables, +1 spellings, by-value or assigning
-// TPoint constructors, index spellings and return forms change nothing.
-// Also measured (2026-12-06): the index (88.46) or the pair (86.53) read
-// ahead of getTerrain, and the first probe built through the setters
-// (91.57), are lower.
 // Written as the /Od SoD 3.1 game has it (0x6c0110, byte-equal at /Od): the
-// table index in a local, the clamp limits from m_size. Game exact, editor
-// unchanged (97.34): the residual above is the guard's store, not the shape.
+// table index in a local, the clamp limits from m_size. With clampToRange
+// in its /Od form as well, the map editor's table stores follow (97.34 ->
+// 100); the game stays exact.
 VA(0x005b6ba0, 0x24c)
 MAC_ADDRESS(0x258f18, 0x360)
 VA_AT(h3maped, 0x004bcb91, 0x1b1)

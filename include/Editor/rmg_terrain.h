@@ -78,18 +78,14 @@ struct TRmgTerrainTransitionEntry {
 // value against maximum (cmpw value,maximum; ble), whereas the shared
 // includes.h t_limit (Mac 0x14cecc) tests maximum against value. Retail x86
 // shows the same split: cmp value,maximum; jg here, cmp maximum,value; jl
-// in t_limit's expansions.
+// in t_limit's expansions. The body is one nested conditional expression,
+// as the /Od SoD 3.1 game's copy has it (0x6c4a50: each arm's reference in
+// its own temporary).
 template <class T>
 inline const T& clampToRange(const T& minimum, const T& value,
                              const T& maximum)
 {
-    if (value < minimum) {
-        return minimum;
-    } else if (value > maximum) {
-        return maximum;
-    } else {
-        return value;
-    }
+    return value < minimum ? minimum : value > maximum ? maximum : value;
 }
 
 #include "rmg_terrain_tile.h"
