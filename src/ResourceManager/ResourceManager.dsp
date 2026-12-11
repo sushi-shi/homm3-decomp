@@ -113,6 +113,122 @@ SOURCE=.\sample.cpp
 SOURCE=.\textresource.cpp
 # End Source File
 # End Group
+# Begin Group "Header Files"
+
+# PROP Default_Filter "h;hpp;hxx;hm;inl"
+# Begin Source File
+
+SOURCE=..\..\include\Game\abstractfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\autoarrayptr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\bitmap16.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\bitmap24.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\bitmap816.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\codewarrior_prefix.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\csequence.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\csprite.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\cspriteframe.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\font.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\gamecontext.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\genericresource.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\hsv.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\lodfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\log.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\ownership.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\palette.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\platform.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resource.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resourcemanager.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resourcemanager_archive.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resourcemanager_sprite_headers.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\resourceptr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resrce.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\sample.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\textresource.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\va.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\videogamestate.h
+# End Source File
+# End Group
 # Begin Source File
 
 SOURCE=..\..\build\h3maped\exe\zlib.lib

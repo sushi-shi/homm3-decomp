@@ -74,11 +74,20 @@ def retail_tool(repo: Path, workspace) -> str:
     return text.replace(_IMAGES_LINE, filled + "\n")
 
 
-def files(repo: Path) -> dict[str, bytes]:
+def files(repo: Path, carried=None) -> dict[str, bytes]:
     """{clean tree path: bytes} of every build file but the upgraded
-    solution (upgrade() writes it from the written .dsp files)."""
+    solution (upgrade() writes it from the written .dsp files). `carried`,
+    the tree paths of the cleaned files, keeps a project's "Header Files"
+    to the headers the clean tree holds: the cleaned sources no longer
+    include the matching machinery's headers (homm3.clean.source
+    DROP_FILES) nor what only another platform's arm did."""
+    from homm3.clean.source import verbatim
     from homm3.projects import cmake, dsp, model
     workspace = model.workspace(standalone=True)
+    if carried is not None:
+        for project in workspace.projects:
+            project.headers = [path for path in project.headers
+                               if path in carried or verbatim(path)]
     out: dict[str, bytes] = {}
     for project in workspace.projects:
         out[project.path] = dsp.project_text(project, dsp.CLEAN_COMMENT).encode("ascii")

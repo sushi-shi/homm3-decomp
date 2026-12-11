@@ -231,6 +231,13 @@ def staged_files(script_text: str, retail: list[dict]) -> dict[str, bytes]:
     return out
 
 
+def named_files(script_text: str) -> list[str]:
+    """The files the script's ICON, CURSOR and BITMAP statements name, in
+    script order (`res\\MapEditor.ico`): the keys of staged_files."""
+    return [path.replace("\\\\", "\\")
+            for _name, _kind, path in _FILE_STATEMENT.findall(script_text)]
+
+
 
 
 # ------------------------------------------------- long-format libraries --

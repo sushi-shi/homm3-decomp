@@ -652,5 +652,937 @@ SOURCE=.\wingraph.cpp
 SOURCE=.\winmgr.cpp
 # End Source File
 # End Group
+# Begin Group "Header Files"
+
+# PROP Default_Filter "h;hpp;hxx;hm;inl"
+# Begin Source File
+
+SOURCE=..\..\include\Game\abstractfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\adventuremapwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\adventureobjecttype.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\adventureoptionswindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\advmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\advmgr_objects.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\advmgr_popup.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\advspells.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\ai.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\ai_combat.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\ai_creature_value.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\ai_player.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\ai_spellvalue.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\ai_tactical.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\army.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\armygrp.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\armygrp_split.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\array.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\artifact.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\artifact_type.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\autoarrayptr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\basemgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\binkmanager.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\bitmap16.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\bitmap24.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\bitmap8.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\bitmap816.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\bitset_iterator.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\border.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\bottomviewsubwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\buildinginfo.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\button.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\campaign.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\campaignbrief.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\campaignmap.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\campaignmovie.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\campaignmusic.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\campaignwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\castle.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\cmbtmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\codewarrior_prefix.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\combatcontrolsubwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\combatoptionswindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\combatresultswindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\combatwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\combatwindowchatedit.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\command.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\conditiontype.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\const_bitset_iterator.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\creature_bank.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\creature_bank_types.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\creature_flags.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\creaturegenerator4.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\creaturetablerows.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\creaturetype.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\creaturetype_fwd.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\crt_process.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\crt_stdio.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\csequence.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\csprite.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\cspriteframe.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\cursor.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\customcampaign.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\customcampaign_legacy.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\customcampaignwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\DC_precompiledheaders.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\dialogbox.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\diff.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\dimensiondoorwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\domains.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\dplaycaps.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\drawing.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\dxplay.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\dxplay_com.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\event_record.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\events.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\exceptions.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\exec.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\findpath.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\font.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\forcefeedback.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\game.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\gamecontext.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\gametypewindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\gameversion.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\genericresource.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\global.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\gzfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\gzinflatebuf.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hero.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\heroclass.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\herodefs.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\heroid.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\herospec.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\herotraits.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hexcell.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hillfortwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hiscore.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\homm3_bool.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\homm3_int.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\homm3_limit.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\homm3_minmax.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\homm3_quotient.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hotseat.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\hsv.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\iconwdgt.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\imm_mouse.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\includes.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\initialize.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\inputmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\kb.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\kbwin.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\keycolor.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\levelupwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\lineplacement.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\lodfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\log.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\magicterrain.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\mainmenu.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\mapcell.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\message.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\message_record.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\misc.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\monframeinfo.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\mousemgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\multiplayerwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\multiplayerwindow_globals.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\netgame.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\netmsg.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\netplayer.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\newgame.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\objectmask.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\objecttype.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\objnames.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\overview.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\ownership.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\packed_bits.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\palette.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\path.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\philai.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\platform.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\platform_file_time.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\playercount.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\playvideo.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\Point.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\prefs.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\primaryskill.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\progress_bar.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\puzzlewindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\quest.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\questlogwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\questtype.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\quickherowindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\quickinfowindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\quicktownwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\random_object_placer.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\RawStream.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\RawStreamValue.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\recruit.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\remote.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\remotedlg.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resource.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\resourcedisplay.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resourcemanager.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resourcemanager_archive.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resourcemanager_sprite_headers.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\resourceptr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\resrce.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\retailobjecttype.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\rmg.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\rmg_request.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\rmg_terrain.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\rmg_terrain_tile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\sacrifice_window.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\sample.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\savegame.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\scenarioinfo.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\secondaryskill.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\seerhut.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\seerhuttext.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\seerrewardtype.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\singleselectionpopups.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\singleselectionwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\slider.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\smackmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\soundmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spell_type.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spellbookwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spelldefs.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spelleffect_type.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spells.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spellschool.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\sskilltraits.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\strip.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\struct.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\subwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\swapmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\systemoptionswindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\terrain.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\terrain_type.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\terrainplacement.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\text.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\textntry.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\textresource.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\textscroller.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\textwdgt.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\TilePoint.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\tiles.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\timer.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\town.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\town_type.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\towngatewindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\townmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\townmgr_globals.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\tradpost.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\turn_update_msg.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\u2dvers.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\Uncopyable.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Editor\UniqueSet.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\university_window.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\va.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\victorylossconditions.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\videogamestate.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\viewarmywindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\viewwrld.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\widget.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\window.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\winfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\wingraph.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\winmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\winmm_thunks.h
+# End Source File
+# End Group
+# Begin Group "Resource Files"
+
+# PROP Default_Filter "ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe"
+# End Group
 # End Target
 # End Project

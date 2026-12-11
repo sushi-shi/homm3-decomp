@@ -1119,7 +1119,7 @@ def write_tree(result: Result, repo: Path, out_root: Path) -> None:
     # converted from the written .dsp files.
     from homm3.clean import build_files
     from homm3.projects import model
-    for relative, data in sorted(build_files.files(repo).items()):
+    for relative, data in sorted(build_files.files(repo, set(result.files)).items()):
         target = out_root / relative
         if target.exists():
             raise CleanError(f"a build file would replace a generated file: {relative}")

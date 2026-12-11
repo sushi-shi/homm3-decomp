@@ -135,10 +135,12 @@ def _compiles(label, directory, project, units, edges, includes) -> list[str]:
     ours = [dsp.tree(path, directory) for path in project.includes]
     if ours != includes:
         problems.append(f"{label}: include directories {ours}; the build's are {includes}")
-    order = [file.path for file in project.files
-             if ntpath.splitext(file.path)[1].lower() != ".lib"]
-    if order != sorted(order, key=lambda path: ntpath.basename(path).lower()):
-        problems.append(f"{label}: files are not in Developer Studio's order")
+    for group in dict.fromkeys(file.group for file in project.files):
+        order = [file.path for file in project.files if file.group == group
+                 and ntpath.splitext(file.path)[1].lower() != ".lib"]
+        if order != sorted(order, key=lambda path: ntpath.basename(path).lower()):
+            problems.append(f"{label}: files are not in Developer Studio's order"
+                            + (f" in {group}" if group else ""))
     return problems
 
 

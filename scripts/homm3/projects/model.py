@@ -27,6 +27,7 @@ import libraries) are read from RETAIL_INPUTS, which the clean tree's
 from __future__ import annotations
 
 import os
+import posixpath
 import tomllib
 from collections import Counter
 from contextlib import contextmanager
@@ -87,6 +88,8 @@ class Project:
     dependencies: list[str] = field(default_factory=list)  # project names
     resource: str | None = None     # tree-relative resource script
     archives: list[str] = field(default_factory=list)    # prebuilt .lib files of the project
+    headers: list[str] = field(default_factory=list)     # tree-relative, "Header Files"
+    pictures: list[str] = field(default_factory=list)    # tree-relative, "Resource Files"
     # standalone workspace only
     rc_includes: list[str] = field(default_factory=list)  # tree-relative RC /i directories
     compiler: str | None = None     # a non-default compiler key its units name
@@ -142,6 +145,64 @@ def base_profile(profiles: dict[str, list[str]], units: list[dict]) -> str:
     readers = [name for name in used
                if created and _named_header(profiles[name], "/Yu") == created]
     return max(readers or used, key=lambda name: used[name])
+
+
+#: The extensions of AppWizard's "Header Files" filter.
+HEADER_EXTENSIONS = (".h", ".hpp", ".hxx", ".hm", ".inl")
+
+
+def _package(path: str) -> str | None:
+    """`vendor/<package>` of a tree path below vendor/, else None."""
+    parts = path.split("/")
+    return "/".join(parts[:2]) if parts[0] == "vendor" and len(parts) > 2 else None
+
+
+def headers(sources: list[str], includes: list[str]) -> list[str]:
+    """The tree's headers that `sources` (tree paths) include, directly or
+    through another header: the header dependencies the build records for
+    each compile (homm3.core.cc_wrap.scan_header_deps, whose depfiles make
+    Ninja recompile), over the include directories in the tree. A
+    directory under build/ (the MFC overlay, the toolchain) holds no header
+    of the project, and no header name of the tree exists in one, so
+    leaving it out resolves no include differently. A vendor SDK's or
+    library's headers belong to the project that compiles its sources
+    (the clean tree's Victor and zlib), not to the projects that use it.
+    In Developer Studio's order, the full path breaking a tie."""
+    from homm3.core.cc_wrap import scan_header_deps
+    root = ROOT.resolve()
+    roots = [root / path for path in includes if _in_tree(path)]
+    owned = {_package(source) for source in sources} - {None}
+    found, cache = set(), {}
+    for source in sources:
+        for path in scan_header_deps(root / source, *roots, cache=cache):
+            try:
+                relative = PurePosixPath(path).relative_to(root.as_posix()).as_posix()
+            except ValueError:
+                continue                # outside the tree
+            if (_in_tree(relative) and relative.lower().endswith(HEADER_EXTENSIONS)
+                    and _package(relative) in owned | {None}):
+                found.add(relative)
+    return sorted(found, key=lambda path: (ide_key(path), path.lower()))
+
+
+def pictures(script: str, retail: str | None) -> list[str]:
+    """The files `script`'s ICON, CURSOR and BITMAP statements name, as the
+    resource compiler finds them: beside the script where the tree holds
+    the file, else in `retail`, the standalone tree's inputs directory the
+    script's `/i` names (tools/retail_inputs.py writes them there). Our
+    build rebuilds them from the user's executables in a temporary stage
+    (homm3.build.resources), so without `retail` such a file is not listed.
+    In Developer Studio's order."""
+    from homm3.build.retail_inputs import named_files
+    found = []
+    for name in named_files((ROOT / script).read_text(encoding="latin-1")):
+        name = name.replace("\\", "/")
+        beside = posixpath.normpath(posixpath.join(posixpath.dirname(script), name))
+        if (ROOT / beside).is_file():
+            found.append(beside)
+        elif retail:
+            found.append(f"{retail}/{name}")
+    return sorted(dict.fromkeys(found), key=lambda path: (ide_key(path), path.lower()))
 
 
 def _directory(units: list[Unit]) -> str:
@@ -264,7 +325,8 @@ def workspace(standalone: bool = False) -> Workspace:
                           [f"{image['archives']}/{other}" for other in merged]),
                 dependencies=([project_of(PurePosixPath(other).stem) for other in merged]
                               if standalone else []),
-                compiler=next(iter(compilers)) if len(compilers) == 1 else None)
+                compiler=next(iter(compilers)) if len(compilers) == 1 else None,
+                headers=headers([unit.source for unit in units], includes(image)))
             if len(compilers) > 1:
                 raise ValueError(f"{image['image']}: the archive {library} names the "
                                  f"compilers {', '.join(sorted(compilers))}")
@@ -334,7 +396,13 @@ def workspace(standalone: bool = False) -> Workspace:
             options=link.link_options(image["base"]) + list(line.flags),
             libpaths=libpaths,
             dependencies=[built[PurePosixPath(name).stem].name for name in depends],
-            resource=image["script"], rc_includes=rc_includes))
+            resource=image["script"], rc_includes=rc_includes,
+            headers=headers([unit.source for unit in units]
+                            + ([image["script"]] if image["script"] else []),
+                            includes(image)),
+            pictures=(pictures(image["script"],
+                               f"{RETAIL_INPUTS}/{key}" if standalone else None)
+                      if image["script"] else [])))
 
     # Projects that share a directory keep their objects apart, under the
     # name Developer Studio gives a further configuration's directory.

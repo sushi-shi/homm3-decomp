@@ -44,6 +44,13 @@ CLEAN_COMMENT = [
 TARGETS = {APPLICATION: ('"Win32 (x86) Application"', "0x0101"),
            LIBRARY: ('"Win32 (x86) Static Library"', "0x0104")}
 SOURCE_FILTER = "cpp;c;cxx;rc;def;r;odl;idl;hpj;bat"
+HEADER_FILTER = "h;hpp;hxx;hm;inl"
+RESOURCE_FILTER = "ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe"
+#: The groups the IDE's wizard gives a new project of each kind, with their
+#: filters: a static library has no "Resource Files".
+GROUPS = {APPLICATION: [("Source Files", SOURCE_FILTER), ("Header Files", HEADER_FILTER),
+                        ("Resource Files", RESOURCE_FILTER)],
+          LIBRARY: [("Source Files", SOURCE_FILTER), ("Header Files", HEADER_FILTER)]}
 
 #: Settings of which a compile has one value: a file's flag replaces the project's.
 EXCLUSIVE = [("/Gd", "/Gr", "/Gz"), ("/ML", "/MT", "/MD", "/MLd", "/MTd", "/MDd"),
@@ -258,23 +265,30 @@ def project_text(project: Project, comment: list[str] = COMMENT) -> str:
     else:
         link = _link(project)
         lines += ["LINK32=link.exe", f"# ADD BASE LINK32 {link}", f"# ADD LINK32 {link}"]
-    lines += ["# Begin Target", "", f'# Name "{cfg}"', '# Begin Group "Source Files"', "",
-              f'# PROP Default_Filter "{SOURCE_FILTER}"']
+    lines += ["# Begin Target", "", f'# Name "{cfg}"']
+    from homm3.projects.model import ide_key
     files = [(unit.source, unit) for unit in project.units]
     if project.resource:
         files.append((project.resource, None))
-    from homm3.projects.model import ide_key
-    for source, unit in sorted(files, key=lambda item: ide_key(item[0])):
-        lines += ["# Begin Source File", "",
-                  f"SOURCE={_quoted(windows(source, project.directory))}"]
-        if unit is not None:
-            adds, subtracts = override(project.base, unit.flags)
-            if adds:
-                lines.append("# ADD CPP " + " ".join(spell(flag) for flag in ordered(adds)))
-            if subtracts:
-                lines.append("# SUBTRACT CPP " + " ".join(subtracts))
-        lines.append("# End Source File")
-    lines.append("# End Group")
+    members = {"Source Files": sorted(files, key=lambda item: ide_key(item[0])),
+               "Header Files": [(path, None) for path in project.headers],
+               "Resource Files": [(path, None) for path in project.pictures]}
+    for group, extensions in GROUPS[project.kind]:
+        lines += [f'# Begin Group "{group}"', "", f'# PROP Default_Filter "{extensions}"']
+        for source, unit in members.pop(group):
+            lines += ["# Begin Source File", "",
+                      f"SOURCE={_quoted(windows(source, project.directory))}"]
+            if unit is not None:
+                adds, subtracts = override(project.base, unit.flags)
+                if adds:
+                    lines.append("# ADD CPP " + " ".join(spell(flag) for flag in ordered(adds)))
+                if subtracts:
+                    lines.append("# SUBTRACT CPP " + " ".join(subtracts))
+            lines.append("# End Source File")
+        lines.append("# End Group")
+    if any(members.values()):
+        raise ValueError(f"{name}: a {project.kind} project has no group for "
+                         f"{', '.join(path for more in members.values() for path, _u in more)}")
     for archive in project.archives:
         lines += ["# Begin Source File", "",
                   f"SOURCE={_quoted(windows(archive, project.directory))}",
@@ -310,6 +324,7 @@ def workspace_text(workspace: Workspace, comment: list[str] = COMMENT) -> str:
 @dataclass
 class ReadFile:
     path: str                       # as the .dsp spells it
+    group: str = ""                 # the group it is listed in, "" outside one
     adds: list[str] = field(default_factory=list)
     subtracts: list[str] = field(default_factory=list)
 
@@ -418,9 +433,15 @@ def read_project(text: str, configuration: str | None = None) -> ReadProject:
         raise ValueError(f"{name[1]}: no configuration {configuration!r}")
     project = ReadProject(name[1], kind, configuration, {}, [], [], [])
     current: ReadFile | None = None
+    groups: list[str] = []
     for line in _selected(lines, configuration):
-        if line.startswith("SOURCE="):
-            current = ReadFile(line[7:].strip('"'))
+        group = re.match(r'# Begin Group "([^"]*)"', line)
+        if group:
+            groups.append(group[1])
+        elif line.startswith("# End Group"):
+            groups.pop()
+        elif line.startswith("SOURCE="):
+            current = ReadFile(line[7:].strip('"'), "\\".join(groups))
             project.files.append(current)
         elif line.startswith("# End Source File"):
             current = None

@@ -2053,9 +2053,17 @@ class TreeWorkspaceTest(unittest.TestCase):
                 compiled = [s for s in sources if s.lower().endswith((".cpp", ".c"))]
                 self.assertEqual(len(xml.all("ItemGroup/ClCompile")), len(compiled))
                 self.assertGreater(len(compiled), 10)
+                headers = [s for s in sources if s.lower().endswith(".h")]
+                self.assertEqual(len(xml.all("ItemGroup/ClInclude")), len(headers))
+                self.assertGreater(len(headers), 10)
                 filters = Xml(self.conversion.text(ntpath_base(project.target) + ".filters"))
+                # AppWizard's groups; a static library's wizard has no "Resource Files".
+                groups = ["Source Files", "Header Files"] + (
+                    [] if project.name == "ResourceManager" else ["Resource Files"])
                 self.assertEqual([f.get("Include") for f in filters.all("ItemGroup/Filter")],
-                                 ["Source Files"])
+                                 groups)
+                self.assertEqual({f.text for f in filters.all("ItemGroup/ClInclude/Filter")},
+                                 {"Header Files"})
 
     def test_per_file_settings_carry_their_condition(self):
         for project in self.conversion.projects:

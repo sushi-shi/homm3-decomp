@@ -30,7 +30,10 @@ def application() -> Project:
         options=["/NOLOGO", "/SUBSYSTEM:WINDOWS", "/BASE:0x400000", "/INCREMENTAL:NO",
                  "/OPT:REF", "/NODEFAULTLIB:LIBC"],
         libpaths=["build/h3maped/exe"], dependencies=["ResourceManager"],
-        resource="src/editor/MapEditor.rc")
+        resource="src/editor/MapEditor.rc",
+        headers=["include/editor/Army.h", "include/editor/resource.h",
+                 "include/game/resource.h", "include/editor/stdafx.h"],
+        pictures=["retail/h3maped/res/MapEditor.ico"])
 
 
 class SpellingTest(unittest.TestCase):
@@ -118,6 +121,32 @@ class ProjectTextTest(unittest.TestCase):
         self.assertEqual(read.output, "h3maped.exe")
         self.assertEqual(read.named(".rc"), [".\\MapEditor.rc"])
 
+    def test_wizard_groups(self):
+        """AppWizard's three groups with their filters; the resource script
+        is a source file, headers and pictures are listed but not built."""
+        groups = [line for line in self.text.split("\r\n")
+                  if line.startswith(("# Begin Group", "# End Group", "# PROP Default_Filter"))]
+        self.assertEqual(groups, [
+            '# Begin Group "Source Files"',
+            '# PROP Default_Filter "cpp;c;cxx;rc;def;r;odl;idl;hpj;bat"', "# End Group",
+            '# Begin Group "Header Files"', '# PROP Default_Filter "h;hpp;hxx;hm;inl"',
+            "# End Group", '# Begin Group "Resource Files"',
+            '# PROP Default_Filter "ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe"',
+            "# End Group"])
+        self.assertIn('# End Group\r\n# Begin Group "Header Files"\r\n\r\n'
+                      '# PROP Default_Filter "h;hpp;hxx;hm;inl"\r\n# Begin Source File\r\n'
+                      "\r\nSOURCE=..\\..\\include\\editor\\Army.h\r\n# End Source File\r\n",
+                      self.text)
+        read = dsp.read_project(self.text)
+        self.assertEqual({file.path: file.group for file in read.files
+                          if file.group != "Source Files"}, {
+            "..\\..\\include\\editor\\Army.h": "Header Files",
+            "..\\..\\include\\game\\resource.h": "Header Files",
+            "..\\..\\include\\editor\\resource.h": "Header Files",
+            "..\\..\\include\\editor\\stdafx.h": "Header Files",
+            "..\\..\\retail\\h3maped\\res\\MapEditor.ico": "Resource Files"})
+        self.assertEqual(len(read.sources()), 4)
+
     def test_library_project(self):
         library = Project(name="ResourceManager", kind=LIBRARY, images=("h3maped",),
                           directory="src", units=[Unit("font", "src/font.cpp", GAME)],
@@ -130,6 +159,11 @@ class ProjectTextTest(unittest.TestCase):
         read = dsp.read_project(text)
         self.assertEqual((read.kind, read.output), (LIBRARY, "Libraries.lib"))
         self.assertEqual(read.named(".lib"), ["..\\build\\h3maped\\exe\\zlib.lib"])
+        self.assertIn('# Begin Group "Header Files"', text)
+        self.assertNotIn("Resource Files", text)
+        library.pictures = ["src/icon.ico"]
+        with self.assertRaises(ValueError):
+            dsp.project_text(library)
 
     def test_reads_the_selected_configuration_of_a_two_configuration_file(self):
         text = "\r\n".join([
@@ -184,6 +218,25 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(model.base_profile(profiles, units), "yu")
         self.assertEqual(model.base_profile(profiles, units[2:] + [{"flags": "fast"}]),
                          "plain")
+
+    def test_headers_are_the_trees_own(self):
+        """The include graph of the build's depfiles, less the headers of
+        a vendor library the project does not compile and the build/ overlays."""
+        found = model.headers(["src/ResourceManager/lodfile.cpp"],
+                              ["build/mfc-sp3/include", "include/Game",
+                               "include/ResourceManager", "include", "vendor/zlib-1.1.3"])
+        self.assertIn("include/ResourceManager/lodfile.h", found)
+        self.assertFalse([path for path in found if not path.startswith("include/")])
+        self.assertEqual(found, sorted(found, key=lambda path: (model.ide_key(path),
+                                                                 path.lower())))
+
+    def test_pictures(self):
+        self.assertEqual(model.pictures("src/Game/heroes3.rc", None), [])
+        self.assertEqual(model.pictures("src/Game/heroes3.rc", "retail/game"),
+                         ["retail/game/heroes3.ico"])
+        found = model.pictures("src/Editor/MapEditor.rc", "retail/h3maped")
+        self.assertIn("retail/h3maped/res/MapEditor.ico", found)
+        self.assertIn("retail/h3maped/res/cursor219.cur", found)
 
     def test_ide_order(self):
         names = ["creaturetype.cpp", "Campaign.cpp", "creature_bank.cpp",
