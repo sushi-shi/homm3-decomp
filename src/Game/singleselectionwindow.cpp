@@ -207,7 +207,7 @@ public:
 class CNewSetupInfoMsg : public CNetMsg {
 public:
     SGameSetupOptions m_gameSetupOptions;  // +0x14
-    bool m_flag;                // +0x1e0, the window's +0x37f byte
+    bool m_randomMapSelected;  // +0x1e0, the window's +0x37f byte
     // The window's RandomMapOptions, as flat fields: an array or a nested
     // RandomMapOptions here lowers CNewPlayerUpdateProc::Finish (which
     // inlines SendSetupInfo) from 100% to 87%.
@@ -253,14 +253,14 @@ public:
 
 // The re-requested-row reply (subtype RS_GAME_HEADER_INFO through the
 // t_complex_net_message subtype ctor 0x512c50): one full list row plus the
-// transfer flag and row number. Retail widens DC's (headerNbr, pHeader) ctor
+// random-map-list flag and row number. Retail widens DC's (headerNbr, pHeader) ctor
 // with the list-select flag and adds the unique 0x641b20 read/write vtable.
 // HandleRequests expands the construction - base ctor and the header's member
 // assign (the 0x578440 COMDAT) stay calls, while default construction and the
 // flag/number stores inline.
 class CGameHeaderInfoMsg : public t_complex_net_message {
 public:
-    unsigned char m_flag;                 // +0x18
+    unsigned char m_randomMapList;                 // +0x18
     int m_nbr;                         // +0x1c
     GameSelectionHeadersStruct m_headerInfo;  // +0x20
 
@@ -773,7 +773,7 @@ VA(0x00577880, 0xC2)
 MAC_ADDRESS(0x16e61c, 0xa4)
 bool CGameHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    m_flag = readValue<unsigned char>(infile) != 0;
+    m_randomMapList = readValue<unsigned char>(infile) != 0;
     m_nbr = readValue<int>(infile);
     return m_headerInfo.read(infile);
 }
@@ -782,7 +782,7 @@ VA(0x00577950, 0xBE)
 MAC_ADDRESS(0x16e6c0, 0x88)
 bool CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
 {
-    unsigned char flag = m_flag;
+    unsigned char flag = m_randomMapList;
     outfile->write(&flag, 1);
     int number = m_nbr;
     outfile->write(&number, 4);
@@ -964,20 +964,20 @@ inline CNewMapHeaderInfoMsg::CNewMapHeaderInfoMsg(
 // in DC procedure 0x147c78; preserving that mutability is byte-flat in both Ticks.
 class CMapFileNameMsg : public CNetMsg {
 public:
-    unsigned char m_flag;         // +0x14
+    unsigned char m_randomMapList;         // +0x14
     int m_nbr;                 // +0x18
     char m_mapFileName[0x40];        // +0x1c
     TTownType m_townType[8];     // +0x5c; original m_townType is TTownType[8]
     FileTime m_fileTime;          // +0x7c
 
-    // Complete adds the transfer-list flag at +0x14 before the DC payload.
+    // Complete adds the random-map-list flag at +0x14 before the DC payload.
     DC_ADDRESS(0x147c78, 0x74)
     DC_LOC(587, 10)
     CMapFileNameMsg(unsigned char flag, int number, char* fileName,
                     TTownType* townTypes, FileTime fileTime)
         : CNetMsg(RS_MAP_FILE_NAME, sizeof(CMapFileNameMsg))
     {
-        m_flag = flag;
+        m_randomMapList = flag;
         m_nbr = number;
         strncpy(m_mapFileName, fileName, 0x3c);
         m_fileTime = fileTime;
@@ -988,7 +988,7 @@ public:
 // E:\gamedcs\singleselectionwindow.cpp:605
 class CMapHeaderRequestMsg : public CNetMsg {
 public:
-    unsigned char m_flag;  // +0x14
+    unsigned char m_randomMapList;  // +0x14
     int m_nbr;          // +0x18
 
     // Retail widened the DC (nbr) ctor with the list-select flag; number is
@@ -999,7 +999,7 @@ public:
         : CNetMsg(RS_MAP_HEADER_REQUEST, sizeof(CMapHeaderRequestMsg))
     {
         m_nbr = number;
-        m_flag = flag;
+        m_randomMapList = flag;
     }
 };
 
@@ -1574,7 +1574,7 @@ inline bool CNewPlayerUpdateProc::IsFinished() { return m_finished; }
 void CNewPlayerUpdateProc::HeaderRequested(unsigned char flag, int number)
 {
     SHeaderRequest req;
-    req.m_flag = flag;
+    req.m_randomMapList = flag;
     req.m_number = number;
     m_requests.push_back(req);
 }
@@ -1645,11 +1645,11 @@ inline void CNewPlayerUpdateProc::HandleRequests()
     if (count == 0)
         return;
     for (int i = 0; i < count; ++i) {
-        if (m_requests[i].m_flag)
+        if (m_requests[i].m_randomMapList)
             row = &g_scenarioSelectionWindow->m_randomMapHeaders[m_requests[i].m_number];
         else
             row = &g_scenarioSelectionWindow->m_fileHeaders[m_requests[i].m_number];
-        CGameHeaderInfoMsg msg(m_requests[i].m_flag,
+        CGameHeaderInfoMsg msg(m_requests[i].m_randomMapList,
                                m_requests[i].m_number, row);
         msg.sendToDPID(m_dpid, true, true);
     }
@@ -1745,7 +1745,7 @@ CGameHeaderInfoMsg::CGameHeaderInfoMsg(
     unsigned char flag, int number, GameSelectionHeadersStruct* pHeader)
     : t_complex_net_message(RS_GAME_HEADER_INFO)
 {
-    m_flag = flag;
+    m_randomMapList = flag;
     m_nbr = number;
     m_headerInfo = *pHeader;
 }
@@ -6833,20 +6833,20 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
         if (memcmp(&mapHeader.m_fileTime, &mapFileNameMsg->m_fileTime, sizeof(FileTime)) == 0) {
             memcpy(mapHeader.m_setup.alignment, mapFileNameMsg->m_townType,
                    sizeof(mapFileNameMsg->m_townType));
-            if (mapFileNameMsg->m_flag)
+            if (mapFileNameMsg->m_randomMapList)
                 m_randomMapHeaders[mapFileNameMsg->m_nbr] = mapHeader;
             else
                 m_fileHeaders[mapFileNameMsg->m_nbr] = mapHeader;
             SelectionHeaders[mapFileNameMsg->m_nbr] = mapHeader;
         } else {
-            CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_nbr);
+            CMapHeaderRequestMsg msg(mapFileNameMsg->m_randomMapList, mapFileNameMsg->m_nbr);
             TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
         }
     } else {
 #if !defined(HOMM3_TARGET_MAC)
         chdir("..");
 #endif
-        CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_nbr);
+        CMapHeaderRequestMsg msg(mapFileNameMsg->m_randomMapList, mapFileNameMsg->m_nbr);
         TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
     }
     return true;
@@ -6860,10 +6860,10 @@ bool TSingleSelectionWindow::OnMapHeaderRequestMsg(CNetMsg* pNetMsg)
 {
     CMapHeaderRequestMsg* pMsg = static_cast<CMapHeaderRequestMsg*>(pNetMsg);
     pNewPlayerUpdateMan->HeaderRequested(pNetMsg->m_dpidFrom,
-                                         pMsg->m_flag, pMsg->m_nbr);
+                                         pMsg->m_randomMapList, pMsg->m_nbr);
     logFile.Log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
                     "Header requested [%d] [%d] [%d]"),
-                 pNetMsg->m_dpidFrom, pMsg->m_flag, pMsg->m_nbr);
+                 pNetMsg->m_dpidFrom, pMsg->m_randomMapList, pMsg->m_nbr);
     return true;
 }
 
@@ -6962,7 +6962,7 @@ bool TSingleSelectionWindow::SendSetupInfo(
     unsigned long dpid)
 {
     CNewSetupInfoMsg msg(&gpGame->sSetup);
-    msg.m_flag = m_randomMapSelected;
+    msg.m_randomMapSelected = m_randomMapSelected;
     msg.m_mapSize = m_randomMapOptions.m_mapSize;
     msg.m_mapLevels = m_randomMapOptions.m_mapLevels;
     msg.m_humanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
@@ -7071,7 +7071,7 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
 {
     CNewSetupInfoMsg* msg = static_cast<CNewSetupInfoMsg*>(pNetMsg);
     gpGame->sSetup = msg->m_gameSetupOptions;
-    m_randomMapSelected = msg->m_flag;
+    m_randomMapSelected = msg->m_randomMapSelected;
     m_randomMapOptions.m_mapSize = msg->m_mapSize;
     m_randomMapOptions.m_mapLevels = msg->m_mapLevels;
     m_randomMapOptions.m_humanPlayerCount = msg->m_humanPlayerCount;
@@ -7286,7 +7286,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
     logFile.Log(DATA_COMPGEN(0x00683940, recvGameHeaderLog,
                              "Rec'd game header [%d]"),
                 pMsg.m_nbr);
-    if (pMsg.m_flag) {
+    if (pMsg.m_randomMapList) {
         if (static_cast<unsigned int>(pMsg.m_nbr)
                 >= m_randomMapHeaders.size())
             return false;
