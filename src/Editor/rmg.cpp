@@ -10,21 +10,35 @@
 // bodies had hidden some remaining nested-inline and lifetime differences.
 #include "va.h"
 #include "includes.h"
-#include "bitset_iterator.h"
-#include "packed_bits.h"
-#include "homm3_minmax.h"
 
-#include <algorithm>
-#include <bitset>
-#include <ctype.h>
-#include <functional>
-#include <list>
 #include <math.h>
 #if defined(HOMM3_RMG_HOTFIX)
 #include <memory>
 #include "keycolor.h"
 #include "advmgr.h"
 #endif
+
+// The game compiles this source against a precompiled header (/YX: the whole
+// include block), and rmg.h reads terrain.h. Retail holds the ten mask
+// initializers inside the code: four behind TRmgTreasureGroup::canFitObject
+// (0x5357e0), tryAddObject (0x535970), then six, ahead of updateBounds
+// (0x535df0). The back end merges the precompiled stream and this file's by
+// body offset, so tryAddObject must stand 564 to 752 bytes of function
+// bodies behind the first mask (a mask is 188). What counts is the bodies
+// read ahead of rmg.h, so the generator's header stands ahead of the other
+// headers this source needs: only includes.h and <math.h> precede it.
+// Measured 2026-12-12 (masks ahead of tryAddObject): this order four; the
+// standard headers ahead of rmg.h three; with the three helper headers
+// ahead as well one (rmg_request.h ahead or not); <math.h> behind rmg.h
+// too, none. The window is one constraint on two unknowns; which headers
+// the original read ahead of the generator's is not known
+// (docs/reference/link-layout.md, "Inferred choices").
+#include "rmg.h"
+#include <algorithm>
+#include <bitset>
+#include <ctype.h>
+#include <functional>
+#include <list>
 #include <queue>
 #include <set>
 #include <stdio.h>
@@ -32,25 +46,9 @@
 #include <string>
 #include <string.h>
 #include <time.h>
-
-// The game compiles this source against a precompiled header (/YX: the whole
-// include block below), and rmg.h reads terrain.h. Retail holds the ten mask
-// initializers inside the code: four behind TRmgTreasureGroup::canFitObject
-// (0x5357e0), tryAddObject (0x535970), then six, ahead of updateBounds
-// (0x535df0). The back end merges the precompiled stream and this file's by
-// body offset, so tryAddObject must stand 564 to 752 bytes of function
-// bodies behind the first mask (a mask is 188). tryAddObject is at 81,233 of
-// this file's stream; the includes ahead of rmg.h give 80,405. The request
-// header, whose constructor this source defines, is read here ahead of the
-// generator's header (rmg.h reads it behind terrain.h otherwise): its bodies
-// add 86 and put the first mask at 80,491, 742 ahead of tryAddObject. The
-// window is one constraint on two unknowns; which header the original read
-// at this spot is not known (docs/reference/link-layout.md, "Inferred
-// choices"). Of the source's other headers objnames.h would add 32 and
-// abstractfile.h 16; artifact.h (597), which stood here until the stream
-// ahead of tryAddObject lost 419 bytes on 2026-12-04, leaves two masks.
-#include "rmg_request.h"
-#include "rmg.h"
+#include "bitset_iterator.h"
+#include "packed_bits.h"
+#include "homm3_minmax.h"
 
 #include "abstractfile.h"
 #include "advmgr_objects.h"
