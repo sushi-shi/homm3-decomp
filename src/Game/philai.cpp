@@ -361,12 +361,12 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
 {
     // DC records the resource output at function scope.
     EGameResource resource;
-    long bestArtifact;
+    long bestSlot;
     do {
         if (current_hero->get_number_in_backpack(true)
                 == HERO_BACKPACK_CAPACITY)
             return;
-        bestArtifact = -1;
+        bestSlot = -1;
         long i;
         long bestValue = 0;
 
@@ -377,20 +377,20 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
                     gpCurPlayer->resources);
                 if (value > bestValue) {
                     bestValue = value;
-                    bestArtifact = i;
+                    bestSlot = i;
                 }
             }
         }
 
-        if (bestArtifact >= 0) {
+        if (bestSlot >= 0) {
             long price = get_artifact_purchase_price(
-                artifact_list[bestArtifact], market_count, resource);
+                artifact_list[bestSlot], market_count, resource);
             gpCurPlayer->resources[resource] -= price;
 
-            current_hero->GiveArtifact(artifact_list[bestArtifact], 1, true);
-            artifact_list[bestArtifact] = eArtifactNone;
+            current_hero->GiveArtifact(artifact_list[bestSlot], 1, true);
+            artifact_list[bestSlot] = eArtifactNone;
         }
-    } while (bestArtifact >= 0);
+    } while (bestSlot >= 0);
     AI_equip_artifacts(current_hero);
 }
 
