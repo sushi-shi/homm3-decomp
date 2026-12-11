@@ -824,7 +824,7 @@ MAC_ADDRESS(0x0214bc, 0xd8)
 DC_LOC(897, 18)
 bool combatManager::can_cast_spells(long side, bool hero_spell) const
 {
-    if (!hero_spell && m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS)
+    if (!hero_spell && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return false;
     if (OnAntiMagicGarrison)
         return false;

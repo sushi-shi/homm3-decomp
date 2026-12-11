@@ -1290,7 +1290,7 @@ MAC_ADDRESS(0x06fd04, 0x2c4)
 DC_LOC(1688, 91)
 void combatManager::DetermineCombatTerrain()
 {
-    m_magicTerrain = -1;
+    m_magicTerrain = MAGIC_TERRAIN_INVALID;
     OnBoats = false;
     OnAntiMagicGarrison = false;
 
@@ -1316,7 +1316,7 @@ void combatManager::DetermineCombatTerrain()
                 || gpGame->GetMine(EventCell->get_map_extraInfo())->is_abandoned)) {
         terrain = eTerrainSubterranean;
     } else if (EventCell->IsBeachBorder) {
-        m_magicTerrain = 0;
+        m_magicTerrain = MAGIC_TERRAIN_COAST;
         terrain = eTerrainSand;
     } else {
         terrain = EventCell->GroundSet;
@@ -1325,31 +1325,31 @@ void combatManager::DetermineCombatTerrain()
 
     switch (EventCell->get_special_terrain()) {
     case MAGIC_PLAINS:
-        m_magicTerrain = 1;
+        m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
         break;
     case CURSED_GROUND:
-        m_magicTerrain = 2;
+        m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
         break;
     case HOLY_GROUND:
-        m_magicTerrain = 3;
+        m_magicTerrain = MAGIC_TERRAIN_HOLY_GROUND;
         break;
     case EVIL_FOG:
-        m_magicTerrain = 4;
+        m_magicTerrain = MAGIC_TERRAIN_EVIL_FOG;
         break;
     case CLOVER_FIELD_2:
-        m_magicTerrain = 5;
+        m_magicTerrain = MAGIC_TERRAIN_CLOVER_FIELD;
         break;
     case LUCID_POOLS:
-        m_magicTerrain = 6;
+        m_magicTerrain = MAGIC_TERRAIN_LUCID_POOLS;
         break;
     case FIERY_FIELDS:
-        m_magicTerrain = 7;
+        m_magicTerrain = MAGIC_TERRAIN_FIERY_FIELDS;
         break;
     case ROCKLANDS:
-        m_magicTerrain = 8;
+        m_magicTerrain = MAGIC_TERRAIN_ROCKLANDS;
         break;
     case MAGIC_CLOUDS:
-        m_magicTerrain = 9;
+        m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
         break;
     case GARRISON:
         OnAntiMagicGarrison = EventCell->objectIndex == 1;
@@ -2324,7 +2324,7 @@ void combatManager::SetupAndLoadObstacles()
 
     unsigned int terrainMask = 0;
     unsigned int specialTerrainMask = 0;
-    if (m_magicTerrain != -1)
+    if (m_magicTerrain != MAGIC_TERRAIN_INVALID)
         specialTerrainMask = 1 << m_magicTerrain;
     else
         terrainMask = 1 << combatTerrain;
@@ -2410,7 +2410,7 @@ void combatManager::PlaceAllObstacles()
 {
     unsigned int terrainMask = 0;
     unsigned int specialTerrainMask = 0;
-    if (m_magicTerrain != -1)
+    if (m_magicTerrain != MAGIC_TERRAIN_INVALID)
         specialTerrainMask = 1 << m_magicTerrain;
     else
         terrainMask = 1 << combatTerrain;

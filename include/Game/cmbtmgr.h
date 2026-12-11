@@ -137,29 +137,17 @@ enum EBoltColor {
     BOLT_COLOR_CHAIN_LIGHTNING = 0x131
 };
 
-// The combat's spell-restriction code, held in combatManager+0x53c0.
-// The per-combat initializer at 0x4643b0 writes it exactly once, as -1
-// or one of 0..9 from ten straight-line branches, and clears the two
-// bytes above it in the same breath. The only value any decoded reader
-// tests is 2: can_cast_spells (0x41f890) refuses a CREATURE cast under
-// it while still allowing a hero cast. BOOTSTRAP INVENTION - no roster
-// attests the domain or the spelling, and the other nine codes stay
-// unnamed until one of the 0x4643b0 branches is decoded.
-
-// FIVE MORE CODES are decoded from the other side, by ai_tactical's
-// creature-spell pricers get_ogre_mage_value (0x43c330)
-// and get_caliph_value (0x43c4a0). Both open with the same
-// jump-table switch over this word, and each arm's only effect is to
-// raise the mastery the spell is priced at from ADVANCED to EXPERT:
-// code 1 raises it unconditionally, and codes 6/7/8/9 raise it only
-// when the spell's own school mask (`akSpellTraits[spell].school`,
-// +0x1c) carries bit 2 / bit 1 / bit 3 / bit 0 - i.e. eSchoolWater,
-// eSchoolFire, eSchoolEarth and eSchoolAir respectively. The
-// enumerators are named after that measured EFFECT rather than after
-// the battlefield that sets the code, so no roster is being invented;
-// for the record the effects are the five spell-affecting special
-// battlefields' published rules, and code 2's already-recorded
-// "creature casts refused" is the sixth.
+// Retiring: these are armygrp.h's EMagicTerrain values, the battlefield
+// kind combatManager::m_magicTerrain holds (DetermineCombatTerrain stores
+// -1 or 0..9 by the cell's special terrain). The names described one
+// reader each: 2 is Cursed Ground, which can_cast_spells refuses to
+// creatures, drawing's status line reports with
+// GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT, army::Init denies the native
+// terrain bonus on, and the spell code limits to level 1; 1, 6, 7, 8 and 9
+// are Magic Plains, Lucid Pools, Fiery Fields, Rocklands and Magic Clouds,
+// whose expert-mastery rule spellIsExpertOnMagicTerrain reads. Every
+// reader now spells EMagicTerrain except spells.cpp's level test, a
+// lane-owned file; the enum goes when that site moves.
 enum ECombatSpellRestriction {
     COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS = 0x2
     ,

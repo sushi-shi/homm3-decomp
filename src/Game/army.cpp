@@ -196,7 +196,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     if (owner != NULL)
         owner->applyCreatureStatBonuses(type, traits);
     if (gpCombatManager->m_magicTerrain
-            != COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS
+            != MAGIC_TERRAIN_CURSED_GROUND
         && townManager::GetNativeTerrain(sMonInfo.townType)
                == gpCombatManager->combatTerrain)
         OnNativeTerrain = true;

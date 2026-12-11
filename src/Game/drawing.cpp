@@ -240,7 +240,7 @@ bool combatManager::show_creature_spell_error(
             return true;
         }
 
-        if (m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS) {
+        if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
             strcpy(buffer, (*GameText)[GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT]);
             return true;
         }

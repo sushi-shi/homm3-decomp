@@ -969,7 +969,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                         mainWindow->m_heroSubWindows[1]->Update(
                             *Heroes[1], Heroes[0],
                             m_magicTerrain
-                                == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
+                                == MAGIC_TERRAIN_CURSED_GROUND);
                         mainWindow->m_heroSubWindows[1]->Show();
                     }
                 } else if (gridIndex == LEFT_GENERAL_GRIDINDEX) {
@@ -977,7 +977,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                         mainWindow->m_heroSubWindows[0]->Update(
                             *Heroes[0], Heroes[1],
                             m_magicTerrain
-                                == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
+                                == MAGIC_TERRAIN_CURSED_GROUND);
                         mainWindow->m_heroSubWindows[0]->Show();
                     }
                 } else if (ValidHex(gridIndex)) {
@@ -1491,7 +1491,7 @@ int combatManager::RightClick(int newIndex)
     if (newIndex == RIGHT_GENERAL_GRIDINDEX) {
         if (Heroes[1]) {
             mainWindow->m_heroSubWindows[1]->Update(*Heroes[1], Heroes[0],
-                                                    m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
+                                                    m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND);
             mainWindow->m_heroSubWindows[1]->Show();
             gpWindowManager->DoQuickView(NULL);
             if (gConfig.iCombatViewArmy)
@@ -1504,7 +1504,7 @@ int combatManager::RightClick(int newIndex)
     if (newIndex == LEFT_GENERAL_GRIDINDEX) {
         if (Heroes[0]) {
             mainWindow->m_heroSubWindows[0]->Update(*Heroes[0], Heroes[1],
-                                                    m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
+                                                    m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND);
             mainWindow->m_heroSubWindows[0]->Show();
             gpWindowManager->DoQuickView(NULL);
             if (gConfig.iCombatViewArmy)

@@ -61,15 +61,15 @@ MAC_ADDRESS(0x03ca2c, 0xd8)
 static bool spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
 {
     switch (terrain) {
-    case COMBAT_SPELL_RESTRICTION_ALL_EXPERT:
+    case MAGIC_TERRAIN_MAGIC_PLAINS:
         return true;
-    case COMBAT_SPELL_RESTRICTION_WATER_EXPERT:
+    case MAGIC_TERRAIN_LUCID_POOLS:
         return (akSpellTraits[spell].m_school & eSchoolWater) != 0;
-    case COMBAT_SPELL_RESTRICTION_FIRE_EXPERT:
+    case MAGIC_TERRAIN_FIERY_FIELDS:
         return (akSpellTraits[spell].m_school & eSchoolFire) != 0;
-    case COMBAT_SPELL_RESTRICTION_EARTH_EXPERT:
+    case MAGIC_TERRAIN_ROCKLANDS:
         return (akSpellTraits[spell].m_school & eSchoolEarth) != 0;
-    case COMBAT_SPELL_RESTRICTION_AIR_EXPERT:
+    case MAGIC_TERRAIN_MAGIC_CLOUDS:
         return (akSpellTraits[spell].m_school & eSchoolAir) != 0;
     }
     return false;
@@ -3001,11 +3001,9 @@ bool type_AI_spellcaster::spells_not_required() const
     return true;
 }
 
-// Four refusals before the pricing, and two of them corroborate
-// domains this tree already carries. m_magicTerrain ==
-// COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS (2) refuses every spell
-// above traits level 1 - which is Cursed Ground's published rule and the
-// same code cmbtmgr.h records as refusing creature casts. Either hero
+// Four refusals before the pricing. Cursed Ground
+// (MAGIC_TERRAIN_CURSED_GROUND) refuses every spell above traits level 1,
+// its published rule. Either hero
 // wearing Recanter's Cloak refuses every spell above level 2. The other
 // two are the spell's own traits bits: bit 0 gates it at all, and bit 9 (0x200, the damage spells get_protection_value also
 // selects) is all a RETREATING caster considers.
@@ -3041,7 +3039,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
                 continue;
         }
         if (gpCombatManager->m_magicTerrain
-                == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS) {
+                == MAGIC_TERRAIN_CURSED_GROUND) {
             if (akSpellTraits[spell].m_level > 1)
                 continue;
         }
