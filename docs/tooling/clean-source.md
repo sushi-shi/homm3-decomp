@@ -58,6 +58,7 @@ Counts are sites (files) at `94583a2`, 707 generated files.
 | `DC_ADDRESS(offset, size)` | deleted | 4,321 (177) |
 | `DC_LOC(line, size)` | deleted | 4,313 (179), counted later than the rest |
 | `MAC_ADDRESS(offset, size)`, `MAC_COMPGEN_ADDRESS(...)` | deleted | 4,119 (153), 54 (16) |
+| `OD_ADDRESS(addr, size)` (the /Od SoD 3.1 game's body) | deleted | 224 (45) at `278efb6`, Victor included |
 | `DATA(addr)` | deleted | 2,691 (196) |
 | `DATA_COMPGEN(addr, name, value)` | `value` | 1,666 (63) |
 | `DATA_COMPGEN_GUARD(addr, name, owner)` | deleted | 86 (55) |

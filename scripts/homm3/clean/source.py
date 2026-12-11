@@ -621,6 +621,7 @@ CALL_RULES: dict[str, Rule] = {
     "DC_LOC": Rule("DC_LOC(line, size)", 2, _drop),
     "MAC_ADDRESS": Rule("MAC_ADDRESS(offset, size)", 2, _drop),
     "MAC_COMPGEN_ADDRESS": Rule("MAC_COMPGEN_ADDRESS(offset, size, kind, owner)", 4, _drop),
+    "OD_ADDRESS": Rule("OD_ADDRESS(addr, size)", 2, _drop),
     "DATA": Rule("DATA(addr)", 1, _drop),
     "DATA_COMPGEN_GUARD": Rule("DATA_COMPGEN_GUARD(addr, name, owner)", 3, _drop),
     "SIZE": Rule("SIZE(type, bytes)", 2, _drop, eat_semicolon=True),
