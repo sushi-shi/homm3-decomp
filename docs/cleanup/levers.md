@@ -663,3 +663,15 @@ A reader of 161..172 tuples fits both bodies without the spelling (and every
 other caller); `dest = std::copy(...)` gives 172 but costs the reader its
 bytes (69.87). Cleanup target: Complete's reader spelling, or the tuples
 these two bodies really had.
+
+## kCustomizeGenderCheckStr's spelling (coordinator, 2026-12-11)
+
+- **`kCustomizeGenderCheckStr`** (map editor `src/Editor/MapEditorText.cpp`,
+  `0x005a05bc`): row 15 labels `IDC_CUSTOMIZE_EXPERIENCE_CHECK`, so the
+  accurate name is `kCustomizeExperienceCheckStr`. No native spelling
+  survives. Renamed, `THeroPropsGeneralPage::OnInitDialog` (h3maped) drops
+  from CUR 100 to 99.98, and four other accurate spellings
+  (`kCustomizeExperienceStr`, `kExperienceCheckStr`, `kCustomizeExpCheckStr`,
+  `kCustomExperienceCheckStr`) do the same: the identifier feeds C2's symbol
+  hashes (behavior-catalog C12). The old spelling stays, with a comment
+  saying what the string labels, until a spelling with evidence turns up.

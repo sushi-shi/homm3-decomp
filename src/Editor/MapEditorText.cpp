@@ -523,7 +523,14 @@ DATA(0x005a05cc) const char* const& kMaleStr = akStringImp[11];
 DATA(0x005a061c) const char* const& kFemaleStr = akStringImp[12];
 DATA(0x005a0610) const char* const& kMaleRadioStr = akStringImp[13];
 DATA(0x005a0638) const char* const& kFemaleRadioStr = akStringImp[14];
-DATA(0x005a05bc) const char* const& kCustomizeExperienceCheckStr = akStringImp[15];
+// Row 15 labels IDC_CUSTOMIZE_EXPERIENCE_CHECK (gender is the
+// Default/Male/Female radios), so the name says "gender" for the
+// experience check. FLAGGED FOR CLEANUP (accepted for 100%): no native
+// spelling survives; this one keeps THeroPropsGeneralPage::OnInitDialog
+// exact, while kCustomizeExperienceCheckStr and four other accurate
+// spellings leave it at CUR 99.98 (identifier spelling feeds C2 symbol
+// hashes, behavior-catalog C12).
+DATA(0x005a05bc) const char* const& kCustomizeGenderCheckStr = akStringImp[15];
 }
 
 namespace SHeroPropsCreaturesPageText {

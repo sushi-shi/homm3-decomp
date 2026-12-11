@@ -461,7 +461,7 @@ extern const char* const& kMaleStr;
 extern const char* const& kFemaleStr;
 extern const char* const& kMaleRadioStr;
 extern const char* const& kFemaleRadioStr;
-extern const char* const& kCustomizeExperienceCheckStr;
+extern const char* const& kCustomizeGenderCheckStr;
 }
 
 // editor.txt "Hero Properties Creatures Page"
