@@ -262,6 +262,19 @@ static const int g_dialogIconMaxTextWidth = 110;
 // Retail dispatches centring through four cases on each row's icon count.
 static const int g_dialogIconMaxRows = 2;
 
+// The Mac campaign paths retain this no-argument helper at 0x10e810.
+// Complete expands its fixed VideoOpen call at each source site.
+MAC_ADDRESS(0x10e810, 0x40)
+static void openCampaignVideo()
+{
+    // The /Od SoD 3.1 build (0x58ae70) keeps the origin in two constant
+    // locals (0, 370); Complete opens the video at the top (retail
+    // +0x484 pushes 0).
+    const int x = 0;
+    const int y = 0;
+    VideoOpen(33, x, y, 800, 600, 1, false, true);
+}
+
 VA(0x004ed230, 0x6A)
 DC_ADDRESS(0x0df160, 0x7c)
 MAC_ADDRESS(0x10e850, 0xb8)
@@ -778,6 +791,25 @@ static void SetupCDRom()
     gbNoSound = oldNoSound;
 }
 
+// Dreamcast exposes this source boundary and its
+// five statement rows; Complete expands it into oldmain's credits arm.  The
+// first Draw lowers inline while the later identical Draw reaches the
+// compiler-emitted forwarding wrapper, exactly the kind of site-specific
+// /Ob2 decision that must remain expressed as one source-level operation.
+DC_ADDRESS(0x0dff5c, 0x86)
+MAC_ADDRESS(0x10f884, 0xdc)
+DC_LOC(814, 10)
+void ShowCredits()
+{
+    VideoDrawCurrentFrame();
+    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
+                   gpWindowManager->screenBitmap, 460, 0, false);
+    CreditsWait();
+    VideoDrawCurrentFrame();
+    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
+                   gpWindowManager->screenBitmap, 460, 0, false);
+}
+
 // External linkage: retail links it in source order before LostGame
 // (0x4ee1b0); a file-static body would follow its first caller.
 VA(0x004ee1b0, 0xF6)
@@ -907,36 +939,40 @@ static int DoMultiPlayerWindow();
 static int DoLoadGame();
 static int PickLoadGame();
 
-// The Mac campaign paths retain this no-argument helper at 0x10e810.
-// Complete expands its fixed VideoOpen call at each source site.
-MAC_ADDRESS(0x10e810, 0x40)
-static void openCampaignVideo()
+// Original DoCampaignWindow, DC kb.cpp:1962, dc 0xe15b0. DC's older build
+// returns int and records a lowered byte newGame; the /Od SoD 3.1 body
+// (0x58e000, with the campaign-set parameter) returns bool, and its callers
+// mask the result. Oldmain1732/1744 call this operation: the first tests its
+// result, the second discards it. Complete expands both calls and adds a campaign
+// set to the window constructor; the overload's second parameter is inferred
+// from those retail arguments. Keep the two modal-object lifetimes here.
+// Mac 0x10fd08 returns zero on chooser cancellation; 0x10fd44 retries
+// only a cancelled brief and otherwise returns one. These direct exits give
+// the campaign-set front end below retail's 30 blocks and 44 calls; a common
+// recomputed return adds two comparison blocks. An int/byte return is flat.
+MAC_ADDRESS(0x10fca0, 0xc8)
+static bool DoCampaignWindow(bool newGame, int campaignSet)
 {
-    // The /Od SoD 3.1 build (0x58ae70) keeps the origin in two constant
-    // locals (0, 370); Complete opens the video at the top (retail
-    // +0x484 pushes 0).
-    const int x = 0;
-    const int y = 0;
-    VideoOpen(33, x, y, 800, 600, 1, false, true);
-}
-
-// Dreamcast exposes this source boundary and its
-// five statement rows; Complete expands it into oldmain's credits arm.  The
-// first Draw lowers inline while the later identical Draw reaches the
-// compiler-emitted forwarding wrapper, exactly the kind of site-specific
-// /Ob2 decision that must remain expressed as one source-level operation.
-DC_ADDRESS(0x0dff5c, 0x86)
-MAC_ADDRESS(0x10f884, 0xdc)
-DC_LOC(814, 10)
-void ShowCredits()
-{
-    VideoDrawCurrentFrame();
-    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
-                   gpWindowManager->screenBitmap, 460, 0, false);
-    CreditsWait();
-    VideoDrawCurrentFrame();
-    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
-                   gpWindowManager->screenBitmap, 460, 0, false);
+    gbInCampaign = true;
+    while (1) {
+        {
+            TCampaignWindow campaignWindow(newGame, campaignSet);
+            campaignWindow.DoModal();
+        }
+        openCampaignVideo();
+        VideoPause();
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
+            return false;
+        {
+            TCampaignBrief campaignBrief(newGame, false);
+            campaignBrief.DoModal();
+        }
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
+            return true;
+    }
+    // Dead in retail (never reached; SoD 3.1 /Od 0x58e0d5, confirmed in
+    // Complete): the loop never falls out.
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
 
 // E:\gamedcs\kb.cpp:962. Dreamcast proves the menu/helper boundaries,
@@ -1289,6 +1325,23 @@ void ShowCredits()
 // twin tail (+22); tail merging runs after coloring. `do { } while` for
 // DoNewGame's loop is byte-identical. The cause of the coloring order is
 // still open.
+// 2026-12-11 lane OM9 (definition order): Mac places openCampaignVideo
+// first (0x10e810, before DrawProgressCount), ShowCredits between
+// CreditsWait and playFramedVideo, DoCampaignWindow(bool, int) between
+// LostGame and oldmain (0x10fca0) and DoCampaignWindow() before DoNewGame
+// (0x111028); the /Od SoD 3.1 order agrees (its file statics follow their
+// first caller: the overload sits in oldmain's batch, before the
+// playerData assignment COMDAT and DoNewGame). These definitions now stand
+// there: 96.75 -> 96.84, the better of the two assemblies the handles knob
+// finds. Definition order reaches oldmain only through data-symbol
+// handles (the bucket order of its address-constant pseudos, hence the
+// recycled record keys and equal-priority ties): the block dump, the
+// constant-pseudo set and every weight are unchanged by any order tried,
+// including DoNewGame and DoLoadGame defined before oldmain (same bytes)
+// and DC-order InitMainClasses..SetupCDRom ahead of EarlySetup (flat).
+// The inlined bodies' IL and block numbering do not depend on where the
+// callees are defined. The Draw forwarding overload is a header inline
+// (DC Bitmap16.h:162; retail COMDAT 0x4f0010 right after oldmain).
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1769,6 +1822,89 @@ int oldmain()
     return 0;
 }
 
+// Mac retains DoCampaignWindow(true, set) in all three campaign-set arms
+// (0x111108, 0x111130, 0x111158). Each cancellation reopens the campaign
+// video after the helper returns; keep that caller operation separate.
+// Retail's set-window object occupies 0x50 bytes: the modal object sits at
+// [ebp-0x60], heroWindow's 0x4c bytes end at [ebp-0x15], and the four bytes
+// above it ([ebp-0x14..-0x11]) are touched by no instruction. The class
+// declares that trailing dword (include/Game/campaign.h); int/bool exitCampaigns
+// (99.77/99.89%) and a named switch selector are flat or lower.
+// The /Od SoD 3.1 body (0x58e900) is a do/while on exitCampaigns (no test
+// at the top, the `je` back to the modal at the bottom) with the cancel arm
+// written first; that form is byte-identical at /Od and in retail.
+VA(0x004f00a0, 0x3EE)
+MAC_ADDRESS(0x111028, 0x264)
+static bool DoCampaignWindow()
+{
+    bool exitCampaigns = false;
+
+    g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                         g_gameSelectBack->GetHeight(),
+                         gpWindowManager->screenBitmap, 0, 0, false);
+
+    do {
+        {
+            t_campaign_type_window campaignSetWindow;
+            campaignSetWindow.doModal();
+        }
+
+        switch (gpWindowManager->dialogReturn) {
+        case DIALOG_RETURN_CANCEL:
+            exitCampaigns = true;
+            break;
+
+        case t_campaign_type_window::CAMPAIGN_SET_SOD_ID: {
+            VideoPause();
+            if (DoCampaignWindow(true, 2))
+                return true;
+            openCampaignVideo();
+            break;
+        }
+
+        case t_campaign_type_window::CAMPAIGN_SET_AB_ID: {
+            VideoPause();
+            if (DoCampaignWindow(true, 1))
+                return true;
+            openCampaignVideo();
+            break;
+        }
+
+        case t_campaign_type_window::CAMPAIGN_SET_ROE_ID: {
+            VideoPause();
+            if (DoCampaignWindow(true, 0))
+                return true;
+            openCampaignVideo();
+            break;
+        }
+
+        case t_campaign_type_window::CUSTOM_CAMPAIGN_ID: {
+            VideoPause();
+            t_custom_campaign_window customCampaignWindow;
+            customCampaignWindow.DoModal(false);
+            if (gpWindowManager->dialogReturn) {
+                gbInCampaign = true;
+                TCampaignBrief campaignBrief(true, false);
+                campaignBrief.DoModal();
+                if (gpWindowManager->dialogReturn
+                    != DIALOG_RETURN_CANCEL)
+                    return true;
+                gbInCampaign = false;
+            }
+            break;
+        }
+        }
+
+        VideoResume();
+        VideoRestart();
+        g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                             g_gameSelectBack->GetHeight(),
+                             gpWindowManager->screenBitmap, 0, 0, false);
+    } while (!exitCampaigns);
+
+    return false;
+}
+
 // Dreamcast proves the source-static helper,
 // the one TGameTypeWindow lifetime, all five command arms, and the retry
 // loop. Complete expands this body into oldmain at +0x834; retail adds the
@@ -1894,125 +2030,6 @@ static int DoNewGame()
 
     gbInSetupDialog = 0;
     return gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID;
-}
-
-// Original DoCampaignWindow, DC kb.cpp:1962, dc 0xe15b0. DC's older build
-// returns int and records a lowered byte newGame; the /Od SoD 3.1 body
-// (0x58e000, with the campaign-set parameter) returns bool, and its callers
-// mask the result. Oldmain1732/1744 call this operation: the first tests its
-// result, the second discards it. Complete expands both calls and adds a campaign
-// set to the window constructor; the overload's second parameter is inferred
-// from those retail arguments. Keep the two modal-object lifetimes here.
-// Mac 0x10fd08 returns zero on chooser cancellation; 0x10fd44 retries
-// only a cancelled brief and otherwise returns one. These direct exits give
-// the campaign-set front end below retail's 30 blocks and 44 calls; a common
-// recomputed return adds two comparison blocks. An int/byte return is flat.
-MAC_ADDRESS(0x10fca0, 0xc8)
-static bool DoCampaignWindow(bool newGame, int campaignSet)
-{
-    gbInCampaign = true;
-    while (1) {
-        {
-            TCampaignWindow campaignWindow(newGame, campaignSet);
-            campaignWindow.DoModal();
-        }
-        openCampaignVideo();
-        VideoPause();
-        if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
-            return false;
-        {
-            TCampaignBrief campaignBrief(newGame, false);
-            campaignBrief.DoModal();
-        }
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
-            return true;
-    }
-    // Dead in retail (never reached; SoD 3.1 /Od 0x58e0d5, confirmed in
-    // Complete): the loop never falls out.
-    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
-}
-
-// Mac retains DoCampaignWindow(true, set) in all three campaign-set arms
-// (0x111108, 0x111130, 0x111158). Each cancellation reopens the campaign
-// video after the helper returns; keep that caller operation separate.
-// Retail's set-window object occupies 0x50 bytes: the modal object sits at
-// [ebp-0x60], heroWindow's 0x4c bytes end at [ebp-0x15], and the four bytes
-// above it ([ebp-0x14..-0x11]) are touched by no instruction. The class
-// declares that trailing dword (include/Game/campaign.h); int/bool exitCampaigns
-// (99.77/99.89%) and a named switch selector are flat or lower.
-// The /Od SoD 3.1 body (0x58e900) is a do/while on exitCampaigns (no test
-// at the top, the `je` back to the modal at the bottom) with the cancel arm
-// written first; that form is byte-identical at /Od and in retail.
-VA(0x004f00a0, 0x3EE)
-MAC_ADDRESS(0x111028, 0x264)
-static bool DoCampaignWindow()
-{
-    bool exitCampaigns = false;
-
-    g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                         g_gameSelectBack->GetHeight(),
-                         gpWindowManager->screenBitmap, 0, 0, false);
-
-    do {
-        {
-            t_campaign_type_window campaignSetWindow;
-            campaignSetWindow.doModal();
-        }
-
-        switch (gpWindowManager->dialogReturn) {
-        case DIALOG_RETURN_CANCEL:
-            exitCampaigns = true;
-            break;
-
-        case t_campaign_type_window::CAMPAIGN_SET_SOD_ID: {
-            VideoPause();
-            if (DoCampaignWindow(true, 2))
-                return true;
-            openCampaignVideo();
-            break;
-        }
-
-        case t_campaign_type_window::CAMPAIGN_SET_AB_ID: {
-            VideoPause();
-            if (DoCampaignWindow(true, 1))
-                return true;
-            openCampaignVideo();
-            break;
-        }
-
-        case t_campaign_type_window::CAMPAIGN_SET_ROE_ID: {
-            VideoPause();
-            if (DoCampaignWindow(true, 0))
-                return true;
-            openCampaignVideo();
-            break;
-        }
-
-        case t_campaign_type_window::CUSTOM_CAMPAIGN_ID: {
-            VideoPause();
-            t_custom_campaign_window customCampaignWindow;
-            customCampaignWindow.DoModal(false);
-            if (gpWindowManager->dialogReturn) {
-                gbInCampaign = true;
-                TCampaignBrief campaignBrief(true, false);
-                campaignBrief.DoModal();
-                if (gpWindowManager->dialogReturn
-                    != DIALOG_RETURN_CANCEL)
-                    return true;
-                gbInCampaign = false;
-            }
-            break;
-        }
-        }
-
-        VideoResume();
-        VideoRestart();
-        g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                             g_gameSelectBack->GetHeight(),
-                             gpWindowManager->screenBitmap, 0, 0, false);
-    } while (!exitCampaigns);
-
-    return false;
 }
 
 // Complete retains this static helper out of line
