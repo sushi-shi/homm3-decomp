@@ -842,6 +842,10 @@ public:
     int get_owning_side() const;
     void markForEffect();
     int get_controlling_side() const;
+    // The /Od SoD 3.1 build calls a 28-byte getter for the Faerie Dragon's
+    // stored spell (od 0x44c6b0) from ViewArmy, ProcessCombatMsg and
+    // chooseFaerieDragonSpellTarget; name ours.
+    SpellID getFaerieDragonSpell() const { return SpellID(m_faerieDragonSpell); }
     hero* get_owner() const;
     hero* get_controller() const;
     inline double get_defense_damage_modifier(

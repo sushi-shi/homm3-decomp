@@ -1098,8 +1098,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 army* currentArmy = get_current_army();
                 if (currentArmy->armyType == eCreatureFaerieDragon
                         && currentArmy->sMonInfo.m_hasSpell) {
-                    InitiateSpell(
-                        static_cast<SpellID>(currentArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                    InitiateSpell(currentArmy->getFaerieDragonSpell(), 1);
                     if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                         giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
                 }

@@ -1471,8 +1471,9 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
 // combat row and asks the creature-specific spell valuer for the best hex;
 // positive ties do not replace an earlier choice.
 
-// bestValue is stored before bestHex on acceptance, and the SpellID input is
-// named before the valuation call.
+// bestValue is stored before bestHex on acceptance. The loop is the /Od SoD
+// 3.1 one: value and hex declared ahead of the caster, the spell read
+// through army's getter as the call's argument.
 VA(0x00420f00, 0xFB)
 MAC_ADDRESS(0x022e64, 0x130)
 bool combatManager::chooseFaerieDragonSpellTarget(
@@ -1480,20 +1481,19 @@ bool combatManager::chooseFaerieDragonSpellTarget(
         type_AI_combat_parameters& estimate)
 {
     long bestHex = -1;
+    long value;
+    long hex;
     type_AI_spellcaster caster(this, estimate.get_group(), true);
-    for (long hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
+    for (hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
         if (InInvisibleColumn(hex))
             continue;
-        SpellID spell = SpellID(currentArmy->m_faerieDragonSpell);
-        long value = caster.getFaerieDragonSpellValue(
+        value = caster.getFaerieDragonSpellValue(
                 hex, currentArmy->numTroops * 5,
-                spell);
-        if (value <= 0)
-            continue;
-        if (bestHex >= 0 && value <= bestValue)
-            continue;
-        bestValue = value;
-        bestHex = hex;
+                currentArmy->getFaerieDragonSpell());
+        if (value > 0 && (bestHex < 0 || value > bestValue)) {
+            bestValue = value;
+            bestHex = hex;
+        }
     }
     if (bestHex < 0)
         return false;
