@@ -1321,10 +1321,10 @@ CPoint TMapEditWnd::_computeFloatingObjPos(const CPoint& point) const
 }
 
 VA(0x0046c781, 0x4e)
-CRect TMapEditWnd::_computeFloatingObjRect(const CPoint& point) const
+CRect TMapEditWnd::_computeFloatingObjRect(const CPoint& tilePos) const
 {
     assert(_m_pFloatingObj != NULL);
-    return CRect(CPoint(point.x + 1 - _m_pFloatingObj->getWidth(), point.y + 1 - _m_pFloatingObj->getHeight()),
+    return CRect(CPoint(tilePos.x + 1 - _m_pFloatingObj->getWidth(), tilePos.y + 1 - _m_pFloatingObj->getHeight()),
                  CSize(_m_pFloatingObj->getWidth(), _m_pFloatingObj->getHeight()));
 }
 

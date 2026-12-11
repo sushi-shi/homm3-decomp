@@ -123,7 +123,7 @@ private:
     bool _copySelectedObject();
     TMapLayerObjectID _pickObject(const CPoint& point) const;
     CPoint _computeFloatingObjPos(const CPoint& point) const;
-    CRect _computeFloatingObjRect(const CPoint& point) const;
+    CRect _computeFloatingObjRect(const CPoint& tilePos) const;
     CSize _computeViewRectSize(int cx, int cy) const;
     CPoint _computeBrushPos(const CPoint& point) const;
     CRect _computeFillRect() const;

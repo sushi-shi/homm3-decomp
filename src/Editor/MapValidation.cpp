@@ -417,7 +417,8 @@ VA(0x0047dac4, 0x3fe)
 void TMapValidationFunc::_checkForUnreachableObjects()
 {
     // The first five directions approach from the east through the south
-    // to the west; objects entered from the north admit all neighbours.
+    // to the west; objects approachable from any direction also try the three northern
+    // neighbours.
     DATA(0x0053d9ac) static const int akDirOrder[] = {
         TILE_DIR_EAST, TILE_DIR_SOUTHEAST, TILE_DIR_SOUTH, TILE_DIR_SOUTHWEST,
         TILE_DIR_WEST, TILE_DIR_NORTHWEST, TILE_DIR_NORTH, TILE_DIR_NORTHEAST
