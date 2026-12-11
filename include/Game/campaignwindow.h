@@ -15,8 +15,9 @@ class Bitmap816;
 // follow the retail accesses.
 class TCampaignWindow : public heroWindow {
 public:
-    // Widget ids, byte-proven by the handler: the seven preview rows it
-    // sweeps live at 101..107, and the campaign selector answers 108..127 -
+    // Widget ids, byte-proven by the handler: the seven caption texts
+    // (gCampaignWindowHelp's rollover line, hidden by HideText and shown on
+    // hover) live at 101..107, and the campaign selector answers 108..127 -
     // twenty campaigns, exactly the twenty 0x50-byte rows of
     // CampaignSmacks (the handler's `lea edi,[edi+4*edi-0x21c]; shl
     // edi,4` is &CampaignSmacks[id - 108]).
@@ -25,8 +26,8 @@ public:
     // constructor's `i - firstCampaign + 0x80`, one per visible row.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
-        PREVIEW_FIRST_ID = 101,
-        PREVIEW_LAST_ID = 107,
+        CAPTION_FIRST_ID = 101,
+        CAPTION_LAST_ID = 107,
         CAMPAIGN_FIRST_ID = 108,
         CAMPAIGN_LAST_ID = 127,
         CHECK_FIRST_ID = 128
@@ -59,8 +60,9 @@ public:
     // The one campaign row that unlocks only when every other row on its
     // page is finished: the constructor seeds it available with the rest
     // of the Armageddon's Blade page and then clears it on the first
-    // incomplete sibling, skipping itself in that test. Its state is
-    // also what gates the page's forward plate.
+    // incomplete sibling, skipping itself in that test. Its state also
+    // gates the row's own locked overlay, camp1fwX.pcx ("fw" is the
+    // campaign's code, Foolhardy Waywardness, not "forward").
     enum ECampaignRows {
         CAMPAIGN_ROW_AB_SEALED = 11
     };
@@ -101,7 +103,7 @@ public:
     // The PC constructor clears 21 campaign bytes at +0x60, then stores
     // firstCampaign at +0x78.
     // +0x78. The handler subtracts it (plus 7) from a campaign id to reach
-    // that campaign's preview widget, so it is the ordinal of the first
+    // that campaign's caption widget, so it is the ordinal of the first
     // campaign the current page shows; the constructor seeds 0, 7 or 13.
     int m_firstCampaign;
 

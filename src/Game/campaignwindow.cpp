@@ -57,7 +57,7 @@ MAC_ADDRESS(0x069d8c, 0x60)
 DC_LOC(78, 5)
 void TCampaignWindow::HideText()
 {
-    for (int line = PREVIEW_FIRST_ID; line <= PREVIEW_LAST_ID; ++line) {
+    for (int line = CAPTION_FIRST_ID; line <= CAPTION_LAST_ID; ++line) {
         widget* text = GetWidget(line);
         if (text)
             text->hide();
@@ -238,7 +238,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
             preview->m_textWidth, 34,
             gCampaignWindowHelp[campaign + 1].Rollover, "medfont.fnt",
             font::HEADING_HIGHLIGHT,
-            campaign - m_firstCampaign + PREVIEW_FIRST_ID,
+            campaign - m_firstCampaign + CAPTION_FIRST_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
 
@@ -381,7 +381,7 @@ static int CampaignWindowHandler(message& msg)
                 g_campaignWindow->GetWidget(hoverID
                         - g_campaignWindow->m_firstCampaign
                         - (TCampaignWindow::CAMPAIGN_FIRST_ID
-                           - TCampaignWindow::PREVIEW_FIRST_ID))->show();
+                           - TCampaignWindow::CAPTION_FIRST_ID))->show();
                 BinkManager::playingBINK = preview->m_binkState;
                 BinkManager::playingBINK.paused = 0;
                 BinkPause(BinkManager::playingBINK.bink, 0);
