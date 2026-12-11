@@ -3137,12 +3137,6 @@ void CheckEndGame(int bForceWin)
     DATA(0x0069958c)
     static bool __inside__ = false;
 
-    int bGameWon;
-    int bGameLost;
-    int enemyCount;
-    bool tookLocalControl;
-    int i;
-
     if (!gbThisNetGotAdventureControl)
         return;
     if (gbInNewGameSetup)
@@ -3152,28 +3146,30 @@ void CheckEndGame(int bForceWin)
     if (__inside__)
         return;
     __inside__ = true;
-    bool conditionHandled = false;
+    // SoD 3.1 (/Od) copies gbRemoteOn into a local it never reads.
+    int remoteOn = gbRemoteOn;
+    int conditionHandled = 0;
     check_player_loss();
-    enemyCount = GetEnemyCount();
+    int enemyCount = GetEnemyCount();
 
-    tookLocalControl = false;
+    bool tookLocalControl = false;
     if (gbGoSolo && giCurPlayer == giSoloPos
         && !gpCurPlayer->isLocal) {
-        gpCurPlayer->isLocal = true;
         tookLocalControl = true;
+        gpCurPlayer->isLocal = true;
         gpCurPlayer->isHuman = true;
     }
 
-    bGameWon = 0;
-    bGameLost = 0;
+    int bGameWon = 0;
+    int bGameLost = 0;
     int standardVictoryAllowed = 1;
     if (DisplayVCWinLoss(gpGame->sMapHeader.m_victoryCondition, bGameWon,
-                         bGameLost, false)) {
-        conditionHandled = true;
-    }
+                         bGameLost, false))
+        conditionHandled = 1;
     if (!conditionHandled) {
-        DisplayLCWinLoss(gpGame->sMapHeader.m_lossCondition, bGameWon,
-                         bGameLost, false);
+        if (DisplayLCWinLoss(gpGame->sMapHeader.m_lossCondition, bGameWon,
+                             bGameLost, false))
+            conditionHandled = 1;
     }
     if (gpGame->sMapHeader.m_victoryCondition.Type != eVCNone
         && !gpGame->sMapHeader.m_victoryCondition.AllowNormalVictory)
@@ -3198,6 +3194,7 @@ void CheckEndGame(int bForceWin)
         NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY], NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
+        int i;
         for (i = 0; i < kNumPlayers; i++)
             if (!gpGame->playerDead[i] && gpGame->IsLocalHuman(i))
                 break;
