@@ -104,7 +104,7 @@ type_record_move_hero::type_record_move_hero(hero* _hero,
                                              type_point _destination)
 {
     m_currentHero = _hero;
-    m_restoreFlag = _hero->facing;
+    m_previousFacing = _hero->facing;
     m_direction = _direction;
     m_source = _hero->get_location();
     m_destination = _destination;
@@ -207,7 +207,7 @@ void type_record_move_hero::undo()
 {
     bool wasOnMap = m_currentHero->is_on_map();
     m_currentHero->restore_cell();
-    m_currentHero->facing = m_restoreFlag;
+    m_currentHero->facing = m_previousFacing;
     m_currentHero->mapX = m_source.x;
     m_currentHero->mapY = m_source.y;
     m_currentHero->mapZ = m_source.z;

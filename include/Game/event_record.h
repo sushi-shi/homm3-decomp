@@ -87,7 +87,7 @@ public:
 
     hero* m_currentHero;          // +0x08
     type_point m_source;           // +0x0c - hero position before the move
-    signed char m_restoreFlag;    // +0x10 - hero+0x47 snapshot (not serialized)
+    signed char m_previousFacing; // +0x10 - the hero's facing before the move (not serialized)
     signed char m_direction;       // +0x11
     type_point m_destination;      // +0x12
 };
