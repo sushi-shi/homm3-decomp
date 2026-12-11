@@ -69,7 +69,13 @@ TRmgHalfEdge::TRmgHalfEdge(
 // /Od build has it) the map editor's constructor is exact (99.79 -> 100)
 // but the game's falls to 83.35 (92.48 with the connectEdges spelling
 // alone): retail keeps the fifth createEdge and one splice out of line.
-// Not adopted until the game's budget difference is found.
+// Not adopted until the game's budget difference is found. With both /Od
+// forms the game's inline oracle (2026-12-11) is flat at 83.35 over root
+// costs 176..336 and fits only heavier callees at every site:
+// getOppositeSitePosition +6..+28, getSitePosition +9..+31, splice +2..+12
+// or createEdge +3..+5. The /Od accessors (0x60d7a0, 0x7277b0, getTwin
+// 0x60c1f0, getZone 0x60c250, getPrevious 0x60e160) are the plain field
+// reads written here, so they are not the difference.
 VA(0x005fcf60, 0x31)
 MAC_ADDRESS(0x25c184, 0x34) // anchor-callee 0x5fd308; thiscall, ret 4; Complete-only
 void TRmgHalfEdge::splice(TRmgHalfEdge* other)

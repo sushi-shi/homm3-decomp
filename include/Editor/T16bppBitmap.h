@@ -126,7 +126,14 @@ void TBitmapBase<TPixel>::destroy()
 // Residual: parameter spill homes. Explicit source-pixel pointers, a guarded
 // do/while and moving the counter declaration did not improve the match;
 // a separate row-byte count was flat; a separate row counter copied from
-// height for all four loops is 87.77 (2026-12-06).
+// height for all four loops is 87.77 (2026-12-06); `for (row = 0; row <
+// height; row++)` memcpy loops 92.25. Retail packs the memcpy byte count
+// with flags (+0x24) and its row counter with width (+0x1c), the reverse
+// loops' row counter with height, source pointer with flags and pixel
+// counter with src. The `bins` oracle (HOMM3_VC6_BIN_FIRST orders over the
+// nine temporaries and four parameters, 2026-12-11) reaches 99.97 at best
+// (`dc,46,af,a1,11a,d2,59,186,163`): everything but the byte count, which
+// then sits with height; no probed order gives the whole layout.
 template <class TPixel>
 // VA instance: TBitmapBase<unsigned short>::copy
 VA(0x0040d544, 0x16d)

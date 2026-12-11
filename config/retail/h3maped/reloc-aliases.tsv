@@ -2,3 +2,6 @@
 function_rva	target_rva	site_rva	owner	addend	occurrences
 0x000a54a7	0x001a2698	0x000a572f	?g_rmgDirections@?A0x04cdd4760342a80d@@3PAUTRmgVector@@A	0x40	1
 0x000abd5f	0x001a2698	0x000ac064	?g_rmgDirections@?A0x04cdd4760342a80d@@3PAUTRmgVector@@A	0x40	1
+0x0001e98d	0x001351f0	0x0001ea3b	_akCappedObjectTypePairs	0x20	1
+0x0001e98d	0x001351d0	0x0001eab2	_akCappedObjectTypes	0xa8	1
+0x0001e98d	0x001351ec	0x0001eb03	_akCappedObjectTypePairs	0x1c	1

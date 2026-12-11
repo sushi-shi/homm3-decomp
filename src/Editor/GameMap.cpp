@@ -3230,7 +3230,12 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // arms is flat in this form and in the `||` form (92.85).
 // The state oracle on the `||` form (2026-12-11, `--knob color`): coloring
 // group k=3 (h6, priority 25, cost tie edi=0 ebx=0) into EBX instead of EDI
-// gives 100; no priority or rotation state does.
+// gives 100; no priority or rotation state does. The zero register's group
+// (h1, priority 24: b1 +4x2, b3 +2x2, b5 +5x2, b7 +2x2, two -1 terms) at
+// 26 or more is colored first and takes EDI: `--with prio=1:2` gives 100,
+// +1 (a tie at 25) does not (2026-12-11). So the `||` form wants one more
+// zero use in a block of weight 2 or more, or the quest location's group
+// two units lighter.
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)

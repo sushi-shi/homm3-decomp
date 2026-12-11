@@ -525,7 +525,10 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
 // non-const, static with the map passed, reading the value into a local
 // first, an int& accessor for the member, a pointer local, a pointer
 // formal; a switch in the helper 96.74; static_cast<const TBasicHero*> on
-// the old hero 95.81.
+// the old hero 95.81. Retail's order is what right-to-left argument binding
+// of the two bases would give, but a static helper taking two
+// `const TBasicHero` pointers or references adds VC6's null-checked base
+// conversions (94.49, 2026-12-11).
 VA(0x00451315, 0x247)
 void TIdentifiedHeroPropsGeneralPage::OnOK()
 {
