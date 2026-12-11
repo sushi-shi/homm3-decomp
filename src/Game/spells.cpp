@@ -712,21 +712,23 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 // iGroup/iIndex and flags bAnyEffects/multiple_victims, and lists two
 // `const int damage` locals besides the two arm-level `int damage`: each
 // arm's fallback message declares its own const damage (99.98 -> 99.99%).
-// Residual (99.99%): the Destroy Undead `ArmyEffected[iGroup][iIndex]` store
-// adds the row pointer and iIndex in the other order, as does the inlined
-// MarkCreatureEffect in the mass Bloodlust loop. Local renames and hoisting
-// side and index declarations in any order are flat.
-// 2026-12-11 (lane FA, `homm3 odbuild diff CastSpell@combatManager`): the
-// /Od SoD 3.1 body (od 0x69bcb0) differs from this one in 41 places. Those
-// retail cannot show, and so candidates for the bCreatureEffect address
-// order (an operand-rank state, regalloc.md 6n): dead `= 2` stores ahead of
-// two mass-spell arms, one damage local shared by the three
-// ComputeSpellDamage arms where this body has three, the operand order of
-// one three-term sum and one product late in the body, and a table row's
-// address held in a local before three GetSprite calls. It also reads the
-// skill, spell time and obstacle directly where this body calls accessors,
-// and tests and disposes a CSprite where this body disposes a sample; which
-// of those are Complete's own changes is not established. Not attempted.
+// SoD 3.1 /Od 0x69bcb0 forms (2026-12-11, lane OG2): power declared ahead
+// of castX/castY and castX's `GetWidth() + 693 - castX` order; one
+// function-scope damage for the Magic Arrow, Ice Bolt, Lightning Bolt and
+// Implosion arms; each obstacle arm holds its TObstacleInfo row in a local
+// (Force Field's through `mastery < eMasteryAdvanced ? [0] : [1]`, which
+// is also retail's order) and Force Field and Fire Wall name the duration
+// (`const int duration = 2;`, the /Od build's dead stores); Sacrifice
+// leaves early on an invalid hex, sums power + bonus + hit points, multiplies
+// numTroops * hitPoints and sets the sacrificed flag before the pow effect.
+// Together 99.9966 -> 99.9972; the Destroy Undead row/index order residue
+// is gone. Residual: one inlined basic_string erase in the message tail
+// forms `[ecx + esi]` where we form `[esi + ecx]` (an operand-rank state;
+// `vc6 states --knob inline`: every inline decision already retail's).
+// Still not taken from /Od: it reads the Eagle Eye skill, spell times and
+// the obstacle directly where this body calls accessors, and tests and
+// disposes a CSprite where this body disposes a sample; which of those are
+// Complete's own changes is not established.
 VA(0x0059fe30, 0x2A4F)
 DC_ADDRESS(0x14f7dc, 0x2366)
 MAC_ADDRESS(0x190540, 0x29f4)  // retail largest-unadmitted row
@@ -797,13 +799,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         target = NULL;
     }
 
-    int castX;
-    int castY;
     // DC 705..714 assigns a separate power local in both arms (707 copies
     // monster_power); Mac 0x19088c keeps the `mr r31,r18` copy, and retail
     // +0x2db shows the coalesced param-home self-copy on the monster path.
-    // Mac's hero-first arm order matches retail's layout.
+    // Mac's hero-first arm order matches retail's layout. The /Od SoD 3.1
+    // frame declares it ahead of castX and castY.
     long power;
+    int castX;
+    int castY;
     if (!bIsMonsterSpell) {
         power = iSideSpellPower[currControl];
         if (traits->m_flags & SPELL_FLAG_DURATION)
@@ -824,9 +827,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             castY = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castY - 19;
         } else {
-            castX = cmbtHero[1]->GetWidth()
+            castX = cmbtHero[1]->GetWidth() + 693
                 - sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].castX + 693;
+                akHeroTraits[castingHero->id].m_sex].castX;
             castY = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castY - 19;
         }
@@ -866,6 +869,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // Keeping the expression fused into this `if` makes VC6 branch directly
     // and pulls the expanded failure helper in front of the spell switch.
     bool spellWorks;
+    int damage;
     if (bIsMonsterSpell == SPELL_CASTER_CREATURE || !target)
         spellWorks = true;
     else
@@ -909,9 +913,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
             SpellEffect(traits->m_effect, hex, 100, true);
 
+            const TObstacleInfo* shape = &QuicksandInfo[0];
             TObstacle new_quicksand = {
-                ResourceManager::GetSprite(QuicksandInfo[0].FileName),
-                &QuicksandInfo[0],
+                ResourceManager::GetSprite(shape->FileName),
+                shape,
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
                 OnNativeTerrain[1 - currControl],
@@ -964,9 +969,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
             SpellEffect(traits->m_effect, hex, 100, true);
 
+            const TObstacleInfo* shape = &LandMineInfo[0];
             TObstacle new_landmine = {
-                ResourceManager::GetSprite(LandMineInfo[0].FileName),
-                &LandMineInfo[0],
+                ResourceManager::GetSprite(shape->FileName),
+                shape,
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
                 OnNativeTerrain[1 - currControl],
@@ -990,12 +996,12 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     case eSpellForceField: {
+        const int duration = 2;
         SpellEffect(mastery >= eMasteryAdvanced ? eSpellEffectForcefield_3
                                                : eSpellEffectForcefield_2,
                     targetIndex, 100, true);
-        const TObstacleInfo* shape = &WallObstacleInfo[0];
-        if (mastery >= eMasteryAdvanced)
-            shape = &WallObstacleInfo[1];
+        const TObstacleInfo* shape = mastery < eMasteryAdvanced
+            ? &WallObstacleInfo[0] : &WallObstacleInfo[1];
 
         TObstacle new_wall = {
             ResourceManager::GetSprite(shape->FileName),
@@ -1004,7 +1010,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             static_cast<signed char>(currControl),
             1,
             0,
-            2,
+            duration,
             mastery >= eMasteryAdvanced ? eSpellEffectDispelForcefield_3
                                        : eSpellEffectDispelForcefield_2
         };
@@ -1015,22 +1021,24 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     case eSpellFireWall: {
+        const int duration = 2;
         const int damage = ComputeSpellDamage(eSpellFireWall, power,
                                               mastery, NULL, NULL, NULL, false);
         const int n_hexes = (mastery >= eMasteryAdvanced) + 2;
+        const TObstacleInfo* shape = &WallObstacleInfo[4];
         int hex = targetIndex;
         for (int i = 0; i < n_hexes; ++i) {
             SpellEffect(traits->m_effect, hex, 100, true);
 
             TObstacle new_wall = {
-                ResourceManager::GetSprite(WallObstacleInfo[4].FileName),
-                &WallObstacleInfo[4],
+                ResourceManager::GetSprite(shape->FileName),
+                shape,
                 static_cast<unsigned char>(
                     GetSpellWallHex(targetIndex, i, currControl)),
                 static_cast<signed char>(currControl),
                 1,
                 damage,
-                2,
+                duration,
                 eSpellEffectDispelFirewall_1
             };
             Obstacles.push_back(new_wall);
@@ -1052,9 +1060,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         // at 0:0x1912a0. VC6 expands this ordinary same-TU call; the older
         // Dreamcast source spells out its quick-combat/missile body here.
         animateMagicArrow(castX, castY, target);
-        int damage = ComputeSpellDamage(eSpellMagicArrow, power,
-                                        mastery, castingHero, other_hero,
-                                        target, true);
+        damage = ComputeSpellDamage(eSpellMagicArrow, power,
+                                    mastery, castingHero, other_hero,
+                                    target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = true;
         PowEffect(traits->m_effect, 1);
@@ -1070,9 +1078,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShootAnimatedMissile(castX, castY, target->MidX(), target->MidY(),
                                  5, angles, iceray_files);
         }
-        int damage = ComputeSpellDamage(eSpellIceBolt, power,
-                                        mastery, castingHero, other_hero,
-                                        target, true);
+        damage = ComputeSpellDamage(eSpellIceBolt, power,
+                                    mastery, castingHero, other_hero,
+                                    target, true);
         int deaths = target->Damage(damage);
         SAMPLE2 iceray_sample;
         if (!IsQuickCombat()) {
@@ -1102,9 +1110,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellTitansLightningBolt:
     case eSpellLightningBolt: {
         SpellEffect(eSpellEffectLightning_Bolt, target, 10, false);
-        int damage = ComputeSpellDamage(spellId, power,
-                                        mastery, castingHero, other_hero,
-                                        target, true);
+        damage = ComputeSpellDamage(spellId, power,
+                                    mastery, castingHero, other_hero,
+                                    target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = true;
         PowEffect(traits->m_effect, 1);
@@ -1114,9 +1122,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     case eSpellImplosion: {
-        int damage = ComputeSpellDamage(eSpellImplosion, power,
-                                        mastery, castingHero, other_hero,
-                                        target, true);
+        damage = ComputeSpellDamage(eSpellImplosion, power,
+                                    mastery, castingHero, other_hero,
+                                    target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = true;
         PowEffect(traits->m_effect, 1);
@@ -1492,22 +1500,23 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // stack lookup followed by the sacrifice, message/effect, and
     // resurrection in that order. Retail proves the hit-point formula and
     // the two stack-state writes independently.
-    case eSpellSacrifice:
-        if (ValidHex(secondaryIndex)) {
-            army* sacrifice_army = cell[secondaryIndex].get_army();
-            long hitPointsResurrected =
-                (akCreatureTypeTraits[sacrifice_army->armyType].hitPoints
-                 + traits->m_mastery_bonus[mastery] + power)
-                * sacrifice_army->numTroops;
-            sacrifice_army->Damage(sacrifice_army->sMonInfo.hitPoints
-                                   * sacrifice_army->numTroops);
-            sacrifice_army->bShowPowEffect = true;
-            sacrifice_army->sMonInfo.attributes |= creatureSacrificed;
-            ShowSpellMessage(bIsMonsterSpell, spellId, sacrifice_army);
-            PowEffect(eSpellEffectSacrifice_Slay, 1);
-            Resurrect(target, hitPointsResurrected, false);
-        }
+    case eSpellSacrifice: {
+        if (!ValidHex(secondaryIndex))
+            break;
+        army* sacrifice_army = cell[secondaryIndex].get_army();
+        long hitPointsResurrected =
+            (power + traits->m_mastery_bonus[mastery]
+             + akCreatureTypeTraits[sacrifice_army->armyType].hitPoints)
+            * sacrifice_army->numTroops;
+        sacrifice_army->Damage(sacrifice_army->numTroops
+                               * sacrifice_army->sMonInfo.hitPoints);
+        sacrifice_army->sMonInfo.attributes |= creatureSacrificed;
+        sacrifice_army->bShowPowEffect = true;
+        ShowSpellMessage(bIsMonsterSpell, spellId, sacrifice_army);
+        PowEffect(eSpellEffectSacrifice_Slay, 1);
+        Resurrect(target, hitPointsResurrected, false);
         break;
+    }
 
     // Dreamcast spells.cpp:1571..1597 proves the projectile, named
     // const int previous_skill local (sp+0x60 at dc 0x151432), hero-bonus
