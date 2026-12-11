@@ -890,7 +890,7 @@ public:
 class CGameHeaderInfoInitMsg : public CNetMsg {
 public:
     unsigned long m_numMaps;   // +0x14
-    bool m_netGame;   // +0x18
+    bool m_loadGameMode;   // +0x18
 
     DC_ADDRESS(0x1478a4, 0x40)
     DC_LOC(487, 5)
@@ -900,7 +900,7 @@ public:
         : CNetMsg(RS_GAME_HEADER_INFO_INIT, msgSize)
     {
         m_numMaps = numMaps;
-        m_netGame = loadGameMode;
+        m_loadGameMode = loadGameMode;
     }
 };
 
@@ -7248,7 +7248,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
     receivedMaps = false;
     receivingMaps = true;
     int count = pMsg->m_numMaps;
-    loadMode = pMsg->m_netGame;
+    loadMode = pMsg->m_loadGameMode;
     m_fileHeaders.clear();
     m_fileHeaders.resize(count);
     SelectionHeaders.clear();
