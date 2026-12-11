@@ -630,16 +630,16 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
         height = WINDOW_SCREEN_HEIGHT - startY;
     if (width <= 0 || height <= 0)
         return;
-    int savedColorCycling = colorCyclingOn;
+    int iColorCyclingSave = colorCyclingOn;
     colorCyclingOn = 0;
     if (iFadeTime == -1)
         iFadeTime = DEFAULT_FADE_TIME;
-    Bitmap16Bit target(width, height);
-    target.Grab(screenBitmap, startX, startY);
+    Bitmap16Bit bmpFizzleTarget(width, height);
+    bmpFizzleTarget.Grab(screenBitmap, startX, startY);
     for (int frame = 0; frame < 4; ++frame) {
         unsigned long next_frame_time = GameTime::Get() + iFadeTime;
         const int factor = (frame << 16) / 4;
-        const unsigned short* src = target.GetMap(0, 0);
+        const unsigned short* src = bmpFizzleTarget.GetMap(0, 0);
         unsigned short* dst = screenBitmap->GetMap(startX, startY);
         const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
         for (int y = 0; y < height; ++y) {
@@ -664,7 +664,7 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
             dst = reinterpret_cast<unsigned short*>(
                 reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
             src = reinterpret_cast<const unsigned short*>(
-                reinterpret_cast<const unsigned char*>(src) + target.GetPitch());
+                reinterpret_cast<const unsigned char*>(src) + bmpFizzleTarget.GetPitch());
             odst = reinterpret_cast<const unsigned short*>(
                 reinterpret_cast<const unsigned char*>(odst) + bmpFizzleSource->GetPitch());
         }
@@ -672,9 +672,9 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
         BlitToScreenWithPointer(startX, startY, width, height);
         GameTime::DelayTil(next_frame_time);
     }
-    target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
+    bmpFizzleTarget.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
     BlitToScreenWithPointer(startX, startY, width, height);
-    colorCyclingOn = savedColorCycling;
+    colorCyclingOn = iColorCyclingSave;
     ReleaseFizzleSource();
 }
 
@@ -891,7 +891,7 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
 
     Bitmap16Bit saved_dest(sw, sh);
     saved_dest.Grab(screenBitmap, dx, dy);
-    const unsigned short* sourcePalette = src_bmp->GetPalette().Palette;
+    const unsigned short* spal = src_bmp->GetPalette().Palette;
     for (int frame = 1; frame <= nframes; ++frame) {
         unsigned long next_frame_time = GameTime::Get() + period;
         const int factor = (frame << 16) / nframes;
@@ -905,7 +905,7 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                 const unsigned short* od = odst;
                 for (int x = 0; x < sw; ++x) {
                     if (*s) {
-                        unsigned short color = sourcePalette[*s];
+                        unsigned short color = spal[*s];
                         const int oldRed = *od & Bitmap16Bit::blue_mask;
                         const int red = color & Bitmap16Bit::blue_mask;
                         const int oldGreen = *od & Bitmap16Bit::green_mask;
@@ -933,7 +933,7 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                 unsigned short* d = dst;
                 const unsigned short* od = odst;
                 for (int x = 0; x < sw; ++x) {
-                    unsigned short color = sourcePalette[*s];
+                    unsigned short color = spal[*s];
                     const int oldRed = *od & Bitmap16Bit::blue_mask;
                     const int red = color & Bitmap16Bit::blue_mask;
                     const int oldGreen = *od & Bitmap16Bit::green_mask;
