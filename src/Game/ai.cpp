@@ -1215,7 +1215,7 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
                 if (hexesCovered < best_hexes_covered)
                     continue;
                 if (hexesCovered == best_hexes_covered) {
-                    if (client->facing == 1) {
+                    if (client->facing == FACING_RIGHT) {
                         if (tcell->refX < cell[best_hex].refX)
                             continue;
                     } else if (tcell->refX > cell[best_hex].refX) {

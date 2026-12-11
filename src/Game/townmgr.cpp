@@ -8326,7 +8326,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->GetPrimarySkill(0));
+                    iBestHero->GetPrimarySkill(ePriSkillAttack));
             Widgets.push_back(new textWidget(
                 66 * column + 258, 396, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
@@ -8334,7 +8334,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->GetPrimarySkill(1));
+                    iBestHero->GetPrimarySkill(ePriSkillDefense));
             Widgets.push_back(new textWidget(
                 66 * column + 258, 407, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
@@ -8342,7 +8342,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->GetPrimarySkill(2));
+                    iBestHero->GetPrimarySkill(ePriSkillPower));
             Widgets.push_back(new textWidget(
                 66 * column + 258, 418, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
@@ -8350,7 +8350,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->GetPrimarySkill(3));
+                    iBestHero->GetPrimarySkill(ePriSkillKnowledge));
             Widgets.push_back(new textWidget(
                 66 * column + 258, 429, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),

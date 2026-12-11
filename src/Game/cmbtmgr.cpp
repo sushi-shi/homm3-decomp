@@ -578,7 +578,7 @@ int combatManager::Open(int newPriority)
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
     if (InPlacementPhase && !IsQuickCombat() && IsHuman[tacticsSide]
-            && !(Heroes[tacticsSide]->formation & 2))
+            && !(Heroes[tacticsSide]->formation & hero::PlacementFormation))
         InPlacementPhase = false;
 
     turn_number = 0;
@@ -846,7 +846,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
         hero* combatHero = Heroes[side];
         armyGroup* group = ArmyGroups[side];
         const bool grouped =
-            combatHero && (combatHero->formation & 1) && IsHuman[side];
+            combatHero && (combatHero->formation & hero::GroupedFormation) && IsHuman[side];
         const int layout = group->GetNumArmies() - 1;
         int placed = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -1743,18 +1743,18 @@ void combatManager::SetNextArmy(int group, int index)
                 if (castingHero->IsWieldingArtifact(
                         eArtifactAngelicAlliance)) {
                     if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellPrayer, -1, 2, -1, eMasteryExpert, 10);
+                        CastSpell(eSpellPrayer, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 10);
                 }
                 if (castingHero->IsWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
                     if (HasValidSpellTarget(eSpellSlow, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellSlow, -1, 2, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellSlow, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellCurse, -1, 2, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellCurse, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellWeakness, -1, 2, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellWeakness, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellMisfortune, -1, 2, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellMisfortune, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 50);
                 }
             }
             m_artifactCastPending[currControl] = 0;

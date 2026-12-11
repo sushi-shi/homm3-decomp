@@ -459,13 +459,13 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
     m_backgroundWidget->SetPlayerPaletteColors(info.playerOwner);
     m_portrait->SetImage(akHeroTraits[info.portrait].m_large_portrait_name);
 
-    sprintf(buffer, "%d", info.GetPrimarySkill(0));
+    sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillAttack));
     m_attackText->SetText(buffer);
-    sprintf(buffer, "%d", info.GetPrimarySkill(1));
+    sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillDefense));
     m_defenseText->SetText(buffer);
-    sprintf(buffer, "%d", info.GetPrimarySkill(2));
+    sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillPower));
     m_powerText->SetText(buffer);
-    sprintf(buffer, "%d", info.GetPrimarySkill(3));
+    sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillKnowledge));
     m_knowledgeText->SetText(buffer);
 
     m_moraleIcon->SetIconFrame(

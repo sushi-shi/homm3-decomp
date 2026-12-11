@@ -1307,7 +1307,7 @@ void army::range_attack()
     if (armyType == eCreatureBallista && target->numTroops > 0
         && get_controller()
         && get_controller()->SSLevel[eSecSkillBattlefieldBallistics]
-               > 1) {
+               > eMasteryBasic) {
         range_attack(target);
     }
     if (facing != oldFacing) {
@@ -3583,11 +3583,11 @@ void army::AttackWall(int iTargetGridIndex)
         break;
 
     case eCreatureCyclops:
-        level = 1;
+        level = eMasteryBasic;
         break;
 
     case eCreatureCyclopsKing:
-        level = 2;
+        level = eMasteryAdvanced;
         break;
     }
     const type_ballistics_traits& ballistics = const_ballistics_traits[level];
@@ -3685,7 +3685,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     const int destY = combatManager::wallTargets[wall].hit_y;
 
     long startX;
-    if (facing == 1)
+    if (facing == FACING_RIGHT)
         startX = gpCombatManager->cell[gridIndex].refX
                  + sMonFrameInfo.iMissileOffset[1][0];
     else
@@ -3718,7 +3718,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
         currFrameType = cs_range_dr;
         pose = 2;
     }
-    if (facing == 1)
+    if (facing == FACING_RIGHT)
         startX = gpCombatManager->cell[gridIndex].refX
                  + sMonFrameInfo.iMissileOffset[pose][0];
     else
@@ -4674,7 +4674,7 @@ void army::cast_spell(long hex)
         SetupAnimation();
         if (dest_x > myX && facing == 0)
             shouldTurn = true;
-        if ((dest_x < myX && facing == 1) || shouldTurn)
+        if ((dest_x < myX && facing == FACING_RIGHT) || shouldTurn)
             Turn(true);
         gpCombatManager->ResetLimitCreature();
         // Direct side read: DC CastSpell has no get_owning_side call.

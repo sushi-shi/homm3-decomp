@@ -1542,7 +1542,7 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
     signed char level = our_hero->get_secondary_skill(skill);
     int oldLevel = level;
     if (oldLevel == 0)
-        const_cast<hero*>(our_hero)->SSLevel[skill] = 3;
+        const_cast<hero*>(our_hero)->SSLevel[skill] = eMasteryExpert;
     else
         const_cast<hero*>(our_hero)->SSLevel[skill] = level + 1;
 

@@ -4350,7 +4350,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
             CSetVisibilityMsg msg(point, giCurPlayer, 20);
-            TransmitRemoteData(&msg, 0x7f, false, true);
+            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
                               giCurPlayer, 20, false);
@@ -4366,7 +4366,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
             CSetVisibilityMsg msg(point, giCurPlayer, 20);
-            TransmitRemoteData(&msg, 0x7f, false, true);
+            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
                               giCurPlayer, 20, false);
@@ -4557,7 +4557,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (exitCell->type == HERO) {
             if (gbRemoteOn) {
                 CSetVisibilityMsg msg(exit_point, giCurPlayer, 1);
-                TransmitRemoteData(&msg, 0x7f, false, true);
+                TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
             }
             gpGame->SetVisibility(exit_point.x, exit_point.y, exit_point.z,
                                   giCurPlayer, 1, false);
@@ -5944,7 +5944,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         leftHero->CheckLevel();
     if (rightHero) {
         if (gbRemoteOn && rightHuman && leftHuman
-            && gpCombatManager->winner == 1) {
+            && gpCombatManager->winner == COMBAT_WINNER_RIGHT) {
             if (gpGame->IsLocalHuman(rightHero->playerOwner)) {
                 rightHero->CheckLevel();
                 CHeroLevelUpdateMsg msg(rightHero->id, rightHero->numSSs,
