@@ -978,32 +978,30 @@ type_point advManager::get_mouse_map_point() const
 // views with one braced condition each (byte-neutral). DC 1262..1265 and
 // Mac 0x82cc..0x82fc test the player's hero id ahead of GetCurrHero, and DC
 // 1420 stores the town cell in eventCell (97.87 -> 97.98).
-// Residual (99.26%): only the first get_location construction. Retail
-// inserts y in the xor form (`xor dx, [w1]` ... `and dh, 0xc3`, as the
-// retained type_obscuring_object::get_location and every other hero
-// expansion do); here C2 forwards the y store into the z insert and merges
-// the masks (`and eax, 0xffffc000`). It is not scheduling: one more
-// rotating request before request 9 moves the registers (99.59) and
-// leaves the merged form. Diagnostics of 2026-12-11, none kept: the merge
-// needs both the leading `trigger_point.x = -1` and the arrival test's
-// later `curr->mapY`. Without the first, get_location and get_target both
-// stay unmerged (retail merges get_target); with the arrival test reading
-// another field the body is retail's but for that displacement (99.9989);
-// a store to a global or through trigger_point after the MOVE_HERO stores
-// also gives retail's shape, one before the switch or to a member does
-// not. long for targetX/targetY, currHero or advCommand and a function
-// compiled ahead of this one change nothing. docs/vc6/behavior-catalog.md
-// D29 has the reduced case. The earlier residues (get_target's load order,
-// the shipyard pair) are gone at this tree.
+// The last residue (99.26%) was the first get_location construction:
+// retail inserts y in the xor form (`xor dx, [w1]` ... `and dh, 0xc3`) where
+// we merged the y and z masks (`and eax, 0xffffc000`). The cause was not in
+// this body. C2 sorts the three AND terms of the y/z insert by operand rank
+// (0xcee1) and merges only when the temporary's `w & 0x3ff` term outranks
+// the loaded y term. With equal costs the rank is a hash of symbol keys:
+// the temporary's field symbol takes the key of the last record released
+// by the inliner (0x3b10 -> list 0x9bc84), here a parameter temporary of
+// the shipyard arm's CompleteDraw(bool) expansion, and the keys handed out
+// depend on every record the earlier expansions allocated. HideRoute,
+// expanded twice above, had a heroId local and a GetCurrHeroId call that
+// neither the /Od SoD 3.1 body nor Dreamcast has; without them two records
+// fewer are allocated before the shipyard arm, this site's field symbol
+// takes key 0x3fe instead of 0x480 (rank hash 0x87eb, below the y term's
+// 0x8832, where 0x982b was above it) and get_target's keeps its merge.
+// docs/vc6/behavior-catalog.md D29.
 // Retail immediately accesses the supplied point address; all thirteen
 // adventure callers forward a valid point. The locals are declared in the
 // order the unoptimized SoD 3.1 game's frame keeps them (versions/sod-chs-2000,
 // 0x426980: one /Od slot per local, in declaration order): curr, newTown,
 // eventCell, msg, bSaveShowRoute; i, bNoMove, bFoughtBattle, bBreak in the
 // route walk (byte-neutral here).
-// No handle, heap, phase, linkage, coloring or priority state reaches
-// retail (`vc6 states`, 2026-12-10 and 2026-12-11). The body
-// and the helpers it expands equal their /Od SoD 3.1 bodies (odbuild diff).
+// The body and the helpers it expands equal their /Od SoD 3.1 bodies
+// (odbuild diff).
 VA(0x00407b80, 0xBF0)
 DC_ADDRESS(0x007a8c, 0xbb8)
 MAC_ADDRESS(0x008258, 0xa44)  // anchor-global
@@ -8360,6 +8358,14 @@ void advManager::InsertSound(int x, int y, int z, int soundPriority,
     touchedSounds ^= 1 << soundArray[iWorstPriorityPos].soundId;
 }
 
+// Retail calls the type_point constructor out of line at
+// SeedTo(curr->get_target()): the inline budget (twice this body's cost)
+// is spent there, which with Dreamcast's HideRoute holds for a body cost of
+// 612..641 tuples (`vc6 states --knob inline`). Dreamcast 10516 has the
+// final HideRoute as an unbraced else (one scope, 644 -> 642). The loop
+// index declared ahead of the `for`, as DoAdvCommand's walk has it, costs
+// three tuples less than a for-init declaration and compiles to the same
+// /Od code (639); that spelling is chosen by the budget alone.
 VA(0x00418dd0, 0x4DF)
 DC_ADDRESS(0x01c05c, 0x426)
 MAC_ADDRESS(0x019480, 0x3c8)
@@ -8393,8 +8399,8 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
         int testMobility = curr->currMobility;
         type_point point = curr->get_location();
         TTerrainType native_terrain = curr->heroArmy.GetNativeTerrain();
-
-        for (int i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
+        int i;
+        for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
             int dir = gpSearchArray->get_step(i);
             testMobility -= GetTerrainCost(curr, point, dir, testMobility);
             point.x += normalDirTable[dir].m_x;
@@ -8422,9 +8428,8 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
                 MESSAGE_WIDGET, wStat, TAdventureMapWindow::MOVE_ID,
                 widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
         }
-    } else {
+    } else
         HideRoute(bUpdateScreen, 1, 1);
-    }
     if (bUpdateScreen) {
         CompleteDraw(false);
         this->UpdateScreen(0, 0);
@@ -8434,6 +8439,11 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
 // Dreamcast advmgr.cpp:10530 -> 10534 is the unbraced button broadcast
 // (scope depth 1 -> 2) and 10550 -> 10552/10553 a positive
 // `if (bUpdateScreen)` with the braced redraw pair (depth 1 -> 3).
+// Dreamcast 10536..10546 nest the target reset in two braced ifs and read
+// gpCurPlayer->currHero directly (0x1c4de), with curr the only local; the
+// /Od SoD 3.1 body (0x43f150) has the same code and frame. The earlier
+// heroId local and GetCurrHeroId call fitted ShowRoute's inline budget and
+// cost DoAdvCommand its first get_location form.
 VA(0x00419300, 0x14C)
 DC_ADDRESS(0x01c484, 0xfc)
 MAC_ADDRESS(0x019848, 0x110)
@@ -8452,8 +8462,7 @@ void advManager::HideRoute(int bUpdateScreen, int bRemoveTarget,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 
     if (bRemoveTarget) {
-        int heroId = gpGame->GetCurrHeroId();
-        if (heroId != -1) {
+        if (gpCurPlayer->currHero != -1) {
             hero* curr = gpGame->GetCurrHero();
             curr->targetX = -1;
             curr->targetY = -1;
@@ -8503,21 +8512,24 @@ void advManager::CheckDimNextHeroBut()
 }
 
 // Dreamcast advmgr.cpp:10586 calls game::GetCurrHero.
+// The /Od SoD 3.1 body (0x43f370) reads gpCurPlayer->currHero directly,
+// constructs start from the hero's three coordinates in place and seeds
+// the partial case under `else if (!fullySeeded)`; Mac 0x19a98 is exact
+// with it.
 VA(0x004194a0, 0xC7)
 DC_ADDRESS(0x01c64c, 0x104)
-MAC_ADDRESS(0x019a98, 0x148)  // MAC_ABSTRACTION_FROM(tokens1:3f7c4740d528,52.3256): canonical game::GetCurrHeroId replaces the direct current-player read; same loads, but the inline boundary grows the CW frame by 16 bytes.
+MAC_ADDRESS(0x019a98, 0x148)
 DC_LOC(10579, 28)
 void advManager::SeedTo(type_point target)
 {
     if (!gpCurPlayer->IsLocalHuman())
         return;
 
-    int heroId = gpGame->GetCurrHeroId();
-    if (heroId == -1)
+    if (gpCurPlayer->currHero == -1)
         return;
 
     hero* currHero = gpGame->GetCurrHero();
-    type_point start = currHero->get_location();
+    type_point start(currHero->mapX, currHero->mapY, currHero->mapZ);
 
     if (!seedingValid) {
         gpSearchArray->SeedPosition(currHero, start, target,
@@ -8525,9 +8537,7 @@ void advManager::SeedTo(type_point target)
                                     cursorType == BOAT,
                                     const_normal_search,
                                     currHero->currMobility, false);
-    } else {
-        if (fullySeeded)
-            return;
+    } else if (!fullySeeded) {
         gpSearchArray->SeedPosition(currHero, start, target,
                                     PATH_UNLIMITED_MOBILITY,
                                     cursorType == BOAT,
@@ -8536,19 +8546,21 @@ void advManager::SeedTo(type_point target)
     }
 }
 
+// An early return for the remote player, as the /Od SoD 3.1 body
+// (0x43f4a0) branches.
 VA(0x00419570, 0x49)
 DC_ADDRESS(0x01c750, 0x92)
 MAC_ADDRESS(0x019be0, 0x68)
 DC_LOC(10609, 10)
 void advManager::ForceNewHover()
 {
-    if (gpCurPlayer->IsLocalHuman()) {
-        int x;
-        int y;
-        gpMouseManager->MouseCoords(x, y);
-        lastHoverX = -1;
-        ProcessHover(x, y);
-    }
+    if (!gpCurPlayer->IsLocalHuman())
+        return;
+    int x;
+    int y;
+    gpMouseManager->MouseCoords(x, y);
+    lastHoverX = -1;
+    ProcessHover(x, y);
 }
 
 VA(0x004195c0, 0x258)

@@ -76,6 +76,15 @@ Shim hooks added for the oracle:
   `0x22463` and before the coloring list is built at `0x2d504`): adds a
   delta to the back-end symbol with the given handle (`+0x1c`, found in the
   `0x9d88c` hash) after each pass that recomputed it.
+* **Operand pairs and symbol records** (passive, for operand-order
+  residues; behavior-catalog.md D29): `HOMM3_VC6_TREE_TRACE` hooks the
+  combiner's question at `0xe2ff` (`tree` / `tree-answer`: the n-ary node,
+  the two unwrapped operands, whether `0xe407` called them equal);
+  `HOMM3_VC6_SYM_TRACE` hooks the kind-4/5 record release `0x3b53` and the
+  allocator's reuse `0x1e47` and fresh `0x1e2b` paths (`symlife free |
+  reuse | fresh key= kind= type= size= ret=`). A field symbol's key, and
+  with it its rank hash, is the key of the record on top of the released
+  list when the symbol is made.
 * **C1XX heap pad**: the heap reset `0x1044efc6` sets current = limit =
   base; the shim's copy adds N to heap 0's current. Every heap-0 object
   then stands N bytes higher. A `/Yu` unit is compiled behind its `/Yc`

@@ -804,6 +804,193 @@ static void __declspec(naked) kindHook(void)
     }
 }
 
+/* Operand-pair trace of the commutative combiner (behavior-catalog.md D29).
+ * 0xe268 walks an n-ary operator node (opcode +4, kind byte +8, type word
+ * +0xa, first operand +0x18, next operand +0) and at 0xe2ff asks 0xe407
+ * whether two unwrapped operands are the same tree (0xf6f4) without side
+ * effects (0x48661); a yes rewrites the node at 0x4bd84. With
+ * HOMM3_VC6_TREE_TRACE set, every such question of the selected root is
+ * logged with the node, both operands and the answer; the call itself is
+ * replayed unchanged. */
+static int g_treeTrace;
+static void *g_treeCompare, *g_treeReturn;
+
+static void writeTree(HANDLE h, const unsigned char *n, int depth)
+{
+    unsigned long kind;
+    if (!n || IsBadReadPtr(n, 0x1c)) { writeString(h, "?"); return; }
+    kind = n[8];
+    writeString(h, "("); writeHex(h, *(const unsigned long *)(n + 4));
+    writeString(h, "/"); writeDecimal(h, kind);
+    writeString(h, "/"); writeHex(h, *(const unsigned short *)(n + 0xa));
+    if (kind >= 1 && kind <= 11) {
+        const unsigned char *sym = *(const unsigned char *const *)(n + 0x14);
+        writeString(h, " "); writeHex(h, (unsigned long)sym);
+        writeString(h, ":"); writeHex(h, *(const unsigned long *)(n + 0x18));
+        if ((kind == 1 || kind == 2) && sym && !IsBadReadPtr(sym, 0x20)) {
+            writeString(h, " h"); writeHex(h, *(const unsigned long *)(sym + 0x1c));
+            writeString(h, "k"); writeDecimal(h, sym[4]);
+        }
+    } else if (depth < 12) {
+        const unsigned char *c = *(const unsigned char *const *)(n + 0x18);
+        int count = 0;
+        while (c && !IsBadReadPtr(c, 0x1c) && count++ < 12) {
+            writeString(h, " "); writeTree(h, c, depth + 1);
+            c = *(const unsigned char *const *)c;
+        }
+    }
+    writeString(h, ")");
+}
+
+static void __cdecl treePair(const unsigned char *a, const unsigned char *b,
+                             const unsigned char *node, unsigned long op)
+{
+    DWORD lastError;
+    HANDLE h;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "tree root="); writeHex(h, g_root);
+        writeString(h, " op="); writeHex(h, op);
+        writeString(h, " node="); writeTree(h, node, 0);
+        writeString(h, " a="); writeTree(h, a, 0);
+        writeString(h, " b="); writeTree(h, b, 0);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __cdecl treeAnswer(unsigned long answer)
+{
+    DWORD lastError;
+    HANDLE h;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "tree-answer "); writeDecimal(h, answer);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) treeHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push esi
+        push ebx
+        push edx
+        push ecx
+        call treePair
+        add esp, 16
+        popad
+        popfd
+        call dword ptr [g_treeCompare]
+        pushfd
+        pushad
+        push eax
+        call treeAnswer
+        add esp, 4
+        popad
+        popfd
+        jmp dword ptr [g_treeReturn]
+    }
+}
+
+/* Symbol-record life (behavior-catalog.md D29). Kind-4/5 symbols (locals,
+ * temporaries, field symbols) are released by 0x3b10 onto the LIFO list
+ * 0x9bc84 and keep their key (+0x1c); the allocator 0x1da6 takes that
+ * list's head (0x1e47) before a fresh arena record (0x1e2b). A field
+ * symbol's key feeds its operand-rank hash, so which released temporary a
+ * new field symbol replaces decides operand orders. With
+ * HOMM3_VC6_SYM_TRACE set, every release, reuse and fresh record of the
+ * selected root is logged with key, kind, type and the caller. */
+static int g_symTrace;
+static void *g_symFreeReturn, *g_symReuseReturn, *g_symFreshReturn;
+static unsigned long *g_symFreeHead, *g_symArenaContext;
+
+static void __cdecl symEvent(const unsigned char *sym, unsigned long caller,
+                             unsigned long what)
+{
+    DWORD lastError;
+    HANDLE h;
+    if (!g_selected || !sym || IsBadReadPtr(sym, 0x28)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, what == 0 ? "symlife free key=" : what == 1
+                    ? "symlife reuse key=" : "symlife fresh key=");
+        writeHex(h, *(const unsigned long *)(sym + 0x1c));
+        writeString(h, " kind="); writeDecimal(h, sym[4]);
+        writeString(h, " type="); writeHex(h, *(const unsigned short *)(sym + 0x10));
+        writeString(h, " size="); writeHex(h, *(const unsigned long *)(sym + 0x20));
+        writeString(h, " ret="); writeHex(h, caller - (unsigned long)g_real);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) symFreeHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, dword ptr [esp + 2ch]
+        push 0
+        push eax
+        push esi
+        call symEvent
+        add esp, 12
+        popad
+        popfd
+        mov eax, dword ptr [g_symFreeHead]
+        mov eax, dword ptr [eax]
+        jmp dword ptr [g_symFreeReturn]
+    }
+}
+
+static void __declspec(naked) symReuseHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, dword ptr [esp + 2ch]
+        push 1
+        push eax
+        push esi
+        call symEvent
+        add esp, 12
+        popad
+        popfd
+        mov edx, dword ptr [esi + 28h]
+        mov ecx, 15h
+        jmp dword ptr [g_symReuseReturn]
+    }
+}
+
+static void __declspec(naked) symFreshHook(void)
+{
+    __asm {
+        mov esi, dword ptr [eax + 4]
+        pushfd
+        pushad
+        mov eax, dword ptr [esp + 2ch]
+        push 2
+        push eax
+        push esi
+        call symEvent
+        add esp, 12
+        popad
+        popfd
+        mov ecx, dword ptr [g_symArenaContext]
+        mov ecx, dword ptr [ecx]
+        jmp dword ptr [g_symFreshReturn]
+    }
+}
+
 /* Volatile-register rotation (regalloc.md section 3a). The scratch selector
  * 0x33273 takes its rotating path at 0x332d5, where it loads the cursor
  * 0x9d710: a pointer into the preference table 0xadff4 whose first three
@@ -2434,6 +2621,33 @@ static int installInlineTrace(void)
         g_kindNext = (char *)g_real + 0x736f;
         g_kindTaken = (char *)g_real + 0x74d8;
         if (!patchHook(0x7365, kindHook, kindBytes, sizeof kindBytes)) return 0;
+    }
+    {
+        char flag[8];
+        g_symTrace = GetEnvironmentVariableA("HOMM3_VC6_SYM_TRACE", flag, sizeof flag) != 0;
+    }
+    if (g_symTrace) {
+        static const unsigned char freeBytes[] = {0xa1,0x84,0xbc,0x79,0x10};
+        static const unsigned char reuseBytes[] = {0x8b,0x56,0x28,0xb9,0x15,0x00,0x00,0x00};
+        static const unsigned char freshBytes[] = {0x8b,0x70,0x04,0x8b,0x0d,0x80,0xbc,0x79,0x10};
+        g_symFreeHead = (unsigned long *)((char *)g_real + 0x9bc84);
+        g_symArenaContext = (unsigned long *)((char *)g_real + 0x9bc80);
+        g_symFreeReturn = (char *)g_real + 0x3b58;
+        g_symReuseReturn = (char *)g_real + 0x1e4f;
+        g_symFreshReturn = (char *)g_real + 0x1e34;
+        if (!patchHook(0x3b53, symFreeHook, freeBytes, sizeof freeBytes)) return 0;
+        if (!patchHook(0x1e47, symReuseHook, reuseBytes, sizeof reuseBytes)) return 0;
+        if (!patchHook(0x1e2b, symFreshHook, freshBytes, sizeof freshBytes)) return 0;
+    }
+    {
+        char flag[8];
+        g_treeTrace = GetEnvironmentVariableA("HOMM3_VC6_TREE_TRACE", flag, sizeof flag) != 0;
+    }
+    if (g_treeTrace) {
+        static const unsigned char treeBytes[] = {0xe8,0x03,0x01,0x00,0x00};
+        g_treeCompare = (char *)g_real + 0xe407;
+        g_treeReturn = (char *)g_real + 0xe304;
+        if (!patchHook(0xe2ff, treeHook, treeBytes, sizeof treeBytes)) return 0;
     }
     {
         char flag[8];
