@@ -1052,10 +1052,11 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
 // Unrecorded row 1975 is the source increment: `*pixelSrc` is read and
 // incremented after the store.
 //
-// Dead in retail (SoD 3.1 /Od 0x732140, unconfirmed in Complete): the pass
-// count FadeToBlack loops to, declared here too but never read. FADE_PERIOD
-// first, the masks spelled plain | shifted and the second time's own local
-// are /Od's form; DC's next_fade_time and time1 name the first two.
+// Dead in retail (never read; SoD 3.1 /Od 0x732140, unconfirmed in
+// Complete): the pass count FadeToBlack loops to, declared here too.
+// SoD 3.1 /Od 0x732140 form: FADE_PERIOD first, the masks spelled plain |
+// shifted and the second time's own local; DC's next_fade_time and time1
+// name the first two.
 VA(0x006032e0, 0x1E5)
 DC_ADDRESS(0x19c3b8, 0x230)
 MAC_ADDRESS(0x20ea78, 0x26c)  // anchor-caller

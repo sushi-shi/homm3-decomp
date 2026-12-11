@@ -7950,9 +7950,10 @@ int TCastleWindow::WindowHandler(message& msg)
 // 9127/9140 name each row through GetArmyName(type, 2); retail expands both.
 // The row bases are const shorts (DC names BUILDING_ICON_ID, the first; the
 // other names are ours) and the damage suffix is DC's cTemp.
-// Dead in retail (SoD 3.1 /Od 0x6fd850, unconfirmed in Complete): CREATURE_ID,
-// 0x11, the base nothing here reads. Its order and the text sent straight to
-// BroadcastMessage are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x6fd850, unconfirmed in
+// Complete): CREATURE_ID, 0x11, the base nothing here reads.
+// SoD 3.1 /Od 0x6fd850 form: the bases' order and the text sent straight
+// to BroadcastMessage.
 
 VA(0x005dd390, 0x67E)
 DC_ADDRESS(0x17fd08, 0x4fa)

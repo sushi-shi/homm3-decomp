@@ -3335,11 +3335,11 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
 // Both retail builds use sin(angle) for the fork's X offset and
 // cos(angle) for Y, matching DrawBolt's coordinate convention.
 //
-// Dead in retail (SoD 3.1 /Od 0x6a3cd0, unconfirmed in Complete): the
-// segment length's copy that DrawBolt is given, and two unread zeros after
-// the split chance; their meaning is unknown. The locals declared at the
-// top, the swap through i, the while loop, the fork test's continue and
-// the frame loop are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x6a3cd0, unconfirmed in
+// Complete): two zeros after the split chance; their meaning is unknown.
+// SoD 3.1 /Od 0x6a3cd0 form: the segment length's copy that DrawBolt is
+// given, the locals declared at the top, the swap through i, the while
+// loop, the fork test's continue and the frame loop.
 // SoD 3.1 (replaced in Complete): /Od 0x6a3cd0 pushes each step's union
 // with gpWindowManager->UpdateScreen; Complete scrolls the combat area to
 // it first and repaints through UpdateCombatArea only when ScrollTo did not.
@@ -3900,10 +3900,11 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
     checkRebirth();
 }
 
-// Dead in retail (SoD 3.1 /Od 0x6a5630, unconfirmed in Complete): the
-// slide's delay scaled by the combat speed, never read (the frames pass
-// the base period). The goto out of the search and the clone's code after
-// the failure message are /Od's form.
+// Dead in retail (never read; SoD 3.1 /Od 0x6a5630, unconfirmed in
+// Complete): the slide's delay scaled by the combat speed (the frames pass
+// the base period).
+// SoD 3.1 /Od 0x6a5630 form: the goto out of the search and the clone's
+// code after the failure message.
 VA(0x005a6c70, 0x405)
 DC_ADDRESS(0x155f0c, 0x370)
 MAC_ADDRESS(0x197c40, 0x4c4)

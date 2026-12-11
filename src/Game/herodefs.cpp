@@ -297,11 +297,13 @@ bool InitializeHeroClassTraitsTable()
         ++row;
     }
 
-    // Dead in retail (SoD 3.1 /Od 0x580180): the debug build sums each
-    // class's three probability rows and each town's selection column and
-    // reports a wrong total in a message box. Dreamcast's 108-line span for
-    // 0x72 bytes of code is these blocks compiled out; unconfirmed for
-    // Complete beyond that.
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x580180, unconfirmed in
+    // Complete): each class's three probability rows and each town's
+    // selection column are summed and a wrong total reported in a message
+    // box.
+    //
+    // Dreamcast's 108-line span for 0x72 bytes of code is these blocks
+    // compiled out.
 #ifdef _DEBUG
     for (i = 0; i < kNumHeroClasses; ++i) {
         int total = 0;

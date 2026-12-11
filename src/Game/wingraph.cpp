@@ -284,8 +284,9 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect);
 // empty there. The source rectangle arrives by value because the
 // DDERR_WRONGMODE recovery re-origins it in place, and the primary is the
 // implied source, re-read at each use.
-// Dead in retail (SoD 3.1 /Od 0x72ca10, unconfirmed in Complete): the debug
-// build's OutputDebugString traces of the lost surface and the mode change.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x72ca10, unconfirmed in
+// Complete): OutputDebugString traces of the lost surface and the mode
+// change.
 // SoD 3.1 (replaced in Complete): /Od 0x72ca10 loops while Blt fails, traces
 // DDERR_SURFACEBUSY and returns, and passes any other error to DDSD;
 // Complete returns on every result but DDERR_SURFACELOST.
@@ -341,8 +342,8 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
 // DDBlit keeps its source interface and retry scopes with the Windows
 // surface type. DC's signature also proves both rectangles are const
 // references (udst_rect/usrc_rect), not nullable pointers.
-// Dead in retail (SoD 3.1 /Od 0x72c360, unconfirmed in Complete): the debug
-// build's OutputDebugString trace of a lost surface in the last loop.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x72c360, unconfirmed in
+// Complete): an OutputDebugString trace of a lost surface in the last loop.
 // SoD 3.1 (replaced in Complete): /Od 0x72c360 hands the to-front arm to a
 // DDBlitToFront of its own (0x72c510, with the same traces) and its loops
 // trace and return on DDERR_SURFACEBUSY and pass any other error to DDSD.
@@ -630,9 +631,9 @@ static void DDReleaseMouseSurfaces()
 // statements: a 200-byte cTemp, every HRESULT case, one MessageBeep, the
 // low-word error code passed to wsprintfA, and the final guard reset. The
 // shared HoMM2 DDSD body supplies the source lineage.
-// Dead in retail (SoD 3.1 /Od 0x72cd20, unconfirmed in Complete):
-// RestoreDisplayMode's result kept in a local nothing reads, and an unread
-// zero after it; its meaning is unknown.
+// Dead in retail (never read; SoD 3.1 /Od 0x72cd20, unconfirmed in
+// Complete): RestoreDisplayMode's result kept in a local, and a zero after
+// it; its meaning is unknown.
 VA(0x006006E0, 0xCBF)  // DC DDSD identity + retail literals/CFG + HoMM2 lineage
 DC_ADDRESS(0x199724, 0x978)
 DC_LOC(1313, 160)
@@ -1339,9 +1340,10 @@ void DDInitGraphics()
     DDCreateMouseSurfaces();
 }
 
-// Dead in retail (SoD 3.1 /Od 0x72ecf0, unconfirmed in Complete): BeginPaint's
-// device context kept in the unused hdc parameter, and the debug build's
-// trace of the paint rectangle.
+// Dead in retail (never read; SoD 3.1 /Od 0x72ecf0, unconfirmed in
+// Complete): BeginPaint's device context kept in the hdc parameter.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x72ecf0, unconfirmed in
+// Complete): an OutputDebugString trace of the paint rectangle.
 VA(0x00601820, 0x70)
 DC_ADDRESS(0x19a440, 0x4)
 DC_LOC(1882, 30)  // DC stub

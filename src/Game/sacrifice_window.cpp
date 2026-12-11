@@ -289,11 +289,12 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
 
 // These labels use the public text subscript (DC names operator[] in both
 // widget builders).
-// SoD 3.1 /Od 0x64c1b0 differs where retail does not follow (measured
-// 2026-12-11, not adopted, not yet tested against the inline oracle): the
-// slot icons take a literal 44x44 "artifact.def" (retail 99.59%), and each
-// offering row counts up from 0 to row_size[j] in two locals of its own
-// (retail 96.80%).
+// SoD 3.1 /Od 0x64c1b0 differs where the game does not follow: the slot
+// icons take a literal 44x44 "artifact.def", and each offering row counts
+// up from 0 to row_size[j] in two locals of its own.
+//
+// Measured 2026-12-11, not adopted, not yet tested against the inline
+// oracle: 99.59% and 96.80% against the game.
 VA(0x00560380, 0xD67)
 DC_ADDRESS(0x1246b8, 0x7a8)
 MAC_ADDRESS(0x155fc0, 0x1468)  // ctor caller + dc name/order/locals

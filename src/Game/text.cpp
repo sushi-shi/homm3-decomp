@@ -374,10 +374,11 @@ const char* NewLoadSaveText[3];
 
 // These checks have empty release bodies in the DC image; the named calls
 // in the help/array initializers preserve their source boundaries and labels.
-// Dead in retail (SoD 3.1 /Od 0x6c82a0, 0x6c7460): the debug build's bodies.
-// Each compares the line (or cell) with the label the loader expects and
-// reports a mismatch in a message box; Dreamcast's 25-line spans with no
-// code are these bodies compiled out. Unconfirmed for Complete beyond that.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x6c82a0 and 0x6c7460,
+// unconfirmed in Complete): each check compares the line (or cell) with the
+// label the loader expects and reports a mismatch in a message box.
+//
+// Dreamcast's 25-line spans with no code are these bodies compiled out.
 #ifdef _DEBUG
 #include <strstream>
 #include "kbwin.h"
