@@ -391,6 +391,8 @@ void heroWindow::RestoreBackground(bool update)
     background = NULL;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x7298f0, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // This relative-motion API uses the same saved-background operations as
 // Complete's CenterWindow, with desktop 800x600 clipping. No standalone
 // MoveWindow address is claimed.
@@ -693,8 +695,9 @@ MAC_ADDRESS(0x20c094, 0x104)  // anchor-vtable (slot 9 of 0x243ce8)
 DC_LOC(1036, 77)
 int CHeroWindowEx::WindowHandler(message& msg)
 {
-    // Dead in retail (SoD 3.1 /Od 0x72a560): OnWidgetDeselect's result kept
-    // in a zeroed local nothing reads (name ours); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x72a560, unconfirmed in
+    // Complete): OnWidgetDeselect's result kept in a zeroed local nothing
+    // reads (name ours).
     int rv = 0;
     bool bExitFlag = false;
 
