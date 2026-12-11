@@ -4177,10 +4177,10 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
         UpdateGrid(0, 1);
         DrawFrame(true, false, false, 0, true, false);
         if (raised != 1)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_UNDEAD_RISE_MANY_FORMAT], raised,
+            sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_MANY_FORMAT], raised,
                     demons->GetName(raised));
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT], raised,
+            sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT], raised,
                     demons->GetName(raised));
         mainWindow->combat_message(gText, true, false);
         WaitEndSample(sound, -1);
@@ -4248,11 +4248,11 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
     if (!IsQuickCombat()) {
         // DC's only named local is hex: each use recomputes the raised count.
         if (target_army->numTroops - oldCount != 1)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_UNDEAD_RISE_MANY_FORMAT],
+            sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_MANY_FORMAT],
                     target_army->numTroops - oldCount,
                     target_army->GetName(target_army->numTroops - oldCount));
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT],
+            sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT],
                     target_army->numTroops - oldCount,
                     target_army->GetName(target_army->numTroops - oldCount));
         mainWindow->combat_message(gText, true, false);
