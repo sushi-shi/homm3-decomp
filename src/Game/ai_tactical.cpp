@@ -969,20 +969,22 @@ DC_LOC(1094, 25)
 void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) const
 {
     long targetSide = 1 - our_group;
+    long bestValue = 0;
+    long value;
+    army* target;
     for (long i = 0; i < gpCombatManager->numArmies[targetSide]; ++i) {
-        army* target = &gpCombatManager->Armies[targetSide][i];
+        target = &gpCombatManager->Armies[targetSide][i];
         long creatureCast = is_creature_spell != 0;
-        if (!target->Is(creatureImmobilized)
-                && gpCombatManager->ValidSpellTargetArmy(eSpellChainLightning,
-                                                   our_group, target, true,
-                                                   creatureCast)) {
-            long value = get_chain_lightning_value(choice.power,
-                                                    choice.mastery, target);
-            if (value > choice.value) {
-                choice.value = value;
-                choice.target_hex = target->gridIndex;
-                choice.cast_now = true;
-            }
+        if (target->Is(creatureImmobilized)
+                || !gpCombatManager->ValidSpellTargetArmy(eSpellChainLightning,
+                                                    our_group, target, true,
+                                                    creatureCast))
+            continue;
+        value = get_chain_lightning_value(choice.power, choice.mastery, target);
+        if (value > choice.value) {
+            choice.value = value;
+            choice.target_hex = target->gridIndex;
+            choice.cast_now = true;
         }
     }
 }
@@ -1158,12 +1160,14 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
     if (our_army->Is(creatureNoMorale))
         return 0;
     long bonus = akSpellTraits[eSpellMirth].m_mastery_bonus[caster.mastery];
-    double increase = AI_value_of_morale(our_army->GetMorale(true), bonus);
+    long side = our_army->group;
+    long morale = our_army->GetMorale(true);
+    double increase = AI_value_of_morale(morale, bonus);
     if (increase == 0.0)
         return 0;
     double scale = get_duration(caster.duration, our_army->Is(creatureDone));
-    double modifier = static_cast<double>(our_army->get_total_combat_value(estimate.lowest_attack,
-                                                                        estimate.lowest_defense));
+    long modifier = our_army->get_total_combat_value(estimate.lowest_attack,
+                                                     estimate.lowest_defense);
     return static_cast<long>(modifier * scale * increase);
 }
 
@@ -1182,7 +1186,9 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
     if (win_likely)
         return 0;
     long change = akSpellTraits[eSpellSorrow].m_mastery_bonus[caster.mastery];
-    double increase = -AI_value_of_morale(enemy->GetMorale(true), -change);
+    long side = enemy->group;
+    long morale = enemy->GetMorale(true);
+    double increase = -AI_value_of_morale(morale, -change);
     if (increase == 0.0)
         return 0;
     if (caster.check_resistance) {
@@ -1191,8 +1197,8 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
                                                                false, true, creatureCast);
     }
     double scale = get_duration(caster.duration, enemy->Is(creatureDone));
-    double modifier = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
-                                                                     estimate.lowest_defense));
+    long modifier = enemy->get_total_combat_value(estimate.lowest_attack,
+                                                  estimate.lowest_defense);
     return static_cast<long>(modifier * scale * increase);
 }
 
@@ -1213,6 +1219,7 @@ long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_d
     if (enemy == NULL || our_army->get_AI_target_time() > 1)
         return 0;
     long bonus = akSpellTraits[eSpellFortune].m_mastery_bonus[caster.mastery];
+    long side = our_army->group;
     long luck = our_army->GetLuck(false);
     long average_damage = our_army->get_average_damage(*enemy, our_army->can_shoot(NULL),
                                                our_army->numTroops, false, 0);
@@ -1220,21 +1227,21 @@ long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_d
     long value = 0;
     if (luck >= 3)
         return 0;
-    if (bonus + luck <= -3)
+    if (luck + bonus <= -3)
         return 0;
-    if (bonus + luck > 3)
+    if (luck + bonus > 3)
         bonus = 3 - luck;
     if (luck < 0) {
-        if (bonus + luck > 0)
+        if (luck + bonus > 0)
             strikes = -luck;
         else
             strikes = bonus;
         value = get_attack_boost_value(our_army, enemy,
             average_damage / 2, caster.duration, 2.0) * strikes / 24;
     }
-    if (bonus + luck > 0) {
+    if (luck + bonus > 0) {
         if (luck < 0)
-            strikes = bonus + luck;
+            strikes = luck + bonus;
         else
             strikes = bonus;
         value += get_attack_boost_value(our_army, enemy,
@@ -1476,7 +1483,9 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
     if (estimate.kills_only)
         return 0;
     long change = akSpellTraits[eSpellMisfortune].m_mastery_bonus[caster.mastery];
-    double increase = -AI_value_of_luck(enemy->GetLuck(true), -change);
+    long side = enemy->group;
+    long luck = enemy->GetLuck(true);
+    double increase = -AI_value_of_luck(luck, -change);
     if (increase == 0.0)
         return 0;
     if (caster.check_resistance) {
@@ -1485,8 +1494,8 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
                                                                false, true, creatureCast);
     }
     double scale = get_duration(caster.duration, enemy->Is(creatureDone));
-    double modifier = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
-                                                                     estimate.lowest_defense));
+    long modifier = enemy->get_total_combat_value(estimate.lowest_attack,
+                                                  estimate.lowest_defense);
     return static_cast<long>(modifier * scale * increase);
 }
 
@@ -2124,17 +2133,21 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
         return;
     }
     type_enchant_func valueOf = get_enchantment_function(choice.spell);
+    const army* target;
+    long i;
+    unsigned long flags = akSpellTraits[choice.spell].m_flags;
     long value = 0;
-    for (long i = 0; i < gpCombatManager->numArmies[group]; i++) {
-        const army* target = &gpCombatManager->Armies[group][i];
+    for (i = 0; i < gpCombatManager->numArmies[group]; i++) {
+        target = &gpCombatManager->Armies[group][i];
         if (target->cannot_attack())
             continue;
         if (target->get_spell_time(choice.spell))
             continue;
         long creatureCast = is_creature_spell != 0;
-        if (gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, true,
-                                            creatureCast))
-            value += (this->*valueOf)(target, choice);
+        if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, true,
+                                             creatureCast))
+            continue;
+        value += (this->*valueOf)(target, choice);
     }
     choice.cast_now = true;
     choice.value = value;
