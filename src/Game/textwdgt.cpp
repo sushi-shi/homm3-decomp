@@ -62,6 +62,8 @@ textWidget::~textWidget()
 
 // Complete has no widget::focusable member; the remaining fields and calls
 // are shared with the retained parameterized constructor.
+// SoD 3.1 (replaced in Complete): /Od 0x6cd150 has the same body without
+// the focusable parameter (ret 0x28); Dreamcast's signature has it.
 DC_ADDRESS(0x164d68, 0x6c)
 DC_LOC(102, 14)
 void textWidget::initialize(int x, int y, int w, int h, int id, int style,
