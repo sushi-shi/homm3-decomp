@@ -133,7 +133,7 @@ under that rule.
 | file constants `g_mapFormatSod/Roe/Ab` (newgame), `g_aiDayOfWeekSunday` (ai_player), `g_heroXeron` (hero), `g_mapHeaderPlayerCount` (game), `g_gamePlayerCount` (kb) | merged into `EMapFormatVersion`, `DAY_OF_WEEK_SUNDAY`, `heroIdXeron`, `NUM_PLAYERS` | each compared the field its enum owns: `m_mapHeader.m_version`, `game::m_day`, `hero::m_id`, the per-seat loops |
 | `ERmgMapVersion` / `EGameVersion` | retain apart | the map editor converts with an identity switch in two places; the lobby's request version now spells `RMG_MAP_*` without a cast |
 | `ECampaignSets` / `EGameVersion` | retain apart | a page index passed as a literal; the set window's own ids run the other way |
-| `EFacing`, `ELastAliveSide`, `ECombatWinner`, `ESwapSelectSide` | retain apart | a stack's orientation, `1 - winner`, the combat verdict, the trade screen's source hero |
+| `EFacing`, `ELosingSide`, `ECombatWinner`, `ESwapSelectSide` | retain apart | a stack's orientation, `1 - winner`, the combat verdict, the trade screen's source hero |
 | `EFileError` / `ERandomMapResult` | retain apart | two readers' results; only ok and open-failed coincide |
 | `CHotSeatMan::MAX_PLAYERS` | merged | the common seat count is available to all users of `remote.h` from `playercount.h` |
 | editor-internal clusters | pending or untouched | per-class aliases already initialised from their owner (`IDD`, `_s_kNumCreatureStacks`, `s_kNumNumTeamsRadios`) need no merge; the map name limits and the two artifact dialogs' slot constants are leads |

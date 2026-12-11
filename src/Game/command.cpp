@@ -1724,13 +1724,13 @@ DC_LOC(2504, 262)
 void combatManager::DoVictory(int winningGroup)
 {
     int iLastAliveSideIndex = 1 - winningGroup;
-    if (iLastAliveSideIndex == LAST_ALIVE_ATTACKER) {
+    if (iLastAliveSideIndex == LOSING_SIDE_ATTACKER) {
         if (Heroes[0])
             Heroes[0]->remove_artifact(eArtifactHolyGrail);
-    } else if (iLastAliveSideIndex == LAST_ALIVE_DEFENDER) {
+    } else if (iLastAliveSideIndex == LOSING_SIDE_DEFENDER) {
         if (Heroes[1])
             Heroes[1]->remove_artifact(eArtifactHolyGrail);
-    } else if (iLastAliveSideIndex == LAST_ALIVE_NEITHER) {
+    } else if (iLastAliveSideIndex == LOSING_SIDE_BOTH) {
         if (Heroes[0])
             Heroes[0]->remove_artifact(eArtifactHolyGrail);
         if (Heroes[1])

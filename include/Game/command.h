@@ -22,10 +22,12 @@ enum EVictoryDialog {
     VICTORY_DIALOG_PAGE_SIZE = 8
 };
 
-enum ELastAliveSide {
-    LAST_ALIVE_ATTACKER = 0,
-    LAST_ALIVE_DEFENDER = 1,
-    LAST_ALIVE_NEITHER = 2
+// DoVictory's Grail test: 1 - winningGroup, the side that lost the
+// battle (2 when nobody won, so both heroes lose the Grail).
+enum ELosingSide {
+    LOSING_SIDE_ATTACKER = 0,
+    LOSING_SIDE_DEFENDER = 1,
+    LOSING_SIDE_BOTH = 2
 };
 
 // The two remote combat-control player positions. Dreamcast publishes the
