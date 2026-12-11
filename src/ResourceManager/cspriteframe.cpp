@@ -2387,7 +2387,16 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 // DrawSpellEffect 99.95-99.98%). The game's retail object does run the
 // std::ctype<wchar_t>::id guard (docs/vc6/runtime-link.md), yet needs `$S12`;
 // only an include after DrawSpellEffect gives both. What numbers thirteen
-// more entities before EncodeGeneral in the editor's object is open. Moving
+// more entities before EncodeGeneral in the editor's object is open
+// (HOMM3_C1XX_SLOG, 2026-12-11: today's editor compile draws five
+// static-member numbers, two initializers, then the guards from `$S12`).
+// <new> anywhere in the unit, even after ~CSpriteFrame, gives operator
+// delete its throw() and drops the destructor's EH frame (47.16), so the
+// editor's object never saw <new>; every standard header that reaches
+// `$S25` (<string>, <istream>, <sstream>, <strstream>, <fstream>, <bitset>
+// through gamecontext.h) brings it. The Libraries headers forced alone or
+// together reach `$S17` at most (csprite.h with exceptions.h); windows.h
+// and the MFC headers do not compile in this unit. Moving
 // Draw's or DrawCreatureImpl's static to the top of its function reordered
 // them but reached neither layout.
 // A single row cursor. The three-quarter blend evaluates its div2mask term
