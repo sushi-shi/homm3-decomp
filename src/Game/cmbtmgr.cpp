@@ -986,6 +986,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     Heroes[1] = rightHero;
     ArmyGroups[1] = rightArmyGroup;
     for (int i = 0; i < 2; i++) {
+        hero* sideHero = Heroes[i];
         if (iPlayer[i] >= 0) {
             IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
             IsLocalHuman[i] = gpGame->IsLocalHuman(iPlayer[i]);
@@ -2726,6 +2727,7 @@ MAC_ADDRESS(0x07388c, 0x134)
 DC_LOC(3531, 26)
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
+    const int maxShotRange = 10;
     int side = attacker->get_controlling_side();
     if (Heroes[side]
             && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)
@@ -2740,12 +2742,12 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
     int dest = defender->gridIndex;
     if (attacker->Is(creatureDoubleWide))
         source = attacker->get_second_grid_index();
-    if (get_distance(source, dest) <= 10)
+    if (get_distance(source, dest) <= maxShotRange)
         return false;
     if (!defender->Is(creatureDoubleWide))
         return true;
     dest = defender->get_second_grid_index();
-    return get_distance(source, dest) > 10;
+    return get_distance(source, dest) > maxShotRange;
 }
 
 VA(0x00467840, 0x1B6)
@@ -3163,33 +3165,38 @@ MAC_ADDRESS(0x074dcc, 0x120)
 DC_LOC(4090, 60)
 void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 {
-    if (thisArmy) {
-        int x = cell[thisArmy->gridIndex].refX - 149;
-        int y = cell[thisArmy->gridIndex].refY - 140;
-        if (x < 0)
-            x = 0;
-        else if (x > 502)
-            x = 502;
-        if (y < 0)
-            y = 0;
-        else if (y > 275)
-            y = 275;
+    if (!thisArmy)
+        return;
+    // SoD 3.1 (/Od) keeps the window's unread width and height.
+    int width = 298;
+    int height = 281;
+    int x = cell[thisArmy->gridIndex].refX;
+    int y = cell[thisArmy->gridIndex].refY;
+    x -= 149;
+    y -= 140;
+    if (x < 0)
+        x = 0;
+    if (x > 502)
+        x = 502;
+    if (y < 0)
+        y = 0;
+    if (y > 275)
+        y = 275;
 
-        TViewArmyWindow* view = new TViewArmyWindow(
-            thisArmy, x, y, static_cast<unsigned char>(!isQuickView));
-        if (isQuickView) {
-            view->QuickView();
-        } else {
-            view->DoModal();
-            if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
-                InitiateSpell(
-                    static_cast<SpellID>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                if (giNextAction == COMBAT_ACTION_CAST_SPELL)
-                    giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
-            }
+    TViewArmyWindow* view = new TViewArmyWindow(
+        thisArmy, x, y, static_cast<unsigned char>(!isQuickView));
+    if (isQuickView) {
+        view->QuickView();
+    } else {
+        view->DoModal();
+        if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
+            InitiateSpell(thisArmy->getFaerieDragonSpell(), 1);
+            if (giNextAction == COMBAT_ACTION_CAST_SPELL)
+                giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
         }
-        delete view;
     }
+    if (view)
+        delete view;
 }
 
 // TSpellEffectID is a source-proven enum;
