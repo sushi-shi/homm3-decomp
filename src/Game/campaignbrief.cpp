@@ -572,6 +572,14 @@ void TCampaignBrief::updateDifficultyButtons()
 // numPreReqs and w are declared after bitMask (the /Od frame; only w's own
 // slot still differs). The residue is not an /Od-shape difference: the
 // constructor is /Od-equal but for that slot.
+// 2026-12-11 (lane OG2): `vc6 states --knob handles` now asks +47 (= -17)
+// mod 64 handles anywhere from the top of the unit up to saveHeader
+// (0x4ffe): saveHeader, the vtable, gText, gpGame and akCampaignMapTraits
+// must move together, gConfig, the file statics, npos and the empty literal
+// are inert. No source fact found for it: prefs.h after palette.h (-60) is
+// flat, and the /Od object emits the same functions before the constructor
+// as ours (UpdateAllyEnemyFlags and UpdateBonusIcons included, unpaired
+// only by their bodies).
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
