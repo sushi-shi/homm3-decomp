@@ -257,9 +257,10 @@ MAC_ADDRESS(0x25e3f8, 0x6c)
 DC_LOC(75, 28)  // DC stub
 void VideoSoundOnOff(int on)
 {
-    // Dead in retail (SoD 3.1 /Od 0x68f0a0): each arm picks the playing
-    // track, video first, into a local nothing reads (names ours), the
-    // handle a per-track volume call would take; unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x68f0a0, unconfirmed in
+    // Complete): each arm picks the playing track, video first, into a local
+    // nothing reads (names ours), the handle a per-track volume call would
+    // take.
     if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
         Smack* smack = NULL;
         if (SmackManager::g_playingSmackState.m_smack)
@@ -807,8 +808,9 @@ MAC_ADDRESS(0x25f474, 0x270)
 Smack* openSmackerTrack(const char* stem, unsigned long flags,
                         unsigned long extraFlags)
 {
-    // Dead in retail (SoD 3.1 /Od 0x690b60): each SetFilePointer result
-    // stored in a local nothing reads (name ours); unconfirmed.
+    // Dead in retail (never read; SoD 3.1 /Od 0x690b60, unconfirmed in
+    // Complete): each SetFilePointer result stored in a local nothing reads
+    // (name ours).
     int i;
     unsigned long position;
     char name[40];
