@@ -147,7 +147,9 @@ public:
     // TownTypeTraits.cpp's table at start-up.
     static const TTypeTraits* s_akTypeTraits;
 
-    // A bonus to each generator's weekly growth, up to s_kMax. /OPT:ICF
+    // The creatures a town event adds to each dwelling's available
+    // population when it fires (town.cpp's event reward), up to s_kMax;
+    // weekly growth is not changed. /OPT:ICF
     // folds get and set onto TResourceQuantities' identical accessors.
     class TGeneratorBonuses {
     public:

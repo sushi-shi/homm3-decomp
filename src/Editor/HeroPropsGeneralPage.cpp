@@ -110,7 +110,7 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
 {
     GetDlgItem(IDC_EXPERIENCE_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kExperienceStaticStr);
     GetDlgItem(IDC_PATROL_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kPatrolStaticStr);
-    GetDlgItem(IDC_CUSTOMIZE_EXPERIENCE_CHECK)->SetWindowText(SHeroPropsGeneralPageText::kCustomizeGenderCheckStr);
+    GetDlgItem(IDC_CUSTOMIZE_EXPERIENCE_CHECK)->SetWindowText(SHeroPropsGeneralPageText::kCustomizeExperienceCheckStr);
     _m_bModified = false;
     _m_bCustomExperience = _m_pNewHero->getBCustomExperience();
     _m_experience = _m_bCustomExperience ? _m_pNewHero->getExperience() : 0;

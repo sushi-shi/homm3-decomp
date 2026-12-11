@@ -523,7 +523,7 @@ DATA(0x005a05cc) const char* const& kMaleStr = akStringImp[11];
 DATA(0x005a061c) const char* const& kFemaleStr = akStringImp[12];
 DATA(0x005a0610) const char* const& kMaleRadioStr = akStringImp[13];
 DATA(0x005a0638) const char* const& kFemaleRadioStr = akStringImp[14];
-DATA(0x005a05bc) const char* const& kCustomizeGenderCheckStr = akStringImp[15];
+DATA(0x005a05bc) const char* const& kCustomizeExperienceCheckStr = akStringImp[15];
 }
 
 namespace SHeroPropsCreaturesPageText {
