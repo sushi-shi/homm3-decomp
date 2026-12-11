@@ -176,8 +176,9 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     } else {
         // No hero on this side: name the side's strongest surviving stack
         // instead, ranked by the embedded traits row's AI value, and say it
-        // in the plural as soon as more than one stack is alive. The war
-        // machine (0x95) never counts.
+        // in the plural as soon as more than one stack is alive. The Arrow
+        // Tower (0x95) never counts. The native `type` local holds the
+        // chosen SLOT, not a creature type.
         long amount = 0;
         TCreatureType type = TCreatureType(0);
         int numMons = 0;

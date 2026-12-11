@@ -63,12 +63,12 @@ SIZE(TCombatResultsWindow, 0x4c);
 // and the only other site in the image that touches it is command.obj's
 // DoVictory (0x477470), which reads it.
 extern int combatMusic;
-// Retail .data 0x6701a8, the six MP3 names the flag above selects,
+// Retail .data 0x6701a8, the six MP3 names the index above selects,
 // READ FROM THE IMAGE in order: "win battle", "losecombat",
 // "defend castle", "retreat battle", "surrender battle", "losecastle" -
 // which is exactly the 0..5 domain this file's own body assigns. The
 // only proven reader is command.obj's DoVictory (0x477470), which loads
-// `[4*gCombatResultFlag695014 + 0x6701a8]` straight into
+// `[4*combatMusic + 0x6701a8]` straight into
 // soundManager::StartMP3; declared here beside its index rather than in
 // command.h because the two are one datum. Defined in
 // combatresultswindow.cpp.
