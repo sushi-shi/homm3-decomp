@@ -128,9 +128,9 @@ VA_COMPGEN(0x0048010d, 0x5, IMPLICIT_DTOR, TMapView_set)
 // The 17-byte std::_Construct body that the pointer and enum set inserts
 // (set<TMapView*>, set<TMapDoc*>, set<THeroClass>) and GameMap's
 // set<THeroID> call in retail; /OPT:ICF folds the identical scalar copies onto
-// it. Keyed as the int copy (resourcemanager.cpp claims a second, unfolded one
-// at 0x4de4d0).
-VA_COMPGEN(0x00486b63, 0x11, STD_CONSTRUCT, int)
+// it. Keyed as this unit's own TMapView* copy (resourcemanager.cpp claims a
+// second, unfolded one at 0x4de4d0).
+VA_COMPGEN(0x00486b63, 0x11, STD_CONSTRUCT, TMapView_ptr)
 
 VA(0x00480112, 0x6)
 BEGIN_MESSAGE_MAP(TObjectPropsDlg, CDialog)
