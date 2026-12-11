@@ -48,9 +48,13 @@ changes, reported apart and not counted as misses:
   `LineLength`, `LineWidth`, `LongestLineWidth`, `LongestWrappedLineWidth`,
   `fillLinesVector` step over a byte above 0xa0 (found by scanning every
   paired /Od body for `cmp reg, 0xa0` that ours lacks; no other function
-  has it);
-- `widget::widget(short x6)`: SoD 3.1 zeroes three more fields and reports
-  an off-screen rectangle through an `ostringstream` message box.
+  has it).
+
+`widget::widget(short x6)` was listed too, as zeroing three more fields
+and an `ostringstream` report; the three fields are Complete's own, stored
+earlier, and the `ostrstream` off-screen report is `_DEBUG` code (DC's
+release body leaves a 22-line gap in its place). Our source keeps it under
+`#ifdef _DEBUG` and the body is exact at /Od /ZI /D_DEBUG.
 
 `randomize_witch_hut` was listed too, as Complete's mask filtering; SoD 3.1
 filters through the map's disabled skills as well (`game+0x4e658`), and
@@ -59,8 +63,11 @@ the body now has the /Od shape.
 The /Od build links the debug CRT (`_CrtDbgReport`, `dbgheap.c`), so
 `_DEBUG` code is present: `widget`'s report, the `ostringstream` diagnostic
 in `resource::dispose`, `OutputDebugStringA` in `DDBlit` and
-`DDRestoreSurfaces`. Only `widget` is excepted; the other three also differ
-in leads of their own.
+`DDRestoreSurfaces`, the `DEBUG_TRACE` lines. `homm3 odbuild compile`
+therefore defines `_DEBUG` (`OD_FLAGS`); over ai, game and kb that raised
+LoadGame 79.64 -> 93.81, choose_shooter_action 41.49 -> 51.02 and four
+more, and lowered only TransmitSaveGame (55.29 -> 47.82, a trace line of
+ours that SoD 3.1 does not have there).
 
 ### First numbers
 
