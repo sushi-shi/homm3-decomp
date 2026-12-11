@@ -11,8 +11,8 @@ void KBChangeMenu(HMENU newMenu);       // 0x4f8180, fastcall under /Gr
 void SetNoDialogMenus(int bEnabled);     // 0x4f81e0, fastcall under /Gr
 BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
     LPARAM messageData);                // 0x4f8140
-LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam,
-    LPARAM messageData);                // 0x4f8060, fastcall under /Gr
+LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam,
+    LPARAM lParam);                     // 0x4f8060, fastcall under /Gr
 
 // The three surviving menu commands (homm2 kbwin.h values; homm3
 // dropped the four window-size entries but kept the IDs, byte-proven

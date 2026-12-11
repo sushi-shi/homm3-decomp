@@ -27,20 +27,20 @@
 // IAT form from mmsystem.h via <windows.h> and must never see
 // winmm_thunks.h's plain declaration (see that header).
 
-static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw);
+static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw);
 // DC AppWndProc and SetMenus are (static) procedures of this file.
-static LRESULT CALLBACK AppWndProc(HWND window, UINT message,
-    WPARAM messageParam, LPARAM messageData);
+static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
+    WPARAM wParam, LPARAM lParam);
 static void SetMenus(HMENU menu, int enabled);
 
 VA(0x004f7a30, 0x1CF)
 DC_ADDRESS(0x0e7c90, 0x8e)
 DC_LOC(102, 58)
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine, int sw)
+int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 {
     DWORD lastError;
 
-    hInstApp = instance;
+    hInstApp = hInst;
     gEventHandle = CreateEventA(NULL, 0, 0,
         DATA_COMPGEN(0x0067f9ac, winMainEventName, "Heroes III"));
     lastError = GetLastError();
@@ -56,11 +56,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
         return 0;
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
-    strncpy(gcCommandLine, cmdLine, sizeof(gcCommandLine) - 1);
+    strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
     timeBeginPeriod(1);
     if (!EarlySetup())
         return 0;
-    if (!AppInit(instance, previousInstance, sw))
+    if (!AppInit(hInst, hPrev, sw))
         return 0;
     oldmain();
     return 0;
@@ -71,24 +71,24 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
 // Inlined into WinMain.
 DC_ADDRESS(0x0e7d20, 0x118)
 DC_LOC(166, 126)
-static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
+static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
 {
-    WNDCLASSA appClass;
-    RECT windowRect;
+    WNDCLASSA cls;
+    RECT rectWind;
     DWORD windowStyle;
     DWORD windowExStyle;
-    if (!previousInstance) {
-        appClass.hCursor = NULL;
-        appClass.hIcon = LoadIconA(instance, MAKEINTRESOURCEA(0x73));
-        appClass.lpszMenuName = NULL;
-        appClass.lpszClassName = g_windowClassName;
-        appClass.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
-        appClass.hInstance = instance;
-        appClass.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
-        appClass.lpfnWndProc = AppWndProc;
-        appClass.cbWndExtra = 0;
-        appClass.cbClsExtra = 0;
-        if (!RegisterClassA(&appClass))
+    if (!hPrev) {
+        cls.hCursor = NULL;
+        cls.hIcon = LoadIconA(hInst, MAKEINTRESOURCEA(0x73));
+        cls.lpszMenuName = NULL;
+        cls.lpszClassName = g_windowClassName;
+        cls.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+        cls.hInstance = hInst;
+        cls.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
+        cls.lpfnWndProc = AppWndProc;
+        cls.cbWndExtra = 0;
+        cls.cbClsExtra = 0;
+        if (!RegisterClassA(&cls))
             return 0;
     }
     if (gConfig.wc.bFullScreen) {
@@ -98,14 +98,14 @@ static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
         windowExStyle = 0;
         windowStyle = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
     }
-    windowRect.top = windowRect.left = 0;
-    windowRect.right = WINDOW_SCREEN_WIDTH;
-    windowRect.bottom = WINDOW_SCREEN_HEIGHT;
-    AdjustWindowRect(&windowRect, windowStyle, gConfig.wc.bFullScreen == 0);
+    rectWind.top = rectWind.left = 0;
+    rectWind.right = WINDOW_SCREEN_WIDTH;
+    rectWind.bottom = WINDOW_SCREEN_HEIGHT;
+    AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
     hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
-        windowRect.right - windowRect.left, windowRect.bottom - windowRect.top,
-        NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, instance, NULL);
+        rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
+        NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInst, NULL);
     if (!hwndApp)
         return 0;
     InitGraphics();
@@ -118,19 +118,19 @@ static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
 VA(0x004f7c00, 0x394)
 DC_ADDRESS(0x0e7e38, 0x180)
 DC_LOC(335, 152)
-static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messageParam, LPARAM messageData)
+static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    switch (message) {
+    switch (msg) {
         case WM_CREATE:
             // GameTime::Get before srand (timeGetTime on Windows).
             srand(GameTime::Get());
             GdiSetBatchLimit(1);
             return 0;
         case WM_ACTIVATE:
-            if (window != hwndApp)
+            if (hwnd != hwndApp)
                 break;
             if (gpMouseManager) {
-                bool minimized = HIWORD(messageParam) != 0;
+                bool minimized = HIWORD(wParam) != 0;
                 if ((IsIconic(hwndApp) != 0) != minimized)
                     gpMouseManager->Reset();
             }
@@ -142,7 +142,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             if (!(lTemp & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
                 immMouseWindowMoved();
                 if (!gConfig.wc.bFullScreen) {
-                    GetWindowRect(window, &rcTemp);
+                    GetWindowRect(hwnd, &rcTemp);
                     gConfig.wc.winX = rcTemp.left;
                     gConfig.wc.winY = rcTemp.top;
                     WritePrefs();
@@ -150,11 +150,11 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             }
             return 0;
         case WM_PAINT:
-            AppPaint(window, NULL);
+            AppPaint(hwnd, NULL);
             return 0;
         case WM_KEYDOWN:
         case WM_KEYUP:
-            if (KeyboardMessageHandler(window, message, messageParam, messageData) == 0)
+            if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)
                 return 0;
             break;
         case WM_MOUSEMOVE:
@@ -164,17 +164,17 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
         case WM_RBUTTONDOWN:
         case WM_RBUTTONUP:
         case WM_RBUTTONDBLCLK:
-            if (MouseMessageHandler(window, message, messageParam, messageData) == 0)
+            if (MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
                 return 0;
             break;
         case WM_CLOSE:
-            if (window == hwndApp && GameUnsaved()) {
+            if (hwnd == hwndApp && GameUnsaved()) {
                 VideoPause();
                 NormalDialog((*GameText)[GENERAL_TEXT_QUIT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 VideoResume();
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    DestroyWindow(window);
+                    DestroyWindow(hwnd);
                 return 0;
             }
             // fall through
@@ -187,9 +187,9 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                 ShutDown(NULL);
             return 0;
         case WM_ACTIVATEAPP: {
-            if (window != hwndApp)
+            if (hwnd != hwndApp)
                 break;
-            bool active = messageParam != 0;
+            bool active = wParam != 0;
             gbForegroundApp = active;
             if (active) {
                 if (bWasInactive) {
@@ -216,11 +216,11 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
         case WM_ERASEBKGND:
             return 1;
         case WM_COMMAND:
-            return AppCommand(window, message, messageParam, messageData);
+            return AppCommand(hwnd, msg, wParam, lParam);
         default:
-            return DefWindowProcA(window, message, messageParam, messageData);
+            return DefWindowProcA(hwnd, msg, wParam, lParam);
     }
-    return DefWindowProcA(window, message, messageParam, messageData);
+    return DefWindowProcA(hwnd, msg, wParam, lParam);
 }
 
 VA(0x004f7fa0, 0xA)
@@ -268,15 +268,15 @@ void Process1WindowsMessage()
 VA(0x004f8060, 0xD4)
 DC_ADDRESS(0x0e8014, 0x4)
 DC_LOC(648, 29)  // DC stub
-LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messageData)
+LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     int command;
 
-    command = LOWORD(messageParam);
+    command = LOWORD(wParam);
     switch (command) {
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
-            DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), window,
+            DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), hwnd,
                 (DLGPROC)appAbout, 0);
             gpMouseManager->ShowSystemCursor(false);
             break;
