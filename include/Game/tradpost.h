@@ -5,7 +5,7 @@
 #include "artifact.h"
 #include "town.h"
 
-// The gMarketWindow selector DoMarket dispatches on: the five dialog panes in
+// The g_marketWindow selector DoMarket dispatches on: the five dialog panes in
 // the order the classes are declared. Byte-proven by DoMarket's jump table and
 // the per-case `new <size>` immediates (0x68/0x8c/0x64/0x64/0x68).
 enum EMarketWindow {
@@ -16,7 +16,7 @@ enum EMarketWindow {
     MARKET_WINDOW_SELL_CREATURE = 4
 };
 
-// The gMarketSource pricing/mode selector the entry points seed (marketplace,
+// The g_marketSource pricing/mode selector the entry points seed (marketplace,
 // trading post, black market, freelancer's guild). The Update methods branch
 // label visibility and the title text on it.
 enum EMarketSource {
@@ -95,7 +95,7 @@ enum EMarketArtifactSlotId {
 };
 
 // The two backpack scroll arrows on the sell-artifact panel; its WindowHandler
-// pages gBackpackStart on these and re-blits the five visible backpack-icon
+// pages g_tradeBackpackScroll on these and re-blits the five visible backpack-icon
 // widgets (ids 0x66..0x6a). Provisional names.
 enum EMarketArtifactArrowId {
     MARKET_ARTIFACT_LEFT_ARROW_ID = 0x82,
