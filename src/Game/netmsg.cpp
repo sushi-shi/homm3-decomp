@@ -64,6 +64,12 @@ public:
     virtual int read(void* data, int size);
     virtual int write(const void* data, int size);
 
+    // The two accessors send and sendToDPID call in the /Od SoD 3.1 game
+    // (0x5c4ae0, 0x5c4b00, behind sendToDPID); Complete expands them. Names
+    // ours.
+    unsigned int get_size() const { return m_position; }
+    char* get_buffer() const { return m_buffer; }
+
     bool m_ownsBuffer;  // +0x04
     char* m_buffer;              // +0x08
     // UNSIGNED, from the growth test's `jbe` in both members: a signed
@@ -139,8 +145,8 @@ bool t_complex_net_message::sendToDPID(
     t_net_file outfile;
     outfile.write(&m_netmsg, sizeof(CNetMsg));
     write(&outfile);
-    CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.m_buffer));
-    wire->m_size = outfile.m_position;
+    CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.get_buffer()));
+    wire->m_size = outfile.get_size();
     return TransmitRemoteDataDPID(wire, dpid, compressMsg, guaranteed) != 0;
 }
 
@@ -152,8 +158,8 @@ unsigned char t_complex_net_message::send(
     t_net_file outfile;
     outfile.write(&m_netmsg, sizeof(CNetMsg));
     write(&outfile);
-    CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.m_buffer));
-    wire->m_size = outfile.m_position;
+    CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.get_buffer()));
+    wire->m_size = outfile.get_size();
     return TransmitRemoteData(wire, toWho, compressMsg, guaranteed) != 0;
 }
 
