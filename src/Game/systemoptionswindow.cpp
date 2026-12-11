@@ -25,9 +25,9 @@
 // The shared Help.txt table is owned and filled by text.cpp.
 // Retail reads column 1 (right-click), four bytes after each row base.
 
-// genrltxt.txt rows this dialog labels itself with. They have no other
-// consumer in the image, so no EGeneralTextIndex name is coined for them;
-// the retail index is the evidence and the comment is the role:
+// genrltxt.txt rows this dialog labels itself with, each now spelled by
+// its EGeneralTextIndex name (GENERAL_TEXT_SYSTEM_OPTIONS, HERO_SPEED and
+// the rest):
 //   569 window title
 //   570/571/572/21 hero-speed, computer-speed, scroll-speed and video
 //                  quality group headings

@@ -194,8 +194,9 @@ void type_text_scroller::refresh(int firstLine)
                                   width, height);
 }
 
-// Re-wraps the whole scroller around a new string. The wrap width is
-// re-tried at the narrow measure only when the wide one already fits, and
+// Re-wraps the whole scroller around a new string. It wraps first at the
+// narrow measure (width - 24, room for the slider) and re-wraps at the wide
+// one (width - 3) only when the narrow wrap already fits, and
 // the slider is re-ranged or hidden from the resulting line count.
 // The final font release uses ResourceManager's canonical inline disposal
 // wrapper.
