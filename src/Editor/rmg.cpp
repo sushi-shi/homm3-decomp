@@ -9760,47 +9760,53 @@ VA_COMPGEN(0x0054df40, 0x25, STD_COPY, const_int)
 // Mac 0x24ab68..0x24abc4 expands two byte-valued land predicates: keep the
 // canonical predicates rather than their direct field-test approximations.
 // Mac 0x24aa6c..0x24aacc copies the full position and local point before
-// translation. Keep the shared position-plus-point operation and live bounds.
-// Retail keeps the three-coordinate constructor inside operator+ as a call:
-// the inline trace gives it (881 - 56) / remaining sites, below its cost 48
-// only with the three source-cell predicate calls spelled here; a combined
-// floor predicate helper leaves too few sites. Both copy-backs store the saved byte (Mac 0x24ac28,
-// retail +0x225). The object loop indexes the group's vector at both uses,
-// as the completion loop does: Mac 0x24a904..0x24a924 keeps no object
-// home, and both Windows images then multiply the group width by the row
-// (retail +0x16d) where a named object pointer multiplies row by width.
-// Residual (game 99.87, editor 99.91): at the outer latch retail reloads
-// the inner loop's starting X before the row, receiver and group
-// (+0x26e); ours reloads it last. Reusing the first loop's index for the
-// completion loop, map and point accessors, the point overload of the
-// group lookup and a named destination position compile identically or
-// lower. The /Od SoD 3.1 body (0x61ab70) writes the placed-group position
-// out (object position plus the offset, the offset's level) into a named
-// position, shares one index between both object loops and reads the
-// extents through getWidth()/getHeight(); written that way the game falls
-// to 93.50 and the map editor to 90.77 (2026-12-10), so the shape here is
-// kept until the difference is found.
+// translation. Both copy-backs store the saved byte (Mac 0x24ac28, retail
+// +0x225).
+// Written as the /Od SoD 3.1 game has it (0x61ab70, byte-equal at /Od):
+// the locals up front in its frame order, one index and one object pointer
+// for both object loops, the placed position written out (object position
+// plus the offset, the offset's level) into a named position that the
+// cell loop reuses for position + point, the extents through getWidth()
+// and getHeight(). Both images are exact (game 99.87, editor 99.91 in the
+// earlier shape; 93.50 / 90.77 with this one before the cell's cost words
+// and the offsets' vector type were recovered).
 VA(0x005469B0, 0x2B4)
 MAC_ADDRESS(0x24a8c0, 0x44c) // anchor-callee 0x547330; thiscall, ret 0x10
 VA_AT(h3maped, 0x004aa3e9, 0x21a)
 void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
     TRmgMapPosition position)
 {
+    unsigned int index;
+    type_object* object;
+    TRmgMapPosition placedPosition;
+    TRmgMapItem* source;
+    TRmgMapItem* destination;
+
     group->m_position = position;
-    for (unsigned int i = 0; i < group->m_objects.size(); ++i)
-        addObject(group->m_objects[i], group->m_objects[i]->getPlacedGroupPosition(position));
+    for (index = 0; index < group->m_objects.size(); ++index) {
+        object = group->m_objects[index];
+        placedPosition = object->getPosition();
+        placedPosition.m_x += position.m_x;
+        placedPosition.m_y += position.m_y;
+        placedPosition.m_z = position.m_z;
+        addObject(object, placedPosition);
+    }
+
+    TRmgVector point;
     TRmgZoneBounds bounds;
+    unsigned char obstacleFill;
+    unsigned char pathClearance;
     bounds.m_minimumX = max(0, -position.m_x);
     bounds.m_minimumY = max(0, -position.m_y);
-    bounds.m_maximumX = min(group->m_map.m_mapWidth, m_map.m_mapWidth - position.m_x);
-    bounds.m_maximumY = min(group->m_map.m_mapHeight, m_map.m_mapHeight - position.m_y);
-    TRmgVector point;
+    bounds.m_maximumX = min(group->m_map.getWidth(), m_map.getWidth() - position.m_x);
+    bounds.m_maximumY = min(group->m_map.getHeight(), m_map.getHeight() - position.m_y);
     for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
         for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
-            TRmgMapItem* destination = m_map.getMapItem(position + point);
-            unsigned char obstacleFill = destination->hasObstacleFill();
-            unsigned char pathClearance = destination->hasPathClearance();
-            TRmgMapItem* source = group->m_map.getMapItem(point.m_x, point.m_y);
+            placedPosition = position + point;
+            destination = m_map.getMapItem(placedPosition);
+            obstacleFill = destination->hasObstacleFill();
+            pathClearance = destination->hasPathClearance();
+            source = group->m_map.getMapItem(point.m_x, point.m_y);
             if (destination->getLandType() != eTerrainWater
                 && !source->hasPathClearance() && source->isPassable()
                 && !source->isObjectEntrance()
@@ -9814,8 +9820,10 @@ void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
             source->setPathClearance(pathClearance);
         }
     }
-    for (unsigned int objectIndex = 0; objectIndex < group->m_objects.size(); ++objectIndex)
-        group->m_objects[objectIndex]->completePlacement();
+    for (index = 0; index < group->m_objects.size(); ++index) {
+        object = group->m_objects[index];
+        object->completePlacement();
+    }
 }
 
 // Complete-only fit test: group, three-coordinate offset, owning zone.
