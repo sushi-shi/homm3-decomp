@@ -775,13 +775,13 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   literal width and height (diagnostic only) the zero is one `[b47..b89]`
   piece of 26 uses and weight 4. Retail's EDI zero runs from inside that
   Draw (`+0x4d5`) to `gbInSetupDialog = 0` (`+0x812`), one load.
-* **Equal-priority pieces go by record key.** Constant pieces have tie key
-  0, so between equal priorities the list order is the records' keys
-  (`handle=` of the `color` row, higher first): DoLoadGame's prologue 1 and
-  10 pieces are both 104 and go 1 (key `0x40`) before 10 (key `0x3d`).
-  Split records take their keys from the free list of released records
-  (handle-period.md), so the order of constant pseudos and their release
-  decides such ties, not the source position of the two stores.
+* **Equal-priority pieces.** Constant pieces have tie key 0, so neither
+  priority nor tie key orders two pieces of equal priority. DoLoadGame's
+  prologue 1 and 10 pieces are both 104 and go 1 (record key `0x40`,
+  k=119) before 10 (`0x3d`, k=120), while the two zero pieces of priority
+  120 go `0xdc` (k=103) before `0x105` (k=104): the record key alone does
+  not decide either; the order is the list position each split record was
+  inserted at (`0x2d5c5..0x2d62b`), i.e. the split history.
 * **Tail merging runs after coloring** (`merge` rows follow every `color`
   and `rotate` row): retail's two unmerged `gbGameOver = 0;
   g_runStartEventsOnEntry = 1; goto runGame` tails (+0x1735, +0x1860) are a

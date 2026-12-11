@@ -1281,8 +1281,9 @@ void ShowCredits()
 // live temporaries split the zero into [b47..b48], [b49] (its six
 // argument zeros, weight -4) and [b52..b76] (weight 0); with literal
 // width and height it is one [b47..b89] piece of weight 4, the shape of
-// retail's EDI zero (+0x4d5..+0x812). The DoLoadGame 1/10 tie goes by
-// record key (0x40 before 0x3d, both recycled pseudo keys). Every
+// retail's EDI zero (+0x4d5..+0x812). The DoLoadGame 1/10 tie (104,
+// tie key 0) follows the split records' list positions, not their keys
+// (the two 120 zero pieces go in the opposite key order). Every
 // constant use has retail's width and form: the masked diff is
 // register-only, and the 0x20 bytes are the caching plus the unmerged
 // twin tail (+22); tail merging runs after coloring. `do { } while` for
