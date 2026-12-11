@@ -2081,7 +2081,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
             weights[hero_class] = 0;
     }
 
-    if (gpGame->m_gameVersion >= 2
+    if (gpGame->iGameType >= 2
         && g_installedGameContext == GAME_CONTEXT_SOD
         && alignment != TOWN_CONFLUX
         && counts[eClassPlanesWalker] + counts[eClassElementalist]
@@ -2400,7 +2400,7 @@ void SavedGameHeader::Reset()
         strcpy(id, "H3SVG");
 
     version = 42;
-    m_gameVersion = gpGame->m_gameVersion;
+    m_gameVersion = gpGame->iGameType;
 
     m_campaign = gpGame->sCampaign;
 
@@ -2694,7 +2694,7 @@ void applySavedGameHeader(const SavedGameHeader& saved)
     // edx`, then `mov ecx,[gpGame]` again for mapHeader, again for
     // setup, again for campaign, again for the filename. Do not cache
     // what retail reloads.
-    gpGame->m_gameVersion = saved.m_gameVersion;
+    gpGame->iGameType = saved.m_gameVersion;
     gpGame->sMapHeader = saved.m_mapHeader;
     gpGame->sSetup = saved.m_mapSetup;
     gbInCampaign = saved.m_campaignGame;
@@ -2859,13 +2859,13 @@ int game::Load(TAbstractFile* infile)
         return -1;
     ultimateValid = char_buffer != 0;
     // A separate guarded byte, read into the same slot again before the
-    // version test; game::Save's mirror writes m_gameVersion as its own
+    // version test; game::Save's mirror writes iGameType as its own
     // eighth scalar.
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     if (saved.version < 40)
-        m_gameVersion = char_buffer;
+        iGameType = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3177,8 +3177,8 @@ int game::Save(TAbstractFile* outfile)
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    // m_gameVersion is an int member and retail writes only its low byte.
-    char_buffer = static_cast<char>(m_gameVersion);
+    // iGameType is an int member and retail writes only its low byte.
+    char_buffer = static_cast<char>(iGameType);
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
@@ -3721,15 +3721,15 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     numPlayers = kNumPlayers;
     numDeadPlayers = 0;
     if (gameVersion == -1 || gbInCampaign) {
-        m_gameVersion = 2;
+        iGameType = 2;
         if (gbInCampaign) {
             if (sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
-                m_gameVersion = 0;
+                iGameType = 0;
             else if (sCampaign.getCurrentCampaign() < CAMPAIGN_CRAG)
-                m_gameVersion = 1;
+                iGameType = 1;
         }
     } else {
-        m_gameVersion = gameVersion;
+        iGameType = gameVersion;
     }
 
     if (playerHeroFaces != NULL) {
@@ -4035,7 +4035,7 @@ static void RandomizeArtifact(NewmapCell* cell)
         artifactCost = akArtifactTraits[cell->objectIndex].m_cost;
         count = 0;
         monster = eCreatureCatapult;
-        if (!gpGame->m_gameVersion)
+        if (!gpGame->iGameType)
             monster = eCreaturePixie;
         while (--monster >= 0) {
             if (akCreatureTypeTraits[monster].AI_value > artifactCost)
@@ -4050,7 +4050,7 @@ static void RandomizeArtifact(NewmapCell* cell)
         }
         count = Random(1, count);
         monster = eCreatureCatapult;
-        if (!gpGame->m_gameVersion)
+        if (!gpGame->iGameType)
             monster = eCreaturePixie;
         while (--monster >= 0) {
             if (akCreatureTypeTraits[monster].AI_value > artifactCost)
@@ -5325,7 +5325,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
     applyMapHeaderAvailability();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (m_gameVersion < 1) {
+    if (iGameType < 1) {
         for (int heroId = 128; heroId < kNumHeroes; ++heroId) {
             heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
         }
@@ -5336,8 +5336,8 @@ bool game::LoadMap(TAbstractFile* mapFile)
         reservedArtifactInfo[artifact] = akArtifactTraits[artifact].m_disabled;
     }
 
-    if (m_gameVersion < 2) {
-        if (m_gameVersion < 1) {
+    if (iGameType < 2) {
+        if (iGameType < 1) {
             artifact = 127;
         } else {
             artifact = 129;
@@ -7722,7 +7722,7 @@ void game::PerWeek()
         giWeekType = weekTypeCreature;
         i = 0;
 
-        for (iAlign = m_gameVersion ? eCreatureCatapult : eCreaturePixie;
+        for (iAlign = iGameType ? eCreatureCatapult : eCreaturePixie;
              iAlign--;) {
             if (getAlignment(iAlign) != -1
                 && akCreatureTypeTraits[iAlign].level >= 0)
@@ -7730,11 +7730,11 @@ void game::PerWeek()
         }
 
         i = rand() % i;
-        for (iAlign = m_gameVersion ? eCreatureCatapult : eCreaturePixie;
+        for (iAlign = iGameType ? eCreatureCatapult : eCreaturePixie;
              iAlign--;) {
             if (getAlignment(iAlign) != -1
                 && akCreatureTypeTraits[iAlign].level >= 0) {
-                if ((m_gameVersion
+                if ((iGameType
                      || iAlign == eCreatureAirElemental
                      || iAlign == eCreatureEarthElemental
                      || iAlign == eCreatureFireElemental
@@ -7962,7 +7962,7 @@ void game::PerMonth()
 // the last five are war machines, so the roll domain is every id below the
 // first of them.
 //
-// m_gameVersion == 0 is the no-expansion map - everything from
+// iGameType == 0 is the no-expansion map - everything from
 // eCreaturePixie up is struck out. On an expansion map only the six
 // Armageddon's Blade neutral specials go, plus, in a Shadow of Death
 // campaign, the ten Conflux-exclusive creatures.
@@ -7983,7 +7983,7 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
     std::bitset<eCreatureCatapult> monsterOk;
     monsterOk.set();
 
-    if (!m_gameVersion) {
+    if (!iGameType) {
         std::fill(bitset_iterator<eCreatureCatapult>(monsterOk) + eCreaturePixie,
                   bitset_iterator<eCreatureCatapult>(monsterOk, eCreatureCatapult),
                   false);
@@ -10357,7 +10357,7 @@ game::game()
     ultimateZ = -1;
     ultimateRadius = 0x7f;
     ultimateValid = 0;
-    m_gameVersion = 0;
+    iGameType = 0;
     bIsCheater = 0;
     std::fill_n(cCurRumour, sizeof(cCurRumour), static_cast<char>(0));
     numObelisks = 0;

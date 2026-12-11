@@ -1444,7 +1444,7 @@ int oldmain()
                 IncProgressBar(true);
                 gpGame->SetupFirstPlayer();
                 gpGame->NewMap(gpGame->sSetup.m_path, gpGame->sSetup.cFilename,
-                               playerHeroFaces, gpGame->m_gameVersion);
+                               playerHeroFaces, gpGame->iGameType);
             }
             IncProgressBar(true);
             IncProgressBar(true);

@@ -718,7 +718,7 @@ void combatManager::LoadIcons()
         TWallTraits* traits = akWallTraits[combatTown->townType];
         for (int wall = 0; wall < kNumWallSections; wall++) {
             for (int icon = 0; icon < MAX_WALL_LEVELS; icon++) {
-                if ((gpGame->m_gameVersion >= 2
+                if ((gpGame->iGameType >= 2
                         || combatTown->townType != TOWN_STRONGHOLD
                         || wall != WALL_TRAITS_ROW_MOAT)
                         && traits[wall].filenames[icon] != NULL)
@@ -1019,13 +1019,13 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
             fortificationLevel = eFortificationCitadel;
             bMoatOn = rightTown->townType != TOWN_TOWER
                          && (rightTown->townType != TOWN_STRONGHOLD
-                             || gpGame->m_gameVersion >= 2);
+                             || gpGame->iGameType >= 2);
             moatIsWide = rightTown->townType == TOWN_FORTRESS;
         } else if (rightTown->HasBuilding(CASTLE_CASTLE_ID, false)) {
             fortificationLevel = eFortificationCastle;
             bMoatOn = rightTown->townType != TOWN_TOWER
                          && (rightTown->townType != TOWN_STRONGHOLD
-                             || gpGame->m_gameVersion >= 2);
+                             || gpGame->iGameType >= 2);
             moatIsWide = rightTown->townType == TOWN_FORTRESS;
         } else {
             fortificationLevel = eFortificationNone;
@@ -2181,7 +2181,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         if (bOverlap)
             continue;
 
-        if (gpGame->m_gameVersion < 2 && fortificationLevel >= eFortificationCitadel
+        if (gpGame->iGameType < 2 && fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == TOWN_STRONGHOLD) {
             int wallColumn = wallCell[row];
             if (wallColumn == DOOR_GRIDINDEX)
@@ -2265,7 +2265,7 @@ void combatManager::SetupAndLoadObstacles()
                 int hex = moatCell[row];
 
                 long damage;
-                if (gpGame->m_gameVersion >= 2) {
+                if (gpGame->iGameType >= 2) {
                     damage = g_moatDamage[TOWN_TOWER];
                     if (Heroes[1]) {
                         long cast = ComputeSpellDamage(
@@ -2303,7 +2303,7 @@ void combatManager::SetupAndLoadObstacles()
             }
         }
 
-        if (gpGame->m_gameVersion >= 2)
+        if (gpGame->iGameType >= 2)
             return;
         if (combatTown->townType != TOWN_STRONGHOLD)
             return;
@@ -3759,7 +3759,7 @@ MAC_ADDRESS(0x076598, 0x144)
 bool combatManager::applyMoatDamage(
     int hex, army* stack, bool isWalking)
 {
-    if (gpGame->m_gameVersion >= 2 && stack->numTroops && IsInMoat(hex, NULL)) {
+    if (gpGame->iGameType >= 2 && stack->numTroops && IsInMoat(hex, NULL)) {
         if (isWalking)
             stack->stop_sample(army::WALK_SAMPLE);
 

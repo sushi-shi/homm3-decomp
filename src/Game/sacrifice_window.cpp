@@ -324,7 +324,7 @@ void type_sacrifice_window::create_artifact_widgets(
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 593, widget_id++,
-        gpGame->m_gameVersion >= GAME_VERSION_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
+        gpGame->iGameType >= GAME_VERSION_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
         0x800);
     backgroundBorder->SetPlayerPaletteColors(cur_player);
     Widgets.push_back(backgroundBorder);
@@ -335,7 +335,7 @@ void type_sacrifice_window::create_artifact_widgets(
     def.m_width = 44;
     def.m_height = 44;
     def.m_image = "artifact.def";
-    long count = gpGame->m_gameVersion >= GAME_VERSION_SOD
+    long count = gpGame->iGameType >= GAME_VERSION_SOD
         ? kNumArtifactSlots + 1 : kNumArtifactSlots;
     long i;
     for (i = 0; i < count; ++i) {

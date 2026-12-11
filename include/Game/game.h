@@ -1040,10 +1040,12 @@ public:
     unsigned char ultimateZ;
     unsigned char ultimateRadius;
     unsigned char ultimateValid;
-    // Complete product generation at +0x1f698: init assigns gameVersion;
-    // applySavedGameHeader restores SavedGameHeader::gameVersion here.
-
-    int m_gameVersion;
+    // Complete product generation at +0x1f698 (0 RoE, 1 AB, 2 SoD): init
+    // assigns gameVersion; applySavedGameHeader restores
+    // SavedGameHeader::m_gameVersion here. Dreamcast's game::iGameType holds
+    // this slot (game::Load reads the same byte into it, after
+    // ultimateValid); Complete widens it to an int.
+    int iGameType;
 
     // Dreamcast bIsCheater: signed char.
     signed char bIsCheater;
@@ -1464,7 +1466,7 @@ public:
     // IsBaseCreature call in CombatMonsterEvent and the hill-fort guards.
     bool isBaseCreature(TCreatureType creature) const
     {
-        if (m_gameVersion == 0 && isBaseElemental(creature))
+        if (iGameType == 0 && isBaseElemental(creature))
             return false;
         return ::IsBaseCreature(creature);
     }
@@ -1472,7 +1474,7 @@ public:
     VA(0x00529710, 0x34)
     TCreatureType upgradedCreatureType(TCreatureType creature) const
     {
-        if (m_gameVersion == 0 && isBaseElemental(creature))
+        if (iGameType == 0 && isBaseElemental(creature))
             return eCreatureNone;
         return ::UpgradedCreatureType(creature);
     }
@@ -1480,7 +1482,7 @@ public:
     // retained global downgradedCreatureType at 0:0xb44b4.
     TCreatureType downgradedCreatureType(TCreatureType creature) const
     {
-        if (m_gameVersion == 0
+        if (iGameType == 0
             && (creature == eCreatureIceElemental
                 || creature == eCreatureStormElemental
                 || creature == eCreatureMagmaElemental
@@ -1748,7 +1750,7 @@ public:
 
     // Accessor boundary inferred from the existing property interface and
     // external field operations; these additional names are project names.
-    int getGameVersion() const { return m_gameVersion; }
+    int getGameVersion() const { return iGameType; }
 };
 
 // The five .def-name tables game::ConvertObject (0x4c9990) rewrites a
@@ -1972,7 +1974,7 @@ inline bool game::is_human_ally(int player_number) const
 VA(0x004c6690, 0x43)
 inline int game::getAlignment(int creature) const
 {
-    if (m_gameVersion == 0) {
+    if (iGameType == 0) {
         if (isBaseElemental(creature))
             return -1;
     }

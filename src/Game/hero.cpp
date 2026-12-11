@@ -3953,7 +3953,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_field64 = Widgets.back();
 
     const char* backgroundName =
-        gpGame->m_gameVersion >= GAME_VERSION_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
+        gpGame->iGameType >= GAME_VERSION_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, 0x800));
     Widgets.push_back(new textWidget(
@@ -4204,7 +4204,7 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         545, 303, 44, 44, 0x26, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
+    if (gpGame->iGameType >= GAME_VERSION_SOD)
         Widgets.push_back(new iconWidget(
             316, 287, 44, 44, 0x27, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -4262,7 +4262,7 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         545, 303, 44, 44, 0x13, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
+    if (gpGame->iGameType >= GAME_VERSION_SOD)
         Widgets.push_back(new iconWidget(
             316, 287, 44, 44, 0x14, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));

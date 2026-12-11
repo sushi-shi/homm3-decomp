@@ -1763,7 +1763,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     memset(enemy_attacks, 0, sizeof(enemy_attacks));
 
     mark_firewalls(current_army, enemy_attacks, estimate);
-    if (gpGame->m_gameVersion >= 2)
+    if (gpGame->iGameType >= 2)
         markMoat(current_army, enemy_attacks, &estimate);
     if (gpGame->sSetup.difficulty > 0 || IsHuman[our_group])
         mark_enemy_attacks(current_army, enemy_attacks, marked_enemies,

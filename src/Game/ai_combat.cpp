@@ -190,7 +190,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
             break;
         case CURSED_GROUND:
             m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
-            if (gpGame->m_gameVersion >= 2)
+            if (gpGame->iGameType >= 2)
                 break;
             // fall through: older versions forbid spells on cursed ground
         case GARRISON:

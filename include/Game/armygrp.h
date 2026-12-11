@@ -625,7 +625,7 @@ extern const char* CreatureBackgroundNames[10];
 // `active & bitNumber[EXTRA_1_ID]` off town.h's own table - the Tavern and,
 // for a Castle, the Brotherhood of the Sword.
 
-// GetAlignments reads one game field, game::m_gameVersion (nonzero ->
+// GetAlignments reads one game field, game::iGameType (nonzero ->
 // elementals keep their town alignment; zero -> they census as neutral).
 
 class armyGroup {
