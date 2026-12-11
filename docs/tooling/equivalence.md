@@ -128,8 +128,10 @@ then every non-exact function.
 
 `--check` fails when a row is stale: either body changed, or the prover
 version moved on. A row covers its function's free-text "register residue"
-claim. `config/matching/parked.tsv` stays as it is, and `--parked` lists its
-rows with their verdict.
+claim. `config/matching/parked.tsv` lists the functions parked out of
+`homm3 vc6 queue --smallest`, and `--parked` lists its rows with their
+verdict. It is empty now: the ten functions parked there all reached
+MAX 100, and their rows were removed (2026-12-11).
 
 ## The negative gate
 
