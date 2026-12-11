@@ -492,6 +492,22 @@ inline int TCampaignBrief::ScenarioStruct::getStartOptionCount() const
     return m_options->getCount();
 }
 
+inline bool TCampaignBrief::ScenarioStruct::usesBitmapIcon(int which) const
+{
+    return m_options->usesBitmapIcon(which);
+}
+
+inline int TCampaignBrief::ScenarioStruct::getIconIndex(int which) const
+{
+    return m_options->getIconIndex(which);
+}
+
+inline const char* TCampaignBrief::ScenarioStruct::getIconResourceName(
+    void* activeCampaign, int which) const
+{
+    return m_options->getIconResourceName(activeCampaign, which);
+}
+
 inline int TCampaignBrief::ScenarioStruct::getStartOptionPlayer(int choice) const
 {
     return m_options->getPlayer(choice);

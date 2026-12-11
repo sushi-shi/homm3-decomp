@@ -412,8 +412,12 @@ MAC_ADDRESS(0x0650a4, 0x2f0)  // Select callee, dc-order-map after AddBonusIcons
 DC_LOC(520, 62)
 void TCampaignBrief::UpdateBonusIcons()
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x4a3940, unconfirmed in
+    // Complete): the /Od body reads the current campaign into its first
+    // local and never uses it.
+    int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
     int selectedScenario = m_selectedScenario;
-    ScenarioStruct* scenario = m_campaign->m_scenarios[selectedScenario];
+    ScenarioStruct* scenario = m_campaign->getScenario(selectedScenario);
     int i;
 
     if (scenario->getStartOptionCount() == t_scenario_start_options::CHOICE_COUNT_PAIR) {
@@ -430,23 +434,18 @@ void TCampaignBrief::UpdateBonusIcons()
 
     for (i = 0; i < scenario->getStartOptionCount(); i++) {
         m_startBonusBorders[i]->show();
-        if (i == gpGame->sCampaign.briefing_choice) {
-            coloredBorderFrame* border = m_startBonusBorders[i];
-            border->set_visible(true);
-        } else {
-            coloredBorderFrame* border = m_startBonusBorders[i];
-            border->set_visible(false);
-        }
-        SCampaign* activeCampaign = &gpGame->sCampaign;
-        const char* name = scenario->m_options->getIconResourceName(activeCampaign, i);
-        if (scenario->m_options->usesBitmapIcon(i)) {
+        m_startBonusBorders[i]->set_visible(
+            i == gpGame->sCampaign.getBriefingChoice());
+        const char* name =
+            scenario->getIconResourceName(&gpGame->sCampaign, i);
+        if (scenario->usesBitmapIcon(i)) {
             m_bitmapBonusImages[i]->show();
             m_bitmapBonusImages[i]->SetImage(name);
             m_spriteBonusImages[i]->hide();
         } else {
             m_spriteBonusImages[i]->show();
             m_spriteBonusImages[i]->SetSprite(name);
-            m_spriteBonusImages[i]->SetIconFrame(scenario->m_options->getIconIndex(i));
+            m_spriteBonusImages[i]->SetIconFrame(scenario->getIconIndex(i));
             m_bitmapBonusImages[i]->hide();
         }
         std::string text;
@@ -454,10 +453,11 @@ void TCampaignBrief::UpdateBonusIcons()
         m_bitmapBonusImages[i]->set_help_text("", text.c_str(), true);
         m_spriteBonusImages[i]->set_help_text("", text.c_str(), true);
     }
-    for (; i < 3; i++) {
+    while (i < 3) {
         m_startBonusBorders[i]->hide();
         m_bitmapBonusImages[i]->hide();
         m_spriteBonusImages[i]->hide();
+        i++;
     }
 }
 

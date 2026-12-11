@@ -134,6 +134,12 @@ public:
         t_scenario_start_options* m_options;
 
         int getStartOptionCount() const;
+        // The /Od SoD 3.1 bonus-icon refresh asks the scenario, which asks
+        // its option record (0x4a3d00, 0x4a3d40, 0x4a3d80); names follow
+        // the option's own virtuals.
+        bool usesBitmapIcon(int which) const;
+        int getIconIndex(int which) const;
+        const char* getIconResourceName(void* activeCampaign, int which) const;
         // Forwards to the owned option record like getStartOptionCount and
         // getBonusText. UpdateAllyEnemyFlags' evaluation order needs the
         // choice as this query's argument; the name is inferred.
