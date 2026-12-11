@@ -15,7 +15,7 @@
 // eight-byte rows ending exactly on 0x66c218 - the loader steps the second
 // dword from 0x66c094 by eight while `ecx < 0x66c21c`, and the FIRST dword of
 // every row is already a string pointer in the image ("CampainMusic01" ..
-// "CampainMusic11", the nine AI/combat themes, the nine town themes, the nine
+// "CampainMusic11", the seven AI/combat themes, the nine town themes, the nine
 // terrain themes, the four alignment themes, LoopLepr, MainMenu,
 // "Win Scenario" and the six Armageddon's Blade campaign cues). Names
 // INVENTED - no Dreamcast row covers this table.

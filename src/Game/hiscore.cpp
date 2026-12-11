@@ -29,9 +29,8 @@
 #include "winmgr.h"
 
 // The file-name pointer and the threshold/creature pairs are both
-// hiscore.obj-owned retail data.  The latter is deliberately only declared:
-// this TU needs the first two signed shorts of each four-byte record, while
-// admitting all 117 private table rows would add no code identity evidence.
+// hiscore.obj-owned retail data. The pair table is defined in full below
+// (118 rows of two shorts) and GetMonType reads it.
 DATA(0x0067f1f0)
 static const char* HISCORE_FILENAME =
     DATA_COMPGEN(0x0067f4d0, highScoreFileName, "HiScore.dat");
