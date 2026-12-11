@@ -1120,6 +1120,12 @@ void army::animate_missile(army* armyToAttack)
 // hexes (centre + six neighbours, GetAdjacentCellIndexNoArmy), where the
 // cloud spares non-living stacks on the OUTER six; everything else is
 // one DamageEnemy call on the target alone.
+//
+// The splash loops are the /Od SoD 3.1 body's (0x47c4a0): the hex is one
+// conditional expression (its /Od temporary), and each hex is handled
+// inside nested tests rather than behind continues; the shooter's tail
+// waits on its sample unless the combat is quick. The Magog's ScrollTo is
+// Complete's.
 VA(0x0043f900, 0x7F9)
 DC_ADDRESS(0x0458a0, 0x5d0)
 MAC_ADDRESS(0x04b62c, 0x6e4)  // dc-bracket forced
@@ -1161,27 +1167,25 @@ void army::range_attack(army* armyToAttack)
         int damage;
         int killed;
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
-            long hex;
-            if (i == COMBAT_DIRECTION_COUNT)
-                hex = targetCellIndex;
-            else
-                hex = GetAdjacentCellIndexNoArmy(targetCellIndex, i);
+            long hex = i == COMBAT_DIRECTION_COUNT
+                           ? targetCellIndex
+                           : GetAdjacentCellIndexNoArmy(targetCellIndex, i);
             hexcell* cell = &gpCombatManager->cell[hex];
-            if (!gpCombatManager->ValidHex(hex) || !cell->HasArmy())
-                continue;
-            const int index = cell->armyIndex;
-            long group = cell->armyGroup;
-            army* a = cell->get_army();
-            if (gpCombatManager->ArmyEffected[group][index] != 0)
-                continue;
-            gpCombatManager->ArmyEffected[group][index] = true;
-            if (first == NULL)
-                first = a;
-            else if (first->armyType != a->armyType)
-                multiple_targets = true;
-            DamageEnemy(a, &damage, &killed, true);
-            total_damage += damage;
-            total_killed += killed;
+            if (gpCombatManager->ValidHex(hex) && cell->HasArmy()) {
+                const int index = cell->armyIndex;
+                long group = cell->armyGroup;
+                army* a = cell->get_army();
+                if (gpCombatManager->ArmyEffected[group][index] == 0) {
+                    gpCombatManager->ArmyEffected[group][index] = true;
+                    if (first == NULL)
+                        first = a;
+                    else if (first->armyType != a->armyType)
+                        multiple_targets = true;
+                    DamageEnemy(a, &damage, &killed, true);
+                    total_damage += damage;
+                    total_killed += killed;
+                }
+            }
         }
         if (total_damage > 0) {
             if (multiple_targets)
@@ -1219,29 +1223,26 @@ void army::range_attack(army* armyToAttack)
         int damage;
         int killed;
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
-            long hex;
-            if (i == COMBAT_DIRECTION_COUNT)
-                hex = targetCellIndex;
-            else
-                hex = GetAdjacentCellIndexNoArmy(targetCellIndex, i);
+            long hex = i == COMBAT_DIRECTION_COUNT
+                           ? targetCellIndex
+                           : GetAdjacentCellIndexNoArmy(targetCellIndex, i);
             hexcell* cell = &gpCombatManager->cell[hex];
-            if (!gpCombatManager->ValidHex(hex) || !cell->HasArmy())
-                continue;
-            const int index = cell->armyIndex;
-            const int group = cell->armyGroup;
-            army* a = cell->get_army();
-            if (i != COMBAT_DIRECTION_COUNT && !a->Is(creatureAlive))
-                continue;
-            if (gpCombatManager->ArmyEffected[group][index] != 0)
-                continue;
-            gpCombatManager->ArmyEffected[group][index] = true;
-            DamageEnemy(a, &damage, &killed, true);
-            total_damage += damage;
-            total_killed += killed;
-            if (first == NULL)
-                first = a;
-            else if (first->armyType != a->armyType)
-                multiple_targets = true;
+            if (gpCombatManager->ValidHex(hex) && cell->HasArmy()) {
+                const int index = cell->armyIndex;
+                const int group = cell->armyGroup;
+                army* a = cell->get_army();
+                if ((i == COMBAT_DIRECTION_COUNT || a->Is(creatureAlive))
+                    && gpCombatManager->ArmyEffected[group][index] == 0) {
+                    gpCombatManager->ArmyEffected[group][index] = true;
+                    DamageEnemy(a, &damage, &killed, true);
+                    total_damage += damage;
+                    total_killed += killed;
+                    if (first == NULL)
+                        first = a;
+                    else if (first->armyType != a->armyType)
+                        multiple_targets = true;
+                }
+            }
         }
         if (total_damage > 0) {
             if (multiple_targets)
@@ -1258,25 +1259,27 @@ void army::range_attack(army* armyToAttack)
         gpCombatManager->PowEffect(eSpellEffectNone, 0);
         gpCombatManager->damage_message(GetName(), numTroops, iDamage,
                                         armyToAttack, iKilled);
-        if (gpCombatManager->IsQuickCombat())
-            return;
-        WaitSample(SHOOT_SAMPLE);
+        if (!gpCombatManager->IsQuickCombat())
+            WaitSample(SHOOT_SAMPLE);
     }
 }
 
 // One stack's whole shooting turn: resolve the target it was told to
 // attack, turn to face it, fire between one and three volleys, turn
 // back, and drop the spells an attack cancels.
+//
+// The /Od SoD 3.1 body (0x47cd30, equal at /Od) saves the facing first and
+// again after reading both stacks' hex coordinates (targetY and ourY are
+// read and never used; retail drops the loads); Mac 0x4bd10 equals it.
 VA(0x00440160, 0x1A6)
 DC_ADDRESS(0x045e70, 0x150)
 MAC_ADDRESS(0x04bd10, 0x1a0)
 DC_LOC(1541, 68)
 void army::range_attack()
 {
+    long oldFacing = facing;
     yModify = NULL;
-    if (groupToAttack < 0)
-        return;
-    if (indexToAttack < 0)
+    if (groupToAttack < 0 || indexToAttack < 0)
         return;
     army* target = &gpCombatManager->Armies[groupToAttack][indexToAttack];
     if (armyType == eCreatureArrowTower) {
@@ -1284,8 +1287,11 @@ void army::range_attack()
         return;
     }
     long targetX = gpCombatManager->cell[target->gridIndex].refX;
-    long ourX = gpCombatManager->cell[get_second_grid_index()].refX;
-    long oldFacing = facing;
+    long targetY = gpCombatManager->cell[target->gridIndex].refY;
+    long ourHex = get_second_grid_index();
+    long ourX = gpCombatManager->cell[ourHex].refX;
+    long ourY = gpCombatManager->cell[ourHex].refY;
+    oldFacing = facing;
     if (targetX > ourX && facing != FACING_RIGHT) {
         SetupAnimation();
         Turn(true);
@@ -1728,20 +1734,14 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 // 3a-1); with the getter at all three sites the old 99.96 returns. Mac
 // 0x4d3e8 expands the owning-side accessor at each site; the retained
 // pre-/Od helper markForEffect had no native counterpart and is gone.
-// Handover (lane OH, 2026-12-11): the 99.96 residue is handle state. `vc6
-// states --knob handles` finds it exact when the goodluck.82m literal
-// (first used in CheckLuck, army.cpp's inline body after this one, which
-// retail expands here) sits 8..40 or 42..53 handles lower than at 40e2cfe2c's
-// parent; 40e2cfe2c's /Od forms moved it 6 lower (0x17635 -> 0x1762f), so
-// two more named symbols must go before CheckLuck. Read the handle with
-// `vc6 states 0x00441610 --knob handles --offsets 1 --positions 0`.
-// Measured: braces alone move nothing (DC's unbraced sample-clearing loops
-// in army() and InitClean are handle-neutral); TResourceHandle is already
-// the members' type (SoD's /Od 0x487780/0x487840/0x487860 are its
-// instances); WalkTo's two /Od frame slots (0x47f1c0) are cell-field
-// temporaries, which would add handles, not remove them; DrawToBuffer and
-// do_post_attack differ only in declaration order. Untried: comparing
-// Dreamcast locals with ours for every body before CheckLuck.
+// Handle state: the window is set by the goodluck.82m literal (first used
+// in CheckLuck, army.cpp's inline body after this one, which retail expands
+// here), so every declaration, local and statement ahead of CheckLuck in
+// the unit counts (docs/vc6/handle-offsets.md). Exact again with
+// range_attack and range_attack(army*) in their /Od forms (goodluck.82m at
+// 0x1762c; `vc6 states 0x00441610 --knob handles --offsets 1 --positions 0`
+// reads it); from there it stays exact at -28..+1 and -44..-30 handles
+// (mod 64), so two more handles ahead of CheckLuck break it again.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates

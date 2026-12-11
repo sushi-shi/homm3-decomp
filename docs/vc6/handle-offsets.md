@@ -141,6 +141,18 @@ local, the frame-row if / else-if chain, direct `group` / `index` marking of
 the target and the stack behind it; the invented `markForEffect` helper
 gone) no handle shift reaches retail any more (two classes, best 99.98), and with Complete's `get_owning_side()` at the self-marking
 site it is exact (an inline getter's result not advancing the rotation).
+Later campaignbrief header work (9e9686046, three inline forwarders in
+`customcampaign.h`, which `game.h` reads) moved `goodluck.82m` out of the
+window again (+20; the /Od `LoadResources` and `initialize` forms then -6).
+**Closed by source again (2026-12-11, lane OA):** `range_attack()` and the
+splash loops of `range_attack(army*)` in their /Od SoD 3.1 forms (0x47cd30
+equal at /Od, also Mac-exact; 0x47c4a0's hex as one conditional expression
+and nested tests instead of `continue`s) put it at 0x1762c, exact at
+-28..+1 and -44..-30. Measured costs on the way: three named locals +3;
+each `if`/`else` pair of assignments replaced by one conditional expression
+-2 (two loops, -4); the five `continue`s and the tail's early `return`
+replaced by nested tests -2 in all. Statements, not only declarations,
+move the count.
 
 **`game::TransmitSaveGame`.** Mostly literals first used in its own body; the
 window (21 of 64 residues) is reached by any count change ahead of line 8622
