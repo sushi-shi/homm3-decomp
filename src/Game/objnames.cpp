@@ -33,9 +33,12 @@ DATA(0x00660428) const TAdvObjectTraits* akAdvObjectTypeTraits =
 // The five .rdata override tables the loader replays over the zeroed
 // rows, in the order it walks them. Each is a list of adventure-object
 // ids; only the first carries a second column, the objnames.txt row that
-// id reads its name from.
+// id reads its name from. That one is a two-column int array, not an
+// array of a two-int struct: VC6 places an array of an 8-byte class on 8
+// (docs/vc6/data-layout.md), and retail's table opens the object's .rdata
+// at 0x63a6e4, 4 modulo 8, directly behind advmgr's CAdvPopup vtable.
 DATA(0x0063a6e4)
-static const TAdvObjectNameRow g_adventureObjectNameRows[] = {
+static const int g_adventureObjectNameRows[][2] = {
     {165, 114}, {166, 115}, {167, 116}, {168, 117}, {169, 118}, {170,
     119}, {171, 120}, {172, 121}, {173, 122}, {174, 123}, {175, 124},
     {176, 125}, {177, 126}, {178, 127}, {179, 128}, {180, 129}, {181,
@@ -113,8 +116,8 @@ void InitializeAdvObjectTypeTraitsTable()
 
     for (i = 0; i < sizeof(g_adventureObjectNameRows)
                         / sizeof(g_adventureObjectNameRows[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectNameRows[i].m_objectType]
-            .m_nameRow = g_adventureObjectNameRows[i].m_nameRow;
+        aAdvObjectTypeTraitsImp[g_adventureObjectNameRows[i][0]]
+            .m_nameRow = g_adventureObjectNameRows[i][1];
     }
     for (i = 0; i < sizeof(g_adventureObjectDecorationIds)
                         / sizeof(g_adventureObjectDecorationIds[0]); ++i) {
