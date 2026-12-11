@@ -673,11 +673,11 @@ public:
                   unsigned char hasAngelicAlliance,
                   bool apply_limits) const;
     int GetArmyMorale(int index, const class hero* ownerHero,
-                      const class town* ownerTown, int mode,
+                      const class town* ownerTown, int magicTerrain,
                       unsigned char hasAngelicAlliance,
                       bool apply_limits) const;
     int GetArmyLuck(int index, const class hero* ownerHero,
-                    const class town* ownerTown, int mode,
+                    const class town* ownerTown, int magicTerrain,
                     bool apply_limits) const;
     // The older DC description publics also use _N for cursed ground.
     // Complete replaces it with the multi-valued magicTerrain argument.

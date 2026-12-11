@@ -951,7 +951,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
 }
 
 // Complete has six parameters, extending the older DC five-argument API:
-// `mode` is the magic-terrain id and `hasAngelicAlliance` the side's
+// `magicTerrain` is the magic-terrain id and `hasAngelicAlliance` the side's
 // Angelic Alliance byte (it merges the alliance alignments), which
 // Complete also adds to DC's six-argument GetMorale and forwards there.
 VA(0x0044b100, 0x1C9)
@@ -959,24 +959,24 @@ DC_ADDRESS(0x04f160, 0xac)
 MAC_ADDRESS(0x058b60, 0x270)
 DC_LOC(1030, 33)
 int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
-                             const town* ownerTown, int mode,
+                             const town* ownerTown, int magicTerrain,
                              unsigned char hasAngelicAlliance,
                              bool apply_limits) const
 {
-    if (mode == MAGIC_TERRAIN_CURSED_GROUND)
+    if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;
     if (akCreatureTypeTraits[armies[index]].attributes & creatureNoMorale)
         return 0;
     int morale = GetMorale(ownerHero, ownerTown, NULL, NULL, false,
                            hasAngelicAlliance, false);
-    if (mode == MAGIC_TERRAIN_HOLY_GROUND) {
+    if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
         TCreatureType type = armies[index];
         int alignment = classifyTownAlignment(gpGame->getAlignment(type));
         if (alignment == moralAlignmentGood)
             morale++;
         else if (alignment == moralAlignmentEvil)
             morale--;
-    } else if (mode == MAGIC_TERRAIN_EVIL_FOG) {
+    } else if (magicTerrain == MAGIC_TERRAIN_EVIL_FOG) {
         TCreatureType type = armies[index];
         int alignment = classifyTownAlignment(gpGame->getAlignment(type));
         if (alignment == moralAlignmentGood)
@@ -1028,12 +1028,12 @@ VA(0x0044b3c0, 0xED)
 DC_ADDRESS(0x04f2e8, 0x3e)
 MAC_ADDRESS(0x058f48, 0x178)
 DC_LOC(1113, 2)
-int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int mode, bool apply_limits) const
+int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int magicTerrain, bool apply_limits) const
 {
-    if (mode == MAGIC_TERRAIN_CURSED_GROUND)
+    if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;
     int luck = GetLuck(ownerHero, ownerTown, NULL, NULL, false, false);
-    if (mode == MAGIC_TERRAIN_CLOVER_FIELD) {
+    if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
         TCreatureType creature = armies[index];
         if (classifyTownAlignment(gpGame->getAlignment(creature))
             == moralAlignmentNeutral)
