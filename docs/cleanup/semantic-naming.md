@@ -1122,3 +1122,23 @@ restored directly ("proven original spelling wins"):
 | `castleOpen`, `MAP_ID`, `MAGNIFY_FULL_ID`, `SINGLE/DOUBLE_RESOURCE_BONUS`, `selectTown`, `m_click`, `GENERAL_TEXT_RECRUIT_TITLE`, `WIDGET_RETURN_32`, `CAMPAIGN_ROW_AB_SEALED`, the music cue `m_track` | Each has a clearer name. | Low confidence. |
 | The VW `heroCellX/Y` copies | Row and column swapped, as in the native `HeroCellX/Y`. | It needs a note or the native capitalised spelling. |
 | `get_disease_value`-style retail-bug candidates: `CAdvancedOption::Draw` indexes `AGRText[4]`; the sacrifice "all artifacts" bound skips misc slot 5; `RS_PLAYER_ACTIVE` names the local player | Possible retail bugs. | Byte checks are needed. |
+
+### Handover (ON2, editors round)
+
+Method for whoever continues:
+- Build the native set with the census (`build/mining-m/census.tsv`)
+  plus the Dreamcast parameter/local inventory (`homm3 dreamcast
+  structure`). Then list each module group's non-native identifiers,
+  normalising case, underscores, scope and Hungarian prefixes.
+- Read every listed name against all its writers and readers.
+- Restore native spellings directly (user rule). Rename contradicted
+  names, one small commit each.
+- Fast-build every unit in each image that compiles the file. Delink
+  owners when a compared symbol name changes, and update the review
+  tables that quote the old spelling.
+- Bisect any CUR move to the commit that caused it and report it for
+  lane OU.
+
+The editors round (h3maped, h3ccmped) follows below once it is done. If
+it is not there, the editor groups still need the pass; the rmg*
+files belong to the generator lane.
