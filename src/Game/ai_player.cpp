@@ -1273,9 +1273,9 @@ void type_AI_player::do_resource_trade(int* supply)
                 traded = limit;
             supply[source] -= traded;
             player->resources[source] -= traded;
-            long cost = static_cast<long>(traded / trade_ratio);
-            supply[dest] += cost;
-            player->resources[dest] += cost;
+            long received = static_cast<long>(traded / trade_ratio);
+            supply[dest] += received;
+            player->resources[dest] += received;
             if (supply[dest] > 0)
                 supply[dest] = 0;
             if (supply[source] <= 0)
