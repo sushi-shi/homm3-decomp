@@ -1565,9 +1565,12 @@ void TRmgTerrainPainter::getTransitions(
 // terrain and zero-temporary parameter homes; Mac reads flip after it.
 // Const, flat or unbraced tables, +1 spellings, by-value or assigning
 // TPoint constructors, index spellings and return forms change nothing.
-// Also measured (2026-12-06): an index local is flat; the index (88.46) or
-// the pair (86.53) read ahead of getTerrain, and the first probe built
-// through the setters (91.57), are lower.
+// Also measured (2026-12-06): the index (88.46) or the pair (86.53) read
+// ahead of getTerrain, and the first probe built through the setters
+// (91.57), are lower.
+// Written as the /Od SoD 3.1 game has it (0x6c0110, byte-equal at /Od): the
+// table index in a local, the clamp limits from m_size. Game exact, editor
+// unchanged (97.34): the residual above is the guard's store, not the shape.
 VA(0x005b6ba0, 0x24c)
 MAC_ADDRESS(0x258f18, 0x360)
 VA_AT(h3maped, 0x004bcb91, 0x1b1)
@@ -1589,18 +1592,19 @@ bool TRmgTerrainPainter::isOutsideDiag(
         { TPoint<int>(1, -1), TPoint<int>(-1, 1) }
     };
     s32 terrain = getTerrain(point);
-    const TPoint<int>* pair = firstDiagonalOffsets[(flip.m_flipY << 1) | flip.m_flipX];
+    s32 index = (flip.m_flipY << 1) | flip.m_flipX;
+    const TPoint<int>* pair = firstDiagonalOffsets[index];
     TTilePoint nearby(
         clampToRange(
-            0, static_cast<s32>(point.x()) + pair[0].x(), static_cast<s32>(getWidth()) - 1),
+            0, static_cast<s32>(point.x()) + pair[0].x(), static_cast<s32>(m_size.x()) - 1),
         clampToRange(
-            0, static_cast<s32>(point.y()) + pair[0].y(), static_cast<s32>(getHeight()) - 1));
+            0, static_cast<s32>(point.y()) + pair[0].y(), static_cast<s32>(m_size.y()) - 1));
     if (getTerrain(nearby) == terrain)
         return true;
     nearby.x(clampToRange(
-        0, static_cast<s32>(point.x()) + pair[1].x(), static_cast<s32>(getWidth()) - 1));
+        0, static_cast<s32>(point.x()) + pair[1].x(), static_cast<s32>(m_size.x()) - 1));
     nearby.y(clampToRange(
-        0, static_cast<s32>(point.y()) + pair[1].y(), static_cast<s32>(getHeight()) - 1));
+        0, static_cast<s32>(point.y()) + pair[1].y(), static_cast<s32>(m_size.y()) - 1));
     return getTerrain(nearby) == terrain;
 }
 
