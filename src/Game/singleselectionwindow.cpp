@@ -2066,6 +2066,11 @@ CUpdatePlayerPosMsg::CUpdatePlayerPosMsg(
 // Byte-flat and kept as they are: the DC local spellings w/tempText/t, DC's
 // headerFont local, in- or out-of-class header sound-service definitions.
 // Rejected: DC-ordered function-scope declarations (96.07%).
+// FLAGGED (kept for 100%): the twenty text lookups call GetText. The /Od
+// SoD 3.1 body calls operator[] at all twenty, but with operator[] (its
+// GetText forwarder nested) the player Init loop and the hero-portrait load
+// take the other SIB order (99.9948%); any ten or more GetText sites restore
+// retail. Exact at ce6b7776a with GetText, lost when 2cd606bc8 changed them.
 VA(0x00579960, 0x2d63)
 DC_ADDRESS(0x1309f0, 0x4d6c)
 MAC_ADDRESS(0x170b90, 0x4a20)  // anchor-callee CAdvPopup base ctor + embedded header/player/net-handler construction; tail proven by the retail preload/setup call run at +0x2a56..+0x2d45;
@@ -2188,23 +2193,23 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         Widgets.push_back(tempBack);
     }
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY));
     Widgets.push_back(new textWidget(
         414, 435, 334, 19, gText, "smalfont.fnt", headerFont,
         132, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_RATING]);
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_RATING));
     Widgets.push_back(new textWidget(
         665, 435, 84, 19, gText, "smalfont.fnt", headerFont,
         133, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        414, 435, 90, 19, (*GameText)[GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL], "smalfont.fnt",
+        414, 435, 90, 19, GameText->GetText(GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL), "smalfont.fnt",
         headerFont, 134,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        422, 27, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_NAME_LABEL], "smalfont.fnt",
+        422, 27, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_NAME_LABEL), "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        422, 137, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL], "smalfont.fnt",
+        422, 137, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL), "smalfont.fnt",
         headerFont, SCENARIO_DESC_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_descriptionWidget = new CScrollTextWidget(
@@ -2213,10 +2218,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(m_descriptionWidget);
 
     Widgets.push_back(new textWidget(
-        422, 288, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL], "smalfont.fnt",
+        422, 288, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL), "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        422, 344, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL], "smalfont.fnt",
+        422, 344, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL), "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (gbRemoteOn && !saveGameMode) {
@@ -2231,12 +2236,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         iconWidget::ICON_STYLE_PLAIN));
     // DC2126..2143: the two team headings share this lexical phase.
     {
-        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
+        sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ALLIES));
         widget* allies = new textWidget(
             414, 403, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
             font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(allies);
-        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
+        sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ENEMIES));
         widget* enemies = new textWidget(
             579, 403, 58, 23, gText, "smalfont.fnt", font::WHITE, ENEMY_TEXT_ID,
             font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8);
@@ -2341,7 +2346,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                 flagName, 0, 1, false, 0, 2));
 
             Widgets.push_back(new textWidget(
-                62, (133 + i * 50) + 18, 46, 24, (*GameText)[GENERAL_TEXT_HUMAN],
+                62, (133 + i * 50) + 18, 46, 24, GameText->GetText(GENERAL_TEXT_HUMAN),
                 "tiny.fnt", font::WHITE, 199 + i,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 0, 8));
@@ -2379,7 +2384,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                 "adoprta.def", 1, 0, false, 0, 2));
 
             Widgets.push_back(new textWidget(
-                62, (133 + i * 50) - 3, 97, 17, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME],
+                62, (133 + i * 50) - 3, 97, 17, GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME),
                 "smalfont.fnt", font::PRIMARY, 345 + i,
                 font::CENTER_JUSTIFIED, 0, 8));
             Widgets.push_back(new CHotspotWidget(
@@ -2401,23 +2406,23 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         }
 
         Widgets.push_back(new textWidget(
-            58, 90, 104, 36, (*GameText)[GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER],
+            58, 90, 104, 36, GameText->GetText(GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER),
             "smalfont.fnt", headerFont, PLAYER_HANDICAP_HEADER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
-            163, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_TOWN_HEADER],
+            163, 90, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_TOWN_HEADER),
             "smalfont.fnt", headerFont, m_townHeadingId,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
-            239, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_HERO_HEADER],
+            239, 90, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_HERO_HEADER),
             "smalfont.fnt", headerFont, STARTING_HERO_HEADER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
-            315, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_BONUS_HEADER],
+            315, 90, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_BONUS_HEADER),
             "smalfont.fnt", headerFont, STARTING_BONUS_HEADER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
-            58, 534, 334, 20, (*GameText)[GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER],
+            58, 534, 334, 20, GameText->GetText(GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER),
             "smalfont.fnt", headerFont, TURN_DURATION_HEADER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
@@ -2468,22 +2473,22 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         if (loadMode)
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
-                (*GameText)[GENERAL_TEXT_SHOW_SAVED_GAMES], "smalfont.fnt",
+                GameText->GetText(GENERAL_TEXT_SHOW_SAVED_GAMES), "smalfont.fnt",
                 0, 1, false, 31, 2, font::WHITE));
         else
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
-                (*GameText)[GENERAL_TEXT_SHOW_AVAILABLE_SCENARIOS], "smalfont.fnt",
+                GameText->GetText(GENERAL_TEXT_SHOW_AVAILABLE_SCENARIOS), "smalfont.fnt",
                 0, 1, false, 31, 2, font::WHITE));
         Widgets.push_back(new textButton(
             414, 509, 200, 20, ADVANCED_OPTIONS_ID, "gspbutt.def",
-            (*GameText)[GENERAL_TEXT_SHOW_ADVANCED_OPTIONS], "smalfont.fnt",
+            GameText->GetText(GENERAL_TEXT_SHOW_ADVANCED_OPTIONS), "smalfont.fnt",
             0, 1, false, 30, 2, font::WHITE));
         if (g_installedGameContext == GAME_CONTEXT_AB
             || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
             Widgets.push_back(new textButton(
                 414, 105, 200, 20, SSW_RANDOM_MAP_OPTIONS, "gspbutt.def",
-                (*GameText)[GENERAL_TEXT_RANDOM_MAP_BUTTON], "smalfont.fnt",
+                GameText->GetText(GENERAL_TEXT_RANDOM_MAP_BUTTON), "smalfont.fnt",
                 0, 1, false, 19, 2, font::WHITE));
         }
     }
