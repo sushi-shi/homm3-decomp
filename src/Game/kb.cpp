@@ -784,6 +784,10 @@ VA(0x004ee1b0, 0xF6)
 MAC_ADDRESS(0x10f960, 0x19c)
 void playFramedVideo(int videoId, const char* frameName)
 {
+    // The /Od SoD 3.1 body (0x58c390) constructs one message up front and
+    // assigns each event to it; the loop tests the exit flag first.
+    bool done = false;
+    message msg;
     Bitmap16Bit* frame = ResourceManager::GetBitmap16(frameName);
 
     VideoOpen(videoId, 80, 187, 0, 0, 0, false, true);
@@ -793,13 +797,9 @@ void playFramedVideo(int videoId, const char* frameName)
     gpInputManager->Flush();
     gpWindowManager->UpdateScreen();
 
-    while (1) {
-        if (!VideoPlaying())
-            break;
-
-        bool done = false;
+    while (!done && VideoPlaying()) {
         Process1WindowsMessage();
-        message msg = gpInputManager->GetEvent();
+        msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             if (msg.codeX == KEYCODE_F4)
@@ -807,21 +807,16 @@ void playFramedVideo(int videoId, const char* frameName)
             // fall through
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
-            if (!gbFirstTimeThrough) {
+            if (!gbFirstTimeThrough)
                 done = true;
-                break;
-            }
             break;
         }
-        if (done)
-            break;
-
-        if (VideoNeedsUpdate())
+        if (!done && VideoNeedsUpdate())
             VideoDrawRects();
     }
 
     VideoClose();
-    frame->dispose();
+    ResourceManager::Dispose(frame);
 }
 
 VA(0x004ee2b0, 0x121)
@@ -830,7 +825,10 @@ MAC_ADDRESS(0x10fafc, 0x1a4)
 DC_LOC(879, 68)
 void LostGame()
 {
+    // The /Od SoD 3.1 body (0x58c530) has playFramedVideo's message and
+    // loop shape.
     bool done = false;
+    message msg;
     VideoOpen(34, 0, 0, 0, 0, 0, true, true);
     gpSoundManager->StartMP3("UltimateLose", 1, true);
     for (int i = 0; i < 3; i++) {
@@ -840,11 +838,9 @@ void LostGame()
     gpInputManager->Flush();
     if (VideoNeedsUpdate())
         VideoDrawRects();
-    while (1) {
-        if (!VideoPlaying())
-            break;
+    while (!done && VideoPlaying()) {
         Process1WindowsMessage();
-        message msg = gpInputManager->GetEvent();
+        msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             if (msg.codeX == KEYCODE_F4)
@@ -852,15 +848,11 @@ void LostGame()
             // fall through
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
-            if (!gbFirstTimeThrough) {
+            if (!gbFirstTimeThrough)
                 done = true;
-                break;
-            }
             break;
         }
-        if (done)
-            break;
-        if (VideoNeedsUpdate())
+        if (!done && VideoNeedsUpdate())
             VideoDrawRects();
     }
 
