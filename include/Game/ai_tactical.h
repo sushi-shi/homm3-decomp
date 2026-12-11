@@ -69,7 +69,7 @@ struct type_spell_choice : public type_enchant_data {
 public:
     // Names from ai_combat.obj's consumers: target indexes the
     // defender's monster vector in get_area_value (0x424c00),
-    // secondTargetHex is cast_enchantment's fallback slot (0x425b2e), value is
+    // second_target_hex is cast_enchantment's fallback slot (0x425b2e), value is
     // get_area_value's accumulator (0x424ce7). The ctors seed
     // -1/-1/0/0.
     long target_hex;  // +0x14 (-1)
@@ -250,9 +250,10 @@ protected:
 
     long our_group;  // +0x0c
     long enemy_group;  // +0x10
-    // Bitmask over army::index of the stacks this caster is allowed
-    // to act against: should_attack_now (0x436c60) answers 0 outright
-    // when the enemy's bit is clear. Name pending a writer.
+    // Bitmask over army::index of the enemy stacks that can attack one
+    // of ours: add_enemy sets each enemy's bit as it records the damage
+    // that enemy can deal. should_attack_now (0x436c60) and the curse
+    // pricers answer 0 outright when the enemy's bit is clear.
     long enemy_can_attack;  // +0x14
     long can_be_attacked;  // +0x18
     bool win_likely;  // +0x1c
