@@ -18,6 +18,7 @@ DOMAIN_TYPES = (
     'TQuestType', 'TSeerRewardType', 'EMapFormatVersion',
     'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'SpellID',
     'TRoadType', 'TRiverType', 'TLineShape', 'THeroID', 'TCreatureType',
+    'TGroundShape', 'TTransType',
 )
 RECORDS = (
     'TRandomMapRequest', 'TRmgTerrainTransitionEntry',

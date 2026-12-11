@@ -369,9 +369,9 @@ impl TerrainTile {
     fn shape(self) -> u32 {
         match raw::TERRAIN_RULES[self.terrain.index()] {
             raw::TerrainRuleData::Pattern { entries, .. } => {
-                entries[usize::from(self.frame)].m_transition
+                entries[usize::from(self.frame)].m_groundShape
             }
-            raw::TerrainRuleData::Fixed => raw::ROCK_FRAMES[usize::from(self.frame)].m_transition,
+            raw::TerrainRuleData::Fixed => raw::ROCK_FRAMES[usize::from(self.frame)].m_groundShape,
         }
     }
 }
@@ -430,11 +430,11 @@ const fn build_ranges() -> [[Option<FrameRange>; RANGE_COUNT]; raw::TERRAIN_RULE
         while frame < count {
             let key = match raw::TERRAIN_RULES[terrain] {
                 raw::TerrainRuleData::Pattern { entries, .. } => {
-                    entries[frame].m_transition as usize * 4 + entries[frame].m_special as usize
+                    entries[frame].m_groundShape as usize * 4 + entries[frame].m_special as usize
                 }
                 raw::TerrainRuleData::Fixed => {
                     let entry = raw::ROCK_FRAMES[frame];
-                    entry.m_transition as usize * 4
+                    entry.m_groundShape as usize * 4
                         + entry.m_flipX as usize * 2
                         + entry.m_flipY as usize
                 }
@@ -846,7 +846,7 @@ mod tests {
             };
             let tile = select_transition(Terrain::Rock, transition, None, &mut rng).unwrap();
             let entry = raw::ROCK_FRAMES[usize::from(tile.frame())];
-            assert_eq!(entry.m_transition, raw::SHAPE_N_W_HARD);
+            assert_eq!(entry.m_groundShape, raw::SHAPE_N_W_HARD);
             assert_eq!(entry.m_flipX != 0, flip_x);
             assert_eq!(entry.m_flipY != 0, flip_y);
             assert_eq!(tile.reflection(), Reflection::default());

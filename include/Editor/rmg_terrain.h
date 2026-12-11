@@ -25,7 +25,7 @@ enum ERmgBrushStrength {
 //   ? e ?  ? . .  ? e ?  . . ?
 //   e C ?  e C ?  . C .  . C .
 //   ? ? .  ? . .  . ? .  ? . e
-enum ERmgTerrainShape {
+enum TGroundShape {
     SHAPE_FILL = 0,
     SHAPE_N_W_BLEND = 2,
     SHAPE_W_BLEND = 3,
@@ -59,18 +59,18 @@ enum ERmgTerrainShape {
 
 // No edge for equal terrain, a sand centre, or a dirt centre that blends with
 // its neighbour; other blending pairs blend, remaining changes are hard edges.
-enum ERmgTerrainNeighbourKind {
+enum TTransType {
     RMG_NEIGHBOUR_NO_EDGE = 0,
     RMG_NEIGHBOUR_BLEND_EDGE = 1,
     RMG_NEIGHBOUR_HARD_EDGE = 2
 };
 
 struct TRmgTerrainTransitionEntry {
-    ERmgTerrainShape m_transition;
+    TGroundShape m_groundShape;
     b8 m_flipX;
     b8 m_flipY;
 
-    bool matches(ERmgTerrainShape transition, b8 flipX, b8 flipY) const;
+    bool matches(TGroundShape groundShape, b8 flipX, b8 flipY) const;
 };
 
 // The diagonal-neighbour probes clamp through a reference selector of their

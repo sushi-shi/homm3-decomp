@@ -54,7 +54,7 @@ public:
     virtual s32 getTileGroundShape(s32 frame) = 0;
     virtual s32 pickFullTile(s32 strength, s32 oldFrame) = 0;
     virtual s32 pickTransitionTile(
-        s32 transition,
+        s32 groundShape,
         TFlippedState requestedFlip,
         TFlippedState& selectedFlip,
         s32 oldFrame) = 0;
@@ -68,7 +68,7 @@ public:
     // Loki 0x817cea8 takes this nested description and checks _m_akTileProps.
     // Its shape reader at 0x8183574 checks tileNum against _m_numTiles.
     struct TTileProps {
-        ERmgTerrainShape m_transition;
+        TGroundShape m_groundShape;
         b8 m_special;
     };
 
@@ -98,7 +98,7 @@ public:
     virtual s32 getTileGroundShape(s32 frame);
     virtual s32 pickFullTile(s32 strength, s32 oldFrame);
     virtual s32 pickTransitionTile(
-        s32 transition,
+        s32 groundShape,
         TFlippedState requestedFlip,
         TFlippedState& selectedFlip,
         s32 oldFrame);
@@ -106,7 +106,7 @@ public:
 private:
     // Loki TNormalTerrainTypeTraits::_getGroundShape(unsigned int) const
     // (0x08183574), called by pickFullTile and pickTransitionTile.
-    s32 _getGroundShape(s32 frame) const { return _m_akTileProps[frame].m_transition; }
+    s32 _getGroundShape(s32 frame) const { return _m_akTileProps[frame].m_groundShape; }
 };
 
 // Vtable 0x642cb0 is the stateless, table-backed rock traits, whose remaining
@@ -145,7 +145,7 @@ public:
     virtual s32 getTileGroundShape(s32 frame);
     virtual s32 pickFullTile(s32 strength, s32 oldFrame);
     virtual s32 pickTransitionTile(
-        s32 transition,
+        s32 groundShape,
         TFlippedState requestedFlip,
         TFlippedState& selectedFlip,
         s32 oldFrame);
@@ -181,16 +181,16 @@ TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
     : TTerrainTypeTraits(blendsWithOtherTerrain, allowsSeparatedNeighbours),
       m_specialFrameChance(specialFrameChance), _m_numTiles(entryCount), _m_akTileProps(entries)
 {
-    s32 transition = _m_akTileProps[0].m_transition;
+    s32 groundShape = _m_akTileProps[0].m_groundShape;
     b8 special = _m_akTileProps[0].m_special;
-    ++m_ranges[transition][special].m_numTiles;
+    ++m_ranges[groundShape][special].m_numTiles;
     for (u32 index = 1; index < _m_numTiles; ++index) {
-        if (_m_akTileProps[index].m_transition != transition || _m_akTileProps[index].m_special != special) {
-            transition = _m_akTileProps[index].m_transition;
+        if (_m_akTileProps[index].m_groundShape != groundShape || _m_akTileProps[index].m_special != special) {
+            groundShape = _m_akTileProps[index].m_groundShape;
             special = _m_akTileProps[index].m_special;
-            m_ranges[transition][special].m_firstFrame = index;
+            m_ranges[groundShape][special].m_firstFrame = index;
         }
-        ++m_ranges[transition][special].m_numTiles;
+        ++m_ranges[groundShape][special].m_numTiles;
     }
 }
 
@@ -224,7 +224,7 @@ VA(0x005b3880, 0x10)
 MAC_ADDRESS(0x254cf8, 0x10)  // Complete-only pattern terrain rule
 s32 TNormalTerrainTypeTraits::getTileGroundShape(s32 frame)
 {
-    return _m_akTileProps[frame].m_transition;
+    return _m_akTileProps[frame].m_groundShape;
 }
 
 // The base-frame selector keeps an old frame that is already a full tile.
@@ -259,14 +259,14 @@ s32 TNormalTerrainTypeTraits::pickFullTile(s32 strength, s32 oldFrame)
 VA(0x005b38f0, 0x41)
 MAC_ADDRESS(0x254dd0, 0x88)
 s32 TNormalTerrainTypeTraits::pickTransitionTile(
-    s32 transition,
+    s32 groundShape,
     TFlippedState requestedFlip,
     TFlippedState& selectedFlip,
     s32 oldFrame)
 {
     s32 frame;
-    if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != transition) {
-        _TGroundShapeProps& range = m_ranges[transition][0];
+    if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != groundShape) {
+        _TGroundShapeProps& range = m_ranges[groundShape][0];
         frame = rand() % range.m_numTiles + range.m_firstFrame;
     } else
         frame = oldFrame;
@@ -278,19 +278,19 @@ VA(0x005b3940, 0xc5)
 MAC_ADDRESS(0x254e58, 0xe4)
 TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
 {
-    s32 transition = _s_akTileProps[0].m_transition;
+    s32 groundShape = _s_akTileProps[0].m_groundShape;
     b8 flipX = _s_akTileProps[0].m_flipX;
     b8 flipY = _s_akTileProps[0].m_flipY;
     _TTileSubsetProps* range =
-        &m_ranges[transition][flipX][flipY];
+        &m_ranges[groundShape][flipX][flipY];
     ++range->m_numTiles;
     for (u32 index = 1; index < RMG_FIXED_TRANSITION_FRAME_COUNT; ++index) {
-        if (_s_akTileProps[index].m_transition != transition || _s_akTileProps[index].m_flipX != flipX
+        if (_s_akTileProps[index].m_groundShape != groundShape || _s_akTileProps[index].m_flipX != flipX
             || _s_akTileProps[index].m_flipY != flipY) {
-            transition = _s_akTileProps[index].m_transition;
+            groundShape = _s_akTileProps[index].m_groundShape;
             flipX = _s_akTileProps[index].m_flipX;
             flipY = _s_akTileProps[index].m_flipY;
-            range = &m_ranges[transition][flipX][flipY];
+            range = &m_ranges[groundShape][flipX][flipY];
             range->m_firstFrame = index;
         }
         ++range->m_numTiles;
@@ -326,7 +326,7 @@ VA(0x005b3a80, 0x11)
 MAC_ADDRESS(0x254f74, 0x10)
 s32 TRockTraits::getTileGroundShape(s32 frame)
 {
-    return _s_akTileProps[frame].m_transition;
+    return _s_akTileProps[frame].m_groundShape;
 }
 
 VA(0x005b3aa0, 0x31)
@@ -334,7 +334,7 @@ MAC_ADDRESS(0x254f84, 0x94)  // vtable 0x642cb0 slot 4; Complete-only table rule
 s32 TRockTraits::pickFullTile(s32, s32 oldFrame)
 {
     if (oldFrame == RMG_NO_TERRAIN_FRAME
-        || _s_akTileProps[oldFrame].m_transition != SHAPE_FILL) {
+        || _s_akTileProps[oldFrame].m_groundShape != SHAPE_FILL) {
         const _TTileSubsetProps& range =
             _s_kGroundShapeMap.getSubsetProps(SHAPE_FILL, TFlippedState(false, false));
         oldFrame = rand() % range.m_numTiles + range.m_firstFrame;
@@ -345,15 +345,15 @@ s32 TRockTraits::pickFullTile(s32, s32 oldFrame)
 VA(0x005b3ae0, 0x74)
 MAC_ADDRESS(0x255018, 0xd8)
 s32 TRockTraits::pickTransitionTile(
-    s32 transition, TFlippedState requestedFlip,
+    s32 groundShape, TFlippedState requestedFlip,
     TFlippedState& selectedFlip, s32 oldFrame)
 {
     if (oldFrame == RMG_NO_TERRAIN_FRAME
-        || _s_akTileProps[oldFrame].m_transition != transition
+        || _s_akTileProps[oldFrame].m_groundShape != groundShape
         || _s_akTileProps[oldFrame].m_flipX != requestedFlip.m_flipX
         || _s_akTileProps[oldFrame].m_flipY != requestedFlip.m_flipY) {
         const _TTileSubsetProps& range =
-            _s_kGroundShapeMap.getSubsetProps(transition, requestedFlip);
+            _s_kGroundShapeMap.getSubsetProps(groundShape, requestedFlip);
         oldFrame = rand() % range.m_numTiles + range.m_firstFrame;
     }
     selectedFlip = TFlippedState(false, false);
@@ -1351,30 +1351,30 @@ void TRmgTerrainPainter::_processTransitions()
                 s32 neighbours[TILE_DIR_COUNT];
                 getTransitions(point, neighbours);
 
-                s32 transition;
+                s32 groundShape;
                 TFlippedState flip;
-                transition = computeGroundShape(neighbours, &flip);
-                if (transition == SHAPE_N_W_BLEND) {
+                groundShape = computeGroundShape(neighbours, &flip);
+                if (groundShape == SHAPE_N_W_BLEND) {
                     if (isOutsideDiag(point, flip))
-                        transition = SHAPE_N_W_DIAG_BLEND;
-                } else if (transition == SHAPE_N_W_HARD) {
+                        groundShape = SHAPE_N_W_DIAG_BLEND;
+                } else if (groundShape == SHAPE_N_W_HARD) {
                     if (isOutsideDiag(point, flip))
-                        transition = SHAPE_N_W_DIAG_HARD;
-                } else if (transition == SHAPE_SE_BLEND) {
+                        groundShape = SHAPE_N_W_DIAG_HARD;
+                } else if (groundShape == SHAPE_SE_BLEND) {
                     if (isInsideDiag(point, flip))
-                        transition = SHAPE_SE_DIAG_BLEND;
-                } else if (transition == SHAPE_SE_HARD) {
+                        groundShape = SHAPE_SE_DIAG_BLEND;
+                } else if (groundShape == SHAPE_SE_HARD) {
                     if (isInsideDiag(point, flip))
-                        transition = SHAPE_SE_DIAG_HARD;
+                        groundShape = SHAPE_SE_DIAG_HARD;
                 }
 
                 TRmgTerrainTile tile = getTile(point);
 
                 s32 newFrame;
-                if (transition) {
+                if (groundShape) {
                     newFrame = g_rmgTerrainRules[tile.m_terrain]
                         ->pickTransitionTile(
-                            transition, flip, flip, tile.m_frame);
+                            groundShape, flip, flip, tile.m_frame);
                 } else {
                     newFrame = _pickFullTile(point, tile.m_terrain, tile.m_frame);
                 }
