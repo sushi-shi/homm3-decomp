@@ -172,8 +172,11 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
     return 0;
 }
 
-// Bitmap816.h's const getMap helper (DC 0x19c5f0) owns the source-pixel
-// address calculation in both draw loops.
+// Dreamcast addresses the source through Bitmap816.h's const GetMap (DC
+// 0x19c5f0); SoD 3.1 writes the address out here, and SoD beats DC.
+// Dead in retail (SoD 3.1 /Od 0x495750, unconfirmed in Complete): the
+// unread palette pointer. The clip arithmetic and the early return are
+// /Od's form too.
 VA(0x0044fba0, 0xCB)
 DC_ADDRESS(0x053fe4, 0xc4)
 MAC_ADDRESS(0x05dc3c, 0xf8)
@@ -183,39 +186,40 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
                             int dw, int dh, int dpitch, int id) const
 {
     if (dx < 0) {
-        sx -= dx;
-        sw += dx;
+        sx += -dx;
+        sw -= -dx;
         dx = 0;
     }
     if (dy < 0) {
-        sy -= dy;
-        sh += dy;
+        sy += -dy;
+        sh -= -dy;
         dy = 0;
     }
     if (dx + sw > dw)
         sw = dw - dx;
     if (dy + sh > dh)
         sh = dh - dy;
+    if (sw <= 0 || sh <= 0)
+        return;
 
-    if (sw > 0 && sh > 0) {
-        const unsigned char* src = GetMap(sx, sy);
+    const unsigned char* src = map + sy * Pitch + sx;
+    dst = static_cast<unsigned short*>(static_cast<void*>(
+        static_cast<unsigned char*>(static_cast<void*>(dst))
+        + dy * dpitch + dx * 2));
+    const unsigned short* palette = Palette.Palette;
+    for (int y = 0; y < sh; ++y) {
+        unsigned short* out = dst;
+        const unsigned char* in = src;
+        for (int x = 0; x < sw; ++x) {
+            unsigned char pixel = *in++;
+            if (pixel)
+                *out = static_cast<unsigned short>(id);
+            ++out;
+        }
         dst = static_cast<unsigned short*>(static_cast<void*>(
             static_cast<unsigned char*>(static_cast<void*>(dst))
-            + dy * dpitch + dx * 2));
-        for (int y = 0; y < sh; ++y) {
-            unsigned short* out = dst;
-            const unsigned char* in = src;
-            for (int x = 0; x < sw; ++x) {
-                unsigned char pixel = *in++;
-                if (pixel)
-                    *out = static_cast<unsigned short>(id);
-                ++out;
-            }
-            dst = static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dpitch));
-            src += Pitch;
-        }
+            + dpitch));
+        src += Pitch;
     }
 }
 
