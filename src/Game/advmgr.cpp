@@ -4856,8 +4856,10 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 // 6255..6264 preserves the clipping deltas, and 6412/6413 names the
 // partLow/partHigh bounds of the final hero/boat part loop.
 // Dead in retail (SoD 3.1 /Od 0x433b10, unconfirmed in Complete): the
-// scan flags' false before their assignment. The C-style declarations and
-// clip arithmetic are /Od's form (prefix only).
+// scan flags' false before their assignment. The C-style declarations,
+// clip arithmetic, the loop body under one `mask && !underlay` test and
+// the puzzle arm's inline frame are /Od's form; the puzzle switch's draw
+// placement still differs.
 VA(0x00411590, 0x5E4)
 DC_ADDRESS(0x012fcc, 0x8c4)
 MAC_ADDRESS(0x011fa0, 0x680)  // anchor-callee
@@ -4914,84 +4916,81 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
         CSprite* SprPtr = map->Sprites[
             map->Objects[ObjCell->ObjectIndex].TypeID];
 
-        if (!ObjType->ShadowMask[CObjectType::_getBitPos(
-                ObjCell->CellX, ObjCell->CellY)] || ObjType->IsUnderlay)
-            continue;
-
-        if (gbDrawingPuzzle) {
-            switch (ObjType->Type) {
-            case TERRAIN_BRUSH:
-            case TERRAIN_BUSH:
-            case TERRAIN_CACTUS:
-            case TERRAIN_CANYON:
-            case TERRAIN_CRATER:
-            case TERRAIN_DEAD_VEGETATION:
-            case TERRAIN_FLOWER:
-            case TERRAIN_FROZEN_LAKE:
-            case TERRAIN_HEDGE:
-            case TERRAIN_HILL:
-            case TERRAIN_KELP:
-            case TERRAIN_LAKE:
-            case TERRAIN_LAVA_FLOW:
-            case TERRAIN_LAVA_LAKE:
-            case TERRAIN_MUSHROOM:
-            case TERRAIN_LOG:
-            case TERRAIN_MANDRAKE:
-            case TERRAIN_MOSS:
-            case TERRAIN_MOUND:
-            case TERRAIN_MOUNTAIN:
-            case TERRAIN_OAK_TREE:
-            case TERRAIN_OUTCROPPING:
-            case TERRAIN_PINE_TREE:
-            case TERRAIN_PLANT:
-            case TERRAIN_ROCK:
-            case TERRAIN_SAND_DUNE:
-            case TERRAIN_SAND_PIT:
-            case TERRAIN_SHRUB:
-            case TERRAIN_SKULL:
-            case TERRAIN_STALAGMITE:
-            case TERRAIN_STUMP:
-            case TERRAIN_TAR_PIT:
-            case TERRAIN_TREE:
-            case TERRAIN_VINE:
-            case TERRAIN_VOLCANIC_VENT:
-            case TERRAIN_VOLCANO:
-            case TERRAIN_WILLOW_TREE:
-            case TERRAIN_YUCCA_TREE:
-            case TERRAIN_REEF:
-                break;
-            default:
-                continue;
-            }
-            int frame = (animCtr
-                         + map->Objects[ObjCell->ObjectIndex]
-                               .frameOffset)
-                        % SprPtr->GetNumFrames(0);
-            SprPtr->DrawAdvObjShadow(
-                frame,
-                tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
-                tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
-                tilew, tileh, gpWindowManager->screenBitmap,
-                baseX, baseY + 8, false);
-        } else {
-            if (ObjCell->ObjectIndex == monAttackObjIndex) {
-                monAttackSprites->DrawAdvObjShadow(
-                    monAttackSpriteIndex * 2 + monAttackFlip,
+        if (ObjType->ShadowMask[CObjectType::_getBitPos(
+                ObjCell->CellX, ObjCell->CellY)] && !ObjType->IsUnderlay) {
+            if (gbDrawingPuzzle) {
+                switch (ObjType->Type) {
+                case TERRAIN_BRUSH:
+                case TERRAIN_BUSH:
+                case TERRAIN_CACTUS:
+                case TERRAIN_CANYON:
+                case TERRAIN_CRATER:
+                case TERRAIN_DEAD_VEGETATION:
+                case TERRAIN_FLOWER:
+                case TERRAIN_FROZEN_LAKE:
+                case TERRAIN_HEDGE:
+                case TERRAIN_HILL:
+                case TERRAIN_KELP:
+                case TERRAIN_LAKE:
+                case TERRAIN_LAVA_FLOW:
+                case TERRAIN_LAVA_LAKE:
+                case TERRAIN_MUSHROOM:
+                case TERRAIN_LOG:
+                case TERRAIN_MANDRAKE:
+                case TERRAIN_MOSS:
+                case TERRAIN_MOUND:
+                case TERRAIN_MOUNTAIN:
+                case TERRAIN_OAK_TREE:
+                case TERRAIN_OUTCROPPING:
+                case TERRAIN_PINE_TREE:
+                case TERRAIN_PLANT:
+                case TERRAIN_ROCK:
+                case TERRAIN_SAND_DUNE:
+                case TERRAIN_SAND_PIT:
+                case TERRAIN_SHRUB:
+                case TERRAIN_SKULL:
+                case TERRAIN_STALAGMITE:
+                case TERRAIN_STUMP:
+                case TERRAIN_TAR_PIT:
+                case TERRAIN_TREE:
+                case TERRAIN_VINE:
+                case TERRAIN_VOLCANIC_VENT:
+                case TERRAIN_VOLCANO:
+                case TERRAIN_WILLOW_TREE:
+                case TERRAIN_YUCCA_TREE:
+                case TERRAIN_REEF:
+                    break;
+                default:
+                    continue;
+                }
+                SprPtr->DrawAdvObjShadow(
+                    (animCtr
+                     + map->Objects[ObjCell->ObjectIndex].frameOffset)
+                        % SprPtr->GetNumFrames(0),
                     tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
                     tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
                     tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8, false);
             } else {
-                int frame = (animCtr
-                             + map->Objects[ObjCell->ObjectIndex]
-                                   .frameOffset)
-                            % SprPtr->GetNumFrames(0);
-                SprPtr->DrawAdvObjShadow(
-                    frame,
-                    tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
-                    tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
-                    tilew, tileh, gpWindowManager->screenBitmap,
-                    baseX, baseY + 8, false);
+                if (ObjCell->ObjectIndex == monAttackObjIndex) {
+                    monAttackSprites->DrawAdvObjShadow(
+                        monAttackSpriteIndex * 2 + monAttackFlip,
+                        tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
+                        tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
+                        tilew, tileh, gpWindowManager->screenBitmap,
+                        baseX, baseY + 8, false);
+                } else {
+                    int frame = (animCtr
+                                 + map->Objects[ObjCell->ObjectIndex]
+                                       .frameOffset)
+                                % SprPtr->GetNumFrames(0);
+                    SprPtr->DrawAdvObjShadow(
+                        frame,
+                        tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
+                        tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
+                        tilew, tileh, gpWindowManager->screenBitmap,
+                        baseX, baseY + 8, false);
+                }
             }
         }
     }
