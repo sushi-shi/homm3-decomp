@@ -1124,104 +1124,157 @@ bool InitializeArrayText()
     if (!ArrayText)
         return false;
 
-    i = 2;
-    CheckTextResource(*ArrayText, i - 1, "gStatDesc");
-    for (j = 0; j < kNumPrimarySkills; j++, i++)
+    i = 0;
+    i++;
+    CheckTextResource(*ArrayText, i, "gStatDesc");
+    i++;
+    for (j = 0; j < kNumPrimarySkills; j++) {
         gStatDesc[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "gLuckText");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "gLuckText");
-    for (j = 0; j < 7; j++, i++)
+    for (j = 0; j < 7; j++) {
         gLuckText[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "gMoraleText");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "gMoraleText");
-    for (j = 0; j < 7; j++, i++)
+    for (j = 0; j < 7; j++) {
         gMoraleText[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "gOwnedByColor");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "gOwnedByColor");
-    for (j = 0; j < 8; j++, i++)
+    for (j = 0; j < 8; j++) {
         gOwnedByColor[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "gMonthNames");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "gMonthNames");
-    for (j = 0; j < 10; j++, i++)
+    for (j = 0; j < 10; j++) {
         gMonthNames[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "gWeekNames");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "gWeekNames");
-    for (j = 0; j < 15; j++, i++)
+    for (j = 0; j < 15; j++) {
         gWeekNames[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "cLuckInfo");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "cLuckInfo");
-    for (j = 0; j < 25; j++, i++)
+    for (j = 0; j < 25; j++) {
         cLuckInfo[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "cMoraleInfo");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "cMoraleInfo");
-    for (j = 0; j < 42; j++, i++)
+    for (j = 0; j < 42; j++) {
         cMoraleInfo[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "cNewTurn");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "cNewTurn");
-    for (j = 0; j < 8; j++, i++)
+    for (j = 0; j < 8; j++) {
         cNewTurn[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "cMapSize");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "cMapSize");
-    for (j = 0; j < 4; j++, i++)
+    for (j = 0; j < 4; j++) {
         cMapSize[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "cDifficulty");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "cDifficulty");
-    for (j = 0; j < 5; j++, i++)
+    for (j = 0; j < 5; j++) {
         cDifficulty[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "cDirections");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "cDirections");
-    for (j = 0; j < 9; j++, i++)
+    for (j = 0; j < 9; j++) {
         cDirections[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "cRumourTerrainDescriptions");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "cRumourTerrainDescriptions");
-    for (j = 0; j < 10; j++, i++)
+    for (j = 0; j < 10; j++) {
         cRumourTerrainDescriptions[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "cPersonality");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "cPersonality");
-    for (j = 0; j < 4; j++, i++)
+    for (j = 0; j < 4; j++) {
         cPersonality[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "gArmySizeNames");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "gArmySizeNames");
     for (j = 0; j < 9; j++) {
         int k;
 
-        for (k = 0; k < 3; i++, k++)
+        for (k = 0; k < 3; k++) {
             gArmySizeNames[j][k] = ArrayText->GetText(i);
+            i++;
+        }
     }
+    CheckTextResource(*ArrayText, i, "const_wise_tree_price_text");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "const_wise_tree_price_text");
-    for (j = 0; j < 3; j++, i++)
+    for (j = 0; j < 3; j++) {
         const_wise_tree_price_text[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "HumanCPU");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "HumanCPU");
-    for (j = 0; j < 3; j++, i++)
+    for (j = 0; j < 3; j++) {
         HumanCPU[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "HandiText");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "HandiText");
-    for (j = 0; j < 3; j++, i++)
+    for (j = 0; j < 3; j++) {
         HandiText[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "AGRText");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "AGRText");
-    for (j = 0; j < 3; j++, i++)
+    for (j = 0; j < 3; j++) {
         AGRText[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "gTownTypeNames");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "gTownTypeNames");
-    for (j = 0; j < 10; j++, i++)
+    for (j = 0; j < 10; j++) {
         gTownTypeNames[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "NewLoadSave");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "NewLoadSave");
-    for (j = 0; j < 3; j++, i++)
+    for (j = 0; j < 3; j++) {
         NewLoadSaveText[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "Army Speed Names");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "Army Speed Names");
-    for (j = 0; j < 21; j++, i++)
+    for (j = 0; j < 21; j++) {
         gSpeedNames[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "Town Size Names");
     i++;
-    CheckTextResource(*ArrayText, i - 1, "Town Size Names");
-    for (j = 0; j < 4; j++, i++)
+    for (j = 0; j < 4; j++) {
         gTownSizeNames[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i, "Moat Names");
     i++;
-    for (j = 0; j < kNumTownTypes; j++, i++)
+    for (j = 0; j < kNumTownTypes; j++) {
         g_moatAttackMessages[j] = ArrayText->GetText(i);
+        i++;
+    }
+    CheckTextResource(*ArrayText, i,
+        "Insert all data before this line. Do not alter or delete this line.");
     return true;
 }
