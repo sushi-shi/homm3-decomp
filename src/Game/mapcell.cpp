@@ -3224,11 +3224,11 @@ void NewfullMap::resolveRandomDwellings()
         RandomDwellingData& dwelling = m_randomDwellings[index];
 
         int alignment;
-        if (dwelling.m_castleId) {
+        if (dwelling.m_linkedTownIdentifier) {
             int townIndex = gpGame->townExtraPool.size();
             while (townIndex--) {
                 if (gpGame->townExtraPool[townIndex].m_objRef
-                    == dwelling.m_castleId)
+                    == dwelling.m_linkedTownIdentifier)
                     break;
             }
             alignment = gpGame->townExtraPool[townIndex].townType;
@@ -3314,8 +3314,8 @@ void NewfullMap::readRandomDwellingData(TAbstractFile* infile,
     char padding[3];
     infile->read(padding, 3);
 
-    dwelling.m_castleId = readLittleEndianValue<int>(infile);
-    if (dwelling.m_castleId == 0)
+    dwelling.m_linkedTownIdentifier = readLittleEndianValue<int>(infile);
+    if (dwelling.m_linkedTownIdentifier == 0)
         dwelling.m_factionMask = readLittleEndianValue<short>(infile);
 
     dwelling.m_minLevel = readValue<char>(infile);
@@ -3336,8 +3336,8 @@ void NewfullMap::readRandomDwellingLevelData(TAbstractFile* infile,
     char padding[3];
     infile->read(padding, 3);
 
-    dwelling.m_castleId = readLittleEndianValue<int>(infile);
-    if (dwelling.m_castleId == 0)
+    dwelling.m_linkedTownIdentifier = readLittleEndianValue<int>(infile);
+    if (dwelling.m_linkedTownIdentifier == 0)
         dwelling.m_factionMask = readLittleEndianValue<short>(infile);
 
     dwelling.m_minLevel = static_cast<unsigned char>(
@@ -3366,7 +3366,7 @@ void NewfullMap::readRandomDwellingFactionData(TAbstractFile* infile,
     // castle id; retail readObject schedules the two stores in that order.
     dwelling.m_factionMask = static_cast<unsigned short>(
         1 << ObjectTypes[object->TypeID].Extra);
-    dwelling.m_castleId = 0;
+    dwelling.m_linkedTownIdentifier = 0;
 
     dwelling.m_minLevel = readValue<char>(infile);
     dwelling.m_maxLevel = readValue<char>(infile);

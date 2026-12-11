@@ -117,12 +117,15 @@ SIZE(HeroPlaceholderData, 0x10);
 
 // The random-dwelling record, shared by readObject's three id-216/217/218
 // arms: 216 takes both levels off the stream, 217 forces both to the object
-// type's own `extra` byte, and 218 zeroes the castle id and sets the faction
-// mask to `1 << extra`. The retail-only resolution pass at 0x502b60 walks
-// the same vector with this stride.
+// type's own `extra` byte, and 218 zeroes the linked town and sets the
+// faction mask to `1 << extra`. The retail-only resolution pass at 0x502b60
+// walks the same vector with this stride.
 struct RandomDwellingData {
 public:
-    int m_castleId;
+    // The linked town's map object identifier (TownExtra::m_objRef), 0 for
+    // none; resolveRandomDwellings searches townExtraPool for it. Not a
+    // town id or an index.
+    int m_linkedTownIdentifier;
     // SoD_transformRandomDwellings sign-extends all four values before
     // handing them to pick_alignment, Random, and generator::Initialize.
     short m_factionMask;
