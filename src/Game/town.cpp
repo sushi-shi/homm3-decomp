@@ -1444,29 +1444,29 @@ MAC_ADDRESS(0x1b5b90, 0x3f4)  // anchor-callgraph + arity (ret 4)
 DC_LOC(1793, 88)
 void town::give_event_reward(const TTownEvent& thisEvent)
 {
-    __int64 grantable = 0;
-    __int64 mask = get_building_mask();
+    __int64 reward_mask = 0;
+    __int64 exclude_mask = get_building_mask();
     int i;
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (thisEvent.BuildBuildings & bitNumber[i])
-            grantable |= bitNumber[g_eventBuildingIds[townType][i]];
+            reward_mask |= bitNumber[g_eventBuildingIds[townType][i]];
     }
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (gTownEligibleBuildMask[townType] & bitNumber[i]) {
-            if (grantable & bitNumber[i])
-                mask |= included_buildings[townType][i];
+            if (reward_mask & bitNumber[i])
+                exclude_mask |= included_buildings[townType][i];
         } else {
-            mask |= bitNumber[i];
+            exclude_mask |= bitNumber[i];
         }
     }
     if (boatX == TOWN_DOCK_SITE_NONE)
-        mask |= bitNumber[DOCK_ID];
-    grantable &= ~mask;
+        exclude_mask |= bitNumber[DOCK_ID];
+    reward_mask &= ~exclude_mask;
 
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-        if (grantable & bitNumber[i]) {
+        if (reward_mask & bitNumber[i]) {
             BuildBuilding(i, false, true);
             reward.resource = townType + RES_BUILDING_TT_0;
             reward.qualifier = i;
@@ -1766,24 +1766,24 @@ MAC_ADDRESS(0x1b6a8c, 0x180)
 DC_LOC(2168, 25)
 __int64 town::get_buildable_mask() const
 {
-    __int64 activeMask = get_building_mask();
+    __int64 built_mask = get_building_mask();
     __int64 requirements;
-    __int64 mask = 0;
+    __int64 result = 0;
     for (int building = 0; building < MAX_BUILDING_TYPE; building++) {
         requirements = gHierarchyMask[townType][building];
         if (gpGame->is_tutorial && building == DWELLING_2_ID
             && townType == TOWN_CASTLE)
             requirements &= ~bitNumber[BLACKSMITH_ID];
-        if (!(activeMask & bitNumber[building])
-            && (activeMask & requirements) == requirements)
-            mask |= bitNumber[building];
+        if (!(built_mask & bitNumber[building])
+            && (built_mask & requirements) == requirements)
+            result |= bitNumber[building];
     }
-    mask &= legal_buildings;
+    result &= legal_buildings;
     if (!CanBuildDock())
-        mask &= ~bitNumber[DOCK_ID];
+        result &= ~bitNumber[DOCK_ID];
     if (gpGame->player[playerOwner].HasCapitol())
-        mask &= ~bitNumber[HALL_CAPITOL_ID];
-    return mask;
+        result &= ~bitNumber[HALL_CAPITOL_ID];
+    return result;
 }
 
 VA(0x005c1080, 0x64)
