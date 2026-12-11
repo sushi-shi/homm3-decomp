@@ -329,6 +329,8 @@ void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
     }
 }
 
+// SoD 3.1 /Od 0x490ee0 form: Width/Height/Pitch read directly and the
+// clip arithmetic.
 VA(0x0044e3f0, 0xC9)
 DC_ADDRESS(0x051468, 0xa4)
 MAC_ADDRESS(0x05c250, 0xf8)  // order-map(DC bitmap16.obj, between Draw and FillRect)
@@ -338,17 +340,17 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
 {
     int dx = 0;
     int dstY = 0;
-    int w = GetWidth();
-    int h = GetHeight();
+    int w = Width;
+    int h = Height;
 
     if (sx < 0) {
-        dx -= sx;
-        w += sx;
+        dx += -sx;
+        w -= -sx;
         sx = 0;
     }
     if (sy < 0) {
-        dstY -= sy;
-        h += sy;
+        dstY += -sy;
+        h -= -sy;
         sy = 0;
     }
     if (w > sw - sx)
@@ -364,7 +366,7 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
                                 + sy * spitch + sx * sizeof(unsigned short);
     for (int row = 0; row < h; ++row) {
         memcpy(dst, source, w * sizeof(unsigned short));
-        dst += GetPitch();
+        dst += Pitch;
         source += spitch;
     }
 }
@@ -401,6 +403,8 @@ void Bitmap16Bit::FillRect(int x, int y, int w, int h, unsigned short color)
 // width/height, one GetMap call, row loop, full top/bottom rows, and two
 // endpoint stores on interior rows; Pitch is a byte stride. The row step
 // also runs after the last row, forming end+x at the bottom edge.
+// SoD 3.1 /Od 0x491160 form: Width/Height/Pitch read directly, the early
+// return and a per-row pixel pointer.
 VA(0x0044e540, 0xA3)
 DC_ADDRESS(0x05157c, 0x98)
 MAC_ADDRESS(0x05c434, 0x11c)
@@ -408,24 +412,25 @@ DC_LOC(705, 32)
 void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
                             unsigned short color)
 {
-    if (w > GetWidth() - x)
-        w = GetWidth() - x;
-    if (h > GetHeight() - y)
-        h = GetHeight() - y;
+    if (w > Width - x)
+        w = Width - x;
+    if (h > Height - y)
+        h = Height - y;
+    if (!w || !h)
+        return;
 
-    if (w && h) {
-        unsigned short* dst = GetMap(x, y);
-        for (int row = 0; row < h; ++row) {
-            if (row == 0 || row == h - 1) {
-                for (int col = 0; col < w; ++col)
-                    dst[col] = color;
-            } else {
-                dst[0] = color;
-                dst[w - 1] = color;
-            }
-            dst = reinterpret_cast<unsigned short*>(
-                reinterpret_cast<unsigned char*>(dst) + GetPitch());
+    unsigned short* dst = GetMap(x, y);
+    for (int row = 0; row < h; ++row) {
+        unsigned short* pixel = dst;
+        if (row == 0 || row == h - 1) {
+            for (int col = 0; col < w; ++col)
+                *pixel++ = color;
+        } else {
+            pixel[0] = color;
+            pixel[w - 1] = color;
         }
+        dst = reinterpret_cast<unsigned short*>(
+            reinterpret_cast<unsigned char*>(dst) + Pitch);
     }
 }
 
@@ -433,35 +438,38 @@ void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
 // GetMap expression, RGB shift-mask construction, and nested row/pixel
 // loops; Pitch is a byte stride. The row pointer advances after every row,
 // including the last.
+// SoD 3.1 /Od 0x4912a0 form: fields read directly, the early return and
+// `mask & (mask >> 1)`.
 VA(0x0044E5F0, 0xA4)
 DC_ADDRESS(0x051614, 0x94)
 MAC_ADDRESS(0x05c550, 0x1a8)
 DC_LOC(742, 28)
 void Bitmap16Bit::Darken(int x, int y, int w, int h)
 {
-    if (w > GetWidth() - x)
-        w = GetWidth() - x;
-    if (h > GetHeight() - y)
-        h = GetHeight() - y;
+    if (w > Width - x)
+        w = Width - x;
+    if (h > Height - y)
+        h = Height - y;
 
-    if (w && h) {
-        unsigned int shiftMask =
-            ((Bitmap16Bit::red_mask >> 1) & Bitmap16Bit::red_mask)
-            | ((Bitmap16Bit::green_mask >> 1) & Bitmap16Bit::green_mask)
-            | ((Bitmap16Bit::blue_mask >> 1) & Bitmap16Bit::blue_mask);
-        unsigned short* row = GetMap(x, y);
+    if (!w || !h)
+        return;
 
-        for (int iy = 0; iy < h; ++iy) {
-            unsigned short* pixel = row;
-            for (int ix = 0; ix < w; ++ix) {
-                *pixel = static_cast<unsigned short>(
-                    (*pixel >> 1) & shiftMask);
-                ++pixel;
-            }
+    unsigned int shiftMask =
+        (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
+        | (Bitmap16Bit::green_mask & (Bitmap16Bit::green_mask >> 1))
+        | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 1));
+    unsigned short* row = GetMap(x, y);
 
-            row = reinterpret_cast<unsigned short*>(
-                reinterpret_cast<unsigned char*>(row) + GetPitch());
+    for (int iy = 0; iy < h; ++iy) {
+        unsigned short* pixel = row;
+        for (int ix = 0; ix < w; ++ix) {
+            *pixel = static_cast<unsigned short>(
+                (*pixel >> 1) & shiftMask);
+            ++pixel;
         }
+
+        row = reinterpret_cast<unsigned short*>(
+            reinterpret_cast<unsigned char*>(row) + Pitch);
     }
 }
 
@@ -471,6 +479,8 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
 // Pitch, while the starting row is still taken through Pitch. Dreamcast line
 // 808 advances the mask and bitmap row pointers after the inner pixel loop;
 // DC GetMap/GetPitch keep their different pitch meanings.
+// SoD 3.1 /Od 0x4913f0 form: fields read directly, the early return and
+// `mask & (mask >> 1)`.
 VA(0x0044e6a0, 0xE0)
 DC_ADDRESS(0x0516a8, 0xd4)
 MAC_ADDRESS(0x05c6f8, 0x10c)  // MAC_ABSTRACTION_FROM(tokens1:ad3fb507f76d,31.1644): canonical dimension/pitch getters replace the expanded field reads; Windows remains exact.
@@ -478,34 +488,35 @@ DC_LOC(778, 33)
 void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
                          int sx, int sy)
 {
-    if (w > GetWidth() - x)
-        w = GetWidth() - x;
-    if (h > GetHeight() - y)
-        h = GetHeight() - y;
+    if (w > Width - x)
+        w = Width - x;
+    if (h > Height - y)
+        h = Height - y;
 
-    if (w && h) {
-        unsigned int shift_mask =
-            ((Bitmap16Bit::red_mask >> 1) & Bitmap16Bit::red_mask)
-            | ((Bitmap16Bit::green_mask >> 1) & Bitmap16Bit::green_mask)
-            | ((Bitmap16Bit::blue_mask >> 1) & Bitmap16Bit::blue_mask);
-        unsigned char* maskRow = mask->GetMap(sx, sy);
-        unsigned short* row = GetMap(x, y);
+    if (!w || !h)
+        return;
 
-        for (int iy = 0; iy < h; ++iy) {
-            unsigned char* maskPixel = maskRow;
-            unsigned short* pixel = row;
-            for (int ix = 0; ix < w; ++ix) {
-                if (*maskPixel) {
-                    *pixel = static_cast<unsigned short>(
-                        (*pixel >> 1) & shift_mask);
-                }
-                ++maskPixel;
-                ++pixel;
+    unsigned int shift_mask =
+        (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
+        | (Bitmap16Bit::green_mask & (Bitmap16Bit::green_mask >> 1))
+        | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 1));
+    unsigned char* maskRow = mask->GetMap(sx, sy);
+    unsigned short* row = GetMap(x, y);
+
+    for (int iy = 0; iy < h; ++iy) {
+        unsigned char* maskPixel = maskRow;
+        unsigned short* pixel = row;
+        for (int ix = 0; ix < w; ++ix) {
+            if (*maskPixel) {
+                *pixel = static_cast<unsigned short>(
+                    (*pixel >> 1) & shift_mask);
             }
-            maskRow += mask->GetPitch();
-            row = reinterpret_cast<unsigned short*>(
-                reinterpret_cast<unsigned char*>(row) + GetPitch());
+            ++maskPixel;
+            ++pixel;
         }
+        maskRow += mask->GetPitch();
+        row = reinterpret_cast<unsigned short*>(
+            reinterpret_cast<unsigned char*>(row) + Pitch);
     }
 }
 
