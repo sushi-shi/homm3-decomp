@@ -1103,13 +1103,13 @@ void town::CalcNumLevelArchers(int* numArchers, int* archerLevel)
 {
     const int kArcherLevel = 10;
     *archerLevel = kArcherLevel;
-    int level = 4;
+    int archerCount = 4;
     for (int building = 0; building < MAX_BUILDING_TYPE; building++) {
         if (is_legal_building(type_building_id(building))
                 && HasBuilding(building, false))
-            level++;
+            archerCount++;
     }
-    *numArchers = level;
+    *numArchers = archerCount;
 }
 
 // DC 1503/1504 preserve castle, citadel, then zero, as a conditional
