@@ -57,7 +57,8 @@ per-TU compiler profiles in `config/units.toml`.
 Use `homm3 build --fast <TU>` (for example, `homm3 build --fast cursor`) for the
 inner loop. Normally supply the active TU so shared-header edits rebuild only
 that TU during iteration. It reports the selected TU's per-function projected
-MAX movements without banking them; unchanged-source CUR dips stay silent.
+MAX movements and CUR dips without banking them; a CUR dip is work (see
+"Target CUR" below).
 Mac pairs are not part of `homm3 build`; check them occasionally with
 `homm3 mac build <TU>` (see below).
 
@@ -218,7 +219,26 @@ Keep justified platform differences in owning source comments. Coverage gaps
 are not zero differences: missing names, unsupported types and Clang errors
 remain explicit. See [docs/matching/source-facts.md](docs/matching/source-facts.md).
 
-**Target MAX, not CUR (standing rule).** The score goal is each function's MAX for its current source. A CUR dip on a function whose own source did not change (TU state, period-64 handle flips, register tie-breaks caused by edits elsewhere) is expected noise: do not chase it, do not block a push on it, and never add declarations or other source just to steer it back; name it in the commit message and move on. Only a source edit that lowers a function's own MAX needs a justification.
+**Target CUR (standing rule, 2026-12-11).** The score goal is CUR 100% for
+every function: the bytes the current tree actually compiles, not the MAX a
+function once reached for its source. A CUR dip on a function whose own source
+did not change (period-64 handle flips, inline budgets, symbol numbering,
+register or stack-bin tie-breaks moved by an edit elsewhere in the TU) is real
+work, not noise. Name the state the compiler needs with the state oracle
+(`homm3 vc6 states <VA> --knob handles|phase|inline|rotate|color|priority|bins|addr|linkage|heap`,
+[docs/vc6/state-oracle.md](docs/vc6/state-oracle.md)), then find the natural
+source that lands there: Complete's source is the Chinese SoD 3.1 `/Od /ZI`
+build's source plus changes, so compare the TU's other functions and its
+headers' inline bodies with the `/Od` bodies (`homm3 odbuild diff|ours|sites`),
+look for declarations and helpers SoD's objects reference and ours lack (or that
+we invented), and check include sets and order against native evidence. Do not
+add padding declarations, dummy source, moved declarations or split headers
+only to steer the state. When no natural source is found, a lever is accepted
+only if it makes the function exactly 100%, and then it is flagged
+(`// FLAGGED FOR CLEANUP (accepted for 100%): ...` plus a row in
+[docs/cleanup/levers.md](docs/cleanup/levers.md)). Never drop another function
+of the TU while fixing one. MAX and HIST remain the history of peaks; a source
+edit that lowers a function's own MAX still needs a justification.
 
 Reject Dreamcast shape only when retail semantics, ABI, layout, or CFG contradict
 it. A lower similarity score is insufficient. Preserve proven classes, interfaces,
@@ -236,7 +256,7 @@ functions --unit TU --non-exact [--va ADDR] [--json]` and compare them with
 point) instead of parsing `report.json`. The invariant is CUR <= MAX <= HIST:
 MAX is monotone for an unchanged function hash, a proven edit resets MAX to
 CUR, and HIST retains the
-all-time peak. Tooling prioritizes MAX; HIST is a lead for recovering lost peaks:
+all-time peak. A MAX or HIST above CUR is a lead for the state CUR lost:
 `homm3 status hist-gap [--exact]` lists rows whose HIST exceeds MAX with the
 ledger commits that last banked the peak and first banked it lower, and
 `homm3 status last-exact SELECTOR --diff` diffs a function's definition at its
