@@ -959,11 +959,11 @@ long type_AI_combat_data::inflict_melee_damage(long damage, long start, long spe
             continue;
         if (creatures[i].catagory > speed_limit)
             continue;
-        long hits = creatures[i].total_value;
-        if (hits <= 0)
+        long stackValue = creatures[i].total_value;
+        if (stackValue <= 0)
             continue;
-        long share = static_cast<long>(static_cast<double>(hits) * damage / sum);
-        sum -= hits;
+        long share = static_cast<long>(static_cast<double>(stackValue) * damage / sum);
+        sum -= stackValue;
         damage -= creatures[i].take_damage(share);
         if (damage <= 0)
             break;
