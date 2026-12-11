@@ -625,27 +625,27 @@ MAC_ADDRESS(0x0f22e0, 0x194)
 DC_LOC(418, 18)
 bool type_obscuring_object::load(void* infile)
 {
-    TAbstractFile* inputFile = static_cast<TAbstractFile*>(infile);
-    if (inputFile->read(&mapX, sizeof(mapX)) < sizeof(mapX))
+    if (static_cast<TAbstractFile*>(infile)->read(&mapX, sizeof(mapX)) < sizeof(mapX))
         return false;
-    if (inputFile->read(&mapY, sizeof(mapY)) < sizeof(mapY))
+    if (static_cast<TAbstractFile*>(infile)->read(&mapY, sizeof(mapY)) < sizeof(mapY))
         return false;
-    if (inputFile->read(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
+    if (static_cast<TAbstractFile*>(infile)->read(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
         return false;
-    if (inputFile->read(&valid, sizeof(valid)) < sizeof(valid))
+    if (static_cast<TAbstractFile*>(infile)->read(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (inputFile->read(&obscured_location, sizeof(obscured_location))
+    if (static_cast<TAbstractFile*>(infile)->read(&obscured_location, sizeof(obscured_location))
             < sizeof(obscured_location))
         return false;
-    if (inputFile->read(&type, sizeof(type))
+    if (static_cast<TAbstractFile*>(infile)->read(&type, sizeof(type))
             < sizeof(type))
         return false;
-    if (inputFile->read(&was_trigger, sizeof(was_trigger))
+    if (static_cast<TAbstractFile*>(infile)->read(&was_trigger, sizeof(was_trigger))
             < sizeof(was_trigger))
         return false;
-    bool success = inputFile->read(&extra_info, sizeof(extra_info))
-        >= sizeof(extra_info);
-    return success;
+    if (static_cast<TAbstractFile*>(infile)->read(&extra_info, sizeof(extra_info))
+            < sizeof(extra_info))
+        return false;
+    return true;
 }
 
 // Dreamcast hero.cpp:449 calls get_location and game::get_cell. 444/445 are
@@ -706,27 +706,27 @@ MAC_ADDRESS(0x0f26e8, 0x194)
 DC_LOC(498, 18)
 bool type_obscuring_object::save(void* outfile)
 {
-    TAbstractFile* outputFile = static_cast<TAbstractFile*>(outfile);
-    if (outputFile->write(&mapX, sizeof(mapX)) < sizeof(mapX))
+    if (static_cast<TAbstractFile*>(outfile)->write(&mapX, sizeof(mapX)) < sizeof(mapX))
         return false;
-    if (outputFile->write(&mapY, sizeof(mapY)) < sizeof(mapY))
+    if (static_cast<TAbstractFile*>(outfile)->write(&mapY, sizeof(mapY)) < sizeof(mapY))
         return false;
-    if (outputFile->write(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
+    if (static_cast<TAbstractFile*>(outfile)->write(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
         return false;
-    if (outputFile->write(&valid, sizeof(valid)) < sizeof(valid))
+    if (static_cast<TAbstractFile*>(outfile)->write(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (outputFile->write(&obscured_location, sizeof(obscured_location))
+    if (static_cast<TAbstractFile*>(outfile)->write(&obscured_location, sizeof(obscured_location))
             < sizeof(obscured_location))
         return false;
-    if (outputFile->write(&type, sizeof(type))
+    if (static_cast<TAbstractFile*>(outfile)->write(&type, sizeof(type))
             < sizeof(type))
         return false;
-    if (outputFile->write(&was_trigger, sizeof(was_trigger))
+    if (static_cast<TAbstractFile*>(outfile)->write(&was_trigger, sizeof(was_trigger))
             < sizeof(was_trigger))
         return false;
-    bool success = outputFile->write(&extra_info, sizeof(extra_info))
-        >= sizeof(extra_info);
-    return success;
+    if (static_cast<TAbstractFile*>(outfile)->write(&extra_info, sizeof(extra_info))
+            < sizeof(extra_info))
+        return false;
+    return true;
 }
 
 VA(0x004d7890, 0x64)
@@ -1532,8 +1532,7 @@ MAC_ADDRESS(0x0f4f4c, 0xa0)
 DC_LOC(1504, 6)
 void hero::UseSpell(int cost)
 {
-    int remainingMana = max(mana - cost, 0);
-    mana = remainingMana;
+    mana = max(mana - cost, 0);
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE &&
         gpCurPlayer->IsLocalHuman())
         gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
@@ -2896,8 +2895,10 @@ void hero::rotate_backpack_left()
     if (last < 0)
         return;
     type_artifact temp = backpack[last];
-    for (long slot = last; slot > 0; slot--)
-        backpack[slot] = backpack[slot - 1];
+    while (last > 0) {
+        backpack[last] = backpack[last - 1];
+        last--;
+    }
     backpack[0] = temp;
 }
 
@@ -2922,9 +2923,8 @@ void hero::rotate_backpack_right()
 // Explicit success/failure returns make GiveArtifact exact but lower this
 // retained body from 100% to 87.19%; keep the direct none() conversion.
 // An explicit nonzero result and an empty-slot continue guard are byte-flat.
-// Mac reloads the equipped ID after its sentinel test. Repeating that member
-// expression here keeps this body exact but does not recover the caller's
-// proxy/set boundary; GiveArtifact changes from 95.9069% to 95.3968%.
+// SoD 3.1 /Od 0x571260 and Mac both read equipped[slot].type twice, the
+// sentinel test and the bit index, with no accessor call and no local.
 VA(0x004dbe80, 0xA4)
 MAC_ADDRESS(0x0f83ec, 0xc8)
 bool hero::hasCombinationArtifactComponents(int combination)
@@ -2932,9 +2932,8 @@ bool hero::hasCombinationArtifactComponents(int combination)
     std::bitset<kNumArtifacts> missingComponents =
         g_combinationArtifacts[combination].m_components;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        int artifactId = get_artifact(TArtifactSlot(slot)).type;
-        if (artifactId != eArtifactNone)
-            missingComponents[artifactId] = false;
+        if (equipped[slot].type != eArtifactNone)
+            missingComponents[equipped[slot].type] = false;
     }
     return missingComponents.none();
 }
@@ -2996,33 +2995,25 @@ MAC_ADDRESS(0x0f86ec, 0x1e0)  // retail-only, hero member, ret 4
 void hero::offerCombinationArtifactAssembly(long slot)
 {
     playerData& player = gpGame->player[playerOwner];
-    int comboType =
-        akArtifactTraits[equipped[slot].type].m_comboType;
+    int combo = akArtifactTraits[equipped[slot].type].m_comboType;
 
-    if (comboType != -1) {
-        player.m_offeredCombinations[comboType] = true;
-        return;
+    if (combo != -1) {
+        player.m_offeredCombinations[combo] = true;
+    } else {
+        combo = akArtifactTraits[equipped[slot].type].m_targetCombo;
+        if (combo != -1 && !player.m_offeredCombinations[combo]
+            && hasCombinationArtifactComponents(combo)) {
+            player.m_offeredCombinations[combo] = true;
+
+            int assembled = g_combinationArtifacts[combo].m_artifactId;
+            std::string prompt = format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
+                                               akArtifactTraits[assembled].m_name);
+            NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
+                         RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
+                assembleCombinationArtifact(combo, slot);
+        }
     }
-
-    int targetCombo =
-        akArtifactTraits[equipped[slot].type].m_targetCombo;
-    if (targetCombo == -1)
-        return;
-    if (player.m_offeredCombinations[targetCombo])
-        return;
-
-    if (!hasCombinationArtifactComponents(targetCombo))
-        return;
-
-    player.m_offeredCombinations[targetCombo] = true;
-
-    int assembled = g_combinationArtifacts[targetCombo].m_artifactId;
-    std::string prompt = format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
-                                       akArtifactTraits[assembled].m_name);
-    NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
-                 RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
-    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-        assembleCombinationArtifact(targetCombo, slot);
 }
 
 // E:\gamedcs\hero.cpp:2849
@@ -5020,19 +5011,19 @@ bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 // whatever the answer was. The restore runs on BOTH paths: the image's EH
 // metadata proves a catch-all `try` around the second attempt, whose
 // handler restores and rethrows; the normal-path restore is repeated below.
-// The slot's record is bound once, at entry, ahead of the placement gate.
+// SoD 3.1 /Od 0x57b630 reads equipped[slot] directly at both uses and has
+// no reference local.
 VA(0x004e2840, 0x1B5)
 MAC_ADDRESS(0x1034d8, 0x124)  // retail-only, hero member, ret 8
 bool hero::canReplaceArtifactInSlot(long artifact, long slot)
 {
-    const type_artifact& current = get_artifact(TArtifactSlot(slot));
     if (!artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot)))
         return false;
 
-    if (current.type == eArtifactNone)
+    if (equipped[slot].type == eArtifactNone)
         return canEquipArtifactInEmptySlot(artifact, slot);
 
-    type_artifact displaced = current;
+    type_artifact displaced = equipped[slot];
     remove_artifact(TArtifactSlot(slot));
     bool accepted;
     try {
@@ -5247,8 +5238,10 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
     }
     if (backpack[slot].type != eArtifactNone) {
         long last = get_last_backpack_index();
-        for (long i = last; i >= slot; i--)
-            backpack[i + 1] = backpack[i];
+        while (last >= slot) {
+            backpack[last + 1] = backpack[last];
+            last--;
+        }
     }
     backpack[slot] = artifact;
     backpack_count++;
@@ -5326,6 +5319,10 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 // its row without the negative-owner branch in hero::get_player. The human
 // test at 0x103f74 reads that row's byte directly. Windows too omits a call;
 // playerData::IsHuman has its retained out-of-line body in game.cpp.
+// The body is SoD 3.1 /Od 0x57c0c0's, `placed = false` included, plus
+// Complete's version guard; that guard reads m_gameVersion directly, as
+// the rest of this file does (the accessor call costs the caller the
+// tuples that move the first bitset<12>::_Xran out of its inline budget).
 VA(0x004e3070, 0x339)
 DC_ADDRESS(0x0d3de4, 0x5c)
 MAC_ADDRESS(0x103da8, 0x2f0)
@@ -5334,10 +5331,10 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
                                  unsigned char announce,
                                  bool bCheckEnd)
 {
-    bool placed;
+    bool placed = false;
     if (equip_artifact(artifact, -1)) {
         placed = true;
-        if (gpGame->getGameVersion() >= 2) {
+        if (gpGame->m_gameVersion >= 2) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;
             if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers
