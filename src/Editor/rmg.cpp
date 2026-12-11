@@ -4745,23 +4745,24 @@ MAC_ADDRESS(0x23be70, 0x14c) // anchor-callee 0x53e2ea/0x53af04; thiscall, ret 4
 VA_AT(h3maped, 0x004a1701, 0xf4)
 bool type_random_map_generator::canPlaceZone(TRmgZone* zone)
 {
-    TRmgTemplateZone* slot = zone->m_templateZone;
+    TRmgTemplateZone* slot = zone->getTemplateZone();
     TRmgMapPosition position = zone->getLevelPosition();
-    int size = slot->m_size;
+    int size = zone->getTemplateZone()->m_size;
+    int other;
     if ((slot->m_kind == RMG_TEMPLATE_HUMAN ||
          slot->m_kind == RMG_TEMPLATE_COMPUTER) &&
-        position.m_z == RMG_UNDERGROUND_LEVEL && zone->m_alignment != TOWN_INFERNO &&
-        zone->m_alignment != TOWN_NECROPOLIS && zone->m_alignment != TOWN_DUNGEON)
+        position.m_z == RMG_UNDERGROUND_LEVEL && zone->getAlignment() != TOWN_INFERNO &&
+        zone->getAlignment() != TOWN_NECROPOLIS && zone->getAlignment() != TOWN_DUNGEON)
         return false;
-    int zoneIndex = slot->m_zoneIndex;
-    for (int other = 0; other < m_zones.size(); ++other) {
+    int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
+    for (other = 0; other < m_zones.size(); ++other) {
         TRmgZone* otherZone = m_zones[other];
-        if (otherZone->getLevelPosition().m_z != position.m_z ||
-            otherZone->m_templateZone->m_zoneIndex == zoneIndex)
+        if (otherZone->getLevelPosition().m_z != position.m_z)
             continue;
-        TRmgMapPosition otherPosition = otherZone->getLevelPosition();
-        int distance = getRmgDistance(otherPosition, position);
-        if (10 * distance < 8 * (otherZone->m_templateZone->m_size + size))
+        if (otherZone->getTemplateZone()->m_zoneIndex == zoneIndex)
+            continue;
+        int distance = getRmgDistance(otherZone->getLevelPosition(), position);
+        if (10 * distance < 8 * (size + otherZone->getTemplateZone()->m_size))
             return false;
     }
     return true;
@@ -7092,56 +7093,66 @@ void type_random_map_generator::openConnectionPath(
 // slot 117 in the RoE exclusion or require a prototype in the eligibility
 // count: neither extra check occurs in the retail body. The two variation
 // draws are ordered; the first remainder is reduced by the second.
-// Exact 576-byte body: exclusion and eligibility share the creature counter.
-// The RoE exclusion ends at 117; the next predecrement begins eligibility at
-// 116 without clearing slot 117. A separate limit leaves setup moves reordered.
-// The compound random-difference expression reproduces the count spill and
-// first-draw-minus-second-draw sequence; named delta statements and a
-// separate reverse pointer/count exclusion fall short. Constructor
-// value/reference combinations are neutral; keep its value arguments.
-// Editor residual: register choices for the alignment index, the first
-// product and the final prototype lookup. Flat there: AI_value-first
-// product, signed fill index, no fill-loop properties local, while-form
-// predecrement loops; eligibleCount after creature costs the game 0.6% and
-// aiValue before properties costs the editor 2.8%.
+// Written as the /Od SoD 3.1 game has it (0x611e20, byte-equal at /Od but
+// for the object-ID accessor 0x603400, see tryPlaceAdditionalTown): locals
+// up front in that frame order, the slot through getTemplateZone() and the
+// alignment through getAlignment() (0x609af0), the filter's average and
+// cost in locals with the rejection first, the drawn rank kept in
+// eligibleCount and found by a continue/break walk, the prototype index in
+// a local. Map editor 99.18 -> 100, the game stays exact.
 VA(0x00540B20, 0x240)
 MAC_ADDRESS(0x243208, 0x290) // anchor-callee 0x54203b; thiscall, ret 8; retail-only
 type_object* type_random_map_generator::createGuard(int value, TRmgZone* zone)
 {
+    TRmgTemplateZone* templateZone;
+    int eligibleCount;
     unsigned char allowed[10];
-    if (zone->m_templateZone->m_guardsMatchZone && zone->m_alignment != eTownNeutral) {
-        memset(allowed, 0, sizeof(allowed));
-        allowed[zone->m_alignment + 1] = 1;
-    } else {
-        memcpy(allowed, zone->m_templateZone->m_allowedMonsters, sizeof(allowed));
-    }
+    int creature;
+    int averageCount;
+    int cost;
+    const TCreatureTypeTraits* traits;
     int prototypeIndices[kNumCreatureTypes];
-    memset(prototypeIndices, RMG_NO_GUARD_PROTOTYPE, sizeof(prototypeIndices));
-    for (unsigned int index = 0; index < m_objectPrototypes[MONSTER].size(); ++index) {
-        TRmgObjectPropertiesRef* properties = m_objectPrototypes[MONSTER][index];
-        prototypeIndices[properties->m_prototype->getExtra()] = index;
+    unsigned int index;
+    int prototypeIndex;
+    TRmgObjectPropertiesRef* properties;
+    int aiValue;
+    int count;
+    int variation;
+
+    templateZone = zone->getTemplateZone();
+    if (templateZone->m_guardsMatchZone && zone->getAlignment() != eTownNeutral) {
+        memset(allowed, 0, sizeof(allowed));
+        allowed[zone->getAlignment() + 1] = 1;
+    } else {
+        memcpy(allowed, templateZone->m_allowedMonsters, sizeof(allowed));
     }
-    int eligibleCount = 0;
-    int creature = kNumCreatureTypes;
+    memset(prototypeIndices, RMG_NO_GUARD_PROTOTYPE, sizeof(prototypeIndices));
+    for (index = 0; index < m_objectPrototypes[MONSTER].size(); ++index)
+        prototypeIndices[m_objectPrototypes[MONSTER][index]->m_prototype->getExtra()] = index;
+    eligibleCount = 0;
+    creature = kNumCreatureTypes;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE) {
         while (--creature >= kNumRoECreatureTypes)
             prototypeIndices[creature] = RMG_NO_GUARD_PROTOTYPE;
     }
-    for (--creature; creature >= 0; --creature) {
-        const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
-        if ((traits.wanderingHigh + traits.wanderingLow) / 2 * traits.AI_value <= value
-            && value <= traits.AI_value * RMG_GUARD_MAXIMUM_COUNT
-            && traits.level >= 0 && allowed[traits.townType + 1]) {
-            ++eligibleCount;
-        } else {
+    while (--creature >= 0) {
+        traits = &akCreatureTypeTraits[creature];
+        averageCount = (traits->wanderingHigh + traits->wanderingLow) / 2;
+        cost = averageCount * traits->AI_value;
+        if (cost > value || value > traits->AI_value * RMG_GUARD_MAXIMUM_COUNT
+            || traits->level < 0 || !allowed[traits->townType + 1])
             prototypeIndices[creature] = RMG_NO_GUARD_PROTOTYPE;
-        }
+        else
+            ++eligibleCount;
     }
     if (!eligibleCount)
         return NULL;
-    int chosen = rand() % eligibleCount;
-    for (creature = kNumCreatureTypes - 1; creature >= 0; --creature) {
-        if (prototypeIndices[creature] >= 0 && --chosen < 0)
+    eligibleCount = rand() % eligibleCount;
+    creature = kNumCreatureTypes;
+    while (--creature >= 0) {
+        if (prototypeIndices[creature] < 0)
+            continue;
+        if (--eligibleCount < 0)
             break;
     }
 #if defined(HOMM3_RMG_HOTFIX)
@@ -7151,13 +7162,13 @@ type_object* type_random_map_generator::createGuard(int value, TRmgZone* zone)
 #else
     // Retail bug: if the counts disagree, creature can reach -1.
 #endif
-    TRmgObjectPropertiesRef* properties = m_objectPrototypes[MONSTER][prototypeIndices[creature]];
-    int aiValue = akCreatureTypeTraits[creature].AI_value;
-    int count = (value + aiValue / 2) / aiValue;
-    int variation = count / 4 + 1;
-    if (variation > 1) {
-        count = count + (rand() % variation - rand() % variation);
-    }
+    prototypeIndex = prototypeIndices[creature];
+    properties = m_objectPrototypes[MONSTER][prototypeIndex];
+    aiValue = akCreatureTypeTraits[creature].AI_value;
+    count = (value + aiValue / 2) / aiValue;
+    variation = count / 4 + 1;
+    if (variation > 1)
+        count = count + rand() % variation - rand() % variation;
     return new type_monster(properties, count, RMG_GUARD_DISPOSITION, m_nextObjectId++);
 }
 
@@ -8766,8 +8777,8 @@ VA(0x00544A50, 0x90)
 MAC_ADDRESS(0x248328, 0xf0)
 void type_random_map_generator::placePrimaryTown(TRmgZone* zone)
 {
-    TRmgTemplateZone* slot = zone->m_templateZone;
-    int alignment = zone->m_alignment;
+    TRmgTemplateZone* slot = zone->getTemplateZone();
+    int alignment = zone->getAlignment();
     int player = m_playerIndexMap[slot->m_playerIndex + 1];
     if (slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT] > 0
         && tryPlacePrimaryTown(zone, alignment, player, 1))
@@ -8786,94 +8797,108 @@ void type_random_map_generator::placePrimaryTown(TRmgZone* zone)
 // nonempty fixed-count category therefore skips one placement. Density
 // placement balances four weighted counters until every category fails.
 // Complete-only role names; count/density offsets and call order are retail facts.
-// Exact 688-byte body: explicit primary-skip initialization restores all
-// four fixed-count loops. Starting the density sum/product before the two
-// input arrays restores the scheduler's stack homes and register allocation.
-// Editor residual (98.72): retail loads the count, multiplies it by the
-// step in a second register and stores the step first (0x4a8f29), where the
-// game multiplies the step by the count in place. A named step local
-// (`int step = product / densities[c]; steps[c] = step; counts[c] *= step;`)
-// is the editor's code exactly (100) and lowers the game to 99.06; the
-// spelled-out product in either operand order, every declaration order of
-// the four arrays and function-scope loop locals are flat or lower.
-// Delaying those accumulators or conditional-expression starts fall short;
-// reusing sum as spacing and shared density helpers are neutral.
-// All 49 blocks and the complete instruction/relocation stream reproduce.
+// Written as the /Od SoD 3.1 game has it (0x617e80, byte-equal at /Od):
+// locals up front in that frame order with one counter for every loop, the
+// slot through getTemplateZone() and the alignment through getAlignment(),
+// the first category's loop from 1, the others as while loops behind the
+// skip test, each clearing skipPrimary, the arrays filled element by
+// element, the selection storing the category before its count and a
+// failed category marked through `selected`. Map editor 98.72 -> 100, the
+// game stays exact.
 VA(0x00544AE0, 0x2B0)
 MAC_ADDRESS(0x248418, 0x414)
 VA_AT(h3maped, 0x004a8db2, 0x268)
 void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 {
-    TRmgTemplateZone* slot = zone->m_templateZone;
-    int alignment = zone->m_alignment;
-    int player = m_playerIndexMap[slot->m_playerIndex + 1];
-    bool skipPrimary = true;
+    TRmgTemplateZone* slot;
+    int alignment;
+    int player;
+    int i;
+    bool skipPrimary;
+    int totalDensity;
+    int densities[RMG_TOWN_CATEGORY_COUNT];
+    int counts[RMG_TOWN_CATEGORY_COUNT];
+    int steps[RMG_TOWN_CATEGORY_COUNT];
+    unsigned char finished[RMG_TOWN_CATEGORY_COUNT];
+    int spacing;
+    int product;
+    int selected;
+    int lowest;
+
+    slot = zone->getTemplateZone();
+    alignment = zone->getAlignment();
+    player = m_playerIndexMap[slot->m_playerIndex + 1];
+    skipPrimary = true;
     if (slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT] > 0) {
-        int i = 0;
-        if (skipPrimary)
-            i = 1;
-        for (; i < slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT]; ++i)
+        for (i = 1; i < slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT]; ++i)
             tryPlaceAdditionalTown(zone, alignment, player, 1, RMG_NO_SPACING);
         skipPrimary = false;
     }
     if (slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT] > 0) {
-        int i = 0;
+        i = 0;
         if (skipPrimary)
             i = 1;
-        for (; i < slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT]; ++i)
+        while (i < slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT]) {
             tryPlaceAdditionalTown(zone, alignment, player, 0, RMG_NO_SPACING);
+            i++;
+        }
         skipPrimary = false;
     }
     if (slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT] > 0) {
-        int i = 0;
+        i = 0;
         if (skipPrimary)
             i = 1;
-        for (; i < slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT]; ++i)
+        while (i < slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT]) {
             tryPlaceAdditionalTown(zone, alignment, -1, 1, RMG_NO_SPACING);
+            i++;
+        }
         skipPrimary = false;
     }
     if (slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT] > 0) {
-        int i = 0;
+        i = 0;
         if (skipPrimary)
             i = 1;
-        for (; i < slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT]; ++i)
+        while (i < slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT]) {
             tryPlaceAdditionalTown(zone, alignment, -1, 0, RMG_NO_SPACING);
+            i++;
+        }
+        skipPrimary = false;
     }
-    int totalDensity = 0;
-    int product = 1;
-    int densities[RMG_TOWN_CATEGORY_COUNT] = {
-        slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_DENSITY], slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_DENSITY],
-        slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_DENSITY], slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_DENSITY] };
-    int counts[RMG_TOWN_CATEGORY_COUNT] = {
-        slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT], slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT],
-        slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT], slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT] };
-    int steps[RMG_TOWN_CATEGORY_COUNT];
-    unsigned char finished[RMG_TOWN_CATEGORY_COUNT];
-    for (int category = 0; category < RMG_TOWN_CATEGORY_COUNT; ++category) {
-        if (densities[category] <= 0) {
-            finished[category] = 1;
+    totalDensity = 0;
+    product = 1;
+    densities[RMG_TOWN_PLAYER_CASTLE] = slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_DENSITY];
+    densities[RMG_TOWN_PLAYER_BASIC] = slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_DENSITY];
+    densities[RMG_TOWN_NEUTRAL_CASTLE] = slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_DENSITY];
+    densities[RMG_TOWN_NEUTRAL_BASIC] = slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_DENSITY];
+    counts[RMG_TOWN_PLAYER_CASTLE] = slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT];
+    counts[RMG_TOWN_PLAYER_BASIC] = slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT];
+    counts[RMG_TOWN_NEUTRAL_CASTLE] = slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT];
+    counts[RMG_TOWN_NEUTRAL_BASIC] = slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT];
+    for (i = 0; i < RMG_TOWN_CATEGORY_COUNT; ++i) {
+        if (densities[i] <= 0) {
+            finished[i] = 1;
         } else {
-            totalDensity += densities[category];
-            finished[category] = 0;
-            product *= densities[category];
+            finished[i] = 0;
+            totalDensity += densities[i];
+            product *= densities[i];
         }
     }
     if (!totalDensity)
         return;
-    int spacing = static_cast<int>(sqrt(static_cast<double>(RMG_TOWN_AND_MINE_DENSITY_AREA / totalDensity)));
-    for (category = 0; category < RMG_TOWN_CATEGORY_COUNT; ++category) {
-        if (densities[category] > 0) {
-            steps[category] = product / densities[category];
-            counts[category] *= steps[category];
+    spacing = static_cast<int>(sqrt(static_cast<double>(RMG_TOWN_AND_MINE_DENSITY_AREA / totalDensity)));
+    for (i = 0; i < RMG_TOWN_CATEGORY_COUNT; ++i) {
+        if (densities[i] > 0) {
+            steps[i] = product / densities[i];
+            counts[i] *= steps[i];
         }
     }
     while (1) {
-        int selected = RMG_NO_CATEGORY;
-        int lowest = 0;
-        for (category = 0; category < RMG_TOWN_CATEGORY_COUNT; ++category) {
-            if (!finished[category] && (selected == RMG_NO_CATEGORY || counts[category] < lowest)) {
-                lowest = counts[category];
-                selected = category;
+        selected = RMG_NO_CATEGORY;
+        lowest = 0;
+        for (i = 0; i < RMG_TOWN_CATEGORY_COUNT; ++i) {
+            if (!finished[i] && (selected == RMG_NO_CATEGORY || counts[i] < lowest)) {
+                selected = i;
+                lowest = counts[i];
             }
         }
         if (selected == RMG_NO_CATEGORY)
@@ -8882,19 +8907,19 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
         switch (selected) {
         case RMG_TOWN_PLAYER_CASTLE:
             if (!tryPlaceAdditionalTown(zone, alignment, player, 1, spacing))
-                finished[RMG_TOWN_PLAYER_CASTLE] = 1;
+                finished[selected] = 1;
             break;
         case RMG_TOWN_PLAYER_BASIC:
             if (!tryPlaceAdditionalTown(zone, alignment, player, 0, spacing))
-                finished[RMG_TOWN_PLAYER_BASIC] = 1;
+                finished[selected] = 1;
             break;
         case RMG_TOWN_NEUTRAL_CASTLE:
             if (!tryPlaceAdditionalTown(zone, alignment, -1, 1, spacing))
-                finished[RMG_TOWN_NEUTRAL_CASTLE] = 1;
+                finished[selected] = 1;
             break;
         case RMG_TOWN_NEUTRAL_BASIC:
             if (!tryPlaceAdditionalTown(zone, alignment, -1, 0, spacing))
-                finished[RMG_TOWN_NEUTRAL_BASIC] = 1;
+                finished[selected] = 1;
             break;
         }
     }
@@ -10098,9 +10123,10 @@ void type_random_map_generator::countPrimaryTownZones()
 {
     memset(m_primaryTownZoneCountsByAlignment, 0, sizeof(m_primaryTownZoneCountsByAlignment));
     m_primaryTownZoneCount = 0;
-    for (unsigned int zone = 0; zone < m_zones.size(); ++zone) {
-        if (m_zones[zone]->m_hasPrimaryTown) {
-            ++m_primaryTownZoneCountsByAlignment[m_zones[zone]->m_alignment];
+    for (unsigned int index = 0; index < m_zones.size(); ++index) {
+        TRmgZone* zone = m_zones[index];
+        if (zone->hasPrimaryTown()) {
+            ++m_primaryTownZoneCountsByAlignment[zone->getAlignment()];
             ++m_primaryTownZoneCount;
         }
     }
@@ -11159,7 +11185,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
             mainTowns[player] = zone->getPrimaryTownEntrance();
         }
 
-        legalAlignments[player] |= 1 << zone->m_alignment;
+        legalAlignments[player] |= 1 << zone->getAlignment();
     }
 
     generatedHumanTowns -= m_humanPlayerCount;

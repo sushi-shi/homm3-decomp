@@ -1860,6 +1860,13 @@ struct TRmgZone {
     {
         return m_levelPosition;
     }
+    // The /Od SoD 3.1 game's body (0x609af0, emitted right behind getLevelPosition)
+    // returns the member; createGuard reads the zone's alignment through it.
+    // Role-derived name.
+    int getAlignment() const
+    {
+        return m_alignment;
+    }
     void setLevelPosition(TRmgMapPosition position);
     // The /Od SoD 3.1 game's coordinate setter (0x609d80, behind
     // appendZonePositions, its first caller).
