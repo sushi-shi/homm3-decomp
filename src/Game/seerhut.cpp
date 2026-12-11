@@ -2124,13 +2124,13 @@ int TSeerReward::getValue(const hero* currentHero)
 
     case eRewardMorale:
         return const_cast<hero*>(currentHero)->MoraleIncreaseValue(
-            m_value.m_signedLow.m_bonus);
+            m_value.m_moraleLuck.m_bonus);
 
     case eRewardLuck:
         // Retail bug: the luck value is discarded and the arm falls
         // through, so a luck reward is priced as a resource reward.
         const_cast<hero*>(currentHero)->LuckIncreaseValue(
-            m_value.m_signedLow.m_bonus);
+            m_value.m_moraleLuck.m_bonus);
 
     case eRewardResource:
     {
@@ -2200,6 +2200,8 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
         int amount;
         if (currentHero->mana + m_value.m_mana > 999)
             amount = 999 - currentHero->mana;
+        // Retail bug: a reward that would take the mana below zero adds the
+        // hero's mana instead of subtracting it, doubling it.
         else if (currentHero->mana + m_value.m_mana < 0)
             amount = currentHero->mana;
         else
@@ -2209,11 +2211,11 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
     }
 
     case eRewardMorale:
-        currentHero->moraleBonus += m_value.m_signedLow.m_bonus;
+        currentHero->moraleBonus += m_value.m_moraleLuck.m_bonus;
         break;
 
     case eRewardLuck:
-        currentHero->luckBonus += m_value.m_signedLow.m_bonus;
+        currentHero->luckBonus += m_value.m_moraleLuck.m_bonus;
         break;
 
     case eRewardResource:
@@ -2296,7 +2298,7 @@ int TSeerReward::getRewardExtra(const hero* thisHero)
         return m_value.m_mana;
     case eRewardMorale:
     case eRewardLuck:
-        return m_value.m_signedLow.m_bonus;
+        return m_value.m_moraleLuck.m_bonus;
     case eRewardResource:
         return m_value.m_resource.m_quantity;
     case eRewardPrimarySkill:
@@ -2463,13 +2465,13 @@ void TSeerHut::read(TAbstractFile* infile)
     }
 
     case eRewardMorale: {
-        m_reward.m_value.m_signedLow.m_bonus =
+        m_reward.m_value.m_moraleLuck.m_bonus =
             readValue<unsigned char>(infile);
         break;
     }
 
     case eRewardLuck: {
-        m_reward.m_value.m_signedLow.m_bonus =
+        m_reward.m_value.m_moraleLuck.m_bonus =
             readValue<unsigned char>(infile);
         break;
     }

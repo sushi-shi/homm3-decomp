@@ -84,9 +84,11 @@ public:
         int m_mana;
         int m_artifact;
         int m_spell;
+        // Dreamcast's MoraleBonus / LuckBonus bit-fields share this byte;
+        // the reward type says which.
         struct {
             signed int m_bonus : 8;
-        } m_signedLow;
+        } m_moraleLuck;
         // Dreamcast's SecondarySkillData {type, level}: the mastery the
         // reward raises the skill to, not an increment.
         struct {
