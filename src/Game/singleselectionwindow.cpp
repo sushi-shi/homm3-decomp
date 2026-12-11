@@ -1183,8 +1183,11 @@ DATA(0x0069fb44) const char* TurnDurations[11];
 DATA(0x00641ae0) static const char g_playerColorLetters[kNumPlayers] = {
     'r', 'b', 'y', 'g', 'o', 'p', 't', 's'
 };
-DATA(0x00641ae8) static const int g_turnDurationMinutes[10] = {
-    1, 2, 4, 6, 8, 10, 15, 20, 25, 30
+// Eleven rows, one per TurnDurations entry: the last, unlimited, is 0
+// minutes. Retail holds that zero at 0x641b10, ending this object's own
+// .rdata ahead of type_map_creation_bar's vtable (0x641b14).
+DATA(0x00641ae8) static const int g_turnDurationMinutes[11] = {
+    1, 2, 4, 6, 8, 10, 15, 20, 25, 30, 0
 };
 
 // The live TSingleSelectionWindow (set for the dialog's lifetime; every
