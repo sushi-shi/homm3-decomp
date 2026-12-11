@@ -2717,10 +2717,10 @@ DC_LOC(2867, 8)
 void SendPlayerWon()
 {
     if (gbRemoteOn) {
-        CPlayerWonMsg msg(
-            gpGame->sMapHeader.m_victoryCondition.playerWinner,
-            gpGame->sMapHeader.m_victoryCondition);
-        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        TransmitRemoteData(
+            &CPlayerWonMsg(gpGame->sMapHeader.m_victoryCondition.playerWinner,
+                           gpGame->sMapHeader.m_victoryCondition),
+            NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
 }
@@ -2738,9 +2738,10 @@ DC_LOC(2878, 8)
 void SendPlayerLost()
 {
     if (gbRemoteOn) {
-        CPlayerLostMsg msg(gpGame->sMapHeader.m_lossCondition.playerLoser,
-                           gpGame->sMapHeader.m_lossCondition);
-        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        TransmitRemoteData(
+            &CPlayerLostMsg(gpGame->sMapHeader.m_lossCondition.playerLoser,
+                            gpGame->sMapHeader.m_lossCondition),
+            NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
 }
@@ -3714,7 +3715,9 @@ static bool LoadGameData()
         return false;
     if (!InitializeArrayText())
         return false;
-    return InitializeCampaignMusicTraitsTable();
+    if (!InitializeCampaignMusicTraitsTable())
+        return false;
+    return true;
 }
 
 // The helper is source-static and only oldmain calls
@@ -3887,8 +3890,8 @@ DC_LOC(4095, 3)
 short game::get_map_score() const
 {
     short baseScore = get_base_map_score();
-    return static_cast<short>(static_cast<float>(baseScore)
-                              * diffPercent[sSetup.difficulty]);
+    return static_cast<short>(diffPercent[sSetup.difficulty]
+                              * static_cast<float>(baseScore));
 }
 
 std::string get_campaign_name();
@@ -3977,11 +3980,11 @@ DC_ADDRESS(0x0e45a8, 0x34)
 DC_LOC(4197, 9)
 int GameUnsaved()
 {
-    if (gpAdvManager && gpAdvManager->status == baseManager::STATUS_ACTIVE)
-        return 1;
-    if (gpCombatManager && gpCombatManager->status == baseManager::STATUS_ACTIVE)
-        return 1;
-    if (gpTownManager && gpTownManager->status == baseManager::STATUS_ACTIVE)
+    if ((gpAdvManager && gpAdvManager->status == baseManager::STATUS_ACTIVE)
+        || (gpCombatManager
+            && gpCombatManager->status == baseManager::STATUS_ACTIVE)
+        || (gpTownManager
+            && gpTownManager->status == baseManager::STATUS_ACTIVE))
         return 1;
     return 0;
 }
