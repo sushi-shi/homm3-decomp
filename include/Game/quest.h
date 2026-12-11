@@ -82,12 +82,13 @@ public:
     // Complete has no Dreamcast declaration to distinguish bool from byte.
     bool m_seerHut;
     // Retail serialization skips +0x05..+0x07.
-    // PROVISIONAL names, on two pieces of evidence: the order slot 13
-    // writes them is the h3m quest record's own
+    // The order slot 13 writes them is the h3m quest record's own
     // firstVisitText / nextVisitText / completedText order, and slot 14
-    // back-fills each one from its own column of the text table when it
-    // is empty. Nothing in this file proves WHICH dialog reads which,
-    // so the roles are read off that order and not off a body.
+    // back-fills each one from its own string of the text table when it
+    // is empty. The readers confirm the roles: doProposalDialog reads the
+    // proposal (through getProposalDialogText), doProgressDialog the
+    // progress text, and getCompletionText, for the completion yes/no
+    // dialog, the completion text.
 
     std::string m_proposalText;    // +0x08
 

@@ -1809,9 +1809,9 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
     m_quest = NULL;
 }
 
-// The quest log's line for this guard, and the ONE reader of the text
-// table's fifth column: the quest's own requirement line formatted into
-// whatever that column holds. Nullary where the quick-info and rollover
+// The quest log's line for this guard, one of the two builders that read
+// the quest-log string (TSeerHut::getSeerLogText is the other): the
+// quest's own requirement line formatted into it. Nullary where the quick-info and rollover
 // pair above take a player, which is what TQuestLogWindow's call site
 // pushes.
 VA(0x00572d60, 0xE0)
