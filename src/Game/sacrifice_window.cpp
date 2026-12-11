@@ -310,13 +310,13 @@ void type_sacrifice_window::create_artifact_widgets(
 {
     // Dreamcast's local statics slot_definitions, row_start and row_size.
     // Complete adds the nineteenth SoD equipment slot to DC's 18-pair table.
-    DATA(0x00641228) static const long slot_definitions[kNumArtifactSlots + 1][2] = {
+    DATA(0x00641228) static const POINT slot_definitions[kNumArtifactSlots + 1] = {
         {143, 18}, {202, 230}, {143, 68}, {17, 57}, {196, 172},
         {143, 119}, {65, 57}, {244, 172}, {149, 283}, {17, 131},
         {33, 181}, {49, 232}, {65, 283}, {198, 18}, {244, 18},
         {244, 64}, {244, 110}, {244, 299}, {15, 283}
     };
-    DATA(0x006412c0) static const long row_start[5][2] = {
+    DATA(0x006412c0) static const POINT row_start[5] = {
         {314, 50}, {314, 120}, {314, 190}, {314, 260}, {395, 330}
     };
     DATA(0x006412e8) static const long row_size[5] = {5, 5, 5, 5, 2};
@@ -339,8 +339,8 @@ void type_sacrifice_window::create_artifact_widgets(
         ? kNumArtifactSlots + 1 : kNumArtifactSlots;
     long i;
     for (i = 0; i < count; ++i) {
-        def.m_x = slot_definitions[i][0];
-        def.m_y = slot_definitions[i][1];
+        def.m_x = slot_definitions[i].x;
+        def.m_y = slot_definitions[i].y;
         def.slot = i;
 
         icon_widget = new iconWidget(
@@ -388,8 +388,8 @@ void type_sacrifice_window::create_artifact_widgets(
     textWidget* text_widget;
     long j;
     for (j = 0; j < 5; ++j) {
-        long itemX = row_start[j][0];
-        int item_y = row_start[j][1];
+        long itemX = row_start[j].x;
+        int item_y = row_start[j].y;
         long text_x = itemX - 2;
         long text_y = item_y + 47;
         for (count = row_size[j]; count > 0; --count) {
@@ -481,13 +481,13 @@ DC_LOC(536, 150)
 void type_sacrifice_window::create_creature_widgets(
     long& widget_id, int cur_player)
 {
-    DATA(0x006830a8) static long const_creature_sources[2][2] = {
+    DATA(0x006830a8) static POINT const_creature_sources[2] = {
         {45, 109}, {128, 305}
     };
-    DATA(0x006830b8) static long const_source_sizes[2][2] = {
+    DATA(0x006830b8) static POINT const_source_sizes[2] = {
         {3, 2}, {1, 1}
     };
-    DATA(0x006830c8) static long const_creature_offerings[2][2] = {
+    DATA(0x006830c8) static POINT const_creature_offerings[2] = {
         {334, 109}, {417, 305}
     };
     std::string buffer;
@@ -540,10 +540,10 @@ void type_sacrifice_window::create_creature_widgets(
     long defIndex;
     for (defIndex = 0; defIndex < 2; ++defIndex) {
         count = create_creature_icons(
-            const_creature_sources[defIndex][0],
-            const_creature_sources[defIndex][1],
-            const_source_sizes[defIndex][0],
-            const_source_sizes[defIndex][1], itemNumber, widget_id,
+            const_creature_sources[defIndex].x,
+            const_creature_sources[defIndex].y,
+            const_source_sizes[defIndex].x,
+            const_source_sizes[defIndex].y, itemNumber, widget_id,
             new_icon_widgets, selection_frames, new_text_widgets, 1);
         for (long i = 0; i < count; ++i) {
             creature_offerings[itemNumber + i].m_sourceIconWidget =
@@ -559,10 +559,10 @@ void type_sacrifice_window::create_creature_widgets(
     itemNumber = 0;
     for (defIndex = 0; defIndex < 2; ++defIndex) {
         count = create_creature_icons(
-            const_creature_offerings[defIndex][0],
-            const_creature_offerings[defIndex][1],
-            const_source_sizes[defIndex][0],
-            const_source_sizes[defIndex][1], itemNumber, widget_id,
+            const_creature_offerings[defIndex].x,
+            const_creature_offerings[defIndex].y,
+            const_source_sizes[defIndex].x,
+            const_source_sizes[defIndex].y, itemNumber, widget_id,
             new_icon_widgets, selection_frames, new_text_widgets, 0);
         for (long i = 0; i < count; ++i) {
             type_creature_offering& offering =

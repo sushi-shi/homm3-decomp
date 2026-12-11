@@ -540,8 +540,9 @@ DC_ADDRESS(0x19b490, 0x2c)
 DC_LOC(1051, 21)
 void heroWindowManager::ScreenShot()
 {
-    // A zero in Dreamcast's .data, and in retail's zero run.
-    static int currScreenShot = 0;
+    // 1 in Dreamcast's .data (3:0x1fc74) and in retail's (0x68d25c, ahead of
+    // the object's first literal).
+    DATA(0x0068d25c) static int currScreenShot = 1;
     char name[16];
     sprintf(name, "SHOT%04d.PCX", currScreenShot);
     ++currScreenShot;

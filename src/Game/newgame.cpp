@@ -19,6 +19,11 @@
 #include "window.h"
 #include "winmgr.h"
 
+// Nothing reads this: retail's object holds one initialized dword, 1, between
+// multiplayerwindow's last literal and objecttype's first type descriptor,
+// and Dreamcast's newgame.obj has the same unnamed dword 1 as its whole
+// .data (3:0x15a94). No native build names it; the name is ours.
+DATA(0x00681718) static int g_newGameUnreadFlag = 1;
 VA(0x005132b0, 0x1B)
 DC_ADDRESS(0x103494, 0x20)
 MAC_ADDRESS(0x132158, 0xc4)
