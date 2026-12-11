@@ -279,6 +279,7 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
     }
 }
 
+// SoD 3.1 /Od 0x5dfee0 form: each rotation counts its steps down.
 VA(0x00522950, 0xBE)
 DC_ADDRESS(0x10aa98, 0xac)
 MAC_ADDRESS(0x13bbc0, 0xe0)
@@ -286,14 +287,14 @@ DC_LOC(288, 24)
 void TPalette16::Cycle(int begin, int end, int step)
 {
     if (step > 0) {
-        for (int i = 0; i < step; ++i) {
+        for (int i = step; i > 0; --i) {
             unsigned short saved = Palette[begin];
             memmove(&Palette[begin], &Palette[begin + 1],
                     (end - begin) * sizeof(Palette[0]));
             Palette[end] = saved;
         }
     } else {
-        for (int i = 0; i < -step; ++i) {
+        for (int i = -step; i > 0; --i) {
             unsigned short saved = Palette[end];
             memmove(&Palette[begin + 1], &Palette[begin],
                     (end - begin) * sizeof(Palette[0]));
@@ -333,6 +334,7 @@ void TPalette16::Colorize(float hue, float saturation)
     }
 }
 
+// SoD 3.1 /Od 0x5e0470 form: the step written amount * delta.
 DC_ADDRESS(0x10af5c, 0x28e)
 DC_LOC(360, 48)
 void TPalette16::AdjustHue(float hue, float amount)
@@ -349,7 +351,7 @@ void TPalette16::AdjustHue(float hue, float amount)
         float v;
         RGBToHSV(r, g, b, &h, &s, &v);
         float delta = hue - h;
-        h += delta * amount;
+        h += amount * delta;
         if (fabs(delta) > 0.5) {
             if (delta > 0.0)
                 h += 1.0f - amount;
@@ -467,7 +469,7 @@ void TPalette16::AdjustHSV(float hue, float hue_adjust,
 
         if (hue_adjust >= 0.0f) {
             float delta = hue - h;
-            h += delta * hue_adjust;
+            h += hue_adjust * delta;
             if (fabs(delta) > 0.5) {
                 if (delta > 0.0) {
                     h += 1.0f - hue_adjust;
@@ -717,7 +719,7 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
 
         if (hue_adjust >= 0.0f) {
             float delta = hue - h;
-            h += delta * hue_adjust;
+            h += hue_adjust * delta;
             if (fabs(delta) > 0.5) {
                 if (delta > 0.0) {
                     h += 1.0f - hue_adjust;
@@ -756,6 +758,7 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
     }
 }
 
+// SoD 3.1 /Od 0x5e1ba0 form: the range divided through one float delta.
 VA(0x00523190, 0x160)
 DC_ADDRESS(0x10c370, 0x1f2)
 MAC_ADDRESS(0x13c794, 0x1c8)
@@ -781,12 +784,10 @@ static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
              : 0.0f;
 
     if (max - min) {
-        float rc = static_cast<float>(max - r) /
-                   static_cast<float>(max - min);
-        float gc = static_cast<float>(max - g) /
-                   static_cast<float>(max - min);
-        float bc = static_cast<float>(max - b) /
-                   static_cast<float>(max - min);
+        float delta = static_cast<float>(max - min);
+        float rc = static_cast<float>(max - r) / delta;
+        float gc = static_cast<float>(max - g) / delta;
+        float bc = static_cast<float>(max - b) / delta;
 
         if (r == max) {
             *h = (bc - gc) / 6.0f + redHue;
