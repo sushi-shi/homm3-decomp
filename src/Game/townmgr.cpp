@@ -4062,7 +4062,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
         }
 
         title = format_string(
-            (*GameText)[GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT],
+            (*GameText)[GENERAL_TEXT_JOIN_MAKE_ROOM_FORMAT],
             GetArmyName(monsters->armies[i], monsters->numTroops[i]));
     }
 
