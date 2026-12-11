@@ -2,6 +2,7 @@
 binds to the scalar `??_G` it defaults to, as LINK binds it."""
 import struct
 import unittest
+from unittest import mock
 
 from homm3.build import canonicalize_data_symbols as canon
 from homm3.build.normalize_objs import _resolve_weak_defaults
@@ -67,6 +68,22 @@ class WeakDefaultTest(unittest.TestCase):
         target = coff(BODY, [(THUNK, 0), (SCALAR, 8)], [(4, SCALAR)])
         base = weak_coff(define_scalar=False)
         self.assertEqual(_resolve_weak_defaults(base, target), (base, 0))
+
+    def test_a_folded_twin_label_binds_the_default_when_nothing_defines_the_weak(self):
+        # Retail's /OPT:ICF kept another class's identical ??_G, so the target
+        # names neither the weak nor the default (TGenerator's thunk reaching
+        # ??_GTGUIBasicHero in the map editor).
+        target = coff(BODY, [(THUNK, 0), ("??_GB@@UAEPAXI@Z", 8)], [(4, "??_GB@@UAEPAXI@Z")])
+        with mock.patch("homm3.build.normalize_objs._icf_index", return_value=({}, {})):
+            resolved, count = _resolve_weak_defaults(weak_coff(), target)
+        self.assertEqual((count, jump_target(resolved)), (1, SCALAR))
+
+    def test_a_strong_definition_elsewhere_keeps_the_weak_name(self):
+        target = coff(BODY, [(THUNK, 0), ("??_GB@@UAEPAXI@Z", 8)], [(4, "??_GB@@UAEPAXI@Z")])
+        base = weak_coff()
+        with mock.patch("homm3.build.normalize_objs._icf_index",
+                        return_value=({WEAK: object()}, {})):
+            self.assertEqual(_resolve_weak_defaults(base, target), (base, 0))
 
 
 if __name__ == "__main__":

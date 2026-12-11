@@ -1072,6 +1072,7 @@ def _canonicalize_icf_aliases(
         index: tuple[dict[str, FunctionBody], dict[str, FunctionBody]],
         twins_of=lambda rva: (),
         folded_at=lambda name, rva: False,
+        proven_at=lambda name: None,
         ) -> tuple[bytes, bytes, int]:
     """Name a retail /OPT:ICF body by the candidate's folded twin.
 
@@ -1110,8 +1111,17 @@ def _canonicalize_icf_aliases(
     candidates, retail = index
 
     def mates_place(twin):
-        rvas = {symbol_rvas[mate][0] for mate in _linker_fold_mates(candidates, twin)
-                if mate in symbol_rvas and symbol_rvas[mate][1] == "func"}
+        # A mate's place is its claim, or the one address a proven fold
+        # (`proven_at`, reloc_pairing's identities) gives it: an
+        # anonymous-namespace twin, which pairing never votes for, takes the
+        # retail address its fold-mates were proven at.
+        rvas = set()
+        for mate in _linker_fold_mates(candidates, twin):
+            if mate in symbol_rvas:
+                if symbol_rvas[mate][1] == "func":
+                    rvas.add(symbol_rvas[mate][0])
+            elif (rva := proven_at(mate)) is not None:
+                rvas.add(rva)
         return next(iter(rvas)) if len(rvas) == 1 else None
 
     sites: dict[tuple[str, str], list[canon.Relocation]] = {}
@@ -1926,7 +1936,9 @@ def _canonicalize_claimed_guards(base_payload: bytes, target_payload: bytes,
     return canon._rewrite_names(base, renames), len(renames)
 
 
-_MASKED_GUARD = re.compile(r"_\?\$S@.+@4EA")
+# A static of an inline function and its guard are external: VC6 spells
+# them without the local static's `_` (`?$S@?1??_getAImageInfo@...@4EA`).
+_MASKED_GUARD = re.compile(r"_?\?\$S@.+@4EA")
 
 
 def _canonicalize_masked_guards(base_payload: bytes, target_payload: bytes) -> tuple[bytes, int]:
@@ -1951,7 +1963,7 @@ def _canonicalize_masked_guards(base_payload: bytes, target_payload: bytes) -> t
     names = {symbol.name for symbol in base.symbols.values()}
     spellings: dict[str, list[int]] = {}
     for symbol in base.symbols.values():
-        if symbol.name.startswith("_?$S") and symbol.name not in guards:
+        if symbol.name.startswith(("_?$S", "?$S")) and symbol.name not in guards:
             spellings.setdefault(msvc_names.mask(symbol.name), []).append(symbol.index)
     renames = {indices[0]: guard for guard in sorted(guards)
                if guard not in names and len(indices := spellings.get(guard, ())) == 1}
@@ -2032,8 +2044,12 @@ def _resolve_weak_defaults(base_payload: bytes, target_payload: bytes) -> tuple[
     VC6 spells a class's vector deleting destructor `??_E` as a weak external
     whose default is the scalar `??_G` it defines; a vtordisp thunk jumps to
     `??_E`, and the linked image reaches the `??_G` body. Only a reference
-    whose default this object defines, and whose default the retail object
-    names, is retargeted. Returns (base, retargeted references)."""
+    whose default this object defines, and whose weak name the retail object
+    does not, is retargeted: when the retail object names the default, or
+    when no candidate object defines the weak name strongly (retail's /OPT:ICF
+    can fold the `??_G` and label it by a twin, TGenerator's vtordisp thunk
+    reaching ??_GTGUIBasicHero in the map editor). Returns (base, retargeted
+    references)."""
     base = canon.CoffObject(base_payload)
     target_names = {symbol.name for symbol in canon.CoffObject(target_payload).symbols.values()}
     defined: dict[str, int] = {}
@@ -2049,7 +2065,8 @@ def _resolve_weak_defaults(base_payload: bytes, target_payload: bytes) -> tuple[
         tag = struct.unpack_from("<I", base_payload, symbol.offset + 18)[0]
         default = base.symbols.get(tag)
         if (default is not None and default.name in defined
-                and default.name in target_names and symbol.name not in target_names):
+                and symbol.name not in target_names
+                and (default.name in target_names or symbol.name not in _icf_index()[0])):
             defaults[symbol.index] = defined[default.name]
     retargets = [relocation for relocation in base.relocations
                  if relocation.symbol_index in defaults]
@@ -2098,7 +2115,9 @@ def canonicalize_pair(base_payload: bytes, target_payload: bytes, unit: str,
     paired_base, paired_target, icf_count = _canonicalize_icf_aliases(
         paired_base, paired_target, symbol_rvas, _icf_index(), _retail_twins(),
         lambda name, rva: identity_relocations.resolve_name(
-            name, symbol_rvas, identities[0], unit) == rva)
+            name, symbol_rvas, identities[0], unit) == rva,
+        lambda name: identity_relocations.resolve_name(
+            name, symbol_rvas, identities[0], unit))
     counts["icf"] += icf_count
     # An inline ??_B guard is proved through bodies whose every other
     # referent agrees; a call to a folded twin agrees only after the ICF pass.

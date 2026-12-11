@@ -326,6 +326,18 @@ class DataSpellingTest(unittest.TestCase):
         # Any other difference stays unbridged.
         self.assertIsNone(vc6_data_name(clang.replace("names", "other"), {vc6}, "herodefs"))
 
+    def test_a_member_function_local_class_is_back_referenced_to_its_class(self):
+        from homm3.retail_labels.source import vc6_data_name
+        # TGUITown::_getPSprite's aSprites: clang scopes the local TSprites by
+        # the function, VC6 back-references the function's own class scope.
+        clang = "_?aItems@?1??get@TOwner@@ABEPBVX@@XZ@4PAUTItem@?1??12@ABEPBV3@XZ@A"
+        vc6 = "_?aItems@?1??get@TOwner@@ABEPBVX@@XZ@4PAUTItem@2@A"
+        self.assertEqual(vc6_data_name(clang, {vc6}, "owner"), vc6)
+        self.assertIsNone(vc6_data_name(clang, {vc6, vc6.replace("@2@A", "@3@A")}, "owner"))
+        # A type without a local scope on the clang side is not bridged so.
+        plain = "_?aItems@?1??get@TOwner@@ABEPBVX@@XZ@4PAUTItem@@A"
+        self.assertIsNone(vc6_data_name(plain, {vc6}, "owner"))
+
     def test_an_anonymous_class_recurring_in_the_type_is_back_referenced(self):
         from homm3.retail_labels.source import vc6_data_name
         # QuestLocation.cpp's reader table: member function pointers of a

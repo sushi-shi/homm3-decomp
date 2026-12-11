@@ -201,6 +201,16 @@ def _data_of(obj):
             end = min(end, off + (scalar_size(name) or end - off))
             if end > off:
                 out.setdefault(name, (end - off, payload[off:end] if payload else None))
+    # A static of an inline function, and its guard, are communal (COMMON)
+    # symbols: undefined, their value the size, the linker allocating them
+    # in .bss (objecttype's TObjectType::_getAImageInfo, out of line in the
+    # map editor: `?$S<n>@...@4EA` and its vector).
+    for index, value, secnum in obj.iter_symbols():
+        storage = obj.buf[obj.symptr + index * 18 + 16]
+        if secnum == 0 and value > 0 and storage == 2:
+            name = obj.sym_name(index)
+            if not name.startswith(("$", ".", "??_7", "??_R")):
+                out.setdefault(name, (value, None))
     return out
 
 

@@ -130,7 +130,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000078f3	0x59	func	??0?$vector@HV?$allocator@H@std@@@std@@QAE@ABV01@@Z	rmg	external	masked body (89 bytes, 1 relocations) unique at a census start
 0x00007968	0x8	func	??_ETBlackBox@@$4PPPPPPPM@A@AEPAXI@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 0
 0x00007970	0x2b	func	??_GTBlackBox@@UAEPAXI@Z	BlackBox	external	referenced by ??_ETBlackBox@@$4PPPPPPPM@A@AEPAXI@Z at +0x4
-0x0000799b	0x36	func	??1TBlackBox@@UAE@XZ	BlackBox	external	referenced by 0x000463f4 at +0x31
+0x0000799b	0x36	func	??1TBlackBox@@UAE@XZ	BlackBox	external	referenced by 0x000469bb at +0x31
 0x000079d1	0xb	func	?importText@TTreasure@@$4PPPPPPPM@3AEXPAV?$basic_istream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 1
 0x000079dc	0x8	func	?write@TBlackBox@@$4PPPPPPPM@A@BEXPAVTRawOStream@@H@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 3
 0x000079e4	0x8	func	?isCustomized@TBlackBox@@$4PPPPPPPM@A@BE_NXZ	BlackBox	external	vtable of TBlackBox (RTTI) slot 5
@@ -4015,7 +4015,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0019a4b0	0x98	data	?aArtifactSlotTraitsImp@?%C:\Dev\Heroes 3 Exp 2\src\Game\artifact.cpp3163521651@@3PAUTArtifactSlotTraits@@A	artifact	external	referenced by ?akArtifactSlotTraits@@3AAY0BD@$$CBUTArtifactSlotTraits@@A at +0x0
 0x0019a548	0x3c	data	?g_artifactSlotMasks@@3QBUTArtifactSlotMask@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$g_artifactSlotMasks at +0x17
 0x0019a584	0x1	data	_?$S20@?7??InitializeArtifactTraitsTable@@YA_NXZ@4EA	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x92
-0x0019a588	0x8	data	_?artifactSlotStrings@?CH@??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by __h3cg$artifact$static_dtor$artifactSlotStrings at +0x2
+0x0019a588	0x8	data	_?artifactSlotStrings@?CJ@??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by __h3cg$artifact$static_dtor$artifactSlotStrings at +0x2
 0x0019a590	0x8	data	_?artifactStrings@?7??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xad
 0x0019a610	0x4	data	?_Nil@?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@1PAU_Node@12@A	GameMap	external	referenced by ?_Inc@const_iterator@?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@QAEXXZ at +0x23
 0x0019a614	0x4	data	?_Nilrefs@?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@1IA	GameMap	external	referenced by ??1?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@QAE@XZ at +0x34
@@ -4154,6 +4154,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a9948	0x4	data	?green_mask@TPalette16@@0IA	palette	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x3d
 0x001a994c	0x4	data	?red_mask@TPalette16@@0IA	palette	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x38
 0x001a9950	0x4	data	?blue_mask@TPalette16@@0IA	palette	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x43
+0x001a9d80	0x4	data	?id@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@2V0locale@2@A	objecttype	external	referenced by ?use_facet@std@@YAABV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@1@ABVlocale@1@PBV21@_N@Z at +0x1b
+0x001a9d88	0x4	data	?id@?$numpunct@D@std@@2V0locale@2@A	resourcemanager	external	referenced by ?use_facet@std@@YAABV?$numpunct@D@1@ABVlocale@1@PBV21@_N@Z at +0x1b
+0x001a9d8c	0x4	data	?id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@2V0locale@2@A	resourcemanager	external	referenced by ?use_facet@std@@YAABV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@1@ABVlocale@1@PBV21@_N@Z at +0x1b
 0x001aa210	0x1c	data	_g_victorLock0$S22014	wtavg	internal	referenced by _victorDestroyLock0 at +0x1
 0x001aa238	0x1c	data	_g_victorLock1$S22014	cover	internal	referenced by _victorDestroyLock1 at +0x1
 0x001aa270	0x1c	data	_g_victorLock2$S22025	colproc	internal	referenced by _victorDestroyLock2 at +0x1
@@ -4162,3 +4165,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x001aa598	0x1c	data	_g_victorLock5$S22045	savetif	internal	referenced by _victorDestroyLock5 at +0x1
 0x001aa5d8	0x1c	data	_g_victorLock6$S22025	savetga	internal	referenced by _victorDestroyLock6 at +0x1
 0x001aa618	0x1c	data	_g_victorLock7$S22015	savebmp	internal	referenced by _victorDestroyLock7 at +0x1
+0x001aa634	0x1	data	?$S140@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@4EA	objecttype	external	referenced by ?_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ at +0x3
+0x001aa640	0x10	data	?imageCache@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@4V34@A	objecttype	external	referenced by ?_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ at +0x16
+0x001aa670	0x4	data	?_Stz@?$fpos@H@std@@0HA	resourcemanager	external	referenced by ?seekoff@TMFCFileBuf@@MAE?AV?$fpos@H@std@@JW4seekdir@ios_base@3@H@Z at +0xa6
+0x001aa70c	0x4	data	_g_victorDibMode	viccore	external	referenced by _allocimage@16 at +0x1
+0x001aa710	0x4	data	_g_victorCreateDibSection	viccore	external	referenced by _victorAllocateImage at +0x162
+0x001aa714	0x4	data	_g_victorSetDibColorTable	viccore	external	referenced by _updatebitmapcolortable@4 at +0x63

@@ -2269,14 +2269,20 @@ def vc6_data_name(mangled: str, candidates, unit: str) -> str | None:
         return None
 
     # VC6 names a function-local class in a local static's type without its
-    # scope (`UTBuildingTextRef@@A`), clang with it (`...@?1??1@YAXXZ@A`)
-    local_type = re.compile(r"@\?(?:[0-9]|[A-P]+@)\?\?(?:[0-9]@|[^@]+@@)[A-Z0-9_$]*@(?=[AB]$)")
+    # scope (`UTBuildingTextRef@@A`), clang with it (`...@?1??1@YAXXZ@A`).
+    # A member function's signature back-references classes (`ABEPBV3@XZ`).
+    local_type = re.compile(r"@\?(?:[0-9]|[A-P]+@)\?\?(?:[0-9]+@|[^@]+@@)"
+                            r"(?:[A-Z0-9_$]|[0-9]@)*@(?=[AB]$)")
+    # ...and within a member function, by back-references to that function's
+    # own class scope (`UTSprites@23@A` in TGUITown::_getPSprite).
+    member_local_type = re.compile(r"([UV][A-Za-z_$][\w$]*)@[0-9]+@(?=[AB]$)")
 
     def key(name: str) -> str:
         return msvc_names.LOCAL_STATIC_SCOPE.sub(msvc_names.CANONICAL_SCOPE,
                                                  local_type.sub("@@", name))
     expected = key(clang_anon.sub("?anonymous@", mangled))
-    matches, masked, inline_masked = [], [], []
+    matches, masked, inline_masked, member_local = [], [], [], []
+    local_typed = bool(local_type.search(clang_anon.sub("?anonymous@", mangled)))
     vc6_anon = re.compile(r"\?%([^@]+)@")
     # VC6 back-references its `?%` scope where it recurs in the datum's
     # type (`VTClass@1@`); Clang spells the hashed namespace out again.
@@ -2316,11 +2322,15 @@ def vc6_data_name(mangled: str, candidates, unit: str) -> str | None:
             masked.append(candidate)
         elif inline_static(spelled) == inline_static(expected):
             inline_masked.append(candidate)
+        elif local_typed and member_local_type.sub(r"\1@@", spelled) == expected:
+            member_local.append(candidate)
     if matches:
         return matches[0] if len(matches) == 1 else None
     if masked:
         return masked[0] if len(masked) == 1 else None
-    return inline_masked[0] if len(inline_masked) == 1 else None
+    if inline_masked:
+        return inline_masked[0] if len(inline_masked) == 1 else None
+    return member_local[0] if len(member_local) == 1 else None
 
 
 def ir_bind(unit: str, rows: list[dict], ir_names: dict,

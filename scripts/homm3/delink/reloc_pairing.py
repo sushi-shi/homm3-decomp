@@ -1201,6 +1201,14 @@ def address_identities(model, state: State | None = None,
     bindings: dict[int, set[str]] = defaultdict(set)
     for rva, names in library_names.items():
         bindings[rva].update(names)
+    # A byte-verified library code section is another function even when
+    # `defined` lists no name for it: a member compiled with debug records
+    # gives its function symbols .bf/.ef auxiliaries, which the verdict's
+    # symbol list skips (the empty `ret` _$E373 of NAFXCW occmgr.obj at
+    # h3maped 0xcde2a, a twin of the folded `ret` at 0x45f6da).
+    for verdict in verdicts:
+        if verdict.verdict == "exact" and verdict.row.kind == "code":
+            bindings[verdict.row.rva].add(msvc_names.mask(verdict.row.symbol))
     for pairing in state.pairings:
         if pairing.kind == "code" and pairing.verdict == "thunk":
             bindings[pairing.owner].add(pairing.symbol)
