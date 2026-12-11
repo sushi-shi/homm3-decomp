@@ -1155,8 +1155,8 @@ long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchan
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x4719c0, unconfirmed in Complete):
-// the unread `side` read of army::group. The morale and modifier locals are
-// /Od's form (retail-neutral).
+// the unread `side` read of army::group. The morale and combatValue
+// locals are /Od's form (retail-neutral).
 VA(0x00438170, 0x142)
 DC_ADDRESS(0x03e50c, 0x14c)
 MAC_ADDRESS(0x03fd1c, 0x14c)
@@ -1171,14 +1171,14 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
     double increase = AI_value_of_morale(morale, bonus);
     if (increase == 0.0)
         return 0;
-    double scale = get_duration(caster.duration, our_army->Is(creatureDone));
-    long modifier = our_army->get_total_combat_value(estimate.lowest_attack,
+    double modifier = get_duration(caster.duration, our_army->Is(creatureDone));
+    long combatValue = our_army->get_total_combat_value(estimate.lowest_attack,
                                                      estimate.lowest_defense);
-    return static_cast<long>(modifier * scale * increase);
+    return static_cast<long>(combatValue * modifier * increase);
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x471b20, unconfirmed in Complete):
-// the unread `side` read; the morale and modifier locals are /Od's form.
+// the unread `side` read; the morale and combatValue locals are /Od's form.
 VA(0x004382c0, 0x1C6)
 DC_ADDRESS(0x03e658, 0x224)
 MAC_ADDRESS(0x03fe68, 0x1e8)
@@ -1204,10 +1204,10 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
         increase = increase * gpCombatManager->SpellCastWorkChance(eSpellSorrow, our_group, enemy,
                                                                false, true, creatureCast);
     }
-    double scale = get_duration(caster.duration, enemy->Is(creatureDone));
-    long modifier = enemy->get_total_combat_value(estimate.lowest_attack,
+    double modifier = get_duration(caster.duration, enemy->Is(creatureDone));
+    long combatValue = enemy->get_total_combat_value(estimate.lowest_attack,
                                                   estimate.lowest_defense);
-    return static_cast<long>(modifier * scale * increase);
+    return static_cast<long>(combatValue * modifier * increase);
 }
 
 // The doubling is HoMM3's luck rule read backwards. Bad luck halves a
@@ -1508,10 +1508,10 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
         increase = increase * gpCombatManager->SpellCastWorkChance(eSpellMisfortune, our_group, enemy,
                                                                false, true, creatureCast);
     }
-    double scale = get_duration(caster.duration, enemy->Is(creatureDone));
-    long modifier = enemy->get_total_combat_value(estimate.lowest_attack,
+    double modifier = get_duration(caster.duration, enemy->Is(creatureDone));
+    long combatValue = enemy->get_total_combat_value(estimate.lowest_attack,
                                                   estimate.lowest_defense);
-    return static_cast<long>(modifier * scale * increase);
+    return static_cast<long>(combatValue * modifier * increase);
 }
 
 VA(0x00439100, 0x169)
