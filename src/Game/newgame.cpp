@@ -72,9 +72,10 @@ void game::InitNewGame(int difficulty, int campaignMap,
 {
     // The /Od SoD 3.1 body (0x5c5200) zeroes four counters here; Dreamcast
     // names iCurColor and iCurComputer (the other two names are ours).
-    // Dead in retail (SoD 3.1 /Od 0x5c5200): the second counter, never
-    // touched again, and iCurComputer, counted in the computer-only arm and
-    // never read; Dreamcast's iCurComputer local confirms that one.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5c5200, unconfirmed in
+    // Complete): the second counter, never touched again, and iCurComputer,
+    // counted in the computer-only arm and never read; Dreamcast's
+    // iCurComputer local confirms that one.
     int iCurColor = 0;
     int iCurPlayer = 0;
     int humanCount = 0;
@@ -342,6 +343,8 @@ void game::GetVictoryConditionText(char* rText)
     }
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5c6250, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Names one alliance, the setup slots iStartPos..iEndPos, from the local
 // player's point of view ("You and your allies Red, Blue and Tan", "the
 // enemy alliance of ...") and returns whether the local player is in it.
