@@ -3022,12 +3022,12 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
     long spell_power = gpCombatManager->iSideSpellPower[our_group];
     long spell_duration = spell_power;
     armyGroup* enemy_army_group = gpCombatManager->ArmyGroups[enemy_group];
-    bool inhibited = false;
+    bool recantersCloak = false;
     if (current_hero->IsWieldingArtifact(eArtifactRecantersCloak))
-        inhibited = true;
+        recantersCloak = true;
     if (enemy_hero) {
         if (enemy_hero->IsWieldingArtifact(eArtifactRecantersCloak))
-            inhibited = true;
+            recantersCloak = true;
     }
     bool resurrection_only = spells_not_required();
     if (current_hero)
@@ -3048,7 +3048,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
             if (akSpellTraits[spell].m_level > 1)
                 continue;
         }
-        if (inhibited) {
+        if (recantersCloak) {
             if (akSpellTraits[spell].m_level > 2)
                 continue;
         }
