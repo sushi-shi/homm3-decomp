@@ -104,6 +104,8 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24,
                   bbits, bshift);
 }
 
+// SoD 3.1 /Od 0x5df5d0 form: the destination declared first, each scale
+// spelled with a shift, and the source read through p24 at each use.
 VA(0x00522810, 0xC6)
 DC_ADDRESS(0x10a508, 0xd8)
 MAC_ADDRESS(0x13b8f0, 0x120)
@@ -111,29 +113,30 @@ DC_LOC(92, 20)
 TPalette16::TPalette16(const TPalette24& p24)
     : resource(NULL, RType_null)
 {
-    unsigned short* dst = Palette;
-    const unsigned int rm1 = (red_mask + red_mask) & ~red_mask;
-    const unsigned int gm1 = (green_mask + green_mask) & ~green_mask;
-    const unsigned int blueScale = (blue_mask + blue_mask) & ~blue_mask;
-    const unsigned char* src = p24.Palette;
+    unsigned short* destination = Palette;
+    const unsigned int redScale = (red_mask << 1) & ~red_mask;
+    const unsigned int greenScale = (green_mask << 1) & ~green_mask;
+    const unsigned int blueScale = (blue_mask << 1) & ~blue_mask;
     for (int index = 0; index < 256; ++index) {
-        unsigned int red = ((src[3 * index] * rm1) >> 8) & red_mask;
-        unsigned int green = ((src[3 * index + 1] * gm1) >> 8) & green_mask;
-        unsigned int blue = ((src[3 * index + 2] * blueScale) >> 8) & blue_mask;
-        *dst = static_cast<unsigned short>(red | green | blue);
-        ++dst;
+        unsigned int red = ((p24.Palette[3 * index] * redScale) >> 8) & red_mask;
+        unsigned int green = ((p24.Palette[3 * index + 1] * greenScale) >> 8) & green_mask;
+        unsigned int blue = ((p24.Palette[3 * index + 2] * blueScale) >> 8) & blue_mask;
+        *destination = static_cast<unsigned short>(red | green | blue);
+        ++destination;
     }
 }
 
+// SoD 3.1 /Od 0x5df720 form: the destination declared first and each scale
+// spelled with a shift.
 DC_ADDRESS(0x10a5e0, 0xc2)
 DC_LOC(116, 20)
 TPalette16::TPalette16(const TRGBA* rgba)
     : resource(NULL, RType_null)
 {
-    const unsigned int redScale = (red_mask + red_mask) & ~red_mask;
-    const unsigned int greenScale = (green_mask + green_mask) & ~green_mask;
-    const unsigned int blueScale = (blue_mask + blue_mask) & ~blue_mask;
     unsigned short* destination = Palette;
+    const unsigned int redScale = (red_mask << 1) & ~red_mask;
+    const unsigned int greenScale = (green_mask << 1) & ~green_mask;
+    const unsigned int blueScale = (blue_mask << 1) & ~blue_mask;
     for (int index = 0; index < 256; ++index) {
         unsigned int red = ((rgba[index].Red * redScale) >> 8) & red_mask;
         unsigned int green = ((rgba[index].Green * greenScale) >> 8) & green_mask;
@@ -143,15 +146,17 @@ TPalette16::TPalette16(const TRGBA* rgba)
     }
 }
 
+// SoD 3.1 /Od 0x5df860 form: the destination declared first and each scale
+// spelled with a shift.
 DC_ADDRESS(0x10a6a4, 0xd8)
 DC_LOC(140, 20)
 TPalette16::TPalette16(const tagRGBQUAD* quad)
     : resource(NULL, RType_null)
 {
-    const unsigned int redScale = (red_mask + red_mask) & ~red_mask;
-    const unsigned int greenScale = (green_mask + green_mask) & ~green_mask;
-    const unsigned int blueScale = (blue_mask + blue_mask) & ~blue_mask;
     unsigned short* destination = Palette;
+    const unsigned int redScale = (red_mask << 1) & ~red_mask;
+    const unsigned int greenScale = (green_mask << 1) & ~green_mask;
+    const unsigned int blueScale = (blue_mask << 1) & ~blue_mask;
     for (int index = 0; index < 256; ++index) {
         unsigned int red = ((quad[index].rgbRed * redScale) >> 8) & red_mask;
         unsigned int green = ((quad[index].rgbGreen * greenScale) >> 8) & green_mask;
@@ -161,15 +166,17 @@ TPalette16::TPalette16(const tagRGBQUAD* quad)
     }
 }
 
+// SoD 3.1 /Od 0x5df9a0 form: the destination declared first and each scale
+// spelled with a shift.
 DC_ADDRESS(0x10a77c, 0xd6)
 DC_LOC(165, 20)
 TPalette16::TPalette16(const char* name, const TPalette24& p24)
     : resource(name, RType_palette)
 {
-    const unsigned int redScale = (red_mask + red_mask) & ~red_mask;
-    const unsigned int greenScale = (green_mask + green_mask) & ~green_mask;
-    const unsigned int blueScale = (blue_mask + blue_mask) & ~blue_mask;
     unsigned short* destination = Palette;
+    const unsigned int redScale = (red_mask << 1) & ~red_mask;
+    const unsigned int greenScale = (green_mask << 1) & ~green_mask;
+    const unsigned int blueScale = (blue_mask << 1) & ~blue_mask;
     for (int index = 0; index < 256; ++index) {
         unsigned int red = ((p24.Palette[3 * index] * redScale) >> 8) & red_mask;
         unsigned int green = ((p24.Palette[3 * index + 1] * greenScale) >> 8) & green_mask;
