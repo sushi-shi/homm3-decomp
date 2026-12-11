@@ -418,6 +418,201 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   matches every `ADV_EVENT_TEXT_*` enumerator up to row 186; rows 187-190
   are past the Loki file.
 
+## Domain audit of constants (lane ON, 2026-12-11)
+
+The HoMM2 pass found a constant named from the wrong enum because two
+enums share a value. This audit looks for the same thing in HoMM3, using
+`homm3 enums --resolve`'s libclang facts. Each fact records the
+declaration (field, global, parameter, return value or array index) that a
+value meets. Three scans ran over those facts; their scripts stayed in
+ignored scratch space.
+
+- **Cross-domain feeders:** declarations fed by enumerators of two or more
+  blocks. A block that feeds a declaration once or twice, beside a block
+  that feeds it dozens of times, is a lead.
+- **Odd feeders:** an enumerator meeting a declaration that otherwise
+  receives plain literals. This catches a bulk rewrite that spelled the
+  number 1 with an unrelated enumerator.
+- **Named positions:** literals meeting a declaration that one domain
+  enum mostly feeds.
+
+Every lead was read against its callee, field and text before a change.
+The pointer frames are the warning case. `SetPointer(1, DEFAULT_SET)`
+looks like `ADV_WAIT_POINTER`, but the adventure cursor names belong to
+`ADVENTURE_SET`'s frames, so those literals stay numbers.
+
+### Cursed Ground was a "no creature spells" code
+- **Old reading:** cmbtmgr.h's `ECombatSpellRestriction`:
+  `COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS` (2) and
+  `_ALL/WATER/FIRE/EARTH/AIR_EXPERT` (1, 6..9). It was described as a
+  per-combat restriction code.
+- **Actual:** `combatManager::m_magicTerrain`, armygrp.h's
+  `EMagicTerrain`.
+  - `DetermineCombatTerrain` stores -1 or 0..9 by the cell's special
+    terrain.
+  - 2 was named after one reader, `can_cast_spells`, which refuses
+    creature casts under it. Every other reader means Cursed Ground:
+    - drawing's status line prints
+      `GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT`;
+    - `army::Init` withholds the native-terrain bonus;
+    - the AI and the spell code allow only level-1 spells;
+    - the combat view passes the test as its cursed flag.
+  - The `_EXPERT` codes are Magic Plains, Lucid Pools, Fiery Fields,
+    Rocklands and Magic Clouds.
+
+  This is the HoMM2 `MONSTER_STRENGTH_FLEE` lesson: a value shared by
+  several readers is named for what they share.
+- **Changed:** every reader outside spells.cpp, and the stores, spell
+  `MAGIC_TERRAIN_*`. The enum stays, marked retiring, until spells.cpp's
+  level test (line 128, a lane-owned file) moves.
+
+### The number 1 spelled as a dispatch verdict
+- **Old reading:** `TSystemOptionsWindow::WindowHandler` used
+  `MESSAGE_DISPATCH_CONSUME` in eleven places.
+- **Actual:** the value is 1, but only the `return`s are dispatch
+  verdicts. The other uses are:
+  - `msg.id != 1`, which tests the key-down message;
+  - `NormalDialog`'s type 1, the default dialog;
+  - six `gConfig` toggles (`^= 1`);
+  - the click sample's loop count;
+  - the sound manager's play flag.
+- **Changed:** `MESSAGE_KEY_DOWN`, `NORMAL_DIALOG_DEFAULT`, and plain 1
+  for the rest.
+
+### `slider::enable` set a style bit through the status command
+- **Old reading:** `WIDGET_SET_STATUS` / `WIDGET_CLEAR_STATUS` with
+  `widget::WIDGET_STYLE_AUTO_REPEAT` (0x1000).
+- **Actual:** the operand of those commands is a status bit. 0x1000 is
+  Dreamcast's `WIDGET_DIMMED_NODRAW`, set beside `WIDGET_DISABLED`.
+- **Changed:** `WIDGET_DIMMED_NODRAW`.
+
+### hero.h's dialog constants were copies named for one caller
+- **Old reading:**
+  - `hero::PRIMARY_STAT_DIALOG_TYPE` (1) and
+    `PRIMARY_STAT_QUICK_DIALOG_TYPE` (4);
+  - `PRIMARY_STAT_RESOURCE_FIRST` (31);
+  - `PRIMARY_STAT_DIALOG_Y` (28).
+- **Actual:**
+  - The two types are `NORMAL_DIALOG_DEFAULT` and `NORMAL_DIALOG_POPUP`.
+    They are the left- and right-click pair of every hero, swap and
+    kingdom-overview dialog: artifacts, skills, specialties, morale, luck,
+    experience and mana.
+  - 31 is the picture kind `RES_PRIMARY_SKILL_ATTACK`.
+  - 28 is the y of all the hero screen's dialogs: `ViewStat`,
+    `ViewArtifact` and the dismiss prompts.
+- **Changed:** the callers spell the `EMBType` and `EGameResource` names,
+  and the copies go. The y is `HERO_SCREEN_DIALOG_Y`.
+
+### drawing.h's archer constants
+- **Old reading:**
+  - `COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE` (1);
+  - `COMBAT_ARCHER_ACTIVE_SEQUENCE` (2).
+- **Actual:**
+  - The first masks `TCreatureTypeTraits::attributes`, so it is
+    `creatureDoubleWide`.
+  - The second compares `TArcher::Sequence`, a `creature_seqid`. cmbtmgr
+    sets that field to `cs_wait`. The outline is drawn while the current
+    archer idles; there is no "active" sequence.
+- **Changed:** the native names, and the copies go.
+
+### Literals at typed positions
+Each literal below now spells the name its position's domain gives it:
+- **Formation masks:** `hero::PlacementFormation` and `GroupedFormation`.
+- **Ballistics rows and the trial mastery:** `eMasteryBasic`,
+  `eMasteryAdvanced` and `eMasteryExpert`.
+- **Primary skills:** `GetPrimarySkill(0..3)` takes
+  `ePriSkillAttack`..`ePriSkillKnowledge`.
+- **Facing:** `FACING_RIGHT`.
+- **Artifact auto-casts:** `SPELL_CASTER_ARTIFACT`.
+- **Dialog pictures:** `RES_SECONDARY_SKILL`, `RES_ARTIFACT` and
+  `NORMAL_DIALOG_YESNO`.
+- **Market tabs:** `SPECIAL_BUILDING_ID` and `EXTRA_0_ID`.
+- **Network:** `NET_MESSAGE_RECIPIENT_ALL`.
+- **Remote combat:** `COMBAT_WINNER_RIGHT`.
+- **Magic terrain stores:** `MAGIC_TERRAIN_*`.
+- **The mine bound:** `GOLD`.
+
+All of these are byte-neutral. Every game source unit was fast-built with
+no MAX change.
+
+### HoMM2 findings checked against HoMM3
+Each HoMM2 misreading in `naming-findings.md` and the a7c401fb4 audit was
+looked up in HoMM3. HoMM3 keeps the Dreamcast spellings in those places:
+- the hero's `occupiedObjVal`;
+- `MoveHero`'s `bNoMove`/`bFoughtBattle` outputs, which every caller
+  receives in the right order;
+- the selector, the moat and the mouse manager.
+
+No HoMM2 misreading carried over.
+
+## Invented names (lane ON, 2026-12-11)
+
+Project-chosen names were checked against their bodies and every caller.
+Native spellings come from Dreamcast, the Loki h3maped symbols, and the
+December 5 census lists of native names that appear only in comments.
+
+### The terrain and line painters had Loki names
+- **Old reading:**
+  - `TRmgTerrainFlip`, the terrain painter's flip pair;
+  - `clearRmgLineRectangle`, a random-map-generator helper.
+- **Actual:** Loki h3maped exports both under other names.
+  - The flip pair is `{anonymous}::TFlippedState`. `pickTransitionTile`,
+    `computeGroundShape`, `isOutsideDiag` and `isInsideDiag` take it in
+    the same positions.
+  - The helper is `{anonymous}::eraseLines(TMapLineFilter*, ...)`, the
+    map editor's line eraser. Loki's `TLineEraseOp` calls it, as ours
+    does.
+- **Changed:**
+  - `TFlippedState`;
+  - `eraseLines`, whose filter parameter is now `pMapFilter`, as Loki's
+    `recalcLineShape` spells it.
+
+  rmg_terrain and rmg_support were delinked and built in both images.
+
+### Kingdom overview artifact pages
+- **Old reading:** `OVERVIEW_HERO_EQUIPPED_PAGE_1/_2` and
+  `OVERVIEW_HERO_ARTIFACT_PAGE_1/2/3_ID`, numbered placeholders.
+- **Actual:** the three tabs are labelled `GENERAL_TEXT_EQUIPPED`,
+  `GENERAL_TEXT_MISCELLANEOUS` and `GENERAL_TEXT_BACKPACK`.
+- **Changed:** the `EQUIPPED`, `MISCELLANEOUS` and `BACKPACK` page names
+  and ids.
+
+### Mage guild slot state
+- **Old reading:** `MAGE_SLOT_KNOWN`.
+- **Actual:** the slot holds a stocked spell, whether or not any hero
+  knows it.
+- **Changed:** `MAGE_SLOT_STOCKED`. The mage guild window's store of
+  that state now spells it. The local's first `state = 0` is a slot
+  count and stays a number.
+
+### Decision list (not renamed)
+
+| Name | Reading | Why it waits |
+|---|---|---|
+| `TCombatWindow::COMBAT_LEFT/RIGHT/PLACEMENT_COMMAND_n_ID` | command.cpp's WIDGET_DESELECT switch gives each role: surrender, retreat, options and auto combat (left); cast spell, wait and defend (right); next stack and end placement (tactics). | spells.cpp:782 uses `RIGHT_0`, a lane-owned file. Rename the family once that file is free. |
+| `EMBType` `NORMAL_DIALOG_ORDINAL_3/5/6` | OK plus Cancel; a centred OK under `WaitHandler`; a centred Cancel. 8 and 9 have no arm. | Every user is in kb.cpp (lane-owned). |
+| `type_AI_creature_swapper::getAlignments` | Returns nothing; it refills `alignments`/`alignment_count`. | Complete-only, no native name; `update_alignments` is a proposal. |
+| `ERmgTerrainShape`, `ERmgTerrainNeighbourKind`, the `m_transition` fields | Loki's `TGroundShape` and `TTransType`; the fields are ground shapes, not transitions. | The Rust exporter and tools/homm3-rmg read these spellings; rename with the generator crates. |
+| `TRmgLineWalker`, `TRmgTerrainPainter`, `TRmgTerrainTile` and the line classes' `m_painter` | The map editor's line placement op, terrain brush and filter: not random-map-generator code. | Loki's class is unproven for the walker (original-names-loki.tsv), and the painter split is Complete's. |
+| `m_disabledKeyTents` (rmg.h) | The key colours already placed. | Roughly right; `m_usedKeyColors` would be clearer. |
+| The thieves guild constructor's `+ 30`, `SetPointer(n, DEFAULT_SET)` frames, `castle.cpp`'s `CASTLE_BUILDING_NONE` (a building sentinel in a widget enum), `SpellScrollPropsGeneralPage`'s `m_nIDHelp = IDD_ARTIFACT_PROPS_GENERAL` | Literal or sentinel kept on purpose. | No native name for the default-set frames or the none building; the help id is retail's value (the artifact page's help). |
+
+The `m_fieldNN` members (hero.h `m_field64`; townmgr.h `m_field60`,
+`m_field68`; tradpost.h `m_field80`; swapmgr.h `m_field60`; cmbtmgr.h
+`m_field1c`) and rmg.h's `m_unknownNN`/`m_opaqueNNNN` have no reader that
+gives a role. They stay.
+
+Lane-owned sites to change later:
+- `spells.cpp:128`, `COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS` to
+  `MAGIC_TERRAIN_CURSED_GROUND`, then delete `ECombatSpellRestriction`;
+- `spells.cpp:782`, the combat window ids;
+- `kb.cpp`, the `NORMAL_DIALOG_ORDINAL_*` users.
+
+Comments that still call native names provisional (cmbtmgr.h `bMoatOn`,
+`moatIsWide`, `currArmyGroup`, `currControl`, `autoCombatOn`,
+`in_second_phase`, `winner`; army.h `residualDamage`) are left for the
+comment sweep.
+
 ## Reported but not changed
 
 
