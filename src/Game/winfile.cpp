@@ -107,6 +107,8 @@ bool File::Delete(const char* sFilename)
     return false;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x72b070, confirmed in Complete):
+// nothing calls it, so the linker drops its body.
 // Dreamcast keeps both existence checks
 // with their messages and emits nothing between the second check and the
 // final `return true` (lines 98-105): the rename itself, which the console
@@ -141,6 +143,8 @@ bool File::Rename(char* sOldName, char* sNewName)
     return false;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x72b120, confirmed in Complete):
+// nothing calls it, so the linker drops its body.
 // Dreamcast's whole body is the failure
 // return. Windows sets the attribute word GetAttribute reads: retail's
 // import slots have a dropped KERNEL32 import among this object's pass-1
@@ -447,6 +451,8 @@ unsigned long CFindFile::GetLength()
     return m_findData.nFileSizeHigh * MAXDWORD + m_findData.nFileSizeLow;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x72ba60, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 // Unreferenced in SoD 3.1 (/Od 0x72ba60), which refuses a search that
 // found nothing; Dreamcast's body is the bare name.
 DC_ADDRESS(0x1987d4, 0x6)
@@ -486,6 +492,8 @@ bool CFindFile::IsNormal()
     return false;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x72bb30, unconfirmed in
+// Complete): only IsDirectory calls it, and nothing calls IsDirectory.
 // Dreamcast: `return false` behind four lines that emit nothing (458-461).
 // Those lines are the test the unoptimized SoD 3.1 game has (/Od 0x72bb30,
 // unreferenced there and linked out of Complete).
@@ -500,6 +508,8 @@ bool CFindFile::IsDots()
     return false;
 }
 
+// Dead in retail (never called; unconfirmed in Complete): nothing calls it, so
+// the linker drops its body.
 DC_ADDRESS(0x198814, 0x1a)
 DC_LOC(466, 3)
 bool CFindFile::IsDirectory()
