@@ -5100,6 +5100,8 @@ void advManager::DrawRoad(int srcX, int srcY, int z, int destX, int destY)
         thisCell->RoadFlippedVertical);
 }
 
+// Dead in retail (SoD 3.1 /Od 0x4349d0, unconfirmed in Complete): the
+// unread cell, read after the base point here (retail keeps that order).
 VA(0x00411f50, 0x15F)
 DC_ADDRESS(0x013c68, 0x1c0)
 MAC_ADDRESS(0x0129c4, 0x19c)
@@ -5107,33 +5109,38 @@ DC_LOC(6573, 53)
 void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
                                  int destY)
 {
+    int arrow;
+    int baseX;
+    int baseY;
+    NewmapCell* cell;
+    int tilex;
+    int tiley;
+    int tilew;
+    int tileh;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
-    int arrow = GetRouteArray(srcX, srcY, z);
+    arrow = GetRouteArray(srcX, srcY, z);
     if (!arrow)
         return;
 
-    int baseX = scrollX + destX * 32;
-    int baseY = scrollY + destY * 32;
-
-    type_point point;
-    point = type_point(srcX, srcY, z);
-    GetCell(point);
-
-    int tilex = 0;
-    int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY;
+    cell = GetCell(type_point(srcX, srcY, z));
+    tilex = 0;
+    tiley = 0;
+    tilew = 32;
+    tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex = ADVENTURE_VIEW_LEFT - baseX;
-        tilew = baseX + 24;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley = -baseY;
-        tileh = baseY + 32;
+        tiley += -baseY;
+        tileh -= -baseY;
         baseY = 0;
     }
     if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
@@ -5148,38 +5155,47 @@ void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
                                  baseY + 8, false, false);
 }
 
+// Dead in retail (SoD 3.1 /Od 0x434c60, unconfirmed in Complete): the
+// unread cell. The C-style declarations and the clip arithmetic
+// (`-baseX + ADVENTURE_VIEW_LEFT`) are /Od's form.
 VA(0x004120b0, 0x162)
 DC_ADDRESS(0x013e28, 0x19e)
 MAC_ADDRESS(0x012b60, 0x198)
 DC_LOC(6637, 52)
 void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
 {
+    int arrow;
+    int baseX;
+    int baseY;
+    NewmapCell* cell;
+    int tilex;
+    int tiley;
+    int tilew;
+    int tileh;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
-    int arrow = GetRouteArray(srcX, srcY, z);
+    arrow = GetRouteArray(srcX, srcY, z);
     if (!arrow)
         return;
 
-    type_point point;
-    point = type_point(srcX, srcY, z);
-    GetCell(point);
-
-    int baseX = scrollX + destX * 32;
-    int baseY = scrollY + destY * 32;
-    int tilex = 0;
-    int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    cell = GetCell(type_point(srcX, srcY, z));
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY;
+    tilex = 0;
+    tiley = 0;
+    tilew = 32;
+    tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex = ADVENTURE_VIEW_LEFT - baseX;
-        tilew = baseX + 24;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley = -baseY;
-        tileh = baseY + 32;
+        tiley += -baseY;
+        tileh -= -baseY;
         baseY = 0;
     }
     if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
