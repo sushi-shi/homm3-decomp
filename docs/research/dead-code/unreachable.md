@@ -186,7 +186,7 @@ Checked and NOT dead: the SoD variant templates 219 (garrison), 220
 (abandoned mine), 221 (snow trading post), 223 (cursed ground) and 230
 (magic plains) have no `DispatchEvent`/`readObject`/`get_special_terrain`
 arms, but `NewfullMap::readObjectType` (0x503780, mapcell.cpp:3735)
-rewrites every template's type through `akAdvObjectTypeTraits[].m_nameRow`,
+rewrites every template's type through `akAdvObjectTypeTraits[].m_baseType`,
 and objnames.cpp:47 maps {219->33, 220->53, 221->99, 223->21, 230->46}, so
 they behave as the base objects.
 

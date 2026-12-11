@@ -34,15 +34,21 @@ struct TAdvObjectTraits {
     // border gates, events and heroes.
     bool m_clearedOnVisit;               // +0x02
     const char* m_name;                  // +0x04
-    int m_nameRow;                       // +0x08
+    // The object type this one stands for: itself, or for the Shadow of
+    // Death variants (165..205 and five more) the base type they copy.
+    // readObjectType and the editor's placers map every template's type
+    // through it; it never selects a name (m_name comes from line i).
+    int m_baseType;                      // +0x08
     // Decorative obstacle (object types 114-211); drawn by View World's
     // terrain view and written first by the random map generator.
     bool m_isDecoration;                 // +0x0c
 };
 SIZE(TAdvObjectTraits, 0x10);
 
-// One row of the loader's first .rdata override table: the object id and
-// the objnames.txt line its name comes from.
+// One row of the loader's first .rdata override table: a variant object
+// type and the base type it maps to (TAdvObjectTraits::m_baseType). The
+// table and field spellings still say "name row", a misreading; the
+// random-map generator's Rust exporter binds them, so they wait for it.
 struct TAdvObjectNameRow {
     int m_objectType;
     int m_nameRow;

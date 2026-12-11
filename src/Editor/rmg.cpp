@@ -3420,7 +3420,7 @@ static bool isUsableRmgPrototype(const TObjectType& prototype)
         ++column;
     if (column == prototype.getWidth())
         return false;
-    s32 mappedType = akAdvObjectTypeTraits[prototype.getObjectType()].m_nameRow;
+    s32 mappedType = akAdvObjectTypeTraits[prototype.getObjectType()].m_baseType;
     return mappedType != MONSTER || (prototype.getSubtype() >= 0
         && prototype.getSubtype() < kNumCreatureTypes);
 }
@@ -3453,7 +3453,7 @@ void t_abstract_random_generator::loadObjectPrototypes()
 #endif
         TRmgObjectPropertiesRef* properties =
             new TRmgObjectPropertiesRef(&m_objectsTxt.m_objectTypes[index]);
-        type = akAdvObjectTypeTraits[type].m_nameRow;
+        type = akAdvObjectTypeTraits[type].m_baseType;
         m_objectPrototypes[type].push_back(properties);
     }
 #if defined(HOMM3_RMG_HOTFIX)
@@ -3657,7 +3657,7 @@ void t_abstract_random_generator::readObjectPlacementRules()
             if (terrain != eTerrainRock) {
                 subtype = prototype->getExtra();
                 // The traits row remaps aliases to their objnames.txt row.
-                int mappedType = akAdvObjectTypeTraits[objectType].m_nameRow;
+                int mappedType = akAdvObjectTypeTraits[objectType].m_baseType;
                 int match = rulesByType[mappedType][terrain].size();
                 while (match-- && *std::vector<int>::reverse_iterator(
                     subtypesByType[mappedType][terrain].begin() + match + 1) != subtype)

@@ -34,7 +34,7 @@ VA(0x0048bac3, 0xfb)
 void displayObjectHelp(const TObjectType& objType)
 {
     unsigned int helpID;
-    int type = akAdvObjectTypeTraits[objType.getType()].m_nameRow;
+    int type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
     switch (type) {
     case ARTIFACT:
         helpID = kArtifactHelpBase + objType.getExtra();

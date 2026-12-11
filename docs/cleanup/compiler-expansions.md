@@ -52,7 +52,7 @@ review against Dreamcast and Mac, not proof.
 | `pick_alignment` | `memcpy(&alignment, &i, sizeof alignment)` | `static_cast<TTownType>(i)` | 100 -> 100 |
 | `type_sacrifice_window::update_slot` | `memcpy(&artifactSlot, &slot, ...)` | `static_cast<TArtifactSlot>(slot)` | 100 -> 100 |
 | `NewfullMap::readObjectType` (2 sites) | `memcpy(&tempObjectType.Type, &value, ...)` | `static_cast<TAdventureObjectType>(...)` | 100 -> 100 |
-| `isUsableRmgPrototype` (RMG hotfix only) | `memcpy(&mappedType, &...m_nameRow, ...)` | plain read | not in retail |
+| `isUsableRmgPrototype` (RMG hotfix only) | `memcpy(&mappedType, &...m_baseType, ...)` | plain read | not in retail |
 | `army::LoadResources` | `memcpy(sMonFrameInfo.iMissileOffset, &g_monFrameInfo[t], sizeof(SMonFrameInfo))` | `sMonFrameInfo = g_monFrameInfo[t]` | 100 -> 100 |
 | `TCampaignWindow::openPreview`, `~TCampaignWindow` (2), `CampaignWindowHandler` | `memcpy` of `BinkManagerStruct` | struct assignment | 100 -> 100 |
 | `font::longest_word_length` | `if (*p) do {...} while (*p)` | `while (*p != 0)`; Dreamcast tests at the head (line 576) and closes at 591 | 100 -> 100 |

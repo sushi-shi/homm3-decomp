@@ -158,7 +158,7 @@ VA(0x004af785, 0x11a)
 TRmgObjectPropertiesRef* t_random_object_placer::_getProperties(const TObjectType& objType)
 {
     int extra = objType.getExtra();
-    int type = akAdvObjectTypeTraits[objType.getType()].m_nameRow;
+    int type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
     int terrain = getPreferredTerrain(objType);
     TRmgObjectPlacementRule* pRule;
     for (unsigned int i = 0; i < m_objectPrototypes[type].size(); i++) {

@@ -32,11 +32,12 @@ DATA(0x00660428) const TAdvObjectTraits* akAdvObjectTypeTraits =
 
 // The five .rdata override tables the loader replays over the zeroed
 // rows, in the order it walks them. Each is a list of adventure-object
-// ids; only the first carries a second column, the objnames.txt row that
-// id reads its name from. That one is a two-column int array, not an
-// array of a two-int struct: VC6 places an array of an 8-byte class on 8
-// (docs/vc6/data-layout.md), and retail's table opens the object's .rdata
-// at 0x63a6e4, 4 modulo 8, directly behind advmgr's CAdvPopup vtable.
+// ids; only the first carries a second column, the base object type the
+// variant id maps to (TAdvObjectTraits::m_baseType). That one is a
+// two-column int array, not an array of a two-int struct: VC6 places an
+// array of an 8-byte class on 8 (docs/vc6/data-layout.md), and retail's
+// table opens the object's .rdata at 0x63a6e4, 4 modulo 8, directly
+// behind advmgr's CAdvPopup vtable.
 DATA(0x0063a6e4)
 static const int g_adventureObjectNameRows[][2] = {
     {165, 114}, {166, 115}, {167, 116}, {168, 117}, {169, 118}, {170,
@@ -111,13 +112,13 @@ void InitializeAdvObjectTypeTraitsTable()
         row->m_stopOnTrigger = false;
         row->m_isDecoration = false;
         row->m_name = "";
-        row->m_nameRow = i;
+        row->m_baseType = i;
     }
 
     for (i = 0; i < sizeof(g_adventureObjectNameRows)
                         / sizeof(g_adventureObjectNameRows[0]); ++i) {
         aAdvObjectTypeTraitsImp[g_adventureObjectNameRows[i][0]]
-            .m_nameRow = g_adventureObjectNameRows[i][1];
+            .m_baseType = g_adventureObjectNameRows[i][1];
     }
     for (i = 0; i < sizeof(g_adventureObjectDecorationIds)
                         / sizeof(g_adventureObjectDecorationIds[0]); ++i) {

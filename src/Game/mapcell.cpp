@@ -3779,7 +3779,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     }
 
     tempObjectType.Type = static_cast<TAdventureObjectType>(/* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-        akAdvObjectTypeTraits[tempObjectType.Type].m_nameRow);
+        akAdvObjectTypeTraits[tempObjectType.Type].m_baseType);
 
     count = readLittleEndianValue(infile, int_buffer);
     if (count < sizeof(int_buffer))
