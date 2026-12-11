@@ -3750,10 +3750,10 @@ bool combatManager::IsInMoat(int hex, int* index)
 VA(0x00469e50, 0xC1)
 MAC_ADDRESS(0x076598, 0x144)
 bool combatManager::applyMoatDamage(
-    int hex, army* stack, bool playSound)
+    int hex, army* stack, bool isWalking)
 {
     if (gpGame->m_gameVersion >= 2 && stack->numTroops && IsInMoat(hex, NULL)) {
-        if (playSound)
+        if (isWalking)
             stack->stop_sample(army::WALK_SAMPLE);
 
         int damage = g_moatDamage[combatTown->townType];
@@ -3762,7 +3762,7 @@ bool combatManager::applyMoatDamage(
             damage_message(g_moatAttackMessages[combatTown->townType], 1,
                            damage, stack, killed);
             PowEffect(eSpellEffectNone, 1);
-            if (stack->numTroops > 0 && playSound)
+            if (stack->numTroops > 0 && isWalking)
                 stack->play_sample(army::WALK_SAMPLE);
             checkRebirth();
             return true;

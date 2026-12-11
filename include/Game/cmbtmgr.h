@@ -1124,9 +1124,10 @@ private:
 
 public:
     // Complete-only moat damage worker; its sole caller passes the entered
-    // hex, moving stack and a byte sound-control flag.
+    // hex, the moving stack and its isWalking: a walking stack's walk
+    // sample stops for the hit, as in check_fire_wall and check_landmine.
     bool applyMoatDamage(int hex, army* stack,
-                                bool playSound);
+                                bool isWalking);
     int Open(int newPriority);
     void InitNonVisualVars();
     void SetupAndLoadObstacles();
