@@ -1914,10 +1914,10 @@ void army::do_attack(int direction)
         armyToAttack->residualBlindness = true;
     if (armyToAttack->spellInfluence[eSpellParalyze])
         armyToAttack->residualParalyze = true;
-    bool killed = do_attack(armyToAttack, direction);
+    bool incapacitated = do_attack(armyToAttack, direction);
     joustBonus = 0;
     if (armyToAttack->numTroops > 0
-        && armyToAttack->can_retaliate(*this) && !killed) {
+        && armyToAttack->can_retaliate(*this) && !incapacitated) {
         GameTime::Delay(static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
         gpCombatManager->currControl = 1 - gpCombatManager->currControl;
