@@ -1317,9 +1317,9 @@ int advManager::Main(message& msg)
             break;
         }
     } else {
-        unsigned long lastFrame =
+        unsigned long nextFrameTime =
             glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        if (GameTime::IsPast(lastFrame)) {
+        if (GameTime::IsPast(nextFrameTime)) {
             cursorFrameCount = 0;
             CompleteDraw(false);
             UpdateScreen(1, 0);
