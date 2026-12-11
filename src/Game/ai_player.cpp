@@ -975,7 +975,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    long localGrowth = 0;
+    long ownStrength = 0;
     human_strength = 0;
     if (gpGame->sSetup.difficulty == 0) {
         if (!gpGame->is_human_ally(giCurPlayer)) {
@@ -986,7 +986,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
                 }
             }
 
-            localGrowth = sum_player_dwellings(giCurPlayer);
+            ownStrength = sum_player_dwellings(giCurPlayer);
         }
     }
 
@@ -1005,7 +1005,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
                     prohibited[creature] = true;
                 if (akCreatureTypeTraits[creature].growthRate
                             * akCreatureTypeTraits[creature].AI_value
-                        + localGrowth
+                        + ownStrength
                         > human_strength) {
                     prohibited[creature] = true;
                 }
