@@ -9408,7 +9408,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 if (inGame) {
                     RemoteCleanup();
                     NormalDialog(
-                        (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
+                        (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
                     ShutDown(NULL);

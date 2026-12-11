@@ -6551,7 +6551,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         // fall through - a failed transfer is a lost session
     case RS_SESSION_LOST:
         NormalDialog(
-            (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
+            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         ShutDown(NULL);
         break;

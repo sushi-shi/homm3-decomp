@@ -454,12 +454,12 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
     std::string msg;
     if (gpGame->player[pMsg->m_greedyGuy].IsHuman()) {
         msg = format_string(
-            (*GameText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
+            (*GameText)[GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
             gpGame->player[pMsg->m_greedyGuy].cName,
             gResourceNames[pMsg->m_resource]);
     } else {
         msg = format_string(
-            (*GameText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
+            (*GameText)[GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
             gColors[pMsg->m_greedyGuy],
             gResourceNames[pMsg->m_resource]);
     }
@@ -485,11 +485,11 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     std::string msg;
     if (gpGame->player[pMsg->m_niceGuy].IsHuman()) {
         msg = format_string(
-            (*GameText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
+            (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
             gpGame->player[pMsg->m_niceGuy].cName);
     } else {
         msg = format_string(
-            (*GameText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
+            (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
             gColors[pMsg->m_niceGuy]);
     }
 

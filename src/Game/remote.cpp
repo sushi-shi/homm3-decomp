@@ -303,7 +303,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
             if (dpid == gsThisNetPlayerInfo.dpid) {
                 RemoteCleanup();
                 NormalDialog(
-                    (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
+                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 ShutDown(NULL);
             }
@@ -727,7 +727,7 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
         sprintf(
             finalText,
             DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
-            (*GameText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
+            (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
             chatText);
         isSysMsg = true;
         AddChat(finalText);
@@ -751,7 +751,7 @@ void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
-        (*GameText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
+        (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
         chatText);
 
     isSysMsg = true;
@@ -774,7 +774,7 @@ void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
-        (*GameText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
+        (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
         chatText);
 
     isSysMsg = true;
@@ -797,7 +797,7 @@ void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
-        (*GameText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
+        (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
         chatText);
 
     isSysMsg = true;
@@ -1619,7 +1619,7 @@ public:
 
                     case RS_SESSION_LOST:
                         NormalDialog(
-                            (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
+                            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                             0);
                         ShutDown(NULL);
@@ -1903,7 +1903,7 @@ bool HandleMPlayerLaunch()
         sessions.Destroy(1);
 
         if (!connected) {
-            NormalDialog((*GameText)[GENERAL_TEXT_RECONNECT_FAILED],
+            NormalDialog((*GameText)[GENERAL_TEXT_HOST_CONNECT_FAILED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             RemoteCleanup();
@@ -2371,7 +2371,7 @@ int CLevelPickWaitDlg::handle_message(message& msg)
 
             case RS_SESSION_LOST:
                 NormalDialog(
-                    (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
+                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 ShutDown(NULL);
                 break;
@@ -2483,7 +2483,7 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
 
             case RS_SESSION_LOST:
                 NormalDialog(
-                    (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
+                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 ShutDown(NULL);
                 break;
@@ -2799,7 +2799,7 @@ CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 
     case RS_SESSION_LOST:
         NormalDialog(
-            (*GameText)[GENERAL_TEXT_REMOTE_SESSION_DESTROYED],
+            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         ShutDown(NULL);
         break;
