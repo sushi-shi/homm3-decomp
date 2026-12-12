@@ -72,8 +72,7 @@ DATA(0x0063bcf4) const unsigned char combatManager::moat2Cell[COMBAT_GRID_ROW_CO
     10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
 };
 // Initial contents recovered from the pinned Complete image, in retail order.
-// Dreamcast spells this wallCell (?wallCell@combatManager@@2QBEB); Complete changed the array length.
-DATA(0x0063bd00) const unsigned char wallCell[11] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
+DATA(0x0063bd00) const unsigned char combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
 // Retail follows the wall-column table with the eleven column-1 hexes (one
 // per grid row, stride 17) at 0x63bd0c. No retail instruction or datum
 // references it (external linkage keeps it emitted, as in retail); the name

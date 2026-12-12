@@ -1903,7 +1903,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
 
     if (best_target == NULL) {
         if (fortificationLevel > 0 && currControl == 0) {
-            long hex = wallCell[combatManager::GridY(current_army->gridIndex)];
+            long hex = combatManager::wallCell[combatManager::GridY(current_army->gridIndex)];
             while (hex > current_army->gridIndex) {
                 const pathCell* pathHex = gpSearchArray->get_hex(hex);
                 if (pathHex->visited) {

@@ -251,27 +251,24 @@ enum ECombatAction {
     COMBAT_ACTION_SKIP_TURN = 12
 };
 
-// Per-castle hex-index table at 0x63bd00: InCastle divides the hex by
-// 0x11 (the row stride) and compares against the row's wall column.
-// The retail body takes its argument in ECX with no stack frame - a
-// FREE fastcall function, not a method (the DC name is scoped to
-// combatManager, so retail moved it out of the class). It is declared
-// here because the Dreamcast-proven TWallTarget inline below uses it.
-DATA(0x0063bd00) extern const unsigned char wallCell[];
-
 class combatManager : public baseManager {
 public:
     // CombatAreaLimits_Visible has no independently identified Complete
     // storage; ScreenLimits is owned by heroWindowManager and is not an
     // alias for that older declaration.
     static const SLimitData CombatAreaLimits;
-    static const unsigned char moatCell[COMBAT_GRID_ROW_COUNT];
-    static const unsigned char moat2Cell[COMBAT_GRID_ROW_COUNT];
+    // Dreamcast declares the four row tables and the traits tables below
+    // without a bound (LF_STMEMBER arrays of length 0); cmbtmgr.cpp sizes them.
+    static const unsigned char moatCell[];
+    static const unsigned char moat2Cell[];
+    // Per-castle hex-index table at 0x63bd00: InCastle divides the hex by
+    // 0x11 (the row stride) and compares against the row's wall column.
+    static const unsigned char wallCell[];
 
     // moatCell and moat2Cell: the moat column of each row, one hex
     // left of wallCell (0x63bce8), and the Fortress's second ring one hex
     // further left (0x63bcf4).
-    static const unsigned char leftCell[COMBAT_GRID_ROW_COUNT];
+    static const unsigned char leftCell[];
     // Complete stores the three animation-speed factors at 0x63cf7c.
     static const float CombatSpeedMod[3];
     static const SLimitData s_visibleCombatAreaLimits;
@@ -389,7 +386,7 @@ private:
         short blockedSquares[25];
         const char* FileName;
     };
-    static const SElevationOverlay sElevationOverlay[34];
+    static const SElevationOverlay sElevationOverlay[];
 
 public:
     // Retail writes only name/hitpoints here; Dreamcast CodeView supplies
@@ -405,7 +402,7 @@ public:
     };
 
 private:
-    static TWallTraits akWallTraits[kNumTownTypes][kNumWallSections];
+    static TWallTraits akWallTraits[][kNumWallSections];
 
 public:
     enum {
@@ -975,7 +972,7 @@ private:
     // The three debug bytes end at +0x13d77; the retail archer records start
     // at +0x13d78.
 
-    static const TArcherTraits ArcherTraits[kNumTownTypes];
+    static const TArcherTraits ArcherTraits[];
 
     // The round's wait phase. NextArmy raises it once every stack that
     // did not wait has acted, clearing each creatureWaiting flag; Open

@@ -78,6 +78,10 @@ public:
     int bNoChangePointer;
 
 private:
+    // Five pointer sets, 144 frames per set, one POINT per frame
+    // (?iHotSpot@mouseManager@@0PAY0IB@UtagPOINT@@A in Dreamcast, 129 frames).
+    static POINT iHotSpot[MAX_POINTER_SETS][144];
+
     // DC MouseMgr.h:204/205: header-inline busy test.
     DC_ADDRESS(0x0ff774, 0xc)
     DC_LOC(204, 2)

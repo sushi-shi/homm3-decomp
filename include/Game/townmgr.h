@@ -761,7 +761,7 @@ public:
 
     // Ten entries including
     // the neutral town type -1. Complete retains the table at 0x643694.
-    static const TTerrainType TownNativeTerrains[10];
+    static const TTerrainType TownNativeTerrains[];
     // Dreamcast saveWin/townWindow: heroWindow* and TTownScreenWindow*.
     heroWindow* saveWin;  // +0x114
     TTownScreenWindow* townWindow;  // +0x118

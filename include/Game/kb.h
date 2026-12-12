@@ -293,7 +293,7 @@ int TrueFalseDialogHandler(message* msg);
 // kb.cpp's shared text scratch buffer (.bss 0x6973d8 in kb's band;
 // kbwin's WinMain sprintf's the already-running message into it,
 // strip's DrawIcons the troop counts).
-DATA(0x006973d8) extern char gText[];
+DATA(0x006973d8) extern char gText[768];
 
 // homm2 gbForegroundApp (KB.cpp) lineage: AppWndProc's WM_ACTIVATEAPP
 // arm stores the activation byte here (retail .data 0x6783d0, defined in

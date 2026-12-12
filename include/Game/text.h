@@ -47,7 +47,7 @@ extern const char* cOverviewText[16];
 // adventuremapwindow.obj's rollover/right-click rows: Dreamcast supplies the
 // name and THelpText row type; overview and town-screen readers of both
 // columns fix the 0x6a56e0 base.
-extern THelpText gAdventureWindowHelp[27];
+extern THelpText gAdventureWindowHelp[];
 extern THelpText gCombatWindowHelp[11];
 extern THelpText gRecruitHelp[3];
 extern THelpText gAdventureOptionsHelp[7];
