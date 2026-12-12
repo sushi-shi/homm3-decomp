@@ -8,7 +8,6 @@
 #include <algorithm>
 
 #include "va.h"
-#include "bitset_iterator.h"
 #include "campaignmap.h"
 #include "herotraits.h"
 // The artifact header is read ahead of the campaign's own, as the bonus and
@@ -19,6 +18,19 @@
 // before 0x40f9a0). Read behind it, the creature plane's came first.
 #include "artifact.h"
 #include "CampaignEditor/Campaign.h"
+// The bit set iterator is read behind the campaign's own header, in front of
+// the stream header as GameMapHeader.cpp reads it: only the crossover planes'
+// readers and writers below use it. Retail's importText (0x405fc0) decides
+// the place. VC6 keys a function's address constants by their symbols'
+// handles modulo 64 (docs/vc6/handle-period.md); read ahead of campaignmap.h,
+// the header and the <bitset> it reads put akCampaignMapTraits 137 handles
+// higher and every symbol of Campaign.h 28 (TCampaign::TImportTextFailure's
+// vtable among importText's constants), and the scenario loop's latch then
+// reloads this ahead of the scenario index (99.99%; retail reloads the index
+// at 0x4069f7 and this at 0x4069fb). Read here, importText has retail's
+// bytes and nothing else in the object changes: the same sections, function
+// order and RTTI groups.
+#include "bitset_iterator.h"
 // The stream header is read behind the campaign's own header. Its string
 // reader names the bulk read and std::copy<char*> when it is read, and the
 // function template instances of the closing batch come in the order they
@@ -488,6 +500,20 @@ TCampaign::_TImpl::_TImpl(int type)
 // follow it fails; texts longer than the editor's limits are cut.
 // Retail compares a signed scenario index with the unsigned scenario count;
 // an unsigned index, as exportText has, measures 99.99%.
+// Handle state (2026-12-12, `vc6 states --knob handles`): the object's only
+// function that varies with the unit's handle numbers. Its address constants
+// are basic_string::npos, TAllocationFailure's message and vtable,
+// akCampaignMapTraits, TImportTextFailure's vtable and the five label
+// strings; exact for -4..+7 handles at any point ahead of the strings (also
+// +14..+15; +51..+53 at the top of the unit). Measured include orders:
+// exact with bitset_iterator.h right behind Campaign.h (applied), behind the
+// map header or last; 99.99 (the latch's two loads swapped) with it ahead of
+// Campaign.h wherever the text, hero traits and artifact headers stand, and
+// with CampaignEditorText.h ahead of Campaign.h. Campaign.h ahead of
+// campaignmap.h and herotraits.h is exact too but turns the map's RTTI group
+// away from retail's place behind its failures (0x494360). Without stdafx.h
+// (the iterator header first) the function needs +16..+18 or +27..+49
+// handles and two RTTI groups turn.
 VA(0x00405fc0, 0xc10)
 void TCampaign::_TImpl::importText(istream& stream, int version)
 {

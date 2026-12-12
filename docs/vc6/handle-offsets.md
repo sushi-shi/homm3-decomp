@@ -206,6 +206,20 @@ map generators do not vary. Open.
 
 **`TCampaign::_TImpl::importText` (h3ccmped).** HIST 100; its ledger CUR has
 alternated between 100 and 99.9866 with header churn since 2026-11-29.
+2026-12-12 (lane FY2): exact again. Its ten relevant handles are all made in
+headers (`basic_string::npos`, `TAllocationFailure`'s message and vtable,
+`akCampaignMapTraits`, `TImportTextFailure`'s vtable, the five label strings
+of `CampaignEditorText.h`), so no body of `Campaign.cpp` counts, and it is the
+only function of the object that varies (`compile-m`, 64 offsets). The
+project's `_MBCS` (+430 handles on top, i.e. -18) had taken the unit out of
+its window (then +5..+7 or +16..+41 at the top; +5..+7 or +16..+18 ahead of
+the strings alone). `Campaign.cpp` now reads `bitset_iterator.h` behind
+`Campaign.h` instead of ahead of `campaignmap.h`: `akCampaignMapTraits`
+stands 137 handles lower and Campaign.h's symbols 28, and the state is exact
+for -4..+7 handles at every point ahead of the strings. The header's place
+has no other trace in the object (same sections, function order and RTTI
+groups), so retail's bytes of this one function are what decides it; the
+orders measured are beside the function.
 
 **Not reachable by a count:** `TCampaignBrief` constructor (best 99.96),
 `t_crossover_options::getText` (95.95 at -2..-4; a MAX lead if a

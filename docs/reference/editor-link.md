@@ -644,6 +644,19 @@ handle window (-8..+26 handles at the top of the unit) stays where the
 present text puts it, and a header edit made only to move it would not be
 recovered source.
 
+2026-12-12 (lane FY2): after `_MBCS` the window stood at +5..+7 / +16..+41
+and `importText` at 99.99. No header was edited: `Campaign.cpp` reads
+`bitset_iterator.h` behind `Campaign.h` (in front of the stream header, as
+`GameMapHeader.cpp` does) instead of first among the game headers, which
+puts `TImportTextFailure`'s vtable 28 handles lower and the function inside
+a -4..+7 window. The include's place leaves no other trace in `Campaign.obj`
+(sections, function order and RTTI groups are the same), so the function's
+bytes decide it; reading no `stdafx.h` in `Campaign.cpp` (the batch it was
+compiled in suggests that) was measured as well: the unit still compiles,
+`importText` stays at 99.99 and two more RTTI groups leave retail's order,
+so the header stays. One RTTI pair of the object is still not retail's
+(`TScenarioStartingOptions` behind `TScenarioOptionsBonus`, a far pair).
+
 ## Compile paths and seconds
 
 Both editors were compiled with `/GR`, so every polymorphic class of an
