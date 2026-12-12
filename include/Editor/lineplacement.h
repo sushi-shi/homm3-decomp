@@ -67,8 +67,8 @@ SIZE(TLineTilesetTraits, 0x50);
 
 // The generator owns the real globals. Their constructor and destructor
 // remain ordinary support-library bodies, retained by both init/exit paths.
-extern TLineTilesetTraits g_rmgRiverPatternTable;
-extern TLineTilesetTraits g_rmgRoadPatternTable;
+extern TLineTilesetTraits g_rmgRiverLineTileTraits;
+extern TLineTilesetTraits g_rmgRoadLineTileTraits;
 
 // Both painter constructors pass their first base to the same retained walker
 // constructor at 0x4fa280. Its helpers dispatch the six slots and read the

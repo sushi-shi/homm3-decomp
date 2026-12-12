@@ -20,12 +20,15 @@ static const TLineShape g_rmgRoadPatterns[17] = {
     LINE_EW, LINE_EW, LINE_END_S, eLS_e,
     LINE_CROSS
 };
+// Name chosen for its .bss bucket (the game's walk puts it between the
+// Swamp and Subterranean masks); no native spelling (Loki keeps the
+// object private).
 DATA(0x0069E650)
-TLineTilesetTraits g_rmgRoadPatternTable(17, g_rmgRoadPatterns);
+TLineTilesetTraits g_rmgRoadLineTileTraits(17, g_rmgRoadPatterns);
 
-VA_COMPGEN(0x0055F2F0, 0x1D, STATIC_CTOR, g_rmgRoadPatternTable)
+VA_COMPGEN(0x0055F2F0, 0x1D, STATIC_CTOR, g_rmgRoadLineTileTraits)
 
-VA_COMPGEN(0x0055F310, 0x0A, STATIC_DTOR, g_rmgRoadPatternTable)
+VA_COMPGEN(0x0055F310, 0x0A, STATIC_DTOR, g_rmgRoadLineTileTraits)
 
 // Cinit 0x55f2f0 builds the seventeen-entry road pattern table from the ids
 // at 0x6411ac. The road painter's first virtual slot returns that table.
@@ -34,7 +37,7 @@ MAC_ADDRESS(0x253fc0, 0x8)  // vtables 0x6411f0/0x64120c; Complete-only
 VA_AT(h3maped, 0x004b421b, 0x08)
 const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
 {
-    return g_rmgRoadPatternTable;
+    return g_rmgRoadLineTileTraits;
 }
 
 MAC_ADDRESS(0x253fc8, 0x54)

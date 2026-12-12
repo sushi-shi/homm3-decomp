@@ -605,8 +605,8 @@ g_resourceCacheMap	no-compatible-dc-ref		Complete ResourceManager::AddToCache 0x
 g_resourceArchiveProfiles	no-compatible-dc-ref		Complete startup 0x559320 constructs sprite, bitmap and sound search lists for four editions at 0x69e538. GetBitmap816 0x55a800 selects its list by edition. Dreamcast GetBitmap816 uses the standalone BitmapResourceFile and has no four-edition descriptor.
 g_soundCountCd	no-compatible-dc-ref	
 g_soundCount	no-compatible-dc-ref	
-g_rmgRiverPatternTable	no-compatible-dc-ref		Retail 0x69e5d0, 80 bytes. Loki TRiverOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x85098a0. Complete returns this 80-byte instance.
-g_rmgRoadPatternTable	no-compatible-dc-ref		Retail 0x69e650, 80 bytes. Loki TRoadOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x8509940. Complete returns this 80-byte instance.
+g_rmgRiverLineTileTraits	no-compatible-dc-ref		Retail 0x69e5d0, 80 bytes. Loki TRiverOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x85098a0. Complete returns this 80-byte instance.
+g_rmgRoadLineTileTraits	no-compatible-dc-ref		Retail 0x69e650, 80 bytes. Loki TRoadOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x8509940. Complete returns this 80-byte instance.
 g_discSoundEntryCount	no-compatible-dc-ref		LoadSoundHeaders 0x59869a reads the first dword of the disc heroes3.snd into 0x69e5ac and then sizes the directory with it. Loki names numSound and numSoundCD for other archives. Dreamcast does not expose a third count.
 g_seerHutTextA	no-compatible-dc-ref	
 g_seerHutTextB	no-compatible-dc-ref	

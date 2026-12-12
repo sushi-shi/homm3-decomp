@@ -26,12 +26,15 @@ static const TLineShape g_rmgRiverPatterns[13] = {
     LINE_NES, LINE_NS, LINE_NS, LINE_EW,
     LINE_EW
 };
+// Name chosen for its .bss bucket (the game's walk puts it between the
+// Snow and Rough masks); no native spelling (Loki keeps the
+// object private).
 DATA(0x0069E5D0)
-TLineTilesetTraits g_rmgRiverPatternTable(13, g_rmgRiverPatterns);
+TLineTilesetTraits g_rmgRiverLineTileTraits(13, g_rmgRiverPatterns);
 
-VA_COMPGEN(0x0055ED70, 0x1D, STATIC_CTOR, g_rmgRiverPatternTable)
+VA_COMPGEN(0x0055ED70, 0x1D, STATIC_CTOR, g_rmgRiverLineTileTraits)
 
-VA_COMPGEN(0x0055ED90, 0x0A, STATIC_DTOR, g_rmgRiverPatternTable)
+VA_COMPGEN(0x0055ED90, 0x0A, STATIC_DTOR, g_rmgRiverLineTileTraits)
 
 VA(0x0055eda0, 0x07)
 MAC_ADDRESS(0x253ccc, 0x60)
@@ -46,7 +49,7 @@ MAC_ADDRESS(0x253ad8, 0x8)  // vtables 0x641174/0x641190; Complete-only
 VA_AT(h3maped, 0x004b3bb5, 0x08)
 const TLineTilesetTraits& TRiverOp::getTilesetTraits(u32) const
 {
-    return g_rmgRiverPatternTable;
+    return g_rmgRiverLineTileTraits;
 }
 
 VA(0x0055edc0, 0x36)
