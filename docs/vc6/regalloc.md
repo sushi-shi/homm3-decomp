@@ -969,6 +969,51 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   (`HOMM3_VC6_FACTOR_ADD=108:-1`, `84:1`) is the only single block-factor
   step among blocks 44..120 that moves the score (98.90, 98.84; `49:1`
   97.01), and it does not close the switch.
+* **The two orderings left at 99.99, traced** (lane FX2, 2026-12-12).
+  *The two loads in DoLoadGame's preheader* (`HOMM3_VC6_LOAD_TRACE`,
+  `HOMM3_VC6_TUPLE_DUMP`): the split that makes two pieces which start in
+  the same block puts their loads in front of the block's last tuple one
+  after the other (`0x21190`), in ascending order of the new records'
+  keys, and it hands the higher recycled key to the record it takes first
+  (the lower parent key). So the order of two constants' loads turns
+  round with every split both records go through. The 6 and 0x68 records
+  start as keys 0x2d < 0x2e; after the splits at k=18 and k=23 they are
+  0x48 > 0x47, then 0x32 < 0x35. Unforced, the third split (k=51,
+  DoLoadGame's first block full) makes the loop pieces 0xd9 > 0xd7 and
+  the loads stand `0x68, 6`: retail's order. Under FX3's lever DoNewGame's
+  block fills first (k=48) and splits both once more, so the loop pieces
+  come from the fourth split as 0x27 < 0x28 and stand `6, 0x68`; the
+  99.99 recipe's early kill made them at the second, same result. Retail's
+  `mov edi, 0x68` first therefore says: an even number of splits common
+  to the 6 and the 0x68 record before the one that makes DoLoadGame's
+  loop pieces. With DoNewGame's Draw first (which the prologue and the
+  tail want) its event must not split both, or one more must. This is
+  split history, not something a spelling sets directly.
+  *`[eax + ebx]` in the restart arm's copy loop* (`HOMM3_VC6_RANK_TRACE`):
+  the address is the sum `pointer + (src - dst)` of two expression
+  temporaries; the operand sort puts the larger rank first and the
+  address builder (`0x29380..`, sites `0x29d63`/`0x29ece`/`0x2a24d`)
+  takes the first as base. For an expression temporary the rank is its
+  key's low ten bits (`0x10000 | (key << 6 & 0xffff)`). Ours: the first
+  loop's pointer has key 0xc01, the difference 0xc0a, the other four
+  loops' pointers 0xc34..0xc91, so only the first loop wraps below the
+  difference and gets `[ebx + eax]`. Retail (and SoD 3.1) have the pointer
+  first in all five, which needs the first pointer's key in
+  0xbf7..0xbff: the running key count at that point is 2..9 lower than
+  ours in both versions (ours 0xc01 in Complete's form, 0xc00 in SoD's at
+  the right inline state; a uniform shift of 2..10 flips this one sort and
+  no other operand sort of oldmain). The count is the symbol-record
+  high-water rounded up to 32 (ours 0x765 -> 0x780; a lost inline
+  expansion moves it a whole 32) plus the expressions value-numbered
+  before the site. Measured steps at a fixed inline state
+  (`HOMM3_VC6_CB_SET=*root*=2984`): a call result stored to a global
+  (`medFont = GetFont(...)`) is 1 and so is Complete's intro block; a call
+  statement without a store, a string literal argument, `== NULL` or
+  `== 0` for `!x`, a brace pair and a loop index declared ahead of its
+  `for` are 0. So this ordering is a direct IL statement: oldmain and the
+  bodies expanded ahead of the restart arm's copy loop value-number two to
+  nine expressions more in our source than in the original; which ones is
+  open.
 * **SoD's optimized builds share the residue** (lane OM11). The SoD 3.0,
   3.1 and 3.2 executables (`versions/sod-3.*-unwrapped`; oldmain at file
   offset `0xeee90` in 3.1) are optimized VC6 builds with the same menu-loop

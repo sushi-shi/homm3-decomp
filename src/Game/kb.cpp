@@ -1477,6 +1477,19 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // switch from the menu Draw's splits, DoNewGame's from the first region
 // events), DoNewGame's Draw temporaries go before DoLoadGame's, and the
 // equal-priority ties fall the other way.
+// The two orderings left at 99.99, traced (regalloc.md): the preheader's
+// `mov edi, 0x68` before `mov esi, 6` follows the record keys of the two
+// loop pieces, which turn round with every split both constants go
+// through; unforced (three splits) ours has retail's order, under FX3's
+// lever (four) not, so retail wants an even number of common splits
+// before DoLoadGame's prologue one. The copy loop's `[eax + ebx]` is the
+// operand sort of `pointer + (src - dst)` by the low ten bits of the
+// expression keys (ours 0xc01 and 0xc0a; retail needs the pointer in
+// 0xbf7..0xbff): in both versions the original value-numbers 2..9
+// expressions fewer than our source ahead of the restart arm's copy loop
+// (a call result stored to a global counts 1; braces, `== NULL`, a string
+// argument, a hoisted loop index 0). Which expressions is open; that count
+// is the one input here only source can change.
 // Block factors: one value fewer in DoLoadGame's first block (98.90) or
 // one more in DoNewGame's (98.84) are the only single steps that move
 // blocks 44..120 (b49 +1: 97.01); neither closes the switch, and under the

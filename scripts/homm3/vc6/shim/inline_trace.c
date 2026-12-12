@@ -798,6 +798,356 @@ static void __declspec(naked) regionHook(void)
     }
 }
 
+/* HOMM3_VC6_TUPLE_DUMP="num,..." (passive): when the allocation driver is
+ * done with the selected function (0x2d553, EBX the function) the tuples
+ * of the blocks numbered `num` (+0x6c) are listed in order (block +0x1c
+ * first, tuple +0 next, block +0x20 last): "tuple block= t= op= kind=
+ * flags= line= dst=[...] src=[...]"; an operand prints its kind byte (+8)
+ * and, for a symbol operand (kind 1), the symbol, its kind (+4), its key
+ * (+0x1c) and a constant pseudo's value, else the dword at +0x18.
+ * HOMM3_VC6_LOAD_TRACE (passive) logs every constant/value load tuple as
+ * it is made (0x212f9: ECX the symbol, EDX the record, one stack argument)
+ * as "load k= sym= kind= value= rec= arg= ret=". */
+static long g_tupleDump[32];
+static unsigned g_tupleDumpCount;
+static void *g_tupleReturn;
+static void *g_loadReturn;
+
+static void loadTupleDump(void)
+{
+    static char text[256];
+    DWORD n = GetEnvironmentVariableA("HOMM3_VC6_TUPLE_DUMP", text, sizeof text);
+    char *p = text;
+    if (!n || n >= sizeof text) return;
+    while (*p && g_tupleDumpCount < 32) {
+        long v = 0;
+        if (*p < '0' || *p > '9') break;
+        while (*p >= '0' && *p <= '9') v = v * 10 + (*p++ - '0');
+        g_tupleDump[g_tupleDumpCount++] = v;
+        if (*p == ',') ++p; else break;
+    }
+}
+
+static void tupleOperands(HANDLE h, const unsigned char *op)
+{
+    unsigned guard = 0;
+    writeString(h, "[");
+    while (op && guard++ < 16 && !IsBadReadPtr(op, 0x20)) {
+        writeDecimal(h, op[8]);
+        if (op[8] == 1) {
+            const unsigned char *sym = *(const unsigned char *const *)(op + 0x18);
+            writeString(h, ":"); writeHex(h, (unsigned long)sym);
+            if (sym && !IsBadReadPtr(sym, 0x2c)) {
+                writeString(h, "/k"); writeDecimal(h, sym[4]);
+                writeString(h, "/key"); writeHex(h, *(const unsigned long *)(sym + 0x1c));
+                if (sym[4] == 0xd) {
+                    const unsigned char *c = *(const unsigned char *const *)(sym + 0x28);
+                    if (c && !IsBadReadPtr(c, 0x20)) {
+                        writeString(h, "/c"); writeHex(h, *(const unsigned long *)(c + 0x18));
+                    }
+                }
+            }
+        } else if (op[8] == 6 && !IsBadReadPtr(op, 0x30)) {
+            /* an address: +0x28 base, +0x2c index, +0x24 displacement */
+            unsigned j;
+            for (j = 0; j < 2; ++j) {
+                const unsigned char *part = *(const unsigned char *const *)(op + 0x28 + 4 * j);
+                writeString(h, j ? " index{" : ":base{");
+                if (part && !IsBadReadPtr(part, 0x20)) {
+                    const unsigned char *sym = *(const unsigned char *const *)(part + 0x18);
+                    writeDecimal(h, part[8]);
+                    writeString(h, ":"); writeHex(h, (unsigned long)sym);
+                    if (part[8] == 1 && sym && !IsBadReadPtr(sym, 0x20)) {
+                        writeString(h, "/k"); writeDecimal(h, sym[4]);
+                        writeString(h, "/key"); writeHex(h, *(const unsigned long *)(sym + 0x1c));
+                    }
+                }
+                writeString(h, "}");
+            }
+            writeString(h, " d="); writeHex(h, *(const unsigned long *)(op + 0x24));
+        } else {
+            writeString(h, ":"); writeHex(h, *(const unsigned long *)(op + 0x18));
+        }
+        writeString(h, "/t"); writeHex(h, *(const unsigned short *)(op + 0xa));
+        writeString(h, " ");
+        op = *(const unsigned char *const *)op;
+    }
+    writeString(h, "]");
+}
+
+static void __cdecl tupleDump(const unsigned char *func)
+{
+    const unsigned char *b;
+    HANDLE h;
+    DWORD lastError;
+    unsigned guard = 0;
+    if (!g_selected || !g_tupleDumpCount || !func || IsBadReadPtr(func, 0x28)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h == INVALID_HANDLE_VALUE) { SetLastError(lastError); return; }
+    b = *(const unsigned char *const *)(func + 8);
+    b = b && !IsBadReadPtr(b, 4) ? *(const unsigned char *const *)b : 0;
+    while (b && guard++ < 100000 && !IsBadReadPtr(b, 0x70)) {
+        long num = *(const short *)(b + 0x6c);
+        unsigned i, hit = 0;
+        for (i = 0; i < g_tupleDumpCount; ++i) if (g_tupleDump[i] == num) hit = 1;
+        if (hit) {
+            const unsigned char *t = *(const unsigned char *const *)(b + 0x1c);
+            const unsigned char *last = *(const unsigned char *const *)(b + 0x20);
+            unsigned g2 = 0;
+            while (t && g2++ < 5000 && !IsBadReadPtr(t, 0x24)) {
+                writeString(h, "tuple block="); writeSignedDecimal(h, num);
+                writeString(h, " t="); writeHex(h, (unsigned long)t);
+                writeString(h, " op="); writeHex(h, *(const unsigned long *)(t + 4));
+                writeString(h, " kind="); writeDecimal(h, t[8]);
+                writeString(h, " flags="); writeHex(h, t[9]);
+                writeString(h, " line="); writeDecimal(h, *(const unsigned short *)(t + 0x10));
+                writeString(h, " dst="); tupleOperands(h, *(const unsigned char *const *)(t + 0x1c));
+                writeString(h, " src="); tupleOperands(h, *(const unsigned char *const *)(t + 0x18));
+                writeString(h, "\n");
+                if (t == last) break;
+                t = *(const unsigned char *const *)t;
+            }
+        }
+        b = *(const unsigned char *const *)b;
+    }
+    CloseHandle(h);
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) tupleHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push ebx
+        call tupleDump
+        add esp, 4
+        popad
+        popfd
+        mov ecx, 4
+        jmp dword ptr [g_tupleReturn]
+    }
+}
+
+static void __cdecl loadLog(unsigned long *regs)
+{
+    /* pushad layout: EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX; then EFLAGS,
+     * the return address and the stack argument. */
+    const unsigned char *sym = (const unsigned char *)regs[6];
+    HANDLE h;
+    DWORD lastError;
+    if (!g_selected || !sym || IsBadReadPtr(sym, 0x2c)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "load k="); writeDecimal(h, g_colorIndex);
+        writeString(h, " sym="); writeHex(h, (unsigned long)sym);
+        writeString(h, " kind="); writeDecimal(h, sym[4]);
+        writeString(h, " value=");
+        if (sym[4] == 0xd) {
+            const unsigned char *c = *(const unsigned char *const *)(sym + 0x28);
+            writeHex(h, c && !IsBadReadPtr(c, 0x20) ? *(const unsigned long *)(c + 0x18) : 0);
+        } else writeHex(h, *(const unsigned long *)(sym + 0x1c));
+        writeString(h, " rec="); writeHex(h, regs[5]);
+        writeString(h, " arg="); writeHex(h, regs[10]);
+        writeString(h, " ret="); writeHex(h, regs[9] - (unsigned long)g_real);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) loadHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push esp
+        call loadLog
+        add esp, 4
+        popad
+        popfd
+        push ebx
+        push esi
+        mov esi, ecx
+        mov ebx, edx
+        jmp dword ptr [g_loadReturn]
+    }
+}
+
+/* HOMM3_VC6_A14D_TRACE (passive): besides the four address forms
+ * HOMM3_VC6_ADDR_TRACE hooks, nine more places load the address opcode
+ * 0x14d into a register before building a [base + index] operand. Each is
+ * logged for the selected root as "a14d site= k= eax= ecx= edx= ebx= esi=
+ * edi=" (k the coloring decisions made so far), to find which one forms a
+ * given two-register address. */
+static void *g_a14dReturn[9];
+static void __cdecl a14dLog(unsigned long *regs, unsigned long site)
+{
+    HANDLE h;
+    DWORD lastError;
+    if (!g_selected) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "a14d site="); writeHex(h, site);
+        writeString(h, " k="); writeDecimal(h, g_colorIndex);
+        writeString(h, " eax="); writeHex(h, regs[7]);
+        writeString(h, " ecx="); writeHex(h, regs[6]);
+        writeString(h, " edx="); writeHex(h, regs[5]);
+        writeString(h, " ebx="); writeHex(h, regs[4]);
+        writeString(h, " esi="); writeHex(h, regs[1]);
+        writeString(h, " edi="); writeHex(h, regs[0]);
+        writeString(h, " ret="); writeHex(h, *(unsigned long *)(regs[3]) - (unsigned long)g_real);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+static void __declspec(naked) a14dHook0(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 029d63h
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov eax, 14dh
+        jmp dword ptr [g_a14dReturn + 0]
+    }
+}
+static void __declspec(naked) a14dHook1(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 029eceh
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov ecx, 14dh
+        jmp dword ptr [g_a14dReturn + 4]
+    }
+}
+static void __declspec(naked) a14dHook2(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 02a24dh
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov ecx, 14dh
+        jmp dword ptr [g_a14dReturn + 8]
+    }
+}
+static void __declspec(naked) a14dHook3(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 035ec3h
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov ecx, 14dh
+        jmp dword ptr [g_a14dReturn + 12]
+    }
+}
+static void __declspec(naked) a14dHook4(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 035ef2h
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov ecx, 14dh
+        jmp dword ptr [g_a14dReturn + 16]
+    }
+}
+static void __declspec(naked) a14dHook5(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 053494h
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov edi, 14dh
+        jmp dword ptr [g_a14dReturn + 20]
+    }
+}
+static void __declspec(naked) a14dHook6(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 073e4dh
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov ecx, 14dh
+        jmp dword ptr [g_a14dReturn + 24]
+    }
+}
+static void __declspec(naked) a14dHook7(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 073eedh
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov ecx, 14dh
+        jmp dword ptr [g_a14dReturn + 28]
+    }
+}
+static void __declspec(naked) a14dHook8(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push 07d2ffh
+        lea eax, [esp + 4]
+        push eax
+        call a14dLog
+        add esp, 8
+        popad
+        popfd
+        mov ecx, 14dh
+        jmp dword ptr [g_a14dReturn + 32]
+    }
+}
+
 /* Weight accumulation (regalloc.md, "Cached constants are split pieces"):
  * the priority pass 0x22463 scales each term by the block multiplier
  * [esp+0x24] with an `imul ...,[esp+0x24]` at four sites, ESI the group:
@@ -3726,6 +4076,64 @@ static int installInlineTrace(void)
             g_cutEqualReturn = (char *)g_real + 0x8e516;
             if (!patchHook(0x8e4f9, cutOverHook, overBytes, sizeof overBytes)) return 0;
             if (!patchHook(0x8e511, cutEqualHook, equalBytes, sizeof equalBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_A14D_TRACE", flag, sizeof flag)) {
+            {
+                static const unsigned char b0[] = {0xb8,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[0] = (char *)g_real + 0x29d68;
+                if (!patchHook(0x29d63, a14dHook0, b0, sizeof b0)) return 0;
+            }
+            {
+                static const unsigned char b1[] = {0xb9,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[1] = (char *)g_real + 0x29ed3;
+                if (!patchHook(0x29ece, a14dHook1, b1, sizeof b1)) return 0;
+            }
+            {
+                static const unsigned char b2[] = {0xb9,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[2] = (char *)g_real + 0x2a252;
+                if (!patchHook(0x2a24d, a14dHook2, b2, sizeof b2)) return 0;
+            }
+            {
+                static const unsigned char b3[] = {0xb9,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[3] = (char *)g_real + 0x35ec8;
+                if (!patchHook(0x35ec3, a14dHook3, b3, sizeof b3)) return 0;
+            }
+            {
+                static const unsigned char b4[] = {0xb9,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[4] = (char *)g_real + 0x35ef7;
+                if (!patchHook(0x35ef2, a14dHook4, b4, sizeof b4)) return 0;
+            }
+            {
+                static const unsigned char b5[] = {0xbf,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[5] = (char *)g_real + 0x53499;
+                if (!patchHook(0x53494, a14dHook5, b5, sizeof b5)) return 0;
+            }
+            {
+                static const unsigned char b6[] = {0xb9,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[6] = (char *)g_real + 0x73e52;
+                if (!patchHook(0x73e4d, a14dHook6, b6, sizeof b6)) return 0;
+            }
+            {
+                static const unsigned char b7[] = {0xb9,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[7] = (char *)g_real + 0x73ef2;
+                if (!patchHook(0x73eed, a14dHook7, b7, sizeof b7)) return 0;
+            }
+            {
+                static const unsigned char b8[] = {0xb9,0x4d,0x01,0x00,0x00};
+                g_a14dReturn[8] = (char *)g_real + 0x7d304;
+                if (!patchHook(0x7d2ff, a14dHook8, b8, sizeof b8)) return 0;
+            }
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_TUPLE_DUMP", flag, sizeof flag)) {
+            static const unsigned char tupleBytes[] = {0xb9,0x04,0x00,0x00,0x00};
+            loadTupleDump();
+            g_tupleReturn = (char *)g_real + 0x2d558;
+            if (!patchHook(0x2d553, tupleHook, tupleBytes, sizeof tupleBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_LOAD_TRACE", flag, sizeof flag)) {
+            static const unsigned char loadBytes[] = {0x53,0x56,0x8b,0xf1,0x8b,0xda};
+            g_loadReturn = (char *)g_real + 0x212ff;
+            if (!patchHook(0x212f9, loadHook, loadBytes, sizeof loadBytes)) return 0;
         }
         if (GetEnvironmentVariableA("HOMM3_VC6_REGION_TRACE", flag, sizeof flag)) {
             static const unsigned char regionBytes[] = {0x8b,0x44,0x24,0x24,0xe9};

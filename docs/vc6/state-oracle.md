@@ -150,6 +150,18 @@ Shim hooks added for the oracle:
   `num` the block number (`+0x6c`), `id` the region (`+0x38`), `mask` the
   registers busy in the block (`+0x4c`; bit r for register r, 1 = EAX ..
   8 = EDI; a call makes EAX/ECX/EDX busy, an inline `strcpy` ESI/EDI).
+* **Tuples, loads, address sites** (passive, lane FX2):
+  `HOMM3_VC6_TUPLE_DUMP="num,..."` lists the tuples of the blocks with
+  those numbers when the allocation driver is done (`0x2d553`): `tuple
+  block= t= op= kind= flags= line= dst=[...] src=[...]`, a symbol operand
+  with its kind and key (a register is kind 1, key 1 = EAX .. 8 = EDI), an
+  address operand with its base and index. `HOMM3_VC6_LOAD_TRACE` logs
+  every load tuple of a constant or value as it is made (`0x212f9`): `load
+  k= sym= kind= value= rec= arg= ret=`, `arg` the tuple it is put in front
+  of. `HOMM3_VC6_A14D_TRACE` logs the nine places besides `ADDR_TRACE`'s
+  four that load the address opcode 0x14d (`a14d site= k= ...`); in oldmain
+  only `0x29d63`, `0x29ece`, `0x2a24d` (the address builder, before
+  coloring) and `0x35ef2` (lowering) fire, and none of `ADDR_TRACE`'s.
 * **Pop order** (forcing, `HOMM3_VC6_POP_FIRST="k:valuehex:first:last,..."`,
   lane FX2): once `k` coloring decisions were made, the first constant
   piece on the coloring list with that constant value whose block interval
