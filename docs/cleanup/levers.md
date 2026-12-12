@@ -210,10 +210,13 @@ measured each removal separately against the current source.
   availability bytes `m_availableInOriginal`/`m_availableInExpansion` again
   and the constructor selects one through a `bool THeroTraits::*` before the
   loop (the pre-cleanup form). Retail computes setge + 0x38 once and tests
-  `[eax+ecx]`; the edition-indexed array measures 98.37%. The map-file
-  constructor keeps a hoisted edition bool (96.78%; the array gave 97.75%,
-  the member pointer 97.82% but is not adopted there for a partial gain).
-  No native evidence for the member pointer: flagged for cleanup.
+  `[eax+ecx]`; the edition-indexed array measures 98.37%.
+  Disposition (lane FY3, 2026-12-12): recovered source, flag dropped. The
+  value retail hoists is the member's offset (0x38 + setge), which a
+  pointer to member is and an index is not (an index hoists 0 or 1 and
+  leaves 0x38 in the address), and the map-file constructor (0x41f350)
+  keeps the same value in its version parameter's slot; it takes the same
+  member pointer (96.78 -> 98.29%).
 
 - `TMainFrame::OnCreate` (campaign editor 0x427290, restored 2026-12-06 by
   lane RL for 100%): the average width is read through

@@ -1122,18 +1122,16 @@ void TGameMap::_TImpl::streamObject(streambuf* pStreamBuf, const TGameObject& ob
 
 // A new map: one or two layers of plain water, and every hero the edition
 // does not offer, or that only campaigns use, disabled.
-// Retail selects the edition's availability byte's record offset once
-// before the loop (setge plus the field offset 0x38) and tests that byte in
-// the loop. The pointer to the selected bool member reproduces that hoisted
-// offset but has no native evidence. Failed probes: without the member
-// pointer the named flags keep a per-hero branch (a ternary on a hoisted bool
-// 91.54%, a per-hero ternary local 84.93%); an edition-indexed bool array
-// m_available[2] (98.37%, an edition enum; a bool index 95.08%).
-// A `const bool&` bound to the edition's ternary selects the address per
-// hero (lea/jge in the loop, 85.95%, 2026-12-11).
-// FLAGGED FOR CLEANUP (accepted for 100%): the member pointer selecting
-// m_availableInOriginal or m_availableInExpansion, restored for the exact
-// match; the array form above is the cleaner spelling.
+// The edition's availability flag is a pointer to member chosen before the
+// loop: retail's hoisted value is the member's offset itself (setge plus
+// 0x38 at 0x41f2dc..0x41f2e8, then `cmp byte [eax+ecx], 0`), and the
+// map-file constructor below keeps the same value. An index into the two
+// flags hoists the index and leaves 0x38 in the address (an
+// edition-indexed m_available[2] 98.37% with an edition enum, 95.08% with
+// a bool; an index written in the loop is re-read per hero, 84.03%), and
+// without either the named flags keep a per-hero branch (a ternary on a
+// hoisted bool 91.54%, a per-hero ternary local 84.93%, a `const bool&`
+// bound to the edition's ternary 85.95%).
 VA(0x0041f21d, 0x133)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer)
     : _m_pClient(pClient), _m_version(version), _m_size(size), _m_bTwoLayer(bTwoLayer)
@@ -1168,13 +1166,12 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // header's reserved bytes go through readMapReserved: retail's buffer
 // shares its slot with the later TRumor temporary, the frame of an
 // expanded helper's local (95.46 -> 95.96). The team loop counter is signed
-// (retail jl). The edition is selected once before both hero loops, as in
-// the new-map constructor (retail's setge kept in the version parameter's
-// slot; 96.78%, against 96.61% for a per-hero version test). Residual:
-// retail keeps the availability flag's offset in that value (setge + 0x38),
-// which the new-map constructor's flagged member pointer gives here too
-// (97.82), not adopted for a partial gain; an edition-indexed flag array gave
-// 97.75. With a heavier root cost in the replay, retail also expands the
+// (retail jl). The edition's availability flag is selected once before
+// both hero loops through the new-map constructor's pointer to member:
+// retail keeps the member's offset (setge + 0x38) in the version
+// parameter's slot (96.78 -> 98.29; a hoisted edition bool 96.78, a
+// per-hero version test 96.61, an edition-indexed flag array 97.75).
+// Residual: with a heavier root cost in the replay, retail also expands the
 // default TRumor's first string constructor (a _Tidy call), the team info's
 // and the loss holder's _TProperties get() splits. Failed probes: Loki's
 // in-place timed-event count
@@ -1190,11 +1187,10 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // retail calls that get() before the pushes. A non-const getTimedEvents()
 // accessor keeps the same order (96.59%; also in the loop 96.32%), and an
 // explicit .get() hoists it but expands (budget 1276 against cb 49, veto 6/9).
-// 2026-12-07 state oracle: real C2 at root costs 2914..2926 gives 97.18
-// (this body 2894). With the twin constructor's member pointer for the
-// edition flag (98.25 here, root 2868) the same window gives 99.34, and
-// coloring group k=16 into ECX 99.41; no single state reaches 100, so
-// that flagged spelling stays out.
+// 2026-12-07 state oracle: real C2 at root costs 2914..2926 gives 99.34
+// (this body 2868 by `vc6 cb --explain`, so 46 to 58 tuples more: braces
+// and for-scope declarations cost tuples without changing an instruction),
+// and coloring group k=16 into ECX 99.41; no single state reaches 100.
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
@@ -1343,14 +1339,14 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     }
     _m_pProperties->m_pVictoryCondition = _reconstructVictoryCondition(header.m_vcData);
     _m_pProperties->m_pLossCondition = _reconstructLossCondition(header.m_lcData);
-    bool expansion = _m_version >= GAME_VERSION_AB;
+    bool THeroTraits::* availableMember = _m_version >= GAME_VERSION_AB
+        ? &THeroTraits::m_availableInExpansion : &THeroTraits::m_availableInOriginal;
     if (fileVersion >= 18) {
         bitset<kNumHeroes> heroesOnMap = getHeroesOnMap();
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (!header.m_availableHeroes[heroID]
-                    || !(expansion ? akHeroTraits[heroID].m_availableInExpansion
-                                   : akHeroTraits[heroID].m_availableInOriginal)
+                    || !(akHeroTraits[heroID].*availableMember)
                     || (fileVersion < 20 && akHeroTraits[heroID].m_special)))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
@@ -1359,8 +1355,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (akHeroTraits[heroID].m_special
-                    || !(expansion ? akHeroTraits[heroID].m_availableInExpansion
-                                   : akHeroTraits[heroID].m_availableInOriginal)))
+                    || !(akHeroTraits[heroID].*availableMember)))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
     }
