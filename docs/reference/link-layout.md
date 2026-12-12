@@ -932,20 +932,18 @@ Facts:
   holds Dreamcast's `textEntryWidget* tew[16]` (64 unread bytes, bucket
   394); button's `click_sample` and latch are explicit zeros, the sample
   defined first. All three objects' `.bss` now equal retail's.
-- objnames read a precompiled header: retail emits the loader's generated
+- objnames read a precompiled header. The loader's generated
   functions (atexit thunk, throw copy constructors) ahead of the
-  `<stdexcept>` inlines, as `/YX` does, and its `.bss` (nameBuffer, guard,
-  rows) is reverse insertion order, which only a source that READ a
-  `.pch` shows. The unit is `/YX` now. Measured by lane OY (2026-12-11,
-  [data layout](../vc6/data-layout.md) rule 6): a `/YX` reuse keeps the
-  walk, also of another source's `.pch`, so the read was `/Yu`. `/Yu` of
-  the whole leading block (`textresource.h` last) gives retail's `.bss`
-  (nameBuffer, guard, rows 8 bytes apart) and the current object's code
-  sections in the current order, every function byte-identical; `/Yu` of
-  `va.h` alone reverses the `.bss` too but changes the code order. Not
-  applied: `/Yu` needs a `/Yc` source of the same project, and the Rich
-  header counts no object beyond the 145 units, so one of them created it
-  (its own `.bss` keeps the walk under `/Yc`).
+  `<stdexcept>` inlines match `/YX` emission order. The `.bss` sequence
+  (buffer, guard, rows) also equals reverse insertion order. An earlier
+  reading inferred `/Yu` from that coincidence. Lane OY found that
+  `/YX` reuse keeps the [walk](../vc6/data-layout.md) even with
+  another source's `.pch`. With `/Yu` the whole leading block
+  (`textresource.h` last) gave the same order and exact code, while
+  `va.h` alone changed the code order. The current build keeps `/YX`.
+  Loki places the array in a private namespace. With that
+  ownership and the [inferred buffer name](../vc6/anonymous-namespace-names.md#advobjecttypetraitscpp),
+  the ordinary `/YX` walk also predicts the different editor order.
 - `recruit` and `random_object_placer` rows of `bss-misplaced` are the
   tool's: their mask initializers are paired crosswise. Retail's first mask
   set (0x69d5a8) is random_object_placer's (initializer 0x54e296), the second
@@ -966,12 +964,13 @@ Open `.bss` rows (bucket windows of the missing names; all cells unread):
 | campaignbrief | cells in 263..466 and 722..793; `flashTime` keyed 31..205; `flashLeft` and the view flag explicit zeros | Dreamcast's handler statics `x`, `q` (int); `flashLeft` is in Dreamcast's `.data`; SoD 3.1 has one cell and `flashTime` between Sub and Water; scope counts unsettled |
 | campaignwindow | cells in 263..466 and 529..793 | Dreamcast's `x`, `q`; both hash into 263..466 at `?1?`, so one is declared lower |
 | cmbtmgr | one cell in 953..990 | none |
-| forcefeedback | `immMouse` keyed above 337 (now 279) | the function and static names are Complete-only |
+| forcefeedback | resolved with `initializer` (972) after the namespace (337) | provisional local name from the RTTI-proven `t_initializer` |
 | game | cells in 263..466 and 529..771; 16 zero bytes defined ahead of `gbGameOver` | Dreamcast's explicit zeros `char bMapInitialized`, `Buffer* saveBuffer`, `saveBuffer2` (12 bytes, defined after `gbGameOver` there); adding them leaves `TransmitSaveGame` at 99.98 (exact at handle shifts -1..-3, -7..-11, -19..-22, +13..+22 before the unit) |
 | mainmenu | `mainMenu` keyed 529..793 | Dreamcast's `mainMenu` is kb.obj's global |
 | newgame | five cells: 207..242, 263..466, 529..793, 833..951, 953..990 | Dreamcast's newgame `.bss` is 0x3c, the masks and five more |
-| objnames | `nameBuffer` ahead of its guard | `/Yu` of its whole leading block (above); which unit was the `/Yc` creator is open |
-| artifact, herodefs, creaturetype, spelldefs, rmg_terrain, objecttype | statics' keys | the anonymous namespaces' numbers (path and second) are unknown, see data layout |
+| objnames | resolved with `pAutoNameBuf` ahead of its guard | Loki's private rows and the ordinary VC6 walk (above) |
+| artifact, creaturetype, spelldefs, objecttype | resolved with reconstructed names and provisional times | [anonymous namespace evidence](../vc6/anonymous-namespace-names.md) |
+| herodefs, rmg_terrain | statics' keys | the anonymous namespaces' numbers (path and second) are unknown, see data layout |
 
 ### Round 4 (lane FZ, 2026-12-12)
 
@@ -1290,13 +1289,17 @@ name a bucket can choose:
   `flashTime` fits only at scopes 3, 4, 5, 20, 31, 32, all behind a block
   its first use (`bSetupFlash`) precedes; no return or parameter spelling
   of the handler fits both campaign handlers at `?1?`.
-- **artifact, herodefs, creaturetype, spelldefs, objecttype, rmg_terrain,
-  forcefeedback**: their keys carry the anonymous namespace's number
-  (`?%C:\Dev\Heroes 3 Exp 2\Game\<file><number>`), unknown; artifact's
-  retail order now costs the candidate 8 bytes of alignment.
+- **herodefs and rmg_terrain** still have unresolved namespace keys.
+  The [compile-time reconstruction](../vc6/anonymous-namespace-names.md#objecttype-in-the-game)
+  covers objecttype, creaturetype, spelldefs, artifact and objnames.
+  In artifact, the byte at 0x6938d4 goes directly after the masks. This
+  recovers eight bytes of alignment in the following objects.
+- **forcefeedback** has a proven compile second. Its guard has key 171,
+  the namespace has 337, and the empty `t_initializer` belongs after
+  the map and origin and before the four explicit zeros. Calling the
+  local `initializer` gives 972. The name is provisional. The object at
+  0x696d78 takes one byte and leaves three before the window handle.
 - **cspriteframe**: guard and static scope numbers (lane OV4's sweep).
-- **objnames**: `/Yu` of its leading block (round 3); the `/Yc` creator is
-  open.
 - **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
   (20 rows): see the [initializer pairing correction](#pairing-initializers-in-crt-order)
   below. Three spellbook rows survive.

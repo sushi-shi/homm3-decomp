@@ -1152,7 +1152,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
         unsigned int remaining = m_heroes[iHero]->m_lockedSlotCounts[type];
         if (remaining > 0)
         {
-            const std::bitset<kNumArtifactSlots + 1>& slots = g_artifactSlotMasks[type];
+            const std::bitset<kNumArtifactSlots + 1>& slots = aArtifactSlotMasks[type];
             for (int i = kNumArtifactSlots + 1; ; )
             {
                 --i;

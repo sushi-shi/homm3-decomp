@@ -19,6 +19,7 @@
 # basis: `retail:` the image holds this path; `inferred:` the directory is
 #   proven by sibling units of the same project and the file name is ours.
 unit	source	compiled	basis
+artifact	C:\Dev\Heroes 3 Exp 2\Game\Artifact.cpp	2000-09-01T01:43:15Z	inferred: Artifact.cpp in Loki, shared Game source. Provisional compile time from the order of the private tables, equipment masks and string buffers (docs/vc6/anonymous-namespace-names.md).
 CampaignEditorText	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignEditorText.cpp	2000-09-01T01:43:24Z	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's; the second is inferred: retail compiled the campaign editor's sources that read no precompiled header in a batch of their own, Campaign.cpp (01:43:22) and TownTypeTraits.cpp (01:43:34, source-paths.tsv) among them, and in that window only 01:43:24 and 01:43:28 put the file's anonymous namespace where retail's .bss walk has akGeneralStringImp (64th of the object's 80 file-scope entries) and inside every text namespace where retail has its akStringImp; 01:43:28 would shorten the number to nine digits
 CampaignPropsDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignPropsDlg.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
 NewCampaignDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\NewCampaignDlg.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's

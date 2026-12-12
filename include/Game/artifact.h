@@ -92,6 +92,10 @@ struct TArtifactSlotTraits {
 };
 SIZE(TArtifactSlotTraits, 8);
 
+// The recipe table and the saved game's mask of offered combinations
+// have one entry per assembled artifact.
+const int kNumCombinationArtifacts = 12;
+
 // The combination-artifact record. The 24-byte stride is byte-proven by
 // IsWieldingArtifact's `lea r,[id + 2*id]` / `[base + 8*r]` chain, and
 // +0x00 by the same body - it is the assembled artifact's own id, which
@@ -131,11 +135,9 @@ struct TArtifactSlotMask : public std::bitset<kNumArtifactSlots + 1> {
 };
 SIZE(TArtifactSlotMask, 4);
 
-// Cinit-owned tables consumed by artifact.cpp's ordinary source body.
+// Shared equipment masks, indexed by TArtifactTraits::m_allowableSlotMask.
 DATA(0x00693898)
-extern const TArtifactSlotMask g_artifactSlotMasks[15];
-DATA(0x006938d8)
-extern const TCombinationArtifact g_combinationArtifactTable[12];
+extern const TArtifactSlotMask aArtifactSlotMasks[15];
 
 // DC akArtifactTraits and akArtifactSlotTraits are references to const arrays
 // of 127/18 records. Complete extends those domains to 144/19; its reference
@@ -158,7 +160,7 @@ inline bool artifactAllowedInSlot(TArtifact artifact, TArtifactSlot slot)
     assert(artifact >= 0 && artifact < kNumArtifacts);
     assert(slot >= 0 && slot < kNumArtifactSlots);
     const std::bitset<kNumArtifactSlots + 1>& allowable =
-        g_artifactSlotMasks[akArtifactTraits[artifact].m_allowableSlotMask];
+        aArtifactSlotMasks[akArtifactTraits[artifact].m_allowableSlotMask];
     return allowable[slot];
 }
 

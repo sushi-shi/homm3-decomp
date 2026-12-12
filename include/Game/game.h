@@ -906,7 +906,7 @@ public:
     // One bit per combination: its assembly was offered (or done) once,
     // so it is not offered again. offerCombinationArtifactAssembly sets it
     // before the yes/no prompt and GiveArtifact whatever the answer.
-    std::bitset<12> m_offeredCombinations;  // +0xe8
+    std::bitset<kNumCombinationArtifacts> m_offeredCombinations;  // +0xe8
 
     playerData();
     // AI's production row lands at +0x108, resource values at +0x128,

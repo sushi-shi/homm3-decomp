@@ -20,10 +20,13 @@
 #include "resourceptr.h"
 #include "textresource.h"
 
-// The rows themselves: retail .data 0x691698. The pointer cell at
-// 0x660428 holds this address; readers and the loader share the same record.
+// Loki's AdvObjectTypeTraits.cpp keeps the rows in its anonymous
+// namespace and exports the pointer below.
+namespace {
 DATA(0x00691698)
 TAdvObjectTraits aAdvObjectTypeTraitsImp[ADVENTURE_OBJECT_TRAIT_COUNT];
+} // namespace
+
 // Initial contents recovered from the pinned Complete image.
 // Retail pointer cell used by the readers; the loader owns the rows.
 DATA(0x00660428) const TAdvObjectTraits* akAdvObjectTypeTraits =
@@ -98,11 +101,11 @@ MAC_ADDRESS(0x21d350, 0x6dc)
 void InitializeAdvObjectTypeTraitsTable()
 {
     // The function-local static's destructor is registered with _atexit.
-    DATA_COMPGEN_GUARD(0x00691690, nameBufferGuard, nameBuffer)
+    DATA_COMPGEN_GUARD(0x00691690, nameBufferGuard, pAutoNameBuf)
 
-    VA_COMPGEN(0x0041b790, 0x16, STATIC_DTOR, nameBuffer)
+    VA_COMPGEN(0x0041b790, 0x16, STATIC_DTOR, pAutoNameBuf)
     DATA(0x00691688)
-    static TAutoArrayPtr<char> nameBuffer;
+    static TAutoArrayPtr<char> pAutoNameBuf;
 
     int i;
     TAdvObjectTraits* row = aAdvObjectTypeTraitsImp;
@@ -148,11 +151,11 @@ void InitializeAdvObjectTypeTraitsTable()
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line)
         total += strlen(pTextResource->GetText(line)) + 1;
 
-    nameBuffer = TAutoArrayPtr<char>(new char[total]);
-    if (nameBuffer.get() == NULL)
+    pAutoNameBuf = TAutoArrayPtr<char>(new char[total]);
+    if (pAutoNameBuf.get() == NULL)
         throw TAllocationFailure();
 
-    char* next = nameBuffer.get();
+    char* next = pAutoNameBuf.get();
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line) {
         const char* text = pTextResource->GetText(line);
         unsigned int size = strlen(text) + 1;

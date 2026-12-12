@@ -49,19 +49,20 @@ static const int g_spellGivingArtifacts[] = {
     eArtifactTitansThunder
 };
 
-// Complete traits storage. These addresses and enlarged record counts are
-// proved by the table parser and its consumers. DC's per-record bitset field
-// becomes a compact slot-class index; its old constructor is not a Windows
-// source claim. The two recipe/mask cinits below are separate table owners.
-DATA(0x006939f8)
-static TArtifactTraits g_artifactTraitsStorage[kNumArtifacts];
-
 // Dreamcast and Loki h3maped spelling ({anonymous}::aArtifactSlotTraitsImp),
 // mangled in this file's anonymous namespace without `static`
 // (`?aArtifactSlotTraitsImp@?%E:\gamedcs\artifact.cpp2645527351@@3PAUTArtifactSlotTraits@@A`).
 // Former project name g_artifactSlotTraitsStorage.
 DATA(0x00694bf8)
 TArtifactSlotTraits aArtifactSlotTraitsImp[kNumArtifactSlots + 1];
+
+// The name aArtifactTraitsImp is inferred from aArtifactSlotTraitsImp.
+// These addresses and enlarged record counts are
+// proved by the table parser and its consumers. DC's per-record bitset field
+// becomes a compact slot-class index; its old constructor is not a Windows
+// source claim. The two recipe/mask cinits below are separate table owners.
+DATA(0x006939f8)
+static TArtifactTraits aArtifactTraitsImp[kNumArtifacts];
 
 } // namespace
 
@@ -114,6 +115,8 @@ std::bitset<kNumArtifacts> makeArtifactComponentMask(unsigned count, ...)
 // mask's nested _Tidy still receives 742 units and expands. No template
 // source spelling or convenience wrapper is established by that control.
 
+namespace {
+
 // The twelve Shadow of Death combination artifacts, ids 129..140, each with
 // the component set the assembled artifact consumes. Read straight out of
 // the cinit at 0x44c960: the 24-byte record is built in a stack temporary
@@ -121,7 +124,7 @@ std::bitset<kNumArtifacts> makeArtifactComponentMask(unsigned count, ...)
 // 0x6938d8 + 24*i by a six-dword `rep movsd`, which is the record's own
 // two-argument constructor inlined plus its implicit copy.
 DATA(0x006938d8)
-const TCombinationArtifact g_combinationArtifactTable[12] = {
+const TCombinationArtifact kCombinationArtifacts[kNumCombinationArtifacts] = {
     TCombinationArtifact(eArtifactAngelicAlliance,
         makeArtifactComponentMask(6,
             eArtifactHelmOfHeavenlyEnlightenment,
@@ -197,7 +200,9 @@ const TCombinationArtifact g_combinationArtifactTable[12] = {
             eArtifactEversmokingRingOfSulfur)),
 };
 
-VA_COMPGEN(0x0044c960, 0x298, STATIC_CTOR, g_combinationArtifactTable)
+VA_COMPGEN(0x0044c960, 0x298, STATIC_CTOR, kCombinationArtifacts)
+
+} // namespace
 
 // The fifteen allowable-slot classes searched by the traits initializer,
 // recovered from 0x44cc00. Class 0 is empty; classes 7 and 9 are the ring
@@ -215,7 +220,7 @@ VA_COMPGEN(0x0044c960, 0x298, STATIC_CTOR, g_combinationArtifactTable)
 // the empty entry, and moving or removing the explicit bitset<19>
 // instantiation.
 DATA(0x00693898)
-const TArtifactSlotMask g_artifactSlotMasks[15] = {
+const TArtifactSlotMask aArtifactSlotMasks[15] = {
     TArtifactSlotMask(std::bitset<kNumArtifactSlots + 1>()),
     TArtifactSlotMask(makeArtifactSlotMask(1, 0)),
     TArtifactSlotMask(makeArtifactSlotMask(1, 1)),
@@ -233,16 +238,16 @@ const TArtifactSlotMask g_artifactSlotMasks[15] = {
     TArtifactSlotMask(makeArtifactSlotMask(1, 17)),
 };
 
-VA_COMPGEN(0x0044cc00, 0x145, STATIC_CTOR, g_artifactSlotMasks)
+VA_COMPGEN(0x0044cc00, 0x145, STATIC_CTOR, aArtifactSlotMasks)
 
 DATA(0x00660b64)
 const TArtifactSlotTraits (&akArtifactSlotTraits)[19] = aArtifactSlotTraitsImp;
 
 DATA(0x00660b68)
-const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = g_artifactTraitsStorage;
+const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = aArtifactTraitsImp;
 
 DATA(0x00660b6c)
-const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
+const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 
 // Complete requires 146 rows,
 // packs names/descriptions into one owned buffer, derives the slot classes,
@@ -260,9 +265,8 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 // bitset iterator API (SoD calls free begin/end/==/difference helpers), and
 // GetRow(slot)[0] in both slot loops where SoD calls GetSpreadsheet(slot, 0)
 // (the game falls to 93.09, h3ccmped to 97.15, from the sizing loop alone).
-// SoD also destroys slotsSheet before computing the `true` result (a block
-// around the slot part); that block would renumber artifactSlotStrings'
-// decorated scope, so it is not restored.
+// SoD destroys slotsSheet before returning true. The two sheets have
+// separate scopes, each with its own static buffer for the copied text.
 //
 // Its bitset is declared after the cost (Complete-only local; DC kept the
 // mask in the record): declared before atoi, retail's zero store moves ahead
@@ -368,19 +372,21 @@ bool InitializeArtifactTraitsTable()
         // The retained destructor 0x44d360 tests ownership at 0x694c90
         // before deleting the pointer at 0x694c94; the second buffer uses
         // the same eight-byte layout and conditional destructor 0x44d340.
-        DATA_COMPGEN_GUARD(0x006938d4, artifactStringsGuard, artifactStrings)
+        DATA_COMPGEN_GUARD(0x006938d4, artifactStringsGuard, pAutoStringBuffer)
 
-        VA_COMPGEN(0x0044d360, 0x16, STATIC_DTOR, artifactStrings)
+        VA_COMPGEN(0x0044d360, 0x16, STATIC_DTOR, pAutoStringBuffer)
+        VA_COMPGEN_AT(h3maped, 0x00403b15, 0x16, STATIC_DTOR, pAutoStringBuffer)
+        VA_COMPGEN_AT(h3ccmped, 0x00402ef0, 0x16, STATIC_DTOR, pAutoStringBuffer)
         DATA(0x00694c90)
-        static TAutoArrayPtr<char> artifactStrings(new char[stringBytes]);
-        if (!artifactStrings.get())
+        static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
+        if (!pAutoStringBuffer.get())
             return false;
 
-        char* destination = artifactStrings.get();
+        char* destination = pAutoStringBuffer.get();
         for (id = 0; id < kNumArtifacts; ++id) {
             const TSpreadsheetResource::TStringVector& values =
                 traitsSheet->GetRow(id + 2);
-            TArtifactTraits& traits = g_artifactTraitsStorage[id];
+            TArtifactTraits& traits = aArtifactTraitsImp[id];
             const char* source = values[kNameColumn];
             unsigned length = strlen(source) + 1;
             memcpy(destination, source, length);
@@ -402,7 +408,7 @@ bool InitializeArtifactTraitsTable()
             }
             int mask;
             for (mask = 0; true; ++mask) {
-                if (allowableSlots == g_artifactSlotMasks[mask])
+                if (allowableSlots == aArtifactSlotMasks[mask])
                     break;
             }
             traits.m_allowableSlotMask = mask;
@@ -425,16 +431,16 @@ bool InitializeArtifactTraitsTable()
     }
 
     for (unsigned disabled = 0; disabled < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]); ++disabled)
-        g_artifactTraitsStorage[g_disabledArtifacts[disabled]].m_disabled = 1;
+        aArtifactTraitsImp[g_disabledArtifacts[disabled]].m_disabled = 1;
     for (unsigned spellGiving = 0; spellGiving < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]); ++spellGiving)
-        g_artifactTraitsStorage[g_spellGivingArtifacts[spellGiving]].m_givesSpells = true;
+        aArtifactTraitsImp[g_spellGivingArtifacts[spellGiving]].m_givesSpells = true;
 
     int combo;
-    for (combo = 0; combo < static_cast<int>(sizeof(g_combinationArtifactTable) / sizeof(g_combinationArtifactTable[0])); ++combo) {
+    for (combo = 0; combo < kNumCombinationArtifacts; ++combo) {
         const TCombinationArtifact& combination =
             g_combinationArtifacts[combo];
         TArtifactTraits& assembled =
-            g_artifactTraitsStorage[combination.m_artifactId];
+            aArtifactTraitsImp[combination.m_artifactId];
         assembled.m_comboType = combo;
         assembled.m_cost = 0;
         TConstBitsetIterator<kNumArtifacts> current = TConstBitsetIterator<kNumArtifacts>(combination.m_components, 0);
@@ -444,51 +450,53 @@ bool InitializeArtifactTraitsTable()
             if (!(current != TConstBitsetIterator<kNumArtifacts>(combination.m_components, kNumArtifacts)))
                 break;
             int component = current.position();
-            TArtifactTraits& componentTraits = g_artifactTraitsStorage[component];
+            TArtifactTraits& componentTraits = aArtifactTraitsImp[component];
             componentTraits.m_targetCombo = combo;
             assembled.m_cost += componentTraits.m_cost;
             ++current;
         }
     }
 
-    TResourcePtr<TSpreadsheetResource> slotsSheet(
-        ResourceManager::GetSpreadsheet(
-            DATA_COMPGEN(0x00660b70, artifactSlotsSpreadsheetName,
-                         "artslots.txt")));
-    if (!slotsSheet.get() || slotsSheet->GetNumberOfRows() < kNumArtifactSlots + 1) {
-        return false;
-    }
-
-    unsigned stringBytes = 0;
-    int slot;
-    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot)
-        stringBytes += strlen(slotsSheet->GetRow(slot)[0]) + 1;
-
-    // The editors' placements cannot tell this teardown from
-    // artifactStrings' masked twin.
-    VA_COMPGEN(0x0044d340, 0x16, STATIC_DTOR, artifactSlotStrings)
-    VA_COMPGEN_AT(h3maped, 0x00403aff, 0x16, STATIC_DTOR, artifactSlotStrings)
-    VA_COMPGEN_AT(h3ccmped, 0x00402ed0, 0x16, STATIC_DTOR, artifactSlotStrings)
-    DATA(0x00694c98)
-    static TAutoArrayPtr<char> artifactSlotStrings(new char[stringBytes]);
-    if (!artifactSlotStrings.get())
-        return false;
-
-    char* destination = artifactSlotStrings.get();
-    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
-        int slotType = slot;
-        const char* source = slotsSheet->GetRow(slot)[0];
-        unsigned length = strlen(source) + 1;
-        memcpy(destination, source, length);
-        aArtifactSlotTraitsImp[slot].m_name = destination;
-        destination += length;
-
-        int mask;
-        for (mask = 0; true; ++mask) {
-            if (g_artifactSlotMasks[mask].test(slotType))
-                break;
+    {
+        TResourcePtr<TSpreadsheetResource> slotsSheet(
+            ResourceManager::GetSpreadsheet(
+                DATA_COMPGEN(0x00660b70, artifactSlotsSpreadsheetName,
+                             "artslots.txt")));
+        if (!slotsSheet.get() || slotsSheet->GetNumberOfRows() < kNumArtifactSlots + 1) {
+            return false;
         }
-        aArtifactSlotTraitsImp[slot].m_type = mask;
+
+        unsigned stringBytes = 0;
+        int slot;
+        for (slot = 0; slot < kNumArtifactSlots + 1; ++slot)
+            stringBytes += strlen(slotsSheet->GetRow(slot)[0]) + 1;
+
+        // The slot buffer has its own teardown. Both editors retain it
+        // immediately before the teardown of the traits buffer.
+        VA_COMPGEN(0x0044d340, 0x16, STATIC_DTOR, pAutoStringBuffer)
+        VA_COMPGEN_AT(h3maped, 0x00403aff, 0x16, STATIC_DTOR, pAutoStringBuffer)
+        VA_COMPGEN_AT(h3ccmped, 0x00402ed0, 0x16, STATIC_DTOR, pAutoStringBuffer)
+        DATA(0x00694c98)
+        static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
+        if (!pAutoStringBuffer.get())
+            return false;
+
+        char* destination = pAutoStringBuffer.get();
+        for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+            int slotType = slot;
+            const char* source = slotsSheet->GetRow(slot)[0];
+            unsigned length = strlen(source) + 1;
+            memcpy(destination, source, length);
+            aArtifactSlotTraitsImp[slot].m_name = destination;
+            destination += length;
+
+            int mask;
+            for (mask = 0; true; ++mask) {
+                if (aArtifactSlotMasks[mask].test(slotType))
+                    break;
+            }
+            aArtifactSlotTraitsImp[slot].m_type = mask;
+        }
     }
     return true;
 }

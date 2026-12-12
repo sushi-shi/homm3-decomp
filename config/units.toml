@@ -928,15 +928,11 @@ module = "rmg"
 source = "src/Editor/rmg_terrain.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
-# objnames read a precompiled header (docs/reference/link-layout.md, round 3
-# of "Data order recovered from the linked image"): retail emits the loader's own generated functions (the
-# nameBuffer atexit thunk, the two throw copy constructors) ahead of the
-# header inlines (runtime_error's constructors, what, _Doraise), as /YX
-# does and no non-precompiled compile does, and its .bss is in reverse
-# insertion order (nameBuffer, guard, rows), the /Yu signature. /Yu of the
-# whole leading block gives both with every function byte-identical; a /YX
-# reuse keeps the walk (lane OY, 2026-12-11), so /YX stands in until the
-# /Yc creator among the game's units is known.
+# Retail emits the loader's generated functions (buffer teardown and
+# the two throw copy constructors) before the header inlines, as /YX
+# does. With Loki's private array and the inferred local pAutoNameBuf,
+# the ordinary VC6 walk also gives the retail .bss order. See
+# docs/vc6/anonymous-namespace-names.md, AdvObjectTypeTraits.cpp.
 [[unit]]
 unit = "objnames"
 source = "src/Game/objnames.cpp"

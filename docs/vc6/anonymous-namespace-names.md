@@ -270,3 +270,63 @@ depend on the ObjectType reconstruction, the present guard numbers
 (`$S19` and `$S14`) and the spelling of the locals. No seconds were
 selected by comparing executable similarity. The folded destructor
 at 0x47b7b0 still comes from CreatureType.
+
+### The two spreadsheet buffers in Artifact.cpp
+
+**Proven.** Loki retains the file name and the private
+`aArtifactSlotTraitsImp`, also named by Dreamcast. All three Windows
+images have two different 8-byte owners. The game teardown at 0x44d360
+reads the traits buffer at 0x694c90, and 0x44d340 reads the slot buffer
+at 0x694c98. The editors reverse the two buffers in memory. In all three
+images the traits loader registers cleanup first. The unoptimized SoD
+loader releases the second spreadsheet before computing its success
+result, just as it releases the first before processing the recipes.
+
+**Reconstructed.** The 288-byte recipe table, 4,608-byte traits array
+and 152-byte slot array stay together in that order. All three move
+as a group relative to the masks and the buffers. The group is private
+to the file. Other units use the published pointer at 0x660b6c for
+recipes and the two array references at 0x660b64 and 0x660b68 for
+traits. They use the 60-byte mask table directly. The guard follows
+those masks immediately, occupying one byte before the next aligned
+object. The twelve recipe rows also supply the width of the offered
+combinations bitset in a saved game.
+
+**Provisional.** `aArtifactTraitsImp` follows the surviving slot-array
+name. `kCombinationArtifacts` is the const recipe array and
+`aArtifactSlotMasks` names the public array of masks. The three
+namespace keys are 69, 73 and 173. Both spreadsheet blocks use
+`pAutoStringBuffer`, following the loaders that call their owner
+`pAutoTextBuf`. The two VC6 scopes are 7 and 43 (`?CL@`). The same
+source gives the following file-scope keys, ordered by address.
+
+| Image | Provisional UTC second | Ordered groups |
+| --- | --- | --- |
+| Game | 01:23:23 | masks 99, guard 255, tables 611, traits text 734, slot text 860 |
+| Map editor | 01:39:39 | tables 88, masks 99, guard 695, slot text 717, traits text 806 |
+| Campaign editor | 01:43:15 | masks 99, guard 695, slot text 717, tables 771, traits text 806 |
+
+These are estimates for `Game\Artifact.cpp` on September 1. In the
+game the closest second to the alphabetical estimate of 01:23:24
+is 01:23:23. In the map model's batch, 01:39:22, :39 and :50 fall
+between ToolkitBase and Generator. The middle candidate leaves time
+for earlier and later files. In the campaign editor's assumed
+01:43:12 to 01:43:21 interval before Campaign, only :15 works with
+these spellings. Neither the scope numbers nor the spelling of an
+inferred name are independent evidence for a timestamp.
+
+### AdvObjectTypeTraits.cpp
+
+**Proven.** Loki exports the qualified name of
+`aAdvObjectTypeTraitsImp` in the anonymous namespace of
+`AdvObjectTypeTraits.cpp`. The Windows game links it between advmgr
+and advspells. Consumers read the pointer at 0x660428.
+
+**Provisional.** The local `pAutoNameBuf` follows the campaign loaders'
+`pAutoTextBuf`. It has key 1 in the game and 561 in the map editor.
+In the game the order is buffer, guard (48), rows (618). In the
+editor it is rows (420), buffer, guard (626). The game time 01:22:55
+comes from the same rate estimate as CreatureType. The editor time
+01:39:32 is one possible compile between ToolkitBase and Artifact.
+Many times place the group correctly. The order constrains the
+local spelling more strongly than the time.

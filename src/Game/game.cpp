@@ -1300,7 +1300,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
     placement_help_enabled = uchar_buffer != 0;
 
     if (saveVersion >= 37) {
-        m_offeredCombinations = readPackedBits<12>(infile);
+        m_offeredCombinations = readPackedBits<kNumCombinationArtifacts>(infile);
     }
     return 0;
 }

@@ -54,8 +54,6 @@ struct TAdvObjectNameRow {
     int m_nameRow;
 };
 
-extern TAdvObjectTraits aAdvObjectTypeTraitsImp[ADVENTURE_OBJECT_TRAIT_COUNT];
-
 extern const TAdvObjectTraits* akAdvObjectTypeTraits;
 
 void InitializeAdvObjectTypeTraitsTable();

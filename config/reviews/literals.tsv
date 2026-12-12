@@ -52,8 +52,6 @@ src/Game/game.cpp	dimension	9	unsigned char spellMask[[]9];	the byte count of th
 src/Game/game.cpp	bound	0xffff	*	the largest block size the reader accepts (16-bit length)
 src/Game/game.cpp	template	5	*bitset<5>*	the five spell levels of a random-spell request
 include/Game/game.h	template	5	*bitset<5>*	the five spell levels of a random-spell request
-include/Game/game.h	template	12	*bitset<12> m_offeredCombinations*	one bit per combination artifact (g_combinationArtifactTable has twelve rows; no count name)
-src/Game/game.cpp	template	12	*readPackedBits<12>*	one bit per combination artifact (g_combinationArtifactTable has twelve rows; no count name)
 src/Game/game.cpp	dimension	8	*value[[]8];	a local pick list of up to eight rumour candidates
 src/Game/game.cpp	dimension	8	*index[[]8];	a local pick list of up to eight rumour candidates
 src/Game/game.cpp	dimension	8	unsigned char legacyHeroPoolMap[[]8];	the legacy save's per-hero pool byte count (old format)

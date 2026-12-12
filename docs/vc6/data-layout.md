@@ -307,13 +307,16 @@ What each of the three size-moving objects needs (lane OD, 2026-12-07):
   object is 1,324 bytes, 4 more than retail's 1,320 (now 1,312): fitting
   the strings' names alone moves everything behind it the other way. Both
   guards have to move as well, which takes the -8 (or -2, +4) counter shift.
-- artifact: retail's order (slot masks, guard, `artifactSlotStrings`,
+- artifact (earlier reconstruction, since resolved): retail's order
+  (slot masks, guard, `artifactSlotStrings`,
   combination table, traits storage and `aArtifactSlotTraitsImp` (both in
   the anonymous namespace), `artifactStrings`) is no walk of the tree's
   names under any path, second or guard number: `artifactSlotStrings`
   (key 902, fixed by its function's name and scope number ?CH@) stands
   ahead of `g_combinationArtifactTable` (635). The function's scopes ahead
-  of the static (or the statics' names) differ from the tree's.
+  of the static and the names both differed. See
+  [the two spreadsheet buffers](anonymous-namespace-names.md#the-two-spreadsheet-buffers-in-artifactcpp)
+  for the shared source that orders them in all three images.
 
 The counter as one solve over the campaign editor (lane OD, 2026-12-07).
 Each walk-ordered (non-precompiled) object's guards were shifted together
@@ -482,14 +485,16 @@ the tree's names no guard shift and no anonymous-namespace second (path
 file scope or inside the namespace, so herodefs's function or static
 spellings or its function order differ from the tree's.
 
-artifact's statics, by scope number (the running count in their
-decorated names): retail's walk needs `artifactStrings` (now scope 8, key
+The earlier artifact model gave the two statics different names and put
+the recipes outside the anonymous namespace. In that model the scope
+numbers in the decorated names would put `artifactStrings` (scope 8, key
 386) behind the namespace and so above 817, which scopes 1, 11, 12, 47, 59
-give, and `artifactSlotStrings` (now 39, key 902) between the guard and
+give, and `artifactSlotStrings` (scope 39, key 902) between the guard and
 `g_combinationArtifactTable` (635): scopes 4, 11, 12, 19, 25, 37, 49, 61.
 The game's retail order (`artifactStrings`, then `artifactSlotStrings`, both
 behind the namespace) wants the opposite of the second for the same source,
-so the game's object is not this walk of these names either.
+so those names could not reproduce both images. The two spreadsheet
+blocks now declare the same local name in scopes 7 and 43.
 
 #### What takes a counter number, and the guards as one cause (lane OB, 2026-12-07)
 

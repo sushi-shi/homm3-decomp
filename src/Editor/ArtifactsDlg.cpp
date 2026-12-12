@@ -285,7 +285,7 @@ void TArtifactsDlg::_updateUnusedSlots()
     }
     for (i = 0; i < s_kNumSlotClasses; i++) {
         if (_m_slotClassCounts[i] != 0) {
-            TSlots classSlots = g_artifactSlotMasks[i];
+            TSlots classSlots = aArtifactSlotMasks[i];
             unsigned int numClassSlots = classSlots.count();
             unsigned int numNeeded = _m_slotClassCounts[i];
             TSlots usedSlots = ~_m_unusedSlots & classSlots;

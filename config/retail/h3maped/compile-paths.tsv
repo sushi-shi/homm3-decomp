@@ -19,6 +19,8 @@
 # basis: `retail:` the image holds this path; `inferred:` the directory is
 #   proven by sibling units of the same project and the file name is ours.
 unit	source	compiled	basis
+objnames	C:\Dev\Heroes 3 Exp 2\Game\AdvObjectTypeTraits.cpp	2000-09-01T01:39:32Z	inferred: AdvObjectTypeTraits.cpp and its private array in Loki. Provisional time in the shared-source batch before Artifact (docs/vc6/anonymous-namespace-names.md).
+artifact	C:\Dev\Heroes 3 Exp 2\Game\Artifact.cpp	2000-09-01T01:39:39Z	inferred: Artifact.cpp in Loki, shared Game source. Provisional compile time from the order of the private tables, equipment masks and string buffers (docs/vc6/anonymous-namespace-names.md).
 Army	C:\Dev\Heroes 3 Exp 2\Editor\Army.cpp		inferred: retail's map editor directory, proven by 24 Editor\ units (source-paths.tsv); the file name is the tree's
 Colors	C:\Dev\Heroes 3 Exp 2\Editor\Colors.cpp		inferred: retail's map editor directory, proven by 24 Editor\ units (source-paths.tsv); the file name is the tree's
 GameMap	C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp		inferred: retail's map editor directory, proven by 24 Editor\ units (source-paths.tsv); the file name is the tree's

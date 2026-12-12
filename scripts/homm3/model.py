@@ -157,6 +157,15 @@ def resolve(rows=None) -> Model:
                 'src-DATA_COMPGEN_GUARD': 'data_compgen',
                 'vtable': 'data_vtables', 'vtable-name': 'data_vtables',
                 'vtable-pairing': 'data_vtables'}
+    # Editor placements carry raw VC6 scopes. Give sibling local statics
+    # their declaration ranks before masking, as source DATA claims do.
+    # Artifact.cpp's two buffers occur in reverse address order in both
+    # editors, so only the scopes tell us which one was declared first.
+    placed = {}
+    for row in rows.values():
+        if row['provenance'] == 'placement' and row['kind'] == 'data':
+            placed.setdefault(row['unit'], []).append(row['name'])
+    placed_names = {unit: msvc_names.mask_names(names) for unit, names in placed.items()}
     functions, data, violations = [], [], []
     for rva, row in sorted(rows.items()):
         source = claims.get((row['kind'], rva), [])
@@ -184,7 +193,9 @@ def resolve(rows=None) -> Model:
         if not size:
             channel = ''
         space = next((key for key, (lo, hi) in regions.items() if lo <= rva < hi), '')
-        if name:
+        if name and row['provenance'] == 'placement':
+            name = placed_names[row['unit']][name]
+        elif name:
             name = msvc_names.mask(name)
         data.append(Binding(rva, size, kind, space, name if channel else '',
                             row['unit'], channel, tuple(source[1:])))

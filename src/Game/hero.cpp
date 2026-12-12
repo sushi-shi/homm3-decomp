@@ -2420,7 +2420,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
             int i = ARTIFACT_SLOT_COUNT;
             while (true) {
                 --i;
-                if (!g_artifactSlotMasks[slotType].test(i))
+                if (!aArtifactSlotMasks[slotType].test(i))
                     continue;
                 if (i == slot) {
                     artifact = TArtifact(0x91);
@@ -4926,7 +4926,7 @@ bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
             int slotClass = akArtifactSlotTraits[slot].m_type;
             unsigned int locked = m_lockedSlotCounts[slotClass];
             if (locked > 0) {
-                std::bitset<kNumArtifactSlots + 1> classSlots = g_artifactSlotMasks[slotClass];
+                std::bitset<kNumArtifactSlots + 1> classSlots = aArtifactSlotMasks[slotClass];
                 size_t capacity = classSlots.count();
                 if (locked >= capacity)
                     skipSlot = true;
@@ -4966,7 +4966,7 @@ bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                         }
                         int componentCount = counts[componentClass];
                         std::bitset<kNumArtifactSlots + 1> classSlots =
-                            g_artifactSlotMasks[componentClass];
+                            aArtifactSlotMasks[componentClass];
                         size_t capacity = classSlots.count();
                         if (componentCount >= capacity) {
                             slotFits = false;

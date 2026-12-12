@@ -70,7 +70,7 @@ public:
     t_initializer(void* instance, void* hwnd);
     // Retail's atexit thunk at 0x4b6910 - the address InitImmMouse hands to
     // _atexit, 58 B - is this destructor EXPANDED, so it is defined inline
-    // here.  It touches no member: the holder is the eight bytes at
+    // here.  It touches no member: the empty holder takes one byte at
     // 0x696d78 and the two singletons sit AFTER it at 0x696d84 and
     // 0x696d80.  `delete gImmProject` is the non-virtual imported dtor plus
     // operator delete; `delete gImmDevice` is the virtual scalar deleting
@@ -149,18 +149,17 @@ VA(0x004b6890, 0x7D)
 bool initImmMouse(void* instance, void* hwnd)
 {
     try {
-        DATA_COMPGEN_GUARD(0x00696d58, immMouseGuard, immMouse)
+        DATA_COMPGEN_GUARD(0x00696d58, immMouseGuard, initializer)
         DATA(0x00696d78)
-        static t_initializer immMouse(instance, hwnd);
+        static t_initializer initializer(instance, hwnd);
         return true;
     } catch (const t_initializer::t_initialize_failure&) {
         return false;
     }
 }
 
-// immMouse's atexit destructor thunk, with the whole of `~t_initializer`
-// inlined into it.
-VA_COMPGEN(0x004b6910, 0x3A, STATIC_DTOR, immMouse)
+// The compiler inlines ~t_initializer in the registered teardown.
+VA_COMPGEN(0x004b6910, 0x3A, STATIC_DTOR, initializer)
 
 // ImmMouseWindowMoved: re-derives the client origin via ClientToScreen and
 // offsets every tracked effect rect in the map by the delta; AppWndProc's

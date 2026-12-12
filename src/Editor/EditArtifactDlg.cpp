@@ -123,7 +123,7 @@ bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
                 break;
             const TArtifactTraits& componentTraits = akArtifactTraits[current.position()];
             unsigned int count = ++slotClassCounts[componentTraits.m_allowableSlotMask];
-            if (count > (_m_unusedSlots & g_artifactSlotMasks[componentTraits.m_allowableSlotMask]).count())
+            if (count > (_m_unusedSlots & aArtifactSlotMasks[componentTraits.m_allowableSlotMask]).count())
                 return false;
             ++current;
         }
