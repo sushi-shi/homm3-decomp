@@ -160,7 +160,7 @@ the choice is listed here, to be revisited together.
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
 | `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
 | `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | both read `terrain.h` for the masks and `terrain_type.h` for water and rock | the two headers represent one terrain domain. The position relative to `lineplacement.h` is inferred. |
-| `rmg_terrain.cpp` | ten masks behind `TTerrainPlacementOp::_TImpl::~_TImpl` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the unsigned point constructor precedes the masks but still follows both destructors |
+| `rmg_terrain.cpp` | ten masks behind `TTerrainPlacementOp::_TImpl::~_TImpl` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the point constructor, both destructors and the masks now land in order. The tile type aliases are provisional. |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
 
 Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
@@ -253,12 +253,43 @@ references to eight entries. Complete takes terrain numbers from the
 packed cell, so `getTransType` still receives integer arguments.
 
 With the limit supplied by `<limits>`, the ten masks start at 0x5b7900
-in both links. The point constructor at 0x5b76b0 still comes out at
-0x5b78e0. Loki's older placement code reads the editor's `GameMap.h`
+in both links. Loki's older placement code reads the editor's `GameMap.h`
 and takes a map layer directly. Including it here also changes the
 packed vector fill at 0x5b8060. Complete uses the abstract map.
 
+**Proven.** SoD 3.1's line placement object emits the unsigned point
+constructors at 0x59de30 and 0x59de50, the x and y setters at 0x59de90
+and 0x59dec0, then the getters at 0x59def0 and 0x59df10. The extent
+constructor follows at 0x59df30. Both callers of `eraseLines` pass two
+tile points to that constructor, one for the origin and one for the
+dimensions.
+
+**Reconstructed.** In Complete the point constructor at 0x5b76b0 precedes
+the owning pointer destructor at 0x5b76d0 and the painter destructor at
+0x5b76f0. VC6 needs the complete unsigned point before the owning
+`auto_ptr` specialization. Independent unsigned typedefs left the point
+constructor at 0x5b78e0. Deriving the point from the extent instead put
+the extent methods first in a VC6 unoptimized build of the line walker,
+reversing the observed order.
+
+**Provisional.** `TTileExtent` takes both coordinate types from
+`TTilePoint::value_type`. The general extent names its two point types
+`TPosition` and `TSize` since their component types can differ. This
+reproduces both orders. The spelling and the use of nested typedefs
+remain inferences. Without the two extent aliases VC6 interchanges two
+loads in the generator's `writeMapHeader` at 0x54a134. The same change
+occurs without the coastal setter that SoD calls at 0x5f74f2.
+
 ### Placing objects in the generator
+
+SoD 3.1 reads the terrain and template of the outline's zone through
+0x602fe0 and 0x602fc0 (0x5f70f7, 0x5f710a). The signed cell zone getter
+at 0x5ff8f0 serves the outline and both object footprint tests. The
+coastal pass calls 0x5ffff0 to update bit 21 of the word at +0x28.
+The river pass reads object properties, position and trigger coordinates
+through their accessors at 0x61ef8f..0x61efe7. Generation loads the
+current zone once at 0x61f48d and reads the level count through the
+same accessor as the header writer (0x61f392, 0x61f5b2, 0x61f7e2).
 
 SoD 3.1's map placement at 0x5f83b0 sets the object's position by
 value (0x6012b0), tests each footprint cell with the loop coordinates,

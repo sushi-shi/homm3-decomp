@@ -20,6 +20,8 @@
 template<class T>
 class TPoint {
 public:
+    typedef T value_type;
+
     TPoint() {}
     // VA instance: TPoint<unsigned int>::TPoint(const unsigned int&, const unsigned int&)
     VA(0x005B76B0, 0x18) // the terrain painter's retained body; ret 8
@@ -32,10 +34,12 @@ public:
     MAC_ADDRESS(0x2228a4, 0x14) // anchor-callee 0x4f9f77; thiscall, ret 4; MAC_ABSTRACTION_FROM(tokens1:0e00ed15f0a6,100.0000): aa93e92de's retail object split makes this conversion a header inline body that the terrain painter expands; CodeWarrior emits no out-of-line copy for the retained call.
     TPoint(const TPoint<U>& other) : m_x(other.x()), m_y(other.y()) {}
 
-    T x() const { return m_x; }
+    // SoD 3.1 emits the setters together at 0x59de90 and 0x59dec0,
+    // then the two getters at 0x59def0 and 0x59df10.
     void x(const T& newX) { m_x = newX; }
-    T y() const { return m_y; }
     void y(const T& newY) { m_y = newY; }
+    T x() const { return m_x; }
+    T y() const { return m_y; }
 
     // VA instance: TPoint<int>::operator+=
     VA(0x004fa540, 0x21) // anchor-callers 0x4f9f00/0x4fa3c0; thiscall, ret 4
@@ -82,8 +86,13 @@ bool operator<(const TPoint<T1>& lhs, const TPoint<T2>& rhs)
 template<class TCoord, class TDim>
 class TExtent {
 public:
+    // The origin and dimensions can have different coordinate types.
+    // The nested type names are provisional.
+    typedef TPoint<TCoord> TPosition;
+    typedef TPoint<TDim> TSize;
+
     TExtent() {}
-    TExtent(const TPoint<TCoord>& topLeft, const TPoint<TDim>& size)
+    TExtent(const TPosition& topLeft, const TSize& size)
         : _m_topLeft(topLeft), _m_size(size) {}
 
     TCoord left() const { return _m_topLeft.x(); }
@@ -94,21 +103,21 @@ public:
     TCoord bottom() const { return _m_topLeft.y() + _m_size.y(); }
     TDim width() const { return _m_size.x(); }
     TDim height() const { return _m_size.y(); }
-    const TPoint<TCoord> bottomRight() const { return _m_topLeft + _m_size; }
+    const TPosition bottomRight() const { return _m_topLeft + _m_size; }
 
     TExtent& operator&=(const TExtent& other);
     TExtent& operator|=(const TExtent& other);
 
 private:
-    TPoint<TCoord> _m_topLeft;
-    TPoint<TDim> _m_size;
+    TPosition _m_topLeft;
+    TSize _m_size;
 };
 
 // Out of the class (Loki: not inline, so g++ keeps `other` in its stack slot).
 template<class TCoord, class TDim>
 TExtent<TCoord, TDim>& TExtent<TCoord, TDim>::operator&=(const TExtent& other)
 {
-    TPoint<TCoord> br = bottomRight();
+    TPosition br = bottomRight();
     left(left() > other.left() ? left() : other.left());
     top(top() > other.top() ? top() : other.top());
     br.x(br.x() < other.right() ? br.x() : other.right());
@@ -120,7 +129,7 @@ TExtent<TCoord, TDim>& TExtent<TCoord, TDim>::operator&=(const TExtent& other)
 template<class TCoord, class TDim>
 TExtent<TCoord, TDim>& TExtent<TCoord, TDim>::operator|=(const TExtent& other)
 {
-    TPoint<TCoord> br = bottomRight();
+    TPosition br = bottomRight();
     left(left() < other.left() ? left() : other.left());
     top(top() < other.top() ? top() : other.top());
     br.x(br.x() > other.right() ? br.x() : other.right());
@@ -150,7 +159,11 @@ inline bool intersect(const TExtent<TCoord1, TDim1>& lhs, const TExtent<TCoord2,
         && lhs.right() > rhs.left() && lhs.bottom() > rhs.top();
 }
 
+// Both the origin and the size of a tile extent are tile points.
+// The dependency and the spelling value_type are provisional. VC6 needs
+// the full point type before the extent in LinePlacement.cpp and before
+// the owning auto_ptr in TerrainPlacement.cpp (see link-layout.md).
 typedef TPoint<unsigned int> TTilePoint;
-typedef TExtent<unsigned int, unsigned int> TTileExtent;
+typedef TExtent<TTilePoint::value_type, TTilePoint::value_type> TTileExtent;
 
 #endif  /* HOMM3_POINT_H */

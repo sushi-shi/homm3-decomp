@@ -578,10 +578,8 @@ struct TRmgMapItem {
     TRmgGroundTileData m_tileData;          // +0x28
     TRmgBorderConnection m_connection;  // +0x2c
 
-    // Inferred helper; no native record. replaceObjectWithTreasure reads the
-    // cell's zone through it: the inline site restores retail's call set in
-    // placeSeerHutForArtifact (game 94.22 -> 99.05 with that function's other
-    // two facts). Other zone reads stay direct until measured.
+    // SoD 3.1 calls this signed zone getter (0x5ff8f0) from the outline
+    // walk and both footprint checks. Name inferred.
     int getZone() const { return m_zone; }
     // The /Od SoD 3.1 game's setter (0x60b610). Role-derived name.
     void setZone(int zone) { m_zone = zone; }
@@ -618,8 +616,9 @@ struct TRmgMapItem {
     bool getRoadFlipY() const { return m_tileData.m_roadFlipY != 0; }
     unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
     TRmgMapPosition getPreviousTile() const { return m_previousTile; }
-    // SoD 3.1 writes individual packed fields at 0x600130, 0x6003c0,
+    // SoD 3.1 writes individual packed fields at 0x5ffff0, 0x600130, 0x6003c0,
     // 0x6004d0, 0x6005d0, 0x6010b0, 0x601100, 0x601150 and 0x6011a0.
+    void setCoastal(bool coastal) { m_tileData.m_coastal = coastal; }
     void setObjectEntrance(bool entrance) { m_tileData.m_objectEntrance = entrance; }
     void setPassable(bool passable) { m_tileData.m_passable = passable; }
     void setNearRiver(bool nearRiver) { m_tileData.m_nearRiver = nearRiver; }

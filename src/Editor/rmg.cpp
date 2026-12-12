@@ -893,8 +893,8 @@ bool type_random_map::hasConnectedOutline(
 {
     bool blocked = true;
     bool foundBoundary = false;
-    bool waterZone = zone->m_terrain == eTerrainWater;
-    int zoneIndex = zone->m_templateZone->m_zoneIndex;
+    bool waterZone = zone->getTerrain() == eTerrainWater;
+    int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
     for (unsigned int index = 0; index < outline.size() + 1; ++index) {
         bool previouslyBlocked = blocked;
         TRmgVector offset(outline[index % outline.size()]);
@@ -911,7 +911,7 @@ bool type_random_map::hasConnectedOutline(
                 blocked = true;
             if ((item->getLandType() == eTerrainWater) != waterZone)
                 blocked = true;
-            if (item->m_zone != zoneIndex)
+            if (item->getZone() != zoneIndex)
                 blocked = true;
         }
         if (blocked && !previouslyBlocked) {
@@ -957,7 +957,7 @@ void type_random_map::markCoastalTiles()
                             TRmgMapItem* neighbor = getMapItem(nearX, nearY, position.m_z);
                             if (neighbor->getLandType() != eTerrainWater
                                 && neighbor->getLandType() != eTerrainRock)
-                                neighbor->m_tileData.m_coastal = 1;
+                                neighbor->setCoastal(true);
                         }
                     }
                 }
@@ -1077,10 +1077,10 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
 // select the same tile. Only the trigger arm observes rejectObstacleFill. The
 // category-zero water rule belongs to the blocked-mask arm, not the whole
 // footprint. Bounds are signed; the two mask loops use unsigned indices.
-// Mac 0x22e0a0 builds each cell's map position from the anchor
-// (position - x, position - y, the anchor's level) as a temporary for the
-// lookup; that spelling is exact in both the game and the map editor
-// (0x49a6f9), where descending cursors or scalar lookups had split them.
+// Mac 0x22e0a0 passes all three coordinates by value. SoD 3.1 constructs
+// the position once at 0x5f7bb2, keeps the anchor's level and updates
+// y per row and x per cell (0x5f7be0, 0x5f7c0c). The loop indices also
+// select the two mask bits in the game and the map editor (0x49a6f9).
 VA(0x005318B0, 0x212)
 MAC_ADDRESS(0x22dfe0, 0x2a4) // anchor-callee 0x531d29; thiscall, ret 0x18; retail-only
 bool type_random_map::isPlacementBlocked(
@@ -1091,27 +1091,30 @@ bool type_random_map::isPlacementBlocked(
     if (position.m_x < static_cast<int>(prototype.getWidth()) - 1 || position.m_x >= m_mapWidth
         || position.m_y < static_cast<int>(prototype.getHeight()) - 1 || position.m_y >= m_mapHeight)
         return true;
+    TRmgMapPosition cell;
+    cell.m_z = position.m_z;
     for (unsigned int y = 0; y < prototype.getHeight(); ++y) {
+        cell.m_y = position.m_y - y;
         for (unsigned int x = 0; x < prototype.getWidth(); ++x) {
-            TTilePoint maskPoint(x, y);
-            TRmgMapItem* item = getMapItem(TRmgMapPosition(position.m_x - x, position.m_y - y, position.m_z));
-            if (prototype.getBCellTrigger(maskPoint.m_x, maskPoint.m_y)) {
+            cell.m_x = position.m_x - x;
+            TRmgMapItem* item = getMapItem(cell);
+            if (prototype.getBCellTrigger(x, y)) {
                 if (!item->isPassable()
-                    || item->isObjectEntrance() || item->m_zone != zoneIndex)
+                    || item->isObjectEntrance() || item->getZone() != zoneIndex)
                     return true;
                 if (rejectObstacleFill && item->hasObstacleFill())
                     return true;
             }
-            if (!prototype.getBCellPassable(maskPoint.m_x, maskPoint.m_y)) {
+            if (!prototype.getBCellPassable(x, y)) {
                 if (!item->isPassable()
-                    || item->isObjectEntrance() || item->m_zone != zoneIndex)
+                    || item->isObjectEntrance() || item->getZone() != zoneIndex)
                     return true;
                 if (item->getLandType() == eTerrainWater) {
                     if (prototype.getSlotCategory() != eCategoryGeneric
-                        || !prototype.getRecommendedTerrainMask().test(eTerrainWater))
+                        || !prototype.getRecommendedTerrainMask()[eTerrainWater])
                         return true;
                 } else if (prototype.getSlotCategory() == eCategoryGeneric
-                           && prototype.getRecommendedTerrainMask().test(eTerrainWater)) {
+                           && prototype.getRecommendedTerrainMask()[eTerrainWater]) {
                     return true;
                 }
             }
@@ -10838,12 +10841,12 @@ void type_random_map_generator::createRivers()
     markRiverOutletTargets();
     for (unsigned int index = 0; index < m_objects.size(); ++index) {
         type_object* object = m_objects[index];
-        TObjectType* prototype = object->m_properties->m_prototype;
+        TObjectType* prototype = object->getProperties()->m_prototype;
         if (prototype->getType() == WATER_WHEEL) {
             TTilePoint trigger = prototype->getTriggerLoc();
-            TRmgMapPosition position = object->m_position;
-            position.m_x -= trigger.m_x;
-            position.m_y -= trigger.m_y;
+            TRmgMapPosition position = object->getPosition();
+            position.m_x -= trigger.x();
+            position.m_y -= trigger.y();
             createRiverToJoin(position);
             position.m_x -= 2;
             drawRiverToOutlet(position);
@@ -10972,7 +10975,7 @@ bool type_random_map_generator::generate()
 #else
     initializeZones(m_templates[selected]);
 #endif
-    for (int level = 0; level < m_map.m_numberLevels; ++level)
+    for (int level = 0; level < m_map.getNumberLevels(); ++level)
         buildZoneBoundaries(m_templates[selected], level);
     paintZoneTerrain();
     for (zone = 0; zone < m_zones.size(); ++zone)
@@ -10985,15 +10988,16 @@ bool type_random_map_generator::generate()
 #endif
     prepareZoneConnections();
     for (zone = 0; zone < m_zones.size(); ++zone) {
+        TRmgZone* currentZone = m_zones[zone];
         RMG_TRACE(("zone %i (%i,%i,%i) size %i",
-                   m_zones[zone]->getTemplateZone()->m_zoneIndex,
-                   m_zones[zone]->getLevelPosition().m_x,
-                   m_zones[zone]->getLevelPosition().m_y,
-                   m_zones[zone]->getLevelPosition().m_z,
-                   m_zones[zone]->getScaledSize()));
-        if (m_zones[zone]->m_templateZone->m_kind == RMG_TEMPLATE_JUNCTION
-            && m_zones[zone]->m_terrain != eTerrainWater)
-            prepareJunctionZone(m_zones[zone]);
+                   currentZone->getTemplateZone()->m_zoneIndex,
+                   currentZone->getLevelPosition().m_x,
+                   currentZone->getLevelPosition().m_y,
+                   currentZone->getLevelPosition().m_z,
+                   currentZone->getScaledSize()));
+        if (currentZone->getTemplateZone()->m_kind == RMG_TEMPLATE_JUNCTION
+            && currentZone->getTerrain() != eTerrainWater)
+            prepareJunctionZone(currentZone);
     }
     placeMines();
     countPrimaryTownZones();
@@ -11003,7 +11007,7 @@ bool type_random_map_generator::generate()
         if (m_progress)
             m_progress->advance(6900 / m_zones.size());
     }
-    if (m_map.m_numberLevels > 1)
+    if (m_map.getNumberLevels() > 1)
         decorateUnderground();
     m_map.markCoastalTiles();
     decorateMap();
@@ -11069,7 +11073,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 
     writeLittleEndianValue<int>(outfile, m_map.getWidth());
 
-    writeLittleEndianValue<char>(outfile, m_map.m_numberLevels > 1);
+    writeLittleEndianValue<char>(outfile, m_map.getNumberLevels() > 1);
 
     std::string mapName(
         DATA_COMPGEN(0x00682900, rmgMapName, "Random Map"));
