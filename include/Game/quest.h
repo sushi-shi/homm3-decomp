@@ -119,7 +119,7 @@ public:
 
     // Slot 1: the AI's valuation of the quest for one player. The base body
     // at 0x4ec560 is a bare `xor eax,eax / ret 4`, so the default is 0.
-    virtual int getAIPaymentValue(int player) { return 0; }
+    virtual int getAIPaymentValue(int player);
     // Slot 2 of every quest vtable: does this hero satisfy the quest? It
     // returns a BYTE - the defeat-hero body ends `xor al,al` on its guard
     // path and the monster body `mov al,dl`. The hero is NOT const: the
@@ -128,7 +128,7 @@ public:
     // Slot 3: take the quest's price off the hero. The base body at
     // 0x485d80 is a bare `ret 4`; the artifact leaf removes the artifacts
     // and the resource leaf debits the player's treasury. Provisional name.
-    virtual void takePayment(hero* currentHero) {}
+    virtual void takePayment(hero* currentHero);
     bool hasExpired() const;
     // Slots 4 and 5: the family's two dialog
     // entry points. Every leaf body is the same shape - take a string
@@ -169,10 +169,10 @@ public:
     // default to the shared `ret 8` stub at 0x5bc7e0, so both take two dword
     // arguments and return nothing. The NAMES are provisional inventions -
     // only the argument shape and the two overriding bodies are attested.
-    virtual void notifyHeroDefeated(int heroId, int player) {}
+    virtual void notifyHeroDefeated(int heroId, int player);
     // Slot 10's monster override is reconstructed at 0x56ed40; see its
     // compiler-generation residual note in seerhut.cpp.
-    virtual void notifyMonsterDefeated(TQuestPosition where, int player) {}
+    virtual void notifyMonsterDefeated(TQuestPosition where, int player);
     // Slot 11 / slot 12: the two deserializers. Both are loads - every body
     // in the family calls TAbstractFile slot 1 and then stores what came back
     // into the object - and they differ in format, not direction: slot 11
