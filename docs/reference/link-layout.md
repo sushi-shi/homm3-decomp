@@ -1208,6 +1208,21 @@ matched again. Scratch:
     and one fold row (forcefeedback's `t_initialize_failure` deleting
     destructor, 33 bytes `code-absent`, three padding rows) say nothing
     about the facts.
+- **adventuremapwindow's `??_H`, measured, not applied.** With
+  `customcampaign.h` reading `customcampaign_legacy.h` at its end,
+  `LegacyCampaignSave() {}` written in the class and `terrain.h` read ahead
+  of `game.h`, adventuremapwindow.obj emits `??_H` right ahead of `Open`,
+  every customcampaign/campaign editor row stays exact, and the record adds
+  139 handles to hero.cpp, 141 to singleselectionwindow (whose
+  `OnKillFocus` stays in its window, `_C` at 16). Four game functions
+  leave theirs (`homm3 vc6 states`, after the commit above):
+  `hero::GiveArtifact` (`_C` at 10, needs 20..63 mod 64),
+  `army::do_attack` (needs +3..+14 or +16..+48 behind `gpCombatManager`),
+  `advManager::monsters_sell_out` (anything but 0, 62, 63 behind
+  `akCreatureTypeTraits`) and `TCampaignBrief`'s constructor, which needs
+  the handles between `gText` (kb.h) and `gpGame` to change by exactly
+  -18 or -40 (mod 64). The patch:
+  `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OZ2/fact3.legacycampaignsave.patch`.
 
 ## Fold survivors
 
