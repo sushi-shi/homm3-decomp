@@ -199,58 +199,61 @@ static const TCappedObjectTypeGroup<2> akCappedObjectTypePairs[] = {
 };
 
 DATA(0x005351e8)
-static const TCappedObjectTypeGroup<3> kCappedMineTypes = { { MINE, LIGHTHOUSE, ABANDONED_MINE }, 144 };
-
-DATA(0x005351f8)
-static const TCappedObjectTypeGroup<5> kCappedGeneratorTypes = {
-    { CREATURE_GENERATOR_1, CREATURE_GENERATOR_4, RANDOM_DWELLING_LVL, RANDOM_DWELLING_FACTION,
-      RANDOM_DWELLING },
-    144
+static const TCappedObjectTypeGroup<3> akCappedObjectTypeTriples[] = {
+    { { MINE, LIGHTHOUSE, ABANDONED_MINE }, 144 },
 };
 
-// Loki builds each info through its constructor (Loki GameMap.cpp 150);
-// Complete adds the type. Retail resets the ordinal before keying the shared
-// infos and discards every insertion result. The ordinal is a plain int (no
-// native type; an unsigned counter leaves two result-pair constructors out of
-// line, int one, 85.94% -> 91.55%). Each info is a named local built with
-// Loki's constructor, then pushed (91.55 -> 96.29%, 2026-12-12): the lighter
-// push_back leaves the inline budget every insertion result pair, as in
-// retail. Residual: retail builds all four infos in one 12-byte slot (frame
-// 0x2c, ours 0x44), strength-reduces each row loop's pointer at its cap (ours
-// at the row) and copies the ordinal first for the mine info. Rows without
-// references give the cap pointer but swap the this and vector registers
-// (96.16); one reused info assigned member by member 92.90, assigned from
-// constructed temporaries 69.06; an inline _addInfo(type, ordinal, cap)
-// member 70.91 (67.10 with a named info); named loop infos with temporary
-// mine and generator infos 91.32 (aggregate infos with (void) insertions,
-// which Loki has neither of, gave 93.06). The tables'
-// end-address names also differ. No gain: ctor parameter order or body
-// assignments, no row references, loop-step ordinal increments, a for-init
-// counter, an out-of-class ctor, this->insert, inline sizeof bounds; info
-// constructors taking the row or group (a template for the groups, either
-// parameter order) stay out of line (73.01, 2026-12-06).
+DATA(0x005351f8)
+static const TCappedObjectTypeGroup<5> akCappedObjectTypeQuintuples[] = {
+    { { CREATURE_GENERATOR_1, CREATURE_GENERATOR_4, RANDOM_DWELLING_LVL, RANDOM_DWELLING_FACTION,
+        RANDOM_DWELLING },
+      144 },
+};
+
+// Loki builds each info through its constructor, a temporary in the
+// insertion (Loki GameMap.cpp 150, one loop over one table of types);
+// Complete adds the type and the types that share a cap, a table per group
+// size and a loop per table. The mine and dwelling tables hold one group
+// each: VC6 drops their one-pass loops but keeps what a loop body has, the
+// ordinal's post-increment copy in the mine push (retail's `mov eax, ebx`
+// ahead of the type) and the stepped info offset of the second half
+// (0x114, then `add esi, 0xc`). That copy is one more value in its block,
+// whose references then count six-fold, not five: the vector's address
+// has priority 165 to this's 159 and is colored first (ESI, this EDI);
+// without it they stand at 157 and 160.
+// The infos are temporaries (retail's one 12-byte slot for all four) whose
+// arguments read the row in place: evaluated right to left, the cap comes
+// first and the row loops' stepped pointers stand at it. Retail resets the
+// ordinal before keying the shared infos and discards every insertion
+// result. The ordinal is a plain int (no native type).
+// Measured on the way: plain mine and dwelling groups pushed without a
+// loop have this and the vector exchanged throughout (85.86); named infos
+// pushed after construction take four slots (96.29); one reused info
+// assigned member by member 92.90; an inline _addInfo(type, ordinal, cap)
+// member 70.91; info constructors taking the row or group stay out of
+// line (73.01).
 VA(0x0041e98d, 0x28d)
 TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap()
 {
     const unsigned int kNumSingles = sizeof(akCappedObjectTypes) / sizeof(akCappedObjectTypes[0]);
     const unsigned int kNumPairs = sizeof(akCappedObjectTypePairs) / sizeof(akCappedObjectTypePairs[0]);
-    _m_aInfo.reserve(kNumSingles + kNumPairs + 2);
+    const unsigned int kNumTriples = sizeof(akCappedObjectTypeTriples) / sizeof(akCappedObjectTypeTriples[0]);
+    const unsigned int kNumQuintuples =
+        sizeof(akCappedObjectTypeQuintuples) / sizeof(akCappedObjectTypeQuintuples[0]);
+    _m_aInfo.reserve(kNumSingles + kNumPairs + kNumTriples + kNumQuintuples);
     int ordinal = 0;
     unsigned int i;
-    for (i = 0; i < kNumSingles; i++) {
-        const TCappedObjectType& type = akCappedObjectTypes[i];
-        TCappedObjectTypeInfo info(type.m_type, ordinal++, type.m_cap);
-        _m_aInfo.push_back(info);
-    }
-    for (i = 0; i < kNumPairs; i++) {
-        const TCappedObjectTypeGroup<2>& type = akCappedObjectTypePairs[i];
-        TCappedObjectTypeInfo info(type.m_aType[0], ordinal++, type.m_cap);
-        _m_aInfo.push_back(info);
-    }
-    TCappedObjectTypeInfo mineInfo(kCappedMineTypes.m_aType[0], ordinal++, kCappedMineTypes.m_cap);
-    _m_aInfo.push_back(mineInfo);
-    TCappedObjectTypeInfo generatorInfo(kCappedGeneratorTypes.m_aType[0], ordinal++, kCappedGeneratorTypes.m_cap);
-    _m_aInfo.push_back(generatorInfo);
+    for (i = 0; i < kNumSingles; i++)
+        _m_aInfo.push_back(TCappedObjectTypeInfo(akCappedObjectTypes[i].m_type, ordinal++, akCappedObjectTypes[i].m_cap));
+    for (i = 0; i < kNumPairs; i++)
+        _m_aInfo.push_back(TCappedObjectTypeInfo(akCappedObjectTypePairs[i].m_aType[0], ordinal++,
+                                                 akCappedObjectTypePairs[i].m_cap));
+    for (i = 0; i < kNumTriples; i++)
+        _m_aInfo.push_back(TCappedObjectTypeInfo(akCappedObjectTypeTriples[i].m_aType[0], ordinal++,
+                                                 akCappedObjectTypeTriples[i].m_cap));
+    for (i = 0; i < kNumQuintuples; i++)
+        _m_aInfo.push_back(TCappedObjectTypeInfo(akCappedObjectTypeQuintuples[i].m_aType[0], ordinal++,
+                                                 akCappedObjectTypeQuintuples[i].m_cap));
 
     ordinal = 0;
     for (i = 0; i < kNumSingles; i++)
@@ -259,15 +262,18 @@ TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap()
         insert(value_type(akCappedObjectTypePairs[i].m_aType[0], &_m_aInfo[ordinal]));
         insert(value_type(akCappedObjectTypePairs[i].m_aType[1], &_m_aInfo[ordinal]));
     }
-    insert(value_type(kCappedMineTypes.m_aType[0], &_m_aInfo[ordinal]));
-    insert(value_type(kCappedMineTypes.m_aType[1], &_m_aInfo[ordinal]));
-    insert(value_type(kCappedMineTypes.m_aType[2], &_m_aInfo[ordinal]));
-    ordinal++;
-    insert(value_type(kCappedGeneratorTypes.m_aType[0], &_m_aInfo[ordinal]));
-    insert(value_type(kCappedGeneratorTypes.m_aType[1], &_m_aInfo[ordinal]));
-    insert(value_type(kCappedGeneratorTypes.m_aType[2], &_m_aInfo[ordinal]));
-    insert(value_type(kCappedGeneratorTypes.m_aType[3], &_m_aInfo[ordinal]));
-    insert(value_type(kCappedGeneratorTypes.m_aType[4], &_m_aInfo[ordinal]));
+    for (i = 0; i < kNumTriples; i++, ordinal++) {
+        insert(value_type(akCappedObjectTypeTriples[i].m_aType[0], &_m_aInfo[ordinal]));
+        insert(value_type(akCappedObjectTypeTriples[i].m_aType[1], &_m_aInfo[ordinal]));
+        insert(value_type(akCappedObjectTypeTriples[i].m_aType[2], &_m_aInfo[ordinal]));
+    }
+    for (i = 0; i < kNumQuintuples; i++, ordinal++) {
+        insert(value_type(akCappedObjectTypeQuintuples[i].m_aType[0], &_m_aInfo[ordinal]));
+        insert(value_type(akCappedObjectTypeQuintuples[i].m_aType[1], &_m_aInfo[ordinal]));
+        insert(value_type(akCappedObjectTypeQuintuples[i].m_aType[2], &_m_aInfo[ordinal]));
+        insert(value_type(akCappedObjectTypeQuintuples[i].m_aType[3], &_m_aInfo[ordinal]));
+        insert(value_type(akCappedObjectTypeQuintuples[i].m_aType[4], &_m_aInfo[ordinal]));
+    }
 }
 
 // The first edition that has the object's type: Armageddon's Blade added
