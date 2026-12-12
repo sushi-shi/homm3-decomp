@@ -1381,7 +1381,9 @@ name a bucket can choose:
   any scope through 73 reaches the gap before Lava in SoD while
   reaching either gap in Complete. This rules out a scope-only
   explanation under the assumption that each declaration kept its
-  own scope number between the two releases.
+  own scope number between the two releases. See the [incremental
+  link measurement](#campaign-handler-statics-in-the-incremental-link)
+  for the two object boundaries.
 - **herodefs and cspriteframe**. The [hero tables](../vc6/anonymous-namespace-names.md#herodefscpp)
   and [sprite masks and guards](../vc6/runtime-link.md) now follow
   their retail order. The shared VC6 header choice, the backing name
@@ -1960,6 +1962,47 @@ between the packed cell and byte vector destructors. That puts
 [checksum](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12)
 and leaves an extra 48 bytes at 0x5b7900. Reading the tile with the
 interface keeps the destructors together. The include order is inferred.
+
+### Campaign handler statics in the incremental link
+
+**Reconstructed.** SoD 3.1's incremental link reserves space after
+each large contribution. To locate the unused cells, link isolated
+`.bss` contributions of the observed sizes and alignments with VC6
+LINK 6.00.8447, `/DEBUG /INCREMENTAL:YES`. Use a public symbol at the
+start of each contribution to read its offset in the map. The two
+four-byte entries represent the tree statics. The three loaders each
+have an eight-byte buffer followed by a one-byte guard in this build.
+The music loader reads its guard at 0x4abedb and passes its buffer to
+the constructor at 0x4abf0a.
+
+| Contribution | Size | Alignment | Map offset | SoD address |
+| --- | ---: | ---: | --- | --- |
+| Briefing | 68 | 4 | +0x00 | 0x821838 |
+| Tree statics | 4 each | 4 | +0x54, +0x58 | 0x82188c, 0x821890 |
+| Map, movie, music loaders | 9 each | 8 | +0x60, +0x70, +0x80 | 0x821898, 0x8218a8, 0x8218b8 |
+| Campaign window | 52 | 4 | +0x8c | 0x8218c4 |
+| Castle | 64 | 4 | +0xcc | 0x821904 |
+
+Anchoring the map at the music buffer predicts the two tree addresses
+and Castle's first mask independently. The 16 bytes at 0x82187c and
+12 at 0x8218f8 are incremental link space. This puts one unused dword
+before Lava in **each** handler's object, at 0x821838 and 0x8218c4.
+The other dwords are at 0x82184c between Snow and Rough in the briefing
+and 0x8218e4 between Swamp and Subterranean in the window.
+
+**Proven.** SoD saves four switch selectors in `CampaignWindowHandler`
+at 0x4ad54f, 0x4ad560, 0x4ad5dc and 0x4ad63d. The index stored at
+0x4ad583 is the selected campaign after subtracting 108. For the hover
+caption the code subtracts 108, subtracts the first campaign, then adds
+101. With those switches and the byte exit flag, the handler matches
+all 194 instructions under `homm3 odbuild score`. The briefing handler
+similarly matches 571 of 571. The comparison masks address fields.
+
+**Provisional.** The window's hover block still gives `?BK@` for both
+statics. This puts them at the observed offsets in Complete. With
+SoD's cdecl name the keys become 406 for `x` and 45 for `q`. Neither
+fits either unused dword. Restoring the dispatch therefore leaves the
+declaration sites open even with both function bodies exact.
 
 ### Campaign hero pools across releases
 

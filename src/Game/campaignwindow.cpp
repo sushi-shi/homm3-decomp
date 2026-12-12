@@ -302,8 +302,9 @@ void TCampaignWindow::DoModal()
     gpWindowManager->DoDialog(this, CampaignWindowHandler, 0);
 }
 
-// Selecting a campaign and cancelling keep separate exit assignments; the
-// two switch breaks stay, and neither arm falls through.
+// SoD 3.1 stores the switch selectors at EBP - 0x14, -0x18, -0x1c
+// and -0x20. The selection arm saves the campaign index at -8.
+// The flag is one byte at 0x4ad4e9 and Mac tests its low byte at 0x6b070.
 VA(0x0045f2f0, 0x26C)
 DC_ADDRESS(0x05bd94, 0x1b0)
 MAC_ADDRESS(0x06ada0, 0x318)  // DoModal address-take + Complete video/widget CFG
@@ -312,7 +313,7 @@ static int CampaignWindowHandler(message& msg)
 {
     DATA(0x0066cad8) static int lastIMHoverID = -1;
 
-    int exitFlag = 0;
+    bool exitFlag = false;
 
     if (BinkManager::needsUpdate) {
         g_campaignWindow->DrawWindow(false, TCampaignWindow::CHECK_FIRST_ID,
@@ -321,9 +322,9 @@ static int CampaignWindowHandler(message& msg)
             BinkManager::playingBINK.w, BinkManager::playingBINK.h);
     }
     if (msg.id == MESSAGE_WIDGET) {
-        if (msg.codeX == widget::WIDGET_DESELECT) {
-            int id = msg.codeY;
-            switch (id) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            switch (msg.codeY) {
             case TCampaignWindow::CAMPAIGN_FIRST_ID:
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 1:
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 2:
@@ -343,59 +344,80 @@ static int CampaignWindowHandler(message& msg)
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 16:
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 17:
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 18:
-            case TCampaignWindow::CAMPAIGN_FIRST_ID + 19:
+            case TCampaignWindow::CAMPAIGN_LAST_ID: {
+                int campaign = msg.codeY - TCampaignWindow::CAMPAIGN_FIRST_ID;
                 gpGame->sCampaign.selectCampaign(
-                    id - TCampaignWindow::CAMPAIGN_FIRST_ID,
-                    campaignMapNames[
-                        id - TCampaignWindow::CAMPAIGN_FIRST_ID]);
+                    campaign, campaignMapNames[campaign]);
                 BinkManager::playingBINK.paused = 1;
                 BinkPause(BinkManager::playingBINK.bink, 1);
-                exitFlag = 1;
-                break;
-            case DIALOG_RETURN_CANCEL:
-                exitFlag = 1;
+                exitFlag = true;
                 break;
             }
+            case DIALOG_RETURN_CANCEL:
+                exitFlag = true;
+                break;
+            }
+            break;
         }
     } else if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
-            exitFlag = 1;
+            exitFlag = true;
             msg.codeY = DIALOG_RETURN_CANCEL;
             break;
         }
-    } else if (msg.id == MESSAGE_MOUSE_MOVE)
-    {
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
-            // Dreamcast's two unread statics. Nothing reads them; retail keeps
-            // their cells between the Snow and Rough masks and between Swamp
-            // and Subterranean, which their names reach at this block's scope
-            // number (Dreamcast declares them at the top of its handler).
+            // Dead in retail (never used, confirmed in Complete): Dreamcast
+            // declares x and q at function scope. This block is provisional.
+            // VC6 scope ?BK@ places the two cells correctly in Complete
+            // but misses both gaps in SoD 3.1. See docs/reference/link-layout.md.
             DATA(0x00694e3c) static int x;
             DATA(0x00694e48) static int q;
             lastIMHoverID = hoverID;
 
-            if (hoverID >= TCampaignWindow::CAMPAIGN_FIRST_ID
-                    && hoverID <= TCampaignWindow::CAMPAIGN_LAST_ID) {
-                // The row pointer, not the state block, stays live across
-                // the sweep.
+            switch (hoverID) {
+            case TCampaignWindow::CAMPAIGN_FIRST_ID:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 1:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 2:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 3:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 4:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 5:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 6:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 7:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 8:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 9:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 10:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 11:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 12:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 13:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 14:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 15:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 16:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 17:
+            case TCampaignWindow::CAMPAIGN_FIRST_ID + 18:
+            case TCampaignWindow::CAMPAIGN_LAST_ID: {
+                // Keep the preview row across HideText and GetWidget.
                 SCampaignPreview* preview =
                     &CampaignSmacks[hoverID
                         - TCampaignWindow::CAMPAIGN_FIRST_ID];
                 g_campaignWindow->HideText();
                 g_campaignWindow->GetWidget(hoverID
+                        - TCampaignWindow::CAMPAIGN_FIRST_ID
                         - g_campaignWindow->m_firstCampaign
-                        - (TCampaignWindow::CAMPAIGN_FIRST_ID
-                           - TCampaignWindow::CAPTION_FIRST_ID))->show();
+                        + TCampaignWindow::CAPTION_FIRST_ID)->show();
                 BinkManager::playingBINK = preview->m_binkState;
                 BinkManager::playingBINK.paused = 0;
                 BinkPause(BinkManager::playingBINK.bink, 0);
                 BinkManager::RestartBink();
-            } else {
+                break;
+            }
+            default:
                 BinkManager::playingBINK.paused = 1;
                 BinkPause(BinkManager::playingBINK.bink, 1);
                 g_campaignWindow->HideText();
+                break;
             }
 
             if (hoverID == DIALOG_RETURN_CANCEL)
@@ -409,13 +431,14 @@ static int CampaignWindowHandler(message& msg)
             gpWindowManager->UpdateScreen();
         }
     }
-    if (!exitFlag)
-        return MESSAGE_DISPATCH_CONSUME;
-    msg.id = MESSAGE_WIDGET;
-    gpWindowManager->dialogReturn = msg.codeY;
-    msg.codeY = widget::WIDGET_END_DIALOG;
-    msg.codeX = widget::WIDGET_END_DIALOG;
-    return MESSAGE_DISPATCH_FORWARD;
+    if (exitFlag) {
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+    return MESSAGE_DISPATCH_CONSUME;
 }
 
 // Retail initial data; dimensions follow the typed table consumers.
