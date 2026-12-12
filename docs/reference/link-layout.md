@@ -1785,6 +1785,26 @@ group's two retail bodies come from the bonuses' `getIconIndex`, still
 in-class).
 
 
+### The image-name registry and terrain masks
+
+SoD 3.1 emits `TUniqueSet<string>::numItems` at 0x5c9360 next to its
+map constructor. It emits `add` and `get` together at 0x5ce440 and
+0x5ce560 after the in-class rounds. Their definitions outside the
+class in `UniqueSet.h` keep the registry's tree teardown early and
+delay the insertion and lookup members. In Complete, the map's
+`insert` at 0x517b70 follows the image-info construction helper.
+The tree's `insert` at 0x51af50 follows the stream facets. Their
+exception handlers and tables move with them.
+
+The terrain slot predicate (SoD 0x5c67ff, 0x5c6811) and the generator's
+prototype selection (0x61a0ae, 0x61a0b5) call the same recommended-mask
+getter and const subscript. The subscript at 0x5af7c0 calls `test`.
+The const query in the header also needs that extra level. Calling
+`test` directly there makes VC6 emit it a round early, even in the
+registry object where the query itself is unused. The retained
+`bitset<10>::test` belongs at 0x5166e0 after the stream buffer
+constructor.
+
 ### Fold groups after recovering the shared methods
 
 The verbose game link at 75a268e8a has 211 groups. The table still uses

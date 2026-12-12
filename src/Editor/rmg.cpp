@@ -9444,10 +9444,9 @@ void type_random_map_generator::placeMines()
 // (dirt), object type 9 (BORDER_GUARD) and the cell's guard colour at retail
 // 0x540954.
 // The const terrain query expands to native bitset::test (0x24a004).
-// Loki's const getRecommendedTerrainMask accessor with a direct test keeps
-// that expansion in both images; the editor's /O1 budget keeps the
-// project-named isRecommendedTerrain wrapper out of line, which retail
-// expands. Checked-mask throws and ordered random selection remain.
+// SoD 3.1 calls getRecommendedTerrainMask at 0x61a0ae and the const
+// subscript at 0x61a0b5. The editor's /O1 budget would keep a further
+// isRecommendedTerrain wrapper out of line.
 // Naming the selected pointer is neutral and named random indices/counts
 // are lower: preserve the direct result expression.
 VA(0x00546040, 0x141)
@@ -9465,7 +9464,7 @@ TRmgObjectPropertiesRef* type_random_map_generator::selectObjectPrototype(
             || prototype->getSlotCategory() == eCategoryTreasure) {
             if (terrain == eTerrainWater)
                 continue;
-        } else if (!prototype->getRecommendedTerrainMask().test(terrain)) {
+        } else if (!prototype->getRecommendedTerrainMask()[terrain]) {
             continue;
         }
         candidates.push_back(properties);
