@@ -8,8 +8,7 @@
 // the adapter to the constructor the game spells at 0x5b7250, exactly where
 // Loki's MapDoc.cpp news a TTerrainPlacementOp; MapSpecsGeneralPage and the
 // generator call the same constructor and its rectangle painter. The
-// painter it owns (TRmgTerrainPainter, rmg_terrain.cpp) is reached only
-// through it; that class keeps its provisional name.
+// painter it owns is its private _TImpl (rmg_terrain.cpp).
 #ifndef HOMM3_TERRAINPLACEMENT_H
 #define HOMM3_TERRAINPLACEMENT_H
 
@@ -22,7 +21,6 @@
 #include "Uncopyable.h"
 
 struct TRmgTerrainTile;
-class TRmgTerrainPainter;
 
 // Provisional member names. The ctor at 0x5b7250 initializes the exact VC6
 // auto_ptr ownership byte/pointer pair; 0x5b72f0 conditionally deletes it.
@@ -53,8 +51,11 @@ public:
         virtual int getFrame(const TTilePoint& point) = 0;
     };
 
-    std::auto_ptr<TRmgTerrainPainter> m_painter;
+private:
+    class _TImpl;
+    std::auto_ptr<_TImpl> m_painter;
 
+public:
     TTerrainPlacementOp(TAbstractMap* map, s32 terrain, s32 strength);
     ~TTerrainPlacementOp();
     void changeTerrain(s32 terrain, s32 strength);

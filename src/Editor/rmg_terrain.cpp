@@ -130,13 +130,14 @@ struct TRmgTerrainGap {
     u32 m_length;
 };
 
-// Provisional role name. Allocation at 0x5b7250 proves the 0x44-byte object;
-// the constructor at 0x5b45f0 proves the field order and the two Dinkumware
+// Reconstructed from the guard and table order of the three shape tests
+// in six Windows editors and the game (docs/vc6/anonymous-namespace-names.md).
+// Allocation at 0x5b7250 proves the 0x44-byte object.
+// The constructor at 0x5b45f0 proves the field order and the two Dinkumware
 // point sets followed by the packed-cell vector.
 // The two constructors in SoD 3.1 call the same TUncopyable base as
 // the line filter (0x6bcb44 and 0x6c0cd4 both call 0x59d8e0).
-class TRmgTerrainPainter : private TUncopyable {
-public:
+class TTerrainPlacementOp::_TImpl : private TUncopyable {
     TTerrainPlacementOp::TAbstractMap* m_adapter; // +0x00
     s32 m_paintTerrain; // +0x04
     s32 m_transitionStrength; // +0x08
@@ -145,26 +146,24 @@ public:
     std::set<TTilePoint> m_repairPoints; // +0x14
     // Adjacent cells of another terrain, checked after repair.
     std::set<TTilePoint> m_otherTerrainPoints; // +0x24
-    std::vector<TRmgPackedTerrainCell> m_packedCells; // +0x34
+    // Reading a tile fills the cache without changing the map.
+    mutable std::vector<TRmgPackedTerrainCell> m_packedCells; // +0x34
 
-    // The painting methods take the spellings of Loki TerrainPlacement.cpp's
-    // TTerrainPlacementOp privates and anonymous-namespace helpers, whose
-    // bodies and call graph they keep (Loki h3maped 0x8180490..0x8182ec1):
+    // Loki splits these operations between TTerrainPlacementOp and
+    // anonymous-namespace helpers (h3maped 0x8180490..0x8182ec1).
     // _placeTile, _validTilePlaced (asserts the paint terrain, queues the
     // other-terrain neighbours), _validateTile, _processTransitions (edge
-    // counts, getTransitions, computeGroundShape, then isOutsideDiag or
-    // isInsideDiag for the 45-degree shapes) and both _pickFullTile forms.
+    // counts, getTransitions, _computeGroundShape, then _isOutsideDiag or
+    // _isInsideDiag for the 45-degree shapes) and both _pickFullTile forms.
     // Complete passes points and adds the worklist sets; Loki took (x, y)
-    // and returned dirty rectangles. Prior provisional names: paintPoint,
-    // queueOtherTerrainNeighbours, repairTerrainPoint, paintTransitions,
-    // selectBaseFrame, buildNeighbourKinds, hasMatchingDiagonalNeighbour,
-    // hasDifferentOuterAxisNeighbour.
+    // and returned dirty rectangles.
 
-    TRmgTerrainPainter(
+public:
+    _TImpl(
         TTerrainPlacementOp::TAbstractMap* newAdapter,
         s32 terrain,
         s32 strength);
-    ~TRmgTerrainPainter();
+    ~_TImpl();
 
     void finish();
     s32 changeTerrain(s32 terrain, s32 strength);
@@ -172,17 +171,18 @@ public:
         u32 x, u32 y,
         u32 rectangleWidth, u32 rectangleHeight);
 
-    void initializePackedCell(const TTilePoint& point, u32 index);
-    TRmgPackedTerrainCell* getPackedCell(const TTilePoint& point);
-    s32 getTerrain(const TTilePoint& point);
-    s32 getFrame(const TTilePoint& point);
+private:
+    void initializePackedCell(const TTilePoint& point, u32 index) const;
+    const TRmgPackedTerrainCell* getPackedCell(const TTilePoint& point) const;
+    s32 getTerrain(const TTilePoint& point) const;
+    s32 getFrame(const TTilePoint& point) const;
     // Provisional dimension accessors inferred from _processTransitions' scalar
     // loads and inline boundaries. Unused declarations are byte-neutral;
     // the source calls restore all but one of its retained cache reads.
     u32 getWidth() const;
     u32 getHeight() const;
     void _processTransitions();
-    TRmgTerrainTile getTile(const TTilePoint& point);
+    TRmgTerrainTile getTile(const TTilePoint& point) const;
     s32 _pickFullTile(const TTilePoint& point, s32 terrain);
     s32 _pickFullTile(const TTilePoint& point, s32 terrain, s32 oldFrame);
     void setTile(const TTilePoint& point, const TRmgTerrainTile& tile);
@@ -211,12 +211,15 @@ public:
         const TTilePoint& point, b8* matches);
 
     void getTransitions(const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT]);
-    bool isOutsideDiag(
-        const TTilePoint& point, const TFlippedState& flip);
-    bool isInsideDiag(
-        const TTilePoint& point, const TFlippedState& flip);
+    static TGroundShape _computeGroundShape(
+        const TTransType (&neighbours)[TILE_DIR_COUNT], TFlippedState* flip);
+    bool _isOutsideDiag(
+        const TTilePoint& point, const TFlippedState& flip) const;
+    bool _isInsideDiag(
+        const TTilePoint& point, const TFlippedState& flip) const;
     s32 getTransitionStrength(const TTilePoint& point, s32 terrain);
 
+public:
     static void repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency);
     static u32 computeEffectiveFrequency(u32 specialTileFrequency,
         TTerrainPlacementOp::TAbstractMap* map, const TTilePoint& point, s32 terrain);
@@ -225,7 +228,6 @@ public:
 SIZE(TRmgTerrainTile, 0x0c);
 SIZE(TFlippedState, 0x02);
 SIZE(TRmgPackedTerrainCell, 0x02);
-SIZE(TRmgTerrainPainter, 0x44);
 // Frames in the fixed (rock) transition table.
 enum ERmgFixedTransitionTableLimits {
     RMG_FIXED_TRANSITION_FRAME_COUNT = 48
@@ -805,23 +807,12 @@ const s32 g_rmgReflectedNeighbours[2][2][TILE_DIR_COUNT] = {
     }
 };
 
-// Provisional value-return helper, auto-inlined at every selector site.
-// Returning the constructed value reproduces retail's temporary at ebp-2
-// and the saved output pointer at ebp-8. A named local return instead puts
-// them at ebp-8 and ebp-4; replacing the helper calls with direct
-// construction changes the fourth reflection loop's registers.
-// An explicit empty flip destructor prevents the helper from auto-inlining.
-static TFlippedState makeTerrainFlip(bool x, bool y)
-{
-    return TFlippedState(x, y);
-}
-
 // Mac 0x255224..0x255268 writes validity, terrain, frame and both flips
 // in the same order as setTile. VC6 combines them into one word store.
 VA(0x005b3dd0, 0x6f)
 MAC_ADDRESS(0x2551b4, 0xd0)
-void TRmgTerrainPainter::initializePackedCell(
-    const TTilePoint& point, u32 index)
+void TTerrainPlacementOp::_TImpl::initializePackedCell(
+    const TTilePoint& point, u32 index) const
 {
     TRmgTerrainTile tile = m_adapter->getTile(point);
     TRmgPackedTerrainCell& packed = m_packedCells[index];
@@ -836,7 +827,7 @@ void TRmgTerrainPainter::initializePackedCell(
 // frames gets a newly chosen base frame (Loki's
 // TTerrainPlacementOp::_repaintMapLayer). Only h3maped calls it.
 VA_AT(h3maped, 0x004bae0d, 0xe4)
-void TRmgTerrainPainter::repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency)
+void TTerrainPlacementOp::_TImpl::repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency)
 {
     TTilePoint size = map->getSize();
     for (u32 y = 0; y < size.y(); ++y)
@@ -855,7 +846,7 @@ void TRmgTerrainPainter::repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 
 // that already shows a special frame (Loki's
 // TTerrainPlacementOp::_computeEffectiveFrequency).
 VA_AT(h3maped, 0x004baef1, 0x148)
-u32 TRmgTerrainPainter::computeEffectiveFrequency(u32 specialTileFrequency,
+u32 TTerrainPlacementOp::_TImpl::computeEffectiveFrequency(u32 specialTileFrequency,
     TTerrainPlacementOp::TAbstractMap* map, const TTilePoint& point, s32 terrain)
 {
     TTilePoint size = map->getSize();
@@ -903,90 +894,91 @@ TTransType getTransType(s32 terr1, s32 terr2)
     return RMG_NEIGHBOUR_HARD_EDGE;
 }
 
+} // namespace
+
 // Loki's file-local computeGroundShape (h3maped 0x817e500) tries the same
 // shapes in each flipped state. Both native Loki signatures take a
 // reference to all eight transitions. Complete returns the ground shape
 // directly and still writes the chosen flip through the pointer.
-// Loki's flip-negation operator recovers the editor's indexed object lifetime.
-// The array covers all four reflections about the two axes. Its name is
-// provisional (docs/vc6/anonymous-namespace-names.md). Making it const
-// changes the game code. Sharing one order pointer leaves both scores alone.
+// SoD 3.1 constructs the four reflections and the default flip directly
+// (0x6bbe40 and 0x6bc801 call 0x6baee0). The private static method and
+// const table reproduce both images without a flip factory.
 VA_AT(h3maped, 0x004bb075, 0x558)
 VA(0x005b3e80, 0x75f)
 MAC_ADDRESS(0x2552e8, 0x980)  // _processTransitions calls it at 0x5b5f5b (fastcall)
-TGroundShape computeGroundShape(
+TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
     const TTransType (&neighbours)[TILE_DIR_COUNT], TFlippedState* flip)
 {
     // Retail construction guard byte 0x6a52a1 (tested and set in this body).
-    DATA_COMPGEN_GUARD(0x006a52a1, reflectionCasesGuard, reflectionCases)
+    DATA_COMPGEN_GUARD(0x006a52a1, akFlippedGuard, akFlipped)
 
     // atexit(0x5b45e0): the table's empty cleanup, right after this function.
-    VA_COMPGEN(0x005b45e0, 0x1, STATIC_DTOR, reflectionCases)
+    VA_COMPGEN(0x005b45e0, 0x1, STATIC_DTOR, akFlipped)
     DATA(0x006A52B8)
-    static TFlippedState reflectionCases[4] = {
-        makeTerrainFlip(false, false), makeTerrainFlip(false, true),
-        makeTerrainFlip(true, false), makeTerrainFlip(true, true)
+    static const TFlippedState akFlipped[4] = {
+        TFlippedState(false, false), TFlippedState(false, true),
+        TFlippedState(true, false), TFlippedState(true, true)
     };
     u32 i;
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
                 neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-                *flip = reflectionCases[i];
+                *flip = akFlipped[i];
                 return SHAPE_E_S_BLEND_NE_SW_HARD;
             }
             if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-                *flip = reflectionCases[i];
+                *flip = akFlipped[i];
                 return SHAPE_E_S_BLEND_SE_HARD;
             }
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHEAST]] != RMG_NEIGHBOUR_NO_EDGE) {
-                *flip = reflectionCases[i];
+                *flip = akFlipped[i];
                 return neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE ? SHAPE_N_W_SE_BLEND : SHAPE_N_W_BLEND_SE_HARD;
             }
         } else if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
                    neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHEAST]] != RMG_NEIGHBOUR_NO_EDGE) {
-                *flip = reflectionCases[i];
+                *flip = akFlipped[i];
                 return neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE ? SHAPE_N_W_SE_HARD : SHAPE_N_W_HARD_SE_BLEND;
             }
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHWEST]] != RMG_NEIGHBOUR_HARD_EDGE) {
-                *flip = reflectionCases[i];
+                *flip = akFlipped[i];
                 return SHAPE_E_HARD_SW_BLEND;
             } else {
-                *flip = !reflectionCases[i];
+                *flip = !akFlipped[i];
                 return SHAPE_N_W_HARD;
             }
         }
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_HARD_EDGE) {
             if (neighbours[order[TILE_DIR_NORTHEAST]] != RMG_NEIGHBOUR_HARD_EDGE) {
-                *flip = reflectionCases[i];
+                *flip = akFlipped[i];
                 return SHAPE_S_HARD_NE_BLEND;
             } else {
-                *flip = !reflectionCases[i];
+                *flip = !akFlipped[i];
                 return SHAPE_N_W_HARD;
             }
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             if (neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE)
                 return SHAPE_E_BLEND_SW_HARD;
             if (neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE)
@@ -994,127 +986,125 @@ TGroundShape computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_N_W_BLEND;
         }
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_N_W_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_E_BLEND_SW_HARD;
         }
         if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_S_BLEND_NE_HARD;
         }
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_E_HARD_SW_BLEND;
         }
         if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_S_HARD_NE_BLEND;
         }
         if ((neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
              neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) ||
             (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
              neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE)) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_N_W_BLEND;
         }
         if ((neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE &&
              neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) ||
             (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
              neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE)) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_N_W_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_E_BLEND_SE_HARD;
         }
         if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_S_BLEND_SE_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_N_BLEND;
         }
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_N_HARD;
         }
         if (neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_W_BLEND;
         }
         if (neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_W_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_NW_SE_BLEND;
         }
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_NW_BLEND_SE_HARD;
         }
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_NW_SE_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_SE_BLEND;
         }
         if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = reflectionCases[i];
+            *flip = akFlipped[i];
             return SHAPE_SE_HARD;
         }
     }
-    *flip = makeTerrainFlip(false, false);
+    *flip = TFlippedState(false, false);
     return SHAPE_FILL;
 }
-
-} // namespace
 
 // SoD 3.1 0x6bcbb2 and Mac 0x255c68 both query the map directly.
 // The returned size is assigned after the two sets have been constructed.
 VA(0x005b45f0, 0x26d)
 MAC_ADDRESS(0x255c68, 0xbc)
-TRmgTerrainPainter::TRmgTerrainPainter(
+TTerrainPlacementOp::_TImpl::_TImpl(
     TTerrainPlacementOp::TAbstractMap* newAdapter, s32 terrain, s32 strength)
     : m_adapter(newAdapter), m_paintTerrain(terrain), m_transitionStrength(strength)
 {
@@ -1132,8 +1122,8 @@ TRmgTerrainPainter::TRmgTerrainPainter(
 // 100 -> 98.48) and getTransitions (100 -> 87.59), and is neutral in
 // setTile, the dimension accessors and the invalid-span tests.
 VA(0x005b48d0, 0x8d)  // repeated caller identity in 0x5b3dd0..0x5b76f0
-TRmgPackedTerrainCell* TRmgTerrainPainter::getPackedCell(
-    const TTilePoint& point)
+const TRmgPackedTerrainCell* TTerrainPlacementOp::_TImpl::getPackedCell(
+    const TTilePoint& point) const
 {
     u32 index = point.y() * m_size.x() + point.x();
     if (!m_packedCells[index].m_initialized)
@@ -1148,22 +1138,22 @@ TRmgPackedTerrainCell* TRmgTerrainPainter::getPackedCell(
 // site that starves the game's Loki-form paintRectangle, which then calls
 // initializePackedCell where retail expands it; the map editor is
 // insensitive to the spelling.
-s32 TRmgTerrainPainter::getTerrain(const TTilePoint& point)
+s32 TTerrainPlacementOp::_TImpl::getTerrain(const TTilePoint& point) const
 {
     return getPackedCell(point)->m_terrain;
 }
 
-s32 TRmgTerrainPainter::getFrame(const TTilePoint& point)
+s32 TTerrainPlacementOp::_TImpl::getFrame(const TTilePoint& point) const
 {
     return getPackedCell(point)->m_frame;
 }
 
-u32 TRmgTerrainPainter::getWidth() const
+u32 TTerrainPlacementOp::_TImpl::getWidth() const
 {
     return m_size.m_x;
 }
 
-u32 TRmgTerrainPainter::getHeight() const
+u32 TTerrainPlacementOp::_TImpl::getHeight() const
 {
     return m_size.m_y;
 }
@@ -1175,7 +1165,7 @@ u32 TRmgTerrainPainter::getHeight() const
 // The cell's fields are assigned directly, as the /Od SoD 3.1 game's
 // initializePackedCell does (0x6bb7c0): it has no packed-cell setters.
 MAC_ADDRESS(0x2550f0, 0xc4)
-void TRmgTerrainPainter::setTile(
+void TTerrainPlacementOp::_TImpl::setTile(
     const TTilePoint& point, const TRmgTerrainTile& tile)
 {
     m_adapter->setTile(point, tile);
@@ -1189,7 +1179,7 @@ void TRmgTerrainPainter::setTile(
 
 // The configured paint terrain by reference; _validateTile reads it
 // through this accessor. Provisional name.
-const s32& TRmgTerrainPainter::getPaintTerrain() const
+const s32& TTerrainPlacementOp::_TImpl::getPaintTerrain() const
 {
     return m_paintTerrain;
 }
@@ -1201,7 +1191,7 @@ const s32& TRmgTerrainPainter::getPaintTerrain() const
 // and the game is too since getTerrain reads the cell field.
 VA(0x005b4960, 0x1b2)
 MAC_ADDRESS(0x255ef0, 0x11c)
-void TRmgTerrainPainter::paintRectangle(
+void TTerrainPlacementOp::_TImpl::paintRectangle(
     u32 x, u32 y,
     u32 rectangleWidth, u32 rectangleHeight)
 {
@@ -1226,7 +1216,7 @@ void TRmgTerrainPainter::paintRectangle(
 // computeAdjacentDirs__37_GLOBAL_.N.TerrainPlacement.cpp...); the /Od SoD
 // 3.1 game calls it with the painter as this (0x6bfd80): a member here.
 MAC_ADDRESS(0x258a64, 0x3c)
-inline void TRmgTerrainPainter::computeAdjacentDirs(
+inline void TTerrainPlacementOp::_TImpl::computeAdjacentDirs(
     const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const
 {
     ::computeAdjacentDirs(getWidth(), getHeight(), point.x(), point.y(), available);
@@ -1242,7 +1232,7 @@ inline void TRmgTerrainPainter::computeAdjacentDirs(
 VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
-void TRmgTerrainPainter::_placeTile(const TTilePoint& point)
+void TTerrainPlacementOp::_TImpl::_placeTile(const TTilePoint& point)
 {
     setTile(point, TRmgTerrainTile(m_paintTerrain, _pickFullTile(point, m_paintTerrain)));
 
@@ -1307,7 +1297,7 @@ void TRmgTerrainPainter::_placeTile(const TTilePoint& point)
 
 VA(0x005b50f0, 0x34e)
 MAC_ADDRESS(0x2565ac, 0x638) // anchor-callee 0x5b4c72, 0x5b50dd; thiscall, ret 4
-void TRmgTerrainPainter::_validTilePlaced(const TTilePoint& point)
+void TTerrainPlacementOp::_TImpl::_validTilePlaced(const TTilePoint& point)
 {
     if (point.y() > 0
         && getTerrain(TTilePoint(point.x(), point.y() - 1)) != m_paintTerrain) {
@@ -1356,12 +1346,12 @@ void TRmgTerrainPainter::_validTilePlaced(const TTilePoint& point)
 // Own-terrain checks share the predicates used with the selected paint
 // terrain. Retail retains the nested predicate in the horizontal check and expands
 // the vertical check at the four adjacent-row/column probes.
-inline bool TRmgTerrainPainter::isInvalidHoriz(const TTilePoint& point)
+inline bool TTerrainPlacementOp::_TImpl::isInvalidHoriz(const TTilePoint& point)
 {
     return wouldBeInvalidHoriz(point, getTerrain(point));
 }
 
-inline bool TRmgTerrainPainter::isInvalidVert(const TTilePoint& point)
+inline bool TTerrainPlacementOp::_TImpl::isInvalidVert(const TTilePoint& point)
 {
     return wouldBeInvalidVert(point, getTerrain(point));
 }
@@ -1374,7 +1364,7 @@ inline bool TRmgTerrainPainter::isInvalidVert(const TTilePoint& point)
 // Keep the separation helper's byte result as the direct final return:
 // booleanizing it changed the exact destructor comparisons in prior probes.
 MAC_ADDRESS(0x2588c4, 0x1a0)
-inline bool TRmgTerrainPainter::isInvalid(const TTilePoint& point)
+inline bool TTerrainPlacementOp::_TImpl::isInvalid(const TTilePoint& point)
 {
     if (isInvalidHoriz(point) || isInvalidVert(point))
         return true;
@@ -1398,7 +1388,7 @@ inline bool TRmgTerrainPainter::isInvalid(const TTilePoint& point)
 VA_AT(h3maped, 0x004bbd01, 0x2cb)
 VA(0x005b5440, 0x628)
 MAC_ADDRESS(0x256be4, 0x630) // anchor-callee 0x5b7358; thiscall, ret 4; retail-only
-void TRmgTerrainPainter::_validateTile(const TTilePoint& point)
+void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
 {
     if (isInvalidVert(point)) {
         if (isInvalid(TTilePoint(point.x(), point.y() - 1))
@@ -1488,7 +1478,7 @@ void TRmgTerrainPainter::_validateTile(const TTilePoint& point)
 // local there; the shared source matches all 1495 editor and 2215 game bytes.
 VA(0x005b5a70, 0x8a7)
 MAC_ADDRESS(0x257214, 0xd54)
-void TRmgTerrainPainter::_processTransitions()
+void TTerrainPlacementOp::_TImpl::_processTransitions()
 {
     std::vector<b8> edgeCounts(getWidth() * getHeight());
     TTilePoint point;
@@ -1564,18 +1554,18 @@ void TRmgTerrainPainter::_processTransitions()
 
                 TGroundShape groundShape;
                 TFlippedState flip;
-                groundShape = computeGroundShape(neighbours, &flip);
+                groundShape = _computeGroundShape(neighbours, &flip);
                 if (groundShape == SHAPE_N_W_BLEND) {
-                    if (isOutsideDiag(point, flip))
+                    if (_isOutsideDiag(point, flip))
                         groundShape = SHAPE_N_W_DIAG_BLEND;
                 } else if (groundShape == SHAPE_N_W_HARD) {
-                    if (isOutsideDiag(point, flip))
+                    if (_isOutsideDiag(point, flip))
                         groundShape = SHAPE_N_W_DIAG_HARD;
                 } else if (groundShape == SHAPE_SE_BLEND) {
-                    if (isInsideDiag(point, flip))
+                    if (_isInsideDiag(point, flip))
                         groundShape = SHAPE_SE_DIAG_BLEND;
                 } else if (groundShape == SHAPE_SE_HARD) {
-                    if (isInsideDiag(point, flip))
+                    if (_isInsideDiag(point, flip))
                         groundShape = SHAPE_SE_DIAG_HARD;
                 }
 
@@ -1622,9 +1612,9 @@ void TRmgTerrainPainter::_processTransitions()
 // (a project spelling) is vetoed by the editor's /O1 limit (18/12); with the
 // field reads both images are exact.
 VA_AT(h3maped, 0x004bc5a3, 0x4d)
-TRmgTerrainTile TRmgTerrainPainter::getTile(const TTilePoint& point)
+TRmgTerrainTile TTerrainPlacementOp::_TImpl::getTile(const TTilePoint& point) const
 {
-    TRmgPackedTerrainCell* cell = getPackedCell(point);
+    const TRmgPackedTerrainCell* cell = getPackedCell(point);
     TRmgTerrainTile tile;
     tile.m_terrain = cell->m_terrain;
     tile.m_frame = cell->m_frame;
@@ -1635,7 +1625,7 @@ TRmgTerrainTile TRmgTerrainPainter::getTile(const TTilePoint& point)
 
 VA(0x005b6320, 0x107)
 MAC_ADDRESS(0x25803c, 0x160)
-bool TRmgTerrainPainter::wouldBeInvalidHoriz(
+bool TTerrainPlacementOp::_TImpl::wouldBeInvalidHoriz(
     const TTilePoint& point, s32 terrain)
 {
     return point.m_x > 0 && point.m_x < getWidth() - 1
@@ -1645,7 +1635,7 @@ bool TRmgTerrainPainter::wouldBeInvalidHoriz(
 
 VA(0x005b6430, 0x106)
 MAC_ADDRESS(0x25819c, 0x160)
-bool TRmgTerrainPainter::wouldBeInvalidVert(
+bool TTerrainPlacementOp::_TImpl::wouldBeInvalidVert(
     const TTilePoint& point, s32 terrain)
 {
     return point.m_y > 0 && point.m_y < getHeight() - 1
@@ -1668,7 +1658,7 @@ bool TRmgTerrainPainter::wouldBeInvalidVert(
 // separate temporaries contradict it.)
 VA(0x005b6540, 0x2ca)
 MAC_ADDRESS(0x2582fc, 0x4f8) // anchor-callee 0x5b58f8, 0x5b681e; retail-only
-void TRmgTerrainPainter::computeAdjacentSimilar(
+void TTerrainPlacementOp::_TImpl::computeAdjacentSimilar(
     const TTilePoint& point, b8* matches)
 {
     s32 terrain = getTerrain(point);
@@ -1705,7 +1695,7 @@ void TRmgTerrainPainter::computeAdjacentSimilar(
 // keeps the game exact; removing the shared exit alone falls short in both.
 VA(0x005b6810, 0x84)
 MAC_ADDRESS(0x2587f4, 0xd0)
-bool TRmgTerrainPainter::hasMultipleAdjSimilarSpans(const TTilePoint& point)
+bool TTerrainPlacementOp::_TImpl::hasMultipleAdjSimilarSpans(const TTilePoint& point)
 {
     b8 matches[TILE_DIR_COUNT];
     computeAdjacentSimilar(point, matches);
@@ -1737,7 +1727,7 @@ bool TRmgTerrainPainter::hasMultipleAdjSimilarSpans(const TTilePoint& point)
 
 VA(0x005b68a0, 0x2ff)
 MAC_ADDRESS(0x258aa0, 0x478)
-void TRmgTerrainPainter::getTransitions(
+void TTerrainPlacementOp::_TImpl::getTransitions(
     const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT])
 {
     s32 terrain = getTerrain(point);
@@ -1777,18 +1767,18 @@ void TRmgTerrainPainter::getTransitions(
 VA(0x005b6ba0, 0x24c)
 MAC_ADDRESS(0x258f18, 0x360)
 VA_AT(h3maped, 0x004bcb91, 0x1b1)
-bool TRmgTerrainPainter::isOutsideDiag(
-    const TTilePoint& point, const TFlippedState& flip)
+bool TTerrainPlacementOp::_TImpl::_isOutsideDiag(
+    const TTilePoint& point, const TFlippedState& flip) const
 {
     // Retail construction guard byte 0x6a52a0 (tested and set in this body).
-    DATA_COMPGEN_GUARD(0x006a52a0, firstDiagonalOffsetsGuard, firstDiagonalOffsets)
+    DATA_COMPGEN_GUARD(0x006a52a0, aakDiagOffsetGuard, aakDiagOffset)
 
     // The guarded initializer registers atexit(0x5b6df0), this table's empty
     // cleanup, placed right after this function.
-    VA_COMPGEN(0x005b6df0, 0x1, STATIC_DTOR, firstDiagonalOffsets)
-    VA_COMPGEN_AT(h3maped, 0x004bcd42, 0x1, STATIC_DTOR, firstDiagonalOffsets)
+    VA_COMPGEN(0x005b6df0, 0x1, STATIC_DTOR, aakDiagOffset)
+    VA_COMPGEN_AT(h3maped, 0x004bcd42, 0x1, STATIC_DTOR, aakDiagOffset)
     DATA(0x006A5260)
-    static const TPoint<int> firstDiagonalOffsets[4][2] = {
+    static const TPoint<int> aakDiagOffset[4][2] = {
         { TPoint<int>(-1, 1), TPoint<int>(1, -1) },
         { TPoint<int>(1, 1), TPoint<int>(-1, -1) },
         { TPoint<int>(-1, -1), TPoint<int>(1, 1) },
@@ -1796,7 +1786,7 @@ bool TRmgTerrainPainter::isOutsideDiag(
     };
     s32 terrain = getTerrain(point);
     s32 index = (flip.m_flipY << 1) | flip.m_flipX;
-    const TPoint<int>* pair = firstDiagonalOffsets[index];
+    const TPoint<int>* pair = aakDiagOffset[index];
     TTilePoint nearby(
         clampToRange(
             0, static_cast<s32>(point.x()) + pair[0].x(), static_cast<s32>(m_size.x()) - 1),
@@ -1819,20 +1809,20 @@ bool TRmgTerrainPainter::isOutsideDiag(
 //   o ? ?
 VA(0x005b6e00, 0x1b3)
 MAC_ADDRESS(0x259278, 0x288)
-bool TRmgTerrainPainter::isInsideDiag(
-    const TTilePoint& point, const TFlippedState& flip)
+bool TTerrainPlacementOp::_TImpl::_isInsideDiag(
+    const TTilePoint& point, const TFlippedState& flip) const
 {
     // Retail construction guard byte 0x6a3d64 (tested and set in this body).
-    DATA_COMPGEN_GUARD(0x006a3d64, neighborOffsetsGuard, neighborOffsets)
+    DATA_COMPGEN_GUARD(0x006a3d64, akDiagOffsetGuard, akDiagOffset)
 
     // atexit(0x5b6fc0): the table's empty cleanup, right after this function.
-    VA_COMPGEN(0x005b6fc0, 0x1, STATIC_DTOR, neighborOffsets)
+    VA_COMPGEN(0x005b6fc0, 0x1, STATIC_DTOR, akDiagOffset)
     DATA(0x006A3D68)
-    static const TPoint<int> neighborOffsets[4] = {
+    static const TPoint<int> akDiagOffset[4] = {
         TPoint<int>(2, 2), TPoint<int>(-2, 2), TPoint<int>(2, -2), TPoint<int>(-2, -2)
     };
     s32 terrain = getTerrain(point);
-    const TPoint<int>& offset = neighborOffsets[(flip.m_flipY << 1) | flip.m_flipX];
+    const TPoint<int>& offset = akDiagOffset[(flip.m_flipY << 1) | flip.m_flipX];
     TTilePoint nearby(
         clampToRange(0, static_cast<s32>(point.x()) + offset.x(), static_cast<s32>(getWidth()) - 1), point.y());
     if (getTerrain(nearby) != terrain)
@@ -1852,7 +1842,7 @@ bool TRmgTerrainPainter::isInsideDiag(
 VA(0x005b6fd0, 0x271)
 MAC_ADDRESS(0x259500, 0x444)
 VA_AT(h3maped, 0x004bce6d, 0x156)
-s32 TRmgTerrainPainter::getTransitionStrength(
+s32 TTerrainPlacementOp::_TImpl::getTransitionStrength(
     const TTilePoint& point, s32 terrain)
 {
     u32 strength = m_transitionStrength;
@@ -1892,14 +1882,14 @@ s32 TRmgTerrainPainter::getTransitionStrength(
 // paintRectangle and _placeTile) and expands the other in _processTransitions.
 MAC_ADDRESS(0x259944, 0x54)
 VA_AT(h3maped, 0x004bcfc3, 0x22)
-s32 TRmgTerrainPainter::_pickFullTile(const TTilePoint& point, s32 terrain)
+s32 TTerrainPlacementOp::_TImpl::_pickFullTile(const TTilePoint& point, s32 terrain)
 {
     s32 strength = getTransitionStrength(point, terrain);
     return g_rmgTerrainRules[terrain]->pickFullTile(strength);
 }
 
 MAC_ADDRESS(0x259998, 0x60)
-s32 TRmgTerrainPainter::_pickFullTile(
+s32 TTerrainPlacementOp::_TImpl::_pickFullTile(
     const TTilePoint& point, s32 terrain, s32 oldFrame)
 {
     s32 strength = getTransitionStrength(point, terrain);
@@ -1910,7 +1900,7 @@ s32 TRmgTerrainPainter::_pickFullTile(
 // and destructor. Preserve one ordinary completion helper and the canonical
 // set erase(key); its distance walk expands only at the change site.
 MAC_ADDRESS(0x257f68, 0xd4)
-void TRmgTerrainPainter::finish()
+void TTerrainPlacementOp::_TImpl::finish()
 {
     do {
         while (m_repairPoints.size()) {
@@ -1941,7 +1931,7 @@ void TRmgTerrainPainter::finish()
 // iterator-local copies drop its body-saved flag, and moving
 // _processTransitions() into both callers lowers the brush destructor.
 MAC_ADDRESS(0x255ea4, 0x4c)
-s32 TRmgTerrainPainter::changeTerrain(s32 terrain, s32 strength)
+s32 TTerrainPlacementOp::_TImpl::changeTerrain(s32 terrain, s32 strength)
 {
     s32 previous = m_paintTerrain;
     finish();
@@ -1953,7 +1943,7 @@ s32 TRmgTerrainPainter::changeTerrain(s32 terrain, s32 strength)
 VA_AT(h3maped, 0x004bcfe5, 0x10)
 void TTerrainPlacementOp::repaintMap(TAbstractMap* map, u32 specialTileFrequency)
 {
-    TRmgTerrainPainter::repaintMap(map, specialTileFrequency);
+    _TImpl::repaintMap(map, specialTileFrequency);
 }
 
 // Both the editor (0x4bd0b4, 0x4bd0d1) and the game emit the owning
@@ -1962,7 +1952,7 @@ void TTerrainPlacementOp::repaintMap(TAbstractMap* map, u32 specialTileFrequency
 // ~TTerrainPlacementOp at 0x259aa4.
 VA(0x005b76f0, 0x209)
 MAC_ADDRESS(0x259be4, 0xb8) // anchor-callee 0x5b76e0; retained painter destructor
-inline TRmgTerrainPainter::~TRmgTerrainPainter()
+inline TTerrainPlacementOp::_TImpl::~_TImpl()
 {
     finish();
 }
@@ -1971,8 +1961,9 @@ VA(0x005b7250, 0x9a)
 MAC_ADDRESS(0x2599f8, 0xac) // anchor-callee 0x54017e; allocation and throw RTTI
 TTerrainPlacementOp::TTerrainPlacementOp(
     TTerrainPlacementOp::TAbstractMap* map, s32 terrain, s32 strength)
-    : m_painter(new TRmgTerrainPainter(map, terrain, strength))
+    : m_painter(new _TImpl(map, terrain, strength))
 {
+    SIZE(_TImpl, 0x44);
     if (!m_painter.get())
         throw TAllocationFailure();
 }

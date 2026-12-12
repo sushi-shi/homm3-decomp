@@ -10,7 +10,7 @@
 
 // Four retail bodies in two other compilands call the mask builder and walk
 // the table straight afterwards: 0x4f9f00 and 0x4fa3c0 (the compiland between
-// levelupwindow.obj and lodfile.obj) and TRmgTerrainPainter's 0x5b4b20 and
+// levelupwindow.obj and lodfile.obj) and TTerrainPlacementOp::_TImpl's 0x5b4b20 and
 // 0x5b5440. 0x4f9f00 is the proof of the pairing - it calls 0x5bc910 with the
 // mask on its own frame, then loops `edx` from 0x6a80a8 to 0x6a80e8 in steps
 // of eight while indexing that same mask by the loop counter.

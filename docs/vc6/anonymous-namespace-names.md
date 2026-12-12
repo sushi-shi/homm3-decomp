@@ -466,46 +466,63 @@ between 30 and 206. The rock table at 0x6a4158 follows the snow
 traits and precedes the sand traits, constraining its key within
 that namespace to the interval between 22 and 86.
 
-**Provisional.** Use the shared filename in the game directory.
-TerrainPlacement comes 39 objects after ObjectType on the link
-line. At 106 seconds per 29 objects this gives 01:30:13.55 UTC.
-The nearest second satisfying both constraints is 01:30:34, with
-namespace number 3179525853 and keys 157 and 76. The other nearby
-possibility, 01:29:53, gives 45 and 80 but leaves only five seconds
-for the six objects following the estimated SpellDefs time.
-Neither constraint fixes the positions of the function-local tables
-or their guards.
-
 #### Reflections and the diagonal probes
 
-**Proven.** Loki's symbols for `computeGroundShape`, `isOutsideDiag`
-and `isInsideDiag` put `TTransType`, `TGroundShape` and `TFlippedState`
-in the file's anonymous namespace. The two diagonal tests take a
+**Proven.** Loki's file-local `computeGroundShape`, `isOutsideDiag`
+and `isInsideDiag` use the anonymous namespace's `TTransType`,
+`TGroundShape` and `TFlippedState`. The two diagonal tests take a
 flipped state by value in Loki. SoD 3.1 passes its address at 0x6c02eb.
-The Windows images only write the two arrays of signed point offsets
-during initialization.
+At 0x6bee7e the caller passes two addresses to the selector and takes
+the ground shape in EAX. In the Complete editor the three guard tests
+are at 0x4bb07c, 0x4bcba0 and 0x4bcd49. The stores that follow identify
+arrays of 8, 64 and 32 bytes respectively.
 
-**Reconstructed.** The two diagonal tables are const, like the other
-signed neighbour offsets in the editor. The outer probe selects two
-diagonal neighbours. For the inner probe each coordinate selects a
-two-tile step along one axis. The reflection table is mutable in the
-reconstruction because making it const changes the selector's code.
+**Reconstructed.** The private implementation class follows the same
+pattern as `TGameMap::_TImpl` and `TGameMap::TLayer::_TImpl` in Loki.
+In `TTerrainPlacementOp::_TImpl` the two probes are private const
+members. Both take a point and flipped state by const reference. The
+selector is a private static member taking a const reference to eight
+transitions and a pointer to the output flip. These choices enter the
+decorated names of both the arrays and their guards.
 
-**Provisional.** The object files constrain the same source names in
-two different namespace and calling convention contexts. Each column
-shows the VC6 key between the neighbouring retail keys.
+Each editor's RTTI gives its own path and namespace number. Start at the
+constructor for `TNormalTerrainTypeTraits` (0x4ba868 in Complete). The
+ten preceding initializers store the masks in terrain ID order. Use the
+destinations of those stores to locate the fixed keys 30, 206, 243, 262,
+467, 528, 794, 832, 952 and 991 in memory. Identify each guard by its
+test and each table by the lowest store in its initializer. The first
+store can have a nonzero offset.
 
-| Table | Game | Map editor |
-| --- | --- | --- |
-| `neighborOffsets` | Lava 30 < 144 < traits 157 | traits 567 < 682 < Subterranean 794 |
-| `firstDiagonalOffsets` | Snow 262 < 338 < Rough 467 | Lava 30 < 103 < Rock 206 |
-| `reflectionCases` | Grass 952 < 955 < Sand 991 | Rock 206 < 224 < Dirt 243 |
+The columns give the VC6 file-scope keys. Each pair is guard / array.
+Sorting by key together with the masks predicts every position in all
+six editors. The German and French executables share a namespace number
+and order and count once.
 
-`neighborOffsets` describes the cells inspected by the inner probe.
-`akSecondStepOffsets` also fits. `reflectionCases` describes the four
-ways the selector reads the reflected neighbours. The table keys alone
-cannot establish the guard positions. In the game the first two probe
-guards have keys 123 and 350. The selector guard has key 808 and needs
-to follow 350 before Rough. In the editor both the inner probe and
-selector guards belong before the outer table, and the outer guard
-belongs between Swamp and the traits. These guard positions remain open.
+| Image | Namespace number | Traits | `_computeGroundShape` | `_isOutsideDiag` | `_isInsideDiag` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Complete editor | 1837512156 | 567 | 140 / 234 | 542 / 197 | 129 / 638 |
+| SoD 3.0 editor | 1257830485 | 378 | 286 / 119 | 833 / 912 | 956 / 746 |
+| Buka SoD 2000 | 2385216037 | 403 | 499 / 944 | 443 / 513 | 378 / 814 |
+| German SoD 2000 | 1464730228 | 76 | 742 / 20 | 1000 / 452 | 41 / 909 |
+| CD Projekt 2002 | 2548212396 | 444 | 157 / 942 | 33 / 253 | 277 / 427 |
+| Buka 2003 | 2280312411 | 798 | 714 / 417 | 112 / 774 | 947 / 650 |
+| Complete game | 1558926156 | 173 | 464 / 986 | 368 / 352 | 136 / 166 |
+
+The guards are `$S102`, `$S104` and `$S106` in source order. The
+corresponding const arrays are `akFlipped[4]`, `aakDiagOffset[4][2]`
+and `akDiagOffset[4]`. The prefix distinguishes a single offset from a
+pair for each reflection. Direct construction of the four flips and
+the default flip agrees with the calls at 0x6bbe40 and 0x6bc801 in
+SoD 3.1. The const table allows both builds to use those direct calls.
+
+**Game clock.** The earlier estimate of 01:30:34 UTC considered only
+the two trait constraints. Keep the provisional path
+`C:\Dev\Heroes 3 Exp 2\Game\TerrainPlacement.cpp` and the compiler's
+`/Gr` convention for the static selector. Of the 3,600 seconds from
+01:00:00 through 01:59:59 UTC on September 1, 2000, only 01:31:05
+satisfies both trait constraints and the order of the two diagonal
+tables and guards. This gives the rock table key 36. The selector guard
+then falls between 368 and Rough (467), and its array between Grass
+(952) and Sand (991). Those two predictions did not enter the clock
+selection. The second is reconstructed conditional on the path and
+source declarations. The retail image has no timestamp for this object.

@@ -158,7 +158,7 @@ the choice is listed here, to be revisited together.
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
 | `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
 | `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | both read `terrain.h` for the masks and `terrain_type.h` for water and rock | the two headers represent one terrain domain. The position relative to `lineplacement.h` is inferred. |
-| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the unsigned point constructor precedes the masks but still follows both destructors |
+| `rmg_terrain.cpp` | ten masks behind `TTerrainPlacementOp::_TImpl::~_TImpl` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the unsigned point constructor precedes the masks but still follows both destructors |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
 
 Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
@@ -1333,14 +1333,13 @@ name a bucket can choose:
   covers objecttype, creaturetype, spelldefs, artifact and objnames.
   In artifact, the byte at 0x6938d4 goes directly after the masks. This
   recovers eight bytes of alignment in the following objects.
-- **rmg_terrain**. The [provisional game path and second](../vc6/anonymous-namespace-names.md#terrainplacementcpp)
-  put the rock table between the snow and sand traits. With the
-  [signed offsets and reflection cases](../vc6/anonymous-namespace-names.md#reflections-and-the-diagonal-probes)
-  the inner probe's guard and offsets are at 0x6a3d64 and 0x6a3d68.
-  This places the traits at 0x6a3d88 through 0x6a5253 and the outer
-  probe's offsets and guard at 0x6a5260 and 0x6a52a0. The selector guard
-  belongs in the next byte. It still comes out after the Subterranean
-  mask and shifts the final masks and reflection cases by four bytes.
+- **rmg_terrain**. The [six editor builds](../vc6/anonymous-namespace-names.md#reflections-and-the-diagonal-probes)
+  constrain the three private methods of `TTerrainPlacementOp::_TImpl`.
+  The reconstructed game second puts the inner probe's guard and
+  offsets at 0x6a3d64 and 0x6a3d68. The traits occupy 0x6a3d88 through
+  0x6a5253. The outer probe's array starts at 0x6a5260. Its guard at
+  0x6a52a0 and the selector guard at 0x6a52a1 share a word. The four
+  flips start at 0x6a52b8, between the grass and sand masks.
 - **forcefeedback** has a proven compile second. Its guard has key 171,
   the namespace has 337, and the empty `t_initializer` belongs after
   the map and origin and before the four explicit zeros. Calling the

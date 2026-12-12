@@ -304,7 +304,7 @@ the rule that produces these measurements is in the next section:
   rmg, after `tiles.h` in rmg_terrain) and `/YX` put their masks after
   `usesBitmapIcon` (rmg; retail: four around `TRmgTreasureGroup::tryAddObject`,
   six after), after `pickTransitionTile` (rmg_terrain; retail: after
-  `~TRmgTerrainPainter`) and after the slot-traits classes (objecttype;
+  `TTerrainPlacementOp::_TImpl::~_TImpl`) and after the slot-traits classes (objecttype;
   retail: after `~ctype<char>`, before the `<iostream>` pair).
 - Answered (2026-12-03, `link-diff` reworked): the trial's rises were the
   comparison's, not the objects'.
@@ -438,7 +438,7 @@ from this tree:
 | --- | --- | --- |
 | `objecttype` | behind `ctype<char>`'s members, ahead of `??_GTObjectSlotTraits`, `<iostream>`'s pair, `strstreambuf`, all of it between `basic_istream::ipfx` and `bitset<48>::flip` | 61,402 to about 62,800; `objecttype.h`, `<iostream>`, `<strstream>` next in that order |
 | `rmg` | four, `TRmgTreasureGroup::tryAddObject`, six | 79,480 to 79,640 when the whole block is precompiled; then `objecttype.h` and `terrainplacement.h` at once (`TTerrainPlacementOp::TAbstractMap`'s destructor lands 5.7 to 6.7 KB behind the first mask, at 0x5361a0), and `type_random_map::getMapItem` 21.3 to 22.0 KB behind it (0x5378e0, with `lineplacement.h`'s two `TAbstractMap` deleting destructors behind it) |
-| `rmg_terrain` | behind `~TRmgTerrainPainter`, ahead of the template tail | 88,400 to 113,500 |
+| `rmg_terrain` | behind `TTerrainPlacementOp::_TImpl::~_TImpl`, ahead of the template tail | 88,400 to 113,500 |
 | `rmg_river`, `rmg_road` | behind the trailing guard | above 59,400 (the source's whole stream) |
 | `rmg_voronoi` | behind the last template body, ahead of the guard | 61,000 to 68,000, with `rmg.h`'s `TRmgVector` operators not precompiled or ahead of offset 8,700 |
 
@@ -453,7 +453,7 @@ See [link layout](../reference/link-layout.md#sources-compiled-against-a-precomp
 for the current includes and the three images' initializer tables.
 
 - `rmg_terrain`: first mask at 74,945, the ten behind
-  `~TRmgTerrainPainter` as in retail (the table's 88,400 to 113,500 was
+  `TTerrainPlacementOp::_TImpl::~_TImpl` as in retail (the table's 88,400 to 113,500 was
   measured with another include order and is not derived again).
 - `rmg`: the includes ahead of `rmg.h` put the first mask at 80,405 and all
   ten between `canFitObject` and `tryAddObject`; retail's four, function,
