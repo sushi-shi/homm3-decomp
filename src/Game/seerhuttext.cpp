@@ -27,12 +27,14 @@ VA_COMPGEN(0x0056bed0, 0x56, CLASS_CTOR, TSeerHutQuestText)
 
 VA_COMPGEN(0x0056bf30, 0xF4, IMPLICIT_DTOR, TSeerHutQuestText)
 
-DATA(0x0069e728) TSeerHutTextColumn g_questGuardTextColumns[3];
+// Retail walks this table first, ahead of g_seerHutTextColumns (266);
+// name chosen for its .bss bucket (183), no native spelling.
+DATA(0x0069e728) TSeerHutTextColumn g_questGuardColumns[3];
 // Initial contents recovered from the pinned Complete image.
 // The quest readers use 52 contiguous strings per column; the loader's
 // aggregate owns their construction. The two cells point to the seer-hut columns and quest-guard columns.
 DATA(0x0068320c) const TSeerHutTextColumn* g_seerHutQuestText = g_seerHutTextColumns;
-DATA(0x00683210) const TSeerHutTextColumn* g_questGuardText = g_questGuardTextColumns;
+DATA(0x00683210) const TSeerHutTextColumn* g_questGuardText = g_questGuardColumns;
 
 DATA(0x0069faa8) std::vector<std::string> g_seerHutNames;
 
@@ -90,7 +92,7 @@ bool InitializeSeerHutText()
 
     for (int c = 0; c < 3; ++c) {
         loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[c], c + 1);
-        loadSeerHutTextColumn(sheet, &g_questGuardTextColumns[c], c + 4);
+        loadSeerHutTextColumn(sheet, &g_questGuardColumns[c], c + 4);
     }
 
     for (int row = 50; row < sheet->GetNumberOfRows(); ++row) {

@@ -447,7 +447,11 @@ public:
     signed char mageLevel;
     short population[14];
     signed char bIsGrouped;
-    unsigned char ManaVortexFull;
+    // bool: the /Od SoD 3.1 town::load (0x6ce2f0) stores `(char_buffer & 1)
+    // != 0` here (neg/sbb/neg; VC6 emits none for a bare `& 1`, whatever the
+    // target), the comparison a bool target is given; Dreamcast's CodeView
+    // unsigned char (0x20) is also what a lowered bool reads as.
+    bool ManaVortexFull;
     // UNSIGNED, byte-proven by game::calculate_production's special-
     // building arm: retail tests it `mov al,[esi+0x34] / test al,al /
     // jbe` and widens it `and eax,0xff`. A signed `char` gives `jle` and

@@ -36,13 +36,15 @@ border::~border()
 {
 }
 
-// Complete removes widget's focusable storage (see widget.h). The derived
-// constructors inline this forwarding call to widget::initialize.
+// Complete removes widget's focusable storage (see widget.h), and the
+// parameter with it: the /Od SoD 3.1 body (0x495f70) takes six arguments
+// (ret 0x18) where Dreamcast's takes a seventh `focusable`, and its four
+// derived constructors push six. The derived constructors inline this
+// forwarding call to widget::initialize.
 DC_ADDRESS(0x054408, 0x36)
 MAC_ADDRESS(0x05e32c, 0x20)
 DC_LOC(67, 4)
-void border::initialize(int x, int y, int w, int h, int id, int style,
-                        bool focusable)
+void border::initialize(int x, int y, int w, int h, int id, int style)
 {
     widget::initialize(x, y, w, h, id, style);
 }

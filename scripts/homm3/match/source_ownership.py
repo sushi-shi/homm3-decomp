@@ -1691,8 +1691,10 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             continue  # No line, so no entry in the source-order stream.
         if d.declaration_only_type:
             # An explicitly reviewed coverage gap carries no invented source
-            # line. Require the exact declared interface and one in-class
-            # header body; it cannot waive a located body or an overload.
+            # line. Require the exact declared interface and one inline
+            # header body, in its class or behind it (an `inline` definition
+            # after the class, as CTimer::elapsed stands with start and
+            # stop); it cannot waive a located body or an overload.
             # A class template's member spells its parameters (T) where
             # CodeView records the declared instantiation's arguments, so
             # the definition's types are instantiated with the declaration's
@@ -1721,10 +1723,10 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
                      and type_identity(o.return_type)
                      == type_identity(instantiate(d.return_type, declared_by(o)))]
             if (len(exact) != 1 or len(written) != 1 or not d.inline or not d.member
-                    or d.class_offset is None or not d.file.startswith('include/')
+                    or not d.file.startswith('include/')
                     or d.inline_origin or d.va is not None):
                 errors.append(f'DECLARATION_ONLY {where}: review must identify one '
-                              'unlocated declaration with the exact interface and an in-class header body')
+                              'unlocated declaration with the exact interface and an inline header body')
                 continue
             identity = ('declaration', procedure_name(exact[0].name), exact[0].type_index)
             prior = bindings.get(identity)

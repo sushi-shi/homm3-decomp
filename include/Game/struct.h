@@ -204,9 +204,13 @@ public:
         m_version = g_installedGameContext;
     }
 
+    // The /Od SoD 3.1 body (0x674750) takes a third argument it does not
+    // read (`ret 0xc`): the joining players' versions, which SetupLoadGameMode
+    // and SetupNewGameMode pass (the hot-seat seats the installed context).
+    // Dreamcast's older signature has two.
     DC_ADDRESS(0x1473cc, 0x2c)
     DC_LOC(346, 5)
-    CNetPlayerInfo(char* _sName, unsigned long _dpid)
+    CNetPlayerInfo(char* _sName, unsigned long _dpid, int version)
     {
         dpid = _dpid;
         strcpy(sName, _sName);

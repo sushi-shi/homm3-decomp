@@ -28,7 +28,12 @@ static int MainMenuHandler(message& msg);
 #include "widget.h"
 #include "winmgr.h"
 
-DATA(0x00699660) static TMainMenu* mainMenu;
+// The open main menu: the constructor sets it, the destructor clears it.
+// Dreamcast's `mainMenu` is a global of kb.obj; retail's cell is this
+// object's and walks between the Swamp and Subterranean masks, where
+// `mainMenu` (295) cannot. Name chosen for its .bss bucket; no native
+// spelling.
+DATA(0x00699660) static TMainMenu* g_activeMainMenu;
 // Set after the one-time missing-CD notice has been shown. The constructor
 // uses it only as the persistent suppression latch; the disk-space check has
 // its own static local in MainMenuHandler.
@@ -59,7 +64,7 @@ DC_LOC(66, 44)
 TMainMenu::TMainMenu()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    mainMenu = this;
+    g_activeMainMenu = this;
     bShowCDMessage = gbNoCDRom && !bShowedMessage;
 
     Widgets.reserve(NWIDGETS);
@@ -109,7 +114,7 @@ MAC_ADDRESS(0x11cbc4, 0xb4)
 DC_LOC(113, 7)
 TMainMenu::~TMainMenu()
 {
-    mainMenu = NULL;
+    g_activeMainMenu = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
@@ -183,10 +188,10 @@ static int MainMenuHandler(message& msg)
         check_disk_space = false;
     }
 
-    if (mainMenu->bShowCDMessage && !done) {
+    if (g_activeMainMenu->bShowCDMessage && !done) {
         const char* fill = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
-        mainMenu->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
+        g_activeMainMenu->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
         if (g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
             g_cdRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
@@ -211,7 +216,7 @@ static int MainMenuHandler(message& msg)
 #endif
         }
         bShowedMessage = true;
-        mainMenu->bShowCDMessage = false;
+        g_activeMainMenu->bShowCDMessage = false;
     }
 
     PollSound();
@@ -259,27 +264,27 @@ static int MainMenuHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = mainMenu->findWidget(msg.mouseX, msg.mouseY);
+        int hoverID = g_activeMainMenu->findWidget(msg.mouseX, msg.mouseY);
         const int& hoverRef = hoverID;
         if (hoverRef != lastIMHoverID) {
             updatePlease = true;
             lastIMHoverID = hoverID;
             for (int id = TMainMenu::NEW_GAME_ID;
                  id <= TMainMenu::QUIT_ID; ++id) {
-                widget* w = mainMenu->GetWidget(id);
+                widget* w = g_activeMainMenu->GetWidget(id);
                 if (w)
                     w->send_message(widget::WIDGET_CLEAR_STATUS,
                                     widget::WIDGET_HIGHLIGHTED);
             }
             if (hoverID != -1) {
-                mainMenu->GetWidget(hoverID)->send_message(
+                g_activeMainMenu->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }
         }
     }
 
     if (VideoNeedsUpdate() || updatePlease) {
-        mainMenu->DrawWindow(false, TMainMenu::NEW_GAME_ID,
+        g_activeMainMenu->DrawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
         gpWindowManager->UpdateScreen(520, 4, 250, 567);
         VideoDrawRects();

@@ -10,8 +10,7 @@ class border : public widget {
 public:
     border(int x, int y, int w, int h, int id, int style);
     border();
-    void initialize(int x, int y, int w, int h, int id, int style,
-                    bool focusable = false);
+    void initialize(int x, int y, int w, int h, int id, int style);
     virtual int Main(message& msg);  // slot 2, retail 0x44ff60
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;  // slot 4

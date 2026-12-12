@@ -780,7 +780,7 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
     m_border = NULL;
     m_sourceHeroIndex = -1;
     m_destinationHeroIndex = -1;
-    m_armySelectionPending = -1;
+    m_armySelectionPending = kSwapArmyAwaitingSource;
     m_sourceArmySlot = -1;
     m_destinationArmySlot = -1;
     m_givingToAlly = true;
@@ -1092,7 +1092,7 @@ void swapManager::DrawSelector()
             case kSwapSelectLeft:
                 switch (m_armySelectionPending)
                 {
-                case 0:
+                case kSwapArmySourceSelected:
                     x = m_sourceArmySlot * kSlotSize + kLeftArmyX - 2;
                     y = kArmyY - 2;
                     break;
@@ -1101,7 +1101,7 @@ void swapManager::DrawSelector()
             case kSwapSelectRight:
                 switch (m_armySelectionPending)
                 {
-                case 0:
+                case kSwapArmySourceSelected:
                     x = m_sourceArmySlot * kSlotSize + kRightArmyX - 2;
                     y = kArmyY - 2;
                     break;
@@ -1296,7 +1296,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
         {
             m_sourceHeroIndex = iHero;
             m_destinationHeroIndex = -1;
-            m_armySelectionPending = 0;
+            m_armySelectionPending = kSwapArmySourceSelected;
             m_sourceArmySlot = iMonster;
             m_destinationArmySlot = -1;
 

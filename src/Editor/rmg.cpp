@@ -419,11 +419,14 @@ bool type_quest_gold_def::requiresLinkedPlacement() { return true; }
 bool type_key_tent_def::requiresLinkedPlacement() { return true; }
 
 // Retail constructor defaults and overrides; 0x546257 compares map counts,
-// while 0x546270 compares per-zone counts. Names are role-derived.
+// while 0x546270 compares per-zone counts. Names are role-derived and
+// chosen for their .bss buckets: the game walks the map table between the
+// Snow and Rough masks and the zone table between Swamp and Subterranean;
+// no native spelling.
 DATA(0x0069CE4C)
-int g_rmgMapObjectLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
+int g_rmgMapCountLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x0069D1F4)
-int g_rmgZoneObjectLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
+int g_rmgZoneCountLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x00640718)
 static const TRmgObjectLimit g_rmgMapObjectLimitOverrides[30] = {
     { EVENT, 200 },
@@ -4110,14 +4113,14 @@ type_random_map_generator::type_random_map_generator(
                 m_disabledHeroes[hero] = 1;
         }
         for (int zoneObjectType = 0; zoneObjectType < ADVENTURE_OBJECT_TRAIT_COUNT; ++zoneObjectType)
-            g_rmgZoneObjectLimits[zoneObjectType] = 32000;
+            g_rmgZoneCountLimits[zoneObjectType] = 32000;
         for (int mapObjectType = 0; mapObjectType < ADVENTURE_OBJECT_TRAIT_COUNT; ++mapObjectType)
-            g_rmgMapObjectLimits[mapObjectType] = 32000;
+            g_rmgMapCountLimits[mapObjectType] = 32000;
         for (int mapLimit = sizeof(g_rmgMapObjectLimitOverrides) / sizeof(g_rmgMapObjectLimitOverrides[0]); mapLimit--;)
-            g_rmgMapObjectLimits[g_rmgMapObjectLimitOverrides[mapLimit].m_objectType]
+            g_rmgMapCountLimits[g_rmgMapObjectLimitOverrides[mapLimit].m_objectType]
                 = g_rmgMapObjectLimitOverrides[mapLimit].m_limit;
         for (int zoneLimit = sizeof(g_rmgZoneObjectLimitOverrides) / sizeof(g_rmgZoneObjectLimitOverrides[0]); zoneLimit--;)
-            g_rmgZoneObjectLimits[g_rmgZoneObjectLimitOverrides[zoneLimit].m_objectType]
+            g_rmgZoneCountLimits[g_rmgZoneObjectLimitOverrides[zoneLimit].m_objectType]
                 = g_rmgZoneObjectLimitOverrides[zoneLimit].m_limit;
         memset(m_fixedHumanPlayers, 0, sizeof(m_fixedHumanPlayers));
     }
@@ -9509,9 +9512,9 @@ type_object* type_random_map_generator::createTreasureObject(TRmgZone* zone,
             continue;
         if (!allowLinkedPlacement && definition->requiresLinkedPlacement())
             continue;
-        if (m_objectCountByType[objectType] >= g_rmgMapObjectLimits[objectType])
+        if (m_objectCountByType[objectType] >= g_rmgMapCountLimits[objectType])
             continue;
-        if (zone->m_objectCountByType[objectType] >= g_rmgZoneObjectLimits[objectType])
+        if (zone->m_objectCountByType[objectType] >= g_rmgZoneCountLimits[objectType])
             continue;
         int objectValue = definition->getValue(zone, this);
         if (objectValue < 0 || objectValue < minimum || objectValue > maximum)

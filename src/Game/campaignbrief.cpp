@@ -609,6 +609,15 @@ void TCampaignBrief::updateDifficultyButtons()
 // 40. kb.h's invented constant enums, now macros, were 56 handles ahead of
 // it; the flagged ShowTerritorySmacker prototype at the top of this file
 // supplies the last two: 100%.
+// 2026-12-12 (lane OW, open): 99.82 since border::initialize lost the
+// `focusable` parameter SoD 3.1 does not have (one handle fewer ahead of
+// gText). With struct.h's third CNetPlayerInfo argument and widget's
+// EQualifiers (SoD and Dreamcast facts, +4) `vc6 states` asks +41..+44 (mod
+// 64) handles before gText, uniformly from the top: no natural record found
+// covers it (widget::ETypes +19 and the three Dreamcast enum aliases +3 fall
+// short and ETypes breaks hero::GiveArtifact and CEnterNameEdit::OnKillFocus),
+// and moving one include ahead of game.h or to the top (17 headers each, with
+// and without the prototype above) does not reach it. MAX stays 100.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable

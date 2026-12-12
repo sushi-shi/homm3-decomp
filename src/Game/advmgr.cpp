@@ -175,6 +175,14 @@ class TAdvMenu;
 DATA(0x00691244) int iThisMaxY;
 DATA(0x00691260) int iThisMinY;
 DATA(0x00691264) TAdvMenu* advMenu;
+// Two more unreferenced cells. The first, between the Rough and Swamp
+// masks, is in the /Od SoD 3.1 game and in Dreamcast's advmgr .bss too
+// (unnamed there); Dreamcast's `long XInc` (471) would reach it, but
+// Dreamcast initializes XInc to 127 and keeps it in .data beside YInc,
+// which has no cell here. The second, between Subterranean and USMsg, is
+// Complete's. Names chosen for their .bss buckets; no native spelling.
+DATA(0x00691360) static int g_advManagerUnreadFlag;
+DATA(0x00691644) static int g_advManagerUnreadOffset;
 
 
 // includes.h:134 supplies the shared limit calls below.

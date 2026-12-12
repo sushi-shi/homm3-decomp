@@ -3149,13 +3149,14 @@ void TSingleSelectionWindow::SetupLoadGameMode()
                     pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
                 if (!version.get())
                     continue;
-                CNetPlayerInfo player(curr->GetName(), curr->GetId());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId(), *version);
                 SetNewPlayerSlot(&player);
             }
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
         for (int i = 0; i < pHotSeatMan->playerCount; ++i) {
-            CNetPlayerInfo player(pHotSeatMan->GetName(i), i + 1);
+            CNetPlayerInfo player(pHotSeatMan->GetName(i), i + 1,
+                                  g_installedGameContext);
             SetNewPlayerSlot(&player);
         }
         gsThisNetPlayerInfo.dpid = 1;
@@ -3212,13 +3213,14 @@ void TSingleSelectionWindow::SetupNewGameMode()
                     pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
                 if (!version.get())
                     continue;
-                CNetPlayerInfo player(curr->GetName(), curr->GetId());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId(), *version);
                 SetNewPlayerSlot(&player);
             }
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
         for (int i = 0; i < pHotSeatMan->playerCount; ++i) {
-            CNetPlayerInfo player(pHotSeatMan->GetName(i), i + 1);
+            CNetPlayerInfo player(pHotSeatMan->GetName(i), i + 1,
+                                  g_installedGameContext);
             SetNewPlayerSlot(&player);
         }
         gsThisNetPlayerInfo.dpid = 1;

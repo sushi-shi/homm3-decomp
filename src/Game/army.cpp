@@ -1783,6 +1783,10 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 // flagged `scrolled` local in animate_missile closes it at 0x17600. Exact
 // at +0..+11 and +14..+34 (mod 64) from there: one handle fewer ahead of
 // CheckLuck breaks it again.
+// 2026-12-12 (lane OW): the SoD 3.1 initializers without `focusable` (border,
+// textWidget: two fewer) put it at 99.96; SoD's third CNetPlayerInfo
+// argument and Dreamcast's widget::EQualifiers (+4) close it again, inside
+// the +1..+12 window. Whether `scrolled` is still needed was not tested.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates

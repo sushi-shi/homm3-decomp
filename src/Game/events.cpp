@@ -143,7 +143,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
         cell->shipyard_info.boatY,
         static_cast<short>(point.z));
 
-    if (boat_point.x == 0xff) {
+    if (boat_point.x == ShipyardInfo::NO_BOAT) {
         if (!gpGame->GetCurrHero()) {
             NormalDialog(
                 (*AdventureEventText)[ADV_EVENT_TEXT_ABANDONED_SHIPYARD],
@@ -3398,6 +3398,10 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
 // The insult test repeats human_player, as the /Od SoD 3.1 body (0x521160)
 // does (byte-flat here). Its stack homes are a TU handle-state window
 // (99.95 outside it: exact at +3..+63 handles before akCreatureTypeTraits).
+// 2026-12-12 (lane OW): the SoD 3.1 initializers without `focusable` (border,
+// textWidget, iconWidget: three handles fewer) put it at 99.95; SoD's third
+// CNetPlayerInfo constructor argument (struct.h) and Dreamcast's
+// widget::EQualifiers bring it back.
 VA(0x004a7250, 0x36F)
 DC_ADDRESS(0x096eec, 0x258)
 MAC_ADDRESS(0x0b40ac, 0x330)
@@ -3980,6 +3984,9 @@ inline void advManager::do_event_whirlpool(hero* current_hero,
     gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
 }
 
+// game::get_underground_gate_exit's "no exit" point: every coordinate 0xff.
+static const int kNoGateExit = 0xff;
+
 // The adventure map's object dispatcher: a
 // 94-arm jump-table switch over cell->type, biased by 2 and indexed
 // through a 214-entry byte table.  Fifty-six arms are a single call to a
@@ -4531,7 +4538,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case UNDERGROUND_GATE: {
         type_point exit_point = gpGame->get_underground_gate_exit(cell);
-        if (exit_point.x == 0xff) {
+        if (exit_point.x == kNoGateExit) {
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_SUBTERRANEAN_BLOCKED],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

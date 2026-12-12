@@ -74,12 +74,6 @@ DATA(0x00677938) TCreatureType gCreatureGenerator4Types[2][4] = {
 // town graphics. Complete appends the Conflux to the three town tables.
 DATA(0x00677958) const char* gResourceSpriteFilenames[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
 DATA(0x00677974) const char* gArtifactSpritePrefix = "ava%04d.def";
-// Moved from kb.cpp: retail has it as the last object of game.obj's .bss
-// (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
-// run, where VC6 puts an object defined with an explicit zero. Dreamcast's
-// game.obj holds gbGameOver as a zero in .data at this place, between
-// gArtifactSpritePrefix and saveBuffer.
-DATA(0x006972b8) int gbGameOver = 0;
 
 // randtvrn.txt itself, kept alive because cRandomTavernText points into it.
 // InitializeRandomTavernText is its only writer and nothing else in the
@@ -238,13 +232,13 @@ void HeroExtra::reset(int heroId)
     m_objRef = 0;
     location = type_point(-1, -1, -1);
     PatrolRadius = -1;
-    bCustomName = 0;
+    bCustomName = false;
     m_customExperience = false;
-    bCustomPortraitNumber = 0;
-    bCustomSecondarySkills = 0;
-    bCustomArmies = 0;
+    bCustomPortraitNumber = false;
+    bCustomSecondarySkills = false;
+    bCustomArmies = false;
     GroupFormation = 0;
-    bCustomArtifacts = 0;
+    bCustomArtifacts = false;
     m_hasCustomBiography = false;
     m_biography = std::string();
     m_sex = -1;
@@ -3591,7 +3585,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
         const int map = sCampaign.getCurrentMap();
         const int campaign = sCampaign.getCurrentCampaign();
         if (num_living_players == 1) {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = false;
         } else if (gbInCampaign
                    && ((campaign == CAMPAIGN_EVIL2 && map == GAME_SCENARIO_0)
                        || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
@@ -3612,14 +3606,14 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                        || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_2)
                        || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_3)
                        || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_4))) {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = false;
         } else {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = true;
         }
     }
 
     if (sMapHeader.m_victoryCondition.Type == eVCDefeatHero)
-        sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
+        sMapHeader.m_victoryCondition.AllowNormalVictory = true;
 
     if (!check_map_locations)
         return;
@@ -3650,7 +3644,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
         if (thisCell->type != MONSTER || !thisCell->is_trigger) {
             sMapHeader.m_victoryCondition.Type = eVCNone;
             sMapHeader.m_victoryCondition.CreatureType = eCreatureNone;
-            sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = true;
         } else {
             sMapHeader.m_victoryCondition.CreatureType = TCreatureType(thisCell->objectIndex);
         }
@@ -3928,11 +3922,12 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 // exactly those latter two values to the stream-based NewMap overload.
 // Keep path construction outside the try: only opening and using TGzFile
 // participates in the TOpenFailure catch and its VC6 EH state.
-// Path and name are `const char*`: the /Od SoD 3.1 build decorates this
-// wrapper `?NewMap@game@@QAE_NPBD0PAW4THeroID@@H@Z`, the only native name of
-// the two-string form. Dreamcast `game::NewMap(char *MapName, THeroID *)`
-// and HD Android `_ZN4game6NewMapEPcP7THeroID` name its single-string
-// predecessor, not this function.
+// The `const` of path and name is unproven. The /Od SoD 3.1 build carries
+// no names (the `PBD` in its config/od_baseline.tsv row is our own decorated
+// name, paired to 0x544c30), and neither /Od nor retail code shows const on
+// a pointer that is only read. Dreamcast `game::NewMap(char *MapName,
+// THeroID *)` and HD Android `_ZN4game6NewMapEPcP7THeroID` name its
+// single-string predecessor, not this function.
 VA(0x004c0520, 0x106)
 MAC_ADDRESS(0x0d6350, 0xc0)  // anchor-callers + contiguous catch funclets, retail-only
 bool game::NewMap(const char* mapPath, const char* mapName,
@@ -5435,11 +5430,11 @@ bool game::LoadMap(TAbstractFile* mapFile)
             HeroExtra* setupRecord = &heroExtraPool[it->first];
             const type_map_hero_info* headerRecord = &it->second;
             if (headerRecord->m_portrait != -1) {
-                setupRecord->bCustomPortraitNumber = 1;
+                setupRecord->bCustomPortraitNumber = true;
                 setupRecord->PortraitNumber = headerRecord->m_portrait;
             }
             if (!headerRecord->m_name.empty()) {
-                setupRecord->bCustomName = 1;
+                setupRecord->bCustomName = true;
                 strncpy(setupRecord->Name, headerRecord->m_name.c_str(),
                         sizeof(setupRecord->Name));
                 setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
@@ -5494,7 +5489,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile) != 0) {
-            heroRecord->bCustomSecondarySkills = 1;
+            heroRecord->bCustomSecondarySkills = true;
             heroRecord->NumSecondarySkills = readLittleEndianValue<int>(mapFile);
             for (int skill = 0;
                  skill < heroRecord->NumSecondarySkills; ++skill) {
@@ -5505,7 +5500,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile) != 0) {
-            heroRecord->bCustomArtifacts = 1;
+            heroRecord->bCustomArtifacts = true;
             int i;
             for (i = 0; i < kNumArtifactSlots + 1; ++i) {
                 // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
@@ -6197,7 +6192,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         case CAMPAIGN_FESTIVAL:
             if (campaignMap == GAME_SCENARIO_2) {
                 m_victoryCondition.Type = eVCDefeatAllMonsters;
-                m_victoryCondition.AllowNormalVictory = 0;
+                m_victoryCondition.AllowNormalVictory = false;
             }
             break;
 
@@ -6211,7 +6206,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         case CAMPAIGN_FIRE:
             if (campaignMap == GAME_SCENARIO_0) {
                 m_victoryCondition.Type = eVCDefeatAllMonsters;
-                m_victoryCondition.AllowNormalVictory = 1;
+                m_victoryCondition.AllowNormalVictory = true;
             }
             break;
         }
@@ -7332,7 +7327,11 @@ bool game::GrowCoverOfDarkness()
 }
 
 // SoD 3.1 /Od 0x54e270 reads the shipyard owner through the cell's
-// extraInfo at both uses, with no shipyardInfo local.
+// extraInfo at both uses, with no shipyardInfo local. The cell's
+// ExtraInfoUnion base already has the shipyard_info arm, but reading the
+// owner through it (tempCell->shipyard_info.owner, byte-identical here)
+// moves game::TransmitSaveGame off its exact form (a handle shift,
+// docs/vc6/handle-period.md), so the two casts stay (a flagged lever).
 VA(0x004c7c50, 0x389)
 DC_ADDRESS(0x0b317c, 0x6da)
 MAC_ADDRESS(0x0de438, 0x3e0)
@@ -7744,7 +7743,7 @@ void game::PerWeek()
             bonus_creature, alternate_bonus, bonus_amount);
 
     for (i = 0; i < townPool.size(); ++i)
-        townPool[i].ManaVortexFull = 1;
+        townPool[i].ManaVortexFull = true;
 
     ++week;
 
@@ -8752,7 +8751,12 @@ DATA(0x006971a0)
 // order; no native spelling.
 static TPickRandomTownName g_randomTownNamePickers[kNumTownTypes];
 
-// text.cpp's town-name table (InitializeTownNameText fills it).
+// text.cpp's town-name table (InitializeTownNameText fills it). Declared
+// here, not in an owner header: text.h cannot (retail's .bss enters the
+// table after DwellingText, as text.cpp's own definition does), and
+// town.h, which declares text.cpp's gTownSizeNames, moves
+// TCampaignBrief::TCampaignBrief (campaignbrief) off its exact form by one
+// declaration (docs/vc6/handle-period.md).
 extern const char* gTownNames[kNumTownTypes][16];
 
 // Inlined in ProcessOnMapTowns; Mac retains it.
@@ -8981,6 +8985,10 @@ void game::ProcessOnMapHeroes()
 // their /Od forms (saveVictoryCondition's writeValue calls, GetRandomSpell,
 // GiveArmy, ResetAllPlayerVisibility), which moves the "data\\orig.dat"
 // literal's handle into the window; LoadMap stays exact.
+// 2026-12-12 (lane OW): 99.98 with the SoD 3.1 initializers without
+// `focusable` (two handles fewer ahead of it); exact again with SoD's third
+// CNetPlayerInfo constructor argument and Dreamcast's widget::EQualifiers
+// (+4), inside `vc6 states`' +1..+3 / +11..+14 window.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
@@ -10913,3 +10921,28 @@ VA_COMPGEN(0x0045c8b0, 0xAD, TREE_ERASE, type_map_hero_info)
 VA_COMPGEN(0x0048d480, 0x28, BITSET_TIDY, Bitset145)
 
 VA_COMPGEN(0x0048c0b0, 0x28, BITSET_TIDY, Bitset144)
+
+// Six unreferenced cells of game.obj's .bss; no instruction reads any of
+// them, the /Od SoD 3.1 game keeps them too. Four are explicit zeros
+// defined ahead of gbGameOver (retail lays them out in definition order
+// behind the walk, 0x6972a8..0x6972b7): Dreamcast's game.obj defines
+// `char bMapInitialized` and `Buffer* saveBuffer` as zeros (its .data);
+// the other two have no native spelling. The other two cells walk:
+// Dreamcast's `Buffer* saveBuffer2` (540) between Swamp and
+// RandomTavernText, and one between the Snow and Rough masks, whose name is
+// chosen for its .bss bucket (no native spelling).
+// Defined here, behind every body: ahead of the unit's functions the six
+// declarations move TransmitSaveGame out of its handle window (99.98).
+class Buffer;
+DATA(0x006972a8) char bMapInitialized = 0;
+DATA(0x006972ac) Buffer* saveBuffer = NULL;
+DATA(0x006972b0) static int g_gameUnreadZeroFirst = 0;
+DATA(0x006972b4) static int g_gameUnreadZeroSecond = 0;
+// Moved from kb.cpp: retail has it as the last object of game.obj's .bss
+// (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
+// run, where VC6 puts an object defined with an explicit zero. Dreamcast's
+// game.obj holds gbGameOver as a zero in .data at this place, between
+// gArtifactSpritePrefix and saveBuffer.
+DATA(0x006972b8) int gbGameOver = 0;
+DATA(0x00697290) Buffer* saveBuffer2;
+DATA(0x00697284) static int g_gameUnreadValue;

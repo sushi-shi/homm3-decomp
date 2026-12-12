@@ -756,6 +756,20 @@ DATA(0x006aa9d8) int castleOpen;
 // (docs/vc6/data-layout.md); Dreamcast's townmgr.cpp keeps it in .data.
 DATA(0x006aaa5c) bool townCheat = false;
 
+// Seven unreferenced cells of townmgr's .bss. Two pairs walk: one between
+// the Swamp mask and g_outlinedTownObjectId, one between
+// blacksmithArtifactType and g_tavernOnMap. Three dwords follow townCheat,
+// defined with zeros (tradpost's .bss begins at its Lava mask, 0x6aaa6c, as
+// Dreamcast's 0x7c-byte one does). Names chosen for their .bss buckets; no
+// native spelling.
+DATA(0x006aa9e4) static int g_townUnreadX;
+DATA(0x006aa9e0) static int g_townUnreadY;
+DATA(0x006aaa44) static int g_townUnreadStart;
+DATA(0x006aaa40) static int g_townUnreadEnd;
+DATA(0x006aaa60) static int g_townUnreadZeroFirst = 0;
+DATA(0x006aaa64) static int g_townUnreadZeroSecond = 0;
+DATA(0x006aaa68) static int g_townUnreadZeroThird = 0;
+
 void StartMouseThread();
 void StopMouseThread();
 // ai_combat.h owns this pair; this compiland needs nothing else out of it.

@@ -5,7 +5,7 @@
 #include "artifact.h"
 #include "town.h"
 
-// The g_marketWindow selector DoMarket dispatches on: the five dialog panes in
+// The g_tradePane selector DoMarket dispatches on: the five dialog panes in
 // the order the classes are declared. Byte-proven by DoMarket's jump table and
 // the per-case `new <size>` immediates (0x68/0x8c/0x64/0x64/0x68).
 enum EMarketWindow {

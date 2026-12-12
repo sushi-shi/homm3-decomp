@@ -62,14 +62,14 @@ textWidget::~textWidget()
 
 // Complete has no widget::focusable member; the remaining fields and calls
 // are shared with the retained parameterized constructor.
-// SoD 3.1 (replaced in Complete): /Od 0x6cd150 has the same body without
-// the focusable parameter (ret 0x28); Dreamcast's signature has it.
+// The parameter went with the member: the /Od SoD 3.1 body (0x6cd150) is
+// this one with ten arguments (ret 0x28); Dreamcast's older signature ends
+// in `focusable`.
 DC_ADDRESS(0x164d68, 0x6c)
 DC_LOC(102, 14)
 void textWidget::initialize(int x, int y, int w, int h, int id, int style,
                              const char* _text, const char* _font,
-                             font::TColor _color, unsigned int _justify,
-                             bool focusable)
+                             font::TColor _color, unsigned int _justify)
 {
     widget::initialize(x, y, w, h, id, style);
     Font = ResourceManager::GetFont(_font);

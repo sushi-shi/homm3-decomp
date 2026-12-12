@@ -720,3 +720,32 @@ these two bodies really had.
   with `readMapReserved` stays out of line, and a local array lasting to
   the end of `save` adds 24 bytes to the frame. The temporary's type and
   original scope remain unconfirmed.
+
+## The 33 flagged levers against the /Od SoD 3.1 game (lane FV, 2026-12-12)
+
+What `/Od` can decide was checked for each lever (`odbuild diff`); braces,
+release checks, `int` against `long` and declaration positions that only
+move handles are invisible there.
+
+- **Contradicted by SoD, kept for 100%**: `MainMenuHandler`'s `hoverRef`
+  (the /Od frame is 4 bytes smaller and compares the hover id directly; it
+  also sets the dialog return ahead of `done`); `NewSMapHeader::Save`'s
+  thirteen stores (SoD stores every result in `count`, the two
+  `saveString` results included: nine more than ours); `game::
+  SetupDynamicStuff`'s `row = 0` and shared lookup; `TRmgMapItem::
+  isObjectEntrance` and `isConnectionVisited` (SoD converts explicitly).
+- **Contradicted by other native evidence, invisible at /Od**:
+  `AI_value_of_event`'s `int` (Dreamcast `long`), `overWin`'s `static`
+  (Dreamcast and HD publish it), `GiveBlackBoxReward`'s unbraced arm
+  (Dreamcast scope depth).
+- **Complete-only code**: `army::animate_missile`'s `scrolled` (SoD calls
+  `heroWindowManager::UpdateScreen` there, no `ScrollTo`).
+- **Retested after the bool retypes**: `readMapHeroSetups` without the
+  explicit compares is 92.49% still.
+- **A native statement beside the lever**: the map editor's
+  `initializeTraitsTable` regains Loki's `assert(aHeroObjType.size() ==
+  kNumHeroClasses + 1)`; the class-bound verify is still needed (96.02%
+  with the assert alone).
+- The rest are open: the campaign editor has no unoptimized or symbol-
+  bearing build, and the optimized SoD 3.0/3.1/3.2 games are second
+  targets for an oracle run, not source.

@@ -351,6 +351,10 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
+// The colour-cycle type that takes the fast delay beside combat's (1);
+// nothing in Complete stores it.
+static const int kFastCycleType = 3;
+
 // Dead in retail (never read; SoD 3.1 /Od 0x58b150, unconfirmed in Complete):
 // the named delays' storage and the unused 300 ms one. The early return is
 // /Od's form.
@@ -369,7 +373,7 @@ void PollSound()
     gbInPollSound = 1;
     gpMouseManager->CheckUpdate();
     if (GameTime::IsPast(glTimers[7])) {
-        if (giCycleType == 1 || giCycleType == 3)
+        if (giCycleType == 1 || giCycleType == kFastCycleType)
             glTimers[7] = GameTime::Get() + fastCycleDelay;
         else
             glTimers[7] = GameTime::Get() + slowCycleDelay;

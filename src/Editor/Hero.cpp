@@ -314,12 +314,18 @@ namespace {
 // charged the rest. A two-term range verify (cb 864) flips the skill pairs
 // (92.61%). Indexing aHeroTraitsImp directly reaches the insert but
 // recomputes the row (74.49%).
+// 2026-12-12 (lane FV): Loki's h3maped keeps `aHeroObjType.size() ==
+// kNumHeroClasses + 1` as an assert string between "heroes.txt" and
+// "priskill.txt" (in its THero::initialize, which holds this body); the
+// assert is restored behind the load. It is 2 tuples: in place of the
+// verify it leaves 96.02% again, with the verify the body stays exact.
 // FLAGGED FOR CLEANUP (accepted for 100%): the default-constructed
 // gameVersions and the class-bound verify supply inline budget only.
 VA(0x0044a8b5, 0x3b0)
 void initializeTraitsTable()
 {
     aHeroObjType.load("heroes.txt");
+    assert(aHeroObjType.size() == kNumHeroClasses + 1);
     for (int heroClass = 0; heroClass < kNumHeroClasses; heroClass++)
         aHeroClassTraitsImp[heroClass].m_name = akHeroClassTraits[heroClass].m_name;
     aHeroClassTraitsImp[kNumHeroClasses].m_name = kRandomStr;

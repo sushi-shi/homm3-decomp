@@ -52,7 +52,7 @@ SIZE(TSeerHutTextColumn, 0x340);
 // mapping is proven by the loader's own call pair, which feeds spreadsheet
 // columns 1..3 to the SECOND table and 4..6 to the first. type_quest::getTextColumn selects the first sheet group for
 // seer huts and the second for quest guards.
-DATA(0x0069e728) extern TSeerHutTextColumn g_questGuardTextColumns[3];
+DATA(0x0069e728) extern TSeerHutTextColumn g_questGuardColumns[3];
 DATA(0x0069f0e8) extern TSeerHutTextColumn g_seerHutTextColumns[3];
 DATA(0x0069faa8) extern std::vector<std::string> g_seerHutNames;
 

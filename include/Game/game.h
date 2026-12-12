@@ -154,24 +154,28 @@ struct HeroExtra {
     // this record. The two fields the Dreamcast build has no counterpart
     // for are the dword at +0x08 and the flag at +0x1a.
     // Dreamcast HeroExtra::Owner is plain char.
+    // The five bCustom flags are bool: Dreamcast's CodeView types them plain
+    // char, but the /Od SoD 3.1 hero::initialize_hero (0x56c9e0)
+    // zero-extends each one where it sign-extends Owner, PatrolRadius and
+    // the secondary skills, and it zero-extends m_primarySkills as well.
     char Owner;  // +0x00
     THeroID id;  // +0x04
     int m_objRef;  // +0x08 - copied to hero::m_mapIdentifier (+0x1e)
-    char bCustomName;  // +0x0c
+    bool bCustomName;  // +0x0c
     char Name[13];  // +0x0d - Complete strcpy destination
     bool m_customExperience;  // +0x1a
     int Experience;  // +0x1c
-    char bCustomPortraitNumber;  // +0x20
+    bool bCustomPortraitNumber;  // +0x20
     unsigned char PortraitNumber;  // +0x21
-    char bCustomSecondarySkills;  // +0x22
+    bool bCustomSecondarySkills;  // +0x22
     int NumSecondarySkills;  // +0x24 - signed, the loop bound
     char secondarySkill[kNumSecSkillsPerHero];  // +0x28 - movsx, so plain char
     char secondarySkillLevel[kNumSecSkillsPerHero];  // +0x30
-    char bCustomArmies;  // +0x38
+    bool bCustomArmies;  // +0x38
     TCreatureType armies[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x3c, DC HeroExtra (0x3d89)
     short numTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x58 - movsx word
     char GroupFormation;  // +0x66 - no retail body reads it
-    char bCustomArtifacts;  // +0x67
+    bool bCustomArtifacts;  // +0x67
     type_artifact artifacts[kNumArtifactSlots + 1];
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
     #pragma pack(push, 1)
@@ -192,7 +196,7 @@ struct HeroExtra {
     bool m_customSpells;  // +0x31c
     std::bitset<kNumSpells> m_spells;  // +0x320
     bool m_customPrimarySkills;
-    signed char m_primarySkills[kNumPrimarySkills];  // +0x32d, class trails to 0x334
+    unsigned char m_primarySkills[kNumPrimarySkills];  // +0x32d, class trails to 0x334
 
     // Implicit default constructor; CodeView dc 0xbd5f4 compgenx.
     void reset(int heroId);
