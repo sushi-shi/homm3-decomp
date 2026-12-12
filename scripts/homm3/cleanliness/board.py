@@ -269,6 +269,10 @@ def _cpp_extern_sites(code: str, _ctx) -> list:
     out = []
     for match in _CPP_EXTERN.finditer(code):
         end = code.find(";", match.end())
+        # `extern const T name[...] = {...};` is itself the definition: the
+        # keyword only gives a const object external linkage.
+        if end >= 0 and "=" in code[match.end():end]:
+            continue
         declared = _CPP_EXTERN_OBJECT.search(code, match.end(), end + 1) if end >= 0 else None
         if declared and re.search(
                 r"^(?!extern\b)\w[^;{}()=\n]*\b" + re.escape(declared.group(1))
@@ -1011,7 +1015,8 @@ _SAMPLES = {
          "internal_extern_helper();",
          'extern "C" {\nint errno;\n}',
          "extern TRule* const g_rules[];\nTRule* const g_rules[2] = {\n"
-         "    &g_first, &g_second\n};")),
+         "    &g_first, &g_second\n};",
+         "extern const int akMapFileVersion[3] = { 14, 21, 28 };")),
     ".cpp-local views": (
         ("struct TFoo { int a; };",
          "class advPopup : public TWindow {"),

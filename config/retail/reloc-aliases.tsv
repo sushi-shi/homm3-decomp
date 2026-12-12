@@ -28,7 +28,7 @@ function_rva	target_rva	site_rva	owner	addend	occurrences
 0x001402a0	0x0029ce00	0x00140582	?g_rmgDirections@?A0x04cdd4760342a80d@@3PAUTRmgVector@@A	0x40	1
 0x00148500	0x0029ce00	0x0014884d	?g_rmgDirections@?A0x04cdd4760342a80d@@3PAUTRmgVector@@A	0x40	1
 0x00148df0	0x0029ce00	0x00149277	?g_rmgDirections@?A0x04cdd4760342a80d@@3PAUTRmgVector@@A	0x40	1
-0x00160380	0x0024122c	0x001604d4	_?slot_definitions@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QAY01$$CBJA	0x4	1
+0x00160380	0x0024122c	0x001604d4	_?slot_definitions@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QBUtagPOINT@@B	0x4	1
 0x00160380	0x002412c4	0x00160812	_?row_start@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QAY01$$CBJA	0x4	1
 0x00160380	0x002412e8	0x00160819	_?row_size@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QBJB	0x0	1
 0x00160380	0x002412ec	0x001609dd	_?row_start@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QAY01$$CBJA	0x2c	1
