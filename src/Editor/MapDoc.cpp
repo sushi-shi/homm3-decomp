@@ -725,7 +725,7 @@ TMapDoc::_TRiverPlacementOp::_TRiverPlacementOp(TMapDoc* pDoc, bool bSecondLayer
 VA(0x0045e885, 0x53)
 void TMapDoc::_TRiverPlacementOp::operator()(const TTilePoint& loc)
 {
-    _m_pOp->m_walker.drawTo(loc);
+    (*_m_pOp)(loc);
     TTileExtent extent;
     if (getUpdateExtent(&extent)) {
         _m_pDoc->onRiversUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
@@ -803,7 +803,7 @@ TMapDoc::_TRoadPlacementOp::_TRoadPlacementOp(TMapDoc* pDoc, bool bSecondLayer, 
 VA(0x0045eb5d, 0x53)
 void TMapDoc::_TRoadPlacementOp::operator()(const TTilePoint& loc)
 {
-    _m_pOp->m_walker.drawTo(loc);
+    (*_m_pOp)(loc);
     TTileExtent extent;
     if (getUpdateExtent(&extent)) {
         _m_pDoc->onRoadsUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),

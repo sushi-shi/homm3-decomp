@@ -64,11 +64,6 @@ struct TLineTilesetTraits {
 };
 SIZE(TLineTilesetTraits, 0x50);
 
-// The generator owns the real globals. Their constructor and destructor
-// remain ordinary support-library bodies, retained by both init/exit paths.
-extern TLineTilesetTraits g_rmgRiverLineTileTraits;
-extern TLineTilesetTraits g_rmgRoadLineTileTraits;
-
 // Both painter constructors pass their first base to the same retained walker
 // constructor at 0x4fa280. Its helpers dispatch the six slots and read the
 // dimensions at +4/+8 (0x4fa45b/0x4fa45f and 0x4fa122/0x4fa16a).
@@ -137,17 +132,6 @@ struct TMapLineFilter::TCellRef {
     void setType(int value);
 };
 SIZE(TMapLineFilter::TCellRef, 0x0c);
-
-// Retail clear 0x4fa080 reads an unsigned origin and extent, not the signed
-// min/max bounds used for zones. The point walker builds a one-cell rectangle.
-// This Complete-only role name does not assert an original class spelling.
-struct TRmgGridRectangle {
-    TTilePoint m_origin;
-    TTilePoint m_size;
-
-    TRmgGridRectangle(const TTilePoint& origin, const TTilePoint& size);
-};
-SIZE(TRmgGridRectangle, 0x10);
 
 // RTTI (h3maped): TMapLineFilter is not a public base (attributes 9);
 // protected, as the placement and erase operations hand themselves to
@@ -223,21 +207,25 @@ struct TRmgLineWalkAxis {
 };
 SIZE(TRmgLineWalkAxis, 0x0c);
 
+// Loki's TLinePlacementOp calls _placeLine from its constructor (0x8163e4c)
+// and its operator() (0x81640e4, 0x8164130, 0x816417b). The same four
+// calls remain in Complete. The client and dirty rectangle are gone and
+// one TTilePoint now holds the last two coordinates.
 // Both the walker and eraser construct TUncopyable, as does the filter.
 // SoD 3.1 calls 0x59d8e0 at 0x59d87f, 0x59dd8f and 0x649c02.
-class TRmgLineWalker : private TUncopyable {
+class TLinePlacementOp : private TUncopyable {
 public:
-    TMapLineFilter* m_painter;
-    int m_lineType;
+    TMapLineFilter* _m_pMapFilter;
+    int _m_lineType;
     TTilePoint m_position;
 
-    TRmgLineWalker(
+    TLinePlacementOp(
         TMapLineFilter* newPainter,
         int newLineType,
         const TTilePoint& start);
-    void drawTo(const TTilePoint& destination);
+    void operator()(const TTilePoint& destination);
     // Shared by constructor 0x4fa280 and the two-axis walk 0x4fa2b0.
-    void paintPoint(const TTilePoint& point);
+    void _placeLine(const TTilePoint& point);
 };
 
 // Loki's TLineEraseOp without its client: clears the lines of a rectangle
@@ -249,7 +237,7 @@ public:
     void operator()(unsigned int left, unsigned int top, unsigned int width,
                     unsigned int height);
 
-    TMapLineFilter* m_painter;
+    TMapLineFilter* _m_pMapFilter;
 };
 
 // The editor's RTTI lists only TRiverOp's lineage as bases: the line walker
@@ -265,9 +253,9 @@ public:
     // Paints the river on to the given cell. The /Od SoD 3.1 game calls
     // this forwarder (0x61d7e0); Loki's TRiverPlacementOp::operator() takes
     // the cell's two coordinates.
-    void operator()(const TTilePoint& point) { m_walker.drawTo(point); }
+    void operator()(const TTilePoint& point) { m_walker(point); }
 
-    TRmgLineWalker m_walker;
+    TLinePlacementOp m_walker;
 };
 
 class TRiverEraseOp : public TRiverOp {
@@ -354,7 +342,11 @@ public:
         const TTilePoint& start);
     virtual ~TRoadPlacementOp();
 
-    TRmgLineWalker m_walker;
+    // SoD 3.1 paintRoad calls this operator at 0x61cdc5. At 0x61cee0 it
+    // passes the point to the same walker as the river operator (0x59d900).
+    void operator()(const TTilePoint& point) { m_walker(point); }
+
+    TLinePlacementOp m_walker;
 };
 
 class TRoadEraseOp : public TRoadOp {

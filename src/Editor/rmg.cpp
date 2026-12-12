@@ -10323,7 +10323,7 @@ bool type_random_map_generator::paintRoad(TRmgMapPosition position, int roadType
                     || (previous.m_x != position.m_x && previous.m_y != position.m_y))
                     break;
                 painted = true;
-                painter.m_walker.drawTo(TTilePoint(position.getX(), position.getY()));
+                painter(TTilePoint(position.getX(), position.getY()));
                 previous = position;
             }
         }

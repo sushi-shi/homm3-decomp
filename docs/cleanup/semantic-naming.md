@@ -612,7 +612,7 @@ which moves to `TArcher::m_armySlot`.
 
 | Name | Reading | Why it waits |
 |---|---|---|
-| `TRmgLineWalker`, `TRmgTerrainPainter`, `TRmgTerrainTile` and the line classes' `m_painter` | The map editor's line placement op, terrain brush and filter, not random-map-generator code. | Loki does not prove the walker's class (original-names-loki.tsv), and the painter split is Complete's. |
+| `TRmgTerrainPainter` and `TRmgTerrainTile` | The map editor and generator share this terrain brush and its tiles. | Complete split the painter from the placement operation. The original names remain unknown. |
 | `m_disabledKeyTents` (rmg.h) | The key colours already placed. | Roughly right; `m_usedKeyColors` would be clearer. |
 | `type_AI_creature_swapper::normalizeAlignment` | A project lowerCamelCase name in a snake_case class. | Respell as `normalize_alignment` with `update_alignments`'s reasoning if wanted. |
 | The thieves guild constructor's `+ 30`; the `SetPointer(n, DEFAULT_SET)` frames; castle.cpp's `CASTLE_BUILDING_NONE`, a building sentinel in a widget enum; `SpellScrollPropsGeneralPage`'s `m_nIDHelp = IDD_ARTIFACT_PROPS_GENERAL` | A literal or sentinel kept on purpose. | No native name exists for the default-set frames or the none building. The help id is retail's value, the artifact page's help. |

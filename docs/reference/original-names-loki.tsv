@@ -22,7 +22,9 @@ member	TIdentifiedHeroPropsGeneralPage	_m_bBlankName	_m_bNameIsSpace	renamed	Lok
 member	TEditTimedEventGeneralPage	_m_bBlankName		not renamed: no evidence	no Loki assert names this page's flag	include/Editor/EditTimedEventGeneralPage.h
 member	TUniqueSet	_m_apItem	_m_idMap	renamed	Loki assert _m_idMap[ id ]->second == id (UniqueSet.h:78)	include/Editor/UniqueSet.h
 member	TMapLineFilter	m_size	_m_mapWidth, _m_mapHeight	not renamed: era	Loki asserts tilePoint.x() < _m_mapWidth / y < _m_mapHeight in getCell; Complete keeps one TTilePoint size (retail layout), not two dimensions	include/Editor/lineplacement.h
-member	TRmgLineWalker	m_lineType	_m_lineType (TLinePlacementOp)	not renamed: class unproven	Loki asserts _m_lineType != kLineTypeNone, _m_lastX/_m_lastY in TLinePlacementOp's constructor; TRmgLineWalker is a Complete role name not proven to be that class	include/Editor/lineplacement.h
+member	TLinePlacementOp	m_lineType	_m_lineType	renamed	Loki constructor assertion and _placeLine calls at 0x8163e4c and 0x81640e4 match the constructor and walk in Complete.	include/Editor/lineplacement.h
+member	TLinePlacementOp	m_painter	_m_pMapFilter	renamed	Loki constructor and operator() assert both coordinate bounds through _m_pMapFilter.	include/Editor/lineplacement.h
+member	TLineEraseOp	m_painter	_m_pMapFilter	renamed	Loki operator() asserts left + width and top + height against _m_pMapFilter dimensions.	include/Editor/lineplacement.h
 member	TGameMap::_TImpl::_TProperties	m_pTeamInfo	m_teamInfo	not renamed: era	Loki asserts !_m_pProperties->m_teamInfo.getBHasTeams(); Complete holds a TRefCountingPtr<TTeamInfo>, not the object	src/Editor/GameMap.cpp
 member	TGameMap::_TImpl	_s_pObjectFactory	_m_pObjectFactory	not renamed: era	Loki asserts _m_pObjectFactory != NULL in the constructor; Complete keeps a static factory pointer	src/Editor/GameMap.cpp
 assert-lead	TGameMap::_TImpl	(literal)	s_kMaxTimedEvents	not renamed: era	era: RoE class constant, not declared by Complete's source	src/Editor/GameMap.cpp:1352

@@ -2149,7 +2149,7 @@ SIZE(type_river_map, 0x08);
 SIZE(TMapLineFilter, 0x0c);
 SIZE(TRiverOp, 0x10);
 SIZE(TRoadOp, 0x10);
-SIZE(TRmgLineWalker, 0x10);
+SIZE(TLinePlacementOp, 0x10);
 SIZE(TRiverPlacementOp, 0x20);
 SIZE(TRoadPlacementOp, 0x20);
 SIZE(type_random_map_generator, 0x14e0);

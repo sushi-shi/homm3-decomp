@@ -2813,7 +2813,7 @@ the trace lists UNDER/OVER callees:
   `getMapItem` overload at the entry lookup (budget 1120, cb 41) and expands
   the same call at the loop end; no budget rule explains the first refusal,
   so it is a non-budget gate to identify.
-- `TRmgLineWalker::paintPoint` (0x4fa3c0): retail refuses the first
+- `TLinePlacementOp::_placeLine` (0x4fa3c0): retail refuses the first
   `TRmgGridPoint::operator+=` (cost 43) inside the first neighbour pass at a
   site whose budget is 187 here; only a helper around that pass (nested
   budget below 43) would reproduce it.
@@ -2909,7 +2909,7 @@ point became trivially copyable. What they settle and what they leave:
   budgets 104/127/145 against 90). The point constructions and edge-count
   indices are the natural accessor sites; a family over their placement
   is the next step.
-- `TRmgLineWalker::paintPoint` (80.6): retail calls `TPoint::operator+=`
+- `TLinePlacementOp::_placeLine` (80.6): retail calls `TPoint::operator+=`
   once inside the first neighbour loop where our nested budget is 110
   against 43; that needs about twelve more remaining sites, the same
   shape of gap as `recalcLineShape`. Closed further below.
@@ -2951,7 +2951,7 @@ the structures the replay admits. What it found:
 - The pattern-table constructor: indexing the fixed table at every use
   anchors the strength-reduced scan at the X-flip byte as retail; a named
   entry pointer anchors it at the Y-flip byte. 100%.
-- The line painter (`recalcLineShape`, `TRmgLineWalker::paintPoint`):
+- The line painter (`recalcLineShape`, `TLinePlacementOp::_placeLine`):
   the sum, conversion and factory sites of a neighbour query can only be
   refused from a nested context, so an ordinary `getNeighbourLineType` helper
   on the painter interface held them (that provisional wrapper was later

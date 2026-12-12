@@ -1521,9 +1521,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x00055acb	0x23	func	??8std@@YA_NPBDABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@@Z	HeroPrototypePropsGeneralPage	external	masked body (35 bytes, 2 relocations) unique at a census start
 0x0005726f	0x3	func	?setStoredHeroID@TRandomHero@@UAEXE@Z	Hero	external	vtable ??_7TRandomHero@@6BTLinkableObject@@@ stored by ??0TRandomHero@@QAE@ABVTObjectType@@W4TPlayer@@@Z slot 2; ICF-folded with 5 identical bodies
 0x00058755	0x98	func	??0TLineTilesetTraits@@QAE@IPBW4TLineShape@@@Z	rmg_support	external	masked body (152 bytes, 4 relocations) unique at a census start
-0x00058d37	0x2f	func	??0TRmgLineWalker@@QAE@PAVTMapLineFilter@@HABV?$TPoint@I@@@Z	rmg_support	external	masked body (47 bytes, 1 relocations) unique at a census start
-0x00058d66	0xfb	func	?drawTo@TRmgLineWalker@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (251 bytes, 3 relocations) unique at a census start
-0x00058e61	0xf1	func	?paintPoint@TRmgLineWalker@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (241 bytes, 6 relocations) unique at a census start
+0x00058d37	0x2f	func	??0TLinePlacementOp@@QAE@PAVTMapLineFilter@@HABV?$TPoint@I@@@Z	rmg_support	external	masked body (47 bytes, 1 relocations) unique at a census start
+0x00058d66	0xfb	func	??RTLinePlacementOp@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (251 bytes, 3 relocations) unique at a census start
+0x00058e61	0xf1	func	?_placeLine@TLinePlacementOp@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (241 bytes, 6 relocations) unique at a census start
 0x0005a8ce	0xa	func	?commandTexts@?1??getCommandTexts@?%C:\Dev\Heroes 3 Exp 2\Editor\MainFrame.cpp326199645@@YAABVTCommandTextMap@1@XZ@$AV21@B	MainFrame	external	referenced by 0x0005a8a3 at +0x1b
 0x0005a8d8	0x5	func	??1TCommandTextMap@?%C:\Dev\Heroes 3 Exp 2\Editor\MainFrame.cpp326199645@@QAE@XZ	MainFrame	external	referenced by 0x0005a8ce at +0x6
 0x0005a8dd	0x1c	func	??_GTMainFrame@@UAEPAXI@Z	MainFrame	external	vtable ??_7TMainFrame@@6BCFrameWnd@@@ stored by ??0TMainFrame@@IAE@XZ slot 1

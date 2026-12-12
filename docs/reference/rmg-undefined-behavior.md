@@ -214,8 +214,8 @@ crashes (`sample-02899` and `sample-02953`) reproduced this same failure, with
 unreached targets `(79,0,0)` and `(38,0,0)` respectively. Their source-to-target
 searches had no valid predecessor chain, but drawing proceeded anyway.
 
-The captured retail call chain is `drawRiverToOutlet` → `TRmgLineWalker::drawTo` →
-`paintPoint` → `recalcLineShape` → `TRiverOp::getLineType` →
+The captured retail call chain is `drawRiverToOutlet` → `TLinePlacementOp::operator()` →
+`_placeLine` → `recalcLineShape` → `TRiverOp::getLineType` →
 `TRmgRiverMapAdapter::getLineType`. Candidate faults at the corresponding instruction
 with the same coordinates. This is not a candidate-only reconstruction error.
 
