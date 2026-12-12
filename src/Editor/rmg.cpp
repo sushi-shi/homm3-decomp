@@ -4532,9 +4532,18 @@ void readRmgTemplateZones(
 // Retail calls vector<type_treasure_def*>::insert(pos, n, value) at 0x54d120,
 // the pointer-vector body recruit.cpp labels for widget; `homm3 delink`
 // admits that fold once this caller matches.
-// Residual (h3maped 99.95): the fourth key tent's inlined constructor stores
-// subtype, value, type, density; ours stores type first, as retail does at
-// the other four sites.
+// Residual (h3maped 99.95): retail's first four key tents store subtype,
+// value, type, density and the fifth type, subtype, value, density; ours
+// has the fourth as subtype, type, value, density. No handle shift, phase,
+// coloring or priority state reproduces it (`vc6 states --knob
+// handles,phase,color,priority`, 2026-12-12: one assembly over the 64
+// shifts, 307 coloring decisions with no improving alternative). With one
+// earlier registration removed (diagnostic) the constant 10 stays in ESI
+// for the whole loop and every site stores in member order, so the order
+// follows how the cached constant is cut along the function. The /Od SoD
+// body (`odbuild diff`) differs from ours only in the two `continue`
+// tests and in the seer-hut loop, which counts in `i` and keeps the
+// creature countdown in a second int; the game keeps neither (above).
 VA(0x00538B10, 0x2241)
 MAC_ADDRESS(0x2375f0, 0x4880)
 void type_random_map_generator::initializeObjectGenerators()
