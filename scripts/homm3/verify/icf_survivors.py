@@ -392,23 +392,24 @@ def check(link: VerboseLink, keys=None) -> list[GroupCheck]:
     return out
 
 
-def compare_table(path: Path, link: VerboseLink, results: list[GroupCheck]) -> None:
+def compare_table(rows, link: VerboseLink, results: list[GroupCheck]) -> int:
     """Compare actual /VERBOSE selections with the table, independent of
-    address shifts. Pair by section so weak aliases name the same copy."""
-    from homm3.build.icf_order import read_table
+    address shifts. Return the number of distinct groups identified by
+    section so weak aliases name the same copy."""
     groups = {member: group for group in results for member in group.members if member}
     sections = {s.ident: s for s in link.array()}
-    rows = read_table(path)
     same = different = 0
+    matched = set()
     for row in rows:
         key = (row.size, row.relocs)
         expected = link.resolve(row.symbol, row.module, key)
         group = groups.get(expected)
         actual = sections.get(group.members[0]) if group else None
-        if actual and actual.key == key and actual.ident == expected:
-            same += 1
-            continue
         if actual and actual.key == key:
+            matched.add(actual.ident)
+            if actual.ident == expected:
+                same += 1
+                continue
             selected = f"{actual.module} {actual.symbol}"
             different += 1
         else:
@@ -416,6 +417,7 @@ def compare_table(path: Path, link: VerboseLink, results: list[GroupCheck]) -> N
         print(f"  {row.retail:#x} table {row.module} {row.symbol} -> {selected}")
     print(f"[icf] {len(rows)} table rows: {same} selected, {different} different, "
           f"{len(rows) - same - different} unresolved or changed")
+    return len(matched)
 
 
 def read_keys(path: Path) -> dict[tuple[str, int], tuple[int, int]]:
@@ -765,14 +767,66 @@ def read_addresses(path: Path) -> dict[str, int]:
     return out
 
 
+def _map_functions(map_path: Path):
+    """Address, name (including spaces in namespace paths), map tag."""
+    pattern = re.compile(r"\s*0001:[0-9a-f]+\s+(.+?)\s+([0-9a-f]+)\s+f\s+(?:i\s+)?(\S+)$")
+    for line in Path(map_path).read_text(errors="replace").splitlines():
+        hit = pattern.match(line)
+        if hit:
+            yield int(hit[2], 16), hit[1], hit[3]
+
+
 def read_linked(map_path: Path) -> set[str]:
     """The function symbols a link map places in .text."""
-    out = set()
-    for line in Path(map_path).read_text(errors="replace").splitlines():
-        hit = re.match(r"\s*0001:[0-9a-f]+\s+(\S+)\s+[0-9a-f]+\s+f\b", line)
-        if hit:
-            out.add(hit.group(1))
-    return out
+    return {name for _, name, _ in _map_functions(map_path)}
+
+
+def _fold_positions(path: Path, table: dict[str, int]):
+    """LINK assigns all aliases of a fold the survivor's address. The
+    table's name identifies it even when the map tag changes with the winner.
+    Count non-folded bodies before it, keeping address order for ties."""
+    bodies = {}
+    folded = {}
+    for va, name, tag in _map_functions(path):
+        bodies.setdefault(va, []).append((name, tag))
+        if name in table:
+            folded[va] = table[name]
+    if len(folded) != len(table) or set(folded.values()) != set(table.values()):
+        raise ValueError(f"{path}: expected one distinct address per table group")
+    anchors, positions = [], {}
+    for va in sorted(bodies):
+        if va in folded:
+            positions[folded[va]] = len(anchors)
+        else:
+            anchors.append(sorted(bodies[va]))
+    return anchors, positions
+
+
+def compare_order(rows, reference: Path, candidate: Path) -> None:
+    """Lower bound on changed selections for two links of the same inputs.
+    A group that crossed a fixed body must move. Within a gap between
+    fixed bodies, at most a longest increasing subsequence can stay."""
+    from bisect import bisect_left
+    table = {r.symbol: r.retail for r in rows}
+    if len(table) != len(rows) or len(set(table.values())) != len(rows):
+        raise ValueError("map comparison requires distinct group names and addresses")
+    anchors, expected = _fold_positions(reference, table)
+    other, actual = _fold_positions(candidate, table)
+    if not anchors or anchors != other:
+        raise ValueError("non-folded functions differ or changed order between maps")
+
+    rank = {key: i for i, key in enumerate(expected)}
+    same_gap = [key for key in actual if actual[key] == expected[key]]
+    tails = []
+    for key in same_gap:
+        pos = bisect_left(tails, rank[key])
+        tails[pos:pos + 1] = [rank[key]]
+    for left, right in zip(same_gap, same_gap[1:]):
+        if rank[left] > rank[right]:
+            print(f"  reversed between the same anchors: {left:#x} before {right:#x}")
+    print(f"[icf] {len(anchors)} fixed bodies, {len(rows) - len(same_gap)} crossings, "
+          f"{len(same_gap) - len(tails)} additional moves within gaps. "
+          f"Minimum changes to map order: {len(rows) - len(tails)}")
 
 
 def relink(out: Path) -> Path:
@@ -816,10 +870,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--compare-table", type=Path, metavar="FILE",
                     help="compare actual selections to FILE by group member, "
                          "including logs from homm3 link --stock-icf -- /VERBOSE")
+    ap.add_argument("--reference-map", type=Path, metavar="MAP",
+                    help="with --compare-table: bound the changes needed to recover "
+                         "the order of another link of the same inputs")
     ap.add_argument("--sensitivity", type=int, metavar="N",
                     help="with --retail: the constraints met after each of N random single deletions "
                          "of sections the candidate image links (the null distribution)")
     args = ap.parse_args(argv)
+    if args.reference_map and not args.compare_table:
+        ap.error("--reference-map requires --compare-table")
     if args.relink:
         args.log = relink(HOMM3_DIR / image_path("build/exe") / "icf" / "ICF.EXE")
     if args.log is None:
@@ -839,7 +898,16 @@ def main(argv: list[str] | None = None) -> int:
             state = "ok" if r.agrees else ("unresolved" if not r.resolved else "DIFFERS")
             print(f"  {state:10} {r.selected[0]} ({r.selected[1]}) positions {r.positions}")
     if args.compare_table:
-        compare_table(args.compare_table, link, results)
+        from homm3.build.icf_order import read_table
+        rows = read_table(args.compare_table)
+        matched = compare_table(rows, link, results)
+        if args.reference_map:
+            if len(rows) != matched or matched != len(link.groups):
+                ap.error("map comparison requires a table covering all fold groups")
+            try:
+                compare_order(rows, args.reference_map, args.log.with_suffix("").with_suffix(".map"))
+            except (OSError, ValueError) as exc:
+                ap.error(str(exc))
     if args.write_table:
         from homm3.build.icf_order import write_table
         rows, notes = survivor_table(link, rsp, args.log.with_suffix("").with_suffix(".EXE"))

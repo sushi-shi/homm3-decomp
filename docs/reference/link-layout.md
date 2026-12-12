@@ -2258,6 +2258,9 @@ homm3 link --stock-icf -- /VERBOSE
 homm3 link --stock-icf --probe-layout build/order.txt -- /VERBOSE
 homm3 verify icf-survivors --log build/exe/stock/HEROES3.candidate.link.log \
     --compare-table config/retail/icf-survivors.tsv
+homm3 verify icf-survivors --log build/exe/probe-stock/HEROES3.candidate.link.log \
+    --compare-table config/retail/icf-survivors.tsv \
+    --reference-map build/exe/probe/HEROES3.candidate.map
 ```
 
 The three link directories are `build/exe/probe`, `stock` and
@@ -2268,12 +2271,11 @@ log give 485 modules, 8,892 array entries and 211 groups. The sort model
 predicts every selection and the order of every replaced copy.
 
 Both stock links select 74 of the 211 table members. Of the three
-changes, the erase at 0x434680 moves from the map cell to the expected
+changes, the erase at 0x434680 moves from the map cell to the table's
 AI player copy. The destructor at 0x4b9230 moves from `Sign` to
 `type_map_hero_identity`. At 0x485340 the deleting destructor changes
-from the building to the artifact bonus. Retail keeps the spell one.
-The 137 other choices in each comparison measure disagreements with
-the table. They do not imply 137 independent source errors.
+from the building to the artifact bonus. The table names the spell
+bonus. The executable permits more than one representative here.
 
 The early hero vector diagnostic with the same briefing layout gives
 the same visible order under the stated folds. Its stock sort input
@@ -2281,6 +2283,48 @@ differs from the seven code moves at 21 positions in `customcampaign`,
 with the same members and keys. Stock changes the winners at 0x434c70,
 0x4fca60 and 0x60cdb0, leaving 73 table selections. Even the choice
 between two library stream functions depends on the campaign object.
+
+#### Which fold choices matter
+
+**Proven for the probe inputs.** Compare `probe-stock` with `probe`.
+The maps give 7,052 distinct code addresses. All aliases in a fold
+share one address, so the table's symbol locates the group in either
+map. The other 6,841 bodies keep the same names, modules and relative
+order. Of the 137 changes of representative, 120 cross at least one of
+these fixed bodies. Each needs a different winner to restore that order.
+Between fixed bodies, the longest subsequence still in order bounds the
+number of groups that can stay. The one inversion is the erase at
+0x4d0e10 ahead of the insertion at 0x4d0ba0. This gives a lower bound
+of 121 winner changes. It assumes the same input sections and groups.
+
+**Witness.** Keep stock's selections for the following 16 groups and
+the table's selection for every other group except 0x54d120.
+
+```text
+0x41bed0 0x43cb10 0x485340 0x485370 0x485a30 0x48ebf0 0x496cd0 0x4cf730
+0x4cfa40 0x534c80 0x54d330 0x56edf0 0x58f160 0x5c1460 0x60d4e1 0x614c50
+```
+
+In `rmg.obj` the point list's `_Buynode` is section 746. Choose the
+528-byte `type_object*` insertion (757) for 0x54d120. It precedes the
+592-byte `TRmgVector` insertion (763) that stock keeps at 0x54d330.
+LINK then writes the exact candidate above with 17 choices different
+from the table and exactly 121 different from stock. With the table's
+zone pointer insertion (766) instead, just those two bodies trade
+places, changing 4,597 bytes including their callers. The table's
+original pair (766 and 769) also gives the exact image.
+
+**Marks and choices count different things.** In a separate experiment
+reproducing all 211 table identities, marking only the 137 stock
+disagreements displaced another 23 choices. Adding every newly displaced
+choice after each sort gave 160, 175, 178 and finally 179 marks. Dropping
+each mark in ascending table address order whenever all choices held,
+repeating to a fixed point, left 145 and then 141. The live link with
+141 marks gave all 211 table members and both exact hashes. Of those
+141, removing a single mark changes its own winner in 123 cases. The
+other 18 affect only other groups via the unstable sort. The subset is
+specific to these inputs and this removal order. Keep the full table
+as evidence and re-evaluate stock choices after source changes.
 
 ### The campaign's four-byte vector fill
 
