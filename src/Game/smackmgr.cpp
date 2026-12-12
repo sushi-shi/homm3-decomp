@@ -373,17 +373,6 @@ void VideoNextFrame()
     insideNextFrame = 0;
 }
 
-// Mac retains this call from VideoDrawCurrentFrame and updates the screen
-// from this body; on Windows it only calls SmackDoFrame and VideoDrawRects
-// owns the screen updates.
-VA(0x00598e80, 0x25)
-MAC_ADDRESS(0x25f948, 0xc8)
-void SmackManager::drawSmackerFrame()
-{
-    if (SmackManager::g_playingSmackState.m_smack && SmackManager::PlayingSmacker && !SmackManager::g_playingSmackState.m_paused)
-        SmackDoFrame(SmackManager::g_playingSmackState.m_smack);
-}
-
 VA(0x00597740, 0x53)
 DC_ADDRESS(0x14ac48, 0x4)
 MAC_ADDRESS(0x25e748, 0x80)
@@ -991,6 +980,18 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
 // expand the draw/close helpers; those bytes prove their Windows guard
 // and store order. The CE CloseSmacker body itself is only rts/nop.
 namespace SmackManager {
+// Mac retains this call from VideoDrawCurrentFrame and updates the screen
+// from this body; on Windows it only calls SmackDoFrame and VideoDrawRects
+// owns the screen updates. Defined here, ahead of restartSmacker, as Mac
+// (0x25f948) has it: retail emits it directly ahead of NextSmackerFrame.
+VA(0x00598e80, 0x25)
+MAC_ADDRESS(0x25f948, 0xc8)
+void drawSmackerFrame()
+{
+    if (SmackManager::g_playingSmackState.m_smack && SmackManager::PlayingSmacker && !SmackManager::g_playingSmackState.m_paused)
+        SmackDoFrame(SmackManager::g_playingSmackState.m_smack);
+}
+
 // Mac retains this helper immediately before NextSmackerFrame and
 // VideoRestart calls it; inlined on Windows.
 MAC_ADDRESS(0x25fa10, 0x44)
