@@ -914,21 +914,21 @@ index, `tsym.py OBJ $T..` the function that owns a FuncInfo, `odscan.py` and
 
 | measure | before | after |
 | --- | ---: | ---: |
-| `.data` same bytes (of 212,992) | 173,448 | 210,408 |
+| `.data` same bytes (of 212,992) | 173,448 | 210,462 |
 | `.data` contributions off retail's offset | from 0x681718 on | none |
-| `.rdata` same bytes (of 139,221) | 120,070 | 120,844 |
+| `.rdata` same bytes (of 139,221) | 120,070 | 121,218 |
 | `initializers` / `code-unplaced` / `code-absent` | 6 / 304 / 288 | 0 / 0 / 0 |
-| `data-order` / `data-spacing` / `padding` | 12 / 21 / 24 | 11 / 15 / 0 |
-| `code-order` | 211 | 207 |
+| `data-order` / `data-spacing` / `padding` | 12 / 21 / 24 | 10 / 14 / 0 |
+| `code-order` | 211 | 202 |
 | `bss-misplaced` / bytes the `.data` section is short | 205 / 96 | 207 / 96 |
-| `.text` same-offset bytes | 143,821 | 75,330 |
+| `.text` same-offset bytes | 143,821 | 74,732 |
 
 `bss-misplaced` rose by two rows of accounting: rmg's `kGrassMask` and
 `kSandMask` pair again now that its initializers do, at the offsets they had.
 The `.text` figure is not a measure of progress while the fold array
 differs: one added COMDAT (rmg_terrain's base constructor, below) moved
 unrelated survivors and with them the runs that happened to stand at shift 0
-(the same link has four fewer order breaks). `.data`'s remaining 2,584 bytes
+(that link had four fewer order breaks, the last one nine fewer). `.data`'s remaining 2,530 bytes
 are addresses of `.text` and `.bss` objects.
 
 Facts, each applied:
@@ -968,8 +968,34 @@ Facts, each applied:
   `TNormalTerrainTypeTraits`'s (both derived constructors expand it,
   `/OPT:REF` drops it): retail's 0x642c80, 0x642c98.
 
+- **singleselectionwindow's destructor** is defined where retail and
+  Dreamcast have it (0x583b40; Dreamcast line 4012, ahead of the function
+  at 4075), not at the end of the file behind a declaration that carried its
+  claim: `CNewPlayerUpdateProc`'s deleting destructor follows it (0x583ec0)
+  and its FuncInfo precedes `BeginNewGame`'s. All 233 functions keep their
+  bytes.
+
 Found, not applied:
 
+- **`SavedGameHeader::Load` is game.cpp's, behind `Save`.** Retail emits
+  the constructor, `Reset`, `Save` and `Load` consecutively (0x4bc0e0,
+  0x4bc350, 0x4bc5d0, 0x4bc750) behind `game::LoadRumours`, which names none
+  of them, and ahead of `game::Load` (0x4bcda0), `Load`'s first caller: four
+  ordinary definitions in Dreamcast's `Game.h` order (lines 1301..1344). The
+  tree defines three of them there and `Load` inline at the end of `game.h`,
+  so its body follows `game::Load` and `~SavedGameHeader`'s FuncInfo trails
+  `game::Load`'s (one `code-order`, one `data-order` row). Moved, game.obj
+  keeps every function, but the 65 readers of `game.h` lose the body's
+  handles and `hero::GiveArtifact` (99.91) and `CEnterNameEdit::OnKillFocus`
+  (99.87) leave their windows. Patch:
+  `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/FZ/savedheader_load.patch`.
+- **Order rows that are fold survivors, not definitions**: misc's `Random`
+  (identical to `SRandom`; retail keeps `Random`'s copy at 0x50b230, the
+  link `SRandom`'s), singleselectionwindow's `CNewPlayerUpdateProc`
+  destructor (0x583ef0, identical to a vector destructor its manager calls
+  earlier), viewarmywindow's `QuickView`, button's `GetRealWidth`,
+  hiscore's `Main`, seerhut's four `questType` bodies (rows whose retail
+  address lies in another object's range).
 - **rmg_river / rmg_road: the pure destructors are ordinary definitions.**
   Retail's road vtables are `TRoadOp` (0x6411f0) then `TRoadPlacementOp`
   (0x64120c), the tree's the reverse (the last `data-order` vtable row).
