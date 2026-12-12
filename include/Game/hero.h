@@ -6,18 +6,20 @@
 #include <algorithm>
 #include <string>
 
+#include "adventureobjecttype.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "csprite.h"
 #include "heroid.h"
 #include "herospec.h"
-#include "mapcell.h"
 #include "primaryskill.h"
 #include "spellschool.h"
 
 #include "heroclass.h"
 #include "herotraits.h"
+
+class NewmapCell;
 
 // Byte-proven by HasArtifact 0x4d91b0: 19 equipped slots of 8 bytes
 // starting at 0x12d, then 64 backpack slots of 8 bytes at 0x1d4; each

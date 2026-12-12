@@ -14,6 +14,8 @@
 
 #include "homm3_minmax.h"
 #include "bitset_iterator.h"
+#include "terrain.h"
+#include "hero.h"
 #include "customcampaign.h"
 
 #include "abstractfile.h"
@@ -23,7 +25,6 @@
 #include "castle.h"
 #include "customcampaign_legacy.h"
 #include "gzinflatebuf.h"
-#include "hero.h"
 #include "bitmap16.h"
 #include "campaignmap.h"
 #include "creaturetype.h"
@@ -40,7 +41,6 @@
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "sskilltraits.h"
-#include "terrain.h"
 #include "textresource.h"
 #include "town.h"
 #include "winmgr.h"

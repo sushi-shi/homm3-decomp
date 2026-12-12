@@ -1372,6 +1372,16 @@ name a bucket can choose:
   their names survive in COFF. With SoD's `YAHAAUmessage`, `?BN@`
   (29) gives 7 and 461, but the same scope in Complete gives 191
   and 302. A joint move to a later block cannot explain both builds.
+
+  A VC6 `/Od /ZI` compile with SoD's calling convention keeps the
+  otherwise unread names in COFF. At function scope their keys are
+  880 for `x` and 548 for `q`. In SoD one gap precedes Lava at
+  0x82183c and another at 0x82184c separates Snow and Rough. Even
+  allowing different scopes for the two variables, neither name at
+  any scope through 73 reaches the gap before Lava in SoD while
+  reaching either gap in Complete. This rules out a scope-only
+  explanation under the assumption that each declaration kept its
+  own scope number between the two releases.
 - **herodefs and cspriteframe**. The [hero tables](../vc6/anonymous-namespace-names.md#herodefscpp)
   and [sprite masks and guards](../vc6/runtime-link.md) now follow
   their retail order. The shared VC6 header choice, the backing name
@@ -2028,6 +2038,32 @@ must still explain the late appearance of the artifact vector.
 The mutable hero subscript at 0x4f78f0 multiplies its argument by
 0x492 and returns with `ret 4`. Placement and pruning both pass zero
 to it (0x4f1663 and 0x4f562e), then call `begin` for the erase.
+
+**Reconstructed.** The option classes precede the scenario and header
+records. The hero declaration needs the adventure object enum and
+pointers to map cells. Reading all of `mapcell.h` there also brought
+in `NewfullMap` and its placeholder vector ahead of both outer pools.
+Deferring the hero definition moved the 48-bit mask too late.
+SoD calls its constructor at 0x4f66db for the legacy hero's field at
++0x121. The constructor at 0x4f7010 precedes the outer pools.
+Dreamcast attributes code to terrain, hero and campaign headers in
+that order in this unit. With a forward declaration of the cell,
+VC6 emits the 48-bit mask, the outer pools, the progress and ID
+vectors, the three option vectors, the 145-bit mask, the scenario
+pointers and the placeholders in the observed order. The inner hero
+vector still comes late. The game unit itself needs the full map
+before the town spell mask, as the insertion at 0x4d1920 precedes
+`_Xran` at 0x4d1c80.
+
+The two deleting destructors distinguish an early use of the hero
+vector alone from one involving both pools. In the SoD build the
+artifact vector's deleting wrapper at 0x4aec80 is followed by the
+hero deleting wrapper at 0x4aecd0. The ordinary artifact vector
+destructor waits until 0x4af080, after its copy constructor at
+0x4aeff0. The paired resize probe above put that destructor directly
+after its own wrapper under `/Od /ZI`. A diagnostic that resized only
+the hero pools recovered both sequences. No native caller supports
+adding such a helper to the header.
 
 **Diagnostic.** Naming `vector<hero>::iterator` as the return type of
 `findCrossoverHero` instantiates the class early enough for all three
