@@ -28,38 +28,12 @@
 #include "terrain.h"
 
 // Complete adds this module-local memory stream to the wire-message bridge.
-// The class name is provisional. Retail vtable 0x640264 proves the three
-// TAbstractFile slots; constructor expansions at 0x512cad and 0x512e28 prove
-// the owned and borrowed forms. No original header location is established.
-// Mac RTTI names this class t_net_file (type_info of vtable data+0x5c108); formerly t_memory_file.
+// Mac RTTI names t_net_file (type_info of vtable data+0x5c108).
+// Retail vtable 0x640264 proves the three TAbstractFile slots.
 class t_net_file : public TAbstractFile {
 public:
-
-    // Both constructors are defined inline in this module-local class: the
-    // owning form (vptr, ownsBuffer, the hundred-byte allocation, capacity,
-    // position) and the borrowing form, over a buffer it must not free.
-    // Mac retains both bodies.
-
-    // The four members are assigned in the body, not a member-initialiser
-    // list.
-    MAC_ADDRESS(0x223168, 0x64)
-    t_net_file()
-    {
-        m_ownsBuffer = true;
-        m_buffer = new char[100];
-        m_capacity = 100;
-        m_position = 0;
-    }
-
-    // Capacity comes from netMsg+0xc.
-    MAC_ADDRESS(0x2231cc, 0x2c)
-    t_net_file(CNetMsg* netMsg)
-    {
-        m_ownsBuffer = false;
-        m_buffer = static_cast<char*>(static_cast<void*>(netMsg));
-        m_capacity = netMsg->m_size;
-        m_position = 0;
-    }
+    t_net_file();
+    t_net_file(CNetMsg* netMsg);
     virtual ~t_net_file();
     virtual int read(void* data, int size);
     virtual int write(const void* data, int size);
@@ -78,6 +52,28 @@ public:
     unsigned int m_position;     // +0x10
 };
 SIZE(t_net_file, 0x14);
+
+// SoD 3.1 emits both constructors (0x5c4600, 0x5c4700) before the
+// destructor at 0x5c4770, as does Mac. Complete expands both, but their
+// vtable still puts the deleting wrapper before the destructor.
+MAC_ADDRESS(0x223168, 0x64)
+t_net_file::t_net_file()
+{
+    m_ownsBuffer = true;
+    m_buffer = new char[100];
+    m_capacity = 100;
+    m_position = 0;
+}
+
+// Capacity comes from netMsg+0xc.
+MAC_ADDRESS(0x2231cc, 0x2c)
+t_net_file::t_net_file(CNetMsg* netMsg)
+{
+    m_ownsBuffer = false;
+    m_buffer = static_cast<char*>(static_cast<void*>(netMsg));
+    m_capacity = netMsg->m_size;
+    m_position = 0;
+}
 
 VA(0x00512b00, 0x24)
 MAC_ADDRESS(0x2231f8, 0x78)

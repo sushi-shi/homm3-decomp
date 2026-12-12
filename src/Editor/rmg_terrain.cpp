@@ -8,6 +8,7 @@
 
 #include <stdlib.h>
 
+#include "terrainplacement.h"
 #include "rmg_terrain.h"
 
 #include "exceptions.h"
@@ -91,7 +92,15 @@ public:
 
     // Implicit destruction shares the base's retained cleanup at 0x5b3850;
     // both concrete rule vtables use the deleting wrapper at 0x5b3a50.
-    virtual b8 hasSpecialTiles();
+    // SoD 3.1 emits this test at 0x6ba830 ahead of the implicit destructor
+    // (0x6ba8f0). Mac retains it in the inline tail at 0x259dac.
+    // The constructor builds the special base-frame range at +0x1c/+0x20.
+    VA(0x005b3840, 0x0c)
+    MAC_ADDRESS(0x259dac, 0x14)  // Complete-only pattern terrain rule
+    virtual b8 hasSpecialTiles()
+    {
+        return 0 < m_ranges[SHAPE_FILL][1].m_numTiles;
+    }
     virtual b8 isTileSpecial(s32 frame);
     virtual s32 getTileGroundShape(s32 frame);
     virtual s32 pickFullTile(s32 strength, s32 oldFrame);
@@ -208,15 +217,6 @@ TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
         }
         ++m_ranges[groundShape][special].m_numTiles;
     }
-}
-
-// Tests whether the special base-frame range is nonempty. The constructor
-// at 0x5b3780 builds that range at +0x1c/+0x20 from its supplied entry array.
-VA(0x005b3840, 0x0c)
-MAC_ADDRESS(0x259dac, 0x14)  // Complete-only pattern terrain rule
-b8 TNormalTerrainTypeTraits::hasSpecialTiles()
-{
-    return 0 < m_ranges[SHAPE_FILL][1].m_numTiles;
 }
 
 VA(0x005b3850, 0x07)
@@ -1752,6 +1752,17 @@ void TTerrainPlacementOp::repaintMap(TAbstractMap* map, u32 specialTileFrequency
     TRmgTerrainPainter::repaintMap(map, specialTileFrequency);
 }
 
+// Both the editor (0x4bd0b4, 0x4bd0d1) and the game emit the owning
+// auto_ptr destructor followed by this body. SoD 3.1 has it with the
+// deleting wrapper (0x6c19b0, 0x6c1a00), and Mac emits it on use after
+// ~TTerrainPlacementOp at 0x259aa4.
+VA(0x005b76f0, 0x209)
+MAC_ADDRESS(0x259be4, 0xb8) // anchor-callee 0x5b76e0; retained painter destructor
+inline TRmgTerrainPainter::~TRmgTerrainPainter()
+{
+    finish();
+}
+
 VA(0x005b7250, 0x9a)
 MAC_ADDRESS(0x2599f8, 0xac) // anchor-callee 0x54017e; allocation and throw RTTI
 TTerrainPlacementOp::TTerrainPlacementOp(
@@ -1788,13 +1799,6 @@ void TTerrainPlacementOp::paintRectangle(
 // Dinkumware auto_ptr destructor. Its {owns, pointer} layout, pointee
 // destructor call, and scalar delete exactly identify this specialization.
 VA_COMPGEN(0x005b76d0, 0x20, IMPLICIT_DTOR, rmgTerrainPainter_auto_ptr)
-
-VA(0x005b76f0, 0x209)
-MAC_ADDRESS(0x259be4, 0xb8) // anchor-callee 0x5b76e0; retained painter destructor
-TRmgTerrainPainter::~TRmgTerrainPainter()
-{
-    finish();
-}
 
 // The terrain work set's insertion at 0x5b7cd0 calls the admitted grid-point
 // comparator and the retained node insertion at 0x5b8720. Both node insertion

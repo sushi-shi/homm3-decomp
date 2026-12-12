@@ -141,7 +141,7 @@ the choice is listed here, to be revisited together.
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
 | `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | the standard library headers precede `rmg.h`, with the cell and zone methods in native order (see "The last three code spans" below) | the split of the two streams is inferred. Both the prefix and every source body up to `tryAddObject` affect the merge |
 | `rmg_river.cpp`, `rmg_road.cpp` | above 59,400 (behind the source's whole stream, whose last function is the guard at 57,744) | nothing: `rmg.h` reads `terrain.h` behind `<string>` and `<vector>`, which puts the first mask at 60,985 | not an inferred choice any more. Positions behind 59,400 do not all give the same object: `lineplacement.h`'s inline `~TRiverOp` and `~TRoadOp` stand at 93,757 of the precompiled stream, so a mask position below that gives guard, masks, destructor (now) and one above it gives guard, destructor, masks (`terrain.h` as the last include, until 2026-12-03). Retail folds that destructor into `~TRiverPlacementOp` and shows no body behind the masks, so it does not decide between the two |
-| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | `terrain.h` through the painter's own header | two earlier template bodies still follow the masks in the reconstruction |
+| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | `terrainplacement.h` first, then `terrain.h` through the painter header | the unsigned point constructor still follows the masks in the reconstruction |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
 
 Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
@@ -1125,8 +1125,8 @@ Open, with what is known:
   behind `vector<hero>::_Ucopy` (0x48d480): class instantiation order, not
   settled.
 - `game`'s `bitset<4>` row: see emission order, "Indirection rounds".
-- `netmsg`: retail has `??_Et_net_file` ahead of `~t_net_file` (0x512ad0,
-  0x512b00); the out-of-class destructor writes it behind itself.
+- `netmsg` (resolved below): retail has the deleting wrapper ahead of
+  `~t_net_file` (0x512ad0, 0x512b00).
 - Most other in-object rows of the list name a fold survivor on one side
   (deleting destructors, 16-byte bodies, template members of equal shape):
   lane OL3's.
@@ -1673,6 +1673,32 @@ The link now accounts for the complete 0x2385fa bytes of code with no
 missing or extra spans. Headers, imports, resources, section sizes and the
 initializer sequence agree. Code order, static data and addresses still
 differ. A span identified by its body may be linked at another address.
+
+### Selection controls, network files and the terrain painter
+
+The Dreamcast line records put the transfer manager and the local chat
+and edit classes together in the selection source. SoD 3.1 emits the
+manager constructor between the file slider and the chat slider
+(0x670530) and delays the destructor to the window teardown. In-class
+definitions reproduce this run. SoD emits each of the six map comparison
+operators after its own `_Unguarded_insert` (0x689e10 through 0x68b030).
+Complete expands the size comparison everywhere and retains the other
+five there. The first outstanding difference in the selection window's
+template order is `bitset<4>::flip` at 0x58eae0.
+
+The first ordinary definition of `t_net_file` needs its vtable. SoD 3.1
+(0x5c4600, 0x5c4700, 0x5c4770) and Mac (0x223168, 0x2231cc, 0x2231f8)
+put both constructors ahead of the destructor. Complete expands both
+constructors and keeps the deleting wrapper at 0x512ad0.
+
+Both the editor (0x4bd0b4 and 0x4bd0d1) and the game (0x5b76d0 and
+0x5b76f0) emit the owning `auto_ptr` destructor followed by the painter
+destructor. Mac also emits the latter on use (0x259be4). Reading the
+placement interface first and defining the painter destructor inline
+beside its owner recovers that order. Moving the whole painter class
+into the source changed the generator's `writeMapHeader` by four bytes.
+Reading the painter ahead of `terrain.h` instead changed the packed
+vector destructor and `_Ufill` checksums and left two extra copies.
 
 ### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
 
