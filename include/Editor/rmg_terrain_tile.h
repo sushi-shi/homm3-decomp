@@ -1,42 +1,21 @@
-// The terrain, river or road tile the placement adapters exchange.
+// The tile exchanged with the terrain placement adapter.
 #ifndef HOMM3_RMG_TERRAIN_TILE_H
 #define HOMM3_RMG_TERRAIN_TILE_H
 
-#include "homm3_bool.h"
 #include "homm3_int.h"
 
-// Retail adapter slots 1 and 4 exchange this three-dword value. The first
-// two dwords are the layer kind and frame fields: m_terrain holds terrain,
-// road or river kind according to the adapter. The low two bytes of the last
-// dword are the independent sprite flips. The names in this file describe
-// proven roles because the Dreamcast build has no RMG compiland.
+// Terrain placement passes a kind and a frame followed by two independent
+// flip bytes. The two bytes after them are alignment padding. SoD 3.1's
+// terrain adapter (0x5f86f0) passes all four fields to 0x5ff110.
 struct TRmgTerrainTile {
     s32 m_terrain;
     s32 m_frame;
-    // bool, as Loki's TMapLineFilter::TCellInfo flips: h3maped's map
-    // adapters store them into the cell bitfields unconverted (0x45dc23).
     bool m_flipX;
     bool m_flipY;
-    // +0x0a..0x0b are natural alignment padding, not source members.
-    // Painter copies at 0x55edc0 and 0x55f350 transfer the two dwords and
-    // only these two flip bytes; an explicit padding array makes copies
-    // transfer data that neither retail operation owns.
 
     TRmgTerrainTile() {}
-    TRmgTerrainTile(s32 newTerrain, s32 newFrame)
-        : m_terrain(newTerrain), m_frame(newFrame), m_flipX(false), m_flipY(false) {}
-    // 0x55edc0 constructs its snapshot separately from adapter return values.
-    // Those returns keep an implicit copy boundary: a custom copy constructor
-    // changes the retained 0x5b3dd0 fill and its expanded terrain callers.
-    // The output-reference wrapper 0x55f350 assigns the same four fields.
-    TRmgTerrainTile& operator=(const TRmgTerrainTile& other)
-    {
-        m_terrain = other.m_terrain;
-        m_frame = other.m_frame;
-        m_flipX = other.m_flipX;
-        m_flipY = other.m_flipY;
-        return *this;
-    }
+    TRmgTerrainTile(s32 terrain, s32 frame, bool flipX = false, bool flipY = false)
+        : m_terrain(terrain), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
 };
 
 #endif  // HOMM3_RMG_TERRAIN_TILE_H

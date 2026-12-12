@@ -10,6 +10,7 @@
 // menu repaint is editor-only code of the game's terrain source.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
+#include "Editor/MapDoc.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -24,13 +25,12 @@
 #include "va.h"
 #include "abstractfile.h"
 #include "gzinflatebuf.h"
-#include "lineplacement.h"
 #include "progress_bar.h"
 #include "rmg_terrain_tile.h"
 #include "terrainplacement.h"
+#include "lineplacement.h"
 #include "Editor/Clamp.h"
 #include "Editor/GUIGameObject.h"
-#include "Editor/MapDoc.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MFCFileBuf.h"
 #include "Editor/NewMapDlg.h"
@@ -181,10 +181,10 @@ public:
         reset();
     }
 
-    virtual void setTile(const TTilePoint& loc, const TRmgTerrainTile& tile);
+    virtual void setTile(const TTilePoint& loc, const TRiverOp::TTile& tile);
     virtual void setLineType(const TTilePoint& loc, int type);
     virtual TTilePoint getSize();
-    virtual TRmgTerrainTile getTile(const TTilePoint& loc);
+    virtual TRiverOp::TTile getTile(const TTilePoint& loc);
     virtual int getLineType(const TTilePoint& loc);
     virtual int getTerrain(const TTilePoint& loc);
 
@@ -208,10 +208,10 @@ public:
         reset();
     }
 
-    virtual void setTile(const TTilePoint& loc, const TRmgTerrainTile& tile);
+    virtual void setTile(const TTilePoint& loc, const TRoadOp::TTile& tile);
     virtual void setLineType(const TTilePoint& loc, int type);
     virtual TTilePoint getSize();
-    virtual TRmgTerrainTile getTile(const TTilePoint& loc);
+    virtual TRoadOp::TTile getTile(const TTilePoint& loc);
     virtual int getLineType(const TTilePoint& loc);
     virtual int getTerrain(const TTilePoint& loc);
 
@@ -245,11 +245,11 @@ bool TRiverMap::getUpdateExtent(TTileExtent* pExtent) const
 }
 
 VA(0x0045dc23, 0x86)
-void TRiverMap::setTile(const TTilePoint& loc, const TRmgTerrainTile& tile)
+void TRiverMap::setTile(const TTilePoint& loc, const TRiverOp::TTile& tile)
 {
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
     TGameMap::TLayer::TCell* pCell = pLayer->getPCell(loc.x(), loc.y());
-    pCell->setRiverType(TRiverType(tile.m_terrain));
+    pCell->setRiverType(TRiverType(tile.m_type));
     pCell->setRiverTileNum(tile.m_frame);
     pCell->setBRiverHFlipped(tile.m_flipX);
     pCell->setBRiverVFlipped(tile.m_flipY);
@@ -265,13 +265,13 @@ void TRiverMap::setLineType(const TTilePoint& loc, int type)
 }
 
 VA(0x0045dcf4, 0x6a)
-TRmgTerrainTile TRiverMap::getTile(const TTilePoint& loc)
+TRiverOp::TTile TRiverMap::getTile(const TTilePoint& loc)
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
     const TGameMap::TLayer::TCell& cell = layer.getCell(loc.x(), loc.y());
-    TRmgTerrainTile tile;
-    tile.m_terrain = cell.getRiverType();
+    TRiverOp::TTile tile;
+    tile.m_type = cell.getRiverType();
     tile.m_frame = cell.getRiverTileNum();
     tile.m_flipX = cell.getBRiverHFlipped();
     tile.m_flipY = cell.getBRiverVFlipped();
@@ -334,11 +334,11 @@ void TRoadMap::reset()
 }
 
 VA(0x0045ddd8, 0x86)
-void TRoadMap::setTile(const TTilePoint& loc, const TRmgTerrainTile& tile)
+void TRoadMap::setTile(const TTilePoint& loc, const TRoadOp::TTile& tile)
 {
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
     TGameMap::TLayer::TCell* pCell = pLayer->getPCell(loc.x(), loc.y());
-    pCell->setRoadType(TRoadType(tile.m_terrain));
+    pCell->setRoadType(TRoadType(tile.m_type));
     pCell->setRoadTileNum(tile.m_frame);
     pCell->setBRoadHFlipped(tile.m_flipX);
     pCell->setBRoadVFlipped(tile.m_flipY);
@@ -354,13 +354,13 @@ void TRoadMap::setLineType(const TTilePoint& loc, int type)
 }
 
 VA(0x0045deab, 0x6a)
-TRmgTerrainTile TRoadMap::getTile(const TTilePoint& loc)
+TRoadOp::TTile TRoadMap::getTile(const TTilePoint& loc)
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
     const TGameMap::TLayer::TCell& cell = layer.getCell(loc.x(), loc.y());
-    TRmgTerrainTile tile;
-    tile.m_terrain = cell.getRoadType();
+    TRoadOp::TTile tile;
+    tile.m_type = cell.getRoadType();
     tile.m_frame = cell.getRoadTileNum();
     tile.m_flipX = cell.getBRoadHFlipped();
     tile.m_flipY = cell.getBRoadVFlipped();

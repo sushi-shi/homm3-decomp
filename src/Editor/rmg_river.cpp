@@ -56,12 +56,9 @@ const TLineTilesetTraits& TRiverOp::getTilesetTraits(u32) const
 
 VA(0x0055edc0, 0x36)
 MAC_ADDRESS(0x253ae0, 0x54) // anchor-vtable 0x641174/0x641190/0x6411f0/0x64120c +4
-void TRiverOp::setTile(const TTilePoint& point, const TRmgTerrainTile& tile)
+void TRiverOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellInfo& tile)
 {
-    TRmgTerrainTile snapshot(tile.m_terrain, tile.m_frame);
-    snapshot.m_flipX = tile.m_flipX;
-    snapshot.m_flipY = tile.m_flipY;
-    m_adapter->setTile(point, snapshot);
+    m_adapter->setTile(point, TTile(tile.m_type, tile.m_frame, tile.m_flipX, tile.m_flipY));
 }
 
 MAC_ADDRESS(0x253b34, 0x30)
@@ -71,10 +68,13 @@ void TRiverOp::setLineType(const TTilePoint& point, s32 value)
 }
 
 MAC_ADDRESS(0x253ba8, 0x88)
-void TRiverOp::getTile(const TTilePoint& point, TRmgTerrainTile& tile)
+void TRiverOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* tile) const
 {
-    TRmgTerrainTile snapshot = m_adapter->getTile(point);
-    tile = snapshot;
+    TTile snapshot = m_adapter->getTile(point);
+    tile->m_type = snapshot.m_type;
+    tile->m_frame = snapshot.m_frame;
+    tile->m_flipX = snapshot.m_flipX;
+    tile->m_flipY = snapshot.m_flipY;
 }
 
 // Roads and rivers cannot be painted over water or rock terrain.

@@ -49,12 +49,9 @@ const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
 }
 
 MAC_ADDRESS(0x253fc8, 0x54)
-void TRoadOp::setTile(const TTilePoint& point, const TRmgTerrainTile& tile)
+void TRoadOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellInfo& tile)
 {
-    TRmgTerrainTile snapshot(tile.m_terrain, tile.m_frame);
-    snapshot.m_flipX = tile.m_flipX;
-    snapshot.m_flipY = tile.m_flipY;
-    m_adapter->setTile(point, snapshot);
+    m_adapter->setTile(point, TTile(tile.m_type, tile.m_frame, tile.m_flipX, tile.m_flipY));
 }
 
 MAC_ADDRESS(0x25404c, 0x44)
@@ -75,10 +72,13 @@ void TRoadOp::setLineType(const TTilePoint& point, s32 value)
 
 VA(0x0055f350, 0x34)
 MAC_ADDRESS(0x254090, 0x88) // anchor-vtable 0x641174/0x641190/0x6411f0/0x64120c +0x10
-void TRoadOp::getTile(const TTilePoint& point, TRmgTerrainTile& tile)
+void TRoadOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* tile) const
 {
-    TRmgTerrainTile snapshot = m_adapter->getTile(point);
-    tile = snapshot;
+    TTile snapshot = m_adapter->getTile(point);
+    tile->m_type = snapshot.m_type;
+    tile->m_frame = snapshot.m_frame;
+    tile->m_flipX = snapshot.m_flipX;
+    tile->m_flipY = snapshot.m_flipY;
 }
 
 // The road hierarchy's parallel vtables 0x6411f0/0x64120c use the same

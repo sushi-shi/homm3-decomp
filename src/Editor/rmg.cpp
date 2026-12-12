@@ -18,12 +18,17 @@
 #include "advmgr.h"
 #endif
 
+// VC6 merges the precompiled header and source streams by body offset.
+// Reading the generator declarations before the implementation's STL
+// headers puts four terrain masks between canFitObject and tryAddObject
+// and six before updateBounds. The original include list is unknown.
+#include "rmg.h"
+
 #include <algorithm>
 #include <bitset>
 #include <ctype.h>
 #include <functional>
 #include <list>
-#include <queue>
 #include <set>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,12 +36,6 @@
 #include <string.h>
 #include <time.h>
 
-// VC6 merges the precompiled header and source streams by body offset.
-// With the cell and zone methods in native order, the standard includes
-// above and the generator header here put four terrain masks between
-// canFitObject and tryAddObject and six before updateBounds. The precise
-// set of headers in the original prefix remains unknown.
-#include "rmg.h"
 #include "bitset_iterator.h"
 #include "packed_bits.h"
 #include "homm3_minmax.h"
@@ -1297,14 +1296,15 @@ void type_random_map::addObject(type_object& object, TRmgMapPosition position)
 }
 
 // SoD 3.1 /Od 0x5f8580..0x5f9090: every adapter method passes point.x()
-// and point.y() to getMapItem, and setTile forwards the tile's fields
-// straight to setTerrain.
+// and point.y() to getMapItem. The terrain getter passes four arguments
+// to the tile constructor. The line getters default-construct their own
+// tiles and fill each field separately.
 VA(0x00532190, 0x6D)
 MAC_ADDRESS(0x22eadc, 0x70)
 void type_random_map::setTile(const TTilePoint& point, const TRmgTerrainTile& tile)
 {
-    TRmgMapItem& item = *getMapItem(point.x(), point.y());
-    item.setTerrain(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
+    TRmgMapItem* item = getMapItem(point.x(), point.y());
+    item->setTerrain(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
 }
 
 // Slot 2 updates only the packed eight-bit terrain frame.
@@ -1312,8 +1312,8 @@ VA(0x00532200, 0x3C)
 MAC_ADDRESS(0x22eb4c, 0x38)
 void type_random_map::setFrame(const TTilePoint& point, int value)
 {
-    TRmgMapItem& item = *getMapItem(point.x(), point.y());
-    item.m_tile.m_terrainFrame = value;
+    TRmgMapItem* item = getMapItem(point.x(), point.y());
+    item->setTerrainFrame(value);
 }
 
 // Slot 3 writes the explicit output and returns its address. This body alone
@@ -1341,13 +1341,9 @@ VA(0x00532260, 0x60)
 MAC_ADDRESS(0x22eb98, 0x80)
 TRmgTerrainTile type_random_map::getTile(const TTilePoint& point)
 {
-    TRmgMapItem& item = *getMapItem(point.x(), point.y());
-    TRmgTerrainTile tile;
-    tile.m_terrain = item.getLandType();
-    tile.m_frame = item.m_tile.m_terrainFrame;
-    tile.m_flipX = item.m_tileData.m_terrainFlipX;
-    tile.m_flipY = item.m_tileData.m_terrainFlipY;
-    return tile;
+    TRmgMapItem* item = getMapItem(point.x(), point.y());
+    return TRmgTerrainTile(item->getLandType(), item->getTerrainFrame(),
+                           item->getTerrainFlipX(), item->getTerrainFlipY());
 }
 
 // Vtable 0x6409cc slots 5 and 6 index the 0x30-byte cell array with the
@@ -1357,14 +1353,16 @@ VA(0x005322C0, 0x2A)
 MAC_ADDRESS(0x22ec18, 0x34)
 int type_random_map::getTerrain(const TTilePoint& point)
 {
-    return getMapItem(point.x(), point.y())->getLandType();
+    TRmgMapItem* item = getMapItem(point.x(), point.y());
+    return item->getLandType();
 }
 
 VA(0x005322F0, 0x2A)
 MAC_ADDRESS(0x22ec4c, 0x34)
 int type_random_map::getFrame(const TTilePoint& point)
 {
-    return getMapItem(point.x(), point.y())->m_tile.m_terrainFrame;
+    TRmgMapItem* item = getMapItem(point.x(), point.y());
+    return item->getTerrainFrame();
 }
 
 // The road map's implicit destructor: its body is the inline base
@@ -1388,18 +1386,18 @@ type_road_map::type_road_map(type_random_map* map)
 VA(0x00532360, 0x6E)
 MAC_ADDRESS(0x22ece0, 0x6c)
 void type_road_map::setTile(
-    const TTilePoint& point, const TRmgTerrainTile& tile)
+    const TTilePoint& point, const TRoadOp::TTile& tile)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    item.setRoad(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    item->setRoad(tile.m_type, tile.m_frame, tile.m_flipX, tile.m_flipY);
 }
 
 VA(0x005323D0, 0x3C)
 MAC_ADDRESS(0x22ed4c, 0x3c)
 void type_road_map::setLineType(const TTilePoint& point, int value)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    item.m_tile.m_roadType = value;
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    item->setRoadType(value);
 }
 
 // Mac 0x22ed88 and SoD 3.1 /Od 0x5f89a0 place this between setLineType
@@ -1420,14 +1418,14 @@ TTilePoint type_road_map::getSize()
 
 VA(0x00532410, 0x62)
 MAC_ADDRESS(0x22edc4, 0xa0)
-TRmgTerrainTile type_road_map::getTile(const TTilePoint& point)
+TRoadOp::TTile type_road_map::getTile(const TTilePoint& point)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    TRmgTerrainTile tile;
-    tile.m_terrain = item.m_tile.m_roadType;
-    tile.m_frame = item.m_tileData.m_roadFrame;
-    tile.m_flipX = item.m_tileData.m_roadFlipX;
-    tile.m_flipY = item.m_tileData.m_roadFlipY;
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    TRoadOp::TTile tile;
+    tile.m_type = item->getRoadType();
+    tile.m_frame = item->getRoadFrame();
+    tile.m_flipX = item->getRoadFlipX();
+    tile.m_flipY = item->getRoadFlipY();
     return tile;
 }
 
@@ -1438,16 +1436,16 @@ VA(0x00532480, 0x2D)
 MAC_ADDRESS(0x22ee64, 0x38)
 int type_road_map::getLineType(const TTilePoint& point)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    return item.getRoadType();
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    return item->getRoadType();
 }
 
 VA(0x005324B0, 0x2D)
 MAC_ADDRESS(0x22ee9c, 0x38)
 int type_road_map::getTerrain(const TTilePoint& point)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    return item.getLandType();
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    return item->getLandType();
 }
 
 // The real road-painting stack construction at 0x548120 retains the
@@ -1477,53 +1475,51 @@ type_river_map::type_river_map(type_random_map* newMap)
 // Mac 0x22f09c..0x22f0c0 walks one point (-0x20/-0x1c) through both
 // rectangles and copies it as the by-value getMapItem argument; scanning
 // that point (rather than separate x/y counters) also gives the editor's
-// first row counter its retail stack home. Both images are exact.
+// first row counter its retail stack home. SoD 3.1 reuses one map-item
+// pointer for both scans (0x5f8d54, 0x5f8e22). It calls setRiverJoinTarget
+// on the initial cell here and in setLineType (0x5f8c7e, 0x5f8f25).
 VA(0x00532520, 0x205)
 MAC_ADDRESS(0x22ef34, 0x35c)
-void type_river_map::setTile(const TTilePoint& point, const TRmgTerrainTile& tile)
+void type_river_map::setTile(const TTilePoint& point, const TRiverOp::TTile& tile)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    item.setRiver(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
-    unsigned char present = tile.m_terrain != 0;
-    item.m_tileData.m_riverJoinTarget = present;
-    if (tile.m_terrain != 0) {
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    item->setRiver(tile.m_type, tile.m_frame, tile.m_flipX, tile.m_flipY);
+    item->setRiverJoinTarget(tile.m_type != 0);
+    if (tile.m_type != 0) {
         TRmgPoint nearby;
         TRmgZoneBounds bounds;
-        bounds.m_minimumX = max(static_cast<int>(point.m_x) - 1, 0);
-        bounds.m_minimumY = max(static_cast<int>(point.m_y) - 1, 0);
-        bounds.m_maximumX = min(static_cast<int>(point.m_x) + 2, m_map->m_mapWidth);
-        bounds.m_maximumY = min(static_cast<int>(point.m_y) + 2, m_map->m_mapHeight);
+        bounds.m_minimumX = max(static_cast<int>(point.x()) - 1, 0);
+        bounds.m_minimumY = max(static_cast<int>(point.y()) - 1, 0);
+        bounds.m_maximumX = min(static_cast<int>(point.x()) + 2, m_map->getWidth());
+        bounds.m_maximumY = min(static_cast<int>(point.y()) + 2, m_map->getHeight());
         for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
             for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                TRmgMapItem& neighbour = *m_map->getMapItem(nearby);
-                neighbour.m_tileData.m_nearRiver = 1;
+                item = m_map->getMapItem(nearby);
+                item->setNearRiver(true);
             }
         }
-        bounds.m_minimumX = max(static_cast<int>(point.m_x) - 2, 0);
-        bounds.m_minimumY = max(static_cast<int>(point.m_y) - 2, 0);
-        bounds.m_maximumX = min(static_cast<int>(point.m_x) + 3, m_map->m_mapWidth);
-        bounds.m_maximumY = min(static_cast<int>(point.m_y) + 3, m_map->m_mapHeight);
+        bounds.m_minimumX = max(static_cast<int>(point.x()) - 2, 0);
+        bounds.m_minimumY = max(static_cast<int>(point.y()) - 2, 0);
+        bounds.m_maximumX = min(static_cast<int>(point.x()) + 3, m_map->getWidth());
+        bounds.m_maximumY = min(static_cast<int>(point.y()) + 3, m_map->getHeight());
         for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
             for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                TRmgMapItem& neighbour = *m_map->getMapItem(nearby);
-                if (neighbour.m_tile.m_riverType == 0) {
-                    neighbour.m_tileData.m_riverOutletTarget = 0;
+                item = m_map->getMapItem(nearby);
+                if (item->getRiverType() == 0) {
+                    item->setRiverOutletTarget(false);
                 }
             }
         }
     }
 }
 
-// Failed probe (2026-12-11): SoD 3.1 /Od 0x5f8ee0 has no `present` local;
-// storing `value != 0` directly drops this body from 100 to 83.28.
 VA(0x00532730, 0x57)
 MAC_ADDRESS(0x22f290, 0x54) // anchor-vtable + packed-field evidence; Complete-only
 void type_river_map::setLineType(const TTilePoint& point, int value)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    item.m_tile.m_riverType = value;
-    unsigned char present = value != 0;
-    item.m_tileData.m_riverJoinTarget = present;
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    item->setRiverType(value);
+    item->setRiverJoinTarget(value != 0);
 }
 
 // Both concrete adapter vtables share this exact size forwarding body.
@@ -1546,14 +1542,14 @@ TTilePoint type_river_map::getSize()
 
 VA(0x005327C0, 0x63)
 MAC_ADDRESS(0x22f320, 0xa4) // anchor-vtable + packed-field evidence; Complete-only
-TRmgTerrainTile type_river_map::getTile(const TTilePoint& point)
+TRiverOp::TTile type_river_map::getTile(const TTilePoint& point)
 {
-    const TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    TRmgTerrainTile tile;
-    tile.m_terrain = item.m_tile.m_riverType;
-    tile.m_frame = item.m_tile.m_riverFrame;
-    tile.m_flipX = item.m_tileData.m_riverFlipX;
-    tile.m_flipY = item.m_tileData.m_riverFlipY;
+    const TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    TRiverOp::TTile tile;
+    tile.m_type = item->getRiverType();
+    tile.m_frame = item->getRiverFrame();
+    tile.m_flipX = item->getRiverFlipX();
+    tile.m_flipY = item->getRiverFlipY();
     return tile;
 }
 
@@ -1563,16 +1559,16 @@ VA(0x00532830, 0x2D)
 MAC_ADDRESS(0x22f3c4, 0x38)
 int type_river_map::getLineType(const TTilePoint& point)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    return item.m_tile.m_riverType;
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    return item->getRiverType();
 }
 
 VA(0x00532860, 0x2D)
 MAC_ADDRESS(0x22f3fc, 0x38)
 int type_river_map::getTerrain(const TTilePoint& point)
 {
-    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
-    return item.getLandType();
+    TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
+    return item->getLandType();
 }
 
 // SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through writeValue and
@@ -3175,8 +3171,10 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
 // chain the /Od canPlaceObject and canPlaceTreasureGroup spell at their
 // entrance tests; Mac expands it here (its const vector data() call at
 // +0x1b0) where it calls getObjectType out of line elsewhere.
-// The origin is a point and each neighbour origin + direction, the /Od
-// SoD 3.1 game's operand order (0x5fe860).
+// SoD 3.1 0x5fe885..0x5fe8ca constructs the trigger and two points,
+// then subtracts the trigger's x() and y(). All three scans assign
+// origin + direction to the same point and pass it to the point overload
+// of getMapItem (0x5fe938, 0x5fe9af, 0x5feaba).
 VA(0x005355E0, 0x1F9)
 MAC_ADDRESS(0x2336d0, 0x374) // anchor-callee 0x535ab9; thiscall, ret 0x10
 bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
@@ -3184,22 +3182,30 @@ bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
 {
     TObjectType* prototype = properties->m_prototype;
     int objectType = prototype->getType();
-    TTilePoint trigger = prototype->getTriggerLoc();
-    TRmgPoint origin(position.m_x, position.m_y);
-    origin.m_x -= trigger.m_x;
-    origin.m_y -= trigger.m_y;
+    int direction;
+    TTilePoint trigger;
+    TRmgPoint origin;
+    TRmgPoint nearby;
+    type_object* neighbor;
+    int neighborType;
+    TRmgMapItem* item;
+
+    trigger = prototype->getTriggerLoc();
+    origin.m_x = position.m_x - trigger.x();
+    origin.m_y = position.m_y - trigger.y();
     if (!akAdvObjectTypeTraits[objectType].m_approachFromAnyDirection) {
-        for (int direction = RMG_FIRST_NORTHERN_DIRECTION; direction < RMG_DIRECTION_COUNT; ++direction) {
-            TRmgPoint nearby = origin + g_rmgDirections[direction];
-            if (m_map.getMapItem(nearby.m_x, nearby.m_y)->isObjectEntrance())
+        for (direction = RMG_FIRST_NORTHERN_DIRECTION; direction < RMG_DIRECTION_COUNT; ++direction) {
+            nearby = origin + g_rmgDirections[direction];
+            if (m_map.getMapItem(nearby)->isObjectEntrance())
                 return false;
         }
     }
-    for (int direction = 0; direction < RMG_FIRST_NORTHERN_DIRECTION; ++direction) {
-        TRmgPoint nearby = origin + g_rmgDirections[direction];
-        TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
+    for (direction = 0; direction < RMG_FIRST_NORTHERN_DIRECTION; ++direction) {
+        nearby = origin + g_rmgDirections[direction];
+        item = m_map.getMapItem(nearby);
         if (item->isObjectEntrance()) {
-            int neighborType = item->getObject(0)->getProperties()->m_prototype->getType();
+            neighbor = item->getObject(0);
+            neighborType = neighbor->getProperties()->m_prototype->getType();
             if (!akAdvObjectTypeTraits[neighborType].m_clearedOnVisit
                 || !akAdvObjectTypeTraits[neighborType].m_approachFromAnyDirection)
                 return false;
@@ -3208,10 +3214,9 @@ bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
     if (objectType == MONSTER || objectType == BORDER_GUARD) {
         if (m_map.isPlacementBlocked(properties, position, RMG_NO_ZONE, RMG_ALLOW_OBSTACLE_ENTRANCES))
             return false;
-        int direction;
         for (direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
-            TRmgPoint nearby = origin + g_rmgDirections[direction];
-            TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
+            nearby = origin + g_rmgDirections[direction];
+            item = m_map.getMapItem(nearby);
             if (!item->isObjectEntrance() && item->isPassable()
                 && !item->hasObstacleFill())
                 break;
@@ -3712,8 +3717,7 @@ void t_abstract_random_generator::readObjectPlacementRules()
 // That retires the earlier probes (memset versus aggregate zeroing, bound
 // orders, the pointer-reduced mark loop, the bitset test budget). The /Od
 // frame opens with the three marks as local constants (1, 2, 4 at -0x14..
-// -0x1c); the header enum is kept: written as locals with the enum
-// dropped, the game's type_quest_creature_def::generate leaves exact.
+// -0x1c).
 // Mac 0x2351c8..0x235208 keeps one cell position in memory for both scans
 // (level stored once, row and column rewritten per iteration) and looks it
 // up through the generator's by-value getMapItem; Mac 0x2352fc returns
@@ -3725,6 +3729,9 @@ VA_AT(h3maped, 0x0049e1bf, 0x50e)
 int t_abstract_random_generator::scoreObjectPlacement(
     TRmgObjectPropertiesRef* properties, TRmgMapPosition position)
 {
+    const unsigned int adjacentMark = 1;
+    const unsigned int overlapMark = 2;
+    const unsigned int blockedMark = 4;
     TObjectType* prototype = properties->m_prototype;
     unsigned int column = 0;
     unsigned int row = 0;
@@ -3758,10 +3765,10 @@ int t_abstract_random_generator::scoreObjectPlacement(
                 continue;
             if (!prototype->getBCellPlaced(column, row))
                 continue;
-            marks[column + 1][row + 1] |= RMG_PLACEMENT_OVERLAP;
+            marks[column + 1][row + 1] |= overlapMark;
             if (prototype->getBCellPassable(column, row))
                 continue;
-            marks[column + 1][row + 1] |= RMG_PLACEMENT_BLOCKED;
+            marks[column + 1][row + 1] |= blockedMark;
             item = getMapItem(cell);
             if (!prototype->getTerrainMask()[item->getLandType()])
                 return RMG_PLACEMENT_INVALID;
@@ -3770,14 +3777,14 @@ int t_abstract_random_generator::scoreObjectPlacement(
             terrainSeen[item->getLandType()] = 1;
             // Retail bug: the blocked cell's whole mark is overwritten with
             // the adjacent bit, dropping its overlap and blocked bits.
-            marks[column + 1][row + 1] = RMG_PLACEMENT_ADJACENT;
+            marks[column + 1][row + 1] = adjacentMark;
             nearBounds.m_minimumY = position.m_y - min(cell.m_y + 1, m_map.getHeight()) + 1;
             nearBounds.m_maximumY = position.m_y - max(cell.m_y - 2, 0) + 1;
             nearBounds.m_minimumX = position.m_x - min(cell.m_x + 1, m_map.getWidth()) + 1;
             nearBounds.m_maximumX = position.m_x - max(cell.m_x - 2, 0) + 1;
             for (nearCell.m_x = nearBounds.m_minimumX; nearCell.m_x < nearBounds.m_maximumX; ++nearCell.m_x) {
                 for (nearCell.m_y = nearBounds.m_minimumY; nearCell.m_y < nearBounds.m_maximumY; ++nearCell.m_y)
-                    marks[nearCell.m_x][nearCell.m_y] |= RMG_PLACEMENT_ADJACENT;
+                    marks[nearCell.m_x][nearCell.m_y] |= adjacentMark;
             }
         }
     }
@@ -3812,13 +3819,13 @@ int t_abstract_random_generator::scoreObjectPlacement(
             item = getMapItem(cell);
             if (item->isPassable())
                 continue;
-            if (mark & RMG_PLACEMENT_OVERLAP)
+            if (mark & overlapMark)
                 priority = properties->m_overlapPriorities[column - 1][row - 1];
             for (index = 0; index < item->getObjectCount(); ++index) {
                 object = item->getObject(index);
                 wasTouched = object->isAdjacentToCandidate() || object->isBlockedByCandidate()
                     || object->isOverlapsCandidate();
-                if (mark & RMG_PLACEMENT_OVERLAP) {
+                if (mark & overlapMark) {
                     object->getProperties()->buildOverlapPriorities();
                     objectPriority = object->getOverlapPriority(cell.m_x, cell.m_y);
                     if (objectPriority <= priority)
@@ -3827,9 +3834,9 @@ int t_abstract_random_generator::scoreObjectPlacement(
                         object->setCandidateBehind();
                     object->setOverlapsCandidate();
                 }
-                if (mark & RMG_PLACEMENT_ADJACENT)
+                if (mark & adjacentMark)
                     object->setAdjacentToCandidate();
-                if (mark & RMG_PLACEMENT_BLOCKED)
+                if (mark & blockedMark)
                     object->setBlockedByCandidate();
                 if (!wasTouched
                     && (object->isAdjacentToCandidate() || object->isBlockedByCandidate()
@@ -10277,7 +10284,7 @@ bool type_random_map_generator::paintRoad(TRmgMapPosition position, int roadType
         TRmgMapPosition previous = position;
         while (1) {
             TRmgMapItem* existing = m_map.getMapItem(position);
-            if (existing->m_tile.m_roadType != roadType)
+            if (existing->getRoadType() != roadType)
                 break;
             if (existing->m_cost == 0)
                 return painted;
@@ -10546,7 +10553,7 @@ void type_random_map_generator::markRiverCoastTarget(TRmgMapPosition position, i
         point += step;
     }
     item->m_tileData.m_blockedDirections |= 1 << (((direction - 4) >> 1) & 3);
-    item->m_tileData.m_riverOutletTarget = 1;
+    item->setRiverOutletTarget(true);
 }
 
 VA(0x00548C70, 0x17D)
@@ -10568,15 +10575,15 @@ void type_random_map_generator::markRiverOutletTargets()
     for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
         for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
             item = m_map.getMapItem(0, position.m_y, position.m_z);
-            item->m_tileData.m_riverOutletTarget = 1;
+            item->setRiverOutletTarget(true);
             item = m_map.getMapItem(m_map.m_mapWidth - 1, position.m_y, position.m_z);
-            item->m_tileData.m_riverOutletTarget = 1;
+            item->setRiverOutletTarget(true);
         }
         for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x) {
             item = m_map.getMapItem(position.m_x, 0, position.m_z);
-            item->m_tileData.m_riverOutletTarget = 1;
+            item->setRiverOutletTarget(true);
             item = m_map.getMapItem(position.m_x, m_map.m_mapHeight - 1, position.m_z);
-            item->m_tileData.m_riverOutletTarget = 1;
+            item->setRiverOutletTarget(true);
         }
     }
     if (m_progress)
@@ -10798,7 +10805,7 @@ void type_random_map_generator::markRiverJoinTargets()
                 && position.m_y >= 0 && position.m_y < m_map.m_mapHeight)
             {
                 TRmgMapItem* item = m_map.getMapItem(position.m_x, position.m_y, position.m_z);
-                item->m_tileData.m_riverJoinTarget = 1;
+                item->setRiverJoinTarget(true);
             }
         }
     }

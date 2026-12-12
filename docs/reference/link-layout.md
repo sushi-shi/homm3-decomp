@@ -139,7 +139,7 @@ the choice is listed here, to be revisited together.
 | source | window (bytes of bodies ahead of `terrain.h`) | filled by | what would replace it |
 | --- | --- | --- | --- |
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
-| `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | the standard library headers precede `rmg.h`, with the cell and zone methods in native order (see "The last three code spans" below) | the split of the two streams is inferred. Both the prefix and every source body up to `tryAddObject` affect the merge |
+| `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
 | `rmg_river.cpp`, `rmg_road.cpp` | above 59,400 (behind the source's whole stream, whose last function is the guard at 57,744) | nothing: `rmg.h` reads `terrain.h` behind `<string>` and `<vector>`, which puts the first mask at 60,985 | not an inferred choice any more. Positions behind 59,400 do not all give the same object: `lineplacement.h`'s inline `~TRiverOp` and `~TRoadOp` stand at 93,757 of the precompiled stream, so a mask position below that gives guard, masks, destructor (now) and one above it gives guard, destructor, masks (`terrain.h` as the last include, until 2026-12-03). Retail folds that destructor into `~TRiverPlacementOp` and shows no body behind the masks, so it does not decide between the two |
 | `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | `terrainplacement.h` first, then `terrain.h` through the painter header | the unsigned point constructor still follows the masks in the reconstruction |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
@@ -173,8 +173,8 @@ The line-placement source (`rmg_support`, game 0x4f9be0, map editor
 0x4587ed) runs no masks in either image: the game's table has nothing
 between levelupwindow's run (0x4f84b0) and mainmenu's (0x4faed0), the map
 editor's nothing between 0x45804c and 0x458fb1. Its include of `rmg.h` was
-this tree's and is gone, with `tiles.h`, which forwards to `rmg.h`; it
-reads `lineplacement.h`, `rmg_terrain_tile.h` and `TilePoint.h`, and names
+this tree's and is gone, along with `tiles.h`, which forwards to `rmg.h`.
+It reads `lineplacement.h` and `TilePoint.h`, and names
 `<string>` itself for the guard that ends its game object (0x4fa570).
 
 The terrain painter (game 0x5b7900, map editor 0x4ba6b5) gets the
@@ -182,16 +182,36 @@ masks independently. The three selection-screen sources already included
 `terrain.h`. Only singleselectionwindow needs the generator's progress
 interface, which is declared by `progress_bar.h`.
 
-In `rmg` the destructor of `TTerrainPlacementOp::TAbstractMap` at 0x5361a0
-belongs 5.7 to 6.7 KB behind the first mask. With `terrainplacement.h`
-following `objecttype.h` the destructor now appears just ahead of the
-abstract generator constructor. The retail order has it just after the
-generator's deleting destructor. The target for
-`type_random_map::getMapItem` is 21.3 to 22.0 KB behind the masks
-(0x5378e0). Including the resource and artifact declarations directly
-instead of going through `advmgr_objects.h` removes `mapcell.h`'s 14,261
-bytes of bodies here, but changes three bytes of the placement rule
-vector's `copy_backward` (0x54dbc0). That change is still open.
+### The generator's map adapters
+
+The four tile records have the same size, but the constructors and the
+conversions distinguish them. Loki names `TMapLineFilter::TCellInfo` and
+its two constructors (0x83664f8, 0x8366504). Its `getInfo` and
+`_getCellInfo` take an output pointer. The setters take a const reference.
+SoD 3.1 constructs the common record in the line filter and eraser at
+0x59d110 and 0x59d382. The terrain map constructs its return value from
+four getters (0x5f86cc..0x5f86f0). The river and road maps call different
+default constructors (0x6024d0 and 0x602570) and fill their tiles one
+field at a time. In the opposite direction the line operations call
+0x649eb0 and 0x64a960 to convert the filter record for the map. Mac
+0x253ae0 and 0x253ba8 show the same conversions. The nested `TTile` names
+are inferred. These conversions explain the field stores at 0x55edc0 and
+0x55f350 without a special terrain assignment operator. The two fold
+records retain the same objects and addresses.
+
+The map comes before its road and river views in SoD 3.1 (0x5f8580..
+0x5f9090) and on Mac (0x22eadc..0x22f3fc). The cell's object vector
+also precedes the prototype outlines and placement rules in the SoD
+template run (0x622e20, 0x623470, 0x623680). Keeping the cell and all
+three maps together ahead of the placement rules lets the latter read
+`mapcell.h` for the object data. Dropping that header in favour of the
+two counts alone changes three bytes of `copy_backward` at 0x54dbc0.
+
+The game now emits `getMapItem` and the river and road deleting
+destructors between `decorateMapCell` and `decorateMap` (0x5378e0,
+0x537910, 0x537940). The terrain destructor pair is still one position
+early, before the generator's deleting destructor. The map-position
+constructor still belongs immediately behind `addGuard` at 0x5355c0.
 
 ### The Voronoi source
 

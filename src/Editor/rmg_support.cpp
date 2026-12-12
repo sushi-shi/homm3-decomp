@@ -24,7 +24,8 @@
 
 #include "exceptions.h"
 #include "lineplacement.h"
-#include "rmg_terrain_tile.h"
+#include "homm3_bool.h"
+#include "homm3_int.h"
 #include "TilePoint.h"
 
 VA(0x004f9be0, 0xb7)
@@ -200,14 +201,14 @@ s32 TMapLineFilter::TCellRef::getType()
     return m_painter->getLineType(m_point);
 }
 
-void TMapLineFilter::TCellRef::getTile(TRmgTerrainTile& tile)
+void TMapLineFilter::TCellRef::getInfo(TMapLineFilter::TCellInfo* tile) const
 {
-    m_painter->getTile(m_point, tile);
+    m_painter->_getCellInfo(m_point, tile);
 }
 
-void TMapLineFilter::TCellRef::setTile(const TRmgTerrainTile& tile)
+void TMapLineFilter::TCellRef::setInfo(const TMapLineFilter::TCellInfo& tile) const
 {
-    m_painter->setTile(m_point, tile);
+    m_painter->_setCellInfo(m_point, tile);
 }
 
 // The point walker tests AL after slot 3 (0x4fa400..0x4fa405). Keep that
@@ -279,15 +280,15 @@ void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
     TLineShape selected;
     bool flipX, flipY;
     computeLineShape(matches, traits, &selected, &flipX, &flipY);
-    TRmgTerrainTile current;
-    tile.getTile(current);
+    TMapLineFilter::TCellInfo current;
+    tile.getInfo(&current);
     if (traits.getLineShape(current.m_frame) != selected
         || current.m_flipX != flipX || current.m_flipY != flipY) {
         u32 frame = traits.pickRandom(selected);
         current.m_frame = frame;
         current.m_flipX = flipX;
         current.m_flipY = flipY;
-        tile.setTile(current);
+        tile.setInfo(current);
     }
 }
 
@@ -322,7 +323,7 @@ void eraseLines(TMapLineFilter* pMapFilter, const TRmgGridRectangle& rectangle)
              point.m_x < rectangle.m_origin.m_x + rectangle.m_size.m_x; ++point.m_x) {
             TMapLineFilter::TCellRef tile = pMapFilter->getCell(point);
             if (tile.getType())
-                tile.setTile(TRmgTerrainTile(0, 0));
+                tile.setInfo(TMapLineFilter::TCellInfo(0, 0, false, false));
         }
     }
     if (rectangle.m_origin.m_x > 0) {

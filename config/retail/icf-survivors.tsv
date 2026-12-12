@@ -147,10 +147,10 @@ retail	module	symbol	size	relocs
 0x559140	resourcemanager.obj	?write@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\src\ResourceManager\resourcemanager.cpp210562102@ResourceManager@@UAEHPBXH@Z	16	0
 0x55a7d0	resourcemanager.obj	??_Gt_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\src\ResourceManager\resourcemanager.cpp210562102@ResourceManager@@UAEPAXI@Z	48	2
 0x55eda0	rmg_river.obj	??1TRiverOp@@UAE@XZ	16	1
-0x55edc0	rmg_river.obj	?setTile@TRiverOp@@UAEXABV?$TPoint@I@@ABUTRmgTerrainTile@@@Z	64	0
+0x55edc0	rmg_river.obj	?_setCellInfo@TRiverOp@@UAEXABV?$TPoint@I@@ABUTCellInfo@TMapLineFilter@@@Z	64	0
 0x55ee00	rmg_river.obj	?isBlocked@TRiverOp@@UAEHABV?$TPoint@I@@@Z	48	0
 0x55f330	rmg_road.obj	?setLineType@TRoadOp@@UAEXABV?$TPoint@I@@H@Z	32	0
-0x55f350	rmg_road.obj	?getTile@TRoadOp@@UAEXABV?$TPoint@I@@AAUTRmgTerrainTile@@@Z	64	0
+0x55f350	rmg_road.obj	?_getCellInfo@TRoadOp@@UBEXABV?$TPoint@I@@PAUTCellInfo@TMapLineFilter@@@Z	64	0
 0x55f460	rmg_road.obj	??1TRoadPlacementOp@@UAE@XZ	16	1
 0x55fd70	sacrifice_window.obj	??_Gtype_army_slot_widget@@UAEPAXI@Z	48	2
 0x5654b0	sacrifice_window.obj	??1type_transformer_slot@@UAE@XZ	16	1

@@ -9,7 +9,6 @@
 #include "va.h"
 
 #include "Point.h"
-#include "terrainplacement.h"
 #include "Uncopyable.h"
 
 // Unreflected line shapes chosen by computeLineShape; reflections supply
@@ -81,6 +80,20 @@ extern TLineTilesetTraits g_rmgRoadLineTileTraits;
 // destructor slot: the two painters below append slot 6 as a pure destructor.
 class TMapLineFilter : private TUncopyable {
 public:
+    // Loki names the filter's common cell and its (unsigned, unsigned,
+    // bool, bool) constructor. The line eraser constructs it with four
+    // zeros in SoD 3.1 (0x59d377..0x59d382).
+    struct TCellInfo {
+        unsigned int m_type;
+        unsigned int m_frame;
+        bool m_flipX;
+        bool m_flipY;
+
+        TCellInfo() {}
+        TCellInfo(unsigned int type, unsigned int frame, bool flipX, bool flipY)
+            : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
+    };
+
     TTilePoint m_size;
 
     // Both retained final constructors obtain the adapter size before
@@ -93,10 +106,10 @@ public:
     unsigned int getHeight() const { return m_size.y(); }
 
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const = 0;
-    virtual void setTile(const TTilePoint& point, const TRmgTerrainTile& tile) = 0;
+    virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile) = 0;
     virtual void setLineType(const TTilePoint& point, int value) = 0;
     virtual int isBlocked(const TTilePoint& point) = 0;
-    virtual void getTile(const TTilePoint& point, TRmgTerrainTile& tile) = 0;
+    virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const = 0;
     virtual int getLineType(const TTilePoint& point) = 0;
 
     struct TCellRef;
@@ -109,18 +122,17 @@ public:
 // It is Loki's TMapLineFilter::TCellRef, which TMapLineFilter::getCell
 // returns (Loki h3maped 0x8163078) and whose getType, isBlocked and setType
 // read, test and set the line type. Complete has the one reference: Loki
-// split off a TCellConstRef for its const getCell, and its TCellRef
-// exchanged a TCellInfo through getInfo/setInfo where this one gets and
-// sets the tile (those two keep role names). Prior provisional name:
-// TRmgLinePainterTile.
+// split off a TCellConstRef for its const getCell. Loki's getInfo
+// (0x8366564) takes an output pointer and setInfo (0x83665f8) takes a
+// const reference, as do the virtual _getCellInfo and _setCellInfo.
 struct TMapLineFilter::TCellRef {
     TMapLineFilter* m_painter;
     TTilePoint m_point;
 
     TCellRef(TMapLineFilter* painter, const TTilePoint& point);
     int getType();
-    void getTile(TRmgTerrainTile& tile);
-    void setTile(const TRmgTerrainTile& tile);
+    void getInfo(TCellInfo* tile) const;
+    void setInfo(const TCellInfo& tile) const;
     unsigned char isBlocked();
     void setType(int value);
 };
@@ -142,16 +154,29 @@ SIZE(TRmgGridRectangle, 0x10);
 // their walker and eraser as the line filter.
 class TRiverOp : protected TMapLineFilter {
 public:
+    // The river map has its own tile. SoD 3.1 calls 0x6024d0 in
+    // getTile and 0x649eb0 when converting the filter's cell for setTile.
+    struct TTile {
+        int m_type;
+        int m_frame;
+        bool m_flipX;
+        bool m_flipY;
+
+        TTile() {}
+        TTile(int type, int frame, bool flipX, bool flipY)
+            : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
+    };
+
     // The map a river operation paints (h3maped RTTI
     // `TAbstractMap@TRiverOp`, vtable 0x53952c).
     class TAbstractMap {
     public:
         virtual ~TAbstractMap();
         virtual void setTile(
-            const TTilePoint& point, const TRmgTerrainTile& tile) = 0;
+            const TTilePoint& point, const TTile& tile) = 0;
         virtual void setLineType(const TTilePoint& point, int value) = 0;
         virtual TTilePoint getSize() = 0;
-        virtual TRmgTerrainTile getTile(const TTilePoint& point) = 0;
+        virtual TTile getTile(const TTilePoint& point) = 0;
         virtual int getLineType(const TTilePoint& point) = 0;
         virtual int getTerrain(const TTilePoint& point) = 0;
     };
@@ -170,14 +195,13 @@ public:
     virtual ~TRiverOp() = 0;
 
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
-    virtual void setTile(
-        const TTilePoint& point, const TRmgTerrainTile& tile);
+    virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile);
     virtual void setLineType(const TTilePoint& point, int value);
     virtual int isBlocked(const TTilePoint& point);
     // Slot 4's caller at 0x4f9fdd pushes output first, then point. The
     // retained wrapper 0x55f350 writes through its second explicit argument;
     // unlike the adapter, this interface does not return a tile by value.
-    virtual void getTile(const TTilePoint& point, TRmgTerrainTile& tile);
+    virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const;
     virtual int getLineType(const TTilePoint& point);
 };
 
@@ -270,16 +294,29 @@ public:
 // their walker and eraser as the line filter.
 class TRoadOp : protected TMapLineFilter {
 public:
+    // The road map has its own tile. SoD 3.1 calls 0x602570 in
+    // getTile and 0x64a960 when converting the filter's cell for setTile.
+    struct TTile {
+        int m_type;
+        int m_frame;
+        bool m_flipX;
+        bool m_flipY;
+
+        TTile() {}
+        TTile(int type, int frame, bool flipX, bool flipY)
+            : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
+    };
+
     // The map a road operation paints (h3maped RTTI
     // `TAbstractMap@TRoadOp`, vtable 0x53956c).
     class TAbstractMap {
     public:
         virtual ~TAbstractMap();
         virtual void setTile(
-            const TTilePoint& point, const TRmgTerrainTile& tile) = 0;
+            const TTilePoint& point, const TTile& tile) = 0;
         virtual void setLineType(const TTilePoint& point, int value) = 0;
         virtual TTilePoint getSize() = 0;
-        virtual TRmgTerrainTile getTile(const TTilePoint& point) = 0;
+        virtual TTile getTile(const TTilePoint& point) = 0;
         virtual int getLineType(const TTilePoint& point) = 0;
         virtual int getTerrain(const TTilePoint& point) = 0;
     };
@@ -295,11 +332,10 @@ public:
     virtual ~TRoadOp() = 0;
 
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
-    virtual void setTile(
-        const TTilePoint& point, const TRmgTerrainTile& tile);
+    virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile);
     virtual void setLineType(const TTilePoint& point, int value);
     virtual int isBlocked(const TTilePoint& point);
-    virtual void getTile(const TTilePoint& point, TRmgTerrainTile& tile);
+    virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const;
     virtual int getLineType(const TTilePoint& point);
 };
 

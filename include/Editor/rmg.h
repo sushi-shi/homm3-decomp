@@ -15,15 +15,11 @@
 // of objecttype.h's bodies. Terrain placement includes terrain.h itself.
 #include "terrain.h"
 #include "objecttype.h"
-#include "terrainplacement.h"
-#include "advmgr_objects.h"
 #include "heroid.h"
 #include "terrain_type.h"
 #include "progress_bar.h"
 #include "rmg_request.h"
 #include "Point.h"
-#include "rmg_point.h"
-
 
 // Hero ids a map format knows: RoE maps stop before the expansion heroes;
 // the full roster is THeroID's kNumHeroes. Prisons in later formats hold
@@ -97,15 +93,6 @@ enum ERmgPathCostLimits {
     RMG_REACHED_COST_LIMIT = 30000,
     RMG_UNREACHED_COST = 32000,
     RMG_CLEARED_CELL_COST = 32700
-};
-
-// Cell bits of scoreObjectPlacement's marks grid: ADJACENT in the 3x3 around
-// a blocked footprint cell, OVERLAP on a drawn footprint cell, BLOCKED on a
-// blocked one (overwritten there; see its Retail bug note).
-enum ERmgObjectPlacementMark {
-    RMG_PLACEMENT_ADJACENT = 1,
-    RMG_PLACEMENT_OVERLAP = 2,
-    RMG_PLACEMENT_BLOCKED = 4
 };
 
 enum ERmgObjectPlacementScore {
@@ -189,7 +176,6 @@ class TSpreadsheetResource;
 class type_random_map_generator;
 struct TRmgTemplateZone;
 struct TRmgZone;
-struct TRmgTerrainTile;
 class TObjectType;
 struct TRmgObjectPropertiesRef;
 class type_object;
@@ -419,6 +405,10 @@ SIZE(type_quest_creature_def, 0x1c);
 SIZE(type_quest_experience_def, 0x18);
 SIZE(type_quest_gold_def, 0x18);
 
+#include "rmg_terrain_tile.h"
+#include "terrainplacement.h"
+#include "rmg_point.h"
+
 // The native distance callers pass the position's XY subobject as a TRmgPoint
 // value, without constructing another point. This shared base reproduces
 // that conversion; the retained Windows constructor keeps offsets 0/4/8
@@ -587,7 +577,7 @@ struct TRmgGroundTileData {
     unsigned m_connectionDirection : 3;
     // Adapter setters store paired flips: terrain 0x5321e6 (bits 15/16),
     // river 0x532587 (17/18), road 0x5323bd (19/20). The matching getters
-    // extract each bit into TRmgTerrainTile's flipX/flipY bytes.
+    // extract each bit into the corresponding tile's flipX/flipY bytes.
     unsigned m_terrainFlipX : 1;
     unsigned m_terrainFlipY : 1;
     unsigned m_riverFlipX : 1;
@@ -625,319 +615,6 @@ struct TRmgBorderConnection {
     unsigned m_guardColor : 4;
     unsigned m_unknown05 : 27;
 };
-
-// The rand_trn.txt reader appends 0x4c-byte rows. ScoreObjectPlacement
-// consumes the ten terrain values and the two vectors indexed by rule id.
-// These are Complete-only role names; no Dreamcast RMG records survive.
-struct TRmgObjectPlacementRule {
-    int m_index;                         // +0x00
-    int m_terrainScores[kNumTerrainTypes];             // +0x04
-    std::vector<int> m_adjacentScores;    // +0x2c
-    std::vector<int> m_blockedScores;     // +0x3c
-};
-
-
-
-
-
-// The prototype is the existing objects.txt TObjectType, whose 0x4c layout
-// and masks are independently recovered in the object-type compiland.
-// 0x532c80 owns the outline vector; 0x532e40 lazily fills the 8x6 priorities.
-struct TRmgObjectPropertiesRef {
-    TObjectType* m_prototype;              // +0x00
-    // Retail 0x536560 binds the first recommended terrain.
-    int m_preferredTerrain;               // +0x04, rand_trn.txt rule binding
-    unsigned m_refCount;                   // +0x08
-    int m_prototypeIndex;
-    // Lazy builder 0x532c80 owns outline; 0x532e40
-    // initializes overlapPriorities and the +0xe4 flag. +0xe5..e7 aligns the tail.
-    TRmgObjectPlacementRule* m_placementRule; // +0x10
-    std::vector<TRmgVector> m_outline;        // +0x14
-    int m_overlapPriorities[8][6];         // +0x24
-    bool m_prioritiesInitialized; // +0xe4
-
-    TRmgObjectPropertiesRef(TObjectType* prototype);
-
-    void buildOutline();
-    void buildOverlapPriorities();
-};
-
-// Mac's constructor 0x2303ec stores the vptr at +0 and m_properties at +4;
-// CodeWarrior places the vptr at the first virtual declaration.
-class type_object {
-public:
-    virtual ~type_object();
-    virtual void releaseReservation();
-    // The quest-artifact override at 0x533a50 clears owned state, and its
-    // generator callee replaces this object's property reference. These
-    // mutable operations reject the earlier const receiver placeholder.
-    virtual bool completePlacement();
-    virtual void write(TAbstractFile* outfile, int version);
-
-    TRmgObjectPropertiesRef* m_properties; // +0x04
-    TRmgMapPosition m_position;             // +0x08
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_candidateCovers;
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_candidateBehind;
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_adjacentToCandidate;
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_overlapsCandidate;
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_blockedByCandidate;
-
-    type_object(TRmgObjectPropertiesRef* newProperties);
-    // Footprint mask cell (column, row)
-    // lies at position - (column, row): the mask grows west and north from the
-    // object's bottom-right cell P. North is up.
-    //   (2,1) (1,1) (0,1)
-    //   (2,0) (1,0) (0,0)=P
-    // Shipyard water probing copies all three fields from the object before
-    // adding offsets; this value accessor models that copy boundary. The
-    // name is inferred from the Complete-only retail use. Mac retail expands
-    // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
-    // addGuard) where an out-of-line body is called: a header inline.
-    const TRmgMapPosition& getPosition() const { return m_position; }
-    // The property reference by value. addObject reads its prototype through
-    // it: retail takes the object, its properties and the prototype through
-    // one register there, an inlined getter's result (rmg.cpp has the
-    // evidence). Role-derived name; other property reads stay direct until
-    // measured.
-    TRmgObjectPropertiesRef* getProperties() const { return m_properties; }
-    // The /Od SoD 3.1 game's property swap (0x621de0, from
-    // placeSeerHutForArtifact): release the old reference, take the new.
-    // Role-derived name.
-    void setProperties(TRmgObjectPropertiesRef* properties)
-    {
-        m_properties->m_refCount--;
-        m_properties = properties;
-        m_properties->m_refCount++;
-    }
-#if defined(HOMM3_RMG_HOTFIX)
-    TRmgMapPosition getEntrance() const;
-#endif
-
-    void clearPlacementMarks();
-
-    // The footprint scorer's marks, each read and set through its own
-    // accessor in the /Od SoD 3.1 game (0x602340..0x6024b0, behind the
-    // scorer). Role-derived names.
-    bool isAdjacentToCandidate() const { return m_adjacentToCandidate; }
-    bool isCandidateBehind() const { return m_candidateBehind; }
-    bool isCandidateCovers() const { return m_candidateCovers; }
-    bool isBlockedByCandidate() const { return m_blockedByCandidate; }
-    bool isOverlapsCandidate() const { return m_overlapsCandidate; }
-    // This object's overlap priority at map cell (x, y) of its footprint.
-    int getOverlapPriority(int x, int y) const
-    {
-        return m_properties->m_overlapPriorities[m_position.m_x - x][m_position.m_y - y];
-    }
-    void setAdjacentToCandidate() { m_adjacentToCandidate = true; }
-    void setCandidateBehind() { m_candidateBehind = true; }
-    void setCandidateCovers() { m_candidateCovers = true; }
-    void setBlockedByCandidate() { m_blockedByCandidate = true; }
-    void setOverlapsCandidate() { m_overlapsCandidate = true; }
-};
-
-// Provisional Complete-only role: createGuard (0x540b20) allocates 0x2c and
-// installs vtable 0x640a84. Slot 3 (0x5331f0) serializes the id, count and
-// disposition below; +0x28 is neither initialized nor read by those bodies.
-class type_monster : public type_object {
-public:
-    int m_objectId;       // +0x1c
-    int m_count;          // +0x20, serialized as two bytes
-    int m_disposition;    // +0x24, serialized as one byte
-    int m_unknown28;      // +0x28
-
-    type_monster(TRmgObjectPropertiesRef* properties, int count,
-        int disposition, int objectId);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_monster, 0x2c);
-
-// Complete town vtable 0x640a94; constructor expansion at 0x54543d
-// stores owner/fort/id in the 0x28-byte allocation. Names are role-derived.
-// Value/reference argument combinations and an ordinary out-of-class body
-// leave both placement callers unchanged; neither model improves their residual.
-class type_town : public type_object {
-public:
-    int m_objectId;
-    int m_player;
-    unsigned char m_hasFort;
-    type_town(TRmgObjectPropertiesRef* properties, int player,
-        unsigned char hasFort, int objectId);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_town, 0x28);
-
-// Provisional Complete-only role. The shipyard path allocates 0x1c bytes,
-// calls type_object's constructor, then replaces its vptr with 0x640aa4.
-// That table shares the base's middle slots and overrides serialization:
-// 0x533460 appends an unowned player byte and three reserved bytes.
-class type_flaggable : public type_object {
-public:
-    type_flaggable(TRmgObjectPropertiesRef* properties);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-
-// Artifact factory 0x5341f0 allocates the base 0x1c extent and installs
-// vtable 0x640ab4. Its writer adds one zero byte after type_object's record;
-// no additional instance fields are present. Complete-only role spelling.
-class type_random_artifact : public type_object {
-public:
-    type_random_artifact(TRmgObjectPropertiesRef* properties);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_random_artifact, 0x1c);
-
-// These four factories allocate the same 0x1c base extent and change only
-// the writer vptr. Their distinct default H3M payloads prove separate classes;
-// the Complete-only class spellings below describe those roles.
-// Retail vtable 0x640ac4. The editor's class hierarchy descriptor lists
-// type_resource_lump <- type_random_artifact <- type_object.
-class type_resource_lump : public type_random_artifact {
-public:
-    type_resource_lump(TRmgObjectPropertiesRef* properties);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_resource_lump, 0x1c);
-
-// Pandora's Box factories 0x534380/0x534410/0x534490 allocate 0x54 bytes
-// and install vtable 0x640ad4. Writer 0x5336f0 identifies each payload field;
-// the spell factory 0x534520 appends integer spell indices to the vector.
-// The vector begins at +0x44 (its allocator byte), with _First at +0x48.
-// These are provisional Complete-only role names, not Dreamcast identities.
-class type_black_box : public type_object {
-public:
-    int m_experience;                  // +0x1c
-    int m_resources[NUM_RESOURCES];                // +0x20, gold at +0x38
-    int m_creatureType;                // +0x3c, -1 means no creature reward
-    int m_creatureCount;               // +0x40
-    std::vector<int> m_spells;         // +0x44
-
-    type_black_box(TRmgObjectPropertiesRef* properties);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_black_box, 0x54);
-
-// Seer-hut factories 0x534b90/0x534cc0/0x534db0 allocate this 0x34-byte
-// reward object (vtable 0x640b04). Writer 0x533a90 proves the field roles.
-// Complete-only names are provisional; no Dreamcast RMG class is available.
-class type_seer_hut : public type_object {
-public:
-    int m_artifact;                    // +0x1c, required quest artifact
-    int m_experience;                  // +0x20
-    int m_resourceType;                // +0x24, defaults to gold (6)
-    int m_resourceCount;               // +0x28
-    int m_creatureType;                // +0x2c, defaults to -1
-    int m_creatureCount;               // +0x30
-
-    type_seer_hut(TRmgObjectPropertiesRef* properties);
-    virtual void write(TAbstractFile* outfile, int version);
-    // The /Od SoD 3.1 game's creature-reward setter (0x602710), called by
-    // the creature quest definition's generate. Role-derived name.
-    // The /Od SoD 3.1 game's quest-artifact setter (0x621d70). Role-derived
-    // name.
-    void setArtifact(int artifact) { m_artifact = artifact; }
-    void setCreatureReward(int creatureType, int creatureCount)
-    {
-        m_creatureType = creatureType;
-        m_creatureCount = creatureCount;
-    }
-};
-SIZE(type_seer_hut, 0x34);
-
-// Artifact wrapper vtable 0x640af4 shares the ordinary artifact writer at
-// 0x533500. It owns the pending seer hut until placement transfers it to
-// the map; 0x533a50 clears that pointer on both success and failure.
-class t_quest_artifact : public type_random_artifact {
-public:
-    type_random_map_generator* m_generator; // +0x1c
-    type_seer_hut* m_seerHut;             // +0x20
-    type_treasure_def* m_definition;        // +0x24
-
-    t_quest_artifact(TRmgObjectPropertiesRef* properties,
-        type_random_map_generator* generator, type_seer_hut* seerHut,
-        type_treasure_def* definition);
-    virtual ~t_quest_artifact();
-    virtual bool completePlacement();
-    // The /Od SoD 3.1 game's getters (0x621dc0, 0x621da0). Role-derived
-    // names.
-    type_seer_hut* getSeerHut() const { return m_seerHut; }
-    type_treasure_def* getDefinition() const { return m_definition; }
-};
-SIZE(t_quest_artifact, 0x28);
-
-// Key-tent definition factory 0x534fd0 allocates 0x24 bytes, installs
-// vtable 0x640ae4, and supplies its generator and value. The writable
-// override tries a corresponding guard, then substitutes another treasure
-// if that placement fails. Its record uses the ordinary object writer.
-// Complete-only class and method spellings describe the recovered roles.
-class type_key_tent : public type_object {
-public:
-    type_random_map_generator* m_generator; // +0x1c
-    int m_value;                           // +0x20
-
-    type_key_tent(TRmgObjectPropertiesRef* properties,
-        type_random_map_generator* generator, int value);
-    virtual bool completePlacement();
-};
-SIZE(type_key_tent, 0x24);
-
-// Retail vtable 0x640b24.
-class type_scholar : public type_object {
-public:
-    type_scholar(TRmgObjectPropertiesRef* properties);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_scholar, 0x1c);
-
-// Retail vtable 0x640b34.
-class type_shrine : public type_object {
-public:
-    type_shrine(TRmgObjectPropertiesRef* properties);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_shrine, 0x1c);
-
-// Complete-only spell-scroll object. Factory 0x534ed0 allocates 0x20
-// bytes, stores its selected spell at +0x1c and installs vtable 0x640b44.
-// Writer 0x533ff0 emits that spell as one byte. Original class name unknown.
-class type_spell_scroll : public type_object {
-public:
-    int m_spell; // +0x1c, role-derived name
-    type_spell_scroll(TRmgObjectPropertiesRef* properties, int spell);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_spell_scroll, 0x20);
-
-// Retail vtable 0x640b54.
-class type_witch_hut : public type_object {
-public:
-    type_witch_hut(TRmgObjectPropertiesRef* properties);
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_witch_hut, 0x1c);
-
-// Factory 0x5348d0 allocates this 0x2c-byte derived object after reserving a
-// hero. Vtable 0x640b14 slot 1 releases that reservation through the generator
-// at +0x1c; the original Complete-only class spelling is unavailable.
-class type_hero : public type_object {
-public:
-    type_random_map_generator* m_generator; // +0x1c
-    int m_objectId;                         // +0x20
-    int m_heroIndex;                        // +0x24
-    int m_experience;                       // +0x28, prison definition experience
-
-    type_hero(TRmgObjectPropertiesRef* properties,
-        type_random_map_generator* generator, const int& objectId, int heroIndex,
-        int experience);
-
-    virtual void releaseReservation();
-    virtual void write(TAbstractFile* outfile, int version);
-};
-SIZE(type_hero, 0x2c);
 
 struct TRmgMapItem {
     std::vector<type_object*> m_objects;    // +0x00
@@ -990,9 +667,29 @@ struct TRmgMapItem {
     // direction 0x6130b0, both in createGroundConnection). Role-derived names.
     unsigned int getZonePathCost() const { return m_zonePathCost; }
     unsigned int getConnectionDirection() const { return m_tileData.m_connectionDirection; }
+    // The map adapters read these fields through separate accessors.
+    // SoD 3.1 0x5ff770..0x5ff800, 0x5ff8c0, 0x5ffab0..0x5ffae0
+    // and 0x5fff30..0x5fffc0. Names inferred.
+    int getRiverFrame() const { return m_tile.m_riverFrame; }
+    int getRiverType() const { return m_tile.m_riverType; }
+    int getRoadFrame() const { return m_tileData.m_roadFrame; }
     int getRoadType() const { return m_tile.m_roadType; }
+    int getTerrainFrame() const { return m_tile.m_terrainFrame; }
+    bool getTerrainFlipX() const { return m_tileData.m_terrainFlipX != 0; }
+    bool getTerrainFlipY() const { return m_tileData.m_terrainFlipY != 0; }
+    bool getRiverFlipX() const { return m_tileData.m_riverFlipX != 0; }
+    bool getRiverFlipY() const { return m_tileData.m_riverFlipY != 0; }
+    bool getRoadFlipX() const { return m_tileData.m_roadFlipX != 0; }
+    bool getRoadFlipY() const { return m_tileData.m_roadFlipY != 0; }
     unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
     TRmgMapPosition getPreviousTile() const { return m_previousTile; }
+    // SoD 3.1 writes individual packed fields at 0x6003c0, 0x6004d0,
+    // 0x6005d0, 0x6010b0, 0x601150 and 0x6011a0.
+    void setNearRiver(bool nearRiver) { m_tileData.m_nearRiver = nearRiver; }
+    void setRiverType(int type) { m_tile.m_riverType = type; }
+    void setRoadType(int type) { m_tile.m_roadType = type; }
+    void setTerrainFrame(int frame) { m_tile.m_terrainFrame = frame; }
+    void setRiverJoinTarget(bool target) { m_tileData.m_riverJoinTarget = target; }
     void setRiverOutletTarget(bool target) { m_tileData.m_riverOutletTarget = target; }
 
     // Connection-mark reads of the path opener (openConnectionPath has the
@@ -1313,9 +1010,7 @@ public:
     }
     // Mac addGuard copies a complete XY argument at 0x233228, 0x233490 and
     // 0x2335cc before the surface indexing expansion, and expands this
-    // point-valued lookup where it calls nothing: a header inline through the
-    // canonical scalar lookup. The retained ret-8 scalar body's ABI alone does
-    // not establish whether the original interface took two integers.
+    // point-valued lookup where it calls nothing: a header inline.
     // The /Od SoD 3.1 game's body (0x601330) is the scalar lookup's own
     // arithmetic on the point's fields, with no nested call; written so.
     TRmgMapItem* getMapItem(TRmgPoint point)
@@ -1382,6 +1077,360 @@ public:
         TRmgZone* zone);
 };
 
+#include "lineplacement.h"
+
+// Complete-only road adapter, provisional role name. Vtable 0x640a04 has
+// the seven-slot road interface; 0x548120 constructs the eight-byte object
+// with the address of a type_random_map view at +4. Its methods independently
+// index that map's 0x30-byte cells and read/write the road packed fields.
+class type_road_map : public TRoadOp::TAbstractMap {
+public:
+    type_random_map* m_map;
+
+    // Written out in rmg.cpp, ahead of setTile.
+    type_road_map(type_random_map* map);
+    virtual void setTile(const TTilePoint& point, const TRoadOp::TTile& tile);
+    virtual void setLineType(const TTilePoint& point, int value);
+    virtual TTilePoint getSize();
+    virtual TRoadOp::TTile getTile(const TTilePoint& point);
+    virtual int getLineType(const TTilePoint& point);
+    virtual int getTerrain(const TTilePoint& point);
+};
+
+// Retail retains these support bodies outside CreateRiver while the adapter
+// and map-view construction remains expanded at the call site.  Keeping the
+// class definitions shared but the retained bodies in rmg_river.cpp and
+// rmg_road.cpp reproduces that ordinary translation-unit visibility boundary.
+class type_river_map : public TRiverOp::TAbstractMap {
+public:
+    type_random_map* m_map;
+
+    // Written out in rmg.cpp, ahead of setTile.
+    type_river_map(type_random_map* newMap);
+
+    virtual void setTile(
+        const TTilePoint& point, const TRiverOp::TTile& tile);
+    virtual void setLineType(const TTilePoint& point, int value);
+    virtual TTilePoint getSize();
+    virtual TRiverOp::TTile getTile(const TTilePoint& point);
+    virtual int getLineType(const TTilePoint& point);
+    virtual int getTerrain(const TTilePoint& point);
+};
+
+// The generated objects use the game's resource and artifact counts.
+// SoD 3.1 instantiates the cell's object vector (0x622e20) before the
+// prototype outlines (0x623470) and placement rules (0x623680).
+#include "mapcell.h"
+
+// The rand_trn.txt reader appends 0x4c-byte rows. ScoreObjectPlacement
+// consumes the ten terrain values and the two vectors indexed by rule id.
+// These are Complete-only role names; no Dreamcast RMG records survive.
+struct TRmgObjectPlacementRule {
+    int m_index;                         // +0x00
+    int m_terrainScores[kNumTerrainTypes];             // +0x04
+    std::vector<int> m_adjacentScores;    // +0x2c
+    std::vector<int> m_blockedScores;     // +0x3c
+};
+
+// The prototype is the existing objects.txt TObjectType, whose 0x4c layout
+// and masks are independently recovered in the object-type compiland.
+// 0x532c80 owns the outline vector; 0x532e40 lazily fills the 8x6 priorities.
+struct TRmgObjectPropertiesRef {
+    TObjectType* m_prototype;              // +0x00
+    // Retail 0x536560 binds the first recommended terrain.
+    int m_preferredTerrain;               // +0x04, rand_trn.txt rule binding
+    unsigned m_refCount;                   // +0x08
+    int m_prototypeIndex;
+    // Lazy builder 0x532c80 owns outline; 0x532e40
+    // initializes overlapPriorities and the +0xe4 flag. +0xe5..e7 aligns the tail.
+    TRmgObjectPlacementRule* m_placementRule; // +0x10
+    std::vector<TRmgVector> m_outline;        // +0x14
+    int m_overlapPriorities[8][6];         // +0x24
+    bool m_prioritiesInitialized; // +0xe4
+
+    TRmgObjectPropertiesRef(TObjectType* prototype);
+
+    void buildOutline();
+    void buildOverlapPriorities();
+};
+
+// Mac's constructor 0x2303ec stores the vptr at +0 and m_properties at +4;
+// CodeWarrior places the vptr at the first virtual declaration.
+class type_object {
+public:
+    virtual ~type_object();
+    virtual void releaseReservation();
+    // The quest-artifact override at 0x533a50 clears owned state, and its
+    // generator callee replaces this object's property reference. These
+    // mutable operations reject the earlier const receiver placeholder.
+    virtual bool completePlacement();
+    virtual void write(TAbstractFile* outfile, int version);
+
+    TRmgObjectPropertiesRef* m_properties; // +0x04
+    TRmgMapPosition m_position;             // +0x08
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_candidateCovers;
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_candidateBehind;
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_adjacentToCandidate;
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_overlapsCandidate;
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_blockedByCandidate;
+
+    type_object(TRmgObjectPropertiesRef* newProperties);
+    // Footprint mask cell (column, row)
+    // lies at position - (column, row): the mask grows west and north from the
+    // object's bottom-right cell P. North is up.
+    //   (2,1) (1,1) (0,1)
+    //   (2,0) (1,0) (0,0)=P
+    // Shipyard water probing copies all three fields from the object before
+    // adding offsets; this value accessor models that copy boundary. The
+    // name is inferred from the Complete-only retail use. Mac retail expands
+    // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
+    // addGuard) where an out-of-line body is called: a header inline.
+    const TRmgMapPosition& getPosition() const { return m_position; }
+    // The property reference by value. addObject reads its prototype through
+    // it: retail takes the object, its properties and the prototype through
+    // one register there, an inlined getter's result (rmg.cpp has the
+    // evidence). Role-derived name; other property reads stay direct until
+    // measured.
+    TRmgObjectPropertiesRef* getProperties() const { return m_properties; }
+    // The /Od SoD 3.1 game's property swap (0x621de0, from
+    // placeSeerHutForArtifact): release the old reference, take the new.
+    // Role-derived name.
+    void setProperties(TRmgObjectPropertiesRef* properties)
+    {
+        m_properties->m_refCount--;
+        m_properties = properties;
+        m_properties->m_refCount++;
+    }
+#if defined(HOMM3_RMG_HOTFIX)
+    TRmgMapPosition getEntrance() const;
+#endif
+
+    void clearPlacementMarks();
+
+    // The footprint scorer's marks, each read and set through its own
+    // accessor in the /Od SoD 3.1 game (0x602340..0x6024b0, behind the
+    // scorer). Role-derived names.
+    bool isAdjacentToCandidate() const { return m_adjacentToCandidate; }
+    bool isCandidateBehind() const { return m_candidateBehind; }
+    bool isCandidateCovers() const { return m_candidateCovers; }
+    bool isBlockedByCandidate() const { return m_blockedByCandidate; }
+    bool isOverlapsCandidate() const { return m_overlapsCandidate; }
+    // This object's overlap priority at map cell (x, y) of its footprint.
+    int getOverlapPriority(int x, int y) const
+    {
+        return m_properties->m_overlapPriorities[m_position.m_x - x][m_position.m_y - y];
+    }
+    void setAdjacentToCandidate() { m_adjacentToCandidate = true; }
+    void setCandidateBehind() { m_candidateBehind = true; }
+    void setCandidateCovers() { m_candidateCovers = true; }
+    void setBlockedByCandidate() { m_blockedByCandidate = true; }
+    void setOverlapsCandidate() { m_overlapsCandidate = true; }
+};
+
+// Provisional Complete-only role: createGuard (0x540b20) allocates 0x2c and
+// installs vtable 0x640a84. Slot 3 (0x5331f0) serializes the id, count and
+// disposition below; +0x28 is neither initialized nor read by those bodies.
+class type_monster : public type_object {
+public:
+    int m_objectId;       // +0x1c
+    int m_count;          // +0x20, serialized as two bytes
+    int m_disposition;    // +0x24, serialized as one byte
+    int m_unknown28;      // +0x28
+
+    type_monster(TRmgObjectPropertiesRef* properties, int count,
+        int disposition, int objectId);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_monster, 0x2c);
+
+// Complete town vtable 0x640a94; constructor expansion at 0x54543d
+// stores owner/fort/id in the 0x28-byte allocation. Names are role-derived.
+// Value/reference argument combinations and an ordinary out-of-class body
+// leave both placement callers unchanged; neither model improves their residual.
+class type_town : public type_object {
+public:
+    int m_objectId;
+    int m_player;
+    unsigned char m_hasFort;
+    type_town(TRmgObjectPropertiesRef* properties, int player,
+        unsigned char hasFort, int objectId);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_town, 0x28);
+
+// Provisional Complete-only role. The shipyard path allocates 0x1c bytes,
+// calls type_object's constructor, then replaces its vptr with 0x640aa4.
+// That table shares the base's middle slots and overrides serialization:
+// 0x533460 appends an unowned player byte and three reserved bytes.
+class type_flaggable : public type_object {
+public:
+    type_flaggable(TRmgObjectPropertiesRef* properties);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+
+// Artifact factory 0x5341f0 allocates the base 0x1c extent and installs
+// vtable 0x640ab4. Its writer adds one zero byte after type_object's record;
+// no additional instance fields are present. Complete-only role spelling.
+class type_random_artifact : public type_object {
+public:
+    type_random_artifact(TRmgObjectPropertiesRef* properties);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_random_artifact, 0x1c);
+
+// These four factories allocate the same 0x1c base extent and change only
+// the writer vptr. Their distinct default H3M payloads prove separate classes;
+// the Complete-only class spellings below describe those roles.
+// Retail vtable 0x640ac4. The editor's class hierarchy descriptor lists
+// type_resource_lump <- type_random_artifact <- type_object.
+class type_resource_lump : public type_random_artifact {
+public:
+    type_resource_lump(TRmgObjectPropertiesRef* properties);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_resource_lump, 0x1c);
+
+// Pandora's Box factories 0x534380/0x534410/0x534490 allocate 0x54 bytes
+// and install vtable 0x640ad4. Writer 0x5336f0 identifies each payload field;
+// the spell factory 0x534520 appends integer spell indices to the vector.
+// The vector begins at +0x44 (its allocator byte), with _First at +0x48.
+// These are provisional Complete-only role names, not Dreamcast identities.
+class type_black_box : public type_object {
+public:
+    int m_experience;                  // +0x1c
+    int m_resources[NUM_RESOURCES];                // +0x20, gold at +0x38
+    int m_creatureType;                // +0x3c, -1 means no creature reward
+    int m_creatureCount;               // +0x40
+    std::vector<int> m_spells;         // +0x44
+
+    type_black_box(TRmgObjectPropertiesRef* properties);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_black_box, 0x54);
+
+// Seer-hut factories 0x534b90/0x534cc0/0x534db0 allocate this 0x34-byte
+// reward object (vtable 0x640b04). Writer 0x533a90 proves the field roles.
+// Complete-only names are provisional; no Dreamcast RMG class is available.
+class type_seer_hut : public type_object {
+public:
+    int m_artifact;                    // +0x1c, required quest artifact
+    int m_experience;                  // +0x20
+    int m_resourceType;                // +0x24, defaults to gold (6)
+    int m_resourceCount;               // +0x28
+    int m_creatureType;                // +0x2c, defaults to -1
+    int m_creatureCount;               // +0x30
+
+    type_seer_hut(TRmgObjectPropertiesRef* properties);
+    virtual void write(TAbstractFile* outfile, int version);
+    // The /Od SoD 3.1 game's creature-reward setter (0x602710), called by
+    // the creature quest definition's generate. Role-derived name.
+    // The /Od SoD 3.1 game's quest-artifact setter (0x621d70). Role-derived
+    // name.
+    void setArtifact(int artifact) { m_artifact = artifact; }
+    void setCreatureReward(int creatureType, int creatureCount)
+    {
+        m_creatureType = creatureType;
+        m_creatureCount = creatureCount;
+    }
+};
+SIZE(type_seer_hut, 0x34);
+
+// Artifact wrapper vtable 0x640af4 shares the ordinary artifact writer at
+// 0x533500. It owns the pending seer hut until placement transfers it to
+// the map; 0x533a50 clears that pointer on both success and failure.
+class t_quest_artifact : public type_random_artifact {
+public:
+    type_random_map_generator* m_generator; // +0x1c
+    type_seer_hut* m_seerHut;             // +0x20
+    type_treasure_def* m_definition;        // +0x24
+
+    t_quest_artifact(TRmgObjectPropertiesRef* properties,
+        type_random_map_generator* generator, type_seer_hut* seerHut,
+        type_treasure_def* definition);
+    virtual ~t_quest_artifact();
+    virtual bool completePlacement();
+    // The /Od SoD 3.1 game's getters (0x621dc0, 0x621da0). Role-derived
+    // names.
+    type_seer_hut* getSeerHut() const { return m_seerHut; }
+    type_treasure_def* getDefinition() const { return m_definition; }
+};
+SIZE(t_quest_artifact, 0x28);
+
+// Key-tent definition factory 0x534fd0 allocates 0x24 bytes, installs
+// vtable 0x640ae4, and supplies its generator and value. The writable
+// override tries a corresponding guard, then substitutes another treasure
+// if that placement fails. Its record uses the ordinary object writer.
+// Complete-only class and method spellings describe the recovered roles.
+class type_key_tent : public type_object {
+public:
+    type_random_map_generator* m_generator; // +0x1c
+    int m_value;                           // +0x20
+
+    type_key_tent(TRmgObjectPropertiesRef* properties,
+        type_random_map_generator* generator, int value);
+    virtual bool completePlacement();
+};
+SIZE(type_key_tent, 0x24);
+
+// Retail vtable 0x640b24.
+class type_scholar : public type_object {
+public:
+    type_scholar(TRmgObjectPropertiesRef* properties);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_scholar, 0x1c);
+
+// Retail vtable 0x640b34.
+class type_shrine : public type_object {
+public:
+    type_shrine(TRmgObjectPropertiesRef* properties);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_shrine, 0x1c);
+
+// Complete-only spell-scroll object. Factory 0x534ed0 allocates 0x20
+// bytes, stores its selected spell at +0x1c and installs vtable 0x640b44.
+// Writer 0x533ff0 emits that spell as one byte. Original class name unknown.
+class type_spell_scroll : public type_object {
+public:
+    int m_spell; // +0x1c, role-derived name
+    type_spell_scroll(TRmgObjectPropertiesRef* properties, int spell);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_spell_scroll, 0x20);
+
+// Retail vtable 0x640b54.
+class type_witch_hut : public type_object {
+public:
+    type_witch_hut(TRmgObjectPropertiesRef* properties);
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_witch_hut, 0x1c);
+
+// Factory 0x5348d0 allocates this 0x2c-byte derived object after reserving a
+// hero. Vtable 0x640b14 slot 1 releases that reservation through the generator
+// at +0x1c; the original Complete-only class spelling is unavailable.
+class type_hero : public type_object {
+public:
+    type_random_map_generator* m_generator; // +0x1c
+    int m_objectId;                         // +0x20
+    int m_heroIndex;                        // +0x24
+    int m_experience;                       // +0x28, prison definition experience
+
+    type_hero(TRmgObjectPropertiesRef* properties,
+        type_random_map_generator* generator, const int& objectId, int heroIndex,
+        int experience);
+
+    virtual void releaseReservation();
+    virtual void write(TAbstractFile* outfile, int version);
+};
+SIZE(type_hero, 0x2c);
+
 // Complete's treasure retries construct an owned map at +0, then bounds,
 // object and outline vectors. There is no derived vptr store: this group
 // contains the map. 0x547360 proves the 0x64-byte stack object and cleanup;
@@ -1416,46 +1465,6 @@ struct TRmgTreasureGroup {
     void traceOutline();
 };
 SIZE(TRmgTreasureGroup, 0x64);
-
-#include "lineplacement.h"
-
-// Complete-only road adapter, provisional role name. Vtable 0x640a04 has
-// the seven-slot road interface; 0x548120 constructs the eight-byte object
-// with the address of a type_random_map view at +4. Its methods independently
-// index that map's 0x30-byte cells and read/write the road packed fields.
-class type_road_map : public TRoadOp::TAbstractMap {
-public:
-    type_random_map* m_map;
-
-    // Written out in rmg.cpp, ahead of setTile.
-    type_road_map(type_random_map* map);
-    virtual void setTile(const TTilePoint& point, const TRmgTerrainTile& tile);
-    virtual void setLineType(const TTilePoint& point, int value);
-    virtual TTilePoint getSize();
-    virtual TRmgTerrainTile getTile(const TTilePoint& point);
-    virtual int getLineType(const TTilePoint& point);
-    virtual int getTerrain(const TTilePoint& point);
-};
-
-// Retail retains these support bodies outside CreateRiver while the adapter
-// and map-view construction remains expanded at the call site.  Keeping the
-// class definitions shared but the retained bodies in rmg_river.cpp and
-// rmg_road.cpp reproduces that ordinary translation-unit visibility boundary.
-class type_river_map : public TRiverOp::TAbstractMap {
-public:
-    type_random_map* m_map;
-
-    // Written out in rmg.cpp, ahead of setTile.
-    type_river_map(type_random_map* newMap);
-
-    virtual void setTile(
-        const TTilePoint& point, const TRmgTerrainTile& tile);
-    virtual void setLineType(const TTilePoint& point, int value);
-    virtual TTilePoint getSize();
-    virtual TRmgTerrainTile getTile(const TTilePoint& point);
-    virtual int getLineType(const TTilePoint& point);
-    virtual int getTerrain(const TTilePoint& point);
-};
 
 // SoD 3.1 first instantiates the prototype and placement-rule vectors
 // (0x6234b0 and 0x623680), then template connections and zone pointers
