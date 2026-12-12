@@ -610,7 +610,7 @@ VA(0x0045e4eb, 0x57)
 void TMapDoc::_TTerrainPlacementOp::operator()(unsigned int left, unsigned int top,
                                                unsigned int width, unsigned int height)
 {
-    _m_pOp->paintRectangle(left, top, width, height);
+    (*_m_pOp)(left, top, width, height);
     if (_m_bottomRight.x() > _m_topLeft.x()) {
         _m_pDoc->onTerrainUpdated(_m_bSecondLayer, _m_topLeft.x(), _m_topLeft.y(),
                                    _m_bottomRight.x() - _m_topLeft.x(),

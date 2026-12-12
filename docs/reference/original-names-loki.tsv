@@ -50,7 +50,7 @@ assert-lead	TTownPropsGeneralPage	_m_pOldTown	_m_pTown	not renamed: era	era: Com
 assert-lead	TTownPropsTimedEventsPage	_m_eventList (CListBox)	_m_eventList->children	not renamed: port	port: GTK list children (member renamed _m_eventList)	src/Editor/TownPropsTimedEventsPage.cpp:138
 function	TPlayerInfo	setMainTown	setMainTownRef	not renamed: era	Loki setMainTownRef only stores the ref; Complete also sets _m_bHasMainTown	src/Editor/PlayerInfo.cpp
 function	TMapEditWnd	pan	onPan	not renamed: interface	Loki onPan is TMapEditWnd's own virtual; ours overrides TPannerCtrlClient::pan, a Complete-only interface (GOG PannerCtrl.cpp)	src/Editor/MapEditWnd.cpp
-function	TTerrainPlacementOp	paintRectangle	operator()	not renamed: era	Loki operator()(x, y, w, h) paints in place; Complete forwards to TRmgTerrainPainter::paintRectangle	src/Editor/rmg_terrain.cpp
+function	TTerrainPlacementOp	paintRectangle	operator()	restored	Loki __cl__19TTerrainPlacementOpUiUiUiUi. Complete preserves the public four-argument operation at 0x5b7690 and 0x4bd099 and delegates painting to the owned implementation.	src/Editor/rmg_terrain.cpp
 function	TGameMap::_TImpl	_pickRandomHero	_pickAvailableHero	not renamed: era	RoE picks from availability bitsets and returns a prototype number; Complete's body is rewritten	src/Editor/GameMap.cpp
 function	TGameMap::_TImpl	_placeNewObject	_placeHero, _placeGeneralObject, ...	not renamed: class split	Complete merges Loki's per-kind placement functions	src/Editor/GameMap.cpp
 class	{anonymous}	TGUIBasicHero	TGUIHeroBase	not renamed: Complete RTTI	Complete h3maped RTTI names TGUIBasicHero	src/Editor/GUIGameObject.cpp

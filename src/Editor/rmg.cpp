@@ -6170,13 +6170,13 @@ void type_random_map_generator::paintZoneTerrain()
         type_random_map levelMap(m_map.getMapItem(0, 0, RMG_UNDERGROUND_LEVEL),
             m_map.getWidth(), m_map.getHeight());
         TTerrainPlacementOp brush(&levelMap, eTerrainRock, RMG_BRUSH_STRENGTH);
-        brush.paintRectangle(0, 0, m_map.getWidth(), m_map.getHeight());
+        brush(0, 0, m_map.getWidth(), m_map.getHeight());
         if (m_progress)
             m_progress->advance(12500);
     }
     {
         TTerrainPlacementOp brush(&m_map, eTerrainWater, RMG_BRUSH_STRENGTH);
-        brush.paintRectangle(0, 0, m_map.getWidth(), m_map.getHeight());
+        brush(0, 0, m_map.getWidth(), m_map.getHeight());
     }
     int progressSteps = 15800 / m_zones.size();
     for (zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {
@@ -6193,7 +6193,7 @@ void type_random_map_generator::paintZoneTerrain()
             for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
                 TRmgMapItem* item = m_map.getMapItem(position);
                 if (item->m_zone == zoneIndex && item->shouldPaintZoneTerrain())
-                    brush.paintRectangle(position.m_x, position.m_y, 1, 1);
+                    brush(position.m_x, position.m_y, 1, 1);
             }
         }
         if (m_progress)
@@ -6366,7 +6366,7 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
         for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
             for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
                 if (mask[(point.m_y - bounds.m_minimumY) * width + point.m_x - bounds.m_minimumX] > 0)
-                    brush.paintRectangle(point.m_x, point.m_y, 1, 1);
+                    brush(point.m_x, point.m_y, 1, 1);
             }
         }
     }
@@ -6804,7 +6804,7 @@ void type_random_map_generator::repairWaterZoneBorders()
                     lastTerrain = terrain;
                 }
                 position = positions[i];
-                brush.paintRectangle(position.m_x, position.m_y, 1, 1);
+                brush(position.m_x, position.m_y, 1, 1);
             }
             positions.clear();
             terrains.clear();
@@ -8394,7 +8394,7 @@ void type_random_map_generator::decorateUnderground()
     for (scan.m_y = 0; scan.m_y < m_map.getHeight(); ++scan.m_y) {
         for (scan.m_x = 0; scan.m_x < m_map.getWidth(); ++scan.m_x, ++item) {
             if (!item->hasPathClearance() && item->isPassable() && !item->isObjectEntrance())
-                brush.paintRectangle(scan.m_x, scan.m_y, 1, 1);
+                brush(scan.m_x, scan.m_y, 1, 1);
         }
     }
     if (m_progress)
@@ -8420,7 +8420,7 @@ void type_random_map_generator::decorateUnderground()
                         brush.changeTerrain(terrain, RMG_BRUSH_STRENGTH);
                         currentTerrain = terrain;
                     }
-                    brush.paintRectangle(x, y, 1, 1);
+                    brush(x, y, 1, 1);
                 }
             }
         }

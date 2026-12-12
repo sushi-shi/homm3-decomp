@@ -382,3 +382,27 @@ guard key 933 between Water and Grass (832, 952), and `deltaOffsets`
 gives 255 between Dirt and Snow (243, 262). These bounds apply to
 both builds, which share the same member calling convention.
 The keys constrain the names but do not identify them uniquely.
+
+### TerrainPlacement.cpp
+
+**Proven.** The Windows editor records `Editor\TerrainPlacement.cpp`
+at 01:41:45 UTC with namespace number 1837512156. Loki preserves
+the filename, the trait class names and `TRockTraits::_s_kGroundShapeMap`.
+The editor puts that table between the dirt and rough traits. The
+corresponding keys are 152, 189 and 205.
+
+**Reconstructed.** In the game the traits start at 0x6a3d88, after
+the lava mask and before the rock mask. The namespace needs a key
+between 30 and 206. The rock table at 0x6a4158 follows the snow
+traits and precedes the sand traits, constraining its key within
+that namespace to the interval between 22 and 86.
+
+**Provisional.** Use the shared filename in the game directory.
+TerrainPlacement comes 39 objects after ObjectType on the link
+line. At 106 seconds per 29 objects this gives 01:30:13.55 UTC.
+The nearest second satisfying both constraints is 01:30:34, with
+namespace number 3179525853 and keys 157 and 76. The other nearby
+possibility, 01:29:53, gives 45 and 80 but leaves only five seconds
+for the six objects following the estimated SpellDefs time.
+Neither constraint fixes the positions of the function-local tables
+or their guards.

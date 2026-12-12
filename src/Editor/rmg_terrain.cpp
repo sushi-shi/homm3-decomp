@@ -1775,7 +1775,7 @@ void TTerrainPlacementOp::changeTerrain(s32 terrain, s32 strength)
 
 VA(0x005b7690, 0x1f)
 MAC_ADDRESS(0x259cc0, 0x24) // anchor-callee 0x5401e9; four unsigned rectangle args
-void TTerrainPlacementOp::paintRectangle(
+void TTerrainPlacementOp::operator()(
     u32 x, u32 y,
     u32 rectangleWidth, u32 rectangleHeight)
 {

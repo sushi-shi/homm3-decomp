@@ -2125,22 +2125,24 @@ _ANONYMOUS_ORIGIN = re.compile(r"(.+\.(?:cpp|cxx|cc|c|h|hpp|inl))\d+", re.I)
 
 @lru_cache(maxsize=None)
 def _retail_source_paths() -> dict[str, str]:
-    """{unit, lowercase: its retail path, lowercase} for the units the build
-    compiles from retail's path spelling (homm3.core.retail_source)."""
+    """Source paths presented to VC6 for this image, keyed by unit."""
     from homm3.core import retail_source
-    return {unit.lower(): row.path.lower()
-            for unit, row in retail_source.load(common.HOMM3_DIR).items()}
+    table = common.HOMM3_DIR / _image_path(retail_source.COMPILE_TABLE)
+    paths = {unit.lower(): path.lower()
+             for unit, (path, _) in retail_source.read_compile_paths(table).items()}
+    paths.update({unit.lower(): row.path.lower()
+                  for unit, row in retail_source.load(common.HOMM3_DIR).items()})
+    return paths
 
 
 def own_anonymous_scope(scope: str, unit: str) -> bool:
     """Whether VC6's anonymous scope `<path><n>` (the text between `?%` and
     `@`) is declared by `unit`'s own source or header.
 
-    The path's stem names the unit, as every checkout path does. A unit
-    compiled from its retail path carries retail's file name instead, which
-    need not be ours (`Editor\\Map Editor.cpp` is unit MapEditor,
-    `Editor\\TerrainPlacement.cpp` unit rmg_terrain): that exact path is the
-    unit's own too."""
+    A checkout path names the unit by its stem. A different stem requires
+    the exact configured path for this unit and image. For example,
+    rmg_terrain uses the proven Editor\\TerrainPlacement.cpp in the map
+    editor and the inferred Game\\TerrainPlacement.cpp in the game."""
     origin = _ANONYMOUS_ORIGIN.fullmatch(scope)
     if not origin:
         return False

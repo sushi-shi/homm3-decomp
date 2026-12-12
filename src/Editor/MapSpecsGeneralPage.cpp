@@ -219,7 +219,7 @@ void TMapSpecsGeneralPage::OnOK()
         _m_newMap.addSecondLayer();
         TTerrainPlacementMapAdapter map(&_m_newMap, true);
         TTerrainPlacementOp op(&map, eTerrainRock, _m_specialTileFrequency);
-        op.paintRectangle(0, 0, _m_newMap.getWidth(), _m_newMap.getHeight());
+        op(0, 0, _m_newMap.getWidth(), _m_newMap.getHeight());
     }
     _m_bModified = _m_bModified || _m_newMap.getVersion() != _m_oldMap.getVersion()
                    || _m_newMap.getName() != _m_oldMap.getName()

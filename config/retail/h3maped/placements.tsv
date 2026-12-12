@@ -2345,7 +2345,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000bcff5	0x82	func	??0TTerrainPlacementOp@@QAE@PAVTAbstractMap@0@HH@Z	rmg_terrain	external	masked body (130 bytes, 10 relocations) unique at a census start
 0x000bd077	0x5	func	??1TTerrainPlacementOp@@QAE@XZ	rmg_terrain	external	referenced by ?paintZoneTerrain@type_random_map_generator@@QAEXXZ at +0xee
 0x000bd07c	0x1d	func	?changeTerrain@TTerrainPlacementOp@@QAEXHH@Z	rmg_terrain	external	masked body (29 bytes, 1 relocations) unique at a census start
-0x000bd099	0x1b	func	?paintRectangle@TTerrainPlacementOp@@QAEXIIII@Z	rmg_terrain	external	masked body (27 bytes, 1 relocations) unique at a census start
+0x000bd099	0x1b	func	??RTTerrainPlacementOp@@QAEXIIII@Z	rmg_terrain	external	masked body (27 bytes, 1 relocations) unique at a census start
 0x000bd0b4	0x1d	func	??1?$auto_ptr@VTRmgTerrainPainter@@@std@@QAE@XZ	rmg_terrain	external	referenced by ??1TTerrainPlacementOp@@QAE@XZ at +0x1
 0x000bd0d1	0x4e	func	??1TRmgTerrainPainter@@QAE@XZ	rmg_terrain	external	masked body (78 bytes, 7 relocations) unique at a census start
 0x000bd11f	0x58	func	??1?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@QAE@XZ	rmg_terrain	external	referenced by ??1TRmgTerrainPainter@@QAE@XZ at +0x31

@@ -177,8 +177,8 @@ retail	module	symbol	size	relocs
 0x57d160	singleselectionwindow.obj	??1CSingleSelectionNetMsgHandler@@UAE@XZ	16	1
 0x58f160	singleselectionwindow.obj	?copy@std@@YIPAUGameSelectionHeadersStruct@@PBU2@0PAU2@@Z	800	11
 0x5afd70	swapmgr.obj	??1CHeroUpdateMsg@@QAE@XZ	128	2
-0x5b3850	rmg_terrain.obj	??1TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Game\rmg_terrain.cpp2585031791@@UAE@XZ	16	1
-0x5b3a50	rmg_terrain.obj	??_GTRockTraits@?%C:\Dev\Heroes 3 Exp 2\Game\rmg_terrain.cpp2585031791@@UAEPAXI@Z	48	2
+0x5b3850	rmg_terrain.obj	??1TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Game\TerrainPlacement.cpp3179525853@@UAE@XZ	16	1
+0x5b3a50	rmg_terrain.obj	??_GTRockTraits@?%C:\Dev\Heroes 3 Exp 2\Game\TerrainPlacement.cpp3179525853@@UAEPAXI@Z	48	2
 0x5b8cc0	rmg_terrain.obj	?_Construct@std@@YIXPAV?$TPoint@I@@ABV2@@Z	16	0
 0x5bc690	textwdgt.obj	?Dim@textWidget@@UBEXXZ	16	0
 0x5bc7e0	textwdgt.obj	?zBufferDraw@bitmapBackedTextWidget@@UBEXPAGH@Z	16	0

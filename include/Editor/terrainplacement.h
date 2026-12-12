@@ -54,7 +54,9 @@ public:
     TTerrainPlacementOp(TAbstractMap* map, s32 terrain, s32 strength);
     ~TTerrainPlacementOp();
     void changeTerrain(s32 terrain, s32 strength);
-    void paintRectangle(
+    // Loki exports __cl__19TTerrainPlacementOpUiUiUiUi. Complete forwards
+    // all four coordinates to its painter, as the line operations do.
+    void operator()(
         u32 x, u32 y,
         u32 rectangleWidth, u32 rectangleHeight);
 

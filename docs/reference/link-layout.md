@@ -1309,11 +1309,15 @@ name a bucket can choose:
   water masks. Scope 3 gives keys 167 in Complete and 802 in SoD, but
   the handler uses the timer in its first branch and again afterward.
   The scope and the two unread cells are still open.
-- **herodefs and rmg_terrain** still have unresolved namespace keys.
+- **herodefs** still has an unresolved namespace key.
   The [compile-time reconstruction](../vc6/anonymous-namespace-names.md#objecttype-in-the-game)
   covers objecttype, creaturetype, spelldefs, artifact and objnames.
   In artifact, the byte at 0x6938d4 goes directly after the masks. This
   recovers eight bytes of alignment in the following objects.
+- **rmg_terrain**. The [provisional game path and second](../vc6/anonymous-namespace-names.md#terrainplacementcpp)
+  put the rock table between the snow and sand traits. The entire group
+  still starts 32 bytes early. The inside diagonal offsets belong ahead
+  of it in the game and behind it in the editor.
 - **forcefeedback** has a proven compile second. Its guard has key 171,
   the namespace has 337, and the empty `t_initializer` belongs after
   the map and origin and before the four explicit zeros. Calling the
