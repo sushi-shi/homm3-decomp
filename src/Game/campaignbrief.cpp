@@ -34,7 +34,7 @@ static int CampaignBriefHandler(message& msg);
 // The constructor saves its mode separately from bSetupFlash. The handler
 // consumes the latter to start its flash timer on the first update.
 // Dreamcast publishes bSetupFlash as a global (?bSetupFlash@@3_NA).
-DATA(0x00694de8) static bool g_campaignBriefViewFromGame;
+DATA(0x00694de8) static bool g_campaignBriefViewFromGame = false;
 DATA(0x00694de0) bool bSetupFlash;
 
 // The selection window owns the snapshot and the copy operation.

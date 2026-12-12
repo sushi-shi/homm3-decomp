@@ -1297,12 +1297,18 @@ name a bucket can choose:
   start at 0x69ce28 and their guard is at 0x69d59c. Both images give
   the same order with the [provisional names and compile times](../vc6/anonymous-namespace-names.md#random_mapcpp)
   and the existing scope `?CF@` and counter 66.
-- **campaignbrief**: retail needs `flashTime` in 31..205 and `x`/`q` one in
+- **campaignbrief**. The mode flag and `flashLeft` immediately follow
+  `kSandMask` in Complete (0x694de8, 0x694dec) and SoD 3.1 (0x821874,
+  0x821878, referenced at 0x4a1f63 and 0x4a6aba). This places the flag
+  in VC6's explicit-zero group. Initializing it to `false` also puts
+  the two following tree statics at 0x694df0 and 0x694df4.
+  Complete needs `flashTime` in 31..205 and `x`/`q` one in
   263..466 and one in 722..793. Function scope (`?1?`) gives 633, 856, 930
   (Dreamcast's own `.bss` puts all three at `?1?` under its `YA` name).
-  `flashTime` fits only at scopes 3, 4, 5, 20, 31, 32, all behind a block
-  its first use (`bSetupFlash`) precedes; no return or parameter spelling
-  of the handler fits both campaign handlers at `?1?`.
+  In SoD 3.1 the timer at 0x821860 lies between the subterranean and
+  water masks. Scope 3 gives keys 167 in Complete and 802 in SoD, but
+  the handler uses the timer in its first branch and again afterward.
+  The scope and the two unread cells are still open.
 - **herodefs and rmg_terrain** still have unresolved namespace keys.
   The [compile-time reconstruction](../vc6/anonymous-namespace-names.md#objecttype-in-the-game)
   covers objecttype, creaturetype, spelldefs, artifact and objnames.
