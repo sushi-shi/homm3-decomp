@@ -229,7 +229,11 @@ class type_AI_initializer {
 public:
     type_AI_initializer();
 };
-static type_AI_initializer g_aiInitializer;
+// Retail keeps the object's one-byte cell (no symbol: nothing names it)
+// between the Snow and Rough masks, as Dreamcast's ai_player .bss does.
+// Name chosen for its .bss bucket (300), after this file's AI_ globals; no
+// native spelling.
+DATA(0x006925a0) static type_AI_initializer AI_initializer;
 
 // Retail startup0x428070 clears 232 one-byte flags and 232 long values.
 // Name fits retail's .bss order; no native spelling.
@@ -237,6 +241,9 @@ DATA(0x00693718)
 unsigned char g_oneUseFlags[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x006925ac)
 long AI_event_visibility_values[ADVENTURE_OBJECT_TRAIT_COUNT];
+// Nothing reads the dword retail keeps between this table and AI_player.
+// Name chosen for its .bss bucket; no native spelling.
+DATA(0x0069294c) static int g_aiPlayerUnreadValue;
 
 // Retail and Dreamcast both make this an 8-byte strategy object: a
 // three-slot vptr followed by the current player id. start_turn inlines
@@ -4658,7 +4665,7 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
 
 // Dreamcast names the 144 vector rows and Complete's initializer passes this
 // address, count and 16-byte stride to the vector-constructor iterator.
-// Retail runs that initializer (0x432460) after g_aiInitializer's and emits
+// Retail runs that initializer (0x432460) after AI_initializer's and emits
 // it between AI_value_of_observatory and the artifact-effect classes: VC6 emits
 // a dynamic initializer where its object is defined.
 DATA(0x00692e18)
