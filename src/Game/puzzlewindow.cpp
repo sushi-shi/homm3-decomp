@@ -13,6 +13,7 @@
 #include "button.h"
 #include "exec.h"
 #include "game.h"
+#include "global.h"
 #include "kb.h"
 #include "message.h"
 #include "resourcedisplay.h"

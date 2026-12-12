@@ -26,6 +26,7 @@
 
 #include "bitmap16.h"
 #include "inputmgr.h"
+#include "global.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"

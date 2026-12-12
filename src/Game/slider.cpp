@@ -6,6 +6,7 @@
 #include "bitmap816.h"
 #include "csprite.h"
 #include "inputmgr.h"
+#include "global.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"

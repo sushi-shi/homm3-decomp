@@ -8,7 +8,6 @@
 
 #include "basemgr.h"
 #include "palette.h"
-#include "slider.h"
 #include "window.h"
 
 class armyGroup;
@@ -16,6 +15,7 @@ class button;
 class hero;
 class iconWidget;
 class recruitUnit;
+class slider;
 class town;
 
 void GetMonsterCost(int monId, int* resCost);

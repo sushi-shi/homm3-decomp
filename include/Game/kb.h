@@ -99,24 +99,11 @@ public:
 };
 SIZE(type_normal_dialog_frame, 0x40);
 
-// The six constant groups below (timer slots, the two-team count, the app
-// menu commands and amounts, CheckEndGame's forced result, the congrats
-// columns) are this project's names for literals: no Dreamcast, Loki, HD or
-// Mac record has an enum for any of them, every parameter and field they
-// meet is a plain int, and the menu commands are Developer Studio resource
-// ids (ID_ range 40001..). They are macros, as the original resource.h ids
-// and constants were, so they add no symbols: as enums they were 56 front-end
-// handles (enum 1 + 1 per member) ahead of gText that the original kb.h did
-// not have (2026-12-11, lane OT3: every game and h3maped rmg row unchanged
-// but oldmain, 93.59 -> 93.79; the TCampaignBrief constructor's gText note
-// is in campaignbrief.cpp).
-
-// homm2's KB timer array survives (DC glTimers: unsigned long[10];
-// retail base 0x698998 - button::Select stores slot 2 at 0x6989a0).
-// Slot 2's name is the homm2 2.1 KB.h value. UpdateScreen independently
-// proves slot 0's adventure-animation role from retail.
-#define GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT 0
-#define GLOBAL_BUTTON_REPEAT_TIMER_SLOT 2
+// The team size, menu commands, amounts and score columns below are
+// project names for integer literals. The original Developer Studio
+// resource IDs were macros. Dreamcast, Loki, HD and Mac show no enum for
+// these values. Making them enums also introduces extra VC6 symbols
+// ahead of gText, changing the code generated for oldmain.
 
 // GetTeamNames selects the natural-language conjunction only for a team of
 // exactly two active players; larger teams use comma-separated forms.
@@ -172,9 +159,6 @@ SIZE(type_normal_dialog_frame, 0x40);
 #define APP_MENU_ARMY_QUANTITY 5
 #define APP_MENU_SPELL_POINTS 999
 
-#define END_GAME_FORCE_VICTORY 1
-#define END_GAME_FORCE_DEFEAT 2
-
 // The five columns of the end-of-game score sheet CongratsWait draws.
 // Retail dispatches the value line through a five-entry jump table on the
 // column ordinal, and each arm is what names the column: the calendar day
@@ -186,12 +170,6 @@ SIZE(type_normal_dialog_frame, 0x40);
 #define CONGRATS_COLUMN_SCORE 3
 #define CONGRATS_COLUMN_RANK 4
 #define CONGRATS_COLUMN_COUNT 5
-
-DATA(0x00698998) extern unsigned long glTimers[10];
-
-// Retail .bss pointer cell used by both map-extra accessors. The complete
-// linearization is ((z * height + y) * width + x), with 16-bit elements.
-extern unsigned short* mapExtra;
 
 // The shared fonts oldmain (0x4ee3e0) loads by name and ShutDown
 // (0x4f3690) releases through the resource vtable, in retail's own .bss
@@ -218,9 +196,6 @@ extern font* tinyFont;
 // titles (TSingleSelectionWindow::Update, 0x584550) draw with it.
 extern font* medFont;
 extern font* bigFont;
-
-unsigned short GetMapExtra(int x, int y, int z);
-unsigned short* GetMapExtraPtr(int x, int y, int z);
 
 // Live prototypes (claimed kb.cpp bodies; called from kbwin's
 // AppCommand and exec's DoDialog).
@@ -280,14 +255,10 @@ extern int giTotalHighMem;
 void MemError();
 void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg);
 int GameUnsaved();                                       // 0x4f4310
-void CheckEndGame(int bForceWin);                        // 0x4f2ce0
 bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck);
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck);
-// PC-only zero-fill storage.  The command-line initialization path clears
-// this word and philAI::DoAI is its only reader; no source symbol survives.
-extern int giLimitPlayer;
 int TrueFalseDialogHandler(message* msg);
 
 // kb.cpp's shared text scratch buffer (.bss 0x6973d8 in kb's band;

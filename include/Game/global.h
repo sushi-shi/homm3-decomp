@@ -4,7 +4,25 @@
 #ifndef HOMM3_GLOBAL_H
 #define HOMM3_GLOBAL_H
 
+#include "va.h"
+
 class palette;
+
+// homm2's KB timer array survives (DC glTimers: unsigned long[10];
+// retail base 0x698998 - button::Select stores slot 2 at 0x6989a0).
+// Slot 2's name is the homm2 2.1 KB.h value. UpdateScreen independently
+// proves slot 0's adventure-animation role from retail.
+#define GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT 0
+#define GLOBAL_BUTTON_REPEAT_TIMER_SLOT 2
+
+DATA(0x00698998) extern unsigned long glTimers[10];
+
+// Retail .bss pointer cell used by both map-extra accessors. The complete
+// linearization is ((z * height + y) * width + x), with 16-bit elements.
+extern unsigned short* mapExtra;
+
+unsigned short GetMapExtra(int x, int y, int z);
+unsigned short* GetMapExtraPtr(int x, int y, int z);
 
 // gGameCommand (0x6976d8) is the main loop's command latch; besides the
 // adventure-loop writers (global.cpp), ShowScenInfo latches the restart

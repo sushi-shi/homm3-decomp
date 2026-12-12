@@ -10,39 +10,30 @@
 #include "philai.h"
 #include "homm3_quotient.h"
 
+#include "terrain.h"
+#include "hero.h"
 #include "advmgr.h"
 #include "ai_player.h"
+#include "ai_combat.h"
 #include "ai_spellvalue.h"
 #include "creaturetype.h"
+#include "exec.h"
 #include "findpath.h"
 #include "game.h"
 #include "global.h"
-#include "hero.h"
 #include "hillfortwindow.h"
-#include "kb.h"
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "recruit.h"
 #include "soundmgr.h"
-#include "terrain.h"
 #include "town.h"
 #include "tradpost.h"
 
-double AI_value_of_morale(long morale, long change);
-double AI_value_of_luck(long luck, long change);
-long AI_get_value_of_artifact(type_artifact artifact, const hero* owner,
-                              bool equipped, bool exact);
-long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
-                        bool exact);
 void AI_set_hero_bonuses(hero* our_hero);
 void AI_equip_artifacts(hero* currentHero);
-int AI_choose_destination(hero* current_hero, long max_distance,
-                          HeroDestination& best_point,
-                          long& best_raw_value,
-                          bool allow_spells,
-                          bool explore_mode);
 void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                     long& best_raw_value, bool explore_mode);
+
 // The current player: philai.obj's in Dreamcast and in retail's .bss.
 DATA(0x0069cca8) int giCurPlayer;
 DATA(0x0069ccb0) playerData* gpCurPlayer;
@@ -60,7 +51,6 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero);
 static long get_artifact_purchase_price(TArtifact artifact, long market_count,
                                  EGameResource& best_resource);
 TCreatureType siege_artifact_to_creature(TArtifact engine);
-TCreatureType UpgradedCreatureType(TCreatureType type);
 
 // DC local-procedure records prove this appraisal chain belongs to philai.cpp.
 // All callers are in this TU; keep ordinary static helpers in native order.
@@ -79,13 +69,6 @@ static void buy_artifacts(hero* current_hero, town* current_town);
 static void buy_siege_engine(hero* current_hero, town* current_town,
                              type_building_id building, TArtifact engine);
 
-long type_AI_creature_swapper::get_swap_value(
-    const hero* currentHero, const armyGroup* sourceArmy,
-    const hero* secondHero, unsigned char newHasAngelicAlliance);
-
-long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
-    const armyGroup& defending_army, const town* defending_town,
-    NewmapCell* cell);
 static long value_of_reinforcing(const hero* current_hero, town* current_town,
                                  short move_cost);
 static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);

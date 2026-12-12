@@ -6,7 +6,7 @@
 
 #include "basemgr.h"
 #include "herospec.h"
-#include "kb.h"
+#include "global.h"
 #include "mapcell.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -172,6 +172,10 @@ extern unsigned long giForceSwitchMusic;
 // the result at 0x69928c; Main calls philAI::DoAI (0x525e80).
 class philAI;
 extern philAI* gpPhilAI;
+
+#define END_GAME_FORCE_VICTORY 1
+#define END_GAME_FORCE_DEFEAT 2
+void CheckEndGame(int bForceWin);                        // 0x4f2ce0
 
 // Retail .bss 0x6972b8, game.cpp's game-over latch. Every CheckEndGame
 // caller that then keeps touching the adventure UI reads it right afterwards

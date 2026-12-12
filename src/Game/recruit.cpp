@@ -27,6 +27,7 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "resourcedisplay.h"
+#include "slider.h"
 #include "terrain.h"
 #include "textntry.h"
 #include "textwdgt.h"

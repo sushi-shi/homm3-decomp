@@ -67,6 +67,9 @@ extern int gbInSetupDialog;             // 0x6989d0 (homm2 name; selects the
 extern char g_windowClassName[];          // 0x67f820 WNDCLASSA::lpszClassName
 extern char g_windowTitle[];              // 0x67f82c CreateWindowExA window title
 extern HANDLE gEventHandle;              // 0x69960c (single-instance event)
+// PC-only zero-fill storage.  The command-line initialization path clears
+// this word and philAI::DoAI is its only reader; no source symbol survives.
+extern int giLimitPlayer;
 extern char gcCommandLine[61];          // 0x6995c0 (homm2 gcCommandLine)
 extern LONG lTemp;            // 0x6995a8 (WM_MOVE style snapshot)
 extern RECT rcTemp;             // 0x699598 GetWindowRect output

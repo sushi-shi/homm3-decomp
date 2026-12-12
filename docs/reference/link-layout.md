@@ -1274,9 +1274,24 @@ name a bucket can choose:
     `<bitset>` (13 draws, its `<string>`) ahead of the body is too many, and
     without it `mousemgr.h` still draws 9 (`csprite.h`'s 8 statics and
     `iHotSpot`), one more than retail's 8.
-  - philai: `CheckDoMain`'s guard (`$S78`; `$S77` before a3842f895) needs
-    263..334: `$S87`/`$S93`, or `$S41`/`$S42` (e.g. 78 less `terrain.h`'s
-    30 and `game.h`'s 7).
+  - **philai** (resolved). Dreamcast places `iLastFrameRateTimer` at
+    function scope in `CheckDoMain(int, int)`. In Complete the guard at
+    0x69cca4 falls between Snow and `giCurPlayer` (keys 263..334). In
+    SoD 3.1 the guard at 0x82b0b8 falls between `giCurPlayer` and
+    `gpCurPlayer` (336..416). Assuming the counter survived the change
+    from cdecl to fastcall, only `$S103` among the candidate counters
+    explains both orders. Its key changes from 389 to 285 and the
+    timer's from 494 to 349. All 17 Complete offsets agree.
+
+    The include graph is a reconstruction. As in ai_player.cpp,
+    `ai_combat.h` supplies `AI_value_of_combat` and includes the tactical
+    declarations for morale and luck. This adds 26 draws to the old 78.
+    The widget static disappears when neither the adventure map accessors
+    nor the recruit window's slider pointer pulls in the dialog controls.
+    The precise header boundaries are provisional. The timers and
+    `mapExtra` live in global.obj, every `CheckEndGame` caller reads the
+    header declaring `gbGameOver`, and the only writer of `giLimitPlayer`
+    parses `gcCommandLine`.
 - **rmg** (resolved). The two vectors in the anonymous namespace start
   at 0x69cdc0 and 0x69ce00. The four offsets in `connectRiverToOutlet`
   start at 0x69ce28 and their guard is at 0x69d59c. Both images give

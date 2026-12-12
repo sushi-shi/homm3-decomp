@@ -17,6 +17,7 @@
 #include "game.h"
 #include "hero.h"
 #include "iconwdgt.h"
+#include "global.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"

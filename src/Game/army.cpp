@@ -23,6 +23,7 @@
 #include "game.h"
 #include "hero.h"
 #include "herospec.h"
+#include "global.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"

@@ -9,6 +9,7 @@
 #include "cmbtmgr.h"
 #include "csprite.h"
 #include "drawing.h"
+#include "global.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
