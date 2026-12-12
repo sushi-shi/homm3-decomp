@@ -1497,6 +1497,15 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // one more in DoNewGame's (98.84) are the only single steps that move
 // blocks 44..120 (b49 +1: 97.01); neither closes the switch, and under the
 // forced cut they change nothing.
+// 2026-12-12 lane FS (forward from SoD): with Complete's two additions
+// reverted and `gbInCampaign = gbGameOver = false;` this body and every
+// callee it expands equal the /Od SoD 3.1 build but for the localizer's
+// two translated "Initialization failed!" literals. The earlier notes'
+// char-typed gbInCampaign is not needed: VC6 (RTM and SP3) truncates
+// instead of normalizing when the chained value is a bool constant
+// (`mov cl, byte ptr [gbGameOver]; mov byte ptr [gbInCampaign], cl`),
+// where `= 0` gives `cmp/setne` and a char type `movsx` at the four
+// `if (gbInCampaign)` tests. Byte-flat here (root cost -1).
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1901,8 +1910,10 @@ int oldmain()
                             gbShowHighScore = 0;
                             gpHighScoreManager->ViewHiScore();
                         }
-                        gbGameOver = 0;
-                        gbInCampaign = false;
+                        // SoD 3.1's statement: its /Od build stores the
+                        // dword and copies its low byte into the bool
+                        // (0x58d704), which is what a `false` gives.
+                        gbInCampaign = gbGameOver = false;
                         continue;
                     }
                 }
