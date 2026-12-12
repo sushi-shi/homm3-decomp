@@ -699,3 +699,14 @@ these two bodies really had.
   Campaign.h's symbols 28 lower, which brings importText's header constants
   into its handle window (CUR 99.99 -> 100); nothing else in Campaign.obj
   changes. No evidence in Campaign.cpp fixes the original position.
+
+## Random map request settings (2026-12-12)
+
+- **`TMapDoc::_generateRandomMap`** (map editor, `src/Editor/MapDoc.cpp`,
+  `0x4602c1`) reads the computer team count before storing the human player
+  count, then reads water content and monster strength before storing the
+  computer player count. Staging those reads explicitly reproduces the
+  editor's sequence. The proposed two-argument setters have no surviving
+  symbols and finish each pair too early, even with the read-back scope
+  and a third pair for the map settings (99.63%). The six locals and their
+  interleaving remain unconfirmed.

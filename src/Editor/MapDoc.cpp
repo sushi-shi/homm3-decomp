@@ -1490,57 +1490,14 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
     return pMap;
 }
 
-// A side's player and team counts go into the generator's request together
-// (_generateRandomMap). Retail reads each side's team count ahead of its
-// player count and holds both in registers at once, the right-to-left
-// evaluation of a two-argument inline call; six plain assignments, in
-// either order, go through one register one at a time. No symbol names
-// the two helpers.
-inline void setHumanPlayers(TRandomMapRequest& request, int playerCount, int teamCount)
-{
-    request.m_humanTeamCount = teamCount;
-    request.m_humanPlayerCount = playerCount;
-}
-
-inline void setComputerPlayers(TRandomMapRequest& request, int playerCount, int teamCount)
-{
-    request.m_computerTeamCount = teamCount;
-    request.m_computerPlayerCount = playerCount;
-}
-
-// Generates the new map's random map into memory and reads it back.
-// The parameters are captured ahead of the map-data string (retail loads
-// them inside the string's construction), and each side's counts go
-// through setHumanPlayers/setComputerPlayers: with the two values of a
-// pair live together the copies take EAX and ECX, the shared constant 2
-// (the SoD map version and ios_base::out) takes EDX, and this is colored
-// EDI with the parameters in ESI, all as in retail (94.56 -> 97.40).
-// Residual (2026-12-12): retail starts each statement's loads before the
-// previous statement's last store (`mov eax, [esi+0xc]` ahead of the human
-// player store; the water content and monster strength both loaded, the
-// latter into ESI, ahead of the computer player store). A third pair call
-// taking (monsterStrength, waterContent) gives all but the two delayed
-// player stores (99.57) and is not evidenced. Measured: plain assignments
-// never keep two values (also with the constant 2 out of ECX); single
-// accessors on either side fix this/ESI only (96.30); a six-argument call
-// spills (90.28); pair structures assigned or copied store the low word
-// first (99.51 and 93.96); `#pragma optimize("a")` or ("w") is flat.
-// Residual, frame: retail's 0x1e8 (ours 0x2b8) reuses the dialog's storage
-// for the read-back's string buffer and inflater, a nested scope that also
-// holds the revision resets and SetModifiedFlag (retail runs them before
-// destroying the inflater and string buffer); a block around the five
-// statements gives the whole frame and tail (+0.05), a TMapDoc member
-// holding them stays a call (71.52).
-// Together (2026-12-12): the (monsterStrength, waterContent) pair and the
-// read-back block give 99.63; only each pair's second (player count) store
-// stays ahead of the next pair's loads, where retail stores it after them.
-// Flat on that form: pointer setters, two int locals per pair instead of
-// the setters, the parameters through a const reference, either store
-// order in the setters (99.56), `#pragma optimize("a")`/("w"), and /Oa,
-// /G5 or /Ot added to the unit's flags (/G6 breaks the unit); /Oa also
-// leaves the six plain assignments one register at a time. Reading
-// through the auto_ptr at each use 92.75, one setter taking the whole
-// parameter set 91.36.
+// Generate a compressed map in memory, then read it back through the
+// normal map loader. In the editor's 0x1e8 frame, the inflater at
+// ebp-0x1d0 reuses storage from the progress dialog at ebp-0x1f4.
+// FLAGGED FOR CLEANUP (accepted for 100%): the six settings are staged
+// in the observed load order (2026-12-12). Pair setters keep each side's
+// counts in registers but store both before reading the next pair.
+// Delaying only the human count gives 99.80%, only the computer count
+// 99.83%. The original expression boundaries are unknown.
 VA(0x004602c1, 0x29c)
 bool TMapDoc::_generateRandomMap()
 {
@@ -1560,10 +1517,18 @@ bool TMapDoc::_generateRandomMap()
         request.m_mapVersion = RMG_MAP_SHADOW_OF_DEATH;
         break;
     }
-    setHumanPlayers(request, pParams->m_humanPlayerCount, pParams->m_humanTeamCount);
-    setComputerPlayers(request, pParams->m_computerPlayerCount, pParams->m_computerTeamCount);
-    request.m_waterContent = pParams->m_waterContent;
-    request.m_monsterStrength = pParams->m_monsterStrength;
+    int humanTeamCount = pParams->m_humanTeamCount;
+    int humanPlayerCount = pParams->m_humanPlayerCount;
+    request.m_humanTeamCount = humanTeamCount;
+    int computerTeamCount = pParams->m_computerTeamCount;
+    request.m_humanPlayerCount = humanPlayerCount;
+    int computerPlayerCount = pParams->m_computerPlayerCount;
+    request.m_computerTeamCount = computerTeamCount;
+    ERmgWaterContent waterContent = pParams->m_waterContent;
+    int monsterStrength = pParams->m_monsterStrength;
+    request.m_computerPlayerCount = computerPlayerCount;
+    request.m_waterContent = waterContent;
+    request.m_monsterStrength = monsterStrength;
     {
         std::stringbuf buf(std::ios_base::out);
         ERandomMapResult result;
@@ -1579,12 +1544,14 @@ bool TMapDoc::_generateRandomMap()
         }
         mapData = buf.str();
     }
-    std::stringbuf buf(mapData, std::ios_base::in);
-    TGzInflateBuf inflateBuf(&buf);
-    _m_pMap = _readMap(&inflateBuf).release();
-    _m_revision = 0;
-    _m_lastRevision = 1;
-    SetModifiedFlag(TRUE);
+    {
+        std::stringbuf buf(mapData, std::ios_base::in);
+        TGzInflateBuf inflateBuf(&buf);
+        _m_pMap = _readMap(&inflateBuf).release();
+        _m_revision = 0;
+        _m_lastRevision = 1;
+        SetModifiedFlag(TRUE);
+    }
     return true;
 }
 

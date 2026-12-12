@@ -469,31 +469,17 @@ TMainFrame::~TMainFrame()
 {
 }
 
-// VC6 probes: reversing the final width-add operands or splitting += was
-// byte-flat; a named CSize also retained its EAX/ECX mismatch (99.9941%).
-// Passing the map-size sum straight to SetPaneInfo scores 99.38%. A named
-// average width (int or const int&) for its three uses scores 99.62, a
-// const TEXTMETRIC& view of the filled metrics 99.95; compile-m gives one
-// assembly over 147 declaration states (2026-12-06), so this is source.
-// One width variable for both measuring loops, and the map-size width held
-// in it, playerWidth or digitWidth, are flat.
-// The residue is an operand-rank order (HOMM3_VC6_RANK_TRACE): the last
-// extent's cx is a field symbol made in the value pass (key 0x261; the four
-// extents take the fresh keys 0x17e, 0x17f, 0x260, 0x261 after the arena
-// 0x160..0x17f runs out), the metrics' average width one made as the
-// function is read (0xb), and the larger rank is added to the smaller's
-// register; retail has them the other way round. A width declared ahead
-// of the metrics is forwarded away (flat when it holds the sum, 99.38 when
-// the sum is the argument); a SIZE of the function's own filled through
-// ::GetTextExtentPoint32 takes its key at first use (0x1d, 99.95).
-// An inline helper returning the average width of a TEXTMETRIC of its own
-// (one int for the three uses; frame unchanged) gives retail's last add
-// (the extent loaded first) but turns the player pane's add round (99.96,
-// 2026-12-12): its result is an inliner symbol (key 0x18f) above the
-// declared playerWidth (0xa). Also 99.96 with a CDC* argument, a const or
-// separately assigned result, playerWidth declared ahead of it, or one
-// width local for both loops; the player loop as a second helper stays a
-// call (88.68). `vc6 states` (color, priority, rotate) on that form: none.
+static int averageCharWidth(CDC& dc)
+{
+    TEXTMETRIC metrics;
+    dc.GetTextMetrics(&metrics);
+    return metrics.tmAveCharWidth;
+}
+
+// Both status panes leave one average character of space after the text.
+// VC6 loads the map extent before the padding when the metrics are local
+// to the helper. Naming both padded widths also preserves the player
+// pane's add into EBX, which a sum passed to SetPaneInfo reverses.
 VA(0x0045a962, 0x3e7)
 int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
@@ -534,9 +520,8 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     DockControlBar(&_m_modeBar);
     CClientDC dc(NULL);
     TGDIObjectSelector<CFont> fontSelector(&dc, _m_statusBar.GetFont());
-    TEXTMETRIC metrics;
-    dc.GetTextMetrics(&metrics);
-    _m_objectNamePaneWidth = metrics.tmAveCharWidth * 35;
+    int averageWidth = averageCharWidth(dc);
+    _m_objectNamePaneWidth = averageWidth * 35;
     _m_statusBar.SetPaneInfo(1, 0, SBPS_NOBORDERS, 0);
     int playerWidth = dc.GetTextExtent(kPlayerNoneStr).cx;
     for (unsigned int player = 0; player < kNumPlayers; ++player) {
@@ -544,7 +529,8 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         if (width > playerWidth)
             playerWidth = width;
     }
-    _m_statusBar.SetPaneInfo(2, 0, 0, playerWidth + metrics.tmAveCharWidth);
+    int playerPaneWidth = playerWidth + averageWidth;
+    _m_statusBar.SetPaneInfo(2, 0, 0, playerPaneWidth);
     int digitWidth = 0;
     int widestDigit = 0;
     for (char digit = '0'; digit <= '9'; ++digit) {
@@ -556,7 +542,7 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     }
     char mapSize[12];
     sprintf(mapSize, "%03dx%03dx%01d", widestDigit * 111, widestDigit * 111, widestDigit);
-    int mapSizeWidth = dc.GetTextExtent(mapSize, 9).cx + metrics.tmAveCharWidth;
+    int mapSizeWidth = dc.GetTextExtent(mapSize, 9).cx + averageWidth;
     _m_statusBar.SetPaneInfo(3, 0, 0, mapSizeWidth);
     return 0;
 }

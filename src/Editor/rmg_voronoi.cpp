@@ -60,30 +60,16 @@ TRmgHalfEdge::TRmgHalfEdge(
     initialize();
 }
 
-// Replacing the second pointer exchange with std::swap leaves this body exact
-// but lowers the Voronoi constructor through expansion. Graphics Gems order
-// (other's next read first) is byte-identical in both images' constructors.
-// The /Od SoD 3.1 game (0x725800) swaps both pairs with std::swap, and its
-// connectEdges (0x7261f0) reads first->getTwin()->getZone() and splices
-// first->getTwin()->getPrevious(). Written that way (all else here as the
-// /Od build has it) the map editor's constructor is exact (99.79 -> 100)
-// but the game's falls to 83.35 (92.48 with the connectEdges spelling
-// alone): retail keeps the fifth createEdge and one splice out of line.
-// Not adopted until the game's budget difference is found. With both /Od
-// forms the game's inline oracle (2026-12-11) is flat at 83.35 over root
-// costs 176..336 and fits only heavier callees at every site:
-// getOppositeSitePosition +6..+28, getSitePosition +9..+31, splice +2..+12
-// or createEdge +3..+5. The /Od accessors (0x60d7a0, 0x7277b0, getTwin
-// 0x60c1f0, getZone 0x60c250, getPrevious 0x60e160) are the plain field
-// reads written here, so they are not the difference.
+// Fix the successors' back links before exchanging the successors.
+// The SoD 3.1 /Od body (0x725800) uses swap for both pairs. With getNext
+// on both edges the game keeps the diagonal's createEdge call and the
+// editor finishes the fourth splice before loading the twin (0x4cc788).
 VA(0x005fcf60, 0x31)
 MAC_ADDRESS(0x25c184, 0x34) // anchor-callee 0x5fd308; thiscall, ret 4; Complete-only
 void TRmgHalfEdge::splice(TRmgHalfEdge* other)
 {
-    std::swap(m_next->m_previous, other->m_next->m_previous);
-    TRmgHalfEdge* next = m_next;
-    m_next = other->m_next;
-    other->m_next = next;
+    std::swap(getNext()->m_previous, other->getNext()->m_previous);
+    std::swap(m_next, other->m_next);
 }
 
 VA(0x005fcfa0, 0x61)
@@ -147,18 +133,16 @@ TRmgHalfEdge* TRmgVoronoi::createEdge(TRmgPoint first, TRmgZone* firstZone,
 // Quad-edge Connect(a, b): a new edge from first's destination to second's
 // origin, spliced into first's left face and second's origin ring. Ordinary
 // and shared; retail expands it in the constructor (0x5fd2c3) and addSite
-// (0x5fd72a) while calling createEdge and the fan splices inside it. Its
-// /Ob2 cost of 98 sits inside the constructor's 63..145 bracket; field
-// reads (93), a named twin (103), chained accessors (113) or endpoint
-// locals (122) keep the same bytes here, and 137 or more loses the
-// constructor's first diagonal splice.
+// (0x5fd72a) while calling createEdge and the fan splices inside it.
+// The SoD 3.1 /Od body (0x7261f0) takes both the zone and the previous
+// edge through the first edge's twin.
 MAC_ADDRESS(0x25caec, 0x94)
 TRmgHalfEdge* TRmgVoronoi::connectEdges(TRmgHalfEdge* first,
     TRmgHalfEdge* second)
 {
     TRmgHalfEdge* edge = createEdge(first->getOppositeSitePosition(),
-        first->getOppositeZone(), second->getSitePosition(), second->getZone());
-    edge->splice(first->getLeftNext());
+        first->getTwin()->getZone(), second->getSitePosition(), second->getZone());
+    edge->splice(first->getTwin()->getPrevious());
     edge->getTwin()->splice(second);
     return edge;
 }
