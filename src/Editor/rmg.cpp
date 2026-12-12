@@ -4544,6 +4544,10 @@ void readRmgTemplateZones(
 // body (`odbuild diff`) differs from ours only in the two `continue`
 // tests and in the seer-hut loop, which counts in `i` and keeps the
 // creature countdown in a second int; the game keeps neither (above).
+// The editor keeps the fourth tent's store order with a while countdown
+// or explicit resize fill. A separate unsigned color counter costs
+// another store reorder (99.87%), and taking the count from the resized
+// vector changes the retained calls (88.45%).
 VA(0x00538B10, 0x2241)
 MAC_ADDRESS(0x2375f0, 0x4880)
 void type_random_map_generator::initializeObjectGenerators()

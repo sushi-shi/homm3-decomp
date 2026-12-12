@@ -150,12 +150,11 @@ void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 // the ruler, so its destination column is 0): this reproduces retail's frame
 // (textPos.y stays in a register, textPos.x keeps its own slot) and both copy
 // loops' register choice (98.30 -> 99.98%). Addressing both bitmaps' rows
-// through getLine restores retail's pixel-pointer order. Retail guards only
+// through getLine preserves the row multiplies. Retail guards only
 // the column range before the row loop, sets the source start beside the left
 // clamp and opens the highlight's column range before its destination.
-// Residual: the label row's source pointer adds the hoisted start before the
-// pixel base (retail adds the base first). Adding the label destination's
-// zero column (99.60%), declaring the destination pointer before or between
+// Adding the label destination's zero column (99.60%), declaring the
+// destination pointer before or between
 // the source pointers, the source end from getLine + right, folding the start
 // into the clamped left, declaring the start after the right clamp or the
 // destination, and scalar text/destination coordinates score lower; a
@@ -164,29 +163,18 @@ void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 // helper (VC6 keeps it out of line even when forced), SIZE instead of CSize,
 // advancing the destination column, a source-point cursor, byte-offset pixel
 // addressing and complete source-rectangle models scored lower.
-// The residual is the first copy loop's end, `lea edx, [eax + ecx]` where
-// retail has [ecx + eax], an operand-rank tie (HOMM3_VC6_RANK_TRACE; see
-// docs/vc6/behavior-catalog.md D29): the hoisted span 2 * (right - first)
-// is value symbol 0x400, whose hash ((key & 0x3ff) << 6) is 0, against the
-// source pointer's field hash 0x1f00. One to 125 fewer value-numbered
-// expressions ahead of it give retail's order and keep the highlight loop's
-// [pSrc + span] (its span is 0x47d); more ahead of it (diagnostic
-// statements, +5) keep ours. `CPoint destPos;` with only y assigned drops
-// the dead zero store, moves the span to 0x3fe and fixes this lea, but
-// reallocates both copy loops (98.05). The equivalent spellings tried
-// (max/min macros against written clamps, cast forms, reassociated row
-// terms, copy-initialized sizes) leave the count unchanged.
-// Where the span's key comes from (HOMM3_VC6_SYM_TRACE, 2026-12-12): C2
-// hands out keys from one counter, 32 at a time to each record arena. The
-// last symbol arena before the value pass (0x2c0..0x2df) is exactly full, so
-// the eighteen symbols that pass makes at its start open a new arena
-// (0x380) and the values start at 0x3a0, the span 96 keys on. With room
-// for those eighteen in the old arena, nothing opens ahead of the span and
-// it sits at 0x3e0, which is retail's order. So retail's function has
-// eighteen or more fewer symbol records before that pass (locals,
-// temporaries, the peak of its inline expansions), one arena fewer of
-// another kind, or a value fewer ahead of the span. The row bounds are
-// Loki's signed ints with its two asserts (TileVRuler.cpp 298 and 304:
+// Like TileHRuler, copy-initialize textPos from the centered offset.
+// VC6's rank trace puts the first copy's span 2 * (right - first) at
+// key 0x3ff (hash 0xffc0), ahead of pSrc (0x1f20). Direct construction
+// puts it at 0x400 (hash 0) and also reverses the lea at the loop end.
+// Residual: after the row multiply retail adds the pixel base before
+// the doubled first column. VC6 ranks that column (0x3f8, hash 0xfe00)
+// ahead of the base (0x7300). Passing CPoint values for both
+// tick endpoints, forming textPos from CSize and keeping just the
+// destination y restores the adds (0x418, hash 0x600) but reverses the
+// lea again (0x41f, hash 0x7c0). Sharing the source and destination
+// pointers between the two loops also changes the highlight's lea.
+// Loki uses signed row bounds and two asserts (TileVRuler.cpp 298 and 304:
 // `fromY >= 0`, `toY >= fromY`), which drop the loop casts; that and a
 // for-init `int y` are byte-flat. The source rectangle as one CRect built
 // from the four clamps evaluates them right to left (90.60): retail's
@@ -230,7 +218,7 @@ void TTileVRuler::OnPaint()
             CString text;
             text.Format("%d", y);
             CSize textSize = labelDC.GetTextExtent(text);
-            CPoint textPos((tileHeight - textSize.cx) / 2, (_m_width - textSize.cy) / 2);
+            CPoint textPos = CPoint((tileHeight - textSize.cx) / 2, (_m_width - textSize.cy) / 2);
             labelDC.TextOut(textPos.x, textPos.y, text);
             int top = textPos.y > 0 ? textPos.y : 0;
             int left = textPos.x;

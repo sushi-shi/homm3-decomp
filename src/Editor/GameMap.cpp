@@ -1188,7 +1188,9 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // changes the expansion there (99.58%). The remaining difference is
 // mov ecx,eax / add ecx,0x34 in place of lea ecx,[eax+0x34] between
 // the two get() calls. Naming the properties first restores the lea
-// but moves get() past the pushes (99.54%).
+// but moves get() past the pushes (99.54%). A resize helper taking a
+// count and an event also moves the stack slots (98.76% at best). No alternative
+// among the 77 global coloring decisions improves this form.
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
