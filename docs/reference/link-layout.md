@@ -1944,6 +1944,23 @@ scratch compile. SoD constructs the temporary directly in
 directly in `load` at 0x4f5bb4 and 0x4f5f26. Both helper forms also
 changed caller code. Keep the operations in their observed callers.
 
+The SoD 3.1 exception handlers give a separate check on the lifetimes.
+All five cleanups call the ordinary destructor at 0x4aeb20 through
+0x404827. Match the address loaded into ECX at the constructor call
+(0x409b92 to 0x4f7780) with the address loaded again at cleanup.
+
+| Caller | Constructor call | Local | Cleanup call |
+| --- | --- | --- | --- |
+| `placeCrossoverHeroes` | 0x4f14c1 | EBP − 0x30 | 0x7964c3 |
+| `completeCurrentMap` | 0x4f4dc7 | EBP − 0x48 | 0x796873 |
+| `pruneCrossoverHeroes` | 0x4f5466 | EBP − 0xcc | 0x7968a6 |
+| `load` (legacy) | 0x4f5bb4 | EBP − 0x6700 | 0x7968c6 |
+| `load` | 0x4f5f26 | EBP − 0x6be4 | 0x7968f6 |
+
+These cleanup calls lie near the end of the code section, well after the
+campaign functions. None points to an additional temporary in a shared
+header. An unused inline definition would escape this check.
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a

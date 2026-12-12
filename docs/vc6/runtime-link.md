@@ -187,6 +187,16 @@ cspriteframe now takes game_o2_mt_gr_windows_string and is exact in all
 three images. What numbered 26 entities in the game and 3 or 9 in the
 editors is still unknown.
 
+The Dreamcast `cspriteframe` and `csprite` modules record the same ten
+file-scope `S_UDT` names in the same order, including `CSprite`,
+`CSequence`, `Bitmap16Bit` and both palettes. Reading `csprite.h` and
+using `Bitmap16Bit::TPixel` for `TDstPixel` gives the map editor
+`$S15` and preserves all 34 function sections in an isolated compile.
+The game's forced `<string>` puts the same source at `$S28`. It moves
+`div2mask` from offset 8 to 10 while `div4mask` stays at 14. Seven
+game function sections change, including `DrawTileShadow`. Adding the
+DirectDraw declarations seen in Dreamcast leaves the game at `$S28`.
+
 Six more game objects take the forced header (2026-12-03): `font`,
 `csprite`, `palette`, `sample`, `resource` and `csequence`. Both editors
 link the same six from the Libraries archive and neither retail image runs
