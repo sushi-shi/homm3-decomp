@@ -75,6 +75,20 @@ inline CSwapManagerChatEdit::CSwapManagerChatEdit(
 {
 }
 
+// Inline, at its Dreamcast line ahead of the window's constructor: retail
+// emits it behind that constructor, ahead of the window's deleting
+// destructor (0x5ae370, 0x5ae390), when the constructor's expansion of the
+// edit's needs the vtable.
+VA(0x005ae370, 0x1D)
+DC_ADDRESS(0x15f13c, 0x28)
+MAC_ADDRESS(0x1aa048, 0x48)
+DC_LOC(196, 6)
+inline void CSwapManagerChatEdit::SendChat(const char* sChat, int toWho)
+{
+    ::SendChat(sChat, toWho);
+    SendChatCleanup();
+}
+
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
@@ -680,16 +694,6 @@ TSwapWindow::TSwapWindow(hero** heroes)
         else
             MemError();
     }
-}
-
-VA(0x005ae370, 0x1D)
-DC_ADDRESS(0x15f13c, 0x28)
-MAC_ADDRESS(0x1aa048, 0x48)
-DC_LOC(196, 6)
-void CSwapManagerChatEdit::SendChat(const char* sChat, int toWho)
-{
-    ::SendChat(sChat, toWho);
-    SendChatCleanup();
 }
 
 VA_COMPGEN(0x005ae390, 0x21, SCALAR_DELETING_DTOR, TSwapWindow)
