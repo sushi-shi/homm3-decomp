@@ -447,11 +447,10 @@ In `objecttype`, `rmg` and `rmg_terrain` the masks stand directly ahead of
 of that header or just before it. `objecttype` is applied (2026-12-03): the
 masks and `<iostream>`'s pair are at retail's place and pair with it, and
 the slot-traits deleting destructor stands between them since its body is
-written in `objecttype.h`. For the other five the
-include is `rmg.h`'s: `rmg.h` reads `terrain.h` directly ahead of
-`objecttype.h` (the test against all three images' initializer tables is in
-[link layout](../reference/link-layout.md)). Applied 2026-12-03, with `rmg`
-and `rmg_terrain` on the `/YX` profile as well:
+written in `objecttype.h`. The following measurements describe the
+2026-12-03 sources, with `rmg` and `rmg_terrain` on `/YX` as well.
+See [link layout](../reference/link-layout.md#sources-compiled-against-a-precompiled-header)
+for the current includes and the three images' initializer tables.
 
 - `rmg_terrain`: first mask at 74,945, the ten behind
   `~TRmgTerrainPainter` as in retail (the table's 88,400 to 113,500 was
@@ -472,10 +471,10 @@ and `rmg_terrain` on the `/YX` profile as well:
   `TRmgVector` operators stay deferred; the two readings of that are in
   link layout, "The Voronoi source".
 
-Two header bodies of `rmg`'s precompiled stream remain late
-(`TTerrainPlacementOp::TAbstractMap`'s destructor and
-`type_random_map::getMapItem`): `rmg.h`'s include order between the masks
-and `type_random_map` is not retail's yet, see link layout.
+The [map adapters](../reference/link-layout.md#the-generators-map-adapters)
+and [object placement](../reference/link-layout.md#placing-objects-in-the-generator)
+now account for the terrain destructor, map lookup and four/six split.
+The road and river sources read the terrain and line interfaces directly.
 
 ## Library data rows in link-diff are not source
 

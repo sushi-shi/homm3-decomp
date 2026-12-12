@@ -9,10 +9,10 @@
 // out of line in rmg_support.cpp, so the cleanup keeps its destructor call.
 #include "va.h"
 
-#include "rmg.h"
-#include "rmg_terrain.h"
+#include "homm3_int.h"
+#include "terrain.h"
+#include "terrain_type.h"
 #include "lineplacement.h"
-#include "tiles.h"
 
 // Complete-only pattern globals: retail cinit 0x55ed70/0x55f2f0 passes the
 // array and count to the shared support constructor, then registers cleanup

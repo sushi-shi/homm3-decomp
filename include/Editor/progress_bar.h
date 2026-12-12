@@ -16,6 +16,8 @@ public:
 
     type_progress_bar(int totalSteps);
     virtual ~type_progress_bar();
+    // SoD 3.1 0x5ff9e2 reads the total through 0x5ffa90 before setTotal.
+    int getTotal() const { return m_steps; }
     virtual void setTotal(int totalSteps);
     virtual void advance(int amount) = 0;
 };

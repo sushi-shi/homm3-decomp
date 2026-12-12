@@ -140,7 +140,7 @@ the choice is listed here, to be revisited together.
 | --- | --- | --- | --- |
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
 | `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
-| `rmg_river.cpp`, `rmg_road.cpp` | above 59,400 (behind the source's whole stream, whose last function is the guard at 57,744) | nothing: `rmg.h` reads `terrain.h` behind `<string>` and `<vector>`, which puts the first mask at 60,985 | not an inferred choice any more. Positions behind 59,400 do not all give the same object: `lineplacement.h`'s inline `~TRiverOp` and `~TRoadOp` stand at 93,757 of the precompiled stream, so a mask position below that gives guard, masks, destructor (now) and one above it gives guard, destructor, masks (`terrain.h` as the last include, until 2026-12-03). Retail folds that destructor into `~TRiverPlacementOp` and shows no body behind the masks, so it does not decide between the two |
+| `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | both read `terrain.h` for the masks and `terrain_type.h` for water and rock | the two headers represent one terrain domain. The position relative to `lineplacement.h` is inferred. |
 | `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | `terrainplacement.h` first, then `terrain.h` through the painter header | the unsigned point constructor still follows the masks in the reconstruction |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
 
@@ -165,9 +165,16 @@ editor, and named by the claimed functions around them):
 
 | image | mask runs | sources that reach `rmg.h` | of those, no run in retail | runs without reaching `rmg.h` |
 | --- | --- | --- | --- | --- |
-| game | 90 | rmg (0x5357e0, deferred), random_object_placer (0x54df90), rmg_river (0x55ef20), rmg_road (0x55f490), rmg_voronoi (0x5fdf50) | none | 85 |
-| h3maped | 116 | rmg (0x499bfb), random_object_placer (0x4af2b0), rmg_river (0x4b39db), rmg_road (0x4b4041), rmg_voronoi (0x4cc3fa) | none | 111 |
+| game | 90 | rmg (0x5357e0, deferred), random_object_placer (0x54df90), rmg_voronoi (0x5fdf50) | none | 87 |
+| h3maped | 116 | rmg (0x499bfb), random_object_placer (0x4af2b0), rmg_voronoi (0x4cc3fa) | none | 113 |
 | h3ccmped | 0 | none | none | none |
+
+The river and road operations each test their adapter's terrain against
+water and rock, including the erase path. Both images run the terrain
+masks here (game 0x55ef20, 0x55f490, editor 0x4b39db, 0x4b4041).
+Both sources use the line-placement interfaces directly. Reading the
+whole generator through `rmg.h` or `tiles.h` also instantiates the
+cell's object vector methods and moves both guards behind the masks.
 
 The line-placement source (`rmg_support`, game 0x4f9be0, map editor
 0x4587ed) runs no masks in either image: the game's table has nothing
@@ -209,9 +216,34 @@ two counts alone changes three bytes of `copy_backward` at 0x54dbc0.
 
 The game now emits `getMapItem` and the river and road deleting
 destructors between `decorateMapCell` and `decorateMap` (0x5378e0,
-0x537910, 0x537940). The terrain destructor pair is still one position
-early, before the generator's deleting destructor. The map-position
-constructor still belongs immediately behind `addGuard` at 0x5355c0.
+0x537910, 0x537940).
+
+### Placing objects in the generator
+
+SoD 3.1's map placement at 0x5f83b0 sets the object's position by
+value (0x6012b0), tests each footprint cell with the loop coordinates,
+and calls the entrance and passability setters (0x601100, 0x600130).
+Both paths call the cell's `addObject` at 0x5ff250. Its `push_back`
+takes the address of the incoming pointer at 0x5ff25c. This accounts
+for the pointer temporary in Complete's expanded calls at 0x531ea0.
+The map accepts the same object pointer as its two callers.
+
+The three-coordinate constructor and the position operations are
+inline in the only source that uses them. Mac expands them even in
+the road and river callers. SoD 3.1's operator at 0x5fdc00 calls the
+constructor at 0x5fd6f0. VC6 emits the retained copy immediately behind
+`addGuard` in the game (0x5355c0) and the map editor (0x49d2c7).
+The empty constructor stays available to the random object placer.
+
+Mac puts the field predicate (0x23482c) between the generator destructor
+and placement rules, and the work list insertion (0x240e18) immediately
+before the island flood. SoD 3.1 keeps each folded virtual next to its
+class's other definitions. The generator constructor at 0x5ff920 reads
+the progress total through a getter at 0x5ffa90 before calling the
+virtual setter. With these definitions the game emits four terrain
+initializers before `tryAddObject`, six after, then the generator's
+deleting destructor at 0x536170 ahead of the terrain map destructor
+pair at 0x5361a0 and 0x5361b0. The include list remains inferred.
 
 ### The Voronoi source
 

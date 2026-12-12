@@ -53,6 +53,43 @@
 #include "textresource.h"
 #include "town.h"
 
+// SoD 3.1 (0x5fd6f0) default-constructs the point, then assigns all
+// three coordinates. A base initializer changes the inlining cost from
+// 58 to 48 and loses the ground connection and seer hut expansions.
+// Only this source uses the three-coordinate constructor and translations.
+// Mac expands them even in buildRoadCostMap and createRiverToOutlet.
+// VC6 keeps a copy behind addGuard in both Windows images.
+VA(0x005355C0, 0x1A)
+inline TRmgMapPosition::TRmgMapPosition(int newX, int newY, int newZ)
+{
+    m_x = newX;
+    m_y = newY;
+    m_z = newZ;
+}
+
+// Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)
+// and coast (0x24ced0) callers copy both operands. SoD 3.1's free
+// operator (0x5fdc00) calls the three-coordinate constructor.
+inline TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset)
+{
+    return TRmgMapPosition(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
+}
+
+// Y-before-X leaves the shipyard residual. Explicit sum operands are
+// neutral; keep X-before-Y.
+inline TRmgMapPosition& TRmgMapPosition::operator+=(const TRmgVector& offset)
+{
+    m_x += offset.m_x;
+    m_y += offset.m_y;
+    return *this;
+}
+
+inline TRmgMapPosition& TRmgMapPosition::operator-=(const TRmgPoint& offset)
+{
+    m_x -= offset.m_x;
+    m_y -= offset.m_y;
+    return *this;
+}
 
 enum ERmgMapLevel {
     RMG_SURFACE_LEVEL = 0,
@@ -394,20 +431,6 @@ int getRmgDistance(TRmgPoint first, TRmgPoint second)
 
 typedef std::set<TRmgPoint> TRmgPointSet;
 
-// Vtable 0x640a74 slots 1/2 retain the shared empty/true bodies at
-// 0x5bc690/0x484620. These are real base-class defaults, not missing hooks.
-void type_object::releaseReservation() {}
-bool type_object::completePlacement() { return true; }
-
-// Vtable 0x640b64 slot 2 is the shared false body at 0x484d50.
-// Quest vtables 0x640c00/0x640c0c/0x640c18 and key tent 0x640c30
-// replace it with the shared true body at 0x484620. No DC RMG counterpart.
-bool type_treasure_def::requiresLinkedPlacement() { return false; }
-bool type_quest_creature_def::requiresLinkedPlacement() { return true; }
-bool type_quest_experience_def::requiresLinkedPlacement() { return true; }
-bool type_quest_gold_def::requiresLinkedPlacement() { return true; }
-bool type_key_tent_def::requiresLinkedPlacement() { return true; }
-
 // Retail constructor defaults and overrides; 0x546257 compares map counts,
 // while 0x546270 compares per-zone counts. Names are role-derived and
 // chosen for their .bss buckets: the game walks the map table between the
@@ -679,15 +702,6 @@ static const char* g_rmgTownNames[kNumTownTypes] = {
     DATA_COMPGEN(0x00682750, rmgTownConflux, "conflux")
 };
 
-// ReadRmgTemplateZones repeatedly tests a nullable field for a nonempty,
-// non-space leading character. Keep the shared predicate as an ordinary
-// helper; its original name and declaration are not in the DC corpus.
-MAC_ADDRESS(0x23482c, 0x40)
-static bool isRmgTemplateFieldSet(const char* value)
-{
-    return value && value[0] && value[0] != ' ';
-}
-
 } // namespace
 
 static void assignRmgTeams(
@@ -950,41 +964,6 @@ void type_random_map::markCoastalTiles()
             }
         }
     }
-}
-
-// BuildRoadCostMap and CreateRiver both materialize a separate by-value
-// position immediately before this identical descending binary search.  The
-// same expansion recurs in the surrounding retail RMG corpus, with no retained
-// standalone body.  An ordinary internal helper reproduces that boundary and
-// lets VC6 /Ob2 decide the expansions; Dreamcast has no RMG compiland, so the
-// original spelling and linkage remain provisional.
-// The search uses one top test with two unconditional back edges in retail.
-// VC6 rotates for (;;) and while (first < last) spellings; while (1) keeps
-// this top test and restores that flow in CreateRiver.
-// Mac retains this body at 0x240e18 (called by both river searches and the
-// road cost flood): the same top-tested search, then one insert per vector.
-MAC_ADDRESS(0x240e18, 0xcc)
-static void insertRmgWorkItem(
-    std::vector<TRmgMapPosition>& positions,
-    std::vector<int>& costs,
-    TRmgMapPosition position,
-    int cost)
-{
-    int first = 0;
-    int last = positions.size();
-    int middle;
-    while (1) {
-        middle = (first + last) >> 1;
-        if (first >= last)
-            break;
-        if (cost < costs[middle])
-            first = middle + 1;
-        else
-            last = middle;
-    }
-
-    positions.insert(positions.begin() + middle, position);
-    costs.insert(costs.begin() + middle, cost);
 }
 
 // Retail 0x5407dd/0x5408a2 pass the map, a by-value position and a water byte.
@@ -1254,42 +1233,40 @@ bool type_random_map::canPlaceObject(
     return true;
 }
 
-// Treasure fill and guard placement pass a map in ECX, followed by an
-// object address and a by-value position. Retail first stores that position
-// into the object, then updates the footprint's cells and object vectors.
-// At both STL insertion sites retail creates a pointer temporary at [ebp-4].
-// A type_object reference supplies &object prvalues naturally; a pointer
-// parameter binds directly from [ebp+8] instead. This source contract remains
-// a retail-supported inference: there is no Dreamcast RMG declaration.
+// SoD 3.1 (0x5f83b0) calls getProperties, setPosition and the cell's
+// setters. Both paths pass the object pointer to the cell's addObject
+// (0x5ff250), which takes the address of its argument for push_back.
+// In Complete the expanded call accounts for the pointer at [ebp-4].
 // Mac 0x22e96c keeps one position local: its level set once, its row and
 // column recomputed from the anchor in each loop before the bounds tests,
 // then passed by value to the lookup. Exact in both the game and the map
 // editor.
 VA(0x00531EA0, 0x2E6)
 MAC_ADDRESS(0x22e918, 0x1c4) // anchor-callee 0x5465d9/0x535400; thiscall, ret 0x10; MAC_ABSTRACTION_FROM(tokens1:c64c4bee3e27,33.1731): unchanged body; CodeWarrior collateral of the vptr-first type_object layout proven by Mac constructor 0x2303ec
-void type_random_map::addObject(type_object& object, TRmgMapPosition position)
+void type_random_map::addObject(type_object* object, TRmgMapPosition position)
 {
-    TObjectType& prototype = *object.m_properties->m_prototype;
-    object.m_position = position;
     TRmgMapPosition nearby;
+    TRmgMapItem* item;
+    unsigned int x, y;
+    TObjectType* prototype = object->getProperties()->m_prototype;
+    object->setPosition(position);
     nearby.m_z = position.m_z;
-    for (unsigned int y = 0; y < prototype.getHeight(); ++y) {
+    for (y = 0; y < prototype->getHeight(); ++y) {
         nearby.m_y = position.m_y - y;
         if (nearby.m_y < 0 || nearby.m_y >= m_mapHeight)
             continue;
-        for (unsigned int x = 0; x < prototype.getWidth(); ++x) {
+        for (x = 0; x < prototype->getWidth(); ++x) {
             nearby.m_x = position.m_x - x;
             if (nearby.m_x < 0 || nearby.m_x >= m_mapWidth)
                 continue;
-            TTilePoint maskPoint(x, y);
-            TRmgMapItem* item = getMapItem(nearby);
-            if (prototype.getBCellTrigger(maskPoint.m_x, maskPoint.m_y)) {
-                item->m_tileData.m_objectEntrance = 1;
+            item = getMapItem(nearby);
+            if (prototype->getBCellTrigger(x, y)) {
+                item->setObjectEntrance(true);
                 item->setPathClearance(1);
-                item->m_objects.push_back(&object);
-            } else if (!prototype.getBCellPassable(maskPoint.m_x, maskPoint.m_y)) {
-                item->m_tileData.m_passable = 0;
-                item->m_objects.push_back(&object);
+                item->addObject(object);
+            } else if (!prototype->getBCellPassable(x, y)) {
+                item->setPassable(false);
+                item->addObject(object);
             }
         }
     }
@@ -1978,6 +1955,11 @@ void type_object::clearPlacementMarks()
     m_blockedByCandidate = false;
 }
 
+// Vtable 0x640a74 slots 1 and 2 share 0x5bc690 and 0x484620.
+// SoD 3.1 keeps both behind clearPlacementMarks (0x5fa4e0, 0x5fa500).
+void type_object::releaseReservation() {}
+bool type_object::completePlacement() { return true; }
+
 VA(0x00533170, 0x79)
 MAC_ADDRESS(0x2304c8, 0xfc)
 void type_object::write(TAbstractFile* outfile, int version)
@@ -2521,6 +2503,12 @@ type_treasure_def::type_treasure_def(
     m_density = newDensity;
 }
 
+// Vtable 0x640b64 slot 2 shares the false body at 0x484d50. The quest
+// and key tent definitions override it with the true body at 0x484620.
+// SoD 3.1 keeps the base ahead of getValue (0x5fbef0), each override
+// behind it (0x5fcf10, 0x5fd130, 0x5fd340 and 0x5fd7d0).
+bool type_treasure_def::requiresLinkedPlacement() { return false; }
+
 VA(0x00534190, 0x06)
 MAC_ADDRESS(0x231d10, 0x8)
 int type_treasure_def::getValue(TRmgZone*, type_random_map_generator*)
@@ -2816,6 +2804,8 @@ int type_quest_creature_def::getValue(TRmgZone* zone, type_random_map_generator*
     return (2 * value - 4000) / 3;
 }
 
+bool type_quest_creature_def::requiresLinkedPlacement() { return true; }
+
 // The hut's creature reward goes through its setter, as the /Od SoD 3.1
 // game has it (0x5fcf30 calls 0x602710; byte-equal at /Od), in place of a
 // count local and two field stores.
@@ -2862,6 +2852,8 @@ int type_quest_gold_def::getValue(TRmgZone*, type_random_map_generator* generato
     return m_value;
 }
 
+bool type_quest_experience_def::requiresLinkedPlacement() { return true; }
+
 VA(0x00534CC0, 0xE1)
 MAC_ADDRESS(0x23293c, 0x9c)
 type_object* type_quest_experience_def::generate(TRmgObjectPropertiesRef* properties,
@@ -2880,6 +2872,8 @@ type_quest_gold_def::type_quest_gold_def(int gold, int questIndex)
 {
     this->m_gold = gold;
 }
+
+bool type_quest_gold_def::requiresLinkedPlacement() { return true; }
 
 VA(0x00534DB0, 0xE8)
 MAC_ADDRESS(0x232a84, 0xa4)
@@ -2942,6 +2936,8 @@ int type_key_tent_def::getValue(TRmgZone*, type_random_map_generator* generator)
         return RMG_TREASURE_NOT_OFFERED;
     return m_value;
 }
+
+bool type_key_tent_def::requiresLinkedPlacement() { return true; }
 
 // Definition vtable 0x640c30 slot 0 constructs the concrete 0x24-byte tent.
 // The generator is the second factory argument; +0x20 receives m_value,
@@ -3316,7 +3312,7 @@ void TRmgTreasureGroup::addObject(type_object* object, TRmgPoint point)
 {
     m_objects.push_back(object);
     TRmgMapPosition position(point.m_x, point.m_y, 0);
-    m_map.addObject(*object, position);
+    m_map.addObject(object, position);
 }
 
 VA(0x00535DF0, 0xEA)
@@ -3408,7 +3404,7 @@ t_abstract_random_generator::t_abstract_random_generator(int width, int height, 
     m_progress = progress;
     m_mapVersion = version;
     if (progress)
-        progress->setTotal(progress->m_steps + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
+        progress->setTotal(progress->getTotal() + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
     time(&m_randomSeed);
     srand(m_randomSeed);
     loadObjectPrototypes();
@@ -3516,6 +3512,19 @@ t_abstract_random_generator::~t_abstract_random_generator()
         for (unsigned int prototype = 0; prototype < m_objectPrototypes[type].size(); ++prototype)
             delete m_objectPrototypes[type][prototype];
 }
+
+namespace {
+
+// ReadRmgTemplateZones repeatedly tests a nullable field for a nonempty,
+// non-space leading character. Keep the shared predicate as an ordinary
+// helper; its original name and declaration are not in the DC corpus.
+MAC_ADDRESS(0x23482c, 0x40)
+static bool isRmgTemplateFieldSet(const char* value)
+{
+    return value && value[0] && value[0] != ' ';
+}
+
+} // namespace
 
 #if defined(HOMM3_RMG_HOTFIX)
 // Table rows up to the first row whose first field is blank.
@@ -3874,7 +3883,7 @@ VA(0x005371C0, 0x1DA)
 MAC_ADDRESS(0x2358fc, 0xb8)
 void t_abstract_random_generator::addObject(type_object* object, TRmgMapPosition position)
 {
-    m_map.addObject(*object, position);
+    m_map.addObject(object, position);
     m_objects.push_back(object);
 }
 
@@ -6397,6 +6406,41 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     delete[] mask;
     if (m_progress)
         m_progress->advance(1000);
+}
+
+// BuildRoadCostMap and CreateRiver both materialize a separate by-value
+// position immediately before this identical descending binary search.  The
+// same expansion recurs in the surrounding retail RMG corpus, with no retained
+// standalone body.  An ordinary internal helper reproduces that boundary and
+// lets VC6 /Ob2 decide the expansions; Dreamcast has no RMG compiland, so the
+// original spelling and linkage remain provisional.
+// The search uses one top test with two unconditional back edges in retail.
+// VC6 rotates for (;;) and while (first < last) spellings; while (1) keeps
+// this top test and restores that flow in CreateRiver.
+// Mac retains this body at 0x240e18 (called by both river searches and the
+// road cost flood): the same top-tested search, then one insert per vector.
+MAC_ADDRESS(0x240e18, 0xcc)
+static void insertRmgWorkItem(
+    std::vector<TRmgMapPosition>& positions,
+    std::vector<int>& costs,
+    TRmgMapPosition position,
+    int cost)
+{
+    int first = 0;
+    int last = positions.size();
+    int middle;
+    while (1) {
+        middle = (first + last) >> 1;
+        if (first >= last)
+            break;
+        if (cost < costs[middle])
+            first = middle + 1;
+        else
+            last = middle;
+    }
+
+    positions.insert(positions.begin() + middle, position);
+    costs.insert(costs.begin() + middle, cost);
 }
 
 // Complete's island-spacing flood uses eight neighbours with costs 2/3,

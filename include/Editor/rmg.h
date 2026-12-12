@@ -417,39 +417,7 @@ struct TRmgMapPosition : TRmgPoint {
     int m_z;
 
     TRmgMapPosition() {}
-    // Ordinary map-position constructor, retained immediately before canFitObject.
-    // Its three stores and ret 12 prove the value ABI and 12-byte layout. Keeping
-    // this body in the former support TU prevented natural expansion of the
-    // authored calls in canPlaceObject, createRoads and appendZonePositions.
-    // Their matching arithmetic alone does not prove constructor source calls.
-    // The four-state ownership
-    // control preserves all 26 retained bytes and emits exactly one definition.
-    // Exposing the real body also expands calls that other retail callers retain;
-    // their natural inlining state remains work. RMG is absent from Dreamcast;
-    // original source-file ownership is still an inference under review. Generated
-    // link-order tables and a synthetic PDB cannot independently establish it.
-    // Retail retains this call through operator+ in addGuard, the river and the
-    // treasure-group callers. Defining operator+ before this body is
-    // byte-identical, so that boundary is not a source-order effect here.
-    // Mac retail expands it where the Mac candidate calls an out-of-line body
-    // (createRiverToOutlet, buildRoadCostMap) and claims no body of its own:
-    // a header inline that VC6 still refuses at the retained call sites.
-    // The /Od SoD 3.1 game's body (0x5fd6f0): the base default-constructed,
-    // then x, y and z stored (inline cost 58; the member-initializer form
-    // was 48). Adopted 2026-12-10 as the base of the RMG cascade: with it
-    // and placeGuard's named zone index, createGroundConnection and
-    // placeSeerHutForArtifact are exact in the game; floodWaterZoneDistances,
-    // buildRoadCostMap and createRiverToOutlet are exact with it since the
-    // cell's cost words are bitfields of TRmgMapItem (2026-12-11). The /Od
-    // getMapItem(TRmgMapPosition) spelling (cost 55) still lowers
-    // floodWaterZoneDistances, scoreObjectPlacement and fillZoneArea.
-    VA(0x005355C0, 0x1A)
-    TRmgMapPosition(int newX, int newY, int newZ)
-    {
-        m_x = newX;
-        m_y = newY;
-        m_z = newZ;
-    }
+    TRmgMapPosition(int newX, int newY, int newZ);
 
     // The planar part by reference, for a by-value TRmgPoint parameter:
     // createMonolithConnection's four entrances (rmg.cpp has the evidence
@@ -464,39 +432,6 @@ TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset);
 
 // Retained fastcall helper at 0x545e00, also expanded by zone connections.
 int getRmgGuardValue(int value, int strength);
-
-// Mac retail expands the three position operations below in every caller
-// (createMonolithConnection, canPlaceTreasureGroup, commitTreasureGroup,
-// addGuard, buildRoadCostMap, markRiverCoastTarget), where out-of-line
-// bodies are called: header inline definitions.
-// Native ground (0x243c40), road (0x24c18c), object-score (0x24288c)
-// and coast (0x24ced0) callers copy both the full position and planar offset
-// before forming the returned coordinate. A free by-value addition preserves
-// those operands; the former member did not copy its position receiver.
-// Keep the ordinary three-coordinate constructor in the canonical body.
-// The ground, shipyard and road callers improve with it; object-score
-// propagation still needs its surrounding lowering recovered, so it is
-// lower there; do not flatten the addition.
-inline TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset)
-{
-    return TRmgMapPosition(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
-}
-
-// Y-before-X leaves the shipyard residual. Explicit sum operands are
-// neutral; keep X-before-Y.
-inline TRmgMapPosition& TRmgMapPosition::operator+=(const TRmgVector& offset)
-{
-    m_x += offset.m_x;
-    m_y += offset.m_y;
-    return *this;
-}
-
-inline TRmgMapPosition& TRmgMapPosition::operator-=(const TRmgPoint& offset)
-{
-    m_x -= offset.m_x;
-    m_y -= offset.m_y;
-    return *this;
-}
 
 struct TRmgZoneBounds {
     int m_minimumX;
@@ -683,8 +618,10 @@ struct TRmgMapItem {
     bool getRoadFlipY() const { return m_tileData.m_roadFlipY != 0; }
     unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
     TRmgMapPosition getPreviousTile() const { return m_previousTile; }
-    // SoD 3.1 writes individual packed fields at 0x6003c0, 0x6004d0,
-    // 0x6005d0, 0x6010b0, 0x601150 and 0x6011a0.
+    // SoD 3.1 writes individual packed fields at 0x600130, 0x6003c0,
+    // 0x6004d0, 0x6005d0, 0x6010b0, 0x601100, 0x601150 and 0x6011a0.
+    void setObjectEntrance(bool entrance) { m_tileData.m_objectEntrance = entrance; }
+    void setPassable(bool passable) { m_tileData.m_passable = passable; }
     void setNearRiver(bool nearRiver) { m_tileData.m_nearRiver = nearRiver; }
     void setRiverType(int type) { m_tile.m_riverType = type; }
     void setRoadType(int type) { m_tile.m_roadType = type; }
@@ -788,6 +725,8 @@ struct TRmgMapItem {
     // reservations. Setting either mark clears the other.
     void setObstacleFill(unsigned char obstacleFill);
     void setPathClearance(unsigned char pathClearance);
+
+    void addObject(type_object* object) { m_objects.push_back(object); }
 
     // Drops a removed object from this cell and frees the cell once it is
     // empty. The game's generator expands it in removeObject (0x54bc50);
@@ -983,9 +922,7 @@ public:
     virtual int getFrame(const TTilePoint& point);
 
     void clear();
-    // Retail insertion supplies pointer prvalues to both STL reference
-    // parameters; source reference contract inferred at 0x531ea0.
-    void addObject(type_object& object, TRmgMapPosition position);
+    void addObject(type_object* object, TRmgMapPosition position);
     void markCoastalTiles();
     void floodConnectionCosts(TRmgMapPosition position, bool waterZone);
 
@@ -1191,6 +1128,7 @@ public:
     // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
     // addGuard) where an out-of-line body is called: a header inline.
     const TRmgMapPosition& getPosition() const { return m_position; }
+    void setPosition(TRmgMapPosition position) { m_position = position; }
     // The property reference by value. addObject reads its prototype through
     // it: retail takes the object, its properties and the prototype through
     // one register there, an inlined getter's result (rmg.cpp has the

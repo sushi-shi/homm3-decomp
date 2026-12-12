@@ -7,10 +7,10 @@
 // operation's in the original link order. The original file name is unknown.
 #include "va.h"
 
-#include "rmg.h"
-#include "rmg_terrain.h"
+#include "homm3_int.h"
+#include "terrain.h"
+#include "terrain_type.h"
 #include "lineplacement.h"
-#include "tiles.h"
 
 DATA(0x006411AC)
 static const TLineShape g_rmgRoadPatterns[17] = {
