@@ -392,7 +392,9 @@ void LODFile::sort()
 // entries and writes the compacted directory, padding the removed slots
 // with empty records. Unreferenced in the SoD 3.1 game (/Od 0x59f3b0) and
 // linked out of every retail image. Both buffers go back through scalar
-// delete, as the /Od body has it.
+// delete, as the /Od body has it. Dreamcast's LODFile record declares pack
+// (type 0x46a7) and emits no body.
+// @dc-unemitted-body: 0x46a7 loki:0x08197474 pack__7LODFile
 OD_ADDRESS(0x59f3b0, 0x43d)
 int LODFile::pack()
 {
