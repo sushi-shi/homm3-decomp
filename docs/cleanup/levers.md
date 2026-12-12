@@ -710,3 +710,13 @@ these two bodies really had.
   symbols and finish each pair too early, even with the read-back scope
   and a third pair for the map settings (99.63%). The six locals and their
   interleaving remain unconfirmed.
+
+## Map header padding (2026-12-12)
+
+- **`TGameMap::_TImpl::save`** (map editor, `src/Editor/GameMap.cpp`,
+  `0x423b20`) writes 31 zero bytes after the header. The AB artifact mask
+  later occupies part of that same buffer. A temporary `TMapReserved`
+  gives the observed lifetime and the 0x498-byte frame. A writer paired
+  with `readMapReserved` stays out of line, and a local array lasting to
+  the end of `save` adds 24 bytes to the frame. The temporary's type and
+  original scope remain unconfirmed.

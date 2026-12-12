@@ -76,6 +76,13 @@ void readMapReserved(TRawIStream& stream)
     stream >> aReserved;
 }
 
+// Zero-filled padding immediately after the map header.
+struct TMapReserved {
+    TMapReserved() { fill_n(m_aByte, sizeof(m_aByte), 0); }
+
+    signed char m_aByte[kNumMapReserved];
+};
+
 VA(0x0041e799, 0x92)
 bool isBeachBorder(const TGameMap::TLayer& layer, const TTilePoint& loc)
 {
@@ -446,6 +453,7 @@ public:
     const vector<TRumor>& getRumors() const { return *_m_pProperties->m_paRumor; }
     void setRumors(const vector<TRumor>& newRumors);
     const vector<TTimedEvent>& getTimedEvents() const { return *_m_pProperties->m_paTimedEvent; }
+    vector<TTimedEvent>* getPTimedEvents() { return _m_pProperties->m_paTimedEvent.get(); }
     void setTimedEvents(const vector<TTimedEvent>& newTimedEvents);
     const TVictoryCondition* getPVictoryCondition() const { return _m_pProperties->m_pVictoryCondition.get(); }
     void setVictoryCondition(auto_ptr<TVictoryCondition> pNewVictoryCondition);
@@ -1171,35 +1179,16 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // retail keeps the member's offset (setge + 0x38) in the version
 // parameter's slot (96.78 -> 98.29; a hoisted edition bool 96.78, a
 // per-hero version test 96.61, an edition-indexed flag array 97.75).
-// Residual: with a heavier root cost in the replay, retail also expands the
-// default TRumor's first string constructor (a _Tidy call), the team info's
-// and the loss holder's _TProperties get() splits. Failed probes: Loki's
-// in-place timed-event count
-// (92.98: the count is no longer copied), calling
-// setVictoryCondition/setLossCondition (92.39), team-info writes through the
-// holder instead of a reference (93.24), subscript writes to the disabled
-// heroes (94.33), resize's default TRumor (unchanged), a _readTimedEvents
-// member holding the timed-event read (a call, 91.52), and a pointer
-// ternary `*(v >= AB ? &a : &b)` for the edition's flag (96.19, still a
-// per-hero branch, not retail's hoisted offset). Timed-event resize: the trace
-// expands the vector handle's operator-> (cb 25, budget 1276, veto 3/9), whose
-// nested get() then follows the pushed arguments, as in the rumor resize;
-// retail calls that get() before the pushes. A non-const getTimedEvents()
-// accessor keeps the same order (96.59%; also in the loop 96.32%), and an
-// explicit .get() hoists it but expands (budget 1276 against cb 49, veto 6/9).
-// 2026-12-07 state oracle: real C2 at root costs 2914..2926 gives 99.34
-// (this body 2868 by `vc6 cb --explain`, so 46 to 58 tuples more: braces
-// and for-scope declarations cost tuples without changing an instruction),
-// and coloring group k=16 into ECX 99.41; no single state reaches 100.
-// 2026-12-12 inline solver on this form: the default TRumor's string
-// constructor misses its share by one (4442 / 101 = 43 against cb 44) and
-// the team info's get() likewise; besides the root window, the rumors'
-// readContainer (RawStream.h, cb 112, vetoed 34/12 but charged) costing
-// 128 or more, which makes it no candidate under /O1, gives exactly
-// retail's three decisions at this root cost. Its body with an indexed
-// loop costs 120, with a separate unsigned count 125; insert(end(), item)
-// reaches 128 but calls insert where retail's copy (0x433f90) calls
-// push_back.
+// readContainer's output iterator keeps the rumor push_back call and
+// reproduces all three expansions that were missing here (TRumor's
+// first string, team info and the loss holder). The timed-event resize
+// obtains a writable vector before passing either argument. Going
+// through the handle's operator-> here pushes both arguments before
+// get() (99.35%). Going through getPTimedEvents also in the read loop
+// changes the expansion there (99.58%). The remaining difference is
+// mov ecx,eax / add ecx,0x34 in place of lea ecx,[eax+0x34] between
+// the two get() calls. Naming the properties first restores the lea
+// but moves get() past the pushes (99.54%).
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
@@ -1316,7 +1305,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         }
     }
     long numTimedEvents = readValue<long>(stream);
-    _m_pProperties->m_paTimedEvent->resize(numTimedEvents);
+    getPTimedEvents()->resize(numTimedEvents);
     for (unsigned int event = 0; event < numTimedEvents; event++)
         (*_m_pProperties->m_paTimedEvent)[event].read(&stream, fileVersion);
     for (int player = 0; player < kNumPlayers; player++) {
@@ -2344,28 +2333,17 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 // copied for the lookup and read again through the accessor for
 // _getObjectLoc: retail loads the copy's flag word whole (mov ecx,[ebx] at
 // 0x423c59, as getPLinkableObject's copy at 0x421549) and passes the
-// player's own member. Every block matches; the residue is the frame
-// (0x4b0 against retail's 0x498) and three scale-1 SIB operand orders
-// (0x4243d9, 0x42441b, 0x424575: retail's base is the stepped offset).
-// Retail's 31-byte reserved array shares its slot with the later block
-// locals and temporaries, as in the reader, so its scope ends at its write
-// (the array at ebp-0x7c..-0x5e, the older edition's bitset<129> of the
-// else-if block at ebp-0x74). With a block around the write the frame is
-// retail's and only the three SIB orders remain (99.97, 2026-12-12): the
-// two type-ID stores and the object pass's layer lookup, where retail's
-// base is the stepped offset and ours the loaded vector data.
-// A bare block or a zero-filling temporary reproduces the frame exactly
-// (0x498, every offset); the reader's twin helper (fill_n and the write in
-// a one-argument function) is vetoed 13/9 and stays a call, and a second
-// argument only raises the limit to 12. Temporary condition visitors,
-// implicit resize default arguments and naming the last
-// or destination iterator score lower. Measured against the earlier 99.04%
-// form: a writer twin of readMapReserved (fill_n and the write in a
-// one-argument helper) is vetoed here (13/9, EH allowance spent) and stays a
-// call (98.14); with memset it expands but calls the library memset (98.56);
-// a bare block around the reserved write leaves the frame 4 bytes short of
-// retail's; writeValue for the object-type count is byte-identical, for the
-// object count 98.86.
+// player's own member.
+// Binding the selected town types to a const reference and using getLayer
+// for all three object passes reproduces both type-ID stores (0x4243d9,
+// 0x42441b) and the layer lookup (0x424575). A copy of the town types
+// leaves the last address reversed. Indexing the layer vector directly
+// reverses both stores.
+// FLAGGED FOR CLEANUP (accepted for 100%): the reserved bytes are a
+// temporary (2026-12-12). Retail reuses the 31 bytes at ebp-0x7c for the
+// AB artifact mask at ebp-0x74. A writeMapReserved helper like the
+// reader's stays out of line (13/9), a function-scope array keeps the
+// frame at 0x4b0 instead of 0x498. The original boundary is unknown.
 VA(0x00423b20, 0xc10)
 void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
 {
@@ -2387,9 +2365,9 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         slot.m_bComputerPlayable = playerInfo.getBComputerPlayable();
         slot.m_behaviorType = playerInfo.getBehaviorType();
         if (playerInfo.getBPresent()) {
-            TPlayerInfo::TTownTypes townTypes = playerInfo.getBCustomTownTypes()
-                                                   ? playerInfo.getTownTypes()
-                                                   : getDefaultTownTypes(TPlayer(player));
+            const TPlayerInfo::TTownTypes& townTypes = playerInfo.getBCustomTownTypes()
+                                                           ? playerInfo.getTownTypes()
+                                                           : getDefaultTownTypes(TPlayer(player));
             slot.m_bCustomTownTypes = playerInfo.getBCustomTownTypes();
             slot.m_townTypes = townTypes.m_mask;
             slot.m_bRandomTown = townTypes.m_bRandom;
@@ -2474,9 +2452,7 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         }
     }
     header.write(stream, _m_version);
-    signed char aReserved[kNumMapReserved];
-    fill_n(aReserved, sizeof(aReserved), 0);
-    stream << aReserved;
+    stream << TMapReserved().m_aByte;
     if (_m_version >= GAME_VERSION_SOD) {
         writeBitset(stream, _m_pProperties->m_disabledArtifacts);
     } else if (_m_version >= GAME_VERSION_AB) {
@@ -2497,11 +2473,11 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
     unsigned int layerNum;
     long numObjs = 0;
     for (layerNum = 0; layerNum < numLayers; layerNum++) {
-        writeCellData(stream, _m_aLayer[layerNum]);
-        for (TLayer::TObjectIDIter iter = _m_aLayer[layerNum].objectIDBegin(); iter != _m_aLayer[layerNum].objectIDEnd();
+        writeCellData(stream, getLayer(layerNum));
+        for (TLayer::TObjectIDIter iter = getLayer(layerNum).objectIDBegin(); iter != getLayer(layerNum).objectIDEnd();
              ++iter) {
             numObjs++;
-            const TTown* pTown = dynamic_cast<const TTown*>(_m_aLayer[layerNum].getPObject(*iter));
+            const TTown* pTown = dynamic_cast<const TTown*>(getLayer(layerNum).getPObject(*iter));
             if (pTown != NULL && pTown->getPVisitingHero() != NULL)
                 numObjs++;
         }
@@ -2516,9 +2492,9 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
     vector<long> aObjTypeID(numObjs);
     long objNum = 0;
     for (layerNum = 0; layerNum < numLayers; layerNum++) {
-        for (TLayer::TObjectIDIter iter = _m_aLayer[layerNum].objectIDBegin(); iter != _m_aLayer[layerNum].objectIDEnd();
+        for (TLayer::TObjectIDIter iter = getLayer(layerNum).objectIDBegin(); iter != getLayer(layerNum).objectIDEnd();
              ++iter) {
-            const TGameObject& obj = _m_aLayer[layerNum].getObject(*iter);
+            const TGameObject& obj = getLayer(layerNum).getObject(*iter);
             aObjTypeID[objNum++] = objTypes.add(obj.getObjectType());
             const TTown* pTown = dynamic_cast<const TTown*>(&obj);
             if (pTown != NULL) {
@@ -2537,12 +2513,12 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
     objNum = 0;
     stream << numObjs;
     for (layerNum = 0; layerNum < numLayers; layerNum++) {
-        for (TLayer::TObjectIDIter iter = _m_aLayer[layerNum].objectIDBegin(); iter != _m_aLayer[layerNum].objectIDEnd();
+        for (TLayer::TObjectIDIter iter = getLayer(layerNum).objectIDBegin(); iter != getLayer(layerNum).objectIDEnd();
              ++iter) {
-            TTilePoint loc = _m_aLayer[layerNum].getObjectLoc(*iter);
+            TTilePoint loc = getLayer(layerNum).getObjectLoc(*iter);
             stream << static_cast<unsigned char>(loc.x()) << static_cast<unsigned char>(loc.y())
                    << static_cast<unsigned char>(layerNum) << aObjTypeID[objNum++] << aObjReserved;
-            const TGameObject& obj = _m_aLayer[layerNum].getObject(*iter);
+            const TGameObject& obj = getLayer(layerNum).getObject(*iter);
             obj.write(&stream, _m_version);
             const TTown* pTown = dynamic_cast<const TTown*>(&obj);
             if (pTown != NULL) {
@@ -3389,47 +3365,15 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 // A player's last unit makes the player absent: the first remaining
 // computer-playable player becomes human playable if none is, the teams
 // close up, and each hero the player could hire is offered elsewhere.
-// The has-teams test reads through the const getTeamInfo() accessor and
-// each team loop owns its counter (retail steps the counter before its
-// strength-reduced offset in the closing-up loop). Residual: retail keeps
-// the _TProperties get() of the teamInfo reference out of line (the inline
-// solver fits only heavier handle accessors, ~4 more free sites after it,
-// or a ~93-tuple lighter caller), the first team loop's counter/offset
-// update order and one base+index operand order. Failed probes: the
-// pConstProperties alias with scoped counters alone, a static_cast const
-// handle, a break-index test instead of bTeamInUse, swapped declarations,
-// Loki's reuse of the first loop's counter in the closing-up loop (97.11:
-// that loop then takes the first loop's update order), a prefix increment
-// or nested ifs in the first loop (unchanged), a non-const team-info
-// accessor (86.76). The C2 trace gives the teamInfo get() a 2080/39 = 53
-// budget share against cb 49: four more free sites after it would leave it
-// a call. Retail's 0x42df99 is TRefCountingPtr<_TProperties>::get(); with
-// no masked-exact caller the placements leave it unnamed, which costs the
-// four call rows of the get() retail calls. A non-const team-info accessor
-// gives exactly retail's nested split (its _TProperties get() starves at 27,
-// the TTeamInfo get() expands at 54) but the accessor itself is vetoed 12/9
-// and stays a call (86.82). Reference-assignment spellings of the two
-// availability set() calls add two sites (share 2108/41 = 51, 97.03).
-// Loki's has-teams test through the non-const handle
-// (`_m_pProperties->m_pTeamInfo->getBHasTeams()`) scores 93.10. Testing
-// presence through `(*_m_pProperties->m_paPlayer)[player].getBPresent()` in
-// the hero loop, as the team loops do, scores 87.75-88.92 (2026-12-06).
-// 2026-12-07 state oracle: real C2 is best at root costs 983..1007
-// (98.05; this body 1098, 97.44), so the budget alone does not finish it.
-// 2026-12-12: the first team loop's `[data + offset]` order is an
-// operand-rank tie (regalloc.md): its stepped offset is expression symbol
-// 0x3fa, hash 0xfe80, above every handle hash, so retail's data-first
-// order wants six or more value-numbered expressions ahead of it (keys
-// from 0x400 wrap to small hashes) while the two later team loops (0x40b,
-// 0x41c) and the hero loop keep their orders: the same direction as the
-// four free sites the solver wants after the teamInfo handle. Retail's
-// frame keeps the two team loops' counters in one slot (-0x4) and their
-// offsets in another (-0xc), as one shared counter does (Loki declares it
-// once ahead of the first loop), but that form still updates offset before
-// counter (97.17). Lower or flat: the const-handle alias for the has-teams
-// test (97.33), also for the hero prototype's availability (97.33), with
-// subscript assignments for the set() calls (97.03 to 97.39), and those
-// on the shared counter (96.87 to 97.29).
+// Loki shares the counter between the first two team loops. With the
+// two availability updates in their respective branches, VC6 merges
+// their common tail and retains the properties get() at the team edit.
+// An explicit common update after the search expands that get() and
+// changes the counter order. The editor shares the hero loop's player
+// index across the presence mask and the search for its first set bit.
+// Only the last-team search names its player. Binding a reference in
+// the closing-up loop as well reverses the base and index in both
+// accesses to the player's presence flags (99.94%).
 VA(0x00427b17, 0x3d1)
 void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 {
@@ -3461,8 +3405,9 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
             } else {
                 unsigned int team = teamInfo.getPlayerTeam(owner);
                 teamInfo.setPlayerTeam(owner, 0);
+                unsigned int otherPlayer;
                 bool bTeamInUse = false;
-                for (unsigned int otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++) {
+                for (otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++) {
                     if ((*_m_pProperties->m_paPlayer)[otherPlayer].getBPresent()
                         && teamInfo.getPlayerTeam(TPlayer(otherPlayer)) == team) {
                         bTeamInUse = true;
@@ -3473,7 +3418,7 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
                     if (teamInfo.getNumTeams() == TTeamInfo::s_kMinTeams) {
                         teamInfo.setBHasTeams(false);
                     } else {
-                        for (unsigned int otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++) {
+                        for (otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++) {
                             if ((*_m_pProperties->m_paPlayer)[otherPlayer].getBPresent()) {
                                 unsigned int otherTeam = teamInfo.getPlayerTeam(TPlayer(otherPlayer));
                                 if (otherTeam > team)
@@ -3486,7 +3431,8 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
                     unsigned int lastTeam = teamInfo.getNumTeams() - 1;
                     for (unsigned int player = 0;; player++) {
                         assert(player < kNumPlayers);
-                        if ((*_m_pProperties->m_paPlayer)[player].getBPresent()
+                        TPlayerInfo& playerInfo = (*_m_pProperties->m_paPlayer)[player];
+                        if (playerInfo.getBPresent()
                             && teamInfo.getPlayerTeam(TPlayer(player)) == lastTeam) {
                             teamInfo.setPlayerTeam(TPlayer(player), 0);
                             break;
@@ -3496,23 +3442,25 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
                 }
             }
         }
-        for (THeroID heroID = THeroID(0); heroID < kNumHeroes; heroID = THeroID(heroID + 1)) {
+        THeroID heroID;
+        for (heroID = THeroID(0); heroID < kNumHeroes; heroID = THeroID(heroID + 1)) {
             TPlayerMask availability = getHeroPrototype(heroID).getAvailability();
-            unsigned int availableTo = owner;
-            if (availability[owner]) {
+            if (!availability[owner]) {
+                availability[owner] = true;
+                (*_m_pProperties->m_aHeroPrototype)[heroID].setAvailability(availability);
+            } else {
                 TPlayerMask presentPlayers;
-                for (int otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++)
+                int otherPlayer;
+                for (otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++)
                     if (otherPlayer != owner)
                         presentPlayers.set(otherPlayer, isPlayerPresent(TPlayer(otherPlayer)));
-                if (!presentPlayers.any())
-                    continue;
-                if (!(availability & presentPlayers).none())
-                    continue;
-                for (availableTo = 0; !presentPlayers[availableTo]; availableTo++)
-                    ;
+                if (presentPlayers.any() && (availability & presentPlayers).none()) {
+                    for (otherPlayer = 0; !presentPlayers[otherPlayer]; otherPlayer++)
+                        ;
+                    availability[otherPlayer] = true;
+                    (*_m_pProperties->m_aHeroPrototype)[heroID].setAvailability(availability);
+                }
             }
-            availability.set(availableTo, true);
-            (*_m_pProperties->m_aHeroPrototype)[heroID].setAvailability(availability);
         }
     }
     _onRemovingGeneralObject(*pPlayable);
