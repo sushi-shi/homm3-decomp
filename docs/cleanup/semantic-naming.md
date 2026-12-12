@@ -1046,7 +1046,7 @@ restored directly ("proven original spelling wins"):
 | `type_creature_offering::m_iconWidget`/`m_selectionWidget` | The left and right portraits. | `m_sourceIconWidget`/`m_offeringIconWidget` |
 | `SetMenus` `disableFlag` | It means "change this item"; enabled items are enabled. | `changeItem` |
 | `TGiveResourceWindow::Update` `resource` | Recipient slots on side 1. | `row` |
-| `g_sellingHero`, `g_tradeWindowClass`, `g_offeredPerUnit` | The market hero, the `EMarketWindow` pane, and the left-denomination flag. | `g_marketHero`, `g_marketWindow`, `g_leftDenominated` |
+| `g_sellingHero`, `g_tradeWindowClass`, `g_offeredPerUnit` | The market hero, the `EMarketWindow` pane, and the left-denomination flag. | `g_marketHero`, `g_marketWindow`, `g_leftDenominated` (since `g_dealHero`, `g_tradePane`, `g_dealLeftDenom`: names that also fit the .bss walk) |
 | `kSwapNoRefreshWidget` (300) | The chat edit box. | `kSwapChatEdit` |
 | `OVERVIEW_HERO_LEVEL_ID`, `OVERVIEW_RESOURCE_TOTAL_ID`, `OVERVIEW_TOWN_VISITING_HERO_LEFT/RIGHT_ID` | The experience icon, the daily-income border, the one visiting-hero portrait (and an id that is never created). | `..._EXPERIENCE_ID`, `..._DAILY_INCOME_ID`, `..._VISITING_HERO_ID`/`_UNUSED_ID` |
 | `lastBackpackIndex` (overview, five sites) | Index + 1, a count. | `backpackCount` |

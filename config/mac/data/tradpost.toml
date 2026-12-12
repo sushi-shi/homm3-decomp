@@ -215,7 +215,7 @@ mac_section = 1
 mac_offset = 0x5a74
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned hero pointer g_marketHero. Native doFreelancersGuild(hero*) stores its incoming r3 at1f4d08 into direct TOC storage1+5a74; native SellArtifactWindow handler loads this same cell at1f9aa0 for equipped-artifact addressing and1f9ac0 as the receiver of hero::get_number_in_backpack. Both producer and receiver prove the four-byte pointer ABI; the pinned initial payload is zero."
+evidence = "Source-owned hero pointer g_dealHero. Native doFreelancersGuild(hero*) stores its incoming r3 at1f4d08 into direct TOC storage1+5a74; native SellArtifactWindow handler loads this same cell at1f9aa0 for equipped-artifact addressing and1f9ac0 as the receiver of hero::get_number_in_backpack. Both producer and receiver prove the four-byte pointer ABI; the pinned initial payload is zero."
 
 [[data]]
 retail_va = 0x6aaa70
@@ -235,7 +235,7 @@ mac_section = 1
 mac_offset = 0x5a78
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned g_marketWindow. Native doFreelancersGuild(hero*) stores its window4 selector into direct TOC storage1+5a78 at1f4d0c immediately before doMarket1f4f84. It is distinct from adjacent source3 and count5 cells; selector is a four-byte int, with pinned zero initial payload."
+evidence = "Source-owned g_tradePane. Native doFreelancersGuild(hero*) stores its window4 selector into direct TOC storage1+5a78 at1f4d0c immediately before doMarket1f4f84. It is distinct from adjacent source3 and count5 cells; selector is a four-byte int, with pinned zero initial payload."
 
 [[constants]]
 units = ["tradpost"]
