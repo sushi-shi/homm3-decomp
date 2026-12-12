@@ -303,3 +303,74 @@ string reference per site:
 
 Loki also asserts in `GetBaseCreature` (`townType != eTownNeutral` and the
 creature-number bounds) where our `creaturetype` has none.
+
+## Types the /Od bodies show (lane FV, 2026-12-12)
+
+`/Od` code keeps what `/O2` folds away: a `char` is read with `movsx`, an
+`unsigned char` or `bool` with `xor reg, reg / mov reg8`, a one-byte
+parameter with `mov al, [ebp+N]`, an int-to-bool conversion with
+`neg / sbb / neg`, and `ret N` counts the arguments. It cannot show
+`const`, `int` against `long`, an enum against `int`, braces or release
+checks. Three scratch sweeps over every paired, non-equal body (block-wise
+instruction alignment of ours against the /Od one; access width and
+extension per memory operand, `ret` immediates and parameter slots,
+conversion triples) list the type differences; a row that is 100 in the
+ledger has agreed on all of these already.
+
+**The names are ours.** Nothing in the image names a function, so a
+decorated name printed for an /Od body (`odbuild show`, the ledger's `fn`
+column) is our own symbol at the time of the last pairing. A `PBD` quoted
+for the map-name `NewMap` wrapper can only be such a name (the ledger still
+carries the row from before a57ed5046 retyped it), not a SoD fact: `/Od`
+cannot tell `const char*` from `char*`.
+
+Applied (retail unchanged, every unit reading the headers rebuilt):
+
+| What | Was (source of the type) | /Od SoD 3.1 |
+|---|---|---|
+| `VictoryConditionStruct::AllowNormalVictory`, `AppliesToComputer` | `char` (Dreamcast CodeView, its 36-byte record) | zero-extended in ten bodies, `Type` beside them sign-extended: `bool` |
+| `HeroExtra`'s five `bCustom...` flags | `char` (Dreamcast CodeView) | zero-extended in `hero::initialize_hero` (0x56c9e0): `bool` |
+| `HeroExtra::m_primarySkills` | `signed char` (unevidenced) | zero-extended there: `unsigned char` |
+| `town::ManaVortexFull` | `unsigned char` (Dreamcast 0x20) | `town::load` stores `(char_buffer & 1) != 0`: `bool` |
+| `widget::onSleepChange`, `button::onSleepChange` | `int` (retail's `ret 4`) | one-byte flag (0x4a09a0): `bool` |
+| `CSpriteFrame::DrawAdvObjWithFlagScaled50`, `DrawTileScaled50` | `skip = count & 1` | `(count & 1) != 0`, five sites; both bodies now equal |
+
+Parked (proven, but four exact functions hold their handle windows on the
+present count): `border::initialize`, `textWidget::initialize` and
+`iconWidget::initialize` have no `focusable` parameter in SoD 3.1 (`ret
+0x18`, `0x28`, `0x2c`; Dreamcast's older signatures end in it, and
+`iconWidget` stores `flipped` as it comes). Each prototype loses one
+handle: `army::do_attack` 99.96, `advManager::monsters_sell_out` 99.95,
+`game::TransmitSaveGame` 99.98 and `TCampaignBrief`'s constructor 99.82.
+
+Confirmed where ours already departs from Dreamcast (100 at /Od):
+`get_alignment_count` and the `pick_*_alignment` family take an `int` mask,
+`hero::GetManaCost`, `GetSpellSchoolLevel` and `get_spell_level` an `int`
+terrain, `CMCDeadHero`/`CMCTeleportHero`/`CMCRecruitHero` an `int` id,
+`ExtraInfoUnion::GetSkeletonArtifact` returns `int`,
+`combatManager::SpellCastWorks` takes a `long` creature spell; and where
+it follows other native evidence: `game::record_hide_hero(hero*, char,
+bool)` (HD), `town::get_generator_bonus` returning `long`,
+`TSubWindow::Draw(bool, ...)`, `heroWindow::SleepAllWidgets(bool)`.
+
+Leads not applied (statement forms and local types; retail-exact functions,
+each needs its own VC6 pass):
+
+- `CNetPlayerInfo(char*, unsigned long)` has a third argument in SoD
+  (`ret 0xc`, unread by the body; `SetupLoadGameMode` passes the remote
+  version through it).
+- locals: `readQuestFromMap` (`int questType`, declared behind `quest`),
+  `town::load` (`int nameLength`; `count = heroArmy.load(...)`),
+  `CChatEdit::OnKeyPress` (`char key`), `CHighScoreEdit::OnKeyPress` (a
+  `short` key state, a flag and a result local), `TSeerHut::read` (`char`
+  reward bytes cast to unsigned), `NewSMapHeader::Load` (a `char` compared
+  with -1), `hero::hero` (`fill_n` of an int zero; an unsigned count for the
+  two artifact fills), `TCampaignWindow`'s constructor (a one-byte fill
+  value), `TGzDeflateBuf::_putLong` (`x & 0xff`), `textEntryWidget::
+  GetCharPressed` (`msg->info & 0xff`).
+- bit tests written as masks where ours reads a bit field:
+  `type_record_show_hero`'s constructor (`flags & 0x40000`),
+  `type_record_hide_hero::load` (`& 0x40`), `THillFortWindow::HandleClick`
+  (`& 0x200`).
+- `button::initialize` stores the highlighted frame ahead of the normal
+  one in SoD; ours follows the Mac body.
