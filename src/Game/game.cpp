@@ -2455,6 +2455,85 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
     return 0;
 }
 
+// Complete reads versioned nested records through the abstract stream;
+// Dreamcast uses gzread directly and records the checked ID-read count.
+VA(0x004bc750, 0x3D5)
+DC_ADDRESS(0x0bcfe4, 0x78)
+MAC_ADDRESS(0x0cfc34, 0x3a4)
+DC_LOC(1344, 22)  // Game.h
+int SavedGameHeader::Load(TAbstractFile* infile)
+{
+    std::string openedName;
+    bool inputWasProvided = infile != NULL;
+    std::auto_ptr<TAbstractFile> ownedInput;
+    int count;
+
+    if (!inputWasProvided) {
+        openedName = gpGame->sSetup.cFilename;
+        chdir("games");
+        try {
+            infile = new TGzFile(openedName.c_str(), "rb");
+            ownedInput = std::auto_ptr<TAbstractFile>(infile);
+        }
+        catch (const TGzFile::TOpenFailure&) {
+            return -1;
+        }
+        chdir("..");
+        if (!infile)
+            return -1;
+    }
+
+    count = infile->read(id, sizeof(id));
+    if (count < sizeof(id))
+        return -1;
+
+    version = readValue<int>(infile);
+    if (version > 42)
+        return -1;
+
+    if (version >= 40) {
+        m_gameVersion = readValue<int>(infile);
+    } else {
+        if (version < 25 && (version < 16 || version > 18))
+            return -1;
+        if (version <= 18)
+            m_gameVersion = 0;
+        else if (version <= 30)
+            m_gameVersion = 1;
+        else
+            m_gameVersion = 2;
+    }
+
+    if (m_gameVersion == 1 &&
+        g_installedGameContext == GAME_CONTEXT_SOD)
+        return -1;
+
+    char compatibilityBuffer[32];
+    infile->read(compatibilityBuffer, sizeof(compatibilityBuffer));
+    if (m_mapHeader.Load(infile, version) < 0)
+        return -1;
+    if (m_mapSetup.load(infile, version) < 0)
+        return -1;
+
+    m_campaignGame = readValue<short>(infile) != 0;
+    if (m_campaignGame)
+        m_campaign.load(infile, version);
+
+    char fileNameBuffer[0x15f];
+    infile->read(fileNameBuffer, sizeof(fileNameBuffer));
+    m_fileName = fileNameBuffer;
+
+    m_difficultyRating = readValue<short>(infile);
+    m_numDeadPlayers = readValue<char>(infile);
+    infile->read(m_deadPlayer, sizeof(m_deadPlayer));
+    infile->read(m_humanPlayer, sizeof(m_humanPlayer));
+    m_currentPlayer = readValue<int>(infile);
+
+    if (!inputWasProvided)
+        strcpy(m_mapSetup.cFilename, openedName.c_str());
+    return 0;
+}
+
 // Rebuilds the per-player shipyard indices after loading a map. DC
 // constructs location before the two obscurer pointers and names
 // vector::push_back directly.
@@ -2707,6 +2786,10 @@ void applySavedGameHeader(const SavedGameHeader& saved)
 // before the map pools. DC's gzread interface became TAbstractFile::read.
 // Its scalar reads and final map-extra read stage their results through
 // count.
+// The /Od SoD 3.1 body reads the version through SavedGameHeader::getVersion
+// (0x5414a0) at all 16 tests; that form starves this caller's inline budget
+// (type_creature_bank's constructor, two vector::resize and a vector
+// destructor stay calls: 95.64), so the tests read the field.
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'

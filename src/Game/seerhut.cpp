@@ -131,6 +131,23 @@ type_quest::~type_quest()
 {
 }
 
+// The base bodies of slots 1, 3, 9 and 10 are out-of-line definitions in
+// SoD 3.1's /Od order (getAIPaymentValue between the destructor and
+// hasExpired, the other three behind it), which Mac's object keeps too:
+// `li r3,0; blr` at 0x164104 and three `blr` at 0x16416c. /OPT:ICF folds
+// each with other out-of-line empty bodies and never with an inline one
+// (LINK compares the COMDAT selection): retail's references land on
+// inputManager::Main's `xor eax,eax; ret 4` (0x4ec560) for slot 1,
+// t_start_bonus::setTown's `ret 4` (0x485d80, not the inline imbue's
+// 0x454270) for slot 3 and textWidget::zBufferDraw's `ret 8` (0x5bc7e0,
+// not the inline _Destroy's 0x404140) for slots 9 and 10. Docs:
+// link-layout.md, "Fold survivors as a link step".
+MAC_ADDRESS(0x164104, 0x8)
+int type_quest::getAIPaymentValue(int player)
+{
+    return 0;
+}
+
 VA(0x0056ccb0, 0x44)
 MAC_ADDRESS(0x16410c, 0x60)
 bool type_quest::hasExpired() const
@@ -151,6 +168,21 @@ bool type_quest::hasExpired() const
 // scope raises MAX to 49.7043% / 41.9271%, but keeps three objects alive
 // together and contradicts those cleanups. Those peaks remain history; the
 // expression lifetimes restore the two-slot layout and cleanup ordering.
+
+MAC_ADDRESS(0x16416c, 0x4)
+void type_quest::takePayment(hero* currentHero)
+{
+}
+
+MAC_ADDRESS(0x164170, 0x4)
+void type_quest::notifyHeroDefeated(int heroId, int player)
+{
+}
+
+MAC_ADDRESS(0x164174, 0x4)
+void type_quest::notifyMonsterDefeated(TQuestPosition where, int player)
+{
+}
 
 // Retail calls the FIRST temporary's _Tidy and expands the other two, while
 // retaining all three string assign calls. Those are the decisions of the

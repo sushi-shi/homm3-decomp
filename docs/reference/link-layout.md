@@ -1010,13 +1010,10 @@ Found, not applied:
   last, the base's `inline` in `lineplacement.h`) needs two different sources
   and cannot put road's survivor between its deleting destructor and its
   guard. Measured: both objects exact (9/9, 9/9; editor 13/13, 8/8), both
-  vtable pairs in retail's order. **Blocked:** `rmg.h` reads
-  `lineplacement.h`, and without the two inline definitions
+  vtable pairs in retail's order. `rmg.h` reads `lineplacement.h`, and
+  without the two inline definitions
   `type_random_map_generator::writeMapHeader` (game) falls to 99.99 (two
-  loads swap, its handle state): `compile-m` gives it back at declaration
-  offsets 5, 12, 13, 18..21, 28..32; one to three typedefs at the end of
-  `lineplacement.h` do not. Patch:
-  `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/FZ/riverroad.patch`.
+  loads swap, its handle state). Applied in round 6 below.
 - **adventuremapwindow's `??_H` (0x4013d0).** Dreamcast attributes its copy
   to `CustomCampaign.h:977` and emits it between `hero::GetExperienceIncrement`
   (Hero.h:976) and `game::GetHero`; the /Od SoD 3.1 game has `??_H` between
@@ -1234,6 +1231,98 @@ name a bucket can choose:
   retail's zlib source had a line the pristine 1.1.3 lacks. With `vendor/`
   pristine the tree keeps the definition in gzfile.cpp (4 bytes among the
   game objects, absent at 0x6ab15c); not applied (2026-12-12, round 2).
+
+
+### Round 6: recovering the function and class order (lanes FZ2, OZ2, 2026-12-12)
+
+The facts round 4 found and left out, applied with the functions they moved
+matched again. Scratch:
+`/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/FZ2/`
+(`buildall.sh TAG game h3maped h3ccmped` compares every function's CUR with
+`base.<image>.json`, the reports of 842e6dbe6; `relink.sh TAG`).
+
+| measure | 842e6dbe6 | river/road |
+| --- | ---: | ---: |
+| `code-order` | 202 | 200 |
+| `data-order` / `data-spacing` | 10 / 14 | 9 / 13 |
+| `.text` same-offset bytes | 74,732 | 76,086 |
+| `.rdata` same bytes (of 139,221) | 121,218 | 121,264 |
+| `.data` same bytes (of 212,992) | 210,462 | 210,483 |
+| bytes `.text` is short of retail's 2,328,058 | 1,184 | 1,216 |
+
+- **rmg_river / rmg_road.** Each file opens with its pure destructor's
+  body and defines `~T..PlacementOp` behind the constructor; the `inline`
+  definitions are gone from `lineplacement.h`. Both vtable pairs are in
+  retail's order (the last vtable `data-order` row). The tree had four
+  destructor bodies in the link where retail has two (the header's inline
+  copies did not fold with the files' own); the two that went are the 32
+  bytes `.text` is shorter by. Road keeps retail's copy (behind the
+  deleting destructor); river keeps the copy behind the constructor where
+  retail keeps the head one (0x55eda0), a fold survivor row.
+  `writeMapHeader` needs +4..+11 handles (or 5 to 6 fewer) between
+  `akArtifactTraits` and its first literal, anywhere in rmg.cpp's own
+  stream (`homm3 vc6 states 0x549cb0 --knob handles`; ahead of
+  `std::out_of_range`'s vtable the windows are those of round 4). The four
+  line-type and terrain reads of `type_road_map` and `type_river_map`
+  name the cell before reading it, as their setters do: the /Od SoD 3.1
+  game has that local in each (0x5f8a90, 0x5f8ae0, 0x5f9040, 0x5f9090;
+  frames 0x48 against the tree's 0x44) and calls `getRoadType` and
+  `getLandType` through it. Four locals, +4: game rmg 264 of 264, the map
+  editor's rows unchanged. The same /Od bodies call cell accessors the
+  tree does not have yet (river type 0x5ff7a0 and its setter 0x6004d0, the
+  river-present setter 0x6011a0, the terrain-frame setter 0x6010b0): each
+  is a member of `TRmgMapItem` in `rmg.h`, a handle or two in the
+  generator's nine readers, and `frames.py rmg` lists 56 more bodies of
+  rmg.cpp whose frame is not the /Od one.
+- **`SavedGameHeader::Load`** is game.cpp's, behind `Save` (lane OZ2).
+  The 65 readers of `game.h` lose the inline body's handles (about 100 in
+  singleselectionwindow), and two functions leave their windows; each is
+  matched again by /Od SoD 3.1 facts of its own unit, not by `game.h`.
+  `game.h` keeps `<direct.h>`: dropping it (the include only the body
+  needed) puts `hero::GiveArtifact` back but moves `army::do_attack` and
+  `TCampaignBrief`'s constructor out of theirs.
+  - `CEnterNameEdit::OnKillFocus` needs `_Nullstr`'s `_C` (in the
+    template tail) at 3..33 mod 64; the move left it at 51. The /Od
+    bodies FZ2 found (`updateProgressBar`, `BackupGameHeaders`,
+    `CGameHeaderInfoMsg::write`, `CChatSlider::SetState`, `GetHeader`,
+    `ExitDialog`) and two more locals (`t_map_list_update::Go`,
+    `UpdateAllyEnemyFlags`) move it by two: locals take no global handles.
+    Helpers do: the /Od game's `savedGameVersionClass` / `mapVersionClass`
+    (0x6768b0, 0x676870; SetupAdvancedOptions, OnBeginGame and
+    SetNewPlayerSlot expanded them, the last through the const
+    `operator[]` its siblings use), `changeToHeaderDirectory` (0x671410;
+    GetHeaders, OnMapFileNameMsg) and `CRandomMapGeneratingMsg`'s
+    constructor (0x683e50; OnBeginGame) bring it to 3, the window's
+    edge, and all 233 functions are exact.
+  - `hero::GiveArtifact` needs `_C` at 20..63 mod 64 (it was at 4):
+    `hero::save` writes the biography through `type_quest::writeText`, as
+    the /Od game does (0x56bbd0), which puts it at 63, the other edge.
+    `GetManaFrame` and `can_summon_boat` lose the locals /Od does not
+    have (no handle effect). All 142 exact.
+  - /Od forms that cost a caller, kept out and noted beside the function:
+    `DeletePlayer` and `OnNewPlayerMsg` (HandleNetMsg 96.57), `GetVCText`
+    (DrawBasicMapInfo 94.85), `CanChooseHero` (98.44).
+  - Link (against round 5's river/road link, which stood on 842e6dbe6):
+    `code-order` 196, `data-order` 9, `data-spacing` 11; the fold array
+    changed with the added bodies, so `.text` same-offset bytes (147,068)
+    and one fold row (forcefeedback's `t_initialize_failure` deleting
+    destructor, 33 bytes `code-absent`, three padding rows) say nothing
+    about the facts.
+- **adventuremapwindow's `??_H`, initial measurement before 943139564.** With
+  `customcampaign.h` reading `customcampaign_legacy.h` at its end,
+  `LegacyCampaignSave() {}` written in the class and `terrain.h` read ahead
+  of `game.h`, adventuremapwindow.obj emits `??_H` right ahead of `Open`,
+  every customcampaign/campaign editor row stays exact, and the record adds
+  139 handles to hero.cpp, 141 to singleselectionwindow (whose
+  `OnKillFocus` stays in its window, `_C` at 16). Four game functions
+  leave theirs (`homm3 vc6 states`, after the commit above):
+  `hero::GiveArtifact` (`_C` at 10, needs 20..63 mod 64),
+  `army::do_attack` (needs +3..+14 or +16..+48 behind `gpCombatManager`),
+  `advManager::monsters_sell_out` (anything but 0, 62, 63 behind
+  `akCreatureTypeTraits`) and `TCampaignBrief`'s constructor, which needs
+  the handles between `gText` (kb.h) and `gpGame` to change by exactly
+  -18 or -40 (mod 64). The patch:
+  `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OZ2/fact3.legacycampaignsave.patch`.
 
 ## Fold survivors
 

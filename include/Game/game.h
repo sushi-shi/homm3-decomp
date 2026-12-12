@@ -685,6 +685,12 @@ struct SGameSetupOptions {
 SIZE(SGameSetupOptions, 0x1cc);
 
 struct CampaignScenarioPreview : public NewSMapHeader {
+    // A user constructor: reading the class writes the base's destructor,
+    // which puts campaignbrief's ~NewSMapHeader (0x45ad00) behind
+    // SGameSetupOptions() and ahead of ??_GTCampaignBrief, retail's run
+    // (lane OL1).
+    CampaignScenarioPreview() {}
+
     SGameSetupOptions m_gameSetup;
     unsigned char m_available;
     // Inferred helper; no native record. The briefing constructor's two
@@ -720,6 +726,10 @@ struct SavedGameHeader {
     unsigned char m_deadPlayer[kNumPlayers];
     int m_humanPlayer[kNumPlayers];
     int m_currentPlayer;
+    int getVersion();
+    int getGameVersion();
+    NewSMapHeader& getMapHeader();
+    SGameSetupOptions& getMapSetup();
     unsigned char* getDeadPlayers();
     int* getHumanPlayers();
     SavedGameHeader();
@@ -734,6 +744,15 @@ SIZE(SavedGameHeader, 0x5a4);
 // are ours.
 inline unsigned char* SavedGameHeader::getDeadPlayers() { return m_deadPlayer; }
 inline int* SavedGameHeader::getHumanPlayers() { return m_humanPlayer; }
+
+// The four field getters the /Od SoD 3.1 game keeps out of line: version
+// (0x5414a0, game::Load and TSingleSelectionWindow::GetHeader), game
+// version (0x676850; SetupAdvancedOptions, OnBeginGame, SetNewPlayerSlot),
+// map header and setup (0x678b80, 0x678ba0; GetHeader).
+inline int SavedGameHeader::getVersion() { return version; }
+inline int SavedGameHeader::getGameVersion() { return m_gameVersion; }
+inline NewSMapHeader& SavedGameHeader::getMapHeader() { return m_mapHeader; }
+inline SGameSetupOptions& SavedGameHeader::getMapSetup() { return m_mapSetup; }
 
 struct TBlackMarket {
 public:
@@ -1882,85 +1901,6 @@ bool InitializeRandomTavernText();
 void ComputeUALoc(int whichPlayer);                   // 0x4baed0
 
 // Canonical Game.h inline definitions after all referenced layouts/globals.
-
-// Complete reads versioned nested records through the abstract stream;
-// Dreamcast uses gzread directly and records the checked ID-read count.
-VA(0x004bc750, 0x3D5)
-DC_ADDRESS(0x0bcfe4, 0x78)
-MAC_ADDRESS(0x0cfc34, 0x3a4)
-DC_LOC(1344, 22)
-inline int SavedGameHeader::Load(TAbstractFile* infile)
-{
-    std::string openedName;
-    bool inputWasProvided = infile != NULL;
-    std::auto_ptr<TAbstractFile> ownedInput;
-    int count;
-
-    if (!inputWasProvided) {
-        openedName = gpGame->sSetup.cFilename;
-        chdir("games");
-        try {
-            infile = new TGzFile(openedName.c_str(), "rb");
-            ownedInput = std::auto_ptr<TAbstractFile>(infile);
-        }
-        catch (const TGzFile::TOpenFailure&) {
-            return -1;
-        }
-        chdir("..");
-        if (!infile)
-            return -1;
-    }
-
-    count = infile->read(id, sizeof(id));
-    if (count < sizeof(id))
-        return -1;
-
-    version = readValue<int>(infile);
-    if (version > 42)
-        return -1;
-
-    if (version >= 40) {
-        m_gameVersion = readValue<int>(infile);
-    } else {
-        if (version < 25 && (version < 16 || version > 18))
-            return -1;
-        if (version <= 18)
-            m_gameVersion = 0;
-        else if (version <= 30)
-            m_gameVersion = 1;
-        else
-            m_gameVersion = 2;
-    }
-
-    if (m_gameVersion == 1 &&
-        g_installedGameContext == GAME_CONTEXT_SOD)
-        return -1;
-
-    char compatibilityBuffer[32];
-    infile->read(compatibilityBuffer, sizeof(compatibilityBuffer));
-    if (m_mapHeader.Load(infile, version) < 0)
-        return -1;
-    if (m_mapSetup.load(infile, version) < 0)
-        return -1;
-
-    m_campaignGame = readValue<short>(infile) != 0;
-    if (m_campaignGame)
-        m_campaign.load(infile, version);
-
-    char fileNameBuffer[0x15f];
-    infile->read(fileNameBuffer, sizeof(fileNameBuffer));
-    m_fileName = fileNameBuffer;
-
-    m_difficultyRating = readValue<short>(infile);
-    m_numDeadPlayers = readValue<char>(infile);
-    infile->read(m_deadPlayer, sizeof(m_deadPlayer));
-    infile->read(m_humanPlayer, sizeof(m_humanPlayer));
-    m_currentPlayer = readValue<int>(infile);
-
-    if (!inputWasProvided)
-        strcpy(m_mapSetup.cFilename, openedName.c_str());
-    return 0;
-}
 
 // Dreamcast Game.h:1370-1371, is_human_ally. The two named
 // calls are GetTeam followed by IsHumanTeam; this wrapper takes a player,

@@ -164,8 +164,9 @@ public:
     }
     // Retail's table 0x641174 has seven slots and the seventh is _purecall,
     // where the river painter's 0x641190 has its deleting destructor: the
-    // destructor is pure here, as TTerrainTypeTraits's is. Its empty body is
-    // still expanded in ~TRiverPlacementOp (vptr store at 0x55eda0).
+    // destructor is pure here, as TTerrainTypeTraits's is. Its body is the
+    // first definition of rmg_river.cpp (0x55eda0), which is why this table
+    // precedes the painter's.
     virtual ~TRiverOp() = 0;
 
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
@@ -184,8 +185,6 @@ public:
 // the game's river and road maps keep their implicit destructors (rmg.cpp).
 MAC_ADDRESS(0x22eeec, 0x48)
 inline TRiverOp::TAbstractMap::~TAbstractMap() {}
-
-inline TRiverOp::~TRiverOp() {}
 
 // The retained walk at 0x4fa2b0 builds two three-dword records, selects them
 // by distance, then updates their coordinate and step through those pointers.
@@ -292,7 +291,7 @@ public:
     {
     }
     // Table 0x6411f0's seventh slot is _purecall as well (0x64120c has
-    // ??_GTRoadPlacementOp there).
+    // ??_GTRoadPlacementOp there); the body opens rmg_road.cpp.
     virtual ~TRoadOp() = 0;
 
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
@@ -306,8 +305,6 @@ public:
 
 MAC_ADDRESS(0x22ec98, 0x48)
 inline TRoadOp::TAbstractMap::~TAbstractMap() {}
-
-inline TRoadOp::~TRoadOp() {}
 
 // The editor's RTTI lists only TRoadOp's lineage as bases: the line walker
 // the constructor builds at +0x10 is a member.

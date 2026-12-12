@@ -979,8 +979,7 @@ int hero::save(TAbstractFile* outfile)
     writeValue(outfile, static_cast<char>(m_sex));
     writeValue(outfile, static_cast<unsigned char>(m_hasCustomBiography));
 
-    writeValue(outfile, static_cast<unsigned int>(m_biography.length()));
-    outfile->write(m_biography.c_str(), m_biography.length());
+    type_quest::writeText(outfile, m_biography);
 
     writeValue(outfile, static_cast<char>(playerOwner));
     writeValue(outfile, static_cast<char>(patrolRadius));
@@ -6193,14 +6192,15 @@ MAC_ADDRESS(0x106378, 0x60)
 DC_LOC(6129, 18)
 int hero::GetManaFrame() const
 {
-    short currentMana = mana;
     int frame;
-    if (currentMana < 116)
-        frame = (currentMana + 4) / 5;
-    else if (currentMana < 145)
+    if (mana < 116)
+        frame = (mana + 4) / 5;
+    else if (mana < 145)
         frame = 23;
+    else if (mana < 170)
+        frame = 24;
     else
-        frame = 24 + (currentMana >= 170);
+        frame = 25;
     return frame;
 }
 
@@ -6273,8 +6273,7 @@ bool hero::can_summon_boat() const
     TSkillMastery baseMastery = get_spell_level(
         eSpellSummonBoat, MAGIC_TERRAIN_INVALID);
 
-    int cost = GetManaCost(eSpellSummonBoat);
-    if (mana < cost)
+    if (mana < GetManaCost(eSpellSummonBoat))
         return false;
     if (find_summonable_boat())
         return true;

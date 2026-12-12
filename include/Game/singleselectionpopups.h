@@ -163,16 +163,7 @@ public:
     virtual ~type_map_creation_bar();
     virtual void setTotal(int totalSteps);
 
-    // The vtable body and GenerateRandomMap's inlined final step share this
-    // operation; this Complete-only class has no Dreamcast source-location
-    // evidence.
-    VA(0x00577320, 0x31)
-    MAC_ADDRESS(0x16dba8, 0x58)
-    virtual void advance(int amount)
-    {
-        m_done = min(m_done + amount, m_steps);
-        updateProgressBar();
-    }
+    virtual void advance(int amount);
     // Descriptive name inferred from the retained progress-bar repaint body.
     void updateProgressBar();  // retail 0x577180
 };

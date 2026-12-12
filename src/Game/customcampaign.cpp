@@ -278,6 +278,20 @@ const char* t_start_spell_bonus::getIconResourceName() const
     return DATA_COMPGEN(0x00677248, spellBonusDefName, "SpellBon.def");
 }
 
+// The bonus classes' trivial icon frames are out-of-line definitions here,
+// each where SoD 3.1's /Od object and the Mac object emit it (Mac's
+// `lwz r3,8(r3); blr` at 0x09202c between getIconResourceName and apply),
+// not in-class: /OPT:ICF folds this one and the artifact's with
+// CNetMsgHandler::GetAbortPopupMsg's out-of-line copy (retail 0x557900),
+// never with the inline vector<widget*>::end body (0x4e64f0) they would
+// join as in-class definitions (LINK compares the COMDAT selection).
+// Docs: link-layout.md, "Fold survivors as a link step".
+MAC_ADDRESS(0x09202c, 0x8)
+int t_start_spell_bonus::getIconIndex() const
+{
+    return m_spell;
+}
+
 VA(0x004840a0, 0x25)
 MAC_ADDRESS(0x092034, 0x40)
 void t_start_spell_bonus::apply(int whichPlayer) const
@@ -488,6 +502,16 @@ void t_start_building_bonus::apply(int whichPlayer) const
     target->BuildBuilding(m_building, false, false);
 }
 
+// Out of line, behind apply as in SoD 3.1's /Od object and Mac's
+// `li r3,0; blr` at 0x092788; retail's references land on the out-of-line
+// `xor eax,eax; ret` at 0x5ff8d0, not on the inline showmanyc/sync body
+// at 0x454060.
+MAC_ADDRESS(0x092788, 0x8)
+int t_start_building_bonus::getIconIndex() const
+{
+    return 0;
+}
+
 VA(0x004847a0, 0x3C)
 MAC_ADDRESS(0x092790, 0x70)
 std::string t_start_building_bonus::getText() const
@@ -515,6 +539,13 @@ MAC_ADDRESS(0x092830, 0x8)
 const char* t_start_artifact_bonus::getIconResourceName() const
 {
     return DATA_COMPGEN(0x00677258, artifactBonusDefName, "ArtifBon.def");
+}
+
+// Out of line like the spell bonus's (Mac 0x092838, retail 0x557900).
+MAC_ADDRESS(0x092838, 0x8)
+int t_start_artifact_bonus::getIconIndex() const
+{
+    return m_artifact;
 }
 
 VA(0x00484820, 0x40)
@@ -1020,6 +1051,16 @@ const char* t_crossover_options::getIconResourceName(void* activeCampaign,
     return akHeroTraits[first->portrait].m_large_portrait_name;
 }
 
+// Out of line, as SoD 3.1's /Od object and Mac's `li r3,0; blr` at
+// 0x09391c place it; retail's references land on the out-of-line
+// `xor eax,eax; ret 4` at 0x4ec560 (inputManager::Main), as do
+// t_start_hero_options' and type_quest::getAIPaymentValue's.
+MAC_ADDRESS(0x09391c, 0x8)
+int t_crossover_options::getIconIndex(int which) const
+{
+    return 0;
+}
+
 // The help text names the MAP the heroes come from, which is not the choice's
 // own scenario but the last completed scenario sharing its crossover slot;
 // the map name itself is only available after re-opening the campaign file
@@ -1125,6 +1166,20 @@ void t_crossover_options::read(TAbstractFile* file)
     }
 }
 
+// Slots 10 and 11 are empty out-of-line bodies, setTown first as in SoD
+// 3.1's /Od object (Mac's two `blr` at 0x093bd0); retail's references land
+// on t_start_bonus::setTown's `ret 4` (0x485d80), not on the inline imbue
+// body at 0x454270 they would share as in-class definitions.
+MAC_ADDRESS(0x093bd0, 0x4)
+void t_crossover_options::setTown(CMapHeaderData* header)
+{
+}
+
+MAC_ADDRESS(0x093bd4, 0x4)
+void t_crossover_options::apply(void* scenario)
+{
+}
+
 VA(0x004859b0, 0x24)
 MAC_ADDRESS(0x093bd8, 0x34)
 int t_crossover_options::getCrossoverPoolIndex(
@@ -1179,6 +1234,12 @@ const char* t_start_hero_options::getIconResourceName(void* activeCampaign,
     return akHeroTraits[m_choices[which].m_hero].m_large_portrait_name;
 }
 
+MAC_ADDRESS(0x093ce8, 0x8)
+int t_start_hero_options::getIconIndex(int which) const
+{
+    return 0;
+}
+
 VA(0x00485a90, 0xBA)
 MAC_ADDRESS(0x093cf0, 0xa4)
 std::string t_start_hero_options::getText(void* campaignHeader, int which) const
@@ -1222,6 +1283,18 @@ MAC_ADDRESS(0x093e84, 0x14)
 int t_start_hero_options::getStartingHeroId(int which) const
 {
     return m_choices[which].m_hero;
+}
+
+// apply then setTown, as SoD 3.1's /Od object has them (Mac's two `blr`
+// at 0x093e98); out of line like t_crossover_options'.
+MAC_ADDRESS(0x093e98, 0x4)
+void t_start_hero_options::apply(void* scenario)
+{
+}
+
+MAC_ADDRESS(0x093e9c, 0x4)
+void t_start_hero_options::setTown(CMapHeaderData* header)
+{
 }
 
 VA(0x00485d80, 0x3)

@@ -113,6 +113,14 @@ struct LegacyCampaignMapTraits {
 SIZE(LegacyCampaignMapTraits, 27);
 
 struct LegacyCampaignSave {
+    // Dreamcast's SCampaign (CustomCampaign.h:977); the /Od SoD 3.1 game
+    // names this constructor (0x4f6670, sixteen hero constructions through
+    // `??_H`). Written in the class, it is compiled where the header is
+    // parsed, so adventuremapwindow.obj emits `??_H` behind terrain.h's
+    // masks and ahead of Open, as retail (0x4013d0) and /Od (ahead of
+    // 0x41acb0) do.
+    LegacyCampaignSave() {}
+
     signed char m_currentMap;                   // +0x0000
     // +0x0001 and +0x0576 are the CAMPAIGN ORDINAL and the BRIEFING CHOICE
     // in that order, not the reverse: retail's pre-v28 arm sign-extends the
