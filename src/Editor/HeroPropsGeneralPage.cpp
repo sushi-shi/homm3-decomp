@@ -508,62 +508,36 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
-// Retail calls the old hero's getHeroID before the new one's; spelling that
-// test old-first reproduces it (98.13 -> 98.19). The portrait remap takes
-// its reference only once the version test has passed: retail keeps
-// &_m_portrait in EAX (lea eax, [esi+0x434] after the value load, both
-// stores through [eax]), which the version-free _adjustPortrait called
-// inside each caller's ROE test gives (98.19 -> 99.58; _setPortrait stays
-// exact). A remap that tests the version itself binds the reference before
-// getVersion and folds the address. Residual: retail forms the new hero's
-// base before the old hero's call and compares new against old (cmp eax,
-// ebx); the new-first spelling calls the new hero first (99.52).
-// Earlier, with the version test inside the remap: `int& portrait =
-// _m_portrait;` passed to it and to setPortrait with the test new-first
-// gave retail's comparison (98.61) but folded the address. compile-m
-// (2026-12-06): M=1 over 144 states. No gain (98.13): _adjustPortrait
-// non-const, static with the map passed, reading the value into a local
-// first, an int& accessor for the member, a pointer local, a pointer
-// formal; a switch in the helper 96.74; static_cast<const TBasicHero*> on
-// the old hero 95.81. Retail's order is what right-to-left argument binding
-// of the two bases would give, but a static helper taking two
-// `const TBasicHero` pointers or references adds VC6's null-checked base
-// conversions (94.49, 2026-12-11).
-// 2026-12-12: the residue is only the order of the two base computations.
-// Retail forms the new hero's base (edi), then runs the old hero's call in
-// its single-call shape (lea ecx, [eax+0xc]; mov eax, [eax+0xc]); ours
-// forms the old base, then the new, then loads the vtable through ecx. The
-// state oracle's rotate, color, priority, bins and addr knobs find no
-// state. Without effect: `!(a == b)` either way round, a const cast or
-// `(*p).` on the new hero. An inline TIdentifiedHero member comparing with
-// another hero stays out of line here (91.08), a TBasicHero wrapper of
-// getHeroID on either hero runs its own call first (94.22), page getters
-// for the pointers load both before either base (98.33..98.40), and
-// reference getters passed to a two-reference helper are still
-// null-checked (95.17).
+// Retail forms the new hero's base first (page + 0x180, then + 0xc),
+// but calls getHeroID on the old hero (+0x17c) first and compares the
+// new result against the saved old one. Reusing the checkbox value for
+// the two independent edits gives that order. Separate bools reverse
+// the calls even with the same comparison (99.52%).
+// The ROE test precedes binding the portrait reference. Moving the test
+// into _adjustPortrait folds away the address retail holds in EAX.
 VA(0x00451315, 0x247)
 void TIdentifiedHeroPropsGeneralPage::OnOK()
 {
     THeroPropsGeneralPage::OnOK();
     if (_m_heroID != _m_pNewHero->getHeroID())
         _m_newMap.setHeroID(_m_bSecondLayer, _m_objectID, _m_heroID);
-    bool bCustomName = _m_customizeNameCheck.GetCheck() != 0;
-    _m_pNewHero->setBCustomName(bCustomName);
-    if (bCustomName) {
+    bool bCustom = _m_customizeNameCheck.GetCheck() != 0;
+    _m_pNewHero->setBCustomName(bCustom);
+    if (bCustom) {
         _m_nameEdit.GetWindowText(_m_name);
         _m_pNewHero->setName(std::string(_m_name));
     } else
         _m_pNewHero->setName(std::string());
-    bool bCustomPortrait = _m_customizePortraitCheck.GetCheck() != 0;
-    _m_pNewHero->setBCustomPortrait(bCustomPortrait);
-    if (bCustomPortrait) {
+    bCustom = _m_customizePortraitCheck.GetCheck() != 0;
+    _m_pNewHero->setBCustomPortrait(bCustom);
+    if (bCustom) {
         if (_m_newMap.getVersion() == GAME_VERSION_ROE)
             _adjustPortrait(_m_portrait);
         _m_pNewHero->setPortrait(_m_portrait);
     }
     _m_pNewHero->setSex(_m_gender - 1);
     _m_bModified = THeroPropsGeneralPage::wasModified() || _m_bModified
-                   || _m_pOldHero->getHeroID() != _m_pNewHero->getHeroID()
+                   || _m_pNewHero->getHeroID() != _m_pOldHero->getHeroID()
                    || _m_pOldHero->getBCustomName() != _m_pNewHero->getBCustomName()
                    || _m_pNewHero->getName() != _m_pOldHero->getName()
                    || _m_pOldHero->getBCustomPortrait() != _m_pNewHero->getBCustomPortrait()

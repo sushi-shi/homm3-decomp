@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <bitset>
+#include <iterator>
 #include <streambuf>
 #include <string>
 #include <vector>
@@ -152,7 +153,10 @@ void writeBitset(TRawOStream& stream, const std::bitset<N>& bits)
     stream << aByte;
 }
 
-// A counted sequence: the count, then each item (the map's rumors, 0x433f90).
+// Read each item completely before appending it. The back inserter
+// expands to the push_back retained by the rumor reader (0x433f90).
+// Writing push_back directly gives the same reader but changes all
+// three inline decisions noted in the map-file constructor.
 template <class T>
 void readContainer(TRawIStream& stream, std::vector<T>& aItem)
 {
@@ -160,10 +164,11 @@ void readContainer(TRawIStream& stream, std::vector<T>& aItem)
     long numItems;
     stream >> numItems;
     unsigned int count = numItems;
+    std::back_insert_iterator<std::vector<T> > dest(aItem);
     while (count-- > 0) {
         T item;
         stream >> item;
-        aItem.push_back(item);
+        *dest++ = item;
     }
 }
 
