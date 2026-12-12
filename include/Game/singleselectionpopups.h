@@ -15,42 +15,7 @@
 #include "winmgr.h"
 
 class CSprite;
-
-class CSprite;
 class Bitmap816;
-
-// Retail's constructor allocates 0x38 bytes and writes the sprite and frame
-// immediately after widget's proven 0x30-byte base. Its vtable at 0x641a00
-// independently fixes the four overrides below. Its destructor is implicit:
-// the deleting destructor 0x5757b0 calls the shared `jmp ~widget` body at
-// 0x575a60 without a vptr store, as for CBitmapWidget and CHotspotWidget
-// (DC gives all three the same 24-byte compiler-generated body).
-class CSpriteWidget : public widget {
-public:
-    CSprite* m_sprite;
-    int m_frame;
-
-    CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int spriteFrame);
-    virtual int Main(message& msg);  // slot 2, retail 0x575a10
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
-    virtual void Draw() const;             // slot 4, retail 0x575750
-};
-SIZE(CSpriteWidget, 0x38);
-
-// A widget wrapping a Bitmap816. image sits at +0x30 (first past widget),
-// byte-proven by Draw reading it at [this+0x30]. Vtable 0x641a34; Main
-// ICF-folds onto CSpriteWidget::Main (0x575a10, `return widget::Main`) and
-// zBufferDraw onto the shared empty.
-class CBitmapWidget : public widget {
-public:
-    Bitmap816* m_image;
-
-    CBitmapWidget(int xPos, int yPos, Bitmap816* pImage);
-    virtual int Main(message& msg);  // slot 2, folds onto 0x575a10
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
-    virtual void Draw() const;             // slot 4, retail 0x575a20
-};
-
 class CNetMsgHandler;
 
 // The shared base of the four single-selection dialogs. Never directly

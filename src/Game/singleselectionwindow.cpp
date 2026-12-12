@@ -1,4 +1,3 @@
-#include "prefs.h"
 #include "va.h"
 #include "singleselectionwindow.h"
 
@@ -36,6 +35,7 @@
 #include "netmsg.h"
 #include "newgame.h"
 #include "ownership.h"
+#include "prefs.h"
 #include "remotedlg.h"
 #include "resourcemanager.h"
 #include "savegame.h"
@@ -2752,11 +2752,10 @@ int CEnterNameEdit::OnKeyPress(message* msg)
     return textEntryWidget::OnKeyPress(msg);
 }
 
-// The native two-call body is retained. After DirectPlay interface recovery,
-// placing this TU's own header before implementation-only library imports
-// restores the inlined OnEnter stack slots and reload order (99.8710 -> 100%).
-// SDK-before-array, redundant dplay.h removal and prefs.h regrouping are flat.
-// See docs/vc6/regalloc.md for the header controls and reference-freshness audit.
+// Keep OnEnter and the base call in the order both ports show. With
+// the popup controls local to their source file, including prefs.h before
+// this window's header swaps the inlined player index and this pointer
+// on the stack (99.87%). The ordinary game-header group keeps both slots.
 VA(0x0057cee0, 0xFD)
 DC_ADDRESS(0x149290, 0x28)
 MAC_ADDRESS(0x186a58, 0x64)

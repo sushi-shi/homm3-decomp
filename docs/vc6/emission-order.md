@@ -682,6 +682,41 @@ what the tree's `[]` form also leaves; the class position (after
 instantiates `bitset<4>` at the top, and a direct `.test` at 0x4c3ef0
 inlines it (`readMapPlayerSlot` 97.25%).
 
+## A following symbol can keep two identical bodies apart (2026-12-12)
+
+VC6 SP3 sometimes includes a COFF string-table entry in the checksum of
+the preceding section. This matters to /OPT:ICF. LINK 6.00.8447 compares
+the two contributions' checksums at 0x43427c..0x4342aa. Two different
+nonzero values prevent the fold even when the code, selection, relocations
+and targets all agree. Check the section symbol's auxiliary record at +8
+before inferring different inline qualifiers from two surviving copies.
+
+The compiler accumulates each section's checksum in C2.DLL at
+0x1071ef7b..0x1071ef99 through MSPDB60!SigForPbCb. Its CRC32 starts at
+zero and has no final complement. In Python the equivalent is
+`zlib.crc32(data, 0xffffffff) ^ 0xffffffff`. I recorded the chunks entering
+this routine during a replay of singleselectionpopups.cpp at a1fc46a0e.
+The clean and observed replays of the same four C1 streams agreed on the
+42,663-byte object outside the COFF timestamp.
+
+* Sections 56 and 63, the two widget `Main` methods, both held
+  `55 8b ec 8b 45 08 50 e8 00 00 00 00 5d c2 04 00` and called
+  `widget::Main`. Section 63 had the CRC of those bytes, 0xa552fc2e.
+  Section 56 had 0xac340776. The extra 48 bytes in its checksum were
+  `?Draw@Bitmap816@@QBEXHHHHPAVBitmap16Bit@@HH_N@Z` including the
+  terminating zero. The following body was `CBitmapWidget::Draw`, the
+  first user of that name. The name occupies no space in either body.
+* The first terrain initializer (section 3) had the CRC of its 96 bytes
+  followed by `_kSandMask` and a zero, 0xe34f2b39. The next initializer's
+  checksum ended with `_kGrassMask` and a zero.
+
+Dreamcast places both private widget classes in singleselectionpopups.cpp,
+each with its constructor, Main, zBufferDraw and Draw in that order. With
+the methods in their classes both Main checksums are 0xa552fc2e. LINK
+shares the two bodies with CAdvancedOption's as retail does. Which copy
+survives is a separate question. No change to LINK or the objects' marks
+was needed to recover the group.
+
 ## Inline bodies of a precompiled header (2026-12-07)
 
 Under `/Yu` an inline body of the precompiled header that a source function

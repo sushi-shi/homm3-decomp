@@ -1365,6 +1365,39 @@ and `quest_ol4.patch` there. When they land, their groups merge as in
 retail and the table's two rows at 0x485d80 (and 0x4ec560) become one,
 plus a row for the group left behind (`imbue` at 0x454270).
 
+### Counting missing and extra copies in the game (2026-12-12)
+
+At a1fc46a0e the game's linked `.text` was 1,136 bytes short. All of
+that difference can be located with the placed contributions. Deduplicate
+the pairs of (retail address, linked address) first. Count the aligned
+extent once for every additional retail address at one linked address
+(1,872 bytes missing), and subtract the converse (784 bytes extra).
+There is a single uncovered span, 0x4b66d0..0x4b6700, the 33-byte deleting
+destructor and 15 bytes of alignment. Thus 1,872 + 48 - 784 = 1,136.
+The two directions matter even where a changed fold increases the net gap.
+
+* One group accounts for 1,584 of the 1,872 bytes. Retail calls the same
+  528-byte vector insertion at 0x404200 (int), 0x423130 (army pointers),
+  0x473600 (string and campaign-header pointers) and 0x54d120 (the
+  remaining types). All four call 0x616ed2 at +0x58 and 0x60ab30 at +0xd2.
+  Their other bytes agree. Our contributing sections have the same
+  selection and checksum, 2 and 0x0e5a56c7.
+* For the first copy, reading window.h and button.h before mapcell.h
+  gets the vector instances ahead of the terrain bitset. However the
+  const `TObjectType::isRecommendedTerrain` in objecttype.h, reached
+  via game.h and advmgr_objects.h, calls `test` directly. C1 writes
+  `bitset<10>::_Xran` a round early. Using the const subscript as in the
+  cell queries puts the 176-byte string assign and int insertion ahead
+  of `_Xran` as in retail. The insertion still folds, with the same
+  checksum. The header experiment remains unapplied.
+* The popup classes above now stand in their source file. Both
+  zBufferDraw slots belong to the inline group. The two Main bodies
+  and CAdvancedOption's now share one copy, removing 32 extra bytes
+  and two order breaks (105 to 103). LINK currently keeps scenarioinfo's
+  copy. Retail keeps the one in singleselectionpopups at 0x575a10.
+  [The section checksums](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12)
+  explain why the two ordinary definitions previously stayed separate.
+
 ### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
 
 The unoptimized Chinese SoD 3.1 link keeps every COMDAT its objects

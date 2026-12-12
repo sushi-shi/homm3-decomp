@@ -52,6 +52,100 @@
 #include "townmgr.h"
 #include "winmgr.h"
 
+// Dreamcast places these two controls here before CHotspotWidget.
+// Both Main slots share CAdvancedOption's forwarding body at 0x575a10.
+// Both zBufferDraw slots share the inline empty body at 0x404140.
+// The sprite and frame follow the 0x30-byte widget base. The implicit
+// deleting destructor calls the shared jump to ~widget at 0x575a60.
+class CSpriteWidget : public widget {
+public:
+    CSprite* m_sprite;
+    int m_frame;
+
+    DC_ADDRESS(0x12f018, 0x94)
+    DC_LOC(47, 12)
+    CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int frame)
+    {
+        m_sprite = pSprite;
+        m_frame = frame;
+        x = xPos;
+        y = yPos;
+        width = pSprite->GetWidth();
+        height = pSprite->GetHeight();
+        m_frame %= pSprite->GetNumFrames(0);
+    }
+
+    VA(0x00575a10, 0x10)
+    DC_ADDRESS(0x12f0ac, 0x18)
+    MAC_ADDRESS(0x16d20c, 0x20)
+    DC_LOC(61, 2)
+    virtual int Main(message& msg)
+    {
+        return widget::Main(msg);
+    }
+
+    DC_ADDRESS(0x12f0c4, 0x4)
+    DC_LOC(67, 2)
+    virtual void zBufferDraw(unsigned short* zBuffer, int id) const
+    {
+    }
+
+    VA(0x00575750, 0x54)
+    DC_ADDRESS(0x12f0c8, 0x54)
+    MAC_ADDRESS(0x16d230, 0x9c)
+    DC_LOC(71, 3)
+    virtual void Draw() const
+    {
+        m_sprite->Draw(0, m_frame, 0, 0, width, height,
+            gpWindowManager->screenBitmap, x + parentWindow->x,
+            y + parentWindow->y, false, true);
+    }
+};
+SIZE(CSpriteWidget, 0x38);
+
+// Draw reads the bitmap pointer just past the widget base, at +0x30.
+class CBitmapWidget : public widget {
+public:
+    Bitmap816* m_image;
+
+    DC_ADDRESS(0x12f168, 0x78)
+    DC_LOC(82, 9)
+    CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
+    {
+        m_image = pImage;
+        x = xPos;
+        y = yPos;
+        width = pImage->GetWidth();
+        height = pImage->GetHeight();
+    }
+
+    DC_ADDRESS(0x12f1e0, 0x18)
+    MAC_ADDRESS(0x16d120, 0x20)
+    DC_LOC(93, 2)
+    virtual int Main(message& msg)
+    {
+        return widget::Main(msg);
+    }
+
+    DC_ADDRESS(0x12f1f8, 0x4)
+    DC_LOC(99, 2)
+    virtual void zBufferDraw(unsigned short* zBuffer, int id) const
+    {
+    }
+
+    VA(0x00575a20, 0x3e)
+    DC_ADDRESS(0x12f1fc, 0x70)
+    MAC_ADDRESS(0x16d144, 0x68)
+    DC_LOC(103, 4)
+    virtual void Draw() const
+    {
+        m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
+            gpWindowManager->screenBitmap, x + parentWindow->x,
+            y + parentWindow->y, true);
+    }
+};
+SIZE(CBitmapWidget, 0x34);
+
 // ============================================================================
 // CHotspotWidget - a bare rectangular click target.
 // ============================================================================
@@ -169,43 +263,6 @@ bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame, const c
     return true;
 }
 
-// ============================================================================
-// CSpriteWidget - a widget wrapping a CSprite.
-// ============================================================================
-VA(0x00575750, 0x54)
-DC_ADDRESS(0x12f0c8, 0x54)
-MAC_ADDRESS(0x16d230, 0x9c)
-DC_LOC(71, 3)
-void CSpriteWidget::Draw() const
-{
-    m_sprite->Draw(0, m_frame, 0, 0, width, height,
-        gpWindowManager->screenBitmap, x + parentWindow->x,
-        y + parentWindow->y, false, true);
-}
-
-// inlined into every CreateWin
-// that builds a sprite icon. Stores the sprite/frame past the widget base
-// and normalises frame against sequence 0's count.
-DC_ADDRESS(0x12f018, 0x94)
-DC_LOC(47, 12)
-CSpriteWidget::CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int frame)
-{
-    m_sprite = pSprite;
-    m_frame = frame;
-    x = xPos;
-    y = yPos;
-    width = pSprite->GetWidth();
-    height = pSprite->GetHeight();
-    m_frame %= pSprite->GetNumFrames(0);
-}
-
-// Shares the empty two-argument body.
-DC_ADDRESS(0x12f0c4, 0x4)
-DC_LOC(67, 2)  // DC stub
-void CSpriteWidget::zBufferDraw(unsigned short* zBuffer, int id) const
-{
-}
-
 VA_COMPGEN(0x005757b0, 0x21, SCALAR_DELETING_DTOR, CSpriteWidget)  // dc 0x12f11c
 MAC_COMPGEN_ADDRESS(0x16d1ac, 0x60, SCALAR_DELETING_DTOR, CSpriteWidget)
 
@@ -225,59 +282,6 @@ bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage, const char* botT
     Add(new textWidget(15, 120, width - 30, height - 120, description,
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
     return true;
-}
-
-VA(0x00575a10, 0x10)
-DC_ADDRESS(0x12f0ac, 0x18)
-MAC_ADDRESS(0x16d20c, 0x20)
-DC_LOC(61, 2)
-int CSpriteWidget::Main(message& msg)
-{
-    return widget::Main(msg);
-}
-
-// ============================================================================
-// CBitmapWidget - a widget wrapping a Bitmap816.
-// ============================================================================
-VA(0x00575a20, 0x3e)
-DC_ADDRESS(0x12f1fc, 0x70)
-MAC_ADDRESS(0x16d144, 0x68)
-DC_LOC(103, 4)
-void CBitmapWidget::Draw() const
-{
-    m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
-        gpWindowManager->screenBitmap, x + parentWindow->x,
-        y + parentWindow->y, true);
-}
-
-// inlined into the bitmap
-// CreateWin callers. Stores the image past the widget base with the
-// bitmap's own extent.
-DC_ADDRESS(0x12f168, 0x78)
-DC_LOC(82, 9)
-CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
-{
-    m_image = pImage;
-    x = xPos;
-    y = yPos;
-    width = pImage->GetWidth();
-    height = pImage->GetHeight();
-}
-
-// E:\gamedcs\singleselectionpopups.cpp:121
-// Shares CSpriteWidget::Main's body.
-DC_ADDRESS(0x12f1e0, 0x18)
-MAC_ADDRESS(0x16d120, 0x20)
-DC_LOC(93, 2)
-int CBitmapWidget::Main(message& msg)
-{
-    return widget::Main(msg);
-}
-
-DC_ADDRESS(0x12f1f8, 0x4)
-DC_LOC(99, 2)  // DC stub
-void CBitmapWidget::zBufferDraw(unsigned short* zBuffer, int id) const
-{
 }
 
 VA_COMPGEN(0x00575a60, 0x5, IMPLICIT_DTOR, CBitmapWidget)  // dc 0x12f2a0
