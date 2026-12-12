@@ -56,7 +56,7 @@ public:
     void create(unsigned int width, unsigned int height);
     void destroy();
     void copy(int x, int y, const TBitmapBase& src, int srcX, int srcY,
-              unsigned int width, unsigned int height, unsigned int flags);
+              unsigned int width, unsigned int height, unsigned char flags);
 
     virtual TPixel* allocate(unsigned int width, unsigned int height) = 0;
     virtual void free(TPixel* pPixels) = 0;
@@ -121,24 +121,23 @@ void TBitmapBase<TPixel>::destroy()
     }
 }
 
-// The postdecrement pixel countdown preserves retail's unsigned bottom
-// test in both horizontal-flip arms, as in fillRect below (95.20 -> 99.82%).
-// Residual: parameter spill homes. Explicit source-pixel pointers, a guarded
-// do/while and moving the counter declaration did not improve the match;
-// a separate row-byte count was flat; a separate row counter copied from
-// height for all four loops is 87.77 (2026-12-06); `for (row = 0; row <
-// height; row++)` memcpy loops 92.25. Retail packs the memcpy byte count
-// with flags (+0x24) and its row counter with width (+0x1c), the reverse
-// loops' row counter with height, source pointer with flags and pixel
-// counter with src. The `bins` oracle (HOMM3_VC6_BIN_FIRST orders over the
-// nine temporaries and four parameters, 2026-12-11) reaches 99.97 at best
-// (`dc,46,af,a1,11a,d2,59,186,163`): everything but the byte count, which
-// then sits with height; no probed order gives the whole layout.
+// The flags are one byte. C2 offers the parameter homes to spilled values
+// in the order of its stack-symbol list, sorted by size and then by
+// reference count, so a byte parameter's home leads: retail keeps the memcpy
+// byte count and the reversed source pointer in the flags home (+0x24), the
+// memcpy row counter in width's (+0x1c), the reversed row counter in
+// height's and the pixel counter in src's. As `unsigned int`, the flags sat
+// behind width, src and height and every home rotated (99.82%; the `bins`
+// oracle with the flags moved to the list's head gave 100). The fifteen
+// editor builds from RoE 1.0 to Complete all have these homes, and the one
+// caller pushes a zero dword either way. The postdecrement pixel countdown
+// preserves retail's unsigned bottom test in both horizontal-flip arms, as
+// in fillRect below (95.20 -> 99.82%).
 template <class TPixel>
 // VA instance: TBitmapBase<unsigned short>::copy
 VA(0x0040d544, 0x16d)
 void TBitmapBase<TPixel>::copy(int x, int y, const TBitmapBase& src, int srcX, int srcY,
-                               unsigned int width, unsigned int height, unsigned int flags)
+                               unsigned int width, unsigned int height, unsigned char flags)
 {
     if (!(flags & kFlipVertical)) {
         unsigned char* pDest = (unsigned char*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
