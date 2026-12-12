@@ -477,6 +477,15 @@ TMainFrame::~TMainFrame()
 // assembly over 147 declaration states (2026-12-06), so this is source.
 // One width variable for both measuring loops, and the map-size width held
 // in it, playerWidth or digitWidth, are flat.
+// The residue is an operand-rank order (HOMM3_VC6_RANK_TRACE): the last
+// extent's cx is a field symbol made in the value pass (key 0x261; the four
+// extents take the fresh keys 0x17e, 0x17f, 0x260, 0x261 after the arena
+// 0x160..0x17f runs out), the metrics' average width one made as the
+// function is read (0xb), and the larger rank is added to the smaller's
+// register; retail has them the other way round. A width declared ahead
+// of the metrics is forwarded away (flat when it holds the sum, 99.38 when
+// the sum is the argument); a SIZE of the function's own filled through
+// ::GetTextExtentPoint32 takes its key at first use (0x1d, 99.95).
 VA(0x0045a962, 0x3e7)
 int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
