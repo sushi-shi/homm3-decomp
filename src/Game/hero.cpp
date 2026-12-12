@@ -6635,10 +6635,6 @@ VA(0x004e6750, 0x21)  // anchor-caller + reference ABI/body
 const int& t_limit(const int& minimum, const int& value, const int& maximum);
 #endif
 
-// ---------------------------------------------------------------------
-// STL COMDAT pairings: out-of-line instantiations hero.obj emits.
-VA_COMPGEN(0x0048d940, 0x26, VECTOR_UFILL, int)
-
 // COMDAT pairing: bitset<144>::test.
 VA_COMPGEN(0x0044d4d0, 0x37, BITSET_TEST, Bitset144)
 

@@ -28,12 +28,12 @@
 #include "window.h"
 #include "winmgr.h"
 
-// Complete adds this compact row renderer to the scenario-info dialog. It
-// has no Dreamcast counterpart, so the class name is role-derived; its base,
-// complete 0x60-byte layout, vtable shape, and owned portrait are retail
-// facts from 0x5680fd..0x56822c and 0x5693a0..0x5697c4. The class is
-// private to this dialog module; no original header location is established.
-// Mac RTTI names this class CAdvancedOption (type_info of vtable data+0x4d698); formerly CScenarioPlayerInfoWidget.
+// The scenario dialog owns one row per player. Each row owns its portrait.
+//
+// Mac RTTI (vtable data+0x4d698) names CAdvancedOption. The SoD 3.1
+// constructor and setter at 0x658230 and 0x658310 precede Draw, Main,
+// zBufferDraw and the destructor pair in this order. The class is local
+// to this dialog. Its layout follows 0x5680fd..0x56822c and 0x5693a0.
 class CAdvancedOption : public widget {
 public:
     Bitmap816* m_panel;                 // +0x30
@@ -100,12 +100,122 @@ public:
             : "hpsrand6.pcx");
     }
 
-    virtual ~CAdvancedOption();
+    // The player name uses smallFont and every later label tinyFont.
+    VA(0x005693a0, 0x394)
+    MAC_ADDRESS(0x160de8, 0x4cc)
+    virtual void Draw() const
+    {
+        int windowX = parentWindow->x;
+        int windowY = parentWindow->y;
+
+        m_panel->Draw(0, 0, m_panel->GetWidth(), m_panel->GetHeight(),
+                    gpWindowManager->screenBitmap,
+                    windowX + 54, windowY + m_rowIndex * 50 + 122, true);
+        m_flag->Draw(0, 0, m_flag->GetWidth(), m_flag->GetHeight(),
+                   gpWindowManager->screenBitmap,
+                   windowX + 11, windowY + m_rowIndex * 50 + 124, true);
+
+        smallFont->DrawBoundedString(
+            m_playerName, gpWindowManager->screenBitmap,
+            windowX + 59, windowY + m_rowIndex * 50 + 124,
+            97, 17, font::PRIMARY, font::CENTER_JUSTIFIED, -1);
+        tinyFont->DrawBoundedString(
+            m_playerTypeText, gpWindowManager->screenBitmap,
+            windowX + 59, windowY + m_rowIndex * 50 + 145,
+            46, 24, font::WHITE,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        if (gpGame->IsMultiplayer()) {
+            tinyFont->DrawBoundedString(
+                m_handicapText, gpWindowManager->screenBitmap,
+                windowX + 107, windowY + m_rowIndex * 50 + 145,
+                50, 24, font::WHITE,
+                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        }
+
+        m_townSprite->Draw(0, m_townType * 2 + 2, 0, 0,
+                         m_townSprite->GetWidth(), m_townSprite->GetHeight(),
+                         gpWindowManager->screenBitmap,
+                         windowX + 173, windowY + m_rowIndex * 50 + 124,
+                         false, true);
+        tinyFont->DrawBoundedString(
+            gTownTypeNames[m_townType + 1], gpWindowManager->screenBitmap,
+            windowX + 161, windowY + m_rowIndex * 50 + 156,
+            71, 16, font::WHITE,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+
+        if (m_heroPortrait) {
+            m_heroPortrait->Draw(0, 0, m_heroPortrait->GetWidth(), m_heroPortrait->GetHeight(),
+                               gpWindowManager->screenBitmap,
+                               windowX + 249,
+                               windowY + m_rowIndex * 50 + 124, false);
+        }
+        if (m_startingHero) {
+            tinyFont->DrawBoundedString(
+                m_startingHero->name, gpWindowManager->screenBitmap,
+                windowX + 237, windowY + m_rowIndex * 50 + 156,
+                71, 16, font::WHITE,
+                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        } else {
+            tinyFont->DrawBoundedString(
+                (*GameText)[GENERAL_TEXT_SETUP_NONE], gpWindowManager->screenBitmap,
+                windowX + 237, windowY + m_rowIndex * 50 + 156,
+                71, 16, font::WHITE,
+                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        }
+
+        int bonusFrame = 10;
+        switch (m_startingBonus) {
+        case NEW_MAP_BONUS_ARTIFACT:
+            bonusFrame = 9;
+            break;
+        case NEW_MAP_BONUS_GOLD:
+            bonusFrame = 8;
+            break;
+        case NEW_MAP_BONUS_RESOURCE:
+            bonusFrame = m_townType == TOWN_CONFLUX ? 3 : m_townType;
+            break;
+        case NEW_MAP_BONUS_RANDOM:
+        case NEW_MAP_BONUS_NONE:
+            bonusFrame = 10;
+            break;
+        }
+        m_bonusSprite->Draw(0, bonusFrame, 0, 0,
+                          m_bonusSprite->GetWidth(), m_bonusSprite->GetHeight(),
+                          gpWindowManager->screenBitmap,
+                          windowX + 325, windowY + m_rowIndex * 50 + 124,
+                          false, true);
+
+        if (m_startingBonus == NEW_MAP_BONUS_RANDOM) {
+            tinyFont->DrawBoundedString(
+                (*GameText)[GENERAL_TEXT_SETUP_RANDOM], gpWindowManager->screenBitmap,
+                windowX + 313, windowY + m_rowIndex * 50 + 156,
+                71, 16, font::WHITE,
+                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        } else {
+            tinyFont->DrawBoundedString(
+                AGRText[m_startingBonus], gpWindowManager->screenBitmap,
+                windowX + 313, windowY + m_rowIndex * 50 + 156,
+                71, 16, font::WHITE,
+                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        }
+    }
+
     virtual int Main(message& msg) { return widget::Main(msg); }
     virtual void zBufferDraw(unsigned short*, int) const {}
-    virtual void Draw() const;
+
+    VA(0x00569770, 0x55)
+    MAC_ADDRESS(0x160d6c, 0x7c)
+    virtual ~CAdvancedOption()
+    {
+        if (m_heroPortrait)
+            m_heroPortrait->dispose();
+    }
 };
 SIZE(CAdvancedOption, 0x60);
+
+// Slot 0 of the Complete-only vtable.
+VA_COMPGEN(0x00569740, 0x21, SCALAR_DELETING_DTOR,
+           CAdvancedOption)
 
 // 2026-10-07 trace: retail expands one nested size() in each of the last two
 // button push_backs; ours sees depth-4 budgets 10/15 against cost 42, the
@@ -386,118 +496,6 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // reloads that same object for Enable(false), after SetHelpText.
     durationSlider->enable(false);
     heroSpecificAbility = ResourceManager::GetSprite("un44.def");
-}
-
-// The player name uses smallFont and every later label tinyFont.
-VA(0x005693a0, 0x394)
-MAC_ADDRESS(0x160de8, 0x4cc)
-void CAdvancedOption::Draw() const
-{
-    int windowX = parentWindow->x;
-    int windowY = parentWindow->y;
-
-    m_panel->Draw(0, 0, m_panel->GetWidth(), m_panel->GetHeight(),
-                gpWindowManager->screenBitmap,
-                windowX + 54, windowY + m_rowIndex * 50 + 122, true);
-    m_flag->Draw(0, 0, m_flag->GetWidth(), m_flag->GetHeight(),
-               gpWindowManager->screenBitmap,
-               windowX + 11, windowY + m_rowIndex * 50 + 124, true);
-
-    smallFont->DrawBoundedString(
-        m_playerName, gpWindowManager->screenBitmap,
-        windowX + 59, windowY + m_rowIndex * 50 + 124,
-        97, 17, font::PRIMARY, font::CENTER_JUSTIFIED, -1);
-    tinyFont->DrawBoundedString(
-        m_playerTypeText, gpWindowManager->screenBitmap,
-        windowX + 59, windowY + m_rowIndex * 50 + 145,
-        46, 24, font::WHITE,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    if (gpGame->IsMultiplayer()) {
-        tinyFont->DrawBoundedString(
-            m_handicapText, gpWindowManager->screenBitmap,
-            windowX + 107, windowY + m_rowIndex * 50 + 145,
-            50, 24, font::WHITE,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    }
-
-    m_townSprite->Draw(0, m_townType * 2 + 2, 0, 0,
-                     m_townSprite->GetWidth(), m_townSprite->GetHeight(),
-                     gpWindowManager->screenBitmap,
-                     windowX + 173, windowY + m_rowIndex * 50 + 124,
-                     false, true);
-    tinyFont->DrawBoundedString(
-        gTownTypeNames[m_townType + 1], gpWindowManager->screenBitmap,
-        windowX + 161, windowY + m_rowIndex * 50 + 156,
-        71, 16, font::WHITE,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-
-    if (m_heroPortrait) {
-        m_heroPortrait->Draw(0, 0, m_heroPortrait->GetWidth(), m_heroPortrait->GetHeight(),
-                           gpWindowManager->screenBitmap,
-                           windowX + 249,
-                           windowY + m_rowIndex * 50 + 124, false);
-    }
-    if (m_startingHero) {
-        tinyFont->DrawBoundedString(
-            m_startingHero->name, gpWindowManager->screenBitmap,
-            windowX + 237, windowY + m_rowIndex * 50 + 156,
-            71, 16, font::WHITE,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    } else {
-        tinyFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_SETUP_NONE], gpWindowManager->screenBitmap,
-            windowX + 237, windowY + m_rowIndex * 50 + 156,
-            71, 16, font::WHITE,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    }
-
-    int bonusFrame = 10;
-    switch (m_startingBonus) {
-    case NEW_MAP_BONUS_ARTIFACT:
-        bonusFrame = 9;
-        break;
-    case NEW_MAP_BONUS_GOLD:
-        bonusFrame = 8;
-        break;
-    case NEW_MAP_BONUS_RESOURCE:
-        bonusFrame = m_townType == TOWN_CONFLUX ? 3 : m_townType;
-        break;
-    case NEW_MAP_BONUS_RANDOM:
-    case NEW_MAP_BONUS_NONE:
-        bonusFrame = 10;
-        break;
-    }
-    m_bonusSprite->Draw(0, bonusFrame, 0, 0,
-                      m_bonusSprite->GetWidth(), m_bonusSprite->GetHeight(),
-                      gpWindowManager->screenBitmap,
-                      windowX + 325, windowY + m_rowIndex * 50 + 124,
-                      false, true);
-
-    if (m_startingBonus == NEW_MAP_BONUS_RANDOM) {
-        tinyFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_SETUP_RANDOM], gpWindowManager->screenBitmap,
-            windowX + 313, windowY + m_rowIndex * 50 + 156,
-            71, 16, font::WHITE,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    } else {
-        tinyFont->DrawBoundedString(
-            AGRText[m_startingBonus], gpWindowManager->screenBitmap,
-            windowX + 313, windowY + m_rowIndex * 50 + 156,
-            71, 16, font::WHITE,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    }
-}
-
-// Slot 0 of the Complete-only vtable.
-VA_COMPGEN(0x00569740, 0x21, SCALAR_DELETING_DTOR,
-           CAdvancedOption)
-
-VA(0x00569770, 0x55)
-MAC_ADDRESS(0x160d6c, 0x7c)
-CAdvancedOption::~CAdvancedOption()
-{
-    if (m_heroPortrait)
-        m_heroPortrait->dispose();
 }
 
 VA_COMPGEN(0x005697d0, 0x21, SCALAR_DELETING_DTOR, CScenarioInfoDlg)

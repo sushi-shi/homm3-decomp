@@ -1401,8 +1401,7 @@ void SCampaign::DoPreLoadCustomization()
 // Complete-only campaign carry-over expansion. Dreamcast's campaign path has
 // no counterpart, but its debug types still corroborate hero, army and
 // artifact source boundaries. The campaign base is bound before the hero
-// stores, and the final append converts the THeroID member to
-// m_assignedCarryover's int element type.
+// stores. At the final append, assignCrossoverHero takes the ID by value.
 MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 // Mac retail tests the bonus scenario's campaign and map directly
 // (0x949e0..0x949f4 branches on each field), where SCampaign::
@@ -1413,9 +1412,10 @@ MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 // function is exact again (lost at 894b545ab when hero::GetPrimarySkill
 // took its if/return floor). Measured before: a short/int local in
 // GetPrimarySkill (97.54/99.26 here, but drops apply() and both bottom-view
-// callers), an else-if chain (97.31), the Mac's vector<THeroID> element
-// type for assigned_carryover (91.76), a type_artifact fill value (93.92
-// with the two forms above).
+// callers), an else-if chain (97.31), a type_artifact fill value (93.92
+// with the two forms above). Passing currentHero->id straight to
+// vector<THeroID>::push_back loses the temporary (91.76). SoD 3.1
+// retains the missing SCampaign call at 0x4f0bee.
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from ScenarioStruct's 0x487290 map setup
 void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
@@ -1615,7 +1615,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                           currentHero->playerOwner, currentHero->GetVisibility(), true);
-    gpGame->sCampaign.assigned_carryover.push_back(currentHero->id);
+    gpGame->sCampaign.assignCrossoverHero(currentHero->id);
 }
 
 // Mac retains this artifact offer; its only caller passes one collected
@@ -2730,7 +2730,7 @@ void SCampaign::completeCurrentMap(
     ++scenario.m_completeOrder;
 
     for (index = 0; index < assigned_carryover.size(); ++index) {
-        int heroId = assigned_carryover[index];
+        THeroID heroId = assigned_carryover[index];
         int pool = carryover_pool.size();
         while (pool--) {
             std::vector<hero>& pooled = getCrossoverHeroes(pool);
@@ -3151,7 +3151,7 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
     count = readValue<unsigned char>(infile);
     assigned_carryover.resize(count);
     for (i = 0; i < count; ++i)
-        assigned_carryover[i] = readValue<short>(infile);
+        assigned_carryover[i] = THeroID(readValue<short>(infile));
 }
 
 // The fixed pre-v28 record uses the old 0x462 hero layout; declaration-order
@@ -3411,6 +3411,10 @@ VA_COMPGEN(0x0048d860, 0x38, VECTOR_UCOPY, hero_vector)
 VA_COMPGEN(0x0048d8a0, 0x29, VECTOR_UFILL, hero_vector)
 
 VA_COMPGEN(0x0048d910, 0x29, VECTOR_UFILL, type_artifact_vector)
+
+// SoD 3.1 0x4fb9b0 follows the two nested vector fills and precedes
+// the hero fill, as here. Other four-byte specializations share this copy.
+VA_COMPGEN(0x0048d940, 0x26, VECTOR_UFILL, THeroID)
 
 VA_COMPGEN(0x0048dcc0, 0x285, STD_FILL, hero_vector)
 

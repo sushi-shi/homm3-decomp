@@ -1112,14 +1112,17 @@ for the first):
   the class, the run is retail's. Patch:
   `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OL1/creationbar_advance.patch`.
 
+- `scenarioinfo` (resolved): SoD 3.1 retains the entire row class behind
+  the dialog constructor. The row constructor and setter at 0x658230 and
+  0x658310 precede `Draw`, `Main`, `zBufferDraw` and the deleting wrapper
+  at 0x658a10, which calls 0x658a60. The dialog's wrapper at 0x658af0
+  calls 0x658b40. Defining the row methods together in class in this
+  order puts `Draw` at 0x5693a0 and the two pairs of destructors at
+  0x569740..0x569800. Moving `Draw` alone left both wrappers ahead of
+  the row destructor.
+
 Open, with what is known:
 
-- `scenarioinfo`: retail runs `CAdvancedOption::Draw`, its deleting and plain
-  destructors, then the dialog's (0x5693a0..0x569800). The tree writes both
-  deleting destructors while reading the dialog's constructor; `Draw` as an
-  inline body ahead of that constructor moves only `Draw`. A form that
-  matches needs the edit's constructor read behind `Draw` and its destructor
-  inline before the dialog's constructor; no native evidence for it.
 - `customcampaign`'s template tail: `basic_streambuf::_Init` ahead of
   `vector<bool>::insert` (0x48bea0, 0x48bf00) and `bitset<145>::_Tidy`
   behind `vector<hero>::_Ucopy` (0x48d480): class instantiation order, not
@@ -1726,6 +1729,25 @@ beside its owner recovers that order. Moving the whole painter class
 into the source changed the generator's `writeMapHeader` by four bytes.
 Reading the painter ahead of `terrain.h` instead changed the packed
 vector destructor and `_Ufill` checksums and left two extra copies.
+
+### The campaign's four-byte vector fill
+
+The temporary at the end of `initializeCrossoverHero` (0x486590) holds a
+by-value argument. SoD 3.1 passes the hero ID at 0x4f0bee with the
+campaign as receiver. At 0x4f0fc0 the callee takes the address of that
+parameter and calls `push_back` on the vector at +0x6c. Mac 0x9510c also
+copies the ID before calling 0x9c91c. Passing the field directly to
+`vector<THeroID>::push_back` loses that copy. The former `vector<int>`
+produced the same temporary through a conversion.
+
+The element type also survives in the Windows template calls. SoD's
+resize at 0x4f7600 uses the map header hero ID vector's `size` at
+0x4a7980. Its `_Ufill` at 0x4fb9b0 calls the same element constructor
+at 0x4a8960. It follows the nested vector fills and precedes the hero
+fill at 0x4fba10. Restoring the method and element type puts that
+specialization in `customcampaign.obj` between the fills at 0x48d910
+and 0x48d970. The integer and pointer specializations share its body
+at 0x48d940.
 
 ### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
 

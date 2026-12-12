@@ -207,15 +207,19 @@ public:
     std::vector<MapScore> m_mapScores;
 
 public:
-    // +0x6c, the fourth assignable sub-object. Its operator= is the
-    // four-byte-element vector::operator= at 0x50ac00 and its teardown is
-    // INLINE in the same constructor - _Destroy over [_First, _Last),
-    // operator delete on _First, then all three words zeroed - so the slot
-    // is a four-byte hero-ID vector. Its int element type is the one
-    // InitializeCrossoverHero's append proves: retail converts the THeroID
-    // member into a temporary in the dead placeholder home before
-    // push_back, which an element of the member's own type never does.
-    std::vector<int> assigned_carryover;
+    // The hero IDs already assigned to placeholders in the current map.
+    // SoD 3.1's resize (0x4f7600) calls the same vector::size as the map
+    // header's hero IDs (0x4a7980). Its four-byte _Ufill (0x4fb9b0)
+    // calls allocator<THeroID>::construct at 0x4a8960.
+    std::vector<THeroID> assigned_carryover;
+
+    // SoD 3.1 passes the ID by value (0x4f0bee). The receiver is SCampaign,
+    // and 0x4f0fc0 passes the address of that parameter to the vector at
+    // +0x6c. Mac 0x9510c also copies the ID before its call. Name inferred.
+    void assignCrossoverHero(THeroID heroId)
+    {
+        assigned_carryover.push_back(heroId);
+    }
     SCampaign();
     void selectCampaign(int campaignIndex, const char* filename);
     // Both native callers and playback operations use the decoded header.

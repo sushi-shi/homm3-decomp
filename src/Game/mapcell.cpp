@@ -659,9 +659,8 @@ int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
 // and 0x5a3ec8 in the seer-hut loader. Its name is inferred.
 // Native Mac 0x11f86c decodes the little-endian count; 0x11f924..0x11f930
 // increments an index and compares against the unchanged count.
-// The two _Ufill calls reach retail 0x48d940, the int copy that the pointer
-// instantiation folds onto; `homm3 delink --unit mapcell` proves that fold
-// once this body matches.
+// Both _Ufill calls reach 0x48d940. LINK folds the pointer specialization
+// with the campaign's four-byte hero ID specialization.
 VA(0x004fd950, 0x268)
 MAC_ADDRESS(0x11f834, 0x114)  // caller Load 0xfdbc0; TQuestGuard ctor/load + vector resize/push_back
 void NewfullMap::loadQuestGuardList(
