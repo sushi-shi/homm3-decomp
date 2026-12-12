@@ -6,7 +6,10 @@
 #include <set>
 #include <vector>
 
-#include "rmg.h"
+#include "homm3_bool.h"
+#include "terrain.h"
+#include "terrain_type.h"
+#include "terrainplacement.h"
 
 // Brush strength scales each terrain's special base-frame chance, which is
 // a percentage at full strength. The generator always paints at half.

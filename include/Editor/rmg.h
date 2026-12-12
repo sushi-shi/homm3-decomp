@@ -4,7 +4,6 @@
 
 #include "va.h"
 
-#include <algorithm>
 #include <bitset>
 #include <string>
 #include <vector>
@@ -12,18 +11,18 @@
 // The masks of terrain.h open this header's own declarations: every object
 // that reads rmg.h runs the ten mask initializers in all three retail images
 // (docs/reference/link-layout.md, "Sources compiled against a precompiled
-// header"), and in rmg's and the terrain-placement object's precompiled
-// streams the masks stand directly ahead of objecttype.h's bodies.
+// header"). In rmg's precompiled stream the masks stand directly ahead
+// of objecttype.h's bodies. Terrain placement includes terrain.h itself.
 #include "terrain.h"
 #include "objecttype.h"
+#include "terrainplacement.h"
 #include "advmgr_objects.h"
 #include "heroid.h"
 #include "terrain_type.h"
 #include "progress_bar.h"
 #include "rmg_request.h"
-#include "heroid.h"
 #include "Point.h"
-#include "terrainplacement.h"
+#include "rmg_point.h"
 
 
 // Hero ids a map format knows: RoE maps stop before the expansion heroes;
@@ -191,7 +190,6 @@ class type_random_map_generator;
 struct TRmgTemplateZone;
 struct TRmgZone;
 struct TRmgTerrainTile;
-struct TRmgPoint;
 class TObjectType;
 struct TRmgObjectPropertiesRef;
 class type_object;
@@ -421,82 +419,6 @@ SIZE(type_quest_creature_def, 0x1c);
 SIZE(type_quest_experience_def, 0x18);
 SIZE(type_quest_gold_def, 0x18);
 
-struct TRmgVector {
-    int m_x;
-    int m_y;
-
-    TRmgVector() {}
-    TRmgVector(int newX, int newY) : m_x(newX), m_y(newY) {}
-
-    int length() const;
-    TRmgVector operator+(TRmgVector other) const;
-    // The /Od SoD 3.1 game's comparison (0x5fd9d0), the outline walks'
-    // closure test.
-    bool operator!=(const TRmgVector& other) const
-    {
-        return m_x != other.m_x || m_y != other.m_y;
-    }
-    TRmgVector operator*(int scale) const;
-    TRmgVector operator/(int divisor) const;
-    // The analogous Graphics Gems vector dot is a tiny header inline. Retail
-    // likewise expands both calls in buildVertices and retains no separate
-    // body; the by-value operand also recovers that caller's register homes.
-    // Mac multiplies the x components first in both circumcenter products
-    // (0x25d048..0x25d074, 0x25d088..0x25d098). Byte-neutral in both Windows
-    // images once the perpendicular is getRmgPerpendicular's; with the
-    // constructed perpendicular, x first lowered the game's buildVertices
-    // 96.19 -> 90.92.
-    int dot(TRmgVector other) const
-    {
-        return m_x * other.m_x + m_y * other.m_y;
-    }
-};
-
-// The random map generator's signed geometry point. Retail's RMG direction
-// table (cinit at 0x530da0) and the Voronoi code construct it by value,
-// which separates it from the TPoint<int> of the shared placement code
-// (Point.h), whose retained TPoint<unsigned int> constructor (0x5b76b0)
-// takes its coordinates by reference. The name is provisional. The absence
-// of an atexit registration proves that destruction is trivial. The
-// comparator is independently used by the RMG set cluster.
-struct TRmgPoint {
-    int m_x;
-    int m_y;
-
-    TRmgPoint() {}
-    TRmgPoint(int newX, int newY) : m_x(newX), m_y(newY) {}
-
-    bool operator==(const TRmgPoint& other) const
-    {
-        return m_x == other.m_x && m_y == other.m_y;
-    }
-    // Retail Mac sets the result on the first unequal component
-    // (traceZoneBoundary 0x23de2c, 0x23e0e4): an || of two inequalities,
-    // not a negated operator==.
-    bool operator!=(const TRmgPoint& other) const
-    {
-        return m_x != other.m_x || m_y != other.m_y;
-    }
-
-    bool operator<(const TRmgPoint& other) const
-    {
-        return m_y < other.m_y || (m_y == other.m_y && m_x < other.m_x);
-    }
-    int getX() const { return m_x; }
-    int getY() const { return m_y; }
-};
-
-// Retail Mac copies the offset before adding it (connectJunctionEntrance
-// 0x247d28..0x247d54, drawStraightZoneBoundary 0x23dc50): a by-value
-// operand. The /Od SoD 3.1 game's body (0x60b4f0) takes the point as its
-// first argument, not as this: a free operator.
-inline TRmgPoint& operator+=(TRmgPoint& point, TRmgVector offset)
-{
-    point.m_x += offset.m_x;
-    point.m_y += offset.m_y;
-    return point;
-}
-
 // The native distance callers pass the position's XY subobject as a TRmgPoint
 // value, without constructing another point. This shared base reproduces
 // that conversion; the retained Windows constructor keeps offsets 0/4/8
@@ -628,6 +550,8 @@ struct TRmgTemplateZone {
 #if defined(HOMM3_RMG_HOTFIX)
     void getTownCategories(s32* densities, s32* counts) const;
 #endif
+    TRmgTemplateZone();
+    ~TRmgTemplateZone();
     int selectAllowedTown();
 #if defined(HOMM3_RMG_HOTFIX)
     bool isUsable() const;
@@ -666,73 +590,6 @@ void readRmgTemplateZones(
 // Retained fastcall helper at 0x545e00, also expanded by zone connections.
 int getRmgGuardValue(int value, int strength);
 
-// The eight clockwise neighbors are initialized at 0x530da0; group fit
-// 0x5355e0 scans the whole domain when testing for an open neighbor.
-
-
-// Voronoi's circumcenter arithmetic separates displacement vectors from
-// positions: vector+vector is a member call, point+vector and point-point
-// are free calls. All carry two signed dwords; names remain provisional.
-// Retail rmg.obj expands all five where its callers use them, while their
-// retained bodies sit in the Voronoi object after buildVertices: header
-// inline definitions, emitted by the object that still calls them.
-VA(0x005FDCB0, 0x1E) // caller 0x5fdc49; thiscall, hidden result + eight-byte operand
-inline TRmgVector TRmgVector::operator+(TRmgVector other) const
-{
-    return TRmgVector(m_x + other.m_x, m_y + other.m_y);
-}
-
-// One expression: Mac stores both products straight into the returned
-// vector (computeRmgCircumcenter 0x25d078..0x25d084); a result local adds
-// a second pair of stores there. Byte-neutral on Windows, the retained
-// body included.
-VA(0x005FDCD0, 0x1D) // caller 0x5fdc2f; thiscall, ret 8
-inline TRmgVector TRmgVector::operator*(int scale) const
-{
-    return TRmgVector(m_x * scale, m_y * scale);
-}
-
-VA(0x005FDCF0, 0x25) // callers 0x5fdc36/0x5fdc50; signed division, ret 8
-inline TRmgVector TRmgVector::operator/(int divisor) const
-{
-    return TRmgVector(m_x / divisor, m_y / divisor);
-}
-
-// The quarter turn (-y, x) of a displacement. Mac copies the whole vector
-// into an eight-byte temporary and builds the turned one from that copy at
-// all five sites: computeRmgCircumcenter 0x25d054..0x25d06c,
-// drawIrregularZoneBoundary 0x23d978..0x23d998, drawIslandBoundary
-// 0x23e618..0x23e638, carveBranchingPaths 0x2473c0..0x2473e0 and
-// connectJunctionEntrance 0x247c88..0x247ca8: an inline taking its operand
-// by value, like the operators around it. With it CodeWarrior emits
-// computeRmgCircumcenter's 488 bytes word for word and the map editor's
-// body is exact (90.29 -> 100); the three exact path callers stay exact in
-// both images and the game's carveBranchingPaths gains (99.12 -> 99.26).
-// Measured alternatives in the circumcenter: a const-reference operand
-// (editor 55.06, no Mac copy), a const member (editor flat, the game's
-// buildVertices 83.15, no Mac copy), the constructor written in place (the
-// former form: editor 90.29). No retained body and no native symbol: the
-// name is role-derived, and free function against static member is not
-// decided by any byte.
-inline TRmgVector getRmgPerpendicular(TRmgVector vector)
-{
-    return TRmgVector(-vector.m_y, vector.m_x);
-}
-
-VA(0x005FDD20, 0x20)
-inline TRmgPoint operator+(TRmgPoint point, TRmgVector offset)
-{
-    return TRmgPoint(point.m_x + offset.m_x, point.m_y + offset.m_y);
-}
-
-// The field-built result preserves all 32 retained bytes and improves the
-// carveBranchingPaths expansion without adding a second arithmetic helper.
-VA(0x005FDD40, 0x20)
-inline TRmgVector operator-(TRmgPoint left, TRmgPoint right)
-{
-    return TRmgVector(left.m_x - right.m_x, left.m_y - right.m_y);
-}
-
 // Mac retail expands the three position operations below in every caller
 // (createMonolithConnection, canPlaceTreasureGroup, commitTreasureGroup,
 // addGuard, buildRoadCostMap, markRiverCoastTarget), where out-of-line
@@ -764,28 +621,6 @@ inline TRmgMapPosition& TRmgMapPosition::operator-=(const TRmgPoint& offset)
     m_x -= offset.m_x;
     m_y -= offset.m_y;
     return *this;
-}
-
-// Complete-only Voronoi addSite 0x5fd790 passes whole site positions to
-// retained integer predicates. Aggregate-by-value arguments occupy the
-// stack under /Gr: orientation 0x5fdae0 returns with ret 0x18, distance
-// 0x5fdb10 with ret 0x10. Names describe the proven geometry operations.
-int getRmgPointOrientation(TRmgPoint first, TRmgPoint second, TRmgPoint third);
-// addSite keeps its call. carveBranchingPaths squares its offset in place
-// (Mac 0x24761c..0x24763c: x first, no operand copies), not through this body.
-// One expression, no difference locals: the map editor's isPointOnSegment
-// (0x4cc6f2) computes the edge first and forms each endpoint distance at its
-// own test, which VC6 /O1 does only when the whole distance is a single-use
-// expression; with dy and dx locals it kept all four differences ahead of
-// the edge (59.01). The retained game body and addSite's three calls are
-// byte-identical either way, and Mac 0x25c3b4 adds the x square to the y
-// square as written here; the y term first lowers the retained body (99.71).
-VA(0x005FDB10, 0x21)
-MAC_ADDRESS(0x25c3b4, 0x38) // anchor-callee addSite; Complete-only, ret 0x10; MAC_ABSTRACTION_FROM(tokens1:311342e68a5c,100.0000): aa93e92de's retail object split makes the squared distance a header inline body that carveBranchingPaths expands; CodeWarrior emits no out-of-line copy for addSite's call.
-inline int getRmgSquaredDistance(TRmgPoint first, TRmgPoint second)
-{
-    return (first.m_x - second.m_x) * (first.m_x - second.m_x)
-        + (first.m_y - second.m_y) * (first.m_y - second.m_y);
 }
 
 struct TRmgZoneBounds {
@@ -1447,6 +1282,45 @@ struct TRmgMapItem {
 
 };
 
+// The editor emits each writer immediately after the adapter's
+// setTile (0x49acf6, 0x49ae79, 0x49b170). The game expands those
+// calls. Its retained setTerrain precedes getMapItem at 0x546990.
+// Mac preserves the road stores at 0x22ed20..0x22ed44 and the river
+// stores at 0x22ef78..0x22efa4 before the separate join-target update.
+// SoD 3.1 has setRiver and setRoad together at 0x600410/0x600510,
+// with setTerrain at 0x601000 in the same run of map-item helpers.
+// Defining these in the class instead of beside the other cell writers
+// swaps the two zone reloads at writeMapHeader +0x484 in the game.
+VA_AT(h3maped, 0x0049b170, 0x4c)
+inline void TRmgMapItem::setRiver(int riverType, int frame,
+    unsigned char flipX, unsigned char flipY)
+{
+    m_tile.m_riverType = riverType;
+    m_tile.m_riverFrame = frame;
+    m_tileData.m_riverFlipX = flipX;
+    m_tileData.m_riverFlipY = flipY;
+}
+
+VA_AT(h3maped, 0x0049ae79, 0x4c)
+inline void TRmgMapItem::setRoad(int roadType, int frame,
+    unsigned char flipX, unsigned char flipY)
+{
+    m_tile.m_roadType = roadType;
+    m_tileData.m_roadFrame = frame;
+    m_tileData.m_roadFlipX = flipX;
+    m_tileData.m_roadFlipY = flipY;
+}
+
+VA(0x00546940, 0x49) // anchor-callers + packed cell fields; thiscall ret 0x10
+inline void TRmgMapItem::setTerrain(int terrain, int frame,
+    unsigned char flipX, unsigned char flipY)
+{
+    m_tile.m_landType = terrain;
+    m_tile.m_terrainFrame = frame;
+    m_tileData.m_terrainFlipX = flipX;
+    m_tileData.m_terrainFlipY = flipY;
+}
+
 // Each path mark is stored as the given byte; setting one clears the other.
 // Mac commit 0x24abfc..0x24ac24 stores the obstacle fill before clearing the
 // path clearance, and its copy-back (0x24ac28) inserts the saved byte as the
@@ -1471,35 +1345,6 @@ inline void TRmgMapItem::setPathClearance(unsigned char pathClearance)
         if (pathClearance)
             m_tileData.m_obstacleFill = 0;
     }
-}
-
-inline void TRmgMapItem::removeObject(type_object* object)
-{
-    std::vector<type_object*>::iterator entry = std::find(m_objects.begin(), m_objects.end(), object);
-#if defined(HOMM3_RMG_HOTFIX)
-    if (entry != m_objects.end())
-#else
-    if (entry)
-#endif
-    {
-        m_objects.erase(entry);
-        if (m_objects.empty()) {
-            m_tileData.m_objectEntrance = 0;
-            m_tileData.m_passable = 1;
-        }
-        m_objectDistance = 32700;
-    }
-}
-
-// The type of the cell's first object. Mac keeps it out of line after
-// removeObject (0x22d308), called by floodConnectionCosts (0x22dc10,
-// 0x22dd58) and buildRoadCostMap (0x24be20, 0x24c2a0) at their entrance
-// tests; Windows expands it. Role-derived name.
-MAC_ADDRESS(0x22d308, 0x18)
-inline int TRmgMapItem::getObjectType() const
-{
-    TObjectType* prototype = m_objects[0]->getProperties()->m_prototype;
-    return prototype->getType();
 }
 
 class type_random_map : public TTerrainPlacementOp::TAbstractMap {
@@ -2017,7 +1862,6 @@ public:
 };
 SIZE(TRmgVoronoi, 0x14);
 
-SIZE(TRmgMapPosition, 0xc);
 SIZE(TRmgZoneConnection, 0x1c);
 SIZE(TRmgZoneBounds, 0x10);
 SIZE(TRmgZone, 0x414);
@@ -2332,7 +2176,6 @@ public:
 };
 
 SIZE(TRmgMapPosition, 0x0c);
-SIZE(TRmgPoint, 0x08);
 SIZE(TTilePoint, 0x08);
 SIZE(TRmgGroundTile, 0x04);
 SIZE(TRmgGroundTileData, 0x04);

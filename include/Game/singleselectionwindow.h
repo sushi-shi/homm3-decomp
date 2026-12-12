@@ -87,10 +87,6 @@ extern unsigned long difficultyRating[5];
 // Starting-bonus labels shared by the selection window and the Complete-only
 // scenario-info row renderer. No source symbol survives for the retail table.
 
-// type_map_creation_bar and its abstract base now live in
-// singleselectionpopups.h - singleselectionpopups.obj owns every one of their
-// retail bodies (0x576f00..0x577320) and this TU already includes that header.
-
 // Complete-only random-map filename chooser. Retail 0x5879a0 receives the
 // hidden std::string result in ECX under /Gr; it is a free function, not a
 // TSingleSelectionWindow member.

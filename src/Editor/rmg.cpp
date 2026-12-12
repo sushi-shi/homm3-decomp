@@ -18,22 +18,6 @@
 #include "advmgr.h"
 #endif
 
-// The game compiles this source against a precompiled header (/YX: the whole
-// include block), and rmg.h reads terrain.h. Retail holds the ten mask
-// initializers inside the code: four behind TRmgTreasureGroup::canFitObject
-// (0x5357e0), tryAddObject (0x535970), then six, ahead of updateBounds
-// (0x535df0). The back end merges the precompiled stream and this file's by
-// body offset, so tryAddObject must stand 564 to 752 bytes of function
-// bodies behind the first mask (a mask is 188). What counts is the bodies
-// read ahead of rmg.h, so the generator's header stands ahead of the other
-// headers this source needs: only includes.h and <math.h> precede it.
-// Measured 2026-12-12 (masks ahead of tryAddObject): this order four; the
-// standard headers ahead of rmg.h three; with the three helper headers
-// ahead as well one (rmg_request.h ahead or not); <math.h> behind rmg.h
-// too, none. The window is one constraint on two unknowns; which headers
-// the original read ahead of the generator's is not known
-// (docs/reference/link-layout.md, "Inferred choices").
-#include "rmg.h"
 #include <algorithm>
 #include <bitset>
 #include <ctype.h>
@@ -46,6 +30,13 @@
 #include <string>
 #include <string.h>
 #include <time.h>
+
+// VC6 merges the precompiled header and source streams by body offset.
+// With the cell and zone methods in native order, the standard includes
+// above and the generator header here put four terrain masks between
+// canFitObject and tryAddObject and six before updateBounds. The precise
+// set of headers in the original prefix remains unknown.
+#include "rmg.h"
 #include "bitset_iterator.h"
 #include "packed_bits.h"
 #include "homm3_minmax.h"
@@ -787,6 +778,40 @@ void TRmgMapItem::clear()
     m_tileData = tileData;
 }
 
+// Mac and SoD 3.1 put both methods between clear and the map constructor.
+// The editor retains this one at 0x499ee8. SoD 3.1 0x5f6c00 calls size
+// (0x622f30) after erase and sets passability before clearing the entrance.
+// Retail bug: find returns end() for a missing object. That iterator can
+// be non-null, so testing it as a pointer can pass end() to erase.
+MAC_ADDRESS(0x22d26c, 0x9c)
+void TRmgMapItem::removeObject(type_object* object)
+{
+    std::vector<type_object*>::iterator entry = std::find(m_objects.begin(), m_objects.end(), object);
+#if defined(HOMM3_RMG_HOTFIX)
+    if (entry != m_objects.end())
+#else
+    if (entry)
+#endif
+    {
+        m_objects.erase(entry);
+        if (m_objects.size() == 0) {
+            m_tileData.m_passable = 1;
+            m_tileData.m_objectEntrance = 0;
+        }
+        m_objectDistance = RMG_CLEARED_CELL_COST;
+    }
+}
+
+// The type of the cell's first object. Mac keeps it out of line after
+// removeObject. SoD 3.1 retains it too (0x5f6cb0). Mac floodConnectionCosts (0x22dc10,
+// 0x22dd58) and buildRoadCostMap (0x24be20, 0x24c2a0) call it at their
+// entrance tests. Windows expands it. Role-derived name.
+MAC_ADDRESS(0x22d308, 0x18)
+int TRmgMapItem::getObjectType() const
+{
+    TObjectType* prototype = m_objects[0]->getProperties()->m_prototype;
+    return prototype->getType();
+}
 
 // The one-level view constructor is written out, ahead of the allocating
 // one: retail emits the class's deleting destructor (0x530f80) BEFORE the
@@ -1349,21 +1374,6 @@ MAC_COMPGEN_ADDRESS(0x24c680, 0x54, IMPLICIT_DTOR, type_road_map)
 
 VA_COMPGEN(0x00537940, 0x23, SCALAR_DELETING_DTOR, TRoadOp__TAbstractMap)
 
-// The editor retains this packed-field writer at 0x49ae79; the game's
-// road adapter expands it. Mac 0x22ed20..0x22ed44 has the same four stores.
-// No original RMG name survives. Only this TU calls it, so keep its ordinary
-// body visible here without adding an unsupported inline qualifier. Naming
-// the cell before the call reproduces the game's field-load schedule.
-VA_AT(h3maped, 0x0049ae79, 0x4c)
-void TRmgMapItem::setRoad(int roadType, int frame,
-    unsigned char flipX, unsigned char flipY)
-{
-    m_tile.m_roadType = roadType;
-    m_tileData.m_roadFrame = frame;
-    m_tileData.m_roadFlipX = flipX;
-    m_tileData.m_roadFlipY = flipY;
-}
-
 // Written out, ahead of the adapter's members: retail emits the class's
 // deleting destructor (0x532320) and destructor (0x532350) here, behind
 // type_random_map::getFrame and ahead of setTile, so a constructor body in
@@ -1390,6 +1400,22 @@ void type_road_map::setLineType(const TTilePoint& point, int value)
 {
     TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
     item.m_tile.m_roadType = value;
+}
+
+// Mac 0x22ed88 and SoD 3.1 /Od 0x5f89a0 place this between setLineType
+// and getTile, in the same order as the river adapter.
+// The two concrete adapter vtables share retail 0x532790. Keep both source
+// methods; the river method below owns their joint ICF representative.
+// VC6 accepts the temporary output at the non-const-reference slot; copy
+// its returned reference before the full expression ends, as in the painter.
+MAC_ADDRESS(0x22ed88, 0x3c)
+TTilePoint type_road_map::getSize()
+{
+#if defined(HOMM3_TARGET_MAC)
+    return m_map->getSize();  // Mac 0x22f2e4
+#else
+    return m_map->getSize(TTilePoint());
+#endif
 }
 
 VA(0x00532410, 0x62)
@@ -1424,20 +1450,6 @@ int type_road_map::getTerrain(const TTilePoint& point)
     return item.getLandType();
 }
 
-// The two concrete adapter vtables share retail 0x532790. Keep both source
-// methods; the river method below owns their joint ICF representative.
-// VC6 accepts the temporary output at the non-const-reference slot; copy
-// its returned reference before the full expression ends, as in the painter.
-MAC_ADDRESS(0x22ed88, 0x3c)
-TTilePoint type_road_map::getSize()
-{
-#if defined(HOMM3_TARGET_MAC)
-    return m_map->getSize();  // Mac 0x22f2e4
-#else
-    return m_map->getSize(TTilePoint());
-#endif
-}
-
 // The real road-painting stack construction at 0x548120 retains the
 // concrete adapter vtable and this ordinary deleting wrapper naturally.
 VA_COMPGEN(0x00532320, 0x21, SCALAR_DELETING_DTOR, type_road_map)
@@ -1451,19 +1463,6 @@ VA_COMPGEN(0x00537910, 0x23, SCALAR_DELETING_DTOR, TRiverOp__TAbstractMap)
 // scalar deleting wrapper. The retained body delegates to the adapter-interface
 // destructor at 0x532510 before conditionally releasing the object.
 VA_COMPGEN(0x005324E0, 0x21, SCALAR_DELETING_DTOR, type_river_map)
-
-// The editor calls this four-field writer at 0x49b170. The game expands
-// it, and Mac 0x22ef78..0x22efa4 preserves the same store group before the
-// separate join-target update. Like setRoad, its only caller is in this TU.
-VA_AT(h3maped, 0x0049b170, 0x4c)
-void TRmgMapItem::setRiver(int riverType, int frame,
-    unsigned char flipX, unsigned char flipY)
-{
-    m_tile.m_riverType = riverType;
-    m_tile.m_riverFrame = frame;
-    m_tileData.m_riverFlipX = flipX;
-    m_tileData.m_riverFlipY = flipY;
-}
 
 // Written out like the road adapter's: retail emits the class's deleting
 // destructor (0x5324e0) and destructor (0x532510) here, behind
@@ -1599,8 +1598,20 @@ void TRmgMapItem::write(TAbstractFile* outfile)
     writeValue<char>(outfile, flags);
 }
 
-VA_COMPGEN(0x005329A0, 0x32, IMPLICIT_DTOR, TRmgTemplateZone)
-MAC_COMPGEN_ADDRESS(0x22f660, 0x68, IMPLICIT_DTOR, TRmgTemplateZone)
+// SoD 3.1 (0x5f92b0, 0x5f92f0) and Mac both place these two bodies
+// between the tile writer and selectAllowedTown. Only m_connections
+// needs construction or destruction. The editor keeps findConnection
+// immediately after selectAllowedTown at 0x49b3fb.
+MAC_ADDRESS(0x22f608, 0x50)
+TRmgTemplateZone::TRmgTemplateZone()
+{
+}
+
+VA(0x005329A0, 0x32)
+MAC_ADDRESS(0x22f660, 0x68)
+TRmgTemplateZone::~TRmgTemplateZone()
+{
+}
 
 // Native 0x22f6c8 counts enabled town types and uniformly selects one.
 // It returns -1 for an empty set. Both the zone constructor (0x22f834)
@@ -1623,6 +1634,19 @@ int TRmgTemplateZone::selectAllowedTown()
             return town;
     }
     return eTownNeutral;
+}
+
+// The inlined search at 0x53fe7a returns an element pointer and its caller
+// then tests that pointer, even on the found arm. Preserve that ordinary
+// helper boundary rather than reducing the search to a boolean.
+MAC_ADDRESS(0x22f77c, 0x48)
+TRmgZoneConnection* TRmgTemplateZone::findConnection(int destinationZone)
+{
+    for (unsigned int i = 0; i < m_connections.size(); ++i) {
+        if (m_connections[i].m_destination->m_zoneIndex == destinationZone)
+            return &m_connections[i];
+    }
+    return NULL;
 }
 
 VA(0x005329E0, 0xCF)
@@ -3002,32 +3026,6 @@ void TRmgTreasureGroup::markPlacementOutline()
     }
 }
 
-// Native 0x233d18 tests each group's object trait before the caller checks
-// its separate guard flag. The only retained caller is 0x24b22c.
-MAC_ADDRESS(0x233d18, 0x60)
-bool TRmgTreasureGroup::objectsAllowEntrances() const
-{
-    for (unsigned int index = 0; index < m_objects.size(); ++index) {
-        int objectType = m_objects[index]->m_properties->m_prototype->getType();
-        if (!akAdvObjectTypeTraits[objectType].m_clearedOnVisit)
-            return false;
-    }
-    return true;
-}
-
-// Mac keeps this shared group insertion at 0x233d78. Its four callers
-// pass one object and a two-dimensional point; map storage uses level zero.
-// The /Od SoD 3.1 body (0x5ff190) passes the position as a temporary
-// (copied from the constructor's result); that spelling lowers the game's
-// placeSeerHutForArtifact 100 -> 94.77 and addGuard (2026-12-10).
-MAC_ADDRESS(0x233d78, 0xd4)
-void TRmgTreasureGroup::addObject(type_object* object, TRmgPoint point)
-{
-    m_objects.push_back(object);
-    TRmgMapPosition position(point.m_x, point.m_y, 0);
-    m_map.addObject(*object, position);
-}
-
 // Guard placement around a treasure group. Written as the /Od SoD 3.1 game
 // has it (0x5fdd10, byte-equal at /Od): the locals up front in its frame
 // order (index, object, entrance, trigger cell, position, scan point,
@@ -3288,6 +3286,32 @@ bool TRmgTreasureGroup::tryAddObject(type_object* object)
     position = candidates[index];
     addObject(object, position);
     return true;
+}
+
+// Native 0x233d18 tests each group's object trait before the caller checks
+// its separate guard flag. The only retained caller is 0x24b22c.
+MAC_ADDRESS(0x233d18, 0x60)
+bool TRmgTreasureGroup::objectsAllowEntrances() const
+{
+    for (unsigned int index = 0; index < m_objects.size(); ++index) {
+        int objectType = m_objects[index]->m_properties->m_prototype->getType();
+        if (!akAdvObjectTypeTraits[objectType].m_clearedOnVisit)
+            return false;
+    }
+    return true;
+}
+
+// Mac keeps this shared group insertion at 0x233d78. Its four callers
+// pass one object and a two-dimensional point; map storage uses level zero.
+// The /Od SoD 3.1 body (0x5ff190) passes the position as a temporary
+// (copied from the constructor's result); that spelling lowers the game's
+// placeSeerHutForArtifact 100 -> 94.77 and addGuard (2026-12-10).
+MAC_ADDRESS(0x233d78, 0xd4)
+void TRmgTreasureGroup::addObject(type_object* object, TRmgPoint point)
+{
+    m_objects.push_back(object);
+    TRmgMapPosition position(point.m_x, point.m_y, 0);
+    m_map.addObject(*object, position);
 }
 
 VA(0x00535DF0, 0xEA)
@@ -6258,19 +6282,6 @@ VA_COMPGEN(0x0054D5C0, 0x2E4, VECTOR_INSERT_COUNT, TRmgNoiseRegion)
 VA_COMPGEN(0x0054D960, 0x3B, VECTOR_UCOPY, TRmgNoiseRegion)
 
 VA_COMPGEN(0x0054D9A0, 0x31, VECTOR_UFILL, TRmgNoiseRegion)
-
-// The inlined search at 0x53fe7a returns an element pointer and its caller
-// then tests that pointer, even on the found arm. Preserve that ordinary
-// helper boundary rather than reducing the search to a boolean.
-MAC_ADDRESS(0x22f77c, 0x48)
-TRmgZoneConnection* TRmgTemplateZone::findConnection(int destinationZone)
-{
-    for (unsigned int i = 0; i < m_connections.size(); ++i) {
-        if (m_connections[i].m_destination->m_zoneIndex == destinationZone)
-            return &m_connections[i];
-    }
-    return NULL;
-}
 
 // Complete-only island and distance helpers, called at 0x53f81d and 0x53f603.
 // Retail 0x53f048 passes the byte mask in ECX, width in EDX and height
@@ -9669,17 +9680,6 @@ bool type_random_map_generator::assembleTreasureGroup(TRmgZone* zone,
     return true;
 }
 
-VA(0x00546940, 0x49) // anchor-callers + packed cell fields; thiscall ret 0x10
-void TRmgMapItem::setTerrain(int terrain, int frame,
-    unsigned char flipX, unsigned char flipY)
-{
-    m_tile.m_landType = terrain;
-    m_tile.m_terrainFrame = frame;
-    m_tileData.m_terrainFlipX = flipX;
-    m_tileData.m_terrainFlipY = flipY;
-}
-
-
 VA_COMPGEN(0x00404200, 0x209, VECTOR_INSERT, Int)
 
 // The second overload returns an iterator (int*) rather than void.
@@ -11033,8 +11033,8 @@ bool type_random_map_generator::generate()
 // unsigned counter (99.93) is lower, as were a separate counter declared with
 // the arrays or ahead of the loop and a separate surplus count for the
 // reverse pass (`int surplusHumanTowns = generatedHumanTowns -
-// m_humanPlayerCount;`, 99.07). Game residual: at the computer-slot test
-// retail reloads the template zone before the zone; ours the reverse.
+// m_humanPlayerCount;`, 99.07). The tile writers in rmg.h preserve both
+// zone reloads at the computer-slot test.
 VA(0x00549CB0, 0xE90)
 MAC_ADDRESS(0x24e7d4, 0x11ac)  // GenerateRandomMap caller chain; retail-only RMG
 void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)

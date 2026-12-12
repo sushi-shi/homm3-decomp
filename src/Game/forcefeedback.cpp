@@ -58,6 +58,13 @@ public:
     class t_initialize_failure : public std::runtime_error {
     public:
         t_initialize_failure() : std::runtime_error(std::string()) {}
+
+        // The vtable at 0x63e60c keeps a separate deleting destructor
+        // at 0x4b66d0. An explicit destructor puts its body before the
+        // wrapper. VC6 then includes the imported CImmMouse destructor
+        // name in the wrapper checksum. With an implicit destructor the
+        // wrapper folds with the other exception types at 0x41bed0.
+        virtual ~t_initialize_failure() {}
     };
 
     t_initializer(void* instance, void* hwnd);

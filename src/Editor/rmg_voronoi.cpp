@@ -4,6 +4,7 @@
 // together at 0x5fceb0..0x5fdf45, after viewwrld's code: one object of its
 // own in the original link order. The original file name is unknown.
 #include "va.h"
+#include "rmg_point.h"
 
 #include <algorithm>
 #include <math.h>
@@ -353,14 +354,6 @@ void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
             edge = edge->getNext()->getNext()->getTwin();
         }
     } while (1);
-}
-
-VA(0x005fdae0, 0x2b)
-MAC_ADDRESS(0x25c2b4, 0x50) // anchor-callee 0x5fd937/0x5fd97e; Complete-only
-s32 getRmgPointOrientation(TRmgPoint first, TRmgPoint second, TRmgPoint third)
-{
-    return (second.m_x - first.m_x) * (third.m_y - first.m_y)
-        - (second.m_y - first.m_y) * (third.m_x - first.m_x);
 }
 
 // The subdivision constructor retains seven single-edge insertions at

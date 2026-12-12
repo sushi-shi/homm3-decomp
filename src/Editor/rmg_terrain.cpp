@@ -11,7 +11,7 @@
 #include "rmg_terrain.h"
 
 #include "exceptions.h"
-#include "tiles.h"
+#include "TilePoint.h"
 
 
 // oldFrame value of a cell painted from scratch.
@@ -1845,6 +1845,10 @@ VA_COMPGEN(0x005b7fc0, 0x57, TREE_FIND, TPoint_unsigned_int)
 
 VA_COMPGEN(0x005b8020, 0x35, VECTOR_ERASE, TRmgPackedTerrainCell)
 
+// SoD 3.1 constructs the edge counts at 0x6be3df. The constructor at
+// 0x6c1870 calls _Ufill at 0x6c26b0, after the packed cell erase at
+// 0x6c2510. Including rmg.h here via tiles.h introduces the generator's
+// byte vector ahead of the painter, putting _Ufill ahead of that erase.
 VA_COMPGEN(0x005b8060, 0x24, VECTOR_UFILL, unsigned_char)
 
 // PaintPoint and TTerrainPlacementOp::changeTerrain retain this one-dword

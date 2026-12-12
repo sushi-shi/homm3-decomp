@@ -9,7 +9,6 @@
 #include "includes.h"
 #include "message.h"
 #include "remote.h"
-#include "rmg.h"
 #include "town_type.h"
 #include "widget.h"
 #include "winmgr.h"
@@ -143,34 +142,5 @@ protected:
     void GetTeams();
     int CountNumPlayers(int teamNbr);
 };
-
-// The modal progress bar retail raises around the generator run.  Vtable
-// 0x641b14 names three of its four bodies outright (0x577090 scalar deleting
-// destructor, 0x577300 SetTotal, 0x577320 Advance); the constructor 0x576f00
-// and the repaint 0x577180 reach the rest.  Ordinal name.
-// Mac RTTI names this class type_map_creation_bar (type_info of vtable data+0x4f340); formerly TRandomMapProgress.
-class type_map_creation_bar : public type_progress_bar {
-public:
-    std::vector<widget*> m_widgets;   // +0x0c
-    heroWindow* m_window;             // +0x1c
-    CSprite* m_barSprite;             // +0x20
-    // The last permille-ish position Draw painted, cached so a repaint at an
-    // unchanged position costs nothing.  Retail compares the fresh
-    // `done * 256 / total` against it and returns when they agree.
-    int m_drawnPosition;              // +0x24
-
-    type_map_creation_bar(int totalSteps);
-    virtual ~type_map_creation_bar();
-    virtual void setTotal(int totalSteps);
-
-    virtual void advance(int amount);
-    // Descriptive name inferred from the retained progress-bar repaint body.
-    void updateProgressBar();  // retail 0x577180
-};
-// The known fields fill 0x28 bytes. This extent reproduces the caller's
-// 0xa0 frame and progress receiver at ebp-0x5c (retail 0x5862ef); the
-// former speculative tail word enlarged both by four bytes. All retained
-// methods remain byte-identical without it.
-SIZE(type_map_creation_bar, 0x28);
 
 #endif  /* HOMM3_SINGLESELECTIONPOPUPS_H */

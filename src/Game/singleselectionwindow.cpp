@@ -1,4 +1,3 @@
-#include "prefs.h"
 #include "va.h"
 #include "terrain.h"
 #include "struct.h"
@@ -25,22 +24,23 @@
 #include "campaignbrief.h"
 #include "crt_process.h"
 #include "csprite.h"
+#include "dxplay.h"
 #include "font.h"
 #include "gamecontext.h"
 #include "gametypewindow.h"
-#include "hotseat.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "mousemgr.h"
-#include "multiplayerwindow.h"
 #include "netgame.h"
 #include "netmsg.h"
 #include "newgame.h"
 #include "ownership.h"
+#include "progress_bar.h"
 #include "remotedlg.h"
+#include "prefs.h"
 #include "resourcemanager.h"
 #include "savegame.h"
 #include "scenarioinfo.h"
@@ -420,15 +420,39 @@ const char* GetResourceBonusDescription(int townType)
 // type_map_creation_bar - the modal progress bar around the generator run.
 // ============================================================================
 
-// Complete adds this random-map generation window. Retail (0x576f00..
-// 0x577311) and Mac (0x16d654..0x16dba7) both place its bodies right behind
-// GetResourceBonusDescription and before SavedGameExists, so this unit owns
-// them; singleselectionpopups.h declares the class. The Dreamcast popup
-// procedure inventory ends with the team-alignment dialog, and its full
-// CodeView class field lists contain no RMG/progress class. The five
-// Windows-only method identities are reviewed in config/source/win_only.tsv.
-// The base's own constructor sits in the quicktownwindow..recruit span and
-// is left unclaimed.
+// The modal progress bar retail raises around the generator run.  Vtable
+// 0x641b14 names three of its four bodies outright (0x577090 scalar deleting
+// destructor, 0x577300 SetTotal, 0x577320 Advance); the constructor 0x576f00
+// and the repaint 0x577180 reach the rest.  Ordinal name.
+// Mac RTTI names this class type_map_creation_bar (type_info of vtable data+0x4f340); formerly TRandomMapProgress.
+class type_map_creation_bar : public type_progress_bar {
+public:
+    std::vector<widget*> m_widgets;   // +0x0c
+    heroWindow* m_window;             // +0x1c
+    CSprite* m_barSprite;             // +0x20
+    // The last permille-ish position Draw painted, cached so a repaint at an
+    // unchanged position costs nothing.  Retail compares the fresh
+    // `done * 256 / total` against it and returns when they agree.
+    int m_drawnPosition;              // +0x24
+
+    type_map_creation_bar(int totalSteps);
+    virtual ~type_map_creation_bar();
+    virtual void setTotal(int totalSteps);
+
+    virtual void advance(int amount);
+    // Descriptive name inferred from the retained progress-bar repaint body.
+    void updateProgressBar();  // retail 0x577180
+};
+// The known fields fill 0x28 bytes. This extent reproduces the caller's
+// 0xa0 frame and progress receiver at ebp-0x5c (retail 0x5862ef); the
+// former speculative tail word enlarged both by four bytes. All retained
+// methods remain byte-identical without it.
+SIZE(type_map_creation_bar, 0x28);
+
+// Retail (0x576f00..0x577311) and Mac (0x16d654..0x16dba7) place
+// the methods between GetResourceBonusDescription and SavedGameExists.
+// Only GenerateRandomMap constructs this window. Keeping the class here
+// also leaves the popup header independent of the map generator.
 VA(0x00576F00, 0x190)
 MAC_ADDRESS(0x16d654, 0x21c)
 type_map_creation_bar::type_map_creation_bar(int totalSteps)
@@ -2779,11 +2803,9 @@ int CEnterNameEdit::OnKeyPress(message* msg)
 // Dreamcast attributes the early header bodies to struct.h, TextWdgt.h,
 // game.h and remote.h before SingleSelectionWindow.h. Reading the window
 // first swaps this and the player index here after restoring remove_hotkey.
-// Both ports call OnEnter before the base. With the progress bar and
-// saved-game helpers in their native locations, reading prefs.h with
-// the implementation headers swaps the inlined player index and this
-// pointer in OnKeyPress (99.89%). Both callers share the early declaration
-// of gConfig used for the lobby nickname.
+// With the progress bar in this file, the player list uses dxplay.h
+// directly. Pulling it through multiplayerwindow.h or reading prefs.h
+// ahead of the window still swaps the two reloads in OnKillFocus.
 VA(0x0057cee0, 0xFD)
 DC_ADDRESS(0x149290, 0x28)
 MAC_ADDRESS(0x186a58, 0x64)

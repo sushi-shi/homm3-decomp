@@ -139,10 +139,10 @@ the choice is listed here, to be revisited together.
 | source | window (bytes of bodies ahead of `terrain.h`) | filled by | what would replace it |
 | --- | --- | --- | --- |
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
-| `rmg.cpp` | the first mask 564 to 752 bytes of bodies ahead of `tryAddObject` (four masks behind `TRmgTreasureGroup::canFitObject`, `tryAddObject`, six masks; a mask is 188). The source's own stream ahead of `tryAddObject` has shrunk with every rewrite (82,180 until 2026-12-04, 81,233 on 2026-12-05, about 80,500 after the /Od forms of 2026-12-11), so the fill has changed with it: `exceptions.h`, `artifact.h`, `rmg_request.h` ahead of `rmg.h`, each in its time | since 2026-12-12 `rmg.h` stands ahead of the source's other headers: only `includes.h` and `<math.h>` precede it (the standard headers and the three helper headers behind it). Measured alternatives are in Round 4 below | the headers the original read ahead of the generator's; the window is one constraint on two unknowns and moves whenever a body ahead of `tryAddObject` changes its intermediate size |
+| `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | the standard library headers precede `rmg.h`, with the cell and zone methods in native order (see "The last three code spans" below) | the split of the two streams is inferred. Both the prefix and every source body up to `tryAddObject` affect the merge |
 | `rmg_river.cpp`, `rmg_road.cpp` | above 59,400 (behind the source's whole stream, whose last function is the guard at 57,744) | nothing: `rmg.h` reads `terrain.h` behind `<string>` and `<vector>`, which puts the first mask at 60,985 | not an inferred choice any more. Positions behind 59,400 do not all give the same object: `lineplacement.h`'s inline `~TRiverOp` and `~TRoadOp` stand at 93,757 of the precompiled stream, so a mask position below that gives guard, masks, destructor (now) and one above it gives guard, destructor, masks (`terrain.h` as the last include, until 2026-12-03). Retail folds that destructor into `~TRiverPlacementOp` and shows no body behind the masks, so it does not decide between the two |
-| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | nothing: `rmg.h` through `rmg_terrain.h` puts the first mask at 74,945, and the ten come out in that gap | not an inferred choice. The bounds recorded earlier (88,400 to 113,500, with 96,500 for `terrain.h` at the top of `objecttype.h`) were taken with another include order and have not been derived again for this one |
-| `rmg_voronoi.cpp` | 61,000 to 68,000, and `TRmgVector`'s operators and `getRmgSquaredDistance` either outside the precompiled part or ahead of offset 8,700 in it | the masks are met (66,333, through `rmg.h`); the operators are not: they are `rmg.h`'s, 26,300 behind the masks, and are deferred to the object's tail | the header that declared `TRmgPoint` and `TRmgVector` with their inline operators, read ahead of `<string>` and `<vector>` (see "The Voronoi source" below) |
+| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | `terrain.h` through the painter's own header | two earlier template bodies still follow the masks in the reconstruction |
+| `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
 
 Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
 would explain the three objects whose masks stand directly ahead of that
@@ -165,8 +165,8 @@ editor, and named by the claimed functions around them):
 
 | image | mask runs | sources that reach `rmg.h` | of those, no run in retail | runs without reaching `rmg.h` |
 | --- | --- | --- | --- | --- |
-| game | 90 | rmg (0x5357e0, deferred), random_object_placer (0x54df90), rmg_river (0x55ef20), rmg_road (0x55f490), rmg_terrain (0x5b7900), rmg_voronoi (0x5fdf50), singleselectionpopups, singleselectionwindow, scenarioinfo | none | 81: every other object with a run includes `terrain.h` itself |
-| h3maped | 116 | rmg (0x499bfb), random_object_placer (0x4af2b0), rmg_river (0x4b39db), rmg_road (0x4b4041), rmg_terrain (0x4ba6b5), rmg_voronoi (0x4cc3fa) | none | 110 |
+| game | 90 | rmg (0x5357e0, deferred), random_object_placer (0x54df90), rmg_river (0x55ef20), rmg_road (0x55f490), rmg_voronoi (0x5fdf50) | none | 85 |
+| h3maped | 116 | rmg (0x499bfb), random_object_placer (0x4af2b0), rmg_river (0x4b39db), rmg_road (0x4b4041), rmg_voronoi (0x4cc3fa) | none | 111 |
 | h3ccmped | 0 | none | none | none |
 
 The line-placement source (`rmg_support`, game 0x4f9be0, map editor
@@ -175,21 +175,23 @@ between levelupwindow's run (0x4f84b0) and mainmenu's (0x4faed0), the map
 editor's nothing between 0x45804c and 0x458fb1. Its include of `rmg.h` was
 this tree's and is gone, with `tiles.h`, which forwards to `rmg.h`; it
 reads `lineplacement.h`, `rmg_terrain_tile.h` and `TilePoint.h`, and names
-`<string>` itself for the guard that ends its game object (0x4fa570). The sources that read `rmg.h` no longer include
-`terrain.h` themselves, except the three selection-screen sources and the
-editor's `random_object_placer.cpp`, where the second include is inert.
-`build/layoutC/yx/retailmasks.py` (layout lane, ignored) prints the sets.
+`<string>` itself for the guard that ends its game object (0x4fa570).
 
-In `rmg`'s precompiled stream two header bodies still stand later than
-retail's: `TTerrainPlacementOp::TAbstractMap`'s destructor (retail 5.7 to
-6.7 KB behind the first mask, 0x5361a0; here 27.3 KB) and
-`type_random_map::getMapItem` (retail 21.3 to 22.0 KB, 0x5378e0; here
-36.0 KB). So in the original `rmg.h` `terrainplacement.h` followed
-`objecttype.h` at once (masks 1.9 KB, `objecttype.h` 4.0 KB), and 14.0 to
-14.7 KB of the bodies this tree reads between the masks and
-`type_random_map` were not there; `mapcell.h` alone is 14,261, which
-`advmgr_objects.h` brings in. Not applied: it reorders the includes of a
-header nine game units read.
+The terrain painter (game 0x5b7900, map editor 0x4ba6b5) gets the
+masks independently. The three selection-screen sources already included
+`terrain.h`. Only singleselectionwindow needs the generator's progress
+interface, which is declared by `progress_bar.h`.
+
+In `rmg` the destructor of `TTerrainPlacementOp::TAbstractMap` at 0x5361a0
+belongs 5.7 to 6.7 KB behind the first mask. With `terrainplacement.h`
+following `objecttype.h` the destructor now appears just ahead of the
+abstract generator constructor. The retail order has it just after the
+generator's deleting destructor. The target for
+`type_random_map::getMapItem` is 21.3 to 22.0 KB behind the masks
+(0x5378e0). Including the resource and artifact declarations directly
+instead of going through `advmgr_objects.h` removes `mapcell.h`'s 14,261
+bytes of bodies here, but changes three bytes of the placement rule
+vector's `copy_backward` (0x54dbc0). That change is still open.
 
 ### The Voronoi source
 
@@ -221,9 +223,8 @@ source's stream has already passed its offset; the callers stand below
   whose precompiled part holds `<iostream>`'s two initializers, and `rmg`
   does not run them, so `rmg` wrote its own `.pch`.
 
-Not applied: the first reading moves 250 lines of `rmg.h` into a new
-header, the second needs the terrain-placement source's original include
-block.
+The first reading is now implemented. The second would also need a matching
+prefix in the terrain-placement source.
 
 Two more facts bear on it (2026-12-03):
 
@@ -240,9 +241,7 @@ Two more facts bear on it (2026-12-03):
   behind `getRmgPointOrientation` gives retail's place, but `addSite`
   (exact) falls to 95.43%: its expanded `isPointOnSegment` has the shape of
   a callee whose body was visible. So `getRmgPointOrientation` is `inline`,
-  defined directly ahead of `getRmgSquaredDistance`; in this tree it is an
-  ordinary function of the source, which gives the same place for it and
-  leaves the other body in `rmg.h`.
+  defined directly ahead of `getRmgSquaredDistance`.
 - That narrows both readings to one requirement: the seven bodies (five
   operators, orientation, distance) had stream offsets below `addSite`'s
   referrals, that is below about 8,000, while the masks stood at 61 to 68
@@ -250,10 +249,11 @@ Two more facts bear on it (2026-12-03):
   `vector::insert`'s (51,690), the first kept template body behind
   `buildVertices`; the two predicates are what demands the low offset.
 
-Still not applied: making `getRmgPointOrientation` inline in `rmg.h` puts it
-in the precompiled stream beside the others, 26 KB behind the masks, and
-moves it from the right place to the tail until the header question is
-answered.
+The shared header now contains the planar types, operators and predicates.
+Reading it first in the Voronoi source recovers the retained order
+0x5fdae0, 0x5fdb10, 0x5fdb40, 0x5fdcb0 through 0x5fdd40. The map editor
+expands orientation everywhere. The three-dimensional map position
+remains in `rmg.h`.
 
 ## Seer hut: two objects
 
@@ -1647,6 +1647,32 @@ the two extra copies (144 bytes) are gone, and the separate search erase
 accounts for another 64 bytes. The remaining 144 bytes missing from
 `.text` are three aligned spans at 0x4b66d0, 0x5324b0 and 0x5b8060.
 The file size, section offsets, import tables and resource bytes agree.
+
+### The last three code spans
+
+Starting at 388bfc2a5, three missing copies of 48 aligned bytes each
+accounted for the remaining size difference. The existing link line and
+folding rules are unchanged.
+
+| Retail address | Evidence for the separate copy |
+| --- | --- |
+| 0x4b66d0 | The vtable at 0x63e60c points to a deleting destructor distinct from the wrapper at 0x41bed0. Declaring the empty destructor of `t_initialize_failure` puts its body ahead of the wrapper. The imported `CImmMouse` destructor name then enters the wrapper checksum (0x8fb1c917). This spelling is inferred. |
+| 0x5324b0 | Mac 0x22ed88 and SoD 3.1 0x5f89a0 place the road adapter's `getSize` between `setLineType` and `getTile`. The river constructor now follows the road adapter's `getTerrain`. Its new names distinguish the road and river getters (0xa084cf76 and 0xf0815961). The two `getSize` methods still fold together. |
+| 0x5b8060 | SoD 3.1 places the byte vector's `_Ufill` (0x6c26b0) after the packed cell erase (0x6c2510). The painter needs `TilePoint.h` and the placement interface. Pulling in the generator's disabled-key vector through `tiles.h` had introduced the specialization too early. The following string erase now distinguishes this copy from 0x48db70. |
+
+The editor emits the three tile setters immediately after their callers.
+In SoD 3.1 they occur in the header helper run. Conversely, Mac 0x22d26c
+and 0x22d308 and SoD 3.1 0x5f6c00 and 0x5f6cb0 place the cell's
+`removeObject` and `getObjectType` between `clear` and the map constructor.
+Both builds also place the template zone's constructor, destructor,
+town selection and connection lookup together. With these definitions
+and the treasure group methods in native order the game emits four
+terrain masks before `tryAddObject` and six after it.
+
+The link now accounts for the complete 0x2385fa bytes of code with no
+missing or extra spans. Headers, imports, resources, section sizes and the
+initializer sequence agree. Code order, static data and addresses still
+differ. A span identified by its body may be linked at another address.
 
 ### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
 
