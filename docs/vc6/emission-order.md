@@ -317,6 +317,29 @@ expanded, an address, a vtable). A precompiled header's bodies keep the
 offsets of the `/Yc` compile and a `/Yu` compile starts its own stream at 0;
 both stand on the one axis.
 
+A file-static function is needed the way an inline one is (lane OL1,
+2026-12-12): `philai`'s `valueOfTownVisitBonuses`, defined between
+`value_of_reinforcing` and `ValueOfTreasure`, came out ahead of
+`AI_value_of_event` as an external definition and behind
+`value_of_reinforcing` once `static`, as retail has it (0x52b1e0); the
+file's other static helpers follow `AI_value_of_event` in their definition
+order, as the /Od SoD 3.1 game defines them. So a run of static or inline
+bodies behind a function, in retail, gives their definition order, and an
+ordinary function standing among them was static.
+
+Inline virtual members of a class whose inline constructor a window's
+constructor expands come out behind that constructor, at their definition
+offsets, ahead of what the compiler writes while reading the window's
+constructor (its deleting destructor) when they are defined ahead of it.
+`combatwindow`, `swapmgr` and `multiplayerwindow` show it: the chat edit's
+`OnKeyPress`, `SendChat`, ... stand between the window's constructor and its
+deleting destructor (0x472600, 0x5ae370, 0x50ed60) only as inline bodies at
+their Dreamcast lines; as ordinary definitions behind the constructor they
+followed the deleting destructor. A deleting destructor is written where the
+class's first constructor or destructor body is read: an ordinary or inline
+constructor defined earlier (`ai_tactical`'s enemy-caster constructor) moves
+it ahead of the constructor that retail has first.
+
 Where it is, in the front end (image base 0x10400000):
 
 - 0x10417b66..0x10417bbe, at the start of a function body: `ftell` of the
@@ -642,6 +665,22 @@ What retail shows with these rules:
 - `Campaign`: `bitset<144>`'s reference assignment and `set` lead
   `bitset<145>`'s (0x40f4e0, 0x40f940): `artifact.h`'s combination record
   instantiates `bitset<kNumArtifacts>` before the crossover's creature plane.
+
+**Indirection rounds (lane OL1, 2026-12-12).** A member reached through
+one more inline member is written one round later. `bitset<N>::_Xran` is
+written in the round after `test`: the source calling `test` puts `_Xran` in
+round 2, `operator[]` (const, or the non-const `reference` and its bool
+conversion) in round 3. `ai_player`'s `bitset<9>::_Xran` follows
+`bitset<144>`'s and the vector insert group (0x4346d0, 0x4347a0, 0x434ad0)
+only with the alliance tests written as `[]`, which the /Od SoD 3.1 body
+(0x466370) calls. `game` shows the reverse: retail writes `bitset<4>::test`
+in round 1 (0x4cf960, behind `bitset<28>`'s round-1 members) and `_Xran` in
+round 2, and its out-of-line `test` call in `readMapPlayerSlot` (0x4c3fd1) is
+what the tree's `[]` form also leaves; the class position (after
+`bitset<28>`, which game.cpp instantiates in a function body) and the direct
+`test` reference are both open: `gamecontext.h`'s `TGameContextFeatures`
+instantiates `bitset<4>` at the top, and a direct `.test` at 0x4c3ef0
+inlines it (`readMapPlayerSlot` 97.25%).
 
 ## Inline bodies of a precompiled header (2026-12-07)
 

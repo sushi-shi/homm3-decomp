@@ -1062,6 +1062,78 @@ Found, not applied:
   names. The cells and names that remain have no native spelling: closing
   `.bss` needs names chosen by bucket, a decision for the whole image.
 
+### Round 5: function emission order (lane OL1, 2026-12-12)
+
+Relinked from origin 16c4b7caf plus the batch it was rebased on. Scratch:
+`/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OL1/`
+(`relink.sh TAG`; `objorder.py REPORT OBJ` lists an object's placed
+contributions in candidate order with retail addresses, `rrange.py REPORT LO
+HI` retail order with the candidate object, `odrange.py LO HI` the /Od SoD
+3.1 functions of a range with their pairings, `refs.py OBJ RE` the sections
+whose relocations name a symbol, `ppgrep.py FILE.i RE` a preprocessed
+source's matches with their header lines, `rcallers.py EXE VA..` call
+sites). `code-order` 202 -> 190, `data-order` (the exception records) 10 ->
+8, `code-absent` 0, every game function's bytes as before.
+
+Applied (each object exact):
+
+- `ai_player`: the alliance alignment tests index the bitset (`[]`), as the
+  /Od SoD 3.1 `get_value` (0x466370) does; `bitset<9>::_Xran` then follows
+  `bitset<144>`'s (rule in [emission order](../vc6/emission-order.md),
+  "Indirection rounds"). Its exception record row is gone.
+- `campaignbrief`: `ScenarioStruct` and `CampaignHeaderStruct` are defined in
+  `customcampaign.h` behind `SCampaign` (the /Od getter run and retail's
+  0x45a3e0 order). Every game unit keeps its bytes.
+- `customcampaign`: `MapTextStruct::read` stands ahead of the scenario
+  constructor (/Od 0x4ef5e0, Mac 0x93ea0), which puts
+  `readLengthPrefixedString` at retail's 0x485d90; its record row is gone.
+- `philai`: `MoveHero` between `move_hero` and the selector (Mac, Dreamcast);
+  `value_of_bank` and `value_of_move_source` at their /Od SoD places;
+  `valueOfTownVisitBonuses` file-static.
+- `smackmgr`: `drawSmackerFrame` in the namespace block ahead of
+  `restartSmacker` (Mac).
+- `combatwindow`, `swapmgr`, `multiplayerwindow`: the chat edits' members are
+  inline bodies at their Dreamcast lines (see emission order); in
+  `combatwindow` the edit's constructor is defined behind them, which puts
+  its implicit destructor (0x472890) between `UpdateScreen` and the window's
+  deleting destructor.
+- `ai_tactical`: the enemy caster's constructor behind the public one
+  (Dreamcast, Mac).
+
+Found, not applied (each moves `CEnterNameEdit::OnKillFocus`, 0x57cee0, out
+of its handle window: exact at -1..-33 relative to the state either change
+gives, i.e. it sits on the edge, and `create_artifact_widgets` the same way
+for the first):
+
+- `campaignbrief`'s `~NewSMapHeader` (0x45ad00, behind `SGameSetupOptions()`,
+  ahead of `??_GTCampaignBrief`): `CampaignScenarioPreview() {}`, a user
+  constructor that writes the base's destructor when the class is read,
+  gives retail's whole run (campaignbrief 53/53); one declaration handle in
+  `game.h`.
+- `singleselectionwindow`'s `type_map_creation_bar::advance` (0x577320,
+  behind `setTotal`; Mac 0x16dba8 behind 0x16db84): defined there and not in
+  the class, the run is retail's. Patch:
+  `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OL1/creationbar_advance.patch`.
+
+Open, with what is known:
+
+- `scenarioinfo`: retail runs `CAdvancedOption::Draw`, its deleting and plain
+  destructors, then the dialog's (0x5693a0..0x569800). The tree writes both
+  deleting destructors while reading the dialog's constructor; `Draw` as an
+  inline body ahead of that constructor moves only `Draw`. A form that
+  matches needs the edit's constructor read behind `Draw` and its destructor
+  inline before the dialog's constructor; no native evidence for it.
+- `customcampaign`'s template tail: `basic_streambuf::_Init` ahead of
+  `vector<bool>::insert` (0x48bea0, 0x48bf00) and `bitset<145>::_Tidy`
+  behind `vector<hero>::_Ucopy` (0x48d480): class instantiation order, not
+  settled.
+- `game`'s `bitset<4>` row: see emission order, "Indirection rounds".
+- `netmsg`: retail has `??_Et_net_file` ahead of `~t_net_file` (0x512ad0,
+  0x512b00); the out-of-class destructor writes it behind itself.
+- Most other in-object rows of the list name a fold survivor on one side
+  (deleting destructors, 16-byte bodies, template members of equal shape):
+  lane OL3's.
+
 ## Fold survivors
 
 Which copy `/OPT:ICF` keeps decides about half of the game's code-order
