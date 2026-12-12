@@ -151,6 +151,8 @@ DATA(0x00681628) bool gbKeepAlive = true;
 // CMPEdit owns the focus-ring links and navigation slots shared by the
 // multiplayer and hot-seat edits. Retail tables 0x640184/0x640130/0x640210
 // share SetFocus (0x510890), OnNextEdit (0x510850), and OnPrevEdit (0x510870).
+// The high-score edit uses the same three addresses. Defining the methods
+// in the class, in DC line order, lets LINK fold them with CHighScoreEdit.
 // DC CHotSeatEdit::OnKeyPress calls CMPEdit::OnKeyPress directly at line 861.
 // Different constructor expansion in CMPInputDlg and CHotSeatDlg does not
 // establish different base classes; keep the common base and its real calls.
@@ -160,10 +162,21 @@ private:
     CMPEdit* m_prevEdit;   // +0x74
 
 public:
+    VA(0x00510760, 0x62)
+    DC_ADDRESS(0x102014, 0xa0)
+    DC_LOC(263, 4)
     CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-            char* fontName, font::TColor color, unsigned justification,
-            char* backgroundIcon, int backgroundFrame, int textWidgetId,
-            int textWidgetStyle, int readType, int insetX, int insetY);
+            char* fontName, font::TColor color,
+            unsigned justification, char* backgroundIcon,
+            int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
+            int insetX, int insetY)
+        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
+                          backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
+                          insetX, insetY)
+    {
+        m_nextEdit = NULL;
+        m_prevEdit = NULL;
+    }
 
     // DC 0x1020b8 stores the argument at this+0x70.
     DC_ADDRESS(0x1020b4, 0x6)
@@ -174,10 +187,62 @@ public:
     DC_ADDRESS(0x1020bc, 0x6)
     DC_LOC(274, 2)
     void SetPrevEdit(CMPEdit* pPrevEdit) { m_prevEdit = pPrevEdit; }
-    virtual void SetFocus(bool state);
-    virtual int OnKeyPress(message* msg);
-    virtual void OnNextEdit();
-    virtual void OnPrevEdit();                   // slot 20, retail 0x510870
+
+    // Mac 0x21cecc, slot 15 of the RTTI-named CMPEdit vtable, is this handler
+    // with Mac key codes: up arrow (0x7e) moves to the previous edit without a
+    // shift test; tab, return and down arrow (0x30, 0x24, 0x7d) move to the next.
+    VA(0x005107d0, 0x73)
+    DC_ADDRESS(0x1020c4, 0x98)
+    MAC_ADDRESS(0x21cecc, 0x88)
+    DC_LOC(279, 27)
+    virtual int OnKeyPress(message* msg)
+    {
+        if (!focus)
+            return 0;
+
+        if ((HIWORD(GetKeyState(VK_SHIFT)) && msg->codeX == KEYCODE_TAB)
+            || msg->codeX == KEYCODE_KP_8) {
+            OnPrevEdit();
+            return 1;
+        }
+
+        if (msg->codeX == KEYCODE_TAB || msg->codeX == KEYCODE_ENTER
+            || msg->codeX == KEYCODE_KP_2) {
+            OnNextEdit();
+            return 1;
+        }
+
+        return textEntryWidget::OnKeyPress(msg);
+    }
+
+    VA(0x00510850, 0x1B)
+    DC_ADDRESS(0x10215c, 0x28)
+    MAC_ADDRESS(0x219b98, 0x40)
+    DC_LOC(309, 11)
+    virtual void OnNextEdit()
+    {
+        if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
+            parentWindow->SetFocus(m_nextEdit->id);
+    }
+
+    VA(0x00510870, 0x1B)
+    DC_ADDRESS(0x102184, 0x28)
+    MAC_ADDRESS(0x219bd8, 0x40)
+    DC_LOC(322, 11)
+    virtual void OnPrevEdit()
+    {
+        if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
+            parentWindow->SetFocus(m_prevEdit->id);
+    }
+
+    VA(0x00510890, 0x10)
+    DC_ADDRESS(0x1021ac, 0x18)
+    MAC_ADDRESS(0x21cf54, 0x20)
+    DC_LOC(335, 5)
+    virtual void SetFocus(bool state)
+    {
+        textEntryWidget::SetFocus(state);
+    }
 };
 
 class CMPInputEdit : public CMPEdit {
@@ -257,90 +322,138 @@ public:
     textWidget* header2;   // +0x5c
     textWidget* rollover;  // +0x60
 
-    // DC OnHost/OnJoin retain calls to this source constructor, while
-    // Complete expands it only in OnSearch. Standard inline gives VC6 those
-    // three natural decisions; the prior forced-inline reconstruction required
-    // artificial caller pins.
-    inline CMPInputDlg(int maxChars1, int maxChars2);
-    virtual ~CMPInputDlg();
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
-    virtual textWidget* GetRolloverWidget();
-    bool OnOK();
-    virtual void UpdateOK();  // slot 14, retail 0x510980
-    inline void DisableOK();
+    // Dreamcast places this class's methods in one run from line 418
+    // through 523. The constructor expands in OnSearch and remains a
+    // call in OnHost and OnJoin. The deleting destructor follows UpdateOK.
+    VA(0x00510060, 0x6F7)
+    DC_ADDRESS(0x1022f4, 0x424)
+    DC_LOC(418, 45)
+    CMPInputDlg(int maxChars1, int maxChars2)
+        : CHeroWindowEx(284, 194, 232, 212,
+                        SAVEBACK | DROP_SHADOW)
+    {
+        // Dead in retail (never read; SoD 3.1 /Od 0x5c1280, unconfirmed in
+        // Complete): a first local zeroed here that nothing reads (name not
+        // recovered).
+        int unused = 0;
+
+        Widgets.reserve(6);
+        Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
+                                           "MuDialog.pcx", 0x800));
+
+        field1 = new CMPInputEdit(17, 66, 198, 23, maxChars1, "", "smalfont.fnt",
+                                  font::WHITE, 0, NULL, 0, FIELD1_ID, 0x100, 0, 7, 5);
+        field2 = new CMPInputEdit(17, 115, 198, 23, maxChars2, "", "smalfont.fnt",
+                                  font::WHITE, 0, NULL, 0, FIELD2_ID, 0x100, 0, 7, 5);
+        field1->SetNextEdit(field2);
+        field2->SetNextEdit(field1);
+        field1->SetPrevEdit(field2);
+        field2->SetPrevEdit(field1);
+
+        header1 = new textWidget(17, 43, 198, 18, "", "smalfont.fnt", font::WHITE,
+                                 -1, font::CENTER_JUSTIFIED, 0, 8);
+        header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
+                                 -1, font::CENTER_JUSTIFIED, 0, 8);
+
+        Widgets.push_back(field1);
+        Widgets.push_back(field2);
+        Widgets.push_back(header1);
+        Widgets.push_back(header2);
+        Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
+                                     false, 28, 2));
+        Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
+                                     false, 1, 2));
+
+        rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
+                                  ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
+        Widgets.push_back(rollover);
+
+        AddWidgetsToMessageStream();
+        SetFocus(field1->id);
+        field1->SetAutoDraw(true);
+        field2->SetAutoDraw(true);
+        GetWidget(OKAY_ID)->set_help_text(gMPHelp[2].Rollover, NULL, false);
+        GetWidget(BACK_ID)->set_help_text(gMPHelp[3].Rollover, NULL, false);
+    }
+
+    VA(0x005108a0, 0x4E)
+    DC_ADDRESS(0x102718, 0x44)
+    MAC_ADDRESS(0x21c320, 0x78)
+    DC_LOC(465, 3)
+    virtual ~CMPInputDlg()
+    {
+        delete_widgets();
+    }
+
+    VA(0x005108f0, 0x72)
+    DC_ADDRESS(0x10275c, 0x58)
+    MAC_ADDRESS(0x21ce04, 0xc0)
+    DC_LOC(470, 20)
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag)
+    {
+        switch (id) {
+        case OKAY_ID:
+            if (OnOK()) {
+                bExitFlag = true;
+                gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
+                return 1;
+            }
+            break;
+
+        case BACK_ID:
+            bExitFlag = true;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+            return 1;
+        }
+
+        return 0;
+    }
+
+    // DC keeps this source helper out of line and OnWidgetDeselect calls it;
+    // Complete inlines it (the active-field/empty-text guard).
+    DC_ADDRESS(0x1027b4, 0x38)
+    DC_LOC(493, 10)
+    bool OnOK()
+    {
+        if (field1->status & widget::WIDGET_ACTIVE) {
+            if (!strlen(field1->GetText()))
+                return false;
+        }
+        return true;
+    }
+
+    VA(0x00510970, 0x4)
+    DC_ADDRESS(0x1027ec, 0x6)
+    MAC_ADDRESS(0x21cec4, 0x8)
+    DC_LOC(505, 1)
+    virtual textWidget* GetRolloverWidget()
+    {
+        return rollover;
+    }
+
+    VA(0x00510980, 0x5D)
+    DC_ADDRESS(0x1027f4, 0x78)
+    MAC_ADDRESS(0x219ae0, 0xb8)
+    DC_LOC(508, 11)
+    virtual void UpdateOK()
+    {
+        if (field1->status & widget::WIDGET_ACTIVE) {
+            if (!strlen(field1->GetText()))
+                GetWidget(OKAY_ID)->enable(false);
+            else
+                GetWidget(OKAY_ID)->enable(true);
+            DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        }
+    }
+
+    DC_ADDRESS(0x10286c, 0x24)
+    DC_LOC(521, 3)
+    void DisableOK()
+    {
+        GetWidget(OKAY_ID)->enable(false);
+    }
 };
 SIZE(CMPInputDlg, 0x64);
-
-VA(0x00510060, 0x6F7)
-DC_ADDRESS(0x1022f4, 0x424)
-DC_LOC(418, 45)
-inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
-    : CHeroWindowEx(284, 194, 232, 212,
-                    SAVEBACK | DROP_SHADOW)
-{
-    // Dead in retail (never read; SoD 3.1 /Od 0x5c1280, unconfirmed in
-    // Complete): a first local zeroed here that nothing reads (name not
-    // recovered).
-    int unused = 0;
-
-    Widgets.reserve(6);
-    Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
-                                       "MuDialog.pcx", 0x800));
-
-    field1 = new CMPInputEdit(17, 66, 198, 23, maxChars1, "", "smalfont.fnt",
-                              font::WHITE, 0, NULL, 0, FIELD1_ID, 0x100, 0, 7, 5);
-    field2 = new CMPInputEdit(17, 115, 198, 23, maxChars2, "", "smalfont.fnt",
-                              font::WHITE, 0, NULL, 0, FIELD2_ID, 0x100, 0, 7, 5);
-    field1->SetNextEdit(field2);
-    field2->SetNextEdit(field1);
-    field1->SetPrevEdit(field2);
-    field2->SetPrevEdit(field1);
-
-    header1 = new textWidget(17, 43, 198, 18, "", "smalfont.fnt", font::WHITE,
-                             -1, font::CENTER_JUSTIFIED, 0, 8);
-    header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
-                             -1, font::CENTER_JUSTIFIED, 0, 8);
-
-    Widgets.push_back(field1);
-    Widgets.push_back(field2);
-    Widgets.push_back(header1);
-    Widgets.push_back(header2);
-    Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
-                                 false, 28, 2));
-    Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
-                                 false, 1, 2));
-
-    rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
-                              ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
-    Widgets.push_back(rollover);
-
-    AddWidgetsToMessageStream();
-    SetFocus(field1->id);
-    field1->SetAutoDraw(true);
-    field2->SetAutoDraw(true);
-    GetWidget(OKAY_ID)->set_help_text(gMPHelp[2].Rollover, NULL, false);
-    GetWidget(BACK_ID)->set_help_text(gMPHelp[3].Rollover, NULL, false);
-}
-
-// DC keeps this source helper out of line and OnWidgetDeselect calls it;
-// Complete inlines it (the active-field/empty-text guard).
-DC_ADDRESS(0x1027b4, 0x38)
-DC_LOC(493, 10)
-inline bool CMPInputDlg::OnOK()
-{
-    if (field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(field1->GetText()))
-            return false;
-    }
-    return true;
-}
-
-DC_ADDRESS(0x10286c, 0x24)
-DC_LOC(521, 3)
-inline void CMPInputDlg::DisableOK()
-{
-    GetWidget(OKAY_ID)->enable(false);
-}
 
 // The CHotSeatDlg helpers DC keeps out of line (GetPlayerCount,
 // UpdateOK, OnKillFocus), inlined into CHotSeatEdit's two overrides below.
@@ -1185,139 +1298,10 @@ bool TMultiPlayerWindow::OnHost()
     return true;
 }
 
-VA(0x00510760, 0x62)
-DC_ADDRESS(0x102014, 0xa0)
-DC_LOC(263, 4)
-CMPEdit::CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-                 char* fontName, font::TColor color,
-                 unsigned justification, char* backgroundIcon,
-                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
-                 int insetX, int insetY)
-    : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
-                      backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
-                      insetX, insetY)
-{
-    m_nextEdit = NULL;
-    m_prevEdit = NULL;
-}
-
-// Mac 0x21cecc, slot 15 of the RTTI-named CMPEdit vtable, is this handler
-// with Mac key codes: up arrow (0x7e) moves to the previous edit without a
-// shift test; tab, return and down arrow (0x30, 0x24, 0x7d) move to the next.
-VA(0x005107d0, 0x73)
-DC_ADDRESS(0x1020c4, 0x98)
-MAC_ADDRESS(0x21cecc, 0x88)
-DC_LOC(279, 27)
-int CMPEdit::OnKeyPress(message* msg)
-{
-    if (!focus)
-        return 0;
-
-    if ((HIWORD(GetKeyState(VK_SHIFT)) && msg->codeX == KEYCODE_TAB)
-        || msg->codeX == KEYCODE_KP_8) {
-        OnPrevEdit();
-        return 1;
-    }
-
-    if (msg->codeX == KEYCODE_TAB || msg->codeX == KEYCODE_ENTER
-        || msg->codeX == KEYCODE_KP_2) {
-        OnNextEdit();
-        return 1;
-    }
-
-    return textEntryWidget::OnKeyPress(msg);
-}
-
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x21b77c, 0x60, IMPLICIT_DTOR, CMPEdit)
-
-VA(0x00510850, 0x1B)
-DC_ADDRESS(0x10215c, 0x28)
-MAC_ADDRESS(0x219b98, 0x40)  // ; m_nextEdit/status/id + parent SetFocus
-DC_LOC(309, 11)
-void CMPEdit::OnNextEdit()
-{
-    if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
-        parentWindow->SetFocus(m_nextEdit->id);
-}
-
-VA(0x00510870, 0x1B)
-DC_ADDRESS(0x102184, 0x28)
-MAC_ADDRESS(0x219bd8, 0x40)  // ; m_prevEdit/status/id + parent SetFocus
-DC_LOC(322, 11)
-void CMPEdit::OnPrevEdit()
-{
-    if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
-        parentWindow->SetFocus(m_prevEdit->id);
-}
-
-VA(0x00510890, 0x10)
-DC_ADDRESS(0x1021ac, 0x18)
-MAC_ADDRESS(0x21cf54, 0x20)
-DC_LOC(335, 5)
-void CMPEdit::SetFocus(bool state)
-{
-    textEntryWidget::SetFocus(state);
-}
-
-VA(0x005108a0, 0x4E)
-DC_ADDRESS(0x102718, 0x44)
-MAC_ADDRESS(0x21c320, 0x78)
-DC_LOC(465, 3)
-CMPInputDlg::~CMPInputDlg()
-{
-    delete_widgets();
-}
-
-VA(0x005108f0, 0x72)
-DC_ADDRESS(0x10275c, 0x58)
-MAC_ADDRESS(0x21ce04, 0xc0)
-DC_LOC(470, 20)
-int CMPInputDlg::OnWidgetDeselect(int id, bool& bExitFlag)
-{
-    switch (id) {
-    case OKAY_ID:
-        if (OnOK()) {
-            bExitFlag = true;
-            gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
-            return 1;
-        }
-        break;
-
-    case BACK_ID:
-        bExitFlag = true;
-        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
-        return 1;
-    }
-
-    return 0;
-}
-
-VA(0x00510970, 0x4)
-DC_ADDRESS(0x1027ec, 0x6)
-MAC_ADDRESS(0x21cec4, 0x8)
-DC_LOC(505, 1)
-textWidget* CMPInputDlg::GetRolloverWidget()
-{
-    return rollover;
-}
-
-VA(0x00510980, 0x5D)
-DC_ADDRESS(0x1027f4, 0x78)
-MAC_ADDRESS(0x219ae0, 0xb8)
-DC_LOC(508, 11)
-void CMPInputDlg::UpdateOK()
-{
-    if (field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(field1->GetText()))
-            GetWidget(OKAY_ID)->enable(false);
-        else
-            GetWidget(OKAY_ID)->enable(true);
-        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    }
-}
 
 VA_COMPGEN(0x005109e0, 0x21, SCALAR_DELETING_DTOR, CMPInputDlg)
 
