@@ -1134,6 +1134,87 @@ Open, with what is known:
   (deleting destructors, 16-byte bodies, template members of equal shape):
   lane OL3's.
 
+### Round 6: `.bss` names chosen by bucket (lane OL2, 2026-12-12)
+
+The decision (user, 2026-12-12): a cell with no native spelling anywhere
+takes a name in the project's style for that kind of object, descriptive
+where its use is known and neutral where nothing reads it, chosen among the
+natural candidates whose walk key lands in retail's window. Native names,
+scope numbers and storage class come first. Each such name carries a
+"Name chosen for its .bss bucket; no native spelling" comment. Scratch:
+`/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OL2/`
+(`bk.py` buckets, `fit.py PREFIX LO-HI..` candidates, `sc.py FUNC NAME:T`
+local-static keys by scope number, `odbss.py LO HI` the /Od SoD 3.1 cells
+around a retail range, `guardshift.py` guard windows, `dump.sh TAG` the
+per-object state after `relink.sh TAG`).
+
+| measure (game) | 16c4b7caf | after |
+| --- | ---: | ---: |
+| `bss-misplaced` | 207 | 112 |
+| `bss-size` | 96 | 0 |
+| `section-sizes` | 1,248 | 1,152 |
+
+Every function stays exact (4,830 game; the map editor's rmg, rmg_river and
+rmg_road keep their bytes).
+
+| object | cell(s) | window | name | evidence |
+| --- | --- | --- | --- | --- |
+| newgame | five unread dwords behind Rock, Snow, Swamp, Water, Grass | 207..242, 263..466, 529..793, 833..951, 953..990 | `g_newGameUnreadStatus` (238), `..Type` (437), `..Index` (694), `..Mode` (866), `..Timer` (964) | no native name; /Od SoD 3.1 has the gaps |
+| campaignwindow | Dreamcast's `x`, `q` | 263..466, 529..793 | native; declared in the hover-change block (scope `?BK@`: x 324, q 558) | Dreamcast declares both at the handler's top (`?1?`), where q (410) walks ahead of Rough; the top plus q in that block, or q inside `WIDGET_DESELECT` (564), fit as well |
+| mainmenu | the open-menu pointer | 529..793 | `g_activeMainMenu` (537) | Dreamcast's `mainMenu` (295) is kb.obj's |
+| cmbtmgr | unread dword Grass..Sand; one behind the walk | 953..990; explicit zero | `g_combatUnreadTime` (975); `g_combatUnreadZero = 0` | Dreamcast has the first, unnamed |
+| advmgr | unread dwords Rough..Swamp, Subterranean..USMsg | 468..527, 795..826 | `g_advManagerUnreadFlag` (478), `g_advManagerUnreadOffset` (808) | Dreamcast's `long XInc` (471) would reach the first but is 127 in its `.data` |
+| game | two walked, four zeros ahead of `gbGameOver` | 263..466, 529..771; zeros | `g_gameUnreadValue` (325), Dreamcast's `saveBuffer2` (540); zeros Dreamcast's `bMapInitialized`, `saveBuffer`, then `g_gameUnreadZeroFirst`/`Second` | placed behind every body: ahead of them `TransmitSaveGame` leaves its handle window (99.98) |
+| tradpost | hero, left-denomination flag, pane selector; one unread | 88..205, 207..242, 438..466; 833..951 | `g_dealHero` (99), `g_dealLeftDenom` (210), `g_tradePane` (453); `g_marketUnreadFlag` (852) | the role names of 70519fb75 broke the fit of 91647dd9f's |
+| townmgr | two walked pairs, three zeros behind `townCheat` | 529..673, 851..951; zeros | `g_townUnreadX`/`Y` (567, 552), `g_townUnreadStart`/`End` (949, 869), `g_townUnreadZeroFirst..Third` | tradpost's `.bss` starts at its Lava mask (0x6aaa6c), Dreamcast's 0x7c bytes |
+| ai_player | the `type_AI_initializer` object; unread dword | 263..466; 582..652 | `AI_initializer` (300); `g_aiPlayerUnreadValue` (640) | Dreamcast's `.bss` has the first cell |
+| rmg_river, rmg_road | the `TLineTilesetTraits` objects | 263..466, 529..793 | `g_rmgRiverLineTileTraits` (374), `g_rmgRoadLineTileTraits` (558) | Loki keeps them private |
+| rmg | per-map and per-zone count tables | 263..466, 529..793 | `g_rmgMapCountLimits` (294), `g_rmgZoneCountLimits` (580) | the role names were the other way round |
+| seerhuttext | the quest-guard column table | ..265 | `g_questGuardColumns` (183) | the old name also cost 4 bytes of alignment |
+
+Open, all of them counter, scope or anonymous-namespace questions, none a
+name a bucket can choose:
+
+- **drawing** (closed): a3842f895 made `combatManager::wallCell` a class
+  static (Dreamcast's declaration), which gives every reader of `cmbtmgr.h`
+  one guard number more (data layout: +1 per static data member declared
+  and not defined in the unit); drawing's `UpdateMouseGrid` guard became
+  `$S101` (829) and walked behind Subterranean, where retail has it between
+  Swamp and Subterranean (`$S100`, 653). Retail's guard decides for
+  Complete: `wallCell` is a namespace-scope table again, declared ahead of
+  the class (`bss-misplaced` 118 -> 112).
+- **philai**: `CheckDoMain`'s guard (`$S77` before a3842f895, `$S78` with
+  `mouseManager::iHotSpot` declared in `mousemgr.h`, which philai reads)
+  needs 263..334: `$S87`, `$S93` or `$S41`/`$S42`; it fit neither before.
+- **rmg**: `riverDeltaOffsets` needs 244..261, which no scope number of
+  `createRiverToOutlet` gives under that name, and its guard 833..951
+  (`$S66` at scopes 6, 7, 60, 72, or `$S60`/`$S76` at the present `?CF@`);
+  the anonymous namespace (`g_rmgDirections`, `g_rmgShipyardWaterOffsets`)
+  walks between Lava and Rock (31..205), its number is unknown; 0x69cdbc
+  is the 8-byte alignment of `g_rmgDirections`.
+- **campaignbrief**: retail needs `flashTime` in 31..205 and `x`/`q` one in
+  263..466 and one in 722..793. Function scope (`?1?`) gives 633, 856, 930
+  (Dreamcast's own `.bss` puts all three at `?1?` under its `YA` name).
+  `flashTime` fits only at scopes 3, 4, 5, 20, 31, 32, all behind a block
+  its first use (`bSetupFlash`) precedes; no return or parameter spelling
+  of the handler fits both campaign handlers at `?1?`.
+- **artifact, herodefs, creaturetype, spelldefs, objecttype, rmg_terrain,
+  forcefeedback**: their keys carry the anonymous namespace's number
+  (`?%C:\Dev\Heroes 3 Exp 2\Game\<file><number>`), unknown; artifact's
+  retail order now costs the candidate 8 bytes of alignment.
+- **cspriteframe**: guard and static scope numbers (lane OV4's sweep).
+- **objnames**: `/Yu` of its leading block (round 3); the `/Yc` creator is
+  open.
+- **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
+  (20 rows): the tool's crosswise mask pairing (rounds 3, 4).
+- **gzfile's `errno`** (0x6ab15c): retail's cell is a contribution between
+  Victor's last `.bss` and libcpmt's, i.e. a zlib library member's (an
+  explicit zero; a C tentative definition would be COMMON). The tree
+  defines it in gzfile.cpp, among the game objects (8 bytes there, 4 at
+  the end). Moving it means a zlib member that defines it: vendor stays
+  pristine, and a new C object would change the Rich count (8168 C); not
+  applied.
+
 ## Fold survivors
 
 Which copy `/OPT:ICF` keeps decides about half of the game's code-order
