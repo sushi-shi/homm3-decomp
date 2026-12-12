@@ -517,6 +517,19 @@ void type_map_creation_bar::setTotal(int totalSteps)
     updateProgressBar();
 }
 
+// The vtable body and GenerateRandomMap's inlined final step share this
+// operation; this Complete-only class has no Dreamcast source-location
+// evidence. Defined behind setTotal, as Mac (0x16dba8 behind 0x16db84) and
+// retail (0x577320 behind 0x577300) have it; an in-class body came out
+// behind the constructor.
+VA(0x00577320, 0x31)
+MAC_ADDRESS(0x16dba8, 0x58)
+void type_map_creation_bar::advance(int amount)
+{
+    m_done = min(m_done + amount, m_steps);
+    updateProgressBar();
+}
+
 // DC retains the tempText[100] declaration and SaveValid's call at line249,
 // but its platform body returns false at line226. Complete's desktop check,
 // inlined in SaveValid, formats the extension, enters games, opens
