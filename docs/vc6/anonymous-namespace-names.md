@@ -242,3 +242,31 @@ no surviving RTTI string here. The interval assumes a common build,
 and the registry key depends on the inferred local `imageNameSet`.
 The second belongs in `compile-paths.tsv`. A different batch or
 better name evidence would warrant revisiting it.
+
+### Creature and spell strings in the game
+
+Loki's map editor retains the filenames `CreatureType.cpp` and
+`SpellDefs.cpp`. Both loaders use their own anonymous `TAutoStrPtr`.
+Its qualified name enters each array's key. The guard keys depend
+on the loader signatures and counters and stay fixed when the
+compile time changes.
+
+**Provisional.** To choose among possible seconds, take the
+alphabetical game link order as a proxy for compilation order.
+ForceFeedback and ObjectType are 29 objects and 106 seconds apart.
+At this mean rate CreatureType, 20 objects before ForceFeedback,
+falls near 01:24:52. SpellDefs, 33 objects after ObjectType, falls
+near 01:29:52. Individual compile times will vary.
+
+| File in Game | Nearest second giving strict retail order | Namespace number | File-scope buckets in retail order |
+| --- | --- | --- | --- |
+| CreatureType.cpp | 01:25:05 | 827721169 | ability 655, name 692, guard 971, plural 972 |
+| SpellDefs.cpp | 01:29:48 | 1897028519 | name 499, guard 599, abbreviation 721, description 823 |
+
+CreatureType also admits 01:25:23 and 01:23:47. For SpellDefs
+there are 19 possibilities after ObjectType and before the editors'
+ResourceManager, including 01:29:20 and 01:31:03. These estimates
+depend on the ObjectType reconstruction, the present guard numbers
+(`$S19` and `$S14`) and the spelling of the locals. No seconds were
+selected by comparing executable similarity. The folded destructor
+at 0x47b7b0 still comes from CreatureType.

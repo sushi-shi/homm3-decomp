@@ -40,7 +40,7 @@ retail	module	symbol	size	relocs
 0x472890	combatwindow.obj	??1CCombatChatEdit@@UAE@XZ	16	1
 0x473600	combatwindow.obj	?insert@?$vector@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXPAPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@IABQAV32@@Z	528	2
 0x47a670	command.obj	?begin@?$_Tree@W4SpellID@@W41@U_Kfn@?$set@W4SpellID@@U?$less@W4SpellID@@@std@@V?$allocator@W4SpellID@@@3@@std@@U?$less@W4SpellID@@@4@V?$allocator@W4SpellID@@@4@@std@@QAE?AViterator@12@XZ	32	0
-0x47b7b0	creaturetype.obj	??1TAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\Game\creaturetype.cpp214612315@@QAE@XZ	16	1
+0x47b7b0	creaturetype.obj	??1TAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\Game\CreatureType.cpp827721169@@QAE@XZ	16	1
 0x484620	customcampaign.obj	?usesBitmapIcon@t_start_building_bonus@@UBE_NXZ	16	0
 0x484d50	customcampaign.obj	?usesBitmapIcon@t_start_resource_bonus@@UBE_NXZ	16	0
 0x485340	customcampaign.obj	??_Gt_start_spell_bonus@@UAEPAXI@Z	48	2
