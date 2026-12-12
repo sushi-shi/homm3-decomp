@@ -43,9 +43,7 @@ public:
     b8 m_allowsSeparatedNeighbours; // +0x05
 
     TTerrainTypeTraits(b8 blendsWithOtherTerrain = 0,
-        b8 allowsSeparatedNeighbours = 0)
-        : m_blendsWithOtherTerrain(blendsWithOtherTerrain),
-          m_allowsSeparatedNeighbours(allowsSeparatedNeighbours) {}
+        b8 allowsSeparatedNeighbours = 0);
     // Retail's base vtable at 0x642c80 has six _purecall slots. The pure
     // destructor still has its ordinary out-of-line body at 0x5b3850.
     virtual ~TTerrainTypeTraits() = 0;
@@ -172,6 +170,19 @@ SIZE(TTerrainTypeTraits, 0x08);
 // Vtable 0x642cb0 slot 2 shares the false/ret-4 body at 0x5543f0.
 MAC_ADDRESS(0x259d44, 0x8)
 b8 TRockTraits::isTileSpecial(s32) { return 0; }
+
+// An ordinary constructor, defined ahead of the two rule classes': retail
+// emits the base's vtable (0x642c80) ahead of TNormalTerrainTypeTraits's
+// (0x642c98), and VC6 emits a vtable with the first constructor body it
+// generates. Both derived constructors expand this one, so /OPT:REF drops
+// the body (no retail address); written in the class, the base's vtable
+// came out behind the first derived one.
+TTerrainTypeTraits::TTerrainTypeTraits(b8 blendsWithOtherTerrain,
+    b8 allowsSeparatedNeighbours)
+    : m_blendsWithOtherTerrain(blendsWithOtherTerrain),
+      m_allowsSeparatedNeighbours(allowsSeparatedNeighbours)
+{
+}
 
 VA(0x005b3780, 0xb3)
 MAC_ADDRESS(0x254be0, 0xf4)
