@@ -1890,6 +1890,29 @@ the existing choice remains provisional. The library exception at
 0x61ce27 still needs its separate evidence because the verbose name is
 `".text"`.
 
+### The move predicate and two folded bodies
+
+Dreamcast places `func_moves_before::operator()` just before
+`get_move_order` in the source, but at the end of ai.obj in the code.
+SoD 3.1 emits it at 0x450f00 among the sort helpers. Defining it in the
+class lets VC6 emit it between `_Sort_0` and `_Sort`, as at 0x4235c0.
+The 82 function bodies in the object are unchanged.
+
+The order within two objects distinguishes copies previously identified
+only by module in the [fold table](#fold-survivors-as-a-link-step-lane-ol3-2026-12-12).
+
+- In ai.obj the two `size` bodies straddle `vector<army*>::insert`
+  (one element). The long vector's copy precedes it. Retail places
+  0x423110 between that insertion at 0x422f50 and the count overload at
+  0x423130, where VC6 emits the army vector's copy.
+- In adventuremapwindow.obj the two `_Doraise` implementations at
+  0x404640 and 0x4046e0 have distinct copy constructor targets. Between
+  them VC6 emits the ordinary logic_error destructor, its deleting
+  wrapper, then the ordinary out_of_range destructor. Retail has the
+  wrapper at 0x404660 followed by the shared destructor at 0x404690.
+  The empty derived destructor in VC6's `<stdexcept>` leaves the same
+  logic_error vtable store as the base destructor.
+
 ## Count-sensitive functions
 
 Functions whose current score moved although their own tokens did not: a

@@ -899,19 +899,12 @@ VA_COMPGEN(0x0041bc10, 0x1D, EXCEPTION_DORAISE, runtime_error)
 
 VA_COMPGEN(0x0041bc30, 0x159, IMPLICIT_COPY_CTOR, runtime_error)
 
-// The rest of logic_error's own COMDAT group, plus out_of_range's _Doraise,
-// all four selected out of this object and all four sitting in the same
-// 0x404400..0x404700 run as the copy constructor above.
-
-// The two _Doraise bodies differ only in the copy constructor they call
-// (logic_error's here, out_of_range's in customcampaign.cpp).
-
-// 0x404690 is `??1logic_error` (it stores the class's own vtable, releases
-// the `what` string and tail-calls ~exception); 0x404660 is the scalar
-// deleting destructor that wraps it.
-
-// bitset<10>::_Xran (claimed in border.cpp) is the throwing call site that
-// pulls this group into the first COMDAT band.
+// The game links these four bodies from adventuremapwindow.obj, where
+// bitset<10>::_Xran throws out_of_range. The two _Doraise bodies differ
+// only in the copy constructor they call. Both ordinary destructors store
+// logic_error's vtable, release the string and tail-call ~exception. The
+// shared body at 0x404690 follows logic_error's deleting wrapper, in the
+// position of out_of_range's copy.
 VA_COMPGEN(0x00404640, 0x1D, EXCEPTION_DORAISE, logic_error)
 
 // The map editor's /OPT:ICF folds out_of_range's and invalid_argument's

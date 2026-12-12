@@ -580,23 +580,24 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
     DEBUG_TRACE(("%s shooting at hex %d", current_army->GetName(), targetHex));
 }
 
-// E:\gamedcs\ai.cpp:597 - combatManager::find_move_order's std::sort
-// predicate. A DC roster row (func_moves_before::operator(), 0x28024,
-// three parameters = this + two) proves it is an empty FUNCTOR class,
-// not a free function: the retail sort call pushes a garbage 4-byte
-// slot for the by-value temp - the same uninitialised-empty-class
-// coalescing std::vector's allocator subobject shows - where a function
-// pointer would have taken a reloc. Retail expands it in the sort helpers
-// and also retains the ordinary body at 0x4235c0, defined in RVA order
-// below. The expansion in _Insertion_sort at 0x4233c9 reads it as
-//   x->expected_move_order > y->expected_move_order
-//     || (x->expected_move_order == y->expected_move_order
-//         && x->index < y->index)
-// - descending on the move key, ascending on the stack index so equal
-// keys stay in slot order.
+// The four-byte slot passed to sort has no relocation. Dreamcast gives
+// operator() a this pointer and two arguments. Its source precedes
+// get_move_order, but its body follows DoSpellAI in the object. SoD 3.1
+// also emits it among the sort helpers (0x450f00). An in-class definition
+// gives the same order here, between _Sort_0 and _Sort.
 class func_moves_before {
 public:
-    bool operator()(const army* first, const army* second);
+    VA(0x004235c0, 0x44)  // retained comparator + CodeView identity
+    DC_ADDRESS(0x028024, 0x2a)
+    DC_LOC(597, 5)
+    bool operator()(const army* first, const army* second)
+    {
+        if (first->expected_move_order > second->expected_move_order)
+            return true;
+        if (first->expected_move_order < second->expected_move_order)
+            return false;
+        return first->index < second->index;
+    }
 };
 
 // STATIC with a single call site, inlined (DC's row has no retail slot); a
@@ -2467,15 +2468,3 @@ VA_COMPGEN(0x00423820, 0x87, STD_UNGUARDED_PARTITION, army_ptr)
 
 // COMDAT pairing: std::_Unguarded_insert<army*, func_moves_before>.
 VA_COMPGEN(0x004237c0, 0x5E, STD_UNGUARDED_INSERT, army_ptr)
-
-VA(0x004235c0, 0x44)  // retained comparator + CodeView identity
-DC_ADDRESS(0x028024, 0x2a)
-DC_LOC(597, 5)
-bool func_moves_before::operator()(const army* first, const army* second)
-{
-    if (first->expected_move_order > second->expected_move_order)
-        return true;
-    if (first->expected_move_order < second->expected_move_order)
-        return false;
-    return first->index < second->index;
-}

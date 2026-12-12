@@ -7,7 +7,7 @@
 retail	module	symbol	size	relocs
 0x404140	adventuremapwindow.obj	?_Destroy@?$vector@PAVwidget@@V?$allocator@PAVwidget@@@std@@@std@@IAEXPAPAVwidget@@0@Z	16	0
 0x404660	adventuremapwindow.obj	??_Glogic_error@std@@UAEPAXI@Z	48	2
-0x404690	adventuremapwindow.obj	??1logic_error@std@@UAE@XZ	80	3
+0x404690	adventuremapwindow.obj	??1out_of_range@std@@UAE@XZ	80	3
 0x404dc0	adventuremapwindow.obj	?_Construct@std@@YIXPAPAVwidget@@ABQAV2@@Z	16	0
 0x404df0	adventuremapwindow.obj	?id@?$ctype@G@std@@$E	16	0
 0x4077b0	advmgr.obj	??_GCAdvMgrNetMsgHandler@@UAEPAXI@Z	48	2
@@ -15,7 +15,7 @@ retail	module	symbol	size	relocs
 0x41bd90	objnames.obj	??1?$TResourcePtr@VTTextResource@@@@QAE@XZ	32	0
 0x41bed0	objnames.obj	??_GTRuntimeError@@UAEPAXI@Z	48	2
 0x422f50	ai.obj	?insert@?$vector@PAVarmy@@V?$allocator@PAVarmy@@@std@@@std@@QAEPAPAVarmy@@PAPAV3@ABQAV3@@Z	448	10
-0x423110	ai.obj	?size@?$vector@JV?$allocator@J@std@@@std@@QBEIXZ	32	0
+0x423110	ai.obj	?size@?$vector@PAVarmy@@V?$allocator@PAVarmy@@@std@@@std@@QBEIXZ	32	0
 0x432500	ai_player.obj	??1type_scouting_artifact@@UAE@XZ	16	1
 0x433080	ai_player.obj	??_Gtype_shooter_bonus_artifact@@UAEPAXI@Z	48	2
 0x434600	ai_player.obj	?size@?$vector@Utype_creature_source@@V?$allocator@Utype_creature_source@@@std@@@std@@QBEIXZ	32	0
