@@ -71,28 +71,30 @@ private:
     TRmgObjectPropertiesRef* _getProperties(const TObjectType& objType);
     bool _isInObstacleArea(type_object* object);
 
+    // A map object and the generator object that stands for it.
+    struct t_map_object {
+        unsigned int m_id;
+        type_object* m_object;
+    };
+
     t_random_object_map* m_pMap;
     std::vector<TObjectType*> m_apObjectType;
-    std::vector<std::pair<unsigned int, type_object*> > m_aObject;
+    std::vector<t_map_object> m_aObject;
 };
 
-// The dimension and TPoint accessor calls recover the native instruction sequence.
-// Four remaining displacement bytes exchange the point-return and pair temporary
-// homes (-0x20/-0x18). Reusing loc, binding the point by const reference, and
-// make_pair leave that residual. Keep the canonical coordinate helper calls.
-// Retail gives the returned point the dead outer loc's slot (-0x18) and the
-// pair -0x20; ours gives that slot to the pair. Also unchanged: a named pair,
-// value_type, the position declared first or inside the loop; inlining the
-// properties lookup into new (95.02) or reading the location before the
-// type (93.68) reorders the calls.
-// The /Od SoD 3.1 game has this constructor (0x62deb0, after the trace):
-// its map queries take the TTilePoint by value (no x()/y() calls; the
-// interface's two unsigned ints are the same pushes), getMapItem takes two
-// coordinates, a separate default-constructed point and the position are
-// declared ahead of getFirstObject, the returned point is assigned to that
-// point, and m_z is set to 0 inside the loop. Neither that loop shape nor
-// the by-value queries move the two homes (2026-12-11, 99.98), and the
-// state oracle's `bins` knob finds no state.
+// The dimension and TPoint accessor calls recover the native instruction
+// sequence. The second half is the /Od SoD 3.1 game's (0x62deb0, after the
+// trace): the object walk's locals are declared together ahead of
+// getFirstObject (its frame has them in this order, and the point and the
+// position are constructed before the test), the returned point is assigned
+// to its own point, m_z is set inside the loop, and the list entry is a
+// plain structure filled member by member (no constructor call there). The
+// named entry does not share the dead tile cursor's home (-0x18), which the
+// returned point then takes, as retail has it; a pair temporary took it
+// (99.98%). That body's map queries take the TTilePoint by value (the
+// interface's two unsigned ints are the same pushes) and its getMapItem two
+// coordinates. Inlining the properties lookup into new (95.02) or reading
+// the location before the type (93.68) reorders the calls.
 VA(0x004af463, 0x1df)
 t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress,
                                                int version)
@@ -112,18 +114,25 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_p
     }
 
     unsigned int objID;
+    const TObjectType* pObjType;
+    TRmgObjectPropertiesRef* pProperties;
+    TTilePoint objLoc;
+    TRmgMapPosition position;
+    type_object* object;
+    t_map_object entry;
     if (pMap->getFirstObject(&objID)) {
-        TRmgMapPosition position;
-        position.m_z = 0;
         do {
-            const TObjectType& objType = pMap->getObjectType(objID);
-            TTilePoint loc = pMap->getObjectLoc(objID);
-            position.m_x = loc.x();
-            position.m_y = loc.y();
-            TRmgObjectPropertiesRef* pProperties = _getProperties(objType);
-            type_object* object = new type_object(pProperties);
+            pObjType = &pMap->getObjectType(objID);
+            objLoc = pMap->getObjectLoc(objID);
+            position.m_x = objLoc.x();
+            position.m_y = objLoc.y();
+            position.m_z = 0;
+            pProperties = _getProperties(*pObjType);
+            object = new type_object(pProperties);
             t_abstract_random_generator::addObject(object, position);
-            m_aObject.push_back(std::pair<unsigned int, type_object*>(objID, object));
+            entry.m_id = objID;
+            entry.m_object = object;
+            m_aObject.push_back(entry);
         } while (pMap->getNextObject(&objID));
     }
 }
@@ -211,14 +220,14 @@ void t_random_object_placer::placeObjects(bool bReplaceObjects)
     if (bReplaceObjects) {
         unsigned int i = m_aObject.size();
         while (i--) {
-            type_object* object = m_aObject[i].second;
+            type_object* object = m_aObject[i].m_object;
             const TObjectType* prototype = object->m_properties->m_prototype;
             if (prototype->hasTrigger() || !_isInObstacleArea(object))
                 continue;
             std::vector<type_object*>::iterator found = std::find(m_objects.begin(), m_objects.end(), object);
             if (found != m_objects.end())
                 m_objects.erase(found);
-            m_pMap->eraseObject(m_aObject[i].first);
+            m_pMap->eraseObject(m_aObject[i].m_id);
             m_aObject.erase(&m_aObject[i]);
             TRmgMapPosition position = object->m_position;
             TTilePoint cell;
