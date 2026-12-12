@@ -88,7 +88,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     NewmapCell* cell);
 static long value_of_reinforcing(const hero* current_hero, town* current_town,
                                  short move_cost);
-long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
+static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
 
 // Not this compiland's (src/Game/playvideo.cpp defines it): retail CRT root 0x52bda0
 // default-constructs a 16-byte object at 0x69ccd8 (allocator byte, then
@@ -1128,35 +1128,6 @@ static inline int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
     return value;
 }
 
-// The ordinary static body is still VC6 byte-exact at 0x529920; Mac retains
-// three calls to its body from the event dispatcher.
-DC_ADDRESS(0x110808, 0xd8)
-DC_LOC(2054, 18)
-static long value_of_bank(const hero* current_hero, NewmapCell* cell)
-{
-    long value;
-
-    ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
-        static_cast<void*>(cell));
-    type_creature_bank& bank = info->get_creature_bank();
-    if (cell->extraInfo & 0x2000000)
-        return 0;
-
-    value = AI_value_of_combat(current_hero, NULL, bank.guards, NULL, cell);
-    if (value <= -500000000)
-        return value;
-
-    value += AI_resource_cost(current_hero->playerOwner, bank.resources);
-
-    if (bank.reward_creatures > 0)
-        value += bank.reward_creatures
-            * akCreatureTypeTraits[bank.reward_creature].AI_value;
-
-    value = bank.artifacts.size()
-        * gpCurPlayer->ai.turnValueOfAvgArtifact + value;
-    return value;
-}
-
 // E:\\gamedcs\\philai.cpp:2115. Dreamcast gives one size statement and
 // one value statement, with the size reused in the gold and special-resource
 // terms. Complete expands the two cell accessors and this helper into
@@ -1483,23 +1454,6 @@ static int ValueOfMercenaryCamp(const hero* current_hero,
     return static_cast<int>(
         current_hero->GetExperienceIncrement()
         * current_hero->turnExperienceToRVRatio);
-}
-
-// Mac retains this ordinary helper at 0:0x1440a0 at all three event sites;
-// VC6 keeps the same Windows dispatcher bytes with its natural call decisions.
-DC_ADDRESS(0x111c44, 0x34)
-DC_LOC(2711, 11)
-static int value_of_move_source(const hero* current_hero, long flag,
-                                short increase, long& move_cost)
-{
-    if (current_hero->flags & flag)
-        return 0;
-    if (move_cost >= increase) {
-        move_cost -= increase;
-        return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
-    }
-    move_cost = 0;
-    return 10000;
 }
 
 // E:\\gamedcs\\philai.cpp:2775. Dreamcast preserves this one-statement
@@ -2989,9 +2943,38 @@ static long value_of_learning(const hero* current_hero, SpellID spell)
     return ValueOfSpell(current_hero, spell);
 }
 
+// The ordinary static body is still VC6 byte-exact at 0x529920; Mac retains
+// three calls to its body from the event dispatcher. Defined here, not at its
+// Dreamcast line: the /Od SoD 3.1 game has it between NetValueOfArtifact and
+// ValueOfGenerator (0x5ea7c0), and retail emits it in that place.
 VA(0x00529920, 0x10d)
+DC_ADDRESS(0x110808, 0xd8)
 MAC_ADDRESS(0x14259c, 0x12c)
-static long value_of_bank(const hero* current_hero, NewmapCell* cell);
+DC_LOC(2054, 18)
+static long value_of_bank(const hero* current_hero, NewmapCell* cell)
+{
+    long value;
+
+    ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
+        static_cast<void*>(cell));
+    type_creature_bank& bank = info->get_creature_bank();
+    if (cell->extraInfo & 0x2000000)
+        return 0;
+
+    value = AI_value_of_combat(current_hero, NULL, bank.guards, NULL, cell);
+    if (value <= -500000000)
+        return value;
+
+    value += AI_resource_cost(current_hero->playerOwner, bank.resources);
+
+    if (bank.reward_creatures > 0)
+        value += bank.reward_creatures
+            * akCreatureTypeTraits[bank.reward_creature].AI_value;
+
+    value = bank.artifacts.size()
+        * gpCurPlayer->ai.turnValueOfAvgArtifact + value;
+    return value;
+}
 
 VA(0x00529a30, 0x27f)
 DC_ADDRESS(0x1109b8, 0x24c)
@@ -3198,10 +3181,26 @@ static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_p
     return value;
 }
 
+// Mac retains this ordinary helper at 0:0x1440a0 at all three event sites;
+// VC6 keeps the same Windows dispatcher bytes with its natural call decisions.
+// Defined between value_of_monsters and value_of_obelisk, as the /Od SoD 3.1
+// game (0x5ebec0) and retail (0x52a1e0) have it.
 VA(0x0052a1e0, 0xc3)
+DC_ADDRESS(0x111c44, 0x34)
 MAC_ADDRESS(0x1440a0, 0x64)
+DC_LOC(2711, 11)
 static int value_of_move_source(const hero* current_hero, long flag,
-                         short increase, long& move_cost);
+                                short increase, long& move_cost)
+{
+    if (current_hero->flags & flag)
+        return 0;
+    if (move_cost >= increase) {
+        move_cost -= increase;
+        return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
+    }
+    move_cost = 0;
+    return 10000;
+}
 
 VA(0x0052a2b0, 0xc5)
 DC_ADDRESS(0x111d68, 0xae)
@@ -3618,9 +3617,12 @@ static long value_of_reinforcing(const hero* current_hero, town* current_town, s
 // The new helper also prices the Conflux university and unlearned guild
 // spells, then checks the per-hero town bonus mask before the stat arms.
 // Its role name is provisional; keep the retained body in this module.
+// File-static: retail emits it lazily behind value_of_reinforcing, as it
+// emits the other static event helpers (0x52b1e0); an external definition
+// came out at its place ahead of AI_value_of_event.
 VA(0x0052b1e0, 0x2f4)
 MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {type_university ctor, value_of_university, AI_get_spell_value, bitset _Xran}, 2 sites in value_of_town, retail-only
-long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
+static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
 {
     long value = 0;
     if (currentTown->townType == TOWN_CONFLUX
