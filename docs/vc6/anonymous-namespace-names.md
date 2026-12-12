@@ -315,6 +315,50 @@ for earlier and later files. In the campaign editor's assumed
 these spellings. Neither the scope numbers nor the spelling of an
 inferred name are independent evidence for a timestamp.
 
+### HeroDefs.cpp (open)
+
+Loki names `HeroDefs.cpp` and all three loaders. Dreamcast gives
+`aNameAutoStrs` in each and `aDescAutoStrs` in the secondary-skill
+loader. Those four decorated names include the namespace of
+`TAutoStrPtr`. The guards depend on the loader signatures and the
+compiler's counter, independently of the clock.
+
+The following hypothesis keeps the four spellings, the file-scope
+loaders and `Game\HeroDefs.cpp`. Each row lists the VC6 keys in
+the order the addresses in that image require. The counter is the
+first guard's number. The other two follow at +2 and +4.
+
+| Image and UTC time | Counter | Order |
+| --- | --- | --- |
+| Game 01:26:44 | 24 or 30 | skill names 55, skill guard 244, hero guard 630, class guard 745, descriptions 746, storage, hero names 832, class names 858 |
+| Map editor 01:40:16 | 14 or 20 | descriptions 142, class guard 406, skill names 619, skill guard 788, storage, hero names 931, class names 963, hero guard 995 |
+
+This bounds a shared file-scope spelling for the skill storage to
+keys 789 through 831, excluding ties. `aSSkillTraitsStorage` (828)
+is one provisional reading. The sibling pattern `aSSkillTraitsImp`
+(716) falls outside both intervals. These seconds and the storage
+name depend on each other.
+
+With `<string>` and `herotraits.h` in place of the two full town and
+hero headers, VC6 actually gives guard 14. At the proposed map-editor
+second the eight offsets from 0x59f2f0 are 0, 0x150, 0x154, 0x1c4,
+0x1c8, 0x388, 0x5f8 and 0x640. The ten C++ function sections keep
+their unrelocated bytes. In the game the same source puts two guards after the
+class names, growing the contribution from 1600 to 1602 bytes.
+The current headers give guard 27, and including `game.h` instead
+gives 43. There is no identified source for 24 or 30 yet.
+Neither filename case with guard 14 recovers the campaign editor
+between CreatureType and SpellDefs (01:43:32 to 01:43:39). Keep
+these inputs out of the build pending further evidence.
+
+One lead for the game headers is the independent
+[sprite guard](runtime-link.md) at 38. Including `bitmap16.h` for
+`Bitmap16Bit::TPixel` gives 15 in the editor and 28 in the game with
+its forced `<string>`. Both that source and the lean hero headers
+would then be ten declarations short in the game. The sprite change
+also changes game code, including `DrawAdvObjShadowImpl`. A common
+counter difference alone cannot identify a header.
+
 ### AdvObjectTypeTraits.cpp
 
 **Proven.** Loki exports the qualified name of

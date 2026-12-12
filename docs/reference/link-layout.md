@@ -1309,7 +1309,9 @@ name a bucket can choose:
   water masks. Scope 3 gives keys 167 in Complete and 802 in SoD, but
   the handler uses the timer in its first branch and again afterward.
   The scope and the two unread cells are still open.
-- **herodefs** still has an unresolved namespace key.
+- **herodefs** has a [candidate clock and storage interval](../vc6/anonymous-namespace-names.md#herodefscpp-open).
+  The map editor reproduces the order in isolation. The game still
+  needs an explanation for the three guard numbers.
   The [compile-time reconstruction](../vc6/anonymous-namespace-names.md#objecttype-in-the-game)
   covers objecttype, creaturetype, spelldefs, artifact and objnames.
   In artifact, the byte at 0x6938d4 goes directly after the masks. This
