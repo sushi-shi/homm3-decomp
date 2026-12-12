@@ -163,8 +163,8 @@ DATA(0x00699510) int giEndSequence;
 // Dreamcast publishes mainBack. SoD adds a second, game-selection backdrop
 // beside it (the /Od SoD 3.1 build has it too); only kb.cpp names either.
 // The second is an external definition like the first, not a file static:
-// VC6 value-numbers a static's loads apart (8 expression keys more ahead
-// of oldmain's restart arm), and the first playerData array copy there is
+// as a static it costs VC6 8 expression keys more ahead of oldmain's
+// restart arm, and the first playerData array copy there is
 // `[eax + ebx]` in Complete and in optimized SoD 3.1 only with the lower
 // count (the pointer's key 0xbfa, in 0xbf7..0xbff; as a static 0xc02 and
 // `[ebx + eax]`). Name ours.

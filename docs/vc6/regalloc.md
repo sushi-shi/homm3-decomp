@@ -1059,6 +1059,40 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   root-cost window is a measure of its own: the body the two versions
   share costs 5..7 more than ours in spellings `/Od` cannot show.
 
+* **What the residue was: an explicit `default:` and a storage class**
+  (lane FS, 2026-12-12; oldmain 96.84 -> 100). Two source facts that
+  neither `/Od` nor the instruction diff shows give every decision above
+  without forcing:
+  * *A `default:` label on a jump-table switch.* `switch (command)` ended
+    in `case SAVE_GAME_ID: default: break;`. The `/Od` body is the same
+    with or without it (the range test and the table's hole go to the
+    statement after the switch either way), and so is every optimized
+    instruction; but with the explicit default block the cached constants'
+    records stay live through the switch into its arms and the tail, and
+    without it they end at the switch. That one label was the menu loop's
+    immediates, DoNewGame's and DoLoadGame's prologue order, the Draw
+    temporaries' order and the tail's registers: 96.84 -> 99.99 in
+    Complete's form, 395 -> 1 differing masked lines of the SoD form
+    against optimized SoD 3.1. A `case` label with `break` and no default
+    is byte-flat. Before chasing a constant-caching or equal-priority
+    residue through a function with a switch, drop or add its `default:`.
+  * *Static against external.* The operand sort of the copy loop's
+    `pointer + (src - dst)` wanted 3..10 fewer expression keys ahead of
+    it. Measured: the backdrop pointer `g_gameSelectBack` costs 8 keys
+    more ahead of the loop as a file static than as an external
+    definition, `mainBack` made static 8 more again, the int
+    `g_runStartEventsOnEntry` none either way (why a static pointer's
+    uses number apart was not read out of C2). With the backdrop an
+    external definition the pointer's key is 0xbfa and the address
+    `[eax + ebx]`. So a storage class can decide an
+    operand order far from any use of the object; the key count
+    (`HOMM3_VC6_RANK_TRACE`, `HOMM3_VC6_SYM_TRACE`) measures it directly.
+  Both were found working forward from the second target: the SoD form
+  (Complete's two additions reverted, root cost forced into SoD 3.1's
+  window) had to move towards optimized SoD 3.1 with every edit that moved
+  Complete's form towards Complete, and both do, to equal instruction
+  lists.
+
 #### Static storage class can prevent propagation (2026-09-07)
 
 The two end-pointer loads above diverge during propagation, before register
