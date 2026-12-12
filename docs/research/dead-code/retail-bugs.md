@@ -223,7 +223,7 @@ These are the generator's known crash classes. Each is a `Retail bug` site.
 Confidence: high; reproduced by the project's RMG oracle.
 
 - **River drawing to a target that was never reached.**
-  - `createRiverToOutlet`, `rmg.cpp:10600`, VA 0x00548df0.
+  - `connectRiverToOutlet`, `rmg.cpp:10600`, VA 0x00548df0.
   - It tests the river-target flag of the last tile it inspected, which may
     not have been reached. It then walks predecessors (-1,-1) and faults in
     `TRmgRiverMapAdapter::getLineType`.

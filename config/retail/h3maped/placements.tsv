@@ -2152,8 +2152,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ab6ac	0x359	func	?createRiverToJoin@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	rmg	external	masked body (857 bytes, 23 relocations) unique at a census start
 0x000aba05	0x21b	func	?markRiverCoastTarget@type_random_map_generator@@QAEXUTRmgMapPosition@@H@Z	rmg	external	masked body (539 bytes, 11 relocations) unique at a census start
 0x000abc20	0x13f	func	?markRiverOutletTargets@type_random_map_generator@@QAEXXZ	rmg	external	masked body (319 bytes, 1 relocations) unique at a census start
-0x000abd5f	0x67f	func	?createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	rmg	external	masked body (1663 bytes, 50 relocations) unique at a census start
-0x000ac3de	0x1	func	__h3cg$rmg$static_dtor$riverDeltaOffsets	rmg	external	referenced by ?createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x409
+0x000abd5f	0x67f	func	?connectRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	rmg	external	masked body (1663 bytes, 50 relocations) unique at a census start
+0x000ac3de	0x1	func	__h3cg$rmg$static_dtor$deltaOffsets	rmg	external	referenced by ?connectRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x409
 0x000ac3df	0xcf	func	?markRiverJoinTargets@type_random_map_generator@@QAEXXZ	rmg	external	masked body (207 bytes, 0 relocations) unique at a census start
 0x000ac4ae	0xa4	func	?createRivers@type_random_map_generator@@QAEXXZ	rmg	external	masked body (164 bytes, 4 relocations) unique at a census start
 0x000ac552	0x305	func	?generate@type_random_map_generator@@QAE_NXZ	rmg	external	masked body (773 bytes, 21 relocations) unique at a census start
@@ -2841,8 +2841,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x00140848	0xc0	data	_g_rmgZoneObjectLimitOverrides	rmg	internal	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x229
 0x00140908	0x24	data	_g_rmgTownNativeTerrains	rmg	internal	referenced by ?chooseTerrain@TRmgZone@@QAEXXZ at +0x1a
 0x0014092c	0xb4	data	_g_rmgDecorationTypes	rmg	internal	referenced by ?decorateMapCell@t_abstract_random_generator@@QAEXUTRmgMapPosition@@H@Z at +0x102
-0x001409e0	0x10	data	_g_rmgLandRiverDeltaIndex	rmg	internal	referenced by ?createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x441
-0x001409f0	0x10	data	_g_rmgSnowRiverDeltaIndex	rmg	internal	referenced by ?createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x438
+0x001409e0	0x10	data	_g_rmgLandRiverDeltaIndex	rmg	internal	referenced by ?connectRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x441
+0x001409f0	0x10	data	_g_rmgSnowRiverDeltaIndex	rmg	internal	referenced by ?connectRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x438
 0x00141108	0x8	data	__real@8@3ffe8000000000000000	bitmap24	external	referenced by ?AdjustHSV@TPalette24@@QAEXMMMM@Z at +0x9c
 0x00142070	0x8	data	??_8TSeersHut@@7B@	SeersHut	external	referenced by ??0TSeersHut@@QAE@ABV0@@Z at +0x2a
 0x00142f88	0x180	data	?_s_akTileProps@TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@2QBUTRmgTerrainTransitionEntry@@B	rmg_terrain	external	referenced by 0x000ba9c8 at +0x1b
@@ -3783,14 +3783,14 @@ rva	size	kind	name	unit	linkage	evidence
 0x0018da0c	0x6	data	??_C@_05DFPL@?$CFd?5?$CFs?$AA@	QuestLocationPropsDlg	external	referenced by 0x000978e2 at +0x6a
 0x0018da14	0xc	data	??_C@_0M@DOIK@SeerHut?4txt?$AA@	QuestLocationPropsDlg	external	referenced by 0x00097bde at +0x41
 0x0018da20	0x6	data	??_C@_05GGPB@?$CFs?5?$CFd?$AA@	QuestLocationPropsDlg	external	referenced by 0x00097d62 at +0x5d
-0x0018db18	0x18	data	?g_rmgGuardThresholdLow@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x13
-0x0018db30	0x18	data	?g_rmgGuardThresholdHigh@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x30
-0x0018db48	0x18	data	?g_rmgGuardScaleLow@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x25
-0x0018db60	0x18	data	?g_rmgGuardScaleHigh@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x41
-0x0018db78	0x90	data	?g_rmgTerrainTownChoices@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PAY03HA	rmg	external	referenced by ?chooseCreatureTownType@TRmgZone@@QAEX_N@Z at +0x15
+0x0018db18	0x18	data	?g_rmgGuardThresholdLow@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x13
+0x0018db30	0x18	data	?g_rmgGuardThresholdHigh@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x30
+0x0018db48	0x18	data	?g_rmgGuardScaleLow@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x25
+0x0018db60	0x18	data	?g_rmgGuardScaleHigh@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x41
+0x0018db78	0x90	data	?g_rmgTerrainTownChoices@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAY03HA	rmg	external	referenced by ?chooseCreatureTownType@TRmgZone@@QAEX_N@Z at +0x15
 0x0018dc08	0x20	data	?g_rmgCreatureValueByLevel@@3PAHA	rmg	external	referenced by ??0type_black_box_creature_def@@QAE@H@Z at +0x37
-0x0018dc28	0x100	data	?g_rmgDirectionCosines@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@0AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x57
-0x0018dd28	0x100	data	?g_rmgDirectionSines@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@0AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x46
+0x0018dc28	0x100	data	?g_rmgDirectionCosines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@0AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x57
+0x0018dd28	0x100	data	?g_rmgDirectionSines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@0AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x46
 0x0018de28	0xc	data	_g_rmgWaterNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0xf8
 0x0018de34	0x20	data	_g_rmgPlayerNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x17f
 0x0018de54	0x24	data	_g_rmgTownNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x1e1
@@ -4085,12 +4085,12 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a2368	0x1	data	_?$S137@?1??getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ@4EA	objecttype	internal	referenced by ?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ at +0x3
 0x001a2374	0x4	data	?_Nil@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@1PAU_Node@12@A	objecttype	external	referenced by ?erase@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE?AViterator@12@V312@@Z at +0x2e
 0x001a2378	0x4	data	?_Nilrefs@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@1IA	objecttype	external	referenced by ??1?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE@XZ at +0x34
-0x001a2658	0x40	data	?g_rmgDirections@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PAUTRmgVector@@A	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x175
-0x001a2698	0x20	data	?g_rmgShipyardWaterOffsets@?%C:\Dev\Heroes 3 Exp 2\src\Editor\rmg.cpp6226177@@3PAUTRmgVector@@A	rmg	external	referenced by ?canPlaceShipyard@type_random_map_generator@@QAE_NUTRmgMapPosition@@@Z at +0x96
-0x001a26c0	0x20	data	_?riverDeltaOffsets@?CF@??createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z@4PAUTRmgVector@@A	rmg	internal	referenced by ?createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x3f7
+0x001a2658	0x40	data	?g_rmgDirections@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAUTRmgVector@@A	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x175
+0x001a2698	0x20	data	?g_rmgShipyardWaterOffsets@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAUTRmgVector@@A	rmg	external	referenced by ?canPlaceShipyard@type_random_map_generator@@QAE_NUTRmgMapPosition@@@Z at +0x96
+0x001a26c0	0x20	data	_?deltaOffsets@?CF@??connectRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z@4QBUTRmgVector@@B	rmg	internal	referenced by ?connectRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x3f7
 0x001a26e4	0x3a0	data	?g_rmgMapCountLimits@@3PAHA	rmg	external	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x203
 0x001a2a8c	0x3a0	data	?g_rmgZoneCountLimits@@3PAHA	rmg	external	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x1f7
-0x001a2e34	0x1	data	_?$S66@?CF@??createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z@4EA	rmg	internal	referenced by ?createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x3e4
+0x001a2e34	0x1	data	_?$S66@?CF@??connectRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z@4EA	rmg	internal	referenced by ?connectRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x3e4
 0x001a2ee8	0x50	data	?g_rmgRiverLineTileTraits@@3UTLineTilesetTraits@@A	rmg_river	external	referenced by ?getTilesetTraits@TRiverOp@@UBEABUTLineTilesetTraits@@I@Z at +0x1
 0x001a2f80	0x50	data	?g_rmgRoadLineTileTraits@@3UTLineTilesetTraits@@A	rmg_road	external	referenced by ?getTilesetTraits@TRoadOp@@UBEABUTLineTilesetTraits@@I@Z at +0x1
 0x001a310c	0x1	data	_?$S14@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1a

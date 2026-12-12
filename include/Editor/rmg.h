@@ -560,7 +560,7 @@ struct TRmgMapItem {
     // more IL tuples, and retail's inline decisions need the lighter
     // accessors (setMovementCost at 39, a free site; setZonePath at 60):
     // with them buildRoadCostMap, floodWaterZoneDistances and
-    // createRiverToOutlet are exact under the /Od TRmgMapPosition(x, y, z)
+    // connectRiverToOutlet are exact under the /Od TRmgMapPosition(x, y, z)
     // (lane GA, 2026-12-11). The tile, tile-data and connection words stay
     // records: TRmgMapItem::clear copies two of them whole.
     unsigned m_cost : 16;                   // +0x1c
@@ -2114,7 +2114,7 @@ public:
     bool paintRoad(TRmgMapPosition position, int roadType);
     // Provisional spelling: retail's water-wheel caller and the river-delta
     // object selection prove the role; the Dreamcast build has no RMG TU.
-    void createRiverToOutlet(TRmgMapPosition source);
+    void connectRiverToOutlet(TRmgMapPosition source);
     void markRiverJoinTargets();
     void markRiverOutletTargets();
     void markRiverCoastTarget(TRmgMapPosition position, int direction);

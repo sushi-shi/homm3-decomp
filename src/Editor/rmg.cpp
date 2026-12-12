@@ -57,7 +57,7 @@
 // three coordinates. A base initializer changes the inlining cost from
 // 58 to 48 and loses the ground connection and seer hut expansions.
 // Only this source uses the three-coordinate constructor and translations.
-// Mac expands them even in buildRoadCostMap and createRiverToOutlet.
+// Mac expands them even in buildRoadCostMap and connectRiverToOutlet.
 // VC6 keeps a copy behind addGuard in both Windows images.
 VA(0x005355C0, 0x1A)
 inline TRmgMapPosition::TRmgMapPosition(int newX, int newY, int newZ)
@@ -977,7 +977,7 @@ void type_random_map::markCoastalTiles()
 // This is not ICF name confusion. All eight sorted insertions in the other
 // five position-worklist callers are position-first: buildRoadCostMap
 // +0x2c9/+0x41a/+0x51c/+0x6f7, floodWaterZoneDistances +0x252,
-// addObject +0x2b9, createRiverToJoin +0x323, createRiverToOutlet +0x457.
+// addObject +0x2b9, createRiverToJoin +0x323, connectRiverToOutlet +0x457.
 // Their position-insert argument addresses and 12-byte strides establish
 // the order independently of labels. A global helper reorder contradicts
 // those calls. Withdraw only this flood's contradicted helper attribution:
@@ -6821,7 +6821,7 @@ void type_random_map_generator::repairWaterZoneBorders()
 // last + first, exit on last <= first) while the road and river floods call
 // the helper's body at 0x240e18 (first + last, exit on first >= last), and
 // the map editor likewise expands it here but calls its copy 0x4a489d from
-// buildRoadCostMap and createRiverToOutlet.
+// buildRoadCostMap and connectRiverToOutlet.
 // Written as the /Od SoD 3.1 game has it (0x610f70, byte-equal at /Od /ZI):
 // an early return without a trigger, the locals declared together in that
 // frame order with one cell pointer for the seed, the popped cell and the
@@ -10404,7 +10404,7 @@ void type_random_map_generator::createRoads()
 // river searches branch on it with an unsigned jbe, where empty() emits je
 // (the /O2 game folds both spellings to je).
 // Written as the /Od SoD 3.1 game has it (0x61d1b0, byte-equal at /Od),
-// as createRiverToOutlet is: the locals up front in its frame order, the
+// as connectRiverToOutlet is: the locals up front in its frame order, the
 // cell read through the routing accessors, the bounds and painter points
 // from the position fields, the water/rock and snow tests as separate
 // continues, the painter through its forwarder. Both images are exact
@@ -10480,7 +10480,7 @@ void type_random_map_generator::createRiverToJoin(TRmgMapPosition source)
     if (!mapItem->isRiverJoinTarget() || mapItem->getMovementCost() >= RMG_UNREACHED_COST)
         return;
 #else
-    // Retail bug: tests the last inspected tile, as in createRiverToOutlet.
+    // Retail bug: tests the last inspected tile, as in connectRiverToOutlet.
     if (!mapItem->isRiverJoinTarget())
         return;
 #endif
@@ -10630,7 +10630,7 @@ void type_random_map_generator::markRiverOutletTargets()
 // as the reconstructed object.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
-void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
+void type_random_map_generator::connectRiverToOutlet(TRmgMapPosition source)
 {
     resetMovementCosts();
 
@@ -10743,15 +10743,15 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
                 break;
         }
 
-        // Construction guard byte 0x69d59c; the four offsets at 0x69ce28 are
-        // indexed by eight here (Mac 0x24dc20 stores the same four points). The guarded initializer registers
-        // atexit(0x549790), the table's empty cleanup (a bare `ret`) right
-        // after this function in rmg's contribution.
-        DATA_COMPGEN_GUARD(0x0069d59c, riverDeltaOffsetsGuard, riverDeltaOffsets)
+        // Each cardinal approach places the delta at a fixed offset from
+        // the outlet. Mac 0x24dc20 stores the same four points. Only the
+        // initializer writes them. The method and table names are provisional
+        // (docs/vc6/anonymous-namespace-names.md, random_map.cpp).
+        DATA_COMPGEN_GUARD(0x0069d59c, deltaOffsetsGuard, deltaOffsets)
 
-        VA_COMPGEN(0x00549790, 0x1, STATIC_DTOR, riverDeltaOffsets)
+        VA_COMPGEN(0x00549790, 0x1, STATIC_DTOR, deltaOffsets)
         DATA(0x0069ce28)
-        static TRmgVector riverDeltaOffsets[4] = {
+        static const TRmgVector deltaOffsets[4] = {
             TRmgVector(4, 1),
             TRmgVector(1, 4),
             TRmgVector(-2, 1),
@@ -10776,7 +10776,7 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
             return;
 
         riverDelta = new type_object(m_objectPrototypes[TERRAIN_RIVER_DELTA][prototypeIndex]);
-        nextPosition = position + riverDeltaOffsets[direction];
+        nextPosition = position + deltaOffsets[direction];
         addObject(riverDelta, nextPosition);
 
         direction <<= 1;
@@ -10847,7 +10847,7 @@ void type_random_map_generator::createRivers()
             position.m_y -= trigger.m_y;
             createRiverToJoin(position);
             position.m_x -= 2;
-            createRiverToOutlet(position);
+            connectRiverToOutlet(position);
             if (m_progress)
                 m_progress->advance(1000);
         }

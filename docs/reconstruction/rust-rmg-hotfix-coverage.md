@@ -39,7 +39,7 @@ function.
 | `TRmgGenerator::placeGuard` (Mac 0x243498) | Skip off-map or unassigned guard positions | `placement/guards.rs` |
 | `TRmgGenerator::tryPlacePrimaryTown` (0x545250) | Resolve initially neutral town alignment | `BoundaryMap::record_primary_town` |
 | `TRmgGenerator::createRoads` (0x548290) | Handle empty road targets after the initial draw | `placement/roads.rs`, `create_roads` |
-| `TRmgGenerator::createRiverToJoin` (0x548500), `createRiverToOutlet` (0x548DF0) | Require reached river endpoints | Shared endpoint check in `placement/rivers.rs` |
+| `TRmgGenerator::createRiverToJoin` (0x548500), `connectRiverToOutlet` (0x548DF0) | Require reached river endpoints | Shared endpoint check in `placement/rivers.rs` |
 | `TRmgGenerator::markRiverCoastTarget` (0x548A40) | Exclude right-edge coast aliases | `placement/rivers.rs`, `coast_cell` |
 | `TRmgGenerator::hasPlayerTowns`, `TRmgObject::getEntrance`; their call in `TRmgGenerator::generate` (0x549930) | Require owned starting towns | `placement/towns.rs`, `has_player_towns` |
 | `TRmgGenerator::generate` (0x549930), `initializeZones` call | Stop generation after layout failure | `layout.rs` and orchestration error propagation |

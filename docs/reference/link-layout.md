@@ -1277,12 +1277,11 @@ name a bucket can choose:
   - philai: `CheckDoMain`'s guard (`$S78`; `$S77` before a3842f895) needs
     263..334: `$S87`/`$S93`, or `$S41`/`$S42` (e.g. 78 less `terrain.h`'s
     30 and `game.h`'s 7).
-- **rmg**: `riverDeltaOffsets` needs 244..261, which no scope number of
-  `createRiverToOutlet` gives under that name, and its guard 833..951
-  (`$S66` at scopes 6, 7, 60, 72, or `$S60`/`$S76` at the present `?CF@`);
-  the anonymous namespace (`g_rmgDirections`, `g_rmgShipyardWaterOffsets`)
-  walks between Lava and Rock (31..205), its number is unknown; 0x69cdbc
-  is the 8-byte alignment of `g_rmgDirections`.
+- **rmg** (resolved). The two vectors in the anonymous namespace start
+  at 0x69cdc0 and 0x69ce00. The four offsets in `connectRiverToOutlet`
+  start at 0x69ce28 and their guard is at 0x69d59c. Both images give
+  the same order with the [provisional names and compile times](../vc6/anonymous-namespace-names.md#random_mapcpp)
+  and the existing scope `?CF@` and counter 66.
 - **campaignbrief**: retail needs `flashTime` in 31..205 and `x`/`q` one in
   263..466 and one in 722..793. Function scope (`?1?`) gives 633, 856, 930
   (Dreamcast's own `.bss` puts all three at `?1?` under its `YA` name).

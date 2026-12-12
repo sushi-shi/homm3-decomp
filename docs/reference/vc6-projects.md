@@ -291,7 +291,7 @@ Map editor, 165 objects, 12 out of their slot:
 | `MapEditor` | `MapEditor.cpp` | `MainFrame.cpp` .. `MapDoc.cpp` | `Map Editor.cpp`, which sorts there |
 | `MFCFileBuf` | `MFCFileBuf.cpp` | `MapViewingWnd.cpp` .. `MemoryDC.cpp` | |
 | `PlayerInfo` | `PlayerInfo.cpp` | `PannerCtrl.cpp` .. `Player.cpp` | |
-| `rmg` | `rmg.cpp` | `QuestLocationPropsDlg.cpp` .. `random_object_placer.cpp` | |
+| `rmg` | `rmg.cpp` | `QuestLocationPropsDlg.cpp` .. `random_object_placer.cpp` | `random_map.cpp` (provisional) |
 | `rmg_river` | `rmg_river.cpp` | `ResourceQuantitiesDlg.cpp` .. `RiverToolkit.cpp` | |
 | `rmg_terrain` | `rmg_terrain.cpp` | `TeamInfo.cpp` .. `TerrainToolkit.cpp` | `TerrainPlacement.cpp`, which sorts there |
 | `rmg_voronoi` | `rmg_voronoi.cpp` | `VictoryCondition.cpp` .. `WitchHutPropsDlg.cpp` | |
@@ -311,7 +311,9 @@ images, the same source keeps its place: the 16-bit palette source sorts
 between `ArtifactsDlg` and `BlackBox` (map editor) and between `artifact`
 and `Campaign Editor` (campaign editor); the MFC file buffer between
 `MapViewingWnd` and `MemoryDC`; `rmg.cpp` behind `quicktownwindow` and
-`QuestLocationPropsDlg` and ahead of `random_object_placer`.
+`QuestLocationPropsDlg` and ahead of `random_object_placer`. The compiler
+now sees [`random_map.cpp`](../vc6/anonymous-namespace-names.md#random_mapcpp)
+in both projects. The checkout still calls it `rmg.cpp`.
 
 Until the tree's names are the originals, a build from these project files
 links those objects in another order than retail's. Our own build is not

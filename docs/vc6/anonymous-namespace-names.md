@@ -330,3 +330,55 @@ comes from the same rate estimate as CreatureType. The editor time
 01:39:32 is one possible compile between ToolkitBase and Artifact.
 Many times place the group correctly. The order constrains the
 local spelling more strongly than the time.
+
+### random_map.cpp
+
+**Proven.** Both executables put the generator between a Q source and
+`random_object_placer.cpp`. The latter name survives in the editor.
+Editor and Mac RTTI name `type_random_map` and `type_random_map_generator`.
+The game saves `random_map_%i.h3m`. The eight neighbour vectors and
+four shipyard vectors occupy consecutive addresses between the Lava
+and Rock masks in both images. The two initializers in the game are
+at 0x530da0 and 0x541910, far apart in the same object.
+
+**Reconstructed.** The vectors belong to one file-private group.
+Their existing names have keys 110 and 156 within the namespace.
+Its file-scope key must lie between 30 and 206. The generator is
+11 objects after ObjectType on the game link line. At the rate used
+above its estimated compile time is 01:28:31 UTC.
+
+**Provisional.** `random_map.cpp` uses the stem of the map class,
+sorts into both gaps and follows the neighbouring file's spelling.
+The longer `random_map_generator.cpp` also sorts there, but gives no
+namespace in the required interval between the editor's two observed
+times. The evidence assumes compilation in alphabetical order.
+
+| Source directory | UTC time on September 1 | Namespace number | File key |
+| --- | --- | --- | --- |
+| Game | 01:28:34 | 2340927647 | 112 |
+| Editor | 01:40:51 | 2987127697 | 154 |
+
+The game second is the closest to the estimate. The editor second
+is the only one strictly inside the interval from QuestLocation
+(01:40:48) to random_object_placer (01:40:52). Both endpoints would
+also work if the files shared a second.
+
+#### The four river deltas
+
+The water wheel calls two searches. The second (0x548df0 in the game,
+0x4abd5f in the editor) connects the river to an outlet. The search
+can stop at the coast, a map edge or a previously marked river cell.
+The four vectors translate an outlet into the delta object's position
+for each cardinal approach. Only their initializer writes them.
+
+The method name enters **both** the guard and the array key. With
+the observed scope `?CF@` and counter 66, the former working names
+`createRiverToOutlet` and `riverDeltaOffsets` gave 1022 and 889.
+We compared names describing the connection and the four offsets.
+We discarded `createRiverToMapEdge` because that describes only one
+possible destination. For a read-only array VC6 emits
+`@4QBUTRmgVector@@B`. The provisional `connectRiverToOutlet` gives
+guard key 933 between Water and Grass (832, 952), and `deltaOffsets`
+gives 255 between Dirt and Snow (243, 262). These bounds apply to
+both builds, which share the same member calling convention.
+The keys constrain the names but do not identify them uniquely.
