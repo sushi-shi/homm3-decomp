@@ -529,6 +529,18 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
 // of the two bases would give, but a static helper taking two
 // `const TBasicHero` pointers or references adds VC6's null-checked base
 // conversions (94.49, 2026-12-11).
+// 2026-12-12: the residue is only the order of the two base computations.
+// Retail forms the new hero's base (edi), then runs the old hero's call in
+// its single-call shape (lea ecx, [eax+0xc]; mov eax, [eax+0xc]); ours
+// forms the old base, then the new, then loads the vtable through ecx. The
+// state oracle's rotate, color, priority, bins and addr knobs find no
+// state. Without effect: `!(a == b)` either way round, a const cast or
+// `(*p).` on the new hero. An inline TIdentifiedHero member comparing with
+// another hero stays out of line here (91.08), a TBasicHero wrapper of
+// getHeroID on either hero runs its own call first (94.22), page getters
+// for the pointers load both before either base (98.33..98.40), and
+// reference getters passed to a two-reference helper are still
+// null-checked (95.17).
 VA(0x00451315, 0x247)
 void TIdentifiedHeroPropsGeneralPage::OnOK()
 {
