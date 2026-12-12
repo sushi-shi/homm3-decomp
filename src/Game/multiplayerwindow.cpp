@@ -77,6 +77,26 @@ public:
     virtual int OnKeyPress(message* msg);  // slot 15, retail 0x50ed60
 };
 
+// Inline, at its Dreamcast line behind the class: retail emits it behind the
+// window's constructor, between the window's GetRolloverWidget and its
+// deleting destructor (0x50ed50, 0x50ed60, 0x50edb0), when the constructor's
+// expansion of this class's constructor needs the vtable.
+VA(0x0050ed60, 0x43)
+DC_ADDRESS(0x101e98, 0x50)
+MAC_ADDRESS(0x21d044, 0x74)
+DC_LOC(145, 12)
+inline int CMultiPlayerWindowEdit::OnKeyPress(message* msg)
+{
+    if (GetCharPressed(msg) == KEYCODE_ENTER)
+        return 0;
+
+    int result = textEntryWidget::OnKeyPress(msg);
+    if (!result)
+        return 0;
+    g_multiplayerWindow->Update();
+    return result;
+}
+
 DC_ADDRESS(0x101f34, 0xe0)
 DC_LOC(174, 35)
 inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
@@ -532,22 +552,6 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     DeleteTempSaveGame(gConfig.cCurRemoteSend);
 
     GoMainMenu();
-}
-
-VA(0x0050ed60, 0x43)
-DC_ADDRESS(0x101e98, 0x50)
-MAC_ADDRESS(0x21d044, 0x74)
-DC_LOC(145, 12)
-int CMultiPlayerWindowEdit::OnKeyPress(message* msg)
-{
-    if (GetCharPressed(msg) == KEYCODE_ENTER)
-        return 0;
-
-    int result = textEntryWidget::OnKeyPress(msg);
-    if (!result)
-        return 0;
-    g_multiplayerWindow->Update();
-    return result;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
