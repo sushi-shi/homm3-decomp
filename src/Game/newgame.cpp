@@ -24,6 +24,17 @@
 // and Dreamcast's newgame.obj has the same unnamed dword 1 as its whole
 // .data (3:0x15a94). No native build names it; the name is ours.
 DATA(0x00681718) static int g_newGameUnreadFlag = 1;
+
+// Five more unread cells: retail's .bss holds them between the terrain
+// masks (behind Rock, Snow, Swamp, Water and Grass), the /Od SoD 3.1 game
+// leaves the same five gaps among its mask cells, and Dreamcast's newgame
+// .bss is the masks and five dwords. Names chosen for their .bss bucket; no
+// native spelling.
+DATA(0x0069ca84) static int g_newGameUnreadStatus;
+DATA(0x0069ca90) static int g_newGameUnreadType;
+DATA(0x0069ca9c) static int g_newGameUnreadIndex;
+DATA(0x0069caa8) static int g_newGameUnreadMode;
+DATA(0x0069cab0) static int g_newGameUnreadTimer;
 VA(0x005132b0, 0x1B)
 DC_ADDRESS(0x103494, 0x20)
 MAC_ADDRESS(0x132158, 0xc4)
