@@ -1293,24 +1293,14 @@ void type_random_map::setFrame(const TTilePoint& point, int value)
     item->setTerrainFrame(value);
 }
 
-// Slot 3 writes the explicit output and returns its address. This body alone
-// also fits a hidden value result; retail adapter 0x532790 distinguishes the
-// contracts by copying from the returned reference, not the named temporary.
+// SoD 3.1 0x5f8640 constructs the point and copies it into the hidden
+// result. Its callers pass unconstructed space for that result.
 VA(0x00532240, 0x15)
 MAC_ADDRESS(0x22eb84, 0x14)
-#if defined(HOMM3_TARGET_MAC)
-// Mac 0x22eb84 returns the size through a hidden result pointer.
 TTilePoint type_random_map::getSize()
 {
     return TTilePoint(m_mapWidth, m_mapHeight);
 }
-#else
-TTilePoint& type_random_map::getSize(TTilePoint& output)
-{
-    output = TTilePoint(m_mapWidth, m_mapHeight);
-    return output;
-}
-#endif
 
 // Slot 4 expands the packed terrain fields into the adapter's three-dword
 // value, including the two independent flip bytes.
@@ -1381,16 +1371,10 @@ void type_road_map::setLineType(const TTilePoint& point, int value)
 // and getTile, in the same order as the river adapter.
 // The two concrete adapter vtables share retail 0x532790. Keep both source
 // methods; the river method below owns their joint ICF representative.
-// VC6 accepts the temporary output at the non-const-reference slot; copy
-// its returned reference before the full expression ends, as in the painter.
 MAC_ADDRESS(0x22ed88, 0x3c)
 TTilePoint type_road_map::getSize()
 {
-#if defined(HOMM3_TARGET_MAC)
-    return m_map->getSize();  // Mac 0x22f2e4
-#else
-    return m_map->getSize(TTilePoint());
-#endif
+    return m_map->getSize();
 }
 
 VA(0x00532410, 0x62)
@@ -1500,21 +1484,11 @@ void type_river_map::setLineType(const TTilePoint& point, int value)
 }
 
 // Both concrete adapter vtables share this exact size forwarding body.
-// The map query has an explicit output-reference contract; each adapter still
-// returns a value. Retail moves the returned pointer EAX to ECX, then copies
-// into its own result with interleaved loads/stores. This is reproduced by
-// returning the query's reference, rather than returning the named output.
-// Value-result forwarding, cv qualification and signed-dimension conversion
-// controls do not recover that source/result ownership (37B or wrong 39B).
 VA(0x00532790, 0x27)
 MAC_ADDRESS(0x22f2e4, 0x3c) // vtable 0x640a3c slot 3, ICF with road slot 3
 TTilePoint type_river_map::getSize()
 {
-#if defined(HOMM3_TARGET_MAC)
-    return m_map->getSize();  // Mac 0x22f2e4
-#else
-    return m_map->getSize(TTilePoint());
-#endif
+    return m_map->getSize();
 }
 
 VA(0x005327C0, 0x63)

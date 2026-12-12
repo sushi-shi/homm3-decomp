@@ -113,7 +113,7 @@ public:
 
     virtual void setTile(const TTilePoint& loc, const TRmgTerrainTile& tile);
     virtual void setFrame(const TTilePoint& loc, int frame);
-    virtual TTilePoint& getSize(TTilePoint& size);
+    virtual TTilePoint getSize();
     virtual TRmgTerrainTile getTile(const TTilePoint& loc);
     virtual int getTerrain(const TTilePoint& loc);
     virtual int getFrame(const TTilePoint& loc);
@@ -139,9 +139,9 @@ void TRepaintMapOp::setFrame(const TTilePoint& loc, int frame)
 
 // The river and road maps' identical bodies fold onto this one (/OPT:ICF).
 VA(0x0045db38, 0x26)
-TTilePoint& TRepaintMapOp::getSize(TTilePoint& size)
+TTilePoint TRepaintMapOp::getSize()
 {
-    return size = TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
+    return TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
 }
 
 VA(0x0045db5e, 0x67)
@@ -556,7 +556,7 @@ public:
 
     virtual void setTile(const TTilePoint& loc, const TRmgTerrainTile& tile);
     virtual void setFrame(const TTilePoint& loc, int frame);
-    virtual TTilePoint& getSize(TTilePoint& size);
+    virtual TTilePoint getSize();
     virtual TRmgTerrainTile getTile(const TTilePoint& loc);
     virtual int getTerrain(const TTilePoint& loc);
     virtual int getFrame(const TTilePoint& loc);
@@ -656,9 +656,9 @@ void TMapDoc::_TTerrainPlacementOp::setFrame(const TTilePoint& loc, int frame)
 }
 
 VA(0x0045e660, 0x26)
-TTilePoint& TMapDoc::_TTerrainPlacementOp::getSize(TTilePoint& size)
+TTilePoint TMapDoc::_TTerrainPlacementOp::getSize()
 {
-    return size = TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
+    return TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
 }
 
 VA(0x0045e686, 0x67)

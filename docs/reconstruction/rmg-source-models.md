@@ -489,7 +489,24 @@ caller decisions; they are not independent evidence against original in-class
 ownership. The paired placement lead remains open, but this ownership change
 alone neither restores the required calls nor supplies the retained bodies.
 
-## RMG size forwarding: output-reference contract and temporary lifetime
+## RMG size forwarding and the lifetime of the returned point
+
+The map and its adapters return `TTilePoint` by value. In SoD 3.1 the
+unoptimized road adapter (0x5f89ac) and terrain painter (0x6bcbb2)
+pass space for the result to slot 3 without calling the point's default
+constructor at 0x59de30. The implementation at 0x5f8640 constructs a
+point from the dimensions and copies it into that space. The Mac map
+at 0x22eb84 and its callers at 0x22ed88, 0x22f2e4 and 0x255c68 agree.
+
+With the shared point template and the distinct terrain, road and river
+adapters, VC6 emits the exact 21-byte map body and both 39-byte forwarders
+from `return m_map->getSize();`. The interleaved loads and stores through
+the pointer returned in EAX occur with a hidden result too. This removes
+the Windows-only reference to a temporary at all five calls. The earlier
+37-byte result below was specific to the old model and cannot establish
+an output-reference parameter.
+
+### Earlier experiments with the previous grid and map types
 
 Short output lifetimes are also evidence for expanded value-returning helpers.
 The exact scoped painter control below was initially misinterpreted as an

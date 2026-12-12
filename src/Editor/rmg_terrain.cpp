@@ -624,11 +624,7 @@ void TRmgTerrainPainter::initializePackedCell(
 VA_AT(h3maped, 0x004bae0d, 0xe4)
 void TRmgTerrainPainter::repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency)
 {
-#if defined(HOMM3_TARGET_MAC)
     TTilePoint size = map->getSize();
-#else
-    TTilePoint size = map->getSize(TTilePoint());
-#endif
     for (u32 y = 0; y < size.y(); ++y)
         for (u32 x = 0; x < size.x(); ++x) {
             s32 terrain = map->getTerrain(TTilePoint(x, y));
@@ -648,11 +644,7 @@ VA_AT(h3maped, 0x004baef1, 0x148)
 u32 TRmgTerrainPainter::computeEffectiveFrequency(u32 specialTileFrequency,
     TTerrainPlacementOp::TAbstractMap* map, const TTilePoint& point, s32 terrain)
 {
-#if defined(HOMM3_TARGET_MAC)
     TTilePoint size = map->getSize();
-#else
-    TTilePoint size = map->getSize(TTilePoint());
-#endif
     TTerrainTypeTraits* rule = g_rmgTerrainRules[terrain];
     if (point.x() > 0) {
         TRmgTerrainTile tile = map->getTile(TTilePoint(point.x() - 1, point.y()));
@@ -897,24 +889,15 @@ s32 computeGroundShape(
     return SHAPE_FILL;
 }
 
-// The explicit output temporary uses VC6's non-const-reference binding
-// extension. The returned reference is copied before that temporary dies at
-// the full-expression boundary, matching retail's short output lifetime.
-// This preserves virtual slot 3's proven ABI and both exact adapter bodies;
-// a default output argument gives the same result. A separate value-query
-// helper uses inline budget and leaves the shrinking size() call retained.
+// SoD 3.1 0x6bcbb2 and Mac 0x255c68 both query the map directly.
+// The returned size is assigned after the two sets have been constructed.
 VA(0x005b45f0, 0x26d)
 MAC_ADDRESS(0x255c68, 0xbc)
 TRmgTerrainPainter::TRmgTerrainPainter(
     TTerrainPlacementOp::TAbstractMap* newAdapter, s32 terrain, s32 strength)
     : m_adapter(newAdapter), m_paintTerrain(terrain), m_transitionStrength(strength)
 {
-#if defined(HOMM3_TARGET_MAC)
-    // Mac 0x255c68 calls the value-returning slot.
     m_size = m_adapter->getSize();
-#else
-    m_size = m_adapter->getSize(TTilePoint());
-#endif
     m_packedCells.resize(getWidth() * getHeight(), TRmgPackedTerrainCell());
 }
 

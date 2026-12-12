@@ -1982,7 +1982,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009acc5	0x31	func	?setTile@type_random_map@@UAEXABV?$TPoint@I@@ABUTRmgTerrainTile@@@Z	rmg	external	masked body (49 bytes, 1 relocations) unique at a census start
 0x0009acf6	0x48	func	?setTerrain@TRmgMapItem@@QAEXHHEE@Z	rmg	external	masked body (72 bytes, 0 relocations) unique at a census start
 0x0009ad3e	0x33	func	?setFrame@type_random_map@@UAEXABV?$TPoint@I@@H@Z	rmg	external	masked body (51 bytes, 0 relocations) unique at a census start
-0x0009ad71	0x12	func	?getSize@type_random_map@@UAEAAV?$TPoint@I@@AAV2@@Z	rmg	external	masked body (18 bytes, 0 relocations) unique at a census start
+0x0009ad71	0x12	func	?getSize@type_random_map@@UAE?AV?$TPoint@I@@XZ	rmg	external	masked body (18 bytes, 0 relocations) unique at a census start
 0x0009ad83	0x5b	func	?getTile@type_random_map@@UAE?AUTRmgTerrainTile@@ABV?$TPoint@I@@@Z	rmg	external	masked body (91 bytes, 0 relocations) unique at a census start
 0x0009adde	0x23	func	?getTerrain@type_random_map@@UAEHABV?$TPoint@I@@@Z	rmg	external	masked body (35 bytes, 0 relocations) unique at a census start
 0x0009ae01	0x23	func	?getFrame@type_random_map@@UAEHABV?$TPoint@I@@@Z	rmg	external	masked body (35 bytes, 0 relocations) unique at a census start

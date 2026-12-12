@@ -912,11 +912,7 @@ public:
     virtual void setTile(
         const TTilePoint& point, const TRmgTerrainTile& tile);
     virtual void setFrame(const TTilePoint& point, int value);
-#if defined(HOMM3_TARGET_MAC)
-    virtual TTilePoint getSize();  // Mac 0x22eb84: hidden value result
-#else
-    virtual TTilePoint& getSize(TTilePoint& output);
-#endif
+    virtual TTilePoint getSize();
     virtual TRmgTerrainTile getTile(const TTilePoint& point);
     virtual int getTerrain(const TTilePoint& point);
     virtual int getFrame(const TTilePoint& point);
