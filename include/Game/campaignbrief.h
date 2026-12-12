@@ -2,21 +2,13 @@
 #define HOMM3_CAMPAIGNBRIEF_H
 
 #include "playercount.h"
-#include <bitset>
 #include <string>
 #include <vector>
 
 #include "window.h"
 
-class game;
-class NewSMapHeader;
 class TAbstractFile;
-struct HeroPlaceholderData;
 struct CampaignScenarioPreview;
-
-// Shared saved game snapshot; original Dreamcast name: saveHeader.
-// campaignbrief.cpp owns retail 0x69fdc4.
-extern game* saveHeader;
 
 class bitmapBorder;
 class button;
@@ -24,38 +16,6 @@ class coloredBorderFrame;
 class iconWidget;
 class type_func_button;
 class type_text_scroller;
-
-// Retail's vector insert and constructor cleanup both prove this exact
-// source-level aggregate: a NewSMapHeader, the trivially copied setup record,
-// and one availability byte at +0x4d0.
-
-// The scenario's "starting options" chooser, and it is a HIERARCHY: three
-// concrete 13-slot vftables (0x63d98c, 0x63dad8, 0x63db0c) sit under an
-// abstract root at 0x63d958 whose six unimplemented slots are __purecall
-// and whose slots 5, 7 and 12 carry real shared bodies (0x484f80,
-// 0x485090, 0x485000). The SLOT ROLES read straight off 0x63d98c, the
-// start-BONUS option, whose every override is a one-line forward to one
-// element of a std::vector<t_start_bonus*> at this+8:
-//   slot 1 -> the element's building predicate (t_start_bonus+0x04)
-//   slot 2 -> the element COUNT, `(_Last - _First) / 4`
-//   slot 3 -> the element's icon .def name (t_start_bonus+0x08)
-//   slot 4 -> the element's icon frame  (t_start_bonus+0x0c)
-//   slot 6 -> the element's description (t_start_bonus+0x10)
-//   slot 9 -> the list reader (the type byte 0..7 switch)
-//   slot 10 -> Apply on the element campaign.briefingChoice selects
-//   slot 11 -> SetTown from the map header's own main-town type
-// and the player the whole list belongs to is the dword at +4, byte-proven
-// three ways: the reader stores the FIRST byte it reads there, slot 10
-// hands it to t_start_bonus::Apply as `whichPlayer`, and slot 11 indexes
-// `header->playerSlotAttributes[+4]` with the 0x44 stride.
-// The class names are native (the Mac RTTI records them; see
-// customcampaign.h); the slot and method names are role inventions, since
-// customcampaign.obj has no Dreamcast twin. Slots 5, 7 and 12 keep
-// ordinal-derived names because only their bodies, not their callers, are
-// decoded; their first parameter is the same opaque per-scenario record in
-// all three (it carries a byte vector at +0x18, an int row at +0x4c, a
-// vector at +0x70 and a five-dword bit block at +0x90).
-class t_scenario_start_options;
 
 // Retail Complete diverges from the Dreamcast class after heroWindow, but
 // fixes every field used by the campaign constructor and destructor.

@@ -37,6 +37,8 @@ static int CampaignBriefHandler(message& msg);
 DATA(0x00694de8) static bool g_campaignBriefViewFromGame;
 DATA(0x00694de0) bool bSetupFlash;
 
+// The selection window owns the snapshot and the copy operation.
+extern game* saveHeader;
 void BackupGameHeaders(game* dest, game* src);
 
 // AddBonusIcons uses rows 7..11 of gSingleSelectionHelp (0x6a6cb8).

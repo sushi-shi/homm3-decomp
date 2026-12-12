@@ -405,7 +405,9 @@ SIZE(CMapHeaderData, 0x2d0);
 SIZE(CMapHeaderData::type_map_hero_info, 0x18);
 SIZE(CMapHeaderData::TPlayerSlotAttributes, 0x44);
 
-
+// Campaign accessors use CMapHeaderData. In the briefing window VC6
+// emits them between the player slot helpers and NewSMapHeader's methods.
+#include "customcampaign.h"
 
 // Shared method order is recorded by both DC class lists (0x2459/0x6d46).
 class NewSMapHeader : public CMapHeaderData {
@@ -648,6 +650,8 @@ struct SGameSetupOptions {
 };
 SIZE(SGameSetupOptions, 0x1cc);
 
+// Vector insertion and cleanup in the briefing window identify the two
+// records and the availability byte at +0x4d0.
 struct CampaignScenarioPreview : public NewSMapHeader {
     // A user constructor: reading the class writes the base's destructor,
     // which puts campaignbrief's ~NewSMapHeader (0x45ad00) behind
@@ -663,10 +667,6 @@ struct CampaignScenarioPreview : public NewSMapHeader {
 };
 SIZE(CampaignScenarioPreview, 0x4d4);
 
-// The map header precedes the campaign records. In campaignbrief.obj
-// VC6 emits the hero vector assignment before the preview destructor,
-// and the map and its underlying tree share the destructor at 0x45b140.
-#include "customcampaign.h"
 #include "gameversion.h"
 
 // Placement recovery control: moving this class beside its inline bodies,

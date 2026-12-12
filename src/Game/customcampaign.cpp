@@ -2606,6 +2606,12 @@ void TCampaignBrief::CampaignHeaderStruct::startScenario(
     m_scenarios[which]->startScenario(m_stream, option);
 }
 
+MAC_ADDRESS(0x097e50, 0x20)
+CampaignScenarioInfo::CampaignScenarioInfo()
+    : m_completed(false), m_days(0), m_score(0), m_index(-1), m_completeOrder(0)
+{
+}
+
 // Inlined in SCampaign's load loop (five ordered reads); Mac retains it.
 MAC_ADDRESS(0x097e70, 0x104)
 void CampaignScenarioInfo::read(TAbstractFile* infile)

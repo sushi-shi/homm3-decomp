@@ -1149,20 +1149,27 @@ Applied (each object exact):
 - `ai_tactical`: the enemy caster's constructor behind the public one
   (Dreamcast, Mac).
 
-Found, not applied (each moves `CEnterNameEdit::OnKillFocus`, 0x57cee0, out
-of its handle window: exact at -1..-33 relative to the state either change
-gives, i.e. it sits on the edge, and `create_artifact_widgets` the same way
-for the first):
+- `campaignbrief` (resolved). SoD 3.1 /Od emits the campaign accessors
+  at 0x4a5df0..0x4a5fa0 before `NewSMapHeader` at 0x4a5ff0. Reading the
+  campaign declarations between `CMapHeaderData` and `NewSMapHeader`
+  puts the three string getters at 0x45a3e0 onwards. The user constructor
+  of `CampaignScenarioPreview` still emits `~NewSMapHeader` at 0x45ad00
+  between `SGameSetupOptions()` and `??_GTCampaignBrief`.
 
-- `campaignbrief`'s `~NewSMapHeader` (0x45ad00, behind `SGameSetupOptions()`,
-  ahead of `??_GTCampaignBrief`): `CampaignScenarioPreview() {}`, a user
-  constructor that writes the base's destructor when the class is read,
-  gives retail's whole run (campaignbrief 53/53); one declaration handle in
-  `game.h`.
-- `singleselectionwindow`'s `type_map_creation_bar::advance` (0x577320,
-  behind `setTotal`; Mac 0x16dba8 behind 0x16db84): defined there and not in
-  the class, the run is retail's. Patch:
-  `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OL1/creationbar_advance.patch`.
+  Two native builds put the five stores in `CampaignScenarioInfo()`
+  between `CampaignHeaderStruct::startScenario` and the progress reader
+  (Mac 0x097e20, 0x097e50, 0x097e70 and SoD 0x4f47d0, 0x4f4820, 0x4f4880).
+  Its body belongs with those methods in `customcampaign.cpp`. Complete
+  expands it in `SelectCampaign`. The precise header boundaries are
+  inferred. The progress record and ordinal are independent of the window.
+  `SCampaign` first needs its nested records, the campaign loader uses
+  the start options and map types, and only the briefing implementation
+  needs the selection window's `saveHeader` and `BackupGameHeaders`.
+  This preserves the region loop in the briefing constructor and all
+  3,322 compared functions across the 65 consumers.
+- `singleselectionwindow` (resolved). `type_map_creation_bar::advance`
+  follows `setTotal` at 0x577320 (Mac 0x16dba8 after 0x16db84). Both
+  are defined outside the class in the selection window's implementation.
 
 - `scenarioinfo` (resolved): SoD 3.1 retains the entire row class behind
   the dialog constructor. The row constructor and setter at 0x658230 and
