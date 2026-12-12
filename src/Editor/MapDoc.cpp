@@ -1490,25 +1490,52 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
     return pMap;
 }
 
+// A side's player and team counts go into the generator's request together
+// (_generateRandomMap). Retail reads each side's team count ahead of its
+// player count and holds both in registers at once, the right-to-left
+// evaluation of a two-argument inline call; six plain assignments, in
+// either order, go through one register one at a time. No symbol names
+// the two helpers.
+inline void setHumanPlayers(TRandomMapRequest& request, int playerCount, int teamCount)
+{
+    request.m_humanTeamCount = teamCount;
+    request.m_humanPlayerCount = playerCount;
+}
+
+inline void setComputerPlayers(TRandomMapRequest& request, int playerCount, int teamCount)
+{
+    request.m_computerTeamCount = teamCount;
+    request.m_computerPlayerCount = playerCount;
+}
+
 // Generates the new map's random map into memory and reads it back.
-// Retail stores each team count before its player count, and captures the
-// parameters after the map-data string's construction. Residual: retail's
-// 0x1e8 frame (ours 0x2b8) reuses the dialog's storage for the read-back's
-// string buffer and inflater, a clue to a nested scope or an inlined
-// read-back helper; a bare block reproduces the frame but no helper is
-// evidenced. The scope also holds the revision resets and SetModifiedFlag:
-// retail runs them before destroying the inflater and string buffer (a
-// block around all five statements gives the whole frame and tail, 94.61;
-// the bare read-back alone 86.74; a TMapDoc member holding the five stays
-// a call, 71.52). Retail also swaps the this/parameter registers and overlaps the
-// field loads; reference borrowing, direct auto_ptr access, a late capture
-// and player-first stores score lower. Capturing the parameters before the
-// string keeps this in ESI and the parameters in EDI (94.46, 2026-12-12).
+// The parameters are captured ahead of the map-data string (retail loads
+// them inside the string's construction), and each side's counts go
+// through setHumanPlayers/setComputerPlayers: with the two values of a
+// pair live together the copies take EAX and ECX, the shared constant 2
+// (the SoD map version and ios_base::out) takes EDX, and this is colored
+// EDI with the parameters in ESI, all as in retail (94.56 -> 97.40).
+// Residual (2026-12-12): retail starts each statement's loads before the
+// previous statement's last store (`mov eax, [esi+0xc]` ahead of the human
+// player store; the water content and monster strength both loaded, the
+// latter into ESI, ahead of the computer player store). A third pair call
+// taking (monsterStrength, waterContent) gives all but the two delayed
+// player stores (99.57) and is not evidenced. Measured: plain assignments
+// never keep two values (also with the constant 2 out of ECX); single
+// accessors on either side fix this/ESI only (96.30); a six-argument call
+// spills (90.28); pair structures assigned or copied store the low word
+// first (99.51 and 93.96); `#pragma optimize("a")` or ("w") is flat.
+// Residual, frame: retail's 0x1e8 (ours 0x2b8) reuses the dialog's storage
+// for the read-back's string buffer and inflater, a nested scope that also
+// holds the revision resets and SetModifiedFlag (retail runs them before
+// destroying the inflater and string buffer); a block around the five
+// statements gives the whole frame and tail (+0.05), a TMapDoc member
+// holding them stays a call (71.52).
 VA(0x004602c1, 0x29c)
 bool TMapDoc::_generateRandomMap()
 {
-    std::string mapData;
     const TRandomMapParams* pParams = _m_newMapParams.m_pRandomMapParams.get();
+    std::string mapData;
     TRandomMapRequest request(TGameMap::getDimension(_m_newMapParams.m_size),
                               TGameMap::getDimension(_m_newMapParams.m_size),
                               _m_newMapParams.m_bTwoLayer ? 2 : 1);
@@ -1523,10 +1550,8 @@ bool TMapDoc::_generateRandomMap()
         request.m_mapVersion = RMG_MAP_SHADOW_OF_DEATH;
         break;
     }
-    request.m_humanTeamCount = pParams->m_humanTeamCount;
-    request.m_humanPlayerCount = pParams->m_humanPlayerCount;
-    request.m_computerTeamCount = pParams->m_computerTeamCount;
-    request.m_computerPlayerCount = pParams->m_computerPlayerCount;
+    setHumanPlayers(request, pParams->m_humanPlayerCount, pParams->m_humanTeamCount);
+    setComputerPlayers(request, pParams->m_computerPlayerCount, pParams->m_computerTeamCount);
     request.m_waterContent = pParams->m_waterContent;
     request.m_monsterStrength = pParams->m_monsterStrength;
     {
