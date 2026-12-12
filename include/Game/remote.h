@@ -490,14 +490,7 @@ public:
     DC_LOC(628, 1)
     bool IsInPopup() { return m_inPopup; }
 
-    VA(0x00557900, 0x4)
-    DC_ADDRESS(0x0201f8, 0xc)
-    MAC_ADDRESS(0x2155ec, 0x8)
-    DC_LOC(629, 1)
-    virtual CNetMsg* GetAbortPopupMsg()
-    {
-        return m_pAbortPopupMsg;
-    }
+    virtual CNetMsg* GetAbortPopupMsg();
 
     VA(0x00555150, 0x1C)  // anchor-vtable (slot 2 call of 0x640f14)
     DC_ADDRESS(0x11f7e0, 0x2c)

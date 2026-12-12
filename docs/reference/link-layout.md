@@ -1331,17 +1331,74 @@ read.
 | 0x5ff8d0 (`CHeroWindowEx::GetRolloverWidget`) | `t_start_building_bonus::getIconIndex` sits in the inline `showmanyc`/`sync` group (0x454060) | out of line |
 | 0x5b3a40 apart from the `usesBitmapIcon` group (0x484d50) | `TRockTraits::hasSpecialTiles` (rmg_terrain, shared with the map editor) folds into it | in-class |
 | 0x5324b0 and 0x532860 | `type_road_map::getTerrain` and `type_river_map::getTerrain` (rmg, shared) fold | one of the two in-class |
+| 0x557900 (`mov eax,[ecx+8]; ret`, between remote's `~CNetMsgHandler` and `SetAbortPopupMsg`) | `CNetMsgHandler::GetAbortPopupMsg` and `t_start_spell_bonus`/`t_start_artifact_bonus::getIconIndex` fold into the inline `vector<widget*>::end` group (hero's 0x4e64f0) | the three out of line; `GetAbortPopupMsg` in remote.cpp at that place (SoD 3.1 /Od 0x63c4a0 and Mac 0x2155ec lie there too). Applied by lane OL4: our body now links between the same two functions |
 
-Measured and not applied: out of line in `quest.h`/seerhut.cpp alone,
-`TCampaignBrief::TCampaignBrief`, `army::do_attack`,
-`advManager::monsters_sell_out` and `game::TransmitSaveGame` leave 100
-(handle state: `quest.h` is read through `seerhut.h` and `game.h`); with
-the `customcampaign.h` set as well, `TCampaignBrief` and
-`TransmitSaveGame` still do. The functions themselves keep their bytes.
-Patches: `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OL3/quest_outofline.patch`
-and `customcampaign_outofline.patch` there. When one lands, its groups
-merge as in retail and the table's two rows at 0x485d80 (or 0x4ec560)
-become one, plus a row for the group left behind (`imbue` at 0x454270).
+Mac and SoD 3.1 place every out-of-line body of this table (lane OL4):
+Mac has a gap of the right size and shape at each definition place
+(`li r3,0; blr` or `lwz r3,8(r3); blr`, 8 bytes; `blr`, 4 bytes) and the
+/Od object the body itself: `getAIPaymentValue` between `~type_quest` and
+`hasExpired` (Mac 0x164104), `takePayment`, `notifyHeroDefeated`,
+`notifyMonsterDefeated` behind `hasExpired` (0x16416c..0x164177); the
+spell and artifact bonuses' `getIconIndex` behind `getIconResourceName`
+(0x09202c, 0x092838), the building bonus's behind `apply` (0x092788);
+both options' `getIconIndex(int)` behind `getIconResourceName` (0x09391c,
+0x093ce8); the crossover options' `setTown`, `apply` behind `read`
+(0x093bd0, /Od order) and the hero options' `apply`, `setTown` behind
+`getStartingHeroId` (0x093e98).
+
+Measured and not applied (2026-12-12, on 16e9d56cc; every function keeps
+its bytes, the dips are handle state; `quest.h` is read through `seerhut.h`
+and `game.h`):
+
+| set | game functions that leave CUR 100 |
+| --- | --- |
+| `remote` (`GetAbortPopupMsg`) | none (applied) |
+| `customcampaign` (the nine above) | `army::do_attack` 99.96, `TCampaignBrief::TCampaignBrief` 99.82, `game::TransmitSaveGame` 99.98 |
+| `customcampaign` + `remote` | `do_attack` 99.96, `TransmitSaveGame` 99.98 |
+| `quest` (the four) + `remote` | `TCampaignBrief` 99.82 |
+| `quest` + `customcampaign` | `TCampaignBrief` 99.82 |
+| all three | `TCampaignBrief` 99.82, `hero::GiveArtifact` 99.91 |
+
+Patches with the Mac claims and the /Od order:
+`/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/OL4/customcampaign_ol4.patch`
+and `quest_ol4.patch` there. When they land, their groups merge as in
+retail and the table's two rows at 0x485d80 (and 0x4ec560) become one,
+plus a row for the group left behind (`imbue` at 0x454270).
+
+### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
+
+The unoptimized Chinese SoD 3.1 link keeps every COMDAT its objects
+emitted ([od-structure](od-structure.md)), so it shows the membership
+retail's unreferenced entries hide. Compared object by object with our
+`/Od /ZI` objects (`homm3 odbuild ours`, `structure`):
+
+- **Inline first emitters agree.** Of the 1,962 inline COMDATs of the
+  game objects in our ICF array, every one the pairing places lies in the
+  /Od object our /Od build first emits it from, except twin-paired `std`
+  bodies and `GetAbortPopupMsg` (above); the 302 unpaired are compiler
+  deleting destructors and anonymous-namespace names.
+- **Dead code is restored.** 829 of the array's unreferenced ordinary
+  functions have their /Od body; the /Od functions nothing of ours took
+  and nothing calls are static-initializer pieces and a handful of others.
+- **What differs is invisible to retail:** 165 unreferenced functions of
+  the array lie elsewhere in their /Od object (`structure.tsv`'s
+  `order-fix` rows that the array holds; rmg 22, singleselectionwindow 22,
+  game 9, mapcell 9, ...), 232 unreferenced functions score below 100 at
+  /Od (their `/O2` size and relocation count, LINK's key, are unchecked by
+  anything), 78 have no /Od pair, and the rmg family is Complete's rework.
+- **Tested:** the /Od order put into the model's array (158 moves) meets
+  67 of the 200 stated survivors, the tree's array 73, half the moves at
+  random 60 to 83, one random deletion 61 to 85: chance level, as one entry
+  more or less already reshuffles half the survivors.
+
+So the /Od set explains membership but not the array: retail's sort needs
+every entry's key and place, and several hundred entries have neither a
+retail byte nor an exact /Od body. No row of the table can go on its own
+(each survivor is a function of the whole array); the table stays until
+the whole array is retail's. Survivor rows change only where a source fact
+changes the partition, as the applied `GetAbortPopupMsg` did not (its
+group's two retail bodies come from the bonuses' `getIconIndex`, still
+in-class).
 
 
 ## Count-sensitive functions
