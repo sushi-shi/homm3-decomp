@@ -4472,9 +4472,71 @@ void TSingleSelectionWindow::MakeHeroFilter()
     }
 }
 
+// Dreamcast lines 4013..4071 recover the ownership phases and named helper
+// boundaries; Complete adds the 164-entry hero bank, three random plates,
+// the VersionIcon, and the saveHeader/game teardown below.
 VA(0x00583b40, 0x37D)
 MAC_ADDRESS(0x17b504, 0x3a8)
-TSingleSelectionWindow::~TSingleSelectionWindow();
+DC_ADDRESS(0x1396d8, 0x348)
+DC_LOC(4012, 60)
+TSingleSelectionWindow::~TSingleSelectionWindow()
+{
+    int i;
+
+    if (!loadMode && !saveGameMode && gbRemoteOn && pDPlay)
+        pDPlay->SetNetMsgHandler(NULL);
+
+    delete flagBack;
+
+    for (i = 0; i < kNumPlayers; ++i) {
+        ResourceManager::Dispose(Panels[i]);
+        ResourceManager::Dispose(Flags[i]);
+    }
+
+    ResourceManager::Dispose(Resource);
+    for (i = 0; i < kNumHeroPortraits + 1; ++i) {
+        if (HeroPix[i])
+            ResourceManager::Dispose(HeroPix[i]);
+    }
+
+    ResourceManager::Dispose(TownPix);
+    ResourceManager::Dispose(LossIcon);
+    ResourceManager::Dispose(VictoryIcon);
+    ResourceManager::Dispose(m_versionIcon);
+    ResourceManager::Dispose(randomTown);
+    ResourceManager::Dispose(randomHero);
+    ResourceManager::Dispose(noHero);
+    ResourceManager::Dispose(heroSpecificAbility);
+
+    if (pNewPlayerUpdateMan) {
+        delete pNewPlayerUpdateMan;
+        pNewPlayerUpdateMan = NULL;
+    }
+
+    g_scenarioSelectionWindow = NULL;
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
+        if (*it)
+            delete *it;
+    }
+
+    if (saveGameMode) {
+        BackupGameHeaders(gpGame, saveHeader);
+        delete saveHeader;
+        saveHeader = NULL;
+    }
+
+    // Dreamcast line 4069 is `if (!saveGameMode) del_Spr_from_Cache();`, its
+    // sprite-cache sweep. No Windows build has the sweep: the /Od SoD 3.1
+    // game has neither the function nor a call, and its destructor
+    // (0x679280) ends at the saveHeader block. An `if` whose statement is
+    // empty compiles to nothing at /Od and still counts here: with it the
+    // member destructors are expanded as in retail (100%), without it they
+    // are not (96.94%). So the statement stood in the Windows source with
+    // the sweep compiled away; how that was spelled is not known.
+    if (!saveGameMode)
+        ;
+}
 
 // E:\gamedcs\singleselectionwindow.cpp:1553.
 // CodeView owns both the scalar deleting wrapper (dc 0x1489f0) and the
@@ -8746,70 +8808,6 @@ CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
             DestroyMsg(pNetMsg);
         return NULL;
     }
-}
-
-// Dreamcast lines 4013..4071 recover the ownership phases and named helper
-// boundaries; Complete adds the 164-entry hero bank, three random plates,
-// the VersionIcon, and the saveHeader/game teardown below.
-DC_ADDRESS(0x1396d8, 0x348)
-DC_LOC(4012, 60)
-TSingleSelectionWindow::~TSingleSelectionWindow()
-{
-    int i;
-
-    if (!loadMode && !saveGameMode && gbRemoteOn && pDPlay)
-        pDPlay->SetNetMsgHandler(NULL);
-
-    delete flagBack;
-
-    for (i = 0; i < kNumPlayers; ++i) {
-        ResourceManager::Dispose(Panels[i]);
-        ResourceManager::Dispose(Flags[i]);
-    }
-
-    ResourceManager::Dispose(Resource);
-    for (i = 0; i < kNumHeroPortraits + 1; ++i) {
-        if (HeroPix[i])
-            ResourceManager::Dispose(HeroPix[i]);
-    }
-
-    ResourceManager::Dispose(TownPix);
-    ResourceManager::Dispose(LossIcon);
-    ResourceManager::Dispose(VictoryIcon);
-    ResourceManager::Dispose(m_versionIcon);
-    ResourceManager::Dispose(randomTown);
-    ResourceManager::Dispose(randomHero);
-    ResourceManager::Dispose(noHero);
-    ResourceManager::Dispose(heroSpecificAbility);
-
-    if (pNewPlayerUpdateMan) {
-        delete pNewPlayerUpdateMan;
-        pNewPlayerUpdateMan = NULL;
-    }
-
-    g_scenarioSelectionWindow = NULL;
-    for (std::vector<widget*>::iterator it = Widgets.begin();
-         it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
-
-    if (saveGameMode) {
-        BackupGameHeaders(gpGame, saveHeader);
-        delete saveHeader;
-        saveHeader = NULL;
-    }
-
-    // Dreamcast line 4069 is `if (!saveGameMode) del_Spr_from_Cache();`, its
-    // sprite-cache sweep. No Windows build has the sweep: the /Od SoD 3.1
-    // game has neither the function nor a call, and its destructor
-    // (0x679280) ends at the saveHeader block. An `if` whose statement is
-    // empty compiles to nothing at /Od and still counts here: with it the
-    // member destructors are expanded as in retail (100%), without it they
-    // are not (96.94%). So the statement stood in the Windows source with
-    // the sweep compiled away; how that was spelled is not known.
-    if (!saveGameMode)
-        ;
 }
 
 VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // dc 0x1495e4
