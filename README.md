@@ -16,7 +16,7 @@ executables.
 **Windows `HEROES3.EXE`: 100.00% matched (MAX)**
 
 - Functions exact: 4,785 / 4,785 (100.0%)
-- Linked executable: 16.71% of the file identical to retail at the same offsets (456,511 / 2,732,032 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-12; per segment in the details
+- Linked executable: 16.71% of the file identical to retail at the same offsets (456,492 / 2,732,032 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-12; per segment in the details
 
 <details><summary>Details</summary>
 
@@ -27,12 +27,12 @@ Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
 | `headers`  |       4,091 / 4,096 |    99.88% |            4,096 / 4,096 |                                 |
-| `.text`    |  75,606 / 2,330,624 |     3.24% |    2,330,624 / 2,330,624 | 2,328,058 / 2,326,906 (differs) |
-| `.rdata`   |   121,226 / 139,221 |    87.07% |        147,456 / 147,456 |               145,692 / 145,692 |
-| `.data`    |   210,489 / 212,992 |    98.82% |        212,992 / 212,992 |     323,168 / 323,072 (differs) |
+| `.text`    |  75,585 / 2,330,624 |     3.24% |    2,330,624 / 2,330,624 | 2,328,058 / 2,326,906 (differs) |
+| `.rdata`   |   121,229 / 139,221 |    87.08% |        147,456 / 147,456 |               145,692 / 145,692 |
+| `.data`    |   210,488 / 212,992 |    98.82% |        212,992 / 212,992 |     323,168 / 323,072 (differs) |
 | `.rsrc`    |     36,864 / 36,864 |      100% |          36,864 / 36,864 |                 33,784 / 33,784 |
 | `.idata`   |       8,235 / 8,235 |      100% |            8,235 / 8,235 |                                 |
-| whole file | 456,511 / 2,732,032 |    16.71% |    2,732,032 / 2,732,032 |                                 |
+| whole file | 456,492 / 2,732,032 |    16.71% |    2,732,032 / 2,732,032 |                                 |
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
@@ -69,7 +69,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete map editor `h3maped.exe`: 99.99% matched (MAX)**
 
 - Functions exact: 6,152 / 6,161 (99.9%); 4 non-exact proven equivalent
-- Linked executable: 36.54% of the file identical to retail at the same offsets (779,800 / 2,134,016 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-12; per segment in the details
+- Linked executable: 36.27% of the file identical to retail at the same offsets (774,094 / 2,134,016 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-12; per segment in the details
 
 <details><summary>Details</summary>
 
@@ -80,12 +80,12 @@ Weighted by size over 821,520 bytes of code. CUR 6,150 exact (99.97%), HIST 6,15
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
 | `headers`  |       4,088 / 4,096 |    99.80% |            4,096 / 4,096 |                                 |
-| `.text`    |  51,002 / 1,236,992 |     4.12% |    1,236,992 / 1,236,992 | 1,236,494 / 1,236,766 (differs) |
-| `.rdata`   |   198,027 / 295,399 |    67.04% |        307,200 / 307,200 |     304,046 / 304,086 (differs) |
-| `.data`    |    65,004 / 126,976 |    51.19% |        126,976 / 126,976 |     206,312 / 206,280 (differs) |
+| `.text`    |  45,671 / 1,236,992 |     3.69% |    1,236,992 / 1,236,992 | 1,236,494 / 1,236,766 (differs) |
+| `.rdata`   |   197,805 / 295,399 |    66.96% |        307,200 / 307,200 |     304,046 / 304,086 (differs) |
+| `.data`    |    64,851 / 126,976 |    51.07% |        126,976 / 126,976 |     206,312 / 206,280 (differs) |
 | `.rsrc`    |   458,752 / 458,752 |      100% |        458,752 / 458,752 |               458,248 / 458,248 |
 | `.idata`   |      2,927 / 11,801 |    24.80% |          11,801 / 11,801 |                                 |
-| whole file | 779,800 / 2,134,016 |    36.54% |    2,134,016 / 2,134,016 |                                 |
+| whole file | 774,094 / 2,134,016 |    36.27% |    2,134,016 / 2,134,016 |                                 |
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
@@ -115,7 +115,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete campaign editor `h3ccmped.exe`: 100.00% matched (MAX)**
 
 - Functions exact: 1,609 / 1,609 (100.0%)
-- Linked executable: 61.49% of the file identical to retail at the same offsets (745,574 / 1,212,416 bytes; file size equal, sizes differ: .text), linked 2026-12-12; per segment in the details
+- Linked executable: 61.51% of the file identical to retail at the same offsets (745,720 / 1,212,416 bytes; file size equal, sizes differ: .text), linked 2026-12-12; per segment in the details
 
 <details><summary>Details</summary>
 
@@ -127,11 +127,11 @@ Weighted by size over 265,949 bytes of code. CUR 1,609 exact (100.00%), HIST 1,6
 | :--------- | ------------------: | --------: | -----------------------: | ---------------------------: |
 | `headers`  |       4,095 / 4,096 |    99.98% |            4,096 / 4,096 |                              |
 | `.text`    |    90,691 / 548,864 |    16.52% |        548,864 / 548,864 |  547,530 / 547,514 (differs) |
-| `.rdata`   |   104,581 / 112,197 |    93.21% |        122,880 / 122,880 |            119,736 / 119,736 |
-| `.data`    |   134,116 / 135,168 |    99.22% |        135,168 / 135,168 |            176,520 / 176,520 |
+| `.rdata`   |   104,656 / 112,197 |    93.28% |        122,880 / 122,880 |            119,736 / 119,736 |
+| `.data`    |   134,187 / 135,168 |    99.27% |        135,168 / 135,168 |            176,520 / 176,520 |
 | `.rsrc`    |   401,408 / 401,408 |      100% |        401,408 / 401,408 |            397,416 / 397,416 |
 | `.idata`   |     10,683 / 10,683 |      100% |          10,683 / 10,683 |                              |
-| whole file | 745,574 / 1,212,416 |    61.49% |    1,212,416 / 1,212,416 |                              |
+| whole file | 745,720 / 1,212,416 |    61.51% |    1,212,416 / 1,212,416 |                              |
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |

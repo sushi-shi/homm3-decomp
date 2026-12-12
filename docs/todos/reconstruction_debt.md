@@ -18,7 +18,7 @@ Source constructs a reconstruction introduces and the original probably did not 
 
 |  | Category | Open | Lane | What closes it | Record |
 | --- | --- | ---: | --- | --- | --- |
-| [ ] | Casts | 5 / 3,221 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](../cleanup/casts.md) |
+| [ ] | Casts | 16 / 3,231 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](../cleanup/casts.md) |
 | [ ] | Unions | 3 / 10 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](../cleanup/unions.md) |
 | [ ] | gotos | 6 / 40 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](../reconstruction/goto-audit.md) |
 | [x] | Placeholder and padding members | 0 / 83 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `m_*Padding`, `reserved*` declarations: name them from their readers or record why they are unused | [members](../cleanup/members.md) |
@@ -29,7 +29,7 @@ Source constructs a reconstruction introduces and the original probably did not 
 | [ ] | Per-TU compiler settings | 3 / 24 | D | units on a flag profile other than their image family's base (excluding precompiled headers): an original build setting or a fitting device | [inline-configuration](../cleanup/inline-configuration.md) |
 | [ ] | 0/1 `int` functions | 1 / 64 | D | integer functions whose every return is 0/1 or a comparison: bool, enum or range candidates (native mangling decides interfaces) | [boolean-types](../cleanup/boolean-types.md) |
 | [ ] | `bool` from native names | — | D | declarations a native decorated name types `bool` (Dreamcast `_N`, Loki `b`) and `0`/`1` meeting a `bool` (`homm3 bool-literals`, from its cache) | [bool-literals](../cleanup/bool-literals.md) |
-| [ ] | Undecided literals | 59 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](../cleanup/enums-constants.md) |
+| [ ] | Undecided literals | 62 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](../cleanup/enums-constants.md) |
 | [x] | Equal-valued enums | 0 | — | duplicate enum blocks without a reuse/retain decision (config/reviews/enum-reuse.tsv) | [enum-census](../cleanup/enum-census.md) |
 | [ ] | Inline-budget devices | 18 / 22 | C2 | `HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each a recovered invariant or a lever to remove | [inline-configuration](../cleanup/inline-configuration.md) |
 | [x] | MFC inline bodies by hand | 0 | D | AFX*.INL member bodies written out in the editors instead of `CWnd`/`CRect`/`CString`/`CButton` calls | [mfc-inline-helpers](../cleanup/mfc-inline-helpers.md) |

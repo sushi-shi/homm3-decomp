@@ -5696,7 +5696,7 @@ resourcemanager	?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z	100.0000	10
 resourcemanager	?GetFromCache@ResourceManager@@YAPAVresource@@PBD@Z	100.0000	100.0000	100.0000	0xdb090	tokens1:4263450909d9
 resourcemanager	?GetPalette@ResourceManager@@YAPAVTPalette16@@PBD@Z	100.0000	100.0000	100.0000	0xdc830	tokens1:69c666198c1d
 resourcemanager	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0xdccc0	tokens1:9be9e97410c9
-resourcemanager	?GetSprite@ResourceManager@@YAPAVCSprite@@PBD@Z	100.0000	100.0000	100.0000	0xdcd20	tokens1:4f4d01d9f7d1
+resourcemanager	?GetSprite@ResourceManager@@YAPAVCSprite@@PBD@Z	100.0000	100.0000	100.0000	0xdcd20	tokens1:824ca120bc49
 resourcemanager	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0xdca60	tokens1:3f159946322f
 resourcemanager	?Open@ResourceManager@@YA_N_N0PAH@Z	100.0000	100.0000	100.0000	0xdbe40	tokens1:ce026e439a56
 resourcemanager	?PointToSpriteResource@ResourceManager@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0xdd310	tokens1:e8991de2bd90

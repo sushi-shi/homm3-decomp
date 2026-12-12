@@ -12,7 +12,7 @@ size	0
 section-sizes	16
 bss-size	0
 code-exact	24
-code-order	66
+code-order	65
 code-unplaced	0
 code-absent	0
 data	0
@@ -40,13 +40,13 @@ file:.text:size	548864
 file:.text:candidate	548864
 file:.text:vsize	547530
 file:.text:candidate-vsize	547514
-file:.rdata:same	104581
+file:.rdata:same	104656
 file:.rdata:bytes	112197
 file:.rdata:size	122880
 file:.rdata:candidate	122880
 file:.rdata:vsize	119736
 file:.rdata:candidate-vsize	119736
-file:.data:same	134116
+file:.data:same	134187
 file:.data:bytes	135168
 file:.data:size	135168
 file:.data:candidate	135168
@@ -62,7 +62,7 @@ file:.idata:same	10683
 file:.idata:bytes	10683
 file:.idata:size	10683
 file:.idata:candidate	10683
-file:file:same	745574
+file:file:same	745720
 file:file:bytes	1212416
 file:file:size	1212416
 file:file:candidate	1212416
