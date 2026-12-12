@@ -1402,18 +1402,23 @@ TRmgTerrainTile type_road_map::getTile(const TTilePoint& point)
     return tile;
 }
 
+// The four line-type and terrain reads name the cell first, as the setters
+// do: the /Od SoD 3.1 game keeps a local for it in each (0x5f8a90, 0x5f8ae0,
+// 0x5f9040, 0x5f9090) and calls the cell's reader through it.
 VA(0x00532480, 0x2D)
 MAC_ADDRESS(0x22ee64, 0x38)
 int type_road_map::getLineType(const TTilePoint& point)
 {
-    return m_map->getMapItem(point.x(), point.y())->m_tile.m_roadType;
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
+    return item.getRoadType();
 }
 
 VA(0x005324B0, 0x2D)
 MAC_ADDRESS(0x22ee9c, 0x38)
 int type_road_map::getTerrain(const TTilePoint& point)
 {
-    return m_map->getMapItem(point.x(), point.y())->getLandType();
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
+    return item.getLandType();
 }
 
 // The two concrete adapter vtables share retail 0x532790. Keep both source
@@ -1556,14 +1561,16 @@ VA(0x00532830, 0x2D)
 MAC_ADDRESS(0x22f3c4, 0x38)
 int type_river_map::getLineType(const TTilePoint& point)
 {
-    return m_map->getMapItem(point.x(), point.y())->m_tile.m_riverType;
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
+    return item.m_tile.m_riverType;
 }
 
 VA(0x00532860, 0x2D)
 MAC_ADDRESS(0x22f3fc, 0x38)
 int type_river_map::getTerrain(const TTilePoint& point)
 {
-    return m_map->getMapItem(point.x(), point.y())->getLandType();
+    TRmgMapItem& item = *m_map->getMapItem(point.x(), point.y());
+    return item.getLandType();
 }
 
 // SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through writeValue and

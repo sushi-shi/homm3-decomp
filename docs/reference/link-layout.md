@@ -1010,13 +1010,10 @@ Found, not applied:
   last, the base's `inline` in `lineplacement.h`) needs two different sources
   and cannot put road's survivor between its deleting destructor and its
   guard. Measured: both objects exact (9/9, 9/9; editor 13/13, 8/8), both
-  vtable pairs in retail's order. **Blocked:** `rmg.h` reads
-  `lineplacement.h`, and without the two inline definitions
+  vtable pairs in retail's order. `rmg.h` reads `lineplacement.h`, and
+  without the two inline definitions
   `type_random_map_generator::writeMapHeader` (game) falls to 99.99 (two
-  loads swap, its handle state): `compile-m` gives it back at declaration
-  offsets 5, 12, 13, 18..21, 28..32; one to three typedefs at the end of
-  `lineplacement.h` do not. Patch:
-  `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/FZ/riverroad.patch`.
+  loads swap, its handle state). Applied in round 6 below.
 - **adventuremapwindow's `??_H` (0x4013d0).** Dreamcast attributes its copy
   to `CustomCampaign.h:977` and emits it between `hero::GetExperienceIncrement`
   (Hero.h:976) and `game::GetHero`; the /Od SoD 3.1 game has `??_H` between
@@ -1133,6 +1130,50 @@ Open, with what is known:
 - Most other in-object rows of the list name a fold survivor on one side
   (deleting destructors, 16-byte bodies, template members of equal shape):
   lane OL3's.
+
+||||||| parent of 3bb813f3b (rmg_river, rmg_road: each file opens with its pure destructor's body)
+
+### Round 6: the facts round 4 left out (lanes FZ2, OZ2, 2026-12-12)
+
+The facts round 4 found and left out, applied with the functions they moved
+matched again. Scratch:
+`/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/FZ2/`
+(`buildall.sh TAG game h3maped h3ccmped` compares every function's CUR with
+`base.<image>.json`, the reports of 842e6dbe6; `relink.sh TAG`).
+
+| measure | 842e6dbe6 | river/road |
+| --- | ---: | ---: |
+| `code-order` | 202 | 200 |
+| `data-order` / `data-spacing` | 10 / 14 | 9 / 13 |
+| `.text` same-offset bytes | 74,732 | 76,086 |
+| `.rdata` same bytes (of 139,221) | 121,218 | 121,264 |
+| `.data` same bytes (of 212,992) | 210,462 | 210,483 |
+| bytes `.text` is short of retail's 2,328,058 | 1,184 | 1,216 |
+
+- **rmg_river / rmg_road.** Each file opens with its pure destructor's
+  body and defines `~T..PlacementOp` behind the constructor; the `inline`
+  definitions are gone from `lineplacement.h`. Both vtable pairs are in
+  retail's order (the last vtable `data-order` row). The tree had four
+  destructor bodies in the link where retail has two (the header's inline
+  copies did not fold with the files' own); the two that went are the 32
+  bytes `.text` is shorter by. Road keeps retail's copy (behind the
+  deleting destructor); river keeps the copy behind the constructor where
+  retail keeps the head one (0x55eda0), a fold survivor row.
+  `writeMapHeader` needs +4..+11 handles (or 5 to 6 fewer) between
+  `akArtifactTraits` and its first literal, anywhere in rmg.cpp's own
+  stream (`homm3 vc6 states 0x549cb0 --knob handles`; ahead of
+  `std::out_of_range`'s vtable the windows are those of round 4). The four
+  line-type and terrain reads of `type_road_map` and `type_river_map`
+  name the cell before reading it, as their setters do: the /Od SoD 3.1
+  game has that local in each (0x5f8a90, 0x5f8ae0, 0x5f9040, 0x5f9090;
+  frames 0x48 against the tree's 0x44) and calls `getRoadType` and
+  `getLandType` through it. Four locals, +4: game rmg 264 of 264, the map
+  editor's rows unchanged. The same /Od bodies call cell accessors the
+  tree does not have yet (river type 0x5ff7a0 and its setter 0x6004d0, the
+  river-present setter 0x6011a0, the terrain-frame setter 0x6010b0): each
+  is a member of `TRmgMapItem` in `rmg.h`, a handle or two in the
+  generator's nine readers, and `frames.py rmg` lists 56 more bodies of
+  rmg.cpp whose frame is not the /Od one.
 
 ## Fold survivors
 

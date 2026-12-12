@@ -27,6 +27,14 @@ VA_COMPGEN(0x0055F2F0, 0x1D, STATIC_CTOR, g_rmgRoadPatternTable)
 
 VA_COMPGEN(0x0055F310, 0x0A, STATIC_DTOR, g_rmgRoadPatternTable)
 
+// The pure destructor's body, as rmg_river.cpp opens with TRiverOp's: it
+// emits TRoadOp's vtable (0x6411f0) ahead of TRoadPlacementOp's (0x64120c).
+// Its seven bytes are ~TRoadPlacementOp's, and both images keep that copy
+// (game 0x55f460, map editor 0x4b42c0).
+TRoadOp::~TRoadOp()
+{
+}
+
 // Cinit 0x55f2f0 builds the seventeen-entry road pattern table from the ids
 // at 0x6411ac. The road painter's first virtual slot returns that table.
 VA(0x0055f320, 0x08)

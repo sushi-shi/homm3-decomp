@@ -33,10 +33,12 @@ VA_COMPGEN(0x0055ED70, 0x1D, STATIC_CTOR, g_rmgRiverPatternTable)
 
 VA_COMPGEN(0x0055ED90, 0x0A, STATIC_DTOR, g_rmgRiverPatternTable)
 
+// The pure destructor's body, the file's first definition: it emits
+// TRiverOp's vtable (0x641174) ahead of TRiverPlacementOp's (0x641190).
+// ~TRiverPlacementOp behind the constructor has the same seven bytes; the
+// game keeps this copy, the map editor that one (0x4b3ccb).
 VA(0x0055eda0, 0x07)
-MAC_ADDRESS(0x253ccc, 0x60)
-VA_AT(h3maped, 0x004b3ccb, 0x07)
-TRiverPlacementOp::~TRiverPlacementOp()
+TRiverOp::~TRiverOp()
 {
 }
 
@@ -103,6 +105,12 @@ TRiverPlacementOp::TRiverPlacementOp(
 }
 
 VA_COMPGEN(0x0055eed0, 0x21, SCALAR_DELETING_DTOR, TRiverPlacementOp)
+
+MAC_ADDRESS(0x253ccc, 0x60)
+VA_AT(h3maped, 0x004b3ccb, 0x07)
+TRiverPlacementOp::~TRiverPlacementOp()
+{
+}
 
 VA_AT(h3maped, 0x004b3cd2, 0x63)
 void TRiverEraseOp::onTerrainTypeChanged(TRiverOp::TAbstractMap* map, const TTilePoint& point)
