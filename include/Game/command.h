@@ -6,8 +6,8 @@
 // The extended-dialog row vocabulary the two victory presentations
 // carry, all of it read straight off their bytes.
 
-// The two victory presentations fill type_dialog_resource rows of town.h's
-// native EGameResource picture kinds: show_looted_artifacts (0x4772b0)
+// The two victory presentations fill type_dialog_resource rows with
+// EGameResource picture kinds: show_looted_artifacts (0x4772b0)
 // stores RES_ARTIFACT (`mov dword ptr [ebp-0x14], 8`) with a qualifier
 // packing `extra<<16 | artifactId`, and show_eagle_eye (0x476fe0)
 // RES_SPELL (`mov dword ptr [ebp-0x1c], 9`) with the bare SpellID.

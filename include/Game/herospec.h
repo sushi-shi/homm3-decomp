@@ -57,7 +57,7 @@ enum THeroAbilityKind {
     // for kind 0.
     eHeroAbilityCreature = 1,
     // Byte-proven by hero::GetEstatesBonus (0x4e4390): kind 2 with the
-    // subject dword equal to 6 - town.h's EGameResource GOLD - is
+    // subject dword equal to 6 - EGameResource GOLD - is
     // worth a flat +350 gold a day, i.e. the RESOURCE specialty.
     eHeroAbilityResource = 2,
     // Byte-proven by hero::GetHeroSpellBonus (0x4e5ff0): kind 3 with the

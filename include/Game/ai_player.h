@@ -524,9 +524,7 @@ public:
 
 // Retail get_value (0x432d20) prices amount * the owning AI player's
 // resource_value[resource] * 3; the DC ctor (0x36ee8) stores the amount
-// at +4 and the resource id at +8. EGameResource is town.h's enum, seen
-// here through the elaborated specifier (the advmgr.h pattern) because
-// every consumer includes ai_player.h before town.h.
+// at +4 and the resource id at +8.
 class type_income_artifact : public type_artifact_effect {
 public:
     type_income_artifact(long new_amount, enum EGameResource new_resource);

@@ -1,3 +1,5 @@
+#include "terrain.h"
+#include "artifact.h"
 #include "text.h"
 #include "va.h"
 #include "objnames.h"
@@ -19,7 +21,6 @@
 
 #include "advmgr.h"
 #include "army.h"
-#include "artifact.h"
 #include "border.h"
 #include "button.h"
 #include "castle.h"
@@ -44,7 +45,6 @@
 #include "soundmgr.h"
 #include "spellbookwindow.h"
 #include "sskilltraits.h"
-#include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "town.h"

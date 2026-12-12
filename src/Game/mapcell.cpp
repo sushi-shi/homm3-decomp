@@ -4364,43 +4364,41 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
 
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->ObjectIndex];
-        if (Sprites[object->TypeID]->GetNumFrames(0) > 1)
+        const CObject& object = Objects[it->ObjectIndex];
+        if (Sprites[object.TypeID]->GetNumFrames(0) > 1)
             thisCell.Animated = 1;
     }
 
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->ObjectIndex];
-        CObjectType* object_type = &ObjectTypes[object->TypeID];
+        const CObject& object = Objects[it->ObjectIndex];
+        const CObjectType& object_type = ObjectTypes[object.TypeID];
         int row = it->CellY;
         int col = it->CellX;
-        if (object_type->TriggerMask.test(
-                CObjectType::_getBitPos(col, row))) {
+        if (object_type.TriggerMask[CObjectType::_getBitPos(col, row)]) {
             thisCell.object_type_index = it->ObjectIndex;
-            thisCell.type = object_type->Type;
+            thisCell.type = object_type.Type;
             thisCell.is_trigger = 1;
-            thisCell.objectIndex = static_cast<short>(object_type->Extra);
+            thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
-                thisCell.extraInfo = object->extraInfo;
+                thisCell.extraInfo = object.extraInfo;
             return;
         }
     }
 
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->ObjectIndex];
-        CObjectType* object_type = &ObjectTypes[object->TypeID];
-        if (hasFlag(object_type->Type)) {
+        const CObject& object = Objects[it->ObjectIndex];
+        const CObjectType& object_type = ObjectTypes[object.TypeID];
+        if (hasFlag(object_type.Type)) {
             int row = it->CellY;
             int col = it->CellX;
-            if (!object_type->PassableMask.test(
-                    CObjectType::_getBitPos(col, row))) {
+            if (!object_type.PassableMask[CObjectType::_getBitPos(col, row)]) {
                 thisCell.object_type_index = it->ObjectIndex;
-                thisCell.type = object_type->Type;
-                thisCell.objectIndex = static_cast<short>(object_type->Extra);
+                thisCell.type = object_type.Type;
+                thisCell.objectIndex = static_cast<short>(object_type.Extra);
                 if (bSetExtraInfo)
-                    thisCell.extraInfo = object->extraInfo;
+                    thisCell.extraInfo = object.extraInfo;
                 thisCell.Passable = 0;
                 thisCell.IsBlocked = 1;
                 return;
@@ -4410,17 +4408,16 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
 
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->ObjectIndex];
-        CObjectType* object_type = &ObjectTypes[object->TypeID];
+        const CObject& object = Objects[it->ObjectIndex];
+        const CObjectType& object_type = ObjectTypes[object.TypeID];
         int row = it->CellY;
         int col = it->CellX;
-        if (!object_type->PassableMask.test(
-                CObjectType::_getBitPos(col, row))) {
+        if (!object_type.PassableMask[CObjectType::_getBitPos(col, row)]) {
             thisCell.object_type_index = it->ObjectIndex;
-            thisCell.type = object_type->Type;
-            thisCell.objectIndex = static_cast<short>(object_type->Extra);
+            thisCell.type = object_type.Type;
+            thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
-                thisCell.extraInfo = object->extraInfo;
+                thisCell.extraInfo = object.extraInfo;
             thisCell.Passable = 0;
             thisCell.IsBlocked = 1;
             return;
@@ -4429,14 +4426,14 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
 
     for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->ObjectIndex];
-        CObjectType* object_type = &ObjectTypes[object->TypeID];
-        if (object_type->Type == TERRAIN_HOLE) {
+        const CObject& object = Objects[it->ObjectIndex];
+        const CObjectType& object_type = ObjectTypes[object.TypeID];
+        if (object_type.Type == TERRAIN_HOLE) {
             thisCell.object_type_index = it->ObjectIndex;
-            thisCell.type = object_type->Type;
-            thisCell.objectIndex = static_cast<short>(object_type->Extra);
+            thisCell.type = object_type.Type;
+            thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
-                thisCell.extraInfo = object->extraInfo;
+                thisCell.extraInfo = object.extraInfo;
             return;
         }
     }
@@ -4495,18 +4492,18 @@ DC_LOC(4346, 55)
 int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
 {
     CObject* Obj = &Objects[ObjectIndex];
-    CObjectType* objectType = &ObjectTypes[Obj->TypeID];
+    const CObjectType& objectType = ObjectTypes[Obj->TypeID];
 
     signed char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     GenerateHeightMap(Obj, HeightMap);
 
     TAdventureObjectType objectClass = Obj->get_type();
 
-    for (int Horiz = 0; Horiz < objectType->Width; ++Horiz) {
+    for (int Horiz = 0; Horiz < objectType.Width; ++Horiz) {
         if (Obj->x - Horiz < 0 || Obj->x - Horiz >= MAP_WIDTH)
             continue;
 
-        for (int Vert = 0; Vert < objectType->Height; ++Vert) {
+        for (int Vert = 0; Vert < objectType.Height; ++Vert) {
             if (Obj->y - Vert < 0 || Obj->y - Vert >= MAP_HEIGHT)
                 continue;
 
@@ -4519,8 +4516,7 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
                 continue;
 
             if (objectClass == EVENT) {
-                if (objectType->TriggerMask.test(
-                        CObjectType::_getBitPos(Horiz, Vert))) {
+                if (objectType.TriggerMask[CObjectType::_getBitPos(Horiz, Vert)]) {
                     thisCell->IsBlocked = 0;
                     thisCell->is_trigger = 0;
                     thisCell->type = EVENT;

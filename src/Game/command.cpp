@@ -1,13 +1,20 @@
 // Both DC command routines below retain army::GetName as the source boundary,
 // while the original CreatureType.h body supplies its nested GetArmyName
 // expansion.  Omitting that header-inline body loses 16 retail CFG blocks.
+#include "terrain.h"
 #include "va.h"
 
+#include <set>
 #include <stdio.h>
 
 #include "command.h"
 
+#include "hero.h"
 #include "cmbtmgr.h"
+#include "netmsg.h"
+#include "remote.h"
+#include "winmgr.h"
+
 #include "combatcontrolsubwindow.h"
 #include "combatoptionswindow.h"
 #include "combatresultswindow.h"
@@ -16,7 +23,6 @@
 #include "drawing.h"
 #include "findpath.h"
 #include "game.h"
-#include "hero.h"
 #include "herospec.h"
 #include "homm3_minmax.h"
 #include "homm3_quotient.h"
@@ -26,12 +32,9 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "prefs.h"
-#include "remote.h"
 #include "soundmgr.h"
-#include "terrain.h"
 #include "textresource.h"
 #include "widget.h"
-#include "winmgr.h"
 
 // The remaining ECombatAction rungs (cmbtmgr.h), byte-proven by
 // ProcessNextAction's twelve-entry switch and spelled as NH3API's

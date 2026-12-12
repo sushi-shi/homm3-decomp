@@ -6,6 +6,7 @@
 
 #include "herodefs.h"
 
+#include "town.h"
 #include "hero.h"
 #include "resourcemanager.h"
 #include "textresource.h"

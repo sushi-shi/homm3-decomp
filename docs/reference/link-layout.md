@@ -1773,6 +1773,29 @@ The header needs `advmgr.h` for the two `GlobalInfoFlags` accessors
 on `game`. Reading it ahead of the map and campaign records changed
 the two loads of `this` in the briefing constructor.
 
+### Map cell and town masks
+
+SoD 3.1 calls the const subscript of the 48-bit mask (0x57ff10) at
+0x5ae3f5, 0x5ae52e, 0x5ae65d and 0x5aeba5. Dreamcast also records the
+object and its type as const references in `calc_cell_extra`. Reading
+the masks this way lets the subscript request `test` in the next round
+of template instantiation, at 0x5067e0 behind `set`.
+
+The object type vector in game.obj and the 48-bit mask in hero.obj
+both precede the town's 70-bit spell mask. The map cells need the
+resource type and the army records. Reading the whole town declaration
+for the enum reversed both pairs. The placement of `EGameResource`
+beside the resource count used for creature costs is inferred.
+The campaign's building table and the hero class town weights still
+read the town header. In herodefs.obj that keeps the three local
+initialization guards numbered 27, 29 and 31.
+
+Dreamcast attributes code to terrain.h first in both hero and command.
+The hero's artifact mask precedes the widget vector at 0x4e64c0.
+In command the tree, hero, combat manager and network headers follow
+the terrain masks in that order. This also restores the two local
+loads at offsets 0x293 and 0x2be of `GetCommand`.
+
 ### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
 
 The unoptimized Chinese SoD 3.1 link keeps every COMDAT its objects

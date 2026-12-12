@@ -9,6 +9,7 @@
 
 #include "campaignmusic.h"
 #include "hero.h"
+#include "town.h"
 #include "campaignbrief.h"
 
 class CMapHeaderData;

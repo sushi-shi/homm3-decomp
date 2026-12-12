@@ -8,13 +8,13 @@
 #include <string>
 #include <vector>
 
+#include "armygrp.h"
 #include "artifact.h"
 #include "domains.h"
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
 #include "terrain_type.h"
-#include "town.h"
 
 class BlackBoxData;
 struct type_creature_bank;
