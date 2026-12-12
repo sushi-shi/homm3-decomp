@@ -80,11 +80,87 @@ void CheckCombatCheatCode(std::string& chatString)
 // 25/26 are CGameChatEdit::SendChatCleanup and activate. The base owns
 // activated at +0x70 and its alignment.
 
+VA(0x00472600, 0xA5)
+DC_ADDRESS(0x06a484, 0x4)
+MAC_ADDRESS(0x08146c, 0x118)
+DC_LOC(143, 24)  // DC stub
+inline int CCombatChatEdit::OnKeyPress(message* msg)
+{
+    if (activated)
+        return CChatEdit::OnKeyPress(msg);
+
+    if (GetCharPressed(msg) == KEYCODE_TAB) {
+        g_combatWindow->OnChatActivate(true);
+        activated = true;
+        SetFocus(true);
+        parentWindow->SetFocus(id);
+        Draw();
+        gpWindowManager->UpdateScreen(
+            x + parentWindow->x, y + parentWindow->y, width, height);
+        return 1;
+    }
+    return 0;
+}
+
+VA(0x004726b0, 0x131)
+DC_ADDRESS(0x06a488, 0xb8)
+MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
+DC_LOC(171, 20)
+inline void CCombatChatEdit::SendChat(const char* sChat, int toWho)
+{
+    std::string chatString(sChat);
+    if (!gpGame->IsMultiplayer()) {
+        CheckCombatCheatCode(chatString);
+    }
+
+    activated = false;
+    ::SendChat(chatString.c_str(), toWho);
+    parentWindow->SetFocus(-1);
+    SetFocus(false);
+
+    g_combatWindow->OnChatActivate(false);
+}
+
+VA(0x004727f0, 0x5E)
+DC_ADDRESS(0x06a540, 0x50)
+MAC_ADDRESS(0x081634, 0x78)
+DC_LOC(193, 11)
+inline int CCombatChatEdit::OnEscape(message msg)
+{
+    activated = false;
+    parentWindow->SetFocus(-1);
+    SetFocus(false);
+    Draw();
+
+    g_combatWindow->OnChatActivate(false);
+    return 1;
+}
+
+VA(0x00472850, 0x3D)
+DC_ADDRESS(0x06a590, 0x4c)
+MAC_ADDRESS(0x0816ac, 0x78)
+DC_LOC(207, 7)
+inline void CCombatChatEdit::UpdateScreen()
+{
+    if (activated) {
+        Draw();
+        gpWindowManager->UpdateScreen(
+            x + parentWindow->x, y + parentWindow->y, width, height);
+    }
+}
+
 // Inlined into TCombatWindow. The canonical CGameChatEdit base owns the
 // +0x70 clear.
+// The chat edit's members are inline bodies of this source, defined ahead of
+// the window's constructor in Dreamcast's order, with the constructor last:
+// retail emits them behind the window's constructor when its expansion of
+// this one needs the vtable (OnKeyPress 0x472600 .. UpdateScreen 0x472850),
+// then the edit's implicit destructor (0x472890), written where this
+// constructor is read, then the window's deleting destructor (0x4728a0).
+// Ordinary definitions came out around the window's constructor instead.
 DC_ADDRESS(0x06a3ec, 0x98)
 DC_LOC(139, 2)
-CCombatChatEdit::CCombatChatEdit(
+inline CCombatChatEdit::CCombatChatEdit(
     int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
     font::TColor color, font::EJustify justification, char* backgroundIcon,
     int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int insetX,
@@ -154,75 +230,6 @@ TCombatWindow::TCombatWindow(bool do_placement)
 
     m_recentMessageLines = 0;
     m_combatMessageStart = 0;
-}
-
-VA(0x00472600, 0xA5)
-DC_ADDRESS(0x06a484, 0x4)
-MAC_ADDRESS(0x08146c, 0x118)
-DC_LOC(143, 24)  // DC stub
-int CCombatChatEdit::OnKeyPress(message* msg)
-{
-    if (activated)
-        return CChatEdit::OnKeyPress(msg);
-
-    if (GetCharPressed(msg) == KEYCODE_TAB) {
-        g_combatWindow->OnChatActivate(true);
-        activated = true;
-        SetFocus(true);
-        parentWindow->SetFocus(id);
-        Draw();
-        gpWindowManager->UpdateScreen(
-            x + parentWindow->x, y + parentWindow->y, width, height);
-        return 1;
-    }
-    return 0;
-}
-
-VA(0x004726b0, 0x131)
-DC_ADDRESS(0x06a488, 0xb8)
-MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
-DC_LOC(171, 20)
-void CCombatChatEdit::SendChat(const char* sChat, int toWho)
-{
-    std::string chatString(sChat);
-    if (!gpGame->IsMultiplayer()) {
-        CheckCombatCheatCode(chatString);
-    }
-
-    activated = false;
-    ::SendChat(chatString.c_str(), toWho);
-    parentWindow->SetFocus(-1);
-    SetFocus(false);
-
-    g_combatWindow->OnChatActivate(false);
-}
-
-VA(0x004727f0, 0x5E)
-DC_ADDRESS(0x06a540, 0x50)
-MAC_ADDRESS(0x081634, 0x78)
-DC_LOC(193, 11)
-int CCombatChatEdit::OnEscape(message msg)
-{
-    activated = false;
-    parentWindow->SetFocus(-1);
-    SetFocus(false);
-    Draw();
-
-    g_combatWindow->OnChatActivate(false);
-    return 1;
-}
-
-VA(0x00472850, 0x3D)
-DC_ADDRESS(0x06a590, 0x4c)
-MAC_ADDRESS(0x0816ac, 0x78)
-DC_LOC(207, 7)
-void CCombatChatEdit::UpdateScreen()
-{
-    if (activated) {
-        Draw();
-        gpWindowManager->UpdateScreen(
-            x + parentWindow->x, y + parentWindow->y, width, height);
-    }
 }
 
 VA_COMPGEN(0x00472890, 0x05, IMPLICIT_DTOR, CCombatChatEdit)
