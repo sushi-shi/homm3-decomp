@@ -17,7 +17,7 @@ struct TSSkillTraits {
 };
 SIZE(TSSkillTraits, 0x10);
 
-extern TSSkillTraits g_sSkillTraitsStorage[kNumSecSkills];
+extern TSSkillTraits aSecSkillTable[kNumSecSkills];
 extern const TSSkillTraits (&akSSkillTraits)[kNumSecSkills];
 
 #endif  /* HOMM3_SSKILLTRAITS_H */

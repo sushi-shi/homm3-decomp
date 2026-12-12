@@ -163,8 +163,8 @@ settings, written without an `!IF` block because there is one configuration
 
 | Manifest difference | In the `.dsp` | Units |
 | --- | --- | --- |
-| `/YX` added | `# ADD CPP /YX` | game: `rmg`, `rmg_river`, `rmg_road`, `rmg_voronoi`, `rmg_terrain`, `objecttype` |
-| `/FIstring` added | `# ADD CPP /FI"string"` | game: 9 units |
+| `/YX` added | `# ADD CPP /YX` | game: `rmg`, `rmg_river`, `rmg_road`, `rmg_voronoi`, `rmg_terrain`, `objecttype`, `objnames` |
+| Forced stream headers | `# ADD CPP /FI"string" /FI"iostream.h"` | 12 game units, [provisional prefix](../vc6/runtime-link.md) |
 | `/Gr` added | `# ADD CPP /Gr` | editors: `gzinflatebuf`, `gzfile`; ResourceManager: `lodfile` |
 | `/Yc` instead of `/Yu` | `# ADD CPP /Yc"..."` | `StdAfx` |
 | no precompiled header | `# SUBTRACT CPP /YX /Yc /Yu` | map editor 28, campaign editor 20 |

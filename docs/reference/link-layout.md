@@ -134,10 +134,12 @@ away from where `link-diff` pairs retail's; claimed functions exact):
   objects that run their masks first did not precompile it.
 - `/YX"header"` on a source that does not include the header precompiles
   its whole leading block, as `/YX` does; a reused `.pch` that is not a
-  prefix of the source's includes is written again; and `cspriteframe`
-  numbers its guards `$S25` with `<string>` ahead of it whether that is
-  read, precompiled, or reused through `/Yu` or `/YX` (the counter travels
-  in the `.pch`), so nothing ahead of its code reached `<string>`.
+  prefix of the source's includes is written again. The earlier
+  `cspriteframe` source numbered its first guard `$S25` with `<string>`
+  ahead of it whether read, precompiled, or reused through `/Yu` or
+  `/YX`. The counter travels in the `.pch`. The [sprite and hero
+  headers](../vc6/runtime-link.md) now account for the game guard at
+  `$S38` without identifying the precompiled portion of the prefix.
 - What retail cannot distinguish from the tree: a project-wide `/YX`
   with `#pragma hdrstop` behind a common prefix that has no function
   bodies and no `windows.h` in the other 139 sources, and no `hdrstop` in
@@ -1326,9 +1328,10 @@ name a bucket can choose:
   water masks. Scope 3 gives keys 167 in Complete and 802 in SoD, but
   the handler uses the timer in its first branch and again afterward.
   The scope and the two unread cells are still open.
-- **herodefs** has a [candidate clock and storage interval](../vc6/anonymous-namespace-names.md#herodefscpp-open).
-  The map editor reproduces the order in isolation. The game still
-  needs an explanation for the three guard numbers.
+- **herodefs and cspriteframe**. The [hero tables](../vc6/anonymous-namespace-names.md#herodefscpp)
+  and [sprite masks and guards](../vc6/runtime-link.md) now follow
+  their retail order. The shared VC6 header choice, the backing name
+  of the skill table and the compiler clocks are provisional.
   The [compile-time reconstruction](../vc6/anonymous-namespace-names.md#objecttype-in-the-game)
   covers objecttype, creaturetype, spelldefs, artifact and objnames.
   In artifact, the byte at 0x6938d4 goes directly after the masks. This

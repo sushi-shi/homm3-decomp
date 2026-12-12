@@ -3,11 +3,11 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 #include "herodefs.h"
 
-#include "town.h"
-#include "hero.h"
+#include "herotraits.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 
@@ -202,10 +202,15 @@ THeroClassTraits g_heroClassTraits[kNumHeroClasses] = {
     { TOWN_CONFLUX, NULL, 0.0f, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
 };
 
-DATA(0x00698cf0) TSSkillTraits g_sSkillTraitsStorage[kNumSecSkills];
+// The loaders fill this table through its mutable name. The public
+// reference below exposes the same records as const.
+//
+// Provisional spelling. The three Windows images and the earlier Buka
+// campaign editor constrain the VC6 key (docs/vc6/anonymous-namespace-names.md).
+DATA(0x00698cf0) TSSkillTraits aSecSkillTable[kNumSecSkills];
 DATA(0x0067dce8) const THeroTraits (&akHeroTraits)[kNumHeroPortraits] = g_heroTraitsStorage;
 DATA(0x0067dcec) const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses] = g_heroClassTraits;
-DATA(0x0067dcf0) const TSSkillTraits (&akSSkillTraits)[kNumSecSkills] = g_sSkillTraitsStorage;
+DATA(0x0067dcf0) const TSSkillTraits (&akSSkillTraits)[kNumSecSkills] = aSecSkillTable;
 
 namespace {
 
@@ -467,7 +472,7 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
 {
     assert(id >= 0 && id < kNumSecSkills);
     assert(resource.size() >= 4);
-    TSSkillTraits& traits = g_sSkillTraitsStorage[id];
+    TSSkillTraits& traits = aSecSkillTable[id];
 
     DATA_COMPGEN_GUARD(0x00698b98, secondarySkillStringsGuard,
                       aNameAutoStrs)

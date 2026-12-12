@@ -4,9 +4,7 @@
 #include <limits>
 #include <string.h>
 
-#include "cspriteframe.h"
-
-#include "palette.h"
+#include "csprite.h"
 #include "pcx.h"
 
 // Static mask storage, set by SetPixelFormat before sprite drawing.
@@ -925,7 +923,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                         bool tblit) const
 {
     typedef unsigned int TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     if (EncodingMethod == eEncodeTilesetRLE || EncodingMethod == eEncodeRaw) {
         DrawTile(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
@@ -1097,7 +1095,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                                     bool bAlpha) const
 {
     typedef unsigned int TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     if (!bAlpha) {
         if (EncodingMethod == eEncodeTilesetRLE ||
@@ -1375,7 +1373,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                                   unsigned short flagcolor) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -1567,7 +1565,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                                            bool hflip) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -1759,7 +1757,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                                         bool hflip) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -1953,7 +1951,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                             bool vFlipped) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -2380,16 +2378,12 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 // the leading dispatch (`if ... else if`); a plain second `if` gives 11.
 // With scope 12, `homm3 verify bss-order`'s walk reproduces the game's
 // retail .bss (0x69689c..0x6968b7) only with EncodeGeneral's guard at
-// `$S38` (26 numbers before it; HOMM3_C1XX_SSHIFT 7:26 gives the object
-// byte for byte), and the editor's (h3maped 0x1a9910..0x1a9927) at `$S15`
-// or `$S21`. The game's precompiled header (the forced `<string>` of
-// game_o2_mt_gr_windows_string, `$S25`) and the editors' Libraries compile
-// (`$S12`) do not reach those numbers, but each puts div4mask where its
-// image's AND width needs it (game word, editors dword), so every function
-// is exact in all three images. Which headers numbered the other 13 (game)
-// and 3 or 9 (editor) entities is open; the editors saw no `<new>`, which
-// `<string>` would bring (~CSpriteFrame's EH frame, 47.16%), and the MFC
-// headers number too many (afx.h `$S39`, afxwin.h `$S127`).
+// `$S38`, and the editor's (h3maped 0x1a9910..0x1a9927) at `$S15` or
+// `$S21`. The sprite declarations give the editors 15. The game's
+// provisional stream headers add 23 (docs/vc6/runtime-link.md).
+// Dreamcast records Bitmap16Bit, CSprite, CSequence and both palettes
+// in this module and in csprite. Bitmap16Bit supplies the destination
+// pixel type, including the three mask declarations in that count.
 // A single row cursor. The three-quarter blend evaluates its div2mask term
 // first, as Loki's h3maped does; div4mask's placement (and so its AND
 // width) depends on EncodeGeneral's dynamically initialized kMaxRunLength in
@@ -2407,7 +2401,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                                   bool vFlipped) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -2769,7 +2763,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
                                    bool alpha) const
 {
     typedef unsigned int TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     if (!alpha) {
         Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, true);
@@ -2991,7 +2985,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
                                               unsigned short flagcolor) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -3104,7 +3098,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
                                             TPalette16& pal) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -3225,7 +3219,7 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                                     TPalette16& pal, bool hFlipped, bool vFlipped) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -3673,7 +3667,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
                                               unsigned short flagcolor) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -3800,7 +3794,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
                                             TPalette16& pal) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
@@ -3929,7 +3923,7 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                                     TPalette16& pal, bool hFlipped, bool vFlipped) const
 {
     typedef unsigned short TOffset;
-    typedef unsigned short TDstPixel;
+    typedef Bitmap16Bit::TPixel TDstPixel;
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 

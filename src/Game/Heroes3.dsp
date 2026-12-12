@@ -106,12 +106,12 @@ SOURCE=.\binkmanager.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\bitmap16.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
 SOURCE=..\ResourceManager\bitmap24.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -120,7 +120,7 @@ SOURCE=.\bitmap8.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\bitmap816.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -197,16 +197,17 @@ SOURCE=.\creaturetype.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\csequence.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
 SOURCE=..\ResourceManager\csprite.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
 SOURCE=..\ResourceManager\cspriteframe.cpp
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -271,7 +272,7 @@ SOURCE=.\fly.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\font.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -292,7 +293,7 @@ SOURCE=.\gametypewindow.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\genericresource.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -313,6 +314,7 @@ SOURCE=.\hero.cpp
 # Begin Source File
 
 SOURCE=.\herodefs.cpp
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -398,6 +400,7 @@ SOURCE=..\Editor\objecttype.cpp
 # Begin Source File
 
 SOURCE=.\objnames.cpp
+# ADD CPP /YX
 # End Source File
 # Begin Source File
 
@@ -406,7 +409,7 @@ SOURCE=.\overview.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\palette.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -455,7 +458,7 @@ SOURCE=.\remote.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\resource.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -501,7 +504,7 @@ SOURCE=.\sacrifice_window.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\sample.cpp
-# ADD CPP /FI"string"
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -1341,6 +1344,10 @@ SOURCE=..\..\include\Editor\rmg.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Editor\rmg_point.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Editor\rmg_request.h
 # End Source File
 # Begin Source File
@@ -1486,10 +1493,6 @@ SOURCE=..\..\include\Game\textwdgt.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\TilePoint.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\tiles.h
 # End Source File
 # Begin Source File
 

@@ -315,69 +315,97 @@ for earlier and later files. In the campaign editor's assumed
 these spellings. Neither the scope numbers nor the spelling of an
 inferred name are independent evidence for a timestamp.
 
-### HeroDefs.cpp (open)
+### HeroDefs.cpp
 
-Loki names `HeroDefs.cpp` and all three loaders. Dreamcast gives
-`aNameAutoStrs` in each and `aDescAutoStrs` in the secondary-skill
-loader. Those four decorated names include the namespace of
-`TAutoStrPtr`. The guards depend on the loader signatures and the
-compiler's counter, independently of the clock.
+**Proven.** Loki names `HeroDefs.cpp` and the three loaders. Dreamcast
+records an `aNameAutoStrs` in each and an `aDescAutoStrs` in the
+secondary-skill loader. The four arrays carry the anonymous namespace
+of `TAutoStrPtr` in their decorated names. Each loader tests one
+guard, independent of the namespace. Follow the three loaders' code
+references to recover the order of the four arrays, the three guards
+and the secondary-skill table in each Windows build.
 
-The following hypothesis keeps the four spellings, the file-scope
-loaders and `Game\HeroDefs.cpp`. Each row lists the VC6 keys in
-the order the addresses in that image require. The counter is the
-first guard's number. The other two follow at +2 and +4.
+**Reconstructed.** Use the directory each build's RTTI gives for its
+own project. In particular Buka 2003 calls its map editor directory
+`MapEditor`. Its counterpart in Complete is `Editor`. Keep the same
+class, filenames and function signatures, with the game's fastcall
+and the editors' cdecl. Use the VC6 counter of the shared source
+with [the game's stream headers](runtime-link.md) only in the game.
+The first guard is the hero guard, followed by class and skill at
+increments of two. The key order below follows addresses.
 
-| Image and UTC time | Counter | Order |
-| --- | --- | --- |
-| Game 01:26:44 | 24 or 30 | skill names 55, skill guard 244, hero guard 630, class guard 745, descriptions 746, storage, hero names 832, class names 858 |
-| Map editor 01:40:16 | 14 or 20 | descriptions 142, class guard 406, skill names 619, skill guard 788, storage, hero names 931, class names 963, hero guard 995 |
-
-This bounds a shared file-scope spelling for the skill storage to
-keys 789 through 831, excluding ties. `aSSkillTraitsStorage` (828)
-is one provisional reading. The sibling pattern `aSSkillTraitsImp`
-(716) falls outside both intervals. These seconds and the storage
-name depend on each other.
-
-**Cross-check against other Windows builds.** Follow the references
-in the three table loaders to the four string arrays, the three guards
-and the skill records. In each of the following images the guards
-occur in skill, hero, class order, while the string arrays move.
-Using each game's own `ForceFeedback.cpp` directory and the same
-`HeroDefs.cpp` spelling, counters 24 and 30 both admit these examples.
-ForceFeedback RTTI gives the time origin in each build. The offsets
-below show possible compile times for HeroDefs relative to that origin.
-
-| Image | Offset | Order of VC6 keys with skill storage at 828 | Storage VA |
+| Project and UTC time on 2000-09-01 | Namespace number | First guard | Keys in memory order |
 | --- | --- | --- | --- |
-| Buka SoD 2000 | +71 s | 229, 229, 244, 415, 630, 707, 745, 828 | 0x698020 |
-| CD Projekt SoD 2002 | +91 s | 14, 244, 512, 627, 630, 745, 828, 965 | 0x69bed0 |
-| Buka 2003 | +150 s | 179, 244, 541, 613, 630, 745, 773, 828 | 0x69c748 |
+| Game 01:26:44 | 141693291 | 24 | skill names 55, skill guard 244, hero guard 630, class guard 745, descriptions 746, table 789, hero names 832, class names 858 |
+| Editor 01:40:07 | 3255024078 | 14 | descriptions 167, class guard 406, skill names 458, skill guard 788, table 789, hero names 810, class names 899, hero guard 995 |
+| CampaignEditor 01:43:30 | 2026929585 | 14 | skill names 145, class guard 406, class names 467, hero names 517, skill guard 788, table 789, descriptions 969, hero guard 995 |
 
-In the first row the descriptions come before the class names
-(0x697b98 and 0x697ce8), as the reverse insertion rule predicts
-for their tied keys. These orders also admit other names. None
-distinguishes 24 from 30 or supplies the missing header evidence.
+To infer the directory and time without guessing the table's spelling,
+omit the table. Walk the seconds between the two named anchors in each
+editor and compare the other seven keys. The anchors' RTTI names
+supply their paths and clocks independently. The following times
+fall at a consistent point in each project's alphabetical batch.
 
-With `<string>` and `herotraits.h` in place of the two full town and
-hero headers, VC6 actually gives guard 14. At the proposed map-editor
-second the eight offsets from 0x59f2f0 are 0, 0x150, 0x154, 0x1c4,
-0x1c8, 0x388, 0x5f8 and 0x640. The ten C++ function sections keep
-their unrelocated bytes. In the game the same source puts two guards after the
-class names, growing the contribution from 1600 to 1602 bytes.
-The current headers give guard 27, and including `game.h` instead
-gives 43. There is no identified source for 24 or 30 yet.
-Neither filename case with guard 14 recovers the campaign editor
-between CreatureType and SpellDefs (01:43:32 to 01:43:39). Keep
-these inputs out of the build pending further evidence.
+| Windows build | Seconds from Campaign to TownTypeTraits | HeroDefs after Campaign | Seconds from ToolkitBase to ObjectType | HeroDefs after ToolkitBase |
+| --- | ---: | ---: | ---: | ---: |
+| Complete | 12 | 8 | 81 | 46 |
+| Buka SoD 2000 | 20 | 14 | separate batches | unknown |
+| German SoD 2000 | 35 | 24 | 185 | 103 |
+| French SoD | 30 | 21 | same anchors as German | 103 |
+| CD Projekt 2002 | 3 | 2 | 24 | 13 |
+| Buka 2003 | 15 | 10 | 89 | 51 |
 
-One lead for the game headers is the independent
-[sprite guard](runtime-link.md) at 38. Including `bitmap16.h` for
-`Bitmap16Bit::TPixel` gives 15 in the editor and 28 in the game with
-its forced `<string>`. Both that source and the lean hero headers
-would then be ten declarations short in the game. The sprite change
-also changes game code, including `DrawAdvObjShadowImpl`. A common
-counter difference alone cannot identify a header.
+For the last map editor, +11 and +16 also work. The German, Polish and
+Complete results favor +51. Using `Game\HeroDefs.cpp` for the editors
+gave a possible +55 in Complete's map editor but could not reproduce
+the series. Moving the class to a `struct` is unnecessary.
+
+**Provisional.** Reinsert the table. The editors put it after the
+skill guard (788). The Buka SoD 2000 campaign editor puts it before
+the class names (803). Excluding ties leaves 789 through 802.
+`aSecSkillTable` (789) uses the array prefix of the loaders and the
+`SecSkill` stem of `eSecSkillPathfinding` and `kNumSecSkills`.
+`SSkillTable` (801) would work too. The earlier hypothesis
+`aSSkillTraitsStorage` (828) fails in two editors and
+`aSSkillTraitsImp` (716) would precede the guard. Only the name
+`akSSkillTraits` of the public const reference is proven.
+
+The three other games below independently permit the same storage
+key. Each time is relative to that build's `Game\ForceFeedback.cpp`
+RTTI clock. With the guards at 24, 26, 28 the order is as follows.
+
+| Windows build | Offset | Keys in memory order | Table VA |
+| --- | ---: | --- | --- |
+| Buka SoD 2000 | +71 s | 229, 229, 244, 415, 630, 707, 745, 789 | 0x698020 |
+| CD Projekt SoD 2002 | +91 s | 14, 244, 512, 627, 630, 745, 789, 965 | 0x69bed0 |
+| Buka 2003 | +150 s | 179, 244, 541, 613, 630, 745, 773, 789 | 0x69c748 |
+
+In the first row the descriptions precede the class names (0x697b98
+and 0x697ce8), as reverse insertion predicts for the tie. The game
+keys alone also allow guard 30 and the editors' keys allow 20.
+
+#### The adjacent creature and spell loaders
+
+**Provisional.** Use the same project-local paths and Loki spellings
+for `CreatureType.cpp` and `SpellDefs.cpp`. In the campaign editor
+the earlier estimates for the game directory put CreatureType after
+HeroDefs and SpellDefs after TownTypeTraits. The three project-local
+compiles at 01:43:27, :30 and :33 fit between Campaign (:22) and
+TownTypeTraits (:34), in alphabetical order. In the map editor the
+estimates put CreatureType between Artifact and Generator and SpellDefs
+between SeersHut and TerrainPlacement. The anchors and inferred seconds
+have different status in the manifests.
+
+| Project | CreatureType, guard 19 | SpellDefs, guard 14 |
+| --- | --- | --- |
+| Editor | 01:39:47 plural, ability, name, guard | 01:41:43 guard, name, descriptions, abbreviation |
+| CampaignEditor | 01:43:27 name, plural, ability, guard | 01:43:33 guard, abbreviation, descriptions, name |
+
+These shorter lists admit several seconds. The other five campaign
+editors admit the same SpellDefs path between HeroDefs and TownTypeTraits
+(inclusive). The CreatureType evidence is weaker. The German and Buka
+2003 campaign editors do not reproduce the CreatureType order with
+this path and the current names before their inferred HeroDefs times.
 
 ### AdvObjectTypeTraits.cpp
 

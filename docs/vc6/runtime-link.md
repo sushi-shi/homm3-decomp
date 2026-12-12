@@ -183,9 +183,9 @@ form) numbers its kOpaqueRunCode `?M@` rather than `?L@`. With that name the
 walk model reproduces the game's retail `.bss` only at `$S38` and the
 editor's at `$S15` or `$S21`; the forced `<string>` (`$S25`) gives the game
 its word AND and the editors' bare compile (`$S12`) their dword AND, so
-cspriteframe now takes game_o2_mt_gr_windows_string and is exact in all
-three images. What numbered 26 entities in the game and 3 or 9 in the
-editors is still unknown.
+the first version of the game_o2_mt_gr_windows_string profile preserved
+the function matches in all three images. The remaining question was
+what numbered 26 entities in the game and 3 or 9 in the editors.
 
 The Dreamcast `cspriteframe` and `csprite` modules record the same ten
 file-scope `S_UDT` names in the same order, including `CSprite`,
@@ -196,6 +196,44 @@ The game's forced `<string>` puts the same source at `$S28`. It moves
 `div2mask` from offset 8 to 10 while `div4mask` stays at 14. Seven
 game function sections change, including `DrawTileShadow`. Adding the
 DirectDraw declarations seen in Dreamcast leaves the game at `$S28`.
+
+**Reconstructed prefix, provisional header (2026-12-12).** In the
+editors the sprite declarations account for eight static data members,
+and the two RLE initializers take three numbers each. That puts the
+first guard at 15. The game needs 23 further numbers. The known
+`<string>` prefix supplies 13. Independently, the shared
+[hero table source](anonymous-namespace-names.md#herodefscpp) reads
+`<string>` in both builds. With the traits declarations alone it
+numbers its first guard 14 in both editors and needs 24 or 30 in
+the game. Both sources therefore admit ten additional numbers from
+the game's common headers.
+
+VC6's classic `<iostream.h>` includes `<ios.h>`. Under `/MT`, class
+`ios` declares three format masks, the `stdioflush` pointer,
+`x_maxbit`, `x_curindex`, `sunk_with_stdio`, `x_statebuf`, `fLockcInit`
+and `x_lockc`. These ten declarations require no object definitions
+in a reader. The header does add a default-library request for
+`LIBCIMT`. The candidate map contains no members of that library,
+consistent with [the library inventory](../reference/executable-libraries.md).
+The game profile that already models the extra `<string>` include uses
+both headers for all its readers, including HeroDefs. The editor
+profiles use neither forced header. The sprite guard is now 38 in the
+game and 15 in the editors. The first hero guard is 24 and 14.
+
+The game's sprite order also holds in RoE 1.4 US, AB 2.1 and 2.2 US,
+SoD 3.0 through 3.2 US, Buka SoD 2000, CD Projekt 2002 and Buka 2003.
+Relative to `kGeneralRLEOpaqueRunCode`, the three guards in Draw,
+DrawCreatureImpl and DrawSpellEffect are at +17, +14 and +1. Their
+stored values are at −10, +15 and +16. The masks are at −2 and +4
+and the maximum run length at +10. Follow the stores in each
+initializer and drawing method to identify these positions.
+
+No surviving project file or classic stream call identifies which
+public header brought in these declarations. The forced includes
+represent a possible shared prefix. Applying the same prefix to
+every game file contradicts the guard order in other objects,
+including creaturetype and spelldefs. A better-supported header
+with the same effect would supersede this choice.
 
 Six more game objects take the forced header (2026-12-03): `font`,
 `csprite`, `palette`, `sample`, `resource` and `csequence`. Both editors
