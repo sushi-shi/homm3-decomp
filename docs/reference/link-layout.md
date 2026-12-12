@@ -1325,9 +1325,22 @@ name a bucket can choose:
   263..466 and one in 722..793. Function scope (`?1?`) gives 633, 856, 930
   (Dreamcast's own `.bss` puts all three at `?1?` under its `YA` name).
   In SoD 3.1 the timer at 0x821860 lies between the subterranean and
-  water masks. Scope 3 gives keys 167 in Complete and 802 in SoD, but
+  water masks. `?3?` gives keys 167 in Complete and 802 in SoD, but
   the handler uses the timer in its first branch and again afterward.
   The scope and the two unread cells are still open.
+
+  Dreamcast records both `int` statics before the first `S_BLOCK32`
+  in both handlers. In `CampaignWindowHandler` the Windows hover block
+  gives `?BK@` (26), keys 324 and 558 for `x` and `q`. In
+  `CampaignBriefHandler` no shared scope in the current body works.
+  Walking VC6's [scope numbers](../vc6/data-layout.md#function-local-static-names)
+  with `YIHAAUmessage`, the first pair in the two intervals is
+  `?KN@` (173), keys 335 and 756. Even after the last `if`, VC6
+  gives only `?EJ@` (73), keys 371 and 595. The latter observation
+  comes from a scratch compile referencing the two cells there so
+  their names survive in COFF. With SoD's `YAHAAUmessage`, `?BN@`
+  (29) gives 7 and 461, but the same scope in Complete gives 191
+  and 302. A joint move to a later block cannot explain both builds.
 - **herodefs and cspriteframe**. The [hero tables](../vc6/anonymous-namespace-names.md#herodefscpp)
   and [sprite masks and guards](../vc6/runtime-link.md) now follow
   their retail order. The shared VC6 header choice, the backing name
