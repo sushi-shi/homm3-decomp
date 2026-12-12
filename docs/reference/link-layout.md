@@ -2198,6 +2198,90 @@ for `playerSlot`, so both accesses already refer to the correct symbol.
 The same-offset comparison includes all 13. The ordinary build retains
 the original pool operations and the seven order differences.
 
+### Exact diagnostic link and stock VC6 control
+
+**Diagnostic, game objects at cfcd16dd9.** The seven code moves below
+come from the [hero pool order](#campaign-hero-pools-across-releases).
+The last three put the timer and the two unread cells into the gaps
+between the observed references. With the [existing fold table](../../config/retail/icf-survivors.tsv)
+these moves reproduce every byte of the comparison image. This is a
+sufficiency result. The ordinary build has no layout probe. Recovery of
+the source declarations and the inputs to stock LINK's sort remains open.
+
+| Input to LINK | ICF | Headers | .text | .rdata | .data | .rsrc | Total different bytes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Compiled objects | Stock | 1 | 2,030,924 | 4,360 | 1,919 | 0 | 2,037,204 |
+| All ten moves | Stock | 1 | 2,031,203 | 4,443 | 1,971 | 0 | 2,037,618 |
+| Compiled objects | Stated | 0 | 6,669 | 0 | 1 | 0 | 6,670 |
+| Early hero vector diagnostic | Stated | 0 | 13 | 0 | 0 | 0 | 13 |
+| Seven code moves and timer | Stated | 0 | 6 | 0 | 0 | 0 | 6 |
+| All ten moves | Stated | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Counts use the same file offsets against GOG with the reviewed
+[post-link edits](../../config/retail/post-link-edits.tsv) reversed.
+The last candidate has SHA-256
+`be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27`.
+It differs from [US Platinum](../todos/import-table-post-link-edits.md#european-collectors-edition-comparison-2026-09-30)
+in just the three arithmetic operands and three audio setting bytes.
+It differs from GOG in 461 bytes. The separate `--post-link` step
+reproduces all 2,732,032 bytes of GOG, SHA-256
+`057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274`.
+
+Save these rows in ignored `build/order.txt`. Each row inserts one
+item immediately before or after a unique symbol prefix. They run in
+order. Omit a row to remove that intervention.
+
+```text
+campaignwindow text ??1?$vector@Vhero@@ before ?_Construct@std@@YIXPAV?$vector@Vhero@@
+campaignwindow text ??1hero@@ before ?_Construct@std@@YIXPAV?$vector@Vhero@@
+campaignwindow text ??_Ghero@@ before ??4?$vector@Vhero@@
+customcampaign text ?size@?$vector@Vhero@@ before ?clear@?$vector@PAUScenarioStruct@
+customcampaign text ?_Tidy@?$bitset@$0JB@@ after ?_Ucopy@?$vector@Vhero@@
+customcampaign text ?_Ufill@?$vector@Vhero@@ before ?_Xran@?$bitset@$0JB@@
+singleselectionwindow text ??0?$vector@Vhero@@ before ??0?$_Tree@HU?$pair@$$CBHUtype_map_hero_info@
+campaignbrief bss4 _?flashTime@ before _kRockMask
+campaignbrief bss4 @0x28 after _kSnowMask
+campaignbrief bss4 @0x2c after ?playerSlot@@
+```
+
+`text` permutes COMDAT section headers on a copy, renumbering COFF
+symbols and associative section references. `bss4` assumes the ordinary
+`.bss` consists of four-byte cells. Here the 68-byte contribution has
+15 visible symbols. The two holes are named by their original offsets.
+The arrangement leaves their identities open. No instruction, relocation
+record or initialized data changes. LINK assigns every address.
+
+```sh
+homm3 link --probe-layout build/order.txt -- /VERBOSE
+homm3 link --probe-layout build/order.txt --post-link
+homm3 link --stock-icf -- /VERBOSE
+homm3 link --stock-icf --probe-layout build/order.txt -- /VERBOSE
+homm3 verify icf-survivors --log build/exe/stock/HEROES3.candidate.link.log \
+    --compare-table config/retail/icf-survivors.tsv
+```
+
+The three link directories are `build/exe/probe`, `stock` and
+`probe-stock`. Compare each log to the table by COFF identity. Stock
+uses the pinned LINK 6.00.8447 byte for byte with zero marks, the same
+MSVCRT, clock, libraries and `/OPT:REF`. Both stock logs and the marked
+log give 485 modules, 8,892 array entries and 211 groups. The sort model
+predicts every selection and the order of every replaced copy.
+
+Both stock links select 74 of the 211 table members. Of the three
+changes, the erase at 0x434680 moves from the map cell to the expected
+AI player copy. The destructor at 0x4b9230 moves from `Sign` to
+`type_map_hero_identity`. At 0x485340 the deleting destructor changes
+from the building to the artifact bonus. Retail keeps the spell one.
+The 137 other choices in each comparison measure disagreements with
+the table. They do not imply 137 independent source errors.
+
+The early hero vector diagnostic with the same briefing layout gives
+the same visible order under the stated folds. Its stock sort input
+differs from the seven code moves at 21 positions in `customcampaign`,
+with the same members and keys. Stock changes the winners at 0x434c70,
+0x4fca60 and 0x60cdb0, leaving 73 table selections. Even the choice
+between two library stream functions depends on the campaign object.
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a

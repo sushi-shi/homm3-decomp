@@ -392,6 +392,32 @@ def check(link: VerboseLink, keys=None) -> list[GroupCheck]:
     return out
 
 
+def compare_table(path: Path, link: VerboseLink, results: list[GroupCheck]) -> None:
+    """Compare actual /VERBOSE selections with the table, independent of
+    address shifts. Pair by section so weak aliases name the same copy."""
+    from homm3.build.icf_order import read_table
+    groups = {member: group for group in results for member in group.members if member}
+    sections = {s.ident: s for s in link.array()}
+    rows = read_table(path)
+    same = different = 0
+    for row in rows:
+        key = (row.size, row.relocs)
+        expected = link.resolve(row.symbol, row.module, key)
+        group = groups.get(expected)
+        actual = sections.get(group.members[0]) if group else None
+        if actual and actual.key == key and actual.ident == expected:
+            same += 1
+            continue
+        if actual and actual.key == key:
+            selected = f"{actual.module} {actual.symbol}"
+            different += 1
+        else:
+            selected = "unresolved or changed group"
+        print(f"  {row.retail:#x} table {row.module} {row.symbol} -> {selected}")
+    print(f"[icf] {len(rows)} table rows: {same} selected, {different} different, "
+          f"{len(rows) - same - different} unresolved or changed")
+
+
 def read_keys(path: Path) -> dict[tuple[str, int], tuple[int, int]]:
     """Override table: module, section number, size, relocations (tab-separated)."""
     keys = {}
@@ -787,6 +813,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check-table", type=Path, metavar="FILE",
                     help="for a link that applied FILE: whether each stated survivor's "
                          "body sits between the contributions retail has around it")
+    ap.add_argument("--compare-table", type=Path, metavar="FILE",
+                    help="compare actual selections to FILE by group member, "
+                         "including logs from homm3 link --stock-icf -- /VERBOSE")
     ap.add_argument("--sensitivity", type=int, metavar="N",
                     help="with --retail: the constraints met after each of N random single deletions "
                          "of sections the candidate image links (the null distribution)")
@@ -809,6 +838,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.groups or not r.agrees:
             state = "ok" if r.agrees else ("unresolved" if not r.resolved else "DIFFERS")
             print(f"  {state:10} {r.selected[0]} ({r.selected[1]}) positions {r.positions}")
+    if args.compare_table:
+        compare_table(args.compare_table, link, results)
     if args.write_table:
         from homm3.build.icf_order import write_table
         rows, notes = survivor_table(link, rsp, args.log.with_suffix("").with_suffix(".EXE"))

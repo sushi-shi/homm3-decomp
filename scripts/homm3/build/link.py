@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """homm3.build.link - link the recompiled base objs into a candidate EXE (+ .map).
 
-Runs the genuine VC6 SP3 `link.exe` (LINK 6.00.8447 - the generation that built
-retail HEROES3.EXE) under wine over our base `.obj`s. The reconstruction is
-partial, but the game links with the real CRT and vendor imports. Every link
+Runs VC6 SP3 `link.exe` (LINK 6.00.8447 - the generation that built
+retail HEROES3.EXE) under wine over our base `.obj`s. Images with a table
+use the ICF comparator in homm3.build.icf_order unless --stock-icf is set.
+--probe-layout tries relative moves on copies of the input objects. Both
+options default to separate directories beside the normal candidate.
+The game links with the real CRT and vendor imports. Every link
 requires a successful exit and no unresolved or duplicate symbols. A clean
 link alone does not establish runtime correctness. The `.map`
 gives every function's link-assigned address and its source object, which is
@@ -545,10 +548,15 @@ def post_link_step(out: Path) -> int:
 def main(argv: list[str] | None = None) -> int:
     from homm3.core.images import DEFAULT_IMAGE, IMAGE_ENV
     ap = argparse.ArgumentParser(description="VC6 link.exe wrapper (candidate link).")
-    ap.add_argument("--out", default=str(HOMM3_DIR / candidate()))
+    ap.add_argument("--out", help="output path (defaults to the image's candidate)")
     ap.add_argument("--map", dest="mapfile", default=None,
                     help="map path (default: <out> with .map suffix).")
     ap.add_argument("--objs-dir", default=_image_path("build/objdiff/base"))
+    ap.add_argument("--stock-icf", action="store_true",
+                    help="use unmodified LINK and unmarked inputs on the retail line")
+    ap.add_argument("--probe-layout", type=Path, metavar="FILE",
+                    help="diagnostic only: try .text and .bss order on object copies "
+                         "(docs/reference/link-layout.md)")
     ap.add_argument("--study", action="store_true",
                     help="the layout study: name order (or --order/--obj), "
                          "/OPT:NOREF /OPT:NOICF, /NODEFAULTLIB + explicit libraries")
@@ -566,6 +574,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("flags", nargs=argparse.REMAINDER,
                     help="extra link flags after `--`.")
     args = ap.parse_args(argv)
+    if args.out is None:
+        target = HOMM3_DIR / candidate()
+        if args.probe_layout or args.stock_icf:
+            folder = "probe" if args.probe_layout else "stock"
+            if args.probe_layout and args.stock_icf:
+                folder = "probe-stock"
+            target = target.parent / folder / target.name
+        args.out = str(target)
     if args.post_link:
         return post_link_step(Path(args.out))
     extra = args.flags[1:] if args.flags and args.flags[0] == "--" else args.flags
@@ -578,6 +594,8 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, OSError) as exc:
         die(f"retail link line: {exc}")
     study = bool(args.study or args.order or args.obj or line is None)
+    if study and (args.probe_layout or args.stock_icf):
+        ap.error("--probe-layout and --stock-icf require the retail link line")
     if args.base is None:
         from homm3.core import common
         args.base = hex(common.load_image()[0].image_base)
@@ -630,6 +648,12 @@ def main(argv: list[str] | None = None) -> int:
         rsp_lines += ["/OPT:NOREF", "/OPT:NOICF"] if args.keep_all else ["/OPT:REF"]
     else:
         objs, archives = retail_inputs(out.parent, link, Path(args.objs_dir), line.merges)
+        if args.probe_layout:
+            from homm3.build.layout_probe import probe_inputs
+            try:
+                objs = probe_inputs(objs, args.probe_layout, out.parent / "probe-objects")
+            except (ValueError, OSError) as exc:
+                die(f"{args.probe_layout}: {exc}")
         built = {path.name.lower(): path for path in archives}
         searched = [HOMM3_DIR / folder for folder in line.libpaths] + [msvc / "lib"]
         libraries = list(args.lib)
@@ -650,7 +674,7 @@ def main(argv: list[str] | None = None) -> int:
                 die(f"resources: {exc}")
             objs = objs + [res]
     survivors = HOMM3_DIR / _image_path(ICF_SURVIVORS)
-    icf_survivors = not study and survivors.is_file()
+    icf_survivors = not study and not args.stock_icf and survivors.is_file()
     if icf_survivors:
         from homm3.build import icf_order
         marked = out.parent / "icf-marked"
@@ -688,6 +712,10 @@ def main(argv: list[str] | None = None) -> int:
     warns = sum(1 for ln in output.splitlines() if "LNK4006" in ln)
     shown = out.relative_to(HOMM3_DIR) if out.is_relative_to(HOMM3_DIR) else out
     mode = "study" if study else "retail line"
+    if not study:
+        mode += ", stated ICF" if icf_survivors else ", stock ICF"
+    if args.probe_layout:
+        mode += ", diagnostic layout"
     print(f"[link] {len(objs)} objs ({mode}) -> {shown} ({out.stat().st_size} B) + {mapf.name}")
     print(f"[link] {len(unresolved)} unresolved externals -> {punch.name}, "
           f"{warns} dup-symbol warnings")

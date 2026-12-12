@@ -213,11 +213,14 @@ Subcommands
         Navigate and byte-compare admitted Classic Mac PowerPC counterparts.
 
   link [<homm3.build.link args>] [-- <extra link flags>]
-        Link the base objects with genuine VC6 on the retail link line (object
+        Link the base objects with VC6 on the retail link line (object
         order, victor/zlib libraries, /OPT:REF) into
-        build/exe/HEROES3.candidate.EXE (also `ninja candidate`); `--study`
-        keeps the name-ordered layout study. Unresolved or duplicate symbols
-        fail the link. A .map and full linker diagnostics accompany it.
+        build/exe/HEROES3.candidate.EXE (also `ninja candidate`). Images with
+        a fold table use the modified ICF comparator. `--stock-icf` runs
+        unmodified LINK. `--probe-layout FILE` tries relative order on object
+        copies. `--study` keeps the name-ordered layout study. Unresolved or
+        duplicate symbols fail the link. A .map and full linker diagnostics
+        accompany it.
         `homm3 verify link-diff` compares it with retail region by region
         against config/link_diff.tsv; `homm3 build` gates on it.
 
