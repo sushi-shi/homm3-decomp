@@ -339,6 +339,26 @@ is one provisional reading. The sibling pattern `aSSkillTraitsImp`
 (716) falls outside both intervals. These seconds and the storage
 name depend on each other.
 
+**Cross-check against other Windows builds.** Follow the references
+in the three table loaders to the four string arrays, the three guards
+and the skill records. In each of the following images the guards
+occur in skill, hero, class order, while the string arrays move.
+Using each game's own `ForceFeedback.cpp` directory and the same
+`HeroDefs.cpp` spelling, counters 24 and 30 both admit these examples.
+ForceFeedback RTTI gives the time origin in each build. The offsets
+below show possible compile times for HeroDefs relative to that origin.
+
+| Image | Offset | Order of VC6 keys with skill storage at 828 | Storage VA |
+| --- | --- | --- | --- |
+| Buka SoD 2000 | +71 s | 229, 229, 244, 415, 630, 707, 745, 828 | 0x698020 |
+| CD Projekt SoD 2002 | +91 s | 14, 244, 512, 627, 630, 745, 828, 965 | 0x69bed0 |
+| Buka 2003 | +150 s | 179, 244, 541, 613, 630, 745, 773, 828 | 0x69c748 |
+
+In the first row the descriptions come before the class names
+(0x697b98 and 0x697ce8), as the reverse insertion rule predicts
+for their tied keys. These orders also admit other names. None
+distinguishes 24 from 30 or supplies the missing header evidence.
+
 With `<string>` and `herotraits.h` in place of the two full town and
 hero headers, VC6 actually gives guard 14. At the proposed map-editor
 second the eight offsets from 0x59f2f0 are 0, 0x150, 0x154, 0x1c4,

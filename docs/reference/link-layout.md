@@ -8,6 +8,23 @@ object. "Mask run" is the ten `terrain.h` initializers, "guard" the 32-byte
 `std::ctype<wchar_t>::id` initializer that ends an object that reached
 `<string>`.
 
+## Confidence in link inputs
+
+**Proven** inputs survive in native evidence, such as a path in an RTTI
+name. **Reconstructed** inputs follow from a compiler or linker rule
+and consistent observations, such as declaration order recovered from
+the initializer table. **Provisional** inputs are plausible alternatives
+the evidence has yet to distinguish. Record the assumptions and the
+remaining alternatives when adopting one.
+
+The layout itself is evidence. A decorated name can constrain a compile
+time, and a hash interval can distinguish meaningful names for the same
+operation. Check the consequences in other objects and builds where
+possible. A spare declaration, a name chosen only for its hash or a
+forced address adds no evidence about the original input. Keep link
+controls such as the [fold comparator](#fold-survivors-as-a-link-step-lane-ol3-2026-12-12)
+separate from claims about the source.
+
 ## Reading an object from the table
 
 An object's entries are in definition order, and each initializer's code
@@ -1887,6 +1904,46 @@ between the packed cell and byte vector destructors. That puts
 [checksum](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12)
 and leaves an extra 48 bytes at 0x5b7900. Reading the tile with the
 interface keeps the destructors together. The include order is inferred.
+
+### Campaign hero pools across releases
+
+**Proven.** The optimized Windows games below emit the same six bodies
+in the same relative positions. The first is the ordinary destructor of
+`vector<hero>`. Relative to it, the hero destructor is at +0x40, the
+inner vector's `_Construct` at +0x90, its deleting destructor at +0x210,
+the hero deleting destructor at +0x2b0 and inner vector assignment at
++0x2e0. The call from the hero deleting destructor identifies the hero
+destructor independently of the identical instruction sequences in other
+deleting destructors.
+
+| [Windows image](retail-versions.md) | First destructor | Briefing timer |
+| --- | --- | --- |
+| RoE 1.4 US | 0x45f470 | 0x666d90 |
+| AB 2.2 US | 0x45fac0 | 0x691cd0 |
+| SoD 3.0 US | 0x45fdd0 | 0x695e00 |
+| SoD 3.2 US | 0x45f830 | 0x694e00 |
+| Complete 4.0 US | 0x45fc50 | 0x694db0 |
+| CD Projekt SoD 2002 | 0x45fcb0 | 0x697e28 |
+| Buka 2003 | 0x45f8e0 | 0x698230 |
+
+In all seven images the timer follows the Lava mask by four bytes.
+`bSetupFlash`, the mode flag and `flashLeft` are at timer +0x30,
++0x38 and +0x3c. This order persists across changes to the build
+directory, language and compile time.
+
+**Reconstructed.** In Complete, `~SCampaign` at 0x45f1ae and outer
+vector assignment at 0x45f730 call the ordinary inner destructor
+directly. The unoptimized SoD 3.1 deleting destructor calls it at
+0x4aeadf, with the callee following at 0x4aeb20. The different first
+callers allow the reversal under VC6's
+[template emission rules](../vc6/emission-order.md).
+
+The source that queues the destructor early remains open. A header
+helper that adds or resizes both pools reproduced the order in a
+scratch compile. SoD constructs the temporary directly in
+`completeCurrentMap` at 0x4f4dc7 before the push at 0x4f4de6, and
+directly in `load` at 0x4f5bb4 and 0x4f5f26. Both helper forms also
+changed caller code. Keep the operations in their observed callers.
 
 ### The campaign's four-byte vector fill
 
