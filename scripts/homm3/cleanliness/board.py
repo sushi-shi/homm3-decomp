@@ -97,7 +97,10 @@ The rows (ratcheted unless noted; floors start at the tree's current counts):
   magic case labels   a `case <number>:` is an un-named member of some
                       domain. Fix: declare the enum, case on enumerators.
   unnamed domain      `x == 0x36` - the comparison twin of magic case
-  compares            labels. `== 0`/`== 1` are exempt (null/bool tests).
+  compares            labels. `== 0`/`== 1` are exempt (null/bool tests),
+                      and so is arithmetic: a loop counter against its
+                      own `for` bound, a running `+=` sum against its
+                      expected total.
   view preprocessors  per-TU reconstruction scaffolds whose directive
                       identifier ends in `_VIEW`. Recovered declarations,
                       helpers, layouts and source order become canonical;
@@ -496,6 +499,34 @@ _MAGIC_CASE = re.compile(
     r"^[ \t]*case[ \t]+(?:0[xX][0-9a-fA-F]+|-?[0-9]+)[ \t]*:", re.MULTILINE)
 _UNNAMED_COMPARE = re.compile(
     r"[=!]=[ \t]*(?:0[xX](?!0\b|1\b)[0-9a-fA-F]+|(?!0\b|1\b)[0-9]+)\b")
+_COMPARED_NAME = re.compile(r"(\w+)\s*$")
+
+
+def _unnamed_compare_sites(code: str, _ctx) -> list:
+    """`x == 0x36` names no domain member - unless x is arithmetic.
+
+    A loop counter tested against its own `for` bound after the loop
+    (`for (d = 0; d < 5; ++d) ... if (d == 5)`: the loop ran out) and a
+    running sum checked against its expected total (`total += ...;
+    if (total != 100)`) compare counts, not members of an unnamed enum.
+    The left operand's identifier must carry that bound (`d < 5`, the same
+    literal) or an accumulation (`total +=`) in the code just before the
+    comparison; everything else still counts.
+    """
+    out = []
+    for match in _UNNAMED_COMPARE.finditer(code):
+        left = _COMPARED_NAME.search(code[max(0, match.start() - 80):match.start()])
+        if left and not left.group(1)[0].isdigit():
+            name = re.escape(left.group(1))
+            literal = re.escape(match.group(0)[2:].strip())
+            before = code[max(0, match.start() - 2000):match.start()]
+            if (re.search(rf"\b{name}\s*\+=", before)
+                    or re.search(rf"\b{name}\s*<=?\s*{literal}\b", before)):
+                continue
+        out.append(match.start())
+    return out
+
+
 _INLINE_GATE = re.compile(r"\bINLINE_GATE\s*\(")
 _INLINE_DEPTH_ZERO = re.compile(
     r"^[ \t]*#[ \t]*pragma[ \t]+inline_depth[ \t]*\([ \t]*0[ \t]*\)",
@@ -714,7 +745,7 @@ METRICS = (
      "unify or re-model them; raise the floor only via `board --update`"),
     ("magic case labels", _regex_sites(_MAGIC_CASE), False,
      "declare the domain enum and case on its enumerators"),
-    ("unnamed domain compares", _regex_sites(_UNNAMED_COMPARE), False,
+    ("unnamed domain compares", _unnamed_compare_sites, False,
      "name the domain member: declare/extend the enum and compare on it"),
     ("view preprocessor artifacts", _view_preprocessor_sites, False,
      "make the recovered declaration/body canonical and remove the per-TU "
@@ -1051,11 +1082,15 @@ _SAMPLES = {
     "unnamed domain compares": (
         ("if (x == 0x36)",
          "while (kind != 7)",
-         "ok = id == 12;"),
+         "ok = id == 12;",
+         "for (d = 0; d < 4; ++d) {}\nif (d == 5) d = 0;",
+         "total += chance[i];\nif (kind != 100) report(total);"),
         ("if (x == 0)",
          "if (x == 1)",
          "while (p != 0)",
-         "// compare == 55 in prose")),
+         "// compare == 55 in prose",
+         "for (d = 0; d < 5; ++d) { if (ok(d)) break; }\nif (d == 5) d = 0;",
+         "total += chance[i];\nif (total != 100) report(total);")),
 }
 
 # Build the samples in pieces so the repository's literal user-facing
