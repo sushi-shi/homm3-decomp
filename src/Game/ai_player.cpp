@@ -2031,9 +2031,9 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
     int normalizedAlignment = alignment;
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments = getAllianceAlignmentSet();
-        if (alliedAlignments.test(alignment)) {
+        if (alliedAlignments[alignment]) {
             int firstAlignment = 0;
-            while (!alliedAlignments.test(firstAlignment))
+            while (!alliedAlignments[firstAlignment])
                 ++firstAlignment;
             normalizedAlignment = firstAlignment;
         }
@@ -5357,6 +5357,9 @@ type_angelic_alliance_artifact::type_angelic_alliance_artifact()
 {
 }
 
+// The alignment tests index the copy: the /Od SoD 3.1 body (0x466370) calls
+// bitset<9>'s non-const operator[] and the reference's bool conversion, and
+// retail emits bitset<9>::_Xran a batch round behind bitset<144>'s (0x434ad0).
 VA(0x00433130, 0x26f)
 MAC_ADDRESS(0x038238, 0x26c)
 long type_angelic_alliance_artifact::get_value(
@@ -5376,7 +5379,7 @@ long type_angelic_alliance_artifact::get_value(
             if (creature == eCreatureNone)
                 continue;
             int alignment = gpGame->getAlignment(creature);
-            if (alignment != -1 && alliedAlignments.test(alignment)) {
+            if (alignment != -1 && alliedAlignments[alignment]) {
                 total += akCreatureTypeTraits[creature].AI_value
                          * currentHero->heroArmy.numTroops[heroSlot];
             }
@@ -5394,7 +5397,7 @@ long type_angelic_alliance_artifact::get_value(
             if (creature == eCreatureNone)
                 continue;
             int alignment = gpGame->getAlignment(creature);
-            if (alignment != -1 && alliedAlignments.test(alignment)) {
+            if (alignment != -1 && alliedAlignments[alignment]) {
                 total += akCreatureTypeTraits[creature].AI_value
                          * townArmy.numTroops[townSlot];
             }
