@@ -690,15 +690,19 @@ these two bodies really had.
   other 12 (docs/vc6/handle-offsets.md). Dreamcast's `int luck = iLuck` in
   CheckLuck would also close it but breaks CheckLuck's /Od exactness.
 
-## Campaign.cpp's bitset_iterator.h position (lane FY2, 2026-12-12)
+## Campaign.cpp's shared headers (2026-12-12)
 
-- **`TCampaign::_TImpl::importText`** (campaign editor,
-  `src/CampaignEditor/Campaign.cpp`): `bitset_iterator.h` is read behind
-  `CampaignEditor/Campaign.h` (GameMapHeader.cpp's order) instead of first
-  among the game headers. The move puts `akCampaignMapTraits` 137 handles and
-  Campaign.h's symbols 28 lower, which brings importText's header constants
-  into its handle window (CUR 99.99 -> 100); nothing else in Campaign.obj
-  changes. No evidence in Campaign.cpp fixes the original position.
+- **`TCampaign::_TImpl::importText`** in `src/CampaignEditor/Campaign.cpp`
+  needs the index load before the reload of `this` at 0x4069f7. After
+  restoring `EGameResource`, the old iterator placement swapped the two
+  loads. The crossover page reads the creature and artifact declarations
+  together, then Campaign.h and CampaignEditorText.h together.
+  GameMapHeader.cpp reads the bit set iterator before RawStream.h.
+  Keeping these pairs and reading herotraits.h with the map reader gives
+  the retail bytes and function order. Only `getHeroName` uses that last
+  header. Its position is provisional. The map's own RTTI group still
+  precedes its nested failures in this object. Retail puts it between
+  `TMapFileIsInvalid` and `TCreateFailure`.
 
 ## Random map request settings (2026-12-12)
 

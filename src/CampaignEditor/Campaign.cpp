@@ -6,10 +6,10 @@
 #include <string.h>
 
 #include <algorithm>
+#include <map>
 
 #include "va.h"
-#include "campaignmap.h"
-#include "herotraits.h"
+#include "armygrp.h"
 // The artifact header is read ahead of the campaign's own, as the bonus and
 // crossover pages read it: its combination records instantiate
 // bitset<kNumArtifacts> before the crossover's creature plane does, and
@@ -17,23 +17,10 @@
 // set ahead of the creature plane's (0x40f4e0 before 0x40f550, 0x40f940
 // before 0x40f9a0). Read behind it, the creature plane's came first.
 #include "artifact.h"
-#include "CampaignEditor/Campaign.h"
-// FLAGGED FOR CLEANUP (accepted for 100%, lane FY2, 2026-12-12): this
-// include position is chosen by importText's handle state; it follows
-// GameMapHeader.cpp's order, but no Campaign.cpp evidence fixes it.
-// The bit set iterator is read behind the campaign's own header, in front of
-// the stream header as GameMapHeader.cpp reads it: only the crossover planes'
-// readers and writers below use it. Retail's importText (0x405fc0) decides
-// the place. VC6 keys a function's address constants by their symbols'
-// handles modulo 64 (docs/vc6/handle-period.md); read ahead of campaignmap.h,
-// the header and the <bitset> it reads put akCampaignMapTraits 137 handles
-// higher and every symbol of Campaign.h 28 (TCampaign::TImportTextFailure's
-// vtable among importText's constants), and the scenario loop's latch then
-// reloads this ahead of the scenario index (99.99%; retail reloads the index
-// at 0x4069f7 and this at 0x4069fb). Read here, importText has retail's
-// bytes and nothing else in the object changes: the same sections, function
-// order and RTTI groups.
 #include "bitset_iterator.h"
+#include "campaignmap.h"
+#include "CampaignEditor/Campaign.h"
+#include "CampaignEditor/CampaignEditorText.h"
 // The stream header is read behind the campaign's own header. Its string
 // reader names the bulk read and std::copy<char*> when it is read, and the
 // function template instances of the closing batch come in the order they
@@ -52,7 +39,10 @@
 // TGameMapHeader's inline constructor makes the compiler write TPlayerSlot's
 // destructor where the class is read.
 #include "CampaignEditor/GameMapHeader.h"
-#include "CampaignEditor/CampaignEditorText.h"
+// FLAGGED FOR CLEANUP (accepted for 100%): only the scenario map's
+// getHeroName needs the hero traits. Reading them here also reproduces
+// importText's load order. The original include position is uncertain.
+#include "herotraits.h"
 
 class TCampaign::_TImpl {
 public:
@@ -503,20 +493,12 @@ TCampaign::_TImpl::_TImpl(int type)
 // follow it fails; texts longer than the editor's limits are cut.
 // Retail compares a signed scenario index with the unsigned scenario count;
 // an unsigned index, as exportText has, measures 99.99%.
-// Handle state (2026-12-12, `vc6 states --knob handles`): the object's only
-// function that varies with the unit's handle numbers. Its address constants
-// are basic_string::npos, TAllocationFailure's message and vtable,
-// akCampaignMapTraits, TImportTextFailure's vtable and the five label
-// strings; exact for -4..+7 handles at any point ahead of the strings (also
-// +14..+15; +51..+53 at the top of the unit). Measured include orders:
-// exact with bitset_iterator.h right behind Campaign.h (applied), behind the
-// map header or last; 99.99 (the latch's two loads swapped) with it ahead of
-// Campaign.h wherever the text, hero traits and artifact headers stand, and
-// with CampaignEditorText.h ahead of Campaign.h. Campaign.h ahead of
-// campaignmap.h and herotraits.h is exact too but turns the map's RTTI group
-// away from retail's place behind its failures (0x494360). Without stdafx.h
-// (the iterator header first) the function needs +16..+18 or +27..+49
-// handles and two RTTI groups turn.
+// The loop reloads the scenario index at 0x4069f7 and this at 0x4069fb.
+// After restoring EGameResource, reading herotraits.h with campaignmap.h
+// swaps those two loads. GameMapHeader.cpp reads the bit set iterator
+// before its stream header and the crossover page reads CampaignEditorText.h
+// immediately after Campaign.h. With both, leaving the hero traits to the
+// map reader gives the original order (docs/vc6/handle-period.md).
 VA(0x00405fc0, 0xc10)
 void TCampaign::_TImpl::importText(istream& stream, int version)
 {
