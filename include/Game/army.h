@@ -605,11 +605,10 @@ public:
     // Curse. Proven by that body alone - the amounts row is offset
     // from the rounds row by one slot against the morale/luck pair
     // below, so no array relation is asserted here.
-    // Dreamcast types both long; get_average_damage's cppMax(int, int) still
-    // reads curseFactor as int (a long makes the deduction ambiguous): review
-    // together with that helper call.
-    int blessFactor;              // +0x458
-    int curseFactor;              // +0x45c
+    // Dreamcast types both long; the curse arms pass the difference to
+    // includes.h's max(int, int), which Dreamcast also calls.
+    long blessFactor;             // +0x458
+    long curseFactor;             // +0x45c
     // DC army.antiMagicSpellLevel (members.csv army@1084, the slot
     // before bloodlustBonus 1088/+0x464 on the same +0x24 shift).
     // PROVEN FROM BOTH SIDES:

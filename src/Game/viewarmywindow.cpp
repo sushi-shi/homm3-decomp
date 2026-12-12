@@ -994,7 +994,7 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
     for (int xp = 0; xp < NSPELLS; ++xp) {
         if (spell < this_army->SpellInfluenceQueue.size()) {
             Influence[xp] = static_cast<SpellID>(this_army->SpellInfluenceQueue[spell]);
-            Duration[xp] = this_army->get_spell_time(SpellID(Influence[xp]));
+            Duration[xp] = this_army->get_spell_time(Influence[xp]);
             Widgets.push_back(new iconWidget(
                 widgetX, 186, 48, 36, widgetId,
                 DATA_COMPGEN(0x006700a4, viewArmySpellIcons, "spellint.def"),
