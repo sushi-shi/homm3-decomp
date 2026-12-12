@@ -18,6 +18,9 @@
 // before 0x40f9a0). Read behind it, the creature plane's came first.
 #include "artifact.h"
 #include "CampaignEditor/Campaign.h"
+// FLAGGED FOR CLEANUP (accepted for 100%, lane FY2, 2026-12-12): this
+// include position is chosen by importText's handle state; it follows
+// GameMapHeader.cpp's order, but no Campaign.cpp evidence fixes it.
 // The bit set iterator is read behind the campaign's own header, in front of
 // the stream header as GameMapHeader.cpp reads it: only the crossover planes'
 // readers and writers below use it. Retail's importText (0x405fc0) decides
