@@ -2338,6 +2338,40 @@ store order nor field grouping alone predicts the required operand rank.
 
 <!-- c2-role: global 0x99620 expressionArguments -->
 
+### 6o. Callee handles can reverse two calls in a comparison
+
+The inlined `vector<hero>::operator=` in `placeCrossoverHeroes` compares
+the source size with the destination size and then with its capacity.
+Complete calls the source first in both comparisons (0x4873f2 and
+0x487442). A different first use of the class template reverses both
+pairs, including the registers in the comparisons, with all four calls
+still present.
+
+At C2.DLL 0x1070d376 the symbol case of `hashOperand` takes the dword
+at symbol +0x28 and XORs the two halves. At 0x1070d393 the expression
+case adds the low 16 bits of each child rank shifted left by the child
+index modulo eight, then adds the opcode minus 0x145. The result wraps
+at 16 bits. Here the callee is the unshifted child. The other terms
+sum to 0x5169 for the source call and 0x77 for each destination call.
+Those two sums are specific to these expressions.
+
+The following four passive replays each reproduced the ordinary object
+apart from its timestamp. In every comparison demand and cost tie at
+8 and 6. The first two columns are the callee handles in `ilgl`. The
+last three are the resulting low halves of the observed ranks.
+
+| `size` | `capacity` | Source size | Destination size | Destination capacity |
+| --- | --- | --- | --- | --- |
+| 0x14ced | 0x14cdd | 0x9e55 | 0x4d63 | 0x4d53 |
+| 0xf894 | 0xf884 | 0x49fd | 0xf90b | 0xf8fb |
+| 0xe82b | 0xe81b | 0x3994 | 0xe8a2 | 0xe892 |
+| 0x1055b | 0x1054b | 0x56c3 | 0x05d1 | 0x05c1 |
+
+The higher rank goes first. Only the middle two rows wrap the source
+sum, losing 16 bytes across the two comparisons. When the same receiver
+changes position against two different getters, inspect the callee
+handles as well as the receiver before changing the C++ expression.
+
 ## 7. Files
 
 | path | role |

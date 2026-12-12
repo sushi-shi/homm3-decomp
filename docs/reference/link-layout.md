@@ -2081,6 +2081,23 @@ instantiation the source key wraps to 0x49fd and loses to 0xf90b and
 0xf8fb. The inline decisions agree. An earlier declaration therefore
 has to satisfy both the template order and the call order.
 
+The [callee handles](../vc6/regalloc.md#6o-callee-handles-can-reverse-two-calls-in-a-comparison)
+explain why these constraints can agree. In the hero-only resize
+diagnostic, reading the two media headers before terrain in
+`customcampaign.cpp` puts the source key at 0x56c3, ahead of 0x05d1
+and 0x05c1. Reading sound before terrain in the briefing and selection
+windows, and campaign before game in the selection window, also keeps
+their function bytes. The four objects then preserve the bodies and
+satisfy all seven relative order checks. This is an object comparison.
+It gives no independent evidence for a new resize operation or for
+those particular includes.
+
+There is a further restriction on a header body that uses a working
+copy of a pool. Outer vector assignment already references inner
+assignment at +0x50 and +0xee. VC6's `VECTOR` defines assignment just
+after the destructor. Referencing both in the first round brings
+assignment forward too, contradicting its position at 0x45ff30.
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a
