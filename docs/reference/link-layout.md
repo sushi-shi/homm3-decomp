@@ -2025,6 +2025,30 @@ These cleanup calls lie near the end of the code section, well after the
 campaign functions. None points to an additional temporary in a shared
 header. An unused inline definition would escape this check.
 
+**Control from Heroes Chronicles.** The GOG chapter builds separate
+the current pool operation from the old save conversion. In Complete
+the unwind map at `FuncInfo` 0x64be20 for `SCampaign::load` points
+states 0 and 4 at 0x62aa20 and 0x62aa43. Both destroy the hero vector
+at EBP − 0x28. Warlords reads the first byte at 0x486105 immediately
+after clearing the scores and hero pools. It skips the entire legacy
+record path and keeps just state 1 for the temporary at EBP − 0x2c.
+At 0x486361 it inserts the new hero pools, then destroys the temporary
+before growing the artifact pools at 0x4863ed.
+
+| Chapter | Load | Cleanup | Hero vector destructor | Size | Capacity |
+| --- | --- | --- | --- | --- | --- |
+| Warlords | 0x4860b0 | 0x5ddc68 | 0x486cb0 | 0x486fb0 | 0x4889a0 |
+| World Tree | 0x485a30 | 0x5ddcf8 | 0x4865e0 | 0x4868e0 | 0x488250 |
+| Fiery Moon | 0x485490 | 0x5ddd88 | 0x486060 | 0x486360 | 0x487d40 |
+| Beastmaster | 0x4857d0 | 0x5de268 | 0x4863d0 | 0x4866d0 | 0x488090 |
+
+With the earlier campaign window contribution gone, each chapter
+retains the destructor, assignment (+0x40) and size (+0x300) together
+in the campaign template group. Placement still calls the source size
+first in both comparisons (Warlords 0x4833d2 and 0x483422). The same
+order holds without the legacy load. Look for its cause in the shared
+campaign declarations before attributing it to the old save format.
+
 The SoD 3.1 template order narrows the search further. In
 `customcampaign.obj` the two outer vector classes precede the following
 groups. The addresses are for the unoptimized build.
