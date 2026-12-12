@@ -681,6 +681,12 @@ struct SGameSetupOptions {
 SIZE(SGameSetupOptions, 0x1cc);
 
 struct CampaignScenarioPreview : public NewSMapHeader {
+    // A user constructor: reading the class writes the base's destructor,
+    // which puts campaignbrief's ~NewSMapHeader (0x45ad00) behind
+    // SGameSetupOptions() and ahead of ??_GTCampaignBrief, retail's run
+    // (lane OL1).
+    CampaignScenarioPreview() {}
+
     SGameSetupOptions m_gameSetup;
     unsigned char m_available;
     // Inferred helper; no native record. The briefing constructor's two
