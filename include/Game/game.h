@@ -716,6 +716,10 @@ struct SavedGameHeader {
     unsigned char m_deadPlayer[kNumPlayers];
     int m_humanPlayer[kNumPlayers];
     int m_currentPlayer;
+    int getVersion();
+    int getGameVersion();
+    NewSMapHeader& getMapHeader();
+    SGameSetupOptions& getMapSetup();
     unsigned char* getDeadPlayers();
     int* getHumanPlayers();
     SavedGameHeader();
@@ -730,6 +734,15 @@ SIZE(SavedGameHeader, 0x5a4);
 // are ours.
 inline unsigned char* SavedGameHeader::getDeadPlayers() { return m_deadPlayer; }
 inline int* SavedGameHeader::getHumanPlayers() { return m_humanPlayer; }
+
+// The four field getters the /Od SoD 3.1 game keeps out of line: version
+// (0x5414a0, game::Load and TSingleSelectionWindow::GetHeader), game
+// version (0x676850; SetupAdvancedOptions, OnBeginGame, SetNewPlayerSlot),
+// map header and setup (0x678b80, 0x678ba0; GetHeader).
+inline int SavedGameHeader::getVersion() { return version; }
+inline int SavedGameHeader::getGameVersion() { return m_gameVersion; }
+inline NewSMapHeader& SavedGameHeader::getMapHeader() { return m_mapHeader; }
+inline SGameSetupOptions& SavedGameHeader::getMapSetup() { return m_mapSetup; }
 
 struct TBlackMarket {
 public:

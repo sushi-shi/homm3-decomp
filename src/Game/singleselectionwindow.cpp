@@ -3616,7 +3616,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     if (gbRemoteOn) {
         if (loadMode) {
             int gameVersionClass =
-                savedGameVersionClass(m_currentHeader->m_saved.m_gameVersion);
+                savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
 
             if (!static_cast<const std::bitset<4>&>(
                     g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
@@ -4232,8 +4232,8 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionH
     if (loadMode || saveGameMode) {
         if (pHeader->m_saved.Load(NULL))
             return 1;
-        pHeader->m_header = pHeader->m_saved.m_mapHeader;
-        pHeader->m_setup = pHeader->m_saved.m_mapSetup;
+        pHeader->m_header = pHeader->m_saved.getMapHeader();
+        pHeader->m_setup = pHeader->m_saved.getMapSetup();
     } else {
         gpGame->InitNewGame(1, 0, NULL, NULL);
         if (!gpGame->sSetup.bThisFileInitialized)
@@ -4288,9 +4288,9 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionH
         return gameFileProblem;
     }
 
-    if (pHeader->m_saved.version < 25
-        && (pHeader->m_saved.version < 16
-            || pHeader->m_saved.version > 18)) {
+    if (pHeader->m_saved.getVersion() < 25
+        && (pHeader->m_saved.getVersion() < 16
+            || pHeader->m_saved.getVersion() > 18)) {
         strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
         strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
     }
@@ -7867,7 +7867,7 @@ bool TSingleSelectionWindow::OnBeginGame()
 
     if (loadMode) {
         int gameVersionClass =
-            savedGameVersionClass(m_currentHeader->m_saved.m_gameVersion);
+            savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
 
         if (!static_cast<const std::bitset<4>&>(
                 g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
@@ -8883,7 +8883,7 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
 
     if (loadMode) {
         int savedGameVersion =
-            savedGameVersionClass(m_currentHeader->m_saved.m_gameVersion);
+            savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
         if (!static_cast<const std::bitset<4>&>(
                 g_gameContextFeatures[m_commonGameContext])[savedGameVersion])
             TurnOffAdvancedOptions();

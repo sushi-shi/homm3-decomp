@@ -2792,6 +2792,10 @@ void applySavedGameHeader(const SavedGameHeader& saved)
 // before the map pools. DC's gzread interface became TAbstractFile::read.
 // Its scalar reads and final map-extra read stage their results through
 // count.
+// The /Od SoD 3.1 body reads the version through SavedGameHeader::getVersion
+// (0x5414a0) at all 16 tests; that form starves this caller's inline budget
+// (type_creature_bank's constructor, two vector::resize and a vector
+// destructor stay calls: 95.64), so the tests read the field.
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
