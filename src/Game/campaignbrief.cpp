@@ -583,10 +583,9 @@ void TCampaignBrief::updateDifficultyButtons()
 // loops. Restoring those locals and hasMap's field read recovered that
 // frame but left two reloads of this ahead of the region loop (99.82%).
 // Dreamcast attributes header code to terrain.h, widget.h and game.h in
-// that order. Reading them in that order, with SavedGameHeader::Load's
-// file headers in game.cpp, gives the single reload at the loop head.
-// Neither change alone did. The old file-scope ShowTerritorySmacker
-// prototype was artificial and is gone.
+// that order. With the shared quest base and the region description in
+// ScenarioStruct, retaining the four obsolete Dreamcast widget IDs also
+// restores the extra reload. Complete reuses their numbers (campaignbrief.h).
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
@@ -1280,13 +1279,6 @@ static int CampaignBriefHandler(message& msg)
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
-}
-
-VA(0x0045bad0, 0x134)
-MAC_ADDRESS(0x068228, 0x24)  // sole caller CampaignBriefHandler + member offset
-std::string TCampaignBrief::ScenarioStruct::getRegionDescription() const
-{
-    return m_regionDesc;
 }
 
 // Retail bug: the header is never deleted, so each call leaks one

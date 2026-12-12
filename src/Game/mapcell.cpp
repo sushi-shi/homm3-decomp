@@ -654,8 +654,8 @@ int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
 // resize body then starts at 886/5 = 177 and reaches erase's 69 with 51;
 // with five it starts at 221 and erase expands, 85.90%). Two subscripts and
 // the push_back leave one candidate missing, so the pointer read goes
-// through TQuestGuard's accessor: 91.26 -> 100%. The accessor is inferred
-// from that count; its name is not proven.
+// through TQuestGuard's accessor. SoD 3.1 calls the same getter at 0x5a4061
+// and 0x5a3ec8 in the seer-hut loader. Its name is inferred.
 // Native Mac 0x11f86c decodes the little-endian count; 0x11f924..0x11f930
 // increments an index and compares against the unchanged count.
 // The two _Ufill calls reach retail 0x48d940, the int copy that the pointer
@@ -671,8 +671,7 @@ void NewfullMap::loadQuestGuardList(
     m_questGuardList.resize(count);
     for (i = 0; i < count; ++i) {
         m_questGuardList[i].load(infile, saveVersion);
-        CMapObjectData* quest = static_cast<CMapObjectData*>(
-            static_cast<void*>(m_questGuardList[i].getQuest()));
+        type_quest* quest = m_questGuardList[i].getQuest();
         if (quest)
             m_mapObjectData.push_back(quest);
     }
@@ -693,8 +692,7 @@ int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
     int hutIndex;
     for (hutIndex = 0; hutIndex < SeerHutList.size(); ++hutIndex) {
         SeerHutList[hutIndex].load(infile, saveVersion);
-        CMapObjectData* quest = static_cast<CMapObjectData*>(
-            static_cast<void*>(SeerHutList[hutIndex].m_quest));
+        type_quest* quest = SeerHutList[hutIndex].getQuest();
         if (quest)
             m_mapObjectData.push_back(quest);
     }
@@ -2148,9 +2146,8 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
     SeerData.read(infile);
     SeerHutList.push_back(SeerData);
     seerObject->extraInfo = SeerHutList.size() - 1;
-    if (SeerData.m_quest)
-        m_mapObjectData.push_back(static_cast<CMapObjectData*>(
-            static_cast<void*>(SeerData.m_quest)));
+    if (SeerData.getQuest())
+        m_mapObjectData.push_back(SeerData.getQuest());
     return 0;
 }
 
@@ -3286,20 +3283,19 @@ void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
     questGuard.read(infile);
     m_questGuardList.push_back(questGuard);
     tempObject->extraInfo = m_questGuardList.size() - 1;
-    if (questGuard.m_quest) {
-        CMapObjectData* questData = static_cast<CMapObjectData*>(
-            static_cast<void*>(questGuard.m_quest));
-        m_mapObjectData.push_back(questData);
-    }
+    if (questGuard.getQuest())
+        m_mapObjectData.push_back(questGuard.getQuest());
 }
 
+// SoD 3.1 0x5abae6 calls the four-byte value reader. Mac 0x125814
+// byte-reverses the result before storing the mask.
 MAC_ADDRESS(0x1257bc, 0x74)
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempObject->extraInfo = 0xefbf;
     } else {
-        tempObject->extraInfo = readValue<int>(infile);
+        tempObject->extraInfo = readLittleEndianValue<unsigned int>(infile);
     }
 }
 
@@ -3418,7 +3414,10 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
 // pins. All 29 virtual read calls agree; DC's gzread calls are the older file
 // API. Complete additionally passes mapVersion and includes the new object
 // arms. Keep DC's function-scope count and the five separate
-// header-read/result-test statements.
+// header-read/result-test statements. SoD 3.1 calls the stream directly
+// for x, y and z (0x5ab50a, 0x5ab535, 0x5ab560). Routing those reads
+// through readValue leaves readWitchHutData out of line once both quest
+// readers use getQuest at the test and at the insertion.
 // Failed probe (older pinned model): a second `char entry;` for the switch
 // arms' byte scratch moves the header reads onto retail's [ebp+0xb] but homes
 // `entry` at [ebp-0x4] and grows the frame 0x2c -> 0x30; retail packs that
@@ -3433,17 +3432,17 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
 {
     int count;
     char char_buffer;
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     tempObject->x = char_buffer;
 
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     tempObject->y = char_buffer;
 
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     tempObject->z = char_buffer;
@@ -4830,8 +4829,8 @@ VA_COMPGEN(0x00507ad0, 0x2F9, VECTOR_INSERT_COUNT, TQuestGuard)
 // COMDAT pairing: bitset10::set.
 VA_COMPGEN(0x00506820, 0x60, BITSET_SET, bitset10)
 
-// COMDAT pairing: vector<CMapObjectData*>::clear.
-VA_COMPGEN(0x0048b4a0, 0x3D, VECTOR_CLEAR, CMapObjectData)
+// COMDAT pairing: vector<type_quest*>::clear.
+VA_COMPGEN(0x0048b4a0, 0x3D, VECTOR_CLEAR, type_quest)
 
 // COMDAT pairing: bitset<48>::_Tidy.
 VA_COMPGEN(0x004e66c0, 0x28, BITSET_TIDY, Bitset48)

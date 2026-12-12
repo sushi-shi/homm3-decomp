@@ -1115,7 +1115,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
         unsigned i;
         for (i = 0; i < gpGame->worldMap.SeerHutList.size(); i++) {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
-            if (hut.QuestActiveforPlayer(player)) {
+            if (hut.hasQuestLogText() && hut.QuestActiveforPlayer(player)) {
                 enabled = true;
                 break;
             }
@@ -1123,7 +1123,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 
         for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); i++) {
             TQuestGuard& guard = gpGame->worldMap.m_questGuardList[i];
-            if (guard.questActiveforPlayer(player)) {
+            if (guard.hasQuestLogText() && guard.QuestActiveforPlayer(player)) {
                 enabled = true;
                 break;
             }

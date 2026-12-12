@@ -75,6 +75,21 @@ DATA(0x00677938) TCreatureType gCreatureGenerator4Types[2][4] = {
 DATA(0x00677958) const char* gResourceSpriteFilenames[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
 DATA(0x00677974) const char* gArtifactSpritePrefix = "ava%04d.def";
 
+// Dreamcast puts these globals with the sprite names. Complete places
+// the four explicit zeros directly before gbGameOver at the end of the
+// game.obj contribution (0x6972a8..0x6972bb). The two other cells use
+// VC6's name order. SoD 3.1 retains all six unread cells. The three
+// g_gameUnread names are provisional, with the last chosen for its
+// position between the Snow and Rough masks.
+class Buffer;
+DATA(0x006972a8) char bMapInitialized = 0;
+DATA(0x006972ac) Buffer* saveBuffer = NULL;
+DATA(0x006972b0) static int g_gameUnreadZeroFirst = 0;
+DATA(0x006972b4) static int g_gameUnreadZeroSecond = 0;
+DATA(0x006972b8) int gbGameOver = 0;
+DATA(0x00697290) Buffer* saveBuffer2;
+DATA(0x00697284) static int g_gameUnreadValue;
+
 // randtvrn.txt itself, kept alive because cRandomTavernText points into it.
 // InitializeRandomTavernText is its only writer and nothing else in the
 // image reads the slot.
@@ -2457,6 +2472,9 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
 
 // Complete reads versioned nested records through the abstract stream;
 // Dreamcast uses gzread directly and records the checked ID-read count.
+// The cleanup at 0x62b8bb addresses the temporary owner at ebp-0x1ac.
+// Assigning the raw pointer first gives the same main body but puts
+// the temporary at ebp-0x1b4. A named owner instead gives ebp-0x1a8.
 VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
@@ -2472,8 +2490,9 @@ int SavedGameHeader::Load(TAbstractFile* infile)
         openedName = gpGame->sSetup.cFilename;
         chdir("games");
         try {
-            infile = new TGzFile(openedName.c_str(), "rb");
-            ownedInput = std::auto_ptr<TAbstractFile>(infile);
+            ownedInput = std::auto_ptr<TAbstractFile>(
+                new TGzFile(openedName.c_str(), "rb"));
+            infile = ownedInput.get();
         }
         catch (const TGzFile::TOpenFailure&) {
             return -1;
@@ -7409,12 +7428,6 @@ bool game::GrowCoverOfDarkness()
     return changed;
 }
 
-// SoD 3.1 /Od 0x54e270 reads the shipyard owner through the cell's
-// extraInfo at both uses, with no shipyardInfo local. The cell's
-// ExtraInfoUnion base already has the shipyard_info arm, but reading the
-// owner through it (tempCell->shipyard_info.owner, byte-identical here)
-// moves game::TransmitSaveGame off its exact form (a handle shift,
-// docs/vc6/handle-period.md), so the two casts stay (a flagged lever).
 VA(0x004c7c50, 0x389)
 DC_ADDRESS(0x0b317c, 0x6da)
 MAC_ADDRESS(0x0de438, 0x3e0)
@@ -7480,9 +7493,9 @@ void game::ResetAllPlayerVisibility()
             for (int x = 0; x < MAP_WIDTH; ++x) {
                 NewmapCell* tempCell = gpGame->worldMap.cell(x, y, z);
                 if (tempCell->is_trigger && tempCell->type == SHIPYARD
-                    && reinterpret_cast<ShipyardInfo*>(&tempCell->extraInfo)->owner != -1) {
+                    && tempCell->shipyard_info.owner != -1) {
                     SetVisibility(x, y, z,
-                                  reinterpret_cast<ShipyardInfo*>(&tempCell->extraInfo)->owner,
+                                  tempCell->shipyard_info.owner,
                                   3, false);
                 }
             }
@@ -9072,6 +9085,9 @@ void game::ProcessOnMapHeroes()
 // `focusable` (two handles fewer ahead of it); exact again with SoD's third
 // CNetPlayerInfo constructor argument and Dreamcast's widget::EQualifiers
 // (+4), inside `vc6 states`' +1..+3 / +11..+14 window.
+// With the shared quest base and Complete's widget IDs, the native
+// global group beside gArtifactSpritePrefix keeps the two loads before
+// PollSound in order, including with the ordinary shipyard_info access.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
@@ -11004,28 +11020,3 @@ VA_COMPGEN(0x0045c8b0, 0xAD, TREE_ERASE, type_map_hero_info)
 VA_COMPGEN(0x0048d480, 0x28, BITSET_TIDY, Bitset145)
 
 VA_COMPGEN(0x0048c0b0, 0x28, BITSET_TIDY, Bitset144)
-
-// Six unreferenced cells of game.obj's .bss; no instruction reads any of
-// them, the /Od SoD 3.1 game keeps them too. Four are explicit zeros
-// defined ahead of gbGameOver (retail lays them out in definition order
-// behind the walk, 0x6972a8..0x6972b7): Dreamcast's game.obj defines
-// `char bMapInitialized` and `Buffer* saveBuffer` as zeros (its .data);
-// the other two have no native spelling. The other two cells walk:
-// Dreamcast's `Buffer* saveBuffer2` (540) between Swamp and
-// RandomTavernText, and one between the Snow and Rough masks, whose name is
-// chosen for its .bss bucket (no native spelling).
-// Defined here, behind every body: ahead of the unit's functions the six
-// declarations move TransmitSaveGame out of its handle window (99.98).
-class Buffer;
-DATA(0x006972a8) char bMapInitialized = 0;
-DATA(0x006972ac) Buffer* saveBuffer = NULL;
-DATA(0x006972b0) static int g_gameUnreadZeroFirst = 0;
-DATA(0x006972b4) static int g_gameUnreadZeroSecond = 0;
-// Moved from kb.cpp: retail has it as the last object of game.obj's .bss
-// (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
-// run, where VC6 puts an object defined with an explicit zero. Dreamcast's
-// game.obj holds gbGameOver as a zero in .data at this place, between
-// gArtifactSpritePrefix and saveBuffer.
-DATA(0x006972b8) int gbGameOver = 0;
-DATA(0x00697290) Buffer* saveBuffer2;
-DATA(0x00697284) static int g_gameUnreadValue;

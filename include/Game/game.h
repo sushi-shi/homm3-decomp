@@ -63,30 +63,6 @@ class CObjectType;
 class CObject;
 class type_event_record;
 class MonsterData;
-// Retail NewfullMap::Init proves the deleting destructor at slot zero.
-// NewMap and the mapcell broadcasts prove the remaining slot count and the
-// signatures at +0x24, +0x28 and +0x38. NewfullMap stores only type_quest
-// pointers here, so each slot takes the matching type_quest virtual's name;
-// the signatures of slots the map never calls remain opaque.
-class CMapObjectData {
-public:
-    virtual ~CMapObjectData();
-    virtual void getAIPaymentValue();
-    virtual void isSatisfied();
-    virtual void takePayment();
-    virtual void doProgressDialog();
-    virtual void doProposalDialog();
-    virtual void getRequirementText();
-    virtual void getQuestDescription();
-    virtual void questType();
-    virtual void notifyHeroDefeated(int heroId, int player);
-    virtual void notifyMonsterDefeated(type_point point, int player);
-    virtual void load();
-    virtual void loadFromMap();
-    virtual void save();
-    virtual void setDefaultText();
-};
-
 // Two of the map-object pools readObject (0x502e00) appends to. Both
 // elements are sixteen bytes wide.
 

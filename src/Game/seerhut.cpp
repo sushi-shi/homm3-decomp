@@ -350,6 +350,16 @@ std::string type_experience_quest::getQuestDescription()
                          m_requiredLevel);
 }
 
+// All nine quest types define slot 8 after the description. Mac and the
+// unoptimized SoD build retain that order. On Windows the constants 1,
+// 2, 5, 6 and 7 share code with event_record.cpp's out-of-line get_type
+// methods. Defining any of them in the class separates the two groups.
+MAC_ADDRESS(0x16487c, 0x8)
+int type_experience_quest::questType()
+{
+    return eQuestAchieveExperienceLevel;
+}
+
 VA(0x0056d490, 0x1A)
 MAC_ADDRESS(0x164884, 0x1c)
 bool type_experience_quest::isSatisfied(hero* currentHero)
@@ -437,6 +447,12 @@ std::string type_skill_quest::getQuestDescription()
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
                          skillRequirementText(m_requiredSkills).c_str());
+}
+
+MAC_ADDRESS(0x164d6c, 0x8)
+int type_skill_quest::questType()
+{
+    return eQuestAchievePrimarySkillLevel;
 }
 
 // E:\gamedcs\seerhut.cpp
@@ -657,7 +673,7 @@ VA(0x0056e3d0, 0x06)
 MAC_ADDRESS(0x16563c, 0x8)
 int type_defeat_hero_quest::questType()
 {
-    return 3;
+    return eQuestDefeatHero;
 }
 
 VA(0x0056e3e0, 0x29)
@@ -793,7 +809,7 @@ VA(0x0056ebc0, 0x06)
 MAC_ADDRESS(0x165c98, 0x8)
 int type_monster_quest::questType()
 {
-    return 4;
+    return eQuestDefeatMonster;
 }
 
 VA(0x0056ebd0, 0x26)
@@ -1013,6 +1029,12 @@ std::string type_artifact_quest::getQuestDescription()
                          getRequirementText().c_str());
 }
 
+MAC_ADDRESS(0x1667e4, 0x8)
+int type_artifact_quest::questType()
+{
+    return eQuestBringArtifacts;
+}
+
 VA(0x0056f800, 0x58)
 MAC_ADDRESS(0x1667ec, 0x9c)
 bool type_artifact_quest::isSatisfied(hero* currentHero)
@@ -1201,6 +1223,12 @@ std::string type_creature_quest::getQuestDescription()
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
                          getRequirementText().c_str());
+}
+
+MAC_ADDRESS(0x1672cc, 0x8)
+int type_creature_quest::questType()
+{
+    return eQuestBringCreatures;
 }
 
 VA(0x00570760, 0x60)
@@ -1433,6 +1461,12 @@ std::string type_resource_quest::getQuestDescription()
                          getRequirementText().c_str());
 }
 
+MAC_ADDRESS(0x167ffc, 0x8)
+int type_resource_quest::questType()
+{
+    return eQuestBringResources;
+}
+
 // Vtable 0x6418f0 slot 2. A hero without an owner cannot pay; otherwise
 // every one of the seven treasury balances must cover the quest price.
 VA(0x005717b0, 0x4B)
@@ -1621,7 +1655,7 @@ VA(0x005721f0, 0x06)
 MAC_ADDRESS(0x168a1c, 0x8)
 int type_be_hero_quest::questType()
 {
-    return 8;
+    return eQuestBeASpecificHero;
 }
 
 VA(0x00572200, 0x30)
@@ -1734,7 +1768,7 @@ VA(0x00572810, 0x06)
 MAC_ADDRESS(0x168f0c, 0x8)
 int type_belong_to_player_quest::questType()
 {
-    return 9;
+    return eQuestBelongToASpecificPlayer;
 }
 
 VA(0x00572820, 0x35)
@@ -1818,7 +1852,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
     }
 
     if (humanPlayer) {
-        if (!playerHasInfo(currentHero->playerOwner))
+        if (!PlayerHasInfo(currentHero->playerOwner))
             m_quest->doProposalDialog();
         else if (!m_quest->isSatisfied(currentHero))
             m_quest->doProgressDialog(currentHero);
@@ -1862,7 +1896,7 @@ std::string TQuestGuard::getQuickInfoText(int player)
     std::string text;
     text = gQuickViewText[QUEST_GUARD];
 
-    if (playerHasInfo(player) && m_quest) {
+    if (QuestActiveforPlayer(player)) {
         text += DATA_COMPGEN(0x006603b0, questGuardQuickInfoSeparator, "\n\n");
         text += m_quest->getQuestDescription();
     }
@@ -1877,7 +1911,7 @@ std::string TQuestGuard::getRolloverText(int player)
     std::string text;
     text = gQuickViewText[QUEST_GUARD];
 
-    if (playerHasInfo(player) && m_quest) {
+    if (QuestActiveforPlayer(player)) {
         text += DATA_COMPGEN(0x00660330, questGuardRolloverSeparator, " ");
         text += m_quest->getQuestDescription();
     }
@@ -1962,12 +1996,15 @@ int TQuestGuard::save(TAbstractFile* outfile)
 // each directly between TQuestGuard::save (0x573520, Mac 0x1699ec..0x169ac4)
 // and TSeerHut::getValue (0x5735a0, Mac 0x169b0c). Both retail references
 // are calls from mapcell.cpp's readers (0x4fde5d, 0x50315a).
+// SoD 3.1 0x663b4f..0x663b78 and Mac 0x169ad8..0x169af4 write the
+// reward type and clear both inherited fields again after base construction.
 VA(0x00573580, 0x13)
 DC_ADDRESS(0x0f4b38, 0x2a)
 MAC_ADDRESS(0x169ac4, 0x48)
 DC_LOC(108, 2)  // seerhut.h
 TSeerHut::TSeerHut()
 {
+    m_reward.m_rewardType = 0;
     m_quest = NULL;
     playerInfo = 0;
     NameIndex = 0;

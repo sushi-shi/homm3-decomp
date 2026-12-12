@@ -21,7 +21,7 @@ class TSpreadsheetResource;
 // roles follow type_quest's QUEST_TEXT_* slots: every setDefaultText fills
 // the proposal, progress and completion texts from the first three, the
 // getQuestDescription bodies read the fourth, and the quest-log builders
-// (and the questActiveforPlayer tests) the fifth.
+// (and hasQuestLogText) the fifth.
 struct TSeerHutQuestText {
     std::string m_proposalFormat;
     std::string m_progressFormat;

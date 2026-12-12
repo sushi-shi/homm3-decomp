@@ -3,12 +3,11 @@
 // Retail replaced the Dreamcast port's TSeerHut::Do*Dialog / GetRewardType
 // monolith with a virtual `type_quest` family: ten classes, each with its own
 // 15-slot vtable at 0x64174c, 0x641788, 0x6417c4, 0x641800, 0x64183c,
-// 0x641878, 0x6418b4, 0x6418f0, 0x64192c and 0x641968. Only the slots this
-// file needs are declared; the rest of the roster, and every byte of the base
-// object below +0x40, are still unattested.
+// 0x641878, 0x6418b4, 0x6418f0, 0x64192c and 0x641968. The base occupies
+// the first 0x40 bytes of each quest.
 
-// The class-to-quest-type mapping is now byte-proven end to end: the ten
-// vtables sit in address order and their slot-8 bodies return 1..9 in that
+// The nine derived vtables follow the base in address order. Their
+// slot-8 bodies return 1..9 in that
 // same order (0x49a680=1, 0x49a9b0=2, 0x56e3d0=3, 0x56ebc0=4, 0x49acf0=5,
 // 0x49af30=6, 0x49b180=7, 0x5721f0=8, 0x572810=9), which is exactly the h3m
 // quest-type enumeration - level, primary skills, defeat hero, defeat
@@ -51,8 +50,7 @@ typedef type_point TQuestPosition;
 // (questtype.h). The class mapping is independently fixed by the slot-8
 // constants in the nine derived vtables (see the file header).
 
-// Every derived class reads its own payload at +0x40, so the base closes at
-// 0x40; nothing between the vptr and there is attested.
+// Every derived class reads its own payload at +0x40.
 class type_quest {
 public:
     // Native Mac ctor 0x163ff4 places the vptr before selector +4 and texts
@@ -113,9 +111,7 @@ public:
     // 0x617d9a is `__purecall` (`push 0x19 / call __amsg_exit`), so every
     // slot holding it is PURE in the base; the four slots that are not
     // (1, 3, 9, 10) are the four whose base bodies the file header already
-    // priced. Slots 4, 5, 13 and 14 are overridden by all ten leaves and
-    // nothing in this tree reaches them yet, so they are placeholders whose
-    // only job is to hold the offsets - do NOT invent semantics for them.
+    // priced. All nine leaves override slots 4, 5, 13 and 14.
 
     // Slot 1: the AI's valuation of the quest for one player. The base body
     // at 0x4ec560 is a bare `xor eax,eax / ret 4`, so the default is 0.
@@ -207,8 +203,8 @@ public:
         QUEST_TEXT_COMPLETION = 2,
         QUEST_TEXT_DESCRIPTION = 3,
         // Slot 4, the QUEST-LOG line: TQuestGuard 0x572d60 and TSeerHut
-        // 0x574070 build the log text from it, and the two
-        // questActiveforPlayer predicates test its length.
+        // 0x574070 build the log text from it. hasQuestLogText tests that
+        // the format is nonempty.
         QUEST_TEXT_LOG = 4,
         QUEST_TEXT_COLUMNS = 5,
         // One column-wide line follows the ten five-string quest groups
@@ -272,15 +268,13 @@ public:
 
 class type_experience_quest : public type_quest {
 public:
-    // Retail vtable 0x641788, slot 8: mov eax,1; ret.
-    virtual int questType() { return 1; }
-
     int m_requiredLevel;  // +0x40
 
 public:
     type_experience_quest(bool seerHut);
 
     virtual bool isSatisfied(hero* currentHero);
+    virtual int questType();
     virtual std::string getRequirementText();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
@@ -297,9 +291,6 @@ public:
 // read everywhere else.
 class type_skill_quest : public type_quest {
 public:
-    // Retail vtable 0x6417c4, slot 8: mov eax,2; ret.
-    virtual int questType() { return 2; }
-
     signed char m_requiredSkills[4];  // +0x40
 
 public:
@@ -310,6 +301,7 @@ public:
     void showSkillRequirementsDialog(const char* text, const signed char* skills);
 
     virtual bool isSatisfied(hero* currentHero);
+    virtual int questType();
     virtual void doProgressDialog(hero* currentHero);
     virtual void doProposalDialog();
     virtual std::string getRequirementText();
@@ -378,9 +370,6 @@ public:
 // exactly at the +0x40 payload slot every other leaf uses.
 class type_artifact_quest : public type_quest {
 public:
-    // Retail vtable 0x641878, slot 8: mov eax,5; ret.
-    virtual int questType() { return 5; }
-
     std::vector<TArtifact> m_artifacts;  // +0x40
 
 public:
@@ -389,13 +378,8 @@ public:
 
     virtual int getAIPaymentValue(int player);
     virtual bool isSatisfied(hero* currentHero);
+    virtual int questType();
     virtual void takePayment(hero* currentHero);
-    // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
-    // `limit >= 0 && limit < today`, today being the game date's
-    // (month * 4 + week - 5) * 7 + day. searchArray::enter_trigger asks it
-    // before pricing a quest guard. Provisional name - no DC row carries
-    // it; the deadline comparison seerhut.cpp spells inline is its body.
-    unsigned char hasExpired() const;
     virtual void doProgressDialog(hero* currentHero);
     virtual void doProposalDialog();
     virtual std::string getRequirementText();
@@ -411,9 +395,6 @@ public:
 // Quest type 6: parallel creature-type and creature-count vectors.
 class type_creature_quest : public type_quest {
 public:
-    // Retail vtable 0x6418b4, slot 8: mov eax,6; ret.
-    virtual int questType() { return 6; }
-
     std::vector<int> m_counts;             // +0x40
 
     std::vector<TCreatureType> m_types;    // +0x50
@@ -423,13 +404,8 @@ public:
 
     virtual int getAIPaymentValue(int player);
     virtual bool isSatisfied(hero* currentHero);
+    virtual int questType();
     virtual void takePayment(hero* currentHero);
-    // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
-    // `limit >= 0 && limit < today`, today being the game date's
-    // (month * 4 + week - 5) * 7 + day. searchArray::enter_trigger asks it
-    // before pricing a quest guard. Provisional name - no DC row carries
-    // it; the deadline comparison seerhut.cpp spells inline is its body.
-    unsigned char hasExpired() const;
     virtual void doProgressDialog(hero* currentHero);
     virtual void doProposalDialog();
     virtual std::string getRequirementText();
@@ -443,9 +419,6 @@ public:
 // Quest type 7: seven resource amounts, read as one 0x1c-byte block.
 class type_resource_quest : public type_quest {
 public:
-    // Retail vtable 0x6418f0, slot 8: mov eax,7; ret.
-    virtual int questType() { return 7; }
-
     int m_resources[NUM_RESOURCES];  // +0x40
 
 public:
@@ -453,13 +426,8 @@ public:
 
     virtual int getAIPaymentValue(int player);
     virtual bool isSatisfied(hero* currentHero);
+    virtual int questType();
     virtual void takePayment(hero* currentHero);
-    // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
-    // `limit >= 0 && limit < today`, today being the game date's
-    // (month * 4 + week - 5) * 7 + day. searchArray::enter_trigger asks it
-    // before pricing a quest guard. Provisional name - no DC row carries
-    // it; the deadline comparison seerhut.cpp spells inline is its body.
-    unsigned char hasExpired() const;
     virtual void doProgressDialog(hero* currentHero);
     virtual void doProposalDialog();
     virtual std::string getRequirementText();

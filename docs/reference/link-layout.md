@@ -1161,7 +1161,7 @@ rmg_road keep their bytes).
 | mainmenu | the open-menu pointer | 529..793 | `g_activeMainMenu` (537) | Dreamcast's `mainMenu` (295) is kb.obj's |
 | cmbtmgr | unread dword Grass..Sand; one behind the walk | 953..990; explicit zero | `g_combatUnreadTime` (975); `g_combatUnreadZero = 0` | Dreamcast has the first, unnamed |
 | advmgr | unread dwords Rough..Swamp, Subterranean..USMsg | 468..527, 795..826 | `g_advManagerUnreadFlag` (478), `g_advManagerUnreadOffset` (808) | Dreamcast's `long XInc` (471) would reach the first but is 127 in its `.data` |
-| game | two walked, four zeros ahead of `gbGameOver` | 263..466, 529..771; zeros | `g_gameUnreadValue` (325), Dreamcast's `saveBuffer2` (540); zeros Dreamcast's `bMapInitialized`, `saveBuffer`, then `g_gameUnreadZeroFirst`/`Second` | placed behind every body: ahead of them `TransmitSaveGame` leaves its handle window (99.98) |
+| game | two walked, four zeros ahead of `gbGameOver` | 263..466, 529..771; zeros | `g_gameUnreadValue` (325), Dreamcast's `saveBuffer2` (540); zeros Dreamcast's `bMapInitialized`, `saveBuffer`, then `g_gameUnreadZeroFirst`/`Second` | now beside `gArtifactSpritePrefix` as in Dreamcast, with `TransmitSaveGame` exact after recovering the shared quest base and Complete widget IDs |
 | tradpost | hero, left-denomination flag, pane selector; one unread | 88..205, 207..242, 438..466; 833..951 | `g_dealHero` (99), `g_dealLeftDenom` (210), `g_tradePane` (453); `g_marketUnreadFlag` (852) | the role names of 70519fb75 broke the fit of 91647dd9f's |
 | townmgr | two walked pairs, three zeros behind `townCheat` | 529..673, 851..951; zeros | `g_townUnreadX`/`Y` (567, 552), `g_townUnreadStart`/`End` (949, 869), `g_townUnreadZeroFirst..Third` | tradpost's `.bss` starts at its Lava mask (0x6aaa6c), Dreamcast's 0x7c bytes |
 | ai_player | the `type_AI_initializer` object; unread dword | 263..466; 582..652 | `AI_initializer` (300); `g_aiPlayerUnreadValue` (640) | Dreamcast's `.bss` has the first cell |
@@ -1587,6 +1587,31 @@ The two directions matter even where a changed fold increases the net gap.
   copy. Retail keeps the one in singleselectionpopups at 0x575a10.
   [The section checksums](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12)
   explain why the two ordinary definitions previously stayed separate.
+
+### Which definitions share code in Complete
+
+The retail vtables identify shared addresses even where the bodies have
+no callers. The other builds distinguish two ways VC6 emitted them.
+
+* The experience, skill, artifact, creature and resource quests share their
+  type getters with the ordinary event record getters at 0x49a680,
+  0x49a9b0, 0x49acf0, 0x49af30 and 0x49b180. Both Mac and SoD 3.1
+  place each getter between that quest's description and satisfaction
+  methods in seerhut.cpp. All nine definitions now follow this order.
+* `ScenarioStruct::getRegionDescription` and `type_quest::getCompletionText`
+  share the string copy from +0x28 at 0x45bad0. Mac and SoD place each
+  getter beside its first caller. Both are now defined in class. The
+  high score and multiplayer edits likewise share the three focus methods
+  at 0x510850, 0x510870 and 0x510890. Defining the multiplayer dialog
+  methods in class in Dreamcast line order also puts its deleting
+  destructor immediately after `UpdateOK`.
+
+These changes remove 480 bytes of duplicate code. Compared with f04503509,
+the excess falls from 624 to 144 bytes and the missing copies from 1,760
+to 1,744. The 48-byte gap at 0x4b66d0 remains. The net shortfall of
+1,648 bytes crosses the 4 KiB file alignment boundary, moving all following
+sections a page earlier. The four vector insertions alone account for
+1,584 bytes of missing copies.
 
 ### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
 

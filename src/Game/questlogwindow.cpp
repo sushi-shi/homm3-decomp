@@ -203,13 +203,13 @@ void DoQuestLog(int player)
     int i;
     for (i = 0; i < numberSeerHuts; ++i) {
         TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
-        if (hut.QuestActiveforPlayer(player))
+        if (hut.hasQuestLogText() && hut.QuestActiveforPlayer(player))
             g_questLogWnd->m_questLogList.push_back(i);
     }
 
     for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); ++i) {
         TQuestGuard& guard = gpGame->worldMap.m_questGuardList[i];
-        if (guard.questActiveforPlayer(player))
+        if (guard.hasQuestLogText() && guard.QuestActiveforPlayer(player))
             g_questLogWnd->m_questLogList.push_back(numberSeerHuts + i);
     }
 

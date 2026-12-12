@@ -371,7 +371,6 @@ public:
     void startScenario(std::streambuf* stream, int option);
     void playText(bool epilogue);
     bool prerequisitesMet() const;
-    std::string getRegionDescription() const;
     std::string getBonusText(CampaignHeaderStruct* campaign, int option);
     ~ScenarioStruct();
     void loadMapHeader(std::streambuf* stream, NewSMapHeader* mapHeader,
@@ -398,6 +397,13 @@ public:
     // Inferred helper; no native record. The briefing constructor's
     // region loop reads the colour through it (retail's call set).
     signed char getRegionColor() const { return m_regionColor; }
+    // Mac places this string copy just after CampaignBriefHandler and
+    // the quest completion text copy after TQuestGuard::doEvent. Each
+    // follows its first use in SoD 3.1 too. On Windows they share the
+    // body at 0x45bad0. Both read a string at +0x28.
+    VA(0x0045bad0, 0x134)
+    MAC_ADDRESS(0x068228, 0x24)
+    std::string getRegionDescription() const { return m_regionDesc; }
     void setOffset(int offset) { m_offset = offset; }
     // Mac repeats this positive-size scenario predicate in the map
     // count, pool query and pruning path. Name/boundary are inferred.

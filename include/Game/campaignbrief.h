@@ -76,19 +76,12 @@ public:
         void read(TAbstractFile* infile);
     };
 
-    // Dreamcast's LF_FIELDLIST preserves this complete nested enum.  The
-    // Complete constructor independently uses the same 100..235 ranges for
-    // the background, campaign text, flags and three region-image states.
-    // Keeping the names in the class also restores the real C1 declaration
-    // environment instead of steering /Ob2 from a stripped-down surrogate.
-    //
-    // Complete's bonus row diverges from the Dreamcast roster after
-    // CHOICE_3_ID. AddBonusIcons still gives 226..228 to the three bitmap
-    // pictures, but 229..231 are the sprite form of the same pictures,
-    // 232..234 the selection frames, 235..239 the difficulty buttons,
-    // 240 and 241 the difficulty arrows and 242 the caption. The Dreamcast
-    // names at 229..235 describe the older layout. ECompleteBonusBorderId
-    // describes the borders that AddBonusIcons gives to the Windows choices.
+    // Dreamcast's EOtherWidgetIDs still identifies the widgets through
+    // CHOICE_3_HIGHLIGHT_ID (231). Complete uses 229..231 for the sprite
+    // versions of the three bonus pictures. AddBonusIcons assigns 232..234
+    // to their selection frames and 235 to the first difficulty button.
+    // These replace BONUS_TEXT_ID, ROLLOVER_ID, CAMPAIGN_DESCRIPTION_BUTTON_ID
+    // and SCENARIO_DESCRIPTION_ID from the older layout.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         CAMPAIGN_NAME_ID,
@@ -221,11 +214,7 @@ public:
         CHOICE_3_ID,
         CHOICE_1_HIGHLIGHT_ID,
         CHOICE_2_HIGHLIGHT_ID,
-        CHOICE_3_HIGHLIGHT_ID,
-        BONUS_TEXT_ID,
-        ROLLOVER_ID,
-        CAMPAIGN_DESCRIPTION_BUTTON_ID,
-        SCENARIO_DESCRIPTION_ID
+        CHOICE_3_HIGHLIGHT_ID
     };
     enum ECompleteBonusBorderId {
         FIRST_BONUS_BORDER_ID = 232,

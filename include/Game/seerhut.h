@@ -30,20 +30,20 @@ extern std::vector<std::string>& g_seerHutNameList;
 class TAbstractFile;
 
 class TQuestGuard {
-public:
+protected:
     type_quest* m_quest;
 
-    // The visited-player mask, spelled as the seer hut's native playerInfo
-    // that playerHasInfo mirrors.
+    // The seer hut and the guard share the visited-player mask.
     unsigned char playerInfo;
 
+public:
     // readObject (0x502e00) retains constructor 0x572b50 on its quest-guard
     // local. This Complete-only class has no DC inline declaration; keep
     // one ordinary constructor definition in seerhut.cpp.
     TQuestGuard();
-    // loadQuestGuardList (0x4fd950) needs one more root inline candidate
-    // than its two subscripts and push_back supply, at the quest read.
-    // Inferred accessor; the original name is unknown.
+    // SoD 3.1's two map readers test getQuest() and call it again
+    // for push_back (0x5aad85/91, 0x5aae25/31). All four calls reach
+    // 0x5a3f30, also used by the savegame loaders and enter_trigger.
     type_quest* getQuest() const { return m_quest; }
     void doEvent(hero* currentHero, bool humanPlayer,
                  NewmapCell* eventCell, type_point point);
@@ -52,31 +52,36 @@ public:
     std::string getRolloverText(int player);
     std::string getQuestLogText();
     int save(TAbstractFile* outfile);
-    // Complete retains the Dreamcast TSeerHut predicate on its quest-guard
-    // record. DoQuestLog proves that its final two tests are the
-    // visited-player bit followed by a fresh quest-pointer read.
-    // Its bool interface follows that native predicate; this Complete-only
-    // class has no independent Dreamcast public name.
-    bool questActiveforPlayer(
+    // Both loops in UpdateQuestLogButton and DoQuestLog call the same
+    // pair in SoD 3.1. The first (0x41f3c0) tests the log format with
+    // string::empty. The second (0x41f4c0) rechecks the pointer after
+    // PlayerHasInfo (0x41f520), just as the Mac code does at 0x3714.
+    bool hasQuestLogText() const
+    {
+        return m_quest && !m_quest->questTexts().m_questLogFormat.empty();
+    }
+
+    // Dreamcast declared these two on TSeerHut, before the guard existed.
+    DC_ADDRESS(0x003250, 0x22)
+    DC_LOC(112, 2)
+    bool QuestActiveforPlayer(
         const unsigned char playerNum) const
     {
-        return m_quest
-            && m_quest->questTexts().m_questLogFormat.length()
-            && playerHasInfo(playerNum)
-            && m_quest;
+        return PlayerHasInfo(playerNum) && m_quest;
     }
-    // Complete's guard uses the same packed visit mask and byte argument as
-    // TSeerHut::PlayerHasInfo (DC seerhut.h:117). The quick-info/rollover
-    // pair and enterTrigger expand this predicate over the guard's +4 byte.
-    bool playerHasInfo(const unsigned char playerNum) const
+
+    DC_ADDRESS(0x02021c, 0x26)
+    DC_LOC(117, 3)
+    bool PlayerHasInfo(const unsigned char playerNum) const
     {
         return (playerInfo & (1 << playerNum)) != 0;
     }
+
     void load(TAbstractFile* infile, int saveVersion);
 };
 SIZE(TQuestGuard, 0x5);
 
-// Bytes +5..+0x10 of TSeerHut. The constructor initializes the common type
+// Bytes +5..+0x10 of TSeerHut. The hut initializes the common type
 // word; the remaining eight bytes are the selected reward's payload.
 struct TSeerReward {
 public:
@@ -112,7 +117,6 @@ public:
         } m_creature;
     } m_value;
 
-    TSeerReward() : m_rewardType(0) {}
     int getValue(const hero* currentHero);
     void giveReward(hero* currentHero, bool humanPlayer);
     int getRewardExtra(const hero* thisHero);
@@ -121,22 +125,14 @@ public:
 };
 SIZE(TSeerReward, 0xc);
 
-struct TSeerData {
-    type_quest* m_quest;              // Prior role: quest.
-    unsigned char playerInfo;        // Dreamcast TSeerHut::playerInfo.
-    TSeerReward m_reward;            // Prior role: reward.
-};
-SIZE(TSeerData, 0x11);
+// Complete replaces Dreamcast's private TSeerData base. Both SoD 3.1
+// (0x663b4f) and Mac (0x169ad8) call the TQuestGuard constructor on this,
+// then initialize the reward at +5. Both classes use the same getter,
+// visit mask and quest-log predicates.
+class TSeerHut : public TQuestGuard {
+    friend class NewfullMap;  // load and save
 
-// Retail indexes NewfullMap::SeerHutList with a 0x13 stride. Preserve the
-// Dreamcast-proven private TSeerData base with the revised Complete payload.
-class TSeerHut : private TSeerData {
-public:
-    // readObject's SEER arm tests the private base's quest pointer before
-    // registering the deserialized record in the +0xb0 pool.
-    friend class NewfullMap;
-
-private:
+    TSeerReward m_reward;
     char NameIndex;
 
     // DC save 0x12d8c0 writes the old object in member order. Retail load
@@ -185,27 +181,6 @@ public:
     std::string getRolloverText(int player) const;
     std::string getQuickInfoText(int player) const;
     std::string getSeerLogText();
-
-    // Complete adds the live quest and quest-log text tests; both consumers
-    // reload the quest after the visit test because the virtual text access
-    // can change the hut.
-    DC_ADDRESS(0x003250, 0x22)
-    DC_LOC(112, 2)
-    bool QuestActiveforPlayer(
-        const unsigned char playerNum) const
-    {
-        return m_quest
-            && m_quest->questTexts().m_questLogFormat.length()
-            && PlayerHasInfo(playerNum)
-            && m_quest;
-    }
-
-    DC_ADDRESS(0x02021c, 0x26)
-    DC_LOC(117, 3)
-    bool PlayerHasInfo(const unsigned char playerNum) const
-    {
-        return (playerInfo & (1 << playerNum)) != 0;
-    }
 
     // The signed NameIndex load, 16-byte vector
     // stride and c_str() fallback.
