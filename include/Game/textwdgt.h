@@ -31,7 +31,7 @@ public:
     virtual ~textWidget();  // retail 0x5bc3b0
     void initialize(int x, int y, int w, int h, int id, int style,
                     const char* _text, const char* _font, font::TColor _color,
-                    unsigned int _justify, bool focusable);
+                    unsigned int _justify);
     virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;

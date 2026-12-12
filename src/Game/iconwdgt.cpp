@@ -47,19 +47,20 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
         Sprite = NULL;
 }
 
-// Complete removed widget's focusable field (DC +0x20); preserve the
-// source interface without writing that obsolete controller-state slot.
+// Complete removed widget's focusable field (DC +0x20) and the parameter
+// that set it: the /Od SoD 3.1 body (0x586790) takes eleven arguments
+// (ret 0x2c) and stores the flipped flag as it comes.
 DC_ADDRESS(0x0d93f4, 0x6e)
 DC_LOC(75, 11)
 void iconWidget::initialize(int x, int y, int w, int h, int id,
     const char* image, int frame, int sequence, bool flipped,
-    unsigned int back_color, int style, bool focusable)
+    unsigned int back_color, int style)
 {
     widget::initialize(x, y, w, h, id, style);
     Sprite = ResourceManager::GetSprite(image);
     Frame = frame;
     seqId = sequence;
-    IsFlipped = flipped != 0;
+    IsFlipped = flipped;
     BackColor = static_cast<unsigned short>(back_color);
     PostPostWalkSequence = cs_wait;
 }
