@@ -1230,6 +1230,23 @@ void t_start_bonus::setTown(int)
 {
 }
 
+// Defined ahead of the scenario constructor, as the /Od SoD 3.1 game
+// (0x4ef5e0, then readLengthPrefixedString 0x4ef6b0 and the constructor
+// 0x4ef860) and Mac (0x93ea0, ahead of 0x94030) have it: its out-of-line
+// reference puts retail's readLengthPrefixedString at 0x485d90, between
+// t_start_bonus::setTown and the constructor. Retail expands every call
+// and keeps no body.
+// Mac 0x93ec8/0x93ee0 gives each byte its own slot (SP+0x3d/0x3c).
+// The value readers end those lifetimes before the subtitle temporary at
+// SP+0x40. Direct stream or reference reads put that string at SP+0x38.
+MAC_ADDRESS(0x093ea0, 0xa8)
+void TCampaignBrief::MapTextStruct::read(TAbstractFile* infile)
+{
+    m_video = readValue<unsigned char>(infile);
+    m_audio = readValue<unsigned char>(infile);
+    m_subtitles = readLengthPrefixedString(infile);
+}
+
 VA(0x00485f50, 0x8B)
 MAC_ADDRESS(0x094030, 0xa8)
 TCampaignBrief::ScenarioStruct::ScenarioStruct()
@@ -1913,17 +1930,6 @@ bool TCampaignBrief::ScenarioStruct::usesCrossoverPool(int pool) const
 // A named proxy in the shared readPackedBits changes the nested code generation
 // in all three expansions (87.4222 -> 89.4456); the proxy-call boundary itself
 // remains unfinished.
-// Mac 0x93ec8/0x93ee0 gives each byte its own slot (SP+0x3d/0x3c).
-// The value readers end those lifetimes before the subtitle temporary at
-// SP+0x40. Direct stream or reference reads put that string at SP+0x38.
-MAC_ADDRESS(0x093ea0, 0xa8)
-void TCampaignBrief::MapTextStruct::read(TAbstractFile* infile)
-{
-    m_video = readValue<unsigned char>(infile);
-    m_audio = readValue<unsigned char>(infile);
-    m_subtitles = readLengthPrefixedString(infile);
-}
-
 // The /Od SoD 3.1 body (0x4f2250), statement for statement: the option
 // switch in place, m_options tested and called directly, the legacy copy
 // through the bitset_begin/bitset_end factories (0x4fd040..0x4fd0c0), the size
