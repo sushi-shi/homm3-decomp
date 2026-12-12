@@ -72,6 +72,7 @@ shared = [
   "include/Editor/objecttype.h",
   "include/Editor/progress_bar.h",
   "include/Editor/rmg.h",
+  "include/Editor/rmg_point.h",
   "include/Editor/rmg_request.h",
   "include/Editor/rmg_terrain.h",
   "include/Editor/rmg_terrain_tile.h",
