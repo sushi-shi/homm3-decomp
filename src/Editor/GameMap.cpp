@@ -1191,6 +1191,15 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // (this body 2868 by `vc6 cb --explain`, so 46 to 58 tuples more: braces
 // and for-scope declarations cost tuples without changing an instruction),
 // and coloring group k=16 into ECX 99.41; no single state reaches 100.
+// 2026-12-12 inline solver on this form: the default TRumor's string
+// constructor misses its share by one (4442 / 101 = 43 against cb 44) and
+// the team info's get() likewise; besides the root window, the rumors'
+// readContainer (RawStream.h, cb 112, vetoed 34/12 but charged) costing
+// 128 or more, which makes it no candidate under /O1, gives exactly
+// retail's three decisions at this root cost. Its body with an indexed
+// loop costs 120, with a separate unsigned count 125; insert(end(), item)
+// reaches 128 but calls insert where retail's copy (0x433f90) calls
+// push_back.
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
@@ -2339,7 +2348,12 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 // (0x4b0 against retail's 0x498) and three scale-1 SIB operand orders
 // (0x4243d9, 0x42441b, 0x424575: retail's base is the stepped offset).
 // Retail's 31-byte reserved array shares its slot with the later block
-// locals and temporaries, as in the reader, so its scope ends at its write.
+// locals and temporaries, as in the reader, so its scope ends at its write
+// (the array at ebp-0x7c..-0x5e, the older edition's bitset<129> of the
+// else-if block at ebp-0x74). With a block around the write the frame is
+// retail's and only the three SIB orders remain (99.97, 2026-12-12): the
+// two type-ID stores and the object pass's layer lookup, where retail's
+// base is the stepped offset and ours the loaded vector data.
 // A bare block or a zero-filling temporary reproduces the frame exactly
 // (0x498, every offset); the reader's twin helper (fill_n and the write in
 // a one-argument function) is vetoed 13/9 and stays a call, and a second
@@ -3402,6 +3416,20 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 // the hero loop, as the team loops do, scores 87.75-88.92 (2026-12-06).
 // 2026-12-07 state oracle: real C2 is best at root costs 983..1007
 // (98.05; this body 1098, 97.44), so the budget alone does not finish it.
+// 2026-12-12: the first team loop's `[data + offset]` order is an
+// operand-rank tie (regalloc.md): its stepped offset is expression symbol
+// 0x3fa, hash 0xfe80, above every handle hash, so retail's data-first
+// order wants six or more value-numbered expressions ahead of it (keys
+// from 0x400 wrap to small hashes) while the two later team loops (0x40b,
+// 0x41c) and the hero loop keep their orders: the same direction as the
+// four free sites the solver wants after the teamInfo handle. Retail's
+// frame keeps the two team loops' counters in one slot (-0x4) and their
+// offsets in another (-0xc), as one shared counter does (Loki declares it
+// once ahead of the first loop), but that form still updates offset before
+// counter (97.17). Lower or flat: the const-handle alias for the has-teams
+// test (97.33), also for the hero prototype's availability (97.33), with
+// subscript assignments for the set() calls (97.03 to 97.39), and those
+// on the shared counter (96.87 to 97.29).
 VA(0x00427b17, 0x3d1)
 void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 {
