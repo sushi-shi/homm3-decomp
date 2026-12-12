@@ -28,6 +28,10 @@ class TRmgTerrainPainter;
 // auto_ptr ownership byte/pointer pair; 0x5b72f0 conditionally deletes it.
 class TTerrainPlacementOp : private TUncopyable {
 public:
+    // Loki checks specialFrequency against this member. The editor slider
+    // ends at eight and pickFullTile divides the scaled percentage by eight.
+    enum { s_kMaxSpecialTileFrequency = 8 };
+
     // The map a placement paints. Retail has distinct seven-slot abstract
     // tables at 0x6409e8 (this map) and 0x640a58 (the river adapter). Their
     // deleting destructors at 0x5361b0/0x537910 store those different

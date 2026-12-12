@@ -158,6 +158,12 @@ def generate(sources):
                        and n.semantic_parent.spelling == 'SpellID'),
                       'SpellID::kNumSpells')
     values['HERO_SPELL_COUNT'] = str(spell_count.enum_value)
+    frequency_limit = one((n for n in native.nodes
+                           if n.kind == cx.CursorKind.ENUM_CONSTANT_DECL
+                           and n.spelling == 's_kMaxSpecialTileFrequency'
+                           and n.semantic_parent.semantic_parent.spelling == 'TTerrainPlacementOp'),
+                          'TTerrainPlacementOp::s_kMaxSpecialTileFrequency')
+    values['RMG_FULL_BRUSH_STRENGTH'] = str(frequency_limit.enum_value)
     for alias, name in (('0', 'eCategoryGeneric'), ('4', 'eCategoryArtifact'),
                         ('5', 'eCategoryTreasure')):
         entry = native.declaration(cx.CursorKind.ENUM_CONSTANT_DECL, f'TSlotCategory::{name}')

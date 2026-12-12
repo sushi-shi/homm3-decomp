@@ -9,6 +9,7 @@
 #include "va.h"
 #include "Editor/Options.h"
 #include "Editor/Tile.h"
+#include "terrainplacement.h"
 
 // This object's copies of terrain.h's ten masks open its code: each
 // initializer (behind its five-byte jump) builds bitset<10>(1) << K.
@@ -91,7 +92,7 @@ void load()
     if (autosaveMinutesImp > kMaxAutosaveMinutes)
         autosaveMinutesImp = 0;
     specialTileFrequencyImp = pApp->GetProfileInt(kSection, kSpecialTileFrequencyEntry, specialTileFrequencyImp);
-    if (specialTileFrequencyImp > kMaxSpecialTileFrequency)
+    if (specialTileFrequencyImp > TTerrainPlacementOp::s_kMaxSpecialTileFrequency)
         specialTileFrequencyImp = kDefaultSpecialTileFrequency;
 }
 

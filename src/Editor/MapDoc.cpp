@@ -888,7 +888,7 @@ void TMapDoc::setAutosaveInterval(unsigned int interval)
 VA(0x0045ee00, 0xa)
 void TMapDoc::setSpecialTileFrequency(unsigned int newFrequency)
 {
-    assert(newFrequency <= s_kMaxSpecialTileFrequency);
+    assert(newFrequency <= TTerrainPlacementOp::s_kMaxSpecialTileFrequency);
     _s_specialTileFrequency = newFrequency;
 }
 

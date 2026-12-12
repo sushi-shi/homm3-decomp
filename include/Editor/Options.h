@@ -11,10 +11,7 @@ namespace SOptions {
 // The longest autosave period in minutes; a longer saved one turns
 // autosave off.
 const unsigned int kMaxAutosaveMinutes = 60;
-// The special tile frequency's slider range is 0..8 (Loki's map document
-// asserts against s_kMaxSpecialTileFrequency); a larger saved one returns
-// to the default.
-const unsigned int kMaxSpecialTileFrequency = 8;
+// A saved frequency above the placement operation's limit returns to this value.
 const unsigned int kDefaultSpecialTileFrequency = 4;
 
 extern const int& kZoom;

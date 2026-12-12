@@ -467,7 +467,8 @@ u32 TNormalTerrainTypeTraits::pickFullTile(u32 specialFrequency, u32 requestedTi
         || _getGroundShape(requestedTileNum) != SHAPE_FILL) {
         const _TGroundShapeProps* pShapeProps;
         if (m_ranges[SHAPE_FILL][1].m_numTiles > 0) {
-            u32 chance = _m_specialPercent * specialFrequency / RMG_FULL_BRUSH_STRENGTH;
+            u32 chance = _m_specialPercent * specialFrequency
+                       / TTerrainPlacementOp::s_kMaxSpecialTileFrequency;
             if (static_cast<u32>(rand() % 100) < chance)
                 pShapeProps = &m_ranges[SHAPE_FILL][1];
             else

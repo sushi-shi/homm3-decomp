@@ -15,6 +15,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/Options.h"
 #include "Editor/OptionsDlg.h"
+#include "terrainplacement.h"
 
 VA(0x0049329c, 0x97)
 TOptionsDlg::TOptionsDlg(CWnd* pParent)
@@ -82,7 +83,7 @@ BOOL TOptionsDlg::OnInitDialog()
              pWnd = pWnd->GetNextWindow())
             pWnd->EnableWindow(FALSE);
     }
-    _m_frequencySlider.SetRange(0, SOptions::kMaxSpecialTileFrequency);
+    _m_frequencySlider.SetRange(0, TTerrainPlacementOp::s_kMaxSpecialTileFrequency);
     _m_frequencySlider.SetPos(_m_specialTileFrequency);
     return TRUE;
 }

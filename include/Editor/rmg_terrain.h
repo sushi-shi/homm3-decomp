@@ -8,8 +8,7 @@
 // Brush strength scales each terrain's special base-frame chance, which is
 // a percentage at full strength. The generator always paints at half.
 enum ERmgBrushStrength {
-    RMG_FULL_BRUSH_STRENGTH = 8,
-    RMG_BRUSH_STRENGTH = 4
+    RMG_BRUSH_STRENGTH = TTerrainPlacementOp::s_kMaxSpecialTileFrequency / 2
 };
 
 SIZE(TTerrainPlacementOp, 0x08);

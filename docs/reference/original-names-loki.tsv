@@ -39,7 +39,7 @@ assert-lead	TPrisonPropsGeneralPage	(none)	_m_aAvailableProtoNums, _m_prison	not
 assert-lead	THeroPropsSheet	_m_pOldHero / _m_pNewHero	_m_pHero	not renamed: era	era: Complete edits a copy of the map (old and new hero pointers)	src/Editor/HeroPropsSheet.cpp:35
 assert-lead	TPrisonPropsSheet	(old/new prison pointers)	_m_pPrison	not renamed: era	era: Complete edits a copy of the map	src/Editor/HeroPropsSheet.cpp:286
 assert-lead	TMapDoc	TMapDoc::s_kMaxUndoQueueSize	kMaxUndoQueueSize	not renamed: scope	scope: Loki's unqualified constant; ours is a class enumerator (a move, not a rename)	src/Editor/MapDoc.cpp:1118
-assert-lead	TMapDoc	(none)	s_kMaxSpecialTileFrequency	not renamed: era	era: TTerrainPlacementOp's RoE constant, not declared by Complete's source	src/Editor/MapDoc.cpp:888
+assert-lead	TMapDoc	TTerrainPlacementOp::s_kMaxSpecialTileFrequency	s_kMaxSpecialTileFrequency	restored	Loki qualifies the limit in the specialFrequency check. Complete caps the slider at 8 and divides by 8 at 0x5b3890.	src/Editor/MapDoc.cpp:891
 assert-lead	TMapEditWnd	(scroll bars)	_m_hAdjust, _m_vAdjust	not renamed: port	port: GTK adjustments	src/Editor/MapEditWnd.cpp:1516
 assert-lead	TMapEditWnd	(none)	_s_kNumModes	not renamed: not declared	not declared: _TMode count; Complete source has no counterpart	src/Editor/MapEditWnd.cpp:710
 assert-lead	TMapSpecsTeamsPage	_m_newMap	_m_map	not renamed: era	era: Complete edits a copy of the map	src/Editor/MapSpecsTeamsPage.cpp:108
