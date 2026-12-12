@@ -1,3 +1,4 @@
+#include "prefs.h"
 #include "va.h"
 #include "singleselectionwindow.h"
 
@@ -35,7 +36,6 @@
 #include "netmsg.h"
 #include "newgame.h"
 #include "ownership.h"
-#include "prefs.h"
 #include "remotedlg.h"
 #include "resourcemanager.h"
 #include "savegame.h"
@@ -2774,10 +2774,11 @@ int CEnterNameEdit::OnKeyPress(message* msg)
     return textEntryWidget::OnKeyPress(msg);
 }
 
-// Keep OnEnter and the base call in the order both ports show. With
-// the popup controls local to their source file, including prefs.h before
-// this window's header swaps the inlined player index and this pointer
-// on the stack (99.87%). The ordinary game-header group keeps both slots.
+// Both ports call OnEnter before the base. With the progress bar and
+// saved-game helpers in their native locations, reading prefs.h with
+// the implementation headers swaps the inlined player index and this
+// pointer in OnKeyPress (99.89%). Both callers share the early declaration
+// of gConfig used for the lobby nickname.
 VA(0x0057cee0, 0xFD)
 DC_ADDRESS(0x149290, 0x28)
 MAC_ADDRESS(0x186a58, 0x64)

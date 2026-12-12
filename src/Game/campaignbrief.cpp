@@ -1,23 +1,14 @@
 #include "prefs.h"
+#include "terrain.h"
 #include "va.h"
 
 #include <stdio.h>
 #include <string.h>
+
 struct message;
 static int CampaignBriefHandler(message& msg);
-// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-11 (lane OT3): this
-// prototype's only effect is its two front-end handles ahead of kb.h's
-// gText, the one handle the constructor's register choice reads (`this`
-// reloaded in the region loop's two predecessors): exact only at gText
-// mod 64 == 40 (`vc6 states 0x4590c0 --knob handles --positions 10`). The
-// name is native - Dreamcast's file-scope ShowTerritorySmacker
-// (campaignbrief.cpp:365) and HD's global ShowTerritorySmacker(bool),
-// defined between CampaignWait and ResetMapAndDescription - but neither
-// SoD 3.1 /Od nor Complete has a body, and its place here is chosen for
-// the count. Units reading campaignbrief.h after kb.h (sacrifice_window's
-// create_artifact_widgets, CEnterNameEdit::OnKillFocus) are exact only up
-// to +9 there, so the two handles cannot sit in a shared header.
-void ShowTerritorySmacker(bool evilPost);
+
+#include "widget.h"
 #include "campaignbrief.h"
 #include "game.h"
 
@@ -35,11 +26,9 @@ void ShowTerritorySmacker(bool evilPost);
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "text.h"
-#include "terrain.h"
 #include "textresource.h"
 #include "textscroller.h"
 #include "textwdgt.h"
-#include "widget.h"
 #include "winmgr.h"
 
 // The constructor saves its mode separately from bSetupFlash. The handler
@@ -590,34 +579,14 @@ void TCampaignBrief::updateDifficultyButtons()
 // numPreReqs and w are declared after bitMask (the /Od frame; only w's own
 // slot still differs). The residue is not an /Od-shape difference: the
 // constructor is /Od-equal but for that slot.
-// 2026-12-11 (lane OG2): `vc6 states --knob handles` now asks +47 (= -17)
-// mod 64 handles anywhere from the top of the unit up to saveHeader
-// (0x4ffe): saveHeader, the vtable, gText, gpGame and akCampaignMapTraits
-// must move together, gConfig, the file statics, npos and the empty literal
-// are inert. No source fact found for it: prefs.h after palette.h (-60) is
-// flat, and the /Od object emits the same functions before the constructor
-// as ours (UpdateAllyEnemyFlags and UpdateBonusIcons included, unpaired
-// only by their bodies).
-// 2026-12-11 (lane OT): the constructor is now /Od-equal. The bonus-border
-// loop declares its own `widget* w` (after buttonIndex, before choice) and
-// the scenario loop a second one declared after it, the /Od frame's two
-// slots where DC's numPreReqs and one function-scope w stood; hasMap, the
-// only expanded callee that was not /Od-equal, reads the field. Both flat
-// here (99.82): the residue is the handle window above, not an /Od shape.
-// 2026-12-11 (lane OT3): the window is gText's handle alone (positional
-// sweep: any shift ahead of gText, none after it), exact at gText mod 64 ==
-// 40. kb.h's invented constant enums, now macros, were 56 handles ahead of
-// it; the flagged ShowTerritorySmacker prototype at the top of this file
-// supplies the last two: 100%.
-// 2026-12-12 (lane OW, open): 99.82 since border::initialize lost the
-// `focusable` parameter SoD 3.1 does not have (one handle fewer ahead of
-// gText). With struct.h's third CNetPlayerInfo argument and widget's
-// EQualifiers (SoD and Dreamcast facts, +4) `vc6 states` asks +41..+44 (mod
-// 64) handles before gText, uniformly from the top: no natural record found
-// covers it (widget::ETypes +19 and the three Dreamcast enum aliases +3 fall
-// short and ETypes breaks hero::GiveArtifact and CEnterNameEdit::OnKillFocus),
-// and moving one include ahead of game.h or to the top (17 headers each, with
-// and without the prototype above) does not reach it. MAX stays 100.
+// The /Od frame has a widget* w in each of the bonus-border and scenario
+// loops. Restoring those locals and hasMap's field read recovered that
+// frame but left two reloads of this ahead of the region loop (99.82%).
+// Dreamcast attributes header code to terrain.h, widget.h and game.h in
+// that order. Reading them in that order, with SavedGameHeader::Load's
+// file headers in game.cpp, gives the single reload at the loop head.
+// Neither change alone did. The old file-scope ShowTerritorySmacker
+// prototype was artificial and is gone.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
