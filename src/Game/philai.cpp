@@ -756,6 +756,88 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     }
 }
 
+// DC records this helper as file-static with explore_mode by reference.
+// Mac (0x14057c) and Dreamcast (line 1056) define it between move_hero and
+// the selector; retail emits it behind DoAI, then move_hero, then the
+// selector (0x5261f0, 0x5267b0, 0x526a90), the order the three file-static
+// bodies are needed in when this one is defined ahead of the selector.
+VA(0x005261f0, 0x5ba)
+DC_ADDRESS(0x10ec58, 0x258)
+MAC_ADDRESS(0x14057c, 0x374)  // anchor-callee
+DC_LOC(1056, 92)
+static void MoveHero(hero* current_hero, long* danger_zones,
+                     unsigned char is_last_hero, bool& explore_mode)
+{
+    bool mouse_was_visible = gpMouseManager->IsVis();
+    playerData* player = &gpGame->player[current_hero->playerOwner];
+
+    check_for_town(current_hero);
+    if (current_hero->patrolX != hero::kPatrolNone
+        && current_hero->patrolRadius == 0) {
+        current_hero->currMobility = 0;
+        return;
+    }
+    if (gbGameOver)
+        return;
+
+    giShowComputerRoute = 0;
+    gpAdvManager->advWindow->animate_bottom_view(false);
+    if (current_hero->currMobility > 0) {
+        if (!gConfig.BlackoutComputer && !gbRemoteOn
+            && MapExtraPosAndAdjacentsSet(
+                current_hero->mapX, current_hero->mapY, current_hero->mapZ,
+                giCurWatchPlayerBit))
+            bShowIt = 1;
+        else
+            bShowIt = 0;
+
+        if (gpGame->GetCurrHero() == current_hero) {
+            is_last_hero = 0;
+        } else {
+            gpAdvManager->DemobilizeCurrHero(false, true);
+            gpAdvManager->SetHeroContext(current_hero->id, 1, false, true);
+            memset(danger_zones, 0,
+                   MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels()
+                       * sizeof(long));
+            if (gpGame->sSetup.difficulty > 0
+                || gpGame->is_human_ally(giCurPlayer))
+                AI_mark_danger_zones(current_hero, danger_zones);
+        }
+
+        mark_shipyards(player);
+        gpSearchArray->set_danger_zones(danger_zones);
+        move_hero(current_hero, is_last_hero, explore_mode);
+        gpSearchArray->set_danger_zones(NULL);
+        clear_shipyards(player);
+    }
+
+    if (current_hero->playerOwner >= 0
+        && (current_hero->currMobility <= 0 || current_hero->IsSleeping)) {
+        int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
+                                        current_hero->mapZ);
+        if (townId >= 0) {
+            town* currentTown = gpGame->GetTown(townId);
+            gpAdvManager->DemobilizeCurrHero(false, true);
+            if (currentTown->playerOwner == current_hero->playerOwner) {
+                if (currentTown->garrisonHero < 0) {
+                    player->add_garrison_hero(currentTown);
+                } else {
+                    hero* garrisonHero = gpGame->GetHero(
+                        currentTown->garrisonHero);
+                    if ((garrisonHero->currMobility > 0
+                         && !garrisonHero->IsSleeping)
+                        || (currentTown->get_army().get_creature_total() > 0
+                            && currentTown->get_army().get_AI_value()
+                                   < current_hero->heroArmy.get_AI_value()))
+                        currentTown->SwapHeroes();
+                }
+            }
+        }
+    }
+
+    RestoreMouse(mouse_was_visible);
+}
+
 // The file-static selector precedes move_all_heroes in the DC TU. DC
 // records current_hero and skill_sum at procedure scope; town ID row 1210
 // precedes GetTown. The movable-hero scan indexes m_heroes directly; only
@@ -2173,84 +2255,6 @@ void philAI::DoAI(int whichPlayer)
     }
     gpGame->CheckHeroConsistency();
     gpMouseManager->ShowPointer(true);
-}
-
-// DC records this helper as file-static with explore_mode by reference.
-VA(0x005261f0, 0x5ba)
-DC_ADDRESS(0x10ec58, 0x258)
-MAC_ADDRESS(0x14057c, 0x374)  // anchor-callee
-DC_LOC(1056, 92)
-static void MoveHero(hero* current_hero, long* danger_zones,
-                     unsigned char is_last_hero, bool& explore_mode)
-{
-    bool mouse_was_visible = gpMouseManager->IsVis();
-    playerData* player = &gpGame->player[current_hero->playerOwner];
-
-    check_for_town(current_hero);
-    if (current_hero->patrolX != hero::kPatrolNone
-        && current_hero->patrolRadius == 0) {
-        current_hero->currMobility = 0;
-        return;
-    }
-    if (gbGameOver)
-        return;
-
-    giShowComputerRoute = 0;
-    gpAdvManager->advWindow->animate_bottom_view(false);
-    if (current_hero->currMobility > 0) {
-        if (!gConfig.BlackoutComputer && !gbRemoteOn
-            && MapExtraPosAndAdjacentsSet(
-                current_hero->mapX, current_hero->mapY, current_hero->mapZ,
-                giCurWatchPlayerBit))
-            bShowIt = 1;
-        else
-            bShowIt = 0;
-
-        if (gpGame->GetCurrHero() == current_hero) {
-            is_last_hero = 0;
-        } else {
-            gpAdvManager->DemobilizeCurrHero(false, true);
-            gpAdvManager->SetHeroContext(current_hero->id, 1, false, true);
-            memset(danger_zones, 0,
-                   MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels()
-                       * sizeof(long));
-            if (gpGame->sSetup.difficulty > 0
-                || gpGame->is_human_ally(giCurPlayer))
-                AI_mark_danger_zones(current_hero, danger_zones);
-        }
-
-        mark_shipyards(player);
-        gpSearchArray->set_danger_zones(danger_zones);
-        move_hero(current_hero, is_last_hero, explore_mode);
-        gpSearchArray->set_danger_zones(NULL);
-        clear_shipyards(player);
-    }
-
-    if (current_hero->playerOwner >= 0
-        && (current_hero->currMobility <= 0 || current_hero->IsSleeping)) {
-        int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                                        current_hero->mapZ);
-        if (townId >= 0) {
-            town* currentTown = gpGame->GetTown(townId);
-            gpAdvManager->DemobilizeCurrHero(false, true);
-            if (currentTown->playerOwner == current_hero->playerOwner) {
-                if (currentTown->garrisonHero < 0) {
-                    player->add_garrison_hero(currentTown);
-                } else {
-                    hero* garrisonHero = gpGame->GetHero(
-                        currentTown->garrisonHero);
-                    if ((garrisonHero->currMobility > 0
-                         && !garrisonHero->IsSleeping)
-                        || (currentTown->get_army().get_creature_total() > 0
-                            && currentTown->get_army().get_AI_value()
-                                   < current_hero->heroArmy.get_AI_value()))
-                        currentTown->SwapHeroes();
-                }
-            }
-        }
-    }
-
-    RestoreMouse(mouse_was_visible);
 }
 
 VA(0x005267b0, 0x2da)
