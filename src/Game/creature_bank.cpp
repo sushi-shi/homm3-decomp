@@ -3,13 +3,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "terrain.h"
 #include "creature_bank.h"
 
 #include "creaturetype.h"
 #include "game.h"
 #include "misc.h"
 #include "resourcemanager.h"
-#include "terrain.h"
 #include "textresource.h"
 
 // The bank traits table itself, and the pointer every consumer reads it

@@ -13,6 +13,7 @@
 
 #include "advmgr.h"
 #include "advmgr_objects.h"
+#include "objecttype.h"
 #include "csprite.h"
 #include "game.h"
 #include "kb.h"

@@ -5,12 +5,12 @@
 #include <stdio.h>
 #include <string.h>
 
-struct message;
+#include "message.h"
 static int CampaignBriefHandler(message& msg);
 
 #include "widget.h"
-#include "campaignbrief.h"
 #include "game.h"
+#include "campaignbrief.h"
 
 #include "advmgr.h"
 #include "border.h"
@@ -21,9 +21,9 @@ static int CampaignBriefHandler(message& msg);
 #include "kbwin.h"
 #include "misc.h"
 #include "mousemgr.h"
-#include "multiplayerwindow.h"
 #include "palette.h"
 #include "resourcemanager.h"
+#include "singleselectionpopups.h"
 #include "soundmgr.h"
 #include "text.h"
 #include "textresource.h"
@@ -583,9 +583,10 @@ void TCampaignBrief::updateDifficultyButtons()
 // loops. Restoring those locals and hasMap's field read recovered that
 // frame but left two reloads of this ahead of the region loop (99.82%).
 // Dreamcast attributes header code to terrain.h, widget.h and game.h in
-// that order. With the shared quest base and the region description in
-// ScenarioStruct, retaining the four obsolete Dreamcast widget IDs also
-// restores the extra reload. Complete reuses their numbers (campaignbrief.h).
+// that order, followed by SingleSelectionPopups.h. Complete reuses the
+// last four Dreamcast widget IDs. Grouping the three selection frames
+// with their pictures and keeping the difficulty control separate gives
+// the loop-head reload with the map header preceding the campaign types.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable

@@ -25,11 +25,12 @@
 #include <direct.h>
 #include <io.h>
 
+#include "window.h"
+#include "button.h"
 #include "customcampaignwindow.h"
 
 #include "bitmap816.h"
 #include "border.h"
-#include "button.h"
 #include "campaignbrief.h"
 #include "customcampaign.h"
 #include "game.h"

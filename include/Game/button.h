@@ -40,6 +40,12 @@ void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 // No SIZE assert: the clang arm's host STL sizes differ.
 class button : public widget {
 public:
+    // Dreamcast's button::TButtonStates. The constructor and initialize
+    // use the last two values for the default disabled and hover frames.
+    enum TButtonStates {
+        eButtonNormal, eButtonSelected, eButtonDisabled, eButtonHighlighted
+    };
+
     // DC textButton::Draw (0x57b98, button.cpp:538) directly passes
     // button::Text at +84 to string::c_str; its field record is private.
     // Retail 0x456ca0 does the same at +0x58: this specific derived class
@@ -57,10 +63,6 @@ private:
     std::string Text;
 
 public:
-    // homm2 BUTTON.cpp's REPEAT_DELAY_TICKS, verbatim value.
-    enum EButtonConstants {
-        BUTTON_REPEAT_DELAY_TICKS = 60
-    };
     button();
     void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     void SetPalette(const char* palette_name);
@@ -93,6 +95,7 @@ public:
     virtual ~button();
 
     void set_hotkey(int code);
+    void remove_hotkey(int index);
     void clear_hotkeys();
     // widget slot 12, overridden at 0x456a10 - the only override of it
     // in the image. Descriptive name inherited from widget.h.
@@ -115,6 +118,18 @@ DC_LOC(104, 3)
 inline void button::set_hotkey(int code)
 {
     hotKeyCodes.push_back(code);
+}
+
+// Dead in retail (never called; SoD 3.1, unconfirmed in Complete):
+// Dreamcast declares remove_hotkey(int) between set_hotkey and
+// clear_hotkeys. SoD 3.1 emits vector<int>::begin
+// immediately after clear (0x41ff20), end only at 0x4204f0, and _Destroy
+// at 0x4205e0 before the three-argument insert (0x420ef0). An indexed
+// single erase accounts for all three. Searching by key with end() moves
+// end ahead of clear. The argument name and body are inferred.
+inline void button::remove_hotkey(int index)
+{
+    hotKeyCodes.erase(hotKeyCodes.begin() + index);
 }
 
 // Dreamcast button.h:120-122: the separate vector<int>::clear wrapper.

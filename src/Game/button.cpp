@@ -39,6 +39,9 @@
 #include "winmgr.h"
 #include "winmm_thunks.h"
 
+// homm2 BUTTON.cpp calls this delay REPEAT_DELAY_TICKS.
+enum { BUTTON_REPEAT_DELAY_TICKS = 60 };
+
 // Both defined with a zero, the sample first: retail's button .bss holds
 // click_sample (0x694da4) ahead of the latch (0x694da8), the definition
 // order of VC6's explicit zeros (the walk would put the latch first), and
@@ -60,8 +63,8 @@ button::button()
     buttonIcon = NULL;
     normalFrame = 0;
     selectedFrame = 0;
-    disabled_frame = 2;
-    m_highlightedFrame = 3;
+    disabled_frame = eButtonDisabled;
+    m_highlightedFrame = eButtonHighlighted;
     endDialog = false;
 }
 
@@ -78,10 +81,10 @@ DC_LOC(69, 11)
 button::button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style)
     : widget(x, y, w, h, id, style)
 {
-    disabled_frame = 2;
+    disabled_frame = eButtonDisabled;
     normalFrame = normal;
     selectedFrame = selected;
-    m_highlightedFrame = 3;
+    m_highlightedFrame = eButtonHighlighted;
     endDialog = end;
     hotKeyCodes.push_back(hotkey);
     buttonIcon = ResourceManager::GetSprite(image);
@@ -122,9 +125,9 @@ void button::initialize(int x, int y, int w, int h, int id,
                         bool end, int hotkey, int style)
 {
     widget::initialize(x, y, w, h, id, style);
-    disabled_frame = 2;
+    disabled_frame = eButtonDisabled;
     normalFrame = normal;
-    m_highlightedFrame = 3;
+    m_highlightedFrame = eButtonHighlighted;
     selectedFrame = selected;
     endDialog = end;
     hotKeyCodes.push_back(hotkey);

@@ -4,6 +4,7 @@
 #include <string.h>
 #include "platform.h"
 
+#include "terrain.h"
 #include "overview.h"
 
 #include "advmgr.h"
@@ -28,7 +29,6 @@
 #include "slider.h"
 #include "spellbookwindow.h"
 #include "sskilltraits.h"
-#include "terrain.h"
 #include "text.h"
 #include "textresource.h"
 #include "textwdgt.h"

@@ -15,8 +15,6 @@
 #include "creature_bank.h"
 #include "creaturetype.h"
 #include "creaturetype_fwd.h"
-#include "customcampaign.h"
-#include "campaignbrief.h"
 #include "hero.h"
 #include "DC_precompiledheaders.h"
 #include "mapcell.h"
@@ -669,6 +667,10 @@ struct CampaignScenarioPreview : public NewSMapHeader {
 };
 SIZE(CampaignScenarioPreview, 0x4d4);
 
+// The map header precedes the campaign records. In campaignbrief.obj
+// VC6 emits the hero vector assignment before the preview destructor,
+// and the map and its underlying tree share the destructor at 0x45b140.
+#include "customcampaign.h"
 #include "gameversion.h"
 
 // Placement recovery control: moving this class beside its inline bodies,

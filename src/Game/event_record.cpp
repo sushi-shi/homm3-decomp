@@ -3,6 +3,7 @@
 
 #include <math.h>
 
+#include "terrain.h"
 #include "event_record.h"
 
 #include "abstractfile.h"
@@ -16,7 +17,6 @@
 #include "message.h"
 #include "misc.h"
 #include "prefs.h"
-#include "terrain.h"
 #include "textresource.h"
 
 // Set while recorded events replay. event_record.obj's in Dreamcast (.data,

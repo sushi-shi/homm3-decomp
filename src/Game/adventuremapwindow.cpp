@@ -2,13 +2,18 @@
 
 #include <stdio.h>
 
+#include "struct.h"
+#include "textresource.h"
+#include "includes.h"
+#include "window.h"
+#include "widget.h"
+#include "button.h"
+#include "terrain.h"
 #include "adventuremapwindow.h"
 
 #include "advmgr.h"
 #include "border.h"
 #include "bottomviewsubwindow.h"
-#include "button.h"
-#include "terrain.h"
 #include "game.h"
 #include "hero.h"
 #include "iconwdgt.h"
@@ -25,11 +30,9 @@
 #include "resourcemanager.h"
 #include "text.h"
 #include "textntry.h"
-#include "textresource.h"
 #include "textwdgt.h"
 #include "town.h"
 #include "townmgr_globals.h"
-#include "widget.h"
 #include "winmgr.h"
 
 // 0x6a56e4 is gAdventureWindowHelp[0].RightClick, not another array.

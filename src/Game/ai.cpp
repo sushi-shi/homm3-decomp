@@ -5,8 +5,10 @@
 
 #include "ai.h"
 
-#include "ai_player.h"
+#include "herospec.h"
 #include "ai_spellvalue.h"
+#include "army.h"
+#include "ai_player.h"
 #include "ai_tactical.h"
 #include "csprite.h"
 #include "findpath.h"

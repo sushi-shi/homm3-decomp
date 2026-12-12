@@ -1,5 +1,10 @@
 #include "prefs.h"
 #include "va.h"
+#include "terrain.h"
+#include "struct.h"
+#include "textwdgt.h"
+#include "game.h"
+#include "remote.h"
 #include "singleselectionwindow.h"
 
 #include <algorithm>
@@ -21,7 +26,6 @@
 #include "crt_process.h"
 #include "csprite.h"
 #include "font.h"
-#include "game.h"
 #include "gamecontext.h"
 #include "gametypewindow.h"
 #include "hotseat.h"
@@ -42,14 +46,12 @@
 #include "scenarioinfo.h"
 #include "singleselectionpopups.h"
 #include "slider.h"
-#include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
 #include "soundmgr.h"
 #include "text.h"
 #include "textntry.h"
 #include "textscroller.h"
-#include "textwdgt.h"
 #include "u2dvers.h"
 #include "winmgr.h"
 
@@ -2774,6 +2776,9 @@ int CEnterNameEdit::OnKeyPress(message* msg)
     return textEntryWidget::OnKeyPress(msg);
 }
 
+// Dreamcast attributes the early header bodies to struct.h, TextWdgt.h,
+// game.h and remote.h before SingleSelectionWindow.h. Reading the window
+// first swaps this and the player index here after restoring remove_hotkey.
 // Both ports call OnEnter before the base. With the progress bar and
 // saved-game helpers in their native locations, reading prefs.h with
 // the implementation headers swaps the inlined player index and this

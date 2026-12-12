@@ -1613,6 +1613,41 @@ to 1,744. The 48-byte gap at 0x4b66d0 remains. The net shortfall of
 sections a page earlier. The four vector insertions alone account for
 1,584 bytes of missing copies.
 
+### Four copies of the 528-byte vector insertion
+
+The four bodies have equal code and relocation targets. VC6 sometimes
+[includes new names from the following function in the checksum](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12).
+Here the next function is the terrain bitset's range check. Recomputing
+the checksum over the code followed by the new, null-terminated COFF
+names distinguishes the first three groups. The last uses the code alone.
+
+| Retail address | Element type | Distinguishing names from the range check | Checksum |
+| --- | --- | --- | --- |
+| 0x404200 | int | string npos | 0x2483c37b |
+| 0x423130 | army pointer | type_info vtable, string npos, empty string | 0x3adf9fa5 |
+| 0x473600 | string and campaign header pointers | type_info vtable | 0x09c2523a |
+| 0x54d120 | other four-byte elements | none | 0x0e5a56c7 |
+
+Dreamcast places the window, widget and button code ahead of the map
+cell in adventuremapwindow, and the army ahead of the hero in ai.
+The map cell conversion uses the editor's object type table. Including
+that table through advmgr_objects.h also brought a direct bitset test
+into unrelated units a round early. The test itself is unchanged.
+Dreamcast declares `button::remove_hotkey(int)`. Its inferred indexed
+erase accounts for the order of `begin`, `end` and `_Destroy` in SoD 3.1.
+
+The other owners matter too. Reading the terrain masks before the local
+headers in creature_bank, event_record and overview puts the range check
+ahead of their insertions. Otherwise the artifact insertion joins the army
+group and the shroud and text widget insertions keep extra copies.
+
+The linked groups now agree with all four sets of retail callers. Their
+addresses still depend on earlier code order. Compared with f96ecadcb
+the two extra copies (144 bytes) are gone, and the separate search erase
+accounts for another 64 bytes. The remaining 144 bytes missing from
+`.text` are three aligned spans at 0x4b66d0, 0x5324b0 and 0x5b8060.
+The file size, section offsets, import tables and resource bytes agree.
+
 ### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
 
 The unoptimized Chinese SoD 3.1 link keeps every COMDAT its objects

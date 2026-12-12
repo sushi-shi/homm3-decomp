@@ -3,8 +3,6 @@
 #define HOMM3_CUSTOMCAMPAIGNWINDOW_H
 
 #include "campaignbrief.h"
-#include "campaignmusic.h"
-#include "customcampaign.h"
 #include "window.h"
 
 class slider;

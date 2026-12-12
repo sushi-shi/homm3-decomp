@@ -7,7 +7,6 @@
 
 #include "armygrp.h"
 #include "mapcell.h"
-#include "objecttype.h"
 
 class CSprite;
 class textWidget;

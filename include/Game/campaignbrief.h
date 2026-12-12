@@ -7,7 +7,6 @@
 #include <vector>
 
 #include "window.h"
-#include "hero.h"
 
 class game;
 class NewSMapHeader;
@@ -214,15 +213,14 @@ public:
         CHOICE_3_ID,
         CHOICE_1_HIGHLIGHT_ID,
         CHOICE_2_HIGHLIGHT_ID,
-        CHOICE_3_HIGHLIGHT_ID
-    };
-    enum ECompleteBonusBorderId {
+        CHOICE_3_HIGHLIGHT_ID,
+        // Each choice has a bitmap, a sprite and a selection frame.
         FIRST_BONUS_BORDER_ID = 232,
         SECOND_BONUS_BORDER_ID,
         LAST_BONUS_BORDER_ID
     };
-    // The rest of Complete's bonus row (AddBonusIcons). The names are the
-    // project's: Dreamcast predates these widgets.
+    // Complete adds a separate difficulty control after the three choices.
+    // These names and the grouping are inferred from AddBonusIcons.
     enum ECompleteDifficultyId {
         DIFFICULTY_EASY_ID = 235,
         DIFFICULTY_NORMAL_ID,
