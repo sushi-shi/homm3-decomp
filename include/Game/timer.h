@@ -13,7 +13,7 @@ class CTimer
 public:
     void start();
     void stop();
-    unsigned int elapsed() const;
+    const int elapsed() const;
 
     // Dreamcast timer.h:33; used by oldmain's debug-only startup arm
     // (GlobalTimer+13).
@@ -67,8 +67,11 @@ inline void CTimer::stop()
 
 // The elapsed milliseconds: the running span, else the last stopped one.
 // Only SaveGame's debug trace reads it (SoD 3.1 /Od 0x542d40, emitted
-// behind SaveGame, its first user); no Dreamcast body. Name ours.
-inline unsigned int CTimer::elapsed() const
+// behind SaveGame, its first user). Dreamcast's CTimer record declares
+// elapsed (type 0x4e10, returning const int) and emits no body; the body
+// stands behind the class with start and stop.
+// @dc-declaration-only: 0x4e10
+inline const int CTimer::elapsed() const
 {
     if (_IsRunning && enabled)
         return timeGetTime() - startTime;

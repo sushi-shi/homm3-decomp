@@ -111,9 +111,13 @@ class OwnershipTest(unittest.TestCase):
                        type_index=0x1234, return_type='void')
         self.assertEqual(compare([d], [decl], {}, {}),
                          ([], {'reviewed_unlocated': 1}))
+        # An inline header body behind its class reviews the same gap.
+        self.assertEqual(compare([replace(d, class_offset=None)], [decl], {}, {}),
+                         ([], {'reviewed_unlocated': 1}))
         for bad in (replace(d, return_type='int'), replace(d, argument_types=('int',)),
                     replace(d, const=True), replace(d, declaration_only_type=0x5678),
-                    replace(d, class_offset=None), replace(d, file='src/widget.cpp'),
+                    replace(d, file='src/widget.cpp'),
+                    replace(d, class_offset=None, file='src/widget.cpp'),
                     replace(d, inline=False), replace(d, va=0x401000)):
             self.assertTrue(compare([bad], [decl], {}, {})[0], bad)
         self.assertTrue(compare([d], [replace(decl, declaration_only=False)], {}, {})[0])
