@@ -176,6 +176,21 @@ void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 // reallocates both copy loops (98.05). The equivalent spellings tried
 // (max/min macros against written clamps, cast forms, reassociated row
 // terms, copy-initialized sizes) leave the count unchanged.
+// Where the span's key comes from (HOMM3_VC6_SYM_TRACE, 2026-12-12): C2
+// hands out keys from one counter, 32 at a time to each record arena. The
+// last symbol arena before the value pass (0x2c0..0x2df) is exactly full, so
+// the eighteen symbols that pass makes at its start open a new arena
+// (0x380) and the values start at 0x3a0, the span 96 keys on. With room
+// for those eighteen in the old arena, nothing opens ahead of the span and
+// it sits at 0x3e0, which is retail's order. So retail's function has
+// eighteen or more fewer symbol records before that pass (locals,
+// temporaries, the peak of its inline expansions), one arena fewer of
+// another kind, or a value fewer ahead of the span. The row bounds are
+// Loki's signed ints with its two asserts (TileVRuler.cpp 298 and 304:
+// `fromY >= 0`, `toY >= fromY`), which drop the loop casts; that and a
+// for-init `int y` are byte-flat. The source rectangle as one CRect built
+// from the four clamps evaluates them right to left (90.60): retail's
+// order is top, left, bottom, right.
 VA(0x004bfa12, 0x730)
 void TTileVRuler::OnPaint()
 {
@@ -190,15 +205,17 @@ void TTileVRuler::OnPaint()
     CBrush backgroundBrush(GetSysColor(COLOR_WINDOW));
     TGDIObjectSelector<CBrush> backgroundBrushSelector(&dc, &backgroundBrush);
     dc.PatBlt(clipRect.left, clipRect.top, clipRect.Width(), clipRect.Height(), PATCOPY);
-    unsigned int fromY = _m_startTileY + clipRect.top / tileHeight;
+    int fromY = _m_startTileY + clipRect.top / tileHeight;
+    assert(fromY >= 0);
     if (fromY < _m_range) {
-        unsigned int toY = _m_startTileY + (clipRect.bottom + tileHeight - 1) / tileHeight;
+        int toY = _m_startTileY + (clipRect.bottom + tileHeight - 1) / tileHeight;
         if (toY > _m_range)
             toY = _m_range;
+        assert(toY >= fromY);
         CPen pen(PS_SOLID, 1, GetSysColor(COLOR_WINDOWTEXT));
         TGDIObjectSelector<CPen> penSelector(&dc, &pen);
         int y;
-        for (y = fromY; y < (int)toY; y++) {
+        for (y = fromY; y < toY; y++) {
             int lineY = (y - _m_startTileY + 1) * tileHeight - 1;
             dc.MoveTo(0, lineY);
             dc.LineTo(_m_width + 1, lineY);
@@ -209,7 +226,7 @@ void TTileVRuler::OnPaint()
         TGDIObjectSelector<CFont> fontSelector(&labelDC, &_m_font);
         TTextColorSelector textColorSelector(&labelDC, GetSysColor(COLOR_WINDOWTEXT));
         TBkColorSelector bkColorSelector(&labelDC, GetSysColor(COLOR_WINDOW));
-        for (y = fromY; y < (int)toY; y++) {
+        for (y = fromY; y < toY; y++) {
             CString text;
             text.Format("%d", y);
             CSize textSize = labelDC.GetTextExtent(text);
