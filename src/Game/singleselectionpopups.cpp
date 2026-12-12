@@ -199,13 +199,6 @@ CSpriteWidget::CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int frame)
     m_frame %= pSprite->GetNumFrames(0);
 }
 
-// Shares the empty two-argument body.
-DC_ADDRESS(0x12f0c4, 0x4)
-DC_LOC(67, 2)  // DC stub
-void CSpriteWidget::zBufferDraw(unsigned short* zBuffer, int id) const
-{
-}
-
 VA_COMPGEN(0x005757b0, 0x21, SCALAR_DELETING_DTOR, CSpriteWidget)  // dc 0x12f11c
 MAC_COMPGEN_ADDRESS(0x16d1ac, 0x60, SCALAR_DELETING_DTOR, CSpriteWidget)
 
@@ -272,12 +265,6 @@ DC_LOC(93, 2)
 int CBitmapWidget::Main(message& msg)
 {
     return widget::Main(msg);
-}
-
-DC_ADDRESS(0x12f1f8, 0x4)
-DC_LOC(99, 2)  // DC stub
-void CBitmapWidget::zBufferDraw(unsigned short* zBuffer, int id) const
-{
 }
 
 VA_COMPGEN(0x00575a60, 0x5, IMPLICIT_DTOR, CBitmapWidget)  // dc 0x12f2a0

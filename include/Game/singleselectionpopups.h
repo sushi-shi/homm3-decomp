@@ -32,7 +32,13 @@ public:
 
     CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int spriteFrame);
     virtual int Main(message& msg);  // slot 2, retail 0x575a10
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
+    // Slot 3. In-class: retail's references land on the inline `ret 8`
+    // group (0x404140), which LINK never folds with out-of-line bodies, and
+    // Dreamcast puts the body among the class declarations
+    // (singleselectionpopups.cpp:67).
+    DC_ADDRESS(0x12f0c4, 0x4)
+    DC_LOC(67, 2)  // DC stub
+    virtual void zBufferDraw(unsigned short* zBuffer, int id) const {}
     virtual void Draw() const;             // slot 4, retail 0x575750
 };
 SIZE(CSpriteWidget, 0x38);
@@ -47,7 +53,10 @@ public:
 
     CBitmapWidget(int xPos, int yPos, Bitmap816* pImage);
     virtual int Main(message& msg);  // slot 2, folds onto 0x575a10
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
+    // Slot 3, in-class as CSpriteWidget's (Dreamcast :99).
+    DC_ADDRESS(0x12f1f8, 0x4)
+    DC_LOC(99, 2)  // DC stub
+    virtual void zBufferDraw(unsigned short* zBuffer, int id) const {}
     virtual void Draw() const;             // slot 4, retail 0x575a20
 };
 
