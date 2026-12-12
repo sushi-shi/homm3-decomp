@@ -859,4 +859,7 @@ extern const char* g_campaignBuildingIconNames[][MAX_BUILDING_TYPE];
 
 hero* getCampaignBonusHero(int heroSelector, int whichPlayer);
 
+// Dreamcast keeps the pre-v28 campaign record in this header.
+#include "customcampaign_legacy.h"
+
 #endif  /* HOMM3_CUSTOMCAMPAIGN_H */
