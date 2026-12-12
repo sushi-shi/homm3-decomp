@@ -462,6 +462,11 @@ DATA(0x00694ef0) const SLimitData combatManager::RightHeroLimits(741, 16, 799, 1
 DATA(0x00694ea8) const SLimitData combatManager::MainBuildingLimits(742, 160, 799, 337);
 DATA(0x00694ed8) const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
+// Nothing reads this cell: retail and Dreamcast both keep one unreferenced
+// dword between the Grass and Sand masks of cmbtmgr's .bss. Name chosen for
+// its .bss bucket; no native spelling.
+DATA(0x00694f44) static int g_combatUnreadTime;
+
 
 
 VA(0x00462760, 0x127)
