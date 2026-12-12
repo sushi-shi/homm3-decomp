@@ -1985,7 +1985,14 @@ deleting destructors.
 In all seven images the timer follows the Lava mask by four bytes.
 `bSetupFlash`, the mode flag and `flashLeft` are at timer +0x30,
 +0x38 and +0x3c. This order persists across changes to the build
-directory, language and compile time.
+directory, language and compile time. Counting the absolute addresses
+in each code section gives the same sequence from Lava to `flashLeft`
+in four-byte steps. The only zero counts are at timer +0x10 and +0x20.
+
+```text
+Lava timer Rock Dirt Snow  - Rough Swamp slot  - Sub Water Grass setup Sand mode left
+   1     4    1    1    1  0     1     1    2  0   1     1     1     3    1    8    6
+```
 
 **Reconstructed.** In Complete, `~SCampaign` at 0x45f1ae and outer
 vector assignment at 0x45f730 call the ordinary inner destructor
@@ -2088,15 +2095,35 @@ diagnostic, reading the two media headers before terrain in
 and 0x05c1. Reading sound before terrain in the briefing and selection
 windows, and campaign before game in the selection window, also keeps
 their function bytes. The four objects then preserve the bodies and
-satisfy all seven relative order checks. This is an object comparison.
-It gives no independent evidence for a new resize operation or for
-those particular includes.
+satisfy all seven relative order checks. This gives no independent
+evidence for a new resize operation or for those particular includes.
 
 There is a further restriction on a header body that uses a working
 copy of a pool. Outer vector assignment already references inner
 assignment at +0x50 and +0xee. VC6's `VECTOR` defines assignment just
 after the destructor. Referencing both in the first round brings
 assignment forward too, contradicting its position at 0x45ff30.
+
+**Isolated diagnostic link at 7362cede9.** Substituting just these four
+objects with `homm3 link --objs-dir` and the existing fold table removed
+6,656 differing bytes in `.text` and one in `.data` (0x65e28c, the
+initializer at 0x460830). No matching byte changed. The raw comparison
+with GOG went from 7,131 to 474 differences. With the reviewed
+[post-link edits](../../config/retail/post-link-edits.tsv) accounted
+for, there were no shifted ranges. All 13 differing bytes were low
+address bytes in `.text`, each in a reference to the briefing unit's
+`.bss`. The table lists the addresses of the fields in the executable.
+
+| Target | Address fields |
+| --- | --- |
+| Seven terrain masks | 0x457610, 0x457746, 0x4577a6, 0x457806, 0x457866, 0x457926, 0x457986 |
+| `playerSlot` | 0x45803f, 0x458095 |
+| `flashTime` | 0x45b242, 0x45b254, 0x45b267, 0x45b284 |
+
+The paired comparison reports 11 because the map supplies an anchor
+for `playerSlot`, so both accesses already refer to the correct symbol.
+The same-offset comparison includes all 13. The ordinary build retains
+the original pool operations and the seven order differences.
 
 ### The campaign's four-byte vector fill
 
