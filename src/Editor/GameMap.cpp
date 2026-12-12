@@ -453,7 +453,6 @@ public:
     const vector<TRumor>& getRumors() const { return *_m_pProperties->m_paRumor; }
     void setRumors(const vector<TRumor>& newRumors);
     const vector<TTimedEvent>& getTimedEvents() const { return *_m_pProperties->m_paTimedEvent; }
-    vector<TTimedEvent>* getPTimedEvents() { return _m_pProperties->m_paTimedEvent.get(); }
     void setTimedEvents(const vector<TTimedEvent>& newTimedEvents);
     const TVictoryCondition* getPVictoryCondition() const { return _m_pProperties->m_pVictoryCondition.get(); }
     void setVictoryCondition(auto_ptr<TVictoryCondition> pNewVictoryCondition);
@@ -718,6 +717,12 @@ private:
     // copy only what they change.
     struct _TProperties {
         _TProperties();
+
+        vector<TTimedEvent>* getPTimedEvents()
+        {
+            vector<TTimedEvent>* pEvents = m_paTimedEvent.get();
+            return pEvents;
+        }
 
         string m_name;
         string m_desc;
@@ -1181,16 +1186,12 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // per-hero version test 96.61, an edition-indexed flag array 97.75).
 // readContainer's output iterator keeps the rumor push_back call and
 // reproduces all three expansions that were missing here (TRumor's
-// first string, team info and the loss holder). The timed-event resize
-// obtains a writable vector before passing either argument. Going
-// through the handle's operator-> here pushes both arguments before
-// get() (99.35%). Going through getPTimedEvents also in the read loop
-// changes the expansion there (99.58%). The remaining difference is
-// mov ecx,eax / add ecx,0x34 in place of lea ecx,[eax+0x34] between
-// the two get() calls. Naming the properties first restores the lea
-// but moves get() past the pushes (99.54%). A resize helper taking a
-// count and an event also moves the stack slots (98.76% at best). No alternative
-// among the 77 global coloring decisions improves this form.
+// first string, team info and the loss holder). The properties own the
+// writable timed-event vector. Returning its pointer through a local
+// gives the address calculation between the two get() calls and keeps
+// both calls before resize's arguments. Returning the expression directly
+// pushes the arguments early. Fetching both handles inside an _TImpl getter
+// gives mov/add instead of lea at +0x34. The original getter name is unknown.
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
@@ -1307,7 +1308,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         }
     }
     long numTimedEvents = readValue<long>(stream);
-    getPTimedEvents()->resize(numTimedEvents);
+    _m_pProperties->getPTimedEvents()->resize(numTimedEvents);
     for (unsigned int event = 0; event < numTimedEvents; event++)
         (*_m_pProperties->m_paTimedEvent)[event].read(&stream, fileVersion);
     for (int player = 0; player < kNumPlayers; player++) {
