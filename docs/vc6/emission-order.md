@@ -673,14 +673,18 @@ round 2, `operator[]` (const, or the non-const `reference` and its bool
 conversion) in round 3. `ai_player`'s `bitset<9>::_Xran` follows
 `bitset<144>`'s and the vector insert group (0x4346d0, 0x4347a0, 0x434ad0)
 only with the alliance tests written as `[]`, which the /Od SoD 3.1 body
-(0x466370) calls. `game` shows the reverse: retail writes `bitset<4>::test`
-in round 1 (0x4cf960, behind `bitset<28>`'s round-1 members) and `_Xran` in
-round 2, and its out-of-line `test` call in `readMapPlayerSlot` (0x4c3fd1) is
-what the tree's `[]` form also leaves; the class position (after
-`bitset<28>`, which game.cpp instantiates in a function body) and the direct
-`test` reference are both open: `gamecontext.h`'s `TGameContextFeatures`
-instantiates `bitset<4>` at the top, and a direct `.test` at 0x4c3ef0
-inlines it (`readMapPlayerSlot` 97.25%).
+(0x466370) calls.
+
+`game` illustrates an ambiguity at a round boundary. Retail has
+`bitset<4>::test` (0x4cf960) immediately after the round-1 members of
+`bitset<28>`. A direct `.test` would put it in round 1 but expands it in
+`readMapPlayerSlot` (97.25%). SoD 3.1 calls const `operator[]` there
+(0x549b90 to 0x558e60). Keeping that call and reading `gamecontext.h`
+before `game.h` instantiates the four-bit mask early. Its `test` then
+opens round 2 and `_Xran` (0x4d1850) opens the next round of retained
+bitset members. The call at 0x4c3fd1 remains exact. The same include
+order in the selection window puts `flip` and `_Tidy` (0x58eae0,
+0x58eaf0) immediately before the tree assignment at 0x58eb10.
 
 ## A following symbol can keep two identical bodies apart (2026-12-12)
 

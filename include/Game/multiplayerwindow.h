@@ -20,46 +20,9 @@ struct _DPCOMPORTADDRESS;
 extern int iMPExtendedType;
 extern int gbWaitForRemoteReceive;
 
-// The private edit hierarchy is defined in multiplayerwindow.cpp.
-class CHotSeatEdit;
 class bitmapBorder;
 class button;
 class slider;
-
-// DC derives CHotSeatDlg from CHeroWindowEx and places its `edit` run at
-// +0x4c, followed by m_rollover at +0x6c. Retail's independently proven
-// CHeroWindowEx is four bytes wider, and the retail getter at 0x512530 reads
-// m_rollover at +0x70, proving the corresponding repack. DC identifies the
-// edit run as textWidget*[8]; retail OnOK corroborates its +0x50 start, four-
-// byte stride, and textWidget::Text access.
-class CHotSeatDlg : public CHeroWindowEx {
-public:
-    enum {
-        BACKGROUND_ID = 500,
-        FIRST_EDIT_ID = 509,
-        HEADER_ID = 517,
-        ROLLOVER_ID = 518,
-        OKAY_ID = 519,
-        BACK_ID = 520
-    };
-    CHotSeatEdit* edit[8];  // +0x50
-    textWidget* m_rollover;  // +0x70
-    THelpText gHotSeatHelp[20];
-    CHotSeatDlg();
-    virtual ~CHotSeatDlg();
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
-    void OnKillFocus(int id);
-    // Non-virtual, and the vtable proves it: 0x6401d8 stops after slot 13
-    // (0x240210, CHotSeatEdit's table, starts at +0x38). Retail emits no
-    // body for these helpers - they expand into CHotSeatEdit's two overrides.
-    // DC separates UpdateOK (dc 0x102d4c), which only updates widget 519,
-    // from OnKillFocus (dc 0x102cc8), which then redraws the dialog.
-    int GetPlayerCount();
-    void UpdateOK();
-    bool OnOK();
-    virtual textWidget* GetRolloverWidget();
-};
-SIZE(CHotSeatDlg, 0x114);
 
 class CSprite;
 

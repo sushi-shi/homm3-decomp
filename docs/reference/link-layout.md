@@ -1124,7 +1124,7 @@ Open, with what is known:
   `vector<bool>::insert` (0x48bea0, 0x48bf00) and `bitset<145>::_Tidy`
   behind `vector<hero>::_Ucopy` (0x48d480): class instantiation order, not
   settled.
-- `game`'s `bitset<4>` row: see emission order, "Indirection rounds".
+- `game`'s `bitset<4>` row (resolved below): see emission order, "Indirection rounds".
 - `netmsg` (resolved below): retail has the deleting wrapper ahead of
   `~t_net_file` (0x512ad0, 0x512b00).
 - Most other in-object rows of the list name a fold survivor on one side
@@ -1683,8 +1683,17 @@ manager constructor between the file slider and the chat slider
 definitions reproduce this run. SoD emits each of the six map comparison
 operators after its own `_Unguarded_insert` (0x689e10 through 0x68b030).
 Complete expands the size comparison everywhere and retains the other
-five there. The first outstanding difference in the selection window's
-template order is `bitset<4>::flip` at 0x58eae0.
+five there. Reading `gamecontext.h` ahead of `game.h` places the four-bit
+mask members before the map tree in this unit and before the spell mask
+in the game unit. See [indirection rounds](../vc6/emission-order.md#the-closing-batch-template-instances-2026-12-07-lane-fo-b).
+
+Dreamcast attributes the hot-seat dialog to the multiplayer window
+source, lines 629 through 844. In SoD 3.1 the getter at 0x5c3c10 is
+followed by a deleting wrapper at 0x5c3c30. Its call at 0x5c3c3f goes
+through 0x40a61e to the dialog destructor at 0x5c3950. Defining the
+methods in the local class gives the same order in Complete (0x512530,
+0x512540). An ordinary constructor wrote the wrapper ahead of the
+destructor and the three handlers.
 
 The first ordinary definition of `t_net_file` needs its vtable. SoD 3.1
 (0x5c4600, 0x5c4700, 0x5c4770) and Mac (0x223168, 0x2231cc, 0x2231f8)

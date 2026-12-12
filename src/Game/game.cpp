@@ -19,6 +19,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#include "gamecontext.h"
 #include "game.h"
 
 #include "adventuremapwindow.h"
@@ -31,7 +32,6 @@
 #include "diff.h"
 #include "exec.h"
 #include "findpath.h"
-#include "gamecontext.h"
 #include "global.h"
 #include "herospec.h"
 #include "homm3_quotient.h"

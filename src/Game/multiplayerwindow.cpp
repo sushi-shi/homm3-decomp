@@ -455,37 +455,182 @@ public:
 };
 SIZE(CMPInputDlg, 0x64);
 
-// The CHotSeatDlg helpers DC keeps out of line (GetPlayerCount,
-// UpdateOK, OnKillFocus), inlined into CHotSeatEdit's two overrides below.
-// DC proves that UpdateOK only updates widget 519; OnKillFocus performs the
-// full-window redraw.
-DC_ADDRESS(0x102cc8, 0x30)
-DC_LOC(729, 6)
-void CHotSeatDlg::OnKillFocus(int id)
-{
-    UpdateOK();
-    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-}
+// DC groups the dialog methods in this source, from the constructor
+// through the rollover getter and the keyboard override. SoD 3.1 emits
+// them after OnHotSeat (0x5c3120), leaving the deleting wrapper last,
+// as in Complete (0x512540).
+//
+// DC derives CHotSeatDlg from CHeroWindowEx and places its `edit` run at
+// +0x4c, followed by m_rollover at +0x6c. Retail's independently proven
+// CHeroWindowEx is four bytes wider, and the retail getter at 0x512530 reads
+// m_rollover at +0x70, proving the corresponding repack. DC identifies the
+// edit run as textWidget*[8]; retail OnOK corroborates its +0x50 start, four-
+// byte stride, and textWidget::Text access.
+class CHotSeatDlg : public CHeroWindowEx {
+public:
+    enum {
+        BACKGROUND_ID = 500,
+        FIRST_EDIT_ID = 509,
+        HEADER_ID = 517,
+        ROLLOVER_ID = 518,
+        OKAY_ID = 519,
+        BACK_ID = 520
+    };
+    CHotSeatEdit* edit[8];  // +0x50
+    textWidget* m_rollover;  // +0x70
+    THelpText gHotSeatHelp[20];
 
-DC_ADDRESS(0x102cf8, 0x54)
-MAC_ADDRESS(0x219cb8, 0x70)
-DC_LOC(737, 10)
-int CHotSeatDlg::GetPlayerCount()
-{
-    int players = 0;
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (strlen(edit[i]->GetText()))
-            ++players;
+    // DC CHotSeatDlg::WindowHandler (786) invokes VRKeyboard for player-name
+    // edits; Complete inherits CHeroWindowEx::WindowHandler and CHotSeatEdit
+    // handles native keys.
+
+    // Mac inlines this constructor inside OnHotSeat.
+    VA(0x00511e20, 0x5A1)
+    DC_ADDRESS(0x1028c4, 0x364)
+    DC_LOC(629, 69)
+    CHotSeatDlg()
+        : CHeroWindowEx(218, 96, 363, 407,
+                        SAVEBACK | DROP_SHADOW)
+    {
+        Widgets.reserve(19);
+        Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
+                                           "muhotsea.pcx", 0x800));
+        // DC multiplayerwindow.cpp:637 looks up this text through its indexer.
+        // Complete keeps the existing getText helper.
+        Widgets.push_back(new textWidget(0, 30, width, 150,
+                                         (*GameText)[GENERAL_TEXT_HOTSEAT_NAME_PROMPT], "bigfont.fnt",
+                                         font::WHITE, HEADER_ID,
+                                         font::CENTER_JUSTIFIED, 0, 8));
+
+        int sy = 178;
+        for (int i = 0; i < kNumPlayers; i++) {
+            edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
+                                       "smalfont.fnt", font::WHITE, 0, NULL, 0,
+                                       FIRST_EDIT_ID + i, 0x100, 0, 7, 5);
+            edit[i]->set_help_text(gMPHelp[1].Rollover, gMPHelp[1].RightClick, false);
+            Widgets.push_back(edit[i]);
+            sy += 30;
+        }
+
+        int j;
+        for (j = 0; j < kNumPlayers - 1; j++)
+            edit[j]->SetNextEdit(edit[j + 1]);
+        for (j = 1; j < kNumPlayers; j++)
+            edit[j]->SetPrevEdit(edit[j - 1]);
+        edit[0]->SetPrevEdit(edit[7]);
+        edit[7]->SetNextEdit(edit[0]);
+
+        Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
+                                     false, 28, 2));
+        Widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
+                                     false, 1, 2));
+
+        m_rollover = new textWidget(10, 382, width - 20, 18, NULL, "smalfont.fnt",
+                                    font::PRIMARY, ROLLOVER_ID,
+                                    font::CENTER_JUSTIFIED, 32, 8);
+        Widgets.push_back(m_rollover);
+
+        AddWidgetsToMessageStream();
+        edit[0]->SetText(g_multiplayerWindow->playerName->GetText());
+        SetFocus(edit[0]->id);
+        for (j = 0; j < kNumPlayers; j++)
+            edit[j]->SetAutoDraw(true);
+        widget* w = GetWidget(OKAY_ID);
+        w->set_help_text(gMPHelp[2].Rollover, NULL, false);
+        w->enable(false);
+        w = GetWidget(BACK_ID);
+        w->set_help_text(gMPHelp[3].Rollover, NULL, false);
     }
-    return players;
-}
 
-DC_ADDRESS(0x102d4c, 0x3c)
-DC_LOC(750, 4)
-void CHotSeatDlg::UpdateOK()
-{
-    GetWidget(OKAY_ID)->enable(GetPlayerCount() > 1);
-}
+    VA(0x005123d0, 0x4E)
+    DC_ADDRESS(0x102c28, 0x44)
+    MAC_ADDRESS(0x21cc6c, 0x78)
+    DC_LOC(700, 4)
+    virtual ~CHotSeatDlg()
+    {
+        delete_widgets();
+    }
+
+    VA(0x00512420, 0x4D)
+    DC_ADDRESS(0x102c6c, 0x5c)
+    MAC_ADDRESS(0x21cce4, 0x10c)
+    DC_LOC(707, 18)
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag)
+    {
+        switch (id) {
+        case OKAY_ID:
+            if (OnOK()) {
+                bExitFlag = true;
+                gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
+            }
+            break;
+
+        case BACK_ID:
+            bExitFlag = true;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+            return 1;
+        }
+
+        return 0;
+    }
+
+    // These helpers expand in the two CHotSeatEdit overrides. They are
+    // non-virtual. The 14 slots at 0x6401d8 end at CHotSeatEdit's table.
+    // DC proves that UpdateOK only updates widget 519; OnKillFocus performs the
+    // full-window redraw.
+    DC_ADDRESS(0x102cc8, 0x30)
+    DC_LOC(729, 6)
+    void OnKillFocus(int id)
+    {
+        UpdateOK();
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    }
+
+    DC_ADDRESS(0x102cf8, 0x54)
+    MAC_ADDRESS(0x219cb8, 0x70)
+    DC_LOC(737, 10)
+    int GetPlayerCount()
+    {
+        int players = 0;
+        for (int i = 0; i < kNumPlayers; ++i) {
+            if (strlen(edit[i]->GetText()))
+                ++players;
+        }
+        return players;
+    }
+
+    DC_ADDRESS(0x102d4c, 0x3c)
+    DC_LOC(750, 4)
+    void UpdateOK()
+    {
+        GetWidget(OKAY_ID)->enable(GetPlayerCount() > 1);
+    }
+
+    VA(0x00512470, 0xB2)
+    DC_ADDRESS(0x102d88, 0x94)
+    DC_LOC(756, 21)
+    bool OnOK()
+    {
+        pHotSeatMan = new CHotSeatMan;
+
+        for (int i = 0; i < kNumPlayers; ++i) {
+            if (strlen(edit[i]->GetText()))
+                pHotSeatMan->AddPlayer(edit[i]->GetText());
+        }
+
+        return true;
+    }
+
+    VA(0x00512530, 0x4)
+    DC_ADDRESS(0x102e1c, 0x6)
+    MAC_ADDRESS(0x21cdfc, 0x8)
+    DC_LOC(780, 2)
+    virtual textWidget* GetRolloverWidget()
+    {
+        return m_rollover;
+    }
+};
+SIZE(CHotSeatDlg, 0x114);
 
 // DC builds the same RMT path but elides deletion; Complete calls DeleteFileA.
 // DC spells the comparison strnicmp, as does Windows.
@@ -1651,124 +1796,6 @@ bool TMultiPlayerWindow::IsNT()
     if (gotVersion && versionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT)
         return true;
     return false;
-}
-
-// DC CHotSeatDlg::WindowHandler (786) invokes VRKeyboard for player-name
-// edits; Complete inherits CHeroWindowEx::WindowHandler and CHotSeatEdit
-// handles native keys.
-
-// Mac inlines this constructor inside OnHotSeat.
-VA(0x00511e20, 0x5A1)
-DC_ADDRESS(0x1028c4, 0x364)
-DC_LOC(629, 69)
-CHotSeatDlg::CHotSeatDlg()
-    : CHeroWindowEx(218, 96, 363, 407,
-                    SAVEBACK | DROP_SHADOW)
-{
-    Widgets.reserve(19);
-    Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
-                                       "muhotsea.pcx", 0x800));
-    // DC multiplayerwindow.cpp:637 looks up this text through its indexer.
-    // Complete keeps the existing getText helper.
-    Widgets.push_back(new textWidget(0, 30, width, 150,
-                                     (*GameText)[GENERAL_TEXT_HOTSEAT_NAME_PROMPT], "bigfont.fnt",
-                                     font::WHITE, HEADER_ID,
-                                     font::CENTER_JUSTIFIED, 0, 8));
-
-    int sy = 178;
-    for (int i = 0; i < kNumPlayers; i++) {
-        edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
-                                   "smalfont.fnt", font::WHITE, 0, NULL, 0,
-                                   FIRST_EDIT_ID + i, 0x100, 0, 7, 5);
-        edit[i]->set_help_text(gMPHelp[1].Rollover, gMPHelp[1].RightClick, false);
-        Widgets.push_back(edit[i]);
-        sy += 30;
-    }
-
-    int j;
-    for (j = 0; j < kNumPlayers - 1; j++)
-        edit[j]->SetNextEdit(edit[j + 1]);
-    for (j = 1; j < kNumPlayers; j++)
-        edit[j]->SetPrevEdit(edit[j - 1]);
-    edit[0]->SetPrevEdit(edit[7]);
-    edit[7]->SetNextEdit(edit[0]);
-
-    Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
-                                 false, 28, 2));
-    Widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
-                                 false, 1, 2));
-
-    m_rollover = new textWidget(10, 382, width - 20, 18, NULL, "smalfont.fnt",
-                                font::PRIMARY, ROLLOVER_ID,
-                                font::CENTER_JUSTIFIED, 32, 8);
-    Widgets.push_back(m_rollover);
-
-    AddWidgetsToMessageStream();
-    edit[0]->SetText(g_multiplayerWindow->playerName->GetText());
-    SetFocus(edit[0]->id);
-    for (j = 0; j < kNumPlayers; j++)
-        edit[j]->SetAutoDraw(true);
-    widget* w = GetWidget(OKAY_ID);
-    w->set_help_text(gMPHelp[2].Rollover, NULL, false);
-    w->enable(false);
-    w = GetWidget(BACK_ID);
-    w->set_help_text(gMPHelp[3].Rollover, NULL, false);
-}
-
-VA(0x005123d0, 0x4E)
-DC_ADDRESS(0x102c28, 0x44)
-MAC_ADDRESS(0x21cc6c, 0x78)
-DC_LOC(700, 4)
-CHotSeatDlg::~CHotSeatDlg()
-{
-    delete_widgets();
-}
-
-VA(0x00512420, 0x4D)
-DC_ADDRESS(0x102c6c, 0x5c)
-MAC_ADDRESS(0x21cce4, 0x10c)
-DC_LOC(707, 18)
-int CHotSeatDlg::OnWidgetDeselect(int id, bool& bExitFlag)
-{
-    switch (id) {
-    case OKAY_ID:
-        if (OnOK()) {
-            bExitFlag = true;
-            gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
-        }
-        break;
-
-    case BACK_ID:
-        bExitFlag = true;
-        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
-        return 1;
-    }
-
-    return 0;
-}
-
-VA(0x00512470, 0xB2)
-DC_ADDRESS(0x102d88, 0x94)
-DC_LOC(756, 21)
-bool CHotSeatDlg::OnOK()
-{
-    pHotSeatMan = new CHotSeatMan;
-
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (strlen(edit[i]->GetText()))
-            pHotSeatMan->AddPlayer(edit[i]->GetText());
-    }
-
-    return true;
-}
-
-VA(0x00512530, 0x4)
-DC_ADDRESS(0x102e1c, 0x6)
-MAC_ADDRESS(0x21cdfc, 0x8)
-DC_LOC(780, 2)
-textWidget* CHotSeatDlg::GetRolloverWidget()
-{
-    return m_rollover;
 }
 
 VA_COMPGEN(0x00512540, 0x21, SCALAR_DELETING_DTOR, CHotSeatDlg)
