@@ -139,7 +139,7 @@ the choice is listed here, to be revisited together.
 | source | window (bytes of bodies ahead of `terrain.h`) | filled by | what would replace it |
 | --- | --- | --- | --- |
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
-| `rmg.cpp` | the first mask 564 to 752 ahead of `tryAddObject` (four masks behind `TRmgTreasureGroup::canFitObject`, `tryAddObject`, six masks; a mask is 188). `tryAddObject` is at 81,233 of the source's stream, so the window is 80,481 to 80,669; the includes ahead of `rmg.h` give 80,405. History of the stream: 82,180 until 2026-12-04; 81,652 once the Mac-expanded `TRmgMapPosition` accessors, operators and constructor became `rmg.h` inlines (window 80,900 to 81,088, filled by `artifact.h`, 597); 81,439 on origin 102a8df0e after that day's cleanup of the generator's scans (three masks ahead of `tryAddObject`: the fit was already lost); 81,233 with lane RM2's in-place rectangles | `rmg_request.h` (86 there, first mask at 80,491, 742 ahead of `tryAddObject`) ahead of `rmg.h`, which reads it behind `terrain.h` otherwise; it replaced `artifact.h`, back among the source's own includes. Measured alternatives with this stream: nothing 80,405 (five masks), `abstractfile.h` +16 and `objnames.h` +32 (five each alone; with `rmg_request.h` 80,523 and 80,539, both four), `artifact.h` 81,002 (two), `textresource.h` +1,812, `armygrp.h` +4,979, `savegame.h` +5,033 (none); `advmgr_objects.h`, `hero.h`, `mapcell.h`, `resourcemanager.h` and `town.h` read `terrain.h` themselves and take the masks out of the window | a header the original read ahead of `terrain.h`'s masks, 76 to 264 bytes of bodies in this tree. The request header is the one this source implements (`TRandomMapRequest`'s constructor, 0x54bf00), which is why it is preferred to a size match; the margin is 9 bytes upward and 178 downward, so growth of the stream ahead of `tryAddObject` (or bodies leaving the headers ahead of `rmg.h`) asks for `objnames.h` or `abstractfile.h` beside it. This tree's helper headers (`bitset_iterator.h`, `packed_bits.h`, `homm3_minmax.h`) and a 16-byte marker per header file are part of the 80,405, so the amount still owed is this tree's, not the original's |
+| `rmg.cpp` | the first mask 564 to 752 bytes of bodies ahead of `tryAddObject` (four masks behind `TRmgTreasureGroup::canFitObject`, `tryAddObject`, six masks; a mask is 188). The source's own stream ahead of `tryAddObject` has shrunk with every rewrite (82,180 until 2026-12-04, 81,233 on 2026-12-05, about 80,500 after the /Od forms of 2026-12-11), so the fill has changed with it: `exceptions.h`, `artifact.h`, `rmg_request.h` ahead of `rmg.h`, each in its time | since 2026-12-12 `rmg.h` stands ahead of the source's other headers: only `includes.h` and `<math.h>` precede it (the standard headers and the three helper headers behind it). Measured alternatives are in Round 4 below | the headers the original read ahead of the generator's; the window is one constraint on two unknowns and moves whenever a body ahead of `tryAddObject` changes its intermediate size |
 | `rmg_river.cpp`, `rmg_road.cpp` | above 59,400 (behind the source's whole stream, whose last function is the guard at 57,744) | nothing: `rmg.h` reads `terrain.h` behind `<string>` and `<vector>`, which puts the first mask at 60,985 | not an inferred choice any more. Positions behind 59,400 do not all give the same object: `lineplacement.h`'s inline `~TRiverOp` and `~TRoadOp` stand at 93,757 of the precompiled stream, so a mask position below that gives guard, masks, destructor (now) and one above it gives guard, destructor, masks (`terrain.h` as the last include, until 2026-12-03). Retail folds that destructor into `~TRiverPlacementOp` and shows no body behind the masks, so it does not decide between the two |
 | `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | nothing: `rmg.h` through `rmg_terrain.h` puts the first mask at 74,945, and the ten come out in that gap | not an inferred choice. The bounds recorded earlier (88,400 to 113,500, with 96,500 for `terrain.h` at the top of `objecttype.h`) were taken with another include order and have not been derived again for this one |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, and `TRmgVector`'s operators and `getRmgSquaredDistance` either outside the precompiled part or ahead of offset 8,700 in it | the masks are met (66,333, through `rmg.h`); the operators are not: they are `rmg.h`'s, 26,300 behind the masks, and are deferred to the object's tail | the header that declared `TRmgPoint` and `TRmgVector` with their inline operators, read ahead of `<string>` and `<vector>` (see "The Voronoi source" below) |
@@ -899,6 +899,142 @@ Open `.bss` rows (bucket windows of the missing names; all cells unread):
 | newgame | five cells: 207..242, 263..466, 529..793, 833..951, 953..990 | Dreamcast's newgame `.bss` is 0x3c, the masks and five more |
 | objnames | `nameBuffer` ahead of its guard | `/Yu` of its whole leading block (above); which unit was the `/Yc` creator is open |
 | artifact, herodefs, creaturetype, spelldefs, rmg_terrain, objecttype | statics' keys | the anonymous namespaces' numbers (path and second) are unknown, see data layout |
+
+### Round 4 (lane FZ, 2026-12-12)
+
+Relinked from f9e5b4894 (4,829 of 4,830 game functions exact). Scratch:
+`/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/FZ/`
+(`relink.sh TAG` links and measures, `buildall.sh game h3maped h3ccmped`
+rebuilds what a header edit touches and compares every function's CUR with a
+saved report, `dcdump.py SEG OFF LEN` and `dcstat.py MODULE` read Dreamcast's
+data bytes and its typed `S_LDATA32` records, `dctype.py INDEX` a type
+index, `tsym.py OBJ $T..` the function that owns a FuncInfo, `odscan.py` and
+`odcallers.py` the /Od SoD 3.1 image's data references and callers,
+`rmgvar.py`/`rmgsplit.sh` the masks around `tryAddObject`).
+
+| measure | before | after |
+| --- | ---: | ---: |
+| `.data` same bytes (of 212,992) | 173,448 | 210,408 |
+| `.data` contributions off retail's offset | from 0x681718 on | none |
+| `.rdata` same bytes (of 139,221) | 120,070 | 120,844 |
+| `initializers` / `code-unplaced` / `code-absent` | 6 / 304 / 288 | 0 / 0 / 0 |
+| `data-order` / `data-spacing` / `padding` | 12 / 21 / 24 | 11 / 15 / 0 |
+| `code-order` | 211 | 207 |
+| `bss-misplaced` / bytes the `.data` section is short | 205 / 96 | 207 / 96 |
+| `.text` same-offset bytes | 143,821 | 75,330 |
+
+`bss-misplaced` rose by two rows of accounting: rmg's `kGrassMask` and
+`kSandMask` pair again now that its initializers do, at the offsets they had.
+The `.text` figure is not a measure of progress while the fold array
+differs: one added COMDAT (rmg_terrain's base constructor, below) moved
+unrelated survivors and with them the runs that happened to stand at shift 0
+(the same link has four fewer order breaks). `.data`'s remaining 2,584 bytes
+are addresses of `.text` and `.bss` objects.
+
+Facts, each applied:
+
+- **`.data` 0x6830a4** (four bytes behind resourcemanager's "w"): not an
+  object. sacrifice_window's `.data` is `ALIGN_8`, because its local tables
+  are arrays of an 8-byte class: Dreamcast types `const_creature_sources`,
+  `const_source_sizes`, `const_creature_offerings` `tagPOINT[2]` and
+  `slot_definitions`, `row_start` `const tagPOINT[]` (`S_LDATA32` types
+  0x2718, 0x2715, 0x2713). The tree had `long[][2]`
+  ([data layout](../vc6/data-layout.md): `POINT[2]` gives 0xc0400040,
+  `long[2][2]` 0xc0300040).
+- **`.data` 0x68d25c** (dword 1 ahead of winmgr's first literal):
+  `heroWindowManager::ScreenShot`'s `currScreenShot` starts at 1 (Dreamcast
+  `.data` 3:0x1fc74; the zero the old note read is `lastKoordCount` in front
+  of it). The body is dropped by `/OPT:REF`, its static stays; winmgr's
+  `.bss` is retail's 76 bytes with it.
+- **`.data` 0x681718** (dword 1 behind multiplayerwindow's literals): the
+  whole main `.data` of newgame.obj, in Dreamcast too (3:0x15a94, one unnamed
+  dword 1). Nothing reads it in retail; an unreferenced `static int x = 1;`
+  keeps its cell and its symbol (scratch unit). Declared as
+  `g_newGameUnreadFlag`; no native name.
+- **rmg's masks.** The /Od-form rewrites shortened rmg.cpp's own stream
+  ahead of `tryAddObject`, and one mask stood ahead of it (nine behind).
+  What decides the split now is which standard headers precede `rmg.h`:
+  measured, masks ahead of `tryAddObject`: all of them and the three helper
+  headers 1 (with or without `rmg_request.h`, which no longer decides
+  anything and is gone from that place); the helper headers behind `rmg.h`
+  3; only `includes.h` and `<math.h>` ahead 4 (applied: retail's four,
+  function, six); `<math.h>` behind as well, none in the window. Moving
+  `keycolor.h` or dropping `includes.h` there costs `writeMapHeader` its
+  bytes (handle state); the applied order keeps all 264 game and the
+  editor's 339 of 340.
+- **rmg_terrain's vtables.** A base class's vtable comes out ahead of the
+  first derived class's only when a body that needs it is generated first.
+  `TTerrainTypeTraits`'s constructor is an ordinary definition ahead of
+  `TNormalTerrainTypeTraits`'s (both derived constructors expand it,
+  `/OPT:REF` drops it): retail's 0x642c80, 0x642c98.
+
+Found, not applied:
+
+- **rmg_river / rmg_road: the pure destructors are ordinary definitions.**
+  Retail's road vtables are `TRoadOp` (0x6411f0) then `TRoadPlacementOp`
+  (0x64120c), the tree's the reverse (the last `data-order` vtable row).
+  One source shape gives every native order: each file opens with
+  `TRiverOp::~TRiverOp() {}` / `TRoadOp::~TRoadOp() {}` (a pure virtual
+  destructor needs an out-of-class body; it emits the base vtable first) and
+  defines `~T..PlacementOp` behind the constructor. The two 7-byte bodies of
+  each file are identical and fold: the game keeps river's head copy
+  (0x55eda0) and road's copy behind the deleting destructor (0x55f460), the
+  map editor keeps the copy behind the constructor in both (0x4b3ccb,
+  0x4b42c0). The tree's shape (river's derived destructor first, road's
+  last, the base's `inline` in `lineplacement.h`) needs two different sources
+  and cannot put road's survivor between its deleting destructor and its
+  guard. Measured: both objects exact (9/9, 9/9; editor 13/13, 8/8), both
+  vtable pairs in retail's order. **Blocked:** `rmg.h` reads
+  `lineplacement.h`, and without the two inline definitions
+  `type_random_map_generator::writeMapHeader` (game) falls to 99.99 (two
+  loads swap, its handle state): `compile-m` gives it back at declaration
+  offsets 5, 12, 13, 18..21, 28..32; one to three typedefs at the end of
+  `lineplacement.h` do not. Patch:
+  `/tmp/nix-shell.i0TcMj/claude-1000/s/808502094157/scratchpad/FZ/riverroad.patch`.
+- **adventuremapwindow's `??_H` (0x4013d0).** Dreamcast attributes its copy
+  to `CustomCampaign.h:977` and emits it between `hero::GetExperienceIncrement`
+  (Hero.h:976) and `game::GetHero`; the /Od SoD 3.1 game has `??_H` between
+  the masks and `Open` (0x41acb0) with no caller in that object. The /Od
+  callers of `??_H` name the class: `??0LegacyCampaignSave@@QAE@XZ`
+  (0x4f6670, 48 bytes: sixteen `hero` constructors over the 0x462-byte
+  records at +0x207f), the pre-v28 campaign record, which was Dreamcast's
+  `SCampaign` in `CustomCampaign.h`. A constructor written in that class,
+  in a header adventuremapwindow.cpp reads behind `terrain.h`, is compiled
+  where it is parsed and emits the iterator there. In this tree the record
+  is in `customcampaign_legacy.h`, read by customcampaign.cpp alone, and
+  `terrain.h` is read behind `game.h` (which reads `customcampaign.h`). Not
+  applied: the record's four structs are about 130 declaration handles in
+  every reader of `customcampaign.h`, and `TCampaignBrief`, `army::do_attack`,
+  `create_artifact_widgets` and `CEnterNameEdit`'s handlers sit in handle
+  windows. The same object's template tail says which headers stood ahead of
+  `terrain.h`: `vector<int>::insert` (Dreamcast's `button::set_hotkey`) and a
+  string built from a `const char*` come before `bitset<10>::_Xran`.
+- **The exception-table rows are function emission order**, named by their
+  functions (`tsym.py`): ai_player `bitset<144>::_Xran` / `bitset<9>::_Xran`;
+  campaignbrief `~NewSMapHeader` ahead of `~CampaignScenarioPreview`, and
+  `std::_Construct` of `pair<const int, type_map_hero_info>` ahead of
+  `CampaignScenarioPreview`'s; customcampaign `readLengthPrefixedString`
+  ahead of `ScenarioStruct::loadMapHeader`; game `bitset<4>::_Xran`,
+  `bitset<70>::_Xran`, `bitset<156>::_Xran`, `bitset<5>::_Xran` in that
+  order (the tree: 156, 70, 5, 4, so a header inline that tests a
+  `bitset<4>` was parsed first in the original) and `~SavedGameHeader`
+  ahead of `game::Load`; singleselectionwindow `~TSingleSelectionWindow`
+  ahead of `BeginNewGame` and `generateRandomMap` behind `GetHeaders`;
+  objecttype's four rows are its template tail. The objnames row is the
+  ai_player one: link-diff labels a record by the nearest symbol ahead.
+- **`.bss`.** `spellbookwindow` / `unnamed_59b2c0` (12 rows) are the tool's,
+  as `recruit` / `random_object_placer`: the first mask set at 0x6a349c is
+  the unnamed object's, and spellbookwindow's own layout follows it exactly.
+  newgame's five unread cells are unread in the /Od SoD 3.1 game too (its
+  mask cells 0x82ae1c..0x82ae54 leave the same five gaps, behind Rock, Snow,
+  Swamp, Water and Grass; no instruction of that image names them), so they
+  are declared and never used. tradpost: retail has `g_marketHero` between
+  `g_availableGoods` and `kRockMask` (bucket 31..205), `g_leftDenominated`
+  between Rock and Dirt (207..242), `g_marketWindow` behind the window
+  origin and ahead of Rough (..466) and one unread cell between Water and
+  Grass (833..951); Dreamcast's tradpost.obj has the same 0x7c bytes and no
+  names. The cells and names that remain have no native spelling: closing
+  `.bss` needs names chosen by bucket, a decision for the whole image.
 
 ## Fold survivors
 

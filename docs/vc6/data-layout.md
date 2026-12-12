@@ -57,6 +57,21 @@ before any function. Scratch units (`/O2 /Gr /GX`):
   external linkage or a reader `/OPT:REF` dropped (spells 0x6422fc).
 - An array of an 8-byte class makes the main `.rdata` section ALIGN_8;
   `int[][2]` keeps it on 4 (objnames 0x63a6e4).
+- The same holds for `.data` (lane FZ, 2026-12-12, scratch units): a
+  function-local `static P t[2]` of `struct P { long a; long b; }` gives
+  the section 0xc0400040 (ALIGN_8), `static long t[2][2]` 0xc0300040. A gap
+  of four zero bytes ahead of an object's first table is therefore the
+  table's element type, not an object (sacrifice_window 0x6830a4: the
+  tables are `POINT[]`, as Dreamcast types them).
+- An unreferenced initialized static keeps its cell and its symbol: a file
+  `static int x = 1;` and an unreferenced local `static int y = 3;` both
+  stay in `.data`, in definition order with the referenced ones (newgame
+  0x681718; winmgr's `currScreenShot`, whose function `/OPT:REF` drops).
+- Every initializer the front end folds to zero bytes goes to `.bss`, so a
+  zero in `.data` is part of a nonzero object or padding: `0.0f`, `-0.0f`,
+  `0.0`, an enumerator 0, `false`, a null pointer, `char s[4] = ""`,
+  `char s[] = ""`, `P p = {0, 0}` and `int a[2] = {0}` (one scratch unit,
+  all ten in `.bss`).
 
 A class's vtable is emitted with the first constructor body the compiler
 generates: an ordinary out-of-line constructor emits it at its definition,
