@@ -105,8 +105,8 @@ retail	module	symbol	size	relocs
 0x510890	multiplayerwindow.obj	?SetFocus@CMPEdit@@UAEX_N@Z	16	1
 0x5125d0	multiplayerwindow.obj	?Delete@?$CAutoArray@VCDPlaySession@@@@UAE_NK@Z	64	0
 0x512610	multiplayerwindow.obj	?Insert@?$CAutoArray@VCDPlaySession@@@@UAE_NKPAVCDPlaySession@@@Z	96	0
-0x5144c0	objecttype.obj	??_GTAllTerrainSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Game\objecttype.cpp2716913891@@UAEPAXI@Z	48	2
-0x514530	objecttype.obj	??1TCategorySlotTraits@?%C:\Dev\Heroes 3 Exp 2\Game\objecttype.cpp2716913891@@UAE@XZ	16	1
+0x5144c0	objecttype.obj	??_GTAllTerrainSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Game\ObjectType.cpp1691927503@@UAEPAXI@Z	48	2
+0x514530	objecttype.obj	??1TCategorySlotTraits@?%C:\Dev\Heroes 3 Exp 2\Game\ObjectType.cpp1691927503@@UAE@XZ	16	1
 0x515480	objecttype.obj	??_4?$bitset@$09@std@@QAEAAV01@ABV01@@Z	32	0
 0x5157d0	objecttype.obj	??0?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@QAE@ABV?$allocator@U_TImageInfo@TObjectType@@@1@@Z	32	0
 0x517750	objecttype.obj	?size@?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@QBEIXZ	48	0

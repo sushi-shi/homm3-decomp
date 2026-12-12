@@ -1976,14 +1976,23 @@ permutation below in both images, starting at 0x69cac8 in the game and
 | Monsters, Snow, Treasures, Artifacts, Grass | 42, 87, 89, 124, 171 |
 | Towns, Water, Swamp, Dirt, Sand | 225, 231, 235, 244, 251 |
 
-This recovers the order within the group. In the game the whole namespace
-must come between the dirt and snow masks, the registry guard between
-swamp and subterranean, and the registry itself after sand. With the
-current local names, `Game\ObjectType.cpp` at 01:27:51 UTC on September 1
-would do this. That is a conditional prediction. The game has no type
-descriptor for this namespace, the assumed batch boundaries come from
-different projects, and the editor still reverses the registry and the
-empty string. The game's compile clock and path are unchanged.
+**Reconstructed.** In the game the whole namespace comes between the
+dirt and snow masks, the registry guard between swamp and subterranean,
+and the registry itself after sand. The
+[compile second](../vc6/anonymous-namespace-names.md#objecttype-in-the-game)
+inferred from the palette and registry is 01:27:51 UTC on September 1,
+2000 for `Game\ObjectType.cpp`. The two entries for folded methods keep
+their selections and follow the resulting change in decorated names.
+
+**Provisional.** `getImageName` returns the empty string by const
+reference and never modifies it. The editor uses function-local
+`static const string` values such as `kSectionStart` and `kSectionEnd`
+in GameMap.cpp. With that convention, `kEmptyName` has bucket 408,
+between snow (262) and the editor's registry (415). The previous
+`emptyImageName` had 417 and reversed the two objects in the editor.
+The same declaration puts the string at 0x69cb48 in the game and
+0x5a22a8 in the editor, whose compile second is independently known.
+The bytes constrain the name without uniquely determining it.
 
 ### The map string reader and the adventure window
 

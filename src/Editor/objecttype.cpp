@@ -336,15 +336,15 @@ const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&
 TObjectType::getImageName() const
 {
     // Bit 0 of 0x69cb70 guards the empty string.
-    DATA_COMPGEN_GUARD(0x0069cb70, emptyImageNameGuard, emptyImageName)
+    DATA_COMPGEN_GUARD(0x0069cb70, emptyImageNameGuard, kEmptyName)
     DATA(0x0069cb48)
-    static std::string emptyImageName;
-    VA_COMPGEN(0x00514a10, 0x45, STATIC_DTOR, emptyImageName)
+    static const std::string kEmptyName;
+    VA_COMPGEN(0x00514a10, 0x45, STATIC_DTOR, kEmptyName)
     TUniqueSet<std::string>& imageNameSet = getImageNameSet();
 
     if (_m_imageNum < imageNameSet.numItems())
         return imageNameSet.get(_m_imageNum);
-    return emptyImageName;
+    return kEmptyName;
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x5c7a50, unconfirmed in

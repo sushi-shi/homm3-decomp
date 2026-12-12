@@ -54,9 +54,9 @@ The image holds a scope only where an object emitted a type descriptor for a
 class of the namespace: RTTI under `/GR` (the editors), or a thrown type (the
 game's `t_initialize_failure`). That is 1 of the game's 11 units whose source
 has an anonymous namespace, 25 of the map editor's 57 and 7 of the campaign
-editor's 17. For the others the retail image holds neither the number nor
-the file name, so their second cannot be recovered from it; no image byte
-holds their names either.
+editor's 17. For the others the retail image lacks a namespace string
+from which to read the file name and recover the second directly. The
+placement of statics can still constrain both inputs.
 
 The tables are also the record of the original file names. Five differ from
 ours: `Editor\Map Editor.cpp` (unit `MapEditor`), `CampaignEditor\Campaign
@@ -153,10 +153,9 @@ The path and the second decide more than the names:
 Both are why every unit, not only the 32 with a proven row, is compiled from
 a fixed spelling at a frozen second. A unit whose retail directory is known
 takes it (`config/retail/[<image>/]compile-paths.tsv`), any other is
-presented as the checkout under `C:\Dev\Heroes 3 Exp 2\`, and the clock of
-both stands at 2000-09-01T00:00:00Z, which is not retail's. Their names are
-therefore not retail's either (no image byte holds them); they are the same
-in every checkout and compile.
+presented as the checkout under `C:\Dev\Heroes 3 Exp 2\`. The clock
+defaults to 2000-09-01T00:00:00Z. The optional `compiled` column records
+inferred seconds in the same format as the proven ones.
 
 ### What retail's order of such statics can and cannot confirm
 
@@ -213,3 +212,33 @@ freezes those units there and states the alternatives; the seconds stay
 inferred, since several fit where the window is wide, and no image byte
 holds the numbers. bss-misplaced 1,147 -> 1,135 (ObjectTypeTable 6 -> 0,
 ObjectSprites 9 -> 5), no MAX change.
+
+### ObjectType in the game
+
+**Proven.** The map editor preserves `Editor\ObjectType.cpp` and
+3104028164 at 0x58d0d8, fixing its second at 01:40:42 UTC. Loki also
+names the file and its anonymous `getImageNameSet`. The game retains
+`Game\ForceFeedback.cpp` at 01:26:05. The two editors share a
+ResourceManager object compiled at 01:35:26. These times are all on
+September 1, 2000.
+
+**Reconstructed.** Assume the game compiled ObjectType in the same
+alphabetical run after ForceFeedback, before the editor library build.
+For each second in the inclusive interval, substitute the namespace
+generated for each of `Game\ObjectType.cpp` and `Editor\ObjectType.cpp`
+under the common project root. Compare the C1XX file-scope buckets for
+the namespace itself and the local registry in the game object.
+
+| Evidence in the game | Required bucket | Result at 01:27:51 |
+| --- | --- | --- |
+| Palette at 0x69cac8 after dirt and before snow | 243 to 262 | 247 |
+| Registry at 0x69cb80 after sand | 991 or higher | 1019 |
+| Initialization guard at 0x69cb64 between swamp and subterranean | 528 to 794 | 531 |
+
+Even allowing ties, the first two conditions leave only
+`Game\ObjectType.cpp` at 01:27:51, number 1691927503. That pair
+predicts the third row using the existing `$S58` guard. The game has
+no surviving RTTI string here. The interval assumes a common build,
+and the registry key depends on the inferred local `imageNameSet`.
+The second belongs in `compile-paths.tsv`. A different batch or
+better name evidence would warrant revisiting it.
