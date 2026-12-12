@@ -1232,6 +1232,10 @@ SOURCE=..\..\include\Editor\MainFrame.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\map_io.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\mapcell.h
 # End Source File
 # Begin Source File
@@ -1405,10 +1409,6 @@ SOURCE=..\..\include\Editor\OptionsDlg.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\ownership.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\packed_bits.h
 # End Source File
 # Begin Source File
 

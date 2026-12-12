@@ -9,7 +9,7 @@
 #include "platform.h"
 
 #include "mapcell.h"
-#include "packed_bits.h"
+#include "map_io.h"
 
 #include "advmgr.h"
 #include "advmgr_objects.h"

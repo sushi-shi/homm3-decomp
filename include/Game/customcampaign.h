@@ -182,6 +182,9 @@ public:
     int getBriefingChoice() const { return briefing_choice; }
     void setBriefingChoice(int choice) { briefing_choice = choice; }
     MapScore& getMapScore(int map) { return m_mapScores[map]; }
+    // The icon lookup takes the const score and hero pool (SoD 3.1
+    // 0x4eeed0 and 0x4eeea0). Placement assigns through the mutable pool.
+    const MapScore& getMapScore(int map) const { return m_mapScores[map]; }
     // The campaign/map pair test the campaign code repeats; the name is
     // inferred.
     bool isCurrentScenario(int campaign, int map) const
@@ -194,6 +197,10 @@ public:
     // leave a game-helper call in Mac completeCurrentMap where native
     // expands the lookup; in-class definitions preserve that expansion.
     std::vector<hero>& getCrossoverHeroes(int pool)
+    {
+        return carryover_pool[pool];
+    }
+    const std::vector<hero>& getCrossoverHeroes(int pool) const
     {
         return carryover_pool[pool];
     }
@@ -835,7 +842,7 @@ struct TCampaignCrossoverChoice {
 // Mac RTTI names this class t_crossover_options (type_info of vtable data+0x40f70); formerly TCampaignStartCrossoverOption.
 class t_crossover_options : public t_scenario_start_options {
 public:
-    hero* getFirstCrossoverHero(SCampaign* campaign, int which) const;
+    const hero* getFirstCrossoverHero(const SCampaign* campaign, int which) const;
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
     virtual const char* getIconResourceName(void* activeCampaign, int which) const;
@@ -851,7 +858,7 @@ public:
     std::vector<TCampaignCrossoverChoice> m_choices;
 
 private:
-    int getCrossoverSlot(SCampaign& campaign, int which) const;
+    int getCrossoverSlot(const SCampaign& campaign, int which) const;
 };
 SIZE(t_crossover_options, 0x14);
 

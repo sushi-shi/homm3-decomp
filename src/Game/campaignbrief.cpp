@@ -1,5 +1,6 @@
 #include "prefs.h"
 #include "terrain.h"
+#include "text.h"
 #include "va.h"
 
 #include <stdio.h>
@@ -25,7 +26,6 @@ static int CampaignBriefHandler(message& msg);
 #include "resourcemanager.h"
 #include "singleselectionpopups.h"
 #include "soundmgr.h"
-#include "text.h"
 #include "textresource.h"
 #include "textscroller.h"
 #include "textwdgt.h"

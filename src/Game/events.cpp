@@ -1,4 +1,5 @@
 #include "text.h"
+#include "terrain.h"
 #include "va.h"
 #include "includes.h"
 
@@ -32,7 +33,6 @@
 #include "sacrifice_window.h"
 #include "soundmgr.h"
 #include "swapmgr.h"
-#include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
 #include "tradpost.h"

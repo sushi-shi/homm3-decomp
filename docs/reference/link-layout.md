@@ -1985,6 +1985,30 @@ descriptor for this namespace, the assumed batch boundaries come from
 different projects, and the editor still reverses the registry and the
 empty string. The game's compile clock and path are unchanged.
 
+### The map string reader and the adventure window
+
+The shared reader at 0x485d90 takes a length, resizes a string and
+copies into its mutable iterator. SoD 3.1 emits it at 0x4ef6b0 directly
+after the first caller, the campaign subtitles reader. An inline body
+belongs with the other map input routines used by the hero, quest,
+campaign and map readers. The header name `map_io.h` is inferred.
+
+The adventure window uses the hero type but never reads a map string.
+With the reader in `hero.h`, VC6 sees the mutable iterator there too
+and emits Dinkumware's `_Split` right after `_Grow`. With only the
+map readers seeing it, the window emits `max_size` at 0x404bc0,
+`_Copy` at 0x404bd0 and `_Split` at 0x404ce0. The reader itself and
+the calls through it keep their original code.
+
+SoD 3.1 also distinguishes the two views of the campaign. The crossover
+icon lookup calls 0x4eeed0 and 0x4eeea0 for the score and the hero pool,
+then indexes the pool at 0x4f78b0. All three use the const subscripts.
+Placement calls 0x4f1920 for the mutable pool and uses 0x4f78f0 for
+its heroes. The two overloads of each accessor keep those distinctions.
+As in the Dreamcast line tables, `terrain.h` precedes the map and hero
+declarations in the game and event units. The hero unit uses the text
+resource interface directly and has no calls to the executive.
+
 ### Fold groups after recovering the shared methods
 
 The verbose game link at 75a268e8a has 211 groups. The table still uses

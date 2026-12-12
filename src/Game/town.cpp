@@ -16,7 +16,6 @@
 #include "kb.h"
 #include "mapcell.h"
 #include "misc.h"
-#include "packed_bits.h"
 #include "philai.h"
 #include "resourcemanager.h"
 #include "terrain.h"

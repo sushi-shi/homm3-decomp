@@ -17,6 +17,7 @@
 #include "herospec.h"
 #include "kb.h"
 #include "quest.h"
+#include "map_io.h"
 #include "resourcemanager.h"
 #include "seerhuttext.h"
 #include "terrain.h"
@@ -187,7 +188,7 @@ void type_quest::notifyMonsterDefeated(TQuestPosition where, int player)
 // Retail calls the FIRST temporary's _Tidy and expands the other two, while
 // retaining all three string assign calls. Those are the decisions of the
 // /Od SoD 3.1 bodies (0x65d1d0, 0x65d360) once readLengthPrefixedString is
-// the inline header function it is (hero.h): C2 budget-tests and charges its
+// the inline header function it is (map_io.h): C2 budget-tests and charges its
 // body at each of the three reads and still emits the call, and the charges
 // leave exactly retail's split. The closing release check that had stood in
 // for them (two free accessor sites, flagged 2026-12-05) is gone; the

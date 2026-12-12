@@ -338,7 +338,7 @@ bool-returns	src/Game/victorylossconditions.cpp	*LossConditionStruct::heroKilled
 bool-returns	src/Game/viewwrld.cpp	*viewWorldSurfaceHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Game/viewwrld.cpp	*viewWorldUndergroundHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/ResourceManager/csprite.h	*IsValidSeq(*	Dreamcast public ?IsValidSeq@CSprite@@QBAHH@Z returns int (H): the interface is int
-bool-returns	include/Game/packed_bits.h	*writePackedBits(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/Game/map_io.h	*writePackedBits(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/Editor/rmg.h	*isPlacementTouched(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/Editor/rmg.h	*isPassable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 varargs:va_start	src/Game/artifact.cpp	va_start(slots, count);	0x44c720 reads count at [ebp+0xc] and walks slot indices from [ebp+0x10] for the slot-table initializer

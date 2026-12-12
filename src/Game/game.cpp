@@ -1,8 +1,9 @@
+#include "terrain.h"
 #include "prefs.h"
 #include "text.h"
 #include "va.h"
 #include "bitset_iterator.h"
-#include "packed_bits.h"
+#include "map_io.h"
 #include <algorithm>
 #include <ctype.h>
 #if defined(HOMM3_TARGET_MAC)
@@ -57,7 +58,6 @@
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
-#include "terrain.h"
 #include "timer.h"
 #include "townmgr_globals.h"
 #include "turn_update_msg.h"
@@ -1311,7 +1311,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 // is unconditional.
 // DC records four scalar staging buffers besides count/x; Mac separates
 // unsigned-long/int slots +0x40/+0x44 and unsigned/signed bytes +0x48/+0x49.
-// The combination mask goes out through writePackedBits (packed_bits.h),
+// The combination mask goes out through writePackedBits (map_io.h),
 // which Mac expands here: 0xcd1f0..0xcd208 loads the const zero value twice
 // into its packed byte output (std::fill_n reproduces those loads; memset
 // retains an absent CRT call), and 0xcd220..0xcd234 compounds the integer
@@ -5568,7 +5568,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // presence test, one index for both artifact loops, the artifacts assigned
 // from the TArtifact (an implicit conversion, so the temporary itself is
 // copied), char reads of the sex and unsigned ones of the primary skills.
-// With readLengthPrefixedString charged at the biography (hero.h) the
+// With readLengthPrefixedString charged at the biography (map_io.h) the
 // biography temporary's _Tidy expands only from root cost 621 (or with a
 // reader cost of 172 or less); the SoD statements give 615 with the shared
 // index declared ahead of its loops (618 as VC6's leaking for-init).
@@ -6116,7 +6116,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // bitset operator[] (0x558e60, which calls test), the main town's location
 // assigned in place, the hero-flag read's byte count kept in the count that
 // later holds the hero total, and the hero list read in an if-block. With
-// readLengthPrefixedString charged at its two sites (hero.h) it is exact;
+// readLengthPrefixedString charged at its two sites (map_io.h) it is exact;
 // the readMapPoint helper and the reference-proxy feature test that had
 // stood in for that charge (2026-12-07) are gone.
 VA(0x004c3ef0, 0x498)
@@ -6199,7 +6199,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 // char condition and team bytes, the RoE copy through the bitset_begin/
 // bitset_end factories, the hero mask assigned straight from its reader, the
 // placeholder count in count, and the padding declared last. It is exact
-// with readLengthPrefixedString's charge at the setup names (hero.h).
+// with readLengthPrefixedString's charge at the setup names (map_io.h).
 VA(0x004c4390, 0x92E)
 DC_ADDRESS(0x0af64c, 0xb3a)
 MAC_ADDRESS(0x0dab84, 0xa60)  // DC Read + LoadMap/Get callers + stream order

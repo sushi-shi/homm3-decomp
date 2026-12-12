@@ -639,7 +639,7 @@ same register outcome.
 
 ## readLengthPrefixedString charged: the SoD 3.1 readers (lane OS, 2026-12-11)
 
-`readLengthPrefixedString` is an inline function of `hero.h` with its /Od
+`readLengthPrefixedString` is an inline function of `map_io.h` with its /Od
 SoD 3.1 body (177 tuples). C2 budget-tests and charges a string-returning
 inline body at each call site and still emits the call, so every reader that
 calls it spends that cost. With it, `SCampaign::load`,

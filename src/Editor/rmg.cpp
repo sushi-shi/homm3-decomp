@@ -37,7 +37,7 @@
 #include <time.h>
 
 #include "bitset_iterator.h"
-#include "packed_bits.h"
+#include "map_io.h"
 #include "homm3_minmax.h"
 
 #include "abstractfile.h"

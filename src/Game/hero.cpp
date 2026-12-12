@@ -6,7 +6,7 @@
 #include "includes.h"
 #include "homm3_limit.h"
 #include "bitset_iterator.h"
-#include "packed_bits.h"
+#include "map_io.h"
 
 #include <algorithm>
 #include <bitset>
@@ -26,7 +26,6 @@
 #include "castle.h"
 #include "creaturetype.h"
 #include "cursor.h"
-#include "exec.h"
 #include "findpath.h"
 #include "game.h"
 #include "herospec.h"
@@ -34,7 +33,6 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "levelupwindow.h"
-#include "magicterrain.h"
 #include "message.h"
 #include "misc.h"
 #include "mousemgr.h"

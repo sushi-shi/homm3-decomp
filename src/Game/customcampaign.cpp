@@ -18,7 +18,7 @@
 
 #include "abstractfile.h"
 #include "artifact.h"
-#include "packed_bits.h"
+#include "map_io.h"
 #include "campaignbrief.h"
 #include "castle.h"
 #include "customcampaign_legacy.h"
@@ -1022,20 +1022,21 @@ int t_crossover_options::getCount() const
 // Mac 0x93878, 0x9394c and 0x93bd8 expand the same choice-to-score lookup:
 // sign-extend the scenario byte, then read that score's crossover-pool index.
 // This option-owned accessor's name and private boundary are inferred.
-// All three callers are in this TU, supporting an ordinary source body;
-// keep the existing virtual getCrossoverPoolIndex as the public option interface.
+// SoD 3.1 0x4eee49 and 0x4eee5b call the const overloads for the
+// icon. The pool and hero lookups use const operator[] (0x4f71f0
+// and 0x4f78b0), whereas the placement code uses 0x4f7220 and 0x4f78f0.
 inline int t_crossover_options::getCrossoverSlot(
-    SCampaign& campaign, int which) const
+    const SCampaign& campaign, int which) const
 {
-    return campaign.m_mapScores[m_choices[which].m_scenario].m_index;
+    return campaign.getMapScore(m_choices[which].m_scenario).m_index;
 }
 
 // Mac keeps this pool lookup as a function; Windows inlines it.
 MAC_ADDRESS(0x093878, 0x4c)
-hero* t_crossover_options::getFirstCrossoverHero(
-    SCampaign* campaign, int which) const
+const hero* t_crossover_options::getFirstCrossoverHero(
+    const SCampaign* campaign, int which) const
 {
-    std::vector<hero>& pool = campaign->getCrossoverHeroes(
+    const std::vector<hero>& pool = campaign->getCrossoverHeroes(
         getCrossoverSlot(*campaign, which));
     return pool.size() != 0 ? &pool[0] : NULL;
 }
@@ -1045,7 +1046,8 @@ MAC_ADDRESS(0x0938d4, 0x48)
 const char* t_crossover_options::getIconResourceName(void* activeCampaign,
                                                           int which) const
 {
-    hero* first = getFirstCrossoverHero(static_cast<SCampaign*>(activeCampaign), which);
+    const hero* first = getFirstCrossoverHero(
+        static_cast<const SCampaign*>(activeCampaign), which);
     if (first == NULL)
         return "hpl000kn.pcx";
     return akHeroTraits[first->portrait].m_large_portrait_name;
@@ -1081,8 +1083,7 @@ int t_crossover_options::getIconIndex(int which) const
 // here, which the replay admits with findLatestCrossoverScenario at cost
 // 106..124 (141 before) or the root at cb 509..510; a free getCrossoverSlot
 // overshoots and moves eleven decisions. Mac's scan addresses each score
-// element once (0x98b9c), so findLatest binds it to a reference; the scan
-// and the slot lookup take the mutable campaign every caller passes. Cost
+// element once (0x98b9c), so findLatest binds it to a reference. Cost
 // 125 + getCrossoverSlot 50 reproduces retail's call set: 92.53 -> 95.31%.
 // Heavier: a for-scoped index (+3), nested ifs (+7..+10), a continue
 // guard (+7); const findLatest (+3). The residual is scheduling: the
@@ -2013,7 +2014,7 @@ bool TCampaignBrief::ScenarioStruct::usesCrossoverPool(int pool) const
 // pointer; retail keeps both off it ([ebp-0x18], [ebp+0x10]).
 // The ~165-tuple budget gap of the earlier forms was readLengthPrefixedString:
 // an inline header function, budget-tested and charged at both string reads
-// though still called (hero.h). With that charge this body needs root cost
+// though still called (map_io.h). With that charge this body needs root cost
 // 748..768 for retail's set (the bonus and crossover constructors expanded
 // with their vector constructors called, the hero option's constructor
 // called; push_back's insert and readPackedBits
@@ -2251,7 +2252,7 @@ int TCampaignBrief::CampaignHeaderStruct::getNumMaps() const
 // the earlier per-record form; its inline decisions (the map header's second
 // string constructor, its destructor's _Tidy, ~CMapHeaderData's _Destroy)
 // came out right only once readLengthPrefixedString's two charged sites
-// were in the budget (hero.h). The fitted readScenarios/getCampaignRegionCount
+// were in the budget (map_io.h). The fitted readScenarios/getCampaignRegionCount
 // helpers that stood in for that charge are gone.
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
@@ -3048,7 +3049,7 @@ static void convertLegacyCampaignHero(hero& newHero,
 // fields, `false` filling the completion flags, one per-pool count for the
 // heroes and the artifacts, and the assigned-hero loop in place (the
 // inferred readAssignedHeroes is gone). It is exact once the
-// CampaignFilename read charges readLengthPrefixedString's cost (hero.h).
+// CampaignFilename read charges readLengthPrefixedString's cost (map_io.h).
 VA(0x0048a310, 0xB1E)
 MAC_ADDRESS(0x098ec8, 0x6d4)  // SavedGameHeader::Load caller + member/helper graph
 void SCampaign::load(TAbstractFile* infile, int saveVersion)

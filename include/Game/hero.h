@@ -244,40 +244,6 @@ class boat;
 extern bool gbRetreatWin;
 extern bool gbSurrenderWin;
 
-// The length-prefixed string reader shared by the hero, map, quest and
-// campaign readers. The returned string's hidden pointer takes ECX and infile
-// takes EDX, as hero::load's call proves. The semantic name is provisional;
-// no Dreamcast symbol covers it. The body is the unoptimized SoD 3.1 game's
-// (0x4ef6b0, byte for byte at /ZI): the length is the one running count, and
-// each chunk's size is a conditional expression into a loop-scope local
-// beside the chunk. Mac 0x93f80 decodes the word with lwbrx straight after
-// the read.
-// It is an inline header function: its /Od copy is the COMDAT emitted after
-// its first referencing function (MapTextStruct::read, 0x4ef5e0) and before
-// the readValue<int> it references in turn, and retail's out-of-line copy
-// is customcampaign.obj's (the first in link order). Every caller still
-// calls it, but /Ob2 budget-tests and charges its body at each site:
-// ScenarioStruct::read's option constructors and type_quest's string
-// cleanups take retail's inline decisions only with that charge.
-VA(0x00485d90, 0x1BB)
-MAC_ADDRESS(0x093f48, 0xe8)  // anchor-caller(ScenarioStruct::Read +0x2b), retail-only
-inline std::string readLengthPrefixedString(TAbstractFile* infile)
-{
-    unsigned int remaining = readLittleEndianValue<unsigned int>(infile);
-    std::string text;
-    text.resize(remaining);
-    std::string::iterator dest = text.begin();
-    while (remaining > 0) {
-        char chunk[512];
-        unsigned int count = remaining < sizeof(chunk) ? remaining : sizeof(chunk);
-        infile->read(chunk, count);
-        std::copy(chunk, chunk + count, dest);
-        dest += count;
-        remaining -= count;
-    }
-    return text;
-}
-
 // 0x6aa9d8, defined in townmgr.cpp. hero.obj reads it at 0x4db7d3,
 // 0x4dd9f1, 0x4dda8d, 0x4e1bad and 0x4e1c13; SetupHeroView treats it as
 // the "hero list is suppressed" latch.
