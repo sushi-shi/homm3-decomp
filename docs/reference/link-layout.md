@@ -1971,11 +1971,34 @@ identify the two owners.
 | 0x55eda0, 0x55f460 | The river destructor precedes `getTilesetTraits`. The road placement destructor follows its deleting wrapper. |
 | 0x575a10 | All three vtables point between the bonus dialog's `CreateWin` and `CBitmapWidget::Draw`. The sprite widget's draw method precedes both. |
 
-No new row depends on a nearest-module estimate. The two candidate
-`erase` specializations at 0x54cdb0 belong to the same RMG object and
-the existing choice remains provisional. The library exception at
-0x61ce27 still needs its separate evidence because the verbose name is
-`".text"`.
+No new row depends on a nearest-module estimate. The library exception
+at 0x61ce27 still needs its separate evidence because the verbose name
+is `".text"`.
+
+### Three shared vector operations in the generator
+
+The calls establish the order independently of template names. For
+example, `mark_multiheaded_enemy` calls 0x54cdb0 at 0x41fea8,
+`TAdventureMapWindow` calls 0x54d120 at 0x401634, and
+`HandleGiftRequestMsg` calls 0x54d330 at 0x406b48. The paired code
+contains 23, 1,752 and 54 direct transfers to those groups respectively.
+
+* The 64-byte erase at 0x54cdb0 follows the point erase (0x54cd70)
+  and precedes byte insertion (0x54cdf0). The properties reference
+  erase precedes both. The zone and treasure definition pointer erases
+  are in the interval.
+* The two insertions follow the point list's `_Buynode` (0x54d0f0)
+  and precede the map position fill (0x54d580). The 528-byte group
+  comes before the 592-byte group. With the template zone pointer
+  representative already recorded for the former, only the point
+  insertion follows it. The vector insertion precedes it.
+
+These are constraints on equivalent groups. The image does not identify
+the original specialization within a group. For the two changed rows
+the first eligible members in the VC6 sort without survivor marks are
+the zone pointer erase and the point insertion (rmg.obj sections 718
+and 769 at 3358167b4). All three groups and their four neighbours now
+have the same addresses in the two images.
 
 ### The move predicate and two folded bodies
 

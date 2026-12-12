@@ -126,9 +126,9 @@ retail	module	symbol	size	relocs
 0x54c6f0	rmg.obj	?erase@?$vector@UTRmgVector@@V?$allocator@UTRmgVector@@@std@@@std@@QAEPAUTRmgVector@@PAU3@0@Z	64	0
 0x54c910	rmg.obj	?size@?$vector@UTRmgObjectPlacementRule@@V?$allocator@UTRmgObjectPlacementRule@@@std@@@std@@QBEIXZ	48	0
 0x54cba0	rmg.obj	?insert@?$vector@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAEPAUTRmgPoint@@PAU3@ABU3@@Z	464	10
-0x54cdb0	rmg.obj	?erase@?$vector@PAUTRmgObjectPropertiesRef@@V?$allocator@PAUTRmgObjectPropertiesRef@@@std@@@std@@QAEPAPAUTRmgObjectPropertiesRef@@PAPAU3@0@Z	64	0
+0x54cdb0	rmg.obj	?erase@?$vector@PAUTRmgZone@@V?$allocator@PAUTRmgZone@@@std@@@std@@QAEPAPAUTRmgZone@@PAPAU3@0@Z	64	0
 0x54d120	rmg.obj	?insert@?$vector@PAUTRmgTemplateZone@@V?$allocator@PAUTRmgTemplateZone@@@std@@@std@@QAEXPAPAUTRmgTemplateZone@@IABQAU3@@Z	528	2
-0x54d330	rmg.obj	?insert@?$vector@UTRmgVector@@V?$allocator@UTRmgVector@@@std@@@std@@QAEXPAUTRmgVector@@IABU3@@Z	592	2
+0x54d330	rmg.obj	?insert@?$vector@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAEXPAUTRmgPoint@@IABU3@@Z	592	2
 0x54d580	rmg.obj	?_Ufill@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@IAEXPAUTRmgMapPosition@@IABU3@@Z	64	0
 0x54d920	rmg.obj	?_Ucopy@?$vector@UTRmgZoneConnection@@V?$allocator@UTRmgZoneConnection@@@std@@@std@@IAEPAUTRmgZoneConnection@@PBU3@0PAU3@@Z	64	0
 0x54d9e0	rmg.obj	?copy@std@@YIPAUTRmgMapPosition@@PAU2@00@Z	64	0
