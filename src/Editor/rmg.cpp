@@ -4511,18 +4511,15 @@ void readRmgTemplateZones(
 //   counter r27 in both loops (compiled) and r30/r27 for two declarations:
 //   the seer-hut loop declares its own counter. The /Od SoD 3.1 game
 //   (0x604c70) also keeps the first three in one slot ([ebp-0x14]), so they
-//   share one counter `i` here (h3maped 99.87 -> 99.95). /Od puts the
-//   seer-hut index in that slot too, but Complete's game falls to 96.41 with
-//   it (retained inline calls move), and /Od's `continue` tests in both
-//   creature loops to 99.77 (the root cost below): both keep their
-//   Complete spelling.
-// - The root's cost must be 8011..8013 for the game's pattern (replay): at
-//   8010 the expansion of insert(pos, value) starts one site late (the
-//   artifact 0x45 and resource 0x4c registrations swap their retained call).
-//   The two creature loops are the same text, braced alike (the loop and
-//   its test), and the one-statement dwelling loop is not: 8012. That count
-//   is the retail fact; braces on either test alone or a closing `return;`
-//   (8011) measure the same, and the editor's bytes do not move with any.
+//   share one counter `i` here. /Od reuses it for the seer-hut subtype
+//   and skips negative levels with continue in both creature loops.
+// - The game's insert(pos, value) expansion starts one site late at a
+//   root cost of 8010. Reusing the counter alone changes the retained
+//   calls (96.41%), as do the two continues alone (99.77%). Both together
+//   with a reference to the border tent prototypes keep the game's calls
+//   and recover the editor's fourth tent store order (subtype, value,
+//   type, density). Reading size() directly off the indexed vector had
+//   type before value there. Handle and register choices were flat.
 // Both creature loops assign the count with if/else straight into the loop
 // counter: Mac branches to two separate count loads (unlike the dwelling
 // loop's one-armed overwrite), and the retail loop entries (mov/dec/test)
@@ -4532,22 +4529,6 @@ void readRmgTemplateZones(
 // Retail calls vector<type_treasure_def*>::insert(pos, n, value) at 0x54d120,
 // the pointer-vector body recruit.cpp labels for widget; `homm3 delink`
 // admits that fold once this caller matches.
-// Residual (h3maped 99.95): retail's first four key tents store subtype,
-// value, type, density and the fifth type, subtype, value, density; ours
-// has the fourth as subtype, type, value, density. No handle shift, phase,
-// coloring or priority state reproduces it (`vc6 states --knob
-// handles,phase,color,priority`, 2026-12-12: one assembly over the 64
-// shifts, 307 coloring decisions with no improving alternative). With one
-// earlier registration removed (diagnostic) the constant 10 stays in ESI
-// for the whole loop and every site stores in member order, so the order
-// follows how the cached constant is cut along the function. The /Od SoD
-// body (`odbuild diff`) differs from ours only in the two `continue`
-// tests and in the seer-hut loop, which counts in `i` and keeps the
-// creature countdown in a second int; the game keeps neither (above).
-// The editor keeps the fourth tent's store order with a while countdown
-// or explicit resize fill. A separate unsigned color counter costs
-// another store reorder (99.87%), and taking the count from the resized
-// vector changes the retained calls (88.45%).
 VA(0x00538B10, 0x2241)
 MAC_ADDRESS(0x2375f0, 0x4880)
 void type_random_map_generator::initializeObjectGenerators()
@@ -4561,10 +4542,10 @@ void type_random_map_generator::initializeObjectGenerators()
     else
         i = kNumRoECreatureTypes;
     for (; i--;) {
-        if (akCreatureTypeTraits[i].level >= 0) {
-            m_objectGenerators.push_back(
-                new type_black_box_creature_def(i));
-        }
+        if (akCreatureTypeTraits[i].level < 0)
+            continue;
+        m_objectGenerators.push_back(
+            new type_black_box_creature_def(i));
     }
 
     m_objectGenerators.push_back(
@@ -4592,7 +4573,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_black_box_spells_def(15000, 1, 5, eSchoolEarth));
     m_objectGenerators.push_back(new type_black_box_spells_def(30000, 1, 5, eSchoolAll));
 
-    i = m_objectPrototypes[BORDER_TENT].size();
+    const std::vector<TRmgObjectPropertiesRef*>& tents = m_objectPrototypes[BORDER_TENT];
+    i = tents.size();
     m_disabledKeyTents.resize(i);
     for (; i--;) {
         m_disabledKeyTents[i] = 0;
@@ -4675,31 +4657,31 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_scholar_def());
     m_objectGenerators.push_back(new type_treasure_def(SEA_CHEST, 0, 1500, 500));
 
-    for (int seerSubtype = 0; seerSubtype < m_objectPrototypes[SEER].size(); ++seerSubtype) {
+    for (i = 0; i < m_objectPrototypes[SEER].size(); ++i) {
         int creature;
         if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
             creature = kNumCreatureTypes;
         else
             creature = kNumRoECreatureTypes;
         for (; creature--;) {
-            if (akCreatureTypeTraits[creature].level >= 0) {
-                m_objectGenerators.push_back(
-                    new type_quest_creature_def(creature, seerSubtype));
-            }
+            if (akCreatureTypeTraits[creature].level < 0)
+                continue;
+            m_objectGenerators.push_back(
+                new type_quest_creature_def(creature, i));
         }
 
         m_objectGenerators.push_back(
-            new type_quest_experience_def(5000, seerSubtype));
+            new type_quest_experience_def(5000, i));
         m_objectGenerators.push_back(
-            new type_quest_experience_def(10000, seerSubtype));
+            new type_quest_experience_def(10000, i));
         m_objectGenerators.push_back(
-            new type_quest_experience_def(15000, seerSubtype));
+            new type_quest_experience_def(15000, i));
         m_objectGenerators.push_back(
-            new type_quest_experience_def(20000, seerSubtype));
-        m_objectGenerators.push_back(new type_quest_gold_def(5000, seerSubtype));
-        m_objectGenerators.push_back(new type_quest_gold_def(10000, seerSubtype));
-        m_objectGenerators.push_back(new type_quest_gold_def(15000, seerSubtype));
-        m_objectGenerators.push_back(new type_quest_gold_def(20000, seerSubtype));
+            new type_quest_experience_def(20000, i));
+        m_objectGenerators.push_back(new type_quest_gold_def(5000, i));
+        m_objectGenerators.push_back(new type_quest_gold_def(10000, i));
+        m_objectGenerators.push_back(new type_quest_gold_def(15000, i));
+        m_objectGenerators.push_back(new type_quest_gold_def(20000, i));
     }
 
     m_objectGenerators.push_back(new type_treasure_def(SEPULCHER, 0, 1000, 100));
