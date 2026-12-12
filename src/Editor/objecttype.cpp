@@ -182,11 +182,11 @@ bool TCategorySlotTraits::contains(const TObjectType& objectType) const
 // Where retail emits each constructor says how it was written. A constructor
 // defined in its class is emitted behind the first function that calls it,
 // here the first initializer of its class, ahead of that initializer's atexit
-// stub: 0x514280 g_dirtSlotTraits' initializer, 0x5142a0 the constructor,
+// stub: 0x514280 kSlotDirtTraits' initializer, 0x5142a0 the constructor,
 // 0x5142c0 the deleting destructor its vtable needs, 0x5142f0 the stub; and
-// 0x5144f0 g_townSlotTraits', 0x514510 the constructor, 0x514540 the
+// 0x5144f0 kSlotTownsTraits', 0x514510 the constructor, 0x514540 the
 // stub. An implicit constructor follows the stub instead: 0x514480
-// g_allTerrainSlotTraits' initializer, 0x5144a0 its stub, 0x5144b0 the
+// kSlotAllTerrainTraits' initializer, 0x5144a0 its stub, 0x5144b0 the
 // constructor, 0x5144c0 the deleting destructor. Defined out of line ahead of
 // the objects, all three bodies would precede every initializer. Loki agrees:
 // its two user constructors close ObjectType.o's own code (0x81a75b8,
@@ -208,22 +208,26 @@ VA_COMPGEN(0x00514530, 0x7, IMPLICIT_DTOR, TCategorySlotTraits)
 
 namespace {
 
-// The fifteen traits objects, in the order their dynamic initializers run.
-DATA(0x0069cb30) TTerrainSlotTraits g_dirtSlotTraits(eTerrainDirt);
-DATA(0x0069cb38) TTerrainSlotTraits g_sandSlotTraits(eTerrainSand);
-DATA(0x0069cb10) TTerrainSlotTraits g_grassSlotTraits(eTerrainGrass);
-DATA(0x0069caf8) TTerrainSlotTraits g_snowSlotTraits(eTerrainSnow);
-DATA(0x0069cb28) TTerrainSlotTraits g_swampSlotTraits(eTerrainSwamp);
-DATA(0x0069cac8) TTerrainSlotTraits g_roughSlotTraits(eTerrainRough);
-DATA(0x0069cad8) TTerrainSlotTraits g_subterraneanSlotTraits(eTerrainSubterranean);
-DATA(0x0069cad0) TTerrainSlotTraits g_lavaSlotTraits(eTerrainLava);
-DATA(0x0069cb20) TTerrainSlotTraits g_waterSlotTraits(eTerrainWater);
-DATA(0x0069cae0) TAllTerrainSlotTraits g_allTerrainSlotTraits;
-DATA(0x0069cb18) TCategorySlotTraits g_townSlotTraits(eCategoryTown);
-DATA(0x0069caf0) TCategorySlotTraits g_monsterSlotTraits(eCategoryMonster);
-DATA(0x0069cae8) TCategorySlotTraits g_heroSlotTraits(eCategoryHero);
-DATA(0x0069cb08) TCategorySlotTraits g_artifactSlotTraits(eCategoryArtifact);
-DATA(0x0069cb00) TCategorySlotTraits g_treasureSlotTraits(eCategoryTreasure);
+// The fifteen initializers run in slot order. Loki names eSlotHeroes
+// and apObjectSlotTraits. As with TerrainPlacement.cpp's kDirtTraits,
+// one spelling rule (eSlotX -> kSlotXTraits) reproduces the order of
+// the whole group inside the anonymous namespace in both images.
+// No individual object name survives in the symbols.
+DATA(0x0069cb30) TTerrainSlotTraits kSlotDirtTraits(eTerrainDirt);
+DATA(0x0069cb38) TTerrainSlotTraits kSlotSandTraits(eTerrainSand);
+DATA(0x0069cb10) TTerrainSlotTraits kSlotGrassTraits(eTerrainGrass);
+DATA(0x0069caf8) TTerrainSlotTraits kSlotSnowTraits(eTerrainSnow);
+DATA(0x0069cb28) TTerrainSlotTraits kSlotSwampTraits(eTerrainSwamp);
+DATA(0x0069cac8) TTerrainSlotTraits kSlotRoughTraits(eTerrainRough);
+DATA(0x0069cad8) TTerrainSlotTraits kSlotSubterraneanTraits(eTerrainSubterranean);
+DATA(0x0069cad0) TTerrainSlotTraits kSlotLavaTraits(eTerrainLava);
+DATA(0x0069cb20) TTerrainSlotTraits kSlotWaterTraits(eTerrainWater);
+DATA(0x0069cae0) TAllTerrainSlotTraits kSlotAllTerrainTraits;
+DATA(0x0069cb18) TCategorySlotTraits kSlotTownsTraits(eCategoryTown);
+DATA(0x0069caf0) TCategorySlotTraits kSlotMonstersTraits(eCategoryMonster);
+DATA(0x0069cae8) TCategorySlotTraits kSlotHeroesTraits(eCategoryHero);
+DATA(0x0069cb08) TCategorySlotTraits kSlotArtifactsTraits(eCategoryArtifact);
+DATA(0x0069cb00) TCategorySlotTraits kSlotTreasuresTraits(eCategoryTreasure);
 
 } // namespace
 
@@ -316,14 +320,14 @@ TObjectType& TObjectType::setImageName(
 // maskExtension (0x640280) between kMaxObjHeight (0x64027c) and this table.
 DATA(0x00640288)
 TObjectSlotTraits* const apObjectSlotTraits[kNumObjectSlots] = {
-    &g_dirtSlotTraits,         &g_sandSlotTraits,
-    &g_grassSlotTraits,        &g_snowSlotTraits,
-    &g_swampSlotTraits,        &g_roughSlotTraits,
-    &g_subterraneanSlotTraits, &g_lavaSlotTraits,
-    &g_waterSlotTraits,        &g_allTerrainSlotTraits,
-    &g_townSlotTraits,    &g_monsterSlotTraits,
-    &g_heroSlotTraits,    &g_artifactSlotTraits,
-    &g_treasureSlotTraits
+    &kSlotDirtTraits,          &kSlotSandTraits,
+    &kSlotGrassTraits,         &kSlotSnowTraits,
+    &kSlotSwampTraits,         &kSlotRoughTraits,
+    &kSlotSubterraneanTraits,  &kSlotLavaTraits,
+    &kSlotWaterTraits,         &kSlotAllTerrainTraits,
+    &kSlotTownsTraits,         &kSlotMonstersTraits,
+    &kSlotHeroesTraits,        &kSlotArtifactsTraits,
+    &kSlotTreasuresTraits
 };
 
 VA(0x00514960, 0xAD)

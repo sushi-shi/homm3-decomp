@@ -1939,6 +1939,33 @@ registry object where the query itself is unused. The retained
 `bitset<10>::test` belongs at 0x5166e0 after the stream buffer
 constructor.
 
+### Palette slots in ObjectType.cpp
+
+The initializers at 0x514280..0x5145e0 and the pointers at 0x640288
+identify the same fifteen objects in slot order. Loki preserves
+`apObjectSlotTraits` and the plural `eSlotHeroes`. Applying the terrain
+rules' naming pattern to the enumeration gives `kSlotDirtTraits` through
+`kSlotTreasuresTraits`. The identifiers are inferred as a family.
+
+The VC6 [namespace walk](../vc6/data-layout.md) then predicts the
+permutation below in both images, starting at 0x69cac8 in the game and
+0x5a22e8 in the map editor. No name needs an individual exception.
+
+| Members in address order | Namespace buckets |
+| --- | --- |
+| Rough, Lava, Subterranean, AllTerrain, Heroes | 12, 23, 24, 28, 31 |
+| Monsters, Snow, Treasures, Artifacts, Grass | 42, 87, 89, 124, 171 |
+| Towns, Water, Swamp, Dirt, Sand | 225, 231, 235, 244, 251 |
+
+This recovers the order within the group. In the game the whole namespace
+must come between the dirt and snow masks, the registry guard between
+swamp and subterranean, and the registry itself after sand. With the
+current local names, `Game\ObjectType.cpp` at 01:27:51 UTC on September 1
+would do this. That is a conditional prediction. The game has no type
+descriptor for this namespace, the assumed batch boundaries come from
+different projects, and the editor still reverses the registry and the
+empty string. The game's compile clock and path are unchanged.
+
 ### Fold groups after recovering the shared methods
 
 The verbose game link at 75a268e8a has 211 groups. The table still uses
