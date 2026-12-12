@@ -1785,6 +1785,44 @@ group's two retail bodies come from the bonuses' `getIconIndex`, still
 in-class).
 
 
+### Fold groups after recovering the shared methods
+
+The verbose game link at 75a268e8a has 211 groups. The table still uses
+the [ICF comparator](#fold-survivors-as-a-link-step-lane-ol3-2026-12-12).
+This records which identical copy survived. It does not reconstruct the
+unreferenced input to stock LINK's sort.
+
+The four bodies at 0x48db70, 0x4e64f0, 0x5324b0 and 0x58fe80 now have
+one definition each. In particular `SCampaign` no longer requires a
+second copy constructor for `vector<int>` beside the hero ID one.
+Two pairs of former groups merged. The remaining bodies are
+`t_start_bonus::setTown` at 0x485d80 after `getStartingHeroId`, and
+`inputManager::Main` at 0x4ec560 between `Close` and `Flush`.
+
+The following rows use the retail references to each group and the
+distinct contributions on either side. The earlier guesses for 0x47a670
+and 0x48d940 assigned them to the resource manager and event records.
+The spell set and the [campaign vector](#the-campaigns-four-byte-vector-fill)
+identify the two owners.
+
+| Retail body | Evidence for the copy |
+| --- | --- |
+| 0x45b140, 0x45bad0 | The map destructor lies between the briefing destructor and `DoModal`. The region getter lies between the loss condition constructor and `get_campaign_name`. |
+| 0x473600 | The combat window's string pointer insertion follows `_Freeze` and precedes its final initializer. See [the four insertions](#four-copies-of-the-528-byte-vector-insertion). |
+| 0x47a670 | The spell set's `begin` closes the command object after `HandleCombatPlayerDrop`. |
+| 0x48d940 | The campaign's hero ID fill lies between the nested vector and hero fills. |
+| 0x49a680, 0x49a9b0, 0x49acf0, 0x49af30, 0x49b180 | Each event type getter follows its record's factory and precedes its load or replay method. The quest vtables point to those same bodies. |
+| 0x510850, 0x510870, 0x510890 | The edit focus methods lie between `CMPEdit::OnKeyPress` and the input dialog destructor. |
+| 0x557900, 0x5ff8d0 | The message handler getter precedes its setter. The hero window getter lies between `WindowHandler` and `SetHelpText`. |
+| 0x55eda0, 0x55f460 | The river destructor precedes `getTilesetTraits`. The road placement destructor follows its deleting wrapper. |
+| 0x575a10 | All three vtables point between the bonus dialog's `CreateWin` and `CBitmapWidget::Draw`. The sprite widget's draw method precedes both. |
+
+No new row depends on a nearest-module estimate. The two candidate
+`erase` specializations at 0x54cdb0 belong to the same RMG object and
+the existing choice remains provisional. The library exception at
+0x61ce27 still needs its separate evidence because the verbose name is
+`".text"`.
+
 ## Count-sensitive functions
 
 Functions whose current score moved although their own tokens did not: a

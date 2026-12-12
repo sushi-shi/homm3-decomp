@@ -30,26 +30,27 @@ retail	module	symbol	size	relocs
 0x4504b0	border.obj	?GetRealHeight@bitmapBorder@@UBEHXZ	16	0
 0x454050	bottomviewsubwindow.obj	?overflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	16	0
 0x454060	bottomviewsubwindow.obj	?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	16	0
+0x45b140	campaignbrief.obj	??1?$map@HUtype_map_hero_info@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@@@3@@std@@QAE@XZ	112	9
+0x45bad0	campaignbrief.obj	?getRegionDescription@ScenarioStruct@TCampaignBrief@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	320	12
 0x4601f0	campaignwindow.obj	??4?$vector@Utype_artifact@@V?$allocator@Utype_artifact@@@std@@@std@@QAEAAV01@ABV01@@Z	432	2
 0x46a650	cmbtmgr.obj	??1?$vector@_NV?$allocator@_N@std@@@std@@QAE@XZ	48	1
 0x46b1a0	cmbtmgr.obj	?_Ucopy@?$vector@UTObstacle@combatManager@@V?$allocator@UTObstacle@combatManager@@@std@@@std@@IAEPAUTObstacle@combatManager@@PBU34@0PAU34@@Z	64	0
 0x46b1e0	cmbtmgr.obj	?_Ufill@?$vector@UTObstacle@combatManager@@V?$allocator@UTObstacle@combatManager@@@std@@@std@@IAEXPAUTObstacle@combatManager@@IABU34@@Z	64	0
 0x46bf90	combatcontrolsubwindow.obj	?DisableAllButtons@type_combat_sub_window@@UAEXXZ	192	9
 0x472890	combatwindow.obj	??1CCombatChatEdit@@UAE@XZ	16	1
-0x47a670	resourcemanager.obj	?begin@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@XZ	32	0
+0x473600	combatwindow.obj	?insert@?$vector@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXPAPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@IABQAV32@@Z	528	2
+0x47a670	command.obj	?begin@?$_Tree@W4SpellID@@W41@U_Kfn@?$set@W4SpellID@@U?$less@W4SpellID@@@std@@V?$allocator@W4SpellID@@@3@@std@@U?$less@W4SpellID@@@4@V?$allocator@W4SpellID@@@4@@std@@QAE?AViterator@12@XZ	32	0
 0x47b7b0	creaturetype.obj	??1TAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\Game\creaturetype.cpp214612315@@QAE@XZ	16	1
 0x484620	customcampaign.obj	?usesBitmapIcon@t_start_building_bonus@@UBE_NXZ	16	0
 0x484d50	customcampaign.obj	?usesBitmapIcon@t_start_resource_bonus@@UBE_NXZ	16	0
 0x485340	customcampaign.obj	??_Gt_start_spell_bonus@@UAEPAXI@Z	48	2
 0x485370	customcampaign.obj	??1t_start_spell_bonus@@UAE@XZ	16	1
 0x485a30	customcampaign.obj	?usesBitmapIcon@t_crossover_options@@UBE_NH@Z	16	0
-0x485d80	customcampaign.obj	?apply@t_crossover_options@@UAEXPAX@Z	16	0
 0x485d80	customcampaign.obj	?setTown@t_start_bonus@@UAEXH@Z	16	0
 0x487e00	customcampaign.obj	??1TStreamBufFile@@UAE@XZ	16	1
 0x48b440	customcampaign.obj	?size@?$vector@UCampaignScenarioInfo@@V?$allocator@UCampaignScenarioInfo@@@std@@@std@@QBEIXZ	48	0
 0x48b4a0	customcampaign.obj	?clear@?$vector@PAUScenarioStruct@TCampaignBrief@@V?$allocator@PAUScenarioStruct@TCampaignBrief@@@std@@@std@@QAEXXZ	64	0
-0x48d940	event_record.obj	?_Ufill@?$vector@PAVtype_event_record@@V?$allocator@PAVtype_event_record@@@std@@@std@@IAEXPAPAVtype_event_record@@IABQAV3@@Z	48	0
-0x48db70	customcampaign.obj	?_Ufill@?$vector@_NV?$allocator@_N@std@@@std@@IAEXPA_NIAB_N@Z	48	0
+0x48d940	customcampaign.obj	?_Ufill@?$vector@W4THeroID@@V?$allocator@W4THeroID@@@std@@@std@@IAEXPAW4THeroID@@IABW43@@Z	48	0
 0x48dba0	customcampaign.obj	?_Ucopy@?$vector@UTCampaignCrossoverChoice@@V?$allocator@UTCampaignCrossoverChoice@@@std@@@std@@IAEPAUTCampaignCrossoverChoice@@PBU3@0PAU3@@Z	64	0
 0x48dbe0	customcampaign.obj	?_Ufill@?$vector@UTCampaignCrossoverChoice@@V?$allocator@UTCampaignCrossoverChoice@@@std@@@std@@IAEXPAUTCampaignCrossoverChoice@@IABU3@@Z	48	0
 0x48dc10	customcampaign.obj	?_Ucopy@?$vector@UTCampaignHeroChoice@@V?$allocator@UTCampaignHeroChoice@@@std@@@std@@IAEPAUTCampaignHeroChoice@@PBU3@0PAU3@@Z	64	0
@@ -65,7 +66,12 @@ retail	module	symbol	size	relocs
 0x499fe0	dxplay.obj	?Put@?$CAutoArray@VCDPlayAddressElement@@@@UAE_NKPAVCDPlayAddressElement@@@Z	48	0
 0x49a010	dxplay.obj	?GetCount@?$CAutoArray@VCDPlayAddressElement@@@@UAEKXZ	16	0
 0x49a620	event_record.obj	??_Gtype_record_move_hero@@UAEPAXI@Z	48	2
+0x49a680	event_record.obj	?get_type@type_record_move_hero@@UBE?AW4type_event_record_type@@XZ	16	0
+0x49a9b0	event_record.obj	?get_type@type_record_teleport@@UBE?AW4type_event_record_type@@XZ	16	0
 0x49abe0	event_record.obj	??1type_record_claim_town@@UAE@XZ	16	1
+0x49acf0	event_record.obj	?get_type@type_record_hide_boat@@UBE?AW4type_event_record_type@@XZ	16	0
+0x49af30	event_record.obj	?get_type@type_record_show_boat@@UBE?AW4type_event_record_type@@XZ	16	0
+0x49b180	event_record.obj	?get_type@type_record_erase@@UBE?AW4type_event_record_type@@XZ	16	0
 0x4af330	events.obj	?size@?$vector@Utype_dialog_resource@@V?$allocator@Utype_dialog_resource@@@std@@@std@@QBEIXZ	32	0
 0x4af4e0	events.obj	?size@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QBEIXZ	32	0
 0x4b6be0	forcefeedback.obj	??1t_create_failure@t_enclosure@force_feedback@@UAE@XZ	80	3
@@ -83,19 +89,20 @@ retail	module	symbol	size	relocs
 0x4d2ac0	game.obj	?save_vector@@YI_NPAVTAbstractFile@@AAV?$vector@Utype_point@@V?$allocator@Utype_point@@@std@@@std@@@Z	96	0
 0x4d4a60	game.obj	?_Ufill@?$vector@Utype_university@@V?$allocator@Utype_university@@@std@@@std@@IAEXPAUtype_university@@IABU3@@Z	64	0
 0x4d4aa0	game.obj	?resize@?$vector@JV?$allocator@J@std@@@std@@QAEXIABJ@Z	512	11
-0x4e64f0	hero.obj	?end@?$vector@PAVwidget@@V?$allocator@PAVwidget@@@std@@@std@@QAEPAPAVwidget@@XZ	16	0
 0x4e6500	hero.obj	?push_back@?$vector@PAVwidget@@V?$allocator@PAVwidget@@@std@@@std@@QAEXABQAVwidget@@@Z	448	9
 0x4eab10	iconwdgt.obj	?handle_click@iconWidget@@UAE_N_N0@Z	16	0
 0x4eab20	iconwdgt.obj	?GetRealWidth@iconWidget@@UBEHXZ	16	0
 0x4eab30	iconwdgt.obj	?GetRealHeight@iconWidget@@UBEHXZ	16	0
 0x4ec560	inputmgr.obj	?Main@inputManager@@UAEHAAUmessage@@@Z	16	0
-0x4ec560	seerhut.obj	?getAIPaymentValue@type_quest@@UAEHH@Z	16	0
 0x4fca60	mapcell.obj	??1TTownEvent@@QAE@XZ	64	1
 0x5086d0	mapcell.obj	?erase@?$vector@UHeroPlaceholderData@@V?$allocator@UHeroPlaceholderData@@@std@@@std@@QAEPAUHeroPlaceholderData@@PAU3@0@Z	96	0
 0x5089e0	mapcell.obj	?insert@?$vector@UHeroPlaceholderData@@V?$allocator@UHeroPlaceholderData@@@std@@@std@@QAEXPAUHeroPlaceholderData@@IABU3@@Z	784	2
 0x5093c0	mapcell.obj	?copy@std@@YIPAW4TArtifact@@PAW42@00@Z	48	0
 0x50ac00	mapcell.obj	??4?$vector@W4SpellID@@V?$allocator@W4SpellID@@@std@@@std@@QAEAAV01@ABV01@@Z	400	2
 0x50b230	misc.obj	?Random@@YIHHH@Z	48	1
+0x510850	multiplayerwindow.obj	?OnNextEdit@CMPEdit@@UAEXXZ	32	1
+0x510870	multiplayerwindow.obj	?OnPrevEdit@CMPEdit@@UAEXXZ	32	1
+0x510890	multiplayerwindow.obj	?SetFocus@CMPEdit@@UAEX_N@Z	16	1
 0x5125d0	multiplayerwindow.obj	?Delete@?$CAutoArray@VCDPlaySession@@@@UAE_NK@Z	64	0
 0x512610	multiplayerwindow.obj	?Insert@?$CAutoArray@VCDPlaySession@@@@UAE_NKPAVCDPlaySession@@@Z	96	0
 0x5144c0	objecttype.obj	??_GTAllTerrainSlotTraits@?%C:\Dev\Heroes 3 Exp 2\Game\objecttype.cpp2716913891@@UAEPAXI@Z	48	2
@@ -107,7 +114,6 @@ retail	module	symbol	size	relocs
 0x51b150	objecttype.obj	??0?$pair@Viterator@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@_N@std@@QAE@ABViterator@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@1@AB_N@Z	32	0
 0x524360	philai.obj	??0philAI@@QAE@XZ	16	0
 0x530d30	quicktownwindow.obj	?QuickWindowWait@TQuickTownWindow@@QAEXXZ	16	2
-0x5324b0	rmg.obj	?getTerrain@type_road_map@@UAEHABV?$TPoint@I@@@Z	48	0
 0x532790	rmg.obj	?getSize@type_river_map@@UAE?AV?$TPoint@I@@XZ	48	0
 0x533590	rmg.obj	??_Gtype_resource_lump@@UAEPAXI@Z	48	2
 0x5338d0	rmg.obj	??1type_key_tent@@UAE@XZ	16	1
@@ -132,6 +138,7 @@ retail	module	symbol	size	relocs
 0x5543f0	remote.obj	?IgnoreKey@CChatEdit@@UAE_NPAUmessage@@@Z	16	0
 0x557310	remote.obj	??_GCSaveScreen@@UAEPAXI@Z	48	2
 0x557340	remote.obj	??1CSaveScreen@@UAE@XZ	16	1
+0x557900	remote.obj	?GetAbortPopupMsg@CNetMsgHandler@@UAEPAVCNetMsg@@XZ	16	0
 0x557fc0	remote.obj	??1CHourGlass@@QAE@XZ	32	3
 0x557fe0	remote.obj	??1?$deque@PAVCNetMsg@@V?$allocator@PAVCNetMsg@@@std@@@std@@QAE@XZ	160	2
 0x558350	remote.obj	??1?$CAutoArray@VCDPlaySession@@@@UAE@XZ	96	3
@@ -139,10 +146,12 @@ retail	module	symbol	size	relocs
 0x5586d0	remote.obj	??0const_iterator@?$deque@PAVCNetMsg@@V?$allocator@PAVCNetMsg@@@std@@@std@@QAE@PAPAVCNetMsg@@PAPAPAV3@@Z	48	0
 0x559140	resourcemanager.obj	?write@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\src\ResourceManager\resourcemanager.cpp210562102@ResourceManager@@UAEHPBXH@Z	16	0
 0x55a7d0	resourcemanager.obj	??_Gt_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\src\ResourceManager\resourcemanager.cpp210562102@ResourceManager@@UAEPAXI@Z	48	2
+0x55eda0	rmg_river.obj	??1TRiverOp@@UAE@XZ	16	1
 0x55edc0	rmg_river.obj	?setTile@TRiverOp@@UAEXABV?$TPoint@I@@ABUTRmgTerrainTile@@@Z	64	0
 0x55ee00	rmg_river.obj	?isBlocked@TRiverOp@@UAEHABV?$TPoint@I@@@Z	48	0
 0x55f330	rmg_road.obj	?setLineType@TRoadOp@@UAEXABV?$TPoint@I@@H@Z	32	0
 0x55f350	rmg_road.obj	?getTile@TRoadOp@@UAEXABV?$TPoint@I@@AAUTRmgTerrainTile@@@Z	64	0
+0x55f460	rmg_road.obj	??1TRoadPlacementOp@@UAE@XZ	16	1
 0x55fd70	sacrifice_window.obj	??_Gtype_army_slot_widget@@UAEPAXI@Z	48	2
 0x5654b0	sacrifice_window.obj	??1type_transformer_slot@@UAE@XZ	16	1
 0x5666f0	sacrifice_window.obj	?WindowHandler@type_skeleton_window@@UAEHAAUmessage@@@Z	48	3
@@ -157,6 +166,7 @@ retail	module	symbol	size	relocs
 0x572810	seerhut.obj	?questType@type_belong_to_player_quest@@UAEHXZ	16	0
 0x574ce0	seerhut.obj	?_Ucopy@?$vector@W4TCreatureType@@V?$allocator@W4TCreatureType@@@std@@@std@@IAEPAW4TCreatureType@@PBW43@0PAW43@@Z	48	0
 0x5757b0	singleselectionpopups.obj	??_GCSpriteWidget@@UAEPAXI@Z	48	2
+0x575a10	singleselectionpopups.obj	?Main@CBitmapWidget@@UAEHAAUmessage@@@Z	16	1
 0x575a60	singleselectionpopups.obj	??1CBitmapWidget@@UAE@XZ	16	1
 0x575e30	singleselectionpopups.obj	??_GCTownDlg@@UAEPAXI@Z	48	2
 0x576530	singleselectionpopups.obj	??1CSingleSelPopup@@UAE@XZ	16	1
@@ -166,7 +176,6 @@ retail	module	symbol	size	relocs
 0x57d100	singleselectionwindow.obj	??_GCSaveGameEdit@@UAEPAXI@Z	48	2
 0x57d160	singleselectionwindow.obj	??1CSingleSelectionNetMsgHandler@@UAE@XZ	16	1
 0x58f160	singleselectionwindow.obj	?copy@std@@YIPAUGameSelectionHeadersStruct@@PBU2@0PAU2@@Z	800	11
-0x58fe80	singleselectionwindow.obj	??0?$vector@W4THeroID@@V?$allocator@W4THeroID@@@std@@@std@@QAE@ABV01@@Z	112	1
 0x5afd70	swapmgr.obj	??1CHeroUpdateMsg@@QAE@XZ	128	2
 0x5b3850	rmg_terrain.obj	??1TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Game\rmg_terrain.cpp2585031791@@UAE@XZ	16	1
 0x5b3a50	rmg_terrain.obj	??_GTRockTraits@?%C:\Dev\Heroes 3 Exp 2\Game\rmg_terrain.cpp2585031791@@UAEPAXI@Z	48	2
@@ -176,6 +185,7 @@ retail	module	symbol	size	relocs
 0x5c1460	town.obj	?get_army@town@@QAEAAVarmyGroup@@XZ	64	1
 0x5ef460	university_window.obj	??_Gtype_university_skill_button@@UAEPAXI@Z	48	2
 0x5f1180	university_window.obj	?ExitDialog@type_university_window@@UAEHAAUmessage@@@Z	48	1
+0x5ff8d0	window.obj	?GetRolloverWidget@CHeroWindowEx@@MAEPAVtextWidget@@XZ	16	0
 0x60cdb0	libcpmt.lib(iostream.obj)	?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ	74	1
 0x60d4e1	libcpmt.lib(wiostrea.obj)	?overflow@?$basic_streambuf@GU?$char_traits@G@std@@@std@@MAEGG@Z	7	0
 0x60ddfc	libcpmt.lib(xstod.obj)	__Stof	21	1
