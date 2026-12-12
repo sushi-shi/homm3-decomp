@@ -3398,6 +3398,10 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
 // The insult test repeats human_player, as the /Od SoD 3.1 body (0x521160)
 // does (byte-flat here). Its stack homes are a TU handle-state window
 // (99.95 outside it: exact at +3..+63 handles before akCreatureTypeTraits).
+// 2026-12-12 (lane OW): the SoD 3.1 initializers without `focusable` (border,
+// textWidget, iconWidget: three handles fewer) put it at 99.95; SoD's third
+// CNetPlayerInfo constructor argument (struct.h) and Dreamcast's
+// widget::EQualifiers bring it back.
 VA(0x004a7250, 0x36F)
 DC_ADDRESS(0x096eec, 0x258)
 MAC_ADDRESS(0x0b40ac, 0x330)

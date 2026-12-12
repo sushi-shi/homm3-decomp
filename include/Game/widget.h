@@ -117,6 +117,12 @@ public:
         WIDGET_SET_COLORIZE = 63,
         WIDGET_SET_FOCUS = 64
     };
+    // Dreamcast widget::EQualifiers, verbatim (the class's field list has
+    // it after EReturnCodes). No Complete body names it.
+    enum EQualifiers {
+        WIDGET_SINGLE_CLICK = 1,
+        WIDGET_DOUBLE_CLICK = 2
+    };
     // Retail body 0x5fe410 (dc 0x196bd4) - the default ctor really is
     // emitted; it is not an inlined-away static.
     widget();

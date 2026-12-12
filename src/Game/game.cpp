@@ -8985,6 +8985,10 @@ void game::ProcessOnMapHeroes()
 // their /Od forms (saveVictoryCondition's writeValue calls, GetRandomSpell,
 // GiveArmy, ResetAllPlayerVisibility), which moves the "data\\orig.dat"
 // literal's handle into the window; LoadMap stays exact.
+// 2026-12-12 (lane OW): 99.98 with the SoD 3.1 initializers without
+// `focusable` (two handles fewer ahead of it); exact again with SoD's third
+// CNetPlayerInfo constructor argument and Dreamcast's widget::EQualifiers
+// (+4), inside `vc6 states`' +1..+3 / +11..+14 window.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
