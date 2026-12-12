@@ -3073,7 +3073,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
                     if (skip)
                         count--;
                     out += (count + 1) / 2;
-                    skip = count & 1;
+                    skip = (count & 1) != 0;
                     break;
                 }
                 }
@@ -3309,7 +3309,7 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                             if (skip)
                                 count--;
                             out += (count + 1) / 2;
-                            skip = count & 1;
+                            skip = (count & 1) != 0;
                         }
                         remaining -= runLength;
                         if (remaining == 0)
@@ -3395,7 +3395,7 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                             if (skip)
                                 count--;
                             out -= (count + 1) / 2;
-                            skip = count & 1;
+                            skip = (count & 1) != 0;
                         }
                         remaining -= runLength;
                         if (remaining == 0)
@@ -3483,7 +3483,7 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                             if (skip)
                                 count--;
                             out += (count + 1) / 2;
-                            skip = count & 1;
+                            skip = (count & 1) != 0;
                         }
                         remaining -= runLength;
                         if (remaining == 0)
@@ -3569,7 +3569,7 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                             if (skip)
                                 count--;
                             out -= (count + 1) / 2;
-                            skip = count & 1;
+                            skip = (count & 1) != 0;
                         }
                         remaining -= runLength;
                         if (remaining == 0)

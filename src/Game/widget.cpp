@@ -306,10 +306,13 @@ void widget::enable(bool arg)
 DATA(0x006aac68)
 widget* widget::last_hover_widget;
 
-// Complete-only sleep/wake hook: widget's vtable slot 12, shared with the
-// empty one-argument body. The body stays out of the header:
+// Sleep/wake hook, absent from Dreamcast: widget's vtable slot 12, shared
+// with the empty one-argument body. The body stays out of the header:
 // button::onSleepChange keeps its qualified base call.
+// The flag is one byte: the /Od SoD 3.1 button override (0x4a09a0) loads it
+// `mov al, [ebp+8]` before forwarding it (retail's /O2 forwards the whole
+// slot either way), as heroWindow's hook of the same name takes.
 MAC_ADDRESS(0x20ac58, 0x4)
-void widget::onSleepChange(int goToSleep)
+void widget::onSleepChange(bool goToSleep)
 {
 }

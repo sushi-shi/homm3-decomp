@@ -96,7 +96,7 @@ public:
     void clear_hotkeys();
     // widget slot 12, overridden at 0x456a10 - the only override of it
     // in the image. Descriptive name inherited from widget.h.
-    virtual void onSleepChange(int goToSleep);
+    virtual void onSleepChange(bool goToSleep);
     void SetPlayerPaletteColors(int whichPlayer);
 };
 

@@ -2994,7 +2994,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // Complete has one customName guard, stores 1, then copies with strcpy;
     // DC's bounded copy and isRandomHero guard are DC-only.
     if (customName) {
-        hero_data->bCustomName = 1;
+        hero_data->bCustomName = true;
         strcpy(hero_data->Name, tempText);
     }
 
@@ -3009,14 +3009,14 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (char_buffer) {
         char_buffer = readValue<char>(infile);
         if (!isRandomHero || gbInCampaign) {
-            hero_data->bCustomPortraitNumber = 1;
+            hero_data->bCustomPortraitNumber = true;
             hero_data->PortraitNumber = char_buffer;
         }
     }
 
     char_buffer = readValue<char>(infile);
     if (char_buffer) {
-        hero_data->bCustomSecondarySkills = 1;
+        hero_data->bCustomSecondarySkills = true;
         int_buffer = readLittleEndianValue<int>(infile);
         hero_data->NumSecondarySkills = int_buffer;
         for (x = 0; x < hero_data->NumSecondarySkills; ++x) {
@@ -3029,7 +3029,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     char_buffer = readValue<char>(infile);
     if (char_buffer) {
-        hero_data->bCustomArmies = 1;
+        hero_data->bCustomArmies = true;
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             hero_data->armies[x] =
                 readMapCreatureId(infile, mapVersion);
@@ -3044,7 +3044,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     char_buffer = readValue<char>(infile);
     if (char_buffer) {
-        hero_data->bCustomArtifacts = 1;
+        hero_data->bCustomArtifacts = true;
 
         // Eighteen equipped positions before Shadow of Death, nineteen after.
         count = (gpGame->sMapHeader.iVersion

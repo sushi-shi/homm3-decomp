@@ -15,12 +15,17 @@ class town;
 struct VictoryConditionStruct {
 public:
     // Dreamcast records Type, AllowNormalVictory and AppliesToComputer (and
-    // LossConditionStruct::Type) as plain char. NewSMapHeader::Save's inline
-    // budget moves with the type: its note records the form that is exact
-    // with plain char.
+    // LossConditionStruct::Type) as plain char, in its older 36-byte record.
+    // NewSMapHeader::Save's inline budget moves with Type's type: its note
+    // records the form that is exact with plain char.
     char Type;
-    char AllowNormalVictory;
-    char AppliesToComputer;
+    // The two flags are bool: the /Od SoD 3.1 game reads Type with movsx and
+    // zero-extends these two in every test (applies_to_player 0x717d90,
+    // CheckEndGame 0x592580, GetVCText and seven CheckFor... bodies), which
+    // plain char never does; both editors' records spell them
+    // m_bAllowNormalVictory and m_bAppliesToComputer.
+    bool AllowNormalVictory;
+    bool AppliesToComputer;
     // CheckForArtifactTransportWin and AI_get_value_of_artifact both read
     // the full retail dword at +4 as the requested artifact ordinal.
     // Dreamcast CodeView carries the source enum type; value_of_town is the

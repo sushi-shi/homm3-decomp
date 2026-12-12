@@ -403,12 +403,13 @@ void button::SetPlayerPaletteColors(int whichPlayer)
     ::SetPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
 }
 
-// Complete-only (DC's widget has no 13th virtual): slot 12 of the three
+// Not in Dreamcast (its widget has no 13th virtual); the /Od SoD 3.1 game
+// has it at 0x4a09a0 with a byte flag. Slot 12 of the three
 // button vtables. The body is nothing but the qualified base call;
 // widget::onSleepChange has no definition visible here.
 VA(0x00456a10, 0x10)
 MAC_ADDRESS(0x06383c, 0x20)  // anchor-vtable (slot 12 of 0x63bb54/0x63bb88/0x63bbbc), retail-only
-void button::onSleepChange(int goToSleep)
+void button::onSleepChange(bool goToSleep)
 {
     widget::onSleepChange(goToSleep);
 }

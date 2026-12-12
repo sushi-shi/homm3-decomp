@@ -232,13 +232,13 @@ void HeroExtra::reset(int heroId)
     m_objRef = 0;
     location = type_point(-1, -1, -1);
     PatrolRadius = -1;
-    bCustomName = 0;
+    bCustomName = false;
     m_customExperience = false;
-    bCustomPortraitNumber = 0;
-    bCustomSecondarySkills = 0;
-    bCustomArmies = 0;
+    bCustomPortraitNumber = false;
+    bCustomSecondarySkills = false;
+    bCustomArmies = false;
     GroupFormation = 0;
-    bCustomArtifacts = 0;
+    bCustomArtifacts = false;
     m_hasCustomBiography = false;
     m_biography = std::string();
     m_sex = -1;
@@ -3585,7 +3585,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
         const int map = sCampaign.getCurrentMap();
         const int campaign = sCampaign.getCurrentCampaign();
         if (num_living_players == 1) {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = false;
         } else if (gbInCampaign
                    && ((campaign == CAMPAIGN_EVIL2 && map == GAME_SCENARIO_0)
                        || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
@@ -3606,14 +3606,14 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                        || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_2)
                        || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_3)
                        || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_4))) {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = false;
         } else {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = true;
         }
     }
 
     if (sMapHeader.m_victoryCondition.Type == eVCDefeatHero)
-        sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
+        sMapHeader.m_victoryCondition.AllowNormalVictory = true;
 
     if (!check_map_locations)
         return;
@@ -3644,7 +3644,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
         if (thisCell->type != MONSTER || !thisCell->is_trigger) {
             sMapHeader.m_victoryCondition.Type = eVCNone;
             sMapHeader.m_victoryCondition.CreatureType = eCreatureNone;
-            sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = true;
         } else {
             sMapHeader.m_victoryCondition.CreatureType = TCreatureType(thisCell->objectIndex);
         }
@@ -5429,11 +5429,11 @@ bool game::LoadMap(TAbstractFile* mapFile)
             HeroExtra* setupRecord = &heroExtraPool[it->first];
             const type_map_hero_info* headerRecord = &it->second;
             if (headerRecord->m_portrait != -1) {
-                setupRecord->bCustomPortraitNumber = 1;
+                setupRecord->bCustomPortraitNumber = true;
                 setupRecord->PortraitNumber = headerRecord->m_portrait;
             }
             if (!headerRecord->m_name.empty()) {
-                setupRecord->bCustomName = 1;
+                setupRecord->bCustomName = true;
                 strncpy(setupRecord->Name, headerRecord->m_name.c_str(),
                         sizeof(setupRecord->Name));
                 setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
@@ -5488,7 +5488,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile) != 0) {
-            heroRecord->bCustomSecondarySkills = 1;
+            heroRecord->bCustomSecondarySkills = true;
             heroRecord->NumSecondarySkills = readLittleEndianValue<int>(mapFile);
             for (int skill = 0;
                  skill < heroRecord->NumSecondarySkills; ++skill) {
@@ -5499,7 +5499,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile) != 0) {
-            heroRecord->bCustomArtifacts = 1;
+            heroRecord->bCustomArtifacts = true;
             int i;
             for (i = 0; i < kNumArtifactSlots + 1; ++i) {
                 // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
@@ -6191,7 +6191,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         case CAMPAIGN_FESTIVAL:
             if (campaignMap == GAME_SCENARIO_2) {
                 m_victoryCondition.Type = eVCDefeatAllMonsters;
-                m_victoryCondition.AllowNormalVictory = 0;
+                m_victoryCondition.AllowNormalVictory = false;
             }
             break;
 
@@ -6205,7 +6205,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         case CAMPAIGN_FIRE:
             if (campaignMap == GAME_SCENARIO_0) {
                 m_victoryCondition.Type = eVCDefeatAllMonsters;
-                m_victoryCondition.AllowNormalVictory = 1;
+                m_victoryCondition.AllowNormalVictory = true;
             }
             break;
         }
@@ -7742,7 +7742,7 @@ void game::PerWeek()
             bonus_creature, alternate_bonus, bonus_amount);
 
     for (i = 0; i < townPool.size(); ++i)
-        townPool[i].ManaVortexFull = 1;
+        townPool[i].ManaVortexFull = true;
 
     ++week;
 

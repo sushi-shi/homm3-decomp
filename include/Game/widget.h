@@ -209,7 +209,7 @@ protected:
 public:
     // Slot 12. The empty body lives in widget.cpp so button's qualified
     // base call stays out of line. Retail ICF folds it to 0x485d80.
-    virtual void onSleepChange(int goToSleep);  // slot 12
+    virtual void onSleepChange(bool goToSleep);  // slot 12
 };
 SIZE(widget, 48);
 
@@ -251,10 +251,10 @@ inline void widget::sleep(bool go_to_sleep)
 {
     if (go_to_sleep) {
         if (m_sleepCount++ == 0)
-            onSleepChange(1);
+            onSleepChange(true);
     } else {
         if (--m_sleepCount == 0)
-            onSleepChange(0);
+            onSleepChange(false);
     }
 }
 

@@ -256,7 +256,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    ManaVortexFull = char_buffer & 1;
+    ManaVortexFull = (char_buffer & 1) != 0;
     pond_amount = (char_buffer >> 1) & 7;
     pond_resource = static_cast<EGameResource>(char_buffer >> 4);
 
@@ -465,7 +465,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                              -1, 0);
             townHero->mana = static_cast<short>(maxMana);
-            ManaVortexFull = 0;
+            ManaVortexFull = false;
         }
     }
 
@@ -561,7 +561,7 @@ town::town()
     MEMSET(town_army.armies, eCreatureNone, sizeof(town_army.armies), slot);
     summoningType = eCreatureNone;
     builtThisTurn = 0;
-    ManaVortexFull = 1;
+    ManaVortexFull = true;
 }
 
 VA(0x005bdf60, 0x76)
