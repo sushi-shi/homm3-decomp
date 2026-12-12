@@ -23,6 +23,7 @@
 #include "drawing.h"
 #include "findpath.h"
 #include "game.h"
+#include "advmgr.h"
 #include "herospec.h"
 #include "homm3_minmax.h"
 #include "homm3_quotient.h"

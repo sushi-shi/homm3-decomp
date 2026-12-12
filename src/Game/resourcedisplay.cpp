@@ -7,6 +7,7 @@
 #include "border.h"
 #include "exec.h"
 #include "game.h"
+#include "advmgr.h"
 #include "kb.h"
 #include "terrain.h"
 #include "textwdgt.h"

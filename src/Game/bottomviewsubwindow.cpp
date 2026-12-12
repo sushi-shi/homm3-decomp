@@ -7,6 +7,7 @@
 
 #include "border.h"
 #include "game.h"
+#include "advmgr.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "kbwin.h"

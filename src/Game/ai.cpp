@@ -13,6 +13,7 @@
 #include "csprite.h"
 #include "findpath.h"
 #include "game.h"
+#include "advmgr.h"
 #include "homm3_quotient.h"
 #include "hero.h"
 #include "misc.h"

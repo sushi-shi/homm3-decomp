@@ -780,6 +780,10 @@ SOURCE=..\..\include\Game\abstractfile.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\adventure_info.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\adventureobjecttype.h
 # End Source File
 # Begin Source File

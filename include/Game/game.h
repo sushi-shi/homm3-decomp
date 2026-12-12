@@ -950,7 +950,7 @@ public:
 #pragma pack(pop)
 SIZE(playerData, 360);
 
-#include "advmgr.h"  // GlobalInfoFlags for game::SetInfoFlag and GetInfoFlag
+#include "adventure_info.h"
 
 class game;
 // Retail .bss 0x6994e8 (the game record) and 0x69ccb0 (the acting
@@ -1079,7 +1079,7 @@ public:
     signed char reservedArtifactInfo[kNumArtifacts];
 
 private:
-    unsigned char InfoFlags[32];
+    unsigned char InfoFlags[MaxInfoFlags];
 
 public:
     unsigned char GuardFlags[KEY_COLOR_COUNT];

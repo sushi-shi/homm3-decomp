@@ -1263,7 +1263,7 @@ name a bucket can choose:
   CSpriteFrame 2, widget 1, advManager 1, mouseManager 1), so the
   differences lie in the header set, template instantiations or
   namespace objects with dynamic initializers, not in a class static.
-  - drawing: `UpdateMouseGrid`'s guard is `$S101` since a3842f895 made
+  - drawing (resolved below): `UpdateMouseGrid`'s guard was `$S101` after a3842f895 made
     `combatManager::wallCell` a class static (one draw per reader of
     `cmbtmgr.h`); retail walks it between Swamp and Subterranean, which
     `$S100` (653) reaches (also 97, 104, 88..94, ...). Draws per include:
@@ -1339,7 +1339,26 @@ entries have lower code addresses than their predecessors. All 1,145
 entries now pair with their counterparts in the same slots. The four
 objects account for three misplaced symbols instead of twenty. The
 spellbook's `get_level_string` guard at 0x6a34dc precedes the subterranean
-and water masks in retail and follows both in the candidate.
+and water masks in retail and followed both in that candidate.
+
+#### Adventure object flags and two local guards
+
+`game` stores the per-player bits in `InfoFlags[MaxInfoFlags]` and
+`advManager` takes the same `GlobalInfoFlags` in its event interface.
+The Dreamcast enum ends at 32, the size of the field before
+`GuardFlags`. Both declarations need the enum. The game record had
+included all of `advmgr.h` for it, exposing the static
+`advManager::mapLimits` even in the drawing and spellbook units.
+Neither uses the manager. Keep the enum separately available to both
+headers. The original header name is unknown.
+
+VC6 then assigns `$S100` to the guard of `UpdateMouseGrid`'s
+`old_hexes` and `$S81` to the guard of `get_level_string`'s
+`level_strings`. Both fall between the swamp and subterranean masks
+as in the game at 0x6969b0 and 0x6a34dc. The former also eliminates
+the four bytes of alignment before the vector at 0x6969b8. The
+campaign brief still needs the manager directly for the terrain music
+and map redraw in its close path.
 
 ### Round 6: recovering the function and class order (lanes FZ2, OZ2, 2026-12-12)
 

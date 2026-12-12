@@ -63,7 +63,6 @@ src/Game/game.cpp	size	20	*strncpy(cName, cNewName, 20)*	the width of a player n
 include/Game/game.h	dimension	4	*[[]4];*	the four creature slots of a dwelling record (generator), or four per-entry values of a retail layout; no native count name
 include/Game/game.h	dimension	7	*TArtifact *rtifacts[[]7];*	the black market's seven artifact slots (retail layout)
 include/Game/game.h	dimension	3	*[[]3];*	a three-entry retail layout field (attention values or cartographer kinds: land, sea, underground)
-include/Game/game.h	dimension	32	unsigned char InfoFlags[[]32];	the global info-flag bytes (GlobalInfoFlags::MaxInfoFlags is in advmgr.h, which game.h does not see at this point)
 include/Game/game.h	dimension	0x30	*	the obelisk pool's 48 entries (retail layout)
 src/Game/advmgr.cpp	bound	80	for (x = 0; x < 80; x++)	the row count of the generator-name text, equal to gCreatureGenerator1Names' extent
 src/Game/advmgr.cpp	bound	28	for (int x = 0; x < 28; x++)	the row count of the global info-flag text, equal to gExtraInfoText' extent

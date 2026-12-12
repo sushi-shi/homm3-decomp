@@ -9,6 +9,7 @@
 #include "button.h"
 #include "exec.h"
 #include "game.h"
+#include "advmgr.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "kb.h"
