@@ -486,6 +486,14 @@ TMainFrame::~TMainFrame()
 // of the metrics is forwarded away (flat when it holds the sum, 99.38 when
 // the sum is the argument); a SIZE of the function's own filled through
 // ::GetTextExtentPoint32 takes its key at first use (0x1d, 99.95).
+// An inline helper returning the average width of a TEXTMETRIC of its own
+// (one int for the three uses; frame unchanged) gives retail's last add
+// (the extent loaded first) but turns the player pane's add round (99.96,
+// 2026-12-12): its result is an inliner symbol (key 0x18f) above the
+// declared playerWidth (0xa). Also 99.96 with a CDC* argument, a const or
+// separately assigned result, playerWidth declared ahead of it, or one
+// width local for both loops; the player loop as a second helper stays a
+// call (88.68). `vc6 states` (color, priority, rotate) on that form: none.
 VA(0x0045a962, 0x3e7)
 int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {

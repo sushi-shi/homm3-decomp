@@ -1531,6 +1531,16 @@ inline void setComputerPlayers(TRandomMapRequest& request, int playerCount, int 
 // destroying the inflater and string buffer); a block around the five
 // statements gives the whole frame and tail (+0.05), a TMapDoc member
 // holding them stays a call (71.52).
+// Together (2026-12-12): the (monsterStrength, waterContent) pair and the
+// read-back block give 99.63; only each pair's second (player count) store
+// stays ahead of the next pair's loads, where retail stores it after them.
+// Flat on that form: pointer setters, two int locals per pair instead of
+// the setters, the parameters through a const reference, either store
+// order in the setters (99.56), `#pragma optimize("a")`/("w"), and /Oa,
+// /G5 or /Ot added to the unit's flags (/G6 breaks the unit); /Oa also
+// leaves the six plain assignments one register at a time. Reading
+// through the auto_ptr at each use 92.75, one setter taking the whole
+// parameter set 91.36.
 VA(0x004602c1, 0x29c)
 bool TMapDoc::_generateRandomMap()
 {
