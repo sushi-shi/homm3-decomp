@@ -2008,6 +2008,43 @@ These cleanup calls lie near the end of the code section, well after the
 campaign functions. None points to an additional temporary in a shared
 header. An unused inline definition would escape this check.
 
+The SoD 3.1 template order narrows the search further. In
+`customcampaign.obj` the two outer vector classes precede the following
+groups. The addresses are for the unoptimized build.
+
+| First body | Element or specialization | Identifying call |
+| --- | --- | --- |
+| 0x4f7460 | `CampaignScenarioInfo` | constructor at 0x4f4ad7, campaign +0x5c |
+| 0x4f7600 | `THeroID` | resize of the assigned heroes |
+| 0x4f7780 | `hero` | constructor at 0x4f14c1 |
+| 0x4f79f0, 0x4f7bb0, 0x4f7d40 | the three starting option vectors | 0x4f295a, 0x4f29da, 0x4f2a5a |
+| 0x4f7f60 | `bitset<145>` | 0x4ef8d3, scenario +0x7c |
+| 0x4f7ff0 | `ScenarioStruct*` | 0x4f2e67, header +0x3c |
+| 0x4f8140 | `HeroPlaceholderData` | copy at 0x4f14db |
+| 0x4f83a0 | `type_artifact` | resize at 0x4f60e5 |
+
+The two inner vectors are far apart. An early use of the hero vector
+must still explain the late appearance of the artifact vector.
+The mutable hero subscript at 0x4f78f0 multiplies its argument by
+0x492 and returns with `ret 4`. Placement and pruning both pass zero
+to it (0x4f1663 and 0x4f562e), then call `begin` for the erase.
+
+**Diagnostic.** Naming `vector<hero>::iterator` as the return type of
+`findCrossoverHero` instantiates the class early enough for all three
+ordering constraints in `customcampaign.obj`. It leaves the destructor
+late in `campaignwindow.obj`. SoD's lookup returns an element address
+or null, which gives no reason to prefer the iterator spelling.
+
+This probe changes 16 bytes in `placeCrossoverHeroes`. The two
+comparisons in vector assignment at 0x4873f2 and 0x487442 both call
+the source's `size` first in Complete. In two identity-checked C2
+replays, demand and cost tie at 8 and 6. The [operand ranks](../vc6/regalloc.md)
+explain both reversals. In the exact body the source key 0x9e55 beats
+the destination's 0x4d63 (`size`) and 0x4d53 (`capacity`). In the early
+instantiation the source key wraps to 0x49fd and loses to 0xf90b and
+0xf8fb. The inline decisions agree. An earlier declaration therefore
+has to satisfy both the template order and the call order.
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a

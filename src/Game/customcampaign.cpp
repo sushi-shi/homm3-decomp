@@ -1741,12 +1741,16 @@ hero* SCampaign::findCrossoverHero(int heroId)
 // lookup boundary, and cell(lossHero) the existing DC-proven packed-point
 // wrapper; the packed loss point is declared with the function's container
 // locals.
+// SoD 3.1 reads the briefing choice through 0x4a2b70 here and in the
+// artifact handoff (0x4f1464, 0x4f19b4). The unnamed placeholder gets
+// the address of subscript zero at 0x4f1663. Only erase uses begin()
+// at 0x4f1678.
 VA(0x00487290, 0x664)
 MAC_ADDRESS(0x095554, 0x450)  // anchor-caller(game::NewMap +0x7ce), retail-only
 void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 {
     SCampaign* campaign = &gpGame->sCampaign;
-    int choice = campaign->briefing_choice;
+    int choice = campaign->getBriefingChoice();
     int player = m_options->getPlayer(choice);
     int slot = m_options->getCrossoverPoolIndex(this, choice);
     campaign->getCurrentScenario()->m_index = slot;
@@ -1792,7 +1796,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
             placeholder = &placeholders[placeholderIndex];
             if (placeholder->m_heroId == -1
                 && static_cast<signed char>(placeholder->m_owner) == player) {
-                initializeCrossoverHero(placeholder, heroes.begin());
+                initializeCrossoverHero(placeholder, &heroes[0]);
                 heroes.erase(heroes.begin());
                 if (heroes.size() == 0)
                     break;
@@ -1864,7 +1868,7 @@ MAC_ADDRESS(0x095b50, 0x1d0)  // anchor-caller(game::NewMap +0x5cb), retail-only
 void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
 {
     SCampaign* campaign = &gpGame->sCampaign;
-    int choice = campaign->briefing_choice;
+    int choice = campaign->getBriefingChoice();
     int player = m_options->getPlayer(choice);
     int slot = m_options->getCrossoverPoolIndex(this, choice);
     if (slot >= 0) {
@@ -2849,6 +2853,8 @@ void SCampaign::completeCurrentMap(
 // directly in the artifact loop, and the collector's slot declared first or
 // initialized at its declaration; hoisting pooledArtifacts out of the loop
 // 95.16.
+// SoD 3.1 passes index zero to operator[] at 0x4f562e for the push,
+// then calls begin() at 0x4f5645 for the erase.
 VA(0x00489e20, 0x450)
 MAC_ADDRESS(0x098934, 0x248)  // anchor-caller(CompleteCurrentMap +0x5e8), retail-only
 void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct* header)
@@ -2886,7 +2892,7 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
         for (int taken = 0; taken < keepCount; ++taken) {
             if (pooled.size() == 0)
                 break;
-            kept.push_back(pooled.front());
+            kept.push_back(pooled[0]);
             pooled.erase(pooled.begin());
         }
 
