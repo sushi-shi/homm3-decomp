@@ -542,7 +542,7 @@ class t_start_spell_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const { return m_spell; }
+    virtual int getIconIndex() const;
     virtual std::string getText() const;
     virtual void apply(int whichPlayer) const;
     virtual void read(TAbstractFile* file);
@@ -591,7 +591,7 @@ class t_start_building_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const { return 0; }
+    virtual int getIconIndex() const;
     virtual std::string getText() const;
     virtual void apply(int whichPlayer) const;
     virtual void read(TAbstractFile* file);
@@ -607,7 +607,7 @@ class t_start_artifact_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const { return m_artifact; }
+    virtual int getIconIndex() const;
     virtual std::string getText() const;
     virtual void apply(int whichPlayer) const;
     virtual void read(TAbstractFile* file);
@@ -799,13 +799,13 @@ public:
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
     virtual const char* getIconResourceName(void* activeCampaign, int which) const;
-    virtual int getIconIndex(int which) const { return 0; }
+    virtual int getIconIndex(int which) const;
     virtual int getCrossoverPoolIndex(const TCampaignBrief::ScenarioStruct* scenario, int which) const;
     virtual std::string getText(void* campaignHeader, int which) const;
     virtual int getPlayer(int which) const;
     virtual void read(TAbstractFile* file);
-    virtual void apply(void* scenario) {}
-    virtual void setTown(CMapHeaderData* header) {}
+    virtual void apply(void* scenario);
+    virtual void setTown(CMapHeaderData* header);
     virtual bool canUseCrossoverPool(const TCampaignBrief::ScenarioStruct* scenario, int value) const;
 
     std::vector<TCampaignCrossoverChoice> m_choices;
@@ -834,13 +834,13 @@ public:
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
     virtual const char* getIconResourceName(void* activeCampaign, int which) const;
-    virtual int getIconIndex(int which) const { return 0; }
+    virtual int getIconIndex(int which) const;
     virtual std::string getText(void* campaignHeader, int which) const;
     virtual int getStartingHeroId(int which) const;
     virtual int getPlayer(int which) const;
     virtual void read(TAbstractFile* file);
-    virtual void apply(void* scenario) {}
-    virtual void setTown(CMapHeaderData* header) {}
+    virtual void apply(void* scenario);
+    virtual void setTown(CMapHeaderData* header);
 
     std::vector<TCampaignHeroChoice> m_choices;
 };
