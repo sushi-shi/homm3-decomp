@@ -285,6 +285,17 @@ public:
     }
 };
 
+// The host's notice that it is generating a random map: a bare 1082 header.
+// The /Od SoD 3.1 game keeps its constructor behind OnBeginGame (0x683e50),
+// the only user.
+class CRandomMapGeneratingMsg : public CNetMsg {
+public:
+    CRandomMapGeneratingMsg()
+        : CNetMsg(RS_RANDOM_MAP_GENERATING, sizeof(CRandomMapGeneratingMsg))
+    {
+    }
+};
+
 class CNewPlayerUpdateProc {
 public:
     CNewPlayerUpdateProc(unsigned long dpid);
@@ -464,30 +475,32 @@ VA(0x00577180, 0x17F)
 MAC_ADDRESS(0x16d988, 0x1fc) // MAC_ABSTRACTION_FROM(tokens1:adf3e602a908,33.7891): restore both CSprite bitmap-overload calls; native 0x16da90/0x16db18 expands the same map/width/height/pitch forwarding.
 void type_map_creation_bar::updateProgressBar()
 {
-    if (!m_barSprite)
-        return;
-    if (m_steps <= 0)
+    int i;
+    int position;
+    int fullRow;
+
+    if (!m_barSprite || m_steps <= 0)
         return;
 
-    int position = m_done * 256 / m_steps;
-    int fullRow = position / 16;
+    position = m_done * 256 / m_steps;
+    fullRow = position / 16;
     if (position == m_drawnPosition)
         return;
     m_drawnPosition = position;
-    int partialRow = position % 16;
+    position = position % 16;
     m_window->DrawWindow(false,
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 
-    for (int i = 0; i < fullRow; i++) {
+    for (i = 0; i < fullRow; i++) {
         m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
                         gpWindowManager->screenBitmap,
                         m_window->x + i * 18 + 16, m_window->y + 0x3c,
                         false, false);
     }
-    for (int j = 0; j < partialRow; j++) {
-        m_barSprite->Draw(0, j, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
+    for (i = 0; i < position; i++) {
+        m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
                         gpWindowManager->screenBitmap,
-                        m_window->x + j * 18 + 16, m_window->y + 0x50,
+                        m_window->x + i * 18 + 16, m_window->y + 0x50,
                         false, false);
     }
 
@@ -583,8 +596,6 @@ MAC_ADDRESS(0x16de10, 0x320)
 DC_LOC(268, 26)
 void BackupGameHeaders(game* dest, game* src)
 {
-    int i;
-
     dest->sMapHeader = src->sMapHeader;
     dest->sSetup = src->sSetup;
     dest->sCampaign = src->sCampaign;
@@ -782,10 +793,8 @@ VA(0x00577950, 0xBE)
 MAC_ADDRESS(0x16e6c0, 0x88)
 bool CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
 {
-    unsigned char flag = m_randomMapList;
-    outfile->write(&flag, 1);
-    int number = m_nbr;
-    outfile->write(&number, 4);
+    writeValue<char>(outfile, m_randomMapList);
+    writeValue<int>(outfile, m_nbr);
     return const_cast<GameSelectionHeadersStruct&>(m_headerInfo).write(outfile);
 }
 
@@ -1417,6 +1426,8 @@ bool CNetPlayerHandler::AddNewPlayer(CNetPlayerInfo* pNetPlayer)
     return false;
 }
 
+// The /Od SoD 3.1 body has no player local; calling Clear on the indexed
+// record directly costs HandleNetMsg, which expands this (100 -> 96.57).
 VA(0x00577c90, 0x4d)
 DC_ADDRESS(0x130738, 0x40)
 MAC_ADDRESS(0x16f054, 0x60)
@@ -1547,9 +1558,8 @@ VA(0x00577d70, 0x6C)
 MAC_ADDRESS(0x16f300, 0x68)  // anchor-vtable t_map_list_update vtbl 0x641d38 slot0; Complete-only 0x43b header-count msg from the +0x1044/+0x1048 pair
 void t_map_list_update::Go()
 {
-    TSingleSelectionWindow* win = g_scenarioSelectionWindow;
     CRandomMapHeaderInfoInitMsg msg(
-        win->m_randomMapHeaders.size());
+        g_scenarioSelectionWindow->m_randomMapHeaders.size());
     TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
 
@@ -2662,17 +2672,16 @@ MAC_ADDRESS(0x186734, 0x60)
 DC_LOC(1589, 12)
 void CChatSlider::SetState(int state)
 {
-    int n = numStates;
-    if (state >= n)
-        state = n - 1;
+    if (state >= numStates)
+        state = numStates - 1;
     if (state < 0)
         state = 0;
     currentState = state;
-    oldState = state;
-    if (n <= 1)
+    oldState = currentState;
+    if (numStates <= 1)
         knobPos = 0x10;
     else
-        knobPos = knobRange * state / (n - 1) + 0x10;
+        knobPos = knobRange * currentState / (numStates - 1) + 0x10;
 }
 
 VA_COMPGEN(0x0057ca50, 0x21, SCALAR_DELETING_DTOR, CChatSlider)
@@ -2840,6 +2849,13 @@ char* TSingleSelectionWindow::getHeaderDirectory()
     if (loadMode || saveGameMode)
         return const_cast<char*>(DATA_COMPGEN(0x00677d70, gamesDir, "games"));
     return const_cast<char*>(DATA_COMPGEN(0x006772d0, mapsDir, "maps"));
+}
+
+// The /Od SoD 3.1 game keeps this body behind getHeaderDirectory (0x671410),
+// called by GetHeaders and OnMapFileNameMsg; retail expands it in both.
+void TSingleSelectionWindow::changeToHeaderDirectory()
+{
+    chdir(getHeaderDirectory());
 }
 
 VA_COMPGEN(0x0057d100, 0x21, SCALAR_DELETING_DTOR, CEnterNameEdit)
@@ -3533,6 +3549,31 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     inScenarioOptions = true;
 }
 
+// The game-version class a saved game or a map format needs, the index
+// into g_gameContextFeatures. SoD 3.1 /Od retains both as cdecl bodies
+// (0x6768b0 for the saved game, 0x676870 for the map format) behind
+// SetupAdvancedOptions, their first caller; OnBeginGame and SetNewPlayerSlot
+// call them too.
+inline int savedGameVersionClass(int gameVersion)
+{
+    if (gameVersion == GAME_VERSION_SOD)
+        return 2;
+    else if (gameVersion == GAME_VERSION_AB)
+        return 1;
+    else
+        return 0;
+}
+
+inline int mapVersionClass(int mapVersion)
+{
+    if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
+        return 2;
+    else if (mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA)
+        return 1;
+    else
+        return 0;
+}
+
 // Raw NB11 places the main-loop i and nextColor at procedure scope, in that
 // order; the other i belongs to the nested mapChanged reset loop. It also
 // opens a dedicated lexical block around the four hero/bonus arrow pointers and
@@ -3574,12 +3615,8 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
 
     if (gbRemoteOn) {
         if (loadMode) {
-            int gameVersionClass;
-            if (m_currentHeader->m_saved.m_gameVersion == GAME_VERSION_SOD)
-                gameVersionClass = GAME_VERSION_SOD;
-            else
-                gameVersionClass =
-                    m_currentHeader->m_saved.m_gameVersion == GAME_VERSION_AB;
+            int gameVersionClass =
+                savedGameVersionClass(m_currentHeader->m_saved.m_gameVersion);
 
             if (!static_cast<const std::bitset<4>&>(
                     g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
@@ -3600,13 +3637,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
                 return;
             }
         } else if (!m_randomMapSelected) {
-            int mapVersionClass;
-            if (gpGame->sMapHeader.iVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
-                mapVersionClass = 2;
-            else
-                mapVersionClass = gpGame->sMapHeader.iVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA;
-
-            if (m_commonGameContext < mapVersionClass) {
+            if (m_commonGameContext < mapVersionClass(gpGame->sMapHeader.iVersion)) {
                 if (!IsHost())
                     return;
                 const char* gameType;
@@ -4121,7 +4152,7 @@ void TSingleSelectionWindow::GetHeaders(
     char* pszDir;
     int gameFileProblem;
     int x;
-    chdir(getHeaderDirectory());
+    changeToHeaderDirectory();
     res = _findfirst(fileSpec[GetFileSpecNbr()], mapNames);
     if (res != -1) {
         count = 1;
@@ -4198,22 +4229,19 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionH
     if (!saveGameMode)
         gpGame->SetupOrigData();
 
-    const SGameSetupOptions* setup;
-    if (!loadMode && !saveGameMode) {
+    if (loadMode || saveGameMode) {
+        if (pHeader->m_saved.Load(NULL))
+            return 1;
+        pHeader->m_header = pHeader->m_saved.m_mapHeader;
+        pHeader->m_setup = pHeader->m_saved.m_mapSetup;
+    } else {
         gpGame->InitNewGame(1, 0, NULL, NULL);
         if (!gpGame->sSetup.bThisFileInitialized)
             return 1;
         pHeader->m_header = gpGame->sMapHeader;
-        setup = &gpGame->sSetup;
-    } else {
-        gameFileProblem = pHeader->m_saved.Load(NULL);
-        if (gameFileProblem)
-            return 1;
-        pHeader->m_header = pHeader->m_saved.m_mapHeader;
-        setup = &pHeader->m_saved.m_mapSetup;
+        pHeader->m_setup = gpGame->sSetup;
     }
 
-    pHeader->m_setup = *setup;
     memcpy(pHeader->m_heroAvailability, gpGame->heroAllocInfo,
            sizeof(pHeader->m_heroAvailability));
     strncpy(pHeader->m_title, pHeader->m_header.Name.c_str(),
@@ -4599,6 +4627,8 @@ const char* TSingleSelectionWindow::GetMapName(int which)
 
 // DC4123 copies the description before the conditional second write; DC4127
 // calls operator[] for the "or" word. Inlined in DrawBasicMapInfo.
+// The /Od SoD 3.1 body (0x679a20) has neither local and reads vc->Type at
+// each use; that form costs DrawBasicMapInfo 100 -> 94.85.
 DC_ADDRESS(0x139c14, 0x90)
 MAC_ADDRESS(0x17bb54, 0xd0)
 DC_LOC(4122, 12)
@@ -5145,25 +5175,20 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
         playerPos = player->m_playerPos;
     }
 
-    widget* flag;
     for (int i = 0; i < kNumPlayers; ++i) {
-        flag = GetWidget(i + 120);
-        flag->hide();
-        flag = GetWidget(i + 112);
-        flag->hide();
+        GetWidget(i + 120)->hide();
+        GetWidget(i + 112)->hide();
 
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
 
         if (gpGame->OnSameTeam(i, playerPos)) {
-            flag = GetWidget(ally_count + 112);
-            flag->show();
+            GetWidget(ally_count + 112)->show();
             GetWidget(ally_count + 112)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++ally_count;
         } else {
-            flag = GetWidget(enemy_count + 120);
-            flag->show();
+            GetWidget(enemy_count + 120)->show();
             GetWidget(enemy_count + 120)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++enemy_count;
@@ -6270,17 +6295,18 @@ int TSingleSelectionWindow::ExitDialog(message& msg)
     }
 
     if (gbRemoteOn && !saveGameMode) {
+        CNetPlayerHandlerPlayer* player;
         chatMan.ClearChat();
         logFile.Log(DATA_COMPGEN(0x0068385c, exitLobbyLog,
             "Starting multiplayer game!!! Or maybe exiting??"));
         for (int i = 0; i < kNumPlayers; ++i) {
-            CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
+            player = netPlayerHandler.GetPlayerInPos(i);
             if (player)
                 logFile.Log(DATA_COMPGEN(0x00683840, exitLobbySeatLog,
                                 "Player[%d]=[%s],dpid=[%d]"),
                             i, player->sName, player->dpid);
         }
-        CNetPlayerHandlerPlayer* player = GetThisPlayer();
+        player = GetThisPlayer();
         if (player)
             logFile.Log(DATA_COMPGEN(0x00683828, exitLobbySelfLog,
                             "THis player is at [%d]"),
@@ -6884,7 +6910,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
                       static_cast<const void*>(getHeaderDirectory())),
                   mapFileNameMsg->m_mapFileName, 0, 0, false) == 0)
 #else
-    chdir(getHeaderDirectory());
+    changeToHeaderDirectory();
     if (access(mapFileNameMsg->m_mapFileName, 0) == 0)
 #endif
     {
@@ -7215,7 +7241,9 @@ bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
 // newcomer, keep chat fresh, start their header-transfer job, place
 // them on the advanced pane (first free human-legal seat) or re-seat
 // the main pane, then broadcast the full roster and announce them in
-// chat.
+// chat. The /Od SoD 3.1 body sends the reply as a temporary built inside
+// the TransmitRemoteDataDPID call (its arguments are pushed first); that
+// form costs HandleNetMsg, which expands this, 100 -> 96.57.
 VA(0x00589FA0, 0x2D9)
 DC_ADDRESS(0x140a74, 0x214)
 MAC_ADDRESS(0x181694, 0x268)  // anchor-callee RS_NEW_PLAYER arm; owns the 'OnNewPlayerMsg %d' log line, size 1.37x
@@ -7821,7 +7849,7 @@ bool TSingleSelectionWindow::OnBeginGame()
     if (m_randomMapSelected) {
         std::string name = getRandomMapName();
         if (gbRemoteOn) {
-            CNetMsg msg(RS_RANDOM_MAP_GENERATING, sizeof(CNetMsg));
+            CRandomMapGeneratingMsg msg;
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
         if (!generateRandomMap(name.c_str()))
@@ -7838,12 +7866,8 @@ bool TSingleSelectionWindow::OnBeginGame()
         return false;
 
     if (loadMode) {
-        int gameVersionClass;
-        if (m_currentHeader->m_saved.m_gameVersion == GAME_VERSION_SOD)
-            gameVersionClass = GAME_VERSION_SOD;
-        else
-            gameVersionClass =
-                m_currentHeader->m_saved.m_gameVersion == GAME_VERSION_AB;
+        int gameVersionClass =
+            savedGameVersionClass(m_currentHeader->m_saved.m_gameVersion);
 
         if (!static_cast<const std::bitset<4>&>(
                 g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
@@ -7860,14 +7884,7 @@ bool TSingleSelectionWindow::OnBeginGame()
             return false;
         }
     } else {
-        int mapVersionClass;
-        if (gpGame->sMapHeader.iVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
-            mapVersionClass = GAME_VERSION_SOD;
-        else
-            mapVersionClass = gpGame->sMapHeader.iVersion
-                > MAP_FORMAT_RESTORATION_OF_ERATHIA;
-
-        if (m_commonGameContext < mapVersionClass) {
+        if (m_commonGameContext < mapVersionClass(gpGame->sMapHeader.iVersion)) {
             const char* gameType;
             if (g_installedGameContext == GAME_CONTEXT_AB) {
                 gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
@@ -8211,6 +8228,8 @@ bool TSingleSelectionWindow::CanChooseTown(int gamePos)
     return slotAtt->HasRandomAlignment || HasMultipleTowns(gamePos);
 }
 
+// The /Od SoD 3.1 body returns the random-hero test without a local
+// (0x684c70); that form is 98.44 here.
 VA(0x0058CFB0, 0x129)
 DC_ADDRESS(0x14332c, 0x116)
 MAC_ADDRESS(0x18479c, 0x154)
@@ -8863,19 +8882,18 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
         return;
 
     if (loadMode) {
-        int savedGameVersion = m_currentHeader->m_saved.m_gameVersion;
-        if (!g_gameContextFeatures[m_commonGameContext][
-                savedGameVersion == GAME_VERSION_SOD ? 2 :
-                savedGameVersion == GAME_VERSION_AB])
+        int savedGameVersion =
+            savedGameVersionClass(m_currentHeader->m_saved.m_gameVersion);
+        if (!static_cast<const std::bitset<4>&>(
+                g_gameContextFeatures[m_commonGameContext])[savedGameVersion])
             TurnOffAdvancedOptions();
         return;
     }
 
     if (!m_randomMapSelected) {
-        int mapVersion = gpGame->sMapHeader.iVersion;
-        if (!g_gameContextFeatures[m_commonGameContext][
-                mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE ? 2 :
-                mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA])
+        int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
+        if (!static_cast<const std::bitset<4>&>(
+                g_gameContextFeatures[m_commonGameContext])[mapVersion])
             TurnOffAdvancedOptions();
     }
     if (!inAdvancedOptions)

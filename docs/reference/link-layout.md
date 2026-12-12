@@ -1174,6 +1174,40 @@ matched again. Scratch:
   is a member of `TRmgMapItem` in `rmg.h`, a handle or two in the
   generator's nine readers, and `frames.py rmg` lists 56 more bodies of
   rmg.cpp whose frame is not the /Od one.
+- **`SavedGameHeader::Load`** is game.cpp's, behind `Save` (lane OZ2).
+  The 65 readers of `game.h` lose the inline body's handles (about 100 in
+  singleselectionwindow), and two functions leave their windows; each is
+  matched again by /Od SoD 3.1 facts of its own unit, not by `game.h`.
+  `game.h` keeps `<direct.h>`: dropping it (the include only the body
+  needed) puts `hero::GiveArtifact` back but moves `army::do_attack` and
+  `TCampaignBrief`'s constructor out of theirs.
+  - `CEnterNameEdit::OnKillFocus` needs `_Nullstr`'s `_C` (in the
+    template tail) at 3..33 mod 64; the move left it at 51. The /Od
+    bodies FZ2 found (`updateProgressBar`, `BackupGameHeaders`,
+    `CGameHeaderInfoMsg::write`, `CChatSlider::SetState`, `GetHeader`,
+    `ExitDialog`) and two more locals (`t_map_list_update::Go`,
+    `UpdateAllyEnemyFlags`) move it by two: locals take no global handles.
+    Helpers do: the /Od game's `savedGameVersionClass` / `mapVersionClass`
+    (0x6768b0, 0x676870; SetupAdvancedOptions, OnBeginGame and
+    SetNewPlayerSlot expanded them, the last through the const
+    `operator[]` its siblings use), `changeToHeaderDirectory` (0x671410;
+    GetHeaders, OnMapFileNameMsg) and `CRandomMapGeneratingMsg`'s
+    constructor (0x683e50; OnBeginGame) bring it to 3, the window's
+    edge, and all 233 functions are exact.
+  - `hero::GiveArtifact` needs `_C` at 20..63 mod 64 (it was at 4):
+    `hero::save` writes the biography through `type_quest::writeText`, as
+    the /Od game does (0x56bbd0), which puts it at 63, the other edge.
+    `GetManaFrame` and `can_summon_boat` lose the locals /Od does not
+    have (no handle effect). All 142 exact.
+  - /Od forms that cost a caller, kept out and noted beside the function:
+    `DeletePlayer` and `OnNewPlayerMsg` (HandleNetMsg 96.57), `GetVCText`
+    (DrawBasicMapInfo 94.85), `CanChooseHero` (98.44).
+  - Link (against round 5's river/road link, which stood on 842e6dbe6):
+    `code-order` 196, `data-order` 9, `data-spacing` 11; the fold array
+    changed with the added bodies, so `.text` same-offset bytes (147,068)
+    and one fold row (forcefeedback's `t_initialize_failure` deleting
+    destructor, 33 bytes `code-absent`, three padding rows) say nothing
+    about the facts.
 
 ## Fold survivors
 

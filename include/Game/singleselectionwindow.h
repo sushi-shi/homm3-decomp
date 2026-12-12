@@ -934,6 +934,7 @@ public:
     // its chdir dance needs.
     int GetFileSpecNbr();
     char* getHeaderDirectory();
+    void changeToHeaderDirectory();
     std::vector<GameSelectionHeadersStruct>* getSourceHeaders();
     void GetHeaders(std::vector<GameSelectionHeadersStruct>* headers);
     void setMapHeaders(
