@@ -267,8 +267,22 @@ public:
     GameSelectionHeadersStruct m_headerInfo;  // +0x20
 
     CGameHeaderInfoMsg() {}
-    CGameHeaderInfoMsg(unsigned char flag, int number,
-                       GameSelectionHeadersStruct* header);
+
+    // SoD 3.1 emits this at 0x66ae80 after HandleRequests. Its member
+    // assignment at 0x66b070 follows the destructor. A later
+    // definition delays that assignment past Tick in Complete.
+    VA(0x00579060, 0x251)  // DC header-row constructor + Complete list flag
+    DC_ADDRESS(0x147940, 0x18c)
+    DC_LOC(520, 5)
+    CGameHeaderInfoMsg(
+        unsigned char flag, int number, GameSelectionHeadersStruct* pHeader)
+        : t_complex_net_message(RS_GAME_HEADER_INFO)
+    {
+        m_randomMapList = flag;
+        m_nbr = number;
+        m_headerInfo = *pHeader;
+    }
+
     virtual bool read(TAbstractFile* infile);
     virtual bool write(TAbstractFile* outfile) const;
 };
@@ -334,33 +348,6 @@ public:
 // The per-lobby set of header-transfer jobs: eight slots, ticked from
 // WindowHandler every pump. Tick is defined out of class in the TU
 // (retail keeps an out-of-line copy and expands it into WindowHandler).
-class CNewPlayerUpdateMan {
-public:
-    // Dreamcast's destructor calls CNewPlayerUpdateProc's scalar deleting
-    // destructor, fixing the source element type. Complete's retail-only
-    // t_map_list_update still converts to this immediate base.
-    CNewPlayerUpdateProc* m_procs[kNumPlayers];
-
-    ~CNewPlayerUpdateMan();
-
-    CNewPlayerUpdateMan();
-
-    bool IsSendingHeaders();
-
-    int GetFirstAvailable();
-
-    CNewPlayerUpdateProc* GetProc(unsigned long dpid);
-
-    void Tick();
-    void PlayerDropped(unsigned long dpid);
-    void HeaderConfirmed(unsigned long dpid);
-    void HeaderRequested(unsigned long dpid, unsigned char flag,
-                         int number);
-    void NewPlayer(unsigned long dpid);  // retail 0x58a280
-    // Complete-only map-list transfer; source name remains provisional.
-    void requestRandomMapHeaders(unsigned long dpid);
-};
-
 // RESOLVED (round 2): the round-1 "LoadHeadersList" at 0x58eab0 is the
 // out-of-line vector<GameSelectionHeadersStruct>::size() COMDAT
 // (thiscall on the vector at this+0x1050; seventeen callers). The
@@ -1786,50 +1773,69 @@ void CNewPlayerUpdateProc::Tick()
     m_lastSendTime = GameTime::Get();
 }
 
-// Canonical body and VA: include/Game/singleselectionwindow.h.
-VA(0x00579060, 0x251)  // DC header-row constructor + Complete list flag
-DC_ADDRESS(0x147940, 0x18c)
-DC_LOC(520, 5)
-CGameHeaderInfoMsg::CGameHeaderInfoMsg(
-    unsigned char flag, int number, GameSelectionHeadersStruct* pHeader)
-    : t_complex_net_message(RS_GAME_HEADER_INFO)
-{
-    m_randomMapList = flag;
-    m_nbr = number;
-    m_headerInfo = *pHeader;
-}
-
 VA_COMPGEN(0x005792C0, 0x2D1, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
 MAC_COMPGEN_ADDRESS(0x17064c, 0x2c8, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
 
-// Ticks every live transfer job and reaps the finished ones; inlined into
-// WindowHandler's pump.
-// The manager owns eight
-// CNewPlayerUpdateProc pointers.
-DC_ADDRESS(0x1486a8, 0x64)
-DC_LOC(1443, 7)
-CNewPlayerUpdateMan::~CNewPlayerUpdateMan()
-{
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (m_procs[i])
-            delete m_procs[i];
-    }
-}
+// SoD 3.1 keeps the constructor between SliderFileMenu and CChatSlider
+// (0x670530). The destructor first appears with the selection window
+// destructor at 0x6796d0, immediately ahead of the two procedure
+// destructors. Defining it and Tick outside the class emits the
+// procedure destructor before Finish in Complete.
+class CNewPlayerUpdateMan {
+public:
+    // Dreamcast's destructor calls CNewPlayerUpdateProc's scalar deleting
+    // destructor, fixing the source element type. Complete's retail-only
+    // t_map_list_update still converts to this immediate base.
+    CNewPlayerUpdateProc* m_procs[kNumPlayers];
 
-DC_ADDRESS(0x148790, 0xa8)
-DC_LOC(1466, 16)
-void CNewPlayerUpdateMan::Tick()
-{
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (m_procs[i]) {
-            m_procs[i]->Tick();
-            if (m_procs[i]->IsFinished()) {
+    VA(0x0057C9B0, 0x12)
+    DC_ADDRESS(0x148678, 0x30)
+    DC_LOC(1435, 6)
+    CNewPlayerUpdateMan()
+    {
+        int i;
+        MEMSET(m_procs, 0, sizeof(m_procs), i);
+    }
+
+    DC_ADDRESS(0x1486a8, 0x64)
+    DC_LOC(1443, 7)
+    ~CNewPlayerUpdateMan()
+    {
+        for (int i = 0; i < kNumPlayers; ++i) {
+            if (m_procs[i])
                 delete m_procs[i];
-                m_procs[i] = NULL;
+        }
+    }
+
+    bool IsSendingHeaders();
+
+    int GetFirstAvailable();
+
+    CNewPlayerUpdateProc* GetProc(unsigned long dpid);
+
+    DC_ADDRESS(0x148790, 0xa8)
+    DC_LOC(1466, 16)
+    void Tick()
+    {
+        for (int i = 0; i < kNumPlayers; ++i) {
+            if (m_procs[i]) {
+                m_procs[i]->Tick();
+                if (m_procs[i]->IsFinished()) {
+                    delete m_procs[i];
+                    m_procs[i] = NULL;
+                }
             }
         }
     }
-}
+
+    void PlayerDropped(unsigned long dpid);
+    void HeaderConfirmed(unsigned long dpid);
+    void HeaderRequested(unsigned long dpid, unsigned char flag,
+                         int number);
+    void NewPlayer(unsigned long dpid);  // retail 0x58a280
+    // Complete-only map-list transfer; source name remains provisional.
+    void requestRandomMapHeaders(unsigned long dpid);
+};
 
 // DC IsSendingHeaders; inlined in each sort-button arm.
 DC_ADDRESS(0x148928, 0x38)
@@ -1883,8 +1889,39 @@ public:
     {
     }
 
-    virtual void SetResolution(int num);  // slot 13
-    virtual void SetState(int state);     // slot 14
+    VA(0x0057c9d0, 0x2A)
+    DC_ADDRESS(0x148ad8, 0x44)
+    MAC_ADDRESS(0x1866fc, 0x38)
+    DC_LOC(1575, 12)
+    virtual void SetResolution(int num)
+    {
+        if (num > 0)
+            numStates = num;
+        else
+            numStates = 1;
+        if (numStates < currentState) {
+            currentState = numStates;
+            oldState = numStates;
+        }
+    }
+
+    VA(0x0057ca00, 0x43)
+    DC_ADDRESS(0x148b1c, 0x7c)
+    MAC_ADDRESS(0x186734, 0x60)
+    DC_LOC(1589, 12)
+    virtual void SetState(int state)
+    {
+        if (state >= numStates)
+            state = numStates - 1;
+        if (state < 0)
+            state = 0;
+        currentState = state;
+        oldState = currentState;
+        if (numStates <= 1)
+            knobPos = 0x10;
+        else
+            knobPos = knobRange * currentState / (numStates - 1) + 0x10;
+    }
 };
 
 // E:\gamedcs\singleselectionwindow.cpp:1618
@@ -1932,8 +1969,29 @@ public:
         m_save = new CChatSave(textWidgetWidth, textWidgetHeight);
     }
 
-    virtual ~CChatWidget();
-    virtual void Draw() const;  // slot 4
+    VA(0x0057cba0, 0x56)
+    DC_ADDRESS(0x148d78, 0x7c)
+    MAC_ADDRESS(0x1867f4, 0x80)
+    DC_LOC(1670, 3)
+    virtual ~CChatWidget()
+    {
+        delete m_save;
+    }
+
+    // DC1676..1681 calls IsSaved, SaveBackground/RestoreBackground, then
+    // textWidget::Draw.
+    VA(0x0057ca90, 0xA9)
+    DC_ADDRESS(0x148df4, 0x54)
+    MAC_ADDRESS(0x186874, 0xfc)
+    DC_LOC(1675, 8)
+    virtual void Draw() const
+    {
+        if (!m_save->IsSaved())
+            SaveBackground();
+        else
+            RestoreBackground();
+        textWidget::Draw();
+    }
 
     // singleselectionwindow.cpp:1685. DC1686/1687 is the
     // null-return guard; DC1689 calls the nested Save with parent offsets.
@@ -1983,8 +2041,32 @@ public:
     {
     }
 
-    virtual void SendChat(const char* text, int toWho);
-    virtual bool IgnoreKey(message* msg);
+    VA(0x0057CC00, 0xF5)
+    DC_ADDRESS(0x149054, 0x2c)
+    MAC_ADDRESS(0x186624, 0x2c)
+    DC_LOC(1746, 4)
+    virtual void SendChat(const char* sChat, int toWho)
+    {
+        g_scenarioSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
+    }
+
+    VA(0x0057CD00, 0x85)
+    DC_ADDRESS(0x149080, 0x50)
+    MAC_ADDRESS(0x186650, 0x4c)
+    DC_LOC(1752, 13)
+    virtual bool IgnoreKey(message* msg)
+    {
+        switch (msg->codeX) {
+        case KEYCODE_ESCAPE:
+        case KEYCODE_KP_8:
+        case KEYCODE_KP_9:
+        case KEYCODE_KP_2:
+        case KEYCODE_KP_3:
+            return true;
+        default:
+            return false;
+        }
+    }
 };
 
 // E:\gamedcs\singleselectionwindow.cpp:1805
@@ -2010,27 +2092,48 @@ public:
     {
     }
 
-    virtual void OnKillFocus();            // slot 11
-    virtual int OnKeyPress(message* msg);  // slot 15
-    int OnEnter();
-};
+    VA(0x0057cdc0, 0x11D)
+    DC_ADDRESS(0x1491e0, 0x58)
+    MAC_ADDRESS(0x1869d0, 0x88)
+    DC_LOC(1810, 8)
+    virtual int OnKeyPress(message* msg)
+    {
+        if (GetCharPressed(msg) == KEYCODE_ENTER)
+            return OnEnter();
+        return textEntryWidget::OnKeyPress(msg);
+    }
 
-// The ordinary name-commit helper both CEnterNameEdit overrides inline (DC
-// singleselectionwindow.cpp1820..1833).
-// The committed name lands in three places: the lobby slot record, the
-// persisted prefs nickname, and the row's read-only name text widget
-// (id pos+345). player->sName on the not-found path is address arithmetic
-// only, exactly as retail compiles it.
-DC_ADDRESS(0x149238, 0x58)
-DC_LOC(1820, 8)
-int CEnterNameEdit::OnEnter()
-{
-    int pos;
-    pos = id - 353;
-    hide();
-    g_scenarioSelectionWindow->OnNameChange(pos, GetText());
-    return 1;
-}
+    // Both overrides expand this name-commit helper.
+    // The committed name lands in three places: the lobby slot record, the
+    // persisted prefs nickname, and the row's read-only name text widget
+    // (id pos+345). player->sName on the not-found path is address arithmetic
+    // only, exactly as retail compiles it.
+    DC_ADDRESS(0x149238, 0x58)
+    DC_LOC(1820, 8)
+    int OnEnter()
+    {
+        int pos;
+        pos = id - 353;
+        hide();
+        g_scenarioSelectionWindow->OnNameChange(pos, GetText());
+        return 1;
+    }
+
+    // Dreamcast reads struct.h, TextWdgt.h, game.h and remote.h before
+    // SingleSelectionWindow.h. Reading the window first swaps the two
+    // reloads here. Defining the map sort predicates in class swaps the
+    // spill slots at OnKeyPress +0x2b and +0x4f. Their out-of-class
+    // inline definitions keep both overrides exact.
+    VA(0x0057cee0, 0xFD)
+    DC_ADDRESS(0x149290, 0x28)
+    MAC_ADDRESS(0x186a58, 0x64)
+    DC_LOC(1830, 5)
+    virtual void OnKillFocus()
+    {
+        OnEnter();
+        textEntryWidget::OnKillFocus();
+    }
+};
 
 // E:\gamedcs\singleselectionwindow.cpp:1887
 // The save-filename editor. vtable 0x241c60 overrides slot 15 (OnKeyPress)
@@ -2051,8 +2154,60 @@ public:
     {
     }
 
-    virtual int OnKeyPress(message* msg);           // slot 15
-    virtual bool IgnoreKey(message* msg);  // slot 16
+    // Replacing the shared rejection with a direct return (keeping GetKeyState)
+    // scores 97.54% versus 100%; the earlier goto audit records the same result.
+    VA(0x0057cfe0, 0xCF)
+    DC_ADDRESS(0x1493c8, 0x14c)
+    MAC_ADDRESS(0x186b1c, 0xec)
+    DC_LOC(1892, 37)
+    virtual bool IgnoreKey(message* msg)
+    {
+        switch (msg->codeX) {
+        case KEYCODE_KP_DECIMAL:
+            if (HIWORD(GetKeyState(VK_CONTROL)))
+                return true;
+            break;
+        case KEYCODE_PERIOD:
+            if (HIWORD(GetKeyState(VK_SHIFT)))
+                goto ignore;
+            return true;
+        case KEYCODE_2:
+        case KEYCODE_5:
+        case KEYCODE_8:
+        case KEYCODE_SEMICOLON:
+        case KEYCODE_APOSTROPHE:
+        case KEYCODE_GRAVE:
+        case KEYCODE_COMMA:
+            if (HIWORD(GetKeyState(VK_SHIFT)))
+                return true;
+            break;
+        case KEYCODE_ESCAPE:
+        case KEYCODE_TAB:
+        case KEYCODE_ENTER:
+        case KEYCODE_BACKSLASH:
+        case KEYCODE_SLASH:
+        case KEYCODE_KP_8:
+        case KEYCODE_KP_9:
+        case KEYCODE_KP_2:
+        case KEYCODE_KP_3:
+        ignore:
+            return true;
+        }
+        return false;
+    }
+
+    VA(0x0057d0b0, 0x50)
+    DC_ADDRESS(0x149514, 0x7c)
+    MAC_ADDRESS(0x186c08, 0x68)
+    DC_LOC(1931, 11)
+    virtual int OnKeyPress(message* msg)
+    {
+        int ret = textEntryWidget::OnKeyPress(msg);
+        if (stricmp(GetText(), g_newGameFileName) != 0
+                && g_scenarioSelectionWindow->currentMap != -1)
+            g_scenarioSelectionWindow->SetCurrentMap(-1, true);
+        return ret;
+    }
 };
 
 // DC and Mac show no accessor calls in either body. SendSetupInfo copies
@@ -2680,108 +2835,14 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     }
 }
 
-VA(0x0057C9B0, 0x12)
-DC_ADDRESS(0x148678, 0x30)
-DC_LOC(1435, 6)
-CNewPlayerUpdateMan::CNewPlayerUpdateMan()
-{
-    int i;
-    MEMSET(m_procs, 0, sizeof(m_procs), i);
-}
-
-VA(0x0057c9d0, 0x2A)
-DC_ADDRESS(0x148ad8, 0x44)
-MAC_ADDRESS(0x1866fc, 0x38)
-DC_LOC(1575, 12)
-void CChatSlider::SetResolution(int num)
-{
-    if (num > 0)
-        numStates = num;
-    else
-        numStates = 1;
-    if (numStates < currentState) {
-        currentState = numStates;
-        oldState = numStates;
-    }
-}
-
-VA(0x0057ca00, 0x43)
-DC_ADDRESS(0x148b1c, 0x7c)
-MAC_ADDRESS(0x186734, 0x60)
-DC_LOC(1589, 12)
-void CChatSlider::SetState(int state)
-{
-    if (state >= numStates)
-        state = numStates - 1;
-    if (state < 0)
-        state = 0;
-    currentState = state;
-    oldState = currentState;
-    if (numStates <= 1)
-        knobPos = 0x10;
-    else
-        knobPos = knobRange * currentState / (numStates - 1) + 0x10;
-}
-
 VA_COMPGEN(0x0057ca50, 0x21, SCALAR_DELETING_DTOR, CChatSlider)
 
 VA_COMPGEN(0x0057ca80, 0x05, IMPLICIT_DTOR, CChatSlider)
 MAC_COMPGEN_ADDRESS(0x18669c, 0x60, IMPLICIT_DTOR, CChatSlider)
 
-// DC1676..1681 calls IsSaved, SaveBackground/RestoreBackground, then
-// textWidget::Draw.
-VA(0x0057ca90, 0xA9)
-DC_ADDRESS(0x148df4, 0x54)
-MAC_ADDRESS(0x186874, 0xfc)
-DC_LOC(1675, 8)
-void CChatWidget::Draw() const
-{
-    if (!m_save->IsSaved())
-        SaveBackground();
-    else
-        RestoreBackground();
-    textWidget::Draw();
-}
-
 VA_COMPGEN(0x0057cb40, 0x21, SCALAR_DELETING_DTOR, CChatSave)
 
 VA_COMPGEN(0x0057cb70, 0x21, SCALAR_DELETING_DTOR, CChatWidget)
-
-VA(0x0057cba0, 0x56)
-DC_ADDRESS(0x148d78, 0x7c)
-MAC_ADDRESS(0x1867f4, 0x80)
-DC_LOC(1670, 3)
-CChatWidget::~CChatWidget()
-{
-    delete m_save;
-}
-
-VA(0x0057CC00, 0xF5)
-DC_ADDRESS(0x149054, 0x2c)
-MAC_ADDRESS(0x186624, 0x2c)
-DC_LOC(1746, 4)
-void CSingleSelectionChatEdit::SendChat(const char* sChat, int toWho)
-{
-    g_scenarioSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
-}
-
-VA(0x0057CD00, 0x85)
-DC_ADDRESS(0x149080, 0x50)
-MAC_ADDRESS(0x186650, 0x4c)
-DC_LOC(1752, 13)
-bool CSingleSelectionChatEdit::IgnoreKey(message* msg)
-{
-    switch (msg->codeX) {
-    case KEYCODE_ESCAPE:
-    case KEYCODE_KP_8:
-    case KEYCODE_KP_9:
-    case KEYCODE_KP_2:
-    case KEYCODE_KP_3:
-        return true;
-    default:
-        return false;
-    }
-}
 
 // Slot zero of the lobby chat editor's vtable; Dreamcast's wrapper calls the
 // empty derived destructor then operator delete (dc 0x1490d0).
@@ -2789,92 +2850,10 @@ VA_COMPGEN(0x0057cd90, 0x21, SCALAR_DELETING_DTOR,
            CSingleSelectionChatEdit)
 MAC_COMPGEN_ADDRESS(0x1865b8, 0x6c, SCALAR_DELETING_DTOR, CSingleSelectionChatEdit)
 
-VA(0x0057cdc0, 0x11D)
-DC_ADDRESS(0x1491e0, 0x58)
-MAC_ADDRESS(0x1869d0, 0x88)
-DC_LOC(1810, 8)
-int CEnterNameEdit::OnKeyPress(message* msg)
-{
-    if (GetCharPressed(msg) == KEYCODE_ENTER)
-        return OnEnter();
-    return textEntryWidget::OnKeyPress(msg);
-}
-
-// Dreamcast attributes the early header bodies to struct.h, TextWdgt.h,
-// game.h and remote.h before SingleSelectionWindow.h. Reading the window
-// first swaps this and the player index here after restoring remove_hotkey.
-// With the progress bar in this file, the player list uses dxplay.h
-// directly. Pulling it through multiplayerwindow.h or reading prefs.h
-// ahead of the window still swaps the two reloads in OnKillFocus.
-VA(0x0057cee0, 0xFD)
-DC_ADDRESS(0x149290, 0x28)
-MAC_ADDRESS(0x186a58, 0x64)
-DC_LOC(1830, 5)
-void CEnterNameEdit::OnKillFocus()
-{
-    OnEnter();
-    textEntryWidget::OnKillFocus();
-}
-
-// Replacing the shared rejection with a direct return (keeping GetKeyState)
-// scores 97.54% versus 100%; the earlier goto audit records the same result.
-VA(0x0057cfe0, 0xCF)
-DC_ADDRESS(0x1493c8, 0x14c)
-MAC_ADDRESS(0x186b1c, 0xec)
-DC_LOC(1892, 37)
-bool CSaveGameEdit::IgnoreKey(message* msg)
-{
-    switch (msg->codeX) {
-    case KEYCODE_KP_DECIMAL:
-        if (HIWORD(GetKeyState(VK_CONTROL)))
-            return true;
-        break;
-    case KEYCODE_PERIOD:
-        if (HIWORD(GetKeyState(VK_SHIFT)))
-            goto ignore;
-        return true;
-    case KEYCODE_2:
-    case KEYCODE_5:
-    case KEYCODE_8:
-    case KEYCODE_SEMICOLON:
-    case KEYCODE_APOSTROPHE:
-    case KEYCODE_GRAVE:
-    case KEYCODE_COMMA:
-        if (HIWORD(GetKeyState(VK_SHIFT)))
-            return true;
-        break;
-    case KEYCODE_ESCAPE:
-    case KEYCODE_TAB:
-    case KEYCODE_ENTER:
-    case KEYCODE_BACKSLASH:
-    case KEYCODE_SLASH:
-    case KEYCODE_KP_8:
-    case KEYCODE_KP_9:
-    case KEYCODE_KP_2:
-    case KEYCODE_KP_3:
-    ignore:
-        return true;
-    }
-    return false;
-}
-
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x186abc, 0x60, IMPLICIT_DTOR, CSaveGameEdit)
-
-VA(0x0057d0b0, 0x50)
-DC_ADDRESS(0x149514, 0x7c)
-MAC_ADDRESS(0x186c08, 0x68)
-DC_LOC(1931, 11)
-int CSaveGameEdit::OnKeyPress(message* msg)
-{
-    int ret = textEntryWidget::OnKeyPress(msg);
-    if (stricmp(GetText(), g_newGameFileName) != 0
-            && g_scenarioSelectionWindow->currentMap != -1)
-        g_scenarioSelectionWindow->SetCurrentMap(-1, true);
-    return ret;
-}
 
 // Mac retains this helper as guarded returns; retail inlines it in
 // GetHeaders and OnMapFileNameMsg. Defined behind CSaveGameEdit::OnKeyPress,
@@ -6872,6 +6851,33 @@ void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
     ReceiveChat(pMsg->m_dpidFrom, sTemp, inPopup);
 }
 
+// Inlined in HandleNetMsg.
+DC_ADDRESS(0x140508, 0x46)
+MAC_ADDRESS(0x18092c, 0x84)
+DC_LOC(6664, 11)
+bool TSingleSelectionWindow::OnMapHeaderRequestMsg(CNetMsg* pNetMsg)
+{
+    CMapHeaderRequestMsg* pMsg = static_cast<CMapHeaderRequestMsg*>(pNetMsg);
+    pNewPlayerUpdateMan->HeaderRequested(pNetMsg->m_dpidFrom,
+                                         pMsg->m_randomMapList, pMsg->m_nbr);
+    logFile.Log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
+                    "Header requested [%d] [%d] [%d]"),
+                 pNetMsg->m_dpidFrom, pMsg->m_randomMapList, pMsg->m_nbr);
+    return true;
+}
+
+// Inlined in HandleNetMsg.
+DC_ADDRESS(0x140550, 0x38)
+MAC_ADDRESS(0x1809f0, 0x68)
+DC_LOC(6677, 10)
+bool TSingleSelectionWindow::OnHeaderConfirmMsg(CNetMsg* pNetMsg)
+{
+    pNewPlayerUpdateMan->HeaderConfirmed(pNetMsg->m_dpidFrom);
+    logFile.Log(DATA_COMPGEN(0x006838c0, headerConfirmedLog,
+                    "Header confirmed [%d]"), pNetMsg->m_dpidFrom);
+    return true;
+}
+
 VA(0x005895C0, 0x14F)
 DC_ADDRESS(0x140588, 0x82)
 MAC_ADDRESS(0x180a58, 0x14c)
@@ -6901,6 +6907,22 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
         }
     }
     return missing;
+}
+
+// Inlined in HandleNetMsg.
+DC_ADDRESS(0x14060c, 0x56)
+MAC_ADDRESS(0x180ba4, 0x80)
+DC_LOC(6709, 11)
+bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
+{
+    if (!CheckMissingHeaders(pNetMsg->m_dpidFrom)) {
+        logFile.Log(DATA_COMPGEN(0x006838ac, noMissingHeadersLog,
+                        "No Missing Headers"));
+        // DC 6715 constructs and sends the temporary in one expression.
+        TransmitRemoteDataDPID(&CHeaderConfirmMsg(), pNetMsg->m_dpidFrom,
+                               false, true);
+    }
+    return true;
 }
 
 // DC's body is a ten-byte return-1 stub (6723, 6769, 6770), so the
@@ -6984,49 +7006,6 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Inlined in HandleNetMsg.
-DC_ADDRESS(0x140508, 0x46)
-MAC_ADDRESS(0x18092c, 0x84)
-DC_LOC(6664, 11)
-bool TSingleSelectionWindow::OnMapHeaderRequestMsg(CNetMsg* pNetMsg)
-{
-    CMapHeaderRequestMsg* pMsg = static_cast<CMapHeaderRequestMsg*>(pNetMsg);
-    pNewPlayerUpdateMan->HeaderRequested(pNetMsg->m_dpidFrom,
-                                         pMsg->m_randomMapList, pMsg->m_nbr);
-    logFile.Log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
-                    "Header requested [%d] [%d] [%d]"),
-                 pNetMsg->m_dpidFrom, pMsg->m_randomMapList, pMsg->m_nbr);
-    return true;
-}
-
-// Inlined in HandleNetMsg.
-DC_ADDRESS(0x140550, 0x38)
-MAC_ADDRESS(0x1809f0, 0x68)
-DC_LOC(6677, 10)
-bool TSingleSelectionWindow::OnHeaderConfirmMsg(CNetMsg* pNetMsg)
-{
-    pNewPlayerUpdateMan->HeaderConfirmed(pNetMsg->m_dpidFrom);
-    logFile.Log(DATA_COMPGEN(0x006838c0, headerConfirmedLog,
-                    "Header confirmed [%d]"), pNetMsg->m_dpidFrom);
-    return true;
-}
-
-// Inlined in HandleNetMsg.
-DC_ADDRESS(0x14060c, 0x56)
-MAC_ADDRESS(0x180ba4, 0x80)
-DC_LOC(6709, 11)
-bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
-{
-    if (!CheckMissingHeaders(pNetMsg->m_dpidFrom)) {
-        logFile.Log(DATA_COMPGEN(0x006838ac, noMissingHeadersLog,
-                        "No Missing Headers"));
-        // DC 6715 constructs and sends the temporary in one expression.
-        TransmitRemoteDataDPID(&CHeaderConfirmMsg(), pNetMsg->m_dpidFrom,
-                               false, true);
-    }
-    return true;
-}
-
 // inlined at all three known call
 // sites.
 DC_ADDRESS(0x140670, 0x7c)
@@ -7036,114 +7015,6 @@ inline void UpdateTurnDuration()
 {
     g_turnDuration.SetDuration(
         g_turnDurationMinutes[gpGame->sSetup.turnDuration] * 60000);
-}
-
-// DC HandleNetMsg calls this ordinary bool helper; its pPlayer local is
-// CNetPlayerInfo*, not the derived handler record. Inlined in HandleNetMsg.
-DC_ADDRESS(0x140c88, 0xc6)
-MAC_ADDRESS(0x181910, 0x12c)
-DC_LOC(6937, 29)
-bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
-{
-    CNetPlayerInfo* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
-    netPlayerHandler.DeletePlayer(pNetMsg->m_dpidFrom);
-    m_commonGameContext = getCommonGameContext();
-    pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
-    if (pPlayer)
-        chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT], pPlayer->sName);
-    UpdateNameLists();
-    DisplayChat();
-    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    this->Update();
-    return true;
-}
-
-// DC line 6529 calls this ordinary helper; line 6968 owns its definition.
-// Complete adds the serialized receiver; the receive result is not tested.
-DC_ADDRESS(0x140d50, 0x22)
-MAC_ADDRESS(0x181a3c, 0xac)
-DC_LOC(6968, 10)
-bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
-{
-    CNewMapHeaderInfoMsg pMsg;
-    pMsg.readMessage(pNetMsg);
-    gpGame->SetupOrigData();
-    return true;
-}
-
-// DC keeps these helpers out of line; inlined at the advanced-options call
-// sites.
-DC_ADDRESS(0x140d74, 0x48)
-MAC_ADDRESS(0x181bac, 0xc4)
-DC_LOC(6980, 8)
-bool TSingleSelectionWindow::SendPlayerPositions(
-    unsigned long dpidTo)
-{
-    CUpdatePlayerPosMsg msg(netPlayerHandler.m_humanPlayers,
-                            netPlayerHandler.m_computerPlayers);
-    TransmitRemoteDataDPID(&msg, dpidTo, true, true);
-    return true;
-}
-
-// DC keeps this source helper out of line; Complete's larger setup message
-// adds the window's mode byte and eight random-map option dwords. Inlined in Finish.
-DC_ADDRESS(0x140ee4, 0x40)
-MAC_ADDRESS(0x181c70, 0x110)
-DC_LOC(7009, 6)
-bool TSingleSelectionWindow::SendSetupInfo(
-    unsigned long dpid)
-{
-    CNewSetupInfoMsg msg(&gpGame->sSetup);
-    msg.m_randomMapSelected = m_randomMapSelected;
-    msg.m_mapSize = m_randomMapOptions.m_mapSize;
-    msg.m_mapLevels = m_randomMapOptions.m_mapLevels;
-    msg.m_humanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
-    msg.m_humanTeamCount = m_randomMapOptions.m_humanTeamCount;
-    msg.m_computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
-    msg.m_computerTeamCount = m_randomMapOptions.m_computerTeamCount;
-    msg.m_waterContent = m_randomMapOptions.m_waterContent;
-    msg.m_monsterStrength = m_randomMapOptions.m_monsterStrength;
-    TransmitRemoteDataDPID(&msg, dpid, false, true);
-    return true;
-}
-
-// Inlined in HandleNetMsg.
-DC_ADDRESS(0x1412fc, 0xc8)
-MAC_ADDRESS(0x1824f4, 0xd0)
-DC_LOC(7094, 22)
-bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
-{
-    receivedMaps = true;
-    currentMap = currentIndex = 0;
-    receivingMaps = false;
-    if (chatShowing)
-        GetWidget(CHAT_TEXT_ID)->show();
-    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
-    if (SelectionHeaders.size() > 0)
-        UpdateGameVars();
-    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    this->Update();
-    return true;
-}
-
-// Inlined in HandleNetMsg.
-DC_ADDRESS(0x1413c4, 0x4a)
-MAC_ADDRESS(0x1825c4, 0x68)
-DC_LOC(7118, 11)
-bool TSingleSelectionWindow::OnScrollMsg(CNetMsg* pNetMsg)
-{
-    CScrollMsg* pMsg = static_cast<CScrollMsg*>(pNetMsg);
-    currentIndex = pMsg->m_currentIndex;
-    fileSlider->SetState(currentIndex);
-    SetCurrentMap(pMsg->m_currentMap, true);
-    return true;
-}
-
-// DC's body only returns; the original callback performs no operation.
-DC_ADDRESS(0x141448, 0x8)
-DC_LOC(7139, 2)
-void TSingleSelectionWindow::OnNameSlider(int newIndex)
-{
 }
 
 // The extra month type is saved and restored before the month type.
@@ -7357,6 +7228,76 @@ void CNewPlayerUpdateMan::requestRandomMapHeaders(unsigned long dpid)
     }
 }
 
+// DC HandleNetMsg calls this ordinary bool helper; its pPlayer local is
+// CNetPlayerInfo*, not the derived handler record. Inlined in HandleNetMsg.
+DC_ADDRESS(0x140c88, 0xc6)
+MAC_ADDRESS(0x181910, 0x12c)
+DC_LOC(6937, 29)
+bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
+{
+    CNetPlayerInfo* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
+    netPlayerHandler.DeletePlayer(pNetMsg->m_dpidFrom);
+    m_commonGameContext = getCommonGameContext();
+    pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
+    if (pPlayer)
+        chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT], pPlayer->sName);
+    UpdateNameLists();
+    DisplayChat();
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    this->Update();
+    return true;
+}
+
+// Both Mac and SoD 3.1 (0x681980) put this between OnPlayerDroppedMsg
+// and SendPlayerPositions. Complete adds the serialized receiver and
+// emits its destructor at 0x58a300. The receive result is ignored.
+DC_ADDRESS(0x140d50, 0x22)
+MAC_ADDRESS(0x181a3c, 0xac)
+DC_LOC(6968, 10)
+bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
+{
+    CNewMapHeaderInfoMsg pMsg;
+    pMsg.readMessage(pNetMsg);
+    gpGame->SetupOrigData();
+    return true;
+}
+
+// DC keeps these helpers out of line; inlined at the advanced-options call
+// sites.
+DC_ADDRESS(0x140d74, 0x48)
+MAC_ADDRESS(0x181bac, 0xc4)
+DC_LOC(6980, 8)
+bool TSingleSelectionWindow::SendPlayerPositions(
+    unsigned long dpidTo)
+{
+    CUpdatePlayerPosMsg msg(netPlayerHandler.m_humanPlayers,
+                            netPlayerHandler.m_computerPlayers);
+    TransmitRemoteDataDPID(&msg, dpidTo, true, true);
+    return true;
+}
+
+// DC keeps this source helper out of line; Complete's larger setup message
+// adds the window's mode byte and eight random-map option dwords. Inlined in Finish.
+DC_ADDRESS(0x140ee4, 0x40)
+MAC_ADDRESS(0x181c70, 0x110)
+DC_LOC(7009, 6)
+bool TSingleSelectionWindow::SendSetupInfo(
+    unsigned long dpid)
+{
+    CNewSetupInfoMsg msg(&gpGame->sSetup);
+    msg.m_randomMapSelected = m_randomMapSelected;
+    msg.m_mapSize = m_randomMapOptions.m_mapSize;
+    msg.m_mapLevels = m_randomMapOptions.m_mapLevels;
+    msg.m_humanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
+    msg.m_humanTeamCount = m_randomMapOptions.m_humanTeamCount;
+    msg.m_computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
+    msg.m_computerTeamCount = m_randomMapOptions.m_computerTeamCount;
+    msg.m_waterContent = m_randomMapOptions.m_waterContent;
+    msg.m_monsterStrength = m_randomMapOptions.m_monsterStrength;
+    TransmitRemoteDataDPID(&msg, dpid, false, true);
+    return true;
+}
+
 VA_COMPGEN(0x0058A300, 0x13F, IMPLICIT_DTOR, CNewMapHeaderInfoMsg)
 
 // Reject incompatible sender versions before starting the header transfer.
@@ -7436,6 +7377,38 @@ bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
     return true;
 }
 
+// Inlined in HandleNetMsg.
+DC_ADDRESS(0x1412fc, 0xc8)
+MAC_ADDRESS(0x1824f4, 0xd0)
+DC_LOC(7094, 22)
+bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
+{
+    receivedMaps = true;
+    currentMap = currentIndex = 0;
+    receivingMaps = false;
+    if (chatShowing)
+        GetWidget(CHAT_TEXT_ID)->show();
+    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    if (SelectionHeaders.size() > 0)
+        UpdateGameVars();
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    this->Update();
+    return true;
+}
+
+// Inlined in HandleNetMsg.
+DC_ADDRESS(0x1413c4, 0x4a)
+MAC_ADDRESS(0x1825c4, 0x68)
+DC_LOC(7118, 11)
+bool TSingleSelectionWindow::OnScrollMsg(CNetMsg* pNetMsg)
+{
+    CScrollMsg* pMsg = static_cast<CScrollMsg*>(pNetMsg);
+    currentIndex = pMsg->m_currentIndex;
+    fileSlider->SetState(currentIndex);
+    SetCurrentMap(pMsg->m_currentMap, true);
+    return true;
+}
+
 VA(0x0058ADF0, 0x1A)
 DC_ADDRESS(0x141410, 0x38)
 MAC_ADDRESS(0x18262c, 0x40)
@@ -7445,6 +7418,13 @@ bool TSingleSelectionWindow::IsHost()
     if (!gbRemoteOn)
         return true;
     return pDPlay->IsHost();
+}
+
+// DC's body only returns; the original callback performs no operation.
+DC_ADDRESS(0x141448, 0x8)
+DC_LOC(7139, 2)
+void TSingleSelectionWindow::OnNameSlider(int newIndex)
+{
 }
 
 // Dreamcast retains this member boundary; inlined in the chat slider wrapper
@@ -8983,10 +8963,11 @@ int TSingleSelectionWindow::getCommonGameContext()
 }
 
 // ---------------------------------------------------------------------------
-// SortMaps' six column comparators. The functors are declared in the priv
-// header and defined here so /Ob2 makes retail's own per-site decision: each
-// row below is the out-of-line COMDAT the six _Sort_0 instantiations CALL,
-// and retail expands the same body inside _Median and _Unguarded_partition.
+// SoD 3.1 emits each comparison operator after the corresponding
+// _Unguarded_insert (0x689e10, 0x68a290, 0x68a610, 0x68a980, 0x68acd0,
+// 0x68b030). Complete retains five operators in the same template order
+// and expands the size comparison at every call. Ordinary out-of-class
+// definitions place the operators before the template functions instead.
 
 // The two text comparators share one shape - two 256-byte " "-seeded buffers,
 // the file-name switch (load and save lists) from the +0x58c title to setup.filename (+0x33d), and
@@ -8999,17 +8980,11 @@ int TSingleSelectionWindow::getCommonGameContext()
 // reference. Buffer order is byte-proven: the a-side strcat targets
 // [ebp-0x104] (the first-declared array) and the b-side [ebp-0x204].
 
-// `inline` is LOAD-BEARING and asymmetric with its BY_VERSION twin: /Ob2
-// will not take a 317 B body from a plain out-of-class definition, so without
-// it _Median/_Unguarded_partition/_Unguarded_insert BY_NAME stay calls where
-// retail expands them. On BY_VERSION the same keyword expands it at every
-// site and its two COMDATs stop being emitted, so only this one carries it.
-
 VA_COMPGEN(0x0058fef0, 0x8D, VECTOR_COPY_CTOR, hero)
 
 VA(0x005903b0, 0x13D)
 inline bool TSortMapsByName::operator()(const GameSelectionHeadersStruct& a,
-                                 const GameSelectionHeadersStruct& b) const
+                                        const GameSelectionHeadersStruct& b) const
 {
     const char* sa = a.m_title;
     const char* sb = b.m_title;
@@ -9037,8 +9012,8 @@ inline bool TSortMapsByName::operator()(const GameSelectionHeadersStruct& a,
 }
 
 VA(0x00590e00, 0x4F)
-bool TSortMapsByPlayers::operator()(const GameSelectionHeadersStruct& a,
-                                    const GameSelectionHeadersStruct& b) const
+inline bool TSortMapsByPlayers::operator()(const GameSelectionHeadersStruct& a,
+                                           const GameSelectionHeadersStruct& b) const
 {
     int rankA = a.m_header.numPlayers * 10 + a.m_header.maxNumHumanPlayers;
     int rankB = b.m_header.numPlayers * 10 + b.m_header.maxNumHumanPlayers;
@@ -9049,8 +9024,8 @@ bool TSortMapsByPlayers::operator()(const GameSelectionHeadersStruct& a,
 }
 
 VA(0x00591190, 0x180)
-bool TSortMapsByVersion::operator()(const GameSelectionHeadersStruct& a,
-                                    const GameSelectionHeadersStruct& b) const
+inline bool TSortMapsByVersion::operator()(const GameSelectionHeadersStruct& a,
+                                           const GameSelectionHeadersStruct& b) const
 {
     if (a.m_header.iVersion == b.m_header.iVersion)
         return TSortMapsByName::operator()(a, b);
@@ -9065,8 +9040,8 @@ bool TSortMapsByVersion::operator()(const GameSelectionHeadersStruct& a,
 // Retail loads both size operands before selecting direction (0x592f3b).
 // Named values preserve that source evaluation order and close the three
 // size-sort algorithms without changing their library bodies.
-bool TSortMapsBySize::operator()(const GameSelectionHeadersStruct& a,
-                                 const GameSelectionHeadersStruct& b) const
+inline bool TSortMapsBySize::operator()(const GameSelectionHeadersStruct& a,
+                                        const GameSelectionHeadersStruct& b) const
 {
     int sizeA = a.m_header.Size;
     int sizeB = b.m_header.Size;
@@ -9076,8 +9051,8 @@ bool TSortMapsBySize::operator()(const GameSelectionHeadersStruct& a,
 }
 
 VA(0x00591cb0, 0x33)
-bool TSortMapsByVictory::operator()(const GameSelectionHeadersStruct& a,
-                                    const GameSelectionHeadersStruct& b) const
+inline bool TSortMapsByVictory::operator()(const GameSelectionHeadersStruct& a,
+                                           const GameSelectionHeadersStruct& b) const
 {
     int typeA = a.m_header.m_victoryCondition.Type;
     int typeB = b.m_header.m_victoryCondition.Type;
@@ -9088,8 +9063,8 @@ bool TSortMapsByVictory::operator()(const GameSelectionHeadersStruct& a,
 }
 
 VA(0x00592030, 0x33)
-bool TSortMapsByLoss::operator()(const GameSelectionHeadersStruct& a,
-                                 const GameSelectionHeadersStruct& b) const
+inline bool TSortMapsByLoss::operator()(const GameSelectionHeadersStruct& a,
+                                        const GameSelectionHeadersStruct& b) const
 {
     int typeA = a.m_header.m_lossCondition.Type;
     int typeB = b.m_header.m_lossCondition.Type;
