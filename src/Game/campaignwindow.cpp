@@ -368,6 +368,12 @@ static int CampaignWindowHandler(message& msg)
     {
         int hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
+            // Dreamcast's two unread statics. Nothing reads them; retail keeps
+            // their cells between the Snow and Rough masks and between Swamp
+            // and Subterranean, which their names reach at this block's scope
+            // number (Dreamcast declares them at the top of its handler).
+            DATA(0x00694e3c) static int x;
+            DATA(0x00694e48) static int q;
             lastIMHoverID = hoverID;
 
             if (hoverID >= TCampaignWindow::CAMPAIGN_FIRST_ID
