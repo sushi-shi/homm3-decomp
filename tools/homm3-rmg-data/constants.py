@@ -167,7 +167,7 @@ def generate(sources):
                                      'type_random_map_generator::type_random_map_generator')
     limits = {}
     for scope in ('Zone', 'Map'):
-        name = f'g_rmg{scope}ObjectLimits'
+        name = f'g_rmg{scope}CountLimits'
         default = one((rhs for lhs, rhs in assignments(constructor)
                        if lhs.kind == cx.CursorKind.ARRAY_SUBSCRIPT_EXPR
                        and rhs.kind == cx.CursorKind.INTEGER_LITERAL

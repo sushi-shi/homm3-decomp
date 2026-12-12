@@ -141,7 +141,7 @@ the choice is listed here, to be revisited together.
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
 | `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
 | `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | both read `terrain.h` for the masks and `terrain_type.h` for water and rock | the two headers represent one terrain domain. The position relative to `lineplacement.h` is inferred. |
-| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | `terrainplacement.h` first, then `terrain.h` through the painter header | the unsigned point constructor precedes the masks but still follows both destructors |
+| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the unsigned point constructor precedes the masks but still follows both destructors |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
 
 Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
@@ -1293,10 +1293,10 @@ name a bucket can choose:
     header declaring `gbGameOver`, and the only writer of `giLimitPlayer`
     parses `gcCommandLine`.
 - **rmg** (resolved). The two vectors in the anonymous namespace start
-  at 0x69cdc0 and 0x69ce00. The four offsets in `connectRiverToOutlet`
+  at 0x69cdc0 and 0x69ce00. The four offsets in `drawRiverToOutlet`
   start at 0x69ce28 and their guard is at 0x69d59c. Both images give
   the same order with the [provisional names and compile times](../vc6/anonymous-namespace-names.md#random_mapcpp)
-  and the existing scope `?CF@` and counter 66.
+  with scope `?CF@` and counter 64.
 - **campaignbrief**. The mode flag and `flashLeft` immediately follow
   `kSandMask` in Complete (0x694de8, 0x694dec) and SoD 3.1 (0x821874,
   0x821878, referenced at 0x4a1f63 and 0x4a6aba). This places the flag
@@ -1315,9 +1315,13 @@ name a bucket can choose:
   In artifact, the byte at 0x6938d4 goes directly after the masks. This
   recovers eight bytes of alignment in the following objects.
 - **rmg_terrain**. The [provisional game path and second](../vc6/anonymous-namespace-names.md#terrainplacementcpp)
-  put the rock table between the snow and sand traits. The entire group
-  still starts 32 bytes early. The inside diagonal offsets belong ahead
-  of it in the game and behind it in the editor.
+  put the rock table between the snow and sand traits. With the
+  [signed offsets and reflection cases](../vc6/anonymous-namespace-names.md#reflections-and-the-diagonal-probes)
+  the inner probe's guard and offsets are at 0x6a3d64 and 0x6a3d68.
+  This places the traits at 0x6a3d88 through 0x6a5253 and the outer
+  probe's offsets and guard at 0x6a5260 and 0x6a52a0. The selector guard
+  belongs in the next byte. It still comes out after the Subterranean
+  mask and shifts the final masks and reflection cases by four bytes.
 - **forcefeedback** has a proven compile second. Its guard has key 171,
   the namespace has 337, and the empty `t_initializer` belongs after
   the map and origin and before the four explicit zeros. Calling the
@@ -1858,10 +1862,29 @@ Both the editor (0x4bd0b4 and 0x4bd0d1) and the game (0x5b76d0 and
 0x5b76f0) emit the owning `auto_ptr` destructor followed by the painter
 destructor. Mac also emits the latter on use (0x259be4). Reading the
 placement interface first and defining the painter destructor inline
-beside its owner recovers that order. Moving the whole painter class
-into the source changed the generator's `writeMapHeader` by four bytes.
-Reading the painter ahead of `terrain.h` instead changed the packed
-vector destructor and `_Ufill` checksums and left two extra copies.
+beside its owner recovers that order. Reading the painter ahead of
+`terrain.h` changed the packed vector destructor and `_Ufill` checksums
+and left two extra copies. The painter can stay private to the source
+with its anonymous-namespace argument types.
+
+Removing the painter from the generator's includes initially changed
+four bytes of `writeMapHeader` at 0x54a134. The generator was missing
+a zone operation. SoD 3.1 calls 0x618e90 at 0x618d3a with the entrance
+by value. It copies the three coordinates to +0x30 and sets the flag
+at +0x3c. Mac 0x2490c8..0x249108 retains the second copy. SoD also
+calls the template accessor at 0x602fc0 from town placement, guard
+valuation, mine placement and header writing (0x618a74, 0x618edf,
+0x619eaf, 0x61fb58). The last two test the flag through 0x618a20.
+Restoring these calls preserves the game and editor generator bodies
+with the placement interface alone.
+
+The placement interface and its tile declaration precede the terrain
+masks. Reading the tile after the masks inserts two mask initializers
+between the packed cell and byte vector destructors. That puts
+`_kDirtMask` into the packed cell destructor's
+[checksum](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12)
+and leaves an extra 48 bytes at 0x5b7900. Reading the tile with the
+interface keeps the destructors together. The include order is inferred.
 
 ### The campaign's four-byte vector fill
 

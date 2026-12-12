@@ -371,17 +371,22 @@ can stop at the coast, a map edge or a previously marked river cell.
 The four vectors translate an outlet into the delta object's position
 for each cardinal approach. Only their initializer writes them.
 
-The method name enters **both** the guard and the array key. With
-the observed scope `?CF@` and counter 66, the former working names
-`createRiverToOutlet` and `riverDeltaOffsets` gave 1022 and 889.
-We compared names describing the connection and the four offsets.
-We discarded `createRiverToMapEdge` because that describes only one
-possible destination. For a read-only array VC6 emits
-`@4QBUTRmgVector@@B`. The provisional `connectRiverToOutlet` gives
-guard key 933 between Water and Grass (832, 952), and `deltaOffsets`
-gives 255 between Dirt and Snow (243, 262). These bounds apply to
-both builds, which share the same member calling convention.
-The keys constrain the names but do not identify them uniquely.
+**Reconstructed.** The method name enters both the guard and the
+read-only array key (`@4QBUTRmgVector@@B`). The generator sees the
+terrain operation's interface. Its private painter instantiates
+`std::set<TTilePoint>` in TerrainPlacement.cpp. Moving those sets out of
+the shared header removes two tree statics from the generator's counter.
+The scope stays `?CF@` and VC6 now emits `$S64` in both programs.
+
+**Provisional.** The earlier pair `connectRiverToOutlet` and
+`deltaOffsets` worked with `$S66` but placed `$S64` between Rough and
+Swamp. We compared names for tracing, building and drawing the river
+to its outlet. `drawRiverToOutlet` uses the same verb as the boundary
+painters and places the guard between Water and Grass (832 < 902 < 952).
+The expression `position + offsetByDirection[direction]` describes the
+delta placement and puts the array between Dirt and Snow
+(243 < 255 < 262). Both programs give these keys. Other spellings are
+possible, including `riverOffset` at 246.
 
 ### TerrainPlacement.cpp
 
@@ -406,3 +411,37 @@ possibility, 01:29:53, gives 45 and 80 but leaves only five seconds
 for the six objects following the estimated SpellDefs time.
 Neither constraint fixes the positions of the function-local tables
 or their guards.
+
+#### Reflections and the diagonal probes
+
+**Proven.** Loki's symbols for `computeGroundShape`, `isOutsideDiag`
+and `isInsideDiag` put `TTransType`, `TGroundShape` and `TFlippedState`
+in the file's anonymous namespace. The two diagonal tests take a
+flipped state by value in Loki. SoD 3.1 passes its address at 0x6c02eb.
+The Windows images only write the two arrays of signed point offsets
+during initialization.
+
+**Reconstructed.** The two diagonal tables are const, like the other
+signed neighbour offsets in the editor. The outer probe selects two
+diagonal neighbours. For the inner probe each coordinate selects a
+two-tile step along one axis. The reflection table is mutable in the
+reconstruction because making it const changes the selector's code.
+
+**Provisional.** The object files constrain the same source names in
+two different namespace and calling convention contexts. Each column
+shows the VC6 key between the neighbouring retail keys.
+
+| Table | Game | Map editor |
+| --- | --- | --- |
+| `neighborOffsets` | Lava 30 < 144 < traits 157 | traits 567 < 682 < Subterranean 794 |
+| `firstDiagonalOffsets` | Snow 262 < 338 < Rough 467 | Lava 30 < 103 < Rock 206 |
+| `reflectionCases` | Grass 952 < 955 < Sand 991 | Rock 206 < 224 < Dirt 243 |
+
+`neighborOffsets` describes the cells inspected by the inner probe.
+`akSecondStepOffsets` also fits. `reflectionCases` describes the four
+ways the selector reads the reflected neighbours. The table keys alone
+cannot establish the guard positions. In the game the first two probe
+guards have keys 123 and 350. The selector guard has key 808 and needs
+to follow 350 before Rough. In the editor both the inner probe and
+selector guards belong before the outer table, and the outer guard
+belongs between Swamp and the traits. These guard positions remain open.

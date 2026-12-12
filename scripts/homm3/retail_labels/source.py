@@ -2208,6 +2208,20 @@ def vc6_function_name(mangled: str, candidates, unit: str) -> str | None:
     ctor = re.match(r"^\?\?0\w+@(\?A0x[0-9A-Fa-f]+@)@", mangled)
     if ctor:
         expected = expected.replace("@0" + ctor[1] + "@", "@01@")
+    # In a simple member the function and class take slots 0 and 1.
+    # A repeated parameter type can reuse both its name and its namespace.
+    # VC6 stores the namespace at 2, shifting subsequent names by one
+    # (pickTransitionTile's TFlippedState*: PAU3?A0x...@@ -> PAU42@).
+    member = re.match(r"^\?\w+@\w+@(\?A0x[0-9A-Fa-f]+@)@", mangled)
+    repeated = re.search(r"(?:[VU]|W4)[2-8]\?A0x", mangled) if member else None
+    if member and repeated:
+        scope = re.escape(member[1]) + "@"
+        signature = re.sub(
+            r"([VU]|W4)([2-8])" + scope,
+            lambda m: m[1] + str(int(m[2]) + 1) + "2@",
+            mangled[member.end():])
+        expected = (clang_anon.sub("@?anonymous@", member[0])
+                    + signature.replace("@" + member[1] + "@", "@2@"))
     # VC6 counts its `?%` scope as a name for back-references and Clang does
     # not count `?A0x`, so a later class name reused in the signature can
     # carry a different back-reference digit (`ABV2@` against `ABV1@`).
@@ -2229,6 +2243,8 @@ def vc6_function_name(mangled: str, candidates, unit: str) -> str | None:
         spelled = candidate[:anon.start()] + "@?anonymous@" + candidate[anon.end():]
         if spelled == expected:
             exact.append(candidate)
+        elif repeated:
+            continue  # Both back-references are known.
         elif backref.sub("#", spelled) == backref.sub("#", expected):
             masked.append(candidate)
         elif scope_recurrence(spelled) == scope_recurrence(expected):

@@ -155,6 +155,26 @@ def statements(body):
             yield statement
 
 
+def resets_recipe_counter(statement, method):
+    """The tent and dwelling loops reuse the creature loop's local int."""
+    if (statement.kind != cx.CursorKind.BINARY_OPERATOR
+            or statement.binary_operator != cx.BinaryOperator.Assign):
+        return False
+    target, value = statement.get_children()
+    if (target.kind != cx.CursorKind.DECL_REF_EXPR
+            or target.referenced.kind != cx.CursorKind.VAR_DECL
+            or target.referenced.semantic_parent != method
+            or target.type.kind != cx.TypeKind.INT):
+        return False
+    # Clang wraps conversions from vector::size_type and enum to int.
+    while value.kind == cx.CursorKind.UNEXPOSED_EXPR:
+        value, = value.get_children()
+    if value.kind == cx.CursorKind.DECL_REF_EXPR:
+        return value.referenced.kind == cx.CursorKind.ENUM_CONSTANT_DECL
+    return (value.kind == cx.CursorKind.CALL_EXPR and value.spelling == 'size'
+            and not list(value.get_arguments()))
+
+
 def recipes(method):
     body = one((c for c in method.get_children() if c.kind == cx.CursorKind.COMPOUND_STMT),
                f'{method.location}: recipe body')
@@ -168,6 +188,8 @@ def recipes(method):
             setup_calls = [n for n in statement.walk_preorder() if n.kind == cx.CursorKind.CALL_EXPR]
             if any(c.spelling not in ('size', 'resize', 'operator[]') for c in setup_calls):
                 raise ValueError(f'{statement.location}: unsupported recipe setup call')
+            if len(setup_calls) <= 1 and resets_recipe_counter(statement, method):
+                continue
             if statement.kind not in (cx.CursorKind.DECL_STMT, cx.CursorKind.IF_STMT):
                 if len(setup_calls) != 1 or setup_calls[0].spelling != 'resize':
                     raise ValueError(f'{statement.location}: unsupported recipe setup statement')

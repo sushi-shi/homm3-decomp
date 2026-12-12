@@ -8,7 +8,7 @@
 // the adapter to the constructor the game spells at 0x5b7250, exactly where
 // Loki's MapDoc.cpp news a TTerrainPlacementOp; MapSpecsGeneralPage and the
 // generator call the same constructor and its rectangle painter. The
-// painter it owns (TRmgTerrainPainter, rmg_terrain.h) is reached only
+// painter it owns (TRmgTerrainPainter, rmg_terrain.cpp) is reached only
 // through it; that class keeps its provisional name.
 #ifndef HOMM3_TERRAINPLACEMENT_H
 #define HOMM3_TERRAINPLACEMENT_H

@@ -43,7 +43,7 @@ static const int riverDeltaSnow[@count] =
 // @rmg initializer src/Editor/rmg.cpp g_rmgSnowRiverDeltaIndex
 ;
 static const TRmgRiverDeltaOffset riverDeltaOffsets[@count] =
-// @rmg initializer src/Editor/rmg.cpp type_random_map_generator::connectRiverToOutlet::deltaOffsets
+// @rmg initializer src/Editor/rmg.cpp type_random_map_generator::drawRiverToOutlet::offsetByDirection
 ;
 static const int decorationTypes[@count] =
 // @rmg initializer src/Editor/rmg.cpp g_rmgDecorationTypes
@@ -121,10 +121,10 @@ std::bitset<19> makeArtifactSlotMask(unsigned count, Indices... indices)
     return makeHostMask<19>(count, indices...);
 }
 static const TCombinationArtifact artifactCombinations[@count] =
-// @rmg initializer src/Game/artifact.cpp g_combinationArtifactTable
+// @rmg initializer src/Game/artifact.cpp kCombinationArtifacts
 ;
 static const TArtifactSlotMask artifactSlotMasks[@count] =
-// @rmg initializer src/Game/artifact.cpp g_artifactSlotMasks
+// @rmg initializer src/Game/artifact.cpp aArtifactSlotMasks
 ;
 
 static const TCreatureTypeTraits creatureTraits[@count] =

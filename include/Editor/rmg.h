@@ -560,7 +560,7 @@ struct TRmgMapItem {
     // more IL tuples, and retail's inline decisions need the lighter
     // accessors (setMovementCost at 39, a free site; setZonePath at 60):
     // with them buildRoadCostMap, floodWaterZoneDistances and
-    // connectRiverToOutlet are exact under the /Od TRmgMapPosition(x, y, z)
+    // drawRiverToOutlet are exact under the /Od TRmgMapPosition(x, y, z)
     // (lane GA, 2026-12-11). The tile, tile-data and connection words stay
     // records: TRmgMapItem::clear copies two of them whole.
     unsigned m_cost : 16;                   // +0x1c
@@ -1716,6 +1716,14 @@ struct TRmgZone {
         m_levelPosition.m_y = y;
         m_levelPosition.m_z = level;
     }
+    // SoD 3.1 passes the position by value at 0x618d3a. The setter at
+    // 0x618e90 copies it to +0x30 and sets the flag at +0x3c. Mac
+    // 0x2490c8..0x249108 also copies the three words before both stores.
+    void setPrimaryTownEntrance(TRmgMapPosition position)
+    {
+        m_primaryTownEntrance = position;
+        m_hasPrimaryTown = true;
+    }
     // Mac WriteMapHeader copies the primary-town coordinate through a
     // separate value at 0x24ebbc and 0x24ec20 before assigning each player
     // entrance, with no call: a header-inline value query. Mine placement
@@ -2114,7 +2122,7 @@ public:
     bool paintRoad(TRmgMapPosition position, int roadType);
     // Provisional spelling: retail's water-wheel caller and the river-delta
     // object selection prove the role; the Dreamcast build has no RMG TU.
-    void connectRiverToOutlet(TRmgMapPosition source);
+    void drawRiverToOutlet(TRmgMapPosition source);
     void markRiverJoinTargets();
     void markRiverOutletTargets();
     void markRiverCoastTarget(TRmgMapPosition position, int direction);

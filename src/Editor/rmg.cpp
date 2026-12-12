@@ -57,7 +57,7 @@
 // three coordinates. A base initializer changes the inlining cost from
 // 58 to 48 and loses the ground connection and seer hut expansions.
 // Only this source uses the three-coordinate constructor and translations.
-// Mac expands them even in buildRoadCostMap and connectRiverToOutlet.
+// Mac expands them even in buildRoadCostMap and drawRiverToOutlet.
 // VC6 keeps a copy behind addGuard in both Windows images.
 VA(0x005355C0, 0x1A)
 inline TRmgMapPosition::TRmgMapPosition(int newX, int newY, int newZ)
@@ -977,7 +977,7 @@ void type_random_map::markCoastalTiles()
 // This is not ICF name confusion. All eight sorted insertions in the other
 // five position-worklist callers are position-first: buildRoadCostMap
 // +0x2c9/+0x41a/+0x51c/+0x6f7, floodWaterZoneDistances +0x252,
-// addObject +0x2b9, createRiverToJoin +0x323, connectRiverToOutlet +0x457.
+// addObject +0x2b9, createRiverToJoin +0x323, drawRiverToOutlet +0x457.
 // Their position-insert argument addresses and 12-byte strides establish
 // the order independently of labels. A global helper reorder contradicts
 // those calls. Withdraw only this flood's contradicted helper attribution:
@@ -6821,7 +6821,7 @@ void type_random_map_generator::repairWaterZoneBorders()
 // last + first, exit on last <= first) while the road and river floods call
 // the helper's body at 0x240e18 (first + last, exit on first >= last), and
 // the map editor likewise expands it here but calls its copy 0x4a489d from
-// buildRoadCostMap and connectRiverToOutlet.
+// buildRoadCostMap and drawRiverToOutlet.
 // Written as the /Od SoD 3.1 game has it (0x610f70, byte-equal at /Od /ZI):
 // an early return without a trigger, the locals declared together in that
 // frame order with one cell pointer for the seed, the popped cell and the
@@ -9087,8 +9087,8 @@ bool type_random_map_generator::tryPlacePrimaryTown(
 {
     if (alignment == eTownNeutral)
         return false;
-    TRmgTemplateZone* slot = zone->m_templateZone;
-    TRmgMapPosition position = zone->m_levelPosition;
+    TRmgTemplateZone* slot = zone->getTemplateZone();
+    TRmgMapPosition position = zone->getLevelPosition();
     std::vector<TRmgMapPosition> candidates;
     int zoneIndex = slot->m_zoneIndex;
     TRmgObjectPropertiesRef* properties = m_objectPrototypes[TOWN][alignment];
@@ -9096,10 +9096,10 @@ bool type_random_map_generator::tryPlacePrimaryTown(
     int bestDistance = 32000;
     TRmgMapPosition nearby;
     nearby.m_z = position.m_z;
-    TRmgZoneBounds bounds = zone->m_bounds;
+    TRmgZoneBounds bounds = zone->getBounds();
     for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
         for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-            if (getMapItem(nearby)->m_zone != zoneIndex)
+            if (getMapItem(nearby)->getZone() != zoneIndex)
                 continue;
             int dy = nearby.m_y - position.m_y;
             int dx = nearby.m_x - position.m_x;
@@ -9121,8 +9121,7 @@ bool type_random_map_generator::tryPlacePrimaryTown(
     addObject(town, position);
     TTilePoint trigger = prototype->getTriggerLoc();
     position -= TRmgPoint(trigger.x(), trigger.y());
-    zone->m_primaryTownEntrance = position;
-    zone->m_hasPrimaryTown = true;
+    zone->setPrimaryTownEntrance(position);
     m_roadTargets.push_back(position);
     ++position.m_y;
     TRmgMapItem* item = m_map.getMapItem(position);
@@ -9146,7 +9145,7 @@ bool type_random_map_generator::tryPlacePrimaryTown(
 MAC_ADDRESS(0x2491b4, 0x60)
 int type_random_map_generator::getZoneGuardValue(const TRmgZone* zone, int value) const
 {
-    int strength = zone->m_templateZone->m_monsterStrength;
+    int strength = zone->getTemplateZone()->m_monsterStrength;
     if (!strength)
         return 0;
     strength += m_monsterStrength - RMG_ZONE_MONSTERS_AVERAGE;
@@ -9441,12 +9440,12 @@ void type_random_map_generator::placeMines()
 {
     for (unsigned int index = 0; index < m_zones.size(); ++index) {
         TRmgZone* zone = m_zones[index];
-        TRmgTemplateZone* slot = zone->m_templateZone;
+        TRmgTemplateZone* slot = zone->getTemplateZone();
         for (int resource = 0; resource <= GOLD; ++resource) {
             bool startingMine = false;
             if ((resource == WOOD || resource == ORE)
                 && (slot->m_kind == RMG_TEMPLATE_HUMAN || slot->m_kind == RMG_TEMPLATE_COMPUTER)
-                && zone->m_hasPrimaryTown)
+                && zone->hasPrimaryTown())
                 startingMine = true;
             for (int mine = 0; mine < slot->m_mineCounts[resource]; ++mine) {
                 if (!tryPlaceMine(zone, resource, startingMine, RMG_NO_SPACING))
@@ -10404,7 +10403,7 @@ void type_random_map_generator::createRoads()
 // river searches branch on it with an unsigned jbe, where empty() emits je
 // (the /O2 game folds both spellings to je).
 // Written as the /Od SoD 3.1 game has it (0x61d1b0, byte-equal at /Od),
-// as connectRiverToOutlet is: the locals up front in its frame order, the
+// as drawRiverToOutlet is: the locals up front in its frame order, the
 // cell read through the routing accessors, the bounds and painter points
 // from the position fields, the water/rock and snow tests as separate
 // continues, the painter through its forwarder. Both images are exact
@@ -10480,7 +10479,7 @@ void type_random_map_generator::createRiverToJoin(TRmgMapPosition source)
     if (!mapItem->isRiverJoinTarget() || mapItem->getMovementCost() >= RMG_UNREACHED_COST)
         return;
 #else
-    // Retail bug: tests the last inspected tile, as in connectRiverToOutlet.
+    // Retail bug: tests the last inspected tile, as in drawRiverToOutlet.
     if (!mapItem->isRiverJoinTarget())
         return;
 #endif
@@ -10630,7 +10629,7 @@ void type_random_map_generator::markRiverOutletTargets()
 // as the reconstructed object.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
-void type_random_map_generator::connectRiverToOutlet(TRmgMapPosition source)
+void type_random_map_generator::drawRiverToOutlet(TRmgMapPosition source)
 {
     resetMovementCosts();
 
@@ -10747,11 +10746,11 @@ void type_random_map_generator::connectRiverToOutlet(TRmgMapPosition source)
         // the outlet. Mac 0x24dc20 stores the same four points. Only the
         // initializer writes them. The method and table names are provisional
         // (docs/vc6/anonymous-namespace-names.md, random_map.cpp).
-        DATA_COMPGEN_GUARD(0x0069d59c, deltaOffsetsGuard, deltaOffsets)
+        DATA_COMPGEN_GUARD(0x0069d59c, offsetByDirectionGuard, offsetByDirection)
 
-        VA_COMPGEN(0x00549790, 0x1, STATIC_DTOR, deltaOffsets)
+        VA_COMPGEN(0x00549790, 0x1, STATIC_DTOR, offsetByDirection)
         DATA(0x0069ce28)
-        static const TRmgVector deltaOffsets[4] = {
+        static const TRmgVector offsetByDirection[4] = {
             TRmgVector(4, 1),
             TRmgVector(1, 4),
             TRmgVector(-2, 1),
@@ -10776,7 +10775,7 @@ void type_random_map_generator::connectRiverToOutlet(TRmgMapPosition source)
             return;
 
         riverDelta = new type_object(m_objectPrototypes[TERRAIN_RIVER_DELTA][prototypeIndex]);
-        nextPosition = position + deltaOffsets[direction];
+        nextPosition = position + offsetByDirection[direction];
         addObject(riverDelta, nextPosition);
 
         direction <<= 1;
@@ -10847,7 +10846,7 @@ void type_random_map_generator::createRivers()
             position.m_y -= trigger.m_y;
             createRiverToJoin(position);
             position.m_x -= 2;
-            connectRiverToOutlet(position);
+            drawRiverToOutlet(position);
             if (m_progress)
                 m_progress->advance(1000);
         }
@@ -11179,13 +11178,13 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     int generatedHumanTowns = 0;
     for (index = 0; index < m_zones.size(); ++index) {
         TRmgZone* zone = m_zones[index];
-        TRmgTemplateZone* templateZone = zone->m_templateZone;
-        int player = templateZone->m_playerIndex;
+        TRmgTemplateZone* templateZone = zone->getTemplateZone();
+        if (templateZone->m_playerIndex < 0)
+            continue;
+        int player = m_playerIndexMap[templateZone->m_playerIndex + 1];
         if (player < 0)
             continue;
-
-        player = m_playerIndexMap[player + 1];
-        if (player < 0 || !zone->m_hasPrimaryTown)
+        if (!zone->hasPrimaryTown())
             continue;
 
         if (templateZone->m_kind == RMG_TEMPLATE_HUMAN

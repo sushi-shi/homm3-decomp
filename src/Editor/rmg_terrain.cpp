@@ -7,13 +7,225 @@
 #include "includes.h"
 
 #include <limits>
+#include <set>
 #include <stdlib.h>
+#include <vector>
 
-#include "terrainplacement.h"
 #include "rmg_terrain.h"
-
+#include "rmg_terrain_tile.h"
+#include "terrain.h"
+#include "terrain_type.h"
+#include "homm3_bool.h"
 #include "exceptions.h"
 
+// Loki places TGroundShape, TTransType, TFlippedState and the two
+// transition queries in the anonymous namespace of TerrainPlacement.cpp.
+namespace {
+
+// Cell transition shapes, unreflected (flipX/flipY give the rest). Names list
+// the other-terrain neighbours, each run followed by its edge kind: N_W = both
+// sides (outer corner), SE = that diagonal only, DIAG = corner on a 45-degree
+// edge. Id 1 is unused. Diagrams: docs/reference/rmg-terrain-shapes.md
+// The basic blend shapes as their main rules find them (hard = blend + 6).
+// North is up; C is the cell, e an edge of its kind, . none, ? not fixed.
+//   N_W    W      N      SE
+//   ? e ?  ? . .  ? e ?  . . ?
+//   e C ?  e C ?  . C .  . C .
+//   ? ? .  ? . .  . ? .  ? . e
+enum TGroundShape {
+    SHAPE_FILL = 0,
+    SHAPE_N_W_BLEND = 2,
+    SHAPE_W_BLEND = 3,
+    SHAPE_N_BLEND = 4,
+    SHAPE_SE_BLEND = 5,
+    SHAPE_N_W_DIAG_BLEND = 6,
+    SHAPE_SE_DIAG_BLEND = 7,
+    SHAPE_N_W_HARD = 8,
+    SHAPE_W_HARD = 9,
+    SHAPE_N_HARD = 10,
+    SHAPE_SE_HARD = 11,
+    SHAPE_N_W_DIAG_HARD = 12,
+    SHAPE_SE_DIAG_HARD = 13,
+    SHAPE_NW_SE_BLEND = 14,
+    SHAPE_NW_BLEND_SE_HARD = 15,
+    SHAPE_NW_SE_HARD = 16,
+    SHAPE_E_BLEND_SW_HARD = 17,
+    SHAPE_S_BLEND_NE_HARD = 18,
+    SHAPE_E_BLEND_SE_HARD = 19,
+    SHAPE_S_BLEND_SE_HARD = 20,
+    SHAPE_E_HARD_SW_BLEND = 21,
+    SHAPE_S_HARD_NE_BLEND = 22,
+    SHAPE_N_W_SE_BLEND = 23,
+    SHAPE_N_W_SE_HARD = 24,
+    SHAPE_N_W_BLEND_SE_HARD = 25,
+    SHAPE_N_W_HARD_SE_BLEND = 26,
+    SHAPE_E_S_BLEND_SE_HARD = 27,
+    SHAPE_E_S_BLEND_NE_SW_HARD = 28,
+    RMG_TERRAIN_SHAPE_COUNT = 29
+};
+
+// No edge for equal terrain, a sand centre, or a dirt centre that blends with
+// its neighbour; other blending pairs blend, remaining changes are hard edges.
+enum TTransType {
+    RMG_NEIGHBOUR_NO_EDGE = 0,
+    RMG_NEIGHBOUR_BLEND_EDGE = 1,
+    RMG_NEIGHBOUR_HARD_EDGE = 2
+};
+
+struct TRmgTerrainTransitionEntry {
+    TGroundShape m_groundShape;
+    b8 m_flipX;
+    b8 m_flipY;
+
+    bool matches(TGroundShape groundShape, b8 flipX, b8 flipY) const;
+};
+
+struct TFlippedState {
+    bool m_flipX;
+    bool m_flipY;
+
+    TFlippedState() {}
+    TFlippedState(bool x, bool y) : m_flipX(x), m_flipY(y) {}
+    // Loki's operator!; Mac and Windows retain the indexed
+    // object's address across both inverted member reads in the selector.
+    TFlippedState operator!() const { return TFlippedState(!m_flipX, !m_flipY); }
+};
+
+} // namespace
+
+// The diagonal-neighbour probes clamp through a reference selector of their
+// own. Mac 0x258f18 keeps its operand order: value against minimum, then
+// value against maximum (cmpw value,maximum; ble), whereas the shared
+// includes.h t_limit (Mac 0x14cecc) tests maximum against value. Retail x86
+// shows the same split: cmp value,maximum; jg here, cmp maximum,value; jl
+// in t_limit's expansions. The body is one nested conditional expression,
+// as the /Od SoD 3.1 game's copy has it (0x6c4a50: each arm's reference in
+// its own temporary).
+template <class T>
+inline const T& clampToRange(const T& minimum, const T& value,
+                             const T& maximum)
+{
+    return value < minimum ? minimum : value > maximum ? maximum : value;
+}
+
+// The cache word is decoded identically throughout the 0x5b3dd0..0x5b76f0
+// retail cluster. Its constructor clears only the validity bit; the upper
+// two bits survive every fill from the map adapter.
+struct TRmgPackedTerrainCell {
+    u16 m_initialized : 1;
+    u16 m_terrain : 4;
+    u16 m_frame : 7;
+    u16 m_flipX : 1;
+    u16 m_flipY : 1;
+    u16 m_unknown14 : 2;
+
+    TRmgPackedTerrainCell() : m_initialized(0) {}
+
+};
+
+// RepairTerrainPoint ranks up to four disjoint runs in an eight-cell ring.
+struct TRmgTerrainGap {
+    u32 m_weight;
+    u32 m_start;
+    u32 m_length;
+};
+
+// Provisional role name. Allocation at 0x5b7250 proves the 0x44-byte object;
+// the constructor at 0x5b45f0 proves the field order and the two Dinkumware
+// point sets followed by the packed-cell vector.
+// The two constructors in SoD 3.1 call the same TUncopyable base as
+// the line filter (0x6bcb44 and 0x6c0cd4 both call 0x59d8e0).
+class TRmgTerrainPainter : private TUncopyable {
+public:
+    TTerrainPlacementOp::TAbstractMap* m_adapter; // +0x00
+    s32 m_paintTerrain; // +0x04
+    s32 m_transitionStrength; // +0x08
+    TTilePoint m_size; // +0x0c
+    // Cells of the painted terrain that may need gap repair.
+    std::set<TTilePoint> m_repairPoints; // +0x14
+    // Adjacent cells of another terrain, checked after repair.
+    std::set<TTilePoint> m_otherTerrainPoints; // +0x24
+    std::vector<TRmgPackedTerrainCell> m_packedCells; // +0x34
+
+    // The painting methods take the spellings of Loki TerrainPlacement.cpp's
+    // TTerrainPlacementOp privates and anonymous-namespace helpers, whose
+    // bodies and call graph they keep (Loki h3maped 0x8180490..0x8182ec1):
+    // _placeTile, _validTilePlaced (asserts the paint terrain, queues the
+    // other-terrain neighbours), _validateTile, _processTransitions (edge
+    // counts, getTransitions, computeGroundShape, then isOutsideDiag or
+    // isInsideDiag for the 45-degree shapes) and both _pickFullTile forms.
+    // Complete passes points and adds the worklist sets; Loki took (x, y)
+    // and returned dirty rectangles. Prior provisional names: paintPoint,
+    // queueOtherTerrainNeighbours, repairTerrainPoint, paintTransitions,
+    // selectBaseFrame, buildNeighbourKinds, hasMatchingDiagonalNeighbour,
+    // hasDifferentOuterAxisNeighbour.
+
+    TRmgTerrainPainter(
+        TTerrainPlacementOp::TAbstractMap* newAdapter,
+        s32 terrain,
+        s32 strength);
+    ~TRmgTerrainPainter();
+
+    void finish();
+    s32 changeTerrain(s32 terrain, s32 strength);
+    void paintRectangle(
+        u32 x, u32 y,
+        u32 rectangleWidth, u32 rectangleHeight);
+
+    void initializePackedCell(const TTilePoint& point, u32 index);
+    TRmgPackedTerrainCell* getPackedCell(const TTilePoint& point);
+    s32 getTerrain(const TTilePoint& point);
+    s32 getFrame(const TTilePoint& point);
+    // Provisional dimension accessors inferred from _processTransitions' scalar
+    // loads and inline boundaries. Unused declarations are byte-neutral;
+    // the source calls restore all but one of its retained cache reads.
+    u32 getWidth() const;
+    u32 getHeight() const;
+    void _processTransitions();
+    TRmgTerrainTile getTile(const TTilePoint& point);
+    s32 _pickFullTile(const TTilePoint& point, s32 terrain);
+    s32 _pickFullTile(const TTilePoint& point, s32 terrain, s32 oldFrame);
+    void setTile(const TTilePoint& point, const TRmgTerrainTile& tile);
+    const s32& getPaintTerrain() const;
+
+    void _placeTile(const TTilePoint& point);
+    void _validTilePlaced(const TTilePoint& point);
+    void _validateTile(const TTilePoint& point);
+    // A gap cell C has other terrain x on both sides along one axis. North is up:
+    //   horizontal  vertical
+    //                   x
+    //     x C x         C
+    //                   x
+    // Spellings of Loki TerrainPlacement.cpp's layer predicates, which have
+    // the same bodies: wouldBeInvalidHoriz/Vert (given terrain), the
+    // inline isInvalidHoriz/Vert and isInvalid (own terrain),
+    // computeAdjacentSimilar and hasMultipleAdjSimilarSpans.
+    bool wouldBeInvalidHoriz(const TTilePoint& point, s32 terrain);
+    bool wouldBeInvalidVert(const TTilePoint& point, s32 terrain);
+    bool isInvalidHoriz(const TTilePoint& point);
+    bool isInvalidVert(const TTilePoint& point);
+    bool isInvalid(const TTilePoint& point);
+    bool hasMultipleAdjSimilarSpans(const TTilePoint& point);
+    void computeAdjacentDirs(const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const;
+    void computeAdjacentSimilar(
+        const TTilePoint& point, b8* matches);
+
+    void getTransitions(const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT]);
+    bool isOutsideDiag(
+        const TTilePoint& point, const TFlippedState& flip);
+    bool isInsideDiag(
+        const TTilePoint& point, const TFlippedState& flip);
+    s32 getTransitionStrength(const TTilePoint& point, s32 terrain);
+
+    static void repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency);
+    static u32 computeEffectiveFrequency(u32 specialTileFrequency,
+        TTerrainPlacementOp::TAbstractMap* map, const TTilePoint& point, s32 terrain);
+};
+
+SIZE(TRmgTerrainTile, 0x0c);
+SIZE(TFlippedState, 0x02);
+SIZE(TRmgPackedTerrainCell, 0x02);
+SIZE(TRmgTerrainPainter, 0x44);
 // Frames in the fixed (rock) transition table.
 enum ERmgFixedTransitionTableLimits {
     RMG_FIXED_TRANSITION_FRAME_COUNT = 48
@@ -671,6 +883,7 @@ u32 TRmgTerrainPainter::computeEffectiveFrequency(u32 specialTileFrequency,
     return specialTileFrequency;
 }
 
+namespace {
 // Loki TerrainPlacement.cpp's file-local getTransType (h3maped
 // 0x817e078): the same three-way answer from the same terrain traits.
 VA(0x005b3e40, 0x38)
@@ -694,8 +907,9 @@ TTransType getTransType(s32 terr1, s32 terr2)
 // reference to all eight transitions. Complete returns the ground shape
 // directly and still writes the chosen flip through the pointer.
 // Loki's flip-negation operator recovers the editor's indexed object lifetime.
-// Making flips const instead lowers the game; sharing one order
-// pointer across the loops does not change either image's selector score.
+// The array covers all four reflections about the two axes. Its name is
+// provisional (docs/vc6/anonymous-namespace-names.md). Making it const
+// changes the game code. Sharing one order pointer leaves both scores alone.
 VA_AT(h3maped, 0x004bb075, 0x558)
 VA(0x005b3e80, 0x75f)
 MAC_ADDRESS(0x2552e8, 0x980)  // _processTransitions calls it at 0x5b5f5b (fastcall)
@@ -703,75 +917,75 @@ TGroundShape computeGroundShape(
     const TTransType (&neighbours)[TILE_DIR_COUNT], TFlippedState* flip)
 {
     // Retail construction guard byte 0x6a52a1 (tested and set in this body).
-    DATA_COMPGEN_GUARD(0x006a52a1, terrainFlipsGuard, flips)
+    DATA_COMPGEN_GUARD(0x006a52a1, reflectionCasesGuard, reflectionCases)
 
     // atexit(0x5b45e0): the table's empty cleanup, right after this function.
-    VA_COMPGEN(0x005b45e0, 0x1, STATIC_DTOR, flips)
+    VA_COMPGEN(0x005b45e0, 0x1, STATIC_DTOR, reflectionCases)
     DATA(0x006A52B8)
-    static TFlippedState flips[4] = {
+    static TFlippedState reflectionCases[4] = {
         makeTerrainFlip(false, false), makeTerrainFlip(false, true),
         makeTerrainFlip(true, false), makeTerrainFlip(true, true)
     };
     u32 i;
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
                 neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-                *flip = flips[i];
+                *flip = reflectionCases[i];
                 return SHAPE_E_S_BLEND_NE_SW_HARD;
             }
             if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-                *flip = flips[i];
+                *flip = reflectionCases[i];
                 return SHAPE_E_S_BLEND_SE_HARD;
             }
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHEAST]] != RMG_NEIGHBOUR_NO_EDGE) {
-                *flip = flips[i];
+                *flip = reflectionCases[i];
                 return neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE ? SHAPE_N_W_SE_BLEND : SHAPE_N_W_BLEND_SE_HARD;
             }
         } else if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
                    neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHEAST]] != RMG_NEIGHBOUR_NO_EDGE) {
-                *flip = flips[i];
+                *flip = reflectionCases[i];
                 return neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE ? SHAPE_N_W_SE_HARD : SHAPE_N_W_HARD_SE_BLEND;
             }
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHWEST]] != RMG_NEIGHBOUR_HARD_EDGE) {
-                *flip = flips[i];
+                *flip = reflectionCases[i];
                 return SHAPE_E_HARD_SW_BLEND;
             } else {
-                *flip = !flips[i];
+                *flip = !reflectionCases[i];
                 return SHAPE_N_W_HARD;
             }
         }
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_HARD_EDGE) {
             if (neighbours[order[TILE_DIR_NORTHEAST]] != RMG_NEIGHBOUR_HARD_EDGE) {
-                *flip = flips[i];
+                *flip = reflectionCases[i];
                 return SHAPE_S_HARD_NE_BLEND;
             } else {
-                *flip = !flips[i];
+                *flip = !reflectionCases[i];
                 return SHAPE_N_W_HARD;
             }
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             if (neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE)
                 return SHAPE_E_BLEND_SW_HARD;
             if (neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE)
@@ -779,119 +993,121 @@ TGroundShape computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_N_W_BLEND;
         }
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_N_W_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_E_BLEND_SW_HARD;
         }
         if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_S_BLEND_NE_HARD;
         }
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_E_HARD_SW_BLEND;
         }
         if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_S_HARD_NE_BLEND;
         }
         if ((neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
              neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) ||
             (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
              neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE)) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_N_W_BLEND;
         }
         if ((neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE &&
              neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) ||
             (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
              neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE)) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_N_W_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_E_BLEND_SE_HARD;
         }
         if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_S_BLEND_SE_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_N_BLEND;
         }
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_N_HARD;
         }
         if (neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_W_BLEND;
         }
         if (neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_W_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_NW_SE_BLEND;
         }
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_NW_BLEND_SE_HARD;
         }
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_NW_SE_HARD;
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[flips[i].m_flipX][flips[i].m_flipY];
+        const s32* order = g_rmgReflectedNeighbours[reflectionCases[i].m_flipX][reflectionCases[i].m_flipY];
         if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_SE_BLEND;
         }
         if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
-            *flip = flips[i];
+            *flip = reflectionCases[i];
             return SHAPE_SE_HARD;
         }
     }
     *flip = makeTerrainFlip(false, false);
     return SHAPE_FILL;
 }
+
+} // namespace
 
 // SoD 3.1 0x6bcbb2 and Mac 0x255c68 both query the map directly.
 // The returned size is assigned after the two sets have been constructed.
@@ -1571,7 +1787,7 @@ bool TRmgTerrainPainter::isOutsideDiag(
     VA_COMPGEN(0x005b6df0, 0x1, STATIC_DTOR, firstDiagonalOffsets)
     VA_COMPGEN_AT(h3maped, 0x004bcd42, 0x1, STATIC_DTOR, firstDiagonalOffsets)
     DATA(0x006A5260)
-    static TPoint<int> firstDiagonalOffsets[4][2] = {
+    static const TPoint<int> firstDiagonalOffsets[4][2] = {
         { TPoint<int>(-1, 1), TPoint<int>(1, -1) },
         { TPoint<int>(1, 1), TPoint<int>(-1, -1) },
         { TPoint<int>(-1, -1), TPoint<int>(1, 1) },
@@ -1606,16 +1822,16 @@ bool TRmgTerrainPainter::isInsideDiag(
     const TTilePoint& point, const TFlippedState& flip)
 {
     // Retail construction guard byte 0x6a3d64 (tested and set in this body).
-    DATA_COMPGEN_GUARD(0x006a3d64, secondDiagonalOffsetsGuard, secondDiagonalOffsets)
+    DATA_COMPGEN_GUARD(0x006a3d64, neighborOffsetsGuard, neighborOffsets)
 
     // atexit(0x5b6fc0): the table's empty cleanup, right after this function.
-    VA_COMPGEN(0x005b6fc0, 0x1, STATIC_DTOR, secondDiagonalOffsets)
+    VA_COMPGEN(0x005b6fc0, 0x1, STATIC_DTOR, neighborOffsets)
     DATA(0x006A3D68)
-    static TPoint<int> secondDiagonalOffsets[4] = {
+    static const TPoint<int> neighborOffsets[4] = {
         TPoint<int>(2, 2), TPoint<int>(-2, 2), TPoint<int>(2, -2), TPoint<int>(-2, -2)
     };
     s32 terrain = getTerrain(point);
-    const TPoint<int>& offset = secondDiagonalOffsets[(flip.m_flipY << 1) | flip.m_flipX];
+    const TPoint<int>& offset = neighborOffsets[(flip.m_flipY << 1) | flip.m_flipX];
     TTilePoint nearby(
         clampToRange(0, static_cast<s32>(point.x()) + offset.x(), static_cast<s32>(getWidth()) - 1), point.y());
     if (getTerrain(nearby) != terrain)

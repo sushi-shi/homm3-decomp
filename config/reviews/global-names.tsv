@@ -156,8 +156,8 @@ g_rmgMapObjectLimitOverrides	no-native-counterpart		Retail 0x640718, 240 bytes. 
 g_rmgZoneObjectLimitOverrides	no-native-counterpart		Retail 0x640808, 192 bytes. The 24 (object type, zone cap) pairs in the second constructor loop at 0x537b10 patch the per-zone limits.
 g_rmgTownNativeTerrains	no-native-counterpart		Retail 0x6408c8, 36 bytes. TRmgZone::chooseTerrain at 0x532ab0 selects a default terrain by alignment from nine entries.
 g_rmgDecorationTypes	no-native-counterpart		Retail 0x6408ec, 180 bytes. decorateMapCell at 0x5373a0 visits 45 object type IDs when selecting a decoration for a cell.
-g_rmgLandRiverDeltaIndex	no-native-counterpart		Retail 0x6409a0, 16 bytes. connectRiverToOutlet at 0x548df0 maps a cardinal direction through [2,0,3,1] for a land delta.
-g_rmgSnowRiverDeltaIndex	no-native-counterpart		Retail 0x6409b0, 16 bytes. The snow arm in connectRiverToOutlet at 0x548df0 maps the same four directions to delta frames [7,5,4,6].
+g_rmgLandRiverDeltaIndex	no-native-counterpart		Retail 0x6409a0, 16 bytes. drawRiverToOutlet at 0x548df0 maps a cardinal direction through [2,0,3,1] for a land delta.
+g_rmgSnowRiverDeltaIndex	no-native-counterpart		Retail 0x6409b0, 16 bytes. The snow arm in drawRiverToOutlet at 0x548df0 maps the same four directions to delta frames [7,5,4,6].
 g_dplayRegistryKey	proven	cDPLAY_REGISTRY_KEY
 g_icdName	no-compatible-dc-ref		Complete 0x640cec (const char[12]) is referenced by 0x555920 TestIfLobbyLaunched. The retail lobby launcher selects Heroes3.icd. The distinct Dreamcast cEXECUTABLE_NAME stores Heroes3.exe and corresponds to its own Windows object at 0x640cf8. No matching named data reference in TestIfLobbyLaunched (DC 0x11d900).
 g_executableName	proven	cEXECUTABLE_NAME
