@@ -117,6 +117,7 @@ class IcfSection:
     assoc: int = 0               # associated section (selection 5)
     symbol: str | None = None    # the COMDAT symbol (None: associative)
     storage: int | None = None
+    lines: int = 0               # NumberOfLinenumbers: the stated survivors' mark
 
     @property
     def key(self) -> tuple[int, int]:
@@ -156,9 +157,9 @@ def read_module(name: str, data: bytes) -> Module | None:
     for k in range(nsec):
         base = 20 + optsz + 40 * k
         raw_size, = struct.unpack_from("<I", data, base + 16)
-        relocs, = struct.unpack_from("<H", data, base + 32)
+        relocs, lines = struct.unpack_from("<HH", data, base + 32)
         chars, = struct.unpack_from("<I", data, base + 36)
-        sections.append(IcfSection(name, k + 1, raw_size, relocs, chars))
+        sections.append(IcfSection(name, k + 1, raw_size, relocs, chars, lines=lines))
     module = Module(name, [])
     weak_index: dict[str, int] = {}
     names: dict[int, str] = {}
@@ -216,11 +217,14 @@ def icf_array(modules: Iterable[Module]) -> list[IcfSection]:
 
 def sort_array(array: Sequence[IcfSection],
                keys: dict[tuple[str, int], tuple[int, int]] | None = None) -> list[IcfSection]:
-    """The array after ICF's qsort; `keys` overrides (size, relocs) by ident."""
+    """The array after ICF's qsort; `keys` overrides (size, relocs) by ident.
+    Equal keys go by the line-number count, larger first: the tie-break of
+    the link's patched comparator (homm3.build.icf_order), which leaves
+    LINK's order when every count is zero."""
     keys = keys or {}
 
-    def key(s: IcfSection) -> tuple[int, int]:
-        return keys.get(s.ident, s.key)
+    def key(s: IcfSection) -> tuple[int, int, int]:
+        return (*keys.get(s.ident, s.key), -s.lines)
 
     return vc6_qsort(array, lambda a, b: (key(a) > key(b)) - (key(a) < key(b)))
 
@@ -513,6 +517,216 @@ def apply_edits(array: list[IcfSection], edits: Iterable[str]) -> list[IcfSectio
     return out
 
 
+# ------------------------------------------------------- the stated table --
+#
+# `--write-table` writes config/retail/icf-survivors.tsv's rows
+# (homm3.build.icf_order): for each fold group of the verbose link, the copy
+# retail keeps. Retail's body of the group is where retail's own references
+# to its members land: every relocation of a placed section of the objects
+# that names a member is read in retail's bytes at the section's retail
+# address (link-diff's placement), and the address most members agree on is
+# the body. The survivor is the member whose module brackets that address
+# between the retail addresses of its own placed sections, as in
+# `retail_constraints`; a module none of whose sections is placed brackets
+# the stretch between its neighbours in module order.
+
+IMAGE_REL_I386_DIR32 = 6
+IMAGE_REL_I386_REL32 = 0x14
+
+
+def _flat(pe) -> bytes:
+    """A PE's sections at their RVAs."""
+    size = max(start + max(vsize, rawsize) for _n, start, vsize, _raw, rawsize in pe.sections)
+    image = bytearray(size)
+    for _name, start, _vsize, raw, rawsize in pe.sections:
+        chunk = pe.data[raw:raw + rawsize]
+        image[start:start + len(chunk)] = chunk
+    return bytes(image)
+
+
+def _map_key(tag: str) -> str:
+    """A map tag (`unit.obj`, `LIB:member.obj`) as /VERBOSE names the module."""
+    if ":" in tag:
+        lib, member = tag.split(":", 1)
+        return f"{lib}.lib({member})".lower()
+    return tag.lower()
+
+
+def survivor_table(link: VerboseLink, rsp: Path, candidate: Path):
+    """(rows, notes): retail's survivor of each fold group the verbose link
+    prints, as `icf_order.Survivor` rows, and one note per group the rule
+    could not settle or whose members land on several retail bodies."""
+    from collections import Counter, defaultdict
+    from homm3.build.icf_order import Survivor
+    from homm3.compare.canonicalize import CoffObject
+    from homm3.core.common import load_image
+    from homm3.verify import link_diff as ld
+
+    report = ld.measure(candidate)
+    base = 0x400000
+    retail_pe = ld.Pe.read(bytes(load_image()[0].data))
+    retail = _flat(retail_pe)
+    text = next((start, start + vsize) for name, start, vsize, _r, _s in retail_pe.sections
+                if name == ".text")
+    to_retail = {cva: rva + base for rva, cva, _size, _ne in report.placed}
+    where: dict[tuple[str, str], int] = {}
+    for symbol in ld.read_map(candidate.with_suffix(".map")):
+        where.setdefault((_map_key(symbol.tag), symbol.name), symbol.va)
+
+    array = link.array()
+    sections = {s.ident: s for s in array}
+    groups = group_members(link)
+    members = {m for _entries, ms in groups for m in ms if m}
+    group_of: dict[str, set[int]] = defaultdict(set)
+    for k, (_entries, ms) in enumerate(groups):
+        for m in ms:
+            if m in sections and sections[m].symbol:
+                group_of[sections[m].symbol].add(k)
+
+    # retail's targets of the references to each member
+    votes: dict[tuple[int, str], Counter] = defaultdict(Counter)
+    for line in Path(rsp).read_text().splitlines():
+        entry = _unwine(line.strip().strip('"'))
+        if not entry.lower().endswith(".obj"):
+            continue
+        module = Path(entry).name.lower()
+        try:
+            obj = CoffObject(Path(entry).read_bytes())
+        except (ValueError, OSError, struct.error):
+            continue
+        start: dict[int, int] = {}
+        for sym in obj.symbols.values():
+            if sym.section > 0 and sym.value == 0 and sym.section not in start:
+                va = where.get((module, sym.name))
+                if va in to_retail:
+                    start[sym.section] = to_retail[va]
+        for rel in obj.relocations:
+            sym = obj.symbols.get(rel.symbol_index)
+            if sym is None or sym.name not in group_of or rel.section not in start:
+                continue
+            site = start[rel.section] + rel.site - base
+            if rel.typ == IMAGE_REL_I386_DIR32:
+                target = struct.unpack_from("<I", retail, site)[0]
+            elif rel.typ == IMAGE_REL_I386_REL32:
+                target = base + site + 4 + struct.unpack_from("<i", retail, site)[0]
+            else:
+                continue
+            if base + text[0] <= target < base + text[1]:
+                for k in group_of[sym.name]:
+                    votes[(k, sym.name)][target] += 1
+
+    # each module's placed, unfolded sections: (index, retail address)
+    anchors: dict[str, list[tuple[int, int]]] = {}
+    order: list[str] = []
+    for s in array:
+        if s.module not in order:
+            order.append(s.module)
+        if s.ident in members or not s.symbol:
+            continue
+        va = where.get((s.module.lower(), s.symbol))
+        if va in to_retail:
+            anchors.setdefault(s.module, []).append((s.index, to_retail[va]))
+
+    def stretch(module: str) -> tuple[int, int]:
+        k = order.index(module)
+        before = [a for m in order[:k] for _i, a in anchors.get(m, [])]
+        after = [a for m in order[k + 1:] for _i, a in anchors.get(m, [])]
+        return (max(before) if before else base + text[0], min(after) if after else base + text[1])
+
+    rows, notes = [], []
+    for k, (entries, ms) in enumerate(groups):
+        bodies, weight = Counter(), Counter()
+        for (kk, _name), counter in votes.items():
+            if kk == k:
+                target, count = counter.most_common(1)[0]
+                bodies[target] += 1
+                weight[target] += count
+        if bodies:
+            address = max(bodies, key=lambda t: (bodies[t], weight[t]))
+        else:
+            survivor = model_survivors(array, [(entries, ms)])[0]
+            va = where.get((survivor[0].lower(), sections[survivor].symbol)) if survivor else None
+            address = to_retail.get(va)
+        if address is None:
+            notes.append(f"no retail body: {entries[0][0]}")
+            continue
+        if len(bodies) > 1:
+            notes.append(f"members land on {len(bodies)} retail bodies "
+                         f"({', '.join(f'{t:#x}' for t in bodies)}): {entries[0][0]}")
+        best = None
+        for m in ms:
+            if not m or m not in sections:
+                continue
+            own = anchors.get(m[0])
+            if own:
+                lo = [a for i, a in own if i < m[1]]
+                hi = [a for i, a in own if i > m[1]]
+                low, high = (lo[-1] if lo else None), (hi[0] if hi else None)
+                bracketed = (low is not None or high is not None) \
+                    and (low is None or low < address) and (high is None or address < high)
+                distance = min(abs(address - a) for _i, a in own)
+                # not bracketed (the module's order differs around it): the
+                # member nearest the module's own sections around the body
+                below = [(a, i) for i, a in own if a < address]
+                above = [(a, i) for i, a in own if a > address]
+                first = max(below)[1] if below else 0
+                last = min(above)[1] if above else 1 << 30
+                gap = 0 if first < m[1] < last else min(abs(m[1] - first), abs(m[1] - last))
+                span = min(a for _i, a in own) <= address <= max(a for _i, a in own)
+                rank = (0 if span else 1, 0 if bracketed else 1, distance, gap)
+            else:
+                low, high = stretch(m[0])
+                inside = low < address < high
+                rank = (0 if inside else 1, 0 if inside else 1, 0 if inside else
+                        min(abs(address - low), abs(address - high)), 0)
+            if best is None or rank < best[0]:
+                best = (rank, m)
+        if best is None:
+            notes.append(f"no member's module holds {address:#x}: {entries[0][0]}")
+            continue
+        if best[0][1]:
+            notes.append(f"nearest, not bracketed, at {address:#x}: {best[1][0]} {entries[0][0]}")
+        s = sections[best[1]]
+        rows.append(Survivor(address, s.module, s.symbol, s.size, s.relocs))
+    return rows, notes
+
+
+def check_table(rows, candidate: Path) -> list[tuple[object, int | None]]:
+    """For each stated survivor of a link that applied the table: how many
+    of the body's two neighbours in the candidate (0, 1 or 2) are the
+    contributions retail has directly around the row's address (None: the
+    survivor is not in the map). A row whose body sits between other
+    modules' or other places' contributions points at a wrong member, or at
+    an order difference around it."""
+    import bisect
+    from homm3.verify import link_diff as ld
+    report = ld.measure(candidate)
+    base = 0x400000
+    placed = sorted((cva if cva >= base else cva + base, rva + base, size)
+                    for rva, cva, size, _ne in report.placed if size)
+    starts = [p[0] for p in placed]
+    where: dict[tuple[str, str], int] = {}
+    for symbol in ld.read_map(candidate.with_suffix(".map")):
+        where.setdefault((_map_key(symbol.tag), symbol.name), symbol.va)
+    out = []
+    for row in rows:
+        body = where.get((row.module.lower(), row.symbol))
+        if body is None:
+            out.append((row, None))
+            continue
+        k = bisect.bisect_left(starts, body)
+        before = placed[k - 1] if k else None
+        k += 1 if k < len(placed) and placed[k][0] == body else 0
+        after = placed[k] if k < len(placed) else None
+        near = 0
+        if before and before[1] + before[2] <= row.retail <= before[1] + before[2] + 32:
+            near += 1
+        if after and row.retail < after[1] <= row.retail + row.size + 32:
+            near += 1
+        out.append((row, near))
+    return out
+
+
 def read_addresses(path: Path) -> dict[str, int]:
     """Retail function addresses from the model's symbol_names.csv."""
     out: dict[str, int] = {}
@@ -544,6 +758,15 @@ def relink(out: Path) -> Path:
     return out.with_suffix(".link.log")
 
 
+TABLE_HEADER = """\
+# MANUALLY MANAGED - retail's /OPT:ICF survivors, one per fold group: the
+# copy (module, COMDAT symbol, LINK's key) whose body retail keeps at
+# `retail`. The link marks each and LINK keeps it (homm3.build.icf_order;
+# docs/reference/link-layout.md, "Fold survivors as a link step").
+# Written by `homm3 verify icf-survivors --relink --write-table FILE` and
+# reviewed; rows the rule cannot settle are stated by hand."""
+
+
 def main(argv: list[str] | None = None) -> int:
     from homm3.core.common import HOMM3_DIR
     from homm3.core.images import path as image_path
@@ -558,6 +781,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--retail", action="store_true",
                     help="check the model's survivors against the ones the retail image places")
     ap.add_argument("--edits", type=Path, help="array edits to try (drop/move lines) with --retail")
+    ap.add_argument("--write-table", type=Path, metavar="FILE",
+                    help="write retail's survivor of every fold group (the rows of "
+                         "config/retail/icf-survivors.tsv, homm3.build.icf_order)")
+    ap.add_argument("--check-table", type=Path, metavar="FILE",
+                    help="for a link that applied FILE: whether each stated survivor's "
+                         "body sits between the contributions retail has around it")
     ap.add_argument("--sensitivity", type=int, metavar="N",
                     help="with --retail: the constraints met after each of N random single deletions "
                          "of sections the candidate image links (the null distribution)")
@@ -580,6 +809,23 @@ def main(argv: list[str] | None = None) -> int:
         if args.groups or not r.agrees:
             state = "ok" if r.agrees else ("unresolved" if not r.resolved else "DIFFERS")
             print(f"  {state:10} {r.selected[0]} ({r.selected[1]}) positions {r.positions}")
+    if args.write_table:
+        from homm3.build.icf_order import write_table
+        rows, notes = survivor_table(link, rsp, args.log.with_suffix("").with_suffix(".EXE"))
+        write_table(args.write_table, rows, TABLE_HEADER)
+        print(f"[icf] {len(rows)} of {len(results)} groups -> {args.write_table}")
+        for note in notes:
+            print(f"  {note}")
+    if args.check_table:
+        from collections import Counter
+        from homm3.build.icf_order import read_table
+        checked = check_table(read_table(args.check_table),
+                              args.log.with_suffix("").with_suffix(".EXE"))
+        print(f"[icf] neighbours as in retail (rows): "
+              f"{dict(sorted(Counter(n for _r, n in checked).items(), key=str))}")
+        for row, near in checked:
+            if not near:
+                print(f"  {near}  {row.retail:#x} {row.module} {row.symbol}")
     if args.retail:
         groups = group_members(link)
         addresses = read_addresses(HOMM3_DIR / image_path("build/gen") / "symbol_names.csv")

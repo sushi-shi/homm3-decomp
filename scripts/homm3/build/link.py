@@ -239,6 +239,10 @@ def retail_clock() -> dict[str, str]:
 #: game links against the VC6 SP3 MSVCRT.DLL (6.00.8397) from the pinned SP3
 #: media (config/project.toml [toolchain.linker_runtime]).
 NATIVE_CRT_LINKER = "link-native-crt.exe"
+#: The same with retail's fold survivors stated (homm3.build.icf_order).
+ICF_LINKER = "link-icf.exe"
+#: Per image: the fold survivors the link states (homm3.build.icf_order).
+ICF_SURVIVORS = "config/retail/icf-survivors.tsv"
 
 
 def _wine_server_of(prefix: Path) -> None:
@@ -349,8 +353,10 @@ def runtime_intact() -> bool:
     return target.is_file() and filecmp.cmp(target, linker_runtime(), shallow=False)
 
 
-def native_crt_linker(link: Path) -> Path:
-    """A copy of LINK.EXE that loads the pinned native MSVCRT.DLL.
+def native_crt_linker(link: Path, icf_survivors: bool = False) -> Path:
+    """A copy of LINK.EXE that loads the pinned native MSVCRT.DLL; with
+    `icf_survivors`, LINK.EXE's bytes with the ICF tie-break of
+    `homm3.build.icf_order` (a copy of its own name).
 
     MSVCRT is a KnownDLL, so wine loads it from the prefix's 32-bit system
     directory: the native file goes there and a Wine AppDefaults override
@@ -368,10 +374,15 @@ def native_crt_linker(link: Path) -> Path:
             copy = folder / path.name
             if not (copy.is_file() and filecmp.cmp(copy, path, shallow=False)):
                 shutil.copyfile(path, copy)
-    copy = folder / NATIVE_CRT_LINKER
-    if not (copy.is_file() and filecmp.cmp(copy, link, shallow=False)):
-        shutil.copyfile(link, copy)
-    key = rf"HKEY_CURRENT_USER\Software\Wine\AppDefaults\{NATIVE_CRT_LINKER}\DllOverrides"
+    name = ICF_LINKER if icf_survivors else NATIVE_CRT_LINKER
+    body = link.read_bytes()
+    if icf_survivors:
+        from homm3.build.icf_order import patch_linker
+        body = patch_linker(body)
+    copy = folder / name
+    if not (copy.is_file() and copy.read_bytes() == body):
+        copy.write_bytes(body)
+    key = rf"HKEY_CURRENT_USER\Software\Wine\AppDefaults\{name}\DllOverrides"
     output, _rc = run_wine(["wine", "reg", "query", key, "/v", "msvcrt"], folder)
     if "native" not in output:
         run_wine(["wine", "reg", "add", key, "/v", "msvcrt", "/d", "native", "/f"], folder)
@@ -638,6 +649,18 @@ def main(argv: list[str] | None = None) -> int:
             except (ValueError, OSError) as exc:
                 die(f"resources: {exc}")
             objs = objs + [res]
+    survivors = HOMM3_DIR / _image_path(ICF_SURVIVORS)
+    icf_survivors = not study and survivors.is_file()
+    if icf_survivors:
+        from homm3.build import icf_order
+        marked = out.parent / "icf-marked"
+        try:
+            objs, libraries, search = icf_order.marked_inputs(
+                objs, libraries, icf_order.read_table(survivors), marked, searched)
+        except (ValueError, OSError) as exc:
+            die(f"{survivors.relative_to(HOMM3_DIR)}: {exc}")
+        if search:      # a marked default library: found ahead of the toolchain's
+            rsp_lines.insert(3, f'/LIBPATH:"{winepath_w(marked)}"')
     rsp_lines += list(extra)
     rsp_lines += [f'"{winepath_w(o)}"' for o in objs]
     rsp_lines += [f'"{winepath_w(Path(lib)) if os.path.exists(lib) else lib}"'
@@ -646,7 +669,7 @@ def main(argv: list[str] | None = None) -> int:
     rsp = out.parent / (out.stem + ".objs.rsp")
     rsp.write_text("\n".join(rsp_lines) + "\n")
 
-    linker = link if study else native_crt_linker(link)
+    linker = link if study else native_crt_linker(link, icf_survivors)
     output, rc = run_wine(["wine", str(linker), f"@{winepath_w(rsp)}"],
                           out.parent, env=None if study else retail_clock())
     if not study and not runtime_intact():

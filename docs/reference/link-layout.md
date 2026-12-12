@@ -1171,6 +1171,100 @@ forcefeedback's (code-order row `0x41bed0 forcefeedback.obj
 or destroy `t_create_failure`; the claim in `forcefeedback.cpp` names the
 fold group, and the row follows from the whole array (above).
 
+### Fold survivors as a link step (lane OL3, 2026-12-12)
+
+With every game function exact, the source route to retail's survivors was
+tried once more and is closed:
+
+- The model still reproduces LINK (all 201 groups of the verbose relink),
+  and against retail it is at the level of a random array: 64 of the 138
+  groups `--retail` places (null over 30 random deletions: 50 to 72). The
+  body of each group read from retail's own references (below) settles 180
+  groups; the candidate keeps retail's copy in 83.
+- The array is not a function of what the image shows. Of the candidate's
+  8,896 entries, 2,586 are COMDATs no linked code references (unreferenced
+  members, their funclets, the library members' unused inlines): they take
+  part in the sort and leave no byte, and the same holds for retail's. One
+  such entry more or less moves about half of the survivors
+  ([above](#fold-survivors)), so no object order, COMDAT order or
+  first-instantiating object can be checked against the image.
+- The sort is retail's: MSVCRT's middle-pivot quicksort meets 83 of the
+  180, the later median-of-three variant 80, a stable sort 87 and a
+  reversed stable sort 74; none is a better runtime.
+
+So the link states the survivors (`homm3.build.icf_order`, as the user's
+rule allows for this order alone):
+
+- **LINK.** `link-icf.exe` is the pinned LINK.EXE with its ICF comparator
+  (0x4337f0, 144 bytes) rewritten: the same null rules, size key
+  (con+8 minus con+0x14) and relocation key (word con+0x24, zero in the
+  linker's own module), then the section's COFF line-number count (word
+  con+0x26, which 0x46323a copies from NumberOfLinenumbers), the larger
+  first. Equal keys are what qsort leaves unordered, so the fold loop
+  (0x433fd0, first copy of a run absorbs the later identical ones) keeps
+  the marked copy. The count has no other use without `/DEBUG` (0x44ed80
+  and 0x44e406 read it for line information only). The copy loads the
+  pinned MSVCRT like `link-native-crt.exe`; the link selects it only when
+  the image has a table.
+- **Inputs.** `config/retail/icf-survivors.tsv` names one copy per group
+  (retail address, module as `/VERBOSE` prints it, COMDAT symbol, LINK's
+  key, checked against the section). The link copies each object or
+  library holding a row into `build/exe/icf-marked/` with that section's
+  NumberOfLinenumbers set to 1; a default library (LIBCMT, LIBCPMT) is
+  found there first through a leading `/LIBPATH`. Nothing else changes.
+- **Checked:** with an empty table the patched LINK writes the stock image
+  byte for byte; marking 193 sections of unique keys in 76 objects (no
+  order can change) writes it byte for byte too, map included; the model's
+  tie-break (`sort_array`: larger count first) agrees with the verbose
+  relink for all 201 groups and all replaced copies.
+- **The table.** `homm3 verify icf-survivors --relink --write-table FILE`
+  reads retail's body of each group where retail's own references to its
+  members land (each relocation of a placed section that names a member,
+  read in retail's bytes at the section's link-diff address; the address
+  most members agree on) and takes the member whose module brackets it
+  between the module's own placed sections, else the nearest. `--check-table
+  FILE` then says, per row, whether the linked body sits between the
+  contributions retail has around it. The committed rows were reviewed
+  that way: of two generated tables (the bracket of the old `--retail`
+  rule and the nearest-member rule) each group keeps the row whose body
+  had retail's neighbours (`--check-table`: 143 rows both, 36 one, 22 none; the 22 sit in
+  template tails whose order differs anyway), and `ArrayUnwindFilter` /
+  `FrameUnwindFilter` (a `".text"` static the verbose names cannot pair) is
+  frame.obj's copy, as in the campaign editor.
+
+Measured (game, from 16c4b7caf + a3842f895): `code-order` 202 -> 121,
+`data` (vtable slots) 16 -> 4, `code-absent` 0 -> 33 (below); the 180 settled groups all keep retail's copy. `.text`'s
+same-offset figure barely moves (75,585 -> 75,521) because the section is
+still 1,152 bytes short ahead of every survivor (`section-sizes`, the
+`??_H` iterator at 0x4013d0 and the template tails), as FZ warned.
+
+**The partition differs too.** The deep comparison 0x4340e0 compares the
+two sections' flags (con+4) and their COMDAT selection (con+0x3c, the
+section symbol's aux byte, 0x4628a7): an out-of-line member (selection 1,
+`NODUPLICATES`) never folds with an inline one (selection 2, `ANY`), even
+with equal bytes. Retail's references show bodies that our groups merge
+or split, each a definition retail wrote inline where the tree has it out
+of line or the reverse. The `code-absent` 33 bytes are another split:
+retail keeps a second copy of the `runtime_error`-style deleting destructor
+at 0x4b66d0 (forcefeedback's range) besides objnames' 0x41bed0, and our
+single group can keep only one; which of its members differ is not yet
+read.
+
+| retail body | members our group folds there that retail sends elsewhere | so retail had |
+| --- | --- | --- |
+| 0x5bc7e0 (`ret 8`, out-of-line `zBufferDraw`s) | `type_quest::notifyHeroDefeated`, `notifyMonsterDefeated` (every quest vtable) | both out of line (seerhut.cpp); the tree's are in-class in `quest.h` |
+| 0x404140 (`ret 8`, inline `_Destroy`s) | `CSpriteWidget::zBufferDraw`, `CBitmapWidget::zBufferDraw` | both in-class (Dreamcast's bodies are at singleselectionpopups.cpp:67 and :99, among the class declarations); the tree defines them out of line |
+| 0x485d80 (`ret 4`) apart from `imbue`'s 0x454270 | `t_crossover_options::apply`, `setTown`, `t_start_hero_options::apply`, `setTown`, `type_quest::takePayment` | all five out of line; the tree's are in-class |
+| 0x5ff8d0 apart from `showmanyc`/`sync` (0x454060) | `t_start_building_bonus::getIconIndex` | out of line |
+| 0x555180 apart from `getAIPaymentValue`'s 0x4ec560 | `CNetMsgHandlerPause::HandleNetMsg` | not the same selection as the quest's inline `getAIPaymentValue` (Dreamcast: remote.h:659) |
+| 0x5b3a40 apart from the `usesBitmapIcon` group (0x484d50) | `TRockTraits::hasSpecialTiles` (rmg_terrain) | in-class |
+| 0x5324b0 and 0x532860 | `type_road_map::getTerrain`, `type_river_map::getTerrain` (both out of line in the tree) | one of the two in-class |
+
+Each is a source change in a header read by many units (handle-sensitive
+windows), so they are leads for the definition-order work, with the rows
+of the table to restate once a group's membership changes.
+
+
 ## Count-sensitive functions
 
 Functions whose current score moved although their own tokens did not: a

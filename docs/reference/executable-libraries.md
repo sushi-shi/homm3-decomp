@@ -439,7 +439,7 @@ HoMM2's native link is byte-identical to retail
 | import libraries from checked-in `.def` ABI manifests; a VC6-built stub DLL where LINK must write the library | `config/retail/imports/*.def`; stub DLL (binkw32), `LIB /DEF` (IFC20) and the long format (mss32, smackw32), above |
 | LINK's import slot order follows the C runtime Wine loads; `TZ=UTC0` | LINK runs as `link-native-crt.exe` against the pinned VC6 SP3 `MSVCRT.DLL` (middle-pivot `qsort`), in a UTC wineserver under libfaketime. That runtime, not Wine's builtin one, reproduces retail here: both editors' import tables equal retail's slot for slot |
 | the PDB's path, creation time and age | none of the three retail images has a debug directory (data directory 6 is empty, Characteristics `0x10f`): they were linked without `/DEBUG`, and nothing of a PDB is in them |
-| no COFF/PE correction or post-link normalizer | the candidate is LINK's output. `homm3 link --post-link` is the stated opposite direction (LINK's file to the shipped one) and writes a second file; no comparison reads it |
+| no COFF/PE correction or post-link normalizer | the candidate is LINK's output; for `/OPT:ICF`'s survivors alone the game links with `link-icf.exe`, LINK with a tie-breaking comparator, and marks retail's survivors in copies of their inputs ([fold survivors as a link step](link-layout.md#fold-survivors-as-a-link-step-lane-ol3-2026-12-12)). `homm3 link --post-link` is the stated opposite direction (LINK's file to the shipped one) and writes a second file; no comparison reads it |
 
 ## Import inventory
 
