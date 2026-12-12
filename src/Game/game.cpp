@@ -7332,7 +7332,11 @@ bool game::GrowCoverOfDarkness()
 }
 
 // SoD 3.1 /Od 0x54e270 reads the shipyard owner through the cell's
-// extraInfo at both uses, with no shipyardInfo local.
+// extraInfo at both uses, with no shipyardInfo local. The cell's
+// ExtraInfoUnion base already has the shipyard_info arm, but reading the
+// owner through it (tempCell->shipyard_info.owner, byte-identical here)
+// moves game::TransmitSaveGame off its exact form (a handle shift,
+// docs/vc6/handle-period.md), so the two casts stay (a flagged lever).
 VA(0x004c7c50, 0x389)
 DC_ADDRESS(0x0b317c, 0x6da)
 MAC_ADDRESS(0x0de438, 0x3e0)
@@ -8752,7 +8756,12 @@ DATA(0x006971a0)
 // order; no native spelling.
 static TPickRandomTownName g_randomTownNamePickers[kNumTownTypes];
 
-// text.cpp's town-name table (InitializeTownNameText fills it).
+// text.cpp's town-name table (InitializeTownNameText fills it). Declared
+// here, not in an owner header: text.h cannot (retail's .bss enters the
+// table after DwellingText, as text.cpp's own definition does), and
+// town.h, which declares text.cpp's gTownSizeNames, moves
+// TCampaignBrief::TCampaignBrief (campaignbrief) off its exact form by one
+// declaration (docs/vc6/handle-period.md).
 extern const char* gTownNames[kNumTownTypes][16];
 
 // Inlined in ProcessOnMapTowns; Mac retains it.

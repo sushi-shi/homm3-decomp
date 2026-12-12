@@ -1,16 +1,16 @@
 # MANUALLY RATCHETED - homm3.cleanliness.board floors; build
 # rolls them DOWN-only, `board --update` is the only bless.
 C-style casts	0
-reinterpret_casts	220
+reinterpret_casts	222
 volatile qualifiers	0
 inline-gate artifacts	0
 inline-depth pins	0
 end-position inserts	1
 std internal references	0
-cpp extern decls	0
+cpp extern decls	2
 .cpp-local views	1
 .cpp-local enums	43
-casts to enum types	43
+casts to enum types	48
 magic case labels	4
 unnamed domain compares	0
 view preprocessor artifacts	0

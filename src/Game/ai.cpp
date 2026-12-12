@@ -718,6 +718,12 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
     return committed + bestOther;
 }
 
+// ECombatAction's move rung (cmbtmgr.h), which only move_toward's debug
+// trace reads here. Like command.cpp's rungs it stays a file-local constant:
+// as an enumerator of the header enum it moves game::TransmitSaveGame
+// (game) off its exact form by one declaration.
+static const int COMBAT_ACTION_ARMY_MOVE = 2;
+
 // DC calls get_spell_time but reads the side without a call.
 // Its move_toward public ends in PBJ_N, proving the waiting flag is bool.
 VA(0x0041f580, 0x304)
@@ -808,7 +814,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                 giNextAction = 8;
             if (giNextActionGridIndex == current_army->gridIndex)
                 giNextAction = consider_waiting ? 8 : 3;
-            if (giNextAction == 2) {
+            if (giNextAction == COMBAT_ACTION_ARMY_MOVE) {
                 DEBUG_TRACE(("%s moving to hex %d", current_army->GetName(),
                              giNextActionGridIndex));
             }

@@ -55,6 +55,14 @@ enum ESwapSelectSide {
     kSwapSelectRight = 1,
 };
 
+// swapManager::m_armySelectionPending's two states: -1 while the source
+// stack is awaited (constructor, Reset), 0 once HandleMonster has taken it.
+// DrawSelector frames the source stack only in the second. Names ours.
+enum ESwapArmySelection {
+    kSwapArmyAwaitingSource = -1,
+    kSwapArmySourceSelected = 0,
+};
+
 // Complete moved the four backpack controls two widget ids above the
 // Dreamcast build. kSwapSplitLeft/Right are the two tsbtns.def split buttons
 // (OnWidgetDeselect enters split mode). kSwapLeftArtifactUnderlay0 starts
