@@ -261,7 +261,7 @@ SIZE(CDPlayGroup, 0x104);
 class CDPlayAddressElement {
 public:
     GUID m_guid;  // +0x00
-    char* m_pData;  // +0x10
+    unsigned char* m_pData;  // +0x10
     unsigned long m_size;  // +0x14
 
     DC_ADDRESS(0x08be8c, 0x44)
@@ -271,7 +271,7 @@ public:
     {
         m_guid = *lpGuid;
         m_size = dataSize;
-        m_pData = new char[dataSize];
+        m_pData = new unsigned char[dataSize];
         memcpy(m_pData, pData, m_size);
     }
 

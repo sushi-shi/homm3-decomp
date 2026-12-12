@@ -341,7 +341,7 @@ void type_sacrifice_window::create_artifact_widgets(
     for (i = 0; i < count; ++i) {
         def.m_x = slot_definitions[i].x;
         def.m_y = slot_definitions[i].y;
-        def.slot = i;
+        def.slot = static_cast<TArtifactSlot>(i);
 
         icon_widget = new iconWidget(
             def.m_x, def.m_y, def.m_width, def.m_height, widget_id++, def.m_image,

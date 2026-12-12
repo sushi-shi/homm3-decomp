@@ -1279,7 +1279,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
 
     HeroExtra& newSetup = heroExtraPool[newHeroId];
     newSetup = heroExtraPool[heroId];
-    newSetup.id = newHeroId;
+    newSetup.id = static_cast<THeroID>(newHeroId);
     setup.location.x = -1;
     heroAllocInfo[newHeroId] = setup.Owner;
     heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;

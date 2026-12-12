@@ -422,8 +422,8 @@ void combatManager::SetCombatDirections(int hex)
                                      current_army->GetSpeed(), false, -1);
 
     for (int i = 0; i < COMBAT_ATTACK_ANGLE_COUNT; i++) {
-        m_combatDirections[0][i] = 0;
-        m_combatDirections[1][i] = -1;
+        attack_cursor[i] = SELECT_NULL;
+        attack_hex[i] = -1;
     }
 
     for (attack_angle = COMBAT_ATTACK_ANGLE_0;
@@ -442,8 +442,9 @@ void combatManager::SetCombatDirections(int hex)
 
         target_group = (target_index + 3) % 6;
         if (first_is_valid) {
-            m_combatDirections[1][attack_angle] = first_hex;
-            m_combatDirections[0][attack_angle] = target_group + const_attack_northeast;
+            attack_hex[attack_angle] = first_hex;
+            attack_cursor[attack_angle] = static_cast<type_combat_cursor>(
+                target_group + const_attack_northeast);
         }
 
         if (!current_army->Is(creatureDoubleWide))
@@ -461,11 +462,12 @@ void combatManager::SetCombatDirections(int hex)
         if (!first_is_valid && !second_is_valid)
             continue;
 
-        m_combatDirections[0][attack_angle] = target_group + const_attack_northeast;
+        attack_cursor[attack_angle] = static_cast<type_combat_cursor>(
+            target_group + const_attack_northeast);
         if (target_index == COMBAT_DIRECTION_EAST
                 || target_index == COMBAT_DIRECTION_WEST) {
             if (second_is_valid)
-                m_combatDirections[1][attack_angle] = second_hex;
+                attack_hex[attack_angle] = second_hex;
             continue;
         }
 
@@ -488,16 +490,16 @@ void combatManager::SetCombatDirections(int hex)
                 second_is_valid = false;
         }
         if (first_is_valid) {
-            m_combatDirections[1][attack_angle] = first_hex;
+            attack_hex[attack_angle] = first_hex;
         } else {
-            m_combatDirections[1][attack_angle] = second_hex;
-            m_combatDirections[0][attack_angle] = target_group;
+            attack_hex[attack_angle] = second_hex;
+            attack_cursor[attack_angle] = static_cast<type_combat_cursor>(target_group);
         }
     }
 
     for (attack_angle = COMBAT_ATTACK_ANGLE_0;
          attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
-        if (m_combatDirections[0][attack_angle])
+        if (attack_cursor[attack_angle])
             continue;
 
         closest = COMBAT_ATTACK_ANGLE_COUNT;
@@ -507,10 +509,10 @@ void combatManager::SetCombatDirections(int hex)
             long distance = abs(attack_angle - j);
             if (distance > 6)
                 distance = 6 - distance;
-            if (m_combatDirections[0][j] && distance < closest) {
+            if (attack_cursor[j] && distance < closest) {
                 closest = distance;
-                m_combatDirections[0][attack_angle] = m_combatDirections[0][j];
-                m_combatDirections[1][attack_angle] = m_combatDirections[1][j];
+                attack_cursor[attack_angle] = attack_cursor[j];
+                attack_hex[attack_angle] = attack_hex[j];
             }
         }
     }
@@ -543,7 +545,7 @@ int combatManager::ValidAttackHex(int hex)
     if (hex < 0)
         return -1;
     for (int direction = 0; direction < COMBAT_ATTACK_ANGLE_COUNT; ++direction) {
-        if (m_combatDirections[1][direction] == hex)
+        if (attack_hex[direction] == hex)
             return direction;
     }
     return -1;
@@ -650,12 +652,12 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
             direction++;
     }
 
-    lastMoveToIndex = m_combatDirections[1][direction];
-    if (m_combatDirections[0][direction] == last_attack_cursor)
+    lastMoveToIndex = attack_hex[direction];
+    if (attack_cursor[direction] == last_attack_cursor)
         return false;
 
-    last_attack_cursor = m_combatDirections[0][direction];
-    gpMouseManager->SetPointer(m_combatDirections[0][direction],
+    last_attack_cursor = attack_cursor[direction];
+    gpMouseManager->SetPointer(attack_cursor[direction],
                                mouseManager::COMBAT_SET);
     return true;
 }

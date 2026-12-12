@@ -234,7 +234,7 @@ MAC_ADDRESS(0x0ca048, 0xd4)
 void HeroExtra::reset(int heroId)
 {
     Owner = -1;
-    id = heroId;
+    id = static_cast<THeroID>(heroId);
     m_objRef = 0;
     location = type_point(-1, -1, -1);
     PatrolRadius = -1;

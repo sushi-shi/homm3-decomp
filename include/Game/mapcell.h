@@ -129,15 +129,15 @@ SIZE(ShipyardInfo, 4);
 #endif
 struct MonsterInfo {
 public:
-    unsigned long qty : 12;
-    signed long disposition : 5;
-    unsigned long never_flee : 1;
-    unsigned long dont_grow : 1;
-    unsigned long index : 8;
+    unsigned int qty : 12;
+    int disposition : 5;
+    unsigned int never_flee : 1;
+    unsigned int dont_grow : 1;
+    unsigned int index : 8;
     // The weekly growth's fraction in sixteenths of a creature: PerWeek
     // grows (m_qty << 4) + this by a tenth and keeps the low four bits.
-    unsigned long m_growthRemainder : 4;
-    unsigned long custom : 1;
+    unsigned int m_growthRemainder : 4;
+    unsigned int custom : 1;
 };
 #if defined(__MWERKS__)
 #pragma reverse_bitfields off
@@ -400,9 +400,9 @@ SIZE(CustomSpellScrollInfo, 4);
 // Dreamcast CodeView (0x2d36): guarded, unused:4, visited_bits:8, spell.
 struct type_pyramid_info {
 public:
-    unsigned long guarded : 1;
-    unsigned long unused : 4;
-    unsigned long visited_bits : 8;
+    unsigned int guarded : 1;
+    unsigned int unused : 4;
+    unsigned int visited_bits : 8;
     signed long spell : 8;
 };
 SIZE(type_pyramid_info, 4);
@@ -461,8 +461,8 @@ public:
     ArtifactPrices price : 4;
     TCreatureType guard : 9;
     EGameResource resource_price : 4;
-    unsigned long guard_qty : 14;
-    unsigned long custom : 1;
+    unsigned int guard_qty : 14;
+    unsigned int custom : 1;
 };
 SIZE(MapArtifactInfo, 4);
 
@@ -519,9 +519,9 @@ SIZE(CustomResourceInfo, 4);
 // Dreamcast CodeView (0x2f96): unused, visited_bits, index.
 struct type_university_info {
 public:
-    unsigned long unused : 5;
-    unsigned long visited_bits : 8;
-    unsigned long index : 12;
+    unsigned int unused : 5;
+    unsigned int visited_bits : 8;
+    unsigned int index : 12;
 };
 SIZE(type_university_info, 4);
 
@@ -976,8 +976,8 @@ public:
         // Dreamcast objectIndex / ObjectIndex: the two spellings denoted the
         // same unsigned word, not alternative representations.
         unsigned short ObjectIndex;
-        signed char CellX : 4;
-        signed char CellY : 4;
+        char CellX : 4;
+        char CellY : 4;
         char Height;
 
         CObject* get_object() const;

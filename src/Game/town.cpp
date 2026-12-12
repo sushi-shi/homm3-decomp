@@ -258,7 +258,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
         return -1;
     ManaVortexFull = char_buffer & 1;
     pond_amount = (char_buffer >> 1) & 7;
-    pond_resource = char_buffer >> 4;
+    pond_resource = static_cast<EGameResource>(char_buffer >> 4);
 
     count = infile->read(&summoningType, sizeof(summoningType));
     if (count < sizeof(summoningType))

@@ -328,7 +328,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     create_rollover_widget();
 
-    MEMSET_LOCAL(Influence, -1, sizeof(Influence), 3, i);
+    MEMSET_LOCAL(Influence, eSpellNone, sizeof(Influence), 3, i);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -395,7 +395,7 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
     create_rollover_widget();
 
     int i;
-    MEMSET(Influence, -1, sizeof(Influence), i);
+    MEMSET(Influence, eSpellNone, sizeof(Influence), i);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -615,7 +615,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                     if (hoverID >= AFFECTING_SPELLS_0_ID
                         && hoverID <= AFFECTING_SPELLS_2_ID
                         && Influence[hoverID - AFFECTING_SPELLS_0_ID] != eSpellNone) {
-                        const int& spell =
+                        const SpellID& spell =
                             Influence[hoverID - AFFECTING_SPELLS_0_ID];
                         if (spell == eSpellBind)
                             sprintf(gText,
@@ -993,7 +993,7 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
 
     for (int xp = 0; xp < NSPELLS; ++xp) {
         if (spell < this_army->SpellInfluenceQueue.size()) {
-            Influence[xp] = this_army->SpellInfluenceQueue[spell];
+            Influence[xp] = static_cast<SpellID>(this_army->SpellInfluenceQueue[spell]);
             Duration[xp] = this_army->get_spell_time(SpellID(Influence[xp]));
             Widgets.push_back(new iconWidget(
                 widgetX, 186, 48, 36, widgetId,

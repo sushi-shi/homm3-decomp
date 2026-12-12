@@ -25,7 +25,7 @@ public:
     virtual int ExitDialog(message& msg);
 
 private:
-    textWidget* RolloverWidget;
+    const widget* RolloverWidget;
 
     // Dreamcast declares convertID2HelpID last in the class record and never
     // calls it; no native image has a body.
@@ -48,7 +48,7 @@ public:
     virtual int ExitDialog(message& msg);
 
 private:
-    textWidget* RolloverWidget;
+    const widget* RolloverWidget;
 
     // Dreamcast declares convertID2HelpID last in the class record and never
     // calls it; no native image has a body.

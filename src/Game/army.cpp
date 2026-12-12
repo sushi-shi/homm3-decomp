@@ -192,7 +192,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     numTroops = number;
     iDrawPriority = combatManager::DP_NORMAL;
     sMonInfo = akCreatureTypeTraits[type];
-    sMonInfo.townType = gpGame->getAlignment(type);
+    sMonInfo.townType = static_cast<TTownType>(gpGame->getAlignment(type));
     if (owner != NULL)
         owner->applyCreatureStatBonuses(type, &sMonInfo);
     if (gpCombatManager->m_magicTerrain

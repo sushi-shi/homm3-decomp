@@ -126,7 +126,7 @@ private:
     bool ShowingOkButton;
     // The three flag bytes leave one byte of natural four-byte alignment
     // before Influence. DC records 14 real members and no padding field.
-    int Influence[3];
+    SpellID Influence[3];
     int Duration[3];
     bitmapBackedTextWidget* RolloverWidget;
     iconWidget* SpriteWidget;

@@ -592,7 +592,7 @@ public:
     // combatcontrolsubwindow.cpp) would lose their keys. Same 4-byte
     // element, same codegen.
     typedef std::deque<int> TSpellQueue;
-    int spell_level[kNumSpellsAndCreatureEffects];          // +0x2dc .. +0x41f
+    TSkillMastery spell_level[kNumSpellsAndCreatureEffects];          // +0x2dc .. +0x41f
     TSpellQueue SpellInfluenceQueue;  // +0x420 .. +0x44f
     float PaletteEffect;          // +0x450 (DC army@1068)
     // Retaliations left this round: simulate_attack (0x4359b0) only
@@ -716,7 +716,7 @@ public:
     // this class already models - neither the +0x198 round base nor
     // slayerLevel's - so it rests on the body alone and the row it
     // belongs to is left open.
-    int forgetfulness_level;       // +0x4c4
+    TSkillMastery forgetfulness_level;       // +0x4c4
     // Slow's speed multiplier, applied by GetSpeed while slowRounds is up.
     float slowPenalty;             // +0x4c8
     // The tail of the DC amounts run on the +0x20 shift this band

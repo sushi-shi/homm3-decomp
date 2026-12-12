@@ -5187,7 +5187,7 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
     dialog_info.height = 128;
     dialog_info.text_widget_x = 20;
     dialog_info.text_widget_y = 30;
-    dialog_info.iMBType = static_cast<EMBType>(iMBType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    dialog_info.iMBType = iMBType;
     dialog_info.iSpecial = iSpecial;
     dialog_info.timeout = iTimeout;
     dialog_info.icons[0].set(static_cast<EGameResource>(iResType1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, iResExtra1);

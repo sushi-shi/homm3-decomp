@@ -11,7 +11,7 @@ struct SpriteDefHeader {
     int width;
     int height;
     int numseqs;
-    unsigned char pal[768];
+    char pal[768];
 };
 SIZE(SpriteDefHeader, 0x310);
 

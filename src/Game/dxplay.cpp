@@ -1523,7 +1523,7 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
     for (unsigned long i = 0; i < addressArray.GetCount(); ++i) {
         CDPlayAddressElement* elem = addressArray.Get(i);
         if (memcmp(&elem->m_guid, &DPAID_INet, sizeof(GUID)) == 0) {
-            strcpy(sIPAddress, elem->m_pData);
+            strcpy(sIPAddress, reinterpret_cast<char*>(elem->m_pData));
             break;
         }
     }

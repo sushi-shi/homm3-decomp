@@ -666,7 +666,7 @@ public:
     // GetBackgroundName selects CmBkDeck.pcx while this byte is set.
     // Name remains ordinal until its writer is reconstructed.
     bool OnBoats;  // +0x53c6
-    char OnBeach[0x1];
+    bool OnBeach;
     // The defending town. DetermineCombatTerrain calls its
     // GetNativeTerrain method; RaiseDoor and IsInMoat independently
     // read the faction byte at town+4.
@@ -796,7 +796,7 @@ public:
     // Dreamcast SummonedElemental (+0x12974): retail
     // SummonElemental (0x5a7080) writes the creature type, and the
     // spell eligibility check rejects a different elemental type.
-    int SummonedElemental[NUM_SIDES];  // +0x132a8 .. +0x132af
+    TCreatureType SummonedElemental[NUM_SIDES];  // +0x132a8 .. +0x132af
     // Two per-side "this side has already lost / fled" latches, byte
     // proven by CombatIsOver (0x465830) and IsWinner (0x4658b0): both
     // index them by SIDE as bytes (`byte [this + side + 0x132b2]`,
@@ -882,13 +882,14 @@ public:
     // combatDirections accesses bound the same 200-byte interval.
     iconWidget* iconWidgetWL[25];  // +0x13304
     textWidget* textWidgetWL[25];  // +0x13368
-    // SetCombatDirections fills twelve direction/hex pairs here. Retail
-    // addresses the second row exactly 0x30 bytes after the first.
-    int m_combatDirections[2][12];  // +0x133cc
+    // SetCombatDirections fills twelve cursor/hex pairs here (Dreamcast
+    // attack_cursor and attack_hex, +0x12a9c/+0x12acc there).
+    type_combat_cursor attack_cursor[12];  // +0x133cc
+    long attack_hex[12];  // +0x133fc
     // CheckSetMouseDirection caches the current combat cursor frame here and
     // only calls mouseManager::SetPointer when the selected direction maps
-    // to a different frame. No roster names the storage, so it stays ordinal.
-    int last_attack_cursor;  // +0x1342c
+    // to a different frame.
+    type_combat_cursor last_attack_cursor;  // +0x1342c
     // Dreamcast originals iTtlCombatDirections
     // and iBackgroundFrame are int; NH3API confirms +0x13430/+0x13434.
     // Retail lastAttackCursor and bCreatureVanish bound this eight-byte span.

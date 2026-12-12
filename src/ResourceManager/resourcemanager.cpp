@@ -1970,7 +1970,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
     }
     delete[] sequences;
 
-    TPalette24 palette24(Sdef.pal);
+    TPalette24 palette24(reinterpret_cast<unsigned char*>(Sdef.pal));
     if (ResourceManager::SaturatedGraphicsEasterEgg)
         palette24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 

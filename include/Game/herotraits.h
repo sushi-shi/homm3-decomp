@@ -94,7 +94,7 @@ SIZE(THeroTraits, 0x5c);
 // class extent.
 struct THeroClassTraits {
 public:
-    int m_townType;  // +0x00
+    TTownType m_townType;  // +0x00
     const char* m_name;  // +0x04
     float m_aggression;  // +0x08
     char m_initialPrimarySkill[kNumPrimarySkills];  // +0x0c

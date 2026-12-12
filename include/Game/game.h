@@ -155,7 +155,7 @@ struct HeroExtra {
     // for are the dword at +0x08 and the flag at +0x1a.
     // Dreamcast HeroExtra::Owner is plain char.
     char Owner;  // +0x00
-    int id;  // +0x04
+    THeroID id;  // +0x04
     int m_objRef;  // +0x08 - copied to hero::m_mapIdentifier (+0x1e)
     char bCustomName;  // +0x0c
     char Name[13];  // +0x0d - Complete strcpy destination
@@ -1082,8 +1082,8 @@ public:
     // handed out; the second every artifact withheld from random rolls:
     // trait-disabled and map-banned ones, the victory artifact and seer-hut
     // quest artifacts (GetRandomArtifactId refills the first from it).
-    unsigned char artifactAllocInfo[kNumArtifacts];
-    unsigned char reservedArtifactInfo[kNumArtifacts];
+    signed char artifactAllocInfo[kNumArtifacts];
+    signed char reservedArtifactInfo[kNumArtifacts];
 
 private:
     unsigned char InfoFlags[32];

@@ -690,10 +690,8 @@ private:
     // loop pushes the rest.
     iconWidget* SpriteWidget[8];
     // +0x88, DC `castleType` - the fort tier whose name the page
-    // header prints. int rather than the DC's type_building_id for the
-    // reason town.h's get_horde gives: this header does not see that
-    // enum, and an enum member would need a cast at the one read.
-    int castleType;
+    // header prints.
+    type_building_id castleType;
     void SetRolloverText(message& msg);
     // Retail 0x5dcbf0. NOT virtual: 0x5dcbf0 appears in no vtable and in
     // no .rdata cell image-wide, and its one caller (the page's own
@@ -860,7 +858,7 @@ public:
     // Dreamcast multiWin: heroWindow*.
     heroWindow* multiWin;  // +0x1c0
     int divideStatus;  // +0x1c4  ResetStrips
-    char recruitSelected[0x4];  // +0x1c8  untouched by the retail bodies
+    int recruitSelected;  // +0x1c8  untouched by the retail bodies
     // +0x1cc, seven bytes - the dwelling slot each of the fort page's
     // seven base rows is currently showing. TCastleWindow's
     // constructor uses each byte as the column of this town's 14-wide

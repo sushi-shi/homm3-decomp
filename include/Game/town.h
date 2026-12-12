@@ -349,8 +349,10 @@ extern const char* townBuildingSpriteNames[kNumTownTypes];
 // displayed quantity before inserting an entry.
 struct type_dialog_resource {
 public:
-    // Retail only proves a four-byte resource index in the dialog vector;
-    // the DC enum name is semantic evidence, not an x86 layout requirement.
+    // Dreamcast CodeView: EGameResource. Complete's inlined add_reward
+    // (events.cpp) costs the conversion an int member gives it: with the
+    // enum GiveBlackBoxReward's root window moves to cb 2322..2324 against
+    // 2329 (99.52%), as it moved when qualifier took Dreamcast's long.
     int resource;
     // Dreamcast CodeView: long. show_creature_rewards splits the packed
     // count|creature dword with HIWORD/LOWORD (retail's `shr 16`).
@@ -452,7 +454,7 @@ public:
     // `movsx`.
     unsigned char pond_amount;
     // +0x35..+0x37 alignment padding (retail's ??4town skips it).
-    int pond_resource;
+    EGameResource pond_resource;
     // +0x3c. DC `summoningType` at its own
     // 52, the row straight ahead of summoningPopulation below; the type
     // is what TCastleWindow::WindowHandler 0x5dcf80 proves, which hands

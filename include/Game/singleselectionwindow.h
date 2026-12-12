@@ -613,7 +613,7 @@ public:
     CSprite* TownPix;  // 0x78, DC name
     CSprite* Resource;  // 0x7c, DC name
     CSprite* heroSpecificAbility;  // 0x80, DC name
-    char GoldBox[0x88 - 0x84];
+    Bitmap816* GoldBox;  // 0x84, DC name and type
     Bitmap816* Flags[kNumPlayers];  // 0x88, DC name; adopflg%c.pcx
     Bitmap816* Panels[kNumPlayers];  // 0xa8, DC name; adop_cpnl.pcx
     Bitmap816* HeroPix[kNumHeroPortraits + 1];  // 0xc8..0x357, expanded retail roster

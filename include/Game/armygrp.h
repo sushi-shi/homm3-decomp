@@ -11,6 +11,7 @@
 #include "spell_type.h"
 #include "struct.h"
 #include "terrain_type.h"
+#include "town_type.h"
 
 // The seven primary resources (wood .. gold), the width of every cost
 // row; town.h's EGameResource names the columns. Dreamcast's complete
@@ -551,7 +552,7 @@ enum EMagicTerrain {
 // AI_value @0x40 from the same bodies; field names are the NH3API
 // roster, which lands exactly on those offsets with cost[7].
 struct TCreatureTypeTraits {
-    int townType;
+    TTownType townType;
     int level;
     const char* cSamplePrefix;
     const char* m_sprite_name;

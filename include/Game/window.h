@@ -155,7 +155,7 @@ public:
     heroWindow* nextWindow;
     heroWindow* prevWindow;
     unsigned int type;
-    int status;
+    TStatus status;
     int x;
     int y;
     int width;

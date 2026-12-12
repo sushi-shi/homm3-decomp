@@ -145,7 +145,7 @@ public:
     void MakeScanCodeTable();
     void AsciiConvert(message* msg);
     int currWidgetID;
-    int prevDialog;
+    heroWindow* prevDialog;
 
     inputManager();
 
