@@ -1367,7 +1367,7 @@ public:
     void SetupOrigData();
     void NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion);
-    bool NewMap(char* mapPath, char* mapName,
+    bool NewMap(const char* mapPath, const char* mapName,
                 THeroID* playerHeroFaces, int gameVersion);
     void SetupFirstPlayer();
     bool LoadMap(TAbstractFile* mapFile);

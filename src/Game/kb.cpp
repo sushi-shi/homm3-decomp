@@ -1107,7 +1107,10 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // ShutDown, GetPalette, GetPalette24, GetFont, GetBitmap16, launch_sample
 // and StartMP3; base-pointer converts by HD's Dispose/AddManager/
 // RemoveManager/TransmitRemoteData; the integer ones by field layout and
-// /Od. Only NewMap's `char*` (DC/HD) is native-backed: 2985 -> 2983.
+// /Od. NewMap's `char*` (2985 -> 2983) was taken from DC/HD names of its
+// single-string predecessor; the wrapper itself is `const char*` in the
+// /Od SoD 3.1 build (`PBD0`) and is declared so again (lane FS, 2026-12-12:
+// byte-flat in game, kb and singleselectionwindow once game is delinked).
 // Unbacked `char*` for playFramedVideo (-2) and a non-const
 // completeCurrentMap (-1) reach 2980; real C2 is 91.16 over 2960..2990,
 // so types cannot supply the ~95..125 tuples.
