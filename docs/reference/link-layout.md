@@ -2004,6 +2004,12 @@ SoD's cdecl name the keys become 406 for `x` and 45 for `q`. Neither
 fits either unused dword. Restoring the dispatch therefore leaves the
 declaration sites open even with both function bodies exact.
 
+The [RTM compiler overlay](../vc6/rtm-generation.md) with both
+`C1XX.DLL` and `C2.DLL` at 12.00.8168 gives the same local names
+and offsets in both objects as SP3. LINK 6.00.8168 gives the same
+map offsets above. Check the front end separately when reproducing
+this comparison. The compiler stamp reflects the back end alone.
+
 ### Campaign hero pools across releases
 
 **Proven.** The optimized Windows games below emit the same six bodies

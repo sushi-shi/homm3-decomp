@@ -2643,7 +2643,8 @@ void CampaignScenarioInfo::write(TAbstractFile* outfile) const
 
 // Complete retains this constructor in all three cross-TU callers:
 // TCampaignWindow, SavedGameHeader and game. The older DC class used a
-// header constructor.
+// header constructor that called clear() on its fixed arrays. SoD 3.1
+// (0x4f4b1a) and Mac (0x9811c) set the campaign before the pool index.
 VA(0x00489500, 0x88)
 DC_ADDRESS(0x0bcd90, 0x70)
 MAC_ADDRESS(0x098064, 0xe8)
@@ -2655,18 +2656,22 @@ SCampaign::SCampaign()
     iCurMap = -1;
     NumMapRegions = -1;
     briefing_choice = -1;
-    m_crossoverArrayIndex = -1;
     iCurrentCampaign = CAMPAIGN_NONE;
+    m_crossoverArrayIndex = -1;
     memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
 }
 
+// SoD 3.1 keeps the loop index at EBP - 0x14, ahead of the campaign
+// header at -0x70. Both 0x4f4bc2 and Mac 0x983b4 reset the map first.
 VA(0x00489590, 0x233)
 MAC_ADDRESS(0x098380, 0xc8)
 void SCampaign::selectCampaign(int campaignIndex, const char* filename)
 {
+    int scenarioIndex;
+
     m_mapScores.clear();
-    iCurrentCampaign = campaignIndex;
     iCurMap = 0;
+    iCurrentCampaign = campaignIndex;
     m_crossoverArrayIndex = -1;
     CampaignFilename = filename;
     carryover_pool.clear();
@@ -2675,7 +2680,7 @@ void SCampaign::selectCampaign(int campaignIndex, const char* filename)
     campaign.load();
     int count = campaign.getScenarioCount();
     CampaignScenarioInfo blank;
-    for (int scenarioIndex = 0; scenarioIndex < count; ++scenarioIndex)
+    for (scenarioIndex = 0; scenarioIndex < count; ++scenarioIndex)
         m_mapScores.push_back(blank);
 }
 
