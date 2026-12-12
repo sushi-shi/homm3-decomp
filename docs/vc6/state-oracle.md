@@ -140,6 +140,38 @@ Shim hooks added for the oracle:
   (`mk1b ret= ret2= set=`, return addresses as C2 offsets), so a run of
   rows after a `color` row names the coloring or split that inserted them
   (regalloc.md, "Def markers cut a constant piece").
+* **Regions** (passive, `HOMM3_VC6_REGION_TRACE`, with
+  `HOMM3_VC6_BLOCK_DUMP`; lane FX2): when a coloring leaves three or more
+  records without a register in a function of at least 100 blocks
+  (`0x9e88c`, counted at `0x2e2c2`), `0x3fa53` groups the blocks those
+  records are live in into regions that still share a free register and
+  marks the region boundaries (regalloc.md, "Regions"). Logged once the
+  regions are numbered (`0x3fca2`) as `region k= blocks=num:id:mask,... n=`:
+  `num` the block number (`+0x6c`), `id` the region (`+0x38`), `mask` the
+  registers busy in the block (`+0x4c`; bit r for register r, 1 = EAX ..
+  8 = EDI; a call makes EAX/ECX/EDX busy, an inline `strcpy` ESI/EDI).
+* **Pop order** (forcing, `HOMM3_VC6_POP_FIRST="k:valuehex:first:last,..."`,
+  lane FX2): once `k` coloring decisions were made, the first constant
+  piece on the coloring list with that constant value whose block interval
+  `[+0x28, +0x30]` has the block numbers `first` and `last` is moved to the
+  head of the list, so the driver pops it next (hook at the pop site
+  `0x2d681`; each entry fires once, `popfirst k= value= first= last=
+  group=`). It reorders pieces C2 built; it cannot create one.
+* **Block factor** (forcing, `HOMM3_VC6_FACTOR_ADD="num:delta,..."`, lane
+  FX2): adds a signed delta to the number of values the priority pass
+  counts for the block numbered `num` before it is multiplied by
+  `1 << depth` (`0x225ab`, ESI the count, EBP the block), on every pass:
+  the priority a block would give with one value more or fewer. Weights
+  are not touched (they use the depth multiplier alone).
+* **Kill blocks** (forcing, `HOMM3_VC6_KILL_FORCE="num[@lo-hi],..."`, lane
+  FX2): after the mask scan of a piece split stored a block's masks
+  (`0x3ebdf`, EAX the block), the block numbered `num` gets every record of
+  the batch killed at its head (`+0x34` and `+0x50` all ones, `+0x2c`
+  cleared), as an opcode-0x1b def marker naming them all would; `@lo-hi`
+  limits it to splits made while `lo <= decisions <= hi`. No constant piece
+  is then carried through that block. Diagnostic only: it tells whether a
+  closed block gives retail's pieces, not which source closes it. Blunt:
+  it closes the block for every record, so other pieces can move too.
 * **Pressure cuts** (passive, `HOMM3_VC6_CUT_TRACE`): the over/equal paths
   of `0x2e339` (`0x8e4f9` -> `0x8e9de`, `0x8e511` -> `0x3ffc4`), logged as
   `cut kind= block= tuple= op= line= ebp= esi= result=`. oldmain reaches

@@ -267,6 +267,7 @@ static void __declspec(naked) colorHook(void)
  * depth of every block whose first line lies in [lo,hi] to d before the
  * priority pass reads it. Forcing only; not a source state. */
 static void *g_blockReturn;
+static const unsigned char *g_regionFunc;
 static unsigned long g_blockSlot;
 static int g_blockDumped;
 static unsigned long g_blockDumpRoot;
@@ -339,6 +340,7 @@ static void __cdecl blockWalk(const unsigned char *func)
     char flag[4];
     int dump;
     if (!g_selected || !func || IsBadReadPtr(func, 0x28)) return;
+    g_regionFunc = func;
     lastError = GetLastError();
     loadDepthSet();
     dump = GetEnvironmentVariableA("HOMM3_VC6_BLOCK_DUMP", flag, sizeof flag) != 0
@@ -443,11 +445,12 @@ static void __declspec(naked) blockHook(void)
  * off its coloring list (0x2d681, ECX the group): pointer, the symbol at
  * +0, priority +0x0c, weight +0x3c and the flag dword +4. Diagnostic. */
 static void *g_popReturn;
+static int g_popLog;
 static void __cdecl colorPop(const unsigned char *group)
 {
     HANDLE h;
     DWORD lastError;
-    if (!g_selected || !group || IsBadReadPtr(group, 0x48)) return;
+    if (!g_popLog || !g_selected || !group || IsBadReadPtr(group, 0x48)) return;
     lastError = GetLastError();
     h = logOpen();
     if (h != INVALID_HANDLE_VALUE) {
@@ -468,12 +471,129 @@ static void __cdecl colorPop(const unsigned char *group)
     SetLastError(lastError);
 }
 
+/* HOMM3_VC6_POP_FIRST="k:valuehex:first:last,..." (forcing, diagnostic):
+ * once at least k coloring decisions were made, the first constant piece
+ * on the coloring list whose constant is `value` and whose block interval
+ * [+0x28, +0x30] has the block numbers (+0x6c, BLOCK_CFG `num=`) first and
+ * last is moved to the head of the list, so the driver pops it next. Each
+ * entry fires once; logged as "popfirst k= value= first= last= group=".
+ * It only reorders the list C2 built; the piece must already exist. */
+#define POP_FIRST_MAX 16
+static struct { unsigned long k, value; long first, last; int done; } g_popFirst[POP_FIRST_MAX];
+static unsigned g_popFirstCount, g_popFirstLoaded;
+static unsigned long g_popFirstRoot;
+
+static void loadPopFirst(void)
+{
+    static char text[1024];
+    DWORD n;
+    char *p;
+    if (g_popFirstLoaded) return;
+    g_popFirstLoaded = 1;
+    n = GetEnvironmentVariableA("HOMM3_VC6_POP_FIRST", text, sizeof text);
+    if (!n || n >= sizeof text) return;
+    p = text;
+    while (*p && g_popFirstCount < POP_FIRST_MAX) {
+        unsigned long k = 0, value = 0;
+        long v[2] = {0, 0};
+        int i;
+        while (*p >= '0' && *p <= '9') k = k * 10 + (unsigned long)(*p++ - '0');
+        if (*p != ':') break;
+        ++p;
+        for (;;) {
+            char c = *p;
+            unsigned d = c >= '0' && c <= '9' ? (unsigned)(c - '0')
+                : c >= 'a' && c <= 'f' ? (unsigned)(c - 'a' + 10) : 99u;
+            if (d == 99u) break;
+            value = value * 16 + d; ++p;
+        }
+        for (i = 0; i < 2; ++i) {
+            int neg = 0;
+            if (*p != ':') break;
+            ++p;
+            if (*p == '-') { neg = 1; ++p; }
+            while (*p >= '0' && *p <= '9') v[i] = v[i] * 10 + (*p++ - '0');
+            if (neg) v[i] = -v[i];
+        }
+        g_popFirst[g_popFirstCount].k = k;
+        g_popFirst[g_popFirstCount].value = value;
+        g_popFirst[g_popFirstCount].first = v[0];
+        g_popFirst[g_popFirstCount].last = v[1];
+        ++g_popFirstCount;
+        if (*p == ',') ++p; else break;
+    }
+}
+
+static long popBlockNum(const unsigned char *block)
+{
+    if (!block || IsBadReadPtr(block, 0x70)) return -9;
+    return *(const short *)(block + 0x6c);
+}
+
+static unsigned char *__cdecl popFirst(unsigned char *head)
+{
+    unsigned i;
+    if (!g_selected || !head) return head;
+    loadPopFirst();
+    if (!g_popFirstCount) return head;
+    if (g_popFirstRoot != g_root) {
+        g_popFirstRoot = g_root;
+        for (i = 0; i < g_popFirstCount; ++i) g_popFirst[i].done = 0;
+    }
+    for (i = 0; i < g_popFirstCount; ++i) {
+        unsigned char *g = head;
+        unsigned guard = 0;
+        if (g_popFirst[i].done || g_colorIndex < g_popFirst[i].k) continue;
+        while (g && guard++ < 100000 && !IsBadReadPtr(g, 0x48)) {
+            const unsigned char *sym = *(const unsigned char *const *)g;
+            if (sym && !IsBadReadPtr(sym, 0x2c) && sym[4] == 0xd) {
+                const unsigned char *op = *(const unsigned char *const *)(sym + 0x28);
+                if (op && !IsBadReadPtr(op, 0x20) && op[8] == 7
+                        && *(const unsigned long *)(op + 0x18) == g_popFirst[i].value
+                        && popBlockNum(*(const unsigned char *const *)(g + 0x28)) == g_popFirst[i].first
+                        && popBlockNum(*(const unsigned char *const *)(g + 0x30)) == g_popFirst[i].last) {
+                    HANDLE h;
+                    DWORD lastError = GetLastError();
+                    g_popFirst[i].done = 1;
+                    if (g != head) {
+                        unsigned char *next = *(unsigned char **)(g + 0x14);
+                        unsigned char *prev = *(unsigned char **)(g + 0x18);
+                        if (prev) *(unsigned char **)(prev + 0x14) = next;
+                        if (next) *(unsigned char **)(next + 0x18) = prev;
+                        *(unsigned char **)(g + 0x14) = head;
+                        *(unsigned char **)(g + 0x18) = 0;
+                        *(unsigned char **)(head + 0x18) = g;
+                        head = g;
+                    }
+                    h = logOpen();
+                    if (h != INVALID_HANDLE_VALUE) {
+                        writeString(h, "popfirst k="); writeDecimal(h, g_colorIndex);
+                        writeString(h, " value="); writeHex(h, g_popFirst[i].value);
+                        writeString(h, " first="); writeSignedDecimal(h, g_popFirst[i].first);
+                        writeString(h, " last="); writeSignedDecimal(h, g_popFirst[i].last);
+                        writeString(h, " group="); writeHex(h, (unsigned long)g);
+                        writeString(h, "\n"); CloseHandle(h);
+                    }
+                    SetLastError(lastError);
+                    break;
+                }
+            }
+            g = *(unsigned char **)(g + 0x14);
+        }
+    }
+    return head;
+}
+
 static void __declspec(naked) popHook(void)
 {
     __asm {
         pushfd
         pushad
         push ecx
+        call popFirst
+        add esp, 4
+        mov dword ptr [esp + 18h], eax  /* pushad's ECX slot: the new head */
+        push eax
         call colorPop
         add esp, 4
         popad
@@ -481,6 +601,200 @@ static void __declspec(naked) popHook(void)
         mov eax, dword ptr [ecx + 14h]
         mov esi, ecx
         jmp dword ptr [g_popReturn]
+    }
+}
+
+/* HOMM3_VC6_FACTOR_ADD="num:delta,..." (forcing, diagnostic): the priority
+ * pass 0x22463 multiplies the number of values a block touches (ESI at
+ * 0x225ab, EBP the block) by 1 << depth to get the block factor m_b. Each
+ * entry adds a signed delta to that count for the block numbered `num`
+ * (+0x6c, BLOCK_CFG `num=`) on every pass, as one more or one fewer value
+ * touched in the block would. It moves priorities only; weights use the
+ * depth multiplier alone. */
+#define FACTOR_ADD_MAX 64
+static struct { long num, delta; } g_factorAdd[FACTOR_ADD_MAX];
+static unsigned g_factorAddCount;
+static void *g_factorReturn;
+
+static void loadFactorAdd(void)
+{
+    static char text[1024];
+    DWORD n = GetEnvironmentVariableA("HOMM3_VC6_FACTOR_ADD", text, sizeof text);
+    char *p = text;
+    if (!n || n >= sizeof text) return;
+    while (*p && g_factorAddCount < FACTOR_ADD_MAX) {
+        long v[2] = {0, 0};
+        int i;
+        for (i = 0; i < 2; ++i) {
+            int neg = 0;
+            if (*p == '-') { neg = 1; ++p; }
+            while (*p >= '0' && *p <= '9') v[i] = v[i] * 10 + (*p++ - '0');
+            if (neg) v[i] = -v[i];
+            if (i == 0) { if (*p != ':') return; ++p; }
+        }
+        g_factorAdd[g_factorAddCount].num = v[0];
+        g_factorAdd[g_factorAddCount].delta = v[1];
+        ++g_factorAddCount;
+        if (*p == ',') ++p; else break;
+    }
+}
+
+static long __cdecl factorAdd(const unsigned char *block, long count)
+{
+    unsigned i;
+    long num;
+    if (!g_selected || !block || IsBadReadPtr(block, 0x70)) return count;
+    num = *(const short *)(block + 0x6c);
+    for (i = 0; i < g_factorAddCount; ++i)
+        if (g_factorAdd[i].num == num) {
+            count += g_factorAdd[i].delta;
+            if (count < 0) count = 0;
+        }
+    return count;
+}
+
+static void __declspec(naked) factorHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push esi
+        push ebp
+        call factorAdd
+        add esp, 8
+        mov dword ptr [esp + 4], eax    /* pushad's ESI slot */
+        popad
+        popfd
+        imul esi, dword ptr [esp + 24h]
+        jmp dword ptr [g_factorReturn]
+    }
+}
+
+/* HOMM3_VC6_KILL_FORCE="num[@lo-hi],..." (forcing, diagnostic): the mask scan
+ * 0x3eb6e stores each block's masks for a piece split at 0x3ebc4..0x3ebdf
+ * (EAX the block: +0x34 kill, +0x50 the marker set). For the blocks
+ * numbered `num` (+0x6c) every record of the batch is marked killed, as an
+ * opcode-0x1b def marker at the block's head naming them all would: no
+ * constant piece is carried through such a block. It tells whether closing
+ * a block (the menu switch, an arm's entry) gives retail's pieces; it is
+ * not a state a source can ask for directly. */
+#define KILL_FORCE_MAX 32
+static struct { long num; unsigned long lo, hi; } g_killForce[KILL_FORCE_MAX];
+static unsigned g_killForceCount;
+static void *g_killReturn;
+
+static void loadKillForce(void)
+{
+    static char text[512];
+    DWORD n = GetEnvironmentVariableA("HOMM3_VC6_KILL_FORCE", text, sizeof text);
+    char *p = text;
+    if (!n || n >= sizeof text) return;
+    while (*p && g_killForceCount < KILL_FORCE_MAX) {
+        long v = 0;
+        unsigned long lo = 0, hi = 0xfffffffful;
+        if (*p < '0' || *p > '9') break;
+        while (*p >= '0' && *p <= '9') v = v * 10 + (*p++ - '0');
+        if (*p == '@') {    /* num@lo-hi: only while lo <= decisions made <= hi */
+            ++p; lo = 0;
+            while (*p >= '0' && *p <= '9') lo = lo * 10 + (unsigned long)(*p++ - '0');
+            if (*p == '-') {
+                ++p; hi = 0;
+                while (*p >= '0' && *p <= '9') hi = hi * 10 + (unsigned long)(*p++ - '0');
+            }
+        }
+        g_killForce[g_killForceCount].num = v;
+        g_killForce[g_killForceCount].lo = lo;
+        g_killForce[g_killForceCount].hi = hi;
+        ++g_killForceCount;
+        if (*p == ',') ++p; else break;
+    }
+}
+
+static void __cdecl killForce(unsigned char *block)
+{
+    unsigned i;
+    long num;
+    if (!g_selected || !block || IsBadReadPtr(block, 0x70)) return;
+    num = *(const short *)(block + 0x6c);
+    for (i = 0; i < g_killForceCount; ++i)
+        if (g_killForce[i].num == num && g_colorIndex >= g_killForce[i].lo
+                && g_colorIndex <= g_killForce[i].hi) {
+            *(unsigned long *)(block + 0x2c) = 0;
+            *(unsigned long *)(block + 0x34) = 0xfffffffful;
+            *(unsigned long *)(block + 0x50) = 0xfffffffful;
+        }
+}
+
+static void __declspec(naked) killHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        push eax
+        call killForce
+        add esp, 4
+        popad
+        popfd
+        mov dword ptr [eax + 38h], ebp
+        mov eax, dword ptr [esp + 30h]
+        jmp dword ptr [g_killReturn]
+    }
+}
+
+/* HOMM3_VC6_REGION_TRACE (passive; needs HOMM3_VC6_BLOCK_DUMP for the
+ * block list): when a coloring leaves three or more records without a
+ * register in a function of 100 blocks or more, 0x3fa53 groups the blocks
+ * they are live in into regions that still share a free register (block
+ * +0x38 the region number, +0x4c the block's free registers) and puts
+ * opcode-0x1b def markers on the region boundaries. Logged once the
+ * regions are numbered (0x3fca2) as "region k= n= blocks=num:id:mask,..."
+ * (mask: bit r set when register r, 1=EAX..8=EDI, is free in the block). */
+static void *g_regionReturn;
+static void __cdecl regionLog(void)
+{
+    const unsigned char *b;
+    HANDLE h;
+    DWORD lastError;
+    unsigned guard = 0, count = 0;
+    if (!g_selected || !g_regionFunc || IsBadReadPtr(g_regionFunc, 0x28)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "region k="); writeDecimal(h, g_colorIndex);
+        writeString(h, " blocks=");
+        b = *(const unsigned char *const *)(g_regionFunc + 8);
+        b = b && !IsBadReadPtr(b, 4) ? *(const unsigned char *const *)b : 0;
+        while (b && guard++ < 100000 && !IsBadReadPtr(b, 0x70)) {
+            unsigned long id = *(const unsigned long *)(b + 0x38);
+            if (id) {
+                void *set = *(void **)(b + 0x4c);
+                unsigned long mask = 0, r;
+                for (r = 1; r <= 8; ++r)
+                    if (r != 5 && set && g_setHas(set, r)) mask |= 1ul << r;
+                writeSignedDecimal(h, *(const short *)(b + 0x6c));
+                writeString(h, ":"); writeDecimal(h, id);
+                writeString(h, ":"); writeHex(h, mask);
+                writeString(h, ",");
+                ++count;
+            }
+            b = *(const unsigned char *const *)b;
+        }
+        writeString(h, " n="); writeDecimal(h, count);
+        writeString(h, "\n"); CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) regionHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        call regionLog
+        popad
+        popfd
+        mov eax, dword ptr [esp + 24h]
+        jmp dword ptr [g_regionReturn]
     }
 }
 
@@ -3312,7 +3626,8 @@ static int installInlineTrace(void)
     {
         static const unsigned char popBytes[] = {0x8b,0x41,0x14,0x8b,0xf1};
         char flag[4];
-        if (GetEnvironmentVariableA("HOMM3_VC6_COLOR_DUMP", flag, sizeof flag)) {
+        g_popLog = GetEnvironmentVariableA("HOMM3_VC6_COLOR_DUMP", flag, sizeof flag) != 0;
+        if (g_popLog || GetEnvironmentVariableA("HOMM3_VC6_POP_FIRST", flag, sizeof flag)) {
             g_popReturn = (char *)g_real + 0x2d686;
             if (!patchHook(0x2d681, popHook, popBytes, sizeof popBytes)) return 0;
         }
@@ -3357,6 +3672,23 @@ static int installInlineTrace(void)
             g_cutEqualReturn = (char *)g_real + 0x8e516;
             if (!patchHook(0x8e4f9, cutOverHook, overBytes, sizeof overBytes)) return 0;
             if (!patchHook(0x8e511, cutEqualHook, equalBytes, sizeof equalBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_REGION_TRACE", flag, sizeof flag)) {
+            static const unsigned char regionBytes[] = {0x8b,0x44,0x24,0x24,0xe9};
+            g_regionReturn = (char *)g_real + 0x3fae7;
+            if (!patchHook(0x3fca2, regionHook, regionBytes, sizeof regionBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_KILL_FORCE", flag, sizeof flag)) {
+            static const unsigned char killBytes[] = {0x89,0x68,0x38,0x8b,0x44};
+            loadKillForce();
+            g_killReturn = (char *)g_real + 0x3ebe6;
+            if (!patchHook(0x3ebdf, killHook, killBytes, sizeof killBytes)) return 0;
+        }
+        if (GetEnvironmentVariableA("HOMM3_VC6_FACTOR_ADD", flag, sizeof flag)) {
+            static const unsigned char imulEsi[] = {0x0f,0xaf,0x74,0x24,0x24};
+            loadFactorAdd();
+            g_factorReturn = (char *)g_real + 0x225b0;
+            if (!patchHook(0x225ab, factorHook, imulEsi, sizeof imulEsi)) return 0;
         }
         if (GetEnvironmentVariableA("HOMM3_VC6_WEIGHT_TRACE", flag, sizeof flag)) {
             static const unsigned char imulEax[] = {0x0f,0xaf,0x44,0x24,0x24};

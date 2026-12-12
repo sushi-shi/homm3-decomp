@@ -1437,6 +1437,50 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // reaches retail (best k=47 -> EBX, 99.33). The VC6 RTM toolchain
 // compiles the same oldmain; /G6, /Oa, /Ow and dropping /Op move away,
 // /Ox only reorders the tail's -1 and 0x7801.
+// 2026-12-12 lane FX2 (the compiler side; regalloc.md "Regions", "Where a
+// cached constant is loaded", "Retail closes the menu switch"): forcing
+// only the cut of the constant records gives retail's bytes from this IL.
+// With the two `switch (command)` blocks made kill blocks for every piece
+// split (HOMM3_VC6_KILL_FORCE=82,83) the menu loop is exact (97.73); with
+// the common tail's head closed too from the third region event on
+// (82,83,193@24-999) the startup, the menu loop and all of DoNewGame are
+// exact and the tail's -1 is in EBX (98.63, 134 of 1882 rows left:
+// DoLoadGame's 1/10 and 6/0x68/-1, and where the tail's two EDI zero
+// pieces are cut; the prologue is the single decision 1 -> ECX, k=119,
+// 98.85 with it). So no statement is missing there: retail's 0, 1 and -1
+// records end at the switch, ours run through it into the high-score arm,
+// the restart arm's entry and the tail. Retail's byte uses pin the pieces
+// (a byte use takes the low byte only when the load stands in its block):
+// `mov cl, bl` in the tutorial arm means the 1 was loaded in that block
+// (piece b106..b110; the loop-wide 1 piece forced ahead of the -1 piece
+// loads EBX in the preheader and keeps `mov cl, 1`, 97.20), and
+// `mov [giSetupGameType], cl` that DoLoadGame's 1 sat in ECX. C2 cuts
+// records that lost their last register along regions of blocks sharing a
+// free register; behind the switch such a region ends for every successor
+// only if EBX is busy inside the menu loop or the switch blocks are in no
+// region, which nothing in this body does before the constants are cut.
+// With lane FX3's priority lever (DoNewGame's first-Draw temporaries ahead
+// of DoLoadGame's, PRIO_ADD=97:1,98:1,99:1, 99.06) the cut can be narrow:
+// the switch closed only while the menu Draw's last temporaries are
+// colored (82@76-78,83@76-78) 99.34, and DoNewGame's own jump-table block
+// closed too (,90) 99.68: menu loop, restart arm, tail and all of
+// DoNewGame exact; left are DoLoadGame's 1/10 tie, 0x68 against -1 in its
+// loop (three weight-4 pieces of priority -72 for ESI/EDI) and one address
+// operand order. With those ties forced as well (REG_FORCE=118:2,125:2,
+// block 127 closed, POP_FIRST=179:6:109:124,180:68:109:124) 99.99: every
+// register is retail's, and only the order of the two loads in
+// DoLoadGame's preheader and one `[eax + ebx]` operand order differ, both
+// record-key order. The SoD form agrees (452 -> 208 masked lines against
+// SoD 3.1 with the cut alone). So this IL is the original's, instruction
+// for instruction, and retail differs in decision inputs only: the
+// jump-table blocks are boundaries for its constant records (the menu
+// switch from the menu Draw's splits, DoNewGame's from the first region
+// events), DoNewGame's Draw temporaries go before DoLoadGame's, and the
+// equal-priority ties fall the other way.
+// Block factors: one value fewer in DoLoadGame's first block (98.90) or
+// one more in DoNewGame's (98.84) are the only single steps that move
+// blocks 44..120 (b49 +1: 97.01); neither closes the switch, and under the
+// forced cut they change nothing.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)

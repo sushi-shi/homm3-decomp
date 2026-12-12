@@ -856,6 +856,119 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   `gbInSetupDialog = 0`. Retail's tail zero is loaded after the first
   `Dispose` call, inside block 201, where ours loads it at the block's
   head, so retail's tail piece also starts at a kill point inside a block.
+* **Regions: how an uncolorable record is cut** (lane FX2, 2026-12-12,
+  `HOMM3_VC6_REGION_TRACE`). The commit `0x24877` removes the chosen
+  register from every interfering group's candidate set (`+0x20`); a group
+  whose set becomes empty is collected. A constant pseudo that had to
+  survive calls (`+5 & 0x80`) first loses that flag in `0x40279`, which
+  puts loads ahead of its uses so that it can live in a scratch register
+  between calls. The collected records then go to `0x3fa53` with the
+  class's registers: with fewer than three records, or a function of fewer
+  than 100 blocks (`0x9e88c`), each record is handled alone (`0x4032d`);
+  otherwise the blocks in which any of them is live are walked in list
+  order and grouped. A block whose registers are all busy (`+0x4c`: the
+  registers of colored values, EAX/ECX/EDX in a block with a call, ESI/EDI
+  around an inline `strcpy`) stands alone and gets a def marker at its head
+  and its end. Any other block joins the region of its first predecessor,
+  else its first successor, that already has one and whose accumulated
+  busy set still leaves the block a free register (`0x3fba9..0x3fc22`;
+  the region's set is the union of its blocks' busy sets, `0x18ce`); else
+  it starts a region. Markers (opcode 0x1b, `0x3ffc4`) then go on every
+  edge between regions (`0x3fcf0..0x3fe74`): at the head of a block none
+  of whose predecessors is in its region, at the end of a predecessor in
+  another region, and the same for successors. A marker kills exactly the
+  records it names, so one region event cuts all its records on the same
+  boundaries. In oldmain the events are k=18, 23, 24, 51, 59, 114, 162,
+  177, 181, 182 and 186; the b49 Draw's last temporary (k=78) is not one
+  (fewer than three records were still whole there). At k=59 the menu
+  loop, the restart arm's entry and the whole tail are one region; at
+  k=114 the tail (`b202..`) is its own. By that rule a region closes
+  behind the menu switch for all its successors only once EBX is busy
+  somewhere in it (the `strcpy` blocks make ESI/EDI busy, the calls
+  EAX/ECX/EDX), or when the switch blocks themselves are in no region;
+  the common tail alone also falls to another region when its first
+  predecessor with a region is not a switch block (its predecessor list
+  is in edge-creation order: range test, jump table, the load arm, the
+  restart arm, DoNewGame's return, the quit arm).
+* **Where a cached constant is loaded, and byte uses** (lane FX2). A piece
+  that is live into its first block from outside gets its load on the
+  entering edges (at the end of a predecessor with one successor, in a new
+  edge block, or merged at the block's head when every edge needs it); a
+  piece that begins inside a block, behind a kill, gets it immediately
+  before its first use (`0x3f6c9..0x3f74c`, operand flag `+0x11 & 0x40`).
+  Byte-sized uses (`mov cl, 1`, `mov byte ptr [m], 1`) are counted in a
+  block's references but are not uses of a piece: they take the register's
+  low byte only when the load stands in the same block (the DoNewGame
+  prologue's `al` stores after `xor eax, eax`). So retail's `mov cl, bl`
+  and `mov byte ptr [ecx + 0x20bb1], bl` in the tutorial arm prove the 1
+  was loaded inside that block (its piece is `[b106..b110]`, not the whole
+  DoNewGame loop: forcing the loop-wide 1 piece ahead of the -1 piece with
+  `HOMM3_VC6_POP_FIRST` loads EBX in the preheader and leaves both byte
+  uses immediates, 97.20), `mov byte ptr [giSetupGameType], cl` that
+  DoLoadGame's 1 was in ECX in its first block, and retail's `xor edi,
+  edi` after the common tail's first Dispose that the tail zero begins
+  inside that block (the block's head is killed for the zero).
+* **Retail closes the menu switch** (lane FX2, forcing only). With the two
+  switch blocks (`switch (command)`: the range test and the jump table,
+  numbers 82 and 83) made kill blocks for every piece split
+  (`HOMM3_VC6_KILL_FORCE=82,83`) the whole menu loop is retail's bytes from
+  our IL: `xor edi, edi` inside the backdrop Draw, EDI to the
+  gbInSetupDialog store, EBX 1 loaded in the colorCyclingOn arm and on the
+  other edge (97.73). Closing the common tail's head as well from the
+  third region event on (`82,83,193@24-999`) gives the startup, the menu
+  loop and all of DoNewGame exact, the tutorial's `[b106..b110]` 1 piece
+  in EBX included, and the tail's -1 in EBX (98.63, 134 differing rows of
+  1882); what is left is DoLoadGame (the 1/10 order, 6/0x68/-1 in its
+  loop) and where the tail's zero pieces are cut (retail: one from inside
+  the common tail through the gbGameOver test and the runGame part, one
+  for the game-over arm, both EDI). The block factor has no effect in that
+  state. DoLoadGame's prologue is one decision: its 1 piece forced to ECX
+  (`HOMM3_VC6_REG_FORCE=119:2`) gives retail's prologue, the
+  `giSetupGameType` byte store from `cl` included, alone (97.06) and on
+  top of the forced cut (98.85, 120 rows left). So for these parts our IL is retail's and only the cut differs:
+  retail's zero, 1 and -1 records end at the switch, ours run through it
+  into the high-score arm, the restart arm's entry and the tail.
+  The cut holds on the second target: our SoD form (Complete's two edits
+  reverted; switch blocks 81 and 82, tail head 188) against SoD 3.1's
+  oldmain goes from 452 differing masked lines to 282 with the switch
+  closed and 208 with the tail head too, the menu loop and DoNewGame equal
+  there as well.
+  With lane FX3's priority lever (DoNewGame's first-Draw temporaries ahead
+  of DoLoadGame's, `HOMM3_VC6_PRIO_ADD=97:1,98:1,99:1`, 99.06: DoLoadGame's
+  prologue and the whole tail exact) the cut can be much narrower. The
+  switch closed only for the splits made while the menu Draw's last
+  temporaries are colored (`82@76-78,83@76-78`) adds the menu loop and the
+  restart arm's `push 1`s: 99.34, 111 rows, only the two inner loops left
+  (DoNewGame's -1 piece `[b93..b111]` in EBX where retail has the 1's
+  `[b106..b110]`; DoLoadGame's -1 ahead of 6 and 0x68). DoNewGame's own
+  jump-table block closed as well (`...,90`) makes its loop and tutorial
+  arm exact: 99.68, 98 rows, with DoLoadGame's prologue 1/10 tie, 0x68
+  against -1 in its loop (three pieces of weight 4 and priority -72 for
+  two registers) and one address operand order left. Under the lever the
+  zero's record at k=65..78 is `[b47..b148]`: the tail is already its own,
+  and what holds the record through the two `strcpy` blocks (costing it
+  ESI and EDI) and the switch are only the zero uses behind the switch,
+  in the high-score arm's Draw and the restart arm's entry; the restart
+  arm's Draw then takes EBX (k=114) and the region event leaves the
+  colorCyclingOn block a region of its own, which cuts the Draw's zeros
+  off. The rest is ties: both prologues' 1/10 pieces forced
+  (`HOMM3_VC6_REG_FORCE=118:2,125:2`) 99.86; DoLoadGame's loop exit closed
+  too (block 127) and its 6 and 0x68 pieces popped ahead of the -1 piece
+  (`HOMM3_VC6_POP_FIRST=179:6:109:124,180:68:109:124`) 99.99: every
+  register is retail's and two instructions differ, the order of the two
+  loads in DoLoadGame's preheader (`mov edi, 0x68` first in retail) and
+  one `[eax + ebx]` operand order in the restart arm's copy loop, both of
+  which follow record keys, hence the split history. DoNewGame's
+  jump-table block has to be closed from the first region events on
+  (closed only from k=60 the tutorial piece does not form). So what
+  retail's bytes ask of C2 is: the jump-table blocks as boundaries for the
+  constant records (the menu switch and DoNewGame's), DoNewGame's Draw
+  temporaries colored before DoLoadGame's, and equal-priority ties; no
+  instruction of ours is missing or extra under that forcing. One value
+  fewer in DoLoadGame's first block or one more in DoNewGame's
+  (`HOMM3_VC6_FACTOR_ADD=108:-1`, `84:1`) is the only single block-factor
+  step among blocks 44..120 that moves the score (98.90, 98.84; `49:1`
+  97.01), and it does not close the switch.
 * **SoD's optimized builds share the residue** (lane OM11). The SoD 3.0,
   3.1 and 3.2 executables (`versions/sod-3.*-unwrapped`; oldmain at file
   offset `0xeee90` in 3.1) are optimized VC6 builds with the same menu-loop
