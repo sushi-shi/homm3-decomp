@@ -878,6 +878,28 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   and `rotate` row): retail's two unmerged `gbGameOver = 0;
   g_runStartEventsOnEntry = 1; goto runGame` tails (+0x1735, +0x1860) are a
   consequence of its register state, as OM4 stated, not an IL difference.
+* **A second target checks a lever** (lane FX3, 2026-12-12). Optimized SoD
+  3.1 is oldmain's source without Complete's two additions (the intro
+  `playFramedVideo`, `openCampaignVideo`'s origin 370 -> 0), so a knob that
+  stands for the real cause must move our source in SoD's form towards SoD
+  3.1 as it moves Complete's form towards Complete. Handles and block
+  numbers shift between the two forms (take them from each form's own
+  `color-trace`), and the forms must first agree on inline sites: real C2
+  gives retail's sites for a root cost of 2977..2991 in both
+  (`HOMM3_VC6_CB_SET=*root*=N`), ours being 2984 in Complete's form and
+  2972 in SoD's, so SoD's form needs +5..+7 (three brace pairs, a
+  diagnostic). There `HOMM3_VC6_PRIO_ADD=97:1,98:1,99:1` (DoNewGame's
+  first-Draw width, height and `this` temporaries ahead of DoLoadGame's
+  equal-priority ones, which the tie key otherwise puts first) leaves the
+  same 44 register-masked hunks against either target (Complete 99.06; SoD
+  395 -> 203 differing lines), and each form's tail takes its own
+  version's ESI/EDI for 0 and 0x7801: that swap, the one register
+  difference between the two retail builds, follows from the origin's
+  zero (ours shows it too with the origin alone at 370). One or two of the
+  three temporaries do nothing; the EAX/EDX temporaries of that Draw must
+  stay behind (with them 98.84, the DoLoadGame 1/10 order lost again). The
+  root-cost window is a measure of its own: the body the two versions
+  share costs 5..7 more than ours in spellings `/Od` cannot show.
 
 #### Static storage class can prevent propagation (2026-09-07)
 

@@ -1402,6 +1402,41 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // only: `giTestRead < 11` changes the coloring (97.01) and leaves the
 // DoLoadGame prologue; a store of 10 ahead of `command = -1` 96.87, same
 // prologue, so the 1/10 order does not follow first appearance.
+// 2026-12-12 lane FX3 (Complete-only code; SoD 3.1 as a second target):
+// against the /Od SoD 3.1 build, Complete's oldmain adds only the intro
+// playFramedVideo and openCampaignVideo's origin (370 -> 0); DoNewGame,
+// DoLoadGame, both DoCampaignWindows, LostGame, playFramedVideo,
+// ShowCredits, PickLoadGame, DoSinglePlayerWindow, DoMultiPlayerWindow,
+// ShowCongrats and the four progress-bar helpers equal their /Od bodies,
+// so the restart arm, ShowProgressBar and the tail are SoD's too. Same
+// bytes (96.84) for every spelling of the two additions and of the arms
+// around them: the intro as nested ifs or unbraced, literal origins or
+// one constant, the tail's `campaign` as a pointer, a braced copy loop,
+// an unbraced LostGame arm, `unused == 0`, ShowProgressBar's guards
+// against NULL. With the origin alone back at 370 the tail's 0 and 0x7801
+// change places in ESI/EDI, as they do between SoD 3.1 and Complete.
+// Inline sites as a second measure: real C2 gives retail's sites for a
+// root cost of 2977..2991 (HOMM3_VC6_CB_SET), in Complete's form (ours
+// 2984) and in SoD's (ours 2972, where it misses optimized SoD 3.1's
+// DrawProgressCount site). So the body both versions share costs 5..7
+// more than ours, in spellings /Od cannot show: three brace pairs (+2
+// each; Dreamcast braces the player Init loop, 1021..1024) give SoD 3.1's
+// sites and leave Complete's bytes. Not applied: which spellings is open,
+// and braces renumber later handles (+1 in SoD's form). `progDots == NULL` in
+// DrawProgressCount is not it (Complete 95.50, SoD's sites unchanged).
+// One lever holds on both targets: DoNewGame's first-Draw width, height
+// and `this` temporaries (h97/h98/h99, ESI/EDI/EBX) one priority above
+// DoLoadGame's (ha2..ha4) gives 99.06 here and, in SoD's form at the
+// corrected root cost, takes the masked difference to SoD 3.1 from 395
+// lines to 203, with the same 44 hunks left in both (the menu zero in
+// EDI, DoNewGame's 1 against -1 in EBX, DoLoadGame's 6 against -1 in ESI,
+// the restart arm's `push 1`s and the quit arm's `unused = 1`), each tail
+// matching its own version's ESI/EDI. One or two of the three change
+// nothing; with DoNewGame's EAX/EDX temporaries as well 98.84; ha4 alone
+// one lower is 98.82. From there no single priority or color change
+// reaches retail (best k=47 -> EBX, 99.33). The VC6 RTM toolchain
+// compiles the same oldmain; /G6, /Oa, /Ow and dropping /Op move away,
+// /Ox only reorders the tail's -1 and 0x7801.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
