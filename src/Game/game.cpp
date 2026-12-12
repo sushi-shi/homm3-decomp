@@ -74,12 +74,6 @@ DATA(0x00677938) TCreatureType gCreatureGenerator4Types[2][4] = {
 // town graphics. Complete appends the Conflux to the three town tables.
 DATA(0x00677958) const char* gResourceSpriteFilenames[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
 DATA(0x00677974) const char* gArtifactSpritePrefix = "ava%04d.def";
-// Moved from kb.cpp: retail has it as the last object of game.obj's .bss
-// (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
-// run, where VC6 puts an object defined with an explicit zero. Dreamcast's
-// game.obj holds gbGameOver as a zero in .data at this place, between
-// gArtifactSpritePrefix and saveBuffer.
-DATA(0x006972b8) int gbGameOver = 0;
 
 // randtvrn.txt itself, kept alive because cRandomTavernText points into it.
 // InitializeRandomTavernText is its only writer and nothing else in the
@@ -10922,3 +10916,28 @@ VA_COMPGEN(0x0045c8b0, 0xAD, TREE_ERASE, type_map_hero_info)
 VA_COMPGEN(0x0048d480, 0x28, BITSET_TIDY, Bitset145)
 
 VA_COMPGEN(0x0048c0b0, 0x28, BITSET_TIDY, Bitset144)
+
+// Six unreferenced cells of game.obj's .bss; no instruction reads any of
+// them, the /Od SoD 3.1 game keeps them too. Four are explicit zeros
+// defined ahead of gbGameOver (retail lays them out in definition order
+// behind the walk, 0x6972a8..0x6972b7): Dreamcast's game.obj defines
+// `char bMapInitialized` and `Buffer* saveBuffer` as zeros (its .data);
+// the other two have no native spelling. The other two cells walk:
+// Dreamcast's `Buffer* saveBuffer2` (540) between Swamp and
+// RandomTavernText, and one between the Snow and Rough masks, whose name is
+// chosen for its .bss bucket (no native spelling).
+// Defined here, behind every body: ahead of the unit's functions the six
+// declarations move TransmitSaveGame out of its handle window (99.98).
+class Buffer;
+DATA(0x006972a8) char bMapInitialized = 0;
+DATA(0x006972ac) Buffer* saveBuffer = NULL;
+DATA(0x006972b0) static int g_gameUnreadZeroFirst = 0;
+DATA(0x006972b4) static int g_gameUnreadZeroSecond = 0;
+// Moved from kb.cpp: retail has it as the last object of game.obj's .bss
+// (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
+// run, where VC6 puts an object defined with an explicit zero. Dreamcast's
+// game.obj holds gbGameOver as a zero in .data at this place, between
+// gArtifactSpritePrefix and saveBuffer.
+DATA(0x006972b8) int gbGameOver = 0;
+DATA(0x00697290) Buffer* saveBuffer2;
+DATA(0x00697284) static int g_gameUnreadValue;
