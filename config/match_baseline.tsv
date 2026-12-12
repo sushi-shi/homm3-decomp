@@ -369,7 +369,7 @@ ai_player	?get_location@type_obscuring_object@@QBE?AUtype_point@@XZ	100.0000	100
 ai_player	?get_purchase_value@type_AI_creature_purchaser@@QAEJPBVarmyGroup@@F0QBJE@Z	100.0000	100.0000	100.0000	0x2d780	tokens1:4626363b29b7
 ai_player	?get_swap_value@type_AI_creature_swapper@@QAEJPBVhero@@PBVarmyGroup@@0E@Z	100.0000	100.0000	100.0000	0x2c4a0	tokens1:a9f8dba627cd
 ai_player	?get_total_value@type_AI_player@@IAEJJQAH@Z	100.0000	100.0000	100.0000	0x2a150	tokens1:029c7ff0c6e4
-ai_player	?get_value@type_angelic_alliance_artifact@@UBEJPBVhero@@_N1@Z	100.0000	100.0000	100.0000	0x33130	tokens1:e74c278f6cf4
+ai_player	?get_value@type_angelic_alliance_artifact@@UBEJPBVhero@@_N1@Z	100.0000	100.0000	100.0000	0x33130	tokens1:8e67c2687d01
 ai_player	?get_value@type_antiluck_artifact@@UBEJPBVhero@@_N1@Z	100.0000	100.0000	100.0000	0x32ba0	tokens1:2d370e34074c
 ai_player	?get_value@type_antimagic_artifact@@UBEJPBVhero@@_N1@Z	100.0000	100.0000	100.0000	0x32a50	tokens1:7326c0c7b258
 ai_player	?get_value@type_antimorale_artifact@@UBEJPBVhero@@_N1@Z	100.0000	100.0000	100.0000	0x32b20	tokens1:cbb95440e9f1
@@ -1056,11 +1056,11 @@ combatwindow	?Close@TCombatWindow@@UAEX_N@Z	100.0000	100.0000	100.0000	0x728d0	t
 combatwindow	?DrawChatText@TCombatWindow@@QAEX_N@Z	100.0000	100.0000	100.0000	0x73290	tokens1:5205b0041f12
 combatwindow	?DrawWindow@TCombatWindow@@UAEX_NHH@Z	100.0000	100.0000	100.0000	0x732f0	tokens1:6d23e729274b
 combatwindow	?EndPlacementPhase@TCombatWindow@@QAEXXZ	100.0000	100.0000	100.0000	0x731f0	tokens1:ace64f7a9a6b
-combatwindow	?OnEscape@CCombatChatEdit@@UAEHUmessage@@@Z	100.0000	100.0000	100.0000	0x727f0	tokens1:0bf1eeac78e5
-combatwindow	?OnKeyPress@CCombatChatEdit@@UAEHPAUmessage@@@Z	100.0000	100.0000	100.0000	0x72600	tokens1:bb89d2fbd9ca
+combatwindow	?OnEscape@CCombatChatEdit@@UAEHUmessage@@@Z	100.0000	100.0000	100.0000	0x727f0	tokens1:7a02a3df9f2b
+combatwindow	?OnKeyPress@CCombatChatEdit@@UAEHPAUmessage@@@Z	100.0000	100.0000	100.0000	0x72600	tokens1:6573551e6e8f
 combatwindow	?ProcessRightSelect@TCombatWindow@@QAE_NABUmessage@@@Z	100.0000	100.0000	100.0000	0x72a50	tokens1:dcb52ec1ebb9
-combatwindow	?SendChat@CCombatChatEdit@@UAEXPBDH@Z	100.0000	100.0000	100.0000	0x726b0	tokens1:18f52e19e05d
-combatwindow	?UpdateScreen@CCombatChatEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x72850	tokens1:2418f28c33ad
+combatwindow	?SendChat@CCombatChatEdit@@UAEXPBDH@Z	100.0000	100.0000	100.0000	0x726b0	tokens1:cd6d7cbf1478
+combatwindow	?UpdateScreen@CCombatChatEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x72850	tokens1:670fca336918
 combatwindow	?_Freeze@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ	100.0000	100.0000	100.0000	0x73580	-
 combatwindow	?combat_message@TCombatWindow@@QAEXPBD_N1@Z	100.0000	100.0000	100.0000	0x72e90	tokens1:ed3224562af7
 combatwindow	?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z	100.0000	100.0000	100.0000	0x734f0	-
@@ -2715,7 +2715,7 @@ multiplayerwindow	?OnJoin@TMultiPlayerWindow@@QAE_NXZ	100.0000	100.0000	100.0000
 multiplayerwindow	?OnKeyPress@CHotSeatEdit@@UAEHPAUmessage@@@Z	100.0000	100.0000	100.0000	0x10df60	tokens1:66755f1c5267
 multiplayerwindow	?OnKeyPress@CMPEdit@@UAEHPAUmessage@@@Z	100.0000	100.0000	100.0000	0x1107d0	tokens1:0adf5396eb7c
 multiplayerwindow	?OnKeyPress@CMPInputEdit@@UAEHPAUmessage@@@Z	100.0000	100.0000	100.0000	0x10de50	tokens1:1c5428bd52fc
-multiplayerwindow	?OnKeyPress@CMultiPlayerWindowEdit@@UAEHPAUmessage@@@Z	100.0000	100.0000	100.0000	0x10ed60	tokens1:0dcb248f934d
+multiplayerwindow	?OnKeyPress@CMultiPlayerWindowEdit@@UAEHPAUmessage@@@Z	100.0000	100.0000	100.0000	0x10ed60	tokens1:438e51a35e16
 multiplayerwindow	?OnKillFocus@CHotSeatEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x10dee0	tokens1:bf009d85cbac
 multiplayerwindow	?OnModemJoin@TMultiPlayerWindow@@QAE_NXZ	100.0000	100.0000	100.0000	0x110a10	tokens1:4a9aea4e2fc3
 multiplayerwindow	?OnNextEdit@CMPEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x110850	tokens1:b41d4b81e8d6
@@ -2976,7 +2976,7 @@ philai	?move_hero@@YIXPAVhero@@EAA_N@Z	100.0000	100.0000	100.0000	0x1267b0	token
 philai	?tradePlayerResources@@YIXHPAHH@Z	100.0000	100.0000	100.0000	0x126d20	tokens1:09fffb487c2f
 philai	?upgradedCreatureType@game@@QBE?AW4TCreatureType@@W42@@Z	100.0000	100.0000	100.0000	0x129710	tokens1:b2c96ff8e37b
 philai	?valueOfSpell@hero@@QBEHW4SpellID@@@Z	100.0000	100.0000	100.0000	0x127aa0	tokens1:2b2b53bfcb70
-philai	?valueOfTownVisitBonuses@@YIJPBVhero@@PAVtown@@@Z	100.0000	100.0000	100.0000	0x12b1e0	tokens1:23f37750317d
+philai	?valueOfTownVisitBonuses@@YIJPBVhero@@PAVtown@@@Z	100.0000	100.0000	100.0000	0x12b1e0	tokens1:d5f7800dfe3f
 philai	?valueOfUniversity@@YIJPBVhero@@PAUtype_university@@_N@Z	100.0000	100.0000	100.0000	0x125bf0	tokens1:dec4e07718e3
 philai	?value_of_bank@@YIJPBVhero@@PAVNewmapCell@@@Z	100.0000	100.0000	100.0000	0x129920	tokens1:b7285d94bc85
 philai	?value_of_custom_item@@YIJPBVhero@@PAVNewmapCell@@J@Z	100.0000	100.0000	100.0000	0x129890	tokens1:3a911531c7a0
@@ -4192,7 +4192,7 @@ smackmgr	?VideoShutDown@@YIXXZ	100.0000	100.0000	100.0000	0x197c70	tokens1:77927
 smackmgr	?VideoSoundOnOff@@YIXH@Z	100.0000	100.0000	100.0000	0x1971b0	tokens1:adc10d6d99ac
 smackmgr	?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z	100.0000	100.0000	100.0000	0xb5f40	-
 smackmgr	?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z	100.0000	100.0000	100.0000	0x11a780	-
-smackmgr	?drawSmackerFrame@SmackManager@@YIXXZ	100.0000	100.0000	100.0000	0x198e80	tokens1:d483d538a947
+smackmgr	?drawSmackerFrame@SmackManager@@YIXXZ	100.0000	100.0000	100.0000	0x198e80	tokens1:c972421c2d92
 smackmgr	?getDriveArchivePath@@YI?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	100.0000	100.0000	100.0000	0x197d00	tokens1:0ef8c999651a
 smackmgr	?gotoSmackerFrame@SmackManager@@YIXK@Z	100.0000	100.0000	100.0000	0x1990a0	tokens1:c8e061fcd46c
 smackmgr	?openSmackerTrack@@YIPAUSmackTag@@PBDKK@Z	100.0000	100.0000	100.0000	0x198790	tokens1:f117f051519c
@@ -4332,7 +4332,7 @@ swapmgr	?Main@swapManager@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1afdf
 swapmgr	?OnWidgetDeselect@swapManager@@QAEXAAUmessage@@AAH@Z	100.0000	100.0000	100.0000	0x1b10d0	tokens1:5d1b47a41716
 swapmgr	?Open@swapManager@@UAEHH@Z	100.0000	100.0000	100.0000	0x1ae750	tokens1:153f9af4b61b
 swapmgr	?Reset@swapManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1ae5b0	tokens1:c21e16435b55
-swapmgr	?SendChat@CSwapManagerChatEdit@@UAEXPBDH@Z	100.0000	100.0000	100.0000	0x1ae370	tokens1:a3027a1724b1
+swapmgr	?SendChat@CSwapManagerChatEdit@@UAEXPBDH@Z	100.0000	100.0000	100.0000	0x1ae370	tokens1:d61ec7509d61
 swapmgr	?SendHeroUpdate@swapManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1afbf0	tokens1:4ca43d42626f
 swapmgr	?SetRolloverText@swapManager@@QAEXH@Z	100.0000	100.0000	100.0000	0x1b08b0	tokens1:bef2b285cef5
 swapmgr	?SwapMons@swapManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1b0da0	tokens1:9e682165a4af

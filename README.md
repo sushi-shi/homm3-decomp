@@ -16,7 +16,7 @@ executables.
 **Windows `HEROES3.EXE`: 100.00% matched (MAX)**
 
 - Functions exact: 4,785 / 4,785 (100.0%)
-- Linked executable: 16.71% of the file identical to retail at the same offsets (456,492 / 2,732,032 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-12; per segment in the details
+- Linked executable: 16.72% of the file identical to retail at the same offsets (456,704 / 2,732,032 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-12; per segment in the details
 
 <details><summary>Details</summary>
 
@@ -27,12 +27,12 @@ Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
 | `headers`  |       4,091 / 4,096 |    99.88% |            4,096 / 4,096 |                                 |
-| `.text`    |  75,585 / 2,330,624 |     3.24% |    2,330,624 / 2,330,624 | 2,328,058 / 2,326,906 (differs) |
-| `.rdata`   |   121,229 / 139,221 |    87.08% |        147,456 / 147,456 |               145,692 / 145,692 |
-| `.data`    |   210,488 / 212,992 |    98.82% |        212,992 / 212,992 |     323,168 / 323,072 (differs) |
+| `.text`    |  75,460 / 2,330,624 |     3.24% |    2,330,624 / 2,330,624 | 2,328,058 / 2,326,906 (differs) |
+| `.rdata`   |   121,660 / 139,221 |    87.39% |        147,456 / 147,456 |               145,692 / 145,692 |
+| `.data`    |   210,394 / 212,992 |    98.78% |        212,992 / 212,992 |     323,168 / 323,072 (differs) |
 | `.rsrc`    |     36,864 / 36,864 |      100% |          36,864 / 36,864 |                 33,784 / 33,784 |
 | `.idata`   |       8,235 / 8,235 |      100% |            8,235 / 8,235 |                                 |
-| whole file | 456,492 / 2,732,032 |    16.71% |    2,732,032 / 2,732,032 |                                 |
+| whole file | 456,704 / 2,732,032 |    16.72% |    2,732,032 / 2,732,032 |                                 |
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
