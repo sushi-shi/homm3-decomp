@@ -694,22 +694,6 @@ void type_AI_spellcaster::initialize(combatManager* combat, long side)
     win_likely = false;
 }
 
-DC_ADDRESS(0x03d6f0, 0x72)
-MAC_ADDRESS(0x03e41c, 0x84)
-DC_LOC(817, 9)
-type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
-                                                combatManager* combat, long side,
-                                                bool creature_spell)
-    : estimate(combat, side)
-{
-    is_creature_spell = creature_spell;
-    initialize(combat, side);
-    enemy_caster = parent;
-    owns_enemy_caster = false;
-    check_simulation();
-    find_enemy_attacks();
-}
-
 // E:\gamedcs\ai_tactical.cpp:793
 // The body is the public caster's whole setup: the two heroes off
 // combat->m_heroes[], the combat manager's own move order and simulation
@@ -739,6 +723,24 @@ type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
     find_enemy_attacks();
     enemy_caster = new type_AI_spellcaster(this, combat, enemy, creature_spell);
     owns_enemy_caster = true;
+}
+
+// Behind the public constructor, as Dreamcast (line 817 after 793) and Mac
+// (0x3e41c after 0x3e330) have it; the public one expands it in full.
+DC_ADDRESS(0x03d6f0, 0x72)
+MAC_ADDRESS(0x03e41c, 0x84)
+DC_LOC(817, 9)
+type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
+                                                combatManager* combat, long side,
+                                                bool creature_spell)
+    : estimate(combat, side)
+{
+    is_creature_spell = creature_spell;
+    initialize(combat, side);
+    enemy_caster = parent;
+    owns_enemy_caster = false;
+    check_simulation();
+    find_enemy_attacks();
 }
 
 VA_COMPGEN(0x00436bf0, 0x3A, SCALAR_DELETING_DTOR, type_AI_spellcaster)
