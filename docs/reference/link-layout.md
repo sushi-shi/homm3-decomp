@@ -1150,7 +1150,7 @@ per-object state after `relink.sh TAG`).
 
 | measure (game) | 16c4b7caf | after |
 | --- | ---: | ---: |
-| `bss-misplaced` | 207 | 112 |
+| `bss-misplaced` | 207 | 118 |
 | `bss-size` | 96 | 0 |
 | `section-sizes` | 1,248 | 1,152 |
 
@@ -1175,17 +1175,29 @@ rmg_road keep their bytes).
 Open, all of them counter, scope or anonymous-namespace questions, none a
 name a bucket can choose:
 
-- **drawing** (closed): a3842f895 made `combatManager::wallCell` a class
-  static (Dreamcast's declaration), which gives every reader of `cmbtmgr.h`
-  one guard number more (data layout: +1 per static data member declared
-  and not defined in the unit); drawing's `UpdateMouseGrid` guard became
-  `$S101` (829) and walked behind Subterranean, where retail has it between
-  Swamp and Subterranean (`$S100`, 653). Retail's guard decides for
-  Complete: `wallCell` is a namespace-scope table again, declared ahead of
-  the class (`bss-misplaced` 118 -> 112).
-- **philai**: `CheckDoMain`'s guard (`$S77` before a3842f895, `$S78` with
-  `mouseManager::iHotSpot` declared in `mousemgr.h`, which philai reads)
-  needs 263..334: `$S87`, `$S93` or `$S41`/`$S42`; it fit neither before.
+- **Guard counters of drawing, philai, mousemgr** (measured 2026-12-12 with
+  a probe guard behind each include, `probe/run.sh` in the scratch folder;
+  a guard alone is `$S1`). Every class static these units see equals
+  Dreamcast's LF_STMEMBER lists (`dcstatics.py`: combatManager 22, town 5,
+  TPalette16 3, Bitmap16Bit 3, TCheatCode 2, heroWindowManager 2,
+  CSpriteFrame 2, widget 1, advManager 1, mouseManager 1), so the
+  differences lie in the header set, template instantiations or
+  namespace objects with dynamic initializers, not in a class static.
+  - drawing: `UpdateMouseGrid`'s guard is `$S101` since a3842f895 made
+    `combatManager::wallCell` a class static (one draw per reader of
+    `cmbtmgr.h`); retail walks it between Swamp and Subterranean, which
+    `$S100` (653) reaches (also 97, 104, 88..94, ...). Draws per include:
+    `drawing.h` 27 (`cmbtmgr.h` 24 = 22 statics + `set<SpellID>`'s two,
+    `<vector>` 1, `winmgr.h` 2), `bitmap16.h` 3, `bitmap816.h` 3,
+    `combatwindow.h` 12 (`<string>`), `creaturetype.h` 5, `csprite.h` 2,
+    `game.h` 18, `terrain.h` 30; one of them is one too many.
+  - mousemgr: `CheckUpdate`'s guard (`$S23`) must be `$S9` (or 59..81):
+    `<bitset>` (13 draws, its `<string>`) ahead of the body is too many, and
+    without it `mousemgr.h` still draws 9 (`csprite.h`'s 8 statics and
+    `iHotSpot`), one more than retail's 8.
+  - philai: `CheckDoMain`'s guard (`$S78`; `$S77` before a3842f895) needs
+    263..334: `$S87`/`$S93`, or `$S41`/`$S42` (e.g. 78 less `terrain.h`'s
+    30 and `game.h`'s 7).
 - **rmg**: `riverDeltaOffsets` needs 244..261, which no scope number of
   `createRiverToOutlet` gives under that name, and its guard 833..951
   (`$S66` at scopes 6, 7, 60, 72, or `$S60`/`$S76` at the present `?CF@`);
@@ -1208,12 +1220,20 @@ name a bucket can choose:
 - **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
   (20 rows): the tool's crosswise mask pairing (rounds 3, 4).
 - **gzfile's `errno`** (0x6ab15c): retail's cell is a contribution between
-  Victor's last `.bss` and libcpmt's, i.e. a zlib library member's (an
-  explicit zero; a C tentative definition would be COMMON). The tree
-  defines it in gzfile.cpp, among the game objects (8 bytes there, 4 at
-  the end). Moving it means a zlib member that defines it: vendor stays
-  pristine, and a new C object would change the Rich count (8168 C); not
-  applied.
+  Victor's last `.bss` and libcpmt's first, so a library member pulled
+  between them owns it: a zlib member (an explicit zero; a C tentative
+  definition would be COMMON, behind every contribution). The four
+  references (gzio) read it as data because zlib is `/ML`: VC6's
+  `<errno.h>` declares `extern int errno` without `_MT`/`_DLL`, and
+  zlib 1.1.3's `zutil.h` (`NO_ERRNO_H`) declares the same. No source of
+  the vendored 1.1.3 defines it and no flag turns those declarations into
+  a definition; LIBC.LIB's `_errno` is its `crt0dat.obj`, which would
+  collide with LIBCMT's. The Rich block equals retail's (10/8168, the C
+  compiler, 178 objects with the fourteen zlib members), so retail had no
+  extra member either: one of the fourteen carried the definition, i.e.
+  retail's zlib source had a line the pristine 1.1.3 lacks. With `vendor/`
+  pristine the tree keeps the definition in gzfile.cpp (4 bytes among the
+  game objects, absent at 0x6ab15c); not applied (2026-12-12, round 2).
 
 ## Fold survivors
 
