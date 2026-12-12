@@ -472,121 +472,6 @@ struct TRmgMapPosition : TRmgPoint {
 // Native callers copy both operands before constructing the translated value.
 TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset);
 
-// Complete's zone-connection records are walked at a 0x1c-byte stride by
-// the connection pass.  The first pointer identifies the opposite template
-// zone; the three adjacent bytes select guard policy and record completion.
-struct TRmgZoneConnection {
-    TRmgTemplateZone* m_destination;             // +0x00
-    int m_value;                             // +0x04
-    bool m_unguarded;                        // +0x08
-    unsigned char m_placeBorderObjects;      // +0x09
-    bool m_connected;                        // +0x0a
-    bool isConnected() const;
-    void setConnected();
-    // +0x0b aligns four int limits.
-    // Retail connection reader 0x5382c9..0x538304 parses spreadsheet
-    // columns 81..84 into +0x0c/+0x10/+0x14/+0x18. At 0x538307..0x53832b
-    // it compares the first pair with humanPlayerCount and the second
-    // pair with humanPlayerCount + computerPlayerCount before insertion.
-    // Role-derived names, consistent with the TRmgTemplateZone limits below.
-    int m_minimumHumanPlayers;               // +0x0c
-    int m_maximumHumanPlayers;               // +0x10
-    int m_minimumPlayers;                    // +0x14
-    int m_maximumPlayers;                    // +0x18
-};
-
-enum ERmgTemplateZoneKind {
-    RMG_TEMPLATE_HUMAN = 0,
-    RMG_TEMPLATE_COMPUTER = 1,
-    RMG_TEMPLATE_TREASURE = 2,
-    RMG_TEMPLATE_JUNCTION = 3
-};
-
-
-
-struct TRmgTreasureRange {
-    int m_minimum;
-    int m_maximum;
-    int m_density;
-
-    bool isActive() const
-    {
-        return m_maximum >= RMG_TREASURE_MINIMUM_VALUE && m_density > 0;
-    }
-};
-
-// ReadRmgTemplateZones allocates 0xd4 bytes and constructs connections at
-// +0xc4. ConnectZones reads its _First at +0xc8 and _Last at +0xcc;
-// those pointer offsets must not be mistaken for the vector's own offset.
-// Unresolved scalar groups retain offset-based names until their consumers
-// establish their roles. Other field names are provisional retail roles.
-struct TRmgTemplateZone {
-    int m_zoneIndex;                    // +0x00
-    int m_kind;                         // +0x04: ERmgTemplateZoneKind
-    int m_size;                         // +0x08
-    int m_minimumHumanPlayers;          // +0x0c
-    int m_maximumHumanPlayers;          // +0x10
-    int m_minimumPlayers;               // +0x14
-    int m_maximumPlayers;               // +0x18
-    int m_playerIndex;                  // +0x1c
-    int m_townPlacement[8];
-    // Template column 22: preserve zone alignment for neutral towns.
-    bool m_neutralTownsMatchZone; // +0x40, provisional retail role
-    unsigned char m_allowedTowns[kNumTownTypes];    // +0x41
-    int m_mineCounts[7];
-    int m_mineDensities[7];
-    // chooseTerrain 0x532ab0 uses this template byte to prefer the aligned
-    // town's native terrain table.
-    // Complete-only provisional role name.
-    bool m_useNativeTerrain;
-    unsigned char m_allowedTerrain[8];  // +0x85
-    int m_monsterStrength;              // +0x90
-    // Template column 56: restrict guards to the zone's town alignment.
-    bool m_guardsMatchZone;             // +0x94, provisional retail role
-    unsigned char m_allowedMonsters[10]; // +0x95
-    TRmgTreasureRange m_treasure[3];     // +0xa0
-    std::vector<TRmgZoneConnection> m_connections; // +0xc4
-
-#if defined(HOMM3_RMG_HOTFIX)
-    void getTownCategories(s32* densities, s32* counts) const;
-#endif
-    TRmgTemplateZone();
-    ~TRmgTemplateZone();
-    int selectAllowedTown();
-#if defined(HOMM3_RMG_HOTFIX)
-    bool isUsable() const;
-#endif
-    TRmgZoneConnection* findConnection(int destinationZone);
-};
-SIZE(TRmgTemplateZone, 0xd4);
-
-// The rmg.txt coordinator allocates this 0x38-byte object, assigns its
-// name and size limits, and passes it to the zone reader in edx.
-struct TRmgTemplate {
-    std::string m_name;                  // +0x00
-    std::vector<TRmgTemplateZone*> m_zones;   // +0x10
-    char m_opaque0020[0x10];
-    int m_minimumSize;                  // +0x30
-    int m_maximumSize;                  // +0x34
-
-    TRmgTemplate();
-    ~TRmgTemplate();
-    TRmgTemplateZone* findZone(int zoneIndex);
-#if defined(HOMM3_RMG_HOTFIX)
-    void getPlayerSlots(b8* humanSlots, b8* allSlots) const;
-#endif
-    bool hasPlayerSlots(s32 humanPlayers, s32 computerPlayers) const;
-#if defined(HOMM3_RMG_HOTFIX)
-    bool isUsable(s32 humanPlayers, s32 computerPlayers) const;
-#endif
-};
-SIZE(TRmgTemplate, 0x38);
-
-void readRmgTemplateZones(
-    const TSpreadsheetResource* sheet, TRmgTemplate* mapTemplate,
-    int firstRow, int endRow, int humanPlayers, int computerPlayers,
-    int mapVersion);
-
 // Retained fastcall helper at 0x545e00, also expanded by zone connections.
 int getRmgGuardValue(int value, int strength);
 
@@ -1572,6 +1457,173 @@ public:
     virtual int getTerrain(const TTilePoint& point);
 };
 
+// SoD 3.1 first instantiates the prototype and placement-rule vectors
+// (0x6234b0 and 0x623680), then template connections and zone pointers
+// (0x623820 and 0x6239f0), then the generated zone's distances and points.
+// The generator base owns the first two.
+//
+// Constructor 0x536070 and destructor 0x5363b0 own the prefix through
+// the progress pointer at +0xed4. Their vtable is 0x640c3c; the derived
+// constructor/destructor replace it with 0x640c44. The old flat model hid
+// this retained base boundary. t_abstract_random_generator is a provisional name.
+// Mac's constructor 0x23422c stores the vptr at +0 before the map at +0xc;
+// CodeWarrior places the vptr at the first virtual declaration.
+class t_abstract_random_generator {
+public:
+    virtual ~t_abstract_random_generator();
+    virtual void addObject(type_object* object, TRmgMapPosition position);
+    // time(&m_randomSeed) at 0x536140 proves VC6 time_t (long).
+    long m_randomSeed;                                 // +0x004
+    int m_mapVersion;                                  // +0x008
+    type_random_map m_map;                             // +0x00c
+    // 0x536213 calls TObjectTypeTable::load with this complete member.
+    TObjectTypeTable m_objectsTxt;                     // +0x024
+    std::vector<TRmgObjectPropertiesRef*> m_objectPrototypes[232]; // +0x034
+    // Terrain-relation records populated by the loader and used by the scorer.
+    std::vector<TRmgObjectPlacementRule> m_placementRules; // +0xeb4
+    std::vector<type_object*> m_objects;             // +0xec4
+    type_progress_bar* m_progress;                          // +0xed4
+    t_abstract_random_generator(int width, int height, int levels,
+        type_progress_bar* progress, int additionalSteps, int version);
+    // Retained 0x536200 loads object records, builds the per-type vectors,
+    // then calls the placement-rule loader. Both bodies are in rmg.cpp.
+    void loadObjectPrototypes();
+    void readObjectPlacementRules();
+    int scoreObjectPlacement(
+        TRmgObjectPropertiesRef* properties, TRmgMapPosition position);
+    void decorateMap();
+    void decorateMapCell(TRmgMapPosition position, int progressSteps);
+    // Generator-level by-value cell lookup. Mac generator callers copy the
+    // position twice before the map formula, one copy dead: CodeWarrior's
+    // expansion of this nested by-value forwarder, where type_random_map's
+    // own callers copy it once. Role-derived name; the original is unknown.
+    // The two spellings give the same Windows bytes at most sites, so the
+    // Mac copy count decides each one. A scan of the claimed rmg.cpp bodies
+    // for the interleaved double store ahead of the cell formula
+    // (2026-12-06) finds it at this forwarder's callers and at
+    // openConnectionPath's last lookup (Mac 0x2431d4), nowhere else.
+    TRmgMapItem* getMapItem(TRmgMapPosition position)
+    {
+        return m_map.getMapItem(position);
+    }
+};
+SIZE(t_abstract_random_generator, 0xed8);
+
+// Complete's zone-connection records are walked at a 0x1c-byte stride by
+// the connection pass.  The first pointer identifies the opposite template
+// zone; the three adjacent bytes select guard policy and record completion.
+struct TRmgZoneConnection {
+    TRmgTemplateZone* m_destination;             // +0x00
+    int m_value;                             // +0x04
+    bool m_unguarded;                        // +0x08
+    unsigned char m_placeBorderObjects;      // +0x09
+    bool m_connected;                        // +0x0a
+    bool isConnected() const;
+    void setConnected();
+    // +0x0b aligns four int limits.
+    // Retail connection reader 0x5382c9..0x538304 parses spreadsheet
+    // columns 81..84 into +0x0c/+0x10/+0x14/+0x18. At 0x538307..0x53832b
+    // it compares the first pair with humanPlayerCount and the second
+    // pair with humanPlayerCount + computerPlayerCount before insertion.
+    // Role-derived names, consistent with the TRmgTemplateZone limits below.
+    int m_minimumHumanPlayers;               // +0x0c
+    int m_maximumHumanPlayers;               // +0x10
+    int m_minimumPlayers;                    // +0x14
+    int m_maximumPlayers;                    // +0x18
+};
+
+enum ERmgTemplateZoneKind {
+    RMG_TEMPLATE_HUMAN = 0,
+    RMG_TEMPLATE_COMPUTER = 1,
+    RMG_TEMPLATE_TREASURE = 2,
+    RMG_TEMPLATE_JUNCTION = 3
+};
+
+
+
+struct TRmgTreasureRange {
+    int m_minimum;
+    int m_maximum;
+    int m_density;
+
+    bool isActive() const
+    {
+        return m_maximum >= RMG_TREASURE_MINIMUM_VALUE && m_density > 0;
+    }
+};
+
+// ReadRmgTemplateZones allocates 0xd4 bytes and constructs connections at
+// +0xc4. ConnectZones reads its _First at +0xc8 and _Last at +0xcc;
+// those pointer offsets must not be mistaken for the vector's own offset.
+// Unresolved scalar groups retain offset-based names until their consumers
+// establish their roles. Other field names are provisional retail roles.
+struct TRmgTemplateZone {
+    int m_zoneIndex;                    // +0x00
+    int m_kind;                         // +0x04: ERmgTemplateZoneKind
+    int m_size;                         // +0x08
+    int m_minimumHumanPlayers;          // +0x0c
+    int m_maximumHumanPlayers;          // +0x10
+    int m_minimumPlayers;               // +0x14
+    int m_maximumPlayers;               // +0x18
+    int m_playerIndex;                  // +0x1c
+    int m_townPlacement[8];
+    // Template column 22: preserve zone alignment for neutral towns.
+    bool m_neutralTownsMatchZone; // +0x40, provisional retail role
+    unsigned char m_allowedTowns[kNumTownTypes];    // +0x41
+    int m_mineCounts[7];
+    int m_mineDensities[7];
+    // chooseTerrain 0x532ab0 uses this template byte to prefer the aligned
+    // town's native terrain table.
+    // Complete-only provisional role name.
+    bool m_useNativeTerrain;
+    unsigned char m_allowedTerrain[8];  // +0x85
+    int m_monsterStrength;              // +0x90
+    // Template column 56: restrict guards to the zone's town alignment.
+    bool m_guardsMatchZone;             // +0x94, provisional retail role
+    unsigned char m_allowedMonsters[10]; // +0x95
+    TRmgTreasureRange m_treasure[3];     // +0xa0
+    std::vector<TRmgZoneConnection> m_connections; // +0xc4
+
+#if defined(HOMM3_RMG_HOTFIX)
+    void getTownCategories(s32* densities, s32* counts) const;
+#endif
+    TRmgTemplateZone();
+    ~TRmgTemplateZone();
+    int selectAllowedTown();
+#if defined(HOMM3_RMG_HOTFIX)
+    bool isUsable() const;
+#endif
+    TRmgZoneConnection* findConnection(int destinationZone);
+};
+SIZE(TRmgTemplateZone, 0xd4);
+
+// The rmg.txt coordinator allocates this 0x38-byte object, assigns its
+// name and size limits, and passes it to the zone reader in edx.
+struct TRmgTemplate {
+    std::string m_name;                  // +0x00
+    std::vector<TRmgTemplateZone*> m_zones;   // +0x10
+    char m_opaque0020[0x10];
+    int m_minimumSize;                  // +0x30
+    int m_maximumSize;                  // +0x34
+
+    TRmgTemplate();
+    ~TRmgTemplate();
+    TRmgTemplateZone* findZone(int zoneIndex);
+#if defined(HOMM3_RMG_HOTFIX)
+    void getPlayerSlots(b8* humanSlots, b8* allSlots) const;
+#endif
+    bool hasPlayerSlots(s32 humanPlayers, s32 computerPlayers) const;
+#if defined(HOMM3_RMG_HOTFIX)
+    bool isUsable(s32 humanPlayers, s32 computerPlayers) const;
+#endif
+};
+SIZE(TRmgTemplate, 0x38);
+
+void readRmgTemplateZones(
+    const TSpreadsheetResource* sheet, TRmgTemplate* mapTemplate,
+    int firstRow, int endRow, int humanPlayers, int computerPlayers,
+    int mapVersion);
+
 // A generated zone owns both its template metadata and the Complete-only
 // connection state.  WriteMapHeader proves the player/town fields through
 // +0x3c; the connection pass independently proves the bounding rectangle and
@@ -1882,53 +1934,6 @@ struct TRmgObjectLimit {
     int m_objectType;
     int m_limit;
 };
-
-// Constructor 0x536070 and destructor 0x5363b0 own the prefix through
-// the progress pointer at +0xed4. Their vtable is 0x640c3c; the derived
-// constructor/destructor replace it with 0x640c44. The old flat model hid
-// this retained base boundary. t_abstract_random_generator is a provisional name.
-// Mac's constructor 0x23422c stores the vptr at +0 before the map at +0xc;
-// CodeWarrior places the vptr at the first virtual declaration.
-class t_abstract_random_generator {
-public:
-    virtual ~t_abstract_random_generator();
-    virtual void addObject(type_object* object, TRmgMapPosition position);
-    // time(&m_randomSeed) at 0x536140 proves VC6 time_t (long).
-    long m_randomSeed;                                 // +0x004
-    int m_mapVersion;                                  // +0x008
-    type_random_map m_map;                             // +0x00c
-    // 0x536213 calls TObjectTypeTable::load with this complete member.
-    TObjectTypeTable m_objectsTxt;                     // +0x024
-    std::vector<TRmgObjectPropertiesRef*> m_objectPrototypes[232]; // +0x034
-    // Terrain-relation records populated by the loader and used by the scorer.
-    std::vector<TRmgObjectPlacementRule> m_placementRules; // +0xeb4
-    std::vector<type_object*> m_objects;             // +0xec4
-    type_progress_bar* m_progress;                          // +0xed4
-    t_abstract_random_generator(int width, int height, int levels,
-        type_progress_bar* progress, int additionalSteps, int version);
-    // Retained 0x536200 loads object records, builds the per-type vectors,
-    // then calls the placement-rule loader. Both bodies are in rmg.cpp.
-    void loadObjectPrototypes();
-    void readObjectPlacementRules();
-    int scoreObjectPlacement(
-        TRmgObjectPropertiesRef* properties, TRmgMapPosition position);
-    void decorateMap();
-    void decorateMapCell(TRmgMapPosition position, int progressSteps);
-    // Generator-level by-value cell lookup. Mac generator callers copy the
-    // position twice before the map formula, one copy dead: CodeWarrior's
-    // expansion of this nested by-value forwarder, where type_random_map's
-    // own callers copy it once. Role-derived name; the original is unknown.
-    // The two spellings give the same Windows bytes at most sites, so the
-    // Mac copy count decides each one. A scan of the claimed rmg.cpp bodies
-    // for the interleaved double store ahead of the cell formula
-    // (2026-12-06) finds it at this forwarder's callers and at
-    // openConnectionPath's last lookup (Mac 0x2431d4), nowhere else.
-    TRmgMapItem* getMapItem(TRmgMapPosition position)
-    {
-        return m_map.getMapItem(position);
-    }
-};
-SIZE(t_abstract_random_generator, 0xed8);
 
 // Four fixed-count/density groups consumed by 0x544ae0 distinguish player and
 // neutral towns, each with or without a starting fort.
