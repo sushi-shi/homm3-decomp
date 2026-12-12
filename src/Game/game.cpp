@@ -3922,11 +3922,12 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 // exactly those latter two values to the stream-based NewMap overload.
 // Keep path construction outside the try: only opening and using TGzFile
 // participates in the TOpenFailure catch and its VC6 EH state.
-// Path and name are `const char*`: the /Od SoD 3.1 build decorates this
-// wrapper `?NewMap@game@@QAE_NPBD0PAW4THeroID@@H@Z`, the only native name of
-// the two-string form. Dreamcast `game::NewMap(char *MapName, THeroID *)`
-// and HD Android `_ZN4game6NewMapEPcP7THeroID` name its single-string
-// predecessor, not this function.
+// The `const` of path and name is unproven. The /Od SoD 3.1 build carries
+// no names (the `PBD` in its config/od_baseline.tsv row is our own decorated
+// name, paired to 0x544c30), and neither /Od nor retail code shows const on
+// a pointer that is only read. Dreamcast `game::NewMap(char *MapName,
+// THeroID *)` and HD Android `_ZN4game6NewMapEPcP7THeroID` name its
+// single-string predecessor, not this function.
 VA(0x004c0520, 0x106)
 MAC_ADDRESS(0x0d6350, 0xc0)  // anchor-callers + contiguous catch funclets, retail-only
 bool game::NewMap(const char* mapPath, const char* mapName,
