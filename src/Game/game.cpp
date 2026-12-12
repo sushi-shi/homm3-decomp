@@ -20,6 +20,7 @@
 #include <sys/stat.h>
 
 #include "gamecontext.h"
+#include "customcampaign.h"
 #include "game.h"
 
 #include "adventuremapwindow.h"
@@ -5526,11 +5527,11 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        for (std::map<int, type_map_hero_info>::const_iterator it =
+        for (std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it =
                  sMapHeader.m_heroPlayerSetups.begin();
              it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
             HeroExtra* setupRecord = &heroExtraPool[it->first];
-            const type_map_hero_info* headerRecord = &it->second;
+            const CMapHeaderData::type_map_hero_info* headerRecord = &it->second;
             if (headerRecord->m_portrait != -1) {
                 setupRecord->bCustomPortraitNumber = true;
                 setupRecord->PortraitNumber = headerRecord->m_portrait;
@@ -6391,14 +6392,6 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     return 0;
 }
 
-VA(0x004c4cc0, 0x130)
-MAC_ADDRESS(0x0db644, 0x48)
-type_map_hero_info::type_map_hero_info(int portrait, std::string name,
-                                      std::bitset<kNumPlayers> availability)
-    : m_portrait(portrait), m_name(name), m_players(availability)
-{
-}
-
 // Post-header normalization. The available-hero bitset controls the
 // live availability bytes, explicit per-player hero masks override the
 // all-player default, and artifact victory conditions reserve their target
@@ -6408,13 +6401,13 @@ MAC_ADDRESS(0x0db6b0, 0x154)  // sole new-map caller + map-header/member layout
 void game::applyMapHeaderAvailability()
 {
     for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
-        if (sMapHeader.m_availableHeroes.test(heroId))
+        if (sMapHeader.m_availableHeroes[heroId])
             heroAllocInfo[heroId] = -1;
         else
             heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     }
 
-    for (std::map<int, type_map_hero_info>::iterator it =
+    for (std::map<int, CMapHeaderData::type_map_hero_info>::iterator it =
              sMapHeader.m_heroPlayerSetups.begin();
          it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
         std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();

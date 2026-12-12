@@ -1749,6 +1749,30 @@ specialization in `customcampaign.obj` between the fills at 0x48d910
 and 0x48d970. The integer and pointer specializations share its body
 at 0x48d940.
 
+### Hero records in the game map header
+
+The slot's hero list and the map's custom heroes are different records.
+The first stores a hero ID and name. The second stores a portrait, name
+and eight-player mask, with the hero ID supplied by the map key. In
+SoD 3.1 the list's resize, subscript and clear at 0x559770..0x559840
+precede the eight-bit constructor at 0x559880. The same order repeats
+in the next round at 0x55bd90..0x55c1f0. The editor's `TGameMapHeader`
+nests its custom hero record just after the player slot. That scope is
+an inference for the game. Defining the constructor in the record puts
+it right after `NewSMapHeader::Read` at 0x4c4cc0 and before the pair
+destructor at 0x4c4df0. The old out-of-line definition reversed them.
+The scope changes the decorated name of the existing map destructor
+survivor at 0x45b140. Its address, owner and fold group stay the same.
+
+The separate 156-bit availability mask is read through the mutable
+subscript. SoD calls 0x559bc0 at 0x54ac08 and converts the returned
+reference to bool at 0x54ac0f. The conversion calls `test` at 0x559c98.
+Calling `test` directly scheduled the range check too early. In the
+game source the campaign pools are visible before the map records.
+The header needs `advmgr.h` for the two `GlobalInfoFlags` accessors
+on `game`. Reading it ahead of the map and campaign records changed
+the two loads of `this` in the briefing constructor.
+
 ### The SoD 3.1 /Od set as the hidden array (lane OL4, 2026-12-12)
 
 The unoptimized Chinese SoD 3.1 link keeps every COMDAT its objects

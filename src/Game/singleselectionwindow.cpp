@@ -4506,9 +4506,9 @@ void TSingleSelectionWindow::MakeHeroFilter()
             if (akHeroTraits[hero_id].m_class != heroClass1
                     && akHeroTraits[hero_id].m_class != heroClass2)
                 continue;
-            const std::map<int, type_map_hero_info>& setups =
+            const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
                 gpGame->sMapHeader.m_heroPlayerSetups;
-            std::map<int, type_map_hero_info>::const_iterator it = setups.find(hero_id);
+            std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(hero_id);
             if (it != setups.end()) {
                 if (!it->second.m_players[i])
                     continue;
@@ -8308,9 +8308,9 @@ int TSingleSelectionWindow::GetDisplayFace(int gamePos)
         // nonRandomHeroId in the same position. Retail.
         heroId = slotAtt->nonRandomHeroCustomPortrait;
     }
-    const std::map<int, type_map_hero_info>& setups =
+    const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
         gpGame->sMapHeader.m_heroPlayerSetups;
-    std::map<int, type_map_hero_info>::const_iterator it = setups.find(heroId);
+    std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(heroId);
     if (it != setups.end() && it->second.m_portrait != -1)
         heroId = it->second.m_portrait;
     return heroId;
@@ -8374,9 +8374,9 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
         int heroId = gpGame->sSetup.startingHero[gamePos];
         if (heroId == eHeroNone)
             return (*GameText)[GENERAL_TEXT_SETUP_NONE];
-        std::map<int, type_map_hero_info>& setups =
+        std::map<int, CMapHeaderData::type_map_hero_info>& setups =
             gpGame->sMapHeader.m_heroPlayerSetups;
-        std::map<int, type_map_hero_info>::iterator it = setups.find(heroId);
+        std::map<int, CMapHeaderData::type_map_hero_info>::iterator it = setups.find(heroId);
         if (it != setups.end()
                 && it->second.m_name.size() != 0)
             return it->second.m_name.c_str();
@@ -8392,9 +8392,9 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     if (slotAtt->nonRandomHeroId != eHeroNone && !slotAtt->GenerateHero
             && !slotAtt->hasRandomHero)
         heroId = slotAtt->nonRandomHeroId;
-    std::map<int, type_map_hero_info>& setups =
+    std::map<int, CMapHeaderData::type_map_hero_info>& setups =
         gpGame->sMapHeader.m_heroPlayerSetups;
-    std::map<int, type_map_hero_info>::iterator it = setups.find(heroId);
+    std::map<int, CMapHeaderData::type_map_hero_info>::iterator it = setups.find(heroId);
     if (it != setups.end()
             && it->second.m_name.size() != 0)
         return it->second.m_name.c_str();

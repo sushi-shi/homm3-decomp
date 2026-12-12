@@ -10,7 +10,6 @@
 #include <string.h>
 #include <vector>
 
-#include "advmgr.h"
 #include "advmgr_objects.h"
 #include "creature_bank.h"
 #include "creaturetype.h"
@@ -263,33 +262,6 @@ public:
 };
 SIZE(type_map_hero_identity, 0x14);
 
-// The map header's per-player hero customization record: the identity above
-// plus one eight-player availability mask. Complete's new-map normalization
-// compares that mask with bitset<8>(0xff) and copies its single backing
-// dword straight into game::heroPoolMap, which is what types the +0x14 word
-// as a bitset rather than a plain int; the 0x18 size and every offset are
-// the same either way. The members are DIRECT rather than inherited: the
-// inherited spelling makes the three-argument constructor assign the base
-// members in its body instead of initialising them, which changes
-// ??0type_map_hero_info, campaignbrief's _Tree::_Copy and game's
-// _Tree::erase.
-// The map keyed by hero ID has a different first-word role from the player
-// roster above: game::LoadMap copies it into HeroExtra::portraitNumber after
-// comparing the complete -1 dword. NH3API HeroIdentity::portrait/name and
-// HeroPlayerInfo::players supply these semantic names; its byte portrait and
-// inherited/STLport-era offset descriptions do not override retail layout.
-struct type_map_hero_info {
-public:
-    int m_portrait;
-    std::string m_name;
-    std::bitset<kNumPlayers> m_players;
-    // Map readers supply all three fields below; Dinkumware map insertion
-    // copies the supplied value and does not default-construct this record.
-    type_map_hero_info(int portrait, std::string name,
-                       std::bitset<kNumPlayers> availability);
-};
-SIZE(type_map_hero_info, 0x18);
-
 // The three serialized aggregates embedded consecutively in `game` are
 // fixed by retail's SavedGameHeader constructor, assignment calls, and copy
 // widths. Opaque bands remain opaque, but there is only one class layout for
@@ -363,6 +335,29 @@ public:
         // is provisional.
         void readMapPlayerSlot(TAbstractFile* infile, int mapVersion);
     };
+
+    // The editor's TGameMapHeader also declares TCustomHero after the
+    // player slots. SoD 3.1 emits the slot's hero vector before the
+    // eight-player mask. The map key supplies the hero ID. LoadMap copies
+    // the first dword to HeroExtra::portraitNumber after testing for -1.
+    // Inheriting the roster record and assigning its fields in the body
+    // changes the constructor, _Tree::_Copy and _Tree::erase.
+    struct type_map_hero_info {
+    public:
+        int m_portrait;
+        std::string m_name;
+        std::bitset<kNumPlayers> m_players;
+        // Map readers supply all three fields below; Dinkumware map insertion
+        // copies the supplied value and does not default-construct this record.
+        VA(0x004c4cc0, 0x130)
+        MAC_ADDRESS(0x0db644, 0x48)
+        type_map_hero_info(int portrait, std::string name,
+                           std::bitset<kNumPlayers> availability)
+            : m_portrait(portrait), m_name(name), m_players(availability)
+        {
+        }
+    };
+
     int iVersion;
     unsigned char IsPlayable;
     unsigned char iDifficulty;
@@ -407,6 +402,7 @@ public:
 
 };
 SIZE(CMapHeaderData, 0x2d0);
+SIZE(CMapHeaderData::type_map_hero_info, 0x18);
 SIZE(CMapHeaderData::TPlayerSlotAttributes, 0x44);
 
 
@@ -953,6 +949,8 @@ public:
 };
 #pragma pack(pop)
 SIZE(playerData, 360);
+
+#include "advmgr.h"  // GlobalInfoFlags for game::SetInfoFlag and GetInfoFlag
 
 class game;
 // Retail .bss 0x6994e8 (the game record) and 0x69ccb0 (the acting
@@ -1567,10 +1565,6 @@ public:
     // playerNum's TEAM, which is why every events.obj handler that visits a
     // global-info object ends in an eight-iteration teamInfo scan rather than
     // a single OR. The Dreamcast statement/call row names GetTeam.
-
-    // As with GetInfoFlag below, VC6 accepts the elaborated enum before
-    // advmgr.h supplies its definition, retaining the attested parameter
-    // domain even in this include order.
     DC_ADDRESS(0x09ca1c, 0x68)
     DC_LOC(917, 12)
     void SetInfoFlag(const enum GlobalInfoFlags flag, const int playerNum)

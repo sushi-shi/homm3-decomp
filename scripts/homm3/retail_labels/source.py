@@ -1871,7 +1871,7 @@ def _demangle_key(mangled: str):
                owner.split("@@", 1)[0].split("@")[0])
         return f"{cls.lower()}@fctor" if cls else None
     pair_const_int = re.match(
-        r"^\?\?1\?\$pair@\$\$CBH(?:V|U)([A-Za-z_]\w*)@@@std@@", mangled)
+        r"^\?\?1\?\$pair@\$\$CBH(?:V|U)([A-Za-z_]\w*)@(?:[A-Za-z_]\w*@)*@@std@@", mangled)
     if pair_const_int:
         return f"{pair_const_int.group(1).lower()}@pair_const_int_dtor"
     # ...and the map<string,int> value_type's two-argument constructor,

@@ -30,7 +30,7 @@ retail	module	symbol	size	relocs
 0x4504b0	border.obj	?GetRealHeight@bitmapBorder@@UBEHXZ	16	0
 0x454050	bottomviewsubwindow.obj	?overflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	16	0
 0x454060	bottomviewsubwindow.obj	?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	16	0
-0x45b140	campaignbrief.obj	??1?$map@HUtype_map_hero_info@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@@@3@@std@@QAE@XZ	112	9
+0x45b140	campaignbrief.obj	??1?$map@HUtype_map_hero_info@CMapHeaderData@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@CMapHeaderData@@@4@@std@@QAE@XZ	112	9
 0x45bad0	campaignbrief.obj	?getRegionDescription@ScenarioStruct@TCampaignBrief@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	320	12
 0x4601f0	campaignwindow.obj	??4?$vector@Utype_artifact@@V?$allocator@Utype_artifact@@@std@@@std@@QAEAAV01@ABV01@@Z	432	2
 0x46a650	cmbtmgr.obj	??1?$vector@_NV?$allocator@_N@std@@@std@@QAE@XZ	48	1
