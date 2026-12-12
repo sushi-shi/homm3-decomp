@@ -160,12 +160,18 @@ DATA(0x00699510) int giEndSequence;
 // cells 0x699534, 0x699564 and 0x699568 take Dreamcast's names by position
 // (see each).
 
-// Dreamcast publishes mainBack. Complete adds a second, game-selection
-// backdrop beside it; both are private to oldmain's retail image range.
+// Dreamcast publishes mainBack. SoD adds a second, game-selection backdrop
+// beside it (the /Od SoD 3.1 build has it too); only kb.cpp names either.
+// The second is an external definition like the first, not a file static:
+// VC6 value-numbers a static's loads apart (8 expression keys more ahead
+// of oldmain's restart arm), and the first playerData array copy there is
+// `[eax + ebx]` in Complete and in optimized SoD 3.1 only with the lower
+// count (the pointer's key 0xbfa, in 0xbf7..0xbff; as a static 0xc02 and
+// `[ebx + eax]`). Name ours.
 DATA(0x00699514)
 Bitmap16Bit* mainBack = NULL;
 DATA(0x00699518)
-static Bitmap16Bit* g_gameSelectBack = NULL;
+Bitmap16Bit* g_gameSelectBack = NULL;
 DATA(0x0069951c) bool bDefeatedAllPlayers = false;
 DATA(0x00699520)
 int giNormalDialogMBType = 0;
@@ -1509,18 +1515,28 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // The menu switch has no `default:` label. Our `case SAVE_GAME_ID:
 // default: break;` was the whole constant-caching residue of lanes OM..FX:
 // 96.84 -> 99.99 here, and the SoD form (root cost forced into SoD 3.1's
-// window, 2980) goes from 395 differing masked lines against optimized SoD
-// 3.1 to its last one, the same instruction that is left against Complete:
+// window, 2980) went from 395 differing masked lines against optimized SoD
+// 3.1 to one instruction, the same one then left against Complete:
 // `mov edx, [eax + ebx]` in the restart arm's first playerData array copy
-// (+0xf24; ours `[ebx + eax]`, the two later array loops as retail). FX2's
-// forced cuts at the jump-table blocks, FX3's Draw-order lever and the
-// 1/10 and 6/0x68 ties all follow from the label: none is needed now.
-// Same bytes with it: braces on the player Init loop, the restart arm's
-// ResetGame if/else or its copy loop; uniform and positional handle
-// shifts and the phase flag (one assembly); the addr knob sees no scale-1
-// two-register address here. Root costs are now 2981 (Complete's form) and
-// 2969 (SoD's), so by FX3's 2977..2991 window the shared body still costs
-// 8..10 more than ours in spellings neither build shows.
+// (+0xf24; ours `[ebx + eax]`). FX2's forced cuts at the jump-table
+// blocks, FX3's Draw-order lever and the 1/10 and 6/0x68 ties all follow
+// from the label: none is needed. That last instruction is FX2's operand
+// sort by expression keys (regalloc.md): the original numbers 3..10 fewer
+// expressions ahead of the copy loop, and g_gameSelectBack as an external
+// definition instead of a file static is 8 fewer (see its definition):
+// 100, and the SoD form equals optimized SoD 3.1 instruction for
+// instruction at root cost 2980. Open for SoD's form only: its own root
+// cost is 2971 (Complete's 2983, with the Init loop's braces), below
+// FX3's 2977..2991 window, where it loses SoD 3.1's DrawProgressCount
+// site in the restart arm; so SoD's intro `if (VideoPlay(28))
+// VideoPlay(29);` or the shared body costs 6 or more tuples above ours in
+// spellings neither build shows (the shared body at most 8). Same bytes
+// here: `case SAVE_GAME_ID: break;` without
+// the default (+4), braces on the restart arm's ResetGame if/else or its
+// copy loop (+2 a pair), uniform and positional handle shifts, the phase
+// flag. Not it: `if ((g_lobbyLaunched = TestIfLobbyLaunched()))` (same
+// keys, cost -3), g_runStartEventsOnEntry external (same keys), mainBack
+// static (8 keys more).
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1555,8 +1571,11 @@ int oldmain()
     if (giDebugLevel > 0)
         GlobalTimer.enable();
 
-    for (int i = 0; i < kNumPlayers; ++i)
+    // Dreamcast braces this loop: its body is at scope depth 2 (line
+    // 1023) and the back branch has its own row, 1024.
+    for (int i = 0; i < kNumPlayers; ++i) {
         gpGame->player[i].Init();
+    }
 
     g_lobbyLaunched = TestIfLobbyLaunched();
     if (g_lobbyLaunched) {
@@ -1820,8 +1839,8 @@ int oldmain()
             // (0x58d326) either way; with a `default: break;` label VC6's
             // optimizer keeps the cached 0, 1 and -1 live through the
             // switch (96.84), without it they end there as in retail and
-            // optimized SoD 3.1 (99.99). `case SAVE_GAME_ID: break;` alone
-            // gives the same bytes (root cost +4) and has no evidence.
+            // optimized SoD 3.1. `case SAVE_GAME_ID: break;` alone gives
+            // the same bytes (root cost +4) and has no evidence.
         }
 
         ResourceManager::Dispose(mainBack);
