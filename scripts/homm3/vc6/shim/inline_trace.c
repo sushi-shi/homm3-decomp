@@ -1552,6 +1552,60 @@ static void __cdecl binJoin(void)
     SetLastError(lastError);
 }
 
+/* Every reference AssignStackBins' list counts (0x1fc89, called by the
+ * tuple walk 0x32170 and its opcode-0x15 arms): "binref root= sym= kind=
+ * weight= ret= tuple= op=", in the order the walk meets them, so the order
+ * in which two symbols reach one weight can be read off (the list keeps
+ * the first to reach it ahead). `weight` is the symbol's weight before
+ * this reference; `ret` the caller's return address as a C2 offset. */
+static void *g_binRefReturn;
+
+static void __cdecl binRef(unsigned char *sym, unsigned long ret, unsigned char *tuple)
+{
+    HANDLE h;
+    DWORD lastError;
+    if (!g_selected || !g_binTrace) return;
+    if (!sym || IsBadReadPtr(sym, 0x38)) return;
+    lastError = GetLastError();
+    h = logOpen();
+    if (h != INVALID_HANDLE_VALUE) {
+        writeString(h, "binref root="); writeHex(h, g_root);
+        writeString(h, " sym="); writeHex(h, *(unsigned long *)(sym + 0x1c));
+        writeString(h, " kind="); writeDecimal(h, sym[4]);
+        writeString(h, " weight="); writeDecimal(h, *(unsigned long *)(sym + 0x34));
+        writeString(h, " ret="); writeHex(h, ret - (unsigned long)g_real);
+        writeString(h, " tuple="); writeHex(h, (unsigned long)tuple);
+        if (tuple && !IsBadReadPtr(tuple, 0x14)) {
+            writeString(h, " op="); writeHex(h, tuple[8]);
+            writeString(h, " line="); writeHex(h, *(unsigned long *)(tuple + 0x10));
+        }
+        writeString(h, "\n");
+        CloseHandle(h);
+    }
+    SetLastError(lastError);
+}
+
+static void __declspec(naked) binRefHook(void)
+{
+    __asm {
+        pushfd
+        pushad
+        mov eax, dword ptr [esp + 0x24]
+        push ebx
+        push eax
+        push ecx
+        call binRef
+        add esp, 0xc
+        popad
+        popfd
+        push ebp
+        push esi
+        push edi
+        mov edi, edx
+        jmp dword ptr [g_binRefReturn]
+    }
+}
+
 static void __declspec(naked) binEntryHook(void)
 {
     __asm {
@@ -3832,6 +3886,11 @@ static int installInlineTrace(void)
         g_binJoinReturn = (char *)g_real + 0x49a6e;
         if (!patchHook(0x49846, binEntryHook, entryBytes, sizeof entryBytes)) return 0;
         if (!patchHook(0x49a68, binJoinHook, joinBytes, sizeof joinBytes)) return 0;
+        if (g_binTrace) {
+            static const unsigned char refBytes[] = {0x55,0x56,0x57,0x8b,0xfa};
+            g_binRefReturn = (char *)g_real + 0x1fc8e;
+            if (!patchHook(0x1fc89, binRefHook, refBytes, sizeof refBytes)) return 0;
+        }
     }
     loadHashShift();
     if (!loadHandleShift()) return 0;

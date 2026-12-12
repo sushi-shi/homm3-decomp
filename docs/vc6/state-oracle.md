@@ -281,6 +281,33 @@ symbol up past lighter ones); `binvar` rows log both. So "X chooses its
 bin first" means X carries more weighted references than the same-size
 symbols ahead of it.
 
+The list is sorted by size first, smallest first, so a one-byte symbol
+walks ahead of every dword whatever its references, and the parameters'
+fixed bins are opened in list order: a `char`-sized parameter's home is the
+first one offered to every spilled temporary. `TBitmapBase<G>::copy`
+(h3maped 0x40d544, 99.82%) was that: its temporaries rotated through the
+homes of width, src and height until the flags parameter became one byte
+(`BIN_FIRST=2`, the flags' key alone, had shown 100; the knob's own probes
+move only non-parameters, so probe a parameter by hand). Read a rotation of
+temporaries through dead parameter homes as "which parameter is smaller, or
+referenced more", before reading it as the temporaries' order.
+
+`HOMM3_VC6_BIN_TRACE` also logs every reference the walk counts (`binref
+root= sym= kind= weight= ret= tuple= op= line=`, hook at `0x1fc89`):
+`weight` is the symbol's count before the reference, `ret` the caller
+(`0x321da` a source operand, `0x3227c` a destination), `line` the tuple's
+line. The order is the tuple order of that stage, close to the final code
+but ahead of the last scheduling (a load the listing shows early is still
+counted where its expression stands). Two symbols of one size and one
+final weight stand in the order in which they reached it.
+
+A named aggregate local and a compiler temporary of the same size do not
+share alike: in `t_random_object_placer`'s constructor (h3maped 0x4af463) a
+`std::pair` temporary joined the dead tile cursor's bin and left the
+returned point a slot of its own; the named entry structure the /Od SoD
+body declares ahead of the loop does not join it, and the returned point
+takes the cursor's home as retail has it.
+
 ### Two-register addresses (2026-12-10, lane MG)
 
 An address tuple of opcode 0x14d is `[base + index*scale + disp]`: `+0x28`
