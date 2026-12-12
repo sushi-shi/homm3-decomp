@@ -2036,7 +2036,7 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     got, want = tables
     sizes = dict(retail_code())
     placed = {c.retail for c in contribs.values() if c.retail is not None}
-    free = sorted(rva for rva in want if rva not in placed)
+    free = [rva for rva in want if rva not in placed]
     run = {rva: position for position, rva in enumerate(got)}
 
     # Each object's code sections in emission order, and the retail range its
@@ -2057,10 +2057,15 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     # An object none of whose code is placed (only initializers, or code the
     # link dropped) lies between its neighbours in the candidate's link order.
     linked = sorted(objects, key=lambda tag: min(c.candidate for c in objects[tag]))
-    homeless = [tag for tag in linked if tag not in main]
     taken: set[int] = set()
     libraries = getattr(identities, "runtime_libraries", ())
-    for tag in order + homeless:
+    # Visit objects in CRT order, including ones whose only live code is
+    # their initializers. Otherwise the next object's identical leading
+    # masks can claim the first run in the gap. /YX can also put a later
+    # table entry at an earlier code address, so keep both tables in order.
+    by_run = {c.candidate - candidate.base: tag for tag, sections in objects.items()
+              for c in sections if pending(c)}
+    for tag in dict.fromkeys(by_run[rva] for rva in got if rva in by_run):
         sections = objects[tag]
         mine = [c for c in sections if pending(c)]
         if not mine:

@@ -1215,7 +1215,8 @@ name a bucket can choose:
 - **objnames**: `/Yu` of its leading block (round 3); the `/Yc` creator is
   open.
 - **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
-  (20 rows): the tool's crosswise mask pairing (rounds 3, 4).
+  (20 rows): see the [initializer pairing correction](#pairing-initializers-in-crt-order)
+  below. Three spellbook rows survive.
 - **gzfile's `errno`** (0x6ab15c): retail's cell is a contribution between
   Victor's last `.bss` and libcpmt's first, so a library member pulled
   between them owns it: a zlib member (an explicit zero; a C tentative
@@ -1232,6 +1233,23 @@ name a bucket can choose:
   pristine the tree keeps the definition in gzfile.cpp (4 bytes among the
   game objects, absent at 0x6ab15c); not applied (2026-12-12, round 2).
 
+
+### Pairing initializers in CRT order
+
+The game's two `__xc_a` tables each have 1,145 non-null entries. At
+0x65eb68 the first ten masks belong to the random object placer, then
+come its guard and recruit's masks (0x65eb94). The same sequence at
+0x65edf8 and 0x65ee24 belongs to the unnamed object and the spellbook.
+Each first object has only initializers left. Processing objects with
+ordinary code first gave the second object the first run in each pair.
+
+`link-diff` now visits both kinds of object in CRT order and preserves
+the retail table order within a run. In both executables five table
+entries have lower code addresses than their predecessors. All 1,145
+entries now pair with their counterparts in the same slots. The four
+objects account for three misplaced symbols instead of twenty. The
+spellbook's `get_level_string` guard at 0x6a34dc precedes the subterranean
+and water masks in retail and follows both in the candidate.
 
 ### Round 6: recovering the function and class order (lanes FZ2, OZ2, 2026-12-12)
 
