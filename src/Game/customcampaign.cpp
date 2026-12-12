@@ -3,8 +3,6 @@
 // alone.
 #include "text.h"
 #include "va.h"
-#include "homm3_minmax.h"
-#include "bitset_iterator.h"
 
 #include <algorithm>
 #ifdef _WIN32
@@ -14,6 +12,8 @@
 #include <string.h>
 #include <strstream>
 
+#include "homm3_minmax.h"
+#include "bitset_iterator.h"
 #include "customcampaign.h"
 
 #include "abstractfile.h"

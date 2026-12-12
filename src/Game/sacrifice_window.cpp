@@ -1801,6 +1801,20 @@ int type_sacrifice_window::ExitDialog(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
+// Inlined at both calls in the transformer icon grid.
+DC_ADDRESS(0x1274f4, 0xa4)
+MAC_ADDRESS(0x15b838, 0x80)
+DC_LOC(1891, 4)
+type_transformer_slot::type_transformer_slot(
+    long new_x, long new_y, long new_w, long new_h, long new_group,
+    long new_slot, long new_id, const char* image)
+    : iconWidget(new_x, new_y, new_w, new_h, new_id, image,
+                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
+{
+    m_slot = new_slot;
+    m_group = new_group;
+}
+
 VA_COMPGEN(0x005654b0, 0x5, IMPLICIT_DTOR, type_transformer_slot)  // dc 0x128764
 MAC_COMPGEN_ADDRESS(0x15d484, 0x60, IMPLICIT_DTOR, type_transformer_slot)
 
@@ -1856,20 +1870,6 @@ DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] =
     eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
 };
-
-// Inlined at both calls in the transformer icon grid.
-DC_ADDRESS(0x1274f4, 0xa4)
-MAC_ADDRESS(0x15b838, 0x80)
-DC_LOC(1891, 4)
-type_transformer_slot::type_transformer_slot(
-    long new_x, long new_y, long new_w, long new_h, long new_group,
-    long new_slot, long new_id, const char* image)
-    : iconWidget(new_x, new_y, new_w, new_h, new_id, image,
-                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
-{
-    m_slot = new_slot;
-    m_group = new_group;
-}
 
 // The transformer dialog's own deleting-destructor/destructor pair.
 VA_COMPGEN(0x00565f30, 0x21, SCALAR_DELETING_DTOR, type_skeleton_window)
