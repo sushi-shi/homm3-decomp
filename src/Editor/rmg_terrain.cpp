@@ -1,24 +1,18 @@
 // rmg_terrain.cpp - Complete-only random-map terrain transition support.
 
 // The Dreamcast build contains no random-map generator compiland. Function
-// ownership, field layout, helper boundaries, and call/expansion decisions in
-// this unit therefore come directly from the retail x86 cluster.
+// ownership and layout follow the Windows game and editor. The older Linux
+// editor and the unoptimized SoD build retain the terrain trait interfaces.
 #include "va.h"
 #include "includes.h"
 
+#include <limits>
 #include <stdlib.h>
 
 #include "terrainplacement.h"
 #include "rmg_terrain.h"
 
 #include "exceptions.h"
-#include "TilePoint.h"
-
-
-// oldFrame value of a cell painted from scratch.
-enum ERmgTerrainFrameSentinel {
-    RMG_NO_TERRAIN_FRAME = -1
-};
 
 // Frames in the fixed (rock) transition table.
 enum ERmgFixedTransitionTableLimits {
@@ -34,29 +28,33 @@ enum ERmgFixedTransitionTableLimits {
 // their constructors and the five virtuals below under these spellings
 // (isTileSpecial, getTileGroundShape, pickFullTile, pickTransitionTile,
 // hasSpecialTiles). Base vtable 0x642c80 fixes the six slots.
+// Loki's pickers default requestedTileNum to numeric_limits<unsigned int>::max().
+// SoD 3.1 calls that same limit function (0x6bf5f0) at both fresh-tile
+// calls and all four tests of the previous frame.
 namespace {
 
 class TTerrainTypeTraits {
 public:
-    b8 m_blendsWithOtherTerrain; // +0x04
+    bool m_blendsWithOtherTerrain; // +0x04
     // isInvalid and _validateTile consult this byte before joining
     // separated neighbour regions.
-    b8 m_allowsSeparatedNeighbours; // +0x05
+    bool m_allowsSeparatedNeighbours; // +0x05
 
-    TTerrainTypeTraits(b8 blendsWithOtherTerrain = 0,
-        b8 allowsSeparatedNeighbours = 0);
+    TTerrainTypeTraits(bool blendsWithOtherTerrain = false,
+        bool allowsSeparatedNeighbours = false);
     // Retail's base vtable at 0x642c80 has six _purecall slots. The pure
     // destructor still has its ordinary out-of-line body at 0x5b3850.
     virtual ~TTerrainTypeTraits() = 0;
-    virtual b8 hasSpecialTiles() = 0;
-    virtual b8 isTileSpecial(s32 frame) = 0;
-    virtual s32 getTileGroundShape(s32 frame) = 0;
-    virtual s32 pickFullTile(s32 strength, s32 oldFrame) = 0;
-    virtual s32 pickTransitionTile(
-        s32 groundShape,
+    virtual bool hasSpecialTiles() const = 0;
+    virtual bool isTileSpecial(u32 tileNum) const = 0;
+    virtual TGroundShape getTileGroundShape(u32 tileNum) const = 0;
+    virtual u32 pickFullTile(
+        u32 specialFrequency, u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const = 0;
+    virtual u32 pickTransitionTile(
+        TGroundShape groundShape,
         TFlippedState requestedFlip,
-        TFlippedState& selectedFlip,
-        s32 oldFrame) = 0;
+        TFlippedState* pActualFlippedState,
+        u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const = 0;
 };
 
 // Constructor 0x5b3780 retains the entry-array pointer at +0x10 and builds
@@ -68,26 +66,26 @@ public:
     // Its shape reader at 0x8183574 checks tileNum against _m_numTiles.
     struct TTileProps {
         TGroundShape m_groundShape;
-        b8 m_special;
+        bool m_special;
     };
 
     // Loki TNormalTerrainTypeTraits::_TGroundShapeProps: the first frame and
     // frame count of one shape's plain or special run of _m_akTileProps.
     struct _TGroundShapeProps {
-        s32 m_firstFrame;
+        u32 m_firstFrame;
         u32 m_numTiles;
 
         // The constructor clears each range before the body's scan.
         _TGroundShapeProps() : m_firstFrame(0), m_numTiles(0) {}
     };
 
-    s32 m_specialFrameChance;                 // +0x08: percentage at full strength
+    u32 _m_specialPercent;                 // +0x08: percentage at full strength
     u32 _m_numTiles;                         // +0x0c
     const TTileProps* _m_akTileProps; // +0x10
     _TGroundShapeProps m_ranges[RMG_TERRAIN_SHAPE_COUNT][2]; // +0x14, [shape][special]
 
-    TNormalTerrainTypeTraits(b8 blendsWithOtherTerrain,
-        b8 allowsSeparatedNeighbours, s32 specialFrameChance,
+    TNormalTerrainTypeTraits(bool blendsWithOtherTerrain,
+        bool allowsSeparatedNeighbours, u32 specialFrameChance,
         u32 entryCount, const TTileProps* entries);
 
     // Implicit destruction shares the base's retained cleanup at 0x5b3850;
@@ -97,23 +95,24 @@ public:
     // The constructor builds the special base-frame range at +0x1c/+0x20.
     VA(0x005b3840, 0x0c)
     MAC_ADDRESS(0x259dac, 0x14)  // Complete-only pattern terrain rule
-    virtual b8 hasSpecialTiles()
+    virtual bool hasSpecialTiles() const
     {
         return 0 < m_ranges[SHAPE_FILL][1].m_numTiles;
     }
-    virtual b8 isTileSpecial(s32 frame);
-    virtual s32 getTileGroundShape(s32 frame);
-    virtual s32 pickFullTile(s32 strength, s32 oldFrame);
-    virtual s32 pickTransitionTile(
-        s32 groundShape,
+    virtual bool isTileSpecial(u32 tileNum) const;
+    virtual TGroundShape getTileGroundShape(u32 tileNum) const;
+    virtual u32 pickFullTile(
+        u32 specialFrequency, u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
+    virtual u32 pickTransitionTile(
+        TGroundShape groundShape,
         TFlippedState requestedFlip,
-        TFlippedState& selectedFlip,
-        s32 oldFrame);
+        TFlippedState* pActualFlippedState,
+        u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
 
 private:
     // Loki TNormalTerrainTypeTraits::_getGroundShape(unsigned int) const
     // (0x08183574), called by pickFullTile and pickTransitionTile.
-    s32 _getGroundShape(s32 frame) const { return _m_akTileProps[frame].m_groundShape; }
+    TGroundShape _getGroundShape(u32 tileNum) const { return _m_akTileProps[tileNum].m_groundShape; }
 };
 
 // Vtable 0x642cb0 is the stateless, table-backed rock traits, whose remaining
@@ -126,7 +125,7 @@ public:
     // The first frame and frame count of one shape/flip subset of
     // _s_akTileProps.
     struct _TTileSubsetProps {
-        s32 m_firstFrame;
+        u32 m_firstFrame;
         u32 m_numTiles;
 
         _TTileSubsetProps() : m_firstFrame(0), m_numTiles(0) {}
@@ -140,7 +139,7 @@ public:
         _TTileSubsetProps m_ranges[RMG_TERRAIN_SHAPE_COUNT][2][2];  // [shape][flipX][flipY]
 
         _TGroundShapeMap();
-        const _TTileSubsetProps& getSubsetProps(s32 shape, TFlippedState flip) const
+        const _TTileSubsetProps& getSubsetProps(TGroundShape shape, TFlippedState flip) const
         {
             return m_ranges[shape][flip.m_flipX][flip.m_flipY];
         }
@@ -152,15 +151,16 @@ public:
     // inline ones.
     VA(0x005b3a40, 0x03)
     MAC_ADDRESS(0x254f6c, 0x8)
-    virtual b8 hasSpecialTiles() { return 0; }
-    virtual b8 isTileSpecial(s32 frame);
-    virtual s32 getTileGroundShape(s32 frame);
-    virtual s32 pickFullTile(s32 strength, s32 oldFrame);
-    virtual s32 pickTransitionTile(
-        s32 groundShape,
+    virtual bool hasSpecialTiles() const { return false; }
+    virtual bool isTileSpecial(u32 tileNum) const;
+    virtual TGroundShape getTileGroundShape(u32 tileNum) const;
+    virtual u32 pickFullTile(
+        u32 specialFrequency, u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
+    virtual u32 pickTransitionTile(
+        TGroundShape groundShape,
         TFlippedState requestedFlip,
-        TFlippedState& selectedFlip,
-        s32 oldFrame);
+        TFlippedState* pActualFlippedState,
+        u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
 
     // Public: VC6 gives the nested _TGroundShapeMap no access to private
     // members, and its constructor reads the table.
@@ -183,7 +183,7 @@ SIZE(TTerrainTypeTraits, 0x08);
 
 // Vtable 0x642cb0 slot 2 shares the false/ret-4 body at 0x5543f0.
 MAC_ADDRESS(0x259d44, 0x8)
-b8 TRockTraits::isTileSpecial(s32) { return 0; }
+bool TRockTraits::isTileSpecial(u32) const { return false; }
 
 // An ordinary constructor, defined ahead of the two rule classes': retail
 // emits the base's vtable (0x642c80) ahead of TNormalTerrainTypeTraits's
@@ -191,8 +191,8 @@ b8 TRockTraits::isTileSpecial(s32) { return 0; }
 // generates. Both derived constructors expand this one, so /OPT:REF drops
 // the body (no retail address); written in the class, the base's vtable
 // came out behind the first derived one.
-TTerrainTypeTraits::TTerrainTypeTraits(b8 blendsWithOtherTerrain,
-    b8 allowsSeparatedNeighbours)
+TTerrainTypeTraits::TTerrainTypeTraits(bool blendsWithOtherTerrain,
+    bool allowsSeparatedNeighbours)
     : m_blendsWithOtherTerrain(blendsWithOtherTerrain),
       m_allowsSeparatedNeighbours(allowsSeparatedNeighbours)
 {
@@ -201,13 +201,13 @@ TTerrainTypeTraits::TTerrainTypeTraits(b8 blendsWithOtherTerrain,
 VA(0x005b3780, 0xb3)
 MAC_ADDRESS(0x254be0, 0xf4)
 TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
-    b8 blendsWithOtherTerrain, b8 allowsSeparatedNeighbours,
-    s32 specialFrameChance, u32 entryCount, const TTileProps* entries)
+    bool blendsWithOtherTerrain, bool allowsSeparatedNeighbours,
+    u32 specialFrameChance, u32 entryCount, const TTileProps* entries)
     : TTerrainTypeTraits(blendsWithOtherTerrain, allowsSeparatedNeighbours),
-      m_specialFrameChance(specialFrameChance), _m_numTiles(entryCount), _m_akTileProps(entries)
+      _m_specialPercent(specialFrameChance), _m_numTiles(entryCount), _m_akTileProps(entries)
 {
-    s32 groundShape = _m_akTileProps[0].m_groundShape;
-    b8 special = _m_akTileProps[0].m_special;
+    TGroundShape groundShape = _m_akTileProps[0].m_groundShape;
+    bool special = _m_akTileProps[0].m_special;
     ++m_ranges[groundShape][special].m_numTiles;
     for (u32 index = 1; index < _m_numTiles; ++index) {
         if (_m_akTileProps[index].m_groundShape != groundShape || _m_akTileProps[index].m_special != special) {
@@ -229,18 +229,18 @@ TTerrainTypeTraits::~TTerrainTypeTraits()
 // Constructor 0x5b3780 retains the entry pointer at +0x10 (0x5b37a2).
 VA(0x005b3860, 0x11)
 MAC_ADDRESS(0x254ce4, 0x14)  // Complete-only pattern terrain rule
-b8 TNormalTerrainTypeTraits::isTileSpecial(s32 frame)
+bool TNormalTerrainTypeTraits::isTileSpecial(u32 tileNum) const
 {
-    return _m_akTileProps[frame].m_special;
+    return _m_akTileProps[tileNum].m_special;
 }
 
 // Each source entry is two dwords. Vtable 0x642c98 slot 3 returns
 // the first dword of the requested entry through the pointer at +0x10.
 VA(0x005b3880, 0x10)
 MAC_ADDRESS(0x254cf8, 0x10)  // Complete-only pattern terrain rule
-s32 TNormalTerrainTypeTraits::getTileGroundShape(s32 frame)
+TGroundShape TNormalTerrainTypeTraits::getTileGroundShape(u32 tileNum) const
 {
-    return _m_akTileProps[frame].m_groundShape;
+    return _m_akTileProps[tileNum].m_groundShape;
 }
 
 // The base-frame selector keeps an old frame that is already a full tile.
@@ -249,23 +249,23 @@ s32 TNormalTerrainTypeTraits::getTileGroundShape(s32 frame)
 // that range.
 VA(0x005b3890, 0x58)
 MAC_ADDRESS(0x254d08, 0xc8)
-s32 TNormalTerrainTypeTraits::pickFullTile(s32 strength, s32 oldFrame)
+u32 TNormalTerrainTypeTraits::pickFullTile(u32 specialFrequency, u32 requestedTileNum) const
 {
-    if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != SHAPE_FILL) {
-        _TGroundShapeProps* range;
+    if (requestedTileNum == (std::numeric_limits<u32>::max)()
+        || _getGroundShape(requestedTileNum) != SHAPE_FILL) {
+        const _TGroundShapeProps* pShapeProps;
         if (m_ranges[SHAPE_FILL][1].m_numTiles > 0) {
-            u32 chance =
-                static_cast<u32>(m_specialFrameChance * strength) / RMG_FULL_BRUSH_STRENGTH;
+            u32 chance = _m_specialPercent * specialFrequency / RMG_FULL_BRUSH_STRENGTH;
             if (static_cast<u32>(rand() % 100) < chance)
-                range = &m_ranges[SHAPE_FILL][1];
+                pShapeProps = &m_ranges[SHAPE_FILL][1];
             else
-                range = &m_ranges[SHAPE_FILL][0];
+                pShapeProps = &m_ranges[SHAPE_FILL][0];
         } else {
-            range = &m_ranges[SHAPE_FILL][0];
+            pShapeProps = &m_ranges[SHAPE_FILL][0];
         }
-        oldFrame = rand() % range->m_numTiles + range->m_firstFrame;
+        requestedTileNum = rand() % pShapeProps->m_numTiles + pShapeProps->m_firstFrame;
     }
-    return oldFrame;
+    return requestedTileNum;
 }
 
 // Transition ranges are stored as two first/count pairs per transition
@@ -274,19 +274,20 @@ s32 TNormalTerrainTypeTraits::pickFullTile(s32 strength, s32 oldFrame)
 // flip is copied out.
 VA(0x005b38f0, 0x41)
 MAC_ADDRESS(0x254dd0, 0x88)
-s32 TNormalTerrainTypeTraits::pickTransitionTile(
-    s32 groundShape,
+u32 TNormalTerrainTypeTraits::pickTransitionTile(
+    TGroundShape groundShape,
     TFlippedState requestedFlip,
-    TFlippedState& selectedFlip,
-    s32 oldFrame)
+    TFlippedState* pActualFlippedState,
+    u32 requestedTileNum) const
 {
-    s32 frame;
-    if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != groundShape) {
-        _TGroundShapeProps& range = m_ranges[groundShape][0];
-        frame = rand() % range.m_numTiles + range.m_firstFrame;
+    u32 frame;
+    if (requestedTileNum == (std::numeric_limits<u32>::max)()
+        || _getGroundShape(requestedTileNum) != groundShape) {
+        const _TGroundShapeProps& shapeProps = m_ranges[groundShape][0];
+        frame = rand() % shapeProps.m_numTiles + shapeProps.m_firstFrame;
     } else
-        frame = oldFrame;
-    selectedFlip = requestedFlip;
+        frame = requestedTileNum;
+    *pActualFlippedState = requestedFlip;
     return frame;
 }
 
@@ -294,7 +295,7 @@ VA(0x005b3940, 0xc5)
 MAC_ADDRESS(0x254e58, 0xe4)
 TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
 {
-    s32 groundShape = _s_akTileProps[0].m_groundShape;
+    TGroundShape groundShape = _s_akTileProps[0].m_groundShape;
     b8 flipX = _s_akTileProps[0].m_flipX;
     b8 flipY = _s_akTileProps[0].m_flipY;
     _TTileSubsetProps* range =
@@ -333,40 +334,40 @@ VA_COMPGEN(0x005b3a50, 0x21, SCALAR_DELETING_DTOR, TRockTraits)
 
 VA(0x005b3a80, 0x11)
 MAC_ADDRESS(0x254f74, 0x10)
-s32 TRockTraits::getTileGroundShape(s32 frame)
+TGroundShape TRockTraits::getTileGroundShape(u32 tileNum) const
 {
-    return _s_akTileProps[frame].m_groundShape;
+    return _s_akTileProps[tileNum].m_groundShape;
 }
 
 VA(0x005b3aa0, 0x31)
 MAC_ADDRESS(0x254f84, 0x94)  // vtable 0x642cb0 slot 4; Complete-only table rule
-s32 TRockTraits::pickFullTile(s32, s32 oldFrame)
+u32 TRockTraits::pickFullTile(u32, u32 requestedTileNum) const
 {
-    if (oldFrame == RMG_NO_TERRAIN_FRAME
-        || _s_akTileProps[oldFrame].m_groundShape != SHAPE_FILL) {
-        const _TTileSubsetProps& range =
+    if (requestedTileNum == (std::numeric_limits<u32>::max)()
+        || _s_akTileProps[requestedTileNum].m_groundShape != SHAPE_FILL) {
+        const _TTileSubsetProps& subsetProps =
             _s_kGroundShapeMap.getSubsetProps(SHAPE_FILL, TFlippedState(false, false));
-        oldFrame = rand() % range.m_numTiles + range.m_firstFrame;
+        requestedTileNum = rand() % subsetProps.m_numTiles + subsetProps.m_firstFrame;
     }
-    return oldFrame;
+    return requestedTileNum;
 }
 
 VA(0x005b3ae0, 0x74)
 MAC_ADDRESS(0x255018, 0xd8)
-s32 TRockTraits::pickTransitionTile(
-    s32 groundShape, TFlippedState requestedFlip,
-    TFlippedState& selectedFlip, s32 oldFrame)
+u32 TRockTraits::pickTransitionTile(
+    TGroundShape groundShape, TFlippedState requestedFlip,
+    TFlippedState* pActualFlippedState, u32 requestedTileNum) const
 {
-    if (oldFrame == RMG_NO_TERRAIN_FRAME
-        || _s_akTileProps[oldFrame].m_groundShape != groundShape
-        || _s_akTileProps[oldFrame].m_flipX != requestedFlip.m_flipX
-        || _s_akTileProps[oldFrame].m_flipY != requestedFlip.m_flipY) {
-        const _TTileSubsetProps& range =
+    if (requestedTileNum == (std::numeric_limits<u32>::max)()
+        || _s_akTileProps[requestedTileNum].m_groundShape != groundShape
+        || _s_akTileProps[requestedTileNum].m_flipX != requestedFlip.m_flipX
+        || _s_akTileProps[requestedTileNum].m_flipY != requestedFlip.m_flipY) {
+        const _TTileSubsetProps& subsetProps =
             _s_kGroundShapeMap.getSubsetProps(groundShape, requestedFlip);
-        oldFrame = rand() % range.m_numTiles + range.m_firstFrame;
+        requestedTileNum = rand() % subsetProps.m_numTiles + subsetProps.m_firstFrame;
     }
-    selectedFlip = TFlippedState(false, false);
-    return oldFrame;
+    *pActualFlippedState = TFlippedState(false, false);
+    return requestedTileNum;
 }
 
 // The frame tables and rules are defined here: retail runs the ten rule
@@ -495,55 +496,55 @@ namespace {
 // through the implicit derived destructor, whose bytes and vtable relocation
 // are identical to the retained base destructor (LINK folds the two bodies).
 DATA(0x006a48d0)
-TNormalTerrainTypeTraits kDirtTraits(1, 1, 50, 46, g_rmgDirtPatternEntries);
+TNormalTerrainTypeTraits kDirtTraits(true, true, 50, 46, g_rmgDirtPatternEntries);
 
 VA_COMPGEN(0x005b3b60, 0x23, STATIC_CTOR, kDirtTraits)
 
 VA_COMPGEN(0x005b3b90, 0x0a, STATIC_DTOR, kDirtTraits)
 DATA(0x006a44f8)
-TNormalTerrainTypeTraits kSandTraits(0, 1, 70, 24, g_rmgSandPatternEntries);
+TNormalTerrainTypeTraits kSandTraits(false, true, 70, 24, g_rmgSandPatternEntries);
 
 VA_COMPGEN(0x005b3ba0, 0x23, STATIC_CTOR, kSandTraits)
 
 VA_COMPGEN(0x005b3bd0, 0x0a, STATIC_DTOR, kSandTraits)
 DATA(0x006a3d88)
-TNormalTerrainTypeTraits kGrassTraits(1, 1, 50, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kGrassTraits(true, true, 50, 79, g_rmgLandPatternEntries);
 
 VA_COMPGEN(0x005b3be0, 0x23, STATIC_CTOR, kGrassTraits)
 
 VA_COMPGEN(0x005b3c10, 0x0a, STATIC_DTOR, kGrassTraits)
 DATA(0x006a3f70)
-TNormalTerrainTypeTraits kSnowTraits(1, 1, 80, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kSnowTraits(true, true, 80, 79, g_rmgLandPatternEntries);
 
 VA_COMPGEN(0x005b3c20, 0x23, STATIC_CTOR, kSnowTraits)
 
 VA_COMPGEN(0x005b3c50, 0x0a, STATIC_DTOR, kSnowTraits)
 DATA(0x006a46e0)
-TNormalTerrainTypeTraits kSwampTraits(1, 1, 80, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kSwampTraits(true, true, 80, 79, g_rmgLandPatternEntries);
 
 VA_COMPGEN(0x005b3c60, 0x23, STATIC_CTOR, kSwampTraits)
 
 VA_COMPGEN(0x005b3c90, 0x0a, STATIC_DTOR, kSwampTraits)
 DATA(0x006a4ab8)
-TNormalTerrainTypeTraits kRoughTraits(1, 1, 80, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kRoughTraits(true, true, 80, 79, g_rmgLandPatternEntries);
 
 VA_COMPGEN(0x005b3ca0, 0x23, STATIC_CTOR, kRoughTraits)
 
 VA_COMPGEN(0x005b3cd0, 0x0a, STATIC_DTOR, kRoughTraits)
 DATA(0x006a5070)
-TNormalTerrainTypeTraits kSubterraneanTraits(1, 1, 60, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kSubterraneanTraits(true, true, 60, 79, g_rmgLandPatternEntries);
 
 VA_COMPGEN(0x005b3ce0, 0x23, STATIC_CTOR, kSubterraneanTraits)
 
 VA_COMPGEN(0x005b3d10, 0x0a, STATIC_DTOR, kSubterraneanTraits)
 DATA(0x006a4e88)
-TNormalTerrainTypeTraits kLavaTraits(1, 1, 80, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kLavaTraits(true, true, 80, 79, g_rmgLandPatternEntries);
 
 VA_COMPGEN(0x005b3d20, 0x23, STATIC_CTOR, kLavaTraits)
 
 VA_COMPGEN(0x005b3d50, 0x0a, STATIC_DTOR, kLavaTraits)
 DATA(0x006a4ca0)
-TNormalTerrainTypeTraits kWaterTraits(0, 0, 0, 33, g_rmgWaterPatternEntries);
+TNormalTerrainTypeTraits kWaterTraits(false, false, 0, 33, g_rmgWaterPatternEntries);
 
 VA_COMPGEN(0x005b3d60, 0x23, STATIC_CTOR, kWaterTraits)
 VA_COMPGEN_AT(h3maped, 0x004bacce, 0x17, STATIC_CTOR, kWaterTraits)
@@ -631,7 +632,7 @@ void TRmgTerrainPainter::repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 
             TTerrainTypeTraits* rule = g_rmgTerrainRules[terrain];
             if (rule->hasSpecialTiles() && rule->getTileGroundShape(map->getFrame(TTilePoint(x, y))) == SHAPE_FILL) {
                 u32 frequency = computeEffectiveFrequency(specialTileFrequency, map, TTilePoint(x, y), terrain);
-                s32 frame = rule->pickFullTile(frequency, RMG_NO_TERRAIN_FRAME);
+                u32 frame = rule->pickFullTile(frequency);
                 map->setFrame(TTilePoint(x, y), frame);
             }
         }
@@ -674,29 +675,32 @@ u32 TRmgTerrainPainter::computeEffectiveFrequency(u32 specialTileFrequency,
 // 0x817e078): the same three-way answer from the same terrain traits.
 VA(0x005b3e40, 0x38)
 MAC_ADDRESS(0x255284, 0x64)
-s32 getTransType(s32 terrain, s32 neighbourTerrain)
+TTransType getTransType(s32 terr1, s32 terr2)
 {
-    if (terrain == neighbourTerrain || terrain == eTerrainSand)
+    if (terr1 == terr2 || terr1 == eTerrainSand)
         return RMG_NEIGHBOUR_NO_EDGE;
-    const TTerrainTypeTraits* rule = g_rmgTerrainRules[terrain];
-    const TTerrainTypeTraits* neighbourRule = g_rmgTerrainRules[neighbourTerrain];
+    const TTerrainTypeTraits* rule = g_rmgTerrainRules[terr1];
+    const TTerrainTypeTraits* neighbourRule = g_rmgTerrainRules[terr2];
     if (rule->m_blendsWithOtherTerrain) {
         if (neighbourRule->m_blendsWithOtherTerrain)
-            return terrain != eTerrainDirt;
+            return terr1 == eTerrainDirt
+                ? RMG_NEIGHBOUR_NO_EDGE : RMG_NEIGHBOUR_BLEND_EDGE;
     }
     return RMG_NEIGHBOUR_HARD_EDGE;
 }
 
 // Loki's file-local computeGroundShape (h3maped 0x817e500) tries the same
-// shapes in each flipped state.
+// shapes in each flipped state. Both native Loki signatures take a
+// reference to all eight transitions. Complete returns the ground shape
+// directly and still writes the chosen flip through the pointer.
 // Loki's flip-negation operator recovers the editor's indexed object lifetime.
 // Making flips const instead lowers the game; sharing one order
 // pointer across the loops does not change either image's selector score.
 VA_AT(h3maped, 0x004bb075, 0x558)
 VA(0x005b3e80, 0x75f)
 MAC_ADDRESS(0x2552e8, 0x980)  // _processTransitions calls it at 0x5b5f5b (fastcall)
-s32 computeGroundShape(
-    const s32* neighbours, TFlippedState* flip)
+TGroundShape computeGroundShape(
+    const TTransType (&neighbours)[TILE_DIR_COUNT], TFlippedState* flip)
 {
     // Retail construction guard byte 0x6a52a1 (tested and set in this body).
     DATA_COMPGEN_GUARD(0x006a52a1, terrainFlipsGuard, flips)
@@ -1006,7 +1010,7 @@ void TRmgTerrainPainter::paintRectangle(
 // 3.1 game calls it with the painter as this (0x6bfd80): a member here.
 MAC_ADDRESS(0x258a64, 0x3c)
 inline void TRmgTerrainPainter::computeAdjacentDirs(
-    const TTilePoint& point, bool (&available)[8]) const
+    const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const
 {
     ::computeAdjacentDirs(getWidth(), getHeight(), point.x(), point.y(), available);
 }
@@ -1338,10 +1342,10 @@ void TRmgTerrainPainter::_processTransitions()
     for (point.y(0); point.y() < getHeight(); point.y(point.y() + 1)) {
         for (point.x(0); point.x() < getWidth(); point.x(point.x() + 1)) {
             if (edgeCounts[point.y() * getWidth() + point.x()] > 0) {
-                s32 neighbours[TILE_DIR_COUNT];
+                TTransType neighbours[TILE_DIR_COUNT];
                 getTransitions(point, neighbours);
 
-                s32 groundShape;
+                TGroundShape groundShape;
                 TFlippedState flip;
                 groundShape = computeGroundShape(neighbours, &flip);
                 if (groundShape == SHAPE_N_W_BLEND) {
@@ -1364,7 +1368,7 @@ void TRmgTerrainPainter::_processTransitions()
                 if (groundShape) {
                     newFrame = g_rmgTerrainRules[tile.m_terrain]
                         ->pickTransitionTile(
-                            groundShape, flip, flip, tile.m_frame);
+                            groundShape, flip, &flip, tile.m_frame);
                 } else {
                     newFrame = _pickFullTile(point, tile.m_terrain, tile.m_frame);
                 }
@@ -1517,7 +1521,7 @@ bool TRmgTerrainPainter::hasMultipleAdjSimilarSpans(const TTilePoint& point)
 VA(0x005b68a0, 0x2ff)
 MAC_ADDRESS(0x258aa0, 0x478)
 void TRmgTerrainPainter::getTransitions(
-    const TTilePoint& point, s32* neighbours)
+    const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT])
 {
     s32 terrain = getTerrain(point);
     u32 north = point.m_y > 0 ? point.m_y - 1 : point.m_y;
@@ -1674,7 +1678,7 @@ VA_AT(h3maped, 0x004bcfc3, 0x22)
 s32 TRmgTerrainPainter::_pickFullTile(const TTilePoint& point, s32 terrain)
 {
     s32 strength = getTransitionStrength(point, terrain);
-    return g_rmgTerrainRules[terrain]->pickFullTile(strength, RMG_NO_TERRAIN_FRAME);
+    return g_rmgTerrainRules[terrain]->pickFullTile(strength);
 }
 
 MAC_ADDRESS(0x259998, 0x60)

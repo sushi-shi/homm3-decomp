@@ -141,7 +141,7 @@ the choice is listed here, to be revisited together.
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
 | `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
 | `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | both read `terrain.h` for the masks and `terrain_type.h` for water and rock | the two headers represent one terrain domain. The position relative to `lineplacement.h` is inferred. |
-| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | `terrainplacement.h` first, then `terrain.h` through the painter header | the unsigned point constructor still follows the masks in the reconstruction |
+| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | `terrainplacement.h` first, then `terrain.h` through the painter header | the unsigned point constructor precedes the masks but still follows both destructors |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
 
 Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
@@ -217,6 +217,27 @@ two counts alone changes three bytes of `copy_backward` at 0x54dbc0.
 The game now emits `getMapItem` and the river and road deleting
 destructors between `decorateMapCell` and `decorateMap` (0x5378e0,
 0x537910, 0x537940).
+
+### The terrain and line operations
+
+The line walker, eraser, filter, terrain painter and placement operation
+all call the empty base constructor at 0x59d8e0 in SoD 3.1 (0x59d87f,
+0x59dd8f, 0x649c02, 0x6bcb44, 0x6c0cd4). The Loki editor calls the same
+`TUncopyable` constructor at 0x836649c from the first three and from
+`TTerrainPlacementOp`. Only the filter had this base in the reconstruction.
+
+The tile pickers' defaults survive in Loki's function strings (0x365940,
+0x365ac0, 0x365fa0, 0x366100). SoD 3.1 calls the unsigned maximum at
+0x6bf5f0 in all four tests of the previous tile number and at both calls
+which omit it (0x6bb9e4, 0x6c0bdf). The two transition routines take
+references to eight entries. Complete takes terrain numbers from the
+packed cell, so `getTransType` still receives integer arguments.
+
+With the limit supplied by `<limits>`, the ten masks start at 0x5b7900
+in both links. The point constructor at 0x5b76b0 still comes out at
+0x5b78e0. Loki's older placement code reads the editor's `GameMap.h`
+and takes a map layer directly. Including it here also changes the
+packed vector fill at 0x5b8060. Complete uses the abstract map.
 
 ### Placing objects in the generator
 

@@ -223,7 +223,9 @@ struct TRmgLineWalkAxis {
 };
 SIZE(TRmgLineWalkAxis, 0x0c);
 
-class TRmgLineWalker {
+// Both the walker and eraser construct TUncopyable, as does the filter.
+// SoD 3.1 calls 0x59d8e0 at 0x59d87f, 0x59dd8f and 0x649c02.
+class TRmgLineWalker : private TUncopyable {
 public:
     TMapLineFilter* m_painter;
     int m_lineType;
@@ -241,7 +243,7 @@ public:
 // Loki's TLineEraseOp without its client: clears the lines of a rectangle
 // through the painter (the walker's rectangle clear). Only the map editor
 // builds the erase operations; the game links their bodies unreferenced.
-class TLineEraseOp {
+class TLineEraseOp : private TUncopyable {
 public:
     TLineEraseOp(TMapLineFilter* newPainter);
     void operator()(unsigned int left, unsigned int top, unsigned int width,

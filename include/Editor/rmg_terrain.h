@@ -10,6 +10,7 @@
 #include "terrain.h"
 #include "terrain_type.h"
 #include "terrainplacement.h"
+#include "TilePoint.h"
 
 // Brush strength scales each terrain's special base-frame chance, which is
 // a percentage at full strength. The generator always paints at half.
@@ -129,8 +130,9 @@ struct TRmgTerrainGap {
 // Provisional role name. Allocation at 0x5b7250 proves the 0x44-byte object;
 // the constructor at 0x5b45f0 proves the field order and the two Dinkumware
 // point sets followed by the packed-cell vector.
-// Prior provisional class role: TRmgTerrainPainter.
-class TRmgTerrainPainter {
+// The two constructors in SoD 3.1 call the same TUncopyable base as
+// the line filter (0x6bcb44 and 0x6c0cd4 both call 0x59d8e0).
+class TRmgTerrainPainter : private TUncopyable {
 public:
     TTerrainPlacementOp::TAbstractMap* m_adapter;                // +0x00
     s32 m_paintTerrain;                               // +0x04
@@ -201,11 +203,11 @@ public:
     bool isInvalidVert(const TTilePoint& point);
     bool isInvalid(const TTilePoint& point);
     bool hasMultipleAdjSimilarSpans(const TTilePoint& point);
-    void computeAdjacentDirs(const TTilePoint& point, bool (&available)[8]) const;
+    void computeAdjacentDirs(const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const;
     void computeAdjacentSimilar(
         const TTilePoint& point, b8* matches);
 
-    void getTransitions(const TTilePoint& point, s32* neighbours);
+    void getTransitions(const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT]);
     bool isOutsideDiag(
         const TTilePoint& point, const TFlippedState& flip);
     bool isInsideDiag(

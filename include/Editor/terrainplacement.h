@@ -19,13 +19,14 @@
 
 #include "homm3_int.h"
 #include "Point.h"
+#include "Uncopyable.h"
 
 struct TRmgTerrainTile;
 class TRmgTerrainPainter;
 
 // Provisional member names. The ctor at 0x5b7250 initializes the exact VC6
 // auto_ptr ownership byte/pointer pair; 0x5b72f0 conditionally deletes it.
-class TTerrainPlacementOp {
+class TTerrainPlacementOp : private TUncopyable {
 public:
     // The map a placement paints. Retail has distinct seven-slot abstract
     // tables at 0x6409e8 (this map) and 0x640a58 (the river adapter). Their
