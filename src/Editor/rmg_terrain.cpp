@@ -138,7 +138,12 @@ public:
     };
 
     TRockTraits();
-    virtual b8 hasSpecialTiles();
+    // In-class: retail's body (0x5b3a40) stays apart from the out-of-line
+    // `return 0` group at 0x484d50, and LINK folds inline bodies only with
+    // inline ones.
+    VA(0x005b3a40, 0x03)
+    MAC_ADDRESS(0x254f6c, 0x8)
+    virtual b8 hasSpecialTiles() { return 0; }
     virtual b8 isTileSpecial(s32 frame);
     virtual s32 getTileGroundShape(s32 frame);
     virtual s32 pickFullTile(s32 strength, s32 oldFrame);
@@ -317,13 +322,6 @@ VA(0x005b3a20, 0x11)
 MAC_ADDRESS(0x254f4c, 0x20)  // Complete-only table terrain rule
 TRockTraits::TRockTraits()
 {
-}
-
-VA(0x005b3a40, 0x03)
-MAC_ADDRESS(0x254f6c, 0x8)
-b8 TRockTraits::hasSpecialTiles()
-{
-    return 0;
 }
 
 // Both concrete six-slot terrain-rule vtables use this ICF-folded deleting
