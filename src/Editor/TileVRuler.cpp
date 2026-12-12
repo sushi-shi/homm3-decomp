@@ -161,19 +161,17 @@ void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 // ternary left clamp, `first +=`, index-address forms and non-const source
 // pointers are flat. Earlier, a for-loop pixel advance, a separate inline copy
 // helper (VC6 keeps it out of line even when forced), SIZE instead of CSize,
-// advancing the destination column, a source-point cursor, byte-offset pixel
-// addressing and complete source-rectangle models scored lower.
+// advancing the destination column, a source-point cursor and complete
+// source-rectangle models scored lower.
 // Like TileHRuler, copy-initialize textPos from the centered offset.
 // VC6's rank trace puts the first copy's span 2 * (right - first) at
 // key 0x3ff (hash 0xffc0), ahead of pSrc (0x1f20). Direct construction
 // puts it at 0x400 (hash 0) and also reverses the lea at the loop end.
-// Residual: after the row multiply retail adds the pixel base before
-// the doubled first column. VC6 ranks that column (0x3f8, hash 0xfe00)
-// ahead of the base (0x7300). Passing CPoint values for both
-// tick endpoints, forming textPos from CSize and keeping just the
-// destination y restores the adds (0x418, hash 0x600) but reverses the
-// lea again (0x41f, hash 0x7c0). Sharing the source and destination
-// pointers between the two loops also changes the highlight's lea.
+// Retail adds the pixel base before the doubled first column. Address
+// the start of each clipped row in bytes, like the pitch step below.
+// Adding first to the word pointer ranks the doubled column (0x3f8,
+// hash 0xfe00) ahead of the base (0x7300). Computing the byte offset
+// outside the row loop also changes the register allocation (99.29%).
 // Loki uses signed row bounds and two asserts (TileVRuler.cpp 298 and 304:
 // `fromY >= 0`, `toY >= fromY`), which drop the loop casts; that and a
 // for-init `int y` are byte-flat. The source rectangle as one CRect built
@@ -234,7 +232,8 @@ void TTileVRuler::OnPaint()
             }
             if (first < right) {
                 for (int row = top; row < bottom; row++) {
-                    const uword* pSrc = labelBitmap.getLine(row) + first;
+                    const unsigned int offset = first * sizeof(uword);
+                    const uword* pSrc = (const uword*)((const ubyte*)labelBitmap.getLine(row) + offset);
                     const uword* pSrcEnd = pSrc + (right - first);
                     uword* pDest = _m_backBuffer.getLine(destPos.y - 1) + row;
                     while (pSrc < pSrcEnd) {
