@@ -11,18 +11,8 @@
 #include "va.h"
 
 #include <zlib.h>
-#include <errno.h>
 
 #include "gzfile.h"
-
-#undef errno
-
-// zlib uses a process-global errno cell even though the game links LIBCMT.
-// Its four retail references target 0x6ab15c; undefine the /MT errno macro
-// above so this declaration remains the separate zlib storage.
-extern "C" {
-DATA(0x006ab15c) int errno;
-}
 
 VA(0x004d6c50, 0x76)
 MAC_ADDRESS(0x221b9c, 0x7c)

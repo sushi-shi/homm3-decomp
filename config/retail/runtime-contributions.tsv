@@ -2,7 +2,7 @@
 # runtime code and data. Each row is one COFF section of a pinned archive
 # member (build/homm3-toolchain-vc6-sp3/msvc/lib/LIBCMT.LIB or LIBCPMT.LIB,
 # member basename, 1-based COFF section number) at its retail RVA, or a
-# compiled pristine zlib object (library `zlib`, member = its object), whose
+# compiled zlib object (library `zlib`, member = its object), whose
 # code is placed by zlib-map.tsv; `size` is the section's size.
 # kind: `code`/`data`/`bss` must agree with the section; `alias` is a
 # library COMDAT ICF-folded into a game function (verified, not counted);
@@ -1916,8 +1916,8 @@ rva	size	kind	library	member	section	symbol	evidence
 0x28d7a8	23	data	zlib	inflate.obj	15	??_C@_0BH@NLIB@incorrect?5header?5check?$AA@	-
 0x28d7c0	20	data	zlib	inflate.obj	16	??_C@_0BE@FAJE@invalid?5window?5size?$AA@	-
 0x28d7d4	27	data	zlib	inflate.obj	17	??_C@_0BL@KPEJ@unknown?5compression?5method?$AA@	-
-0x28d7f0	8	data	zlib	gzio.obj	2	_gz_magic	-
-0x28d7f8	21	data	zlib	gzio.obj	6	??_C@_0BF@KHAC@?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$AA@	-
+0x28d7f0	8	data	zlib	gzio.obj	3	_gz_magic	-
+0x28d7f8	21	data	zlib	gzio.obj	7	??_C@_0BF@KHAC@?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$CFc?$AA@	-
 0x28d810	40	data	zlib	zutil.obj	2	_z_errmsg	-
 0x28d838	21	data	zlib	zutil.obj	3	??_C@_0BF@HPBB@incompatible?5version?$AA@	-
 0x28d850	13	data	zlib	zutil.obj	4	??_C@_0N@EHHN@buffer?5error?$AA@	-
@@ -2088,8 +2088,9 @@ rva	size	kind	library	member	section	symbol	evidence
 0x29cbac	4	bss	LIBCPMT.LIB	locale.obj	295	?_Psave@?1??use_facet@std@@YAABV?$ctype@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B	Admitted raw relocation pairing: 6 sites in 3 exact-shape bodies, e.g. operand 0x00115d7d; pinned 4-byte use_facet cache COMDAT.
 0x29cbb0	4	bss	LIBCPMT.LIB	locale.obj	342	?_Facsav@?$_Tidyfac@V?$ctype@D@std@@@std@@0PAV?$ctype@D@2@A	Raw VC6 _Save/_Tidy relocation identity; same 4-byte pointer COMDAT in pinned LIBCPMT.LIB.
 0x29cbb4	4	bss	LIBCPMT.LIB	locale.obj	346	?_Facsav@?$_Tidyfac@V?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@0PAV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@A	Raw VC6 _Save/_Tidy relocation identity; same 4-byte pointer COMDAT in pinned LIBCPMT.LIB.
+0x2ab15c	4	bss	zlib	gzio.obj	2	_errno	Four gzio references, between Victor and LIBCPMT. The precise zlib member is inferred.
 0x2ab160	49	bss	LIBCPMT.LIB	ios.obj	2	?_Index@ios_base@std@@0HA	-
-0x2ab194	1	bss	zlib	gzio.obj	54	??_C@_00A@?$AA@	copies=7,member-by-link-order,placed-by-layout
+0x2ab194	1	bss	zlib	gzio.obj	55	??_C@_00A@?$AA@	copies=7,member-by-link-order,placed-by-layout
 0x2ab198	28	bss	LIBCPMT.LIB	xlock.obj	2	__InitFlag	-
 0x2ab1b4	20	bss	LIBCPMT.LIB	locale0.obj	4	?_Cltab@?$ctype@D@std@@0PBFB	-
 0x2ab1c8	20	bss	LIBCPMT.LIB	locale.obj	3	?id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@2V0locale@2@A	-

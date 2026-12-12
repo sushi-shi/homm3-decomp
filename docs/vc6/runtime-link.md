@@ -28,14 +28,14 @@ Retail uses the multithreaded static CRT and C++ runtime; see
 use `/MT`. The earlier `/ML` profile was provisional: it emitted an empty
 `std::_Lockit` destructor where retail uses LIBCPMT's lock release. Focused
 `/ML`→`/MT` comparisons left all 207 `hero`, 59 `viewwrld`, and 10 `gzfile`
-function bodies byte identical. `gzfile` explicitly retains zlib's separate
-C-linkage `errno` cell because `/MT` defines `errno` as `_errno()` in VC6 headers.
-Whole-tree score and link verification remain for the next full build.
+function bodies byte identical.
 
 The zlib objects legitimately use `/ML`. Their four retail references at
-0x6063f3, 0x6065e8, 0x60669c and 0x606768 address the global `errno` at 0x6ab15c;
-that datum is defined at the project boundary in gzfile.cpp. LIBCMT's `_errno()`
-continues to provide its separate thread-local state. Vendor sources stay pristine.
+0x6063f3, 0x6065e8, 0x60669c and 0x606768 address the global `errno` at 0x6ab15c,
+between Victor's last and LIBCPMT's first uninitialized data. The zlib
+project supplies that definition in [gzio.c](../../src/zlib/gzio.c), the
+only member that uses it. The upstream file stays pristine. The game uses
+LIBCMT's separate thread-local `_errno()` through the usual `/MT` headers.
 
 ## Source and data validation
 

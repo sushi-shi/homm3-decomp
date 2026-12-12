@@ -161,7 +161,7 @@ library = "zlib"
 
 [[unit]]
 unit = "gzio"
-source = "vendor/zlib-1.1.3/gzio.c"
+source = "src/zlib/gzio.c"
 flags = "zlib_o2_ml_gr_c_windows"
 compiler = "msvc6-rtm"
 library = "zlib"

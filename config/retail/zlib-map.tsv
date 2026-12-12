@@ -5,8 +5,8 @@
 # exe: HEROES3.EXE sha256=057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274 size=2732032
 # date: 2026-08-04
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
-# zlib 1.1.3, statically linked, never reconstructed from src/
-# (vendored sources stay pristine): the reviewed rva->symbol map
+# zlib 1.1.3, statically linked. src/zlib/gzio.c supplies the errno
+# definition alongside the pristine vendor code. The reviewed rva->symbol map
 # promised by AGENTS.md/P0.2. Raw symbol where the recompiled-
 # object channel proved it; working label for zlib's static
 # internals until matching completes them. `unit` = owning TU
@@ -113,3 +113,4 @@ rva	size	name	unit	kind
 0x28d9a0	4096	_fixed_tl	inftrees	data
 0x28e9a0	256	_fixed_td	inftrees	data
 0x28eb90	68	_inflate_mask	infutil	data
+0x2ab15c	4	_errno	gzio	data

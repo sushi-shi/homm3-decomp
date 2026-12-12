@@ -1240,7 +1240,7 @@ name a bucket can choose:
 - **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
   (20 rows): see the [initializer pairing correction](#pairing-initializers-in-crt-order)
   below. Three spellbook rows survive.
-- **gzfile's `errno`** (0x6ab15c): retail's cell is a contribution between
+- **zlib's `errno`** (0x6ab15c). Retail's cell is a contribution between
   Victor's last `.bss` and libcpmt's first, so a library member pulled
   between them owns it: a zlib member (an explicit zero; a C tentative
   definition would be COMMON, behind every contribution). The four
@@ -1251,10 +1251,17 @@ name a bucket can choose:
   a definition; LIBC.LIB's `_errno` is its `crt0dat.obj`, which would
   collide with LIBCMT's. The Rich block equals retail's (10/8168, the C
   compiler, 178 objects with the fourteen zlib members), so retail had no
-  extra member either: one of the fourteen carried the definition, i.e.
-  retail's zlib source had a line the pristine 1.1.3 lacks. With `vendor/`
-  pristine the tree keeps the definition in gzfile.cpp (4 bytes among the
-  game objects, absent at 0x6ab15c); not applied (2026-12-12, round 2).
+  extra member either. One of the fourteen carried the definition.
+  `src/zlib/gzio.c` includes the pristine 1.1.3 source and defines the cell
+  with an explicit zero. The choice of gzio is an inference from its four
+  uses and the absence of uses in the other members. The image proves the
+  library boundary but does not distinguish the member. This removes the
+  four bytes between the game objects and their effect on alignment.
+  The first hero mask now follows the displacement of the preceding game
+  tables (+8 at 0x698a40, previously +16). The cell follows the same
+  displacement behind Victor at 0x6ab164. The new section in gzio precedes
+  its other data, so the three existing contributions change COFF section
+  number and retain their original RVAs and sizes.
 
 
 ### Pairing initializers in CRT order
