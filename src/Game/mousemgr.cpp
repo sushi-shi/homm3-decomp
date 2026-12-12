@@ -16,7 +16,7 @@
 // The pointer-set sprite table SetPointer indexes with field_4c: five
 // .DEF names in EPointerSet order (.data 0x67ff38). Dreamcast original:
 // PointerSetResourceNames, a file-static char*[5] of mousemgr.obj.
-DATA(0x0067ff38) static const char* PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
+DATA(0x0067ff38) static char* PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
     DATA_COMPGEN(0x0068160c, pointerSpriteDefault, "crdeflt.DEF"),
     DATA_COMPGEN(0x006815fc, pointerSpriteAdventure, "cradvntr.DEF"),
     DATA_COMPGEN(0x006815ec, pointerSpriteCombat, "crcombat.DEF"),

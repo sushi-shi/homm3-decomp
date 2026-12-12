@@ -7418,7 +7418,7 @@ DC_LOC(8094, 161)
 void game::PerDay()
 {
     // Dreamcast's local static: the Mystic Pond's rare resources.
-    DATA(0x0063e668) static const int resources[4] = {
+    DATA(0x0063e668) static const EGameResource resources[4] = {
         MERCURY, SULFUR, CRYSTAL, GEMS
     };
     ++day;

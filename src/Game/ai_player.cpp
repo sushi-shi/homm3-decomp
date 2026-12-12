@@ -5913,11 +5913,14 @@ DC_LOC(6012, 80)
 type_AI_initializer::type_AI_initializer()
 {
     DATA(0x00660540)
-    static int const_one_use_events[] = {
-        5, 6, 9, 10, 12, 13, 16, 22, 24, 29, 37, 39,
-        42, 48, 53, 54, 55, 57, 58, 59, 60, 62, 63, 79,
-        80, 81, 82, 84, 85, 86, 93, 99, 101, 105, 108, 109,
-        112, 0
+    static TAdventureObjectType const_one_use_events[] = {
+        ARTIFACT, BLACK_BOX, BORDER_GUARD, BORDER_TENT, CAMPFIRE,
+        CARTOGRAPHER, CREATURE_BANK, DEAD_GUY, DERELICT_SHIP, FLOTSAM,
+        HUT_OF_MAGI, LEAN_TO, LIGHTHOUSE, MAGIC_SPRING, MINE, MONSTER,
+        MYSTICAL_GARDEN, OBELISK, OBSERVATORY, OCEAN_BOTTLE, PILLAR_OF_FIRE,
+        PRISON, PYRAMID, RESOURCE, SANCTUARY, SCHOLAR, SEA_CHEST, SEPULCHER,
+        SHIPWRECK, SHIPWRECK_SURVIVOR, SPELL_SCROLL, TRADING_POST,
+        TREASURE_CHEST, WAGON, WARRIOR_TOMB, WATER_WHEEL, WINDMILL, NOTHING
     };
     // Alternating event/value pairs,
     // ended by a (0, 0) pair: Windows and the Mac data section both store

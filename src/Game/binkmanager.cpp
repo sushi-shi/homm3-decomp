@@ -39,9 +39,9 @@ namespace BinkManager {
 DATA(0x00694ca4)
 static int gbPlayedThrough;
 DATA(0x00694ca9)
-static char bBinkNum;
+static signed char bBinkNum;
 DATA(0x00694ce1)
-static char bMainDone;
+static signed char bMainDone;
 } // namespace BinkManager
 DATA(0x00694ce0)
 bool BinkManager::needsUpdate;
