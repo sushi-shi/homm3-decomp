@@ -190,6 +190,8 @@ def destination_comparisons(dynamic, pe, base_dir=None):
     base_dir = Path(base_dir or BUILD / 'objdiff/base')
     objects, out = {}, []
     for row in dynamic.get('matches', ()):
+        if row.get('storage_claimed'):
+            continue  # The named source datum already has its own comparison.
         owner = row['owner']
         identity = f"{owner['source']}:{owner['name']}@{row['destination']:x}"
         start, size = row['destination'], owner['size']

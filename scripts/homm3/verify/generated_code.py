@@ -310,7 +310,8 @@ def compare_initializers(pe, model, project, enrolled, library_names, census):
 def initializer_verdicts(parts, census, category):
     """{rva: (verdict, owner, reason)} for every `init-thunk`/`import-thunk` row."""
     exact = {}
-    for row in parts['dynamic']['matches']:
+    dynamic = parts['dynamic']
+    for row in dynamic['matches'] + dynamic.get('dependencies', []):
         exact[row['rva']] = (row['size'], f"{row['owner']['source']}:{row['owner']['name']}")
     for key in ('startup', 'shared', 'cleanups'):
         for row in parts[key]['matches'] + parts[key]['dependencies']:

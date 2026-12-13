@@ -167,6 +167,43 @@ class FuncletGroup(unittest.TestCase):
 
 
 class InitializerVerdicts(unittest.TestCase):
+    def test_wrapper_and_child_have_independent_code_extents_and_one_destination(self):
+        from homm3.verify.byte_accounting import initializer_ranges
+
+        owner = dict(source='terrain.h', name='mask', size=4)
+        root = dict(rva=0x100, size=5, owner=owner, destination=0x400)
+        child = dict(root=0x100, rva=0x105, size=39, owner=owner, destination=0x400)
+        dynamic = dict(matches=[root], dependencies=[child])
+        ranges = initializer_ranges(dynamic)
+        self.assertEqual(sorted((r.start, r.end, r.category) for r in ranges), [
+            (0x100, 0x105, 'source-initializer-exact'),
+            (0x105, 0x12c, 'source-initializer-exact'),
+            (0x400, 0x404, 'game')])
+
+        empty = dict(matches=[], dependencies=[])
+        parts = dict(dynamic=dynamic, startup=empty, shared=empty, cleanups=empty, thunks=empty)
+        sizes = {0x100: 5, 0x105: 39}
+        category = dict.fromkeys(sizes, 'init-thunk')
+        rows = generated_code.initializer_verdicts(parts, sizes, category)
+        self.assertEqual(rows[0x100], ('exact', 'terrain.h:mask', ''))
+        self.assertEqual(rows[0x105], rows[0x100])
+        sizes[0x105] += 1
+        self.assertEqual(generated_code.initializer_verdicts(parts, sizes, category)[0x105][0],
+                         'mismatch')
+
+    def test_named_static_and_helper_keep_their_source_ownership(self):
+        from homm3.verify.byte_accounting import initializer_ranges
+        from homm3.verify.game_bytes import destination_comparisons
+
+        owner = dict(source='terrain.h', name='mask', size=4)
+        root = dict(rva=0x100, size=5, owner=owner, destination=0x400, storage_claimed=True)
+        child = dict(root=0x100, rva=0x105, size=39, owner=owner, destination=0x400,
+                     source_claimed=True)
+        dynamic = dict(matches=[root], dependencies=[child])
+        self.assertEqual([(r.start, r.end) for r in initializer_ranges(dynamic)],
+                         [(0x100, 0x105)])
+        self.assertEqual(destination_comparisons(dynamic, None), [])
+
     def test_sources_and_thunks(self):
         parts = dict(
             dynamic=dict(matches=[dict(rva=0x10, size=8, owner=dict(source='a.cpp', name='g'))]),

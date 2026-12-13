@@ -224,7 +224,10 @@ def compiler_ranges(pe, model, groups=None):
 
 def initializer_ranges(comparison):
     ranges = []
-    for row in comparison['matches']:
+    for row in comparison['matches'] + comparison.get('dependencies', []):
+        # An explicit helper claim has its own code and padding comparison.
+        if row.get('source_claimed'):
+            continue
         owner = row['owner']
         name = f"{owner['source']}:{owner['name']}@{row['destination']:x}"
         ranges.append(Range(row['rva'], row['rva']+row['size'],
@@ -233,8 +236,10 @@ def initializer_ranges(comparison):
             end = row['rva'] + row['size']
             ranges.append(Range(end, end+row['padding_size'],
                                 'source-initializer-padding-exact', name, 2))
-        ranges.append(Range(row['destination'], row['destination']+owner['size'],
-                            'game', name, 2))
+        # A jump wrapper and its helper initialize a single header static.
+        if 'root' not in row and not row.get('storage_claimed'):
+            ranges.append(Range(row['destination'], row['destination']+owner['size'],
+                                'game', name, 2))
     return ranges
 
 
