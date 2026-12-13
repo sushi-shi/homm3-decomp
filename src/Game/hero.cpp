@@ -1372,10 +1372,12 @@ const char* hero::getBiography()
     if (m_hasCustomBiography)
         return m_biography.c_str();
 
-    if (gbInCampaign &&
-        gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_CUSTOM &&
-        g_currentHero->portrait == CAMPAIGN_BIOGRAPHY_PORTRAIT)
-        return gHeroBio[156];
+    if (gbInCampaign) {
+        int campaign = gpGame->sCampaign.getCurrentCampaign();
+        if (campaign != CAMPAIGN_CUSTOM &&
+            g_currentHero->portrait == CAMPAIGN_BIOGRAPHY_PORTRAIT)
+            return gHeroBio[156];
+    }
 
     if (strcmp(name, akHeroTraits[id].m_name) == 0)
         return gHeroBio[id];
@@ -1851,8 +1853,9 @@ MAC_ADDRESS(0x0f5aec, 0x104)  // combination-artifact caller + settled retail AB
 int hero::showDisassembleArtifactDialog(int artifact)
 {
     // Complete's combination prompt receives an integer id; its record constructor retains the older DC TArtifact API.
-    type_artifact record(static_cast<TArtifact>(artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-    std::string text = record.get_description();
+    std::string text =
+        type_artifact(static_cast<TArtifact>(artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
+            .get_description();
     text += "\n\n";
     text += (*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT];
     NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, HERO_SCREEN_DIALOG_Y,
@@ -4438,10 +4441,8 @@ THeroScreenWindow::~THeroScreenWindow()
     }
 
     giHeroScreenSrcIndex = -1;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x004e1600, 0xCB)
@@ -4531,8 +4532,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
 
     if (gpCurPlayer->IsLocalHuman()
         && gpCurPlayer->currHero == g_currentHero->id) {
-        type_point position = g_currentHero->get_location();
-        NewmapCell* cell = gpAdvManager->GetCell(position);
+        NewmapCell* cell = gpAdvManager->GetCell(g_currentHero->get_location());
         if (cell->type != HERO || !cell->is_trigger)
             gpAdvManager->DemobilizeCurrHero(false, false);
     }
@@ -4900,34 +4900,35 @@ void hero::TransferArtifacts(hero* src)
 {
     if (!src)
         return;
+    int slot;
     type_artifact artifact;
-    for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         artifact = src->equipped[slot];
-        if (artifact.type == eArtifactNone ||
-            artifact.type == eArtifactHolyGrail ||
-            artifact.type == eArtifactSpellbook ||
-            artifact.type == eArtifactCatapult ||
-            artifact.type == eArtifactBallista ||
-            artifact.type == eArtifactAmmoCart ||
-            artifact.type == eArtifactFirstAidTent)
-            continue;
-        if (!add_to_backpack(artifact, -1))
-            return;
-        src->remove_artifact(TArtifactSlot(slot));
+        if (artifact.type != eArtifactNone &&
+            artifact.type != eArtifactHolyGrail &&
+            artifact.type != eArtifactSpellbook &&
+            artifact.type != eArtifactCatapult &&
+            artifact.type != eArtifactBallista &&
+            artifact.type != eArtifactAmmoCart &&
+            artifact.type != eArtifactFirstAidTent) {
+            if (!add_to_backpack(artifact, -1))
+                return;
+            src->remove_artifact(TArtifactSlot(slot));
+        }
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         artifact = src->backpack[index];
-        if (artifact.type == eArtifactNone ||
-            artifact.type == eArtifactHolyGrail ||
-            artifact.type == eArtifactSpellbook ||
-            artifact.type == eArtifactCatapult ||
-            artifact.type == eArtifactBallista ||
-            artifact.type == eArtifactAmmoCart ||
-            artifact.type == eArtifactFirstAidTent)
-            continue;
-        if (!add_to_backpack(artifact, -1))
-            return;
-        src->remove_backpack_artifact(index);
+        if (artifact.type != eArtifactNone &&
+            artifact.type != eArtifactHolyGrail &&
+            artifact.type != eArtifactSpellbook &&
+            artifact.type != eArtifactCatapult &&
+            artifact.type != eArtifactBallista &&
+            artifact.type != eArtifactAmmoCart &&
+            artifact.type != eArtifactFirstAidTent) {
+            if (!add_to_backpack(artifact, -1))
+                return;
+            src->remove_backpack_artifact(index);
+        }
     }
 }
 
@@ -5686,8 +5687,9 @@ float hero::GetNecromancyFactor(bool apply_limit) const
             factor += 0.15f;
 
         if (playerOwner >= 0) {
+            int i;
             playerData& player = gpGame->player[playerOwner];
-            for (int i = 0; i < player.numTowns; i++) {
+            for (i = 0; i < player.numTowns; i++) {
                 town* ownedTown = gpGame->GetTown(player.towns[i]);
                 if (ownedTown->townType != eTownNecropolis)
                     continue;
@@ -6117,9 +6119,7 @@ TAdventureObjectType hero::getSpecialTerrainObjectType()
 {
     type_point point = get_location();
 
-    type_point invalid(-1, -1, -1);
-
-    if (invalid == point)
+    if (point == type_point(-1, -1, -1))
         return NOTHING;
 
     const NewmapCell* cell = gpGame->get_cell(point);
@@ -6274,8 +6274,10 @@ int hero::GetMobilityFrame() const
         frame = currMobility / 100;
     else if (currMobility < 2500)
         frame = 23;
+    else if (currMobility < 2800)
+        frame = 24;
     else
-        frame = 24 + (currMobility >= 2800);
+        frame = 25;
     return frame;
 }
 
@@ -6341,17 +6343,18 @@ boat* hero::find_summonable_boat() const
     if (result)
         return result;
 
+    int distance;
     int closestDistance = 0;
     for (boat* candidate = gpGame->boatPool.begin();
          candidate != gpGame->boatPool.end(); candidate++) {
         if (candidate->allocated && !candidate->occupied
             && (candidate->playerOwner == giCurPlayer
                 || candidate->playerOwner == -1)) {
-            int distance = abs(candidate->mapX - mapX) + abs(candidate->mapY - mapY);
-            if (!result || distance <= closestDistance) {
-                result = candidate;
-                closestDistance = distance;
-            }
+            distance = abs(candidate->mapX - mapX) + abs(candidate->mapY - mapY);
+            if (result && distance > closestDistance)
+                continue;
+            result = candidate;
+            closestDistance = distance;
         }
     }
     return result;
@@ -6486,7 +6489,7 @@ long hero::get_hit_point_bonus(int creatureType) const
 {
     long bonus = 0;
     if (IsWieldingArtifact(eArtifactRingOfVitality))
-        bonus = 1;
+        bonus++;
     if (IsWieldingArtifact(eArtifactRingOfLife))
         bonus++;
     if (IsWieldingArtifact(eArtifactVialOfLifeblood))
