@@ -151,7 +151,7 @@ MAC_ADDRESS(0x0bf1f8, 0x148)
 DC_LOC(124, 14)
 bool type_record_move_hero::load(TAbstractFile* infile, int version)
 {
-    if (!type_event_record::load(infile, version))
+    if (infile->read(&m_playerId, 1) != 1)
         return false;
     int heroId;
     if (infile->read(&heroId, sizeof(heroId)) != sizeof(heroId))
@@ -173,7 +173,7 @@ DC_LOC(145, 9)
 bool type_record_move_hero::save(TAbstractFile* outfile)
 {
     int heroId = m_currentHero->id;
-    type_event_record::save(outfile);
+    outfile->write(&m_playerId, 1);
     outfile->write(&heroId, sizeof(heroId));
     outfile->write(&m_direction, 1);
     outfile->write(&m_source, sizeof(m_source));
@@ -283,7 +283,7 @@ type_record_claim_mine::type_record_claim_mine(long _id,
 {
     m_id = _id;
     m_newOwner = _owner;
-    m_oldOwner = gpGame->GetMine(_id)->playerOwner;
+    m_oldOwner = gpGame->minePool[m_id].playerOwner;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -315,7 +315,7 @@ MAC_ADDRESS(0x0bf840, 0xec)
 DC_LOC(263, 9)
 bool type_record_claim_mine::load(TAbstractFile* infile, int version)
 {
-    if (!type_event_record::load(infile, version))
+    if (infile->read(&m_playerId, 1) != 1)
         return false;
     if (infile->read(&m_id, sizeof(m_id)) != sizeof(m_id))
         return false;
@@ -332,7 +332,7 @@ MAC_ADDRESS(0x0bf92c, 0xbc)
 DC_LOC(279, 6)
 bool type_record_claim_mine::save(TAbstractFile* outfile)
 {
-    type_event_record::save(outfile);
+    outfile->write(&m_playerId, 1);
     outfile->write(&m_id, sizeof(m_id));
     outfile->write(&m_oldOwner, 1);
     if (outfile->write(&m_newOwner, 1) != 1)
@@ -347,13 +347,13 @@ DC_LOC(292, 15)
 void type_record_claim_mine::replay(bool draw)
 {
     gpGame->ClaimMine(m_id, m_newOwner, const_recorded_action);
-    if (draw) {
-        mine& claimed = *gpGame->GetMine(m_id);
-        if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
-            & giCurWatchPlayerBit) {
-            gpAdvManager->CompleteDraw(false);
-            gpAdvManager->UpdateScreen(0, 0);
-        }
+    if (!draw)
+        return;
+    mine& claimed = gpGame->minePool[m_id];
+    if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
+        & giCurWatchPlayerBit) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 }
 
@@ -380,7 +380,7 @@ type_record_claim_town::type_record_claim_town(long _id,
 {
     m_id = _id;
     m_newOwner = _new_owner;
-    m_oldOwner = gpGame->townPool[_id].playerOwner;
+    m_oldOwner = gpGame->townPool[m_id].playerOwner;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -414,13 +414,13 @@ DC_LOC(347, 15)
 void type_record_claim_town::replay(bool draw)
 {
     gpGame->townPool[m_id].playerOwner = m_newOwner;
-    if (draw) {
-        town& claimed = gpGame->townPool[m_id];
-        if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
-            & giCurWatchPlayerBit) {
-            gpAdvManager->CompleteDraw(false);
-            gpAdvManager->UpdateScreen(0, 0);
-        }
+    if (!draw)
+        return;
+    town& claimed = gpGame->townPool[m_id];
+    if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
+        & giCurWatchPlayerBit) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 }
 
@@ -479,22 +479,22 @@ MAC_ADDRESS(0x0bfdb0, 0x1c0)  // MAC_ABSTRACTION_FROM(tokens1:9dd849be89a9,45.08
 DC_LOC(400, 9)
 bool type_record_hide_boat::load(TAbstractFile* infile, int version)
 {
-    if (!type_event_record::load(infile, version))
+    if (infile->read(&m_playerId, 1) != 1)
         return false;
     signed char id;
     if (infile->read(&id, 1) != 1)
         return false;
-    if (version >= 0x12 && version != g_saveVersionBoatFieldsAbsent
-        && (version <= 0x1e || version >= 0x23)) {
-        m_previousOccupied = readValue<char>(infile) != 0;
-        m_occupied = readValue<char>(infile) != 0;
-        m_previousOccupyingHero = static_cast<THeroID>(readValue<short>(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-        m_occupyingHero = static_cast<THeroID>(readValue<short>(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    } else {
+    if (version < 0x12 || version == g_saveVersionBoatFieldsAbsent
+        || (version > 0x1e && version < 0x23)) {
         m_previousOccupied = 0;
         m_occupied = 1;
         m_previousOccupyingHero = eHeroNone;
         m_occupyingHero = eHeroNone;
+    } else {
+        m_previousOccupied = readValue<char>(infile) != 0;
+        m_occupied = readValue<char>(infile) != 0;
+        m_previousOccupyingHero = static_cast<THeroID>(readValue<short>(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        m_occupyingHero = static_cast<THeroID>(readValue<short>(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     }
     m_currentBoat = gpGame->GetBoat(id);
     return true;
@@ -506,11 +506,11 @@ MAC_ADDRESS(0x0bff70, 0x11c)
 DC_LOC(415, 5)
 bool type_record_hide_boat::save(TAbstractFile* outfile)
 {
-    type_event_record::save(outfile);
+    outfile->write(&m_playerId, 1);
     if (outfile->write(&m_currentBoat->id, 1) != 1)
         return false;
-    writeValue<unsigned char>(outfile, m_previousOccupied);
-    writeValue<unsigned char>(outfile, m_occupied);
+    writeValue<char>(outfile, m_previousOccupied);
+    writeValue<char>(outfile, m_occupied);
     writeValue<short>(outfile, m_previousOccupyingHero);
     writeValue<short>(outfile, m_occupyingHero);
     return true;
@@ -688,7 +688,7 @@ MAC_ADDRESS(0x0c05f8, 0x118)
 DC_LOC(560, 11)
 bool type_record_erase::load(TAbstractFile* infile, int version)
 {
-    if (!type_event_record::load(infile, version))
+    if (infile->read(&m_playerId, 1) != 1)
         return false;
     if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
         return false;
@@ -707,7 +707,7 @@ MAC_ADDRESS(0x0c0710, 0xd8)
 DC_LOC(578, 7)
 bool type_record_erase::save(TAbstractFile* outfile)
 {
-    type_event_record::save(outfile);
+    outfile->write(&m_playerId, 1);
     outfile->write(&m_location, sizeof(m_location));
     outfile->write(&m_objectId, sizeof(m_objectId));
     outfile->write(&m_extraInfo, sizeof(m_extraInfo));
@@ -786,7 +786,7 @@ MAC_ADDRESS(0x0c0aac, 0x150)
 DC_LOC(654, 12)
 bool type_record_hide_hero::load(TAbstractFile* infile, int version)
 {
-    if (!type_event_record::load(infile, version))
+    if (infile->read(&m_playerId, 1) != 1)
         return false;
     int id;
     if (infile->read(&id, sizeof(id)) != sizeof(id))
@@ -799,7 +799,7 @@ bool type_record_hide_hero::load(TAbstractFile* infile, int version)
     if (m_prevOwner < 0) {
         m_townGarrison = 0;
     } else {
-        m_townGarrison = (static_cast<unsigned>(m_prevOwner) >> 6) & 1;
+        m_townGarrison = (m_prevOwner & 0x40) != 0;
         m_prevOwner &= 0x3f;
     }
     return true;
@@ -811,7 +811,7 @@ MAC_ADDRESS(0x0c0bfc, 0xdc)
 DC_LOC(673, 6)
 bool type_record_hide_hero::save(TAbstractFile* outfile)
 {
-    type_event_record::save(outfile);
+    outfile->write(&m_playerId, 1);
     outfile->write(&m_currentHero->id, sizeof(m_currentHero->id));
     outfile->write(&m_newOwner, 1);
     unsigned char packed = m_prevOwner;
@@ -871,7 +871,7 @@ inline type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
                                                     bool _is_boat)
     : type_record_hide_hero(_hero, _owner, false)
 {
-    m_previousBoat = (_hero->flags >> 18) & 1;
+    m_previousBoat = (_hero->flags & 0x40000) != 0;
     m_onBoat = _is_boat;
     m_previousLocation = _hero->get_location();
     m_location = _location;
@@ -1021,7 +1021,7 @@ MAC_ADDRESS(0x0c1424, 0x94)
 DC_LOC(866, 5)
 bool type_record_player_death::load(TAbstractFile* infile, int version)
 {
-    if (!type_event_record::load(infile, version))
+    if (infile->read(&m_playerId, 1) != 1)
         return false;
     if (infile->read(&m_deadPlayer, 1) != 1)
         return false;
@@ -1034,7 +1034,7 @@ MAC_ADDRESS(0x0c14b8, 0x84)
 DC_LOC(878, 4)
 bool type_record_player_death::save(TAbstractFile* outfile)
 {
-    type_event_record::save(outfile);
+    outfile->write(&m_playerId, 1);
     if (outfile->write(&m_deadPlayer, 1) != 1)
         return false;
     return true;
@@ -1113,7 +1113,7 @@ MAC_ADDRESS(0x0c16e0, 0xf4)
 DC_LOC(935, 19)
 bool type_record_shroud::load(TAbstractFile* infile, int version)
 {
-    if (!type_event_record::load(infile, version))
+    if (infile->read(&m_playerId, 1) != 1)
         return false;
 
     short count;
@@ -1138,7 +1138,7 @@ MAC_ADDRESS(0x0c17d4, 0xcc)
 DC_LOC(960, 12)
 bool type_record_shroud::save(TAbstractFile* outfile)
 {
-    type_event_record::save(outfile);
+    outfile->write(&m_playerId, 1);
     short count = m_changes.size();
     outfile->write(&count, sizeof(count));
     for (int i = 0; i < count; ++i)
@@ -1169,12 +1169,14 @@ MAC_ADDRESS(0x0c1900, 0xe4)
 DC_LOC(993, 20)
 void type_record_shroud::replay(bool draw)
 {
+    int i;
+    type_shroud_change change;
     bool changed = false;
-    int i = m_changes.size();
+    i = m_changes.size();
     while (i--) {
-        type_shroud_change change = m_changes[i];
-        if ((giCurWatchPlayerBit & change.new_value)
-            != (giCurWatchPlayerBit & change.old_value)) {
+        change = m_changes[i];
+        if ((change.new_value & giCurWatchPlayerBit)
+            != (change.old_value & giCurWatchPlayerBit)) {
             changed = true;
         }
         *GetMapExtraPtr(change.x, change.y, change.z) = change.new_value;
@@ -1191,9 +1193,11 @@ MAC_ADDRESS(0x0c19e4, 0xa4)
 DC_LOC(1018, 10)
 void type_record_shroud::undo()
 {
-    int i = m_changes.size();
+    int i;
+    type_shroud_change change;
+    i = m_changes.size();
     while (i--) {
-        type_shroud_change change = m_changes[i];
+        change = m_changes[i];
         *GetMapExtraPtr(change.x, change.y, change.z) = change.old_value;
     }
 }
@@ -1207,8 +1211,7 @@ void game::record_claim_mine(long id, long new_owner)
     mine& currentMine = minePool[id];
     type_point location(currentMine.mapX, currentMine.mapY,
                         currentMine.mapZ);
-    CMCClaimMine msg(id, new_owner);
-    SendMapChange(&msg);
+    SendMapChange(&CMCClaimMine(id, new_owner));
     recorded_events.push_back(new type_record_claim_mine(id, new_owner));
 }
 
@@ -1320,26 +1323,34 @@ void game::SetVisibility(const int startX, const int startY, const int z,
                          const int whichPlayer,
                          int range, bool remote_move)
 {
+    int x;
+    int y;
+    unsigned short teamMask;
+    unsigned short* oldValue;
+    unsigned short newValue;
+    double distance;
+    type_record_shroud* record;
+    RECT rect;
+
     if (whichPlayer < 0 || whichPlayer >= kNumPlayers)
         return;
 
-    unsigned short teamMask = GetTeamMask(whichPlayer);
-    double distance = range + 0.5;
-    type_record_shroud* record = new type_record_shroud();
+    teamMask = GetTeamMask(whichPlayer);
+    distance = range + 0.5;
+    record = new type_record_shroud();
 
-    RECT rect;
     rect.left = max(startX - range, 0);
     rect.right = min(startX + range + 1, MAP_WIDTH);
     rect.top = max(startY - range, 0);
     rect.bottom = min(startY + range + 1, MAP_HEIGHT);
 
-    for (int y = rect.top; y < rect.bottom; ++y) {
-        for (int x = rect.left; x < rect.right; ++x) {
+    for (y = rect.top; y < rect.bottom; ++y) {
+        for (x = rect.left; x < rect.right; ++x) {
             if (sqrt(static_cast<double>(
-                    (startX - x) * (startX - x)
-                    + (startY - y) * (startY - y))) <= distance) {
-                unsigned short* oldValue = GetMapExtraPtr(x, y, z);
-                unsigned short newValue = *oldValue | teamMask;
+                    (startY - y) * (startY - y)
+                    + (startX - x) * (startX - x))) <= distance) {
+                oldValue = GetMapExtraPtr(x, y, z);
+                newValue = *oldValue | teamMask;
                 if (*oldValue != newValue) {
                     record->add_change(x, y, z, *oldValue, newValue);
                     *oldValue = newValue;
@@ -1348,12 +1359,11 @@ void game::SetVisibility(const int startX, const int startY, const int z,
         }
     }
 
-    if (!remote_move && record->get_change_count() != 0 && !gbInReplay)
-    {
+    if (remote_move || record->get_change_count() == 0 || gbInReplay) {
+        delete record;
+    } else {
         // Dreamcast line 1178 identifies the canonical source call.
         recorded_events.push_back(record);
-    } else {
-        delete record;
     }
 }
 
@@ -1372,26 +1382,33 @@ DC_LOC(1189, 45)
 void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
                            int range)
 {
+    int x;
+    int y;
     unsigned short enemyMask = 0x100;
-    if (whichPlayer != -1)
-        enemyMask = GetTeamMask(whichPlayer) | 0x100;
-
-    double distance = range + 0.5;
-    type_record_shroud* record = new type_record_shroud();
-
+    double distance;
+    unsigned short* old_value;
+    unsigned short newValue;
+    type_record_shroud* record;
     RECT rect;
+
+    if (whichPlayer != -1)
+        enemyMask |= GetTeamMask(whichPlayer);
+
+    distance = range + 0.5;
+    record = new type_record_shroud();
+
     rect.left = max(start_x - range, 0);
     rect.right = min(start_x + range + 1, MAP_WIDTH);
     rect.top = max(start_y - range, 0);
     rect.bottom = min(start_y + range + 1, MAP_HEIGHT);
 
-    for (int y = rect.top; y < rect.bottom; ++y) {
-        for (int x = rect.left; x < rect.right; ++x) {
+    for (y = rect.top; y < rect.bottom; ++y) {
+        for (x = rect.left; x < rect.right; ++x) {
             if (sqrt(static_cast<double>(
-                    (start_x - x) * (start_x - x)
-                    + (start_y - y) * (start_y - y))) <= distance) {
-                unsigned short* old_value = GetMapExtraPtr(x, y, z);
-                unsigned short newValue = *old_value & enemyMask;
+                    (start_y - y) * (start_y - y)
+                    + (start_x - x) * (start_x - x))) <= distance) {
+                old_value = GetMapExtraPtr(x, y, z);
+                newValue = *old_value & enemyMask;
                 if (*old_value != newValue) {
                     record->add_change(x, y, z, *old_value, newValue);
                     *old_value = newValue;
@@ -1426,16 +1443,19 @@ MAC_ADDRESS(0x0c2b78, 0x12c)
 DC_LOC(1251, 26)
 void game::clear_event_records(char player_id)
 {
-    int i = 0;
-    while (i < recorded_events.size() && recorded_events[i]->get_player_id() != player_id)
-        ++i;
+    int i;
+    int end;
+    for (i = 0; i < recorded_events.size(); i++)
+        if (recorded_events[i]->get_player_id() == player_id)
+            break;
     if (i == recorded_events.size())
         return;
-    while (i < recorded_events.size() && recorded_events[i]->get_player_id() == player_id)
-        ++i;
-    for (int j = 0; j < i; ++j)
+    for (end = i; end < recorded_events.size(); end++)
+        if (recorded_events[end]->get_player_id() != player_id)
+            break;
+    for (int j = 0; j < end; j++)
         delete recorded_events[j];
-    recorded_events.erase(recorded_events.begin(), recorded_events.begin() + i);
+    recorded_events.erase(recorded_events.begin(), recorded_events.begin() + end);
 }
 
 VA(0x0049d7a0, 0x2C1)
@@ -1444,48 +1464,48 @@ MAC_ADDRESS(0x0c2ca4, 0x2f4)
 DC_LOC(1282, 80)
 void game::play_recorded_events()
 {
+    int i;
     long current_player = giCurPlayer;
-    playerData* actingPlayer = gpCurPlayer;
-
-    town* currTown;
     hero* currHero = gpGame->GetCurrHero();
+    town* currTown;
 
     gbInReplay = true;
 
-    if (actingPlayer->currTown >= 0)
-        currTown = gpGame->GetTown(actingPlayer->currTown);
+    if (gpCurPlayer->currTown >= 0)
+        currTown = gpGame->GetTown(gpCurPlayer->currTown);
     else
         currTown = NULL;
 
     if (currHero == NULL && currTown == NULL) {
-        if (actingPlayer->numHeroes > 0) {
-            currHero = gpGame->GetHero(actingPlayer->heroes[0]);
+        if (gpCurPlayer->numHeroes > 0) {
+            currHero = gpGame->GetHero(gpCurPlayer->heroes[0]);
         } else {
-            currTown = gpGame->GetTown(actingPlayer->towns[0]);
+            currTown = gpGame->GetTown(gpCurPlayer->towns[0]);
         }
     }
 
-    long size = recorded_events.size();
-    while (size--)
-        recorded_events[size]->undo();
+    i = recorded_events.size();
+    while (i--)
+        recorded_events[i]->undo();
 
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen(0, 0);
 
-    size = recorded_events.size();
+    long size = recorded_events.size();
+    // Boolean carrier for the independently proven virtual replay(bool).
+    bool draw;
     bool cancelled = false;
     message msg;
     long old_speed = gConfig.walkSpeed[0];
     unsigned char was_blacked_out = gConfig.BlackoutComputer != 0;
-    if (gConfig.walkSpeed[0] > 4)
+    if (old_speed > 4)
         gConfig.walkSpeed[0] = 4;
     gConfig.BlackoutComputer = 0;
 
-    for (int j = 0; j < size; ++j) {
-        // Boolean carrier for the independently proven virtual replay(bool).
-        bool draw = !cancelled
-            && recorded_events[j]->get_player_id() != current_player;
-        recorded_events[j]->replay(draw);
+    for (i = 0; i < size; i++) {
+        draw = !cancelled
+            && recorded_events[i]->get_player_id() != current_player;
+        recorded_events[i]->replay(draw);
 
         msg = gpInputManager->GetEvent();
         if (msg.id != MESSAGE_NONE) {
