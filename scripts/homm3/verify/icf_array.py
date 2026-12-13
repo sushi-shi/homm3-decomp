@@ -232,19 +232,32 @@ def report_variants(array, labels, layers, folded, limit, groups):
                     print(f"  {va:#x} no viable stock winner in these permutations")
 
 
-def optional_owners(array, labels, vary, library):
-    """A parent and its associated exception sections vary together."""
-    optional = set()
+def optional_owners(array, labels, vary, library, moves=()):
+    """Keep associated exception code with its parent. A+B ties two
+    otherwise separate emissions to the same source hypothesis."""
+    roots = {}
+    grouped = set()
     for arg in vary:
         if arg == "inline":
-            optional.update(i for i in range(library) if array[i].selection == 2 and i not in labels)
-        else:
-            i = int(arg)
+            for i in range(library):
+                if array[i].selection == 2 and i not in labels:
+                    roots.setdefault(i, i)
+            continue
+        group = list(map(int, str(arg).split("+")))
+        for i in group:
             if not 0 <= i < len(array) or array[i].selection == icf.SELECT_ASSOCIATIVE:
                 raise ValueError(f"expected a parent section at slot {i}")
-            optional.add(i)
-    parents = {array[i].ident: i for i in optional}
-    owner = [parents.get((s.module, s.assoc), i) if s.selection == icf.SELECT_ASSOCIATIVE else i
+            if len(group) == 1:
+                roots.setdefault(i, i)
+                continue
+            if i in moves or i in grouped:
+                raise ValueError(f"conflicting choices for grouped slot {i}")
+            grouped.add(i)
+            roots[i] = group[0]
+    roots.update((i, i) for i in moves)
+    optional = set(roots.values())
+    parents = {array[i].ident: root for i, root in roots.items()}
+    owner = [parents.get((s.module, s.assoc), i) if s.selection == icf.SELECT_ASSOCIATIVE else roots.get(i, i)
              for i, s in enumerate(array)]
     if owner[0] in optional or any(owner[i] in optional for i in labels):
         raise ValueError("the first slot and mapped sections must remain present")
@@ -532,7 +545,7 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
     library = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
     moves = earlier_copies(array, labels, folded, before)
     fixed = {i: va for i, va in labels.items() if i not in moves}
-    optional, original_owner = optional_owners(array, fixed, [*vary, *moves], library)
+    optional, original_owner = optional_owners(array, fixed, vary, library, moves)
     drops = optional - moves.keys()
     variable = optional | {-i for i in moves}
     budget = len(drops) if max_drops is None else min(max_drops, len(drops))
@@ -544,7 +557,7 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
     group_keys = {va: (array[i].size << 16) | array[i].relocs for i, va in labels.items() if va in folded}
     if len(layers) < len(addresses) and not limit:
         raise ValueError("use --enumerate LIMIT to allow minimum within-module moves")
-    print(f"[icf] {len(moves)} alternative positions, {len(drops)} optional parents, "
+    print(f"[icf] {len(moves)} alternative positions, {len(drops)} omission groups, "
           f"at most {budget} omissions, {subsets:,} combinations per order")
     replays = full = orders = 0
     excluded = defaultdict(Counter)
@@ -603,7 +616,9 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
                     continue
                 print(f"[icf] solution in order {orders}, original pivot slot {order[case.first]}, "
                       f"{len(kept)} entries, {len(wins)} ordered addresses")
-                print("  omitted parents:", *sorted(omit & drops))
+                dropped = omit & drops
+                print("  omitted parents:", *(i for i, o in enumerate(original_owner)
+                                             if o in dropped and array[i].selection != icf.SELECT_ASSOCIATIVE))
                 if moves:
                     print("  moved before:", *(f"{i}:{moves[i]}" for i in moves if i in omit))
                 if orders > 1 or len(layers) < len(addresses):
@@ -705,8 +720,8 @@ def main(argv=None):
     view.add_argument("--lower", type=int, nargs="+", metavar="SLOT",
                       help="condition on each zero-based first pivot and check smaller folds")
     ap.add_argument("--vary-unmapped", nargs="+", default=(), metavar="SLOT",
-                    help="vary slots or 'inline' (unmapped selection 2 before libraries)")
-    ap.add_argument("--max-drops", type=int, help="omit at most this many optional parents in --solve")
+                    help="vary parent slots, A+B together, or 'inline' (unmapped selection 2 before libraries)")
+    ap.add_argument("--max-drops", type=int, help="omit at most this many groups in --solve")
     ap.add_argument("--try-before", nargs="+", default=(), metavar="SRC:DST",
                     help="try each folded or unmapped inline family at its current position or before DST")
     ap.add_argument("--save-solution", type=Path, help="write the first feasible --solve array to this TSV")

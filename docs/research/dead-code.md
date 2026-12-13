@@ -140,7 +140,7 @@ full list.
 | `heroWindowManager::Flash`, (probably) `FadeBlit` | od:0x731330, od:0x731670 (1,463 B); DC 0x19bc54, 0x19be28 | Screen flash (alternates two images six times) and a cross-fade blit. |
 | `TPalette16::Colorize`, `AdjustHue`, `AdjustValue`; `TPalette24::Cycle`, `Colorize`, `Gray`; `Bitmap16Bit::Gray` | od:0x5e0000..0x5e1750, 0x491d90 | Palette and bitmap tinting effects. |
 | `LODFile::create`, `deleteItem`, `squishme`, `sort`, `getErrorString` | od:0x59e370..0x59f900 | Writing and compacting `.lod` archives: the archive tool's code, linked into the game. |
-| `game::SetupTowns()`, `UpdateDfltMenu(HMENU)`, an empty `game` member | od:0x552970, 0x59a800, 0x5c56a0 | Empty bodies. |
+| `game::SetupTowns()`, `UpdateDfltMenu(HMENU)`, `game::SetupNetPlayerNames()` | od:0x552970, 0x59a800, 0x5c56a0 | Empty bodies. Dreamcast newgame.cpp line 337 locates the last one between the same two methods as SoD. |
 
 ### 1.3 Plumbing
 

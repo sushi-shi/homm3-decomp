@@ -361,7 +361,8 @@ among these entries. Two offline alternatives keep the diagnostic
 order of all mapped bodies. All slot numbers refer to the original
 snapshot, with inclusive ranges below.
 
-1. Follow SoD within objecttype. Put 4203 before 4248, then
+1. First estimate of SoD order within objecttype, superseded by
+   the [throw records](#the-throw-records). Put 4203 before 4248, then
    4256, 4254–4255, 4257–4260 and 4262–4268 together before 4287.
    Put 4288 before 4297. SoD has the string erase at 0x5cb5a0,
    stream read before the failure constructor at 0x5ce1b0 and
@@ -479,8 +480,10 @@ sections of the executable require separate evidence.
    search. Keep exception sections with their parent through every move.
    All 1,232 associated entries in the 041b7a0bf capture follow their
    parent immediately.
-2. `--vary-unmapped` permits omissions, optionally bounded by
-   `--max-drops` in parents. `--try-before SRC:DST` gives a folded or
+2. `--vary-unmapped` permits omissions. Write `6023+6251` to omit
+   both parents or neither, including any associated exception code.
+   The parents can be far apart. `--max-drops` counts each such group
+   once. `--try-before SRC:DST` gives a folded or
    unmapped inline a second possible first emitter. Keep it where it
    is or emit it before DST, exactly once. This choice takes precedence
    over omission. Use zero-based slots after any `--edits` and before
@@ -542,7 +545,7 @@ produces all 5,508 addresses in order.
 | --- | ---: | ---: |
 | Up to three of 71 unmapped inline families omitted | 3,224,448 | 106,248 |
 | Any of 14 omitted, seven earlier emitters varied independently | 113,246,208 | 276,560 |
-| Same choices with the SoD order inside objecttype | 113,246,208 | 276,560 |
+| Same choices with the first estimate of SoD order inside objecttype | 113,246,208 | 276,560 |
 | Any of 14 omitted, either or both chat destructors emitted in adventuremapwindow | 3,538,944 | 7,470 |
 
 For the third row use the [objecttype moves](#trying-the-earlier-emission-order)
@@ -656,3 +659,144 @@ With the required destructor position, the 54 orders and all 16,384
 subsets of the same 14 uncertain families still fail. No new link was
 needed. Revisit the source stream ahead of the mask split before adopting
 these source changes.
+
+## Which searches the native evidence supports
+
+Slots below refer to the 041b7a0bf stock array, before inserting any
+new entries. The seven diagnostic moves affect only selection 2 and
+its associated code. They preserve the order of selection 1.
+
+### Keep the ordinary definitions in place
+
+Compare external selection-1 definitions with unique Complete target
+addresses in the same object. Match decorated names after stripping
+the unit suffix and normalizing the anonymous namespace. Require a
+single same-object SoD address in both the paired baseline and the
+unoptimized comparison, with method `identical` or `site`. This avoids
+using a pairing inferred from order to confirm order. Count pairs
+within each object, including nonadjacent pairs.
+
+Of 2,004 definitions in 115 objects with at least two matches,
+**43,691 of 43,723 pairs** agree. Five bodies account for all 32
+inversions. Allowing all unique baseline pairings and falling back
+to unique unoptimized pairings gives 3,084 definitions in 126 objects.
+This broader comparison includes pairings based on position. All
+82 reversals among 104,143 pairs involve the following seven bodies.
+
+| Slot | Body | SoD call → target | Complete call → target |
+| ---: | --- | --- | --- |
+| 939 | isCreatureSpellUsefulOnTarget | 4864a8 → 4864d0 | 44781c → 447a80 |
+| 1901 | CampaignHeaderPointerLess::operator() | 4ebcad → 4ebcf0 | 483193 → 483240 |
+| 4927 | getRmgGuardValue | 612b54 → 612ff0 | 545b76 → 545e00 |
+| 6043 | CUpdatePlayerPosMsg constructor | 681ac8 → 681b10 | 5797fa → 579870 |
+| 6147 | CNewPlayerUpdateMan::HeaderConfirmed | 680a7c → 680ac0 | 588d96 → 589270 |
+| 6148 | CNewPlayerUpdateMan::HeaderRequested | 680900 → 680960 | 588e10 → 5892b0 |
+| 6149 | CNewPlayerUpdateMan::PlayerDropped | 681833 → 6818d0 | 5889f4 → 589480 |
+
+The changes are consistent with [emission after the first user](../vc6/emission-order.md).
+For example, SoD calls the comparator from a sort template. Complete
+calls it twice inside `loadCampaignList` and places it directly after
+that function. Complete calls all three player update methods from
+`HandleNetMsg` and emits them in Dreamcast definition order (lines
+1484, 1492 and 1500). Keep their observed optimized positions.
+
+### The throw records
+
+All 71 unmapped selection-2 bodies have a local reference in the
+saved optimized objects. Following references through weak aliases,
+vtables, exception records and other helpers reaches 40 unmapped
+ordinary parents. The 26 proposed earlier emitting objects have
+no reference to the proposed symbol in the optimized input. Varying
+their presence or moving them earlier requires a corresponding change
+to the calling code or metadata.
+
+The 14 previously uncertain entries all have SoD evidence. Ten
+deleting destructors are visible through vtables installed by their
+constructors. In slot order 561, 1080, 3296, 3303, 4257, 4265, 5134,
+5549, 6807 and 7392, they resolve to 0x464720, 0x494510, 0x567ca0,
+0x5684d0, 0x5ce260, 0x5ce3c0, 0x62e280, 0x64aa20, 0x6cd760 and
+0x72b5b0. The two stream failures account for the remaining four.
+
+| SoD operation | Throw record | Destructor | Copy constructor |
+| --- | --- | --- | --- |
+| read at 0x5ce1b0 | 0x7e75b8 | 4258 at 0x5ce2b0 | 4259 at 0x5cf790 |
+| write at 0x5ce310 | 0x7e7610 | 4266 at 0x5ce410 | 4267 at 0x5cf7e0 |
+
+The first catchable type of each throw names its copy constructor.
+Both copies belong between `_Construct` at 0x5cf730 and the pair
+destructor at 0x5cf830 in SoD. The earlier trial placed them next
+to their destructors. SoD establishes their order in that build.
+Release template emission remains a hypothesis.
+
+### Constrain omissions through the callers
+
+Of 802 paired unmapped ordinary externals, 12 cross a fixed anchor
+after setting aside the seven first-use cases. Keep 4814, the
+`TRmgObjectPropertiesRef` constructor, because 5137 references it.
+The other 11 have no incoming optimized references. Allow them as
+possible expansions at all uses. The strongest leads are as follows.
+
+* The traits constructor takes the address of the creature bank level
+  constructor (1754) at SoD 0x4d5015, resolving to 0x4d5090. Both
+  Dreamcast definitions have line 25. Dreamcast and Mac emit traits
+  first, then level. Complete expands the level initialization.
+* The message constructors at 6000–6004 and handlers at 6023–6024
+  match SoD bodies at 0x66b4c0, 0x681ca0, 0x66b4f0, 0x66b540,
+  0x66bb40, 0x6809b0 and 0x680b00. Each follows a caller or a run of
+  helpers for that caller. Dreamcast places 6001, 6004, 6023 and 6024
+  before their callers (lines 544, 730, 1346 and 1355).
+* `CNewPlayerUpdateProc::HeaderRequested` (6023) calls
+  `_Construct<SHeaderRequest>` (6251) at +0x84. Only this caller
+  needs the copy. SoD's other two paths go through allocator::construct.
+  Complete's `_Ucopy` and `_Ufill` inline the two DWORD copies at
+  0x48dc21 and 0x48dc63. Keep 6023 and 6251 together.
+* Separately, the width and height getters in random_object_placer
+  (5130 and 5131) have no incoming optimized references. SoD emits
+  the pair at 0x630150 and 0x630170 after the templates. Vary them
+  together.
+
+**Provisional addition.** Dreamcast newgame.cpp line 337 names the
+empty `game::SetupNetPlayerNames()` between `InitNewGame` and
+`ShowScenInfo`. SoD retains the same gap at 0x5c5200, 0x5c56a0
+and 0x5c56c0. The middle body matches all 19 bytes of `SetupTowns`
+at 0x552970. Use that ordinary member's optimized key (16, 0) in a
+replay before slot 4162. There is no live Complete address claim.
+
+### Joint replay
+
+Starting with the 041b7a0bf snapshot, the following uses the
+recovered adapter order and the corrected SoD stream order. The extra
+row uses section -1 only as an identifier in the temporary snapshot.
+
+```sh
+awk -F '\t' 'BEGIN { OFS="\t" }
+    $8 == "?SetupTowns@game@@QAEXXZ" { size=$3; relocs=$4; selection=$5 }
+    $8 ~ /^\?ShowScenInfo@game@@/ {
+        print "newgame.obj", -1, size, relocs, selection, 0, "-", "?SetupNetPlayerNames@game@@QAEXXZ"
+    }
+    { print }' build/icf-stock-fold-order.tsv > build/icf-setup.tsv
+
+for pair in 161:318 334:437 330:334 331:330 335:331 337:335 350:337 \
+            355:350 356:355 359:356 360:359 339:456 340:339 362:340 363:362 440:451
+do
+    printf 'move\tobjecttype.obj\t%s\t%s\n' "${pair%:*}" "${pair#*:}"
+done > build/icf-throw-order.tsv
+printf 'move\tresourcemanager.obj\t8\t6\n' >> build/icf-throw-order.tsv
+homm3 verify icf-array build/icf-setup.tsv --edits build/icf-throw-order.tsv \
+    --solve --enumerate 150 --vary-unmapped 43 1754 3387 4162 5131+5132 \
+    6001 6002 6003 6004 6005 6024+6252 6025 6164
+```
+
+Including the new member shifts all later slot arguments by one.
+Varying its presence along with the other 12 choices covers 54 ×
+8,192 = **442,368 trials** in **86 partial sorts**. The experimental
+RMG object with its destructor restored after section 319 gives the
+same trial count in **135 partial sorts**. In the latter input,
+subtract one from all slot arguments after 4162.
+
+Neither family needs a full replay. In both, every trial with
+`AdjustHue`, `AdjustSaturation` or `AdjustValue` in the middle fails
+at 0x50ac00, every `getSize` trial fails at 0x61486d and every
+`AdjustHSV` trial fails at 0x54d120. These exclusions depend on the
+other emitted entries, sort keys, fold membership and library order.
+They do not require any change to the original order of core functions.
