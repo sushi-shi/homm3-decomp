@@ -891,6 +891,8 @@ public:
     {
         m_resourceDisplay = pResourceDisplay;
     }
+
+protected:
     virtual void HandleGiftMsg(CNetMsg* pNetMsg) OVERRIDE;
 };
 SIZE(CTownNetMsgHandler, 0x10);

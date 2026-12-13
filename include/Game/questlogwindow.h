@@ -38,7 +38,10 @@ public:
     virtual ~TQuestLogWindow();
     virtual int WindowHandler(message& msg);
 
+private:
     void UpdateQuestLocator(int i);
+
+public:
     void UpdateQuestLocators();
 };
 SIZE(TQuestLogWindow, 0x74);

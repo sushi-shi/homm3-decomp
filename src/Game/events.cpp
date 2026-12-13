@@ -1599,7 +1599,7 @@ DC_ADDRESS(0x09312c, 0x16a)
 MAC_ADDRESS(0x0adb98, 0x318)
 OD_ADDRESS(0x51b330, 0x1f2)
 DC_LOC(1769, 47)
-void advManager::DoEventFountain(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::DoEventFountain(hero* current_hero, NewmapCell* cell,
                                  bool human_player)
 {
     cell->SetCellVisited(current_hero->playerOwner);
@@ -1904,7 +1904,7 @@ DC_ADDRESS(0x093b18, 0xde)
 MAC_ADDRESS(0x0aec78, 0x170)
 OD_ADDRESS(0x51c210, 0x12c)
 DC_LOC(2069, 26)
-void advManager::DoEventLeanTo(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::DoEventLeanTo(hero* current_hero, NewmapCell* cell,
                                bool human_player)
 {
     short itemId = cell->GetItemId();
@@ -1964,8 +1964,6 @@ void advManager::DoEventLibrary(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
-// NewmapCell has its CodeView-proven ExtraInfoUnion base; event handlers
-// take that base directly.
 DC_ADDRESS(0x093d34, 0x7a)
 MAC_ADDRESS(0x0af094, 0x114)
 DC_LOC(2140, 12)
@@ -2044,7 +2042,7 @@ DC_ADDRESS(0x093f6c, 0x11c)
 MAC_ADDRESS(0x0af4d8, 0x330)
 OD_ADDRESS(0x51c940, 0x16e)
 DC_LOC(2220, 33)
-void advManager::DoEventMagicSpring(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::DoEventMagicSpring(hero* current_hero, NewmapCell* cell,
                                     bool human_player)
 {
     gpGame->SetInfoFlag(MagicSpringInfo, giCurPlayer);
@@ -2082,7 +2080,7 @@ DC_ADDRESS(0x094088, 0x140)
 MAC_ADDRESS(0x0af808, 0x304)
 OD_ADDRESS(0x51cb50, 0x155)
 DC_LOC(2259, 34)
-void advManager::DoEventMagicWell(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
                                   bool human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL) {
@@ -2229,15 +2227,15 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
     gpGame->ClaimMine(cell->extraInfo, giCurPlayer, const_normal_action);
 }
 
-// SoD 3.1 /Od 0x51d290 form: the item id read in place and amount set in
-// an if/else. Dead in retail there too (unconfirmed in Complete), not
-// restored: an unread dword at cell+0x1e in the dialog arm, where SoD's
-// cell is a NewmapCell (HD agrees) and ours an ExtraInfoUnion.
+// The SoD reward dialog reads the cell's object type at +0x1e.
+// Dreamcast and the SoD jump order agree on NewmapCell* even for
+// the neighboring events that only read its packed base.
 VA(0x004a3bc0, 0xDC)
 DC_ADDRESS(0x0944d4, 0xc8)
 MAC_ADDRESS(0x0b0298, 0x168)
+OD_ADDRESS(0x51d290, 0x10b)
 DC_LOC(2423, 29)
-void advManager::DoEventMysticalGarden(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::DoEventMysticalGarden(hero* current_hero, NewmapCell* cell,
                                        bool human_player)
 {
     // Retail records the visit before the empty-garden branch; Dreamcast's
@@ -2258,10 +2256,13 @@ void advManager::DoEventMysticalGarden(hero* current_hero, ExtraInfoUnion* cell,
         amount = 500;
     else
         amount = 5;
-    if (human_player)
+    if (human_player) {
+        // Dead in retail (never read; SoD 3.1 /Od 0x51d342, unconfirmed in Complete):
+        TAdventureObjectType objectType = cell->type;
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MYSTICAL_GARDEN],
                      NORMAL_DIALOG_DEFAULT, -1, -1, resource, amount, -1, 0,
                      -1, 0, -1, 0);
+    }
     current_hero->GiveResource(resource, amount);
     cell->SetGardenEmpty();
 }
@@ -2769,7 +2770,7 @@ DC_ADDRESS(0x095650, 0x1ac)
 MAC_ADDRESS(0x0b1d30, 0x244)
 OD_ADDRESS(0x51edb0, 0x1b9)
 DC_LOC(2996, 36)
-void advManager::DoEventSkeleton(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::DoEventSkeleton(hero* current_hero, NewmapCell* cell,
                                  bool human_player)
 {
     if (cell->SkeletonHasTreasure()) {
@@ -3205,7 +3206,7 @@ MAC_ADDRESS(0x0b33bc, 0x480)
 OD_ADDRESS(0x5203c0, 0x302)
 DC_LOC(3454, 73)
 void advManager::DoEventTreeOfKnowledge(hero* current_hero,
-                                        ExtraInfoUnion* cell,
+                                        NewmapCell* cell,
                                         bool human_player)
 {
     short itemId = cell->GetItemId();
@@ -3283,7 +3284,7 @@ DC_ADDRESS(0x096784, 0x210)
 MAC_ADDRESS(0x0b383c, 0x204)
 OD_ADDRESS(0x520790, 0x1ab)
 DC_LOC(3533, 39)
-void advManager::DoEventWagon(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::DoEventWagon(hero* current_hero, NewmapCell* cell,
                               bool human_player)
 {
     cell->SetCellVisited(current_hero->playerOwner);
@@ -3722,7 +3723,7 @@ DC_ADDRESS(0x097628, 0x224)
 MAC_ADDRESS(0x0b4954, 0x39c)
 OD_ADDRESS(0x521b40, 0x209)
 DC_LOC(3970, 63)
-void advManager::DoEventWarSchool(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::DoEventWarSchool(hero* current_hero, NewmapCell* cell,
                                   bool human_player)
 {
     if (current_hero->WarSchoolFlags & (1 << cell->extraInfo)) {
@@ -3785,7 +3786,7 @@ DC_ADDRESS(0x09784c, 0x250)
 MAC_ADDRESS(0x0b4cf0, 0x274)
 OD_ADDRESS(0x521dd0, 0x1e9)
 DC_LOC(4039, 45)
-void advManager::do_event_warrior_tomb(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::do_event_warrior_tomb(hero* current_hero, NewmapCell* cell,
                                     bool human_player)
 {
     if (human_player) {
@@ -3832,7 +3833,7 @@ DC_ADDRESS(0x097a9c, 0xde)
 MAC_ADDRESS(0x0b4f64, 0x128)
 OD_ADDRESS(0x5220d0, 0xcd)
 DC_LOC(4090, 20)
-void advManager::do_event_water_wheel(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::do_event_water_wheel(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
     int gold = cell->get_wheel_gold();
@@ -3890,7 +3891,7 @@ DC_ADDRESS(0x097cac, 0x11a)
 MAC_ADDRESS(0x0b52d8, 0x140)
 OD_ADDRESS(0x522380, 0xe2)
 DC_LOC(4144, 20)
-void advManager::do_event_windmill(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::do_event_windmill(hero* current_hero, NewmapCell* cell,
                                  bool human_player)
 {
     short amount = cell->get_windmill_amount();
@@ -3918,7 +3919,7 @@ DC_ADDRESS(0x097dc8, 0x1da)
 MAC_ADDRESS(0x0b5418, 0x334)
 OD_ADDRESS(0x522530, 0x1dd)
 DC_LOC(4170, 31)
-void advManager::do_event_witch_hut(hero* current_hero, ExtraInfoUnion* cell,
+void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                                  bool human_player)
 {
     // Guard clauses keep all four dialogs, with getSecondarySkill and getText
