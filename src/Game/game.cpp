@@ -1590,17 +1590,18 @@ MAC_ADDRESS(0x0cd64c, 0x128)
 DC_LOC(1802, 26)
 int playerData::NextHero()
 {
+    int i;
     int start = FindHero(currHero);
 
-    for (int i = start + 1; i < numHeroes; i++) {
+    for (i = start + 1; i < numHeroes; i++) {
         hero* this_hero = gpGame->GetHero(heroes[i]);
         if (this_hero->IsMobile() && !this_hero->IsSleeping)
             return heroes[i];
     }
-    for (int j = 0; j <= start; j++) {
-        hero* this_hero = gpGame->GetHero(heroes[j]);
+    for (i = 0; i <= start; i++) {
+        hero* this_hero = gpGame->GetHero(heroes[i]);
         if (this_hero->IsMobile() && !this_hero->IsSleeping)
-            return heroes[j];
+            return heroes[i];
     }
     return -1;
 }
@@ -2615,9 +2616,8 @@ void SavedGameHeader::Reset()
     m_numDeadPlayers = gpGame->numDeadPlayers;
     memcpy(m_deadPlayer, gpGame->playerDead, sizeof(m_deadPlayer));
 
-    int* human = m_humanPlayer;
     for (int i = 0; i < kNumPlayers; ++i)
-        *human++ = gpGame->player[i].IsHuman();
+        m_humanPlayer[i] = gpGame->player[i].IsHuman();
 }
 
 // Complete serializes the expanded snapshot through its abstract stream.
@@ -4085,21 +4085,20 @@ void game::SetupFirstPlayer()
 {
     // DC locals: startingPos, localPlayer. The calls at dc 0xab8f8 and
     // 0xab942 name IsHuman and GetLocalPlayerGamePos.
-    int startingPos = 0;
-    while (startingPos < kNumPlayers) {
+    int startingPos = -1;
+    for (startingPos = 0; startingPos < kNumPlayers; ++startingPos) {
         if (IsHuman(startingPos))
             break;
-        ++startingPos;
     }
 
     giCurPlayer = startingPos;
-    gpCurPlayer = &player[startingPos];
-    giCurPlayerBit = static_cast<unsigned char>(1 << startingPos);
+    gpCurPlayer = &player[giCurPlayer];
+    giCurPlayerBit = static_cast<unsigned char>(1 << giCurPlayer);
 
     int localPlayer = GetLocalPlayerGamePos();
-    giCurWatchPlayer = localPlayer;
     giCurWatchPlayerBit = static_cast<unsigned char>(1 << localPlayer);
-    g_playerTurn = startingPos;
+    giCurWatchPlayer = localPlayer;
+    g_playerTurn = giCurPlayer;
 }
 
 DC_ADDRESS(0x0ab96c, 0x66)
@@ -6884,10 +6883,11 @@ DC_LOC(7289, 84)
 void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool check_end_game)
 {
     town* thisTown = &townPool[townId];
-    long old_owner = thisTown->playerOwner;
     long i;
-    if (old_owner == newPlayerOwner)
+    long old_owner;
+    if (thisTown->playerOwner == newPlayerOwner)
         return;
+    old_owner = thisTown->playerOwner;
 
     if (!gbInNewGameSetup && !bIsRemoteMove)
         record_claim_town(townId, newPlayerOwner);
@@ -6925,7 +6925,7 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
             ::CheckEndGame(0);
 
         SetVisibility(townPool[townId].mapX, townPool[townId].mapY,
-                      townPool[townId].mapZ, newPlayerOwner, 5, false);
+                      townPool[townId].mapZ, newPlayerOwner, 5, bIsRemoteMove);
 
         if (thisTown->townType == TOWN_TOWER) {
             if (thisTown->HasBuilding(EXTRA_0_ID, false))
@@ -7381,9 +7381,9 @@ MAC_ADDRESS(0x0de078, 0x308)
 DC_LOC(7898, 57)
 int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
 {
+    int i;
     const playerData& p = player[iWhichPlayer];
     int iGold = 0;
-    int i;
 
     for (i = 0; i < minePool.size(); ++i) {
         if (minePool[i].playerOwner == iWhichPlayer && minePool[i].type == GOLD)
@@ -7418,9 +7418,9 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
     }
 
     if (sSetup.handicap[iWhichPlayer] == NEW_MAP_HANDICAP_MILD)
-        return static_cast<int>(iGold * 0.85);
-    if (sSetup.handicap[iWhichPlayer] == NEW_MAP_HANDICAP_SEVERE)
-        return static_cast<int>(iGold * 0.7);
+        iGold = static_cast<int>(iGold * 0.85);
+    else if (sSetup.handicap[iWhichPlayer] == NEW_MAP_HANDICAP_SEVERE)
+        iGold = static_cast<int>(iGold * 0.7);
     return iGold;
 }
 
@@ -7739,20 +7739,22 @@ VA(0x004c86a0, 0xD5)
 MAC_ADDRESS(0x0df2e4, 0x164)
 void game::replace_recruit(int playerPos, long recruitSlot)
 {
-    THeroClass otherClass = kNumHeroClasses;
+    THeroClass otherClass;
+    THeroID heroId;
     playerData* pPlayer = &player[playerPos];
+    otherClass = kNumHeroClasses;
     if (pPlayer->recruits[1 - recruitSlot] != eHeroNone)
     {
         otherClass = GetHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
     }
 
-    THeroID heroId = GetNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
+    heroId = GetNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     pPlayer->recruits[recruitSlot] = heroId;
-    if (heroId != eHeroNone) {
-        heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
-        heroPool[heroId].mana = static_cast<short>(heroPool[heroId].GetMaxMana());
-        SetRandomHeroArmies(heroId, 0, true);
-    }
+    if (heroId == eHeroNone)
+        return;
+    heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
+    heroPool[heroId].mana = static_cast<short>(heroPool[heroId].GetMaxMana());
+    SetRandomHeroArmies(heroId, 0, true);
 }
 
 // Inlined in NewMap and PerWeek. The DC neutral recruit pair
