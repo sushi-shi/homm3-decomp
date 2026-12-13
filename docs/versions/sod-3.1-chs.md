@@ -90,6 +90,20 @@ the word scan at 0x5337bd behind an unconditional jump. English 3.1
 at 0x4b5bd0 and Complete at 0x4b5a10 both run the scan. Their 111
 bytes agree after masking addresses.
 
+**[Chinese] Widget drawing guards.** Two widget painters gained checks
+that the English builds lack. The Chinese `textWidget::Draw` at 0x6cd570
+narrows the width it passes to `DrawBoundedString` (0x6cd5f9–0x6cd633):
+when the right edge would reach column 800 and `800 - 2 * left` is
+positive, the string is bounded by that value, so a label near the right
+edge wraps inside a window centred on the screen. English SoD 3.0
+(0x5bd290), 3.1 (0x5bd2c0), 3.2 (0x5bca10) and Complete (0x5bc5f0) pass
+the widget's own width; their 146 bytes agree after masking addresses.
+The Chinese `iconWidget::Draw` at 0x586e10 returns at 0x586e19 when the
+frame index is negative. English SoD 3.0 (0x4ea800), 3.1 (0x4eb040), 3.2
+(0x4eac20) and Complete (0x4eab40) draw without the test, over 1,200
+equal bytes. With either check added, the shared source matches the
+Chinese body exactly.
+
 ## Town spells
 
 **[3.1] Conflux Grail.** In `town::GiveSpells`, an eligible hero with a
