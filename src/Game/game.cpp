@@ -738,10 +738,10 @@ MAC_ADDRESS(0x0cb6a8, 0x214)
 DC_LOC(964, 56)
 int game::SaveMinePool(TAbstractFile* outfile)
 {
-    int count;
     int x;
-    unsigned char uchar_buffer;
     char char_buffer;
+    unsigned char uchar_buffer;
+    int count;
 
     uchar_buffer = minePool.size();
     count = writeScalar(outfile, uchar_buffer);
@@ -836,10 +836,10 @@ MAC_ADDRESS(0x0cbab4, 0x1c8)
 DC_LOC(1072, 39)
 int game::SaveGarrisonPool(TAbstractFile* outfile)
 {
-    int count;
     int x;
-    unsigned char uchar_buffer;
     char char_buffer;
+    unsigned char uchar_buffer;
+    int count;
 
     uchar_buffer = garrisonPool.size();
     count = writeScalar(outfile, uchar_buffer);
@@ -867,7 +867,7 @@ int game::SaveGarrisonPool(TAbstractFile* outfile)
         if (count < sizeof(uchar_buffer))
             return -1;
 
-        writeValue<unsigned char>(outfile, garrisonPool[x].m_removableTroops);
+        writeValue<char>(outfile, garrisonPool[x].m_removableTroops);
     }
     return 0;
 }
@@ -937,11 +937,11 @@ MAC_ADDRESS(0x0cbf08, 0x260)
 DC_LOC(1178, 54)
 int game::SaveBoatPool(TAbstractFile* outfile)
 {
+    int x;
+    char char_buffer;
+    unsigned char uchar_buffer;
     unsigned short ushort_buffer;
     int count;
-    int x;
-    unsigned char uchar_buffer;
-    char char_buffer;
 
     uchar_buffer = boatPool.size();
     count = writeScalar(outfile, uchar_buffer);
@@ -976,8 +976,7 @@ int game::SaveBoatPool(TAbstractFile* outfile)
             return -1;
 
         char_buffer = boatPool[x].occupied;
-        count = writeScalar(outfile, char_buffer);
-        if (count < sizeof(char))
+        if (outfile->write(&char_buffer, sizeof(char_buffer)) < sizeof(char))
             return -1;
         if (!boatPool[x].save(outfile))
             return -1;
@@ -1315,18 +1314,25 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 // native bitset bounds check and reproduces the scalar-buffer homes. A
 // direct member.test(bit) changes the packed-bit update from retail's eight
 // instructions to eleven (98.21%).
+// Evidence: the SoD 3.1 /Od body (0x53c300) declares x, the four buffers and
+// count in this order, writes puzzle_guess without count and calls
+// writePackedBits out of line. It writes each buffer through the stream
+// directly; writeScalar has no SoD body. Doing that here and in the pool
+// savers (41 sites) makes them /Od-exact but moves TransmitSaveGame's handle
+// state (100 -> 99.98%, exact 2..4 handles further), so the calls stay
+// until this unit's scalar readers and writers are converted together.
 VA(0x004ba670, 0x36A)
 DC_ADDRESS(0x0a55a8, 0x3f0)
 MAC_ADDRESS(0x0ccd7c, 0x4fc)  // anchor-global
 DC_LOC(1548, 117)
 int playerData::save(TAbstractFile* outfile)
 {
-    unsigned long uint_buffer;
-    int int_buffer;
-    int count;
     int x;
-    unsigned char uchar_buffer;
     char char_buffer;
+    unsigned char uchar_buffer;
+    int int_buffer;
+    unsigned long uint_buffer;
+    int count;
 
     char_buffer = color;
     count = writeScalar(outfile, char_buffer);
@@ -1372,8 +1378,7 @@ int playerData::save(TAbstractFile* outfile)
     if (count < sizeof(char))
         return -1;
 
-    count = outfile->write(&puzzle_guess, sizeof(puzzle_guess));
-    if (count < sizeof(puzzle_guess))
+    if (outfile->write(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
         return -1;
 
     char_buffer = iDeathCountDown;
@@ -2320,11 +2325,11 @@ MAC_ADDRESS(0x0cee2c, 0x194)
 DC_LOC(2564, 40)
 int game::SaveRumours(TAbstractFile* outfile)
 {
-    int rumour_list_size;
     int count;
-    TRumour* rit;
-    std::string current_rumour(cCurRumour);
     char bool_buffer;
+    std::string current_rumour(cCurRumour);
+    int rumour_list_size;
+    TRumour* rit;
 
     count = saveString(outfile, current_rumour);
     if (count < 0)
