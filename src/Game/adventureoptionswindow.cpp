@@ -79,15 +79,11 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(RolloverWidget);
 
-    widget** first = Widgets.begin();
-    if (first != Widgets.end()) {
-        widget** it = Widgets.begin();
-        do {
-            if (*it)
-                AddWidget(*it, -1);
-            else
-                MemError();
-        } while (++it != Widgets.end());
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            AddWidget(*it, -1);
+        else
+            MemError();
     }
 
     if (gpGame->GetCurrHeroId() == -1) {
