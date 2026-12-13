@@ -1412,6 +1412,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
 VA(0x00486440, 0x145)
 DC_ADDRESS(0x07d22c, 0x148)
 MAC_ADDRESS(0x0944d8, 0x170)
+OD_ADDRESS(0x4f0090, 0xe9)
 DC_LOC(147, 49)
 void SCampaign::DoPreLoadCustomization() const
 {
