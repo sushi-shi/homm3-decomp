@@ -1790,6 +1790,11 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
     std::vector<hero> heroes;
     std::vector<HeroPlaceholderData> placeholders =
         gpGame->worldMap.m_heroPlaceholders;
+    unsigned int placeholderIndex;
+    int carried;
+    HeroPlaceholderData* placeholder;
+    hero* carriedHero;
+    CObject* object;
     int triggerX;
     int triggerY;
     if (placeholders.size() == 0)
@@ -1801,15 +1806,12 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
     if (slot >= 0)
         heroes = campaign->getCrossoverHeroes(slot);
 
-    HeroPlaceholderData* placeholder;
-    unsigned int placeholderIndex;
     for (placeholderIndex = 0; placeholderIndex < placeholders.size();
          ++placeholderIndex) {
         placeholder = &placeholders[placeholderIndex];
         if (placeholder->m_heroId == -1)
             continue;
 
-        int carried;
         for (carried = heroes.size(); carried--;) {
             if (heroes[carried].id == placeholder->m_heroId)
                 break;
@@ -1817,22 +1819,23 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
         if (carried >= 0)
             heroes.erase(heroes.begin() + carried);
 
-        hero* carriedHero = campaign->findCrossoverHero(placeholder->m_heroId);
+        carriedHero = campaign->findCrossoverHero(placeholder->m_heroId);
         if (carriedHero)
             initializeCrossoverHero(placeholder, carriedHero);
     }
 
-    if (heroes.size() != 0) {
+    if (heroes.size() > 0) {
         for (placeholderIndex = 0; placeholderIndex < placeholders.size();
              ++placeholderIndex) {
             placeholder = &placeholders[placeholderIndex];
-            if (placeholder->m_heroId == -1
-                && static_cast<signed char>(placeholder->m_owner) == player) {
-                initializeCrossoverHero(placeholder, &heroes[0]);
-                heroes.erase(heroes.begin());
-                if (heroes.size() == 0)
-                    break;
-            }
+            if (placeholder->m_heroId != -1)
+                continue;
+            if (static_cast<signed char>(placeholder->m_owner) != player)
+                continue;
+            initializeCrossoverHero(placeholder, &heroes[0]);
+            heroes.erase(heroes.begin());
+            if (heroes.size() == 0)
+                break;
         }
     }
 
@@ -1846,7 +1849,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
             for (placeholderIndex = 0; placeholderIndex < placeholders.size();
                  ++placeholderIndex) {
                 placeholder = &placeholders[placeholderIndex];
-                CObject* object = placeholder->m_object;
+                object = placeholder->m_object;
                 object->FindTrigger(triggerX, triggerY);
                 if (triggerX == lossHero.x && triggerY == lossHero.y
                     && object->z == lossHero.z) {
