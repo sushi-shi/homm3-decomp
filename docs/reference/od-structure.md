@@ -182,9 +182,11 @@ the old `ignore` label. Both builds match.
 frame puts `cTemp`, `cCore` and `cCoreSave` at offsets −0x264, −0x4bc
 and −0x714. Dreamcast gives their names and separates the line count
 at line 306 from the comparison at 307. Complete and Dreamcast compare
-the count directly. Chinese SoD subtracts two at 0x6c9d97 immediately
-after calling `LineLength`. That subtraction reproduces all 1,223
-relocation-masked bytes at 0x6c99c0 and belongs only on the SoD branch.
+the count directly. Chinese SoD adds two at 0x5334a8 in `LineLength`
+and cancels that adjustment at 0x6c9d97 in `OnKeyPress`. Both bodies
+match (516 and 1,223 bytes). English SoD 3.0, 3.1 and 3.2 all use the
+direct comparison. See the [version notes](../versions/sod-3.1-chs.md)
+for the addresses and the other callers.
 
 Dreamcast's `TSingleSelectionWindow::EOtherWidgetIDs` puts
 `PLAYER_NAME_EDIT_1` through `_8` at 291–298. Complete's constructor,
@@ -410,14 +412,10 @@ right, the identity rests on emission order) or `unpaired`.
 changes. They stay in the overall SoD total. The shared-source
 comparison reports them separately.
 
-- In the localizer's double-byte font code, `font::DrawStringExecute`,
-  `LineLength`, `LineWidth`, `LongestLineWidth`, `LongestWrappedLineWidth`,
-  `fillLinesVector` step over a byte above 0xa0 (found by scanning every
-  paired /Od body for `cmp reg, 0xa0` that ours lacks; no other function
-  has it). The font constructor allocates glyph buffers and
-  `DrawCursor` passes the address of the character.
-- Chinese SoD adjusts the line count in
-  [text entry](#shared-forms-in-text-entry-and-the-lobby).
+The [functional differences](../versions/sod-3.1-chs.md) cover the nine
+Chinese font functions, the related text-entry adjustment and the Conflux
+Grail spell rules. The latter agree across both 3.1 builds and change in
+English 3.2. The notes also track differences still under investigation.
 
 `widget::widget(short x6)` was listed too, as zeroing three more fields
 and an `ostringstream` report; the three fields are Complete's own, stored

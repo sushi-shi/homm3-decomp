@@ -1,0 +1,106 @@
+# Functional differences between Chinese SoD 3.1 and English Complete 4.0
+
+This ledger follows the HoMM2 version notes. Record a difference here
+when the two games perform different operations. Include the affected
+input, the effect in each build and the native evidence. Check another
+release when possible. A different compiler, build date or match score
+alone cannot identify a change in behavior.
+
+| Classification | Evidence |
+| --- | --- |
+| **[3.1]** | Chinese and English SoD 3.1 agree. English SoD 3.2 and Complete differ from them. |
+| **[Chinese]** | The change belongs to the Chinese text implementation. English SoD 3.1 provides a control. |
+| **[Complete]** | An edition-specific operation in Complete. |
+| **[Unclassified]** | The two targets differ. The cause or effect still needs evidence. |
+
+Addresses are Windows virtual addresses in the named executable, with
+image base 0x400000. See the [executable inventory](../reference/retail-versions.md)
+for the images and provenance. The English SoD controls are the unwrapped
+3.0, 3.1 and 3.2 copies. Use the instructions in the relevant bodies for
+comparison. Some PE headers have been rewritten.
+
+## Text entry and layout
+
+**[Chinese] The two extra lines cancel in the edit control.** The Chinese
+implementation of `font::LineLength` returns the number of lines it counted
+plus two. The non-scrolling edit field subtracts two before checking
+`textLines`. For the same counted lines, the field has the same limit as
+the English field. The different wrapping rules can still change how many
+lines a string occupies. Keep these two operations together when porting
+either function.
+
+| Image | `LineLength` entry | `textEntryWidget::OnKeyPress` entry | Check after the call |
+| --- | --- | --- | --- |
+| English SoD 3.0 | 0x4b5510 | 0x5bb8b0 | Compare directly at 0x5bbce8 |
+| English SoD 3.1 | 0x4b59e0 | 0x5bb8e0 | Compare directly at 0x5bbd18 |
+| Chinese SoD 3.1 | 0x5332b0 | 0x6c99c0 | Add two at 0x5334a8, subtract two at 0x6c9d97, compare at 0x6c9da7 |
+| English SoD 3.2 | 0x4b5580 | 0x5bb000 | Compare directly at 0x5bb438 |
+| English Complete 4.0 | 0x4b5820 | 0x5bac50 | Compare directly at 0x5bb088 |
+
+The four English `LineLength` bodies agree over 242 bytes with addresses
+masked. Dreamcast line 307 also compares the count directly. Other Chinese
+callers use the count for different purposes. For example, the calls at
+0x532c6f and 0x532cdd in `DrawBoundedString` feed vertical text placement.
+Keep the subtraction local to the edit control.
+
+**[Chinese] Character measurement and wrapping.** English Complete handles
+one byte at a time. The Chinese code has two distinct byte thresholds.
+
+| Function | Chinese SoD | English Complete |
+| --- | --- | --- |
+| `get_string_width` | 0x5331f0 measures the leading byte and skips the next byte for values **at least** 0xa0. | 0x4b57d0 measures each byte. |
+| `LineWidth` | 0x533540 skips the next byte for values **above** 0xa0. | 0x4b5920 advances by one. |
+| `LongestLineWidth` | 0x533650 checks for a second byte inside the line and after advancing past its end. | 0x4b5990 advances one byte at each step. |
+| `LineLength`, `LongestWrappedLineWidth` | 0x5332b0 and 0x5338d0 check for bytes above 0xa0 when scanning forward and backing up to a break. | 0x4b5820 and 0x4b5a80 walk single bytes in both directions. |
+| `fillLinesVector` | 0x533c5a–0x533cb1 measures one glyph before checking the available width. A byte **at least** 0xa0 consumes a pair. This permits a break between characters without a space. | 0x4b5b90 measures a word before deciding whether it fits. |
+
+**[Chinese] Drawing.** The constructor at 0x531d60 allocates three
+12-by-12 glyph buffers once. Complete's constructor at 0x4b5070 has no
+such allocation. `DrawStringExecute` at 0x5326d0 handles double-byte
+characters where Complete 0x4b5260 draws single bytes. `DrawCursor`
+at 0x532650 supplies the address of a local cursor character to the
+drawer. Complete passes the underscore by value. These drawing paths
+still need reconstruction on the Chinese branch.
+
+## Town spells
+
+**[3.1] Conflux Grail.** In `town::GiveSpells`, an eligible hero with a
+spellbook visiting a Conflux with a Mage Guild and the Grail learns every
+enabled spell in 3.1. The mask check leads straight to `AddSpell` in
+Chinese 0x6cfe22–0x6cfe39 and English 0x5bede1–0x5bedea. English 3.2
+at 0x5be53a–0x5be55d and Complete at 0x5be030 also require the spell
+level to be below Wisdom plus three and exclude Titan's Lightning Bolt.
+The ordinary Mage Guild loop is separate.
+
+## Other observed differences
+
+These are comparisons of native images. Their presence here does not
+mean that the corresponding source has already been recovered.
+
+| Area | Chinese SoD 3.1 | English Complete 4.0 |
+| --- | --- | --- |
+| **[Complete]** Intro and campaign video | `oldmain` at 0x58c710 lacks the third framed intro. The campaign video uses origin 370. | 0x4ee3e0 plays video 30 with `introrim.pcx` after videos 28 and 29 succeed. The campaign video uses origin zero. |
+| **[Unclassified]** Monster recruitment | `monsters_sell_out` passes the actual stack count to `GetArmyName` at 0x52125e in the plural dialog. | 0x4a7250 passes 2 for the plural name. The displayed quantity is still the actual count. A wording difference depends on the name lookup. |
+| **[Unclassified]** Lobby connections | `EnumLobbyConnections` at 0x50e680 passes a null pointer for `GUID_NULL` and the GUID address otherwise. | 0x499900 always passes the address, including for a zero GUID. |
+| **[Unclassified]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair. |
+| **[Unclassified]** Combat animation | `DoBolt` at 0x6a4047 and `Earthquake` at 0x6a7439 send the affected rectangle to `UpdateScreen`. | 0x5a5c20 and 0x5a7c80 first try to scroll to the affected area. They repaint through the combat manager if scrolling did not do so. |
+| **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return. Other failures go through `DDSD`. | The paths in 0x6001d0 return unless the surface was lost. The debug traces alone do not establish an edition change. |
+| **[Unclassified]** AI retreat calculation | 0x448300 scales the saved side value and uses a double-precision sum in the ratio. | 0x41e570 scales the accumulator and converts both ratio operands to float. A changed retreat decision has yet to be demonstrated. |
+
+## Investigated and kept shared
+
+- `FizzleCenter` at 0x5277d0 calls the single save and forward pair
+  at 0x730c00 and 0x730db0. The earlier helper name suggested a different
+  effect. The call targets and eight-frame fade agree with Complete.
+- `openConnectionPath` reports an unreachable cell at 0x611a20. The
+  existing debug trace accounts for it. The early return is shared.
+- The seer hut's empty dialog at 0x663c80 is expanded in place, and the
+  diagonal movement cost at 0x52d4e0 is a local float. Neither establishes
+  a different dialog or movement cost.
+- Both games filter witch-hut skills. The extra widget report is debug
+  code. See the [comparison notes](../reference/od-structure.md#the-ledger).
+
+The [score exceptions](../../config/od_exceptions.tsv) are the reviewed
+subset excluded from the shared-source score. Every definition remains
+in the Chinese target total. Keep source-order and compiler findings in
+[the reconstruction notes](../reference/od-structure.md).

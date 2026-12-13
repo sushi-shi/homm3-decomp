@@ -66,7 +66,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 - Exact in both SoD and Complete (CUR) — 3,249 functions, including 364 identified by position alone in SoD.
 - Whole executable — byte identity has yet to be verified.
 
-The [shared-source comparison](docs/reference/od-structure.md) sets aside 10 reviewed version differences. Of the remaining functions, 605 are unpaired and 1,960 are identified by position alone. Among the 12,229 paired functions, 10,755 reached an exact match (mean MAX 96.60%).
+The [shared-source comparison](docs/reference/od-structure.md) sets aside 11 reviewed version differences. Of the remaining functions, 605 are unpaired and 1,960 are identified by position alone. Among the 12,228 paired functions, 10,755 reached an exact match (mean MAX 96.60%).
 
 <!-- od-match-score:end -->
 
@@ -181,8 +181,10 @@ decomp-complete-4.0 ----> decomp-loki-1.0
 - [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
 
 The two Windows branches share fixes where the original behavior agrees. The
-SoD branch keeps older behavior and Chinese localization. The SoD scores
-above measure the source on the branch you are reading.
+SoD branch keeps older behavior and Chinese localization. The
+[version notes](docs/versions/sod-3.1-chs.md) distinguish those changes
+using the English SoD builds. The SoD scores above measure the source
+on the branch you are reading.
 
 ## Pinned executables
 

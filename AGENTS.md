@@ -415,7 +415,12 @@ retail shows it); an `OD_ADDRESS`-only definition or `#ifdef _DEBUG` block
 needs one (a `debug build only` heading above a function covers its blocks).
 `homm3 build --fast` checks the sources you changed, `homm3 claim-comments`
 the whole tree. Record older behaviour Complete replaced, as a comment only,
-under `SoD 3.1 (replaced in Complete):`.
+under `SoD 3.1 (replaced in Complete):`. For Chinese localization, name
+the Chinese build explicitly. Record each verified behavior difference in
+[the version notes](docs/versions/sod-3.1-chs.md) in the same commit, with
+the affected input, both outcomes and the supporting addresses. Check the
+English SoD builds before attributing a difference to a version change.
+Keep uncertain attribution explicit.
 `homm3 clean` keeps these notes and the comments that explain the game and
 drops evidence: put evidence (addresses, scores, probes, Mac/DC citations)
 in its own paragraph, optionally opened with `Evidence:`, and write behaviour

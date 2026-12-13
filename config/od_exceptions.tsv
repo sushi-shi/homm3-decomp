@@ -4,13 +4,14 @@
 # Each needs the evidence that the difference is the localizer's or a later
 # change, not our source. symbol (pairing key; file-local `name@unit`) or
 # `unit:NAME`<TAB>reason
-?DrawStringExecute@font@@AAEXPBDHPAVBitmap16Bit@@HHW4TColor@1@HHHHH@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
-?LineLength@font@@QBEHPBDH@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
+?DrawStringExecute@font@@AAEXPBDHPAVBitmap16Bit@@HHW4TColor@1@HHHHH@Z	Chinese SoD 0x5326d0 handles double-byte glyphs. Complete at 0x4b5260 draws single bytes.
+?LineLength@font@@QBEHPBDH@Z	Chinese SoD 0x5332b0 advances over double-byte characters and returns count + 2. English SoD 3.1 and Complete return the count directly.
 ?LineWidth@font@@QBEHPBD@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
 ?LongestLineWidth@font@@QBEHPBD@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
 ?LongestWrappedLineWidth@font@@QBEHPBDH@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
-?fillLinesVector@font@@QAEXPBDHAAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
-?get_string_width@font@@QBEJPBD@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
+?fillLinesVector@font@@QAEXPBDHAAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@Z	Chinese SoD 0x533c97 skips a second byte at or above 0xa0 in the word-width loop. Complete measures one byte at a time.
+?get_string_width@font@@QBEJPBD@Z	Chinese SoD 0x53321b consumes two bytes for a first byte >= 0xa0. Complete 0x4b57d0 advances one byte.
 ??0font@@QAE@PBDABUTFontSpec@0@HPAE@Z	Chinese localizer: the /Od constructor allocates the double-byte glyph bitmaps (three 12x12 buffers into globals) once per run; Complete (retail exact) has no such allocation
 ?DrawCursor@font@@QAEXPAVBitmap16Bit@@HHHHHHH_N@Z	Chinese localizer: the /Od body hands DrawCharacter the cursor glyph by address (a char local), as the double-byte drawer reads one or two bytes; Complete (retail exact) passes the byte
-?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	Chinese SoD 0x6c99c0 subtracts two from LineLength before testing textLines. Complete 0x5bac50 and Dreamcast line 307 compare the unadjusted count.
+?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	Chinese SoD 0x6c9d97 cancels the two extra lines returned at 0x5334a8. English SoD 3.1 at 0x5bbd18 and Complete at 0x5bb088 compare directly.
+?GiveSpells@town@@QBEXPAVhero@@@Z	English and Chinese SoD 3.1 teach all enabled spells at a Conflux Grail. English 3.2 and Complete add Wisdom and Titan’s Lightning Bolt checks.
