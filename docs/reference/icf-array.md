@@ -954,3 +954,84 @@ differs by 2,049,194 bytes in the linked view, 2,042,397 in `.text`,
 4,884 in `.rdata` and 1,913 in `.data`. The diagnostic image is
 unchanged. The template grouping above still admits all mapped
 addresses and changes 12 stock winners relative to the diagnostic order.
+
+### Reading the original callers
+
+**Terrain.** In SoD 3.1 the constructor, adjacency helper and transition
+scan all pass the address of the size at painter +0xc to the same point
+methods as the cursor. In the scan there are 25 calls to `x()` and three
+to `y()` on that member. The earlier pairing of 0x6c1980 with a width
+getter fails on its calling convention. It returns with `ret 4`, adding
+the index argument to the pointer from 0x6c2640. All 21 calls in the
+scan use the edge-count vector at EBP − 0x20.
+
+VC6 reproduces both images with the point methods, temporary neighbours
+and tile constructor. The unused provisional paint-terrain getter had
+lost its last caller. Sections 94, 96 and 99 of rmg_terrain disappear
+from the game. Both objects retain every other named body byte for byte.
+
+**Empty methods.** Chinese SoD has only 0xcc bytes at 0x4b7939–0x4b796f
+between `chooseArrowTowerAction` and `ExperienceValueOfStack`. Mac's
+return at 0x71e4c abuts the second method at 0x71e50. Dreamcast puts
+`ComputeDamageModifier` there, returning 1.0. Keep its declaration
+and exclude the stub from Windows (cmbtmgr section 532). Conversely,
+the empty `OnNameSlider` at Dreamcast line 7139 has a counterpart
+between `IsHost` and `OnChatWindowSlider` at SoD 0x682500. Keep that
+definition even though its previous pairing was missing.
+
+**Window manager.** The nine callers of the save at SoD 0x730c00
+all call the fade at 0x730db0. The limits overloads themselves call
+these bodies at 0x445cee and 0x445da2. The two gaps up to the fade
+and release (0x730d50–0x730daf and 0x731167–0x73125f) contain only
+0xcc. Mac has consecutive bodies at 0x20e0f0, 0x20e200 and 0x20e5e0.
+The default 33 at 0x20e2b4 and bound 8 at 0x20e548 identify the
+`FizzleForwardX` operation. The Windows spelling of the save is
+inferred. The earlier pairing by bytes with Dreamcast's non-X save
+does not support emitting two save operations.
+
+The four removed winmgr sections are the two additional definitions
+47 and 53 and their exception handlers 48 and 54. The 141 other named
+bodies in cmbtmgr and 57 in winmgr keep their bytes. Both link logs
+agree with the offline prediction at all 8,845 positions.
+
+| Section | Stock VC6 differing bytes | Diagnostic differing bytes |
+| --- | ---: | ---: |
+| Headers | 1 | 0 |
+| `.text` | 2,057,022 | 0 |
+| `.rdata` | 5,169 | 0 |
+| `.data` | 1,958 | 0 |
+| `.rsrc` | 0 | 0 |
+| Total in linked view | 2,064,150 | 0 |
+
+Stock's entry point is at RVA 0x21a2c4, 16 bytes late. Its raw file
+differs in 2,064,610 bytes. The diagnostic file still differs in 461.
+The diagnostic order needs 109 changes to stock winners. The
+campaign class order above needs 119.
+
+**Conditional search.** Apply the campaign class moves above, then
+insert the [provisional newgame method](#joint-replay) before slot
+4152. Try the compiled objecttype order and the throw-record order
+separately. For each, use the following arguments on the edited input.
+
+```sh
+homm3 verify icf-array build/class-setup.tsv --solve \
+    --vary-unmapped 43 1746 3377 4152 4894+4895 5121+5122 5289
+```
+
+Keep the two connection methods and the two map dimensions in pairs.
+Slot 5289 tests the provisional `setPrimarySkills` boundary. SoD
+0x63b5c0 and 0x63b5da, Mac 0x214acc and 0x214adc and Dreamcast
+0x11e8ba and 0x11e8ca all show two memory copies. The SoD calls go
+straight to 0x761720 for 28 and four bytes respectively.
+
+Seven partial sorts reject all 128 combinations in each order. In
+92 of them `AdjustSaturation` or `AdjustValue` is the midpoint. Both
+give the same upper partition within each order. At 0x50ac00 only
+the spell vector assignment in mapcell can win. The compiled objecttype
+order instead selects the integer vector in rmg. With the (304, 14)
+pivot fixed, allowing any one of the 362 unmapped game entries in the
+upper projection to disappear or change key still fails. The two
+orders require 21,806 and 21,802 key intervals respectively. This
+leaves changes involving other pivots, multiple entries, new higher
+keys from the skipped prefix, different fold membership or library
+loads open.

@@ -549,34 +549,9 @@ void heroWindowManager::ScreenShot()
     gpInputManager->Flush();
 }
 
-// The ordinary non-X interface shares the saved bitmap with the X family;
-// no distinct Complete body is claimed.
-DC_ADDRESS(0x19b4bc, 0x104)
-DC_LOC(1085, 37)
-void heroWindowManager::SaveFizzleSource(int startX, int startY, int width, int height)
-{
-    if (!bShowIt)
-        return;
-    if (startX < 0) {
-        width += startX;
-        startX = 0;
-    }
-    if (startY < 0) {
-        height += startY;
-        startY = 0;
-    }
-    if (startX + width > WINDOW_SCREEN_WIDTH)
-        width = WINDOW_SCREEN_WIDTH - startX;
-    if (startY + height > WINDOW_SCREEN_HEIGHT)
-        height = WINDOW_SCREEN_HEIGHT - startY;
-    if (width <= 0 || height <= 0)
-        return;
-    if (bmpFizzleSource)
-        delete bmpFizzleSource;
-    bmpFizzleSource = new Bitmap16Bit(width, height);
-    bmpFizzleSource->Grab(gpWindowManager->screenBitmap, startX, startY);
-}
-
+// SoD 3.1 has one save/forward pair. All nine callers of 0x730c00
+// use the eight-frame fade at 0x730db0. The SaveFizzleSourceX spelling
+// follows its paired Dreamcast method and the retained Windows callers.
 VA(0x00602cc0, 0xF2)
 DC_ADDRESS(0x19b5c0, 0xaa)
 MAC_ADDRESS(0x20e0f0, 0x110) // MAC_ABSTRACTION_FROM(tokens1:bede0a020786,56.9853): restore the DC-proven bitmap Grab overload; Mac 0x20e1e8 expands its map/width/height/pitch forwarding.
@@ -605,78 +580,6 @@ void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
                                     startX, startY);
         }
     }
-}
-
-// DC proves four frames and a 10ms default for this non-X operation. The
-// retained X interface independently has eight frames and a 33ms default.
-DC_ADDRESS(0x19b66c, 0x28e)
-DC_LOC(1194, 117)
-void heroWindowManager::FizzleForward(int startX, int startY, int width,
-                                     int height, int iFadeTime)
-{
-    const int DEFAULT_FADE_TIME = 10;
-    if (!bShowIt)
-        return;
-    if (startX < 0) {
-        width += startX;
-        startX = 0;
-    }
-    if (startY < 0) {
-        height += startY;
-        startY = 0;
-    }
-    if (startX + width > WINDOW_SCREEN_WIDTH)
-        width = WINDOW_SCREEN_WIDTH - startX;
-    if (startY + height > WINDOW_SCREEN_HEIGHT)
-        height = WINDOW_SCREEN_HEIGHT - startY;
-    if (width <= 0 || height <= 0)
-        return;
-    int iColorCyclingSave = colorCyclingOn;
-    colorCyclingOn = 0;
-    if (iFadeTime == -1)
-        iFadeTime = DEFAULT_FADE_TIME;
-    Bitmap16Bit bmpFizzleTarget(width, height);
-    bmpFizzleTarget.Grab(screenBitmap, startX, startY);
-    for (int frame = 0; frame < 4; ++frame) {
-        unsigned long next_frame_time = GameTime::Get() + iFadeTime;
-        const int factor = (frame << 16) / 4;
-        const unsigned short* src = bmpFizzleTarget.GetMap(0, 0);
-        unsigned short* dst = screenBitmap->GetMap(startX, startY);
-        const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
-        for (int y = 0; y < height; ++y) {
-            unsigned short* d = dst;
-            const unsigned short* s = src;
-            const unsigned short* od = odst;
-            for (int x = 0; x < width; ++x) {
-                const int oldRed = *od & Bitmap16Bit::blue_mask;
-                const int red = *s & Bitmap16Bit::blue_mask;
-                const int oldGreen = *od & Bitmap16Bit::green_mask;
-                const int green = *s & Bitmap16Bit::green_mask;
-                const int oldBlue = *od & Bitmap16Bit::red_mask;
-                const int blue = *s & Bitmap16Bit::red_mask;
-                *d = static_cast<unsigned short>(
-                    ((((red - oldRed) * factor >> 16) + oldRed) & Bitmap16Bit::blue_mask)
-                    | ((((green - oldGreen) * factor >> 16) + oldGreen) & Bitmap16Bit::green_mask)
-                    | ((((blue - oldBlue) * factor >> 16) + oldBlue) & Bitmap16Bit::red_mask));
-                ++d;
-                ++s;
-                ++od;
-            }
-            dst = reinterpret_cast<unsigned short*>(
-                reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
-            src = reinterpret_cast<const unsigned short*>(
-                reinterpret_cast<const unsigned char*>(src) + bmpFizzleTarget.GetPitch());
-            odst = reinterpret_cast<const unsigned short*>(
-                reinterpret_cast<const unsigned char*>(odst) + bmpFizzleSource->GetPitch());
-        }
-        PollSound();
-        BlitToScreenWithPointer(startX, startY, width, height);
-        GameTime::DelayTil(next_frame_time);
-    }
-    bmpFizzleTarget.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    BlitToScreenWithPointer(startX, startY, width, height);
-    colorCyclingOn = iColorCyclingSave;
-    ReleaseFizzleSource();
 }
 
 // E:\gamedcs\winmgr.cpp:1314. Cross-fade the saved fizzle source forward

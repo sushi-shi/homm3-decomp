@@ -2112,15 +2112,6 @@ void combatManager::chooseArrowTowerAction()
     giNextActionGridIndex = Armies[0][target].gridIndex;
 }
 
-// This static legacy interface returns 1.0: the entire SH4 body is rts/fldi1.
-// Complete's attack/defense scaling lives in army's damage bonus/reduction helpers.
-DC_ADDRESS(0x06021c, 0x4)
-DC_LOC(2727, 2)  // DC stub
-float combatManager::ComputeDamageModifier(int attack, int defense)
-{
-    return 1.0f;
-}
-
 // Dreamcast cmbtmgr.cpp:2738..2752; inlined into CalculateGainedExperience.
 // army::Is calls (line 2745), and the defeated-hero bonus (2749/2750).
 DC_ADDRESS(0x060220, 0xf8)
