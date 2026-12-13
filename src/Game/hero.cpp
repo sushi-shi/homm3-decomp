@@ -2125,21 +2125,23 @@ TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
 // caller FIRST, so the helper needs a declaration here. Being only
 // declared is also what keeps /Ob2 from expanding it - retail calls it
 // four times.
-static TSecondarySkill get_skill_award(const hero* current_hero,
-                                       TSkillMastery min_level,
-                                       TSkillMastery max_level,
-                                       TSecondarySkill excluded);
+TSecondarySkill get_skill_award(const hero* current_hero,
+                                TSkillMastery min_level,
+                                TSkillMastery max_level,
+                                TSecondarySkill excluded);
 
-// Mac retains the isLevelUpCampaignOverride member and calls it from both
-// level-up selection paths; its original source spelling is unknown.
+// Mac retains this predicate and calls it from both level-up selection
+// paths; its original source spelling is unknown. SoD 3.1 /Od 0x56fb30 is
+// a file-local function taking the hero (cdecl, no incremental jump),
+// emitted behind CheckLevel.
 MAC_ADDRESS(0x0f66a0, 0x50)
-bool hero::isLevelUpCampaignOverride() const
+static bool isLevelUpCampaignOverride(const hero* current_hero)
 {
     if (!gbInCampaign)
         return false;
     if (gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_YOG)
         return false;
-    return id == eHeroSolmyr;
+    return current_hero->id == eHeroSolmyr;
 }
 
 // The level-up loop. Three TLevelUpWindow locals live in three mutually
@@ -2159,10 +2161,13 @@ MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
 DC_LOC(2147, 188)
 void hero::CheckLevel()
 {
+    char text[200];
     int new_level = GetLevel(experience);
     if (new_level == Level)
         return;
     int levelsGained = new_level - Level;
+    int i;
+    TSecondarySkill skills[LEVEL_UP_SKILL_CHOICES];
     while (Level < new_level) {
         Level++;
         sprintf(gText,
@@ -2179,7 +2184,7 @@ void hero::CheckLevel()
             chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance;
         else
             chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance10P;
-        if (isLevelUpCampaignOverride()) {
+        if (isLevelUpCampaignOverride(this)) {
             if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
                 chances = akHeroClassTraits[eClassBarbarian]
                               .m_gainPrimarySkillChance;
@@ -2195,11 +2200,9 @@ void hero::CheckLevel()
         }
 
         AdjustPrimarySkill(stat, 1);
-        char text[200];
         sprintf(text, "\n%s +1", gStatNames[stat]);
         strcat(gText, text);
 
-        TSecondarySkill skills[LEVEL_UP_SKILL_CHOICES];
         skills[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
                                     eSecSkillNone);
         if (skills[0] == eSecSkillNone)
@@ -2217,7 +2220,7 @@ void hero::CheckLevel()
             skills[1] = get_skill_award(this, eMasteryNone,
                                         eMasteryExpert, skills[0]);
 
-        for (int i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
+        for (i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
             if (skills[i] == eSecSkillWisdom)
                 lastWisdom = static_cast<unsigned char>(Level);
             if (skills[i] == eSecSkillSchoolOfFireMagic ||
@@ -2230,8 +2233,9 @@ void hero::CheckLevel()
         if (!gbInNewGameSetup && playerOwner >= 0 &&
             gpGame->IsLocalHuman(playerOwner)) {
             launch_sample("nwherolv.82m", -1, 3);
-            if (gbRemoteOn)
-                gpCurPlayer->IsLocalHuman();
+            int timeout = 0;
+            if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
+                timeout = 15000;
 
             if (skills[0] == eSecSkillNone) {
                 TLevelUpWindow level_up_window(this, stat, -1, -1);
@@ -2242,7 +2246,7 @@ void hero::CheckLevel()
             } else if (skills[1] == eSecSkillNone) {
                 TLevelUpWindow level_up_window(
                     this, stat,
-                    skills[0] * 3 + 3 + SSLevel[skills[0]], -1);
+                    (skills[0] + 1) * 3 + SSLevel[skills[0]], -1);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
                     giDialogTimeout = 15000;
@@ -2259,8 +2263,8 @@ void hero::CheckLevel()
                 {
                     TLevelUpWindow level_up_window(
                         this, stat,
-                        skills[0] * 3 + 3 + SSLevel[skills[0]],
-                        skills[1] * 3 + 3 + SSLevel[skills[1]]);
+                        (skills[0] + 1) * 3 + SSLevel[skills[0]],
+                        (skills[1] + 1) * 3 + SSLevel[skills[1]]);
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
@@ -2315,7 +2319,7 @@ VA(0x004dad00, 0x283)
 DC_ADDRESS(0x0ccf78, 0x204)
 MAC_ADDRESS(0x0f66f0, 0x3d0)  // anchor-caller + arity
 DC_LOC(2014, 126)
-static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
+TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
 {
     // Dreamcast's local static `schools`, retail .DATA 0x679cbc. NOT const:
     // the loops below read it with a live `mov eax,[esi]` each iteration,
@@ -2324,10 +2328,12 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
         eSecSkillSchoolOfWaterMagic, eSecSkillSchoolOfEarthMagic
     };
+    int skill;
+    int total;
     const THeroClassTraits& classTraits =
         akHeroClassTraits[current_hero->hero_class];
     const bool* skillDisabled = gpGame->m_ssDisabled;
-    if (current_hero->isLevelUpCampaignOverride())
+    if (isLevelUpCampaignOverride(current_hero))
         skillDisabled = g_campaignDisabledSkills;
 
     if (current_hero->numSSs >= kNumSecSkillsPerHero)
@@ -2335,9 +2341,9 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
     if (min_level >= max_level)
         return eSecSkillNone;
 
-    int wisdomGap;
+    int wisdomGap = 3;
     // Dreamcast local: long levels_between_schools.
-    long levels_between_schools;
+    long levels_between_schools = 3;
     if (current_hero->hero_class == eClassCleric ||
         current_hero->hero_class == eClassDruid ||
         current_hero->hero_class == eClassWizard ||
@@ -2363,80 +2369,73 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         return eSecSkillWisdom;
 
     int i;
+    int chance;
     if (current_hero->last_magic_school_level + levels_between_schools <=
             current_hero->Level &&
         excluded != eSecSkillSchoolOfFireMagic &&
         excluded != eSecSkillSchoolOfAirMagic &&
         excluded != eSecSkillSchoolOfWaterMagic &&
         excluded != eSecSkillSchoolOfEarthMagic) {
-        int schoolTotal = 0;
+        total = 0;
         for (i = 0; i < kNumSpellSchools; i++) {
-            TSecondarySkill school = schools[i];
-            if (current_hero->get_secondary_skill(school) < max_level &&
-                current_hero->get_secondary_skill(school) >= min_level &&
-                !skillDisabled[school]) {
-                if (current_hero->get_secondary_skill(school) > 0)
-                    schoolTotal++;
-                else
-                    schoolTotal += classTraits.m_gainSecondarySkillChance[school];
-            }
+            skill = schools[i];
+            if (current_hero->SSLevel[skill] >= max_level ||
+                current_hero->SSLevel[skill] < min_level ||
+                skillDisabled[skill])
+                continue;
+            if (current_hero->SSLevel[skill] > 0)
+                total++;
+            else
+                total += classTraits.m_gainSecondarySkillChance[skill];
         }
-        if (schoolTotal > 0) {
-            int schoolRoll = Random(1, schoolTotal);
+        if (total > 0) {
+            total = Random(1, total);
             for (i = 0; i < kNumSpellSchools; i++) {
-                TSecondarySkill school = schools[i];
-                if (current_hero->get_secondary_skill(school) < max_level &&
-                    current_hero->get_secondary_skill(school) >= min_level &&
-                    !skillDisabled[school]) {
-                    if (current_hero->get_secondary_skill(school) > 0)
-                        schoolRoll--;
-                    else
-                        schoolRoll -=
-                            classTraits.m_gainSecondarySkillChance[school];
-                    if (schoolRoll <= 0)
-                        return school;
-                }
+                skill = schools[i];
+                if (current_hero->SSLevel[skill] >= max_level ||
+                    current_hero->SSLevel[skill] < min_level ||
+                    skillDisabled[skill])
+                    continue;
+                if (current_hero->SSLevel[skill] > 0)
+                    total--;
+                else
+                    total -= classTraits.m_gainSecondarySkillChance[skill];
+                if (total <= 0)
+                    return TSecondarySkill(skill);
             }
         }
     }
 
-    int total = 0;
-    for (i = 0; i < kNumSecSkills; i++) {
-        if (current_hero->get_secondary_skill(TSecondarySkill(i)) < max_level &&
-            current_hero->get_secondary_skill(TSecondarySkill(i)) >= min_level &&
-            i != excluded) {
-            int chance;
-            if (!skillDisabled[i])
-                chance = classTraits.m_gainSecondarySkillChance[i];
-            else
-                chance = 0;
-            if (chance == 0
-                && current_hero->get_secondary_skill(TSecondarySkill(i)) > 0)
-                chance = 1;
-            total += chance;
-        }
+    total = 0;
+    for (skill = 0; skill < kNumSecSkills; skill++) {
+        if (current_hero->SSLevel[skill] >= max_level ||
+            current_hero->SSLevel[skill] < min_level)
+            continue;
+        if (skill == excluded)
+            continue;
+        chance = !skillDisabled[skill]
+            ? classTraits.m_gainSecondarySkillChance[skill] : 0;
+        if (chance == 0 && current_hero->SSLevel[skill] > 0)
+            chance = 1;
+        total += chance;
     }
     if (total == 0)
         return eSecSkillNone;
 
-    int roll = Random(1, total);
-    for (i = 0; i < kNumSecSkills; i++) {
-        if (current_hero->get_secondary_skill(TSecondarySkill(i)) < max_level &&
-            current_hero->get_secondary_skill(TSecondarySkill(i)) >= min_level &&
-            i != excluded) {
-            int chance;
-            if (!skillDisabled[i])
-                chance = classTraits.m_gainSecondarySkillChance[i];
-            else
-                chance = 0;
-            if (chance == 0
-                && current_hero->get_secondary_skill(TSecondarySkill(i)) > 0)
-                chance = 1;
-            roll -= chance;
-            if (roll <= 0) {
-                return TSecondarySkill(i);
-            }
-        }
+    total = Random(1, total);
+    for (skill = 0; skill < kNumSecSkills; skill++) {
+        if (current_hero->SSLevel[skill] >= max_level ||
+            current_hero->SSLevel[skill] < min_level)
+            continue;
+        if (skill == excluded)
+            continue;
+        chance = !skillDisabled[skill]
+            ? classTraits.m_gainSecondarySkillChance[skill] : 0;
+        if (chance == 0 && current_hero->SSLevel[skill] > 0)
+            chance = 1;
+        total -= chance;
+        if (total <= 0)
+            return TSecondarySkill(skill);
     }
     return eSecSkillNone;
 }
