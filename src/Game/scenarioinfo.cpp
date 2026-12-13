@@ -24,6 +24,7 @@
 #include "textresource.h"
 #include "textscroller.h"
 #include "textwdgt.h"
+#include "townmgr.h"
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
@@ -138,7 +139,7 @@ public:
                          windowX + 173, windowY + m_rowIndex * 50 + 124,
                          false, true);
         tinyFont->DrawBoundedString(
-            gTownTypeNames[m_townType + 1], gpWindowManager->screenBitmap,
+            townManager::GetTownTypeName(m_townType), gpWindowManager->screenBitmap,
             windowX + 161, windowY + m_rowIndex * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -172,9 +173,14 @@ public:
             bonusFrame = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            bonusFrame = m_townType == TOWN_CONFLUX ? 3 : m_townType;
+            if (m_townType == TOWN_CONFLUX)
+                bonusFrame = 3;
+            else
+                bonusFrame = m_townType;
             break;
         case NEW_MAP_BONUS_RANDOM:
+            bonusFrame = 10;
+            break;
         case NEW_MAP_BONUS_NONE:
             bonusFrame = 10;
             break;
@@ -208,7 +214,7 @@ public:
     virtual ~CAdvancedOption()
     {
         if (m_heroPortrait)
-            m_heroPortrait->dispose();
+            ResourceManager::Dispose(m_heroPortrait);
     }
 };
 SIZE(CAdvancedOption, 0x60);
@@ -524,8 +530,11 @@ MAC_ADDRESS(0x160514, 0x34)
 DC_LOC(493, 11)
 int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 {
-    if (id == SCENARIO_INFO_ACCEPT_ID)
+    switch (id) {
+    case SCENARIO_INFO_ACCEPT_ID:
         bExitFlag = true;
+        break;
+    }
     return CHeroWindowEx::OnWidgetDeselect(id, bExitFlag);
 }
 
@@ -535,32 +544,25 @@ MAC_ADDRESS(0x160548, 0x158)
 DC_LOC(508, 27)
 void CScenarioInfoDlg::UpdateAllyEnemyFlags()
 {
+    int nextEnemy = 0;
+    int nextAlly = 0;
     int localPlayer = gpGame->GetLocalPlayerGamePos();
-    widget* flag;
-    int i = 0;
-    int nextEnemy = SCENARIO_INFO_ENEMY_FIRST_ID;
-    int nextAlly = SCENARIO_INFO_ALLY_FIRST_ID;
 
-    for (; i < kNumPlayers; ++i) {
-        flag = GetWidget(i + SCENARIO_INFO_ENEMY_FIRST_ID);
-        flag->hide();
-        flag = GetWidget(i + SCENARIO_INFO_ALLY_FIRST_ID);
-        flag->hide();
-
-        if (gpGame->sSetup.playerPos[i] >= 0) {
-            if (gpGame->OnSameTeam(i, localPlayer)) {
-                flag = GetWidget(nextAlly);
-                flag->show();
-                GetWidget(nextAlly)->send_message(
-                    widget::WIDGET_SET_ICON_FRAME, i);
-                ++nextAlly;
-            } else {
-                flag = GetWidget(nextEnemy);
-                flag->show();
-                GetWidget(nextEnemy)->send_message(
-                    widget::WIDGET_SET_ICON_FRAME, i);
-                ++nextEnemy;
-            }
+    for (int i = 0; i < kNumPlayers; ++i) {
+        GetWidget(i + SCENARIO_INFO_ENEMY_FIRST_ID)->hide();
+        GetWidget(i + SCENARIO_INFO_ALLY_FIRST_ID)->hide();
+        if (gpGame->sSetup.playerPos[i] < 0)
+            continue;
+        if (gpGame->OnSameTeam(i, localPlayer)) {
+            GetWidget(nextAlly + SCENARIO_INFO_ALLY_FIRST_ID)->show();
+            GetWidget(nextAlly + SCENARIO_INFO_ALLY_FIRST_ID)->send_message(
+                widget::WIDGET_SET_ICON_FRAME, i);
+            ++nextAlly;
+        } else {
+            GetWidget(nextEnemy + SCENARIO_INFO_ENEMY_FIRST_ID)->show();
+            GetWidget(nextEnemy + SCENARIO_INFO_ENEMY_FIRST_ID)->send_message(
+                widget::WIDGET_SET_ICON_FRAME, i);
+            ++nextEnemy;
         }
     }
 }
