@@ -1151,7 +1151,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                     src += sx - skipped;
 
                 unsigned int remaining = sw;
-                do {
+                for (;;) {
                     assert(runLength > 0);
                     if (runLength > remaining)
                         runLength = remaining;
@@ -1232,7 +1232,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                         break;
                     code = *src++;
                     runLength = *src++ + 1;
-                } while (remaining);
+                }
 
                 lineDst = static_cast<unsigned short*>(static_cast<void*>(
                     static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -1264,7 +1264,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                     src += sx - skipped;
 
                 unsigned int remaining = sw;
-                do {
+                for (;;) {
                     assert(runLength > 0);
                     if (runLength > remaining)
                         runLength = remaining;
@@ -1345,7 +1345,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                         break;
                     code = *src++;
                     runLength = *src++ + 1;
-                } while (remaining);
+                }
 
                 lineDst = static_cast<unsigned short*>(static_cast<void*>(
                     static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -1434,7 +1434,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                         src += sx - skipped;
 
                     unsigned int remaining = sw;
-                    do {
+                    for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
@@ -1458,7 +1458,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                         code = packet >> 5;
                         runLength = (packet & 31) + 1;
                         ++src;
-                    } while (remaining);
+                    }
 
                     lineDst =
                         static_cast<TDstPixel*>(static_cast<void*>(
@@ -1498,7 +1498,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                         src += sx - skipped;
 
                     unsigned int remaining = sw;
-                    do {
+                    for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
@@ -1522,7 +1522,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                         code = packet >> 5;
                         runLength = (packet & 31) + 1;
                         ++src;
-                    } while (remaining);
+                    }
 
                     lineDst =
                         static_cast<TDstPixel*>(static_cast<void*>(
@@ -1615,7 +1615,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                         src += sx - skipped;
 
                     unsigned int remaining = sw;
-                    do {
+                    for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
@@ -1644,7 +1644,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                         code = packet >> 5;
                         runLength = (packet & 31) + 1;
                         ++src;
-                    } while (remaining);
+                    }
 
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                         static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -1681,7 +1681,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                         src += sx - skipped;
 
                     unsigned int remaining = sw;
-                    do {
+                    for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
@@ -1710,7 +1710,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                         code = packet >> 5;
                         runLength = (packet & 31) + 1;
                         ++src;
-                    } while (remaining);
+                    }
 
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                         static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -1805,7 +1805,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                         src += sx - skipped;
 
                     unsigned int remaining = sw;
-                    do {
+                    for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
@@ -1844,7 +1844,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                         code = packet >> 5;
                         runLength = (packet & 31) + 1;
                         ++src;
-                    } while (remaining);
+                    }
 
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                         static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -1881,7 +1881,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                         src += sx - skipped;
 
                     unsigned int remaining = sw;
-                    do {
+                    for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
@@ -1919,7 +1919,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                         code = packet >> 5;
                         runLength = (packet & 31) + 1;
                         ++src;
-                    } while (remaining);
+                    }
 
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                         static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -2042,7 +2042,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                                 src += sx - skipped;
 
                             unsigned int remaining = sw;
-                            do {
+                            for (;;) {
                                 assert(runLength > 0);
                                 if (runLength > remaining)
                                     runLength = remaining;
@@ -2061,7 +2061,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                                 code = packet >> 5;
                                 runLength = (packet & 31) + 1;
                                 ++src;
-                            } while (remaining);
+                            }
                             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                                 static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
                         }
@@ -2135,7 +2135,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                                 src += sx - skipped;
 
                             unsigned int remaining = sw;
-                            do {
+                            for (;;) {
                                 assert(runLength > 0);
                                 if (runLength > remaining)
                                     runLength = remaining;
@@ -2154,7 +2154,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                                 code = packet >> 5;
                                 runLength = (packet & 31) + 1;
                                 ++src;
-                            } while (remaining);
+                            }
                             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                                 static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
                         }
@@ -2230,7 +2230,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                                 src += sx - skipped;
 
                             unsigned int remaining = sw;
-                            do {
+                            for (;;) {
                                 assert(runLength > 0);
                                 if (runLength > remaining)
                                     runLength = remaining;
@@ -2249,7 +2249,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                                 code = packet >> 5;
                                 runLength = (packet & 31) + 1;
                                 ++src;
-                            } while (remaining);
+                            }
                             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                                 static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
                         }
@@ -2323,7 +2323,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                                 src += sx - skipped;
 
                             unsigned int remaining = sw;
-                            do {
+                            for (;;) {
                                 assert(runLength > 0);
                                 if (runLength > remaining)
                                     runLength = remaining;
@@ -2342,7 +2342,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                                 code = packet >> 5;
                                 runLength = (packet & 31) + 1;
                                 ++src;
-                            } while (remaining);
+                            }
                             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                                 static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
                         }
@@ -2446,7 +2446,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                             src += sx - skipped;
 
                         unsigned int remaining = sw;
-                        do {
+                        for (;;) {
                             assert(runLength > 0);
                             if (runLength > remaining)
                                 runLength = remaining;
@@ -2487,7 +2487,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                             code = packet >> 5;
                             runLength = (packet & 31) + 1;
                             ++src;
-                        } while (remaining);
+                        }
 
                         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                             static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -2522,7 +2522,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                             src += sx - skipped;
 
                         unsigned int remaining = sw;
-                        do {
+                        for (;;) {
                             assert(runLength > 0);
                             if (runLength > remaining)
                                 runLength = remaining;
@@ -2562,7 +2562,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                             code = packet >> 5;
                             runLength = (packet & 31) + 1;
                             ++src;
-                        } while (remaining);
+                        }
 
                         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                             static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -2599,7 +2599,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                             src += sx - skipped;
 
                         unsigned int remaining = sw;
-                        do {
+                        for (;;) {
                             assert(runLength > 0);
                             if (runLength > remaining)
                                 runLength = remaining;
@@ -2640,7 +2640,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                             code = packet >> 5;
                             runLength = (packet & 31) + 1;
                             ++src;
-                        } while (remaining);
+                        }
 
                         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                             static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
@@ -2675,7 +2675,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                             src += sx - skipped;
 
                         unsigned int remaining = sw;
-                        do {
+                        for (;;) {
                             assert(runLength > 0);
                             if (runLength > remaining)
                                 runLength = remaining;
@@ -2715,7 +2715,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                             code = packet >> 5;
                             runLength = (packet & 31) + 1;
                             ++src;
-                        } while (remaining);
+                        }
 
                         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                             static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
@@ -2820,7 +2820,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
                     src += sx - skipped;
 
                 unsigned int remaining = sw;
-                do {
+                for (;;) {
                     assert(runLength > 0);
                     if (runLength > remaining)
                         runLength = remaining;
@@ -2840,7 +2840,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
                         break;
                     code = *src++;
                     runLength = *src++ + 1;
-                } while (remaining);
+                }
 
                 lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                     static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
@@ -2872,7 +2872,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
                     src += sx - skipped;
 
                 unsigned int remaining = sw;
-                do {
+                for (;;) {
                     assert(runLength > 0);
                     if (runLength > remaining)
                         runLength = remaining;
@@ -2892,7 +2892,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
                         break;
                     code = *src++;
                     runLength = *src++ + 1;
-                } while (remaining);
+                }
 
                 lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                     static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
