@@ -1067,7 +1067,7 @@ hero::hero()
     name[0] = 0;
 
     std::fill_n(equipped, kNumArtifactSlots + 1, eArtifactNone);
-    std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), static_cast<unsigned char>(0));
+    std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), 0);
     std::fill_n(backpack, 64, eArtifactNone);
     TownSpecialGrantedMask.reset();
 

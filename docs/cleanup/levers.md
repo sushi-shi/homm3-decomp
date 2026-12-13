@@ -767,3 +767,7 @@ exact retail function; the retail form stays, flagged at the site.
   /Od body declares it without a value (every switch arm assigns it).
   Without the NULL, ValidSpellTarget drops to 72.65%, InitiateSpell to
   96.49% and CastSpell to 97.61% (CUR, their own sources unchanged).
+- philai's `ValueOfSpell` keeps one `!in_spellbook && wielding` test; the
+  /Od body returns 0 on a separate spellbook-artifact guard. That form
+  drops value_of_learning to 9.31% and value_of_pyramid to 92.34% (MAX)
+  and hero::valueOfSpell to 46.18% (CUR) through the inlined copies.
