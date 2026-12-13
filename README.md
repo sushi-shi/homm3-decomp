@@ -29,7 +29,7 @@ Chinese line wrapping, text entry, Conflux Grail spells and other behavior.
 - Exact in both SoD and Complete (CUR) — 3,255 functions, including 362 identified by position alone in SoD.
 - Whole executable — byte identity has yet to be verified.
 
-The [shared-source comparison](docs/reference/od-structure.md) sets aside 11 reviewed version differences. Of the remaining functions, 260 are unpaired and 2,112 are identified by position alone. Among the 12,614 paired functions, 11,136 reached an exact match (mean MAX 96.69%).
+The [shared-source comparison](docs/reference/od-structure.md) sets aside 14 reviewed version differences. Of the remaining functions, 258 are unpaired and 2,112 are identified by position alone. Among the 12,613 paired functions, 11,136 reached an exact match (mean MAX 96.69%).
 
 <!-- od-match-score:end -->
 

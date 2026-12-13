@@ -54,13 +54,41 @@ one byte at a time. The Chinese code has two distinct byte thresholds.
 | `LineLength`, `LongestWrappedLineWidth` | 0x5332b0 and 0x5338d0 check for bytes above 0xa0 when scanning forward and backing up to a break. | 0x4b5820 and 0x4b5a80 walk single bytes in both directions. |
 | `fillLinesVector` | 0x533c5a–0x533cb1 measures one glyph before checking the available width. A byte **at least** 0xa0 consumes a pair. This permits a break between characters without a space. | 0x4b5b90 measures a word before deciding whether it fits. |
 
-**[Chinese] Drawing.** The constructor at 0x531d60 allocates three
-12-by-12 glyph buffers once. Complete's constructor at 0x4b5070 has no
-such allocation. `DrawStringExecute` at 0x5326d0 handles double-byte
-characters where Complete 0x4b5260 draws single bytes. `DrawCursor`
-at 0x532650 supplies the address of a local cursor character to the
-drawer. Complete passes the underscore by value. These drawing paths
-still need reconstruction on the Chinese branch.
+**[Chinese] Loading fonts.** On the first font construction, the game
+loads `HZK12` twice at 12×12 and `HZK24h` once at 24×24. The constructor
+at 0x531d60 also saves the 16-pixel font's header and pixels for later
+20-pixel requests. It leaves the payload size used by `getSize`
+uninitialized. The English 3.1 constructor at 0x4b5210 and Complete's
+at 0x4b5070 agree over 155 bytes after masking addresses. They use the
+requested font and record its data size.
+
+The loader at 0x5863b0 opens the file by name and reads the entire file.
+If opening fails it displays “Init Font Error” and returns with a null
+data pointer. The name `HzkFont` is inferred from the files and the
+object's place between `hiscore` and `iconwdgt`. Neither English image
+contains the two file names or the error message.
+
+**[Chinese] Drawing.** `DrawCharacter` at 0x532230 takes a pointer.
+For a lead byte at least 0xa0 it reads both bytes, indexes a 94-column
+glyph table at 0x5325e0 and draws a one-bit bitmap. Heights below 24
+select the 12-pixel glyphs, including the nominal 16-pixel case.
+`DrawCursor` at 0x532650 passes the address of a local underscore.
+English 3.1 at 0x4b5340 and Complete at 0x4b51a0 agree over 169 bytes
+after masking addresses and take a single character by value.
+
+`DrawStringExecute` at 0x5326d0 advances the cursor position by two
+for double-byte glyphs. `DrawBoundedString` at 0x532bc0 can break
+between glyphs and skips a second byte only above 0xa0. It consumes
+consecutive newlines after drawing a line. Both functions retain calls
+to `GetTickCount` whose return values are discarded. The bounded
+drawer calls `atoi` before checking for null. The English 3.1 entries
+at 0x4b5400 and 0x4b5640 have no such calls.
+
+**[Chinese] Dialog width.** `longest_word_length` returns 300 at
+0x5337b3 for every string. The Chinese executable retains the rest of
+the word scan at 0x5337bd behind an unconditional jump. English 3.1
+at 0x4b5bd0 and Complete at 0x4b5a10 both run the scan. Their 111
+bytes agree after masking addresses.
 
 ## Town spells
 

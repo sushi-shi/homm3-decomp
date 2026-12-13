@@ -11,7 +11,11 @@
 ?LongestWrappedLineWidth@font@@QBEHPBDH@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
 ?fillLinesVector@font@@QAEXPBDHAAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@Z	Chinese SoD 0x533c97 skips a second byte at or above 0xa0 in the word-width loop. Complete measures one byte at a time.
 ?get_string_width@font@@QBEJPBD@Z	Chinese SoD 0x53321b consumes two bytes for a first byte >= 0xa0. Complete 0x4b57d0 advances one byte.
-??0font@@QAE@PBDABUTFontSpec@0@HPAE@Z	Chinese localizer: the /Od constructor allocates the double-byte glyph bitmaps (three 12x12 buffers into globals) once per run; Complete (retail exact) has no such allocation
+??0font@@QAE@PBDABUTFontSpec@0@HPAE@Z	Chinese SoD 0x531d60 loads HZK12 twice and HZK24h once. English 3.1 at 0x4b5210 and Complete at 0x4b5070 only copy the supplied font.
+?DrawCharacter@font@@QBEXHPAVBitmap16Bit@@HHH@Z	English 3.1 at 0x4b5340 and Complete at 0x4b51a0 take a single character. Chinese SoD 0x532230 takes a pointer to read both bytes.
+?DrawCharacter@font@@QBEXPBEPAVBitmap16Bit@@HHH@Z	Chinese SoD 0x532230 reads a code through a pointer and calls the HZK glyph lookup at 0x5325e0. Complete at 0x4b51a0 takes an integer.
+?DrawBoundedString@font@@QAEXPBDPAVBitmap16Bit@@HHHHW4TColor@1@IH@Z	Chinese SoD 0x532bc0 wraps between glyphs and skips a second byte above 0xa0. English 3.1 at 0x4b5640 and Complete at 0x4b5490 use single bytes.
+?longest_word_length@font@@QBEHPBD@Z	Chinese SoD 0x5337b3 returns 300 before entering the word scan. English 3.1 at 0x4b5bd0 and Complete at 0x4b5a10 measure the words.
 ?DrawCursor@font@@QAEXPAVBitmap16Bit@@HHHHHHH_N@Z	Chinese localizer: the /Od body hands DrawCharacter the cursor glyph by address (a char local), as the double-byte drawer reads one or two bytes; Complete (retail exact) passes the byte
 ?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	Chinese SoD 0x6c9d97 cancels the two extra lines returned at 0x5334a8. English SoD 3.1 at 0x5bbd18 and Complete at 0x5bb088 compare directly.
 ?GiveSpells@town@@QBEXPAVhero@@@Z	English and Chinese SoD 3.1 teach all enabled spells at a Conflux Grail. English 3.2 and Complete add Wisdom and Titan’s Lightning Bolt checks.
