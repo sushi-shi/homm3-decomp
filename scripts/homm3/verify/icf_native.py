@@ -903,11 +903,17 @@ def main(argv=None):
     ap.add_argument("--rank-bounds", type=int, metavar="SPAN",
                     help="with --domains --solve, bound winners over local permutations of up to SPAN"
                          " projected slots, leaving unproved branches open")
+    ap.add_argument("--joint-keys", type=int, metavar="N",
+                    help="with --rank-bounds, check the nearest N distinct fold keys on the projected"
+                         " side, requiring simultaneous winners within each key")
     ap.add_argument("--all-copies", action="store_true",
                     help="also consider recorded copies beyond the Chinese unit bounds")
     ap.add_argument("--reference-bounds", choices=("counts", "templates"),
                     help="keep counts of local references to each mapped fold. 'templates' also"
                          " keeps the callee if all local uses come from identified STL instances")
+    ap.add_argument("--typed-references", action="append", default=[], metavar="MODULE:VA",
+                    help="with --reference-bounds, keep the callee types of all reviewed local"
+                         " references to this folded address in this object (repeatable)")
     ap.add_argument("--save-domains", type=Path, help="write the supported positions and their evidence")
     ap.add_argument("--max-changes", type=int, help="consider up to N changed source decisions together")
     ap.add_argument("--width", type=int, default=18, help="maximum families per fuzz batch")
@@ -927,6 +933,10 @@ def main(argv=None):
         ap.error("--domains considers the whole array together, use --solve")
     if args.reference_bounds and not args.domains:
         ap.error("--reference-bounds needs --domains")
+    if args.typed_references and not args.reference_bounds:
+        ap.error("--typed-references needs --reference-bounds")
+    if args.joint_keys is not None and (args.rank_bounds is None or args.joint_keys < 1):
+        ap.error("--joint-keys needs --rank-bounds and a positive key count")
     if args.rank_bounds is not None:
         if not (args.domains and args.solve and args.rank_bounds > 0):
             ap.error("--rank-bounds needs --domains --solve and a positive span")

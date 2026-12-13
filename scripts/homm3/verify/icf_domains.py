@@ -91,13 +91,20 @@ def preserve_order(array, info, choices):
     return excluded
 
 
-def reference_bounds(array, labels, info, choices, mode):
+def reference_bounds(array, labels, info, choices, mode, typed=()):
     """Keep local relocation counts by final VA, allowing the names of
     identical callees to change. Every first definition must have at
     least one reference of its own. Reserve only unavoidable first
     copies. Losing definitions and still optional arrivals are free.
     """
     incoming = Counter()
+    reviewed = Counter()
+    keep = set()
+    for spec in typed:
+        module, _, va = spec.rpartition(":")
+        if not module or not va:
+            raise ValueError(f"{spec}: expected MODULE:VA")
+        keep.add((module, int(va, 0)))
     destinations = {}
     pinned = set()
     templates = {array[i].symbol for i, row in enumerate(info)
@@ -113,7 +120,14 @@ def reference_bounds(array, labels, info, choices, mode):
             # if the template's callees are retained. The capture counts
             # individual relocations but lists each caller only once, so
             # leave sites with mixed callers unrestricted.
-            if (mode == "templates" and site["users"]
+            key = site["module"], labels[i]
+            if key in keep:
+                # All references at this address in this TU have identified
+                # receiver types. None can explain another specialization.
+                reviewed[key] += site["references"]
+                if site["references"]:
+                    pinned.add((i, site["module"]))
+            elif (mode == "templates" and site["users"]
                     and all(name in templates for _, name in site["users"])):
                 pinned.add((i, site["module"]))
             else:
@@ -134,6 +148,11 @@ def reference_bounds(array, labels, info, choices, mode):
                 dst = reason.rsplit(" section ", 1)[0]
             destinations[i, j] = dst, labels[i]
 
+    for module, va in sorted(keep):
+        refs = reviewed[module, va]
+        if not refs:
+            raise ValueError(f"{module}:{va:#x}: no captured references")
+        print(f"[domains] {module} {va:#x} retains {refs} typed references")
     excluded = defaultdict(dict)
     while True:
         mandatory = Counter()
@@ -426,7 +445,7 @@ def split_cases(keys, layout, choices, folds, changes=None):
             yield j, stream, j, outer, (0, Counter())
 
 
-def masks(blocks, visible, outer, inner, changes):
+def masks(blocks, visible, outer, inner, changes, *, projected=None):
     """Sum hidden alternatives by both midpoint weights. Count only the
     visible masks admitting at least one hidden completion."""
     def hidden(block):
@@ -436,6 +455,17 @@ def masks(blocks, visible, outer, inner, changes):
     n = sum(not hidden(block) for block in order)
     rows = [[(tags, sum(outer[1][t] for t in tags), sum(inner[1][t] for t in tags),
               cost(tags) if changes is not None else 0) for tags in block] for block in order]
+    # Rank bounds only need the tags that survived the side projection.
+    # Keep one representative per trace, but count the original assignments.
+    weights = Counter()
+    if projected is not None:
+        for i in range(n):
+            unique = {}
+            for row in rows[i]:
+                tags, a, b, edits = row
+                rep = unique.setdefault((tags & projected, a, b, edits), row)
+                weights[rep[0]] += 1
+            rows[i] = list(unique.values())
 
     @cache
     def unchanged(start, stop):
@@ -453,24 +483,25 @@ def masks(blocks, visible, outer, inner, changes):
             ok = int(a == b == 0)
             return ok, ok
         trials = ways = 0
-        for _, u, v, edits in rows[k]:
+        for tags, u, v, edits in rows[k]:
             partial, total = count(k + 1, a - u, b - v, left - edits)
             trials += partial
-            ways += total
+            ways += weights.get(tags, 1) * total
         return (trials if k < n else int(ways > 0)), ways
 
-    def select(k, a, b, left, stop, picked):
+    def select(k, a, b, left, stop, picked, weight=1):
         _, ways = count(k, a, b, left)
         if not ways:
             return
         if k == stop:
-            yield picked, ways, (a, b, left)
+            yield picked, ways * weight, (a, b, left)
         elif changes is not None and left == 0:
             kept, u, v = unchanged(k, stop)
-            yield picked | kept, ways, (a - u, b - v, left)
+            yield picked | kept, ways * weight, (a - u, b - v, left)
         else:
             for tags, u, v, edits in rows[k]:
-                yield from select(k + 1, a - u, b - v, left - edits, stop, picked | tags)
+                yield from select(k + 1, a - u, b - v, left - edits, stop, picked | tags,
+                                  weight * weights.get(tags, 1))
 
     def completions(needs, picked):
         return select(n, *needs, len(rows), picked)
@@ -537,7 +568,7 @@ def projection(layout, keys, folds, stream, pivot, opts, outer, inner, changes, 
     return best or (masks(blocks, set(), outer, inner, changes), [], {})
 
 
-def local_permutations(layout, rows, blocks, defaults, width):
+def local_permutations(layout, rows, blocks, defaults, width, budget=None):
     """Keep local permutations independent of the long moves. If even
     one alternative changes which entries reach this side of the sort,
     branch on that decision first. Include associated rows in the test.
@@ -559,15 +590,42 @@ def local_permutations(layout, rows, blocks, defaults, width):
             branch.update(root for root, _ in block[0])
         else:
             spans.append((lo, hi, block))
-    # Choices at overlapping gaps must be applied together, in the
-    # original order of the expanded stream.
-    clusters = []
-    for lo, hi, block in sorted(spans, key=lambda span: span[0]):
-        if clusters and lo < clusters[-1][1]:
-            clusters[-1][1] = max(clusters[-1][1], hi)
-            clusters[-1][2].append(block)
+    # A single family can join two otherwise independent local clusters.
+    # Branch on the cheapest such family before expanding either cluster.
+    def split(intervals):
+        size = prod(len(block) for _, _, block in intervals)
+        if not budget or size <= budget:
+            clusters.append((intervals[0][0], max(hi for _, hi, _ in intervals),
+                             [b for _, _, b in intervals]))
+            return
+        cuts = []
+        for at in sorted({lo for lo, _, _ in intervals}):
+            left = [s for s in intervals if s[1] <= at]
+            right = [s for s in intervals if s[0] >= at]
+            crossing = [s for s in intervals if s[0] < at < s[1]]
+            if left and right:
+                work = prod(len(b) for _, _, b in crossing) * sum(
+                    prod(len(b) for _, _, b in side) for side in (left, right))
+                cuts.append((work, crossing, left, right))
+        if cuts:
+            _, bridge, left, right = min(cuts, key=lambda cut: cut[0])
+            split(left)
+            split(right)
         else:
-            clusters.append([lo, hi, [block]])
+            bridge = intervals
+        branch.update(root for _, _, block in bridge for root, _ in block[0])
+
+    clusters = []
+    pending = []
+    end = 0
+    for span in sorted(spans, key=lambda s: s[0]):
+        if pending and span[0] >= end:
+            split(pending)
+            pending = []
+        pending.append(span)
+        end = max(end, span[1])
+    if pending:
+        split(pending)
     return branch, clusters
 
 
@@ -592,22 +650,13 @@ def rank_bounds(layout, keys, blocks, outer, inner, pivot, rows, targets, defaul
     """Reject a whole family if one required fold has no eligible first
     member. Counts respect both midpoints and the change budget. Allowing
     every local permutation in the rank bound relaxes those constraints.
-    Separate eligible winners need not be simultaneously attainable.
+    The joint check additionally asks for one order within a sort key.
+    Different keys can still have different witnesses.
     """
-    branch, clusters = local_permutations(layout, rows, blocks, defaults, args.rank_bounds)
-    # A long run of overlapping small spans can itself have billions
-    # of orders. Charge such a cluster to the outer count before taking
-    # its Cartesian product. A zero budget just reports the branch count.
-    if args.case_budget:
-        local = []
-        for span in clusters:
-            cluster = span[2]
-            if prod(map(len, cluster)) > args.case_budget:
-                branch.update(root for block in cluster for root, _ in block[0])
-            else:
-                local.append(span)
-        clusters = local
-    trials, total, choices, _, _ = masks(blocks, branch, outer, inner, args.max_changes)
+    branch, clusters = local_permutations(layout, rows, blocks, defaults, args.rank_bounds,
+                                         args.case_budget)
+    trials, total, choices, _, _ = masks(blocks, branch, outer, inner, args.max_changes,
+                                         projected={layout.owners[i] for i in rows})
     if total != ways:
         raise ValueError("rank branches lost assignments")
     if args.case_budget is not None and trials > args.case_budget:
@@ -619,15 +668,48 @@ def rank_bounds(layout, keys, blocks, outer, inner, pivot, rows, targets, defaul
     # Prefer large folds with few eligible positions. Try successful
     # exclusions first in the following branches.
     order = sorted(members, key=lambda va: (len(eligible[va]), -len(members[va])))
+    groups = []
+    if args.joint_keys:
+        by_key = defaultdict(list)
+        for va in order:
+            by_key[keys[min(members[va])]].append(va)
+        closest = sorted(by_key, key=lambda key: abs(keys[pivot] - key))[:args.joint_keys]
+        order = [va for key in closest for va in by_key[key]]
+        for key in closest:
+            same = tuple(by_key[key])
+            if len(same) > 1:
+                groups.append((same, set().union(*(members[v] for v in same)),
+                               set().union(*(eligible[v] for v in same))))
     conflicts = Counter()
     rejected = Counter()
-    for picked, n, _ in choices:
-        base, alternatives = local_orders(layout.owners, rows, pivot, defaults | picked, clusters)
+    covered = 0
+    limit = args.case_budget if args.joint_keys else None
+
+    def conflict(base, alternatives):
         for va in sorted(order, key=lambda va: -conflicts[va]):
-            if not icf_rank.can_win(keys, base, alternatives, members[va], eligible[va]):
-                conflicts[va] += 1
-                rejected[va] += n
-                break
+            try:
+                if not icf_rank.can_win(keys, base, alternatives, members[va], eligible[va],
+                                        limit=limit):
+                    return va
+            except icf_rank.RankLimit:
+                continue
+        for same, entries, allowed in groups:
+            try:
+                if not icf_rank.can_win(keys, base, alternatives, entries, allowed,
+                                        labels=targets, limit=limit):
+                    return same
+            except icf_rank.RankLimit:
+                continue
+
+    for picked, n, _ in choices:
+        covered += n
+        base, alternatives = local_orders(layout.owners, rows, pivot, defaults | picked, clusters)
+        bad = conflict(base, alternatives)
+        if bad is not None:
+            conflicts[bad] += 1
+            rejected[bad] += n
+    if covered != ways:
+        raise ValueError(f"rank branches cover {covered:,} of {ways:,} assignments")
     return trials, rejected
 
 
@@ -680,7 +762,8 @@ def solve(array, labels, groups, choices, layout, forbidden, args):
                 partial += count
                 missing = ways - sum(rejected.values())
                 deferred += missing
-                reasons = " ".join(f"{va:#x}" for va in rejected)
+                reasons = " ".join(hex(va) if isinstance(va, int) else
+                                   "joint(" + ",".join(map(hex, va)) + ")" for va in rejected)
                 unit = "branch" if count == 1 else "branches"
                 print(f"  {desc} {count:,} rank {unit}, {missing:,} open, conflicts {reasons or 'none'}")
             continue
@@ -724,7 +807,7 @@ def solve(array, labels, groups, choices, layout, forbidden, args):
         print(f"  {desc} rejected {ways - missing:,} of {ways:,}{leader}")
     if total != expected:
         raise ValueError(f"midpoint counts cover {total:,} of {expected:,} combinations")
-    work = (f"{partial:,} rank branches" if args.rank_bounds is not None
+    work = (f"{partial:,} rank {'branch' if partial == 1 else 'branches'}" if args.rank_bounds is not None
             else f"{partial:,} partial and {full:,} full replays")
     print(f"[domains] rejected {total - deferred:,} of {total:,} layouts, {deferred:,} open, {work}")
 
@@ -736,7 +819,7 @@ def run(array, target, info, data, args):
     candidates = sum(len(v) > 1 for v in choices.values())
     anchors = {} if args.relax_order else preserve_order(array, info, choices)
     ordered = sum(map(len, anchors.values()))
-    refs = (reference_bounds(array, labels, info, choices, args.reference_bounds)
+    refs = (reference_bounds(array, labels, info, choices, args.reference_bounds, args.typed_references)
             if args.reference_bounds else {})
     unsupported = sum(map(len, refs.values()))
     groups, layout, rounds, removed = propagate(array, labels, info, choices, independent=args.independent)

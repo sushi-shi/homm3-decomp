@@ -128,13 +128,69 @@ def combined(orders):
     return ways
 
 
+class RankLimit(Exception):
+    """A local product is too large to decide this query."""
+
+
 class RankSearch:
-    def __init__(self, keys, members):
+    def __init__(self, keys, members, *, limit=None, joint=None):
         self.keys = keys
         self.members = members
         self.target = keys[min(members)]
         self.partitions = self.sorts = 0
         self.results = {}
+        self.limit = limit
+        self.joint = joint
+
+    def check_product(self, blocks):
+        if self.limit and prod(len(opts) for _, opts in blocks) > self.limit:
+            raise RankLimit
+
+    def component_orders(self, rows, pivot, order, start, stop, lo, hi, component):
+        """Replay the two scans only across the slots this component touches.
+
+        A retained span receives replacements from the opposite strict
+        keys in reverse order. A supplying block can change their positions
+        but not how many it supplies. Include its full span at either end.
+        The opening and closing swaps were resolved before forming spans.
+        """
+        self.check_product(component)
+        key = self.keys[rows[pivot]]
+        low = start == 0
+        a, b = start + lo, start + hi
+
+        def opened(i):
+            return pivot if i == 0 else 0 if i == pivot else i
+
+        supplies = [opened(order[j]) for j in range(a, b) if opened(order[j]) != j]
+        own, other = [], []
+        for at, opts in component:
+            if start <= at < stop:
+                own.append((at - a, opts))
+            else:
+                supplies.extend((at, at + len(next(iter(opts))) - 1))
+                other.append((at, opts))
+        c, d = (min(supplies), max(supplies) + 1) if supplies else (0, 0)
+        dest = [rows[opened(i)] for i in range(a, b)]
+        src = [rows[opened(i)] for i in range(c, d)]
+        masks, streams = {}, {}
+        for trial, weight in expand(dest, own):
+            # Ties stay in place. Every strict opposite key is exchanged.
+            mask = tuple(None if (self.keys[i] > key if low else self.keys[i] < key)
+                         else i for i in trial)
+            collect(masks, mask, weight)
+        for trial, weight in expand(src, [(at - c, opts) for at, opts in other]):
+            stream = tuple(i for i in reversed(trial)
+                           if (self.keys[i] < key if low else self.keys[i] > key))
+            collect(streams, stream, weight)
+        orders = {}
+        for mask, w in masks.items():
+            for stream, v in streams.items():
+                if len(stream) != mask.count(None):
+                    raise ValueError("unbalanced partition exchanges")
+                take = iter(stream)
+                collect(orders, tuple(next(take) if i is None else i for i in mask), w.together(v))
+        return orders
 
     def search(self, pivot, groups):
         # Identity only matters within the fold being followed.
@@ -166,12 +222,32 @@ class RankSearch:
 
     def visit(self, rows, blocks, factor, pivot=None):
         mid = len(rows) // 2
+        if self.joint is not None and self.results:
+            return
         if pivot is None:
             pivot = mid
-        if len(rows) <= CUTOFF or (not blocks and pivot == mid):
+        # A pivot tying the target can spread its members across both
+        # children. Test the same remaining order for every required VA
+        # before the split. Single-fold searches can follow one child.
+        tied = self.joint is not None and self.keys[rows[pivot]] == self.target
+        if len(rows) <= CUTOFF or (pivot == mid and (not blocks or tied)):
+            self.check_product(blocks)
             for trial, ways in expand(rows, blocks):
                 self.sorts += 1
                 order = qsort_order([self.keys[i] for i in trial])
+                if self.joint is not None:
+                    labels, eligible = self.joint
+                    seen = set()
+                    for j in order:
+                        i = trial[j]
+                        if i in self.members and labels[i] not in seen:
+                            if i not in eligible:
+                                break
+                            seen.add(labels[i])
+                    else:
+                        self.results[True] = ways
+                        return
+                    continue
                 winner = next(trial[i] for i in order if trial[i] in self.members)
                 collect(self.results, winner, factor.together(ways))
             return
@@ -232,28 +308,24 @@ class RankSearch:
                 components.append([lo, hi, [block]])
         projected = []
         for lo, hi, component in components:
-            orders = {}
-            for trial, weight in expand(rows, component):
-                perm, x, y = self.partition(trial, pivot)
-                if (x, y) != (h, l):
-                    raise ValueError("local permutation changed the partition boundary")
-                collect(orders, tuple(trial[i] for i in perm[start + lo:start + hi]), weight)
+            orders = self.component_orders(rows, pivot, order, start, stop, lo, hi, component)
             factor = compress(projected, lo, orders, factor)
         self.visit([rows[i] for i in order[start:stop]], projected, factor)
 
 
-def can_win(keys, rows, alternatives, members, eligible):
+def can_win(keys, rows, alternatives, members, eligible, *, labels=None, limit=None):
     """Test one fold on a side projection, after the opening swap.
 
     Every alternative permutes the same original entries. Distinguish
     three kinds of equal key: unrelated, eligible and ineligible. An
     occurrence can change eligibility when it changes position, but the
-    number of members of this fold in each block cannot change.
+    number of members of this fold in each block cannot change. With
+    labels, require all folds of one key to win on the same permutation.
     """
     representatives = {}
 
     def identity(i):
-        state = (i in eligible) if i in members else None
+        state = ((labels[i] if labels else None, i in eligible) if i in members else None)
         return representatives.setdefault((keys[i], state), i)
 
     trial = [identity(i) for i in rows]
@@ -261,10 +333,12 @@ def can_win(keys, rows, alternatives, members, eligible):
     for start, choices in alternatives:
         orders = {tuple(map(identity, seq)): Choices() for seq in choices}
         compress(blocks, start, orders, Choices())
-    search = RankSearch(keys, members)
+    if labels and (len({keys[i] for i in members}) != 1 or keys[rows[0]] == keys[min(members)]):
+        raise ValueError("joint ranks require one key strictly on the projected side")
+    search = RankSearch(keys, members, limit=limit, joint=(labels, eligible) if labels else None)
     # The projected stream has already moved the pivot to slot zero.
     search.visit(trial, blocks, Choices(), pivot=0)
-    return not eligible.isdisjoint(search.results)
+    return bool(search.results) if labels else not eligible.isdisjoint(search.results)
 
 
 def report(array, labels, possible, pivot, library, addresses, keep):
