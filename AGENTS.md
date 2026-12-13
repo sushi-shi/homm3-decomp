@@ -1,6 +1,7 @@
-# 简体中文版《死亡阴影》3.1
+# The Shadow of Death 3.1 (Simplified Chinese release)
 
-This checkout targets the Simplified Chinese SoD 3.1 game. Use
+Keep project documentation in English. This checkout targets the Simplified
+Chinese SoD 3.1 game. Use
 `homm3 odbuild score UNIT` for a changed unit and the Chinese image
 described in README.md. The Complete profile and addresses below are
 references for shared code. Check Complete changes in its own checkout.
