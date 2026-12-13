@@ -289,9 +289,9 @@ int textEntryWidget::OnKeyPress(message& msg)
                     strcpy(cCore, cTemp);
                     cursorIndex++;
                     if (type != FIELD_68_SCROLLED) {
-                        // SoD 3.1 (replaced in Complete): the Chinese build
-                        // subtracts two from the line count before this test.
-                        int lines = Font->LineLength(Text.c_str(), textWidth);
+                        // Chinese SoD subtracts two at 0x6c9d97. Complete and
+                        // Dreamcast compare the full count.
+                        int lines = Font->LineLength(Text.c_str(), textWidth) - 2;
                         if (lines > textLines) {
                             strcpy(cCore, cCoreSave);
                             cursorIndex--;

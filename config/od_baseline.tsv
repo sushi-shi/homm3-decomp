@@ -11959,7 +11959,7 @@ textntry	?GetCharPressed@textEntryWidget@@QAEDAAUmessage@@@Z	100.0000	100.0000	1
 textntry	?IgnoreKey@textEntryWidget@@UAE_NAAUmessage@@@Z	100.0000	100.0000	100.0000	0x006cae00	paired	tokens1:9d81af686c07
 textntry	?IsSaved@CTextEntrySave@@QAE_NXZ	100.0000	100.0000	100.0000	0x006ca990	ambiguous	-
 textntry	?Main@textEntryWidget@@UAEHAAUmessage@@@Z	47.8125	47.8125	47.8125	0x006c9fc0	paired	tokens1:0071eec7526c
-textntry	?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	96.5229	96.5229	96.5229	0x006c99c0	paired	tokens1:9bc9564f4cd1
+textntry	?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x006c99c0	paired	tokens1:775db3bfbebf
 textntry	?OnKillFocus@textEntryWidget@@UAEXXZ	100.0000	100.0000	100.0000	0x006cae80	paired	tokens1:0644bd9f678a
 textntry	?OnSetFocus@textEntryWidget@@UAEXXZ	100.0000	100.0000	100.0000	0x006cae50	paired	tokens1:d4b280c71163
 textntry	?Save@CTextEntrySave@@QAEXHH@Z	100.0000	100.0000	100.0000	0x006caf20	ambiguous	-
