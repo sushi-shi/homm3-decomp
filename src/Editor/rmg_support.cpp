@@ -58,7 +58,6 @@ TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileL
 // integers and need no cleanup.
 VA(0x004f9ca0, 0x0b)
 MAC_ADDRESS(0x2222f8, 0x54)  // cinit cleanups 0x55ed90/0x55f310; Complete-only
-VA_AT(h3maped, 0x004587ed, 0x0a)
 TLineTilesetTraits::~TLineTilesetTraits()
 {
     delete[] m_framePatterns;
@@ -158,7 +157,6 @@ namespace {
 // Complete retains this four-argument neighbour query in the editor and expands
 // it in the game. Mac 0x2223a0 and Loki computeAdjacentLines identify the whole
 // loop boundary; the former per-neighbour wrapper was only a budget hypothesis.
-VA_AT(h3maped, 0x004587f7, 0x9c)
 MAC_ADDRESS(0x2223a0, 0xf8)
 void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
                           s32 lineType, bool* abAdjLine)
@@ -178,7 +176,6 @@ void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
 // Loki 0x816341c names the tileset reference and all three output pointers.
 VA(0x004f9cb0, 0x24e)
 MAC_ADDRESS(0x222498, 0x2a4)
-VA_AT(h3maped, 0x00458893, 0x19c)
 void computeLineShape(
     const bool* neighbours, const TLineTilesetTraits& traits,
     TLineShape* pattern, bool* flipX, bool* flipY)
@@ -262,7 +259,6 @@ void computeLineShape(
 // compares its two flip fields directly.
 VA(0x004f9f00, 0x146)
 MAC_ADDRESS(0x22273c, 0x168) // anchor-caller 0x4fa080/0x4fa3c0; fastcall, no stack args
-VA_AT(h3maped, 0x00458a2f, 0xc7)
 void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
 {
     TMapLineFilter::TCellRef tile = painter->getCell(point);
@@ -298,7 +294,6 @@ void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
 //   1 4 4 4 2
 VA(0x004fa080, 0x1fb)
 MAC_ADDRESS(0x2228b8, 0x388) // anchor-callee 0x4fa42c; fastcall, no stack args
-VA_AT(h3maped, 0x00458af6, 0x241)
 void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
 {
     TTilePoint point;
@@ -438,13 +433,11 @@ void TLinePlacementOp::_placeLine(const TTilePoint& point)
     }
 }
 
-VA_AT(h3maped, 0x00458f52, 0x0b)
 TLineEraseOp::TLineEraseOp(TMapLineFilter* newPainter)
     : _m_pMapFilter(newPainter)
 {
 }
 
-VA_AT(h3maped, 0x00458f5d, 0x33)
 void TLineEraseOp::operator()(unsigned int left, unsigned int top, unsigned int width,
                               unsigned int height)
 {

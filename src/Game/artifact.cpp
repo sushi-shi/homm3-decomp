@@ -336,8 +336,6 @@ const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 // a hoisted mask, const [] and a slot-traits reference leave 0x3e9.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
-VA_AT(h3maped, 0x004036a8, 0x457)
-VA_AT(h3ccmped, 0x004028d0, 0x5f7)
 VA(0x0044cd50, 0x5E8)
 DC_ADDRESS(0x04fec0, 0x126)
 MAC_ADDRESS(0x05a70c, 0x7ec)  // anchor-strings/caller
@@ -375,8 +373,6 @@ bool InitializeArtifactTraitsTable()
         DATA_COMPGEN_GUARD(0x006938d4, artifactStringsGuard, pAutoStringBuffer)
 
         VA_COMPGEN(0x0044d360, 0x16, STATIC_DTOR, pAutoStringBuffer)
-        VA_COMPGEN_AT(h3maped, 0x00403b15, 0x16, STATIC_DTOR, pAutoStringBuffer)
-        VA_COMPGEN_AT(h3ccmped, 0x00402ef0, 0x16, STATIC_DTOR, pAutoStringBuffer)
         DATA(0x00694c90)
         static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
         if (!pAutoStringBuffer.get())
@@ -474,8 +470,6 @@ bool InitializeArtifactTraitsTable()
         // The slot buffer has its own teardown. Both editors retain it
         // immediately before the teardown of the traits buffer.
         VA_COMPGEN(0x0044d340, 0x16, STATIC_DTOR, pAutoStringBuffer)
-        VA_COMPGEN_AT(h3maped, 0x00403aff, 0x16, STATIC_DTOR, pAutoStringBuffer)
-        VA_COMPGEN_AT(h3ccmped, 0x00402ed0, 0x16, STATIC_DTOR, pAutoStringBuffer)
         DATA(0x00694c98)
         static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
         if (!pAutoStringBuffer.get())

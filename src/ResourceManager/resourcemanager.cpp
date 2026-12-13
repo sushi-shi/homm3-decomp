@@ -210,8 +210,6 @@ TResourceLODSlot g_resourceLodArchives[8] = {
 
 // The archive-array cleanup takes this implicit destructor's address.
 VA_COMPGEN(0x00559220, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
-VA_COMPGEN_AT(h3maped, 0x004dad90, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
-VA_COMPGEN_AT(h3ccmped, 0x004442a0, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
 }
 }
 
@@ -220,8 +218,6 @@ VA_COMPGEN_AT(h3ccmped, 0x004442a0, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
 namespace ResourceManager {
 namespace {
 DATA(0x0069e4f0) static std::string LODPath;
-VA_COMPGEN_AT(h3maped, 0x004dadb0, 0x1d, STATIC_CTOR, LODPath)
-VA_COMPGEN_AT(h3ccmped, 0x004442c0, 0x1d, STATIC_CTOR, LODPath)
 }
 }
 
@@ -261,8 +257,6 @@ TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
     TSoundHeaderDescriptor(&SoundHeaderCD, &numSoundCD, &SoundFileCD)
 };
 // The Libraries archive's CRT slot jumps over padding to this initializer.
-VA_COMPGEN_AT(h3maped, 0x004dae40, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
-VA_COMPGEN_AT(h3ccmped, 0x00444350, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
 }
 }
 
@@ -318,8 +312,6 @@ namespace ResourceManager {
 namespace {
 DATA(0x0069e528)
 ResourceManager::TCacheMap g_resourceCacheMap;
-VA_COMPGEN_AT(h3maped, 0x004dafe0, 0x17, STATIC_CTOR, g_resourceCacheMap)
-VA_COMPGEN_AT(h3ccmped, 0x004444f0, 0x17, STATIC_CTOR, g_resourceCacheMap)
 }
 }
 
@@ -754,7 +746,6 @@ void ResourceManager::SaturateGraphics()
 // The map editor's vector<int>::reserve expansion calls this 17-byte
 // Dinkumware placement constructor at Open+0x57. Its null guard and int
 // copy agree with the emitted COMDAT; another linked copy is not its target.
-VA_COMPGEN_AT(h3maped, 0x004de4d0, 0x11, STD_CONSTRUCT, int)
 
 // Dreamcast Open proves the open_sprites/open_bitmaps parameters,
 // `sprite_pathname` then `bitmap_pathname` locals, and each copy/append/c_str/
@@ -1783,7 +1774,6 @@ inline void addPal24(CSprite* sprite, const TPalette24* pal)
 // which is a count of value-numbered expressions, i.e. source
 // (regalloc.md, "Which AND operand a HasBuilding chain overwrites").
 VA(0x0055c7b0, 0x743)
-VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
 MAC_ADDRESS(0x153fcc, 0x618)  // anchor-caller/body records; wall
 DC_LOC(1888, 182)
@@ -2219,12 +2209,9 @@ VA_COMPGEN(0x0055e440, 0xFF, CLASS_CTOR, basic_stringbuf)
 // COMDAT pairing: basic_ostringstream::1?$basic_ostringstream.
 // The Libraries archive keeps basic_ostream<char>'s vbase vtable fixup apart.
 VA_COMPGEN(0x0055d530, 0xC2, IMPLICIT_DTOR, basic_ostringstream)
-VA_COMPGEN_AT(h3maped, 0x004dd4c0, 0xf, IMPLICIT_DTOR, basic_ostream)
-VA_COMPGEN_AT(h3ccmped, 0x00445ec0, 0xf, IMPLICIT_DTOR, basic_ostream)
 
 // Campaign stream destructors and EH cleanups call this retained base
 // destructor: streambuf vptr, locale reference release, and _Lockit pair.
-VA_COMPGEN_AT(h3ccmped, 0x00415930, 0x4d, IMPLICIT_DTOR, basic_streambuf)
 
 VA_COMPGEN(0x0055dcf0, 0x50F, TREE_ERASE_ITERATOR, TCacheMapKey)
 

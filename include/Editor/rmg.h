@@ -672,7 +672,6 @@ struct TRmgMapItem {
     // stores at 0x22ef78..0x22efa4 before the separate join-target update.
     // SoD 3.1 has setRiver and setRoad together at 0x600410/0x600510,
     // with setTerrain at 0x601000 in the same run of map-item helpers.
-    VA_AT(h3maped, 0x0049b170, 0x4c)
     void setRiver(int riverType, int frame,
         unsigned char flipX, unsigned char flipY)
     {
@@ -682,7 +681,6 @@ struct TRmgMapItem {
         m_tileData.m_riverFlipY = flipY;
     }
 
-    VA_AT(h3maped, 0x0049ae79, 0x4c)
     void setRoad(int roadType, int frame,
         unsigned char flipX, unsigned char flipY)
     {
@@ -840,7 +838,6 @@ struct TRmgMapItem {
     // expands the same three stores in this order wherever it is used
     // (0x242a70..0x242a8c, floodWaterZoneDistances 0x241014..0x241024),
     // so it is an in-class inline.
-    VA_AT(h3maped, 0x004a59e2, 0x41)
     void setZonePath(int cost, int direction, int connectionZone)
     {
         m_zonePathCost = cost;
@@ -994,7 +991,6 @@ public:
     // state; the editor is unchanged. Not adopted until those two budgets
     // are explained.
     VA(0x005378E0, 0x27)
-    VA_AT(h3maped, 0x0049eb6d, 0x20)
     TRmgMapItem* getMapItem(TRmgMapPosition point)
     {
         return &m_mapItems[(point.m_z * m_mapHeight + point.m_y) * m_mapWidth + point.m_x];

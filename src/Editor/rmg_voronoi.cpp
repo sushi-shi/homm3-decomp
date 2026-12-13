@@ -301,7 +301,6 @@ TRmgHalfEdge* TRmgVoronoi::connectEdges(TRmgHalfEdge* first,
 // 0x18 frame but loaded first.x/first.y into other registers. The game's
 // addSite expansion is identical either way.
 MAC_ADDRESS(0x25cb80, 0x1c4)
-VA_AT(h3maped, 0x004ccc7a, 0xef)
 static bool isRmgPointInsideCircle(TRmgPoint first, TRmgPoint second,
     TRmgPoint third, TRmgPoint point)
 {
@@ -397,7 +396,6 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, TRmgHalfEdge)
 // 57.55, both named 80.49 (buildVertices in the game 83.46 with either); a
 // named sum ahead of the halving flat, the game's buildVertices 89.08.
 MAC_ADDRESS(0x25cf5c, 0x1e8)
-VA_AT(h3maped, 0x004ccd69, 0x93)
 static TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmgPoint third)
 {
     TRmgVector axis = second - origin;
@@ -410,7 +408,6 @@ static TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmg
 
 // The game inlines computeRmgCircumcenter. The map editor calls it out of line.
 VA(0x005FDB40, 0x16E)
-VA_AT(h3maped, 0x004ccdfc, 0x99)
 MAC_ADDRESS(0x25d144, 0x12c) // anchor-caller 0x53e050; Complete-only, thiscall ret 0
 void TRmgVoronoi::buildVertices()
 {

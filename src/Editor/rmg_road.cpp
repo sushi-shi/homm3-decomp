@@ -42,7 +42,6 @@ TRoadOp::~TRoadOp()
 // at 0x6411ac. The road painter's first virtual slot returns that table.
 VA(0x0055f320, 0x08)
 MAC_ADDRESS(0x253fc0, 0x8)  // vtables 0x6411f0/0x64120c; Complete-only
-VA_AT(h3maped, 0x004b421b, 0x08)
 const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
 {
     return g_rmgRoadLineTileTraits;
@@ -95,7 +94,6 @@ s32 TRoadOp::_getCellType(const TTilePoint& point) const
 // is passed unchanged to walker 0x4fa280, whose subobject begins at +0x10.
 VA(0x0055f3b0, 0x76)
 MAC_ADDRESS(0x254148, 0x6c) // anchor-callee 0x548143; Complete-only, thiscall ret 0xc
-VA_AT(h3maped, 0x004b4243, 0x61)
 TRoadPlacementOp::TRoadPlacementOp(
     TRoadOp::TAbstractMap* newAdapter,
     s32 newRoadType,
@@ -115,12 +113,10 @@ VA_COMPGEN(0x0055f430, 0x21, SCALAR_DELETING_DTOR, TRoadPlacementOp)
 // hierarchy; its scalar deleting destructor is retained at 0x55f430.
 VA(0x0055f460, 0x07)
 MAC_ADDRESS(0x2541b4, 0x60)  // road painter cleanup; Complete-only RMG helper
-VA_AT(h3maped, 0x004b42c0, 0x07)
 TRoadPlacementOp::~TRoadPlacementOp()
 {
 }
 
-VA_AT(h3maped, 0x004b42c7, 0x63)
 void TRoadEraseOp::onTerrainTypeChanged(TRoadOp::TAbstractMap* map, const TTilePoint& point)
 {
     s32 roadType = map->getLineType(point);
@@ -131,7 +127,6 @@ void TRoadEraseOp::onTerrainTypeChanged(TRoadOp::TAbstractMap* map, const TTileP
     }
 }
 
-VA_AT(h3maped, 0x004b4331, 0x5b)
 TRoadEraseOp::TRoadEraseOp(TRoadOp::TAbstractMap* newAdapter)
     : TRoadOp(newAdapter),
       m_eraser(this)

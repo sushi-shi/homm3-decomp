@@ -145,7 +145,6 @@ bool InitializeCampaignMovieTraitsTable()
     for (movie = 0; movie < CAMPAIGN_MOVIE_COUNT; ++movie)
         strSize += strlen(textResource->GetText(movie)) + 1;
 
-    VA_COMPGEN_AT(h3ccmped, 0x0041b830, 0x16, STATIC_DTOR, pAutoTextBuf)
     static TAutoArrayPtr<char> pAutoTextBuf(new char[strSize]);
     if (!pAutoTextBuf.get())
         return false;

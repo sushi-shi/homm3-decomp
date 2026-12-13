@@ -770,7 +770,6 @@ DATA(0x006a4ca0)
 TNormalTerrainTypeTraits kWaterTraits(false, false, 0, 33, g_rmgWaterPatternEntries);
 
 VA_COMPGEN(0x005b3d60, 0x23, STATIC_CTOR, kWaterTraits)
-VA_COMPGEN_AT(h3maped, 0x004bacce, 0x17, STATIC_CTOR, kWaterTraits)
 
 VA_COMPGEN(0x005b3d90, 0x0a, STATIC_DTOR, kWaterTraits)
 DATA(0x006a48c8)
@@ -834,7 +833,6 @@ void TTerrainPlacementOp::_TImpl::initializePackedCell(
 // The map editor's repaint: every full tile of a terrain with special
 // frames gets a newly chosen base frame (Loki's
 // TTerrainPlacementOp::_repaintMapLayer). Only h3maped calls it.
-VA_AT(h3maped, 0x004bae0d, 0xe4)
 void TTerrainPlacementOp::_TImpl::repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency)
 {
     TTilePoint size = map->getSize();
@@ -853,7 +851,6 @@ void TTerrainPlacementOp::_TImpl::repaintMap(TTerrainPlacementOp::TAbstractMap* 
 // Halves the special tile frequency for each neighbour of the same terrain
 // that already shows a special frame (Loki's
 // TTerrainPlacementOp::_computeEffectiveFrequency).
-VA_AT(h3maped, 0x004baef1, 0x148)
 u32 TTerrainPlacementOp::_TImpl::computeEffectiveFrequency(u32 specialTileFrequency,
     TTerrainPlacementOp::TAbstractMap* map, const TTilePoint& point, s32 terrain)
 {
@@ -911,7 +908,6 @@ TTransType getTransType(s32 terr1, s32 terr2)
 // SoD 3.1 constructs the four reflections and the default flip directly
 // (0x6bbe40 and 0x6bc801 call 0x6baee0). The private static method and
 // const table reproduce both images without a flip factory.
-VA_AT(h3maped, 0x004bb075, 0x558)
 VA(0x005b3e80, 0x75f)
 MAC_ADDRESS(0x2552e8, 0x980)  // _processTransitions calls it at 0x5b5f5b (fastcall)
 TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
@@ -1221,7 +1217,6 @@ inline void TTerrainPlacementOp::_TImpl::computeAdjacentDirs(
 // _pickFullTile takes two more zero arguments than Complete's (the editor
 // retains the two-argument form, h3maped 0x4bcfc3); otherwise byte-equal at
 // /Od. Both images are exact (game 99.09 in the earlier shape).
-VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
 void TTerrainPlacementOp::_TImpl::_placeTile(const TTilePoint& point)
@@ -1377,7 +1372,6 @@ inline bool TTerrainPlacementOp::_TImpl::isInvalid(const TTilePoint& point)
 // exits as gotos, the direction wrapped with & 7, the diagonal weight
 // tested in place; the compaction walks the chosen gap index itself. Both
 // images are exact (game 99.18 in the earlier shape).
-VA_AT(h3maped, 0x004bbd01, 0x2cb)
 VA(0x005b5440, 0x628)
 MAC_ADDRESS(0x256be4, 0x630) // anchor-callee 0x5b7358; thiscall, ret 4; retail-only
 void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
@@ -1595,7 +1589,6 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
 // 0x6bf47c with the four fields (constructor 0x5ff110). Mac 0x257d14
 // also converts both flip bits to bool before copying the temporary.
 // A separate cell-level accessor exceeds the editor's /O1 limit (18/12).
-VA_AT(h3maped, 0x004bc5a3, 0x4d)
 TRmgTerrainTile TTerrainPlacementOp::_TImpl::getTile(const TTilePoint& point) const
 {
     const TRmgPackedTerrainCell* cell = getPackedCell(point);
@@ -1746,7 +1739,6 @@ void TTerrainPlacementOp::_TImpl::getTransitions(
 // 100); the game stays exact.
 VA(0x005b6ba0, 0x24c)
 MAC_ADDRESS(0x258f18, 0x360)
-VA_AT(h3maped, 0x004bcb91, 0x1b1)
 bool TTerrainPlacementOp::_TImpl::_isOutsideDiag(
     const TTilePoint& point, const TFlippedState& flip) const
 {
@@ -1756,7 +1748,6 @@ bool TTerrainPlacementOp::_TImpl::_isOutsideDiag(
     // The guarded initializer registers atexit(0x5b6df0), this table's empty
     // cleanup, placed right after this function.
     VA_COMPGEN(0x005b6df0, 0x1, STATIC_DTOR, aakDiagOffset)
-    VA_COMPGEN_AT(h3maped, 0x004bcd42, 0x1, STATIC_DTOR, aakDiagOffset)
     DATA(0x006A5260)
     static const TPoint<int> aakDiagOffset[4][2] = {
         { TPoint<int>(-1, 1), TPoint<int>(1, -1) },
@@ -1821,7 +1812,6 @@ bool TTerrainPlacementOp::_TImpl::_isInsideDiag(
 // other coordinate early in the editor.
 VA(0x005b6fd0, 0x271)
 MAC_ADDRESS(0x259500, 0x444)
-VA_AT(h3maped, 0x004bce6d, 0x156)
 s32 TTerrainPlacementOp::_TImpl::getTransitionStrength(
     const TTilePoint& point, s32 terrain)
 {
@@ -1861,7 +1851,6 @@ s32 TTerrainPlacementOp::_TImpl::getTransitionStrength(
 // h3maped keeps the fresh-tile form out of line (0x4bcfc3, called by
 // paintRectangle and _placeTile) and expands the other in _processTransitions.
 MAC_ADDRESS(0x259944, 0x54)
-VA_AT(h3maped, 0x004bcfc3, 0x22)
 s32 TTerrainPlacementOp::_TImpl::_pickFullTile(const TTilePoint& point, s32 terrain)
 {
     s32 strength = getTransitionStrength(point, terrain);
@@ -1920,7 +1909,6 @@ s32 TTerrainPlacementOp::_TImpl::changeTerrain(s32 terrain, s32 strength)
     return previous;
 }
 
-VA_AT(h3maped, 0x004bcfe5, 0x10)
 void TTerrainPlacementOp::repaintMap(TAbstractMap* map, u32 specialTileFrequency)
 {
     _TImpl::repaintMap(map, specialTileFrequency);
@@ -2046,7 +2034,6 @@ VA_COMPGEN(0x005b8b60, 0x59, TREE_UBOUND, TPoint_unsigned_int)
 
 // Both work-set members unwind through this retained editor wrapper.
 VA_COMPGEN(0x005b4860, 0x6e, IMPLICIT_DTOR, set)
-VA_COMPGEN_AT(h3maped, 0x004bb67c, 0x5, IMPLICIT_DTOR, set)
 
 // erase(key) in TTerrainPlacementOp::changeTerrain retains Dinkumware's
 // public distance wrapper and its category-dispatched overload. The wrapper

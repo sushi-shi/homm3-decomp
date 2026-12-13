@@ -90,47 +90,6 @@
         '';
       };
 
-      homm3-rust-tools = nightly-rustPlatform.buildRustPackage {
-        pname = "homm3-rust-tools";
-        version = "0.1.0";
-        src = ./.;
-        cargoRoot = "tools";
-        buildAndTestSubdir = "tools";
-        cargoLock.lockFile = ./tools/Cargo.lock;
-        # This package ships the resource oracle. RMG additionally needs the
-        # separately supplied VC6 headers for source extraction; build it in
-        # the configured development shell, not this SDK-free derivation.
-        cargoBuildFlags = [ "--workspace" "--all-targets"
-          "--exclude" "homm3-rmg-data" "--exclude" "homm3-rmg"
-          "--exclude" "homm3-rmg-cli" ];
-        cargoTestFlags = [
-          "--workspace"
-          "--all-targets"
-          "--exclude" "homm3-rmg-data"
-          "--exclude" "homm3-rmg"
-          "--exclude" "homm3-rmg-cli"
-          "--features"
-          "homm3-def/cxx-parity"
-        ];
-        nativeBuildInputs = [ pkgs.clang pkgs.llvmPackages.libclang ];
-        LIBCLANG_PATH = "${pkgs.llvmPackages.libclang.lib}/lib";
-        CXX = "${pkgs.clang}/bin/clang++";
-        postCheck = ''
-          RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --offline \
-            --exclude homm3-rmg-data --exclude homm3-rmg --exclude homm3-rmg-cli
-          cargo clippy --workspace --all-targets \
-            --exclude homm3-rmg-data --exclude homm3-rmg --exclude homm3-rmg-cli \
-            --features homm3-def/cxx-parity --offline -- -D warnings
-          cargo fmt --all -- --check
-        '';
-        installPhase = ''
-          runHook preInstall
-          install -Dm755 target/release/homm3-oracle \
-            "$out/bin/homm3-oracle"
-          runHook postInstall
-        '';
-      };
-
       # Visual C++ 5.0 SP3 (C1XX/C2 11.00.7303) for units whose manifest entry
       # names compiler = "msvc5.0": the statically linked Victor library was
       # built with it (docs/vc6/victor-library.md). This is the same pinned
@@ -183,7 +142,6 @@
 
       commonTools = [
         homm3-cli
-        rust
         vostok-delinker
         objdiff
         objdiff-cli
@@ -218,11 +176,9 @@
       '';
     in {
       packages.${system} = {
-        inherit vostok-delinker objdiff objdiff-cli homm3-rust-tools;
+        inherit vostok-delinker objdiff objdiff-cli;
         default = vostok-delinker;
       };
-
-      checks.${system}.rust-tools = homm3-rust-tools;
 
       devShells.${system} = {
         default = pkgs.mkShell {

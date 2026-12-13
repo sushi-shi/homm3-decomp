@@ -711,7 +711,6 @@ TRmgMapItem::~TRmgMapItem()
 
 // buildZoneBoundaries unwinds its local template through the connection
 // vector at +0xc4; the trivial vector destructor folds with the byte vector.
-VA_COMPGEN_AT(h3maped, 0x0049b3b6, 0xb, IMPLICIT_DTOR, TRmgTemplateZone)
 
 // The array constructor at 0x530e90 calls this initializer after constructing
 // m_objects, and type_random_map::clear calls it for every allocated cell.
@@ -968,7 +967,6 @@ void type_random_map::markCoastalTiles()
 // erase out of line as retail calls it.
 VA(0x00531460, 0x441)
 MAC_ADDRESS(0x22d9ac, 0x5cc)
-VA_AT(h3maped, 0x0049a318, 0x3e1)
 void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZone)
 {
     std::vector<int> costs;
@@ -1105,7 +1103,6 @@ bool type_random_map::isPlacementBlocked(
 // exact.
 VA(0x00531AD0, 0x100)
 MAC_ADDRESS(0x22e284, 0x1d0)
-VA_AT(h3maped, 0x0049a85d, 0xd5)
 void type_random_map::openPathPatch(int x, int y, int level)
 {
     TRmgMapItem* item = getMapItem(x, y, level);
@@ -1130,7 +1127,6 @@ void type_random_map::openPathPatch(int x, int y, int level)
 // editor's 0x24-byte frame while preserving the exact game body.
 VA(0x00531BD0, 0x11F)
 MAC_ADDRESS(0x22e454, 0x254) // anchor-callee 0x544343; Complete-only, ret 0xc
-VA_AT(h3maped, 0x0049a962, 0x101)
 void type_random_map::markObstacleFillPatch(TRmgMapPosition position)
 {
     TRmgMapItem* item = getMapItem(position);
@@ -1705,7 +1701,6 @@ inline void TRmgZone::setLevelPosition(int x, int y, int level)
 // The map editor keeps this accessor out of line right after the island
 // inset (h3maped 0x4a3244, this in ECX), its only caller; the game expands
 // it and drops the body. Role-derived name, after getEntranceCount.
-VA_AT(h3maped, 0x004a3244, 0x19)
 inline int TRmgZone::getBoundaryCount() const
 {
     return m_boundary.size();
@@ -1723,7 +1718,6 @@ inline int TRmgZone::getEntranceCount() const
 // sentinel, its own column zero. Mac 0x22fc74 and h3maped 0x49b61b (thiscall,
 // ret 4) keep it out of line, called from joinExtraZones' zone loop; the game
 // expands it. Role-derived name.
-VA_AT(h3maped, 0x0049b61b, 0x52)
 MAC_ADDRESS(0x22fc74, 0x90)
 void TRmgZone::initializeDistances(int originalZones)
 {
@@ -1738,7 +1732,6 @@ void TRmgZone::initializeDistances(int originalZones)
 // h3maped 0x49b66d (thiscall, the position by value, ret 0xc) keep it out of
 // line for calculateZoneBounds, its only caller; the game expands it.
 // Role-derived name.
-VA_AT(h3maped, 0x0049b66d, 0x75)
 MAC_ADDRESS(0x22fd04, 0xbc)
 void TRmgZone::extendBounds(TRmgMapPosition position)
 {
@@ -1931,7 +1924,6 @@ VA_COMPGEN(0x00533120, 0x2D, SCALAR_DELETING_DTOR, type_object)
 // an explicit empty derived destructor adds its own vptr store as well.
 // With the body visible, base and ownable destructors have identical 13-byte
 // bodies and the same base-vtable relocation, proving their ICF identity.
-VA_AT(h3maped, 0x0049bad6, 0xd) // type_black_box unwind; base vtable and reference release
 VA(0x005338D0, 0x0D)
 MAC_ADDRESS(0x230448, 0x58)
 type_object::~type_object()
@@ -2131,7 +2123,6 @@ MAC_COMPGEN_ADDRESS(0x251504, 0x6c, IMPLICIT_DTOR, type_resource_lump)
 // are the gameplay payload and reader, not these generator definitions.
 // Retail 0x534380/0x534410/0x534490 allocate 0x54 bytes, install 0x640ad4,
 // clear vector words +0x48/+0x4c/+0x50, and set the reward defaults below.
-VA_AT(h3maped, 0x0049bdfc, 0x45)
 MAC_ADDRESS(0x230c2c, 0x80)
 type_black_box::type_black_box(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
@@ -2247,7 +2238,6 @@ bool t_quest_artifact::completePlacement()
 }
 
 // The editor retains this constructor at 0x49c0d3 immediately before write.
-VA_AT(h3maped, 0x0049c0d3, 0x32)
 MAC_ADDRESS(0x231274, 0x5c)
 type_seer_hut::type_seer_hut(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
@@ -3021,7 +3011,6 @@ void TRmgTreasureGroup::markPlacementOutline()
 //   3 3 2 1 1
 VA(0x00535110, 0x4AB)
 MAC_ADDRESS(0x233028, 0x6a8) // anchor-callee 0x546843; thiscall, ret 4
-VA_AT(h3maped, 0x0049cf34, 0x393)
 bool TRmgTreasureGroup::addGuard(type_object* guard)
 {
     traceOutline();
@@ -3715,7 +3704,6 @@ void t_abstract_random_generator::readObjectPlacementRules()
 // an inlined helper.
 VA(0x00536BC0, 0x5F4)
 MAC_ADDRESS(0x23515c, 0x7a0) // anchor-callee 0x5375ff; thiscall, ret 0x10; retail-only
-VA_AT(h3maped, 0x0049e1bf, 0x50e)
 int t_abstract_random_generator::scoreObjectPlacement(
     TRmgObjectPropertiesRef* properties, TRmgMapPosition position)
 {
@@ -4757,7 +4745,6 @@ void type_random_map_generator::initializeObjectGenerators()
 // its source partner TRmgZone::canConnect uses the same helper.
 VA(0x0053AD60, 0x113)
 MAC_ADDRESS(0x23be70, 0x14c) // anchor-callee 0x53e2ea/0x53af04; thiscall, ret 4
-VA_AT(h3maped, 0x004a1701, 0xf4)
 bool type_random_map_generator::canPlaceZone(TRmgZone* zone)
 {
     TRmgTemplateZone* slot = zone->getTemplateZone();
@@ -4798,7 +4785,6 @@ bool type_random_map_generator::canPlaceZone(TRmgZone* zone)
 // Each successful probe reads the position back from the zone.
 VA(0x0053AE80, 0x36A)
 MAC_ADDRESS(0x23bfbc, 0x28c) // anchor-callee 0x53bab9/0x53bb23; thiscall, ret 0xc
-VA_AT(h3maped, 0x004a17f5, 0x172)
 void type_random_map_generator::appendZonePositions(const TRmgZone* center,
     TRmgZone* zone, std::vector<TRmgMapPosition>& candidates)
 {
@@ -5047,7 +5033,6 @@ void type_random_map_generator::positionZone(TRmgZone* zone, int mapSize)
 
 VA(0x0053BBB0, 0xFD)
 MAC_ADDRESS(0x23cc8c, 0xf8)
-VA_AT(h3maped, 0x004a2105, 0x87)
 void type_random_map_generator::calculateZoneBounds()
 {
     TRmgMapItem* item = m_map.m_mapItems;
@@ -5397,7 +5382,6 @@ void type_random_map_generator::traceZoneBoundary(
 // byte. Mac residual: CodeWarrior gives this leaf a frame.
 VA(0x0053CAC0, 0x266)
 MAC_ADDRESS(0x23d1dc, 0x4a8) // MAC_ABSTRACTION_FROM(tokens1:3cd178d8ffc7,19.3792): the bounds test is written out because retail Mac branches on each comparison (0x23d1f0..0x23d224), and CodeWarrior now emits those 19 instructions word for word; its frame (stwu) still shifts every later instruction, so the positional score falls to 12.8356.
-VA_AT(h3maped, 0x004a2b33, 0x1a9)
 TRmgPoint clipRmgBoundaryPoint(
     TRmgPoint point, TRmgPoint toward, const TRmgZoneBounds& bounds)
 {
@@ -5492,7 +5476,6 @@ void type_random_map_generator::drawIslandBoundary(TRmgPoint from, TRmgPoint to,
 // two continue tests. Exact in both images.
 VA(0x0053CF50, 0x177)
 MAC_ADDRESS(0x23e738, 0x1f0)
-VA_AT(h3maped, 0x004a2ec3, 0x137)
 void type_random_map_generator::fillIslandInterior(TRmgZone* zone)
 {
     std::vector<TRmgMapPosition> pending;
@@ -5534,7 +5517,6 @@ void type_random_map_generator::fillIslandInterior(TRmgZone* zone)
 // Earlier accessor and counter-reuse probes did not recover this ordering.
 VA(0x0053D0D0, 0xE3)
 MAC_ADDRESS(0x23e928, 0x184) // anchor-callee 0x53e6e8; thiscall, ret 4
-VA_AT(h3maped, 0x004a2ffa, 0xc8)
 void type_random_map_generator::recenterZone(TRmgZone* zone)
 {
     TRmgZoneBounds bounds = zone->m_bounds;
@@ -5583,7 +5565,6 @@ void type_random_map_generator::recenterZone(TRmgZone* zone)
 // separate loop index drops the editor to 3.01).
 VA(0x0053D1C0, 0x1B9)
 MAC_ADDRESS(0x23eaac, 0x2b0) // anchor-callee 0x53e70f; thiscall, ret 4
-VA_AT(h3maped, 0x004a30c2, 0x182)
 void type_random_map_generator::insetIslandZone(TRmgZone* zone)
 {
     int zoneIndex = zone->m_templateZone->m_zoneIndex;
@@ -5655,7 +5636,6 @@ void type_random_map_generator::insetIslandZone(TRmgZone* zone)
 // named slot pointer is equal.
 VA(0x0053D380, 0x551)
 MAC_ADDRESS(0x23ed74, 0x4a4) // anchor-caller 0x53e050; Complete-only, thiscall ret 8
-VA_AT(h3maped, 0x004a325d, 0x2f7)
 void type_random_map_generator::fillZoneArea(TRmgZone* zone, TRmgHalfEdge* first)
 {
     int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
@@ -5784,7 +5764,6 @@ void type_random_map_generator::fillZoneArea(TRmgZone* zone, TRmgHalfEdge* first
 // but took the same extra home in the game (99.78).
 VA(0x0053D8E0, 0x1EC)
 MAC_ADDRESS(0x23f218, 0x2f0) // anchor-callee 0x53dcd2/0x53e020; Complete-only, ret 4
-VA_AT(h3maped, 0x004a3554, 0x1bc)
 void type_random_map_generator::propagateZoneDistances(TRmgZone* zone)
 {
     std::vector<TRmgZone*> pending;
@@ -5839,7 +5818,6 @@ VA_COMPGEN(0x0054C1E0, 0x1E9, VECTOR_RESIZE, Short)
 // editor object currently expands that entry call too, so no COFF symbol
 // pairs this claim until the caller's budget decision is recovered.
 VA_COMPGEN(0x0054C3D0, 0x12, VECTOR_SIZE, Short)
-VA_COMPGEN_AT(h3maped, 0x004ae1eb, 0x12, VECTOR_SIZE, Short)
 
 // BuildZoneBoundaries passes the count from before the radial sites were
 // added and its live Voronoi diagram. Extra-to-extra edges become completed
@@ -5898,7 +5876,6 @@ VA_COMPGEN_AT(h3maped, 0x004ae1eb, 0x12, VECTOR_SIZE, Short)
 // alone gave 99.86, the inner index 99.75. Preserve the canonical helpers.
 VA(0x0053DAD0, 0x57F)
 MAC_ADDRESS(0x23f518, 0x40c) // anchor-callee buildZoneBoundaries; Complete-only, ret 8
-VA_AT(h3maped, 0x004a3710, 0x2f3)
 void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* diagram)
 {
     int index;
@@ -6027,7 +6004,6 @@ VA_COMPGEN(0x0054DE90, 0x14, STD_CONSTRUCT, TRmgZoneConnection)
 // preserves all 1613 retail bytes, including the original cleanup sequence.
 VA(0x0053E050, 0x64D)
 MAC_ADDRESS(0x23f924, 0x798) // anchor-callee 0x549af9; thiscall, ret 8
-VA_AT(h3maped, 0x004a3a03, 0x524)
 void type_random_map_generator::buildZoneBoundaries(
     TRmgTemplate* mapTemplate, int level)
 {
@@ -6157,7 +6133,6 @@ void type_random_map_generator::buildZoneBoundaries(
 // the frame but caches terrain across construction.
 VA(0x0053E6A0, 0x337)
 MAC_ADDRESS(0x2400bc, 0x354)
-VA_AT(h3maped, 0x004a3f27, 0x28d)
 void type_random_map_generator::paintZoneTerrain()
 {
     calculateZoneBounds();
@@ -6292,7 +6267,6 @@ VA_COMPGEN(0x0054D9A0, 0x31, VECTOR_UFILL, TRmgNoiseRegion)
 // The explicit comparison closes its 593-byte body and keeps the game exact.
 VA(0x0053ED00, 0x29B)
 MAC_ADDRESS(0x2406bc, 0x484)
-VA_AT(h3maped, 0x004a42d1, 0x251)
 void generateRmgIslandMask(unsigned char* mask, int width, int height)
 {
     std::vector<TRmgNoiseRegion> patches;
@@ -6348,7 +6322,6 @@ void generateRmgIslandMask(unsigned char* mask, int width, int height)
 // 0x34-byte frame; the shared game body remains exact.
 VA(0x0053EFA0, 0x1F2)
 MAC_ADDRESS(0x240ba8, 0x270)
-VA_AT(h3maped, 0x004a4522, 0x172)
 void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& bounds, int level)
 {
     int width = bounds.m_maximumX - bounds.m_minimumX;
@@ -6515,7 +6488,6 @@ void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position
 // every caller (prepareJunctionZone 75.45, 20 game functions lower).
 VA(0x0053F470, 0x409)
 MAC_ADDRESS(0x24123c, 0x638)
-VA_AT(h3maped, 0x004a4913, 0x37b)
 void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
 {
     if (zone->m_terrain != eTerrainWater)
@@ -6610,7 +6582,6 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
 // the ordinary findConnection helper and progress call remain canonical.
 VA(0x0053F880, 0x429)
 MAC_ADDRESS(0x241874, 0x628)
-VA_AT(h3maped, 0x004a4c8e, 0x337)
 void type_random_map_generator::markZoneBoundaryObstacles()
 {
     TRmgMapItem* current = m_map.m_mapItems;
@@ -7063,7 +7034,6 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // RMG_TRACE reports the unconnected cell before the shared early return.
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
-VA_AT(h3maped, 0x004a5a23, 0x1e4)
 void type_random_map_generator::openConnectionPath(
     TRmgMapPosition position, unsigned char narrow)
 {
@@ -7283,7 +7253,6 @@ int type_random_map_generator::placeBorderGuard(
 // at ebp-0x14, so the scan position is reused for the predecessor.
 VA(0x00540FC0, 0x172)
 MAC_ADDRESS(0x243824, 0x2d4) // MAC_ABSTRACTION_FROM(tokens1:0a8165f2912d,37.2928): retail Mac 0x243a2c..0x243a40 stores the predecessor tile into the scan position's own slots, which the candidate now does too; the token aligner scores the shifted tail lower (33.8398). Anchor-callee createGroundConnection; thiscall, ret 0x10.
-VA_AT(h3maped, 0x004a606b, 0x151)
 void type_random_map_generator::markBorderObjectArea(
     TRmgMapPosition position, int color)
 {
@@ -8507,7 +8476,6 @@ TRmgPoint type_random_map::traceBranchEnd(TRmgPoint from, TRmgPoint toward, int 
 // called by the /Od body).
 VA(0x00543E20, 0x574)
 MAC_ADDRESS(0x24705c, 0x750) // anchor-callee 0x544920; Complete-only, thiscall, no arguments
-VA_AT(h3maped, 0x004a8260, 0x4c2)
 void type_random_map_generator::carveBranchingPaths()
 {
     TRmgMapItem* item = m_map.getMapItem(0, 0);
@@ -8636,7 +8604,6 @@ void type_random_map_generator::carveBranchingPaths()
 // is lower (98.17).
 VA(0x005443A0, 0x2F5)
 MAC_ADDRESS(0x247800, 0x59c)
-VA_AT(h3maped, 0x004a8722, 0x2b8)
 void type_random_map_generator::connectJunctionEntrance(TRmgPoint from, TRmgPoint to,
     TRmgZone* zone)
 {
@@ -8708,7 +8675,6 @@ void type_random_map_generator::connectJunctionEntrance(TRmgPoint from, TRmgPoin
 // level again, so the repeated Z store is native.
 VA(0x005446A0, 0x27E)
 MAC_ADDRESS(0x247d9c, 0x3e0)
-VA_AT(h3maped, 0x004a89da, 0x222)
 void type_random_map_generator::prepareJunctionZone(TRmgZone* zone)
 {
     TRmgZoneBounds bounds = zone->m_bounds;
@@ -8764,7 +8730,6 @@ void type_random_map_generator::prepareJunctionZone(TRmgZone* zone)
 // expands that helper and eliminates the repeated test in the game.
 VA(0x00544920, 0x124)
 MAC_ADDRESS(0x24817c, 0x1ac)
-VA_AT(h3maped, 0x004a8c15, 0x117)
 void type_random_map_generator::prepareZoneConnections()
 {
     carveBranchingPaths();
@@ -8823,7 +8788,6 @@ void type_random_map_generator::placePrimaryTown(TRmgZone* zone)
 // game stays exact.
 VA(0x00544AE0, 0x2B0)
 MAC_ADDRESS(0x248418, 0x414)
-VA_AT(h3maped, 0x004a8db2, 0x268)
 void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 {
     TRmgTemplateZone* slot;
@@ -9174,7 +9138,6 @@ int type_random_map_generator::getZoneGuardValue(const TRmgZone* zone, int value
 // The three _Destroy calls fold to the retail artifact-vector ret-8 body.
 VA(0x00545580, 0x401)
 MAC_ADDRESS(0x249214, 0x46c)
-VA_AT(h3maped, 0x004a9641, 0x2d0)
 bool type_random_map_generator::placeMineSite(type_object* object,
     TRmgZone* zone, bool startingMine, int spacing)
 {
@@ -9598,7 +9561,6 @@ type_object* type_random_map_generator::createTreasureObject(TRmgZone* zone,
 // on the third failed fit measured h3maped 97.84.
 VA(0x00546520, 0x1B6)
 MAC_ADDRESS(0x24a584, 0x22c) // anchor-callee 0x54678a; thiscall, ret 0x10
-VA_AT(h3maped, 0x004aa1db, 0x179)
 int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
     TRmgTreasureGroup* group, bool compact, int value)
 {
@@ -9782,7 +9744,6 @@ VA_COMPGEN(0x0054df40, 0x25, STD_COPY, const_int)
 // and the offsets' vector type were recovered).
 VA(0x005469B0, 0x2B4)
 MAC_ADDRESS(0x24a8c0, 0x44c) // anchor-callee 0x547330; thiscall, ret 0x10
-VA_AT(h3maped, 0x004aa3e9, 0x21a)
 void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
     TRmgMapPosition position)
 {
@@ -9851,7 +9812,6 @@ void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
 // the earlier fitted shape).
 VA(0x00546C70, 0x452)
 MAC_ADDRESS(0x24ad0c, 0x6cc) // anchor-callee 0x54721c; thiscall, ret 0x14
-VA_AT(h3maped, 0x004aa603, 0x3b4)
 bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
     TRmgMapPosition position, TRmgZone* zone)
 {
@@ -9988,7 +9948,6 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
 //   . . # # # .
 VA(0x005470D0, 0x286)
 MAC_ADDRESS(0x24b3d8, 0x310) // anchor-callee 0x5475b2/0x5476aa; thiscall, ret 0xc
-VA_AT(h3maped, 0x004aa9b7, 0x1c7)
 bool type_random_map_generator::placeTreasureGroup(TRmgTreasureGroup* group,
     TRmgZone* zone, int spacing)
 {
@@ -10042,7 +10001,6 @@ bool type_random_map_generator::placeTreasureGroup(TRmgTreasureGroup* group,
 // calls). Mac 0x24b844 clears the counts by memset.
 VA(0x00547360, 0x460)
 MAC_ADDRESS(0x24b6e8, 0x358)
-VA_AT(h3maped, 0x004aab7e, 0x210)
 void type_random_map_generator::placeZoneTreasures(TRmgZone* zone)
 {
     TRmgTemplateZone* slot = zone->m_templateZone;
@@ -10118,7 +10076,6 @@ MAC_COMPGEN_ADDRESS(0x24ba40, 0x90, IMPLICIT_DTOR, TRmgTreasureGroup)
 // one call between placeMines and buildZoneConnectionPaths in generate; the
 // game expands it there. Role-derived name; no Dreamcast RMG counterpart.
 MAC_ADDRESS(0x24bad0, 0x98)
-VA_AT(h3maped, 0x004aadd2, 0x5d)
 void type_random_map_generator::countPrimaryTownZones()
 {
     memset(m_primaryTownZoneCountsByAlignment, 0, sizeof(m_primaryTownZoneCountsByAlignment));
@@ -11357,7 +11314,6 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 
 VA(0x0054AB40, 0xAD)
 MAC_ADDRESS(0x24e6b0, 0x124)
-VA_AT(h3maped, 0x004ad140, 0xa3)
 static void assignRmgTeams(
     int teamCount,
     int playerCount,
@@ -11475,7 +11431,6 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
 // game stays exact.
 VA(0x0054AE30, 0x2C5)
 MAC_ADDRESS(0x24f980, 0x398) // MAC_ABSTRACTION_FROM(tokens1:faace9822d6e,22.7371): retail Mac 0x24fa14..0x24fa24 maps each cell as subfic 6-y, slwi 3, subf x, addi -1, the (height - y) * width - x - 1 form of Loki's TObjectType::_getBitPos now in objecttype.h; the candidate emits that sequence with permuted bit/x/y registers. Mac comparison scores 20.5128.
-VA_AT(h3maped, 0x004ad3eb, 0x255)
 void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
 {
     int nameLength = prototype->getImageName().length();
@@ -11563,7 +11518,6 @@ int type_random_map_generator::selectPrisonHero()
 // shape now has retail's 132 instructions and ten calls.
 VA(0x0054B180, 0x174)
 MAC_ADDRESS(0x25013c, 0x210) // anchor-callee + zone/template layouts; retail-only
-VA_AT(h3maped, 0x004ad6a8, 0x14f)
 void type_random_map_generator::calculateQuestZoneDistances(TRmgZone* origin)
 {
     std::vector<TRmgZone*> pending;
@@ -11613,7 +11567,6 @@ void type_random_map_generator::calculateQuestZoneDistances(TRmgZone* origin)
 // bounds and early exit; five corrupted controls fail.
 VA(0x0054B300, 0x18B)
 MAC_ADDRESS(0x25034c, 0x23c) // anchor-callee + placement call + zone fields; retail-only
-VA_AT(h3maped, 0x004ad7f7, 0x150)
 bool type_random_map_generator::placeQuestGroup(
     TRmgTreasureGroup* group, TRmgZone* origin)
 {

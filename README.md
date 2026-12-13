@@ -1,272 +1,48 @@
-# homm3-decomp
+# 英雄无敌 III：死亡阴影 3.1 简体中文版
+<!-- lang:zh-CN -->
 
-> **Work in progress.** The tracked Complete game functions match. Reproducing
-> the entire executable with the original linker is still in progress.
+本分支还原 2000 年 7 月发行的简体中文版 `Heroes3.exe`。我们用原版编译器编译还原的 C++ 源码，先逐个核对函数，再比较整个可执行文件。项目仍在进行中，仓库不含游戏本体、素材或可直接运行的中文版。
 
-C++ reconstruction of **Heroes of Might and Magic III Complete**
-(`HEROES3.EXE`, New World Computing, 2000), built with the original Visual C++
-6.0 SP3 toolchain under Wine. The Dreamcast and Classic Mac ports are references
-for source structure. Retail bytes are authoritative. Supply your own
-executables.
-
-## Match status
-
-<!-- match-score:start -->
-
-**Windows `HEROES3.EXE`: 100.00% matched (MAX)**
-
-- Functions exact: 4,785 / 4,785 (100.0%)
-- Linked executable: 16.72% of the file identical to retail at the same offsets (456,704 / 2,732,032 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-12; per segment in the details
-
-<details><summary>Details</summary>
-
-Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4,785 exact (100.00%).
-
-**Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
-
-| Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
-| :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
-| `headers`  |       4,091 / 4,096 |    99.88% |            4,096 / 4,096 |                                 |
-| `.text`    |  75,460 / 2,330,624 |     3.24% |    2,330,624 / 2,330,624 | 2,328,058 / 2,326,906 (differs) |
-| `.rdata`   |   121,660 / 139,221 |    87.39% |        147,456 / 147,456 |               145,692 / 145,692 |
-| `.data`    |   210,394 / 212,992 |    98.78% |        212,992 / 212,992 |     323,168 / 323,072 (differs) |
-| `.rsrc`    |     36,864 / 36,864 |      100% |          36,864 / 36,864 |                 33,784 / 33,784 |
-| `.idata`   |       8,235 / 8,235 |      100% |            8,235 / 8,235 |                                 |
-| whole file | 456,704 / 2,732,032 |    16.72% |    2,732,032 / 2,732,032 |                                 |
-
-| Module       | Units |  Functions exact MAX | Fuzzy MAX |
-| :----------- | ----: | -------------------: | --------: |
-| `game`       |   123 | 3997 / 3997 (100.0%) |   100.00% |
-| `rmg`        |     6 |   370 / 370 (100.0%) |   100.00% |
-| `network`    |     4 |   280 / 280 (100.0%) |   100.00% |
-| `zlib-1.1.3` |    14 |     69 / 69 (100.0%) |   100.00% |
-| `codec`      |     4 |     43 / 43 (100.0%) |   100.00% |
-| `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
-
-Library and compiler-generated code (outside the scores; each function verified against what produced it):
-
-| Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
-| :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |       912 |      912 |  110,461 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
-| `EH unwind funclets`  |     5,125 |    4,624 |   53,151 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
-| `init/cleanup thunks` |     1,173 |    1,164 |   95,322 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
-| `import thunks`       |        27 |       26 |      162 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
-
-**Byte accountability:** 1,051 file bytes unclaimed; 0 bytes with conflicting claims; 703 unverified and 0 mismatching game data bytes; 568 bytes of exception records pending their functions' matches; 26,080 bytes of reviewed padding. 12,188 / 12,200 enrolled initializer comparisons exact. 973 source-emitted CRT bodies exact (89,376 bytes). [Data reports](docs/tooling/data-matching.md) separate ownership, raw byte comparisons and verified library ranges.
-
-</details>
-
-<!-- match-score:end -->
+## 还原进度
 
 <!-- od-match-score:start -->
 
-**[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) (`/Od /ZI`, July 2000)**
-
-- Current function matches (CUR) — 10,759 / 12,844 tracked definitions, including unpaired functions and version differences in the total.
-- Exact in both SoD and Complete (CUR) — 3,249 functions, including 364 identified by position alone in SoD.
-- Whole executable — byte identity has yet to be verified.
-
-The [shared-source comparison](docs/reference/od-structure.md) sets aside 11 reviewed version differences. Of the remaining functions, 605 are unpaired and 1,960 are identified by position alone. Among the 12,228 paired functions, 10,755 reached an exact match (mean MAX 96.60%).
+- 当前完全匹配 **10,759 / 12,844** 个函数，总数包含尚未配对的函数和已确认的版本差异。
+- 其中 **3,249** 个函数在中文版和英文完整版中都完全匹配，有 364 个函数仅靠排列顺序区分。
+- 完整可执行文件仍待逐字节验证。
 
 <!-- od-match-score:end -->
 
-<!-- h3maped-match-score:start -->
+函数比对时会屏蔽重定位字段并检查已识别的调用目标。两个函数即使机器码相同，也可能只能根据它们在文件中的先后顺序判断各自的身份。详见[函数记录](config/od_baseline.tsv)和[比对方法](docs/reference/od-structure.md)。
 
-**GOG Complete map editor `h3maped.exe`: 99.99% matched (MAX)**
+## 目录和版本
 
-- Functions exact: 6,152 / 6,161 (99.9%); 4 non-exact proven equivalent
-- Linked executable: 36.27% of the file identical to retail at the same offsets (774,094 / 2,134,016 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-12; per segment in the details
+- [游戏代码](src/Game)和[资源管理](src/ResourceManager)包含主要实现。[VC6 工作区](src/Game/Heroes3.dsw)只保留游戏项目，工程配置仍以英文完整版为参考。
+- [原始目录中的地图生成代码](src/Editor)由游戏直接调用。这里保留了原有的路径，便于追踪编译时的文件名和同一份源码的历史。
+- [版本差异](docs/versions/sod-3.1-chs.md)记录了中文换行、输入框行数限制和元素城圣杯授予魔法等行为。能在两个版本中共用的函数保持相同的 C++ 实现。
+- 源码中的 `OD_ADDRESS(地址, 长度)` 指向中文版函数体，`VA` 指向英文完整版。地址使用虚拟地址，长度单位为字节。没有可靠证据时，保留空缺。
 
-<details><summary>Details</summary>
+## 在 Linux 下比对函数
 
-Weighted by size over 821,520 bytes of code. CUR 6,150 exact (99.97%), HIST 6,152 exact (99.99%).
+准备支持 Flakes 的 Nix 环境、VC6 SP3 工具链和自己持有的简体中文版。工具链的根目录应包含 `msvc/`。把下列路径换成本机路径，`HOMM3_OD_BUILD_DIR` 指向存放 `Heroes3.exe` 的目录。
 
-**Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
+```sh
+export HOMM3_TOOLCHAIN=/path/to/homm3-toolchain-vc6-sp3
+export HOMM3_OD_BUILD_DIR=/path/to/sod-chs-2000
+nix develop .#build
+homm3 odbuild score textntry
+```
 
-| Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
-| :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
-| `headers`  |       4,088 / 4,096 |    99.80% |            4,096 / 4,096 |                                 |
-| `.text`    |  45,671 / 1,236,992 |     3.69% |    1,236,992 / 1,236,992 | 1,236,494 / 1,236,766 (differs) |
-| `.rdata`   |   197,805 / 295,399 |    66.96% |        307,200 / 307,200 |     304,046 / 304,086 (differs) |
-| `.data`    |    64,851 / 126,976 |    51.07% |        126,976 / 126,976 |     206,312 / 206,280 (differs) |
-| `.rsrc`    |   458,752 / 458,752 |      100% |        458,752 / 458,752 |               458,248 / 458,248 |
-| `.idata`   |      2,927 / 11,801 |    24.80% |          11,801 / 11,801 |                                 |
-| whole file | 774,094 / 2,134,016 |    36.27% |    2,134,016 / 2,134,016 |                                 |
+该命令用 VC6 的 `/Od /ZI` 参数编译文本输入模块，并与中文版对应的函数比对。配对会参考已有的其他模块，单个模块的结果可能与完整记录有差异。比较中文版与英文版的命令还需要另行提供英文版。默认的 `homm3 build` 仍使用英文完整版的配置。
 
-| Module       | Units | Functions exact MAX | Fuzzy MAX |
-| :----------- | ----: | ------------------: | --------: |
-| `game`       |   164 | 5537 / 5544 (99.9%) |    99.99% |
-| `rmg`        |     6 |   479 / 481 (99.6%) |   100.00% |
-| `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`      |     4 |    54 / 54 (100.0%) |   100.00% |
-| `victor`     |    12 |    26 / 26 (100.0%) |   100.00% |
-
-Library and compiler-generated code (outside the scores; each function verified against what produced it):
-
-| Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
-| :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,577 |    2,490 |  259,413 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
-| `EH unwind funclets`  |     4,394 |      518 |   47,687 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
-| `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
-| `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
-
-**Data:** 2,773 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
-
-</details>
-
-<!-- h3maped-match-score:end -->
-
-<!-- h3ccmped-match-score:start -->
-
-**GOG Complete campaign editor `h3ccmped.exe`: 100.00% matched (MAX)**
-
-- Functions exact: 1,609 / 1,609 (100.0%)
-- Linked executable: 61.51% of the file identical to retail at the same offsets (745,720 / 1,212,416 bytes; file size equal, sizes differ: .text), linked 2026-12-12; per segment in the details
-
-<details><summary>Details</summary>
-
-Weighted by size over 265,949 bytes of code. CUR 1,609 exact (100.00%), HIST 1,609 exact (100.00%).
-
-**Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
-
-| Segment    |     Identical bytes | Identical | Raw size (retail / ours) | Virtual size (retail / ours) |
-| :--------- | ------------------: | --------: | -----------------------: | ---------------------------: |
-| `headers`  |       4,095 / 4,096 |    99.98% |            4,096 / 4,096 |                              |
-| `.text`    |    90,691 / 548,864 |    16.52% |        548,864 / 548,864 |  547,530 / 547,514 (differs) |
-| `.rdata`   |   104,656 / 112,197 |    93.28% |        122,880 / 122,880 |            119,736 / 119,736 |
-| `.data`    |   134,187 / 135,168 |    99.27% |        135,168 / 135,168 |            176,520 / 176,520 |
-| `.rsrc`    |   401,408 / 401,408 |      100% |        401,408 / 401,408 |            397,416 / 397,416 |
-| `.idata`   |     10,683 / 10,683 |      100% |          10,683 / 10,683 |                              |
-| whole file | 745,720 / 1,212,416 |    61.51% |    1,212,416 / 1,212,416 |                              |
-
-| Module       | Units |  Functions exact MAX | Fuzzy MAX |
-| :----------- | ----: | -------------------: | --------: |
-| `game`       |    44 | 1486 / 1486 (100.0%) |   100.00% |
-| `zlib-1.1.3` |    12 |     56 / 56 (100.0%) |   100.00% |
-| `codec`      |     3 |     41 / 41 (100.0%) |   100.00% |
-| `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
-
-Library and compiler-generated code (outside the scores; each function verified against what produced it):
-
-| Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
-| :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,332 |    2,267 |  234,759 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
-| `EH unwind funclets`  |     1,624 |    1,367 |   16,589 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
-| `init/cleanup thunks` |       472 |      164 |    5,662 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
-| `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
-
-**Data:** 3,766 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
-
-</details>
-
-<!-- h3ccmped-match-score:end -->
-
-Scores satisfy CUR ≤ MAX ≤ HIST. Editing a function resets its MAX to its new
-CUR; HIST above MAX marks a lost peak worth recovering (`homm3 status hist-gap`
-lists them; `homm3 status last-exact NAME --diff` shows what changed since).
+| 文件 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `Heroes3.exe` | 4,521,984 | `7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207` |
 
 ## Branches
 
-```text
-decomp-complete-4.0 ----> decomp-loki-1.0
-    |--------------------> decomp-sod-chs-3.1
-    |---- homm3 clean ----> source-complete-4.0
-    `---- Rust port ------> rust-hota-rmg
-```
+[英文完整版 4.0](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0)保留地图编辑器、战役编辑器和独立的 Rust 工具。共用的游戏代码和分析工具会同步到本分支。
 
-- [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches) — Complete 4.0 `HEROES3.EXE` (Sep 2000), VC6 SP3
-- [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0#branches) — Loki Linux 1.0 map editor `h3maped`, GCC 2.95.2
-- [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) — Simplified Chinese Shadow of Death 3.1 `Heroes3.exe` (July 2000), VC6 `/Od /ZI`. The [reconstruction](docs/reference/od-structure.md) targets every function and the full incrementally linked executable.
-- [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
-- [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
+## 许可与致谢
 
-The two Windows branches share fixes where the original behavior agrees. The
-SoD branch keeps older behavior and Chinese localization. The
-[version notes](docs/versions/sod-3.1-chs.md) distinguish those changes
-using the English SoD builds. The SoD scores above measure the source
-on the branch you are reading.
-
-## Pinned executables
-
-The Complete builds use the following inputs. The Dreamcast and Mac builds
-provide source evidence. Supply your own copies. Sizes and SHA-256 hashes are pinned in
-[config/project.toml](config/project.toml).
-
-- `HEROES3.EXE`: English Complete 4.0, engine 3.2 (MSVC 6.0, Sep 2000)
-- `h3maped.exe`: English Complete 4.0 map editor (MSVC 6.0 SP3, MFC 4.2, Sep 2000)
-- `h3ccmped.exe`: English Complete 4.0 campaign editor (MSVC 6.0 SP3, MFC 4.2, Sep 2000)
-- `H3.EXE`: Dreamcast port, SH-4 with CodeView symbols (Aug 2000)
-- `Heroes_III_raw.pef`: Classic Mac OS port, PowerPC CodeWarrior (Dec 2000)
-
-For Chinese SoD, set `HOMM3_OD_BUILD_DIR` to the directory containing the
-18 July 2000 `Heroes3.exe`. [The comparison tool](scripts/homm3/analysis/od_build.py)
-checks its size (4,521,984 bytes) and SHA-256 before use.
-
-## Quickstart
-
-With Nix flakes enabled, the three executables and the pinned CodeWarrior
-tools, run from the repository root. `homm3 init` verifies the inputs and both
-compilers and sets up Wine; `homm3 build` compiles and compares every Windows
-module and runs the checks. It does not yet produce a playable game.
-
-```sh
-nix develop .#build
-gh auth login        # needed for the toolchain download
-HOMM3_EXE=/absolute/path/to/HEROES3.EXE \
-HOMM3_DREAMCAST_EXE=/absolute/path/to/H3.EXE \
-HOMM3_MAC_EXE=/absolute/path/to/Heroes_III_raw.pef \
-HOMM3_MAC_TOOLCHAIN=/absolute/path/to/CodeWarrior/tools \
-  homm3 init
-homm3 build
-```
-
-Retail inputs, the toolchain, Wine state and generated reports stay in ignored
-`build/`. The shell also provides clangd and keeps `compile_commands.json` up
-to date for editors.
-
-## Improve a function
-
-Pick a function whose MAX is below 100%, read the retail assembly and the
-Dreamcast evidence, edit the C++, and rebuild its unit. The example uses
-`0x00524dd0` from `src/Game/philai.cpp`:
-
-```sh
-homm3 status functions
-homm3 sema disasm 0x00524dd0
-homm3 dreamcast show 0x00524dd0
-homm3 dreamcast asm 0x00524dd0 --blocks
-homm3 build --fast philai
-homm3 sema diff 0x00524dd0 --summary
-homm3 status update --write-readme   # bank the scores and regenerate this README
-```
-
-`homm3 mac show`, `mac diff` and `mac calls` show a function's Mac counterpart;
-`homm3 mac build philai` scores the unit's Mac pairs. `homm3 status check`
-reports score changes and `homm3 status merge-baseline` resolves a conflicted
-score ledger.
-
-## Data matching
-
-`homm3 compare` compares existing objects without rebuilding.
-`homm3 build --data` adds byte accounting: unclaimed bytes, overlapping ranges
-and initializer differences.
-
-## Documentation
-
-- [Documentation index](docs/README.md), the
-  [reconstruction-debt checklist](docs/todos/reconstruction_debt.md) and the
-  [source cleanup review](docs/cleanup/README.md)
-- [Data matching](docs/tooling/data-matching.md) and the
-  [Mac tooling guide](docs/tooling/mac-matching-roadmap.md)
-- Contributor rules and the full evidence pass are in [AGENTS.md](AGENTS.md)
-
-## License
-
-Project-authored source and tooling use [CC0 1.0](LICENSE). Files with their
-own notices, notably everything under `vendor/`, keep their terms; retail
-inputs, compiler binaries and game assets are excluded.
-
-## Thanks
-
-[NH3API](https://github.com/void2012/NH3API) documented game structures and
-their layouts, and supplied naming references beyond the Dreamcast symbols.
+本项目编写的源码和工具采用 [CC0 1.0](LICENSE)。第三方文件沿用各自的许可。游戏程序、游戏资源和编译器不在许可范围内。感谢 [NH3API](https://github.com/void2012/NH3API) 提供游戏数据结构和命名参考。

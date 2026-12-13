@@ -94,7 +94,6 @@ namespace {
 class TTerrainSlotTraits : public TObjectSlotTraits {
 public:
     VA(0x005142A0, 0x15)
-    VA_AT(h3maped, 0x00490115, 0x12)
     explicit TTerrainSlotTraits(TTerrainType terrainType)
         : m_terrainType(terrainType)
     {
@@ -117,7 +116,6 @@ public:
 class TCategorySlotTraits : public TObjectSlotTraits {
 public:
     VA(0x00514510, 0x15)
-    VA_AT(h3maped, 0x004902a6, 0x12)
     explicit TCategorySlotTraits(TSlotCategory category)
         : m_category(category)
     {
@@ -195,7 +193,6 @@ bool TCategorySlotTraits::contains(const TObjectType& objectType) const
 VA_COMPGEN(0x005142C0, 0x21, SCALAR_DELETING_DTOR, TTerrainSlotTraits)
 
 VA_COMPGEN(0x005144B0, 0x9, CLASS_CTOR, TAllTerrainSlotTraits)
-VA_COMPGEN_AT(h3maped, 0x00490285, 0x9, CLASS_CTOR, TAllTerrainSlotTraits)
 
 VA_COMPGEN(0x005144C0, 0x21, SCALAR_DELETING_DTOR, TAllTerrainSlotTraits)
 
@@ -233,7 +230,6 @@ DATA(0x0069cb00) TCategorySlotTraits kSlotTreasuresTraits(eCategoryTreasure);
 
 // Loki's retained _getAImageInfo symbol and class declaration identify this
 // static member; its sole caller is setImageName.
-VA_AT(h3maped, 0x0049062d, 0x3d)
 inline std::vector<TObjectType::_TImageInfo>& TObjectType::_getAImageInfo()
 {
     DATA_COMPGEN_GUARD(0x006aba7d, imageCacheGuard, imageCache)
@@ -412,7 +408,6 @@ TObjectType& TObjectType::_setPassableMask(const std::bitset<OBJECT_MASK_CELLS>&
 }
 
 VA(0x00514a60, 0x11D)
-VA_AT(h3maped, 0x004906fb, 0xce)
 MAC_ADDRESS(0x223f44, 0x134)
 TObjectType& TObjectType::_setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& mask)
 {
@@ -514,7 +509,6 @@ std::istream& operator>>(std::istream& is, TObjectType& objectType)
 // Retail expands the writer's reserved fill_n (four stosd). The nine-bit
 // masks as implicit conversions (explicit template argument) give retail's
 // recomputed temporary addresses.
-VA_AT(h3maped, 0x00490944, 0xcd)
 TRawOStream& operator<<(TRawOStream& stream, const TObjectType& objectType)
 {
     stream << objectType.getImageName();
@@ -532,7 +526,6 @@ TRawOStream& operator<<(TRawOStream& stream, const TObjectType& objectType)
     return stream;
 }
 
-VA_AT(h3maped, 0x00490a11, 0x166)
 TRawIStream& operator>>(TRawIStream& stream, TObjectType& objectType)
 {
     std::string imageName;
@@ -584,7 +577,6 @@ inline bool isLessThan(const std::bitset<N>& lhs, const std::bitset<N>& rhs)
 // The map editor's object-type map key order (Loki's explicit
 // less<TObjectType>, h3maped 0x490b77): image, type, subtype, slot
 // category, underlay, then the masks.
-VA_AT(h3maped, 0x00490b77, 0xd5)
 bool std::less<TObjectType>::operator()(const TObjectType& lhs, const TObjectType& rhs) const
 {
     if (lhs._m_imageNum < rhs._m_imageNum)
@@ -674,7 +666,6 @@ MAC_COMPGEN_ADDRESS(0x223810, 0x88, IMPLICIT_DTOR, TUniqueSet)
 
 // The map editor retains the string-index map destructor as a jump to its
 // named _Tree destructor; TUniqueSet<string> unwinds through this wrapper.
-VA_COMPGEN_AT(h3maped, 0x00490079, 0x5, IMPLICIT_DTOR, map)
 
 // COMDAT pairing: basic_istream<char>'s streambuf constructor (the `_Bool`
 // tie-parameter arm - the only istream ctor this object emits).
@@ -744,7 +735,6 @@ VA_COMPGEN(0x005175d0, 0xAD, TREE_ERASE, string)
 // the facet constructor.
 // The map editor's num_get and num_put deleting destructors fold into one.
 VA_COMPGEN(0x00517d70, 0x5C, CLASS_CTOR, num_get)
-VA_COMPGEN_AT(h3maped, 0x004360bf, 0x1c, SCALAR_DELETING_DTOR, num_get)
 
 VA_COMPGEN(0x0051a120, 0xCC, CLASS_CTOR, basic_string)
 
@@ -786,7 +776,6 @@ VA_COMPGEN(0x00515f20, 0x26, BASIC_IOS_SETSTATE, char)
 // ctype<char>'s SDK cleanup, registered with atexit by its constructor and
 // the expanded constructor in use_facet.
 VA_COMPGEN(0x00516060, 0x0D, CTYPE_TERM, char)
-VA_COMPGEN_AT(h3maped, 0x00432a00, 0xd, CTYPE_TERM, char)
 
 // COMDAT pairing: ctype<char>'s four case-conversion virtuals (two call
 // __Tolower, two __Toupper; scalar and range by size).
@@ -865,10 +854,6 @@ VA_COMPGEN(0x0051b170, 0x92, TIDYFAC_NUM_GET_TIDY, char)
 // LIBCPMT locale.obj sections 340 and 360. Its _Save pushes _Tidy at
 // 0x43733e, just before num_put's _Save at 0x437363. The library owns
 // use_facet<ctype<char> >, so the caller in this unit cannot name _Save.
-VA_COMPGEN_AT(h3maped, 0x00437315, 0x4e, TIDYFAC_CTYPE_SAVE, char)
-VA_COMPGEN_AT(h3maped, 0x00437bd1, 0x4d, TIDYFAC_CTYPE_TIDY, char)
-VA_COMPGEN_AT(h3maped, 0x00437c1e, 0x4d, TIDYFAC_NUM_PUT_TIDY, char)
-VA_COMPGEN_AT(h3maped, 0x00437cb8, 0x4d, TIDYFAC_NUMPUNCT_TIDY, char)
 
 // COMDAT pairing: _Tree<string,...>::_Insert - the
 // rebalancing node inserter behind the already-claimed public insert.
@@ -921,7 +906,6 @@ VA_COMPGEN(0x00404640, 0x1D, EXCEPTION_DORAISE, logic_error)
 // The map editor's /OPT:ICF folds out_of_range's and invalid_argument's
 // deleting destructors onto this one (their vtables' slot 1).
 VA_COMPGEN(0x00404660, 0x21, SCALAR_DELETING_DTOR, logic_error)
-VA_COMPGEN_AT(h3maped, 0x004916dd, 0x1c, SCALAR_DELETING_DTOR, logic_error)
 
 VA_COMPGEN(0x00404690, 0x4B, IMPLICIT_DTOR, logic_error)
 
@@ -942,7 +926,6 @@ VA_COMPGEN(0x00517750, 0x21, VECTOR_SIZE, _TImageInfo)
 // COMDAT pairing: basic_istream<char>'s destructor - the virtual-base vtable
 // fixup.
 VA_COMPGEN(0x00515260, 0xF, IMPLICIT_DTOR, basic_istream)
-VA_COMPGEN_AT(h3maped, 0x00490e57, 0xf, IMPLICIT_DTOR, basic_istream)
 
 VA_COMPGEN(0x00515270, 0x207, ISTREAM_EXTRACT_INT, char)
 

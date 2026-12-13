@@ -48,7 +48,6 @@ TRiverOp::~TRiverOp()
 // All river types use the same pattern table, so the argument is ignored.
 VA(0x0055edb0, 0x08)
 MAC_ADDRESS(0x253ad8, 0x8)  // vtables 0x641174/0x641190; Complete-only
-VA_AT(h3maped, 0x004b3bb5, 0x08)
 const TLineTilesetTraits& TRiverOp::getTilesetTraits(u32) const
 {
     return g_rmgRiverLineTileTraits;
@@ -97,7 +96,6 @@ s32 TRiverOp::_getCellType(const TTilePoint& point) const
 
 VA(0x0055ee50, 0x76)
 MAC_ADDRESS(0x253c60, 0x6c)
-VA_AT(h3maped, 0x004b3c4e, 0x61)
 TRiverPlacementOp::TRiverPlacementOp(
     TRiverOp::TAbstractMap* newAdapter,
     s32 newRiverType,
@@ -110,12 +108,10 @@ TRiverPlacementOp::TRiverPlacementOp(
 VA_COMPGEN(0x0055eed0, 0x21, SCALAR_DELETING_DTOR, TRiverPlacementOp)
 
 MAC_ADDRESS(0x253ccc, 0x60)
-VA_AT(h3maped, 0x004b3ccb, 0x07)
 TRiverPlacementOp::~TRiverPlacementOp()
 {
 }
 
-VA_AT(h3maped, 0x004b3cd2, 0x63)
 void TRiverEraseOp::onTerrainTypeChanged(TRiverOp::TAbstractMap* map, const TTilePoint& point)
 {
     s32 riverType = map->getLineType(point);
@@ -126,7 +122,6 @@ void TRiverEraseOp::onTerrainTypeChanged(TRiverOp::TAbstractMap* map, const TTil
     }
 }
 
-VA_AT(h3maped, 0x004b3d3c, 0x5b)
 TRiverEraseOp::TRiverEraseOp(TRiverOp::TAbstractMap* newAdapter)
     : TRiverOp(newAdapter),
       m_eraser(this)
