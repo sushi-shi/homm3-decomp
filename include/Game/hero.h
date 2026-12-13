@@ -796,12 +796,6 @@ private:
 
 public:
     TSkillMastery getIdentifyLevel() const;
-    // The Visions spell's setter, also called by the daily reset.
-    //
-    // Evidence: SoD 0x446df0 stores its argument at +0x129, called from
-    // advManager::Identify (0x446d3f) and 0x54eb8b. Its incremental jump
-    // lies between buckets 3721 and 3723; this spelling hashes to 3722.
-    void set_identify_level(TSkillMastery level) { identifyLevel = level; }
     void applyCreatureStatBonuses(int creatureType,
                          TCreatureTypeTraits* traits) const;
     class playerData* get_player() const;
