@@ -2045,9 +2045,14 @@ int TSeerHut::getValue(hero* currentHero)
 // accepted dialog and a sufficiently valuable AI visit converge on the same
 // payment/reward tail.
 //
-// SoD 3.1 /Od 0x663c80 form: the completion arm nested under isSatisfied.
+// Dreamcast's DoCompletionDialog (seerhut.cpp line 185) used the hut's
+// own GetRewardType (line 414). Here the dialog reads the separate
+// reward and the AI path joins the payment code after the reply check.
+// SoD 0x663c80 calls the reward getters at 0x6646c0 and 0x664810.
+// Mac 0x169e00 and 0x169e0c pass hut+5 to both. Neither build has
+// a separate completion helper between this event and reward valuation.
 // SoD 3.1 (replaced in Complete): /Od 0x663c80 writes the empty-hut dialog
-// in place; Complete has the DoEmptyDialog helper Dreamcast keeps.
+// in place. The matching expansion here uses Dreamcast's DoEmptyDialog.
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)
 MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admitted row
@@ -2104,38 +2109,6 @@ void TSeerHut::DoEmptyDialog()
         GetName());
     NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                  -1, 0, -1, 0, -1, 0);
-}
-
-// Dreamcast places this private boundary immediately after DoEmptyDialog and
-// gives it the same (hero*, bool) inputs. Complete's virtual quest owns the
-// completion text and its reward object owns application. Complete's shared
-// human/AI reward tail supersedes this older helper boundary in DoSeerEvent;
-// retain the boundary here as Dreamcast source evidence.
-DC_ADDRESS(0x12d1a8, 0x8e)
-DC_LOC(185, 17)
-void TSeerHut::DoCompletionDialog(
-    hero* current_hero, bool human_player)
-{
-    NormalDialog(m_quest->getCompletionText().c_str(),
-                 NORMAL_DIALOG_YESNO, -1, -1, GetRewardType(),
-                 m_reward.getRewardExtra(current_hero),
-                 -1, 0, -1, 0, -1, 0);
-
-    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT
-        || gpWindowManager->dialogReturn == DIALOG_RETURN_CHOICE_1) {
-        m_quest->takePayment(current_hero);
-        m_reward.giveReward(current_hero, human_player);
-        m_quest = NULL;
-    }
-}
-
-// Dreamcast owns this older private boundary on the hut. Complete moves the
-// operation to its separate reward object, as it does for GetRewardExtra.
-DC_ADDRESS(0x12d758, 0x90)
-DC_LOC(414, 62)
-int TSeerHut::GetRewardType()
-{
-    return m_reward.getRewardType();
 }
 
 // Uses the real `AI_get_value_of_artifact(const type_artifact&, long)`.

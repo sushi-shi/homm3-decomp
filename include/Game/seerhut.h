@@ -161,13 +161,9 @@ private:
     // the VMU-era text lookup inside it, but retail expands the revised body
     // into DoSeerEvent's no-quest arm.
     void DoEmptyDialog();
-    // Dreamcast's next private helper owns the completion dialog and reward
-    // application. Complete revises both models and shares the accepted human
-    // reward tail with the AI arm, superseding this older event boundary.
+    // Dreamcast declarations. Complete handles the offer in DoSeerEvent
+    // and reads the reward type through TSeerReward::getRewardType.
     void DoCompletionDialog(hero* current_hero, bool human_player);
-    // Dreamcast proves this nested no-local switch helper as the first call
-    // made by DoCompletionDialog. Complete owns the operation on TSeerReward;
-    // this older boundary forwards to that canonical helper.
     int GetRewardType();
 
 public:

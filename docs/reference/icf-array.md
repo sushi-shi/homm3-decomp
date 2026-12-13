@@ -1769,6 +1769,75 @@ Victor archive, the extra TIFF copy omitted, and the provisional
 archive keys with either TGA choice. All these exclusions use fixed
 fold groups and the specified reference bound.
 
+### The seer hut's completion dialog
+
+**Reconstructed.** Dreamcast's `TSeerHut::DoCompletionDialog` at
+0x12d1a8 calls the hut's `GetRewardType` at 0x12d758. In Chinese SoD,
+`DoSeerEvent` at 0x663c80 calls the reward record's getters at 0x6646c0
+and 0x664810 and its payment path calls `giveReward` at 0x6642c0.
+Only `GetName` at 0x663ff0 intervenes before reward valuation at
+0x664030. Mac passes hut+5 to both getters at 0x169e00 and 0x169e0c
+and to `giveReward` at 0x169eb0. The return at 0x169ecc immediately
+precedes valuation. Complete 0x573670 checks the offer itself and
+converges with the AI path before payment. Its call at 0x573919
+also uses the separate reward record.
+
+Keep the two private declarations and the reward-owned methods.
+Omit the superseded hut methods. The empty dialog still has a direct
+source caller and stays in place. The offline prediction omits
+seerhut.obj sections 325, 326 (associated exception code) and 328.
+VC6 confirms all three omissions. The other 234 named code sections
+are byte-identical and all 136 scored routines remain exact.
+
+The resulting 7,442 game rows agree with the prediction by symbol,
+module, selection, size and relocation count. With 1,400 archived
+library contributions and the campaign edits, all 5,508 addresses
+fit before folding. The minimum stock winner corrections increase from
+112 to 115. These are replay results. No executable was linked.
+
+```sh
+homm3 verify icf-native hut.tsv --load hut.json --edits campaign.tsv \
+    --domains --solve --reference-bounds counts --rank-bounds 128 --case-budget 256
+homm3 verify icf-native hut.tsv --load hut.json --edits campaign.tsv \
+    --domains --solve --reference-bounds templates --rank-bounds 128 --case-budget 100 \
+    --independent --relax-order
+```
+
+**Conditional.** With the local counts alone the remaining cases
+both require the text widget destruction and point construction moves.
+They put `Colorize` (4419) in the middle, followed by either 4123 or
+4124. In game.obj the point constructor would need a call to 0x404dc0.
+The three existing calls can be accounted for individually.
+
+* The single insertion for `vector<int>` calls `_Construct<int>` twice,
+  at 0x422fce and 0x422fe9 in the shared body.
+* `type_creature_bank::operator=` at 0x4d4260 copies its artifact
+  vector. Its call at 0x4d438b supplies the mandatory first copy of
+  `_Construct<TArtifact>`.
+* SoD's point allocator at 0x561fe0 has two users at 0x561850 and
+  0x5618b0. Their optimized bodies at 0x574ce0 and 0x48d940 have no calls.
+
+`--reference-bounds templates` preserves a callee's identity where
+all its callers in the object are identified STL instantiations.
+This keeps the two integer calls above. Mixed sites retain the weaker
+count bound. With 255 decisions, no change limit, and the local pair
+and class constraints relaxed, the remaining midpoints give these
+incompatible winners. Numbers are original slots after the campaign edits.
+
+| First pivot | Required address | Required first member | Possible first members |
+|---|---|---|---|
+| 4420 AdjustHue | 0x422f50 | 351, army insertion in ai | 5045, adventure object type insertion in rmg |
+| 4421 AdjustSaturation | 0x50ac00 | 3999, spell assignment in mapcell | 3247, artifact assignment in game or 5116, integer assignment in rmg |
+
+All 54 minimum within-module repairs of the new input also fail at
+these two addresses, using the same template assumption. Their 162
+individual fold queries reduce to six distinct projected inputs after
+identifying equal keys by membership and eligibility.
+
+These bounds depend on the input entries, their keys, available
+positions, call constraints, fold membership and library order.
+The evidence does not establish a unique original set of object files.
+
 With `--all-copies --independent --relax-order --max-changes 1` the
 solver also considered later recorded emitters and individual members
 of the three inferred groups. All 2,116 assignments failed within 760
