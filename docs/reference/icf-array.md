@@ -176,7 +176,7 @@ the derived table 0x63a578 at 0x401ff5. Keep the Windows first emitters
 in swapmgr and remote pending evidence that separates their destructors
 from their tables.
 
-## A constraint on the first pivot
+## A constraint on the first pivot at 5a00628db and 662f540ad
 
 The palette order around the current middle is well supported. Dreamcast
 palette.cpp lines 412, 454 and 496 and Loki editor symbols 0x81a8b94,
@@ -227,3 +227,41 @@ the middle exactly when R minus L is 0 or 1. This gives a way to reject
 families of array hypotheses without compiling. A different early inline
 order, extra exception contributions or a different sequence of small
 library members requires revisiting the exclusion.
+
+## Which Dreamcast bodies belong in the Windows array
+
+**Reconstructed.** At 662f540ad, 73 of the 867 unmapped ordinary game
+definitions lacked a direct SoD pairing. That alone says little. For
+example, the unpaired `iconWidget::initialize` and
+`textWidget::initialize` are present at 0x586790 and 0x6cd150 with
+changed interfaces. Five others have a different explanation.
+
+| Dreamcast definition | SoD 3.1 unoptimized code | Mac section 0 |
+| --- | --- | --- |
+| advmgr.cpp 2624, ProcessMapSelect2 | From the end of the ProcessMapSelect switch table at 0x429e85 to set_town_help at 0x42a190, only GetMapExtra, OnSameTeam and searchArray::get_cell | ProcessMapSelect ends exactly where set_town_help starts at 0xae24 |
+| command.cpp 860, 866, 888, both HighlightHex overloads and ValidAttackHex | Only 0xcc bytes from the end of SetCombatDirections at 0x4cd6a8 to CheckSetMouseDirection at 0x4cd7f0 | Adjacent at 0x82cb0 |
+| command.cpp 1638, GetHexXY | Between ProcessCombatMsg and ResetRound at 0x4ceff0, only InCombatArea and the CEndPlacementPhaseMsg constructor | Adjacent at 0x83e10 |
+
+Complete's ProcessMapSelect returns where Dreamcast line 2558 calls
+the second dispatcher. The Dreamcast callers of ValidAttackHex at
+lines 757 and 878 and GetHexXY at 1668 belong to the controller code
+already excluded from Windows. The two HighlightHex overloads lie in
+that same block. Complete's ProcessCombatMsg updates the mouse grid
+and chooses the direction from the pointer. The class declarations
+remain as recorded by Dreamcast. The evidence concerns emission of
+definitions and does not resolve the Windows header text.
+
+Omitting advmgr.obj section 265 and command.obj sections 40, 41, 42
+and 54 predicted both new arrays exactly. The two VC6 objects retained
+all other 261 named bodies byte for byte and all 167 tracked matches.
+The stock link changed 136 winners. Its normalized differences are
+2,048,001 bytes in `.text`, 4,695 in `.rdata` and 1,975 in `.data`.
+The headers and `.rsrc` match. The diagnostic image is unchanged.
+
+With 8,871 entries the middle is now slot 4,435, `TPalette16::Gray`,
+key (224, 8). The first partition puts 6,293 entries on the left.
+On the diagnostic order the stock comparator changes 137 winners
+relative to 662f540ad and still needs at least 126 changes for the
+mapped order. Seven of the 15 small library folds remain incompatible,
+including three that were compatible before. The earlier conditional
+exclusion for `getSize` no longer describes this first partition.

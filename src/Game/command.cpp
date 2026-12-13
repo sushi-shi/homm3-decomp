@@ -527,34 +527,10 @@ void combatManager::SetCombatDirections(int hex)
 
 VA_COMPGEN(0x0047a670, 0x11, TREE_BEGIN, SpellID_set)
 
-DC_ADDRESS(0x06bde0, 0x28)
-DC_LOC(860, 4)
-void combatManager::HighlightHex(int hex)
-{
-    UpdateMouseGrid(hex, 0);
-    DrawFrame(true, false, false, 0, true, false);
-}
-
-DC_ADDRESS(0x06be08, 0x1c)
-DC_LOC(866, 4)
-void combatManager::HighlightHex(int x, int y)
-{
-    HighlightHex(GetGridIndex(x, y));
-}
-
-DC_ADDRESS(0x06be74, 0x2e)
-DC_LOC(888, 10)
-int combatManager::ValidAttackHex(int hex)
-{
-    if (hex < 0)
-        return -1;
-    for (int direction = 0; direction < COMBAT_ATTACK_ANGLE_COUNT; ++direction) {
-        if (attack_hex[direction] == hex)
-            return direction;
-    }
-    return -1;
-}
-
+// The Dreamcast cursor controls between SetCombatDirections and ResetRound
+// include HighlightHex, ValidAttackHex and GetHexXY. SoD and Mac omit
+// those definitions. Complete selects a direction from the mouse position.
+//
 // DC class function types 0x1fd5/0x4c8e declare a void member with three
 // int arguments, without a procedure or inline source row. Complete adds
 // an unsigned-byte "pointer changed" result consumed by ProcessCombatMsg.
@@ -1129,14 +1105,6 @@ int combatManager::ProcessCombatMsg(message& msg)
     }
 
     return MESSAGE_DISPATCH_CONSUME;
-}
-
-DC_ADDRESS(0x06ce2c, 0x32)
-DC_LOC(1638, 3)
-void combatManager::GetHexXY(int hex, int& x, int& y)
-{
-    x = (cell[hex].hexULX + cell[hex].hexBRX) / 2;
-    y = (cell[hex].hexULY + cell[hex].hexBRY) / 2;
 }
 
 // The DC statement table supplies the

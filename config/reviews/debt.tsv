@@ -178,7 +178,7 @@ casts:const	*	*	a const view passed to an interface the native symbols give non-
 casts:static enum	src/Game/newgame.cpp	*static_cast<TTownType>(i);*	int index over the town-type domain, tested against the legal-alignment bit mask (docs/cleanup/casts.md)
 casts:static enum	src/Game/sacrifice_window.cpp	*static_cast<TArtifactSlot>(slot)*	the window keeps a long slot index where Dreamcast's update_slot, artifact_click and pick_up_artifact take TArtifactSlot (DC 0x125b3c, 0x1262e4, 0x1261e4); typing them moves this conversion to the two long slot loops of update_all_slots and all_artifacts (left to the matching lane's interface recovery)
 locals	src/Game/advmgr.cpp	*tempCell*	the Dreamcast local name in advManager::ScanForHeroOrBoat: an original spelling, not a slot holder
-locals	src/Game/advmgr.cpp	*tempId*	the Dreamcast local name in advManager::ProcessMapSelect2: an original spelling, not a slot holder
+locals	src/Game/advmgr.cpp	*tempId*	Dreamcast records this local twice in advManager::ProcessMapSelect (dc 0xa88c).
 locals	src/Game/advmgr.cpp	*tempText*	the Dreamcast local name in advManager::QuickInfo, advManager::SetRolloverText, set_witch_hut_help_text: an original spelling, not a slot holder
 locals	src/Game/cursor.cpp	*dummy1*	the Dreamcast local name in advManager::OnMoveHero: an original spelling, not a slot holder
 locals	src/Game/cursor.cpp	*dummy2*	the Dreamcast local name in advManager::OnMoveHero: an original spelling, not a slot holder

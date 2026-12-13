@@ -1969,7 +1969,9 @@ void advManager::ProcessRadarSelect(const message* msg)
 // point snapshot to GetCell; later movement operations reread
 // last_map_hover after opaque calls. DC 2534..2557 scopes the current-hero
 // command and path handling as if/else; the later HERO/TOWN/SHIPYARD
-// dispatch is an if-chain in source order.
+// dispatch is an if-chain in source order. DC line 2558 calls a second
+// dispatcher, ProcessMapSelect2, after DoAdvCommand. Complete returns
+// there. SoD and Mac both omit that second dispatcher.
 VA(0x0040a5d0, 0x606)
 DC_ADDRESS(0x00a88c, 0x6ae)
 MAC_ADDRESS(0x00a7dc, 0x648)  // anchor-callee
@@ -2101,51 +2103,6 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     }
 
     if (temp == SHIPYARD)
-        peventCell = DoAdvCommand(trigger_point);
-}
-
-// The separate fallback selection interface is retained without a retail
-// VA claim; DC line 2558 calls it after the current-hero DoAdvCommand
-// assignment, an older-build call Complete does not make.
-DC_ADDRESS(0x00af3c, 0x2ca)
-DC_LOC(2624, 80)
-void advManager::ProcessMapSelect2(const message& msg, type_point& trigger_point,
-                                   NewmapCell*& peventCell)
-{
-    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
-    playerData* player = gpGame->GetLocalPlayer();
-    type_point point = last_map_hover;
-    if (!point.is_valid())
-        return;
-    lastHoverX = last_map_hover.x - map_origin.x;
-    lastHoverY = last_map_hover.y - map_origin.y;
-    bool bVisible = (GetMapExtra(point) & playerBit) != 0;
-    NewmapCell* currCell = GetCell(point);
-    int localPlayer = gpGame->GetLocalPlayerGamePos();
-    int type = currCell->type;
-    int tempId = currCell->extraInfo;
-    if (type == HERO) {
-        if (tempId == gpGame->GetLocalPlayer()->currHero) {
-            advCommand = ADV_COMMAND_VIEW_HERO;
-            DoAdvCommand(trigger_point);
-        } else if (localPlayer == gpGame->GetHero(tempId)->playerOwner) {
-            bool waiting = !gpCurPlayer->IsLocalHuman();
-            SetHeroContext(tempId, 0, waiting, true);
-        }
-    }
-    if (type == TOWN) {
-        if (tempId == gpGame->GetLocalPlayer()->currTown) {
-            advCommand = ADV_COMMAND_VIEW_TOWN;
-            peventCell = DoAdvCommand(trigger_point);
-        } else if (tempId != -1) {
-            town* current_town = gpGame->GetTown(tempId);
-            bool waiting = !gpCurPlayer->IsLocalHuman();
-            if (gpGame->OnSameTeam(giCurWatchPlayer, current_town->playerOwner)
-                || DebugViewAll)
-                SetTownContext(tempId, waiting, true);
-        }
-    }
-    if (type == SHIPYARD)
         peventCell = DoAdvCommand(trigger_point);
 }
 
