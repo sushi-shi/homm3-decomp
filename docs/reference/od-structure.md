@@ -1066,6 +1066,36 @@ build --fast`, all three images for the shared `resourcemanager`):
   9 rise (the /Od `type_record_erase::save`, for one, writes the type
   byte itself where ours calls `type_event_record::save`).
 
+### Statement shapes the /Od bodies decide
+
+Reading rules confirmed on the window and input units (each rewrite is
+exact at `/ZI` and holds Complete):
+
+- **Frame order.** Named locals take slots in declaration order, class
+  temporaries follow them, and the temporaries of `switch` statements
+  come last, in the order the switches open. A slot loaded once from
+  `msg.codeY` and compared several times is a `switch`, not a local.
+- **A forward `goto` leaves a stub.** `MouseMessageHandler` (0x588d30)
+  ends each button arm with a jump to its own `jmp 0x588e8e` placed after
+  the function's `return`, in reverse order. VC6 `/Od` emits one such
+  stub per `goto` to a label not yet seen; `break` jumps straight to the
+  end of the switch. The arms are `goto setPosition;` with the label
+  inside the last arm.
+- **A contiguous case range** compiles to two compares and a spare `jmp`
+  (`cmp 0; jle out; cmp 5; jle body; jmp out`); `x > 0 && x <= 5` has no
+  spare jump and reloads the operand.
+- **An empty arm** shows as `jne next; jmp end` (`else if (msg.id ==
+  MESSAGE_KEY_DOWN) { }` in the system options handler, 0x6b9ada).
+- **A last case without `break`** has no jump before the switch's end
+  (`THighScoreWindow`'s handler 0x586021, system options 0x6ba1ae).
+- **`a++; a %= n;`** stores and reloads `a` between the two statements;
+  `a = (a + 1) % n` does not (`inputManager::GetEvent` 0x5892e0).
+- **`p = q = r = 0`** reads each stored value back into the next
+  (`localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0`).
+- **A conditional expression argument** is evaluated into a temporary
+  ahead of the pushes; an `if`/`else` assigning a named local gives the
+  same instructions, and only the slot order tells them apart.
+
 ## Open leads
 
 - 77 retail-exact functions still differ only in declaration order, most
