@@ -1099,9 +1099,9 @@ hero::hero()
     portrait = 0;
     name[0] = 0;
 
-    std::fill_n(equipped, kNumArtifactSlots + 1, eArtifactNone);
+    std::fill_n(equipped, sizeof(equipped) / sizeof(equipped[0]), eArtifactNone);
     std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), 0);
-    std::fill_n(backpack, 64, eArtifactNone);
+    std::fill_n(backpack, sizeof(backpack) / sizeof(backpack[0]), eArtifactNone);
     TownSpecialGrantedMask.reset();
 
     heroWin = NULL;
@@ -1152,10 +1152,10 @@ void hero::initialize(short index)
     std::fill_n(available_spells, sizeof(available_spells),
                 static_cast<unsigned char>(0));
 
-    std::fill_n(equipped, kNumArtifactSlots + 1, eArtifactNone);
+    std::fill_n(equipped, sizeof(equipped) / sizeof(equipped[0]), eArtifactNone);
 
     std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), 0);
-    std::fill_n(backpack, 64, eArtifactNone);
+    std::fill_n(backpack, sizeof(backpack) / sizeof(backpack[0]), eArtifactNone);
     backpack_count = 0;
     std::fill_n(SSLevel, sizeof(SSLevel), 0);
     std::fill_n(SSOrder, sizeof(SSOrder), 0);
@@ -1316,7 +1316,7 @@ void hero::initialize_hero(const HeroExtra* setup)
             if (setup->artifacts[i].type != eArtifactNone)
                 equip_artifact(setup->artifacts[i], i);
         }
-        std::fill_n(backpack, 64, eArtifactNone);
+        std::fill_n(backpack, sizeof(backpack) / sizeof(backpack[0]), eArtifactNone);
         for (i = 0; i < sizeof(setup->backpack) / sizeof(setup->backpack[0]); i++) {
             if (setup->backpack[i].type != eArtifactNone)
                 add_to_backpack(setup->backpack[i], -1);
@@ -3008,25 +3008,23 @@ bool hero::assembleCombinationArtifact(int combination, long slot)
     std::bitset<kNumArtifacts> components =
         g_combinationArtifacts[combination].m_components;
     if (slot != -1) {
-        components[get_artifact(TArtifactSlot(slot)).type] = false;
+        components[equipped[slot].type] = false;
         remove_artifact(TArtifactSlot(slot));
     }
 
     int i = kNumArtifactSlots + 1;
     while (components.any()) {
         i--;
-        int artifactId = get_artifact(TArtifactSlot(i)).type;
-        if (artifactId == eArtifactNone)
-            continue;
-        if (!components[artifactId])
-            continue;
-        components[get_artifact(TArtifactSlot(i)).type] = false;
-        remove_artifact(TArtifactSlot(i));
+        if (equipped[i].type != eArtifactNone
+            && components[equipped[i].type]) {
+            components[equipped[i].type] = false;
+            remove_artifact(TArtifactSlot(i));
+        }
     }
 
     return equip_artifact(
         // The Complete combination table stores the added artifact ordinal; equip_artifact receives the canonical DC-typed record.
-        type_artifact(static_cast<TArtifact>(g_combinationArtifacts[combination].m_artifactId) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */),
+        static_cast<TArtifact>(g_combinationArtifacts[combination].m_artifactId) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
         -1);
 }
 
@@ -3327,8 +3325,9 @@ std::string hero::get_luck_description() const
     if (playerOwner >= 0) {
         // Direct row: DC get_luck_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
+        town* ownedTown;
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->GetTown(player.towns[i]);
+            ownedTown = gpGame->GetTown(player.towns[i]);
             // Dreamcast hero.cpp:3149 names town::HasBuilding here.
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == eTownRampart) {
@@ -6653,25 +6652,25 @@ void hero::applyCreatureStatBonuses(int creatureType,
 
     if (IsWieldingArtifact(eArtifactVialOfDragonBlood)
         && (traits->attributes & creatureDragon)) {
-        int bonus = g_vialOfDragonBloodBonus;
-        traits->attackSkill += bonus;
-        traits->defenseSkill += bonus;
+        traits->attackSkill += g_vialOfDragonBloodBonus;
+        traits->defenseSkill += g_vialOfDragonBloodBonus;
     }
 
     switch (ability.m_type) {
     case eHeroAbilityCreature:
-    case eHeroAbilityCreatureUniversal:
-        if (creatureType == ability.m_creature
-            || (ability.m_creature != eCreatureBallista
-                && creatureType == gpGame->upgradedCreatureType(ability.m_creature))) {
+    case eHeroAbilityCreatureUniversal: {
+        TCreatureType specialty = ability.m_creature;
+        if (creatureType == specialty
+            || (specialty != eCreatureBallista
+                && creatureType == gpGame->upgradedCreatureType(specialty))) {
             if (ability.m_type == eHeroAbilityCreature) {
                 double scale = Level / (traits->level + 1) * 0.05;
                 traits->attackSkill = static_cast<int>(
-                    ceil(akCreatureTypeTraits[creatureType].attackSkill * scale)
-                    + traits->attackSkill);
+                    traits->attackSkill
+                    + ceil(akCreatureTypeTraits[creatureType].attackSkill * scale));
                 traits->defenseSkill = static_cast<int>(
-                    ceil(akCreatureTypeTraits[creatureType].defenseSkill * scale)
-                    + traits->defenseSkill);
+                    traits->defenseSkill
+                    + ceil(akCreatureTypeTraits[creatureType].defenseSkill * scale));
                 if (!(traits->attributes & creatureSiegeWeapon))
                     traits->speed++;
             } else {
@@ -6684,6 +6683,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
             }
         }
         break;
+    }
     case eHeroAbilityDragons:
         if (akCreatureTypeTraits[creatureType].attributes
             & creatureDragon) {
