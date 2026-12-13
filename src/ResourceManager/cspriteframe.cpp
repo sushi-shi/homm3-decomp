@@ -845,8 +845,6 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
                                bool bHFlip,
                                bool bVFlip) const
 {
-    int deltaX;
-
     if (bHFlip)
         sx = Width - (sx + sw);
     if (bVFlip)
@@ -864,42 +862,42 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
         sh += dy;
         dy = 0;
     }
-    if (sw + dx > dw) {
+    if (dx + sw > dw) {
         if (bHFlip)
-            sx += sw + dx - dw;
+            sx += dx + sw - dw;
         sw = dw - dx;
     }
-    if (sh + dy > dh) {
+    if (dy + sh > dh) {
         if (bVFlip)
-            sy += sh + dy - dh;
+            sy += dy + sh - dh;
         sh = dh - dy;
     }
 
     if (sx < CroppedX) {
-        deltaX = CroppedX - sx;
+        int delta = CroppedX - sx;
         if (!bHFlip)
-            dx += deltaX;
-        sw -= deltaX;
+            dx += delta;
+        sw -= delta;
         sx = CroppedX;
     }
     if (sy < CroppedY) {
-        deltaX = CroppedY - sy;
+        int delta = CroppedY - sy;
         if (!bVFlip)
-            dy += deltaX;
-        sh -= deltaX;
+            dy += delta;
+        sh -= delta;
         sy = CroppedY;
     }
-    deltaX = CroppedX + CroppedWidth;
-    if (sw + sx > deltaX) {
+    int endX = CroppedX + CroppedWidth;
+    if (sx + sw > endX) {
         if (bHFlip)
-            dx += sw + sx - deltaX;
-        sw = deltaX - sx;
+            dx += sx + sw - endX;
+        sw = endX - sx;
     }
-    deltaX = CroppedY + CroppedHeight;
-    if (sh + sy > deltaX) {
+    int endY = CroppedY + CroppedHeight;
+    if (sy + sh > endY) {
         if (bVFlip)
-            dy += sh + sy - deltaX;
-        sh = deltaX - sy;
+            dy += sy + sh - endY;
+        sh = endY - sy;
     }
 
     sx -= CroppedX;
@@ -915,8 +913,9 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
 // Loki's packet-reading loop keeps code/count decoding inside the skip loop
 // and exits when the requested source column lies in the current run.
 // Every run holds at least one pixel, and the renderers copy runs with
-// `do ... while (--count)`: retail has no entry test, and a for/while form
-// adds one (2026-11-05: eight renderers fall from 100% to 78-98%).
+// `do ... while (--count > 0)`: retail has no entry test, and a for/while
+// form adds one (2026-11-05: eight renderers fall from 100% to 78-98%).
+// SoD 3.1 /Od 0x4dc8e0 tests the decremented unsigned count with `ja`.
 VA(0x0047c570, 0x465)
 DC_ADDRESS(0x075810, 0x310)
 MAC_ADDRESS(0x08b710, 0x430)  // unique PC/DC renderer identity; retail byte verdict
@@ -989,7 +988,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength;
                     do {
                         *out++ = palette[*src++];
-                    } while (--count);
+                    } while (--count > 0);
                 } else if (tblit) {
                     out += runLength;
                 } else {
@@ -997,7 +996,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength;
                     do {
                         *out++ = color;
-                    } while (--count);
+                    } while (--count > 0);
                 }
                 remaining -= runLength;
                 if (!remaining)
@@ -1014,7 +1013,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
             static_cast<unsigned char*>(static_cast<void*>(dst))
-            + dy * dpitch + (dx + sw) * 2));
+            + dy * dpitch)) + dx + sw;
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             unsigned char* src = map + aLineOffset[y];
@@ -1046,7 +1045,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength;
                     do {
                         *--out = palette[*src++];
-                    } while (--count);
+                    } while (--count > 0);
                 } else if (tblit) {
                     out -= runLength;
                 } else {
@@ -1054,7 +1053,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength;
                     do {
                         *--out = color;
-                    } while (--count);
+                    } while (--count > 0);
                 }
                 remaining -= runLength;
                 if (!remaining)
@@ -1075,12 +1074,15 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
 // half-alpha blending.  Encoded control runs darken the destination to
 // three quarters or to one half, or install the caller's outline color.
 
-// Loki's h3maped (GCC -O0) supplies the shape, and its parts hold only
-// together: the map and palette loads inside the positive-extent guard, a
-// row cursor `lineDst` separate from the `dst` parameter, the source row
-// read before `skipped`, and the reverse half shade reading through the
-// decremented cursor without a widening local. Measured singly in older TU
-// states each of these lost (93.52%, 94.73%, 95.33%). CodeView also proves
+// The row loop is Draw's: an early return on an empty extent, the packet
+// read inside the skip loop, `code` and `runLength` declared ahead of
+// `skipped`, and run copies that end on `--count > 0`. The reverse arm
+// starts at the row's pixel pointer plus dx plus sw.
+//
+// Evidence: SoD 3.1 /Od 0x4dd2c0 (frame slots -0x20/-0x24/-0x28, the
+// `ja` after each count decrement, two scaled adds for the reverse start);
+// Draw at 0x4dc8e0 and DrawSpellEffect at 0x4e1730 have the same loop.
+// CodeView also proves
 // the function-scope `TOffset`/`TDstPixel` identities and that
 // `aLineOffset` precedes the const `kOpaqueRunCode`. The three-quarter
 // blends' word AND of div4mask follows the unit's .bss order (the note above
@@ -1124,236 +1126,239 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
 
-    if (sw > 0 && sh > 0) {
-        lineOffset =
-            static_cast<const TOffset*>(static_cast<const void*>(map));
-        palette = pal.Palette;
-        if (!hflip) {
-            unsigned short* lineDst =
-                static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dy * dpitch + dx * 2));
+    if (sw <= 0 || sh <= 0)
+        return;
 
-            for (int y = sy; y < sy + sh; ++y) {
-                unsigned short* out = lineDst;
-                const unsigned char* src = map + lineOffset[y];
-                unsigned int skipped = 0;
-                unsigned char code = *src++;
-                unsigned int runLength = *src++ + 1;
+    lineOffset =
+        static_cast<const TOffset*>(static_cast<const void*>(map));
+    palette = pal.Palette;
+    if (!hflip) {
+        unsigned short* lineDst =
+            static_cast<unsigned short*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dy * dpitch + dx * 2));
+
+        for (int y = sy; y < sy + sh; ++y) {
+            unsigned short* out = lineDst;
+            const unsigned char* src = map + lineOffset[y];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = 0;
+            for (;;) {
+                code = *src++;
+                runLength = *src++ + 1;
                 assert(runLength > 0);
-
-                while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                    skipped += runLength;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
-                        src += runLength;
-                    code = *src++;
-                    runLength = *src++ + 1;
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
                 }
-
-                runLength += skipped - sx;
+                skipped += runLength;
                 if (code == kOpaqueRunCode)
-                    src += sx - skipped;
-
-                unsigned int remaining = sw;
-                for (;;) {
-                    assert(runLength > 0);
-                    if (runLength > remaining)
-                        runLength = remaining;
-                    if (code == kOpaqueRunCode) {
-                        unsigned int count = runLength;
-                        if (!bAlpha) {
-                            do {
-                                *out++ = palette[*src++];
-                            } while (--count);
-                        } else {
-                            do {
-                                *out = (div2mask
-                                        & (palette[*src++] >> 1))
-                                     + (div2mask & (*out >> 1));
-                                ++out;
-                            } while (--count);
-                        }
-                    } else if (!outcolor) {
-                        switch (code) {
-                        case eRleControlShadow75:
-                        case eRleControlOutline7: {
-                            unsigned int count = runLength;
-                            do {
-                                *out = ((*out >> 1) & div2mask)
-                                     + ((*out >> 2) & div4mask);
-                                ++out;
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlShadow50:
-                        case eRleControlOutline6: {
-                            unsigned int count = runLength;
-                            do {
-                                *out = (*out >> 1) & div2mask;
-                                ++out;
-                            } while (--count);
-                            break;
-                        }
-                        default:
-                            out += runLength;
-                            break;
-                        }
-                    } else {
-                        switch (code) {
-                        case eRleControlShadow75: {
-                            unsigned int count = runLength;
-                            do {
-                                *out = ((*out >> 1) & div2mask)
-                                     + ((*out >> 2) & div4mask);
-                                ++out;
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlShadow50: {
-                            unsigned int count = runLength;
-                            do {
-                                *out = (*out >> 1) & div2mask;
-                                ++out;
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlOutline5:
-                        case eRleControlOutline6:
-                        case eRleControlOutline7: {
-                            unsigned int count = runLength;
-                            do {
-                                *out++ = outcolor;
-                            } while (--count);
-                            break;
-                        }
-                        default:
-                            out += runLength;
-                            break;
-                        }
-                    }
-                    remaining -= runLength;
-                    if (!remaining)
-                        break;
-                    code = *src++;
-                    runLength = *src++ + 1;
-                }
-
-                lineDst = static_cast<unsigned short*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    src += runLength;
             }
-        } else {
-            unsigned short* lineDst =
-                static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dy * dpitch + (dx + sw) * 2));
 
-            for (int y = sy; y < sy + sh; ++y) {
-                unsigned short* out = lineDst;
-                const unsigned char* src = map + lineOffset[y];
-                unsigned int skipped = 0;
-                unsigned char code = *src++;
-                unsigned int runLength = *src++ + 1;
+            unsigned int remaining = sw;
+            for (;;) {
                 assert(runLength > 0);
-
-                while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                    skipped += runLength;
-                    if (code == kOpaqueRunCode)
-                        src += runLength;
-                    code = *src++;
-                    runLength = *src++ + 1;
-                }
-
-                runLength += skipped - sx;
-                if (code == kOpaqueRunCode)
-                    src += sx - skipped;
-
-                unsigned int remaining = sw;
-                for (;;) {
-                    assert(runLength > 0);
-                    if (runLength > remaining)
-                        runLength = remaining;
-                    if (code == kOpaqueRunCode) {
-                        unsigned int count = runLength;
-                        if (!bAlpha) {
-                            do {
-                                *--out = palette[*src++];
-                            } while (--count);
-                        } else {
-                            do {
-                                --out;
-                                *out = (div2mask
-                                        & (palette[*src++] >> 1))
-                                     + (div2mask & (*out >> 1));
-                            } while (--count);
-                        }
-                    } else if (!outcolor) {
-                        switch (code) {
-                        case eRleControlShadow75:
-                        case eRleControlOutline7: {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = ((*out >> 1) & div2mask)
-                                     + ((*out >> 2) & div4mask);
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlShadow50:
-                        case eRleControlOutline6: {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = (*out >> 1) & div2mask;
-                            } while (--count);
-                            break;
-                        }
-                        default:
-                            out -= runLength;
-                            break;
-                        }
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    if (!bAlpha) {
+                        do {
+                            *out++ = palette[*src++];
+                        } while (--count > 0);
                     } else {
-                        switch (code) {
-                        case eRleControlShadow75: {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = ((*out >> 1) & div2mask)
-                                     + ((*out >> 2) & div4mask);
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlShadow50: {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = (*out >> 1) & div2mask;
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlOutline5:
-                        case eRleControlOutline6:
-                        case eRleControlOutline7: {
-                            unsigned int count = runLength;
-                            do {
-                                *--out = outcolor;
-                            } while (--count);
-                            break;
-                        }
-                        default:
-                            out -= runLength;
-                            break;
-                        }
+                        do {
+                            *out = ((palette[*src++] >> 1) & div2mask)
+                                 + ((*out >> 1) & div2mask);
+                            ++out;
+                        } while (--count > 0);
                     }
-                    remaining -= runLength;
-                    if (!remaining)
+                } else if (!outcolor) {
+                    switch (code) {
+                    case eRleControlShadow75:
+                    case eRleControlOutline7: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                            ++out;
+                        } while (--count > 0);
                         break;
-                    code = *src++;
-                    runLength = *src++ + 1;
+                    }
+                    case eRleControlShadow50:
+                    case eRleControlOutline6: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = (*out >> 1) & div2mask;
+                            ++out;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out += runLength;
+                        break;
+                    }
+                } else {
+                    switch (code) {
+                    case eRleControlShadow75: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                            ++out;
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlShadow50: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = (*out >> 1) & div2mask;
+                            ++out;
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlOutline5:
+                    case eRleControlOutline6:
+                    case eRleControlOutline7: {
+                        unsigned int count = runLength;
+                        do {
+                            *out++ = outcolor;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out += runLength;
+                        break;
+                    }
                 }
-
-                lineDst = static_cast<unsigned short*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src++;
+                runLength = *src++ + 1;
             }
+
+            lineDst = static_cast<unsigned short*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+        }
+    } else {
+        unsigned short* lineDst =
+            static_cast<unsigned short*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dy * dpitch)) + dx + sw;
+
+        for (int y = sy; y < sy + sh; ++y) {
+            unsigned short* out = lineDst;
+            const unsigned char* src = map + lineOffset[y];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = 0;
+            for (;;) {
+                code = *src++;
+                runLength = *src++ + 1;
+                assert(runLength > 0);
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
+                    if (code == kOpaqueRunCode)
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
+                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
+            }
+
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    if (!bAlpha) {
+                        do {
+                            *--out = palette[*src++];
+                        } while (--count > 0);
+                    } else {
+                        do {
+                            --out;
+                            *out = ((palette[*src++] >> 1) & div2mask)
+                                 + ((*out >> 1) & div2mask);
+                        } while (--count > 0);
+                    }
+                } else if (!outcolor) {
+                    switch (code) {
+                    case eRleControlShadow75:
+                    case eRleControlOutline7: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlShadow50:
+                    case eRleControlOutline6: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = (*out >> 1) & div2mask;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out -= runLength;
+                        break;
+                    }
+                } else {
+                    switch (code) {
+                    case eRleControlShadow75: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlShadow50: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = (*out >> 1) & div2mask;
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlOutline5:
+                    case eRleControlOutline6:
+                    case eRleControlOutline7: {
+                        unsigned int count = runLength;
+                        do {
+                            *--out = outcolor;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out -= runLength;
+                        break;
+                    }
+                }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src++;
+                runLength = *src++ + 1;
+            }
+
+            lineDst = static_cast<unsigned short*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
         }
     }
 }
@@ -2792,115 +2797,118 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
 
-    if (sw > 0 && sh > 0) {
-        lineOffset =
-            static_cast<const TOffset*>(static_cast<const void*>(map));
-        // DC 0x77664 local palette, bound after the line table at line 3811.
-        const TDstPixel* const palette = pal.Palette;
-        if (!hflip) {
-            TDstPixel* lineDst =
-                static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dy * dpitch + dx * 2));
+    if (sw <= 0 || sh <= 0)
+        return;
 
-            for (int y = sy; y < sy + sh; ++y) {
-                TDstPixel* out = lineDst;
-                unsigned int skipped = 0;
-                const unsigned char* src = map + lineOffset[y];
-                unsigned char code = *src++;
-                unsigned int runLength = *src++ + 1;
+    lineOffset =
+        static_cast<const TOffset*>(static_cast<const void*>(map));
+    // DC 0x77664 local palette, bound after the line table at line 3811.
+    const TDstPixel* const palette = pal.Palette;
+    if (!hflip) {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dy * dpitch + dx * 2));
+
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src = map + lineOffset[y];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = 0;
+            for (;;) {
+                code = *src++;
+                runLength = *src++ + 1;
                 assert(runLength > 0);
-
-                while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                    skipped += runLength;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
-                        src += runLength;
-                    code = *src++;
-                    runLength = *src++ + 1;
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
                 }
-
-                runLength += skipped - sx;
+                skipped += runLength;
                 if (code == kOpaqueRunCode)
-                    src += sx - skipped;
-
-                unsigned int remaining = sw;
-                for (;;) {
-                    assert(runLength > 0);
-                    if (runLength > remaining)
-                        runLength = remaining;
-                    if (code == kOpaqueRunCode) {
-                        unsigned int count = runLength;
-                        do {
-                            *out = (div2mask
-                                    & (palette[*src++] >> 1))
-                                 + (div2mask & (*out >> 1));
-                            ++out;
-                        } while (--count);
-                    } else {
-                        out += runLength;
-                    }
-                    remaining -= runLength;
-                    if (!remaining)
-                        break;
-                    code = *src++;
-                    runLength = *src++ + 1;
-                }
-
-                lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    src += runLength;
             }
-        } else {
-            TDstPixel* lineDst =
-                static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dy * dpitch + (dx + sw) * 2));
 
-            for (int y = sy; y < sy + sh; ++y) {
-                TDstPixel* out = lineDst;
-                unsigned int skipped = 0;
-                const unsigned char* src = map + lineOffset[y];
-                unsigned char code = *src++;
-                unsigned int runLength = *src++ + 1;
+            unsigned int remaining = sw;
+            for (;;) {
                 assert(runLength > 0);
-
-                while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                    skipped += runLength;
-                    if (code == kOpaqueRunCode)
-                        src += runLength;
-                    code = *src++;
-                    runLength = *src++ + 1;
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    do {
+                        *out = ((palette[*src++] >> 1) & div2mask)
+                             + ((*out >> 1) & div2mask);
+                        ++out;
+                    } while (--count > 0);
+                } else {
+                    out += runLength;
                 }
-
-                runLength += skipped - sx;
-                if (code == kOpaqueRunCode)
-                    src += sx - skipped;
-
-                unsigned int remaining = sw;
-                for (;;) {
-                    assert(runLength > 0);
-                    if (runLength > remaining)
-                        runLength = remaining;
-                    if (code == kOpaqueRunCode) {
-                        unsigned int count = runLength;
-                        do {
-                            --out;
-                            *out = (div2mask
-                                    & (palette[*src++] >> 1))
-                                 + (div2mask & (*out >> 1));
-                        } while (--count);
-                    } else {
-                        out -= runLength;
-                    }
-                    remaining -= runLength;
-                    if (!remaining)
-                        break;
-                    code = *src++;
-                    runLength = *src++ + 1;
-                }
-
-                lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src++;
+                runLength = *src++ + 1;
             }
+
+            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+        }
+    } else {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dy * dpitch)) + dx + sw;
+
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src = map + lineOffset[y];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = 0;
+            for (;;) {
+                code = *src++;
+                runLength = *src++ + 1;
+                assert(runLength > 0);
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
+                    if (code == kOpaqueRunCode)
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
+                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
+            }
+
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    do {
+                        --out;
+                        *out = ((palette[*src++] >> 1) & div2mask)
+                             + ((*out >> 1) & div2mask);
+                    } while (--count > 0);
+                } else {
+                    out -= runLength;
+                }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src++;
+                runLength = *src++ + 1;
+            }
+
+            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
         }
     }
 }
@@ -2929,14 +2937,14 @@ void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
         sh += dy;
         dy = 0;
     }
-    if (sw + dx > dw) {
+    if (dx + sw > dw) {
         if (bHFlip)
-            sx += sw + dx - dw;
+            sx += dx + sw - dw;
         sw = dw - dx;
     }
-    if (sh + dy > dh) {
+    if (dy + sh > dh) {
         if (bVFlip)
-            sy += sh + dy - dh;
+            sy += dy + sh - dh;
         sh = dh - dy;
     }
     int scaledCroppedX = (CroppedX + 1) >> 1;
@@ -3609,14 +3617,14 @@ void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
         sh += dy;
         dy = 0;
     }
-    if (sw + dx > dw) {
+    if (dx + sw > dw) {
         if (bHFlip)
-            sx += sw + dx - dw;
+            sx += dx + sw - dw;
         sw = dw - dx;
     }
-    if (sh + dy > dh) {
+    if (dy + sh > dh) {
         if (bVFlip)
-            sy += sh + dy - dh;
+            sy += dy + sh - dh;
         sh = dh - dy;
     }
     int scaledCroppedX = (CroppedX + 3) >> 2;
