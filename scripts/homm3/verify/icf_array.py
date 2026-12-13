@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 from bisect import bisect_left
 from collections import Counter, defaultdict
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import cache
 from itertools import product
 from math import comb
@@ -25,7 +25,7 @@ from operator import gt, lt
 from pathlib import Path
 
 from homm3.verify import icf_survivors as icf
-from homm3.verify.import_slots import qsort_indices, qsort_order
+from homm3.verify.import_slots import qsort_indices, qsort_order, qsort_partition
 
 Ident = tuple[str, int]
 HEADER = "module\tsection\tsize\trelocs\tselection\tparent\ttarget\tsymbol"
@@ -338,7 +338,7 @@ def partition_folds(array, labels, possible, folded, pivot, side, vary, limit):
         print("  never viable:", " ".join(map(hex, sorted(always))))
 
 
-def omissions(active, weights, delta, budget, drops, rejected):
+def omissions(active, weights, delta, budget, drops, rejected, outer):
     """Branch on visible parents first. Count the hidden completions
     of each branch without materializing them unless the side passes.
 
@@ -351,35 +351,37 @@ def omissions(active, weights, delta, budget, drops, rejected):
     parents = sorted(active, key=drops.__contains__) + sorted(
         weights.keys() - set(active), key=lambda i: (i in drops, i))
 
+    outer_delta, outer_weights = outer
+
     @cache
-    def count(k, need, left):
+    def count(k, need, left, prior):
         if k == len(parents):
-            return int(need in (0, -1))
-        total = count(k + 1, need, left)
+            return int(need in (0, -1) and prior in (0, -1))
+        total = count(k + 1, need, left, prior)
         i = parents[k]
         cost = int(i in drops)
         if left >= cost:
-            total += count(k + 1, need - weights[i], left - cost)
+            total += count(k + 1, need - weights[i], left - cost, prior - outer_weights.get(i, 0))
         return total
 
     omitted = set()
 
-    def walk(k, need, left):
-        ways = count(k, need, left)
+    def walk(k, need, left, prior):
+        ways = count(k, need, left, prior)
         if not ways or (k == len(active) and rejected(omitted, ways)):
             return
         if k == len(parents):
             yield omitted.copy()
             return
-        yield from walk(k + 1, need, left)
+        yield from walk(k + 1, need, left, prior)
         i = parents[k]
         cost = int(i in drops)
         if left >= cost:
             omitted.add(i)
-            yield from walk(k + 1, need - weights[i], left - cost)
+            yield from walk(k + 1, need - weights[i], left - cost, prior - outer_weights.get(i, 0))
             omitted.remove(i)
 
-    yield from walk(0, delta, budget)
+    yield from walk(0, delta, budget, outer_delta)
     count.cache_clear()
 
 
@@ -438,12 +440,12 @@ def expand_choices(order, parents, moves):
     return expanded, owner
 
 
-def cheaper_side(keys, owner, variable, pivot, max_slots, folded, possible):
+def cheaper_side(keys, owner, variable, pivot, max_slots, group_keys):
     """Only groups strictly on the chosen side are independent of
     hidden choices. Fall back to the full replay for short arrays."""
     best = None
     for side, wanted in (("lower", lt), ("upper", gt)):
-        selected = {va for va in folded if wanted(keys[possible[va][0]], keys[pivot])}
+        selected = {va for va, key in group_keys.items() if wanted(key, keys[pivot])}
         if not selected or not variable:
             continue
         _, projected, visible = projection(keys, variable, owner, pivot, side)
@@ -453,6 +455,73 @@ def cheaper_side(keys, owner, variable, pivot, max_slots, folded, possible):
         if best is None or len(active) < len(best[0]):
             best = sorted(active), projected, selected
     return best or ([], [], set())
+
+
+@dataclass
+class PivotCase:
+    first: int
+    pivot: int
+    forced: set[int]
+    delta: int
+    weights: dict[int, int]
+    outer: tuple[int, dict[int, int]]
+    active: list[int]
+    projected: list[int]
+    selected: set[int]
+
+    def signature(self, keys, owner, variable, targets, possible):
+        return (self.delta, tuple(sorted(self.weights.items())), tuple(self.forced), keys[self.pivot],
+                self.outer[0], tuple(sorted(self.outer[1].items())),
+                tuple(keys[i] for i in self.projected),
+                tuple((j, owner[i]) for j, i in enumerate(self.projected) if owner[i] in variable),
+                tuple((j, targets[i], i in possible[targets[i]])
+                      for j, i in enumerate(self.projected) if i in targets))
+
+
+def midpoint_cases(keys, owner, variable, max_slots, group_keys, *, left=None):
+    """If the first partition sends all folds left and all variable
+    rows are skipped by the left scan, deleting them commutes with the
+    partition. Look one level deeper with both midpoint constraints.
+    All returned slots still refer to the original expanded input."""
+    n = len(keys)
+    slots = [(i, o) for i, o in enumerate(owner) if o in variable]
+    for pivot in range((n - max_slots) // 2, (n + max_slots) // 2 + 1):
+        weight = Counter()
+        for i, o in slots:
+            weight[o] += 1 if i < pivot else -1
+        # Default placement omits the earlier copies (negative owners).
+        # A pivot in one of those copies forces the reverse choice.
+        forced = {-owner[pivot]} if owner[pivot] < 0 else set()
+        delta = 2 * pivot - n - sum(weight[o] for o in variable if o < 0)
+        weights = {o: weight[o] - weight[-o] for o in variable if o > 0}
+        delta -= sum(weights[i] for i in forced)
+        weights.pop(abs(owner[pivot]), None)
+        minimum = sum(min(0, w) for w in weights.values())
+        maximum = sum(max(0, w) for w in weights.values())
+        if minimum > delta + 1 or maximum < delta:
+            continue
+        if (left is None and slots and n - max_slots > icf.CUTOFF
+                and owner[pivot] not in variable and group_keys
+                and keys[pivot] > max(group_keys.values())
+                and not projection(keys, variable, owner, pivot, "upper")[2]):
+            indices = list(range(n))
+            split, _ = qsort_partition(keys.copy(), indices, 0, n - 1, pivot)
+            indices = indices[:split]
+            if split - max_slots > icf.CUTOFF:
+                yield from midpoint_cases(
+                    [keys[i] for i in indices], [owner[i] for i in indices],
+                    variable, max_slots, group_keys, left=(indices, pivot, delta, weights))
+                continue
+        active, projected, selected = cheaper_side(keys, owner, variable, pivot, max_slots, group_keys)
+        if left is None:
+            first = pivot
+            outer = (0, {})
+        else:
+            indices, first, prior, prior_weights = left
+            outer = (prior - sum(prior_weights[i] for i in forced), prior_weights)
+            pivot = indices[pivot]
+            projected = [indices[i] for i in projected]
+        yield PivotCase(first, pivot, forced, delta, weights, outer, active, projected, selected)
 
 
 def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
@@ -471,8 +540,8 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
     sizes = Counter(i for i in original_owner if i in optional)
     added = sum(sizes.pop(i) for i in moves)
     max_slots = added + sum(n for _, n in sizes.most_common(budget))
-    n = len(array) + added
     addresses = sorted(set(labels.values()))
+    group_keys = {va: (array[i].size << 16) | array[i].relocs for i, va in labels.items() if va in folded}
     if len(layers) < len(addresses) and not limit:
         raise ValueError("use --enumerate LIMIT to allow minimum within-module moves")
     print(f"[icf] {len(moves)} alternative positions, {len(drops)} optional parents, "
@@ -493,33 +562,15 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
         _, possible = longest(candidate)
         rows = [array[i] for i in order]
         keys = [(s.size << 16) | s.relocs for s in rows]
-        optional_slots = [(i, o) for i, o in enumerate(owner) if o in variable]
         checked = 0
-        for pivot in range((n - max_slots) // 2, (n + max_slots) // 2 + 1):
-            # The pivot is retained. If it is the earlier copy, its
-            # original family must disappear even in the default case.
-            forced = {-owner[pivot]} if owner[pivot] < 0 else set()
-
+        for case in midpoint_cases(keys, owner, variable, max_slots, group_keys):
             def omitted(chosen):
-                selected = chosen | forced
-                return selected | {-i for i in moves if i not in selected}
+                removed = chosen | case.forced
+                return removed | {-i for i in moves if i not in removed}
 
-            weight = Counter()
-            for i, o in optional_slots:
-                weight[o] += 1 if i < pivot else -1
-            delta = 2 * pivot - n - sum(weight[o] for o in omitted(set()))
-            weights = {o: weight[o] - weight[-o] for o in optional if o != abs(owner[pivot])}
-            if abs(delta) > sum(map(abs, weights.values())) + 1:
-                continue
-            active, projected, selected = cheaper_side(
-                keys, owner, variable, pivot, max_slots, folded, possible)
-            targets = {i: va for i, va in candidate.items() if va in selected}
-            signature = (delta, tuple(sorted(weights.items())), tuple(forced), keys[pivot],
-                         tuple(keys[i] for i in projected),
-                         tuple((j, owner[i]) for j, i in enumerate(projected) if owner[i] in variable),
-                         tuple((j, targets[i], i in possible[targets[i]])
-                               for j, i in enumerate(projected) if i in targets))
-            failures = excluded[order[pivot]]
+            targets = {i: va for i, va in candidate.items() if va in case.selected}
+            signature = case.signature(keys, owner, variable, targets, possible)
+            failures = excluded[order[case.first]]
             if signature in failed:
                 previous = failed[signature]
                 checked += sum(previous.values())
@@ -529,10 +580,10 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
 
             def reject(choices, ways):
                 nonlocal replays
-                if not selected:
+                if not case.selected:
                     return False
                 replays += 1
-                wins = replay_side(projected, pivot, owner, omitted(choices), keys, targets)
+                wins = replay_side(case.projected, case.pivot, owner, omitted(choices), keys, targets)
                 for va, i in wins:
                     if i not in possible[va]:
                         pruned[va] += ways
@@ -540,17 +591,17 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
                 return False
 
             initial_full = full
-            for choices in omissions(active, weights, delta, budget, drops, reject):
+            for choices in omissions(case.active, case.weights, case.delta, budget, drops, reject, case.outer):
                 full += 1
                 omit = omitted(choices)
                 kept = [i for i, o in enumerate(owner) if o not in omit]
-                if kept[len(kept) // 2] != pivot:
+                if kept[len(kept) // 2] != case.first:
                     raise ValueError("midpoint disagrees with omission counts")
                 rank = qsort_order([keys[i] for i in kept])
                 wins = winners_for((kept[i] for i in rank), candidate)
                 if any(wins[a] >= wins[b] for a, b in zip(addresses, addresses[1:])):
                     continue
-                print(f"[icf] solution in order {orders}, original pivot slot {order[pivot]}, "
+                print(f"[icf] solution in order {orders}, original pivot slot {order[case.first]}, "
                       f"{len(kept)} entries, {len(wins)} ordered addresses")
                 print("  omitted parents:", *sorted(omit & drops))
                 if moves:

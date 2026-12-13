@@ -42,6 +42,29 @@ from pathlib import Path
 CUTOFF = 8
 
 
+def qsort_partition(a, p, lo, hi, mid):
+    """Partition parallel keys and indices. The range between the two
+    scans (higuy inclusive, loguy exclusive) is already in final order."""
+    a[mid], a[lo] = a[lo], a[mid]
+    p[mid], p[lo] = p[lo], p[mid]
+    pivot = a[lo]
+    loguy, higuy = lo, hi + 1
+    while True:
+        loguy += 1
+        while loguy <= hi and a[loguy] <= pivot:
+            loguy += 1
+        higuy -= 1
+        while higuy > lo and a[higuy] >= pivot:
+            higuy -= 1
+        if higuy < loguy:
+            break
+        a[loguy], a[higuy] = a[higuy], a[loguy]
+        p[loguy], p[higuy] = p[higuy], p[loguy]
+    a[lo], a[higuy] = a[higuy], a[lo]
+    p[lo], p[higuy] = p[higuy], p[lo]
+    return higuy, loguy
+
+
 def qsort_indices(a, p, *, first_key=None):
     """Sort parallel key and index lists in place, yielding finished
     ranges in order. A caller seeking an impossible fold can stop early.
@@ -66,26 +89,10 @@ def qsort_indices(a, p, *, first_key=None):
             yield from p[lo:end]
             continue
         mid = lo + size // 2
-        a[mid], a[lo] = a[lo], a[mid]
-        p[mid], p[lo] = p[lo], p[mid]
-        pivot = a[lo]
-        loguy, higuy = lo, hi + 1
-        while True:
-            loguy += 1
-            while loguy <= hi and a[loguy] <= pivot:
-                loguy += 1
-            higuy -= 1
-            while higuy > lo and a[higuy] >= pivot:
-                higuy -= 1
-            if higuy < loguy:
-                break
-            a[loguy], a[higuy] = a[higuy], a[loguy]
-            p[loguy], p[higuy] = p[higuy], p[loguy]
-        a[lo], a[higuy] = a[higuy], a[lo]
-        p[lo], p[higuy] = p[higuy], p[lo]
+        higuy, loguy = qsort_partition(a, p, lo, hi, mid)
         if loguy <= hi:
             stack.append((loguy, hi))
-        if first_key is None or pivot >= first_key:
+        if first_key is None or a[higuy] >= first_key:
             stack.append((loguy, higuy))
             if lo < higuy:
                 stack.append((lo, higuy - 1))

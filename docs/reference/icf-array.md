@@ -546,6 +546,57 @@ at 0x6143c6. Only the `messages<char>::do_close` copy in xlocale.obj
 can occupy that address. The other copies in wiostrea.obj and wlocale.obj
 are too early.
 
+### Varying the positions of folded copies
+
+The 041b7a0bf diagnostic array has 635 selection-2 game entries in
+folds whose addresses they cannot occupy in that order. Of those,
+446 have a single SoD pairing in the same object and 76 in another.
+For 54 of the latter the SoD object is earlier. Require a gap between
+the nearest paired bodies on either side in that object, with only
+associated exception code in between in Complete. This leaves 19
+alternatives, including the two chat destructors. Within a gap keep
+the SoD order. For example, events has the secondary skill vector size
+at 0x52a0e0 before the spell vector constructor at 0x52a190, between
+0x529cc0 and 0x52a1e0.
+
+These are **provisional** alternatives. The pairing uses matched code,
+call sites and order from the Chinese build. Expanding a call can remove
+the need for a copy in the earlier object. Keep all bodies present for
+this experiment and include the seven unmapped alternatives as well.
+
+```sh
+set -- 6558:13 5233:13 1392:46 1256:49 657:348 669:351 6530:354 662:357 \
+       2766:691 3504:1019 4986:1334 2192:1427 2155:1592 5929:1759 4004:2696 \
+       3898:2696 6285:3248 4012:3273 5651:4406
+homm3 verify icf-array "$a" --solve --enumerate 150 --try-before "$@" \
+    3997:2193 4204:2128 4211:48 4253:671 4287:2182 4298:3231 4363:1013
+homm3 verify icf-array "$a" --solve --enumerate 150 --edits build/icf-sod-order.tsv \
+    --try-before "$@" 3997:2193 4203:2128 4210:48 4253:671 4287:2182 4298:3231 4363:1013
+```
+
+**Looking through the first partition.** Seven of the moves cross the
+palette. Exactly six put `Colorize` at the midpoint, original slot 4429,
+key (848, 23). All folds have smaller keys. In the expanded array with
+both positions for each choice, the prefix through slot 8305 contains
+every variable entry. The left scan skips them all and the right scan
+cannot touch them. Omitting any of them leaves the same exchanges and
+the same final pivot swap, with indices shifted by those omissions.
+
+Partition once. The left side has 8,306 entries before choosing positions,
+8,280 after. Apply the midpoint equation to that side too, with signed
+weights from the new positions. Carry both equations through the count.
+The only possible second pivots are original slots 4128 through 4135.
+One full replay at each second pivot agreed with every winner checked
+on its projected side. This replaces 3,670,016 combinations per order
+at `Colorize` with 13,824 partial sorts reusable across orders.
+
+Each command covers 54 × 2²⁶ = **3,623,878,656 trials** in 13,970 partial
+sorts. Neither order gives a solution. In both, every trial reaching
+slot 4434 fails at 0x54d120 even when the long vector insertion in that
+fold can move from ai_player to ai. These exclusions cover the specified
+gaps with fixed membership. They leave open changes to the set of
+emitted bodies, keys, or callers, and placements outside those gaps.
+
 ### A constraint outside the sort
 
 **Provisional RMG input, kept out of the source.** Chinese SoD contains
