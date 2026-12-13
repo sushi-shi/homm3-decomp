@@ -1658,13 +1658,13 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         if (pos > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
             pos = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
         int hero_id = thisPlayer->heroes[advWindow->topHero + pos];
-        if (pos < thisPlayer->numHeroes) {
-            if (hero_id == thisPlayer->currHero) {
-                advCommand = ADV_COMMAND_VIEW_HERO;
-                DoAdvCommand(trigger_point);
-            } else {
-                SetHeroContext(hero_id, 0, waitingPlayer, true);
-            }
+        if (pos >= thisPlayer->numHeroes)
+            break;
+        if (hero_id == thisPlayer->currHero) {
+            advCommand = ADV_COMMAND_VIEW_HERO;
+            DoAdvCommand(trigger_point);
+        } else {
+            SetHeroContext(hero_id, 0, waitingPlayer, true);
         }
         break;
     }
@@ -8794,8 +8794,8 @@ void advManager::StartLocalPlayerTurn()
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
                 gpGame->player[giSoloPos].isHuman = true;
                 gpGame->player[giSoloPos].isLocal = true;
-                gbGoSolo = false;
                 giCurWatchPlayerBit = 1 << giSoloPos;
+                gbGoSolo = false;
             } else {
                 gbGoSolo = true;
             }

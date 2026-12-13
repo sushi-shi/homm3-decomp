@@ -716,38 +716,36 @@ MAC_ADDRESS(0x1a5c4c, 0x12c)
 DC_LOC(465, 40)
 void TSwapWindow::UpdateArrows()
 {
-    if (!m_leftArrow)
-        return;
-    if (!m_rightArrow)
-        return;
-
-    if (g_swapManager->m_givingToAlly)
+    if (m_leftArrow && m_rightArrow)
     {
-        if (g_swapManager->IsLeftHero())
+        if (g_swapManager->m_givingToAlly)
         {
-            m_leftArrow->hide();
-            m_rightArrow->show();
+            if (g_swapManager->IsLeftHero())
+            {
+                m_leftArrow->hide();
+                m_rightArrow->show();
+            }
+            else
+            {
+                m_leftArrow->show();
+                m_rightArrow->hide();
+            }
+            m_receiveButton->enable(true);
         }
         else
         {
-            m_leftArrow->show();
-            m_rightArrow->hide();
+            if (g_swapManager->IsLeftHero())
+            {
+                m_leftArrow->show();
+                m_rightArrow->hide();
+            }
+            else
+            {
+                m_leftArrow->hide();
+                m_rightArrow->show();
+            }
+            m_receiveButton->enable(false);
         }
-        m_receiveButton->enable(true);
-    }
-    else
-    {
-        if (g_swapManager->IsLeftHero())
-        {
-            m_leftArrow->show();
-            m_rightArrow->hide();
-        }
-        else
-        {
-            m_leftArrow->hide();
-            m_rightArrow->show();
-        }
-        m_receiveButton->enable(false);
     }
 }
 

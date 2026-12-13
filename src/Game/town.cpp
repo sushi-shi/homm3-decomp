@@ -565,9 +565,9 @@ town::town()
     garrisonHero = -1;
     int slot;
     MEMSET(town_army.armies, eCreatureNone, sizeof(town_army.armies), slot);
-    summoningType = eCreatureNone;
     builtThisTurn = 0;
     ManaVortexFull = true;
+    summoningType = eCreatureNone;
 }
 
 VA(0x005bdf60, 0x76)
