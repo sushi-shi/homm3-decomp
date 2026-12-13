@@ -321,11 +321,14 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
 {
     playerData& player = gpGame->player[current_player_id];
 
-    for (int townIndex = 0; townIndex < player.numTowns; ++townIndex) {
-        town* ourTown = gpGame->GetTown(player.towns[townIndex]);
+    int townIndex;
+    pathCell* cell;
+    town* ourTown;
+    for (townIndex = 0; townIndex < player.numTowns; ++townIndex) {
+        ourTown = gpGame->GetTown(player.towns[townIndex]);
         if (is_marked(ourTown))
             continue;
-        pathCell* cell = search_array->get_cell(ourTown->get_location(), false);
+        cell = search_array->get_cell(ourTown->get_location(), false);
         if (!cell->visited)
             continue;
         if (!can_take_town(enemy_hero, ourTown))

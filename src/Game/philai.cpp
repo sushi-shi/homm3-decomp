@@ -141,9 +141,8 @@ MAC_ADDRESS(0x13d804, 0xd4)
 DC_LOC(182, 20)
 void AI_enter_garrison(hero* current_hero, garrison* our_garrison)
 {
-    if (current_hero->playerOwner != our_garrison->playerOwner)
-        return;
-    if (!our_garrison->m_removableTroops)
+    if (current_hero->playerOwner != our_garrison->playerOwner
+        || !our_garrison->m_removableTroops)
         return;
     if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
         return;
@@ -218,7 +217,8 @@ static void check_for_town(hero* current_hero)
                                     current_hero->mapZ);
     if (townId < 0)
         return;
-    AI_enter_town(current_hero, gpGame->GetTown(townId));
+    town* currentTown = gpGame->GetTown(townId);
+    AI_enter_town(current_hero, currentTown);
 }
 
 // Inlined into AI_enter_town. Dreamcast proves
@@ -1212,9 +1212,7 @@ MAC_ADDRESS(0x142fac, 0x34)
 DC_LOC(2294, 3)
 static int ValueOfLeanTo(NewmapCell* cell, playerData* player)
 {
-    const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
-        static_cast<const void*>(cell));
-    if (player->LeanToFlags & (1UL << info->GetItemId()))
+    if (player->LeanToFlags & (1UL << cell->GetItemId()))
         return 0;
     return 3 * player->ai.average_resource_value;
 }
@@ -1438,9 +1436,8 @@ MAC_ADDRESS(0x144b3c, 0x2c)
 DC_LOC(2997, 4)
 static int ValueOfShrine(const hero* current_hero, NewmapCell* cell)
 {
-    const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
-        static_cast<const void*>(cell));
-    return value_of_learning(current_hero, info->GetShrineSpell());
+    SpellID spell = cell->GetShrineSpell();
+    return value_of_learning(current_hero, spell);
 }
 
 // The gold price is one reused local.
@@ -2116,11 +2113,13 @@ MAC_ADDRESS(0x13fc44, 0x110)
 DC_LOC(811, 17)
 void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero)
 {
+    short currentSkill;
+    short secondSkill;
     type_AI_creature_swapper swapper;
-    short currentSkill = current_hero->get_primary_skill_total();
-    short secondSkill = second_hero->get_primary_skill_total();
+    currentSkill = current_hero->get_primary_skill_total();
+    secondSkill = second_hero->get_primary_skill_total();
 
-    if (secondSkill < currentSkill) {
+    if (currentSkill > secondSkill) {
         unsigned char hasAngelicAlliance =
             gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
@@ -3207,12 +3206,14 @@ MAC_ADDRESS(0x1441e0, 0x104)
 DC_LOC(2752, 17)
 static int value_of_obelisk(NewmapCell* cell, long player_id)
 {
+    playerData* player;
+    long value;
     if (gpGame->obeliskPool[cell->extraInfo] & (1 << player_id))
         return 0;
     if (!gpGame->ultimateValid)
         return 0;
 
-    playerData* player = &gpGame->player[player_id];
+    player = &gpGame->player[player_id];
     if (player->puzzle_guess.x == gpGame->ultimateX
         && player->puzzle_guess.y == gpGame->ultimateY
         && player->puzzle_guess.z
@@ -3220,8 +3221,8 @@ static int value_of_obelisk(NewmapCell* cell, long player_id)
         return 0;
 
     type_artifact grailArtifact(eArtifactHolyGrail);
-    return AI_get_value_of_artifact(grailArtifact, player_id)
-        / gpGame->numObelisks;
+    value = AI_get_value_of_artifact(grailArtifact, player_id);
+    return value / gpGame->numObelisks;
 }
 
 VA(0x0052a380, 0x1c)
@@ -3332,8 +3333,8 @@ DC_LOC(2879, 3)
 static int ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 {
     TCreatureType creature = H3_ENUM_DECODE(TCreatureType, cell->objectIndex);
-    return value_of_recruiting(current_hero, creature,
-        static_cast<short>(cell->extraInfo));
+    short amount = static_cast<short>(cell->extraInfo);
+    return value_of_recruiting(current_hero, creature, amount);
 }
 
 VA(0x0052a710, 0xad)
