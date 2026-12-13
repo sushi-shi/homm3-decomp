@@ -265,3 +265,116 @@ relative to 662f540ad and still needs at least 126 changes for the
 mapped order. Seven of the 15 small library folds remain incompatible,
 including three that were compatible before. The earlier conditional
 exclusion for `getSize` no longer describes this first partition.
+
+## Testing whole families of arrays at 37f39db97
+
+The following experiments use zero-based slots in the 8,871-entry
+diagnostic snapshot. Keep the references, mapped bodies, fold groups
+and library sequence fixed. The comparator is stock throughout.
+
+### Keeping just one side of the first partition
+
+After swapping the hypothesized middle with slot zero, consider the
+two scans. Suppose a prefix contains at most H keys above the pivot
+and the rest contains at least H + 1 keys below it. The right scan
+cannot reach the prefix. The left scan skips every prefix key at or
+below the pivot. Removing those skipped keys leaves the right subarray
+unchanged. Reverse the scans and inequalities to keep the left subarray.
+Count all optional keys against the bound and only guaranteed keys
+towards the reserve.
+
+`--upper` checks folds strictly above the pivot. `--lower` checks those
+strictly below it. Equal keys can straddle the pivot. The solver keeps
+the chosen pivot for the first partition and replays all later decisions
+normally. `--vary-unmapped` permits dropping parents with their associated
+sections. `inline` selects the 71 unmapped selection-2 contributions
+before the first library. This includes compiler-generated code.
+
+```sh
+a=build/icf-probe-platform.tsv
+homm3 verify icf-array "$a" --upper 4435 4434 --vary-unmapped inline --enumerate 2048
+homm3 verify icf-array "$a" --lower 4433 4443 --vary-unmapped inline --enumerate 2048
+```
+
+For `Gray` at 4435 the prefix [1, 6289) has 1,948 possible high keys
+against 1,949 guaranteed low keys in the suffix. Only 11 optional
+parents remain relevant. Across all 2,048 subsets at least four of
+18 larger folds have impossible winners. At 4434, only five parents
+remain and 0x54d120 never wins in an eligible slot. At 4433 none of the
+71 can change the seven misplaced small library folds.
+
+These are **conditional exclusions**. Each trial permits the selected
+first pivot even if the omissions alone would put another key in the
+middle. A zero in the histogram only passes the individual slot checks
+on that side. The middle, coupled groups and other side still matter.
+
+### What the SoD objects constrain
+
+**Provisional.** Take 57 of the 71 entries as present based on SoD
+3.1 unoptimized bodies. These pairings use code, callers and position.
+Some are ambiguous. The names come from the rebuilt objects.
+There are 33 same-object and eight other-object pairings in the paired
+baseline. Ten more same-object candidates have matching code in the
+unoptimized comparison at slots 562, 1134, 4256, 4262, 4366, 4367,
+5034, 5108, 5532 and 6808. Six template bodies of the anonymous
+`t_map_object` in random_object_placer match after accounting for the
+build-specific namespace spelling. Slots 5145–5147 and 5149–5151 are
+at 0x62ee60, 0x62ef00, 0x62f1e0, 0x62fcb0, 0x62fd10 and 0x6300a0.
+
+Allow **every subset** of the other 14 entries. This deliberately
+overestimates uncertainty. For example, the SoD deleting destructors
+at 0x5ce260 and 0x5ce3c0 call 0x5ce2b0 and 0x5ce410 between the two
+stream failure constructors and the next helpers.
+
+```sh
+set -- 561 1080 3296 3303 4257 4258 4259 4265 4266 4267 5134 5549 6807 7392
+homm3 verify icf-array "$a" --lower 4433 4436 4437 --vary-unmapped "$@" --enumerate 16
+homm3 verify icf-array "$a" --upper 4434 4435 4439 --vary-unmapped "$@" --enumerate 1024
+```
+
+There are ten optional entries before the palette, including two with
+one exception section each, and four after. For L and R *omitted*
+slots on either side, the original index of the new midpoint is
+`floor((8871 - L - R) / 2) + L`. This exhausts the possible midpoints.
+
+| Original slots | Pivot key | Subsets reaching these slots | Side checked | Folds on that side | At least this many impossible winners |
+| --- | --- | ---: | --- | ---: | ---: |
+| 4433 | 16, 0 | 1 | lower | 15 | 7 |
+| 4434 | 512, 26 | 80 | upper | 10 | 6 |
+| 4435 | 224, 8 | 872 | upper | 18 | 8 |
+| 4436 | 32, 2 | 3,224 | lower | 107 | 54 |
+| 4437, 4438, 4441 | 48, 2 | 10,023 | lower | 128 | 64 |
+| 4439, 4440 | 80, 2 | 2,184 | upper | 30 | 8 |
+
+The bounds cover all 54 minimum within-module permutations of the
+compiled order. In each row they give the same projected keys, members
+and eligible choices except for (48, 2). There the 54 permutations
+give 54 projected sequences. Replaying all 16 relevant subsets for each
+gives a minimum of 64 for 30 permutations and 65 for 24, including
+the diagnostic order. Thus none of the 16,384 subsets can give the
+mapped order under these assumptions.
+
+### Trying the earlier emission order
+
+Of the 49 same-object candidates, only objecttype has inversions
+among these entries. Two offline alternatives keep the diagnostic
+order of all mapped bodies. All slot numbers refer to the original
+snapshot, with inclusive ranges below.
+
+1. Follow SoD within objecttype. Put 4203 before 4248, then
+   4256, 4254–4255, 4257–4260 and 4262–4268 together before 4287.
+   Put 4288 before 4297. SoD has the string erase at 0x5cb5a0,
+   stream read before the failure constructor at 0x5ce1b0 and
+   0x5ce220, and the long writer after writeBitset at 0x5cedf0.
+2. Also try the earlier emitting objects. Move 3997, 4204, 4211,
+   4253, 4287, 4298 and 4363 before 2193, 2128, 48, 671, 2182,
+   3231 and 1013 respectively, moving associated sections with their
+   owners. Keep 5107 in place. Its SoD pairing names random_object_placer,
+   but 0x62bdc0 lies immediately before the two rmg copies at
+   0x62be10 and 0x62be70, as in the current array.
+
+With all entries present these alternatives change 63 and 134 winners
+and need at least 122 and 118 changes respectively. Varying the same
+14 entries still fails for every possible midpoint in each alternative.
+The first emitting object depends on optimized callers. These trials
+give no reason to move inline definitions in the headers.

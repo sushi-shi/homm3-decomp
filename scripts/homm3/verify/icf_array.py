@@ -3,6 +3,7 @@
     homm3 verify icf-array build/stock.tsv --from-log STOCK.link.log --reference-map EXACT.map
     homm3 verify icf-array build/stock.tsv --enumerate 100
     homm3 verify icf-array build/stock.tsv --edits MOVES.tsv --groups
+    homm3 verify icf-array build/probe.tsv --upper 4435 --vary-unmapped inline --enumerate 2048
 
 The snapshot stores the keys in pass-1 order. Every member of a fold has
 the same target address. Only its first member after stock qsort survives.
@@ -17,6 +18,7 @@ from bisect import bisect_left
 from collections import Counter, defaultdict
 from dataclasses import replace
 from itertools import product
+from operator import gt, lt
 from pathlib import Path
 
 from homm3.verify import icf_survivors as icf
@@ -227,7 +229,98 @@ def report_variants(array, labels, layers, folded, limit, groups):
                     print(f"  {va:#x} no viable stock winner in these permutations")
 
 
-def describe(array, target, groups, limit):
+def optional_owners(array, labels, vary, library):
+    """A parent and its associated exception sections vary together."""
+    optional = set()
+    for arg in vary:
+        if arg == "inline":
+            optional.update(i for i in range(library) if array[i].selection == 2 and i not in labels)
+        else:
+            i = int(arg)
+            if not 0 <= i < len(array) or array[i].selection == icf.SELECT_ASSOCIATIVE:
+                raise ValueError(f"expected a parent section at slot {i}")
+            optional.add(i)
+    parents = {array[i].ident: i for i in optional}
+    owner = [parents.get((s.module, s.assoc), i) if s.selection == icf.SELECT_ASSOCIATIVE else i
+             for i, s in enumerate(array)]
+    if owner[0] in optional or any(owner[i] in optional for i in labels):
+        raise ValueError("the first slot and mapped sections must remain present")
+    return optional, owner
+
+
+def partition_folds(array, labels, possible, folded, pivot, side, vary, limit):
+    """For the upper side, if the suffix has more strict lows than the
+    prefix has strict highs, the right scan cannot reach the prefix.
+    The left scan skips every prefix key <= pivot. Removing those slots
+    preserves the whole right subarray, including ties. Reverse scans
+    and comparisons to preserve the left subarray for the lower side.
+    """
+    if not 0 <= pivot < len(array):
+        raise ValueError(f"absent pivot slot {pivot}")
+    library = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
+    optional, owner = optional_owners(array, labels, vary, library)
+    if owner[pivot] in optional:
+        raise ValueError(f"the pivot at slot {pivot} must remain present")
+    key = array[pivot].key
+    slots = list(range(len(array)))
+    slots[0], slots[pivot] = slots[pivot], slots[0]
+    if side == "upper":
+        wanted, other = gt, lt
+        scan = slots[1:]
+    else:
+        wanted, other = lt, gt
+        scan = slots[:0:-1]
+    # Reserve one guaranteed opposite key beyond all possible exchanges.
+    remaining = sum(other(s.key, key) and owner[i] not in optional for i, s in enumerate(array))
+    keep = []
+    cut = 0
+    for i in scan:
+        take = wanted(array[i].key, key)
+        reserve = other(array[i].key, key) and owner[i] not in optional
+        if remaining - reserve <= len(keep) + take:
+            break
+        if take:
+            keep.append(i)
+        remaining -= reserve
+        cut += 1
+    projected = keep + scan[cut:]
+    if side == "lower":
+        projected.reverse()
+    active = sorted(optional.intersection(owner[i] for i in projected))
+    trials = 1 << len(active)
+    if trials > max(1, limit):
+        raise ValueError(f"pivot {pivot} needs --enumerate {trials} for {len(active)} variable slots")
+    selected = {va for va in folded if wanted(array[possible[va][0]].key, key)}
+    targets = {i: va for i, va in labels.items() if va in selected}
+    keys = [(s.size << 16) | s.relocs for s in array]
+    counts = Counter()
+    always = selected.copy()
+    for mask in product((False, True), repeat=len(active)):
+        omit = {i for i, drop in zip(active, mask) if drop}
+        trial = [pivot] + [i for i in projected if owner[i] not in omit]
+        if len(trial) <= icf.CUTOFF:
+            raise ValueError("projected array too short for the first partition")
+        # Undo just the opening swap so the ordinary sorter starts with
+        # the hypothesized pivot. Its recursive pivots are unconstrained.
+        mid = len(trial) // 2
+        trial[0], trial[mid] = trial[mid], trial[0]
+        order = qsort_order([keys[i] for i in trial])
+        wins = winners_for((trial[i] for i in order), targets)
+        bad = {va for va in selected if wins[va] not in possible[va]}
+        counts[len(bad)] += 1
+        always.intersection_update(bad)
+    boundary = f"prefix [1, {cut + 1})" if side == "upper" else f"suffix [{len(array) - cut}, {len(array)})"
+    print(f"[icf] pivot {pivot} {key} {array[pivot].symbol or array[pivot].module}, "
+          f"{boundary}, {len(active)}/{len(optional)} optional slots in replay")
+    if active:
+        print("  active:", *active)
+    print(f"  {len(selected)} {side} groups, {trials} subset{'s' if trials != 1 else ''}, "
+          f"impossible winners -> subset count: {dict(sorted(counts.items()))}")
+    if always:
+        print("  never viable:", " ".join(map(hex, sorted(always))))
+
+
+def describe(array, target, groups, limit, *, upper=(), lower=(), vary=()):
     labels = {i: target[s.ident] for i, s in enumerate(array) if s.ident in target}
     if not labels or len(labels) != len(target) or len({s.ident for s in array}) != len(array):
         raise ValueError("expected unique sections and all mapped entries from the snapshot")
@@ -243,6 +336,8 @@ def describe(array, target, groups, limit):
     print(f"[icf] {len(array)} entries, {len(counts) - len(folded)} fixed bodies, "
           f"{len(folded)} groups, {len(layers)}/{len(counts)} in order before sorting")
     if len(layers) < len(counts):
+        if upper or lower:
+            raise ValueError("pivot analysis needs a feasible mapped order, use a probe snapshot or --edits")
         print(f"[icf] at least {len(counts) - len(layers)} input moves for any winners")
         for va in sorted(counts.keys() - possible.keys()):
             print(f"  absent from every longest subsequence: {va:#x}")
@@ -251,6 +346,11 @@ def describe(array, target, groups, limit):
                 print("  alternatives:", " ".join(map(hex, sorted(layer))))
         if limit:
             report_variants(array, labels, layers, folded, limit, groups)
+        return
+    if upper or lower:
+        for pivot in upper or lower:
+            partition_folds(array, labels, possible, folded, pivot,
+                            "upper" if upper else "lower", vary, limit)
         return
     order = stock_order(array)
     wins = winners_for(order, labels)
@@ -284,9 +384,16 @@ def main(argv=None):
     ap.add_argument("array", type=Path, help="standalone TSV snapshot in pass-1 order")
     ap.add_argument("--from-log", type=Path, help="write the snapshot from a verbose link and its objects")
     ap.add_argument("--reference-map", type=Path, help="target order from a link of the same bodies")
-    ap.add_argument("--groups", action="store_true", help="show viable input slots for each fold")
+    view = ap.add_mutually_exclusive_group()
+    view.add_argument("--groups", action="store_true", help="show viable input slots for each fold")
+    view.add_argument("--upper", type=int, nargs="+", metavar="SLOT",
+                      help="condition on each zero-based first pivot and check larger folds")
+    view.add_argument("--lower", type=int, nargs="+", metavar="SLOT",
+                      help="condition on each zero-based first pivot and check smaller folds")
+    ap.add_argument("--vary-unmapped", nargs="+", default=(), metavar="SLOT",
+                    help="vary slots or 'inline' (unmapped selection 2 before libraries) in pivot analysis")
     ap.add_argument("--enumerate", type=int, default=0, metavar="LIMIT",
-                    help="try all minimum within-module moves up to this attempt limit")
+                    help="limit attempts for minimum moves or subsets per pivot")
     ap.add_argument("--edits", type=Path, help="icf-survivors move/drop TSV, retaining all mapped entries")
     ap.add_argument("--override", type=Path, help="icf-survivors key overrides TSV")
     args = ap.parse_args(argv)
@@ -294,6 +401,8 @@ def main(argv=None):
         ap.error("use --from-log and --reference-map together")
     if args.enumerate < 0:
         ap.error("expected a nonnegative enumeration limit")
+    if args.vary_unmapped and not (args.upper or args.lower):
+        ap.error("--vary-unmapped requires --upper or --lower")
     try:
         if args.from_log:
             write_array(args.array, *capture(args.from_log, args.reference_map))
@@ -306,7 +415,8 @@ def main(argv=None):
                 s.size, s.relocs = keys.pop(s.ident, s.key)
             if keys:
                 raise ValueError(f"override names an absent section: {next(iter(keys))}")
-        describe(array, target, args.groups, args.enumerate)
+        describe(array, target, args.groups, args.enumerate,
+                 upper=args.upper, lower=args.lower, vary=args.vary_unmapped)
     except (OSError, ValueError, StopIteration) as exc:
         ap.error(str(exc) or "missing section")
     return 0
