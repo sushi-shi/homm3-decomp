@@ -835,13 +835,9 @@ MAC_ADDRESS(0x093168, 0xc4)
 int t_scenario_start_options::getCrossoverPoolIndex(
     const TCampaignBrief::ScenarioStruct* scenario, int which) const
 {
-    int player = getPlayer(which);
-    int result = -1;
-    if (scenario->m_crossoverArtifacts.count() > 0
-        || scenario->m_heroPlaceholders.size() > 0
-        || scenario->getCrossoverHeroCount(player) > 0)
-        result = gpGame->sCampaign.m_crossoverArrayIndex;
-    return result;
+    if (scenario->hasCrossover(getPlayer(which)))
+        return gpGame->sCampaign.getCrossoverArrayIndex();
+    return -1;
 }
 
 // Slot 12, inherited by the bonus list and the starting-hero option (the
@@ -1924,14 +1920,21 @@ void TCampaignBrief::ScenarioStruct::markCrossoverHeroes(bool* wanted)
 MAC_ADDRESS(0x095ea8, 0x108)
 int TCampaignBrief::ScenarioStruct::getMaxCrossoverHeroes() const
 {
+    int option;
+    int player;
     int best = 0;
     if (!hasMap())
         return 0;
-    if (getStartOptionCount() == 0)
-        best = getCrossoverHeroCount(m_options->getPlayer(-1));
-    else
-        for (int option = getStartOptionCount(); option--;)
-            best = max(best, getCrossoverHeroCount(m_options->getPlayer(option)));
+    int count = m_options->getCount();
+    if (count == 0) {
+        player = m_options->getPlayer(-1);
+        best = m_crossoverHeroCounts[player];
+    } else {
+        for (option = m_options->getCount(); option--;) {
+            player = m_options->getPlayer(option);
+            best = max(best, m_crossoverHeroCounts[player]);
+        }
+    }
     return best;
 }
 
@@ -1940,9 +1943,7 @@ int TCampaignBrief::ScenarioStruct::getMaxCrossoverHeroes() const
 // the scenario in r3 and the caller's header in r4; Windows inlines it in
 // CampaignHeaderStruct::load. The original name is unknown. The SoD 3.1
 // /Od body (0x4f2150) stores the placeholder counts directly; Mac expands
-// the same stores, and no native image names a setter. The inferred
-// setCrossoverHeroCount is a flagged lever now (the FLAGGED FOR CLEANUP note
-// there).
+// the same stores.
 MAC_ADDRESS(0x095fb0, 0xb0)
 void TCampaignBrief::ScenarioStruct::applyMapHeader(NewSMapHeader* mapHeader)
 {
@@ -2879,7 +2880,7 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
              scenarioIndex < header->getScenarioCount();
              ++scenarioIndex) {
             const TCampaignBrief::ScenarioStruct* scenario =
-                header->m_scenarios[scenarioIndex];
+                header->getScenario(scenarioIndex);
             // Mac 0x98a1c tests the caller's size before 0x98a30 calls
             // usesCrossoverPool, whose own 0x96074 guard remains distinct.
             if (!m_mapScores[scenarioIndex].m_completed

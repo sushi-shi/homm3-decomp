@@ -31,33 +31,11 @@
 
 class TGameObject;
 
-// The newest map file version (Shadow of Death's); a file of another
-// version is rejected with it.
-const int kMapFileVersion = 28;
-
 class TMapDocLoadFailure : public CException {
     DECLARE_DYNAMIC(TMapDocLoadFailure)
 
 public:
     TMapDocLoadFailure() : CException(TRUE) {}
-};
-
-class TMapDocInvalidFileVersion : public TMapDocLoadFailure {
-    DECLARE_DYNAMIC(TMapDocInvalidFileVersion)
-
-public:
-    TMapDocInvalidFileVersion(int version, int expectedVersion)
-        : _m_version(version),
-          _m_expectedVersion(expectedVersion)
-    {
-    }
-
-    int getVersion() const { return _m_version; }
-    int getExpectedVersion() const { return _m_expectedVersion; }
-
-private:
-    int _m_version;
-    int _m_expectedVersion;
 };
 
 class TMapDoc : public CDocument, private TGameMap::TClient {

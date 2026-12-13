@@ -204,6 +204,7 @@ public:
     // SoD 3.1 0x4a5e40 reads the mutable score.
     MapScore& getMapScore(int map) { return m_mapScores[map]; }
     const MapScore& getMapScore(int map) const { return m_mapScores[map]; }
+    int getCrossoverArrayIndex() const;
     // Every cheat sets the campaign's flag through this (/Od 0x41d3f0,
     // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
     // cheatKillSide and twelve menu cheats); name inferred.
@@ -731,23 +732,7 @@ public:
     // This output plane is only cleared, set and tested for membership.
     // Bool is inferred from those uses; native bytes prove width only.
     void markCrossoverHeroes(bool* wanted);
-    // Expanded scenario query at Mac 0x95f10/0x95f54 and 0x931d0.
-    // The original accessor name is unknown; its result is the signed
-    // count copied from the player's default placeholder quota.
-    int getCrossoverHeroCount(int player) const
-    {
-        return m_crossoverHeroCounts[player];
-    }
-    // Mac applyMapHeader (0x95fb0) copies the eight default
-    // placeholder counts into this plane. Setter name/boundary inferred.
-    // FLAGGED FOR CLEANUP (accepted for 100%): nothing calls this and no
-    // native source has it; without it advManager::DoCombat (events) is
-    // 99.62% CUR through handle state (the oracle wants 1..5 or 9..62 more
-    // handles than the removal leaves).
-    void setCrossoverHeroCount(int player, int count)
-    {
-        m_crossoverHeroCounts[player] = count;
-    }
+    bool hasCrossover(int player) const;
     // The loader needs the scalar span to advance its stream offset.
     int getMapDataSize() const { return m_mapDataSize; }
     signed char getDifficulty() const { return m_difficulty; }
@@ -840,14 +825,17 @@ public:
     // Mac 0x645b8 (UpdateAllyEnemyFlags) retains the vector storage call
     // one accessor level around operator[] leaves. Name inferred.
     ScenarioStruct* getScenario(int which) { return m_scenarios[which]; }
+    // SoD 3.1 /Od 0x4f57f0 calls the vector's const subscript in the
+    // scenario scan in pruneCrossoverHeroes.
+    const ScenarioStruct* getScenario(int which) const { return m_scenarios[which]; }
     // The player slot a scenario's start option hands the briefing choice
     // to. CampaignBriefHandler's OK arm asks the header in one call:
     // retail keeps the campaign, storage and scenario pointers in EAX
     // (0x45b9d4..) and prices the lookup as one top-level inline site
     // between the map header's constructor and destructor. The /Od
-    // SoD 3.1 body (0x4a2b90) indexes the vector itself, not through
-    // getScenario.
-    int getStartOptionPlayer(int which, int choice)
+    // SoD 3.1 body (0x4a2b90) calls the vector's const subscript
+    // at 0x4a7a20 directly. The mutable subscript is at 0x4a7a50.
+    int getStartOptionPlayer(int which, int choice) const
     {
         return m_scenarios[which]->getStartOptionPlayer(choice);
     }
@@ -856,11 +844,26 @@ public:
 };
 SIZE(TCampaignBrief::CampaignHeaderStruct, 0x5c);
 
+// SoD 3.1 /Od 0x4edf30 sign-extends the campaign's byte at +0xc.
+inline int SCampaign::getCrossoverArrayIndex() const
+{
+    return m_crossoverArrayIndex;
+}
+
 // Defined after the class: inside it, the extra in-class body moves
 // t_crossover_options::getText (customcampaign) off its exact form.
 inline void SCampaign::setCheater(bool cheater)
 {
     bIsCheater = cheater;
+}
+
+// SoD 3.1 /Od 0x4edf50 tests the two collections before reading the
+// player's placeholder quota. Mac expands these tests at 0x93168.
+inline bool TCampaignBrief::ScenarioStruct::hasCrossover(int player) const
+{
+    return m_crossoverArtifacts.count() > 0
+        || m_heroPlaceholders.size() > 0
+        || m_crossoverHeroCounts[player] > 0;
 }
 
 // Scenario count and player queries, expanded at Mac 0x650dc/0x65318 and

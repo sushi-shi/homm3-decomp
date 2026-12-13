@@ -281,8 +281,8 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   status.
 - **Actual:** the per-player count of crossover heroes.
   `ScenarioStruct::applyMapHeader` copies each player slot's
-  `m_defaultPlaceholders` into it, and its only accessors are
-  `getCrossoverHeroCount` and `setCrossoverHeroCount`.
+  `m_numPlaceholders` into it. Both `hasCrossover` and
+  `getMaxCrossoverHeroes` read the count directly.
 - **Changed:** `m_crossoverHeroCounts`, and the padding before it.
 
 ### The start options' untyped arguments
@@ -920,7 +920,7 @@ with no MAX change.
 |---|---|---|
 | `playerData::m_assembledCombinations` | Set when the assembly is offered, whatever the answer; readers only suppress the offer. | `m_offeredCombinations` |
 | `game::m_artifactUsed`/`m_artifactDisabled` | Dreamcast holds `artifactAllocInfo` and `reservedArtifactInfo` in the same place (between `heroAllocInfo` and `InfoFlags`). "Disabled" covered only one of the reserved kinds. | the Dreamcast names |
-| `TPlayerSlotAttributes::m_defaultPlaceholders` | A count, passed to `setCrossoverHeroCount`. Both editors spell it `m_numPlaceholders`. | `m_numPlaceholders` |
+| `TPlayerSlotAttributes::m_defaultPlaceholders` | A count copied by `applyMapHeader`. Both editors spell it `m_numPlaceholders`. | `m_numPlaceholders` |
 | `game::Load` `legacyHeroPoolMap` | Dreamcast reads these 8 bytes into `game::tavern_heroes`. | `legacyTavernHeroes` |
 | `readHeroId`'s `g_mapVersionOldCampaignHeroIds` (14) | Every RoE map. | `MAP_FORMAT_RESTORATION_OF_ERATHIA` |
 | `calculate_production` `cornucopias` | It is the bonus, `count * 5`. | `cornucopiaBonus` |

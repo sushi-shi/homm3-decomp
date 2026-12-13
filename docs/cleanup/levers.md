@@ -710,10 +710,11 @@ these two bodies really had.
   `0x4602c1`) reads the computer team count before storing the human player
   count, then reads water content and monster strength before storing the
   computer player count. Staging those reads explicitly reproduces the
-  editor's sequence. The proposed two-argument setters have no surviving
-  symbols and finish each pair too early, even with the read-back scope
-  and a third pair for the map settings (99.63%). The six locals and their
-  interleaving remain unconfirmed.
+  editor's sequence. SoD's game lobby uses two-argument setters at
+  0x67ced0 and 0x67ce70. Using them in the editor finishes each pair too
+  early, even with the read-back scope and a third pair for the map
+  settings (99.63%). The six locals and their interleaving remain
+  unconfirmed.
 
 ## Map header padding (2026-12-12)
 
@@ -876,20 +877,6 @@ against Loki's `h3maped` where it exports the body.
   `TTownDistanceLess` or the gender-check string. The campaign editor's
   ten levers have no unoptimized, symbol-bearing or Loki build (the SoD
   3.1 `h3ccmped` is an optimized RTM build).
-
-## Uncalled setCrossoverHeroCount (lane OD-G3, 2026-12-13)
-
-`TCampaignBrief::ScenarioStruct::setCrossoverHeroCount` in customcampaign.h
-was inferred from Mac's expanded stores at `applyMapHeader` (0x95fb0); no
-native source names it, and the SoD 3.1 /Od body (0x4f2150) stores the
-placeholder counts directly, so `applyMapHeader` no longer calls it.
-Removing the uncalled declaration takes `advManager::DoCombat` (events,
-0x4ad470) to 99.62% CUR. `homm3 vc6 states 0x4ad470 --knob handles` on the
-removal finds DoCombat exact at +1..+5 or +9..+62 handles (mod 64) before
-the top of the unit: a handle-count lever. `odbuild lacking` shows no /Od
-function in customcampaign or events that we lack, and Dreamcast has no
-campaign file records, so no real declaration supplies those handles yet.
-Kept, flagged.
 
 ## Kept against the /Od SoD 3.1 game (lane OD-G4, 2026-12-13)
 

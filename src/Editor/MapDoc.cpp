@@ -539,6 +539,28 @@ DATA(0x00539280)
 IMPLEMENT_DYNAMIC(TMapDocLoadFailure, CException)
 VA_COMPGEN(0x0045e31a, 0x6, RUNTIME_CLASS_GETTER, TMapDocLoadFailure)
 
+// The newest map file version (Shadow of Death's); a file of another
+// version is rejected with it.
+const int kMapFileVersion = 28;
+
+class TMapDocInvalidFileVersion : public TMapDocLoadFailure {
+    DECLARE_DYNAMIC(TMapDocInvalidFileVersion)
+
+public:
+    TMapDocInvalidFileVersion(int version, int expectedVersion)
+        : _m_version(version),
+          _m_expectedVersion(expectedVersion)
+    {
+    }
+
+    int getVersion() const { return _m_version; }
+    int getExpectedVersion() const { return _m_expectedVersion; }
+
+private:
+    int _m_version;
+    int _m_expectedVersion;
+};
+
 DATA(0x00539298)
 IMPLEMENT_DYNAMIC(TMapDocInvalidFileVersion, TMapDocLoadFailure)
 VA_COMPGEN(0x0045e320, 0x6, RUNTIME_CLASS_GETTER, TMapDocInvalidFileVersion)

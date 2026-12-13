@@ -1195,16 +1195,18 @@ int __fastcall loadHeroId(TAbstractFile* infile, int saveVersion)
     return heroId;
 }
 
-// Inlined in NewSMapHeader::loadLossCondition; Mac retains it.
+// The short reader follows the byte reader in both Mac and SoD 3.1.
+// SoD 0x53be00 has its own incremental-link jump. Complete expands it
+// into NewSMapHeader::loadLossCondition.
 MAC_ADDRESS(0x0cc878, 0x74)
-static int loadHeroIdShort(TAbstractFile* infile, int saveVersion)
+int __fastcall loadHeroIdShort(TAbstractFile* infile, int saveVersion)
 {
     int heroId = readValue<short>(infile);
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
         if (heroId == g_savedHeroPre25First)
-            heroId = eHeroCatherine;
-        else if (heroId == g_savedHeroPre25Second)
-            heroId = g_heroPre25SecondRemap;
+            return eHeroCatherine;
+        if (heroId == g_savedHeroPre25Second)
+            return g_heroPre25SecondRemap;
     }
     return heroId;
 }

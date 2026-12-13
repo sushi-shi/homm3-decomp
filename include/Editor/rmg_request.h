@@ -69,6 +69,24 @@ public:
     ERmgMapVersion m_mapVersion;         // +0x4c
 
     TRandomMapRequest(s32 width, s32 height, s32 levels);
+    // SoD 3.1 emits these after the lobby's generateRandomMap, from
+    // 0x67ce70 to 0x67cf90. Each player count travels with its team count.
+    void setComputerPlayers(int players, int teams)
+    {
+        m_computerPlayerCount = players;
+        m_computerTeamCount = teams;
+    }
+    void setMapVersion(ERmgMapVersion version) { m_mapVersion = version; }
+    void setHumanPlayers(int players, int teams)
+    {
+        m_humanPlayerCount = players;
+        m_humanTeamCount = teams;
+    }
+    void setMonsterStrength(int strength) { m_monsterStrength = strength; }
+    void setHumanSeat(int seat) { m_isHumanSeat[seat] = 1; }
+    void setTownChoice(int seat, TTownType town) { m_townChoices[seat] = town; }
+    void setWaterContent(ERmgWaterContent water) { m_waterContent = water; }
+
     // The optional progress sink is borrowed. generateToFile changes both
     // player counts to one when their sum is below two, even on later failure.
     ERandomMapResult generate(const char* fileName, type_progress_bar* progress);

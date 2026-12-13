@@ -5621,16 +5621,16 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
     int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
     int computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
     int computerTeamCount = m_randomMapOptions.m_computerTeamCount;
-    int result;
 
     if (humanPlayerCount == -1) {
+        int j;
         int seated = 0;
-        for (int j = 0; j < kNumPlayers; ++j) {
+        for (j = 0; j < kNumPlayers; ++j) {
             CNetPlayerHandlerPlayer* p = netPlayerHandler.GetPlayerInPos(j);
             if (p && p->IsHuman())
                 ++seated;
         }
-        humanPlayerCount = seated + rand() % (9 - seated);
+        humanPlayerCount = rand() % (9 - seated) + seated;
     }
 
     if (humanTeamCount == -1)
@@ -5669,10 +5669,11 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
     if (m_commonGameContext == GAME_CONTEXT_SOD
             || m_commonGameContext == GAME_CONTEXT_COMPLETE)
         mapVersion = RMG_MAP_SHADOW_OF_DEATH;
+    else if (m_commonGameContext == GAME_CONTEXT_AB)
+        mapVersion = RMG_MAP_ARMAGEDDONS_BLADE;
     else
-        mapVersion = m_commonGameContext == GAME_CONTEXT_AB
-            ? RMG_MAP_ARMAGEDDONS_BLADE
-            : RMG_MAP_RESTORATION_OF_ERATHIA;
+        mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;
+    int result;
 
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     StartMouseThread();
@@ -5682,23 +5683,19 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
                                   m_randomMapOptions.m_mapLevels);
         type_map_creation_bar progress(1);
 
-        request.m_humanPlayerCount = humanPlayerCount;
-        request.m_humanTeamCount = humanTeamCount;
-        request.m_computerPlayerCount = computerPlayerCount;
-        request.m_computerTeamCount = computerTeamCount;
-        request.m_waterContent = static_cast<ERmgWaterContent>(waterContent);
-        request.m_monsterStrength = monsterStrength;
-        request.m_mapVersion = mapVersion;
+        request.setHumanPlayers(humanPlayerCount, humanTeamCount);
+        request.setComputerPlayers(computerPlayerCount, computerTeamCount);
+        request.setWaterContent(static_cast<ERmgWaterContent>(waterContent));
+        request.setMonsterStrength(monsterStrength);
+        request.setMapVersion(mapVersion);
 
         for (int i = 0; i < kNumPlayers; ++i) {
-            TTownType& townChoice = request.m_townChoices[i];
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
             if (!player)
                 player = netPlayerHandler.GetCompPlayerInPos(i);
             if (player->IsHuman())
-                request.m_isHumanSeat[i] = 1;
-            int townType = player->m_townType;
-            townChoice = static_cast<TTownType>(townType);
+                request.setHumanSeat(i);
+            request.setTownChoice(i, static_cast<TTownType>(player->m_townType));
         }
 
         std::string path(DATA_COMPGEN(0x006837d4, randomMapsPrefix,
