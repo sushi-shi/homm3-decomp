@@ -209,6 +209,10 @@ public:
     // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
     // cheatKillSide and twelve menu cheats); name inferred.
     void setCheater(bool cheater);
+    // The high score table asks the campaign for the flag through this
+    // (/Od 0x584820, `mov al, [ecx]`, from
+    // highScoreManager::AddScoreToHighScore); name inferred.
+    unsigned char isCheater() const;
 
     std::vector<MapScore> m_mapScores;
 
@@ -855,6 +859,11 @@ inline int SCampaign::getCrossoverArrayIndex() const
 inline void SCampaign::setCheater(bool cheater)
 {
     bIsCheater = cheater;
+}
+
+inline unsigned char SCampaign::isCheater() const
+{
+    return bIsCheater;
 }
 
 // SoD 3.1 /Od 0x4edf50 tests the two collections before reading the
