@@ -32,7 +32,9 @@ TTerrainToolkit::TTerrainToolkit(CWnd* pParent)
         throw;
     }
     CRect rect;
-    rect.left = rect.right = rect.top = 0;
+    rect.top = 0;
+    rect.right = 0;
+    rect.left = 0;
     rect.bottom = 3;
     MapDialogRect(&rect);
     int margin = rect.Height();

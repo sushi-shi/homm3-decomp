@@ -19,7 +19,9 @@ TRiverToolkit::TRiverToolkit(CWnd* pParent) : TToolkitBase(IDD_RIVER_TOOLKIT, pP
     if (_m_pToolBar == NULL)
         throw TAllocationFailure();
     CRect rect;
-    rect.left = rect.right = rect.top = 0;
+    rect.top = 0;
+    rect.right = 0;
+    rect.left = 0;
     rect.bottom = 3;
     MapDialogRect(&rect);
     int margin = rect.Height();

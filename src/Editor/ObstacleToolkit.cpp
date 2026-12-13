@@ -23,7 +23,9 @@ TObstacleToolkit::TObstacleToolkit(CWnd* pParent) : TToolkitBase(IDD_OBSTACLE_TO
     if (_m_pBrushToolBar.get() == NULL)
         throw TAllocationFailure();
     CRect rect;
-    rect.left = rect.right = rect.top = 0;
+    rect.top = 0;
+    rect.right = 0;
+    rect.left = 0;
     rect.bottom = 3;
     MapDialogRect(&rect);
     int margin = rect.Height();
