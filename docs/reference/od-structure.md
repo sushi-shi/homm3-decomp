@@ -69,6 +69,41 @@ alongside the running address difference. A matching span can hide
 different instructions. An unpaired row can have a counterpart the
 pairer missed.
 
+### Looking for missing definitions
+
+`homm3 odbuild layout --gaps` also writes `gaps.tsv`. Each row is an
+unpaired SoD body between two functions that are consecutive in the
+same reconstructed object after duplicate removal. A paired function
+anywhere inside the interval disqualifies it. The two pairing methods
+help spot weak endpoints. Check the addresses in `callers` before
+assuming a definition is absent. A misplaced copy, a mistaken pairing
+or a change between editions can all leave this pattern.
+
+Start with `called_by_left = 1`. VC6 emits pending inline bodies after
+the first caller, in [definition order](../vc6/emission-order.md#inline-bodies-of-one-function-come-out-in-definition-order).
+The lobby's `generateRandomMap` at 0x67c8a0 calls seven setters on one
+request. It sets the human counts first, but the first emitted body
+sets the computer counts at 0x67ce70. The argument order and the
+definition order are independent. The recovered caller and its seven
+successors match the SoD bodies and their sequence.
+
+The map editor shares the request declaration. With the seven setters
+in the class, the empty `TMapDoc` constructor matched at 96.29% when
+both load exceptions were in the header. Only `MapDoc.cpp` uses the
+specific file-version exception and the expected version. Defining
+them beside its MFC registration at 0x45e320 keeps the general load
+exception in the header and restores all 188 document functions.
+The division between the two files is inferred.
+
+Check the receiver as well. The call at the end of the successful
+`getCrossoverPoolIndex` path goes to 0x4edf30, which sign-extends the
+campaign byte at +0xc. The earlier call goes to 0x4edf50, which tests
+the scenario's artifacts, placeholders and player quota. The earlier
+pairing assigned 0x4edf30 to a scenario quota getter. The maximum query
+at 0x4f2030 reads the quota directly, as does 0x4edf50. Restoring those
+two distinct operations also allowed removal of the unused quota setter
+while keeping Complete's `advManager::DoCombat` exact.
+
 With the shared quest, text entry and lobby changes,
 145 game objects predict 10,423 jumps and 12,804 bodies. The first body
 lands 448 bytes early. Among 12,212 paired bodies, 12,181 jump counts,

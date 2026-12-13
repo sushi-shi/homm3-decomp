@@ -1,6 +1,7 @@
 """Predict Chinese SoD's incremental game code layout from saved /ZI objects.
 
     homm3 odbuild layout [--objects build/od-build/obj] [--out build/od-build]
+    homm3 odbuild layout --gaps
 
 Use the existing SoD pairings to infer object order. Keep the first COMDAT
 copy in that order. Predict the number of incremental jumps and accumulate
@@ -98,7 +99,49 @@ def native_spans(od):
     return dict(zip(starts, starts[1:] + [end]))
 
 
-def report(od, pairs, units, out: Path) -> None:
+def report_gaps(od, pairs, functions, following, sizes, counts, out):
+    """Find unpaired native runs with no room between their object anchors.
+
+    An earlier first copy, a wrong pairing or a version difference can also
+    produce a gap. Keep both anchors and the native callers for review.
+    """
+    callers = defaultdict(set)
+    for va, body in od.functions.items():
+        for target in body.calls:
+            callers[target].add(va)
+
+    paired = {pairs.od_of[f.name] for f in functions if f.name in pairs.od_of}
+    rows = []
+    gaps = 0
+    for left, right in zip(functions, functions[1:]):
+        if left.unit != right.unit:
+            continue
+        lo = pairs.od_of.get(left.name)
+        hi = pairs.od_of.get(right.name)
+        if lo not in following or hi not in following or following[lo] >= hi:
+            continue
+        run = []
+        va = following[lo]
+        while va < hi and va not in paired:
+            run.append(va)
+            va = following[va]
+        if va != hi:
+            continue  # a paired function moved across this interval
+        gaps += 1
+        for va in run:
+            rows.append(dict(unit=left.unit, native=hex(va), size=sizes[va],
+                             jumps=counts[va], called_by_left=int(lo in callers[va]),
+                             callers=" ".join(map(hex, sorted(callers[va]))) or "-",
+                             left_va=hex(lo), left=left.name, left_method=pairs.method.get(left.name, "-"),
+                             right_va=hex(hi), right=right.name, right_method=pairs.method.get(right.name, "-")))
+    path = out / "gaps.tsv"
+    ob._write_tsv(path, rows, ("unit", "native", "size", "jumps", "called_by_left", "callers",
+                               "left_va", "left", "left_method", "right_va", "right", "right_method"))
+    print(f"  {len(rows):,} unpaired native bodies in {gaps:,} gaps between consecutive"
+          f" object functions, {sum(r['called_by_left'] for r in rows):,} called by the left anchor -> {path}")
+
+
+def report(od, pairs, units, out: Path, *, gaps=False) -> None:
     ordered, provisional = object_order(units, pairs.od_of)
     functions, jumps = contributions(ordered)
     counts = Counter(od.thunks.values())
@@ -162,6 +205,8 @@ def report(od, pairs, units, out: Path) -> None:
     print(f"  End {cursor:#x} vs {native_end:#x} ({cursor - native_end:+d} bytes) -> {path}")
     for kind, row in first_miss.items():
         print(f"  First differing {kind} at {row['native']} in {row['unit']} {row['name']}")
+    if gaps:
+        report_gaps(od, pairs, functions, following, sizes, counts, out)
 
 
 def main(argv=None):
@@ -169,6 +214,8 @@ def main(argv=None):
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--objects", type=Path, default=ob.OUT / "obj")
     parser.add_argument("--out", type=Path, default=ob.OUT)
+    parser.add_argument("--gaps", action="store_true",
+                        help="report unpaired native runs between consecutive functions in one object")
     args = parser.parse_args(argv)
     game = {u["unit"] for u in manifest.units(ob.ROOT / "config/units.toml") if not u.get("library")}
     units = [u for u in od_ours.load_units(args.objects) if u.name in game]
@@ -179,7 +226,7 @@ def main(argv=None):
         check_sections(args.objects / f"{unit.name}.obj", unit)
     od = ob.od_image()
     pairs = ob._cached_ours(ob.ROOT, od, args.objects, True)
-    report(od, pairs, units, args.out)
+    report(od, pairs, units, args.out, gaps=args.gaps)
     return 0
 
 
