@@ -1,0 +1,706 @@
+"""Trace VC6 first definitions back to their classes and local users.
+
+    homm3 verify icf-native stock.tsv --objects HEROES3.candidate.objs.rsp --save native.json
+    homm3 verify icf-native stock.tsv --load native.json --explain 5222
+    homm3 verify icf-native stock.tsv --load native.json --edits campaign.tsv --solve
+    homm3 verify icf-native stock.tsv --load native.json --edits campaign.tsv --extra 4 --fuzz 25
+
+Capture reads existing COFFs, the source index and debug evidence. Only
+the capture needs the checkout. All later searches replay the saved
+inputs, retaining the original symbol identities and live fold groups.
+"""
+from __future__ import annotations
+
+import argparse
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
+from functools import cache
+from itertools import combinations
+import hashlib
+import json
+import os
+from pathlib import Path
+import random
+import re
+
+from homm3.verify import icf_array as model
+from homm3.verify import icf_survivors as icf
+
+
+def normalized(symbol):
+    # VC6's anonymous namespace includes the compilation timestamp.
+    return re.sub(r"\?%[^@]+@", "??@", symbol)
+
+
+def chinese(root):
+    from homm3.analysis.od_build import od_image
+    by_name = defaultdict(set)
+    callers = defaultdict(set)
+    for line in (root / "config/od_baseline.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            unit, name, _, _, _, va, state, *_ = line.split("\t")
+            if state == "paired":
+                symbol = normalized(name.removesuffix("@" + unit))
+                address = int(va, 16)
+                by_name[symbol].add((unit + ".obj", address))
+                callers[address].add((unit + ".obj", symbol))
+    uses = defaultdict(list)
+    image = od_image(root)
+    for va, body in image.functions.items():
+        # Keep unpaired callers by VA. Never give an ambiguous VA a name.
+        module, symbol = next(iter(callers[va])) if len(callers[va]) == 1 else ("", "")
+        for kind, targets in (("call", body.calls), ("address", body.code_refs)):
+            for dest, count in Counter(targets).items():
+                uses[dest].append((va, module, symbol, kind, count))
+    abi = {va: (f.saves, f.stack_args, f.ret) for va, f in image.functions.items()}
+    return by_name, uses, abi
+
+
+def definitions(root, array, target, symbols):
+    from homm3.analysis.dc_extract import corpus_rows
+    from homm3.core import undname
+    from homm3.match import source_ownership as source
+    entries, errors, _ = source.collect(root)
+    if errors:
+        raise ValueError("source index: " + ", ".join(errors[:3]))
+    procedures, _ = corpus_rows(symbols)
+    locations = {}
+    native_names = defaultdict(set)
+    for r in procedures:
+        location = source.source_file(r["file"]), int(r["line"] or 0)
+        locations[int(r["offset"], 16)] = location
+        native_names[r["name"]].add(location)
+    by_name = defaultdict(list)
+    headers = defaultdict(set)
+    for d in entries:
+        if d.mangled:
+            by_name[normalized(d.mangled)].append(d)
+        if d.member and d.file.startswith("include/"):
+            headers[source.family_name(d.name).rpartition("::")[0]].add(d.file)
+    names = undname.qualified_names(s.symbol for s in array if s.symbol and s.selection == 2)
+    result = {}
+    for i, s in enumerate(array):
+        if not s.symbol:
+            continue
+        hits = by_name.get(normalized(s.symbol), ())
+        local = [d for d in hits if (d.va is not None and d.va == target.get(s.ident))
+                 or Path(d.file).stem + ".obj" == s.module]
+        if len(local) == 1:
+            d = local[0]
+        elif len(hits) == 1 and (hits[0].inline or hits[0].file.startswith("include/")):
+            d = hits[0]
+        else:
+            if s.symbol in names:
+                name = names[s.symbol]
+                result[i] = dict(owner=source.family_name(name).rpartition("::")[0], decoded=name)
+                if len(native_names[name]) == 1:
+                    result[i]["dc_hint"] = next(iter(native_names[name]))
+            continue
+        # A trailing comment after DC_LOC can be a note such as "DC stub".
+        # Use the actual CodeView file when an address is available.
+        file, line = locations.get(int(d.dc_offset, 16), ("", 0)) if d.dc_offset else ("", 0)
+        result[i] = dict(file=d.file, line=d.line, name=d.name,
+                         owner=d.name.rpartition("::")[0] if d.member else "",
+                         inline=d.inline, template=d.template, dc_file=file or d.origin_file,
+                         dc_line=d.origin_line or line, mac=d.mac_offset)
+    return result, {k: sorted(v) for k, v in headers.items()}
+
+
+def include_orders(root, modules):
+    """First expansion in the current preprocessor, independently per TU.
+    The DC line table records attribution, not include order.
+    """
+    from homm3.analysis import dc_includes
+    commands = dc_includes.game_commands(root)
+
+    @cache
+    def include_name(file):
+        # Follow the path clang opened. Resolving the mirror's symlinks
+        # loses SDK headers such as xmemory and bitset on Linux.
+        path = Path(os.path.abspath(file))
+        if path.is_relative_to(root / "include"):
+            return str(path.relative_to(root))
+        if "msvc-include" in path.parts:
+            return "vc6/" + path.name.lower()
+
+    def visit(name):
+        command = commands.get(Path(name).stem.lower())
+        if not command:
+            return []
+        headers = {}
+        for file in dc_includes.closure(command["arguments"]):
+            if h := include_name(file):
+                headers.setdefault(h, None)
+        return list(headers)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        return dict(zip(modules, pool.map(visit, modules)))
+
+
+def local_facts(path, module, mapped, symbols):
+    """Follow relocations through aliases, vtables and cleanup records.
+    Report incoming uses even in units without a definition of their own.
+    A path from a mapped section is positive evidence to keep a copy.
+    Absence of such a path does not prove that the copy can be omitted.
+    """
+    from homm3.compare.canonicalize import CoffObject
+    obj = CoffObject(path.read_bytes())
+    parents = {s.index: s.assoc for s in module.sections if s.assoc}
+    names = {s.index: s.symbol for s in module.sections if s.symbol}
+    outgoing, incoming = defaultdict(set), defaultdict(set)
+    for r in obj.relocations:
+        x = obj.symbols[r.symbol_index]
+        name = module.weak.get(x.name, x.name)
+        source = parents.get(r.section, r.section)
+        dest = x.section if x.section > 0 else module.defined.get(name)
+        if dest:
+            outgoing[source].add(parents.get(dest, dest))
+        # SECREL references from a section's own debug records and
+        # recursive calls cannot establish an independent user.
+        if name in symbols and source != dest:
+            incoming[name].add(source)
+    reached = {i: i for i in sorted(mapped)}
+    queue = deque(reached)
+    while queue:
+        i = queue.popleft()
+        for j in sorted(outgoing[i]):
+            if j not in reached:
+                reached[j] = reached[i]
+                queue.append(j)
+
+    copies = {s.symbol: dict(section=s.index) for s in module.sections
+              if s.storage == icf.EXTERNAL and s.symbol in symbols}
+    rows = {}
+    for name in incoming.keys() | copies.keys():
+        users = sorted(incoming[name])
+        roots = sorted({reached[i] for i in users if i in reached
+                        and reached[i] != module.defined.get(name)})
+        rows[name] = dict(module=module.name, **copies.get(name, {}),
+                          users=[[i, names.get(i, obj.sections[i - 1].name)] for i in users],
+                          roots=[[i, names.get(i)] for i in roots])
+    return rows
+
+
+def capture(root, array, target, rsp):
+    from homm3.analysis.dc_includes import module_files, classify
+    from homm3.core import inputs
+    modules = []
+    paths = {}
+    for line in rsp.read_text().splitlines():
+        if not line.strip('"').lower().endswith(".obj"):
+            continue
+        path = Path(icf._unwine(line.strip('"')))
+        module = icf.read_module(path.name, path.read_bytes())
+        if module:
+            if path.name in paths:
+                raise ValueError(f"duplicate object {path.name}")
+            paths[path.name] = path
+            modules.append(module)
+    prefix = icf.icf_array(modules)
+    end = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
+
+    def identity(s):
+        return s.ident, s.symbol, s.key, s.selection, s.assoc
+
+    if list(map(identity, prefix)) != list(map(identity, array[:end])):
+        raise ValueError("the objects do not reproduce the snapshot's pass-1 input")
+
+    sites = {s.symbol: i for i, s in enumerate(prefix) if s.storage == icf.EXTERNAL}
+    mapped = defaultdict(set)
+    for module, index in target:
+        mapped[module].add(index)
+    uses = defaultdict(list)
+    for m in modules:
+        for name, row in local_facts(paths[m.name], m, mapped[m.name], sites).items():
+            uses[sites[name]].append(row)
+    symbols = inputs.dreamcast_symbols()
+    dc = module_files(symbols)
+    headers = {m: [key for path in dc.get(Path(m).stem.lower(), ())
+                   for kind, key in [classify(path, Path(m).stem.lower())] if kind in ("header", "library")]
+               for m in paths}
+    od, calls, abi = chinese(root)
+    source, classes = definitions(root, prefix, target, symbols)
+    entries = []
+    for i, s in enumerate(prefix):
+        info = source.get(i, {})
+        if s.symbol:
+            pairs = od[normalized(s.symbol)]
+            local = [(m, va) for m, va in pairs if m == s.module]
+            if len(local) == 1 or (len(pairs) == 1 and s.storage == icf.EXTERNAL):
+                module, va = next(iter(local or pairs))
+                info.update(od_module=module, od=va, od_users=calls[va], od_abi=abi.get(va))
+        if i in uses:
+            info["sites"] = uses[i]
+        entries.append(info)
+    return dict(entries=entries, includes=include_orders(root, list(paths)),
+                dc_headers=headers, classes=classes)
+
+
+def ordinary(s, row):
+    return (s.selection == 1 and "file" in row and not row["inline"]
+            and not row["template"] and not row["file"].startswith("include/"))
+
+
+def unit_bounds(array, info):
+    """Constrain original /Od units by monotone ordinary addresses.
+    The baseline's unit is the owner in our /Od build. An original
+    address between two modules can belong to either or any unit
+    between them. Only an interior address pins a single module.
+    """
+    modules = list(dict.fromkeys(s.module for s in array[:len(info)]))
+    indices = {m: i for i, m in enumerate(modules)}
+    anchors = sorted((r["od"], indices[s.module]) for s, r in zip(array, info)
+                     if ordinary(s, r) and r.get("od_module") == s.module)
+    if not anchors or any(x > y or (a == b and x != y)
+                          for (a, x), (b, y) in zip(anchors, anchors[1:])):
+        raise ValueError("ordinary SoD addresses do not establish a consistent unit order")
+
+    @cache
+    def interval(va):
+        j = bisect_left(anchors, (va, -1))
+        k = bisect_right(anchors, (va, len(modules)))
+        lo = anchors[k - 1][1] if k else 0
+        hi = anchors[j][1] if j < len(anchors) else len(modules) - 1
+        return modules[lo:hi + 1]
+
+    def placed(va, claimed):
+        units = interval(va)
+        if len(units) == 1:
+            return units[0]
+        if claimed in units:
+            return claimed
+
+    # A template can follow the last ordinary function of a unit.
+    # Use first copies shared by both reconstructed builds to bracket that tail. Never
+    # extend these ranges recursively using their own predictions.
+    support = defaultdict(list)
+    for s, row in zip(array, info):
+        if ("od" in row and row["od_module"] == s.module
+                and s.module in interval(row["od"])):
+            support[s.module].append(row["od"])
+    spans = {m: (min(v), max(v)) for m, v in support.items()}
+
+    def inferred(va, claimed):
+        unit = placed(va, claimed)
+        if unit:
+            return unit
+        candidates = [m for m in interval(va) if m in spans and spans[m][0] < va < spans[m][1]]
+        if len(candidates) == 1:
+            return candidates[0]
+
+    total = outside = pinned = bracketed = leads = 0
+    for s, row in zip(array, info):
+        if "od" not in row:
+            continue
+        units = interval(row["od"])
+        row["units"] = units
+        row["placement"] = inferred(row["od"], row["od_module"])
+        row["callers"] = [inferred(u[0], u[1]) for u in row["od_users"]]
+        if not row["placement"]:
+            users = set(row["callers"]) | {s["module"] for s in row.get("sites", ()) if s["users"]}
+            candidates = users.intersection(units)
+            if len(candidates) == 1:
+                row["user_unit"] = candidates.pop()
+                leads += 1
+        # A caller inferred only from the same template span is not
+        # independent evidence for a new first copy in this unit.
+        row["local_users"] = {m for va, owner, *_ in row["od_users"] if (m := placed(va, owner))}
+        if s.selection == 2:
+            total += 1
+            outside += row["od_module"] not in units
+            pinned += len(units) == 1
+            bracketed += len(units) > 1 and row["od_module"] not in units and bool(row["placement"])
+    print(f"[native] {len(anchors):,} SoD anchors in {len(set(m for _, m in anchors))} units,"
+          f" {total:,} paired inlines, {pinned} pinned by address, {outside} debug owners outside bounds")
+    print(f"  {bracketed} provisional intervals between matching copies, {leads} further leads from users")
+
+
+def order_report(array, target, info, show):
+    """Compare only like units. A definition line in a header is not a
+    position in the including .cpp. A fold loser has no RVA of its own.
+    """
+    counts = Counter(target.values())
+    groups = defaultdict(list)
+    for i, row in enumerate(info):
+        s = array[i]
+        if not ordinary(s, row):
+            continue
+        if row["dc_line"] and row["dc_file"]:
+            groups["DC_LOC", s.module, row["file"], row["dc_file"]].append((i, row["dc_line"]))
+        if row.get("od_module") == s.module:
+            groups["SoD", s.module].append((i, row["od"]))
+        if counts[target.get(s.ident)] == 1:
+            groups["Complete", s.module].append((i, target[s.ident]))
+    stats = defaultdict(Counter)
+    affected = defaultdict(Counter)
+    examples = defaultdict(list)
+    for group, rows in groups.items():
+        key = group[0]
+        if key == "DC_LOC":
+            rows.sort(key=lambda pair: info[pair[0]]["line"])
+        for (i, a), (j, b) in combinations(rows, 2):
+            x, y = info[i]["owner"], info[j]["owner"]
+            kind = "same class" if x and x == y else "other class" if x and y else "free involved"
+            status = "ordered" if a < b else "tied" if a == b else "reversed"
+            stats[key, kind][status] += 1
+            if a > b and kind == "same class":
+                affected[key].update((i, j))
+            if a > b and len(examples[key, kind]) < show:
+                examples[key, kind].append((i, j, a, b))
+    for (key, kind), n in sorted(stats.items()):
+        print(f"  {key:9} {kind:13} {n['ordered']:,} ordered, {n['reversed']:,} reversed, {n['tied']} tied")
+        for i, j, a, b in examples[key, kind]:
+            where = f"{a} > {b}" if key == "DC_LOC" else f"{a:#x} > {b:#x}"
+            print(f"    {array[i].module} {i} {info[i]['name']} before {j} {info[j]['name']} ({where})")
+            if key == "SoD":
+                for slot in (i, j):
+                    if info[slot].get("od_abi"):
+                        print(f"      {slot} {od_shape(info[slot])}")
+        if kind == "same class" and show:
+            for slot, n in affected[key].most_common(show):
+                if n > 1:
+                    print(f"    {slot} {info[slot]['name']} occurs in {n} reversed pairs")
+
+
+def od_shape(row):
+    saves, args, pop = row["od_abi"]
+    return (f"SoD ECX spill {'observed' if saves else 'unseen'}, "
+            f"stack argument extent {args} words, return pop {pop}")
+
+
+def body_header(row):
+    """Known definition headers of the VC6 templates in the search.
+    A specialization can be activated by a later class header."""
+    if "file" in row:
+        return row["file"]
+    owner = row.get("owner", "")
+    if owner.startswith("std::"):
+        cls = owner.split("::")[1]
+        if cls in ("vector", "deque", "list", "map", "set", "bitset"):
+            return "vc6/" + cls
+        if cls in ("basic_string", "_Tree"):
+            return "vc6/xstring" if cls == "basic_string" else "vc6/xtree"
+    return {"std::_Construct": "vc6/xmemory", "std::copy": "vc6/xutility"}.get(row.get("decoded"))
+
+
+def shared_headers(data, row, modules):
+    """Rank only class or definition headers visible to all these units."""
+    orders = [data["includes"][m] for m in modules]
+    if not orders:
+        return []
+    dc = row.get("dc_file") or row.get("dc_hint", [""])[0]
+    body = body_header(row)
+    family = data["classes"].get(row.get("owner"), ())
+    evidence = []
+    for h in set(orders[0]).intersection(*orders[1:]):
+        authored = body == h
+        native = Path(h).name.lower() == dc
+        if not (authored or native or h in family):
+            continue
+        ranks = [o.index(h) + 1 for o in orders]
+        hits = sum(Path(h).name.lower() in data["dc_headers"][m] for m in modules)
+        evidence.append((not native, not authored, -hits, max(ranks), h))
+    return sorted(evidence)
+
+
+def class_context(info, row):
+    owner = row.get("owner")
+    if not owner or owner == "std" or owner.startswith("std::"):
+        return
+    methods = [r for r in info if r.get("owner") == owner and "file" in r]
+    for path, n in Counter(r["file"] for r in methods).most_common():
+        print(f"  {n} indexed {owner} methods in {path}")
+    file, line = row.get("dc_hint", (row.get("dc_file"), row.get("dc_line")))
+    if file and line:
+        near = [(r["dc_line"], r["name"]) for r in methods
+                if r.get("dc_file") == file and r.get("dc_line")]
+        previous = max((x for x in near if x[0] < line), default=None)
+        following = min((x for x in near if x[0] > line), default=None)
+        for side, entry in (("preceding", previous), ("following", following)):
+            if entry:
+                print(f"  {side} DC method {file}:{entry[0]} {entry[1]}")
+
+
+def explain(array, data, info, i):
+    if not 0 <= i < len(info):
+        raise ValueError(f"{i}: expected a game slot")
+    s, row = array[i], info[i]
+    print(f"[native] {i} {s.module} section {s.index} {s.symbol}")
+    if "name" in row:
+        print(f"  {row['name']} at {row['file']}:{row['line']}")
+        if row["dc_line"]:
+            print(f"  DC_LOC {row['dc_file']}:{row['dc_line']}")
+    elif "decoded" in row:
+        print(f"  decoded {row['decoded']}")
+        if "dc_hint" in row:
+            file, line = row["dc_hint"]
+            print(f"  DC name match {file}:{line}")
+    class_context(info, row)
+    if row.get("od"):
+        print(f"  SoD {row['od']:#x}, reconstructed /Od owner {row['od_module']}")
+        print("  SoD address bounds", *row["units"])
+        if row["od_module"] not in row["units"]:
+            print("  debug owner excluded, proposed unit", row["placement"] or "unknown")
+            if "user_unit" in row:
+                print("  only unit with a known user in bounds", row["user_unit"])
+        if row.get("od_abi"):
+            print(f"  {od_shape(row)}")
+        for (va, _, caller, kind, n), module in zip(row["od_users"], row["callers"]):
+            print(f"    {kind} x{n} at caller {va:#x} {module or '?'} {caller}".rstrip())
+    sites = row.get("sites", [])
+    modules = [site["module"] for site in sites]
+    headers = shared_headers(data, row, modules)
+    for _, _, hits, rank, path in headers:
+        print(f"  common {path}, DC attribution in {-hits}/{len(modules)}, latest include #{rank}")
+        callers = set(row.get("callers", ())) - {None}
+        if callers:
+            missing = sorted(m for m in callers if path not in data["includes"][m])
+            print(f"    visible in {len(callers) - len(missing)}/{len(callers)} inferred SoD caller units")
+            if missing:
+                print("    outside current includes", *missing)
+    for unit in row.get("units", ()):
+        if unit not in modules:
+            for *_, path in shared_headers(data, row, modules + [unit]):
+                order = data["includes"][unit]
+                print(f"  visible in {unit} at #{order.index(path) + 1} {path}")
+    for site in sites:
+        name = site["module"]
+        order = data["includes"][name]
+        pos = f"include #{order.index(headers[0][-1]) + 1} {headers[0][-1]}" if headers else ""
+        copy = f"section {site['section']}" if "section" in site else "reference only"
+        print(f"  {name} {copy} {pos}".rstrip())
+        for section, symbol in site["users"]:
+            print(f"    use {section} {symbol}")
+        for section, symbol in site["roots"]:
+            print(f"    mapped ancestor {section} {symbol}")
+
+
+def native_gaps(array, labels, possible, data, info, *, paired, extra, tails):
+    """Offer earlier first copies only. Keep the entire mapped core,
+    the only eligible copy of a fold and even ambiguous winners in place.
+    An /Od interval is a hypothesis about *emission* in another build.
+    """
+    by_unit = defaultdict(list)
+    for i, row in enumerate(info):
+        if row.get("placement") == array[i].module or (tails and row.get("user_unit") == array[i].module):
+            by_unit[array[i].module].append((row["od"], i))
+    reasons = Counter()
+    choices = {}
+    for i, row in enumerate(info):
+        s = array[i]
+        if not i or s.selection != 2 or i in possible.get(labels.get(i), ()):
+            continue
+        m = row.get("placement") or (row.get("user_unit") if tails else None)
+        if not m or not by_unit[m]:
+            reasons["unplaced"] += 1
+            continue
+        va = row["od"]
+        lower = max(((addr, j) for addr, j in by_unit[m] if addr < va), default=None)
+        upper = min(((addr, j) for addr, j in by_unit[m] if addr > va), default=None)
+        if tails and lower and not upper and row.get("user_unit") == m:
+            # A final inline can have its next ordinary address in the
+            # following unit. Require that boundary to follow immediately.
+            j = lower[1] + 1
+            while j < len(info) and array[j].selection == icf.SELECT_ASSOCIATIVE:
+                j += 1
+            if (j < len(info) and array[j].module != m and ordinary(array[j], info[j])
+                    and info[j].get("od", 0) > va):
+                upper = info[j]["od"], j
+        if not lower or not upper or not lower[1] < upper[1] < i:
+            reasons["no earlier interval"] += 1
+            continue
+        lo, hi = lower[1], upper[1]
+        gaps = [j for j in range(lo + 1, hi + 1) if array[j].selection != icf.SELECT_ASSOCIATIVE]
+        if len(gaps) > extra + 1 or any(array[j].selection != 2 for j in gaps[:-1]):
+            reasons["wide or crosses ordinary body"] += 1
+            continue
+        direct = any(site["module"] == m and site["users"] for site in row.get("sites", ()))
+        if not paired and not (m in row["local_users"] or direct):
+            reasons["no local user"] += 1
+            continue
+        file = body_header(row)
+        if s.module != m and file and file not in data["includes"][m]:
+            reasons["definition outside unit"] += 1
+            continue
+        headers = shared_headers(data, row, [m, s.module])
+        if s.module != m and not file and not headers:
+            reasons["no shared class header"] += 1
+            continue
+        # Compare header expansion ranks only for otherwise unresolved gaps.
+        # Neither the include sequence nor a DC line number is an RVA.
+        includes = data["includes"][m]
+        if headers and len(gaps) > 1:
+            rank = includes.index(headers[0][-1])
+
+            def inversions(dst):
+                lines = includes_before = 0
+                for j in range(lo + 1, hi):
+                    other = info[j]
+                    f = body_header(other)
+                    if f in includes and includes.index(f) != rank:
+                        includes_before += (j < dst) != (includes.index(f) < rank)
+                    if (row.get("dc_line") and other.get("dc_line")
+                            and row["dc_file"] == other["dc_file"] and row["owner"] == other["owner"]
+                            and row["dc_line"] != other["dc_line"]):
+                        lines += (j < dst) != (other["dc_line"] < row["dc_line"])
+                return lines, includes_before
+
+            gaps.sort(key=inversions)
+        choices[i] = gaps
+    return choices, reasons
+
+
+def batches(choices, count, width, seed):
+    """Each batch admits the saved and one alternative position per
+    selected family. The first uses the preferred header ranks."""
+    rng = random.Random(seed)
+    slots = list(choices)
+    seen = set()
+    for _ in range(count * 4):
+        chosen = slots if len(slots) <= width else rng.sample(slots, width)
+        moves = tuple(sorted((i, rng.choice(choices[i]) if seen else choices[i][0]) for i in chosen))
+        if moves not in seen:
+            yield moves
+            seen.add(moves)
+            if len(seen) == count:
+                break
+        if len(slots) <= width and all(len(v) == 1 for v in choices.values()):
+            break
+
+
+def search(array, target, info, data, args):
+    labels = {i: target[s.ident] for i, s in enumerate(array) if s.ident in target}
+    layers, possible = model.longest(labels)
+    counts = Counter(labels.values())
+    if len(layers) != len(counts):
+        raise ValueError(f"{len(layers)}/{len(counts)} ordered addresses, supply feasible inline --edits")
+    folded = {va for va, n in counts.items() if n > 1}
+    choices, skipped = native_gaps(array, labels, possible, data, info,
+                                   paired=args.paired, extra=args.extra, tails=args.tails)
+    print(f"[native] {len(layers):,} ordered addresses, {len(choices)} earlier candidates")
+    print("  excluded", ", ".join(f"{key} {n}" for key, n in sorted(skipped.items())))
+    if args.proposals:
+        for i, gaps in choices.items():
+            r = info[i]
+            print(f"  {i} {array[i].module} -> {r['placement'] or r['user_unit']} before {','.join(map(str, gaps))}"
+                  f"  {r['od']:#x} {r.get('name') or r.get('decoded') or array[i].symbol}")
+    if not (args.solve or args.fuzz):
+        return
+    if args.solve and any(len(g) > 1 for g in choices.values()):
+        raise ValueError("use --fuzz for intervals with multiple possible gaps")
+    tested = replays = full = runs = 0
+    excluded = defaultdict(Counter)
+    for moves in batches(choices, args.fuzz or 1, len(choices) if args.solve else args.width, args.seed):
+        # Multiple bodies entering one gap keep their relative SoD order.
+        before = [f"{i}:{dst}" for i, dst in sorted(moves, key=lambda x: (x[1], info[x[0]]["od"]))]
+        result = model.solve(array, labels, layers, folded, 0, (), 0, args.save_solution, before,
+                             quiet=True)
+        if result is None:
+            return
+        runs += 1
+        trials, partial, entire, failures = result
+        tested += trials
+        replays += partial
+        full += entire
+        for slot, n in failures.items():
+            excluded[slot].update(n)
+    print(f"[native] no solution in {runs} {'batch' if runs == 1 else 'batches'}, {tested:,} subset trials"
+          f"{' including overlap' if runs > 1 else ''}, {replays:,} partial and {full:,} full array replays")
+    for slot, conflicts in sorted(excluded.items()):
+        if conflicts:
+            va, n = conflicts.most_common(1)[0]
+            key = "complete order" if va is None else f"{va:#x}"
+            print(f"  pivot {slot} {array[slot].key}, {sum(conflicts.values()):,} trials,"
+                  f" top rejection {key} ({n:,})")
+
+
+def run(args):
+    array, target = model.read_array(args.array)
+    digest = hashlib.sha256(args.array.read_bytes()).hexdigest()
+    if args.load:
+        data = json.loads(args.load.read_text())
+        if data.get("snapshot") != digest:
+            raise ValueError("the evidence was captured against a different ICF array")
+    else:
+        from homm3.core.common import HOMM3_DIR
+        data = capture(HOMM3_DIR, array, target, args.objects)
+        data["snapshot"] = digest
+        if args.save:
+            args.save.write_text(json.dumps(data))
+    info = data["entries"]
+    if args.edits:
+        # Even exploratory overrides may only move inline sections.
+        entries = {s.ident: r for s, r in zip(array, info)}
+        allowed = {s.ident for s in array[1:len(info)] if s.selection == 2}
+        edits = args.edits.read_text().splitlines()
+        for line in edits:
+            if line.strip() and not line.startswith("#"):
+                op, module, section, _ = line.split("\t")
+                if op != "move" or (module, int(section)) not in allowed:
+                    raise ValueError(f"{line}: only inline game sections may move")
+        edited = icf.apply_edits(array, edits)
+        if edited[0] != array[0]:
+            raise ValueError("edits must preserve slot zero")
+        array = edited
+        info = [entries[s.ident] for s in edited[:len(info)]]
+    # Check the exception records even when only reporting the evidence.
+    parent = None
+    for i, s in enumerate(array[:len(info)]):
+        if s.selection != icf.SELECT_ASSOCIATIVE:
+            parent = s.ident
+        elif (s.module, s.assoc) != parent:
+            raise ValueError(f"{i}: separated exception code")
+    counts = Counter(target.values())
+    first = []
+    for i, row in enumerate(info):
+        if array[i].selection != 2 or counts[target.get(array[i].ident)] < 2:
+            continue
+        emitted = [s for s in row.get("sites", ()) if "section" in s]
+        if len(emitted) > 1:
+            first.append(emitted[0])
+    print(f"[native] {len(info):,} game entries, {len(first)} folded symbols emitted in multiple units,"
+          f" {sum(bool(s['roots']) for s in first)} first copies with another mapped ancestor")
+    unit_bounds(array, info)
+    if args.explain:
+        for i in args.explain:
+            explain(array, data, info, i)
+    if args.proposals or args.solve or args.fuzz:
+        search(array, target, info, data, args)
+    elif not args.explain:
+        order_report(array, target, info, args.examples)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="homm3 verify icf-native", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("array", type=Path)
+    evidence = ap.add_mutually_exclusive_group(required=True)
+    evidence.add_argument("--objects", type=Path, help="stock .objs.rsp with existing objects")
+    evidence.add_argument("--load", type=Path, help="reuse saved native evidence")
+    ap.add_argument("--save", type=Path, help="cache evidence for this exact input")
+    ap.add_argument("--examples", type=int, default=2, help="reversed pairs per category")
+    ap.add_argument("--explain", nargs="+", type=int, help="show users and header evidence by slot")
+    ap.add_argument("--edits", type=Path, help="apply inline moves before numbering slots")
+    ap.add_argument("--proposals", action="store_true", help="show inferred earlier copies")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--solve", action="store_true", help="exhaust all binary placements")
+    mode.add_argument("--fuzz", type=int, metavar="N", help="try up to N batches of placements")
+    ap.add_argument("--width", type=int, default=18, help="maximum families per fuzz batch")
+    ap.add_argument("--seed", type=int, default=0, help="repeatable fuzz seed")
+    ap.add_argument("--extra", type=int, default=0, help="allow this many inline parents inside a SoD gap")
+    ap.add_argument("--paired", action="store_true", help="also try placements without a local user")
+    ap.add_argument("--tails", action="store_true", help="also use the only unit with a user in bounds")
+    ap.add_argument("--save-solution", type=Path, help="write the first feasible array")
+    args = ap.parse_args(argv)
+    if args.save and args.load:
+        ap.error("--save needs --objects")
+    if min(args.examples, args.extra) < 0 or args.width < 1 or (args.fuzz is not None and args.fuzz < 1):
+        ap.error("expected nonnegative examples and extra, positive width and batch count")
+    if args.save_solution and not (args.solve or args.fuzz):
+        ap.error("--save-solution needs --solve or --fuzz")
+    try:
+        run(args)
+    except (OSError, ValueError, RuntimeError, StopIteration) as exc:
+        ap.error(str(exc) or "missing section")
+    return 0

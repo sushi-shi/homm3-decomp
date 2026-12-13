@@ -1326,3 +1326,150 @@ The minimum winner changes under diagnostic ordering rose from 109 to
 121. With the campaign class moves the minimum is 123. The new midpoint
 is `getSize`, with seven impossible winners in the 159-entry lower
 partition. These are all library groups.
+
+### Following an inline from the class to the first user
+
+`icf-native` reads the **stock** objects in response-file order. It
+requires their pass-1 input to agree with the snapshot. It also reads
+the source index, preprocesses the current includes, resolves the
+Dreamcast file for each claimed address and follows direct calls and
+function addresses in Chinese SoD. The JSON is bound to the exact TSV.
+Recapture when the source or objects change. A loaded search uses only
+the two saved files and any requested replay edits.
+
+```sh
+a=build/icf-stock.tsv
+n=build/icf-native.json
+homm3 verify icf-native "$a" --objects build/exe/stock/HEROES3.candidate.objs.rsp --save "$n"
+homm3 verify icf-native "$a" --load "$n" --explain 5222 6538
+homm3 verify icf-native "$a" --load "$n" --edits build/campaign.tsv --proposals --solve
+homm3 verify icf-native "$a" --load "$n" --edits build/campaign.tsv --paired --solve
+homm3 verify icf-native "$a" --load "$n" --edits build/campaign.tsv --tails --solve
+homm3 verify icf-native "$a" --load "$n" --edits build/campaign.tsv --paired --extra 4 --fuzz 25
+```
+
+Here `campaign.tsv` contains the [template round moves](#keeping-a-template-class-together-across-emission-rounds).
+Slot numbers are zero-based **after** any moves. The following observations
+use 3d75f5f2e. Capture agrees on all 7,444 entries ahead of the libraries.
+
+* **Source order.** Compare DC lines only within the same source and
+  original file. Compare the object order with paired SoD addresses and
+  unique Complete addresses within the same unit. Exclude templates,
+  header bodies, inlines and generated bodies without an authored
+  definition. Each count below is a pair of methods of one class.
+
+  | Evidence | Increasing | Reversed | Tied |
+  | --- | ---: | ---: | ---: |
+  | Dreamcast | 55,335 | 83 | 3 |
+  | Chinese SoD | 57,764 | 1 | 0 |
+  | Complete | 47,401 | 0 | 0 |
+
+  The 83 reversals involve just four cases. `SetNewPlayerSlot` accounts
+  for 68, `readSeerData` for 13. SoD puts these later too, at 0x686cf0
+  and 0x5aad40 respectively. Complete and Mac both place `AddBonusIcons`
+  before `UpdateBonusIcons`. A `type_func_button` constructor precedes
+  the destructor despite the destructor's attribution to an earlier
+  line. Dreamcast's code addresses are 0x57cdc then 0x57e7c.
+  Keep all four current positions.
+
+  The lone SoD reversal is between `hero::isLevelUpCampaignOverride`
+  and `hero::CheckLevel`. Class membership here comes from the current
+  source. In SoD, 0x56f2c9 pushes the hero pointer, 0x56f2ca calls
+  0x56fb30, and 0x56f2cf pops the argument through `add esp,4`. The
+  predicate reads the pointer from the stack. Its older calling
+  convention gives no reason to reverse two member definitions.
+
+* **References.** For each external symbol, report emitting objects
+  and referencing sections, resolving weak aliases and associating
+  cleanup records with their parents. Follow local relocations from
+  mapped sections through helpers, tables and exception records.
+  Ignore self-references. Of 184 folded inline symbols emitted in
+  multiple units, 177 first copies have a path from another mapped
+  section. The remaining seven also have incoming local references.
+  Keep the original emissions. An earlier definition can still cause
+  LINK to discard one during pass 1.
+
+* **Visibility.** Rank the definition header and headers with methods
+  of the same class by native file attribution and first expansion
+  in the current include graph. The Dreamcast file list gives positive
+  evidence of inclusion. The unoptimized SoD call lists can reveal
+  users that VC6 expanded in Complete. Indirect calls, unnamed callers
+  and release changes limit coverage.
+
+  For instance, Dreamcast attributes both chat destructors to remote.h
+  line 489 by name. Both are visible in adventuremapwindow. SoD has a
+  direct call from `~CGameChatEdit` at 0x41c8b0 to `~CChatEdit` at
+  0x41c8e0. They fit between `Activate` and `SendChat` in that unit.
+  In the optimized objects, the first copies are in swapmgr and
+  remote respectively. The same source header can account for both
+  placements.
+
+* **Unit bounds.** The object in `od_baseline.tsv` owns the function
+  in the reconstructed debug build. Assuming the same module order,
+  3,747 ordinary pairs in 139 units give nondecreasing unit indices
+  in original SoD address order. Use the preceding and following
+  anchors to bound the possible units of each callee and caller.
+  Of 1,403 paired inline entries, 254 are inside a single unit.
+  In 198 cases the debug object's name is outside the permitted
+  interval. The bounds resolve 40 of those directly. Another 139
+  sit inside the span of matching first copies in just one permitted
+  unit. Treat the latter results as provisional. Never use inferred
+  assignments to extend the spans.
+
+  For example, the paired `vector<hero>` destructor at 0x4aeb20
+  is labeled game.obj. It lies between campaignwindow and castle.
+  Campaignwindow is the only one with matching copies on both sides.
+  The deleting destructor at 0x4aead0 calls it, and the optimized
+  campaignwindow object already emits a copy.
+
+* **Provisional search.** Leave every possible Complete winner in
+  place. For a folded loser or unmapped inline, bracket its paired
+  SoD address with the nearest two paired addresses in the proposed
+  unit. Require an earlier gap, visibility for cross-unit moves and
+  a local reference in either build. A caller assigned from the same
+  provisional template span alone does not count. `--paired` relaxes
+  the last requirement. Each alternative retains the complete family, its
+  original keys and fold membership. Keep the SoD order when inserting
+  several families at one gap.
+
+  `--solve` explores every subset in the specified binary model.
+  `--extra` also admits intervals containing up to that many other
+  inline parents. For these, `--fuzz` samples batches with a repeatable
+  seed. It prefers DC order within a class and header order between
+  classes in the first batch. All subsets within a batch are checked
+  with the midpoint solver. Batches can overlap.
+
+The 26 proposals with caller evidence grow to 32 with `--paired`.
+Five first-copy proposals now use a different unit from the debug
+pairing table. For example, the `bitset<145>` subscript in slot 3107
+has /Od address 0x4f7f10 and a caller in customcampaign. Its possible
+earlier position is before 2104 in customcampaign, even though its
+debug object is game. Both chat destructors enter gap 13 in their
+original SoD order.
+
+For the other 19 out-of-bounds owners, intersect the units between
+the anchors with the units containing users. In 17 cases a SoD caller
+points to one candidate. For two more there is a reference in the
+optimized objects. These are weaker leads. A caller in another unit
+can also use a body and unobserved callers can be missing.
+
+`--tails` tries those leads. Allow a final family just before the
+next unit's first ordinary address if its lower neighbour is the last
+parent in the proposed unit. Three methods of `vector<type_artifact>`
+fit in one gap before the hero construction helper in campaignwindow.
+The copy constructor at 0x4aeff0, destructor at 0x4af080 and assignment
+at 0x4af100 use the methods at 0x4af500, 0x4af550 and 0x4af5a0.
+The fourth proposal is the `type_dialog_resource` construction helper
+at 0x444050, just after the advmgr template group.
+
+| Placement assumptions | Candidates | Subset trials | Partial sorts |
+| --- | ---: | ---: | ---: |
+| Tight gaps including weak caller evidence | 32 | 4,294,967,296 | 74,000 |
+| Tight gaps plus tails with local references | 30 | 1,073,741,824 | 10,480 |
+| Up to four intervening inline parents, weak evidence, 25 batches of 18 | 62 | 6,553,600 | 2,190 |
+
+Every trial failed on a projected side of the sort. No full replay
+was needed. The first two searches exhaust their respective binary
+choices. The third samples alternatives. These sets overlap. They
+leave open different keys, membership, late emissions, changes to
+which members can win and different library inputs.

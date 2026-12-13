@@ -19,6 +19,7 @@ COMMANDS = {
     'import-slots': 'import_slots',
     'bss-order': 'bss_order',
     'icf-array': 'icf_array',
+    'icf-native': 'icf_native',
     'icf-survivors': 'icf_survivors',
     'rtti': 'rtti',
     'equivalence': 'equivalence',

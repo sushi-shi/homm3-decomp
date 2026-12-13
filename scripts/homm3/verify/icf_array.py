@@ -639,7 +639,7 @@ def midpoint_cases(keys, owner, variable, max_slots, group_keys, *, left=None):
         yield PivotCase(first, pivot, forced, delta, weights, outer, active, projected, selected)
 
 
-def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
+def solve(array, labels, layers, folded, limit, vary, max_drops, save, before, *, quiet=False):
     """Find a stock sort giving the entire mapped address order.
     Only drop unmapped families. Index every hypothesis by input slot
     before the minimum moves so the same requests work across orders.
@@ -659,8 +659,9 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
     group_keys = {va: (array[i].size << 16) | array[i].relocs for i, va in labels.items() if va in folded}
     if len(layers) < len(addresses) and not limit:
         raise ValueError("use --enumerate LIMIT to allow minimum within-module moves")
-    print(f"[icf] {len(moves)} alternative positions, {len(drops)} omission groups, "
-          f"at most {budget} omissions, {subsets:,} combinations per order")
+    if not quiet:
+        print(f"[icf] {len(moves)} alternative positions, {len(drops)} omission groups, "
+              f"at most {budget} omissions, {subsets:,} combinations per order")
     replays = full = orders = 0
     excluded = defaultdict(Counter)
     # A cached rejection concerns just one side. Equal signatures have
@@ -736,6 +737,8 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
                 failures[None] += full - initial_full
         if checked != subsets:
             raise ValueError(f"incomplete midpoint search, covered {checked} of {subsets} subsets")
+    if quiet:
+        return orders * subsets, replays, full, excluded
     print(f"[icf] no solution in {orders} orders × {subsets:,} combinations = {orders * subsets:,} trials, "
           f"{replays:,} side replays, {full:,} full replays")
     for slot, counts in sorted(excluded.items()):
