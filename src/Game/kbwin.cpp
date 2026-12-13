@@ -249,6 +249,7 @@ void Process1WindowsMessage()
             continue;
         }
         if (IsIconic(hwndApp) && !gbRemoteOn) {
+            // FLAGGED FOR CLEANUP (accepted for 100%): a top-tested while (alone after a break, or nested in this if) measured 78.69%.
             do {
                 if (GetMessageA(&winMsg, NULL, 0, 0)) {
                     TranslateMessage(&winMsg);

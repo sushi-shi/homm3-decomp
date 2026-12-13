@@ -5265,6 +5265,7 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
         && (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit))
         return;
 
+    // FLAGGED FOR CLEANUP (accepted for 100%): nested `if (!gbAllBlack) { ... if (iCloudType) { ... return; } }` measured 47.72%.
     do {
         int iCloudType;
         if (gbAllBlack)
