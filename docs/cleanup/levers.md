@@ -759,17 +759,21 @@ move handles are invisible there.
 Issues #226 and #222. A libclang pass over every unit of the three images
 listed each assignment whose value is used (call argument, condition,
 initializer, operand) and each comma or assignment-valued ternary outside a
-for header. Most became plain statements at 100%; two are kept:
+for header. Most became plain statements at 100%; one is kept as a lever:
 
 - `campaign.cpp` `t_campaign_type_window` constructor: each plate is
   assigned in its `push_back` argument. `plate = new ...;
   Widgets.push_back(plate);` measures 99.95% (EH temporary and widget*
   conversion temporary share one slot). The /Od SoD 3.1 body (0x4a10c0) is
   the same for both spellings, so it does not decide.
-- `Hero.cpp` `THero::read`: each custom flag (a one-bit bitfield) is
-  assigned in its `if` condition, and the game tests the merged byte it has
-  just stored. Separate stores measure 95.22%; `setBCustom...(flag != 0);
-  if (getBCustom...())` measures 96.17%.
+
+`Hero.cpp` `THero::read` keeps each custom flag (a one-bit bitfield)
+assigned in its `if` condition on evidence, not as a lever. Loki's -O0
+reader (0x815f53c) stores each flag directly into the bitfield and tests the
+stored bitfield, with no setter call and no test of the flag byte. Of the
+forms that fit that, VC6 reproduces the game's test of the merged byte only
+with the assignment inside the condition. A separate store measures 95.22%;
+the setters and getters measure 96.17%.
 
 `overview.cpp`'s generator test, `if (genClass = CREATURE_GENERATOR_1)`,
 is not a lever but the original typo, now marked `Retail bug:`. The game

@@ -490,11 +490,15 @@ THero::THero(const TObjectType& objType, TPlayer owner)
 // the map's hero settings; Loki's reads into locals (Loki Hero.cpp 371) are
 // RoE-era. The inline replay fits the lighter, free-helper reads: the direct
 // reads' charges leave no budget for the empty primary-array constructor
-// that retail expands. Each custom flag is assigned in its own
-// condition: retail tests the merged bitfield byte it has just stored.
-// FLAGGED FOR CLEANUP (accepted for 100%): the custom flags assigned inside
-// their `if` conditions; storing them as separate statements before their
-// tests measures 95.22%, through the setters and getters 96.17% (2026-12-13).
+// that retail expands. Each custom flag is assigned in its own condition.
+//
+// Evidence: Loki's -O0 reader (THero::THero(int, const TObjectType&,
+// TRawIStream*, int), 0x815f53c) stores each flag straight into its bitfield
+// (no setBCustom... call, though Loki exports the setters) and its `if`
+// tests the bitfield it has just stored, not the flag byte. Retail tests the
+// merged byte still in AL; VC6 gives that only for the assignment inside the
+// condition. As a separate store and `if (_m_bCustom...)` it measures 95.22%,
+// through the setters and getters 96.17%.
 VA(0x0044b09a, 0x470)
 void THero::read(TRawIStream* pIStream, int version)
 {
