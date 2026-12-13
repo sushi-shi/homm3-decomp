@@ -14,7 +14,9 @@ public:
     void start();
     void stop();
     const int elapsed() const;
-
+    // IsRunning, disable and display: declared in Dreamcast's CTimer record
+    // (types 0x4e11, 0x4471, 0x4e13) without a body; nothing calls them.
+    const bool IsRunning() const;
     // Dreamcast timer.h:33; used by oldmain's debug-only startup arm
     // (GlobalTimer+13).
     DC_ADDRESS(0x0e70a0, 0xc)
@@ -23,6 +25,8 @@ public:
     {
         enabled = true;
     }
+    void disable();
+    void display(void*, const char*) const;
 
     DC_ADDRESS(0x0bd428, 0x34)
     DC_LOC(39, 1)
