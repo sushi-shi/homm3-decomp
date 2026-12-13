@@ -1,6 +1,8 @@
 """Recover symbol constraints from the Chinese incremental link table.
 
     homm3 odbuild ilt --sweep
+    homm3 odbuild ilt --shared
+    homm3 odbuild ilt --shared events
     homm3 odbuild ilt --at 0x41af00 --dc 0x370
     homm3 odbuild ilt --at 0x72a230 --symbol '?OnSleep@heroWindow@@MAEX_N@Z'
     homm3 odbuild ilt --twins
@@ -63,15 +65,16 @@ def dc_name(offset):
     return re.sub(r"@@([AEIMQU][ABCD])A", r"@@\1E", name, count=1)
 
 
-def lengths(values):
-    """Length of a longest nondecreasing subsequence ending at each item."""
+def lengths(values, *, probes=frozenset()):
+    """Length ending at each item. Probe positions never extend later chains."""
     ends = []
-    for value in values:
+    for pos, value in enumerate(values):
         j = bisect_right(ends, value)
-        if j == len(ends):
-            ends.append(value)
-        else:
-            ends[j] = value
+        if pos not in probes:
+            if j == len(ends):
+                ends.append(value)
+            else:
+                ends[j] = value
         yield j + 1
 
 
@@ -403,6 +406,70 @@ class Table:
         return lo <= b <= hi
 
 
+def displaced_neighbors(samples, size, held, best):
+    """How many other names must give way to admit each held jump alone?"""
+    values = [bucket(h, size) for _, h in samples]
+    probes = {p for p, (i, _) in enumerate(samples) if i in held}
+    reverse = {len(values) - 1 - p for p in probes}
+    left = list(lengths(values, probes=probes))
+    right = list(lengths((-v for v in reversed(values)), probes=reverse))[::-1]
+    # Each length includes the probe. Dropping one neighbor to add it
+    # preserves the best total, so the two assignments are tied.
+    return {samples[p][0]: best - (left[p] + right[p] - 2) for p in probes}
+
+
+def shared_order(table, ledger, unit):
+    """Separate conflicts in jump order from mismatched function bodies."""
+    retail = od_score.retail_scores(current=True)
+    exceptions = od_score.load_exceptions()
+    paired = {int(r.od_va, 16): r for r in ledger.values() if r.state == "paired"}
+    shared = []
+    for i, h in table.samples:
+        r = paired[table.targets[i]]
+        if (r.cur == 100 and od_score.retail_of(retail, r.unit, r.name) == 100
+                and not od_score.exception_for(exceptions, r.unit, r.name)):
+            shared.append((i, h))
+    print(f"[shared] {len(shared):,} single-name jumps with exact bodies in both games")
+    if not shared:
+        return
+    for size in SIZES:
+        best, _ = anchors(shared, size)
+        print(f"  {size} buckets, at most {best:,} names in order,"
+              f" at least {len(shared) - best:,} conflicts")
+
+    # For a family of related declarations, its own members cannot
+    # supply independent bounds on the proposed names.
+    chains = table.chains
+    if unit:
+        held = {i for i, _ in table.samples if paired[table.targets[i]].unit == unit}
+        others = [(i, h) for i, h in table.samples if i not in held]
+        chains = {size: anchors(others, size) if others else (0, []) for size in SIZES}
+        costs = [displaced_neighbors(table.samples, size, held, best)
+                 for size, (best, _) in chains.items()]
+        print(f"  Bounds exclude all samples from {unit}")
+    tested, outside = Counter(), Counter()
+    for i, h in shared:
+        va = table.targets[i]
+        owner = paired[va].unit
+        if unit and owner != unit:
+            continue
+        tested[owner] += 1
+        intervals = [(bucket(h, size), *bounds(chain, i, size))
+                     for size, (_, chain) in chains.items()]
+        if any(lo <= b <= hi for b, lo, hi in intervals):
+            continue
+        outside[owner] += 1
+        if unit:
+            ranges = ", ".join(f"{b} outside {lo}..{hi}" for b, lo, hi in dict.fromkeys(intervals))
+            cost = min(c[i] for c in costs)
+            effect = "tie with a neighbor" if cost == 1 else f"displaces at least {cost} names"
+            print(f"  {va:#x} {debug_name(table.names[va][0])} {ranges} ({effect})")
+    print(f"  Outside both sets of bounds {outside.total():,}/{tested.total():,}")
+    if not unit:
+        for owner, count in outside.most_common():
+            print(f"    {owner} {count}/{tested[owner]}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="homm3 odbuild ilt", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -416,15 +483,20 @@ def main(argv=None):
     ap.add_argument("--od-ledger", type=Path, default=od_score.BASELINE,
                     help="use the debug pairing ledger corresponding to this snapshot")
     ap.add_argument("--sweep", action="store_true", help="score all sizes in the 4096..8192 split round")
+    ap.add_argument("--shared", nargs="?", const="", metavar="UNIT",
+                    help="check jump order for exact shared bodies, optionally holding out one unit")
     args = ap.parse_args(argv)
     pe = od_build.Pe.parse(od_build.read_od_image())
-    table = Table(od_build.od_ilt(pe), od_score.load_ledger(args.od_ledger))
+    ledger = od_score.load_ledger(args.od_ledger)
+    table = Table(od_build.od_ilt(pe), ledger)
     print(f"[ilt] {len(table.targets):,} jumps to {len(table.indices):,} bodies,"
           f" {len(table.samples):,} single-name samples")
     for size, (best, chain) in table.chains.items():
         print(f"  {size} buckets, chain {best:,}, {len(chain):,} common anchors")
     if args.sweep:
         sweep(table.samples)
+    if args.shared is not None:
+        shared_order(table, ledger, args.shared)
     if args.twins or args.destructors or args.vectors:
         image = od_build.od_image()
     if args.twins:

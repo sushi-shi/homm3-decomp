@@ -1681,6 +1681,7 @@ public:
         Finish();
     }
 
+protected:
     DC_ADDRESS(0x1483a8, 0x50)
     DC_LOC(1369, 4)
     void RequestConfirmation()

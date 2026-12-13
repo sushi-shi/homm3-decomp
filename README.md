@@ -25,11 +25,11 @@ Chinese line wrapping, text entry, Conflux Grail spells and other behavior.
 
 **[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) (`/Od /ZI`, July 2000)**
 
-- Current function matches (CUR) — 11,255 / 12,909 tracked definitions, including unpaired functions and version differences in the total.
-- Exact in both SoD and Complete (CUR) — 3,296 functions, including 357 identified by position alone in SoD.
+- Current function matches (CUR) — 11,256 / 12,909 tracked definitions, including unpaired functions and version differences in the total.
+- Exact in both SoD and Complete (CUR) — 3,297 functions, including 357 identified by position alone in SoD.
 - Whole executable — byte identity has yet to be verified.
 
-The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 reviewed version differences. Of the remaining functions, 217 are unpaired and 2,100 are identified by position alone. Among the 12,677 paired functions, 11,244 reached an exact match (mean MAX 96.80%).
+The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 reviewed version differences. Of the remaining functions, 217 are unpaired and 2,100 are identified by position alone. Among the 12,677 paired functions, 11,245 reached an exact match (mean MAX 96.81%).
 
 <!-- od-match-score:end -->
 

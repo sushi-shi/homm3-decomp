@@ -534,6 +534,8 @@ contributions and leaves executable identity open.
 
 ```sh
 homm3 odbuild ilt --sweep
+homm3 odbuild ilt --shared
+homm3 odbuild ilt --shared events
 homm3 odbuild ilt --at 0x41af00 --dc 0x370
 homm3 odbuild ilt --at 0x72a230 --symbol '?OnSleep@heroWindow@@MAEX_N@Z'
 homm3 odbuild ilt --twins
@@ -571,6 +573,58 @@ the queried jump itself. The endpoints are inclusive. This is a check
 on a proposed name. The names used to calibrate the bounds come from
 the reconstruction, and collisions can hide differences even in the
 access bits. A missed bucket alone cannot disprove a pairing.
+
+### Names of exact shared functions
+
+`--shared` keeps single-name, single-jump pairs currently exact in both
+games, excluding reviewed version differences. The longest nondecreasing
+bucket sequence bounds how many of those names can agree simultaneously.
+This first calculation uses only that subset. For individual leads, the
+second calculation uses the neighboring compulsory anchors from all
+single-name pairs, including bodies still being matched. These two
+counts can differ.
+
+With a unit argument, exclude the entire unit from calibration and
+query each of its exact shared names separately. A forward and reverse
+pass find the longest chain on either side of each candidate bucket.
+The probes never extend the chains used by other probes. If fitting a
+name costs one existing neighbor, the two alternatives tie in total
+length. Two or more displaced names mean a shorter chain even with the
+candidate included. This is a reason to check a declaration or pairing.
+It does not establish which name is wrong.
+
+For example, the SoD jump at slot 3829 names `DoEventSurvivor`. With
+`events` held out, bucket 3044 tied against a neighbor at 3045. Dreamcast
+already agreed with our declaration. Slot 3827 was the better lead.
+The public spelling of `TQuestLogWindow::UpdateQuestLocator` displaced
+two neighbors with its own unit held out. Dreamcast's private member
+gives 3044. Restoring it keeps the public plural method callable by the
+slider and removes the apparent conflict in `events`.
+
+The thirteen adventure handlers taking `ExtraInfoUnion*` all missed
+their intervals. Dreamcast's `NewmapCell*` fits all thirteen. The base
+starts at offset zero, so reading its packed record hides that distinction
+in optimized code. At 0x51d342 SoD reads the full cell's object type
+at +0x1e before the Mystical Garden reward dialog. Restoring the unused
+local gives all 267 bytes. All 104 exact shared samples in `events`
+now fit with the whole unit excluded from the anchors.
+
+The same evidence puts `RequestConfirmation`, `HandleRequests` and
+`Finish` in the protected section of `CNewPlayerUpdateProc`. Windows
+adds a virtual slot for `Finish`. Its protected virtual name hashes to
+397 and the older nonvirtual form to 396, both inside 393–398.
+`CTownNetMsgHandler::HandleGiftMsg` is a protected override at 257
+inside 256–261.
+
+On the Chinese branch the shared sample grew from 2,866 to 2,867.
+The maximum ordered subset grew from 2,298 to 2,315 at either table
+size, leaving at least 552 conflicting assignments. The bound assumes
+the current pairings, calling conventions and table sizes. It counts
+names, not independent source edits or Complete folding decisions.
+The [Complete replay](icf-array.md#file-local-helpers-and-the-voronoi-source)
+still requires 112 winner changes with the provisional moves.
+
+### Equal bodies and example names
 
 **Equal bodies.** None of the 1,965 ambiguous ledger rows calibrate
 the table. For each of them, compare the proposed name with every
