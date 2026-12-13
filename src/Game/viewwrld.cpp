@@ -1420,19 +1420,20 @@ VA(0x005fbdf0, 0xC6)
 MAC_ADDRESS(0x208e58, 0xe4)
 int viewWorldSurfaceHandler(message& msg)
 {
-    if (msg.codeX != widget::WIDGET_DESELECT
-        || (msg.qualifier & MESSAGE_MODIFIER_RIGHT))
-        return 0;
-    TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.window);
-    window->origin.z = 0;
-    window->m_surfaceButton->hide();
-    window->m_undergroundButton->show();
-    window->m_undergroundButton->Draw();
-    window->draw_window();
-    gpAdvManager->UpdateRadar(window->origin, true, true, iVWMines, iVWHeroes,
-                              iVWTowns);
-    gpWindowManager->UpdateScreen();
-    return 1;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.window);
+        window->origin.z = 0;
+        window->m_surfaceButton->hide();
+        window->m_undergroundButton->show();
+        window->m_undergroundButton->Draw();
+        window->draw_window();
+        gpAdvManager->UpdateRadar(window->origin, true, true, iVWMines,
+                                  iVWHeroes, iVWTowns);
+        gpWindowManager->UpdateScreen();
+        return 1;
+    }
+    return 0;
 }
 
 // Complete-only address-taken callback for the iAm010 underground button;
@@ -1441,19 +1442,20 @@ VA(0x005fbec0, 0xD0)
 MAC_ADDRESS(0x208f3c, 0xe4)
 int viewWorldUndergroundHandler(message& msg)
 {
-    if (msg.codeX != widget::WIDGET_DESELECT
-        || (msg.qualifier & MESSAGE_MODIFIER_RIGHT))
-        return 0;
-    TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.window);
-    window->origin.z = 1;
-    window->m_surfaceButton->show();
-    window->m_undergroundButton->hide();
-    window->m_surfaceButton->Draw();
-    window->draw_window();
-    gpAdvManager->UpdateRadar(window->origin, true, true, iVWMines, iVWHeroes,
-                              iVWTowns);
-    gpWindowManager->UpdateScreen();
-    return 1;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.window);
+        window->origin.z = 1;
+        window->m_surfaceButton->show();
+        window->m_undergroundButton->hide();
+        window->m_surfaceButton->Draw();
+        window->draw_window();
+        gpAdvManager->UpdateRadar(window->origin, true, true, iVWMines,
+                                  iVWHeroes, iVWTowns);
+        gpWindowManager->UpdateScreen();
+        return 1;
+    }
+    return 0;
 }
 
 VA(0x005fbf90, 0x2A3)
