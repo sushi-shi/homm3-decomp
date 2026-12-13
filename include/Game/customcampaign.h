@@ -740,6 +740,10 @@ public:
     }
     // Mac applyMapHeader (0x95fb0) copies the eight default
     // placeholder counts into this plane. Setter name/boundary inferred.
+    // FLAGGED FOR CLEANUP (accepted for 100%): nothing calls this and no
+    // native source has it; without it advManager::DoCombat (events) is
+    // 99.62% CUR through handle state (the oracle wants 1..5 or 9..62 more
+    // handles than the removal leaves).
     void setCrossoverHeroCount(int player, int count)
     {
         m_crossoverHeroCounts[player] = count;

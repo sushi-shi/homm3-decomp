@@ -1941,8 +1941,8 @@ int TCampaignBrief::ScenarioStruct::getMaxCrossoverHeroes() const
 // CampaignHeaderStruct::load. The original name is unknown. The SoD 3.1
 // /Od body (0x4f2150) stores the placeholder counts directly; Mac expands
 // the same stores, and no native image names a setter. The inferred
-// setCrossoverHeroCount stays declared in customcampaign.h although nothing
-// calls it: removing it drops events' advManager::DoCombat to 99.62% CUR.
+// setCrossoverHeroCount is a flagged lever now (the FLAGGED FOR CLEANUP note
+// there).
 MAC_ADDRESS(0x095fb0, 0xb0)
 void TCampaignBrief::ScenarioStruct::applyMapHeader(NewSMapHeader* mapHeader)
 {
