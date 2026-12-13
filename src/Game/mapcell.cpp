@@ -2595,80 +2595,74 @@ MAC_ADDRESS(0x123b10, 0x3dc)  // order-map: calls Random 0x50b230 + readString 0
 DC_LOC(2579, 114)
 int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 {
+    int count;
+    int int_buffer;
+    short short_buffer;
+    char char_buffer;
+    int x;
+    // DC and Mac leave disposition untouched for an out-of-range input;
+    // there is no default assignment.
+    char disposition;
     int ListSize = CustomMonsterList.size();
 
     monsterObject->extraInfo = 0;
 
     int identifier;
-    if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
         identifier = 0;
-    } else {
-        // The else arm reads into its own local and assigns.
-        int rawIdentifier;
-        rawIdentifier = readLittleEndianValue<int>(infile);
-        identifier = rawIdentifier;
-    }
+    else
+        identifier = readLittleEndianValue<unsigned int>(infile);
 
-    short quantity;
-    if (readLittleEndianValue(infile, quantity) < sizeof(quantity))
+    count = infile->read(&short_buffer, sizeof(short_buffer));
+    if (count < sizeof(short_buffer))
         return -1;
-    monsterObject->monster_info.qty = quantity;
+    monsterObject->monster_info.qty = short_buffer;
 
-    // DC records unsigned char_buffer at line 2598, then the signed
-    // disposition result separately across the switch arms at 2606..2630.
-    unsigned char char_buffer;
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
-    // DC and Mac leave disposition untouched for an out-of-range input;
-    // there is no default assignment.
-    char disposition;
-    switch (static_cast<signed char>(char_buffer)) {
+    switch (char_buffer) {
     case MONSTER_DISPOSITION_COMPLIANT:
         disposition = -4;
         break;
     case MONSTER_DISPOSITION_FRIENDLY:
-        disposition = static_cast<signed char>(Random(1, 7));
+        disposition = Random(1, 7);
         break;
     case MONSTER_DISPOSITION_AGGRESSIVE:
-        disposition = static_cast<signed char>(Random(1, 10));
+        disposition = Random(1, 10);
         break;
     case MONSTER_DISPOSITION_HOSTILE:
-        disposition = static_cast<signed char>(Random(4, 10));
+        disposition = Random(4, 10);
         break;
     case MONSTER_DISPOSITION_SAVAGE:
         disposition = 10;
         break;
-    default:
-        break;
     }
     monsterObject->monster_info.disposition = disposition;
 
-    if (readValue(infile, char_buffer)
-        < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
     if (char_buffer) {
         // The Artifact = eArtifactNone store is MonsterData's constructor.
         MonsterData monster;
-        NewSMapHeader::readString(infile, monster.Message);
+        count = NewSMapHeader::readString(infile, monster.Message);
 
-        for (int x = 0; x < NUM_RESOURCES; ++x) {
-            int int_buffer;
-            if (readLittleEndianValue(infile, int_buffer)
-                < sizeof(int_buffer))
+        for (x = 0; x < NUM_RESOURCES; ++x) {
+            count = infile->read(&int_buffer, sizeof(int_buffer));
+            if (count < sizeof(int_buffer))
                 return -1;
             monster.ResQty[x] = int_buffer;
         }
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-            signed char narrow;
-            infile->read(&narrow, sizeof(narrow));
-            monster.Artifact = H3_ENUM_DECODE(TArtifact, narrow);
+            monster.Artifact =
+                H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
         } else {
-            short wide;
-            wide = readLittleEndianValue<short>(infile);
-            monster.Artifact = H3_ENUM_DECODE(TArtifact, wide);
+            monster.Artifact = H3_ENUM_DECODE(
+                TArtifact, readLittleEndianValue<short>(infile));
         }
 
         if (ListSize < 4000) {
@@ -2678,19 +2672,22 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
         }
     }
 
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    monsterObject->monster_info.never_flee = char_buffer & 1;
+    monsterObject->monster_info.never_flee = char_buffer;
 
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     // Retail clears bits 27..30 in the same masked store as this flag
     // (bit 18; mask 0x87fbffff), hence the m_growthRemainder store.
-    monsterObject->monster_info.dont_grow = char_buffer & 1;
+    monsterObject->monster_info.dont_grow = char_buffer;
     monsterObject->monster_info.m_growthRemainder = 0;
 
     char padding[2];
-    if (infile->read(padding, sizeof(padding)) < sizeof(padding))
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
 
     type_point point(monsterObject->x, monsterObject->y,
