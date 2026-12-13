@@ -188,11 +188,13 @@ identical folded copies count once. Section containers have lower priority than
 individual definitions. Provisional gap allocations do not count as recovered data.
 
 `compiler-generated` ranges belong to an implemented source function's exception
-handling. A decoded registration push and retail FuncInfo identify the parent;
-each cleanup must also agree with the reviewed funclet census and its individual
-size. Bytes between separate cleanup bodies remain unclaimed. Explicit source
-body claims take priority, including catch handlers already inside their parent.
-This attribution does not assert that the candidate cleanup bytes match.
+handling. VC6 can push the registration stub inline or pass it in EAX to
+`__EH_prolog` under `/O1`. For the latter, the call and the stub's tail jump
+must reach the image's named prologue and `___CxxFrameHandler` respectively.
+The FuncInfo, unwind and catch tables must fit in the image and have the
+expected pointer relocations. Each cleanup must agree with its reviewed parent
+and fit entirely before the stub. Gaps remain unclaimed and explicit source
+bodies take priority. The byte comparison runs separately.
 
 `source-initializer-exact` ranges compare ordinary source declarations'
 dynamic initializers with the retail CRT entries. Their instructions, named
@@ -211,6 +213,21 @@ inflate the independent game-function matching denominator.
 `source-initializer-padding-exact` separately records the compiler's emitted
 alignment bytes when retail repeats them through the next reviewed function
 boundary. A zero-filled or NOP-looking gap alone is not sufficient.
+
+The `objecttype` unit emits the terrain header statics in both the game and
+the map editor. The game inlines each initializer. The editor uses a five-byte
+jump to a helper in the same CRT slot. The verifier follows the actual COFF
+relocation, checks each body against its own census extent and accounts for
+the destination once. A named helper and its named storage must agree with
+the header declaration and a current object from their own unit. The explicit
+claims keep ownership of those ranges.
+
+For an initializer already anchored to a source object, a private read-only
+table can establish a target when its entire COFF section holds that table
+alone. Its bytes must occur exactly once in the image, at the right alignment
+in unclaimed `.rdata`, with no relocations. This resolves the editor's road
+and river patterns. An imported call must use the unique decorated symbol
+that the pinned DLL import library supplies for that IAT entry.
 
 `startup_initializers` extends this comparison to source-owned `DATA` objects.
 References into their typed extents select possible CRT roots; the entire
@@ -237,6 +254,13 @@ inventory: they are excluded from game-function totals and from CRT table slots.
 Unknown data references remain unresolved. Current source/compiler
 receipts are checked before and after the pass; this adds no address ledger,
 duplicate game bodies or new game-function score entries.
+
+The editors count the resource cache cleanup and the following map
+destructor as a single body. The emitted cleanup jumps over six alignment
+bytes to that destructor. The verifier follows the constructor, registration
+and cleanup edges from the same CRT entry, checks the typed cache object
+and compares the complete joined extent. The existing constructor claim
+keeps its own bytes.
 
 Private SDK tree statics (`_Nil` and `_Nilrefs`) are identified from ordinary
 source instantiations. A current object must emit the complete four-byte BSS
@@ -268,6 +292,18 @@ an address only when a byte-verified library section defines it there: a
 static data member inside a placed `.bss` section (LIBCPMT `locale0.obj`'s
 `ctype<char>::_Cltab`, 0x10 into the section at 0x2ab1b4) is named at its own
 offset, never at the section start.
+
+For the editors' 44-byte `ctype<unsigned short>::id` roots, VC6 emits a
+25-byte guard, seven alignment bytes and a 12-byte registration body.
+The guard must jump over the exact emitted padding to the named registration
+body. A separate verified initializer must bind the same COMMON guard and
+cleanup address. A one-byte `ret` alone cannot identify the callback.
+
+The map editor's narrow and wide `<iostream>` initializers occur together.
+Their two file-static bytes are local to each copy. The verifier checks the
+pair in CRT order, follows both registrations to their cleanups and requires
+the named constructors and destructors. The bytes used by one pair cannot
+also supply another pair's storage.
 
 VC6 pads each function COMDAT to its section alignment with NOP bytes inside
 the section's raw payload. `source-padding-exact` credits the bytes after a
@@ -443,15 +479,24 @@ verified code rather than an exclusion:
   group's length, unrelocated bytes and absolute-relocation sites. Each
   relocation target must also resolve to the retail address: the destructor by
   its model name, a verified library symbol (`___CxxFrameHandler`), or a
-  game-emitted COMDAT of that name that is byte-identical at the target. The
+  game-emitted COMDAT of that name at a census start. The latter must match
+  the complete extent and every nested call, including a tail jump's target.
+  Repeated uses of one symbol must agree on its address across the group.
+  Every object used in that proof must still have a current receipt. The
   stub's `$T` resolves to the FuncInfo that the parent registers, and local
   labels resolve within the section. A differing group whose parent is not yet
   byte-exact is `pending-parent`, because VC6 emits funclets from the parent's
   frame. Funclets of library parents are credited by the library section that
   holds them.
-- **`init-thunk`**: the source, startup, shared-header and local-cleanup
-  comparisons above, with the census extent.
-- **`import-thunk`**: `homm3.verify.import_thunks`.
+- **`init-thunk`** uses the comparisons above, with the census extent. A
+  source-owned callback must match its own emitted symbol. For a compiler
+  alias the normalization stamp must bind the raw object, current claim
+  manifest and unique symbol pair. A root supplied by a runtime library
+  can also match one verified whole section of exactly the same extent.
+- **`import-thunk`** uses `homm3.verify.import_thunks`. If a source function
+  compiles to the same six-byte jump, its current object must also emit the
+  precise decorated import symbol from the pinned library member. For
+  example, the `@0` on `__imp__timeGetTime@0` is part of that evidence.
 
 `homm3 build --data` banks the last three in `config/generated_code_baseline.tsv`
 (or `config/generated_code_baseline.<image>.tsv` for an editor),

@@ -61,6 +61,14 @@ its census from its pinned executable (`homm3.census`):
   Locator, which names the class) and tables that code stores as a vptr.
 - `relocs.tsv` and `reloc-evidence.tsv`: the vendored `find_relocs` channels.
   A data dword pointing into a function's interior is dropped.
+  An instruction's immediate can also look like an image address. The
+  editors use `0x0040ffff` as a mask and the map editor passes the GDI
+  raster operation `0x005a0049`. For a reviewed library function the
+  instruction must be reached from its named entry and the pinned section
+  must reproduce every fixed byte. If none of the immediate's four bytes
+  carries a COFF relocation, the evidence row records the member, section
+  and offset and the relocation list omits the scalar. This rule leaves
+  memory displacements and switch tables alone.
 - `funclets.tsv` and `init-thunks.tsv`: EH funclets with their parent
   functions (the function whose `__ehhandler` stub names their FuncInfo),
   and the `.CRT$XCU` initializer table (the larger table the CRT hands to
@@ -85,6 +93,11 @@ its census from its pinned executable (`homm3.census`):
   Reviewed `alias` contributions can preserve a second native-proven name at
   an already named runtime entry. They never create a runtime owner: a
   library alias folded into game code remains game-owned.
+  If a reviewed export contradicts the heuristic primary, only verified
+  exports and explicit aliases can restore other names at that address.
+  For example, the map editor's `CToolBarCtrl::Create` loads the string
+  `ToolbarWindow32`. Two other `Create` methods have the same fixed
+  instructions but reference different class names.
 
 `homm3 --image KEY census --check` fails when the committed tables no longer
 match the derivation.
