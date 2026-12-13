@@ -1404,9 +1404,9 @@ VA(0x005e9e60, 0x38)
 MAC_ADDRESS(0x1f4cd8, 0x50)
 void doFreelancersGuild(hero* inHero)
 {
+    g_availableGoods = gpGame->marketArtifacts;
     g_numMarketplaces = 5;
     g_dealHero = inHero;
-    g_availableGoods = gpGame->marketArtifacts;
     g_tradePane = MARKET_WINDOW_SELL_CREATURE;
     g_marketSource = MARKET_SOURCE_FREELANCER;
     DoMarket();
@@ -1444,8 +1444,10 @@ void DoMarketplace()
 {
     g_availableGoods = gpGame->marketArtifacts;
     CountMarkets();
-    g_dealHero = gpGame->GetHero(
-        gpTownManager->currTown->occupyingHero);
+    if (gpTownManager->currTown->occupyingHero == -1)
+        g_dealHero = NULL;
+    else
+        g_dealHero = gpGame->GetHero(gpTownManager->currTown->occupyingHero);
     g_tradePane = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     DoMarket();
@@ -1457,8 +1459,8 @@ MAC_ADDRESS(0x1f4ef8, 0x4c)
 DC_LOC(683, 8)
 void DoTradingPost()
 {
-    g_numMarketplaces = 5;
     g_availableGoods = gpGame->marketArtifacts;
+    g_numMarketplaces = 5;
     g_tradePane = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_TRADING_POST;
     DoMarket();
@@ -3157,7 +3159,7 @@ void TSellArtifactWindow::increment_backpack_start()
     long numInBackpack = g_dealHero->get_number_in_backpack(true);
     if (numInBackpack > 5) {
         g_tradeBackpackScroll = static_cast<unsigned char>(
-            ((g_tradeBackpackScroll & 0xff) + 1) % numInBackpack);
+            (g_tradeBackpackScroll + 1) % numInBackpack);
         UpdateMarketBackpack();
     }
 }
@@ -3170,7 +3172,7 @@ void TSellArtifactWindow::decrement_backpack_start()
     long numInBackpack = g_dealHero->get_number_in_backpack(true);
     if (numInBackpack > 5) {
         g_tradeBackpackScroll = static_cast<unsigned char>(
-            ((g_tradeBackpackScroll & 0xff) + numInBackpack - 1) % numInBackpack);
+            (g_tradeBackpackScroll + numInBackpack - 1) % numInBackpack);
         UpdateMarketBackpack();
     }
 }

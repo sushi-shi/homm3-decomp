@@ -1389,7 +1389,7 @@ TViewWorldWindow::TViewWorldWindow()
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
         gpGame->GetLocalPlayerGamePos());
 
-    if (origin.z == 1 || gpGame->GetNumMapLevels() == 1)
+    if (origin.z == 1 || gpGame->worldMap.GetNumLevels() == 1)
         m_undergroundButton->hide();
     if (origin.z == 0)
         m_surfaceButton->hide();

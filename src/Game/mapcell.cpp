@@ -1239,7 +1239,7 @@ void CObject::FindTrigger(int& result_x, int& result_y) const
     result_x = -1;
     result_y = -1;
 
-    CObjectType* ObjType = get_object_type_ptr();
+    CObjectType* ObjType = &gpGame->worldMap.ObjectTypes[TypeID];
     for (int Vert = 0; Vert < ObjType->Height; ++Vert) {
         if (y - Vert < 0 || y - Vert >= MAP_HEIGHT)
             continue;
