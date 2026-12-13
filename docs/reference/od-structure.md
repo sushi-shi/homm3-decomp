@@ -1098,6 +1098,14 @@ exact at `/ZI` and holds Complete):
 
 ## Open leads
 
+- A helper the /Od build calls can cost Complete bytes through the header
+  alone. `heroWindow`'s sleep test (0x72fd30, called by
+  `heroWindowManager::Main` at 0x72fcc4) moves Complete's `TCampaignBrief`
+  constructor to CUR 99.82% when declared in `window.h`, in the class or
+  after it; the campaign's cheater getter (0x584820) moved
+  `army::do_attack` to 99.96% when defined after `SCampaign` and holds
+  when defined in the class. A whole-tree `homm3 build --fast` does not
+  print `CUR ... (MAX held)` lines; name the units to see them.
 - 77 retail-exact functions still differ only in declaration order, most
   in units lane FC is editing: `game` 9, `ai_player` 7,
   `singleselectionwindow` 6, `hero` 6, `seerhut` 5, `rmg` 5, `town` 4,
