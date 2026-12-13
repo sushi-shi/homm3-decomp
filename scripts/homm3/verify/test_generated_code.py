@@ -89,6 +89,9 @@ class FakeObj:
     def sym_name(self, index):
         return self._symbols[index][0]
 
+    def defined_symbols(self, section):
+        return [(offset, name) for name, offset, number in self._symbols if number == section]
+
     def section_payload(self, index):
         return self.payloads[index]
 
@@ -152,7 +155,25 @@ class FuncletGroup(unittest.TestCase):
     def test_absolute_sites_must_agree(self):
         self.assertEqual(self.compare(self.memory(), sites=())[0], 'mismatch')
 
-    def test_unknown_destructor_resolves_only_through_an_identical_comdat(self):
+    def test_registration_cannot_borrow_another_parents_funcinfo(self):
+        self.obj.section_table[2]['assoc'] = 4
+        self.assertEqual(self.compare(self.memory())[0], 'unresolved')
+
+    def test_registration_must_reference_the_start_of_its_record(self):
+        self.obj._symbols[1] = ('$T1', 4, 3)
+        self.assertEqual(self.compare(self.memory())[0], 'unresolved')
+
+    def test_invalid_relocation_extent_cannot_hide_a_byte(self):
+        for offset in (3, len(self.raw) - 2):
+            with self.subTest(offset=offset):
+                self.obj._relocations[2][offset] = ('??1T@@QAE@XZ', REL32)
+                self.assertEqual(self.compare(self.memory())[0], 'unresolved')
+                del self.obj._relocations[2][offset]
+
+    def test_truncated_retail_group(self):
+        self.assertEqual(self.compare(self.memory()[:0x810])[0], 'unavailable')
+
+    def test_unknown_destructor_needs_a_comdat_proof(self):
         names = {('', '___CxxFrameHandler'): {0x700}}
         self.assertEqual(self.compare(self.memory(), names=names)[0], 'unresolved')
         seen = []
@@ -166,6 +187,102 @@ class FuncletGroup(unittest.TestCase):
             self.group, '?f@@YAXXZ', 'unit', None, None, FakePE(self.memory()),
             FakeImage([0x809]), self.names, 0x40)
         self.assertEqual((verdict, start), ('unavailable', None))
+
+
+class CleanupComdatTests(unittest.TestCase):
+    """A folded dtor can be an E9 with just one unrelocated byte."""
+
+    def setUp(self):
+        self.memory = bytearray(0x600)
+        self.memory[0x200:0x205] = b'\xe9' + struct.pack('<i', 0x300 - 0x205)
+        self.memory[0x300] = self.memory[0x400] = 0xc3
+        self.image = FakeImage([])
+        self.image.pe = FakePE(self.memory)
+        self.image.image_base = BASE
+        self.sizes = {0x200: 5, 0x300: 1, 0x400: 1}
+        self.units = {
+            'wrapper': self.body('_wrapper', b'\xe9' + bytes(4), {1: ('_dtor', REL32)}),
+            'owner': self.body('_dtor', b'\xc3', {})}
+        self.objects = SimpleNamespace(units=self.units, get=self.units.get)
+
+    @staticmethod
+    def body(name, payload, relocs):
+        obj = FakeObj([dict(index=1, name='.text', comdat=2, alignment=1,
+                            characteristics=0x60001020)], [(name, 0, 1)], {1: relocs})
+        obj.payloads[1] = payload
+        return obj, {name: [(0, 1)]}, set(), False
+
+    def resolver(self, names=None):
+        return generated_code._CleanupComdats(self.objects, self.image, self.sizes, names or {})
+
+    def test_named_nested_destination_cannot_be_replaced_by_an_identical_ret(self):
+        names = {('', '_dtor'): {0x300}}
+        self.assertTrue(self.resolver(names).resolver(set(), {})('_wrapper', 0x200))
+        self.memory[0x201:0x205] = struct.pack('<i', 0x400 - 0x205)
+        self.assertFalse(self.resolver(names).resolver(set(), {})('_wrapper', 0x200))
+
+    def test_cached_proof_retains_transitive_addresses_and_witnesses(self):
+        candidates = self.resolver()
+        for _ in range(2):
+            used, bindings = set(), {}
+            resolve = candidates.resolver(used, bindings)
+            self.assertTrue(resolve('_wrapper', 0x200))
+            self.assertEqual(used, {'wrapper', 'owner'})
+            self.assertEqual(bindings, {'_wrapper': 0x200, '_dtor': 0x300})
+            self.assertFalse(resolve('_dtor', 0x400))
+        resolve = candidates.resolver(set(), {})
+        self.assertTrue(resolve('_dtor', 0x400))
+        self.assertFalse(resolve('_wrapper', 0x200))
+
+    def test_uncensused_truncated_or_unavailable_callee(self):
+        del self.sizes[0x300]
+        self.assertFalse(self.resolver().resolver(set(), {})('_wrapper', 0x200))
+        self.sizes[0x300] = 2
+        self.assertFalse(self.resolver().resolver(set(), {})('_wrapper', 0x200))
+        self.sizes[0x300] = 1
+        self.units['owner'] = None
+        self.assertFalse(self.resolver().resolver(set(), {})('_wrapper', 0x200))
+
+    def test_only_code_comdats_and_acyclic_edges_can_supply_a_proof(self):
+        self.units['owner'][0].section_table[0]['comdat'] = 0
+        self.assertFalse(self.resolver().resolver(set(), {})('_wrapper', 0x200))
+        self.units['wrapper'][0]._relocations[1][1] = ('_wrapper', REL32)
+        self.memory[0x201:0x205] = struct.pack('<i', -5)
+        self.assertFalse(self.resolver().resolver(set(), {})('_wrapper', 0x200))
+
+
+class FuncletOwnership(unittest.TestCase):
+    """An exact group is evidence for its own complete census rows only."""
+
+    def verdict(self, *, parent=0x100, size=8, verdict='exact', fresh=True, spans=()):
+        group = SimpleNamespace(owner_rva=0x100, funclets=(0x800,), stub=0x808)
+        objects = SimpleNamespace(get=lambda unit: None,
+                                  fresh=lambda: {'events'} if fresh else set())
+        rows = [{'rva': '0x800', 'parent_rva': hex(parent)}]
+        with mock.patch.object(generated_code, 'read', return_value=([], [], rows)), \
+                mock.patch('homm3.delink.image.Image'), \
+                mock.patch('homm3.verify.byte_accounting.verified_eh_groups',
+                           return_value=[(group, '?f@@YAXXZ', 'events')]), \
+                mock.patch.object(generated_code, 'funclet_group',
+                                  return_value=(verdict, 'reason', 0x800)):
+            results = generated_code.funclet_verdicts(
+                None, None, objects, {}, {0x100: 64, 0x800: size},
+                {0x100: 'target', 0x800: 'eh-funclet'}, spans)
+        return results[0x800]
+
+    def test_group_end_and_census_parent_must_agree(self):
+        self.assertEqual(self.verdict()[0], 'exact')
+        self.assertEqual(self.verdict(size=9)[0], 'unclaimed')
+        self.assertEqual(self.verdict(parent=0x110)[0], 'unclaimed')
+
+    def test_changed_object_cannot_supply_an_exact_group(self):
+        self.assertEqual(self.verdict(fresh=False)[0], 'unavailable')
+
+    def test_library_fold_survives_a_missing_source_witness(self):
+        full = [(0x7f0, 0x804), (0x800, 0x808)]
+        self.assertEqual(self.verdict(verdict='unavailable', spans=full),
+                         ('exact', 0x100, 'library contribution'))
+        self.assertEqual(self.verdict(verdict='unavailable', spans=full[:1])[0], 'unavailable')
 
 
 class InitializerVerdicts(unittest.TestCase):

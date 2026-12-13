@@ -49,7 +49,7 @@ from __future__ import annotations
 import bisect
 import struct
 import sys
-from collections import Counter, defaultdict
+from collections import ChainMap, Counter, defaultdict
 from pathlib import Path
 
 from homm3.core import msvc_names
@@ -164,6 +164,77 @@ def _names(model, enrolled, library_names):
     return names
 
 
+class _CleanupComdats:
+    """Prove unlabelled cleanup callees, including their own relocation targets.
+
+    A five-byte tail jump is common here. Comparing only unrelocated bytes
+    would accept every such jump. Follow the named body at a census start
+    and retain every object used so its receipt can be checked again.
+    """
+
+    def __init__(self, objects, image, census, names):
+        self.objects, self.image, self.census = objects, image, census
+        self.names = defaultdict(dict)
+        for (unit, name), rvas in names.items():
+            self.names[unit][name] = rvas
+        self.index = None
+        self.candidates, self.proofs = {}, {}
+
+    def _index(self):
+        from homm3.verify.source_padding import CODE
+        self.index = defaultdict(list)
+        for unit in self.objects.units:
+            loaded = self.objects.get(unit)
+            if not loaded:
+                continue
+            obj = loaded[0]
+            for sec in obj.section_table:
+                if sec['comdat'] not in (1, 2) or not sec['characteristics'] & CODE:
+                    continue
+                for offset, name in obj.defined_symbols(sec['index']):
+                    if offset == 0:
+                        self.index[name].append(unit)
+
+    def resolver(self, units, addresses, trail=()):
+        """A single linked symbol must agree across all edges of this group."""
+        def resolve(name, rva):
+            proof = self._prove(name, rva, trail)
+            if not proof:
+                return False
+            used, bound = proof
+            if any(addresses.get(key, value) != value for key, value in bound.items()):
+                return False
+            units.update(used)
+            addresses.update(bound)
+            return True
+        return resolve
+
+    def _prove(self, name, rva, trail):
+        """The units and transitive bindings witnessing this body, or no proof."""
+        from homm3.verify import source_padding, startup_bodies
+        if not self.census.get(rva) or name in trail or len(trail) >= 32:
+            return None
+        if (name, rva) in self.proofs:
+            return self.proofs[name, rva]
+        if self.index is None:
+            self._index()
+        for unit in self.index.get(name, ()):
+            loaded = self.objects.get(unit)
+            if not source_padding.section_of(loaded, name):
+                continue
+            if unit not in self.candidates:
+                self.candidates[unit] = startup_bodies.Candidate(loaded[0])
+            used, bound = {unit}, {name: rva}
+            targets = ChainMap(self.names[unit], self.names[''])
+            verdict, _, _ = startup_bodies.match(
+                self.candidates[unit], name, rva, self.image, self.census,
+                targets, resolve_code=self.resolver(used, bound, trail + (name,)))
+            if verdict == 'exact':
+                self.proofs[name, rva] = used, bound
+                return used, bound
+        return None
+
+
 def funclet_group(group, name, unit, loaded, objects, pe, image, names, parent_size,
                   comdats=None):
     """(verdict, reason, start) for one game parent's `.text$x` contribution.
@@ -171,7 +242,7 @@ def funclet_group(group, name, unit, loaded, objects, pe, image, names, parent_s
     A relocation target resolves through the model's names, the verified
     library sections' public symbols, or - for an inline COMDAT the model
     does not name (a header destructor) - a game object that emits that
-    COMDAT byte-identically at the retail target (`library_code.GameComdats`).
+    COMDAT byte-identically at the retail target, with all its edges proved.
     """
     from homm3.compare.canonicalize import normalize_anon_ns_name
     from homm3.verify.source_padding import eh_section
@@ -206,8 +277,12 @@ def funclet_group(group, name, unit, loaded, objects, pe, image, names, parent_s
     if len(raw) != end - start:
         return 'mismatch', f'section is {len(raw)} bytes, retail group {end - start}', start
     retail = pe.read(start, end - start)
+    if retail is None or len(retail) != len(raw):
+        return 'unavailable', 'retail cleanup group is truncated', start
     covered = set()
-    for offset in relocations:
+    for offset in sorted(relocations):
+        if offset < 0 or offset + 4 > len(raw) or offset in covered:
+            return 'unresolved', 'invalid or overlapping cleanup relocations', start
         covered.update(range(offset, offset + 4))
     wrong = [i for i in range(len(raw)) if i not in covered and raw[i] != retail[i]]
     if wrong:
@@ -219,21 +294,23 @@ def funclet_group(group, name, unit, loaded, objects, pe, image, names, parent_s
     for idx, value, sec in obj.iter_symbols():
         if sec == index:
             local[obj.sym_name(idx)].append(value)
-    xdata = {s['index'] for s in obj.section_table if s['name'] == '.xdata$x'}
-    record = {obj.sym_name(idx) for idx, _value, sec in obj.iter_symbols() if sec in xdata}
+    xdata = {s['index'] for s in obj.section_table
+             if s['name'] == '.xdata$x' and s['assoc'] == section['assoc']}
+    record = {obj.sym_name(idx) for idx, value, sec in obj.iter_symbols()
+              if sec in xdata and value == 0}
     for offset, (target, kind) in sorted(relocations.items()):
         addend = struct.unpack_from('<i', raw, offset)[0]
         word = struct.unpack_from('<I', retail, offset)[0]
         if kind == REL32:
             actual = (start + offset + 4 + word) & 0xFFFFFFFF
-            addend += 0
         elif kind == DIR32:
             actual = word - pe.image_base
         else:
             return 'unresolved', f'relocation type {kind} at +{offset:#x}', start
         if target in local:
             expected = {start + value for value in local[target]}
-        elif target.startswith('$T') and target in record:
+        elif (target.startswith('$T') and target in record and kind == DIR32
+              and offset == group.stub - start + 1):
             expected = {group.funcinfo}
         else:
             keys = {msvc_names.mask(target), msvc_names.mask(normalize_anon_ns_name(target, unit))}
@@ -258,30 +335,47 @@ def funclet_verdicts(pe, model, objects, names, census, category, library_spans,
     expected to agree before the parent does.
     """
     from homm3.delink.image import Image
-    from homm3.verify.byte_accounting import verified_eh_groups, _covered
-    from homm3.verify.library_code import GameComdats
+    from homm3.verify.byte_accounting import verified_eh_groups, _covered, _merged
     image = Image(pe)
-    comdats = GameComdats(pe, census)
+    comdats = _CleanupComdats(objects, image, census, names)
     _b, _h, rows = read(RETAIL / 'funclets.tsv')
     parent_of = {int(r['rva'], 16): int(r['parent_rva'], 16) for r in rows}
-    out = {}
+    out, witnesses = {}, {}
     for group, name, unit in verified_eh_groups(pe, model):
+        used = {unit}
         verdict, reason, start = funclet_group(
             group, name, unit, objects.get(unit), objects, pe, image, names,
-            census.get(group.owner_rva, 0), comdats)
+            census.get(group.owner_rva, 0), comdats.resolver(used, {}))
         if verdict != 'exact' and not exact_parent(unit, name):
             verdict, reason = 'pending-parent', f'parent not byte-exact; {reason}'
         for funclet in group.funclets:
             if category.get(funclet) != 'eh-funclet':
                 continue    # a catch handler inside its parent, not a census funclet
-            if start is None or start <= funclet < group.stub:
-                out[funclet] = (verdict, group.owner_rva, reason)
+            # The decoder finds catch handlers as well as out-of-line cleanups.
+            # Credit only reviewed rows belonging wholly to this parent's group.
+            size = census.get(funclet, 0)
+            if (parent_of.get(funclet) != group.owner_rva or size <= 0
+                    or funclet + size > group.stub or (start is not None and funclet < start)):
+                continue
+            out[funclet] = (verdict, group.owner_rva, reason)
+            if verdict == 'exact':
+                witnesses[funclet] = used
+    fresh = objects.fresh()
+    for rva, used in witnesses.items():
+        if not used <= fresh:
+            out[rva] = ('unavailable', parent_of[rva], 'object changed during comparison')
+
+    # The linker can fold a source COMDAT onto a library contribution. A new
+    # source witness must not displace an independently verified library range.
+    verified = _merged(library_spans)
     for rva, cat in category.items():
-        if cat != 'eh-funclet' or rva in out:
+        if cat != 'eh-funclet' or (rva in out and out[rva][0] == 'exact'):
             continue
         parent = parent_of.get(rva, 0)
-        if _covered(rva, rva + census[rva], library_spans):
+        if _covered(rva, rva + census[rva], verified):
             out[rva] = ('exact', parent, 'library contribution')
+        elif rva in out:
+            continue
         elif category.get(parent) == 'runtime':
             out[rva] = ('unplaced', parent, 'library parent; no exact contribution holds it')
         else:
@@ -447,7 +541,7 @@ def measure(*, pe=None, model=None, verdicts=None, library_names=None, enrolled=
     from homm3.core.project import Project
     from homm3.match import universe
     from homm3.model import resolve
-    from homm3.verify.byte_accounting import library_verdicts, manifest_rows
+    from homm3.verify.byte_accounting import library_alias_names, library_verdicts, manifest_rows
     from homm3.verify.eh_records import _exact_functions
     from homm3.verify.source_padding import Objects
     pe = pe or image()
@@ -462,6 +556,10 @@ def measure(*, pe=None, model=None, verdicts=None, library_names=None, enrolled=
     project = Project(HOMM3_DIR)
     enrolled = manifest_rows() if enrolled is None else enrolled
     names = _names(model, enrolled, library_names)
+    # Folded library names identify call targets without claiming more bytes.
+    for rva, symbols in library_alias_names(verdicts).items():
+        for symbol in symbols:
+            names['', symbol].add(rva)
     objects = Objects(project)
     funclets = funclet_verdicts(pe, model, objects, names, census, category,
                                 library_spans, _exact_functions())

@@ -83,11 +83,13 @@ class Candidate:
         return result
 
 
-def match(candidate, name, rva, image, sizes, targets, *, assigned=None, trail=()):
+def match(candidate, name, rva, image, sizes, targets, *, assigned=None, trail=(),
+          resolve_code=None):
     """Check a whole body and any unpaired local code it references.
 
     Returns exact dependencies only after every edge and byte verifies. Known
     identities cannot be overridden by a same-shaped function at another VA.
+    An EH caller can supply a resolver for COMDATs emitted by other units.
     """
     assigned = {} if assigned is None else assigned
     body = candidate.body(name)
@@ -117,6 +119,9 @@ def match(candidate, name, rva, image, sizes, targets, *, assigned=None, trail=(
         if known:
             if destination not in known:
                 return 'mismatch', [], f'named target differs: {target}'
+        elif resolve_code is not None:
+            if not resolve_code(target, destination):
+                unresolved.append(f'unpaired reference: {target}')
         elif candidate.body(target):
             verdict, children, reason = match(candidate, target, destination,
                 image, sizes, targets, assigned=assigned, trail=trail+(name,))

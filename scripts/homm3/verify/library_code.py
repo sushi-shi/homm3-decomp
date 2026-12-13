@@ -441,9 +441,11 @@ def verify(pe, rows=None, *, names=None, library=None, zlib_rows=None,
             continue
         sec = p.sec
         v.align = sec.align
+        # MFC public functions carry a function-definition auxiliary record.
+        # Exclude static section definitions, preserving those external names.
         v.symbols = [(p.row.rva + sym.value, sym.name) for sym in sec.obj.symbols.values()
-                     if sym.section == sec.number and sym.storage_class in (2, 3)
-                     and not sym.aux_count]
+                     if sym.section == sec.number and (sym.storage_class == 2
+                         or (sym.storage_class == 3 and not sym.aux_count))]
         kind = 'code' if sec.code else 'bss' if sec.bss else 'data'
         if p.row.kind != kind and not (p.row.kind == 'alias' and kind == 'code'):
             v.verdict = 'mismatch'
