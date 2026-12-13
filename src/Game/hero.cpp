@@ -693,13 +693,13 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
     type = cell->type;
     was_trigger = cell->is_trigger;
     extra_info = cell->extraInfo;
-    cell->is_trigger = 1;
     cell->type = new_type;
+    cell->is_trigger = 1;
     cell->extraInfo = id;
 
     if (type == TOWN && was_trigger) {
-        gpGame->GetTown(extra_info)
-            ->occupyingHero = id;
+        town* occupied = gpGame->GetTown(extra_info);
+        occupied->occupyingHero = id;
     }
 }
 
@@ -790,18 +790,19 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
     gpGame->heroAllocInfo[id] = static_cast<signed char>(iPlayer);
     gpGame->m_heroPoolMap[id][iPlayer] = true;
 
-    playerOwner = static_cast<signed char>(iPlayer);
     mapX = point.x;
     mapY = point.y;
     mapZ = point.z;
+    playerOwner = static_cast<signed char>(iPlayer);
     facing = MAP_DIRECTION_EAST;
-    if (reset_flags)
-        flags &= ~(HERO_FLAG_FLED_TO_TAVERN | HERO_FLAG_IN_BOAT);
+    if (reset_flags) {
+        flags &= ~HERO_FLAG_IN_BOAT;
+        flags &= ~HERO_FLAG_FLED_TO_TAVERN;
+    }
 
     obscure_cell();
 
-    CMCRecruitHero change(id, point, giCurPlayer);
-    SendMapChange(&change);
+    SendMapChange(&CMCRecruitHero(id, point, giCurPlayer));
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x56adf0, unconfirmed in
@@ -1668,33 +1669,31 @@ void hero::update_spell_list()
 
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         type_artifact current = equipped[slot];
-        int artifactId = current.type;
-        long extra = current.spell;
-        if (artifactId != eArtifactNone) {
-            if (artifactId == eArtifactSpellScroll) {
-                available_spells[extra] = true;
-            } else {
-                if (akArtifactTraits[artifactId].m_givesSpells) {
-                    std::bitset<kNumSpells> granted = markArtifactSpells(artifactId);
-                    std::transform(available_spells,
-                                   available_spells + kNumSpells,
-                                   bitset_iterator<kNumSpells>(granted, 0),
-                                   available_spells, std::logical_or<bool>());
-                }
-                int comboType = akArtifactTraits[artifactId].m_comboType;
-                if (comboType != -1) {
-                    const std::bitset<kNumArtifacts>& components =
-                        g_combinationArtifacts[comboType].m_components;
-                    for (int component = 0; component < kNumArtifacts; component++) {
-                        if (components.test(component) &&
-                            akArtifactTraits[component].m_givesSpells) {
-                            std::bitset<kNumSpells> granted = markArtifactSpells(component);
-                            std::transform(available_spells,
-                                           available_spells + kNumSpells,
-                                           bitset_iterator<kNumSpells>(granted, 0),
-                                           available_spells,
-                                           std::logical_or<bool>());
-                        }
+        if (current.type == eArtifactNone)
+            continue;
+        if (current.type == eArtifactSpellScroll) {
+            available_spells[current.spell] = true;
+        } else {
+            if (akArtifactTraits[current.type].m_givesSpells) {
+                std::bitset<kNumSpells> granted = markArtifactSpells(current.type);
+                std::transform(available_spells,
+                               available_spells + kNumSpells,
+                               bitset_begin(granted),
+                               available_spells, std::logical_or<bool>());
+            }
+            int comboType = akArtifactTraits[current.type].m_comboType;
+            if (comboType != -1) {
+                const std::bitset<kNumArtifacts>& components =
+                    g_combinationArtifacts[comboType].m_components;
+                for (int component = 0; component < kNumArtifacts; component++) {
+                    if (components[component] &&
+                        akArtifactTraits[component].m_givesSpells) {
+                        std::bitset<kNumSpells> granted = markArtifactSpells(component);
+                        std::transform(available_spells,
+                                       available_spells + kNumSpells,
+                                       bitset_begin(granted),
+                                       available_spells,
+                                       std::logical_or<bool>());
                     }
                 }
             }
@@ -1772,41 +1771,40 @@ void hero::UpdateArmies()
                 msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = slot + 0x44;
             heroWin->BroadcastMessage(msg);
-            continue;
-        }
+        } else {
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+            msg.codeY = slot + 0x36;
+            msg.extra = heroArmy.armies[slot] + 2;
+            heroWin->BroadcastMessage(msg);
+            msg.codeX = widget::WIDGET_SET_STATUS;
+            msg.extra = widget::WIDGET_DRAWN;
+            heroWin->BroadcastMessage(msg);
 
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.codeY = slot + 0x36;
-        msg.extra = heroArmy.armies[slot] + 2;
-        heroWin->BroadcastMessage(msg);
-        msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.extra = widget::WIDGET_DRAWN;
-        heroWin->BroadcastMessage(msg);
+            sprintf(gText, "%d", heroArmy.numTroops[slot]);
+            msg.codeX = widget::WIDGET_SET_TEXT;
+            msg.codeY = slot + 0x3d;
+            msg.extra = reinterpret_cast<int>(gText);
+            heroWin->BroadcastMessage(msg);
+            msg.codeX = widget::WIDGET_SET_STATUS;
+            msg.extra = widget::WIDGET_DRAWN;
+            heroWin->BroadcastMessage(msg);
 
-        sprintf(gText, "%d", heroArmy.numTroops[slot]);
-        msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.codeY = slot + 0x3d;
-        msg.extra = reinterpret_cast<int>(gText);
-        heroWin->BroadcastMessage(msg);
-        msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.extra = widget::WIDGET_DRAWN;
-        heroWin->BroadcastMessage(msg);
-
-        int widgetId = slot + 0x44;
-        if (giHeroScreenSrcIndex == slot) {
-            if (divideStatus)
-                heroWin->WidgetClearStatus(widgetId,
-                                                      widget::WIDGET_DRAWN);
-            else
+            int widgetId = slot + 0x44;
+            if (giHeroScreenSrcIndex == slot) {
+                if (divideStatus)
+                    heroWin->WidgetClearStatus(widgetId,
+                                                          widget::WIDGET_DRAWN);
+                else
+                    heroWin->WidgetSetStatus(widgetId,
+                                                        widget::WIDGET_DRAWN);
+            } else if (divideStatus && giHeroScreenSrcIndex >= 0 &&
+                       heroArmy.armies[slot] == heroArmy.armies[giHeroScreenSrcIndex]) {
                 heroWin->WidgetSetStatus(widgetId,
                                                     widget::WIDGET_DRAWN);
-        } else if (divideStatus && giHeroScreenSrcIndex >= 0 &&
-                   heroArmy.armies[slot] == heroArmy.armies[giHeroScreenSrcIndex]) {
-            heroWin->WidgetSetStatus(widgetId,
-                                                widget::WIDGET_DRAWN);
-        } else {
-            heroWin->WidgetClearStatus(widgetId,
-                                                  widget::WIDGET_DRAWN);
+            } else {
+                heroWin->WidgetClearStatus(widgetId,
+                                                      widget::WIDGET_DRAWN);
+            }
         }
     }
 }
@@ -2476,12 +2474,14 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     TArtifact artifact = TArtifact(g_currentHero->get_artifact(slot).type);
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = g_currentHero->m_lockedSlotCounts[slotType];
+        unsigned int remaining = g_currentHero->getLockedSlotCount(slotType);
         if (remaining > 0) {
+            const std::bitset<kNumArtifactSlots + 1>& slots =
+                aArtifactSlotMasks[slotType];
             int i = ARTIFACT_SLOT_COUNT;
-            while (true) {
+            for (;;) {
                 --i;
-                if (!aArtifactSlotMasks[slotType].test(i))
+                if (!slots[i])
                     continue;
                 if (i == slot) {
                     artifact = TArtifact(0x91);
@@ -2836,7 +2836,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_mouse) {
-                if (gpGame->getGameVersion() >= 2) {
+                if (gpGame->iGameType >= 2) {
                     // Retail +0x95d..+0x963 loads both indices before the test.
                     // Mac f7ee4..f7f0c independently indexes both trait fields;
                     // retaining those reads instead of a cached traits reference
@@ -2856,27 +2856,24 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                                 true, heroWindow::MIN_WIDGET_ID,
                                 heroWindow::MAX_WIDGET_ID);
                         }
-                        return;
-                    }
-                    if (targetCombo != -1) {
-                        // Mac 0xf7f80 retains this call to the canonical
-                        // combination predicate; VC6 expands it here.
-                        if (g_currentHero->hasCombinationArtifactComponents(targetCombo)) {
-                            if (g_currentHero->showAssembleArtifactDialog(
-                                    old_artifact.type)
-                                == DIALOG_RETURN_ACCEPT) {
-                                g_currentHero->assembleCombinationArtifact(targetCombo,
-                                                               slot);
-                                g_currentHero->UpdateStats();
-                                heroWin->update_all_slots();
-                                heroWin->DrawWindow(
-                                    true, heroWindow::MIN_WIDGET_ID,
-                                    heroWindow::MAX_WIDGET_ID);
-                            }
-                            return;
+                    // Mac 0xf7f80 retains this call to the canonical
+                    // combination predicate; VC6 expands it here.
+                    } else if (targetCombo != -1
+                               && g_currentHero->hasCombinationArtifactComponents(targetCombo)) {
+                        if (g_currentHero->showAssembleArtifactDialog(
+                                old_artifact.type)
+                            == DIALOG_RETURN_ACCEPT) {
+                            g_currentHero->assembleCombinationArtifact(targetCombo,
+                                                           slot);
+                            g_currentHero->UpdateStats();
+                            heroWin->update_all_slots();
+                            heroWin->DrawWindow(
+                                true, heroWindow::MIN_WIDGET_ID,
+                                heroWindow::MAX_WIDGET_ID);
                         }
+                    } else {
+                        g_currentHero->ViewArtifact(old_artifact, right_mouse);
                     }
-                    g_currentHero->ViewArtifact(old_artifact, right_mouse);
                 } else {
                     g_currentHero->ViewArtifact(old_artifact, right_mouse);
                 }
@@ -2907,7 +2904,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
         if (old_artifact.type == eArtifactNone) {
             g_currentHero->equip_artifact(
                 holding_artifact, slot);
-            if (gpGame->getGameVersion() >= 2)
+            if (gpGame->iGameType >= 2)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
             holding_artifact.type = eArtifactNone;
@@ -2920,7 +2917,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             g_currentHero->remove_artifact(TArtifactSlot(slot));
             g_currentHero->equip_artifact(
                 holding_artifact, slot);
-            if (gpGame->getGameVersion() >= 2)
+            if (gpGame->iGameType >= 2)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
             holding_artifact = old_artifact;
@@ -5204,25 +5201,26 @@ void hero::remove_artifact(TArtifactSlot slot)
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
         for (int component = 0; component < kNumArtifacts; component++) {
-            if (components.test(component)) {
-                for (int skill = 0; skill < kNumPrimarySkills; skill++)
-                    AdjustPrimarySkill(skill,
-                        -g_artifactPrimarySkillBonuses[component][skill]);
-                updateSpells = updateSpells
-                    || akArtifactTraits[component].m_givesSpells;
-                int componentClass =
-                    akArtifactTraits[component].m_allowableSlotMask;
-                if (componentClass
-                        == akArtifactTraits[artifact.type].m_allowableSlotMask
-                    && !keptSlot)
-                    keptSlot = true;
-                else
-                    m_lockedSlotCounts[componentClass]--;
+            if (!components[component])
+                continue;
+            for (int skill = 0; skill < kNumPrimarySkills; skill++)
+                AdjustPrimarySkill(skill,
+                    -g_artifactPrimarySkillBonuses[component][skill]);
+            updateSpells = updateSpells
+                || akArtifactTraits[component].m_givesSpells;
+            int componentClass =
+                akArtifactTraits[component].m_allowableSlotMask;
+            if (componentClass
+                    == akArtifactTraits[artifact.type].m_allowableSlotMask
+                && !keptSlot) {
+                keptSlot = true;
+                continue;
             }
+            m_lockedSlotCounts[componentClass]--;
         }
     }
 
-    equipped[slot] = type_artifact(eArtifactNone);
+    equipped[slot] = eArtifactNone;
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
             -g_artifactPrimarySkillBonuses[artifact.type][skill]);
@@ -6330,10 +6328,9 @@ MAC_ADDRESS(0x10641c, 0xec)
 DC_LOC(6171, 3)
 float hero::get_combat_value_modifier() const
 {
-    int attackValue = GetPrimarySkill(ePriSkillAttack);
-    int defenseValue = GetPrimarySkill(ePriSkillDefense);
-    return static_cast<float>(sqrt((attackValue * 0.05 + 1.0)
-                                   * (defenseValue * 0.05 + 1.0)));
+    return static_cast<float>(
+        sqrt((GetPrimarySkill(ePriSkillAttack) * 0.05 + 1.0)
+             * (GetPrimarySkill(ePriSkillDefense) * 0.05 + 1.0)));
 }
 
 VA(0x004e54a0, 0xAA)
