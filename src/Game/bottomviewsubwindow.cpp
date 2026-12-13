@@ -924,10 +924,12 @@ MAC_ADDRESS(0x0622d4, 0x98)
 DC_LOC(646, 12)
 long TBottomViewEnemyTurn::sum_mobility(long player_id)
 {
-    playerData* player = &gpGame->player[player_id];
     long total = 1000;
-    for (int i = 0; i < player->numHeroes; i++)
-        total += gpGame->GetHero(player->heroes[i])->GetMobility();
+    playerData* player = &gpGame->player[player_id];
+    for (int i = 0; i < player->numHeroes; i++) {
+        hero* this_hero = gpGame->GetHero(player->heroes[i]);
+        total += this_hero->GetMobility();
+    }
     return total;
 }
 

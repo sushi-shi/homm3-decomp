@@ -1369,8 +1369,7 @@ static void CountMarkets()
 {
     g_numMarketplaces = 0;
     for (int i = 0; i < gpCurPlayer->numTowns; ++i) {
-        town* currentTown = gpGame->GetTown(gpCurPlayer->towns[i]);
-        if (currentTown->HasBuilding(MARKETPLACE_ID, true))
+        if (gpGame->GetTown(gpCurPlayer->towns[i])->HasBuilding(MARKETPLACE_ID, true))
             ++g_numMarketplaces;
     }
     if (g_numMarketplaces > 10)
