@@ -242,8 +242,8 @@ DC_ADDRESS(0x165114, 0x6e)
 DC_LOC(299, 13)
 void iconBackedTextWidget::Draw() const
 {
-    int drawX = x + parentWindow->x;
-    int drawY = y + parentWindow->y;
+    int drawX = parentWindow->x + x;
+    int drawY = parentWindow->y + y;
     Background->DrawInterface(BackgroundFrame, 0, 0,
         Background->GetWidth(), Background->GetHeight(),
         gpWindowManager->screenBitmap, drawX, drawY, false);
@@ -290,8 +290,8 @@ MAC_ADDRESS(0x1b19ac, 0xd0)
 DC_LOC(348, 15)
 void bitmapBackedTextWidget::Draw() const
 {
-    int drawX = x + parentWindow->x;
-    int drawY = y + parentWindow->y;
+    int drawX = parentWindow->x + x;
+    int drawY = parentWindow->y + y;
     int blitWidth = min(Background->GetWidth(), width);
     int blitHeight = min(Background->GetHeight(), height);
     Background->Draw(0, 0, blitWidth, blitHeight,

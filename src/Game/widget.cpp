@@ -241,7 +241,7 @@ DC_LOC(494, 9)
 void widget::Dim() const
 {
     gpWindowManager->screenBitmap->Darken(
-        x + parentWindow->x, y + parentWindow->y, width, height);
+        parentWindow->x + x, parentWindow->y + y, width, height);
 }
 
 VA(0x005fe840, 0xE9)
