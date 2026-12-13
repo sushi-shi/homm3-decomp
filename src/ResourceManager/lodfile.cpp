@@ -15,12 +15,12 @@ MAC_ADDRESS(0x11b598, 0x5c)
 DC_LOC(38, 12)
 void LODFile::clear()
 {
-    if (opened) {
-        subindex.clear();
-        fclose(fileptr);
-        delete[] dataBuffer;
-        opened = 0;
-    }
+    if (!opened)
+        return;
+    subindex.clear();
+    fclose(fileptr);
+    delete[] dataBuffer;
+    opened = 0;
 }
 
 // Loki h3maped 0x081965b4 preserves the stdio backend. The Dreamcast
@@ -55,15 +55,13 @@ int LODFile::create(const char* filename)
     if (!fileptr)
         return 3;
 
-    const int reservedEntries = 10000;
-    LODEntry* entries = new LODEntry[reservedEntries];
-    memset(entries, 0, reservedEntries * sizeof(LODEntry));
+    LODEntry* entries = new LODEntry[10000];
+    memset(entries, 0, 10000 * sizeof(LODEntry));
     fwrite(&newHeader, sizeof(newHeader), 1, fileptr);
-    fwrite(entries, sizeof(LODEntry), reservedEntries, fileptr);
+    fwrite(entries, sizeof(LODEntry), 10000, fileptr);
     fclose(fileptr);
     fileptr = NULL;
-    if (entries)
-        delete[] entries;
+    delete[] entries;
     return 0;
 }
 
@@ -184,8 +182,8 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
     if (!opened)
         return LOD_NOT_OPEN;
 
-    unsigned long size = entry.size;
     unsigned char* buffer;
+    unsigned long size = entry.size;
     if (compressItem) {
         size += (size >> 4) + 12;
         buffer = new unsigned char[size];
@@ -197,23 +195,28 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
             entry.csize = 0;
         }
     } else {
+        size = entry.size;
         buffer = new unsigned char[size];
         memcpy(buffer, data, size);
         entry.csize = 0;
     }
 
-    unsigned long offset;
-    bool reuse = false;
+    unsigned long offset = 0;
+    int reuse = 0;
     if (exist(entry.name)) {
-        // The original returns without releasing its temporary on this path.
-        if (failIfPresent)
+        if (!failIfPresent) {
+            Find(0, numEntries, entry.name);
+            if (matchindex >= 0) {
+                if (subindex[matchindex].csize > 0) {
+                    if (size <= static_cast<unsigned long>(subindex[matchindex].csize))
+                        reuse = 1;
+                } else if (size <= static_cast<unsigned long>(subindex[matchindex].size)) {
+                    reuse = 1;
+                }
+            }
+        } else {
+            // The original returns without releasing its temporary on this path.
             return 4;
-        Find(0, numEntries, entry.name);
-        if (matchindex >= 0) {
-            if (subindex[matchindex].csize > 0)
-                reuse = size <= static_cast<unsigned long>(subindex[matchindex].csize);
-            else
-                reuse = size <= static_cast<unsigned long>(subindex[matchindex].size);
         }
         if (reuse) {
             fseek(fileptr, subindex[matchindex].offset, SEEK_SET);
@@ -240,8 +243,7 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
     fwrite(&header, sizeof(header), 1, fileptr);
     fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
     printf("%s added at file offset: %lu\n", entry.name, offset);
-    if (buffer)
-        delete[] buffer;
+    delete[] buffer;
     return LOD_NO_ERROR;
 }
 
@@ -462,9 +464,10 @@ int LODFile::squishme()
     if (!opened)
         return LOD_NOT_OPEN;
 
+    int i;
     unsigned char* buffer = NULL;
     LODEntry entry;
-    for (int i = 0; i < numEntries; ++i) {
+    for (i = 0; i < numEntries; ++i) {
         entry = subindex[i];
         buffer = static_cast<unsigned char*>(realloc(buffer, entry.size));
         pointAt(entry.name);
@@ -472,8 +475,7 @@ int LODFile::squishme()
         addItem(entry, buffer, 0, true);
     }
     // The native caller pairs realloc with array deletion.
-    if (buffer)
-        delete[] buffer;
+    delete[] buffer;
     return LOD_NO_ERROR;
 }
 

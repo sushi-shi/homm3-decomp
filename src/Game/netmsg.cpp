@@ -110,8 +110,8 @@ int t_net_file::write(const void* data, int size)
         if (m_ownsBuffer) {
             delete[] m_buffer;
         }
-        m_buffer = buffer;
         m_ownsBuffer = true;
+        m_buffer = buffer;
         m_capacity = grown;
     }
     memcpy(m_buffer + m_position, data, size);

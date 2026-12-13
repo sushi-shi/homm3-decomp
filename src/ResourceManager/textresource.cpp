@@ -26,23 +26,25 @@ DC_LOC(38, 98)
 TTextResource::TTextResource(const char* name, int size, const char* data)
     : resource(name, RType_text)
 {
+    char* next;
+    int numStrings;
+    int i;
+
     Data = new char[size];
     if (!Data)
         return;
     memcpy(Data, data, size);
 
-    int numStrings = 0;
-    int bytesLeft = size;
-    char* scan = Data;
-    while (bytesLeft > 0) {
-        if (*scan == '\r')
+    numStrings = 0;
+    next = Data;
+    for (i = 0; i < size; i++) {
+        if (*next == '\r')
             ++numStrings;
-        ++scan;
-        --bytesLeft;
+        ++next;
     }
     Text.resize(numStrings, NULL);
 
-    char* next = Data;
+    next = Data;
     for (TTextVector::iterator it = Text.begin(); it != Text.end(); ++it) {
         char* end;
         if (*next != '"') {
@@ -124,35 +126,35 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
                                             const char* data)
     : resource(name, RType_text)
 {
+    char* next;
+    int numRows;
+    int i;
+
     m_dataSize = size;
     Data = new char[size];
     if (!Data)
         return;
     memcpy(Data, data, size);
 
-    int numRows = 0;
-    int bytesLeft = size;
-    char* scan = Data;
-    while (bytesLeft > 0) {
-        if (*scan == '\r')
+    numRows = 0;
+    next = Data;
+    for (i = 0; i < size; i++) {
+        if (*next == '\r')
             ++numRows;
-        ++scan;
-        --bytesLeft;
+        ++next;
     }
     Spreadsheet.resize(numRows, NULL);
 
-    char* next = Data;
+    next = Data;
     for (TArray::iterator row_it = Spreadsheet.begin();
          row_it != Spreadsheet.end(); ++row_it) {
         TStringVector* row = new TStringVector;
         *row_it = row;
 
         int numColumns = 0;
-        scan = next;
-        while (*scan != '\r') {
+        for (char* scan = next; *scan != '\r'; ++scan) {
             if (*scan == '\t')
                 ++numColumns;
-            ++scan;
         }
         ++numColumns;
         row->resize(numColumns, NULL);

@@ -423,8 +423,7 @@ TCombatResultsWindow::~TCombatResultsWindow()
 {
     g_combatResultsWnd = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
@@ -477,19 +476,24 @@ static int CombatResultsWindowHandler(message& msg)
 
     PollSound();
 
-    if (msg.id != MESSAGE_KEY_DOWN) {
-        if (msg.id == MESSAGE_WIDGET
-            && msg.codeX == widget::WIDGET_DESELECT
-            && msg.codeY == DIALOG_RETURN_OK)
-            exitFlag = true;
+    if (msg.id == MESSAGE_KEY_DOWN) {
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            switch (msg.codeY) {
+            case DIALOG_RETURN_OK:
+                exitFlag = true;
+                break;
+            }
+            break;
+        }
     }
 
     // DC445 calls IsPast, with its ElapsedSince delegation.
-    unsigned long deadline = giDialogTimeout;
-    if (deadline > 0
-        && GameTime::IsPast(deadline)) {
-        msg.codeY = DIALOG_RETURN_OK;
+    if (giDialogTimeout > 0
+        && GameTime::IsPast(giDialogTimeout)) {
         exitFlag = true;
+        msg.codeY = DIALOG_RETURN_OK;
     }
 
     if (exitFlag) {

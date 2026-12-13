@@ -876,3 +876,17 @@ against Loki's `h3maped` where it exports the body.
   `TTownDistanceLess` or the gender-check string. The campaign editor's
   ten levers have no unoptimized, symbol-bearing or Loki build (the SoD
   3.1 `h3ccmped` is an optimized RTM build).
+
+## Uncalled setCrossoverHeroCount (lane OD-G3, 2026-12-13)
+
+`TCampaignBrief::ScenarioStruct::setCrossoverHeroCount` in customcampaign.h
+was inferred from Mac's expanded stores at `applyMapHeader` (0x95fb0); no
+native source names it, and the SoD 3.1 /Od body (0x4f2150) stores the
+placeholder counts directly, so `applyMapHeader` no longer calls it.
+Removing the uncalled declaration takes `advManager::DoCombat` (events,
+0x4ad470) to 99.62% CUR. `homm3 vc6 states 0x4ad470 --knob handles` on the
+removal finds DoCombat exact at +1..+5 or +9..+62 handles (mod 64) before
+the top of the unit: a handle-count lever. `odbuild lacking` shows no /Od
+function in customcampaign or events that we lack, and Dreamcast has no
+campaign file records, so no real declaration supplies those handles yet.
+Kept, flagged.

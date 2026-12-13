@@ -459,9 +459,7 @@ VA(0x004845f0, 0x24)
 MAC_ADDRESS(0x092544, 0x4c)
 void t_start_building_bonus::read(TAbstractFile* file)
 {
-    unsigned char building;
-    file->read(&building, sizeof(unsigned char));
-    m_building = building;
+    m_building = readValue<unsigned char>(file);
 }
 
 VA(0x00484620, 0x3)
@@ -580,11 +578,8 @@ VA(0x004848a0, 0x38)
 MAC_ADDRESS(0x092904, 0x8c)
 void t_start_artifact_bonus::read(TAbstractFile* file)
 {
-    short value;
-    file->read(&value, sizeof(short));
-    m_hero = value;
-    file->read(&value, sizeof(short));
-    m_artifact = value;
+    m_hero = readValue<short>(file);
+    m_artifact = readValue<short>(file);
 }
 
 MAC_ADDRESS(0x092990, 0x8)
@@ -607,9 +602,10 @@ VA(0x004848f0, 0x1E)
 MAC_ADDRESS(0x0929a0, 0x6c)
 int t_start_primary_skill_bonus::getIconIndex() const
 {
+    int skill;
     int best = 0;
     int bestValue = 0;
-    for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
+    for (skill = 0; skill < kNumPrimarySkills; ++skill) {
         if (m_skills[skill] > bestValue) {
             bestValue = m_skills[skill];
             best = skill;
@@ -623,8 +619,8 @@ MAC_ADDRESS(0x092a0c, 0x19c)
 std::string t_start_primary_skill_bonus::getText() const
 {
     std::string list;
-    int remaining = 0;
     int stat;
+    int remaining = 0;
     for (stat = 0; stat < kNumPrimarySkills; ++stat)
         if (m_skills[stat] > 0)
             ++remaining;
@@ -665,9 +661,7 @@ VA(0x00484bf0, 0x31)
 MAC_ADDRESS(0x092c98, 0x7c)
 void t_start_primary_skill_bonus::read(TAbstractFile* file)
 {
-    short heroId;
-    file->read(&heroId, sizeof(short));
-    m_hero = heroId;
+    m_hero = readValue<short>(file);
     file->read(m_skills, sizeof(m_skills));
 }
 
@@ -917,10 +911,8 @@ void t_bonus_options::read(TAbstractFile* file)
     m_player = readValue<unsigned char>(file);
     count = readValue<unsigned char>(file);
     while (count--) {
-        unsigned char type;
-        file->read(&type, sizeof(unsigned char));
         t_start_bonus* bonus;
-        switch (type) {
+        switch (readValue<unsigned char>(file)) {
         case eBonusSpell:
             bonus = new t_start_spell_bonus;
             break;
@@ -1170,12 +1162,8 @@ void t_crossover_options::read(TAbstractFile* file)
     count = readValue<unsigned char>(file);
     while (count--) {
         TCampaignCrossoverChoice choice;
-        signed char player;
-        file->read(&player, sizeof(signed char));
-        choice.m_player = player;
-        signed char scenario;
-        file->read(&scenario, sizeof(signed char));
-        choice.m_scenario = scenario;
+        choice.m_player = readValue<unsigned char>(file);
+        choice.m_scenario = readValue<unsigned char>(file);
         m_choices.push_back(choice);
     }
 }
@@ -1269,16 +1257,12 @@ MAC_ADDRESS(0x093da4, 0xe0)  // anchor-vtable (0x63db0c+0x24), retail-only
 void t_start_hero_options::read(TAbstractFile* file)
 {
     int count;
-    count = readValue<signed char>(file);
+    count = readValue<char>(file);
     m_choices.clear();
     while (count--) {
         TCampaignHeroChoice choice;
-        signed char player;
-        file->read(&player, sizeof(signed char));
-        choice.m_player = player;
-        short heroId;
-        file->read(&heroId, sizeof(short));
-        choice.m_hero = heroId;
+        choice.m_player = readValue<char>(file);
+        choice.m_hero = readValue<short>(file);
         m_choices.push_back(choice);
     }
 }
@@ -1648,8 +1632,9 @@ MAC_ADDRESS(0x0951b0, 0xa4)
 static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
                                        int player)
 {
+    int playerHero;
     playerData& recipient = gpGame->player[player];
-    for (int playerHero = 0; playerHero < recipient.numHeroes; ++playerHero) {
+    for (playerHero = 0; playerHero < recipient.numHeroes; ++playerHero) {
         hero* target = gpGame->GetHero(recipient.heroes[playerHero]);
         if (target->GiveArtifact(artifact, 0, false))
             break;
@@ -1953,15 +1938,19 @@ int TCampaignBrief::ScenarioStruct::getMaxCrossoverHeroes() const
 // Mac places this map-header transfer between getMaxCrossoverHeroes and
 // usesCrossoverPool, among the scenario's own members, and calls it with
 // the scenario in r3 and the caller's header in r4; Windows inlines it in
-// CampaignHeaderStruct::load. The original name is unknown.
+// CampaignHeaderStruct::load. The original name is unknown. The SoD 3.1
+// /Od body (0x4f2150) stores the placeholder counts directly; Mac expands
+// the same stores, and no native image names a setter. The inferred
+// setCrossoverHeroCount is a flagged lever now (the FLAGGED FOR CLEANUP note
+// there).
 MAC_ADDRESS(0x095fb0, 0xb0)
 void TCampaignBrief::ScenarioStruct::applyMapHeader(NewSMapHeader* mapHeader)
 {
     m_options->setTown(mapHeader);
     m_heroPlaceholders = mapHeader->m_placeholders;
     for (int slotIndex = 0; slotIndex < kNumPlayers; ++slotIndex)
-        setCrossoverHeroCount(slotIndex,
-            mapHeader->PlayerSlotAttributes[slotIndex].m_numPlaceholders);
+        m_crossoverHeroCounts[slotIndex] =
+            mapHeader->PlayerSlotAttributes[slotIndex].m_numPlaceholders;
 }
 
 // The original name is unknown; it returns the virtual pool query directly,
@@ -2218,7 +2207,7 @@ void TCampaignBrief::CampaignHeaderStruct::markRequiredCampaignHeroes(
 {
     memset(wanted, 0, kNumHeroes);
     for (unsigned int mapIndex = 0; mapIndex < m_scenarios.size(); ++mapIndex) {
-        if (!gpGame->sCampaign.m_mapScores[mapIndex].m_completed)
+        if (!gpGame->sCampaign.getMapScore(mapIndex).m_completed)
             m_scenarios[mapIndex]->markCrossoverHeroes(wanted);
     }
 }
@@ -2229,8 +2218,9 @@ VA(0x00488850, 0x2F)
 MAC_ADDRESS(0x096d64, 0x8c)
 int TCampaignBrief::CampaignHeaderStruct::getNumMaps() const
 {
+    unsigned int i;
     int numMaps = 0;
-    for (unsigned int i = 0; i < m_scenarios.size(); ++i) {
+    for (i = 0; i < m_scenarios.size(); ++i) {
         if (m_scenarios[i]->hasMap())
             ++numMaps;
     }
@@ -2359,7 +2349,7 @@ bool TCampaignBrief::ScenarioStruct::prerequisitesMet() const
 {
     for (unsigned int i = 0; i < m_prerequisites.size(); ++i)
         if (m_prerequisites[i]
-            && !gpGame->sCampaign.m_mapScores[i].m_completed)
+            && !gpGame->sCampaign.getMapScore(i).m_completed)
             return false;
     return true;
 }
@@ -2377,7 +2367,7 @@ void TCampaignBrief::CampaignHeaderStruct::getAvailableScenarios(
         available[i] = 1;
         if (!scenario->hasMap()) {
             available[i] = 0;
-            gpGame->sCampaign.m_mapScores[i].m_completed = true;
+            gpGame->sCampaign.getMapScore(i).m_completed = true;
         } else if (!scenario->prerequisitesMet())
             available[i] = 0;
     }

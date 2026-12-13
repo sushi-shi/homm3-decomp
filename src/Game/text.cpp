@@ -620,14 +620,16 @@ MAC_ADDRESS(0x1adbb0, 0xdc)
 DC_LOC(328, 18)
 bool InitializeSecondarySkillLevelNames()
 {
+    int i;
+
     SecondarySkillLevelNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688698, skillLevelNamesName, "skilllev.txt"));
     if (!SecondarySkillLevelNames)
         return false;
-    for (int i = 0; i < 3; i++)
+    for (i = 0; i < 3; i++)
         gSecondarySkillLevels[i] = SecondarySkillLevelNames->GetText(i);
-    for (int j = 0; j < 3; j++)
-        gAbbSecondarySkillLevels[j] = SecondarySkillLevelNames->GetText(j + 3);
+    for (i = 0; i < 3; i++)
+        gAbbSecondarySkillLevels[i] = SecondarySkillLevelNames->GetText(i + 3);
     return true;
 }
 
@@ -637,21 +639,23 @@ MAC_ADDRESS(0x1adc8c, 0x13c)
 DC_LOC(353, 20)
 bool InitializeNeutralBuildingText()
 {
+    int i;
+
     NeutralBuildingText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886a8, neutralBuildingTextName, "bldgneut.txt"));
     if (!NeutralBuildingText)
         return false;
-    for (int i = 0; i < 19; i++) {
+    for (i = 0; i < 19; i++) {
         if (NeutralBuildingText->GetNumberOfColumns(i) > 1)
             gNeutralBuildingNames[i] = NeutralBuildingText->GetSpreadsheet(i, 0);
         else
             gNeutralBuildingNames[i] = DATA_COMPGEN(0x00691210, textEmptyText, "");
     }
-    for (int j = 0; j < 28; j++) {
-        if (NeutralBuildingText->GetNumberOfColumns(j) > 1)
-            cBuildingInfoNeutral[j] = NeutralBuildingText->GetSpreadsheet(j, 1);
+    for (i = 0; i < 28; i++) {
+        if (NeutralBuildingText->GetNumberOfColumns(i) > 1)
+            cBuildingInfoNeutral[i] = NeutralBuildingText->GetSpreadsheet(i, 1);
         else
-            cBuildingInfoNeutral[j] = DATA_COMPGEN(0x00691210, textEmptyText, "");
+            cBuildingInfoNeutral[i] = DATA_COMPGEN(0x00691210, textEmptyText, "");
     }
     return true;
 }
@@ -853,8 +857,10 @@ bool InitializeCampaignDialogText()
         DATA_COMPGEN(0x00688758, campaignDialogName, "CampDiag.txt"));
     if (!CampaignDialog)
         return false;
-    for (int i = 0; i < 24; i++)
-        cCampaignDialog[i] = CampaignDialog->GetRow(i)[1];
+    for (int i = 0; i < 24; i++) {
+        const TSpreadsheetResource::TStringVector& row = CampaignDialog->GetRow(i);
+        cCampaignDialog[i] = row[1];
+    }
     return true;
 }
 
@@ -904,212 +910,237 @@ bool InitializeHelpText()
     if (!HelpText)
         return false;
 
-    i = 3;
+    i = 0;
+    i++;
+    i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Main Menu");
-    for (j = 0; j < 5; j++, i++) {
+    for (j = 0; j < 5; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gMainMenuHelp[j].Rollover = row[0];
         gMainMenuHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "New Game");
-    for (j = 0; j < 5; j++, i++) {
+    for (j = 0; j < 5; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gNewGameHelp[j].Rollover = row[0];
         gNewGameHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Single Scenario Selection");
-    for (j = 0; j < 245; j++, i++) {
+    for (j = 0; j < 245; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gSingleSelectionHelp[j].Rollover = row[0];
         gSingleSelectionHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Multiplayer Selection");
-    for (j = 0; j < 25; j++, i++) {
+    for (j = 0; j < 25; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gMultiSelectionHelp[j].Rollover = row[0];
         gMultiSelectionHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Adventure Map Window");
-    for (j = 0; j < 27; j++, i++) {
+    for (j = 0; j < 27; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gAdventureWindowHelp[j].Rollover = row[0];
         gAdventureWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "System Options");
-    for (j = 0; j < 48; j++, i++) {
+    for (j = 0; j < 48; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gSystemOptionsHelp[j].Rollover = row[0];
         gSystemOptionsHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Adventure Options");
-    for (j = 0; j < 7; j++, i++) {
+    for (j = 0; j < 7; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gAdventureOptionsHelp[j].Rollover = row[0];
         gAdventureOptionsHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Combat Window");
-    for (j = 0; j < 11; j++, i++) {
+    for (j = 0; j < 11; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gCombatWindowHelp[j].Rollover = row[0];
         gCombatWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Combat Options");
-    for (j = 0; j < 39; j++, i++) {
+    for (j = 0; j < 39; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gCombatOptionsHelp[j].Rollover = row[0];
         gCombatOptionsHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "View Army");
-    for (j = 0; j < 15; j++, i++) {
+    for (j = 0; j < 15; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gViewArmyHelp[j].Rollover = row[0];
         gViewArmyHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Spell Book");
-    for (j = 0; j < 11; j++, i++) {
+    for (j = 0; j < 11; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gSpellbookHelp[j].Rollover = row[0];
         gSpellbookHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "CampaignBrief");
-    for (j = 0; j < 62; j++, i++) {
+    for (j = 0; j < 62; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gCampaignBriefHelp[j].Rollover = row[0];
         gCampaignBriefHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "CampaignWindow");
-    for (j = 0; j < 24; j++, i++) {
+    for (j = 0; j < 24; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gCampaignWindowHelp[j].Rollover = row[0];
         gCampaignWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Recruit");
-    for (j = 0; j < 3; j++, i++) {
+    for (j = 0; j < 3; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gRecruitHelp[j].Rollover = row[0];
         gRecruitHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Multiplayer");
-    for (j = 0; j < 8; j++, i++) {
+    for (j = 0; j < 8; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gMPHelp[j].Rollover = row[0];
         gMPHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Sacrifice Window");
-    for (j = 0; j < 20; j++, i++) {
+    for (j = 0; j < 20; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gSacrificeWindowHelp[j].Rollover = row[0];
         gSacrificeWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Skeleton Transformer");
-    for (j = 0; j < 3; j++, i++) {
+    for (j = 0; j < 3; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gTransformerWindowHelp[j].Rollover = row[0];
         gTransformerWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Trade Window");
-    for (j = 0; j < 6; j++, i++) {
+    for (j = 0; j < 6; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gResourceWindowHelp[j].Rollover = row[0];
         gResourceWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Give Resource Window");
-    for (j = 0; j < 5; j++, i++) {
+    for (j = 0; j < 5; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gGiveResourceWindowHelp[j].Rollover = row[0];
         gGiveResourceWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Buy Artifact Window");
-    for (j = 0; j < 5; j++, i++) {
+    for (j = 0; j < 5; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gBuyArtifactWindowHelp[j].Rollover = row[0];
         gBuyArtifactWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Sell Artifact Window");
-    for (j = 0; j < 5; j++, i++) {
+    for (j = 0; j < 5; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gSellArtifactWindowHelp[j].Rollover = row[0];
         gSellArtifactWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Sell Creature Window");
-    for (j = 0; j < 5; j++, i++) {
+    for (j = 0; j < 5; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gSellCreatureWindowHelp[j].Rollover = row[0];
         gSellCreatureWindowHelp[j].RightClick = row[1];
+        i++;
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "University Window");
-    for (j = 0; j < 4; j++, i++) {
+    for (j = 0; j < 4; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
         gUniversityWindowHelp[j].Rollover = row[0];
         gUniversityWindowHelp[j].RightClick = row[1];
+        i++;
     }
     CheckSpreadsheetResource(*HelpText, i, 0,
         "Insert all data before this line. Do not alter or delete this line.");

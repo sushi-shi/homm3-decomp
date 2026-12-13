@@ -100,17 +100,16 @@ void Bitmap816::import(int w, int h, unsigned char* data,
     Pitch = w;
     ImageSize = w * h;
     DataSize = size ? size : ImageSize;
-    if (w && h)
-        map = new unsigned char[DataSize];
+    map = new unsigned char[DataSize];
     if (map)
         memcpy(map, data, DataSize);
     // DC 0x53d34..0x53d48 copies through a separate palette temporary and
-    // destroys it after assignment. Preserve that lifetime using Complete's
-    // pointer-taking payload-copy interfaces (0x5228e0 / 0x522910); assigning
-    // directly from p16 had lost the evidenced constructor/destructor pair.
-    // This import overload has no proven retained Complete counterpart.
-    TPalette16 palette(&p16);
-    Palette = &palette;
+    // destroys it after assignment, through Complete's pointer-taking
+    // payload-copy interfaces (0x5228e0 / 0x522910). The SoD 3.1 /Od body
+    // (0x495330) assigns from the unnamed temporary and allocates the map
+    // unconditionally. This import overload has no proven retained Complete
+    // counterpart.
+    Palette = &TPalette16(&p16);
 }
 
 DC_ADDRESS(0x053d60, 0x90)
@@ -134,33 +133,36 @@ DC_LOC(244, 80)
 int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
                              int gbits, int gshift, int bbits, int bshift)
 {
-    PcxData pdat;
     imgdes pcxfile;
-    int error = pcxinfo(filename, &pdat);
+    int error;
+    PcxData pdat;
+    int i;
+
+    error = pcxinfo(filename, &pdat);
     if (error)
         return 1;
 
     Width = pdat.width;
     Height = pdat.length;
-    Pitch = Width;
+    Pitch = pdat.width;
     ImageSize = Width * Height;
     DataSize = ImageSize;
-    map = new unsigned char[ImageSize];
+    map = new unsigned char[DataSize];
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, pdat.width, pdat.length,
-               pdat.BPPixel * pdat.Nplanes);
-    loadpcx(filename, &pcxfile);
-    flipimage(&pcxfile, &pcxfile);
+    error = allocimage(&pcxfile, pdat.width, pdat.length,
+                       pdat.BPPixel * pdat.Nplanes);
+    error = loadpcx(filename, &pcxfile);
+    error = flipimage(&pcxfile, &pcxfile);
 
-    for (int y = 0; y < Height; ++y) {
-        memcpy(map + y * Pitch,
-               pcxfile.ibuff + y * pcxfile.buffwidth,
-               Width);
+    for (i = 0; i < Height; ++i) {
+        unsigned char* src = pcxfile.ibuff + i * pcxfile.buffwidth;
+        unsigned char* dst = map + i * Pitch;
+        memcpy(dst, src, Width);
     }
 
-    for (int i = 0; i < 256; ++i) {
+    for (i = 0; i < 256; ++i) {
         Palette.Palette[i] =
             static_cast<unsigned short>(
                 ((pcxfile.palette[i].rgbRed >> (8 - rbits)) << rshift) |

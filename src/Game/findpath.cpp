@@ -72,8 +72,8 @@ void searchArray::Init()
     valid_rectangle.right = MAP_WIDTH;
     valid_rectangle.top = 0;
     valid_rectangle.bottom = MAP_HEIGHT;
-    cellData = new pathCell[gpGame->GetNumMapLevels() * MAP_HEIGHT
-            * MAP_WIDTH * 2];
+    cellData = new pathCell[MAP_WIDTH * MAP_HEIGHT * 2
+            * gpGame->GetNumMapLevels()];
     bIsMoatSlowed = new bool[COMBAT_GRID_CELLS];
 }
 
@@ -151,6 +151,8 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
     };
     DATA(0x0063e5e0) static const int road_terrain_map[kNumRoadTypes] = { 0, 10, 11, 12 };
     // Complete places the diagonal multiplier after road_terrain_map in .rdata.
+    // SoD 3.1 (replaced in Complete): a local float initialized beside
+    // `special` (/Od 0x52d4e0 stores 0x3fb504f3 into its frame).
     DATA(0x0063e5f0) static const float diagonalCost = 1.4142135f;
     DATA(0x006778ac) static int magic_costs[kNumMasteries] = { 140, 140, 120, 100 };
 
@@ -175,18 +177,17 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
     if (water_walking >= 0 && terrain == eTerrainWater)
         cost = magic_costs[water_walking];
     if (flying >= 0) {
-        if (cell->Passable && terrain != eTerrainWater)
+        if (!cell->Passable || terrain == eTerrainWater)
+            cost = magic_costs[flying];
+        else
             // dc 0x9f034 row 196 calls `min` [dc 0x2da4], the includes.h
             // by-value wrapper, not the const-ref cppMin.
             cost = min(cost, magic_costs[flying]);
-        else
-            cost = magic_costs[flying];
     }
     if (dir & 1) {
-        long full = terrain_cost[terrain][iPathfinding];
-        if (points_left < full
+        if (points_left < terrain_cost[terrain][iPathfinding]
                 || static_cast<float>(points_left)
-                        >= static_cast<float>(full) * diagonalCost)
+                        >= static_cast<float>(terrain_cost[terrain][iPathfinding]) * diagonalCost)
             cost = static_cast<long>(static_cast<float>(cost) * diagonalCost);
     }
     return cost;
@@ -1279,7 +1280,7 @@ void searchArray::PushCombatPoint(int index, int direction, int cost, int flight
     int first = 0;
     int middle;
     for (;;) {
-        middle = (first + last) / 2;
+        middle = (last + first) / 2;
         if (last <= first)
             break;
         if (cost < queue[middle].cost)

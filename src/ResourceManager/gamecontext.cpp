@@ -33,10 +33,10 @@ int& g_installedGameContext = g_defaultGameContext;
 VA_COMPGEN(0x004ecd00, 0xd4, STATIC_CTOR, g_gameContextFeatures)
 DATA(0x00699240)
 TGameContextFeatures g_gameContextFeatures[4] = {
-    TGameContextFeatures(std::bitset<4>(1ul)),
-    TGameContextFeatures(std::bitset<4>(3ul)),
-    TGameContextFeatures(std::bitset<4>(5ul)),
-    TGameContextFeatures(std::bitset<4>(15ul))
+    std::bitset<4>(1ul),
+    std::bitset<4>(3ul),
+    std::bitset<4>(5ul),
+    std::bitset<4>(15ul)
 };
 
 // The release log hook is this unit's one function. In h3maped its body

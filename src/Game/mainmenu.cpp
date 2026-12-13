@@ -116,8 +116,7 @@ TMainMenu::~TMainMenu()
 {
     g_activeMainMenu = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
