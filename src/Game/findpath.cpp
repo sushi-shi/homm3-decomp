@@ -224,8 +224,10 @@ int GetTerrainCost(hero* current_hero, type_point start, int direction, int move
         flying = eMasteryExpert;
     if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
         waterWalking = eMasteryExpert;
-    if (current_hero->flags & hero::HERO_FLAG_IN_BOAT)
-        waterWalking = flying = eMasteryInvalid;
+    if (current_hero->flags & hero::HERO_FLAG_IN_BOAT) {
+        flying = eMasteryInvalid;
+        waterWalking = eMasteryInvalid;
+    }
     TSkillMastery mastery = current_hero->get_secondary_skill(eSecSkillPathfinding);
     return CalcTerrainCost(from, direction, move_left, mastery,
                            dest->RoadSet, flying, waterWalking,
