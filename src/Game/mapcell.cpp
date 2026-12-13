@@ -3296,25 +3296,30 @@ DC_LOC(3229, 58)
 int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
                                  int mapVersion)
 {
+    int count;
+    short short_buffer;
+    char char_buffer;
+    int x;
     garrison tempGarrison;
 
-    unsigned char owner;
-    if (infile->read(&owner, sizeof(owner)) < sizeof(owner))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    tempGarrison.playerOwner = owner;
+    tempGarrison.playerOwner = char_buffer;
 
-    unsigned char pad[3];
-    if (infile->read(pad, sizeof(pad)) < sizeof(pad))
+    char pad[3];
+    count = infile->read(pad, sizeof(pad));
+    if (count < sizeof(pad))
         return -1;
 
-    for (int x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
+    for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
         tempGarrison.garrisonArmy.armies[x] =
             readMapCreatureId(infile, mapVersion);
 
-        short count;
-        if (infile->read(&count, sizeof(count)) < sizeof(count))
+        count = infile->read(&short_buffer, sizeof(short_buffer));
+        if (count < sizeof(short_buffer))
             return -1;
-        tempGarrison.garrisonArmy.numTroops[x] = count;
+        tempGarrison.garrisonArmy.numTroops[x] = short_buffer;
     }
 
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -3333,8 +3338,9 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     gpGame->garrisonPool.push_back(tempGarrison);
     garrisonObject->extraInfo = gpGame->garrisonPool.size() - 1;
 
-    unsigned char padding[8];
-    if (infile->read(padding, sizeof(padding)) < sizeof(padding))
+    char padding[8];
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
     return 0;
 }
