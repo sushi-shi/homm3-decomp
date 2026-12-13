@@ -1289,14 +1289,5 @@ extern int giWalkingTo2;
 extern int giWalkingYMod;
 
 bool is_valid_caliph_spell(SpellID spell, const army* target);
-// 0x447a80 (1065 B), the worker is_valid_caliph_spell tail-jumps to
-// and army::can_cast_spell (0x4476c0) also calls. It opens by
-// rejecting a target that already carries the spell
-// (`target->rounds[spell]`, the +0x198 row base again). The DC build
-// has NO row for it - that logic lives inside DC's
-// is_valid_caliph_spell and can_cast_spell - so it is a retail-only
-// factoring and the NAME BELOW IS A BOOTSTRAP INVENTION, same class as
-// get_estimated_damage.
-bool isCreatureSpellUsefulOnTarget(int spell, const army* target);
 
 #endif  /* HOMM3_ARMY_H */

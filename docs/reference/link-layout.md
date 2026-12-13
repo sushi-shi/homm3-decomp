@@ -161,7 +161,7 @@ the choice is listed here, to be revisited together.
 | `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
 | `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | both read `terrain.h` for the masks and `terrain_type.h` for water and rock | the two headers represent one terrain domain. The position relative to `lineplacement.h` is inferred. |
 | `rmg_terrain.cpp` | ten masks behind `TTerrainPlacementOp::_TImpl::~_TImpl` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the point constructor, both destructors and the masks now land in order. The tile type aliases are provisional. |
-| `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | all seven retained geometry bodies and the ten masks land at their retail addresses. The geometry header's name is inferred |
+| `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | the five operators come from the geometry header. The two file-local predicates belong to the Voronoi source |
 
 Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
 would explain the three objects whose masks stand directly ahead of that
@@ -311,28 +311,29 @@ and placement rules, and the work list insertion (0x240e18) immediately
 before the island flood. SoD 3.1 keeps each folded virtual next to its
 class's other definitions. The generator constructor at 0x5ff920 reads
 the progress total through a getter at 0x5ffa90 before calling the
-virtual setter. With these definitions the game emits four terrain
-initializers before `tryAddObject`, six after, then the generator's
-deleting destructor at 0x536170 ahead of the terrain map destructor
-pair at 0x5361a0 and 0x5361b0. The include list remains inferred.
+virtual setter. Retail has four terrain initializers before
+`tryAddObject`, six after, then the generator's deleting destructor at
+0x536170 ahead of the terrain map destructor pair at 0x5361a0 and
+0x5361b0.
 
-The two four-turn searches in `buildOutline` and `traceOutline` use a
-post-test. The alternative counted `for` loops of adb49d64c preserve
-the bytes of every named function. They also move the terrain
-destructor ahead of the generator wrapper in the game object. The
-separate assignment and town-name changes leave the order intact.
-With both post-tests restored, sections 321, 322 and 324 give the
-three increasing addresses again. This distinguishes the two loop
-forms without moving any declaration or changing a linker input.
+The post-tested outline walks previously reproduced that order.
+SoD 0x5f9bf0 and 0x5ff480 both count four turns with a test before
+the body. The counted loops also reproduce every named Complete
+function. With the file-local helpers the game object now has a
+seven/three mask split and sections 322, 324, 325 put the terrain
+pair first. Reading all the standard headers and shared utilities
+ahead of `rmg.h` gave one/nine and changed the creature quest
+generator. Reading only the standard headers first kept seven/three
+and also changed that function. Both experiments were discarded.
+The [array replay](icf-array.md#file-local-helpers-and-the-voronoi-source)
+keeps the unresolved destructor order explicit.
 
 ### The Voronoi source
 
-Retail's `rmg_voronoi` object keeps `TRmgVector`'s operators and
-`getRmgSquaredDistance` in place, each behind its first caller (0x5fdb10,
-0x5fdcb0, 0x5fdd40), while the masks stand behind its last template body.
-A precompiled inline body is emitted behind its caller only when the
-source's stream has already passed its offset; the callers stand below
-8,700. Two readings satisfy that, and retail does not choose between them:
+Retail keeps the point and vector operators behind `buildVertices`
+(0x5fdcb0 through 0x5fdd40) and the terrain masks behind the final
+template body. The operators must be visible early enough to be
+emitted with their caller. Two readings can explain the offsets.
 
 - The whole include block was precompiled and the point and vector types
   stood in a header of their own, read ahead of `<string>` and `<vector>`
@@ -358,34 +359,14 @@ source's stream has already passed its offset; the callers stand below
 The first reading is now implemented. The second would also need a matching
 prefix in the terrain-placement source.
 
-Two more facts bear on it (2026-12-03):
-
-- `getRmgPointOrientation` belongs to the same group of inline bodies.
-  Retail has `addSite` (0x5fd790), `getRmgPointOrientation` (0x5fdae0),
-  `getRmgSquaredDistance` (0x5fdb10), `buildVertices` (0x5fdb40), and
-  `addSite` is the first function that keeps a call to either. Mac has both
-  ahead of `isPointOnSegment` (0x25c2b4 and 0x25c3b4 against 0x25c3ec), so
-  both were defined ahead of their callers; two inline bodies that wait for
-  `addSite` and then come out in the order of their definitions give
-  retail's run. An ordinary function defined ahead of its callers would be
-  emitted there, not behind `addSite`. Tried and withdrawn:
-  `getRmgSquaredDistance` as an ordinary function of the Voronoi source
-  behind `getRmgPointOrientation` gives retail's place, but `addSite`
-  (exact) falls to 95.43%: its expanded `isPointOnSegment` has the shape of
-  a callee whose body was visible. So `getRmgPointOrientation` is `inline`,
-  defined directly ahead of `getRmgSquaredDistance`.
-- That narrows both readings to one requirement: the seven bodies (five
-  operators, orientation, distance) had stream offsets below `addSite`'s
-  referrals, that is below about 8,000, while the masks stood at 61 to 68
-  KB. The operators alone would also be satisfied by any offset below
-  `vector::insert`'s (51,690), the first kept template body behind
-  `buildVertices`; the two predicates are what demands the low offset.
-
-The shared header now contains the planar types, operators and predicates.
-Reading it first in the Voronoi source recovers the retained order
-0x5fdae0, 0x5fdb10, 0x5fdb40, 0x5fdcb0 through 0x5fdd40. The map editor
-expands orientation everywhere. The three-dimensional map position
-remains in `rmg.h`.
+The two predicates have stronger evidence. Mac puts orientation
+(0x25c2b4) and squared distance (0x25c3b4) before `isPointOnSegment`
+(0x25c3ec). Both have direct calls and no incremental jump in SoD.
+Defining them as file-local functions in the Voronoi source lets
+VC6 expand the early uses and retain both bodies after `addSite`
+at 0x5fdae0 and 0x5fdb10. That order previously looked like evidence
+for header inlines. Only the operators still need the early geometry
+header. The map editor expands orientation everywhere.
 
 ## Seer hut: two objects
 
@@ -1081,7 +1062,7 @@ Facts, each applied:
   dword 1). Nothing reads it in retail; an unreferenced `static int x = 1;`
   keeps its cell and its symbol (scratch unit). Declared as
   `g_newGameUnreadFlag`; no native name.
-- **rmg's masks.** The /Od-form rewrites shortened rmg.cpp's own stream
+- **rmg's masks, earlier reconstruction.** See [the current order](#placing-objects-in-the-generator). The /Od-form rewrites shortened rmg.cpp's own stream
   ahead of `tryAddObject`, and one mask stood ahead of it (nine behind).
   What decides the split now is which standard headers precede `rmg.h`:
   measured, masks ahead of `tryAddObject`: all of them and the three helper

@@ -1303,11 +1303,12 @@ HOMM3_TEST_VC6_TRACE=1 python3 -m unittest homm3.vc6.test_inline_trace
 
 Complete retains the 91-byte fastcall guard-value helper at `0x545e00` and
 expands its four threshold/scale table accesses inside several RMG connections.
-The recovered `GetRmgGuardValue(int value, int strength)` definition follows
-`CreateGroundConnection` and `CreateSubterraneanGate` in `rmg.cpp`, in retail
-address order. Both earlier callers inline it under the normal RMG profile,
-without an `inline` keyword or a pragma; its standalone body matches all 91
-raw bytes after resolving four data references.
+In an earlier reconstruction the ordinary external definition followed
+`createGroundConnection` and `createSubterraneanGate` in address order.
+VC6 inlined it into both earlier callers and kept all 91 bytes of the
+standalone body. The direct calls and missing jump at SoD 0x612ff0 now
+support a file-local definition with the distance helper. Mac puts
+those bodies together at 0x22ce7c and 0x22cef0.
 
 A declaration followed by a later definition in the same TU therefore does
 not establish an out-of-line boundary. Verify the actual caller expansion

@@ -4540,11 +4540,10 @@ static bool group_has_dragons(long group)
 // Complete's shared spell-validity worker is a desktop addition: the
 // older DC is_valid_caliph_spell contains these per-spell tests itself.
 // Both reuse the three ordinary group helpers above.
-                       // tail-jump from 0x447eb0), retail-only slot
 VA(0x00447a80, 0x429)
-MAC_ADDRESS(0x0542f0, 0x17c)  // anchor-callee (four call sites, one of them the
+MAC_ADDRESS(0x0542f0, 0x17c)
 OD_ADDRESS(0x4864d0, 0x19a)
-bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
+static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 {
     if (target->get_spell_time(SpellID(spell)))
         return false;

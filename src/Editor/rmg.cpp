@@ -18,10 +18,9 @@
 #include "advmgr.h"
 #endif
 
-// VC6 merges the precompiled header and source streams by body offset.
-// Reading the generator declarations before the implementation's STL
-// headers puts four terrain masks between canFitObject and tryAddObject
-// and six before updateBounds. The original include list is unknown.
+// VC6 merges precompiled and source bodies by offset. Retail has four
+// terrain masks before tryAddObject and six after it. The generator's
+// original includes remain uncertain (docs/reference/link-layout.md).
 #include "rmg.h"
 
 #include <algorithm>
@@ -395,16 +394,6 @@ enum ERmgQuestArtifactPool {
 };
 
 
-// Mac 0x22cef0 retains the shared two-point integer distance calculation.
-// Its by-value point arguments are spilled as two adjacent coordinate pairs.
-MAC_ADDRESS(0x22cef0, 0x84)
-inline int getRmgDistance(TRmgPoint first, TRmgPoint second)
-{
-    return static_cast<int>(sqrt(static_cast<double>(
-        (first.m_x - second.m_x) * (first.m_x - second.m_x)
-        + (first.m_y - second.m_y) * (first.m_y - second.m_y))));
-}
-
 typedef std::set<TRmgPoint> TRmgPointSet;
 
 // Retail constructor defaults and overrides; 0x546257 compares map counts,
@@ -617,6 +606,38 @@ DATA(0x006409B0)
 static const int g_rmgSnowRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {7, 5, 4, 6};
 }  // namespace
 
+// The final threshold is an early return: Mac 0x22ced8 returns twice, and the
+// game's expansion in assembleTreasureGroup branches (cmp/jl, then the caller's
+// test) where a conditional expression would select with setl/dec/and.
+VA(0x00545E00, 0x5B)
+MAC_ADDRESS(0x22ce7c, 0x74)
+OD_ADDRESS(0x612ff0, 0x92)
+static int getRmgGuardValue(int value, int strength)
+{
+    int guardValue = 0;
+    if (value > g_rmgGuardThresholdLow[strength]) {
+        guardValue = (value - g_rmgGuardThresholdLow[strength])
+            * g_rmgGuardScaleLow[strength] / 4;
+    }
+    if (value > g_rmgGuardThresholdHigh[strength]) {
+        guardValue += (value - g_rmgGuardThresholdHigh[strength])
+            * g_rmgGuardScaleHigh[strength] / 4;
+    }
+    if (guardValue < RMG_MINIMUM_GUARD_VALUE)
+        return 0;
+    return guardValue;
+}
+
+// Mac 0x22cef0 retains the shared two-point integer distance calculation.
+// Its by-value point arguments are spilled as two adjacent coordinate pairs.
+MAC_ADDRESS(0x22cef0, 0x84)
+static int getRmgDistance(TRmgPoint first, TRmgPoint second)
+{
+    return static_cast<int>(sqrt(static_cast<double>(
+        (first.m_x - second.m_x) * (first.m_x - second.m_x)
+        + (first.m_y - second.m_y) * (first.m_y - second.m_y))));
+}
+
 // After g_rmgTerrainTownChoices in retail .data (0x6824e0 behind 0x682450)
 // and before g_rmgDirectionCosines (0x682500), so the anonymous namespace
 // closes around it: it is the one external table of the run (rmg.h).
@@ -721,53 +742,46 @@ TRmgMapItem::~TRmgMapItem()
 // m_objects, and type_random_map::clear calls it for every allocated cell.
 // Dreamcast has no RMG compiland, so the original method spelling is unknown;
 // `clear` describes the retail operation while preserving its real boundary.
-// Exact: erase the pointer vector before taking connection and tileData
-// snapshots, and write terrain directly. This recovers retail's EDI lifetime
-// and all 111 bytes. Three snapshots, carrying the connection across the
-// erase, or writing every packed field directly all fall short.
-// The independent reset oracle checks 16,384 states and rejects six controls
-// that corrupt masks, preserved coordinates, or pointer-vector clearing.
+// SoD 0x5f6910 resets the packed fields individually. Finish each layer's
+// frame and flips before the next layer. The connection flag is cleared
+// between the terrain paint flag and the river targets.
 VA(0x00530F10, 0x6F)
 MAC_ADDRESS(0x22d110, 0x15c)
+OD_ADDRESS(0x5f6910, 0x250)
 void TRmgMapItem::clear()
 {
     m_objects.clear();
-    TRmgBorderConnection connection = m_connection;
-    TRmgGroundTileData tileData = m_tileData;
-
-    connection.m_present = 0;
     m_tile.m_landType = eTerrainWater;
     m_tile.m_terrainFrame = RMG_WATER_BASE_FRAME;
+    m_tileData.m_terrainFlipX = 0;
+    m_tileData.m_terrainFlipY = 0;
     m_tile.m_riverType = 0;
     m_tile.m_riverFrame = 0;
+    m_tileData.m_riverFlipX = 0;
+    m_tileData.m_riverFlipY = 0;
     m_tile.m_roadType = 0;
-    tileData.m_roadFrame = 0;
-    tileData.m_blockedDirections = 0;
-    tileData.m_connectionDirection = 0;
-    tileData.m_terrainFlipX = 0;
-    tileData.m_terrainFlipY = 0;
-    tileData.m_riverFlipX = 0;
-    tileData.m_riverFlipY = 0;
-    tileData.m_roadFlipX = 0;
-    tileData.m_roadFlipY = 0;
-    tileData.m_coastal = 0;
-    tileData.m_objectEntrance = 0;
-    tileData.m_placementOutline = 0;
-    tileData.m_passable = 1;
-    tileData.m_obstacleFill = 0;
-    tileData.m_pathClearance = 1;
-    tileData.m_paintZoneTerrain = 0;
-    tileData.m_riverJoinTarget = 0;
-    tileData.m_riverOutletTarget = 0;
-    tileData.m_nearRiver = 0;
-    m_connection = connection;
+    m_tileData.m_roadFrame = 0;
+    m_tileData.m_roadFlipX = 0;
+    m_tileData.m_roadFlipY = 0;
+    m_tileData.m_objectEntrance = 0;
+    m_tileData.m_coastal = 0;
+    m_tileData.m_placementOutline = 0;
+    m_tileData.m_passable = 1;
+    m_tileData.m_obstacleFill = 0;
+    m_tileData.m_pathClearance = 1;
+    m_tileData.m_paintZoneTerrain = 0;
+    m_connection.m_present = 0;
+    m_tileData.m_riverJoinTarget = 0;
+    m_tileData.m_riverOutletTarget = 0;
+    m_tileData.m_nearRiver = 0;
+    m_zone = RMG_NO_ZONE;
+    m_connectionZone = RMG_NO_ZONE;
     m_cost = RMG_CLEARED_CELL_COST;
     m_zonePathCost = RMG_CLEARED_CELL_COST;
     m_objectDistance = RMG_CLEARED_CELL_COST;
-    m_zone = RMG_NO_ZONE;
-    m_connectionZone = RMG_NO_ZONE;
     m_previousTile.m_x = RMG_NO_POSITION;
-    m_tileData = tileData;
+    m_tileData.m_connectionDirection = 0;
+    m_tileData.m_blockedDirections = 0;
 }
 
 // Mac and SoD 3.1 put both methods between clear and the map constructor.
@@ -868,23 +882,26 @@ void type_random_map::clear()
 
 VA(0x00531170, 0x19C)
 MAC_ADDRESS(0x22d534, 0x244)
+OD_ADDRESS(0x5f70e0, 0x218)
 bool type_random_map::hasConnectedOutline(
     const std::vector<TRmgVector>& outline, TRmgMapPosition position,
     unsigned char allowEntrances, TRmgZone* zone, unsigned char requirePathClearance)
 {
+    unsigned int index;
     bool blocked = true;
+    bool previouslyBlocked;
     bool foundBoundary = false;
     bool waterZone = zone->getTerrain() == eTerrainWater;
     int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
-    for (unsigned int index = 0; index < outline.size() + 1; ++index) {
-        bool previouslyBlocked = blocked;
-        TRmgVector offset(outline[index % outline.size()]);
-        int x = position.m_x + offset.m_x;
-        int y = position.m_y + offset.m_y;
-        if (x < 0 || x >= m_mapWidth || y < 0 || y >= m_mapHeight) {
+    TRmgMapPosition nearby;
+    for (index = 0; index < outline.size() + 1; ++index) {
+        previouslyBlocked = blocked;
+        nearby = position + outline[index % outline.size()];
+        if (nearby.m_x < 0 || nearby.m_x >= m_mapWidth
+            || nearby.m_y < 0 || nearby.m_y >= m_mapHeight) {
             blocked = true;
         } else {
-            TRmgMapItem* item = getMapItem(x, y, position.m_z);
+            TRmgMapItem* item = getMapItem(nearby);
             if (!allowEntrances && item->isObjectEntrance())
                 return false;
             blocked = !item->isPassable() || item->isObjectEntrance();
@@ -895,11 +912,11 @@ bool type_random_map::hasConnectedOutline(
             if (item->getZone() != zoneIndex)
                 blocked = true;
         }
-        if (blocked && !previouslyBlocked) {
-            if (foundBoundary)
-                return false;
-            foundBoundary = true;
-        }
+        if (!blocked || previouslyBlocked)
+            continue;
+        if (foundBoundary)
+            return false;
+        foundBoundary = true;
     }
     if (blocked && !foundBoundary)
         return false;
@@ -1063,6 +1080,7 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, bool waterZ
 // select the two mask bits in the game and the map editor (0x49a6f9).
 VA(0x005318B0, 0x212)
 MAC_ADDRESS(0x22dfe0, 0x2a4) // anchor-callee 0x531d29; thiscall, ret 0x18; retail-only
+OD_ADDRESS(0x5f7b50, 0x230)
 bool type_random_map::isPlacementBlocked(
     TRmgObjectPropertiesRef* properties, TRmgMapPosition position,
     int zoneIndex, unsigned char rejectObstacleFill)
@@ -1071,32 +1089,36 @@ bool type_random_map::isPlacementBlocked(
     if (position.m_x < static_cast<int>(prototype.getWidth()) - 1 || position.m_x >= m_mapWidth
         || position.m_y < static_cast<int>(prototype.getHeight()) - 1 || position.m_y >= m_mapHeight)
         return true;
+    unsigned int x = 0;
+    unsigned int y = 0;
     TRmgMapPosition cell;
     cell.m_z = position.m_z;
-    for (unsigned int y = 0; y < prototype.getHeight(); ++y) {
+    for (y = 0; y < prototype.getHeight(); ++y) {
         cell.m_y = position.m_y - y;
-        for (unsigned int x = 0; x < prototype.getWidth(); ++x) {
+        for (x = 0; x < prototype.getWidth(); ++x) {
             cell.m_x = position.m_x - x;
             TRmgMapItem* item = getMapItem(cell);
             if (prototype.getBCellTrigger(x, y)) {
-                if (!item->isPassable()
-                    || item->isObjectEntrance() || item->getZone() != zoneIndex)
+                if (!item->isPassable() || item->isObjectEntrance())
+                    return true;
+                if (item->getZone() != zoneIndex)
                     return true;
                 if (rejectObstacleFill && item->hasObstacleFill())
                     return true;
             }
-            if (!prototype.getBCellPassable(x, y)) {
-                if (!item->isPassable()
-                    || item->isObjectEntrance() || item->getZone() != zoneIndex)
+            if (prototype.getBCellPassable(x, y))
+                continue;
+            if (!item->isPassable() || item->isObjectEntrance())
+                return true;
+            if (item->getZone() != zoneIndex)
+                return true;
+            if (item->getLandType() == eTerrainWater) {
+                if (prototype.getSlotCategory() != eCategoryGeneric
+                    || !prototype.getRecommendedTerrainMask()[eTerrainWater])
                     return true;
-                if (item->getLandType() == eTerrainWater) {
-                    if (prototype.getSlotCategory() != eCategoryGeneric
-                        || !prototype.getRecommendedTerrainMask()[eTerrainWater])
-                        return true;
-                } else if (prototype.getSlotCategory() == eCategoryGeneric
-                           && prototype.getRecommendedTerrainMask()[eTerrainWater]) {
-                    return true;
-                }
+            } else if (prototype.getSlotCategory() == eCategoryGeneric
+                       && prototype.getRecommendedTerrainMask()[eTerrainWater]) {
+                return true;
             }
         }
     }
@@ -1110,16 +1132,16 @@ bool type_random_map::isPlacementBlocked(
 // exact.
 VA(0x00531AD0, 0x100)
 MAC_ADDRESS(0x22e284, 0x1d0)
+OD_ADDRESS(0x5f7e10, 0xfb)
 void type_random_map::openPathPatch(int x, int y, int level)
 {
-    TRmgMapItem* item = getMapItem(x, y, level);
-    item->setPathClearance(1);
     TRmgZoneBounds bounds;
+    TRmgMapPosition nearbyPosition;
+    getMapItem(x, y, level)->setPathClearance(1);
     bounds.m_minimumX = max(x - 1, 0);
     bounds.m_minimumY = max(y - 1, 0);
     bounds.m_maximumX = min(x + 2, m_mapWidth);
     bounds.m_maximumY = min(y + 2, m_mapHeight);
-    TRmgMapPosition nearbyPosition;
     nearbyPosition.m_z = level;
     for (nearbyPosition.m_y = bounds.m_minimumY; nearbyPosition.m_y < bounds.m_maximumY; ++nearbyPosition.m_y) {
         for (nearbyPosition.m_x = bounds.m_minimumX; nearbyPosition.m_x < bounds.m_maximumX; ++nearbyPosition.m_x) {
@@ -1169,13 +1191,17 @@ void type_random_map::markObstacleFillPatch(TRmgMapPosition position)
 // read through getObject(0)->getProperties() into the same type local (the
 // /Od body calls no getObjectType here; the editor's /O1 veto refuses the
 // /Od getObjectType body, 10 against 9, where retail expands this chain).
-// Exact in both images. The /Od body also zeroes two int locals at entry
-// that nothing reads; they are not reproduced.
 VA(0x00531CF0, 0x1A5)
 MAC_ADDRESS(0x22e6a8, 0x270) // anchor-callee 0x541c73; thiscall, ret 0x14; retail-only
+OD_ADDRESS(0x5f80e0, 0x23f)
 bool type_random_map::canPlaceObject(
     TRmgObjectPropertiesRef* properties, TRmgMapPosition position, TRmgZone* zone)
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x5f80ec, unconfirmed in Complete):
+    // This routine starts with the same two zeroed locals as the footprint
+    // loop in isPlacementBlocked. Their names are inferred from that loop.
+    unsigned int x = 0;
+    unsigned int y = 0;
     TRmgMapPosition entrance;
     TRmgMapItem* item;
     TObjectType* prototype = properties->m_prototype;
@@ -1224,6 +1250,7 @@ bool type_random_map::canPlaceObject(
 // editor.
 VA(0x00531EA0, 0x2E6)
 MAC_ADDRESS(0x22e918, 0x1c4) // anchor-callee 0x5465d9/0x535400; thiscall, ret 0x10; MAC_ABSTRACTION_FROM(tokens1:c64c4bee3e27,33.1731): unchanged body; CodeWarrior collateral of the vptr-first type_object layout proven by Mac constructor 0x2303ec
+OD_ADDRESS(0x5f83b0, 0x169)
 void type_random_map::addObject(type_object* object, TRmgMapPosition position)
 {
     TRmgMapPosition nearby;
@@ -1245,10 +1272,12 @@ void type_random_map::addObject(type_object* object, TRmgMapPosition position)
                 item->setObjectEntrance(true);
                 item->setPathClearance(1);
                 item->addObject(object);
-            } else if (!prototype->getBCellPassable(x, y)) {
-                item->setPassable(false);
-                item->addObject(object);
+                continue;
             }
+            if (prototype->getBCellPassable(x, y))
+                continue;
+            item->setPassable(false);
+            item->addObject(object);
         }
     }
 }
@@ -1269,10 +1298,10 @@ void type_random_map::setTile(const TTilePoint& point, const TRmgTerrainTile& ti
 // Slot 2 updates only the packed eight-bit terrain frame.
 VA(0x00532200, 0x3C)
 MAC_ADDRESS(0x22eb4c, 0x38)
+OD_ADDRESS(0x5f85f0, 0x3a)
 void type_random_map::setFrame(const TTilePoint& point, int value)
 {
-    TRmgMapItem* item = getMapItem(point.x(), point.y());
-    item->setTerrainFrame(value);
+    getMapItem(point.x(), point.y())->setTerrainFrame(value);
 }
 
 // SoD 3.1 0x5f8640 constructs the point and copies it into the hidden
@@ -1309,10 +1338,10 @@ int type_random_map::getTerrain(const TTilePoint& point)
 
 VA(0x005322F0, 0x2A)
 MAC_ADDRESS(0x22ec4c, 0x34)
+OD_ADDRESS(0x5f8790, 0x36)
 int type_random_map::getFrame(const TTilePoint& point)
 {
-    TRmgMapItem* item = getMapItem(point.x(), point.y());
-    return item->getTerrainFrame();
+    return getMapItem(point.x(), point.y())->getTerrainFrame();
 }
 
 // The road map's implicit destructor: its body is the inline base
@@ -1614,21 +1643,20 @@ TRmgZone::TRmgZone(TRmgTemplateZone* newSlot)
 }
 
 // Native 0x22f9d8 retains this selection; initializeZones calls it at
-// 0x23d1b4. Both builds retain the unusual OR condition in the town scan.
+// 0x23d1b4. SoD and Complete both scan all four entries.
 MAC_ADDRESS(0x22f9d8, 0xcc)
 void TRmgZone::chooseCreatureTownType(bool expanded)
 {
     if (m_alignment != eTownNeutral) {
         m_creatureTownType = m_alignment;
     } else {
-        int count = 0;
-        // Retail 0x53bf8c..0x53bf98 continues on != -1, then on
-        // expanded, then on != 8. Preserve this observed condition,
-        // even though no table entry can satisfy both equalities.
-        while (count < RMG_TERRAIN_TOWN_CHOICE_COUNT &&
-            (g_rmgTerrainTownChoices[m_terrain][count] != eTownNeutral || expanded ||
-             g_rmgTerrainTownChoices[m_terrain][count] != eTownConflux))
-            ++count;
+        int count;
+        for (count = 0; count < RMG_TERRAIN_TOWN_CHOICE_COUNT; ++count) {
+            // Retail bug: no entry can be both neutral and Conflux.
+            if (g_rmgTerrainTownChoices[m_terrain][count] == eTownNeutral && !expanded
+                && g_rmgTerrainTownChoices[m_terrain][count] == eTownConflux)
+                break;
+        }
         if (count == 0)
             m_creatureTownType = eTownNeutral;
         else
@@ -1739,8 +1767,9 @@ void TRmgZone::initializeDistances(int originalZones)
     m_zoneDistances.resize(originalZones);
     for (int column = originalZones; column--;)
         m_zoneDistances[column] = RMG_UNREACHED_COST;
-    if (m_templateZone->m_zoneIndex < originalZones)
-        m_zoneDistances[m_templateZone->m_zoneIndex] = 0;
+    if (m_templateZone->m_zoneIndex >= originalZones)
+        return;
+    m_zoneDistances[m_templateZone->m_zoneIndex] = 0;
 }
 
 // Grows the zone's bounding rectangle over one map cell. Mac 0x22fd04 and
@@ -1789,38 +1818,38 @@ bool TRmgZone::canConnect(const TRmgZone* other) const
 //   o o o S o
 VA(0x00532C80, 0x1BA)
 MAC_ADDRESS(0x22fe88, 0x208)
+OD_ADDRESS(0x5f9bf0, 0x1fa)
 void TRmgObjectPropertiesRef::buildOutline()
 {
     if (m_outline.size() > 0)
         return;
-    TRmgVector position;
-    position.m_y = 0;
-    position.m_x = 0;
-    while (static_cast<unsigned int>(-position.m_x) < m_prototype->getWidth()) {
+    TRmgVector position(0, 0);
+    for (position.m_x = 0; static_cast<unsigned int>(-position.m_x) < m_prototype->getWidth(); --position.m_x) {
         if (!m_prototype->getBCellPassable(-position.m_x, 0) || m_prototype->getBCellTrigger(-position.m_x, 0))
             break;
-        --position.m_x;
     }
     if (position.m_x == -m_prototype->getWidth())
         return;
     position.m_y = 1;
+    // Dead in retail (redundant; SoD 3.1 /Od 0x5f9c98, unconfirmed in Complete):
+    // The initial direction is overwritten before the first turn.
+    int direction = RMG_DIRECTION_EAST;
     TRmgVector start = position;
-    int direction = RMG_DIRECTION_NORTH;
+    TRmgVector nearby;
+    direction = RMG_DIRECTION_NORTH;
     do {
         m_outline.push_back(position);
-        int attempts = 0;
-        do {
-            direction = (direction - 2) & 7;
-            TRmgVector offset = g_rmgDirections[direction];
-            TRmgPoint nearby(position.m_x + offset.m_x, position.m_y + offset.m_y);
+        for (int attempts = 0; attempts < 4; ++attempts) {
+            direction = (direction + 6) & 7;
+            nearby = position + g_rmgDirections[direction];
             if (nearby.m_x > 0 || static_cast<unsigned int>(-nearby.m_x) >= m_prototype->getWidth()
                 || nearby.m_y > 0 || static_cast<unsigned int>(-nearby.m_y) >= m_prototype->getHeight())
                 break;
             if (m_prototype->getBCellPassable(-nearby.m_x, -nearby.m_y) && !m_prototype->getBCellTrigger(-nearby.m_x, -nearby.m_y))
                 break;
-        } while (++attempts < 4);
+        }
         position = position + g_rmgDirections[direction];
-        direction = (direction - 4) & 7;
+        direction = (direction + 4) & 7;
     } while (start != position);
 }
 
@@ -2239,9 +2268,11 @@ VA_COMPGEN(0x005339C0, 0x21, SCALAR_DELETING_DTOR, t_quest_artifact)
 
 VA(0x005339F0, 0x58)
 MAC_ADDRESS(0x231100, 0x9c)
+OD_ADDRESS(0x5fb280, 0x87)
 t_quest_artifact::~t_quest_artifact()
 {
-    delete m_seerHut;
+    if (m_seerHut)
+        delete m_seerHut;
 }
 
 // The generator places the seer hut on success and takes ownership. On
@@ -2918,25 +2949,34 @@ type_spell_scroll_def::type_spell_scroll_def(int newSpellLevel, int newValue)
 
 VA(0x00534ED0, 0xC3)
 MAC_ADDRESS(0x232b80, 0x108)
+OD_ADDRESS(0x5fd4e0, 0x15d)
 type_object* type_spell_scroll_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator*, TRmgZone*)
 {
     int count = 0;
+    const TSpellTraits* traits;
     int spell;
     for (spell = 0; spell < kNumSpells; ++spell) {
-        if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
-            && akSpellTraits[spell].m_school != const_invalid_school
-            && akSpellTraits[spell].m_level == m_spellLevel)
-            ++count;
+        traits = &akSpellTraits[spell];
+        if (traits->m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+            continue;
+        if (traits->m_school == const_invalid_school)
+            continue;
+        if (traits->m_level != m_spellLevel)
+            continue;
+        ++count;
     }
-    int selected = rand() % count;
+    count = rand() % count;
     for (spell = 0; spell < kNumSpells; ++spell) {
-        if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
-            && akSpellTraits[spell].m_school != const_invalid_school
-            && akSpellTraits[spell].m_level == m_spellLevel) {
-            if (selected-- <= 0)
-                break;
-        }
+        traits = &akSpellTraits[spell];
+        if (traits->m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+            continue;
+        if (traits->m_school == const_invalid_school)
+            continue;
+        if (traits->m_level != m_spellLevel)
+            continue;
+        if (count-- <= 0)
+            break;
     }
     return new type_spell_scroll(properties, spell);
 }
@@ -3193,6 +3233,7 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
 // of getMapItem (0x5fe938, 0x5fe9af, 0x5feaba).
 VA(0x005355E0, 0x1F9)
 MAC_ADDRESS(0x2336d0, 0x374) // anchor-callee 0x535ab9; thiscall, ret 0x10
+OD_ADDRESS(0x5fe860, 0x2e6)
 bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
     TRmgMapPosition position)
 {
@@ -3219,13 +3260,13 @@ bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
     for (direction = 0; direction < RMG_FIRST_NORTHERN_DIRECTION; ++direction) {
         nearby = origin + g_rmgDirections[direction];
         item = m_map.getMapItem(nearby);
-        if (item->isObjectEntrance()) {
-            neighbor = item->getObject(0);
-            neighborType = neighbor->getProperties()->m_prototype->getType();
-            if (!akAdvObjectTypeTraits[neighborType].m_clearedOnVisit
-                || !akAdvObjectTypeTraits[neighborType].m_approachFromAnyDirection)
-                return false;
-        }
+        if (!item->isObjectEntrance())
+            continue;
+        neighbor = item->getObject(0);
+        neighborType = neighbor->getProperties()->m_prototype->getType();
+        if (!akAdvObjectTypeTraits[neighborType].m_clearedOnVisit
+            || !akAdvObjectTypeTraits[neighborType].m_approachFromAnyDirection)
+            return false;
     }
     if (objectType == MONSTER || objectType == BORDER_GUARD) {
         if (m_map.isPlacementBlocked(properties, position, RMG_NO_ZONE, RMG_ALLOW_OBSTACLE_ENTRANCES))
@@ -3314,8 +3355,11 @@ bool TRmgTreasureGroup::tryAddObject(type_object* object)
 MAC_ADDRESS(0x233d18, 0x60)
 bool TRmgTreasureGroup::objectsAllowEntrances() const
 {
-    for (unsigned int index = 0; index < m_objects.size(); ++index) {
-        int objectType = m_objects[index]->m_properties->m_prototype->getType();
+    unsigned int index;
+    int objectType;
+    for (index = 0; index < m_objects.size(); ++index) {
+        type_object* object = m_objects[index];
+        objectType = object->getProperties()->m_prototype->getType();
         if (!akAdvObjectTypeTraits[objectType].m_clearedOnVisit)
             return false;
     }
@@ -3324,94 +3368,81 @@ bool TRmgTreasureGroup::objectsAllowEntrances() const
 
 // Mac keeps this shared group insertion at 0x233d78. Its four callers
 // pass one object and a two-dimensional point; map storage uses level zero.
-// The /Od SoD 3.1 body (0x5ff190) passes the position as a temporary
-// (copied from the constructor's result); that spelling lowers the game's
-// placeSeerHutForArtifact 100 -> 94.77 and addGuard (2026-12-10).
+// SoD 0x5ff190 passes the temporary position by value.
 MAC_ADDRESS(0x233d78, 0xd4)
 void TRmgTreasureGroup::addObject(type_object* object, TRmgPoint point)
 {
     m_objects.push_back(object);
-    TRmgMapPosition position(point.m_x, point.m_y, 0);
-    m_map.addObject(object, position);
+    m_map.addObject(object, TRmgMapPosition(point.m_x, point.m_y, 0));
 }
 
 VA(0x00535DF0, 0xEA)
 MAC_ADDRESS(0x233e4c, 0x16c) // anchor-callee 0x5466c6/0x5355a4; thiscall, ret 0
+OD_ADDRESS(0x5ff280, 0x14a)
 void TRmgTreasureGroup::updateBounds()
 {
     m_bounds.m_minimumX = 32000;
     m_bounds.m_minimumY = 32000;
     m_bounds.m_maximumX = -32000;
     m_bounds.m_maximumY = -32000;
-    TRmgMapItem* item = m_map.m_mapItems;
-    for (int y = 0; y < m_map.m_mapHeight; ++y) {
-        for (int x = 0; x < m_map.m_mapWidth; ++x, ++item) {
-            if (!item->isPassable()
-                || item->isObjectEntrance() || !item->hasPathClearance()) {
-                m_bounds.m_minimumX = min(m_bounds.m_minimumX, x);
-                m_bounds.m_maximumX = max(m_bounds.m_maximumX, x + 1);
-                m_bounds.m_minimumY = min(m_bounds.m_minimumY, y);
-                m_bounds.m_maximumY = max(m_bounds.m_maximumY, y + 1);
-            }
+    TRmgPoint point;
+    TRmgMapItem* item = m_map.getMapItem(0, 0);
+    for (point.m_y = 0; point.m_y < m_map.getHeight(); ++point.m_y) {
+        for (point.m_x = 0; point.m_x < m_map.getWidth(); ++point.m_x, ++item) {
+            if (item->isPassable() && !item->isObjectEntrance() && item->hasPathClearance())
+                continue;
+            m_bounds.m_minimumX = min(m_bounds.m_minimumX, point.m_x);
+            m_bounds.m_maximumX = max(m_bounds.m_maximumX, point.m_x + 1);
+            m_bounds.m_minimumY = min(m_bounds.m_minimumY, point.m_y);
+            m_bounds.m_maximumY = max(m_bounds.m_maximumY, point.m_y + 1);
         }
     }
 }
 
-// Complete-only cached perimeter walk. Scan y/x for the first nontraversable
-// group cell, begin immediately above it, then walk cardinal directions.
-// The cell predicates match the two retail expansions at 0x535f39 and
-// 0x536000, including the byte-return entrance/gate queries. Like the
-// prototype's buildOutline, reverse direction after each accepted step and
-// stop before duplicating the first point.
-// The shared land predicate restores the scan's branch polarity; direct
-// map dimensions then restore initialization/reload scheduling. All 399 bytes
-// and 32 blocks reproduce. A 41-state family tested initialized/assigned
-// points, cached/direct bounds, and the predicate at the perimeter query;
-// no other RMG score changed. Keep x == width after the scan, including the
-// retail zero-height behavior; it is not a y == height exhaustion test.
-// The retained vector<TRmgPoint>::insert matches all 582 bytes of the folded
-// vector<type_artifact> body at 0x54d330, with identical new/delete calls.
-// Direction-table references resolve to g_rmgDirections (0x69cdc0) and +4.
-// The native perimeter uses the surface lookup overload; that call keeps
-// this context exact.
+// Start just above the first blocked group cell. Test the final column
+// against the width even when the map has zero height. SoD 0x5ff480
+// tries four turns per step, just like buildOutline at 0x5f9bf0.
 VA(0x00535EE0, 0x18F)
 MAC_ADDRESS(0x233fb8, 0x274) // anchor-callee 0x5468ea/0x53511b; thiscall, ret 0
+OD_ADDRESS(0x5ff480, 0x231)
 void TRmgTreasureGroup::traceOutline()
 {
     if (m_outline.size() > 0)
         return;
-    TRmgVector position;
-    position.m_x = 0;
-    for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
-        for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x) {
-            TRmgMapItem* item = m_map.getMapItem(position.m_x, position.m_y);
+    TRmgVector position(0, 0);
+    TRmgMapItem* item;
+    for (position.m_y = 0; position.m_y < m_map.getHeight(); ++position.m_y) {
+        for (position.m_x = 0; position.m_x < m_map.getWidth(); ++position.m_x) {
+            item = m_map.getMapItem(position.m_x, position.m_y);
             if (item->isObjectEntrance() || !item->isPassable() || !item->hasPathClearance())
                 break;
         }
-        if (position.m_x < m_map.m_mapWidth)
+        if (position.m_x < m_map.getWidth())
             break;
     }
-    if (position.m_x == m_map.m_mapWidth)
+    if (position.m_x == m_map.getWidth())
         return;
     --position.m_y;
+    // Dead in retail (redundant; SoD 3.1 /Od 0x5ff563, unconfirmed in Complete):
+    // The initial direction is overwritten before the first turn.
+    int direction = RMG_DIRECTION_EAST;
     TRmgVector start = position;
-    int direction = RMG_DIRECTION_SOUTH;
+    TRmgVector nearby;
+    direction = RMG_DIRECTION_SOUTH;
     do {
         m_outline.push_back(position);
-        int attempts = 0;
-        do {
-            direction = (direction - 2) & 7;
-            TRmgVector offset = g_rmgDirections[direction];
-            TRmgPoint nearby(position.m_x + offset.m_x, position.m_y + offset.m_y);
-            if (nearby.m_x < 0 || nearby.m_x >= m_map.m_mapWidth
-                || nearby.m_y < 0 || nearby.m_y >= m_map.m_mapHeight)
+        for (int attempts = 0; attempts < 4; ++attempts) {
+            direction = (direction + 6) & 7;
+            nearby = position + g_rmgDirections[direction];
+            if (nearby.m_x < 0 || nearby.m_x >= m_map.getWidth()
+                || nearby.m_y < 0 || nearby.m_y >= m_map.getHeight())
                 break;
-            TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
+            item = m_map.getMapItem(nearby.m_x, nearby.m_y);
             if (!item->isObjectEntrance() && item->isPassable() && item->hasPathClearance())
                 break;
-        } while (++attempts < 4);
+        }
         position = position + g_rmgDirections[direction];
-        direction = (direction - 4) & 7;
+        direction = (direction + 4) & 7;
     } while (start != position);
 }
 
@@ -4371,6 +4402,136 @@ bool TRmgTemplate::isUsable(s32 humanPlayers, s32 computerPlayers) const
 }
 #endif
 
+// Mac counts every fixed-field loop (mines, mine densities, terrain,
+// monsters, treasure) in one register, r20 (0x236db0..0x23702c), as it does
+// the town countdown: one shared index, which also gives the editor retail's
+// operand order in the mine-count load. Exact in both images; separate
+// per-loop counters, a mine/density-only share and reversed index sums leave
+// the editor at 99.98%.
+VA(0x00538480, 0x687)
+MAC_ADDRESS(0x236a28, 0x694)
+OD_ADDRESS(0x604070, 0x6f4)
+static void readRmgTemplateZones(
+    const TSpreadsheetResource* sheet, TRmgTemplate* mapTemplate,
+    int firstRow, int endRow, int humanPlayers, int computerPlayers,
+    int mapVersion)
+{
+    int row;
+    int index;
+    bool anyTerrain;
+    TRmgTemplateZone* slot;
+    for (row = firstRow; row < endRow; ++row) {
+        const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
+#if defined(HOMM3_RMG_HOTFIX)
+        if (values.size() <= RMG_TEMPLATE_COLUMN_ZONE_INDEX
+#else
+        // Retail bug: a row ending before the zone index still reads it.
+        if (values.size() < RMG_TEMPLATE_COLUMN_ZONE_INDEX
+#endif
+            || !isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]))
+            continue;
+        if (values.size() <= RMG_TEMPLATE_COLUMN_LAST_TREASURE_DENSITY)
+            continue;
+
+        slot = new TRmgTemplateZone;
+        slot->m_zoneIndex = atoi(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]);
+        slot->m_kind = RMG_TEMPLATE_TREASURE;
+        if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_HUMAN]))
+            slot->m_kind = RMG_TEMPLATE_HUMAN;
+        if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_COMPUTER]))
+            slot->m_kind = RMG_TEMPLATE_COMPUTER;
+        if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_TREASURE]))
+            slot->m_kind = RMG_TEMPLATE_TREASURE;
+        if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_JUNCTION]))
+            slot->m_kind = RMG_TEMPLATE_JUNCTION;
+        slot->m_size = atoi(values[RMG_TEMPLATE_COLUMN_SIZE]);
+        slot->m_minimumHumanPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MINIMUM_HUMAN_PLAYERS]);
+        slot->m_maximumHumanPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MAXIMUM_HUMAN_PLAYERS]);
+        slot->m_minimumPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MINIMUM_PLAYERS]);
+        slot->m_maximumPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MAXIMUM_PLAYERS]);
+        if (slot->m_minimumHumanPlayers > humanPlayers ||
+            slot->m_maximumHumanPlayers < humanPlayers ||
+            slot->m_minimumPlayers > computerPlayers + humanPlayers ||
+            slot->m_maximumPlayers < computerPlayers + humanPlayers) {
+            delete slot;
+            continue;
+        }
+
+        slot->m_playerIndex = atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_INDEX]) - 1;
+        slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT] =
+            atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_BASIC_COUNT]);
+        slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT] =
+            atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_CASTLE_COUNT]);
+        slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_DENSITY] =
+            atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_BASIC_DENSITY]);
+        slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_DENSITY] =
+            atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_CASTLE_DENSITY]);
+        slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT] =
+            atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_BASIC_COUNT]);
+        slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT] =
+            atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_CASTLE_COUNT]);
+        slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_DENSITY] =
+            atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_BASIC_DENSITY]);
+        slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_DENSITY] =
+            atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_CASTLE_DENSITY]);
+        slot->m_neutralTownsMatchZone = false;
+        if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_NEUTRAL_TOWNS_MATCH_ZONE]))
+            slot->m_neutralTownsMatchZone = true;
+        // RoE maps have no Conflux.
+        if (mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
+            index = kNumTownTypes;
+        else {
+            index = TOWN_TYPE_ROE_COUNT;
+            slot->m_allowedTowns[eTownConflux] = 0;
+        }
+        while (index--) {
+            if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_TOWNS + index]))
+                slot->m_allowedTowns[index] = 1;
+            else
+                slot->m_allowedTowns[index] = 0;
+        }
+        for (index = 0; index < NUM_RESOURCES; ++index)
+            slot->m_mineCounts[index] = atoi(values[RMG_TEMPLATE_COLUMN_MINE_COUNTS + index]);
+        for (index = 0; index < NUM_RESOURCES; ++index)
+            slot->m_mineDensities[index] = atoi(values[RMG_TEMPLATE_COLUMN_MINE_DENSITIES + index]);
+        slot->m_useNativeTerrain = isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_USE_NATIVE_TERRAIN]);
+        anyTerrain = false;
+        for (index = 0; index < eTerrainWater; ++index) {
+            slot->m_allowedTerrain[index] =
+                isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_TERRAIN + index]);
+            if (slot->m_allowedTerrain[index])
+                anyTerrain = true;
+        }
+        if (!anyTerrain)
+            slot->m_allowedTerrain[eTerrainDirt] = 1;
+        switch (tolower(values[RMG_TEMPLATE_COLUMN_MONSTER_STRENGTH][0])) {
+        case 'n': slot->m_monsterStrength = RMG_ZONE_MONSTERS_NONE; break;
+        case 'w': slot->m_monsterStrength = RMG_ZONE_MONSTERS_WEAK; break;
+        case 'a': slot->m_monsterStrength = RMG_ZONE_MONSTERS_AVERAGE; break;
+        case 's': slot->m_monsterStrength = RMG_ZONE_MONSTERS_STRONG; break;
+        default: slot->m_monsterStrength = RMG_ZONE_MONSTERS_AVERAGE; break;
+        }
+        slot->m_guardsMatchZone = isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_GUARDS_MATCH_ZONE]);
+        // Neutral, then one slot per town type.
+        for (index = 0; index < kNumTownTypes + 1; ++index)
+            slot->m_allowedMonsters[index] =
+                isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_MONSTERS + index]);
+        // Retail bug: monster slots are offset by one (neutral first),
+        // so this disallows Fortress guards, not Conflux.
+        if (mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
+            slot->m_allowedMonsters[eTownConflux] = 0;
+        for (index = 0; index < RMG_TREASURE_BAND_COUNT; ++index) {
+            slot->m_treasure[index].m_minimum = atoi(values[
+                RMG_TEMPLATE_COLUMN_TREASURE_MINIMUM + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
+            slot->m_treasure[index].m_maximum = atoi(values[
+                RMG_TEMPLATE_COLUMN_TREASURE_MAXIMUM + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
+            slot->m_treasure[index].m_density = atoi(values[
+                RMG_TEMPLATE_COLUMN_TREASURE_DENSITY + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
+        }
+        mapTemplate->m_zones.push_back(slot);
+    }
+}
+
 // Retail-only rmg.txt coordinator. The normalized map volume uses 36*36
 // cells per size unit; islands halve it with a minimum of one. Rows 76..84
 // describe bidirectional connections after the canonical zone reader.
@@ -4438,132 +4599,6 @@ void type_random_map_generator::loadTemplates()
         m_templates.push_back(mapTemplate);
     }
     ResourceManager::Dispose(sheet);
-}
-
-// Mac counts every fixed-field loop (mines, mine densities, terrain,
-// monsters, treasure) in one register, r20 (0x236db0..0x23702c), as it does
-// the town countdown: one shared index, which also gives the editor retail's
-// operand order in the mine-count load. Exact in both images; separate
-// per-loop counters, a mine/density-only share and reversed index sums leave
-// the editor at 99.98%.
-VA(0x00538480, 0x687)
-MAC_ADDRESS(0x236a28, 0x694)
-void readRmgTemplateZones(
-    const TSpreadsheetResource* sheet, TRmgTemplate* mapTemplate,
-    int firstRow, int endRow, int humanPlayers, int computerPlayers,
-    int mapVersion)
-{
-    for (int row = firstRow; row < endRow; ++row) {
-        const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
-#if defined(HOMM3_RMG_HOTFIX)
-        if (values.size() > RMG_TEMPLATE_COLUMN_ZONE_INDEX
-            && isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]) &&
-#else
-        // Retail bug: a row ending before the zone index still reads it.
-        if (values.size() >= RMG_TEMPLATE_COLUMN_ZONE_INDEX
-            && isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]) &&
-#endif
-            values.size() > RMG_TEMPLATE_COLUMN_LAST_TREASURE_DENSITY) {
-
-            TRmgTemplateZone* slot = new TRmgTemplateZone;
-            slot->m_zoneIndex = atoi(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]);
-            slot->m_kind = RMG_TEMPLATE_TREASURE;
-            if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_HUMAN]))
-                slot->m_kind = RMG_TEMPLATE_HUMAN;
-            if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_COMPUTER]))
-                slot->m_kind = RMG_TEMPLATE_COMPUTER;
-            if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_TREASURE]))
-                slot->m_kind = RMG_TEMPLATE_TREASURE;
-            if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_JUNCTION]))
-                slot->m_kind = RMG_TEMPLATE_JUNCTION;
-            slot->m_size = atoi(values[RMG_TEMPLATE_COLUMN_SIZE]);
-            slot->m_minimumHumanPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MINIMUM_HUMAN_PLAYERS]);
-            slot->m_maximumHumanPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MAXIMUM_HUMAN_PLAYERS]);
-            slot->m_minimumPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MINIMUM_PLAYERS]);
-            slot->m_maximumPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MAXIMUM_PLAYERS]);
-            if (slot->m_minimumHumanPlayers > humanPlayers ||
-                slot->m_maximumHumanPlayers < humanPlayers ||
-                slot->m_minimumPlayers > humanPlayers + computerPlayers ||
-                slot->m_maximumPlayers < humanPlayers + computerPlayers) {
-                delete slot;
-            } else {
-                slot->m_playerIndex = atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_INDEX]) - 1;
-                slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT] =
-                    atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_BASIC_COUNT]);
-                slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT] =
-                    atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_CASTLE_COUNT]);
-                slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_DENSITY] =
-                    atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_BASIC_DENSITY]);
-                slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_DENSITY] =
-                    atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_CASTLE_DENSITY]);
-                slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT] =
-                    atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_BASIC_COUNT]);
-                slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT] =
-                    atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_CASTLE_COUNT]);
-                slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_DENSITY] =
-                    atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_BASIC_DENSITY]);
-                slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_DENSITY] =
-                    atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_CASTLE_DENSITY]);
-                slot->m_neutralTownsMatchZone = false;
-                if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_NEUTRAL_TOWNS_MATCH_ZONE]))
-                    slot->m_neutralTownsMatchZone = true;
-                // RoE maps have no Conflux.
-                int townCount;
-                if (mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
-                    townCount = kNumTownTypes;
-                else {
-                    townCount = TOWN_TYPE_ROE_COUNT;
-                    slot->m_allowedTowns[eTownConflux] = 0;
-                }
-                while (townCount--) {
-                    if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_TOWNS + townCount]))
-                        slot->m_allowedTowns[townCount] = 1;
-                    else
-                        slot->m_allowedTowns[townCount] = 0;
-                }
-                int index;
-                for (index = 0; index < NUM_RESOURCES; ++index)
-                    slot->m_mineCounts[index] = atoi(values[RMG_TEMPLATE_COLUMN_MINE_COUNTS + index]);
-                for (index = 0; index < NUM_RESOURCES; ++index)
-                    slot->m_mineDensities[index] = atoi(values[RMG_TEMPLATE_COLUMN_MINE_DENSITIES + index]);
-                slot->m_useNativeTerrain = isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_USE_NATIVE_TERRAIN]);
-                bool anyTerrain = false;
-                for (index = 0; index < eTerrainWater; ++index) {
-                    slot->m_allowedTerrain[index] =
-                        isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_TERRAIN + index]);
-                    if (slot->m_allowedTerrain[index])
-                        anyTerrain = true;
-                }
-                if (!anyTerrain)
-                    slot->m_allowedTerrain[eTerrainDirt] = 1;
-                switch (tolower(values[RMG_TEMPLATE_COLUMN_MONSTER_STRENGTH][0])) {
-                case 'n': slot->m_monsterStrength = RMG_ZONE_MONSTERS_NONE; break;
-                case 'w': slot->m_monsterStrength = RMG_ZONE_MONSTERS_WEAK; break;
-                case 's': slot->m_monsterStrength = RMG_ZONE_MONSTERS_STRONG; break;
-                case 'a': slot->m_monsterStrength = RMG_ZONE_MONSTERS_AVERAGE; break;
-                default: slot->m_monsterStrength = RMG_ZONE_MONSTERS_AVERAGE; break;
-                }
-                slot->m_guardsMatchZone = isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_GUARDS_MATCH_ZONE]);
-                // Neutral, then one slot per town type.
-                for (index = 0; index < kNumTownTypes + 1; ++index)
-                    slot->m_allowedMonsters[index] =
-                        isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_MONSTERS + index]);
-                // Retail bug: monster slots are offset by one (neutral first),
-                // so this disallows Fortress guards, not Conflux.
-                if (mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
-                    slot->m_allowedMonsters[eTownConflux] = 0;
-                for (index = 0; index < RMG_TREASURE_BAND_COUNT; ++index) {
-                    slot->m_treasure[index].m_minimum = atoi(values[
-                        RMG_TEMPLATE_COLUMN_TREASURE_MINIMUM + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
-                    slot->m_treasure[index].m_maximum = atoi(values[
-                        RMG_TEMPLATE_COLUMN_TREASURE_MAXIMUM + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
-                    slot->m_treasure[index].m_density = atoi(values[
-                        RMG_TEMPLATE_COLUMN_TREASURE_DENSITY + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
-                }
-                mapTemplate->m_zones.push_back(slot);
-            }
-        }
-    }
 }
 
 // Complete-only object-generator roster. Retail proves construction followed
@@ -9397,28 +9432,6 @@ bool type_random_map_generator::tryPlaceMine(TRmgZone* zone,
     return true;
 }
 
-// The final threshold is an early return: Mac 0x22ced8 returns twice, and the
-// game's expansion in assembleTreasureGroup branches (cmp/jl, then the caller's
-// test) where a conditional expression would select with setl/dec/and.
-VA(0x00545E00, 0x5B)
-MAC_ADDRESS(0x22ce7c, 0x74)
-OD_ADDRESS(0x612ff0, 0x92)
-int getRmgGuardValue(int value, int strength)
-{
-    int guardValue = 0;
-    if (value > g_rmgGuardThresholdLow[strength]) {
-        guardValue = (value - g_rmgGuardThresholdLow[strength])
-            * g_rmgGuardScaleLow[strength] / 4;
-    }
-    if (value > g_rmgGuardThresholdHigh[strength]) {
-        guardValue += (value - g_rmgGuardThresholdHigh[strength])
-            * g_rmgGuardScaleHigh[strength] / 4;
-    }
-    if (guardValue < RMG_MINIMUM_GUARD_VALUE)
-        return 0;
-    return guardValue;
-}
-
 VA(0x00545E60, 0xFA)
 MAC_ADDRESS(0x249c8c, 0x1c4)
 void type_random_map_generator::placeExtraMines(TRmgZone* zone)
@@ -11458,7 +11471,69 @@ static void assignRmgTeams(
     }
 }
 
-void writeRmgObjectPrototype(TAbstractFile*, TObjectType*);
+// H3M stores each fixed 8x6 footprint in reverse row/column order, packed
+// least-significant bit first. On the map that is reading order: North is up,
+// numbers are bit indices, byte k holds row k and P is the object's position.
+//    0  1 ..  6  7
+//    8  9 .. 14 15
+//   ..
+//   40 41 .. 46  P   (bit 47)
+// Both footprint passes restart the bit counter. Written as the /Od SoD 3.1
+// game has it (0x620e40, byte-equal at /Od /ZI): the name's length(), the
+// locals in that frame order, the terrain scans reusing x through Loki's
+// getTerrainMask and the masks' const subscripts. Editor 99.65 -> 100; the
+// game stays exact.
+VA(0x0054AE30, 0x2C5)
+MAC_ADDRESS(0x24f980, 0x398) // MAC_ABSTRACTION_FROM(tokens1:faace9822d6e,22.7371): retail Mac 0x24fa14..0x24fa24 maps each cell as subfic 6-y, slwi 3, subf x, addi -1, the (height - y) * width - x - 1 form of Loki's TObjectType::_getBitPos now in objecttype.h; the candidate emits that sequence with permuted bit/x/y registers. Mac comparison scores 20.5128.
+OD_ADDRESS(0x620e40, 0x348)
+static void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
+{
+    int nameLength = prototype->getImageName().length();
+    writeValue<int>(outfile, nameLength);
+    outfile->write(prototype->getImageName().c_str(), nameLength);
+    unsigned char mask[OBJECT_MASK_HEIGHT];
+    int x;
+    int y;
+    int bit;
+    memset(mask, 0, sizeof(mask));
+    bit = 0;
+    for (y = OBJECT_MASK_HEIGHT; y--;)
+        for (x = OBJECT_MASK_WIDTH - 1; x >= 0; --x) {
+            if (prototype->getBCellPassable(x, y))
+                mask[bit / 8] |= 1 << (bit % 8);
+            ++bit;
+        }
+    outfile->write(mask, sizeof(mask));
+    memset(mask, 0, sizeof(mask));
+    bit = 0;
+    for (y = OBJECT_MASK_HEIGHT; y--;)
+        for (x = OBJECT_MASK_WIDTH - 1; x >= 0; --x) {
+            if (prototype->getBCellTrigger(x, y))
+                mask[bit / 8] |= 1 << (bit % 8);
+            ++bit;
+        }
+    outfile->write(mask, sizeof(mask));
+    unsigned char terrainMask[2];
+    terrainMask[0] = 0;
+    terrainMask[1] = 0;
+    for (x = 0; x < kNumTerrainTypes; ++x)
+        if (prototype->getTerrainMask()[x])
+            terrainMask[x / 8] |= 1 << (x % 8);
+    outfile->write(terrainMask, sizeof(terrainMask));
+    terrainMask[0] = 0;
+    terrainMask[1] = 0;
+    for (x = 0; x < kNumTerrainTypes; ++x)
+        if (prototype->getRecommendedTerrainMask()[x])
+            terrainMask[x / 8] |= 1 << (x % 8);
+    outfile->write(terrainMask, sizeof(terrainMask));
+    writeValue<int>(outfile, prototype->getType());
+    writeValue<int>(outfile, prototype->getExtra());
+    writeValue<char>(outfile, static_cast<char>(prototype->getSlotCategory()));
+    writeValue<char>(outfile, prototype->getBUnderlay());
+    int reserved[4];
+    memset(reserved, 0, sizeof(reserved));
+    outfile->write(reserved, sizeof(reserved));
+}
 
 // Retail stream order: header, zero reserved count, every cell, prototype
 // indices and records, then placed objects in two trait-ordered passes.
@@ -11523,69 +11598,6 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
         m_progress->advance(2000);
     bool complete = writeLittleEndianCopy<int>(outfile, 0) == sizeof(int);
     return complete;
-}
-
-// H3M stores each fixed 8x6 footprint in reverse row/column order, packed
-// least-significant bit first. On the map that is reading order: North is up,
-// numbers are bit indices, byte k holds row k and P is the object's position.
-//    0  1 ..  6  7
-//    8  9 .. 14 15
-//   ..
-//   40 41 .. 46  P   (bit 47)
-// Both footprint passes restart the bit counter. Written as the /Od SoD 3.1
-// game has it (0x620e40, byte-equal at /Od /ZI): the name's length(), the
-// locals in that frame order, the terrain scans reusing x through Loki's
-// getTerrainMask and the masks' const subscripts. Editor 99.65 -> 100; the
-// game stays exact.
-VA(0x0054AE30, 0x2C5)
-MAC_ADDRESS(0x24f980, 0x398) // MAC_ABSTRACTION_FROM(tokens1:faace9822d6e,22.7371): retail Mac 0x24fa14..0x24fa24 maps each cell as subfic 6-y, slwi 3, subf x, addi -1, the (height - y) * width - x - 1 form of Loki's TObjectType::_getBitPos now in objecttype.h; the candidate emits that sequence with permuted bit/x/y registers. Mac comparison scores 20.5128.
-void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
-{
-    int nameLength = prototype->getImageName().length();
-    writeValue<int>(outfile, nameLength);
-    outfile->write(prototype->getImageName().c_str(), nameLength);
-    unsigned char mask[OBJECT_MASK_HEIGHT];
-    int x;
-    int y;
-    int bit;
-    memset(mask, 0, sizeof(mask));
-    bit = 0;
-    for (y = OBJECT_MASK_HEIGHT; y--;)
-        for (x = OBJECT_MASK_WIDTH - 1; x >= 0; --x) {
-            if (prototype->getBCellPassable(x, y))
-                mask[bit / 8] |= 1 << (bit % 8);
-            ++bit;
-        }
-    outfile->write(mask, sizeof(mask));
-    memset(mask, 0, sizeof(mask));
-    bit = 0;
-    for (y = OBJECT_MASK_HEIGHT; y--;)
-        for (x = OBJECT_MASK_WIDTH - 1; x >= 0; --x) {
-            if (prototype->getBCellTrigger(x, y))
-                mask[bit / 8] |= 1 << (bit % 8);
-            ++bit;
-        }
-    outfile->write(mask, sizeof(mask));
-    unsigned char terrainMask[2];
-    terrainMask[0] = 0;
-    terrainMask[1] = 0;
-    for (x = 0; x < kNumTerrainTypes; ++x)
-        if (prototype->getTerrainMask()[x])
-            terrainMask[x / 8] |= 1 << (x % 8);
-    outfile->write(terrainMask, sizeof(terrainMask));
-    terrainMask[0] = 0;
-    terrainMask[1] = 0;
-    for (x = 0; x < kNumTerrainTypes; ++x)
-        if (prototype->getRecommendedTerrainMask()[x])
-            terrainMask[x / 8] |= 1 << (x % 8);
-    outfile->write(terrainMask, sizeof(terrainMask));
-    writeValue<int>(outfile, prototype->getType());
-    writeValue<int>(outfile, prototype->getExtra());
-    writeValue<char>(outfile, static_cast<char>(prototype->getSlotCategory()));
-    writeValue<char>(outfile, prototype->getBUnderlay());
-    int reserved[4];
-    memset(reserved, 0, sizeof(reserved));
-    outfile->write(reserved, sizeof(reserved));
 }
 
 VA(0x0054B100, 0x71)

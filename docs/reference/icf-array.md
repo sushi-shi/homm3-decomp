@@ -2117,3 +2117,23 @@ in groups below the first pivot.
 This measures the effect of the source change on the simulated sort.
 The direct SoD calls and the absence of a jump entry independently
 support the change. The lower count depends on the rest of the array.
+
+### File-local helpers and the Voronoi source
+
+The [SoD jump table](od-structure.md#file-local-helpers-and-the-map-generator)
+identifies a jump for `computeRmgCircumcenter` at 0x726730. With external
+linkage its Complete object contributes one additional unplaced entry.
+The two file-local predicates keep their positions behind `addSite`.
+
+Using the same 1,400 library entries, the 8,860 inputs allow 5,500
+increasing addresses before sorting. The twelve provisional campaign
+moves bring that to 5,507 of 5,508. SoD's counted outline loops leave
+the generator's deleting destructor behind the terrain map pair.
+In the array only, moving section 325 of `rmg.obj` just after 319 puts
+all three in order. With that thirteenth assumption the first pivot
+is at 4,430, still the palette constructor. The minimum is 112 stock
+winner changes, including 93 forced below the pivot.
+
+The previous 110 and this 112 depend on different input arrays and
+different assumptions. Neither is a distance to an exact executable.
+The destructor move has no corresponding source fix yet.

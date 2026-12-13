@@ -441,6 +441,40 @@ standalone Complete body. Dreamcast puts the operation on
 `TAdvMenu`, an older menu class. See the [folding replay](icf-array.md#adventure-window-palette-calls)
 and the [adventure chat difference](../versions/sod-3.1-chs.md#adventure-chat-unclassified).
 
+### File-local helpers and the map generator
+
+The Chinese game calls nine helpers directly. Each has a body, no
+incremental jump entry and callers in one translation unit. Defining
+each helper as file-local reproduces those three observations. The
+circumcenter has a jump entry and requires external linkage in this
+reconstruction.
+
+| Source | SoD bodies without jumps |
+| --- | --- |
+| `advmgr.cpp` | Mine help at 0x42e160 |
+| `army.cpp` | Creature spell test at 0x4864d0 |
+| `customcampaign.cpp` | Campaign bonus hero at 0x4ec870 |
+| `rmg.cpp` | Distance at 0x5f9b90, template zones at 0x604070, guard value at 0x612ff0, prototype writer at 0x620e40 |
+| `rmg_voronoi.cpp` | Orientation at 0x725a30 and squared distance at 0x725b80 |
+
+The help routines follow the Dreamcast source lines where they survive.
+Mac places mine help after creature bank help. SoD reads the abandoned
+flag once, and its campaign hero picker passes the first hero ID straight
+to `GetHero`, which already handles the empty slot.
+
+At 0x5f6910, clearing a map cell finishes each layer's frame and flips
+before starting the next. Writing the fields in that order removes two
+temporary copies from the optimized reconstruction. At 0x5f9bf0 and
+0x5ff480 the outline walks both try four turns, adding six modulo eight
+before the test and reversing after the step.
+
+The 146 saved game objects now predict 10,492 jumps against 10,468,
+down from 10,500. The first body is 240 bytes late. Of 12,691 paired
+bodies, 11,866 have the same span and 11,709 the same successor.
+Only ten absolute addresses agree. The end is 6,640 bytes early.
+The first span discrepancy is still `TCheatCode::encode` at 0x41d580.
+See the [Complete replay](icf-array.md#file-local-helpers-and-the-voronoi-source).
+
 ## Reading names from the incremental jump table
 
 ```sh
