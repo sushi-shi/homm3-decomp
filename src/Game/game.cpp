@@ -1073,15 +1073,10 @@ MAC_ADDRESS(0x0cc46c, 0x90)
 DC_LOC(1323, 7)
 bool playerData::HasCapitol()
 {
-    int i = 0;
-    int townCount = numTowns;
-
-    if (townCount <= 0)
-        return false;
-    do {
+    for (int i = 0; i < numTowns; ++i) {
         if (gpGame->GetTown(towns[i])->HasBuilding(HALL_CAPITOL_ID, false))
             return true;
-    } while (++i < townCount);
+    }
     return false;
 }
 
@@ -3106,13 +3101,8 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     initializationNumHumans = readValue<char>(input);
     turnDuration = readValue<char>(input);
 
-    int* heroPos = startingHero;
-    int heroesRemaining = 8;
-    do {
-        *heroPos = loadHeroId(input, saveVersion);
-        ++heroPos;
-        --heroesRemaining;
-    } while (heroesRemaining);
+    for (int i = 0; i < 8; ++i)
+        startingHero[i] = loadHeroId(input, saveVersion);
 
     return input->read(startingBonus, sizeof(startingBonus)) <
                    sizeof(startingBonus)
@@ -10595,14 +10585,10 @@ MAC_ADDRESS(0x0e6f60, 0x64)
 DC_LOC(11850, 9)
 bool game::IsLastHuman(int gamePos) const
 {
-    int i = gamePos + 1;
-
-    if (i >= kNumPlayers)
-        return true;
-    do {
+    for (int i = gamePos + 1; i < kNumPlayers; ++i) {
         if (IsHuman(i))
             return false;
-    } while (++i < kNumPlayers);
+    }
     return true;
 }
 
