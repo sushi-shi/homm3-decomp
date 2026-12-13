@@ -1072,15 +1072,10 @@ MAC_ADDRESS(0x0cc46c, 0x90)
 DC_LOC(1323, 7)
 bool playerData::HasCapitol()
 {
-    int i = 0;
-    int townCount = numTowns;
-
-    if (townCount <= 0)
-        return false;
-    do {
+    for (int i = 0; i < numTowns; i++) {
         if (gpGame->GetTown(towns[i])->HasBuilding(HALL_CAPITOL_ID, false))
             return true;
-    } while (++i < townCount);
+    }
     return false;
 }
 
@@ -1685,23 +1680,28 @@ DC_LOC(1900, 36)
 int playerData::NumOfGivenArtifact(int iWhichArtifact) const
 {
     int iCount = 0;
+    int iHero;
+    hero* currentHero;
+    int slot;
+    int town_id;
+    town* our_town;
 
-    for (int iHero = 0; iHero < numHeroes; iHero++) {
-        hero* currentHero = gpGame->GetHero(heroes[iHero]);
-        for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (iHero = 0; iHero < numHeroes; iHero++) {
+        currentHero = gpGame->GetHero(heroes[iHero]);
+        for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
             if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
                 iCount++;
         }
     }
 
-    for (int town_id = 0; town_id < numTowns; town_id++) {
-        town* our_town = gpGame->GetTown(towns[town_id]);
-        if (our_town->garrisonHero >= 0) {
-            hero* currentHero = gpGame->GetHero(our_town->garrisonHero);
-            for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-                if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
-                    iCount++;
-            }
+    for (town_id = 0; town_id < numTowns; town_id++) {
+        our_town = gpGame->GetTown(towns[town_id]);
+        if (our_town->garrisonHero < 0)
+            continue;
+        currentHero = gpGame->GetHero(our_town->garrisonHero);
+        for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+            if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
+                iCount++;
         }
     }
 
@@ -1774,8 +1774,7 @@ MAC_ADDRESS(0x0cdcd8, 0x38)
 DC_LOC(1972, 3)
 void playerData::guess_grail_location(long player_id)
 {
-    type_point guess = AI_attempt_puzzle_guess(player_id);
-    puzzle_guess = guess;
+    puzzle_guess = AI_attempt_puzzle_guess(player_id);
 }
 
 VA(0x004bae70, 0x55)
@@ -7032,11 +7031,10 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
     if (cell->shipyard_info.owner != newPlayerOwner) {
         if (cell->shipyard_info.owner >= 0) {
             playerData* current_player = &player[cell->shipyard_info.owner];
-            long i = 0;
-            while (i < current_player->shipyards.size()) {
+            long i;
+            for (i = 0; i < current_player->shipyards.size(); ++i) {
                 if (current_player->shipyards[i] == location)
                     break;
-                ++i;
             }
             if (i < current_player->shipyards.size())
                 current_player->shipyards.erase(
@@ -10615,14 +10613,10 @@ MAC_ADDRESS(0x0e6f60, 0x64)
 DC_LOC(11850, 9)
 bool game::IsLastHuman(int gamePos) const
 {
-    int i = gamePos + 1;
-
-    if (i >= kNumPlayers)
-        return true;
-    do {
+    for (int i = gamePos + 1; i < kNumPlayers; ++i) {
         if (IsHuman(i))
             return false;
-    } while (++i < kNumPlayers);
+    }
     return true;
 }
 
