@@ -3219,9 +3219,8 @@ static void check_holy_grail(
         return;
     point.move_cost = guessCell->cost;
     if (point.move_cost > friendly_distances[
-            (point.z * MAP_HEIGHT + point.y)
-                * MAP_WIDTH
-            + point.x])
+            point.x + point.y * MAP_WIDTH
+            + point.z * MAP_HEIGHT * MAP_WIDTH])
         return;
     if (gpGame->sMapHeader.m_victoryCondition.Type
         == eVCBuildHolyGrailStruct) {
@@ -3230,11 +3229,11 @@ static void check_holy_grail(
         point.value = 5000000;
     } else {
         point.value = AI_get_value_of_artifact(
-            type_artifact(eArtifactHolyGrail), current_hero->playerOwner);
+            eArtifactHolyGrail, current_hero->playerOwner);
     }
     point.move_cost = max(
         point.move_cost,
-        current_hero->GetMobility() + current_hero->currMobility);
+        current_hero->currMobility + current_hero->GetMobility());
     if (point.value > 0)
         destinations.push_back(point);
 }
@@ -3290,14 +3289,16 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
                                 bool explore_mode)
 {
     HeroDestination point;
+    pathCell* cell;
+    NewmapCell* mapCell;
+    unsigned short* friendlyDistances;
     long current_value;
-    bool protecting_town;
-    long level_size;
+    long levelCells = 0;
+    long level_size = MAP_HEIGHT * MAP_WIDTH;
 
-    level_size = MAP_HEIGHT * MAP_WIDTH;
-    int levelCells = gpGame->GetNumMapLevels() * level_size;
-    unsigned short* friendlyDistances = new unsigned short[levelCells];
-    memset(friendlyDistances, -1, levelCells * sizeof(unsigned short));
+    levelCells = level_size * gpGame->GetNumMapLevels();
+    friendlyDistances = new unsigned short[levelCells];
+    memset(friendlyDistances, 0xff, levelCells * sizeof(unsigned short));
 
     type_search_type searchType;
     if (allow_spells) {
@@ -3309,13 +3310,14 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         current_hero, max_distance, search_array, friendlyDistances,
         searchType);
 
-    protecting_town = false;
+    bool protecting_town = false;
     int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                     current_hero->mapZ);
+    town* currentTown;
     if (townId >= 0) {
-        town* currentTown = gpGame->GetTown(townId);
+        currentTown = gpGame->GetTown(townId);
         if (currentTown->threatening_heroes > 0) {
-            protecting_town = true;
+            protecting_town = currentTown->threatening_heroes > 0;
             if (currentTown->threatening_heroes > 1) {
                 delete[] friendlyDistances;
                 return current_value;
@@ -3323,11 +3325,13 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         }
     }
 
-    for (long j = search_array->get_visited_count(); j-- != 0;) {
-        pathCell* cell = search_array->get_visited_cell(j);
+    long j = search_array->get_visited_count();
+    hero* other;
+    while (j--) {
+        cell = search_array->get_visited_cell(j);
         if (!allow_spells && cell->cost < cell->adjusted_cost)
             continue;
-        NewmapCell* mapCell = gpAdvManager->GetCell(*cell);
+        mapCell = gpAdvManager->GetCell(*cell);
         if (!mapCell->is_trigger
             && ((GetMapExtra(*cell) & giCurPlayerBit)
                 || gpCurPlayer->numTowns == 0))
@@ -3341,10 +3345,10 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         if (protecting_town) {
             if (mapCell->type != HERO)
                 continue;
-            hero* other = gpGame->GetHero(mapCell->extraInfo);
+            other = gpGame->GetHero(mapCell->extraInfo);
             if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
                 continue;
-            if (static_cast<int>(cell->cost) > current_hero->currMobility)
+            if (cell->cost > current_hero->currMobility)
                 continue;
             point.is_critical = true;
         }
@@ -3358,8 +3362,8 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
 
         if (g_oneUseFlags[mapCell->type]
             && point.move_cost > friendlyDistances[
-                point.z * level_size + point.y * MAP_WIDTH
-                + point.x])
+                point.x + point.y * MAP_WIDTH
+                + point.z * level_size])
             continue;
         point.move_cost = cell->adjusted_cost;
         if (hiring_hero)
@@ -3374,11 +3378,9 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         } else {
             point.value = AI_value_of_event(current_hero, point,
                                             point.move_cost);
-            if (point.value <= 0
-                && (point.value != 0 || current_value >= 0))
-                continue;
         }
-        destinations.push_back(point);
+        if (point.value > 0 || (point.value == 0 && current_value < 0))
+            destinations.push_back(point);
     }
 
     if (!protecting_town)
@@ -3395,23 +3397,32 @@ static void mark_strategic_map(
     hero* current_hero, long* strategic_map,
     std::vector<HeroDestination>& destinations)
 {
-    tagRECT rect;
+    short i;
     searchArray currentSearchArray;
     HeroDestination point;
+    NewmapCell* cell;
+    pathCell* path_cell;
+    long j;
     short top_x;
-    unsigned char was_trigger;
     short top_y;
+    short stopX;
+    short stopY;
     type_point pt;
+    long value;
+    int type;
+    short nearbyCost;
     long level_size = MAP_WIDTH * MAP_HEIGHT;
+    tagRECT rect;
+    unsigned char was_trigger = 0;
 
-    for (short i = 0; i < destinations.size(); ++i) {
+    for (i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
-        NewmapCell* cell = gpAdvManager->GetCell(point);
-        int type = cell->type;
+        cell = gpAdvManager->GetCell(point);
+        type = cell->type;
         if (!(GetMapExtra(point)
               & giCurPlayerBit)) {
-            strategic_map[point.z * level_size
-                          + point.y * MAP_WIDTH + point.x]
+            strategic_map[point.x + point.y * MAP_WIDTH
+                          + point.z * level_size]
                 += point.value;
             continue;
         }
@@ -3431,37 +3442,36 @@ static void mark_strategic_map(
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
             PATH_UNLIMITED_MOBILITY, false);
 
-        short nearbyCost;
         if (!akAdvObjectTypeTraits[type].m_stopOnTrigger) {
             nearbyCost = 0;
         } else {
             cell->is_trigger = was_trigger;
             top_x = max(0, point.x - 1);
             top_y = max(0, point.y - 1);
-            short stopX = min(MAP_WIDTH, point.x + 2);
-            short stopY = min(MAP_HEIGHT, point.y + 2);
+            stopX = min(MAP_WIDTH, point.x + 2);
+            stopY = min(MAP_HEIGHT, point.y + 2);
             pt.z = point.z;
             nearbyCost = 0;
             for (pt.x = top_x; pt.x < stopX; ++pt.x) {
                 for (pt.y = top_y; pt.y < stopY; ++pt.y) {
-                    pathCell* nearby = currentSearchArray.get_cell(pt, false);
-                    if (nearby->cost > nearbyCost)
-                        nearbyCost = nearby->cost;
+                    path_cell = currentSearchArray.get_cell(pt, false);
+                    if (path_cell->cost > nearbyCost)
+                        nearbyCost = path_cell->cost;
                 }
             }
         }
 
-        for (long j = currentSearchArray.get_visited_count(); j-- != 0;) {
-            pathCell* visited = currentSearchArray.get_visited_cell(j);
-            long value;
-            if (visited->cost <= nearbyCost) {
+        j = currentSearchArray.get_visited_count();
+        while (j--) {
+            path_cell = currentSearchArray.get_visited_cell(j);
+            if (path_cell->cost <= nearbyCost) {
                 value = point.value;
             } else {
-                value = point.value * 300
-                    / (visited->cost - nearbyCost + 300);
+                value = point.value * 3 * 100
+                    / (path_cell->cost + 300 - nearbyCost);
             }
-            strategic_map[visited->z * level_size
-                          + visited->y * MAP_WIDTH + visited->x]
+            strategic_map[path_cell->x + path_cell->y * MAP_WIDTH
+                          + path_cell->z * level_size]
                 += value;
         }
     }
