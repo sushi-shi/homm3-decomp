@@ -8873,15 +8873,6 @@ void ResetRandomTownNames()
         g_randomTownNamePickers[x].Reset();
 }
 
-// The DC release body is empty; Mac keeps an empty body called by
-// townManager::Open and philAI::DoAI.
-DC_ADDRESS(0x0b7554, 0xc)
-MAC_ADDRESS(0x0e2410, 0x4)
-DC_LOC(10132, 2)
-void game::CheckHeroConsistency()
-{
-}
-
 // Complete's town-name lookup has a 16-pointer faction stride, matching
 // InitializeTownNameText. townPool is subscripted directly and the string
 // assigned.
@@ -8986,6 +8977,15 @@ void game::ProcessOnMapHeroes()
             currHero->initialize_hero(heroExtra);
         }
     }
+}
+
+// The DC release body is empty; Mac keeps an empty body called by
+// townManager::Open and philAI::DoAI.
+DC_ADDRESS(0x0b7554, 0xc)
+MAC_ADDRESS(0x0e2410, 0x4)
+DC_LOC(10132, 2)
+void game::CheckHeroConsistency()
+{
 }
 
 // Retail's EH metadata, live cross-chunk control flow, four-argument ABI and

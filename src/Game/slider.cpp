@@ -120,6 +120,12 @@ void slider::SetState(int state)
         knobPos = knob_start + knobRange * state / (numStates - 1);
 }
 
+// Retail vtable 0x641d50 slot 16 is the shared empty return at 0x5bc690.
+// The scenario text slider overrides this optional change notification.
+void slider::onValueChanged()
+{
+}
+
 VA(0x00596230, 0x2A2)
 DC_ADDRESS(0x149c90, 0x272)
 MAC_ADDRESS(0x18951c, 0x3e8)
@@ -645,10 +651,4 @@ void slider::enable(bool arg)
         send_message(WIDGET_SET_STATUS, WIDGET_DISABLED);
         send_message(WIDGET_SET_STATUS, WIDGET_DIMMED_NODRAW);
     }
-}
-
-// Retail vtable 0x641d50 slot 16 is the shared empty return at 0x5bc690.
-// The scenario text slider overrides this optional change notification.
-void slider::onValueChanged()
-{
 }

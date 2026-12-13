@@ -3880,152 +3880,6 @@ VA_COMPGEN(0x004f3940, 0xA9, IMPLICIT_DTOR, combatManager)
 
 VA_COMPGEN(0x004f39f0, 0x6D, IMPLICIT_DTOR, advManager)
 
-// Complete's body is empty (see kb.h).
-DC_ADDRESS(0x0e4530, 0x78)
-MAC_ADDRESS(0x115f68, 0x4)
-DC_LOC(4187, 7)
-void EarlyShutDownSystem()
-{
-}
-
-// Source-static and single-call: retail has no
-// standalone body because /Ob2 expands the whole run into EarlySetup, where
-// every `return 0` lands on the one ShutDown. The order is retail's; the
-// four event/sign/tavern rows genuinely appear TWICE, once before the
-// creature tables and once after.
-DC_ADDRESS(0x0e45dc, 0x3d4)
-MAC_ADDRESS(0x115f6c, 0x484)
-DC_LOC(4214, 258)
-static bool LoadGameData()
-{
-    if (!InitializeGeneralText())
-        return false;
-    if (!InitializeCustomCampaignText())
-        return false;
-    if (!InitializeSeerHutText())
-        return false;
-    if (!InitializeMineEventText())
-        return false;
-    if (!InitializeAdventureEventText())
-        return false;
-    if (!InitializeArtifactEventText())
-        return false;
-    if (!InitializeRandomSignText())
-        return false;
-    if (!InitializeRandomTavernText())
-        return false;
-    if (!InitializeCampaignRegionNames())
-        return false;
-    if (!InitializeHighScoreDefaults())
-        return false;
-    if (!InitializeTerrainNames())
-        return false;
-    if (!InitializeAdvObjNames())
-        return false;
-    if (!InitializeResourceNames())
-        return false;
-    if (!InitializeMineNames())
-        return false;
-    if (!InitializePlayerColors())
-        return false;
-    if (!InitializePrimaryStatNames())
-        return false;
-    if (!InitializeSecondarySkillLevelNames())
-        return false;
-    if (!initialize_creature_bank_traits())
-        return false;
-    if (!InitializeCreatureGeneratorNames())
-        return false;
-    if (!InitializeAdventureEventText())
-        return false;
-    if (!InitializeArtifactEventText())
-        return false;
-    if (!InitializeRandomSignText())
-        return false;
-    if (!InitializeRandomTavernText())
-        return false;
-    if (!InitializeCreatureTypeTraitsTable())
-        return false;
-    InitializeAdvObjectTypeTraitsTable();
-    if (!InitializeArtifactTraitsTable())
-        return false;
-    if (!InitializeSpellTraitsTable())
-        return false;
-    if (!InitializeHeroTraitsTable())
-        return false;
-    if (!InitializeHeroClassTraitsTable())
-        return false;
-    if (!initialize_ballistics_table())
-        return false;
-    if (!InitializeSSkillTraitsTable())
-        return false;
-    if (!town::InitializeBuildingCostsTables())
-        return false;
-    if (!InitializeVCDescriptions())
-        return false;
-    if (!InitializeLCDescriptions())
-        return false;
-    if (!InitializeTurnDurationText())
-        return false;
-    if (!InitializeExtraInfoText())
-        return false;
-    if (!combatManager::LoadWallTraitsTable())
-        return false;
-    if (!InitializeHelpText())
-        return false;
-    if (!InitializeCreatureAnimationTraitsTable())
-        return false;
-    if (!InitializeNeutralBuildingText())
-        return false;
-    if (!InitializeSpecialBuildingText())
-        return false;
-    if (!InitializeDwellingText())
-        return false;
-    if (!InitializeTownNameText())
-        return false;
-    if (!InitializeHeroSpecificAbilitiesTable())
-        return false;
-    if (!InitializeHeroBioText())
-        return false;
-    if (!InitializeCastleText())
-        return false;
-    if (!InitializeTavernText())
-        return false;
-    if (!InitializeHallText())
-        return false;
-    if (!InitializeTownText())
-        return false;
-    if (!InitializeOverviewText())
-        return false;
-    if (!InitializeHeroText())
-        return false;
-    if (!InitializeCampaignDialogText())
-        return false;
-    if (!InitializeCreditsText())
-        return false;
-    if (!initializeTentColorText())
-        return false;
-    if (!InitializeWinSetupText())
-        return false;
-    if (!InitializeArrayText())
-        return false;
-    if (!InitializeCampaignMusicTraitsTable())
-        return false;
-    return true;
-}
-
-// The helper is source-static and only oldmain calls
-// it; retail therefore contains these two stores solely in the caller.
-DC_ADDRESS(0x0e52a8, 0x10)
-MAC_ADDRESS(0x116780, 0x20)
-DC_LOC(4855, 3)
-static int CheckMem()
-{
-    giTotalHighMem = 16000;
-    giHighMemBuffer = 8000;
-    return 1;
-}
-
 VA(0x004f3a60, 0x4D)
 DC_ADDRESS(0x0e3dfc, 0x4c)
 MAC_ADDRESS(0x11560c, 0x88)
@@ -4269,6 +4123,14 @@ void MemError()
     __inside__ = false;
 }
 
+// Complete's body is empty (see kb.h).
+DC_ADDRESS(0x0e4530, 0x78)
+MAC_ADDRESS(0x115f68, 0x4)
+DC_LOC(4187, 7)
+void EarlyShutDownSystem()
+{
+}
+
 VA(0x004f4310, 0x35)
 DC_ADDRESS(0x0e45a8, 0x34)
 DC_LOC(4197, 9)
@@ -4281,6 +4143,132 @@ int GameUnsaved()
             && gpTownManager->status == baseManager::STATUS_ACTIVE))
         return 1;
     return 0;
+}
+
+// Source-static and single-call: retail has no
+// standalone body because /Ob2 expands the whole run into EarlySetup, where
+// every `return 0` lands on the one ShutDown. The order is retail's; the
+// four event/sign/tavern rows genuinely appear TWICE, once before the
+// creature tables and once after.
+DC_ADDRESS(0x0e45dc, 0x3d4)
+MAC_ADDRESS(0x115f6c, 0x484)
+DC_LOC(4214, 258)
+static bool LoadGameData()
+{
+    if (!InitializeGeneralText())
+        return false;
+    if (!InitializeCustomCampaignText())
+        return false;
+    if (!InitializeSeerHutText())
+        return false;
+    if (!InitializeMineEventText())
+        return false;
+    if (!InitializeAdventureEventText())
+        return false;
+    if (!InitializeArtifactEventText())
+        return false;
+    if (!InitializeRandomSignText())
+        return false;
+    if (!InitializeRandomTavernText())
+        return false;
+    if (!InitializeCampaignRegionNames())
+        return false;
+    if (!InitializeHighScoreDefaults())
+        return false;
+    if (!InitializeTerrainNames())
+        return false;
+    if (!InitializeAdvObjNames())
+        return false;
+    if (!InitializeResourceNames())
+        return false;
+    if (!InitializeMineNames())
+        return false;
+    if (!InitializePlayerColors())
+        return false;
+    if (!InitializePrimaryStatNames())
+        return false;
+    if (!InitializeSecondarySkillLevelNames())
+        return false;
+    if (!initialize_creature_bank_traits())
+        return false;
+    if (!InitializeCreatureGeneratorNames())
+        return false;
+    if (!InitializeAdventureEventText())
+        return false;
+    if (!InitializeArtifactEventText())
+        return false;
+    if (!InitializeRandomSignText())
+        return false;
+    if (!InitializeRandomTavernText())
+        return false;
+    if (!InitializeCreatureTypeTraitsTable())
+        return false;
+    InitializeAdvObjectTypeTraitsTable();
+    if (!InitializeArtifactTraitsTable())
+        return false;
+    if (!InitializeSpellTraitsTable())
+        return false;
+    if (!InitializeHeroTraitsTable())
+        return false;
+    if (!InitializeHeroClassTraitsTable())
+        return false;
+    if (!initialize_ballistics_table())
+        return false;
+    if (!InitializeSSkillTraitsTable())
+        return false;
+    if (!town::InitializeBuildingCostsTables())
+        return false;
+    if (!InitializeVCDescriptions())
+        return false;
+    if (!InitializeLCDescriptions())
+        return false;
+    if (!InitializeTurnDurationText())
+        return false;
+    if (!InitializeExtraInfoText())
+        return false;
+    if (!combatManager::LoadWallTraitsTable())
+        return false;
+    if (!InitializeHelpText())
+        return false;
+    if (!InitializeCreatureAnimationTraitsTable())
+        return false;
+    if (!InitializeNeutralBuildingText())
+        return false;
+    if (!InitializeSpecialBuildingText())
+        return false;
+    if (!InitializeDwellingText())
+        return false;
+    if (!InitializeTownNameText())
+        return false;
+    if (!InitializeHeroSpecificAbilitiesTable())
+        return false;
+    if (!InitializeHeroBioText())
+        return false;
+    if (!InitializeCastleText())
+        return false;
+    if (!InitializeTavernText())
+        return false;
+    if (!InitializeHallText())
+        return false;
+    if (!InitializeTownText())
+        return false;
+    if (!InitializeOverviewText())
+        return false;
+    if (!InitializeHeroText())
+        return false;
+    if (!InitializeCampaignDialogText())
+        return false;
+    if (!InitializeCreditsText())
+        return false;
+    if (!initializeTentColorText())
+        return false;
+    if (!InitializeWinSetupText())
+        return false;
+    if (!InitializeArrayText())
+        return false;
+    if (!InitializeCampaignMusicTraitsTable())
+        return false;
+    return true;
 }
 
 // SoD 3.1 /Od 0x594cf0 form: each cheat sets gpGame's cheater byte in place
@@ -4621,6 +4609,18 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg)
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         HandlePlayerDead(iDPGamePos, showMsg);
     }
+}
+
+// The helper is source-static and only oldmain calls
+// it; retail therefore contains these two stores solely in the caller.
+DC_ADDRESS(0x0e52a8, 0x10)
+MAC_ADDRESS(0x116780, 0x20)
+DC_LOC(4855, 3)
+static int CheckMem()
+{
+    giTotalHighMem = 16000;
+    giHighMemBuffer = 8000;
+    return 1;
 }
 
 // Dreamcast supplies the switch order, helper

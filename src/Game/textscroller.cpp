@@ -143,6 +143,13 @@ type_text_scroller::~type_text_scroller()
     delete m_background;
 }
 
+// Retail vtable 0x642d0c slots 3/4 share the empty ret 8 / ret bodies
+// at 0x5bc7e0 / 0x5bc690. Child widgets draw the scroller's contents.
+MAC_ADDRESS(0x25b66c, 0x4)
+void type_text_scroller::zBufferDraw(unsigned short* zBuffer, int id) const
+{
+}
+
 // Slot 2. Only MESSAGE_WIDGET reaches the body: WIDGET_DRAW grabs the
 // backdrop once, WIDGET_SET_STATUS / WIDGET_CLEAR_STATUS are relayed to
 // every line and, when the text overflows, to the slider.
@@ -171,6 +178,11 @@ int type_text_scroller::Main(message& msg)
         }
     }
     return widget::Main(msg);
+}
+
+MAC_ADDRESS(0x25b7b4, 0x4)
+void type_text_scroller::Draw() const
+{
 }
 
 // The repaint the slider's state-change hook drives: restore the grabbed
@@ -228,16 +240,4 @@ void type_text_scroller::setText(const char* text)
     for (unsigned int i = 0; i < m_lineWidgets.size(); i++)
         m_lineWidgets[i]->SetText(m_textLines[i].c_str());
     ResourceManager::Dispose(textFont);
-}
-
-// Retail vtable 0x642d0c slots 3/4 share the empty ret 8 / ret bodies
-// at 0x5bc7e0 / 0x5bc690. Child widgets draw the scroller's contents.
-MAC_ADDRESS(0x25b66c, 0x4)
-void type_text_scroller::zBufferDraw(unsigned short* zBuffer, int id) const
-{
-}
-
-MAC_ADDRESS(0x25b7b4, 0x4)
-void type_text_scroller::Draw() const
-{
 }

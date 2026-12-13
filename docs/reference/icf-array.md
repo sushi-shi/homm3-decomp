@@ -378,3 +378,63 @@ and need at least 122 and 118 changes respectively. Varying the same
 14 entries still fails for every possible midpoint in each alternative.
 The first emitting object depends on optimized callers. These trials
 give no reason to move inline definitions in the headers.
+
+## Recovering the losing copies
+
+The map gives every member of a fold the same address. Treating every
+mapped function as a fixed point concealed 99 ordinary definitions at
+563f01c20. Of the 150 ordinary game definitions in folds, those 99
+could never occupy their group's address in any ordered selection.
+Bracket them like discarded definitions. Also check the relative order
+of copies that can **both** win, since one can hide a misplaced copy
+of the same body.
+
+**Reconstructed.** These eight ordinary definitions have the following
+positions. The slot numbers are zero-based in either 563f01c20 snapshot.
+The last column is the position of the moved body in Chinese SoD 3.1.
+
+| Slot | Definition | After slot | Native neighbours in order | SoD address |
+| ---: | --- | ---: | --- | --- |
+| 1621 | `type_combat_sub_window::DisableAllButtons` | 1613 | Base rollover buttons, derived constructor | 0x4c0e10 |
+| 3059 | `game::CheckHeroConsistency` | 3062 | ProcessOnMapHeroes, TransmitSaveGame | 0x553180 |
+| 3570 | `iconWidget::zBufferDraw` | 3573 | GetRealHeight, Draw | 0x586df0 |
+| 3657 | `EarlyShutDownSystem` | 3664 | MemError, GameUnsaved | 0x5946a0 |
+| 6361 | `slider::onValueChanged` | 6346 | SetState, KeyAccel | 0x68d1a0 |
+| 6399 | `soundManager::Main` | 6396 | Close, ResumeSamples | 0x6927e0 |
+| 6751 | `type_text_scroller::zBufferDraw` | 6745 | Destructor, Main | 0x6c8d80 |
+| 6752 | `type_text_scroller::Draw` | 6747 | Main, refresh | 0x6c8fa0 |
+
+Empty bodies alone make poor identifiers. SoD calls CheckHeroConsistency
+at 0x5e62b9 and 0x6daee7 and EarlyShutDownSystem at 0x52c003. Dreamcast
+lines 10132, 275 and 4187 and Mac offsets 0xe2410, 0x10c870 and
+0x115f68 agree on the game, icon and shutdown positions. Two inlined
+file statics in kb.cpp follow the same evidence. LoadGameData follows
+GameUnsaved and CheckMem follows HandleRemoteDeadPlayerExit (SoD
+0x594730 and 0x595de0, Dreamcast lines 4214 and 4855).
+
+The slider and chat slider tables at slots 0x7cb26c and 0x7caca0
+both point through 0x403ee0 to 0x68d1a0. The sound manager slot at
+0x7c6d44 points through 0x404bba to 0x6927e0, between Close and the
+desktop activation methods in SoD. The scroller slots at 0x7ce508
+and 0x7ce50c point to the two empty methods flanking Main. Mac puts
+these three bodies at 0x25b66c, 0x25b670 and 0x25b7b4.
+
+**The combat window resolves an ambiguity.** Dreamcast lines 140,
+148 and 177 and SoD addresses 0x4c0df0, 0x4c0e10 and 0x4c0f40 put the
+base method before the derived constructor. Mac 0x77fc4 ends exactly
+at the constructor at 0x780a0. The override at SoD 0x4c13f0 calls
+the base through 0x40c78e. Optimized VC6 expands the call, producing
+two identical copies. Only the override is between set_rollover and
+the placement constructor, where Complete has 0x46bf90. The diagnostic
+survivor table therefore selects the override. The stock link needs
+no table to make this choice with the current compiled array.
+
+**Verified emission.** Both arrays matched the prediction for all
+8,871 contributions. Keys changed at 42 slots. All 869 named COFF
+function bodies and all 447 tracked matches in the seven units held.
+The unmodified link changed 31 winners. Normalized differences fell to
+1,892,596 in `.text`, 4,382 in `.rdata` and 1,961 in `.data`.
+Headers and `.rsrc` stayed exact. The diagnostic output was identical
+to the preceding one. With diagnostic section order and stock sorting
+the minimum changes rose from 126 to 130 while the number of ordered
+selections halved to 1,080,721,145,856.

@@ -142,20 +142,6 @@ type_combat_sub_window::~type_combat_sub_window()
     }
 }
 
-// The combat control bar: the rollover strip and the two message-log
-// arrows. Same family shape as the placement bar below - an out-of-line
-// base call, a LOCAL vector<widget*> that the tail loop drains into the
-// inherited Widgets, and a bare operator delete for the local's storage -
-// with three differences:
-//   * the tail loop pushes unconditionally and only guards AddWidget, where
-//     the placement bar's loop wraps both calls in one `if`;
-//   * rolloverWidget is the base's member at +0x34, a
-//     bitmapBackedTextWidget*, pushed through a widget* conversion;
-//   * the two arrows' handlers are address-taken only (combatwindow.obj,
-//     under their Dreamcast-attested static TCombatWindow names).
-// DC191 names set_disabled_frame and DC199 calls it again: both arrows use the
-// canonical setter. Original vector local new_widgets.
-
 // DC136/140 and their retained publics prove these empty virtual methods;
 // keep the bodies and original long arguments (JJ).
 DC_ADDRESS(0x064f60, 0x4)
@@ -170,6 +156,44 @@ void type_combat_sub_window::set_rollover_buttons(long, long)
 {
 }
 
+VA(0x0046bf90, 0xB2)
+DC_ADDRESS(0x064f68, 0x64)
+MAC_ADDRESS(0x077fc4, 0xdc)
+DC_LOC(148, 21)
+void type_combat_sub_window::DisableAllButtons()
+{
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_SURRENDER_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RETREAT_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_OPTIONS_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_AUTO_COMBAT_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_WAIT_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_DEFEND_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    ParentWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
+                             heroWindow::MAX_WIDGET_ID);
+    gpWindowManager->UpdateScreen(X, Y, Width, Height);
+}
+
+// The combat control bar: the rollover strip and the two message-log
+// arrows. Same family shape as the placement bar below - an out-of-line
+// base call, a LOCAL vector<widget*> that the tail loop drains into the
+// inherited Widgets, and a bare operator delete for the local's storage -
+// with three differences:
+//   * the tail loop pushes unconditionally and only guards AddWidget, where
+//     the placement bar's loop wraps both calls in one `if`;
+//   * rolloverWidget is the base's member at +0x34, a
+//     bitmapBackedTextWidget*, pushed through a widget* conversion;
+//   * the two arrows' handlers are address-taken only (combatwindow.obj,
+//     under their Dreamcast-attested static TCombatWindow names).
+// DC191 names set_disabled_frame and DC199 calls it again: both arrows use the
+// canonical setter. Original vector local new_widgets.
 VA(0x0046bc30, 0x26D)
 DC_ADDRESS(0x064fcc, 0x278)
 MAC_ADDRESS(0x0780a0, 0x3f8)
@@ -245,33 +269,9 @@ void TCombatControlSubWindow::set_rollover(const char* new_text)
     m_rolloverWidget->force_update();
 }
 
-VA(0x0046bf90, 0xB2)
-DC_ADDRESS(0x064f68, 0x64)
-MAC_ADDRESS(0x077fc4, 0xdc)
-DC_LOC(148, 21)
-void type_combat_sub_window::DisableAllButtons()
-{
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_SURRENDER_ID,
-                                    widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RETREAT_ID,
-                                    widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_OPTIONS_ID,
-                                    widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_AUTO_COMBAT_ID,
-                                    widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
-                                    widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_WAIT_ID,
-                                    widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_DEFEND_ID,
-                                    widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
-                             heroWindow::MAX_WIDGET_ID);
-    gpWindowManager->UpdateScreen(X, Y, Width, Height);
-}
-
-// DC271 calls the ordinary base implementation; the override and its
-// canonical source call stay.
+// Dreamcast line 271 and SoD 3.1 at 0x4c13ff call the base method.
+// Complete inlines that call and folds both copies at 0x46bf90,
+// between this class's set_rollover and the placement constructor.
 DC_ADDRESS(0x065298, 0x10)
 MAC_ADDRESS(0x0785dc, 0x20)
 DC_LOC(261, 12)

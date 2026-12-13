@@ -313,6 +313,15 @@ void soundManager::Close()
     }
 }
 
+// Shares the zero-return body.
+DC_ADDRESS(0x14b2a4, 0x4)
+MAC_ADDRESS(0x2188e8, 0x8)
+DC_LOC(464, 2)  // DC stub
+int soundManager::Main(message& msg)
+{
+    return 0;
+}
+
 // Complete's desktop activation pair: AppWndProc's WM_ACTIVATEAPP calls
 // PauseSamples on deactivation and ResumeSamples on reactivation.
 VA(0x00599b90, 0xAB)
@@ -348,15 +357,6 @@ void soundManager::PauseSamples()
     }
     LeaveCriticalSection(&section_sound_call);
     StopMP3();
-}
-
-// Shares the zero-return body.
-DC_ADDRESS(0x14b2a4, 0x4)
-MAC_ADDRESS(0x2188e8, 0x8)
-DC_LOC(464, 2)  // DC stub
-int soundManager::Main(message& msg)
-{
-    return 0;
 }
 
 VA(0x00599d90, 0xEA)

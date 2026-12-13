@@ -184,15 +184,6 @@ int iconWidget::Main(message& msg)
     return widget::Main(msg);
 }
 
-// CodeView's formal type proves two arguments; the empty hook shares the
-// two-argument return body.
-DC_ADDRESS(0x0d96e4, 0x4)
-MAC_ADDRESS(0x10c870, 0x4)
-DC_LOC(275, 2)  // DC stub
-void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
-{
-}
-
 // The DC roster's handle_click slot, immediately before GetRealWidth and
 // GetRealHeight; vtable slot 13. Both arguments are dead - it returns a
 // bare zero. The public UAA_N_N0 signature preserves native Boolean click
@@ -222,6 +213,15 @@ DC_LOC(269, 2)
 int iconWidget::GetRealHeight() const
 {
     return Sprite->GetHeight();
+}
+
+// CodeView's formal type proves two arguments; the empty hook shares the
+// two-argument return body.
+DC_ADDRESS(0x0d96e4, 0x4)
+MAC_ADDRESS(0x10c870, 0x4)
+DC_LOC(275, 2)  // DC stub
+void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
+{
 }
 
 // The creature path is the one with real arithmetic: it centres on the

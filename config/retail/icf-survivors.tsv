@@ -36,7 +36,7 @@ retail	module	symbol	size	relocs
 0x46a650	cmbtmgr.obj	??1?$vector@_NV?$allocator@_N@std@@@std@@QAE@XZ	48	1
 0x46b1a0	cmbtmgr.obj	?_Ucopy@?$vector@UTObstacle@combatManager@@V?$allocator@UTObstacle@combatManager@@@std@@@std@@IAEPAUTObstacle@combatManager@@PBU34@0PAU34@@Z	64	0
 0x46b1e0	cmbtmgr.obj	?_Ufill@?$vector@UTObstacle@combatManager@@V?$allocator@UTObstacle@combatManager@@@std@@@std@@IAEXPAUTObstacle@combatManager@@IABU34@@Z	64	0
-0x46bf90	combatcontrolsubwindow.obj	?DisableAllButtons@type_combat_sub_window@@UAEXXZ	192	9
+0x46bf90	combatcontrolsubwindow.obj	?DisableAllButtons@TCombatControlSubWindow@@UAEXXZ	192	9
 0x472890	combatwindow.obj	??1CCombatChatEdit@@UAE@XZ	16	1
 0x473600	combatwindow.obj	?insert@?$vector@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXPAPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@IABQAV32@@Z	528	2
 0x47a670	command.obj	?begin@?$_Tree@W4SpellID@@W41@U_Kfn@?$set@W4SpellID@@U?$less@W4SpellID@@@std@@V?$allocator@W4SpellID@@@3@@std@@U?$less@W4SpellID@@@4@V?$allocator@W4SpellID@@@4@@std@@QAE?AViterator@12@XZ	32	0
