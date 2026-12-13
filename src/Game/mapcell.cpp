@@ -1229,61 +1229,75 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
                              int saveVersion)
 {
     NewmapCell* c = cell(0, 0, layer);
+    int y;
+    int x;
+    int count;
 
-    for (int y = 0; y < size; ++y) {
-        for (int x = 0; x < size; ++x) {
+    for (y = 0; y < size; ++y) {
+        for (x = 0; x < size; ++x) {
             signed char char_buffer;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            int int_buffer;
+            unsigned short ushort_buffer;
+            short short_buffer;
+            unsigned long ulong_buffer;
+
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->GroundSet = static_cast<TTerrainType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->GroundIndex = char_buffer;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->RiverSet = static_cast<TRiverType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->RiverIndex = char_buffer;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->RoadSet = static_cast<TRoadType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->RoadIndex = char_buffer;
 
-            unsigned short wordValue;
-            if (infile->read(&wordValue, sizeof(wordValue)) < sizeof(wordValue))
+            count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
+            if (count < sizeof(ushort_buffer))
                 return -1;
-            c->cellFlags = wordValue;
-            if (infile->read(&wordValue, sizeof(wordValue)) < sizeof(wordValue))
+            c->cellFlags = ushort_buffer;
+            count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
+            if (count < sizeof(ushort_buffer))
                 return -1;
-            c->type = TAdventureObjectType(wordValue);
+            c->type = TAdventureObjectType(ushort_buffer);
 
-            unsigned short indexValue;
-            if (infile->read(&indexValue, sizeof(indexValue))
-                < sizeof(indexValue))
+            count = infile->read(&short_buffer, sizeof(short_buffer));
+            if (count < sizeof(short_buffer))
                 return -1;
-            c->objectIndex = indexValue;
-            if (infile->read(&indexValue, sizeof(indexValue))
-                < sizeof(indexValue))
+            c->objectIndex = short_buffer;
+            count = infile->read(&short_buffer, sizeof(short_buffer));
+            if (count < sizeof(short_buffer))
                 return -1;
-            c->object_type_index = indexValue;
+            c->object_type_index = short_buffer;
 
-            unsigned long ulong_buffer;
-            if (infile->read(&ulong_buffer, sizeof(ulong_buffer)) < sizeof(ulong_buffer))
+            count = infile->read(&ulong_buffer, sizeof(ulong_buffer));
+            if (count < sizeof(ulong_buffer))
                 return -1;
             c->extraInfo = ulong_buffer;
 
-            int count;
-            if (infile->read(&count, sizeof(count)) < sizeof(count))
+            count = infile->read(&int_buffer, sizeof(int_buffer));
+            if (count < sizeof(int_buffer))
                 return -1;
-            c->ObjectCellList.resize(count);
+            c->ObjectCellList.resize(int_buffer);
 
             for (unsigned int i = 0; i < c->ObjectCellList.size(); ++i) {
-                if (infile->read(&c->ObjectCellList[i],
-                                 sizeof(c->ObjectCellList[i]))
-                    < sizeof(c->ObjectCellList[i]))
+                count = infile->read(&c->ObjectCellList[i],
+                                     sizeof(c->ObjectCellList[i]));
+                if (count < sizeof(c->ObjectCellList[i]))
                     return -1;
             }
 
