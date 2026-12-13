@@ -997,7 +997,11 @@ DC_LOC(1121, 22)
 static void find_attack_hexes(const army* our_army, const army* enemy, const searchArray* search_array, std::vector<long>& result)
 {
     result.clear();
-    long sides = (our_army->Is(creatureDoubleWide)) ? 8 : 6;
+    long sides;
+    if (our_army->Is(creatureDoubleWide))
+        sides = 8;
+    else
+        sides = 6;
     find_attack_hexes(our_army, our_army->gridIndex, 0, sides,
                       enemy->GetSpeed(), search_array, result);
     if (enemy->Is(creatureDoubleWide)) {
@@ -1983,11 +1987,10 @@ long combatManager::choose_melee_action(const army* current_army, bool teleport,
         return action_value;
     if (!simulated && choose_spell_action(current_army, action_value, estimate))
         return action_value;
-    if (!in_second_phase && (gpGame->sSetup.difficulty >= 2 || IsHuman[side])) {
+    if (in_second_phase || (gpGame->sSetup.difficulty < 2 && !IsHuman[side]))
+        giNextAction = 3;
+    else
         giNextAction = 8;
-        return 0;
-    }
-    giNextAction = 3;
     return 0;
 }
 
