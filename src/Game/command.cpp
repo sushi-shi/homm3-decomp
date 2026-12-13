@@ -259,15 +259,15 @@ void combatManager::do_animations()
 MAC_ADDRESS(0x082384, 0x78)
 void combatManager::finishCreaturePlacement()
 {
-    if (!InPlacementPhase)
-        return;
-    InPlacementPhase = false;
-    currArmyGroup = 1;
-    currArmyIndex = 0;
-    turn_number = 0;
-    if (!IsQuickCombat())
-        mainWindow->EndPlacementPhase();
-    ResetRound();
+    if (InPlacementPhase) {
+        InPlacementPhase = false;
+        currArmyGroup = 1;
+        currArmyIndex = 0;
+        turn_number = 0;
+        if (!IsQuickCombat())
+            mainWindow->EndPlacementPhase();
+        ResetRound();
+    }
 }
 
 VA(0x004740d0, 0x5AB)
@@ -1468,9 +1468,8 @@ int combatManager::RightClick(int newIndex)
                                                     m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND);
             mainWindow->m_heroSubWindows[1]->Show();
             gpWindowManager->DoQuickView(NULL);
-            if (gConfig.iCombatViewArmy)
-                return 0;
-            mainWindow->m_heroSubWindows[1]->UnShow();
+            if (!gConfig.iCombatViewArmy)
+                mainWindow->m_heroSubWindows[1]->UnShow();
         }
         return 0;
     }
@@ -1481,9 +1480,8 @@ int combatManager::RightClick(int newIndex)
                                                     m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND);
             mainWindow->m_heroSubWindows[0]->Show();
             gpWindowManager->DoQuickView(NULL);
-            if (gConfig.iCombatViewArmy)
-                return 0;
-            mainWindow->m_heroSubWindows[0]->UnShow();
+            if (!gConfig.iCombatViewArmy)
+                mainWindow->m_heroSubWindows[0]->UnShow();
         }
         return 0;
     }
@@ -1502,8 +1500,10 @@ int combatManager::RightClick(int newIndex)
     }
     if (fortificationLevel == eFortificationCastle
         && (newIndex == wallTargets[eTargetUpperTower].target_hex
-            || newIndex == wallTargets[eTargetLowerTower].target_hex))
+            || newIndex == wallTargets[eTargetLowerTower].target_hex)) {
         ViewCastleBallista(1);
+        return 0;
+    }
     return 0;
 }
 
@@ -1669,8 +1669,8 @@ void combatManager::show_looted_artifacts(
     while (artifact != looted_artifacts.end()) {
         reward.resource = RES_ARTIFACT;
         reward.qualifier =
-            (static_cast<unsigned short>(artifact->spell) << 16)
-            | static_cast<unsigned short>(artifact->type);
+            static_cast<unsigned short>(artifact->type)
+            | (static_cast<unsigned short>(artifact->spell) << 16);
         rewards.push_back(reward);
         artifact++;
         if (artifact == looted_artifacts.end()
@@ -2285,8 +2285,8 @@ DC_LOC(3365, 60)
 bool combatManager::process_move_then_attack(message& msg)
 {
     army* current_army = get_current_army();
-    int oldGridIndex = current_army->gridIndex;
     int oldFacing = current_army->facing;
+    int oldGridIndex = current_army->gridIndex;
 
     ResetCyclingCreatures();
     current_army->joustBonus = 0;

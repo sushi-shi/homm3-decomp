@@ -4866,12 +4866,13 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 
     m_textWidth = max(m_spriteWidth, 50);
 
+    int wordWidth;
     const char* current = m_text.c_str();
     while (*current) {
         while (*current == ' ')
             ++current;
 
-        int wordWidth = 2;
+        wordWidth = 2;
         while (*current && *current != ' ') {
             wordWidth += smallFont->GetCharacterWidth(*current);
             ++current;
@@ -4882,7 +4883,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 
     m_textWidth = min(m_textWidth, g_dialogIconMaxTextWidth);
     int lines = smallFont->LineLength(m_text.c_str(), m_textWidth);
-    m_textHeight = smallFont->fs.height * lines;
+    m_textHeight = lines * smallFont->fs.height;
 
     while (lines > 1 && m_textHeight > m_textWidth * 2 / 3) {
         // Both retail and the Dreamcast delay slot store the grown width
@@ -4890,7 +4891,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         m_textWidth = m_textWidth * 3 / 2;
         m_textWidth = min(m_textWidth, g_dialogIconMaxTextWidth);
         lines = smallFont->LineLength(m_text.c_str(), m_textWidth);
-        m_textHeight = smallFont->fs.height * lines;
+        m_textHeight = lines * smallFont->fs.height;
         if (m_textWidth == g_dialogIconMaxTextWidth)
             break;
     }
