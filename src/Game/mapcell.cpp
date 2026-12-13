@@ -2497,27 +2497,30 @@ DC_LOC(2489, 60)
 int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
                                       CObject* mineObject)
 {
+    int count;
+    int x;
+    int y;
     mine tempMine;
     int mineTypes;
+    int found;
+    int choice;
+    int type;
     char padding[3];
 
-    if (static_cast<unsigned>(infile->read(&mineTypes, 1)) < 1)
+    count = infile->read(&mineTypes, 1);
+    if (count < sizeof(char))
         return -1;
 
-    int count = 0;
-    int type = 0;
-    int availableTypes = mineTypes & 0xff;
-    for (; type < 8; ++type) {
-        if (availableTypes & (1 << type))
-            ++count;
+    found = 0;
+    for (type = 0; type < 8; ++type) {
+        if (static_cast<unsigned char>(mineTypes) & (1 << type))
+            ++found;
     }
 
-    int choice = Random(1, count);
-    int found = 0;
-    type = 0;
-    availableTypes = mineTypes & 0xff;
-    for (; type < 8; ++type) {
-        if (availableTypes & (1 << type)) {
+    choice = Random(1, found);
+    found = 0;
+    for (type = 0; type < 8; ++type) {
+        if (static_cast<unsigned char>(mineTypes) & (1 << type)) {
             ++found;
             if (found == choice)
                 break;
@@ -2525,11 +2528,10 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     }
     tempMine.type = static_cast<char>(type);
 
-    if (static_cast<unsigned>(infile->read(padding, 3)) < 3)
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
 
-    int x;
-    int y;
     mineObject->FindTrigger(x, y);
     tempMine.mapX = static_cast<unsigned char>(x);
     tempMine.mapY = static_cast<unsigned char>(y);
