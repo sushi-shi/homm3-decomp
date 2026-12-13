@@ -116,9 +116,14 @@ bool CDPlay::HostSession(char* sessionName, unsigned long dwFlags,
     desc.dwFlags = dwFlags;
     desc.dwMaxPlayers = maxPlayers;
     desc.lpszSessionNameA = sessionName;
-    if (password)
+    if (password) {
         desc.lpszPasswordA = password;
-    if (memcmp(&m_guid, &GUID_NULL, sizeof(GUID)) != 0)
+        // Dead in retail (never read; SoD 3.1 /Od 0x509fe0, unconfirmed in
+        // Complete): the flag lands in the parameter after desc.dwFlags
+        // took its copy.
+        dwFlags |= DPSESSION_PASSWORDREQUIRED;
+    }
+    if (m_guid != GUID_NULL)
         desc.guidApplication = m_guid;
     m_hRes = m_lpDP->Open(&desc, DPOPEN_CREATE);
     if (m_hRes < 0)
@@ -141,7 +146,7 @@ bool CDPlay::JoinSession(GUID* lpSessionGuid, char* pPassword)
     desc.lpszPasswordA = pPassword;
     if (lpSessionGuid)
         desc.guidInstance = *lpSessionGuid;
-    if (memcmp(&m_guid, &GUID_NULL, sizeof(GUID)) != 0)
+    if (m_guid != GUID_NULL)
         desc.guidApplication = m_guid;
     m_hRes = m_lpDP->Open(&desc, DPOPEN_JOIN);
     if (m_hRes < 0)
@@ -1528,7 +1533,7 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
     EnumAddress(buf, size, &addressArray);
     for (unsigned long i = 0; i < addressArray.GetCount(); ++i) {
         CDPlayAddressElement* elem = addressArray.Get(i);
-        if (memcmp(&elem->m_guid, &DPAID_INet, sizeof(GUID)) == 0) {
+        if (elem->m_guid == DPAID_INet) {
             strcpy(sIPAddress, reinterpret_cast<char*>(elem->m_pData));
             break;
         }
@@ -1553,7 +1558,8 @@ DC_ADDRESS(0x08bbc4, 0x18)
 DC_LOC(1948, 6)
 int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(lpContext)->AddSessionEnum(lpDPSessionDesc, dwFlags);
+    CDPlay* dplay = static_cast<CDPlay*>(lpContext);
+    return dplay->AddSessionEnum(lpDPSessionDesc, dwFlags);
 }
 
 VA(0x00499e70, 0x2B)
