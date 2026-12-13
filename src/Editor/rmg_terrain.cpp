@@ -1682,25 +1682,25 @@ bool TTerrainPlacementOp::_TImpl::hasMultipleAdjSimilarSpans(const TTilePoint& p
     u32 first = 0;
     u32 direction;
     while (matches[first]) {
-        first = (first + 1) % TILE_DIR_COUNT;
+        first = (first + 1) & 7;
         if (first == 0)
             return false;
     }
     direction = first;
     do {
-        direction = (direction + 1) % TILE_DIR_COUNT;
+        direction = (direction + 1) & 7;
         if (direction == first)
             return false;
     } while (!matches[direction]);
     do {
-        direction = (direction + 1) % TILE_DIR_COUNT;
+        direction = (direction + 1) & 7;
         if (direction == first)
             return false;
     } while (matches[direction]);
     do {
         if (matches[direction])
             return true;
-        direction = (direction + 1) % TILE_DIR_COUNT;
+        direction = (direction + 1) & 7;
     } while (direction != first);
     return false;
 }
@@ -1883,17 +1883,17 @@ MAC_ADDRESS(0x257f68, 0xd4)
 void TTerrainPlacementOp::_TImpl::finish()
 {
     do {
-        while (m_repairPoints.size()) {
+        while (!m_repairPoints.empty()) {
             TTilePoint point = *m_repairPoints.begin();
             _validateTile(point);
         }
-        while (m_otherTerrainPoints.size()) {
+        while (!m_otherTerrainPoints.empty()) {
             TTilePoint point = *m_otherTerrainPoints.begin();
             m_otherTerrainPoints.erase(point);
             if (isInvalid(point))
                 _placeTile(point);
         }
-    } while (m_repairPoints.size());
+    } while (!m_repairPoints.empty());
     _processTransitions();
 }
 
