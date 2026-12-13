@@ -1598,11 +1598,11 @@ bool type_AI_player::purchase_building(
                     || currentTown->HasBuilding(building, true)
                     || building == HOLY_GRAIL_ID) {
                     basic_value[building] = -1;
-                    continue;
+                } else {
+                    basic_value[building] = value_of_building(
+                        currentTown, H3_ENUM_DECODE(type_building_id, building),
+                        prohibited_creatures, extra_costs[building]);
                 }
-                basic_value[building] = value_of_building(
-                    currentTown, H3_ENUM_DECODE(type_building_id, building),
-                    prohibited_creatures, extra_costs[building]);
             }
 
             memset(full_value, 0, sizeof(full_value));
@@ -2055,11 +2055,10 @@ MAC_ADDRESS(0x02fa08, 0xc8)
 void type_AI_creature_swapper::update_alignments()
 {
     alignment_count = army->GetAlignments(alignments);
-    if (!m_hasAngelicAlliance) {
-        return;
-    }
-    for (int alignment = 0; alignment < kNumTownTypes; ++alignment) {
-        if (alignments[alignment + 1] != 0) {
+    if (m_hasAngelicAlliance) {
+        for (int alignment = 0; alignment < kNumTownTypes; ++alignment) {
+            if (alignments[alignment + 1] == 0)
+                continue;
             int other = normalizeAlignment(alignment);
             if (other != alignment) {
                 if (alignments[other + 1] > 0) {
@@ -2186,6 +2185,8 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
     improvement = calculate_improvement(current_hero, second_hero);
     AI_consolidate_army(*army);
     dump_extra_creature();
+    // SoD 3.1 (/Od 0x45c8d0) keeps each swap's result in a local tested by
+    // the loop; written so, buy_creatures drops to 99.59%.
     do {
     } while (do_best_swap(adjacent_army->GetNumArmies() > 1) > 0);
     AI_arrange_army(*army);
@@ -4846,7 +4847,7 @@ long type_base_necromancy_artifact::get_value(
     }
     if (effect <= 0)
         return 0;
-    return owner->heroArmy.get_AI_value() * effect / 250;
+    return effect * owner->heroArmy.get_AI_value() / 250;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -5125,12 +5126,12 @@ DC_LOC(5387, 13)
 long type_antimorale_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     long army = owner->heroArmy.get_AI_value();
-    long result = static_cast<long>(AI_value_of_morale(0, 2) * army);
+    long result = static_cast<long>(army * AI_value_of_morale(0, 2));
     if (exact)
         return result;
     int morale = owner->GetMorale(NULL, false, true);
     if (morale > 0)
-        result = static_cast<long>(AI_value_of_morale(morale, -morale) * army + result);
+        result = static_cast<long>(result + army * AI_value_of_morale(morale, -morale));
     return result;
 }
 
@@ -5153,12 +5154,12 @@ DC_LOC(5413, 13)
 long type_antiluck_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     long army = owner->heroArmy.get_AI_value();
-    long result = static_cast<long>(AI_value_of_luck(0, 2) * army);
+    long result = static_cast<long>(army * AI_value_of_luck(0, 2));
     if (exact)
         return result;
     int luck = owner->GetLuck(NULL, false, true);
     if (luck > 0)
-        result = static_cast<long>(AI_value_of_luck(luck, -luck) * army + result);
+        result = static_cast<long>(result + army * AI_value_of_luck(luck, -luck));
     return result;
 }
 
@@ -5321,8 +5322,7 @@ long type_spell_artifact::get_value(const hero* owner, bool equipped,
     type_spellvalue caster(owner);
     if (!caster.can_cast_spells())
         return 0;
-    long value = caster.get_raw_spell_value(m_spell);
-    return value;
+    return caster.get_raw_spell_value(m_spell);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -5350,7 +5350,7 @@ long type_shooter_bonus_artifact::get_value(const hero* owner, bool, bool) const
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy))
             total += akCreatureTypeTraits[type].AI_value * owner->heroArmy.numTroops[i];
     }
-    return m_bonus * total / 100;
+    return total * m_bonus / 100;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -5666,10 +5666,13 @@ long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
     if (artifact.type == eArtifactNone)
         return 0;
     playerData* player = &gpGame->player[player_id];
+    int i;
+    hero* currentHero;
+    long value;
     long best = 10;
-    for (int i = 0; i < player->numHeroes; ++i) {
-        hero* currentHero = gpGame->GetHero(player->heroes[i]);
-        long value = AI_get_equip_value(artifact, currentHero, false);
+    for (i = 0; i < player->numHeroes; ++i) {
+        currentHero = gpGame->GetHero(player->heroes[i]);
+        value = AI_get_equip_value(artifact, currentHero, false);
         if (value > best)
             best = value;
     }
@@ -5694,10 +5697,10 @@ void AI_equip_artifacts(hero* our_hero)
     int backpackSlot = our_hero->get_last_backpack_index() + 1;
     while (backpackSlot-- > 0) {
         artifact = our_hero->get_backpack(backpackSlot);
-        if (artifact.type != eArtifactNone
-            && add_artifact(our_hero, artifact, base_value, NULL, 19, NULL, 0)) {
+        if (artifact.type == eArtifactNone)
+            continue;
+        if (add_artifact(our_hero, artifact, base_value, NULL, 19, NULL, 0))
             our_hero->remove_backpack_artifact(backpackSlot);
-        }
     }
 }
 
