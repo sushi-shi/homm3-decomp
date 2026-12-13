@@ -8678,8 +8678,8 @@ int game::ExperienceValueOfStack(const armyGroup* whichGroup, const hero* whichH
     int expValue = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (whichGroup->numTroops[i] > 0)
-            expValue += akCreatureTypeTraits[whichGroup->armies[i]].hitPoints
-                     * whichGroup->numTroops[i];
+            expValue += whichGroup->numTroops[i]
+                     * akCreatureTypeTraits[whichGroup->armies[i]].hitPoints;
     }
     if (whichHero)
         expValue += 500;
@@ -8903,13 +8903,13 @@ MAC_ADDRESS(0x0e2024, 0x1bc)  // DC name/order + retail map/vector/string shape
 DC_LOC(9833, 74)
 void game::ProcessOnMapTowns()
 {
-    int numMapLayers;
-    town* currTown;
     int x;
     int y;
-    NewmapCell* tempCell;
     int z;
     TownExtra* townExtra;
+    town* currTown;
+    NewmapCell* tempCell;
+    int numMapLayers;
     int townnum;
     int owner;
 
@@ -8939,6 +8939,9 @@ void game::ProcessOnMapTowns()
 
                     if (tempCell->type == RANDOM_TOWN) {
                         tempCell->type = TOWN;
+                        // Dead in retail (never read; SoD 3.1 /Od 0x552bf0,
+                        // unconfirmed in Complete): the owner copy.
+                        owner = townExtra->playerOwner;
                         tempCell->objectIndex = townExtra->townType;
                         ConvertObject(tempCell);
                     }
