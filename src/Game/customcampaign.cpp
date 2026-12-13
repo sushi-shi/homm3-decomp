@@ -538,7 +538,7 @@ MAC_ADDRESS(0x092800, 0x28)
 void t_start_building_bonus::setTown(int town)
 {
     m_town = town;
-    m_building = g_eventBuildingIds[town][m_building];
+    m_building = g_eventBuildingIds[m_town][m_building];
 }
 
 MAC_ADDRESS(0x092828, 0x8)
@@ -2004,9 +2004,9 @@ void TCampaignBrief::ScenarioStruct::applyMapHeader(NewSMapHeader* mapHeader)
 MAC_ADDRESS(0x096060, 0x50)
 bool TCampaignBrief::ScenarioStruct::usesCrossoverPool(int pool) const
 {
-    if (hasMap())
-        return m_options->canUseCrossoverPool(this, pool);
-    return false;
+    if (!hasMap())
+        return false;
+    return m_options->canUseCrossoverPool(this, pool);
 }
 
 // Complete-only, reached only from CampaignHeaderStruct::Load's creation
@@ -2080,7 +2080,7 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
     m_name = readLengthPrefixedString(infile);
 
     // Native 0x9611c/0x96154 decode the size and zero-filled bit word.
-    m_mapDataSize = readLittleEndianValue<int>(infile);
+    m_mapDataSize = readValue<int>(infile);
 
     int prerequisiteBits = 0;
     infile->read(&prerequisiteBits, (numScenarios + 7) / 8);
@@ -2345,7 +2345,7 @@ bool TCampaignBrief::CampaignHeaderStruct::load()
     {
         TGzInflateBuf inflateBuf(m_stream);
         TStreamBufFile streamFile(&inflateBuf);
-        m_campaignVersion = readLittleEndianValue<int>(&streamFile);
+        m_campaignVersion = readValue<int>(&streamFile);
         if (m_campaignVersion < 4) {
             m_fileError = CAMPAIGN_FILE_VERSION_UNSUPPORTED;
             return false;
@@ -2390,7 +2390,8 @@ VA(0x00488ee0, 0x1D)
 MAC_ADDRESS(0x097548, 0x44)
 void TCampaignBrief::CampaignHeaderStruct::startMusic()
 {
-    gpSoundManager->StartMP3(g_campaignMusicTraits[m_campaignMusic].m_name, 0, true);
+    const char* name = g_campaignMusicTraits[m_campaignMusic].m_name;
+    gpSoundManager->StartMP3(name, 0, true);
 }
 
 // Mac retains this shared prerequisite check; both the start-option
@@ -2431,9 +2432,14 @@ void TCampaignBrief::CampaignHeaderStruct::getAvailableScenarios(
 MAC_ADDRESS(0x0976c4, 0x3c)
 void TCampaignBrief::ScenarioStruct::playText(bool epilogue)
 {
-    MapTextStruct* text = epilogue ? m_epilogue : m_prologue;
-    if (text)
-        text->play();
+    MapTextStruct* text;
+    if (epilogue)
+        text = m_epilogue;
+    else
+        text = m_prologue;
+    if (text == NULL)
+        return;
+    text->play();
 }
 
 VA(0x00488fb0, 0x528)
@@ -2649,7 +2655,8 @@ MAC_ADDRESS(0x097dbc, 0x64)
 void TCampaignBrief::CampaignHeaderStruct::playScenarioText(int which, bool epilogue)
 {
     gpSoundManager->StopAllSamples(1);
-    m_scenarios[which]->playText(epilogue);
+    ScenarioStruct* scenario = m_scenarios[which];
+    scenario->playText(epilogue);
 }
 
 VA(0x004894e0, 0x1D)
@@ -2683,9 +2690,9 @@ void CampaignScenarioInfo::read(TAbstractFile* infile)
 MAC_ADDRESS(0x097f74, 0xf0)
 void CampaignScenarioInfo::write(TAbstractFile* outfile) const
 {
-    writeValue<char>(outfile, m_completed);
-    writeValue<int>(outfile, m_days);
-    writeValue<int>(outfile, m_score);
+    writeValue<unsigned char>(outfile, m_completed);
+    writeValue<unsigned int>(outfile, m_days);
+    writeValue<unsigned int>(outfile, m_score);
     writeValue<char>(outfile, m_completeOrder);
     writeValue<char>(outfile, m_index);
 }
@@ -3002,16 +3009,14 @@ VA(0x0048a270, 0x2F)
 MAC_ADDRESS(0x098bf0, 0x34)
 void SCampaign::playScenarioPrologue(TCampaignBrief::CampaignHeaderStruct* header)
 {
-    int map = iCurMap;
-    header->playScenarioText(map, false);
+    header->playScenarioText(iCurMap, false);
 }
 
 VA(0x0048a2a0, 0x70)
 MAC_ADDRESS(0x098c24, 0x8c)
 void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* header)
 {
-    int map = iCurMap;
-    header->playScenarioText(map, true);
+    header->playScenarioText(iCurMap, true);
     if (iCurrentCampaign == CAMPAIGN_NEUTRAL1 && m_mapScores[0].m_completed
         && m_mapScores[1].m_completed && !m_mapScores[2].m_completed) {
         header->playScenarioText(2, false);
@@ -3137,6 +3142,10 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
         // Retail 0x48a406..0x48a41f copies 4+2+1 bytes: only the seven
         // built-in campaigns are promoted from the legacy eight-slot array.
+        //
+        // SoD 3.1 (replaced in Complete): a loop over the same seven flags,
+        // `for (i = 0; i < CAMPAIGN_AB; ++i) bCampaignCompleted[i] =
+        // saved.m_campaignCompleted[i];` (Chinese SoD 3.1 /Od 0x4f5ab0).
         memcpy(bCampaignCompleted, saved.m_campaignCompleted, CAMPAIGN_AB);
 
         m_mapScores.resize(saved.m_numScenarios);
@@ -3241,50 +3250,41 @@ MAC_ADDRESS(0x09960c, 0x3b4)  // link-order successor of LegacyCampaignHero's ct
 void SCampaign::save(TAbstractFile* outfile)
 {
     unsigned int index;
+    unsigned int inner;
 
-    writeValue<char>(outfile, bIsCheater);
-    writeValue<char>(outfile, bSecretActive);
-    writeValue<char>(outfile, iCurMap);
-    writeValue<char>(outfile, iCurrentCampaign);
+    writeValue<unsigned char>(outfile, bIsCheater);
+    writeValue<unsigned char>(outfile, bSecretActive);
+    writeValue<unsigned char>(outfile, iCurMap);
+    writeValue<unsigned char>(outfile, iCurrentCampaign);
     writeValue<char>(outfile, NumMapRegions);
     writeValue<char>(outfile, m_crossoverArrayIndex);
     writeValue<char>(outfile, briefing_choice);
 
-    writeLittleEndianCopy<int>(outfile, CampaignFilename.length());
-    outfile->write(CampaignFilename.c_str(), CampaignFilename.length());
+    type_quest::writeText(outfile, CampaignFilename);
     outfile->write(bCampaignCompleted, sizeof(bCampaignCompleted));
 
-    writeValue<char>(outfile, m_mapScores.size());
-    for (index = 0; index < m_mapScores.size();
-         ++index) {
+    writeValue<unsigned char>(outfile, m_mapScores.size());
+    for (index = 0; index < m_mapScores.size(); ++index)
         m_mapScores[index].write(outfile);
-    }
 
-    writeValue<char>(outfile, carryover_pool.size());
+    writeValue<unsigned char>(outfile, carryover_pool.size());
     for (index = 0; index < carryover_pool.size(); ++index) {
         std::vector<hero>& heroPool = carryover_pool[index];
-        writeValue<char>(outfile, heroPool.size());
-
-        for (unsigned int whichHero = 0;
-             whichHero < heroPool.size(); ++whichHero)
-            heroPool[whichHero].save(outfile);
+        writeValue<unsigned char>(outfile, heroPool.size());
+        for (inner = 0; inner < heroPool.size(); ++inner)
+            heroPool[inner].save(outfile);
 
         std::vector<type_artifact>& artifactPool = carryover_artifact[index];
-        writeLittleEndianCopy<unsigned short>(outfile, artifactPool.size());
-        for (unsigned int whichArtifact = 0;
-             whichArtifact < artifactPool.size(); ++whichArtifact) {
-            writeLittleEndianCopy<short>(
-                outfile, artifactPool[whichArtifact].type);
-            writeLittleEndianCopy<short>(outfile, artifactPool[whichArtifact].spell);
+        writeValue<unsigned short>(outfile, artifactPool.size());
+        for (inner = 0; inner < artifactPool.size(); ++inner) {
+            writeValue<short>(outfile, artifactPool[inner].type);
+            writeValue<short>(outfile, artifactPool[inner].spell);
         }
     }
 
-    writeValue<char>(outfile, assigned_carryover.size());
-    for (index = 0; index < assigned_carryover.size();
-         ++index) {
-        writeLittleEndianCopy<short>(
-            outfile, static_cast<short>(assigned_carryover[index]));
-    }
+    writeValue<unsigned char>(outfile, assigned_carryover.size());
+    for (inner = 0; inner < assigned_carryover.size(); ++inner)
+        writeValue<short>(outfile, assigned_carryover[inner]);
 }
 
 // SCampaign::Load's retained Dinkumware helper cluster.
