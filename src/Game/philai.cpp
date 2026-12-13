@@ -1864,8 +1864,8 @@ static long value_of_war_factory(const hero* current_hero,
     for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (gpCurPlayer->resources[resource] < costs[resource])
             return 0;
-        resourceCost += costs[resource]
-            * gpCurPlayer->ai.resource_value[resource];
+        resourceCost += gpCurPlayer->ai.resource_value[resource]
+            * costs[resource];
     }
 
     if (move_cost <= 500)
@@ -2875,10 +2875,10 @@ MAC_ADDRESS(0x13f1d4, 0x80)
 DC_LOC(551, 4)
 static long value_of_war_factory(const hero* current_hero, long move_cost)
 {
-    return value_of_war_factory(current_hero, eArtifactFirstAidTent,
-                                move_cost)
-        + value_of_war_factory(current_hero, eArtifactAmmoCart, move_cost)
-        + value_of_war_factory(current_hero, eArtifactBallista, move_cost);
+    return value_of_war_factory(current_hero, eArtifactBallista, move_cost)
+        + value_of_war_factory(current_hero, eArtifactFirstAidTent,
+                               move_cost)
+        + value_of_war_factory(current_hero, eArtifactAmmoCart, move_cost);
 }
 
 VA(0x00529810, 0x7c)
@@ -2907,8 +2907,9 @@ static long value_of_custom_item(const hero* current_hero, NewmapCell* cell, lon
 {
     TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
     if (treasure->HasCustomGuardians)
-        return AI_value_of_combat(current_hero, NULL, treasure->Guardians, NULL, cell)
-            + item_value;
+        return item_value
+            + AI_value_of_combat(current_hero, NULL, treasure->Guardians,
+                                 NULL, cell);
     return item_value;
 }
 
@@ -3226,7 +3227,7 @@ MAC_ADDRESS(0x1442f8, 0x28)
 DC_LOC(2784, 3)
 static int ValueOfPowerSchool(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->extraInfo) & current_hero->PowerSchoolFlags)
+    if (current_hero->PowerSchoolFlags & (1 << cell->extraInfo))
         return 0;
     return current_hero->get_value_of_power();
 }
@@ -3441,7 +3442,7 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
     int value = 0;
     if (!(current_hero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         short movementValue = static_cast<short>(
-            (8 - gpGame->day) * stables_bonus / 2);
+            stables_bonus * (8 - gpGame->day) / 2);
         if (move_cost >= movementValue) {
             move_cost -= movementValue;
             value = 50;
@@ -3451,8 +3452,8 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
         }
     }
 
-    return ComputeUpgradeValue(const_cast<hero*>(current_hero),
-                               eCreatureCavalier, eCreatureChampion) + value;
+    return value + ComputeUpgradeValue(const_cast<hero*>(current_hero),
+                                       eCreatureCavalier, eCreatureChampion);
 }
 
 VA(0x0052ab80, 0x505)
