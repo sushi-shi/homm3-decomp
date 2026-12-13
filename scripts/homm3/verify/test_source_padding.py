@@ -3,9 +3,13 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from unittest.mock import patch
 
+from homm3.build import normalized_freshness as provenance
 from homm3.build.test_eh_handler_normalization import (
     FixtureSection, _coff, _section_aux, _symbol)
+from homm3.core import compile_receipt
+from homm3.core.images import path as image_path
 from homm3.delink.coffx import Obj
 from homm3.verify import source_padding
 from homm3.verify.shared_initializers import proposals
@@ -41,6 +45,118 @@ def retail(payloads, relocations=()):
 
 def bytes_at(start, payload):
     return {start + i: b for i, b in enumerate(payload)}
+
+
+class CompilerAliasTests(unittest.TestCase):
+    claim = '__h3cg$unit$static_dtor$item'
+
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        for directory in ('bin', 'config', image_path('build/gen'),
+                          image_path('build/objdiff/base'), image_path('build/objdiff/normalized/base')):
+            (root / directory).mkdir(parents=True)
+        self.tool = root / 'transform.py'
+        self.tool.write_text('transform')
+        self.enterContext(patch.object(provenance, 'implementation_inputs',
+                                       return_value={'tool:transform': self.tool}))
+        self.project = SimpleNamespace(root=root, toolchain=root, includes=[],
+            manifest={'unit': [dict(unit='unit', source='unit.cpp', flags='release')],
+                      'flags': {'release': []}})
+        source, config = root / 'unit.cpp', root / 'config/project.toml'
+        source.write_text('source')
+        config.write_text('config')
+        self.raw = root / image_path('build/objdiff/base/unit.obj')
+        self.raw.write_bytes(_coff((FixtureSection('.text', BODY, ()),),
+                                    (_symbol('_$E15', 0, 1, 0x20, 2),)))
+        compile_receipt.publish(self.raw, compile_receipt.snapshot([source, config]), [])
+        self.output = root / image_path('build/objdiff/normalized/base/unit.obj')
+        self.output.write_bytes(b'normalized')
+        self.sidecar = self.output.with_suffix('.symbols.tsv')
+        self.sidecar.write_text('original_name\tcanonical_name\tfamily\n'
+                                f'_$E15\t{self.claim}\tcompgen\n')
+        self.manifest = root / image_path('build/gen/compgen_claims.tsv')
+        self.manifest.write_text(self.claim)
+        self.inputs = {'raw': self.raw, 'compgen_manifest': self.manifest}
+        provenance.write_stamp(self.output, self.inputs)
+
+    def load(self):
+        objects = source_padding.Objects(self.project)
+        self.assertIsNotNone(objects.get('unit'))
+        return objects
+
+    def test_truncated_or_unreadable_object_cannot_supply_a_witness(self):
+        with patch.object(source_padding, 'Obj', side_effect=FileNotFoundError):
+            self.assertIsNone(source_padding.Objects(self.project).get('unit'))
+        self.raw.write_bytes(b'\x4c')
+        with patch.object(source_padding, 'Obj') as parse:
+            self.assertIsNone(source_padding.Objects(self.project).get('unit'))
+            parse.assert_not_called()
+
+    def test_only_successful_alias_lookups_need_normalization_at_recheck(self):
+        with patch.object(provenance, 'freshness_problems', wraps=provenance.freshness_problems) as check:
+            objects = self.load()
+            self.assertEqual(objects.fresh(), {'unit'})
+            check.assert_not_called()
+            for _ in range(2):
+                self.assertEqual(objects.compgen_symbol('unit', self.claim), '_$E15')
+            self.assertEqual(check.call_count, 1)
+            self.assertEqual(objects.fresh(), {'unit'})
+            self.assertEqual(check.call_count, 2)
+        self.manifest.write_text('changed')
+        self.assertEqual(objects.fresh(), set())
+        objects = self.load()
+        self.assertIsNone(objects.compgen_symbol('unit', self.claim))
+        self.assertEqual(objects.fresh(), {'unit'})
+
+    def test_manifest_output_sidecar_and_transform_must_be_current(self):
+        for path in (self.manifest, self.output, self.sidecar, self.tool):
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                path.write_bytes(original + b'\n')
+                self.assertIsNone(self.load().compgen_symbol('unit', self.claim))
+                path.write_bytes(original)
+
+    def test_nested_input_changes_invalidate_an_unchanged_manifest(self):
+        claims = self.manifest.with_name('source.tsv')
+        claims.write_text('original')
+        provenance.write_stamp(self.manifest, {'claims': claims})
+        self.assertEqual(self.load().compgen_symbol('unit', self.claim), '_$E15')
+        claims.write_text('changed')
+        self.assertIsNone(self.load().compgen_symbol('unit', self.claim))
+
+    def test_restamping_a_different_raw_object_cannot_rebind_a_loaded_receipt(self):
+        objects = self.load()
+        self.raw.write_bytes(b'recompiled')
+        provenance.write_stamp(self.output, self.inputs)
+        self.assertIsNone(objects.compgen_symbol('unit', self.claim))
+
+    def test_identical_bytes_at_another_input_path_are_not_a_receipt(self):
+        for role, path in self.inputs.items():
+            with self.subTest(role=role):
+                other = path.with_name('other' + path.suffix)
+                other.write_bytes(path.read_bytes())
+                provenance.write_stamp(self.output, {**self.inputs, role: other})
+                self.assertIsNone(self.load().compgen_symbol('unit', self.claim))
+
+    def test_unstamped_sidecar_and_missing_manifest_role_are_rejected(self):
+        provenance.write_stamp(self.output, {'raw': self.raw})
+        self.assertIsNone(self.load().compgen_symbol('unit', self.claim))
+        data = self.sidecar.read_bytes()
+        self.sidecar.unlink()
+        provenance.write_stamp(self.output, self.inputs)
+        self.sidecar.write_bytes(data)
+        self.assertIsNone(self.load().compgen_symbol('unit', self.claim))
+
+    def test_alias_is_one_to_one_and_cannot_be_replaced_during_comparison(self):
+        original = self.sidecar.read_text()
+        objects = self.load()
+        self.assertEqual(objects.compgen_symbol('unit', self.claim), '_$E15')
+        for raw, claim in (('_$E17', self.claim), ('_$E15', self.claim + 'Other')):
+            with self.subTest(raw=raw):
+                self.sidecar.write_text(original + f'{raw}\t{claim}\tcompgen\n')
+                provenance.write_stamp(self.output, self.inputs)
+                self.assertIsNone(self.load().compgen_symbol('unit', self.claim))
+        self.assertEqual(objects.fresh(), set())
 
 
 class FunctionPaddingTests(unittest.TestCase):

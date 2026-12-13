@@ -10,10 +10,12 @@ without a matching emitted section the gap stays missing.
 from __future__ import annotations
 
 from bisect import bisect_right
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from hashlib import sha256
+import struct
 
+from homm3.build import normalized_freshness
 from homm3.core import compile_receipt, msvc_names
 from homm3.core import object_receipt
 from homm3.delink.coffx import Obj
@@ -44,6 +46,8 @@ class Objects:
                          if p.is_file() and p.suffix.lower() in ('.exe', '.dll')]
         self.scan = scan_header_deps
         self.hashes, self.loaded, self.receipts, self.aliases = {}, {}, {}, {}
+        self.normalization = normalized_freshness.ValidationContext()
+        self.used_aliases = {}
 
     def path(self, unit):
         return self.project.root / _image_path(f'build/objdiff/base/{unit}.obj')
@@ -62,46 +66,78 @@ class Objects:
         flags = self.project.manifest['flags'][spec['flags']]
         inputs = object_receipt.current(path, flags=flags, required=required,
                                         hashes=self.hashes)
-        obj = Obj(path)
-        if inputs is None or compile_receipt.digest(path) != sha256(obj.buf).hexdigest():
+        if inputs is None:
             return None
-        self.receipts[unit] = (path, flags, inputs, sha256(obj.buf).hexdigest())
-        self.loaded[unit] = inspect(obj)
+        try:
+            obj = Obj(path)
+            digest = sha256(obj.buf).hexdigest()
+            if compile_receipt.digest(path) != digest:
+                return None
+            self.loaded[unit] = inspect(obj)
+        except (OSError, ValueError, struct.error, IndexError):
+            return None
+        self.receipts[unit] = (path, flags, inputs, digest)
         return self.loaded[unit]
 
-    def compgen_symbol(self, unit, name):
-        """Raw emitted name for a compiler-function claim, or None.
-
-        Normalization renames anonymous compiler functions (`$E<n>`) to the
-        source claim's `__h3cg$` spelling and records the pair in its sidecar.
-        The pair is used only when the stamp names this exact raw object and
-        the sidecar content is the stamped one.
-        """
-        import csv
+    def _alias_stamp(self, unit, context):
+        """The normalized copy must descend from our raw object and claim manifest."""
         import json
+        output = self.project.root / _image_path(f'build/objdiff/normalized/base/{unit}.obj')
+        manifest = self.project.root / _image_path('build/gen/compgen_claims.tsv')
+        raw, _, _, digest = self.receipts[unit]
+        try:
+            if normalized_freshness.freshness_problems(
+                    output, required_inputs={'raw': raw, 'compgen_manifest': manifest},
+                    context=context):
+                return None
+            stamp = json.loads(normalized_freshness.stamp_path(output).read_text())
+            if stamp['inputs']['raw']['sha256'] == digest and stamp.get('sidecar_sha256'):
+                return output.with_suffix('.symbols.tsv'), stamp
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        return None
+
+    def _compgen_aliases(self, unit):
+        import csv
+        import io
+        source = self._alias_stamp(unit, self.normalization)
+        if source is None:
+            return None, {}
+        sidecar, stamp = source
+        try:
+            data = sidecar.read_bytes()
+            if sha256(data).hexdigest() != stamp['sidecar_sha256']:
+                return None, {}
+            rows = csv.DictReader(io.StringIO(data.decode('utf-8')), delimiter='\t')
+            pairs = [(r['canonical_name'], r['original_name']) for r in rows
+                     if r['family'] == 'compgen']
+        except (OSError, ValueError, KeyError, csv.Error):
+            return None, {}
+        claims = Counter(claim for claim, raw in pairs)
+        emitted = Counter(raw for claim, raw in pairs)
+        return source, {claim: raw for claim, raw in pairs
+                        if claim and raw and claims[claim] == emitted[raw] == 1}
+
+    def compgen_symbol(self, unit, name):
+        """Unique raw symbol for a compiler-function claim in a current sidecar."""
+        if unit not in self.receipts:
+            return None
         if unit not in self.aliases:
-            self.aliases[unit] = {}
-            base = self.project.root / _image_path('build/objdiff/normalized/base')
-            stamp, sidecar = base / f'{unit}.obj.stamp.json', base / f'{unit}.symbols.tsv'
-            try:
-                record = json.loads(stamp.read_text())
-                raw = record['inputs']['raw']['sha256']
-                if (unit in self.receipts and raw == self.receipts[unit][3]
-                        and record['sidecar_sha256'] == compile_receipt.digest(sidecar)):
-                    with sidecar.open(newline='') as stream:
-                        for row in csv.DictReader(stream, delimiter='\t'):
-                            if row['family'] == 'compgen':
-                                self.aliases[unit].setdefault(
-                                    row['canonical_name'], set()).add(row['original_name'])
-            except (OSError, ValueError, KeyError):
-                pass
-        names = self.aliases[unit].get(name, set())
-        return next(iter(names)) if len(names) == 1 else None
+            self.aliases[unit] = self._compgen_aliases(unit)
+        source, names = self.aliases[unit]
+        symbol = names.get(name)
+        if symbol is not None:
+            self.used_aliases[unit] = source
+        return symbol
 
     def fresh(self):
         """Units whose receipts still hold after the whole comparison."""
         hashes, result = {}, set()
+        context = normalized_freshness.ValidationContext()
         for unit, (path, flags, inputs, object_hash) in self.receipts.items():
+            # A failed lookup leaves raw-only witnesses independent of normalization.
+            if unit in self.used_aliases and self._alias_stamp(unit, context) != self.used_aliases[unit]:
+                continue
             if (object_receipt.current(path, flags=flags, required=inputs,
                                        hashes=hashes) == inputs
                     and compile_receipt.digest(path) == object_hash):
