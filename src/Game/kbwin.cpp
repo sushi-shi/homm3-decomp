@@ -244,14 +244,15 @@ void Process1WindowsMessage()
 {
     MSG winMsg;
     insideProcessMessage = true;
-    while (1) {
+    for (;;) {
         if (PeekMessageA(&winMsg, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&winMsg);
             DispatchMessageA(&winMsg);
             continue;
         }
         if (IsIconic(hwndApp) && !gbRemoteOn) {
-            // FLAGGED FOR CLEANUP (accepted for 100%): a top-tested while (alone after a break, or nested in this if) measured 78.69%.
+            // Evidence: SoD 3.1 /Od (0x59a590) has this do-while after the
+            // if; a top-tested while measures 78.69%.
             do {
                 if (GetMessageA(&winMsg, NULL, 0, 0)) {
                     TranslateMessage(&winMsg);

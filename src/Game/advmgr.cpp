@@ -5227,31 +5227,32 @@ MAC_ADDRESS(0x012cf8, 0x2d0)
 DC_LOC(6699, 97)
 void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH)
-        return;
-    if (srcY >= MAP_HEIGHT && !gbAllBlack)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH
+        || (srcY >= MAP_HEIGHT && !gbAllBlack))
         return;
 
-    type_point point;
-    point = type_point(srcX, srcY, z);
-    GetCell(point);
-
-    int baseX = scrollX + destX * 32;
-    int baseY = scrollY + destY * 32;
+    int baseX;
+    int baseY;
+    NewmapCell* cell = GetCell(type_point(srcX, srcY, z));
+    int iCloudType = 0;
+    bool bDraw = false;
     bool bCloudFlip = false;
+
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY;
     int tilex = 0;
     int tiley = 0;
     int tilew = 32;
     int tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex = ADVENTURE_VIEW_LEFT - baseX;
-        tilew = baseX + 24;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley = -baseY;
-        tileh = baseY + 32;
+        tiley += -baseY;
+        tileh -= -baseY;
         baseY = 0;
     }
     if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
@@ -5261,19 +5262,19 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
     if (tilew <= 0 || tileh <= 0)
         return;
 
-    if (!gbAllBlack
-        && (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit))
-        return;
-
-    // FLAGGED FOR CLEANUP (accepted for 100%): nested `if (!gbAllBlack) { ... if (iCloudType) { ... return; } }` measured 47.72%.
-    do {
-        int iCloudType;
+    if (gbAllBlack || !(GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)) {
+        bDraw = true;
         if (gbAllBlack)
-            break;
-
-        iCloudType = GetCloudLookup(srcX, srcY, z);
-        if (!iCloudType)
-            break;
+            iCloudType = 0;
+        else
+            iCloudType = GetCloudLookup(srcX, srcY, z);
+        if (iCloudType == 0) {
+            int tile_id = ((srcX * 85 ^ srcY * 85) / 64) & 3;
+            starTileset->DrawShroudTile(
+                tile_id, tilex, tiley, tilew, tileh,
+                gpWindowManager->screenBitmap, baseX, baseY + 8, false, false);
+            return;
+        }
         if (iCloudType >= CLOUD_DRAW_FLIPPED_OFFSET) {
             bCloudFlip = true;
             iCloudType -= CLOUD_DRAW_FLIPPED_OFFSET;
@@ -5282,17 +5283,14 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
             && (srcX & 1))
             ++iCloudType;
         if (iCloudType == CLOUD_DRAW_FRAME_3 && (srcY & 1))
-            iCloudType = CLOUD_DRAW_FRAME_4;
+            ++iCloudType;
+    } else {
+        bDraw = false;
+    }
+    if (bDraw)
         cloudIcons->DrawShroudTile(
             iCloudType - 1, tilex, tiley, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8, bCloudFlip, false);
-        return;
-    } while (0);
-
-    int tile_id = ((srcX * 85 ^ srcY * 85) / 64) & 3;
-    starTileset->DrawShroudTile(
-        tile_id, tilex, tiley, tilew, tileh,
-        gpWindowManager->screenBitmap, baseX, baseY + 8, false, false);
 }
 
 // DC lines 6862/6871 retain hasFlag and GetCell. Points are

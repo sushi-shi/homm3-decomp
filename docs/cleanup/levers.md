@@ -787,20 +787,13 @@ add, the constructor measures 96.14%.
 
 ## Do-while loops kept for 100% (lane CL-DW2, issue #227, 2026-12-13)
 
-Three loops outside the archive code read as decompiler shapes, but their
-plain forms lose an exact function; each carries a `FLAGGED FOR CLEANUP`
-comment.
+One loop outside the archive code reads as a decompiler shape, but its
+plain form loses an exact function; it carries a `FLAGGED FOR CLEANUP`
+comment. Two more were first flagged here and then settled by the /Od
+SoD 3.1 build (see the recheck below): `advManager::DrawShroud`'s
+`do { } while (0)` is gone (the SoD body, /Od-exact and retail 100%), and
+`Process1WindowsMessage`'s if-plus-do-while is SoD's own code.
 
-- `advManager::DrawShroud`: the cloud tile is drawn inside `do { ... }
-  while (0)`, whose two `break`s fall through to the star tile. Nested
-  `if (!gbAllBlack) { ... if (iCloudType) { ...; return; } }` measured
-  47.72%: VC6 then places the cloud arm after the test, while the game
-  falls into the star tile and jumps to the cloud arm.
-- `Process1WindowsMessage`: the iconic wait is an `if` and a do-while
-  repeating the same test. A top-tested while, alone after a `break` or
-  nested in the `if`, measured 78.69% and drops `GameTime::Delay` and
-  `DelayTil` (which inline the pump) to 86.05/82.25%. The game tests
-  `IsIconic` once before the loop and again only at its bottom.
 - `type_AI_creature_swapper::do_swap`: an empty `do { } while
   (do_best_swap(...) > 0)`. `while (...) ;` measured 89.66%; naming the
   result as `do_purchase` does keeps `do_swap` exact but takes its inlining
