@@ -158,8 +158,10 @@ public:
     void DoSeerEvent(hero* current_hero, bool human_player);
 
 private:
-    // Dreamcast's DoEmptyDialog (dc 0x12d158) is written in place in
-    // DoSeerEvent's no-quest arm: SoD 3.1 /Od and Mac have no separate body.
+    // Dreamcast declaration (dc 0x12d158). The Windows source writes the
+    // empty-hut line in place in DoSeerEvent's no-quest arm: SoD 3.1 /Od and
+    // Mac have no separate body.
+    void DoEmptyDialog();
     // Dreamcast declarations. Complete handles the offer in DoSeerEvent
     // and reads the reward type through TSeerReward::getRewardType.
     void DoCompletionDialog(hero* current_hero, bool human_player);
