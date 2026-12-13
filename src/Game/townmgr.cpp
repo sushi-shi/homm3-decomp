@@ -1476,6 +1476,45 @@ void TTownScreenWindow::UpdateTownLocators()
     DrawWindow(false, 0x9b, 0xa3);
 }
 
+// Ordinary members proven by the DC declarations and calls; inlined in Main.
+DC_ADDRESS(0x16b030, 0x52)
+MAC_ADDRESS(0x1bd774, 0x90)
+DC_LOC(2526, 16)
+void TTownScreenWindow::DoTownKnob(bool up)
+{
+    playerData* player = gpGame->GetLocalPlayer();
+    if (up) {
+        if (topTown > 0)
+            topTown--;
+    } else {
+        if (topTown < player->numTowns - 3)
+            topTown++;
+    }
+    UpdateTownLocators();
+}
+
+// TTownScreenWindow::bonus_right_click (`(long id)`):
+// the growth-bonus popup, keyed by the BONUS INDEX (0..7), which is why
+// both the icon and the text row subtract their own first id.
+DC_ADDRESS(0x16b084, 0x62)
+MAC_ADDRESS(0x1bd804, 0xcc)
+DC_LOC(2547, 10)
+void TTownScreenWindow::bonus_right_click(long id)
+{
+    int creature = bonus_creatures[id];
+    if (creature != -1) {
+        widget* w = growth_bonus_icon[id];
+        // DC 0x16b0b2 calls widget::get_rclick_text; retail Main expands
+        // the same right-click/rollover fallback at both bonus arms.
+        int popupX = w->x + w->width;
+        int popupY = w->y;
+        const char* popupText = w->get_rclick_text();
+        NormalDialog(popupText,
+            NORMAL_DIALOG_POPUP, popupX, popupY,
+            RES_MONSTER, creature, -1, 0, -1, 0, -1, 0);
+    }
+}
+
 // The bonus-display formatter: one growth-bonus slot per built dwelling
 // plus Dungeon's summoning portal, each an icon (creature portrait), a
 // "+N" text, and a right-click breakdown of every growth modifier -
@@ -1744,6 +1783,22 @@ void CTownNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x1bf520, 0x70, IMPLICIT_DTOR, CTownNetMsgHandler)
 
+// DC 0x16b9f2 first evicts the console sprite cache, as in open/UnloadTown.
+DC_ADDRESS(0x16b9e4, 0xac)
+MAC_ADDRESS(0x1be520, 0xac)
+DC_LOC(2833, 20)
+void townManager::ChangeTown(bool fade)
+{
+    StartMouseThread();
+    SetupExtraStuff();
+    SetupTown(fade);
+    message msg;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = -1;
+    SetCommandAndText(msg);
+    StopMouseThread();
+}
+
 // The town page's bottom info row: the hall icon, the fort icon and the
 // gold line, broadcast one after another through the SAME message
 // record, and then the faction-bonus panel the page's own window owns.
@@ -1798,61 +1853,6 @@ void townManager::UpdateTownInfo()
     townWindow->BroadcastMessage(msg);
 
     townWindow->set_bonus_display(currTown);
-}
-
-// Ordinary members proven by the DC declarations and calls; inlined in Main.
-DC_ADDRESS(0x16b030, 0x52)
-MAC_ADDRESS(0x1bd774, 0x90)
-DC_LOC(2526, 16)
-void TTownScreenWindow::DoTownKnob(bool up)
-{
-    playerData* player = gpGame->GetLocalPlayer();
-    if (up) {
-        if (topTown > 0)
-            topTown--;
-    } else {
-        if (topTown < player->numTowns - 3)
-            topTown++;
-    }
-    UpdateTownLocators();
-}
-
-// TTownScreenWindow::bonus_right_click (`(long id)`):
-// the growth-bonus popup, keyed by the BONUS INDEX (0..7), which is why
-// both the icon and the text row subtract their own first id.
-DC_ADDRESS(0x16b084, 0x62)
-MAC_ADDRESS(0x1bd804, 0xcc)
-DC_LOC(2547, 10)
-void TTownScreenWindow::bonus_right_click(long id)
-{
-    int creature = bonus_creatures[id];
-    if (creature != -1) {
-        widget* w = growth_bonus_icon[id];
-        // DC 0x16b0b2 calls widget::get_rclick_text; retail Main expands
-        // the same right-click/rollover fallback at both bonus arms.
-        int popupX = w->x + w->width;
-        int popupY = w->y;
-        const char* popupText = w->get_rclick_text();
-        NormalDialog(popupText,
-            NORMAL_DIALOG_POPUP, popupX, popupY,
-            RES_MONSTER, creature, -1, 0, -1, 0, -1, 0);
-    }
-}
-
-// DC 0x16b9f2 first evicts the console sprite cache, as in open/UnloadTown.
-DC_ADDRESS(0x16b9e4, 0xac)
-MAC_ADDRESS(0x1be520, 0xac)
-DC_LOC(2833, 20)
-void townManager::ChangeTown(bool fade)
-{
-    StartMouseThread();
-    SetupExtraStuff();
-    SetupTown(fade);
-    message msg;
-    msg.id = MESSAGE_WIDGET;
-    msg.codeY = -1;
-    SetCommandAndText(msg);
-    StopMouseThread();
 }
 
 // Putting a town on the screen. The page's five text/icon widgets are
@@ -4907,49 +4907,6 @@ int ExitTownManager(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// Mac 0x1d20a8 calls town::SwapHeroes (0x1b3910).
-DC_ADDRESS(0x176b88, 0x66)
-MAC_ADDRESS(0x1d207c, 0x74)
-DC_LOC(6778, 12)
-void townManager::SwapHeroes()
-{
-    if (!gpCurPlayer->IsLocalHuman())
-        return;
-
-    currTown->SwapHeroes();
-    delete heroStrip;
-    heroStrip = NULL;
-    delete garrisonStrip;
-    garrisonStrip = NULL;
-    NewStrips();
-}
-
-// townManager::DrawTown (`(int update, int incFrame,
-// bool drawHotspots)`): the panorama repaint. The DC body clears the
-// zBuffer only when hotspots are drawn, paints the border, then walks
-// the objects; `update` is unused there and flushes the panorama band
-// here - the PC build also polls the mixer between objects.
-// RedrawTownScreen dc 0x176eb0 calls DrawTown(0, 1, 1); Main's pacing tick
-// is (1, 1, 0).
-DC_ADDRESS(0x177044, 0x76)
-MAC_ADDRESS(0x1d25c4, 0xb8)
-DC_LOC(6931, 19)
-void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
-{
-    if (drawHotspots)
-        ZeroMemory(townWindow->zBuffer,
-                   WINDOW_SCREEN_WIDTH * WINDOW_SCREEN_HEIGHT
-                       * sizeof(townWindow->zBuffer[0]));
-    panorama->Draw2();
-    PollSound();
-    for (int i = 0; i < numObjects; i++) {
-        objects[i]->Draw(incFrame, drawHotspots);
-        PollSound();
-    }
-    if (update)
-        gpWindowManager->UpdateScreen(0, 0, 800, 374);
-}
-
 // Retail 0x5d3bd0 retains DoSkeletonTransformer (depth-1 site, budget 8377;
 // the helper's callee cost must exceed C1's 175 save limit, see its comment).
 // Locals keep their DC CodeView names (cTemp, thisPlayer, msgReceived,
@@ -5807,6 +5764,23 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
     lastHover = -1;
 }
 
+// Mac 0x1d20a8 calls town::SwapHeroes (0x1b3910).
+DC_ADDRESS(0x176b88, 0x66)
+MAC_ADDRESS(0x1d207c, 0x74)
+DC_LOC(6778, 12)
+void townManager::SwapHeroes()
+{
+    if (!gpCurPlayer->IsLocalHuman())
+        return;
+
+    currTown->SwapHeroes();
+    delete heroStrip;
+    heroStrip = NULL;
+    delete garrisonStrip;
+    garrisonStrip = NULL;
+    NewStrips();
+}
+
 // Moving the town's visiting hero into the garrison. Only the local
 // human runs it at all - a remote or computer player reaches the same
 // state through the network path - and the move can be refused, which
@@ -5943,6 +5917,32 @@ void townManager::ResetStrips()
     gpWindowManager->BroadcastMessage(
         MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TTownScreenWindow::DIVIDE_ID,
         widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
+}
+
+// townManager::DrawTown (`(int update, int incFrame,
+// bool drawHotspots)`): the panorama repaint. The DC body clears the
+// zBuffer only when hotspots are drawn, paints the border, then walks
+// the objects; `update` is unused there and flushes the panorama band
+// here - the PC build also polls the mixer between objects.
+// RedrawTownScreen dc 0x176eb0 calls DrawTown(0, 1, 1); Main's pacing tick
+// is (1, 1, 0).
+DC_ADDRESS(0x177044, 0x76)
+MAC_ADDRESS(0x1d25c4, 0xb8)
+DC_LOC(6931, 19)
+void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
+{
+    if (drawHotspots)
+        ZeroMemory(townWindow->zBuffer,
+                   WINDOW_SCREEN_WIDTH * WINDOW_SCREEN_HEIGHT
+                       * sizeof(townWindow->zBuffer[0]));
+    panorama->Draw2();
+    PollSound();
+    for (int i = 0; i < numObjects; i++) {
+        objects[i]->Draw(incFrame, drawHotspots);
+        PollSound();
+    }
+    if (update)
+        gpWindowManager->UpdateScreen(0, 0, 800, 374);
 }
 
 VA(0x005d55c0, 0x578)

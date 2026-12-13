@@ -908,26 +908,6 @@ static void move_all_heroes(long player_id, long* danger_zones)
     gpAdvManager->DemobilizeCurrHero(false, true);
 }
 
-// The what-if probe AI_set_hero_bonuses runs
-// six times: bump the valuer's power/duration/mana, re-ask the best spell
-// value, restore, and report the delta against the caller's baseline.
-// Defined here as the DC build does; every site is inlined.
-DC_ADDRESS(0x10fe64, 0x52)
-MAC_ADDRESS(0x141900, 0x90)
-DC_LOC(1699, 11)
-long type_spellvalue::get_value_of_increase(long base_value,
-    long power_change, long duration_change, long mana_change)
-{
-    power += power_change;
-    duration += duration_change;
-    mana += mana_change;
-    long increased = get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK);
-    power -= power_change;
-    duration -= duration_change;
-    mana -= mana_change;
-    return increased - base_value;
-}
-
 // Inlined into ValueOfStables with the Cavalier/Champion pair; an existing
 // destination stack scales the award by 1.2.
 DC_ADDRESS(0x1102e4, 0xac)
@@ -2271,47 +2251,6 @@ static const struct {
     { 4.53, 0.0,   4.53,  0.0 }
 };
 
-// Both builds cap the damage ratio, then the cast-count curve contribution.
-// Inlined in get_raw_spell_value's summoning arm.
-DC_ADDRESS(0x10f94c, 0x136)
-MAC_ADDRESS(0x1413ac, 0xb0)
-DC_LOC(1529, 26)
-long type_spellvalue::get_summoning_value(long damage, long times_castable) const
-{
-    double damage_ratio = static_cast<double>(damage * 10);
-    damage_ratio /= static_cast<double>(stack_value);
-    if (damage_ratio > 0.9)
-        damage_ratio = 0.9;
-    if (times_castable >= 14)
-        times_castable = 13;
-    double knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
-    if (knowledge_limit > 3.9)
-        knowledge_limit = 3.9;
-    return static_cast<long>(static_cast<double>(stack_value) * knowledge_limit);
-}
-
-// E:\\gamedcs\\philai.cpp:1610. Dreamcast preserves this helper boundary,
-// its one type_creature_value local, the seven-slot scan, push_back and the
-// descending sort; inlined into the constructor.
-DC_ADDRESS(0x10fc6c, 0x84)
-MAC_ADDRESS(0x141658, 0xd0)
-DC_LOC(1610, 17)
-void type_spellvalue::fill_creature_value_list()
-{
-    type_creature_value creature;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        creature.type = our_hero->heroArmy.armies[i];
-        if (creature.type != eCreatureNone) {
-            creature.amount = our_hero->heroArmy.numTroops[i];
-            creature.value = akCreatureTypeTraits[creature.type].AI_value
-                * creature.amount;
-            list.push_back(creature);
-        }
-    }
-    std::sort(list.begin(), list.end(),
-              std::greater<type_creature_value>());
-}
-
 VA(0x00526d40, 0x393)
 DC_ADDRESS(0x10f37c, 0x86)
 MAC_ADDRESS(0x140e1c, 0x174)  // anchor-global
@@ -2428,6 +2367,25 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
     return total / 700;
 }
 
+// Both builds cap the damage ratio, then the cast-count curve contribution.
+// Inlined in get_raw_spell_value's summoning arm.
+DC_ADDRESS(0x10f94c, 0x136)
+MAC_ADDRESS(0x1413ac, 0xb0)
+DC_LOC(1529, 26)
+long type_spellvalue::get_summoning_value(long damage, long times_castable) const
+{
+    double damage_ratio = static_cast<double>(damage * 10);
+    damage_ratio /= static_cast<double>(stack_value);
+    if (damage_ratio > 0.9)
+        damage_ratio = 0.9;
+    if (times_castable >= 14)
+        times_castable = 13;
+    double knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
+    if (knowledge_limit > 3.9)
+        knowledge_limit = 3.9;
+    return static_cast<long>(static_cast<double>(stack_value) * knowledge_limit);
+}
+
 VA(0x005273d0, 0x1DD)
 DC_ADDRESS(0x10fa84, 0x1e6)
 MAC_ADDRESS(0x14145c, 0x1fc)
@@ -2466,6 +2424,28 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
                                   * stack_value));
     }
     return 1;
+}
+
+// E:\\gamedcs\\philai.cpp:1610. Dreamcast preserves this helper boundary,
+// its one type_creature_value local, the seven-slot scan, push_back and the
+// descending sort; inlined into the constructor.
+DC_ADDRESS(0x10fc6c, 0x84)
+MAC_ADDRESS(0x141658, 0xd0)
+DC_LOC(1610, 17)
+void type_spellvalue::fill_creature_value_list()
+{
+    type_creature_value creature;
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        creature.type = our_hero->heroArmy.armies[i];
+        if (creature.type != eCreatureNone) {
+            creature.amount = our_hero->heroArmy.numTroops[i];
+            creature.value = akCreatureTypeTraits[creature.type].AI_value
+                * creature.amount;
+            list.push_back(creature);
+        }
+    }
+    std::sort(list.begin(), list.end(),
+              std::greater<type_creature_value>());
 }
 
 VA(0x005275b0, 0x8A)
@@ -2516,6 +2496,26 @@ long AI_get_spell_value(const hero* our_hero, SpellID spell)
     if (best >= raw)
         return 1;
     return raw - best;
+}
+
+// The what-if probe AI_set_hero_bonuses runs
+// six times: bump the valuer's power/duration/mana, re-ask the best spell
+// value, restore, and report the delta against the caller's baseline.
+// Defined here as the DC build does; every site is inlined.
+DC_ADDRESS(0x10fe64, 0x52)
+MAC_ADDRESS(0x141900, 0x90)
+DC_LOC(1699, 11)
+long type_spellvalue::get_value_of_increase(long base_value,
+    long power_change, long duration_change, long mana_change)
+{
+    power += power_change;
+    duration += duration_change;
+    mana += mana_change;
+    long increased = get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK);
+    power -= power_change;
+    duration -= duration_change;
+    mana -= mana_change;
+    return increased - base_value;
 }
 
 VA(0x00527710, 0x4C)

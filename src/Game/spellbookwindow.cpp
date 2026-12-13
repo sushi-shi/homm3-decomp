@@ -47,35 +47,6 @@ DATA(0x00684b48) THeroID TSpellbookWindow::LastHero = eHeroNone;
 // (docs/vc6/data-layout.md); Dreamcast keeps it in .data.
 DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool = const_invalid_school;
 
-// Complete indexes this four-pointer table directly, unlike the pointer
-// form attested for Dreamcast's gSecondarySkillLevels.
-// The positive mastery branch reads the three abbreviated labels owned by
-// text.cpp.
-
-DC_ADDRESS(0x14d3a4, 0x28)
-DC_LOC(82, 12)
-int TSpellbookWindow::GetPositionFromSchool(unsigned school_mask)
-{
-    if (school_mask == eSchoolAll)
-        return kNumSpellSchools;
-    for (int position = 0; position < kNumSpellSchools; ++position) {
-        if (school_mask & (1 << position))
-            return position;
-    }
-    return 0;
-}
-
-// Dreamcast retains both calls from
-// DisplayNewSchool; inlined in its caller, which still emits a separate
-// body.
-DC_ADDRESS(0x14d3cc, 0x12)
-DC_LOC(103, 3)
-TSpellSchool TSpellbookWindow::GetSchoolFromPosition(int j)
-{
-    return j < kNumSpellSchools ? (TSpellSchool)(1 << j)
-                        : eSchoolAll;
-}
-
 VA(0x0059ba80, 0x1D)
 DC_ADDRESS(0x14bc58, 0x28)
 MAC_ADDRESS(0x18ad78, 0x2c)
@@ -86,6 +57,28 @@ void TSpellbookWindow::Reset()
     LastPage = -1;
     LastContext = eContextInvalid;
     LastHero = eHeroNone;
+}
+
+DC_ADDRESS(0x14d3a4, 0x28)
+DC_LOC(82, 12)
+inline int TSpellbookWindow::GetPositionFromSchool(unsigned school_mask)
+{
+    if (school_mask == eSchoolAll)
+        return kNumSpellSchools;
+    for (int position = 0; position < kNumSpellSchools; ++position) {
+        if (school_mask & (1 << position))
+            return position;
+    }
+    return 0;
+}
+
+// Dreamcast retains both calls from DisplayNewSchool.
+DC_ADDRESS(0x14d3cc, 0x12)
+DC_LOC(103, 3)
+inline TSpellSchool TSpellbookWindow::GetSchoolFromPosition(int j)
+{
+    return j < kNumSpellSchools ? (TSpellSchool)(1 << j)
+                                 : eSchoolAll;
 }
 
 // Dreamcast retains this source-private helper out of line, as does Mac;
@@ -395,6 +388,7 @@ MAC_ADDRESS(0x18c5d8, 0x5c4)
 DC_LOC(526, 146)
 void TSpellbookWindow::GotoPage(int page)
 {
+    // The game indexes the four school sprites directly.
     DATA(0x00641d94) static const char* const level_sprites[] = {
         DATA_COMPGEN(0x00684b74, spellLevelAirSprite, "SPLEVA.def"),
         DATA_COMPGEN(0x00684b68, spellLevelFireSprite, "SPLEVF.def"),
@@ -472,6 +466,7 @@ void TSpellbookWindow::GotoPage(int page)
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         SpellIconWidgets[widgetIndex]->SetIconFrame(displaySpell);
 
+        // The three abbreviated mastery labels belong to text.cpp.
         if (entry.Mastery > 0) {
             sprintf(gText,
                     DATA_COMPGEN(0x00684bec, spellInfoWithMastery,

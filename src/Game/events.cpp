@@ -417,6 +417,28 @@ void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell,
     }
 }
 
+// Dreamcast events.cpp:629-641 emits DoArtifactSkillRequirement as a
+// separate helper; Mac DoEventArtifact calls it twice; inlined at both
+// retail call sites.
+// Its success arm calls DoEventFreeArtifact and its refusal names a short
+// artifact; retail's skill-success dialogs read gArtifactEvent.
+DC_ADDRESS(0x090c58, 0xb8)
+MAC_ADDRESS(0x0aa2bc, 0xb0)
+DC_LOC(629, 13)
+void advManager::DoArtifactSkillRequirement(
+    hero* current_hero, NewmapCell* cell, type_point point,
+    TSecondarySkill skill, const char* dialog_text, bool human_player)
+{
+    if (current_hero->SSLevel[skill]) {
+        DoEventFreeArtifact(current_hero, cell, point, human_player);
+    } else if (human_player) {
+        short artifact = cell->GetArtifactIndex();
+        sprintf(gText, dialog_text, akArtifactTraits[artifact].m_name);
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+                     -1, 0, -1, 0, -1, 0, -1, 0);
+    }
+}
+
 VA(0x0049f040, 0x23)
 DC_ADDRESS(0x090d10, 0x24)
 MAC_ADDRESS(0x0aa36c, 0x20)  // decorated identity + event-pool index arithmetic
@@ -518,28 +540,6 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
     }
     GiveArtifact(current_hero, point, human_player);
-}
-
-// Dreamcast events.cpp:629-641 emits DoArtifactSkillRequirement as a
-// separate helper; Mac DoEventArtifact calls it twice; inlined at both
-// retail call sites.
-// Its success arm calls DoEventFreeArtifact and its refusal names a short
-// artifact; retail's skill-success dialogs read gArtifactEvent.
-DC_ADDRESS(0x090c58, 0xb8)
-MAC_ADDRESS(0x0aa2bc, 0xb0)
-DC_LOC(629, 13)
-void advManager::DoArtifactSkillRequirement(
-    hero* current_hero, NewmapCell* cell, type_point point,
-    TSecondarySkill skill, const char* dialog_text, bool human_player)
-{
-    if (current_hero->SSLevel[skill]) {
-        DoEventFreeArtifact(current_hero, cell, point, human_player);
-    } else if (human_player) {
-        short artifact = cell->GetArtifactIndex();
-        sprintf(gText, dialog_text, akArtifactTraits[artifact].m_name);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
-    }
 }
 
 // The Dreamcast signature and helper roster
@@ -1081,6 +1081,114 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
     }
 }
 
+// Dreamcast keeps these object visitors as named source boundaries; Mac
+// retains their bodies, and retail inlines them in DispatchEvent.
+DC_ADDRESS(0x091fec, 0xf4)
+MAC_ADDRESS(0x0abcec, 0x138)
+DC_LOC(1266, 16)
+void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
+                                    bool human_player)
+{
+    if (gpGame->GuardFlags[cell->objectIndex] & giCurPlayerBit) {
+        if (human_player) {
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_BORDER_GUARD_PROMPT],
+                NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                return;
+        }
+        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    } else if (human_player) {
+        NormalDialog((*AdventureEventText)[
+                         ADV_EVENT_TEXT_BORDER_GUARD_DENIED],
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    }
+}
+
+// Mac's separate border-gate visitor, called by DispatchEvent; this body
+// does not use point. The earlier Dreamcast build has no named body.
+MAC_ADDRESS(0x0abe24, 0x9c)
+void advManager::doEventBorderGate(type_point, NewmapCell* cell,
+                                   bool humanPlayer)
+{
+    if (!(gpGame->GuardFlags[cell->objectIndex]
+          & giCurPlayerBit)) {
+        if (humanPlayer)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_BORDER_GUARD_DENIED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    }
+}
+
+DC_ADDRESS(0x0920e0, 0xa6)
+MAC_ADDRESS(0x0abec0, 0x130)
+DC_LOC(1287, 13)
+void advManager::DoEventBorderTent(NewmapCell* cell,
+                                   bool human_player)
+{
+    if (gpGame->GuardFlags[cell->objectIndex]
+        & giCurPlayerBit) {
+        if (human_player)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_BORDER_TENT_VISITED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    } else {
+        if (human_player)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_BORDER_TENT],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        gpGame->GuardFlags[cell->objectIndex] |= giCurPlayerBit;
+    }
+}
+
+DC_ADDRESS(0x092188, 0x96)
+MAC_ADDRESS(0x0abff0, 0x1f0)
+DC_LOC(1305, 18)
+void advManager::DoEventBouy(hero* current_hero, NewmapCell* cell,
+                             bool human_player)
+{
+    if (current_hero->flags & hero::HERO_FLAG_VISITED_BUOY) {
+        if (human_player)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_BUOY_VISITED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    } else {
+        current_hero->flags |= hero::HERO_FLAG_VISITED_BUOY;
+        current_hero->moraleBonus += 1;
+        gpGame->SetInfoFlag(BuoyInfo, giCurPlayer);
+        if (human_player)
+            NormalDialog((*AdventureEventText)[
+                             ADV_EVENT_TEXT_BUOY],
+                         NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
+    }
+}
+
+DC_ADDRESS(0x092220, 0xc8)
+MAC_ADDRESS(0x0ac1e0, 0x1fc)
+DC_LOC(1330, 19)
+void advManager::DoEventCloverField(hero* current_hero,
+                                    NewmapCell* cell,
+                                    bool human_player)
+{
+    if (current_hero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD) {
+        if (human_player)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_CLOVER_FIELD_VISITED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    } else {
+        current_hero->flags |= hero::HERO_FLAG_VISITED_CLOVER_FIELD;
+        gpGame->SetInfoFlag(CloverFieldInfo, giCurPlayer);
+        current_hero->luckBonus += 2;
+        current_hero->currMobility = 0;
+        if (human_player)
+            NormalDialog((*AdventureEventText)[
+                             ADV_EVENT_TEXT_CLOVER_FIELD],
+                         NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
+    }
+}
+
 // EraseAndFizzle is inlined here, as in monsters_fight, and FizzleCenter
 // inside it.
 
@@ -1396,6 +1504,30 @@ void advManager::do_event_dragon_city(hero* current_hero, NewmapCell* cell,
                       human_player);
 }
 
+DC_ADDRESS(0x092f08, 0x9e)
+MAC_ADDRESS(0x0ad764, 0x200)
+DC_LOC(1707, 18)
+void advManager::DoEventFaerieRing(hero* current_hero,
+                                   NewmapCell* cell,
+                                   bool human_player)
+{
+    if (current_hero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING) {
+        if (human_player)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_FAERIE_RING_VISITED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    } else {
+        if (human_player)
+            NormalDialog((*AdventureEventText)[
+                             ADV_EVENT_TEXT_FAERIE_RING],
+                         NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
+        current_hero->flags |= hero::HERO_FLAG_VISITED_FAERIE_RING;
+        gpGame->SetInfoFlag(FaerieRingInfo, giCurPlayer);
+        current_hero->luckBonus += 1;
+    }
+}
+
 VA(0x004a2230, 0x250)
 DC_ADDRESS(0x092fa8, 0x184)
 MAC_ADDRESS(0x0ad964, 0x234)
@@ -1538,138 +1670,6 @@ void advManager::DoEventGarden(hero* current_hero, NewmapCell* cell,
         current_hero->AdjustPrimarySkill(ePriSkillKnowledge, 1);
         gpGame->SetInfoFlag(GardenOfRevelationInfo, giCurPlayer);
         current_hero->GardenOfRevelationFlags |= 1 << cell->extraInfo;
-    }
-}
-
-// Dreamcast keeps these object visitors as named source boundaries; Mac
-// retains their bodies, and retail inlines them in DispatchEvent.
-DC_ADDRESS(0x091fec, 0xf4)
-MAC_ADDRESS(0x0abcec, 0x138)
-DC_LOC(1266, 16)
-inline void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
-                                           bool human_player)
-{
-    if (gpGame->GuardFlags[cell->objectIndex] & giCurPlayerBit) {
-        if (human_player) {
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_BORDER_GUARD_PROMPT],
-                NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-                return;
-        }
-        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
-    } else if (human_player) {
-        NormalDialog((*AdventureEventText)[
-                         ADV_EVENT_TEXT_BORDER_GUARD_DENIED],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    }
-}
-
-// Mac's separate border-gate visitor, called by DispatchEvent; this body
-// does not use point. The earlier Dreamcast build has no named body.
-MAC_ADDRESS(0x0abe24, 0x9c)
-void advManager::doEventBorderGate(type_point, NewmapCell* cell,
-                                   bool humanPlayer)
-{
-    if (!(gpGame->GuardFlags[cell->objectIndex]
-          & giCurPlayerBit)) {
-        if (humanPlayer)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_BORDER_GUARD_DENIED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    }
-}
-
-DC_ADDRESS(0x0920e0, 0xa6)
-MAC_ADDRESS(0x0abec0, 0x130)
-DC_LOC(1287, 13)
-inline void advManager::DoEventBorderTent(NewmapCell* cell,
-                                          bool human_player)
-{
-    if (gpGame->GuardFlags[cell->objectIndex]
-        & giCurPlayerBit) {
-        if (human_player)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_BORDER_TENT_VISITED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    } else {
-        if (human_player)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_BORDER_TENT],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        gpGame->GuardFlags[cell->objectIndex] |= giCurPlayerBit;
-    }
-}
-
-DC_ADDRESS(0x092188, 0x96)
-MAC_ADDRESS(0x0abff0, 0x1f0)
-DC_LOC(1305, 18)
-inline void advManager::DoEventBouy(hero* current_hero, NewmapCell* cell,
-                                    bool human_player)
-{
-    if (current_hero->flags & hero::HERO_FLAG_VISITED_BUOY) {
-        if (human_player)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_BUOY_VISITED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    } else {
-        current_hero->flags |= hero::HERO_FLAG_VISITED_BUOY;
-        current_hero->moraleBonus += 1;
-        gpGame->SetInfoFlag(BuoyInfo, giCurPlayer);
-        if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_BUOY],
-                         NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
-    }
-}
-
-DC_ADDRESS(0x092220, 0xc8)
-MAC_ADDRESS(0x0ac1e0, 0x1fc)
-DC_LOC(1330, 19)
-inline void advManager::DoEventCloverField(hero* current_hero,
-                                           NewmapCell* cell,
-                                           bool human_player)
-{
-    if (current_hero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD) {
-        if (human_player)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_CLOVER_FIELD_VISITED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    } else {
-        current_hero->flags |= hero::HERO_FLAG_VISITED_CLOVER_FIELD;
-        gpGame->SetInfoFlag(CloverFieldInfo, giCurPlayer);
-        current_hero->luckBonus += 2;
-        current_hero->currMobility = 0;
-        if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_CLOVER_FIELD],
-                         NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
-    }
-}
-
-DC_ADDRESS(0x092f08, 0x9e)
-MAC_ADDRESS(0x0ad764, 0x200)
-DC_LOC(1707, 18)
-inline void advManager::DoEventFaerieRing(hero* current_hero,
-                                          NewmapCell* cell,
-                                          bool human_player)
-{
-    if (current_hero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING) {
-        if (human_player)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_FAERIE_RING_VISITED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    } else {
-        if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_FAERIE_RING],
-                         NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
-        current_hero->flags |= hero::HERO_FLAG_VISITED_FAERIE_RING;
-        gpGame->SetInfoFlag(FaerieRingInfo, giCurPlayer);
-        current_hero->luckBonus += 1;
     }
 }
 
@@ -1934,6 +1934,25 @@ void advManager::DoEventLibrary(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
+// NewmapCell has its CodeView-proven ExtraInfoUnion base; event handlers
+// take that base directly.
+DC_ADDRESS(0x093d34, 0x7a)
+MAC_ADDRESS(0x0af094, 0x114)
+DC_LOC(2140, 12)
+void advManager::DoEventLighthouse(NewmapCell* cell,
+                                   bool human_player)
+{
+    if (gpGame->OnSameTeam(gpGame->minePool[cell->extraInfo].playerOwner,
+                           giCurPlayer))
+        return;
+    if (human_player)
+        NormalDialog(
+            (*AdventureEventText)[ADV_EVENT_TEXT_LIGHTHOUSE],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    gpGame->ClaimMine(cell->extraInfo, giCurPlayer,
+                      const_normal_action);
+}
+
 TPrimarySkill AI_ChooseMagicSkill(hero* current_hero);
 
 VA(0x004a33e0, 0x1AD)
@@ -2083,6 +2102,29 @@ void advManager::DoEventMercenaryCamp(hero* current_hero, NewmapCell* cell,
         current_hero->AdjustPrimarySkill(ePriSkillAttack, 1);
         gpGame->SetInfoFlag(MercCampInfo, giCurPlayer);
         current_hero->MercCampFlags |= 1 << cell->extraInfo;
+    }
+}
+
+DC_ADDRESS(0x094274, 0x9e)
+MAC_ADDRESS(0x0afd30, 0x200)
+DC_LOC(2324, 20)
+void advManager::DoEventMermaid(hero* current_hero, NewmapCell* cell,
+                                bool human_player)
+{
+    if (current_hero->flags & hero::HERO_FLAG_VISITED_MERMAID) {
+        if (human_player)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_MERMAID_VISITED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    } else {
+        if (human_player)
+            NormalDialog((*AdventureEventText)[
+                             ADV_EVENT_TEXT_MERMAID],
+                         NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
+        current_hero->flags |= hero::HERO_FLAG_VISITED_MERMAID;
+        gpGame->SetInfoFlag(MermaidInfo, giCurPlayer);
+        current_hero->luckBonus += 1;
     }
 }
 
@@ -3928,54 +3970,12 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
     gpAdvManager->TeleportTo(current_hero, exit_point, "telptout.wav", false, true, false);
 }
 
-// NewmapCell has its CodeView-proven ExtraInfoUnion base; event handlers
-// take that base directly.
-DC_ADDRESS(0x093d34, 0x7a)
-MAC_ADDRESS(0x0af094, 0x114)
-DC_LOC(2140, 12)
-inline void advManager::DoEventLighthouse(NewmapCell* cell,
-                                          bool human_player)
-{
-    if (gpGame->OnSameTeam(gpGame->minePool[cell->extraInfo].playerOwner,
-                           giCurPlayer))
-        return;
-    if (human_player)
-        NormalDialog(
-            (*AdventureEventText)[ADV_EVENT_TEXT_LIGHTHOUSE],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    gpGame->ClaimMine(cell->extraInfo, giCurPlayer,
-                      const_normal_action);
-}
-
-DC_ADDRESS(0x094274, 0x9e)
-MAC_ADDRESS(0x0afd30, 0x200)
-DC_LOC(2324, 20)
-inline void advManager::DoEventMermaid(hero* current_hero, NewmapCell* cell,
-                                       bool human_player)
-{
-    if (current_hero->flags & hero::HERO_FLAG_VISITED_MERMAID) {
-        if (human_player)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_MERMAID_VISITED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    } else {
-        if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_MERMAID],
-                         NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
-        current_hero->flags |= hero::HERO_FLAG_VISITED_MERMAID;
-        gpGame->SetInfoFlag(MermaidInfo, giCurPlayer);
-        current_hero->luckBonus += 1;
-    }
-}
-
 DC_ADDRESS(0x0981ec, 0x60)
 MAC_ADDRESS(0x0b5aa4, 0x80)
 DC_LOC(4282, 13)
-inline void advManager::do_event_whirlpool(hero* current_hero,
-                                         NewmapCell* cell,
-                                         bool human_player)
+void advManager::do_event_whirlpool(hero* current_hero,
+                                    NewmapCell* cell,
+                                    bool human_player)
 {
     type_point exit_point;
     if (!gpGame->get_random_whirlpool(cell->extraInfo, exit_point))
@@ -3998,7 +3998,7 @@ static const int kNoGateExit = 0xff;
 // guild new, university window, war factory new.
 // The thirteen Dreamcast event-handler and game-accessor calls,
 // NewfullMap::cell in the eye sweep and the AI-first university statement
-// order are source facts: the inline definitions above and the Game.h views
+// order are source facts: the handlers above and the Game.h views
 // keep those boundaries while VC6 folds them into this row. SetInfoFlag keeps
 // its attested GetTeam call; GetTeam keeps only its attested inline
 // declaration (forcing it inline changes its own exact COMDAT). The

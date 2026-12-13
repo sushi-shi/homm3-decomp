@@ -2444,6 +2444,63 @@ and gives 92 of 211 choices in common with stock.
 0x557fc0 0x58f160 0x5c1460 0x60d4e1 0x614c50
 ```
 
+#### Inline definitions and ordinary calls expanded by VC6
+
+**Reconstructed.** In an unoptimized build an inline definition can
+first appear behind its caller. An ordinary definition enters the
+object in source order even when the optimized build expands every
+call. See [VC6 emission order](../vc6/emission-order.md#function-order-ascending-offset-in-the-il-stream-2026-12-07).
+The following six definitions have early Dreamcast source lines but
+machine code at the end of their files. With `inline` the local
+`/Od /ZI` compile reproduces the SoD placement after each first user.
+
+| Unit | Dreamcast lines | First user in SoD | Helper in SoD |
+| --- | --- | --- | --- |
+| spellbookwindow | 82, 103 | Constructor, DisplayNewSchool | 0x6967b0, 0x697370 |
+| swapmgr | 120, 130, 151 | SendHeroUpdate, Main, OnReceiveFromAlly | 0x6b4e30, 0x6b5e50, 0x6b7190 |
+| university_window | 50 | skill_click | 0x717480 |
+
+Eight event handlers have the opposite evidence. SoD emits them before
+their only caller, `DispatchEvent` at 0x522b60, in the order of Dreamcast
+lines 1266, 1287, 1305, 1330, 1707, 2140, 2324 and 4282. The border gate
+at 0x519880 sits between the guard and tent as on Mac (0xabe24).
+Ordinary definitions give that sequence at `/Od`. Release VC6 expands
+all eight calls and LINK discards all eight bodies.
+
+The other discarded definitions follow the same SoD and Dreamcast order.
+The positions below are the definitions' addresses in SoD.
+
+| Unit | SoD 3.1 | Dreamcast lines |
+| --- | --- | --- |
+| events | 0x5174b0 | 629 |
+| philai | 0x5e7c00, 0x5e7f00, 0x5e8240 | 1529, 1610, 1699 |
+| remote | 0x635af0, 0x6368b0 | 160, 697 |
+| townmgr | 0x6da160, 0x6da1f0, 0x6db520, 0x6efad0, 0x6f01d0 | 2526, 2547, 2833, 6778, 6931 |
+| university_window | 0x716ee0 | 327 |
+
+**Measured from 1fff70c43.** The six removed functions include one
+associated 35-byte exception handler for `CHeroUpdateMsg`. Adding the
+eight event bodies gives 8,892 sort entries. All 873 decorated bodies
+common to the two builds keep their bytes. Both project comparator
+hashes still hold. Stock selects 84 table members on compiled objects
+(1,954,883 differing bytes) and 81 after the ten moves (1,960,999).
+
+**Minimum for these probe inputs.** The map gives a lower bound of 115
+changes from 114 crossings and the insertion/erase inversion. One more
+change is necessary. Between sections 746 and 777 of `rmg.obj`, three
+groups must appear in order at 0x54d120, 0x54d330 and 0x54d580. Stock
+keeps section 775 for the first. The second can only use 763 or 769,
+and the third can only use 774. Keeping 775 and restoring the latter
+two table choices moves all three bodies and changes 4,683 bytes.
+Restoring section 766 as well gives the exact candidate hash with
+116 changed choices. This witness keeps the stock choices below and
+uses the table everywhere else.
+
+```text
+0x404140 0x43cb10 0x46bf90 0x485340 0x485370 0x48ebf0 0x4cfa40
+0x4d2ac0 0x5086d0 0x58f160 0x60d4e1 0x60ddfc 0x60ff20 0x614c50
+```
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a

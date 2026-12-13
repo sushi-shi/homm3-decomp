@@ -41,7 +41,7 @@ DATA(0x006a3d30) static swapManager* g_swapManager = NULL;
 // snapshots (0x938-byte wire extent).
 DC_ADDRESS(0x15efd4, 0x90)
 DC_LOC(120, 4)
-CHeroUpdateMsg::CHeroUpdateMsg(hero* left, hero* right)
+inline CHeroUpdateMsg::CHeroUpdateMsg(hero* left, hero* right)
     : CNetMsg(RS_HERO_UPDATE, sizeof(CHeroUpdateMsg))
 {
     m_leftHero = *left;
@@ -50,14 +50,14 @@ CHeroUpdateMsg::CHeroUpdateMsg(hero* left, hero* right)
 
 DC_ADDRESS(0x15f064, 0x20)
 DC_LOC(130, 2)
-CTradeRequestDoneMsg::CTradeRequestDoneMsg()
+inline CTradeRequestDoneMsg::CTradeRequestDoneMsg()
     : CNetMsg(RS_TRADE_REQUEST_DONE, sizeof(CTradeRequestDoneMsg))
 {
 }
 
 DC_ADDRESS(0x15f084, 0x20)
 DC_LOC(151, 2)
-CGiveMeStuffMsg::CGiveMeStuffMsg()
+inline CGiveMeStuffMsg::CGiveMeStuffMsg()
     : CNetMsg(RS_GIVE_ME_STUFF, sizeof(CGiveMeStuffMsg))
 {
 }

@@ -26,8 +26,8 @@
 // The two-store latch setter, inlined at its one call site in skill_click.
 DC_ADDRESS(0x18fad8, 0xa)
 DC_LOC(50, 3)
-void type_university_skill_button::set_skill(TSecondarySkill new_skill,
-                                             bool new_click)
+inline void type_university_skill_button::set_skill(
+    TSecondarySkill new_skill, bool new_click)
 {
     m_skill = new_skill;
     m_click = new_click;
@@ -272,24 +272,6 @@ type_university_window::type_university_window(
     }
 }
 
-// Dreamcast preserves this helper as a separate source function; inlined
-// into DoModal and cancel_click.
-DC_ADDRESS(0x18f428, 0xe0)
-MAC_ADDRESS(0x1fc830, 0xe4)
-DC_LOC(327, 12)
-void type_university_window::set_selection_mode()
-{
-    int i;
-    for (i = 0; i < purchase_widgets.size(); ++i)
-        purchase_widgets[i]->hide();
-    for (i = 0; i < selection_widgets.size(); ++i)
-        selection_widgets[i]->show();
-
-    for (i = 0; i < 4; ++i)
-        update_skill_button(skills[i]);
-    selected_skill.m_skill = eSecSkillNone;
-}
-
 VA_COMPGEN(0x005f0760, 0x21, SCALAR_DELETING_DTOR, type_university_window)
 
 VA_COMPGEN(0x005ef460, 0x21, SCALAR_DELETING_DTOR, type_university_skill_button)
@@ -328,11 +310,28 @@ void type_university_window::update_skill_button(type_university_skill& skill)
     skill.m_button->set_help_text(help_text.c_str(), NULL, true);
 }
 
+// Dreamcast preserves this helper as a separate source function; inlined
+// into DoModal and cancel_click.
+DC_ADDRESS(0x18f428, 0xe0)
+MAC_ADDRESS(0x1fc830, 0xe4)
+DC_LOC(327, 12)
+void type_university_window::set_selection_mode()
+{
+    int i;
+    for (i = 0; i < purchase_widgets.size(); ++i)
+        purchase_widgets[i]->hide();
+    for (i = 0; i < selection_widgets.size(); ++i)
+        selection_widgets[i]->show();
+
+    for (i = 0; i < 4; ++i)
+        update_skill_button(skills[i]);
+    selected_skill.m_skill = eSecSkillNone;
+}
+
 VA(0x005f0a20, 0x92)
 DC_ADDRESS(0x18f508, 0x22)
 MAC_ADDRESS(0x1fc914, 0x44)
 DC_LOC(344, 5)
-
 void type_university_window::DoModal(bool bFade)
 {
     set_selection_mode();

@@ -131,6 +131,15 @@ CDPlayHeroes::CDPlayHeroes()
     m_pNetMsgHandler = NULL;
 }
 
+VA(0x00552320, 0x205)
+DC_ADDRESS(0x11ba38, 0x46)
+MAC_ADDRESS(0x210770, 0xa4)
+DC_LOC(155, 3)
+CDPlayHeroes::~CDPlayHeroes()
+{
+    DestroyMsgQueue();
+}
+
 // E:\gamedcs\remote.cpp:155,160 - DestroyMsgQueue is inlined into the
 // destructor: the first deque walk deletes every queued message, then the
 // member deque destructor, CDPlayMsg cleanup, and the lobby-base destructor
@@ -146,15 +155,6 @@ void CDPlayHeroes::DestroyMsgQueue()
         DestroyMsg(netMsg);
         msgQueue.pop_front();
     }
-}
-
-VA(0x00552320, 0x205)
-DC_ADDRESS(0x11ba38, 0x46)
-MAC_ADDRESS(0x210770, 0xa4)
-DC_LOC(155, 3)
-CDPlayHeroes::~CDPlayHeroes()
-{
-    DestroyMsgQueue();
 }
 
 VA(0x00552530, 0x20E)
@@ -536,12 +536,6 @@ void CDPlayHeroes::HandleHostXFer()
     QueueMsg(&msg);
 }
 
-DC_ADDRESS(0x11c228, 0x4)
-DC_LOC(697, 3)  // DC stub
-void CDPlayHeroes::HandleNewPlayer(unsigned long, char*, void*, unsigned long)
-{
-}
-
 // Both builds construct a player-drop message and queue it; Mac uses the
 // native network identity passed from its transport layer.
 VA(0x00553580, 0x1F0)
@@ -555,6 +549,12 @@ void CDPlayHeroes::HandlePlayerDrop(unsigned long dpid)
                 dpid);
     CPlayerDropMsg msg(dpid);
     QueueMsg(&msg);
+}
+
+DC_ADDRESS(0x11c228, 0x4)
+DC_LOC(697, 3)  // DC stub
+void CDPlayHeroes::HandleNewPlayer(unsigned long, char*, void*, unsigned long)
+{
 }
 
 // Inlined into both member drop paths. DC 707
