@@ -2032,8 +2032,15 @@ TOverviewWindow::TOverviewWindow()
         if (gpGame->generatorPool[i].get_owner() != localPlayer)
             continue;
 
-        // Windows keeps the original assignment (see above); Mac 0x139bac
-        // compares the class byte with 0x11.
+        // Retail bug: `=` for `==` stores CREATURE_GENERATOR_1 into the
+        // record and always takes the first arm, so the two-case switch
+        // never runs on Windows.
+        //
+        // Evidence: retail stores 0x11 (`mov byte ptr [eax],0x11`,
+        // 0x5208e0). The switch has to stay in the source: written as the
+        // store and an unconditional add the constructor drops from 100% to
+        // 96.14% (the dead arm feeds VC6's /Ob2 inline decisions above).
+        // Mac 0x139bac compares the class byte with 0x11.
 #ifdef HOMM3_TARGET_MAC
         if (gpGame->generatorPool[i].genClass == CREATURE_GENERATOR_1)
 #else

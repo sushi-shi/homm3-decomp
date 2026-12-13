@@ -491,8 +491,10 @@ THero::THero(const TObjectType& objType, TPlayer owner)
 // RoE-era. The inline replay fits the lighter, free-helper reads: the direct
 // reads' charges leave no budget for the empty primary-array constructor
 // that retail expands. Each custom flag is assigned in its own
-// condition: storing the flags as separate statements before their tests
-// measures 95.22%.
+// condition: retail tests the merged bitfield byte it has just stored.
+// FLAGGED FOR CLEANUP (accepted for 100%): the custom flags assigned inside
+// their `if` conditions; storing them as separate statements before their
+// tests measures 95.22%, through the setters and getters 96.17% (2026-12-13).
 VA(0x0044b09a, 0x470)
 void THero::read(TRawIStream* pIStream, int version)
 {

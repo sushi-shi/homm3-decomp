@@ -82,6 +82,9 @@ t_campaign_type_window::t_campaign_type_window()
     int widgetId = SOD_PLATE_ID;
 
     type_func_button* plate;
+    // FLAGGED FOR CLEANUP (accepted for 100%): each plate assigned in its
+    // push_back argument; `plate = new ...; Widgets.push_back(plate);`
+    // measured 99.95% (2026-12-13).
     Widgets.push_back(plate = new type_func_button(
         534, 8, 201, 119, widgetId++,
         DATA_COMPGEN(0x00660dfc, campaignSetSodSprite, "CSSsod.def"),

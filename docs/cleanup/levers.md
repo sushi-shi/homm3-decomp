@@ -753,3 +753,26 @@ move handles are invisible there.
 - The rest are open: the campaign editor has no unoptimized or symbol-
   bearing build, and the optimized SoD 3.0/3.1/3.2 games are second
   targets for an oracle run, not source.
+
+## Assignments inside expressions (lane CL-ASSIGN, 2026-12-13)
+
+Issues #226 and #222. A libclang pass over every unit of the three images
+listed each assignment whose value is used (call argument, condition,
+initializer, operand) and each comma or assignment-valued ternary outside a
+for header. Most became plain statements at 100%; two are kept:
+
+- `campaign.cpp` `t_campaign_type_window` constructor: each plate is
+  assigned in its `push_back` argument. `plate = new ...;
+  Widgets.push_back(plate);` measures 99.95% (EH temporary and widget*
+  conversion temporary share one slot). The /Od SoD 3.1 body (0x4a10c0) is
+  the same for both spellings, so it does not decide.
+- `Hero.cpp` `THero::read`: each custom flag (a one-bit bitfield) is
+  assigned in its `if` condition, and the game tests the merged byte it has
+  just stored. Separate stores measure 95.22%; `setBCustom...(flag != 0);
+  if (getBCustom...())` measures 96.17%.
+
+`overview.cpp`'s generator test, `if (genClass = CREATURE_GENERATOR_1)`,
+is not a lever but the original typo, now marked `Retail bug:`. The game
+stores 0x11, and the dead switch arm must stay in the source because it
+steers the /Ob2 inline decisions. Written as a store and an unconditional
+add, the constructor measures 96.14%.
