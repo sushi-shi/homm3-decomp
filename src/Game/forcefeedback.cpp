@@ -172,17 +172,16 @@ void immMouseWindowMoved()
 
     long dx = origin.x - g_immWindowOrigin.x;
     long dy = origin.y - g_immWindowOrigin.y;
-    if (dx == 0 && dy == 0)
-        return;
-
-    g_immWindowOrigin.x = origin.x;
-    g_immWindowOrigin.y = origin.y;
-    for (std::map<CImmEnclosure*, RECT>::iterator it = g_enclosureRects.begin();
-         it != g_enclosureRects.end(); ++it) {
-        CImmEnclosure* enclosure = it->first;
-        RECT* rect = &it->second;
-        OffsetRect(rect, dx, dy);
-        enclosure->SetRect(rect);
+    if (dx != 0 || dy != 0) {
+        g_immWindowOrigin.x = origin.x;
+        g_immWindowOrigin.y = origin.y;
+        for (std::map<CImmEnclosure*, RECT>::iterator it = g_enclosureRects.begin();
+             it != g_enclosureRects.end(); ++it) {
+            CImmEnclosure* enclosure = it->first;
+            RECT* rect = &it->second;
+            OffsetRect(rect, dx, dy);
+            enclosure->SetRect(rect);
+        }
     }
 }
 

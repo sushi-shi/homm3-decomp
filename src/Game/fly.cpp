@@ -49,8 +49,8 @@ bool army::find_flyer_attack_cell(int start, int target) const
 {
     for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
         long adjacent = gpCombatManager->gAdjacentIndex[target].adjacent[dir];
-        long hex = adjacent - start + gridIndex;
-        if (adjacent >= 0 && combatManager::ValidHex(hex)
+        long hex = adjacent + (gridIndex - start);
+        if (adjacent >= 0 && hex >= 0 && hex < COMBAT_GRID_CELLS
                 && combatManager::get_distance(start, adjacent) <= GetSpeed()
                 && CanFit(hex, 0, NULL))
             return true;
@@ -88,8 +88,7 @@ bool army::ValidFlight(int destIndex, bool bLiteralTest) const
             return false;
     } else {
         const army* enemy = &gpCombatManager->Armies[groupToAttack][indexToAttack];
-        long enemyHex = enemy->gridIndex;
-        if (!find_flyer_attack_cell(enemyHex)) {
+        if (!find_flyer_attack_cell(enemy->gridIndex)) {
             if (!enemy->Is(creatureDoubleWide)
                     || !find_flyer_attack_cell(
                     enemy->get_second_grid_index()))
@@ -105,18 +104,18 @@ MAC_ADDRESS(0x0c81bc, 0xe4)
 DC_LOC(114, 30)
 int army::FlyTo(int destIndex, bool restore_facing)
 {
-    if (combatManager::ValidHex(destIndex)) {
-        int oldFacing = facing;
-        remove_aura();
-        remove_binding();
-        Fly(destIndex);
-        add_aura();
-        if (facing != oldFacing && restore_facing)
-            this->Turn(true);
-        PlayAnimation(cs_wait, 1, 0);
-        check_obstacle_attacks(false);
-        gpCombatManager->TestRaiseDoor();
-    }
+    if (!combatManager::ValidHex(destIndex))
+        return 0;
+    int oldFacing = facing;
+    remove_aura();
+    remove_binding();
+    Fly(destIndex);
+    add_aura();
+    if (facing != oldFacing && restore_facing)
+        this->Turn(true);
+    PlayAnimation(cs_wait, 1, 0);
+    check_obstacle_attacks(false);
+    gpCombatManager->TestRaiseDoor();
     return 0;
 }
 
@@ -257,18 +256,18 @@ MAC_ADDRESS(0x0c887c, 0xe4)
 DC_LOC(300, 25)
 int army::TeleportTo(int destIndex, bool restore_facing)
 {
-    if (combatManager::ValidHex(destIndex)) {
-        int oldFacing = facing;
-        remove_aura();
-        remove_binding();
-        Teleport(destIndex);
-        add_aura();
-        if (facing != oldFacing && restore_facing)
-            this->Turn(true);
-        PlayAnimation(cs_wait, 1, 0);
-        check_obstacle_attacks(false);
-        gpCombatManager->TestRaiseDoor();
-    }
+    if (!combatManager::ValidHex(destIndex))
+        return 0;
+    int oldFacing = facing;
+    remove_aura();
+    remove_binding();
+    Teleport(destIndex);
+    add_aura();
+    if (facing != oldFacing && restore_facing)
+        this->Turn(true);
+    PlayAnimation(cs_wait, 1, 0);
+    check_obstacle_attacks(false);
+    gpCombatManager->TestRaiseDoor();
     return 0;
 }
 
