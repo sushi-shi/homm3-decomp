@@ -958,18 +958,18 @@ MAC_ADDRESS(0x1599bc, 0x1f4)
 DC_LOC(990, 39)
 void type_sacrifice_window::set_creature_mode()
 {
-    unsigned long i;
+    long i;
     for (i = 0; i < artifact_widgets.size(); ++i)
         artifact_widgets[i]->hide();
     for (i = 0; i < creature_widgets.size(); ++i)
         creature_widgets[i]->show();
 
-    for (long group = 0; group < armyGroup::ARMY_GROUP_SLOT_COUNT; ++group) {
-        creature_offerings[group].m_amount = 0;
-        creature_offerings[group].m_group = group;
-        update_creature_offering(creature_offerings[group]);
-        creature_offerings[group].m_sourceSelectionFrame->set_visible(false);
-        creature_offerings[group].m_offeringSelectionFrame->set_visible(false);
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        creature_offerings[i].m_amount = 0;
+        creature_offerings[i].m_group = i;
+        update_creature_offering(creature_offerings[i]);
+        creature_offerings[i].m_sourceSelectionFrame->set_visible(false);
+        creature_offerings[i].m_offeringSelectionFrame->set_visible(false);
     }
 
     current_creature.m_group = -1;
@@ -1371,10 +1371,11 @@ int type_sacrifice_window::sacrifice(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        long i;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
         if (window->sacrificing_artifacts) {
-            for (unsigned long i = 0;
+            for (i = 0;
                  i < window->artifact_offerings.size(); ++i) {
                 window->artifact_offerings[i].type = eArtifactNone;
                 window->update_artifact_offering(i);
@@ -1383,18 +1384,15 @@ int type_sacrifice_window::sacrifice(message& msg)
                 window->put_down_artifact(false);
         } else {
             armyGroup* army = &window->current_hero->heroArmy;
-            long group;
-            for (group = 0;
-                 group < armyGroup::ARMY_GROUP_SLOT_COUNT; ++group) {
-                army->numTroops[group] -=
-                    window->creature_offerings[group].m_amount;
-                if (army->numTroops[group] <= 0)
-                    army->Dismiss(group);
-                window->creature_offerings[group].m_amount = 0;
-                window->update_creature_offering(
-                    window->creature_offerings[group]);
-                window->creature_offerings[group].m_sourceSelectionFrame->set_visible(false);
-                window->creature_offerings[group].m_offeringSelectionFrame->set_visible(false);
+            for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+                type_creature_offering& offering = window->creature_offerings[i];
+                army->numTroops[i] -= offering.m_amount;
+                if (army->numTroops[i] <= 0)
+                    army->Dismiss(i);
+                offering.m_amount = 0;
+                window->update_creature_offering(offering);
+                offering.m_sourceSelectionFrame->set_visible(false);
+                offering.m_offeringSelectionFrame->set_visible(false);
             }
             window->current_creature.m_group = -1;
             window->update_creature_offering(window->current_creature);
