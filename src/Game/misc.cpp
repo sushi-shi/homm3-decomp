@@ -37,8 +37,9 @@ int SafeRandom(int min, int max)
         return max;
     if (max < min)
         return min;
-    return min + static_cast<int>(GameTime::Get()
-                                  % static_cast<unsigned>(max - min + 1));
+    int result = static_cast<int>(GameTime::Get()
+                                  % static_cast<unsigned>(max - min + 1)) + min;
+    return result;
 }
 
 VA(0x0050b230, 0x28)
@@ -47,11 +48,12 @@ MAC_ADDRESS(0x130cf4, 0x6c)
 DC_LOC(58, 10)
 int Random(int min, int max)
 {
-    if (min == max)
+    if (max == min)
         return max;
     if (max < min)
         return min;
-    return min + rand() % (max - min + 1);
+    int result = rand() % (max - min + 1) + min;
+    return result;
 }
 
 DC_ADDRESS(0x0fd8a4, 0xb4)
@@ -876,12 +878,13 @@ MAC_ADDRESS(0x1314b4, 0x6c)
 DC_LOC(796, 17)
 int SRandom(int iLower, int iUpper)
 {
-    if (iLower == iUpper)
+    if (iUpper == iLower)
         return iUpper;
     if (iUpper < iLower)
         return iLower;
     int value = rand();
-    return iLower + value % (iUpper - iLower + 1);
+    int result = value % (iUpper - iLower + 1) + iLower;
+    return result;
 }
 
 VA(0x0050c600, 0xDD)
