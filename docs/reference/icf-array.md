@@ -1926,3 +1926,62 @@ assignments in those two open splits respectively. Any solution under
 these assumptions needs at least four more decisions changed from the
 starting array. Relaxing order and grouping also leaves 4125 and 4126
 open. These exclusions apply only to the recorded copies and positions.
+
+### Three typed calls in the overview window
+
+On the same 8,841-entry input, every assignment putting slot 4419 in the
+middle needs a local copy of `vector<textWidget*>::_Destroy` in
+`overview.obj`. This is the move from slot 5640 in sacrifice_window to
+the gap before 4396. The Chinese build has a body at 0x5de6a0 called by
+the text widget vector destructor and its insertion routine. In Complete
+the four-byte pointer and eight-byte record specializations can share
+the empty destructor loop at 0x404140. The receiver distinguishes them.
+
+| Complete call to 0x404140 | Receiver evidence |
+|---|---|
+| 0x51faf8 | At 0x51fa98 the constructor takes `this + 0x30`, the base window's `Widgets`. It reserves 100 pointers, allocating 0x190 bytes and advancing by four. |
+| 0x520c1f | The same constructor takes `this + 0x60` at 0x520c09. It advances by eight and uses the record copier at 0x48dc10. |
+| 0x54cc5b | The single-record insertion at 0x54cba0 also advances by eight and calls 0x48dc10. The overview object's reference comes from section 99. |
+
+These account for all three saved relocations. None uses the count
+labels at `this + 0x70`. To preserve those callees, and the three game
+calls discussed above, use the following options with the saved input,
+object metadata and campaign edits.
+
+```sh
+--domains --solve --independent --relax-order --reference-bounds counts \
+  --typed-references overview.obj:0x404140 --typed-references game.obj:0x404dc0 \
+  --rank-bounds 128 --case-budget 100
+```
+
+**Conditional.** With 247 independent decisions and no change limit,
+only pivot 4420 remains. All layouts fail at 0x422f50. The same result
+holds with the shared order and class constraints, template bounds and
+only the reviewed overview calls. This eliminates the recorded placement
+alternatives under those call constraints. The starting list of emitted
+sections, their keys, library order and the twelve provisional moves
+remain hypotheses.
+
+### Simultaneous winners
+
+The rank search counts equivalent branches together when their visible
+tags, midpoint contributions and change costs agree. If many small moves
+overlap, it can first fix the family connecting two clusters. The two
+remaining groups can then be evaluated independently. A local exchange
+needs only its recipients and the opposite scan's strict keys in reverse
+order. The complete sort still decides a proposed solution.
+
+With `--joint-keys N` the solver tests the N distinct fold keys closest
+to the pivot on the selected side. For each key the eligible winners must
+occur in the same permutation. If the pivot ties that key, replay the
+remaining local orders before following either child. A product above
+`--case-budget` supplies no exclusion. A surviving case can still fail
+on another key or on a constraint relaxed by the projection.
+
+On the 191-decision model *without* typed references, `--rank-bounds
+128 --joint-keys 2 --case-budget 5000` brings split 4124 to 960 rank
+branches. All fail. The separate queries left 36 of them open.
+No single ordering in those branches works for all five folds
+with key (80, 0) at 0x434c70, 0x54c120, 0x434680, 0x434ba0 and 0x4d0e10.
+The nearest two keys miss the earlier exclusion at 4121. Combining the
+two searches leaves only 4123 open without the overview constraint.
