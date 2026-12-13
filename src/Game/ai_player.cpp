@@ -3814,12 +3814,14 @@ DC_LOC(3832, 71)
 bool attempt_step(hero* current_hero, pathCell& path_cell,
                  bool bStandEnd, bool first_step)
 {
+    NewmapCell* cell;
+    int bNoMove;
+    int bFoughtBattle;
     type_point trigger_point;
-    int direction = path_cell.direction;
-    ConsiderHidingMouse(current_hero, direction);
+    ConsiderHidingMouse(current_hero, path_cell.direction);
 
     trigger_point = path_cell;
-    NewmapCell* cell = gpGame->get_cell(trigger_point);
+    cell = gpGame->get_cell(trigger_point);
 
     if (path_cell.in_boat && !(current_hero->flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->type == BOAT && cell->is_trigger)) {
@@ -3847,9 +3849,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         current_hero->targetZ = trigger_point.z;
     }
 
-    int bNoMove;
-    int bFoughtBattle;
-    NewmapCell* eventCell = gpAdvManager->MoveHero(
+    cell = gpAdvManager->MoveHero(
         path_cell.direction, bStandEnd, trigger_point, &bNoMove, true,
         &bFoughtBattle, false);
     if (retargeted) {
@@ -3861,20 +3861,19 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     if (current_hero->playerOwner != giCurPlayer)
         return false;
 
-    if (eventCell == NULL) {
-        if (bNoMove != 0)
-            current_hero->currMobility = 0;
-    } else {
-        gpAdvManager->DoAIEvent(eventCell, current_hero, trigger_point);
+    if (cell == NULL && bNoMove != 0)
+        current_hero->currMobility = 0;
+    if (cell != NULL) {
+        gpAdvManager->DoAIEvent(cell, current_hero, trigger_point);
         if (gpCurPlayer->currHero == -1)
             return false;
-        if (eventCell->get_map_object() == HUT_OF_MAGI
-            && eventCell->cell_is_trigger())
+        if (cell->get_map_object() == HUT_OF_MAGI
+            && cell->cell_is_trigger())
             AI_player[current_hero->playerOwner].clear_magus_hut_value();
         AI_set_hero_bonuses(current_hero);
     }
 
-    return eventCell == NULL && bNoMove == 0 && bFoughtBattle == 0;
+    return cell == NULL && bNoMove == 0 && bFoughtBattle == 0;
 }
 
 DC_ADDRESS(0x0343c4, 0x142)
@@ -5530,12 +5529,12 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
                                                bool equipped,
                                                bool exact) const
 {
-    if (owner->get_secondary_skill(eSecSkillNecromancy) == eMasteryNone)
+    if (owner->SSLevel[eSecSkillNecromancy] == eMasteryNone)
         return type_base_necromancy_artifact::get_value(
             owner, equipped, exact);
 
     TCreatureType creature;
-    switch (owner->get_secondary_skill(eSecSkillNecromancy)) {
+    switch (owner->SSLevel[eSecSkillNecromancy]) {
     case eMasteryBasic:
         creature = eCreatureWalkingDead;
         break;
@@ -5547,13 +5546,12 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
         break;
     }
 
-    float multiplier =
-        (static_cast<float>(akCreatureTypeTraits[creature].AI_value) -
-         static_cast<float>(akCreatureTypeTraits[eCreatureSkeleton].AI_value)) /
-        static_cast<float>(akCreatureTypeTraits[eCreatureSkeleton].AI_value);
-    long value = type_base_necromancy_artifact::get_value(
-        owner, equipped, exact);
-    return static_cast<long>(value * multiplier);
+    float skeletonValue = akCreatureTypeTraits[eCreatureSkeleton].AI_value;
+    float creatureValue = akCreatureTypeTraits[creature].AI_value;
+    float multiplier = (creatureValue - skeletonValue) / skeletonValue;
+    return static_cast<long>(type_base_necromancy_artifact::get_value(
+                                 owner, equipped, exact)
+                             * multiplier);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
