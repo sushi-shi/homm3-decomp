@@ -4398,6 +4398,11 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 // are re-read from the type record on every iteration.
 
 // DC names four CObjectType::_getBitPos calls; Complete inlines them.
+// DC joins each pair of mask tests on one line (4032, 4039). SoD 3.1 /Od
+// 0x5ada80 skips the whole body for underlays, calls _getBitPos through
+// the object type (its discarded subscript call precedes each position)
+// and tests the masks one at a time: VC6 /Od materializes a logical operand
+// paired with a bitset reference temporary, which the SoD body never does.
 VA(0x00505060, 0x1CD)
 DC_ADDRESS(0x0f33fc, 0x2b4)
 MAC_ADDRESS(0x127a98, 0x1a0)
@@ -4409,24 +4414,25 @@ void NewfullMap::GenerateHeightMap(const CObject* object,
 
     memset(heightMap, 0, OBJECT_MASK_CELLS);
 
-    if (ObjectTypes[type].IsUnderlay)
-        return;
-
-    for (int Horiz = 0; Horiz < ObjectTypes[type].Width; ++Horiz) {
-        int height = 1;
-        for (int Vert = 0; Vert < ObjectTypes[type].Height; ++Vert) {
-            if (Vert > 0) {
-                if (!ObjectTypes[type].PassableMask[CObjectType::_getBitPos(Horiz, Vert)]
-                    && ObjectTypes[type].PassableMask[CObjectType::_getBitPos(Horiz, Vert - 1)])
-                    height = 1;
+    if (!ObjectTypes[type].IsUnderlay) {
+        for (int Horiz = 0; Horiz < ObjectTypes[type].Width; ++Horiz) {
+            int height = 1;
+            for (int Vert = 0; Vert < ObjectTypes[type].Height; ++Vert) {
+                if (Vert > 0) {
+                    if (!ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz, Vert)]) {
+                        if (ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz, Vert - 1)])
+                            height = 1;
+                    }
+                }
+                if (Horiz > 0) {
+                    if (ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz, Vert)]) {
+                        if (!ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz - 1, Vert)])
+                            height = heightMap[Horiz - 1][Vert];
+                    }
+                }
+                heightMap[Horiz][Vert] = static_cast<signed char>(height);
+                ++height;
             }
-            if (Horiz > 0) {
-                if (ObjectTypes[type].PassableMask[CObjectType::_getBitPos(Horiz, Vert)]
-                    && !ObjectTypes[type].PassableMask[CObjectType::_getBitPos(Horiz - 1, Vert)])
-                    height = heightMap[Horiz - 1][Vert];
-            }
-            heightMap[Horiz][Vert] = static_cast<signed char>(height);
-            ++height;
         }
     }
 }
@@ -4663,13 +4669,14 @@ MAC_ADDRESS(0x12850c, 0x1fc)
 DC_LOC(4346, 55)
 int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
 {
+    signed char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
+    TAdventureObjectType objectClass;
     CObject* Obj = &Objects[ObjectIndex];
     const CObjectType& objectType = ObjectTypes[Obj->TypeID];
 
-    signed char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     GenerateHeightMap(Obj, HeightMap);
 
-    TAdventureObjectType objectClass = Obj->get_type();
+    objectClass = Obj->get_type();
 
     for (int Horiz = 0; Horiz < objectType.Width; ++Horiz) {
         if (Obj->x - Horiz < 0 || Obj->x - Horiz >= MAP_WIDTH)
@@ -4689,9 +4696,9 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
 
             if (objectClass == EVENT) {
                 if (objectType.TriggerMask[CObjectType::_getBitPos(Horiz, Vert)]) {
-                    thisCell->IsBlocked = 0;
-                    thisCell->is_trigger = 0;
                     thisCell->type = EVENT;
+                    thisCell->is_trigger = 0;
+                    thisCell->IsBlocked = 0;
                     thisCell->extraInfo = Obj->extraInfo;
                 }
                 continue;
@@ -4850,17 +4857,23 @@ void NewfullMap::setObjectType(CObject* object, int objectType,
 // each destination subscript instead of the local (62.81%).
 // Const-reference input is inferred from the sole caller converting an
 // existing table record, with no writes or nullable-source path.
+// SoD 3.1 /Od 0x5af330 declares x, y and pos ahead of the body and reuses
+// pos as the terrain copy's index.
 VA(0x00506080, 0x1D4)
 MAC_ADDRESS(0x128be8, 0x1c4)  // sole caller NewfullMap::loadObjectTypeTemplates + advmgr_objects.h address, retail-only
 CObjectType::CObjectType(const TObjectType& source)
 {
+    unsigned x;
+    unsigned y;
+    int pos;
+
     ImageName = source.getImageName();
     Width = source.getWidth();
     Height = source.getHeight();
 
-    for (unsigned y = 0; y < 6; y++) {
-        for (unsigned x = 0; x < 8; x++) {
-            int pos = _getBitPos(x, y);
+    for (y = 0; y < 6; y++) {
+        for (x = 0; x < 8; x++) {
+            pos = _getBitPos(x, y);
             PlacementMask[pos] = source.getBCellPlaced(x, y);
             PassableMask[pos] = source.getBCellPassable(x, y);
             ShadowMask[pos] = source.getBCellShadow(x, y);
@@ -4870,8 +4883,8 @@ CObjectType::CObjectType(const TObjectType& source)
 
     // Mac 0x128d4c..0x128d6c tests and sets each terrain bit. The const
     // source's const mask subscript reads it without a mutable proxy.
-    for (int terrain = 0; terrain < kNumTerrainTypes; terrain++)
-        m_recommendedTerrainMask[terrain] = source.getRecommendedTerrainMask()[terrain];
+    for (pos = 0; pos < kNumTerrainTypes; pos++)
+        m_recommendedTerrainMask[pos] = source.getRecommendedTerrainMask()[pos];
 
     Type = source.getType();
     Extra = source.getExtra();
