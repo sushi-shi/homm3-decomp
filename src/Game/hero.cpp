@@ -975,7 +975,7 @@ int hero::save(TAbstractFile* outfile)
         return -1;
 
     writeValue(outfile, static_cast<char>(m_sex));
-    writeValue(outfile, static_cast<unsigned char>(m_hasCustomBiography));
+    writeValue(outfile, static_cast<char>(m_hasCustomBiography));
 
     type_quest::writeText(outfile, m_biography);
 
@@ -1039,7 +1039,7 @@ int hero::save(TAbstractFile* outfile)
     outfile->write(backpack, sizeof(backpack));
     outfile->write(m_lockedSlotCounts, sizeof(m_lockedSlotCounts));
 
-    writeValue(outfile, static_cast<unsigned char>(IsSleeping));
+    writeValue(outfile, static_cast<char>(IsSleeping));
 
     writePackedBits(outfile, TownSpecialGrantedMask);
     return 0;
