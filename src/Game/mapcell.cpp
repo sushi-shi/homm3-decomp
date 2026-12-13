@@ -4182,6 +4182,13 @@ std::vector<int> InvalidPlacementList;
 // signedness of a narrowed index are shared source decisions; differing
 // instruction choices do not establish a platform fork. No DC procedure
 // is claimed for this Complete addition.
+//
+// SoD 3.1 /Od 0x5acc80 has four locals (i, j, the class and the extra), no
+// reference locals, and calls ImageName.compare(ObjectTypes[i].ImageName)
+// inside the while loop. That shape matches SoD exactly but reloads
+// ObjectTypes' first pointer third instead of first at Complete's loop
+// latch (0x504414, 99.89%); `!compare`, `== 0` and the state oracle's
+// handles, phase, color and bins knobs do not move it.
 VA(0x005042c0, 0x1A5)
 MAC_ADDRESS(0x1270c0, 0x1b8)  // retail body + two callers: readMapObjects/loadMapObjects; no DC roster row
 void NewfullMap::rebuildObjectTypeIndex()
@@ -4810,20 +4817,20 @@ void NewfullMap::setObjectType(CObject* object, int objectType,
 {
     int i = m_objectTypeTemplates[objectType].size();
     while (i--) {
-        if (m_objectTypeTemplates[objectType][i].Extra == objectIndex) {
-            if (terrain == -1)
-                break;
-            if (m_objectTypeTemplates[objectType][i].m_recommendedTerrainMask[terrain])
-                break;
-        }
+        if (m_objectTypeTemplates[objectType][i].Extra != objectIndex)
+            continue;
+        if (terrain == -1
+            || m_objectTypeTemplates[objectType][i].m_recommendedTerrainMask[terrain])
+            break;
     }
 
     if (static_cast<short>(m_objectTypeTemplates[objectType][i].m_mapTypeId) < 0) {
         m_objectTypeTemplates[objectType][i].m_mapTypeId =
             static_cast<unsigned short>(ObjectTypes.size());
         ObjectTypes.push_back(m_objectTypeTemplates[objectType][i]);
-        Sprites.push_back(ResourceManager::GetSprite(
-            m_objectTypeTemplates[objectType][i].ImageName.c_str()));
+        CSprite* sprite = ResourceManager::GetSprite(
+            m_objectTypeTemplates[objectType][i].ImageName.c_str());
+        Sprites.push_back(sprite);
     }
 
     object->TypeID = m_objectTypeTemplates[objectType][i].m_mapTypeId;
