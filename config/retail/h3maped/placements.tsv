@@ -2537,7 +2537,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000db540	0x14	func	??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ	resourcemanager	external	masked body (20 bytes, 2 relocations) unique at a census start
 0x000db560	0x4a9	func	?reportMissingTypedResource@@YAXPBDH0@Z	resourcemanager	external	masked body (1193 bytes, 78 relocations) unique at a census start
 0x000dba10	0x42c	func	?reportMissingSpriteResource@@YAXPBDH0@Z	resourcemanager	external	masked body (1068 bytes, 77 relocations) unique at a census start
-0x000dbe40	0x21e	func	?Open@ResourceManager@@YA_N_N0PAH@Z	resourcemanager	external	masked body (542 bytes, 26 relocations) unique at a census start
+0x000dbe40	0x21e	func	?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z	resourcemanager	external	masked body (542 bytes, 26 relocations) unique at a census start
 0x000dc060	0x22	func	?Close@ResourceManager@@YAXXZ	resourcemanager	external	masked body (34 bytes, 4 relocations) unique at a census start
 0x000dc090	0xe4	func	?SetPath@ResourceManager@@YAXPBD@Z	resourcemanager	external	masked body (228 bytes, 16 relocations) unique at a census start
 0x000dc180	0xf1	func	?SetPixelFormat@ResourceManager@@YAXKKK@Z	resourcemanager	external	masked body (241 bytes, 22 relocations) unique at a census start
@@ -2570,7 +2570,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000dd820	0x51d	func	?erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@V312@@Z	resourcemanager	external	masked body (1309 bytes, 37 relocations) unique at a census start
 0x000ddd40	0x12f	func	?erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@V312@0@Z	resourcemanager	external	masked body (303 bytes, 16 relocations) unique at a census start
 0x000dde70	0xa7	func	?_Inc@const_iterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAEXXZ	resourcemanager	external	masked body (167 bytes, 10 relocations) unique at a census start
-0x000ddf20	0x13	func	?size@?$vector@HV?$allocator@H@std@@@std@@QBEIXZ	resourcemanager	external	masked body (19 bytes, 0 relocations) unique at a census start
+0x000ddf20	0x13	func	?size@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QBEIXZ	resourcemanager	external	masked body (19 bytes, 0 relocations) unique at a census start
 0x000ddf40	0xaa	func	??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ	resourcemanager	external	masked body (170 bytes, 7 relocations) unique at a census start
 0x000ddff0	0x81	func	?_Erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEXPAU_Node@12@@Z	resourcemanager	external	masked body (129 bytes, 10 relocations) unique at a census start
 0x000de080	0x305	func	?_Insert@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@2@@Z	resourcemanager	external	masked body (773 bytes, 23 relocations) unique at a census start
@@ -3034,7 +3034,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00171858	0x10	data	__TI2?AVTImportTextFailure@TTimedEvent@@	TimedEvent	external	referenced by ?importText@TTimedEvent@@QAEXPAV?$basic_istream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z at +0xc2
 0x00175ff8	0x1c	data	__CT??_R0?AW4t_open_errors@ResourceManager@@@84	resourcemanager	external	referenced by __CTA1?AW4t_open_errors@ResourceManager@@ at +0x4
 0x00176018	0x8	data	__CTA1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by __TI1?AW4t_open_errors@ResourceManager@@ at +0xc
-0x00176020	0x10	data	__TI1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0xda
+0x00176020	0x10	data	__TI1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by ?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z at +0xda
 0x0017c5a0	0x11	data	??_C@_0BB@NCJF@?$AA?$AB?$AB?$AC?$AB?$AC?$AC?$AD?$AB?$AC?$AC?$AD?$AC?$AD?$AD?$AE?$AA@	objecttype	external	referenced by ?count@?$bitset@$09@std@@QBEIXZ at +0x10
 0x0017c610	0x1b	data	??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@	gamecontext	external	referenced by ?_Xran@?$bitset@$03@std@@ABEXXZ at +0x24
 0x0017c648	0x4	data	?akAdvObjectTypeTraits@@3PBUTAdvObjectTraits@@B	objnames	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x134
@@ -4147,7 +4147,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a9920	0x4	data	_kGeneralRLEMaxRunLength	cspriteframe	internal	referenced by __h3cg$cspriteframe$static_ctor$kGeneralRLEMaxRunLength at +0x2
 0x001a9924	0x1	data	_?$S17@?M@??DrawCreatureImpl@CSpriteFrame@@ABEXHHHHPAGHHHHHAAVTPalette16@@_NG2@Z@4EA	cspriteframe	internal	referenced by ?DrawCreatureImpl@CSpriteFrame@@ABEXHHHHPAGHHHHHAAVTPalette16@@_NG2@Z at +0xcb
 0x001a9926	0x1	data	_?kOpaqueRunCode@?M@??DrawCreatureImpl@CSpriteFrame@@ABEXHHHHPAGHHHHHAAVTPalette16@@_NG2@Z@4EB	cspriteframe	internal	referenced by ?DrawCreatureImpl@CSpriteFrame@@ABEXHHHHPAGHHHHHAAVTPalette16@@_NG2@Z at +0xe5
-0x001a9928	0x4	data	?g_installedGameContext@@3AAHA	gamecontext	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0x96
+0x001a9928	0x4	data	?g_installedGameContext@@3AAHA	gamecontext	external	referenced by ?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z at +0x96
 0x001a992c	0x10	data	?g_gameContextFeatures@@3PAUTGameContextFeatures@@A	gamecontext	external	referenced by __h3cg$gamecontext$static_ctor$g_gameContextFeatures at +0x39
 0x001a993c	0x4	data	?green_mask@Bitmap16Bit@@2IA	bitmap16	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x2c
 0x001a9940	0x4	data	?blue_mask@Bitmap16Bit@@2IA	bitmap16	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x32

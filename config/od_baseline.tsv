@@ -6392,7 +6392,7 @@ kb	?DoSinglePlayerWindow@@YIHXZ@kb	100.0000	100.0000	100.0000	0x0058ec30	paired	
 kb	?Draw@Bitmap16Bit@@QBEXHHHHPAV1@HH_N@Z	100.0000	100.0000	100.0000	0x0047c330	paired	tokens1:d88c7b6d720f
 kb	?Draw@CSprite@@QBEXHHHHHHPAVBitmap16Bit@@HH_N1@Z	100.0000	100.0000	100.0000	0x00430920	paired	tokens1:f48073dda5db
 kb	?DrawProgressCount@@YIXXZ	100.0000	100.0000	100.0000	0x0058aec0	paired	tokens1:31a642189d8a
-kb	?EarlySetup@@YIHXZ	68.9895	68.9895	68.9895	0x0058b410	paired	tokens1:6b19d150953b
+kb	?EarlySetup@@YIHXZ	68.9895	68.9895	68.9895	0x0058b410	paired	tokens1:9f0f1f1aa45d
 kb	?EarlyShutDownSystem@@YIXXZ	100.0000	100.0000	100.0000	0x005946a0	paired	-
 kb	?EarlyShutdown@@YIXPBD0@Z@kb	100.0000	100.0000	100.0000	0x0058dfc0	paired	-
 kb	?EventWindowHandler@@YIHAAUmessage@@@Z	73.8028	73.8028	73.8028	0x0058ffc0	paired	tokens1:748132d43c36
@@ -8813,6 +8813,7 @@ resourcemanager	??0?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTC
 resourcemanager	??0?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@QAE@ABU?$pair@PBDPAVresource@@@1@@Z	100.0000	100.0000	100.0000	0x006495c0	paired	-
 resourcemanager	??0?$pair@PBDPAVresource@@@std@@QAE@ABQBDABQAVresource@@@Z	100.0000	100.0000	100.0000	0x006497c0	paired	-
 resourcemanager	??0?$pair@Viterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@_N@std@@QAE@ABViterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@1@AB_N@Z	100.0000	100.0000	100.0000	0x00647980	paired	-
+resourcemanager	??0?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QAE@ABV?$allocator@W4t_lod_index@ResourceManager@@@1@@Z	100.0000	100.0000	100.0000	0x006460c0	paired	-
 resourcemanager	??0TCacheMapKey@ResourceManager@@QAE@PBD@Z	100.0000	100.0000	100.0000	0x0063f5c0	paired	tokens1:83ddbfc24d99
 resourcemanager	??0TResourceArchiveContext@@QAE@HPBHH0H0@Z	100.0000	100.0000	100.0000	0x0063f3a0	paired	-
 resourcemanager	??0TResourceLODSlot@@QAE@PBD@Z	100.0000	100.0000	100.0000	0x0063eff0	paired	tokens1:f54b93161030
@@ -8831,6 +8832,7 @@ resourcemanager	??1?$auto_ptr@Vfont@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x0
 resourcemanager	??1?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UAE@XZ	100.0000	100.0000	100.0000	0x00645230	paired	-
 resourcemanager	??1?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UAE@XZ	100.0000	100.0000	100.0000	0x00645310	paired	-
 resourcemanager	??1?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x0063f500	paired	-
+resourcemanager	??1?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x00646110	paired	-
 resourcemanager	??1TResourceLODSlot@@QAE@XZ	100.0000	100.0000	100.0000	0x0063f090	paired	-
 resourcemanager	??1t_lod_file_adapter@?%c:\dev\heroes 3 exp   2\src\resourcemanager\resourcemanager.cpp971711944@ResourceManager@@UAE@XZ	100.0000	100.0000	100.0000	0x00641000	paired	-
 resourcemanager	??1t_stdio_file_adapter@?%c:\dev\heroes 3 exp   2\src\resourcemanager\resourcemanager.cpp971711944@ResourceManager@@UAE@XZ	100.0000	100.0000	100.0000	0x00640f40	paired	-
@@ -8885,7 +8887,7 @@ resourcemanager	?GetSpreadsheet@ResourceManager@@YIPAVTSpreadsheetResource@@PBD@
 resourcemanager	?GetSprite@ResourceManager@@YIPAVCSprite@@PBD@Z	96.7742	96.7742	96.7742	0x00643760	paired	tokens1:10375dd514c4
 resourcemanager	?GetText@ResourceManager@@YIPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0x00642cb0	paired	tokens1:3f159946322f
 resourcemanager	?GetWidth@Bitmap24Bit@@QBEHXZ	100.0000	100.0000	100.0000	0x00644bf0	paired	-
-resourcemanager	?Open@ResourceManager@@YI_N_N0PAH@Z	54.3210	54.9383	54.9383	0x00640670	paired	tokens1:ce026e439a56
+resourcemanager	?Open@ResourceManager@@YI_N_N0PAW4t_open_errors@1@@Z	100.0000	100.0000	100.0000	0x00640670	paired	tokens1:3f4d02bb41fe
 resourcemanager	?PointToBitmapResource@ResourceManager@@YIPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0x00644430	paired	tokens1:b7abc54a8cdd
 resourcemanager	?PointToSpriteResource@ResourceManager@@YIPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0x00644400	ambiguous	tokens1:e8991de2bd90
 resourcemanager	?ReadFromBitmapResource@ResourceManager@@YIHPAVLODFile@@PAXH@Z	100.0000	100.0000	100.0000	0x00644500	paired	tokens1:0b60c4b4accd
@@ -8898,13 +8900,17 @@ resourcemanager	?SetPixelFormat@Bitmap16Bit@@SIXIII@Z	100.0000	100.0000	100.0000
 resourcemanager	?SetPixelFormat@CSprite@@SIXIII@Z	100.0000	100.0000	100.0000	0x00645920	ambiguous	-
 resourcemanager	?SetPixelFormat@ResourceManager@@YIXKKK@Z	78.9474	78.9474	78.9474	0x006409c0	paired	tokens1:d85f15ec5fbc
 resourcemanager	?SetPixelFormat@TPalette16@@SIXIII@Z	100.0000	100.0000	100.0000	0x00644530	ambiguous	-
+resourcemanager	?_Allocate@std@@YIPAW4t_lod_index@ResourceManager@@HPAW423@@Z	100.0000	100.0000	100.0000	0x00649690	paired	-
 resourcemanager	?_Buynode@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEPAU_Node@12@PAU312@W4_Redbl@12@@Z	100.0000	100.0000	100.0000	0x00649300	paired	-
 resourcemanager	?_Charalloc@?$allocator@PAVresource@@@std@@QAEPADI@Z	100.0000	100.0000	100.0000	0x00649520	paired	-
 resourcemanager	?_Color@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@KIAAW4_Redbl@12@PAU_Node@12@@Z	100.0000	100.0000	100.0000	0x00648030	paired	-
 resourcemanager	?_Construct@std@@YIXPAU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@1@ABU21@@Z	100.0000	100.0000	100.0000	0x00649760	paired	-
+resourcemanager	?_Construct@std@@YIXPAW4t_lod_index@ResourceManager@@ABW423@@Z	100.0000	100.0000	100.0000	0x006496f0	paired	-
 resourcemanager	?_Consval@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEXPAU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@2@ABU32@@Z	100.0000	100.0000	100.0000	0x00649360	paired	-
 resourcemanager	?_Dec@const_iterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x006493c0	paired	-
+resourcemanager	?_Destroy@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@IAEXPAW4t_lod_index@ResourceManager@@0@Z	100.0000	100.0000	100.0000	0x00647e10	paired	-
 resourcemanager	?_Destroy@std@@YIXPAU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@1@@Z	100.0000	100.0000	100.0000	0x006496d0	paired	-
+resourcemanager	?_Destroy@std@@YIXPAW4t_lod_index@ResourceManager@@@Z	100.0000	100.0000	100.0000	0x00649740	paired	-
 resourcemanager	?_Destval@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEXPAU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@2@@Z	100.0000	100.0000	100.0000	0x00648ef0	paired	-
 resourcemanager	?_Erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEXPAU_Node@12@@Z	100.0000	100.0000	100.0000	0x00648170	paired	-
 resourcemanager	?_Freenode@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEXPAU_Node@12@@Z	100.0000	100.0000	100.0000	0x006477b0	paired	-
@@ -8929,23 +8935,31 @@ resourcemanager	?_Root@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCach
 resourcemanager	?_Root@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IBEAAPAU_Node@12@XZ	100.0000	100.0000	100.0000	0x00649550	paired	-
 resourcemanager	?_Rrotate@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEXPAU_Node@12@@Z	100.0000	100.0000	100.0000	0x00648d20	paired	-
 resourcemanager	?_Tidy@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXXZ	100.0000	100.0000	100.0000	0x00647c30	paired	-
+resourcemanager	?_Ucopy@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@IAEPAW4t_lod_index@ResourceManager@@PBW434@0PAW434@@Z	100.0000	100.0000	100.0000	0x00647e60	paired	-
 resourcemanager	?_Value@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@KIAAU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@2@PAU_Node@12@@Z	100.0000	100.0000	100.0000	0x006480e0	paired	-
 resourcemanager	?addPal16@@YIXPAVCSprite@@PBVTPalette16@@@Z	-	0.0000	0.0000	-	unpaired	-
 resourcemanager	?addPal24@@YIXPAVCSprite@@PBVTPalette24@@@Z	-	0.0000	0.0000	-	unpaired	-
-resourcemanager	?back@?$vector@HV?$allocator@H@std@@@std@@QAEAAHXZ	100.0000	100.0000	100.0000	0x006231b0	ambiguous	-
+resourcemanager	?allocate@?$allocator@W4t_lod_index@ResourceManager@@@std@@QAEPAW4t_lod_index@ResourceManager@@IPBX@Z	100.0000	100.0000	100.0000	0x00647ec0	paired	-
+resourcemanager	?back@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QAEAAW4t_lod_index@ResourceManager@@XZ	100.0000	100.0000	100.0000	0x006462a0	paired	-
 resourcemanager	?begin@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@XZ	100.0000	100.0000	100.0000	0x00646730	paired	-
 resourcemanager	?begin@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE?AViterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@2@XZ	100.0000	100.0000	100.0000	0x00644d10	paired	-
-resourcemanager	?capacity@?$vector@HV?$allocator@H@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x0062dc80	paired	-
+resourcemanager	?capacity@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x00647cd0	paired	-
 resourcemanager	?clear@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x00647690	paired	-
 resourcemanager	?clear@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x00644e40	ambiguous	-
+resourcemanager	?construct@?$allocator@W4t_lod_index@ResourceManager@@@std@@QAEXPAW4t_lod_index@ResourceManager@@ABW434@@Z	100.0000	100.0000	100.0000	0x006491a0	paired	-
+resourcemanager	?copy@std@@YIPAW4t_lod_index@ResourceManager@@PAW423@00@Z	100.0000	100.0000	100.0000	0x00649640	paired	-
+resourcemanager	?deallocate@?$allocator@W4t_lod_index@ResourceManager@@@std@@QAEXPAXI@Z	100.0000	100.0000	100.0000	0x00647ef0	paired	-
+resourcemanager	?destroy@?$allocator@W4t_lod_index@ResourceManager@@@std@@QAEXPAW4t_lod_index@ResourceManager@@@Z	100.0000	100.0000	100.0000	0x006491d0	paired	-
 resourcemanager	?dispose@CSprite@@UAEXXZ	52.1127	52.1127	52.1127	0x00644aa0	paired	tokens1:21061d7754fc
 resourcemanager	?dispose@resource@@UAEXXZ	20.6278	20.6278	20.6278	0x00644740	paired	tokens1:8cb97bd3ef0f
+resourcemanager	?empty@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QBE_NXZ	100.0000	100.0000	100.0000	0x00646270	paired	-
 resourcemanager	?end@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@XZ	100.0000	100.0000	100.0000	0x00646770	paired	-
 resourcemanager	?end@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE?AViterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@2@XZ	100.0000	100.0000	100.0000	0x00644d50	paired	-
+resourcemanager	?end@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QAEPAW4t_lod_index@ResourceManager@@XZ	100.0000	100.0000	100.0000	0x00647d20	paired	-
 resourcemanager	?erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@V312@0@Z	100.0000	100.0000	100.0000	0x006474f0	paired	-
 resourcemanager	?erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@V312@@Z	100.0000	100.0000	100.0000	0x00646a90	paired	-
 resourcemanager	?erase@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE?AViterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@2@V342@@Z	100.0000	100.0000	100.0000	0x00644e00	ambiguous	-
-resourcemanager	?erase@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAH@Z	100.0000	100.0000	100.0000	0x00625500	paired	-
+resourcemanager	?erase@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QAEPAW4t_lod_index@ResourceManager@@PAW434@@Z	100.0000	100.0000	100.0000	0x00647d90	paired	-
 resourcemanager	?find@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@ABVTCacheMapKey@ResourceManager@@@Z	100.0000	100.0000	100.0000	0x006476e0	paired	-
 resourcemanager	?find@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE?AViterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@2@ABVTCacheMapKey@ResourceManager@@@Z	100.0000	100.0000	100.0000	0x00644e70	paired	-
 resourcemanager	?findBitmapResource@@YIPAVLODFile@@PBD@Z	70.7071	70.7071	70.7071	0x0063f7e0	paired	-
@@ -8979,7 +8993,7 @@ resourcemanager	?openArchiveResource@@YI_NH@Z	100.0000	100.0000	100.0000	0x0063f
 resourcemanager	?overflow@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MAEHH@Z	100.0000	100.0000	100.0000	0x00645380	paired	-
 resourcemanager	?pbackfail@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MAEHH@Z	100.0000	100.0000	100.0000	0x00645680	paired	-
 resourcemanager	?pbase@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IBEPADXZ	100.0000	100.0000	100.0000	0x006466b0	paired	-
-resourcemanager	?pop_back@?$vector@HV?$allocator@H@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x006231e0	paired	-
+resourcemanager	?pop_back@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x006462d0	paired	-
 resourcemanager	?read@t_lod_file_adapter@?%c:\dev\heroes 3 exp   2\src\resourcemanager\resourcemanager.cpp971711944@ResourceManager@@UAEHPAXH@Z	100.0000	100.0000	100.0000	0x0063eec0	paired	-
 resourcemanager	?read@t_stdio_file_adapter@?%c:\dev\heroes 3 exp   2\src\resourcemanager\resourcemanager.cpp971711944@ResourceManager@@UAEHPAXH@Z	100.0000	100.0000	100.0000	0x0063ee60	paired	-
 resourcemanager	?release@?$TAutoArrayPtr@E@@QBEPAEXZ	100.0000	100.0000	100.0000	0x00647f20	paired	-
@@ -8988,13 +9002,14 @@ resourcemanager	?reportMissingResource@@YIXPBD00@Z	100.0000	100.0000	100.0000	0x
 resourcemanager	?reportMissingSample@@YIXPBD@Z@resourcemanager	86.4865	86.4865	86.4865	0x00643630	paired	-
 resourcemanager	?reportMissingSpriteResource@@YIXPBDH0@Z	100.0000	100.0000	100.0000	0x0063fd70	paired	tokens1:dfeddab65923
 resourcemanager	?reportMissingTypedResource@@YIXPBDH0@Z	100.0000	100.0000	100.0000	0x0063fa20	paired	tokens1:b94fe487b1f8
-resourcemanager	?reserve@?$vector@HV?$allocator@H@std@@@std@@QAEXI@Z	100.0000	100.0000	100.0000	0x006d5d80	paired	-
+resourcemanager	?reserve@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QAEXI@Z	100.0000	100.0000	100.0000	0x00646190	paired	-
 resourcemanager	?seekoff@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z	100.0000	100.0000	100.0000	0x00645a40	paired	-
 resourcemanager	?seekpos@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MAE?AV?$fpos@H@2@V32@H@Z	100.0000	100.0000	100.0000	0x00645ce0	paired	-
 resourcemanager	?setf@ios_base@std@@QAEHHH@Z	100.0000	100.0000	100.0000	0x00643690	paired	-
 resourcemanager	?setg@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXPAD00@Z	100.0000	100.0000	100.0000	0x0049cd70	paired	-
 resourcemanager	?setp@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXPAD00@Z	100.0000	100.0000	100.0000	0x00569740	paired	-
 resourcemanager	?size@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x00648100	paired	-
+resourcemanager	?size@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x00647d40	paired	-
 resourcemanager	?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0x006452c0	paired	-
 resourcemanager	?str@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0x00647a50	paired	-
 resourcemanager	?swap@std@@YIXAAW4_Redbl@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@1@0@Z	100.0000	100.0000	100.0000	0x00649600	paired	-
@@ -9369,6 +9384,7 @@ rmg	?allocate@?$allocator@W4TTerrainType@@@std@@QAEPAW4TTerrainType@@IPBX@Z	100.
 rmg	?appendZonePositions@type_random_map_generator@@QAEXPBUTRmgZone@@PAU2@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z	100.0000	100.0000	100.0000	0x00609b10	paired	tokens1:ff9f38ba8dbc
 rmg	?assembleTreasureGroup@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUTRmgTreasureGroup@@_NHH@Z	56.5217	56.5217	56.5217	0x0061aa30	paired	tokens1:164da1f7ed3d
 rmg	?assignRmgTeams@@YIXHHHPBEPAD@Z@rmg	53.3333	53.3333	53.3333	0x00620830	paired	tokens1:bd60bcb85629
+rmg	?back@?$vector@HV?$allocator@H@std@@@std@@QAEAAHXZ	100.0000	100.0000	100.0000	0x006231b0	ambiguous	-
 rmg	?back@?$vector@PAUTRmgZone@@V?$allocator@PAUTRmgZone@@@std@@@std@@QAEAAPAUTRmgZone@@XZ	100.0000	100.0000	100.0000	0x006242f0	ambiguous	-
 rmg	?back@?$vector@PAVtype_object@@V?$allocator@PAVtype_object@@@std@@@std@@QAEAAPAVtype_object@@XZ	100.0000	100.0000	100.0000	0x00622fe0	paired	-
 rmg	?back@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEAAUTRmgMapPosition@@XZ	100.0000	100.0000	100.0000	0x00624810	paired	-
@@ -9412,6 +9428,7 @@ rmg	?canPlaceObject@type_random_map@@QAE_NPAUTRmgObjectPropertiesRef@@UTRmgMapPo
 rmg	?canPlaceShipyard@type_random_map_generator@@QAE_NUTRmgMapPosition@@@Z	26.1333	26.1333	26.1333	0x006134c0	paired	tokens1:721dd3c48775
 rmg	?canPlaceTreasureGroup@type_random_map_generator@@QAE_NPAUTRmgTreasureGroup@@UTRmgMapPosition@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x0061af20	paired	tokens1:6748d559c0b1
 rmg	?canPlaceZone@type_random_map_generator@@QAE_NPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x006098e0	paired	tokens1:2acb40fa4181
+rmg	?capacity@?$vector@HV?$allocator@H@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x0062dc80	paired	-
 rmg	?carveBranchingPaths@type_random_map_generator@@QAEXXZ	99.8099	99.8099	99.8099	0x006168e0	paired	tokens1:731a1afaf5bb
 rmg	?chooseCreatureTownType@TRmgZone@@QAEX_N@Z	69.4915	69.4915	69.4915	0x005f9650	paired	-
 rmg	?chooseTerrain@TRmgZone@@QAEXXZ	87.8788	87.8788	87.8788	0x005f9740	paired	tokens1:c19868f59137
@@ -9557,6 +9574,7 @@ rmg	?erase@?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE?AViterato
 rmg	?erase@?$vector@EV?$allocator@E@std@@@std@@QAEPAEPAE0@Z	100.0000	100.0000	100.0000	0x006268f0	paired	-
 rmg	?erase@?$vector@FV?$allocator@F@std@@@std@@QAEPAFPAF0@Z	100.0000	100.0000	100.0000	0x00625f60	paired	-
 rmg	?erase@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAH0@Z	100.0000	100.0000	100.0000	0x00420570	paired	-
+rmg	?erase@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAH@Z	100.0000	100.0000	100.0000	0x00625500	paired	-
 rmg	?erase@?$vector@PAUTRmgObjectPropertiesRef@@V?$allocator@PAUTRmgObjectPropertiesRef@@@std@@@std@@QAEPAPAUTRmgObjectPropertiesRef@@PAPAU3@0@Z	100.0000	100.0000	100.0000	0x006257b0	paired	-
 rmg	?erase@?$vector@PAUTRmgZone@@V?$allocator@PAUTRmgZone@@@std@@@std@@QAEPAPAUTRmgZone@@PAPAU3@0@Z	100.0000	100.0000	100.0000	0x00626670	paired	-
 rmg	?erase@?$vector@PAUTRmgZone@@V?$allocator@PAUTRmgZone@@@std@@@std@@QAEPAPAUTRmgZone@@PAPAU3@@Z	100.0000	100.0000	100.0000	0x006265f0	paired	-
@@ -9807,6 +9825,7 @@ rmg	?placeQuestGroup@type_random_map_generator@@QAE_NPAUTRmgTreasureGroup@@PAUTR
 rmg	?placeSeerHutForArtifact@type_random_map_generator@@QAE_NPAVt_quest_artifact@@@Z	100.0000	100.0000	100.0000	0x006218f0	paired	tokens1:4f2a008b5c27
 rmg	?placeTreasureGroup@type_random_map_generator@@QAE_NPAUTRmgTreasureGroup@@PAUTRmgZone@@H@Z	100.0000	100.0000	100.0000	0x0061b6f0	paired	tokens1:d9b0cb03ff03
 rmg	?placeZoneTreasures@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x0061ba80	paired	tokens1:90cb980887f1
+rmg	?pop_back@?$vector@HV?$allocator@H@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x006231e0	paired	-
 rmg	?pop_back@?$vector@PAUTRmgZone@@V?$allocator@PAUTRmgZone@@@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x00624360	ambiguous	-
 rmg	?pop_back@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x00624880	paired	-
 rmg	?pop_back@?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x00625020	paired	-
@@ -12204,6 +12223,7 @@ towngatewindow	?TownGateSliderCallback@@YIXHPAVheroWindow@@@Z@towngatewindow	100
 towngatewindow	?UpdateTownLocator@TTownGateWindow@@AAEXH@Z	100.0000	100.0000	100.0000	0x006d57c0	paired	tokens1:c8fc175b5123
 towngatewindow	?UpdateTownLocators@TTownGateWindow@@AAEXXZ	100.0000	100.0000	100.0000	0x006d5a30	paired	-
 towngatewindow	?WindowHandler@TTownGateWindow@@UAEHAAUmessage@@@Z	43.2990	43.2990	43.2990	0x006d5b70	paired	tokens1:88e39ba03222
+towngatewindow	?reserve@?$vector@HV?$allocator@H@std@@@std@@QAEXI@Z	100.0000	100.0000	100.0000	0x006d5d80	paired	-
 towngatewindow	_$E45@towngatewindow	100.0000	100.0000	100.0000	0x006d4450	paired	-
 towngatewindow	_$E46@towngatewindow	100.0000	100.0000	100.0000	0x006d4430	ambiguous	-
 towngatewindow	_$E48@towngatewindow	100.0000	100.0000	100.0000	0x006d44b0	paired	-

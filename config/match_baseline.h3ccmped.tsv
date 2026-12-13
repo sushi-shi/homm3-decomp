@@ -1163,11 +1163,13 @@ SkillMasteryTraits	__h3cg$SkillMasteryTraits$static_dtor$pNames	100.0000	100.000
 TownTypeTraits	??0TBuildingTraits@TTown@@QAE@W4TBuilding@@@Z	100.0000	100.0000	100.0000	0x331c0	-
 TownTypeTraits	??_F?$vector@PADV?$allocator@PAD@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x36e80	-
 TownTypeTraits	?InitializeTownTypeTraitsTable@@YAXXZ	100.0000	100.0000	100.0000	0x36710	tokens1:1234d0c86014
+TownTypeTraits	?_Construct@std@@YAXPAPADABQAD@Z	100.0000	100.0000	100.0000	0x36ed0	-
 TownTypeTraits	?getBaseCreatureName@TAbsoluteGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@UBEPBDXZ	100.0000	100.0000	100.0000	0x33210	tokens1:311547058121
 TownTypeTraits	?getBaseCreatureName@TIndeterminateGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@UBEPBDXZ	100.0000	100.0000	100.0000	0x36480	tokens1:3e9ae2ef28d1
 TownTypeTraits	?getUpgradeCreatureName@TAbsoluteGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@UBEPBDXZ	100.0000	100.0000	100.0000	0x33230	tokens1:53d4771ddd68
 TownTypeTraits	?getUpgradeCreatureName@TIndeterminateGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@UBEPBDXZ	100.0000	100.0000	100.0000	0x36490	tokens1:00ceb53b161c
 TownTypeTraits	?initialize@TIndeterminateGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@SAXXZ	100.0000	100.0000	100.0000	0x32b40	tokens1:005d6ea80bdb
+TownTypeTraits	?size@?$vector@PADV?$allocator@PAD@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x474d0	-
 TownTypeTraits	__h3cg$TownTypeTraits$static_ctor$aCastleBuildingTraits	100.0000	100.0000	100.0000	0x32d80	-
 TownTypeTraits	__h3cg$TownTypeTraits$static_ctor$aDungeonBuildingTraits	100.0000	100.0000	100.0000	0x349e0	-
 TownTypeTraits	__h3cg$TownTypeTraits$static_ctor$aElementalBuildingTraits	100.0000	100.0000	100.0000	0x35a90	-
@@ -1447,7 +1449,6 @@ resourcemanager	??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@
 resourcemanager	??1?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UAE@XZ	100.0000	100.0000	100.0000	0x462d0	-
 resourcemanager	??1?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@UAE@XZ	100.0000	100.0000	100.0000	0xf350	-
 resourcemanager	??1?$numpunct@D@std@@UAE@XZ	100.0000	100.0000	100.0000	0x490f0	-
-resourcemanager	??1?$vector@HV?$allocator@H@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x36ea0	-
 resourcemanager	??1TResourceLODSlot@@QAE@XZ	100.0000	100.0000	100.0000	0x442a0	-
 resourcemanager	??1bad_cast@std@@UAE@XZ	100.0000	100.0000	100.0000	0xf130	-
 resourcemanager	??1sentry@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0xe610	-
@@ -1479,10 +1480,9 @@ resourcemanager	?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z	100.0000	10
 resourcemanager	?GetFromCache@ResourceManager@@YAPAVresource@@PBD@Z	100.0000	100.0000	100.0000	0x445a0	tokens1:4263450909d9
 resourcemanager	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0x45d90	tokens1:9be9e97410c9
 resourcemanager	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0x45b30	tokens1:3f159946322f
-resourcemanager	?Open@ResourceManager@@YA_N_N0PAH@Z	100.0000	100.0000	100.0000	0x44ea0	tokens1:ce026e439a56
+resourcemanager	?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z	100.0000	100.0000	100.0000	0x44ea0	tokens1:3f4d02bb41fe
 resourcemanager	?SetPath@ResourceManager@@YAXPBD@Z	100.0000	100.0000	100.0000	0x450f0	tokens1:bafbf62ed5d2
 resourcemanager	?SetPixelFormat@ResourceManager@@YAXKKK@Z	100.0000	100.0000	100.0000	0x451e0	tokens1:d85f15ec5fbc
-resourcemanager	?_Construct@std@@YAXPAHABH@Z	100.0000	100.0000	100.0000	0x36ed0	-
 resourcemanager	?_Construct@std@@YAXPAU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@1@ABU21@@Z	100.0000	100.0000	100.0000	0x47ab0	-
 resourcemanager	?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z	100.0000	100.0000	100.0000	0x1800	-
 resourcemanager	?_Dec@const_iterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x479f0	-
@@ -1550,7 +1550,6 @@ resourcemanager	?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEPAV12@
 resourcemanager	?setf@ios_base@std@@QAEHHH@Z	100.0000	100.0000	100.0000	0x45d60	-
 resourcemanager	?setg@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXPAD00@Z	100.0000	100.0000	100.0000	0x47290	-
 resourcemanager	?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	100.0000	100.0000	100.0000	0x15990	-
-resourcemanager	?size@?$vector@HV?$allocator@H@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x474d0	-
 resourcemanager	?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHD@Z	100.0000	100.0000	100.0000	0x47e10	-
 resourcemanager	?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0x462b0	-
 resourcemanager	?str@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0x472b0	-
@@ -1583,6 +1582,7 @@ spelldefs	__h3cg$spelldefs$static_dtor$aDescAutoStrs	100.0000	100.0000	100.0000	
 spelldefs	__h3cg$spelldefs$static_dtor$aNameAutoStrs	100.0000	100.0000	100.0000	0x32af0	-
 textresource	??0TSpreadsheetResource@@QAE@PBDH0@Z	100.0000	100.0000	100.0000	0x4c1a0	tokens1:481d1d709a42
 textresource	??0TTextResource@@QAE@PBDH0@Z	100.0000	100.0000	100.0000	0x4bf10	tokens1:eb3bcb2a62dc
+textresource	??1?$vector@PADV?$allocator@PAD@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x36ea0	-
 textresource	??1TSpreadsheetResource@@UAE@XZ	100.0000	100.0000	100.0000	0x4c480	tokens1:79ceacdde60f
 textresource	??1TTextResource@@UAE@XZ	100.0000	100.0000	100.0000	0x4c110	tokens1:5555b65c2cde
 textresource	??_GTSpreadsheetResource@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x4c180	-

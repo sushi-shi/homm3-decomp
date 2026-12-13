@@ -197,9 +197,15 @@ int ResourceManager::t_lod_file_adapter::write(const void*, int)
 // at another second, between RedShift and RedMask). Names fit retail's .bss
 // order; no native spelling (LODPath is Dreamcast's).
 namespace ResourceManager {
+enum t_lod_index {
+    lodBitmap, lodSprite, lodAbBitmap, lodAbSprite,
+    lodPatchBitmap, lodPatchSprite, lodAbPatchBitmap, lodAbPatchSprite,
+    lodCount
+};
+
 namespace {
 DATA(0x0069d870)
-TResourceLODSlot g_resourceLodArchives[8] = {
+TResourceLODSlot g_resourceLodArchives[lodCount] = {
     DATA_COMPGEN(0x00682ef8, resourceBitmapArchiveName, "h3bitmap.lod"),
     DATA_COMPGEN(0x00682ee8, resourceSpriteArchiveName, "h3sprite.lod"),
     DATA_COMPGEN(0x00682ed8, resourceAbBitmapArchiveName, "h3ab_bmp.lod"),
@@ -752,23 +758,19 @@ void ResourceManager::SaturateGraphics()
     }
 }
 
-// Complete's loader adds an error-code output and two nested handlers around
-// the simpler Dreamcast archive walk. Retail reserves an eight-entry cleanup
-// vector but never appends to it; preserve that shipped behavior. The inner
-// catch-all drains any recorded archives and rethrows, while the outer int
-// handler publishes the failing archive class to the caller.
+// The map editor's reserve expansion at Open+0x57 constructs one
+// four-byte LOD index. Its 17-byte body also fits a plain int.
+VA_COMPGEN_AT(h3maped, 0x004de4d0, 0x11, STD_CONSTRUCT, t_lod_index)
 
-// The map editor's vector<int>::reserve expansion calls this 17-byte
-// Dinkumware placement constructor at Open+0x57. Its null guard and int
-// copy agree with the emitted COMDAT; another linked copy is not its target.
-VA_COMPGEN_AT(h3maped, 0x004de4d0, 0x11, STD_CONSTRUCT, int)
-
-// Dreamcast Open proves the open_sprites/open_bitmaps parameters,
-// `sprite_pathname` then `bitmap_pathname` locals, and each copy/append/c_str/
-// LODFile::open statement group. Retail additionally proves that each open
-// result is saved before the pathname destructor and tested afterward; the
-// scoped pathname plus `opened` spelling recovers that lowering.
-
+// Retail bug: the inner handler drains a list of opened archives, but
+// neither loop records a successful open. The list always stays empty.
+//
+// Dreamcast supplies the two flags and the sprite and bitmap walks.
+// SoD 0x640670 calls a separate specialization from vector<int>.
+// Its empty, back and pop_back bodies follow reserve at 0x646270,
+// 0x6462a0 and 0x6462d0. The elements index the LOD table. The enum
+// and its spelling are inferred. See docs/reference/od-structure.md.
+//
 // The Mac release retains openArchiveResource at 0:0x152210 and calls it from
 // both archive lists; Complete auto-inlines the same ordinary helper. The
 // direct archive-name and file expressions preserve Complete's separate field
@@ -791,52 +793,52 @@ VA_COMPGEN_AT(h3maped, 0x004de4d0, 0x11, STD_CONSTRUCT, int)
 VA(0x0055a250, 0x2F1)
 DC_ADDRESS(0x12173c, 0x144)
 MAC_ADDRESS(0x152924, 0x210)  // sole retail caller + two flags/error output
+OD_ADDRESS(0x640670, 0x210)
 DC_LOC(298, 30)
-bool ResourceManager::Open(bool open_sprites, bool open_bitmaps, int* errorCode)
+bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
+                           t_open_errors* errorCode)
 {
     try {
-        std::vector<int> openedArchives;
-        openedArchives.reserve(8);
+        std::vector<t_lod_index> openedArchives;
+        openedArchives.reserve(lodCount);
 
         try {
             TResourceArchiveContext* context =
                 &g_resourceArchiveProfiles[g_installedGameContext];
 
             if (open_sprites) {
-                int remaining = context->m_sprites.m_count;
+                unsigned int remaining = context->m_sprites.m_count;
                 const int* archive = context->m_sprites.m_indices;
                 do {
                     int archiveIndex = *archive;
-                    bool opened = openArchiveResource(archiveIndex);
-                    if (!opened) {
-                        if (archiveIndex == 1)
+                    if (!openArchiveResource(archiveIndex)) {
+                        if (archiveIndex == lodSprite)
                             throw openErrorRequiredArchive;
                         else
                             throw openErrorGeneric;
                     }
                     ++archive;
-                } while (--remaining);
+                } while (--remaining > 0);
             }
 
             if (open_bitmaps) {
-                int remaining = context->m_bitmaps.m_count;
+                unsigned int remaining = context->m_bitmaps.m_count;
                 const int* archive = context->m_bitmaps.m_indices;
                 do {
                     int archiveIndex = *archive;
-                    bool opened = openArchiveResource(archiveIndex);
-                    if (!opened) {
-                        if (archiveIndex == 0)
+                    if (!openArchiveResource(archiveIndex)) {
+                        if (archiveIndex == lodBitmap)
                             throw openErrorRequiredArchive;
                         else
                             throw openErrorGeneric;
                     }
                     ++archive;
-                } while (--remaining);
+                } while (--remaining > 0);
             }
 
         } catch (...) {
-            while (openedArchives.size()) {
-                int archiveIndex = openedArchives.back();
+            while (!openedArchives.empty()) {
+                t_lod_index archiveIndex = openedArchives.back();
                 openedArchives.pop_back();
                 g_resourceLodArchives[archiveIndex].m_file.clear();
             }

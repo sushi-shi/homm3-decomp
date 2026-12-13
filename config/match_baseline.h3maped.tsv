@@ -5698,13 +5698,13 @@ resourcemanager	?GetPalette@ResourceManager@@YAPAVTPalette16@@PBD@Z	100.0000	100
 resourcemanager	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0xdccc0	tokens1:9be9e97410c9
 resourcemanager	?GetSprite@ResourceManager@@YAPAVCSprite@@PBD@Z	100.0000	100.0000	100.0000	0xdcd20	tokens1:824ca120bc49
 resourcemanager	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0xdca60	tokens1:3f159946322f
-resourcemanager	?Open@ResourceManager@@YA_N_N0PAH@Z	100.0000	100.0000	100.0000	0xdbe40	tokens1:ce026e439a56
+resourcemanager	?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z	100.0000	100.0000	100.0000	0xdbe40	tokens1:3f4d02bb41fe
 resourcemanager	?PointToSpriteResource@ResourceManager@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0xdd310	tokens1:e8991de2bd90
 resourcemanager	?ReadFromBitmapResource@ResourceManager@@YAHPAVLODFile@@PAXH@Z	100.0000	100.0000	100.0000	0xdd320	tokens1:0b60c4b4accd
 resourcemanager	?SetPath@ResourceManager@@YAXPBD@Z	100.0000	100.0000	100.0000	0xdc090	tokens1:bafbf62ed5d2
 resourcemanager	?SetPixelFormat@ResourceManager@@YAXKKK@Z	100.0000	100.0000	100.0000	0xdc180	tokens1:d85f15ec5fbc
-resourcemanager	?_Construct@std@@YAXPAHABH@Z	100.0000	100.0000	100.0000	0xde4d0	-
 resourcemanager	?_Construct@std@@YAXPAU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@1@ABU21@@Z	100.0000	100.0000	100.0000	0xde4f0	-
+resourcemanager	?_Construct@std@@YAXPAW4t_lod_index@ResourceManager@@ABW423@@Z	100.0000	100.0000	100.0000	0xde4d0	-
 resourcemanager	?_Dec@const_iterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAEXXZ	100.0000	100.0000	100.0000	0xde410	-
 resourcemanager	?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z	100.0000	100.0000	100.0000	0xdd6c0	-
 resourcemanager	?_Erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEXPAU_Node@12@@Z	100.0000	100.0000	100.0000	0xddff0	-
@@ -5739,7 +5739,7 @@ resourcemanager	?reportMissingTypedResource@@YAXPBDH0@Z	100.0000	100.0000	100.00
 resourcemanager	?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEPAV12@PADH@Z	100.0000	100.0000	100.0000	0xf77a3	-
 resourcemanager	?setf@ios_base@std@@QAEHHH@Z	100.0000	100.0000	100.0000	0xdcc90	-
 resourcemanager	?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	100.0000	100.0000	100.0000	0x49c64	-
-resourcemanager	?size@?$vector@HV?$allocator@H@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0xddf20	-
+resourcemanager	?size@?$vector@W4t_lod_index@ResourceManager@@V?$allocator@W4t_lod_index@ResourceManager@@@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0xddf20	-
 resourcemanager	?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0xdd670	-
 resourcemanager	?underflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	100.0000	100.0000	100.0000	0x49c67	-
 resourcemanager	?write@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPBXH@Z	100.0000	100.0000	100.0000	0xdaca0	-
