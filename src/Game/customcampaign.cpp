@@ -1021,26 +1021,21 @@ std::string t_bonus_options::getText(void* campaignHeader,
 
 // --- the crossover-hero starting option (vftable 0x63dad8) ---
 
-// Mac 0x93878, 0x9394c and 0x93bd8 expand the same choice-to-score lookup:
-// sign-extend the scenario byte, then read that score's crossover-pool index.
-// This option-owned accessor's name and private boundary are inferred.
-// SoD 3.1 0x4eee49 and 0x4eee5b call the const overloads for the
-// icon. The pool and hero lookups use const operator[] (0x4f71f0
-// and 0x4f78b0), whereas the placement code uses 0x4f7220 and 0x4f78f0.
-inline int t_crossover_options::getCrossoverSlot(
-    const SCampaign& campaign, int which) const
-{
-    return campaign.getMapScore(m_choices[which].m_scenario).m_index;
-}
-
-// Mac keeps this pool lookup as a function; Windows inlines it.
+// SoD 3.1 0x4eee20 stores the scenario, the slot returned through
+// getMapScore and the pool in separate locals. The empty case returns
+// first, also visible on Mac at 0x938ac. SoD 0x4ef220 calls the mutable
+// getMapScore on the global campaign. The earlier getCrossoverSlot
+// hypothesis combined these two different calls.
 MAC_ADDRESS(0x093878, 0x4c)
 const hero* t_crossover_options::getFirstCrossoverHero(
     const SCampaign* campaign, int which) const
 {
-    const std::vector<hero>& pool = campaign->getCrossoverHeroes(
-        getCrossoverSlot(*campaign, which));
-    return pool.size() != 0 ? &pool[0] : NULL;
+    int scenario = m_choices[which].m_scenario;
+    int slot = campaign->getMapScore(scenario).m_index;
+    const std::vector<hero>& pool = campaign->getCrossoverHeroes(slot);
+    if (!pool.size())
+        return NULL;
+    return &pool[0];
 }
 
 // SoD 3.1 also places this between the pool lookup and getCount at
@@ -1204,7 +1199,8 @@ MAC_ADDRESS(0x093bd8, 0x34)
 int t_crossover_options::getCrossoverPoolIndex(
     const TCampaignBrief::ScenarioStruct* scenario, int which) const
 {
-    return getCrossoverSlot(gpGame->sCampaign, which);
+    int index = m_choices[which].m_scenario;
+    return gpGame->sCampaign.getMapScore(index).m_index;
 }
 
 VA(0x004859e0, 0x44)
@@ -1380,23 +1376,28 @@ void game::rehomeCampaignHeroSetup(int heroId)
         newSetup.PortraitNumber = newHeroId;
 }
 
+// Dreamcast's older fixed-array method was mutable. SoD 3.1 indexes
+// the const outer and inner vectors in both passes (0x4f00c4, 0x4f00ee,
+// 0x4f0130, 0x4f015a). Both loops share the counter at EBP - 0xc.
+// The writes go to the game. Mac 0x94610 retains the rehome call.
 VA(0x00486440, 0x145)
 DC_ADDRESS(0x07d22c, 0x148)
-MAC_ADDRESS(0x0944d8, 0x170)  // ; MAC_ABSTRACTION_FROM(tokens1:fb3d7c91633f,15.4891): canonical getCrossoverHeroes owns both indexed pool queries; private pool storage, availability writes and rehome helper calls are preserved.
+MAC_ADDRESS(0x0944d8, 0x170)
 DC_LOC(147, 49)
-void SCampaign::DoPreLoadCustomization()
+void SCampaign::DoPreLoadCustomization() const
 {
     unsigned int poolIndex;
+    unsigned int heroIndex;
     for (poolIndex = carryover_pool.size(); poolIndex--;) {
-        std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
-        for (unsigned int heroIndex = pool.size(); heroIndex--;)
+        const std::vector<hero>& pool = carryover_pool[poolIndex];
+        for (heroIndex = pool.size(); heroIndex--;)
             gpGame->heroAllocInfo[pool[heroIndex].id] =
                 hero::HERO_AVAILABILITY_RESERVED;
     }
 
     for (poolIndex = carryover_pool.size(); poolIndex--;) {
-        std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
-        for (unsigned int heroIndex = pool.size(); heroIndex--;)
+        const std::vector<hero>& pool = carryover_pool[poolIndex];
+        for (heroIndex = pool.size(); heroIndex--;)
             gpGame->rehomeCampaignHeroSetup(pool[heroIndex].id);
     }
 }
@@ -1623,12 +1624,15 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
 
 // SoD 3.1 puts the search at 0x4f1020, between the artifact initialization
 // at 0x4f0ff0 and placeStartingHero at 0x4f10d0. Mac retains the artifact
-// offer between the search and placeStartingHero.
+// offer between the search and placeStartingHero. As in campaign
+// completion and pruning, the member indexes its own vector. SoD
+// 0x4f1054, 0x4f4f1e, 0x4f4f92 and 0x4f544e call operator[] at
+// 0x4f7220 directly. The scenario methods call getCrossoverHeroes.
 MAC_ADDRESS(0x09514c, 0x64)
 hero* SCampaign::findCrossoverHero(int heroId)
 {
     for (int poolIndex = carryover_pool.size(); poolIndex--;) {
-        std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
+        std::vector<hero>& pool = carryover_pool[poolIndex];
         for (int heroIndex = pool.size(); heroIndex--;) {
             if (pool[heroIndex].id == heroId)
                 return &pool[heroIndex];
@@ -2752,7 +2756,7 @@ void SCampaign::completeCurrentMap(
         THeroID heroId = assigned_carryover[index];
         int pool = carryover_pool.size();
         while (pool--) {
-            std::vector<hero>& pooled = getCrossoverHeroes(pool);
+            std::vector<hero>& pooled = carryover_pool[pool];
             int which = pooled.size();
             while (which--) {
                 if (pooled[which].id == heroId) {
@@ -2766,7 +2770,7 @@ void SCampaign::completeCurrentMap(
         }
     }
 
-    std::vector<hero>& crossover = getCrossoverHeroes(m_crossoverArrayIndex);
+    std::vector<hero>& crossover = carryover_pool[m_crossoverArrayIndex];
 
     int gamePos;
     for (gamePos = 0; gamePos < kNumPlayers; ++gamePos) {
@@ -2809,7 +2813,7 @@ void SCampaign::completeCurrentMap(
         }
     }
 
-    getCrossoverArtifacts(m_crossoverArrayIndex).clear();
+    carryover_artifact[m_crossoverArrayIndex].clear();
 
     if (CampaignComplete()) {
         bCampaignCompleted[iCurrentCampaign] = 1;
@@ -2844,9 +2848,8 @@ void SCampaign::completeCurrentMap(
 // three virtual-call register choices at Windows +0x1d0/+0x1df/+0x1ec.
 // Remaining instruction differences: the two artifact-address LEAs at
 // +0x346/+0x37f exchange SIB base/index fields (same scale and registers).
-// Canonical campaign pool accessors leave those encodings unchanged; keep
-// the evidenced hero artifact getters and collector rather than rewriting
-// their indexed access as pointer arithmetic.
+// SoD 3.1 0x4f56a2 indexes the artifact pools directly before the
+// collector call. The hero artifact getters are inside that collector.
 // With that helper model, naming the discarded-hero reference or sharing
 // one unsigned index between both pool scans leaves all 1104 bytes unchanged.
 // A single const option getter returning the stored mutable pointer is also
@@ -2871,7 +2874,7 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
     header->markRequiredCampaignHeroes(wanted);
 
     for (int pool = carryover_pool.size(); pool--;) {
-        std::vector<hero>& pooled = getCrossoverHeroes(pool);
+        std::vector<hero>& pooled = carryover_pool[pool];
         std::vector<hero> kept;
 
         for (unsigned int which = pooled.size(); which--;) {
@@ -2905,7 +2908,7 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
         }
 
         for (unsigned int rest = pooled.size(); rest--;) {
-            std::vector<type_artifact>& pooledArtifacts = getCrossoverArtifacts(pool);
+            std::vector<type_artifact>& pooledArtifacts = carryover_artifact[pool];
             collectCrossoverArtifacts(pooledArtifacts, pooled[rest]);
         }
 
@@ -3037,7 +3040,7 @@ static void convertLegacyCampaignHero(hero& newHero,
 // Mac 0x99510..0x99538 reads the final byte count before resizing the ID list;
 // the same count bounds the short-ID reads at 0x9954c..0x99584. Passing this
 // count from load into the private fixed-count reader restores its retail
-// expansion (96.18% -> 99.00%) while retaining the canonical pool accessors.
+// expansion (96.18% -> 99.00%) in that earlier version.
 // The record boundary and name are inferred; neither build retains a separate
 // reader body. Reading the count inside that helper leaves a Windows call.
 // 2026-12-06: at the hero load retail reloads the bound pool reference,
@@ -3214,14 +3217,14 @@ void SCampaign::save(TAbstractFile* outfile)
 
     writeValue<char>(outfile, carryover_pool.size());
     for (index = 0; index < carryover_pool.size(); ++index) {
-        std::vector<hero>& heroPool = getCrossoverHeroes(index);
+        std::vector<hero>& heroPool = carryover_pool[index];
         writeValue<char>(outfile, heroPool.size());
 
         for (unsigned int whichHero = 0;
              whichHero < heroPool.size(); ++whichHero)
             heroPool[whichHero].save(outfile);
 
-        std::vector<type_artifact>& artifactPool = getCrossoverArtifacts(index);
+        std::vector<type_artifact>& artifactPool = carryover_artifact[index];
         writeLittleEndianCopy<unsigned short>(outfile, artifactPool.size());
         for (unsigned int whichArtifact = 0;
              whichArtifact < artifactPool.size(); ++whichArtifact) {

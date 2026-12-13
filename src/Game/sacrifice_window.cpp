@@ -1,11 +1,12 @@
 #include "va.h"
 
+#include "terrain.h"
+#include "game.h"
 #include "sacrifice_window.h"
 
 #include "border.h"
 #include "button.h"
 #include "creaturetype.h"
-#include "game.h"
 #include "kb.h"
 #include "message.h"
 #include "misc.h"
@@ -15,7 +16,6 @@
 #include "slider.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
-#include "terrain.h"
 #include "textresource.h"
 #include "viewarmywindow.h"
 #include "winmgr.h"

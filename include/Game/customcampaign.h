@@ -174,26 +174,21 @@ public:
     int getCurrentCampaign() const { return iCurrentCampaign; }
     // The /Od SoD 3.1 game also reads and sets the briefing choice
     // (0x4a2b70 from oldmain, the campaign brief window and
-    // t_bonus_options::apply; 0x4a5e70 from the brief's constructor) and
-    // one map's score (0x4a5e40, `m_mapScores[map]`) through accessors;
-    // names inferred.
+    // t_bonus_options::apply, 0x4a5e70 from the brief's constructor)
+    // through accessors. Names inferred.
     int getBriefingChoice() const { return briefing_choice; }
     void setBriefingChoice(int choice) { briefing_choice = choice; }
-    MapScore& getMapScore(int map) { return m_mapScores[map]; }
-    // The icon lookup takes the const score and hero pool (SoD 3.1
-    // 0x4eeed0 and 0x4eeea0). Placement assigns through the mutable pool.
-    const MapScore& getMapScore(int map) const { return m_mapScores[map]; }
     // The campaign/map pair test the campaign code repeats; the name is
     // inferred.
     bool isCurrentScenario(int campaign, int map) const
     {
         return iCurrentCampaign == campaign && iCurMap == map;
     }
-    // Native 0x93878/0x98ae4 expands these indexed pool lookups. Campaign
-    // methods own the outer vectors; scenario handoff accesses one pool.
-    // Names and header boundaries are inferred. Ordinary source definitions
-    // leave a game-helper call in Mac completeCurrentMap where native
-    // expands the lookup; in-class definitions preserve that expansion.
+    // Scenario code can change carried heroes. It takes a copy of
+    // the artifacts from a read-only pool. SoD 3.1 calls 0x4f1920
+    // from placement and transfer, and 0x4f1bd0 only from transfer.
+    // The icon lookup uses the const pool and score at 0x4eeea0 and
+    // 0x4eeed0. VC6 emits those two in definition order. Names inferred.
     std::vector<hero>& getCrossoverHeroes(int pool)
     {
         return carryover_pool[pool];
@@ -202,10 +197,13 @@ public:
     {
         return carryover_pool[pool];
     }
-    std::vector<type_artifact>& getCrossoverArtifacts(int pool)
+    const std::vector<type_artifact>& getCrossoverArtifacts(int pool) const
     {
         return carryover_artifact[pool];
     }
+    // SoD 3.1 0x4a5e40 reads the mutable score.
+    MapScore& getMapScore(int map) { return m_mapScores[map]; }
+    const MapScore& getMapScore(int map) const { return m_mapScores[map]; }
     // Every cheat sets the campaign's flag through this (/Od 0x41d3f0,
     // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
     // cheatKillSide and twelve menu cheats); name inferred.
@@ -243,7 +241,7 @@ public:
     int findLatestCrossoverScenario(int slot) const;
     void playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* header);
     void applyBriefingChoice(int option);
-    void DoPreLoadCustomization();
+    void DoPreLoadCustomization() const;
     // E:\gamedcs\CustomCampaign.h:212, dc 0xe6ef8
     // DC's older fixed-array body also marks campaignCompleted. Retail's
     // 67-byte vector scan has no such store; preserve the Complete behavior.
@@ -575,9 +573,6 @@ public:
     virtual bool canUseCrossoverPool(const TCampaignBrief::ScenarioStruct* scenario, int value) const;
 
     std::vector<TCampaignCrossoverChoice> m_choices;
-
-private:
-    int getCrossoverSlot(const SCampaign& campaign, int which) const;
 };
 SIZE(t_crossover_options, 0x14);
 

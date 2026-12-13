@@ -2198,6 +2198,50 @@ for `playerSlot`, so both accesses already refer to the correct symbol.
 The same-offset comparison includes all 13. The ordinary build retains
 the original pool operations and the seven order differences.
 
+#### Which campaign pool lookups came from the header
+
+The Dreamcast `game::Save` has a local `tempHeroPool` at SP + 0x58.
+Its construction, first push and destruction are at game.cpp lines
+3356, 3374 and 3439. In the RoE-based HD Android game the four direct calls
+to the hero vector's insertion overflow helper (0x150d1c) all pass the
+same local at SP + 0x58 inside `game::Save`. Neither supplies evidence
+for an extra temporary in the shared Windows campaign header.
+
+SoD 3.1 distinguishes two operations that look alike in optimized Mac
+code. The campaign methods index their own vectors. Only outside users
+call the pool accessors. Both passes of `DoPreLoadCustomization` take
+the const subscripts, including on the outer vector at 0x4f00c4 and
+0x4f0130. The mutable hero accessor at 0x4f1920 follows its first user,
+placement. Artifact transfer calls that accessor and the const artifact
+accessor at 0x4f1bd0. The latter passes the copy source by reference.
+
+The icon lookup calls the const score accessor at 0x4eee49 and the const
+hero pool accessor at 0x4eee5b. Their bodies are emitted in the opposite
+order, pool at 0x4eeea0 then score at 0x4eeed0. Defining both in that
+order in the class reproduces the sequence. The global campaign lookup
+at 0x4ef252 calls the mutable score accessor at 0x4a5e40. This rules out
+the earlier shared `getCrossoverSlot` taking a const reference.
+
+| SoD 3.1 body | Address | Bytes equal at `/Od /ZI` after masking relocation fields |
+| --- | --- | ---: |
+| `getFirstCrossoverHero` | 0x4eee20 | 102 / 102 |
+| `getCrossoverPoolIndex` | 0x4ef220 | 67 / 67 |
+| `DoPreLoadCustomization` | 0x4f0090 | 233 / 233 |
+| `findCrossoverHero` | 0x4f1020 | 136 / 136 |
+
+**Provisional include order.** Dreamcast's recorded headers in
+`sacrifice_window` begin with terrain, widget and slider. Including
+terrain and game before the window's header gives that order and
+preserves `create_artifact_widgets` after removing the conjectured
+method. Terrain alone before the window leaves it at 99.59%. The records
+do not establish the precise position of `game.h`.
+
+Of the 6,686 decorated release bodies across the 65 readers, only the
+discarded 96-byte `getFirstCrossoverHero` changes. Its size and relocation count stay
+the same. All 8,876 stock sort keys keep their positions and all three
+links (stock, project comparator and exact diagnostic) keep their hashes.
+The early instantiation of the inner hero vector remains open.
+
 ### Exact diagnostic link and stock VC6 control
 
 **Diagnostic, game objects at cfcd16dd9.** The seven code moves below
@@ -2612,6 +2656,41 @@ and these 16 other stock survivors, using the table elsewhere.
 0x404140 0x43cb10 0x46bf90 0x48dc80 0x48ebe0 0x48ebf0 0x496cd0 0x4cf730
 0x4cfa40 0x4d0e10 0x557fc0 0x559140 0x5c1460 0x60d4e1 0x60ddfc 0x60ff20
 ```
+
+#### A stock fold that changed outside the edited units
+
+The useful constraint is on the **positions after sorting**. For a
+group with a unique retail location, its copy at that location has
+to precede every other live member of the group in the sorted array.
+If several copies would land at the same place, any one can win.
+The comparator sees only the sizes and relocation counts. The fold
+test still checks the code and relocation targets. LINK uses the sort
+to choose a survivor and lays it out at its own contribution position.
+
+The two `GetRealWidth` bodies in `border.obj` have key (16, 0). Both
+read the same field. Complete puts the shared body at 0x4504a0, in
+`bitmapBorder`'s run. These are zero-based indices from replaying
+both stock links on the compiled objects, before any diagnostic moves.
+Each replay agrees with all 211 verbose fold groups, including the
+order of the replaced members.
+
+| Input | First pivot | Second pivot | `bitmapBorder` input → sorted | `bitmapBorder16` input → sorted |
+| --- | --- | --- | --- | --- |
+| 883945d52, 8,892 entries | 4446 (16, 0) | 4526 (18, 3) | 1153 → 229 | 1167 → 245 |
+| eed909038, 8,876 entries | 4438 (16, 0) | 4518 (160, 5) | 1153 → 334 | 1167 → 326 |
+
+The first 1,793 keys are identical. Both first pivots are
+`TPalette16::getSize`. The next partition starts at index 160 in
+both runs, but it picks a different middle entry in `philai.obj`.
+The winner reverses without a change to either width method. The
+second run has 2,290 distinct keys and 390 sections with key (16, 0).
+Only two of those 390 belong to this particular fold.
+
+An input hypothesis can therefore be checked against a specific
+source declaration, its compiler output and the order of its neighbours.
+The minimum intervention count describes the given objects with the
+diagnostic moves applied. Its change between two builds cannot measure
+how many source facts remain to be recovered.
 
 ### The campaign's four-byte vector fill
 
