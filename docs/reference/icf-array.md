@@ -2083,3 +2083,21 @@ identifies an early contradiction. It does not establish that the
 destructors themselves are wrong. The second result excludes solutions
 with at most two changed decisions under the grouped assumptions.
 It leaves other source layouts and omitted inputs open.
+
+### The map readers' old sprite vector
+
+The [Chinese map readers](od-structure.md#resource-disposal-and-map-objects)
+identify an omitted specialization in the shared C++. In Complete,
+`mapcell.obj` contributes `size` and `erase` for `vector<resource*>` and
+loses `_Destroy` for `vector<CSprite*>`. Retail calls from the two
+readers reach `0x423110`, `0x54cdb0` and `0x404140` respectively.
+The resource specialization of `_Destroy` already occurs in `advmgr.obj`.
+
+Replaying those objects with the same 1,400 library entries and twelve
+provisional campaign moves changes 8,859 inputs to 8,860. The first
+pivot moves from index 4,429 to 4,430 and still selects the same
+`TPalette24` constructor. All 5,508 ordered addresses remain possible.
+The minimum stock winner corrections stay at 119. In the Chinese
+projection the extra resize and the two retired disposal overloads give
+10,501 jumps against 10,468. The first body is 336 bytes late and the
+end is 6,880 bytes early. These are object replays with no new link.

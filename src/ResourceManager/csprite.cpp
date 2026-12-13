@@ -537,6 +537,8 @@ const char* CSprite::GetSpriteTypeName(const int type)
     }
 }
 
+// SoD 0x4d92b1 sends the unused values 74 through 78 to the default
+// arm at 0x4d92a8. The three explicit zero cases go to 0x4d92a4.
 VA(0x0047c1d0, 0x6c)
 DC_ADDRESS(0x07342c, 0x3a)
 MAC_ADDRESS(0x08b03c, 0x50)
@@ -559,11 +561,6 @@ int CSprite::GetNumSeqs(int type)
         return 1;
     case RType_spritedef:
     case RType_spriteframe:
-    case RType_reserved_74:
-    case RType_reserved_75:
-    case RType_reserved_76:
-    case RType_reserved_77:
-    case RType_reserved_78:
     case RType_advmask:
         return 0;
     default:

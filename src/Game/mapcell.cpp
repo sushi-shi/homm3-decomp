@@ -3453,7 +3453,7 @@ DC_ADDRESS(0x0f16c8, 0x454)
 MAC_ADDRESS(0x125ebc, 0x3ac)  // order-map: dispatches to all read*Data rows (DC-isomorphic callee set) + CreateBoat 0x4bb250 (readBoatData inlined) + TQuestGuard::read (retail quest path); readHolyGrail/readShrine/readShipyard inlined
 OD_ADDRESS(0x5ab4f0, 0x49c)
 DC_LOC(3290, 150)
-int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
+int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
                            int mapVersion)
 {
     int count;
@@ -3462,52 +3462,52 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    tempObject->x = char_buffer;
+    tempObject.x = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    tempObject->y = char_buffer;
+    tempObject.y = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    tempObject->z = char_buffer;
+    tempObject.z = char_buffer;
 
     // Native Mac 0x125fb0..0x125fcc decodes the map type index with lwbrx.
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
-    tempObject->TypeID = static_cast<unsigned short>(int_buffer);
+    tempObject.TypeID = static_cast<unsigned short>(int_buffer);
 
     char padding[5];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
 
-    switch (ObjectTypes[tempObject->TypeID].Type) {
+    switch (ObjectTypes[tempObject.TypeID].Type) {
     case ARTIFACT:
     case RANDOM_ARTIFACT:
     case RANDOM_ARTIFACT_1:
     case RANDOM_ARTIFACT_2:
     case RANDOM_ARTIFACT_3:
     case RANDOM_ARTIFACT_4:
-        readArtifactData(infile, tempObject);
+        readArtifactData(infile, &tempObject);
         break;
 
     case HERO:
     case PRISON:
     case RANDOM_HERO:
-        readHeroData(infile, tempObject, mapVersion);
+        readHeroData(infile, &tempObject, mapVersion);
         break;
 
     case BOAT:
-        readBoatData(infile, tempObject);
+        readBoatData(infile, &tempObject);
         break;
 
     case RANDOM_TOWN:
     case TOWN:
-        readTownData(infile, tempObject, mapVersion);
+        readTownData(infile, &tempObject, mapVersion);
         break;
 
     case MONSTER:
@@ -3519,95 +3519,95 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
     case RANDOM_MONSTER_5:
     case RANDOM_MONSTER_6:
     case RANDOM_MONSTER_7:
-        readMonsterData(infile, tempObject);
+        readMonsterData(infile, &tempObject);
         break;
 
     case EVENT:
-        readEventData(infile, tempObject, mapVersion);
+        readEventData(infile, &tempObject, mapVersion);
         break;
 
     case HERO_PLACEHOLDER:
-        readHeroPlaceholderData(infile, tempObject);
+        readHeroPlaceholderData(infile, &tempObject);
         break;
 
     case SPELL_SCROLL:
-        readSpellScrollData(infile, tempObject);
+        readSpellScrollData(infile, &tempObject);
         break;
 
     case SHIPYARD:
-        readShipyardData(infile, tempObject);
+        readShipyardData(infile, &tempObject);
         break;
 
     case RANDOM_RESOURCE:
     case RESOURCE:
-        readResourceData(infile, tempObject);
+        readResourceData(infile, &tempObject);
         break;
 
     case HOLY_GRAIL:
-        readHolyGrailData(infile, tempObject);
+        readHolyGrailData(infile, &tempObject);
         break;
 
     case BLACK_BOX:
-        readBlackBoxData(infile, tempObject, mapVersion);
+        readBlackBoxData(infile, &tempObject, mapVersion);
         break;
 
     case SCHOLAR:
-        readScholarData(infile, tempObject);
+        readScholarData(infile, &tempObject);
         break;
 
     case SEER:
-        readSeerData(infile, tempObject);
+        readSeerData(infile, &tempObject);
         break;
 
     case SHRINE1:
     case SHRINE2:
     case SHRINE3:
-        readShrineData(infile, tempObject);
+        readShrineData(infile, &tempObject);
         break;
 
     case OCEAN_BOTTLE:
     case SIGN:
-        readSignData(infile, tempObject);
+        readSignData(infile, &tempObject);
         break;
 
     case MINE:
-        if (ObjectTypes[tempObject->TypeID].Extra == NUM_RESOURCES)
-            readAbandonedMineData(infile, tempObject);
+        if (ObjectTypes[tempObject.TypeID].Extra == NUM_RESOURCES)
+            readAbandonedMineData(infile, &tempObject);
         else
-            readMineData(infile, tempObject);
+            readMineData(infile, &tempObject);
         break;
 
     case LIGHTHOUSE:
-        readMineData(infile, tempObject);
+        readMineData(infile, &tempObject);
         break;
 
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
-        readGeneratorData(infile, tempObject);
+        readGeneratorData(infile, &tempObject);
         break;
 
     case GARRISON:
-        readGarrisonData(infile, tempObject, mapVersion);
+        readGarrisonData(infile, &tempObject, mapVersion);
         break;
 
     case RANDOM_DWELLING:
-        readRandomDwellingData(infile, tempObject);
+        readRandomDwellingData(infile, &tempObject);
         break;
 
     case RANDOM_DWELLING_LVL:
-        readRandomDwellingLevelData(infile, tempObject);
+        readRandomDwellingLevelData(infile, &tempObject);
         break;
 
     case RANDOM_DWELLING_FACTION:
-        readRandomDwellingFactionData(infile, tempObject);
+        readRandomDwellingFactionData(infile, &tempObject);
         break;
 
     case QUEST_GUARD:
-        readQuestGuardData(infile, tempObject);
+        readQuestGuardData(infile, &tempObject);
         break;
 
     case WITCH_HUT:
-        readWitchHutData(infile, tempObject);
+        readWitchHutData(infile, &tempObject);
         break;
 
     default:
@@ -3655,26 +3655,33 @@ int NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
 VA(0x005036d0, 0xA4)
 DC_ADDRESS(0x0f1bf8, 0xde)
 MAC_ADDRESS(0x126370, 0x108)
+OD_ADDRESS(0x5abc00, 0xbc)
 DC_LOC(3476, 35)
-int NewfullMap::loadObject(TAbstractFile* infile, CObject* tempObject)
+int NewfullMap::loadObject(TAbstractFile* infile, CObject& tempObject)
 {
-    unsigned char value;
-    if (infile->read(&value, sizeof(value)) < sizeof(value))
-        return -1;
-    tempObject->x = value;
-
-    if (infile->read(&value, sizeof(value)) < sizeof(value))
-        return -1;
-    tempObject->y = value;
-
-    if (infile->read(&value, sizeof(value)) < sizeof(value))
-        return -1;
-    tempObject->z = value;
-
+    int count;
     unsigned short ushort_buffer;
-    if (infile->read(&ushort_buffer, sizeof(ushort_buffer)) < sizeof(ushort_buffer))
+    char char_buffer;
+
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    tempObject->TypeID = ushort_buffer;
+    tempObject.x = char_buffer;
+
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
+        return -1;
+    tempObject.y = char_buffer;
+
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
+        return -1;
+    tempObject.z = char_buffer;
+
+    count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
+    if (count < sizeof(ushort_buffer))
+        return -1;
+    tempObject.TypeID = ushort_buffer;
     return 0;
 }
 
@@ -3840,74 +3847,74 @@ MAC_ADDRESS(0x1269a0, 0x3a0)
 OD_ADDRESS(0x5ac2f0, 0x3e9)
 DC_LOC(3658, 90)
 int NewfullMap::saveObjectType(TAbstractFile* outfile,
-                               CObjectType* tempObjectType)
+                               CObjectType& tempObjectType)
 {
     int count;
     int int_buffer;
     char char_buffer;
-    short typeValue;
+    unsigned short ushort_buffer;
     char tempText[100] = { 0 };
     int i;
-    unsigned char packed[6];
+    unsigned char outBuf[6];
 
-    game::saveString(outfile, tempObjectType->ImageName);
+    game::saveString(outfile, tempObjectType.ImageName);
 
-    char_buffer = tempObjectType->Width;
+    char_buffer = tempObjectType.Width;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    char_buffer = tempObjectType->Height;
+    char_buffer = tempObjectType.Height;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
 
-    memset(packed, 0, sizeof(packed));
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        if (tempObjectType->PlacementMask[i])
-            packed[i / 8] |= 1 << (i % 8);
+    memset(outBuf, 0, sizeof(outBuf));
+    for (i = 0; i < sizeof(outBuf) * 8; ++i) {
+        if (tempObjectType.PlacementMask[i])
+            outBuf[i / 8] |= 1 << (i % 8);
     }
-    count = outfile->write(packed, sizeof(packed));
-    if (count < sizeof(packed))
+    count = outfile->write(outBuf, sizeof(outBuf));
+    if (count < sizeof(outBuf))
         return -1;
 
-    memset(packed, 0, sizeof(packed));
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        if (tempObjectType->PassableMask[i])
-            packed[i / 8] |= 1 << (i % 8);
+    memset(outBuf, 0, sizeof(outBuf));
+    for (i = 0; i < sizeof(outBuf) * 8; ++i) {
+        if (tempObjectType.PassableMask[i])
+            outBuf[i / 8] |= 1 << (i % 8);
     }
-    count = outfile->write(packed, sizeof(packed));
-    if (count < sizeof(packed))
+    count = outfile->write(outBuf, sizeof(outBuf));
+    if (count < sizeof(outBuf))
         return -1;
 
-    memset(packed, 0, sizeof(packed));
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        if (tempObjectType->ShadowMask[i])
-            packed[i / 8] |= 1 << (i % 8);
+    memset(outBuf, 0, sizeof(outBuf));
+    for (i = 0; i < sizeof(outBuf) * 8; ++i) {
+        if (tempObjectType.ShadowMask[i])
+            outBuf[i / 8] |= 1 << (i % 8);
     }
-    count = outfile->write(packed, sizeof(packed));
-    if (count < sizeof(packed))
+    count = outfile->write(outBuf, sizeof(outBuf));
+    if (count < sizeof(outBuf))
         return -1;
 
-    memset(packed, 0, sizeof(packed));
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        if (tempObjectType->TriggerMask[i])
-            packed[i / 8] |= 1 << (i % 8);
+    memset(outBuf, 0, sizeof(outBuf));
+    for (i = 0; i < sizeof(outBuf) * 8; ++i) {
+        if (tempObjectType.TriggerMask[i])
+            outBuf[i / 8] |= 1 << (i % 8);
     }
-    count = outfile->write(packed, sizeof(packed));
-    if (count < sizeof(packed))
+    count = outfile->write(outBuf, sizeof(outBuf));
+    if (count < sizeof(outBuf))
         return -1;
 
-    typeValue = tempObjectType->Type;
-    count = outfile->write(&typeValue, sizeof(typeValue));
-    if (count < sizeof(typeValue))
+    ushort_buffer = tempObjectType.Type;
+    count = outfile->write(&ushort_buffer, sizeof(ushort_buffer));
+    if (count < sizeof(ushort_buffer))
         return -1;
 
-    int_buffer = tempObjectType->Extra;
+    int_buffer = tempObjectType.Extra;
     count = outfile->write(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
 
-    char_buffer = tempObjectType->IsUnderlay;
+    char_buffer = tempObjectType.IsUnderlay;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
@@ -3919,64 +3926,75 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
 VA(0x00503f00, 0x35D)
 DC_ADDRESS(0x0f2784, 0x3fa)
 MAC_ADDRESS(0x126d40, 0x380)
+OD_ADDRESS(0x5ac7e0, 0x32f)
 DC_LOC(3752, 82)
 int NewfullMap::loadObjectType(TAbstractFile* infile,
-                               CObjectType* tempObjectType)
+                               CObjectType& tempObjectType)
 {
-    game::loadString(infile, tempObjectType->ImageName);
-
-    char char_buffer;
-    if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
-        return -1;
-    tempObjectType->Width = char_buffer;
-    if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
-        return -1;
-    tempObjectType->Height = char_buffer;
-
-    unsigned char packed[6];
-    int x;
-
-    if (infile->read(packed, sizeof(packed)) < sizeof(packed))
-        return -1;
-    for (x = 0; x < sizeof(packed) * 8; ++x) {
-        tempObjectType->PlacementMask[x] =
-            (packed[x / 8] & (1 << (x % 8))) != 0;
-    }
-
-    if (infile->read(packed, sizeof(packed)) < sizeof(packed))
-        return -1;
-    for (x = 0; x < sizeof(packed) * 8; ++x) {
-        tempObjectType->PassableMask[x] =
-            (packed[x / 8] & (1 << (x % 8))) != 0;
-    }
-
-    if (infile->read(packed, sizeof(packed)) < sizeof(packed))
-        return -1;
-    for (x = 0; x < sizeof(packed) * 8; ++x) {
-        tempObjectType->ShadowMask[x] =
-            (packed[x / 8] & (1 << (x % 8))) != 0;
-    }
-
-    if (infile->read(packed, sizeof(packed)) < sizeof(packed))
-        return -1;
-    for (x = 0; x < sizeof(packed) * 8; ++x) {
-        tempObjectType->TriggerMask[x] =
-            (packed[x / 8] & (1 << (x % 8))) != 0;
-    }
-
-    unsigned short ushort_buffer;
-    if (infile->read(&ushort_buffer, sizeof(ushort_buffer)) < sizeof(ushort_buffer))
-        return -1;
-    tempObjectType->Type = TAdventureObjectType(ushort_buffer);
-
+    int count;
     int int_buffer;
-    if (infile->read(&int_buffer, sizeof(int_buffer)) < sizeof(int_buffer))
-        return -1;
-    tempObjectType->Extra = int_buffer;
+    char char_buffer;
+    unsigned short ushort_buffer;
+    int x;
+    unsigned char inBuf[6];
 
-    if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+    game::loadString(infile, tempObjectType.ImageName);
+
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    tempObjectType->IsUnderlay = char_buffer != 0;
+    tempObjectType.Width = char_buffer;
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
+        return -1;
+    tempObjectType.Height = char_buffer;
+
+    count = infile->read(inBuf, sizeof(inBuf));
+    if (count < sizeof(inBuf))
+        return -1;
+    for (x = 0; x < sizeof(inBuf) * 8; ++x) {
+        tempObjectType.PlacementMask[x] =
+            (inBuf[x / 8] & (1 << (x % 8))) != 0;
+    }
+
+    count = infile->read(inBuf, sizeof(inBuf));
+    if (count < sizeof(inBuf))
+        return -1;
+    for (x = 0; x < sizeof(inBuf) * 8; ++x) {
+        tempObjectType.PassableMask[x] =
+            (inBuf[x / 8] & (1 << (x % 8))) != 0;
+    }
+
+    count = infile->read(inBuf, sizeof(inBuf));
+    if (count < sizeof(inBuf))
+        return -1;
+    for (x = 0; x < sizeof(inBuf) * 8; ++x) {
+        tempObjectType.ShadowMask[x] =
+            (inBuf[x / 8] & (1 << (x % 8))) != 0;
+    }
+
+    count = infile->read(inBuf, sizeof(inBuf));
+    if (count < sizeof(inBuf))
+        return -1;
+    for (x = 0; x < sizeof(inBuf) * 8; ++x) {
+        tempObjectType.TriggerMask[x] =
+            (inBuf[x / 8] & (1 << (x % 8))) != 0;
+    }
+
+    count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
+    if (count < sizeof(ushort_buffer))
+        return -1;
+    tempObjectType.Type = TAdventureObjectType(ushort_buffer);
+
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
+        return -1;
+    tempObjectType.Extra = int_buffer;
+
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
+        return -1;
+    tempObjectType.IsUnderlay = char_buffer != 0;
     return 1;
 }
 
@@ -4086,7 +4104,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     rebuildObjectTypeIndex();
     IncProgressBar(true);
 
-    std::vector<CSprite*> oldSprites;
+    std::vector<resource*> oldSprites;
     oldSprites.resize(Sprites.size());
     for (x = 0; x < Sprites.size(); ++x)
         oldSprites[x] = Sprites[x];
@@ -4101,7 +4119,6 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
             IncProgressBar(true);
     }
 
-    // Dispose(oldSprites[x]), as in loadMapObjects, drops this exact body to 96.35%.
     for (x = 0; x < oldSprites.size(); ++x)
         oldSprites[x]->dispose();
     oldSprites.clear();
@@ -4117,7 +4134,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     numObjects = int_buffer;
     Objects.resize(numObjects);
     for (x = 0; x < Objects.size(); ++x) {
-        count = readObject(infile, &Objects[x], mapVersion);
+        count = readObject(infile, Objects[x], mapVersion);
         if (count < 0)
             return -1;
 
@@ -4164,7 +4181,7 @@ int NewfullMap::saveMapObjects(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < ObjectTypes.size(); ++x) {
-        count = saveObjectType(outfile, &ObjectTypes[x]);
+        count = saveObjectType(outfile, ObjectTypes[x]);
         if (count < 0)
             return -1;
     }
@@ -4185,15 +4202,18 @@ int NewfullMap::saveMapObjects(TAbstractFile* outfile)
 // Neither list read has the `count == 0 -> clear()` arm readBlackBox
 // carries: both go straight into resize, which is loadBlackBox's shape.
 // DC mapcell.cpp:3974 names distinct int_buffer, count and x locals;
-// Complete uses readValue over TAbstractFile here.
+// Both Windows readers copy the old CSprite pointers into a vector of
+// resource pointers. SoD calls its subscript at 0x5ad762 and dispatches
+// dispose directly at 0x5ad862. Its resize body survives at 0x5b1c70.
 VA(0x00504b70, 0x4E9)
 DC_ADDRESS(0x0f318c, 0x270)
 MAC_ADDRESS(0x1277f0, 0x2a8)
+OD_ADDRESS(0x5ad610, 0x388)
 DC_LOC(3962, 54)
 int NewfullMap::loadMapObjects(TAbstractFile* infile)
 {
-    int int_buffer;
     int count;
+    int int_buffer;
     int x;
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
@@ -4201,7 +4221,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 
     ObjectTypes.resize(int_buffer);
     for (x = 0; x < ObjectTypes.size(); ++x) {
-        count = loadObjectType(infile, &ObjectTypes[x]);
+        count = loadObjectType(infile, ObjectTypes[x]);
         if (count < 0)
             return -1;
     }
@@ -4209,7 +4229,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     IncProgressBar(true);
     rebuildObjectTypeIndex();
 
-    std::vector<CSprite*> oldSprites;
+    std::vector<resource*> oldSprites;
     oldSprites.resize(Sprites.size());
     for (x = 0; x < Sprites.size(); ++x)
         oldSprites[x] = Sprites[x];
@@ -4225,7 +4245,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
-        ResourceManager::Dispose(oldSprites[x]);
+        oldSprites[x]->dispose();
     oldSprites.clear();
 
     IncProgressBar(true);
@@ -4236,7 +4256,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 
     Objects.resize(int_buffer);
     for (x = 0; x < Objects.size(); ++x) {
-        count = loadObject(infile, &Objects[x]);
+        count = loadObject(infile, Objects[x]);
         if (count < 0)
             return -1;
         Objects[x].frameOffset = static_cast<unsigned char>(Random(0, 255));

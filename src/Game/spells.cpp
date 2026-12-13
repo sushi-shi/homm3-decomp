@@ -683,7 +683,7 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 // The ordinary find_spell_target calls still expand where retail retains them.
 // Switch arm order is already correct; reordered cases and moving Fire Wall's
 // local out of its loop did not recover the remaining shared-tail differences.
-// Preserve ResourceManager::dispose (DC 860/936, expanded on Complete Mac)
+// Preserve ResourceManager::Dispose (DC 860/936, expanded on Complete Mac)
 // and the mass Dispel/Cure army reference locals (DC 1452/1517).
 // The [town][sex] sprite subscript (DC sCmbtHero[][2]) is byte-identical to
 // the flattened index; the castX ecx/edx swap is register choice, not shape.
@@ -714,10 +714,11 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 // iGroup/iIndex and flags bAnyEffects/multiple_victims. The fallback
 // message tests `multiple_victims || !bAnyEffects` first (DC 1166..1173,
 // SoD 3.1 /Od). DC and the /Od build pass ComputeSpellDamage straight to
-// sprintf; Complete computes it before the GameText lookup, which a named
-// `const int damage` gives (inline, VC6 loads GameText first: 98.48%).
-// DC's two listed `const int damage` locals are Land Mine's and Fire
-// Wall's, not these.
+// sprintf. Complete computes it before the GameText lookup, so reuse
+// each arm's damage local. Passing the expression directly gives 98.48%.
+// A second local shadows damage and reverses the address operands at
+// +0x24a9 with the shared resource disposal helper. DC's two const
+// damage locals belong to Land Mine and Fire Wall.
 // SoD 3.1 /Od 0x69bcb0 forms (2026-12-11, lane OG2): power declared ahead
 // of castX/castY and castX's `GetWidth() + 693 - castX` order; one
 // function-scope damage for the Magic Arrow, Ice Bolt, Lightning Bolt and
@@ -1197,7 +1198,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
         if (!IsQuickCombat()) {
             if (multiple_victims || !bAnyEffects) {
-                const int damage = ComputeSpellDamage(
+                damage = ComputeSpellDamage(
                     eSpellDeathRipple, power, mastery,
                     castingHero, NULL, NULL, false);
                 sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT], damage);
@@ -1240,7 +1241,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShowMassSpell(ArmyEffected, traits->m_effect, true);
         if (!IsQuickCombat()) {
             if (multiple_victims || !bAnyEffects) {
-                const int damage = ComputeSpellDamage(
+                damage = ComputeSpellDamage(
                     eSpellDestroyUndead, power, mastery,
                     castingHero, NULL, NULL, false);
                 sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name, damage);

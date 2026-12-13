@@ -659,16 +659,16 @@ void CChatManager::Init()
 VA(0x00553800, 0x31)
 DC_ADDRESS(0x11c374, 0x34)
 MAC_ADDRESS(0x2114e8, 0x9c)
+OD_ADDRESS(0x636c00, 0x67)
 DC_LOC(844, 10)
 void CChatManager::ShutDown()
 {
-    // Dreamcast calls ResourceManager::Dispose; its sample null guards cost this exact body.
     if (g_chatSample) {
-        g_chatSample->dispose();
-        g_playerDropSample->dispose();
-        g_sysMsgSample->dispose();
-        g_turnDurSample->dispose();
-        g_playerEnterSample->dispose();
+        ResourceManager::Dispose(g_chatSample);
+        ResourceManager::Dispose(g_playerDropSample);
+        ResourceManager::Dispose(g_sysMsgSample);
+        ResourceManager::Dispose(g_turnDurSample);
+        ResourceManager::Dispose(g_playerEnterSample);
     }
 }
 
@@ -1435,11 +1435,12 @@ MAC_COMPGEN_ADDRESS(0x213028, 0x8c, SCALAR_DELETING_DTOR, CAnimatedDlg)
 // WaitForReadyToPlayMsg calls this destructor out of line.
 VA(0x00554ab0, 0x55)
 DC_ADDRESS(0x11d250, 0x40)
+OD_ADDRESS(0x638890, 0x69)
 DC_LOC(1547, 4)
 CAnimatedDlg::~CAnimatedDlg()
 {
     if (m_pSprite)
-        m_pSprite->dispose();
+        ResourceManager::Dispose(m_pSprite);
 }
 
 VA(0x00554b10, 0x20)

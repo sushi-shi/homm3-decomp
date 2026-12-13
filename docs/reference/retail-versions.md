@@ -821,8 +821,9 @@ whose differing bytes are known product deltas.
     callees paired apart and says what each row rests on: `distinct` (two
     different bodies: a real difference), `twin` (equal bodies told apart
     only by other sites' votes: a shape, not a spelling), `one-body` (one
-    /Od function for two of our names, e.g. `Dispose(CSprite*)` and
-    `Dispose(resource*)`).
+    /Od function for two of our names). The former sprite and sample
+    disposal overloads now share the single evidenced Windows helper
+    [Dispose(resource*)](od-structure.md#resource-disposal-and-map-objects).
 - Its `h3ccmped.exe` (2000-07-08, RTM, release) is 5,748 of 5,750 functions
   identical to the Buka SoD 2000 campaign editor: no new campaign-editor
   evidence. Its `h3cmaped.exe` is `editors/zh-2000` byte for byte. Both are

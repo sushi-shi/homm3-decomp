@@ -843,19 +843,19 @@ MAC_COMPGEN_ADDRESS(0x01c034, 0x60, IMPLICIT_DTOR, CAdvMgrNetMsgHandler)
 // and the hero sample run share one counted loop, and the four gem icons
 // are four statements rather than a loop. DC records two signed int
 // indices, i and j, reused across the cleanup loops. DC lines 1109..1192
-// use ResourceManager::Dispose for the sprite and resource pointers; the
-// two sample loops use the virtual call.
+// call ResourceManager::Dispose for sprites, resources and samples.
+// SoD 0x4263c8 and 0x426566 use the same helper for both sample loops.
 // Quirk: GetCursorSampleSet loads eleven samples (cursorSamples[10] is the
 // flying sample), but this loop and DoSystemOptions' reload dispose only
 // the first kNumTerrainTypes; the eleventh is never disposed.
 VA(0x004077e0, 0x2D1)
 DC_ADDRESS(0x0074ec, 0x450)
 MAC_ADDRESS(0x007d0c, 0x3f4)  // anchor-vtable
+OD_ADDRESS(0x426140, 0x503)
 DC_LOC(1092, 122)
 void advManager::Close()
 {
     int i;
-    int j;
     ClearBottomView();
     if (bEnteringTown == 0) {
         gpSoundManager->SwitchAmbientMusic(-1);
@@ -869,21 +869,23 @@ void advManager::Close()
         radarIcons = NULL;
         ResourceManager::Dispose(cloudIcons);
         cloudIcons = NULL;
-        for (i = 0; i < kNumHeroClasses; i++) {
+        const int numCursorIcons = sizeof(cursorIcons) / sizeof(cursorIcons[0]);
+        for (i = 0; i < numCursorIcons; i++) {
             ResourceManager::Dispose(cursorIcons[i]);
             cursorIcons[i] = NULL;
         }
         for (i = 0; i < CachedGraphics.size(); i++)
             ResourceManager::Dispose(CachedGraphics[i]);
         CachedGraphics.clear();
-        ResourceManager::Dispose(monAttackSprites);
+        // SoD 0x42626b dispatches through slot 1 directly for this sprite.
+        monAttackSprites->dispose();
         monAttackSprites = NULL;
         for (i = 0; i < 3; i++) {
             ResourceManager::Dispose(boatIcons[i]);
             boatIcons[i] = NULL;
             ResourceManager::Dispose(boatFrothIcons[i]);
             boatFrothIcons[i] = NULL;
-            for (j = 0; j < kNumPlayers; j++) {
+            for (int j = 0; j < kNumPlayers; j++) {
                 ResourceManager::Dispose(boatFlagIcons[i][j]);
                 boatFlagIcons[i][j] = NULL;
             }
@@ -896,8 +898,7 @@ void advManager::Close()
 
     for (i = 0; i < max_environment_sounds; i++) {
         if (loopedSample[i]) {
-            // Dreamcast calls ResourceManager::Dispose; its sample null guard costs this exact body.
-            loopedSample[i]->dispose();
+            ResourceManager::Dispose(loopedSample[i]);
             loopedSample[i] = NULL;
         }
     }
@@ -924,8 +925,7 @@ void advManager::Close()
     for (i = 0; i < kNumTerrainTypes; i++) {
         ResourceManager::Dispose(groundTileset[i]);
         groundTileset[i] = NULL;
-        // Dreamcast calls ResourceManager::Dispose; its sample null guard costs this exact body.
-        cursorSamples[i]->dispose();
+        ResourceManager::Dispose(cursorSamples[i]);
         cursorSamples[i] = NULL;
     }
 
@@ -8942,6 +8942,7 @@ void advManager::LoadRemote(bool makeOrig)
 VA(0x0041a1e0, 0xF1)
 DC_ADDRESS(0x01d804, 0x1dc)
 MAC_ADDRESS(0x01a920, 0x378)
+OD_ADDRESS(0x440770, 0x1ba)
 DC_LOC(11021, 57)
 void advManager::TrimLoopingSounds(int iMaxSoundsAllowed)
 {
@@ -8983,8 +8984,7 @@ void advManager::TrimLoopingSounds(int iMaxSoundsAllowed)
 
     for (i = 0; i < max_environment_sounds; ++i) {
         if (loopedSample[i] && !bSaveSounds[i]) {
-            // Dreamcast calls ResourceManager::Dispose; its sample null guard costs this exact body.
-            loopedSample[i]->dispose();
+            ResourceManager::Dispose(loopedSample[i]);
             loopedSample[i] = NULL;
         }
     }
@@ -9276,6 +9276,7 @@ void advManager::DoAdventureOptions()
 VA(0x0041ac00, 0x1AC)
 DC_ADDRESS(0x01e5e8, 0x284)
 MAC_ADDRESS(0x01b8c4, 0x1f0)
+OD_ADDRESS(0x4417f0, 0x21e)
 DC_LOC(11362, 74)
 bool advManager::DoSystemOptions()
 {
@@ -9283,8 +9284,8 @@ bool advManager::DoSystemOptions()
     TrimLoopingSounds(4);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    bool bSaveMobile = bCurHeroMobile;
     int oldWalkSpeed = gConfig.walkSpeed[1];
+    bool bSaveMobile = bCurHeroMobile;
     DemobilizeCurrHero(false, true);
 
     {
@@ -9298,12 +9299,18 @@ bool advManager::DoSystemOptions()
         NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
             returnCommand = -1;
+            break;
+        }
+        break;
+    case TMainMenu::MAIN_MENU_ID:
+        returnCommand = gpWindowManager->dialogReturn;
         break;
     case TMainMenu::LOAD_GAME_ID:
+        returnCommand = gpWindowManager->dialogReturn;
+        break;
     case TMainMenu::QUIT_ID:
-    case TMainMenu::MAIN_MENU_ID:
         returnCommand = gpWindowManager->dialogReturn;
         break;
     case TMainMenu::SAVE_GAME_ID:
@@ -9317,8 +9324,7 @@ bool advManager::DoSystemOptions()
     if (gConfig.walkSpeed[1] != oldWalkSpeed) {
         int i;
         for (i = 0; i < kNumTerrainTypes; i++)
-            // Dreamcast calls ResourceManager::Dispose; its sample null guard costs this exact body.
-            cursorSamples[i]->dispose();
+            ResourceManager::Dispose(cursorSamples[i]);
         GetCursorSampleSet(gConfig.walkSpeed[1]);
     }
 

@@ -7,7 +7,7 @@
 // Dreamcast-attested resource-type domain; each value notes its evidence.
 // The spellings are Dreamcast CodeView's EResourceType enumerators (its
 // RType_misc and RType_bitmap8 are second names of 0 and 16, not
-// repeated here); the five reserved PC-only values follow their style.
+// repeated here). SoD routes 74 through 78 to the default case.
 enum EResourceType {
     RType_invalid = -1,
     RType_null = 0,
@@ -41,14 +41,6 @@ enum EResourceType {
     RType_interface = 71,
     RType_spriteframe = 72,
     RType_combat_hero = 73,
-    // Complete's GetNumSeqs jump table has explicit zero-return arms for the
-    // otherwise unnamed five-value gap before advmask. Dreamcast's enum omits
-    // them, so these reserved spellings are honest PC-only domain names.
-    RType_reserved_74 = 74,
-    RType_reserved_75 = 75,
-    RType_reserved_76 = 76,
-    RType_reserved_77 = 77,
-    RType_reserved_78 = 78,
     RType_advmask = 79,
     // Byte-proven by font::font (0x4b5070 pushes 0x50 into the base ctor).
     RType_font = 80,

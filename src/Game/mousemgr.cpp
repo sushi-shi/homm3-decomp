@@ -208,6 +208,7 @@ int mouseManager::Main(message& msg)
 VA(0x0050cca0, 0xE0)
 DC_ADDRESS(0x0feb1c, 0x136)
 MAC_ADDRESS(0x216fc0, 0x160)
+OD_ADDRESS(0x5bc7f0, 0x1db)
 DC_LOC(445, 66)
 void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
 {
@@ -227,7 +228,7 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
     if (new_set != SAME_SET && new_set != Set) {
         Set = new_set;
         if (Sprite)
-            Sprite->dispose();
+            ResourceManager::Dispose(Sprite);
         Sprite = ResourceManager::GetSprite(PointerSetResourceNames[Set]);
         Frame = -1;
     }

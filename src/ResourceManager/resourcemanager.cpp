@@ -1614,10 +1614,6 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
     return result;
 }
 
-namespace ResourceManager {
-bool GetSoundFile(const char* localName, std::auto_ptr<char>& data, int* size);
-}
-
 // The direct Win32 file read replaces Dreamcast's separate data/header
 // outputs.
 VA(0x0055c130, 0x28F)
