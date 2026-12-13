@@ -336,73 +336,77 @@ unsigned char CSpriteFrame::GetPixel(int x, int y) const
         pixel = map[y * Pitch + x];
         break;
     case eEncodeGeneralRLE: {
-        const TGeneralRLEOffset* lineOffsets =
+        const TGeneralRLEOffset* aLineOffset =
             static_cast<const TGeneralRLEOffset*>(static_cast<const void*>(map));
-        const unsigned char* source = map + lineOffsets[y];
-        unsigned int position = 0;
-        unsigned char code = *source++;
-        unsigned int run = *source++ + 1;
-        while (position + run <= static_cast<unsigned int>(x)) {
-            position += run;
+        const unsigned char* src = map + aLineOffset[y];
+        unsigned int skipped = 0;
+        unsigned char code;
+        unsigned int runLength;
+        for (;;) {
+            code = *src++;
+            runLength = *src++ + 1;
+            if (skipped + runLength > static_cast<unsigned int>(x)) {
+                if (code == kGeneralRLEOpaqueRunCode)
+                    pixel = src[x - skipped];
+                else
+                    pixel = code;
+                break;
+            }
+            skipped += runLength;
             if (code == kGeneralRLEOpaqueRunCode)
-                source += run;
-            code = *source++;
-            run = *source++ + 1;
+                src += runLength;
         }
-        if (code == kGeneralRLEOpaqueRunCode)
-            pixel = source[x - position];
-        else
-            pixel = code;
         break;
     }
     case eEncodeTilesetRLE: {
-        const TTilesetRLEOffset* lineOffsets =
+        const TTilesetRLEOffset* aLineOffset =
             static_cast<const TTilesetRLEOffset*>(static_cast<const void*>(map));
-        const unsigned char* source = map + lineOffsets[y];
-        unsigned int position = 0;
-        unsigned char control = *source;
-        unsigned char code = control >> 5;
-        unsigned int run = (control & 31) + 1;
-        ++source;
-        while (position + run <= static_cast<unsigned int>(x)) {
-            position += run;
+        const unsigned char* src = map + aLineOffset[y];
+        unsigned int skipped = 0;
+        unsigned char code;
+        unsigned int runLength;
+        for (;;) {
+            code = *src >> 5;
+            runLength = (*src & 31) + 1;
+            ++src;
+            if (skipped + runLength > static_cast<unsigned int>(x)) {
+                if (code == ePackedRleLiteral)
+                    pixel = src[x - skipped];
+                else
+                    pixel = code;
+                break;
+            }
+            skipped += runLength;
             if (code == ePackedRleLiteral)
-                source += run;
-            control = *source;
-            code = control >> 5;
-            run = (control & 31) + 1;
-            ++source;
+                src += runLength;
         }
-        if (code == ePackedRleLiteral)
-            pixel = source[x - position];
-        else
-            pixel = code;
         break;
     }
     case eEncodeAdvObjRLE: {
         assert(CroppedWidth % kCellWidth == 0);
-        unsigned int cellsPerRow = static_cast<unsigned int>(CroppedWidth) >> 5;
-        const TAdvObjRLEOffset* cellOffsets =
+        const TAdvObjRLEOffset* aCellOffset =
             static_cast<const TAdvObjRLEOffset*>(static_cast<const void*>(map));
-        const unsigned char* source = map + cellOffsets[y * cellsPerRow + (static_cast<unsigned int>(x) >> 5)];
-        unsigned int position = x - (x & 31);
-        unsigned char control = *source;
-        unsigned char code = control >> 5;
-        unsigned int run = (control & 31) + 1;
-        ++source;
-        while (position + run <= static_cast<unsigned int>(x)) {
-            position += run;
+        unsigned int cellsPerLine = CroppedWidth / kCellWidth;
+        const unsigned char* src =
+            map + aCellOffset[y * cellsPerLine + x / kCellWidth];
+        unsigned int skipped = x - x % kCellWidth;
+        unsigned char code;
+        unsigned int runLength;
+        for (;;) {
+            code = *src >> 5;
+            runLength = (*src & 31) + 1;
+            ++src;
+            if (skipped + runLength > static_cast<unsigned int>(x)) {
+                if (code == ePackedRleLiteral)
+                    pixel = src[x - skipped];
+                else
+                    pixel = code;
+                break;
+            }
+            skipped += runLength;
             if (code == ePackedRleLiteral)
-                source += run;
-            control = *source;
-            code = control >> 5;
-            run = (control & 31) + 1;
-            ++source;
+                src += runLength;
         }
-        if (code == ePackedRleLiteral)
-            pixel = source[x - position];
-        else
-            pixel = code;
         break;
     }
     }
@@ -519,17 +523,16 @@ void CSpriteFrame::EncodeGeneral()
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
     static const unsigned int kMaxRunLength = kGeneralRLEMaxRunLength;
     unsigned int newDataSize = CroppedHeight * sizeof(TOffset);
-    unsigned int linesToGo = CroppedHeight;
     unsigned char* source = map;
+    unsigned int linesToGo = CroppedHeight;
     do {
-        unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
         newDataSize += 2;
+        unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
         unsigned int run = 0;
         int x = 1;
-        bool opaque = code == kOpaqueRunCode;
-        while (1) {
+        for (;;) {
             ++run;
-            if (opaque)
+            if (code == kOpaqueRunCode)
                 ++newDataSize;
             if (x >= CroppedWidth)
                 break;
@@ -538,18 +541,17 @@ void CSpriteFrame::EncodeGeneral()
                 newDataSize += 2;
                 code = nextCode;
                 run = 0;
-                opaque = code == kOpaqueRunCode;
             }
             ++x;
         }
         source += CroppedWidth;
-    } while (--linesToGo);
+    } while (--linesToGo > 0);
 
     unsigned char* newMap = new unsigned char[newDataSize];
     TOffset* lineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
-    linesToGo = CroppedHeight;
     TOffset curOffset = CroppedHeight * sizeof(TOffset);
     source = map;
+    linesToGo = CroppedHeight;
     do {
         *lineOffset++ = curOffset;
         unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
@@ -557,7 +559,7 @@ void CSpriteFrame::EncodeGeneral()
         unsigned char* runLength = newMap + curOffset++;
         unsigned int run = 0;
         int x = 1;
-        while (1) {
+        for (;;) {
             ++run;
             if (code == kOpaqueRunCode)
                 newMap[curOffset++] = source[x - 1];
@@ -575,7 +577,7 @@ void CSpriteFrame::EncodeGeneral()
         }
         *runLength = static_cast<unsigned char>(run - 1);
         source += CroppedWidth;
-    } while (--linesToGo);
+    } while (--linesToGo > 0);
     assert(curOffset == newDataSize);
     delete[] map;
     map = newMap;
@@ -599,18 +601,17 @@ void CSpriteFrame::EncodeTileset()
     if (hasControlPixels) {
         static const unsigned int kOpaqueRunCode = ePackedRleLiteral;
         static const unsigned int kMaxRunLength = ePackedRleMaxRunLength;
-        unsigned int linesToGo = CroppedHeight;
         unsigned int newDataSize = CroppedHeight * sizeof(TOffset);
         unsigned char* source = map;
+        unsigned int linesToGo = CroppedHeight;
         do {
-            unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
             ++newDataSize;
+            unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
             unsigned int run = 0;
             int x = 1;
-            bool opaque = code == kOpaqueRunCode;
-            while (1) {
+            for (;;) {
                 ++run;
-                if (opaque)
+                if (code == kOpaqueRunCode)
                     ++newDataSize;
                 if (x >= CroppedWidth)
                     break;
@@ -619,30 +620,27 @@ void CSpriteFrame::EncodeTileset()
                     ++newDataSize;
                     code = nextCode;
                     run = 0;
-                    opaque = code == kOpaqueRunCode;
                 }
                 ++x;
             }
             source += CroppedWidth;
-        } while (--linesToGo);
+        } while (--linesToGo > 0);
 
         unsigned char* newMap = new unsigned char[newDataSize];
         TOffset* pLineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
-        linesToGo = CroppedHeight;
         TOffset curOffset = static_cast<TOffset>(CroppedHeight * sizeof(TOffset));
         source = map;
+        linesToGo = CroppedHeight;
         do {
             *pLineOffset++ = curOffset;
             unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
-            bool opaque = code == kOpaqueRunCode;
-            unsigned char* control = newMap + curOffset;
-            *control = static_cast<unsigned char>(code << 5);
-            ++curOffset;
+            newMap[curOffset] = static_cast<unsigned char>(code << 5);
+            unsigned char* control = newMap + curOffset++;
             unsigned int run = 0;
             int x = 1;
-            while (1) {
+            for (;;) {
                 ++run;
-                if (opaque)
+                if (code == kOpaqueRunCode)
                     newMap[curOffset++] = source[x - 1];
                 if (x >= CroppedWidth)
                     break;
@@ -650,17 +648,15 @@ void CSpriteFrame::EncodeTileset()
                 if (nextCode != code || run == kMaxRunLength) {
                     *control |= static_cast<unsigned char>(run - 1);
                     code = nextCode;
-                    control = newMap + curOffset;
-                    *control = static_cast<unsigned char>(code << 5);
-                    ++curOffset;
+                    newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                    control = newMap + curOffset++;
                     run = 0;
-                    opaque = code == kOpaqueRunCode;
                 }
                 ++x;
             }
             *control |= static_cast<unsigned char>(run - 1);
             source += CroppedWidth;
-        } while (--linesToGo);
+        } while (--linesToGo > 0);
         assert(curOffset == newDataSize);
         delete[] map;
         map = newMap;
@@ -677,53 +673,32 @@ void CSpriteFrame::EncodeAdvObj()
 
     static const unsigned int kOpaqueRunCode = ePackedRleLiteral;
     static const unsigned int kMaxRunLength = ePackedRleMaxRunLength;
-    int oldWidth = CroppedWidth;
-    int right = CroppedX + oldWidth;
-    int newCroppedX = CroppedX - (CroppedX & 31);
-    int newRight = right + 31 - ((right + 31) & 31);
+    int right = CroppedX + CroppedWidth;
+    int newCroppedX = CroppedX - CroppedX % kCellWidth;
+    int newRight = right + (kCellWidth - 1) - (right + (kCellWidth - 1)) % kCellWidth;
     unsigned int newCroppedWidth = newRight - newCroppedX;
     unsigned int addLeft = CroppedX - newCroppedX;
     unsigned int addRight = newRight - right;
-    unsigned int cellsPerLine = newCroppedWidth >> 5;
-    unsigned int newDataSize = 2 * cellsPerLine * CroppedHeight;
-    unsigned int linesToGo = CroppedHeight;
+    unsigned int cellsPerLine = newCroppedWidth / kCellWidth;
+    unsigned int newDataSize = CroppedHeight * cellsPerLine * sizeof(TOffset);
     unsigned char* source = map;
+    unsigned int linesToGo = CroppedHeight;
     do {
-        unsigned char* sourceCell = source;
-        int pixelsDone = 0;
-        unsigned int cellsToGo = cellsPerLine;
         unsigned char code;
-        if (addLeft) {
-            code = source[0] < 6 ? source[0] : kOpaqueRunCode;
+        unsigned char* sourceCell = source;
+        unsigned int cellsToGo = cellsPerLine;
+        int pixelsDone = 0;
+        if (addLeft > 0) {
+            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
             if (code != 0)
                 ++newDataSize;
             ++newDataSize;
             unsigned int x = 1;
-            while (1) {
-                ++pixelsDone;
+            ++pixelsDone;
+            for (;;) {
                 if (code == kOpaqueRunCode)
                     ++newDataSize;
-                if (x >= kMaxRunLength - addLeft || pixelsDone >= oldWidth)
-                    break;
-                unsigned char nextCode = source[x] < 6 ? source[x] : kOpaqueRunCode;
-                if (nextCode != code) {
-                    ++newDataSize;
-                    code = nextCode;
-                }
-                ++x;
-            }
-            sourceCell += x;
-            --cellsToGo;
-        }
-        while (cellsToGo) {
-            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
-            ++newDataSize;
-            unsigned int x = 1;
-            while (1) {
-                ++pixelsDone;
-                if (code == kOpaqueRunCode)
-                    ++newDataSize;
-                if (x >= kMaxRunLength || pixelsDone >= oldWidth)
+                if (x >= kMaxRunLength - addLeft || pixelsDone >= CroppedWidth)
                     break;
                 unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
@@ -731,30 +706,53 @@ void CSpriteFrame::EncodeAdvObj()
                     code = nextCode;
                 }
                 ++x;
+                ++pixelsDone;
             }
             sourceCell += x;
             --cellsToGo;
         }
-        if (addRight && code != 0)
+        while (cellsToGo > 0) {
+            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
             ++newDataSize;
-        source += oldWidth;
-    } while (--linesToGo);
+            unsigned int x = 1;
+            ++pixelsDone;
+            for (;;) {
+                if (code == kOpaqueRunCode)
+                    ++newDataSize;
+                if (x >= kMaxRunLength || pixelsDone >= CroppedWidth)
+                    break;
+                unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
+                if (nextCode != code) {
+                    ++newDataSize;
+                    code = nextCode;
+                }
+                ++x;
+                ++pixelsDone;
+            }
+            sourceCell += x;
+            --cellsToGo;
+        }
+        if (addRight > 0 && code != 0)
+            ++newDataSize;
+        source += CroppedWidth;
+    } while (--linesToGo > 0);
 
     unsigned char* newMap = new unsigned char[newDataSize];
     TOffset* pCellOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
-    TOffset curOffset = static_cast<TOffset>(2 * cellsPerLine * CroppedHeight);
+    TOffset curOffset =
+        static_cast<TOffset>(CroppedHeight * cellsPerLine * sizeof(TOffset));
     source = map;
     linesToGo = CroppedHeight;
     do {
-        unsigned char* sourceCell = source;
-        int srcLineX = 0;
-        unsigned int cellsToGo = cellsPerLine;
         unsigned char code;
-        unsigned char* control;
         unsigned int run;
-        if (addLeft) {
+        unsigned char* control;
+        unsigned char* sourceCell = source;
+        unsigned int cellsToGo = cellsPerLine;
+        int srcLineX = 0;
+        if (addLeft > 0) {
             *pCellOffset++ = curOffset;
-            code = source[0] < 6 ? source[0] : kOpaqueRunCode;
+            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
             run = 0;
             if (code != 0) {
                 newMap[curOffset] = 0;
@@ -762,78 +760,77 @@ void CSpriteFrame::EncodeAdvObj()
             } else {
                 run += addLeft;
             }
-            control = newMap + curOffset;
-            *control = static_cast<unsigned char>(code << 5);
-            ++curOffset;
+            newMap[curOffset] = static_cast<unsigned char>(code << 5);
+            control = newMap + curOffset++;
             unsigned int x = 1;
-            while (1) {
-                ++srcLineX;
-                ++run;
-                if (code == kOpaqueRunCode)
-                    newMap[curOffset++] = source[x - 1];
-                if (x >= kMaxRunLength - addLeft || srcLineX >= oldWidth)
-                    break;
-                unsigned char nextCode = source[x] < 6 ? source[x] : kOpaqueRunCode;
-                if (nextCode != code) {
-                    *control |= static_cast<unsigned char>(run - 1);
-                    code = nextCode;
-                    control = newMap + curOffset;
-                    *control = static_cast<unsigned char>(code << 5);
-                    ++curOffset;
-                    run = 0;
-                }
-                ++x;
-            }
-            sourceCell += x;
-            if (--cellsToGo)
-                *control |= static_cast<unsigned char>(run - 1);
-        }
-        while (cellsToGo) {
-            *pCellOffset++ = curOffset;
-            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
-            control = newMap + curOffset;
-            *control = static_cast<unsigned char>(code << 5);
-            ++curOffset;
-            run = 0;
-            unsigned int x = 1;
-            while (1) {
-                ++srcLineX;
+            ++srcLineX;
+            for (;;) {
                 ++run;
                 if (code == kOpaqueRunCode)
                     newMap[curOffset++] = sourceCell[x - 1];
-                if (x >= kMaxRunLength || srcLineX >= oldWidth)
+                if (x >= kMaxRunLength - addLeft || srcLineX >= CroppedWidth)
                     break;
                 unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     *control |= static_cast<unsigned char>(run - 1);
                     code = nextCode;
-                    control = newMap + curOffset;
-                    *control = static_cast<unsigned char>(code << 5);
-                    ++curOffset;
+                    newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                    control = newMap + curOffset++;
                     run = 0;
                 }
                 ++x;
+                ++srcLineX;
             }
             sourceCell += x;
-            if (!--cellsToGo)
-                break;
-            *control |= static_cast<unsigned char>(run - 1);
+            if (--cellsToGo > 0)
+                *control |= static_cast<unsigned char>(run - 1);
+        }
+        if (cellsToGo > 0) {
+            for (;;) {
+                *pCellOffset++ = curOffset;
+                code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
+                newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                control = newMap + curOffset++;
+                run = 0;
+                unsigned int x = 1;
+                ++srcLineX;
+                for (;;) {
+                    ++run;
+                    if (code == kOpaqueRunCode)
+                        newMap[curOffset++] = sourceCell[x - 1];
+                    if (x >= kMaxRunLength || srcLineX >= CroppedWidth)
+                        break;
+                    unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
+                    if (nextCode != code) {
+                        *control |= static_cast<unsigned char>(run - 1);
+                        code = nextCode;
+                        newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                        control = newMap + curOffset++;
+                        run = 0;
+                    }
+                    ++x;
+                    ++srcLineX;
+                }
+                sourceCell += x;
+                if (--cellsToGo == 0)
+                    break;
+                *control |= static_cast<unsigned char>(run - 1);
+            }
         }
         assert(srcLineX == CroppedWidth);
-        if (addRight) {
+        if (addRight > 0) {
             if (code != 0) {
                 *control |= static_cast<unsigned char>(run - 1);
-                control = newMap + curOffset;
-                *control = 0;
-                ++curOffset;
+                newMap[curOffset] = 0;
+                control = newMap + curOffset++;
                 run = addRight;
             } else {
                 run += addRight;
             }
         }
         *control |= static_cast<unsigned char>(run - 1);
-        source += oldWidth;
-    } while (--linesToGo);
+        source += CroppedWidth;
+    } while (--linesToGo > 0);
     assert(curOffset == newDataSize);
     // Unlike the other two encoders, DC 1256 replaces the map without deleting it.
     map = newMap;
