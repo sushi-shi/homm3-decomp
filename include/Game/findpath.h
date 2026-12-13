@@ -357,6 +357,8 @@ inline long& get_danger_cell(long* danger_zones, type_point point)
     return danger_zones[point.x + MAP_WIDTH * (point.y + MAP_HEIGHT * point.z)];
 }
 
+// The SoD 3.1 /Od body (0x45fc20) indexes the map itself; it does not call
+// get_danger_cell.
 VA(0x0042ed30, 0x4E)
 DC_ADDRESS(0x037eec, 0x64)
 DC_LOC(270, 3)
@@ -364,7 +366,7 @@ inline long searchArray::get_danger_value(type_point point) const
 {
     if (!danger_zones)
         return 0;
-    return get_danger_cell(danger_zones, point);
+    return danger_zones[point.x + MAP_WIDTH * (point.y + MAP_HEIGHT * point.z)];
 }
 
 // Retail .bss 0x699284. The Mac AI view binds its zero-filled pointer
