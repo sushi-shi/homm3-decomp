@@ -67,6 +67,28 @@ class RuntimeVerdicts(unittest.TestCase):
         self.assertTrue(rows[0x10]['verdict'].startswith('unplaced'))
         self.assertTrue(rows[0x40]['verdict'].startswith('mismatch'))
 
+    def test_internal_entry_extends_only_to_the_next_verified_code_boundary(self):
+        memory = bytearray(0x80)
+        memory[0x1e:0x20] = b'\xcc\xcc'
+        previous = _verdict(0x10, 14, 'sqrt.obj', 1)
+        following = _verdict(0x20, 4, 'ftol.obj', 1)
+        following.align = 4
+
+        def result(*rows):
+            return self.verdicts({0x14: 12}, rows, memory)[0x14]
+
+        self.assertEqual(result(previous, following)['verdict'], 'exact')
+        self.assertEqual(result(previous, following)['sections'], 'sqrt.obj#1')
+        for other in ([], [_verdict(0x21, 4, 'other.obj', 1)],
+                      [_verdict(0x20, 4, 'other.obj', 1, verdict='mismatch')],
+                      [_verdict(0x20, 4, 'other.obj', 1, kind='alias')]):
+            self.assertTrue(result(previous, *other)['verdict'].startswith('unplaced'))
+        following.align = 2
+        self.assertTrue(result(previous, following)['verdict'].startswith('unplaced'))
+        following.align = 4
+        memory[0x1f] = 0x90
+        self.assertTrue(result(previous, following)['verdict'].startswith('unplaced'))
+
     def test_function_without_contribution(self):
         rows = self.verdicts({0x80: 4}, [_verdict(0x10, 8, 'a.obj', 3)])
         self.assertTrue(rows[0x80]['verdict'].startswith('unplaced'))

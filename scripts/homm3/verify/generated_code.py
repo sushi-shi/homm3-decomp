@@ -88,11 +88,15 @@ BASELINE_BANNER = [
 
 def runtime_verdicts(pe, census, category, verdicts):
     """[(row dict)] for every `runtime` census function."""
+    from homm3.census.code_padding import is_section_fill
+
     placed = sorted(((v.row.rva, v.row.rva + max(v.row.size, 1 if v.row.kind == 'thunk' else 0), v)
                      for v in verdicts
                      if v.row.kind in ('code', 'alias', 'thunk') and v.row.library != 'zlib'),
                     key=lambda item: item[:2])
     starts = [lo for lo, _hi, _v in placed]
+    aligned = {lo: v.align for lo, hi, v in placed
+               if hi > lo and v.row.kind == 'code' and v.verdict == 'exact'}
     names = _runtime_names()
     out = []
     for rva in sorted(r for r, c in category.items() if c == 'runtime'):
@@ -123,7 +127,15 @@ def runtime_verdicts(pe, census, category, verdicts):
                 pos = max(pos, hi)
             else:
                 if pos < end:
-                    verdict, reason = 'unplaced', f'{end - pos} byte(s) at {pos:#x} uncovered'
+                    # An internal entry can include the fill right up to the
+                    # next contribution, which lies outside this census row
+                    # (e.g. the map editor's _sqrt before __ftol).
+                    alignment = aligned.get(end, 0)
+                    if (not any(hi == pos and v.row.kind == 'code' for _, hi, v in hits)
+                            or end - pos >= alignment
+                            or not is_section_fill(lambda a, b: pe.read(a, b-a),
+                                                   pos, end, alignment)):
+                        verdict, reason = 'unplaced', f'{end - pos} byte(s) at {pos:#x} uncovered'
         first = hits[0][2].row if hits else None
         out.append(dict(
             rva=f'{rva:#x}', size=str(size), name=names.get(rva, ''),
