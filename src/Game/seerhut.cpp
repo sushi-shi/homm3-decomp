@@ -390,10 +390,7 @@ VA(0x0056d5f0, 0x35)
 MAC_ADDRESS(0x1649a0, 0x7c)
 void type_experience_quest::load(TAbstractFile* file, int version)
 {
-    unsigned short level;
-
-    file->read(&level, sizeof(level));
-    m_requiredLevel = level;
+    m_requiredLevel = readLittleEndianValue<unsigned short>(file);
     type_quest::load(file, version);
 }
 
@@ -403,10 +400,7 @@ VA(0x0056edf0, 0x2B)
 MAC_ADDRESS(0x164a1c, 0x68)
 void type_experience_quest::loadFromMap(TAbstractFile* file)
 {
-    int level;
-
-    file->read(&level, sizeof(level));
-    m_requiredLevel = level;
+    m_requiredLevel = readLittleEndianValue<unsigned int>(file);
     type_quest::loadFromMap(file);
 }
 
@@ -414,9 +408,7 @@ VA(0x0056d630, 0xE1)
 MAC_ADDRESS(0x164a84, 0x68)
 void type_experience_quest::save(TAbstractFile* file)
 {
-    short level = m_requiredLevel;
-    file->write(&level, sizeof(level));
-
+    writeValue<unsigned short>(file, m_requiredLevel);
     type_quest::save(file);
 }
 
@@ -733,10 +725,7 @@ void type_defeat_hero_quest::load(TAbstractFile* file, int version)
     if (version < 30 || (version > 30 && version < 36)) {
         m_satisfiedMask = 0;
     } else {
-        unsigned char mask;
-
-        file->read(&mask, sizeof(mask));
-        m_satisfiedMask = mask;
+        m_satisfiedMask = readValue<unsigned char>(file);
     }
     type_quest::load(file, version);
 }
@@ -746,10 +735,7 @@ void type_defeat_hero_quest::load(TAbstractFile* file, int version)
 MAC_ADDRESS(0x165854, 0x68)
 void type_defeat_hero_quest::loadFromMap(TAbstractFile* file)
 {
-    int mapHero;
-
-    file->read(&mapHero, sizeof(mapHero));
-    m_mapHero = mapHero;
+    m_mapHero = readLittleEndianValue<unsigned int>(file);
     type_quest::loadFromMap(file);
 }
 
@@ -757,8 +743,7 @@ VA(0x0056e5f0, 0xF4)
 MAC_ADDRESS(0x1658bc, 0x8c)
 void type_defeat_hero_quest::save(TAbstractFile* file)
 {
-    short id = m_targetHero;
-    file->write(&id, sizeof(id));
+    writeValue<short>(file, m_targetHero);
     writeValue<unsigned char>(file, static_cast<unsigned char>(m_satisfiedMask));
 
     type_quest::save(file);
@@ -881,10 +866,7 @@ void type_monster_quest::load(TAbstractFile* file, int version)
 MAC_ADDRESS(0x165f38, 0x68)
 void type_monster_quest::loadFromMap(TAbstractFile* file)
 {
-    int mapMonster;
-
-    file->read(&mapMonster, sizeof(mapMonster));
-    m_mapMonster = mapMonster;
+    m_mapMonster = readLittleEndianValue<unsigned int>(file);
     type_quest::loadFromMap(file);
 }
 
@@ -1122,13 +1104,10 @@ VA(0x0056fcb0, 0x1EE)
 MAC_ADDRESS(0x166bdc, 0xac)
 void type_artifact_quest::load(TAbstractFile* file, int version)
 {
-    int i = readValue<unsigned char>(file);
-    for (; i > 0; --i) {
-        short id;
-
-        file->read(&id, sizeof(id));
-        TArtifact artifact;
-        artifact = TArtifact(id);
+    TArtifact artifact;
+    int count = readValue<unsigned char>(file);
+    for (int i = 0; i < count; i++) {
+        artifact = TArtifact(readValue<short>(file));
         m_artifacts.push_back(artifact);
     }
     type_quest::load(file, version);
@@ -1138,13 +1117,10 @@ VA(0x0056fea0, 0x1FA)
 MAC_ADDRESS(0x166c88, 0xc0)
 void type_artifact_quest::loadFromMap(TAbstractFile* file)
 {
-    int i = readValue<unsigned char>(file);
-    for (; i > 0; --i) {
-        short id;
-
-        file->read(&id, sizeof(id));
-        TArtifact artifact;
-        artifact = TArtifact(id);
+    TArtifact artifact;
+    int count = readValue<unsigned char>(file);
+    for (int i = 0; i < count; i++) {
+        artifact = TArtifact(readValue<short>(file));
         m_artifacts.push_back(artifact);
         gpGame->reservedArtifactInfo[artifact] = 1;
     }
@@ -1155,12 +1131,9 @@ VA(0x005700a0, 0x121)
 MAC_ADDRESS(0x166d48, 0xac)
 void type_artifact_quest::save(TAbstractFile* file)
 {
-    unsigned char count = static_cast<unsigned char>(m_artifacts.size());
-    file->write(&count, sizeof(count));
-    for (unsigned int i = 0; i < m_artifacts.size(); i++) {
-        short id = m_artifacts[i];
-        file->write(&id, sizeof(id));
-    }
+    writeValue<unsigned char>(file, m_artifacts.size());
+    for (unsigned int i = 0; i < m_artifacts.size(); i++)
+        writeValue<short>(file, m_artifacts[i]);
 
     type_quest::save(file);
 }
@@ -1355,14 +1328,10 @@ void type_creature_quest::load(TAbstractFile* file, int version)
 {
     int i = readValue<unsigned char>(file);
     while (i--) {
-        int type;
-        int number;
-
-        file->read(&type, sizeof(short));
-        TCreatureType creature;
-        creature = TCreatureType(type & 0xffff);
-        file->read(&number, sizeof(number));
-        int amount = number;
+        int amount;
+        TCreatureType creature
+            = TCreatureType(readLittleEndianValue<unsigned short>(file));
+        amount = readLittleEndianValue<unsigned int>(file);
         m_counts.push_back(amount);
         m_types.push_back(creature);
     }
@@ -1375,14 +1344,10 @@ void type_creature_quest::loadFromMap(TAbstractFile* file)
 {
     int i = readValue<unsigned char>(file);
     while (i--) {
-        int type;
-        int number;
-
-        file->read(&type, sizeof(short));
-        TCreatureType creature;
-        creature = TCreatureType(type & 0xffff);
-        file->read(&number, sizeof(short));
-        int amount = number & 0xffff;
+        int amount;
+        TCreatureType creature
+            = TCreatureType(readLittleEndianValue<unsigned short>(file));
+        amount = readLittleEndianValue<unsigned short>(file);
         m_counts.push_back(amount);
         m_types.push_back(creature);
     }
@@ -1665,10 +1630,7 @@ VA(0x00572200, 0x30)
 MAC_ADDRESS(0x168a24, 0x7c)
 void type_be_hero_quest::load(TAbstractFile* file, int version)
 {
-    short id;
-
-    file->read(&id, sizeof(id));
-    m_requiredHero = id;
+    m_requiredHero = readValue<short>(file);
     type_quest::load(file, version);
 }
 
@@ -1676,10 +1638,7 @@ VA(0x00572230, 0x31)
 MAC_ADDRESS(0x168aa0, 0x64)
 void type_be_hero_quest::loadFromMap(TAbstractFile* file)
 {
-    unsigned char id;
-
-    file->read(&id, sizeof(id));
-    m_requiredHero = id;
+    m_requiredHero = readValue<unsigned char>(file);
     type_quest::loadFromMap(file);
 }
 
@@ -1689,8 +1648,7 @@ void type_be_hero_quest::loadFromMap(TAbstractFile* file)
 MAC_ADDRESS(0x168b04, 0x68)
 void type_be_hero_quest::save(TAbstractFile* file)
 {
-    short id = m_requiredHero;
-    file->write(&id, sizeof(id));
+    writeValue<short>(file, m_requiredHero);
     type_quest::save(file);
 }
 
@@ -1778,10 +1736,7 @@ VA(0x00572820, 0x35)
 MAC_ADDRESS(0x168f14, 0x74)
 void type_belong_to_player_quest::load(TAbstractFile* file, int version)
 {
-    unsigned char owner;
-
-    file->read(&owner, sizeof(owner));
-    m_requiredOwner = owner;
+    m_requiredOwner = readValue<unsigned char>(file);
     type_quest::load(file, version);
 }
 
@@ -1790,10 +1745,7 @@ void type_belong_to_player_quest::load(TAbstractFile* file, int version)
 MAC_ADDRESS(0x168f88, 0x64)
 void type_belong_to_player_quest::loadFromMap(TAbstractFile* file)
 {
-    unsigned char owner;
-
-    file->read(&owner, sizeof(owner));
-    m_requiredOwner = owner;
+    m_requiredOwner = readValue<unsigned char>(file);
     type_quest::loadFromMap(file);
 }
 
@@ -1801,9 +1753,7 @@ VA(0x00572860, 0xE0)
 MAC_ADDRESS(0x168fec, 0x64)
 void type_belong_to_player_quest::save(TAbstractFile* file)
 {
-    unsigned char owner = static_cast<unsigned char>(m_requiredOwner);
-    file->write(&owner, sizeof(owner));
-
+    writeValue<unsigned char>(file, m_requiredOwner);
     type_quest::save(file);
 }
 
