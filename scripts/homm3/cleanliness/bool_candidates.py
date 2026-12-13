@@ -201,8 +201,8 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
     K, T = ci.CursorKind, ci.TypeKind
     locate = text.locate
     overridden = bl._overridden(ci)
-    index = ci.Index.create()
-    unit = index.parse(str(source), args=list(arguments))
+    from homm3.core.clang import parse_source
+    unit = parse_source(ci.Index.create(), source, list(arguments))
     errors = [str(d) for d in unit.diagnostics if d.severity >= ci.Diagnostic.Error]
     function_kinds = {K.FUNCTION_DECL, K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR,
                       K.CONVERSION_FUNCTION}

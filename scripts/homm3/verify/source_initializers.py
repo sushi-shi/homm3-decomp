@@ -41,8 +41,9 @@ class Pattern:
 def declarations(project, source, header):
     import clang.cindex as cx
     from homm3.core.compiler_profile import Profiles
-    tu = cx.Index.create().parse(
-        str(source), args=Profiles(project).for_source(source),
+    from homm3.core.clang import parse_source
+    tu = parse_source(
+        cx.Index.create(), source, Profiles(project).for_source(source),
         options=cx.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
     errors = [str(d) for d in tu.diagnostics if d.severity >= cx.Diagnostic.Error]
     if errors:

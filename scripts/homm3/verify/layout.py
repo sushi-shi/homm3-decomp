@@ -268,6 +268,7 @@ def _harvest_unit(unit: str, source: str, flags: list[str] | None,
 
     import clang.cindex as cidx
 
+    from homm3.core.clang import parse_source
     from homm3.retail_labels.data import (error_bodies, in_bodies, label_name,
                                           static_local_ranks)
 
@@ -278,7 +279,7 @@ def _harvest_unit(unit: str, source: str, flags: list[str] | None,
     # default limit of 20 would leave its body looking clean.
     args = [*args, "-ferror-limit=0"]
     try:
-        tu = cidx.Index.create().parse(source, args=args)
+        tu = parse_source(cidx.Index.create(), source, args)
     except cidx.LibclangError as exc:
         return unit, {}, f"{unit}: libclang: {exc}"
     diagnostic = None
@@ -297,8 +298,8 @@ def _harvest_unit(unit: str, source: str, flags: list[str] | None,
         elif bad_bodies is None:
             diagnostic = f'{unit}: local layouts unavailable: {errors[0]}'
             bad_bodies = ()
-            tu = cidx.Index.create().parse(source, args=args,
-                        options=cidx.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+            tu = parse_source(cidx.Index.create(), source, args,
+                              options=cidx.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
             if any(d.severity >= cidx.Diagnostic.Error for d in tu.diagnostics):
                 return unit, {}, diagnostic
 
