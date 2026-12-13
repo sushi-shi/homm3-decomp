@@ -202,8 +202,7 @@ int AI_resource_cost(const playerData* player, const int* resources);
 long AI_get_spell_value(const hero* our_hero, SpellID spell);
 static bool consider_hiring(long player_id, hero* candidate);
 // DC records these as (static) procedures of this file; their callers
-// precede the bodies. net_value_of_location is the exception: it has external
-// linkage, which retail's budget matches (see AI_choose_destination).
+// precede the bodies.
 static bool can_take_town(const hero* attacking_hero,
                                  const town* defending_town);
 static long find_magus_hut_value(long player_id, bool explore_mode);
@@ -213,7 +212,7 @@ static long find_all_destinations(hero* current_hero,
                                 long max_distance, bool hiring_hero,
                                 bool allow_spells,
                                 bool explore_mode);
-int net_value_of_location(hero* current_hero,
+static int net_value_of_location(hero* current_hero,
                        HeroDestination& destination,
                        long* strategic_map,
                        struct pathCell* path_cell,
@@ -3167,11 +3166,8 @@ static void unblock_lith(hero* current_hero,
 // 3578 calls game::GetCell), and its direction loop calls the
 // three-coordinate GetMapExtra, as DC unblock_lith block B15 does; the
 // mark_strategic_map wrapper call stays (its three-coordinate form is lower).
-// net_value_of_location has external linkage: DC lists it as a static
-// procedure, but a static body defined after its caller becomes a root
-// inline candidate that takes one site from every budget division (71.83%
-// static against 83.37% external). DC line 3746 also queries
-// GetMapExtra(point) and divides a positive value by ten when the current
+// In net_value_of_location, DC line 3746 queries GetMapExtra(point) and
+// divides a positive value by ten when the current
 // player's visibility bit is absent; Complete omits that older penalty:
 // retail's positive-value normalization arm and Mac 0x33854..0x3387c go
 // directly from movement-cost division to the minimum value test (the
@@ -3639,7 +3635,7 @@ VA(0x0042f980, 0x2c9)
 DC_ADDRESS(0x033854, 0x1f6)
 MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
 DC_LOC(3498, 69)
-int net_value_of_location(hero* current_hero, HeroDestination& destination,
+static int net_value_of_location(hero* current_hero, HeroDestination& destination,
                        long* strategic_map, pathCell* path_cell,
                        searchArray* search_array)
 {
