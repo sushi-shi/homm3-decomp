@@ -4008,7 +4008,7 @@ singleselectionwindow	?HasMultipleTowns@TSingleSelectionWindow@@QAE_NH@Z	100.000
 singleselectionwindow	?HeaderConfirmed@CNewPlayerUpdateMan@@QAEXK@Z	100.0000	100.0000	100.0000	0x189270	tokens1:e54da3d5be4d
 singleselectionwindow	?HeaderRequested@CNewPlayerUpdateMan@@QAEXKEH@Z	100.0000	100.0000	100.0000	0x1892b0	tokens1:bf48c95e404d
 singleselectionwindow	?HighlightFile@TSingleSelectionWindow@@QAE_NPAD@Z	100.0000	100.0000	100.0000	0x18d3e0	tokens1:c194391a48f8
-singleselectionwindow	?IgnoreKey@CSaveGameEdit@@UAE_NAAUmessage@@@Z	100.0000	100.0000	100.0000	0x17cfe0	tokens1:43f91c442a5f
+singleselectionwindow	?IgnoreKey@CSaveGameEdit@@UAE_NAAUmessage@@@Z	100.0000	100.0000	100.0000	0x17cfe0	tokens1:885be8060bee
 singleselectionwindow	?IgnoreKey@CSingleSelectionChatEdit@@UAE_NAAUmessage@@@Z	100.0000	100.0000	100.0000	0x17cd00	tokens1:83c10cbefb57
 singleselectionwindow	?InitializeLCDescriptions@@YI_NXZ	100.0000	100.0000	100.0000	0x177a80	tokens1:03209f6887d6
 singleselectionwindow	?InitializeTurnDurationText@@YI_NXZ	100.0000	100.0000	100.0000	0x177ab0	tokens1:c5e18de41b7a
@@ -4382,7 +4382,7 @@ textntry	?Draw@textEntryWidget@@UBEXXZ	100.0000	100.0000	100.0000	0x1bb400	token
 textntry	?GetCharPressed@textEntryWidget@@QAEDAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1baba0	tokens1:5229d1d8983b
 textntry	?IgnoreKey@textEntryWidget@@UAE_NAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1bba20	tokens1:9d81af686c07
 textntry	?Main@textEntryWidget@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1bb150	tokens1:864d605c7cd3
-textntry	?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1bac50	tokens1:ee18df6bc9b6
+textntry	?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1bac50	tokens1:9bc9564f4cd1
 textntry	?OnKillFocus@textEntryWidget@@UAEXXZ	100.0000	100.0000	100.0000	0x1bba60	tokens1:0644bd9f678a
 textntry	?OnSetFocus@textEntryWidget@@UAEXXZ	100.0000	100.0000	100.0000	0x1bba50	tokens1:d4b280c71163
 textntry	?SaveBackground@textEntryWidget@@MBEXXZ	100.0000	100.0000	100.0000	0x1bba70	tokens1:5045f615925b

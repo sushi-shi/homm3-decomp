@@ -13,3 +13,4 @@
 ?get_string_width@font@@QBEJPBD@Z	Chinese localizer: the /Od body steps over a double-byte character: a byte above 0xa0 skips the next one, with the locals that takes; Complete (retail exact) reads single bytes
 ??0font@@QAE@PBDABUTFontSpec@0@HPAE@Z	Chinese localizer: the /Od constructor allocates the double-byte glyph bitmaps (three 12x12 buffers into globals) once per run; Complete (retail exact) has no such allocation
 ?DrawCursor@font@@QAEXPAVBitmap16Bit@@HHHHHHH_N@Z	Chinese localizer: the /Od body hands DrawCharacter the cursor glyph by address (a char local), as the double-byte drawer reads one or two bytes; Complete (retail exact) passes the byte
+?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	Chinese SoD 0x6c99c0 subtracts two from LineLength before testing textLines. Complete 0x5bac50 and Dreamcast line 307 compare the unadjusted count.

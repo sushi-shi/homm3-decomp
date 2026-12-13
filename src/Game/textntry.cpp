@@ -228,11 +228,11 @@ int textEntryWidget::OnKeyPress(message& msg)
         return 0;
 
     cursorFlashOn = 1;
-    short xLoc = x + parentWindow->x;
-    short yLoc = y + parentWindow->y;
-    char cCore[600];
+    short xLoc = parentWindow->x + x;
+    short yLoc = parentWindow->y + y;
     char cTemp[600];
-    char save[600];
+    char cCore[600];
+    char cCoreSave[600];
 
     strcpy(cCore, Text.c_str());
     if (cursorIndex > strlen(cCore))
@@ -278,7 +278,7 @@ int textEntryWidget::OnKeyPress(message& msg)
                         displayOffset = cursorIndex;
                 }
             } else if (strlen(cCore) + 1 < bufferSize && msg.codeX) {
-                strcpy(save, cCore);
+                strcpy(cCoreSave, cCore);
                 char pressed = GetCharPressed(msg);
                 if (pressed) {
                     strcpy(cTemp, Text.c_str());
@@ -289,8 +289,11 @@ int textEntryWidget::OnKeyPress(message& msg)
                     strcpy(cCore, cTemp);
                     cursorIndex++;
                     if (type != FIELD_68_SCROLLED) {
-                        if (Font->LineLength(Text.c_str(), textWidth) > textLines) {
-                            strcpy(cCore, save);
+                        // SoD 3.1 (replaced in Complete): the Chinese build
+                        // subtracts two from the line count before this test.
+                        int lines = Font->LineLength(Text.c_str(), textWidth);
+                        if (lines > textLines) {
+                            strcpy(cCore, cCoreSave);
                             cursorIndex--;
                         }
                     }

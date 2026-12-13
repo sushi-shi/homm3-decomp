@@ -6,6 +6,10 @@ H1/H2-style review and current dispositions are in
 has changed the surviving inventory, including reintroducing an RMG gap-scan
 exit. The old totals and probe scores are retained as historical evidence.
 
+The [shared SoD and Complete keyboard reconstruction](../reference/od-structure.md#shared-forms-in-text-entry-and-the-lobby)
+later removed the `CSaveGameEdit::IgnoreKey` jump. Putting the Shift-only
+cases last makes the period fallthrough exact in both builds.
+
 The renewed cleanup's final total is **31 gotos**, unchanged from its starting
 tree. Its `_setTriggerMask` direct-return probe stayed game-exact but lowered
 `h3maped` source-owned MAX from 100% to 98.72% in the complete integration

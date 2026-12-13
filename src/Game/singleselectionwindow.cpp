@@ -2247,8 +2247,8 @@ public:
     {
     }
 
-    // Replacing the shared rejection with a direct return (keeping GetKeyState)
-    // scores 97.54% versus 100%; the earlier goto audit records the same result.
+    // A shifted period falls through to the keys rejected unconditionally.
+    // Dreamcast lines 1901-1913 and SoD 0x6710d0 retain both returns.
     VA(0x0057cfe0, 0xCF)
     DC_ADDRESS(0x1493c8, 0x14c)
     MAC_ADDRESS(0x186b1c, 0xec)
@@ -2261,8 +2261,18 @@ public:
                 return true;
             break;
         case KEYCODE_PERIOD:
-            if (HIWORD(GetKeyState(VK_SHIFT)))
-                goto ignore;
+            if (!HIWORD(GetKeyState(VK_SHIFT)))
+                return true;
+            // fall through
+        case KEYCODE_ESCAPE:
+        case KEYCODE_TAB:
+        case KEYCODE_ENTER:
+        case KEYCODE_BACKSLASH:
+        case KEYCODE_SLASH:
+        case KEYCODE_KP_8:
+        case KEYCODE_KP_9:
+        case KEYCODE_KP_2:
+        case KEYCODE_KP_3:
             return true;
         case KEYCODE_2:
         case KEYCODE_5:
@@ -2273,18 +2283,6 @@ public:
         case KEYCODE_COMMA:
             if (HIWORD(GetKeyState(VK_SHIFT)))
                 return true;
-            break;
-        case KEYCODE_ESCAPE:
-        case KEYCODE_TAB:
-        case KEYCODE_ENTER:
-        case KEYCODE_BACKSLASH:
-        case KEYCODE_SLASH:
-        case KEYCODE_KP_8:
-        case KEYCODE_KP_9:
-        case KEYCODE_KP_2:
-        case KEYCODE_KP_3:
-        ignore:
-            return true;
         }
         return false;
     }
