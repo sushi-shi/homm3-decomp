@@ -801,3 +801,15 @@ comment.
   (do_best_swap(...) > 0)`. `while (...) ;` measured 89.66%; naming the
   result as `do_purchase` does keeps `do_swap` exact but takes its inlining
   caller `buy_creatures` to 99.59%.
+
+## CAutoArray::Destroy's chained count reset (lane CL-CHAIN, 2026-12-13)
+
+`include/Game/array.h` keeps `size = allocSize = 0;`. Dreamcast attributes
+the two stores to separate lines (array.h:63 `allocSize`, 64 `size`, after
+62's `pArray = NULL`), so the original wrote two statements. Splitting
+them in that order changes VC6's inline decision for `Destroy` in
+`HandleMPlayerLaunch` (remote.cpp), 100% -> 84.49% (three retail
+`operator delete`/`Destroy` sites move); `size = 0; allocSize = 0;`
+measures 84.48% and also dips the `CDPlayPlayer` destructor pair to
+99.94/99.95%. The chain stays until the inliner state Complete reached
+with the two statements is found.
