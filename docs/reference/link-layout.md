@@ -2692,6 +2692,11 @@ The minimum intervention count describes the given objects with the
 diagnostic moves applied. Its change between two builds cannot measure
 how many source facts remain to be recovered.
 
+[Solving the input array offline](icf-array.md) derives the possible
+survivors from the map, bounds the necessary input moves and checks
+which first partitions can produce the small library folds. It also
+compares the order from Dreamcast, SoD, Mac and Loki.
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a

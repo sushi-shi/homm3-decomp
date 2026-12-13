@@ -18,6 +18,7 @@ COMMANDS = {
     'exe-diff': 'exe_diff',
     'import-slots': 'import_slots',
     'bss-order': 'bss_order',
+    'icf-array': 'icf_array',
     'icf-survivors': 'icf_survivors',
     'rtti': 'rtti',
     'equivalence': 'equivalence',
