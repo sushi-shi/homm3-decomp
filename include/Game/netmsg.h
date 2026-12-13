@@ -163,7 +163,9 @@ public:
     DC_LOC(179, 3)
     bool IsCompressed()
     {
-        return m_UncompressedSize && m_UncompressedSize != m_size;
+        if (m_UncompressedSize && m_UncompressedSize != m_size)
+            return true;
+        return false;
     }
 };
 SIZE(CNetMsg, 20);
