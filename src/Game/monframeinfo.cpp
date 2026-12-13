@@ -42,9 +42,10 @@ bool InitializeCreatureAnimationTraitsTable()
         ResourceManager::Dispose(sheet);
         return false;
     }
-    int id = 0;
-    int row = 2;
     int t;
+    int row = 0;
+    int id = 0;
+    row += 2;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
@@ -141,8 +142,11 @@ static void InitializeCreatureAnimationTraits(int id,
     traits.iMissileOffset[1][1] = static_cast<short>(atoi(row[7]));
     traits.iMissileOffset[2][0] = static_cast<short>(atoi(row[8]));
     traits.iMissileOffset[2][1] = static_cast<short>(atoi(row[9]));
-    for (int i = 10; i < 22; ++i)
-        traits.fArrowAngle[i - 10] = static_cast<float>(atof(row[i]));
+    int column = 10;
+    for (int i = 0; i < 12; ++i) {
+        traits.fArrowAngle[i] = static_cast<float>(atof(row[column]));
+        ++column;
+    }
     traits.iExtraNumTroopsXOffset = atoi(row[22]);
     traits.iAttackFrames = atoi(row[23]);
 }
