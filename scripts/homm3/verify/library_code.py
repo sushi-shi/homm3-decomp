@@ -61,6 +61,7 @@ class Contribution:
     symbol: str
     evidence: str = '-'
     kind: str = 'code'    # code | data | bss | common | thunk
+    ownership: str = '-'
 
 
 @dataclass
@@ -77,7 +78,7 @@ def read_inventory(path: Path | None = None) -> list[Contribution]:
     _banner, _header, rows = read_tsv(path or INVENTORY)
     out = [Contribution(int(r['rva'], 16), int(r['size'], 0), r['library'],
                         r['member'], int(r['section']), r['symbol'],
-                        r.get('evidence', '-'), r['kind']) for r in rows]
+                        r.get('evidence', '-'), r['kind'], r.get('ownership', '-')) for r in rows]
     for row in out:
         if row.kind not in KINDS:
             raise ValueError(f'{row.rva:#x}: unknown contribution kind {row.kind!r}')

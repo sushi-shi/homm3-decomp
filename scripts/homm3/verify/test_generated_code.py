@@ -2,6 +2,8 @@
 
 import struct
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import mock
 
@@ -167,6 +169,27 @@ class FuncletGroup(unittest.TestCase):
 
 
 class InitializerVerdicts(unittest.TestCase):
+    def test_library_initializer_needs_one_verified_whole_section(self):
+        from dataclasses import replace
+
+        row = Contribution(0x100, 12, 'NAFXCW.LIB', 'app.obj', 1, '_$E2',
+                           ownership='whole-section')
+
+        def check(*verdicts, claimed=(), old='unverified'):
+            return generated_code.library_initializers(
+                verdicts, {0x100: 12}, {0x100: 'init-thunk'}, {0x100: (old, '-', '-')}, claimed)
+
+        self.assertEqual(check(Verdict(row))[0x100],
+                         ('exact', 'NAFXCW.LIB:app.obj#1:_$E2', 'library contribution'))
+        self.assertFalse(check(Verdict(row), Verdict(row)))
+        self.assertFalse(check(Verdict(row, 'unresolved')))
+        self.assertFalse(check(Verdict(row), claimed={0x100}))
+        self.assertFalse(check(Verdict(row), old='mismatch'))
+        for change in (dict(size=11), dict(ownership='-'), dict(kind='alias'),
+                       dict(library='zlib'), dict(rva=0x101)):
+            with self.subTest(**change):
+                self.assertFalse(check(Verdict(replace(row, **change))))
+
     def test_wrapper_and_child_have_independent_code_extents_and_one_destination(self):
         from homm3.verify.byte_accounting import initializer_ranges
 
@@ -220,6 +243,116 @@ class InitializerVerdicts(unittest.TestCase):
                          {0x10: 'exact', 0x20: 'exact', 0x30: 'mismatch',
                           0x40: 'unverified', 0x50: 'exact', 0x60: 'unverified'})
         self.assertEqual(out[0x50][1], 'KERNEL32.dll!Sleep')
+
+
+class ClaimedThunks(unittest.TestCase):
+    """The byte map's source owner and the generated census describe one body."""
+
+    def setUp(self):
+        self.project = SimpleNamespace(toolchain=Path(self.enterContext(TemporaryDirectory())))
+        self.entry = SimpleNamespace(rva=0x100, size=6, name='__h3cg$unit$static_dtor$item',
+                                     unit='unit', channel='src_compgen', aliases=[])
+        item = SimpleNamespace(name='_item', channel='src', unit='unit', aliases=[],
+                               rva=0x300, size=4)
+        self.model = SimpleNamespace(functions=[self.entry], data=[item])
+        self.category = {0x100: 'init-thunk'}
+        self.previous = {0x100: ('unverified', '-', 'no source comparison binds this body')}
+        self.name = '_$E12'
+        self.object = FakeObj([dict(index=1, name='.text', alignment=16,
+                                    characteristics=0x60000020)],
+                              [(self.name, 0, 1)], {1: {1: ('_item', DIR32)}})
+        self.object.payloads[1] = b'\xa1' + bytes(4) + b'\xc3'
+        self.objects = mock.Mock()
+        self.objects.get.return_value = (self.object, {self.name: [(0, 1)]}, set(), True)
+        self.objects.compgen_symbol.return_value = self.name
+        self.objects.fresh.return_value = {'unit'}
+        self.memory = bytearray(0x400)
+        self.memory[0x100:0x106] = b'\xa1' + struct.pack('<I', BASE + item.rva) + b'\xc3'
+        self.pe = FakePE(self.memory)
+        self.image = FakeImage([0x101])
+        self.image.image_base = BASE
+        self.image.pe = self.pe
+
+    def run_check(self):
+        with mock.patch('homm3.delink.image.Image', return_value=self.image), \
+                mock.patch('homm3.verify.local_cleanups.runtime_names', return_value={}):
+            return generated_code.claimed_thunks(
+                self.project, self.pe, self.model, self.objects, [], {}, {0x100: 6},
+                self.category, self.previous)
+
+    def test_compiler_claim_requires_its_own_named_body(self):
+        self.assertEqual(self.run_check()[0x100], ('exact', 'unit:' + self.entry.name, ''))
+        self.objects.compgen_symbol.assert_called_once_with('unit', self.entry.name)
+        self.objects.compgen_symbol.return_value = None
+        self.assertFalse(self.run_check())
+
+    def test_wrong_target_and_unrelocated_byte(self):
+        self.memory[0x101] ^= 4
+        self.assertFalse(self.run_check())
+        self.memory[0x101] ^= 4
+        self.memory[0x100] = 0x90
+        self.assertFalse(self.run_check())
+
+    def test_unchecked_or_stale_object_cannot_count(self):
+        self.objects.fresh.return_value = set()
+        self.assertFalse(self.run_check())
+        self.objects.get.return_value = None
+        self.assertFalse(self.run_check())
+
+    def test_never_replace_a_mismatch_or_a_different_extent(self):
+        self.previous[0x100] = ('mismatch', 'source', 'different size')
+        self.assertFalse(self.run_check())
+        self.previous[0x100] = ('unverified', '-', '-')
+        self.entry.size = 7
+        self.assertFalse(self.run_check())
+        self.objects.get.assert_not_called()
+
+    def import_library(self, *names):
+        directory = self.project.toolchain / 'lib'
+        directory.mkdir(exist_ok=True)
+        archive = bytearray(b'!<arch>\n')
+        for name in names:
+            strings = name.encode() + b'\0Ticks.dll\0'
+            member = struct.pack('<HHHHIIHH', 0, 0xffff, 0, 0x14c,
+                                 0, len(strings), 0, 3 << 2) + strings
+            archive.extend(b'Ticks.dll/'.ljust(48) + str(len(member)).encode().ljust(10) + b'`\n')
+            archive.extend(member + b'\n' * (len(member) % 2))
+        (directory / 'TICKS.LIB').write_bytes(archive)
+
+    def test_source_tail_jump_must_name_the_proven_import_slot(self):
+        self.entry.name = self.name
+        self.entry.channel = 'src'
+        self.category[0x100] = 'import-thunk'
+        self.object.payloads[1] = b'\xff\x25' + bytes(4)
+        self.object._relocations[1] = {2: ('__imp__GetTicks@0', DIR32)}
+        self.import_library('_GetTicks@0')
+        proof = dict(matches=[dict(rva=0x100, slot=0x220, dll='Ticks.dll',
+                                   imported='GetTicks', evidence='pinned-import-library')])
+        with mock.patch('homm3.verify.import_thunks.compare', return_value=proof), \
+                mock.patch('homm3.verify.library_code.Image') as library:
+            slot = library.return_value.import_slot
+            slot.return_value = 0x220
+            self.assertEqual(self.run_check()[0x100], ('exact', 'unit:' + self.name, ''))
+            slot.assert_called_once_with('__imp__GetTicks@0')
+            slot.return_value = 0x224
+            self.assertFalse(self.run_check())
+            slot.return_value = 0x220
+            for spelling in ('__imp__GetTicks@4', '__imp_@GetTicks@12', '__imp_GetTicks'):
+                with self.subTest(spelling=spelling):
+                    self.object._relocations[1][2] = (spelling, DIR32)
+                    self.assertFalse(self.run_check())
+            self.object._relocations[1][2] = ('__imp__GetTicks@0', DIR32)
+            self.import_library('_GetTicks@0', '_GetTicks@4')
+            self.assertFalse(self.run_check())
+            self.import_library('_GetTicks@0')
+            proof['matches'][0]['evidence'] = 'retail-import-directory'
+            self.assertFalse(self.run_check())
+            proof['matches'][0]['evidence'] = 'pinned-import-library'
+            self.object.payloads[1] = b'\xff\x25\x04\x00\x00\x00'
+            self.assertFalse(self.run_check())
+            self.object.payloads[1] = b'\xff\x25' + bytes(4)
+            proof['matches'].clear()
+            self.assertFalse(self.run_check())
 
 
 if __name__ == '__main__':

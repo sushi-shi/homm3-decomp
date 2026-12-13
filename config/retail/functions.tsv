@@ -6,6 +6,9 @@
 # exe: HEROES3.EXE sha256=057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274 size=2732032
 # date: 2026-08-04
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
+# The playvideo initializer at 0x12bda0 passes 0x52bdd0 to _atexit.
+# The cleanup frees the vector storage and clears its three pointers.
+# Its RET at 0x52bdef immediately precedes the next CRT root at 0x52bdf0.
 # ADMITTED 0x10ee10 SliderGames callback: the slider constructor at retail
 # 0x50e763 passes this address as a function pointer. Its body sets the
 # current game index, calls DrawWindow and tail-jumps to update at 0x50f0f0;
@@ -3903,6 +3906,7 @@ rva	size
 0x12bd30	32
 0x12bd50	66
 0x12bda0	46
+0x12bdd0	32
 0x12bdf0	32
 0x12be10	89
 0x12be70	96

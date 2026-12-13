@@ -15,7 +15,7 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
-from homm3.delink.implib import _ar_members, _short_import
+from homm3.delink.implib import _ar_members, _member_symbols, _short_import
 
 THUNK = b'\xff\x25'
 SIZE = 6
@@ -53,24 +53,43 @@ def _long_member(body):
     return thunk, imported
 
 
-def library_imports(directory: Path, dll: str):
-    """{name or ordinal} importable through a thunk from the pinned library."""
+def _libraries(directory: Path, dll: str):
     stem = Path(dll).stem.lower()
-    paths = [p for p in directory.iterdir() if p.suffix.lower() == '.lib'
-             and p.stem.lower() == stem] if directory.is_dir() else []
-    found = set()
+    return [p for p in directory.iterdir() if p.suffix.lower() == '.lib'
+            and p.stem.lower() == stem] if directory.is_dir() else []
+
+
+def _imports(paths, dll):
+    """Pair each export with the member that supplies its decorated COFF name."""
     for path in paths:
         for _, body in _ar_members(path):
             short = _short_import(body)
             if short is not None:
                 symbol, owner, value, name_type = short
                 if owner.lower() == dll.lower():
-                    found.add(value if name_type == 0 else _undecorate(symbol, name_type))
+                    imported = value if name_type == 0 else _undecorate(symbol, name_type)
+                    yield imported, '__imp_' + symbol
                 continue
             thunk, imported = _long_member(body)
             if thunk and imported is not None:
-                found.add(imported)
-    return found, bool(paths)
+                names = [n for n in _member_symbols(body) if n.startswith('__imp_')]
+                yield imported, names[0] if len(names) == 1 else None
+
+
+def library_imports(directory: Path, dll: str):
+    """{name or ordinal} importable through a thunk from the pinned library."""
+    paths = _libraries(directory, dll)
+    return {name for name, _ in _imports(paths, dll)}, bool(paths)
+
+
+def source_symbol(directory: Path, row):
+    """Only a unique import-library spelling proves a source object's relocation."""
+    if row['evidence'] != 'pinned-import-library':
+        return None
+    dll = row['dll']
+    symbols = {symbol for imported, symbol in _imports(_libraries(directory, dll), dll)
+               if imported == row['imported']}
+    return next(iter(symbols)) if len(symbols) == 1 else None
 
 
 def compare(project, pe, sizes=None, claimed=()):

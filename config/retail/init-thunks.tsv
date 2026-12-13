@@ -1160,6 +1160,8 @@ rva	slot
 0x32490	-
 # creature_bank: registration in CRT root 0x47aa80; 23 exact bytes.
 0x7aab0	-
+# playvideo: slot 659 registers the vector cleanup at 0x52bdd0.
+0x12bdd0	-
 # remote: registration in CRT root 0x5521c0; 27 exact bytes.
 0x152240	-
 # resourcemanager: registration in CRT root 0x559230; 69 exact bytes.
