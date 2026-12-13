@@ -118,8 +118,8 @@ void button::SetPalette(const char* palette_name)
 
 // TextButton:509 calls this ordinary
 // eleven-argument initializer. DC118..124 proves the disabled/normal/
-// selected/end stores, direct vector push_back, then GetSprite; Complete
-// additionally initializes its highlighted frame before selected.
+// selected/end stores, direct vector push_back, then GetSprite; Windows
+// adds the highlighted frame after the disabled one (SoD 3.1 /Od 0x49fc00).
 DC_ADDRESS(0x057268, 0x66)
 MAC_ADDRESS(0x062e94, 0xd4)
 DC_LOC(115, 13)
@@ -129,8 +129,8 @@ void button::initialize(int x, int y, int w, int h, int id,
 {
     widget::initialize(x, y, w, h, id, style);
     disabled_frame = eButtonDisabled;
-    normalFrame = normal;
     m_highlightedFrame = eButtonHighlighted;
+    normalFrame = normal;
     selectedFrame = selected;
     endDialog = end;
     hotKeyCodes.push_back(hotkey);
@@ -141,47 +141,47 @@ void button::initialize(int x, int y, int w, int h, int id,
 VA(0x00456190, 0x6CF)
 DC_ADDRESS(0x0572d0, 0x460)
 MAC_ADDRESS(0x062f68, 0x554)  // linkorder bracket; Select/widget-Main/manager callees byte-proven
+OD_ADDRESS(0x49fcb0, 0x633)
 DC_LOC(131, 229)
 int button::Main(message& msg)
 {
-    if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
-        unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
-        if (GameTime::ElapsedSince(repeatTime) > 0)
-            return Deselect(msg);
-    }
+    short mouseX;
+    short mouseY;
+    if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)
+        && GameTime::ElapsedSince(glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT]) > 0)
+        return Deselect(msg);
     if (isAsleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
-        if (msg.id != MESSAGE_WIDGET)
-            return 0;
-        return widget::Main(msg);
+        if (msg.id == MESSAGE_WIDGET)
+            return widget::Main(msg);
+        return 0;
     }
     bool isDisabled = false;
     if (status & WIDGET_DISABLED)
         isDisabled = true;
-    unsigned int key;
     switch (msg.id) {
-    case MESSAGE_WIDGET: {
-        if (msg.codeY != id)
+    case MESSAGE_WIDGET:
+        if (msg.codeY == id) {
+            switch (msg.codeX) {
+            case widget::WIDGET_SET_PALETTE:
+                SetPalette(reinterpret_cast<const char*>(msg.extra));
+                return 1;
+            case widget::WIDGET_SET_ICON_NAME:
+                if (buttonIcon)
+                    ResourceManager::Dispose(buttonIcon);
+                buttonIcon = ResourceManager::GetSprite(reinterpret_cast<const char*>(msg.extra));
+                return 1;
+            case widget::WIDGET_SET_TEXT:
+                SetText(reinterpret_cast<const char*>(msg.extra));
+                return 1;
+            case widget::WIDGET_SET_PLAYER_PALETTE_COLORS:
+                SetPlayerPaletteColors(msg.extra);
+                return 1;
+            }
             break;
-        switch (msg.codeX) {
-        case widget::WIDGET_SET_PALETTE:
-            SetPalette(reinterpret_cast<const char*>(msg.extra));
-            return 1;
-        case widget::WIDGET_SET_ICON_NAME:
-            if (buttonIcon)
-                ResourceManager::Dispose(buttonIcon);
-            buttonIcon = ResourceManager::GetSprite(reinterpret_cast<const char*>(msg.extra));
-            return 1;
-        case widget::WIDGET_SET_TEXT:
-            SetText(reinterpret_cast<const char*>(msg.extra));
-            return 1;
-        case widget::WIDGET_SET_PLAYER_PALETTE_COLORS:
-            SetPlayerPaletteColors(msg.extra);
-            return 1;
         }
         break;
-    }
     case MESSAGE_KEY_DOWN: {
         if (isDisabled)
             return 0;
@@ -189,7 +189,7 @@ int button::Main(message& msg)
             break;
         if (status & WIDGET_DIMMED)
             break;
-        for (key = 0; key < hotKeyCodes.size(); key++) {
+        for (unsigned int key = 0; key < hotKeyCodes.size(); key++) {
             if (hotKeyCodes[key] == msg.codeX)
                 return Select(msg);
         }
@@ -202,77 +202,69 @@ int button::Main(message& msg)
             break;
         if (status & WIDGET_DIMMED)
             break;
-        for (key = 0; key < hotKeyCodes.size(); key++) {
+        for (unsigned int key = 0; key < hotKeyCodes.size(); key++) {
             if (hotKeyCodes[key] == msg.codeX)
                 return Deselect(msg);
         }
         return 0;
     }
-    case MESSAGE_LEFT_BUTTON_DOWN: {
-        if (isDisabled)
-            return 0;
+    case MESSAGE_RIGHT_BUTTON_DOWN:
         if (!(status & WIDGET_DRAWN))
             break;
-        short mouseX = msg.codeX - parentWindow->x;
-        short mouseY = msg.codeY - parentWindow->y;
-        if (status & WIDGET_DIMMED)
-            return 0;
-        if (mouseX < x || mouseY < y || mouseX >= x + width
-            || mouseY >= y + height)
-            return 0;
-        Select(msg);
-        // Both exits BREAK to one shared selection test and Deselect below.
-        for (;;) {
-            if (msg.id == MESSAGE_LEFT_BUTTON_UP
-                || msg.id == MESSAGE_RIGHT_BUTTON_UP)
-                break;
-            gpMouseManager->Main(msg);
-            if (msg.id == MESSAGE_MOUSE_MOVE) {
-                short moveX = msg.codeX - parentWindow->x;
-                short moveY = msg.codeY - parentWindow->y;
-                if (moveX >= x && moveY >= y && moveX < x + width
-                    && moveY < y + height) {
-                    if (!(status & WIDGET_SELECTED))
-                        Select(msg);
-                } else {
-                    Deselect(msg);
-                }
-            }
-            Process1WindowsMessage();
-            PollSound();
-            msg = gpInputManager->GetEvent();
-            if (msg.id == MESSAGE_LEFT_BUTTON_UP)
-                break;
-        }
-        if (status & WIDGET_SELECTED) {
-            Deselect(msg);
+        mouseX = msg.codeX - parentWindow->x;
+        mouseY = msg.codeY - parentWindow->y;
+        if (mouseX >= x && mouseY >= y && mouseX < x + width
+            && mouseY < y + height) {
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_RIGHT_SELECT;
+            msg.codeY = id;
+            msg.qualifier = MESSAGE_MODIFIER_RIGHT;
             return 2;
         }
-        return 1;
-    }
-    case MESSAGE_LEFT_BUTTON_UP: {
+        return 0;
+    case MESSAGE_LEFT_BUTTON_DOWN:
         if (isDisabled)
             return 0;
         if (!(status & WIDGET_DRAWN))
             break;
-        if (!(status & WIDGET_SELECTED))
-            break;
-        return Deselect(msg);
-    }
-    case MESSAGE_RIGHT_BUTTON_DOWN: {
+        mouseX = msg.codeX - parentWindow->x;
+        mouseY = msg.codeY - parentWindow->y;
+        if (!(status & WIDGET_DIMMED) && mouseX >= x && mouseY >= y
+            && mouseX < x + width && mouseY < y + height) {
+            Select(msg);
+            while (msg.id != MESSAGE_LEFT_BUTTON_UP
+                   && msg.id != MESSAGE_RIGHT_BUTTON_UP) {
+                gpMouseManager->Main(msg);
+                if (msg.id == MESSAGE_MOUSE_MOVE) {
+                    mouseX = msg.codeX - parentWindow->x;
+                    mouseY = msg.codeY - parentWindow->y;
+                    if (mouseX >= x && mouseY >= y && mouseX < x + width
+                        && mouseY < y + height) {
+                        if (!(status & WIDGET_SELECTED))
+                            Select(msg);
+                    } else if (status & WIDGET_SELECTED) {
+                        Deselect(msg);
+                    }
+                }
+                Process1WindowsMessage();
+                PollSound();
+                msg = gpInputManager->GetEvent();
+            }
+            if (status & WIDGET_SELECTED) {
+                Deselect(msg);
+                return 2;
+            }
+            return 1;
+        }
+        return 0;
+    case MESSAGE_LEFT_BUTTON_UP:
+        if (isDisabled)
+            return 0;
         if (!(status & WIDGET_DRAWN))
             break;
-        short rightX = msg.codeX - parentWindow->x;
-        short rightY = msg.codeY - parentWindow->y;
-        if (rightX < x || rightY < y || rightX >= x + width
-            || rightY >= y + height)
-            return 0;
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = widget::WIDGET_RIGHT_SELECT;
-        msg.codeY = id;
-        msg.qualifier = MESSAGE_MODIFIER_RIGHT;
-        return 2;
-    }
+        if (status & WIDGET_SELECTED)
+            return Deselect(msg);
+        break;
     default:
         if (isDisabled)
             return 0;
@@ -289,6 +281,7 @@ int button::Main(message& msg)
 VA(0x00456860, 0xDA)
 DC_ADDRESS(0x057730, 0x122)
 MAC_ADDRESS(0x0634bc, 0x124)  // linkorder bracket; MemorySample/UpdateScreen callees byte-proven
+OD_ADDRESS(0x4a04a0, 0x123)
 DC_LOC(366, 29)
 int button::Select(message& msg)
 {
@@ -303,7 +296,7 @@ int button::Select(message& msg)
         gpSoundManager->m_playSounds = saved;
     }
     Draw();
-    gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
+    gpWindowManager->UpdateScreen(parentWindow->x + x, parentWindow->y + y, width, height);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SELECT;
     msg.codeY = id;
@@ -322,7 +315,7 @@ int button::Deselect(message& msg)
         return 0;
     status &= ~WIDGET_SELECTED;
     Draw();
-    gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
+    gpWindowManager->UpdateScreen(parentWindow->x + x, parentWindow->y + y, width, height);
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
     if (endDialog == 1)
@@ -367,6 +360,7 @@ void button::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x00456940, 0x99)
 DC_ADDRESS(0x05793c, 0xe6)
 MAC_ADDRESS(0x0636d4, 0x110)  // vtable-slot 4 of button (0x63bb54)
+OD_ADDRESS(0x4a07a0, 0x110)
 DC_LOC(446, 22)
 void button::Draw() const
 {
@@ -374,19 +368,17 @@ void button::Draw() const
         return;
     int frame = normalFrame;
     int frameCount = buttonIcon->GetNumFrames(0);
-    if ((status & WIDGET_HIGHLIGHTED) && !(status & WIDGET_SELECTED)) {
+    if ((status & WIDGET_HIGHLIGHTED) && !(status & WIDGET_SELECTED))
         frame = m_highlightedFrame;
-    } else if (!(status & (WIDGET_DIMMED | WIDGET_DISABLED))) {
-        if (status & WIDGET_SELECTED)
-            frame = selectedFrame;
-    } else {
+    else if ((status & WIDGET_DIMMED) || (status & WIDGET_DISABLED))
         frame = disabled_frame;
-    }
+    else if (status & WIDGET_SELECTED)
+        frame = selectedFrame;
     if (frame >= frameCount)
         frame = 0;
     buttonIcon->DrawInterface(frame, 0, 0, buttonIcon->GetWidth(), buttonIcon->GetHeight(),
                               gpWindowManager->screenBitmap,
-                              x + parentWindow->x, y + parentWindow->y,
+                              parentWindow->x + x, parentWindow->y + y,
                               false);
 }
 
@@ -460,31 +452,20 @@ textButton::~textButton()
 VA(0x00456ca0, 0x82)
 DC_ADDRESS(0x057b98, 0xb4)
 MAC_ADDRESS(0x0639a4, 0xf4)
+OD_ADDRESS(0x4a0bc0, 0x13c)
 DC_LOC(525, 15)
 void textButton::Draw() const
 {
     if (!(status & WIDGET_DRAWN))
         return;
     button::Draw();
-    short buttonStatus = status;
-    int color = textColor;
-    if (buttonStatus & (WIDGET_DIMMED | WIDGET_DISABLED))
-        color += 2;
-    heroWindow* parent = parentWindow;
-    int drawY;
-    if (buttonStatus & WIDGET_SELECTED)
-        drawY = y + parent->y;
-    else
-        drawY = y + parent->y - 1;
-    int drawX;
-    if (buttonStatus & WIDGET_SELECTED)
-        drawX = x + parent->x + 1;
-    else
-        drawX = x + parent->x;
+    bool dimmed = (status & WIDGET_DIMMED) || (status & WIDGET_DISABLED);
     Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
-                            drawX, drawY, width, height, font::TColor(color),
-                            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
-                            -1);
+        (status & WIDGET_SELECTED) ? parentWindow->x + x + 1 : parentWindow->x + x,
+        (status & WIDGET_SELECTED) ? parentWindow->y + y : parentWindow->y + y - 1,
+        width, height,
+        font::TColor(dimmed ? textColor + 2 : textColor),
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 }
 
 VA(0x00456d30, 0x46)
