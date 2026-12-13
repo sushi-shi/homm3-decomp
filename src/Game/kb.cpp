@@ -587,17 +587,33 @@ static void InitMainClasses()
 VA(0x004edda0, 0x407)
 DC_ADDRESS(0x0dfa3c, 0x520)
 MAC_ADDRESS(0x10f454, 0x430)
+OD_ADDRESS(0x58bb90, 0x5c8)
 DC_LOC(722, 90)
 void CreditsWait()
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x58bba9, unconfirmed in
+    // Complete): the scroll step, the panel rectangle and a sixth constant
+    // kept as locals, a second zeroed counter and a flag set once (the
+    // last three names ours).
+    const int speed = 2;
+    const int panelX = 460;
+    const int panelY = 10;
+    const int panelWidth = 328;
+    const int panelHeight = 580;
+    const int unused60 = 60;
     message msg;
     font* CreditsFont = ResourceManager::GetFont("Credits.fnt");
     int done = 0;
     int textHeight = CreditsFont->LineLength(Credits[0], 328)
         * CreditsFont->fs.height;
+    Bitmap16Bit* credits;
+    Bitmap16Bit* background;
     int yOffset = 0;
     int startOffset = 580;
-    Bitmap16Bit* background = new Bitmap16Bit(328, 580);
+    int endOffset = 0;
+    int unusedCount = 0;
+    bool unusedFlag = true;
+    background = new Bitmap16Bit(328, 580);
     if (!background)
         MemError();
     gpWindowManager->screenBitmap->Draw(
@@ -605,8 +621,7 @@ void CreditsWait()
         gpWindowManager->screenBitmap->GetHeight(), background->GetMap(0, 0),
         0, 0, background->GetWidth(), background->GetHeight(),
         background->GetPitch(), true);
-    Bitmap16Bit* credits =
-        new Bitmap16Bit(328, textHeight + CreditsFont->fs.height);
+    credits = new Bitmap16Bit(328, textHeight + CreditsFont->fs.height);
     if (!credits)
         MemError();
     credits->FillRect(0, 0, credits->GetWidth(), credits->GetHeight(), 1);
@@ -619,70 +634,66 @@ void CreditsWait()
     gpInputManager->Flush();
     if (VideoNeedsUpdate())
         VideoDrawRects();
-    int endOffset = 580;
-    while (1) {
-        if (!VideoPlaying())
-            break;
+    while (!done && VideoPlaying()) {
         PollSound();
         Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
         switch (msg.id) {
-        case MESSAGE_LEFT_BUTTON_DOWN:
-        case MESSAGE_RIGHT_BUTTON_DOWN:
-            break;
         case MESSAGE_KEY_DOWN:
-            if (msg.codeX != KEYCODE_F4)
+            if (msg.codeX == KEYCODE_F4)
                 break;
             // fall through
-        default:
-            if (VideoNeedsUpdate()) {
-                Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-                background->Draw(0, 0, background->GetWidth(),
-                                 background->GetHeight(), screen->GetMap(0, 0),
-                                 460, 10, screen->GetWidth(), screen->GetHeight(),
-                                 screen->GetPitch(), false);
-                if (startOffset) {
-                    startOffset -= 2;
-                    screen = gpWindowManager->screenBitmap;
-                    credits->Draw(0, 0, 328, 580 - startOffset,
-                                  screen->GetMap(0, 0), 460, startOffset + 10,
-                                  screen->GetWidth(), screen->GetHeight(),
-                                  screen->GetPitch(), true);
-                } else if (yOffset < textHeight - 580) {
-                    yOffset += 2;
-                    screen = gpWindowManager->screenBitmap;
-                    credits->Draw(0, yOffset, 328, 580, screen->GetMap(0, 0), 460,
-                                  10, screen->GetWidth(), screen->GetHeight(),
-                                  screen->GetPitch(), true);
-                } else if (endOffset >= 0) {
-                    endOffset -= 2;
-                    yOffset += 2;
-                    screen = gpWindowManager->screenBitmap;
-                    credits->Draw(0, yOffset, 328, endOffset, screen->GetMap(0, 0),
-                                  460, 10, screen->GetWidth(), screen->GetHeight(),
-                                  screen->GetPitch(), true);
-                    if (endOffset < 435)
-                        smallFont->DrawBoundedString(
-                            Credits[1], gpWindowManager->screenBitmap, 460, 10,
-                            328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
-                } else {
-                    done = 1;
-                }
-                gpWindowManager->UpdateScreen(460, 10, 328, 580);
-                VideoDrawRects();
-                if (done)
-                    break;
-            }
-
-            continue;
+        case MESSAGE_LEFT_BUTTON_DOWN:
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+            done = 1;
+            break;
         }
-        break;
+        if (!done && VideoNeedsUpdate()) {
+            background->Draw(0, 0, background->GetWidth(),
+                             background->GetHeight(),
+                             gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                             10, gpWindowManager->screenBitmap->GetWidth(),
+                             gpWindowManager->screenBitmap->GetHeight(),
+                             gpWindowManager->screenBitmap->GetPitch(), false);
+            if (startOffset) {
+                startOffset -= 2;
+                int top = startOffset + 10;
+                credits->Draw(0, 0, 328, 580 - startOffset,
+                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                              top, gpWindowManager->screenBitmap->GetWidth(),
+                              gpWindowManager->screenBitmap->GetHeight(),
+                              gpWindowManager->screenBitmap->GetPitch(), true);
+            } else if (yOffset < textHeight - 580) {
+                yOffset += 2;
+                credits->Draw(0, yOffset, 328, 580,
+                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                              10, gpWindowManager->screenBitmap->GetWidth(),
+                              gpWindowManager->screenBitmap->GetHeight(),
+                              gpWindowManager->screenBitmap->GetPitch(), true);
+            } else if (endOffset <= 580) {
+                yOffset += 2;
+                // The remaining height is advanced inside the argument list:
+                // SoD 3.1 /Od 0x58bf5e adds the step between the GetMap call
+                // and the push of 580 - endOffset.
+                credits->Draw(0, yOffset, 328, 580 - (endOffset += 2),
+                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                              10, gpWindowManager->screenBitmap->GetWidth(),
+                              gpWindowManager->screenBitmap->GetHeight(),
+                              gpWindowManager->screenBitmap->GetPitch(), true);
+                if (endOffset > 145)
+                    smallFont->DrawBoundedString(
+                        Credits[1], gpWindowManager->screenBitmap, 460, 10,
+                        328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
+            } else {
+                done = 1;
+            }
+            gpWindowManager->UpdateScreen(460, 10, 328, 580);
+            VideoDrawRects();
+        }
     }
 
-    if (credits)
-        delete credits;
-    if (background)
-        delete background;
+    delete credits;
+    delete background;
     ResourceManager::Dispose(CreditsFont);
 }
 
@@ -3930,10 +3941,19 @@ void FileError(const char* cBuf)
 VA(0x004f3ab0, 0x374)
 DC_ADDRESS(0x0e3e48, 0x450)
 MAC_ADDRESS(0x115694, 0x458)
+OD_ADDRESS(0x593c70, 0x48e)
 DC_LOC(3970, 102)
 void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x593c79, unconfirmed in
+    // Complete): Dreamcast's smk and a second zeroed local (name ours).
+    Smack* smk = NULL;
+    int x = 0;
+    int i;
+    int done = 0;
+    char temp[100];
     message msg;
+    int color = 281;
     font* currentFont = ResourceManager::GetFont("HiScore.fnt");
     const char* WinText[5] = {
         (*GameText)[GENERAL_TEXT_TOTAL_TIME],
@@ -3942,21 +3962,14 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
         (*GameText)[GENERAL_TEXT_FINAL_SCORE],
         (*GameText)[GENERAL_TEXT_CAMPAIGN_RANK]
     };
-    char temp[100];
-    Smack* smk = NULL;
-    int i;
-    int x;
 
     gpInputManager->Flush();
     VideoDrawCurrentFrame();
     for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
-        x = i * 160;
-        currentFont->DrawBoundedString(WinText[i],
-                                       gpWindowManager->screenBitmap,
-                                       x, 450, 160, 100, font::TColor(281),
-                                       font::CENTER_JUSTIFIED
-                                           | font::VERT_CENTER_JUSTIFIED,
-                                       -1);
+        currentFont->DrawBoundedString(
+            WinText[i], gpWindowManager->screenBitmap, i * 160, 450, 160, 100,
+            font::TColor(color),
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         switch (i) {
         case CONGRATS_COLUMN_DAYS:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
@@ -3977,69 +3990,61 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
             strcpy(temp, rank);
             break;
         }
-        currentFont->DrawBoundedString(temp, gpWindowManager->screenBitmap,
-                                       x, 540, 160, 50, font::TColor(281),
-                                       font::CENTER_JUSTIFIED
-                                           | font::VERT_CENTER_JUSTIFIED,
-                                       -1);
+        currentFont->DrawBoundedString(
+            temp, gpWindowManager->screenBitmap, i * 160, 540, 160, 50,
+            font::TColor(color),
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
     gpWindowManager->UpdateScreen();
-    while (!smk && VideoPlaying()) {
+    while (!done && VideoPlaying()) {
         PollSound();
         Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
         switch (msg.id) {
+        case MESSAGE_KEY_DOWN:
+            if (msg.codeX == KEYCODE_F4)
+                break;
+            // fall through
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_LEFT_BUTTON_UP:
         case MESSAGE_RIGHT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_UP:
+            done = 1;
             break;
-        case MESSAGE_KEY_DOWN:
-            if (msg.codeX != KEYCODE_F4)
-                break;
-            // fall through
-        default:
-            if (VideoNeedsUpdate()) {
-                for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
-                    x = i * 160;
-                    currentFont->DrawBoundedString(
-                        WinText[i], gpWindowManager->screenBitmap, x, 450,
-                        160, 100, font::TColor(281),
-                        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
-                        -1);
-                    switch (i) {
-                    case CONGRATS_COLUMN_DAYS:
-                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), iDayz);
-                        break;
-                    case CONGRATS_COLUMN_BASE_SCORE:
-                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), iBase);
-                        break;
-                    case CONGRATS_COLUMN_DIFFICULTY:
-                        strcpy(temp,
-                               cDifficulty[gpGame->sSetup.difficulty]);
-                        break;
-                    case CONGRATS_COLUMN_SCORE:
-                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), iScore);
-                        break;
-                    case CONGRATS_COLUMN_RANK:
-                        strcpy(temp, rank);
-                        break;
-                    }
-                    currentFont->DrawBoundedString(
-                        temp, gpWindowManager->screenBitmap, x, 540, 160,
-                        50, font::TColor(281),
-                        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
-                        -1);
-                }
-                VideoDrawRects();
-            }
-
-            continue;
         }
-        break;
+        if (!done && VideoNeedsUpdate()) {
+            for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
+                currentFont->DrawBoundedString(
+                    WinText[i], gpWindowManager->screenBitmap, i * 160, 450, 160, 100,
+                    font::TColor(color),
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                switch (i) {
+                case CONGRATS_COLUMN_DAYS:
+                    sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                        "%d"), iDayz);
+                    break;
+                case CONGRATS_COLUMN_BASE_SCORE:
+                    sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                        "%d"), iBase);
+                    break;
+                case CONGRATS_COLUMN_DIFFICULTY:
+                    strcpy(temp, cDifficulty[gpGame->sSetup.difficulty]);
+                    break;
+                case CONGRATS_COLUMN_SCORE:
+                    sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                        "%d"), iScore);
+                    break;
+                case CONGRATS_COLUMN_RANK:
+                    strcpy(temp, rank);
+                    break;
+                }
+                currentFont->DrawBoundedString(
+                    temp, gpWindowManager->screenBitmap, i * 160, 540, 160, 50,
+                    font::TColor(color),
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            }
+            VideoDrawRects();
+        }
     }
 
     ResourceManager::Dispose(currentFont);
@@ -5560,16 +5565,29 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 VA(0x004f7620, 0x66)
 DC_ADDRESS(0x0e1b94, 0x62)
 MAC_ADDRESS(0x111ba0, 0xc4)
+OD_ADDRESS(0x599520, 0xac)
 DC_LOC(2279, 45)
 static int WaitHandler(message& msg)
 {
+    int exitDialog = 0;
+
     gbFunctionComplete = 1;
     PollSound();
-    if (msg.id == MESSAGE_WIDGET
-            && msg.codeX == widget::WIDGET_DESELECT
-            && msg.codeY >= DIALOG_RETURN_CLOSE
-            && msg.codeY <= DIALOG_RETURN_OK) {
-        gbFunctionComplete = 0;
+    if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            switch (msg.codeY) {
+            case DIALOG_RETURN_CLOSE:
+            case DIALOG_RETURN_CANCEL:
+            case DIALOG_RETURN_OK:
+                gbFunctionComplete = 0;
+                exitDialog = 1;
+                break;
+            }
+            break;
+        }
+    }
+    if (exitDialog) {
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         msg.id = MESSAGE_WIDGET;
         msg.codeY = widget::WIDGET_END_DIALOG;
