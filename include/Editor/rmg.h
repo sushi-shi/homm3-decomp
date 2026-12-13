@@ -457,9 +457,6 @@ struct TRmgZoneBounds {
     int m_maximumY;
 };
 
-TRmgPoint clipRmgBoundaryPoint(
-    TRmgPoint point, TRmgPoint toward, const TRmgZoneBounds& bounds);
-
 // The terrain noise generator 0x53ed00 keeps a vector of nine-dword regions.
 // Its subdivision helper 0x53e9e0 copies each complete region, halves both
 // coordinate intervals, and replaces three corner samples for each quadrant.
@@ -638,6 +635,7 @@ struct TRmgMapItem {
     void setCoastal(bool coastal) { m_tileData.m_coastal = coastal; }
     void setObjectEntrance(bool entrance) { m_tileData.m_objectEntrance = entrance; }
     void setPassable(bool passable) { m_tileData.m_passable = passable; }
+    void setPlacementOutline(bool outline) { m_tileData.m_placementOutline = outline; }
     void setNearRiver(bool nearRiver) { m_tileData.m_nearRiver = nearRiver; }
     void setRiverType(int type) { m_tile.m_riverType = type; }
     void setRoadType(int type) { m_tile.m_roadType = type; }
@@ -1454,6 +1452,10 @@ public:
         TRmgObjectPropertiesRef* properties, TRmgMapPosition position);
     void decorateMap();
     void decorateMapCell(TRmgMapPosition position, int progressSteps);
+    TRmgMapItem* getMapItem(int x, int y, int z)
+    {
+        return m_map.getMapItem(x, y, z);
+    }
     // Generator-level by-value cell lookup. Mac generator callers copy the
     // position twice before the map formula, one copy dead: CodeWarrior's
     // expansion of this nested by-value forwarder, where type_random_map's
@@ -1505,10 +1507,12 @@ struct TRmgTreasureRange {
     int m_maximum;
     int m_density;
 
+#if defined(HOMM3_RMG_HOTFIX)
     bool isActive() const
     {
         return m_maximum >= RMG_TREASURE_MINIMUM_VALUE && m_density > 0;
     }
+#endif
 };
 
 // ReadRmgTemplateZones allocates 0xd4 bytes and constructs connections at
@@ -1642,10 +1646,12 @@ struct TRmgZone {
     ~TRmgZone();
     // The /Od SoD 3.1 game's getter (0x618a20). Role-derived name.
     bool hasPrimaryTown() const { return m_hasPrimaryTown; }
+    void setTerrain(int terrain) { m_terrain = terrain; }
     int getTerrain() const
     {
         return m_terrain;
     }
+    void addBoundaryPoint(TRmgPoint point) { m_boundary.push_back(point); }
     // Mac copies each entrance into a temporary of its own before the
     // out-of-line push_back (createMonolithConnection 0x245dd4, 0x245ff0,
     // 0x246198, 0x246280): an expanded by-value parameter. Role-derived
@@ -1752,7 +1758,9 @@ struct TRmgZone {
     {
         return m_primaryTownEntrance;
     }
+    TRmgPoint getBoundaryPoint(int index) { return m_boundary[index]; }
     int getBoundaryCount() const;
+    TRmgPoint getEntrance(int index) { return m_entrances[index]; }
     int getEntranceCount() const;
     void initializeDistances(int originalZones);
     void extendBounds(TRmgMapPosition position);
@@ -1835,10 +1843,6 @@ struct TRmgHalfEdge {
     TRmgZone* getZone() const
     {
         return m_zone;
-    }
-    TRmgZone* getOppositeZone() const
-    {
-        return m_twin->m_zone;
     }
     // Voronoi vertex bookkeeping: the computed flag and the shared vertex.
     bool isPositionComputed() const
@@ -2044,24 +2048,6 @@ public:
     virtual ~type_random_map_generator();
     virtual void addObject(type_object* object, TRmgMapPosition position);
 
-    inline int getSerializedMapVersion() const
-    {
-        switch (m_mapVersion) {
-        case RMG_MAP_RESTORATION_OF_ERATHIA:
-            return 14;
-        case RMG_MAP_ARMAGEDDONS_BLADE:
-            return 21;
-        case RMG_MAP_SHADOW_OF_DEATH:
-            return 28;
-        }
-#if defined(HOMM3_RMG_HOTFIX)
-        // Unknown request versions are written as Shadow of Death maps.
-        return 28;
-#else
-        // Retail bug: another version falls off the end of this function.
-#endif
-    }
-
     void initializeObjectGenerators();
     int selectPrisonHero();
     bool canPlaceZone(TRmgZone* zone);
@@ -2154,6 +2140,7 @@ public:
         m_townChoices[seat] = town;
     }
     void removeObject(type_object* object);
+    void removeTreasureGroup(TRmgTreasureGroup* group);
     // Shared failure path of the key-tent and quest-artifact placements.
     void replaceObjectWithTreasure(type_object* object, int value);
     // Retail 0x548040 walks predecessor runs for the caller at 0x548408.

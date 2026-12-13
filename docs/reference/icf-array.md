@@ -1985,3 +1985,25 @@ No single ordering in those branches works for all five folds
 with key (80, 0) at 0x434c70, 0x54c120, 0x434680, 0x434ba0 and 0x4d0e10.
 The nearest two keys miss the earlier exclusion at 4121. Combining the
 two searches leaves only 4123 open without the overview constraint.
+
+### A discarded treasure-group method
+
+SoD 0x622650 supplies a complete group removal routine. Adding it and
+recovering the shared boundary and placement helpers changes the saved
+game input sequence by one entry when comparing module, symbol, key
+and selection. Slot 4966 is now `rmg.obj` section 597,
+`removeTreasureGroup`, with key (672, 4). Its presence in Complete is
+provisional. The replay uses 7,442 game and 1,400 library contributions.
+
+With the same twelve provisional moves, all 5,508 mapped addresses
+remain in order before sorting. The midpoint changes from `AdjustHue`
+at 4420 to `AdjustSaturation` at 4421. The minimum number of stock
+winner changes rises from 111 to 124 under the new partition.
+
+Repeating the [typed call search](#three-typed-calls-in-the-overview-window)
+with the new object references and 4,120 SoD anchors leaves 247 decisions.
+The only pivot, 4421, still fails at 0x422f50. The four combinations
+of [Victor archive keys](#victor-contributes-to-the-sort-before-unused-code-is-discarded)
+using the two TGA alternatives and keeping or dropping TIFF section 16
+fail there too, at 4421 or 4420 respectively. These are offline
+predictions conditional on the saved fold groups and library order.
