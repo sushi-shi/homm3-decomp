@@ -1258,9 +1258,9 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
 
             resource.resource = RES_MONSTER;
             resource.qualifier =
-                (static_cast<unsigned long>(
-                    static_cast<unsigned short>(m_counts[i])) << 16)
-                | static_cast<unsigned short>(m_types[i]);
+                static_cast<unsigned short>(m_types[i])
+                | (static_cast<unsigned long>(
+                       static_cast<unsigned short>(m_counts[i])) << 16);
             dialogResources.push_back(resource);
         }
     }
@@ -1302,15 +1302,14 @@ void type_creature_quest::doProposalDialog()
 
         resource.resource = RES_MONSTER;
         resource.qualifier =
-            (static_cast<unsigned long>(
-                static_cast<unsigned short>(m_counts[i])) << 16)
-            | static_cast<unsigned short>(m_types[i]);
+            static_cast<unsigned short>(m_types[i])
+            | (static_cast<unsigned long>(
+                   static_cast<unsigned short>(m_counts[i])) << 16);
         dialogResources.push_back(resource);
     }
 
     if (m_proposalText.length() == 0) {
-        std::string textFormat =
-            questText(QUEST_TEXT_PROPOSAL);
+        std::string textFormat = questTexts().m_proposalFormat;
         if (m_limit >= 0)
             textFormat += getTimeLimitText();
         text = format_string(
@@ -1657,13 +1656,13 @@ void type_be_hero_quest::setDefaultText()
 {
     hero* requiredHero = gpGame->GetHero(m_requiredHero);
     const TSeerHutQuestText& texts = questTexts();
-    if (m_proposalText.length() == 0)
+    if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                               requiredHero->name);
-    if (m_progressText.length() == 0)
+    if (m_progressText.empty())
         m_progressText = format_string(texts.m_progressFormat.c_str(),
                               requiredHero->name);
-    if (m_completionText.length() == 0)
+    if (m_completionText.empty())
         m_completionText = format_string(texts.m_completionFormat.c_str(),
                               requiredHero->name);
 }
@@ -1765,13 +1764,13 @@ void type_belong_to_player_quest::setDefaultText()
     std::transform(requirement.begin(), requirement.end(),
                    requirement.begin(), ::tolower);
     const TSeerHutQuestText& texts = questTexts();
-    if (m_proposalText.length() == 0)
+    if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                               requirement.c_str());
-    if (m_progressText.length() == 0)
+    if (m_progressText.empty())
         m_progressText = format_string(texts.m_progressFormat.c_str(),
                               requirement.c_str());
-    if (m_completionText.length() == 0)
+    if (m_completionText.empty())
         m_completionText = format_string(texts.m_completionFormat.c_str(),
                               requirement.c_str());
 }
