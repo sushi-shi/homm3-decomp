@@ -609,18 +609,14 @@ advManager::advManager()
     pNetMsgHandler = NULL;
 }
 
-// Source facts this body keeps: the GetNumMapLevels, GetCursorSampleSet,
-// OverrideBottomView and TTextResource::operator[] calls give the natural
-// push_back expansions without inline-depth pins (the bottom-view calls are
-// load-bearing), and the DC 962..965 sound-pointer clearing loop, not a
-// memset, gives the store scheduling. Retail keeps both cache arms' appended
-// pointer in [ebp-0x10], shared with the allocation temporaries, and the
-// cache counter in [ebp-0x14]; passing the pointer by value to
-// advManager::cacheGraphic reproduces that slot. Direct push_back calls or
-// arm-scoped resource* locals give each arm its own slot, and one
-// loop-scoped pointer assigned in both arms is worse still. The two
-// insert-call name differences are resource*/widget* pointer-vector ICF
-// aliases.
+// SoD 0x425732 and 0x425768 store each derived pointer before converting
+// it to a resource* for push_back at 0x442530. Passing the Get result
+// directly or storing it in a resource* local gives different temporaries.
+// Complete shares [ebp-0x10] between the two conversions. SoD reuses i
+// for the cache and tilesets. The sizeof comparison is unsigned.
+//
+// The bottom-view calls affect how VC6 expands both insertions. The
+// loop clearing sound pointers also preserves the store order.
 //
 // The adventure screen setup. Retail's grouping is preserved: the route
 // array and the map window are allocated lazily with MemError guards,
@@ -634,21 +630,21 @@ advManager::advManager()
 VA(0x00406fd0, 0x7D6)
 DC_ADDRESS(0x006b24, 0x9c8)
 MAC_ADDRESS(0x0074c0, 0x84c)  // anchor-vtable
+OD_ADDRESS(0x425520, 0x923)
 DC_LOC(837, 248)
 int advManager::Open(int newPriority)
 {
     int i;
-    int j;
 
     CurrentBottomView = BVTYPE_NONE;
     bHeroLogoShowing = 0;
     bShowIt = 0;
 
     if (pRouteArray == NULL) {
-        pRouteArray = new unsigned short[(gpGame->GetNumMapLevels())
-                                        * MAP_HEIGHT * MAP_WIDTH];
+        pRouteArray = new unsigned short[MAP_HEIGHT * MAP_WIDTH
+                                        * gpGame->GetNumMapLevels()];
         memset(pRouteArray, 0,
-               (gpGame->GetNumMapLevels()) * MAP_HEIGHT * MAP_WIDTH
+               MAP_HEIGHT * MAP_WIDTH * gpGame->GetNumMapLevels()
                    * sizeof(unsigned short));
         if (pRouteArray == NULL)
             MemError();
@@ -669,25 +665,23 @@ int advManager::Open(int newPriority)
         advWindow->WidgetSetStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
                                      widget::WIDGET_DIMMED);
 
-    // DC names the shared counters i/j. The cache itself is retail-only;
-    // Mac counts it in its own register with unsigned compares (cmplwi on
-    // both the 0x13 tick test and the 0x26 bound), so it has its own
-    // unsigned counter (byte-neutral here).
     CachedGraphics.reserve(38);
-    for (unsigned int cacheIndex = 0;
-         cacheIndex < sizeof(CachedResourceFilenames) / sizeof(CachedResourceFilenames[0]);
-         cacheIndex++) {
+    for (i = 0;
+         i < sizeof(CachedResourceFilenames) / sizeof(CachedResourceFilenames[0]);
+         i++) {
         char reversed[16];
-        strcpy(reversed, CachedResourceFilenames[cacheIndex]);
+        strcpy(reversed, CachedResourceFilenames[i]);
         strrev(reversed);
         if (strnicmp(reversed,
                       DATA_COMPGEN(0x00660328, defExtensionReversed, "fed"),
                       3) == 0) {
-            cacheGraphic(ResourceManager::GetSprite(CachedResourceFilenames[cacheIndex]));
+            CSprite* sprite = ResourceManager::GetSprite(CachedResourceFilenames[i]);
+            CachedGraphics.push_back(sprite);
         } else {
-            cacheGraphic(ResourceManager::GetBitmap816(CachedResourceFilenames[cacheIndex]));
+            Bitmap816* bitmap = ResourceManager::GetBitmap816(CachedResourceFilenames[i]);
+            CachedGraphics.push_back(bitmap);
         }
-        if (cacheIndex == CACHED_GRAPHIC_TICK)
+        if (i == CACHED_GRAPHIC_TICK)
             IncProgressBar(true);
     }
     IncProgressBar(true);
@@ -721,7 +715,8 @@ int advManager::Open(int newPriority)
     cloudIcons =
         ResourceManager::GetSprite(DATA_COMPGEN(0x006602bc, cloudIconsName, "tshre.def"));
     IncProgressBar(true);
-    for (i = 0; i < kNumHeroClasses; i++) {
+    const int numCursorIcons = sizeof(cursorFilenames) / sizeof(cursorFilenames[0]);
+    for (i = 0; i < numCursorIcons; i++) {
         cursorIcons[i] = ResourceManager::GetSprite(cursorFilenames[i]);
         if (i == CURSOR_ICON_TICK)
             IncProgressBar(true);
@@ -730,7 +725,7 @@ int advManager::Open(int newPriority)
     for (i = 0; i < 3; i++) {
         boatIcons[i] = ResourceManager::GetSprite(boatIconFilenames[i]);
         boatFrothIcons[i] = ResourceManager::GetSprite(boatFrothFilenames[i]);
-        for (j = 0; j < kNumPlayers; j++)
+        for (int j = 0; j < kNumPlayers; j++)
             boatFlagIcons[i][j] =
                 ResourceManager::GetSprite(boatflagFilenames[i][j]);
     }
@@ -758,6 +753,19 @@ int advManager::Open(int newPriority)
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
         GameTime::Get() + ADVENTURE_ANIMATION_INTERVAL;
     bShowIt = gpCurPlayer->IsLocalHuman();
+
+    // Dead in retail (redundant; SoD 3.1 /Od 0x425b7c, unconfirmed in Complete):
+    // Dreamcast lines 989-1001 and SoD briefly select the watched player.
+    // No operation reads that state before the original player is restored.
+    int iSavePlayer = giCurPlayer;
+    int bSaveShowIt = bShowIt;
+
+    giCurPlayer = giCurWatchPlayer;
+    gpCurPlayer = &gpGame->player[giCurPlayer];
+    bShowIt = 1;
+
+    giCurPlayer = iSavePlayer;
+    bShowIt = bSaveShowIt;
     gpCurPlayer = &gpGame->player[giCurPlayer];
     ShowProgressBar();
     gpWindowManager->FadeScreen(1, 4, true);
@@ -777,6 +785,9 @@ int advManager::Open(int newPriority)
     SetInitialMapOrigin();
     RedrawAdvScreen(true, false);
 
+    // The Chinese debug build keeps the menus selected by InitVars.
+    // English SoD 3.0-3.2 and Complete reload them here. The guard is inferred.
+#ifndef _DEBUG
     if (gpGame->IsMultiplayer()) {
         gDefaultMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x6e));
         gCombatMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x70));
@@ -784,6 +795,7 @@ int advManager::Open(int newPriority)
         gDefaultMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x6f));
         gCombatMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x71));
     }
+#endif
     KBChangeMenu(gDefaultMenu);
 
     if (iMPNetProtocol == MP_HOTSEAT) {
@@ -800,9 +812,9 @@ int advManager::Open(int newPriority)
         gpWindowManager->FadeScreen(0, 4, false);
 
     advWindow->UpdateResourceDisplay(true, true);
-    status = STATUS_ACTIVE;
-    priority = newPriority;
     id = 0x400;
+    priority = newPriority;
+    status = STATUS_ACTIVE;
     strcpy(cMgrName,
            DATA_COMPGEN(0x00660294, advManagerMgrName, "advManager"));
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);

@@ -174,6 +174,14 @@ of `get_clockwise` (parameter reassigned) is contradicted by retail (best
 spelling of the same pair), goodluck.82m at 0x17600, exact at +0..+11 and
 +14..+34: no margin below.
 
+**Update, 2026-12-13.** Restoring `inputManager::MAX_NUM_MESSAGES` and
+`font::MAXFONTPAL` alongside the message allocator and graphics cache
+changes puts the literal at 0x16c8c with `scrolled`. That is residue 12,
+where `do_attack` drops to 99.96%. Dreamcast lines 1335–1336 test
+`ScrollTo` directly. Removing the temporary restores all 103 Complete
+functions in army.cpp and raises SoD's `animate_missile` from 90.71%
+to 96.83%. The debug game calls `UpdateScreen` directly.
+
 **`game::TransmitSaveGame`.** Mostly literals first used in its own body; the
 window (21 of 64 residues) is reached by any count change ahead of line 8622
 of `game.cpp`. Open.

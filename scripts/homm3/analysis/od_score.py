@@ -24,9 +24,9 @@ address has none), a changed fingerprint resets it to CUR, HIST keeps the
 all-time peak. Rows carry the pairing state:
 
   paired     the /Od body the pairing chose;
-  ambiguous  equal bytes shared with other functions on both sides and no
-             call site told which is which: the score is right, the
-             identity rests on emission order alone;
+  ambiguous  equal bytes shared with other functions and no call site
+             or incremental jump evidence to distinguish them. The
+             identity rests on emission order alone.
   unpaired   no /Od body: Complete-only code, a body the pairing could not
              place, or a unit the /Od link does not have.
 
@@ -301,7 +301,7 @@ def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
         o = ours.od_of.get(name)
         state = "unpaired" if o is None else "paired"
         shared = ours.twins.get(name)
-        if o is not None and shared and name not in ours.votes:
+        if o is not None and shared and name not in ours.votes and ours.method.get(name) != "ilt":
             state = "ambiguous"
         s, kind = None, "-"
         if o is not None and o in bodies:

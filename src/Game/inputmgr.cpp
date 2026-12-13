@@ -49,10 +49,10 @@ int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lP
         int quals = gpInputManager->GetCurrQuals();
         e->qualifier = quals;
         gpInputManager->iTail++;
-        gpInputManager->iTail %= 64;
+        gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
         if (gpInputManager->iHead == gpInputManager->iTail) {
             gpInputManager->iHead++;
-            gpInputManager->iHead %= 64;
+            gpInputManager->iHead %= inputManager::MAX_NUM_MESSAGES;
         }
         gpInputManager->extendFlag = 0;
         if (gpWindowManager->status == baseManager::STATUS_ACTIVE) {
@@ -129,10 +129,10 @@ int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lPara
         int quals = gpInputManager->GetCurrQuals();
         e->qualifier = quals;
         gpInputManager->iTail++;
-        gpInputManager->iTail %= 64;
+        gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
         if (gpInputManager->iHead == gpInputManager->iTail) {
             gpInputManager->iHead++;
-            gpInputManager->iHead %= 64;
+            gpInputManager->iHead %= inputManager::MAX_NUM_MESSAGES;
         }
     }
     gpInputManager->bufferBusy = 0;
@@ -223,7 +223,7 @@ message inputManager::GetEvent()
     PollSound();
     if (status == STATUS_ACTIVE && iHead != iTail) {
         localEvent = iBuffer[iHead];
-        iHead = (iHead + 1) % 64;
+        iHead = (iHead + 1) % MAX_NUM_MESSAGES;
         if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
             AsciiConvert(&localEvent);
     } else {
@@ -246,7 +246,7 @@ message inputManager::PeekEvent()
     PollSound();
     if (status == STATUS_ACTIVE && iHead != iTail) {
         localEvent = iBuffer[iHead];
-        iHead = iHead % 64;
+        iHead = iHead % MAX_NUM_MESSAGES;
         if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
             AsciiConvert(&localEvent);
     } else {
@@ -448,8 +448,8 @@ void inputManager::ForceMouseMove()
     e->mouseY = e->codeY;
     quals = GetCurrQuals();
     e->qualifier = quals;
-    iTail = (iTail + 1) % 64;
+    iTail = (iTail + 1) % MAX_NUM_MESSAGES;
     if (iHead == iTail)
-        iHead = (iHead + 1) % 64;
+        iHead = (iHead + 1) % MAX_NUM_MESSAGES;
     bufferBusy = 0;
 }

@@ -15,6 +15,8 @@ class Bitmap16Bit;
 // Vtable 0x63e5f4.
 class font : public resource {
 public:
+    enum { MAXFONTPAL = 5 };
+
     // DC font::TFontSpec (LF_INTERFACE 0x2378, LF_FIELDLIST 0x2377,
     // size 4128 = 0x1020) - the WHOLE header blob at font+0x1c, not the
     // glyph record. Retail's constructor 0x4b5070 copies it wholesale
@@ -50,7 +52,7 @@ public:
         // Aligns numpal at +8 after seven byte fields.
         char pad;
         unsigned long numpal;
-        unsigned short* pal[5];
+        unsigned short* pal[MAXFONTPAL];
         myABC abc[256];
         // Per-character offsets into `data` (DrawCharacter indexes this
         // at font+0xc3c).

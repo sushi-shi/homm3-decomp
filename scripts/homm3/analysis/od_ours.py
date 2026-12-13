@@ -23,6 +23,8 @@ build's bytes. The pairing uses these steps, each feeding the next:
              when two incremental linker jumps share the matching body.
   crt        file-local initializers register in .CRT$XCU order even if
              the compiler emitted their bodies in a different order.
+  ilt        distinguish equal bodies by their incremental jumps and a
+             matching reference between two independently eligible names.
 
 A site where the two builds call different functions from equal bytes is
 kept (`mismatches`) with what the difference rests on:
@@ -258,7 +260,7 @@ class Result:
     od_of: dict = field(default_factory=dict)        # our key -> /Od VA
     od_name: dict = field(default_factory=dict)      # /Od VA -> our key
     ratio: dict = field(default_factory=dict)        # 1.0: equal masked bytes; None: no body of ours
-    method: dict = field(default_factory=dict)       # identical | site | vtable | calls | order | weak-vtable | crt
+    method: dict = field(default_factory=dict)       # identical | site | vtable | calls | order | weak-vtable | crt | ilt
     unit: dict = field(default_factory=dict)         # the unit whose copy the pairing read
     data: dict = field(default_factory=dict)         # /Od data VA -> our symbol
     mismatches: list = field(default_factory=list)   # (caller, offset, our callee, /Od VA, kind, note)
@@ -271,7 +273,7 @@ class Result:
 class Pairer:
     def __init__(self, units: list[Unit], od_starts: list[int], bodies: dict[int, OdBody],
                  od_calls: dict[int, list[int]], vtable_slots=None, thunk_counts=None,
-                 data_pointers=None):
+                 data_pointers=None, jump_targets=()):
         self.units = units
         self.starts = od_starts
         self.bodies = bodies
@@ -279,6 +281,7 @@ class Pairer:
         self.vtable_slots = vtable_slots or (lambda va, n: [])
         self.thunk_counts = thunk_counts or {}
         self.data_pointers = data_pointers or {}
+        self.jump_targets = jump_targets
         self.r = Result()
         self.ours: dict[str, object] = {}            # key -> ObjFunction, first unit wins
         self.definers = collections.defaultdict(list)
@@ -345,35 +348,39 @@ class Pairer:
                 self.take(name, hits[0], "identical")
 
     # -- site
+    def read_sites(self, batch):
+        r = self.r
+        updated = {}
+        for name in batch:
+            f = self.ours[name]
+            body = self.bodies[r.od_of[name]]
+            for k, symbol in f.fixups.items():
+                site = body.sites.get(k)
+                if site is None:
+                    continue
+                kind, target = site
+                if symbol.startswith(_LABELS):
+                    continue          # a jump table's or handler's own label
+                if kind == "d":
+                    if not symbol.startswith(("$", "??_C@", "__real@")):
+                        self.data_vote(symbol, target - f.addends.get(k, 0))
+                    continue
+                self.votes[symbol][target] += 1
+                updated[symbol] = self.votes[symbol]
+                self.rvotes[target][symbol] += 1
+                self.where[symbol, target].append((name, k))
+        return updated
+
     def sites(self, *, after_repair: bool = False) -> int:
         """Read the fields of every equal pair not read yet; take the
         callees the votes agree on. Returns how many pairs were added."""
-        r = self.r
         added = 0
         self.votes = getattr(self, "votes", collections.defaultdict(collections.Counter))
         self.rvotes = getattr(self, "rvotes", collections.defaultdict(collections.Counter))
         self.where = getattr(self, "where", collections.defaultdict(list))
         while True:
             batch, self.pending = self.pending, []
-            updated = {}
-            for name in batch:
-                f = self.ours[name]
-                body = self.bodies[r.od_of[name]]
-                for k, symbol in f.fixups.items():
-                    site = body.sites.get(k)
-                    if site is None:
-                        continue
-                    kind, target = site
-                    if symbol.startswith(_LABELS):
-                        continue          # a jump table's or handler's own label
-                    if kind == "d":
-                        if not symbol.startswith(("$", "??_C@", "__real@")):
-                            self.data_vote(symbol, target - f.addends.get(k, 0))
-                        continue
-                    self.votes[symbol][target] += 1
-                    updated[symbol] = self.votes[symbol]
-                    self.rvotes[target][symbol] += 1
-                    self.where[symbol, target].append((name, k))
+            updated = self.read_sites(batch)
             # A late weak slot can supply new evidence. Leave disputes
             # already resolved by repair() alone unless a new site votes.
             new = self.settle(updated if after_repair else self.votes, self.rvotes, "site")
@@ -482,9 +489,10 @@ class Pairer:
         r.link_order = [u.name for u in ordered]
         return ordered
 
-    def order(self, floors: tuple[float, float]) -> int:
+    def order(self, floors: tuple[float, float] | None) -> int:
         """`floors`: the least similarity of a differing pair, for a body
-        of 200 bytes or more and for a smaller one."""
+        of 200 bytes or more and for a smaller one. With None, just
+        refresh the unpaired ranges after resolving duplicate bodies."""
         r = self.r
         starts = self.starts
         new = 0
@@ -509,7 +517,7 @@ class Pairer:
                 cs = [f for f in rows[i0 + 1:i1] if f.name not in r.od_of]
                 if not os_:
                     continue
-                if cs:
+                if cs and floors is not None:
                     for f, o in self.align(cs, os_, floors):
                         new += self.take(f.name, o, "order")
                 leftover += [va for va in os_ if va not in r.od_name]
@@ -668,6 +676,34 @@ class Pairer:
             candidates = {names: {row for row in rows if occupied.isdisjoint(row)}
                           for names, rows in candidates.items() if names not in fixed}
 
+    def incremental_pairs(self) -> None:
+        """Resolve entire sets of twins together after the ordinary pairing.
+        Earlier guesses must not influence the bucket calibration or change
+        the sequence of order and startup passes in unrelated modules."""
+        if not self.jump_targets:
+            return
+        from homm3.analysis import od_ilt
+        r = self.r
+        unique = {va: name for va, name in r.od_name.items() if r.method[name] == "identical"}
+        changes = od_ilt.linked_twins(self.jump_targets, self.ours, self.bodies, unique, r.od_of)
+        if not changes:
+            return
+        for name in changes:
+            if name in r.od_of:
+                self.release(name)
+        for name in sorted(changes):
+            self.take(name, changes[name], "ilt")
+        self.pending.clear()
+        # The old owners' field votes would misreport the very call sites
+        # that distinguish these twins. Report the final assignments only.
+        self.votes.clear()
+        self.rvotes.clear()
+        self.where.clear()
+        self.dvotes = collections.defaultdict(collections.Counter)
+        r.data.clear()
+        self.read_sites(name for name, ratio in r.ratio.items() if ratio == 1.0)
+        self.order(None)
+
     def mismatches(self) -> None:
         """Sites of equal pairs whose callees paired apart, each with what
         the difference rests on (the module's text)."""
@@ -748,6 +784,7 @@ class Pairer:
             self.sites(after_repair=True)
             for unit, addresses in self.r.unmatched.items():
                 self.r.unmatched[unit] = [va for va in addresses if va not in self.r.od_name]
+        self.incremental_pairs()
         self.mismatches()
         self.ambiguity()
         return self.r
@@ -792,5 +829,6 @@ def pair(od, folder: Path) -> Result:
         return out
     pairer = Pairer(load_units(folder), od.starts, bodies,
                     {va: f.calls for va, f in od.functions.items()}, slots,
-                    collections.Counter(od.thunks.values()), direct_pointers(od.pe, relocs, bodies))
+                    collections.Counter(od.thunks.values()), direct_pointers(od.pe, relocs, bodies),
+                    tuple(od.thunks.values()))
     return pairer.run()

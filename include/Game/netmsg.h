@@ -126,7 +126,6 @@ enum eRS_Messages {
 // sender allocates 0x400 bytes per main message; the fixed 0x1c-byte header
 // leaves 996 payload bytes, and its idle watchdog compares against 30000 ms.
 enum EGameTransmitLimits {
-    GAME_TRANSMIT_MESSAGE_SIZE = 1024,
     GAME_TRANSMIT_PAYLOAD_SIZE = 996,
     GAME_TRANSMIT_TIMEOUT = 30000
 };
@@ -346,22 +345,17 @@ public:
     unsigned long m_blockNbr;
     unsigned long m_blockSize;
 
+    // SoD 3.1 /Od 0x554720 keeps the array allocation temporary.
+    // Complete expands the helper in game::TransmitSaveGame.
     DC_ADDRESS(0x0bd13c, 0x48)
     DC_LOC(324, 11)
     static CGameTransmitMainMsg* CreateMsg(unsigned long maxSize)
     {
-        // DC netmsg.h:325 allocates a header plus payload through the scalar
-        // operator new (??2 at 0x0bd14a). The byte buffer is zeroed before
-        // the message subtype is assigned.
-        // FLAGGED FOR CLEANUP (accepted for 100%): the SoD 3.1 /Od body
-        // (0x554720) allocates with `new unsigned char[...]` (its temporary
-        // is in the frame); that form moves TCampaignBrief::TCampaignBrief
-        // (campaignbrief) one handle off its exact state, measured 99.82.
-        CGameTransmitMainMsg* pMsg;
-        unsigned char* pTemp = static_cast<unsigned char*>(
-            ::operator new(sizeof(CGameTransmitMainMsg) + maxSize));
+        unsigned char* pTemp =
+            new unsigned char[sizeof(CGameTransmitMainMsg) + maxSize];
         memset(pTemp, 0, sizeof(CGameTransmitMainMsg) + maxSize);
-        pMsg = static_cast<CGameTransmitMainMsg*>(static_cast<void*>(pTemp));
+        CGameTransmitMainMsg* pMsg =
+            static_cast<CGameTransmitMainMsg*>(static_cast<void*>(pTemp));
         pMsg->m_subType = RS_GAME_TRANSMIT_MAIN;
         return pMsg;
     }
