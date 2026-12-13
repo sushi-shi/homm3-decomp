@@ -93,6 +93,9 @@ class Symbols:
     source_lines: dict[str, list[tuple[str, int, int]]] = field(default_factory=dict)
     type_records: dict[int, bytes] = field(default_factory=dict)
     module_info: dict[str, list[dict]] = field(default_factory=dict)
+    # sstModule segment contributions: (segment, offset, size, module), the
+    # ranges of each compiland's code and data in the linked image.
+    contributions: list[tuple[int, int, int, str]] = field(default_factory=list)
 
     @cached_property
     def _lines(self):
@@ -297,12 +300,16 @@ def parse(data: bytes) -> Symbols:
     bases = {i: layout.base(i) for i in range(1, len(layout.sections) + 1)}
     entries = _entries(stream)
     modules = {}
+    contributions = []
     for kind, module, view in entries:
         if kind == 0x120:  # sstModule
             segments, = view.unpack("<H", 4)
             name = view.string(8 + segments * 12)
             modules[module] = name.replace("/", "\\").rsplit("\\", 1)[-1]
-    result = Symbols(layout=layout)
+            for index in range(segments):
+                segment, _pad, offset, size = view.unpack("<HHII", 8 + index * 12)
+                contributions.append((segment, offset, size, modules[module]))
+    result = Symbols(layout=layout, contributions=sorted(contributions))
     # Match cvdump's name precedence: public linkage names before source names.
     order = {0x12a: 0, 0x125: 1, 0x129: 2, 0x134: 3}
     for kind, module, view in sorted(entries, key=lambda entry: order.get(entry[0], 4)):

@@ -38,6 +38,7 @@ with its Dreamcast callers and their source claims).
 | used | the exact spelling appears in code; members, methods and scoped procedures are looked up in their class body |
 | recorded | a `docs/reference/*.tsv` row records the native name as deliberately not taken |
 | respelled | the source has it modulo case, underscores, `m_`/`g_`/`s_` and a Hungarian prefix: a missed-rename lead |
+| misplaced | Dreamcast data whose spelling the source uses with another scope or owner (below) |
 | comment | the spelling occurs only in comments: an evidence note left by earlier review |
 | platform | SDK, CRT, STLport, zlib, Bink, DirectX, GTK/glade/libxml, compiler-generated (`$E`, `` `vftable' ``) or a Dreamcast platform compiland (`DC_*`, `ResSw`, `ds_engine` callers aside) |
 | unused | nothing in the source names it |
@@ -687,3 +688,38 @@ types not taken. The census reads its classes as source `hdwin`:
 | kind | total | used | recorded | platform | unused |
 |---|---:|---:|---:|---:|---:|
 | class | 964 | 449 | 124 | 391 | 0 |
+
+## Data scope (lane CL-NATIVE, 2026-12-13)
+
+`used` once meant only that a data symbol's spelling occurs somewhere. The
+census now checks Dreamcast data scope as well and reports a mismatch as
+`misplaced` (`misplaced.tsv`):
+
+- File and function-local statics (`S_LDATA32`) take the verdicts of
+  `homm3 dreamcast statics`: a function-local static must be a `static` in
+  the claimed body of its Dreamcast procedure, a file static a file-scope
+  `static` of its compiland's source. A static Complete moved with its code
+  is `recorded` with the reason in `dreamcast-unused.tsv`.
+- A global (`S_GDATA32`) repeats in every compiland that references it, so
+  its owner is the compiland whose sstModule segment contribution holds its
+  address (`nb11.Symbols.contributions`), not the first record. It is
+  misplaced when another unit's source defines it at file scope and its own
+  unit's source does not.
+- Dreamcast data in game compilands is no longer read as toolkit or SDK by
+  spelling: `smackmgr.obj` and `binkmanager.obj` are game source (the
+  Smacker/Bink rule matched their prefixes), and `g_turnDuration` or the
+  `__inside__` reentry latches are game names, not GTK or reserved ones.
+
+Object symbol tables agree: comparing every non-platform Dreamcast data
+symbol with the compiled objects (`build/objdiff/base`, storage class and
+the owner in a local static's decorated name) leaves only the recorded
+differences, constant statics VC6 folds (cspriteframe's `kOpaqueRunCode`
+copies) and statics VC6 keeps without a symbol.
+
+Applied: `durations` is again `get_hypnotize_value`'s local static, and the
+disc video directory takes Dreamcast's `AnimHeader`, `numAnim` and
+`AnimFile` (smackmgr.cpp gives the evidence; `VideoHeader`, `numVideo` and
+`VideoFile` are recorded). Every global and class static data member
+(`ResourceManager::RedBits`, `combatManager::wallCell`, ...) is defined in
+its Dreamcast compiland's unit; Loki's data symbols are all globals, and
+none is a file or function-local static in the editors' source.

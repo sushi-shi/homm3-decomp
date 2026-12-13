@@ -1,7 +1,9 @@
 """Native symbol census: source index, classification and Loki parsing."""
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
+from unittest import mock
 
 from homm3.analysis import native_census as census
 
@@ -157,6 +159,74 @@ class ClassifyTest(unittest.TestCase):
         item = census.Native("dreamcast", "module", "", "cmbtmgr.obj")
         census.classify(item, index, claims={}, recorded={}, platform=set())
         self.assertEqual((item.status, item.ours), ("used", "src/cmbtmgr.cpp"))
+
+
+class DataScopeTest(unittest.TestCase):
+    def test_dreamcast_game_data_is_not_toolkit(self):
+        index = census.SourceIndex()
+        index.add("src/remote.cpp", "bool g_weMoved = false;\n"
+                                    "void DPSD() { static bool __inside__ = false; }")
+        index.finish()
+        for scope, name in (("", "g_weMoved"), ("DPSD", "__inside__")):
+            item = census.Native("dreamcast", "data", scope, name, module="remote.obj")
+            census.classify(item, index, claims={}, recorded={}, platform=set())
+            self.assertEqual(item.status, "used", name)
+        item = census.Native("dreamcast", "data", "", "TFoo::`vftable'", module="remote.obj")
+        census.classify(item, index, claims={}, recorded={}, platform=set())
+        self.assertEqual(item.status, "platform")
+        item = census.Native("dreamcast", "data", "", "numVideo", module="smackmgr.obj")
+        census.classify(item, index, claims={}, recorded={}, platform=set())
+        self.assertEqual(item.status, "unused")  # smackmgr is game source, not Smacker
+
+    def test_defining_module_from_contributions(self):
+        symbols = SimpleNamespace(contributions=[(3, 0x100, 0x20, "kb.obj"),
+                                                 (3, 0x120, 0x10, "remote.obj")])
+        self.assertEqual(census.defining_module(symbols, 3, 0x124), "remote.obj")
+        self.assertEqual(census.defining_module(symbols, 3, 0x11f), "kb.obj")
+        self.assertEqual(census.defining_module(symbols, 2, 0x110), "")
+
+    def test_global_definitions(self):
+        text = ("extern int gpGame;\n"
+                "static int gHidden;\n"
+                "DATA(0x1) int gCount;\n"
+                "CChatManager chatMan(20);\n"
+                "const T (&akTraits)[3] = aTraitsImp;\n"
+                "int heroWindowManager::NullLimits = 0;\n"
+                "void f()\n{\n    gUsed = 1;\n}\n")
+        names = {"gpGame", "gHidden", "gCount", "chatMan", "akTraits", "NullLimits", "gUsed"}
+        self.assertEqual(census.global_definitions(text, names),
+                         {"gCount", "chatMan", "akTraits", "NullLimits"})
+
+    def test_data_scopes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "src/kb.cpp").write_text("int gpGame;\n")
+            (root / "src/remote.cpp").write_text("int gbRemoteOn;\n")
+            items = [census.Native("dreamcast", "data", "", "gpGame", detail="global",
+                                   module="kb.obj", status="used"),
+                     census.Native("dreamcast", "data", "", "gbRemoteOn", detail="global",
+                                   module="kb.obj", status="used"),
+                     census.Native("dreamcast", "data", "", "gMoved", detail="global",
+                                   module="kb.obj", status="used"),
+                     census.Native("dreamcast", "data", "Get", "durations",
+                                   detail="local_static", module="kb.obj", status="used"),
+                     census.Native("dreamcast", "data", "Set", "kept",
+                                   detail="local_static", module="kb.obj", status="used")]
+            statics = [{"module": "kb.obj", "procedure": "Get", "name": "durations",
+                        "scope": "function", "status": "file-scope", "path": "src/kb.cpp"},
+                       {"module": "kb.obj", "procedure": "Set", "name": "kept",
+                        "scope": "function", "status": "recorded"}]
+            with mock.patch("homm3.analysis.dc_statics.analyse", return_value=statics), \
+                    mock.patch("homm3.analysis.dc_diff_locals.unit_sources",
+                               return_value={"kb": "src/kb.cpp", "remote": "src/remote.cpp"}):
+                census.data_scopes(items, None, {"gMoved": "x.tsv: platform"}, corpus=object(),
+                                   root=root)
+        self.assertEqual([(i.name, i.status) for i in items],
+                         [("gpGame", "used"), ("gbRemoteOn", "misplaced"), ("gMoved", "used"),
+                          ("durations", "misplaced"), ("kept", "recorded")])
+        self.assertEqual(items[1].ours, "src/remote.cpp")
+        self.assertEqual(items[3].via, "function static: file-scope")
 
 
 class LokiTest(unittest.TestCase):

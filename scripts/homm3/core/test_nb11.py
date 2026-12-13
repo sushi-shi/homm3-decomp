@@ -112,6 +112,7 @@ class NB11Test(unittest.TestCase):
         self.assertEqual(proc.scopes, [(0x108, 8)])
         self.assertEqual(proc.locals, [("sp", 12, "value")])
         self.assertEqual(symbols.names[0x11100], "?Function@@YAXXZ")
+        self.assertEqual(symbols.contributions, [(1, 0x100, 32, "unit.obj")])
         self.assertEqual(symbols.source_lines["unit.obj"], [
             ("C:\\unit.cpp", 10, 0x100), ("C:\\unit.cpp", 11, 0x100),
             ("C:\\unit.cpp", 12, 0x108)])

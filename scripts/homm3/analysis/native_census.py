@@ -10,6 +10,11 @@ it and how:
   recorded   a docs/reference table records the name as deliberately not taken
   respelled  the source has the name modulo case, underscores and the project's
              m_/g_/s_ and Hungarian prefixes: a missed rename lead
+  misplaced  a Dreamcast data symbol whose spelling the source uses, but not
+             with Dreamcast's scope: a function-local static held by another
+             function or at file scope, a file static that is not static, or
+             a global defined in another unit than the compiland that holds
+             it (sstModule contributions)
   comment    the spelling occurs only in comments (an evidence note, a lead)
   platform   SDK, runtime or vendored library spelling, not game source
   unused     nothing in the source names it
@@ -53,15 +58,21 @@ ROOT = common.HOMM3_DIR
 OUT = ROOT / "build/mining-m"
 SOURCE_SUFFIXES = {".cpp", ".c", ".cxx", ".h", ".hpp", ".inl"}
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-STATUSES = ("claimed", "used", "recorded", "respelled", "comment", "platform", "unused")
+STATUSES = ("claimed", "used", "recorded", "respelled", "misplaced", "comment", "platform",
+            "unused")
 # Dreamcast compilands that are platform plumbing rather than game source.
 PLATFORM_MODULES = re.compile(
     r"^(DC_|ResSw|adler32|compress|crc32|deflate|gzio|infblock|infcodes|inffast|"
-    r"inflate|inftrees|infutil|trees|uncompr|zutil|bink|smack|mss|crt0dat|onexit|"
+    r"inflate|inftrees|infutil|trees|uncompr|zutil|(?:bink|smack|mss)(?:w?32)?\.|crt0dat|onexit|"
     r"pegwmain|.*\.dll$)", re.I)
 # Compiler-generated, standard-library and toolkit spellings.
 GENERATED = re.compile(r"^(?:\$|__|_[A-Z]|_init$|_fini$|`|std\b|gtk_|gdk_|g_[a-z]|GTK_|GDK_|G_[A-Z]|xml|html|glade_|"
                        r"on_|SDL_|png_|jpeg_|z_|inflate|deflate)|`|_GLOBAL_|@")
+# Dreamcast data comes from game compilands only (PLATFORM_MODULES takes the
+# rest): only compiler and runtime spellings are generated there; the game's
+# own `g_turnDuration` and `__inside__` are not GTK or reserved names.
+DC_DATA_GENERATED = re.compile(r"^(?:\$|std\b|_exitflag$)|`|@")
+VC_ANONYMOUS = "`anonymous namespace'"
 ANONYMOUS = "{anonymous}"
 UNNAMED = "__unnamed"  # CodeView's name for an unnamed struct, union or enum
 
@@ -319,12 +330,15 @@ def dreamcast_inventory(symbols, types) -> list[Native]:
             if row["kind"] in ("global", "static"):
                 owner = procedures.get((module, row["procedure"])) if row["procedure"] else None
                 kind = "local_static" if owner else row["kind"]
-                key = (kind, row["name"], owner.name if owner else "")
+                name = row["name"].replace(VC_ANONYMOUS, ANONYMOUS)
+                if kind == "global":  # S_GDATA32 repeats in each referencing module
+                    module = defining_module(symbols, row["segment"], row["offset"]) or module
+                key = (kind, name, owner.name if owner else "")
                 if key in seen_data:
                     continue
                 seen_data.add(key)
                 items.append(Native("dreamcast", "data",
-                                    owner.name if owner else "", row["name"],
+                                    owner.name if owner else "", name,
                                     detail=kind, module=module))
             elif row["kind"] == "constant":
                 enum = types.get(row["type_index"]) if row["type_index"] >= 0x1000 else {}
@@ -399,6 +413,14 @@ def dreamcast_inventory(symbols, types) -> list[Native]:
         if module:
             items.append(Native("dreamcast", "module", "", module, detail=sources, module=module))
     return items
+
+
+def defining_module(symbols, segment: int, offset: int) -> str:
+    """The compiland whose sstModule contribution holds segment:offset."""
+    for start_segment, start, size, module in symbols.contributions:
+        if start_segment == segment and start <= offset < start + size:
+            return module
+    return ""
 
 
 def _module_sources(symbols) -> dict[str, set[str]]:
@@ -521,7 +543,9 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
     elif item.module and PLATFORM_MODULES.match(item.module):
         item.status, item.via = "platform", "module"
         return
-    if GENERATED.search(name) or GENERATED.match(item.scope) or (
+    generated = (DC_DATA_GENERATED.search(name) if item.source == "dreamcast" and item.kind == "data"
+                 else GENERATED.search(name) or GENERATED.match(item.scope))
+    if generated or (
             item.source in ("loki", "hd") and LOKI_NOISE.search(item.scope + name)):
         item.status, item.via = "platform", "generated/std/toolkit"
         return
@@ -610,6 +634,86 @@ def source_claims(root: Path = ROOT) -> dict[int, list[str]]:
 
 
 # --------------------------------------------------------------------------
+# Data scope
+
+# `homm3 dreamcast statics` verdicts that put the static where Dreamcast does
+# (or where no source owner can be judged); the others are scope leads.
+STATIC_AGREES = {"agree", "respelled", "compiler", "header", "library", "unclaimed", "recorded"}
+
+
+def global_definitions(masked: str, names: set[str]) -> set[str]:
+    """The names among `names` that a file-scope definition in this masked
+    source defines: not `extern`, `static` or `typedef`, outside function
+    bodies, `[DATA(..)] type [Scope::]name[...] (= | ; | , | {)`, a
+    constructor call with a literal argument `name(20)`, or a
+    reference/pointer to array `(&name)[...]`."""
+    from homm3.analysis.dc_statics import function_depth
+    present = {name for name in names if name in masked}
+    if not present:
+        return set()
+    depth = function_depth(masked)
+    found = set()
+    for line in re.finditer(r"[^\n]+", masked):
+        text = line.group(0)
+        if depth[line.start()] or re.match(r"\s*(?:DATA\([^)]*\)\s*)?(?:extern|static|typedef|friend)\b",
+                                            text):
+            continue
+        for name in present - found:
+            if re.search(r"(?:\(\s*[&*]\s*|[\s*&])(?:\w+::)*" + re.escape(name)
+                         + r"\s*\)?\s*(?:\[[^\]]*\]\s*)*(?:=|;|,|\{|$|\(\s*[-\d\"'])", text):
+                found.add(name)
+    return found
+
+
+def data_scopes(items: list[Native], symbols, recorded: dict[str, str], corpus=None,
+                root: Path = ROOT) -> None:
+    """Demote used Dreamcast data whose scope or owner the source does not keep.
+
+    File and function-local statics take `homm3 dreamcast statics`
+    (dc_statics) verdicts; a global is misplaced when another unit's source
+    defines it and its own compiland's source does not."""
+    from homm3.analysis import dc_statics
+    from homm3.analysis.dc_diff_locals import unit_sources
+    data = [item for item in items if item.source == "dreamcast" and item.kind == "data"
+            and item.status == "used"]
+    if not data:
+        return
+    units = {unit.lower(): source for unit, source in unit_sources().items()
+             if source.startswith(("src/", "vendor/"))}
+    if corpus is None:
+        from homm3.analysis.dreamcast import Corpus
+        corpus = Corpus()
+    verdicts = {(row["module"], row.get("procedure") or "", row["name"]): row
+                for row in dc_statics.analyse(symbols, corpus, root, units)}
+    globals_ = {item.name.rsplit("::", 1)[-1] for item in data if item.detail == "global"}
+    defined: dict[str, set[str]] = defaultdict(set)
+    for source in sorted(set(units.values())):
+        path = root / source
+        if source.startswith("src/") and path.is_file():
+            for name in global_definitions(mask(path.read_text(errors="replace")), globals_):
+                defined[name].add(source)
+    for item in data:
+        if item.detail == "global":
+            name = item.name.rsplit("::", 1)[-1]
+            own = units.get(item.module.lower().removesuffix(".obj"))
+            elsewhere = sorted(defined.get(name, set()) - {own})
+            if own in defined.get(name, ()) or not elsewhere:
+                continue
+            record = recorded_status(item, recorded)
+            item.status, item.via, item.ours = ("recorded", record, "") if record else (
+                "misplaced", "global defined elsewhere", ",".join(elsewhere[:3]))
+            continue
+        row = verdicts.get((item.module, item.scope, item.name))
+        if row is not None and row["status"] == "recorded":
+            item.status, item.via = "recorded", "dreamcast-unused.tsv (scope)"
+        if row is None or row["status"] in STATIC_AGREES:
+            continue
+        where = row.get("line") and f"{row.get('path')}:{row['line']}"
+        item.status, item.via = "misplaced", f"{row['scope']} static: {row['status']}"
+        item.ours = where or ",".join(row.get("elsewhere") or row.get("authored") or [])
+
+
+# --------------------------------------------------------------------------
 # Dreamcast call graph
 
 def dc_call_graph(symbols, data: bytes) -> dict[int, list[int]]:
@@ -694,9 +798,10 @@ def main(argv: list[str] | None = None) -> int:
     items.extend(hdwin_inventory())
     for item in items:
         classify(item, index, claims=claims, recorded=recorded, platform=platform)
+    data_scopes(items, symbols, recorded)
     args.out.mkdir(parents=True, exist_ok=True)
     write_rows(args.out / "census.tsv", items)
-    for status in ("unused", "respelled", "comment"):
+    for status in ("unused", "respelled", "misplaced", "comment"):
         write_rows(args.out / f"{status}.tsv", (i for i in items if i.status == status))
     counts = summary(items)
     (args.out / "summary.md").write_text(render_summary(counts) + "\n")
