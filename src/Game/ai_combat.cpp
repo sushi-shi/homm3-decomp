@@ -218,6 +218,8 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
 // DC places these named locals in the outer scope; the /Od SoD 3.1 frame
 // gives their declaration order. Line 222 copies base_modifier before
 // the tactics stores. The sort takes the vector's begin/end.
+// Evidence: the tactics levels are read from SSLevel directly; neither the
+// /Od body, Dreamcast nor Mac keeps a get_secondary_skill call here.
 VA(0x00424120, 0x66E)
 DC_ADDRESS(0x029f58, 0x518)
 MAC_ADDRESS(0x02662c, 0x48c)  // dc-callgraph unique
@@ -316,6 +318,8 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
     std::sort(creatures.begin(), creatures.end());
 }
 
+// Evidence: the skill levels are read from SSLevel directly; neither the
+// SoD 3.1 /Od body, Dreamcast nor Mac keeps a get_secondary_skill call here.
 VA(0x00424790, 0xE5)
 DC_ADDRESS(0x02a470, 0xba)
 MAC_ADDRESS(0x026ab8, 0x138)
@@ -1228,6 +1232,8 @@ void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
     do_general_melee(defender);
 }
 
+// Evidence: the skill levels are read from SSLevel directly; neither the
+// SoD 3.1 /Od body, Dreamcast nor Mac keeps a get_secondary_skill call here.
 DC_ADDRESS(0x02bcd8, 0x92)
 MAC_ADDRESS(0x028bf0, 0xdc)
 DC_LOC(1398, 16)
