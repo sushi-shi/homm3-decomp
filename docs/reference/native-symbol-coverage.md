@@ -723,3 +723,32 @@ disc video directory takes Dreamcast's `AnimHeader`, `numAnim` and
 (`ResourceManager::RedBits`, `combatManager::wallCell`, ...) is defined in
 its Dreamcast compiland's unit; Loki's data symbols are all globals, and
 none is a file or function-local static in the editors' source.
+
+Leftovers of the same lane (after the scope check):
+
+- Renamed to Dreamcast's spelling: TTownType's `TOWN_*` ids are
+  `eTownCastle` .. `eTownFortress` (and `eTownConflux`); the disc video
+  directory's `AnimHeader`, `numAnim`, `AnimFile`.
+- Enumerators added where Complete keeps Dreamcast's numbering:
+  THighScoreWindow, TQuickHeroWindow, CHSInputDlg, CMPInputDlg and
+  CHotSeatDlg widget ids, `recruitUnit::DELAY` (the 100 ms card animation
+  step), `type_sacrifice_window::const_base_widget_id`; CTimer's
+  declared-only `IsRunning`, `disable`, `display`.
+- Recorded (`dreamcast-unused.tsv`, status `open`): enumerators whose
+  added names shift VC6's symbol handles in other units
+  ([handle period](../vc6/handle-period.md)), measured one header at a
+  time: `secondaryskill.h` or `armygrp.h` alone take
+  `TCampaignBrief::TCampaignBrief` to CUR 99.82, both with `spell_type.h`,
+  `csprite.h` and `creature_bank.h` also `AI_enter_town` to MAX 99.97;
+  `widget.h`'s ETypes `army::do_attack` to CUR 99.96; `netmsg.h`
+  `TCampaignBrief` again and, with the window and manager constants,
+  `CEnterNameEdit::OnKeyPress`/`OnKillFocus` to 99.89/99.87;
+  `quicktownwindow.h`, or `inputmgr.h`, `mousemgr.h` and `font.h`
+  together, `game::TransmitSaveGame` to CUR 99.98. They wait until the
+  headers' other differences from the original are known. Dreamcast-only
+  or reworked enums (TCastleWindow, TCampaignWindow,
+  TSingleSelectionWindow, CR_VAR, game's MapVersion/SavedGameVersion) are
+  recorded with their reasons.
+- Loki's `computeGroundShape`, `isOutsideDiag`, `isInsideDiag` stay
+  Complete's `_TImpl::_computeGroundShape` .. members: their statics'
+  decorated names fit the `.bss` walk of six editors and the game.
