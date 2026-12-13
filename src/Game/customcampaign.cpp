@@ -1385,7 +1385,10 @@ void game::rehomeCampaignHeroSetup(int heroId)
     if (setup.location.x < 0)
         return;
 
-    THeroClass heroClass = akHeroTraits[heroId].m_class;
+    const THeroTraits& traits = akHeroTraits[heroId];
+    THeroClass heroClass = traits.m_class;
+    // Dead in retail (never read; SoD 3.1 /Od 0x4efbab, unconfirmed in Complete):
+    TTownType townType = akHeroClassTraits[heroClass].m_townType;
     int newHeroId = GetNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
     if (newHeroId == -1) {
         setup.location.x = -1;
@@ -1393,7 +1396,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
     }
 
     HeroExtra& newSetup = heroExtraPool[newHeroId];
-    newSetup = heroExtraPool[heroId];
+    newSetup = setup;
     newSetup.id = static_cast<THeroID>(newHeroId);
     setup.location.x = -1;
     heroAllocInfo[newHeroId] = setup.Owner;
@@ -2667,7 +2670,8 @@ MAC_ADDRESS(0x097e20, 0x30)
 void TCampaignBrief::CampaignHeaderStruct::startScenario(
     int which, int option)
 {
-    m_scenarios[which]->startScenario(m_stream, option);
+    ScenarioStruct* scenario = m_scenarios[which];
+    scenario->startScenario(m_stream, option);
 }
 
 MAC_ADDRESS(0x097e50, 0x20)
@@ -2927,46 +2931,47 @@ MAC_ADDRESS(0x098934, 0x248)  // anchor-caller(CompleteCurrentMap +0x5e8), retai
 void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct* header)
 {
     bool wanted[kNumHeroes];
+    int pool;
+    int index;
+    int keepCount;
     header->markRequiredCampaignHeroes(wanted);
 
-    for (int pool = carryover_pool.size(); pool--;) {
+    pool = carryover_pool.size();
+    while (pool--) {
         std::vector<hero>& pooled = carryover_pool[pool];
         std::vector<hero> kept;
 
-        for (unsigned int which = pooled.size(); which--;) {
-            if (wanted[pooled[which].id]) {
-                kept.push_back(pooled[which]);
-                pooled.erase(pooled.begin() + which);
+        index = pooled.size();
+        while (index--) {
+            if (wanted[pooled[index].id]) {
+                kept.push_back(pooled[index]);
+                pooled.erase(pooled.begin() + index);
             }
         }
 
-        int keepCount = 0;
-        for (int scenarioIndex = 0;
-             scenarioIndex < header->getScenarioCount();
-             ++scenarioIndex) {
+        keepCount = 0;
+        for (index = 0; index < header->getScenarioCount(); ++index) {
             const TCampaignBrief::ScenarioStruct* scenario =
-                header->getScenario(scenarioIndex);
+                header->getScenario(index);
+            if (m_mapScores[index].m_completed)
+                continue;
             // Mac 0x98a1c tests the caller's size before 0x98a30 calls
             // usesCrossoverPool, whose own 0x96074 guard remains distinct.
-            if (!m_mapScores[scenarioIndex].m_completed
-                && scenario->hasMap()
-                && scenario->usesCrossoverPool(pool))
-                keepCount = max(keepCount, scenario->getMaxCrossoverHeroes());
+            if (!scenario->hasMap() || !scenario->usesCrossoverPool(pool))
+                continue;
+            keepCount = max(keepCount, scenario->getMaxCrossoverHeroes());
         }
 
         std::sort(pooled.begin(), pooled.end(), CrossoverHeroStronger());
 
-        for (int taken = 0; taken < keepCount; ++taken) {
-            if (pooled.size() == 0)
-                break;
+        for (index = 0; index < keepCount && pooled.size() > 0; ++index) {
             kept.push_back(pooled[0]);
             pooled.erase(pooled.begin());
         }
 
-        for (unsigned int rest = pooled.size(); rest--;) {
-            std::vector<type_artifact>& pooledArtifacts = carryover_artifact[pool];
-            collectCrossoverArtifacts(pooledArtifacts, pooled[rest]);
-        }
+        index = pooled.size();
+        while (index--)
+            collectCrossoverArtifacts(carryover_artifact[pool], pooled[index]);
 
         std::sort(kept.begin(), kept.end(), CrossoverHeroStronger());
         pooled = kept;
