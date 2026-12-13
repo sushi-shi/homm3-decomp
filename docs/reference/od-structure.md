@@ -7,8 +7,7 @@ every local in declaration order (edit and continue), its objects lie in
 link order (alphabetical by file name) and each object's functions in
 emission order. [retail-versions](retail-versions.md) describes the image;
 `homm3 odbuild` (scripts/homm3/analysis/od_build.py, od_ours.py) pairs our
-functions with its bodies. This page is what two commands built on that
-pairing show:
+functions with its bodies. Three commands use that pairing.
 
 - `homm3 odbuild score [UNIT ...] [--bank] [--write-readme] [--list KIND]`
   (od_score.py): every game function of ours, compiled `/Od /ZI` `__cdecl`
@@ -18,10 +17,60 @@ pairing show:
   reloads them.)
 - `homm3 odbuild structure` (od_structure.py): source files, definition
   order and helper first users read from the link.
+- `homm3 odbuild layout` predicts game code addresses from saved objects
+  and compares the accumulated addresses, local spans and jump counts.
 
 Lane FC works the non-exact retail functions with the same build; this
 page and its fixes concern the structure and the functions retail already
 matches.
+
+## Predicting the incremental game code layout
+
+`homm3 odbuild layout` reads the saved `build/od-build/obj` objects
+and writes `build/od-build/layout.tsv`. Use `--objects DIR` to replay a
+different snapshot. It needs all the game objects and performs no compile
+or link. The run covers the game's ordinary `.text` contributions up to
+the first Victor archive member. The separate `.text$x` handlers,
+libraries, jump order within the ILT and other PE sections remain outside
+the prediction.
+
+VC6 RTM LINK.EXE (SHA-256
+`08d3a4c9701c8f6c871b2c48bd74d07422aa1f86e5d9a4ddb2c9bd6a88b857e7`)
+counts defined external functions at 0x4368b0. A file-local function
+has no jump. A weak external resolved to a function has its own jump to
+that body. At 0x436969 the linker allocates five bytes per x86 jump, a
+leading unused slot, and spare bytes equal to the occupied jump bytes
+capped at 65,535. For the native 10,468 jumps the next 16-byte boundary
+from 0x401000 is 0x41a8f0, exactly the first game body.
+
+At 0x4610ec the linker adds a quarter of the code contribution's raw
+size, rounded down, except when the increment would be one byte.
+The next COFF contribution requires 16-byte alignment. This explains
+all 12,852 native spans after stripping trailing INT3 bytes. The last
+initializer at 0x7324f0 ends after 29 bytes. The existing `victorLibMain`
+claim in `vendor/victor-4.11/viccore.c` supplies the independent boundary
+at 0x732520 that the frame scanner misses.
+
+The object prediction uses each file's median Chinese address among
+paired functions defined by just that file. Files without anchors take
+provisional filename order. It retains the first COMDAT in object and
+section order and accumulates addresses continuously from the PE code
+base. The TSV gives local spans, jump counts and successor agreement
+alongside the running address difference. A matching span can hide
+different instructions. An unpaired row can have a counterpart the
+pairer missed.
+
+On the combined structure groups 2, 3 and 4 snapshot, 145 game objects
+predict 10,422 jumps and 12,803 bodies. The first body lands 448 bytes
+early. Among 12,200 paired bodies, 12,169 jump counts and 11,265 spans
+agree. Only two accumulated addresses coincide. The predicted end
+0x72e240 falls 17,120 bytes short. The first span difference is
+`TAdventureMapWindow`'s constructor at 0x41b000. The first ordering
+difference follows the `CGameChatEdit` constructor at 0x41c640. SoD emits
+the four inline virtuals from `OnKeyPress` through `Activate` before the
+deleting destructor, while our object emits the destructor group first.
+The first jump count difference is `SetAdvWinButtonPalette` at 0x41fab0.
+Its paired body has no jump, which suggests checking file-local linkage.
 
 ## Reading names from the incremental jump table
 
