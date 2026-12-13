@@ -1939,6 +1939,7 @@ inline TTerrainPlacementOp::_TImpl::~_TImpl()
 
 VA(0x005b7250, 0x9a)
 MAC_ADDRESS(0x2599f8, 0xac) // anchor-callee 0x54017e; allocation and throw RTTI
+OD_ADDRESS(0x6c0cb0, 0xc2)
 TTerrainPlacementOp::TTerrainPlacementOp(
     TTerrainPlacementOp::TAbstractMap* map, s32 terrain, s32 strength)
     : m_painter(new _TImpl(map, terrain, strength))
@@ -1956,6 +1957,7 @@ TTerrainPlacementOp::~TTerrainPlacementOp()
 
 VA(0x005b7520, 0x16a)
 MAC_ADDRESS(0x259c9c, 0x24)
+OD_ADDRESS(0x6c0de0, 0x2c)
 void TTerrainPlacementOp::changeTerrain(s32 terrain, s32 strength)
 {
     m_painter->changeTerrain(terrain, strength);

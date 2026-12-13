@@ -49,6 +49,7 @@ DATA(0x0069faa8) std::vector<std::string> g_seerHutNames;
 // (docs/vc6/phase-flag.md).
 VA(0x0056c120, 0x2A3)
 MAC_ADDRESS(0x2543f0, 0x1fc)  // anchor-string(seerhut.txt caller 0x56c3e0) + anchor-callee(basic_string::assign) + retail-only
+OD_ADDRESS(0x65c650, 0x172)
 void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
                            TSeerHutTextColumn* column, int col)
 {

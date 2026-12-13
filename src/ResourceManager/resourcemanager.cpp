@@ -93,6 +93,7 @@ public:
     char name[13];
     VA(0x0055ac20, 0x20)
     DC_ADDRESS(0x122bd0, 0x28)
+    OD_ADDRESS(0x63f5c0, 0x31)
     DC_LOC(121, 1)
     TCacheMapKey(const char* n)
     {
@@ -141,6 +142,7 @@ struct TResourceLODSlot {
     // the implicit destructor (0x559220) follows the stub. Both editors keep
     // the same order.
     VA(0x005591e0, 0x1A)
+    OD_ADDRESS(0x63eff0, 0x2b)
     TResourceLODSlot(const char* name)
         : m_archiveName(name)
     {
@@ -351,6 +353,7 @@ resource* ResourceManager::GetFromCache(const char* name)
 VA(0x005594b0, 0x40)
 DC_ADDRESS(0x122984, 0x72)
 MAC_ADDRESS(0x1521d0, 0x40)
+OD_ADDRESS(0x63f600, 0x52)
 DC_LOC(2397, 5)
 void ResourceManager::AddToCache(resource* r)
 {
@@ -510,6 +513,7 @@ void reportMissingResource(const char* caller, const char* typeName,
 // building the diagnostic shown by the callers. It has ordinary C++ linkage
 // (C linkage suppresses EH cleanup).
 VA(0x00559510, 0x4C1)  // caller ABI + retail type-name jump table/message graph
+OD_ADDRESS(0x63fa20, 0x29b)
 void reportMissingTypedResource(const char* caller,
                                 int resourceType,
                                 const char* resourceName)
@@ -570,6 +574,7 @@ void reportMissingTypedResource(const char* caller,
 // reporter above, with the same calling convention; this is the 64..79
 // type-name mapping.
 VA(0x005599e0, 0x448)  // anchor-caller + retail type-name jump table
+OD_ADDRESS(0x63fd70, 0x23b)
 void reportMissingSpriteResource(const char* caller,
                                  int resourceType,
                                  const char* resourceName)
@@ -632,6 +637,7 @@ void reportMissingSpriteResource(const char* caller,
 VA(0x00559e30, 0x1E5)
 DC_ADDRESS(0x1213a0, 0x182)
 MAC_ADDRESS(0x1523fc, 0x1f4)
+OD_ADDRESS(0x640040, 0x253)
 DC_LOC(158, 59)
 void ResourceManager::RemapGraphics()
 {
@@ -690,6 +696,7 @@ void ResourceManager::RemapGraphics()
 VA(0x0055a020, 0x221)
 DC_ADDRESS(0x121524, 0x216)
 MAC_ADDRESS(0x152700, 0x224)
+OD_ADDRESS(0x640330, 0x299)
 DC_LOC(222, 61)
 void ResourceManager::SaturateGraphics()
 {
@@ -847,6 +854,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps, int* errorCode)
 VA(0x0055a550, 0x67)
 DC_ADDRESS(0x121880, 0x1c)
 MAC_ADDRESS(0x152b9c, 0x60)
+OD_ADDRESS(0x640910, 0x43)
 DC_LOC(338, 7)
 void ResourceManager::Close()
 {
@@ -859,6 +867,7 @@ void ResourceManager::Close()
 VA(0x0055a5c0, 0xE2)
 DC_ADDRESS(0x12189c, 0x26)
 MAC_ADDRESS(0x152bfc, 0x3c)
+OD_ADDRESS(0x640970, 0x3c)
 DC_LOC(357, 7)
 void ResourceManager::SetPath(const char* path)
 {
@@ -1190,6 +1199,7 @@ Bitmap16Bit* ResourceManager::loadBitmap16(const char* name)
 // lookup before loading.
 VA(0x0055afd0, 0x8A)
 MAC_ADDRESS(0x153204, 0x54)
+OD_ADDRESS(0x641ca0, 0x4e)
 Bitmap16Bit* ResourceManager::GetBitmap16(const char* name)
 {
     Bitmap16Bit* result = static_cast<Bitmap16Bit*>(GetFromCache(name));
@@ -1273,6 +1283,7 @@ TPalette16* ResourceManager::loadPalette(const char* name)
 VA(0x0055b3e0, 0x8A)
 DC_ADDRESS(0x121d90, 0x138)
 MAC_ADDRESS(0x1533e0, 0x54)  // dc public GetPalette + retail getter family
+OD_ADDRESS(0x6420a0, 0x4e)
 DC_LOC(1027, 97)
 TPalette16* ResourceManager::GetPalette(const char* name)
 {
@@ -1361,6 +1372,7 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
 // reference-taking font::SetPalette; *palette is passed directly.
 VA(0x0055b750, 0x17A)
 MAC_ADDRESS(0x153560, 0x260)
+OD_ADDRESS(0x642430, 0x202)
 font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
                                     int fileSize)
 {
@@ -1445,6 +1457,7 @@ font* ResourceManager::loadFont(const char* name)
 VA(0x0055bb00, 0x8A)
 DC_ADDRESS(0x121fac, 0xe0)
 MAC_ADDRESS(0x153944, 0x54)
+OD_ADDRESS(0x642920, 0x4e)
 DC_LOC(1221, 125)
 font* ResourceManager::GetFont(const char* name)
 {
@@ -1516,6 +1529,7 @@ TTextResource* ResourceManager::loadText(const char* name)
 VA(0x0055bdd0, 0x8A)
 DC_ADDRESS(0x12208c, 0xd8)
 MAC_ADDRESS(0x153ad8, 0x54)
+OD_ADDRESS(0x642cb0, 0x4e)
 DC_LOC(1356, 95)
 TTextResource* ResourceManager::GetText(const char* name)
 {
@@ -1584,6 +1598,7 @@ TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
 VA(0x0055c0a0, 0x8A)
 DC_ADDRESS(0x122164, 0x98)
 MAC_ADDRESS(0x153c6c, 0x54)
+OD_ADDRESS(0x643040, 0x4e)
 DC_LOC(1461, 96)
 TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
 {
@@ -1701,6 +1716,7 @@ sample* ResourceManager::loadSample(const char* name)
 VA(0x0055c720, 0x8A)
 DC_ADDRESS(0x1222e0, 0x40)
 MAC_ADDRESS(0x153f78, 0x54)
+OD_ADDRESS(0x6436f0, 0x4e)
 DC_LOC(1606, 86)
 sample* ResourceManager::GetSample(const char* name)
 {
@@ -1990,6 +2006,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
 VA(0x0055cf00, 0x4B)
 DC_ADDRESS(0x122434, 0x4e)
 MAC_ADDRESS(0x1545e4, 0x7c)
+OD_ADDRESS(0x6442e0, 0x6d)
 DC_LOC(2080, 12)
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
 {
@@ -2036,6 +2053,7 @@ LODFile* ResourceManager::PointToSpriteResource(const char* name)
 VA(0x0055cfe0, 0x83)
 DC_ADDRESS(0x1224b4, 0x16)
 MAC_ADDRESS(0x154680, 0x20)  // bitmap-field twin of PointToSpriteResource
+OD_ADDRESS(0x644430, 0x1c)
 DC_LOC(2120, 2)
 LODFile* ResourceManager::PointToBitmapResource(const char* name)
 {
@@ -2068,6 +2086,7 @@ int ResourceManager::GetBitmapResourceSize(const char* name)
 VA(0x0055d0d0, 0x11)
 DC_ADDRESS(0x1224cc, 0x18)
 MAC_ADDRESS(0x154728, 0x20)  // caller-family merge + explicit LOD receiver/ret 4
+OD_ADDRESS(0x644500, 0x20)
 DC_LOC(2125, 2)
 int ResourceManager::ReadFromBitmapResource(LODFile* resource, void* data,
                                              int numBytes)

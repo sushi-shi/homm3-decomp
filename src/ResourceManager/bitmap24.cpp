@@ -44,6 +44,7 @@ Bitmap24Bit::Bitmap24Bit()
 VA(0x0044ed50, 0xAA)
 DC_ADDRESS(0x05266c, 0x7a)
 MAC_ADDRESS(0x05ce9c, 0xc4)
+OD_ADDRESS(0x493200, 0xdc)
 DC_LOC(64, 11)
 Bitmap24Bit::Bitmap24Bit(const char* name, int w, int h,
                          const unsigned char* data, int size)
@@ -58,6 +59,7 @@ Bitmap24Bit::Bitmap24Bit(const char* name, int w, int h,
 
 VA(0x0044ee00, 0xC0)
 DC_ADDRESS(0x0526e8, 0x6c)
+OD_ADDRESS(0x493320, 0xc6)
 DC_LOC(80, 9)
 Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
     : resource(name, RType_bitmap24),
@@ -72,6 +74,7 @@ Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
 VA(0x0044eec0, 0x22)
 DC_ADDRESS(0x052754, 0x3e)
 MAC_ADDRESS(0x05cf60, 0x70)
+OD_ADDRESS(0x493420, 0x42)
 DC_LOC(94, 4)
 Bitmap24Bit::~Bitmap24Bit()
 {
@@ -144,6 +147,7 @@ int Bitmap24Bit::importPCXFile(const char* filename)
 VA(0x0044efd0, 0x37)
 DC_ADDRESS(0x0528f8, 0x70)
 MAC_ADDRESS(0x05cfd0, 0x3c)
+OD_ADDRESS(0x493770, 0x5d)
 DC_LOC(274, 3)
 void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
                        int dx, int dy) const
@@ -161,6 +165,7 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
 VA(0x0044f010, 0x161)
 DC_ADDRESS(0x052968, 0x13e)
 MAC_ADDRESS(0x05d00c, 0x210)  // source-order bracket + RGB mask/data flow
+OD_ADDRESS(0x4937f0, 0x1db)
 DC_LOC(280, 65)
 void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                        int dx, int dy, int dw, int dh, int dpitch) const
@@ -214,6 +219,7 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
 
 VA(0x0044f180, 0x7)
 MAC_ADDRESS(0x05d21c, 0xc)
+OD_ADDRESS(0x493a80, 0x1c)
 unsigned int Bitmap24Bit::getSize() const
 {
     return m_dataSize + sizeof(Bitmap24Bit);
@@ -222,6 +228,7 @@ unsigned int Bitmap24Bit::getSize() const
 VA(0x0044f190, 0x5F8)
 DC_ADDRESS(0x052aa8, 0x424)
 MAC_ADDRESS(0x05d228, 0x2f8)  // source-order bracket + inlined HSV helpers
+OD_ADDRESS(0x493ab0, 0x2a3)
 DC_LOC(349, 92)
 void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
                             float hue_adjust, float saturation_adjust,

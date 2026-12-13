@@ -78,6 +78,7 @@ void* CDiffFile::Apply(unsigned char* oldSaveGame, int oldSaveGameSize)
 VA(0x00491030, 0x20)
 DC_ADDRESS(0x082378, 0x14)
 MAC_ADDRESS(0x0a269c, 0x14)
+OD_ADDRESS(0x501850, 0x3b)
 DC_LOC(107, 6)
 CDiffMaker::CDiffMaker(unsigned char* oldData, int oldSize,
                        unsigned char* newData, int newSize)

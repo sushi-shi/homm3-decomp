@@ -128,6 +128,7 @@ int soundManager::ConvertVolume(int iVolumeValue, int iVolumeType)
 VA(0x00599760, 0x67)
 DC_ADDRESS(0x14b1ec, 0x52)
 MAC_ADDRESS(0x218510, 0x68)
+OD_ADDRESS(0x692120, 0xb2)
 DC_LOC(165, 25)
 soundManager::soundManager()
     : MP3Playing(0)
@@ -213,6 +214,7 @@ static HDIGDRIVER openSound()
 VA(0x005997d0, 0x2BF)
 DC_ADDRESS(0x14b240, 0x30)
 MAC_ADDRESS(0x218578, 0x160)  // vtable slot + Device: string
+OD_ADDRESS(0x692200, 0x115)
 DC_LOC(322, 56)
 int soundManager::Open(int newPriority)
 {
@@ -323,6 +325,7 @@ int soundManager::Main(message& msg)
 // Complete's desktop activation pair: AppWndProc's WM_ACTIVATEAPP calls
 // PauseSamples on deactivation and ResumeSamples on reactivation.
 VA(0x00599b90, 0xAB)
+OD_ADDRESS(0x692800, 0xcf)
 void soundManager::ResumeSamples()
 {
     if (gbNoSound)
@@ -340,6 +343,7 @@ void soundManager::ResumeSamples()
 }
 
 VA(0x00599c40, 0x14B)
+OD_ADDRESS(0x692910, 0xbf)
 void soundManager::PauseSamples()
 {
     if (gbNoSound)
@@ -360,6 +364,7 @@ void soundManager::PauseSamples()
 VA(0x00599d90, 0xEA)
 DC_ADDRESS(0x14b2a8, 0x18)
 MAC_ADDRESS(0x2188f0, 0x78)
+OD_ADDRESS(0x692a00, 0xb9)
 DC_LOC(526, 28)
 void soundManager::StopAllSamples(int bStopMusicToo)
 {
@@ -415,6 +420,7 @@ void soundManager::WaitSample(ds_memsample* sample, int time)
 VA(0x00599f40, 0xE1)
 DC_ADDRESS(0x14b37c, 0xb0)
 MAC_ADDRESS(0x218a48, 0x100)
+OD_ADDRESS(0x692be0, 0x10b)
 DC_LOC(597, 55)
 void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long value)
 {
@@ -453,6 +459,7 @@ void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long va
 // initialization after them.
 VA(0x0059a030, 0x87)
 MAC_ADDRESS(0x218b48, 0xac)
+OD_ADDRESS(0x692d30, 0x9b)
 int soundManager::DigitalReport(ds_memsample* inSample, short operation)
 {
     if (gbNoSound)
@@ -479,6 +486,7 @@ int soundManager::DigitalReport(ds_memsample* inSample, short operation)
 VA(0x0059a0c0, 0xEB)
 DC_ADDRESS(0x14b42c, 0xa8)
 MAC_ADDRESS(0x218bf4, 0xcc)
+OD_ADDRESS(0x692e00, 0xbc)
 DC_LOC(691, 39)
 void soundManager::AdjustSoundVolumes()
 {
@@ -503,6 +511,7 @@ void soundManager::AdjustSoundVolumes()
 VA(0x0059a1b0, 0x22)
 DC_ADDRESS(0x14b4d4, 0x2a)
 MAC_ADDRESS(0x218cc0, 0x4c)
+OD_ADDRESS(0x692ef0, 0x40)
 DC_LOC(733, 9)
 void soundManager::AdjustMusicVolumes()
 {
@@ -516,6 +525,7 @@ void soundManager::AdjustMusicVolumes()
 VA(0x0059a1e0, 0x25)
 DC_ADDRESS(0x14b500, 0x26)
 MAC_ADDRESS(0x218d0c, 0x48)
+OD_ADDRESS(0x692f40, 0x38)
 DC_LOC(751, 6)
 void soundManager::SwitchAmbientMusic(int newMusicFileId)
 {
@@ -573,6 +583,7 @@ ds_memsample* soundManager::MemorySample(sample* sPtr)
 VA(0x0059a3f0, 0x15)
 DC_ADDRESS(0x14b644, 0x16)
 MAC_ADDRESS(0x218ee8, 0x20)
+OD_ADDRESS(0x693230, 0x2d)
 DC_LOC(869, 3)
 int soundManager::MusicPlaying()
 {
@@ -637,6 +648,7 @@ void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
 VA(0x0059a590, 0x112)
 DC_ADDRESS(0x14b780, 0x5e)
 MAC_ADDRESS(0x219150, 0x118)
+OD_ADDRESS(0x6933f0, 0x109)
 DC_LOC(976, 63)
 void launch_sample(const char* sample_name, int max_time, int channel)
 {
@@ -674,6 +686,7 @@ void launch_sample(const char* sample_name, int max_time, int channel)
 // guard/body-end break scored 91.95%; moving timer initialization inside the
 // eligibility guard in a counted for-loop scored 87.32%.
 VA(0x0059a6b0, 0x113)  // address-taken + packet layout, retail-only
+OD_ADDRESS(0x693540, 0xac)
 void __cdecl waitEndSampleThread(void* arglist)
 {
     ++g_sampleWorkerCount;
@@ -718,6 +731,7 @@ void soundManager::service_sounds()
 
 VA(0x0059a830, 0x10)
 DC_ADDRESS(0x14b7e0, 0x12)
+OD_ADDRESS(0x6936c0, 0x20)
 DC_LOC(1068, 4)
 void __cdecl ProcessMP3Stop(void* nothing)
 {
@@ -971,6 +985,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
 VA(0x0059b010, 0x6A)
 DC_ADDRESS(0x14b974, 0x10)
 MAC_ADDRESS(0x2196d0, 0x30)
+OD_ADDRESS(0x694260, 0x97)
 DC_LOC(1413, 17)
 void soundManager::StopMP3()
 {
@@ -988,6 +1003,7 @@ void soundManager::StopMP3()
 
 VA(0x0059b080, 0x215)
 DC_ADDRESS(0x14b984, 0x74)
+OD_ADDRESS(0x694320, 0x147)
 DC_LOC(1434, 48)
 void soundManager::ThreadStopMP3()
 {

@@ -61,6 +61,7 @@ type_text_slider::type_text_slider(type_text_scroller* scroller,
 // scroller's repaint.
 VA(0x005B9FA0, 0xD)
 MAC_ADDRESS(0x25b144, 0x2c)
+OD_ADDRESS(0x6c8690, 0x25)
 void type_text_slider::onValueChanged()
 {
     m_owner->refresh(currentState);
@@ -69,6 +70,7 @@ void type_text_slider::onValueChanged()
 // x/y/w/h arguments go to the widget base with a literal -1 id
 VA(0x005B9FB0, 0x2FF)
 MAC_ADDRESS(0x25b170, 0x2d4)
+OD_ADDRESS(0x6c86c0, 0x2f9)
 type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
                                        int w, int h, const char* fontName,
                                        font::TColor color,
@@ -116,6 +118,7 @@ VA_COMPGEN(0x005BA2B0, 0x21, SCALAR_DELETING_DTOR, type_text_scroller)
 // when the text fits without scrolling.
 VA(0x005BA2E0, 0xC6)
 MAC_ADDRESS(0x25b444, 0xfc)
+OD_ADDRESS(0x6c8ad0, 0xf8)
 int type_text_scroller::Open(int newPriority, heroWindow* parent)
 {
     unsigned int i;
@@ -137,6 +140,7 @@ int type_text_scroller::Open(int newPriority, heroWindow* parent)
 
 VA(0x005BA3B0, 0x101)
 MAC_ADDRESS(0x25b540, 0x12c)
+OD_ADDRESS(0x6c8c10, 0x125)
 type_text_scroller::~type_text_scroller()
 {
     for (unsigned int i = 0; i < m_lineWidgets.size(); i++)
@@ -157,6 +161,7 @@ void type_text_scroller::zBufferDraw(unsigned short* zBuffer, int id) const
 // every line and, when the text overflows, to the slider.
 VA(0x005BA4C0, 0x13D)
 MAC_ADDRESS(0x25b670, 0x144)
+OD_ADDRESS(0x6c8da0, 0x191)
 int type_text_scroller::Main(message& msg)
 {
     if (msg.id == MESSAGE_WIDGET) {
@@ -191,6 +196,7 @@ void type_text_scroller::Draw() const
 // backdrop, then re-text and redraw every visible line from `firstLine`.
 VA(0x005BA600, 0xD7)
 MAC_ADDRESS(0x25b7b8, 0x120)
+OD_ADDRESS(0x6c8fc0, 0x112)
 void type_text_scroller::refresh(int firstLine)
 {
     m_background->Draw(0, 0, width - 16, height,
@@ -216,6 +222,7 @@ void type_text_scroller::refresh(int firstLine)
 // wrapper.
 VA(0x005BA6E0, 0x1EF)
 MAC_ADDRESS(0x25b8d8, 0x1dc)  // anchor-callee (font::FillLinesVector) + slider slots, retail-only
+OD_ADDRESS(0x6c9120, 0x216)
 void type_text_scroller::setText(const char* text)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);

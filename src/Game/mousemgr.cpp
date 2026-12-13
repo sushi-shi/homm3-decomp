@@ -94,6 +94,7 @@ public:
     // CheckUpdate's nested HidePointer expansion; its text is not recovered.
     VA(0x0050d890, 0x19)  // byte-identified out-of-line copy
     DC_ADDRESS(0x0ff7e0, 0x20)
+    OD_ADDRESS(0x5bca50, 0x2c)
     DC_LOC(291, 4)
     TCSLock(CRITICAL_SECTION* lpCriticalSection) {
         assert(lpCriticalSection != NULL);
@@ -103,6 +104,7 @@ public:
 
     VA(0x0050cd80, 0xA)  // anchor-import (__imp__LeaveCriticalSection@4)
     DC_ADDRESS(0x0ff800, 0x18)
+    OD_ADDRESS(0x5bca90, 0x1f)
     DC_LOC(298, 3)
     ~TCSLock() { LeaveCriticalSection(m_lpCriticalSection); }
 
@@ -113,6 +115,7 @@ private:
 VA(0x0050cb50, 0x6F)
 DC_ADDRESS(0x0fe9d4, 0x7c)
 MAC_ADDRESS(0x216dc8, 0x7c)
+OD_ADDRESS(0x5bc510, 0x8e)
 DC_LOC(315, 18)
 mouseManager::mouseManager()
 {
@@ -143,6 +146,7 @@ VA_COMPGEN(0x0050cbc0, 0x2C, SCALAR_DELETING_DTOR, mouseManager)
 VA(0x0050cbf0, 0x4A)
 DC_ADDRESS(0x0fea80, 0x34)
 MAC_ADDRESS(0x216e8c, 0x88)
+OD_ADDRESS(0x5bc660, 0x55)
 DC_LOC(357, 15)
 int mouseManager::Open(int newPriority)
 {
@@ -178,6 +182,7 @@ void mouseManager::Close()
 VA(0x0050cc80, 0x1B)
 DC_ADDRESS(0x0feafc, 0x1a)
 MAC_ADDRESS(0x216f90, 0x28)
+OD_ADDRESS(0x5bc750, 0x63)
 DC_LOC(412, 9)
 void mouseManager::Reset()
 {
@@ -262,6 +267,7 @@ DATA(0x0069ca22) static bool InUpdate = false;
 VA(0x0050cd90, 0x770)
 DC_ADDRESS(0x0fec54, 0x5d8)
 MAC_ADDRESS(0x217120, 0x62c)  // anchor-global
+OD_ADDRESS(0x5bcac0, 0x7d2)
 DC_LOC(526, 236)
 void mouseManager::Update(bool bForceIt)
 {
@@ -441,6 +447,7 @@ void mouseManager::Update(bool bForceIt)
 VA(0x0050d500, 0x3F)
 DC_ADDRESS(0x0ff22c, 0x3a)
 MAC_ADDRESS(0x21774c, 0xa8)
+OD_ADDRESS(0x5bd490, 0x48)
 DC_LOC(774, 10)
 void mouseManager::MouseCoords(int& x, int& y)
 {
@@ -496,6 +503,7 @@ void mouseManager::RestoreUnderlying(
 VA(0x0050d540, 0x6F)
 DC_ADDRESS(0x0ff3a8, 0x38)
 MAC_ADDRESS(0x2179e0, 0x54)
+OD_ADDRESS(0x5bd680, 0x8a)
 DC_LOC(865, 13)
 void mouseManager::HidePointer()
 {
@@ -507,6 +515,7 @@ void mouseManager::HidePointer()
 VA(0x0050d5b0, 0xD0)
 DC_ADDRESS(0x0ff3e0, 0x68)
 MAC_ADDRESS(0x217a34, 0x88)
+OD_ADDRESS(0x5bd730, 0xd2)
 DC_LOC(889, 34)
 void mouseManager::ShowPointer(bool force)
 {
@@ -539,6 +548,7 @@ void mouseManager::GetPointerPosition()
 VA(0x0050d680, 0x210)
 DC_ADDRESS(0x0ff484, 0x18c)
 MAC_ADDRESS(0x217b00, 0x168)  // anchor-global
+OD_ADDRESS(0x5bd8e0, 0x228)
 DC_LOC(955, 63)
 void mouseManager::CheckUpdate()
 {
@@ -623,6 +633,7 @@ void mouseManager::LoadFrame(int new_frame)
 VA(0x0050da20, 0x37)
 DC_ADDRESS(0x0ff708, 0x64)
 MAC_ADDRESS(0x217db8, 0x58)  // anchor-global
+OD_ADDRESS(0x5bde50, 0x45)
 DC_LOC(1120, 12)
 void mouseManager::ShowSystemCursor(bool show_it)
 {

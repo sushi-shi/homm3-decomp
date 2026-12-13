@@ -74,6 +74,7 @@ bool army::find_flyer_attack_cell(int target) const
 VA(0x004b46c0, 0x2F9)
 DC_ADDRESS(0x0a1430, 0xe4)
 MAC_ADDRESS(0x0c8070, 0x14c)
+OD_ADDRESS(0x531140, 0x118)
 DC_LOC(76, 29)
 bool army::ValidFlight(int destIndex, bool bLiteralTest) const
 {
@@ -101,6 +102,7 @@ bool army::ValidFlight(int destIndex, bool bLiteralTest) const
 VA(0x004b49c0, 0x76)
 DC_ADDRESS(0x0a1514, 0x7c)
 MAC_ADDRESS(0x0c81bc, 0xe4)
+OD_ADDRESS(0x5312a0, 0xa1)
 DC_LOC(114, 30)
 int army::FlyTo(int destIndex, bool restore_facing)
 {
@@ -253,6 +255,7 @@ int army::Fly(int destIndex)
 VA(0x004b4e90, 0x76)
 DC_ADDRESS(0x0a19a0, 0xdc)
 MAC_ADDRESS(0x0c887c, 0xe4)
+OD_ADDRESS(0x531980, 0xa1)
 DC_LOC(300, 25)
 int army::TeleportTo(int destIndex, bool restore_facing)
 {
@@ -274,6 +277,7 @@ int army::TeleportTo(int destIndex, bool restore_facing)
 VA(0x004b4f10, 0x102)
 DC_ADDRESS(0x0a1a7c, 0x12c)
 MAC_ADDRESS(0x0c8960, 0x1bc)
+OD_ADDRESS(0x531a50, 0x170)
 DC_LOC(328, 57)
 int army::Teleport(int destIndex)
 {

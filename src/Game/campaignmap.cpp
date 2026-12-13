@@ -589,6 +589,7 @@ const TCampaignMapTraits (&akCampaignMapTraits)[21] = aCampaignMapTraitsImp;
 VA(0x0045dee0, 0x310)
 DC_ADDRESS(0x05af64, 0x22c)
 MAC_ADDRESS(0x069734, 0x424)
+OD_ADDRESS(0x4ab640, 0x3e5)
 DC_LOC(161, 96)
 bool InitializeCampaignMapTraitsTable()
 {

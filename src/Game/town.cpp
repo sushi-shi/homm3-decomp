@@ -275,6 +275,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
 VA(0x005bd2f0, 0x402)
 DC_ADDRESS(0x165988, 0x3d4)
 MAC_ADDRESS(0x1b2290, 0x5e8)  // carcass promotion; anchor-callee armyGroup::save; caller game::Save's town pool
+OD_ADDRESS(0x6ce930, 0x516)
 DC_LOC(616, 140)
 int town::save(TAbstractFile* outfile)
 {
@@ -398,6 +399,7 @@ int town::save(TAbstractFile* outfile)
 VA(0x005bd700, 0x47)
 DC_ADDRESS(0x165d5c, 0x46)
 MAC_ADDRESS(0x1b2878, 0x74)
+OD_ADDRESS(0x6cef90, 0x74)
 DC_LOC(761, 15)
 int town::GetPortraitFrame(bool is_small) const
 {
@@ -417,6 +419,7 @@ int town::GetPortraitFrame(bool is_small) const
 VA(0x005bd750, 0x188)
 DC_ADDRESS(0x165da4, 0xfc)
 MAC_ADDRESS(0x1b28ec, 0x29c)
+OD_ADDRESS(0x6cf030, 0x1fb)
 DC_LOC(779, 17)
 void town::SetSummoningGenerator()
 {
@@ -459,6 +462,7 @@ void town::SetSummoningGenerator()
 VA(0x005bd8e0, 0x551)
 DC_ADDRESS(0x165ea0, 0x568)
 MAC_ADDRESS(0x1b2b88, 0x700)
+OD_ADDRESS(0x6cf2b0, 0x59a)
 DC_LOC(798, 95)
 void town::ApplySpecialBuildingEffect(hero* townHero)
 {
@@ -547,6 +551,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
 VA(0x005bde80, 0xD4)
 DC_ADDRESS(0x166408, 0xa8)
 MAC_ADDRESS(0x1b3288, 0xd0)
+OD_ADDRESS(0x6cf9b0, 0x142)
 DC_LOC(895, 29)
 town::town()
 {
@@ -603,6 +608,7 @@ void town::initialize_hordes()
 VA(0x005bdfe0, 0x4E)
 DC_ADDRESS(0x16654c, 0x54)
 MAC_ADDRESS(0x1b3414, 0x4c)
+OD_ADDRESS(0x6cfcb0, 0x47)
 DC_LOC(967, 2)
 int town::HasGarrison()
 {
@@ -612,6 +618,7 @@ int town::HasGarrison()
 VA(0x005be030, 0x1D3)
 DC_ADDRESS(0x1665a0, 0xe8)
 MAC_ADDRESS(0x1b3460, 0x204)
+OD_ADDRESS(0x6cfd10, 0x1b7)
 DC_LOC(976, 37)
 void town::GiveSpells(hero* forceHero) const
 {
@@ -969,6 +976,7 @@ void town::destroy_extra_capitol()
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
 MAC_ADDRESS(0x1b43ac, 0x420)  // anchor-global
+OD_ADDRESS(0x6d0fb0, 0x2a5)
 DC_LOC(1340, 70)
 type_building_id town::BuildBuilding(int buildingId,
                                      bool SetBuiltFlag,
@@ -1033,6 +1041,7 @@ type_building_id town::BuildBuilding(int buildingId,
 VA(0x005bf210, 0x1A5)
 DC_ADDRESS(0x1671cc, 0xa6)
 MAC_ADDRESS(0x1b47cc, 0x17c)
+OD_ADDRESS(0x6d1300, 0xfe)
 DC_LOC(1417, 20)
 void town::update_shipyard()
 {
@@ -1083,6 +1092,7 @@ bool town::buy_building(type_building_id building)
 VA(0x005bf4e0, 0xC)
 DC_ADDRESS(0x167378, 0xe)
 MAC_ADDRESS(0x1b4b6c, 0x14)
+OD_ADDRESS(0x6d15c0, 0x26)
 DC_LOC(1466, 2)
 bool town::CanBuildDock() const
 {
@@ -1096,6 +1106,7 @@ bool town::CanBuildDock() const
 VA(0x005bf4f0, 0x7A)
 DC_ADDRESS(0x167388, 0x52)
 MAC_ADDRESS(0x1b4b80, 0xa0)
+OD_ADDRESS(0x6d15f0, 0x83)
 DC_LOC(1473, 24)
 void town::CalcNumLevelArchers(int* numArchers, int* archerLevel)
 {
@@ -1129,6 +1140,7 @@ long town::get_castle_growth_bonus(TCreatureType creature) const
 VA(0x005bf600, 0xC6)
 DC_ADDRESS(0x167458, 0x7c)
 MAC_ADDRESS(0x1b4cac, 0x130)
+OD_ADDRESS(0x6d1730, 0xcc)
 DC_LOC(1514, 18)
 short town::get_gold_income(bool include_silo) const
 {
@@ -1153,6 +1165,7 @@ short town::get_gold_income(bool include_silo) const
 VA(0x005bf6d0, 0x97)
 DC_ADDRESS(0x1674d4, 0x70)
 MAC_ADDRESS(0x1b4ddc, 0x14c)
+OD_ADDRESS(0x6d1830, 0x99)
 DC_LOC(1538, 15)
 type_building_id town::get_horde(long dwelling) const
 {
@@ -1172,6 +1185,7 @@ type_building_id town::get_horde(long dwelling) const
 VA(0x005bf770, 0x9E)
 DC_ADDRESS(0x167544, 0x8e)
 MAC_ADDRESS(0x1b4f28, 0x138)
+OD_ADDRESS(0x6d18f0, 0xa7)
 DC_LOC(1559, 16)
 long town::get_horde_bonus(long dwelling) const
 {
@@ -1324,6 +1338,7 @@ short town::get_growth_rate(short dwelling) const
 VA(0x005bfdd0, 0x74)
 DC_ADDRESS(0x167848, 0xb6)
 MAC_ADDRESS(0x1b5610, 0xc8)
+OD_ADDRESS(0x6d1f70, 0xbd)
 DC_LOC(1682, 23)
 void town::increase_population(TCreatureType bonus_creature,
                                TCreatureType alternate_bonus, long bonus_amount)
@@ -1345,6 +1360,7 @@ void town::increase_population(TCreatureType bonus_creature,
 VA(0x005bfe50, 0x55)
 DC_ADDRESS(0x167900, 0x56)
 MAC_ADDRESS(0x1b56d8, 0x100)
+OD_ADDRESS(0x6d2060, 0x92)
 DC_LOC(1711, 15)
 void town::change_generator_bonus(TCreatureType creature, long change)
 {
@@ -1373,6 +1389,7 @@ static void show_creature_rewards(const town* this_town,
 VA(0x005c0220, 0x1DA)
 DC_ADDRESS(0x167958, 0x132)
 MAC_ADDRESS(0x1b57d8, 0x198)
+OD_ADDRESS(0x6d2630, 0x179)
 DC_LOC(1732, 22)
 static void show_building_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards)
@@ -1647,6 +1664,7 @@ DATA(0x00688eb4) int g_siloIncome[kNumTownTypes][NUM_RESOURCES] = {
 VA(0x005c0670, 0x24E)
 DC_ADDRESS(0x16842c, 0x66)
 MAC_ADDRESS(0x1b6638, 0xbc)
+OD_ADDRESS(0x6d2aa0, 0xaf)
 DC_LOC(2063, 15)
 void town::initialize(const TownExtra* town_setup)
 {
@@ -1669,6 +1687,7 @@ void town::initialize(const TownExtra* town_setup)
 VA(0x005c0c90, 0x89)
 DC_ADDRESS(0x167f68, 0x8a)
 MAC_ADDRESS(0x1b5f84, 0xc8)
+OD_ADDRESS(0x6d3140, 0xd9)
 DC_LOC(1889, 19)
 static bool check_shipyard_square(town* current_town, long x, long y)
 {
@@ -1740,6 +1759,7 @@ bool town::can_build(short building_id) const
 VA(0x005c0e60, 0xC0)
 DC_ADDRESS(0x16865c, 0xb6)
 MAC_ADDRESS(0x1b6994, 0xf8)
+OD_ADDRESS(0x6d3710, 0xdd)
 DC_LOC(2139, 21)
 bool town::can_ever_build(int building_id) const
 {
@@ -1762,6 +1782,7 @@ bool town::can_ever_build(int building_id) const
 VA(0x005c0f20, 0x156)
 DC_ADDRESS(0x168714, 0x18a)
 MAC_ADDRESS(0x1b6a8c, 0x180)
+OD_ADDRESS(0x6d3830, 0x1b5)
 DC_LOC(2168, 25)
 __int64 town::get_buildable_mask() const
 {
@@ -1788,6 +1809,7 @@ __int64 town::get_buildable_mask() const
 VA(0x005c1080, 0x64)
 DC_ADDRESS(0x1688a0, 0x4e)
 MAC_ADDRESS(0x1b6c0c, 0x68)
+OD_ADDRESS(0x6d3a60, 0x6a)
 DC_LOC(2199, 5)
 int* town::get_build_cost_array(type_building_id building) const
 {
@@ -1801,6 +1823,7 @@ int* town::get_build_cost_array(type_building_id building) const
 VA(0x005c10f0, 0x8A)
 DC_ADDRESS(0x1688f0, 0x1e)
 MAC_ADDRESS(0x1b6c74, 0x40)
+OD_ADDRESS(0x6d3af0, 0x36)
 DC_LOC(2212, 5)
 void town::get_build_cost(type_building_id building, int* resources) const
 {
@@ -1811,6 +1834,7 @@ void town::get_build_cost(type_building_id building, int* resources) const
 VA(0x005c1180, 0xA9)
 DC_ADDRESS(0x168910, 0x5e)
 MAC_ADDRESS(0x1b6cb4, 0xb4)
+OD_ADDRESS(0x6d3b40, 0x98)
 DC_LOC(2224, 16)
 short town::get_build_cost(type_building_id building, EGameResource* types,
                          int* amounts) const
@@ -1831,6 +1855,7 @@ short town::get_build_cost(type_building_id building, EGameResource* types,
 VA(0x005c1230, 0x46)
 DC_ADDRESS(0x168970, 0x6a)
 MAC_ADDRESS(0x1b6d68, 0x60)
+OD_ADDRESS(0x6d3c00, 0x68)
 DC_LOC(2247, 8)
 type_horde_effect* town::get_horde_effect(type_building_id building) const
 {
@@ -1847,6 +1872,7 @@ type_horde_effect* town::get_horde_effect(type_building_id building) const
 VA(0x005c1280, 0x15)
 DC_ADDRESS(0x1689dc, 0x10)
 MAC_ADDRESS(0x1b6dc8, 0x18)
+OD_ADDRESS(0x6d3c90, 0x22)
 DC_LOC(2274, 2)
 int* town::get_silo_income() const
 {
@@ -1856,6 +1882,7 @@ int* town::get_silo_income() const
 VA(0x005c12a0, 0x39)
 DC_ADDRESS(0x1689ec, 0x22)
 MAC_ADDRESS(0x1b6de0, 0x40)
+OD_ADDRESS(0x6d3cc0, 0x58)
 DC_LOC(2283, 2)
 bool town::is_legal_building(type_building_id building) const
 {
@@ -1885,6 +1912,7 @@ bool town::is_disabled(type_building_id building) const
 VA(0x005c12e0, 0xC9)
 DC_ADDRESS(0x168a98, 0xbc)
 MAC_ADDRESS(0x1b6e58, 0xc4)
+OD_ADDRESS(0x6d3e30, 0xa9)
 DC_LOC(2312, 28)
 void town::hire(hero* new_hero, long player_id)
 {
@@ -1906,6 +1934,7 @@ void town::hire(hero* new_hero, long player_id)
 VA(0x005c13b0, 0x83)
 DC_ADDRESS(0x168b54, 0x4c)
 MAC_ADDRESS(0x1b6f1c, 0x88)
+OD_ADDRESS(0x6d3f10, 0x46)
 DC_LOC(2343, 5)
 void town::PlaceInMap(THeroID hero_id, long player_id, bool reset_flags)
 {
@@ -1946,6 +1975,7 @@ armyGroup& town::get_army()
 VA(0x005c1460, 0x38)
 DC_ADDRESS(0x168bf8, 0x28)
 MAC_ADDRESS(0x1b7020, 0x44)
+OD_ADDRESS(0x6d4020, 0x3d)
 DC_LOC(2385, 3)
 const armyGroup& town::get_army() const
 {
@@ -1957,6 +1987,7 @@ const armyGroup& town::get_army() const
 VA(0x005c14a0, 0x19)
 DC_ADDRESS(0x168c20, 0x1c)
 MAC_ADDRESS(0x1b7064, 0x28)
+OD_ADDRESS(0x6d4070, 0x30)
 DC_LOC(2397, 9)
 type_building_id town::UpgradedDwellingID(type_building_id id)
 {

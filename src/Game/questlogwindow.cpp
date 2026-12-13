@@ -30,6 +30,7 @@ DATA(0x0069cd20) static TQuestLogWindow* g_questLogWnd;
 VA(0x0052e170, 0x3A)
 DC_ADDRESS(0x1165dc, 0x28)
 MAC_ADDRESS(0x148fe4, 0x54)
+OD_ADDRESS(0x5f2b50, 0x43)
 DC_LOC(34, 5)
 static void QuestSliderCallback(int state, heroWindow* parent_window)
 {
@@ -42,6 +43,7 @@ static void QuestSliderCallback(int state, heroWindow* parent_window)
 VA(0x0052d8c0, 0x8AF)
 DC_ADDRESS(0x116604, 0x568)
 MAC_ADDRESS(0x149038, 0xfc0)
+OD_ADDRESS(0x5f1e90, 0xa2c)
 DC_LOC(43, 36)
 TQuestLogWindow::TQuestLogWindow()
   : CAdvPopup(205, 32, 389, 535, SAVEBACK),
@@ -121,6 +123,7 @@ VA_COMPGEN(0x0052e1b0, 0x21, SCALAR_DELETING_DTOR, TQuestLogWindow)
 VA(0x0052e1e0, 0x8F)
 DC_ADDRESS(0x116b6c, 0x6a)
 MAC_ADDRESS(0x149ff8, 0xc8)
+OD_ADDRESS(0x5f2c00, 0xb7)
 DC_LOC(81, 5)
 TQuestLogWindow::~TQuestLogWindow()
 {
@@ -135,6 +138,7 @@ TQuestLogWindow::~TQuestLogWindow()
 VA(0x0052e270, 0x19F)
 DC_ADDRESS(0x116bd8, 0xa0)
 MAC_ADDRESS(0x14a0c0, 0x134)
+OD_ADDRESS(0x5f2cf0, 0x182)
 DC_LOC(89, 14)
 void TQuestLogWindow::UpdateQuestLocator(int i)
 {
@@ -175,6 +179,7 @@ void TQuestLogWindow::UpdateQuestLocators()
 VA(0x0052e410, 0x1d)
 DC_ADDRESS(0x116ca4, 0x26)
 MAC_ADDRESS(0x14a240, 0x40)  // source-order map + both retail call edges
+OD_ADDRESS(0x5f2f30, 0x3b)
 DC_LOC(111, 4)
 int TQuestLogWindow::WindowHandler(message& msg)
 {
@@ -187,6 +192,7 @@ int TQuestLogWindow::WindowHandler(message& msg)
 VA(0x0052e430, 0x27E)
 DC_ADDRESS(0x116ccc, 0x15c)
 MAC_ADDRESS(0x14a280, 0x3e0)  // ; Complete adds QuestGuardList
+OD_ADDRESS(0x5f2f80, 0x220)
 DC_LOC(142, 24)
 void DoQuestLog(int player)
 {

@@ -104,6 +104,7 @@ public:
     // The player name uses smallFont and every later label tinyFont.
     VA(0x005693a0, 0x394)
     MAC_ADDRESS(0x160de8, 0x4cc)
+    OD_ADDRESS(0x6583f0, 0x49d)
     virtual void Draw() const
     {
         int windowX = parentWindow->x;
@@ -211,6 +212,7 @@ public:
 
     VA(0x00569770, 0x55)
     MAC_ADDRESS(0x160d6c, 0x7c)
+    OD_ADDRESS(0x658a60, 0x69)
     virtual ~CAdvancedOption()
     {
         if (m_heroPortrait)
@@ -509,6 +511,7 @@ VA_COMPGEN(0x005697d0, 0x21, SCALAR_DELETING_DTOR, CScenarioInfoDlg)
 VA(0x00569800, 0x98)
 DC_ADDRESS(0x12aa70, 0x8e)
 MAC_ADDRESS(0x160400, 0x114)
+OD_ADDRESS(0x658b40, 0xe2)
 DC_LOC(477, 12)
 CScenarioInfoDlg::~CScenarioInfoDlg()
 {
@@ -527,6 +530,7 @@ CScenarioInfoDlg::~CScenarioInfoDlg()
 VA(0x005698a0, 0x1E)
 DC_ADDRESS(0x12ab00, 0x20)
 MAC_ADDRESS(0x160514, 0x34)
+OD_ADDRESS(0x658c60, 0x3c)
 DC_LOC(493, 11)
 int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 {
@@ -541,6 +545,7 @@ int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 VA(0x005698c0, 0xF2)
 DC_ADDRESS(0x12ab20, 0x108)
 MAC_ADDRESS(0x160548, 0x158)
+OD_ADDRESS(0x658cb0, 0x125)
 DC_LOC(508, 27)
 void CScenarioInfoDlg::UpdateAllyEnemyFlags()
 {

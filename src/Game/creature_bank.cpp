@@ -178,6 +178,7 @@ static void split_slot(armyGroup& currentArmyGroup, long slot, long groups)
 VA(0x0047ad90, 0x36E)
 DC_ADDRESS(0x0712d0, 0x210)
 MAC_ADDRESS(0x0897a0, 0x348)
+OD_ADDRESS(0x4d5590, 0x29e)
 DC_LOC(166, 61)
 void initialize_creature_bank(type_creature_bank& bank,
                               type_creature_bank_type type)

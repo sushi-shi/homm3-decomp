@@ -29,6 +29,7 @@ VA_COMPGEN(0x00566e30, 0x21, SCALAR_DELETING_DTOR, sample)
 VA(0x00566e60, 0x29)
 DC_ADDRESS(0x129b4c, 0x6)
 MAC_ADDRESS(0x15db68, 0x8c)
+OD_ADDRESS(0x655890, 0x57)
 DC_LOC(84, 6)
 sample::~sample()
 {
@@ -42,6 +43,7 @@ sample::~sample()
 // object followed by owned sample data.
 VA(0x00566e90, 0x07)
 MAC_ADDRESS(0x15dbf4, 0xc)
+OD_ADDRESS(0x655900, 0x1c)
 unsigned int sample::getSize() const
 {
     return sizeof(sample) + memSample.m_size;

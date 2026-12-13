@@ -262,6 +262,7 @@ DATA(0x0069fe5c) bool SmackManager::PlayingSmacker = false;   // SmackDoFrame is
 VA(0x005971b0, 0x3B)
 DC_ADDRESS(0x14ac30, 0x4)
 MAC_ADDRESS(0x25e3f8, 0x6c)
+OD_ADDRESS(0x68f0a0, 0xa4)
 DC_LOC(75, 28)  // DC stub
 void VideoSoundOnOff(int on)
 {
@@ -289,6 +290,7 @@ void VideoSoundOnOff(int on)
 VA(0x005971f0, 0xD9)
 DC_ADDRESS(0x14ac34, 0x4)
 MAC_ADDRESS(0x25e464, 0x104)
+OD_ADDRESS(0x68f170, 0x136)
 DC_LOC(105, 23)  // DC stub
 void VideoRealignBuffers()
 {
@@ -314,6 +316,7 @@ void VideoRealignBuffers()
 VA(0x005972d0, 0x29D)
 DC_ADDRESS(0x14ac38, 0x4)
 MAC_ADDRESS(0x25e568, 0x7c)
+OD_ADDRESS(0x68f300, 0x86)
 DC_LOC(130, 3)  // DC stub
 int VideoPlay(int id, int x, int y, int w, int h)
 {
@@ -332,6 +335,7 @@ int VideoPlay(int id, int x, int y, int w, int h)
 VA(0x00597570, 0x75)
 DC_ADDRESS(0x14ac3c, 0x4)
 MAC_ADDRESS(0x25e5e4, 0x7c)
+OD_ADDRESS(0x68f3b0, 0x9a)
 DC_LOC(143, 3)  // DC stub
 void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
@@ -350,6 +354,7 @@ void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
 VA(0x005975f0, 0xE1)
 DC_ADDRESS(0x14ac40, 0x4)
 MAC_ADDRESS(0x25e660, 0x50)
+OD_ADDRESS(0x68f470, 0x35)
 DC_LOC(156, 3)  // DC stub
 void VideoClose()
 {
@@ -363,6 +368,7 @@ void VideoClose()
 VA(0x005976e0, 0x5E)
 DC_ADDRESS(0x14ac44, 0x4)
 MAC_ADDRESS(0x25e6b0, 0x98)
+OD_ADDRESS(0x68f4c0, 0x6f)
 DC_LOC(176, 3)  // DC stub
 void VideoNextFrame()
 {
@@ -383,6 +389,7 @@ void VideoNextFrame()
 VA(0x00597740, 0x53)
 DC_ADDRESS(0x14ac48, 0x4)
 MAC_ADDRESS(0x25e748, 0x80)
+OD_ADDRESS(0x68f550, 0x50)
 DC_LOC(196, 3)  // DC stub
 void VideoDrawCurrentFrame()
 {
@@ -399,6 +406,7 @@ void VideoDrawCurrentFrame()
 VA(0x005977a0, 0xA6)
 DC_ADDRESS(0x14ac4c, 0x4)
 MAC_ADDRESS(0x25e7c8, 0xbc)
+OD_ADDRESS(0x68f5c0, 0x92)
 DC_LOC(209, 3)  // DC stub
 void VideoPause()
 {
@@ -420,6 +428,7 @@ void VideoPause()
 VA(0x00597850, 0xAB)
 DC_ADDRESS(0x14ac50, 0x4)
 MAC_ADDRESS(0x25e884, 0xc4)
+OD_ADDRESS(0x68f680, 0x9b)
 DC_LOC(238, 3)  // DC stub
 void VideoResume()
 {
@@ -441,6 +450,7 @@ void VideoResume()
 VA(0x00597900, 0x23)
 DC_ADDRESS(0x14ac54, 0x4)
 MAC_ADDRESS(0x25e948, 0x24)
+OD_ADDRESS(0x68f750, 0x1a)
 DC_LOC(265, 3)  // DC stub
 void VideoRestart()
 {
@@ -451,6 +461,7 @@ void VideoRestart()
 VA(0x00597930, 0x5A)
 DC_ADDRESS(0x14ac58, 0x4)
 MAC_ADDRESS(0x25e96c, 0x90)
+OD_ADDRESS(0x68f770, 0x89)
 DC_LOC(274, 3)  // DC stub
 bool VideoNeedsUpdate()
 {
@@ -464,6 +475,7 @@ bool VideoNeedsUpdate()
 VA(0x00597990, 0x3F)
 DC_ADDRESS(0x14ac5c, 0x4)
 MAC_ADDRESS(0x25e9fc, 0x68)
+OD_ADDRESS(0x68f820, 0x50)
 DC_LOC(288, 3)  // DC stub
 bool VideoPlaying()
 {
@@ -572,6 +584,7 @@ void VideoDrawRects()
 VA(0x00597c70, 0x84)
 DC_ADDRESS(0x14ac64, 0x4)
 MAC_ADDRESS(0x25ed20, 0x4c)
+OD_ADDRESS(0x68fd50, 0x7b)
 DC_LOC(485, 3)  // DC stub
 void VideoShutDown()
 {
@@ -592,6 +605,7 @@ void VideoShutDown()
 // own two loaders then open their third archive from it, the sound loader
 // after swapping the extension for .snd.
 VA(0x00597d00, 0x50E)
+OD_ADDRESS(0x68fdf0, 0x3fb)
 std::string getDriveArchivePath()
 {
     std::string path;
@@ -652,6 +666,7 @@ std::string getDriveArchivePath()
 VA(0x00598210, 0x223)
 DC_ADDRESS(0x14ac68, 0x4)
 MAC_ADDRESS(0x25ed6c, 0x2c4)
+OD_ADDRESS(0x6902f0, 0x289)
 DC_LOC(535, 31)  // DC stub
 bool LoadAnimHeaders()
 {
@@ -699,6 +714,7 @@ bool LoadAnimHeaders()
 VA(0x00598440, 0x55)
 DC_ADDRESS(0x14ac6c, 0x32)
 MAC_ADDRESS(0x25f030, 0x88)
+OD_ADDRESS(0x690620, 0x87)
 DC_LOC(569, 13)
 void DeleteAnimHeaders()
 {
@@ -719,6 +735,7 @@ void DeleteAnimHeaders()
 VA(0x005984a0, 0x240)
 DC_ADDRESS(0x14aca0, 0x26)
 MAC_ADDRESS(0x25f0b8, 0x31c)
+OD_ADDRESS(0x6906d0, 0x2b5)
 DC_LOC(585, 43)
 bool LoadSoundHeaders()
 {
@@ -768,6 +785,7 @@ bool LoadSoundHeaders()
 VA(0x005986e0, 0xA2)
 DC_ADDRESS(0x14acc8, 0x5a)
 MAC_ADDRESS(0x25f3d4, 0xa0)
+OD_ADDRESS(0x690a40, 0xe5)
 DC_LOC(631, 24)
 void DeleteSoundHeaders()
 {
@@ -865,6 +883,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
 VA(0x00598a40, 0xA2)
 DC_ADDRESS(0x14ad24, 0xd8)
+OD_ADDRESS(0x690eb0, 0x120)
 DC_LOC(811, 45)
 void SmackManager::SetPixelFormat(unsigned long red_mask,
                                   unsigned long green_mask,
@@ -908,6 +927,7 @@ void SmackManager::SetPixelFormat(unsigned long red_mask,
 // opener.
 VA(0x00598af0, 0x385)
 MAC_ADDRESS(0x25f6e4, 0x264)
+OD_ADDRESS(0x691020, 0x2dc)
 void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
@@ -991,6 +1011,7 @@ namespace SmackManager {
 // (0x25f948) has it: retail emits it directly ahead of NextSmackerFrame.
 VA(0x00598e80, 0x25)
 MAC_ADDRESS(0x25f948, 0xc8)
+OD_ADDRESS(0x6913c0, 0x3a)
 void drawSmackerFrame()
 {
     if (SmackManager::g_playingSmackState.m_smack && SmackManager::PlayingSmacker && !SmackManager::g_playingSmackState.m_paused)
@@ -1011,6 +1032,7 @@ void restartSmacker()
 VA(0x00598eb0, 0x193)
 DC_ADDRESS(0x14adfc, 0x4)
 MAC_ADDRESS(0x25fa54, 0x224)
+OD_ADDRESS(0x691460, 0x1d5)
 DC_LOC(1001, 65)  // DC stub
 void NextSmackerFrame()
 {
@@ -1055,6 +1077,7 @@ void NextSmackerFrame()
 VA(0x00599050, 0x43)
 DC_ADDRESS(0x14ae00, 0x4c)
 MAC_ADDRESS(0x25fc78, 0x74)
+OD_ADDRESS(0x6916b0, 0x69)
 DC_LOC(1074, 21)
 void CloseSmacker()
 {
@@ -1084,6 +1107,7 @@ int playSmacker(int id, int x, int y, int w, int h)
 
 VA(0x005990a0, 0x1C)
 MAC_ADDRESS(0x25fd40, 0x44)
+OD_ADDRESS(0x6917b0, 0x35)
 void gotoSmackerFrame(unsigned long frame)
 {
     if (SmackManager::g_playingSmackState.m_smack && SmackManager::PlayingSmacker)

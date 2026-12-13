@@ -205,6 +205,7 @@ static void InitializeSpellTraits(
 VA(0x0059e060, 0x30)
 DC_ADDRESS(0x14e278, 0x50)
 MAC_ADDRESS(0x18e73c, 0x7c)
+OD_ADDRESS(0x699400, 0x63)
 DC_LOC(215, 6)
 bool SpellTargetsASingleArmy(int spell, int sslevel)
 {

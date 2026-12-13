@@ -81,6 +81,7 @@ void get_upgrade_cost(TCreatureType creature, TCreatureType upgrade, long amount
 VA(0x0054e7c0, 0x31)
 DC_ADDRESS(0x118b38, 0x30)
 MAC_ADDRESS(0x14d20c, 0x7c)
+OD_ADDRESS(0x630620, 0x48)
 DC_LOC(172, 7)
 void GetMonsterCost(int monId, int* resCost)
 {
@@ -95,6 +96,7 @@ void GetMonsterCost(int monId, int* resCost)
 VA(0x0054e800, 0x4F)
 DC_ADDRESS(0x118b68, 0x4a)
 MAC_ADDRESS(0x14d288, 0x88)
+OD_ADDRESS(0x630680, 0x70)
 DC_LOC(183, 6)
 void RecruitSliderCallback(int state, heroWindow* parent_window)
 {
@@ -129,6 +131,7 @@ void RecruitSliderCallback(int state, heroWindow* parent_window)
 VA(0x0054e850, 0x1295)
 DC_ADDRESS(0x118bb4, 0xc08)
 MAC_ADDRESS(0x14d310, 0x186c)  // unique x86/DC structure + constructor call
+OD_ADDRESS(0x630710, 0x1193)
 DC_LOC(192, 97)
 TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
                                recruitUnit* recruit_info)
@@ -309,6 +312,7 @@ VA_COMPGEN(0x0054faf0, 0x21, SCALAR_DELETING_DTOR, TRecruitWindow)
 VA(0x0054fb20, 0x6B)
 DC_ADDRESS(0x1197bc, 0x62)
 MAC_ADDRESS(0x14eb7c, 0xac)
+OD_ADDRESS(0x631d60, 0xa8)
 DC_LOC(292, 6)
 TRecruitWindow::~TRecruitWindow()
 {
@@ -324,6 +328,7 @@ TRecruitWindow::~TRecruitWindow()
 VA(0x0054fb90, 0x30D)
 DC_ADDRESS(0x119820, 0x12c)
 MAC_ADDRESS(0x14ec28, 0x2a0)  // anchor-callee + anchor-global
+OD_ADDRESS(0x631e40, 0x1d0)
 DC_LOC(302, 13)
 void TRecruitWindow::add_creature_widgets(long start_x, long start_y, long name_y, TCreatureType creature, long slot)
 {
@@ -471,6 +476,7 @@ int recruitUnit::Open(int newPriority)
 VA(0x005502d0, 0x8C)
 DC_ADDRESS(0x119ce4, 0x80)
 MAC_ADDRESS(0x14f300, 0xcc)
+OD_ADDRESS(0x6326b0, 0xc6)
 DC_LOC(453, 18)
 void recruitUnit::Close()
 {
@@ -518,6 +524,7 @@ TArtifact SiegeMonsterToSiegeArtifact(TCreatureType siegeMon)
 VA(0x00550360, 0x3C)
 DC_ADDRESS(0x119d98, 0x32)
 MAC_ADDRESS(0x14f41c, 0x50)
+OD_ADDRESS(0x632830, 0x5e)
 DC_LOC(492, 16)
 TCreatureType siege_artifact_to_creature(TArtifact engine)
 {
@@ -1046,6 +1053,7 @@ void recruitUnit::UpdateCost()
 VA(0x00551350, 0x101)
 DC_ADDRESS(0x11ad04, 0xae)
 MAC_ADDRESS(0x1507b8, 0xc4)  // anchor-callee(baseManager ctor) + anchor-vtable 0x640c70
+OD_ADDRESS(0x634290, 0xe2)
 DC_LOC(1120, 27)
 recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
     TCreatureType _MonType1, short* _numMon1,
@@ -1080,6 +1088,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
 VA(0x00551460, 0xFE)
 DC_ADDRESS(0x11adb4, 0xa4)
 MAC_ADDRESS(0x15087c, 0xc0)  // anchor-callee(baseManager ctor) + anchor-vtable 0x640c70
+OD_ADDRESS(0x6343b0, 0xe0)
 DC_LOC(1158, 27)
 recruitUnit::recruitUnit(hero* _thisHero,
     TCreatureType _MonType1, short* _numMon1,
@@ -1158,6 +1167,7 @@ VA_COMPGEN(0x005516b0, 0x21, SCALAR_DELETING_DTOR, TRecruitQuickWindow)
 VA(0x005516e0, 0x6B)
 DC_ADDRESS(0x11af98, 0x62)
 MAC_ADDRESS(0x150ac4, 0xac)
+OD_ADDRESS(0x634760, 0xa8)
 DC_LOC(1224, 5)
 TRecruitQuickWindow::~TRecruitQuickWindow()
 {

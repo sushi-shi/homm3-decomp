@@ -50,6 +50,7 @@ DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool = const_invalid_schoo
 VA(0x0059ba80, 0x1D)
 DC_ADDRESS(0x14bc58, 0x28)
 MAC_ADDRESS(0x18ad78, 0x2c)
+OD_ADDRESS(0x694ce0, 0x38)
 DC_LOC(69, 5)
 void TSpellbookWindow::Reset()
 {
@@ -109,6 +110,7 @@ static const char* get_level_string(SpellID spell)
 VA(0x0059baa0, 0x341)
 DC_ADDRESS(0x14bcf4, 0x194)
 MAC_ADDRESS(0x18ae90, 0x21c)  // retail widens DC's magic-plains byte to the Complete magic-terrain field at +0x6c;
+OD_ADDRESS(0x694d30, 0x1ec)
 DC_LOC(128, 41)
 std::string TSpellbookWindow::get_spell_description(
     int spell, const hero* current_hero, bool rollover)
@@ -348,6 +350,7 @@ VA_COMPGEN(0x0059def0, 0x170, INSERTION_SORT_1, TSpellbookEntry)
 VA(0x0059c8f0, 0x75)
 DC_ADDRESS(0x14c864, 0x6e)
 MAC_ADDRESS(0x18c4d0, 0xb4)
+OD_ADDRESS(0x696870, 0xb2)
 DC_LOC(474, 8)
 TSpellbookWindow::~TSpellbookWindow()
 {
@@ -360,6 +363,7 @@ TSpellbookWindow::~TSpellbookWindow()
 VA(0x0059c970, 0x1B)
 DC_ADDRESS(0x14c8d4, 0x1a)
 MAC_ADDRESS(0x18c584, 0x34)
+OD_ADDRESS(0x696950, 0x32)
 DC_LOC(490, 6)
 int TSpellbookWindow::Open(int newPriority, bool update)
 {
@@ -807,6 +811,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
 VA(0x0059dbe0, 0x84)
 DC_ADDRESS(0x14d290, 0x90)
 MAC_ADDRESS(0x18d858, 0xa8)
+OD_ADDRESS(0x6981f0, 0xa8)
 DC_LOC(1049, 19)
 bool TSpellbookWindow::TSpellbookEntry::operator<(const TSpellbookEntry& y) const
 {

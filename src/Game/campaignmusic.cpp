@@ -86,6 +86,7 @@ DATA(0x0066c218) const SCampaignMusicCue* g_campaignMusicTraits = g_campaignMusi
 // No native spelling.
 VA(0x0045e250, 0x160)
 MAC_ADDRESS(0x21dd80, 0x1c4)
+OD_ADDRESS(0x4abe30, 0x1ba)
 bool InitializeCampaignMusicTraitsTable()
 {
     TResourcePtr<TTextResource> textResource(

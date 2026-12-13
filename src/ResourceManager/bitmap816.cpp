@@ -33,6 +33,7 @@ Bitmap816::Bitmap816(int w, int h)
 VA(0x0044f800, 0xCA)
 DC_ADDRESS(0x053960, 0x106)
 MAC_ADDRESS(0x05daf0, 0xc4)
+OD_ADDRESS(0x494ec0, 0x107)
 DC_LOC(79, 41)
 Bitmap816::Bitmap816(const char* name, int w, int h, unsigned char* data,
                      TPalette16* p16, int csize)
@@ -57,6 +58,7 @@ Bitmap816::Bitmap816(const char* name, int rbits, int rshift,
 
 VA(0x0044f8d0, 0xF8)
 DC_ADDRESS(0x053b0c, 0x96)
+OD_ADDRESS(0x495130, 0x109)
 DC_LOC(133, 9)
 Bitmap816::Bitmap816(const char* name, const char* path,
                      int rbits, int rshift, int gbits, int gshift,
@@ -82,6 +84,7 @@ Bitmap816::Bitmap816(const char* name, const char* path,
 VA(0x0044f9d0, 0x70)
 DC_ADDRESS(0x053ba4, 0xb8)
 MAC_ADDRESS(0x05dbb4, 0x88)
+OD_ADDRESS(0x495280, 0x8c)
 DC_LOC(145, 15)
 Bitmap816::~Bitmap816()
 {
@@ -129,6 +132,7 @@ void Bitmap816::clear()
 
 VA(0x0044fa40, 0x155)
 DC_ADDRESS(0x053df0, 0x1f2)
+OD_ADDRESS(0x495520, 0x1bd)
 DC_LOC(244, 80)
 int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
                              int gbits, int gshift, int bbits, int bshift)
@@ -182,6 +186,7 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
 VA(0x0044fba0, 0xCB)
 DC_ADDRESS(0x053fe4, 0xc4)
 MAC_ADDRESS(0x05dc3c, 0xf8)
+OD_ADDRESS(0x495750, 0x15b)
 DC_LOC(327, 69)
 void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
                             unsigned short* dst, int dx, int dy,
@@ -230,6 +235,7 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
 VA(0x0044fc70, 0x136)
 DC_ADDRESS(0x0540a8, 0x108)
 MAC_ADDRESS(0x05dd34, 0x21c)
+OD_ADDRESS(0x495910, 0x1fc)
 DC_LOC(400, 91)
 void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                      int dx, int dy, int dw, int dh, int dpitch,
@@ -290,6 +296,7 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
 VA(0x0044fdb0, 0x3B)
 DC_ADDRESS(0x0541b0, 0x7a)
 MAC_ADDRESS(0x05df50, 0x44)
+OD_ADDRESS(0x495b90, 0x61)
 DC_LOC(494, 3)
 void Bitmap816::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
                      int dx, int dy, bool tblit) const
@@ -301,6 +308,7 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
 VA(0x0044fdf0, 0x3B)
 DC_ADDRESS(0x05422c, 0x4e)
 MAC_ADDRESS(0x05df94, 0x40)
+OD_ADDRESS(0x495c10, 0x4c)
 DC_LOC(501, 3)
 void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
                             unsigned short* zBuffer, int dx, int dy,
@@ -313,6 +321,7 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
 // 0x105e / fields 0x244e has no GetSize member.
 VA(0x0044fe30, 0x09)
 MAC_ADDRESS(0x05dfd4, 0xc)
+OD_ADDRESS(0x495c70, 0x1e)
 unsigned int Bitmap816::getSize() const
 {
     return DataSize + sizeof(*this);
@@ -321,6 +330,7 @@ unsigned int Bitmap816::getSize() const
 VA(0x0044fe40, 0x18)
 DC_ADDRESS(0x05427c, 0x18)
 MAC_ADDRESS(0x05dfe0, 0x34)
+OD_ADDRESS(0x495ca0, 0x2d)
 DC_LOC(506, 3)
 void Bitmap816::SetPalette(const unsigned short* pal)
 {
@@ -330,6 +340,7 @@ void Bitmap816::SetPalette(const unsigned short* pal)
 VA(0x0044fe60, 0x16)
 DC_ADDRESS(0x054294, 0x6)
 MAC_ADDRESS(0x05e014, 0x24)
+OD_ADDRESS(0x495ce0, 0x27)
 DC_LOC(511, 2)
 void Bitmap816::SetPalette(TPalette24* pal24)
 {
@@ -339,6 +350,7 @@ void Bitmap816::SetPalette(TPalette24* pal24)
 VA(0x0044fe80, 0x40)
 DC_ADDRESS(0x05429c, 0x64)
 MAC_ADDRESS(0x05e038, 0x4c)
+OD_ADDRESS(0x495d10, 0x71)
 DC_LOC(516, 4)
 void Bitmap816::ResetPalette()
 {

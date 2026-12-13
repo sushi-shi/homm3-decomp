@@ -140,6 +140,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
 VA(0x005307d0, 0x145)
 DC_ADDRESS(0x1183b8, 0x10c)
 MAC_ADDRESS(0x14c8ac, 0x234)
+OD_ADDRESS(0x5f5c70, 0x194)
 DC_LOC(149, 12)
 TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
                                    TQuickTownWindow::TViewLevel view_level)
@@ -164,6 +165,7 @@ VA_COMPGEN(0x005307a0, 0x21, SCALAR_DELETING_DTOR, TQuickTownWindow)
 VA(0x00530920, 0x6B)
 DC_ADDRESS(0x1184c4, 0xa0)
 MAC_ADDRESS(0x14cae0, 0xac)
+OD_ADDRESS(0x5f5e70, 0xa8)
 DC_LOC(170, 3)
 TQuickTownWindow::~TQuickTownWindow()
 {
@@ -237,6 +239,7 @@ void TQuickTownWindow::initialize_army_display(
 VA(0x00530ca0, 0x84)
 DC_ADDRESS(0x118794, 0x64)
 MAC_ADDRESS(0x14cecc, 0xe4)
+OD_ADDRESS(0x5f63c0, 0x9b)
 DC_LOC(254, 4)
 void TQuickTownWindow::center(long new_x, long new_y)
 {
@@ -249,6 +252,7 @@ void TQuickTownWindow::center(long new_x, long new_y)
 VA(0x00530d30, 0xD)
 DC_ADDRESS(0x1187f8, 0x50)
 MAC_ADDRESS(0x14cfb0, 0x2c)
+OD_ADDRESS(0x5f6490, 0x22)
 DC_LOC(260, 3)
 void TQuickTownWindow::QuickWindowWait()
 {

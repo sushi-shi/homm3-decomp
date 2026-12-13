@@ -80,6 +80,7 @@ int NewfullMap::readTimedEventList(TAbstractFile* infile, int mapVersion)
 VA(0x004fc1a0, 0x1EE)
 DC_ADDRESS(0x0eb7d0, 0x1ce)
 MAC_ADDRESS(0x11d5f0, 0x284)  // order-map: callers readTimedEventList + readTownData (inlined TTownEvent::Read), calls readString 0x4c6010; EH-bearing
+OD_ADDRESS(0x5a1e20, 0x21e)
 DC_LOC(85, 39)
 int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
 {
@@ -129,6 +130,7 @@ int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
 VA(0x004fc390, 0xA5)
 DC_ADDRESS(0x0eb9a0, 0x98)
 MAC_ADDRESS(0x11d874, 0xc4)
+OD_ADDRESS(0x5a20d0, 0x99)
 DC_LOC(126, 20)
 int NewfullMap::saveTimedEventList(TAbstractFile* outfile)
 {
@@ -246,6 +248,7 @@ int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
 VA(0x004fc770, 0xFA)
 DC_ADDRESS(0x0ebd24, 0x98)
 MAC_ADDRESS(0x11df10, 0xbc)
+OD_ADDRESS(0x5a2630, 0x99)
 DC_LOC(261, 20)
 int NewfullMap::saveTownEventList(TAbstractFile* outfile)
 {
@@ -344,6 +347,7 @@ VA_COMPGEN(0x004fca60, 0x3E, IMPLICIT_DTOR, TreasureData)
 VA(0x004fcaa0, 0x12F)
 DC_ADDRESS(0x0ebf98, 0xfe)
 MAC_ADDRESS(0x11e21c, 0x130)
+OD_ADDRESS(0x5a2a30, 0xda)
 DC_LOC(361, 23)
 NewmapCell* NewmapCell::get_trigger_cell()
 {
@@ -369,6 +373,7 @@ NewmapCell* NewmapCell::get_trigger_cell()
 VA(0x004fcbd0, 0x5C)
 DC_ADDRESS(0x0ec098, 0x7c)
 MAC_ADDRESS(0x11e34c, 0x98)
+OD_ADDRESS(0x5a2b40, 0x67)
 DC_LOC(387, 15)
 TAdventureObjectType NewmapCell::get_map_object() const
 {
@@ -399,6 +404,7 @@ unsigned long NewmapCell::get_map_extraInfo() const
 VA(0x004fcc80, 0x65)
 DC_ADDRESS(0x0ec1c8, 0x8c)
 MAC_ADDRESS(0x11e454, 0xc0)
+OD_ADDRESS(0x5a2c80, 0x70)
 DC_LOC(420, 14)
 bool NewmapCell::cell_is_trigger() const
 {
@@ -518,6 +524,7 @@ int NewmapCell::getMagicTerrainType()
 VA(0x004fd060, 0x15C)
 DC_ADDRESS(0x0ec4fc, 0x1a8)
 MAC_ADDRESS(0x11e880, 0x19c)
+OD_ADDRESS(0x5a32c0, 0x16f)
 DC_LOC(524, 3)
 NewfullMap::NewfullMap()
     : cellData(NULL)
@@ -531,6 +538,7 @@ VA_COMPGEN(0x004fd1c0, 0x18, DEFAULT_CTOR_CLOSURE, CObjectType)
 VA(0x004fd1e0, 0x271)
 DC_ADDRESS(0x0ec6a4, 0x80)
 MAC_ADDRESS(0x11ef58, 0x22c)  // anchor-global
+OD_ADDRESS(0x5a34c0, 0x17a)
 DC_LOC(530, 4)
 NewfullMap::~NewfullMap()
 {
@@ -710,6 +718,7 @@ void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
 // with the campaign's four-byte hero ID specialization.
 VA(0x004fd950, 0x268)
 MAC_ADDRESS(0x11f834, 0x114)  // caller Load 0xfdbc0; TQuestGuard ctor/load + vector resize/push_back
+OD_ADDRESS(0x5a3fe0, 0xac)
 void NewfullMap::loadQuestGuardList(
     TAbstractFile* infile, int saveVersion)
 {
@@ -729,6 +738,7 @@ void NewfullMap::loadQuestGuardList(
 VA(0x004fdbc0, 0x371)
 DC_ADDRESS(0x0ecb94, 0x264)
 MAC_ADDRESS(0x11f948, 0x274)  // order-map: calls loadTimedEventList 0xfc500, loadTownEventList 0xfc870, Init 0xfd4f0, loadMapLayer 0xfe920 x2, loadBlackBoxList/loadMonsterList/loadMapObjects
+OD_ADDRESS(0x5a40c0, 0x27a)
 DC_LOC(679, 78)
 int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
                      int saveVersion)
@@ -812,6 +822,7 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
 VA(0x004fdf40, 0x2D1)
 DC_ADDRESS(0x0ecdf8, 0x19e)
 MAC_ADDRESS(0x11fbbc, 0x164)  // order-map: calls saveTimedEventList 0xfc390, saveTownEventList 0xfc770, saveMapLayer 0xfe490 x2, saveMapObjects 0x104a40, TQuestGuard::save
+OD_ADDRESS(0x5a43e0, 0x132)
 DC_LOC(759, 46)
 int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char two_layers)
 {
@@ -943,6 +954,7 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 VA(0x004fe490, 0x22A)
 DC_ADDRESS(0x0ed384, 0x302)
 MAC_ADDRESS(0x1200b4, 0x334)
+OD_ADDRESS(0x5a4ab0, 0x2fe)
 DC_LOC(908, 85)
 int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 {
@@ -1214,6 +1226,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
 VA(0x004fec10, 0x1D)
 DC_ADDRESS(0x0eda1c, 0x2e)
 MAC_ADDRESS(0x120a98, 0x20)
+OD_ADDRESS(0x5a5950, 0x2e)
 DC_LOC(1110, 3)
 CObjectType* CObject::get_object_type_ptr() const
 {
@@ -1236,6 +1249,7 @@ type_point CObject::get_trigger() const
 VA(0x004fec30, 0x106)
 DC_ADDRESS(0x0edab8, 0x140)
 MAC_ADDRESS(0x120b38, 0x114)
+OD_ADDRESS(0x5a59f0, 0x129)
 DC_LOC(1131, 28)
 void CObject::FindTrigger(int& result_x, int& result_y) const
 {
@@ -1992,6 +2006,7 @@ int NewfullMap::loadBlackBoxList(TAbstractFile* infile, int saveVersion)
 VA(0x00500430, 0x478)
 DC_ADDRESS(0x0ef158, 0x484)
 MAC_ADDRESS(0x122720, 0x49c)  // order-map: calls armyGroup::load + Initialize + loadString 0x4bb990 (loadTreasureData inlined); sole caller loadBlackBoxList (DC-isomorphic)
+OD_ADDRESS(0x5a7890, 0x43e)
 DC_LOC(1914, 156)
 int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                              int saveVersion)
@@ -2236,6 +2251,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 // the boat cell's terrain copied into a local nothing reads (name ours).
 VA(0x00500de0, 0x239)
 MAC_ADDRESS(0x1232e8, 0x264)
+OD_ADDRESS(0x5a8530, 0x27c)
 void NewfullMap::initializeShipyardBoatPositions()
 {
     // The twelve adjacent squares, in retail order. The body
@@ -2687,6 +2703,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 VA(0x005019f0, 0x7CC)
 DC_ADDRESS(0x0f094c, 0x4a8)
 MAC_ADDRESS(0x124278, 0x700)  // order-map: calls TTimedEvent::Read 0x4fc1a0 (TTownEvent::Read inlined) + bitset<70> throw helper + vector<TTownEvent> grow 0x508250 + vector<TownExtra> grow 0x508cf0; called by readObject; EH-bearing
+OD_ADDRESS(0x5a9540, 0x7b4)
 DC_LOC(2798, 150)
 int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                              int mapVersion)
@@ -3434,6 +3451,7 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
 VA(0x00502e00, 0x832)
 DC_ADDRESS(0x0f16c8, 0x454)
 MAC_ADDRESS(0x125ebc, 0x3ac)  // order-map: dispatches to all read*Data rows (DC-isomorphic callee set) + CreateBoat 0x4bb250 (readBoatData inlined) + TQuestGuard::read (retail quest path); readHolyGrail/readShrine/readShipyard inlined
+OD_ADDRESS(0x5ab4f0, 0x49c)
 DC_LOC(3290, 150)
 int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
                            int mapVersion)
@@ -3604,6 +3622,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
 VA(0x00503640, 0x8D)
 DC_ADDRESS(0x0f1b1c, 0xda)
 MAC_ADDRESS(0x126268, 0x108)
+OD_ADDRESS(0x5abb10, 0xb9)
 DC_LOC(3443, 31)
 int NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
 {
@@ -3818,6 +3837,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
 VA(0x00503c40, 0x2B9)
 DC_ADDRESS(0x0f22cc, 0x4b6)
 MAC_ADDRESS(0x1269a0, 0x3a0)
+OD_ADDRESS(0x5ac2f0, 0x3e9)
 DC_LOC(3658, 90)
 int NewfullMap::saveObjectType(TAbstractFile* outfile,
                                CObjectType* tempObjectType)
@@ -4035,6 +4055,7 @@ void NewfullMap::rebuildObjectTypeIndex()
 VA(0x00504470, 0x5C9)
 DC_ADDRESS(0x0f2c20, 0x3f6)
 MAC_ADDRESS(0x127278, 0x440)  // order-map: calls readObject 0x502e00 + readObjectType 0x503780 + GetSprite 0x55c7b0 + Random x2 (CObject ctor inlined) + progress-bar helpers; $E482-$E485 pair sits just before at 0x104260/0x104290 matching DC link order; EH-bearing
+OD_ADDRESS(0x5ace50, 0x4c7)
 DC_LOC(3838, 84)
 int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
 {
@@ -4129,6 +4150,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
 VA(0x00504a40, 0x127)
 DC_ADDRESS(0x0f3018, 0x174)
 MAC_ADDRESS(0x1276b8, 0x138)
+OD_ADDRESS(0x5ad4c0, 0x10d)
 DC_LOC(3924, 36)
 int NewfullMap::saveMapObjects(TAbstractFile* outfile)
 {
@@ -4559,6 +4581,7 @@ int NewfullMap::placeObjects()
 
 VA(0x00505d20, 0x3F)
 MAC_ADDRESS(0x128764, 0x70)
+OD_ADDRESS(0x5aed50, 0x66)
 void NewfullMap::notifyHeroDefeated(int heroId, int player)
 {
     for (unsigned int i = 0; i < m_mapObjectData.size(); ++i)
@@ -4567,6 +4590,7 @@ void NewfullMap::notifyHeroDefeated(int heroId, int player)
 
 VA(0x00505d60, 0x3F)
 MAC_ADDRESS(0x1287d4, 0x88)
+OD_ADDRESS(0x5aedd0, 0x66)
 void NewfullMap::notifyMonsterDefeated(type_point point, int player)
 {
     for (unsigned int i = 0; i < m_mapObjectData.size(); ++i)
@@ -4575,6 +4599,7 @@ void NewfullMap::notifyMonsterDefeated(type_point point, int player)
 
 VA(0x00505da0, 0xF8)
 MAC_ADDRESS(0x12885c, 0xb4)
+OD_ADDRESS(0x5aee50, 0xde)
 void NewfullMap::loadObjectTypeTemplates()
 {
     TObjectTypeTable objectTypeTable;
@@ -4591,6 +4616,7 @@ void NewfullMap::loadObjectTypeTemplates()
 
 VA(0x00505ea0, 0x80)
 MAC_ADDRESS(0x1289dc, 0x50)  // linkorder + this@+0xdc=objectTypeIndex; reverse-find CObjectType by extra, caller game::ConvertObject, retail-only
+OD_ADDRESS(0x5aeff0, 0x7b)
 CObjectType* NewfullMap::findObjectType(int objectType, int extra)
 {
     int i = m_objectTypeTemplates[objectType].size();

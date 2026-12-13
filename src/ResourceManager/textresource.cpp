@@ -22,6 +22,7 @@ VA_COMPGEN(0x005bbb70, 0x21, SCALAR_DELETING_DTOR, TTextResource)
 VA(0x005bbba0, 0x227)
 DC_ADDRESS(0x163858, 0x14c)
 MAC_ADDRESS(0x1b0b70, 0x21c)
+OD_ADDRESS(0x6cb260, 0x28e)
 DC_LOC(38, 98)
 TTextResource::TTextResource(const char* name, int size, const char* data)
     : resource(name, RType_text)
@@ -88,6 +89,7 @@ TTextResource::TTextResource(const char* name, int size, const char* data)
 VA(0x005bbdd0, 0x4D)
 DC_ADDRESS(0x1639a4, 0x46)
 MAC_ADDRESS(0x1b0d8c, 0x8c)
+OD_ADDRESS(0x6cb5a0, 0x7a)
 DC_LOC(143, 4)
 TTextResource::~TTextResource()
 {
@@ -98,6 +100,7 @@ TTextResource::~TTextResource()
 
 VA(0x005bbe20, 0x1B)
 MAC_ADDRESS(0x1b0e18, 0xc)
+OD_ADDRESS(0x6cb640, 0x21)
 unsigned int TTextResource::getSize() const
 {
     return sizeof(*this) + Text.size();
@@ -121,6 +124,7 @@ VA_COMPGEN(0x005bbe40, 0x21, SCALAR_DELETING_DTOR, TSpreadsheetResource)
 VA(0x005bbe70, 0x2E6)
 DC_ADDRESS(0x163a70, 0x1c0)
 MAC_ADDRESS(0x1b0ea8, 0x270)
+OD_ADDRESS(0x6cb770, 0x335)
 DC_LOC(182, 106)
 TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
                                             const char* data)
@@ -192,6 +196,7 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
 
 VA(0x005bc160, 0x7)
 MAC_ADDRESS(0x1b1118, 0xc)
+OD_ADDRESS(0x6cbb80, 0x1c)
 unsigned int TSpreadsheetResource::getSize() const
 {
     return sizeof(*this) + m_dataSize;
@@ -200,6 +205,7 @@ unsigned int TSpreadsheetResource::getSize() const
 VA(0x005bc170, 0x7F)
 DC_ADDRESS(0x163c30, 0xc8)
 MAC_ADDRESS(0x1b1124, 0xe4)
+OD_ADDRESS(0x6cbbb0, 0xd3)
 DC_LOC(292, 7)
 TSpreadsheetResource::~TSpreadsheetResource()
 {

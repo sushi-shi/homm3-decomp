@@ -59,6 +59,7 @@
 // VC6 keeps a copy behind addGuard in both Windows images. The three
 // coordinate operators are defined with TRmgMapPosition in rmg.h.
 VA(0x005355C0, 0x1A)
+OD_ADDRESS(0x5fd6f0, 0x3a)
 inline TRmgMapPosition::TRmgMapPosition(int newX, int newY, int newZ)
 {
     m_x = newX;
@@ -532,6 +533,7 @@ TRmgVector g_rmgDirections[RMG_DIRECTION_COUNT] = {
 
 VA(0x00530E20, 0x1C)
 MAC_ADDRESS(0x22cf74, 0x18)
+OD_ADDRESS(0x5f6760, 0x34)
 type_progress_bar::type_progress_bar(int totalSteps)
 {
     m_steps = totalSteps;
@@ -542,6 +544,7 @@ VA_COMPGEN(0x00530E40, 0x23, SCALAR_DELETING_DTOR, type_progress_bar)
 
 VA(0x00530E70, 0x07)
 MAC_ADDRESS(0x22cf8c, 0x48)
+OD_ADDRESS(0x5f6800, 0x1c)
 type_progress_bar::~type_progress_bar()
 {
 }
@@ -693,6 +696,7 @@ VA_COMPGEN(0x00530F80, 0x21, SCALAR_DELETING_DTOR, type_random_map)
 
 VA(0x00530E90, 0x4A)
 MAC_ADDRESS(0x22cfdc, 0x50)
+OD_ADDRESS(0x5f6860, 0x62)
 TRmgMapItem::TRmgMapItem()
 {
     clear();
@@ -705,6 +709,7 @@ TRmgMapItem::TRmgMapItem()
 // constructor); Mac has it in the same place (0x22d02c).
 VA(0x00530EE0, 0x26)
 MAC_ADDRESS(0x22d02c, 0x84)
+OD_ADDRESS(0x5f68e0, 0x1b)
 TRmgMapItem::~TRmgMapItem()
 {
 }
@@ -827,6 +832,7 @@ type_random_map::type_random_map(TRmgMapItem* items, int width, int height, int 
 // exact match; no DC counterpart exists.
 VA(0x00530FB0, 0xA0)
 MAC_ADDRESS(0x22d394, 0xbc)
+OD_ADDRESS(0x5f6de0, 0xf7)
 type_random_map::type_random_map(int width, int height, int levels)
 {
     m_mapWidth = width;
@@ -842,6 +848,7 @@ VA_COMPGEN(0x00531050, 0x58, VECTOR_DELETING_DTOR, TRmgMapItem)
 
 VA(0x005310B0, 0x83)
 MAC_ADDRESS(0x22d450, 0x84)
+OD_ADDRESS(0x5f6fc0, 0x88)
 type_random_map::~type_random_map()
 {
     if (m_ownsMapItems)
@@ -1256,6 +1263,7 @@ void type_random_map::addObject(type_object* object, TRmgMapPosition position)
 // tiles and fill each field separately.
 VA(0x00532190, 0x6D)
 MAC_ADDRESS(0x22eadc, 0x70)
+OD_ADDRESS(0x5f8580, 0x55)
 void type_random_map::setTile(const TTilePoint& point, const TRmgTerrainTile& tile)
 {
     TRmgMapItem* item = getMapItem(point.x(), point.y());
@@ -1284,6 +1292,7 @@ TTilePoint type_random_map::getSize()
 // value, including the two independent flip bytes.
 VA(0x00532260, 0x60)
 MAC_ADDRESS(0x22eb98, 0x80)
+OD_ADDRESS(0x5f86a0, 0x74)
 TRmgTerrainTile type_random_map::getTile(const TTilePoint& point)
 {
     TRmgMapItem* item = getMapItem(point.x(), point.y());
@@ -1339,6 +1348,7 @@ void type_road_map::setTile(
 
 VA(0x005323D0, 0x3C)
 MAC_ADDRESS(0x22ed4c, 0x3c)
+OD_ADDRESS(0x5f8940, 0x41)
 void type_road_map::setLineType(const TTilePoint& point, int value)
 {
     TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
@@ -1454,6 +1464,7 @@ void type_river_map::setTile(const TTilePoint& point, const TRiverOp::TTile& til
 
 VA(0x00532730, 0x57)
 MAC_ADDRESS(0x22f290, 0x54) // anchor-vtable + packed-field evidence; Complete-only
+OD_ADDRESS(0x5f8ee0, 0x53)
 void type_river_map::setLineType(const TTilePoint& point, int value)
 {
     TRmgMapItem* item = m_map->getMapItem(point.x(), point.y());
@@ -1504,6 +1515,7 @@ int type_river_map::getTerrain(const TTilePoint& point)
 // keeps one local, the flag byte.
 VA(0x00532890, 0x104)
 MAC_ADDRESS(0x22f434, 0x1d4)
+OD_ADDRESS(0x5f90e0, 0x16e)
 void TRmgMapItem::write(TAbstractFile* outfile)
 {
     writeValue<char>(outfile, m_tile.m_landType);
@@ -1534,6 +1546,7 @@ TRmgTemplateZone::TRmgTemplateZone()
 
 VA(0x005329A0, 0x32)
 MAC_ADDRESS(0x22f660, 0x68)
+OD_ADDRESS(0x5f92f0, 0x21)
 TRmgTemplateZone::~TRmgTemplateZone()
 {
 }
@@ -1590,6 +1603,7 @@ TRmgZoneConnection* TRmgTemplateZone::findConnection(int destinationZone)
 
 VA(0x005329E0, 0xCF)
 MAC_ADDRESS(0x22f7c4, 0xc0) // anchor-callee 0x53e149/0x53e45c; thiscall, ret 4
+OD_ADDRESS(0x5f9510, 0x100)
 TRmgZone::TRmgZone(TRmgTemplateZone* newSlot)
 {
     m_templateZone = newSlot;
@@ -1672,6 +1686,7 @@ void TRmgZone::chooseTerrain()
 // inference because RMG is absent from Dreamcast.
 VA(0x00532B50, 0x76)
 MAC_ADDRESS(0x22fbd4, 0xa0)
+OD_ADDRESS(0x5f98b0, 0x6e)
 TRmgZone::~TRmgZone()
 {
 }
@@ -1757,6 +1772,7 @@ void TRmgZone::extendBounds(TRmgMapPosition position)
 // accessors and retain the native signed minimum/division.
 VA(0x00532BD0, 0xA8)
 MAC_ADDRESS(0x22fdc0, 0xc8) // anchor-callee 0x53b4b7/0x53b5ae; thiscall, ret 4
+OD_ADDRESS(0x5f9a90, 0xcc)
 bool TRmgZone::canConnect(const TRmgZone* other) const
 {
     int distance = getRmgDistance(m_levelPosition, other->m_levelPosition);
@@ -1817,6 +1833,7 @@ void TRmgObjectPropertiesRef::buildOutline()
 
 VA(0x00532E40, 0x19E)
 MAC_ADDRESS(0x230090, 0x16c)
+OD_ADDRESS(0x5f9e70, 0x178)
 void TRmgObjectPropertiesRef::buildOverlapPriorities()
 {
     if (m_prioritiesInitialized)
@@ -1860,6 +1877,7 @@ TRmgTemplate::TRmgTemplate()
 // the member offsets agree with the rmg.txt coordinator and zone reader.
 VA(0x00532FE0, 0xB4)
 MAC_ADDRESS(0x230254, 0xb0)
+OD_ADDRESS(0x5fa0d0, 0xb1)
 TRmgTemplate::~TRmgTemplate()
 {
     for (int zone = 0; zone < m_zones.size(); ++zone)
@@ -1871,6 +1889,7 @@ TRmgTemplate::~TRmgTemplate()
 // field; ret 4 fixes the member's one integer argument.
 VA(0x005330A0, 0x3E)
 MAC_ADDRESS(0x230304, 0x48)
+OD_ADDRESS(0x5fa200, 0x66)
 TRmgTemplateZone* TRmgTemplate::findZone(int zoneIndex)
 {
     for (int zone = 0; zone < m_zones.size(); ++zone) {
@@ -1911,6 +1930,7 @@ TRmgMapPosition type_object::getEntrance() const
 
 VA(0x005330E0, 0x39)
 MAC_ADDRESS(0x2303ec, 0x5c)
+OD_ADDRESS(0x5fa370, 0x70)
 type_object::type_object(TRmgObjectPropertiesRef* newProperties)
 {
     m_properties = newProperties;
@@ -1934,6 +1954,7 @@ VA_COMPGEN(0x00533120, 0x2D, SCALAR_DELETING_DTOR, type_object)
 VA_AT(h3maped, 0x0049bad6, 0xd) // type_black_box unwind; base vtable and reference release
 VA(0x005338D0, 0x0D)
 MAC_ADDRESS(0x230448, 0x58)
+OD_ADDRESS(0x5fa450, 0x31)
 type_object::~type_object()
 {
     --m_properties->m_refCount;
@@ -1941,6 +1962,7 @@ type_object::~type_object()
 
 VA(0x00533150, 0x12)
 MAC_ADDRESS(0x2304a0, 0x1c)
+OD_ADDRESS(0x5fa490, 0x36)
 void type_object::clearPlacementMarks()
 {
     m_candidateCovers = false;
@@ -1957,6 +1979,7 @@ bool type_object::completePlacement() { return true; }
 
 VA(0x00533170, 0x79)
 MAC_ADDRESS(0x2304c8, 0xfc)
+OD_ADDRESS(0x5fa520, 0x85)
 void type_object::write(TAbstractFile* outfile, int version)
 {
     writeValue<char>(outfile, m_position.m_x);
@@ -2061,6 +2084,7 @@ type_flaggable::type_flaggable(TRmgObjectPropertiesRef* properties)
 
 VA(0x00533460, 0xA0)
 MAC_ADDRESS(0x230a1c, 0x78) // base serialization plus unowned player and reserved bytes
+OD_ADDRESS(0x5faa80, 0x54)
 void type_flaggable::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
@@ -2081,6 +2105,7 @@ type_random_artifact::type_random_artifact(TRmgObjectPropertiesRef* properties)
 
 VA(0x00533500, 0x8A)
 MAC_ADDRESS(0x230acc, 0x50)
+OD_ADDRESS(0x5fabb0, 0x33)
 void type_random_artifact::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
@@ -2109,6 +2134,7 @@ MAC_COMPGEN_ADDRESS(0x249c2c, 0x60, SCALAR_DELETING_DTOR, type_flaggable)
 
 VA(0x005335C0, 0xB2)
 MAC_ADDRESS(0x230bb4, 0x78) // anchor-vtable 0x640ac4 slot 3; thiscall ret 8
+OD_ADDRESS(0x5facb0, 0x41)
 void type_resource_lump::write(TAbstractFile* outfile, int version)
 {
     // Mac calls the base type_random_artifact::write (0x230acc) here.
@@ -2150,6 +2176,7 @@ MAC_COMPGEN_ADDRESS(0x251488, 0x7c, IMPLICIT_DTOR, type_black_box)
 // SoD 3.1 /Od 0x5fae90 writes every field through the scalar writers.
 VA(0x005336F0, 0x1E0)
 MAC_ADDRESS(0x230cac, 0x32c)  // MAC_ABSTRACTION_FROM(tokens1:79803ada35cf,40.7635): SoD 3.1 /Od 0x5fae90 writes the spells and creature fields through writeValue with no staging locals; CodeWarrior gives each expanded writer its own slot (37.56).
+OD_ADDRESS(0x5fae90, 0x18e)
 void type_black_box::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
@@ -2188,6 +2215,7 @@ type_key_tent::type_key_tent(TRmgObjectPropertiesRef* properties,
 
 VA(0x005338E0, 0xD4)
 MAC_ADDRESS(0x231030, 0x68)
+OD_ADDRESS(0x5fb160, 0x56)
 bool type_key_tent::completePlacement()
 {
     if (m_generator->placeKeyTentGuard(this, m_value * 3 / 2))
@@ -2229,6 +2257,7 @@ t_quest_artifact::~t_quest_artifact()
 // failure the wrapper destroys its pending hut. Both paths clear ownership.
 VA(0x00533A50, 0x33)
 MAC_ADDRESS(0x2311fc, 0x78) // vtable 0x640af4 slot 2 + retained callee 0x54b490
+OD_ADDRESS(0x5fb330, 0x72)
 bool t_quest_artifact::completePlacement()
 {
     if (m_generator->placeSeerHutForArtifact(this)) {
@@ -2322,6 +2351,7 @@ type_hero::type_hero(TRmgObjectPropertiesRef* properties,
 
 VA(0x00533C70, 0x0F)
 MAC_ADDRESS(0x231644, 0x18)  // factory 0x5348d0; Complete-only RMG object
+OD_ADDRESS(0x5fb7a0, 0x25)
 void type_hero::releaseReservation()
 {
     m_generator->releaseHero(m_heroIndex);
@@ -2450,6 +2480,7 @@ type_witch_hut::type_witch_hut(TRmgObjectPropertiesRef* properties)
 // SoD 3.1 /Od 0x5fbe40 passes the skill mask to the scalar writer.
 VA(0x005340C0, 0x93)
 MAC_ADDRESS(0x231c84, 0x68) // anchor-vtable + version guard and mask 0xefdf; ret 8
+OD_ADDRESS(0x5fbe40, 0x3c)
 void type_witch_hut::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
@@ -2467,6 +2498,7 @@ MAC_COMPGEN_ADDRESS(0x251248, 0x60, IMPLICIT_DTOR, type_witch_hut)
 // independently prove this constructor and the shared 0x14-byte prefix.
 VA(0x00534160, 0x27)
 MAC_ADDRESS(0x231cec, 0x1c)
+OD_ADDRESS(0x5fbe90, 0x45)
 type_treasure_def::type_treasure_def(
     int newObjectType, int newSubtype, int newValue, int newDensity)
 {
@@ -2484,6 +2516,7 @@ bool type_treasure_def::requiresLinkedPlacement() { return false; }
 
 VA(0x00534190, 0x06)
 MAC_ADDRESS(0x231d10, 0x8)
+OD_ADDRESS(0x5fbf10, 0x1b)
 int type_treasure_def::getValue(TRmgZone*, type_random_map_generator*)
 {
     return m_value;
@@ -2513,6 +2546,7 @@ type_object* type_artifact_def::generate(TRmgObjectPropertiesRef* properties,
 
 VA(0x00534250, 0xB5)
 MAC_ADDRESS(0x231dfc, 0x108)
+OD_ADDRESS(0x5fc0d0, 0xdd)
 type_black_box_creature_def::type_black_box_creature_def(int newCreatureType)
     : type_treasure_def(BLACK_BOX, 0, -1, 3)
 {
@@ -2533,6 +2567,7 @@ type_black_box_creature_def::type_black_box_creature_def(int newCreatureType)
 // counts. These offsets distinguish both arguments from the old placeholders.
 VA(0x00534310, 0x64)
 MAC_ADDRESS(0x231f04, 0x6c)
+OD_ADDRESS(0x5fc1f0, 0xa2)
 int type_black_box_creature_def::getValue(
     TRmgZone* zone, type_random_map_generator* generator)
 {
@@ -2552,6 +2587,7 @@ int type_black_box_creature_def::getValue(
 
 VA(0x00534380, 0x85)
 MAC_ADDRESS(0x231f70, 0x6c)
+OD_ADDRESS(0x5fc2c0, 0x92)
 type_object* type_black_box_creature_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator*, TRmgZone*)
 {
@@ -2573,6 +2609,7 @@ type_black_box_experience_def::type_black_box_experience_def(int experience)
 
 VA(0x00534410, 0x7F)
 MAC_ADDRESS(0x23204c, 0x64)
+OD_ADDRESS(0x5fc3e0, 0x8b)
 type_object* type_black_box_experience_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator*, TRmgZone*)
 {
@@ -2590,6 +2627,7 @@ type_black_box_gold_def::type_black_box_gold_def(int gold)
 
 VA(0x00534490, 0x84)
 MAC_ADDRESS(0x232108, 0x6c)
+OD_ADDRESS(0x5fc4e0, 0x8d)
 type_object* type_black_box_gold_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator*, TRmgZone*)
 {
@@ -2611,6 +2649,7 @@ type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel
 // the exclusion flag, level and school separately before addSpell.
 VA(0x00534520, 0x267)
 MAC_ADDRESS(0x2321ec, 0xc0) // anchor-vtable 0x640ba0 slot 0; object vptr 0x640ad4; ret 0xc
+OD_ADDRESS(0x5fc600, 0x107)
 type_object* type_black_box_spells_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator*, TRmgZone*)
 {
@@ -2658,6 +2697,7 @@ type_map_dwelling_def::type_map_dwelling_def(int subtype)
 // both counts through the same methods as the creature valuation.
 VA(0x005347F0, 0x79)
 MAC_ADDRESS(0x23237c, 0x88)
+OD_ADDRESS(0x5fc880, 0xc7)
 int type_map_dwelling_def::getValue(TRmgZone* zone, type_random_map_generator* generator)
 {
     int creatureType = gCreatureGenerator1Types[m_subtype];
@@ -2710,6 +2750,7 @@ type_prison_def::type_prison_def(int experience, int value)
 // argument. The constructor at 0x5fb6b0 stores it after experience.
 VA(0x005348D0, 0x93)
 MAC_ADDRESS(0x2324e4, 0x84) // anchor-definition/object vtables + selectPrisonHero
+OD_ADDRESS(0x5fcac0, 0xa3)
 type_object* type_prison_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
@@ -2737,6 +2778,7 @@ type_object* type_scholar_def::generate(TRmgObjectPropertiesRef* properties,
 
 VA(0x005349D0, 0x29)
 MAC_ADDRESS(0x232600, 0x44)
+OD_ADDRESS(0x5fcc70, 0x35)
 type_shrine_def::type_shrine_def(int newObjectType, int newValue)
     : type_treasure_def(newObjectType, 0, newValue, 100)
 {
@@ -2753,6 +2795,7 @@ type_object* type_shrine_def::generate(TRmgObjectPropertiesRef* properties,
 
 VA(0x00534A60, 0x25)
 MAC_ADDRESS(0x232694, 0x48)
+OD_ADDRESS(0x5fcd60, 0x32)
 type_witch_hut_def::type_witch_hut_def()
     : type_treasure_def(WITCH_HUT, 0, 1500, 80)
 {
@@ -2777,6 +2820,7 @@ type_quest_creature_def::type_quest_creature_def(int creatureType, int questInde
 
 VA(0x00534AF0, 0x9E)
 MAC_ADDRESS(0x23277c, 0x68)
+OD_ADDRESS(0x5fce90, 0x65)
 int type_quest_creature_def::getValue(TRmgZone* zone, type_random_map_generator* generator)
 {
     if (generator->getNextSeerHutPrototypeIndex() != m_subtype)
@@ -2794,6 +2838,7 @@ bool type_quest_creature_def::requiresLinkedPlacement() { return true; }
 // count local and two field stores.
 VA(0x00534B90, 0xE7)
 MAC_ADDRESS(0x2327ec, 0xa4) // anchor-vtable + canonical hut/wrapper allocations; ret 0xc
+OD_ADDRESS(0x5fcf30, 0xf4)
 type_object* type_quest_creature_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
@@ -2829,6 +2874,7 @@ bool type_quest_experience_def::requiresLinkedPlacement() { return true; }
 
 VA(0x00534CC0, 0xE1)
 MAC_ADDRESS(0x23293c, 0x9c)
+OD_ADDRESS(0x5fd150, 0xed)
 type_object* type_quest_experience_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
@@ -2860,6 +2906,7 @@ bool type_quest_gold_def::requiresLinkedPlacement() { return true; }
 
 VA(0x00534DB0, 0xE8)
 MAC_ADDRESS(0x232a84, 0xa4)
+OD_ADDRESS(0x5fd360, 0xef)
 type_object* type_quest_gold_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
@@ -2872,6 +2919,7 @@ type_object* type_quest_gold_def::generate(TRmgObjectPropertiesRef* properties,
 
 VA(0x00534EA0, 0x30)
 MAC_ADDRESS(0x232b28, 0x58)
+OD_ADDRESS(0x5fd490, 0x3c)
 type_spell_scroll_def::type_spell_scroll_def(int newSpellLevel, int newValue)
     : type_treasure_def(SPELL_SCROLL, 0, newValue, 30)
 {
@@ -2911,6 +2959,7 @@ type_key_tent_def::type_key_tent_def(int subtype, int value)
 
 VA(0x00534FA0, 0x21)
 MAC_ADDRESS(0x232cd4, 0x20)
+OD_ADDRESS(0x5fd790, 0x30)
 int type_key_tent_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
     if (generator->getNextKeyTentColor() != m_subtype)
@@ -2925,6 +2974,7 @@ bool type_key_tent_def::requiresLinkedPlacement() { return true; }
 // not the definition subtype/color (that is already in its properties).
 VA(0x00534FD0, 0x64)
 MAC_ADDRESS(0x232cfc, 0x70)
+OD_ADDRESS(0x5fd810, 0x81)
 type_object* type_key_tent_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
@@ -3378,6 +3428,7 @@ void TRmgTreasureGroup::traceOutline()
 
 VA(0x00536070, 0xFB)
 MAC_ADDRESS(0x23422c, 0xec)
+OD_ADDRESS(0x5ff920, 0x120)
 t_abstract_random_generator::t_abstract_random_generator(int width, int height, int levels,
     type_progress_bar* progress, int additionalSteps, int version)
     : m_map(width, height, levels)
@@ -3542,6 +3593,7 @@ static s32 countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
 
 VA(0x00536560, 0x5F2)
 MAC_ADDRESS(0x23486c, 0x6a0) // anchor-string rand_trn.txt; thiscall, ret 0; retail-only
+OD_ADDRESS(0x600790, 0x6bf)
 void t_abstract_random_generator::readObjectPlacementRules()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
@@ -3862,6 +3914,7 @@ int t_abstract_random_generator::scoreObjectPlacement(
 
 VA(0x005371C0, 0x1DA)
 MAC_ADDRESS(0x2358fc, 0xb8)
+OD_ADDRESS(0x602770, 0x4c)
 void t_abstract_random_generator::addObject(type_object* object, TRmgMapPosition position)
 {
     m_map.addObject(object, position);
@@ -3926,6 +3979,7 @@ void t_abstract_random_generator::addObject(type_object* object, TRmgMapPosition
 // device without native proof (2026-12-10; docs/cleanup/levers.md).
 VA(0x005373A0, 0x53D)
 MAC_ADDRESS(0x2359b4, 0x76c)
+OD_ADDRESS(0x6027d0, 0x634)
 void t_abstract_random_generator::decorateMapCell(TRmgMapPosition position, int progressSteps)
 {
     std::vector<TRmgMapPosition> pending;
@@ -4340,6 +4394,7 @@ bool TRmgTemplate::isUsable(s32 humanPlayers, s32 computerPlayers) const
 // through ResourceManager::Dispose, as every other spreadsheet loader does.
 VA(0x00537FF0, 0x482)
 MAC_ADDRESS(0x2372ec, 0x304)
+OD_ADDRESS(0x603c80, 0x321)
 void type_random_map_generator::loadTemplates()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
@@ -4858,6 +4913,7 @@ int type_random_map_generator::countPlacedZoneConnections(const TRmgZone* zone)
 // the original's: TRmgPoint keeps x at +0 and getMapItem indexes rows by y.
 VA(0x0053B1F0, 0xFE)
 MAC_ADDRESS(0x23c2e4, 0x170)
+OD_ADDRESS(0x609ea0, 0x12c)
 void type_random_map_generator::getInitialZoneBounds(int& minimumY, int& minimumX,
     int& maximumY, int& maximumX) const
 {
@@ -4897,6 +4953,7 @@ void type_random_map_generator::getInitialZoneBounds(int& minimumY, int& minimum
 // `begin + offset` residue is gone); the game stays exact.
 VA(0x0053B2F0, 0x678)
 MAC_ADDRESS(0x23c454, 0x62c) // anchor-callee 0x53bb38; thiscall, ret 0xc
+OD_ADDRESS(0x60a020, 0x552)
 void type_random_map_generator::filterZonePositions(
     TRmgZone* zone, std::vector<TRmgMapPosition>& candidates, int mapSize)
 {
@@ -5009,6 +5066,7 @@ struct TRmgZonePlacementFailure {};
 
 VA(0x0053B970, 0x232)
 MAC_ADDRESS(0x23ca80, 0x20c) // anchor-callee 0x53bde2/0x53be39; thiscall, ret 8
+OD_ADDRESS(0x60a710, 0x20e)
 void type_random_map_generator::positionZone(TRmgZone* zone, int mapSize)
 {
     int index;
@@ -6445,6 +6503,7 @@ static void insertRmgWorkItem(
 // 64 and B fell 8 short (94.24); as bitfields of the cell it costs 60.
 VA(0x0053F1A0, 0x2C6)
 MAC_ADDRESS(0x240ee4, 0x358)
+OD_ADDRESS(0x60f910, 0x275)
 void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position, int zoneIndex)
 {
     std::vector<TRmgMapPosition> positions;
@@ -6839,6 +6898,7 @@ void type_random_map_generator::repairWaterZoneBorders()
 // unsigned result does, and with costs[middle] signed (0x242998).
 VA(0x005402A0, 0x32A)
 MAC_ADDRESS(0x24260c, 0x434) // anchor-vtable + generator/map layouts; retail-only
+OD_ADDRESS(0x610f70, 0x3c2)
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
 {
     t_abstract_random_generator::addObject(object, position);
@@ -7129,6 +7189,7 @@ void type_random_map_generator::openConnectionPath(
 // a local. Map editor 99.18 -> 100, the game stays exact.
 VA(0x00540B20, 0x240)
 MAC_ADDRESS(0x243208, 0x290) // anchor-callee 0x54203b; thiscall, ret 8; retail-only
+OD_ADDRESS(0x611e20, 0x333)
 type_object* type_random_map_generator::createGuard(int value, TRmgZone* zone)
 {
     TRmgTemplateZone* templateZone;
@@ -7372,6 +7433,7 @@ void type_random_map_generator::markBorderObjectArea(
 // this function exact.
 VA(0x00541140, 0x63A)
 MAC_ADDRESS(0x243af8, 0x53c) // anchor-callee ConnectZones 0x543550; retail-only
+OD_ADDRESS(0x6128f0, 0x592)
 bool type_random_map_generator::createGroundConnection(
     TRmgZone* source,
     TRmgZoneConnection* connection,
@@ -7651,6 +7713,7 @@ void type_random_map_generator::floodShipyardWater(type_object* shipyard)
 // 99.63; the direct call is exact in both images.
 VA(0x00541AD0, 0x5B0)
 MAC_ADDRESS(0x2446ac, 0x55c) // anchor-callee connectZones; thiscall, ret 8; retail-only
+OD_ADDRESS(0x613900, 0x574)
 bool type_random_map_generator::createShipyardConnection(
     TRmgZone* source, TRmgZoneConnection* connection)
 {
@@ -7821,6 +7884,7 @@ bool type_random_map_generator::createShipyardConnection(
 // notes above needed (it was flagged for cleanup); both images are exact.
 VA(0x00542080, 0x8AA)
 MAC_ADDRESS(0x244c08, 0xa1c)
+OD_ADDRESS(0x613fe0, 0x88a)
 bool type_random_map_generator::createSubterraneanGate(
     TRmgZone* source, TRmgZoneConnection* connection)
 {
@@ -8017,6 +8081,7 @@ bool type_random_map_generator::placeObjectInZone(type_object* object, TRmgZone*
 //   4 0 3
 VA(0x00542B00, 0x1D2)
 MAC_ADDRESS(0x245870, 0x364) // anchor-callers 0x542ec5/0x54304f; Complete-only, ret 0x10
+OD_ADDRESS(0x614d20, 0x2e4)
 bool type_random_map_generator::placeMonolithBorderGuard(
     TRmgMapPosition position, TRmgZone* zone)
 {
@@ -8108,6 +8173,7 @@ bool type_random_map_generator::placeMonolithBorderGuard(
 // shipyard (game 97.61) and the ground connection (editor 99.80).
 VA(0x00542CE0, 0x554)
 MAC_ADDRESS(0x245bd4, 0x6e8) // anchor-caller 0x543240; Complete-only, thiscall ret 0xc
+OD_ADDRESS(0x6150c0, 0x634)
 void type_random_map_generator::createMonolithConnection(
     TRmgZone* source, TRmgZoneConnection* connection, int prototypeIndex)
 {
@@ -8200,6 +8266,7 @@ void type_random_map_generator::createMonolithConnection(
 // The cell count and object index share EBP - 0x80.
 VA(0x00543240, 0x797)
 MAC_ADDRESS(0x2462bc, 0x6f4)
+OD_ADDRESS(0x615890, 0x761)
 void type_random_map_generator::connectZones()
 {
     std::vector<TRmgMapItem*> borderItems;
@@ -8791,6 +8858,7 @@ void type_random_map_generator::prepareZoneConnections()
 
 VA(0x00544A50, 0x90)
 MAC_ADDRESS(0x248328, 0xf0)
+OD_ADDRESS(0x617d70, 0xd7)
 void type_random_map_generator::placePrimaryTown(TRmgZone* zone)
 {
     TRmgTemplateZone* slot = zone->getTemplateZone();
@@ -9062,6 +9130,7 @@ bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
 // index through that template pointer.
 VA(0x00545250, 0x324)
 MAC_ADDRESS(0x248e00, 0x3b4)
+OD_ADDRESS(0x618a40, 0x373)
 bool type_random_map_generator::tryPlacePrimaryTown(
     TRmgZone* zone, int alignment, int player, unsigned char hasFort)
 {
@@ -9357,6 +9426,7 @@ bool type_random_map_generator::tryPlaceMine(TRmgZone* zone,
 // test) where a conditional expression would select with setl/dec/and.
 VA(0x00545E00, 0x5B)
 MAC_ADDRESS(0x22ce7c, 0x74)
+OD_ADDRESS(0x612ff0, 0x92)
 int getRmgGuardValue(int value, int strength)
 {
     int guardValue = 0;
@@ -10177,6 +10247,7 @@ void type_random_map_generator::resetMovementCosts()
 // (1106) fits.
 VA(0x00547880, 0x7B1)
 MAC_ADDRESS(0x24bbe0, 0x7e4)  // roadTargets caller + monolith vectors; retail-only
+OD_ADDRESS(0x61c230, 0x73a)
 void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
 {
     std::vector<TRmgMapPosition> openPositions;
@@ -10301,6 +10372,7 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
 // accessors. Both TTilePoints take the coordinates directly.
 VA(0x00548040, 0x244)
 MAC_ADDRESS(0x24c3c4, 0x2bc) // anchor-callee 0x548408 + adapter/painter vtables; retail-only
+OD_ADDRESS(0x61cb40, 0x2e3)
 bool type_random_map_generator::paintRoad(TRmgMapPosition position, int roadType)
 {
     TRmgMapItem* item;
@@ -10400,6 +10472,7 @@ void type_random_map_generator::createRoads()
 // movement word's setter became a free site).
 VA(0x00548500, 0x533)
 MAC_ADDRESS(0x24c8ac, 0x588)
+OD_ADDRESS(0x61d1b0, 0x4c5)
 void type_random_map_generator::createRiverToJoin(TRmgMapPosition source)
 {
     resetMovementCosts();
@@ -10497,6 +10570,7 @@ void type_random_map_generator::createRiverToJoin(TRmgMapPosition source)
 // reloads the step from the inland direction before the last translation.
 VA(0x00548A40, 0x222)
 MAC_ADDRESS(0x24ce88, 0x404)
+OD_ADDRESS(0x61d810, 0x344)
 void type_random_map_generator::markRiverCoastTarget(TRmgMapPosition position, int direction)
 {
     TRmgMapPosition point;
@@ -11702,6 +11776,7 @@ bool type_random_map_generator::placeQuestGroup(
 // body the game is exact (see that constructor for what it lowers).
 VA(0x0054B490, 0x42E)
 MAC_ADDRESS(0x250588, 0x360) // anchor-caller + artifact/group/generator fields; retail-only
+OD_ADDRESS(0x6218f0, 0x393)
 bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object)
 {
     int available = 0;
@@ -11782,6 +11857,7 @@ bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object
 // Also byte-flat: m_disabledKeyTents as the Mac's std::vector<bool>.
 VA(0x0054B8C0, 0x385)
 MAC_ADDRESS(0x2508e8, 0x334) // anchor-callee 0x5338e0; retail-only
+OD_ADDRESS(0x621e40, 0x382)
 bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxValue)
 {
     unsigned int index;
@@ -11836,6 +11912,7 @@ bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxVa
 // sequence VC6 also expands std::copy in the pointer vector erase.
 VA(0x0054BC50, 0x2AE)
 MAC_ADDRESS(0x250c1c, 0x2ac) // anchor-callee 0x5338e0/0x54b490; retail-only
+OD_ADDRESS(0x6222b0, 0x2db)
 void type_random_map_generator::removeObject(type_object* object)
 {
     TObjectType* prototype;
@@ -11924,6 +12001,7 @@ void type_random_map_generator::replaceObjectWithTreasure(type_object* object, i
 // uses rep stosd. Both retail constructors are exact with this shared source.
 VA(0x0054BF00, 0x57)
 MAC_ADDRESS(0x250fe0, 0x90) // anchor-callee 0x5862e8; Complete-only, thiscall ret 0xc
+OD_ADDRESS(0x6229d0, 0xb1)
 TRandomMapRequest::TRandomMapRequest(int width, int height, int levels)
     : m_width(width), m_height(height), m_levels(levels)
 {
@@ -12087,6 +12165,7 @@ bool type_random_map_generator::hasRequiredPrototypes() const
 
 VA(0x0054BF60, 0x130)
 MAC_ADDRESS(0x251070, 0x140)
+OD_ADDRESS(0x622ab0, 0x1d0)
 ERandomMapResult TRandomMapRequest::generateToFile(TAbstractFile* outfile, type_progress_bar* progress)
 {
 #if defined(HOMM3_RMG_HOTFIX)

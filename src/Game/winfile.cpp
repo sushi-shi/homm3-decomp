@@ -33,6 +33,7 @@
 
 VA(0x005ffb20, 0x14)
 DC_ADDRESS(0x198434, 0x34)
+OD_ADDRESS(0x72ae70, 0x27)
 DC_LOC(33, 4)
 File::File()
 {
@@ -41,6 +42,7 @@ File::File()
 
 VA(0x005ffb40, 0x15)
 DC_ADDRESS(0x198468, 0x34)
+OD_ADDRESS(0x72aed0, 0x32)
 DC_LOC(39, 4)
 File::~File()
 {
@@ -58,6 +60,7 @@ bool File::IsOpen()
 
 VA(0x005ffb70, 0x20)
 DC_ADDRESS(0x1984a8, 0x26)
+OD_ADDRESS(0x72af40, 0x39)
 DC_LOC(50, 7)
 bool File::Close()
 {
@@ -96,6 +99,7 @@ inline bool File::Exists(const char* sFilename)
 
 VA(0x005ffb90, 0x24)
 DC_ADDRESS(0x1984f0, 0x18)
+OD_ADDRESS(0x72b020, 0x3d)
 DC_LOC(77, 8)
 bool File::Delete(const char* sFilename)
 {
@@ -182,6 +186,7 @@ FileAttribute File::GetAttribute(char* sFilename)
 
 VA(0x005ffbc0, 0x84)
 DC_ADDRESS(0x198568, 0x4e)
+OD_ADDRESS(0x72b1b0, 0xb4)
 DC_LOC(139, 39)
 bool File::Open(const char* sFilename, FileMode mode)
 {
@@ -239,6 +244,7 @@ unsigned long File::Read(void* pData, unsigned long dBytes)
 
 VA(0x005ffcb0, 0x16)
 DC_ADDRESS(0x198610, 0x20)
+OD_ADDRESS(0x72b360, 0x33)
 DC_LOC(212, 3)
 unsigned long File::SeekEnd()
 {
@@ -250,6 +256,7 @@ unsigned long File::SeekEnd()
 
 VA(0x005ffcd0, 0x16)
 DC_ADDRESS(0x198630, 0x20)
+OD_ADDRESS(0x72b3a0, 0x33)
 DC_LOC(220, 5)
 unsigned long File::SeekBegin()
 {
@@ -261,6 +268,7 @@ unsigned long File::SeekBegin()
 
 VA(0x005ffcf0, 0x21)
 DC_ADDRESS(0x198650, 0x1e)
+OD_ADDRESS(0x72b3e0, 0x37)
 DC_LOC(230, 5)
 unsigned long File::SeekCur(int seekAmt)
 {
@@ -272,6 +280,7 @@ unsigned long File::SeekCur(int seekAmt)
 
 VA(0x005ffd20, 0x4E)
 DC_ADDRESS(0x198670, 0x74)
+OD_ADDRESS(0x72b430, 0x69)
 DC_LOC(240, 12)
 unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
 {
@@ -287,6 +296,7 @@ unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
 
 VA(0x005ffd70, 0x16)
 DC_ADDRESS(0x1986e4, 0x20)
+OD_ADDRESS(0x72b4c0, 0x33)
 DC_LOC(255, 5)
 unsigned long File::GetPosition()
 {
@@ -298,6 +308,7 @@ unsigned long File::GetPosition()
 
 VA(0x005ffd90, 0x32)
 DC_ADDRESS(0x198704, 0x44)
+OD_ADDRESS(0x72b500, 0x50)
 DC_LOC(265, 14)
 unsigned long File::GetLength()
 {
@@ -456,7 +467,7 @@ unsigned long CFindFile::GetLength()
 // Unreferenced in SoD 3.1 (/Od 0x72ba60), which refuses a search that
 // found nothing; Dreamcast's body is the bare name.
 DC_ADDRESS(0x1987d4, 0x6)
-OD_ADDRESS(0x72ba60, 0x2e)
+OD_ADDRESS(0x72ba60, 0x25)
 DC_LOC(421, 9)
 char* CFindFile::GetFilename()
 {
@@ -498,7 +509,7 @@ bool CFindFile::IsNormal()
 // Those lines are the test the unoptimized SoD 3.1 game has (/Od 0x72bb30,
 // unreferenced there and linked out of Complete).
 DC_ADDRESS(0x198810, 0x4)
-OD_ADDRESS(0x72bb30, 0x41)
+OD_ADDRESS(0x72bb30, 0x49)
 DC_LOC(457, 6)  // DC stub
 bool CFindFile::IsDots()
 {

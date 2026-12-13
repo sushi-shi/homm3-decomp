@@ -70,6 +70,7 @@ void TCampaignWindow::HideText()
 // the window. The destructor and the hover handler restore that snapshot.
 VA(0x0045e7c0, 0x27A)
 MAC_ADDRESS(0x069dec, 0x190)
+OD_ADDRESS(0x4ac4f0, 0x118)
 void TCampaignWindow::openPreview(int campaignIndex)
 {
     SCampaignPreview* preview = &CampaignSmacks[campaignIndex];
@@ -295,6 +296,7 @@ static int CampaignWindowHandler(message& msg);
 VA(0x0045f2c0, 0x2C)
 DC_ADDRESS(0x05bd68, 0x2c)
 MAC_ADDRESS(0x06ad48, 0x58)
+OD_ADDRESS(0x4ad490, 0x3d)
 DC_LOC(284, 5)
 void TCampaignWindow::DoModal()
 {
@@ -308,6 +310,7 @@ void TCampaignWindow::DoModal()
 VA(0x0045f2f0, 0x26C)
 DC_ADDRESS(0x05bd94, 0x1b0)
 MAC_ADDRESS(0x06ada0, 0x318)  // DoModal address-take + Complete video/widget CFG
+OD_ADDRESS(0x4ad4e0, 0x2c6)
 DC_LOC(291, 125)
 static int CampaignWindowHandler(message& msg)
 {

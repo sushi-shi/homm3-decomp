@@ -210,6 +210,7 @@ int THillFortWindow::convertID2HelpID(int id) const
 VA(0x004e7e90, 0x1F)
 DC_ADDRESS(0x0d6bb0, 0x22)
 MAC_ADDRESS(0x109310, 0x48)
+OD_ADDRESS(0x582840, 0x33)
 DC_LOC(186, 4)
 void THillFortWindow::DoModal()
 {

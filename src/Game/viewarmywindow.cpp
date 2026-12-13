@@ -409,6 +409,7 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
 VA(0x005f45e0, 0xD5)
 DC_ADDRESS(0x191660, 0x72)
 MAC_ADDRESS(0x200534, 0xc4)
+OD_ADDRESS(0x71b360, 0xc9)
 DC_LOC(318, 3)
 TViewArmyWindow::~TViewArmyWindow()
 {
@@ -419,6 +420,7 @@ TViewArmyWindow::~TViewArmyWindow()
 VA(0x005f46c0, 0x12C)
 DC_ADDRESS(0x1916d4, 0x8e)
 MAC_ADDRESS(0x2005f8, 0x198)
+OD_ADDRESS(0x71b460, 0x1d1)
 DC_LOC(325, 37)
 int TViewArmyWindow::convertID2HelpID(int id) const
 {
@@ -516,6 +518,7 @@ void TViewArmyWindow::QuickView()
 VA(0x005f47f0, 0x5C)
 DC_ADDRESS(0x1917a4, 0x60)
 MAC_ADDRESS(0x2007bc, 0xa8)
+OD_ADDRESS(0x71b6e0, 0x84)
 DC_LOC(374, 20)
 void TViewArmyWindow::DoModal()
 {
@@ -729,6 +732,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
 // constructor's handler.
 VA(0x005f5030, 0x2B)
 MAC_ADDRESS(0x201078, 0x40)  // Complete-only callback: address taken by battle constructor
+OD_ADDRESS(0x71c280, 0x4f)
 int viewArmyCastSpellHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -785,6 +789,7 @@ void TViewArmyWindow::create_name_widget(const char* name)
 VA(0x005f5060, 0x2D6)
 DC_ADDRESS(0x191f2c, 0x154)
 MAC_ADDRESS(0x2012cc, 0x27c)  // ctor call set + CrBkg table + Verd10B.fnt
+OD_ADDRESS(0x71c4e0, 0x1b6)
 DC_LOC(646, 17)
 void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
                                              TTownType town_type, int count)
@@ -812,6 +817,7 @@ void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
 VA(0x005f5340, 0x28E)
 DC_ADDRESS(0x192080, 0xde)
 MAC_ADDRESS(0x201548, 0x1f0)  // widget IDs + primary-skill table + format literals
+OD_ADDRESS(0x71c710, 0x153)
 DC_LOC(671, 10)
 void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
                                            int current_attack_skill)
@@ -834,6 +840,7 @@ void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
 VA(0x005f55d0, 0x28E)
 DC_ADDRESS(0x192160, 0x10c)
 MAC_ADDRESS(0x201738, 0x1f0)  // widget IDs + primary-skill table + format literals
+OD_ADDRESS(0x71c8c0, 0x153)
 DC_LOC(689, 10)
 void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
                                             int current_defense_skill)
@@ -867,6 +874,7 @@ void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
 VA(0x005f5860, 0x2C2)
 DC_ADDRESS(0x19226c, 0x154)
 MAC_ADDRESS(0x201928, 0x270)  // widget IDs + text-record field + "%d - %d"
+OD_ADDRESS(0x71ca70, 0x1ae)
 DC_LOC(707, 20)
 void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
                                            const hero* our_hero)
@@ -903,6 +911,7 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
 VA(0x005f5b30, 0x29D)
 DC_ADDRESS(0x1923c0, 0xf0)
 MAC_ADDRESS(0x201b98, 0x210)  // widget IDs + text-record field + format literals
+OD_ADDRESS(0x71cc90, 0x16f)
 DC_LOC(735, 13)
 void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
                                           int normal_shots, int current_shots)
@@ -929,6 +938,7 @@ void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
 VA(0x005f5dd0, 0x297)
 DC_ADDRESS(0x1924b0, 0x122)
 MAC_ADDRESS(0x201da8, 0x204)  // widget IDs + text-record field + format literals
+OD_ADDRESS(0x71ce60, 0x15e)
 DC_LOC(756, 10)
 void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
                                               int current_hitpoints)
@@ -953,6 +963,7 @@ void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
 VA(0x005f6070, 0x27D)
 DC_ADDRESS(0x1925d4, 0x100)
 MAC_ADDRESS(0x201fac, 0x1e0)  // widget IDs + text-record field + integer format
+OD_ADDRESS(0x71d020, 0x140)
 DC_LOC(774, 7)
 void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
 {
@@ -973,6 +984,7 @@ void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
 VA(0x005f62f0, 0x2BE)
 DC_ADDRESS(0x1926d4, 0x100)
 MAC_ADDRESS(0x20218c, 0x240)  // widget IDs + text-record field + clamped formats
+OD_ADDRESS(0x71d1b0, 0x186)
 DC_LOC(789, 12)
 void TViewArmyWindow::create_speed_widget(int normal_speed,
                                           int current_speed)
@@ -1030,6 +1042,7 @@ void TViewArmyWindow::create_luck_widget(int new_luck)
 VA(0x005f65b0, 0x2B5)
 DC_ADDRESS(0x192900, 0x128)
 MAC_ADDRESS(0x20262c, 0x1b0)  // queue iterator arithmetic + SpellInt.def + widget ids
+OD_ADDRESS(0x71d5a0, 0x1a9)
 DC_LOC(837, 26)
 void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
 {
@@ -1064,6 +1077,7 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
 VA(0x005f6870, 0x264)
 DC_ADDRESS(0x192a28, 0xae)
 MAC_ADDRESS(0x2027dc, 0x1c4)
+OD_ADDRESS(0x71d7c0, 0x12b)
 DC_LOC(873, 7)
 void TViewArmyWindow::create_ok_widget()
 {
@@ -1084,6 +1098,7 @@ void TViewArmyWindow::create_ok_widget()
 VA(0x005f6ae0, 0x265)
 DC_ADDRESS(0x192ad8, 0x66)
 MAC_ADDRESS(0x2029a0, 0x1ac)
+OD_ADDRESS(0x71d940, 0x118)
 DC_LOC(889, 5)
 void TViewArmyWindow::create_upgrade_widget()
 {
@@ -1103,6 +1118,7 @@ void TViewArmyWindow::create_upgrade_widget()
 VA(0x005f6d50, 0x265)
 DC_ADDRESS(0x192b40, 0x9c)
 MAC_ADDRESS(0x202b4c, 0x1ac)
+OD_ADDRESS(0x71daa0, 0x118)
 DC_LOC(903, 5)
 void TViewArmyWindow::create_dismiss_widget()
 {

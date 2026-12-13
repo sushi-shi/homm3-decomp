@@ -194,6 +194,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
 VA(0x0044d9e0, 0x6E)
 DC_ADDRESS(0x050a88, 0x4)
 MAC_ADDRESS(0x25d848, 0xe8)
+OD_ADDRESS(0x48f880, 0xc2)
 DC_LOC(204, 21)  // DC stub
 void BinkManager::DrawCurrentBinkFrame()
 {
@@ -213,6 +214,7 @@ void BinkManager::DrawCurrentBinkFrame()
 VA(0x0044da50, 0x4D)
 DC_ADDRESS(0x050a8c, 0x4)
 MAC_ADDRESS(0x25d930, 0x78)
+OD_ADDRESS(0x48f980, 0x61)
 DC_LOC(232, 13)  // DC stub
 void BinkManager::RestartBink()
 {
@@ -287,6 +289,7 @@ void BinkManager::NextBinkFrame()
 VA(0x0044dcc0, 0x60)
 DC_ADDRESS(0x050a94, 0x4)
 MAC_ADDRESS(0x25dc20, 0x9c)
+OD_ADDRESS(0x48fcc0, 0x86)
 DC_LOC(345, 22)  // DC stub
 void BinkManager::CloseBink()
 {

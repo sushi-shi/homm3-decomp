@@ -83,6 +83,7 @@ public:
 VA(0x0050ed60, 0x43)
 DC_ADDRESS(0x101e98, 0x50)
 MAC_ADDRESS(0x21d044, 0x74)
+OD_ADDRESS(0x5bf6f0, 0x55)
 DC_LOC(145, 12)
 inline int CMultiPlayerWindowEdit::OnKeyPress(message& msg)
 {
@@ -163,6 +164,7 @@ private:
 public:
     VA(0x00510760, 0x62)
     DC_ADDRESS(0x102014, 0xa0)
+    OD_ADDRESS(0x5c19e0, 0x7d)
     DC_LOC(263, 4)
     CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
             char* fontName, font::TColor color,
@@ -193,6 +195,7 @@ public:
     VA(0x005107d0, 0x73)
     DC_ADDRESS(0x1020c4, 0x98)
     MAC_ADDRESS(0x21cecc, 0x88)
+    OD_ADDRESS(0x5be350, 0xc2)
     DC_LOC(279, 27)
     virtual int OnKeyPress(message& msg)
     {
@@ -259,6 +262,7 @@ public:
 
     VA(0x00511cd0, 0x62)  // exact body + selected-COMDAT ownership
     DC_ADDRESS(0x102210, 0x98)
+    OD_ADDRESS(0x5c1950, 0x69)
     DC_LOC(383, 2)
     CMPInputEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
                  char* fontName, font::TColor color,
@@ -338,6 +342,7 @@ public:
     // call in OnHost and OnJoin. The deleting destructor follows UpdateOK.
     VA(0x00510060, 0x6F7)
     DC_ADDRESS(0x1022f4, 0x424)
+    OD_ADDRESS(0x5c1280, 0x526)
     DC_LOC(418, 45)
     CMPInputDlg(int maxChars1, int maxChars2)
         : CHeroWindowEx(284, 194, 232, 212,
@@ -390,6 +395,7 @@ public:
     VA(0x005108a0, 0x4E)
     DC_ADDRESS(0x102718, 0x44)
     MAC_ADDRESS(0x21c320, 0x78)
+    OD_ADDRESS(0x5c1c70, 0x59)
     DC_LOC(465, 3)
     virtual ~CMPInputDlg()
     {
@@ -399,6 +405,7 @@ public:
     VA(0x005108f0, 0x72)
     DC_ADDRESS(0x10275c, 0x58)
     MAC_ADDRESS(0x21ce04, 0xc0)
+    OD_ADDRESS(0x5c1ce0, 0x78)
     DC_LOC(470, 20)
     virtual int OnWidgetDeselect(int id, bool& bExitFlag)
     {
@@ -445,6 +452,7 @@ public:
     VA(0x00510980, 0x5D)
     DC_ADDRESS(0x1027f4, 0x78)
     MAC_ADDRESS(0x219ae0, 0xb8)
+    OD_ADDRESS(0x5c1e00, 0x8f)
     DC_LOC(508, 11)
     virtual void UpdateOK()
     {
@@ -573,6 +581,7 @@ public:
     VA(0x005123d0, 0x4E)
     DC_ADDRESS(0x102c28, 0x44)
     MAC_ADDRESS(0x21cc6c, 0x78)
+    OD_ADDRESS(0x5c3950, 0x59)
     DC_LOC(700, 4)
     virtual ~CHotSeatDlg()
     {
@@ -582,6 +591,7 @@ public:
     VA(0x00512420, 0x4D)
     DC_ADDRESS(0x102c6c, 0x5c)
     MAC_ADDRESS(0x21cce4, 0x10c)
+    OD_ADDRESS(0x5c39c0, 0x71)
     DC_LOC(707, 18)
     virtual int OnWidgetDeselect(int id, bool& bExitFlag)
     {
@@ -636,6 +646,7 @@ public:
 
     VA(0x00512470, 0xB2)
     DC_ADDRESS(0x102d88, 0x94)
+    OD_ADDRESS(0x5c3a50, 0xcc)
     DC_LOC(756, 21)
     bool OnOK()
     {
@@ -667,6 +678,7 @@ static void SliderGames(int state, heroWindow* parent_window);
 VA(0x0050de50, 0x8F)
 DC_ADDRESS(0x0ffac0, 0x2c)
 MAC_ADDRESS(0x219a1c, 0xc4)
+OD_ADDRESS(0x5be300, 0x38)
 DC_LOC(527, 6)
 int CMPInputEdit::OnKeyPress(message& msg)
 {
@@ -684,6 +696,7 @@ MAC_COMPGEN_ADDRESS(0x21d124, 0x6c, IMPLICIT_DTOR, CMPInputEdit)
 VA(0x0050dee0, 0x7F)
 DC_ADDRESS(0x0ffaec, 0x20)
 MAC_ADDRESS(0x219c18, 0xa0)
+OD_ADDRESS(0x5be450, 0x2e)
 DC_LOC(854, 4)
 void CHotSeatEdit::OnKillFocus()
 {
@@ -701,6 +714,7 @@ MAC_COMPGEN_ADDRESS(0x21d0b8, 0x6c, IMPLICIT_DTOR, CHotSeatEdit)
 VA(0x0050df60, 0xEE)
 DC_ADDRESS(0x0ffb0c, 0x32)
 MAC_ADDRESS(0x219d28, 0x12c)
+OD_ADDRESS(0x5be5c0, 0x4f)
 DC_LOC(860, 8)
 int CHotSeatEdit::OnKeyPress(message& msg)
 {
@@ -735,6 +749,7 @@ void DeleteTempSaveGame(const char* filename)
 VA(0x0050e050, 0xCFC)
 DC_ADDRESS(0x0ffb70, 0x898)
 MAC_ADDRESS(0x219ee8, 0xc3c)  // anchor-vtable 0x6400a0 + CHeroWindowEx base + DeleteFileA + 800x600 dims
+OD_ADDRESS(0x5be6a0, 0xc6c)
 DC_LOC(889, 112)
 TMultiPlayerWindow::TMultiPlayerWindow()
     : CHeroWindowEx(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
@@ -871,6 +886,7 @@ inline CHeroSessions::CHeroSessions()
 VA(0x0050ee10, 0x2a)
 DC_ADDRESS(0x100408, 0x28)
 MAC_ADDRESS(0x21ab24, 0x54)
+OD_ADDRESS(0x5bf8e0, 0x43)
 DC_LOC(1005, 5)
 static void SliderGames(int state, heroWindow* parent_window)
 {
@@ -894,6 +910,7 @@ TMultiPlayerWindow::~TMultiPlayerWindow()
 
 VA(0x0050eef0, 0xC9)
 DC_ADDRESS(0x100498, 0x84)
+OD_ADDRESS(0x5bfa20, 0xe1)
 DC_LOC(1025, 21)
 void TMultiPlayerWindow::GoSessionList()
 {
@@ -918,6 +935,7 @@ void TMultiPlayerWindow::GoSessionList()
 VA(0x0050efc0, 0x12B)
 DC_ADDRESS(0x10051c, 0xe0)
 MAC_ADDRESS(0x21ac0c, 0xd8)
+OD_ADDRESS(0x5bfb40, 0x11d)
 DC_LOC(1049, 31)
 void TMultiPlayerWindow::GoMainMenu()
 {
@@ -1236,6 +1254,7 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
 VA(0x0050f940, 0xC5)
 DC_ADDRESS(0x100c1c, 0x28)
 MAC_ADDRESS(0x21b148, 0x44)  // anchor-vtable 0x6400a0 slot 9 (WindowHandler); ret 4 = (this,message*)->int.
+OD_ADDRESS(0x5c0950, 0x2e)
 DC_LOC(1336, 5)
 int TMultiPlayerWindow::WindowHandler(message& msg)
 {
@@ -1263,6 +1282,7 @@ void TMultiPlayerWindow::RefreshSessions()
 
 VA(0x0050fa10, 0x9F)
 DC_ADDRESS(0x100ca0, 0x6a)
+OD_ADDRESS(0x5c0a30, 0xa5)
 DC_LOC(1359, 16)
 bool TMultiPlayerWindow::JoinSession(CDPlaySession* pSession, const char* password)
 {
@@ -1397,6 +1417,7 @@ inline bool TMultiPlayerWindow::OnDirect()
 
 VA(0x0050fc50, 0x14F)
 DC_ADDRESS(0x100f94, 0xc4)
+OD_ADDRESS(0x5c0ee0, 0x124)
 DC_LOC(1495, 42)
 bool TMultiPlayerWindow::OnDirectHost()
 {
@@ -1479,6 +1500,7 @@ VA_COMPGEN(0x005109e0, 0x21, SCALAR_DELETING_DTOR, CMPInputDlg)
 
 VA(0x00510a10, 0x298)
 DC_ADDRESS(0x1011b8, 0x1bc)
+OD_ADDRESS(0x5c1f10, 0x1f3)
 DC_LOC(1588, 71)
 bool TMultiPlayerWindow::OnModemJoin()
 {
@@ -1528,6 +1550,7 @@ bool TMultiPlayerWindow::OnModemJoin()
 
 VA(0x00510cb0, 0x282)
 DC_ADDRESS(0x101374, 0x19c)
+OD_ADDRESS(0x5c2180, 0x215)
 DC_LOC(1665, 73)
 bool TMultiPlayerWindow::OnDirectJoin()
 {
@@ -1591,6 +1614,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
 VA(0x00510f40, 0x380)
 DC_ADDRESS(0x101510, 0x26e)
 MAC_ADDRESS(0x21c398, 0x50)
+OD_ADDRESS(0x5c2420, 0x31e)
 DC_LOC(1744, 75)
 bool TMultiPlayerWindow::OnJoin()
 {
@@ -1737,6 +1761,7 @@ bool TMultiPlayerWindow::OnTCP()
 // mismatching build come from merged cleanup paths, not over-inlining.
 VA(0x00511660, 0x666)  // caller slot + complete TCP search flow
 DC_ADDRESS(0x10196c, 0x294)
+OD_ADDRESS(0x5c2ce0, 0x32d)
 DC_LOC(1944, 58)
 bool TMultiPlayerWindow::OnSearch()
 {
@@ -1798,6 +1823,7 @@ bool TMultiPlayerWindow::OnSearch()
 VA(0x00511d40, 0xD1)
 DC_ADDRESS(0x101c00, 0x4a)
 MAC_ADDRESS(0x21c710, 0x55c)
+OD_ADDRESS(0x5c3120, 0xac)
 DC_LOC(2009, 11)
 bool TMultiPlayerWindow::OnHotSeat()
 {

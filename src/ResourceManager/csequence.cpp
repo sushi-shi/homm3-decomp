@@ -13,6 +13,7 @@ CSequence::CSequence()
 VA(0x0047b840, 0x44)
 DC_ADDRESS(0x071f20, 0x40)
 MAC_ADDRESS(0x08a014, 0x118)
+OD_ADDRESS(0x4d6fc0, 0x71)
 DC_LOC(39, 7)
 CSequence::CSequence(int num)
 {
@@ -25,6 +26,7 @@ CSequence::CSequence(int num)
 VA(0x0047b890, 0x0F)
 DC_ADDRESS(0x071f60, 0x18)
 MAC_ADDRESS(0x08a12c, 0x5c)
+OD_ADDRESS(0x4d7050, 0x31)
 DC_LOC(50, 15)
 CSequence::~CSequence()
 {
@@ -73,6 +75,7 @@ int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
 VA(0x0047b8a0, 0x26)
 DC_ADDRESS(0x0720c8, 0x38)
 MAC_ADDRESS(0x08a188, 0x34)
+OD_ADDRESS(0x4d7370, 0x49)
 DC_LOC(102, 5)
 int CSequence::AddFrame(CSpriteFrame* frame)
 {
