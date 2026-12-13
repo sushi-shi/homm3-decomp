@@ -716,10 +716,10 @@ whose differing bytes are known product deltas.
   `ChangeParameters` is on link-layout.md's candidate list. Where
   `SetErrorHandling` is called was not traced; Complete keeps only one
   dropped IFC20 name, so at most one of the two can be it.
-- Extra KERNEL32 users: `GetTickCount` from `font::DrawBoundedString`
-  0x532bc0 and 0x5326d0 (probably the localizer's DBCS font code),
-  `GetFileSize` from 0x5863b0 (near hiscore/mapcell/binkmanager,
-  unresolved); the rest are debug-CRT names.
+- Extra KERNEL32 users include `GetTickCount` from `font::DrawBoundedString`
+  at 0x532bc0 and `DrawStringExecute` at 0x5326d0, and `GetFileSize`
+  from the [Chinese font loader](../versions/sod-3.1-chs.md#text-entry-and-layout)
+  at 0x5863b0 between hiscore and iconwdgt. The rest are debug-CRT names.
 - 5 more RTTI types than Complete (`TReadFailure@TRawIStream`,
   `TWriteFailure@TRawOStream`, `strstream`, `basic_iostream`,
   `overflow_error`).

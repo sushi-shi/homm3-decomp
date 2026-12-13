@@ -143,7 +143,7 @@ def lookup(table: dict, name: str):
     return table.get(name)
 
 
-def cpp_bodies(obj: Path, complete, chinese):
+def cpp_bodies(obj: Path, complete, chinese, exceptions):
     """Keep overloaded members distinct when translating /Gr names to __cdecl."""
     from homm3.analysis import od_build
 
@@ -157,6 +157,19 @@ def cpp_bodies(obj: Path, complete, chinese):
     out = {row.rva + 0x400000: by_name[name]
            for (unit, name), row in complete.items()
            if unit == obj.stem and row.rva is not None and name in by_name}
+    # A reviewed parameter change alters the decorated name, for example
+    # font::DrawCharacter(int, ...) vs the Chinese pointer argument. Use
+    # the qualified name only when both signatures are explicitly reviewed
+    # and neither build has an overload. OD_ADDRESS never selects the body.
+    for (unit, name), row in complete.items():
+        if (unit != obj.stem or row.rva is None or name in by_name or name not in exceptions
+                or "@@" not in name):
+            continue
+        prefix = name.split("@@", 1)[0] + "@@"
+        original = [s for u, s in complete if u == unit and s.startswith(prefix)]
+        candidates = [s for s in by_name if s.startswith(prefix)]
+        if len(original) == len(candidates) == 1 and candidates[0] in exceptions:
+            out[row.rva + 0x400000] = by_name[candidates[0]]
     # SoD-only functions have no Complete RVA. Require their source name
     # too, so another function at the same address cannot stand in for it.
     for (unit, name), row in chinese.items():
@@ -288,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     game = paths.is_game()
     if game:
         complete, chinese = status.load_baseline(), od_score.load_ledger()
+        exceptions = od_score.load_exceptions()
     total = exact = keyed = 0
     for unit, source in sorted(units(None).items()):
         if args.units and unit not in args.units:
@@ -302,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
         if not found:
             continue
         obj = (args.objects if cpp else objects) / f"{unit}.obj"
-        by_va = cpp_bodies(obj, complete, chinese) if cpp else {}
+        by_va = cpp_bodies(obj, complete, chinese, exceptions) if cpp else {}
         base = functions(obj.read_bytes()) if not cpp and obj.is_file() else {}
         for claim in found:
             table = base

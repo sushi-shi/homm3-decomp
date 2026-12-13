@@ -133,6 +133,16 @@ initializer belongs in the slot. The `predicted` column checks the
 pointer value computed from the running code layout. Correct order can
 coexist with every pointer value still being wrong.
 
+The Chinese build provides a check on the model. The shared reconstruction
+accounted for 1,119 of 1,120 registrations. The unmatched pointer at
+0x7f99dc names a locale initializer at 0x586570 just behind the three
+[Chinese font loader bodies](../versions/sod-3.1-chs.md#text-entry-and-layout).
+The loader's own object accounts for that slot. With those sources the
+simulator reproduces all 1,120 slot offsets and paired targets from the
+observed origin. The pairer uses the table as evidence, so this checks
+consistency and spacing. It does not independently prove every identity
+or the absolute address of the table.
+
 ### Looking for missing definitions
 
 `homm3 odbuild layout --gaps` ranks all consecutive unpaired native
