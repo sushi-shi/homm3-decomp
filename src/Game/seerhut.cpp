@@ -2200,18 +2200,18 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
     switch (m_rewardType) {
     case eRewardExperience:
         currentHero->GiveExperience(static_cast<int>(
-            currentHero->GetExperienceBonusFactor() * m_value.m_experience),
+            m_value.m_experience * currentHero->GetExperienceBonusFactor()),
             1, true);
         break;
 
     case eRewardMana:
     {
         int amount;
-        if (currentHero->mana + m_value.m_mana > 999)
+        if (m_value.m_mana + currentHero->mana > 999)
             amount = 999 - currentHero->mana;
         // Retail bug: a reward that would take the mana below zero adds the
         // hero's mana instead of subtracting it, doubling it.
-        else if (currentHero->mana + m_value.m_mana < 0)
+        else if (m_value.m_mana + currentHero->mana < 0)
             amount = currentHero->mana;
         else
             amount = m_value.m_mana;
@@ -2241,16 +2241,13 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
     {
         int skill = m_value.m_secondarySkill.m_skillType;
         int level = m_value.m_secondarySkill.m_level;
-        if (currentHero->get_secondary_skill(TSecondarySkill(skill)) == eMasteryNone) {
-            if (currentHero->numSSs < kNumSecSkillsPerHero) {
-                currentHero->GiveSS(skill, level);
-                break;
-            }
-        }
-        if (currentHero->get_secondary_skill(TSecondarySkill(skill)) > 0
-            && currentHero->get_secondary_skill(TSecondarySkill(skill)) < level)
-            currentHero->GiveSS(skill,
-                level - currentHero->get_secondary_skill(TSecondarySkill(skill)));
+        // SoD 3.1 /Od 0x664417..0x664489 reads the level bytes directly.
+        if (currentHero->SSLevel[skill] == 0
+            && currentHero->numSSs < kNumSecSkillsPerHero)
+            currentHero->GiveSS(skill, level);
+        else if (currentHero->SSLevel[skill] > 0
+                 && currentHero->SSLevel[skill] < level)
+            currentHero->GiveSS(skill, level - currentHero->SSLevel[skill]);
         break;
     }
 
@@ -2268,7 +2265,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
     case eRewardSpell:
         if (currentHero->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[m_value.m_spell].m_level
-                <= currentHero->get_secondary_skill(eSecSkillWisdom) + 2
+                <= currentHero->SSLevel[eSecSkillWisdom] + 2
             && !currentHero->is_in_spellbook(SpellID(m_value.m_spell)))
             currentHero->AddSpell(m_value.m_spell);
         break;
@@ -2277,14 +2274,12 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
         if (!currentHero->heroArmy.Add(m_value.m_creature.m_creatureType,
                                    m_value.m_creature.m_count, -1)) {
             if (humanPlayer) {
-                TCreatureType creature;
-                creature = TCreatureType(m_value.m_creature.m_creatureType);
-                do_monster_join_dialog(currentHero, creature,
+                do_monster_join_dialog(currentHero,
+                    TCreatureType(m_value.m_creature.m_creatureType),
                     m_value.m_creature.m_count);
             } else {
-                TCreatureType creature;
-                creature = TCreatureType(m_value.m_creature.m_creatureType);
-                AI_join_decision(currentHero, creature,
+                AI_join_decision(currentHero,
+                    TCreatureType(m_value.m_creature.m_creatureType),
                     m_value.m_creature.m_count);
             }
         }
