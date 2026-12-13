@@ -153,6 +153,7 @@ mean that the corresponding source has already been recovered.
 | Area | Chinese SoD 3.1 | English Complete 4.0 |
 | --- | --- | --- |
 | **[Complete]** Intro and campaign video | `oldmain` at 0x58c710 lacks the third framed intro. The campaign video uses origin 370. | 0x4ee3e0 plays video 30 with `introrim.pcx` after videos 28 and 29 succeed. The campaign video uses origin zero. |
+| **[Chinese]** Dialog starting size | `NormalDialog` at 0x5979e0 and `extended_dialog` at 0x599600 give the size calculation a 612 by 356 dialog (0x264, 0x164) to start from. | 0x4f6570 and 0x4f7690 start from 256 by 128, as English SoD 3.0, 3.1 and 3.2 do (one `0x100`, `0x80`, `0x14` store sequence in each image, none of the Chinese pair). |
 | **[Unclassified]** Monster recruitment | `monsters_sell_out` passes the actual stack count to `GetArmyName` at 0x52125e in the plural dialog. | 0x4a7250 passes 2 for the plural name. The displayed quantity is still the actual count. A wording difference depends on the name lookup. |
 | **[Unclassified]** Lobby connections | `EnumLobbyConnections` at 0x50e680 passes a null pointer for `GUID_NULL` and the GUID address otherwise. | 0x499900 always passes the address, including for a zero GUID. |
 | **[Chinese]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair, as English SoD 3.0 (0x5ffc70), 3.1 (0x5ffc70) and 3.2 (0x5ff5e0) do over all 222 bytes. With the pair added, the shared source matches the Chinese body. |
@@ -170,6 +171,11 @@ mean that the corresponding source has already been recovered.
 - The seer hut's empty dialog at 0x663c80 is expanded in place, and the
   diagonal movement cost at 0x52d4e0 is a local float. Neither establishes
   a different dialog or movement cost.
+- `InterpretCommandLine` at 0x58f330 also accepts `/P` (debug level,
+  0x58f596) and `/K` (clears the session keep-alive flag, 0x58f5b6). The
+  English SoD 3.1 release body (file offset 0xf1236) tests `I`, `N` and
+  `S` alone, as Complete's 0x4f0690 does, so the two cases are debug
+  code. The shared source keeps them under `_DEBUG`.
 - Both games filter witch-hut skills. The extra widget report is debug
   code. See the [comparison notes](../reference/od-structure.md#the-ledger).
 

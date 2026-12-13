@@ -23,3 +23,7 @@
 ?Draw@textWidget@@UBEXXZ	Chinese SoD 0x6cd5f9 narrows the drawn width to 800 - 2 * left near the right edge. English SoD 3.0, 3.1, 3.2 and Complete at 0x5bc5f0 pass the widget width.
 ?Draw@iconWidget@@UBEXXZ	Chinese SoD 0x586e19 returns for a negative frame. English SoD 3.0, 3.1, 3.2 and Complete at 0x4eab40 have no such test.
 ?DrawWindow@heroWindow@@UAEX_NHH@Z	Chinese SoD 0x72951a and 0x72961d disable and re-enable the mouse around the redraw. English SoD 3.0, 3.1, 3.2 and Complete at 0x5ff020 redraw without them.
+?oldmain@@YIHXZ	Chinese SoD 0x58c710 lacks the third framed intro. Complete 0x4ee3e0 plays video 30 with introrim.pcx after videos 28 and 29.
+?openCampaignVideo@@YIXXZ@kb	Chinese SoD 0x58ae70 and English SoD 3.0, 3.1 and 3.2 (file offsets 0xef9c5, 0xf0e05, 0xf09e5) open the campaign video at y = 370. Complete (file offset 0xf0359) opens it at 0.
+?NormalDialog@@YIXPBDHHHHHHHHHHH@Z	Chinese SoD 0x5979e0 starts the size calculation from 612 by 356. English SoD 3.0, 3.1, 3.2 and Complete 0x4f6570 start from 256 by 128.
+?extended_dialog@@YIXPBDAAV?$vector@Utype_dialog_resource@@V?$allocator@Utype_dialog_resource@@@std@@@std@@JJJ@Z	Chinese SoD 0x599600 starts the size calculation from 612 by 356. English SoD 3.0, 3.1, 3.2 and Complete 0x4f7690 start from 256 by 128.
