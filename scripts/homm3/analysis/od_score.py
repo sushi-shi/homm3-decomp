@@ -469,16 +469,7 @@ def readme_block(s: dict) -> list[str]:
 
 def write_readme(s: dict, path: Path = README) -> bool:
     text = path.read_text()
-    if "<!-- lang:zh-CN -->" in text:
-        block = "\n".join([
-            START, "",
-            f"- 当前完全匹配 **{s['current_exact']:,} / {s['definitions']:,}** 个函数，"
-            "总数包含尚未配对的函数和已确认的版本差异。",
-            f"- 其中 **{s['both_cur']:,}** 个函数在中文版和英文完整版中都完全匹配，"
-            f"有 {s['both_by_order']:,} 个函数仅靠排列顺序区分。",
-            "- 完整可执行文件仍待逐字节验证。", "", END])
-    else:
-        block = "\n".join(readme_block(s))
+    block = "\n".join(readme_block(s))
     if START in text and END in text:
         head, rest = text.split(START, 1)
         _old, tail = rest.split(END, 1)
