@@ -2540,17 +2540,11 @@ MAC_ADDRESS(0x0f7398, 0x13c)
 DC_LOC(2399, 28)
 void UpdateBackpack()
 {
+    int i;
     message msg;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
-    for (int i = 0; i < 5; i++)
+    for (i = 0; i < 5; i++)
         UpdateBackpackItem(i);
 
     msg.codeX = g_currentHero->get_last_backpack_index() + 1 > 5
