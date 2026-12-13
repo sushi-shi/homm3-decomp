@@ -340,7 +340,7 @@ void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
         edge = base->getPrevious();
     } while (edge->getTwin()->getPrevious() != m_startingEdge);
 
-    do {
+    for (;;) {
         TRmgHalfEdge* previous = edge->getPrevious();
         TRmgHalfEdge* twinPrevious = edge->getTwin()->getPrevious();
         if (edge->isRightOf(previous->getOppositeSitePosition())
@@ -353,7 +353,7 @@ void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
                 return;
             edge = edge->getNext()->getNext()->getTwin();
         }
-    } while (1);
+    }
 }
 
 // The subdivision constructor retains seven single-edge insertions at
