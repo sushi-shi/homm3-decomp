@@ -538,7 +538,7 @@ MAC_ADDRESS(0x11e6ac, 0x14c)
 DC_LOC(490, 29)
 TAdventureObjectType NewmapCell::get_special_terrain() const
 {
-    if (type == HERO && (cellFlags & 0x1000)) {
+    if (type == HERO && is_trigger) {
         const hero* our_hero = gpGame->GetHero(extraInfo);
         if (our_hero->get_obscured_object() == GARRISON
                 && our_hero->obscured_is_trigger()
@@ -547,9 +547,9 @@ TAdventureObjectType NewmapCell::get_special_terrain() const
     }
 
     if (type == GARRISON
-            && (cellFlags & 0x1000)
+            && is_trigger
             && objectIndex == 1)
-        return type;
+        return GARRISON;
 
     for (int i = ObjectCellList.size(); i-- > 0;) {
         CObject* object = ObjectCellList[i].get_object();
@@ -656,9 +656,7 @@ void NewfullMap::Init(int size, bool two_layers)
 
     Close();
 
-    int MapExtraSize = (two_layers != 0) + 1;
-    MapExtraSize *= Size;
-    MapExtraSize *= Size;
+    int MapExtraSize = Size * Size * ((two_layers != 0) + 1);
     cellData = new NewmapCell[MapExtraSize];
 
     if (mapExtra)
