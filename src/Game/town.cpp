@@ -632,24 +632,21 @@ void town::GiveSpells(hero* forceHero) const
         if (!HasBuilding(MAGE_GUILD_ID, true))
             continue;
         if (townType == eTownConflux && HasBuilding(HOLY_GRAIL_ID, true)) {
-            // SoD 3.1 (replaced in Complete): the Conflux grail taught every
-            // enabled spell (`if (SpellDisabledMask[spell]) continue;`), with
-            // no wisdom level bound and no Titan's Lightning Bolt exclusion.
+            // Both English and Chinese SoD 3.1 check only the disabled
+            // mask here. The extra restrictions appear in English 3.2.
             for (int spell = 0; spell < kNumSpells; ++spell) {
-                if (!SpellDisabledMask[spell]
-                    && akSpellTraits[spell].m_level
-                        < currentHero->SSLevel[eSecSkillWisdom] + 3
-                    && spell != eSpellTitansLightningBolt)
-                    currentHero->AddSpell(spell);
+                if (SpellDisabledMask[spell])
+                    continue;
+                currentHero->AddSpell(spell);
             }
-        } else {
-            for (int level = 0;
-                 level < currentHero->SSLevel[eSecSkillWisdom] + 2
-                     && level <= mageLevel;
-                 ++level) {
-                for (int slot = 0; slot < maxTownSpellAvailable[level]; ++slot)
-                    currentHero->AddSpell(townSpells[level][slot]);
-            }
+            continue;
+        }
+        for (int level = 0;
+             level < currentHero->SSLevel[eSecSkillWisdom] + 2
+                 && level <= mageLevel;
+             ++level) {
+            for (int slot = 0; slot < maxTownSpellAvailable[level]; ++slot)
+                currentHero->AddSpell(townSpells[level][slot]);
         }
     }
 }

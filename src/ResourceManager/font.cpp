@@ -361,12 +361,25 @@ MAC_ADDRESS(0x0c9628, 0x68)
 DC_LOC(420, 6)
 long font::get_string_width(const char* arg) const
 {
+    const unsigned char* p = reinterpret_cast<const unsigned char*>(arg);
     long width = 0;
-    for (const char* p = arg; *p;)
-        width += GetCharacterWidth(*p++);
+    while (*p) {
+        // Chinese SoD at 0x53321b includes 0xa0 here. The wrapped
+        // line routines skip a second byte only above 0xa0.
+        if (*p >= 0xa0) {
+            width += GetCharacterWidth(*p++);
+            p++;
+        } else {
+            width += GetCharacterWidth(*p++);
+        }
+    }
     return width;
 }
 
+// Chinese SoD at 0x5332b0 steps over double-byte characters in both
+// directions and adds two to the result. OnKeyPress subtracts both.
+// Retail bug: the backward scan reads str[pos] before checking the
+// start of the line, and the final scan tests the byte after advancing.
 VA(0x004b5820, 0xF2)
 DC_ADDRESS(0x0a246c, 0xe6)
 MAC_ADDRESS(0x0c9690, 0x14c)
@@ -382,31 +395,36 @@ int font::LineLength(const char* str, int boxWidth) const
         while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
                 width += GetCharacterWidth(str[pos]);
+            if (static_cast<unsigned char>(str[pos]) > 0xa0)
+                pos++;
             pos++;
         }
         if (width > boxWidth) {
             int candidate = 0;
-            for (;;) {
+            pos--;
+            if (static_cast<unsigned char>(str[pos]) > 0xa0)
                 pos--;
-                if (str[pos] == ' ')
-                    break;
-                if (pos < lineStart)
-                    break;
+            while (str[pos] != ' ' && pos >= lineStart) {
                 if (str[pos] != '{' && str[pos] != '}') {
                     width -= GetCharacterWidth(str[pos]);
                     if (candidate == 0 && width < boxWidth)
                         candidate = pos;
                 }
+                pos--;
+                if (static_cast<unsigned char>(str[pos]) > 0xa0)
+                    pos--;
             }
             if (pos <= lineStart)
                 pos = candidate;
             if (str[pos] == ' ')
-                width -= GetCharacterWidth(' ');
+                width -= GetCharacterWidth(str[pos]);
         }
         pos++;
+        if (static_cast<unsigned char>(str[pos]) > 0xa0)
+            pos++;
         count++;
     }
-    return count;
+    return count + 2;
 }
 
 // Retail bug: nothing steps over a newline (LongestLineWidth below has
@@ -420,10 +438,13 @@ int font::LineWidth(const char* text) const
     int len = strlen(text);
     int idx = 0;
     int width = 0;
-    while (idx < len && text[idx] != 0) {
-        while (text[idx] != 0 && text[idx] != '\n') {
-            if (text[idx] != '{' && text[idx] != '}')
-                width += GetCharacterWidth(text[idx]);
+    const char* str = text;
+    while (idx < len && str[idx] != 0) {
+        while (str[idx] != 0 && str[idx] != '\n') {
+            if (str[idx] != '{' && str[idx] != '}')
+                width += GetCharacterWidth(str[idx]);
+            if (static_cast<unsigned char>(str[idx]) > 0xa0)
+                idx++;
             idx++;
         }
     }
@@ -444,11 +465,15 @@ int font::LongestLineWidth(const char* str) const
         while (str[pos] != 0 && str[pos] != '\n') {
             if (str[pos] != '{' && str[pos] != '}')
                 lineWidth += GetCharacterWidth(str[pos]);
+            if (static_cast<unsigned char>(str[pos]) > 0xa0)
+                pos++;
             pos++;
         }
         if (lineWidth > best)
             best = lineWidth;
         pos++;
+        if (static_cast<unsigned char>(str[pos]) > 0xa0)
+            pos++;
     }
     return best;
 }
@@ -483,59 +508,62 @@ DC_LOC(602, 60)
 int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 {
     int limit = strlen(str);
-    int maxWidth = 0;
     int pos = 0;
+    int maxWidth = 0;
     while (pos < limit && str[pos] != 0) {
         int width = 0;
         int lineStart = pos;
-        while (str[pos] != 0) {
-            if (str[pos] == '\n')
-                break;
-            if (width > boxWidth)
-                break;
+        while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
                 width += GetCharacterWidth(str[pos]);
+            if (static_cast<unsigned char>(str[pos]) > 0xa0)
+                pos++;
             pos++;
         }
         if (width > boxWidth) {
             int candidate = 0;
             pos--;
+            if (static_cast<unsigned char>(str[pos]) > 0xa0)
+                pos--;
             while (str[pos] != ' ' && pos >= lineStart) {
                 if (str[pos] != '{' && str[pos] != '}') {
                     width -= GetCharacterWidth(str[pos]);
                     if (candidate == 0 && width < boxWidth)
                         candidate = pos;
                 }
+                if (static_cast<unsigned char>(str[pos]) > 0xa0)
+                    pos--;
                 pos--;
             }
             if (pos <= lineStart)
                 pos = candidate;
             if (str[pos] == ' ')
-                width -= GetCharacterWidth(' ');
+                width -= GetCharacterWidth(str[pos]);
         }
         if (width > maxWidth)
             maxWidth = width;
         pos++;
+        if (static_cast<unsigned char>(str[pos]) > 0xa0)
+            pos++;
     }
     return maxWidth;
 }
 
 // E:\gamedcs\font.cpp - font.obj's tail, and the only member that
-// produces text rather than measuring it: it word-wraps `str` into
-// `result` at `boxWidth` pixels; the space width is `fs.abc[' ']`. NH3API
-// corroborates the name and the parameter shape only. Line width is added
-// before word width is subtracted, and pending spaces count down. Entry
-// declarations: p, wordEnd, wordWidth, lineWidth, spaceCount, spaceWidth.
+// wraps text into lines of at most boxWidth pixels. Local declarations
+// follow the Chinese frame at 0x533b60. The blank and the
+// characters of a long word share a width slot at [ebp-0x34].
 VA(0x004b5b90, 0x3A5)
 MAC_ADDRESS(0x0c9b78, 0x270)  // anchor-member (fs.abc[' '] at this+0x1bc), retail-only
 void font::fillLinesVector(const char* str, int boxWidth,
                            std::vector<std::string>& result)
 {
+    std::string line;
     const char* p;
     const char* wordEnd;
     int wordWidth;
-    std::string line;
     int lineWidth = 0;
+    int charWidth;
     int spaceCount;
     int spaceWidth;
     line = "";
@@ -544,7 +572,7 @@ void font::fillLinesVector(const char* str, int boxWidth,
     while (*p != 0) {
         spaceWidth = 0;
         spaceCount = 0;
-        int blankWidth = GetCharacterWidth(' ');
+        charWidth = GetCharacterWidth(' ');
         while (*p == ' ' || *p == '\n') {
             if (*p == '\n') {
                 result.push_back(line);
@@ -554,14 +582,18 @@ void font::fillLinesVector(const char* str, int boxWidth,
                 spaceWidth = 0;
             } else {
                 spaceCount++;
-                spaceWidth += blankWidth;
+                spaceWidth += charWidth;
             }
             p++;
         }
         wordWidth = 0;
         wordEnd = p;
-        while (*wordEnd != 0 && *wordEnd != ' ' && *wordEnd != '\n') {
+        // Chinese SoD at 0x533c5a measures one glyph before checking
+        // the available width. A line can break without a space.
+        if (*wordEnd != 0 && *wordEnd != ' ' && *wordEnd != '\n') {
             wordWidth += GetCharacterWidth(*wordEnd);
+            if (static_cast<unsigned char>(*wordEnd) >= 0xa0)
+                wordEnd++;
             wordEnd++;
         }
         if (spaceWidth + wordWidth + lineWidth > boxWidth) {
@@ -576,7 +608,7 @@ void font::fillLinesVector(const char* str, int boxWidth,
             // here; the loop would append empty lines without end.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
-                    int charWidth = GetCharacterWidth(*p);
+                    charWidth = GetCharacterWidth(*p);
                     if (lineWidth + charWidth > boxWidth)
                         break;
                     line += *p;
