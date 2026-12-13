@@ -42,7 +42,7 @@ DC_LOC(52, 29)
 void advManager::StartCursor(int direction)
 {
     cursorDirection = direction;
-    switch (direction) {
+    switch (cursorDirection) {
     case MAP_DIRECTION_NORTH:
         cursorSequence = hs_walk_n;
         break;
@@ -778,22 +778,27 @@ MAC_ADDRESS(0x090cbc, 0x130)
 DC_LOC(989, 31)
 int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
 {
-    int destX = thisHero->mapX + normalDirTable[direction].m_x;
-    int destY = thisHero->mapY + normalDirTable[direction].m_y;
+    int deltaX = normalDirTable[direction].m_x;
+    int deltaY = normalDirTable[direction].m_y;
+    int destX = thisHero->mapX + deltaX;
+    int destY = thisHero->mapY + deltaY;
 
     if (destX < 0 || destX > MAP_WIDTH - 1
             || destY < 0 || destY > MAP_HEIGHT - 1)
         return 0;
 
     NewmapCell* destCell = map->cell(destX, destY, thisHero->mapZ);
-    if (destCell->type != HERO)
-        return ValidMove(thisHero, direction, 1, false);
-
-    if (thisHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        hero* occupant = gpGame->GetHero(destCell->extraInfo);
-        return (occupant->flags & hero::HERO_FLAG_IN_BOAT) ? 1 : 0;
+    switch (destCell->type) {
+    case HERO:
+        if (thisHero->flags & hero::HERO_FLAG_IN_BOAT) {
+            if (gpGame->GetHero(destCell->extraInfo)->flags
+                & hero::HERO_FLAG_IN_BOAT)
+                return 1;
+            return 0;
+        }
+        return 1;
     }
-    return 1;
+    return ValidMove(thisHero, direction, 1, false);
 }
 
 // DC cursor.cpp:1027 proves const hero* currHero; bWithEvent and
@@ -807,15 +812,17 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
                           bool normal_move_only)
 {
     int deltaX = normalDirTable[direction].m_x;
-    int srcX = currHero->mapX;
     int deltaY = normalDirTable[direction].m_y;
+    int srcX = currHero->mapX;
     int srcY = currHero->mapY;
     int destX = srcX + deltaX;
     int destY = srcY + deltaY;
 
+    if (destX < 0 || destX >= MAP_WIDTH)
+        return 0;
     // Retail bug: destY is tested against the width (harmless: maps are
     // square).
-    if (destX < 0 || destX >= MAP_WIDTH || destY < 0 || destY >= MAP_WIDTH)
+    if (destY < 0 || destY >= MAP_WIDTH)
         return 0;
 
     if (currHero->IsFlying(false) && !normal_move_only)
@@ -839,9 +846,8 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
         if (srcCell->GroundSet == eTerrainWater && deltaX && deltaY
                 && !(currHero->CanWalkOnWater(false) && !normal_move_only)) {
             if (map->cell(srcX + deltaX, srcY, currHero->mapZ)->GroundSet
-                    != eTerrainWater)
-                return 0;
-            if (map->cell(srcX, srcY + deltaY, currHero->mapZ)->GroundSet
+                    != eTerrainWater
+                || map->cell(srcX, srcY + deltaY, currHero->mapZ)->GroundSet
                     != eTerrainWater)
                 return 0;
         }
@@ -854,9 +860,9 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
             return 1;
     }
 
-    int dirMask = 1 << direction;
-    int stepsSouth = dirMask & 0x38;
-    if (dirMask & 0x83) {
+    int stepsNorth = (1 << direction) & 0x83;
+    int stepsSouth = (1 << direction) & 0x38;
+    if (stepsNorth) {
         if (srcCell->cell_is_trigger()
                 && !akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection)
             return 0;
@@ -884,20 +890,26 @@ DC_LOC(1124, 32)
 void advManager::OnMoveHero(CMapChange* pMapChange)
 {
     CMCMoveHero* change = static_cast<CMCMoveHero*>(pMapChange);
-    int dummy1;
-    int dummy2;
     hero* currentHero = gpGame->GetHero(change->m_heroId);
+    NewmapCell* eventCell;
     if (currentHero->get_location() != change->m_point)
         return;
 
     gpAdvManager->SetHeroContext(change->m_heroId, 0, false, true);
     type_point trigger_point;
-    NewmapCell* eventCell = MoveHero(
+    int dummy1;
+    int dummy2;
+    eventCell = MoveHero(
         change->m_dir, change->m_standEnd != 0, trigger_point, &dummy1,
         true, &dummy2, true);
-    if (eventCell && (eventCell->type == ANCHOR_POINT
-                       || eventCell->type == BOAT))
-        DoAIEvent(eventCell, currentHero, trigger_point);
+    if (eventCell) {
+        switch (eventCell->type) {
+        case ANCHOR_POINT:
+        case BOAT:
+            DoAIEvent(eventCell, currentHero, trigger_point);
+            break;
+        }
+    }
 }
 
 DC_ADDRESS(0x07c2e0, 0x48)
@@ -977,7 +989,7 @@ DC_LOC(1224, 19)
 void advManager::OnRecruitHero(CMapChange* pMapChange)
 {
     CMCRecruitHero* change = static_cast<CMCRecruitHero*>(pMapChange);
-    gpGame->get_cell(change->m_point);
+    NewmapCell* cell = gpGame->get_cell(change->m_point);
     hero* currentHero = gpGame->GetHero(change->m_heroId);
     currentHero->mapX = change->m_point.x;
     currentHero->mapY = change->m_point.y;
@@ -1039,8 +1051,9 @@ void advManager::OnHideHero(CMapChange* pMapChange)
 {
     CMCHideHero* change = static_cast<CMCHideHero*>(pMapChange);
     hero* currentHero = gpGame->GetHero(change->m_heroId);
-    if (currentHero)
-        currentHero->restore_cell();
+    if (!currentHero)
+        return;
+    currentHero->restore_cell();
 }
 
 VA(0x00482010, 0x328)
@@ -1098,6 +1111,9 @@ MAC_ADDRESS(0x0919f0, 0x4c)
 DC_LOC(1343, 11)
 void SendMapChange(CMapChange* pMapChange)
 {
-    if (gbThisNetGotAdventureControl && gbRemoteOn)
-        TransmitRemoteData(pMapChange, NET_MESSAGE_RECIPIENT_ALL, false, true);
+    if (!gbThisNetGotAdventureControl)
+        return;
+    if (!gbRemoteOn)
+        return;
+    TransmitRemoteData(pMapChange, NET_MESSAGE_RECIPIENT_ALL, false, true);
 }

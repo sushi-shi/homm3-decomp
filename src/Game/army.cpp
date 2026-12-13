@@ -1352,6 +1352,10 @@ void army::range_attack()
 // step around the combat ring: a one-hex stack walks its six neighbours
 // with +-1 modulo 6, a two-hex stack has eight and they are not in ring
 // order, so it goes through the index/order table pair.
+// Evidence: SoD 3.1 /Od 0x47cfa0 and 0x47d020 reassign the direction
+// parameter (ring index, then the step, then the table read); that form
+// leaves do_attack, which expands both, at 99.98 in retail (no handle
+// shift recovers it), so the single expression stays.
 DC_ADDRESS(0x045fc0, 0x46)
 MAC_ADDRESS(0x04beb0, 0x60)
 DC_LOC(1629, 6)
@@ -3346,26 +3350,21 @@ MAC_ADDRESS(0x0514cc, 0x1d0)  // anchor-global
 DC_LOC(4158, 42)
 void army::get_berserk_targets(army_array& armies) const
 {
-    long closest = 0;
-    bool canShootTarget;
+    int side;
+    long count;
     army* target;
-    if (can_shoot(NULL)) {
-        canShootTarget = true;
-    } else {
-        canShootTarget = false;
+    long value;
+    long closest = 0;
+    bool canShootTarget = can_shoot(NULL);
+    if (!canShootTarget)
         gpSearchArray->SeedCombatPosition(this, -1, 127, false, -1);
-    }
-    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
+    for (side = 0; side < combatManager::NUM_SIDES; side++) {
         target = gpCombatManager->Armies[side];
-        long count = gpCombatManager->numArmies[side];
+        count = gpCombatManager->numArmies[side];
         for (; count-- > 0; target++) {
-            if (target->Is(creatureDead))
+            if (target->Is(creatureDead) || target == this
+                || target->armyType == eCreatureArrowTower)
                 continue;
-            if (target == this)
-                continue;
-            if (target->armyType == eCreatureArrowTower)
-                continue;
-            long value;
             if (canShootTarget) {
                 value = combatManager::get_distance(gridIndex, target->gridIndex);
             } else {
