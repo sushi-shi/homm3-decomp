@@ -105,6 +105,22 @@ alongside the running address difference. A matching span can hide
 different instructions. An unpaired row can have a counterpart the
 pairer missed.
 
+For the 146 game objects with the graphics cache reconstruction, the
+7,024-byte shortfall before Victor breaks down as follows. Positive
+values advance the next address.
+
+| Contribution | Difference from the original |
+|---|---:|
+| Jump table and alignment before the first function | +352 B |
+| 333 paired functions occupying more space | +14,016 B |
+| 517 paired functions occupying less space | −20,048 B |
+| 197 unpaired object bodies versus 163 unpaired original bodies | −1,344 B |
+
+These are aligned spans including the linker's incremental space.
+Permuting the same contributions preserves their sum. Changing the
+pairing can move bytes between categories. Closing the overall gap
+requires recovering different contributions, sizes or jump counts.
+
 ### Startup order as a second view of the objects
 
 The VC6 `.CRT$XCU` contribution lists a file's dynamic initializers in
@@ -718,6 +734,34 @@ in our `/ZI` objects; inline bodies are ANY) that have an /Od pair:
 
 ## Definition order
 
+### Comparing the two Windows executables
+
+`homm3 odbuild structure --objects DIR` writes `shared-order.tsv`.
+It sorts ordinary definitions by original Complete RVA and finds
+the longest increasing sequences of original SoD addresses. Its input
+is restricted to unique masked body matches in SoD. Tied Complete
+addresses among the paired definitions are left out. A game-only
+checkout reads the Complete RVAs from `config/match_baseline.tsv`
+when the generated symbol CSV is absent.
+
+With the restored graphics cache and the checked-in Complete ledger,
+1,845 of 1,852 definitions fit a common order. The report distinguishes
+three cases using the longest sequence ending and starting at each row.
+
+| Membership | Rows | Interpretation |
+|---|---:|---|
+| `all` | 1,844 | The only possible occupant of that rank in a longest sequence |
+| `some` | 2 | Either `isCreatureSpellUsefulOnTarget` or `is_valid_caliph_spell` can occupy rank 274 |
+| `none` | 6 | Keeping this row would shorten the sequence |
+
+The six exceptions are `DisableAllButtons`, `get_last_backpack_index`,
+`value_of_learning`, `type_object::~type_object`, `getRmgGuardValue`
+and `update_artifact_widget`. Check first use, emission and the surviving
+Complete copy before inferring a source move. This sample excludes
+inline COMDATs and cannot settle which copy of a folded body survived.
+
+### Comparing our objects with SoD
+
 VC6 emits an ordinary function where it is defined, with one exception
 measured for this page (SP3 and RTM alike, `/Od /ZI`): a `static` function
 whose body comes before its first reference is emitted right behind the
@@ -726,8 +770,13 @@ one defined after its first reference is emitted at its definition. Our
 objects follow the same rule, so the two emission orders are compared
 directly.
 
-`homm3 odbuild structure` keeps every function with a retail address in
-place (Complete's order wins) and finds the fewest others to move:
+The per-file comparison in `structure.tsv` favors functions with a
+Complete address. The same 146 objects have 6,817 paired ordinary
+definitions in 146 runs. The comparison flags 81 rows without Complete
+addresses and five with them. It compares our section order with SoD,
+so the counts can differ from the direct address comparison above.
+
+The earlier source inventory gave these leads:
 
 - **232 functions without a retail address lie elsewhere in the /Od
   object** (189 of them not `static`): `ai_player` 27 (the
@@ -760,7 +809,12 @@ an ordering constraint.
 ## Helper first users
 
 An inline function's /Od copy lies behind its first caller in the first
-object (in link order) that calls it. 74 inline functions of ours have
+object (in link order) that calls it. The 146-object comparison flags
+41 differences in the first object. In 25 cases the object holding
+the original body emits no such copy in our build. Review the
+`first-user` rows in `structure.tsv` alongside native calls.
+
+In the earlier inventory, 74 inline functions of ours had
 their /Od copy in another object than our first caller; 32 are not `std`
 templates, and in 23 the holding object of ours does not call the helper
 at all, so the original called it there and ours does not:

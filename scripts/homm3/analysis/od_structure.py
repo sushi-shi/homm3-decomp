@@ -29,9 +29,10 @@ So, over our ordinary definitions paired with an /Od body (od_score):
             the first of ours (in link order) that emits it: the original
             called that helper first from there.
 
-  homm3 odbuild structure [--out build/od-build]
+  homm3 odbuild structure [--objects build/od-build/obj] [--out build/od-build]
 
-Writes structure.tsv (one row per finding) and prints a summary.
+Writes structure.tsv (one row per finding) and shared-order.tsv (the
+relative order of ordinary functions in the two original games).
 """
 from __future__ import annotations
 
@@ -100,7 +101,11 @@ def retail_file_names(root: Path = ROOT) -> dict[str, str]:
 def retail_rvas(root: Path = ROOT) -> dict[tuple[str, str], int]:
     path = root / "build/gen/symbol_names.csv"
     if not path.is_file():
-        return {}
+        # A game-only SoD checkout has no generated Complete labels.
+        from homm3.match import status
+        return {key: row.rva for key, row in
+                status.load_baseline(root / "config/match_baseline.tsv").items()
+                if row.rva is not None}
     data = "\n".join(line for line in path.read_text().splitlines() if not line.startswith("#"))
     return {(r["unit"], r["name"]): int(r["rva"], 0)
             for r in csv.DictReader(io.StringIO(data)) if r.get("kind") == "func"}
@@ -302,6 +307,34 @@ def unit_order(seq, files: dict[str, str]) -> tuple[list[str], list[tuple[str, s
     return units, breaks
 
 
+def shared_order(owns: list[Own], path: Path) -> None:
+    """Compare native addresses independently of our object and source order.
+
+    Only unique masked matches identify a Chinese body here. Omit tied
+    Complete addresses since they cannot establish order between aliases.
+    """
+    from homm3.analysis import od_ilt
+    counts = collections.Counter(f.rva for f in owns if f.rva is not None)
+    rows = sorted((f for f in owns if f.method == "identical" and counts[f.rva] == 1),
+                  key=lambda f: f.rva)
+    up = list(od_ilt.lengths(f.od for f in rows))
+    down = list(od_ilt.lengths(-f.od for f in reversed(rows)))[::-1]
+    best = max(up, default=0)
+    # A row on a longest chain has exactly one possible rank on it.
+    ranks = [a if a + b - 1 == best else 0 for a, b in zip(up, down)]
+    choices = collections.Counter(ranks)
+    summary = collections.Counter()
+    with path.open("w") as fh:
+        fh.write("unit\tname\tcomplete_rva\tsod_va\trank\tmembership\n")
+        for f, rank in zip(rows, ranks):
+            member = "none" if not rank else "all" if choices[rank] == 1 else "some"
+            summary[member] += 1
+            fh.write(f"{f.unit}\t{f.name}\t{f.rva:#x}\t{f.od:#x}\t{rank or '-'}\t{member}\n")
+    print(f"[odbuild] Complete vs SoD ordinary definitions, longest common order "
+          f"{best:,}/{len(rows):,}, in all longest orders {summary['all']:,}, "
+          f"some {summary['some']:,}, none {summary['none']:,} -> {path}")
+
+
 def _od():
     from homm3.analysis import od_score
     return od_score._od_image(ROOT)
@@ -310,9 +343,10 @@ def _od():
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="homm3 odbuild structure", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--objects", type=Path, default=OUT / "obj")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
-    owns = own_functions()
+    owns = own_functions(objects=args.objects)
     files = retail_file_names()
     seq = runs(owns)
     stray_rows = strays(seq)
@@ -320,10 +354,11 @@ def main(argv: list[str] | None = None) -> int:
     units, breaks = unit_order(seq, files)
     orders = order_findings(owns, stray)
     from homm3.analysis import od_build as ob
-    od = ob._cached_ours(ROOT, _od(), ROOT / "build/od-build/obj", True)
-    firsts = first_user_findings(inline_emitters(), od.od_of, owns, units)
+    od = ob._cached_ours(ROOT, _od(), args.objects, True)
+    firsts = first_user_findings(inline_emitters(objects=args.objects), od.od_of, owns, units)
     path = args.out / "structure.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
+    shared_order(owns, args.out / "shared-order.tsv")
     with path.open("w") as fh:
         fh.write("kind\tunit\tname\tod\tdetail\tmethod\tscore\n")
         for f, before, after in stray_rows:
