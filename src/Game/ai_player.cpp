@@ -3496,9 +3496,13 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
                        long* strategic_map, pathCell* path_cell,
                        searchArray* search_array)
 {
+    NewmapCell* cell;
+    int type;
+    long value;
     type_point point = destination;
-    NewmapCell* cell = gpAdvManager->GetCell(point);
-    int type = cell->type;
+
+    cell = gpAdvManager->GetCell(point);
+    type = cell->type;
     if (cell->is_trigger && akAdvObjectTypeTraits[type].m_stopOnTrigger
         && (GetMapExtra(point) & giCurPlayerBit)) {
         point = path_cell->last_point;
@@ -3508,7 +3512,8 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
         destination.move_cost += path_cell->cost;
     }
 
-    long value = get_danger_cell(strategic_map, point)
+    value = strategic_map[point.x
+                          + (point.y + point.z * MAP_HEIGHT) * MAP_WIDTH]
         + path_cell->barrier_value;
     if (path_cell->danger_value <= -500000000 && value >= 5000000)
         path_cell->danger_value = -2500000;
@@ -3516,15 +3521,13 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
         value += path_cell->danger_value;
 
     type_point monster;
-    if (!akAdvObjectTypeTraits[type].m_stopOnTrigger) {
-        point = destination;
-        if (gpAdvManager->FindAdjacentMonster(point, monster, point)) {
-            if (path_cell->monster != monster
-                && value >= -500000000)
-                value += AI_value_of_event(current_hero, monster,
-                                           destination.move_cost);
-        }
-    }
+    if (!akAdvObjectTypeTraits[type].m_stopOnTrigger
+        && gpAdvManager->FindAdjacentMonster(destination, monster,
+                                             destination)
+        && path_cell->monster != monster
+        && value >= -500000000)
+        value += AI_value_of_event(current_hero, monster,
+                                   destination.move_cost);
 
     if (destination.x == current_hero->targetX
         && destination.y == current_hero->targetY
@@ -3534,20 +3537,17 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
         else
             value = static_cast<float>(value) * kTargetDestinationScale;
         value += 20;
-        if (current_hero->target_is_critical) {
+        if (current_hero->target_is_critical)
             destination.is_critical = true;
-            return value;
+    } else {
+        int factor = Random(1, 25) + 75;
+        if (value <= 0)
+            value = value * (100.0 / factor);
+        else {
+            value = value * factor / 100;
+            if (value < 1)
+                value = 1;
         }
-        return value;
-    }
-
-    int factor = Random(1, 25) + 75;
-    if (value <= 0)
-        value = 100.0 / factor * value;
-    else {
-        value = factor * value / 100;
-        if (value < 1)
-            value = 1;
     }
     return value;
 }
@@ -3691,28 +3691,29 @@ int AI_choose_destination(hero* current_hero, long max_distance,
                         bool allow_spells,
                         bool explore_mode)
 {
-    long raw_value;
-    long nearby_cost;
-    bool no_towns;
-    short i;
     std::vector<HeroDestination> destinations(0);
-    type_point start;
     HeroDestination point;
-    long best_distance;
-    pathCell* cell;
-
-    long mapCells = gpGame->GetNumMapLevels() * MAP_WIDTH * MAP_HEIGHT;
-    raw_value = find_all_destinations(current_hero, gpSearchArray,
-                                      destinations, max_distance, false,
-                                      allow_spells, explore_mode);
+    long mapCells = MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels();
+    long raw_value = find_all_destinations(current_hero, gpSearchArray,
+                                           destinations, max_distance, false,
+                                           allow_spells, explore_mode);
     long* strategicMap = new long[mapCells];
     memset(strategicMap, 0, mapCells * sizeof(long));
     mark_strategic_map(current_hero, strategicMap, destinations);
 
-    start = current_hero->get_location();
-    nearby_cost = current_hero->maxMobility * 21 / 100;
-    best_distance = 0x7fff;
-    no_towns = false;
+    short i;
+    // Direct initialization: the copy-initialized spelling compiles to the
+    // same SoD /Od body but gives the function eight fewer intermediate
+    // bytes, which leaves the inliner enough budget to expand the loop's
+    // type_point::operator== that the game calls.
+    type_point start(current_hero->get_location());
+    bool isNearby;
+    long nearby_cost = current_hero->maxMobility * 21 / 100;
+    long best_distance = 0x7fff;
+    long value;
+    long candidateRaw;
+    bool no_towns = false;
+    pathCell* cell;
     // Retail forms the player record from the global index here, not from
     // the cached pointer: 0x42e397 loads gpGame and reads
     // [eax + 8*edx + 0x20b0e] with edx = 45 * gNetLocalGamePos, i.e.
@@ -3734,7 +3735,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         best_distance = best_point.move_cost;
         raw_value = best_raw_value;
         if (best_point.move_cost > 100)
-            raw_value = raw_value * 100 / best_point.move_cost;
+            raw_value = best_raw_value * 100 / best_point.move_cost;
         cell = gpSearchArray->get_cell(best_point, false);
         best_point.is_nearby =
             cell->last_point == start
@@ -3751,7 +3752,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
             continue;
 
         cell = gpSearchArray->get_cell(point, false);
-        bool isNearby = false;
+        isNearby = false;
         if (cell->last_point == start
             && gpGame->get_cell(*cell)->is_trigger) {
             isNearby = true;
@@ -3762,9 +3763,8 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         if (cell->adjusted_cost > cell->cost || no_towns)
             isNearby = false;
 
-        long candidateRaw = net_value_of_location(
+        candidateRaw = net_value_of_location(
             current_hero, point, strategicMap, cell, gpSearchArray);
-        long value;
         if (candidateRaw <= 0) {
             value = candidateRaw;
         } else {
@@ -3805,9 +3805,9 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 
         best_point = point;
         best_distance = cell->cost;
+        raw_value = value;
         best_raw_value = candidateRaw;
         best_point.is_nearby = isNearby;
-        raw_value = value;
         if (best_point.is_critical)
             break;
     }
