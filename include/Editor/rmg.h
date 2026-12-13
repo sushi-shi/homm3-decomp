@@ -1993,6 +1993,8 @@ public:
     // Role-derived from generation coordinator 0x549b30 and placement 0x545250.
     void placeMines();
     // Provisional roles from the Complete-only connection coordinator.
+    // SoD 3.1 /Od 0x617a50; never called there. Name provisional.
+    void countObstacleFill();
     void prepareZoneConnections();
     void markZoneBoundaryObstacles();
     void populateWaterZoneIslands(TRmgZone* zone);
