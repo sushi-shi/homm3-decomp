@@ -714,6 +714,7 @@ void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
 VA(0x00463370, 0x18D)
 DC_ADDRESS(0x05ddc0, 0x1f2)
 MAC_ADDRESS(0x06e938, 0x1d0)
+OD_ADDRESS(0x4b3210, 0x294)
 DC_LOC(902, 42)
 void combatManager::LoadIcons()
 {
@@ -957,6 +958,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
 VA(0x004639e0, 0x0E)
 DC_ADDRESS(0x05e3d8, 0x8c)
 MAC_ADDRESS(0x06f08c, 0x2c)
+OD_ADDRESS(0x4b3e90, 0x20)
 DC_LOC(1151, 7)
 void combatManager::FreeArmies()
 {
@@ -968,6 +970,7 @@ void combatManager::FreeArmies()
 VA(0x004639f0, 0x270)
 DC_ADDRESS(0x05e464, 0x22a)
 MAC_ADDRESS(0x06f0b8, 0x330)
+OD_ADDRESS(0x4b3ec0, 0x3be)
 DC_LOC(1178, 162)
 void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
 {
@@ -1611,6 +1614,7 @@ bool combatManager::applyAzureDragonFear(army* selected)
 
 VA(0x00464f50, 0x123)
 MAC_ADDRESS(0x0709b8, 0x1bc)
+OD_ADDRESS(0x4b61b0, 0x163)
 unsigned char combatManager::actsBefore(
     const army* incumbent, const army* candidate)
 {
@@ -1894,6 +1898,7 @@ bool combatManager::IsWinner(int this_side) const
 VA(0x00465970, 0x20)
 DC_ADDRESS(0x05fcec, 0x24)
 MAC_ADDRESS(0x071778, 0xac)
+OD_ADDRESS(0x4b70e0, 0x44)
 DC_LOC(2521, 8)
 TWallTargetId combatManager::GetTargetWallIndex(int grid_index)
 {
@@ -2134,6 +2139,7 @@ int combatManager::ExperienceValueOfStack(int whichGroup)
 VA(0x00465fe0, 0x29)
 DC_ADDRESS(0x060318, 0x3c)
 MAC_ADDRESS(0x071f28, 0x88)
+OD_ADDRESS(0x4b7a80, 0x6b)
 DC_LOC(2756, 5)
 void combatManager::ResetHitByCreature()
 {
@@ -2440,6 +2446,7 @@ void combatManager::PlaceAllObstacles()
 VA(0x00466b30, 0x11F)
 DC_ADDRESS(0x060b20, 0xec)
 MAC_ADDRESS(0x072d58, 0x130)
+OD_ADDRESS(0x4b8a10, 0x14f)
 DC_LOC(3194, 38)
 void combatManager::RemoveObstacle(int index)
 {
@@ -2607,6 +2614,7 @@ bool combatManager::should_lower_door(army* this_army, long hex) const
 VA(0x004671c0, 0x113)
 DC_ADDRESS(0x060fa8, 0x8a)
 MAC_ADDRESS(0x0733d0, 0xdc)
+OD_ADDRESS(0x4b91e0, 0xd7)
 DC_LOC(3378, 20)
 void combatManager::LowerDoor()
 {
@@ -2675,6 +2683,7 @@ void combatManager::TestRaiseDoor()
 VA(0x00467460, 0x22)
 DC_ADDRESS(0x061160, 0x20)
 MAC_ADDRESS(0x073610, 0x34)
+OD_ADDRESS(0x4b94e0, 0x32)
 DC_LOC(3459, 6)
 bool combatManager::InCastle(int index)
 {
@@ -2686,6 +2695,7 @@ bool combatManager::InCastle(int index)
 VA(0x00467490, 0x22)
 DC_ADDRESS(0x061180, 0x20)
 MAC_ADDRESS(0x073644, 0x38)
+OD_ADDRESS(0x4b9520, 0x32)
 DC_LOC(3475, 6)
 bool combatManager::LeftOfMoat(int index)
 {
@@ -2738,6 +2748,7 @@ unsigned char combatManager::ShotIsThroughWall(const army* shooter, int sourceIn
 VA(0x00467600, 0x23A)
 DC_ADDRESS(0x061284, 0x92)
 MAC_ADDRESS(0x07388c, 0x134)
+OD_ADDRESS(0x4b9730, 0x11f)
 DC_LOC(3531, 26)
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
@@ -3123,6 +3134,7 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
 VA(0x004686b0, 0x7B)
 DC_ADDRESS(0x0622bc, 0x9c)
 MAC_ADDRESS(0x074c18, 0x7c)
+OD_ADDRESS(0x4bab50, 0x88)
 DC_LOC(4041, 11)
 void combatManager::CombatSystemOptions()
 {
@@ -3136,6 +3148,7 @@ void combatManager::CombatSystemOptions()
 VA(0x00468730, 0x8E)
 DC_ADDRESS(0x062358, 0x74)
 MAC_ADDRESS(0x074c94, 0x7c)
+OD_ADDRESS(0x4bac00, 0xac)
 DC_LOC(4055, 13)
 void combatManager::RemoveArmyFromGrid(const army& a)
 {
@@ -3179,6 +3192,7 @@ void combatManager::PlaceArmyInGrid(const army& a, int hex)
 VA(0x00468860, 0x124)
 DC_ADDRESS(0x062478, 0xe8)
 MAC_ADDRESS(0x074dcc, 0x120)
+OD_ADDRESS(0x4bae00, 0x1a3)
 DC_LOC(4090, 60)
 void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 {
@@ -3457,6 +3471,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
 VA(0x004693a0, 0x9F)
 MAC_ADDRESS(0x075a1c, 0xc0)
+OD_ADDRESS(0x4bbdd0, 0xba)
 void combatManager::cheatKillSide(int side)
 {
     gpGame->bIsCheater = 1;
@@ -3511,6 +3526,7 @@ void combatManager::checkRebirth()
 VA(0x00469600, 0x6E)
 DC_ADDRESS(0x062db8, 0x94)
 MAC_ADDRESS(0x075c3c, 0x9c)
+OD_ADDRESS(0x4bc0f0, 0x8a)
 DC_LOC(4497, 16)
 bool combatManager::enemy_is_adjacent(const army* current_army, int grid_index,
                                     const army* excluded) const
@@ -3576,6 +3592,7 @@ void combatManager::UpdateArmyLuckAndMorale()
 VA(0x00469880, 0x190)
 DC_ADDRESS(0x062fe4, 0x282)
 MAC_ADDRESS(0x075f18, 0x214)
+OD_ADDRESS(0x4bc490, 0x1e6)
 DC_LOC(4583, 78)
 void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int facing,
                                 int dest_x, int dest_y,
@@ -3656,6 +3673,7 @@ bool combatManager::DoorCanBeLowered() const
 VA(0x00469a10, 0x80)
 DC_ADDRESS(0x0632c4, 0x98)
 MAC_ADDRESS(0x07618c, 0x78)
+OD_ADDRESS(0x4bc780, 0x6d)
 DC_LOC(4701, 22)
 bool combatManager::HexIsBlocked(int index) const
 {
@@ -3806,6 +3824,7 @@ void combatManager::RaiseSkeletons(int side)
 VA(0x00469fe0, 0x88)
 DC_ADDRESS(0x063648, 0xbc)
 MAC_ADDRESS(0x0767f0, 0xf0)
+OD_ADDRESS(0x4bcfb0, 0xde)
 DC_LOC(4863, 13)
 void combatManager::LearnSpellFromEagleEye(int side)
 {
@@ -3910,6 +3929,7 @@ void combatManager::markTowerForEffect(const army* tower)
 VA(0x0046a4a0, 0x71)
 DC_ADDRESS(0x063900, 0xc4)
 MAC_ADDRESS(0x076bc8, 0xac)
+OD_ADDRESS(0x4bd420, 0xbb)
 DC_LOC(4969, 11)
 bool combatManager::IsQuickCombat() const
 {

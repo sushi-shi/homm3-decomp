@@ -35,6 +35,7 @@ font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
 VA(0x004b5110, 0x67)
 DC_ADDRESS(0x0a1c94, 0x4e)
 MAC_ADDRESS(0x0c8d94, 0x7c)
+OD_ADDRESS(0x5320d0, 0x83)
 DC_LOC(50, 4)
 font::~font()
 {
@@ -66,6 +67,7 @@ int font::GetColor(font::TColor color_scheme, bool highlighted)
 VA(0x004b5180, 0x16)
 DC_ADDRESS(0x0a1d14, 0x44)
 MAC_ADDRESS(0x0c8e4c, 0x24)  // anchor-global
+OD_ADDRESS(0x532200, 0x27)
 DC_LOC(81, 3)
 void font::SetPalette(const TPalette16& new_palette)
 {
@@ -122,6 +124,7 @@ void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
 
 VA(0x004b5250, 0xC)
 MAC_ADDRESS(0x0c8f84, 0xc)
+OD_ADDRESS(0x5326a0, 0x21)
 unsigned int font::getSize() const
 {
     return m_dataSize + sizeof(font);
@@ -348,6 +351,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
 VA(0x004b57a0, 0x25)
 DC_ADDRESS(0x0a2420, 0x18)
 MAC_ADDRESS(0x0c9600, 0x28)
+OD_ADDRESS(0x5331a0, 0x3b)
 DC_LOC(413, 4)
 int font::GetCharacterWidth(unsigned char currChar) const
 {
@@ -358,6 +362,7 @@ int font::GetCharacterWidth(unsigned char currChar) const
 VA(0x004b57d0, 0x44)
 DC_ADDRESS(0x0a2438, 0x34)
 MAC_ADDRESS(0x0c9628, 0x68)
+OD_ADDRESS(0x5331f0, 0x96)
 DC_LOC(420, 6)
 long font::get_string_width(const char* arg) const
 {
@@ -383,6 +388,7 @@ long font::get_string_width(const char* arg) const
 VA(0x004b5820, 0xF2)
 DC_ADDRESS(0x0a246c, 0xe6)
 MAC_ADDRESS(0x0c9690, 0x14c)
+OD_ADDRESS(0x5332b0, 0x204)
 DC_LOC(435, 57)
 int font::LineLength(const char* str, int boxWidth) const
 {
@@ -432,6 +438,7 @@ int font::LineLength(const char* str, int boxWidth) const
 VA(0x004b5920, 0x64)
 DC_ADDRESS(0x0a2554, 0x74)
 MAC_ADDRESS(0x0c97dc, 0xac)
+OD_ADDRESS(0x533540, 0xce)
 DC_LOC(496, 29)
 int font::LineWidth(const char* text) const
 {
@@ -454,6 +461,7 @@ int font::LineWidth(const char* text) const
 VA(0x004b5990, 0x76)
 DC_ADDRESS(0x0a25c8, 0x86)
 MAC_ADDRESS(0x0c9888, 0xc4)
+OD_ADDRESS(0x533650, 0x106)
 DC_LOC(535, 33)
 int font::LongestLineWidth(const char* str) const
 {
@@ -504,6 +512,7 @@ int font::longest_word_length(const char* str) const
 VA(0x004b5a80, 0x110)
 DC_ADDRESS(0x0a26d4, 0xf0)
 MAC_ADDRESS(0x0c9a20, 0x158)
+OD_ADDRESS(0x5338d0, 0x204)
 DC_LOC(602, 60)
 int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 {
@@ -555,6 +564,7 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 // characters of a long word share a width slot at [ebp-0x34].
 VA(0x004b5b90, 0x3A5)
 MAC_ADDRESS(0x0c9b78, 0x270)  // anchor-member (fs.abc[' '] at this+0x1bc), retail-only
+OD_ADDRESS(0x533b60, 0x2b9)
 void font::fillLinesVector(const char* str, int boxWidth,
                            std::vector<std::string>& result)
 {

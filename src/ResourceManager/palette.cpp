@@ -41,6 +41,7 @@ static void HSVToRGB(float h, float s, float v,
 VA(0x00522650, 0x16)
 DC_ADDRESS(0x10a2a8, 0x48)
 MAC_ADDRESS(0x13b73c, 0x40)
+OD_ADDRESS(0x5df240, 0x2b)
 DC_LOC(56, 2)
 TPalette16::TPalette16()
     : resource(NULL, RType_null)
@@ -54,6 +55,7 @@ VA_COMPGEN(0x00522670, 0x21, SCALAR_DELETING_DTOR, TPalette16)
 VA(0x005226a0, 0x2D)
 DC_ADDRESS(0x10a2f0, 0x48)
 MAC_ADDRESS(0x13b77c, 0x68)
+OD_ADDRESS(0x5df2d0, 0x45)
 DC_LOC(61, 3)
 TPalette16::TPalette16(const unsigned short* data)
     : resource(NULL, RType_null)
@@ -64,6 +66,7 @@ TPalette16::TPalette16(const unsigned short* data)
 VA(0x005226d0, 0x9D)
 DC_ADDRESS(0x10a338, 0x72)
 MAC_ADDRESS(0x13b7e4, 0x88)
+OD_ADDRESS(0x5df330, 0x81)
 DC_LOC(67, 3)
 TPalette16::TPalette16(const TPalette24& p24, int rbits, int rshift,
                        int gbits, int gshift, int bbits, int bshift)
@@ -94,6 +97,7 @@ TPalette16::TPalette16(const tagRGBQUAD* quad, int rbits, int rshift,
 VA(0x00522770, 0x9F)
 DC_ADDRESS(0x10a498, 0x70)
 MAC_ADDRESS(0x13b86c, 0x84)
+OD_ADDRESS(0x5df520, 0x83)
 DC_LOC(86, 3)
 TPalette16::TPalette16(const char* name, const TPalette24& p24,
                        int rbits, int rshift, int gbits, int gshift,
@@ -109,6 +113,7 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24,
 VA(0x00522810, 0xC6)
 DC_ADDRESS(0x10a508, 0xd8)
 MAC_ADDRESS(0x13b8f0, 0x120)
+OD_ADDRESS(0x5df5d0, 0x108)
 DC_LOC(92, 20)
 TPalette16::TPalette16(const TPalette24& p24)
     : resource(NULL, RType_null)
@@ -192,6 +197,7 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24)
 VA(0x005228e0, 0x30)
 DC_ADDRESS(0x10a854, 0x4a)
 MAC_ADDRESS(0x13ba10, 0x68)
+OD_ADDRESS(0x5dfaf0, 0x48)
 DC_LOC(189, 3)
 TPalette16::TPalette16(const TPalette16* copy)
     : resource(NULL, RType_null)
@@ -202,6 +208,7 @@ TPalette16::TPalette16(const TPalette16* copy)
 VA(0x00522910, 0x21)
 DC_ADDRESS(0x10a8a0, 0x40)
 MAC_ADDRESS(0x13ba78, 0x48)
+OD_ADDRESS(0x5dfb50, 0x3b)
 DC_LOC(194, 7)
 TPalette16* TPalette16::operator=(const TPalette16* from)
 {
@@ -213,6 +220,7 @@ TPalette16* TPalette16::operator=(const TPalette16* from)
 VA(0x00522940, 0xB)
 DC_ADDRESS(0x10a8e0, 0x2e)
 MAC_ADDRESS(0x13bac0, 0x60)
+OD_ADDRESS(0x5dfba0, 0x24)
 DC_LOC(204, 2)
 TPalette16::~TPalette16()
 {
@@ -283,6 +291,7 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
 VA(0x00522950, 0xBE)
 DC_ADDRESS(0x10aa98, 0xac)
 MAC_ADDRESS(0x13bbc0, 0xe0)
+OD_ADDRESS(0x5dfee0, 0xdb)
 DC_LOC(288, 24)
 void TPalette16::Cycle(int begin, int end, int step)
 {
@@ -371,6 +380,7 @@ void TPalette16::AdjustHue(float hue, float amount)
 VA(0x00522a10, 0x122)
 DC_ADDRESS(0x10b1ec, 0x134)
 MAC_ADDRESS(0x13bca0, 0x160)
+OD_ADDRESS(0x5e0690, 0x162)
 DC_LOC(412, 38)
 void TPalette16::AdjustSaturation(float amount)
 {
@@ -435,6 +445,7 @@ void TPalette16::AdjustValue(float amount)
 
 VA(0x00522b40, 0x6)
 MAC_ADDRESS(0x13be00, 0x8)  // TPalette16 vtable 0x640368 slot 2
+OD_ADDRESS(0x5e0a10, 0x18)
 unsigned int TPalette16::getSize() const
 {
     return sizeof(*this);
@@ -446,6 +457,7 @@ unsigned int TPalette16::getSize() const
 VA(0x00522b50, 0x1F5)
 DC_ADDRESS(0x10b484, 0x328)
 MAC_ADDRESS(0x13be08, 0x274)
+OD_ADDRESS(0x5e0a30, 0x23b)
 DC_LOC(496, 71)
 void TPalette16::AdjustHSV(float hue, float hue_adjust,
                            float saturation_adjust, float value_adjust)
@@ -510,6 +522,7 @@ void TPalette16::AdjustHSV(float hue, float hue_adjust,
 VA(0x00522d50, 0xD6)
 DC_ADDRESS(0x10b7ac, 0xea)
 MAC_ADDRESS(0x13c07c, 0x170)
+OD_ADDRESS(0x5e0d00, 0x138)
 DC_LOC(571, 23)
 void TPalette16::Gray()
 {
@@ -539,6 +552,7 @@ void TPalette16::Gray()
 VA(0x00522e30, 0x16)
 DC_ADDRESS(0x10b898, 0x6c)
 MAC_ADDRESS(0x13c1ec, 0x40)  // null-name resource ctor + TPalette24 vtable
+OD_ADDRESS(0x5e0e90, 0x2b)
 DC_LOC(598, 2)
 TPalette24::TPalette24()
     : resource(NULL, RType_null)
@@ -550,6 +564,7 @@ VA_COMPGEN(0x00522e50, 0x21, SCALAR_DELETING_DTOR, TPalette24)
 VA(0x00522e80, 0x2D)
 DC_ADDRESS(0x10b904, 0x48)
 MAC_ADDRESS(0x13c22c, 0x68)
+OD_ADDRESS(0x5e0f20, 0x45)
 DC_LOC(603, 3)
 TPalette24::TPalette24(const unsigned char* data)
     : resource(NULL, RType_null)
@@ -560,6 +575,7 @@ TPalette24::TPalette24(const unsigned char* data)
 VA(0x00522eb0, 0x42)
 DC_ADDRESS(0x10b94c, 0x78)
 MAC_ADDRESS(0x13c294, 0x124)
+OD_ADDRESS(0x5e0f80, 0x8b)
 DC_LOC(609, 9)
 TPalette24::TPalette24(const TRGBA* rgba)
     : resource(NULL, RType_null)
@@ -588,6 +604,7 @@ TPalette24::TPalette24(const tagRGBQUAD* quad)
 VA(0x00522f00, 0x30)
 DC_ADDRESS(0x10ba3c, 0x4a)
 MAC_ADDRESS(0x13c3b8, 0x68)
+OD_ADDRESS(0x5e10e0, 0x48)
 DC_LOC(635, 3)
 TPalette24::TPalette24(const TPalette24* copy)
     : resource(NULL, RType_null)
@@ -598,6 +615,7 @@ TPalette24::TPalette24(const TPalette24* copy)
 VA(0x00522f30, 0x21)
 DC_ADDRESS(0x10ba88, 0x22)
 MAC_ADDRESS(0x13c420, 0x48)  // payload-only assignment; resource identity retained
+OD_ADDRESS(0x5e1140, 0x3b)
 DC_LOC(640, 7)
 TPalette24& TPalette24::operator=(const TPalette24& from)
 {
@@ -609,6 +627,7 @@ TPalette24& TPalette24::operator=(const TPalette24& from)
 VA(0x00522f60, 0x0b)
 DC_ADDRESS(0x10baac, 0x44)
 MAC_ADDRESS(0x13c468, 0x60)  // TPalette24 vtable 0x640374 + resource dtor tail
+OD_ADDRESS(0x5e1190, 0x24)
 DC_LOC(650, 2)
 TPalette24::~TPalette24()
 {
@@ -688,6 +707,7 @@ void TPalette24::Gray()
 
 VA(0x00522f70, 0x06)
 MAC_ADDRESS(0x13c4c8, 0x8)  // TPalette24 vtable 0x640374 slot 2
+OD_ADDRESS(0x5e1870, 0x18)
 unsigned int TPalette24::getSize() const
 {
     return sizeof(*this);
@@ -696,6 +716,7 @@ unsigned int TPalette24::getSize() const
 VA(0x00522f80, 0x20E)
 DC_ADDRESS(0x10bfd4, 0x39c)
 MAC_ADDRESS(0x13c4d0, 0x2c4)
+OD_ADDRESS(0x5e1890, 0x26d)
 DC_LOC(740, 82)
 void TPalette24::AdjustHSV(float hue, float hue_adjust,
                            float saturation_adjust, float value_adjust)
@@ -762,6 +783,7 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
 VA(0x00523190, 0x160)
 DC_ADDRESS(0x10c370, 0x1f2)
 MAC_ADDRESS(0x13c794, 0x1c8)
+OD_ADDRESS(0x5e1ba0, 0x1fb)
 DC_LOC(827, 32)
 static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
                      float* h, float* s, float* v)
@@ -808,6 +830,7 @@ static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
 VA(0x005232f0, 0x2EC)
 DC_ADDRESS(0x10c564, 0x34c)
 MAC_ADDRESS(0x13c95c, 0x248)
+OD_ADDRESS(0x5e1e20, 0x2a5)
 DC_LOC(862, 25)
 static void HSVToRGB(float h, float s, float v,
                      unsigned int* r, unsigned int* g, unsigned int* b)

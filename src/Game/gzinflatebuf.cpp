@@ -48,6 +48,7 @@ public:
     // (game 0x4d65e0, h3ccmped 0x425cb0, h3maped 0x449911); defined behind
     // the constructor it followed them (docs/vc6/emission-order.md).
     VA(0x004d65e0, 0xAF)
+    OD_ADDRESS(0x569070, 0x79)
     TDataError() : std::runtime_error(std::string()) {}
 };
 
@@ -261,6 +262,7 @@ void TGzInflateBuf::_putBackC(char c)
 // that copy constructor (0x4499bf); the game and the campaign editor expand
 // the constructor's calls and emit it behind underflow.
 VA(0x004d6ba0, 0x81)
+OD_ADDRESS(0x569190, 0x41)
 int TGzInflateBuf::_mustGetC()
 {
     int c = _getC();

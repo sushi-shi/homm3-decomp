@@ -232,6 +232,7 @@ static int getCreatureDwellingIndex(TCreatureType type)
 VA(0x0047b120, 0x5D)
 DC_ADDRESS(0x0718fc, 0x36)
 MAC_ADDRESS(0x088940, 0x3c)
+OD_ADDRESS(0x4d61d0, 0x3e)
 DC_LOC(213, 11)
 bool IsBaseCreature(TCreatureType monType)
 {
@@ -254,6 +255,7 @@ bool IsSiegeWeapon(TCreatureType creature)
 VA(0x0047b1a0, 0x71)
 DC_ADDRESS(0x071948, 0x20)
 MAC_ADDRESS(0x0889a0, 0x6c)
+OD_ADDRESS(0x4d6260, 0x52)
 DC_LOC(246, 5)
 TCreatureType UpgradedCreatureType(TCreatureType type)
 {
@@ -267,6 +269,7 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
 // SoD 3.1 /Od 0x4d62d0 form: the town type local.
 VA(0x0047B220, 0x6D)
 MAC_ADDRESS(0x088a0c, 0x64)
+OD_ADDRESS(0x4d62d0, 0x4c)
 TCreatureType downgradedCreatureType(TCreatureType type)
 {
     int creatureIndex = getCreatureDwellingIndex(type);
@@ -368,6 +371,7 @@ private:
 VA(0x0047b480, 0x322)
 DC_ADDRESS(0x071b40, 0x350)
 MAC_ADDRESS(0x088dec, 0x320)
+OD_ADDRESS(0x4d6850, 0x475)
 DC_LOC(416, 54)
 static void InitializeCreatureTypeTraits(int id,
     const std::vector<char*, std::allocator<char*> >& resource)

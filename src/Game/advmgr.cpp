@@ -205,6 +205,7 @@ VA_COMPGEN(0x00404a70, 0x14, BASIC_STRING_EOS, char)
 VA(0x00405d20, 0x60)
 DC_ADDRESS(0x005714, 0xb6)
 MAC_ADDRESS(0x005e04, 0xe8)
+OD_ADDRESS(0x4238f0, 0xb9)
 DC_LOC(336, 25)
 bool InitializeCreatureGeneratorNames()
 {
@@ -230,6 +231,7 @@ bool InitializeCreatureGeneratorNames()
 VA(0x00405d80, 0x30)
 DC_ADDRESS(0x0057cc, 0x62)
 MAC_ADDRESS(0x005ef4, 0xa0)
+OD_ADDRESS(0x4239e0, 0x64)
 DC_LOC(368, 13)
 bool InitializeExtraInfoText()
 {
@@ -253,6 +255,7 @@ DATA(0x00691250) const SLimitData advManager::mapLimits(8, 8, 615, 551);
 VA(0x00405de0, 0xD)
 DC_ADDRESS(0x005864, 0x22)
 MAC_ADDRESS(0x005f94, 0x2c)
+OD_ADDRESS(0x423b10, 0x22)
 DC_LOC(392, 3)
 BlackBoxData* ExtraInfoUnion::get_black_box() const
 {
@@ -262,6 +265,7 @@ BlackBoxData* ExtraInfoUnion::get_black_box() const
 VA(0x00405df0, 0x20)
 DC_ADDRESS(0x005888, 0x34)
 MAC_ADDRESS(0x005fc0, 0x24)
+OD_ADDRESS(0x423b40, 0x33)
 DC_LOC(400, 3)
 type_creature_bank& ExtraInfoUnion::get_creature_bank() const
 {
@@ -271,6 +275,7 @@ type_creature_bank& ExtraInfoUnion::get_creature_bank() const
 VA(0x00405e10, 0x1C)
 DC_ADDRESS(0x0058bc, 0x34)
 MAC_ADDRESS(0x005fe4, 0x20)
+OD_ADDRESS(0x423b80, 0x33)
 DC_LOC(408, 3)
 type_university* ExtraInfoUnion::get_university() const
 {
@@ -455,6 +460,7 @@ VA_COMPGEN(0x00406480, 0x59F, IMPLICIT_COPY_ASSIGN, hero)
 VA(0x00406a20, 0x1C7)
 DC_ADDRESS(0x005fc8, 0x204)
 MAC_ADDRESS(0x00649c, 0x1ac)  // anchor-callee + message payload
+OD_ADDRESS(0x424330, 0x1ae)
 DC_LOC(651, 23)
 void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
 {
@@ -486,6 +492,7 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
 VA(0x00406bf0, 0x1FA)
 DC_ADDRESS(0x0061cc, 0x25c)
 MAC_ADDRESS(0x0066ac, 0x1e4)  // anchor-vtable + town forward
+OD_ADDRESS(0x424550, 0x1eb)
 DC_LOC(677, 34)
 void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 {
@@ -928,6 +935,7 @@ void advManager::Close()
 VA(0x00407ac0, 0x44)
 DC_ADDRESS(0x00793c, 0x74)
 MAC_ADDRESS(0x008108, 0x78)
+OD_ADDRESS(0x4267c0, 0x76)
 DC_LOC(1217, 9)
 int advManager::InMapArea(int x, int y)
 {
@@ -958,6 +966,7 @@ void advManager::GetCursorSampleSet(int walkSpeed)
 VA(0x00407b10, 0x6F)
 DC_ADDRESS(0x007a04, 0x88)
 MAC_ADDRESS(0x0081f8, 0x60)  // field loads + four cross-TU call sites
+OD_ADDRESS(0x4268e0, 0x78)
 DC_LOC(1245, 4)
 type_point advManager::get_mouse_map_point() const
 {
@@ -1016,6 +1025,7 @@ type_point advManager::get_mouse_map_point() const
 VA(0x00407b80, 0xBF0)
 DC_ADDRESS(0x007a8c, 0xbb8)
 MAC_ADDRESS(0x008258, 0xa44)  // anchor-global
+OD_ADDRESS(0x426980, 0x7fc)
 DC_LOC(1253, 241)
 NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
 {
@@ -1637,6 +1647,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 VA(0x004097e0, 0x290)
 DC_ADDRESS(0x009330, 0x2e4)
 MAC_ADDRESS(0x009a30, 0x23c)
+OD_ADDRESS(0x428860, 0x216)
 DC_LOC(1939, 84)
 int advManager::ProcessSelect(const message& msg, type_point& trigger_point, NewmapCell*& peventCell)
 {
@@ -2244,6 +2255,7 @@ static void set_windmill_help_text(
 // are the same).
 VA(0x0040abe0, 0x37D)
 MAC_ADDRESS(0x00b018, 0x290)
+OD_ADDRESS(0x42a3d0, 0x1fd)
 std::string getArmyHelpText(const armyGroup* source,
                               bool showFullList)
 {
@@ -2314,6 +2326,7 @@ type_cell_adjuster::~type_cell_adjuster()
 VA(0x0040afb0, 0x12F)
 DC_ADDRESS(0x00bf1c, 0x11c)
 MAC_ADDRESS(0x00bf7c, 0x158)
+OD_ADDRESS(0x42a730, 0x109)
 DC_LOC(3072, 34)
 NewmapCell* type_cell_adjuster::get_trigger_cell(NewmapCell* map_cell, int x, int y)
 {
@@ -3604,6 +3617,7 @@ type_adventure_cursor advManager::get_garrison_cursor(NewmapCell* currCell)
 VA(0x0040e280, 0xD3)
 DC_ADDRESS(0x00f2c0, 0xe8)
 MAC_ADDRESS(0x00e4d8, 0x110)
+OD_ADDRESS(0x42f280, 0x10c)
 DC_LOC(4530, 23)
 type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 {
@@ -3874,6 +3888,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
 VA(0x0040ec80, 0xA)
 DC_ADDRESS(0x00fd6c, 0x16)
 MAC_ADDRESS(0x00f07c, 0xc)
+OD_ADDRESS(0x430030, 0x1f)
 DC_LOC(4831, 4)
 void advManager::Reseed(int targetX, int targetY)
 {
@@ -4028,6 +4043,7 @@ DATA(0x00691648) message USMsg;
 VA(0x0040f270, 0x7D)
 DC_ADDRESS(0x010520, 0x120)
 MAC_ADDRESS(0x00f6f0, 0xb8)
+OD_ADDRESS(0x430740, 0x97)
 DC_LOC(4983, 16)
 void advManager::UpdateScreen(int bAllowIntermediateMouse, int bForceDraw)
 {
@@ -4051,6 +4067,7 @@ void advManager::UpdateScreen(int bAllowIntermediateMouse, int bForceDraw)
 VA(0x0040f2f0, 0xF8)
 DC_ADDRESS(0x010640, 0x148)
 MAC_ADDRESS(0x00f7a8, 0x1a0)
+OD_ADDRESS(0x430800, 0xe3)
 DC_LOC(5002, 12)
 void advManager::DrawAdventureMapGems()
 {
@@ -4192,6 +4209,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
 VA(0x0040f870, 0x43)
 DC_ADDRESS(0x010c9c, 0x56)
 MAC_ADDRESS(0x00ff28, 0x4c)
+OD_ADDRESS(0x4311b0, 0x65)
 DC_LOC(5223, 3)
 void advManager::CompleteDraw(bool bForceDraw)
 {
@@ -4301,6 +4319,7 @@ bool advManager::ScanForHeroOrBoat(int srcX, int srcY, int z,
 VA(0x0040fca0, 0x7A)
 DC_ADDRESS(0x011238, 0x64)
 MAC_ADDRESS(0x0103cc, 0x70)
+OD_ADDRESS(0x431920, 0x97)
 DC_LOC(5614, 17)
 bool hasFlag(int objType)
 {
@@ -4370,6 +4389,7 @@ int GetFlaggedObjectOwner(NewmapCell* thisCell)
 VA(0x0040fe30, 0x484)
 DC_ADDRESS(0x011424, 0x534)
 MAC_ADDRESS(0x01056c, 0x560)
+OD_ADDRESS(0x431c00, 0x3c0)
 DC_LOC(5688, 81)
 void advManager::DrawHeroPart(int part, TDrawParts& heroParts, int baseX,
                               int baseY, int tilex, int tiley, int tilew,
@@ -4437,6 +4457,7 @@ void advManager::DrawHeroPart(int part, TDrawParts& heroParts, int baseX,
 VA(0x004102c0, 0x494)
 DC_ADDRESS(0x011958, 0x54c)
 MAC_ADDRESS(0x010acc, 0x57c)
+OD_ADDRESS(0x432230, 0x3da)
 DC_LOC(5773, 86)
 void advManager::DrawHeroPartShadow(int part, TDrawParts& heroParts,
                                     int baseX, int baseY, int tilex,
@@ -5007,6 +5028,7 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
 VA(0x00411b80, 0x1D7)
 DC_ADDRESS(0x013890, 0x1d4)
 MAC_ADDRESS(0x012620, 0x1cc)  // MAC_ABSTRACTION_FROM(tokens1:aa6d92caff70,53.6957): named river-flip bitfields replace the shift/mask reads; masked shape rises from 84 to 112 of 115 retail instructions, leaving CW register numbering.
+OD_ADDRESS(0x4344c0, 0x1b5)
 DC_LOC(6441, 55)
 void advManager::DrawRiver(int srcX, int srcY, int z, int destX, int destY)
 {
@@ -5060,6 +5082,7 @@ void advManager::DrawRiver(int srcX, int srcY, int z, int destX, int destY)
 VA(0x00411d60, 0x1EC)
 DC_ADDRESS(0x013a64, 0x204)
 MAC_ADDRESS(0x0127ec, 0x1d8)  // MAC_ABSTRACTION_FROM(tokens1:9e801879380c,50.2119): named road-flip bitfields replace the shift/mask reads; masked shape rises from 84 to 94 of 118 retail instructions, leaving CW register numbering.
+OD_ADDRESS(0x434780, 0x1d0)
 DC_LOC(6504, 61)
 void advManager::DrawRoad(int srcX, int srcY, int z, int destX, int destY)
 {
@@ -5116,6 +5139,7 @@ void advManager::DrawRoad(int srcX, int srcY, int z, int destX, int destY)
 VA(0x00411f50, 0x15F)
 DC_ADDRESS(0x013c68, 0x1c0)
 MAC_ADDRESS(0x0129c4, 0x19c)
+OD_ADDRESS(0x4349d0, 0x198)
 DC_LOC(6573, 53)
 void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
                                  int destY)
@@ -5172,6 +5196,7 @@ void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
 VA(0x004120b0, 0x162)
 DC_ADDRESS(0x013e28, 0x19e)
 MAC_ADDRESS(0x012b60, 0x198)
+OD_ADDRESS(0x434c60, 0x198)
 DC_LOC(6637, 52)
 void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
 {
@@ -5226,6 +5251,7 @@ void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
 VA(0x00412220, 0x248)
 DC_ADDRESS(0x013fc8, 0x316)
 MAC_ADDRESS(0x012cf8, 0x2d0)
+OD_ADDRESS(0x434e60, 0x2af)
 DC_LOC(6699, 97)
 void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
 {
@@ -5406,6 +5432,7 @@ void advManager::DrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 VA(0x00412900, 0x2CB)
 DC_ADDRESS(0x0147c4, 0x342)
 MAC_ADDRESS(0x0133d4, 0x324)
+OD_ADDRESS(0x435720, 0x300)
 DC_LOC(6911, 106)
 void advManager::DrawGround(int srcX, int srcY, int z, int destX, int destY)
 {
@@ -5497,6 +5524,7 @@ NewmapCell* advManager::GetCell(int x, int y, int z)
 VA(0x00412bd0, 0x6C)
 DC_ADDRESS(0x014b90, 0x5a)
 MAC_ADDRESS(0x013770, 0xbc)
+OD_ADDRESS(0x435b60, 0x48)
 DC_LOC(7026, 5)
 NewmapCell* advManager::GetCell(type_point point)
 {
@@ -5942,6 +5970,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
 VA(0x00413790, 0x27)
 DC_ADDRESS(0x015f7c, 0x5e)
 MAC_ADDRESS(0x0145a0, 0x48)
+OD_ADDRESS(0x437330, 0x3b)
 DC_LOC(7537, 4)
 void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
                              bool view_mines, bool view_heroes, bool view_towns)
@@ -7076,6 +7105,7 @@ void advManager::ClearBottomView()
 VA(0x00415d60, 0x78)
 DC_ADDRESS(0x018c84, 0xb4)
 MAC_ADDRESS(0x016600, 0xb0)
+OD_ADDRESS(0x43ab90, 0xc9)
 DC_LOC(8822, 39)
 void advManager::OverrideBottomView(advManager::EBottomViewType view, int time)
 {
@@ -7171,6 +7201,7 @@ void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate
 VA(0x00415f20, 0x87)
 DC_ADDRESS(0x018f48, 0x7c)
 MAC_ADDRESS(0x016864, 0x88)
+OD_ADDRESS(0x43af30, 0xb1)
 DC_LOC(8935, 12)
 bool advManager::UpdBottomViewEnemyTurn(bool force_update)
 {
@@ -7189,6 +7220,7 @@ bool advManager::UpdBottomViewEnemyTurn(bool force_update)
 VA(0x00415fb0, 0xB0)
 DC_ADDRESS(0x018fc4, 0xd4)
 MAC_ADDRESS(0x0168ec, 0xa4)
+OD_ADDRESS(0x43b010, 0xd4)
 DC_LOC(8950, 15)
 bool advManager::UpdBottomViewNewTurn(bool force_update)
 {
@@ -7208,6 +7240,7 @@ bool advManager::UpdBottomViewNewTurn(bool force_update)
 VA(0x00416060, 0xF7)
 DC_ADDRESS(0x019098, 0x62)
 MAC_ADDRESS(0x016990, 0x8c)  // anchor-global
+OD_ADDRESS(0x43b120, 0x6b)
 DC_LOC(8968, 9)
 void advManager::BVResMsg(const char* cMsg, int iResType, int iResQty)
 {
@@ -7222,6 +7255,7 @@ void advManager::BVResMsg(const char* cMsg, int iResType, int iResQty)
 VA(0x00416160, 0xAF)
 DC_ADDRESS(0x0190fc, 0x96)
 MAC_ADDRESS(0x016a1c, 0x94)
+OD_ADDRESS(0x43b1b0, 0xd8)
 DC_LOC(8979, 13)
 bool advManager::UpdBottomViewResMsg(bool force_update)
 {
@@ -7239,6 +7273,7 @@ bool advManager::UpdBottomViewResMsg(bool force_update)
 VA(0x00416210, 0xD7)
 DC_ADDRESS(0x019194, 0x3c)
 MAC_ADDRESS(0x016ab0, 0x74)  // anchor-global
+OD_ADDRESS(0x43b2c0, 0x44)
 DC_LOC(8994, 6)
 void advManager::BVMessage(const char* cMsg)
 {
@@ -7250,6 +7285,7 @@ void advManager::BVMessage(const char* cMsg)
 VA(0x004162f0, 0xA1)
 DC_ADDRESS(0x0191d0, 0xaa)
 MAC_ADDRESS(0x016b24, 0x8c)
+OD_ADDRESS(0x43b320, 0xc1)
 DC_LOC(9002, 11)
 bool advManager::UpdBottomViewMessage(bool force_update)
 {
@@ -7266,6 +7302,7 @@ bool advManager::UpdBottomViewMessage(bool force_update)
 VA(0x004163a0, 0xA6)
 DC_ADDRESS(0x01927c, 0x8e)
 MAC_ADDRESS(0x016bb0, 0x98)
+OD_ADDRESS(0x43b420, 0xc7)
 DC_LOC(9016, 13)
 bool advManager::UpdBottomViewKingdom(bool force_update)
 {
@@ -7282,6 +7319,7 @@ bool advManager::UpdBottomViewKingdom(bool force_update)
 VA(0x00416450, 0x9A)
 DC_ADDRESS(0x01930c, 0x7c)
 MAC_ADDRESS(0x016c48, 0x88)
+OD_ADDRESS(0x43b520, 0xb8)
 DC_LOC(9032, 12)
 bool advManager::UpdBottomViewHero(bool force_update)
 {
@@ -7297,6 +7335,7 @@ bool advManager::UpdBottomViewHero(bool force_update)
 VA(0x004164f0, 0x9A)
 DC_ADDRESS(0x019388, 0x98)
 MAC_ADDRESS(0x016cd0, 0x88)
+OD_ADDRESS(0x43b610, 0xb8)
 DC_LOC(9046, 12)
 bool advManager::UpdBottomViewTown(bool force_update)
 {
@@ -7483,6 +7522,7 @@ void advManager::TownQuickView(int townId, int x, int y,
 VA(0x00416f80, 0x1CD)
 DC_ADDRESS(0x019cdc, 0x1a4)
 MAC_ADDRESS(0x017644, 0x16c)  // anchor-callee
+OD_ADDRESS(0x43c170, 0x14f)
 DC_LOC(9243, 36)
 void advManager::garrison_quick_view(int id, int x, int y)
 {
@@ -7520,6 +7560,7 @@ long AI_approximate_strength(const hero* current_hero);
 VA(0x00417150, 0x2C9)
 DC_ADDRESS(0x019e80, 0x3b0)
 MAC_ADDRESS(0x0177b0, 0x388)
+OD_ADDRESS(0x43c320, 0x36e)
 DC_LOC(9284, 63)
 void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
 {
@@ -7585,6 +7626,7 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
 VA(0x00417420, 0x146)
 DC_ADDRESS(0x01a230, 0x180)
 MAC_ADDRESS(0x017b38, 0x18c)
+OD_ADDRESS(0x43c770, 0x15f)
 DC_LOC(9349, 37)
 void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
 {
@@ -7618,6 +7660,7 @@ void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
 VA(0x00417570, 0x2A)
 DC_ADDRESS(0x01a3b0, 0x3e)
 MAC_ADDRESS(0x017cc4, 0x54)
+OD_ADDRESS(0x43c990, 0x3c)
 DC_LOC(9388, 6)
 void advManager::DeactivateCurrTown(bool waitingPlayer)
 {
@@ -7630,6 +7673,7 @@ void advManager::DeactivateCurrTown(bool waitingPlayer)
 VA(0x004175a0, 0x3A)
 DC_ADDRESS(0x01a3f0, 0x50)
 MAC_ADDRESS(0x017d18, 0x60)
+OD_ADDRESS(0x43c9e0, 0x51)
 DC_LOC(9396, 8)
 void advManager::DeactivateCurrHero(bool waitingPlayer)
 {
@@ -7643,6 +7687,7 @@ void advManager::DeactivateCurrHero(bool waitingPlayer)
 VA(0x004175e0, 0x9D)
 DC_ADDRESS(0x01a440, 0xde)
 MAC_ADDRESS(0x017d78, 0xe0)
+OD_ADDRESS(0x43ca50, 0xc1)
 DC_LOC(9406, 26)
 void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_changes)
 {
@@ -8055,6 +8100,7 @@ void advManager::CheckLoadSample(e_looping_sound_id id_num)
 VA(0x00418620, 0x5E4)
 DC_ADDRESS(0x01b5a8, 0x866)
 MAC_ADDRESS(0x018d38, 0x55c)  // anchor-global
+OD_ADDRESS(0x43def0, 0x90e)
 DC_LOC(9945, 425)
 e_looping_sound_id advManager::GetSoundId(int x, int y, int z)
 {
@@ -8334,6 +8380,7 @@ void advManager::InsertSound(int x, int y, int z, int soundPriority,
 VA(0x00418dd0, 0x4DF)
 DC_ADDRESS(0x01c05c, 0x426)
 MAC_ADDRESS(0x019480, 0x3c8)
+OD_ADDRESS(0x43ed10, 0x35f)
 DC_LOC(10436, 88)
 void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
 {
@@ -8412,6 +8459,7 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
 VA(0x00419300, 0x14C)
 DC_ADDRESS(0x01c484, 0xfc)
 MAC_ADDRESS(0x019848, 0x110)
+OD_ADDRESS(0x43f150, 0xc3)
 DC_LOC(10526, 30)
 void advManager::HideRoute(int bUpdateScreen, int bRemoveTarget,
                            int bChangeButton)
@@ -8463,6 +8511,7 @@ void advManager::CheckDimHero()
 VA(0x00419450, 0x43)
 DC_ADDRESS(0x01c5ec, 0x5e)
 MAC_ADDRESS(0x019a20, 0x78)
+OD_ADDRESS(0x43f2f0, 0x61)
 DC_LOC(10571, 6)
 void advManager::CheckDimNextHeroBut()
 {
@@ -8484,6 +8533,7 @@ void advManager::CheckDimNextHeroBut()
 VA(0x004194a0, 0xC7)
 DC_ADDRESS(0x01c64c, 0x104)
 MAC_ADDRESS(0x019a98, 0x148)
+OD_ADDRESS(0x43f370, 0xed)
 DC_LOC(10579, 28)
 void advManager::SeedTo(type_point target)
 {
@@ -8516,6 +8566,7 @@ void advManager::SeedTo(type_point target)
 VA(0x00419570, 0x49)
 DC_ADDRESS(0x01c750, 0x92)
 MAC_ADDRESS(0x019be0, 0x68)
+OD_ADDRESS(0x43f4a0, 0x59)
 DC_LOC(10609, 10)
 void advManager::ForceNewHover()
 {
@@ -8531,6 +8582,7 @@ void advManager::ForceNewHover()
 VA(0x004195c0, 0x258)
 DC_ADDRESS(0x01c7e4, 0x324)
 MAC_ADDRESS(0x019c48, 0x208)  // anchor-callee
+OD_ADDRESS(0x43f510, 0x241)
 DC_LOC(10624, 68)
 void advManager::ScreenScroll(int iDir, int bChangeMouse)
 {
@@ -8780,6 +8832,7 @@ void PopupPlayerTurnInfo()
 VA(0x00419e00, 0x300)
 DC_ADDRESS(0x01d30c, 0x3e0)
 MAC_ADDRESS(0x01a4b8, 0x39c)
+OD_ADDRESS(0x4401d0, 0x30c)
 DC_LOC(10898, 87)
 void advManager::StartLocalPlayerTurn()
 {
@@ -8849,6 +8902,7 @@ void advManager::StartLocalPlayerTurn()
 VA(0x0041a100, 0xD9)
 DC_ADDRESS(0x01d6ec, 0x118)
 MAC_ADDRESS(0x01a854, 0xcc)
+OD_ADDRESS(0x440640, 0xec)
 DC_LOC(10987, 32)
 void advManager::LoadRemote(bool makeOrig)
 {
@@ -9048,6 +9102,7 @@ bool advManager::FindAdjacentMonster(type_point point, type_point& result, type_
 VA(0x0041a660, 0xEB)
 DC_ADDRESS(0x01dde4, 0x196)
 MAC_ADDRESS(0x01b1d0, 0x160)
+OD_ADDRESS(0x440f40, 0x153)
 DC_LOC(11155, 37)
 void ComputeAdvNetControl()
 {
@@ -9111,6 +9166,7 @@ int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit)
 VA(0x0041a7f0, 0x307)
 DC_ADDRESS(0x01e068, 0x2f8)
 MAC_ADDRESS(0x01b408, 0x2b0)  // anchor-callee
+OD_ADDRESS(0x441210, 0x286)
 DC_LOC(11220, 64)
 void advManager::ViewPuzzle()
 {
@@ -9168,6 +9224,7 @@ void advManager::PuzzleDraw(int startX, int startY, int z, int ultX, int ultY)
 VA(0x0041ab00, 0xF8)
 DC_ADDRESS(0x01e448, 0x150)
 MAC_ADDRESS(0x01b798, 0x12c)
+OD_ADDRESS(0x441680, 0x121)
 DC_LOC(11310, 40)
 void advManager::DoAdventureOptions()
 {
@@ -9342,6 +9399,7 @@ unsigned short* advManager::GetRouteArrayPtr(int x, int y, int z)
 VA(0x0041b040, 0x9A)
 DC_ADDRESS(0x01ebf4, 0x8c)
 MAC_ADDRESS(0x01bd60, 0xa0)
+OD_ADDRESS(0x441e40, 0xce)
 DC_LOC(11521, 5)
 CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
                      unsigned winType)
@@ -9372,6 +9430,7 @@ MAC_COMPGEN_ADDRESS(0x01be00, 0x60, IMPLICIT_DTOR, CHeroWindowEx)
 VA(0x0041b120, 0x67)
 DC_ADDRESS(0x0034c8, 0x18)
 MAC_ADDRESS(0x01be60, 0x9c)
+OD_ADDRESS(0x441fd0, 0x7d)
 DC_LOC(1445, 1)  // adventuremapwindow.cpp
 CAdvPopup::~CAdvPopup()
 {
@@ -9387,6 +9446,7 @@ CAdvPopup::~CAdvPopup()
 VA(0x0041b190, 0x2D)
 DC_ADDRESS(0x01ec80, 0x32)
 MAC_ADDRESS(0x01befc, 0x30)  // CAdvPopup vtable 0x63a6a8 slot 14
+OD_ADDRESS(0x442070, 0x49)
 DC_LOC(11528, 9)
 int CAdvPopup::ExitDialog(message& msg)
 {
@@ -9403,6 +9463,7 @@ int CAdvPopup::ExitDialog(message& msg)
 VA(0x0041b1c0, 0x87)
 DC_ADDRESS(0x01ecb4, 0xf4)
 MAC_ADDRESS(0x01bf2c, 0x108)  // CAdvPopup vtable 0x63a6a8 slot 9
+OD_ADDRESS(0x4420d0, 0xb7)
 DC_LOC(11539, 35)
 int CAdvPopup::WindowHandler(message& msg)
 {

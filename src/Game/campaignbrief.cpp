@@ -55,6 +55,7 @@ DATA(0x00694de0) bool bSetupFlash;
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor)
+OD_ADDRESS(0x4a1f00, 0x237)
 DC_LOC(392, 42)
 void TCampaignBrief::Select(int which)
 {
@@ -110,6 +111,7 @@ void TCampaignBrief::Select(int which)
 // AddBonusIcons, the first function to take their addresses.
 VA(0x00457f70, 0x49)
 MAC_ADDRESS(0x064274, 0x94)
+OD_ADDRESS(0x4a25f0, 0x74)
 int decreaseCampaignDifficulty(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -127,6 +129,7 @@ int decreaseCampaignDifficulty(message& msg)
 // Complete-only.
 VA(0x00457fc0, 0x49)
 MAC_ADDRESS(0x064308, 0x94)
+OD_ADDRESS(0x4a2690, 0x74)
 int increaseCampaignDifficulty(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -238,6 +241,7 @@ int playerSlot;
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity
+OD_ADDRESS(0x4a29d0, 0x143)
 DC_LOC(481, 36)
 void TCampaignBrief::UpdateAllyEnemyFlags()
 {
@@ -402,6 +406,7 @@ void TCampaignBrief::AddBonusIcons()
 VA(0x00458d40, 0x297)
 DC_ADDRESS(0x058c00, 0x1ac)
 MAC_ADDRESS(0x0650a4, 0x2f0)  // Select callee, dc-order-map after AddBonusIcons
+OD_ADDRESS(0x4a3940, 0x2f9)
 DC_LOC(520, 62)
 void TCampaignBrief::UpdateBonusIcons()
 {
@@ -456,6 +461,7 @@ void TCampaignBrief::UpdateBonusIcons()
 
 VA(0x00458fe0, 0x2C)
 MAC_ADDRESS(0x065394, 0x3c)
+OD_ADDRESS(0x4a3dd0, 0x4a)
 std::string TCampaignBrief::ScenarioStruct::getBonusText(
     CampaignHeaderStruct* campaign, int option)
 {
@@ -468,6 +474,7 @@ std::string TCampaignBrief::ScenarioStruct::getBonusText(
 // returns and the hasVariableDifficulty getter are /Od's form.
 VA(0x00459010, 0xB0)
 MAC_ADDRESS(0x0653d0, 0x148)
+OD_ADDRESS(0x4a3e30, 0x128)
 void TCampaignBrief::updateDifficultyButtons()
 {
     int selected = m_selectedScenario;
@@ -584,6 +591,7 @@ void TCampaignBrief::updateDifficultyButtons()
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
+OD_ADDRESS(0x4a3fd0, 0x1812)
 DC_LOC(764, 244)
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
@@ -949,6 +957,7 @@ VA_COMPGEN(0x0045DA40, 0x21, SCALAR_DELETING_DTOR,
 VA(0x0045afb0, 0x18F)
 DC_ADDRESS(0x05a11c, 0x198)
 MAC_ADDRESS(0x0677d4, 0x164)
+OD_ADDRESS(0x4a6720, 0x197)
 DC_LOC(1011, 40)
 TCampaignBrief::~TCampaignBrief()
 {
@@ -994,6 +1003,7 @@ int TCampaignBrief::convertID2HelpID(int id) const
 VA(0x0045b1b0, 0x28)
 DC_ADDRESS(0x05a308, 0x1a)
 MAC_ADDRESS(0x0679a0, 0x50)
+OD_ADDRESS(0x4a6a20, 0x41)
 DC_LOC(1071, 3)
 void TCampaignBrief::DoModal()
 {
@@ -1019,6 +1029,7 @@ void TCampaignBrief::DoModal()
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
+OD_ADDRESS(0x4a6a80, 0x825)
 DC_LOC(1076, 316)
 static int CampaignBriefHandler(message& msg)
 {
@@ -1281,6 +1292,7 @@ static int CampaignBriefHandler(message& msg)
 VA(0x0045bc10, 0xC0)
 DC_ADDRESS(0x05ab48, 0x3a)
 MAC_ADDRESS(0x06824c, 0x94)
+OD_ADDRESS(0x4a7570, 0xd9)
 DC_LOC(1401, 5)
 std::string get_campaign_name()
 {

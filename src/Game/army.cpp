@@ -62,6 +62,7 @@ DATA(0x00693858) int giWalkingYMod = 0;
 VA(0x0043d250, 0x1A8)
 DC_ADDRESS(0x0436b8, 0xf4)
 MAC_ADDRESS(0x048b38, 0x1ac)  // anchor-global + member-construction run
+OD_ADDRESS(0x478a10, 0x1c7)
 DC_LOC(52, 20)
 army::army()
 {
@@ -87,6 +88,7 @@ army::army()
 
 VA(0x0043d400, 0x136)
 MAC_ADDRESS(0x048cf0, 0x140)
+OD_ADDRESS(0x478c50, 0xd1)
 army::~army()
 {
 }
@@ -114,6 +116,7 @@ void army::set_retaliation_count()
 VA(0x0043d540, 0x34)
 DC_ADDRESS(0x043830, 0x3a)
 MAC_ADDRESS(0x048ec4, 0x68)
+OD_ADDRESS(0x478e30, 0x5f)
 DC_LOC(93, 6)
 void army::play_sample(army::TSampleID id)
 {
@@ -126,6 +129,7 @@ void army::play_sample(army::TSampleID id)
 VA(0x0043d580, 0x37)
 DC_ADDRESS(0x04386c, 0x3c)
 MAC_ADDRESS(0x048f2c, 0x6c)
+OD_ADDRESS(0x478eb0, 0x62)
 DC_LOC(101, 6)
 void army::stop_sample(army::TSampleID id)
 {
@@ -154,6 +158,7 @@ inline void army::WaitSample(army::TSampleID which)
 VA(0x0043d5c0, 0x166)
 DC_ADDRESS(0x0438e8, 0xc8)
 MAC_ADDRESS(0x049008, 0x100)  // anchor-bracket + arity
+OD_ADDRESS(0x478fb0, 0x123)
 DC_LOC(117, 27)
 void army::InitClean()
 {
@@ -184,6 +189,7 @@ void army::InitClean()
 VA(0x0043d730, 0x17D)
 DC_ADDRESS(0x0439b0, 0x3ea)
 MAC_ADDRESS(0x049108, 0x1d8)
+OD_ADDRESS(0x479120, 0x209)
 DC_LOC(150, 105)
 void army::initialize(TCreatureType type, long number, const hero* owner,
                       long new_group, long new_index, long new_grid_index)
@@ -232,12 +238,13 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     poison_penalty = 1.0f;
 }
 
-VA(0x0043d8b0, 0x135)
-DC_ADDRESS(0x043d9c, 0xe4)
 // DC records hexcell& back_cell. Both side stores read group
 // directly: DC Init has no get_owning_side call.
 // Complete/Mac add_aura precedes retaliation setup, unlike the older DC order.
+VA(0x0043d8b0, 0x135)
+DC_ADDRESS(0x043d9c, 0xe4)
 MAC_ADDRESS(0x0492e0, 0x13c)
+OD_ADDRESS(0x4793d0, 0x121)
 DC_LOC(261, 24)
 void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
                 int inIndex, int iGridIndex, int iOrigPos)
@@ -268,6 +275,7 @@ void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
 VA(0x0043d9f0, 0x525)
 DC_ADDRESS(0x043e80, 0x3ca)
 MAC_ADDRESS(0x04941c, 0x774)
+OD_ADDRESS(0x479540, 0x5f7)
 DC_LOC(288, 186)
 void army::LoadResources()
 {
@@ -457,6 +465,7 @@ void army::LoadResources()
 VA(0x0043df20, 0xDD)
 DC_ADDRESS(0x044318, 0x9c)
 MAC_ADDRESS(0x049b90, 0x150)
+OD_ADDRESS(0x479d20, 0x106)
 DC_LOC(507, 30)
 void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                    const town* ownerTown, const hero* otherHero,
@@ -499,6 +508,7 @@ void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
 VA(0x0043e000, 0x139)
 DC_ADDRESS(0x0443b4, 0xf4)
 MAC_ADDRESS(0x049ce0, 0x1f4)
+OD_ADDRESS(0x479ee0, 0x18f)
 DC_LOC(540, 52)
 void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                      const town* ownerTown, const hero* otherHero,
@@ -575,6 +585,7 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
 VA(0x0043e140, 0x8C0)
 DC_ADDRESS(0x0444a8, 0x8a6)
 MAC_ADDRESS(0x049ed4, 0x810)  // anchor-global
+OD_ADDRESS(0x47a0e0, 0xbd2)
 DC_LOC(596, 287)
 void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
 {
@@ -825,6 +836,7 @@ bool add_item(army_array& array, army* arg)
 VA(0x0043ea00, 0x67)
 DC_ADDRESS(0x044ec0, 0x4a)
 MAC_ADDRESS(0x04a88c, 0x78)
+OD_ADDRESS(0x47b130, 0x59)
 DC_LOC(930, 10)
 void erase_item(army_array& array, const army* arg)
 {
@@ -845,6 +857,7 @@ void erase_item(army_array& array, const army* arg)
 VA(0x0043ea70, 0x1DD)
 DC_ADDRESS(0x044f0c, 0xf2)
 MAC_ADDRESS(0x04a904, 0x180)
+OD_ADDRESS(0x47b1a0, 0x170)
 DC_LOC(948, 34)
 void army::add_aura()
 {
@@ -885,6 +898,7 @@ void army::add_aura()
 VA(0x0043ec50, 0x1B4)
 DC_ADDRESS(0x045000, 0xbc)
 MAC_ADDRESS(0x04aa84, 0xa8)
+OD_ADDRESS(0x47b370, 0xc2)
 DC_LOC(988, 17)
 void army::remove_aura()
 {
@@ -908,6 +922,7 @@ void army::remove_aura()
 VA(0x0043ee10, 0x1C2)
 DC_ADDRESS(0x0450bc, 0xa6)
 MAC_ADDRESS(0x04ab2c, 0xc4)
+OD_ADDRESS(0x47b470, 0x101)
 DC_LOC(1010, 19)
 void army::remove_binding()
 {
@@ -932,6 +947,7 @@ void army::remove_binding()
 VA(0x0043efe0, 0xCF)
 DC_ADDRESS(0x045164, 0xa0)
 MAC_ADDRESS(0x04abf0, 0x118)  // DC reads the side directly; Mac 0x4ac24's load is the same field read.
+OD_ADDRESS(0x47b5c0, 0xc7)
 DC_LOC(1034, 20)
 bool army::set_inside_area_effect(bool arg)
 {
@@ -975,6 +991,7 @@ void army::EndWalk()
 VA(0x0043f0b0, 0x206)
 DC_ADDRESS(0x045254, 0x172)
 MAC_ADDRESS(0x04ad94, 0x20c)
+OD_ADDRESS(0x47b800, 0x1cc)
 DC_LOC(1087, 79)
 void army::Walk(int direction, bool end_walk, bool initial_walk)
 {
@@ -1307,6 +1324,7 @@ void army::range_attack(army* armyToAttack)
 VA(0x00440160, 0x1A6)
 DC_ADDRESS(0x045e70, 0x150)
 MAC_ADDRESS(0x04bd10, 0x1a0)
+OD_ADDRESS(0x47cd30, 0x1e8)
 DC_LOC(1541, 68)
 void army::range_attack()
 {
@@ -1386,6 +1404,7 @@ long army::get_counter_clockwise(long direction) const
 VA(0x00440310, 0x1EB)
 DC_ADDRESS(0x046050, 0x150)
 MAC_ADDRESS(0x04bf70, 0x1fc)
+OD_ADDRESS(0x47d0a0, 0x18e)
 DC_LOC(1665, 46)
 void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
                                 long* fire_damage)
@@ -1441,6 +1460,7 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
 VA(0x00440500, 0x4B4)
 DC_ADDRESS(0x0461a0, 0x33e)
 MAC_ADDRESS(0x04c16c, 0x440)
+OD_ADDRESS(0x47d2a0, 0x3d9)
 DC_LOC(1717, 123)
 bool army::check_special_attack(army* target)
 {
@@ -1531,6 +1551,7 @@ bool army::check_special_attack(army* target)
 VA(0x004409c0, 0x1F9)
 DC_ADDRESS(0x0464e0, 0x178)
 MAC_ADDRESS(0x04c5ac, 0x258)
+OD_ADDRESS(0x47d770, 0x1e8)
 DC_LOC(1846, 45)
 void army::do_fire_shield(long damage)
 {
@@ -1911,6 +1932,7 @@ bool army::do_attack(army* armyToAttack, int direction)
 VA(0x00441cb0, 0x2BE)
 DC_ADDRESS(0x046fb0, 0x2c0)
 MAC_ADDRESS(0x04d8c0, 0x36c)
+OD_ADDRESS(0x47ed00, 0x354)
 DC_LOC(2217, 135)
 void army::do_attack(int direction)
 {
@@ -1980,6 +2002,7 @@ void army::do_attack(int direction)
 VA(0x00441f70, 0x26)
 DC_ADDRESS(0x047270, 0x84)
 MAC_ADDRESS(0x04dc2c, 0x44)
+OD_ADDRESS(0x47f170, 0x38)
 DC_LOC(2358, 19)
 bool army::check_obstacle_attacks(bool is_walking)
 {
@@ -2157,6 +2180,7 @@ long army::get_adjusted_attack(const army* enemy,
 VA(0x00442550, 0x35)
 DC_ADDRESS(0x0477b8, 0x30)
 MAC_ADDRESS(0x04e2d4, 0x48)
+OD_ADDRESS(0x47f920, 0x40)
 DC_LOC(2623, 4)
 long army::get_attack_modifier(const army* enemy,
                                bool ranged_attack) const
@@ -2197,6 +2221,7 @@ long army::get_adjusted_defense(const army* enemy,
 VA(0x00442660, 0x29)
 DC_ADDRESS(0x0478c8, 0x32)
 MAC_ADDRESS(0x04e498, 0x50)
+OD_ADDRESS(0x47fad0, 0x38)
 DC_LOC(2670, 4)
 long army::get_defense_modifier() const
 {
@@ -2219,6 +2244,7 @@ inline double army::get_defense_damage_modifier(
 VA(0x00442690, 0x39)
 DC_ADDRESS(0x047904, 0x1e)
 MAC_ADDRESS(0x04e4e8, 0x34)
+OD_ADDRESS(0x47fb20, 0x28)
 DC_LOC(2691, 3)
 hero* army::get_controller() const
 {
@@ -2267,6 +2293,7 @@ bool is_natural_enemy(TCreatureType attacker, TCreatureType defender)
 VA(0x004426f0, 0x8B)
 DC_ADDRESS(0x047a14, 0xe4)
 MAC_ADDRESS(0x04e61c, 0xd8)
+OD_ADDRESS(0x47fd30, 0x88)
 DC_LOC(2740, 5)
 double army::get_average_damage() const
 {
@@ -2300,6 +2327,7 @@ long army::get_average_damage(const army& enemy, bool ranged_attack, long amount
 VA(0x00442880, 0x68)
 DC_ADDRESS(0x047bcc, 0x38)
 MAC_ADDRESS(0x04e7d0, 0x70)
+OD_ADDRESS(0x47fed0, 0x62)
 DC_LOC(2776, 6)
 bool army::is_enemy(const army* arg) const
 {
@@ -2335,6 +2363,7 @@ bool army::can_shoot(const army* excluded) const
 VA(0x004429f0, 0x5C)
 DC_ADDRESS(0x047c74, 0x80)
 MAC_ADDRESS(0x04e958, 0x94)
+OD_ADDRESS(0x480050, 0x6f)
 DC_LOC(2804, 7)
 bool army::enemy_is_adjacent(const army* excluded) const
 {
@@ -2419,6 +2448,7 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
 VA(0x00442e60, 0x169)
 DC_ADDRESS(0x048168, 0x186)
 MAC_ADDRESS(0x04ecf8, 0x12c)
+OD_ADDRESS(0x480420, 0x95)
 DC_LOC(2910, 9)
 long army::get_total_combat_value(long lowest_attack, long lowest_defense) const
 {
@@ -2436,6 +2466,7 @@ long army::get_total_combat_value(long lowest_attack, long lowest_defense) const
 VA(0x00442fd0, 0xA9)
 DC_ADDRESS(0x0482f0, 0x164)
 MAC_ADDRESS(0x04ee24, 0x114)
+OD_ADDRESS(0x4804e0, 0xc0)
 DC_LOC(2928, 23)
 long army::get_loss_combat_value(long lowest_attack, long lowest_defense,
                                  bool ranged, long damage,
@@ -2456,6 +2487,7 @@ long army::get_loss_combat_value(long lowest_attack, long lowest_defense,
 VA(0x00443080, 0x50)
 DC_ADDRESS(0x048454, 0x4c)
 MAC_ADDRESS(0x04ef38, 0x68)
+OD_ADDRESS(0x4805d0, 0x7d)
 DC_LOC(2960, 13)
 long army::get_total_hit_points(bool simulated) const
 {
@@ -2474,6 +2506,7 @@ long army::get_total_hit_points(bool simulated) const
 VA(0x004430d0, 0x56)
 DC_ADDRESS(0x0484a0, 0x2e)
 MAC_ADDRESS(0x04efa0, 0x5c)
+OD_ADDRESS(0x480670, 0x35)
 DC_LOC(2982, 3)
 void army::set_AI_expected_damage(long arg)
 {
@@ -2483,6 +2516,7 @@ void army::set_AI_expected_damage(long arg)
 VA(0x00443130, 0x25)
 DC_ADDRESS(0x0484d0, 0x54)
 MAC_ADDRESS(0x04effc, 0x30)
+OD_ADDRESS(0x4806c0, 0x41)
 DC_LOC(2988, 5)
 float army::get_fire_shield_strength() const
 {
@@ -2496,6 +2530,7 @@ float army::get_fire_shield_strength() const
 VA(0x00443160, 0x1BF)
 DC_ADDRESS(0x048524, 0x168)
 MAC_ADDRESS(0x04f02c, 0x204)
+OD_ADDRESS(0x480720, 0x1c6)
 DC_LOC(3002, 63)
 int army::ComputeBaseDamage(bool simulate_only) const
 {
@@ -2763,6 +2798,7 @@ double army::ComputeAttackerDamageReduction(const army* defender,
 VA(0x00443d90, 0x9C)
 DC_ADDRESS(0x048fc4, 0x12e)
 MAC_ADDRESS(0x04fd04, 0x88)
+OD_ADDRESS(0x481520, 0xa1)
 DC_LOC(3319, 28)
 double army::ComputeDefenderDamageReduction(bool is_shooting) const
 {
@@ -2808,6 +2844,7 @@ long army::getEstimatedDamage(const army* target, long amount,
 VA(0x00443f40, 0x14F)
 DC_ADDRESS(0x0490f4, 0x16c)
 MAC_ADDRESS(0x04fe80, 0x134)
+OD_ADDRESS(0x4816d0, 0xea)
 DC_LOC(3356, 40)
 long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
                          bool simulated, long distance,
@@ -2855,6 +2892,7 @@ inline long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
 VA(0x00444090, 0x8F)
 DC_ADDRESS(0x0492c8, 0x92)
 MAC_ADDRESS(0x05004c, 0xac)
+OD_ADDRESS(0x4818a0, 0xcc)
 DC_LOC(3441, 31)
 int army::Damage(int damage)
 {
@@ -2897,6 +2935,7 @@ unsigned long army::Strength()
 VA(0x00444120, 0x3A6)
 DC_ADDRESS(0x0493a0, 0x2f4)
 MAC_ADDRESS(0x0500f8, 0x338)
+OD_ADDRESS(0x4819e0, 0x3cc)
 DC_LOC(3492, 130)
 void army::ProcessDeath(int bFadeElementals)
 {
@@ -2981,6 +3020,7 @@ void army::ProcessDeath(int bFadeElementals)
 VA(0x004444d0, 0x3B)
 DC_ADDRESS(0x049694, 0x48)
 MAC_ADDRESS(0x050430, 0x7c)  // decorated identity + CancelIndividualSpell edges
+OD_ADDRESS(0x481ed0, 0x53)
 DC_LOC(3631, 21)
 void army::CancelSpellType(int iSpellType)
 {
@@ -3038,6 +3078,7 @@ void army::adjust_hitpoints()
 VA(0x00444510, 0x3DB)
 DC_ADDRESS(0x049748, 0x262)
 MAC_ADDRESS(0x050580, 0x3b4)  // anchor-global
+OD_ADDRESS(0x482000, 0x355)
 DC_LOC(3675, 119)
 void army::CancelIndividualSpell(int spell)
 {
@@ -3128,6 +3169,7 @@ inline double max(double a, double b)
 VA(0x004448f0, 0xB99)
 DC_ADDRESS(0x0499e8, 0x900)
 MAC_ADDRESS(0x050c8c, 0x7a8)  // anchor-global
+OD_ADDRESS(0x482490, 0x881)
 DC_LOC(3816, 305)
 void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
                              const hero* casting_hero)
@@ -3348,6 +3390,7 @@ void army::DecrementSpellRounds()
 VA(0x00445490, 0x23B)
 DC_ADDRESS(0x04a348, 0x138)
 MAC_ADDRESS(0x0514cc, 0x1d0)  // anchor-global
+OD_ADDRESS(0x483030, 0x189)
 DC_LOC(4158, 42)
 void army::get_berserk_targets(army_array& armies) const
 {
@@ -3389,6 +3432,7 @@ void army::get_berserk_targets(army_array& armies) const
 VA(0x004456d0, 0x164)
 DC_ADDRESS(0x04a480, 0x118)
 MAC_ADDRESS(0x05169c, 0x118)
+OD_ADDRESS(0x483220, 0x14f)
 DC_LOC(4208, 35)
 void army::GoBerserk()
 {
@@ -3413,6 +3457,7 @@ void army::GoBerserk()
 VA(0x00445840, 0x66)
 DC_ADDRESS(0x04a598, 0x78)
 MAC_ADDRESS(0x0517b4, 0xac)
+OD_ADDRESS(0x4833d0, 0xa0)
 DC_LOC(4249, 18)
 long army::get_attack_direction(long our_hex, const army* enemy,
                                 long enemy_hex) const
@@ -3435,6 +3480,7 @@ long army::get_attack_direction(long our_hex, const army* enemy,
 VA(0x004458b0, 0x9D)
 DC_ADDRESS(0x04a610, 0x94)
 MAC_ADDRESS(0x051860, 0x108)
+OD_ADDRESS(0x4834a0, 0xc8)
 DC_LOC(4273, 23)
 inline long army::get_attack_direction(long our_hex, const army* enemy) const
 {
@@ -3465,6 +3511,7 @@ inline long army::get_attack_direction(long our_hex, const army* enemy) const
 VA(0x00445950, 0x107)
 DC_ADDRESS(0x04a6a4, 0x108)
 MAC_ADDRESS(0x051968, 0x16c)
+OD_ADDRESS(0x4835a0, 0x15c)
 DC_LOC(4303, 45)
 bool army::simple_move(int hex, bool restore_facing)
 {
@@ -3507,6 +3554,7 @@ bool army::simple_move(int hex, bool restore_facing)
 VA(0x00445a60, 0x26D)
 DC_ADDRESS(0x04a7ac, 0x10a)
 MAC_ADDRESS(0x051ad4, 0x1b4)
+OD_ADDRESS(0x483760, 0x17a)
 DC_LOC(4356, 65)
 bool army::attack_hex(int hex, bool restore_facing)
 {
@@ -3577,6 +3625,7 @@ static TWallTargetId choose_wall_target(TWallTargetId wall,
 VA(0x00445d10, 0x14)
 DC_ADDRESS(0x04a8b8, 0x10)
 MAC_ADDRESS(0x051c88, 0x20)
+OD_ADDRESS(0x483940, 0x25)
 DC_LOC(4427, 2)
 bool army::move_to(int hex, bool restore_facing)
 {
@@ -3590,6 +3639,7 @@ bool army::move_to(int hex, bool restore_facing)
 VA(0x00445d30, 0x189)
 DC_ADDRESS(0x04a97c, 0xc0)
 MAC_ADDRESS(0x051d54, 0x13c)
+OD_ADDRESS(0x483970, 0x131)
 DC_LOC(4471, 50)
 void army::AttackWall(int iTargetGridIndex)
 {
@@ -3643,6 +3693,7 @@ void army::AttackWall(int iTargetGridIndex)
 VA(0x00445ec0, 0x10C)
 DC_ADDRESS(0x04aa3c, 0x90)
 MAC_ADDRESS(0x051e90, 0x114)
+OD_ADDRESS(0x483bf0, 0xf2)
 DC_LOC(4526, 45)
 void army::attack_wall(TWallTargetId wall,
                        const type_ballistics_traits& ballistics)
@@ -3824,6 +3875,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
 VA(0x00446500, 0x126)
 DC_ADDRESS(0x04b070, 0xda)
 MAC_ADDRESS(0x0525f0, 0x164)
+OD_ADDRESS(0x484410, 0x121)
 DC_LOC(4739, 32)
 void army::Cure(int level, int iSpellPower, const hero* casting_hero)
 {
@@ -3856,6 +3908,7 @@ void army::Cure(int level, int iSpellPower, const hero* casting_hero)
 VA(0x00446630, 0x2E)
 DC_ADDRESS(0x04b14c, 0x24)
 MAC_ADDRESS(0x052754, 0x2c)
+OD_ADDRESS(0x484580, 0x3c)
 DC_LOC(4773, 2)
 int army::MidY() const
 {
@@ -3881,6 +3934,7 @@ int army::BottomY() const
 VA(0x00446660, 0x35)
 DC_ADDRESS(0x04b1a8, 0x64)
 MAC_ADDRESS(0x0527c0, 0x48)
+OD_ADDRESS(0x484650, 0x5b)
 DC_LOC(4790, 7)
 int army::MidX() const
 {
@@ -3933,6 +3987,7 @@ int army::FrontX() const
 VA(0x004466a0, 0x1E)
 DC_ADDRESS(0x04b354, 0x44)
 MAC_ADDRESS(0x052874, 0x38)
+OD_ADDRESS(0x4849d0, 0x40)
 DC_LOC(4839, 3)
 int army::get_second_grid_index() const
 {
@@ -3945,6 +4000,7 @@ int army::get_second_grid_index() const
 VA(0x004466c0, 0x5A)
 DC_ADDRESS(0x04b398, 0x4e)
 MAC_ADDRESS(0x0528ac, 0x8c)
+OD_ADDRESS(0x484a20, 0x67)
 DC_LOC(4850, 6)
 bool army::is_adjacent(int arg) const
 {
@@ -3976,6 +4032,7 @@ int army::OtherArmyAdjacent(int OAgroup, int OAindex)
 VA(0x00446720, 0x107)
 DC_ADDRESS(0x04b454, 0x104)
 MAC_ADDRESS(0x052938, 0x174)  // anchor-global
+OD_ADDRESS(0x484b70, 0x166)
 DC_LOC(4891, 51)
 void army::Turn(bool play_animation)
 {
@@ -4014,6 +4071,7 @@ void army::Turn(bool play_animation)
 VA(0x00446830, 0x103)
 DC_ADDRESS(0x04b558, 0xca)
 MAC_ADDRESS(0x052aac, 0x15c)
+OD_ADDRESS(0x484d30, 0x129)
 DC_LOC(4956, 32)
 void army::SetupAnimation()
 {
@@ -4044,6 +4102,7 @@ void army::SetupAnimation()
 VA(0x00446940, 0x2FE)
 DC_ADDRESS(0x04b624, 0x2a0)
 MAC_ADDRESS(0x052c08, 0x420)
+OD_ADDRESS(0x484eb0, 0x310)
 DC_LOC(4995, 90)
 void army::PlayAnimation(int sequence, int nframes, int start_frame)
 {
@@ -4174,6 +4233,7 @@ int army::CanFit(int destIndex, int bAllowShifting, int* iNewDestIndex) const
 VA(0x00446e30, 0x2E1)
 DC_ADDRESS(0x04ba88, 0x1fc)
 MAC_ADDRESS(0x05339c, 0x300)
+OD_ADDRESS(0x485600, 0x2e6)
 DC_LOC(5177, 56)
 void army::new_turn()
 {
@@ -4236,6 +4296,7 @@ void army::new_turn()
 VA(0x00447120, 0x20A)
 DC_ADDRESS(0x04bc84, 0xfa)
 MAC_ADDRESS(0x05369c, 0x15c)
+OD_ADDRESS(0x4859a0, 0x172)
 DC_LOC(5238, 57)
 void army::ResetRound()
 {
@@ -4331,6 +4392,7 @@ static const int g_faerieDragonSpells[] = {
 // Uses DC's guarded-return get_controlling_side (see army.h).
 VA(0x00447510, 0x1A8)
 MAC_ADDRESS(0x053a3c, 0x18c)
+OD_ADDRESS(0x485d50, 0x17f)
 void army::chooseFaerieDragonSpell()
 {
     long total = 0;
@@ -4372,6 +4434,7 @@ void army::chooseFaerieDragonSpell()
 VA(0x004476c0, 0x3BA)
 DC_ADDRESS(0x04beec, 0x116)
 MAC_ADDRESS(0x053bc8, 0x338)
+OD_ADDRESS(0x485f30, 0x331)
 DC_LOC(5359, 31)
 bool army::can_cast_spell(long hex) const
 {
@@ -4497,6 +4560,7 @@ static bool group_has_dragons(long group)
                        // tail-jump from 0x447eb0), retail-only slot
 VA(0x00447a80, 0x429)
 MAC_ADDRESS(0x0542f0, 0x17c)  // anchor-callee (four call sites, one of them the
+OD_ADDRESS(0x4864d0, 0x19a)
 bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 {
     if (target->get_spell_time(SpellID(spell)))
@@ -4556,6 +4620,7 @@ static bool enchanterSpellHasTarget(int spell)
 VA(0x00447eb0, 0x21)
 DC_ADDRESS(0x04c210, 0x164)
 MAC_ADDRESS(0x054518, 0x44)
+OD_ADDRESS(0x486470, 0x47)
 DC_LOC(5488, 51)
 bool is_valid_caliph_spell(SpellID spell, const army* target)
 {
@@ -4584,6 +4649,7 @@ long army::get_valid_caliph_spells(const army* target) const
 VA(0x00447ee0, 0xF8)
 DC_ADDRESS(0x04c3ac, 0xba)
 MAC_ADDRESS(0x0545c4, 0xd8)
+OD_ADDRESS(0x486950, 0xdc)
 DC_LOC(5564, 28)
 void army::cast_caliph_spell(long hex)
 {
@@ -4643,6 +4709,7 @@ static int g_enchanterSpells[] = {
 // CastSpell it as a monster cast at expert mastery.
 VA(0x00447fe0, 0x27E)
 MAC_ADDRESS(0x054700, 0x1f4)
+OD_ADDRESS(0x486ae0, 0x1d9)
 bool army::castEnchanterSpell()
 {
     if (!gpCombatManager->can_cast_spells(gpCombatManager->currControl,
@@ -4840,6 +4907,7 @@ void army::consider_attack(const army* enemy, long value, long attack_distance)
 VA(0x00448ab0, 0x114)
 DC_ADDRESS(0x04c82c, 0x6a)
 MAC_ADDRESS(0x054f18, 0xa0)
+OD_ADDRESS(0x487560, 0xa0)
 DC_LOC(5757, 19)
 long army::get_multi_head_directions(long our_hex, const army* enemy,
                                      long enemy_hex) const
@@ -4860,6 +4928,7 @@ long army::get_multi_head_directions(long our_hex, const army* enemy,
 VA(0x00448bd0, 0xF6)
 DC_ADDRESS(0x04c898, 0x80)
 MAC_ADDRESS(0x054fb8, 0x70)
+OD_ADDRESS(0x487630, 0x5c)
 DC_LOC(5779, 8)
 long army::get_AI_target_time(long speed) const
 {
@@ -4876,6 +4945,7 @@ VA_COMPGEN(0x00448d30, 0x36, VECTOR_ERASE, army)
 VA(0x00448cd0, 0x4B)
 DC_ADDRESS(0x04c918, 0x50)
 MAC_ADDRESS(0x055028, 0x6c)
+OD_ADDRESS(0x4876b0, 0x66)
 DC_LOC(5790, 17)
 int army::GetSpeed() const
 {

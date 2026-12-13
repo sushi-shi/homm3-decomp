@@ -22,6 +22,7 @@ long AI_get_ship_cost(const hero* our_hero, type_point point);
 
 VA(0x004b1330, 0x3B)
 DC_ADDRESS(0x09ed40, 0x48)
+OD_ADDRESS(0x52ce80, 0x84)
 DC_LOC(36, 2)
 bool type_point::is_valid() const
 {
@@ -31,6 +32,7 @@ bool type_point::is_valid() const
 VA(0x004b1370, 0x62)
 DC_ADDRESS(0x09ed88, 0x80)
 MAC_ADDRESS(0x0c4594, 0xc8)
+OD_ADDRESS(0x52cf30, 0xe9)
 DC_LOC(45, 18)
 searchArray::searchArray()
 {
@@ -53,6 +55,7 @@ searchArray::searchArray()
 VA(0x004b13e0, 0x78)
 DC_ADDRESS(0x09ee08, 0x2c)
 MAC_ADDRESS(0x0c465c, 0xa8)
+OD_ADDRESS(0x52d060, 0x71)
 DC_LOC(65, 3)
 searchArray::~searchArray()
 {
@@ -64,6 +67,7 @@ searchArray::~searchArray()
 VA(0x004b1460, 0x9F)
 DC_ADDRESS(0x09ee34, 0xb4)
 MAC_ADDRESS(0x0c4704, 0x128)
+OD_ADDRESS(0x52d0f0, 0xf7)
 DC_LOC(71, 9)
 void searchArray::Init()
 {
@@ -80,6 +84,7 @@ void searchArray::Init()
 VA(0x004b1500, 0x2F)
 DC_ADDRESS(0x09eee8, 0x36)
 MAC_ADDRESS(0x0c4830, 0xb0)
+OD_ADDRESS(0x52d280, 0x63)
 DC_LOC(82, 10)
 void searchArray::Close()
 {
@@ -196,6 +201,7 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
 VA(0x004b1880, 0x33)
 DC_ADDRESS(0x09f154, 0x30)
 MAC_ADDRESS(0x0c4c7c, 0x4c)
+OD_ADDRESS(0x52d6d0, 0x4c)
 DC_LOC(223, 3)
 int MinimumTerrainCost(const NewmapCell* cell, int points_left,
                        TSkillMastery iPathfinding, TSkillMastery flying,
@@ -1262,6 +1268,7 @@ bool searchArray::FindCombatPath(const army* current_army,
 VA(0x004b3bb0, 0x35C)
 DC_ADDRESS(0x0a0f54, 0x15c)
 MAC_ADDRESS(0x0c7598, 0x194)
+OD_ADDRESS(0x530840, 0x197)
 DC_LOC(1372, 53)
 void searchArray::PushCombatPoint(int index, int direction, int cost, int flight_cost, int limit)
 {
@@ -1308,6 +1315,7 @@ void searchArray::PushCombatPoint(int index, int direction, int cost, int flight
 VA(0x004b3f10, 0xF)
 DC_ADDRESS(0x0a10b0, 0x12)
 MAC_ADDRESS(0x0c772c, 0x18)
+OD_ADDRESS(0x530a40, 0x27)
 DC_LOC(1427, 3)
 void searchArray::lower_door()
 {
@@ -1319,6 +1327,7 @@ void searchArray::lower_door()
 VA(0x004b3f20, 0x41)
 DC_ADDRESS(0x0a10c4, 0x78)
 MAC_ADDRESS(0x0c7744, 0x64)
+OD_ADDRESS(0x530a70, 0x56)
 DC_LOC(1434, 9)
 long searchArray::get_travel_time(const army* current_army, long hex) const
 {

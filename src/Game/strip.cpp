@@ -49,6 +49,7 @@ strip::~strip()
 VA(0x005a9d80, 0x30)
 DC_ADDRESS(0x1588e8, 0x28)
 MAC_ADDRESS(0x19aff0, 0x50)
+OD_ADDRESS(0x6aa160, 0x43)
 DC_LOC(75, 4)
 void strip::Draw(TCreatureType divide_creature)
 {
@@ -62,6 +63,7 @@ void strip::Draw(TCreatureType divide_creature)
 VA(0x005a9db0, 0x2A2)
 DC_ADDRESS(0x158910, 0xf0)
 MAC_ADDRESS(0x19b040, 0x15c)
+OD_ADDRESS(0x6aa1c0, 0x166)
 DC_LOC(81, 41)
 void strip::DrawIcons(bool update, TCreatureType divide_creature)
 {
@@ -117,6 +119,7 @@ void strip::DrawNumber(int i)
 VA(0x005aa060, 0x1CE)
 DC_ADDRESS(0x158a80, 0x180)
 MAC_ADDRESS(0x19b244, 0x24c)  // linkorder + body: akHeroTraits[frame] portrait via WIDGET_SET_IMAGE, owner widgets 100/122/123 (pos==0) and 124/125;
+OD_ADDRESS(0x6aa430, 0x21d)
 DC_LOC(139, 80)
 void strip::DrawOwner(int frame)
 {

@@ -32,6 +32,7 @@ VA_COMPGEN(0x005bc250, 0x21, SCALAR_DELETING_DTOR, textWidget)
 VA(0x005bc280, 0x12D)
 DC_ADDRESS(0x164c80, 0xa4)
 MAC_ADDRESS(0x1b149c, 0xb4)  // anchor-vtable 0x642db0 + ret 0x2c
+OD_ADDRESS(0x6ccfc0, 0xc6)
 DC_LOC(62, 12)
 textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
                        const char* fontName, font::TColor color, int textWidgetId,
@@ -54,6 +55,7 @@ textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const cha
 VA(0x005bc3b0, 0x8A)
 DC_ADDRESS(0x164d24, 0x44)
 MAC_ADDRESS(0x1b1550, 0x80)
+OD_ADDRESS(0x6cd0c0, 0x6f)
 DC_LOC(95, 3)
 textWidget::~textWidget()
 {
@@ -265,6 +267,7 @@ MAC_COMPGEN_ADDRESS(0x1b1a7c, 0x60, IMPLICIT_DTOR, bitmapBackedTextWidget)
 VA(0x005bc760, 0x7B)
 DC_ADDRESS(0x1651d8, 0x7a)
 MAC_ADDRESS(0x1b1934, 0x74)
+OD_ADDRESS(0x6cda40, 0x92)
 DC_LOC(325, 3)
 bitmapBackedTextWidget::bitmapBackedTextWidget(
     int x, int y, int w, int h, const char* text, const char* font,
@@ -287,6 +290,7 @@ void bitmapBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x005bc7f0, 0x7c)
 DC_ADDRESS(0x165258, 0x9c)
 MAC_ADDRESS(0x1b19ac, 0xd0)
+OD_ADDRESS(0x6cdb20, 0xad)
 DC_LOC(348, 15)
 void bitmapBackedTextWidget::Draw() const
 {

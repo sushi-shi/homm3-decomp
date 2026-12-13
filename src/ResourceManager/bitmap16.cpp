@@ -35,6 +35,7 @@ VA_COMPGEN(0x0044e020, 0x21, SCALAR_DELETING_DTOR, Bitmap16Bit)
 VA(0x0044df70, 0xA3)
 DC_ADDRESS(0x050b00, 0x104)
 MAC_ADDRESS(0x05be20, 0xc4)
+OD_ADDRESS(0x4900d0, 0xd3)
 DC_LOC(71, 37)
 Bitmap16Bit::Bitmap16Bit(int w, int h)
     : resource(NULL, RType_null),
@@ -53,6 +54,7 @@ Bitmap16Bit::Bitmap16Bit(int w, int h)
 VA(0x0044e050, 0xA5)
 DC_ADDRESS(0x050c04, 0x104)
 MAC_ADDRESS(0x05bee4, 0xc0)  // in-span, name/type base ctor + vftable 0x63b9c8
+OD_ADDRESS(0x490230, 0xd5)
 DC_LOC(117, 31)
 Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h)
     : resource(name, RType_bitmap16),
@@ -101,6 +103,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
 VA(0x0044e100, 0x29)
 DC_ADDRESS(0x050ebc, 0x76)
 MAC_ADDRESS(0x05bfa4, 0x7c)
+OD_ADDRESS(0x490590, 0x4e)
 DC_LOC(208, 13)
 Bitmap16Bit::~Bitmap16Bit()
 {
@@ -172,6 +175,7 @@ void Bitmap16Bit::Remap(int old_green_bits)
 
 VA(0x0044e240, 0x07)
 MAC_ADDRESS(0x05c020, 0xc)  // vtable slot 2: fixed object extent + pixel bytes
+OD_ADDRESS(0x4908d0, 0x1c)
 unsigned int Bitmap16Bit::getSize() const
 {
     return sizeof(*this) + DataSize;
@@ -196,6 +200,7 @@ void Bitmap16Bit::import(int w, int h, const unsigned short* data, int size)
 VA(0x0044e250, 0x5D)
 DC_ADDRESS(0x051154, 0x44)
 MAC_ADDRESS(0x05c02c, 0x68)
+OD_ADDRESS(0x4909f0, 0x63)
 DC_LOC(335, 19)
 void Bitmap16Bit::reference(int w, int h, int pitch, unsigned short* data)
 {
@@ -274,6 +279,7 @@ int Bitmap16Bit::importPCXFile(const char* filename)
 VA(0x0044e2b0, 0x139)
 DC_ADDRESS(0x051378, 0xf0)
 MAC_ADDRESS(0x05c0f8, 0x158)  // MAC_ABSTRACTION_FROM(tokens1:172e459daefb,41.2791): canonical getPitch calls replace the two direct row-stride loads; Windows remains exact.
+OD_ADDRESS(0x490cc0, 0x1ab)
 DC_LOC(541, 81)
 void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
                        unsigned short* dst, int dx, int dy, int dw,
@@ -334,6 +340,7 @@ void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
 VA(0x0044e3f0, 0xC9)
 DC_ADDRESS(0x051468, 0xa4)
 MAC_ADDRESS(0x05c250, 0xf8)  // order-map(DC bitmap16.obj, between Draw and FillRect)
+OD_ADDRESS(0x490ee0, 0x128)
 DC_LOC(625, 50)
 void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
                        int sw, int sh, int spitch)
@@ -408,6 +415,7 @@ void Bitmap16Bit::FillRect(int x, int y, int w, int h, unsigned short color)
 VA(0x0044e540, 0xA3)
 DC_ADDRESS(0x05157c, 0x98)
 MAC_ADDRESS(0x05c434, 0x11c)
+OD_ADDRESS(0x491160, 0xf6)
 DC_LOC(705, 32)
 void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
                             unsigned short color)
@@ -443,6 +451,7 @@ void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
 VA(0x0044E5F0, 0xA4)
 DC_ADDRESS(0x051614, 0x94)
 MAC_ADDRESS(0x05c550, 0x1a8)
+OD_ADDRESS(0x4912a0, 0x109)
 DC_LOC(742, 28)
 void Bitmap16Bit::Darken(int x, int y, int w, int h)
 {
@@ -484,6 +493,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
 VA(0x0044e6a0, 0xE0)
 DC_ADDRESS(0x0516a8, 0xd4)
 MAC_ADDRESS(0x05c6f8, 0x10c)  // MAC_ABSTRACTION_FROM(tokens1:ad3fb507f76d,31.1644): canonical dimension/pitch getters replace the expanded field reads; Windows remains exact.
+OD_ADDRESS(0x4913f0, 0x149)
 DC_LOC(778, 33)
 void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
                          int sx, int sy)

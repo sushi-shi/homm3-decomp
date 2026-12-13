@@ -301,6 +301,7 @@ void type_town_threat_checker::check_towns()
 VA(0x00428260, 0x4E)
 DC_ADDRESS(0x02de68, 0x42)
 MAC_ADDRESS(0x02aff8, 0x44)
+OD_ADDRESS(0x456e20, 0x56)
 DC_LOC(134, 5)
 void type_town_threat_checker::clear_marks() const
 {
@@ -333,6 +334,7 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
 VA(0x00428410, 0x160)
 DC_ADDRESS(0x02dc00, 0x140)
 MAC_ADDRESS(0x02abe0, 0x238)
+OD_ADDRESS(0x456fd0, 0x11b)
 DC_LOC(69, 14)
 static bool can_take_town(const hero* attacking_hero, const town* defending_town)
 {
@@ -359,6 +361,7 @@ bool type_town_threat_checker::is_marked(const town* our_town) const
 VA(0x00428570, 0x0D)
 DC_ADDRESS(0x02dfa4, 0x12)
 MAC_ADDRESS(0x02b1f0, 0x10)
+OD_ADDRESS(0x457160, 0x24)
 DC_LOC(186, 3)
 void type_town_threat_checker::mark_town(town* our_town) const
 {
@@ -403,6 +406,7 @@ bool type_garrison_purchaser::is_marked(const town* our_town) const
 VA(0x00428580, 0x121)
 DC_ADDRESS(0x02dff4, 0xa0)
 MAC_ADDRESS(0x02b244, 0xc0)
+OD_ADDRESS(0x457210, 0xbb)
 DC_LOC(217, 8)
 void type_garrison_purchaser::mark_town(town* our_town) const
 {
@@ -438,6 +442,7 @@ long type_AI_player::get_resource_value(int* resources) const
 VA(0x00428710, 0x2D)
 DC_ADDRESS(0x02e15c, 0x2c)
 MAC_ADDRESS(0x02b3e4, 0x58)
+OD_ADDRESS(0x4573d0, 0x47)
 DC_LOC(245, 6)
 float type_AI_player::get_attack_bonus(short player)
 {
@@ -873,6 +878,7 @@ static long find_magus_hut_value(long player_id, bool explore_mode)
 VA(0x00429ab0, 0x12)
 DC_ADDRESS(0x02f268, 0x18)
 MAC_ADDRESS(0x02c9a0, 0x38)
+OD_ADDRESS(0x458e00, 0x2a)
 DC_LOC(744, 3)
 void type_AI_player::reset_magus_hut_value()
 {
@@ -1031,6 +1037,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
 VA(0x0042a150, 0x157)
 DC_ADDRESS(0x0301c4, 0x11c)
 MAC_ADDRESS(0x02df5c, 0x13c)
+OD_ADDRESS(0x4591a0, 0x15e)
 DC_LOC(1337, 23)
 long type_AI_player::get_total_value(long basic_value, int* cost)
 {
@@ -1115,6 +1122,7 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
 VA(0x0042a470, 0x110)
 DC_ADDRESS(0x0304cc, 0xe6)
 MAC_ADDRESS(0x02e438, 0x148)
+OD_ADDRESS(0x4595e0, 0x145)
 DC_LOC(1446, 19)
 void type_AI_player::trade_resources(const int* cost, long number)
 {
@@ -1563,6 +1571,7 @@ static void mark_values(long* full_value, long total_value,
 VA(0x0042ae00, 0x718)
 DC_ADDRESS(0x030d6c, 0x2c2)
 MAC_ADDRESS(0x02ed58, 0x420)  // retail callee set + arity
+OD_ADDRESS(0x45a130, 0x3b3)
 DC_LOC(1686, 113)
 bool type_AI_player::purchase_building(
     bool* prohibited_creatures)
@@ -2018,6 +2027,7 @@ static void move_creatures(armyGroup* army, TCreatureType type, short amount)
 VA(0x0042c040, 0x15)
 DC_ADDRESS(0x0315bc, 0x1a)
 MAC_ADDRESS(0x02f974, 0x1c)
+OD_ADDRESS(0x45c230, 0x45)
 DC_LOC(2061, 7)
 type_AI_creature_swapper::type_AI_creature_swapper()
 {
@@ -2051,6 +2061,7 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
 // Angelic Alliance's alignments as one. Returns nothing; no native name.
 VA(0x0042c060, 0xC3)
 MAC_ADDRESS(0x02fa08, 0xc8)
+OD_ADDRESS(0x45c320, 0xc3)
 void type_AI_creature_swapper::update_alignments()
 {
     alignment_count = army->GetAlignments(alignments);
@@ -2201,6 +2212,7 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
 VA(0x0042c4a0, 0x108)
 DC_ADDRESS(0x031864, 0xc0)
 MAC_ADDRESS(0x02fe60, 0x19c)  // DC method/locals + Complete parameter
+OD_ADDRESS(0x45ca10, 0xca)
 DC_LOC(2209, 18)
 long type_AI_creature_swapper::get_swap_value(
     const hero* current_hero, const armyGroup* source_army,
@@ -2441,6 +2453,7 @@ long type_AI_creature_swapper::value_of_adding_army(
 VA(0x0042cb70, 0x2b9)
 DC_ADDRESS(0x031e3c, 0x98)
 MAC_ADDRESS(0x030684, 0xe8)
+OD_ADDRESS(0x45d3b0, 0xe4)
 DC_LOC(2461, 16)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, generator* current_generator)
@@ -2461,6 +2474,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 VA(0x0042ce30, 0x114)
 DC_ADDRESS(0x031ed4, 0x4e)
 MAC_ADDRESS(0x0307d0, 0x90)
+OD_ADDRESS(0x45d520, 0x82)
 DC_LOC(2483, 6)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, town* current_town)
@@ -2477,6 +2491,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 VA(0x0042cf50, 0x25a)
 DC_ADDRESS(0x031f24, 0x6e)
 MAC_ADDRESS(0x030860, 0x94)
+OD_ADDRESS(0x45d5d0, 0x96)
 DC_LOC(2495, 6)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, TCreatureType type, short* amount, bool is_free)
@@ -2601,6 +2616,7 @@ long type_AI_creature_purchaser::do_best_purchase(
 VA(0x0042d690, 0xE1)
 DC_ADDRESS(0x032288, 0x70)
 MAC_ADDRESS(0x030ca8, 0xa4)
+OD_ADDRESS(0x45dc10, 0xc3)
 DC_LOC(2626, 21)
 void type_AI_creature_purchaser::do_purchase(
     armyGroup* new_army, short new_morale, armyGroup* new_adjacent_army,
@@ -2634,6 +2650,7 @@ void type_AI_creature_purchaser::do_purchase(
 VA(0x0042d780, 0xEF)
 DC_ADDRESS(0x0322f8, 0xc2)
 MAC_ADDRESS(0x030d4c, 0x194)  // DC method/locals + retail Complete tail;
+OD_ADDRESS(0x45dd10, 0xe3)
 DC_LOC(2657, 29)
 long type_AI_creature_purchaser::get_purchase_value(
     const armyGroup* new_army, short new_morale,
@@ -2671,6 +2688,7 @@ long type_AI_creature_purchaser::get_purchase_value(
 VA(0x0042d870, 0x67)
 DC_ADDRESS(0x0323bc, 0x72)
 MAC_ADDRESS(0x030ee0, 0x94)
+OD_ADDRESS(0x45de30, 0x90)
 DC_LOC(2692, 17)
 void AI_consolidate_army(armyGroup& current_army)
 {
@@ -2847,6 +2865,7 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
 VA(0x0042db20, 0x249)
 DC_ADDRESS(0x03285c, 0x36)
 MAC_ADDRESS(0x0314a0, 0x60)  // anchor-events DoCombat + canonical wrapper call sequence
+OD_ADDRESS(0x45e150, 0x47)
 DC_LOC(2952, 5)
 void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
                             const armyGroup& enemy)
@@ -4061,6 +4080,7 @@ static void check_gate_purchase(type_point point)
 VA(0x0042fee0, 0x6b8)
 DC_ADDRESS(0x034b08, 0x4b0)
 MAC_ADDRESS(0x0346d4, 0x938)  // anchor-caller move_hero + order bracket
+OD_ADDRESS(0x461550, 0x626)
 DC_LOC(4179, 135)
 void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                    long& best_raw_value, bool explore_mode)
@@ -4193,6 +4213,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
 
 VA(0x00430610, 0x384)
 MAC_ADDRESS(0x033df8, 0x1a8)
+OD_ADDRESS(0x461d00, 0x1f1)
 static void build_path(hero* current_hero, searchArray* search_array,
                       std::vector<pathCell>& path,
                       HeroDestination& destination);
@@ -4285,6 +4306,7 @@ static bool get_map_shipyard(const playerData* player, long x,
 VA(0x00430f80, 0x1d2)
 DC_ADDRESS(0x035910, 0xfe)
 MAC_ADDRESS(0x035f7c, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:ecd84a2fe231,100.0000): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+OD_ADDRESS(0x4627d0, 0x133)
 DC_LOC(4607, 31)
 void AI_build_ship(const hero* our_hero, long x, long y, long z)
 {
@@ -4312,6 +4334,7 @@ void AI_build_ship(const hero* our_hero, long x, long y, long z)
 VA(0x00431160, 0x1f3)
 DC_ADDRESS(0x035a10, 0xb6)
 MAC_ADDRESS(0x0360c8, 0x12c)  // MAC_ABSTRACTION_FROM(tokens1:43a2ba7d1807,51.3158): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+OD_ADDRESS(0x462ad0, 0x119)
 DC_LOC(4643, 20)
 long AI_get_ship_cost(const hero* our_hero, type_point point)
 {
@@ -4409,6 +4432,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
 VA(0x00431800, 0x3c2)
 DC_ADDRESS(0x0354bc, 0x32e)
 MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+OD_ADDRESS(0x462fc0, 0x33d)
 DC_LOC(4476, 83)
 static bool consider_hiring(long player_id, hero* candidate)
 {
@@ -4520,6 +4544,7 @@ static bool consider_hiring(long player_id, hero* candidate)
 VA(0x00431bd0, 0x64b)
 DC_ADDRESS(0x034fb8, 0x446)
 MAC_ADDRESS(0x035070, 0x770)  // anchor-callee (consider_hiring 0x432bce + AI_arrange_army 0x431d9d)
+OD_ADDRESS(0x4633d0, 0x67a)
 DC_LOC(4320, 131)
 static long value_of_hiring(town* current_town, hero* candidate,
                           searchArray& search_array)
@@ -4688,6 +4713,7 @@ type_artifact_effect::type_artifact_effect()
 VA(0x00432500, 0x7)
 DC_ADDRESS(0x0361f4, 0x20)
 MAC_ADDRESS(0x036c08, 0x48)
+OD_ADDRESS(0x464110, 0x1c)
 DC_LOC(5050, 2)
 type_artifact_effect::~type_artifact_effect()
 {
@@ -4720,6 +4746,7 @@ type_scouting_artifact::type_scouting_artifact(long new_bonus)
 VA(0x00432510, 0x24)
 DC_ADDRESS(0x036258, 0x1c)
 MAC_ADDRESS(0x036c98, 0x28)
+OD_ADDRESS(0x464200, 0x2a)
 DC_LOC(5065, 2)
 long type_scouting_artifact::get_value(const hero* owner, bool, bool) const
 {
@@ -4734,6 +4761,7 @@ MAC_COMPGEN_ADDRESS(0x039f5c, 0x60, IMPLICIT_DTOR, type_scouting_artifact)
 VA(0x00432540, 0x15)
 DC_ADDRESS(0x036274, 0x44)
 MAC_ADDRESS(0x036cc0, 0x48)
+OD_ADDRESS(0x464240, 0x32)
 DC_LOC(5073, 3)
 type_combat_artifact::type_combat_artifact(long new_bonus)
 {
@@ -4743,6 +4771,7 @@ type_combat_artifact::type_combat_artifact(long new_bonus)
 VA(0x00432560, 0x32)
 DC_ADDRESS(0x0362b8, 0x26)
 MAC_ADDRESS(0x036d08, 0x50)
+OD_ADDRESS(0x464300, 0x32)
 DC_LOC(5081, 2)
 long type_combat_artifact::get_value(const hero* owner, bool, bool) const
 {
@@ -4760,6 +4789,7 @@ type_might_artifact::type_might_artifact(long new_bonus)
 VA(0x004325a0, 0x40)
 DC_ADDRESS(0x036320, 0x2e)
 MAC_ADDRESS(0x036df0, 0x60)
+OD_ADDRESS(0x464400, 0x42)
 DC_LOC(5098, 3)
 long type_might_artifact::get_value(const hero* owner, bool, bool exact) const
 {
@@ -4866,6 +4896,7 @@ type_necromancy_artifact::type_necromancy_artifact(long new_bonus)
 VA(0x00432640, 0x97)
 DC_ADDRESS(0x036450, 0x8a)
 MAC_ADDRESS(0x0370d8, 0x34)  // artifact get_value cluster order-map + get_AI_value
+OD_ADDRESS(0x464920, 0x3b)
 DC_LOC(5152, 20)
 long type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool __formal) const
 {
@@ -4890,6 +4921,7 @@ type_movement_artifact::type_movement_artifact(long new_bonus)
 VA(0x004326e0, 0x38)
 DC_ADDRESS(0x03652c, 0x2a)
 MAC_ADDRESS(0x037144, 0x54)
+OD_ADDRESS(0x464a30, 0x37)
 DC_LOC(5189, 2)
 long type_movement_artifact::get_value(const hero* owner, bool, bool) const
 {
@@ -4912,6 +4944,7 @@ type_spellcaster_artifact::type_spellcaster_artifact(long new_bonus)
 VA(0x00432720, 0x54)
 DC_ADDRESS(0x03659c, 0x46)
 MAC_ADDRESS(0x0371d0, 0x78)
+OD_ADDRESS(0x464b40, 0x54)
 DC_LOC(5205, 5)
 long type_spellcaster_artifact::get_value(const hero* owner, bool, bool) const
 {
@@ -5178,6 +5211,7 @@ type_tome_artifact::type_tome_artifact(TSpellSchool new_school)
 VA(0x00432c20, 0xf5)
 DC_ADDRESS(0x036e28, 0xbe)
 MAC_ADDRESS(0x037b10, 0x130)
+OD_ADDRESS(0x4658b0, 0x145)
 DC_LOC(5441, 30)
 long type_tome_artifact::get_value(const hero* owner, bool equipped,
                                   bool exact) const
@@ -5307,6 +5341,7 @@ type_spell_artifact::type_spell_artifact(SpellID newSpell)
 // Class names are provisional semantic names.
 VA(0x00432f90, 0xe4)
 MAC_ADDRESS(0x038014, 0xd4)  // vtable-slot 0x63b750 + get_raw_spell_value, retail-only
+OD_ADDRESS(0x465ff0, 0xf1)
 long type_spell_artifact::get_value(const hero* owner, bool equipped,
                                    bool exact) const
 {
@@ -5339,6 +5374,7 @@ type_shooter_bonus_artifact::type_shooter_bonus_artifact(long newBonus)
 
 VA(0x004330b0, 0x73)
 MAC_ADDRESS(0x038120, 0x70)
+OD_ADDRESS(0x4661e0, 0x9d)
 long type_shooter_bonus_artifact::get_value(const hero* owner, bool, bool) const
 {
     long total = 0;
@@ -5464,6 +5500,7 @@ MAC_COMPGEN_ADDRESS(0x0397d0, 0x78, IMPLICIT_DTOR, type_undead_king_cloak_artifa
 
 VA(0x00433520, 0x5a)
 MAC_ADDRESS(0x0385e4, 0x58)
+OD_ADDRESS(0x4667e0, 0x95)
 long type_elixir_of_life_artifact::get_value(const hero* owner, bool, bool) const
 {
     long total = 0;
@@ -5658,6 +5695,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
 VA(0x00433aa0, 0x9e)
 DC_ADDRESS(0x037514, 0x72)
 MAC_ADDRESS(0x038cf4, 0xc4)
+OD_ADDRESS(0x467090, 0xa4)
 DC_LOC(5684, 18)
 long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
 {
@@ -5687,6 +5725,7 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
 VA(0x00433b40, 0x6d)
 DC_ADDRESS(0x037a58, 0x74)
 MAC_ADDRESS(0x039344, 0xb8)
+OD_ADDRESS(0x467160, 0x9e)
 DC_LOC(5940, 21)
 void AI_equip_artifacts(hero* our_hero)
 {
@@ -5965,6 +6004,7 @@ type_AI_initializer::type_AI_initializer()
 VA(0x004340e0, 0x20)
 DC_ADDRESS(0x037c38, 0x36)
 MAC_ADDRESS(0x039624, 0x64)
+OD_ADDRESS(0x467b60, 0x4e)
 DC_LOC(6096, 7)
 void AI_initialize()
 {
@@ -6007,6 +6047,7 @@ void AI_initialize()
 VA(0x00434100, 0x490)
 DC_ADDRESS(0x035f08, 0x2be)
 MAC_ADDRESS(0x036748, 0x4b4)  // tail target/fresh frame + DC helper
+OD_ADDRESS(0x467c00, 0xb77)
 DC_LOC(4930, 106)
 static void initialize_artifact_effects()
 {
@@ -6111,6 +6152,7 @@ static void initialize_artifact_effects()
 VA(0x00434590, 0x62)
 DC_ADDRESS(0x037c70, 0xbc)
 MAC_ADDRESS(0x039688, 0x88)
+OD_ADDRESS(0x468bc0, 0xa9)
 DC_LOC(6105, 9)
 void AI_shut_down()
 {

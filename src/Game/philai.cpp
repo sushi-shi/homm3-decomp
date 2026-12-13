@@ -153,6 +153,7 @@ void ShowStatus()
 VA(0x00524360, 0x3)
 DC_ADDRESS(0x10d514, 0x4)
 MAC_ADDRESS(0x13d684, 0x4)
+OD_ADDRESS(0x5e3b50, 0x16)
 DC_LOC(115, 3)  // DC stub
 philAI::philAI()
 {
@@ -185,6 +186,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
 VA(0x005243f0, 0x8)
 DC_ADDRESS(0x10db64, 0x10)
 MAC_ADDRESS(0x13de98, 0x24)
+OD_ADDRESS(0x5e3c30, 0x22)
 DC_LOC(389, 3)
 void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market)
 {
@@ -1531,6 +1533,7 @@ static double g_aiWaterMapFraction = 1.0;
 VA(0x00524d20, 0xa3)
 DC_ADDRESS(0x11350c, 0xa0)
 MAC_ADDRESS(0x13e09c, 0xbc)
+OD_ADDRESS(0x5e47e0, 0xd7)
 DC_LOC(3444, 14)
 static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 {
@@ -1587,6 +1590,7 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
+OD_ADDRESS(0x5e4050, 0x601)
 DC_LOC(3469, 169)
 static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                      bool complex_choice)
@@ -1781,6 +1785,7 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
 VA(0x00524ed0, 0xED)
 DC_ADDRESS(0x113cbc, 0xe4)
 MAC_ADDRESS(0x13ec3c, 0x114)
+OD_ADDRESS(0x5e4b60, 0x13d)
 DC_LOC(3744, 46)
 void AI_visit_university(hero* current_hero, type_university* university)
 {
@@ -1824,6 +1829,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
 VA(0x00524fc0, 0x156)
 DC_ADDRESS(0x10e0f8, 0x20)
 MAC_ADDRESS(0x13f36c, 0x48)
+OD_ADDRESS(0x5e4cf0, 0x3a)
 DC_LOC(583, 5)
 void AI_visit_war_factory(hero* current_hero)
 {
@@ -1848,6 +1854,7 @@ void AI_visit_war_factory(hero* current_hero)
 VA(0x00525120, 0xE0)
 DC_ADDRESS(0x10dea8, 0x17e)
 MAC_ADDRESS(0x13f074, 0x160)
+OD_ADDRESS(0x5e4e20, 0x10c)
 DC_LOC(519, 24)
 static long value_of_war_factory(const hero* current_hero,
                                  TArtifact engine, long move_cost)
@@ -1920,6 +1927,7 @@ void consider_garrisoning(hero* current_hero, town* current_town)
 VA(0x005253d0, 0x60c)
 DC_ADDRESS(0x10e3f8, 0x280)
 MAC_ADDRESS(0x13f8dc, 0x368)  // MAC_ABSTRACTION_FROM(tokens1:46b741d4bc9b,95.5275): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+OD_ADDRESS(0x5e5260, 0x2f1)
 DC_LOC(732, 74)
 void AI_enter_town(hero* current_hero, town* current_town)
 {
@@ -2047,6 +2055,7 @@ static void buy_artifacts(hero* current_hero, town* current_town)
 
 VA(0x00525bf0, 0xac)
 MAC_ADDRESS(0x13eb18, 0xe4)
+OD_ADDRESS(0x5e5d80, 0xe7)
 static long valueOfUniversity(const hero* currentHero,
                          type_university* university,
                          bool mustPay)
@@ -2184,6 +2193,7 @@ void philAI::DoAI(int whichPlayer)
 
 VA(0x005267b0, 0x2da)
 MAC_ADDRESS(0x1401d8, 0x3a4)
+OD_ADDRESS(0x5e6e40, 0x361)
 static void move_hero(hero* current_hero, unsigned char is_last_hero,
                      bool& explore_mode);
 
@@ -2206,6 +2216,7 @@ int AI_resource_cost(const playerData* player, const int* resources)
 VA(0x00526cc0, 0x55)
 DC_ADDRESS(0x10f2f8, 0x84)
 MAC_ADDRESS(0x140db8, 0x38)  // paired native overload; claim owns the definition
+OD_ADDRESS(0x5e75f0, 0x33)
 DC_LOC(1330, 2)
 int AI_resource_cost(long player_id, const int* resources)
 {
@@ -2217,6 +2228,7 @@ int AI_resource_cost(long player_id, const int* resources)
 // builtThisTurn; DC buy_building has no computer-owner trading path.
 VA(0x00526d20, 0x1e)
 MAC_ADDRESS(0x140df0, 0x2c)  // anchor-callee type_AI_player::trade_resources + sole caller town::buy_building 0x5bf3c0
+OD_ADDRESS(0x5e7630, 0x2c)
 void tradePlayerResources(int playerId, int* costs, int number)
 {
     AI_player[playerId].trade_resources(costs, number);
@@ -2460,6 +2472,7 @@ void type_spellvalue::fill_creature_value_list()
 VA(0x005275b0, 0x8A)
 DC_ADDRESS(0x10fcf0, 0x88)
 MAC_ADDRESS(0x141728, 0xd8)
+OD_ADDRESS(0x5e7fd0, 0xdf)
 DC_LOC(1632, 29)
 long type_spellvalue::get_best_spell_value(long bits) const
 {
@@ -2489,6 +2502,7 @@ long type_spellvalue::get_best_spell_value(long bits) const
 VA(0x00527640, 0xCB)
 DC_ADDRESS(0x10fd78, 0xec)
 MAC_ADDRESS(0x141800, 0x100)
+OD_ADDRESS(0x5e80f0, 0x10b)
 DC_LOC(1667, 22)
 long AI_get_spell_value(const hero* our_hero, SpellID spell)
 {
@@ -2530,6 +2544,7 @@ long type_spellvalue::get_value_of_increase(long base_value,
 VA(0x00527710, 0x4C)
 DC_ADDRESS(0x10feb8, 0x3c)
 MAC_ADDRESS(0x141990, 0xa0)
+OD_ADDRESS(0x5e82f0, 0x41)
 DC_LOC(1717, 5)
 float value_of_experience(const hero* current_hero, const armyGroup& current_army)
 {
@@ -2676,6 +2691,7 @@ void philAI::GetTurnAIVars(int whichPlayer)
 // Mac retains this member wrapper's call to value_of_learning.
 VA(0x00527aa0, 0x56)
 MAC_ADDRESS(0x1422a4, 0x20)
+OD_ADDRESS(0x5e88c0, 0x25)
 int hero::valueOfSpell(SpellID spell) const
 {
     return value_of_learning(this, spell);
@@ -2684,6 +2700,7 @@ int hero::valueOfSpell(SpellID spell) const
 VA(0x00527b00, 0xa4)
 DC_ADDRESS(0x110c04, 0x52)
 MAC_ADDRESS(0x142a4c, 0xc8)
+OD_ADDRESS(0x5e89b0, 0xb9)
 DC_LOC(2183, 6)
 void AI_PurchaseCreatures(hero* current_hero, generator* current_generator)
 {
@@ -2786,6 +2803,7 @@ int hero::LuckIncreaseValue(int value)
 VA(0x00527e10, 0xab)
 DC_ADDRESS(0x112208, 0x58)
 MAC_ADDRESS(0x144744, 0xd4)
+OD_ADDRESS(0x5e8df0, 0xbd)
 DC_LOC(2891, 6)
 void AI_RecruitRefugees(hero* current_hero, TCreatureType type, short& number)
 {
@@ -2827,6 +2845,7 @@ int AI_VisitSirens(const hero* current_hero, armyGroup& army)
 VA(0x00527f60, 0x73)
 DC_ADDRESS(0x112dd4, 0x10c)
 MAC_ADDRESS(0x145890, 0xe0)
+OD_ADDRESS(0x5e8fd0, 0x7b)
 DC_LOC(3277, 12)
 bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
     TCreatureType type, short amount, long gold_cost)
@@ -2860,6 +2879,7 @@ bool AI_choose_resource_or_experience(const hero* current_hero,
 // Keep the address claim in retail order; the definition follows DC source order.
 VA(0x00528040, 0x1648)
 MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
+OD_ADDRESS(0x5e90e0, 0xb98)
 int AI_value_of_event(const hero* current_hero, type_point point,
                    long& move_cost);
 
@@ -2871,6 +2891,7 @@ static long get_artifact_purchase_value(
 VA(0x005297d0, 0x36)
 DC_ADDRESS(0x10e028, 0x3c)
 MAC_ADDRESS(0x13f1d4, 0x80)
+OD_ADDRESS(0x5ea040, 0x4c)
 DC_LOC(551, 4)
 static long value_of_war_factory(const hero* current_hero, long move_cost)
 {
@@ -2901,6 +2922,7 @@ static int NetValueOfArtifact(const hero* current_hero, int artifact_value,
 VA(0x00529890, 0x40)
 DC_ADDRESS(0x1103c4, 0x42)
 MAC_ADDRESS(0x141f90, 0x80)
+OD_ADDRESS(0x5ea3e0, 0x53)
 DC_LOC(1867, 8)
 static long value_of_custom_item(const hero* current_hero, NewmapCell* cell, long item_value)
 {
@@ -2933,6 +2955,7 @@ static int ValueOfSpell(const hero* current_hero, SpellID spell)
 VA(0x005298d0, 0x4b)
 DC_ADDRESS(0x1105ac, 0x2c)
 MAC_ADDRESS(0x142254, 0x50)
+OD_ADDRESS(0x5e88f0, 0x46)
 DC_LOC(1959, 6)
 static long value_of_learning(const hero* current_hero, SpellID spell)
 {
@@ -3125,6 +3148,7 @@ static int ValueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
 VA(0x0052a010, 0x12a)
 DC_ADDRESS(0x111970, 0x12c)
 MAC_ADDRESS(0x143d3c, 0x184)
+OD_ADDRESS(0x5ebbc0, 0x136)
 DC_LOC(2626, 35)
 static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
 {
@@ -3227,6 +3251,7 @@ static int value_of_obelisk(NewmapCell* cell, long player_id)
 VA(0x0052a380, 0x1c)
 DC_ADDRESS(0x111e34, 0x6e)
 MAC_ADDRESS(0x1442f8, 0x28)
+OD_ADDRESS(0x5ec0e0, 0x34)
 DC_LOC(2784, 3)
 static int ValueOfPowerSchool(const hero* current_hero, NewmapCell* cell)
 {
@@ -3254,6 +3279,7 @@ const int g_pyramidSpellLevel = 5;
 VA(0x0052a410, 0xF5)
 DC_ADDRESS(0x111f54, 0x118)
 MAC_ADDRESS(0x1443c0, 0x144)
+OD_ADDRESS(0x5ec1c0, 0x110)
 DC_LOC(2811, 28)
 static long value_of_pyramid(const hero* current_hero, NewmapCell* cell)
 {
@@ -3285,6 +3311,7 @@ static long value_of_pyramid(const hero* current_hero, NewmapCell* cell)
 VA(0x0052a510, 0xdf)
 DC_ADDRESS(0x11206c, 0x7c)
 MAC_ADDRESS(0x144504, 0x140)
+OD_ADDRESS(0x5ec320, 0x87)
 DC_LOC(2845, 14)
 static long get_value_of_well(const hero* current_hero, unsigned short move_cost)
 {
@@ -3304,6 +3331,7 @@ static long get_value_of_well(const hero* current_hero, unsigned short move_cost
 VA(0x0052a5f0, 0x108)
 DC_ADDRESS(0x1120e8, 0xd0)
 MAC_ADDRESS(0x144644, 0xd4)
+OD_ADDRESS(0x5ec400, 0x8a)
 DC_LOC(2865, 8)
 static int ValueOfRallyFlag(const hero* current_hero, long& move_cost)
 {
@@ -3335,6 +3363,7 @@ static int ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 VA(0x0052a710, 0xad)
 DC_ADDRESS(0x110c90, 0x66)
 MAC_ADDRESS(0x142b98, 0xdc)
+OD_ADDRESS(0x5ec500, 0xc1)
 DC_LOC(2208, 6)
 static long value_of_recruiting(const hero* current_hero, TCreatureType creature,
                                 short amount)
@@ -3353,6 +3382,7 @@ static long value_of_recruiting(const hero* current_hero, TCreatureType creature
 VA(0x0052a7c0, 0xa8)
 DC_ADDRESS(0x112260, 0x14c)
 MAC_ADDRESS(0x144818, 0xfc)
+OD_ADDRESS(0x5ec600, 0xc3)
 DC_LOC(2903, 22)
 static long ValueOfResource(const hero* current_hero, NewmapCell* cell, playerData* player)
 {
@@ -3377,6 +3407,7 @@ static long ValueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
 VA(0x0052a870, 0x4F)
 DC_ADDRESS(0x1123ac, 0xdc)
 MAC_ADDRESS(0x144914, 0x8c)
+OD_ADDRESS(0x5ec700, 0x65)
 DC_LOC(2931, 8)
 static int ValueOfSeaChest(const hero* current_hero, NewmapCell* cell)
 {
@@ -3391,6 +3422,7 @@ static int ValueOfSeaChest(const hero* current_hero, NewmapCell* cell)
 VA(0x0052a8c0, 0x9a)
 DC_ADDRESS(0x112510, 0xdc)
 MAC_ADDRESS(0x144a54, 0xe8)
+OD_ADDRESS(0x5ec820, 0xea)
 DC_LOC(2964, 27)
 static int ValueOfScroll(const hero* current_hero, NewmapCell* cell)
 {
@@ -3438,6 +3470,7 @@ static int ValueOfSirens(const hero* current_hero)
 VA(0x0052aac0, 0xB9)
 DC_ADDRESS(0x11276c, 0xc4)
 MAC_ADDRESS(0x144dc8, 0x98)
+OD_ADDRESS(0x5eca80, 0x97)
 DC_LOC(3069, 20)
 static int ValueOfStables(const hero* current_hero, long& move_cost)
 {
@@ -3461,6 +3494,7 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
 VA(0x0052ab80, 0x505)
 DC_ADDRESS(0x112914, 0x4be)
 MAC_ADDRESS(0x145390, 0x500)
+OD_ADDRESS(0x5ecbe0, 0x481)
 DC_LOC(3131, 138)
 static long value_of_town(const hero* current_hero, int x, int y, int z, short move_cost)
 {
@@ -3620,6 +3654,7 @@ static long value_of_reinforcing(const hero* current_hero, town* current_town, s
 // came out at its place ahead of AI_value_of_event.
 VA(0x0052b1e0, 0x2f4)
 MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {type_university ctor, value_of_university, AI_get_spell_value, bitset _Xran}, 2 sites in value_of_town, retail-only
+OD_ADDRESS(0x5ed370, 0x2ad)
 static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
 {
     long value = 0;
@@ -3823,6 +3858,7 @@ static long get_value_of_spring(const hero* current_hero, const NewmapCell* cell
 VA(0x0052b900, 0xb6)
 DC_ADDRESS(0x113da0, 0x84)
 MAC_ADDRESS(0x146004, 0x130)
+OD_ADDRESS(0x5edc00, 0xb3)
 DC_LOC(3796, 23)
 static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 {
@@ -4241,6 +4277,7 @@ TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
 VA(0x0052bc60, 0xAB)
 DC_ADDRESS(0x114adc, 0x68)
 MAC_ADDRESS(0x146f74, 0xd4)
+OD_ADDRESS(0x5ee090, 0xbd)
 DC_LOC(4204, 8)
 void AI_join_decision(hero* current_hero, TCreatureType creature,
                       short amount)
@@ -4259,6 +4296,7 @@ void AI_join_decision(hero* current_hero, TCreatureType creature,
 VA(0x0052bd10, 0x1D)
 DC_ADDRESS(0x114b44, 0x44)
 MAC_ADDRESS(0x147048, 0x34)
+OD_ADDRESS(0x5ee180, 0x2b)
 DC_LOC(4217, 3)
 long AI_value_of_event(const hero* current_hero, type_point point)
 {

@@ -97,6 +97,7 @@ int AI_resource_cost(const playerData* player, const int* resources);
 VA(0x0056a360, 0x9E)
 DC_ADDRESS(0x12b3f0, 0xb6)
 MAC_ADDRESS(0x1618b4, 0xe4)  // exhaustive search.obj order-map
+OD_ADDRESS(0x659b70, 0xdb)
 DC_LOC(113, 32)
 bool check_adjacent_monster(const hero* current_hero,
                             pathCell& entry_point,
@@ -310,6 +311,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
 VA(0x0056aad0, 0x68)
 DC_ADDRESS(0x12bbc8, 0x74)
 MAC_ADDRESS(0x162388, 0x104)
+OD_ADDRESS(0x65a680, 0x77)
 DC_LOC(367, 18)
 bool searchArray::enter_hostile_trigger(const hero* current_hero,
                                               pathCell& cell)
@@ -573,6 +575,7 @@ void searchArray::enterStartTrigger(const hero* currentHero,
 VA(0x0056b440, 0x8EC)
 DC_ADDRESS(0x12c36c, 0x728)
 MAC_ADDRESS(0x1631a0, 0xbac)  // exhaustive search.obj order-map
+OD_ADDRESS(0x65b470, 0x8fb)
 DC_LOC(621, 193)
 void searchArray::SeedPosition(hero* current_hero, type_point start,
                                type_point target, int maxMobility,

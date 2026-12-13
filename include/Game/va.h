@@ -84,12 +84,12 @@
  *   MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
  *                                  compiler-generated Mac body; below the
  *                                  VA_COMPGEN it pairs with, same kind/owner
- *   OD_ADDRESS(addr, size)         the function's body in the unoptimized
- *                                  SoD 3.1 game (`homm3 odbuild`), whose
- *                                  debug link keeps the library bodies
- *                                  Complete drops; a byte target for
- *                                  `homm3 odbuild claims`, evidence for the
- *                                  Windows images. Written after VA_AT
+ *   OD_ADDRESS(addr, size)         Simplified Chinese SoD 3.1 game body,
+ *                                  excluding the incremental-link jump
+ *                                  and trailing padding. May accompany
+ *                                  a Complete VA or stand alone where
+ *                                  Complete drops the body. See
+ *                                  `homm3 odbuild addresses` and `claims`.
  * Address blocks use VA, DC_ADDRESS, MAC_ADDRESS, VA_AT, OD_ADDRESS order,
  * then DC_LOC last,
  * one macro per line.

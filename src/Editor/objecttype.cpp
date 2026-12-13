@@ -473,6 +473,7 @@ std::ostream& operator<<(std::ostream& os, const TObjectType& objectType)
 // it answers the stream so the caller can chain.
 VA(0x00514b80, 0x1F7)
 MAC_ADDRESS(0x224078, 0x1ac)
+OD_ADDRESS(0x5c7f20, 0x179)
 std::istream& operator>>(std::istream& is, TObjectType& objectType)
 {
     std::string imageName;
@@ -624,6 +625,7 @@ bool std::less<TObjectType>::operator()(const TObjectType& lhs, const TObjectTyp
 // the canonical ResourceManager::dispose(resource*).
 VA(0x00514d80, 0x284)
 MAC_ADDRESS(0x224224, 0x244)  // anchor-callee ResourceManager::GetText + anchor-bracket NewfullMap::loadObjectTypeTemplates; retail-only
+OD_ADDRESS(0x5c86b0, 0x169)
 void TObjectTypeTable::load(const char* fileName)
 {
     assert(fileName != NULL);

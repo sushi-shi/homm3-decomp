@@ -110,6 +110,7 @@ static int GameTypeWindowHandler(message& msg);
 VA(0x004d5910, 0x2C)
 DC_ADDRESS(0x0c94f8, 0x2c)
 MAC_ADDRESS(0x0f15e8, 0x58)
+OD_ADDRESS(0x5677d0, 0x3d)
 DC_LOC(105, 5)
 void TGameTypeWindow::DoModal()
 {

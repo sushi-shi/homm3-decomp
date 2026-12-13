@@ -27,6 +27,7 @@ TDebugBreak::TDebugBreak()
 // its default constructor is declared in exceptions.h.
 VA(0x0049a0c0, 0xF9)
 MAC_ADDRESS(0x2207bc, 0x94)
+OD_ADDRESS(0x50f7d0, 0x81)
 TRuntimeError::TRuntimeError(const char* text)
     : std::runtime_error(text)
 {

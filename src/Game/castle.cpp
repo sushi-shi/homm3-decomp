@@ -65,6 +65,7 @@ static const int g_hallHelpIndices[8] = {19, 20, 21, 22, 23, 24, 18, 25};
 VA(0x004610e0, 0x49)
 DC_ADDRESS(0x05c1d8, 0x4e)
 MAC_ADDRESS(0x06c9b0, 0x70)
+OD_ADDRESS(0x4b0370, 0x5e)
 DC_LOC(285, 12)
 const char* GetBuildingName(int townType, int buildingId)
 {
@@ -81,6 +82,7 @@ const char* GetBuildingName(int townType, int buildingId)
 VA(0x00461130, 0x5C)
 DC_ADDRESS(0x05c228, 0x50)
 MAC_ADDRESS(0x06ca20, 0x108)
+OD_ADDRESS(0x4b03f0, 0x74)
 DC_LOC(307, 16)
 int CanBuy(const town* currTown, int buildingId)
 {

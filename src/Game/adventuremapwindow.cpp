@@ -60,6 +60,7 @@ const char* TCheatCode::b = "nopqrstuvwxyzabcdefghijklm";
 
 VA(0x00401400, 0xC5)
 MAC_ADDRESS(0x00026c, 0x20)
+OD_ADDRESS(0x41acf0, 0xf9)
 int TAdventureMapWindow::Open(int zOrder, bool update)
 {
     // Mac's override at 0:0x26c only forwards to heroWindow::Open;
@@ -83,6 +84,7 @@ int TAdventureMapWindow::Open(int zOrder, bool update)
 
 VA(0x004014d0, 0x3C)
 MAC_ADDRESS(0x00028c, 0x20)
+OD_ADDRESS(0x41ae30, 0x5c)
 void TAdventureMapWindow::Close(bool update)
 {
     // Mac 0:0x28c has only the base close call, without immersion teardown.
@@ -518,6 +520,7 @@ VA_COMPGEN(0x00402ae0, 0x21, SCALAR_DELETING_DTOR, TAdventureMapWindow)
 VA(0x00402b10, 0x77)
 DC_ADDRESS(0x000b9c, 0x54)
 MAC_ADDRESS(0x002160, 0x94)
+OD_ADDRESS(0x41d750, 0x97)
 DC_LOC(489, 14)
 TAdventureMapWindow::~TAdventureMapWindow()
 {
@@ -530,6 +533,7 @@ TAdventureMapWindow::~TAdventureMapWindow()
 VA(0x00402b90, 0x24)
 DC_ADDRESS(0x000bf0, 0x2a)
 MAC_ADDRESS(0x0021f4, 0x4c)
+OD_ADDRESS(0x41d810, 0x52)
 DC_LOC(505, 7)
 void TAdventureMapWindow::animate_bottom_view(bool in_background)
 {
@@ -542,6 +546,7 @@ void TAdventureMapWindow::animate_bottom_view(bool in_background)
 VA(0x00402bc0, 0x4E)
 DC_ADDRESS(0x000c1c, 0x40)
 MAC_ADDRESS(0x002240, 0x80)
+OD_ADDRESS(0x41d880, 0x89)
 DC_LOC(514, 10)
 void TAdventureMapWindow::draw_bottom_view(bool update)
 {
@@ -556,6 +561,7 @@ void TAdventureMapWindow::draw_bottom_view(bool update)
 VA(0x00402c10, 0x3C)
 DC_ADDRESS(0x000c5c, 0x1e)
 MAC_ADDRESS(0x0022c0, 0x3c)
+OD_ADDRESS(0x41d930, 0x29)
 DC_LOC(526, 4)
 void TAdventureMapWindow::set_bottom_view(type_bottom_view_window* new_view)
 {
@@ -566,6 +572,7 @@ void TAdventureMapWindow::set_bottom_view(type_bottom_view_window* new_view)
 VA(0x00402c50, 0x218)
 DC_ADDRESS(0x000c7c, 0x10c)
 MAC_ADDRESS(0x0022fc, 0x220)
+OD_ADDRESS(0x41d970, 0x2cd)
 DC_LOC(532, 73)
 int TAdventureMapWindow::convertID2HelpID(int id) const
 {
@@ -881,6 +888,7 @@ generic_help:
 VA(0x00403220, 0x59)
 DC_ADDRESS(0x0010dc, 0x4)
 MAC_ADDRESS(0x002a1c, 0x94)
+OD_ADDRESS(0x41e3b0, 0x78)
 DC_LOC(805, 2)  // DC stub
 void TAdventureMapWindow::DoHeroKnob(bool up)
 {
@@ -898,6 +906,7 @@ void TAdventureMapWindow::DoHeroKnob(bool up)
 VA(0x00403280, 0x59)
 DC_ADDRESS(0x0010e0, 0x4)
 MAC_ADDRESS(0x002ab0, 0x94)
+OD_ADDRESS(0x41e450, 0x78)
 DC_LOC(827, 2)  // DC stub
 void TAdventureMapWindow::DoTownKnob(bool up)
 {
@@ -915,6 +924,7 @@ void TAdventureMapWindow::DoTownKnob(bool up)
 VA(0x004032e0, 0x134)
 DC_ADDRESS(0x0010e4, 0x4)
 MAC_ADDRESS(0x002b44, 0x204)
+OD_ADDRESS(0x41e4f0, 0x1e9)
 DC_LOC(853, 2)  // DC stub
 void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
                                              bool update)
@@ -967,6 +977,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
 VA(0x00403420, 0x131)
 DC_ADDRESS(0x0010e8, 0x4)
 MAC_ADDRESS(0x002d48, 0x208)
+OD_ADDRESS(0x41e7b0, 0x1d0)
 DC_LOC(914, 2)  // DC stub
 void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
                                              bool update)
@@ -1084,6 +1095,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
 VA(0x004037a0, 0x117)
 DC_ADDRESS(0x0010f0, 0x4)
 MAC_ADDRESS(0x0032f4, 0x1ac)
+OD_ADDRESS(0x41ee40, 0x165)
 DC_LOC(1043, 2)  // DC stub
 void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
                                             bool update)
@@ -1117,6 +1129,7 @@ void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
 VA(0x004038c0, 0xEC)
 DC_ADDRESS(0x0010f4, 0x40)
 MAC_ADDRESS(0x0034a0, 0x174)
+OD_ADDRESS(0x41f000, 0x167)
 DC_LOC(1080, 2)
 void TAdventureMapWindow::HighlightLocators(bool update)
 {
@@ -1152,6 +1165,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
 VA(0x004039b0, 0x1EA)
 DC_ADDRESS(0x001134, 0x4)
 MAC_ADDRESS(0x003614, 0x2b0)  // ; MAC_ABSTRACTION_FROM(tokens1:283a696f3572,30.7692): unchanged body; CodeWarrior collateral of the DC EGameResource return restored on ExtraInfoUnion::GetCampfireResource (mapcell.h)
+OD_ADDRESS(0x41f1c0, 0x18f)
 DC_LOC(1119, 2)  // DC stub
 void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 {
@@ -1190,6 +1204,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 VA(0x00403ba0, 0x47)
 DC_ADDRESS(0x001138, 0x4)
 MAC_ADDRESS(0x0038c4, 0x80)
+OD_ADDRESS(0x41f570, 0x61)
 DC_LOC(1153, 2)  // DC stub
 void TAdventureMapWindow::UpdateSleepButton(const hero* thisHero)
 {
@@ -1207,6 +1222,7 @@ void TAdventureMapWindow::UpdateSleepButton(const hero* thisHero)
 VA(0x00403bf0, 0x4C)
 DC_ADDRESS(0x00113c, 0x4c)
 MAC_ADDRESS(0x003944, 0x94)
+OD_ADDRESS(0x41f5f0, 0x6b)
 DC_LOC(1171, 16)
 void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
 {
@@ -1225,6 +1241,7 @@ void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
 VA(0x00403c40, 0x78)
 DC_ADDRESS(0x001188, 0x4)
 MAC_ADDRESS(0x0039d8, 0xcc)
+OD_ADDRESS(0x41f680, 0x8a)
 DC_LOC(1190, 2)  // DC stub
 bool TAdventureMapWindow::SetElevationToggleImage(int level)
 {
@@ -1256,6 +1273,7 @@ bool TAdventureMapWindow::SetElevationToggleImage(int level)
 VA(0x00403cc0, 0x215)
 DC_ADDRESS(0x00118c, 0x4)
 MAC_ADDRESS(0x003aa4, 0xf4)  // anchor-global
+OD_ADDRESS(0x41f730, 0xb0)
 DC_LOC(1216, 2)  // DC stub
 void TAdventureMapWindow::SetSleepImage(int image)
 {
@@ -1285,6 +1303,7 @@ void TAdventureMapWindow::SetSleepImage(int image)
 VA(0x00403ee0, 0x1F)
 DC_ADDRESS(0x001190, 0x2c)
 MAC_ADDRESS(0x003b98, 0x54)
+OD_ADDRESS(0x41f840, 0x5c)
 DC_LOC(1244, 7)
 void TAdventureMapWindow::ClearBottomView()
 {
@@ -1299,6 +1318,7 @@ void TAdventureMapWindow::ClearBottomView()
 VA(0x00403f00, 0x1E)
 DC_ADDRESS(0x0011bc, 0x38)
 MAC_ADDRESS(0x003bec, 0x30)  // anchor-global
+OD_ADDRESS(0x41f8c0, 0x38)
 DC_LOC(1253, 10)
 void TAdventureMapWindow::UpdateResourceDisplay(bool draw, bool update)
 {
@@ -1310,6 +1330,7 @@ void TAdventureMapWindow::UpdateResourceDisplay(bool draw, bool update)
 VA(0x00403f20, 0x3F)
 DC_ADDRESS(0x0011f4, 0x44)
 MAC_ADDRESS(0x003c1c, 0x78)
+OD_ADDRESS(0x41f910, 0x69)
 DC_LOC(1265, 6)
 void TAdventureMapWindow::DrawChatText(bool update)
 {
@@ -1337,6 +1358,7 @@ void TAdventureMapWindow::SetAdvWinButtonPalette(int id, int player)
 VA(0x00403f60, 0x144)
 DC_ADDRESS(0x00125c, 0x28)
 MAC_ADDRESS(0x003ce0, 0xfc)
+OD_ADDRESS(0x41f9a0, 0xcf)
 DC_LOC(1284, 2)
 void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 {

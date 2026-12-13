@@ -30,6 +30,7 @@ VA_COMPGEN(0x004ea6f0, 0x21, SCALAR_DELETING_DTOR, iconWidget)
 VA(0x004ea720, 0x8C)
 DC_ADDRESS(0x0d9350, 0xa2)
 MAC_ADDRESS(0x10c3f0, 0xa8)
+OD_ADDRESS(0x586690, 0xc8)
 DC_LOC(63, 9)
 iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
                        int frame, int sequence, bool flipped,
@@ -68,6 +69,7 @@ void iconWidget::initialize(int x, int y, int w, int h, int id,
 VA(0x004ea7b0, 0x55)
 DC_ADDRESS(0x0d9464, 0x3e)
 MAC_ADDRESS(0x10c498, 0x7c)
+OD_ADDRESS(0x586830, 0x69)
 DC_LOC(88, 4)
 iconWidget::~iconWidget()
 {
@@ -365,6 +367,7 @@ void iconWidget::Draw() const
 VA(0x004eaff0, 0x3E)
 DC_ADDRESS(0x0d9c7c, 0x28)
 MAC_ADDRESS(0x10cf60, 0x50)
+OD_ADDRESS(0x587810, 0x35)
 DC_LOC(437, 5)
 void iconWidget::SetIconFrame(int newFrame)
 {
@@ -407,6 +410,7 @@ void iconWidget::SetPlayerPaletteColors(int whichPlayer)
 VA(0x004eb030, 0x22)
 DC_ADDRESS(0x0d9d64, 0x2a)
 MAC_ADDRESS(0x10d074, 0x5c)
+OD_ADDRESS(0x587960, 0x3f)
 DC_LOC(470, 6)
 void iconWidget::SetSprite(const char* new_sprite)
 {
@@ -418,6 +422,7 @@ void iconWidget::SetSprite(const char* new_sprite)
 VA(0x004eb060, 0x1EB)
 DC_ADDRESS(0x0d9d90, 0x158)
 MAC_ADDRESS(0x10d0d0, 0x210)
+OD_ADDRESS(0x5879b0, 0x1df)
 DC_LOC(478, 92)
 void iconWidget::NextRandomFrame()
 {
@@ -473,6 +478,7 @@ void iconWidget::NextRandomFrame()
 VA(0x004eb250, 0xED)
 DC_ADDRESS(0x0d9ee8, 0xac)
 MAC_ADDRESS(0x10d2e0, 0x190)
+OD_ADDRESS(0x587c10, 0xf5)
 DC_LOC(572, 46)
 void iconWidget::NextRandomSiegeEngineFrame()
 {

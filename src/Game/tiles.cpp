@@ -40,6 +40,7 @@ const TPoint<int> akAdjOffset[TILE_DIR_COUNT] = {
 // right to left, so each edge test sets its row with one chained assignment.
 VA(0x005BC910, 0x7D)
 MAC_ADDRESS(0x25bcd4, 0xf8)
+OD_ADDRESS(0x6cde60, 0xa4)
 void computeAdjacentDirs(unsigned int width, unsigned int height,
                          unsigned int x, unsigned int y,
                          bool (&abDir)[TILE_DIR_COUNT])

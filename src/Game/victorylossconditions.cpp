@@ -17,6 +17,7 @@ inline void LossConditionStruct::recordLoss(signed char player)
 VA(0x005f15a0, 0x63)
 DC_ADDRESS(0x18fdc4, 0x34)
 MAC_ADDRESS(0x1fd30c, 0xc0)
+OD_ADDRESS(0x717d90, 0x58)
 DC_LOC(25, 2)
 bool VictoryConditionStruct::applies_to_player(long player_id) const
 {
@@ -237,6 +238,7 @@ bool VictoryConditionStruct::CheckForUpgradedTown()
 VA(0x005f1ef0, 0x203)
 DC_ADDRESS(0x190124, 0x120)
 MAC_ADDRESS(0x1fddc4, 0x2d0)
+OD_ADDRESS(0x7187f0, 0x1a9)
 DC_LOC(184, 44)
 bool VictoryConditionStruct::CheckForGrailBuildingWin()
 {
@@ -511,6 +513,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
 VA(0x005f2a40, 0x3C8)
 DC_ADDRESS(0x1906d4, 0x78)
 MAC_ADDRESS(0x1fee5c, 0x448)  // anchor-global
+OD_ADDRESS(0x7194a0, 0x47e)
 DC_LOC(463, 29)
 bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
 {
@@ -632,6 +635,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
 
 VA(0x005f2e10, 0x2F)
 MAC_ADDRESS(0x1ff2a4, 0x60)
+OD_ADDRESS(0x719a40, 0x49)
 bool LossConditionStruct::heroKilled(const hero* loser)
 {
     if (CheckForDefeatedHeroLoss(loser)) {

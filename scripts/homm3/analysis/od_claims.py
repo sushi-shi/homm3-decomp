@@ -13,9 +13,12 @@ the Windows images reads it). This command compares the claimed bodies with
 the unit's compiled object:
 
     homm3 --image h3ccmped odbuild claims [UNIT ...] [--diff NAME]
+    homm3 odbuild claims textntry --objects build/od-build/obj
 
-Each claim reads its unit's object in build/<image>/objdiff/base (the build
-compiles it), finds the function's COMDAT and compares the first `size`
+For archive members use build/<image>/objdiff/base. For game C++ use the
+/Od object and its /Gr symbol names from build/od-build/obj. The source
+VA selects the decorated function independently of OD_ADDRESS where both
+are available. Find the function's COMDAT and compare the first `size`
 bytes with the /Od image at the claimed address; the object's relocated
 fields are masked on both sides, and the section may run past `size` only
 with padding (nop or int3). The relocation targets themselves are not
@@ -39,7 +42,7 @@ PADDING = (0x90, 0xCC)
 
 #: `OD_ADDRESS(va, size)` and the definition it stands above.
 CLAIM = re.compile(r"^[ \t]*OD_ADDRESS\s*\(\s*(0[xX][0-9a-fA-F]+)\s*,\s*(0[xX][0-9a-fA-F]+|\d+)\s*\)")
-DEFINITION = re.compile(r"([A-Za-z_]\w*)\s*\(")
+DEFINITION = re.compile(r"(operator\s*[^\w\s(]+|[A-Za-z_]\w*)\s*\(")
 CLAIM_LINE = re.compile(r"^[ \t]*[A-Z_]+\s*\(")
 KEYWORDS = {"WINAPI", "_export", "__cdecl", "__stdcall", "_cdecl", "CALLBACK", "static",
             "int", "void", "unsigned", "char", "short", "long", "BOOL"}
@@ -52,6 +55,7 @@ class Claim:
     va: int
     size: int
     line: int
+    complete: int | None = None
 
 
 @dataclass
@@ -82,7 +86,16 @@ def claims_in(text: str, unit: str) -> list[Claim]:
         name = next((m.group(1) for m in DEFINITION.finditer(header)
                      if m.group(1) not in KEYWORDS), None)
         if name:
-            out.append(Claim(unit, name, int(hit.group(1), 16), int(hit.group(2), 0), i + 1))
+            complete = None
+            k = i - 1
+            while k >= 0 and CLAIM_LINE.match(lines[k]):
+                va = re.match(r"^\s*VA\s*\(\s*(0[xX][0-9a-fA-F]+)\s*,", lines[k])
+                if va:
+                    complete = int(va[1], 0)
+                    break
+                k -= 1
+            out.append(Claim(unit, name, int(hit.group(1), 16), int(hit.group(2), 0),
+                             i + 1, complete))
     return out
 
 
@@ -128,6 +141,32 @@ def lookup(table: dict, name: str):
         if symbol.startswith("_" + name + "@") and symbol[len(name) + 2:].isdigit():
             return body
     return table.get(name)
+
+
+def cpp_bodies(obj: Path, complete, chinese):
+    """Keep overloaded members distinct when translating /Gr names to __cdecl."""
+    from homm3.analysis import od_build
+
+    if not obj.is_file():
+        return {}
+    table = functions(obj.read_bytes())
+    names = obj.with_suffix(".names")
+    aliases = (od_build.convention_names(list(table), names.read_text().splitlines())
+               if names.is_file() else {})
+    by_name = {aliases.get(s, s): b for s, b in table.items()}
+    out = {row.rva + 0x400000: by_name[name]
+           for (unit, name), row in complete.items()
+           if unit == obj.stem and row.rva is not None and name in by_name}
+    # SoD-only functions have no Complete RVA. Require their source name
+    # too, so another function at the same address cannot stand in for it.
+    for (unit, name), row in chinese.items():
+        if unit != obj.stem or row.od_va == "-":
+            continue
+        symbol = name.removesuffix("@" + unit)
+        if symbol in by_name:
+            short = symbol.removeprefix("??0").lstrip("?").split("@", 1)[0]
+            out[short, int(row.od_va, 0)] = by_name[symbol]
+    return out
 
 
 def compare(claim: Claim, table: dict, read) -> Result:
@@ -226,9 +265,15 @@ def print_side_by_side(ours: bytes, od: bytes, va: int) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from homm3.analysis import od_score
+    from homm3.core import paths
+    from homm3.match import status
+
     ap = argparse.ArgumentParser(prog="homm3 odbuild claims", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("units", nargs="*", help="units to compare (default: every claiming unit)")
+    ap.add_argument("--objects", type=Path, default=ROOT / "build/od-build/obj",
+                    help="directory of Chinese game /Od objects and .names files")
     ap.add_argument("--diff", help="print the differing offsets of one function")
     ap.add_argument("--quiet", action="store_true", help="only non-exact rows and the total")
     ap.add_argument("--disasm", help="print one function's two bodies side by side")
@@ -237,19 +282,30 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     read = reader()
     objects = ROOT / image_path("build/objdiff/base")
+    game = paths.is_game()
+    if game:
+        complete, chinese = status.load_baseline(), od_score.load_ledger()
     total = exact = keyed = 0
     for unit, source in sorted(units(None).items()):
         if args.units and unit not in args.units:
             continue
         path = ROOT / source
-        if not path.is_file():
+        # A shared game's OD_ADDRESS belongs to the Chinese game build,
+        # including when an editor compiles another copy of that C++ file.
+        cpp = path.suffix == ".cpp"
+        if (cpp and not game) or not path.is_file():
             continue
         found = claims_in(path.read_text(errors="replace"), unit)
         if not found:
             continue
-        obj = objects / f"{unit}.obj"
-        table = functions(obj.read_bytes()) if obj.is_file() else {}
+        obj = (args.objects if cpp else objects) / f"{unit}.obj"
+        by_va = cpp_bodies(obj, complete, chinese) if cpp else {}
+        base = functions(obj.read_bytes()) if not cpp and obj.is_file() else {}
         for claim in found:
+            table = base
+            if cpp:
+                body = by_va.get(claim.complete or (claim.name, claim.va))
+                table = {claim.name: body} if body else {}
             r = compare(claim, table, read)
             total += 1
             exact += r.exact

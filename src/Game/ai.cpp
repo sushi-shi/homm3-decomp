@@ -406,6 +406,7 @@ long combatManager::get_total_combat_value(long side, long lowest_attack, long l
 VA(0x0041eda0, 0xFD)
 DC_ADDRESS(0x02400c, 0xd8)
 MAC_ADDRESS(0x020180, 0x114)
+OD_ADDRESS(0x449060, 0x137)
 DC_LOC(365, 24)
 static long get_area_attack_value(const army& current_army, long hex, long our_group, type_AI_combat_parameters& data)
 {
@@ -594,6 +595,7 @@ class func_moves_before {
 public:
     VA(0x004235c0, 0x44)  // retained comparator + CodeView identity
     DC_ADDRESS(0x028024, 0x2a)
+    OD_ADDRESS(0x450f00, 0x5c)
     DC_LOC(597, 5)
     bool operator()(const army* first, const army* second)
     {
@@ -835,6 +837,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
 VA(0x0041f890, 0x8F)
 DC_ADDRESS(0x024e5c, 0x98)
 MAC_ADDRESS(0x0214bc, 0xd8)
+OD_ADDRESS(0x44a430, 0xdc)
 DC_LOC(897, 18)
 bool combatManager::can_cast_spells(long side, bool hero_spell) const
 {
@@ -1495,6 +1498,7 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
 // the spell read through army's getter as the call's argument.
 VA(0x00420f00, 0xFB)
 MAC_ADDRESS(0x022e64, 0x130)
+OD_ADDRESS(0x44c520, 0x135)
 bool combatManager::chooseFaerieDragonSpellTarget(
         const army* currentArmy, long& bestValue,
         type_AI_combat_parameters& estimate)
@@ -1612,6 +1616,7 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
 VA(0x00421280, 0x166)
 DC_ADDRESS(0x026464, 0x96)
 MAC_ADDRESS(0x023278, 0x148)
+OD_ADDRESS(0x44cbd0, 0x17e)
 DC_LOC(1794, 22)
 bool combatManager::choose_spell_action(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
@@ -1979,6 +1984,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
 VA(0x00421f80, 0xD5)
 DC_ADDRESS(0x026ee0, 0xc6)
 MAC_ADDRESS(0x0242d4, 0x124)
+OD_ADDRESS(0x44e070, 0xf4)
 DC_LOC(2159, 22)
 long combatManager::choose_melee_action(const army* current_army, bool teleport, bool simulated, long side)
 {
@@ -2073,6 +2079,7 @@ void combatManager::place_shooter(const army* current_army)
 VA(0x004221f0, 0xD0)
 DC_ADDRESS(0x027138, 0xc8)
 MAC_ADDRESS(0x0245e4, 0x110)  // anchor-callee
+OD_ADDRESS(0x44e480, 0xfe)
 DC_LOC(2272, 37)
 void combatManager::DoCompAI(int whichGroup)
 {
@@ -2251,6 +2258,7 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
 VA(0x004227a0, 0xDB)
 DC_ADDRESS(0x0275e8, 0xb0)
 MAC_ADDRESS(0x024cb8, 0x140)
+OD_ADDRESS(0x44ed10, 0x102)
 DC_LOC(2490, 21)
 void combatManager::simulate_melee_attack(army* current_army, army* target,
                                           long our_group)

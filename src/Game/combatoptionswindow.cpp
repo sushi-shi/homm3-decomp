@@ -223,6 +223,7 @@ VA_COMPGEN(0x0046f6d0, 0x21, SCALAR_DELETING_DTOR, TCombatOptionsWindow)
 VA(0x0046f700, 0x75)
 DC_ADDRESS(0x0679ac, 0x68)
 MAC_ADDRESS(0x07d418, 0xb4)
+OD_ADDRESS(0x4c6210, 0xb2)
 DC_LOC(180, 5)
 TCombatOptionsWindow::~TCombatOptionsWindow()
 {
@@ -251,6 +252,7 @@ static void UpdateCombatOptions(int bFirstUpdate);
 VA(0x0046f780, 0x28)
 DC_ADDRESS(0x067a40, 0x38)
 MAC_ADDRESS(0x07d50c, 0x60)
+OD_ADDRESS(0x4c6350, 0x4b)
 DC_LOC(214, 9)
 void TCombatOptionsWindow::DoModal()
 {

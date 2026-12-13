@@ -78,6 +78,7 @@ VA_COMPGEN(0x00455ec0, 0x21, SCALAR_DELETING_DTOR, button)
 VA(0x00455ef0, 0x1F7)
 DC_ADDRESS(0x057130, 0xbc)
 MAC_ADDRESS(0x062c6c, 0x12c)  // linkorder bracket; GetSprite/widget-ctor callees byte-proven
+OD_ADDRESS(0x49f9d0, 0xea)
 DC_LOC(69, 11)
 button::button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style)
     : widget(x, y, w, h, id, style)
@@ -94,6 +95,7 @@ button::button(int x, int y, int w, int h, int id, const char* image, int normal
 VA(0x004560f0, 0x9A)
 DC_ADDRESS(0x0571ec, 0x48)
 MAC_ADDRESS(0x062d98, 0x9c)
+OD_ADDRESS(0x49fb00, 0x7e)
 DC_LOC(82, 3)
 inline button::~button()
 {
@@ -400,6 +402,7 @@ void button::Dim() const
 VA(0x004569e0, 0x2E)
 DC_ADDRESS(0x057a28, 0x32)
 MAC_ADDRESS(0x0637e8, 0x54)  // anchor-global
+OD_ADDRESS(0x4a0920, 0x45)
 DC_LOC(477, 6)
 void button::SetPlayerPaletteColors(int whichPlayer)
 {
@@ -433,6 +436,7 @@ textButton::textButton() : button()
 VA(0x00456a50, 0x193)
 DC_ADDRESS(0x057ab4, 0xa8)
 MAC_ADDRESS(0x06385c, 0xd4)  // linkorder bracket; initialize/GetSprite/GetFont callees byte-proven
+OD_ADDRESS(0x4a0a50, 0xb4)
 DC_LOC(508, 9)
 textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color)
     : button()
@@ -446,6 +450,7 @@ textButton::textButton(int x, int y, int w, int h, int id, const char* image, co
 VA(0x00456bf0, 0xAB)
 DC_ADDRESS(0x057b5c, 0x3a)
 MAC_ADDRESS(0x063930, 0x74)  // anchor-global
+OD_ADDRESS(0x4a0b40, 0x60)
 DC_LOC(519, 3)
 textButton::~textButton()
 {
@@ -485,6 +490,7 @@ void textButton::Draw() const
 VA(0x00456d30, 0x46)
 DC_ADDRESS(0x057c4c, 0x90)
 MAC_ADDRESS(0x063a98, 0x6c)
+OD_ADDRESS(0x4a0d50, 0x58)
 DC_LOC(557, 3)
 type_func_button::type_func_button(long _x, long _y, long w, long h, long _id,
                                    const char* _image,
@@ -520,6 +526,7 @@ type_func_button::~type_func_button()
 VA(0x00456e50, 0x44)
 DC_ADDRESS(0x057d48, 0x5c)
 MAC_ADDRESS(0x063b04, 0x90)  // vtable-slot 2 of type_func_button (0x63bbbc)
+OD_ADDRESS(0x4a0ec0, 0x81)
 DC_LOC(574, 10)
 int type_func_button::Main(message& msg)
 {

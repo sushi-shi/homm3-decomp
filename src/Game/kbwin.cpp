@@ -227,6 +227,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
 
 VA(0x004f7fa0, 0xA)
 DC_ADDRESS(0x0e7fb8, 0x18)
+OD_ADDRESS(0x59a570, 0x1a)
 DC_LOC(567, 5)
 void AppExit()
 {
@@ -332,6 +333,7 @@ BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM me
 
 VA(0x004f8180, 0x5C)
 DC_ADDRESS(0x0e801c, 0x4)
+OD_ADDRESS(0x59a820, 0x7c)
 DC_LOC(721, 27)  // DC stub
 void KBChangeMenu(HMENU newMenu)
 {
@@ -354,6 +356,7 @@ void KBChangeMenu(HMENU newMenu)
 VA(0x004f81e0, 0x31)
 DC_ADDRESS(0x0e8020, 0x34)
 MAC_ADDRESS(0x20ff48, 0x38)
+OD_ADDRESS(0x59a8c0, 0x5d)
 DC_LOC(752, 13)
 void SetNoDialogMenus(int bEnabled)
 {
@@ -412,6 +415,7 @@ static void SetMenus(HMENU menu, int enabled)
 VA(0x004f82e0, 0x6)
 DC_ADDRESS(0x0e8058, 0x12)
 MAC_ADDRESS(0x20fc5c, 0xc)
+OD_ADDRESS(0x59aab0, 0x16)
 DC_LOC(823, 4)
 unsigned long GameTime::Get()
 {
@@ -421,6 +425,7 @@ unsigned long GameTime::Get()
 VA(0x004f82f0, 0xCD)
 DC_ADDRESS(0x0e806c, 0x2c)
 MAC_ADDRESS(0x20fc68, 0x40)
+OD_ADDRESS(0x59aad0, 0x31)
 DC_LOC(830, 6)
 void GameTime::DelayTil(unsigned long time)
 {
@@ -433,6 +438,7 @@ void GameTime::DelayTil(unsigned long time)
 VA(0x004f83c0, 0xD0)
 DC_ADDRESS(0x0e8098, 0x1a)
 MAC_ADDRESS(0x20fca8, 0x34)
+OD_ADDRESS(0x59ab10, 0x21)
 DC_LOC(839, 3)
 void GameTime::Delay(int interval)
 {

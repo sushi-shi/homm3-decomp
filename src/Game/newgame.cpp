@@ -38,6 +38,7 @@ DATA(0x0069cab0) static int g_newGameUnreadTimer;
 VA(0x005132b0, 0x1B)
 DC_ADDRESS(0x103494, 0x20)
 MAC_ADDRESS(0x132158, 0xc4)
+OD_ADDRESS(0x5c50e0, 0x4e)
 DC_LOC(191, 9)
 long get_alignment_count(int legal_alignments)
 {
@@ -54,6 +55,7 @@ long get_alignment_count(int legal_alignments)
 VA(0x005132d0, 0x50)
 DC_ADDRESS(0x1034b4, 0x48)
 MAC_ADDRESS(0x13221c, 0x184)
+OD_ADDRESS(0x5c5150, 0x8b)
 DC_LOC(204, 16)
 TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
 {
@@ -83,6 +85,7 @@ const int g_setupPlayerPosComputer = 10;
 VA(0x00513320, 0x41A)
 DC_ADDRESS(0x1034fc, 0x2f8)
 MAC_ADDRESS(0x1323a0, 0x3bc)
+OD_ADDRESS(0x5c5200, 0x3ae)
 DC_LOC(224, 111)
 void game::InitNewGame(int difficulty, int campaignMap,
                        NewSMapHeader* mapHeader, TAbstractFile* infile)
@@ -187,6 +190,7 @@ void game::SetupNetPlayerNames()
 VA(0x00513740, 0xBC)
 DC_ADDRESS(0x103824, 0x64)
 MAC_ADDRESS(0x13275c, 0x94)
+OD_ADDRESS(0x5c56c0, 0xbc)
 DC_LOC(610, 16)
 void game::ShowScenInfo()
 {

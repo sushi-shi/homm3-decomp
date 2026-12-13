@@ -77,6 +77,7 @@ t_net_file::t_net_file(CNetMsg* netMsg)
 
 VA(0x00512b00, 0x24)
 MAC_ADDRESS(0x2231f8, 0x78)
+OD_ADDRESS(0x5c4770, 0x45)
 t_net_file::~t_net_file()
 {
     if (m_ownsBuffer) {
@@ -86,6 +87,7 @@ t_net_file::~t_net_file()
 
 VA(0x00512b30, 0x43)
 MAC_ADDRESS(0x223270, 0x70)
+OD_ADDRESS(0x5c47d0, 0x64)
 int t_net_file::read(void* data, int size)
 {
     if (m_position + size > m_capacity) {
@@ -98,6 +100,7 @@ int t_net_file::read(void* data, int size)
 
 VA(0x00512b80, 0x9D)
 MAC_ADDRESS(0x2232e0, 0xb8)
+OD_ADDRESS(0x5c4850, 0xe8)
 int t_net_file::write(const void* data, int size)
 {
     if (m_position + size > m_capacity) {
@@ -121,6 +124,7 @@ int t_net_file::write(const void* data, int size)
 
 VA(0x00512c20, 0x22)
 MAC_ADDRESS(0x223398, 0x2c)  // anchor-vtable 0x640270; anchor-caller 0x5887a0
+OD_ADDRESS(0x5c4980, 0x31)
 t_complex_net_message::t_complex_net_message()
     : m_netmsg(RS_GAME_TRANSMIT_INIT, 0)
 {
@@ -128,6 +132,7 @@ t_complex_net_message::t_complex_net_message()
 
 VA(0x00512c50, 0x27)
 MAC_ADDRESS(0x2233c4, 0x28)  // anchor-vtable 0x640270; anchor-caller 0x4aeb50
+OD_ADDRESS(0x5c49c0, 0x32)
 t_complex_net_message::t_complex_net_message(eRS_Messages subType)
     : m_netmsg(subType, 0)
 {
@@ -135,6 +140,7 @@ t_complex_net_message::t_complex_net_message(eRS_Messages subType)
 
 VA(0x00512c80, 0xBA)
 MAC_ADDRESS(0x2233ec, 0xb4)
+OD_ADDRESS(0x5c4a00, 0xaf)
 bool t_complex_net_message::sendToDPID(
     unsigned long dpid, bool compressMsg, bool guaranteed)
 {
@@ -161,6 +167,7 @@ unsigned char t_complex_net_message::send(
 
 VA(0x00512e00, 0xBF)
 MAC_ADDRESS(0x223554, 0x84)
+OD_ADDRESS(0x5c4c00, 0x9d)
 bool t_complex_net_message::readMessage(CNetMsg* netMsg)
 {
     t_net_file infile(netMsg);

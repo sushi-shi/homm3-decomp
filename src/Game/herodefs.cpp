@@ -281,6 +281,7 @@ bool InitializeHeroTraitsTable()
 VA(0x004e6920, 0x1E2)
 DC_ADDRESS(0x0d5ab4, 0x72)
 MAC_ADDRESS(0x1078cc, 0xd4)
+OD_ADDRESS(0x580180, 0x387)
 DC_LOC(238, 108)
 bool InitializeHeroClassTraitsTable()
 {

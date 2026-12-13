@@ -30,6 +30,7 @@ int army::FindPath(int fpTargetCellIndex, int maxMoves, bool bMoveUnlimited, boo
 VA(0x00523a70, 0xA8)
 DC_ADDRESS(0x10c9a4, 0x48)
 MAC_ADDRESS(0x13ce4c, 0x9c)
+OD_ADDRESS(0x5e2670, 0x5c)
 DC_LOC(51, 9)
 bool army::ValidPath(int destIndex, bool bLiteralTest)
 {
@@ -122,6 +123,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
 VA(0x00523d90, 0x57)
 DC_ADDRESS(0x10cbf8, 0x88)
 MAC_ADDRESS(0x13d1d0, 0x90)
+OD_ADDRESS(0x5e2a40, 0x7f)
 DC_LOC(238, 14)
 int army::GetAdjacentCellIndex(int currIndex, int direction) const
 {
@@ -139,6 +141,7 @@ int army::GetAdjacentCellIndex(int currIndex, int direction) const
 VA(0x00523df0, 0x86)
 DC_ADDRESS(0x10cc80, 0x5a)
 MAC_ADDRESS(0x13d260, 0x8c)
+OD_ADDRESS(0x5e2ae0, 0x7f)
 DC_LOC(259, 16)
 long army::get_adjacent_hex(long hex, long direction) const
 {
@@ -160,6 +163,7 @@ long army::get_adjacent_hex(long hex, long direction) const
 VA(0x00523e80, 0x3B)
 DC_ADDRESS(0x10ccdc, 0x4c)
 MAC_ADDRESS(0x13d2ec, 0x68)
+OD_ADDRESS(0x5e2b80, 0x60)
 DC_LOC(278, 14)
 int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
 {

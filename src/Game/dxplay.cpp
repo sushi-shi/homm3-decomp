@@ -66,6 +66,7 @@ VA_COMPGEN(0x00496ce0, 0x2F, SCALAR_DELETING_DTOR, CDPlay)
 
 VA(0x00496d10, 0x14)
 DC_ADDRESS(0x08a0e4, 0x36)
+OD_ADDRESS(0x509e90, 0x37)
 DC_LOC(92, 6)
 CDPlay::~CDPlay()
 {
@@ -75,6 +76,7 @@ CDPlay::~CDPlay()
 
 VA(0x00496d30, 0x3A)
 DC_ADDRESS(0x08a11c, 0x4)
+OD_ADDRESS(0x509ee0, 0x68)
 DC_LOC(100, 16)  // DC stub
 bool CDPlay::Init()
 {
@@ -91,6 +93,7 @@ bool CDPlay::Init()
 
 VA(0x00496d70, 0x33)
 DC_ADDRESS(0x08a120, 0x34)
+OD_ADDRESS(0x509f70, 0x55)
 DC_LOC(121, 8)
 bool CDPlay::InitConnection(CDPlayConnection* pConnection)
 {
@@ -104,6 +107,7 @@ bool CDPlay::InitConnection(CDPlayConnection* pConnection)
 
 VA(0x00496db0, 0xB0)
 DC_ADDRESS(0x08a154, 0x4)
+OD_ADDRESS(0x509fe0, 0xe6)
 DC_LOC(134, 37)  // DC stub
 bool CDPlay::HostSession(char* sessionName, unsigned long dwFlags,
                                   unsigned long maxPlayers, char* password)
@@ -135,6 +139,7 @@ bool CDPlay::HostSession(char* sessionName, unsigned long dwFlags,
 
 VA(0x00496e60, 0xB8)
 DC_ADDRESS(0x08a158, 0x4)
+OD_ADDRESS(0x50a100, 0xe5)
 DC_LOC(175, 33)  // DC stub
 bool CDPlay::JoinSession(GUID* lpSessionGuid, char* pPassword)
 {
@@ -178,6 +183,7 @@ DPSESSIONDESC2* CDPlay::GetCurrSession()
 
 VA(0x00496f90, 0x22)
 DC_ADDRESS(0x08a1d0, 0x28)
+OD_ADDRESS(0x50a310, 0x42)
 DC_LOC(239, 7)
 bool CDPlay::UpdateSessionDesc(DPSESSIONDESC2* lpSessionDesc)
 {
@@ -211,6 +217,7 @@ unsigned long CDPlay::CreatePlayer(char* sPlayerName, void* lpData, unsigned lon
 
 VA(0x00497040, 0x2B)
 DC_ADDRESS(0x08a28c, 0x2e)
+OD_ADDRESS(0x50a430, 0x4d)
 DC_LOC(276, 8)
 bool CDPlay::DestroyPlayer(unsigned long playerId)
 {
@@ -266,6 +273,7 @@ unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* sGroupN
 
 VA(0x00497150, 0x2F)
 DC_ADDRESS(0x08a378, 0x2a)
+OD_ADDRESS(0x50a600, 0x4c)
 DC_LOC(336, 7)
 bool CDPlay::DestroyGroup(unsigned long groupId)
 {
@@ -277,6 +285,7 @@ bool CDPlay::DestroyGroup(unsigned long groupId)
 
 VA(0x00497180, 0x27)
 DC_ADDRESS(0x08a3a4, 0x28)
+OD_ADDRESS(0x50a660, 0x47)
 DC_LOC(346, 7)
 bool CDPlay::DeleteGroupFromGroup(unsigned long dpidParent, unsigned long dpidGroup)
 {
@@ -289,6 +298,7 @@ bool CDPlay::DeleteGroupFromGroup(unsigned long dpidParent, unsigned long dpidGr
 // SoD 3.1 /Od 0x50a6c0 form: the array is cleared through the member just set.
 VA(0x004971b0, 0x94)
 DC_ADDRESS(0x08a3cc, 0x46)
+OD_ADDRESS(0x50a6c0, 0x6f)
 DC_LOC(359, 13)
 bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
 {
@@ -305,6 +315,7 @@ bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
 
 VA(0x00497250, 0x34)
 DC_ADDRESS(0x08a414, 0x42)
+OD_ADDRESS(0x50a750, 0x51)
 DC_LOC(377, 7)
 bool CDPlay::StartSession(unsigned long groupId)
 {
@@ -316,6 +327,7 @@ bool CDPlay::StartSession(unsigned long groupId)
 
 VA(0x00497290, 0x22)
 DC_ADDRESS(0x08a458, 0x2a)
+OD_ADDRESS(0x50a7c0, 0x44)
 DC_LOC(387, 7)
 bool CDPlay::CloseSession()
 {
@@ -328,6 +340,7 @@ bool CDPlay::CloseSession()
 // SoD 3.1 /Od 0x50a820 form: the array is cleared through the member just set.
 VA(0x004972c0, 0x71)
 DC_ADDRESS(0x08a484, 0x44)
+OD_ADDRESS(0x50a820, 0x63)
 DC_LOC(397, 11)
 bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
@@ -342,6 +355,7 @@ bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInsta
 // SoD 3.1 /Od 0x50a8a0 form: the array is cleared through the member just set.
 VA(0x00497340, 0x71)
 DC_ADDRESS(0x08a4c8, 0x44)
+OD_ADDRESS(0x50a8a0, 0x63)
 DC_LOC(413, 11)
 bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
@@ -356,6 +370,7 @@ bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidIn
 // SoD 3.1 /Od 0x50a920 form: the array is cleared through the member just set.
 VA(0x004973c0, 0x75)
 DC_ADDRESS(0x08a50c, 0x4c)
+OD_ADDRESS(0x50a920, 0x67)
 DC_LOC(429, 11)
 bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
@@ -369,6 +384,7 @@ bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned l
 
 VA(0x00497440, 0xB5)
 DC_ADDRESS(0x08a558, 0x84)
+OD_ADDRESS(0x50a9a0, 0xae)
 DC_LOC(446, 20)
 bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned long timeOut, unsigned long dwFlags)
 {
@@ -388,6 +404,7 @@ bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned lon
 
 VA(0x00497500, 0x53)
 DC_ADDRESS(0x08a5dc, 0x46)
+OD_ADDRESS(0x50aa80, 0x6e)
 DC_LOC(490, 14)
 bool CDPlay::SendChat(char* sMsg, unsigned long idFrom, unsigned long idTo)
 {
@@ -405,6 +422,7 @@ bool CDPlay::SendChat(char* sMsg, unsigned long idFrom, unsigned long idTo)
 
 VA(0x00497560, 0x48)
 DC_ADDRESS(0x08a624, 0x54)
+OD_ADDRESS(0x50ab10, 0x78)
 DC_LOC(515, 13)
 bool CDPlay::Send(void* lpData, unsigned long dwSize, unsigned long idFrom, unsigned long idTo, bool guaranteed)
 {
@@ -472,6 +490,7 @@ bool CDPlay::FlushReceiveQueue()
 
 VA(0x004977c0, 0x144)
 DC_ADDRESS(0x08a7e0, 0x48)
+OD_ADDRESS(0x50af80, 0xa1)
 DC_LOC(605, 9)
 bool CDPlay::AddSessionEnum(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long dwFlags)
 {
@@ -524,6 +543,7 @@ bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* pMsg)
 
 VA(0x00497a90, 0x6B)
 DC_ADDRESS(0x08a9cc, 0x46)
+OD_ADDRESS(0x50b4d0, 0x9a)
 DC_LOC(654, 6)
 bool CDPlay::AddGroupEnum(unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags)
 {
@@ -534,6 +554,7 @@ bool CDPlay::AddGroupEnum(unsigned long dpid, const DPNAME* lpName, unsigned lon
 
 VA(0x00497b00, 0x6B)
 DC_ADDRESS(0x08aa14, 0x46)
+OD_ADDRESS(0x50b620, 0x9a)
 DC_LOC(663, 6)
 bool CDPlay::AddPlayerEnum(unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags)
 {
@@ -544,6 +565,7 @@ bool CDPlay::AddPlayerEnum(unsigned long dpid, const DPNAME* lpName, unsigned lo
 
 VA(0x00497b70, 0xDF)
 DC_ADDRESS(0x08aa5c, 0x78)
+OD_ADDRESS(0x50b6e0, 0xa2)
 DC_LOC(678, 6)
 bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags)
 {
@@ -555,6 +577,7 @@ bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* lpConnection, unsigne
 
 VA(0x00497c50, 0x57B)
 DC_ADDRESS(0x08aad4, 0x468)
+OD_ADDRESS(0x50b870, 0x6dc)
 DC_LOC(687, 188)
 void CDPlay::GetErrorDesc(long error, char* sDesc)
 {
@@ -740,6 +763,7 @@ void CDPlay::GetErrorDesc(long error, char* sDesc)
 
 VA(0x004981d0, 0x8)
 DC_ADDRESS(0x08af3c, 0xa)
+OD_ADDRESS(0x50c110, 0x1e)
 DC_LOC(878, 4)
 bool CDPlay::SysMsgHost(DPMSG_GENERIC* pSysMsg, unsigned long toID)
 {
@@ -749,6 +773,7 @@ bool CDPlay::SysMsgHost(DPMSG_GENERIC* pSysMsg, unsigned long toID)
 
 VA(0x004981e0, 0x5)
 DC_ADDRESS(0x08af48, 0x4)
+OD_ADDRESS(0x50c140, 0x17)
 DC_LOC(885, 2)  // DC stub
 bool CDPlay::SysMsgCreatePlayerOrGroup(DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID)
 {
@@ -766,6 +791,7 @@ bool CDPlay::SysMsgDestroyPlayerOrGroup(
 
 VA(0x004981f0, 0x24)
 DC_ADDRESS(0x08af50, 0x26)
+OD_ADDRESS(0x50c180, 0x44)
 DC_LOC(896, 7)
 bool CDPlay::AddPlayerToGroup(unsigned long groupId, unsigned long playerId)
 {
@@ -777,6 +803,7 @@ bool CDPlay::AddPlayerToGroup(unsigned long groupId, unsigned long playerId)
 
 VA(0x00498220, 0x24)
 DC_ADDRESS(0x08af78, 0x120)
+OD_ADDRESS(0x50c1e0, 0x44)
 DC_LOC(908, 7)
 bool CDPlay::DeletePlayerFromGroup(unsigned long groupId, unsigned long playerId)
 {
@@ -788,6 +815,7 @@ bool CDPlay::DeletePlayerFromGroup(unsigned long groupId, unsigned long playerId
 
 VA(0x00498250, 0x4D)
 DC_ADDRESS(0x08b098, 0x40)
+OD_ADDRESS(0x50c240, 0x6e)
 DC_LOC(920, 14)
 bool CDPlay::SetPlayerName(unsigned long playerId, char* sShort, char* sLong, unsigned long dwFlags)
 {
@@ -836,6 +864,7 @@ bool CDPlay::GetPlayerName(unsigned long playerId, char* sShort, int maxShort, c
 
 VA(0x004983c0, 0x2C)
 DC_ADDRESS(0x08b1b0, 0x30)
+OD_ADDRESS(0x50c490, 0x4c)
 DC_LOC(977, 5)
 bool CDPlay::SetGroupData(unsigned long groupId, void* pData, unsigned long dwDataSize, unsigned long dwFlags)
 {
@@ -875,6 +904,7 @@ void* CDPlay::GetGroupData(unsigned long groupId, unsigned long* pdwSize, unsign
 
 VA(0x004984b0, 0x4D)
 DC_ADDRESS(0x08b284, 0x40)
+OD_ADDRESS(0x50c630, 0x6e)
 DC_LOC(1024, 14)
 bool CDPlay::SetGroupName(unsigned long groupId, char* sShort, char* sLong, unsigned long dwFlags)
 {
@@ -923,6 +953,7 @@ bool CDPlay::GetGroupName(unsigned long groupId, char* sShort, int maxShort, cha
 
 VA(0x00498620, 0x2C)
 DC_ADDRESS(0x08b3bc, 0x30)
+OD_ADDRESS(0x50c880, 0x4c)
 DC_LOC(1081, 5)
 bool CDPlay::SetPlayerData(unsigned long playerId, void* pData, unsigned long dwDataSize, unsigned long dwFlags)
 {
@@ -964,6 +995,7 @@ void* CDPlay::GetPlayerData(unsigned long playerId, unsigned long* pdwSize, unsi
 // buf's NULL before its allocation.
 VA(0x00498710, 0x8C)
 DC_ADDRESS(0x08b494, 0x88)
+OD_ADDRESS(0x50ca20, 0xc8)
 DC_LOC(1129, 23)
 unsigned char* CDPlay::GetPlayerAddress(unsigned long dpid, unsigned long* pSize)
 {
@@ -987,6 +1019,7 @@ unsigned char* CDPlay::GetPlayerAddress(unsigned long dpid, unsigned long* pSize
 
 VA(0x004987a0, 0x42)
 DC_ADDRESS(0x08b51c, 0x48)
+OD_ADDRESS(0x50cb20, 0x78)
 DC_LOC(1158, 13)
 bool CDPlay::GetCaps(DPCAPS* dpCaps, bool guaranteed)
 {
@@ -1003,6 +1036,7 @@ bool CDPlay::GetCaps(DPCAPS* dpCaps, bool guaranteed)
 
 VA(0x004987f0, 0x31)
 DC_ADDRESS(0x08b564, 0x4)
+OD_ADDRESS(0x50cbc0, 0x51)
 DC_LOC(1176, 9)  // DC stub
 bool CDPlay::GetSendQueueSize(unsigned long from, unsigned long to, unsigned long& numMsgs, unsigned long& numBytes)
 {
@@ -1014,6 +1048,7 @@ bool CDPlay::GetSendQueueSize(unsigned long from, unsigned long to, unsigned lon
 
 VA(0x00498830, 0x31)
 DC_ADDRESS(0x08b568, 0x4)
+OD_ADDRESS(0x50cc30, 0x51)
 DC_LOC(1189, 9)  // DC stub
 bool CDPlay::GetReceiveQueueSize(unsigned long from, unsigned long to, unsigned long& numMsgs, unsigned long& numBytes)
 {
@@ -1026,6 +1061,7 @@ bool CDPlay::GetReceiveQueueSize(unsigned long from, unsigned long to, unsigned 
 
 VA(0x00498870, 0x82)
 DC_ADDRESS(0x08b56c, 0x5c)
+OD_ADDRESS(0x50cca0, 0x3b)
 DC_LOC(1211, 5)
 CDPlayLobby::CDPlayLobby()
 {
@@ -1037,6 +1073,7 @@ VA_COMPGEN(0x00498900, 0x21, SCALAR_DELETING_DTOR, CDPlayLobby)
 
 VA(0x00498930, 0x62)
 DC_ADDRESS(0x08b5c8, 0x42)
+OD_ADDRESS(0x50cd40, 0x6c)
 DC_LOC(1218, 4)
 CDPlayLobby::~CDPlayLobby()
 {
@@ -1051,6 +1088,7 @@ CDPlayLobby::~CDPlayLobby()
 // size). Declaring the descriptor before the directory is /Od's order.
 VA(0x004989a0, 0xB7)
 DC_ADDRESS(0x08b60c, 0x4)
+OD_ADDRESS(0x50cdd0, 0xd4)
 DC_LOC(1224, 41)  // DC stub
 bool CDPlayLobby::RegisterApp(char* szAppName, char* fileName, char* commandLine, GUID appGuid, char* executableName)
 {
@@ -1080,6 +1118,7 @@ bool CDPlayLobby::RegisterApp(char* szAppName, char* fileName, char* commandLine
 
 VA(0x00498a60, 0x72)
 DC_ADDRESS(0x08b610, 0x4)
+OD_ADDRESS(0x50cee0, 0x7d)
 DC_LOC(1268, 31)  // DC stub
 bool CDPlayLobby::Init()
 {
@@ -1152,6 +1191,7 @@ bool CDPlayLobby::TestLobbied()
 
 VA(0x00498be0, 0x31)
 DC_ADDRESS(0x08b6a0, 0x3a)
+OD_ADDRESS(0x50d150, 0x53)
 DC_LOC(1385, 9)
 bool CDPlayLobby::SetConnectionSettings(unsigned long dwAppId, DPLCONNECTION* pConnection)
 {
@@ -1165,6 +1205,7 @@ bool CDPlayLobby::SetConnectionSettings(unsigned long dwAppId, DPLCONNECTION* pC
 
 VA(0x00498c20, 0x29)
 DC_ADDRESS(0x08b6dc, 0x2c)
+OD_ADDRESS(0x50d1c0, 0x49)
 DC_LOC(1399, 8)
 bool CDPlayLobby::SetGroupConnectionSettings(unsigned long dpidGroup, DPLCONNECTION* pConnection)
 {
@@ -1453,6 +1494,7 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
 // SoD 3.1 /Od 0x50e750 form: the array is cleared through the member just set.
 VA(0x004999a0, 0x75)
 DC_ADDRESS(0x08b968, 0x48)
+OD_ADDRESS(0x50e750, 0x68)
 DC_LOC(1831, 11)
 bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsigned long dpidParent, unsigned long dwFlags)
 {
@@ -1467,6 +1509,7 @@ bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsign
 // SoD 3.1 /Od 0x50e7e0 form: the array is cleared through the member just set.
 VA(0x00499a20, 0x72)
 DC_ADDRESS(0x08b9b0, 0x46)
+OD_ADDRESS(0x50e7e0, 0x65)
 DC_LOC(1847, 11)
 bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, unsigned long dwFlags)
 {
@@ -1496,6 +1539,7 @@ bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray,
 // SoD 3.1 /Od 0x50e8f0 form: the array is cleared through the member just set.
 VA(0x00499b20, 0x89)
 DC_ADDRESS(0x08ba68, 0x46)
+OD_ADDRESS(0x50e8f0, 0x63)
 DC_LOC(1881, 8)
 bool CDPlayLobby::EnumAddress(void* pConn, unsigned long size, CAutoArray<CDPlayAddressElement>* pArray)
 {
@@ -1544,6 +1588,7 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
 
 VA(0x00499e20, 0x23)
 DC_ADDRESS(0x08bba4, 0x20)
+OD_ADDRESS(0x50ec40, 0x37)
 DC_LOC(1941, 4)
 int __stdcall EnumAddressCallback(const GUID& guidDataType, unsigned long dwDataSize, const void* lpData, void* lpContext)
 {
@@ -1553,6 +1598,7 @@ int __stdcall EnumAddressCallback(const GUID& guidDataType, unsigned long dwData
 
 VA(0x00499e50, 0x1F)
 DC_ADDRESS(0x08bbc4, 0x18)
+OD_ADDRESS(0x50ec90, 0x33)
 DC_LOC(1948, 6)
 int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext)
 {
@@ -1562,6 +1608,7 @@ int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* 
 
 VA(0x00499e70, 0x2B)
 DC_ADDRESS(0x08bbdc, 0x30)
+OD_ADDRESS(0x50ecd0, 0x3f)
 DC_LOC(1963, 6)
 int __stdcall EnumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
@@ -1571,6 +1618,7 @@ int __stdcall EnumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, 
 
 VA(0x00499ea0, 0x23)
 DC_ADDRESS(0x08bc0c, 0x1c)
+OD_ADDRESS(0x50ed20, 0x37)
 DC_LOC(1976, 8)
 int __stdcall EnumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
@@ -1580,6 +1628,7 @@ int __stdcall EnumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType,
 
 VA(0x00499ed0, 0x23)
 DC_ADDRESS(0x08bc28, 0x5c)
+OD_ADDRESS(0x50ed70, 0x37)
 DC_LOC(1991, 8)
 int __stdcall EnumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {

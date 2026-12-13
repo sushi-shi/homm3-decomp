@@ -30,6 +30,7 @@ static void update_offering(iconWidget* artifact_widget,
 VA(0x0055fc30, 0xab)
 DC_ADDRESS(0x123e8c, 0x7c)
 MAC_ADDRESS(0x1552ec, 0xe0)
+OD_ADDRESS(0x64b240, 0xea)
 DC_LOC(125, 28)
 void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
                                  const hero* this_hero)
@@ -261,6 +262,7 @@ type_army_slot_widget::type_army_slot_widget(
 VA(0x0055fda0, 0x2a)
 DC_ADDRESS(0x12416c, 0x30)
 MAC_ADDRESS(0x155674, 0x44)  // linkorder + the +0x48/+0x4c pair
+OD_ADDRESS(0x64b880, 0x4a)
 DC_LOC(272, 7)
 bool type_army_slot_widget::handle_click(
     bool down_click, bool right_click)
@@ -707,6 +709,7 @@ void type_sacrifice_window::create_creature_widgets(
 VA(0x00561f70, 0x427)
 DC_ADDRESS(0x1255cc, 0x258)
 MAC_ADDRESS(0x1588f0, 0x46c)
+OD_ADDRESS(0x64e650, 0x32b)
 DC_LOC(699, 47)
 long type_sacrifice_window::create_creature_icons(
     long icon_x, long icon_y, long columns, long rows, long item_number,
@@ -766,6 +769,7 @@ VA_COMPGEN(0x00560350, 0x21, SCALAR_DELETING_DTOR,
 VA(0x005623a0, 0x15b)
 DC_ADDRESS(0x125824, 0x88)
 MAC_ADDRESS(0x158d5c, 0x148)
+OD_ADDRESS(0x64ea50, 0xe9)
 DC_LOC(752, 3)
 type_sacrifice_window::~type_sacrifice_window()
 {
@@ -797,6 +801,7 @@ static std::string convert_with_commas(long value)
 VA(0x00562500, 0x15a)
 DC_ADDRESS(0x125998, 0xb2)
 MAC_ADDRESS(0x158f98, 0x118)
+OD_ADDRESS(0x64eb80, 0x13e)
 DC_LOC(784, 11)
 void type_sacrifice_window::update_experience()
 {
@@ -813,6 +818,7 @@ void type_sacrifice_window::update_experience()
 
 VA(0x00562660, 0x1d5)
 MAC_ADDRESS(0x158ea4, 0xf4)
+OD_ADDRESS(0x64ed10, 0xfb)
 static std::string convert_with_commas(long value);
 
 DC_ADDRESS(0x125a4c, 0x5e)
@@ -833,6 +839,7 @@ static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifa
 VA(0x00562840, 0x166)
 DC_ADDRESS(0x125b3c, 0xf6)
 MAC_ADDRESS(0x159248, 0x144)
+OD_ADDRESS(0x64ee50, 0x166)
 DC_LOC(841, 19)
 void type_sacrifice_window::update_slot(TArtifactSlot slot)
 {
@@ -873,6 +880,7 @@ void type_sacrifice_window::update_all_slots()
 VA(0x00562a20, 0x24e)
 DC_ADDRESS(0x125c60, 0x17e)
 MAC_ADDRESS(0x159408, 0x1d8)
+OD_ADDRESS(0x64f100, 0x1da)
 DC_LOC(880, 29)
 void type_sacrifice_window::set_artifact_mode()
 {
@@ -911,6 +919,7 @@ void type_sacrifice_window::set_artifact_mode()
 VA(0x00562c70, 0x124)
 DC_ADDRESS(0x125aac, 0x90)
 MAC_ADDRESS(0x159150, 0xf8)
+OD_ADDRESS(0x64f350, 0xe8)
 DC_LOC(821, 15)
 static void update_offering(iconWidget* artifact_widget,
                            textWidget* value_widget,
@@ -1015,6 +1024,7 @@ void type_sacrifice_window::update_creature_offering(
 VA(0x00563150, 0x141)
 DC_ADDRESS(0x126064, 0x180)
 MAC_ADDRESS(0x1599bc, 0x1f4)
+OD_ADDRESS(0x64f9a0, 0x20a)
 DC_LOC(990, 39)
 void type_sacrifice_window::set_creature_mode()
 {
@@ -1202,11 +1212,13 @@ void type_sacrifice_window::backpack_click(
 
 VA(0x005639e0, 0x5b)
 MAC_ADDRESS(0x1590b0, 0xa0)
+OD_ADDRESS(0x64f010, 0x62)
 static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifact);
 
 VA(0x00563a40, 0x31)
 DC_ADDRESS(0x1265b8, 0x88)
 MAC_ADDRESS(0x15a0e0, 0x40)
+OD_ADDRESS(0x6502f0, 0x5a)
 DC_LOC(1189, 5)
 void type_sacrifice_window::update_artifact_offering(long slot)
 {
@@ -1380,6 +1392,7 @@ int type_sacrifice_window::empty_backpack(message& msg)
 VA(0x00564340, 0x35f)
 DC_ADDRESS(0x1269ac, 0xc4)
 MAC_ADDRESS(0x15a6e0, 0x154)  // callback address-take + dc name/signature/order
+OD_ADDRESS(0x650900, 0x120)
 DC_LOC(1365, 34)
 int type_sacrifice_window::all_artifacts(message& msg)
 {
@@ -1417,6 +1430,7 @@ int type_sacrifice_window::all_artifacts(message& msg)
 VA(0x005646a0, 0x269)
 DC_ADDRESS(0x126a70, 0x1ec)
 MAC_ADDRESS(0x15a834, 0x2a8)
+OD_ADDRESS(0x650a70, 0x29c)
 DC_LOC(1407, 57)
 int type_sacrifice_window::sacrifice(message& msg)
 {
@@ -1549,6 +1563,7 @@ void type_sacrifice_window::clear()
 VA(0x00564a80, 0x171)
 DC_ADDRESS(0x126d98, 0x8a)
 MAC_ADDRESS(0x15acf4, 0xc8)
+OD_ADDRESS(0x651010, 0xa2)
 DC_LOC(1544, 18)
 int type_sacrifice_window::exit_click(message& msg)
 {
@@ -1625,6 +1640,7 @@ long type_sacrifice_window::get_max_amount(long slot) const
 VA(0x00564cf0, 0xe9)
 DC_ADDRESS(0x126f2c, 0xbe)
 MAC_ADDRESS(0x15afe0, 0x120)
+OD_ADDRESS(0x6512f0, 0x102)
 DC_LOC(1626, 28)
 int type_sacrifice_window::all_creatures(message& msg)
 {
@@ -1664,6 +1680,7 @@ int type_sacrifice_window::all_creatures(message& msg)
 VA(0x00564de0, 0x88)
 DC_ADDRESS(0x126fec, 0x78)
 MAC_ADDRESS(0x15b100, 0xd0)
+OD_ADDRESS(0x651470, 0xac)
 DC_LOC(1663, 20)
 int type_sacrifice_window::max_creatures(message& msg)
 {
@@ -1797,6 +1814,7 @@ void type_sacrifice_window::creature_slider_change(
 VA(0x005653b0, 0x37)
 DC_ADDRESS(0x127404, 0x38)
 MAC_ADDRESS(0x15b680, 0x60)
+OD_ADDRESS(0x651b70, 0x3f)
 DC_LOC(1815, 10)
 void type_sacrifice_window::DoModal(bool fadeIn)
 {
@@ -1810,6 +1828,7 @@ void type_sacrifice_window::DoModal(bool fadeIn)
 VA(0x005653f0, 0x3b)
 DC_ADDRESS(0x12743c, 0x48)
 MAC_ADDRESS(0x15b6e0, 0x8c)
+OD_ADDRESS(0x651bc0, 0x76)
 DC_LOC(1830, 9)
 void type_sacrifice_window::handle_widget_hover(widget* current_widget)
 {
@@ -1901,6 +1920,7 @@ MAC_COMPGEN_ADDRESS(0x15d484, 0x60, IMPLICIT_DTOR, type_transformer_slot)
 VA(0x005654c0, 0x2a)
 DC_ADDRESS(0x127598, 0x26)
 MAC_ADDRESS(0x15b8b8, 0x48)  // linkorder + the +0x48/+0x4c pair
+OD_ADDRESS(0x651e40, 0x4a)
 DC_LOC(1900, 8)
 bool type_transformer_slot::handle_click(
     bool down_click, bool right_click)
@@ -2044,6 +2064,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
 VA(0x00565f60, 0xC2)
 DC_ADDRESS(0x127a08, 0x84)
 MAC_ADDRESS(0x15c320, 0xd8)
+OD_ADDRESS(0x6527f0, 0xd2)
 DC_LOC(2129, 10)
 type_skeleton_window::~type_skeleton_window()
 {
@@ -2233,6 +2254,7 @@ int type_skeleton_window::ExitDialog(message& msg)
 VA(0x00566720, 0x38)
 DC_ADDRESS(0x128098, 0x48)
 MAC_ADDRESS(0x15cc70, 0x8c)
+OD_ADDRESS(0x6534e0, 0x6a)
 DC_LOC(2306, 9)
 void type_skeleton_window::handle_widget_hover(widget* current_widget)
 {
@@ -2247,6 +2269,7 @@ void type_skeleton_window::handle_widget_hover(widget* current_widget)
 VA(0x00566760, 0x28f)
 DC_ADDRESS(0x1280e0, 0x1ce)
 MAC_ADDRESS(0x15ccfc, 0x32c)
+OD_ADDRESS(0x653570, 0x2c6)
 DC_LOC(2326, 44)
 void type_skeleton_window::create_creature_icons(
     long icon_x, long icon_y, long columns, long rows,
@@ -2315,6 +2338,7 @@ static void move_all_armies(armyGroup* source, armyGroup* dest)
 VA(0x005669f0, 0x137)
 DC_ADDRESS(0x128310, 0x9a)
 MAC_ADDRESS(0x15d0ac, 0x11c)
+OD_ADDRESS(0x6538f0, 0xfa)
 DC_LOC(2407, 26)
 int type_skeleton_window::all_creatures(message& msg)
 {
@@ -2347,6 +2371,7 @@ int type_skeleton_window::all_creatures(message& msg)
 VA(0x00566b30, 0xE4)
 DC_ADDRESS(0x1283ac, 0xbc)
 MAC_ADDRESS(0x15d1c8, 0xdc)
+OD_ADDRESS(0x653ad0, 0xc4)
 DC_LOC(2441, 20)
 int type_skeleton_window::exit_click(message& msg)
 {
@@ -2375,6 +2400,7 @@ int type_skeleton_window::exit_click(message& msg)
 VA(0x00566c20, 0x15F)
 DC_ADDRESS(0x128468, 0x134)
 MAC_ADDRESS(0x15d2a4, 0x1e0)
+OD_ADDRESS(0x653bd0, 0x16f)
 DC_LOC(2471, 38)
 int type_skeleton_window::sacrifice(message& msg)
 {

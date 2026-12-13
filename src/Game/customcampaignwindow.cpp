@@ -197,6 +197,7 @@ bool CampaignHeaderPointerLess::operator()(
 // description scroller.
 VA(0x00483330, 0x281)
 MAC_ADDRESS(0x21f884, 0x21c)  // LoadCampaignList's tail callee, retail-only
+OD_ADDRESS(0x4eaa80, 0x2d7)
 void t_custom_campaign_window::updateList()
 {
     int i;
@@ -239,6 +240,7 @@ void t_custom_campaign_window::updateList()
 
 VA(0x004835c0, 0xA4)
 MAC_ADDRESS(0x21faa0, 0xe8)
+OD_ADDRESS(0x4eae40, 0xcc)
 int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
 {
     if (id >= 100 && id <= 135) {
@@ -268,6 +270,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
 // select_campaign reserves for a file chosen here.
 VA(0x00483670, 0xCE)
 MAC_ADDRESS(0x21fb88, 0x80)
+OD_ADDRESS(0x4eaf40, 0xb8)
 bool t_custom_campaign_window::acceptSelection()
 {
     int index = m_selectedRow + m_firstVisible;
@@ -280,6 +283,7 @@ bool t_custom_campaign_window::acceptSelection()
 
 VA(0x00483740, 0x134)
 MAC_ADDRESS(0x21fc08, 0x24)
+OD_ADDRESS(0x4eb030, 0x37)
 std::string TCampaignBrief::CampaignHeaderStruct::getFileName() const
 {
     return m_fileName;
@@ -306,6 +310,7 @@ static int customCampaignBeginHandler(message& msg)
 
 VA(0x004838c0, 0x2E)
 MAC_ADDRESS(0x21fca8, 0x40)
+OD_ADDRESS(0x4eb110, 0x52)
 static int customCampaignBackHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -320,6 +325,7 @@ static int customCampaignBackHandler(message& msg)
 
 VA(0x004838f0, 0x25)
 MAC_ADDRESS(0x21fce8, 0x5c)
+OD_ADDRESS(0x4eb180, 0x41)
 static void customCampaignSliderHandler(int state, heroWindow* window)
 {
     t_custom_campaign_window* campaignWindow =

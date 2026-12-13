@@ -74,6 +74,7 @@ DATA(0x0063bc00) static const short g_campaignSetExitRect[4] = { 576, 464, 126, 
 // with the declare-then-push spelling, best 99.9639% with wrong slots.
 VA(0x00456ec0, 0x337)
 MAC_ADDRESS(0x21e104, 0x4cc)  // anchor-string CSSsod.def + anchor-vtable 0x63bc08 + DoCampaignWindow's stack object, retail-only
+OD_ADDRESS(0x4a10c0, 0x378)
 t_campaign_type_window::t_campaign_type_window()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -130,6 +131,7 @@ VA_COMPGEN(0x00457200, 0x21, SCALAR_DELETING_DTOR, t_campaign_type_window)
 
 VA(0x00457230, 0x4E)
 MAC_ADDRESS(0x21e5d0, 0x68)
+OD_ADDRESS(0x4a1570, 0x59)
 t_campaign_type_window::~t_campaign_type_window()
 {
     delete_widgets();
@@ -140,6 +142,7 @@ t_campaign_type_window::~t_campaign_type_window()
 // on; the Exit plate answers the shared 0x7801 dialog-cancel id.
 VA(0x00457280, 0x64)
 MAC_ADDRESS(0x21e638, 0xb8)
+OD_ADDRESS(0x4a15e0, 0x8d)
 static int campaignSetSodHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -160,6 +163,7 @@ static int campaignSetSodHandler(message& msg)
 
 VA(0x004572f0, 0x64)
 MAC_ADDRESS(0x21e6f0, 0xb8)
+OD_ADDRESS(0x4a1690, 0x8d)
 static int campaignSetArmHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -180,6 +184,7 @@ static int campaignSetArmHandler(message& msg)
 
 VA(0x00457360, 0x64)
 MAC_ADDRESS(0x21e7a8, 0xb8)
+OD_ADDRESS(0x4a1740, 0x8d)
 static int campaignSetCusHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -200,6 +205,7 @@ static int campaignSetCusHandler(message& msg)
 
 VA(0x004573d0, 0x64)
 MAC_ADDRESS(0x21e860, 0xb8)
+OD_ADDRESS(0x4a17f0, 0x8d)
 static int campaignSetExitHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -220,6 +226,7 @@ static int campaignSetExitHandler(message& msg)
 
 VA(0x00457440, 0x60)
 MAC_ADDRESS(0x21e918, 0xb8)
+OD_ADDRESS(0x4a18a0, 0x8d)
 static int campaignSetRoeHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -240,6 +247,7 @@ static int campaignSetRoeHandler(message& msg)
 
 VA(0x004574a0, 0x2C)
 MAC_ADDRESS(0x21e9d0, 0x58)
+OD_ADDRESS(0x4a1950, 0x3d)
 void t_campaign_type_window::doModal()
 {
     gpSoundManager->StartMP3(
@@ -249,6 +257,7 @@ void t_campaign_type_window::doModal()
 
 VA(0x004574d0, 0xC4)
 MAC_ADDRESS(0x21ea28, 0x144)
+OD_ADDRESS(0x4a19a0, 0x102)
 int t_campaign_type_window::handle_message(message& msg)
 {
     bool hoverChanged = false;

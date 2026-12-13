@@ -13,6 +13,18 @@ in [the version notes](docs/versions/sod-3.1-chs.md).
 
 Recover C++ that reproduces Heroes III Complete's retail MSVC 6.0 object code.
 
+## Shared game sources
+
+Land shared game and tool changes on `decomp-complete-4.0` first. The
+coordinator carries them into `decomp-sod-chs-3.1` before publishing both
+tips. Bring a shared fix discovered on SoD back to Complete as well. Keep
+the Chinese branch's game-only workspace, README and score ledger. Exclude
+editor applications, their inventories and the standalone Rust programs.
+The game's own C++ generator and object types live under `Editor` in both
+trees. Use the game manifest and its includes to decide what is shared.
+Review version-specific hunks against [the version notes](docs/versions/sod-3.1-chs.md).
+An editor-only change needs no Chinese commit.
+
 ## Evidence
 
 - Retail bytes are authoritative: **English GOG Complete 4.0 (engine 3.2)**,

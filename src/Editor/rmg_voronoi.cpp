@@ -14,6 +14,7 @@
 
 VA(0x005fceb0, 0x39)
 MAC_ADDRESS(0x25c018, 0x64)
+OD_ADDRESS(0x7255f0, 0x46)
 s32 TRmgVector::length() const
 {
     return static_cast<s32>(sqrt(static_cast<double>(m_x * m_x + m_y * m_y)));
@@ -21,6 +22,7 @@ s32 TRmgVector::length() const
 
 VA(0x005fcef0, 0x6c)
 MAC_ADDRESS(0x25c07c, 0x98) // anchor-callee 0x5fd078; Complete-only, ret 0x18
+OD_ADDRESS(0x725650, 0xbd)
 TRmgHalfEdge::TRmgHalfEdge(
     TRmgPoint sitePosition, TRmgZone* zone, TRmgPoint twinSitePosition, TRmgZone* twinZone)
 {
@@ -75,6 +77,7 @@ void TRmgHalfEdge::splice(TRmgHalfEdge* other)
 
 VA(0x005fcfa0, 0x61)
 MAC_ADDRESS(0x25c1b8, 0x4c) // anchor-callee addSite 0x5fd790; thiscall, ret 0; Complete-only
+OD_ADDRESS(0x725860, 0x43)
 void TRmgHalfEdge::detach()
 {
     TRmgHalfEdge* previous = m_previous;
@@ -190,6 +193,7 @@ bool TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
 //   fourth <-3-- third
 VA(0x005fd010, 0x316)
 MAC_ADDRESS(0x25c4e4, 0x14c) // anchor-caller 0x53e050 and five createEdge expansions/calls
+OD_ADDRESS(0x725bc0, 0x17a)
 TRmgVoronoi::TRmgVoronoi()
 {
     TRmgPoint first(-200, -200);
@@ -212,6 +216,7 @@ TRmgVoronoi::TRmgVoronoi()
 // Its retained destructor proves the +0x04 vector and trivial edge cleanup.
 VA(0x005fd330, 0x58)
 MAC_ADDRESS(0x25c6b4, 0xa4) // anchor-callee 0x53e685; thiscall, ret 0
+OD_ADDRESS(0x725da0, 0x8f)
 TRmgVoronoi::~TRmgVoronoi()
 {
     for (s32 edge = 0; edge < m_edges.size(); ++edge)
@@ -220,6 +225,7 @@ TRmgVoronoi::~TRmgVoronoi()
 
 VA(0x005fd390, 0x21c)
 MAC_ADDRESS(0x25c758, 0x170) // anchor-callers 0x5fd010/0x5fd790; Complete-only, ret 0x18
+OD_ADDRESS(0x725e60, 0xb9)
 TRmgHalfEdge* TRmgVoronoi::createEdge(TRmgPoint first, TRmgZone* firstZone,
     TRmgPoint second, TRmgZone* secondZone)
 {
@@ -231,6 +237,7 @@ TRmgHalfEdge* TRmgVoronoi::createEdge(TRmgPoint first, TRmgZone* firstZone,
 
 VA(0x005fd5b0, 0xff)
 MAC_ADDRESS(0x25c8c8, 0x100) // anchor-caller 0x5fd790; Complete-only, thiscall ret 4
+OD_ADDRESS(0x725f50, 0xfe)
 void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
 {
     edge->detach();
@@ -252,6 +259,7 @@ void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
 
 VA(0x005fd6b0, 0xd7)
 MAC_ADDRESS(0x25c9c8, 0x124) // anchor-callers 0x53dad0/0x53e050/0x5fd790; ret 8
+OD_ADDRESS(0x726090, 0x115)
 TRmgHalfEdge* TRmgVoronoi::locate(TRmgPoint point)
 {
     TRmgHalfEdge* edge = m_startingEdge;

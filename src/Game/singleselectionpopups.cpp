@@ -136,6 +136,7 @@ public:
     VA(0x00575a20, 0x3e)
     DC_ADDRESS(0x12f1fc, 0x70)
     MAC_ADDRESS(0x16d144, 0x68)
+    OD_ADDRESS(0x6673e0, 0x6c)
     DC_LOC(103, 4)
     virtual void Draw() const
     {
@@ -152,6 +153,7 @@ SIZE(CBitmapWidget, 0x34);
 VA(0x00575220, 0x40)
 DC_ADDRESS(0x12de28, 0x80)
 MAC_ADDRESS(0x16ba44, 0x74)
+OD_ADDRESS(0x6664b0, 0x60)
 DC_LOC(114, 8)
 CHotspotWidget::CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId)
 {
@@ -248,6 +250,7 @@ MAC_COMPGEN_ADDRESS(0x160a30, 0x6c, SCALAR_DELETING_DTOR, CBonusDlg)
 VA(0x005754f0, 0x254)
 DC_ADDRESS(0x12dff0, 0x1dc)
 MAC_ADDRESS(0x16bcb0, 0x2a4)
+OD_ADDRESS(0x666b00, 0x214)
 DC_LOC(218, 13)
 bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description)
 {
@@ -269,6 +272,7 @@ MAC_COMPGEN_ADDRESS(0x16d1ac, 0x60, SCALAR_DELETING_DTOR, CSpriteWidget)
 VA(0x005757e0, 0x226)
 DC_ADDRESS(0x12e1cc, 0x1d4)
 MAC_ADDRESS(0x16bf54, 0x25c)
+OD_ADDRESS(0x667030, 0x210)
 DC_LOC(234, 12)
 bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description)
 {
@@ -303,6 +307,7 @@ CHeroDlg::CHeroDlg(bool newGameMode)
 VA(0x00575a90, 0x380)
 DC_ADDRESS(0x12e3f0, 0x29e)
 MAC_ADDRESS(0x16c204, 0x3e4)
+OD_ADDRESS(0x667580, 0x3b0)
 DC_LOC(260, 23)
 bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* specialtyIcon, int frame, const char* specialtyName, const char* desc)
 {
@@ -427,6 +432,7 @@ MAC_COMPGEN_ADDRESS(0x160b08, 0x6c, IMPLICIT_DTOR, CTownDlg)
 VA(0x005764d0, 0x53)
 DC_ADDRESS(0x12eac8, 0x5c)
 MAC_ADDRESS(0x16cb68, 0x64)
+OD_ADDRESS(0x6680c0, 0x64)
 DC_LOC(359, 3)
 CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
     : CSingleSelPopup(SAVEBACK | DROP_SHADOW,

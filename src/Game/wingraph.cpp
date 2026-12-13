@@ -85,6 +85,7 @@ DATA(0x006aacb0) TPalette16* gGamePalette;
 VA(0x005ffe20, 0x1E)
 DC_ADDRESS(0x198af4, 0x26)
 MAC_ADDRESS(0x20c684, 0x44)  // anchor-caller(bitmapBorder/button::SetPlayerPaletteColors) + dc-order-map
+OD_ADDRESS(0x72bd20, 0x34)
 DC_LOC(72, 9)
 void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
 {
@@ -95,6 +96,7 @@ void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
 VA(0x005ffe40, 0x22)
 DC_ADDRESS(0x198b1c, 0x2a)
 MAC_ADDRESS(0x20c6c8, 0x44)  // anchor-caller(bitmapBorder::SetPlayerPaletteColors) + dc-order-map
+OD_ADDRESS(0x72bd70, 0x37)
 DC_LOC(83, 7)
 void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 {
@@ -1253,6 +1255,7 @@ void ResizeWindow(int windowX, int windowY)
 
 VA(0x00601460, 0x52)
 DC_ADDRESS(0x19a418, 0x4)
+OD_ADDRESS(0x72e600, 0x70)
 DC_LOC(1833, 13)  // DC stub
 bool GetDesktopInfo()
 {
@@ -1348,6 +1351,7 @@ void DDInitGraphics()
 // Complete): an OutputDebugString trace of the paint rectangle.
 VA(0x00601820, 0x70)
 DC_ADDRESS(0x19a440, 0x4)
+OD_ADDRESS(0x72ecf0, 0xba)
 DC_LOC(1882, 30)  // DC stub
 int AppPaint(void* hwnd, void* hdc)
 {
@@ -1377,6 +1381,7 @@ int AppPaint(void* hwnd, void* hdc)
 
 VA(0x00601890, 0x5)
 DC_ADDRESS(0x19a444, 0x10)
+OD_ADDRESS(0x72ede0, 0x15)
 DC_LOC(1916, 4)
 void CleanUpWinGraphics()
 {
@@ -1428,6 +1433,7 @@ static void DDCleanUpWinGraphics()
 
 VA(0x006019a0, 0x5a)
 DC_ADDRESS(0x19a454, 0xd8)
+OD_ADDRESS(0x72f060, 0x6f)
 DC_LOC(1922, 24)
 bool SetFullScreenStatus(int bFullScreenOn)
 {

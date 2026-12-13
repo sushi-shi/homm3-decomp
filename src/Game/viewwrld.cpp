@@ -1206,6 +1206,7 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005fa600, 0x1726)
 DC_ADDRESS(0x1952b8, 0x80c)
 MAC_ADDRESS(0x2067dc, 0x2594)  // caller stack extent + vtable 0x643c54
+OD_ADDRESS(0x721b10, 0x1a68)
 DC_LOC(1307, 86)
 TViewWorldWindow::TViewWorldWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
@@ -1400,6 +1401,7 @@ VA_COMPGEN(0x005fbd30, 0x21, SCALAR_DELETING_DTOR, TViewWorldWindow)
 VA(0x005fbd60, 0x86)
 DC_ADDRESS(0x195ac4, 0x84)
 MAC_ADDRESS(0x208d70, 0xe8)
+OD_ADDRESS(0x723c70, 0xe3)
 DC_LOC(1396, 10)
 TViewWorldWindow::~TViewWorldWindow()
 {
@@ -1418,6 +1420,7 @@ TViewWorldWindow::~TViewWorldWindow()
 // whole screen.
 VA(0x005fbdf0, 0xC6)
 MAC_ADDRESS(0x208e58, 0xe4)
+OD_ADDRESS(0x723d90, 0xc6)
 int viewWorldSurfaceHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -1440,6 +1443,7 @@ int viewWorldSurfaceHandler(message& msg)
 // the body sets origin.z and redraws the map.
 VA(0x005fbec0, 0xD0)
 MAC_ADDRESS(0x208f3c, 0xe4)
+OD_ADDRESS(0x723e90, 0xc9)
 int viewWorldUndergroundHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -1608,6 +1612,7 @@ void TViewWorldWindow::draw_window()
 VA(0x005fc4c0, 0x2E0)
 DC_ADDRESS(0x196040, 0x1e8)
 MAC_ADDRESS(0x209808, 0x2b8)
+OD_ADDRESS(0x724800, 0x316)
 DC_LOC(1558, 82)
 void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
                                 int drawheight)

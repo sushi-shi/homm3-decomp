@@ -51,6 +51,7 @@ CSpriteFrame::CSpriteFrame()
 VA(0x0047c2b0, 0xa7)
 DC_ADDRESS(0x074664, 0xaa)
 MAC_ADDRESS(0x08b24c, 0xc8)
+OD_ADDRESS(0x4da090, 0x111)
 DC_LOC(76, 47)
 CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
                            unsigned char* data, int csize,
@@ -70,6 +71,7 @@ CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
 VA(0x0047c360, 0xc9)
 DC_ADDRESS(0x074710, 0xba)
 MAC_ADDRESS(0x08b314, 0xd4)
+OD_ADDRESS(0x4da1f0, 0x10f)
 DC_LOC(130, 51)
 CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
                            unsigned char* data, int csize,
@@ -107,6 +109,7 @@ VA_COMPGEN(0x0047c280, 0x21, SCALAR_DELETING_DTOR, CSpriteFrame)
 VA(0x0047c430, 0x22)
 DC_ADDRESS(0x07483c, 0x6e)
 MAC_ADDRESS(0x08b3e8, 0x70)  // vtable 0x63d6bc + resource::~resource
+OD_ADDRESS(0x4da480, 0x42)
 DC_LOC(202, 11)
 CSpriteFrame::~CSpriteFrame()
 {
@@ -167,6 +170,7 @@ void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
 
 VA(0x0047c560, 0x07)
 MAC_ADDRESS(0x08b704, 0xc)  // vtable slot 2: fixed object extent + owned bytes
+OD_ADDRESS(0x4da780, 0x1c)
 unsigned int CSpriteFrame::getSize() const
 {
     return sizeof(*this) + DataSize;
