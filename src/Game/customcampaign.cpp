@@ -1449,12 +1449,26 @@ MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 // with the two forms above). Passing currentHero->id straight to
 // vector<THeroID>::push_back loses the temporary (91.76). SoD 3.1
 // retains the missing SCampaign call at 0x4f0bee.
+// Chinese SoD 3.1 /Od (0x4f01c0) is this body except for the sex and the
+// biography, which it copies through four hero accessors emitted behind
+// clearSpells: hasCustomBiography (0x4f0ef0), setBiography(const char*)
+// (0x4f0f20, flag then text), getSex (0x4f0f60) and setSex (0x4f0f90),
+// with `currentHero->setBiography(sourceHero->getBiography())` and no named
+// pointer. Two things keep them out of hero.h for now. The setBiography
+// call leaves this root at cb 2027, below the 2035..2059 window
+// (`vc6 states --knob inline`), so the final push_back's _Construct stays a
+// call (96.16%); a named pointer passed to setBiography measures the same.
+// And the four inline members move the handle numbering of every unit that
+// includes hero.h: TCampaignBrief's constructor (99.82, exact again 14 or
+// 18 handles earlier), advManager::DoCombat (99.62) and AI_enter_town
+// (99.97) lose CUR.
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from ScenarioStruct's 0x487290 map setup
 void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     HeroPlaceholderData* placeholder, hero* sourceHero)
 {
     CObject* object = placeholder->m_object;
+    int index;
     hero* currentHero = gpGame->GetHero(sourceHero->id);
     SCampaign* currentCampaign = &gpGame->sCampaign;
     currentHero->m_mapIdentifier = 0;
@@ -1464,8 +1478,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER
         && (currentCampaign->getCurrentMap() == GAME_SCENARIO_0
             || currentCampaign->getCurrentMap() == GAME_SCENARIO_1)
-        && (currentCampaign->m_mapScores[0].m_completed
-            || currentCampaign->m_mapScores[1].m_completed)) {
+        && (currentCampaign->getMapScore(0).m_completed
+            || currentCampaign->getMapScore(1).m_completed)) {
         m_crossoverCreatures.reset();
     }
 
@@ -1494,9 +1508,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 currentHero->equip_artifact(artifact, slot);
         }
 
-        for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
+        for (index = 0; index < kNumPrimarySkills; ++index) {
             currentHero->SetPrimarySkill(
-                skill, sourceHero->GetPrimarySkill(skill));
+                index, sourceHero->GetPrimarySkill(index));
         }
 
         for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
@@ -1555,11 +1569,11 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     }
 
     currentHero->heroArmy.Initialize();
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (sourceHero->heroArmy.armies[slot] != eCreatureNone
-            && m_crossoverCreatures[sourceHero->heroArmy.armies[slot]]) {
-            currentHero->heroArmy.Add(sourceHero->heroArmy.armies[slot],
-                                  sourceHero->heroArmy.numTroops[slot], -1);
+    for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
+        if (sourceHero->heroArmy.armies[index] != eCreatureNone
+            && m_crossoverCreatures[sourceHero->heroArmy.armies[index]]) {
+            currentHero->heroArmy.Add(sourceHero->heroArmy.armies[index],
+                                  sourceHero->heroArmy.numTroops[index], -1);
         }
     }
     if (currentHero->heroArmy.get_creature_total() == 0)
@@ -1576,8 +1590,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 == eArtifactSpellbook
             && currentHero->get_artifact(eArtifactSlotSpellbook).type
                 == eArtifactNone) {
-            type_artifact spellbook(eArtifactSpellbook);
-            currentHero->equip_artifact(spellbook, -1);
+            currentHero->equip_artifact(eArtifactSpellbook, -1);
         }
     }
 
@@ -1596,9 +1609,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             currentHero->remove_backpack_artifact(
                 static_cast<short>(currentHero->get_last_backpack_index()));
         }
-        for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-            if (sourceHero->get_backpack(slot).type != eArtifactNone)
-                currentHero->add_to_backpack(sourceHero->get_backpack(slot), -1);
+        for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+            if (sourceHero->get_backpack(index).type != eArtifactNone)
+                currentHero->add_to_backpack(sourceHero->get_backpack(index), -1);
         }
     } else {
         for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
@@ -1611,8 +1624,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 currentHero->equip_artifact(artifact, slot);
             }
         }
-        for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-            type_artifact artifact = sourceHero->get_backpack(slot);
+        for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+            type_artifact artifact = sourceHero->get_backpack(index);
             if (artifact.type != eArtifactNone
                 && m_crossoverArtifacts[artifact.type]) {
                 currentHero->add_to_backpack(artifact, -1);
@@ -1623,7 +1636,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->m_sex = sourceHero->m_sex;
     if (sourceHero->m_hasCustomBiography) {
         const char* customName = sourceHero->getBiography();
-        currentHero->m_hasCustomBiography = 1;
+        currentHero->m_hasCustomBiography = true;
         currentHero->m_biography = customName;
     }
 
@@ -2451,6 +2464,13 @@ void TCampaignBrief::ScenarioStruct::playText(bool epilogue)
     text->play();
 }
 
+// SoD 3.1 (replaced in Complete): the three subtitle blits call the raw
+// surface Bitmap16Bit::Draw with the screen bitmap's GetMap(0, 0), width,
+// height and pitch written out (Chinese SoD 3.1 /Od 0x4f418f, 0x4f41f8,
+// 0x4f4278); Complete calls the Bitmap16Bit* overload. The SoD body also
+// keeps its event in a message declared with the locals, six constant
+// locals for the scroll interval and the strip rectangle, and loops with
+// `while (!finished)`.
 VA(0x00488fb0, 0x528)
 MAC_ADDRESS(0x097700, 0x6bc)  // PlayScenarioPrologue callee + music-cell reader, retail-only
 void TCampaignBrief::MapTextStruct::play()
