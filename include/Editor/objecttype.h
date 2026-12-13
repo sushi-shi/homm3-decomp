@@ -202,7 +202,7 @@ public:
     TObjectType& _setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& mask);
     // Provisional fluent setter names: retail objects.txt extraction retains
     // the two setters above and expands this ordered field/invariant chain.
-    // The corresponding ordinary definitions live in objecttype.cpp.
+    // The definitions live in objecttype.cpp.
     TObjectType& _setPassableMask(const std::bitset<OBJECT_MASK_CELLS>& mask);
     TObjectType& setTerrainMask(const std::bitset<kNumTerrainTypes>& mask);
     TObjectType& setRecommendedTerrainMask(const std::bitset<kNumTerrainTypes>& mask);

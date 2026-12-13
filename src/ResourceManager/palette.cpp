@@ -406,13 +406,6 @@ void TPalette16::AdjustSaturation(float amount)
     }
 }
 
-VA(0x00522b40, 0x6)
-MAC_ADDRESS(0x13be00, 0x8)  // TPalette16 vtable 0x640368 slot 2
-unsigned int TPalette16::getSize() const
-{
-    return sizeof(*this);
-}
-
 DC_ADDRESS(0x10b320, 0x164)
 DC_LOC(454, 38)
 void TPalette16::AdjustValue(float amount)
@@ -438,6 +431,13 @@ void TPalette16::AdjustValue(float amount)
             ((g / green_norm) & green_mask) |
             ((b / blueNorm) & blue_mask));
     }
+}
+
+VA(0x00522b40, 0x6)
+MAC_ADDRESS(0x13be00, 0x8)  // TPalette16 vtable 0x640368 slot 2
+unsigned int TPalette16::getSize() const
+{
+    return sizeof(*this);
 }
 
 // Quirk: unlike TPalette24::AdjustHSV and Bitmap24Bit::AdjustHSV, this
@@ -614,13 +614,6 @@ TPalette24::~TPalette24()
 {
 }
 
-VA(0x00522f70, 0x06)
-MAC_ADDRESS(0x13c4c8, 0x8)  // TPalette24 vtable 0x640374 slot 2
-unsigned int TPalette24::getSize() const
-{
-    return sizeof(*this);
-}
-
 DC_ADDRESS(0x10baf0, 0x102)
 DC_LOC(655, 27)
 void TPalette24::Cycle(int begin, int end, int step)
@@ -691,6 +684,13 @@ void TPalette24::Gray()
         Palette[3 * i + 1] = static_cast<unsigned char>(gray);
         Palette[3 * i + 2] = static_cast<unsigned char>(gray);
     }
+}
+
+VA(0x00522f70, 0x06)
+MAC_ADDRESS(0x13c4c8, 0x8)  // TPalette24 vtable 0x640374 slot 2
+unsigned int TPalette24::getSize() const
+{
+    return sizeof(*this);
 }
 
 VA(0x00522f80, 0x20E)

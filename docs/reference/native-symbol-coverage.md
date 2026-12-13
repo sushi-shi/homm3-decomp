@@ -216,12 +216,14 @@ explicit `public:`) for `func_moves_before`, `spell_level_order`,
 for them; its `.bss` does not decide either (spells' two `message`
 handler statics are explicit zeros, campaignbrief's do not follow the walk).
 
-Left: `TObjectType` (Loki `class`, applied by lane BM);
-`TMapLineFilter::TCellRef` (Loki `class TMapLineFilter::TCellRef
-TMapLineFilter::getCell`, ours `struct`: Loki's port restructured this
-reference, splitting off TCellConstRef, so one Loki string is a lead);
-the editors' `TCreatureStack` (`class`; Dreamcast's `struct TCreatureStack`
-is the game's `Creature`/`numTroops` record, another class).
+Loki also gives `class` for `TObjectType` and `TMapLineFilter::TCellRef`.
+Both declarations now use that key. The constructor at Loki 0x8366660
+calls the read-only base constructor at 0x83665cc. SoD 3.1 has the
+same two steps at 0x59d010 and 0x59d050, supporting `TCellConstRef` in
+the Windows source as well.
+
+The editors' `TCreatureStack` (`class`) remains open. Dreamcast's
+`struct TCreatureStack` is the game's separate `Creature`/`numTroops` record.
 
 ## Mac function inventory (lane MU, 2026-12-05)
 

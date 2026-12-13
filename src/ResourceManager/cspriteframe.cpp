@@ -169,6 +169,13 @@ void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
         | (((1 << bBits) - 1) / 4);
 }
 
+VA(0x0047c560, 0x07)
+MAC_ADDRESS(0x08b704, 0xc)  // vtable slot 2: fixed object extent + owned bytes
+unsigned int CSpriteFrame::getSize() const
+{
+    return sizeof(*this) + DataSize;
+}
+
 // The ordinary file importer shares Complete's retained Victor PCX ABI with
 // Bitmap816::importPCXFile. DC's DirectDraw surface descriptor is absent from
 // the Complete frame layout; its owned byte buffer remains.
@@ -822,13 +829,6 @@ void CSpriteFrame::EncodeAdvObj()
     EncodingMethod = eEncodeAdvObjRLE;
     CroppedX = newCroppedX;
     CroppedWidth = newCroppedWidth;
-}
-
-VA(0x0047c560, 0x07)
-MAC_ADDRESS(0x08b704, 0xc)  // vtable slot 2: fixed object extent + owned bytes
-unsigned int CSpriteFrame::getSize() const
-{
-    return sizeof(*this) + DataSize;
 }
 
 // Loki's GCC 2.95 copies (which keep association order) flip with

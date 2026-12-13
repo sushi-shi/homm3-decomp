@@ -1242,6 +1242,16 @@ public:
     std::vector<int> m_spells;         // +0x44
 
     type_black_box(TRmgObjectPropertiesRef* properties);
+    // SoD 3.1 emits these four reward helpers together at 0x602610,
+    // 0x602640, 0x602670 and 0x6026b0. Names inferred.
+    void setExperienceReward(int experience) { m_experience = experience; }
+    void setCreatureReward(int creatureType, int creatureCount)
+    {
+        m_creatureType = creatureType;
+        m_creatureCount = creatureCount;
+    }
+    void addResource(int resource, int amount) { m_resources[resource] += amount; }
+    void addSpell(int spell) { m_spells.push_back(spell); }
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_black_box, 0x54);
@@ -1260,15 +1270,19 @@ public:
 
     type_seer_hut(TRmgObjectPropertiesRef* properties);
     virtual void write(TAbstractFile* outfile, int version);
-    // The /Od SoD 3.1 game's creature-reward setter (0x602710), called by
-    // the creature quest definition's generate. Role-derived name.
-    // The /Od SoD 3.1 game's quest-artifact setter (0x621d70). Role-derived
-    // name.
     void setArtifact(int artifact) { m_artifact = artifact; }
+    // SoD 3.1 emits the three reward setters at 0x6026e0, 0x602710
+    // and 0x602740. The quest artifact setter follows at 0x621d70.
+    void setExperienceReward(int experience) { m_experience = experience; }
     void setCreatureReward(int creatureType, int creatureCount)
     {
         m_creatureType = creatureType;
         m_creatureCount = creatureCount;
+    }
+    void setResourceReward(int resource, int amount)
+    {
+        m_resourceType = resource;
+        m_resourceCount = amount;
     }
 };
 SIZE(type_seer_hut, 0x34);
@@ -1612,18 +1626,13 @@ struct TRmgZone {
     std::vector<TRmgPoint> m_entrances;   // +0x404
 
     TRmgZone(TRmgTemplateZone* slot);
-    void decrementObjectCount(TAdventureObjectType objectType);
     // The /Od SoD 3.1 game keeps both out of line (0x6114a0, 0x6114d0,
     // emitted behind addObject, their first caller): addObject sets the
     // zone's count to its read count plus one. Role-derived names.
-    int getObjectCount(TAdventureObjectType objectType) const
-    {
-        return m_objectCountByType[objectType];
-    }
-    void setObjectCount(TAdventureObjectType objectType, int count)
-    {
-        m_objectCountByType[objectType] = count;
-    }
+    int getObjectCount(TAdventureObjectType objectType) const;
+    void setObjectCount(TAdventureObjectType objectType, int count);
+    // SoD 3.1 at 0x602fa0, called by both dwelling and creature valuations.
+    int getCreatureTownType() const { return m_creatureTownType; }
     void chooseCreatureTownType(bool expanded);
     void chooseTerrain();
     ~TRmgZone();
@@ -1706,15 +1715,12 @@ struct TRmgZone {
     {
         return m_alignment;
     }
+    // SoD 3.1 emits the by-value setter at 0x60a6d0 after
+    // filterZonePositions, the first user of this overload.
     void setLevelPosition(TRmgMapPosition position);
     // The /Od SoD 3.1 game's coordinate setter (0x609d80, behind
     // appendZonePositions, its first caller).
-    void setLevelPosition(int x, int y, int level)
-    {
-        m_levelPosition.m_x = x;
-        m_levelPosition.m_y = y;
-        m_levelPosition.m_z = level;
-    }
+    void setLevelPosition(int x, int y, int level);
     // SoD 3.1 passes the position by value at 0x618d3a. The setter at
     // 0x618e90 copies it to +0x30 and sets the flag at +0x3c. Mac
     // 0x2490c8..0x249108 also copies the three words before both stores.
@@ -1958,6 +1964,17 @@ public:
     type_random_map_generator(int width, int height, int levels,
         int humanPlayers, int humanTeams, int computerPlayers, int computerTeams,
         int waterContent, int monsterStrength, type_progress_bar* progress, int version);
+    // SoD 3.1 at 0x603000, 0x6033a0, 0x6033d0 and 0x603440..0x6034a0.
+    // These queries and the prison release have inferred names.
+    int getPrimaryTownZoneCount() const { return m_primaryTownZoneCount; }
+    int getPrimaryTownZoneCount(int alignment) const
+    {
+        return m_primaryTownZoneCountsByAlignment[alignment];
+    }
+    int getNextKeyTentColor() const { return m_nextKeyTentColor; }
+    int getNextSeerHutPrototypeIndex() const { return m_nextSeerHutPrototypeIndex; }
+    bool isQuestArtifactPoolLow() const { return m_questArtifactPoolLow; }
+    void releaseHero(int hero) { m_disabledHeroes[hero] = 0; }
     void loadTemplates();
     // Role-derived from generation coordinator 0x549b30 and placement 0x545250.
     void placeMines();
@@ -2111,8 +2128,16 @@ public:
     bool hasRequiredPrototypes() const;
     bool hasPlayerTowns() const;
 #endif
-    void setHumanPlayer(int seat);
-    void setTownChoice(int seat, int town);
+    // SoD 3.1 emits both setters immediately after generateToFile
+    // at 0x622d00 and 0x622d30. Names inferred.
+    void setHumanPlayer(int seat)
+    {
+        m_fixedHumanPlayers[seat] = 1;
+    }
+    void setTownChoice(int seat, int town)
+    {
+        m_townChoices[seat] = town;
+    }
     void removeObject(type_object* object);
     // Shared failure path of the key-tent and quest-artifact placements.
     void replaceObjectWithTreasure(type_object* object, int value);

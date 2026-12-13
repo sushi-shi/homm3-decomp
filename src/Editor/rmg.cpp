@@ -422,7 +422,7 @@ enum ERmgQuestArtifactPool {
 // Mac 0x22cef0 retains the shared two-point integer distance calculation.
 // Its by-value point arguments are spilled as two adjacent coordinate pairs.
 MAC_ADDRESS(0x22cef0, 0x84)
-int getRmgDistance(TRmgPoint first, TRmgPoint second)
+inline int getRmgDistance(TRmgPoint first, TRmgPoint second)
 {
     return static_cast<int>(sqrt(static_cast<double>(
         (first.m_x - second.m_x) * (first.m_x - second.m_x)
@@ -1687,18 +1687,47 @@ TRmgZone::~TRmgZone()
 {
 }
 
-// Provisional Complete-only bookkeeping boundary, inferred from the
-// expansion in removeObject (0x54bc50); no separate retained body is known.
-void TRmgZone::decrementObjectCount(TAdventureObjectType objectType)
+// Only the generator uses these zone methods. SoD emits each pair or
+// overload after its first caller. Keeping the inline definitions with
+// the zone implementation also reproduces the four terrain initializers
+// between canFitObject and tryAddObject in the game. Placement inferred.
+inline int TRmgZone::getObjectCount(TAdventureObjectType objectType) const
 {
-    --m_objectCountByType[objectType];
+    return m_objectCountByType[objectType];
 }
 
-// Candidate placement loads all three coordinates before writing the zone,
-// consistent with passing the coordinate value through an ordinary setter.
-void TRmgZone::setLevelPosition(TRmgMapPosition position)
+inline void TRmgZone::setObjectCount(TAdventureObjectType objectType, int count)
+{
+    m_objectCountByType[objectType] = count;
+}
+
+inline void TRmgZone::setLevelPosition(TRmgMapPosition position)
 {
     m_levelPosition = position;
+}
+
+inline void TRmgZone::setLevelPosition(int x, int y, int level)
+{
+    m_levelPosition.m_x = x;
+    m_levelPosition.m_y = y;
+    m_levelPosition.m_z = level;
+}
+
+// The map editor keeps this accessor out of line right after the island
+// inset (h3maped 0x4a3244, this in ECX), its only caller; the game expands
+// it and drops the body. Role-derived name, after getEntranceCount.
+VA_AT(h3maped, 0x004a3244, 0x19)
+inline int TRmgZone::getBoundaryCount() const
+{
+    return m_boundary.size();
+}
+
+// The map editor keeps this accessor out of line right after the junction
+// pass (0x4a8bfc, this in ECX); its only callers are that pass's entry test
+// and loop bound. The game expands every use and drops the body.
+inline int TRmgZone::getEntranceCount() const
+{
+    return m_entrances.size();
 }
 
 // One zone's row of the distance table: every original zone at the unreached
@@ -2161,28 +2190,6 @@ void type_black_box::write(TAbstractFile* outfile, int version)
     writeValue<int>(outfile, 0);
 }
 
-// Mac 0x250ec8 snapshots position before removing the object, then fills
-// its cell with treasure worth between value and 1.5 * value. The retained
-// callers are the key-tent fallback (0x23107c) and quest fallback (0x250824).
-// Both game callers expand it, so keep one visible ordinary source body.
-// The map editor's copy 0x4adef7 is a generator member: the callers pass the
-// generator in ECX, push object and value, and it returns with ret 8.
-// The zone index is read through TRmgMapItem::getZone(): the quest fallback's
-// expansion needs that inline site (see placeSeerHutForArtifact). The
-// key-tent fallback's expansion is unchanged by it.
-MAC_ADDRESS(0x250ec8, 0x118)
-void type_random_map_generator::replaceObjectWithTreasure(type_object* object, int value)
-{
-    TRmgMapPosition position = object->getPosition();
-    removeObject(object);
-    TRmgZone* zone = m_zones[getMapItem(position)->getZone()];
-    int actualValue;
-    type_object* replacement = createTreasureObject(
-        zone, value, value * 3 / 2, &actualValue, false, false, false, position);
-    if (replacement)
-        addObject(replacement, position);
-}
-
 MAC_ADDRESS(0x230fd8, 0x58)
 type_key_tent::type_key_tent(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, int value)
@@ -2328,7 +2335,7 @@ VA(0x00533C70, 0x0F)
 MAC_ADDRESS(0x231644, 0x18)  // factory 0x5348d0; Complete-only RMG object
 void type_hero::releaseReservation()
 {
-    m_generator->m_disabledHeroes[m_heroIndex] = 0;
+    m_generator->releaseHero(m_heroIndex);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2541,13 +2548,13 @@ int type_black_box_creature_def::getValue(
     TRmgZone* zone, type_random_map_generator* generator)
 {
     int alignment = akCreatureTypeTraits[m_creatureType].townType;
-    if (alignment != zone->m_creatureTownType)
+    if (alignment != zone->getCreatureTownType())
         return RMG_TREASURE_NOT_OFFERED;
     int value = akCreatureTypeTraits[m_creatureType].AI_value * m_creatureCount;
     int alignmentCount = 0;
     if (alignment != eTownNeutral)
-        alignmentCount = generator->m_primaryTownZoneCountsByAlignment[alignment];
-    int zoneCount = generator->m_primaryTownZoneCount;
+        alignmentCount = generator->getPrimaryTownZoneCount(alignment);
+    int zoneCount = generator->getPrimaryTownZoneCount();
     if (zoneCount > 0)
         value += alignmentCount * value / zoneCount;
     return value;
@@ -2559,9 +2566,7 @@ type_object* type_black_box_creature_def::generate(TRmgObjectPropertiesRef* prop
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
-    int count = m_creatureCount;
-    object->m_creatureType = m_creatureType;
-    object->m_creatureCount = count;
+    object->setCreatureReward(m_creatureType, m_creatureCount);
     return object;
 }
 
@@ -2582,7 +2587,7 @@ type_object* type_black_box_experience_def::generate(TRmgObjectPropertiesRef* pr
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
-    object->m_experience = m_experience;
+    object->setExperienceReward(m_experience);
     return object;
 }
 
@@ -2599,7 +2604,7 @@ type_object* type_black_box_gold_def::generate(TRmgObjectPropertiesRef* properti
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
-    object->m_resources[GOLD] += m_gold;
+    object->addResource(GOLD, m_gold);
     return object;
 }
 
@@ -2612,6 +2617,9 @@ type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel
     this->m_schoolMask = schoolMask;
 }
 
+// SoD 3.1 also calls addSpell (0x5fc6e8). Its named spell-traits
+// reference and three continue tests preserve this body but reverse
+// two loads at writeMapHeader +0x484 in the game.
 VA(0x00534520, 0x267)
 MAC_ADDRESS(0x2321ec, 0xc0) // anchor-vtable 0x640ba0 slot 0; object vptr 0x640ad4; ret 0xc
 type_object* type_black_box_spells_def::generate(TRmgObjectPropertiesRef* properties,
@@ -2623,7 +2631,7 @@ type_object* type_black_box_spells_def::generate(TRmgObjectPropertiesRef* proper
             if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
                 && akSpellTraits[spell].m_level == level
                 && (akSpellTraits[spell].m_school & m_schoolMask))
-                object->m_spells.push_back(spell);
+                object->addSpell(spell);
         }
     }
     return object;
@@ -2652,21 +2660,27 @@ type_map_dwelling_def::type_map_dwelling_def(int subtype)
 {
 }
 
+// SoD 3.1 (0x5fc8c1, 0x5fc8f8, 0x5fc903) reads the zone and
+// both counts through the same methods as the creature valuation.
+// Taking the extra creature, growth and alignment locals with both
+// valuations' original count initializers moves a fifth terrain mask
+// ahead of tryAddObject and swaps two loads in writeMapHeader.
 VA(0x005347F0, 0x79)
 MAC_ADDRESS(0x23237c, 0x88)
 int type_map_dwelling_def::getValue(TRmgZone* zone, type_random_map_generator* generator)
 {
     const TCreatureTypeTraits& creature =
         akCreatureTypeTraits[gCreatureGenerator1Types[m_subtype]];
-    if (creature.townType != zone->m_creatureTownType)
+    if (creature.townType != zone->getCreatureTownType())
         return RMG_TREASURE_NOT_OFFERED;
 
     int value = creature.growthRate * creature.AI_value;
     int zoneCount = 0;
     if (creature.townType != eTownNeutral)
-        zoneCount = generator->m_primaryTownZoneCountsByAlignment[creature.townType];
-    if (generator->m_primaryTownZoneCount > 0)
-        value += zoneCount * value / generator->m_primaryTownZoneCount;
+        zoneCount = generator->getPrimaryTownZoneCount(creature.townType);
+    int total = generator->getPrimaryTownZoneCount();
+    if (total > 0)
+        value += zoneCount * value / total;
     return value + creature.AI_value * zoneCount / 2;
 }
 
@@ -2773,9 +2787,9 @@ VA(0x00534AF0, 0x9E)
 MAC_ADDRESS(0x23277c, 0x68)
 int type_quest_creature_def::getValue(TRmgZone* zone, type_random_map_generator* generator)
 {
-    if (generator->m_nextSeerHutPrototypeIndex != m_subtype)
+    if (generator->getNextSeerHutPrototypeIndex() != m_subtype)
         return RMG_TREASURE_NOT_OFFERED;
-    if (generator->m_questArtifactPoolLow)
+    if (generator->isQuestArtifactPoolLow())
         return RMG_TREASURE_NOT_OFFERED;
     int value = type_black_box_creature_def::getValue(zone, generator);
     return (2 * value - 4000) / 3;
@@ -2812,19 +2826,9 @@ VA(0x00534C80, 0x34)
 MAC_ADDRESS(0x232900, 0x34)
 int type_quest_experience_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
-    if (generator->m_nextSeerHutPrototypeIndex != m_subtype)
+    if (generator->getNextSeerHutPrototypeIndex() != m_subtype)
         return RMG_TREASURE_NOT_OFFERED;
-    if (generator->m_questArtifactPoolLow)
-        return RMG_TREASURE_NOT_OFFERED;
-    return m_value;
-}
-
-MAC_ADDRESS(0x232a48, 0x34)
-int type_quest_gold_def::getValue(TRmgZone*, type_random_map_generator* generator)
-{
-    if (generator->m_nextSeerHutPrototypeIndex != m_subtype)
-        return RMG_TREASURE_NOT_OFFERED;
-    if (generator->m_questArtifactPoolLow)
+    if (generator->isQuestArtifactPoolLow())
         return RMG_TREASURE_NOT_OFFERED;
     return m_value;
 }
@@ -2839,7 +2843,7 @@ type_object* type_quest_experience_def::generate(TRmgObjectPropertiesRef* proper
     type_seer_hut* seerHut = new type_seer_hut(properties);
     TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
-    seerHut->m_experience = m_experience;
+    seerHut->setExperienceReward(m_experience);
     return object;
 }
 
@@ -2848,6 +2852,16 @@ type_quest_gold_def::type_quest_gold_def(int gold, int questIndex)
     : type_treasure_def(SEER, questIndex, (2 * gold - 4000) / 3, 10)
 {
     this->m_gold = gold;
+}
+
+MAC_ADDRESS(0x232a48, 0x34)
+int type_quest_gold_def::getValue(TRmgZone*, type_random_map_generator* generator)
+{
+    if (generator->getNextSeerHutPrototypeIndex() != m_subtype)
+        return RMG_TREASURE_NOT_OFFERED;
+    if (generator->isQuestArtifactPoolLow())
+        return RMG_TREASURE_NOT_OFFERED;
+    return m_value;
 }
 
 bool type_quest_gold_def::requiresLinkedPlacement() { return true; }
@@ -2860,9 +2874,7 @@ type_object* type_quest_gold_def::generate(TRmgObjectPropertiesRef* properties,
     type_seer_hut* seerHut = new type_seer_hut(properties);
     TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
-    int amount = m_gold;
-    seerHut->m_resourceType = GOLD;
-    seerHut->m_resourceCount = amount;
+    seerHut->setResourceReward(GOLD, m_gold);
     return object;
 }
 
@@ -2909,7 +2921,7 @@ VA(0x00534FA0, 0x21)
 MAC_ADDRESS(0x232cd4, 0x20)
 int type_key_tent_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
-    if (generator->m_nextKeyTentColor != m_subtype)
+    if (generator->getNextKeyTentColor() != m_subtype)
         return RMG_TREASURE_NOT_OFFERED;
     return m_value;
 }
@@ -5610,15 +5622,6 @@ void type_random_map_generator::insetIslandZone(TRmgZone* zone)
     fillIslandInterior(zone);
 }
 
-// The map editor keeps this accessor out of line right after the island
-// inset (h3maped 0x4a3244, this in ECX), its only caller; the game expands
-// it and drops the body. Role-derived name, after getEntranceCount.
-VA_AT(h3maped, 0x004a3244, 0x19)
-int TRmgZone::getBoundaryCount() const
-{
-    return m_boundary.size();
-}
-
 // The zone coordinator passes its zone and a closed Voronoi edge ring.
 // Retail starts at the zone center, or clips it toward the interior ring
 // site with the largest edge clearance. A vector of three-coordinate seeds
@@ -7203,6 +7206,33 @@ type_object* type_random_map_generator::createGuard(int value, TRmgZone* zone)
     return new type_monster(properties, count, RMG_GUARD_DISPOSITION, m_nextObjectId++);
 }
 
+// Native 0x243498 retains this guard-placement helper at all eight sites:
+// ground twice, shipyard once, gate twice, monolith twice and mine once.
+// The incoming value is r4 and the copied position is r5/r6/r7; preserve
+// that argument order. The corrected signature is Windows byte-flat.
+MAC_ADDRESS(0x243498, 0xd4)
+void type_random_map_generator::placeGuard(int value, TRmgMapPosition position)
+{
+#if defined(HOMM3_RMG_HOTFIX)
+    if (position.m_x < 0 || position.m_x >= m_map.m_mapWidth
+        || position.m_y < 0 || position.m_y >= m_map.m_mapHeight)
+        return;
+#endif
+    TRmgMapItem* item = getMapItem(position);
+#if defined(HOMM3_RMG_HOTFIX)
+    if (item->getZone() == RMG_NO_ZONE)
+        return;
+#endif
+    int zoneIndex = item->getZone();
+    TRmgZone* zone = m_zones[zoneIndex];
+    if (item->getObjectCount() > 0)
+        return;
+    type_object* guard = createGuard(value, zone);
+    if (!guard)
+        return;
+    addObject(guard, position);
+}
+
 VA(0x00540D60, 0x256)
 MAC_ADDRESS(0x24356c, 0x2b8) // anchor-callee createShipyardConnection; thiscall, ret 0x14
 int type_random_map_generator::placeBorderGuard(
@@ -7288,33 +7318,6 @@ void type_random_map_generator::markBorderObjectArea(
         item->m_connection.m_guardColor = 0;
         item->setPathClearance(1);
     }
-}
-
-// Native 0x243498 retains this guard-placement helper at all eight sites:
-// ground twice, shipyard once, gate twice, monolith twice and mine once.
-// The incoming value is r4 and the copied position is r5/r6/r7; preserve
-// that argument order. The corrected signature is Windows byte-flat.
-MAC_ADDRESS(0x243498, 0xd4)
-void type_random_map_generator::placeGuard(int value, TRmgMapPosition position)
-{
-#if defined(HOMM3_RMG_HOTFIX)
-    if (position.m_x < 0 || position.m_x >= m_map.m_mapWidth
-        || position.m_y < 0 || position.m_y >= m_map.m_mapHeight)
-        return;
-#endif
-    TRmgMapItem* item = getMapItem(position);
-#if defined(HOMM3_RMG_HOTFIX)
-    if (item->getZone() == RMG_NO_ZONE)
-        return;
-#endif
-    int zoneIndex = item->getZone();
-    TRmgZone* zone = m_zones[zoneIndex];
-    if (item->getObjectCount() > 0)
-        return;
-    type_object* guard = createGuard(value, zone);
-    if (!guard)
-        return;
-    addObject(guard, position);
 }
 
 // Complete-only ground connection pass.  ConnectZones passes the paired
@@ -8765,14 +8768,6 @@ void type_random_map_generator::prepareJunctionZone(TRmgZone* zone)
     }
 }
 
-// The map editor keeps this accessor out of line right after the junction
-// pass (0x4a8bfc, this in ECX); its only callers are that pass's entry test
-// and loop bound. The game expands every use and drops the body.
-int TRmgZone::getEntranceCount() const
-{
-    return m_entrances.size();
-}
-
 // Mac 0x248238..0x248250 and the editor's retained isPassable call both
 // preserve the final water/rock exclusions. Keep the explicit rock check:
 // it is separate from isPassable's own terrain check, even where VC6
@@ -10150,6 +10145,31 @@ void type_random_map_generator::countPrimaryTownZones()
     }
 }
 
+// The river and road callers share the invalid-predecessor constructor,
+// GetMapItem(0, 0), and whole-map cost reset. This ordinary helper preserves
+// those source calls; retail expands both in createRoads but retains them at
+// createRiverToJoin +0x2f/+0x3d. RMG has no Dreamcast counterpart, so the
+// role name and linkage remain inferred from retail callers.
+// Written as the /Od SoD 3.1 game has it (0x61c160, byte-equal at /Od):
+// the count declared first, the product of the three map accessors (Mac
+// 0x24bb78..0x24bb8c multiplies width by height, then by the level count)
+// and each cell reset through setMovementCost(32000, position). The
+// earlier width and height locals and the reset helper (cost 118) were
+// fitted to the river callers; this body costs 110 and, with the folded
+// cost words, keeps createRoads and both river searches exact.
+MAC_ADDRESS(0x24bb68, 0x78)
+void type_random_map_generator::resetMovementCosts()
+{
+    int mapItemCount;
+    TRmgMapPosition resetPosition(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION);
+    TRmgMapItem* mapItem = m_map.getMapItem(0, 0);
+    mapItemCount = m_map.getWidth() * m_map.getHeight() * m_map.getNumberLevels();
+    while (mapItemCount--) {
+        mapItem->setMovementCost(RMG_UNREACHED_COST, resetPosition);
+        ++mapItem;
+    }
+}
+
 // Complete's road-target pass at 0x548290 invokes this flood once for each
 // prospective source.  Retail proves the source-level worklist shape: two
 // parallel vectors sorted by descending cost, special transitions through
@@ -10330,31 +10350,6 @@ bool type_random_map_generator::paintRoad(TRmgMapPosition position, int roadType
                 previous = position;
             }
         }
-    }
-}
-
-// The river and road callers share the invalid-predecessor constructor,
-// GetMapItem(0, 0), and whole-map cost reset. This ordinary helper preserves
-// those source calls; retail expands both in createRoads but retains them at
-// createRiverToJoin +0x2f/+0x3d. RMG has no Dreamcast counterpart, so the
-// role name and linkage remain inferred from retail callers.
-// Written as the /Od SoD 3.1 game has it (0x61c160, byte-equal at /Od):
-// the count declared first, the product of the three map accessors (Mac
-// 0x24bb78..0x24bb8c multiplies width by height, then by the level count)
-// and each cell reset through setMovementCost(32000, position). The
-// earlier width and height locals and the reset helper (cost 118) were
-// fitted to the river callers; this body costs 110 and, with the folded
-// cost words, keeps createRoads and both river searches exact.
-MAC_ADDRESS(0x24bb68, 0x78)
-void type_random_map_generator::resetMovementCosts()
-{
-    int mapItemCount;
-    TRmgMapPosition resetPosition(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION);
-    TRmgMapItem* mapItem = m_map.getMapItem(0, 0);
-    mapItemCount = m_map.getWidth() * m_map.getHeight() * m_map.getNumberLevels();
-    while (mapItemCount--) {
-        mapItem->setMovementCost(RMG_UNREACHED_COST, resetPosition);
-        ++mapItem;
     }
 }
 
@@ -11846,22 +11841,29 @@ bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxVa
     return false;
 }
 
-// Complete-only removal helper; callers retain ownership of the object.
-// Both retail find loops test the returned iterator against null, including
-// the end-iterator path (0x54bc95 and 0x54be6d). Preserve that observed test.
-// Grid coordinates and the prototype snapshots preserve the footprint walk.
-// The ordinary zone bookkeeping helper expands to retail's indexed
-// memory DEC; flattening it splits the update.
-// VC6 reproduces all 686 bytes with enum/int value or enum-reference
-// parameters, but not int-reference. Keep the existing enum domain.
+// Callers retain ownership of the object.
+// Retail bug: the generator and the cell both test the iterator against
+// null. A missing object can pass end() to erase (0x54bc95, 0x54be6d).
+//
+// SoD 3.1 reads the count at 0x6223e3, subtracts one and calls the
+// same setter as addObject at 0x6223f9. VC6 expands both calls.
+// SoD constructs the vector and two positions before fetching the
+// properties and position at 0x6222da and 0x6222e7. With the full
+// sequence VC6 also expands std::copy in the pointer vector erase.
 VA(0x0054BC50, 0x2AE)
 MAC_ADDRESS(0x250c1c, 0x2ac) // anchor-callee 0x5338e0/0x54b490; retail-only
 void type_random_map_generator::removeObject(type_object* object)
 {
-    TObjectType* prototype = object->m_properties->m_prototype;
+    TObjectType* prototype;
+    TRmgVector cell;
     TRmgMapPosition position;
-    position = object->m_position;
-    std::vector<type_object*>::iterator found = std::find(m_objects.begin(), m_objects.end(), object);
+    TRmgMapPosition mapPosition;
+    TRmgMapItem* item;
+    std::vector<type_object*>::iterator found;
+
+    prototype = object->getProperties()->m_prototype;
+    position = object->getPosition();
+    found = std::find(m_objects.begin(), m_objects.end(), object);
 #if defined(HOMM3_RMG_HOTFIX)
     if (found != m_objects.end())
 #else
@@ -11870,12 +11872,18 @@ void type_random_map_generator::removeObject(type_object* object)
     {
         m_objects.erase(found);
         --m_objectCountByType[prototype->getType()];
-        TAdventureObjectType objectType = prototype->getType();
         TTilePoint trigger = prototype->getTriggerLoc();
-        int zone = m_map.getMapItem(position.m_x - trigger.m_x,
-            position.m_y - trigger.m_y, position.m_z)->m_zone;
-        if (zone >= 0) {
-            m_zones[zone]->decrementObjectCount(objectType);
+        TRmgZone* zone;
+        int zoneIndex;
+        int count;
+        TAdventureObjectType objectType = prototype->getType();
+        item = m_map.getMapItem(position.m_x - trigger.x(),
+            position.m_y - trigger.y(), position.m_z);
+        zoneIndex = item->getZone();
+        if (zoneIndex >= 0) {
+            zone = m_zones[zoneIndex];
+            count = zone->getObjectCount(objectType);
+            zone->setObjectCount(objectType, count - 1);
         }
     }
     if (prototype->getType() == BORDER_GUARD) {
@@ -11886,23 +11894,44 @@ void type_random_map_generator::removeObject(type_object* object)
                 break;
         }
     }
-    TTilePoint cell;
-    TRmgMapPosition mapPosition;
     mapPosition.m_z = position.m_z;
     for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {
         mapPosition.m_y = position.m_y - cell.m_y;
-        if (mapPosition.m_y < 0 || mapPosition.m_y >= m_map.m_mapHeight)
+        if (mapPosition.m_y < 0 || mapPosition.m_y >= m_map.getHeight())
             continue;
         for (cell.m_x = 0; cell.m_x < prototype->getWidth(); ++cell.m_x) {
             mapPosition.m_x = position.m_x - cell.m_x;
-            if (mapPosition.m_x < 0 || mapPosition.m_x >= m_map.m_mapWidth)
+            if (mapPosition.m_x < 0 || mapPosition.m_x >= m_map.getWidth())
                 continue;
-            if (!prototype->getBCellPassable(cell.m_x, cell.m_y)
-                || prototype->getBCellTrigger(cell.m_x, cell.m_y)) {
-                m_map.getMapItem(mapPosition)->removeObject(object);
-            }
+            if (prototype->getBCellPassable(cell.m_x, cell.m_y)
+                && !prototype->getBCellTrigger(cell.m_x, cell.m_y))
+                continue;
+            item = m_map.getMapItem(mapPosition);
+            item->removeObject(object);
         }
     }
+}
+
+// Mac 0x250ec8 snapshots position before removing the object, then fills
+// its cell with treasure worth between value and 1.5 * value. The retained
+// callers are the key-tent fallback (0x23107c) and quest fallback (0x250824).
+// Both game callers expand it, so keep one visible ordinary source body.
+// The map editor's copy 0x4adef7 is a generator member: the callers pass the
+// generator in ECX, push object and value, and it returns with ret 8.
+// The zone index is read through TRmgMapItem::getZone(): the quest fallback's
+// expansion needs that inline site (see placeSeerHutForArtifact). The
+// key-tent fallback's expansion is unchanged by it.
+MAC_ADDRESS(0x250ec8, 0x118)
+void type_random_map_generator::replaceObjectWithTreasure(type_object* object, int value)
+{
+    TRmgMapPosition position = object->getPosition();
+    removeObject(object);
+    TRmgZone* zone = m_zones[getMapItem(position)->getZone()];
+    int actualValue;
+    type_object* replacement = createTreasureObject(
+        zone, value, value * 3 / 2, &actualValue, false, false, false, position);
+    if (replacement)
+        addObject(replacement, position);
 }
 
 // Mac 0x251014..0x251054 records computer defaults before human defaults,
@@ -11924,21 +11953,6 @@ TRandomMapRequest::TRandomMapRequest(int width, int height, int levels)
     memset(m_isHumanSeat, 0, sizeof(m_isHumanSeat));
     for (int player = 0; player < RMG_PLAYER_COUNT; ++player)
         m_townChoices[player] = eTownNeutral;
-}
-
-// Provisional ordinary seat setters: Complete-only worker 0x54bf60 expands
-// both calls. These names/boundaries are retail codegen hypotheses, not DC
-// recoveries. Flattening both, or keeping only setHumanPlayer (a town-loop
-// register rotation), falls short. Both recover the
-// complete worker instruction stream without inline keywords or pins.
-void type_random_map_generator::setHumanPlayer(int seat)
-{
-    m_fixedHumanPlayers[seat] = 1;
-}
-
-void type_random_map_generator::setTownChoice(int seat, int town)
-{
-    m_townChoices[seat] = town;
 }
 
 #if defined(HOMM3_RMG_HOTFIX)

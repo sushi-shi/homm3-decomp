@@ -3,7 +3,7 @@
 # census, manifest or shared-source change.
 # generator: homm3.census.placements
 # exe: h3maped.exe sha256=4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37 size=2134016
-# date: 2026-12-12
+# date: 2026-12-13
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	size	kind	name	unit	linkage	evidence
 0x00001682	0x1c	func	?count@?$bitset@$09@std@@QBEIXZ	objecttype	external	masked body (28 bytes, 1 relocations) unique at a census start
@@ -2228,13 +2228,13 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b2597	0x80	func	?_Median@std@@YA?AVTMapObjectRef@@V2@00VTTownDistanceLess@?%C:\Dev\Heroes 3 Exp 2\Editor\RandomGeneratorPropsDlg.cpp677222979@@@Z	RandomGeneratorPropsDlg	external	masked body (128 bytes, 5 relocations) unique at a census start
 0x000b2617	0x53	func	?_Unguarded_partition@std@@YAPAVTMapObjectRef@@PAV2@0V2@VTTownDistanceLess@?%C:\Dev\Heroes 3 Exp 2\Editor\RandomGeneratorPropsDlg.cpp677222979@@@Z	RandomGeneratorPropsDlg	external	masked body (83 bytes, 2 relocations) unique at a census start
 0x000b3bbd	0x33	func	?_setCellInfo@TRiverOp@@UAEXABV?$TPoint@I@@ABUTCellInfo@TMapLineFilter@@@Z	rmg_river	external	masked body (51 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x000b3bf0	0x13	func	?setLineType@TRiverOp@@UAEXABV?$TPoint@I@@H@Z	rmg_river	external	masked body (19 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x000b3bf0	0x13	func	?_setCellType@TRiverOp@@UAEXABV?$TPoint@I@@I@Z	rmg_river	external	masked body (19 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x000b3c03	0x3c	func	?_getCellInfo@TRiverOp@@UBEXABV?$TPoint@I@@PAUTCellInfo@TMapLineFilter@@@Z	rmg_river	external	masked body (60 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x000b3c3f	0xf	func	?getLineType@TRiverOp@@UAEHABV?$TPoint@I@@@Z	rmg_river	external	masked body (15 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x000b3c3f	0xf	func	?_getCellType@TRiverOp@@UBEHABV?$TPoint@I@@@Z	rmg_river	external	masked body (15 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x000b3caf	0x1c	func	??_GTRiverPlacementOp@@UAEPAXI@Z	rmg_river	external	vtable of TRiverPlacementOp (RTTI) slot 6
 0x000b3d35	0x7	func	??1TRiverEraseOp@@UAE@XZ	rmg_river	external	referenced by ??_GTRiverEraseOp@@UAEPAXI@Z at +0x4
 0x000b3d97	0x1c	func	??_GTRiverEraseOp@@UAEPAXI@Z	rmg_river	external	vtable of TRiverEraseOp (RTTI) slot 6
-0x000b4223	0x20	func	?isBlocked@TRiverOp@@UAEHABV?$TPoint@I@@@Z	rmg_river	external	masked body (32 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x000b4223	0x20	func	?_isCellBlocked@TRiverOp@@UBEHABV?$TPoint@I@@@Z	rmg_river	external	masked body (32 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x000b42a4	0x1c	func	??_GTRoadPlacementOp@@UAEPAXI@Z	rmg_road	external	vtable of TRoadPlacementOp (RTTI) slot 6
 0x000b432a	0x7	func	??1TRoadEraseOp@@UAE@XZ	rmg_road	external	referenced by ??_GTRoadEraseOp@@UAEPAXI@Z at +0x4
 0x000b438c	0x1c	func	??_GTRoadEraseOp@@UAEPAXI@Z	rmg_road	external	vtable of TRoadEraseOp (RTTI) slot 6

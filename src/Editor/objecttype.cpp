@@ -375,6 +375,42 @@ TObjectType& TObjectType::setBCellTrigger(unsigned x, unsigned y, bool trigger)
     return *this;
 }
 
+// Fluent object-template setters inferred from the retail row reader. Names
+// are provisional. setPassableMask includes cells outside the image;
+// setTerrainMask keeps recommended terrain inside the new legal terrain.
+MAC_ADDRESS(0x223e4c, 0x48)
+TObjectType& TObjectType::setTerrainMask(const std::bitset<kNumTerrainTypes>& mask)
+{
+    assert(!mask[eTerrainRock]);
+    _m_recommendedTerrainMask &= mask;
+    _m_terrainMask = mask;
+    return *this;
+}
+
+MAC_ADDRESS(0x223e94, 0xc)
+TObjectType& TObjectType::setRecommendedTerrainMask(const std::bitset<kNumTerrainTypes>& mask)
+{
+    assert((mask & ~_m_terrainMask).none());
+    assert(!mask[eTerrainRock]);
+    _m_recommendedTerrainMask = mask;
+    return *this;
+}
+
+MAC_ADDRESS(0x223ea0, 0x8)
+TObjectType& TObjectType::setSlotCategory(TSlotCategory newSlotCategory)
+{
+    assert(newSlotCategory >= 0 && newSlotCategory < kNumSlotCategories);
+    _m_slotCategory = newSlotCategory;
+    return *this;
+}
+
+MAC_ADDRESS(0x223ea8, 0x9c)
+TObjectType& TObjectType::_setPassableMask(const std::bitset<OBJECT_MASK_CELLS>& mask)
+{
+    _m_passableMask = mask | ~_m_placedMask;
+    return *this;
+}
+
 VA(0x00514a60, 0x11D)
 VA_AT(h3maped, 0x004906fb, 0xce)
 MAC_ADDRESS(0x223f44, 0x134)
@@ -402,52 +438,19 @@ TObjectType& TObjectType::_setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& 
     return *this;
 }
 
-// Fluent object-template setters inferred from the retail row reader. Names
-// are provisional. setPassableMask includes cells outside the image;
-// setTerrainMask keeps recommended terrain inside the new legal terrain.
-MAC_ADDRESS(0x223ea8, 0x9c)
-TObjectType& TObjectType::_setPassableMask(const std::bitset<OBJECT_MASK_CELLS>& mask)
-{
-    _m_passableMask = mask | ~_m_placedMask;
-    return *this;
-}
-
-MAC_ADDRESS(0x223e4c, 0x48)
-TObjectType& TObjectType::setTerrainMask(const std::bitset<kNumTerrainTypes>& mask)
-{
-    assert(!mask[eTerrainRock]);
-    _m_recommendedTerrainMask &= mask;
-    _m_terrainMask = mask;
-    return *this;
-}
-
-MAC_ADDRESS(0x223e94, 0xc)
-TObjectType& TObjectType::setRecommendedTerrainMask(const std::bitset<kNumTerrainTypes>& mask)
-{
-    assert((mask & ~_m_terrainMask).none());
-    assert(!mask[eTerrainRock]);
-    _m_recommendedTerrainMask = mask;
-    return *this;
-}
-TObjectType& TObjectType::setType(TAdventureObjectType type)
+inline TObjectType& TObjectType::setType(TAdventureObjectType type)
 {
     _m_type = type;
     return *this;
 }
-TObjectType& TObjectType::setExtra(int subtype)
+
+inline TObjectType& TObjectType::setExtra(int subtype)
 {
     _m_extra = subtype;
     return *this;
 }
 
-MAC_ADDRESS(0x223ea0, 0x8)
-TObjectType& TObjectType::setSlotCategory(TSlotCategory newSlotCategory)
-{
-    assert(newSlotCategory >= 0 && newSlotCategory < kNumSlotCategories);
-    _m_slotCategory = newSlotCategory;
-    return *this;
-}
-TObjectType& TObjectType::setBUnderlay(bool underlay)
+inline TObjectType& TObjectType::setBUnderlay(bool underlay)
 {
     _m_bUnderlay = underlay;
     return *this;

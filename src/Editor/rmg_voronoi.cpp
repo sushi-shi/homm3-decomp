@@ -19,21 +19,15 @@ s32 TRmgVector::length() const
     return static_cast<s32>(sqrt(static_cast<double>(m_x * m_x + m_y * m_y)));
 }
 
-// Both constructors start a half-edge as its own ring with no vertex. The
-// ordinary helper is expanded in both; its /Ob2 cost of 60 is spent twice
-// inside createEdge's paired-constructor expansion (126 + 60 + 81 + 60),
-// which is what leaves the second insert's count-insert body a budget of
-// 34 and keeps its first size() call as retail does. The same stores
-// written inline in each constructor (costs 157 and 87..135) never spend
-// enough, through 14 constructor spellings.
-MAC_ADDRESS(0x25c164, 0x20)
-void TRmgHalfEdge::initialize()
+VA(0x005fcef0, 0x6c)
+MAC_ADDRESS(0x25c07c, 0x98) // anchor-callee 0x5fd078; Complete-only, ret 0x18
+TRmgHalfEdge::TRmgHalfEdge(
+    TRmgPoint sitePosition, TRmgZone* zone, TRmgPoint twinSitePosition, TRmgZone* twinZone)
 {
-    m_next = this;
-    m_previous = this;
-    m_vertexComputed = false;
-    m_vertex.m_x = -1;
-    m_vertex.m_y = -1;
+    m_zone = zone;
+    m_sitePosition = sitePosition;
+    m_twin = new TRmgHalfEdge(twinSitePosition, twinZone, this);
+    initialize();
 }
 
 // The retained paired constructor expands this ordinary twin constructor
@@ -50,15 +44,21 @@ TRmgHalfEdge::TRmgHalfEdge(
     initialize();
 }
 
-VA(0x005fcef0, 0x6c)
-MAC_ADDRESS(0x25c07c, 0x98) // anchor-callee 0x5fd078; Complete-only, ret 0x18
-TRmgHalfEdge::TRmgHalfEdge(
-    TRmgPoint sitePosition, TRmgZone* zone, TRmgPoint twinSitePosition, TRmgZone* twinZone)
+// Both constructors start a half-edge as its own ring with no vertex. The
+// ordinary helper is expanded in both; its /Ob2 cost of 60 is spent twice
+// inside createEdge's paired-constructor expansion (126 + 60 + 81 + 60),
+// which is what leaves the second insert's count-insert body a budget of
+// 34 and keeps its first size() call as retail does. The same stores
+// written inline in each constructor (costs 157 and 87..135) never spend
+// enough, through 14 constructor spellings.
+MAC_ADDRESS(0x25c164, 0x20)
+void TRmgHalfEdge::initialize()
 {
-    m_zone = zone;
-    m_sitePosition = sitePosition;
-    m_twin = new TRmgHalfEdge(twinSitePosition, twinZone, this);
-    initialize();
+    m_next = this;
+    m_previous = this;
+    m_vertexComputed = false;
+    m_vertex.m_x = -1;
+    m_vertex.m_y = -1;
 }
 
 // Fix the successors' back links before exchanging the successors.
@@ -81,6 +81,104 @@ void TRmgHalfEdge::detach()
     TRmgHalfEdge* twinPrevious = m_twin->m_previous;
     splice(previous);
     m_twin->splice(twinPrevious);
+}
+
+// Provisional edge flip: retail saves both predecessors before detach,
+// transfers their opposite sites/zones, and splices into the new rings.
+// Using the opposite-site/zone and left-face accessors throughout this flip,
+// detach and addSite's closing test lowers addSite; the other support
+// functions remain exact. Preserve the matched helper boundaries.
+// A half-edge member: the map editor, whose free functions take stack
+// arguments, passes the edge in ecx here (0x4cc68e) and in the segment test
+// (0x4cc6f2, ret 8), while its circumcircle test leaves its 32 argument
+// bytes to the caller; Mac 0x25c3ec likewise takes the edge first (r3).
+MAC_ADDRESS(0x25c204, 0xb0)
+void TRmgHalfEdge::flip()
+{
+    TRmgHalfEdge* previous = m_previous;
+    TRmgHalfEdge* twinPrevious = m_twin->m_previous;
+    detach();
+    m_zone = previous->m_twin->m_zone;
+    m_sitePosition = previous->m_twin->m_sitePosition;
+    m_twin->m_zone = twinPrevious->m_twin->m_zone;
+    m_twin->m_sitePosition = twinPrevious->m_twin->m_sitePosition;
+    splice(previous->m_twin->m_previous);
+    m_twin->splice(twinPrevious->m_twin->m_previous);
+}
+
+// Provisional shared edge-side predicate, used by locate and legalization.
+// docs/reference/rmg-voronoi-provenance.md records the adaptation evidence and its
+// limits; this resemblance does not establish an original name/declaration.
+// Graphics Gems IV delaunay/quadedge.C's RightOf(x, e) is ccw(x, Dest, Org)
+// over TriArea; Complete uses integer by-value TRmgPoint and the canonical
+// orientation below in the same cyclic order. The ccw layer is ordinary:
+// addSite expands RightOf with a nested budget of 54, expands ccw (cost 31)
+// and refuses the orientation call as retail does at 0x5fdfa7; locate's
+// budgets expand all three. locate, addSite, removeEdge and the circle test
+// are written as the /Od SoD 3.1 game has them (byte-equal at /Od /ZI;
+// addSite keeps its unread twin-predecessor local); both images stay exact.
+MAC_ADDRESS(0x25c304, 0x68)
+static bool isRmgCounterClockwise(TRmgPoint first, TRmgPoint second, TRmgPoint third)
+{
+    return getRmgPointOrientation(first, second, third) > 0;
+}
+
+// Mac 0x25c36c keeps this test out of line for addSite and locate. It
+// takes the edge in r3 and the point in r4/r5, then calls the ccw test with
+// the edge's site, the point and the twin's site: a half-edge member, as
+// the /Od SoD 3.1 game's body (0x725990, thiscall, ret 8) is.
+MAC_ADDRESS(0x25c36c, 0x48)
+bool TRmgHalfEdge::isRightOf(TRmgPoint point) const
+{
+    return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
+}
+
+// Provisional segment predicate, Graphics Gems IV's OnEdge: retail snapshots
+// the opposite endpoint, calls the three squared distances, rejects a site
+// beyond either endpoint, then evaluates the implicit line a*x + b*y + c
+// (a = dy, b = -dx, c = -(a*org.x + b*org.y)) and materializes the zero
+// test as a byte. Inside addSite this expansion gets a nested budget of 33
+// (908 - 174 over 22 remaining sites), which refuses all three distance
+// calls like retail; a TRmgLine constructor/evaluate pair is refused at
+// that budget too, so the equation stays inline; an orientation call here
+// is lower than the accessor form. The line origin is bound by reference to the site field, the
+// way the flip helper reads it: retail loads org.x once into ecx and spills
+// dx/dy to [ebp-8]/[ebp-0xc] for the four products, which only this binding
+// reproduces; a by-value TRmgPoint copy through the accessor re-reads the
+// field and keeps dx in a register. The edge's own fields, not its
+// accessors, keep this ordinary member's cost (185 with them) under C1XX's
+// 175 auto-inline save limit, so the game's addSite still expands it.
+// Statement order is GG's t1, t2, t3 as Mac 0x25c3ec has it: both endpoint
+// distances, then the edge, then the two compares. The game's addSite
+// proves it: its expansion keeps the three distance calls in that order
+// (point-origin, point-opposite, origin-opposite) and compares only after
+// the third. The editor's expansion computes the edge first and each
+// endpoint distance at its test; forming the distances in the tests after
+// an edge local reproduces that (editor 87.12) but calls the edge first in
+// the game, so addSite fell to 95.43 (5bef41cd9, 070c3cd92).
+// The editor's schedule comes from the distance helper, not from this
+// body: written as one expression (rmg.h) each endpoint distance is
+// forward-substituted into its test and the editor is exact. Measured here
+// while the helper still had dy and dx locals (editor 59.01): reversed
+// compares (edge < first) 56.66, two separate if statements 51.74 (and the
+// game's addSite 56.93), const distance locals 59.01 (addSite 56.93), an
+// opposite reference 63.54 (addSite 95.22); the origin reference bound
+// first, declarations ahead of the snapshot and the
+// getOppositeSitePosition() snapshot are byte-identical.
+MAC_ADDRESS(0x25c3ec, 0xf8)
+bool TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
+{
+    TRmgPoint opposite = m_twin->m_sitePosition;
+    s32 firstDistance = getRmgSquaredDistance(point, m_sitePosition);
+    s32 secondDistance = getRmgSquaredDistance(point, opposite);
+    s32 edgeDistance = getRmgSquaredDistance(m_sitePosition, opposite);
+    if (firstDistance > edgeDistance || secondDistance > edgeDistance)
+        return false;
+    const TRmgPoint& origin = m_sitePosition;
+    s32 dx = opposite.m_x - origin.m_x;
+    s32 dy = opposite.m_y - origin.m_y;
+    s32 c = -(dy * origin.m_x - dx * origin.m_y);
+    return dy * point.m_x - dx * point.m_y + c == 0;
 }
 
 // Starts as a large square split by a diagonal. North is up (y down); 1-4 are
@@ -131,23 +229,6 @@ TRmgHalfEdge* TRmgVoronoi::createEdge(TRmgPoint first, TRmgZone* firstZone,
     return edge;
 }
 
-// Quad-edge Connect(a, b): a new edge from first's destination to second's
-// origin, spliced into first's left face and second's origin ring. Ordinary
-// and shared; retail expands it in the constructor (0x5fd2c3) and addSite
-// (0x5fd72a) while calling createEdge and the fan splices inside it.
-// The SoD 3.1 /Od body (0x7261f0) takes both the zone and the previous
-// edge through the first edge's twin.
-MAC_ADDRESS(0x25caec, 0x94)
-TRmgHalfEdge* TRmgVoronoi::connectEdges(TRmgHalfEdge* first,
-    TRmgHalfEdge* second)
-{
-    TRmgHalfEdge* edge = createEdge(first->getOppositeSitePosition(),
-        first->getTwin()->getZone(), second->getSitePosition(), second->getZone());
-    edge->splice(first->getTwin()->getPrevious());
-    edge->getTwin()->splice(second);
-    return edge;
-}
-
 VA(0x005fd5b0, 0xff)
 MAC_ADDRESS(0x25c8c8, 0x100) // anchor-caller 0x5fd790; Complete-only, thiscall ret 4
 void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
@@ -167,33 +248,6 @@ void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
     m_edges.erase(m_edges.begin() + index);
     delete edge;
     delete twin;
-}
-
-// Provisional shared edge-side predicate, used by locate and legalization.
-// docs/reference/rmg-voronoi-provenance.md records the adaptation evidence and its
-// limits; this resemblance does not establish an original name/declaration.
-// Graphics Gems IV delaunay/quadedge.C's RightOf(x, e) is ccw(x, Dest, Org)
-// over TriArea; Complete uses integer by-value TRmgPoint and the canonical
-// orientation below in the same cyclic order. The ccw layer is ordinary:
-// addSite expands RightOf with a nested budget of 54, expands ccw (cost 31)
-// and refuses the orientation call as retail does at 0x5fdfa7; locate's
-// budgets expand all three. locate, addSite, removeEdge and the circle test
-// are written as the /Od SoD 3.1 game has them (byte-equal at /Od /ZI;
-// addSite keeps its unread twin-predecessor local); both images stay exact.
-MAC_ADDRESS(0x25c304, 0x68)
-static bool isRmgCounterClockwise(TRmgPoint first, TRmgPoint second, TRmgPoint third)
-{
-    return getRmgPointOrientation(first, second, third) > 0;
-}
-
-// Mac 0x25c36c keeps this test out of line for addSite and locate. It
-// takes the edge in r3 and the point in r4/r5, then calls the ccw test with
-// the edge's site, the point and the twin's site: a half-edge member, as
-// the /Od SoD 3.1 game's body (0x725990, thiscall, ret 8) is.
-MAC_ADDRESS(0x25c36c, 0x48)
-bool TRmgHalfEdge::isRightOf(TRmgPoint point) const
-{
-    return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
 }
 
 VA(0x005fd6b0, 0xd7)
@@ -222,75 +276,21 @@ TRmgHalfEdge* TRmgVoronoi::locate(TRmgPoint point)
     }
 }
 
-// Provisional edge flip: retail saves both predecessors before detach,
-// transfers their opposite sites/zones, and splices into the new rings.
-// Using the opposite-site/zone and left-face accessors throughout this flip,
-// detach and addSite's closing test lowers addSite; the other support
-// functions remain exact. Preserve the matched helper boundaries.
-// A half-edge member: the map editor, whose free functions take stack
-// arguments, passes the edge in ecx here (0x4cc68e) and in the segment test
-// (0x4cc6f2, ret 8), while its circumcircle test leaves its 32 argument
-// bytes to the caller; Mac 0x25c3ec likewise takes the edge first (r3).
-MAC_ADDRESS(0x25c204, 0xb0)
-void TRmgHalfEdge::flip()
+// Quad-edge Connect(a, b): a new edge from first's destination to second's
+// origin, spliced into first's left face and second's origin ring. Ordinary
+// and shared; retail expands it in the constructor (0x5fd2c3) and addSite
+// (0x5fd72a) while calling createEdge and the fan splices inside it.
+// The SoD 3.1 /Od body (0x7261f0) takes both the zone and the previous
+// edge through the first edge's twin.
+MAC_ADDRESS(0x25caec, 0x94)
+TRmgHalfEdge* TRmgVoronoi::connectEdges(TRmgHalfEdge* first,
+    TRmgHalfEdge* second)
 {
-    TRmgHalfEdge* previous = m_previous;
-    TRmgHalfEdge* twinPrevious = m_twin->m_previous;
-    detach();
-    m_zone = previous->m_twin->m_zone;
-    m_sitePosition = previous->m_twin->m_sitePosition;
-    m_twin->m_zone = twinPrevious->m_twin->m_zone;
-    m_twin->m_sitePosition = twinPrevious->m_twin->m_sitePosition;
-    splice(previous->m_twin->m_previous);
-    m_twin->splice(twinPrevious->m_twin->m_previous);
-}
-
-// Provisional segment predicate, Graphics Gems IV's OnEdge: retail snapshots
-// the opposite endpoint, calls the three squared distances, rejects a site
-// beyond either endpoint, then evaluates the implicit line a*x + b*y + c
-// (a = dy, b = -dx, c = -(a*org.x + b*org.y)) and materializes the zero
-// test as a byte. Inside addSite this expansion gets a nested budget of 33
-// (908 - 174 over 22 remaining sites), which refuses all three distance
-// calls like retail; a TRmgLine constructor/evaluate pair is refused at
-// that budget too, so the equation stays inline; an orientation call here
-// is lower than the accessor form. The line origin is bound by reference to the site field, the
-// way the flip helper reads it: retail loads org.x once into ecx and spills
-// dx/dy to [ebp-8]/[ebp-0xc] for the four products, which only this binding
-// reproduces; a by-value TRmgPoint copy through the accessor re-reads the
-// field and keeps dx in a register. The edge's own fields, not its
-// accessors, keep this ordinary member's cost (185 with them) under C1XX's
-// 175 auto-inline save limit, so the game's addSite still expands it.
-// Statement order is GG's t1, t2, t3 as Mac 0x25c3ec has it: both endpoint
-// distances, then the edge, then the two compares. The game's addSite
-// proves it: its expansion keeps the three distance calls in that order
-// (point-origin, point-opposite, origin-opposite) and compares only after
-// the third. The editor's expansion computes the edge first and each
-// endpoint distance at its test; forming the distances in the tests after
-// an edge local reproduces that (editor 87.12) but calls the edge first in
-// the game, so addSite fell to 95.43 (5bef41cd9, 070c3cd92).
-// The editor's schedule comes from the distance helper, not from this
-// body: written as one expression (rmg.h) each endpoint distance is
-// forward-substituted into its test and the editor is exact. Measured here
-// while the helper still had dy and dx locals (editor 59.01): reversed
-// compares (edge < first) 56.66, two separate if statements 51.74 (and the
-// game's addSite 56.93), const distance locals 59.01 (addSite 56.93), an
-// opposite reference 63.54 (addSite 95.22); the origin reference bound
-// first, declarations ahead of the snapshot and the
-// getOppositeSitePosition() snapshot are byte-identical.
-MAC_ADDRESS(0x25c3ec, 0xf8)
-bool TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
-{
-    TRmgPoint opposite = m_twin->m_sitePosition;
-    s32 firstDistance = getRmgSquaredDistance(point, m_sitePosition);
-    s32 secondDistance = getRmgSquaredDistance(point, opposite);
-    s32 edgeDistance = getRmgSquaredDistance(m_sitePosition, opposite);
-    if (firstDistance > edgeDistance || secondDistance > edgeDistance)
-        return false;
-    const TRmgPoint& origin = m_sitePosition;
-    s32 dx = opposite.m_x - origin.m_x;
-    s32 dy = opposite.m_y - origin.m_y;
-    s32 c = -(dy * origin.m_x - dx * origin.m_y);
-    return dy * point.m_x - dx * point.m_y + c == 0;
+    TRmgHalfEdge* edge = createEdge(first->getOppositeSitePosition(),
+        first->getTwin()->getZone(), second->getSitePosition(), second->getZone());
+    edge->splice(first->getTwin()->getPrevious());
+    edge->getTwin()->splice(second);
+    return edge;
 }
 
 // Mac 0x25cb80 retains four orientation calls, then combines the signed

@@ -105,15 +105,6 @@ void CSprite::AllocateSeq(int seqnum, int numFrames)
     validSeqMask[seqnum] = 1;
 }
 
-VA(0x0047bb60, 0x19)
-DC_ADDRESS(0x0724c8, 0x18)
-MAC_ADDRESS(0x08a5d4, 0x30)
-DC_LOC(206, 2)
-int CSprite::AddFrame(int seqnum, CSpriteFrame* frame)
-{
-    return s[seqnum]->AddFrame(frame);
-}
-
 DC_ADDRESS(0x072418, 0x18)
 DC_LOC(187, 3)
 void CSprite::AddFrame(int seqnum, const char* name)
@@ -137,6 +128,15 @@ int CSprite::AddFrame(int seqnum, const char* name, int w, int h,
                       unsigned char* data, int csize, TEncodingMethod encoding)
 {
     return s[seqnum]->AddFrame(name, w, h, data, csize, encoding);
+}
+
+VA(0x0047bb60, 0x19)
+DC_ADDRESS(0x0724c8, 0x18)
+MAC_ADDRESS(0x08a5d4, 0x30)
+DC_LOC(206, 2)
+int CSprite::AddFrame(int seqnum, CSpriteFrame* frame)
+{
+    return s[seqnum]->AddFrame(frame);
 }
 
 VA(0x0047bb80, 0x79)

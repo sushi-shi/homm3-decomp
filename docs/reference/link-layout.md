@@ -2520,6 +2520,99 @@ uses the table everywhere else.
 0x4d2ac0 0x5086d0 0x58f160 0x60d4e1 0x60ddfc 0x60ff20 0x614c50
 ```
 
+#### Shared resource and generator definitions
+
+Dreamcast places the three name overloads of `CSprite::AddFrame` before
+the frame pointer overload (lines 187, 194, 200, 206). SoD 3.1 keeps
+this order at 0x4d7ab0, 0x4d7af0, 0x4d7b60 and 0x4d7bb0. SoD and Mac
+also support four ordinary `getSize` definitions. The sprite frame
+method follows `SetPixelFormat`, before `Draw` on Mac (0x8b704)
+and before the PCX importer in SoD (0x4da780). The font method
+follows `DrawCursor` (0xc8f84, 0x5326a0)
+and both palette methods immediately precede `AdjustHSV` (SoD
+0x5e0a10, 0x5e1870). Only definition order changed. The 461 bodies in
+these four units across the game and both editors keep their bytes.
+
+The generator lacks Dreamcast line records. These ordinary definitions
+have the same neighbours in independent builds.
+
+| Definition | Position | SoD 3.1 | Mac | Map editor |
+| --- | --- | --- | --- | --- |
+| `computeAdjacentLines` | Between `pickRandom` and `computeLineShape` | 0x59ca50 | 0x2223a0 | 0x4587f7 |
+| `TObjectType` setters | Terrain, recommended terrain, slot category, passable mask, trigger mask | 0x5c7b70..0x5c7c70 | 0x223e4c..0x223f44 | Trigger mask at 0x4906fb |
+| `TRmgHalfEdge::flip` | After initialization and before the orientation and segment tests | 0x7258c0 | 0x25c204 | 0x4cc68e |
+| `connectEdges` | After `locate` | 0x7261f0 | 0x25caec | 0x4ccb1f |
+| `type_quest_gold_def::getValue` | After its constructor | 0x5fd2e0 | 0x232a48 | |
+| `placeGuard` | Before `placeBorderGuard` | 0x612220 | 0x243498 | 0x4a5e03 |
+| `resetMovementCosts` | Between `countPrimaryTownZones` and `buildRoadCostMap` | 0x61c160 | 0x24bb68 | 0x4aae2f |
+| `replaceObjectWithTreasure` | Between `removeObject` and the map request constructor | 0x6228b0 | 0x250ec8 | 0x4adef7 |
+
+**Source evidence for inline methods.** A copy emitted after a caller
+can identify the first use even when the definition stayed in one
+place. Loki's `TCellRef` constructor calls `TCellConstRef` at 0x8366678.
+SoD's `getCell` at 0x59cb50 calls 0x59d010, which calls 0x59d050 to
+store the painter and copy the point. Both builds support the base
+class. Loki supplies the names and qualifiers of the cell methods.
+The river and road implementations keep the order of the five cell
+operations seen in SoD (0x649a90..0x649bb0 and 0x64a590..0x64a6b0).
+
+SoD identifies four black box reward methods and three seer hut
+setters at 0x602610..0x602740, followed by the zone and generator
+queries and the prison release at 0x602fa0..0x6034a0. Their names are
+inferred. The map request's `generateToFile` at 0x622ab0 is the only
+caller of the player and town setters at 0x622d00 and 0x622d30.
+
+The calls at 0x6223e3 and 0x6223f9 in `removeObject` use the same zone
+count getter and setter as `addObject`. This replaces the conjectured
+decrement method. With the original position and property calls and
+the signed footprint walk, all 731 bytes at SoD 0x6222b0 agree under
+`/Od /ZI` after masking 32 direct call operands. The optimized game
+body matches all 686 bytes at 0x54bc50.
+
+**Provisional placement.** Six inline zone methods have callers only in
+`rmg.cpp`. Grouping them with the zone implementation lets VC6 emit
+each copy after its first caller as in SoD. The level position overloads
+follow separate callers at 0x609d80 and 0x60a6d0, the count pair follows
+`addObject` at 0x6114a0 and 0x6114d0, and the boundary and entrance
+counts appear at 0x60d1d0 and 0x617a20. The editor keeps the last two
+at 0x4a3244 and 0x4a8bfc. The game also emits four terrain initializers
+before `tryAddObject` at 0x535970, six after it and the destructor at
+0x5361a0. This supports the grouping without establishing a unique file.
+
+Two differences in unoptimized emission remain. With the cell methods
+in `rmg_support.cpp` in Loki weak symbol order, local VC6 emits width
+and height before `getCell` and the constructor pair before
+`computeLineShape`. SoD emits `getCell` first and the constructors
+after `computeLineShape`. For `TObjectType`, local VC6 emits the three
+inline scalar setters after the row reader. SoD keeps them later at
+0x5ca4e0..0x5ca540. These source file choices remain provisional.
+
+**Measured from 883945d52.** All 969 remaining game bodies and 1,276
+editor bodies in the affected generator units retain their bytes.
+Sixteen fewer game bodies enter the unstable VC6 fold sort, leaving
+8,876 entries. The model predicts all 211 stock choices. Stock agrees
+with 68 of the table entries, down from 85. The two updated symbol names
+in the table still select the same bodies. Both project comparator
+hashes hold.
+
+| Input to LINK | ICF | Table choices | Headers | .text | .rdata | .data | .rsrc | Total different bytes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Compiled objects | Stock | 68 | 1 | 2,058,347 | 5,070 | 1,888 | 0 | 2,065,306 |
+| Ten moves | Stock | 74 | 1 | 2,032,420 | 4,951 | 1,858 | 0 | 2,039,230 |
+| Compiled objects | Stated | 211 | 0 | 6,669 | 0 | 1 | 0 | 6,670 |
+| Ten moves | Stated | 211 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**Minimum for these probe inputs.** Across 6,841 fixed map anchors,
+120 stock survivors cross a fixed body. Stock also puts 0x485370
+before 0x485340. Changing 121 choices attains the bound and reproduces
+the exact candidate hash. The witness retains the 74 agreeing choices
+and these 16 other stock survivors, using the table elsewhere.
+
+```text
+0x404140 0x43cb10 0x46bf90 0x48dc80 0x48ebe0 0x48ebf0 0x496cd0 0x4cf730
+0x4cfa40 0x4d0e10 0x557fc0 0x559140 0x5c1460 0x60d4e1 0x60ddfc 0x60ff20
+```
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a

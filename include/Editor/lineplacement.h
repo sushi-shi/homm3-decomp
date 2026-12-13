@@ -102,35 +102,41 @@ public:
 
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const = 0;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile) = 0;
-    virtual void setLineType(const TTilePoint& point, int value) = 0;
-    virtual int isBlocked(const TTilePoint& point) = 0;
+    virtual void _setCellType(const TTilePoint& point, unsigned int value) = 0;
+    virtual int _isCellBlocked(const TTilePoint& point) const = 0;
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const = 0;
-    virtual int getLineType(const TTilePoint& point) = 0;
+    virtual int _getCellType(const TTilePoint& point) const = 0;
 
-    struct TCellRef;
+    class TCellConstRef;
+    class TCellRef;
     TCellRef getCell(const TTilePoint& point);
 };
 
-// The value returned at 0x4fa050 holds the painter and a copied coordinate.
-// Caller 0x4f9f00 then dispatches through those stored members; the same
-// twelve-byte record is expanded at its entry and in 0x4fa080/0x4fa3c0.
-// It is Loki's TMapLineFilter::TCellRef, which TMapLineFilter::getCell
-// returns (Loki h3maped 0x8163078) and whose getType, isBlocked and setType
-// read, test and set the line type. Complete has the one reference: Loki
-// split off a TCellConstRef for its const getCell. Loki's getInfo
-// (0x8366564) takes an output pointer and setInfo (0x83665f8) takes a
-// const reference, as do the virtual _getCellInfo and _setCellInfo.
-struct TMapLineFilter::TCellRef {
-    TMapLineFilter* m_painter;
+// Loki's TCellRef constructor at 0x8366660 calls TCellConstRef's at
+// 0x83665cc. SoD 3.1 has the same chain, from getCell (0x59cb50)
+// through 0x59d010 to 0x59d050. The base holds the painter and a copy
+// of the coordinate. Only a reference made from a writable painter
+// can change the cell.
+class TMapLineFilter::TCellConstRef {
+protected:
+    const TMapLineFilter* m_painter;
     TTilePoint m_point;
 
-    TCellRef(TMapLineFilter* painter, const TTilePoint& point);
-    int getType();
+    TCellConstRef(const TMapLineFilter& painter, const TTilePoint& point);
+
+public:
+    unsigned char isBlocked() const;
     void getInfo(TCellInfo* tile) const;
-    void setInfo(const TCellInfo& tile) const;
-    unsigned char isBlocked();
-    void setType(int value);
+    int getType() const;
 };
+
+class TMapLineFilter::TCellRef : public TMapLineFilter::TCellConstRef {
+public:
+    TCellRef(TMapLineFilter* painter, const TTilePoint& point);
+    void setInfo(const TCellInfo& tile) const;
+    void setType(unsigned int value) const;
+};
+SIZE(TMapLineFilter::TCellConstRef, 0x0c);
 SIZE(TMapLineFilter::TCellRef, 0x0c);
 
 // RTTI (h3maped): TMapLineFilter is not a public base (attributes 9);
@@ -180,13 +186,13 @@ public:
 
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile);
-    virtual void setLineType(const TTilePoint& point, int value);
-    virtual int isBlocked(const TTilePoint& point);
+    virtual void _setCellType(const TTilePoint& point, unsigned int value);
+    virtual int _isCellBlocked(const TTilePoint& point) const;
     // Slot 4's caller at 0x4f9fdd pushes output first, then point. The
     // retained wrapper 0x55f350 writes through its second explicit argument;
     // unlike the adapter, this interface does not return a tile by value.
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const;
-    virtual int getLineType(const TTilePoint& point);
+    virtual int _getCellType(const TTilePoint& point) const;
 };
 
 // Inline, like the terrain map's: h3maped's map document inlines it, and
@@ -323,10 +329,10 @@ public:
 
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile);
-    virtual void setLineType(const TTilePoint& point, int value);
-    virtual int isBlocked(const TTilePoint& point);
+    virtual void _setCellType(const TTilePoint& point, unsigned int value);
+    virtual int _isCellBlocked(const TTilePoint& point) const;
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const;
-    virtual int getLineType(const TTilePoint& point);
+    virtual int _getCellType(const TTilePoint& point) const;
 };
 
 MAC_ADDRESS(0x22ec98, 0x48)

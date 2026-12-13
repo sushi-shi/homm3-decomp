@@ -1,12 +1,11 @@
 // rmg_support.cpp - retained Complete random-map helper bodies: the line
 // pattern table and the river/road line walker. Retail keeps them together at
 // 0x4f9be0..0x4fa561, one object in the original link order (Mac also keeps
-// selectFrame between the table destructor and the neighbour-mask helper).
+// pickRandom between the table destructor and the neighbour-mask helper).
 
-// Retail keeps these ordinary helpers out of line in CreateRiver.  Their
-// declarations are lineplacement.h's, while placing the definitions in
-// this companion translation unit reproduces the natural body-visibility
-// boundary without source-false inline controls.
+// CreateRiver calls the line walker out of line. The walker and the
+// table have their declarations in lineplacement.h. Only the walker
+// implementation needs to see the cell reference methods.
 //
 // The source does not read rmg.h: rmg.h reads terrain.h, and this object runs
 // no mask initializers in the game (nothing in the table between
@@ -96,11 +95,85 @@ static const bool g_rmgLineReflections[4][2] = {
     {false, false}, {false, true}, {true, false}, {true, true}
 };
 
+// Mac retains this between the line-pattern table destructor and neighbour
+// mask helper; recalcLineShape calls it at 0x222850. Its Windows expansion
+// is local to this TU, so keep an ordinary source body visible to that caller.
+MAC_ADDRESS(0x22234c, 0x54)
+u32 TLineTilesetTraits::pickRandom(TLineShape lineShape) const
+{
+    return _m_aLineShapeProps[lineShape].m_firstFrame
+        + rand() % _m_aLineShapeProps[lineShape].m_numTiles;
+}
+
+VA(0x004fa050, 0x22) // anchor-callee 0x4f9f86; thiscall hidden value return
+inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& point)
+{
+    return TCellRef(this, point);
+}
+
+// The point walker tests AL after slot 3 (0x4fa400..0x4fa405).
+inline b8 TMapLineFilter::TCellConstRef::isBlocked() const
+{
+    return m_painter->_isCellBlocked(m_point);
+}
+
+inline void TMapLineFilter::TCellConstRef::getInfo(TMapLineFilter::TCellInfo* tile) const
+{
+    m_painter->_getCellInfo(m_point, tile);
+}
+
+inline s32 TMapLineFilter::TCellConstRef::getType() const
+{
+    return m_painter->_getCellType(m_point);
+}
+
+inline TMapLineFilter::TCellConstRef::TCellConstRef(
+    const TMapLineFilter& painter, const TTilePoint& point)
+    : m_painter(&painter), m_point(point)
+{
+}
+
+inline void TMapLineFilter::TCellRef::setInfo(const TMapLineFilter::TCellInfo& tile) const
+{
+    const_cast<TMapLineFilter*>(m_painter)->_setCellInfo(m_point, tile);
+}
+
+inline void TMapLineFilter::TCellRef::setType(u32 value) const
+{
+    const_cast<TMapLineFilter*>(m_painter)->_setCellType(m_point, value);
+}
+
+inline TMapLineFilter::TCellRef::TCellRef(
+    TMapLineFilter* painter, const TTilePoint& point)
+    : TCellConstRef(*painter, point)
+{
+}
+
 // Loki's LinePlacement.cpp defines computeAdjacentLines, computeLineShape,
 // recalcLineShape and eraseLines in its anonymous namespace (h3maped
 // 0x8163308..0x8163904, `..._GLOBAL_.N.__18TLineTilesetTraits...` names). No
 // other translation unit of Complete calls them, so they stay file-private.
 namespace {
+
+// Complete retains this four-argument neighbour query in the editor and expands
+// it in the game. Mac 0x2223a0 and Loki computeAdjacentLines identify the whole
+// loop boundary; the former per-neighbour wrapper was only a budget hypothesis.
+VA_AT(h3maped, 0x004587f7, 0x9c)
+MAC_ADDRESS(0x2223a0, 0xf8)
+void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
+                          s32 lineType, bool* abAdjLine)
+{
+    bool abAdjDir[TILE_DIR_COUNT];
+    computeAdjacentDirs(pMapFilter->getWidth(), pMapFilter->getHeight(),
+                        point.x(), point.y(), abAdjDir);
+    for (u32 dir = 0; dir < TILE_DIR_COUNT; ++dir) {
+        if (abAdjDir[dir]) {
+            TTilePoint adjLoc = TPoint<int>(point) + akAdjOffset[dir];
+            abAdjLine[dir] = pMapFilter->getCell(adjLoc).getType() == lineType;
+        } else
+            abAdjLine[dir] = false;
+    }
+}
 
 // Loki 0x816341c names the tileset reference and all three output pointers.
 VA(0x004f9cb0, 0x24e)
@@ -182,79 +255,6 @@ void computeLineShape(
     }
 }
 
-} // namespace
-
-// Initializer-list copy of the point: the body assignment costs the
-// walker's first neighbour pass its retained compound add; the factory and
-// rectangle clear are byte-identical either way.
-TMapLineFilter::TCellRef::TCellRef(
-    TMapLineFilter* painter, const TTilePoint& point)
-    : m_painter(painter), m_point(point)
-{
-}
-
-// Receiver/coordinate reference bindings, their order, named results and
-// real proxy construction give no gain over the direct query in the clear,
-// point and refresh callers.
-s32 TMapLineFilter::TCellRef::getType()
-{
-    return m_painter->getLineType(m_point);
-}
-
-void TMapLineFilter::TCellRef::getInfo(TMapLineFilter::TCellInfo* tile) const
-{
-    m_painter->_getCellInfo(m_point, tile);
-}
-
-void TMapLineFilter::TCellRef::setInfo(const TMapLineFilter::TCellInfo& tile) const
-{
-    m_painter->_setCellInfo(m_point, tile);
-}
-
-// The point walker tests AL after slot 3 (0x4fa400..0x4fa405). Keep that
-// low-byte gate while preserving the retained virtual's integer-return ABI.
-b8 TMapLineFilter::TCellRef::isBlocked()
-{
-    return m_painter->isBlocked(m_point);
-}
-
-void TMapLineFilter::TCellRef::setType(s32 value)
-{
-    m_painter->setLineType(m_point, value);
-}
-
-// Mac retains this between the line-pattern table destructor and neighbour
-// mask helper; recalcLineShape calls it at 0x222850. Its Windows expansion
-// is local to this TU, so keep an ordinary source body visible to that caller.
-MAC_ADDRESS(0x22234c, 0x54)
-u32 TLineTilesetTraits::pickRandom(TLineShape lineShape) const
-{
-    return _m_aLineShapeProps[lineShape].m_firstFrame
-        + rand() % _m_aLineShapeProps[lineShape].m_numTiles;
-}
-
-namespace {
-
-// Complete retains this four-argument neighbour query in the editor and expands
-// it in the game. Mac 0x2223a0 and Loki computeAdjacentLines identify the whole
-// loop boundary; the former per-neighbour wrapper was only a budget hypothesis.
-VA_AT(h3maped, 0x004587f7, 0x9c)
-MAC_ADDRESS(0x2223a0, 0xf8)
-void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
-                          s32 lineType, bool* abAdjLine)
-{
-    bool abAdjDir[TILE_DIR_COUNT];
-    computeAdjacentDirs(pMapFilter->getWidth(), pMapFilter->getHeight(),
-                        point.x(), point.y(), abAdjDir);
-    for (u32 dir = 0; dir < TILE_DIR_COUNT; ++dir) {
-        if (abAdjDir[dir]) {
-            TTilePoint adjLoc = TPoint<int>(point) + akAdjOffset[dir];
-            abAdjLine[dir] = pMapFilter->getCell(adjLoc).getType() == lineType;
-        } else
-            abAdjLine[dir] = false;
-    }
-}
-
 // Shared fastcall refresh reached by the rectangle clear and point walker
 // (Loki's recalcLineShape also returns whether the cell changed).
 // Windows and Mac keep the selected pattern separate from the old tile type.
@@ -285,23 +285,12 @@ void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
     }
 }
 
-} // namespace
-
-VA(0x004fa050, 0x22) // anchor-callee 0x4f9f86; thiscall hidden value return
-TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& point)
-{
-    return TCellRef(this, point);
-}
-
-namespace {
-
 // SoD 3.1 constructs the two-point extent at 0x59df30. Its left, top,
 // right and bottom accessors follow at 0x59df80..0x59e020. The walk
 // at 0x59d341 tests the exclusive right edge.
 // Loki's eraseLines, without the client and its dirty-rectangle outputs.
 // The first pass uses the filter factory, as Loki's does. Complete
-// retains the resulting proxy copy in the editor and expands it in the game;
-// both Windows bodies are exact with the ordinary factory call.
+// retains the resulting proxy copy in the editor and expands it in the game.
 // Clears the rectangle, then refreshes the line tiles around it. North is up;
 // # is the rectangle, digits the order in which its sides are refreshed.
 //   1 3 3 3 2

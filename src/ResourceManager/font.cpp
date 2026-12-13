@@ -107,13 +107,6 @@ void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
     }
 }
 
-VA(0x004b5250, 0xC)
-MAC_ADDRESS(0x0c8f84, 0xc)
-unsigned int font::getSize() const
-{
-    return m_dataSize + sizeof(font);
-}
-
 // DC proves the ordinary nine-argument member and the underscore draw;
 // clip arguments are unused. Inlined at the string-rendering call sites.
 // The decorated bool (_N) remains the highlight interface.
@@ -125,6 +118,13 @@ void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
                       bool highlighted)
 {
     DrawCharacter('_', bitmap, x, y, color + highlighted);
+}
+
+VA(0x004b5250, 0xC)
+MAC_ADDRESS(0x0c8f84, 0xc)
+unsigned int font::getSize() const
+{
+    return m_dataSize + sizeof(font);
 }
 
 VA(0x004b5260, 0x22E)
