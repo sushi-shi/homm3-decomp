@@ -780,9 +780,8 @@ void __cdecl ProcessMP3Play(void* nothing)
                 for (int step = 1; step < 10; ++step) {
                     if (bInShutDown)
                         break;
-                    AIL_set_stream_volume(
-                        MP3stream,
-                        static_cast<int>(currentVolume += volume / 10.0f));
+                    currentVolume += volume / 10.0f;
+                    AIL_set_stream_volume(MP3stream, static_cast<int>(currentVolume));
                     AIL_serve();
                     LeaveCriticalSection(&gpSoundManager->section_sound_call);
                     Sleep(100);

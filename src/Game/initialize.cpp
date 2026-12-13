@@ -185,8 +185,8 @@ static void add_to_included_mask(const int* include_list, __int64* included_buil
 {
     do {
         int building = *include_list++;
-        int included;
-        while ((included = *include_list) >= 0) {
+        while (*include_list >= 0) {
+            int included = *include_list;
             included_buildings[building] |= bitNumber[included];
             ++include_list;
             included_buildings[building] |= included_buildings[included];

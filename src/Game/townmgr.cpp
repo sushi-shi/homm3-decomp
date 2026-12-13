@@ -2302,12 +2302,14 @@ DC_LOC(3383, 296)
 void townManager::SetCommandAndText(message& msg)
 {
     int code = msg.codeY;
-    if (code >= 0 && code <= DWELLING_6_UPG_ID
-        && (code = townWindow
-                       ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1) >= 0
-        && code <= DWELLING_6_UPG_ID) {
-        g_outlinedTownObjectId = code;
-        playImmEffect(DATA_COMPGEN(0x0068c210, guiPopEffectName, "GuiPop"), 1);
+    if (code >= 0 && code <= DWELLING_6_UPG_ID) {
+        code = townWindow->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
+        if (code >= 0 && code <= DWELLING_6_UPG_ID) {
+            g_outlinedTownObjectId = code;
+            playImmEffect(DATA_COMPGEN(0x0068c210, guiPopEffectName, "GuiPop"), 1);
+        } else {
+            g_outlinedTownObjectId = -1;
+        }
     } else {
         g_outlinedTownObjectId = -1;
     }

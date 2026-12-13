@@ -123,7 +123,10 @@ TGzDeflateBuf::~TGzDeflateBuf()
     m_crc = crc32(m_crc, _m_zstream.next_in, _m_zstream.avail_in);
 
     int result;
-    while ((result = deflate(&_m_zstream, Z_FINISH)) == Z_OK || result == Z_BUF_ERROR) {
+    for (;;) {
+        result = deflate(&_m_zstream, Z_FINISH);
+        if (result != Z_OK && result != Z_BUF_ERROR)
+            break;
         assert(result == Z_OK
                || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
         _m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out);

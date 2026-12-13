@@ -899,8 +899,10 @@ static void move_all_heroes(long player_id, long* danger_zones)
     bool explore_mode = true;
     if (!gpGame->sSetup.difficulty || !gpCurPlayer->numTowns)
         explore_mode = false;
-    hero* currentHero;
-    while ((currentHero = DetermineHeroToMove(player_id, &is_last_hero)) != NULL) {
+    for (;;) {
+        hero* currentHero = DetermineHeroToMove(player_id, &is_last_hero);
+        if (currentHero == NULL)
+            break;
         MoveHero(currentHero, danger_zones, is_last_hero, explore_mode);
         if (gbGameOver)
             break;
