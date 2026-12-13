@@ -278,110 +278,118 @@ MAC_ADDRESS(0x1b2290, 0x5e8)  // carcass promotion; anchor-callee armyGroup::sav
 DC_LOC(616, 140)
 int town::save(TAbstractFile* outfile)
 {
+    int spell;
     char char_buffer;
     char posBuffer;
+    int count;
     unsigned char spellBuf[kNumSpells];
 
     char_buffer = id;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = playerOwner;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = builtThisTurn;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = threatening_heroes;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = townType;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     posBuffer = mapX;
-    if (outfile->write(&posBuffer, sizeof(posBuffer))
-        < sizeof(posBuffer))
+    count = outfile->write(&posBuffer, sizeof(posBuffer));
+    if (count < sizeof(posBuffer))
         return -1;
     posBuffer = mapY;
-    if (outfile->write(&posBuffer, sizeof(posBuffer))
-        < sizeof(posBuffer))
+    count = outfile->write(&posBuffer, sizeof(posBuffer));
+    if (count < sizeof(posBuffer))
         return -1;
     posBuffer = mapZ;
-    if (outfile->write(&posBuffer, sizeof(posBuffer))
-        < sizeof(posBuffer))
+    count = outfile->write(&posBuffer, sizeof(posBuffer));
+    if (count < sizeof(posBuffer))
         return -1;
     posBuffer = boatX;
-    if (outfile->write(&posBuffer, sizeof(posBuffer))
-        < sizeof(posBuffer))
+    count = outfile->write(&posBuffer, sizeof(posBuffer));
+    if (count < sizeof(posBuffer))
         return -1;
     posBuffer = boatY;
-    if (outfile->write(&posBuffer, sizeof(posBuffer))
-        < sizeof(posBuffer))
+    count = outfile->write(&posBuffer, sizeof(posBuffer));
+    if (count < sizeof(posBuffer))
         return -1;
 
-    if (town_army.save(outfile) < 0)
+    count = town_army.save(outfile);
+    if (count < 0)
         return -1;
 
     char_buffer = garrisonHero;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = occupyingHero;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = mageLevel;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = bIsGrouped;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
-    unsigned short nameLength = cName.size();
-    outfile->write(&nameLength, sizeof(nameLength));
-    outfile->write(cName.c_str(), cName.size());
+    writeValue(outfile, static_cast<unsigned short>(cName.length()));
+    outfile->write(cName.c_str(), cName.length());
 
-    if (outfile->write(population, sizeof(population)) < sizeof(population))
+    count = outfile->write(population, sizeof(population));
+    if (count < sizeof(population))
         return -1;
     outfile->write(generator_bonus, sizeof(generator_bonus));
-    if (outfile->write(maxTownSpellAvailable, sizeof(maxTownSpellAvailable))
-        < sizeof(maxTownSpellAvailable))
+    count = outfile->write(maxTownSpellAvailable, sizeof(maxTownSpellAvailable));
+    if (count < sizeof(maxTownSpellAvailable))
         return -1;
-    if (outfile->write(&populationMask, sizeof(populationMask)) < sizeof(populationMask))
+    count = outfile->write(&populationMask, sizeof(populationMask));
+    if (count < sizeof(populationMask))
         return -1;
-    if (outfile->write(&full_building_mask, sizeof(full_building_mask)) < sizeof(full_building_mask))
+    count = outfile->write(&full_building_mask, sizeof(full_building_mask));
+    if (count < sizeof(full_building_mask))
         return -1;
-    if (outfile->write(&legal_buildings, sizeof(legal_buildings)) < sizeof(legal_buildings))
+    count = outfile->write(&legal_buildings, sizeof(legal_buildings));
+    if (count < sizeof(legal_buildings))
         return -1;
-    if (outfile->write(townSpells, sizeof(townSpells))
-        < sizeof(townSpells))
+    count = outfile->write(townSpells, sizeof(townSpells));
+    if (count < sizeof(townSpells))
         return -1;
 
     memset(spellBuf, 0, sizeof(spellBuf));
-    for (int spell = 0; spell < kNumSpells; ++spell) {
+    for (spell = 0; spell < kNumSpells; ++spell) {
         if (SpellDisabledMask[spell])
             spellBuf[spell / 8] |= 1 << (spell % 8);
     }
-    if (outfile->write(spellBuf, sizeof(spellBuf)) < sizeof(spellBuf))
+    count = outfile->write(spellBuf, sizeof(spellBuf));
+    if (count < sizeof(spellBuf))
         return -1;
 
-    char_buffer = static_cast<char>(
-        (((pond_resource & 7) << 3 | (pond_amount & 7)) << 1) | ManaVortexFull);
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    char_buffer = ManaVortexFull;
+    char_buffer |= (pond_amount & 7) << 1;
+    char_buffer |= (pond_resource & 7) << 4;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
-    if (outfile->write(&summoningType, sizeof(summoningType))
-        < sizeof(summoningType))
+    count = outfile->write(&summoningType, sizeof(summoningType));
+    if (count < sizeof(summoningType))
         return -1;
-    if (outfile->write(&summoningPopulation, sizeof(summoningPopulation))
-        < sizeof(summoningPopulation))
+    count = outfile->write(&summoningPopulation, sizeof(summoningPopulation));
+    if (count < sizeof(summoningPopulation))
         return -1;
     return 0;
 }
@@ -412,9 +420,9 @@ MAC_ADDRESS(0x1b28ec, 0x29c)
 DC_LOC(779, 17)
 void town::SetSummoningGenerator()
 {
+    int i;
     std::vector<int> generators;
     generator thisGenerator;
-    int i;
 
     for (i = 0; i < gpGame->generatorPool.size(); ++i) {
         if (gpGame->generatorPool[i].get_owner() == playerOwner)
@@ -435,17 +443,16 @@ void town::SetSummoningGenerator()
             ++creatureCount;
     }
 
-    if (creatureCount) {
-        int selectedCreature = rand() % creatureCount;
-        for (i = 0; i < 4; ++i) {
-            if (thisGenerator.type[i] != eCreatureNone
-                && selectedCreature-- == 0)
-                break;
-        }
-        summoningType = thisGenerator.type[i];
-        summoningPopulation =
-            akCreatureTypeTraits[summoningType].growthRate;
+    if (creatureCount == 0)
+        return;
+    creatureCount = rand() % creatureCount;
+    for (i = 0; i < 4; ++i) {
+        if (thisGenerator.type[i] != eCreatureNone
+            && creatureCount-- == 0)
+            break;
     }
+    summoningType = thisGenerator.type[i];
+    summoningPopulation = akCreatureTypeTraits[summoningType].growthRate;
 }
 
 // The bitset proxy is compared with zero rather than negated.
@@ -611,49 +618,39 @@ void town::GiveSpells(hero* forceHero) const
     if (!forceHero && occupyingHero == -1 && garrisonHero == -1)
         return;
 
-    int heroIndex = 0;
-    while (heroIndex < (2 - (forceHero != NULL))) {
-        hero* currentHero;
-        if (forceHero) {
+    hero* currentHero = NULL;
+    for (int heroIndex = 0; heroIndex < 2 - (forceHero != NULL); heroIndex++) {
+        if (forceHero)
             currentHero = forceHero;
+        else
+            currentHero = gpGame->GetHero(
+                heroIndex == 0 ? occupyingHero : garrisonHero);
+        if (!currentHero)
+            continue;
+        if (!currentHero->IsWieldingArtifact(eArtifactSpellbook))
+            continue;
+        if (!HasBuilding(MAGE_GUILD_ID, true))
+            continue;
+        if (townType == TOWN_CONFLUX && HasBuilding(HOLY_GRAIL_ID, true)) {
+            // SoD 3.1 (replaced in Complete): the Conflux grail taught every
+            // enabled spell (`if (SpellDisabledMask[spell]) continue;`), with
+            // no wisdom level bound and no Titan's Lightning Bolt exclusion.
+            for (int spell = 0; spell < kNumSpells; ++spell) {
+                if (!SpellDisabledMask[spell]
+                    && akSpellTraits[spell].m_level
+                        < currentHero->SSLevel[eSecSkillWisdom] + 3
+                    && spell != eSpellTitansLightningBolt)
+                    currentHero->AddSpell(spell);
+            }
         } else {
-            int heroId;
-            if (heroIndex == 0)
-                heroId = occupyingHero;
-            else
-                heroId = garrisonHero;
-            currentHero = gpGame->GetHero(heroId);
-        }
-
-        if (currentHero) {
-            if (currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-                if (HasBuilding(MAGE_GUILD_ID, true)) {
-                    if (townType == TOWN_CONFLUX
-                        && (HasBuilding(HOLY_GRAIL_ID, true))) {
-                        for (int spell = 0; spell < kNumSpells; ++spell) {
-                            if (!SpellDisabledMask.test(spell)
-                                && akSpellTraits[spell].m_level
-                                    < currentHero->get_secondary_skill(
-                                        eSecSkillWisdom) + 3
-                                && spell != eSpellTitansLightningBolt)
-                                currentHero->AddSpell(spell);
-                        }
-                    } else {
-                        for (int level = 0;
-                             level < currentHero->get_secondary_skill(
-                                         eSecSkillWisdom) + 2
-                                 && level <= mageLevel;
-                             ++level) {
-                            for (int slot = 0;
-                                 slot < maxTownSpellAvailable[level]; ++slot)
-                                currentHero->AddSpell(
-                                    townSpells[level][slot]);
-                        }
-                    }
-                }
+            for (int level = 0;
+                 level < currentHero->SSLevel[eSecSkillWisdom] + 2
+                     && level <= mageLevel;
+                 ++level) {
+                for (int slot = 0; slot < maxTownSpellAvailable[level]; ++slot)
+                    currentHero->AddSpell(townSpells[level][slot]);
             }
         }
-        ++heroIndex;
     }
 }
 
@@ -1746,16 +1743,17 @@ MAC_ADDRESS(0x1b6994, 0xf8)
 DC_LOC(2139, 21)
 bool town::can_ever_build(int building_id) const
 {
-    if (is_legal_building(type_building_id(building_id))) {
-        if (building_id == DOCK_ID)
-            return CanBuildDock();
-        if (!(building_id == HALL_CAPITOL_ID
-              && gpGame->player[playerOwner].HasCapitol())) {
-            __int64 requirements = gHierarchyMask[townType][building_id];
-            if (((get_building_mask() | legal_buildings) & requirements) == requirements)
-                return true;
-        }
-    }
+    if (!is_legal_building(type_building_id(building_id)))
+        return false;
+    if (building_id == DOCK_ID)
+        return CanBuildDock();
+    if (building_id == HALL_CAPITOL_ID
+        && gpGame->player[playerOwner].HasCapitol())
+        return false;
+    __int64 requirements = gHierarchyMask[townType][building_id];
+    if ((requirements & (legal_buildings | full_building_mask))
+        == requirements)
+        return true;
     return false;
 }
 
