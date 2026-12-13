@@ -112,32 +112,35 @@ void Bitmap24Bit::clear()
 
 VA(0x0044eef0, 0xDB)
 DC_ADDRESS(0x05281c, 0xdc)
+OD_ADDRESS(0x4935d0, 0x141)
 DC_LOC(225, 46)
 int Bitmap24Bit::importPCXFile(const char* filename)
 {
-    PcxData pdat;
     imgdes pcxfile;
-    int error = pcxinfo(filename, &pdat);
-    if (error)
+    int result;
+    PcxData pdat;
+
+    result = pcxinfo(filename, &pdat);
+    if (result)
         return 1;
 
     m_width = pdat.width;
     m_height = pdat.length;
     m_imageSize = m_width * m_height * 3;
     m_dataSize = m_imageSize;
-    m_data = new unsigned char[m_imageSize];
+    m_data = new unsigned char[m_dataSize];
     if (!m_data)
         return 2;
 
-    allocimage(&pcxfile, pdat.width, pdat.length,
-               pdat.BPPixel * pdat.Nplanes);
-    loadpcx(filename, &pcxfile);
-    flipimage(&pcxfile, &pcxfile);
+    result = allocimage(&pcxfile, pdat.width, pdat.length,
+                        pdat.BPPixel * pdat.Nplanes);
+    result = loadpcx(filename, &pcxfile);
+    result = flipimage(&pcxfile, &pcxfile);
 
     for (int y = 0; y < m_height; ++y) {
-        memcpy(m_data + y * GetPitch(),
-               pcxfile.ibuff + y * pcxfile.buffwidth,
-               GetPitch());
+        unsigned char* src = pcxfile.ibuff + y * pcxfile.buffwidth;
+        unsigned char* dst = m_data + y * m_width * 3;
+        memcpy(dst, src, m_width * 3);
     }
 
     freeimage(&pcxfile);
@@ -321,12 +324,10 @@ static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
              : 0.0f;
 
     if (max - min) {
-        float rc = static_cast<float>(max - r) /
-                   static_cast<float>(max - min);
-        float gc = static_cast<float>(max - g) /
-                   static_cast<float>(max - min);
-        float bc = static_cast<float>(max - b) /
-                   static_cast<float>(max - min);
+        float delta = static_cast<float>(max - min);
+        float rc = static_cast<float>(max - r) / delta;
+        float gc = static_cast<float>(max - g) / delta;
+        float bc = static_cast<float>(max - b) / delta;
 
         if (r == max) {
             *h = (bc - gc) / 6.0f + redHue;
