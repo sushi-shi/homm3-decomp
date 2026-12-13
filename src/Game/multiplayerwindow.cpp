@@ -1486,7 +1486,7 @@ bool TMultiPlayerWindow::OnModemJoin()
 
     ShowCursor(0);
     CDPlaySession* session = pSessions->Get(0);
-    Sleep(1000);
+    ::Sleep(1000);
     if (!JoinSession(session, NULL)) {
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog(
@@ -1535,7 +1535,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
         if (pSessions->GetCount() > 0)
             break;
         if (!retry)
-            Sleep(500);
+            ::Sleep(500);
     }
 
     if (!pSessions->GetCount()) {

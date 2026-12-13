@@ -599,25 +599,25 @@ void heroWindow::AddWidgetsToMessageStream()
 }
 
 // Nested sleeps notify widgets only on the first sleep and final wake.
-// Dreamcast and HD Android spell the adventure window's
-// TAdventureMapWindow::SleepAllWidgets(bool); Complete's callers reach this
-// heroWindow body through the adventure window pointer.
+//
+// Evidence: the Chinese jumps to 0x72a1a0 and 0x72a230 support Sleep
+// and protected OnSleep. The override at 0x41fb00 agrees independently.
 VA(0x005ff5b0, 0x33)
 MAC_ADDRESS(0x20bd40, 0x74)  // anchor-callee, callers byte-proven
-void heroWindow::SleepAllWidgets(bool sleep)
+void heroWindow::Sleep(bool sleep)
 {
     if (sleep) {
         if (m_sleepCount++ == 0)
-            onSleepChange(true);
+            OnSleep(true);
     } else {
         if (--m_sleepCount == 0)
-            onSleepChange(false);
+            OnSleep(false);
     }
 }
 
 VA(0x005ff5f0, 0x4F)
 MAC_ADDRESS(0x20bdb4, 0xbc)
-void heroWindow::onSleepChange(bool goToSleep)
+void heroWindow::OnSleep(bool goToSleep)
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(goToSleep);

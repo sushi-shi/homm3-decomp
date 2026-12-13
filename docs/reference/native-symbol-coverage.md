@@ -479,7 +479,7 @@ raw report (`--no-suppressions`, 590 reviewed rows in
 | classes (complete `LF_CLASS`/`STRUCTURE`/`UNION` by name) | 522 | 315 authored under that name: 172 sizes agree, 135 layouts identical | 143 sizes differ (Complete fields; STLport `vector` 12 / `deque` 40 bytes against VC6's 16 / 48) | 207 not authored under that name | `dreamcast layout` |
 | data members (`LF_MEMBER`) | 6,231 (2,181 in authored classes) | 1,994 paired by name, 877 at the same offset | 310 shift events (57 library sizes, 51 member sizes, 202 inserted or removed members); 96 storage sizes, 16 bit-fields | 187 unpaired, 8 same-offset rename leads | layout, `native-types` (types) |
 | bases (`LF_BCLASS`) | 471 | all but 4 | 3 net messages derive `t_complex_net_message` in Complete; `sample` | - | layout |
-| vtable slots (introducing virtuals) | 143 compared | 142 in the same relative order | `heroWindow::DrawWindowX` (Dreamcast only); 3 Complete-only virtuals (`widget::Open`/`onSleepChange`, `slider::onValueChanged`) account for the 9 shifted base counts | - | layout |
+| vtable slots (introducing virtuals) | 143 compared | 142 in the same relative order | `heroWindow::DrawWindowX` (Dreamcast only); 3 Complete-only virtuals (`widget::Open`/`on_sleep`, `slider::onValueChanged`) account for the 9 shifted base counts | - | layout |
 | special members (`compgenx`) | per class | | 3 destructors (`army`, `CAdvPopup`: retail bodies; `CNetMsgHandler`), 1 `operator=` (`resource`), 31 constructor-arity sets (the widget family's extra Dreamcast constructors) | copy constructors (never marked) | layout |
 | member access | 12,650 recorded | 4,929 | 108 (100 ours looser, 8 stricter with recorded evidence) | 348 name, 94 signature gaps; 991 Dreamcast members of our classes not authored | access_facts |
 | method properties | 11,458 methods, 2,200 overload groups | 2,991 | 6, each recorded | - | access_facts |
@@ -618,8 +618,8 @@ Itanium mangles none for non-template functions), and `native-types
 
 Applied: `soundManager::AllocateSampleHandles`, `DigitalReport`,
 `PauseSamples`, `ResumeSamples` and `CChatManager::PlayChatSound` (paired by
-callers and calls), `heroWindow::SleepAllWidgets` (Dreamcast and HD spell
-the operation so), `TAdvObjectTraits::m_stopOnTrigger`/
+callers and calls), `TAdventureMapWindow::SleepAllWidgets`
+(Dreamcast and HD, corroborated by the SoD jump table), `TAdvObjectTraits::m_stopOnTrigger`/
 `m_approachFromAnyDirection` (HD's `bStopOnTrigger[165]`/
 `bApproachFromAnyDirection[165]` hold exactly the loader's id lists), the
 `bool` hide-hero flag, and `army::SetSpellInfluence(..., TSkillMastery, ...)`

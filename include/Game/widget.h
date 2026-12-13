@@ -35,7 +35,7 @@ struct message;
 //   9  enable 0x5fe940
 //   10 OnSetFocus / 11 OnKillFocus - both 0x4df0, the /OPT:ICF-folded
 //      empty inline (DC order fixes which name is which)
-//   12 onSleepChange 0x485d80 - RETAIL-ONLY (slots 0..11 reproduce the DC
+//   12 on_sleep 0x485d80 - RETAIL-ONLY (slots 0..11 reproduce the DC
 //      roster order exactly, with Open inserted; DC's list ends at
 //      OnKillFocus, so 12 is appended). One dword argument (`ret 4`)
 //      and an empty body that ICF folded into the program-wide `ret 4`
@@ -43,9 +43,11 @@ struct message;
 //      widget::Close precedent. Overridden in exactly one place in the
 //      whole image: button's three vtables (0x23bb54/0x23bb88/
 //      0x23bbbc) point slot 12 at 0x456a10, whose entire body is an
-//      explicit `widget::onSleepChange(arg)` call; the other 25
-//      widget-family vtables inherit 0x485d80. The original name is unknown;
-//      onSleepChange describes the first-sleep/final-wake calls in sleep().
+//      explicit `widget::on_sleep(arg)` call; the other 25
+//      widget-family vtables inherit 0x485d80.
+//
+// Evidence: the Chinese linker buckets for widget and button independently
+// support protected on_sleep(bool) at 0x728780 and 0x4a09a0.
 class widget {
 public:
     // Dreamcast widget::EStatusFlags, values byte-corroborated by the
@@ -212,10 +214,9 @@ protected:
     // the hoveree.
     static widget* last_hover_widget;
 
-public:
     // Slot 12. The empty body lives in widget.cpp so button's qualified
     // base call stays out of line. Retail ICF folds it to 0x485d80.
-    virtual void onSleepChange(bool goToSleep);  // slot 12
+    virtual void on_sleep(bool goToSleep);  // slot 12
 };
 SIZE(widget, 48);
 
@@ -257,10 +258,10 @@ inline void widget::sleep(bool go_to_sleep)
 {
     if (go_to_sleep) {
         if (m_sleepCount++ == 0)
-            onSleepChange(true);
+            on_sleep(true);
     } else {
         if (--m_sleepCount == 0)
-            onSleepChange(false);
+            on_sleep(false);
     }
 }
 

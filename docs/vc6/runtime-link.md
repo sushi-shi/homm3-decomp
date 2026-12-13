@@ -103,7 +103,7 @@ the canonical objects. This matters at runtime: DirectDraw surface updates and
 preference changes must be visible to the window manager, sound and UI code.
 The trading dialogs retain their own separate window coordinates.
 
-`widget::onSleepChange` describes the retail-only virtual slot 12; its empty
+`widget::on_sleep` describes the retail-only virtual slot 12; its empty
 out-of-line definition and button's qualified base call remain intact. Removing
 the redundant `emptyText` local keeps `CHeroWindowEx::ProcessHover` exact, as do
 the corrected `heroWindowManager::Open` and renamed button override.

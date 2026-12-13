@@ -477,10 +477,8 @@ SIZE(TDrawParts, 0x10);
 // hero::UseSpell independently reaches 0x403560 with the same three-argument
 // shape; that neighbouring row is the hero-locator counterpart.
 
-// It derives heroWindow because executive::CallManager calls
-// `SleepAllWidgets` on this very +0x44 pointer and retail's reloc
-// resolves to `?SleepAllWidgets@heroWindow@@QAEX_N@Z` - the base body,
-// not an override.
+// executive::CallManager calls heroWindow::Sleep at 0x5ff5b0 on the
+// adventure window pointer at +0x44. SleepAllWidgets is the older loop.
 class TAdventureMapWindow : public heroWindow {
 public:
     // Dreamcast TAdventureMapWindow::EWidgetIDs, complete. Retail uses the
@@ -598,7 +596,7 @@ private:
 
 public:
     // Complete-only force-feedback mouse effect (a TImmMouseEffect*): Open
-    // creates and starts it, Close deletes it, onSleepChange stops and
+    // creates and starts it, Close deletes it, OnSleep stops and
     // restarts it; the ctor initializes the pointer before installing this
     // vtable. The public name is not attested.
     void* m_immersion;
@@ -606,8 +604,12 @@ public:
     ~TAdventureMapWindow();
     virtual int Open(int zOrder, bool update);
     virtual void Close(bool update);
-    virtual void onSleepChange(bool goToSleep);
-    void sleepWidgets(bool put_to_sleep);
+
+protected:
+    virtual void OnSleep(bool goToSleep);
+
+public:
+    void SleepAllWidgets(bool put_to_sleep);
     bool ProcessRightSelect(const message* msg);
     bool ProcessHover(int hx, int hy);
     void DoHeroKnob(bool up);

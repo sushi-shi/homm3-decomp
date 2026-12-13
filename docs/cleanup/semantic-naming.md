@@ -1023,7 +1023,7 @@ restored directly ("proven original spelling wins"):
 | `SVideoDescriptor::m_smkAudioStem` | The second, looping clip (rtstart/rtloop...), not an audio track. | `m_loopStem` |
 | `SVideoDescriptor::m_fadeOnAbort` | It is read at the abort, at the clip switch and at the natural end. | `m_fadeOut` |
 | `VIDEO_ID_STATE_GATED` (0x21) | The "Credits" row. Its SoD/Complete test is dead (`m_useBink` is 0). | `VIDEO_ID_CREDITS` |
-| `onSleepChange(on)` | True means going to sleep (it is forwarded to the native `sleep(go_to_sleep)`). | `goToSleep` |
+| `OnSleep(on)` and `on_sleep(on)` | True means going to sleep (it is forwarded to the native `sleep(go_to_sleep)`). | `goToSleep` |
 | `OpenBink(..., useDirtyRects)` | `VideoOpen`'s `autoDraw`. | `autoDraw` |
 | `type_text_scroller::m_lineImages` | Text widgets. | `m_lineWidgets` |
 | `type_record_player_death::m_extra` | The dead player. | `m_deadPlayer` |

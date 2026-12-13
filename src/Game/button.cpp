@@ -16,7 +16,7 @@
 // DC roster: 25 owning-cpp records resolve to fifteen retained bodies,
 // four folded virtuals, four expanded helpers (default button constructor,
 // SetPalette, initialize and Deselect), and two absent constructor overloads
-// explained at their inactive records. Complete adds onSleepChange. The two
+// explained at their inactive records. Complete adds on_sleep. The two
 // header helpers expand; nine STLport records are the replaced library.
 // PC drops the focus parameter and the CombatIsOver pump work, and uses
 // sprite Dispose instead of the older manager entry point.
@@ -410,12 +410,12 @@ void button::SetPlayerPaletteColors(int whichPlayer)
 // Not in Dreamcast (its widget has no 13th virtual); the /Od SoD 3.1 game
 // has it at 0x4a09a0 with a byte flag. Slot 12 of the three
 // button vtables. The body is nothing but the qualified base call;
-// widget::onSleepChange has no definition visible here.
+// widget::on_sleep has no definition visible here.
 VA(0x00456a10, 0x10)
 MAC_ADDRESS(0x06383c, 0x20)  // anchor-vtable (slot 12 of 0x63bb54/0x63bb88/0x63bbbc), retail-only
-void button::onSleepChange(bool goToSleep)
+void button::on_sleep(bool goToSleep)
 {
-    widget::onSleepChange(goToSleep);
+    widget::on_sleep(goToSleep);
 }
 
 // E:\gamedcs\button.cpp:488 - textButton::`scalar deleting destructor'

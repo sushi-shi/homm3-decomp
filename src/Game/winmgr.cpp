@@ -231,7 +231,7 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 }
 
 // FOUR try levels, each re-running one cleanup and rethrowing. Innermost
-// first they are: RemoveWindow, the SleepAllWidgets(0) walk, gbInDialog =
+// first they are: RemoveWindow, the Sleep(0) walk, gbInDialog =
 // 0, and the nest-count decrement.
 VA(0x00602520, 0x280)
 DC_ADDRESS(0x19ad18, 0x1dc)
@@ -1024,9 +1024,9 @@ void heroWindowManager::sleepAllWindows(bool sleep)
     heroWindow* window;
     if (sleep) {
         for (window = tailWindow; window; window = window->prevWindow)
-            window->SleepAllWidgets(true);
+            window->Sleep(true);
     } else {
         for (window = headWindow; window; window = window->nextWindow)
-            window->SleepAllWidgets(false);
+            window->Sleep(false);
     }
 }

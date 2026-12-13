@@ -95,19 +95,15 @@ void TAdventureMapWindow::Close(bool update)
 
 // Dead in retail (never called; SoD 3.1 /Od 0x41af00, unconfirmed in
 // Complete): nothing calls it, so the linker drops its body.
-// The adventure window's own flat sleep: every widget straight to sleep or
-// awake, without heroWindow::SleepAllWidgets' nesting counter. Dreamcast
-// names it TAdventureMapWindow::SleepAllWidgets (adventuremapwindow.cpp:52,
-// dc 0x370, the file's first function, ahead of the constructor); the SoD
-// 3.1 game keeps the body unreferenced between Close and the constructor
-// (/Od 0x41af00), and its executive already calls the nested heroWindow
-// SleepAllWidgets through advWindow, which a member of that name here would
-// hide. The name is therefore ours.
-// Original: TAdventureMapWindow::SleepAllWidgets.
+// This older loop sleeps or wakes every widget directly. The executive
+// already calls the inherited heroWindow::Sleep with its nesting counter.
+//
+// Evidence: the Dreamcast name also matches the Chinese jump to 0x41af00
+// between Close and the constructor.
 DC_ADDRESS(0x000370, 0x3e)
 OD_ADDRESS(0x41af00, 0x4e)
 DC_LOC(52, 5)
-void TAdventureMapWindow::sleepWidgets(bool put_to_sleep)
+void TAdventureMapWindow::SleepAllWidgets(bool put_to_sleep)
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(put_to_sleep);
@@ -1324,10 +1320,10 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 
 VA(0x004040b0, 0x38)
 MAC_ADDRESS(0x003ddc, 0x20)
-void TAdventureMapWindow::onSleepChange(bool goToSleep)
+void TAdventureMapWindow::OnSleep(bool goToSleep)
 {
     // Mac 0:0x3ddc forwards only; the mouse-effect edge is Windows-specific.
-    heroWindow::onSleepChange(goToSleep);
+    heroWindow::OnSleep(goToSleep);
 
     if (goToSleep) {
         if (m_immersion)

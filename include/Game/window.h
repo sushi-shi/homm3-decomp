@@ -47,7 +47,7 @@ enum EWindowMetrics {
 // status@0x14, x@0x18, y@0x1c, width@0x20, height@0x24,
 // headWidget@0x28, tailWidget@0x2c, Widgets@0x30 (VC6 vector, 16 B),
 // focusId@0x40, background@0x44, sleepCount@0x48 - a retail-only sleep
-// nesting counter (SleepAllWidgets increments/decrements it around
+// nesting counter (Sleep increments/decrements it around
 // virtual slot 8). Total 0x4c.
 
 // Virtual roster BYTE-PROVEN by the retail heroWindow vtable 0x243cc4
@@ -64,8 +64,7 @@ enum EWindowMetrics {
 //      slot 6 is DC's DoModal(unsigned char fadeIn) - the only
 //      one-argument roster entry left in that bracket.
 //   7  AddWidgetsToMessageStream 0x5ff570
-//   8  0x5ff5f0 - retail-only, unsigned char arg, the per-widget twin
-//      of SleepAllWidgets; reached only through SleepAllWidgets.
+//   8  OnSleep 0x5ff5f0 - Sleep calls this on the first sleep and final wake.
 class heroWindow {
 public:
     // The m_type flag bits: Dreamcast CodeView's heroWindow::TAttribute
@@ -127,7 +126,7 @@ private:
     void RestoreBackground(bool update);
 
 public:
-    void SleepAllWidgets(bool sleep);
+    void Sleep(bool sleep);
 
     virtual ~heroWindow();
     virtual int Open(int newPriority, bool update);
@@ -143,13 +142,9 @@ protected:
     void delete_widgets();
     virtual void AddWidgetsToMessageStream();
 
-public:
-    // Slot 8 is NOT pure - 0x5ff5f0 is a real heroWindow body in
-    // window.obj's own band. It runs widget::sleep over the whole
-    // Widgets vector, i.e. it is the window-wide half of the same
-    // nest-counter/edge-hook pair SleepAllWidgets runs on m_sleepCount.
-    virtual void onSleepChange(bool goToSleep);                    // slot 8, retail 0x5ff5f0, unidentified
+    virtual void OnSleep(bool goToSleep);
 
+public:
     // DC field-list order: the data follows the methods, as in widget.
     int priority;
     heroWindow* nextWindow;
