@@ -1619,6 +1619,22 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     gpGame->sCampaign.assignCrossoverHero(currentHero->id);
 }
 
+// SoD 3.1 puts the search at 0x4f1020, between the artifact initialization
+// at 0x4f0ff0 and placeStartingHero at 0x4f10d0. Mac retains the artifact
+// offer between the search and placeStartingHero.
+MAC_ADDRESS(0x09514c, 0x64)
+hero* SCampaign::findCrossoverHero(int heroId)
+{
+    for (int poolIndex = carryover_pool.size(); poolIndex--;) {
+        std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
+        for (int heroIndex = pool.size(); heroIndex--;) {
+            if (pool[heroIndex].id == heroId)
+                return &pool[heroIndex];
+        }
+    }
+    return NULL;
+}
+
 // Mac retains this artifact offer; its only caller passes one collected
 // artifact and the selected player. Inlined in Windows; the original helper
 // spelling and linkage are unproved.
@@ -1699,32 +1715,17 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
 // first, so retail sorts them by their power rating before the pass below.
 // Retail-only, name provisional (the whole std::sort instantiation this
 // predicate pulls into customcampaign.obj is at 0x48eec0 and its helpers).
-// Keep the comparator declaration in this module with its sole consumer.
+// SoD 3.1 emits this predicate at 0x4ff2d0 among the sort helpers,
+// after _Unguarded_insert at 0x4ff230. The hero predicate above has
+// its own ordinary definition at 0x4ec5a0.
 struct HeroPlaceholderStronger {
     bool operator()(const HeroPlaceholderData& left,
-                    const HeroPlaceholderData& right) const;
-};
-
-bool HeroPlaceholderStronger::operator()(const HeroPlaceholderData& left,
-                                         const HeroPlaceholderData& right)
-    const
-{
-    return static_cast<signed char>(left.m_powerRating)
-        > static_cast<signed char>(right.m_powerRating);
-}
-
-MAC_ADDRESS(0x09514c, 0x64)
-hero* SCampaign::findCrossoverHero(int heroId)
-{
-    for (int poolIndex = carryover_pool.size(); poolIndex--;) {
-        std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
-        for (int heroIndex = pool.size(); heroIndex--;) {
-            if (pool[heroIndex].id == heroId)
-                return &pool[heroIndex];
-        }
+                    const HeroPlaceholderData& right) const
+    {
+        return static_cast<signed char>(left.m_powerRating)
+            > static_cast<signed char>(right.m_powerRating);
     }
-    return NULL;
-}
+};
 
 // Complete-only, and game::NewMap's second campaign callee (the first is
 // SCampaign::DoPreLoadCustomization). The scenario's chosen start option

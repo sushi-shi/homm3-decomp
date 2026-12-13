@@ -2207,6 +2207,8 @@ between the observed references. With the [existing fold table](../../config/ret
 these moves reproduce every byte of the comparison image. This is a
 sufficiency result. The ordinary build has no layout probe. Recovery of
 the source declarations and the inputs to stock LINK's sort remains open.
+The [campaign predicate](#campaign-lookup-and-placeholder-predicate)
+below changes the stock counts while preserving the exact probe.
 
 | Input to LINK | ICF | Headers | .text | .rdata | .data | .rsrc | Total different bytes |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -2325,6 +2327,47 @@ repeating to a fixed point, left 145 and then 141. The live link with
 other 18 affect only other groups via the unstable sort. The subset is
 specific to these inputs and this removal order. Keep the full table
 as evidence and re-evaluate stock choices after source changes.
+
+#### Campaign lookup and placeholder predicate
+
+**Reconstructed.** In SoD 3.1 the default constructor thunk for
+`type_artifact` at 0x4f0ff0 precedes the pool search at 0x4f1020 and
+`placeStartingHero` at 0x4f10d0. Mac gives the same order at 0x9513c,
+0x9514c and 0x95254, with the artifact offer at 0x951b0. Moving the
+search before the offer changes the release sort input at indices
+2041 through 2043 (counting from zero). The sort model predicts no
+change to the winners from this move alone.
+
+The two campaign sort predicates have different placements in SoD.
+`CrossoverHeroStronger` is an ordinary definition at 0x4ec5a0.
+`HeroPlaceholderStronger` at 0x4ff2d0 follows the placeholder
+`_Unguarded_insert` at 0x4ff230 and precedes the hero insertion sort
+at 0x4ff360. Defining the latter predicate in its class reproduces that
+sequence under `/Od /ZI`. The release compile drops one 32-byte
+unreferenced body with no relocations. All 374 other decorated
+function bodies retain their bytes. The ordinary candidate remains
+`67466db0e50737d47ab66001da0cbd42eef48f364f0454c09f97aaeddd54608f`.
+
+**Measured after both changes.** There are 8,891 entries. Both stock
+links change 20 choices. With compiled objects stock selects 77 of 211
+table members and differs in 2,038,057 bytes from the comparison image.
+With the ten moves stock selects 75 and differs in 2,029,681 bytes.
+The exact probe and shipped hashes above still hold.
+
+On these inputs 121 groups cross a fixed body. The same insert and
+erase pair are reversed, so at least 122 choices have to change.
+The following trial reaches that bound and the exact candidate hash.
+Use the earlier `type_object*` insertion at 0x54d120 as above, stock
+choices for these 14 groups, and the table for the rest.
+
+```text
+0x41bed0 0x43cb10 0x485340 0x485370 0x485a30 0x496cd0 0x534c80
+0x54d330 0x557fc0 0x56edf0 0x58f160 0x5c1460 0x60d4e1 0x614c50
+```
+
+The native placement evidence supports the change even though the
+minimum went up by one. The number of stock selections in common with
+the table alone cannot rank source hypotheses.
 
 ### The campaign's four-byte vector fill
 
