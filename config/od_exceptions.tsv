@@ -27,3 +27,4 @@
 ?openCampaignVideo@@YIXXZ@kb	Chinese SoD 0x58ae70 and English SoD 3.0, 3.1 and 3.2 (file offsets 0xef9c5, 0xf0e05, 0xf09e5) open the campaign video at y = 370. Complete (file offset 0xf0359) opens it at 0.
 ?NormalDialog@@YIXPBDHHHHHHHHHHH@Z	Chinese SoD 0x5979e0 starts the size calculation from 612 by 356. English SoD 3.0, 3.1, 3.2 and Complete 0x4f6570 start from 256 by 128.
 ?extended_dialog@@YIXPBDAAV?$vector@Utype_dialog_resource@@V?$allocator@Utype_dialog_resource@@@std@@@std@@JJJ@Z	Chinese SoD 0x599600 starts the size calculation from 612 by 356. English SoD 3.0, 3.1, 3.2 and Complete 0x4f7690 start from 256 by 128.
+?GetNewHeroId@game@@QAE?AW4THeroID@@HW4THeroClass@@_N0@Z	Chinese SoD 0x53e02a and 0x53e2c8 and English SoD 3.0 and 3.1 (0x4bb7c6) test the hero mask with the player index directly. English 3.2 at 0x4bb323 and Complete at 0x4bb663 accept every hero for player -1 first.
