@@ -986,31 +986,36 @@ MAC_ADDRESS(0x02d03c, 0x3a8)
 DC_LOC(926, 73)
 static void fill_prohibited_array(playerData* player, bool* prohibited)
 {
-    long human_strength;
-    int income[NUM_RESOURCES];
+    town* currentTown;
     short i;
+    short townId;
+    short dwelling;
+    int creature;
+    short resource;
     int resources[NUM_RESOURCES];
+    int income[NUM_RESOURCES];
+    short growth;
 
     for (i = 0; i < NUM_RESOURCES; ++i)
         income[i] = player->ai.turnProductionResource[i] * 7;
 
     for (i = 0; i < player->numTowns; ++i) {
-        town* currentTown = gpGame->GetTown(player->towns[i]);
-        short dwelling;
+        townId = player->towns[i];
+        currentTown = gpGame->GetTown(townId);
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-            short growth = currentTown->get_growth_rate(dwelling);
+            growth = currentTown->get_growth_rate(dwelling);
             if (growth > 0) {
-                TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
+                creature = gDwellingType[currentTown->townType][dwelling];
                 GetMonsterCost(creature, resources);
-                for (short resource = 0; resource < NUM_RESOURCES; ++resource) {
-                    income[resource] -= resources[resource] * growth;
+                for (resource = 0; resource < NUM_RESOURCES; ++resource) {
+                    income[resource] -= growth * resources[resource];
                 }
             }
         }
     }
 
     long ownStrength = 0;
-    human_strength = 0;
+    long human_strength = 0;
     if (gpGame->sSetup.difficulty == 0) {
         if (!gpGame->is_human_ally(giCurPlayer)) {
             for (i = 0; i < kNumPlayers; ++i) {
@@ -1024,11 +1029,11 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (int creature = 0; creature < kNumCreatureTypes; ++creature) {
+    for (creature = 0; creature < kNumCreatureTypes; ++creature) {
         prohibited[creature] = false;
         GetMonsterCost(creature, resources);
-        for (short resource = 0; resource < GOLD; ++resource) {
-            if (resources[resource] > 0 && income[resource] <= 0)
+        for (i = 0; i < GOLD; ++i) {
+            if (resources[i] > 0 && income[i] <= 0)
                 prohibited[creature] = true;
         }
 
@@ -1939,37 +1944,52 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     // purchaser destructor leaves Mac flat, and modeling the MSL vector as
     // implicit without its base destructor emits an unsupported call, so
     // neither probe is retained.
-    // Failed probe (2026-12-13): the SoD 3.1 /Od body (0x45bb20) declares
-    // build_mask, value, bestValue, building, best_building, creature, cost,
-    // affordable, resource, amount, funds, morale and traits here in that
-    // order, tests build_mask directly (no maskPtr) and reuses cost and
-    // resource for the purchase. With do_swap's named result and set's
-    // indexed loop that is exact at /Od but 92.69% in Complete.
+    // The SoD 3.1 /Od body (0x45bb20) declares build_mask, value, bestValue,
+    // building, best_building, creature, cost, affordable, resource, amount,
+    // funds, morale and traits C-style in that order; the declarations
+    // below follow it. It also tests build_mask directly (no maskPtr) and
+    // reuses the short resource counter for the purchase loop, which is
+    // exact at /Od (this form: 82.66%) but 99.59% in Complete: the mask
+    // test then loads bitNumber's dwords ahead of the mask's, where the
+    // game loads the mask first. Probes that leave Complete at 99.59%
+    // (2026-12-13): maskPtr alone with the shared counter, the int counter
+    // alone with the direct test, either operand order, an unsigned mask,
+    // an explicit != 0, and every handle shift of the state oracle. The
+    // direct form is also five intermediate bytes short for the inliner
+    // (cb 698, needs 703..710; 92.69%) unless three single-statement
+    // bodies are braced.
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
     if (!gpGame->sSetup.difficulty
         && !gpGame->is_human_ally(giCurPlayer))
         return;
-    short amount;
-    const TCreatureTypeTraits* traits;
-    TCreatureType creature;
-    long funds[NUM_RESOURCES];
+    __int64 build_mask;
+    long value;
     long bestValue = 0;
+    int building;
     type_building_id best_building;
-    __int64 build_mask = current_town->get_buildable_mask();
-    short morale = current_hero->GetMorale(NULL, false, true);
+    TCreatureType creature;
+    int* cost;
+    bool affordable;
+    short resource;
+    short amount;
+    long funds[NUM_RESOURCES];
+    short morale;
+    const TCreatureTypeTraits* traits;
+    build_mask = current_town->get_buildable_mask();
+    morale = current_hero->GetMorale(NULL, false, true);
     __int64* maskPtr = &build_mask;
-    for (int building = DWELLING_0_ID;
+    for (building = DWELLING_0_ID;
          building <= DWELLING_6_ID; building++) {
         if (*maskPtr & bitNumber[building]) {
             creature = gDwellingType[current_town->townType][building - DWELLING_0_ID];
             traits = &akCreatureTypeTraits[creature];
-            int* cost = current_town->get_build_cost_array(
+            cost = current_town->get_build_cost_array(
                 static_cast<type_building_id>(building));
-            bool affordable = true;
+            affordable = true;
             // Mac 0:0x2f4ec increments and sign-extends this index before
             // comparing it with seven; the short spelling gives that loop.
-            for (short resource = 0; resource < NUM_RESOURCES; ++resource) {
+            for (resource = 0; resource < NUM_RESOURCES; ++resource) {
                 funds[resource] = player->resources[resource] - cost[resource];
                 if (funds[resource] < 0)
                     affordable = false;
@@ -1977,7 +1997,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
             if (affordable) {
                 amount = traits->growthRate;
                 purchaser.set(creature, &amount);
-                long value = purchaser.get_purchase_value(
+                value = purchaser.get_purchase_value(
                     &current_hero->heroArmy, morale,
                     &current_town->get_army(),
                     funds, alliance);
@@ -1989,11 +2009,11 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
         }
     }
     if (bestValue > 0) {
-        int* cost =
+        cost =
             current_town->get_build_cost_array(best_building);
         current_town->BuildBuilding(best_building, true, true);
-        for (int resource = 0; resource < NUM_RESOURCES; ++resource)
-            player->resources[resource] -= cost[resource];
+        for (int r = 0; r < NUM_RESOURCES; ++r)
+            player->resources[r] -= cost[r];
         purchaser.set(current_town);
         purchaser.do_purchase(&current_hero->heroArmy, morale,
                               &current_town->get_army(), player->resources,
