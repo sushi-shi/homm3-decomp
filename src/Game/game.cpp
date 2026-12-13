@@ -3871,6 +3871,8 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     // Dreamcast's local static: the seven-resource tutorial row.
     DATA(0x006779c8) static int tutorial_resources[NUM_RESOURCES] =
         { 50, 50, 50, 50, 50, 50, 50000 };
+    int i;
+
     gbInNewGameSetup = 1;
 
     RandomizeHeroPool();
@@ -3890,27 +3892,26 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     }
 
     if (playerHeroFaces != NULL) {
-        for (int facePlayer = 0; facePlayer < kNumPlayers; ++facePlayer) {
-            if (player[facePlayer].IsHuman()
-                && sMapHeader.PlayerSlotAttributes[facePlayer].GenerateHero) {
-                THeroID HeroID = playerHeroFaces[facePlayer];
-                if (HeroID != eHeroNone) {
-                    heroAllocInfo[HeroID] = static_cast<signed char>(facePlayer);
-                    if (gpGame->sSetup.startingHero[facePlayer] == -1)
-                        gpGame->sSetup.startingHero[facePlayer] = HeroID;
-                }
+        for (i = 0; i < kNumPlayers; ++i) {
+            if (player[i].IsHuman()
+                && sMapHeader.PlayerSlotAttributes[i].GenerateHero
+                && playerHeroFaces[i] != eHeroNone) {
+                THeroID HeroID = playerHeroFaces[i];
+                heroAllocInfo[HeroID] = static_cast<signed char>(i);
+                if (gpGame->sSetup.startingHero[i] == -1)
+                    gpGame->sSetup.startingHero[i] = HeroID;
             }
         }
     }
 
     LoadMap(mapFile);
 
-    for (int playerIndex = 0; playerIndex < kNumPlayers; ++playerIndex) {
-        player[playerIndex].color = static_cast<signed char>(playerIndex);
-        player[playerIndex].numTowns = 0;
-        player[playerIndex].currTown = -1;
-        player[playerIndex].numHeroes = 0;
-        player[playerIndex].currHero = -1;
+    for (i = 0; i < kNumPlayers; ++i) {
+        player[i].color = static_cast<signed char>(i);
+        player[i].numTowns = 0;
+        player[i].currTown = -1;
+        player[i].numHeroes = 0;
+        player[i].currHero = -1;
     }
 
     clear_event_records();
@@ -3928,16 +3929,12 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         campaignContext->placeCrossoverHeroes();
     CreateTownHeroes(playerHeroFaces);
 
-    for (unsigned int mapDataIndex = 0;
-         mapDataIndex < worldMap.m_mapObjectData.size(); ++mapDataIndex) {
-        worldMap.m_mapObjectData[mapDataIndex]->setDefaultText();
-    }
+    for (i = 0; i < worldMap.m_mapObjectData.size(); ++i)
+        worldMap.m_mapObjectData[i]->setDefaultText();
 
     std::fill_n(playerDead, 8, false);
-    for (int disabledPlayer = 0; disabledPlayer < kNumPlayers; ++disabledPlayer)
-        playerDead[disabledPlayer] =
-            player[disabledPlayer].numHeroes == 0
-            && player[disabledPlayer].numTowns == 0;
+    for (i = 0; i < kNumPlayers; ++i)
+        playerDead[i] = player[i].numHeroes == 0 && player[i].numTowns == 0;
 
     week = 1;
     set_recruits();
@@ -3949,120 +3946,111 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         if (campaignHero->get_artifact(eArtifactSlotSpellbook).type
             != eArtifactNone)
             campaignHero->remove_artifact(eArtifactSlotSpellbook);
-        if (sCampaign.getCurrentMap() == GAME_SCENARIO_2) {
-            type_artifact alliance(eArtifactAngelicAlliance);
-            campaignHero->GiveArtifact(alliance, 0, false);
-        }
+        if (sCampaign.getCurrentMap() == GAME_SCENARIO_2)
+            campaignHero->GiveArtifact(eArtifactAngelicAlliance, 0, false);
     }
 
-    for (int setupPlayer = 0; setupPlayer < kNumPlayers; ++setupPlayer) {
-        if (playerDead[setupPlayer])
-            continue;
-
-        if (player[setupPlayer].IsHuman()) {
-            player[setupPlayer].personality = hero::AI_PERSONALITY_HUMAN;
-            memcpy(player[setupPlayer].resources,
-                   gInitResourcesHuman[sSetup.difficulty],
-                   sizeof(player[setupPlayer].resources));
-            if (is_tutorial)
-                memcpy(player[setupPlayer].resources,
-                       tutorial_resources,
-                       sizeof(player[setupPlayer].resources));
-        } else {
-            player[setupPlayer].personality = Random(0, 2);
-            memcpy(player[setupPlayer].resources,
-                   gInitResourcesComputer[sSetup.difficulty],
-                   sizeof(player[setupPlayer].resources));
-        }
-
-        if (!gbInCampaign) {
-            int bonus = ArtifactGoldResource[setupPlayer];
-            bool hasHero = true;
-            if (GetHero(player[setupPlayer].heroes[0]) == NULL)
-                hasHero = false;
-            if (bonus == NEW_MAP_BONUS_RANDOM) {
-                if (hasHero)
-                    bonus = Random(0, 2);
-                else
-                    bonus = Random(1, 2);
+    for (i = 0; i < kNumPlayers; ++i) {
+        if (!playerDead[i]) {
+            if (player[i].IsHuman()) {
+                player[i].personality = hero::AI_PERSONALITY_HUMAN;
+                memcpy(player[i].resources,
+                       gInitResourcesHuman[sSetup.difficulty],
+                       sizeof(player[i].resources));
+                if (is_tutorial)
+                    memcpy(player[i].resources,
+                           tutorial_resources,
+                           sizeof(player[i].resources));
+            } else {
+                player[i].personality = Random(0, 2);
+                memcpy(player[i].resources,
+                       gInitResourcesComputer[sSetup.difficulty],
+                       sizeof(player[i].resources));
             }
-            gpGame->sSetup.startingBonus[setupPlayer] =
-                static_cast<signed char>(bonus);
 
-            switch (bonus) {
-            case NEW_MAP_BONUS_ARTIFACT: {
-                int HeroID = gpGame->sSetup.startingHero[setupPlayer];
-                if (HeroID == -1)
-                    HeroID = player[setupPlayer].heroes[0];
-                if (HeroID == -1)
-                    break;
-                hero* bonusHero = GetHero(HeroID);
-                if (bonusHero != NULL) {
-                    type_artifact artifact(
-                        GetRandomArtifactId(ArtifactClassTreasure));
-                    bonusHero->GiveArtifact(artifact, 1, true);
+            if (!gbInCampaign) {
+                int temp = ArtifactGoldResource[i];
+                bool hasHero = true;
+                if (GetHero(player[i].heroes[0]) == NULL)
+                    hasHero = false;
+                if (temp == NEW_MAP_BONUS_RANDOM) {
+                    if (hasHero)
+                        temp = Random(0, 2);
+                    else
+                        temp = Random(1, 2);
                 }
-                break;
-            }
-            case NEW_MAP_BONUS_GOLD:
-                player[setupPlayer].resources[GOLD] += Random(5, 10) * 100;
-                break;
-            case NEW_MAP_BONUS_RESOURCE: {
-                int amount = Random(3, 6);
-                switch (sSetup.alignment[setupPlayer]) {
-                case eTownCastle: {
-                    amount = Random(5, 10);
-                    player[setupPlayer].resources[WOOD] += amount;
-                    player[setupPlayer].resources[ORE] += amount;
-                    break;
-                }
-                case eTownRampart:
-                    player[setupPlayer].resources[CRYSTAL] += amount;
-                    break;
-                case eTownTower:
-                    player[setupPlayer].resources[GEMS] += amount;
-                    break;
-                case eTownInferno:
-                case eTownConflux:
-                    player[setupPlayer].resources[MERCURY] += amount;
-                    break;
-                case eTownNecropolis: {
-                    amount = Random(5, 10);
-                    player[setupPlayer].resources[WOOD] += amount;
-                    player[setupPlayer].resources[ORE] += amount;
-                    break;
-                }
-                case eTownDungeon:
-                    player[setupPlayer].resources[SULFUR] += amount;
-                    break;
-                case eTownStronghold: {
-                    amount = Random(5, 10);
-                    player[setupPlayer].resources[WOOD] += amount;
-                    player[setupPlayer].resources[ORE] += amount;
-                    break;
-                }
-                case eTownFortress: {
-                    amount = Random(5, 10);
-                    player[setupPlayer].resources[WOOD] += amount;
-                    player[setupPlayer].resources[ORE] += amount;
-                    break;
-                }
-                }
-                break;
-            }
-            }
-        }
+                gpGame->sSetup.startingBonus[i] =
+                    static_cast<signed char>(temp);
 
-        if (sSetup.handicap[setupPlayer]) {
-            for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
-                double handicap;
-                if (sSetup.handicap[setupPlayer] == NEW_MAP_HANDICAP_MILD)
-                    handicap = 0.85;
-                else
-                    handicap = 0.7;
-                player[setupPlayer].resources[resource] =
-                    static_cast<long>(
-                        player[setupPlayer].resources[resource] * handicap);
+                switch (temp) {
+                case NEW_MAP_BONUS_ARTIFACT: {
+                    int HeroID = gpGame->sSetup.startingHero[i];
+                    if (HeroID == -1)
+                        HeroID = player[i].heroes[0];
+                    if (HeroID == -1)
+                        break;
+                    hero* curr_hero = GetHero(HeroID);
+                    if (curr_hero != NULL) {
+                        curr_hero->GiveArtifact(
+                            GetRandomArtifactId(ArtifactClassTreasure), 1, true);
+                    }
+                    break;
+                }
+                case NEW_MAP_BONUS_GOLD:
+                    player[i].resources[GOLD] += Random(5, 10) * 100;
+                    break;
+                case NEW_MAP_BONUS_RESOURCE: {
+                    int extraRes = Random(3, 6);
+                    switch (sSetup.alignment[i]) {
+                    case eTownCastle: {
+                        extraRes = Random(5, 10);
+                        player[i].resources[WOOD] += extraRes;
+                        player[i].resources[ORE] += extraRes;
+                        break;
+                    }
+                    case eTownRampart:
+                        player[i].resources[CRYSTAL] += extraRes;
+                        break;
+                    case eTownTower:
+                        player[i].resources[GEMS] += extraRes;
+                        break;
+                    case eTownInferno:
+                    case eTownConflux:
+                        player[i].resources[MERCURY] += extraRes;
+                        break;
+                    case eTownNecropolis: {
+                        extraRes = Random(5, 10);
+                        player[i].resources[WOOD] += extraRes;
+                        player[i].resources[ORE] += extraRes;
+                        break;
+                    }
+                    case eTownDungeon:
+                        player[i].resources[SULFUR] += extraRes;
+                        break;
+                    case eTownStronghold: {
+                        extraRes = Random(5, 10);
+                        player[i].resources[WOOD] += extraRes;
+                        player[i].resources[ORE] += extraRes;
+                        break;
+                    }
+                    case eTownFortress: {
+                        extraRes = Random(5, 10);
+                        player[i].resources[WOOD] += extraRes;
+                        player[i].resources[ORE] += extraRes;
+                        break;
+                    }
+                    }
+                    break;
+                }
+                }
+            }
+
+            if (sSetup.handicap[i]) {
+                for (int j = 0; j < NUM_RESOURCES; ++j) {
+                    player[i].resources[j] = static_cast<long>(
+                        player[i].resources[j]
+                        * (sSetup.handicap[i] == NEW_MAP_HANDICAP_MILD ? 0.85 : 0.7));
+                }
             }
         }
     }
