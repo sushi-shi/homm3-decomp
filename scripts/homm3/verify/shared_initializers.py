@@ -32,6 +32,7 @@ from homm3.core.images import path as _image_path
 DIR32, REL32 = 6, 20
 CTYPE_GUARD = '??_B?1???id@?$ctype@G@std@@$D@@9@51'
 CTYPE_CLEANUP = '?id@?$ctype@G@std@@$E'
+STREAMS = (('__Ios_init', 'Init@ios_base'), ('__Wios_init', '_Winit'))
 
 
 def commons(obj):
@@ -183,6 +184,112 @@ def _split_matches(image, roots, census, sizes, targets, anchors, witnesses, fre
     return matches
 
 
+def _stream_pair(candidate, targets, sizes):
+    """Two consecutive <iostream> entries with adjacent file-static bytes."""
+    obj = candidate.obj
+    pair, storage = [], []
+    for data, cls in STREAMS:
+        if len(candidate.symbols.get(data, ())) != 1 or targets.get(data):
+            return None
+        offset, sn = candidate.symbols[data][0]
+        sec = obj.section_table[sn-1]
+        if (sec['name'] != '.bss' or sec['characteristics'] & 0x200000e0 != 0x80
+                or offset >= sec['size'] or sec['reloc_count']
+                or any(obj.section_payload(sn))
+                or [m for m in obj.section_members(sn) if m[0] == offset] != [(offset, data, 3)]):
+            return None
+        storage.append((sn, offset))
+        roots = [candidate.body(n) for n in candidate.roots()
+                 if (1, data, DIR32) in candidate.body(n).relocations]
+        if len(roots) != 1 or len(roots[0].relocations) != 4:
+            return None
+        root = roots[0]
+        callback = root.relocations[2][1]
+        child = candidate.body(callback)
+        ctor, dtor = (f'??{k}{cls}@std@@QAE@XZ' for k in '01')
+        if (not child or targets.get(callback) or callback in candidate.roots()
+                or root.payload != bytes.fromhex('b900000000 e800000000 6800000000 e800000000 59c3')
+                or root.relocations != ((1, data, DIR32), (6, ctor, REL32),
+                                        (11, callback, DIR32), (16, '_atexit', REL32))
+                or child.payload != b'\xb9'+bytes(4)+b'\xe9'+bytes(4)
+                or child.relocations != ((1, data, DIR32), (6, dtor, REL32))):
+            return None
+        for target in (ctor, dtor, '_atexit'):
+            known = targets.get(target, ())
+            if len(known) != 1 or not sizes.get(next(iter(known))):
+                return None
+        for body in (root, child):
+            sn = candidate.symbols[body.name][0][1]
+            sec = obj.section_table[sn-1]
+            if (sec['name'] != '.text' or body.padding or sec['size'] != len(body.payload)
+                    or sec['characteristics'] & 0x200000e0 != 0x20000020
+                    or sec['reloc_count'] != len(body.relocations)
+                    or obj.section_members(sn) != [(0, body.name, 3)]):
+                return None
+        pair.append((root.name, callback))
+    if storage[0] != (storage[1][0], storage[1][1]+1):
+        return None
+    for sec in obj.section_table:
+        if sec['name'] == '.CRT$XCU':
+            rel = obj.typed_relocations(sec['index'])
+            if len(rel) == sec['reloc_count'] and any(
+                    t == (pair[0][0], DIR32) and rel.get(i+4) == (pair[1][0], DIR32)
+                    for i, t in rel.items()):
+                return pair
+    return None
+
+
+def _stream_matches(image, roots, census, sizes, targets, occupied, blocked, witness, result):
+    """Bind the two bytes per copy only. They are not shared COMMON symbols."""
+    stem, candidate, pair = witness
+    roles = defaultdict(list)
+    for r in census:
+        roles[int(r['rva'], 0)].append(int(r['slot'], 0) if r['slot'] != '-' else None)
+    slots = Counter(s for entries in roles.values() for s in entries)
+    lo, hi = image.pe.text_span()
+    copies, used = [], Counter()
+    for start in sorted(roots):
+        if sizes[start] != 22 or start+32 not in roots or len(roles[start]) != 1:
+            continue
+        slot = roles[start][0]
+        if (slot is None or slots[slot] != 1 or slots[slot+1] != 1 or roles[start+32] != [slot+1]
+                or roles[start+22] != [None] or roles[start+54] != [None]
+                or not lo <= start < start+64 <= hi or blocked.intersection((start+22, start+54))
+                or any(a in sizes and a-start not in (22, 32, 54)
+                       for a in range(start+1, start+64))
+                or (sizes.get(start+22), sizes.get(start+32), sizes.get(start+54)) != (10, 22, 10)
+                or image.relocs_in(start-3, start+64) != [start+i for i in (1, 11, 23, 33, 43, 55)]):
+            continue
+        raw = image.pe.read(start, 22)
+        if not raw or len(raw) != 22:
+            continue
+        narrow = struct.unpack_from('<I', raw, 1)[0] - image.image_base
+        if (any(a <= narrow and narrow-1 < b for a, b in occupied)
+                or image.relocs_in(narrow-4, narrow+1)
+                or any(image.classify_storage(a) != 'data-loader-zero-tail'
+                       for a in (narrow-1, narrow))):
+            continue
+        local = dict(targets)
+        for k, (name, callback) in enumerate(pair):
+            rva = start+32*k
+            local[STREAMS[k][0]] = {narrow-k}
+            verdict, children, _ = match(candidate, name, rva, image, sizes, local)
+            if verdict != 'exact' or children != [(callback, rva+22, 10)]:
+                break
+        else:
+            copies.append((start, narrow))
+            used.update((narrow, narrow-1))
+    for start, narrow in copies:
+        if used[narrow] != 1 or used[narrow-1] != 1:
+            continue
+        for k, (name, callback) in enumerate(pair):
+            rva = start+32*k
+            result['matches'].append(dict(unit=stem, symbol=name, rva=rva, size=22,
+                source=f'{stem} (identical header copy)', destination=narrow-k))
+            result['dependencies'].append(dict(unit=stem, symbol=callback, rva=rva+22,
+                                               size=10, root=rva, verdict='exact'))
+
+
 def compare(project, pe, model, excluded=(), library_names=None):
     """Return exact shared bodies, their dependencies and COMMON bindings."""
     from homm3.core.cc_wrap import scan_header_deps
@@ -233,9 +340,14 @@ def compare(project, pe, model, excluded=(), library_names=None):
         witnesses.extend((stem, candidate, private, name) for name in names)
 
     # One pattern per distinct emitted body, with every unit that emits it.
-    patterns = defaultdict(list)
+    patterns, streams = defaultdict(list), {}
     for stem, candidate, private, name in witnesses:
         body = candidate.body(name)
+        # The game's separately padded /O2 statics retain their TU proof.
+        if (len(body.payload) == 22 and not body.padding
+                and any((1, s, DIR32) in body.relocations for s, _ in STREAMS)):
+            streams[stem] = candidate
+            continue
         patterns[(body.payload, body.relocations)].append((stem, candidate, private, name))
 
     # Identical bytes can carry different compiler-private names (e.g. the
@@ -347,4 +459,11 @@ def compare(project, pe, model, excluded=(), library_names=None):
     result['matches'].extend(_split_matches(
         image, [r for r in open_roots if r not in kept], census, sizes,
         targets, anchors, witnesses, fresh))
+    for stem, candidate in streams.items():
+        if stem in fresh and (pair := _stream_pair(candidate, targets, sizes)):
+            occupied = owned + [(a, a+n) for a, n in bound.values()]
+            blocked = claimed | set(excluded) | {r['rva'] for r in result['dependencies']}
+            _stream_matches(image, set(open_roots)-kept, census, sizes, targets,
+                            occupied, blocked, (stem, candidate, pair), result)
+            break
     return result
