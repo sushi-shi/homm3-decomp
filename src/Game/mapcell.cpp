@@ -1771,12 +1771,13 @@ DC_LOC(1524, 181)
 int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                              int mapVersion)
 {
-    char char_buffer;
-    short short_buffer;
-    int int_buffer;
     int count;
-    long number;
+    int int_buffer;
+    short short_buffer;
+    char char_buffer;
     int x;
+    long number;
+    char padding[8];
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -1834,15 +1835,13 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
             if (count < sizeof(char_buffer))
                 return -1;
             // Mac 0x121b14..0x121b68 directly stores each decoded enum word.
-            int skillType = char_buffer;
             thisBox.SecondarySkills[x].type =
-                H3_ENUM_DECODE(TSecondarySkill, skillType);
+                H3_ENUM_DECODE(TSecondarySkill, char_buffer);
             count = infile->read(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
-            int skillLevel = char_buffer;
             thisBox.SecondarySkills[x].level =
-                H3_ENUM_DECODE(TSkillMastery, skillLevel);
+                H3_ENUM_DECODE(TSkillMastery, char_buffer);
         }
     }
 
@@ -1858,11 +1857,10 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 thisBox.Artifacts[x] =
-                    TArtifact(readValue<signed char>(infile));
+                    TArtifact(readValue<char>(infile));
             } else {
-                short wide;
-                wide = readLittleEndianValue<short>(infile);
-                thisBox.Artifacts[x] = TArtifact(wide);
+                thisBox.Artifacts[x] =
+                    TArtifact(readLittleEndianValue<short>(infile));
             }
         }
     }
@@ -1903,7 +1901,6 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         thisBox.Creatures.numTroops[x] = short_buffer;
     }
 
-    char padding[8];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
