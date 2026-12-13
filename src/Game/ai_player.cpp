@@ -2371,13 +2371,11 @@ long type_AI_creature_swapper::choose_weakest_army(
     bool is_shooter, bool check_alignments)
 {
     long shooter_count = 0;
-    int shooterSlot;
-    for (shooterSlot = 0;
-         shooterSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
-         ++shooterSlot) {
-        TCreatureType type = army->armies[shooterSlot];
-        if (type != eCreatureNone
-            && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
+    int slot;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        if (army->armies[slot] != eCreatureNone
+            && (akCreatureTypeTraits[army->armies[slot]].attributes
+                & creatureShootingArmy)) {
             ++shooter_count;
         }
     }
@@ -2385,32 +2383,29 @@ long type_AI_creature_swapper::choose_weakest_army(
     bool replaceShooter = is_shooter && shooter_count > 3;
     bool preserveShooter = !is_shooter && shooter_count == 1;
     long weakestSlot = -1;
+    long value;
     long weakestValue = 0;
 
-    int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (army->armies[slot] == eCreatureNone)
             continue;
 
-        int groupedAlignment;
         const TCreatureTypeTraits& traits = akCreatureTypeTraits[army->armies[slot]];
-        if (check_alignments) {
-            int alignment = gpGame->getAlignment(army->armies[slot]);
-            groupedAlignment = normalizeAlignment(alignment);
-            if (alignments[groupedAlignment + 1] != 1)
-                continue;
-        }
+        if (check_alignments
+            && alignments[normalizeAlignment(
+                   gpGame->getAlignment(army->armies[slot])) + 1] != 1)
+            continue;
 
         if (replaceShooter && !(traits.attributes & creatureShootingArmy))
             continue;
         if (preserveShooter && (traits.attributes & creatureShootingArmy))
             continue;
 
-        long value = army->numTroops[slot] * traits.AI_value;
-        if (weakestSlot < 0 || value < weakestValue) {
-            weakestValue = value;
-            weakestSlot = slot;
-        }
+        value = traits.AI_value * army->numTroops[slot];
+        if (weakestSlot >= 0 && value >= weakestValue)
+            continue;
+        weakestValue = value;
+        weakestSlot = slot;
     }
     return weakestSlot;
 }
@@ -3049,11 +3044,139 @@ void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
     }
 }
 
-// The three helpers below are source-visible in the Dreamcast line table but
-// folded into their callers by retail VC6 (check_holy_grail into
-// find_all_destinations, the other two into AI_choose_destination). Their
-// boundaries are reconstruction facts: keeping them here preserves the same
-// helper calls without manufacturing retail-only out-of-line slots.
+// Seeds the hero's own search, then for every OTHER hero of the current
+// player seeds a friendly allied search from that hero's path target (or
+// position when the target is invalid) and folds each visited cell's cost
+// plus the friend's remaining-target cost into the friendly-distance map,
+// clipped to that friend's patrol radius. Returns the danger under the
+// hero's feet.
+// A type_point built from three fresh coordinates is a constructor call,
+// not three field assignments: the constructor lets VC6 merge the two
+// fields that share the +2 word into retail's single clear-then-or, where
+// field stores apply the bitfield xor-trick to each one. Rejected: assigning
+// `type_point(a, b, c)` into an existing local (a copy through a temporary),
+// and the constructor form on `point`, which retail reassigns in the
+// is_valid arm and so declares uninitialised.
+// DC lines 3060/3078 read the hero through get_location for the danger
+// query and the seed; Complete expands both into separate point temporaries
+// at entry. DC line 3053 names level_size; line 3054 calls GetNumMapLevels
+// and multiplies by it, then drops the product (the indexed distance map
+// keeps its single-level stride). DC 3102 builds the friend's cell point as
+// an unnamed get_cell argument from its coordinates, and 3109..3115 fill the
+// function-scope point field by field from the path target, then the
+// position; get_target()/get_location() accessors for the friend are lower.
+// DC 3141 and retail test the FRIEND's patrol radius (r9/esi), not the
+// current hero's; DC 3095/3096 are separate rows for the hero id and
+// GetHero; DC 3144 forms the distance-slot address before 3146's cost.
+// Lower or flat: inlining movePoints, DC local names, point-first
+// declarations and a named friendPoint.
+VA(0x0042f570, 0x40e)
+DC_ADDRESS(0x032a84, 0x3ac)
+MAC_ADDRESS(0x03180c, 0x4b4)  // anchor-callee + arity
+DC_LOC(3044, 111)
+static long mark_destinations(hero* current_hero, long max_distance,
+                             searchArray* search_array,
+                             unsigned short* friendly_distances,
+                             type_search_type search_type)
+{
+    pathCell* cell;
+    hero* friendly;
+    NewmapCell* map_cell;
+    int i;
+    int j;
+    int heroId;
+    type_point point;
+    long level_size = MAP_WIDTH * MAP_HEIGHT;
+    // DC 3054 evaluates the whole-map cell count and discards it; the
+    // inline accessor leaves no retail code but stays in the body.
+    long mapSize = level_size * gpGame->GetNumMapLevels();
+    unsigned short extraCost;
+    unsigned short cost;
+    unsigned short* distance;
+    long heroDanger;
+    searchArray friendly_search;
+    long movePoints = current_hero->currMobility;
+
+    heroDanger = search_array->get_danger_value(
+        current_hero->get_location());
+    gpAdvManager->advWindow->animate_bottom_view(false);
+    search_array->SeedPosition(current_hero, current_hero->get_location(),
+                               type_point(-1, -1, -1),
+                               max_distance,
+                               current_hero->flags & hero::HERO_FLAG_IN_BOAT, search_type,
+                               movePoints, false);
+    // DC 3090 looks up the hero's own search cell and drops the result;
+    // the inline lookup leaves no retail code (byte-flat).
+    cell = search_array->get_cell(
+        type_point(current_hero->mapX, current_hero->mapY, current_hero->mapZ), false);
+
+    for (i = 0; i < gpCurPlayer->numHeroes; ++i) {
+        heroId = gpCurPlayer->heroes[i];
+        friendly = gpGame->GetHero(heroId);
+        if (friendly != current_hero) {
+            cell = search_array->get_cell(
+                type_point(friendly->mapX, friendly->mapY, friendly->mapZ), false);
+            if (!cell->visited)
+                continue;
+
+            point.x = friendly->targetX;
+            point.y = friendly->targetY;
+            point.z = friendly->targetZ;
+            if (!point.is_valid()) {
+                point.x = friendly->mapX;
+                point.y = friendly->mapY;
+                point.z = friendly->mapZ;
+                extraCost = 0;
+            } else {
+                // Retail bug: the test is the reverse of
+                // AI_choose_destination's remaining-distance tail. A target
+                // beyond this turn's movement adds nothing; a nearer one
+                // wraps the unsigned difference.
+                extraCost = friendly->target_distance;
+                if (extraCost > friendly->currMobility)
+                    extraCost = 0;
+                else
+                    extraCost -= friendly->currMobility;
+            }
+
+            map_cell = gpAdvManager->GetCell(point);
+            gpAdvManager->advWindow->animate_bottom_view(false);
+            friendly_search.SeedPosition(
+                friendly, point, type_point(-1, -1, -1),
+                friendly->maxMobility,
+                map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
+                friendly->maxMobility, false);
+
+            j = friendly_search.get_visited_count();
+            while (j--) {
+                cell = friendly_search.get_visited_cell(j);
+                if (friendly->is_in_patrol_radius(*cell)) {
+                    distance = &friendly_distances[
+                        cell->x + cell->y * MAP_WIDTH + cell->z * level_size];
+                    cost = cell->cost + extraCost;
+                    if (cost < *distance)
+                        *distance = cost;
+                }
+            }
+        }
+    }
+    return heroDanger;
+}
+
+// check_holy_grail, mark_strategic_map and unblock_lith are source-visible
+// in the Dreamcast line table but folded into their callers by retail VC6
+// (check_holy_grail into find_all_destinations, the other two into
+// AI_choose_destination). Their boundaries are reconstruction facts: keeping
+// them here preserves the same helper calls without manufacturing
+// retail-only out-of-line slots.
+//
+// Evidence: the destination helpers stand in Dreamcast line order
+// (mark_destinations 3044, check_holy_grail 3164, find_all_destinations 3225,
+// mark_strategic_map 3390, net_value_of_location 3498, unblock_lith 3573,
+// AI_choose_destination 3645). The Chinese SoD 3.1 /Od object emits the
+// file-static ones behind AI_choose_destination (0x45e9e0) in exactly that
+// order (0x45f130 find_all_destinations first, as the first one needed, then
+// 0x45f6e0, 0x45fcb0, 0x45ff60, 0x460850, 0x460c90).
 
 // Dreamcast preserves this
 // static helper boundary, vector-reference parameter and local `point`;
@@ -3114,6 +3237,155 @@ static void check_holy_grail(
         current_hero->GetMobility() + current_hero->currMobility);
     if (point.value > 0)
         destinations.push_back(point);
+}
+
+// The nine functions below are located by the callee-fingerprint join against
+// Dreamcast call targets: for each retail carve row the cross-unit resolved
+// calls (homm3 sema disasm) form a set that matches a unique ai_player DC
+// callee-set through the RVA scramble. Reciprocal-best pairs; sizes carve-exact
+// from config/retail/functions.tsv.
+//   0x2edd0 find_all_destinations - 7 shared (game::GetTownId, CheckDoMain,
+//           AI_value_of_event, hero::is_in_patrol_radius, ...), marginR=12.
+//   0x2f570 mark_destinations - searchArray ctor/dtor + is_in_patrol_radius +
+//           type_point::is_valid (6 shared), marginD=7, r=1.10.
+//   0x2f980 net_value_of_location - Random + advManager::FindAdjacentMonster
+//           are each unique to this fn in both dc-xref and retail (proof).
+//   0x2fc50 attempt_step - NewmapCell::cell_is_trigger, ::get_map_object and
+//           hero::can_summon_boat are all unique-callee proofs.
+//   0x30f80 AI_build_ship - game::CreateBoat + hero::belongs_to_human unique.
+//   0x31800 consider_hiring - town::hire unique + 5 more (searchArray, town::*).
+//   0x336c0 AI_get_value_of_artifact - hero::GetFirstAidFactor unique.
+//   0x33c60 get_full_value - armyGroup::GetArmyLuck/GetArmyMorale and
+//           type_spellvalue::get_best_spell_value all unique to this fn.
+//   0x33fe0 AI_swap_artifacts - 4 backpack callees (equip/remove_artifact,
+//           get_last_backpack_index, remove_backpack_artifact), r=1.03.
+// E:\gamedcs\ai_player.cpp:3225
+// Builds the candidate-destination list: every visited search cell that is
+// a trigger (or an unexplored tile while the player still has towns) inside
+// the patrol radius becomes a HeroDestination - valued 100/100000 for
+// exploration or by AI_value_of_event, cost-adjusted, with one-use objects
+// left to a friendly hero who reaches them more cheaply. Inside a town only enemy
+// heroes within this turn's movement qualify (is_critical). The tail adds
+// the player's puzzle-guess grail spot, valued 5000000 under the build-grail
+// victory or as the Holy Grail artifact otherwise. Returns the danger under
+// the hero (mark_destinations' result).
+// Dreamcast proves push_back itself; do not replace it with insert.
+int AI_value_of_event(const hero* current_hero, type_point point,
+                      long& move_cost);
+
+// DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
+// extraction; DC 3300 is one if scope, so the trigger/explored test is one
+// condition. Retail loads MAP_WIDTH first for level_size where
+// mark_destinations' W*H loads MAP_HEIGHT first, hence H*W here. Byte-flat
+// probes: a while loop for j, function-scope cell/mapCell, a nested trigger
+// test.
+VA(0x0042edd0, 0x79b)
+DC_ADDRESS(0x033038, 0x3ca)
+MAC_ADDRESS(0x031f7c, 0x558)  // anchor-callee + arity
+DC_LOC(3225, 157)
+static long find_all_destinations(hero* current_hero, searchArray* search_array,
+                                std::vector<HeroDestination>& destinations,
+                                long max_distance, bool hiring_hero,
+                                bool allow_spells,
+                                bool explore_mode)
+{
+    HeroDestination point;
+    long current_value;
+    bool protecting_town;
+    long level_size;
+
+    level_size = MAP_HEIGHT * MAP_WIDTH;
+    int levelCells = gpGame->GetNumMapLevels() * level_size;
+    unsigned short* friendlyDistances = new unsigned short[levelCells];
+    memset(friendlyDistances, -1, levelCells * sizeof(unsigned short));
+
+    type_search_type searchType;
+    if (allow_spells) {
+        searchType = const_AI_search;
+    } else {
+        searchType = const_AI_alternate_search;
+    }
+    current_value = mark_destinations(
+        current_hero, max_distance, search_array, friendlyDistances,
+        searchType);
+
+    protecting_town = false;
+    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
+                                    current_hero->mapZ);
+    if (townId >= 0) {
+        town* currentTown = gpGame->GetTown(townId);
+        if (currentTown->threatening_heroes > 0) {
+            protecting_town = true;
+            if (currentTown->threatening_heroes > 1) {
+                delete[] friendlyDistances;
+                return current_value;
+            }
+        }
+    }
+
+    for (long j = search_array->get_visited_count(); j-- != 0;) {
+        pathCell* cell = search_array->get_visited_cell(j);
+        if (!allow_spells && cell->cost < cell->adjusted_cost)
+            continue;
+        NewmapCell* mapCell = gpAdvManager->GetCell(*cell);
+        if (!mapCell->is_trigger
+            && ((GetMapExtra(*cell) & giCurPlayerBit)
+                || gpCurPlayer->numTowns == 0))
+            continue;
+        if (!current_hero->is_in_patrol_radius(*cell))
+            continue;
+        gpAdvManager->advWindow->animate_bottom_view(false);
+        CheckDoMain(0, 0);
+
+        point.is_critical = false;
+        if (protecting_town) {
+            if (mapCell->type != HERO)
+                continue;
+            hero* other = gpGame->GetHero(mapCell->extraInfo);
+            if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
+                continue;
+            if (static_cast<int>(cell->cost) > current_hero->currMobility)
+                continue;
+            point.is_critical = true;
+        }
+
+        point.x = cell->x;
+        point.y = cell->y;
+        point.z = cell->z;
+        point.move_cost = cell->cost;
+        if (point == current_hero->get_location())
+            continue;
+
+        if (g_oneUseFlags[mapCell->type]
+            && point.move_cost > friendlyDistances[
+                point.z * level_size + point.y * MAP_WIDTH
+                + point.x])
+            continue;
+        point.move_cost = cell->adjusted_cost;
+        if (hiring_hero)
+            point.move_cost = 10000;
+        if (!(GetMapExtra(point) & giCurPlayerBit)
+            && gpCurPlayer->numTowns > 0) {
+            if (explore_mode) {
+                point.value = 100000;
+            } else {
+                point.value = 100;
+            }
+        } else {
+            point.value = AI_value_of_event(current_hero, point,
+                                            point.move_cost);
+            if (point.value <= 0
+                && (point.value != 0 || current_value >= 0))
+                continue;
+        }
+        destinations.push_back(point);
+    }
+
+    if (!protecting_town)
+        check_holy_grail(current_hero, search_array, destinations,
+                         friendlyDistances);
+    delete[] friendlyDistances;
+    return current_value;
 }
 
 DC_ADDRESS(0x033404, 0x450)
@@ -3193,6 +3465,81 @@ static void mark_strategic_map(
                 += value;
         }
     }
+}
+
+// Dreamcast line 3539 calls type_point::operator!= after
+// FindAdjacentMonster. DC's monster and point locals both belong to function
+// scope; currentPathCell is reused after the refund. DC3510 groups the three
+// refund guards; its monster local is declared at 3531, after danger
+// accumulation.
+// Prices one candidate destination: a stop-on-trigger cell already revealed
+// to this player (its shroud bit) refunds the final step (move_cost re-based to last_point's
+// cost), the strategic map plus the path's barrier/danger fields give the
+// base value, an adjacent monster other than the path's own adds its event
+// value, and the hero's current path target scales the result by 1.5 (+20)
+// where anything else is scaled by Random(1,25)+75 percent.
+VA(0x0042f980, 0x2c9)
+DC_ADDRESS(0x033854, 0x1f6)
+MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
+DC_LOC(3498, 69)
+static int net_value_of_location(hero* current_hero, HeroDestination& destination,
+                       long* strategic_map, pathCell* path_cell,
+                       searchArray* search_array)
+{
+    type_point point = destination;
+    NewmapCell* cell = gpAdvManager->GetCell(point);
+    int type = cell->type;
+    if (cell->is_trigger && akAdvObjectTypeTraits[type].m_stopOnTrigger
+        && (GetMapExtra(point) & giCurPlayerBit)) {
+        point = path_cell->last_point;
+        destination.move_cost -= path_cell->cost;
+        // The refund changes the active path cell, not just its cost.
+        path_cell = search_array->get_cell(point, false);
+        destination.move_cost += path_cell->cost;
+    }
+
+    long value = get_danger_cell(strategic_map, point)
+        + path_cell->barrier_value;
+    if (path_cell->danger_value <= -500000000 && value >= 5000000)
+        path_cell->danger_value = -2500000;
+    if (value >= -500000000)
+        value += path_cell->danger_value;
+
+    type_point monster;
+    if (!akAdvObjectTypeTraits[type].m_stopOnTrigger) {
+        point = destination;
+        if (gpAdvManager->FindAdjacentMonster(point, monster, point)) {
+            if (path_cell->monster != monster
+                && value >= -500000000)
+                value += AI_value_of_event(current_hero, monster,
+                                           destination.move_cost);
+        }
+    }
+
+    if (destination.x == current_hero->targetX
+        && destination.y == current_hero->targetY
+        && destination.z == current_hero->targetZ) {
+        if (value < 0)
+            value = static_cast<float>(value) / kTargetDestinationScale;
+        else
+            value = static_cast<float>(value) * kTargetDestinationScale;
+        value += 20;
+        if (current_hero->target_is_critical) {
+            destination.is_critical = true;
+            return value;
+        }
+        return value;
+    }
+
+    int factor = Random(1, 25) + 75;
+    if (value <= 0)
+        value = 100.0 / factor * value;
+    else {
+        value = factor * value / 100;
+        if (value < 1)
+            value = 1;
+    }
+    return value;
 }
 
 DC_ADDRESS(0x033a4c, 0x2ac)
@@ -3466,346 +3813,6 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     current_hero->target_distance = static_cast<unsigned short>(best_distance);
     delete[] strategicMap;
     return raw_value;
-}
-
-// The nine functions below are located by the callee-fingerprint join against
-// Dreamcast call targets: for each retail carve row the cross-unit resolved
-// calls (homm3 sema disasm) form a set that matches a unique ai_player DC
-// callee-set through the RVA scramble. Reciprocal-best pairs; sizes carve-exact
-// from config/retail/functions.tsv.
-//   0x2edd0 find_all_destinations - 7 shared (game::GetTownId, CheckDoMain,
-//           AI_value_of_event, hero::is_in_patrol_radius, ...), marginR=12.
-//   0x2f570 mark_destinations - searchArray ctor/dtor + is_in_patrol_radius +
-//           type_point::is_valid (6 shared), marginD=7, r=1.10.
-//   0x2f980 net_value_of_location - Random + advManager::FindAdjacentMonster
-//           are each unique to this fn in both dc-xref and retail (proof).
-//   0x2fc50 attempt_step - NewmapCell::cell_is_trigger, ::get_map_object and
-//           hero::can_summon_boat are all unique-callee proofs.
-//   0x30f80 AI_build_ship - game::CreateBoat + hero::belongs_to_human unique.
-//   0x31800 consider_hiring - town::hire unique + 5 more (searchArray, town::*).
-//   0x336c0 AI_get_value_of_artifact - hero::GetFirstAidFactor unique.
-//   0x33c60 get_full_value - armyGroup::GetArmyLuck/GetArmyMorale and
-//           type_spellvalue::get_best_spell_value all unique to this fn.
-//   0x33fe0 AI_swap_artifacts - 4 backpack callees (equip/remove_artifact,
-//           get_last_backpack_index, remove_backpack_artifact), r=1.03.
-// E:\gamedcs\ai_player.cpp:3225
-// Builds the candidate-destination list: every visited search cell that is
-// a trigger (or an unexplored tile while the player still has towns) inside
-// the patrol radius becomes a HeroDestination - valued 100/100000 for
-// exploration or by AI_value_of_event, cost-adjusted, with one-use objects
-// left to a friendly hero who reaches them more cheaply. Inside a town only enemy
-// heroes within this turn's movement qualify (is_critical). The tail adds
-// the player's puzzle-guess grail spot, valued 5000000 under the build-grail
-// victory or as the Holy Grail artifact otherwise. Returns the danger under
-// the hero (mark_destinations' result).
-// Dreamcast proves push_back itself; do not replace it with insert.
-// Forward prototypes: all three bodies sit later in RVA order.
-static long mark_destinations(hero* current_hero, long max_distance,
-                             searchArray* search_array,
-                             unsigned short* friendly_distances,
-                             type_search_type search_type);
-int AI_value_of_event(const hero* current_hero, type_point point,
-                      long& move_cost);
-
-// DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
-// extraction; DC 3300 is one if scope, so the trigger/explored test is one
-// condition. Retail loads MAP_WIDTH first for level_size where
-// mark_destinations' W*H loads MAP_HEIGHT first, hence H*W here. Byte-flat
-// probes: a while loop for j, function-scope cell/mapCell, a nested trigger
-// test.
-VA(0x0042edd0, 0x79b)
-DC_ADDRESS(0x033038, 0x3ca)
-MAC_ADDRESS(0x031f7c, 0x558)  // anchor-callee + arity
-DC_LOC(3225, 157)
-static long find_all_destinations(hero* current_hero, searchArray* search_array,
-                                std::vector<HeroDestination>& destinations,
-                                long max_distance, bool hiring_hero,
-                                bool allow_spells,
-                                bool explore_mode)
-{
-    HeroDestination point;
-    long current_value;
-    bool protecting_town;
-    long level_size;
-
-    level_size = MAP_HEIGHT * MAP_WIDTH;
-    int levelCells = gpGame->GetNumMapLevels() * level_size;
-    unsigned short* friendlyDistances = new unsigned short[levelCells];
-    memset(friendlyDistances, -1, levelCells * sizeof(unsigned short));
-
-    type_search_type searchType;
-    if (allow_spells) {
-        searchType = const_AI_search;
-    } else {
-        searchType = const_AI_alternate_search;
-    }
-    current_value = mark_destinations(
-        current_hero, max_distance, search_array, friendlyDistances,
-        searchType);
-
-    protecting_town = false;
-    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                                    current_hero->mapZ);
-    if (townId >= 0) {
-        town* currentTown = gpGame->GetTown(townId);
-        if (currentTown->threatening_heroes > 0) {
-            protecting_town = true;
-            if (currentTown->threatening_heroes > 1) {
-                delete[] friendlyDistances;
-                return current_value;
-            }
-        }
-    }
-
-    for (long j = search_array->get_visited_count(); j-- != 0;) {
-        pathCell* cell = search_array->get_visited_cell(j);
-        if (!allow_spells && cell->cost < cell->adjusted_cost)
-            continue;
-        NewmapCell* mapCell = gpAdvManager->GetCell(*cell);
-        if (!mapCell->is_trigger
-            && ((GetMapExtra(*cell) & giCurPlayerBit)
-                || gpCurPlayer->numTowns == 0))
-            continue;
-        if (!current_hero->is_in_patrol_radius(*cell))
-            continue;
-        gpAdvManager->advWindow->animate_bottom_view(false);
-        CheckDoMain(0, 0);
-
-        point.is_critical = false;
-        if (protecting_town) {
-            if (mapCell->type != HERO)
-                continue;
-            hero* other = gpGame->GetHero(mapCell->extraInfo);
-            if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
-                continue;
-            if (static_cast<int>(cell->cost) > current_hero->currMobility)
-                continue;
-            point.is_critical = true;
-        }
-
-        point.x = cell->x;
-        point.y = cell->y;
-        point.z = cell->z;
-        point.move_cost = cell->cost;
-        if (point == current_hero->get_location())
-            continue;
-
-        if (g_oneUseFlags[mapCell->type]
-            && point.move_cost > friendlyDistances[
-                point.z * level_size + point.y * MAP_WIDTH
-                + point.x])
-            continue;
-        point.move_cost = cell->adjusted_cost;
-        if (hiring_hero)
-            point.move_cost = 10000;
-        if (!(GetMapExtra(point) & giCurPlayerBit)
-            && gpCurPlayer->numTowns > 0) {
-            if (explore_mode) {
-                point.value = 100000;
-            } else {
-                point.value = 100;
-            }
-        } else {
-            point.value = AI_value_of_event(current_hero, point,
-                                            point.move_cost);
-            if (point.value <= 0
-                && (point.value != 0 || current_value >= 0))
-                continue;
-        }
-        destinations.push_back(point);
-    }
-
-    if (!protecting_town)
-        check_holy_grail(current_hero, search_array, destinations,
-                         friendlyDistances);
-    delete[] friendlyDistances;
-    return current_value;
-}
-
-// Seeds the hero's own search, then for every OTHER hero of the current
-// player seeds a friendly allied search from that hero's path target (or
-// position when the target is invalid) and folds each visited cell's cost
-// plus the friend's remaining-target cost into the friendly-distance map,
-// clipped to that friend's patrol radius. Returns the danger under the
-// hero's feet.
-// A type_point built from three fresh coordinates is a constructor call,
-// not three field assignments: the constructor lets VC6 merge the two
-// fields that share the +2 word into retail's single clear-then-or, where
-// field stores apply the bitfield xor-trick to each one. Rejected: assigning
-// `type_point(a, b, c)` into an existing local (a copy through a temporary),
-// and the constructor form on `point`, which retail reassigns in the
-// is_valid arm and so declares uninitialised.
-// DC lines 3060/3078 read the hero through get_location for the danger
-// query and the seed; Complete expands both into separate point temporaries
-// at entry. DC line 3053 names level_size; line 3054 calls GetNumMapLevels
-// and multiplies by it, then drops the product (the indexed distance map
-// keeps its single-level stride). DC 3102 builds the friend's cell point as
-// an unnamed get_cell argument from its coordinates, and 3109..3115 fill the
-// function-scope point field by field from the path target, then the
-// position; get_target()/get_location() accessors for the friend are lower.
-// DC 3141 and retail test the FRIEND's patrol radius (r9/esi), not the
-// current hero's; DC 3095/3096 are separate rows for the hero id and
-// GetHero; DC 3144 forms the distance-slot address before 3146's cost.
-// Lower or flat: inlining movePoints, DC local names, point-first
-// declarations and a named friendPoint.
-VA(0x0042f570, 0x40e)
-DC_ADDRESS(0x032a84, 0x3ac)
-MAC_ADDRESS(0x03180c, 0x4b4)  // anchor-callee + arity
-DC_LOC(3044, 111)
-static long mark_destinations(hero* current_hero, long max_distance,
-                             searchArray* search_array,
-                             unsigned short* friendly_distances,
-                             type_search_type search_type)
-{
-    long level_size = MAP_WIDTH * MAP_HEIGHT;
-    // DC 3054 evaluates the whole-map cell count and discards it; the
-    // inline accessor leaves no retail code but stays in the body.
-    long mapSize = gpGame->GetNumMapLevels() * level_size;
-    searchArray friendly_search;
-    long movePoints = current_hero->currMobility;
-    long heroDanger;
-    type_point point;
-    NewmapCell* map_cell;
-    heroDanger = search_array->get_danger_value(
-        current_hero->get_location());
-    gpAdvManager->advWindow->animate_bottom_view(false);
-    search_array->SeedPosition(current_hero, current_hero->get_location(),
-                               type_point(-1, -1, -1),
-                               max_distance,
-                               (current_hero->flags >> 18) & 1, search_type,
-                               movePoints, false);
-    // DC 3090 looks up the hero's own search cell and drops the result;
-    // the inline lookup leaves no retail code (byte-flat).
-    search_array->get_cell(
-        type_point(current_hero->mapX, current_hero->mapY, current_hero->mapZ), false);
-
-    for (int i = 0; i < gpCurPlayer->numHeroes; ++i) {
-        int heroId = gpCurPlayer->heroes[i];
-        hero* friendly = gpGame->GetHero(heroId);
-        if (friendly == current_hero)
-            continue;
-        pathCell* friendCell = search_array->get_cell(
-            type_point(friendly->mapX, friendly->mapY, friendly->mapZ), false);
-        if (!friendCell->visited)
-            continue;
-
-        point.x = friendly->targetX;
-        point.y = friendly->targetY;
-        point.z = friendly->targetZ;
-        unsigned short extraCost;
-        if (!point.is_valid()) {
-            point.x = friendly->mapX;
-            point.y = friendly->mapY;
-            point.z = friendly->mapZ;
-            extraCost = 0;
-        } else {
-            // Retail bug: the test is the reverse of AI_choose_destination's
-            // remaining-distance tail. A target beyond this turn's movement
-            // adds nothing; a nearer one wraps the unsigned difference.
-            extraCost = friendly->target_distance;
-            if (extraCost > friendly->currMobility)
-                extraCost = 0;
-            else
-                extraCost -= friendly->currMobility;
-        }
-
-        map_cell = gpAdvManager->GetCell(point);
-        gpAdvManager->advWindow->animate_bottom_view(false);
-        friendly_search.SeedPosition(
-            friendly, point, type_point(-1, -1, -1),
-            friendly->maxMobility,
-            map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
-            friendly->maxMobility, false);
-
-        for (int j = static_cast<int>(friendly_search.get_visited_count());
-             j-- != 0;) {
-            pathCell* visited = friendly_search.get_visited_cell(j);
-            if (friendly->is_in_patrol_radius(*visited)) {
-                unsigned short* distance = &friendly_distances[
-                    visited->z * level_size
-                    + visited->y * MAP_WIDTH + visited->x];
-                unsigned short cost = visited->cost + extraCost;
-                if (cost < *distance)
-                    *distance = cost;
-            }
-        }
-    }
-    return heroDanger;
-}
-
-// Dreamcast line 3539 calls type_point::operator!= after
-// FindAdjacentMonster. DC's monster and point locals both belong to function
-// scope; currentPathCell is reused after the refund. DC3510 groups the three
-// refund guards; its monster local is declared at 3531, after danger
-// accumulation.
-// Prices one candidate destination: a stop-on-trigger cell already revealed
-// to this player (its shroud bit) refunds the final step (move_cost re-based to last_point's
-// cost), the strategic map plus the path's barrier/danger fields give the
-// base value, an adjacent monster other than the path's own adds its event
-// value, and the hero's current path target scales the result by 1.5 (+20)
-// where anything else is scaled by Random(1,25)+75 percent.
-VA(0x0042f980, 0x2c9)
-DC_ADDRESS(0x033854, 0x1f6)
-MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
-DC_LOC(3498, 69)
-static int net_value_of_location(hero* current_hero, HeroDestination& destination,
-                       long* strategic_map, pathCell* path_cell,
-                       searchArray* search_array)
-{
-    type_point point = destination;
-    NewmapCell* cell = gpAdvManager->GetCell(point);
-    int type = cell->type;
-    if (cell->is_trigger && akAdvObjectTypeTraits[type].m_stopOnTrigger
-        && (GetMapExtra(point) & giCurPlayerBit)) {
-        point = path_cell->last_point;
-        destination.move_cost -= path_cell->cost;
-        // The refund changes the active path cell, not just its cost.
-        path_cell = search_array->get_cell(point, false);
-        destination.move_cost += path_cell->cost;
-    }
-
-    long value = get_danger_cell(strategic_map, point)
-        + path_cell->barrier_value;
-    if (path_cell->danger_value <= -500000000 && value >= 5000000)
-        path_cell->danger_value = -2500000;
-    if (value >= -500000000)
-        value += path_cell->danger_value;
-
-    type_point monster;
-    if (!akAdvObjectTypeTraits[type].m_stopOnTrigger) {
-        point = destination;
-        if (gpAdvManager->FindAdjacentMonster(point, monster, point)) {
-            if (path_cell->monster != monster
-                && value >= -500000000)
-                value += AI_value_of_event(current_hero, monster,
-                                           destination.move_cost);
-        }
-    }
-
-    if (destination.x == current_hero->targetX
-        && destination.y == current_hero->targetY
-        && destination.z == current_hero->targetZ) {
-        if (value < 0)
-            value = static_cast<float>(value) / kTargetDestinationScale;
-        else
-            value = static_cast<float>(value) * kTargetDestinationScale;
-        value += 20;
-        if (current_hero->target_is_critical) {
-            destination.is_critical = true;
-            return value;
-        }
-        return value;
-    }
-
-    int factor = Random(1, 25) + 75;
-    if (value <= 0)
-        value = 100.0 / factor * value;
-    else {
-        value = factor * value / 100;
-        if (value < 1)
-            value = 1;
-    }
-    return value;
 }
 
 void AI_set_hero_bonuses(hero* our_hero);
