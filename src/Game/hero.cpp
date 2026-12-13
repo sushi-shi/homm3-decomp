@@ -464,11 +464,15 @@ bool InitializeHeroSpecificAbilitiesTable()
         return false;
     }
 
-    for (int i = 2; i < kNumHeroes + 2; i++) {
-        const TSpreadsheetResource::TStringVector& row = text->GetRow(i);
-        g_heroSpecificAbilitiesImp[i - 2].m_shortText = row[0];
-        g_heroSpecificAbilitiesImp[i - 2].m_mediumText = row[1];
-        g_heroSpecificAbilitiesImp[i - 2].m_longText = row[2];
+    int row = 0;
+    row += 2;
+    for (int i = 0; i < kNumHeroes; i++) {
+        const TSpreadsheetResource::TStringVector& values = text->GetRow(row);
+        THeroSpecificAbility& ability = g_heroSpecificAbilitiesImp[i];
+        ability.m_shortText = values[0];
+        ability.m_mediumText = values[1];
+        ability.m_longText = values[2];
+        row++;
     }
     return true;
 }
@@ -510,24 +514,35 @@ static bool initialize_move_constants()
         return false;
     }
 
+    int row = 2;
     int i;
-    for (i = 0; i <= 20; ++i)
-        move_constants.m_land[i] = atoi(resource->GetRow(i + 2)[1]);
-
-    int* seaMovement = move_constants.m_sea;
-    for (int row = 2; row < 2 + kNumMasteries; ++row, ++seaMovement) {
-        const TSpreadsheetResource::TStringVector& values =
-            resource->GetRow(row);
-        *seaMovement = atoi(values[3]);
+    const TSpreadsheetResource::TStringVector* values;
+    for (i = 0; i <= 20; i++) {
+        values = &resource->GetRow(row);
+        move_constants.m_land[i] = atoi((*values)[1]);
+        row++;
     }
 
-    i = 2;
-    move_constants.m_equestriansGlovesBonus = atoi(resource->GetRow(i++)[5]);
-    move_constants.m_bootsOfSpeedBonus = atoi(resource->GetRow(i++)[5]);
-    move_constants.m_oceanGuidanceBonus = atoi(resource->GetRow(i++)[5]);
-    move_constants.m_seaCaptainsHatBonus = atoi(resource->GetRow(i++)[5]);
-    stables_bonus = atoi(resource->GetRow(i++)[5]);
-    move_constants.m_lighthouseBonus = atoi(resource->GetRow(i)[5]);
+    row = 2;
+    for (i = 0; i < kNumMasteries; i++) {
+        values = &resource->GetRow(row);
+        move_constants.m_sea[i] = atoi((*values)[3]);
+        row++;
+    }
+
+    row = 2;
+    values = &resource->GetRow(row++);
+    move_constants.m_equestriansGlovesBonus = atoi((*values)[5]);
+    values = &resource->GetRow(row++);
+    move_constants.m_bootsOfSpeedBonus = atoi((*values)[5]);
+    values = &resource->GetRow(row++);
+    move_constants.m_oceanGuidanceBonus = atoi((*values)[5]);
+    values = &resource->GetRow(row++);
+    move_constants.m_seaCaptainsHatBonus = atoi((*values)[5]);
+    values = &resource->GetRow(row++);
+    stables_bonus = atoi((*values)[5]);
+    values = &resource->GetRow(row++);
+    move_constants.m_lighthouseBonus = atoi((*values)[5]);
 
     ResourceManager::Dispose(resource);
     return true;
@@ -552,19 +567,23 @@ bool initialize_ballistics_table()
     }
 
     int i;
-    for (i = 0; i < 4; ++i) {
+    int level;
+    int row = 0;
+    int column;
+    row += 2;
+    for (i = 0; i < 4; i++) {
         const TSpreadsheetResource::TStringVector& values =
-            resource->GetRow(i + 2);
-        int column = 2;
+            resource->GetRow(row);
+        column = 2;
         g_ballisticsTraitsTable[i].chance_to_hit_main_building = atoi(values[column++]);
         g_ballisticsTraitsTable[i].chance_to_hit_tower = atoi(values[column++]);
         g_ballisticsTraitsTable[i].chance_to_hit_drawbridge = atoi(values[column++]);
         g_ballisticsTraitsTable[i].chance_to_hit_wall = atoi(values[column++]);
         g_ballisticsTraitsTable[i].shots = atoi(values[column++]);
-        int level;
-        for (level = 0; level < 3; ++level)
+        for (level = 0; level < 3; level++)
             g_ballisticsTraitsTable[i].chance_to_inflict_damage[level] =
                 atoi(values[column++]);
+        row++;
     }
 
     ResourceManager::Dispose(resource);
@@ -1876,8 +1895,10 @@ MAC_ADDRESS(0x0f5d3c, 0x554)
 DC_LOC(1732, 95)
 void hero::Deallocate(bool bGameLoaded, bool remote_move)
 {
+    int i;
+    int townId;
     bool wasTownGarrison = false;
-    int townId = gpGame->GetTownId(mapX, mapY, mapZ);
+    townId = gpGame->GetTownId(mapX, mapY, mapZ);
     if (townId >= 0) {
         town* visited = gpGame->GetTown(townId);
         if (visited->garrisonHero == id) {
@@ -1887,17 +1908,16 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (bGameLoaded && !remote_move) {
-        CMCDeadHero change(id, get_location());
-        SendMapChange(&change);
+        SendMapChange(&CMCDeadHero(id, get_location()));
         gpGame->record_hide_hero(this, -1, wasTownGarrison);
     }
 
     int oldOwner = playerOwner;
-    playerData* player = &gpGame->player[oldOwner];
-    if (bGameLoaded) {
+    playerData* player = &gpGame->player[playerOwner];
+    if (bGameLoaded)
         gpAdvManager->MobilizeCurrHero(0, false, true);
+    if (bGameLoaded)
         gpAdvManager->HideRoute(0, 0, 0);
-    }
 
     if (flags & HERO_FLAG_IN_BOAT) {
         gpGame->GetHeroBoat(id, true)->allocated = 0;
@@ -1907,13 +1927,13 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     type_obscuring_object::restore_cell();
 
     if (!gbSurrenderWin) {
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++)
-            heroArmy.Dismiss(slot);
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
+            heroArmy.Dismiss(i);
     }
 
     int pos = player->FindHero(id);
     if (pos >= 0) {
-        for (int i = pos; i < player->numHeroes - 1; i++)
+        for (i = pos; i < player->numHeroes - 1; i++)
             player->heroes[i] = player->heroes[i + 1];
         player->heroes[player->numHeroes - 1] = eHeroNone;
         player->numHeroes--;
@@ -1931,29 +1951,28 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     if (gbRetreatWin || gbSurrenderWin) {
         int slot = Random(0, 1);
         int other = gpGame->player[playerOwner].recruits[slot];
-        if (other != -1) {
-            if (gpGame->heroPool[other].flags & HERO_FLAG_FLED_TO_TAVERN) {
-                slot = 1 - slot;
-                other = gpGame->player[playerOwner].recruits[slot];
-            }
-            if (other != -1 && gpGame->heroAllocInfo[other] == HERO_AVAILABILITY_RESERVED)
-                gpGame->heroAllocInfo[other] = -1;
+        if (other != -1
+            && (gpGame->heroPool[other].flags & HERO_FLAG_FLED_TO_TAVERN)) {
+            slot = 1 - slot;
+            other = gpGame->player[playerOwner].recruits[slot];
         }
+        if (other != -1 && gpGame->heroAllocInfo[other] == HERO_AVAILABILITY_RESERVED)
+            gpGame->heroAllocInfo[other] = -1;
         gpGame->player[playerOwner].recruits[slot] = id;
         gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_RESERVED;
         flags |= HERO_FLAG_FLED_TO_TAVERN;
     }
 
     if (gbInCampaign) {
-        switch (gpGame->sCampaign.getCurrentCampaign()) {
+        SCampaign* campaign = &gpGame->sCampaign;
+        switch (campaign->getCurrentCampaign()) {
         case CAMPAIGN_BLOOD:
             if (portrait == DEALLOCATE_KEPT_PORTRAIT)
                 gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_RESERVED;
             break;
         case CAMPAIGN_FIRE:
             if (id == eHeroLordHaartLich)
-                gpGame->heroAllocInfo[eHeroLordHaartLich] =
-                    HERO_AVAILABILITY_RESERVED;
+                gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_RESERVED;
             break;
         }
     }
@@ -2009,17 +2028,20 @@ DC_LOC(1862, 20)
 int hero::GetLevel(int iExperience)
 {
     int heroLevel;
+    int total;
+    int increment;
     for (heroLevel = 1; heroLevel <= 12; heroLevel++) {
         if (iExperience < g_experienceForLevel[heroLevel - 1])
             return heroLevel - 1;
     }
-    int total = g_experienceForLevel[11];
-    int increment =
-        static_cast<int>((total - g_experienceForLevel[10]) * 1.2);
-    total += increment;
-    for (heroLevel = 13; iExperience >= total; heroLevel++) {
+    increment = static_cast<int>(
+        (g_experienceForLevel[11] - g_experienceForLevel[10]) * 1.2);
+    total = g_experienceForLevel[11] + increment;
+    heroLevel = 13;
+    while (iExperience >= total) {
         increment = static_cast<int>(increment * 1.2);
         total += increment;
+        heroLevel++;
     }
     return heroLevel - 1;
 }
@@ -5716,11 +5738,11 @@ DC_LOC(5424, 22)
 int hero::GetVisibility() const
 {
     DATA(0x0063e9d8) static const int SSScoutingRange[kNumMasteries] = { 5, 6, 7, 8 };
-    int visibility = SSScoutingRange[get_secondary_skill(eSecSkillScouting)];
-    if (get_secondary_skill(eSecSkillScouting) > 0) {
+    int visibility = SSScoutingRange[SSLevel[eSecSkillScouting]];
+    if (SSLevel[eSecSkillScouting] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillScouting)
-            visibility = (Level * 0.05f + 1.0f) * visibility;
+            visibility = visibility * (Level * 0.05f + 1.0f);
     }
     if (IsWieldingArtifact(eArtifactSpeculum))
         visibility++;
@@ -5762,8 +5784,8 @@ float hero::GetOffenseFactor() const
 {
     DATA(0x0063e9f8) static const float offense_factor[kNumMasteries] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
-    float factor = offense_factor[get_secondary_skill(eSecSkillOffense)];
-    if (get_secondary_skill(eSecSkillOffense) > 0) {
+    float factor = offense_factor[SSLevel[eSecSkillOffense]];
+    if (SSLevel[eSecSkillOffense] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillOffense)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5779,8 +5801,8 @@ float hero::GetDefenseFactor() const
 {
     DATA(0x0063ea08) static const float defense_factor[kNumMasteries] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
-    float factor = defense_factor[get_secondary_skill(eSecSkillDefense)];
-    if (get_secondary_skill(eSecSkillDefense) > 0) {
+    float factor = defense_factor[SSLevel[eSecSkillDefense]];
+    if (SSLevel[eSecSkillDefense] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDefense)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5797,11 +5819,11 @@ DC_LOC(5542, 19)
 int hero::GetEstatesBonus() const
 {
     DATA(0x0063ea18) static const int estates_bonus[kNumMasteries] = { 0, 125, 250, 500 };
-    int bonus = estates_bonus[get_secondary_skill(eSecSkillEstates)];
-    if (get_secondary_skill(eSecSkillEstates) > 0) {
+    int bonus = estates_bonus[SSLevel[eSecSkillEstates]];
+    if (SSLevel[eSecSkillEstates] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates) {
-            bonus = static_cast<int>((Level * 0.05f + 1.0f) * bonus);
+            bonus = bonus * (Level * 0.05f + 1.0f);
         }
     }
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilityResource
@@ -5913,13 +5935,13 @@ float hero::GetLogisticsFactor() const
 {
     DATA(0x0063ea68) static const float logistics_factor[kNumMasteries] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
-    float factor = logistics_factor[get_secondary_skill(eSecSkillLogistics)];
-    if (get_secondary_skill(eSecSkillLogistics) > 0) {
+    float factor = logistics_factor[SSLevel[eSecSkillLogistics]];
+    if (SSLevel[eSecSkillLogistics] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLogistics)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return factor + 1.0f;
+    return 1.0f + factor;
 }
 
 DC_ADDRESS(0x0d49f0, 0x4e)
@@ -5978,13 +6000,13 @@ float hero::GetFirstAidFactor() const
 {
     DATA(0x0063ea98) static const float firstaid_factor[kNumMasteries] =
         { 0.0f, 1.0f, 2.0f, 3.0f };
-    float factor = firstaid_factor[get_secondary_skill(eSecSkillFirstAid)];
-    if (get_secondary_skill(eSecSkillFirstAid) > 0) {
+    float factor = firstaid_factor[SSLevel[eSecSkillFirstAid]];
+    if (SSLevel[eSecSkillFirstAid] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillFirstAid)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return factor + 1.0f;
+    return 1.0f + factor;
 }
 
 VA(0x004e4990, 0x3F6)
@@ -6590,20 +6612,28 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
         case eSpellStoneSkin:
         case eSpellPrayer:
         case eSpellHaste:
-            return spell_bonus[target_level];
+            bonus = spell_bonus[target_level];
+            break;
         case eSpellSlayer:
-            return slayer_bonus[target_level];
+            bonus = slayer_bonus[target_level];
+            break;
         case eSpellFortune:
-            return 3 - value;
+            bonus = 3 - value;
+            break;
         case eSpellFireWall:
-            return value;
+            bonus = value;
+            break;
         case eSpellDisruptingRay:
-            return 2;
+            bonus = 2;
+            break;
         case eSpellMagicArrow:
-            return value >> 1;
+            bonus = value >> 1;
+            break;
+        default:
+            bonus = static_cast<int>(
+                ceil(value * (Level / (target_level + 1)) * 0.03));
+            break;
         }
-        bonus = static_cast<int>(
-            ceil(Level / (target_level + 1) * value * 0.03));
     }
     return bonus;
 }
