@@ -2962,7 +2962,9 @@ MAC_ADDRESS(0x215ad8, 0x14)
 DC_LOC(3037, 4)
 void CTurnDuration::Clear()
 {
-    m_nextWarning = m_lastWarned = m_turnStartTime = 0;
+    m_turnStartTime = 0;
+    m_lastWarned = 0;
+    m_nextWarning = 0;
 }
 
 VA(0x00557d70, 0x14)
@@ -2982,7 +2984,8 @@ DC_LOC(3050, 18)
 void CTurnDuration::Start()
 {
     if (IsOn()) {
-        m_lastWarned = m_turnStartTime = GameTime::Get();
+        m_turnStartTime = GameTime::Get();
+        m_lastWarned = m_turnStartTime;
         m_nextWarning = 0;
         if (m_currDuration > 60000)
             m_nextWarning = m_currDuration / 4;
