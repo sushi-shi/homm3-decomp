@@ -1988,7 +1988,7 @@ public:
             numStates = 1;
         if (numStates < currentState) {
             currentState = numStates;
-            oldState = numStates;
+            oldState = currentState;
         }
     }
 
@@ -2088,8 +2088,8 @@ public:
     {
         if (!m_save)
             return;
-        m_save->Save(x + parentWindow->x,
-                     y + parentWindow->y);
+        m_save->Save(parentWindow->x + x,
+                     parentWindow->y + y);
     }
 
     // singleselectionwindow.cpp:1693. DC1695 calls the bitmap-object Draw
@@ -2100,8 +2100,8 @@ public:
     {
         m_save->Draw(0, 0, width, height,
                      gpWindowManager->screenBitmap,
-                     x + parentWindow->x,
-                     y + parentWindow->y, false);
+                     parentWindow->x + x,
+                     parentWindow->y + y, false);
     }
 
     CChatSave* m_save;  // +0x50
