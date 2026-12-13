@@ -1619,11 +1619,20 @@ objects or to functions that can already win.
    address, discard its alternatives that cannot supply it. A losing
    copy can still affect the sort. Repeat until stable. The JSON
    records the address or intervening slot behind each exclusion.
-5. Count each choice's contributions before the first and, if needed,
+5. Two moves that pass their individual bounds can still reverse two
+   methods by moving both into the intervening gap. For pairs whose
+   original order agrees with SoD, exclude these joint choices. In
+   `positions.json` each `incompatible` triple lists this group's gap,
+   the other group root and its conflicting gap. Enumerate within
+   each connected set of conflicts and keep unrelated sets separate.
+   The change count still charges every changed decision in the set.
+6. Count each choice's contributions before the first and, if needed,
    second pivot. Sum the hidden choices that satisfy both midpoint
    equations and the change limit. If a projected winner cannot lie
    on any complete path, reject all those completions together. Only
    a full sort with one position per parent can establish a solution.
+
+#### Refreshed debug object snapshot
 
 The [vector calls](od-structure.md#vector-insertions) change five
 inline identities on the 8,845-entry snapshot. The refreshed input
@@ -1661,3 +1670,35 @@ second move depended on the incorrect sprite pairing at 0x443440.
 Its removal illustrates why even a useful winner change requires
 independent source evidence. Five or more decisions, different
 emission sites, keys, membership and fold groups remain open.
+
+#### Checked-in debug ledger at 4d6887d09
+
+The six follow-up cleanups preserve the keys, selection kinds, order
+and normalized symbol names of all 7,445 game rows. The checked-in
+debug ledger gives a different set of pairs from the refreshed object
+snapshot. Omit `--od-ledger matched.tsv` above to use that ledger.
+Keep results from the two sets separate.
+
+Of 2,238 alternatives for 511 inline parents, 1,299 cross an agreed
+anchor, 433 fail address bounds and three describe a swap twice.
+This fixes 1,768 of 1,998 positions within the model and leaves
+230 parents in 226 decisions. Before enforcing joint order,
+379,880 projected sorts exclude all 2,335,757,336 assignments with
+up to four changes. The 124 incompatible pairs connect those decisions
+into 168 independent sets, reducing that bound to 2,320,890,175.
+
+The distinction matters for the spell vector. With 4422 in the
+middle, only 12 of 2,201,284,136 assignments chose the required
+`vector<SpellID>::operator=` at slot 3999 for 0x50ac00. All 12 moved
+the artifact insertion from customcampaign to combat manager and the
+spell insertion from mapcell to events. All also put the point-vector
+resize ahead of the artifact-vector assignment. Both game.obj
+(sections 824 and 828) and SoD (0x5654c0 and 0x565760) place the
+assignment first. The joint order check rejects all 12 without a sort.
+This holds for that midpoint and change bound. Other first copies or
+changes to the input membership can change the conclusion.
+
+With `--all-copies --independent --relax-order --max-changes 1` the
+solver also considered later recorded emitters and individual members
+of the three inferred groups. All 2,116 assignments failed within 760
+projected sorts.

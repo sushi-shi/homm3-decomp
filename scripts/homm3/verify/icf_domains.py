@@ -255,6 +255,57 @@ def propagate(array, labels, info, choices, *, independent=False):
             return groups, layout, rounds, removed
         rounds += 1
 
+def incompatible_pairs(array, info, choices, layout):
+    """Two individually allowed moves can reverse the order of a pair
+    when both move into the intervening gap. Test their joint positions."""
+    arrivals = defaultdict(list)
+    for i, tag in zip(layout.slots, layout.owners):
+        if not tag or tag[0] == tag[1] or i not in choices:
+            continue
+        m = array[i].module
+        if info[i].get("placement") == m and array[tag[1]].module == m:
+            arrivals[m].append((i, info[i]["od"], tag))
+    forbidden = set()
+    for rows in arrivals.values():
+        for j, (i, va, a) in enumerate(rows):
+            for k, vb, b in rows[:j]:
+                if i < k and va < vb and a[0] != b[0]:
+                    forbidden.add(tuple(sorted((a, b))))
+    return sorted(forbidden)
+
+
+def connected_choices(opts, forbidden):
+    """Enumerate only inside a connected set of order constraints.
+    Unrelated decisions stay factored, even in a very large search."""
+    graph = defaultdict(set)
+    conflicts = defaultdict(set)
+    for a, b in forbidden:
+        graph[a[0]].add(b[0])
+        graph[b[0]].add(a[0])
+        conflicts[a].add(b)
+        conflicts[b].add(a)
+    done = set()
+    for root in opts:
+        if root in done:
+            continue
+        component = {root}
+        pending = [root]
+        while pending:
+            for other in graph[pending.pop()] - component:
+                component.add(other)
+                pending.append(other)
+        done.update(component)
+        rows = [frozenset()]
+        for i in sorted(component):
+            rows = [picked | {tag} for picked in rows for tag in opts[i]
+                    if picked.isdisjoint(conflicts[tag])]
+        yield rows
+
+
+def cost(picked):
+    return sum(i != gap for i, gap in picked)
+
+
 def pivots(stream, owners, choices, changes):
     """Count positions before each possible midpoint without enumerating
     assignments. A nested call sees the same optional rows on the left."""
@@ -305,20 +356,24 @@ def split_cases(keys, layout, choices, folds, changes=None):
             yield j, stream, j, outer, (0, Counter())
 
 
-def masks(opts, visible, outer, inner, changes):
+def masks(blocks, visible, outer, inner, changes):
     """Sum hidden alternatives by both midpoint weights. Count only the
     visible masks admitting at least one hidden completion."""
-    order = sorted(opts, key=lambda group: group not in visible)
-    n = len(visible)
-    rows = [[(tag, outer[1][tag], inner[1][tag]) for tag in opts[root]] for root in order]
+    def hidden(block):
+        return all(i not in visible for i, gap in block[0])
+
+    order = sorted(blocks, key=hidden)
+    n = sum(not hidden(block) for block in order)
+    rows = [[(tags, sum(outer[1][t] for t in tags), sum(inner[1][t] for t in tags),
+              cost(tags) if changes is not None else 0) for tags in block] for block in order]
 
     @cache
     def unchanged(start, stop):
         # A nonempty suffix with zero budget can only keep the original
         # positions. The count below already rejects a forced move there.
         original = [row[0] for row in rows[start:stop]]
-        return ({t for t, _, _ in original}, sum(u for _, u, _ in original),
-                sum(v for _, _, v in original))
+        return (set().union(*(row[0] for row in original)), sum(row[1] for row in original),
+                sum(row[2] for row in original))
 
     @cache
     def count(k, a, b, left):
@@ -328,9 +383,8 @@ def masks(opts, visible, outer, inner, changes):
             ok = int(a == b == 0)
             return ok, ok
         trials = ways = 0
-        for tag, u, v in rows[k]:
-            cost = int(changes is not None and tag[0] != tag[1])
-            partial, total = count(k + 1, a - u, b - v, left - cost)
+        for _, u, v, edits in rows[k]:
+            partial, total = count(k + 1, a - u, b - v, left - edits)
             trials += partial
             ways += total
         return (trials if k < n else int(ways > 0)), ways
@@ -345,20 +399,19 @@ def masks(opts, visible, outer, inner, changes):
             kept, u, v = unchanged(k, stop)
             yield picked | kept, ways, (a - u, b - v, left)
         else:
-            for tag, u, v in rows[k]:
-                cost = int(changes is not None and tag[0] != tag[1])
-                yield from select(k + 1, a - u, b - v, left - cost, stop, picked | {tag})
+            for tags, u, v, edits in rows[k]:
+                yield from select(k + 1, a - u, b - v, left - edits, stop, picked | tags)
 
     def completions(needs, picked):
         return select(n, *needs, len(rows), picked)
 
-    defaults = {opts[root][0] for root in order[n:]}
+    defaults = set().union(*(block[0] for block in order[n:]))
     needed = outer[0], inner[0], changes or 0
     trials, ways = count(0, *needed)
     return trials, ways, select(0, *needed, n, set()), defaults, completions
 
 
-def projection(layout, keys, folds, stream, pivot, opts, outer, inner, changes):
+def projection(layout, keys, folds, stream, pivot, opts, outer, inner, changes, blocks):
     """Find the cheaper projected side, accounting for the number of
     feasible choices per block. Strictly opposite keys have identical
     scan behaviour. Ties must retain their exact positions."""
@@ -408,26 +461,29 @@ def projection(layout, keys, folds, stream, pivot, opts, outer, inner, changes):
             first = list(trace(alternatives[0]))
             if any(list(trace(t)) != first for t in alternatives[1:]):
                 visible.add(root)
-        result = masks(opts, visible, outer, inner, changes)
+        result = masks(blocks, visible, outer, inner, changes)
         if best is None or result[0] < best[0][0]:
             best = result, projected, targets
-    return best or (masks(opts, set(), outer, inner, changes), [], {})
+    return best or (masks(blocks, set(), outer, inner, changes), [], {})
 
 
-def solve(array, labels, groups, choices, layout, args):
+def solve(array, labels, groups, choices, layout, forbidden, args):
     opts = {g[0]: [(g[0], k) for k in choices[g[0]]] for g in groups}
     tags = set(layout.owners) - {None}
     keys = [(array[i].size << 16) | array[i].relocs for i in layout.slots]
     counts = Counter(labels.values())
     folds = {va: keys[j] for j, va in layout.labels.items() if counts[va] > 1}
     addresses = sorted(counts)
-    expected = prod(map(len, opts.values()))
+    blocks = list(connected_choices(opts, forbidden))
+    expected = prod(map(len, blocks))
+    print(f"[domains] {len(blocks)} independent sets of choices after joint ordering")
     if args.max_changes is not None:
         # Coefficient k counts assignments changing exactly k source blocks.
         ways = [1] + [0] * min(len(groups), args.max_changes)
-        for tags_for_block in opts.values():
-            for j in range(len(ways) - 1, 0, -1):
-                ways[j] += ways[j - 1] * (len(tags_for_block) - 1)
+        for block in blocks:
+            frequencies = Counter(map(cost, block))
+            ways = [sum(n * ways[j - k] for k, n in frequencies.items() if k <= j)
+                    for j in range(len(ways))]
         expected = sum(ways)
         print(f"[domains] up to {args.max_changes} changed decisions, {expected:,} assignments")
     total = deferred = partial = full = 0
@@ -435,8 +491,14 @@ def solve(array, labels, groups, choices, layout, args):
         pivot = stream[k]
         who = layout.owners[pivot]
         modes = opts if who is None else {**opts, who[0]: [who]}
+        permitted = blocks
+        if who is not None:
+            permitted = [[tags for tags in block if who in tags]
+                         if (who[0], who[0]) in block[0] else block for block in blocks]
+            if not all(permitted):
+                continue
         result, rows, targets = projection(layout, keys, folds, stream, k, modes, outer, inner,
-                                           args.max_changes)
+                                           args.max_changes, permitted)
         trials, ways, branches, defaults, completions = result
         if not ways:
             continue
@@ -507,15 +569,22 @@ def run(array, target, info, data, args):
     print(f"[domains] {len(choices) - moving:,} fixed under these assumptions, {moving} variable"
           f" in {len(groups)} decisions, positions per decision: {dict(sorted(widths.items()))}")
     members = {i: g for g in groups for i in g}
+    forbidden = [] if args.relax_order else incompatible_pairs(array, info, choices, layout)
+    print(f"[domains] {len(forbidden)} incompatible pairs of moves")
     if args.save_domains:
         entries = {}
+        conflicts = defaultdict(list)
+        for a, b in forbidden:
+            conflicts[a[0]].append((a[1], *b))
+            conflicts[b[0]].append((b[1], *a))
         for i, options in choices.items():
             row = info[i]
             entries[i] = dict(module=array[i].module, section=array[i].ident[1], symbol=array[i].symbol,
                               family=family(row), header=native.body_header(row), group=members.get(i, [i]),
                               target=labels.get(i), dc_file=row.get("dc_file"), dc_line=row.get("dc_line"),
                               class_location=row.get("class_location"), arguments=row.get("argument_locations", []),
-                              positions=options, excluded_at_va=removed.get(i, {}),
+                              positions=options, incompatible=conflicts[members.get(i, [i])[0]],
+                              excluded_at_va=removed.get(i, {}),
                               excluded_by_slot=anchors.get(i, {}), od=row.get("od"),
                               od_units=row.get("units"), od_users=row.get("od_users", []),
                               sites=row.get("sites", []))
@@ -525,4 +594,4 @@ def run(array, target, info, data, args):
             i = g[0]
             print("  ", *g, family(info[i]) or array[i].symbol, "before", *list(choices[i])[1:])
     if args.solve:
-        solve(array, labels, groups, choices, layout, args)
+        solve(array, labels, groups, choices, layout, forbidden, args)
