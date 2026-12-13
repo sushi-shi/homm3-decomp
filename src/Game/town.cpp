@@ -581,12 +581,17 @@ MAC_ADDRESS(0x1b3358, 0xbc)
 DC_LOC(930, 33)
 void town::initialize_hordes()
 {
-    for (short typeIndex = 0; typeIndex < kNumTownTypes; typeIndex++) {
-        for (short entry = 0; entry < TOWN_HORDE_SLOTS; entry += 2) {
-            type_horde_effect* effect = &const_horde_effects[typeIndex][entry];
-            TCreatureType creature = effect->creature;
-            type_horde_effect* upgrade = effect + 1;
-            short slot;
+    type_horde_effect* effect;
+    type_horde_effect* upgrade;
+    short typeIndex;
+    short entry;
+    short slot;
+    TCreatureType creature;
+    for (typeIndex = 0; typeIndex < kNumTownTypes; typeIndex++) {
+        for (entry = 0; entry < TOWN_HORDE_SLOTS; entry += 2) {
+            effect = &const_horde_effects[typeIndex][entry];
+            upgrade = &const_horde_effects[typeIndex][entry + 1];
+            creature = effect->creature;
             for (slot = 0; slot <= TOWN_DWELLING_COUNT; slot++) {
                 if (creature == gDwellingType[typeIndex][slot])
                     break;
@@ -596,8 +601,7 @@ void town::initialize_hordes()
                 slot += TOWN_DWELLING_COUNT;
                 upgrade->creature = gDwellingType[typeIndex][slot];
                 upgrade->dwelling = slot;
-                const short* bonus = &effect->bonus;
-                upgrade->bonus = *bonus;
+                upgrade->bonus = effect->bonus;
             }
         }
     }
@@ -865,13 +869,14 @@ MAC_ADDRESS(0x1b3e3c, 0x3a0)  // body (built-mask OR) + order-map
 DC_LOC(1226, 81)
 type_building_id town::create_building(type_building_id building)
 {
+    int slot;
     // Dreamcast CodeView names this short local `dwelling`.
     short dwelling;
     type_building_id built = building;
     populationMask |= bitNumber[building];
     populationMask &= ~included_buildings[townType][building];
 
-    for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
+    for (slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         dwelling = const_horde_effects[townType][slot].dwelling;
         if (building == g_hordeBuildings[slot]) {
             populationMask &= ~bitNumber[DWELLING_0_ID + dwelling];
@@ -894,14 +899,15 @@ type_building_id town::create_building(type_building_id building)
     }
 
     if (building >= DWELLING_0_ID && building <= DWELLING_6_ID) {
-        short slot = building - DWELLING_0_ID;
-        population[slot] = akCreatureTypeTraits[gDwellingType[townType][slot]].growthRate;
+        short tier = building - DWELLING_0_ID;
+        TCreatureType creature = gDwellingType[townType][tier];
+        population[tier] = akCreatureTypeTraits[creature].growthRate;
     }
     if (building >= DWELLING_0_UPG_ID && building <= DWELLING_6_UPG_ID) {
-        short slot = building - DWELLING_0_UPG_ID;
         short upgraded = building - DWELLING_0_ID;
-        population[upgraded] = population[slot];
-        population[slot] = 0;
+        short tier = building - DWELLING_0_UPG_ID;
+        population[upgraded] = population[tier];
+        population[tier] = 0;
     }
 
     if (townType == eTownRampart || townType == eTownNecropolis
@@ -2022,30 +2028,33 @@ bool town::InitializeBuildingCostsTables()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00688fb4, townBuildingSpreadsheetName, "building.txt"));
+    int building;
+    int type;
     if (!sheet)
         return false;
 
-    int row = 2;
-    for (int type = 0; type < kNumTownTypes; ++type) {
+    int row = 0;
+    row += 2;
+    for (type = 0; type < kNumTownTypes; ++type) {
         row += 2;
-        for (int special = 0; special < 9; ++special) {
-            InitializeBuildingCosts(SpecialBuildingCosts[type][special],
+        for (building = 0; building < 9; ++building) {
+            InitializeBuildingCosts(SpecialBuildingCosts[type][building],
                                     sheet->GetRow(row));
             ++row;
         }
     }
 
     row += 3;
-    for (int neutral = 0; neutral < SPECIAL_BUILDING_ID; ++neutral) {
-        InitializeBuildingCosts(NeutralBuildingCosts[neutral], sheet->GetRow(row));
+    for (building = 0; building < SPECIAL_BUILDING_ID; ++building) {
+        InitializeBuildingCosts(NeutralBuildingCosts[building], sheet->GetRow(row));
         ++row;
     }
 
     row += 2;
-    for (int dwellingType = 0; dwellingType < kNumTownTypes; ++dwellingType) {
+    for (type = 0; type < kNumTownTypes; ++type) {
         row += 2;
-        for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-            InitializeBuildingCosts(DwellingCosts[dwellingType][dwelling],
+        for (building = 0; building < TOWN_DWELLING_SLOTS; ++building) {
+            InitializeBuildingCosts(DwellingCosts[type][building],
                                     sheet->GetRow(row));
             ++row;
         }
