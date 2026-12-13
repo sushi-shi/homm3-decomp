@@ -588,6 +588,9 @@ public:
     // empty positions of the class with the lock (artifact frame 0x91).
     // Project spelling (retail-only member; was m_artifactSlotCounts).
     unsigned char m_lockedSlotCounts[15];  // +0x1c5
+    // SoD 3.1 /Od 0x570310, called by update_slot and
+    // swapManager::UpdateSlot. The name is inferred.
+    unsigned int getLockedSlotCount(int slotClass) const { return m_lockedSlotCounts[slotClass]; }
 
 private:
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
