@@ -2228,6 +2228,8 @@ DC_LOC(2073, 48)
 int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
                               int mapVersion)
 {
+    int count;
+    char char_buffer;
     int ListSize = BlackBoxList.size();
 
     eventObject->extraInfo = 0;
@@ -2236,29 +2238,30 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
     if (readBlackBox(infile, thisBox, mapVersion) != 0)
         return -1;
 
-    unsigned char value;
-    if (infile->read(&value, sizeof(value)) < sizeof(value))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    eventObject->extraInfo = (eventObject->extraInfo & 0xfffc03ff)
-        | ((value & 0xff) << 10);
+    eventObject->event_info.allow_player =
+        static_cast<unsigned char>(char_buffer);
 
-    if (infile->read(&value, sizeof(value)) < sizeof(value))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    eventObject->extraInfo = (eventObject->extraInfo & 0xfffbffff)
-        | ((value & 1) << 18);
+    eventObject->event_info.allow_computer = char_buffer;
 
-    if (infile->read(&value, sizeof(value)) < sizeof(value))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    eventObject->extraInfo = (eventObject->extraInfo & 0xfff7ffff)
-        | ((value & 1) << 19);
+    eventObject->event_info.cancel_after_visit = char_buffer;
 
     if (ListSize < 400) {
         BlackBoxList.push_back(thisBox);
-        eventObject->extraInfo ^= (eventObject->extraInfo ^ ListSize) & 0x3ff;
+        eventObject->event_info.index = ListSize;
     }
 
     char padding[4];
-    if (infile->read(padding, sizeof(padding)) < sizeof(padding))
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
     return 0;
 }
