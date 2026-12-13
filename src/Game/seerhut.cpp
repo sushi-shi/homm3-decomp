@@ -483,8 +483,7 @@ MAC_ADDRESS(0x164d74, 0xd0)  // anchor-vtable 0x6417c4 slot 2, retail-only
 bool type_skill_quest::isSatisfied(hero* currentHero)
 {
     for (int i = 0; i < kNumPrimarySkills; ++i) {
-        int have = currentHero->GetPrimarySkill(i);
-        if (have < m_requiredSkills[i])
+        if (currentHero->GetPrimarySkill(i) < m_requiredSkills[i])
             return false;
     }
     return true;
@@ -546,8 +545,9 @@ VA(0x0056dad0, 0x28C)
 MAC_ADDRESS(0x164f04, 0x250)  // anchor-vtable 0x6417c4 slot 4 + exact HD structural twin
 void type_skill_quest::doProgressDialog(hero* currentHero)
 {
+    int i;
     signed char missing[kNumPrimarySkills];
-    for (int i = 0; i < kNumPrimarySkills; ++i) {
+    for (i = 0; i < kNumPrimarySkills; ++i) {
         if (m_requiredSkills[i] > currentHero->GetPrimarySkill(i))
             missing[i] = m_requiredSkills[i];
         else
@@ -737,8 +737,9 @@ VA(0x0056e550, 0x26)
 MAC_ADDRESS(0x165764, 0x30)
 void type_defeat_hero_quest::notifyHeroDefeated(int heroId, int player)
 {
-    if (player >= 0 && heroId == m_targetHero)
-        m_satisfiedMask |= 1 << player;
+    if (player < 0 || heroId != m_targetHero)
+        return;
+    m_satisfiedMask |= 1 << player;
 }
 
 VA(0x0056e580, 0x6E)
@@ -879,7 +880,7 @@ void type_monster_quest::notifyMonsterDefeated(TQuestPosition where,
 {
     if (m_defeatedBy >= 0)
         return;
-    if (m_position != where)
+    if (where != m_position)
         return;
     m_defeatedBy = player;
 }
@@ -1460,12 +1461,12 @@ std::string type_resource_quest::getRequirementText()
     std::vector<std::string> requirements;
     std::string requirement;
     for (int i = 0; i <= GOLD; i++) {
-        if (m_resources[i] > 0) {
-            requirement = format_string(
-                DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                m_resources[i], gResourceNames[i]);
-            requirements.push_back(requirement);
-        }
+        if (m_resources[i] <= 0)
+            continue;
+        requirement = format_string(
+            DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
+            m_resources[i], gResourceNames[i]);
+        requirements.push_back(requirement);
     }
     return joinTextList(requirements);
 }
@@ -1495,11 +1496,9 @@ bool type_resource_quest::isSatisfied(hero* currentHero)
         return false;
 
     long* playerResources = gpGame->player[owner].resources;
-    int i = 0;
-    while (i <= GOLD) {
+    for (int i = 0; i <= GOLD; i++) {
         if (playerResources[i] < m_resources[i])
             return false;
-        ++i;
     }
     return true;
 }
@@ -1508,8 +1507,9 @@ VA(0x00571800, 0x3D)
 MAC_ADDRESS(0x1680f4, 0x94)  // anchor-vtable
 void type_resource_quest::takePayment(hero* currentHero)
 {
-    long* playerResource = gpGame->player[currentHero->playerOwner].resources;
-    for (int i = 0; i < NUM_RESOURCES; ++i)
+    int owner = currentHero->playerOwner;
+    long* playerResource = gpGame->player[owner].resources;
+    for (int i = 0; i <= GOLD; i++)
         playerResource[i] -= m_resources[i];
 }
 
@@ -1604,12 +1604,12 @@ void type_resource_quest::setDefaultText()
     std::string requirement;
     const TSeerHutQuestText& texts = questTexts();
     for (int i = 0; i <= GOLD; i++) {
-        if (m_resources[i] > 0) {
-            requirement = format_string(
-                DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                m_resources[i], gResourceNames[i]);
-            requirements.push_back(requirement);
-        }
+        if (m_resources[i] <= 0)
+            continue;
+        requirement = format_string(
+            DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
+            m_resources[i], gResourceNames[i]);
+        requirements.push_back(requirement);
     }
     requirement = joinTextList(requirements);
     if (m_proposalText.length() == 0)
@@ -2041,11 +2041,11 @@ int TSeerHut::getValue(hero* currentHero)
     if (!PlayerHasInfo(currentHero->playerOwner))
         return ::max(value, 20);
 
-    if (m_quest && !m_quest->hasExpired()
-        && m_quest->isSatisfied(currentHero))
-        return value - m_quest->getAIPaymentValue(currentHero->playerOwner);
-
-    return 0;
+    if (!m_quest || m_quest->hasExpired())
+        return 0;
+    if (!m_quest->isSatisfied(currentHero))
+        return 0;
+    return value - m_quest->getAIPaymentValue(currentHero->playerOwner);
 }
 
 // Dreamcast preserves the public member name and `(hero*, bool)` signature.
@@ -2312,11 +2312,11 @@ int TSeerReward::getRewardExtra(const hero* thisHero)
     switch (m_rewardType) {
     case eRewardExperience:
         return static_cast<int>(
-            const_cast<hero*>(thisHero)->GetExperienceBonusFactor()
-            * m_value.m_experience);
+            m_value.m_experience * thisHero->GetExperienceBonusFactor());
     case eRewardMana:
         return m_value.m_mana;
     case eRewardMorale:
+        return m_value.m_moraleLuck.m_bonus;
     case eRewardLuck:
         return m_value.m_moraleLuck.m_bonus;
     case eRewardResource:
