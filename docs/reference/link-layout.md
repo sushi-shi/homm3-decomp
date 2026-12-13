@@ -1670,8 +1670,10 @@ fold group, and the row follows from the whole array (above).
 
 ### Fold survivors as a link step (lane OL3, 2026-12-12)
 
-With every game function exact, the source route to retail's survivors was
-tried once more and is closed:
+The initial source search stopped at the following observations.
+The [offline solver](icf-array.md#searching-order-and-emission-together)
+now checks whole families against the mapped address order. The stated
+survivors remain a diagnostic reference for that search.
 
 - The model still reproduces LINK (all 201 groups of the verbose relink),
   and against retail it is at the level of a random array: 64 of the 138
@@ -1683,8 +1685,8 @@ tried once more and is closed:
   members, their funclets, the library members' unused inlines): they take
   part in the sort and leave no byte, and the same holds for retail's. One
   such entry more or less moves about half of the survivors
-  ([above](#fold-survivors)), so no object order, COMDAT order or
-  first-instantiating object can be checked against the image.
+  ([above](#fold-survivors)). This makes a survivor count unreliable
+  for ranking object orders or first-instantiating objects.
 - The sort is retail's: MSVCRT's middle-pivot quicksort meets 83 of the
   180, the later median-of-three variant 80, a stable sort 87 and a
   reversed stable sort 74; none is a better runtime.

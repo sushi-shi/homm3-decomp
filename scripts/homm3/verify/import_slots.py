@@ -42,15 +42,19 @@ from pathlib import Path
 CUTOFF = 8
 
 
-def qsort_order(keys: list[int]) -> list[int]:
-    """The order MSVCRT's qsort leaves `keys` in, as original indices
-    (icf_survivors.vc6_qsort specialised to integer keys)."""
-    a, p = list(keys), list(range(len(keys)))
-    stack = [(0, len(a) - 1)] if len(a) > 1 else []
+def qsort_indices(a, p, *, first_key=None):
+    """Sort parallel key and index lists in place, yielding finished
+    ranges in order. A caller seeking an impossible fold can stop early.
+    Skip subtrees strictly below first_key only after partitioning."""
+    stack = [(0, len(a) - 1)] if a else []
     while stack:
         lo, hi = stack.pop()
+        if lo > hi:  # already final, from higuy through loguy - 1
+            yield from p[hi:lo]
+            continue
         size = hi - lo + 1
         if size <= CUTOFF:
+            end = hi + 1
             while hi > lo:
                 top = lo
                 for q in range(lo + 1, hi + 1):
@@ -59,6 +63,7 @@ def qsort_order(keys: list[int]) -> list[int]:
                 a[top], a[hi] = a[hi], a[top]
                 p[top], p[hi] = p[hi], p[top]
                 hi -= 1
+            yield from p[lo:end]
             continue
         mid = lo + size // 2
         a[mid], a[lo] = a[lo], a[mid]
@@ -78,11 +83,18 @@ def qsort_order(keys: list[int]) -> list[int]:
             p[loguy], p[higuy] = p[higuy], p[loguy]
         a[lo], a[higuy] = a[higuy], a[lo]
         p[lo], p[higuy] = p[higuy], p[lo]
-        if lo + 1 < higuy:
-            stack.append((lo, higuy - 1))
-        if loguy < hi:
+        if loguy <= hi:
             stack.append((loguy, hi))
-    return p
+        if first_key is None or pivot >= first_key:
+            stack.append((loguy, higuy))
+            if lo < higuy:
+                stack.append((lo, higuy - 1))
+
+
+def qsort_order(keys: list[int]) -> list[int]:
+    """The order MSVCRT's qsort leaves `keys` in, as original indices
+    (icf_survivors.vc6_qsort specialised to integer keys)."""
+    return list(qsort_indices(list(keys), list(range(len(keys)))))
 
 
 def load_sequence(log: str) -> list[tuple[str, str, str]]:

@@ -4,6 +4,7 @@
     homm3 verify icf-array build/stock.tsv --enumerate 100
     homm3 verify icf-array build/stock.tsv --edits MOVES.tsv --groups
     homm3 verify icf-array build/probe.tsv --upper 4435 --vary-unmapped inline --enumerate 2048
+    homm3 verify icf-array build/stock.tsv --solve --enumerate 150 --vary-unmapped inline --max-drops 2
 
 The snapshot stores the keys in pass-1 order. Every member of a fold has
 the same target address. Only its first member after stock qsort survives.
@@ -17,12 +18,14 @@ import argparse
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from dataclasses import replace
+from functools import cache
 from itertools import product
+from math import comb
 from operator import gt, lt
 from pathlib import Path
 
 from homm3.verify import icf_survivors as icf
-from homm3.verify.import_slots import qsort_order
+from homm3.verify.import_slots import qsort_indices, qsort_order
 
 Ident = tuple[str, int]
 HEADER = "module\tsection\tsize\trelocs\tselection\tparent\ttarget\tsymbol"
@@ -248,21 +251,15 @@ def optional_owners(array, labels, vary, library):
     return optional, owner
 
 
-def partition_folds(array, labels, possible, folded, pivot, side, vary, limit):
+def projection(keys, optional, owner, pivot, side):
     """For the upper side, if the suffix has more strict lows than the
     prefix has strict highs, the right scan cannot reach the prefix.
     The left scan skips every prefix key <= pivot. Removing those slots
     preserves the whole right subarray, including ties. Reverse scans
     and comparisons to preserve the left subarray for the lower side.
     """
-    if not 0 <= pivot < len(array):
-        raise ValueError(f"absent pivot slot {pivot}")
-    library = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
-    optional, owner = optional_owners(array, labels, vary, library)
-    if owner[pivot] in optional:
-        raise ValueError(f"the pivot at slot {pivot} must remain present")
-    key = array[pivot].key
-    slots = list(range(len(array)))
+    key = keys[pivot]
+    slots = list(range(len(keys)))
     slots[0], slots[pivot] = slots[pivot], slots[0]
     if side == "upper":
         wanted, other = gt, lt
@@ -271,12 +268,12 @@ def partition_folds(array, labels, possible, folded, pivot, side, vary, limit):
         wanted, other = lt, gt
         scan = slots[:0:-1]
     # Reserve one guaranteed opposite key beyond all possible exchanges.
-    remaining = sum(other(s.key, key) and owner[i] not in optional for i, s in enumerate(array))
+    remaining = sum(other(k, key) and owner[i] not in optional for i, k in enumerate(keys))
     keep = []
     cut = 0
     for i in scan:
-        take = wanted(array[i].key, key)
-        reserve = other(array[i].key, key) and owner[i] not in optional
+        take = wanted(keys[i], key)
+        reserve = other(keys[i], key) and owner[i] not in optional
         if remaining - reserve <= len(keep) + take:
             break
         if take:
@@ -287,25 +284,46 @@ def partition_folds(array, labels, possible, folded, pivot, side, vary, limit):
     if side == "lower":
         projected.reverse()
     active = sorted(optional.intersection(owner[i] for i in projected))
+    return cut, projected, active
+
+
+def replay_side(projected, pivot, owner, omit, keys, targets):
+    trial = [pivot] + [i for i in projected if owner[i] not in omit]
+    if len(trial) <= icf.CUTOFF:
+        raise ValueError("projected array too short for the first partition")
+    # Undo just the opening swap so the ordinary sorter starts with
+    # the hypothesized pivot. Its recursive pivots are unconstrained.
+    mid = len(trial) // 2
+    trial[0], trial[mid] = trial[mid], trial[0]
+    seen = set()
+    first = min((keys[i] for i in targets), default=None)
+    for i in qsort_indices([keys[i] for i in trial], trial, first_key=first):
+        if i in targets and targets[i] not in seen:
+            seen.add(targets[i])
+            yield targets[i], i
+
+
+def partition_folds(array, labels, possible, folded, pivot, side, vary, limit):
+    if not 0 <= pivot < len(array):
+        raise ValueError(f"absent pivot slot {pivot}")
+    library = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
+    optional, owner = optional_owners(array, labels, vary, library)
+    if owner[pivot] in optional:
+        raise ValueError(f"the pivot at slot {pivot} must remain present")
+    key = array[pivot].key
+    wanted = gt if side == "upper" else lt
+    keys = [(s.size << 16) | s.relocs for s in array]
+    cut, projected, active = projection(keys, optional, owner, pivot, side)
     trials = 1 << len(active)
     if trials > max(1, limit):
         raise ValueError(f"pivot {pivot} needs --enumerate {trials} for {len(active)} variable slots")
     selected = {va for va in folded if wanted(array[possible[va][0]].key, key)}
     targets = {i: va for i, va in labels.items() if va in selected}
-    keys = [(s.size << 16) | s.relocs for s in array]
     counts = Counter()
     always = selected.copy()
     for mask in product((False, True), repeat=len(active)):
         omit = {i for i, drop in zip(active, mask) if drop}
-        trial = [pivot] + [i for i in projected if owner[i] not in omit]
-        if len(trial) <= icf.CUTOFF:
-            raise ValueError("projected array too short for the first partition")
-        # Undo just the opening swap so the ordinary sorter starts with
-        # the hypothesized pivot. Its recursive pivots are unconstrained.
-        mid = len(trial) // 2
-        trial[0], trial[mid] = trial[mid], trial[0]
-        order = qsort_order([keys[i] for i in trial])
-        wins = winners_for((trial[i] for i in order), targets)
+        wins = dict(replay_side(projected, pivot, owner, omit, keys, targets))
         bad = {va for va in selected if wins[va] not in possible[va]}
         counts[len(bad)] += 1
         always.intersection_update(bad)
@@ -320,7 +338,248 @@ def partition_folds(array, labels, possible, folded, pivot, side, vary, limit):
         print("  never viable:", " ".join(map(hex, sorted(always))))
 
 
-def describe(array, target, groups, limit, *, upper=(), lower=(), vary=()):
+def omissions(active, weights, delta, budget, drops, rejected):
+    """Branch on visible parents first. Count the hidden completions
+    of each branch without materializing them unless the side passes.
+
+    With L and R slots omitted to the left and right of original slot m,
+    m - L == (n - L - R) // 2 iff L - R is 2*m - n or 2*m - n + 1.
+    Each parent's signed weight accounts for all its associated slots.
+    """
+    # Within either set, try the current positions with all permitted
+    # omissions before testing an alternative first emitter.
+    parents = sorted(active, key=drops.__contains__) + sorted(
+        weights.keys() - set(active), key=lambda i: (i in drops, i))
+
+    @cache
+    def count(k, need, left):
+        if k == len(parents):
+            return int(need in (0, -1))
+        total = count(k + 1, need, left)
+        i = parents[k]
+        cost = int(i in drops)
+        if left >= cost:
+            total += count(k + 1, need - weights[i], left - cost)
+        return total
+
+    omitted = set()
+
+    def walk(k, need, left):
+        ways = count(k, need, left)
+        if not ways or (k == len(active) and rejected(omitted, ways)):
+            return
+        if k == len(parents):
+            yield omitted.copy()
+            return
+        yield from walk(k + 1, need, left)
+        i = parents[k]
+        cost = int(i in drops)
+        if left >= cost:
+            omitted.add(i)
+            yield from walk(k + 1, need - weights[i], left - cost)
+            omitted.remove(i)
+
+    yield from walk(0, delta, budget)
+    count.cache_clear()
+
+
+def family_orders(array, labels, layers, limit):
+    """VC6 emits exception code immediately after its parent. Enumerate
+    placements of the whole block, never gaps inside one."""
+    blocks = []
+    for i, s in enumerate(array):
+        if s.selection != icf.SELECT_ASSOCIATIVE:
+            blocks.append([i])
+        elif not blocks or array[blocks[-1][0]].ident != (s.module, s.assoc) or i in labels:
+            raise ValueError(f"{s.ident}: expected unmapped exception code following its parent")
+        else:
+            blocks[-1].append(i)
+    if len(layers) == len(set(labels.values())):
+        yield list(range(len(array)))
+        return
+    heads = [block[0] for block in blocks]
+    mapped = {j: labels[i] for j, i in enumerate(heads) if i in labels}
+    for order, _, _ in variants([array[i] for i in heads], mapped, layers, limit):
+        yield [i for j in order for i in blocks[j]]
+
+
+def earlier_copies(array, labels, folded, before):
+    """Alternative first emitters, named by original slots. Each choice
+    places one inline family just once. The destination marks a
+    gap in the input, without changing the saved identity of the copy."""
+    moves = {}
+    for pair in before:
+        src, dst = map(int, pair.split(":"))
+        if (src in moves or not 0 < dst < src < len(array)
+                or (src in labels and labels[src] not in folded)
+                or array[src].selection != 2 or array[dst].selection == icf.SELECT_ASSOCIATIVE):
+            raise ValueError(f"{pair}: expected an unmapped or folded inline and an earlier parent slot")
+        moves[src] = dst
+    return moves
+
+
+def expand_choices(order, parents, moves):
+    """Represent both positions in one stream. Owner -i marks the
+    earlier copy of family i. Exactly one of i and -i will be omitted."""
+    families = defaultdict(list)
+    for i in order:
+        if parents[i] in moves:
+            families[parents[i]].append(i)
+    insert = defaultdict(list)
+    for src, dst in moves.items():  # retain requested order within a gap
+        insert[dst].extend(families[src])
+    expanded, owner = [], []
+    for i in order:
+        for j in insert.get(i, ()):
+            expanded.append(j)
+            owner.append(-parents[j])
+        expanded.append(i)
+        owner.append(parents[i])
+    return expanded, owner
+
+
+def cheaper_side(keys, owner, variable, pivot, max_slots, folded, possible):
+    """Only groups strictly on the chosen side are independent of
+    hidden choices. Fall back to the full replay for short arrays."""
+    best = None
+    for side, wanted in (("lower", lt), ("upper", gt)):
+        selected = {va for va in folded if wanted(keys[possible[va][0]], keys[pivot])}
+        if not selected or not variable:
+            continue
+        _, projected, visible = projection(keys, variable, owner, pivot, side)
+        if len(projected) + 1 - max_slots <= icf.CUTOFF:
+            continue
+        active = {abs(i) for i in visible} - {abs(owner[pivot])}
+        if best is None or len(active) < len(best[0]):
+            best = sorted(active), projected, selected
+    return best or ([], [], set())
+
+
+def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
+    """Find a stock sort giving the entire mapped address order.
+    Only drop unmapped families. Index every hypothesis by input slot
+    before the minimum moves so the same requests work across orders.
+    """
+    library = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
+    moves = earlier_copies(array, labels, folded, before)
+    fixed = {i: va for i, va in labels.items() if i not in moves}
+    optional, original_owner = optional_owners(array, fixed, [*vary, *moves], library)
+    drops = optional - moves.keys()
+    variable = optional | {-i for i in moves}
+    budget = len(drops) if max_drops is None else min(max_drops, len(drops))
+    subsets = (1 << len(moves)) * sum(comb(len(drops), k) for k in range(budget + 1))
+    sizes = Counter(i for i in original_owner if i in optional)
+    added = sum(sizes.pop(i) for i in moves)
+    max_slots = added + sum(n for _, n in sizes.most_common(budget))
+    n = len(array) + added
+    addresses = sorted(set(labels.values()))
+    if len(layers) < len(addresses) and not limit:
+        raise ValueError("use --enumerate LIMIT to allow minimum within-module moves")
+    print(f"[icf] {len(moves)} alternative positions, {len(drops)} optional parents, "
+          f"at most {budget} omissions, {subsets:,} combinations per order")
+    replays = full = orders = 0
+    excluded = defaultdict(Counter)
+    # A cached rejection concerns just one side. Equal signatures have
+    # identical sort keys, optional masks and eligible members in that
+    # projection, and exactly the same midpoint constraint.
+    failed = {}
+    for base in family_orders(array, labels, layers, limit):
+        orders += 1
+        order, owner = expand_choices(base, original_owner, moves)
+        # Both positions of a folded copy participate here. This
+        # overestimates viable slots. Full replay keeps exactly one
+        # position and checks even the coupled address choices.
+        candidate = {j: labels[i] for j, i in enumerate(order) if i in labels}
+        _, possible = longest(candidate)
+        rows = [array[i] for i in order]
+        keys = [(s.size << 16) | s.relocs for s in rows]
+        optional_slots = [(i, o) for i, o in enumerate(owner) if o in variable]
+        checked = 0
+        for pivot in range((n - max_slots) // 2, (n + max_slots) // 2 + 1):
+            # The pivot is retained. If it is the earlier copy, its
+            # original family must disappear even in the default case.
+            forced = {-owner[pivot]} if owner[pivot] < 0 else set()
+
+            def omitted(chosen):
+                selected = chosen | forced
+                return selected | {-i for i in moves if i not in selected}
+
+            weight = Counter()
+            for i, o in optional_slots:
+                weight[o] += 1 if i < pivot else -1
+            delta = 2 * pivot - n - sum(weight[o] for o in omitted(set()))
+            weights = {o: weight[o] - weight[-o] for o in optional if o != abs(owner[pivot])}
+            if abs(delta) > sum(map(abs, weights.values())) + 1:
+                continue
+            active, projected, selected = cheaper_side(
+                keys, owner, variable, pivot, max_slots, folded, possible)
+            targets = {i: va for i, va in candidate.items() if va in selected}
+            signature = (delta, tuple(sorted(weights.items())), tuple(forced), keys[pivot],
+                         tuple(keys[i] for i in projected),
+                         tuple((j, owner[i]) for j, i in enumerate(projected) if owner[i] in variable),
+                         tuple((j, targets[i], i in possible[targets[i]])
+                               for j, i in enumerate(projected) if i in targets))
+            failures = excluded[order[pivot]]
+            if signature in failed:
+                previous = failed[signature]
+                checked += sum(previous.values())
+                failures.update(previous)
+                continue
+            pruned = Counter()
+
+            def reject(choices, ways):
+                nonlocal replays
+                if not selected:
+                    return False
+                replays += 1
+                wins = replay_side(projected, pivot, owner, omitted(choices), keys, targets)
+                for va, i in wins:
+                    if i not in possible[va]:
+                        pruned[va] += ways
+                        return True
+                return False
+
+            initial_full = full
+            for choices in omissions(active, weights, delta, budget, drops, reject):
+                full += 1
+                omit = omitted(choices)
+                kept = [i for i, o in enumerate(owner) if o not in omit]
+                if kept[len(kept) // 2] != pivot:
+                    raise ValueError("midpoint disagrees with omission counts")
+                rank = qsort_order([keys[i] for i in kept])
+                wins = winners_for((kept[i] for i in rank), candidate)
+                if any(wins[a] >= wins[b] for a, b in zip(addresses, addresses[1:])):
+                    continue
+                print(f"[icf] solution in order {orders}, original pivot slot {order[pivot]}, "
+                      f"{len(kept)} entries, {len(wins)} ordered addresses")
+                print("  omitted parents:", *sorted(omit & drops))
+                if moves:
+                    print("  moved before:", *(f"{i}:{moves[i]}" for i in moves if i in omit))
+                if orders > 1 or len(layers) < len(addresses):
+                    print("  minimum moves (new=old):", *(f"{j}={i}" for j, i in enumerate(base) if i != j))
+                if save:
+                    write_array(save, [rows[i] for i in kept], {array[i].ident: va for i, va in labels.items()})
+                return
+            if full == initial_full:
+                failed[signature] = pruned
+            checked += sum(pruned.values()) + full - initial_full
+            failures.update(pruned)
+            if full > initial_full:
+                failures[None] += full - initial_full
+        if checked != subsets:
+            raise ValueError(f"incomplete midpoint search, covered {checked} of {subsets} subsets")
+    print(f"[icf] no solution in {orders} orders × {subsets:,} combinations = {orders * subsets:,} trials, "
+          f"{replays:,} side replays, {full:,} full replays")
+    for slot, counts in sorted(excluded.items()):
+        if counts:
+            va, freq = counts.most_common(1)[0]
+            reason = "full order" if va is None else f"{va:#x}"
+            print(f"  pivot {slot} {array[slot].key}, {sum(counts.values()):,} trials, "
+                  f"most frequent first conflict {reason} ({freq:,})")
+
+
+def describe(array, target, groups, limit, *, upper=(), lower=(), vary=(),
+             search=False, max_drops=None, save=None, before=()):
     labels = {i: target[s.ident] for i, s in enumerate(array) if s.ident in target}
     if not labels or len(labels) != len(target) or len({s.ident for s in array}) != len(array):
         raise ValueError("expected unique sections and all mapped entries from the snapshot")
@@ -335,6 +594,8 @@ def describe(array, target, groups, limit, *, upper=(), lower=(), vary=()):
     layers, possible = longest(labels)
     print(f"[icf] {len(array)} entries, {len(counts) - len(folded)} fixed bodies, "
           f"{len(folded)} groups, {len(layers)}/{len(counts)} in order before sorting")
+    if search:
+        return solve(array, labels, layers, folded, limit, vary, max_drops, save, before)
     if len(layers) < len(counts):
         if upper or lower:
             raise ValueError("pivot analysis needs a feasible mapped order, use a probe snapshot or --edits")
@@ -386,12 +647,18 @@ def main(argv=None):
     ap.add_argument("--reference-map", type=Path, help="target order from a link of the same bodies")
     view = ap.add_mutually_exclusive_group()
     view.add_argument("--groups", action="store_true", help="show viable input slots for each fold")
+    view.add_argument("--solve", action="store_true",
+                      help="seek the first array whose stock winners satisfy all mapped addresses")
     view.add_argument("--upper", type=int, nargs="+", metavar="SLOT",
                       help="condition on each zero-based first pivot and check larger folds")
     view.add_argument("--lower", type=int, nargs="+", metavar="SLOT",
                       help="condition on each zero-based first pivot and check smaller folds")
     ap.add_argument("--vary-unmapped", nargs="+", default=(), metavar="SLOT",
-                    help="vary slots or 'inline' (unmapped selection 2 before libraries) in pivot analysis")
+                    help="vary slots or 'inline' (unmapped selection 2 before libraries)")
+    ap.add_argument("--max-drops", type=int, help="omit at most this many optional parents in --solve")
+    ap.add_argument("--try-before", nargs="+", default=(), metavar="SRC:DST",
+                    help="try each folded or unmapped inline family at its current position or before DST")
+    ap.add_argument("--save-solution", type=Path, help="write the first feasible --solve array to this TSV")
     ap.add_argument("--enumerate", type=int, default=0, metavar="LIMIT",
                     help="limit attempts for minimum moves or subsets per pivot")
     ap.add_argument("--edits", type=Path, help="icf-survivors move/drop TSV, retaining all mapped entries")
@@ -401,8 +668,12 @@ def main(argv=None):
         ap.error("use --from-log and --reference-map together")
     if args.enumerate < 0:
         ap.error("expected a nonnegative enumeration limit")
-    if args.vary_unmapped and not (args.upper or args.lower):
-        ap.error("--vary-unmapped requires --upper or --lower")
+    if args.vary_unmapped and not (args.upper or args.lower or args.solve):
+        ap.error("--vary-unmapped requires --upper, --lower or --solve")
+    if (args.max_drops is not None or args.save_solution or args.try_before) and not args.solve:
+        ap.error("--max-drops, --try-before and --save-solution require --solve")
+    if args.max_drops is not None and args.max_drops < 0:
+        ap.error("expected a nonnegative omission limit")
     try:
         if args.from_log:
             write_array(args.array, *capture(args.from_log, args.reference_map))
@@ -416,7 +687,9 @@ def main(argv=None):
             if keys:
                 raise ValueError(f"override names an absent section: {next(iter(keys))}")
         describe(array, target, args.groups, args.enumerate,
-                 upper=args.upper, lower=args.lower, vary=args.vary_unmapped)
+                 upper=args.upper, lower=args.lower, vary=args.vary_unmapped,
+                 search=args.solve, max_drops=args.max_drops, save=args.save_solution,
+                 before=args.try_before)
     except (OSError, ValueError, StopIteration) as exc:
         ap.error(str(exc) or "missing section")
     return 0

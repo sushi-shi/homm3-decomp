@@ -438,3 +438,145 @@ Headers and `.rsrc` stayed exact. The diagnostic output was identical
 to the preceding one. With diagnostic section order and stock sorting
 the minimum changes rose from 126 to 130 while the number of ordered
 selections halved to 1,080,721,145,856.
+
+## Searching order and emission together
+
+`--solve` searches the saved array without invoking CL or LINK. It stops
+at the first solution and can write it with `--save-solution FILE`. A
+solution reproduces the relative order of every mapped contribution
+under the stock sort. The input still assumes the same live bodies,
+fold membership and library loads. Source emission and the other
+sections of the executable require separate evidence.
+
+1. If all addresses already fit, keep their input order. Otherwise use
+   `--enumerate LIMIT` to allow the minimum within-module moves above.
+   The limit bounds placement attempts. Exceeding it reports an incomplete
+   search. Keep exception sections with their parent through every move.
+   All 1,232 associated entries in the 041b7a0bf capture follow their
+   parent immediately.
+2. `--vary-unmapped` permits omissions, optionally bounded by
+   `--max-drops` in parents. `--try-before SRC:DST` gives a folded or
+   unmapped inline a second possible first emitter. Keep it where it
+   is or emit it before DST, exactly once. This choice takes precedence
+   over omission. Use zero-based slots after any `--edits` and before
+   minimum moves. Multiple sources for one gap follow argument order.
+   The module and section in a saved solution identify the input copy,
+   even in a different module's gap.
+3. Consider both possible positions together, then constrain exactly
+   one to be present. The longest subsequence on this larger array can
+   admit extra winners. It cannot exclude a winner of a complete solution
+   since every target address still occurs and each can be used only once.
+4. For a pivot at slot m in this expanded array of n entries, let L and
+   R count omitted slots before and after it. The pivot stays in the
+   middle exactly when `L - R` is `2*m - n` or `2*m - n + 1`. Count
+   completions by remaining signed weight and omission budget. Moving
+   a family switches which copy is omitted. Its weight is the change in
+   L minus R, including the exception code.
+5. Branch first on choices visible in the cheaper first partition.
+   The first impossible winner there rules out all counted completions.
+   Reuse a rejection across permutations only with identical projected
+   keys, choice positions, target eligibility and midpoint constraints.
+   Replay each surviving array in full and check strict address order,
+   including interleaved choices. First conflicts depend on the order
+   of checking. They identify a contradiction, without assigning blame
+   to the function that exposed it.
+
+### Recovering a known change
+
+Start with the 8,876 inputs at 662f540ad. Give each fold the address of
+its members in the **unmodified** 37f39db97 map, keeping the earlier
+inputs. Allow up to five omissions among all 24 unmapped ordinary bodies
+in advmgr and command. Also allow the seven earlier emitters described
+above. Of 7,098,240 possible combinations, the first solution omits slots
+121, 1711, 1712, 1713 and 1719 and keeps all seven emitters. These are
+exactly ProcessMapSelect2, both HighlightHex overloads, ValidAttackHex
+and GetHexXY. The resulting 8,871 entries agree with the later capture
+by module, symbol, size, relocation count and selection. This recovery
+used neither the later input order nor a list of winning copies.
+
+### Complete at 041b7a0bf
+
+Use the compiled order, with target addresses from the diagnostic map.
+The [SoD pairings](#what-the-sod-objects-constrain) still name the same
+14 uncertain entries. The seven earlier emitters are separate choices.
+
+```sh
+a=build/icf-stock-fold-order.tsv
+set -- 561 1080 3296 3303 4257 4258 4259 4265 4266 4267 5134 5549 6807 7392
+homm3 verify icf-array "$a" --solve --enumerate 150 --vary-unmapped inline --max-drops 3
+homm3 verify icf-array "$a" --solve --enumerate 150 --vary-unmapped "$@" --try-before \
+    3997:2193 4204:2128 4211:48 4253:671 4287:2182 4298:3231 4363:1013
+homm3 verify icf-array "$a" --solve --enumerate 150 --vary-unmapped "$@" --try-before \
+    6558:13 5233:13
+```
+
+Each row covers the 54 minimum orders. The families overlap. None
+produces all 5,508 addresses in order.
+
+| Allowed changes | Trials | Partial sorts |
+| --- | ---: | ---: |
+| Up to three of 71 unmapped inline families omitted | 3,224,448 | 106,248 |
+| Any of 14 omitted, seven earlier emitters varied independently | 113,246,208 | 276,560 |
+| Same choices with the SoD order inside objecttype | 113,246,208 | 276,560 |
+| Any of 14 omitted, either or both chat destructors emitted in adventuremapwindow | 3,538,944 | 7,470 |
+
+For the third row use the [objecttype moves](#trying-the-earlier-emission-order)
+in step 1 above. The slot arguments change with the moves.
+
+```sh
+for pair in 161:318 334:437 330:334 331:330 335:331 337:335 339:337 340:339 \
+            350:340 355:350 356:355 359:356 360:359 362:360 363:362 440:451
+do
+    printf 'move\tobjecttype.obj\t%s\t%s\n' "${pair%:*}" "${pair#*:}"
+done > build/icf-sod-order.tsv
+homm3 verify icf-array "$a" --solve --enumerate 150 --edits build/icf-sod-order.tsv \
+    --vary-unmapped 561 1080 3296 3303 4276 4277 4278 4283 4284 4285 5134 5549 6807 7392 \
+    --try-before 3997:2193 4203:2128 4210:48 4253:671 4287:2182 4298:3231 4363:1013
+```
+
+In that family the 552,960 trials reaching `AdjustHSV` at slot 4434
+all fail at the 528-byte vector insertion at 0x54d120. Other pivots
+expose different conflicts.
+
+The chat alternatives put `~CGameChatEdit` and `~CChatEdit` between
+Activate and SendChat. Both belong to the same fold and have identical
+keys. Reversing them in this gap is equivalent. At pivots 4437, 4438
+and 4441, all with key (48, 2), every trial in the chat family fails
+at 0x6143c6. Only the `messages<char>::do_close` copy in xlocale.obj
+can occupy that address. The other copies in wiostrea.obj and wlocale.obj
+are too early.
+
+### A constraint outside the sort
+
+**Provisional RMG input, kept out of the source.** Chinese SoD contains
+two 109-byte connection lookups at 0x5f93f0 and 0x5f9480. They call the
+const and mutable vector subscripts at 0x623950 and 0x623980 respectively.
+The first lookup has no known caller. The two zone arguments at 0x609b22
+and 0x609b2c use different getters, 0x609d60 and 0x602fc0. The connection
+count at 0x609dc0 reads a const zone and a mutable generator vector.
+
+`connectZones` reads and writes the byte at offset 0xa directly at
+0x615b95 and 0x615bfc. Mac has no space for the two
+inferred status methods between 0x245bd4 + 0x6e8 and 0x2462bc. The map
+item's visited flag does have a setter. Calls to 0x6133a0 pass both one
+and zero. Restoring those operations and the shared loop locals reproduces
+the 1,889-byte SoD body with 71 calls after masking relocations.
+
+Adding the read-only lookup and removing the two status methods gives
+8,870 inputs in a replay using the experimental object and the existing
+library loads. All 649 tracked functions in the affected game and editor
+units still match. Two independent observations reject this placement.
+
+* The generator deleting destructor at 0x536170 follows the terrain
+  destructor pair. Complete puts it first. Of the two insertion gaps that
+  restore the address order, one splits the generator constructor from
+  its exception code. This leaves only the gap after the exception code.
+* The [precompiled header merge](link-layout.md#inferred-choices-in-those-include-blocks)
+  puts six terrain initializers before `tryAddObject` and four after.
+  Complete has four before and six after. These entries are outside the
+  fold array, so even a successful replay could miss this difference.
+
+With the required destructor position, the 54 orders and all 16,384
+subsets of the same 14 uncertain families still fail. No new link was
+needed. Revisit the source stream ahead of the mask split before adopting
+these source changes.
