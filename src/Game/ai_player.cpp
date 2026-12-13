@@ -482,50 +482,46 @@ float type_AI_player::get_attack_bonus(short player)
 // its 0xc0 home. The final running sum is an explicit assignment, as in
 // get_resource_value. Together they let VC6 expand sort's _Unguarded_insert as
 // retail does (the += sum and independent counters keep it out of line).
-// The building and dwelling passes count their towns in one townIndex; the
-// marketplace pass has its own counter. One shared counter gives retail's
-// four spill homes (counter, town, building, this) and, through them, the
-// operand order of the 64-bit build-mask test (99.67 -> 100). Sharing the
-// resource counters too, or one currentTown, is lower (99.24, 99.16);
-// declaration order, for-scoped counters, the mask test's operand order or a
-// helper around it, a long cast sum and the efficiency declaration's
-// placement are byte-neutral.
-// Independent population locals or one collapsed value double lose native
-// stores. Direct final-loop reads are supported by DC; an accessor lost score.
+// The locals are declared C-style ahead of the first statement and shared:
+// one resource counter, one town counter and one town pointer serve every
+// pass (the SoD 3.1 /Od frame at 0x457430 has a single slot for each).
+// The top-three loop declares its own counter in the for statement, behind
+// the creature list; hoisting that declaration compiles to the same /Od
+// body but leaves the function three intermediate bytes short (cb 1196
+// against 1199), and VC6 then keeps sort's _Unguarded_insert out of line.
 VA(0x00428740, 0x68E)
 DC_ADDRESS(0x02e188, 0x64e)
 MAC_ADDRESS(0x02b43c, 0x704)  // linkorder
 DC_LOC(258, 151)
 void type_AI_player::calculate_demand()
 {
-    // Preserve the named DC procedure locals and their separate lifetimes.
-    __int64 build_mask;
-    double total_value;
-    double average_value;
-    type_creature_value creature;
-    int* build_cost;
     playerData* player = &gpGame->player[team];
+    int i;
+    town* currentTown;
+    int townIndex;
+    int building;
+    __int64 build_mask;
+    int* build_cost;
+    int dwelling;
+    type_creature_value creature;
+
     memset(resource_supply, 0, sizeof(resource_supply));
     memset(resource_demand, 0, sizeof(resource_demand));
 
-    int supplyResource;
-    for (supplyResource = 0; supplyResource < NUM_RESOURCES; supplyResource++)
-        resource_supply[supplyResource] = player->resources[supplyResource]
-            + 2 * player->ai.turnProductionResource[supplyResource];
+    for (i = 0; i < NUM_RESOURCES; i++)
+        resource_supply[i] = player->resources[i]
+            + 2 * player->ai.turnProductionResource[i];
 
-    int townIndex;
     for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
         build_mask = currentTown->get_buildable_mask();
-        int building;
         for (building = 0; building < MAX_BUILDING_TYPE; building++) {
-            if (bitNumber[building] & build_mask) {
+            if (build_mask & bitNumber[building]) {
                 build_cost = currentTown->get_build_cost_array(
                     type_building_id(building));
-                int buildResource;
-                for (buildResource = 0; buildResource < NUM_RESOURCES; buildResource++)
-                    resource_demand[buildResource] = max(
-                        resource_demand[buildResource], build_cost[buildResource]);
+                for (i = 0; i < NUM_RESOURCES; i++)
+                    resource_demand[i] = max(
+                        resource_demand[i], build_cost[i]);
             }
         }
     }
@@ -538,8 +534,8 @@ void type_AI_player::calculate_demand()
     }
 
     for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
-        for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
+        for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             creature.amount = currentTown->population[dwelling];
             if (gpGame->day >= 5) {
                 creature.amount += currentTown->get_growth_rate(dwelling);
@@ -558,62 +554,54 @@ void type_AI_player::calculate_demand()
 
     std::sort(creatures.begin(), creatures.end(),
               std::greater<type_creature_value>());
-    int valuableCreature;
-    for (valuableCreature = 0;
+    for (int valuableCreature = 0;
          valuableCreature < 3 && valuableCreature < creatures.size();
          valuableCreature++) {
         creature = creatures[valuableCreature];
-        int costResource;
-        for (costResource = 0; costResource < NUM_RESOURCES; costResource++)
-            resource_demand[costResource] +=
-                akCreatureTypeTraits[creature.type].cost[costResource]
-                * creature.amount;
+        for (i = 0; i < NUM_RESOURCES; i++)
+            resource_demand[i] += creature.amount
+                * akCreatureTypeTraits[creature.type].cost[i];
     }
 
     int markets = 0;
-    int marketTownIndex;
-    for (marketTownIndex = 0; marketTownIndex < player->numTowns;
-         marketTownIndex++) {
-        town* currentTown = gpGame->GetTown(
-            player->towns[marketTownIndex]);
+    for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (currentTown->is_legal_building(MARKETPLACE_ID))
             markets++;
     }
     markets = limit(1, markets, 10);
     double efficiency = fTradingPostEfficency[markets];
+    double average_value;
+    double total_value;
 
-    int valueResource;
-    for (valueResource = 0; valueResource < NUM_RESOURCES;
-         valueResource++) {
-        if (resource_demand[valueResource] == 0) {
+    for (i = 0; i < NUM_RESOURCES; i++) {
+        if (resource_demand[i] == 0) {
             average_value = efficiency;
         } else {
-            if (resource_demand[valueResource]
-                <= resource_supply[valueResource]) {
-                total_value = resource_demand[valueResource];
-                total_value += (resource_supply[valueResource]
-                    - resource_demand[valueResource]) * efficiency;
-                average_value = total_value / resource_supply[valueResource];
+            if (resource_demand[i] <= resource_supply[i]) {
+                total_value = resource_demand[i];
+                total_value += (resource_supply[i]
+                    - resource_demand[i]) * efficiency;
+                average_value = total_value / resource_supply[i];
             } else {
-                average_value = resource_demand[valueResource];
-                if (resource_supply[valueResource] > 1)
-                    average_value /= resource_supply[valueResource];
+                average_value = resource_demand[i];
+                if (resource_supply[i] > 1)
+                    average_value /= resource_supply[i];
                 if (average_value > 1.0 / efficiency)
                     average_value = 1.0 / efficiency;
             }
         }
-        resource_value[valueResource] = average_value
-            * get_market_value(EGameResource(valueResource));
-        player->ai.resource_value[valueResource] = resource_value[valueResource];
+        resource_value[i] = average_value
+            * get_market_value(EGameResource(i));
+        player->ai.resource_value[i] = resource_value[i];
     }
 
     // The final accumulator is separate from the double average_value above.
     // DC 0x2e73c..0x2e7b4, Mac 0x2ba68..0x2baf4 and Windows all convert each
     // sum back to integer before the next resource, then divide by five.
     int resourceTotal = 0;
-    int averageResource;
-    for (averageResource = 0; averageResource < GOLD; averageResource++)
-        resourceTotal = resourceTotal + resource_value[averageResource];
+    for (i = 0; i < GOLD; i++)
+        resourceTotal = resourceTotal + resource_value[i];
     player->ai.average_resource_value = resourceTotal / 5;
 }
 
