@@ -952,12 +952,12 @@ static int ValueOfArena(const hero* current_hero, NewmapCell* cell)
 // and defended early returns, then the six MapArtifactInfo price cases.
 // Complete expands this helper into AI_value_of_event's ARTIFACT arm and
 // retains the same statement/branch shape, using its later artifact-player
-// valuation entry point. With this TU, removing inline makes VC6 retain a
-// call here, contrary to retail; CodeWarrior retains the call either way.
+// valuation entry point. Dreamcast's AI_value_of_event calls it out of
+// line, as it calls every appraisal helper, so it was not declared inline.
 DC_ADDRESS(0x110408, 0x16a)
 MAC_ADDRESS(0x142010, 0x1d8)
 DC_LOC(1883, 56)
-static inline int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
+static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
 {
     if (current_hero->get_number_in_backpack(true)
             >= HERO_BACKPACK_CAPACITY)
@@ -1018,12 +1018,11 @@ static inline int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
 // if / else / nested-if bodies. The spell loop passes the element directly
 // (DC 2028 is one statement); a named SpellID local shifts the rotating
 // scratch-register cursor for every later arm (99.43 -> 99.56%).
-// With this TU, removing inline retains a VC6 call that retail expands;
-// CodeWarrior retains the call with either declaration.
+// Not inline: Dreamcast's AI_value_of_event calls it out of line.
 DC_ADDRESS(0x1105d8, 0x230)
 MAC_ADDRESS(0x1422c4, 0x2d8)
 DC_LOC(1972, 76)
-static inline int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
+static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
 {
     // Both native builds initialize value before the retained data accessor.
     int value = 0;

@@ -488,11 +488,13 @@ void GetGameVersion(char* version)
 // Original HasNonRandomHero is DC S_LPROC32. Complete internal linkage
 // follows its same-TU ownership; retail does not independently distinguish it.
 // DC 383..386 names the mp and slotAtt locals; retail ProcessRightSelect's
-// expansion indexes gpGame afresh for each of these helpers.
+// expansion indexes gpGame afresh for each of these helpers. Not inline:
+// Dreamcast's ProcessRightSelect calls both out of line, where its compiler
+// expands inline leaves of this size.
 DC_ADDRESS(0x12fe84, 0x2c)
 MAC_ADDRESS(0x16e3ac, 0x34)
 DC_LOC(382, 6)
-static inline bool HasNonRandomHero(int gamePos)
+static bool HasNonRandomHero(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
@@ -504,7 +506,7 @@ static inline bool HasNonRandomHero(int gamePos)
 DC_ADDRESS(0x12feb0, 0x90)
 MAC_ADDRESS(0x16e3e0, 0x40)
 DC_LOC(390, 6)
-static inline bool HasRandomHero(int gamePos)
+static bool HasRandomHero(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
