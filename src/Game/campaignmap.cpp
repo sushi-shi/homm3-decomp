@@ -643,23 +643,23 @@ bool InitializeCampaignMapTraitsTable()
     int textLine = 1;
     unsigned campaign;
     for (campaign = 0; campaign < 21; ++campaign) {
-        if (akCampaignMapTraits[campaign].m_numRegions > 0) {
-            strSize += strlen(pTextResource->GetText(textLine)) + 1;
-            ++textLine;
-        }
+        if (akCampaignMapTraits[campaign].m_numRegions <= 0)
+            continue;
+        strSize += strlen(pTextResource->GetText(textLine)) + 1;
+        ++textLine;
     }
 
     for (campaign = 0; campaign < 21; ++campaign) {
-        if (akCampaignMapTraits[campaign].m_numRegions > 0) {
-            while (strlen(pTextResource->GetText(textLine)) == 0)
-                ++textLine;
+        if (akCampaignMapTraits[campaign].m_numRegions <= 0)
+            continue;
+        while (strlen(pTextResource->GetText(textLine)) == 0)
             ++textLine;
-            for (unsigned region = 0;
-                 region < akCampaignMapTraits[campaign].m_numRegions;
-                 ++region) {
-                strSize += strlen(pTextResource->GetText(textLine)) + 1;
-                ++textLine;
-            }
+        ++textLine;
+        for (unsigned region = 0;
+             region < akCampaignMapTraits[campaign].m_numRegions;
+             ++region) {
+            strSize += strlen(pTextResource->GetText(textLine)) + 1;
+            ++textLine;
         }
     }
 
@@ -670,31 +670,31 @@ bool InitializeCampaignMapTraitsTable()
     char* destination = pAutoTextBuf.get();
     textLine = 1;
     for (campaign = 0; campaign < 21; ++campaign) {
-        if (akCampaignMapTraits[campaign].m_numRegions > 0) {
-            const char* source = pTextResource->GetText(textLine);
-            unsigned length = strlen(source) + 1;
-            memcpy(destination, source, length);
-            aCampaignMapTraitsImp[campaign].m_name = destination;
-            destination += length;
-            ++textLine;
-        }
+        if (akCampaignMapTraits[campaign].m_numRegions <= 0)
+            continue;
+        const char* source = pTextResource->GetText(textLine);
+        unsigned length = strlen(source) + 1;
+        memcpy(destination, source, length);
+        aCampaignMapTraitsImp[campaign].m_name = destination;
+        destination += length;
+        ++textLine;
     }
 
     for (campaign = 0; campaign < 21; ++campaign) {
-        if (akCampaignMapTraits[campaign].m_numRegions > 0) {
-            while (strlen(pTextResource->GetText(textLine)) == 0)
-                ++textLine;
+        if (akCampaignMapTraits[campaign].m_numRegions <= 0)
+            continue;
+        while (strlen(pTextResource->GetText(textLine)) == 0)
             ++textLine;
-            for (unsigned region = 0;
-                 region < akCampaignMapTraits[campaign].m_numRegions;
-                 ++region) {
-                const char* source = pTextResource->GetText(textLine);
-                unsigned length = strlen(source) + 1;
-                memcpy(destination, source, length);
-                aaCampaignMapRegionTraits[campaign][region].m_name = destination;
-                destination += length;
-                ++textLine;
-            }
+        ++textLine;
+        for (unsigned region = 0;
+             region < akCampaignMapTraits[campaign].m_numRegions;
+             ++region) {
+            const char* source = pTextResource->GetText(textLine);
+            unsigned length = strlen(source) + 1;
+            memcpy(destination, source, length);
+            aaCampaignMapRegionTraits[campaign][region].m_name = destination;
+            destination += length;
+            ++textLine;
         }
     }
 

@@ -116,8 +116,7 @@ TMainMenu::~TMainMenu()
 {
     g_activeMainMenu = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
@@ -167,6 +166,8 @@ void TMainMenu::DoModal()
 // ternaries (78.4..91.6%), an inline const-reference dialog wrapper.
 // FLAGGED FOR CLEANUP (accepted for 100%): the hoverRef reference bound to
 // hoverID, the later address-taken local described above (93.48% without).
+// The SoD 3.1 /Od body (0x5a1120) has no such local: it is otherwise equal
+// to this source.
 VA(0x004fb710, 0x484)
 DC_ADDRESS(0x0ea618, 0x398)
 MAC_ADDRESS(0x11ccd0, 0x574)  // admitted row includes the jump table/padding; decoded body ends at +0x46d
@@ -182,8 +183,8 @@ static int MainMenuHandler(message& msg)
         if (get_available_disk_space() < 5 * 1024 * 1024) {
             NormalDialog((*GameText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            done = true;
             gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
+            done = true;
         }
         check_disk_space = false;
     }
@@ -259,8 +260,8 @@ static int MainMenuHandler(message& msg)
                     }
                 }
             }
-            done = true;
             gpWindowManager->dialogReturn = msg.codeY;
+            done = true;
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {

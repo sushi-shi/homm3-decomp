@@ -43,7 +43,7 @@ long get_alignment_count(int legal_alignments)
 {
     long count = 0;
     for (int i = 0; i < kNumTownTypes; ++i) {
-        if (legal_alignments & (1 << i))
+        if ((1 << i) & legal_alignments)
             ++count;
     }
     return count;
@@ -58,13 +58,14 @@ DC_LOC(204, 16)
 TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
 {
     long count = get_alignment_count(legal_alignments);
+    int i;
     int which = 1;
 
     if (!getFirstAvail && count > 0)
         which = Random(1, count);
 
-    for (int i = 0; i < kNumTownTypes; ++i) {
-        if (legal_alignments & (1 << i)) {
+    for (i = 0; i < kNumTownTypes; ++i) {
+        if ((1 << i) & legal_alignments) {
             if (--which == 0)
                 return static_cast<TTownType>(i);
         }
