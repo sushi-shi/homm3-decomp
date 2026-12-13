@@ -1275,10 +1275,18 @@ MAC_ADDRESS(0x02eac8, 0x290)
 DC_LOC(1620, 61)
 void type_AI_player::do_resource_trade(int* supply)
 {
+    int source;
+    int dest;
+    int townIndex;
     int marketCount = 0;
     playerData* player = &gpGame->player[team];
-    for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
+    town* currentTown;
+    double efficiency;
+    double trade_ratio;
+    long traded;
+    long limit;
+    for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++marketCount;
     }
@@ -1287,26 +1295,26 @@ void type_AI_player::do_resource_trade(int* supply)
     if (marketCount == 0)
         return;
 
-    double efficiency = fTradingPostEfficency[marketCount];
-    for (int source = 0; source < NUM_RESOURCES; ++source) {
+    efficiency = fTradingPostEfficency[marketCount];
+    for (source = 0; source < NUM_RESOURCES; ++source) {
         if (supply[source] <= 0)
             continue;
-        for (int dest = 0; dest < NUM_RESOURCES; ++dest) {
+        for (dest = 0; dest < NUM_RESOURCES; ++dest) {
             if (supply[dest] >= 0)
                 continue;
-            double trade_ratio = get_trade_ratio(H3_ENUM_DECODE(EGameResource, source),
-                                         H3_ENUM_DECODE(EGameResource, dest),
-                                         efficiency);
-            long traded = static_cast<long>(0.99999 - supply[dest] * trade_ratio);
-            long limit = static_cast<long>(
+            trade_ratio = get_trade_ratio(H3_ENUM_DECODE(EGameResource, source),
+                                          H3_ENUM_DECODE(EGameResource, dest),
+                                          efficiency);
+            traded = static_cast<long>(-supply[dest] * trade_ratio + 0.99999);
+            limit = static_cast<long>(
                 static_cast<long>(supply[source] / trade_ratio) * trade_ratio);
             if (traded > limit)
                 traded = limit;
             supply[source] -= traded;
             player->resources[source] -= traded;
-            long received = static_cast<long>(traded / trade_ratio);
-            supply[dest] += received;
-            player->resources[dest] += received;
+            traded = static_cast<long>(traded / trade_ratio);
+            supply[dest] += traded;
+            player->resources[dest] += traded;
             if (supply[dest] > 0)
                 supply[dest] = 0;
             if (supply[source] <= 0)
@@ -1759,13 +1767,16 @@ DC_LOC(1056, 17)
 static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
-    TCreatureType creature = horde->creature;
-    if (prohibited[creature])
+    // The SoD 3.1 /Od body (0x45aea0) tests the pointer below zero, an
+    // unsigned compare that never holds.
+    if (horde < 0)
         return -1;
-    const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
+    if (prohibited[horde->creature])
+        return -1;
+    const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
     for (int i = 0; i < NUM_RESOURCES; i++)
         extra_cost[i] += horde->bonus * traits.cost[i];
-    return traits.AI_value * horde->bonus;
+    return horde->bonus * traits.AI_value;
 }
 
 VA(0x0042b800, 0xa2)
@@ -1779,13 +1790,12 @@ static long value_of_horde_upgrade(town* current_town, type_building_id building
         return -1;
     if (current_town->HasBuilding(building - 1, false))
         return -1;
-    TCreatureType creature = horde->creature;
-    if (prohibited[creature])
+    if (prohibited[horde->creature])
         return -1;
-    const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
+    const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
     for (int i = 0; i < NUM_RESOURCES; i++)
-        extra_cost[i] += horde->bonus * traits.cost[i];
-    return traits.AI_value * horde->bonus;
+        extra_cost[i] += traits.cost[i] * horde->bonus;
+    return horde->bonus * traits.AI_value;
 }
 
 VA(0x0042b8b0, 0x130)
@@ -2020,16 +2030,24 @@ MAC_ADDRESS(0x02f874, 0x100)
 DC_LOC(2022, 34)
 static void move_creatures(armyGroup* army, TCreatureType type, short amount)
 {
+    long value;
+    long weakestValue;
+    short weakestSlot;
+    short candidate;
+    const TCreatureTypeTraits* traits;
+    TCreatureType creature;
+
     if (!army)
         return;
     if (army->Add(type, amount, -1))
         return;
-    long weakestValue = -akCreatureTypeTraits[type].AI_value * amount;
-    short weakestSlot = -1;
-    for (short candidate = 0;
+    weakestSlot = -1;
+    weakestValue = -amount * akCreatureTypeTraits[type].AI_value;
+    for (candidate = 0;
          candidate < armyGroup::ARMY_GROUP_SLOT_COUNT; ++candidate) {
-        long value = -akCreatureTypeTraits[army->armies[candidate]].AI_value
-            * army->numTroops[candidate];
+        creature = army->armies[candidate];
+        traits = &akCreatureTypeTraits[creature];
+        value = -traits->AI_value * army->numTroops[candidate];
         if (value > weakestValue) {
             weakestValue = value;
             weakestSlot = candidate;
@@ -2061,17 +2079,17 @@ type_AI_creature_swapper::type_AI_creature_swapper()
 MAC_ADDRESS(0x02f990, 0x78)
 int type_AI_creature_swapper::normalizeAlignment(int alignment) const
 {
-    int normalizedAlignment = alignment;
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments = getAllianceAlignmentSet();
         if (alliedAlignments[alignment]) {
-            int firstAlignment = 0;
-            while (!alliedAlignments[firstAlignment])
-                ++firstAlignment;
-            normalizedAlignment = firstAlignment;
+            int firstAlignment;
+            for (firstAlignment = 0; !alliedAlignments[firstAlignment];
+                 ++firstAlignment)
+                ;
+            alignment = firstAlignment;
         }
     }
-    return normalizedAlignment;
+    return alignment;
 }
 
 // Refills alignments and alignment_count from the army, counting the
@@ -2106,13 +2124,16 @@ void type_AI_creature_swapper::add_creatures(
     TCreatureType type, short amount, short slot)
 {
     TCreatureType oldType = army->armies[slot];
-    army_value_increase += akCreatureTypeTraits[type].AI_value * amount;
-    if (oldType != type && oldType != eCreatureNone) {
-        army_value_increase -= akCreatureTypeTraits[oldType].AI_value
-            * static_cast<short>(army->numTroops[slot]);
-        short oldAmount = army->numTroops[slot];
+    short oldAmount;
+    long value;
 
-        move_creatures(adjacent_army, oldType, oldAmount);
+    value = akCreatureTypeTraits[type].AI_value;
+    army_value_increase += amount * value;
+    if (oldType != type && oldType != eCreatureNone) {
+        oldAmount = army->numTroops[slot];
+        value = akCreatureTypeTraits[oldType].AI_value;
+        army_value_increase -= oldAmount * value;
+        move_creatures(adjacent_army, oldType, army->numTroops[slot]);
         army->Dismiss(slot);
     }
     army->Add(type, amount, slot);
