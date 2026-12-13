@@ -1,4 +1,4 @@
-"""Scored Mac pairs: source MAC_ADDRESS claims with a body in a full-TU object.
+"""Scored Mac pairs from source claims with a body in a full-TU object.
 
 A claim names a function; its Windows VA keys the Mac ledger. The candidate is
 the claim's emitted hunk in `build/mac/obj/<unit>.o`, found by the
@@ -77,7 +77,18 @@ def generated_copy_owner(symbol: str) -> tuple[str, str] | None:
     return kind, owner
 
 
+def _default_constructors(claims):
+    """A generated default constructor has no written Definition. Bind
+    only the no-argument ABI of an unqualified owner in the claiming TU.
+    """
+    for claim in claims:
+        if claim.windows_va is not None and claim.compgen and claim.compgen[0] == "CLASS_CTOR":
+            owner = claim.compgen[1]
+            yield claim, f"{owner}::{owner}"
+
+
 def load(root: Path, definitions=None, claims=None) -> Inventory:
+    from homm3 import manifest
     from homm3.mac import addresses
     if claims is None:
         claims, _windows, _problems = addresses.scan(root)
@@ -105,8 +116,23 @@ def load(root: Path, definitions=None, claims=None) -> Inventory:
         pairs.append(Pair(claim.windows_va, row["unit"] or row["object"], root / definition.file,
                           definition.name, 0, claim.offset, claim.size, row["symbol"],
                           claim.identity, claim.line, _fingerprint(root, definition)))
-    # Generated bodies have no authored Definition. Their reviewed source
-    # claims still own call destinations; bind only the proven copy ABI.
+    units = {row["source"]: row["unit"] for row in manifest.units(root / "config/units.toml")}
+    for claim, name in _default_constructors(claims):
+        unit = units.get(claim.path, "")
+        hunks = objects.get(unit, {}).get(name, ())
+        matches = [h["symbol"] for h in hunks if h["symbol"].lstrip(".").startswith("__ct__")
+                   and emitted._split(h["symbol"]) == (name, False, "v")]
+        if len(matches) != 1:
+            reason = "no_object" if unit not in objects else "ambiguous" if matches else "not_emitted"
+            unscored.append(dict(retail_va=f"0x{claim.windows_va:08x}", unit=unit,
+                                 file=claim.path, line=claim.line, reason=reason))
+            continue
+        symbol, = matches
+        offsets[symbol].add(claim.offset)
+        labels[symbol] = name
+        pairs.append(Pair(claim.windows_va, unit, root / claim.path, name, 0,
+                          claim.offset, claim.size, symbol, claim.identity, claim.line, "-"))
+    # Generated copy claims also own call destinations.
     universe = _universe(root)
     generated = defaultdict(list)
     for claim in claims:
@@ -179,6 +205,9 @@ def claimed(root: Path) -> tuple[Pair, ...]:
         owner = (definition.source_owner or definition.file) if definition else claim.path
         name = definition.name if definition else claim.label or claim.identity
         result.append(Pair(claim.windows_va, units.get(owner, ""), root / claim.path,
+                           name, 0, claim.offset, claim.size, "", claim.identity, claim.line))
+    for claim, name in _default_constructors(claims):
+        result.append(Pair(claim.windows_va, units.get(claim.path, ""), root / claim.path,
                            name, 0, claim.offset, claim.size, "", claim.identity, claim.line))
     return tuple(result)
 

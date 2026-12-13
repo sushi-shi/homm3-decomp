@@ -57,8 +57,6 @@ struct type_creature_bank_level {
     signed char m_majorArtifacts;
     signed char m_relicArtifacts;
     // The trait loader stores relicArtifacts as the last byte at +0x5e.
-
-    type_creature_bank_level();
 };
 SIZE(type_creature_bank_level, 0x60);
 
@@ -73,8 +71,6 @@ enum ECreatureBankLevelCount {
 struct type_creature_bank_traits {
     std::string m_name;
     type_creature_bank_level m_levels[CREATURE_BANK_LEVEL_COUNT];
-
-    type_creature_bank_traits();
 };
 SIZE(type_creature_bank_traits, 0x190);
 

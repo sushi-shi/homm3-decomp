@@ -161,8 +161,16 @@ def _bindings(root: Path, pef: PEF, code: CodeHunk,
             raise ObjectError("relocatable data payloads require additional matching support")
         return payload
 
+    # A constructor may refer only to another constructor's transition
+    # vector. The emitted descriptor and PEF loader pointers establish
+    # that binding independently of the game's DATA initializers.
     named = {}
-    for pair in load_data(root):
+    needs_data = any(name not in descriptors for _, name in references)
+    if not needs_data:
+        for row in data_rows(root, "data"):
+            if row.get("mac_symbol") in descriptors:
+                raise ObjectError(f"function descriptor also claimed as data: {row['mac_symbol']}")
+    for pair in load_data(root) if needs_data else ():
         if pair.local_owner_va is not None and pair.local_owner_va != retail_va:
             continue
         if pair.mac_symbol in named:

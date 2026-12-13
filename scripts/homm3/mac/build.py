@@ -255,7 +255,8 @@ def _preservation_problems(results: list[Result], inventory: pairs.Inventory,
         if Decimal(f"{result.score:.4f}") >= Decimal(old[4]):
             continue
         before, after = old_profiles.get(result.unit), new_profiles.get(result.unit)
-        if result.source_hash == old[7] and before is not None and after is not None and before != after:
+        if (result.source_hash != "-" and result.source_hash == old[7]
+                and before is not None and after is not None and before != after):
             exceptions.append(f"{va} {result.unit}: {old[4]}% -> {result.score:.4f}%: "
                               f"unchanged source, CodeWarrior profile '{before}' -> '{after}'")
             continue

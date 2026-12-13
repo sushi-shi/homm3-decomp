@@ -1295,3 +1295,34 @@ input before adding the optional method or dropping game entries.
 This rules out these 768 families with the specified exchanges above
 their first pivot. A different first emitter, a change to the set of
 keys, or even an exchange across the pivot can affect the result.
+
+### The creature bank's generated constructors
+
+**Reconstructed.** Dreamcast attributes the traits constructor,
+destructor and level constructor at 0x714e0, 0x71514 and 0x7152c to
+one line, creature_bank.cpp:25. Both class records are forward references.
+The line alone cannot establish whether the developers wrote a body.
+SoD 3.1 emits the three at 0x4d4fe0, 0x4d5060 and 0x4d5090. The traits
+constructor takes the address of the level constructor at 0x4d5015.
+Mac places the two constructors at 0x89f90 and 0x89fe4.
+
+VC6 with the SoD flags reproduces the order and all three bodies with
+implicit constructors. The old definitions emit the destructor first.
+Empty bodies in the classes emit the level constructor before the
+destructor. Optimized VC6 expands the level constructor completely.
+In the b355882a9 stock array, replace slots 1745–1748 with 1747, 1748,
+1745 and set the traits constructor's selection to 2. This also keeps
+its exception code with it. Both captured arrays agree at all 8,844
+positions. The 38 remaining named bodies and all three tracked matches
+in creature_bank hold. The 64 other header readers keep all 7,368
+named bodies. The Mac constructor still scores 100% via the generated
+claim and the original PEF transition vector.
+
+The unmodified link differs in 1,987,832 raw bytes and 1,987,411 in
+the linked view. The latter comprise 1 in the headers, 1,980,629 in
+`.text`, 4,890 in `.rdata` and 1,891 in `.data`. The diagnostic file
+is unchanged. Stock still needs seven moves even with free winners.
+The minimum winner changes under diagnostic ordering rose from 109 to
+121. With the campaign class moves the minimum is 123. The new midpoint
+is `getSize`, with seven impossible winners in the 159-entry lower
+partition. These are all library groups.

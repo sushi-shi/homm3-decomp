@@ -26,19 +26,14 @@ DATA(0x0067029c)
 const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_bank_types] =
     g_creatureBankTypesImp;
 
-// Mac array-construction descriptor at TOC-0x75bc names this member ctor.
-DC_ADDRESS(0x07152c, 0x1c)
-MAC_ADDRESS(0x089fe4, 0x30)
-DC_LOC(25, 1)
-type_creature_bank_level::type_creature_bank_level() {}
+// The name string and each level's armyGroup supply all the construction.
+// SoD emits the traits constructor, its destructor and the level constructor
+// in that order. Dreamcast attributes all three to creature_bank.cpp:25.
+VA_COMPGEN(0x0047aad0, 0x5E, CLASS_CTOR, type_creature_bank_traits)
+MAC_COMPGEN_ADDRESS(0x089f90, 0x54, CLASS_CTOR, type_creature_bank_traits)
 
-VA(0x0047aad0, 0x5E)
-DC_ADDRESS(0x0714e0, 0x34)
-MAC_ADDRESS(0x089f90, 0x54)
-DC_LOC(25, 1)
-type_creature_bank_traits::type_creature_bank_traits()
-{
-}
+// The Mac array-construction descriptor at TOC-0x75bc names this constructor.
+MAC_COMPGEN_ADDRESS(0x089fe4, 0x30, CLASS_CTOR, type_creature_bank_level)
 
 // original initialize_creature_bank_level.
 // DC proves static linkage and both reference parameters; inlined in
