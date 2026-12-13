@@ -307,9 +307,8 @@ std::string type_quest::getTimeLimitText()
 {
     int days = gpGame->get_current_turn();
     std::string text(DATA_COMPGEN(0x00660330, questTimeLimitSeparator, " "));
-    int remainingDays = m_limit - days;
-    const TSeerHutTextColumn* column = getTextColumn();
-    text += format_string(column->m_timeLimitFormat.c_str(), remainingDays);
+    days = m_limit - days;
+    text += format_string(getTextColumn()->m_timeLimitFormat.c_str(), days);
     return text;
 }
 
@@ -931,53 +930,53 @@ MAC_ADDRESS(0x16604c, 0x490)  // anchor-vtable 0x64183c slot 14 + quest-monster 
 void type_monster_quest::setDefaultText()
 {
     m_position = gpGame->getMonsterLocationByIdentifier(m_mapMonster);
-    if (m_position.x < 0)
-        return;
+    if (m_position.x >= 0) {
+        const TSeerHutQuestText& texts = questTexts();
+        NewmapCell* cell = gpGame->get_cell(m_position);
+        m_creatureType = cell->objectIndex;
+        const char* monsterName = GetArmyName(m_creatureType, 2);
 
-    const TSeerHutQuestText& texts = questTexts();
-    m_creatureType = gpGame->get_cell(m_position)->objectIndex;
-    const char* monsterName = GetArmyName(m_creatureType, 0);
+        std::string direction;
+        if (m_position.x < MAP_WIDTH / 3) {
+            if (m_position.y < MAP_HEIGHT / 3) {
+                direction = cDirections[7];
+            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
+                direction = cDirections[5];
+            } else {
+                direction = cDirections[6];
+            }
+        } else if (m_position.x > (2 * MAP_WIDTH) / 3) {
+            if (m_position.y < MAP_HEIGHT / 3) {
+                direction = cDirections[1];
+            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
+                direction = cDirections[3];
+            } else {
+                direction = cDirections[2];
+            }
+        } else {
+            if (m_position.y < MAP_HEIGHT / 3) {
+                direction = cDirections[0];
+            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
+                direction = cDirections[4];
+            } else {
+                direction = cDirections[8];
+            }
+        }
 
-    std::string direction;
-    if (m_position.x < MAP_WIDTH / 3) {
-        if (m_position.y < MAP_HEIGHT / 3) {
-            direction = cDirections[7];
-        } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-            direction = cDirections[5];
-        } else {
-            direction = cDirections[6];
-        }
-    } else if (m_position.x > (2 * MAP_WIDTH) / 3) {
-        if (m_position.y < MAP_HEIGHT / 3) {
-            direction = cDirections[1];
-        } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-            direction = cDirections[3];
-        } else {
-            direction = cDirections[2];
-        }
-    } else {
-        if (m_position.y < MAP_HEIGHT / 3) {
-            direction = cDirections[0];
-        } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-            direction = cDirections[4];
-        } else {
-            direction = cDirections[8];
-        }
+        if (m_position.z)
+            direction += DATA_COMPGEN(0x00683228, questUndergroundSuffix,
+                                      " underground");
+
+        if (m_proposalText.length() == 0)
+            m_proposalText = format_string(texts.m_proposalFormat.c_str(),
+                                         monsterName, direction.c_str());
+        if (m_progressText.length() == 0)
+            m_progressText = format_string(texts.m_progressFormat.c_str(),
+                                         monsterName, direction.c_str());
+        if (m_completionText.length() == 0)
+            m_completionText = format_string(texts.m_completionFormat.c_str(),
+                                           monsterName, direction.c_str());
     }
-
-    if (m_position.z)
-        direction += DATA_COMPGEN(0x00683228, questUndergroundSuffix,
-                                  " underground");
-
-    if (m_proposalText.empty())
-        m_proposalText = format_string(texts.m_proposalFormat.c_str(),
-                                     monsterName, direction.c_str());
-    if (m_progressText.empty())
-        m_progressText = format_string(texts.m_progressFormat.c_str(),
-                                     monsterName, direction.c_str());
-    if (m_completionText.empty())
-        m_completionText = format_string(texts.m_completionFormat.c_str(),
-                                       monsterName, direction.c_str());
 }
 
 VA_COMPGEN(0x0056e990, 0xA0, IMPLICIT_DTOR, type_experience_quest)
@@ -1425,8 +1424,7 @@ void type_creature_quest::setDefaultText()
 {
     if (m_completionText.length() == 0) {
         std::string requirement = getRequirementText();
-        const TSeerHutQuestText& texts = questTexts();
-        std::string text = texts.m_completionFormat;
+        std::string text = questTexts().m_completionFormat;
         m_completionText = format_string(text.c_str(),
                                        requirement.c_str());
     }
@@ -1554,13 +1552,13 @@ MAC_ADDRESS(0x1683bc, 0xb4)  // anchor-vtable
 void type_resource_quest::doProposalDialog()
 {
     std::vector<type_dialog_resource> dialogResources;
+    type_dialog_resource resource;
     for (int i = 0; i <= GOLD; ++i) {
-        if (m_resources[i] > 0) {
-            type_dialog_resource resource;
-            resource.resource = i;
-            resource.qualifier = m_resources[i];
-            dialogResources.push_back(resource);
-        }
+        if (m_resources[i] <= 0)
+            continue;
+        resource.resource = i;
+        resource.qualifier = m_resources[i];
+        dialogResources.push_back(resource);
     }
     extended_dialog(m_proposalText.c_str(), dialogResources, -1, -1, 0);
 }
@@ -1602,8 +1600,9 @@ void type_resource_quest::setDefaultText()
 {
     std::vector<std::string> requirements;
     std::string requirement;
+    int i;
     const TSeerHutQuestText& texts = questTexts();
-    for (int i = 0; i <= GOLD; i++) {
+    for (i = 0; i <= GOLD; i++) {
         if (m_resources[i] <= 0)
             continue;
         requirement = format_string(
@@ -1976,7 +1975,8 @@ VA(0x00573480, 0x52)
 MAC_ADDRESS(0x1698b8, 0xb4)  // hd-crossbuild
 void TQuestGuard::load(TAbstractFile* infile, int saveVersion)
 {
-    m_quest = createQuest(readValue<unsigned char>(infile), false);
+    int questType = readValue<unsigned char>(infile);
+    m_quest = createQuest(questType, false);
     if (m_quest)
         m_quest->load(infile, saveVersion);
     playerInfo = readValue<unsigned char>(infile);
@@ -1991,7 +1991,8 @@ VA(0x005734e0, 0x3B)
 MAC_ADDRESS(0x16996c, 0x80)
 void TQuestGuard::read(TAbstractFile* infile)
 {
-    m_quest = createQuest(readValue<unsigned char>(infile), false);
+    int questType = readValue<unsigned char>(infile);
+    m_quest = createQuest(questType, false);
     if (m_quest)
         m_quest->loadFromMap(infile);
 }
