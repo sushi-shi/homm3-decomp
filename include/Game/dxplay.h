@@ -118,7 +118,7 @@ public:
     {
         guidSP = *lpGuid;
         size = connSize;
-        pConnection = new unsigned char[connSize];
+        pConnection = new unsigned char[size];
         memcpy(pConnection, lpConn, size);
         strcpy(sName, name);
     }
@@ -198,7 +198,8 @@ public:
     {
         if (!pData)
             return 0xFFFFFFFF;
-        return *static_cast<const unsigned long*>(static_cast<const void*>(pData));
+        DPMSG_GENERIC* generic = reinterpret_cast<DPMSG_GENERIC*>(pData);
+        return generic->dwType;
     }
 
     // Dreamcast declares SetMessage after GetId and never calls it; no native
@@ -271,7 +272,7 @@ public:
     {
         m_guid = *lpGuid;
         m_size = dataSize;
-        m_pData = new unsigned char[dataSize];
+        m_pData = new unsigned char[m_size];
         memcpy(m_pData, pData, m_size);
     }
 
