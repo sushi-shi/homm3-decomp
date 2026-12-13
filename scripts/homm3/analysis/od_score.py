@@ -217,7 +217,7 @@ def retail_scores(path: Path | None = None, *, current: bool) -> dict[tuple[str,
         for line in path.read_text().splitlines():
             if line and not line.startswith("#"):
                 cols = line.split("\t")
-                if len(cols) >= 5:
+                if len(cols) >= 5 and (not current or cols[2] != "-"):
                     value = float(cols[2] if current else cols[3])
                     out[cols[0], cols[1]] = value
                     loose[cols[0], class_key(cols[1])].append(value)
@@ -402,6 +402,7 @@ def summary(ledger: dict, exceptions: dict[str, str], retail: dict, *, retail_cu
     s = collections.Counter()
     if retail_cur is not None:
         s["both_cur"] = 0
+        s["both_by_order"] = 0
     for (unit, name), r in ledger.items():
         s["definitions"] += 1
         s["current_exact"] += r.cur is not None and r.cur >= 100.0 - EPS
@@ -414,7 +415,9 @@ def summary(ledger: dict, exceptions: dict[str, str], retail: dict, *, retail_cu
             continue
         if retail_cur is not None and r.cur is not None and r.cur >= 100.0 - EPS:
             cur = retail_of(retail_cur, unit, name)
-            s["both_cur"] += cur is not None and cur >= 100.0 - EPS
+            if cur is not None and cur >= 100.0 - EPS:
+                s["both_cur"] += 1
+                s["both_by_order"] += r.state == "ambiguous"
         s["scored"] += 1
         s["sum"] += r.max
         exact = r.max >= 100.0 - EPS
@@ -443,8 +446,10 @@ def summary_line(s: dict) -> str:
 def readme_block(s: dict) -> list[str]:
     scored = s["scored"]
     pct = s["sum"] / scored if scored else 0.0
-    shared = ([f"- Exact in both SoD and Complete (CUR) — {s['both_cur']:,} functions in the two ledgers."]
-              if "both_cur" in s else [])
+    shared = []
+    if "both_cur" in s:
+        shared.append(f"- Exact in both SoD and Complete (CUR) — {s['both_cur']:,} functions, "
+                      f"including {s['both_by_order']:,} identified by position alone in SoD.")
     return [START, "",
             "**[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) "
             "(`/Od /ZI`, July 2000)**", "",

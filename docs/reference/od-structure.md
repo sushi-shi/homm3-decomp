@@ -69,17 +69,70 @@ alongside the running address difference. A matching span can hide
 different instructions. An unpaired row can have a counterpart the
 pairer missed.
 
-On the four combined structure groups with the shared quest changes,
+With the shared quest, text entry and lobby changes,
 145 game objects predict 10,423 jumps and 12,804 bodies. The first body
 lands 448 bytes early. Among 12,212 paired bodies, 12,181 jump counts,
-11,330 spans, 11,143 successors and 14 accumulated addresses agree.
-The predicted end 0x72e0c0 falls 17,504 bytes short. The first span difference is
-`TAdventureMapWindow`'s constructor at 0x41b000. The first ordering
-difference follows the `CGameChatEdit` constructor at 0x41c640. SoD emits
-the four inline virtuals from `OnKeyPress` through `Activate` before the
-deleting destructor, while our object emits the destructor group first.
+11,338 spans, 11,146 successors and 14 accumulated addresses agree.
+The predicted end 0x72e160 falls 17,344 bytes short. The first span
+difference is `TAdventureMapWindow`'s constructor at 0x41b000. The first
+ordering difference follows `TCheatCode::encode` at 0x41d580.
 The first jump count difference is `SetAdvWinButtonPalette` at 0x41fab0.
 Its paired body has no jump, which suggests checking file-local linkage.
+
+SoD's `CGameChatEdit` constructor at 0x41c640 installs the vtable at
+0x7ae378. Slots 15, 21, 25 and 26 lead to the next four bodies, from
+`OnKeyPress` at 0x41c6d0 to `Activate` at 0x41c7f0. Slot zero enters
+the deleting destructor at 0x41c860. Dreamcast puts these definitions
+in `remote.h` at lines 441–489. Defining them in the class reproduces
+the entire sequence, including the three destructors, as predicted by
+[VC6 emission order](../vc6/emission-order.md#the-compilers-own-members-in-a-run-2026-12-07).
+
+## Shared forms in text entry and the lobby
+
+Dreamcast declares eleven `OnKeyPress` methods, four `IgnoreKey` methods
+and `GetCharPressed` with `message&`. With all sixteen names excluded
+from the ILT anchors, the reference spelling fits every Chinese jump
+and the pointer spelling fits none. For example, the allowed range
+for 0x41c6d0 is 1455–1466. The reference hashes to 1460 and the pointer
+to 2847. Both candidate table sizes give the same verdict.
+
+Fifteen of those methods now match both Windows builds. The combat
+edit calls its immediate base (0x4ca070). The high-score and multiplayer
+edits store the short Shift state, a flag and the return value
+(0x584cc0, 0x5be350). The multiplayer window returns the base result
+on its early exit (0x5bf6f0). The chat key is a `char` (0x637dd0) and
+`GetCharPressed` masks the scan code and the low byte (0x6c9890).
+
+In `CSaveGameEdit::IgnoreKey`, Dreamcast lines 1901–1913 and the SoD
+switch at 0x6710d0 put the period case directly before the keys the
+editor always rejects. An unshifted period returns immediately. Shift
+falls through to the next return. The group rejected only with Shift
+comes last. This keeps the `GetKeyState` call and removes the jump to
+the old `ignore` label. Both builds match.
+
+`textEntryWidget::OnKeyPress` has a real version difference. The SoD
+frame puts `cTemp`, `cCore` and `cCoreSave` at offsets −0x264, −0x4bc
+and −0x714. Dreamcast gives their names and separates the line count
+at line 306 from the comparison at 307. Complete and Dreamcast compare
+the count directly. Chinese SoD subtracts two first. Adding just that
+subtraction to a scratch copy reproduces all 1,223 relocation-masked
+bytes at 0x6c99c0. The shared source retains Complete's comparison.
+
+Dreamcast's `TSingleSelectionWindow::EOtherWidgetIDs` puts
+`PLAYER_NAME_EDIT_1` through `_8` at 291–298. Complete's constructor,
+name commit and focus calls use 353–360, the same +62 displacement as
+the adjacent label and portrait ranges. The help loop stops just past
+`HELP_END`. Restoring this block also recovers the stack slots in
+`CEnterNameEdit::OnKillFocus`. Only the expansion's town heading name
+is inferred.
+
+`SaveValid` puts the buffer before the flag and sets the flag after the
+filename copies (0x669550). The mouse loop breaks on shutdown and both
+thread controls use early returns (0x6698a0–0x6699d0). Dreamcast line
+1371 and SoD 0x66ac50 put construction of the confirmation message
+inside the send call. The map writers at 0x5a3d80 and 0x5a5f60 write a
+short list size and test the byte count directly. These last three
+helpers are inlined in Complete and have no separate Complete score.
 
 ## Shared forms in the adventure map and quest log
 
@@ -286,13 +339,17 @@ functions on both sides and no call site telling them apart: the score is
 right, the identity rests on emission order) or `unpaired`.
 
 `config/od_exceptions.tsv` lists the reviewed Complete-versus-SoD 3.1
-changes, reported apart and not counted as misses:
+changes. They stay in the overall SoD total. The shared-source
+comparison reports them separately.
 
-- the localizer's double-byte font code: `font::DrawStringExecute`,
+- In the localizer's double-byte font code, `font::DrawStringExecute`,
   `LineLength`, `LineWidth`, `LongestLineWidth`, `LongestWrappedLineWidth`,
   `fillLinesVector` step over a byte above 0xa0 (found by scanning every
   paired /Od body for `cmp reg, 0xa0` that ours lacks; no other function
-  has it).
+  has it). The font constructor allocates glyph buffers and
+  `DrawCursor` passes the address of the character.
+- Chinese SoD adjusts the line count in
+  [text entry](#shared-forms-in-text-entry-and-the-lobby).
 
 `widget::widget(short x6)` was listed too, as zeroing three more fields
 and an `ostringstream` report; the three fields are Complete's own, stored
@@ -610,13 +667,11 @@ each needs its own VC6 pass):
   version through it).
 - locals: `readQuestFromMap` (`int questType`, declared behind `quest`),
   `town::load` (`int nameLength`; `count = heroArmy.load(...)`),
-  `CChatEdit::OnKeyPress` (`char key`), `CHighScoreEdit::OnKeyPress` (a
-  `short` key state, a flag and a result local), `TSeerHut::read` (`char`
+  `TSeerHut::read` (`char`
   reward bytes cast to unsigned), `NewSMapHeader::Load` (a `char` compared
   with -1), `hero::hero` (`fill_n` of an int zero; an unsigned count for the
   two artifact fills), `TCampaignWindow`'s constructor (a one-byte fill
-  value), `TGzDeflateBuf::_putLong` (`x & 0xff`), `textEntryWidget::
-  GetCharPressed` (`msg->info & 0xff`).
+  value), `TGzDeflateBuf::_putLong` (`x & 0xff`).
 - bit tests written as masks where ours reads a bit field:
   `type_record_show_hero`'s constructor (`flags & 0x40000`),
   `type_record_hide_hero::load` (`& 0x40`), `THillFortWindow::HandleClick`
