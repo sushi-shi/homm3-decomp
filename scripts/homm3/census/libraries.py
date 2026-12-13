@@ -270,6 +270,53 @@ def reviewed_fixed_data_words(image, rows, archives):
     return fixed
 
 
+def reviewed_fixed_immediates(census, rows, archives, sites):
+    """In-image scalar immediates emitted verbatim in a pinned code owner.
+
+    The linear scan can mistake a window style or raster operation for a
+    pointer. Require an instruction reached from the section's named entry,
+    the complete fixed bytes of that section and no COFF relocation touching
+    the immediate. Memory operands and jump tables stay outside this proof.
+    """
+    from bisect import bisect_left
+    from capstone import x86
+    from homm3.verify.library_code import DIR32, REL32
+
+    positions = sorted(rva for rva, site in sites.items() if site.channel == 'code')
+    fixed, seen = {}, set()
+    for rva, sec, public, _, library, row in _reviewed_runtime_sections(
+            census.image, rows, archives):
+        end = rva + sec.size
+        candidates = set(positions[bisect_left(positions, rva):bisect_left(positions, end)])
+        ambiguous = seen & candidates
+        for site in ambiguous:
+            fixed.pop(site, None)
+        seen.update(candidates)
+        if (not candidates or rva % sec.align
+                or not any(s.value == 0 and s.name == row['symbol'] for s in public)
+                or any(k not in (DIR32, REL32) or off < 0 or off+4 > sec.size
+                       for off, k, _ in sec.relocations)):
+            continue
+        candidates -= ambiguous
+        for off, _, _ in sec.relocations:
+            candidates.difference_update(range(rva+off-3, rva+off+4))
+        if not candidates:
+            continue
+        for address in census.reached.get(rva, ()):
+            ins = census.insn(address)
+            if not ins or ins.imm_size != 4 or not rva <= address < address+ins.size <= end:
+                continue
+            site = address + ins.imm_offset
+            if site not in candidates:
+                continue
+            value = struct.unpack_from('<I', sec.data, site-rva)[0]
+            if (value == sites[site].target and any(
+                    op.type == x86.X86_OP_IMM and op.imm & 0xffffffff == value
+                    for op in ins.operands)):
+                fixed[site] = f"fixed {library}:{row['member']}#{sec.number}+{site-rva:#x}"
+    return fixed
+
+
 def reviewed_runtime_anchors(image, rows, archives):
     """Explicit original function anchors, never guessed gap starts.
 
@@ -349,11 +396,19 @@ def reviewed_runtime_names(starts, runtime, reviewed, aliases=(), *, exports=())
     owners = {int(row['rva'], 16) for row in reviewed if row['kind'] == 'code'}
     source_aliases = {int(row['rva'], 16) for row in reviewed
                       if row['kind'] == 'alias' and row.get('ownership') == 'source'} - owners
-    result = [label for label in runtime if label[0] not in source_aliases
-              and (label[0] not in preferred or label[1] == preferred[label[0]])]
+    # When a reviewed export contradicts the heuristic primary, its other
+    # masked matches are guesses too. Recover only independently established
+    # folds at that address in the export and alias passes below.
+    result, contradicted = [], set()
+    for label in runtime:
+        rva, name, _library, _member = label
+        if rva in preferred and name != preferred[rva]:
+            contradicted.add(rva)
+        elif rva not in source_aliases:
+            result.append(label)
     names_at = {rva: name for rva, name, _library, _member in result}
     alternate = {label for label in aliases if label[0] not in source_aliases
-                 and label[1] != preferred.get(label[0])}
+                 and label[0] not in contradicted and label[1] != preferred.get(label[0])}
     def add(label):
         rva, name, _library, _member = label
         if rva not in names_at:

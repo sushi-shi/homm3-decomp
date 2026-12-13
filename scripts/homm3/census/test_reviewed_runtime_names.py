@@ -15,6 +15,16 @@ def label(name, rva=0x100):
 
 
 class ReviewedRuntimeNamesTest(unittest.TestCase):
+    def test_replaced_primary_does_not_promote_other_masked_matches(self):
+        owner = row('toolbar', ownership='whole-section')
+        aliases = [label('status'), label('toolbar'), label('fold')]
+        self.assertEqual(reviewed_runtime_names(
+            {0x100}, [label('slider')], [owner, row('fold', 'alias')], aliases,
+            exports=[label('toolbar')]), ([label('toolbar')], [label('fold')]))
+        self.assertEqual(reviewed_runtime_names(
+            {0x100}, [label('toolbar')], [owner], [label('fold')],
+            exports=[label('toolbar')]), ([label('toolbar')], [label('fold')]))
+
     def test_complete_reviewed_owner_disambiguates_an_expanded_base_destructor(self):
         derived = row('derived', ownership='whole-section')
         self.assertEqual(reviewed_runtime_names(
