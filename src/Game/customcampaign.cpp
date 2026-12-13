@@ -1356,9 +1356,12 @@ VA(0x00485fe0, 0x12C)
 MAC_ADDRESS(0x09413c, 0x10c)
 TCampaignBrief::ScenarioStruct::~ScenarioStruct()
 {
-    delete m_prologue;
-    delete m_epilogue;
-    delete m_options;
+    if (m_prologue != NULL)
+        delete m_prologue;
+    if (m_epilogue != NULL)
+        delete m_epilogue;
+    if (m_options != NULL)
+        delete m_options;
 }
 
 // Complete-only. DoPreLoadCustomization's per-hero half: the map's own
@@ -1622,9 +1625,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     }
 
     currentHero->mana = static_cast<short>(currentHero->GetMaxMana());
-    int mobility = currentHero->GetMobility();
-    currentHero->currMobility = mobility;
-    currentHero->maxMobility = mobility;
+    currentHero->currMobility = currentHero->GetMobility();
+    currentHero->maxMobility = currentHero->currMobility;
 
     type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
@@ -1634,8 +1636,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             --currentHero->mapX;
     }
 
-    gpGame->player[currentHero->playerOwner].heroes[
-        gpGame->player[currentHero->playerOwner].numHeroes] = currentHero->id;
+    int heroCount = gpGame->player[currentHero->playerOwner].numHeroes;
+    gpGame->player[currentHero->playerOwner].heroes[heroCount] = currentHero->id;
     ++gpGame->player[currentHero->playerOwner].numHeroes;
     currentHero->obscure_cell();
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
@@ -1694,8 +1696,8 @@ MAC_ADDRESS(0x095254, 0x300)  // anchor-caller(0x487290's two placeholder loops)
 void TCampaignBrief::ScenarioStruct::placeStartingHero(
     HeroPlaceholderData* placeholder)
 {
-    int heroId = placeholder->m_heroId;
     int owner = static_cast<signed char>(placeholder->m_owner);
+    int heroId = placeholder->m_heroId;
     if (heroId == -1) {
         heroId = gpGame->GetStartingHeroId(
             gpGame->sSetup.alignment[owner], owner, 0);
@@ -1719,9 +1721,8 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->mapZ = object->z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
     gpGame->SetRandomHeroArmies(currentHero->id, 0, false);
-    int mobility = currentHero->GetMobility();
-    currentHero->currMobility = mobility;
-    currentHero->maxMobility = mobility;
+    currentHero->currMobility = currentHero->GetMobility();
+    currentHero->maxMobility = currentHero->currMobility;
 
     type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
@@ -1731,8 +1732,8 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
             --currentHero->mapX;
     }
 
-    gpGame->player[currentHero->playerOwner].heroes[
-        gpGame->player[currentHero->playerOwner].numHeroes] = currentHero->id;
+    int heroCount = gpGame->player[currentHero->playerOwner].numHeroes;
+    gpGame->player[currentHero->playerOwner].heroes[heroCount] = currentHero->id;
     ++gpGame->player[currentHero->playerOwner].numHeroes;
     currentHero->obscure_cell();
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
@@ -1868,15 +1869,16 @@ MAC_ADDRESS(0x095a78, 0xd8)
 static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
                                       const hero& sourceHero)
 {
-    type_artifact artifact;
     int slot;
+    int packSlot;
+    type_artifact artifact;
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         artifact = sourceHero.get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone)
             artifacts.push_back(artifact);
     }
-    for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-        artifact = sourceHero.get_backpack(slot);
+    for (packSlot = 0; packSlot < HERO_BACKPACK_CAPACITY; ++packSlot) {
+        artifact = sourceHero.get_backpack(packSlot);
         if (artifact.type != eArtifactNone)
             artifacts.push_back(artifact);
     }
@@ -1905,9 +1907,9 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
     if (slot >= 0) {
         std::vector<hero>& heroes = campaign->getCrossoverHeroes(slot);
         type_artifact artifact(eArtifactNone);
+        unsigned int itemIndex;
         std::vector<type_artifact> artifacts = campaign->getCrossoverArtifacts(slot);
 
-        unsigned int itemIndex;
         for (itemIndex = 0; itemIndex < heroes.size(); ++itemIndex) {
             hero& carried = heroes[itemIndex];
             if (gpGame->heroAllocInfo[carried.id]
@@ -1918,11 +1920,9 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
 
         for (itemIndex = 0; itemIndex < artifacts.size(); ++itemIndex) {
             artifact = artifacts[itemIndex];
-            if (artifact.type == eArtifactNone)
-                continue;
-            if (!m_crossoverArtifacts[artifact.type])
-                continue;
-            offerArtifactToPlayerHeroes(artifact, player);
+            if (artifact.type != eArtifactNone
+                && m_crossoverArtifacts[artifact.type])
+                offerArtifactToPlayerHeroes(artifact, player);
         }
     }
 
@@ -2776,7 +2776,7 @@ MAC_ADDRESS(0x098484, 0x4b0)  // anchor-caller(oldmain end-of-campaign arm), ret
 void SCampaign::completeCurrentMap(
     const TCampaignBrief::CampaignHeaderStruct* header)
 {
-    CampaignScenarioInfo& scenario = *getCurrentScenario();
+    CampaignScenarioInfo& scenario = m_mapScores[iCurMap];
 
     if (scenario.m_completed) {
         return;
@@ -2807,9 +2807,10 @@ void SCampaign::completeCurrentMap(
     for (index = 0; index < assigned_carryover.size(); ++index) {
         THeroID heroId = assigned_carryover[index];
         int pool = carryover_pool.size();
+        int which;
         while (pool--) {
             std::vector<hero>& pooled = carryover_pool[pool];
-            int which = pooled.size();
+            which = pooled.size();
             while (which--) {
                 if (pooled[which].id == heroId) {
                     break;
@@ -2992,15 +2993,14 @@ int SCampaign::findLatestCrossoverScenario(int slot) const
     int score;
     long source = -1;
     for (score = 0; score < m_mapScores.size(); ++score) {
-        if (m_mapScores[score].m_completed) {
-            if (m_mapScores[score].m_index != slot)
-                continue;
-            if (source >= 0
-                && m_mapScores[score].m_completeOrder
-                       < m_mapScores[source].m_completeOrder)
-                continue;
-            source = score;
-        }
+        if (!m_mapScores[score].m_completed
+            || m_mapScores[score].m_index != slot)
+            continue;
+        if (source >= 0
+            && m_mapScores[score].m_completeOrder
+                   < m_mapScores[source].m_completeOrder)
+            continue;
+        source = score;
     }
     return source;
 }
@@ -3040,6 +3040,10 @@ void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* heade
 // Mac retains this pre-v28 per-hero conversion at code 0:0x98cb0 and calls it
 // from SCampaign::load. VC6 expands the helper at that same source call and
 // changes the surrounding vector inlining. Its original spelling is unproved.
+// Chinese SoD 3.1 /Od (0x4f63e0) keeps one index for the backpack, spell and
+// primary skill loops. Reusing it for either later loop costs Complete's
+// SCampaign::load its hero-load receiver (99.02%), so the two loops keep
+// their own counters here.
 MAC_ADDRESS(0x098cb0, 0x218)
 static void convertLegacyCampaignHero(hero& newHero,
                                       const LegacyCampaignHero& oldHero)
@@ -3066,10 +3070,10 @@ static void convertLegacyCampaignHero(hero& newHero,
         if (artifact.type != eArtifactNone)
             newHero.equip_artifact(artifact, equippedSlot);
     }
-    for (int backpackSlot = 0; backpackSlot < HERO_BACKPACK_CAPACITY; ++backpackSlot) {
-        type_artifact artifact = oldHero.m_backpack[backpackSlot];
+    for (int index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+        type_artifact artifact = oldHero.m_backpack[index];
         if (artifact.type != eArtifactNone)
-            newHero.add_to_backpack(artifact, backpackSlot);
+            newHero.add_to_backpack(artifact, index);
     }
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (oldHero.m_inSpellbook[spell])
