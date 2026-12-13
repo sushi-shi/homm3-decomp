@@ -72,7 +72,7 @@ public:
         y = yPos;
         width = pSprite->GetWidth();
         height = pSprite->GetHeight();
-        m_frame %= pSprite->GetNumFrames(0);
+        m_frame = frame % pSprite->GetNumFrames(0);
     }
 
     VA(0x00575a10, 0x10)
@@ -97,8 +97,8 @@ public:
     virtual void Draw() const
     {
         m_sprite->Draw(0, m_frame, 0, 0, width, height,
-            gpWindowManager->screenBitmap, x + parentWindow->x,
-            y + parentWindow->y, false, true);
+            gpWindowManager->screenBitmap, parentWindow->x + x,
+            parentWindow->y + y, false, true);
     }
 };
 SIZE(CSpriteWidget, 0x38);
@@ -181,12 +181,14 @@ MAC_ADDRESS(0x16bab8, 0x1a4)  // anchor-vtable CHotspotWidget vtbl 0x6419a4 slot
 DC_LOC(124, 81)
 int CHotspotWidget::Main(message& msg)
 {
-    if (m_sleepCount > 0)
+    if (isAsleep())
         return 0;
 
     if (!(status & WIDGET_ACTIVE))
         return widget::Main(msg);
 
+    int mouseX;
+    int mouseY;
     bool isDisabled = false;
     if (status & WIDGET_DISABLED)
         isDisabled = true;
@@ -196,23 +198,23 @@ int CHotspotWidget::Main(message& msg)
         if (isDisabled)
             break;
         // fall through
-    case MESSAGE_RIGHT_BUTTON_DOWN: {
-        int mouseX = msg.codeX - parentWindow->x;
-        int mouseY = msg.codeY - parentWindow->y;
-        if (mouseX < x || mouseY < y || mouseX >= x + width
-            || mouseY >= y + height)
-            return 0;
-        if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
-            msg.qualifier = MESSAGE_MODIFIER_RIGHT;
-            msg.codeX = WIDGET_RIGHT_SELECT;
-        } else {
-            status |= WIDGET_SELECTED;
-            msg.codeX = WIDGET_SELECT;
+    case MESSAGE_RIGHT_BUTTON_DOWN:
+        mouseX = msg.codeX - parentWindow->x;
+        mouseY = msg.codeY - parentWindow->y;
+        if (mouseX >= x && mouseY >= y && mouseX < x + width
+            && mouseY < y + height) {
+            if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
+                msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+                msg.codeX = WIDGET_RIGHT_SELECT;
+            } else {
+                status |= WIDGET_SELECTED;
+                msg.codeX = WIDGET_SELECT;
+            }
+            msg.id = MESSAGE_WIDGET;
+            msg.codeY = id;
+            return 2;
         }
-        msg.id = MESSAGE_WIDGET;
-        msg.codeY = id;
-        return 2;
-    }
+        return 0;
 
     case MESSAGE_LEFT_BUTTON_UP:
         if (isDisabled)
@@ -224,6 +226,10 @@ int CHotspotWidget::Main(message& msg)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = WIDGET_DESELECT;
             msg.codeY = id;
+            // Retail bug: the id was just overwritten, so a right-button
+            // release never carries the right modifier.
+            if (msg.id == MESSAGE_RIGHT_BUTTON_UP)
+                msg.qualifier = MESSAGE_MODIFIER_RIGHT;
             return 2;
         }
         return 0;
@@ -385,38 +391,40 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
         (*GameText)[GENERAL_TEXT_SCENARIO_ASSOCIATED_CREATURES_CAPTION], "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
+    int iconX = 35;
+    int spacing;
     int centerX = width / 2;
-    int iconX = centerX - 68;
-    int iconY = 159;
-    int textY = 193;
+    iconWidget* portrait;
+    TCreatureType creature;
     int slot;
+    iconX = centerX - 68;
+    spacing = 52;
     for (slot = 0; slot < 3; ++slot) {
-        TCreatureType creature = GetBaseCreature(townType, slot);
-        iconWidget* portrait = new iconWidget(
-            iconX, iconY, 32, 32, slot, "cprsmall.def",
+        creature = gDwellingType[townType][slot];
+        portrait = new iconWidget(
+            iconX, 159, 32, 32, slot, "cprsmall.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         Add(portrait);
         portrait->SetIconFrame(creature + 2);
-        Add(new textWidget(iconX - 10, textY, 52, 32,
+        Add(new textWidget(iconX - 10, 193, 52, 32,
             akCreatureTypeTraits[creature].m_name, "tiny.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-        iconX += 52;
+        iconX += spacing;
     }
 
     iconX = centerX - 88;
-    iconY = 235;
-    textY = 267;
+    spacing = 52;
     for (slot = 3; slot < TOWN_DWELLING_COUNT; ++slot) {
-        TCreatureType creature = GetBaseCreature(townType, slot);
-        iconWidget* portrait = new iconWidget(
-            iconX, iconY, 32, 32, slot, "cprsmall.def",
+        creature = gDwellingType[townType][slot];
+        portrait = new iconWidget(
+            iconX, 235, 32, 32, slot, "cprsmall.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         Add(portrait);
         portrait->SetIconFrame(creature + 2);
-        Add(new textWidget(iconX - 10, textY, 52, 32,
+        Add(new textWidget(iconX - 10, 267, 52, 32,
             akCreatureTypeTraits[creature].m_name, "tiny.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-        iconX += 52;
+        iconX += spacing;
     }
     return true;
 }
@@ -454,8 +462,6 @@ MAC_ADDRESS(0x16cbcc, 0x2b0)  // anchor-vtable
 DC_LOC(365, 43)
 bool CTeamAlignmentDlg::CreateWin()
 {
-    int xStart;
-    char sTemp[256];
     int dialogHeight = ((teamCount * 50 + 56) / 64 + 1) * 64;
     if (!Setup(272, (WINDOW_SCREEN_HEIGHT - dialogHeight) / 2, 256,
                dialogHeight))
@@ -465,19 +471,26 @@ bool CTeamAlignmentDlg::CreateWin()
         (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION], "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
+    char sTemp[256];
+    int numPlayers;
+    int rowWidth;
+    int xStart;
+    int yStart = 56;
+    int xOffset;
     for (int team = 0; team < teamCount; ++team) {
-        int rowY = team * 50 + 56;
         sprintf(sTemp, (*GameText)[GENERAL_TEXT_TEAM_NUMBER_FORMAT], team + 1);
-        Add(new textWidget(10, rowY, width - 20, 18, sTemp,
+        Add(new textWidget(10, yStart + team * 50, width - 20, 18, sTemp,
             "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 
-        int rowWidth = CountNumPlayers(team) * 18 - 3;
+        numPlayers = CountNumPlayers(team);
+        rowWidth = numPlayers * 15 + (numPlayers - 1) * 3;
         xStart = (width - rowWidth) / 2;
-        int xOffset = 0;
+        xOffset = 0;
         for (int player = 0; player < kNumPlayers; ++player) {
             if (teams[team] & (1 << player)) {
                 iconWidget* flag = new iconWidget(
-                    xStart + xOffset * 18, rowY + 20, 15, 20, -1, "itgflags.def",
+                    xStart + xOffset * 18, yStart + team * 50 + 20, 15, 20,
+                    -1, "itgflags.def",
                     0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                 flag->send_message(widget::WIDGET_SET_ICON_FRAME, player);
                 Add(flag);
@@ -517,8 +530,8 @@ void CTeamAlignmentDlg::GetTeams()
             continue;
         if (assigned[player])
             continue;
-        assigned[player] = 1;
         teams[teamCount] = 1 << player;
+        assigned[player] = 1;
         for (int other = player + 1; other < kNumPlayers; ++other) {
             if (gpGame->sSetup.playerPos[other] < 0)
                 continue;
