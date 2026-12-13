@@ -3008,6 +3008,29 @@ helpers and VC6 inlines them, so a helper that reproduces retail is taken as
 recovered source, not a lever: `quotient` in `homm3_quotient.h` serves the
 seven sites it makes exact.
 
+The Chinese SoD 3.1 debug build narrows the spelling (2026-12-13). It
+expands nothing, and `SetupPuzzlePieces` (0x53d5fc) has no call at the
+division: it loads both conversions and divides (`fild; fild; fdivp`).
+VC6 `/Od` folds a bare `float(a) / float(b)` into `fild; fidiv`, emits
+every identity operation (`+ 0.0`, `- 0.0`, `/ 1.0`) as an instruction and
+calls an inline helper. One form gives both builds' bytes: each operand as
+the right side of a comma expression whose left side compiles to nothing,
+`(X, float(a)) / (X, float(b))`. The dividend's comma gives retail's
+interleaved order under `/O2 /Op`; the divisor's comma stops the `fidiv`
+fold under `/Od`. A comma around the whole division, or inside the casts,
+changes neither build. A check that `NDEBUG` removes fits `X`; what it
+tested is unknown. `checked_quotient` in `homm3_quotient.h` spells it and
+`SetupPuzzlePieces` is exact in both builds with it. Measured over the
+other six sites with the same macro: every SoD body comes closer
+(`GetTurnAIVars` 95.28 to 98.54, `get_frenzy_value` 78.45 to 81.78,
+`AICheckRetreat` 90.87 to 92.88, `ResetBoltAngle` pairs at 54.95) and the
+two `quotient` instances SoD has no body for disappear. Five stay exact in
+Complete. `AICheckRetreat` falls to 99.56%: its division is retail's, but
+the fight-value multiply (`imul eax, ecx` against retail's
+`imul eax, [edi+0x64]`) loses the register state the inlined template
+call gave it. Those six callers keep the template until that multiply has
+its own source.
+
 ### Stack-bin priorities have unstable ties
 
 For frames exceeding 128 bytes, the pinned backend sorts the movable stack
