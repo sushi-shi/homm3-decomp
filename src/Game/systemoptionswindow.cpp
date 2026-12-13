@@ -54,6 +54,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     quickCombatSave = gConfig.QuickCombat;
     Widgets.reserve(NWIDGETS);
 
+    int i;
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", 0x800);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
@@ -73,15 +74,15 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         DIALOG_RETURN_OK, "soretrn.def", 1, 0, false, 1, 2));
 
     // Retail indexes both slider rows by slot and derives the x coordinate.
-    for (int musicSlot = 0; musicSlot < 10; musicSlot++) {
+    for (i = 0; i < 10; i++) {
         Widgets.push_back(new iconWidget(
-            29 + musicSlot * 19, 359, 18, 36, musicSlot + MUSIC_VOLUME_0_ID, "syslb.def",
+            29 + i * 19, 359, 18, 36, i + MUSIC_VOLUME_0_ID, "syslb.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    for (int effectsSlot = 0; effectsSlot < 10; effectsSlot++) {
+    for (i = 0; i < 10; i++) {
         Widgets.push_back(new iconWidget(
-            29 + effectsSlot * 19, 425, 18, 36, effectsSlot + EFFECTS_VOLUME_0_ID,
+            29 + i * 19, 425, 18, 36, i + EFFECTS_VOLUME_0_ID,
             "syslb.def", 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
@@ -193,32 +194,31 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     // none comes from this compiland. Retail pushes both constants ahead of
     // each GetWidget call, as a direct send does; the set_visible spelling
     // pushed after it (76.55 -> 98.31).
-    int widgetId;
-    for (widgetId = MUSIC_VOLUME_0_ID; widgetId <= MUSIC_VOLUME_9_ID; ++widgetId)
-        GetWidget(widgetId)->send_message(
+    for (i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
+        GetWidget(i)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
     GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
     GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
 
-    for (widgetId = EFFECTS_VOLUME_0_ID; widgetId <= EFFECTS_VOLUME_9_ID;
-         ++widgetId)
-        GetWidget(widgetId)->send_message(
+    for (i = EFFECTS_VOLUME_0_ID; i <= EFFECTS_VOLUME_9_ID;
+         ++i)
+        GetWidget(i)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
     GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
     GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
 
-    for (widgetId = HERO_SPEED_WALK_ID; widgetId <= HERO_SPEED_JUMP_ID; ++widgetId)
-        GetWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
+    for (i = HERO_SPEED_WALK_ID; i <= HERO_SPEED_JUMP_ID; ++i)
+        GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
     GetWidget(gConfig.walkSpeed[1] + HERO_SPEED_BASE_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
-    for (widgetId = AI_SPEED_CANTER_ID; widgetId <= AI_SPEED_NONE_ID; ++widgetId)
-        GetWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
+    for (i = AI_SPEED_CANTER_ID; i <= AI_SPEED_NONE_ID; ++i)
+        GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
     GetWidget(gConfig.walkSpeed[0]
             + AI_SPEED_BASE_ID)->send_message(
@@ -254,16 +254,16 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     GetWidget(ANIMATE_SPELLBOOK_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
 
-    for (widgetId = WINDOW_SCROLL_SLOW; widgetId <= WINDOW_SCROLL_FAST;
-         ++widgetId)
-        GetWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
+    for (i = WINDOW_SCROLL_SLOW; i <= WINDOW_SCROLL_FAST;
+         ++i)
+        GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
     GetWidget(gConfig.WindowScrollSpeed
             + WINDOW_SCROLL_SLOW)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
-    for (widgetId = VIDEO_QUALITY_LOW; widgetId <= VIDEO_QUALITY_HIGH; ++widgetId)
-        GetWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
+    for (i = VIDEO_QUALITY_LOW; i <= VIDEO_QUALITY_HIGH; ++i)
+        GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
     GetWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
@@ -280,8 +280,7 @@ DC_LOC(198, 3)
 TSystemOptionsWindow::~TSystemOptionsWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
@@ -323,8 +322,8 @@ void TSystemOptionsWindow::DoModal()
                 && gConfig.QuickCombat != quickCombatSave) {
             gpGame->GetLocalPlayer()->quickCombat =
                 gConfig.QuickCombat;
-            CCombatTypeMsg msg(gConfig.QuickCombat);
-            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+            TransmitRemoteData(&CCombatTypeMsg(gConfig.QuickCombat),
+                NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         WritePrefs();
     }
@@ -346,280 +345,277 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
     // Dreamcast's local static; neither build reads it. Retail keeps its -1
     // cell at the head of this unit's .data, ahead of the unit's literals.
     DATA(0x00688534) static int lastIMHoverID = -1;
-    // DC records one procedure-local save, used in both slider arms.
-    int save;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
+    int i;
+    // DC records one procedure-local save, used in both slider arms.
+    int save;
+    bool exitFlag = false;
     PollSound();
 
-    bool exitFlag = false;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
     {
         if (msg.codeX == widget::WIDGET_SELECT ||
             msg.codeX == widget::WIDGET_RIGHT_SELECT)
         {
-            int id = msg.codeY;
-            int helpID = convertID2HelpID(id);
+            int helpID = convertID2HelpID(msg.codeY);
             if (helpID >= 0)
                 NormalDialog(gSystemOptionsHelp[helpID].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     }
-    else if (msg.id != MESSAGE_KEY_DOWN)
+    else if (msg.id == MESSAGE_KEY_DOWN)
     {
-        if (msg.id == MESSAGE_WIDGET)
+    }
+    else if (msg.id == MESSAGE_WIDGET)
+    {
+        switch (msg.codeX)
         {
-            switch (msg.codeX)
+        case widget::WIDGET_SELECT:
+        {
+            int id = findWidget(msg.mouseX, msg.mouseY);
+            if (id >= SHOW_PATH_ID && id <= ANIMATE_SPELLBOOK_ID &&
+                button::click_sample)
             {
-            case widget::WIDGET_SELECT:
-            {
-                int id = findWidget(msg.mouseX, msg.mouseY);
-                if (id >= SHOW_PATH_ID && id <= ANIMATE_SPELLBOOK_ID &&
-                    button::click_sample)
-                {
-                    button::click_sample->memSample.memVolume = 0x40;
-                    button::click_sample->memSample.memLooping = 1;
-                    button::click_sample->memSample.memCindex = 3;
-                    gpSoundManager->MemorySample(button::click_sample);
-                }
-                break;
+                button::click_sample->memSample.memVolume = 0x40;
+                button::click_sample->memSample.memLooping = 1;
+                button::click_sample->memSample.memCindex = 3;
+                gpSoundManager->MemorySample(button::click_sample);
             }
-            case widget::WIDGET_DESELECT:
+            break;
+        }
+        case widget::WIDGET_DESELECT:
+        {
+            if (msg.codeY == TMainMenu::LOAD_GAME_ID
+                || msg.codeY == TMainMenu::MAIN_MENU_ID
+                || msg.codeY == TMainMenu::QUIT_ID)
             {
-                int id = msg.codeY;
-                if (id == TMainMenu::LOAD_GAME_ID || id == TMainMenu::MAIN_MENU_ID ||
-                    id == TMainMenu::QUIT_ID)
-                {
-                    NormalDialog(
-                        (*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
-                        NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                        exitFlag = true;
-                }
-                else if (id == TMainMenu::SAVE_GAME_ID || id == TMainMenu::RESTART_ID ||
-                         id == DIALOG_RETURN_OK)
+                NormalDialog(
+                    (*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
+                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = true;
+            }
+            else if (msg.codeY == TMainMenu::SAVE_GAME_ID
+                     || msg.codeY == TMainMenu::RESTART_ID
+                     || msg.codeY == DIALOG_RETURN_OK)
+                exitFlag = true;
 
-                else
+            else
+            {
+                bool prefsChanged = false;
+                switch (msg.codeY)
                 {
-                    bool prefsChanged = false;
-                    switch (id)
-                    {
-                    case VIDEO_QUALITY_LOW:
-                    case VIDEO_QUALITY_HIGH:
-                    {
-                        gConfig.PreferBink = id - VIDEO_QUALITY_LOW;
-                        for (int i = VIDEO_QUALITY_LOW; i <= VIDEO_QUALITY_HIGH; ++i)
-                            GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
-                                                      widget::WIDGET_DIMMED);
-                        GetWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)
-                            ->send_message(widget::WIDGET_SET_STATUS,
-                                          widget::WIDGET_DIMMED);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    }
-
-                    case WINDOW_SCROLL_SLOW:
-                    case WINDOW_SCROLL_MEDIUM:
-                    case WINDOW_SCROLL_FAST:
-                    {
-                        gConfig.WindowScrollSpeed = id - WINDOW_SCROLL_SLOW;
-                        for (int i = WINDOW_SCROLL_SLOW; i <= WINDOW_SCROLL_FAST; ++i)
-                            GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
-                                                      widget::WIDGET_DIMMED);
-                        GetWidget(gConfig.WindowScrollSpeed +
-                                  WINDOW_SCROLL_SLOW)
-                            ->send_message(widget::WIDGET_SET_STATUS,
-                                          widget::WIDGET_DIMMED);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    }
-
-                    case HERO_SPEED_WALK_ID:
-                    case HERO_SPEED_CANTER_ID:
-                    case HERO_SPEED_GALLOP_ID:
-                    case HERO_SPEED_JUMP_ID:
-                    {
-                        gConfig.walkSpeed[1] = id - HERO_SPEED_BASE_ID;
-                        for (int i = HERO_SPEED_WALK_ID; i <= HERO_SPEED_JUMP_ID; ++i)
-                            GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
-                                                      widget::WIDGET_DIMMED);
-                        GetWidget(gConfig.walkSpeed[1]
-                                  + HERO_SPEED_BASE_ID)
-                            ->send_message(widget::WIDGET_SET_STATUS,
-                                          widget::WIDGET_DIMMED);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    }
-
-                    case AI_SPEED_CANTER_ID:
-                    case AI_SPEED_GALLOP_ID:
-                    case AI_SPEED_JUMP_ID:
-                    case AI_SPEED_NONE_ID:
-                    {
-                        gConfig.walkSpeed[0] = id - AI_SPEED_BASE_ID;
-                        gConfig.BlackoutComputer =
-                            gConfig.walkSpeed[0] ==
-                            AI_SPEED_BLACKOUT_VALUE;
-                        for (int i = AI_SPEED_CANTER_ID; i <= AI_SPEED_NONE_ID; ++i)
-                            GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
-                                                      widget::WIDGET_DIMMED);
-                        GetWidget(gConfig.walkSpeed[0] +
-                                  AI_SPEED_BASE_ID)
-                            ->send_message(widget::WIDGET_SET_STATUS,
-                                          widget::WIDGET_DIMMED);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    }
-
-                    case MUSIC_VOLUME_0_ID:
-                    case MUSIC_VOLUME_1_ID:
-                    case MUSIC_VOLUME_2_ID:
-                    case MUSIC_VOLUME_3_ID:
-                    case MUSIC_VOLUME_4_ID:
-                    case MUSIC_VOLUME_5_ID:
-                    case MUSIC_VOLUME_6_ID:
-                    case MUSIC_VOLUME_7_ID:
-                    case MUSIC_VOLUME_8_ID:
-                    case MUSIC_VOLUME_9_ID:
-                    {
-                        if (!gConfig.musicOn && !gpSoundManager->ds)
-                        {
-                            NormalDialog(
-                                (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                            return MESSAGE_DISPATCH_CONSUME;
-                        }
-                        gConfig.musicOn = id - MUSIC_VOLUME_0_ID;
-                        for (int i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
-                            GetWidget(i)->send_message(
-                                widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-                        GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
-                            ->send_message(
-                                widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-                        GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
-                            ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
-                        save = gpSoundManager->m_playSounds;
-                        gpSoundManager->m_playSounds = 1;
-                        gpSoundManager->AdjustMusicVolumes();
-                        gpSoundManager->m_playSounds = save;
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    }
-
-                    case EFFECTS_VOLUME_0_ID:
-                    case EFFECTS_VOLUME_1_ID:
-                    case EFFECTS_VOLUME_2_ID:
-                    case EFFECTS_VOLUME_3_ID:
-                    case EFFECTS_VOLUME_4_ID:
-                    case EFFECTS_VOLUME_5_ID:
-                    case EFFECTS_VOLUME_6_ID:
-                    case EFFECTS_VOLUME_7_ID:
-                    case EFFECTS_VOLUME_8_ID:
-                    case EFFECTS_VOLUME_9_ID:
-                    {
-                        if (!gConfig.soundOn && !gpSoundManager->ds)
-                        {
-                            NormalDialog(
-                                (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                                -1, 0);
-                            return MESSAGE_DISPATCH_CONSUME;
-                        }
-                        gConfig.soundOn = id - EFFECTS_VOLUME_0_ID;
-                        gConfig.lastSoundVolume = gConfig.soundOn;
-                        for (int i = EFFECTS_VOLUME_0_ID; i <= EFFECTS_VOLUME_9_ID; ++i)
-                            GetWidget(i)->send_message(
-                                widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-                        GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
-                            ->send_message(
-                                widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-                        GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
-                            ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
-                        save = gpSoundManager->m_playSounds;
-                        gpSoundManager->m_playSounds = 1;
-                        gpSoundManager->AdjustSoundVolumes();
-                        gpSoundManager->m_playSounds = save;
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    }
-
-                    case SHOW_PATH_ID:
-                        gConfig.ShowRoute ^= 1;
-                        GetWidget(SHOW_PATH_ID)
-                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
-                                          gConfig.ShowRoute);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    case MOVE_REMINDER_ID:
-                        gConfig.MoveReminder ^= 1;
-                        GetWidget(MOVE_REMINDER_ID)
-                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
-                                          gConfig.MoveReminder);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    case QUICK_COMBAT_ID:
-                        gConfig.QuickCombat ^= 1;
-                        GetWidget(QUICK_COMBAT_ID)
-                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
-                                          gConfig.QuickCombat);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    case TOWN_OUTLINES_ID:
-                        gConfig.TownOutlines ^= 1;
-                        GetWidget(TOWN_OUTLINES_ID)
-                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
-                                          gConfig.TownOutlines);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    case VIDEO_SUBTITLES_ID:
-                        gConfig.VideoSubtitles ^= 1;
-                        GetWidget(VIDEO_SUBTITLES_ID)
-                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
-                                          gConfig.VideoSubtitles);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-                    case ANIMATE_SPELLBOOK_ID:
-                        gConfig.AnimateSpellBook ^= 1;
-                        GetWidget(ANIMATE_SPELLBOOK_ID)
-                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
-                                          gConfig.AnimateSpellBook);
-                        prefsChanged = true;
-                        bPrefsChanged = true;
-                        break;
-
-                    default:
-                        break;
-                    }
-
-                    if (prefsChanged)
-                    {
-                        UpdateSystemOptions(false);
-                    }
+                case VIDEO_QUALITY_LOW:
+                case VIDEO_QUALITY_HIGH:
+                {
+                    gConfig.PreferBink = msg.codeY - VIDEO_QUALITY_LOW;
+                    for (i = VIDEO_QUALITY_LOW; i <= VIDEO_QUALITY_HIGH; ++i)
+                        GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
+                                                  widget::WIDGET_DIMMED);
+                    GetWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)
+                        ->send_message(widget::WIDGET_SET_STATUS,
+                                      widget::WIDGET_DIMMED);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
                 }
-                break;
+
+                case WINDOW_SCROLL_SLOW:
+                case WINDOW_SCROLL_MEDIUM:
+                case WINDOW_SCROLL_FAST:
+                {
+                    gConfig.WindowScrollSpeed = msg.codeY - WINDOW_SCROLL_SLOW;
+                    for (i = WINDOW_SCROLL_SLOW; i <= WINDOW_SCROLL_FAST; ++i)
+                        GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
+                                                  widget::WIDGET_DIMMED);
+                    GetWidget(gConfig.WindowScrollSpeed +
+                              WINDOW_SCROLL_SLOW)
+                        ->send_message(widget::WIDGET_SET_STATUS,
+                                      widget::WIDGET_DIMMED);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                }
+
+                case HERO_SPEED_WALK_ID:
+                case HERO_SPEED_CANTER_ID:
+                case HERO_SPEED_GALLOP_ID:
+                case HERO_SPEED_JUMP_ID:
+                {
+                    gConfig.walkSpeed[1] = msg.codeY - HERO_SPEED_BASE_ID;
+                    for (i = HERO_SPEED_WALK_ID; i <= HERO_SPEED_JUMP_ID; ++i)
+                        GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
+                                                  widget::WIDGET_DIMMED);
+                    GetWidget(gConfig.walkSpeed[1]
+                              + HERO_SPEED_BASE_ID)
+                        ->send_message(widget::WIDGET_SET_STATUS,
+                                      widget::WIDGET_DIMMED);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                }
+
+                case AI_SPEED_CANTER_ID:
+                case AI_SPEED_GALLOP_ID:
+                case AI_SPEED_JUMP_ID:
+                case AI_SPEED_NONE_ID:
+                {
+                    gConfig.walkSpeed[0] = msg.codeY - AI_SPEED_BASE_ID;
+                    if (gConfig.walkSpeed[0] != AI_SPEED_BLACKOUT_VALUE)
+                        gConfig.BlackoutComputer = FALSE;
+                    else
+                        gConfig.BlackoutComputer = TRUE;
+                    for (i = AI_SPEED_CANTER_ID; i <= AI_SPEED_NONE_ID; ++i)
+                        GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
+                                                  widget::WIDGET_DIMMED);
+                    GetWidget(gConfig.walkSpeed[0] +
+                              AI_SPEED_BASE_ID)
+                        ->send_message(widget::WIDGET_SET_STATUS,
+                                      widget::WIDGET_DIMMED);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                }
+
+                case MUSIC_VOLUME_0_ID:
+                case MUSIC_VOLUME_1_ID:
+                case MUSIC_VOLUME_2_ID:
+                case MUSIC_VOLUME_3_ID:
+                case MUSIC_VOLUME_4_ID:
+                case MUSIC_VOLUME_5_ID:
+                case MUSIC_VOLUME_6_ID:
+                case MUSIC_VOLUME_7_ID:
+                case MUSIC_VOLUME_8_ID:
+                case MUSIC_VOLUME_9_ID:
+                {
+                    if (!gConfig.musicOn && !gpSoundManager->ds)
+                    {
+                        NormalDialog(
+                            (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
+                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        break;
+                    }
+                    gConfig.musicOn = msg.codeY - MUSIC_VOLUME_0_ID;
+                    for (i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
+                        GetWidget(i)->send_message(
+                            widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
+                    GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
+                        ->send_message(
+                            widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
+                    GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
+                        ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
+                    save = gpSoundManager->m_playSounds;
+                    gpSoundManager->m_playSounds = 1;
+                    gpSoundManager->AdjustMusicVolumes();
+                    gpSoundManager->m_playSounds = save;
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                }
+
+                case EFFECTS_VOLUME_0_ID:
+                case EFFECTS_VOLUME_1_ID:
+                case EFFECTS_VOLUME_2_ID:
+                case EFFECTS_VOLUME_3_ID:
+                case EFFECTS_VOLUME_4_ID:
+                case EFFECTS_VOLUME_5_ID:
+                case EFFECTS_VOLUME_6_ID:
+                case EFFECTS_VOLUME_7_ID:
+                case EFFECTS_VOLUME_8_ID:
+                case EFFECTS_VOLUME_9_ID:
+                {
+                    if (!gConfig.soundOn && !gpSoundManager->ds)
+                    {
+                        NormalDialog(
+                            (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
+                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                            -1, 0);
+                        break;
+                    }
+                    gConfig.soundOn = msg.codeY - EFFECTS_VOLUME_0_ID;
+                    gConfig.lastSoundVolume = gConfig.soundOn;
+                    for (i = EFFECTS_VOLUME_0_ID; i <= EFFECTS_VOLUME_9_ID; ++i)
+                        GetWidget(i)->send_message(
+                            widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
+                    GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
+                        ->send_message(
+                            widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
+                    GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
+                        ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
+                    save = gpSoundManager->m_playSounds;
+                    gpSoundManager->m_playSounds = 1;
+                    gpSoundManager->AdjustSoundVolumes();
+                    gpSoundManager->m_playSounds = save;
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                }
+
+                case SHOW_PATH_ID:
+                    gConfig.ShowRoute ^= 1;
+                    GetWidget(SHOW_PATH_ID)
+                        ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                      gConfig.ShowRoute);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                case MOVE_REMINDER_ID:
+                    gConfig.MoveReminder ^= 1;
+                    GetWidget(MOVE_REMINDER_ID)
+                        ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                      gConfig.MoveReminder);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                case QUICK_COMBAT_ID:
+                    gConfig.QuickCombat ^= 1;
+                    GetWidget(QUICK_COMBAT_ID)
+                        ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                      gConfig.QuickCombat);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                case TOWN_OUTLINES_ID:
+                    gConfig.TownOutlines ^= 1;
+                    GetWidget(TOWN_OUTLINES_ID)
+                        ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                      gConfig.TownOutlines);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                case VIDEO_SUBTITLES_ID:
+                    gConfig.VideoSubtitles ^= 1;
+                    GetWidget(VIDEO_SUBTITLES_ID)
+                        ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                      gConfig.VideoSubtitles);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                    break;
+                case ANIMATE_SPELLBOOK_ID:
+                    gConfig.AnimateSpellBook ^= 1;
+                    GetWidget(ANIMATE_SPELLBOOK_ID)
+                        ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                      gConfig.AnimateSpellBook);
+                    prefsChanged = true;
+                    bPrefsChanged = true;
+                }
+
+                if (prefsChanged)
+                {
+                    UpdateSystemOptions(false);
+                }
             }
-            }
+            break;
+        }
         }
     }
     if (exitFlag)
     {
-        int command = msg.codeY;
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->dialogReturn = command;
+        gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

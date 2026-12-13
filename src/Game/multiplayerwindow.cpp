@@ -528,6 +528,7 @@ public:
         : CHeroWindowEx(218, 96, 363, 407,
                         SAVEBACK | DROP_SHADOW)
     {
+        int i = 0;
         Widgets.reserve(19);
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                            "muhotsea.pcx", 0x800));
@@ -539,7 +540,7 @@ public:
                                          font::CENTER_JUSTIFIED, 0, 8));
 
         int sy = 178;
-        for (int i = 0; i < kNumPlayers; i++) {
+        for (i = 0; i < kNumPlayers; i++) {
             edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
                                        "smalfont.fnt", font::WHITE, 0, NULL, 0,
                                        EDIT_0 + i, 0x100, 0, 7, 5);
@@ -548,11 +549,10 @@ public:
             sy += 30;
         }
 
-        int j;
-        for (j = 0; j < kNumPlayers - 1; j++)
-            edit[j]->SetNextEdit(edit[j + 1]);
-        for (j = 1; j < kNumPlayers; j++)
-            edit[j]->SetPrevEdit(edit[j - 1]);
+        for (i = 0; i < kNumPlayers - 1; i++)
+            edit[i]->SetNextEdit(edit[i + 1]);
+        for (i = 1; i < kNumPlayers; i++)
+            edit[i]->SetPrevEdit(edit[i - 1]);
         edit[0]->SetPrevEdit(edit[7]);
         edit[7]->SetNextEdit(edit[0]);
 
@@ -569,8 +569,8 @@ public:
         AddWidgetsToMessageStream();
         edit[0]->SetText(g_multiplayerWindow->playerName->GetText());
         SetFocus(edit[0]->id);
-        for (j = 0; j < kNumPlayers; j++)
-            edit[j]->SetAutoDraw(true);
+        for (i = 0; i < kNumPlayers; i++)
+            edit[i]->SetAutoDraw(true);
         widget* w = GetWidget(OKAY_ID);
         w->set_help_text(gMPHelp[2].Rollover, NULL, false);
         w->enable(false);
@@ -620,6 +620,9 @@ public:
     DC_LOC(729, 6)
     void OnKillFocus(int id)
     {
+        // Dead in retail (never read; SoD 3.1 /Od 0x5be49c, unconfirmed in
+        // Complete): the index of the edit that lost the focus.
+        int index = id - EDIT_0;
         UpdateOK();
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
@@ -641,7 +644,8 @@ public:
     DC_LOC(750, 4)
     void UpdateOK()
     {
-        GetWidget(OKAY_ID)->enable(GetPlayerCount() > 1);
+        int count = GetPlayerCount();
+        GetWidget(OKAY_ID)->enable(count > 1);
     }
 
     VA(0x00512470, 0xB2)
@@ -970,21 +974,21 @@ MAC_ADDRESS(0x21ace4, 0x184)  // anchor-callee: sole big drawing method (font::D
 DC_LOC(1083, 107)
 void TMultiPlayerWindow::Update()
 {
-    char userName[256];
-    char sessName[256];
     char temp[100];
-
     int gx = x;
     int gy = y;
-    int numPlayers;
-    CHeroSessions::eSessionStatus status;
     unsigned long count = pSessions->GetCount();
+    CHeroSessions::eSessionStatus status;
+    int numPlayers;
+    int isSelected;
+    char sessName[256];
+    char userName[256];
     int numOpen = 0;
     bool haveName = false;
 
     const char* pn = playerName->GetText();
     bool selOpen = false;
-    if (pn && strlen(pn))
+    if (pn && strlen(pn) > 0)
         haveName = true;
 
     if (!showSplash) {
@@ -994,38 +998,37 @@ void TMultiPlayerWindow::Update()
                 count = 12;
             for (int row = 0; row < count; ++row) {
                 if (!pSessions->GetSessionInfo(
-                        row + currentIndex, sessName, userName, numPlayers,
+                        currentIndex + row, sessName, userName, numPlayers,
                         status))
                     return;
 
-                int isSelected = currentGame == row + currentIndex;
+                isSelected = currentGame == row + currentIndex;
                 if (status != CHeroSessions::closed) {
                     if (isSelected)
                         selOpen = true;
                     numOpen++;
                 }
 
-                // DC line 1125 computes the row coordinate.
-                int rowY = gy + 0x70 + row * 0x19;
                 GameState->Draw(0, status, 0, 0,
                                 g_multiplayerWindow->GameState->GetWidth(),
                                 g_multiplayerWindow->GameState->GetHeight(),
                                 gpWindowManager->screenBitmap, gx + 0x12,
-                                rowY, false, true);
-                int fontColor = isSelected ? font::WHITE_HIGHLIGHT
-                                           : font::PRIMARY;
+                                row * 0x19 + gy + 0x70, false, true);
                 smallFont->DrawBoundedString(
-                    sessName, gpWindowManager->screenBitmap, gx + 0x2b, rowY,
-                    0x80, 0x16, font::TColor(fontColor),
+                    sessName, gpWindowManager->screenBitmap, gx + 0x2b,
+                    row * 0x19 + gy + 0x70, 0x80, 0x16,
+                    isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 smallFont->DrawBoundedString(
-                    userName, gpWindowManager->screenBitmap, gx + 0xad, rowY,
-                    0x80, 0x16, font::TColor(fontColor),
+                    userName, gpWindowManager->screenBitmap, gx + 0xad,
+                    row * 0x19 + gy + 0x70, 0x80, 0x16,
+                    isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 sprintf(temp, "%d", numPlayers);
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap, gx + 0x130,
-                    rowY, 0x1e, 0x16, font::TColor(fontColor),
+                    row * 0x19 + gy + 0x70, 0x1e, 0x16,
+                    isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
 
@@ -1067,33 +1070,25 @@ void TMultiPlayerWindow::Update()
 }
 
 // DC retains these three member helpers and OnWidgetDeselect calls them.
-// Complete inlines them into the corresponding case arms, including
-// Complete's expanded IPX session setup and the later widget-status API.
+// Complete inlines them into the corresponding case arms; the IPX arm's
+// session setup there is the member InitRemote this helper calls.
 DC_ADDRESS(0x1018ec, 0x7e)
 DC_LOC(1924, 16)
 inline bool TMultiPlayerWindow::OnIPX()
 {
-    iMPNetProtocol = MP_IPX;
-    if (::InitRemote(MP_IPX, playerName->GetText()) &&
-        InitConnection(NULL, NULL)) {
-        DPCAPS caps;
-        pDPlay->GetCaps(&caps, true);
-        sessionRefreshTimeout = caps.dwTimeout + 100;
-        if (iMPNetProtocol == MP_TCP)
-            sessionRefreshTimeout = 1000;
-
-        if (host)
-            host->show();
-        join->show();
-        join->enable(false);
-        RefreshSessions();
-        return true;
+    if (!InitRemote(MP_IPX, NULL, NULL)) {
+        NormalDialog(
+            (*GameText)[GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        return false;
     }
 
-    NormalDialog(
-        (*GameText)[GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR],
-        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    return false;
+    if (host)
+        host->show();
+    join->show();
+    join->enable(false);
+    RefreshSessions();
+    return true;
 }
 
 DC_ADDRESS(0x101c4c, 0x56)
@@ -1122,6 +1117,10 @@ MAC_ADDRESS(0x21ae68, 0x2e0)  // anchor-vtable 0x6400a0 slot 12 (OnWidgetDeselec
 DC_LOC(1192, 141)
 int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
 {
+    int game = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x5c0553, unconfirmed in
+    // Complete): a cleared flag beside the game index. Name inferred.
+    bool handled = false;
     switch (id) {
     case BACK_ID:
         if (inSessionList) {
@@ -1233,14 +1232,13 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
     case GAMENAME_9_ID:
     case GAMENAME_10_ID:
     case GAMENAME_11_ID:
-    case GAMENAME_12_ID: {
-        int game = currentIndex + id - GAMENAME_1_ID;
+    case GAMENAME_12_ID:
+        game = currentIndex + id - GAMENAME_1_ID;
         if (game < pSessions->GetCount()) {
             currentGame = game;
             Update();
         }
         break;
-    }
 
     case SLIDER_ID:
     case ROLLOVER_ID:
@@ -1317,7 +1315,8 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
             DATA_COMPGEN(0x006816e4, multiplayerSessionNameFormat, "%s%c%s"),
             sessName, 0xfa, gConfig.cNetName);
 
-    unsigned long flags = DPSESSION_MIGRATEHOST;
+    unsigned long flags = 0;
+    flags = DPSESSION_MIGRATEHOST;
     if (gbKeepAlive)
         flags |= DPSESSION_KEEPALIVE;
     if (iMPNetProtocol != MP_TCP)
@@ -1350,7 +1349,7 @@ bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* sExtra
     DPCAPS dpCaps;
 
     iMPNetProtocol = netGameType;
-    if (!::InitRemote(netGameType, playerName->GetText()))
+    if (!::InitRemote(iMPNetProtocol, playerName->GetText()))
         return false;
     if (!InitConnection(const_cast<char*>(sExtra), comportInfo))
         return false;
@@ -1381,7 +1380,7 @@ DC_ADDRESS(0x100ed0, 0xc2)
 DC_LOC(1461, 31)
 bool TMultiPlayerWindow::OnModemHost()
 {
-    if (!InitRemote(iMPNetProtocol, NULL, NULL)) {
+    if (!InitRemote(MP_MODEM, NULL, NULL)) {
         NormalDialog(
             (*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1484,7 +1483,8 @@ bool TMultiPlayerWindow::OnHost()
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
 
-    const char* password = sessDlg.field2->GetText();
+    const char* password = NULL;
+    password = sessDlg.field2->GetText();
     if (!strlen(password))
         password = NULL;
     if (!HostSession(sessDlg.field1->GetText(), password))
@@ -1677,34 +1677,42 @@ MAC_ADDRESS(0x21c3e8, 0xc0)
 DC_LOC(1822, 58)  // DC stub
 bool GetIPAddress(char* sIPAddress)
 {
-    WSADATA wsaData;
-    char hostName[256];
+    WORD versionRequested;
+    int result;
+    SOCKET socketHandle = INVALID_SOCKET;
     sockaddr_in address;
+    in_addr internetAddress;
+    WSADATA wsaData;
 
-    if (WSAStartup(MAKEWORD(1, 1), &wsaData))
+    versionRequested = MAKEWORD(1, 1);
+    result = WSAStartup(versionRequested, &wsaData);
+    if (result != 0)
         return false;
 
-    SOCKET socketHandle = socket(AF_INET, SOCK_DGRAM, 0);
+    socketHandle = socket(AF_INET, SOCK_DGRAM, 0);
     if (socketHandle == INVALID_SOCKET)
         return false;
 
     address.sin_family = AF_INET;
     address.sin_port = htons(2000);
     address.sin_addr.s_addr = htonl(INADDR_ANY);
-    if (bind(socketHandle, reinterpret_cast<const sockaddr*>(&address), sizeof(address))
-        == SOCKET_ERROR)
+    result = bind(socketHandle, reinterpret_cast<const sockaddr*>(&address),
+        sizeof(address));
+    if (result == SOCKET_ERROR)
         return false;
     u_long nonBlocking = 1;
-    if (ioctlsocket(socketHandle, FIONBIO, &nonBlocking) == SOCKET_ERROR)
+    result = ioctlsocket(socketHandle, FIONBIO, &nonBlocking);
+    if (result == SOCKET_ERROR)
         return false;
-    if (gethostname(hostName, 255) == SOCKET_ERROR)
+    char hostName[256];
+    result = gethostname(hostName, 255);
+    if (result == SOCKET_ERROR)
         return false;
 
     // Retail bug: the failure returns above leave the socket open and
     // WinSock started, and gethostbyname's result is used unchecked.
     hostent* host = gethostbyname(hostName);
-    in_addr internetAddress;
-    memcpy(&internetAddress, host->h_addr_list[0], sizeof(internetAddress));
+    internetAddress = *reinterpret_cast<in_addr*>(host->h_addr_list[0]);
     strcpy(sIPAddress, inet_ntoa(internetAddress));
     closesocket(socketHandle);
     return true;
@@ -1734,10 +1742,10 @@ bool TMultiPlayerWindow::OnTCP()
 
     if (GetIPAddress(sIPAddress)) {
         if (!GetWidget(IP_ADDRESS)) {
-            char addressText[256];
             textWidget* ipWidget = new textWidget(
                 0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
                 IP_ADDRESS, font::CENTER_JUSTIFIED, 0, 8);
+            char addressText[256];
             Widgets.push_back(ipWidget);
             AddWidget(ipWidget, -1);
             sprintf(addressText, (*GameText)[GENERAL_TEXT_IP_ADDRESS_FORMAT], sIPAddress);

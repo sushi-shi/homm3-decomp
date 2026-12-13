@@ -334,6 +334,9 @@ public:
         : CHeroWindowEx(284, 194, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
+        // Dead in retail (never read; SoD 3.1 /Od 0x584871, unconfirmed in
+        // Complete): one zeroed int ahead of the widget list. Name inferred.
+        int widgetCount = 0;
         Widgets.reserve(3);
         Widgets.push_back(new bitmapBorder(
             0, 0, width, height, BACKGROUND_ID,
@@ -388,12 +391,14 @@ public:
     DC_LOC(334, 20)
     virtual int OnWidgetDeselect(int id, bool& bExitFlag)
     {
-        if (id == OKAY_ID) {
+        switch (id) {
+        case OKAY_ID:
             if (OnOK()) {
                 bExitFlag = true;
                 gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
                 return 1;
             }
+            break;
         }
         return 0;
     }
@@ -552,15 +557,15 @@ DC_LOC(772, 54)
 int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     int iDiffRating, int iHighScoreType, const char* cLand)
 {
-    bool cheater = gpGame->bIsCheater == 1;
-    m_highScoreType = iHighScoreType;
-    HighScoreRec* scores = m_highScores[iHighScoreType];
     int rank;
+    bool cheater = gpGame->bIsCheater == 1;
+    HighScoreRec* scores = m_highScores[iHighScoreType];
+    m_highScoreType = iHighScoreType;
 
-    if (!iHighScoreType && gpGame->sCampaign.bIsCheater) {
+    if (!iHighScoreType && gpGame->sCampaign.isCheater())
         cheater = true;
-        rank = 10;
-    } else if (cheater) {
+
+    if (cheater) {
         rank = 10;
     } else {
         for (rank = 0; rank < 10; ++rank) {
@@ -570,6 +575,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
         }
     }
 
+    int spot = rank;
     if (rank < 10) {
         for (int source = 9; source >= rank; --source)
             scores[source + 1] = scores[source];
@@ -583,17 +589,17 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
         hsDlg.field1->SetText(gpGame->GetLocalPlayer()->GetName());
         hsDlg.DoModal(false);
 
-        memset(&scores[rank], 0, sizeof(scores[rank]));
-        strcpy(scores[rank].m_playerName, hsDlg.field1->GetText());
+        memset(&scores[spot], 0, sizeof(scores[spot]));
+        strcpy(scores[spot].m_playerName, hsDlg.field1->GetText());
     }
 
-    strcpy(scores[rank].m_land,
+    strcpy(scores[spot].m_land,
         cheater ? (*GameText)[GENERAL_TEXT_CHEATER] : cLand);
-    scores[rank].m_score = iScore;
-    scores[rank].m_days = iDays;
-    scores[rank].m_difficultyRating = iDiffRating;
-    scores[rank].m_cheated = cheater;
-    iLastSpot[iHighScoreType == 1] = rank;
+    scores[spot].m_score = iScore;
+    scores[spot].m_days = iDays;
+    scores[spot].m_difficultyRating = iDiffRating;
+    scores[spot].m_cheated = cheater;
+    iLastSpot[iHighScoreType == 1] = spot;
 
     WriteHighScores();
 
@@ -630,8 +636,8 @@ static const char* highScoreCreatureImageName(int index, int scoreType)
 {
     int score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
     int monsterType = highScoreManager::GetMonType(score, scoreType);
-    return gpGame->worldMap.findObjectType(
-        MONSTER, monsterType)->ImageName.c_str();
+    CObjectType* type = gpGame->worldMap.findObjectType(MONSTER, monsterType);
+    return type->ImageName.c_str();
 }
 
 // Four controls precede two 11-icon score families, each calling the
@@ -643,8 +649,8 @@ DC_LOC(858, 72)
 THighScoreWindow::THighScoreWindow()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    int i;
     button* okay;
+    int i;
 
     bIsStandard = gpHighScoreManager->m_highScoreType == 1;
     iCreatureFrame = 0;
@@ -674,6 +680,11 @@ THighScoreWindow::THighScoreWindow()
 
     memset(CreatureFrames, 0, sizeof(CreatureFrames));
     for (i = 0; i < 11; ++i) {
+        // Dead in retail (never read; SoD 3.1 /Od 0x58535b, unconfirmed in
+        // Complete): the row's record, which the image-name helper reads
+        // again itself.
+        highScoreManager::HighScoreRec& rec =
+            gpHighScoreManager->m_highScores[1][i];
         Creatures[1][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, STANDARD_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, 1),
@@ -683,6 +694,10 @@ THighScoreWindow::THighScoreWindow()
         Widgets.push_back(Creatures[1][i]);
     }
     for (i = 0; i < 11; ++i) {
+        // Dead in retail (never read; SoD 3.1 /Od 0x58543e, unconfirmed in
+        // Complete).
+        highScoreManager::HighScoreRec& rec =
+            gpHighScoreManager->m_highScores[0][i];
         Creatures[0][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, CAMPAIGN_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, 0),
@@ -704,8 +719,8 @@ THighScoreWindow::THighScoreWindow()
     hiScoreBack[1] = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x0067f4f8, highScoreBackground1, "hiscore.pcx"));
 
-    for (i = 0; i < 11; ++i) {
-        g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][i]
+    for (int row = 0; row < 11; ++row) {
+        g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][row]
             ->show();
     }
 }
@@ -733,8 +748,7 @@ THighScoreWindow::~THighScoreWindow()
     ResourceManager::Dispose(hiScoreBack[1]);
     ResourceManager::Dispose(hiScoreBack[0]);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
@@ -771,23 +785,17 @@ void THighScoreWindow::Update()
         (*GameText)[GENERAL_TEXT_PLAYER], gpWindowManager->screenBitmap,
         0xa3, 0xb, 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    const char* landHeading;
-    if (bIsStandard)
-        landHeading = (*GameText)[GENERAL_TEXT_LAND];
-    else
-        landHeading = (*GameText)[GENERAL_TEXT_CAMPAIGN];
     medFont->DrawBoundedString(
-        landHeading, gpWindowManager->screenBitmap,
+        bIsStandard ? (*GameText)[GENERAL_TEXT_LAND]
+                    : (*GameText)[GENERAL_TEXT_CAMPAIGN],
+        gpWindowManager->screenBitmap,
         0x12f, 0xb, 0xd2, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
-    const char* valueHeading;
-    if (bIsStandard)
-        valueHeading = (*GameText)[GENERAL_TEXT_DAYS];
-    else
-        valueHeading = (*GameText)[GENERAL_TEXT_HIGH_SCORE_SCORE];
     medFont->DrawBoundedString(
-        valueHeading, gpWindowManager->screenBitmap,
+        bIsStandard ? (*GameText)[GENERAL_TEXT_DAYS]
+                    : (*GameText)[GENERAL_TEXT_HIGH_SCORE_SCORE],
+        gpWindowManager->screenBitmap,
         0x213, 0xb, bIsStandard ? 0x34 : 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     if (bIsStandard) {
@@ -797,8 +805,7 @@ void THighScoreWindow::Update()
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
 
-    int i = 0;
-    for (int rowY = 0x35; rowY < 0x25b; ++i, rowY += 0x32) {
+    for (int i = 0; i < 11; ++i) {
         int color = iLastSpot[bIsStandard] == i
                         ? font::HEADING_HIGHLIGHT
                         : font::PRIMARY;
@@ -809,27 +816,22 @@ void THighScoreWindow::Update()
                 i + 1);
         medFont->DrawBoundedString(
             gText, gpWindowManager->screenBitmap,
-            0x58, rowY, 0x3a, 0x1a, font::TColor(color),
+            0x58, 0x35 + i * 0x32, 0x3a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         medFont->DrawBoundedString(
             currentRec.m_playerName, gpWindowManager->screenBitmap,
-            0xa3, rowY, 0x7a, 0x1a, font::TColor(color),
+            0xa3, 0x35 + i * 0x32, 0x7a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         medFont->DrawBoundedString(
             currentRec.m_land, gpWindowManager->screenBitmap,
-            0x12f, rowY, 0xd2, 0x1a, font::TColor(color),
+            0x12f, 0x35 + i * 0x32, 0xd2, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
-        int value;
-        if (bIsStandard)
-            value = currentRec.m_days;
-        else
-            value = currentRec.m_score;
         sprintf(gText, DATA_COMPGEN(0x00660a1c, highScoreDecimalFormat, "%d"),
-                value);
+                bIsStandard ? currentRec.m_days : currentRec.m_score);
         medFont->DrawBoundedString(
             gText, gpWindowManager->screenBitmap,
-            0x213, rowY, bIsStandard ? 0x34 : 0x7a, 0x1a, font::TColor(color),
+            0x213, 0x35 + i * 0x32, bIsStandard ? 0x34 : 0x7a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
         if (bIsStandard) {
@@ -838,7 +840,7 @@ void THighScoreWindow::Update()
                     currentRec.m_score);
             medFont->DrawBoundedString(
                 gText, gpWindowManager->screenBitmap,
-                0x259, rowY, 0x34, 0x1a, font::TColor(color),
+                0x259, 0x35 + i * 0x32, 0x34, 0x1a, font::TColor(color),
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
     }
@@ -878,80 +880,70 @@ static int HighScoreWindowHandler(message& msg)
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
-            msg.codeY = DIALOG_RETURN_OK;
             endDialog = true;
-            break;
-        default:
+            msg.codeY = DIALOG_RETURN_OK;
             break;
         }
 
     }
     else if (msg.id == MESSAGE_WIDGET) {
-        if (msg.codeX != widget::WIDGET_DESELECT)
-            return MESSAGE_DISPATCH_CONSUME;
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            switch (msg.codeY) {
+            case THighScoreWindow::RESET_ID:
+                NormalDialog(
+                    (*GameText)[GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT],
+                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+                    gpHighScoreManager->ResetHighScores();
 
-        switch (msg.codeY) {
-        case THighScoreWindow::STANDARD_ID:
-            g_highScoreDialog->bIsStandard = 1;
-            UpdateCreatures();
-            break;
+                    WriteHighScores();
 
-        case THighScoreWindow::CAMPAIGN_ID:
-            g_highScoreDialog->bIsStandard = 0;
-            UpdateCreatures();
-            break;
+                    for (int row = 0; row < 11; ++row) {
+                        g_highScoreDialog->Creatures[1][row]->SetSprite(
+                            highScoreCreatureImageName(row, 1));
+                        g_highScoreDialog->Creatures[1][row]->SetIconFrame(0);
+                        g_highScoreDialog->Creatures[0][row]->SetSprite(
+                            highScoreCreatureImageName(row, 0));
+                        g_highScoreDialog->Creatures[0][row]->SetIconFrame(0);
+                    }
+                }
+                break;
 
-        case THighScoreWindow::RESET_ID:
-            {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT],
-                NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-                return MESSAGE_DISPATCH_CONSUME;
+            case DIALOG_RETURN_OK:
+                endDialog = true;
+                break;
 
-            gpHighScoreManager->ResetHighScores();
+            case THighScoreWindow::CAMPAIGN_ID:
+                g_highScoreDialog->bIsStandard = 0;
+                UpdateCreatures();
+                break;
 
-            WriteHighScores();
-
-            for (int row = 0; row < 11; ++row) {
-                g_highScoreDialog->Creatures[1][row]->SetSprite(
-                    highScoreCreatureImageName(row, 1));
-                g_highScoreDialog->Creatures[1][row]->SetIconFrame(0);
-                g_highScoreDialog->Creatures[0][row]->SetSprite(
-                    highScoreCreatureImageName(row, 0));
-                g_highScoreDialog->Creatures[0][row]->SetIconFrame(0);
+            case THighScoreWindow::STANDARD_ID:
+                g_highScoreDialog->bIsStandard = 1;
+                UpdateCreatures();
             }
-            }
-            break;
-
-        case DIALOG_RETURN_OK:
-            endDialog = true;
-            break;
-
-        default:
-            break;
         }
-
     }
     else {
         unsigned long now = GameTime::Get();
-        if (GameTime::Elapsed(now, g_highScoreDialog->lLastServe) <= 200)
-            return MESSAGE_DISPATCH_CONSUME;
-
-        g_highScoreDialog->lLastServe = now;
-        for (int row = 0; row < 11; ++row) {
-            int& frameNumber = g_highScoreDialog
-                ->CreatureFrames[g_highScoreDialog->bIsStandard][row];
-            iconWidget*& creature = g_highScoreDialog
-                ->Creatures[g_highScoreDialog->bIsStandard][row];
-            ++frameNumber;
-            if (frameNumber >= creature->Sprite->GetNumFrames(0))
-                frameNumber = 0;
-            creature->send_message(widget::WIDGET_SET_ICON_FRAME, frameNumber);
+        if (GameTime::Elapsed(now, g_highScoreDialog->lLastServe) > 200) {
+            g_highScoreDialog->lLastServe = now;
+            for (int row = 0; row < 11; ++row) {
+                int& frameNumber = g_highScoreDialog
+                    ->CreatureFrames[g_highScoreDialog->bIsStandard][row];
+                iconWidget*& creature = g_highScoreDialog
+                    ->Creatures[g_highScoreDialog->bIsStandard][row];
+                ++frameNumber;
+                if (frameNumber >= creature->Sprite->GetNumFrames(0))
+                    frameNumber = 0;
+                creature->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                       frameNumber);
+            }
+            g_highScoreDialog->Update();
+            g_highScoreDialog->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                          heroWindow::MAX_WIDGET_ID);
         }
-        g_highScoreDialog->Update();
-        g_highScoreDialog->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                      heroWindow::MAX_WIDGET_ID);
     }
 
     if (endDialog) {

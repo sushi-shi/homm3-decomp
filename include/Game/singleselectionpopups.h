@@ -50,19 +50,20 @@ public:
     DC_LOC(45, 27)
     virtual int handle_message(message& msg)
     {
-        if (msg.id != MESSAGE_RIGHT_BUTTON_UP) {
-            if (gbRemoteOn && pDPlay) {
-                CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
-                if (handler) {
-                    handler->CheckHandleNet(true, NULL);
-                    if (handler->GetAbortPopupMsg()) {
-                        return ExitDialog(msg);
-                    }
+        switch (msg.id) {
+        case MESSAGE_RIGHT_BUTTON_UP:
+            return ExitDialog(msg);
+        }
+        if (gbRemoteOn && pDPlay) {
+            CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
+            if (handler) {
+                handler->CheckHandleNet(true, NULL);
+                if (handler->GetAbortPopupMsg()) {
+                    return ExitDialog(msg);
                 }
             }
-            return heroWindow::handle_message(msg);
         }
-        return ExitDialog(msg);
+        return heroWindow::handle_message(msg);
     }
 
     // Inlined at both handle_message exits with this message rewrite.

@@ -4290,9 +4290,9 @@ DC_LOC(3461, 11)
 int TSingleSelectionWindow::GetFileSpecNbr()
 {
     if (gpGame->is_tutorial) {
-        if (!loadMode && !saveGameMode)
-            return 3;
-        return 4;
+        if (loadMode || saveGameMode)
+            return 4;
+        return 3;
     }
     return (loadMode || saveGameMode) + campaignMode;
 }
@@ -4307,13 +4307,10 @@ void TSingleSelectionWindow::GetHeaders(
     _finddata_t* mapNames = new _finddata_t[5000];
     int count = 0;
     long res;
-    char* pszDir;
-    int gameFileProblem;
-    int x;
     changeToHeaderDirectory();
-    res = _findfirst(fileSpec[GetFileSpecNbr()], mapNames);
+    res = _findfirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
     if (res != -1) {
-        count = 1;
+        ++count;
         while (_findnext(res, &mapNames[count]) == 0)
             ++count;
         _findclose(res);
@@ -4322,10 +4319,9 @@ void TSingleSelectionWindow::GetHeaders(
 
     headers->clear();
     GameSelectionHeadersStruct mapHeader;
-    pszDir = getHeaderDirectory();
-    for (x = 0; x < count; ++x) {
-        gameFileProblem = GetHeader(pszDir, mapNames[x].name, &mapHeader);
-        if (!gameFileProblem) {
+    char* pszDir = getHeaderDirectory();
+    for (int x = 0; x < count; ++x) {
+        if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
             if (!IsMultiPlayer()
                     || mapHeader.m_header.maxNumHumanPlayers >= 2)
                 headers->push_back(mapHeader);
@@ -7617,7 +7613,7 @@ void TSingleSelectionWindow::GetHeroFace(int which, CNetPlayerHandlerPlayer* pPl
     if (pPlayer->m_availableHeroesCount == 0)
         return;
     if (which < 0) {
-        do {
+        while (true) {
             if (currFace > 0)
                 --currFace;
             else if (currFace == -1)
@@ -7626,11 +7622,13 @@ void TSingleSelectionWindow::GetHeroFace(int which, CNetPlayerHandlerPlayer* pPl
                 currFace = -1;
                 break;
             }
-        } while (netPlayerHandler.IsFaceTaken(
-                     pPlayer->m_availableHeroes[currFace],
-                     netPlayerHandler.GetGamePos(pPlayer->dpid)));
+            if (!netPlayerHandler.IsFaceTaken(
+                    pPlayer->m_availableHeroes[currFace],
+                    netPlayerHandler.GetGamePos(pPlayer->dpid)))
+                break;
+        }
     } else {
-        do {
+        while (true) {
             if (currFace < pPlayer->m_availableHeroesCount - 1 && currFace >= 0)
                 ++currFace;
             else if (currFace == -1)
@@ -7639,9 +7637,11 @@ void TSingleSelectionWindow::GetHeroFace(int which, CNetPlayerHandlerPlayer* pPl
                 currFace = -1;
                 break;
             }
-        } while (netPlayerHandler.IsFaceTaken(
-                     pPlayer->m_availableHeroes[currFace],
-                     netPlayerHandler.GetGamePos(pPlayer->dpid)));
+            if (!netPlayerHandler.IsFaceTaken(
+                    pPlayer->m_availableHeroes[currFace],
+                    netPlayerHandler.GetGamePos(pPlayer->dpid)))
+                break;
+        }
     }
     pPlayer->m_heroIndex = currFace;
 }

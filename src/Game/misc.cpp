@@ -63,16 +63,17 @@ MAC_ADDRESS(0x130d60, 0x100)
 DC_LOC(151, 17)
 void GenerateUniqueSystemID()
 {
-    long value;
+    const int numCharacters = 36;
     const char* characters =
         DATA_COMPGEN(0x0067fe68, uniqueSystemIDCharacters,
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
 
     memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
-    value = Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[2] = characters[value % 36];
+    long value = 0;
     value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[1] = characters[value % 36];
+    gConfig.cUniqueSystemID[2] = characters[value % numCharacters];
+    value += Random(1, 999999) + GameTime::Get();
+    gConfig.cUniqueSystemID[1] = characters[value % numCharacters];
     value += Random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
 }
@@ -113,27 +114,50 @@ void CheckConfigFile()
     gbFirstTimeThrough &= 1;
     gConfig.bFirstInstall &= 1;
 
-    if (gConfig.iCombatViewArmy < 0 ||
-            gConfig.iCombatViewArmy > 2)
+    switch (gConfig.iCombatViewArmy) {
+    case 0: case 1: case 2:
+        break;
+    default:
         gConfig.iCombatViewArmy = 0;
-    if (gConfig.iCombatSpeed < 0 ||
-            gConfig.iCombatSpeed > 2)
+    }
+    switch (gConfig.iCombatSpeed) {
+    case 0: case 1: case 2:
+        break;
+    default:
         gConfig.iCombatSpeed = 0;
-    if (gConfig.WindowScrollSpeed < 0 ||
-            gConfig.WindowScrollSpeed > 2)
+    }
+    switch (gConfig.WindowScrollSpeed) {
+    case 0: case 1: case 2:
+        break;
+    default:
         gConfig.WindowScrollSpeed = 1;
-    if (gConfig.walkSpeed[0] < 2 ||
-            gConfig.walkSpeed[0] > 5)
+    }
+    switch (gConfig.walkSpeed[0]) {
+    case 2: case 3: case 4: case 5:
+        break;
+    default:
         gConfig.walkSpeed[0] = 3;
-    if (gConfig.walkSpeed[1] <= 0 ||
-            gConfig.walkSpeed[1] > 4)
+    }
+    switch (gConfig.walkSpeed[1]) {
+    case 1: case 2: case 3: case 4:
+        break;
+    default:
         gConfig.walkSpeed[1] = 2;
-    if (gConfig.musicOn < 0 ||
-            gConfig.musicOn > 9)
+    }
+    switch (gConfig.musicOn) {
+    case 0: case 1: case 2: case 3: case 4:
+    case 5: case 6: case 7: case 8: case 9:
+        break;
+    default:
         gConfig.musicOn = 5;
-    if (gConfig.soundOn < 0 ||
-            gConfig.soundOn > 9)
+    }
+    switch (gConfig.soundOn) {
+    case 0: case 1: case 2: case 3: case 4:
+    case 5: case 6: case 7: case 8: case 9:
+        break;
+    default:
         gConfig.soundOn = 5;
+    }
 
     gConfig.lastMusicVolume = gConfig.musicOn;
     gConfig.lastSoundVolume = gConfig.soundOn;
@@ -295,17 +319,17 @@ MAC_ADDRESS(0x13107c, 0xc8)
 DC_LOC(300, 44)
 void SetGameDefaults()
 {
-    gConfig.musicOn = 5;
-    gConfig.lastMusicVolume = 5;
-    gConfig.soundOn = 5;
-    gConfig.lastSoundVolume = 5;
-    gConfig.wc.winX = 10;
-    gConfig.wc.winY = 10;
+    LONG result;
+
     SetDefaultSystemOptions();
     SetDefaultCombatOptions();
+    gConfig.lastMusicVolume = gConfig.musicOn = 5;
+    gConfig.lastSoundVolume = gConfig.soundOn = 5;
     gConfig.AutoSave = 1;
     gConfig.BlackoutComputer = 0;
     gConfig.wc.bShowMenu = 1;
+    gConfig.wc.winX = 10;
+    gConfig.wc.winY = 10;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
     strcpy(gConfig.cNetName, "Player");
@@ -317,8 +341,9 @@ void SetGameDefaults()
         DATA_COMPGEN(0x00677dac, prefsPathSeparator, "\\"));
 
     HKEY key = NULL;
-    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
-            KEY_ALL_ACCESS, &key) == ERROR_SUCCESS) {
+    result = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
+        KEY_ALL_ACCESS, &key);
+    if (result == ERROR_SUCCESS) {
         RegSetValueExA(key, g_prefAppPath, 0, REG_SZ,
             static_cast<const BYTE*>(static_cast<const void*>(
                 gcRegAppPath)), strlen(gcRegAppPath));
@@ -759,18 +784,17 @@ int IsCDDrive(int drive)
 // library pass (0x6193f8, 0x6194d0); the POSIX names resolve through
 // OLDNAMES and are pulled a pass later. open, close and read are pulled
 // with the other objects' POSIX references.
+// The Chinese SoD 3.1 image has both tests of the registered drive patched
+// out (two `nop` pairs at 0x5bb372 and 0x5bb3c8); its body is otherwise
+// this source.
 VA(0x0050c1c0, 0x3d9)
 DC_ADDRESS(0x0fe064, 0x4)
 MAC_ADDRESS(0x13137c, 0x114)
 DC_LOC(634, 125)  // DC stub
 int SetupCDDrive()
 {
-    int count;
-    int attempt;
     int file;
-    HKEY key;
-    char command[256];
-    char result[256];
+    char numDrives;
 
     strcpy(gText, DATA_COMPGEN(0x0067ff0c, cdCheckDataFile,
         "DATA\\H3BITMAP.LOD"));
@@ -784,10 +808,12 @@ int SetupCDDrive()
     }
     close(file);
 
-    DWORD drives = GetLogicalDrives();
-    if (strlen(gcRegCDRomPath)) {
+    DWORD drives = 0;
+    int drive;
+    drives = GetLogicalDrives();
+    if (strlen(gcRegCDRomPath) > 0) {
         g_archiveDriveLetter = gcRegCDRomPath[0];
-        int drive = toupper(gcRegCDRomPath[0]) - 'A';
+        drive = toupper(g_archiveDriveLetter) - 'A';
         if ((drives & (1 << drive)) && IsCDDrive(drive)) {
             file = open(getDriveArchivePath().c_str(), _O_BINARY);
             if (file != -1) {
@@ -798,50 +824,62 @@ int SetupCDDrive()
     }
 
     char cdDrives[26] = { 0 };
-    count = 0;
-    for (int drive = 2; drive < 26; drive++) {
+    int count = 0;
+    MCIERROR mciResult;
+    int attempt;
+    char result[256];
+    char command[256];
+    for (drive = 2; drive < 26; drive++) {
         if ((drives & (1 << drive)) && IsCDDrive(drive))
             cdDrives[count++] = static_cast<char>(drive);
     }
 
-    char numDrives = static_cast<char>(count);
+    numDrives = static_cast<char>(count);
     for (attempt = 0; attempt < 2; attempt++) {
-        for (count = 0; count < numDrives; count++) {
-            char drive = cdDrives[count];
+        for (drive = 0; drive < numDrives; drive++) {
             wsprintfA(command, DATA_COMPGEN(0x0067feec, cdOpenCommand,
-                "open %c: type cdaudio alias CD"), drive + 'A');
-            if (!mciSendStringA(command, result, 255, NULL)) {
+                "open %c: type cdaudio alias CD"), cdDrives[drive] + 'A');
+            mciResult = mciSendStringA(command, result, 255, NULL);
+            if (!mciResult) {
                 wsprintfA(command, DATA_COMPGEN(0x0067fed8, cdUpcCommand,
                     "info CD UPC wait"));
-                mciSendStringA(command, result, 255, NULL);
+                mciResult = mciSendStringA(command, result, 255, NULL);
                 wsprintfA(command, DATA_COMPGEN(0x0067fec0, cdIdentityCommand,
                     "info CD identity wait"));
-                mciSendStringA(command, result, 255, NULL);
+                mciResult = mciSendStringA(command, result, 255, NULL);
                 wsprintfA(command, DATA_COMPGEN(0x0067feb4, cdCloseCommand,
                     "close CD"));
-                mciSendStringA(command, result, 255, NULL);
+                mciResult = mciSendStringA(command, result, 255, NULL);
             }
-            g_archiveDriveLetter = static_cast<char>(drive + 'A');
+            g_archiveDriveLetter = static_cast<char>(cdDrives[drive] + 'A');
             file = open(getDriveArchivePath().c_str(), _O_BINARY);
-            if (file != -1) {
-                if (_lseek(file, 0, SEEK_END) != -1
-                        && _lseek(file, -100, SEEK_CUR) != -1)
-                    read(file, result, 100);
-                close(file);
-                key = NULL;
-                if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
-                        KEY_WRITE, &key) == ERROR_SUCCESS) {
-                    gcRegCDRomPath[0] = static_cast<char>(cdDrives[count] + 'A');
-                    gcRegCDRomPath[1] = ':';
-                    gcRegCDRomPath[2] = '\0';
-                    RegSetValueExA(key, g_prefCdDrive, 0, REG_SZ,
-                        static_cast<const BYTE*>(static_cast<const void*>(
-                            gcRegCDRomPath)),
-                        strlen(gcRegCDRomPath));
-                    RegCloseKey(key);
-                }
-                return CD_ROM_READY;
+            if (file == -1)
+                continue;
+            long position = _lseek(file, 0, SEEK_END);
+            if (position != -1) {
+                position = _lseek(file, -100, SEEK_CUR);
+                if (position != -1)
+                    position = read(file, result, 100);
             }
+            close(file);
+            LONG status;
+            HKEY key = NULL;
+            status = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
+                KEY_WRITE, &key);
+            if (status == ERROR_SUCCESS) {
+                gcRegCDRomPath[0] = static_cast<char>(cdDrives[drive] + 'A');
+                gcRegCDRomPath[1] = ':';
+                gcRegCDRomPath[2] = '\0';
+                // The store's result lands in the retry counter
+                // (SoD 3.1 /Od 0x5bb6c8 writes the frame slot the outer
+                // loop counts in).
+                attempt = RegSetValueExA(key, g_prefCdDrive, 0, REG_SZ,
+                    static_cast<const BYTE*>(static_cast<const void*>(
+                        gcRegCDRomPath)),
+                    strlen(gcRegCDRomPath));
+                RegCloseKey(key);
+            }
+            return CD_ROM_READY;
         }
         Sleep(3000);
     }
@@ -854,8 +892,11 @@ DC_LOC(764, 14)
 long FileSize(char* filename)
 {
     FILE* stream = fopen(filename, DATA_COMPGEN(0x0067ff20, fileSizeOpenMode, "r+b"));
-    if (!stream)
-        FileError(filename);
+    // SoD 3.1 /Od 0x5bb84b tests the stream twice before the error call.
+    if (!stream) {
+        if (!stream)
+            FileError(filename);
+    }
     fseek(stream, 0, SEEK_END);
     long size = ftell(stream);
     fseek(stream, 0, SEEK_SET);
@@ -938,10 +979,9 @@ int TPickANumber::Pick()
 {
     if (NumbersLeft <= 0)
         return Low - 1;
-    int m = NumbersLeft - 1;
-    int skip = SRandom(0, m);
+    int skip = SRandom(0, NumbersLeft - 1);
     int idx = 0;
-    for (;;) {
+    while (true) {
         if (Available[idx]) {
             if (skip == 0)
                 break;
@@ -974,10 +1014,13 @@ unsigned long get_available_disk_space()
     unsigned long bytesPerSector = 0;
     unsigned long numberOfFreeClusters = 0;
     unsigned long totalNumberOfClusters = 0;
+    unsigned long space = 0;
 
-    if (!GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,
-                           &numberOfFreeClusters, &totalNumberOfClusters))
+    BOOL ok = GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,
+                                &numberOfFreeClusters, &totalNumberOfClusters);
+    if (!ok)
         return 0;
     // Retail bug: the 32-bit product wraps once 4 GiB or more is free.
-    return numberOfFreeClusters * bytesPerSector * sectorsPerCluster;
+    space = numberOfFreeClusters * sectorsPerCluster * bytesPerSector;
+    return space;
 }
