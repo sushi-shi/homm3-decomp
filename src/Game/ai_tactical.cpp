@@ -430,8 +430,11 @@ MAC_ADDRESS(0x03dc80, 0x6c)
 DC_LOC(575, 16)
 long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 {
-    if (speed == 0)
-        return 0 < cell->cost ? 100 : 1;
+    if (speed == 0) {
+        if (cell->cost > 0)
+            return 100;
+        return 1;
+    }
     long turns = (cell->cost + speed - 1) / speed;
     if (search_array->is_moat(cell->x))
         turns++;
@@ -764,8 +767,9 @@ DC_LOC(837, 19)
 bool type_AI_spellcaster::is_last_action() const
 {
     const army* current = gpCombatManager->get_current_army();
+    const army* other;
     for (long j = 0; j < gpCombatManager->numArmies[our_group]; j++) {
-        const army* other = &gpCombatManager->Armies[our_group][j];
+        other = &gpCombatManager->Armies[our_group][j];
         if (other->Is(creatureSiegeWeapon | creatureDead) || other->IsIncapacitated())
             continue;
         if (other->Is(creatureDone))
@@ -1040,10 +1044,13 @@ long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     long enemyHits = enemy->get_total_hit_points(false);
     if (new_damage > enemyHits) {
         new_damage = enemyHits;
-        increase = static_cast<double>(enemyHits) / old_damage;
+        increase = static_cast<double>(new_damage) / old_damage;
     }
     if (new_damage <= old_damage)
         return 0;
+    // SoD 3.1 (/Od 0x470aa0) keeps the combat value in a long and folds the
+    // modifier into total before the square root; written so, the six
+    // valuers that expand this drop to 95-97%.
     double modifier = get_duration(duration, our_army->Is(creatureDone));
     double total = static_cast<double>(our_army->get_total_combat_value(
         estimate.lowest_attack, estimate.lowest_defense));
@@ -2974,14 +2981,12 @@ void type_AI_spellcaster::check_simulation()
     const army* enemy = gpCombatManager->Armies[enemy_group];
     long count = gpCombatManager->numArmies[enemy_group];
     for (; count-- > 0; ++enemy) {
-        if (enemy->Is(creatureDead))
-            continue;
-        if (enemy->get_total_hit_points(true) <= 0)
-            continue;
-        if (enemy->Is(creatureSiegeWeapon))
-            continue;
-        win_likely = false;
-        return;
+        if (!enemy->Is(creatureDead)
+                && enemy->get_total_hit_points(true) > 0
+                && !enemy->Is(creatureSiegeWeapon)) {
+            win_likely = false;
+            return;
+        }
     }
     win_likely = true;
 }
@@ -2998,13 +3003,12 @@ bool type_AI_spellcaster::spells_not_required() const
     const army* ourArmy = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++ourArmy) {
-        if (ourArmy->Is(creatureDead))
-            continue;
-        if (ourArmy->armyType == eCreatureArrowTower)
-            continue;
-        if (ourArmy->get_AI_expected_damage() + ourArmy->residualDamage
-                >= ourArmy->sMonInfo.hitPoints)
-            return false;
+        if (!ourArmy->Is(creatureDead)
+                && ourArmy->armyType != eCreatureArrowTower) {
+            if (ourArmy->residualDamage + ourArmy->get_AI_expected_damage()
+                    >= ourArmy->sMonInfo.hitPoints)
+                return false;
+        }
     }
     return true;
 }
