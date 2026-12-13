@@ -753,3 +753,13 @@ move handles are invisible there.
 - The rest are open: the campaign editor has no unoptimized or symbol-
   bearing build, and the optimized SoD 3.0/3.1/3.2 games are second
   targets for an oracle run, not source.
+
+## Kept against the /Od SoD 3.1 game (lane OD-G4, 2026-12-13)
+
+Sites where the SoD 3.1 `/Od` body shows a plainer form that drops an
+exact retail function; the retail form stays, flagged at the site.
+
+- `hero::IsWieldingArtifact`'s slot loop reads `get_artifact(slot)`; the
+  /Od body reads `equipped[slot].type` (GetLuck 94.23%,
+  get_morale_description 94.99% in retail with it). The spellbook test
+  takes the /Od `== whichArtifact` form without loss.

@@ -1481,9 +1481,12 @@ DC_LOC(1446, 16)
 unsigned char hero::IsWieldingArtifact(int whichArtifact) const
 {
     if (whichArtifact == eArtifactSpellbook) {
-        return get_artifact(eArtifactSlotSpellbook).type == eArtifactSpellbook;
+        return get_artifact(eArtifactSlotSpellbook).type == whichArtifact;
     } else {
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+            // FLAGGED FOR CLEANUP (accepted for 100%): SoD 3.1 /Od reads
+            // `equipped[slot].type` here; that plain form measured GetLuck
+            // 94.23% and get_morale_description 94.99% (2026-12-13).
             if (get_artifact(TArtifactSlot(slot)).type == whichArtifact)
                 return 1;
         }
@@ -3239,7 +3242,7 @@ std::string hero::get_luck_description() const
         luck++;
     }
     if (flags & HERO_FLAG_VISITED_RALLY_FLAG) {
-        result.append(cLuckInfo[14]);
+        result += cLuckInfo[14];
         luck++;
     }
 
@@ -3276,11 +3279,11 @@ std::string hero::get_luck_description() const
         }
     }
 
-    int otherModifier = this->GetLuck(NULL, false, false) - luck;
-    if (otherModifier < 0)
-        result += format_string(cLuckInfo[19], abs(otherModifier));
-    else if (otherModifier > 0)
-        result += format_string(cLuckInfo[20], abs(otherModifier));
+    int effectiveLuck = this->GetLuck(NULL, false, false);
+    if (effectiveLuck - luck < 0)
+        result += format_string(cLuckInfo[19], abs(effectiveLuck - luck));
+    else if (effectiveLuck - luck > 0)
+        result += format_string(cLuckInfo[20], abs(effectiveLuck - luck));
 
     return result;
 }
@@ -5460,8 +5463,10 @@ void hero::GiveResource(int whichRes, int howMuch)
 // GetHeroSpellBonus) test the hero's specialty row by indexing the table
 // afresh for each field: Mac reloads id and the table reference for the
 // type and the subject reads, and DC records no row reference, so no
-// `ability` alias. Their mastery reads go through Hero.h's get_secondary_skill
-// (Mac's paired lbz/extsb per read). VC6 folds both, so Windows is unchanged.
+// `ability` alias. Their mastery reads index SSLevel directly, as the SoD
+// 3.1 /Od bodies do; the six the /Od build does not pair (GetVisibility,
+// GetOffense/Defense/LogisticsFactor, GetEstatesBonus, GetFirstAidFactor)
+// keep Hero.h's get_secondary_skill. VC6 folds both.
 // Original DC GetLuck/GetMorale publics end QBAHPBV1@_N1@Z: both flags
 // are bool; the debug byte primitives are their lowered representation.
 VA(0x004e36c0, 0x2E8)
@@ -5482,11 +5487,11 @@ int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
             return 0;
     }
 
-    int luck = luck_bonus[get_secondary_skill(eSecSkillLuck)];
-    if (get_secondary_skill(eSecSkillLuck) > eMasteryNone) {
+    int luck = luck_bonus[SSLevel[eSecSkillLuck]];
+    if (SSLevel[eSecSkillLuck] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLuck)
-            luck = static_cast<long>((Level * 0.05f + 1.0f) * luck);
+            luck = static_cast<long>(luck * (Level * 0.05f + 1.0f));
     }
 
     if (IsWieldingArtifact(eArtifactPendantOfCourage))
@@ -5532,11 +5537,11 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
     if (on_cursed_ground)
         return 0;
 
-    morale = leadership_bonus[get_secondary_skill(eSecSkillLeadership)];
-    if (get_secondary_skill(eSecSkillLeadership) > eMasteryNone) {
+    morale = leadership_bonus[SSLevel[eSecSkillLeadership]];
+    if (SSLevel[eSecSkillLeadership] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLeadership)
-            morale = static_cast<long>((Level * 0.05f + 1.0f) * morale);
+            morale = static_cast<long>(morale * (Level * 0.05f + 1.0f));
     }
 
     if (IsWieldingArtifact(eArtifactPendantOfCourage))
@@ -5551,7 +5556,7 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
         morale++;
 
     if (playerOwner >= 0) {
-        playerData& player = *get_player();
+        playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->GetTown(player.towns[i]);
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true) &&
@@ -5592,8 +5597,8 @@ float hero::GetNecromancyFactor(bool apply_limit) const
 {
     DATA(0x0063e9b8) static const float SSNecromancyFactor[kNumMasteries] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
-    float factor = SSNecromancyFactor[get_secondary_skill(eSecSkillNecromancy)];
-    if (get_secondary_skill(eSecSkillNecromancy) > 0) {
+    float factor = SSNecromancyFactor[SSLevel[eSecSkillNecromancy]];
+    if (SSLevel[eSecSkillNecromancy] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNecromancy)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5606,15 +5611,15 @@ float hero::GetNecromancyFactor(bool apply_limit) const
             factor += 0.15f;
 
         if (playerOwner >= 0) {
-            playerData& player = *get_player();
+            playerData& player = gpGame->player[playerOwner];
             for (int i = 0; i < player.numTowns; i++) {
                 town* ownedTown = gpGame->GetTown(player.towns[i]);
-                if (ownedTown->townType == TOWN_NECROPOLIS) {
-                    if (ownedTown->HasBuilding(EXTRA_0_ID, true))
-                        factor += 0.1f;
-                    if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true))
-                        factor += 0.2f;
-                }
+                if (ownedTown->townType != TOWN_NECROPOLIS)
+                    continue;
+                if (ownedTown->HasBuilding(EXTRA_0_ID, true))
+                    factor += 0.1f;
+                if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true))
+                    factor += 0.2f;
             }
         }
     } else if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
@@ -5633,11 +5638,11 @@ DC_LOC(5387, 28)
 int hero::GetMysticismBonus() const
 {
     DATA(0x0063e9c8) static const int mysticism_bonus[kNumMasteries] = { 1, 2, 3, 4 };
-    int bonus = mysticism_bonus[get_secondary_skill(eSecSkillMysticism)];
-    if (get_secondary_skill(eSecSkillMysticism) > 0) {
+    int bonus = mysticism_bonus[SSLevel[eSecSkillMysticism]];
+    if (SSLevel[eSecSkillMysticism] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMysticism) {
-            bonus = (Level * 0.05f + 1.0f) * bonus;
+            bonus = bonus * (Level * 0.05f + 1.0f);
             bonus++;
         }
     }
@@ -5678,8 +5683,8 @@ float hero::GetArcheryFactor() const
 {
     DATA(0x0063e9e8) static const float SSArcheryMod[kNumMasteries] =
         { 0.0f, 0.1f, 0.25f, 0.5f };
-    float factor = SSArcheryMod[get_secondary_skill(eSecSkillArchery)];
-    if (get_secondary_skill(eSecSkillArchery) > 0) {
+    float factor = SSArcheryMod[SSLevel[eSecSkillArchery]];
+    if (SSLevel[eSecSkillArchery] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillArchery) {
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5758,8 +5763,8 @@ float hero::GetEagleEyeChance() const
 {
     DATA(0x0063ea28) static const float SSEagleEyeChance[kNumMasteries] =
         { 0.0f, 0.4f, 0.5f, 0.6f };
-    float factor = SSEagleEyeChance[get_secondary_skill(eSecSkillEagleEye)];
-    if (get_secondary_skill(eSecSkillEagleEye) > 0) {
+    float factor = SSEagleEyeChance[SSLevel[eSecSkillEagleEye]];
+    if (SSLevel[eSecSkillEagleEye] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEagleEye)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5783,8 +5788,8 @@ float hero::GetSurrenderCostFactor() const
 {
     DATA(0x0063ea38) static const float SSDiplomacyFactor[kNumMasteries] =
         { 0.0f, 0.2f, 0.4f, 0.6f };
-    float factor = SSDiplomacyFactor[get_secondary_skill(eSecSkillDiplomacy)];
-    if (get_secondary_skill(eSecSkillDiplomacy) > 0) {
+    float factor = SSDiplomacyFactor[SSLevel[eSecSkillDiplomacy]];
+    if (SSLevel[eSecSkillDiplomacy] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDiplomacy)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5808,8 +5813,8 @@ float hero::GetMagicResistanceFactor() const
 {
     DATA(0x0063ea48) static const float resistance_factor[kNumMasteries] =
         { 0.0f, 0.05f, 0.1f, 0.2f };
-    float factor = resistance_factor[get_secondary_skill(eSecSkillMagicResistance)];
-    if (get_secondary_skill(eSecSkillMagicResistance) > 0) {
+    float factor = resistance_factor[SSLevel[eSecSkillMagicResistance]];
+    if (SSLevel[eSecSkillMagicResistance] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMagicResistance)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5833,13 +5838,13 @@ float hero::GetExperienceBonusFactor() const
 {
     DATA(0x0063ea58) static const float learning_factor[kNumMasteries] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
-    float factor = learning_factor[get_secondary_skill(eSecSkillLearning)];
-    if (get_secondary_skill(eSecSkillLearning) > 0) {
+    float factor = learning_factor[SSLevel[eSecSkillLearning]];
+    if (SSLevel[eSecSkillLearning] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLearning)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return factor + 1.0f;
+    return 1.0f + factor;
 }
 
 DC_ADDRESS(0x0d49a8, 0x48)
@@ -5863,8 +5868,8 @@ MAC_ADDRESS(0x105644, 0x8c)
 DC_LOC(5734, 15)
 long hero::GetNavigationFactor() const
 {
-    long movement = move_constants.m_sea[get_secondary_skill(eSecSkillNavigation)];
-    if (get_secondary_skill(eSecSkillNavigation) > 0) {
+    long movement = move_constants.m_sea[SSLevel[eSecSkillNavigation]];
+    if (SSLevel[eSecSkillNavigation] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNavigation)
             movement += Level * move_constants.m_sea[0] / 20;
@@ -5879,13 +5884,13 @@ float hero::GetSorceryFactor() const
 {
     DATA(0x0063ea78) static const float sorcery_factor[kNumMasteries] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
-    float factor = sorcery_factor[get_secondary_skill(eSecSkillSorcery)];
-    if (get_secondary_skill(eSecSkillSorcery) > 0) {
+    float factor = sorcery_factor[SSLevel[eSecSkillSorcery]];
+    if (SSLevel[eSecSkillSorcery] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return factor + 1.0f;
+    return 1.0f + factor;
 }
 
 VA(0x004e48b0, 0x66)
@@ -5896,13 +5901,13 @@ float hero::GetIntelligenceFactor() const
 {
     DATA(0x0063ea88) static const float intelligence_factor[kNumMasteries] =
         { 0.0f, 0.25f, 0.5f, 1.0f };
-    float factor = intelligence_factor[get_secondary_skill(eSecSkillIntelligence)];
-    if (get_secondary_skill(eSecSkillIntelligence) > 0) {
+    float factor = intelligence_factor[SSLevel[eSecSkillIntelligence]];
+    if (SSLevel[eSecSkillIntelligence] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillIntelligence)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return factor + 1.0f;
+    return 1.0f + factor;
 }
 
 VA(0x004e4920, 0x66)
