@@ -359,10 +359,48 @@ def _match_map_cleanup(view, name, rva, image, sizes, targets, census, model):
     return verdict, [row for row in children if row[0] != ctor.name], reason
 
 
+def _fixed_table(candidate, symbol, image, data):
+    """Bind a private table confined to its own unrelocated .rdata section.
+
+    The editor passes the river and road patterns to the tileset constructor.
+    Use their unique complete bytes only as a target, leaving storage ownership
+    with the data comparison.
+    """
+    definitions = candidate.symbols.get(symbol, ())
+    if len(definitions) != 1 or definitions[0][0]:
+        return None
+    obj = candidate.obj
+    sn = definitions[0][1]
+    sec = obj.section_table[sn-1]
+    if (sec['name'] != '.rdata' or sec['comdat'] or sec['reloc_count']
+            or sec['characteristics'] & 0xe00000e0 != 0x40000040
+            or obj.section_members(sn) != [(0, symbol, 3)]):
+        return None
+    raw = obj.section_payload(sn)
+    if not raw or len(raw) != sec['size']:
+        return None
+    offset = image.pe.data.find(raw)
+    if offset < 0 or image.pe.data.find(raw, offset+1) >= 0:
+        return None
+    for region in image.pe.sections:
+        displacement = offset - region['rptr']
+        if (region['name'] != '.rdata' or displacement < 0
+                or displacement+len(raw) > min(region['rsize'], region['vsize'])):
+            continue
+        rva = region['va'] + displacement
+        end = rva + len(raw)
+        if (rva % sec['alignment'] or image.relocs_in(rva-3, end)
+                or any(b.channel and b.rva < end and rva < b.rva+max(b.size, 1) for b in data)):
+            return None
+        return rva
+    return None
+
+
 def compare(project, pe, model, enrolled):
     from homm3.core.cc_wrap import scan_header_deps
     from homm3.delink.image import Image
     from homm3.retail_labels.censuses import functions
+    from homm3.verify.import_thunks import source_slots
     result = dict(matches=[], comparisons=[], dependencies=[], gaps=[])
     census = read(project.root / _image_path('config/retail/init-thunks.tsv'))[2]
     image = Image(pe)
@@ -373,6 +411,7 @@ def compare(project, pe, model, enrolled):
     references = {rva:{image.u32(site)-image.image_base
                   for site in image.relocs_in(rva, rva+sizes.get(rva, 0))} for rva in roots}
     hashes, pending, inputs_by_unit = {}, [], {}
+    imports = None
     compiler_files = [p for p in (project.toolchain / 'bin').iterdir()
                       if p.is_file() and p.suffix.lower() in ('.exe', '.dll')]
     for unit in project.manifest['unit']:
@@ -410,6 +449,21 @@ def compare(project, pe, model, enrolled):
             result['gaps'].append(f'{stem}: source object missing or stale'); continue
         inputs_by_unit[stem] = (path, unit['flags'], inputs, sha256(obj.buf).hexdigest())
         for name, anchors, options in selected:
+            # These references can supplement an already anchored initializer.
+            # Neither one identifies its owning data object by itself.
+            body = candidate.body(name)
+            for offset, symbol, kind in body.relocations:
+                key = msvc_names.mask(symbol)
+                if kind != 6 or targets.get(key) or body.payload[offset:offset+4] != bytes(4):
+                    continue
+                if symbol.startswith('__imp_'):
+                    if imports is None:
+                        imports = source_slots(project.toolchain / 'lib', image.import_slots())
+                    target = imports.get(symbol)
+                else:
+                    target = _fixed_table(candidate, symbol, image, model.data)
+                if target is not None:
+                    targets[key].add(target)
             hits, attempts = [], []
             joined = _map_cleanup(candidate, name, owners, targets, sizes)
             for rva in options:

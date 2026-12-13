@@ -200,6 +200,38 @@ class StartupBodyTests(unittest.TestCase):
                           (0x200,0x206,'source-cleanup-exact')])
 
 
+class PrivateTableTests(unittest.TestCase):
+    def table(self, *, duplicate=False, damage=False, relocation=False,
+              claimed=False, interior=False, **changes):
+        from homm3.verify.startup_bodies import _fixed_table
+        raw = struct.pack('<4I', 6, 7, 7, 1)
+        section = dict(name='.rdata', characteristics=0x40300040, comdat=0,
+                       alignment=4, size=len(raw), reloc_count=0)
+        section.update(changes)
+        members = [(0, '_patterns', 3)]
+        if interior:
+            members.append((4, '_other', 3))
+        obj = SimpleNamespace(section_table=[section], section_members=lambda _sn: members,
+                              section_payload=lambda _sn: raw)
+        candidate = SimpleNamespace(obj=obj, symbols={'_patterns': [(0, 1)]})
+        payload = bytes(16) if damage else raw
+        region = dict(name='.rdata', va=0x2000, rptr=0x80, rsize=16, vsize=16)
+        pe = SimpleNamespace(data=bytes(0x80) + payload + (raw if duplicate else b''),
+                             sections=[region])
+        image = SimpleNamespace(pe=pe, relocs_in=lambda a, b: [0x2008] if relocation else [])
+        data = [SimpleNamespace(channel='src', rva=0x2004, size=4)] if claimed else []
+        return _fixed_table(candidate, '_patterns', image, data)
+
+    def test_only_one_complete_unclaimed_read_only_table_can_bind_the_operand(self):
+        self.assertEqual(self.table(), 0x2000)
+        for change in (dict(duplicate=True), dict(damage=True), dict(interior=True),
+                       dict(claimed=True), dict(relocation=True), dict(reloc_count=1),
+                       dict(comdat=2), dict(name='.data'), dict(size=15),
+                       dict(characteristics=0xc0300040)):
+            with self.subTest(**change):
+                self.assertIsNone(self.table(**change))
+
+
 class JoinedMapCleanupTests(unittest.TestCase):
     ctor = bytes.fromhex('518d4424028d4c24035051 b900000000 e800000000 59c3')
     cleanup = b'\xb9'+bytes(4)+b'\xe9'+bytes(4)

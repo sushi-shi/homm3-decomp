@@ -13,6 +13,7 @@ import directory alone and say so in the report.
 from __future__ import annotations
 
 import struct
+from collections import defaultdict
 from pathlib import Path
 
 from homm3.delink.implib import _ar_members, _member_symbols, _short_import
@@ -82,14 +83,32 @@ def library_imports(directory: Path, dll: str):
     return {name for name, _ in _imports(paths, dll)}, bool(paths)
 
 
+def _source_symbols(directory, dll):
+    names = defaultdict(set)
+    for imported, symbol in _imports(_libraries(directory, dll), dll):
+        names[imported].add(symbol)
+    return {name: next(iter(symbols)) for name, symbols in names.items()
+            if len(symbols) == 1 and None not in symbols}
+
+
 def source_symbol(directory: Path, row):
     """Only a unique import-library spelling proves a source object's relocation."""
     if row['evidence'] != 'pinned-import-library':
         return None
-    dll = row['dll']
-    symbols = {symbol for imported, symbol in _imports(_libraries(directory, dll), dll)
-               if imported == row['imported']}
-    return next(iter(symbols)) if len(symbols) == 1 else None
+    return _source_symbols(directory, row['dll']).get(row['imported'])
+
+
+def source_slots(directory, slots):
+    """Match decorated references to a unique IAT entry in the selected image."""
+    libraries, found = {}, defaultdict(set)
+    for rva, name, dll, ordinal in slots:
+        key = dll.lower()
+        if key not in libraries:
+            libraries[key] = _source_symbols(directory, dll)
+        symbol = libraries[key].get(ordinal if name is None else name)
+        if symbol:
+            found[symbol].add(rva)
+    return {name: next(iter(rvas)) for name, rvas in found.items() if len(rvas) == 1}
 
 
 def compare(project, pe, sizes=None, claimed=()):

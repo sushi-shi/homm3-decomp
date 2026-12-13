@@ -260,6 +260,24 @@ class AtexitRegistrationTests(unittest.TestCase):
 
 
 class ImportThunkTests(unittest.TestCase):
+    def test_source_slot_requires_a_unique_pinned_member_and_address(self):
+        from homm3.verify.import_thunks import source_slots
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            library = directory / 'USER32.LIB'
+            named = (0x100, 'LoadCursorA', 'USER32.dll', None)
+            other = (0x104, 'LoadCursorA', 'USER32.dll', None)
+            self.assertEqual(source_slots(directory, [named]), {})
+            lib = self.archive(self.short_import('_LoadCursorA@8', 'USER32.dll', 0, 3))
+            library.write_bytes(lib)
+            self.assertEqual(source_slots(directory, [named]), {'__imp__LoadCursorA@8': 0x100})
+            self.assertEqual(source_slots(directory, [named, other]), {})
+            conflict = self.archive(self.short_import('_LoadCursorA@4', 'USER32.dll', 0, 3))
+            library.write_bytes(lib + conflict[8:])
+            self.assertEqual(source_slots(directory, [named]), {})
+            library.write_bytes(self.archive(self.short_import('_LoadCursorA@8', 'OTHER.dll', 0, 3)))
+            self.assertEqual(source_slots(directory, [named]), {})
+
     def archive(self, member):
         header = b'VERSION.dll/    ' + bytes(32).replace(b'\0', b' ')
         header += str(len(member)).ljust(10).encode() + b'`\n'
