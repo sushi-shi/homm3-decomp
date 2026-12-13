@@ -56,7 +56,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         hallLevel = 1;
     else if (thisTown->HasBuilding(HALL_CITY_ID, false))
         hallLevel = 2;
-    else if (thisTown->IsCapitol())
+    else if (thisTown->HasBuilding(HALL_CAPITOL_ID, false))
         hallLevel = 3;
     else
         hallLevel = 0;

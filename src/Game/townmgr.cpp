@@ -1404,13 +1404,6 @@ DC_LOC(2460, 44)
 void TTownScreenWindow::UpdateTownLocator(int i)
 {
     message msg;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
     playerData* player = gpGame->GetLocalPlayer();
@@ -1425,7 +1418,7 @@ void TTownScreenWindow::UpdateTownLocator(int i)
         return;
     }
 
-    int townId = player->towns[i + topTown];
+    int townId = player->towns[topTown + i];
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_ACTIVE;
     BroadcastMessage(msg);
@@ -1434,17 +1427,16 @@ void TTownScreenWindow::UpdateTownLocator(int i)
     msg.extra = gpGame->GetTown(townId)->GetPortraitFrame(true);
     BroadcastMessage(msg);
 
-    if (i + topTown != g_activeTownSlot)
-        return;
+    if (topTown + i == g_activeTownSlot) {
+        msg.codeX = widget::WIDGET_SET_STATUS;
+        msg.codeY = 0xa3;
+        msg.extra = widget::WIDGET_DRAWN;
+        BroadcastMessage(msg);
 
-    msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.codeY = 0xa3;
-    msg.extra = widget::WIDGET_DRAWN;
-    BroadcastMessage(msg);
-
-    msg.codeX = widget::WIDGET_SET_Y;
-    msg.extra = (i << 5) + 0x1ae;
-    BroadcastMessage(msg);
+        msg.codeX = widget::WIDGET_SET_Y;
+        msg.extra = (i << 5) + 0x1ae;
+        BroadcastMessage(msg);
+    }
 }
 
 VA(0x005c5aa0, 0x95)
@@ -1811,13 +1803,6 @@ DC_LOC(2855, 39)
 void townManager::UpdateTownInfo()
 {
     message msg;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
     int frame = 0;
@@ -1825,11 +1810,11 @@ void townManager::UpdateTownInfo()
         frame = 1;
     else if (currTown->HasBuilding(HALL_CITY_ID, false))
         frame = 2;
-    else if (currTown->IsCapitol())
+    else if (currTown->HasBuilding(HALL_CAPITOL_ID, false))
         frame = 3;
-    msg.extra = frame;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 0x9e;
+    msg.extra = frame;
     townWindow->BroadcastMessage(msg);
 
     frame = 3;
@@ -1839,8 +1824,8 @@ void townManager::UpdateTownInfo()
         frame = 1;
     else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
         frame = 2;
-    msg.extra = frame;
     msg.codeY = 0x9f;
+    msg.extra = frame;
     townWindow->BroadcastMessage(msg);
 
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
@@ -1889,13 +1874,6 @@ void townManager::SetupTown(bool fade)
 {
     message msg;
     int objToLoad;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
     g_turnDuration.Pause();
@@ -5855,11 +5833,6 @@ void townManager::RedrawTownScreen()
     DrawTown(0, 1, true);
 
     message msg;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0x97;
