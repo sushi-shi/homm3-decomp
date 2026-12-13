@@ -21,6 +21,8 @@ build's bytes. The pairing uses these steps, each feeding the next:
              locals were declared in another order still reads alike);
   weak-vtable a slot naming a weak external can identify its COFF default
              when two incremental linker jumps share the matching body.
+  crt        file-local initializers register in .CRT$XCU order even if
+             the compiler emitted their bodies in a different order.
 
 A site where the two builds call different functions from equal bytes is
 kept (`mismatches`) with what the difference rests on:
@@ -68,6 +70,7 @@ class Unit:
     vtables: dict = field(default_factory=dict)         # vtable symbol -> slot symbols (keyed)
     statics: set = field(default_factory=set)
     weak: dict[str, str] = field(default_factory=dict)  # weak external -> COFF default
+    initializers: list[str] = field(default_factory=list)
 
 
 def keyed(unit: str, statics: set, symbol: str) -> str:
@@ -75,8 +78,8 @@ def keyed(unit: str, statics: set, symbol: str) -> str:
     return f"{symbol}@{unit}" if symbol in statics else symbol
 
 
-def object_vtables(path: Path) -> tuple[dict[str, list[str]], dict[str, str]]:
-    """Defined vtables with their slots' symbols, and weak external defaults."""
+def object_tables(path: Path) -> tuple[dict[str, list[str]], dict[str, str], list[str]]:
+    """Vtable slots, weak external defaults and the ordered startup row."""
     d = Path(path).read_bytes()
     _m, nsec, _t, symptr, nsym, optsz, _c = struct.unpack_from("<HHIIIHH", d, 0)
     strtab = symptr + nsym * 18
@@ -97,21 +100,33 @@ def object_vtables(path: Path) -> tuple[dict[str, list[str]], dict[str, str]]:
         if section > 0 and name.startswith("??_7"):
             tables.append((name, section, value))
         i += 1 + naux
-    out = {}
-    for name, section, value in tables:
+    def pointers(section):
         at = 20 + optsz + 40 * (section - 1)
-        size, _raw, relocs = struct.unpack_from("<III", d, at + 16)
+        size, raw, relocs = struct.unpack_from("<III", d, at + 16)
         nrel, = struct.unpack_from("<H", d, at + 32)
         slots = {}
         for k in range(nrel):
             va, index, typ = struct.unpack_from("<IIH", d, relocs + 10 * k)
             if typ == 0x06:
                 slots[va] = names.get(index, "?")
+        return size, raw, slots
+
+    out = {}
+    for name, section, value in tables:
+        size, _, slots = pointers(section)
         row, k = [], value
         while k in slots and k < size:
             row.append(slots[k]); k += 4
         out[name] = row
-    return out, {name: names[index] for name, index in weak.items()}
+    # Only use a complete array of DIR32 pointers with zero addends.
+    sections = range(20 + optsz, 20 + optsz + 40 * nsec, 40)
+    crt = [i for i, at in enumerate(sections, 1) if d[at:at + 8] == b".CRT$XCU"]
+    initializers = []
+    if len(crt) == 1:
+        size, raw, slots = pointers(crt[0])
+        if size % 4 == 0 and slots.keys() == set(range(0, size, 4)) and not any(d[raw:raw + size]):
+            initializers = [slots[k] for k in range(0, size, 4)]
+    return out, {name: names[index] for name, index in weak.items()}, initializers
 
 
 def load_units(folder: Path) -> list[Unit]:
@@ -136,11 +151,24 @@ def load_units(folder: Path) -> list[Unit]:
             f.refs = [key(s) for s in f.refs]
             f.name = key(f.name)
             unit.functions.append(f)
-        tables, weak = object_vtables(path)
+        tables, weak, initializers = object_tables(path)
         unit.vtables = {name: [key(s) for s in row] for name, row in tables.items()}
         unit.weak = {key(name): key(target) for name, target in weak.items()}
+        unit.initializers = [key(s) for s in initializers]
         units.append(unit)
     return units
+
+
+def object_anchors(units, pairs):
+    """Median paired body address among functions only this unit defines."""
+    copies = collections.Counter(f.name for u in units for f in u.functions)
+    anchors = {}
+    for unit in units:
+        addresses = sorted(pairs[f.name] for f in unit.functions
+                           if copies[f.name] == 1 and f.name in pairs)
+        if addresses:
+            anchors[unit.name] = addresses[len(addresses) // 2]
+    return anchors
 
 
 # --------------------------------------------------------------------------
@@ -230,7 +258,7 @@ class Result:
     od_of: dict = field(default_factory=dict)        # our key -> /Od VA
     od_name: dict = field(default_factory=dict)      # /Od VA -> our key
     ratio: dict = field(default_factory=dict)        # 1.0: equal masked bytes; None: no body of ours
-    method: dict = field(default_factory=dict)       # identical | site | vtable | calls | order | weak-vtable
+    method: dict = field(default_factory=dict)       # identical | site | vtable | calls | order | weak-vtable | crt
     unit: dict = field(default_factory=dict)         # the unit whose copy the pairing read
     data: dict = field(default_factory=dict)         # /Od data VA -> our symbol
     mismatches: list = field(default_factory=list)   # (caller, offset, our callee, /Od VA, kind, note)
@@ -242,13 +270,15 @@ class Result:
 
 class Pairer:
     def __init__(self, units: list[Unit], od_starts: list[int], bodies: dict[int, OdBody],
-                 od_calls: dict[int, list[int]], vtable_slots=None, thunk_counts=None):
+                 od_calls: dict[int, list[int]], vtable_slots=None, thunk_counts=None,
+                 data_pointers=None):
         self.units = units
         self.starts = od_starts
         self.bodies = bodies
         self.od_calls = od_calls
         self.vtable_slots = vtable_slots or (lambda va, n: [])
         self.thunk_counts = thunk_counts or {}
+        self.data_pointers = data_pointers or {}
         self.r = Result()
         self.ours: dict[str, object] = {}            # key -> ObjFunction, first unit wins
         self.definers = collections.defaultdict(list)
@@ -573,6 +603,71 @@ class Pairer:
             self.release(name)
             self.take(target, va, "weak-vtable")
 
+    def initializer_agrees(self, name: str, va: int) -> bool:
+        """A registration and every already identified callee must agree
+        in both directions. Never displace a pair to make a row fit."""
+        r = self.r
+        if r.od_of.get(name, va) != va or r.od_name.get(va, name) != name:
+            return False
+        f, body = self.ours[name], self.bodies[va]
+        if f.masked != body.masked:
+            return False
+        for offset, symbol in f.fixups.items():
+            site = body.sites.get(offset)
+            if site and site[0] == "c":
+                target = site[1]
+                if r.od_of.get(symbol, target) != target or r.od_name.get(target, symbol) != symbol:
+                    return False
+        return True
+
+    def startup_tables(self) -> None:
+        """Search relocated .data for whole .CRT$XCU contributions. Bound
+        each by the surrounding objects' independently paired code. An
+        object with no paired code needs a unique row anywhere in the
+        remaining image. In particular, two free locale guards cannot be
+        distinguished by their identical instructions."""
+        if not self.data_pointers:
+            return
+        anchors = object_anchors(self.units, self.r.od_of)
+        ordered = [0, *sorted(anchors.values()), 1 << 32]
+        bounds = {mid: (lo, hi) for lo, mid, hi in zip(ordered, ordered[1:], ordered[2:])}
+        by_body = collections.defaultdict(list)
+        for site, va in self.data_pointers.items():
+            by_body[self.bodies[va].masked].append(site)
+        candidates = {}
+        for unit in self.units:
+            names = unit.initializers
+            if (not names or all(s in self.r.od_of for s in names)
+                    or len(set(names)) != len(names)
+                    or any(s not in self.ours or not self.ours[s].static for s in names)):
+                continue
+            lo, hi = bounds.get(anchors.get(unit.name), (0, 1 << 32))
+            rows = set()
+            for base in by_body[self.ours[names[0]].masked]:
+                row = tuple(self.data_pointers.get(base + 4 * i, 0) for i in range(len(names)))
+                if (len(set(row)) == len(row) and all(lo < va < hi for va in row)
+                        and all(self.initializer_agrees(s, va) for s, va in zip(names, row))):
+                    rows.add(row)
+            if rows:
+                candidates[tuple(names)] = rows
+
+        # A long row can contain a shorter one. Eliminate occupied bodies
+        # in rounds so the result does not depend on object traversal order.
+        while candidates:
+            fixed = {names: next(iter(rows)) for names, rows in candidates.items() if len(rows) == 1}
+            count = collections.Counter(va for row in fixed.values() for va in row)
+            occupied = set()
+            for names, row in fixed.items():
+                if any(count[va] != 1 for va in row):
+                    continue
+                for name, va in zip(names, row):
+                    self.take(name, va, "crt")
+                occupied.update(row)
+            if not occupied:
+                break
+            candidates = {names: {row for row in rows if occupied.isdisjoint(row)}
+                          for names, rows in candidates.items() if names not in fixed}
+
     def mismatches(self) -> None:
         """Sites of equal pairs whose callees paired apart, each with what
         the difference rests on (the module's text)."""
@@ -646,8 +741,9 @@ class Pairer:
             pass
         self.repair()
         self.order((0.45, 0.8))
-        self.pending = []  # Only the confirmed weak defaults supply new sites.
+        self.pending = []  # Only confirmed weak defaults and startup rows supply new sites.
         self.weak_vtables()
+        self.startup_tables()
         if self.pending:
             self.sites(after_repair=True)
             for unit, addresses in self.r.unmatched.items():
@@ -674,6 +770,15 @@ def _rising(anchors: list[tuple[int, int]]) -> list[tuple[int, int]]:
     return out
 
 
+def direct_pointers(pe, relocs, bodies):
+    """Relocated .data pointers to bodies, excluding ILT jumps."""
+    for section, start, _, _, size, _ in pe.sections:
+        if section == ".data":
+            return {a: va for a in relocs if start <= a <= start + size - 4
+                    and a % 4 == 0 and (va := pe.dword(a)) in bodies}
+    return {}
+
+
 def pair(od, folder: Path) -> Result:
     relocs = ob.base_relocations(od.pe)
     bodies = od_bodies(od, relocs)
@@ -687,5 +792,5 @@ def pair(od, folder: Path) -> Result:
         return out
     pairer = Pairer(load_units(folder), od.starts, bodies,
                     {va: f.calls for va, f in od.functions.items()}, slots,
-                    collections.Counter(od.thunks.values()))
+                    collections.Counter(od.thunks.values()), direct_pointers(od.pe, relocs, bodies))
     return pairer.run()

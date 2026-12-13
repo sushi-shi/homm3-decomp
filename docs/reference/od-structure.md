@@ -97,12 +97,41 @@ confirms the boundary at 0x732520.
 
 The object prediction uses each file's median Chinese address among
 paired functions defined by just that file. Files without anchors take
-provisional filename order. It retains the first COMDAT in object and
+a provisional position from the reviewed Complete order where available,
+then filename order. It retains the first COMDAT in object and
 section order and accumulates addresses continuously from the PE code
 base. The TSV gives local spans, jump counts and successor agreement
 alongside the running address difference. A matching span can hide
 different instructions. An unpaired row can have a counterpart the
 pairer missed.
+
+### Startup order as a second view of the objects
+
+The VC6 `.CRT$XCU` contribution lists a file's dynamic initializers in
+registration order. Their bodies can appear in another order in `.text`.
+For example, the road generator registers ten terrain masks, its own
+initializer and the locale guard at 0x7f9fd0..0x7f9ffc. Its own initializer
+at 0x64a3d0 precedes the masks at 0x64aac0 in code.
+
+The `crt` pairing method looks for the whole row in the relocated
+`.data` pointers to function bodies. These file-local functions have no
+incremental jump. The surrounding objects' code addresses bound the
+search when available. Every slot needs matching masked bytes and must
+agree with the existing function and callee pairs. A unique placement
+rules out overlapping alternatives for other files. Conflicting or
+ambiguous placements stay unresolved. The matched wrappers can in turn
+identify their callees. Identical bodies identified only by position
+still count as ambiguous in the ledger.
+
+`startup.tsv` takes the first direct game pointer at 0x7f9104 as its
+origin. It predicts all subsequent slot offsets without resetting at
+file boundaries. VC6 RTM LINK at 0x461121 reserves 20 percent of the
+raw contribution size, rounded down to bytes, before aligning the next
+array to four bytes. A 44-byte row therefore occupies 52 bytes and a
+48-byte row occupies 60. The `paired` column checks which original
+initializer belongs in the slot. The `predicted` column checks the
+pointer value computed from the running code layout. Correct order can
+coexist with every pointer value still being wrong.
 
 ### Looking for missing definitions
 

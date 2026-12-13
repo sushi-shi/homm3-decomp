@@ -50,18 +50,17 @@ def check_sections(path: Path, unit: od_ours.Unit) -> None:
 
 def object_order(units, pairs):
     """Use only the median VA of bodies a single object defines. Objects
-    lacking these anchors get a provisional filename slot."""
-    copies = Counter(f.name for u in units for f in u.functions)
-    anchors = {}
-    for unit in units:
-        addresses = sorted(pairs[f.name] for f in unit.functions
-                           if copies[f.name] == 1 and f.name in pairs)
-        if addresses:
-            anchors[unit.name] = addresses[len(addresses) // 2]
+    lacking these anchors get a provisional Complete or filename slot."""
+    from homm3.build.link_order import reviewed_rows
+
+    anchors = od_ours.object_anchors(units, pairs)
     ordered = sorted((u for u in units if u.name in anchors), key=lambda u: anchors[u.name])
     provisional = [u for u in units if u.name not in anchors]
+    after = {row["unit"]: row["after"] for row in reviewed_rows()} if provisional else {}
     for unit in provisional:
-        i = next((i for i, u in enumerate(ordered) if u.name > unit.name), len(ordered))
+        i = next((i + 1 for i, u in enumerate(ordered) if u.name == after.get(unit.name)), None)
+        if i is None:
+            i = next((i for i, u in enumerate(ordered) if u.name > unit.name), len(ordered))
         ordered.insert(i, unit)
     return ordered, [u.name for u in provisional]
 
@@ -174,6 +173,40 @@ def report_gaps(od, pairs, functions, following, sizes, counts, out):
           f" object functions, {sum(r['called_by_left'] for r in rows):,} called by the left anchor -> {path}")
 
 
+def report_startup(od, pairs, ordered, following, predicted, out: Path) -> None:
+    """Predict slot offsets from the first observed registration, never
+    resynchronizing at object boundaries. Compare the paired target and
+    the accumulated code address separately."""
+    native = od_ours.direct_pointers(od.pe, ob.base_relocations(od.pe), following)
+    if not native:
+        return
+    base = cursor = min(native)
+    slots = {}
+    for unit in ordered:
+        for i, name in enumerate(unit.initializers):
+            slots[cursor + 4 * i] = (unit.name, name)
+        # VC6 RTM LINK 0x461121 adds floor(20% of raw bytes) for this
+        # contribution. The next pointer array starts on a DWORD boundary.
+        size = 4 * len(unit.initializers)
+        cursor += (size + size // 5 + 3) & ~3
+    rows = []
+    same = exact = 0
+    for site in sorted(slots.keys() | native.keys()):
+        unit, name = slots.get(site, ("-", "-"))
+        target = native.get(site)
+        paired = pairs.od_of.get(name)
+        address = predicted.get(name)
+        same += target is not None and paired == target
+        exact += target is not None and address == target
+        rows.append(dict(offset=hex(site - base), unit=unit, name=name,
+                         native=hex(target) if target else "-", paired=hex(paired) if paired else "-",
+                         predicted=hex(address) if address else "-"))
+    path = out / "startup.tsv"
+    ob._write_tsv(path, rows, list(rows[0]))
+    print(f"  Startup from {base:#x}, {len(slots):,}/{len(native):,} entries,"
+          f" {same:,} paired targets and {exact:,} predicted pointer values agree -> {path}")
+
+
 def report(od, pairs, units, out: Path, *, gaps=False) -> None:
     ordered, provisional = object_order(units, pairs.od_of)
     functions, jumps = contributions(ordered)
@@ -200,7 +233,9 @@ def report(od, pairs, units, out: Path, *, gaps=False) -> None:
     seen = set()
     correct_ilt = correct_span = correct_va = correct_next = 0
     first_miss = {}
+    predicted = {}
     for index, f in enumerate(functions):
+        predicted[f.name] = cursor
         va = pairs.od_of.get(f.name)
         size = ob.incremental_span(f.size)
         row = dict(unit=f.unit, name=f.name, method=pairs.method.get(f.name, "-"),
@@ -224,6 +259,7 @@ def report(od, pairs, units, out: Path, *, gaps=False) -> None:
         rows.append(row)
         cursor += size
 
+    report_startup(od, pairs, ordered, following, predicted, out)
     for va in sorted(following.keys() - seen):
         row = dict.fromkeys(rows[0], "-")
         row.update(native=hex(va), native_size=sizes[va], native_span=following[va] - va,
