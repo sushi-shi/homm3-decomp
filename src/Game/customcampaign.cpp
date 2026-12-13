@@ -2172,7 +2172,9 @@ MAC_ADDRESS(0x0967f8, 0x13c)  // CampaignHeaderStruct::StartScenario sole caller
 void TCampaignBrief::ScenarioStruct::startScenario(
     std::streambuf* stream, int option)
 {
-    int position = m_options->getPlayer(option);
+    // Dead in retail (never read; SoD 3.1 /Od 0x4f2c6e, unconfirmed in Complete):
+    SCampaign* campaign = &gpGame->sCampaign;
+    int position = getStartOptionPlayer(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
 
@@ -2250,7 +2252,8 @@ bool TCampaignBrief::CampaignHeaderStruct::loadScenario(
 {
     if (!load())
         return false;
-    getScenario(which)->loadMapHeader(m_stream, mapHeader, which);
+    ScenarioStruct* scenario = m_scenarios[which];
+    scenario->loadMapHeader(m_stream, mapHeader, which);
     return true;
 }
 
