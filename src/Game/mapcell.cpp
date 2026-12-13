@@ -3030,9 +3030,9 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 // and char_buffer are reused across the reads. HeroID is a THeroID;
 // Complete expands the roster to 156.
 
-// Both bit stores use `operator[]`. Complete has no Random here: unlike
-// Dreamcast, an absent custom experience stays zero and is passed unchanged
-// to GetStartingHeroId.
+// The mask loop's bit store uses `operator[]`. Complete has no Random here:
+// unlike Dreamcast, an absent custom experience stays zero and is passed
+// unchanged to GetStartingHeroId.
 
 // DC char_buffer is plain char. The quest identifier is stored before owner
 // and hero ID.
@@ -3043,68 +3043,57 @@ DC_LOC(2951, 275)
 int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                              int mapVersion)
 {
-    // Dreamcast records all thirteen source locals at function scope; these
-    // buffers and counters are reused.
-    char padding[16];
-    bool isRandomHero;
-    THeroID HeroID;
-    int int_buffer;
-    short short_buffer;
-    char Owner;
-    char customName;
+    // Dreamcast records thirteen source locals at function scope and reads
+    // through shared buffers; the Windows source reads each value through
+    // readValue and keeps block locals for the portrait, the slot count, the
+    // sex and the spell.
     int count;
-    int experience;
-    int x;
-    char char_buffer;
     char tempText[100] = { 0 };
-    HeroExtra* hero_data;
-
+    int x;
+    bool customName;
+    bool customExperience;
+    int experience;
+    char Owner = -1;
+    THeroID HeroID = eHeroNone;
     // The map object identifier (Armageddon's Blade and later formats;
     // absent on Restoration of Erathia). It survives the whole body to
     // reach HeroExtra::m_objRef, which defeat-hero quests match.
     int identifier;
-    if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        identifier = 0;
-    } else {
-        int_buffer = readLittleEndianValue<int>(infile);
-        identifier = int_buffer;
-    }
+    bool isRandomHero;
+    HeroExtra* hero_data;
 
-    char_buffer = readValue<char>(infile);
-    Owner = char_buffer;
+    if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
+        identifier = 0;
+    else
+        identifier = readLittleEndianValue<unsigned int>(infile);
+
+    Owner = readValue<char>(infile);
 
     HeroID = H3_ENUM_DECODE(THeroID, readHeroId(infile, mapVersion));
     isRandomHero = false;
     if (HeroID == -1)
         isRandomHero = true;
 
-    char_buffer = readValue<char>(infile);
-    customName = char_buffer != 0;
+    customName = readValue<char>(infile) != 0;
     if (customName) {
-        int_buffer = readLittleEndianValue<int>(infile);
-        infile->read(tempText, int_buffer);
-        tempText[int_buffer] = 0;
+        count = readValue<int>(infile);
+        infile->read(tempText, count);
+        tempText[count] = 0;
     }
 
     // Restoration of Erathia and Armageddon's Blade always carry the
     // experience dword; Shadow of Death gates it behind a flag byte.  In a
     // campaign game a value below forty is treated as no custom experience at
     // all, which is what the gbInCampaign consult is doing on both arms.
-    bool customExperience;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
         || mapVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        int_buffer = readLittleEndianValue<int>(infile);
-        experience = int_buffer;
-        if (experience != 0 && (!gbInCampaign || experience >= 40))
-            customExperience = true;
-        else
-            customExperience = false;
+        experience = readValue<int>(infile);
+        customExperience =
+            experience != 0 && (!gbInCampaign || experience >= 40);
     } else {
-        signed char experienceFlag;
-        experienceFlag = readValue<signed char>(infile);
-        customExperience = experienceFlag != 0;
+        customExperience = readValue<char>(infile) != 0;
         if (customExperience) {
-            experience = readLittleEndianValue<int>(infile);
+            experience = readValue<int>(infile);
             if (gbInCampaign && experience < 40)
                 customExperience = false;
         } else {
@@ -3114,8 +3103,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     // Owner must survive the scratch-byte reads above. DC lines 3035/3039
     // use the preserved Owner (sp+0x13); retail likewise uses the original
-    // owner byte for these player-table lookups. char_buffer now contains
-    // the custom-name flag and is not a player index.
+    // owner byte for these player-table lookups.
     if (HeroID == -1) {
         if (playerHeroFaces[Owner] != -1) {
             HeroID = playerHeroFaces[Owner];
@@ -3148,111 +3136,99 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     // A random hero keeps its rolled portrait unless the campaign engine is
     // running, which is the only reader of the flag byte pair.
-    char_buffer = readValue<char>(infile);
-    if (char_buffer) {
-        char_buffer = readValue<char>(infile);
+    if (readValue<char>(infile)) {
+        unsigned char portrait = readValue<unsigned char>(infile);
         if (!isRandomHero || gbInCampaign) {
             hero_data->bCustomPortraitNumber = true;
-            hero_data->PortraitNumber = char_buffer;
+            hero_data->PortraitNumber = portrait;
         }
     }
 
-    char_buffer = readValue<char>(infile);
-    if (char_buffer) {
+    if (readValue<char>(infile)) {
         hero_data->bCustomSecondarySkills = true;
-        int_buffer = readLittleEndianValue<int>(infile);
-        hero_data->NumSecondarySkills = int_buffer;
+        hero_data->NumSecondarySkills = readValue<int>(infile);
         for (x = 0; x < hero_data->NumSecondarySkills; ++x) {
-            char_buffer = readValue<char>(infile);
-            hero_data->secondarySkill[x] = char_buffer;
-            char_buffer = readValue<char>(infile);
-            hero_data->secondarySkillLevel[x] = char_buffer;
+            hero_data->secondarySkill[x] = readValue<char>(infile);
+            hero_data->secondarySkillLevel[x] = readValue<char>(infile);
         }
     }
 
-    char_buffer = readValue<char>(infile);
-    if (char_buffer) {
+    if (readValue<char>(infile)) {
         hero_data->bCustomArmies = true;
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             hero_data->armies[x] =
                 readMapCreatureId(infile, mapVersion);
-
-            short_buffer = readLittleEndianValue<short>(infile);
-            hero_data->numTroops[x] = short_buffer;
+            hero_data->numTroops[x] = readLittleEndianValue<short>(infile);
         }
     }
 
-    char_buffer = readValue<char>(infile);
-    hero_data->GroupFormation = char_buffer != 0;
+    hero_data->GroupFormation = readValue<char>(infile) != 0;
 
-    char_buffer = readValue<char>(infile);
-    if (char_buffer) {
+    if (readValue<char>(infile)) {
         hero_data->bCustomArtifacts = true;
 
         // Eighteen equipped positions before Shadow of Death, nineteen after.
-        count = (gpGame->sMapHeader.iVersion
-                 == MAP_FORMAT_SHADOW_OF_DEATH) + 18;
-        for (x = 0; x < count; ++x) {
+        int numSlots = (gpGame->sMapHeader.iVersion
+                        == MAP_FORMAT_SHADOW_OF_DEATH) + 18;
+        for (x = 0; x < numSlots; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-                char_buffer = readValue<char>(infile);
                 hero_data->artifacts[x].type =
-                    H3_ENUM_DECODE(TArtifact, char_buffer);
+                    H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
             } else {
-                short_buffer = readLittleEndianValue<short>(infile);
-                hero_data->artifacts[x].type =
-                    H3_ENUM_DECODE(TArtifact, short_buffer);
+                hero_data->artifacts[x].type = H3_ENUM_DECODE(
+                    TArtifact, readLittleEndianValue<short>(infile));
             }
         }
 
-        short_buffer = readLittleEndianValue<short>(infile);
-        hero_data->numInBackpack = static_cast<unsigned char>(short_buffer);
+        hero_data->numInBackpack = readLittleEndianValue<short>(infile);
         for (x = 0; x < hero_data->numInBackpack; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-                char_buffer = readValue<char>(infile);
                 hero_data->backpack[x].type =
-                    H3_ENUM_DECODE(TArtifact, char_buffer);
+                    H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
             } else {
-                short_buffer = readLittleEndianValue<short>(infile);
-                hero_data->backpack[x].type =
-                    H3_ENUM_DECODE(TArtifact, short_buffer);
+                hero_data->backpack[x].type = H3_ENUM_DECODE(
+                    TArtifact, readLittleEndianValue<short>(infile));
             }
         }
 
         // The fourth war-machine position is never serialized: every hero
         // starts with the catapult in it.
-        hero_data->artifacts[eArtifactSlotWarMachine4] =
-            type_artifact(eArtifactCatapult);
+        hero_data->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
     }
 
-    char_buffer = readValue<char>(infile);
-    hero_data->PatrolRadius = char_buffer;
+    hero_data->PatrolRadius = readValue<char>(infile);
 
     if (gpGame->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        char_buffer = readValue<char>(infile);
-        if (char_buffer) {
+        if (readValue<char>(infile)) {
             hero_data->m_hasCustomBiography = true;
             hero_data->m_biography = readLengthPrefixedString(infile);
         }
 
-        char_buffer = readValue<char>(infile);
-        int_buffer = char_buffer;
-        if (int_buffer != -1)
-            hero_data->m_sex = int_buffer;
+        int sex = readValue<char>(infile);
+        if (sex != -1)
+            hero_data->m_sex = sex;
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            char_buffer = readValue<char>(infile);
-            int_buffer = char_buffer;
-            if (int_buffer != -2) {
+            int spell = readValue<char>(infile);
+            if (spell != -2) {
                 hero_data->m_customSpells = true;
                 hero_data->m_spells = std::bitset<kNumSpells>();
-                if (int_buffer != -1)
-                    hero_data->m_spells[int_buffer] = true;
+                // SoD 3.1 (replaced in Complete):
+                //     hero_data->m_spells[spell] = true;
+                // with no test for -1 (Chinese 0x5aa685..0x5aa6a8, English
+                // 3.1 0x50319c).
+                //
+                // Evidence: English SoD 3.1's optimized body keeps the
+                // assign call in the mask loop's range error (0x50335f);
+                // Complete expands it (0x5028d4), which the guarded
+                // subscript does not reproduce and set() does.
+                if (spell != -1)
+                    hero_data->m_spells.set(spell);
             }
         } else {
-            char_buffer = readValue<char>(infile);
-            if (char_buffer) {
+            if (readValue<char>(infile)) {
                 hero_data->m_customSpells = true;
                 unsigned char spellMask[9];
                 infile->read(spellMask, sizeof(spellMask));
@@ -3262,17 +3238,17 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 }
             }
 
-            char_buffer = readValue<char>(infile);
-            if (char_buffer) {
+            if (readValue<char>(infile)) {
                 hero_data->m_customPrimarySkills = true;
-                for (x = 0; x < kNumPrimarySkills; ++x) {
-                    char_buffer = readValue<char>(infile);
-                    hero_data->m_primarySkills[x] = char_buffer;
+                for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
+                    hero_data->m_primarySkills[skill] =
+                        readValue<unsigned char>(infile);
                 }
             }
         }
     }
 
+    char padding[16];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;

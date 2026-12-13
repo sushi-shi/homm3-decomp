@@ -114,6 +114,35 @@ at 0x5be53a–0x5be55d and Complete at 0x5be030 also require the spell
 level to be below Wisdom plus three and exclude Titan's Lightning Bolt.
 The ordinary Mage Guild loop is separate.
 
+## Map hero records
+
+**[3.1] An Armageddon's Blade hero with no starting spell.** In an
+Armageddon's Blade map each placed hero carries one spell byte: 254 keeps
+the hero's own spells, any other value replaces them with that one spell.
+`NewfullMap::readHeroData` in SoD 3.1 sets the bit for every value except
+254, so 255 (no spell) reaches `bitset<70>::operator[]` with position −1
+and throws `out_of_range`. SoD 3.2 and Complete clear the spells and skip
+the store for 255.
+
+| Image | Test for 254 | Store |
+| --- | --- | --- |
+| English SoD 3.0 | 0x5028fd | Range check at 0x50292c, no test for 255 |
+| English SoD 3.1 | 0x50316d | Range check at 0x50319c, no test for 255 |
+| Chinese SoD 3.1 | 0x5aa648 | `operator[]` at 0x5aa6a1 and `reference::operator=` at 0x5aa6a8, no test for 255 |
+| English SoD 3.2 | 0x502d4d | Tests 255 at 0x502d7c before the range check |
+| English Complete 4.0 | 0x5026fd | Tests 255 at 0x50272c before the range check |
+
+The optimized English 3.1 body also shows what the edit did to the
+statement. Its second bit store, in the Shadow of Death spell mask loop,
+keeps a call to `basic_string::assign` on the range error path (0x50335f)
+and loads the stream's vtable into EAX for the next read (0x5032d5). The
+shared source with `m_spells[spell] = true` reproduces both. Complete
+expands that `assign` and uses EDX (0x502868): the earlier statement no
+longer charges the two `reference` expansions to the caller's inline
+budget. A guarded `m_spells.set(spell)` reproduces Complete; the guarded
+subscript does not. The shared source keeps Complete's statement, so the
+Chinese body differs there by the test and the direct `set` call.
+
 ## Adventure screen menus [Unclassified]
 
 In the Chinese debug game, `InitVars` selects the two menu handles at
