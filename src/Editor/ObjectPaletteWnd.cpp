@@ -170,8 +170,9 @@ void TObjectPaletteWnd::_setupTools(int height)
     if (firstRow >= numRows)
         return;
     CRect toolRect;
-    _m_firstTool = firstRow * _s_kNumColumns;
-    unsigned int tool = _m_firstTool;
+    // Evidence: Loki's -O0 reader (0x081cfcd8) stores _m_firstTool and then
+    // tool from one register, the code g++ -O0 emits for this chain.
+    unsigned int tool = _m_firstTool = firstRow * _s_kNumColumns;
     toolRect.left = toolRect.top = 0;
     toolRect.bottom = s_kObjFrameSize.cy - scrollPos % s_kObjFrameSize.cy;
     unsigned int col;
