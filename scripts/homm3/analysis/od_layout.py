@@ -1,0 +1,192 @@
+"""Predict Chinese SoD's incremental game code layout from saved /ZI objects.
+
+    homm3 odbuild layout [--objects build/od-build/obj] [--out build/od-build]
+
+Use the existing SoD pairings to infer object order. Keep the first COMDAT
+copy in that order. Predict the number of incremental jumps and accumulate
+code addresses from the start of .text without resetting at paired functions.
+Compare each local span and jump count separately to isolate the causes of
+drift. Archive members and .text$x exception handlers are outside this run.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+from pathlib import Path
+import struct
+
+from homm3 import manifest
+from homm3.analysis import od_build as ob, od_claims, od_ours
+
+
+def ilt_size(jumps: int) -> int:
+    """VC6 RTM LINK 0x436969. One leading unused slot and room to grow."""
+    return 5 * (jumps + 1) + min(5 * jumps, 0xffff) if jumps else 0
+
+
+def align(n: int) -> int:
+    return (n + 15) & ~15
+
+
+def span(size: int) -> int:
+    """VC6 RTM LINK 0x4610ec, code contribution before the next alignment."""
+    extra = size // 4
+    return align(size + (0 if extra == 1 else extra))
+
+
+def check_sections(path: Path, unit: od_ours.Unit) -> None:
+    """This model requires one function per 16-aligned .text COMDAT."""
+    data = path.read_bytes()
+    _, count, _, _, _, opt, _ = struct.unpack_from("<HHIIIHH", data)
+    sections = []
+    for i in range(count):
+        at = 20 + opt + i * 40
+        if data[at:at + 8].rstrip(b"\0") != b".text":
+            continue
+        size = ob.u32(data, at + 16)
+        flags = ob.u32(data, at + 36)
+        if size:
+            if flags & 0x00f01020 != 0x00501020:
+                raise ValueError(f"{path} section {i + 1} is not a 16-aligned code COMDAT")
+            sections.append(((i + 1, 0), size))
+    if sections != [(f.order, f.size) for f in unit.functions]:
+        raise ValueError(f"{path} needs more than one-function-per-COMDAT layout")
+
+
+def object_order(units, pairs):
+    """Use only the median VA of bodies a single object defines. Objects
+    lacking these anchors get a provisional filename slot."""
+    copies = Counter(f.name for u in units for f in u.functions)
+    anchors = {}
+    for unit in units:
+        addresses = sorted(pairs[f.name] for f in unit.functions
+                           if copies[f.name] == 1 and f.name in pairs)
+        if addresses:
+            anchors[unit.name] = addresses[len(addresses) // 2]
+    ordered = sorted((u for u in units if u.name in anchors), key=lambda u: anchors[u.name])
+    provisional = [u for u in units if u.name not in anchors]
+    for unit in provisional:
+        i = next((i for i, u in enumerate(ordered) if u.name > unit.name), len(ordered))
+        ordered.insert(i, unit)
+    return ordered, [u.name for u in provisional]
+
+
+def contributions(units):
+    """Static names are already unit-local. Weak aliases get their own
+    ILT entries when the link resolves them to a defined external."""
+    kept = {}
+    weak = defaultdict(set)
+    for unit in units:
+        for f in unit.functions:
+            kept.setdefault(f.name, f)
+        for alias, target in unit.weak.items():
+            weak[alias].add(target)
+    jumps = Counter(f.name for f in kept.values() if not f.static)
+    for alias, targets in weak.items():
+        if alias in kept:
+            continue
+        if len(targets) != 1:
+            raise ValueError(f"conflicting weak defaults for {alias}")
+        target, = targets
+        if target in jumps:
+            jumps[target] += 1
+    return list(kept.values()), jumps
+
+
+def native_spans(od):
+    # The scanner sees no EBP frame or jump at the first archive member.
+    # This independent Victor claim bounds the last game initializer.
+    source = ob.ROOT / "vendor/victor-4.11/viccore.c"
+    end = next(c.va for c in od_claims.claims_in(source.read_text(), "viccore")
+               if c.name == "victorLibMain")
+    starts = [va for va in od.starts if va < end]
+    return dict(zip(starts, starts[1:] + [end]))
+
+
+def report(od, pairs, units, out: Path) -> None:
+    ordered, provisional = object_order(units, pairs.od_of)
+    functions, jumps = contributions(ordered)
+    counts = Counter(od.thunks.values())
+    following = native_spans(od)
+    lo, _ = od.pe.text()
+    first = align(lo + ilt_size(jumps.total()))
+    native_first = min(following)
+    native_end = max(following.values())
+    sizes = {}
+    for va, end in following.items():
+        offset = od.pe.offset(va)
+        sizes[va] = len(od.pe.data[offset:offset + end - va].rstrip(b"\xcc"))
+    native_matches = sum(span(sizes[va]) == end - va for va, end in following.items())
+
+    print(f"[layout] {len(ordered)} objects, provisional order for {', '.join(provisional) or '-'}")
+    print(f"  Native ILT predicts {align(lo + ilt_size(len(od.thunks))):#x}, observed {native_first:#x}"
+          f"\n  Native contribution spans {native_matches:,}/{len(following):,} agree")
+    print(f"  Object ILT {jumps.total():,}/{len(od.thunks):,} jumps,"
+          f" first body {first:#x} ({first - native_first:+d} bytes)")
+
+    rows = []
+    cursor = first
+    seen = set()
+    correct_ilt = correct_span = correct_va = correct_next = 0
+    first_miss = {}
+    for index, f in enumerate(functions):
+        va = pairs.od_of.get(f.name)
+        size = span(f.size)
+        row = dict(unit=f.unit, name=f.name, method=pairs.method.get(f.name, "-"),
+                   predicted=hex(cursor), native="-", delta="-", size=f.size, native_size="-", span=size,
+                   native_span="-", jumps=jumps[f.name], native_jumps="-", next="-")
+        if va in following:
+            seen.add(va)
+            end = following[va]
+            adjacent = (pairs.od_of.get(functions[index + 1].name) == end
+                        if index + 1 < len(functions) else end == native_end)
+            correct_ilt += counts[va] == jumps[f.name]
+            correct_span += size == end - va
+            correct_va += va == cursor
+            correct_next += adjacent
+            row.update(native=hex(va), delta=cursor - va, native_size=sizes[va], native_span=end - va,
+                       native_jumps=counts[va], next="same" if adjacent else "other")
+            for kind, differs in (("span", size != end - va), ("successor", not adjacent),
+                                  ("jump count", jumps[f.name] != counts[va])):
+                if differs:
+                    first_miss.setdefault(kind, row)
+        rows.append(row)
+        cursor += size
+
+    for va in sorted(following.keys() - seen):
+        row = dict.fromkeys(rows[0], "-")
+        row.update(native=hex(va), native_size=sizes[va], native_span=following[va] - va,
+                   native_jumps=counts[va])
+        rows.append(row)
+    path = out / "layout.tsv"
+    ob._write_tsv(path, rows, list(rows[0]))
+    print(f"  Game bodies {len(functions):,}/{len(following):,}, {len(seen):,} paired,"
+          f" {len(functions) - len(seen):,} unpaired object and {len(following) - len(seen):,} unpaired native")
+    print(f"  Among paired bodies {correct_ilt:,} jump counts, {correct_span:,} spans,"
+          f" {correct_next:,} successors and {correct_va:,} accumulated addresses agree")
+    print(f"  End {cursor:#x} vs {native_end:#x} ({cursor - native_end:+d} bytes) -> {path}")
+    for kind, row in first_miss.items():
+        print(f"  First differing {kind} at {row['native']} in {row['unit']} {row['name']}")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="homm3 odbuild layout", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--objects", type=Path, default=ob.OUT / "obj")
+    parser.add_argument("--out", type=Path, default=ob.OUT)
+    args = parser.parse_args(argv)
+    game = {u["unit"] for u in manifest.units(ob.ROOT / "config/units.toml") if not u.get("library")}
+    units = [u for u in od_ours.load_units(args.objects) if u.name in game]
+    missing = game - {u.name for u in units}
+    if missing:
+        parser.error(f"missing {len(missing)} game objects in {args.objects}")
+    for unit in units:
+        check_sections(args.objects / f"{unit.name}.obj", unit)
+    od = ob.od_image()
+    pairs = ob._cached_ours(ob.ROOT, od, args.objects, True)
+    report(od, pairs, units, args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
