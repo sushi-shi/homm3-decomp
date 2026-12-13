@@ -145,6 +145,20 @@ the scanner call at 0x402340 when it returns true. English SoD 3.0
 general 3.1 to 3.2 change. The Chinese executable alone cannot tell
 us whether this was a debug setting or an edit to that release.
 
+## Combat chat [Unclassified]
+
+The combat chat edit has the same difference. In Chinese SoD 3.1
+`CCombatChatEdit::SendChat` at 0x4ca180 constructs the string and calls
+`CheckCombatCheatCode` at 0x4ca1bc with no test in between. A chat line
+typed during a multiplayer battle is therefore scanned for the three
+combat codes.
+
+English SoD 3.0, 3.1 and 3.2 call `IsMultiplayer` at 0x4726dd, 0x4726cd
+and 0x47227d and skip the scanner when it returns true. Complete does
+the same at 0x47272d. The shared source keeps the test. As with the
+adventure chat, the Chinese executable alone cannot separate a debug
+setting from an edit to that release.
+
 ## Other observed differences
 
 These are comparisons of native images. Their presence here does not

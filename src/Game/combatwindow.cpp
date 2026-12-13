@@ -46,6 +46,7 @@ void CheckCombatCheatCode(std::string& chatString)
     DATA(0x0063d4a8) static const char allSpellsCode[] = "ajpgurervfabfcbba";
     hero* currentHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
+    int spell;
     bool recognized = false;
     TCheatCode code(chatString.c_str());
 
@@ -63,7 +64,7 @@ void CheckCombatCheatCode(std::string& chatString)
             // DC line82 constructs the artifact in the GiveArtifact call.
             currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), 1, true);
         }
-        for (int spell = 0; spell < kNumSpells; spell++) {
+        for (spell = 0; spell < kNumSpells; spell++) {
             currentHero->AddSpell(spell);
         }
     }
@@ -109,6 +110,8 @@ MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
 DC_LOC(171, 20)
 inline void CCombatChatEdit::SendChat(const char* sChat, int toWho)
 {
+    // Chinese SoD 3.1 scans for cheat codes without the multiplayer test
+    // (docs/versions/sod-3.1-chs.md, combat chat).
     std::string chatString(sChat);
     if (!gpGame->IsMultiplayer()) {
         CheckCombatCheatCode(chatString);
@@ -147,7 +150,7 @@ inline void CCombatChatEdit::UpdateScreen()
     if (activated) {
         Draw();
         gpWindowManager->UpdateScreen(
-            x + parentWindow->x, y + parentWindow->y, width, height);
+            parentWindow->x + x, parentWindow->y + y, width, height);
     }
 }
 
@@ -292,21 +295,49 @@ inline int TCombatWindow::convertID2HelpID(int id)
     if (id < 0)
         return -1;
 
+    int helpID;
     switch (id) {
-    case COMBAT_SURRENDER_ID: return 0;
-    case COMBAT_RETREAT_ID: return 1;
-    case COMBAT_OPTIONS_ID: return 2;
-    case COMBAT_AUTO_COMBAT_ID: return 3;
-    case COMBAT_ROLLOVER_ID: return 4;
+    case COMBAT_SURRENDER_ID:
+        helpID = 0;
+        break;
+    case COMBAT_RETREAT_ID:
+        helpID = 1;
+        break;
+    case COMBAT_OPTIONS_ID:
+        helpID = 2;
+        break;
+    case COMBAT_AUTO_COMBAT_ID:
+        helpID = 3;
+        break;
+    case COMBAT_ROLLOVER_ID:
+        helpID = 4;
+        break;
     case COMBAT_LOG_SCROLL_UP_ID:
-    case COMBAT_LOG_SCROLL_DOWN_ID: return 5;
-    case COMBAT_CAST_SPELL_ID: return 6;
-    case COMBAT_WAIT_ID: return 7;
-    case COMBAT_DEFEND_ID: return 8;
-    case COMBAT_PLACEMENT_NEXT_ID: return 9;
-    case COMBAT_END_PLACEMENT_ID: return 10;
-    default: return -1;
+        helpID = 5;
+        break;
+    case COMBAT_LOG_SCROLL_DOWN_ID:
+        helpID = 5;
+        break;
+    case COMBAT_CAST_SPELL_ID:
+        helpID = 6;
+        break;
+    case COMBAT_WAIT_ID:
+        helpID = 7;
+        break;
+    case COMBAT_DEFEND_ID:
+        helpID = 8;
+        break;
+    case COMBAT_PLACEMENT_NEXT_ID:
+        helpID = 9;
+        break;
+    case COMBAT_END_PLACEMENT_ID:
+        helpID = 10;
+        break;
+    default:
+        helpID = -1;
+        break;
     }
+    return helpID;
 }
 
 // DC combatwindow.cpp:356 (0x69cdc) proves const message&.
@@ -320,12 +351,13 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
     if (helpID < 0)
         return false;
 
-    const char* text = gCombatWindowHelp[helpID].RightClick;
     int width;
     int height;
+    const char* text = gCombatWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    NormalDialog(text, NORMAL_DIALOG_POPUP, (WINDOW_SCREEN_WIDTH - width) / 2,
-        (WINDOW_SCREEN_HEIGHT - height) / 2,
+    int x = (WINDOW_SCREEN_WIDTH - width) / 2;
+    int y = (WINDOW_SCREEN_HEIGHT - height) / 2;
+    NormalDialog(text, NORMAL_DIALOG_POPUP, x, y,
         -1, 0, -1, 0, -1, 0, -1, 0);
     return true;
 }
@@ -431,7 +463,8 @@ int TCombatWindow::scroll_up(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        static_cast<TCombatWindow*>(msg.window)->scroll_rollover(-1);
+        TCombatWindow* window = static_cast<TCombatWindow*>(msg.window);
+        window->scroll_rollover(-1);
         return 1;
     }
     return 0;
@@ -445,7 +478,8 @@ int TCombatWindow::scroll_down(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        static_cast<TCombatWindow*>(msg.window)->scroll_rollover(1);
+        TCombatWindow* window = static_cast<TCombatWindow*>(msg.window);
+        window->scroll_rollover(1);
         return 1;
     }
     return 0;
@@ -500,6 +534,15 @@ void TCombatWindow::combat_message(const char* new_text,
         m_recentMessageLines = 2;
     if (!m_controlSubWindow)
         return;
+    // SoD 3.1 (replaced in Complete): an unused local held the first line
+    // of a two-line view here,
+    //     int first = m_combatMessages.size() - 2;
+    //     if (first < 0)
+    //         first = 0;
+    //
+    // Evidence: SoD 0x4cb12c to 0x4cb13d store it at [ebp-0x28] and never
+    // read it. With the statement Complete's body stops expanding the
+    // early IsQuickCombat test (94.65%).
     show_messages(m_combatMessages.size() - m_recentMessageLines);
 }
 
