@@ -666,10 +666,10 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 {
     DATA(0x006421ec) static const char* const bolt_files[5] = { "c20spx0.def", "c20spx1.def", "c20spx2.def", "c20spx3.def", "c20spx4.def" };
     DATA(0x00642200) static const float angles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
-    if (!IsQuickCombat()) {
-        ShootAnimatedMissile(x, y, target->MidX(), target->MidY(), 5,
-                             angles, bolt_files);
-    }
+    if (IsQuickCombat())
+        return;
+    ShootAnimatedMissile(x, y, target->MidX(), target->MidY(), 5,
+                         angles, bolt_files);
 }
 
 // DC spells.cpp:849/925/962/996 proves all four obstacle push_back calls;
@@ -1879,37 +1879,38 @@ static int handle_sacrifice_beneficiary(message& msg)
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == last_index)
-            break;
-        TSkillMastery mastery = castingHero->get_spell_level(
-            eSpellSacrifice, gpCombatManager->m_magicTerrain);
-        last_index = hex;
-        if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
-                                              gpCombatManager->currControl,
-                                              true, 0)) {
-            valid_target = true;
-            gpMouseManager->SetPointer(eSpellSacrifice + 1,
-                                       mouseManager::SPELL_SET);
-            gpCombatManager->SpellTargetMessage(eSpellSacrifice, hex, true);
-            gpCombatManager->CheckChangeHighlighter(hex);
-        } else {
-            valid_target = false;
-            gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
-            gpCombatManager->display_failure_reason(
-                eSpellSacrifice, (*GameText)[GENERAL_TEXT_CHOOSE_RESURRECTION_TARGET], hex);
-            gpCombatManager->TurnOffHighlighter(true);
+        if (hex != last_index) {
+            TSkillMastery mastery = castingHero->get_spell_level(
+                eSpellSacrifice, gpCombatManager->m_magicTerrain);
+            last_index = hex;
+            if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
+                                                  gpCombatManager->currControl,
+                                                  true, 0)) {
+                valid_target = true;
+                gpMouseManager->SetPointer(eSpellSacrifice + 1,
+                                           mouseManager::SPELL_SET);
+                gpCombatManager->SpellTargetMessage(eSpellSacrifice, hex, true);
+                gpCombatManager->CheckChangeHighlighter(hex);
+            } else {
+                valid_target = false;
+                gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
+                gpCombatManager->display_failure_reason(
+                    eSpellSacrifice, (*GameText)[GENERAL_TEXT_CHOOSE_RESURRECTION_TARGET], hex);
+                gpCombatManager->TurnOffHighlighter(true);
+            }
         }
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (!valid_target)
-            break;
-        gpCombatManager->giNextActionGridIndex = last_index;
-        last_index = -1;
-        valid_target = false;
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = widget::WIDGET_END_DIALOG;
-        return MESSAGE_DISPATCH_FORWARD;
+        if (valid_target) {
+            gpCombatManager->giNextActionGridIndex = last_index;
+            last_index = -1;
+            valid_target = false;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_END_DIALOG;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+        break;
     case MESSAGE_KEY_DOWN:
         if (msg.codeX != KEYCODE_ESCAPE)
             break;
@@ -1937,39 +1938,40 @@ static int HandleCastSacrifice(message& msg)
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == last_index)
-            break;
-        TSkillMastery mastery = castingHero->get_spell_level(
-            eSpellSacrifice, gpCombatManager->m_magicTerrain);
-        last_index = hex;
-        if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
-                                              gpCombatManager->currControl,
-                                              false, 0)
-            && gpCombatManager->cell[hex].get_army()
-                != gpCombatManager->cell[gpCombatManager->giNextActionGridIndex]
-                       .get_army()) {
-            index_is_valid = 1;
-            gpMouseManager->SetPointer(SELECT_SACRIFICE, mouseManager::COMBAT_SET);
-            gpCombatManager->SpellTargetMessage(eSpellSacrifice, hex, false);
-            gpCombatManager->CheckChangeHighlighter(hex);
-        } else {
-            index_is_valid = 0;
-            gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
-            gpCombatManager->display_failure_reason(
-                eSpellSacrifice, (*GameText)[GENERAL_TEXT_CHOOSE_SACRIFICE_TARGET], hex);
-            gpCombatManager->TurnOffHighlighter(true);
+        if (hex != last_index) {
+            TSkillMastery mastery = castingHero->get_spell_level(
+                eSpellSacrifice, gpCombatManager->m_magicTerrain);
+            last_index = hex;
+            if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
+                                                  gpCombatManager->currControl,
+                                                  false, 0)
+                && gpCombatManager->cell[hex].get_army()
+                    != gpCombatManager->cell[gpCombatManager->giNextActionGridIndex]
+                           .get_army()) {
+                index_is_valid = 1;
+                gpMouseManager->SetPointer(SELECT_SACRIFICE, mouseManager::COMBAT_SET);
+                gpCombatManager->SpellTargetMessage(eSpellSacrifice, hex, false);
+                gpCombatManager->CheckChangeHighlighter(hex);
+            } else {
+                index_is_valid = 0;
+                gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
+                gpCombatManager->display_failure_reason(
+                    eSpellSacrifice, (*GameText)[GENERAL_TEXT_CHOOSE_SACRIFICE_TARGET], hex);
+                gpCombatManager->TurnOffHighlighter(true);
+            }
         }
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (!index_is_valid)
-            break;
-        gpCombatManager->giNextActionGridIndex2 = last_index;
-        last_index = -1;
-        index_is_valid = 0;
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = widget::WIDGET_END_DIALOG;
-        return MESSAGE_DISPATCH_FORWARD;
+        if (index_is_valid) {
+            gpCombatManager->giNextActionGridIndex2 = last_index;
+            last_index = -1;
+            index_is_valid = 0;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_END_DIALOG;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+        break;
     case MESSAGE_KEY_DOWN:
         if (msg.codeX != KEYCODE_ESCAPE)
             break;
@@ -2019,14 +2021,15 @@ static int HandleCastSpell(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (indexToCastOn == -1)
-            break;
-        gpCombatManager->giNextActionGridIndex = indexToCastOn;
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = widget::WIDGET_END_DIALOG;
-        clear_area_highlights();
-        indexToCastOn = -1;
-        return MESSAGE_DISPATCH_FORWARD;
+        if (indexToCastOn != -1) {
+            gpCombatManager->giNextActionGridIndex = indexToCastOn;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_END_DIALOG;
+            clear_area_highlights();
+            indexToCastOn = -1;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+        break;
     case MESSAGE_KEY_DOWN:
         if (msg.codeX != KEYCODE_ESCAPE)
             break;
@@ -2279,6 +2282,9 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
 {
     if (!ValidHex(hex))
         return NULL;
+    // FLAGGED FOR CLEANUP (accepted for 100%): SoD 3.1 /Od declares target
+    // without the NULL; that plain form measured ValidSpellTarget 72.65%,
+    // InitiateSpell 96.49%, CastSpell 97.61% (2026-12-13).
     army* target = NULL;
     switch (spell) {
     case eSpellSacrifice:
@@ -2624,13 +2630,14 @@ void combatManager::mark_area_effect(long target_hex, long radius,
                                      bool include_center,
                                      std::vector<long>& result)
 {
+    long hex;
     tagPOINT center = hex_to_point(target_hex);
     tagPOINT point;
     for (point.x = center.x - radius; point.x <= center.x + radius; point.x++) {
         for (point.y = center.y - radius; point.y <= center.y + radius;
              point.y++) {
             if (get_distance(point, center) <= radius) {
-                long hex = point_to_hex(point);
+                hex = point_to_hex(point);
                 if (ValidHex(hex)
                     && (include_center || hex != target_hex))
                     result.push_back(hex);
@@ -2707,14 +2714,14 @@ void combatManager::mark_area_effect(long target_hex, long radius,
         if (!ValidHex(hexes[i]))
             continue;
         army* target = cell[hexes[i]].get_army();
-        if (target == NULL)
-            continue;
-        if (target->Is(creatureDead))
-            continue;
-        if (ArmyEffected[target->group][target->index])
-            continue;
-        ArmyEffected[target->group][target->index] = true;
-        result.push_back(target);
+        if (target != NULL) {
+            if (target->Is(creatureDead))
+                continue;
+            if (!ArmyEffected[target->group][target->index]) {
+                ArmyEffected[target->group][target->index] = true;
+                result.push_back(target);
+            }
+        }
     }
 }
 
@@ -2733,14 +2740,14 @@ void combatManager::mark_berserk_area_effect(long hex, TSkillMastery mastery,
         if (!ValidHex(hexes[i]))
             continue;
         army* target = cell[hexes[i]].get_army();
-        if (target == NULL)
-            continue;
-        if (target->Is(creatureDead))
-            continue;
-        if (ArmyEffected[target->group][target->index])
-            continue;
-        ArmyEffected[target->group][target->index] = true;
-        targets.push_back(target);
+        if (target != NULL) {
+            if (target->Is(creatureDead))
+                continue;
+            if (!ArmyEffected[target->group][target->index]) {
+                ArmyEffected[target->group][target->index] = true;
+                targets.push_back(target);
+            }
+        }
     }
 }
 
@@ -4340,17 +4347,17 @@ MAC_ADDRESS(0x198b78, 0x144)
 DC_LOC(5041, 13)
 inline void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
 {
-    if (!IsQuickCombat()) {
-        SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
-            0x00688440, magicResistanceSampleName, "MagicRes.wav"));
-        sprintf(gText, (*GameText)[GENERAL_TEXT_MAGIC_RESISTANCE_FORMAT],
-                targetArmy->GetName(),
-                targetArmy->numTroops == 1 ? (*GameText)[145]
-                                             : (*GameText)[144]);
-        mainWindow->combat_message(gText, true, false);
-        SpellEffect(eSpellEffectMagicResistance, targetArmy, 100, false);
-        WaitEndSample(sample, -1);
-    }
+    if (IsQuickCombat())
+        return;
+    SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
+        0x00688440, magicResistanceSampleName, "MagicRes.wav"));
+    sprintf(gText, (*GameText)[GENERAL_TEXT_MAGIC_RESISTANCE_FORMAT],
+            targetArmy->GetName(),
+            targetArmy->numTroops == 1 ? (*GameText)[145]
+                                         : (*GameText)[144]);
+    mainWindow->combat_message(gText, true, false);
+    SpellEffect(eSpellEffectMagicResistance, targetArmy, 100, false);
+    WaitEndSample(sample, -1);
 }
 
 // SoD 3.1 /Od 0x6a6b00: the power product before the mastery bonus, and
@@ -4399,7 +4406,7 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
     long damage = base_damage;
     if (castingHero)
         damage = const_cast<hero*>(castingHero)->modify_spell_damage(
-            SpellID(iSpellType), base_damage, targetArmy);
+            SpellID(iSpellType), damage, targetArmy);
     if (targetArmy) {
         // Native ModifySpellDamage keeps its int spell formal; the creature
         // modifier independently takes the SpellID enum.
@@ -5088,7 +5095,7 @@ int combatManager::GetSpellWallHex(int base_index, int row_offset, int side)
 {
     int hex = base_index;
     if (row_offset == 1) {
-        hex = base_index - COMBAT_GRID_ROW_STRIDE;
+        hex -= COMBAT_GRID_ROW_STRIDE;
         if (RowIsOdd(GridY(base_index))) {
             if (side == 1)
                 --hex;
@@ -5096,7 +5103,7 @@ int combatManager::GetSpellWallHex(int base_index, int row_offset, int side)
             ++hex;
         }
     } else if (row_offset == SPELL_WALL_SECOND_ROW) {
-        hex = base_index - 2 * COMBAT_GRID_ROW_STRIDE;
+        hex -= 2 * COMBAT_GRID_ROW_STRIDE;
     }
     return hex;
 }

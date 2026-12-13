@@ -271,7 +271,9 @@ public:
     DC_LOC(225, 12)
     virtual void OnNextEdit()
     {
-        if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
+        if (!m_nextEdit)
+            return;
+        if (m_nextEdit->status & widget::WIDGET_ACTIVE)
             parentWindow->SetFocus(m_nextEdit->id);
     }
 
@@ -280,7 +282,9 @@ public:
     DC_LOC(239, 11)
     virtual void OnPrevEdit()
     {
-        if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
+        if (!m_prevEdit)
+            return;
+        if (m_prevEdit->status & widget::WIDGET_ACTIVE)
             parentWindow->SetFocus(m_prevEdit->id);
     }
 

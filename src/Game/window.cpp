@@ -314,6 +314,9 @@ widget* heroWindow::GetWidget(int id)
     return NULL;
 }
 
+// SoD 3.1 (replaced in Complete): the redraw ran between
+// gpMouseManager->Disable() (after the message) and Enable() (after the
+// screen update).
 VA(0x005ff020, 0xDE)
 DC_ADDRESS(0x1975d8, 0xb8)
 MAC_ADDRESS(0x20b58c, 0x144)
@@ -321,9 +324,9 @@ DC_LOC(516, 51)
 void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
 {
     message drawMessage;
+    widget* current = headWidget;
     drawMessage.id = MESSAGE_WIDGET;
     drawMessage.codeX = widget::WIDGET_DRAW;
-    widget* current = headWidget;
     while (current) {
         PollSound();
         if (iLowID == heroWindow::MIN_WIDGET_ID && iHighID == heroWindow::MAX_WIDGET_ID)

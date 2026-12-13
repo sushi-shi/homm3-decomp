@@ -181,11 +181,10 @@ public:
     virtual void loadFromMap(TAbstractFile* file);
     // Each quest text writes its length, then its current payload.
     // This repeated operation is expanded three times in Mac base save.
-    static int writeText(TAbstractFile* file, const std::string& text)
+    static bool writeText(TAbstractFile* file, const std::string& text)
     {
-        int length = text.length();
-        writeLittleEndianValue(file, length);
-        return file->write(text.c_str(), text.length());
+        writeValue(file, text.size());
+        return file->write(text.c_str(), text.size()) == text.size();
     }
     virtual void save(TAbstractFile* file);
     // Slot 14: every leaf back-fills the three

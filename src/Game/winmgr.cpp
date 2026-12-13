@@ -77,8 +77,8 @@ int heroWindowManager::Open(int newPriority)
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gpMouseManager->ShowPointer(true);
 
-    priority = newPriority;
     id = 32;
+    priority = newPriority;
     status = STATUS_ACTIVE;
     strcpy(cMgrName,
            DATA_COMPGEN(0x0068d260, heroWindowManagerName,
@@ -504,13 +504,13 @@ DC_LOC(964, 10)
 void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
 {
     RECT tempRect;
-    if (w > 0 && h > 0) {
-        tempRect.left = x;
-        tempRect.top = y;
-        tempRect.right = x + w;
-        tempRect.bottom = y + h;
-        RobAppBlit(&tempRect);
-    }
+    if (w <= 0 || h <= 0)
+        return;
+    tempRect.left = x;
+    tempRect.top = y;
+    tempRect.right = x + w;
+    tempRect.bottom = y + h;
+    RobAppBlit(&tempRect);
 }
 
 VA(0x00602c50, 0x63)

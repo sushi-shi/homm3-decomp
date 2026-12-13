@@ -890,3 +890,21 @@ the top of the unit: a handle-count lever. `odbuild lacking` shows no /Od
 function in customcampaign or events that we lack, and Dreamcast has no
 campaign file records, so no real declaration supplies those handles yet.
 Kept, flagged.
+
+## Kept against the /Od SoD 3.1 game (lane OD-G4, 2026-12-13)
+
+Sites where the SoD 3.1 `/Od` body shows a plainer form that drops an
+exact retail function; the retail form stays, flagged at the site.
+
+- `hero::IsWieldingArtifact`'s slot loop reads `get_artifact(slot)`; the
+  /Od body reads `equipped[slot].type` (GetLuck 94.23%,
+  get_morale_description 94.99% in retail with it). The spellbook test
+  takes the /Od `== whichArtifact` form without loss.
+- `combatManager::find_spell_target` initializes `target` to NULL; the
+  /Od body declares it without a value (every switch arm assigns it).
+  Without the NULL, ValidSpellTarget drops to 72.65%, InitiateSpell to
+  96.49% and CastSpell to 97.61% (CUR, their own sources unchanged).
+- philai's `ValueOfSpell` keeps one `!in_spellbook && wielding` test; the
+  /Od body returns 0 on a separate spellbook-artifact guard. That form
+  drops value_of_learning to 9.31% and value_of_pyramid to 92.34% (MAX)
+  and hero::valueOfSpell to 46.18% (CUR) through the inlined copies.

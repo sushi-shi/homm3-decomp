@@ -512,7 +512,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     playerData* player = gpGame->GetLocalPlayer();
     if (player) {
         player->resources[pMsg->m_resource] += pMsg->m_qty;
-        gpAdvManager->advWindow->UpdateResourceDisplay(!IsInPopup(), true);
+        gpAdvManager->advWindow->UpdateResourceDisplay(!m_inPopup, true);
     }
 }
 
@@ -1658,13 +1658,13 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         if (pos > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
             pos = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
         int hero_id = thisPlayer->heroes[advWindow->topHero + pos];
-        if (pos < thisPlayer->numHeroes) {
-            if (hero_id == thisPlayer->currHero) {
-                advCommand = ADV_COMMAND_VIEW_HERO;
-                DoAdvCommand(trigger_point);
-            } else {
-                SetHeroContext(hero_id, 0, waitingPlayer, true);
-            }
+        if (pos >= thisPlayer->numHeroes)
+            break;
+        if (hero_id == thisPlayer->currHero) {
+            advCommand = ADV_COMMAND_VIEW_HERO;
+            DoAdvCommand(trigger_point);
+        } else {
+            SetHeroContext(hero_id, 0, waitingPlayer, true);
         }
         break;
     }
@@ -2141,13 +2141,15 @@ void set_pyramid_help(
     const char* separator)
 {
     strcpy(buffer, gQuickViewText[PYRAMID]);
-    if (cell->is_trigger && current_hero) {
-        strcat(buffer, separator);
-        if (cell->PlayerKnowsCell(current_hero->playerOwner))
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
-        else
-            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
-    }
+    if (!cell->is_trigger)
+        return;
+    if (!current_hero)
+        return;
+    strcat(buffer, separator);
+    if (cell->PlayerKnowsCell(current_hero->playerOwner))
+        strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+    else
+        strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
 }
 
 DC_ADDRESS(0x00baac, 0x96)
@@ -2880,11 +2882,11 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     case LIGHTHOUSE: {
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
-            if (gpGame->GetMine(testCell->extraInfo)->playerOwner != -1) {
+            if (gpGame->minePool[testCell->extraInfo].playerOwner != -1) {
                 sprintf(tempText, DATA_COMPGEN(
                     0x00660334, rolloverOwnerSuffixFormat, " - %s"),
                     gOwnedByColor[
-                        gpGame->GetMine(testCell->extraInfo)->playerOwner]);
+                        gpGame->minePool[testCell->extraInfo].playerOwner]);
                 strcat(gText, tempText);
             }
         }
@@ -3375,7 +3377,7 @@ MAC_ADDRESS(0x00b444, 0x184)
 void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
                        const char* separator, bool showFullList)
 {
-    mine* currentMine = gpGame->GetMine(cell->extraInfo);
+    mine* currentMine = &gpGame->minePool[cell->extraInfo];
     int owner = currentMine->playerOwner;
     int mineType = currentMine->type;
     if (currentMine->is_abandoned)
@@ -4025,7 +4027,7 @@ DATA(0x00691648) message USMsg;
 
 VA(0x0040f270, 0x7D)
 DC_ADDRESS(0x010520, 0x120)
-MAC_ADDRESS(0x00f6f0, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:e97a1d8db3b7,94.0217): GameTime::Elapsed restores the signed predicate and delta Mac expands at 0xf72c/0xf758; the inline boundary grows the CW frame by 16 bytes.
+MAC_ADDRESS(0x00f6f0, 0xb8)
 DC_LOC(4983, 16)
 void advManager::UpdateScreen(int bAllowIntermediateMouse, int bForceDraw)
 {
@@ -4034,12 +4036,12 @@ void advManager::UpdateScreen(int bAllowIntermediateMouse, int bForceDraw)
                                   ADVENTURE_SCREEN_HEIGHT);
 
     unsigned long curTime = GameTime::Get();
-    if (GameTime::Elapsed(
-            curTime, glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0
+    if (static_cast<long>(
+            curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0
         && !animCtrPaused) {
         ++animCtr;
-        unsigned long elapsedTime = GameTime::Elapsed(
-            curTime, glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
+        unsigned long elapsedTime =
+            curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(ADVENTURE_ANIMATION_INTERVAL, elapsedTime);
     }
@@ -4140,7 +4142,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
         }
     }
 
-    if (gpGame->GetCurrHeroId() == -1)
+    if (gpCurPlayer->currHero == -1)
         cursorVisible = false;
     if (cursorVisible)
         DrawCursorAlpha();
@@ -4324,9 +4326,9 @@ MAC_ADDRESS(0x01043c, 0x130)
 DC_LOC(5634, 50)
 int GetFlaggedObjectOwner(NewmapCell* thisCell)
 {
+    int owner = -1;
     TAdventureObjectType type = thisCell->type;
     int extraInfo = thisCell->extraInfo;
-    int owner = -1;
 
     if (type == HERO) {
         hero* thisHero = gpGame->GetHero(extraInfo);
@@ -4341,10 +4343,10 @@ int GetFlaggedObjectOwner(NewmapCell* thisCell)
         break;
     case LIGHTHOUSE:
     case MINE:
-        owner = gpGame->GetMine(extraInfo)->playerOwner;
+        owner = gpGame->minePool[extraInfo].playerOwner;
         break;
     case GARRISON:
-        owner = gpGame->GetGarrison(extraInfo)->playerOwner;
+        owner = gpGame->garrisonPool[extraInfo].playerOwner;
         break;
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
@@ -5730,8 +5732,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                         if (!currCell->Passable || currCell->is_trigger) {
                             NewmapCell* trigger_cell = currCell->get_trigger_cell();
                             if (trigger_cell) {
-                                int owner = gpGame->GetMine(
-                                    trigger_cell->get_map_extraInfo())->playerOwner;
+                                int owner = gpGame->minePool[
+                                    trigger_cell->get_map_extraInfo()].playerOwner;
                                 color = gGamePalette->Palette[64 + owner];
                             }
                         }
@@ -6552,12 +6554,12 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     // DC8106/8108 index the mine twice, with no owner local.
-                    if (gpGame->GetMine(testCell->extraInfo)->playerOwner
+                    if (gpGame->minePool[testCell->extraInfo].playerOwner
                         != -1) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
-                                gOwnedByColor[gpGame->GetMine(
-                                    testCell->extraInfo)->playerOwner]);
+                                gOwnedByColor[gpGame->minePool[
+                                    testCell->extraInfo].playerOwner]);
                         strcat(gText, tempText);
                     }
                 }
@@ -7521,70 +7523,63 @@ MAC_ADDRESS(0x0177b0, 0x388)
 DC_LOC(9284, 63)
 void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
 {
+    TCreatureType id = TCreatureType(cell->objectIndex);
     const int count = cell->extraInfo & 0xfff;
-    TCreatureType id;
-    id = TCreatureType(cell->objectIndex);
 
     playerData* player = gpGame->GetLocalPlayer();
-    gpGame->GetLocalPlayerGamePos();
-
-    TQuickCreatureWindow* infowin;
-    bool showDetails = false;
+    int playerPos = gpGame->GetLocalPlayerGamePos();
     hero* const currHero = gpGame->GetHero(player->currHero);
-    if (currHero) {
-        // The cell position is a temporary argument: Dreamcast records the
-        // type_point constructor and this call in one row (advmgr.cpp:9301)
-        // and names is_in_identify_range but no point local. A named point
-        // lives to the end of the block and keeps its own stack home
-        // (frame +4, 99.96%).
-        bool is_in_identify_range = currHero->IsInIdentifyRange(
+    // The cell position is a temporary argument: Dreamcast records the
+    // type_point constructor and this call in one row (advmgr.cpp:9301)
+    // and names is_in_identify_range but no point local.
+    bool is_in_identify_range = false;
+    if (currHero)
+        is_in_identify_range = currHero->IsInIdentifyRange(
             type_point(map_origin.x + cellx, map_origin.y + celly,
                        map_origin.z));
-        if ((is_in_identify_range
+    TQuickCreatureWindow* infowin;
+    if (currHero
+        && ((is_in_identify_range
              && currHero->getIdentifyLevel() != eMasteryInvalid)
-            || DebugViewAll) {
-            int like_modifier = get_like_modifier(currHero, id);
-            const int diplomacy = currHero->get_secondary_skill(eSecSkillDiplomacy);
-            const float fStrengthRatio =
-                static_cast<float>(AI_approximate_strength(currHero))
-                / static_cast<float>(akCreatureTypeTraits[id].AI_value
-                                     * count);
-            int force_modifier = get_force_modifier(fStrengthRatio);
-            const int creature_join_value =
-                static_cast<long>(cell->extraInfo << 15) >> 27;
+            || DebugViewAll)) {
+        int like_modifier = get_like_modifier(currHero, id);
+        const int diplomacy = currHero->SSLevel[eSecSkillDiplomacy];
+        const float fStrengthRatio =
+            static_cast<float>(AI_approximate_strength(currHero))
+            / static_cast<float>(count
+                                 * akCreatureTypeTraits[id].AI_value);
+        int force_modifier = get_force_modifier(fStrengthRatio);
+        const int creature_join_value =
+            static_cast<long>(cell->extraInfo << 15) >> 27;
 
-            TQuickCreatureWindow::TDisposition disposition;
-            if (creature_join_value > force_modifier + diplomacy + like_modifier)
-                disposition = TQuickCreatureWindow::Attack;
-            else if (creature_join_value <= diplomacy + like_modifier + 1)
-                disposition = TQuickCreatureWindow::Join;
-            else if (creature_join_value <= like_modifier + 2 * diplomacy + 1)
-                disposition = TQuickCreatureWindow::JoinPrice;
-            else if ((cell->extraInfo & 0x20000)
-                     || creature_join_value == force_modifier + diplomacy + like_modifier)
-                disposition = TQuickCreatureWindow::Attack;
-            else
-                disposition = TQuickCreatureWindow::Flee;
+        TQuickCreatureWindow::TDisposition disposition;
+        if (creature_join_value > force_modifier + diplomacy + like_modifier)
+            disposition = TQuickCreatureWindow::Attack;
+        else if (creature_join_value <= diplomacy + like_modifier + 1)
+            disposition = TQuickCreatureWindow::Join;
+        else if (creature_join_value <= like_modifier + 2 * diplomacy + 1)
+            disposition = TQuickCreatureWindow::JoinPrice;
+        else if (cell->monster_info.never_flee
+                 || creature_join_value == force_modifier + diplomacy + like_modifier)
+            disposition = TQuickCreatureWindow::Attack;
+        else
+            disposition = TQuickCreatureWindow::Flee;
 
-            int cost = akCreatureTypeTraits[id].cost[GOLD] * count;
-            infowin = new TQuickCreatureWindow(
-                TQuickCreatureWindow::ViewAll, id, count, disposition, cost);
-            showDetails = true;
-        }
-    }
-    if (!showDetails) {
+        int cost = akCreatureTypeTraits[id].cost[GOLD] * count;
+        infowin = new TQuickCreatureWindow(
+            TQuickCreatureWindow::ViewAll, id, count, disposition, cost);
+    } else {
         infowin = new TQuickCreatureWindow(TQuickCreatureWindow::ViewNone, id,
                                           count, TQuickCreatureWindow::Flee, 0);
     }
     infowin->x = limit(infowin->width / 2, cellx * 32,
-                      WINDOW_SCREEN_WIDTH - 1 - infowin->width / 2)
+                      WINDOW_SCREEN_WIDTH - infowin->width / 2 - 1)
                 - infowin->width / 2;
     infowin->y = limit(infowin->height / 2, celly * 32,
-                      WINDOW_SCREEN_HEIGHT - 1 - infowin->height / 2)
+                      WINDOW_SCREEN_HEIGHT - infowin->height / 2 - 1)
                 - infowin->height / 2;
     infowin->QuickWindowWait();
-    if (infowin)
-        delete infowin;
+    delete infowin;
 }
 
 VA(0x00417420, 0x146)
@@ -7686,7 +7681,7 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
         return;
     if (!gpCurPlayer)
         return;
-    if (gpGame->GetCurrHeroId() == -1)
+    if (gpCurPlayer->currHero == -1)
         return;
     if (!bCurHeroMobile)
         return;
@@ -8079,12 +8074,12 @@ e_looping_sound_id advManager::GetSoundId(int x, int y, int z)
             case const_medusa_bank: return medusa_bank_sound;
             case const_naga_bank: return naga_bank_sound;
             case const_dragonfly_bank: return dragonfly_bank_sound;
-            default: return invalid_sound;
             }
+            break;
         case MINE: {
-            int type = gpGame->GetMine(thisCell->extraInfo)->type;
+            int type = gpGame->minePool[thisCell->extraInfo].type;
             unsigned char abandoned =
-                gpGame->GetMine(thisCell->extraInfo)->is_abandoned;
+                gpGame->minePool[thisCell->extraInfo].is_abandoned;
             if (abandoned)
                 return abandoned_mine_sound;
             switch (type) {
@@ -8095,8 +8090,8 @@ e_looping_sound_id advManager::GetSoundId(int x, int y, int z)
             case CRYSTAL: return crystal_mine_sound;
             case GEMS: return gem_mine_sound;
             case GOLD: return gold_mine_sound;
-            default: return invalid_sound;
             }
+            break;
         }
         case GARRISON:
             if (thisCell->objectIndex == GARRISON_NORMAL)
@@ -8252,8 +8247,6 @@ e_looping_sound_id advManager::GetSoundId(int x, int y, int z)
             if (thisCell->objectIndex == CREATURE_GENERATOR_4_GOLEM_FACTORY)
                 return golem_factory_sound;
             break;
-        default:
-            return invalid_sound;
         }
     } else {
         switch (thisCell->type) {
@@ -8802,8 +8795,8 @@ void advManager::StartLocalPlayerTurn()
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
                 gpGame->player[giSoloPos].isHuman = true;
                 gpGame->player[giSoloPos].isLocal = true;
-                gbGoSolo = false;
                 giCurWatchPlayerBit = 1 << giSoloPos;
+                gbGoSolo = false;
             } else {
                 gbGoSolo = true;
             }
@@ -8895,15 +8888,15 @@ void advManager::TrimLoopingSounds(int iMaxSoundsAllowed)
     if (iMaxSoundsAllowed >= max_environment_sounds)
         return;
 
-    int iSoundsFound = 0;
     signed char bSaveSounds[max_environment_sounds];
+    int i;
+    int iSoundsFound = 0;
     memset(bSaveSounds, 0, sizeof(bSaveSounds));
 
-    int i;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; ++i) {
-        int soundId = soundArray[i].soundId;
-        if (soundId >= 0 && soundId < max_environment_sounds)
-            ++bSaveSounds[soundId];
+        if (soundArray[i].soundId >= 0
+            && soundArray[i].soundId < max_environment_sounds)
+            ++bSaveSounds[soundArray[i].soundId];
     }
 
     for (i = 0; i < max_environment_sounds; ++i) {
@@ -8914,8 +8907,8 @@ void advManager::TrimLoopingSounds(int iMaxSoundsAllowed)
     if (iSoundsFound < iMaxSoundsAllowed) {
         for (i = 0; i < max_environment_sounds; ++i) {
             if (!bSaveSounds[i] && loopedSample[i]) {
-                ++iSoundsFound;
                 ++bSaveSounds[i];
+                ++iSoundsFound;
                 if (iSoundsFound >= iMaxSoundsAllowed)
                     break;
             }

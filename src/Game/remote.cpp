@@ -177,8 +177,7 @@ DC_LOC(192, 9)
 bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
                                      unsigned long toID)
 {
-    CSessionLostMsg msg;
-    QueueMsg(&msg);
+    QueueMsg(&CSessionLostMsg());
     return true;
 }
 
@@ -443,15 +442,16 @@ bool CDPlayHeroes::TransmitRemoteDataDPID(CNetMsg* pMsg,
                                           bool compressMsg, bool guaranteed)
 {
     pMsg->m_from = giThisGamePos;
-    CNetMsg* compressedMsg = NULL;
     pMsg->m_dpidFrom = gsThisNetPlayerInfo.dpid;
+    CNetMsg* compressedMsg = NULL;
     if (compressMsg) {
         compressedMsg = this->CompressMsg(pMsg);
         if (compressedMsg)
             pMsg = compressedMsg;
     }
 
-    bool result = SendIt(pMsg, dpidTo, guaranteed);
+    bool result = false;
+    result = SendIt(pMsg, dpidTo, guaranteed);
     if (compressedMsg) {
         DestroyMsg(compressedMsg);
     }
@@ -532,8 +532,7 @@ DC_ADDRESS(0x11c1d8, 0x1e)
 DC_LOC(685, 3)
 void CDPlayHeroes::HandleHostXFer()
 {
-    CSetAsHostMsg msg;
-    QueueMsg(&msg);
+    QueueMsg(&CSetAsHostMsg());
 }
 
 // Both builds construct a player-drop message and queue it; Mac uses the
@@ -547,8 +546,7 @@ void CDPlayHeroes::HandlePlayerDrop(unsigned long dpid)
     logFile.Log(DATA_COMPGEN(0x00682a78, playerDroppedLog,
                             "********Player dropped---->[%d]"),
                 dpid);
-    CPlayerDropMsg msg(dpid);
-    QueueMsg(&msg);
+    QueueMsg(&CPlayerDropMsg(dpid));
 }
 
 DC_ADDRESS(0x11c228, 0x4)
@@ -671,6 +669,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     va_list args;
     va_start(args, cChatMsg);
     vsprintf(chatText, cChatMsg, args);
+    va_end(args);
 
     bool atNewestMessage = false;
     if (position == msgCount - 1)
@@ -710,6 +709,7 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
     va_list args;
     va_start(args, cChatMsg);
     vsprintf(chatText, cChatMsg, args);
+    va_end(args);
 
     bool canDisplay = true;
     if (gpAdvManager
@@ -723,7 +723,9 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
     }
 
     // DC line 918 calls CTurnDuration::IsClose.
-    if (!g_turnDuration.IsClose(59000) || canDisplay) {
+    if (!g_turnDuration.IsClose(59000))
+        canDisplay = true;
+    if (canDisplay) {
         sprintf(
             finalText,
             DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
@@ -748,6 +750,7 @@ void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
     va_list args;
     va_start(args, cChatMsg);
     vsprintf(chatText, cChatMsg, args);
+    va_end(args);
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
@@ -771,6 +774,7 @@ void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
     va_list args;
     va_start(args, cChatMsg);
     vsprintf(chatText, cChatMsg, args);
+    va_end(args);
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
@@ -794,6 +798,7 @@ void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
     va_list args;
     va_start(args, cChatMsg);
     vsprintf(chatText, cChatMsg, args);
+    va_end(args);
     sprintf(
         finalText,
         DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
@@ -819,12 +824,12 @@ void CChatManager::PlayChatSound(sample* preferred)
         return;
     if (!preferred)
         preferred = g_chatSample;
-    if (preferred) {
-        int soundWasEnabled = gpSoundManager->m_playSounds;
-        gpSoundManager->m_playSounds = 1;
-        m_chatMemSample = gpSoundManager->MemorySample(preferred);
-        gpSoundManager->m_playSounds = soundWasEnabled;
-    }
+    if (!preferred)
+        return;
+    int soundWasEnabled = gpSoundManager->m_playSounds;
+    gpSoundManager->m_playSounds = 1;
+    m_chatMemSample = gpSoundManager->MemorySample(preferred);
+    gpSoundManager->m_playSounds = soundWasEnabled;
 }
 
 VA(0x00553d00, 0xA1)
@@ -838,12 +843,12 @@ void CChatManager::UpdateWidget(textWidget* widget, bool killOld, int numLines)
         if (killOld)
             KillOldChat();
     }
-    if (changed || widget != lastWidget) {
-        lastWidget = widget;
-        UpdateWidgetText(numLines, widget);
-        widget->SetText(widgetText);
-        changed = false;
-    }
+    if (!changed && widget == lastWidget)
+        return;
+    lastWidget = widget;
+    UpdateWidgetText(numLines, widget);
+    widget->SetText(widgetText);
+    changed = false;
 }
 
 // E:\gamedcs\remote.cpp:1060/1065. DC records these named source helpers;
@@ -1263,10 +1268,10 @@ DC_LOC(1438, 3)
 int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed)
 {
-    if (gbRemoteOn && pDPlay)
-        return pDPlay->TransmitRemoteDataDPID(
-            pMsg, dpidTo, compressMsg, guaranteed);
-    return 0;
+    if (!gbRemoteOn || !pDPlay)
+        return 0;
+    return pDPlay->TransmitRemoteDataDPID(
+        pMsg, dpidTo, compressMsg, guaranteed);
 }
 
 VA(0x005545f0, 0xBA)
@@ -1276,10 +1281,10 @@ DC_LOC(1446, 3)
 int TransmitRemoteData(CNetMsg* pMsg, int toWho,
                        bool compressMsg, bool guaranteed)
 {
-    if (gbRemoteOn && pDPlay)
-        return pDPlay->TransmitRemoteData(
-            pMsg, toWho, compressMsg, guaranteed);
-    return 0;
+    if (!gbRemoteOn || !pDPlay)
+        return 0;
+    return pDPlay->TransmitRemoteData(
+        pMsg, toWho, compressMsg, guaranteed);
 }
 
 VA(0x005546b0, 0x103)
@@ -1408,7 +1413,8 @@ bool CAnimatedDlg::Setup(
 {
     m_sSprite = sSprite;
     m_seq = seq;
-    return CTextDialog::Setup(cText, pFont);
+    bool result = CTextDialog::Setup(cText, pFont);
+    return result;
 }
 
 VA(0x00554b30, 0xF5)
@@ -1581,10 +1587,9 @@ public:
               akCreatureTypeTraits[creature].m_sprite_name, 0);
         DoModal(false);
 
-        if (pDPlay->IsHost()) {
-            CAllReadyToPlayMsg msg;
-            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
-        }
+        if (pDPlay->IsHost())
+            TransmitRemoteData(&CAllReadyToPlayMsg(),
+                               NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
 
     VA(0x00555190, 0x319)
@@ -2063,7 +2068,8 @@ inline bool IsValidHuman(
     CAutoArray<CDPlayPlayer>& playerArray, unsigned long dpid)
 {
     for (unsigned long i = 0; i < playerArray.GetCount(); ++i) {
-        if (playerArray.Get(i)->GetId() == dpid)
+        CDPlayPlayer* player = playerArray.Get(i);
+        if (player->GetId() == dpid)
             return true;
     }
     return false;
@@ -2301,9 +2307,9 @@ void HandleNormalWinMsg(CNetMsg* pNetMsg)
 {
     CNormalWinMsg* message = static_cast<CNormalWinMsg*>(pNetMsg);
     gbGameOver = 1;
-    int localPlayer = gpGame->GetLocalPlayerGamePos();
 
-    if (gpGame->OnSameTeam(message->m_gamePos, localPlayer)) {
+    if (gpGame->OnSameTeam(message->m_gamePos,
+                           gpGame->GetLocalPlayerGamePos())) {
         NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         giEndSequence = 1;
@@ -2552,12 +2558,12 @@ MAC_ADDRESS(0x214f88, 0xb8)
 DC_LOC(2689, 10)
 void CSaveScreen::Restore(bool updateScreen)
 {
-    if (screenSaved) {
-        Draw(0, 0, GetWidth(), GetHeight(), gpWindowManager->screenBitmap,
-             m_x, m_y, false);
-        if (updateScreen)
-            gpWindowManager->UpdateScreen(m_x, m_y, GetWidth(), GetHeight());
-    }
+    if (!screenSaved)
+        return;
+    Draw(0, 0, GetWidth(), GetHeight(), gpWindowManager->screenBitmap,
+         m_x, m_y, false);
+    if (updateScreen)
+        gpWindowManager->UpdateScreen(m_x, m_y, GetWidth(), GetHeight());
 }
 
 VA(0x00557400, 0x4)
@@ -2668,10 +2674,10 @@ MAC_ADDRESS(0x2152dc, 0x40)
 DC_LOC(2789, 8)
 void CGameTransferSmack::Stop()
 {
-    if (m_started) {
-        SmackManager::CloseSmacker();
-        m_started = false;
-    }
+    if (!m_started)
+        return;
+    SmackManager::CloseSmacker();
+    m_started = false;
 }
 
 VA(0x00557600, 0xAB)
@@ -2858,13 +2864,15 @@ MAC_ADDRESS(0x21570c, 0xac)
 DC_LOC(2931, 13)
 bool CTurnDuration::IsExpired()
 {
-    if ((!gpCurPlayer || gpCurPlayer->IsLocalHuman())
-            && IsOn()
-            && m_pauseTime <= 0) {
-        if (m_turnStartTime > 0
-                && GameTime::ElapsedSince(m_turnStartTime) > m_currDuration)
-            return true;
-    }
+    if (gpCurPlayer && !gpCurPlayer->IsLocalHuman())
+        return false;
+    if (!IsOn())
+        return false;
+    if (m_pauseTime > 0)
+        return false;
+    if (m_turnStartTime > 0
+            && GameTime::ElapsedSince(m_turnStartTime) > m_currDuration)
+        return true;
     return false;
 }
 
@@ -2951,9 +2959,9 @@ bool CTurnDuration::IsClose(unsigned long howClose)
         return false;
     if (m_pauseTime != 0)
         return false;
-    if (GameTime::Get() + howClose <= m_turnStartTime + m_currDuration)
-        return false;
-    return true;
+    if (GameTime::Get() + howClose > m_turnStartTime + m_currDuration)
+        return true;
+    return false;
 }
 
 VA(0x00557d60, 0xB)
@@ -2983,15 +2991,15 @@ MAC_ADDRESS(0x215afc, 0x6c)
 DC_LOC(3050, 18)
 void CTurnDuration::Start()
 {
-    if (IsOn()) {
-        m_turnStartTime = GameTime::Get();
-        m_lastWarned = m_turnStartTime;
-        m_nextWarning = 0;
-        if (m_currDuration > 60000)
-            m_nextWarning = m_currDuration / 4;
-        else
-            m_nextWarning = m_currDuration / 2;
-    }
+    if (!IsOn())
+        return;
+    m_turnStartTime = GameTime::Get();
+    m_lastWarned = m_turnStartTime;
+    m_nextWarning = 0;
+    if (m_currDuration > 60000)
+        m_nextWarning = m_currDuration / 4;
+    else
+        m_nextWarning = m_currDuration / 2;
 }
 
 DC_ADDRESS(0x11f3ec, 0xe)
@@ -3009,8 +3017,9 @@ MAC_ADDRESS(0x215b84, 0x3c)
 DC_LOC(3076, 6)
 void CTurnDuration::Pause()
 {
-    if (m_turnStartTime != 0)
-        m_pauseTime = GameTime::Get();
+    if (m_turnStartTime == 0)
+        return;
+    m_pauseTime = GameTime::Get();
 }
 
 VA(0x00557df0, 0x31)
@@ -3019,10 +3028,10 @@ MAC_ADDRESS(0x215bc0, 0x68)
 DC_LOC(3084, 7)
 void CTurnDuration::Resume()
 {
-    if (m_pauseTime != 0 && m_turnStartTime != 0) {
-        AddTime(GameTime::ElapsedSince(m_pauseTime));
-        m_pauseTime = 0;
-    }
+    if (m_pauseTime == 0 || m_turnStartTime == 0)
+        return;
+    AddTime(GameTime::ElapsedSince(m_pauseTime));
+    m_pauseTime = 0;
 }
 
 VA(0x00557e30, 0x7A)

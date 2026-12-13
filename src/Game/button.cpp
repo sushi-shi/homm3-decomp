@@ -147,7 +147,7 @@ int button::Main(message& msg)
         if (GameTime::ElapsedSince(repeatTime) > 0)
             return Deselect(msg);
     }
-    if (m_sleepCount > 0)
+    if (isAsleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id != MESSAGE_WIDGET)
@@ -524,11 +524,10 @@ DC_LOC(574, 10)
 int type_func_button::Main(message& msg)
 {
     int result = button::Main(msg);
-    if (result != 1 && (status & WIDGET_ACTIVE) && m_sleepCount <= 0
-        && msg.id == MESSAGE_WIDGET && msg.codeY == id) {
-        msg.window = parentWindow;
-        return m_handler(msg);
-    }
-    return result;
+    if (result == 1 || !(status & WIDGET_ACTIVE) || isAsleep()
+        || msg.id != MESSAGE_WIDGET || msg.codeY != id)
+        return result;
+    msg.window = parentWindow;
+    return m_handler(msg);
 }
 

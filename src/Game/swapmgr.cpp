@@ -716,38 +716,36 @@ MAC_ADDRESS(0x1a5c4c, 0x12c)
 DC_LOC(465, 40)
 void TSwapWindow::UpdateArrows()
 {
-    if (!m_leftArrow)
-        return;
-    if (!m_rightArrow)
-        return;
-
-    if (g_swapManager->m_givingToAlly)
+    if (m_leftArrow && m_rightArrow)
     {
-        if (g_swapManager->IsLeftHero())
+        if (g_swapManager->m_givingToAlly)
         {
-            m_leftArrow->hide();
-            m_rightArrow->show();
+            if (g_swapManager->IsLeftHero())
+            {
+                m_leftArrow->hide();
+                m_rightArrow->show();
+            }
+            else
+            {
+                m_leftArrow->show();
+                m_rightArrow->hide();
+            }
+            m_receiveButton->enable(true);
         }
         else
         {
-            m_leftArrow->show();
-            m_rightArrow->hide();
+            if (g_swapManager->IsLeftHero())
+            {
+                m_leftArrow->show();
+                m_rightArrow->hide();
+            }
+            else
+            {
+                m_leftArrow->hide();
+                m_rightArrow->show();
+            }
+            m_receiveButton->enable(false);
         }
-        m_receiveButton->enable(true);
-    }
-    else
-    {
-        if (g_swapManager->IsLeftHero())
-        {
-            m_leftArrow->show();
-            m_rightArrow->hide();
-        }
-        else
-        {
-            m_leftArrow->hide();
-            m_rightArrow->show();
-        }
-        m_receiveButton->enable(false);
     }
 }
 
@@ -919,9 +917,7 @@ int swapManager::Open(int newPriority)
                 int skill = m_heroes[hero]->GetNthSS(skillIndex);
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
-                msg.extra = m_heroes[hero]->get_secondary_skill(
-                                  TSecondarySkill(skill))
-                    + 3 * skill + 2;
+                msg.extra = 3 * skill + m_heroes[hero]->SSLevel[skill] + 2;
                 m_parent->BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -1204,8 +1200,10 @@ MAC_ADDRESS(0x1a6c1c, 0x70)
 DC_LOC(962, 10)
 void swapManager::update_all_slots()
 {
-    for (int hero = 0; hero < 2; ++hero)
-        for (int slot = const_first_artifact_slot;
+    int slot;
+    int hero;
+    for (hero = 0; hero < 2; ++hero)
+        for (slot = const_first_artifact_slot;
              slot < kNumArtifactSlots + 1;
              slot++)
             // Complete adds ordinal 18 to Dreamcast's public TArtifactSlot
@@ -1531,9 +1529,9 @@ inline int swapManager::ExitSwapManager(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// Dreamcast retains a substantial WinCE side-swap body. Complete's desktop
-// dispatcher has no corresponding instructions at Main's attested call site;
-// keep the source boundary while recording that proven revision removal.
+// Dreamcast retains a substantial WinCE side-swap body. The desktop
+// dispatcher does not call it: SoD 3.1 /Od's Main has no call after the
+// right backpack click, where Dreamcast's attested call site was.
 DC_ADDRESS(0x15de40, 0x4c8)
 DC_LOC(1667, 124)
 inline void swapManager::swap_side()
@@ -1600,20 +1598,20 @@ int swapManager::Main(message& msg)
         switch (msg.id)
         {
         case MESSAGE_RIGHT_BUTTON_DOWN:
-            if (!rightMouse)
-            {
-                Reset();
-                this->Update();
-                DrawSwapWin();
-            }
+            if (rightMouse)
+                break;
+            Reset();
+            this->Update();
+            DrawSwapWin();
             break;
 
         case MESSAGE_WIDGET:
             switch (msg.codeX)
             {
             case widget::WIDGET_DESELECT:
-                if (!rightMouse)
-                    OnWidgetDeselect(msg, exitFlag);
+                if (rightMouse)
+                    break;
+                OnWidgetDeselect(msg, exitFlag);
                 break;
 
             case widget::WIDGET_END_DIALOG:
@@ -1639,12 +1637,12 @@ int swapManager::Main(message& msg)
             case kSwapRolloverLeftSkill5:
             case kSwapRolloverLeftSkill6:
             case kSwapRolloverLeftSkill7:
-                if (holding_artifact.type
-                    != eArtifactNone)
-                    break;
-                skillHero = 0;
-                skillIndex = msg.codeY - kSwapRolloverLeftSkill0;
-                goto show_secondary_skill;
+                if (holding_artifact.type == eArtifactNone) {
+                    skillHero = 0;
+                    skillIndex = msg.codeY - kSwapRolloverLeftSkill0;
+                    goto show_secondary_skill;
+                }
+                break;
 
             case kSwapRolloverRightSkill0:
             case kSwapRolloverRightSkill1:
@@ -1654,31 +1652,27 @@ int swapManager::Main(message& msg)
             case kSwapRolloverRightSkill5:
             case kSwapRolloverRightSkill6:
             case kSwapRolloverRightSkill7:
-                if (holding_artifact.type
-                    != eArtifactNone)
-                    break;
-                skillHero = 1;
-                skillIndex = msg.codeY - kSwapRolloverRightSkill0;
+                if (holding_artifact.type == eArtifactNone) {
+                    skillHero = 1;
+                    skillIndex = msg.codeY - kSwapRolloverRightSkill0;
 
-            // DC lines 1311-1338 expose two side/index assignments and
-            // one shared GetNthSS/string/dialog scope.
-            show_secondary_skill:
-                if (skillIndex < m_heroes[skillHero]->numSSs)
-                {
+                // DC lines 1311-1338 expose two side/index assignments and
+                // one shared GetNthSS/string/dialog scope.
+                show_secondary_skill:
+                    if (skillIndex >= m_heroes[skillHero]->numSSs)
+                        break;
                     int skill = m_heroes[skillHero]->GetNthSS(skillIndex);
                     strcpy(gText,
                            akSSkillTraits[skill].m_levelDescriptions[
-                               m_heroes[skillHero]->get_secondary_skill(
-                                   TSecondarySkill(skill)) - 1]);
+                               m_heroes[skillHero]->SSLevel[skill] - 1]);
                     NormalDialog(
                         gText,
                         rightMouse
                             ? NORMAL_DIALOG_POPUP
                             : NORMAL_DIALOG_DEFAULT,
                         -1, -1, RES_SECONDARY_SKILL,
-                        m_heroes[skillHero]->get_secondary_skill(
-                            TSecondarySkill(skill))
-                            + 3 * skill + 2,
+                        3 * skill + m_heroes[skillHero]->SSLevel[skill]
+                            + 2,
                         -1, 0, -1, 0, -1, 0);
                 }
                 break;
@@ -1775,7 +1769,6 @@ int swapManager::Main(message& msg)
                         1, msg.codeY - kSwapRolloverRightBackpack0,
                         rightMouse);
                     SendHeroUpdate();
-                    swap_side();
                     break;
 
                 case kSwapRolloverLeftArmy0:
@@ -2074,6 +2067,7 @@ MAC_ADDRESS(0x1a872c, 0x5a8)  // retail byte table + DC statement roster
 DC_LOC(1793, 229)
 void swapManager::SetRolloverText(int codeY)
 {
+    int index;
     if (m_parent->m_chatEdit->focus)
         return;
 
@@ -2169,12 +2163,12 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverLeftSkill2: case kSwapRolloverLeftSkill3:
     case kSwapRolloverLeftSkill4: case kSwapRolloverLeftSkill5:
     case kSwapRolloverLeftSkill6: case kSwapRolloverLeftSkill7:
-        if (codeY - kSwapRolloverLeftSkill0 < m_heroes[0]->numSSs) {
-            int skill = m_heroes[0]->GetNthSS(
-                codeY - kSwapRolloverLeftSkill0);
+        index = codeY - kSwapRolloverLeftSkill0;
+        if (index < m_heroes[0]->numSSs) {
+            int skill = m_heroes[0]->GetNthSS(index);
             sprintf(gText, cHeroScreen[21],
                     gSecondarySkillLevels[
-                        m_heroes[0]->get_secondary_skill(TSecondarySkill(skill)) - 1],
+                        m_heroes[0]->SSLevel[skill] - 1],
                     akSSkillTraits[skill].m_name);
         }
         break;
@@ -2183,12 +2177,12 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverRightSkill2: case kSwapRolloverRightSkill3:
     case kSwapRolloverRightSkill4: case kSwapRolloverRightSkill5:
     case kSwapRolloverRightSkill6: case kSwapRolloverRightSkill7:
-        if (codeY - kSwapRolloverRightSkill0 < m_heroes[1]->numSSs) {
-            int skill = m_heroes[1]->GetNthSS(
-                codeY - kSwapRolloverRightSkill0);
+        index = codeY - kSwapRolloverRightSkill0;
+        if (index < m_heroes[1]->numSSs) {
+            int skill = m_heroes[1]->GetNthSS(index);
             sprintf(gText, cHeroScreen[21],
                     gSecondarySkillLevels[
-                        m_heroes[1]->get_secondary_skill(TSecondarySkill(skill)) - 1],
+                        m_heroes[1]->SSLevel[skill] - 1],
                     akSSkillTraits[skill].m_name);
         }
         break;
@@ -2521,11 +2515,11 @@ bool swapManager::CanModHero(int hero)
     // direct-return expressions do not. The calls, predicates and statement
     // order are the DC-proved ones.
     if (iMPNetProtocol == MP_HOTSEAT) {
-        if (!gpGame->OnSameTeam(
+        if (gpGame->OnSameTeam(
                 m_heroes[hero]->playerOwner,
                 gpGame->GetLocalPlayerGamePos()))
-            return false;
-        return true;
+            return true;
+        return false;
     }
     if (m_humanPlayerTrade && !m_givingToAlly)
         return false;

@@ -302,27 +302,27 @@ void inputManager::AsciiConvert(message* msg)
         if (msg->codeX > '@' && msg->codeX < '[')
             msg->codeX += 'a' - 'A';
     }
-    if ((msg->qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0)
-        return;
-    switch (msg->codeX) {
-    case '1': msg->codeX = '!'; break;
-    case '2': msg->codeX = '@'; break;
-    case '3': msg->codeX = '#'; break;
-    case '4': msg->codeX = '$'; break;
-    case '5': msg->codeX = '%'; break;
-    case '6': msg->codeX = '^'; break;
-    case '7': msg->codeX = '&'; break;
-    case '8': msg->codeX = '*'; break;
-    case '9': msg->codeX = '('; break;
-    case '0': msg->codeX = ')'; break;
-    case '-': msg->codeX = '_'; break;
-    case '=': msg->codeX = '+'; break;
-    case '\\': msg->codeX = '|'; break;
-    case ';': msg->codeX = ':'; break;
-    case '\'': msg->codeX = '"'; break;
-    case ',': msg->codeX = '<'; break;
-    case '.': msg->codeX = '>'; break;
-    case '/': msg->codeX = '?'; break;
+    if (msg->qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) {
+        switch (msg->codeX) {
+        case '1': msg->codeX = '!'; break;
+        case '2': msg->codeX = '@'; break;
+        case '3': msg->codeX = '#'; break;
+        case '4': msg->codeX = '$'; break;
+        case '5': msg->codeX = '%'; break;
+        case '6': msg->codeX = '^'; break;
+        case '7': msg->codeX = '&'; break;
+        case '8': msg->codeX = '*'; break;
+        case '9': msg->codeX = '('; break;
+        case '0': msg->codeX = ')'; break;
+        case '-': msg->codeX = '_'; break;
+        case '=': msg->codeX = '+'; break;
+        case '\\': msg->codeX = '|'; break;
+        case ';': msg->codeX = ':'; break;
+        case '\'': msg->codeX = '"'; break;
+        case ',': msg->codeX = '<'; break;
+        case '.': msg->codeX = '>'; break;
+        case '/': msg->codeX = '?'; break;
+        }
     }
 }
 

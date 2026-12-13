@@ -744,7 +744,7 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
             if (saturation_adjust <= 1.0f) {
                 s *= saturation_adjust;
             } else if (v > 0.75 && s < 0.25) {
-                s = (1.0f - v) * s * saturation_adjust * 4.0f;
+                s *= (1.0f - v) * saturation_adjust * 4.0f;
             } else {
                 s = 1.0f - (1.0f - s) / saturation_adjust;
             }
