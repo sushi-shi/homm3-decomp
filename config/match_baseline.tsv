@@ -125,7 +125,7 @@ advmgr	?MapExtraPosAndAdjacentsSet@@YIHHHHE@Z	100.0000	100.0000	100.0000	0x1a750
 advmgr	?MobilizeCurrHero@advManager@@QAEXH_N0@Z	100.0000	100.0000	100.0000	0x175e0	tokens1:802e2040cdc0
 advmgr	?MonsterQuickView@advManager@@QAEXPBVNewmapCell@@HH@Z	100.0000	100.0000	100.0000	0x17150	tokens1:743509646163
 advmgr	?MoreTreesNear@advManager@@QAEHUtype_point@@@Z	100.0000	100.0000	100.0000	0x1adb0	tokens1:92868e091003
-advmgr	?Open@advManager@@UAEHH@Z	100.0000	100.0000	100.0000	0x6fd0	tokens1:efd4c29cdbc2
+advmgr	?Open@advManager@@UAEHH@Z	100.0000	100.0000	100.0000	0x6fd0	tokens1:3c34fa43ed78
 advmgr	?OverrideBottomView@advManager@@QAEXW4EBottomViewType@1@H@Z	100.0000	100.0000	100.0000	0x15d60	tokens1:e00a6a9ee9b9
 advmgr	?PopupPlayerTurnInfo@@YIXXZ	100.0000	100.0000	100.0000	0x19c80	tokens1:584f9736080c
 advmgr	?ProcessDeSelect@advManager@@QAEHABUmessage@@AA_NAAUtype_point@@AAPAVNewmapCell@@@Z	100.0000	100.0000	100.0000	0x9a70	tokens1:24da61d1fb0c
@@ -550,7 +550,7 @@ army	?_Freeback@?$deque@HV?$allocator@H@std@@@std@@IAEXXZ	100.0000	100.0000	100.
 army	?_Freefront@?$deque@HV?$allocator@H@std@@@std@@IAEXXZ	100.0000	100.0000	100.0000	0x490b0	-
 army	?add_aura@army@@QAEXXZ	100.0000	100.0000	100.0000	0x3ea70	tokens1:2bf7c5f33ac9
 army	?adjust_damage@army@@QBEJPAV1@J_N1JPAJ@Z	100.0000	100.0000	100.0000	0x43f40	tokens1:54be800fca90
-army	?animate_missile@army@@AAEXPAV1@@Z	100.0000	100.0000	100.0000	0x3f2c0	tokens1:ceb565e68186
+army	?animate_missile@army@@AAEXPAV1@@Z	100.0000	100.0000	100.0000	0x3f2c0	tokens1:313967051691
 army	?attack_hex@army@@QAE_NH_N@Z	100.0000	100.0000	100.0000	0x45a60	tokens1:e36324869a99
 army	?attack_wall@army@@AAEXW4TWallTargetId@@ABUtype_ballistics_traits@@@Z	100.0000	100.0000	100.0000	0x45ec0	tokens1:439aa20f81f6
 army	?attack_wall@army@@AAEXW4TWallTargetId@@J@Z	100.0000	100.0000	100.0000	0x45fd0	tokens1:1d2235038531
@@ -2402,14 +2402,14 @@ inputmgr	??0inputManager@@QAE@XZ	100.0000	100.0000	100.0000	0xec460	tokens1:b7ed
 inputmgr	?AsciiConvert@inputManager@@QAEXPAUmessage@@@Z	100.0000	100.0000	100.0000	0xec6f0	tokens1:7bcafa0e2615
 inputmgr	?Close@inputManager@@UAEXXZ	100.0000	100.0000	100.0000	0xec540	tokens1:80504b72b149
 inputmgr	?Flush@inputManager@@QAEXXZ	100.0000	100.0000	100.0000	0xec570	tokens1:333ca5847cfc
-inputmgr	?ForceMouseMove@inputManager@@QAEXXZ	100.0000	100.0000	100.0000	0xecc00	tokens1:ae9b3a115d0e
-inputmgr	?GetEvent@inputManager@@QAE?AUmessage@@XZ	100.0000	100.0000	100.0000	0xec590	tokens1:44dc902d778b
-inputmgr	?KeyboardMessageHandler@@YIHPAXIIJ@Z	100.0000	100.0000	100.0000	0xec0e0	tokens1:0dd111d98ad6
+inputmgr	?ForceMouseMove@inputManager@@QAEXXZ	100.0000	100.0000	100.0000	0xecc00	tokens1:d4b9abad3b37
+inputmgr	?GetEvent@inputManager@@QAE?AUmessage@@XZ	100.0000	100.0000	100.0000	0xec590	tokens1:6d65903f41af
+inputmgr	?KeyboardMessageHandler@@YIHPAXIIJ@Z	100.0000	100.0000	100.0000	0xec0e0	tokens1:dade9a092c58
 inputmgr	?Main@inputManager@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0xec560	tokens1:7ab13850bb17
 inputmgr	?MakeScanCodeTable@inputManager@@QAEXXZ	100.0000	100.0000	100.0000	0xec8c0	tokens1:3dcd446b93a6
-inputmgr	?MouseMessageHandler@@YIHPAXIIJ@Z	100.0000	100.0000	100.0000	0xec290	tokens1:02adb1b8ea3c
+inputmgr	?MouseMessageHandler@@YIHPAXIIJ@Z	100.0000	100.0000	100.0000	0xec290	tokens1:a199d1e01ce0
 inputmgr	?Open@inputManager@@UAEHH@Z	100.0000	100.0000	100.0000	0xec4d0	tokens1:3b433291a765
-inputmgr	?PeekEvent@inputManager@@QAE?AUmessage@@XZ	100.0000	100.0000	100.0000	0xec640	tokens1:3f9aaf0e755a
+inputmgr	?PeekEvent@inputManager@@QAE?AUmessage@@XZ	100.0000	100.0000	100.0000	0xec640	tokens1:02bcbf3605f1
 kb	??0CNetMsg@@QAE@W4eRS_Messages@@K@Z	100.0000	100.0000	100.0000	0xf2930	tokens1:d92373c069c7
 kb	??0VictoryConditionStruct@@QAE@XZ	100.0000	100.0000	100.0000	0xbc340	tokens1:c220bbbb2a60
 kb	??0type_dialog_icon@@QAE@ABU0@@Z	100.0000	100.0000	100.0000	0xf6810	-

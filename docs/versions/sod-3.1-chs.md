@@ -100,6 +100,23 @@ at 0x5be53a–0x5be55d and Complete at 0x5be030 also require the spell
 level to be below Wisdom plus three and exclude Titan's Lightning Bolt.
 The ordinary Mage Guild loop is separate.
 
+## Adventure screen menus [Unclassified]
+
+In the Chinese debug game, `InitVars` selects the two menu handles at
+0x592efa–0x592f37. When the adventure screen opens, `advManager::Open`
+returns from `RedrawAdvScreen` at 0x425c8d and passes the existing
+default menu to `KBChangeMenu` at 0x425c93.
+
+English SoD 3.1 reloads the normal menus (resources 110 and 112) for
+multiplayer at 0x407623 and 0x40762e. In single player with cheat menus
+enabled, it loads 111 and 113 at 0x40764c and 0x40765b. The same 2,006
+bytes of `Open` match after masking addresses in English SoD 3.0, 3.1,
+3.2 and Complete. Dreamcast also tests multiplayer and the cheat flag.
+
+The shared source uses `#ifndef _DEBUG` around the reload. That guard
+is provisional. The available controls distinguish the two paths but
+cannot separate a debug build choice from a localization change.
+
 ## Other observed differences
 
 These are comparisons of native images. Their presence here does not

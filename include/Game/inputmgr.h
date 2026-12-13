@@ -126,9 +126,11 @@ enum EKeyCodes {
 // GetEvent returns the message BY VALUE (retail body 0x4ec590).
 class inputManager : public baseManager {
 public:
+    enum { MAX_NUM_MESSAGES = 64 };
+
     // DC inputManager type 0x240a declares iBuffer as message[64].
     // The canonical message constructor supplies Complete's zeroed records.
-    message iBuffer[64];
+    message iBuffer[MAX_NUM_MESSAGES];
     int iHead;
     int iTail;
     int bufferBusy;

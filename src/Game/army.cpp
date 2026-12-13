@@ -1144,16 +1144,9 @@ void army::animate_missile(army* armyToAttack)
             // DC army.cpp:1326-1327: Include, then Clip.
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
-            // DC army.cpp:1335/1336 retains the extent calls.
-            // FLAGGED FOR CLEANUP (accepted for 100%, lane OA2, 2026-12-11):
-            // the named result is fly.cpp's
-            // Complete-era spelling of this ScrollTo/UpdateCombatArea pair,
-            // not proven here; it adds the one handle ahead of CheckLuck
-            // that makes do_attack exact (see the note above do_attack).
-            // The /Od SoD 3.1 body (0x47baa0) calls UpdateScreen here.
-            bool scrolled =
-                gpCombatManager->ScrollTo(update_area, true, true, true);
-            if (!scrolled)
+            // DC army.cpp:1335-1336 tests ScrollTo directly. The SoD
+            // debug build calls UpdateScreen here (0x47baa0).
+            if (!gpCombatManager->ScrollTo(update_area, true, true, true))
                 gpCombatManager->UpdateCombatArea(update_area);
             GameTime::DelayTil(next_frame_time);
         }
@@ -1800,20 +1793,10 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 // 3a-1); with the getter at all three sites the old 99.96 returns. Mac
 // 0x4d3e8 expands the owning-side accessor at each site; the retained
 // pre-/Od helper markForEffect had no native counterpart and is gone.
-// Handle state: the window is set by the goodluck.82m literal (first used
-// in CheckLuck, army.cpp's inline body after this one, which retail expands
-// here), so every declaration, local and statement ahead of CheckLuck in
-// the unit counts (docs/vc6/handle-offsets.md). kb.h's enum-to-#define
-// change (TCampaignBrief) moved it out again (0x175f3, 99.96); the /Od SoD
-// 3.1 forms of the bodies ahead of CheckLuck (lane OA2: 283 -> 294 /Od-exact
-// army functions, all retail-exact) bring it to 0x175ff, one short; the
-// flagged `scrolled` local in animate_missile closes it at 0x17600. Exact
-// at +0..+11 and +14..+34 (mod 64) from there: one handle fewer ahead of
-// CheckLuck breaks it again.
-// 2026-12-12 (lane OW): the SoD 3.1 initializers without `focusable` (border,
-// textWidget: two fewer) put it at 99.96; SoD's third CNetPlayerInfo
-// argument and Dreamcast's widget::EQualifiers (+4) close it again, inside
-// the +1..+12 window. Whether `scrolled` is still needed was not tested.
+// The goodluck.82m literal in CheckLuck controls this function's register
+// allocation. With the input and font class constants restored, a named
+// ScrollTo result in animate_missile puts it at handle 0x16c8c (99.96%).
+// Dreamcast's direct test restores the match. See docs/vc6/handle-offsets.md.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates

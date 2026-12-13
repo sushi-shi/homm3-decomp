@@ -679,17 +679,6 @@ these two bodies really had.
   hashes (behavior-catalog C12). The old spelling stays, with a comment
   saying what the string labels, until a spelling with evidence turns up.
 
-## army::animate_missile's named ScrollTo result (lane OA2, 2026-12-11)
-
-- **`army::animate_missile`** (`src/Game/army.cpp`): `bool scrolled =
-  ScrollTo(...); if (!scrolled) UpdateCombatArea(...)` in the flight loop
-  copies fly.cpp's Complete-era spelling of the same pair; nothing proves it
-  here. It adds the one handle ahead of `CheckLuck` that puts the
-  `goodluck.82m` literal (0x17600) inside `army::do_attack`'s handle window
-  after the SoD 3.1 /Od forms of the bodies before `CheckLuck` supplied the
-  other 12 (docs/vc6/handle-offsets.md). Dreamcast's `int luck = iLuck` in
-  CheckLuck would also close it but breaks CheckLuck's /Od exactness.
-
 ## Campaign.cpp's shared headers (2026-12-12)
 
 - **`TCampaign::_TImpl::importText`** in `src/CampaignEditor/Campaign.cpp`
@@ -903,8 +892,3 @@ exact retail function; the retail form stays, flagged at the site.
   `infile->read`, as every other loader in game.cpp and mapcell.cpp now
   does; that plain form makes the university reader cheap enough for VC6
   to inline into `game::Load` (97.92%). Flagged at the template.
-- **`CGameTransmitMainMsg::CreateMsg` (netmsg.h) keeps `::operator new`**:
-  the SoD 3.1 /Od body (0x554720) allocates with `new unsigned char[...]`
-  (a frame temporary); that form, otherwise exact at /Od, moves
-  `TCampaignBrief::TCampaignBrief` (campaignbrief) one handle off its exact
-  state (99.82%). Flagged at the allocation.

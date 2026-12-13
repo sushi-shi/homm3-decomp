@@ -563,15 +563,46 @@ bytes and calls `end` then the first overload can additionally identify
 
 These are the [three caller paths](icf-array.md#reconstructed-identities)
 through the graphics cache, sprite array and hero IDs. In particular
-0x442530 receives the address of the resource vector at +0xd0.
-The debug ledger's provisional pairing with `advManager::cacheGraphic`
-cannot establish the location of that authored method.
+0x442530 receives the address of the resource vector at +0xd0. At
+0x425732 and 0x425768, `advManager::Open` stores a sprite or bitmap
+pointer. Each arm converts that pointer to a temporary `resource*`
+and calls `push_back` directly. This accounts for both stack slots
+in SoD and their reuse in Complete. The earlier `cacheGraphic` wrapper
+was spurious. Removing it also removes one excess incremental jump.
 
 With the same debug snapshot as the destructor analysis, 370 members
 have this support. Eight conflicting pairs are withheld, including
 resize methods whose identified count insertion belongs to another
 specialization. The inference is local to the evidence report. The
-banked debug scores remain measurements of the original pairs.
+vector report alone never changes a score.
+
+### Resolving identical bodies using code references
+
+The pairing pass uses the jump table after the ordinary call, order
+and startup passes. Only unique masked bodies with a single jump
+calibrate it. A name must fall between the compulsory neighbors in
+every longest bucket sequence for both 7,123 and 7,124 buckets.
+The same condition must hold for another body connected by a code
+reference at the same byte offset in the object and the executable.
+Both ends must be unique among these candidates in both directions.
+An occupied address can change hands only if its old owner has an
+equally supported destination with the same masked bytes. Repeat
+that check until every remaining pair still has its partner.
+
+On the 146 Chinese game objects this identifies 25 previously unpaired
+bodies and corrects 17 assignments. For example, the count insertions
+for resource and sprite pointers now resolve to 0x443440 and 0x55f2c0.
+These are identification gains. The code at those addresses did not
+change.
+
+With the shared adventure screen, message allocation and combat edits,
+the simulator counts 10,502 jumps and 12,886 game bodies, 34 extra
+of each. It pairs 12,689 bodies, leaving 197 object and 163 native
+bodies unpaired. The first predicted body is 352 bytes late and the
+end before Victor is 7,024 bytes early. Of the paired bodies, 11,839
+spans and 11,682 successors agree. No predicted absolute body address
+agrees. The two builds still need separate layout checks. Complete's
+7,459 game entries retained their order and folding keys.
 
 ## The ledger
 
@@ -588,8 +619,8 @@ MAX holds while the function's source fingerprint (`status`'s `tokens1`)
 is unchanged or unknown (a helper with no retail address has none) and a
 changed fingerprint resets it; HIST keeps the peak. Each row carries its
 pairing state: `paired`, `ambiguous` (equal bytes shared with other
-functions on both sides and no call site telling them apart: the score is
-right, the identity rests on emission order) or `unpaired`.
+functions on both sides with only emission order to distinguish them)
+or `unpaired`.
 
 `config/od_exceptions.tsv` lists the reviewed Complete-versus-SoD 3.1
 changes. They stay in the overall SoD total. The shared-source

@@ -87,6 +87,70 @@ def anchors(samples, size):
     return best, [(i, b) for rank, i, b in possible if counts[rank] == 1]
 
 
+def bounds(chain, i, size):
+    """Adjacent compulsory buckets, excluding the queried jump itself."""
+    lo = bisect_left(chain, (i,))
+    hi = bisect_left(chain, (i + 1,))
+    return (chain[lo - 1][1] if lo else 0,
+            chain[hi][1] if hi < len(chain) else size - 1)
+
+
+def linked_twins(targets, ours, bodies, unique, current):
+    """Identify equal bodies by two jump names and a common code reference.
+
+    Calibrate solely on unique byte matches in this measurement. The
+    persisted ledger and the ambiguous pairs being decided never vote.
+    """
+    counts = Counter(targets)
+    singles = {va: i for i, va in enumerate(targets) if counts[va] == 1}
+    samples = [(i, symbol_hash(debug_name(unique[va]))) for va, i in singles.items()
+               if va in unique and not ours[unique[va]].static]
+    if not samples:
+        return {}
+    chains = {size: anchors(samples, size)[1] for size in SIZES}
+    intervals = {va: [bounds(chain, i, size) for size, chain in chains.items()]
+                 for va, i in singles.items()}
+    by_code = defaultdict(list)
+    for va in singles:
+        if va in bodies:
+            by_code[bodies[va].masked].append(va)
+    possible = set()
+    for name, f in ours.items():
+        if f.static or len(f.masked) < 8:
+            continue
+        h = symbol_hash(debug_name(name))
+        keys = [bucket(h, size) for size in chains]
+        for va in by_code.get(f.masked, ()):
+            if all(lo <= key <= hi for (lo, hi), key in zip(intervals[va], keys)):
+                possible.add((name, va))
+
+    # A caller and callee must agree at the same relocated field. Require
+    # unique identities at both ends among all such edges, in both directions.
+    edges = set()
+    for name, va in possible:
+        for offset, other in ours[name].fixups.items():
+            site = bodies[va].sites.get(offset)
+            if site and site[0] == "c" and other != name and (other, site[1]) in possible:
+                edges.add(((name, va), (other, site[1])))
+    supported = {pair for edge in edges for pair in edge}
+    names = Counter(name for name, va in supported)
+    addresses = Counter(va for name, va in supported)
+    pairs = {name: va for name, va in supported if names[name] == addresses[va] == 1
+             and (name not in current or bodies[current[name]].masked == ours[name].masked)}
+
+    # Only move a prior owner if it has an independent home. Losing a
+    # partner can invalidate the other end, so prune to a fixed point.
+    owners = {va: name for name, va in current.items()}
+    while True:
+        linked = {name for edge in edges if all(pairs.get(k) == v for k, v in edge)
+                  for name, va in edge}
+        keep = {k: v for k, v in pairs.items()
+                if k in linked and (v not in owners or owners[v] in pairs)}
+        if len(keep) == len(pairs):
+            return {k: v for k, v in keep.items() if current.get(k) != v}
+        pairs = keep
+
+
 def sweep(samples):
     # Across this whole split round each symbol switches at most once.
     residues = [h % 8192 for _, h in samples]
@@ -124,12 +188,7 @@ class Table:
         self.chains = {size: anchors(self.samples, size) for size in SIZES}
 
     def bounds(self, i, size):
-        # Exclude this jump itself from both bounds, even if it is an anchor.
-        _, chain = self.chains[size]
-        lo = bisect_left(chain, (i,))
-        hi = bisect_left(chain, (i + 1,))
-        return (chain[lo - 1][1] if lo else 0,
-                chain[hi][1] if hi < len(chain) else size - 1)
+        return bounds(self.chains[size][1], i, size)
 
     def supports(self, va, name):
         h = symbol_hash(name)
