@@ -753,3 +753,11 @@ move handles are invisible there.
 - The rest are open: the campaign editor has no unoptimized or symbol-
   bearing build, and the optimized SoD 3.0/3.1/3.2 games are second
   targets for an oracle run, not source.
+
+## Lane OD-G2 (2026-12-13)
+
+- **`load_vector` (game.cpp) keeps `readValue`/`readValues`**: the SoD 3.1
+  /Od body (0x562230) reads the count and the payload straight through
+  `infile->read`, as every other loader in game.cpp and mapcell.cpp now
+  does; that plain form makes the university reader cheap enough for VC6
+  to inline into `game::Load` (97.92%). Flagged at the template.
