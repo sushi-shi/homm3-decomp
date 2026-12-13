@@ -127,6 +127,10 @@ private:
 
 public:
     void Sleep(bool sleep);
+    // The window manager skips sleeping windows through this (SoD 3.1 /Od
+    // 0x72fd30, `[this+0x48] > 0`, behind heroWindowManager::Main, its
+    // caller). Name inferred; the Chinese jump table is compatible with it.
+    bool IsAsleep() const;
 
     virtual ~heroWindow();
     virtual int Open(int newPriority, bool update);
@@ -212,6 +216,11 @@ protected:
     virtual int OnWidgetDeselect(int id, bool& bExitFlag);  // slot 12
     virtual textWidget* GetRolloverWidget();                            // slot 13
 };
+
+inline bool heroWindow::IsAsleep() const
+{
+    return m_sleepCount > 0;
+}
 
 bool InitializeWinSetupText();
 void SetWinText(heroWindow* win, int winId);
