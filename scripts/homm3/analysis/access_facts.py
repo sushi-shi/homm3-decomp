@@ -223,8 +223,8 @@ def collect_authored(ci, commands, root: Path, mirror: Path, want_class: set[str
                 if a != "/c" and Path(a).resolve() != src.resolve()]
         args = ["--driver-mode=cl", "-fsyntax-only", "-ferror-limit=0"] + args
         try:
-            tu = index.parse(str(src), args=args,
-                             options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+            tu = clang.parse_source(index, src, args,
+                                    options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
         except ci.TranslationUnitLoadError as exc:
             print(f"#   parse failed: {exc}", file=sys.stderr)
             failures.append({"file": str(src), "error": str(exc)})

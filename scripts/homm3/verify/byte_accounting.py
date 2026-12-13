@@ -169,13 +169,15 @@ def model_ranges(model, enrolled, sections, verified_library=(), library_names=N
 
 
 def verified_eh_groups(pe, model):
-    """EH groups whose authored parent pushes the decoded registration stub."""
+    """EH groups whose authored parent registers the decoded stub by push or /O1 call."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_32
     from homm3.delink import eh_band
+    from homm3.delink.image import Image
 
+    counts = Counter(b.rva for b in model.functions)
     parents = {b.rva: (b.name, b.unit, b.size) for b in model.functions
                if b.channel in ('src', 'src_compgen', 'src_dyninit')
-               and b.name and b.unit and b.size}
+               and b.name and b.unit and b.size and counts[b.rva] == 1}
     disassembler = Cs(CS_ARCH_X86, CS_MODE_32)
     out = []
     for group in eh_band.groups(pe.path, parents, contiguous=False):
@@ -189,13 +191,28 @@ def verified_eh_groups(pe, model):
                 for address, length, _, _ in disassembler.disasm_lite(body, group.owner_rva)):
             continue
         out.append((group, name, unit))
-    return out
+
+    # Only runtime-map bindings from this image can identify these entry points.
+    def runtime(name):
+        hits = [b for b in model.functions if b.name == name]
+        if (len(hits) == 1 and hits[0].channel == 'functions_static_libs'
+                and hits[0].size > 0 and counts[hits[0].rva] == 1):
+            return hits[0].rva
+        return None
+
+    prolog, handler = runtime('__EH_prolog'), runtime('___CxxFrameHandler')
+    if prolog is not None and handler is not None:
+        for group in eh_band.prolog_groups(Image(pe), parents, prolog, handler):
+            out.append((group, group.owner, group.unit))
+    # A stub shared by different parents does not prove a single owner.
+    stubs = Counter(group.stub for group, _, _ in out)
+    return [row for row in out if stubs[row[0].stub] == 1]
 
 
 def compiler_ranges(pe, model, groups=None):
     """Attribute EH code to its authored parent, without claiming gap bytes.
 
-    The parent's decoded registration push and FuncInfo identify the owner;
+    The parent's decoded registration prologue and FuncInfo identify the owner;
     the reviewed funclet census must independently agree and supply each
     cleanup body's own extent. This establishes ownership, not byte matching.
     """
@@ -216,7 +233,7 @@ def compiler_ranges(pe, model, groups=None):
         for address in group.funclets:
             size = sizes.get(address, 0)
             if ((address, group.owner_rva) in reviewed and size
-                    and lo <= address < address+size <= hi):
+                    and lo <= address < address+size <= group.stub <= hi):
                 out.append(Range(address, address+size, 'compiler-generated',
                                  f'{unit}:EH cleanup for {name}@{address:x}', 1))
     return out
@@ -224,7 +241,10 @@ def compiler_ranges(pe, model, groups=None):
 
 def initializer_ranges(comparison):
     ranges = []
-    for row in comparison['matches']:
+    for row in comparison['matches'] + comparison.get('dependencies', []):
+        # An explicit helper claim has its own code and padding comparison.
+        if row.get('source_claimed'):
+            continue
         owner = row['owner']
         name = f"{owner['source']}:{owner['name']}@{row['destination']:x}"
         ranges.append(Range(row['rva'], row['rva']+row['size'],
@@ -233,8 +253,10 @@ def initializer_ranges(comparison):
             end = row['rva'] + row['size']
             ranges.append(Range(end, end+row['padding_size'],
                                 'source-initializer-padding-exact', name, 2))
-        ranges.append(Range(row['destination'], row['destination']+owner['size'],
-                            'game', name, 2))
+        # A jump wrapper and its helper initialize a single header static.
+        if 'root' not in row and not row.get('storage_claimed'):
+            ranges.append(Range(row['destination'], row['destination']+owner['size'],
+                                'game', name, 2))
     return ranges
 
 

@@ -20,9 +20,13 @@ be accounted for, function by function, against what produced them:
                 FuncInfo the stub loads, local labels) resolved by name.
 `init-thunk`    `.CRT$XCU` dynamic initializers and their atexit cleanups:
                 the source, startup, shared-header and local-cleanup
-                comparisons of `homm3.verify.byte_accounting` (raw COFF bytes
-                and named relocations, nothing masked).
+                comparisons of `homm3.verify.byte_accounting`, or a whole
+                pinned library contribution of the same extent.
 `import-thunk`  `jmp [__imp_X]` stubs (`homm3.verify.import_thunks`).
+
+The classifier also includes some source-owned functions in the last two
+categories. Their ordinary claims exclude them from the unclaimed-code
+searches. Check the named body in its own current object independently.
 
 Verdicts never feed the game's per-function scores. They are banked in two
 tables that the README reads:
@@ -45,7 +49,7 @@ from __future__ import annotations
 import bisect
 import struct
 import sys
-from collections import Counter, defaultdict
+from collections import ChainMap, Counter, defaultdict
 from pathlib import Path
 
 from homm3.core import msvc_names
@@ -84,11 +88,19 @@ BASELINE_BANNER = [
 
 def runtime_verdicts(pe, census, category, verdicts):
     """[(row dict)] for every `runtime` census function."""
+    from homm3.census.code_padding import is_section_fill
+
+    # At a folded start a later alias must never hide the original owner,
+    # including a failed comparison of that owner.
+    owners = {v.row.rva for v in verdicts if v.row.kind == 'code' and v.row.library != 'zlib'}
     placed = sorted(((v.row.rva, v.row.rva + max(v.row.size, 1 if v.row.kind == 'thunk' else 0), v)
                      for v in verdicts
-                     if v.row.kind in ('code', 'alias', 'thunk') and v.row.library != 'zlib'),
+                     if v.row.kind in ('code', 'alias', 'thunk') and v.row.library != 'zlib'
+                     and (v.row.kind != 'alias' or v.row.rva not in owners)),
                     key=lambda item: item[:2])
     starts = [lo for lo, _hi, _v in placed]
+    aligned = {lo: v.align for lo, hi, v in placed
+               if hi > lo and v.row.kind == 'code' and v.verdict == 'exact'}
     names = _runtime_names()
     out = []
     for rva in sorted(r for r, c in category.items() if c == 'runtime'):
@@ -119,7 +131,15 @@ def runtime_verdicts(pe, census, category, verdicts):
                 pos = max(pos, hi)
             else:
                 if pos < end:
-                    verdict, reason = 'unplaced', f'{end - pos} byte(s) at {pos:#x} uncovered'
+                    # An internal entry can include the fill right up to the
+                    # next contribution, which lies outside this census row
+                    # (e.g. the map editor's _sqrt before __ftol).
+                    alignment = aligned.get(end, 0)
+                    if (not any(hi == pos and v.row.kind == 'code' for _, hi, v in hits)
+                            or end - pos >= alignment
+                            or not is_section_fill(lambda a, b: pe.read(a, b-a),
+                                                   pos, end, alignment)):
+                        verdict, reason = 'unplaced', f'{end - pos} byte(s) at {pos:#x} uncovered'
         first = hits[0][2].row if hits else None
         out.append(dict(
             rva=f'{rva:#x}', size=str(size), name=names.get(rva, ''),
@@ -160,6 +180,77 @@ def _names(model, enrolled, library_names):
     return names
 
 
+class _CleanupComdats:
+    """Prove unlabelled cleanup callees, including their own relocation targets.
+
+    A five-byte tail jump is common here. Comparing only unrelocated bytes
+    would accept every such jump. Follow the named body at a census start
+    and retain every object used so its receipt can be checked again.
+    """
+
+    def __init__(self, objects, image, census, names):
+        self.objects, self.image, self.census = objects, image, census
+        self.names = defaultdict(dict)
+        for (unit, name), rvas in names.items():
+            self.names[unit][name] = rvas
+        self.index = None
+        self.candidates, self.proofs = {}, {}
+
+    def _index(self):
+        from homm3.verify.source_padding import CODE
+        self.index = defaultdict(list)
+        for unit in self.objects.units:
+            loaded = self.objects.get(unit)
+            if not loaded:
+                continue
+            obj = loaded[0]
+            for sec in obj.section_table:
+                if sec['comdat'] not in (1, 2) or not sec['characteristics'] & CODE:
+                    continue
+                for offset, name in obj.defined_symbols(sec['index']):
+                    if offset == 0:
+                        self.index[name].append(unit)
+
+    def resolver(self, units, addresses, trail=()):
+        """A single linked symbol must agree across all edges of this group."""
+        def resolve(name, rva):
+            proof = self._prove(name, rva, trail)
+            if not proof:
+                return False
+            used, bound = proof
+            if any(addresses.get(key, value) != value for key, value in bound.items()):
+                return False
+            units.update(used)
+            addresses.update(bound)
+            return True
+        return resolve
+
+    def _prove(self, name, rva, trail):
+        """The units and transitive bindings witnessing this body, or no proof."""
+        from homm3.verify import source_padding, startup_bodies
+        if not self.census.get(rva) or name in trail or len(trail) >= 32:
+            return None
+        if (name, rva) in self.proofs:
+            return self.proofs[name, rva]
+        if self.index is None:
+            self._index()
+        for unit in self.index.get(name, ()):
+            loaded = self.objects.get(unit)
+            if not source_padding.section_of(loaded, name):
+                continue
+            if unit not in self.candidates:
+                self.candidates[unit] = startup_bodies.Candidate(loaded[0])
+            used, bound = {unit}, {name: rva}
+            targets = ChainMap(self.names[unit], self.names[''])
+            verdict, _, _ = startup_bodies.match(
+                self.candidates[unit], name, rva, self.image, self.census,
+                targets, resolve_code=self.resolver(used, bound, trail + (name,)))
+            if verdict == 'exact':
+                self.proofs[name, rva] = used, bound
+                return used, bound
+        return None
+
+
 def funclet_group(group, name, unit, loaded, objects, pe, image, names, parent_size,
                   comdats=None):
     """(verdict, reason, start) for one game parent's `.text$x` contribution.
@@ -167,7 +258,7 @@ def funclet_group(group, name, unit, loaded, objects, pe, image, names, parent_s
     A relocation target resolves through the model's names, the verified
     library sections' public symbols, or - for an inline COMDAT the model
     does not name (a header destructor) - a game object that emits that
-    COMDAT byte-identically at the retail target (`library_code.GameComdats`).
+    COMDAT byte-identically at the retail target, with all its edges proved.
     """
     from homm3.compare.canonicalize import normalize_anon_ns_name
     from homm3.verify.source_padding import eh_section
@@ -202,8 +293,12 @@ def funclet_group(group, name, unit, loaded, objects, pe, image, names, parent_s
     if len(raw) != end - start:
         return 'mismatch', f'section is {len(raw)} bytes, retail group {end - start}', start
     retail = pe.read(start, end - start)
+    if retail is None or len(retail) != len(raw):
+        return 'unavailable', 'retail cleanup group is truncated', start
     covered = set()
-    for offset in relocations:
+    for offset in sorted(relocations):
+        if offset < 0 or offset + 4 > len(raw) or offset in covered:
+            return 'unresolved', 'invalid or overlapping cleanup relocations', start
         covered.update(range(offset, offset + 4))
     wrong = [i for i in range(len(raw)) if i not in covered and raw[i] != retail[i]]
     if wrong:
@@ -215,21 +310,23 @@ def funclet_group(group, name, unit, loaded, objects, pe, image, names, parent_s
     for idx, value, sec in obj.iter_symbols():
         if sec == index:
             local[obj.sym_name(idx)].append(value)
-    xdata = {s['index'] for s in obj.section_table if s['name'] == '.xdata$x'}
-    record = {obj.sym_name(idx) for idx, _value, sec in obj.iter_symbols() if sec in xdata}
+    xdata = {s['index'] for s in obj.section_table
+             if s['name'] == '.xdata$x' and s['assoc'] == section['assoc']}
+    record = {obj.sym_name(idx) for idx, value, sec in obj.iter_symbols()
+              if sec in xdata and value == 0}
     for offset, (target, kind) in sorted(relocations.items()):
         addend = struct.unpack_from('<i', raw, offset)[0]
         word = struct.unpack_from('<I', retail, offset)[0]
         if kind == REL32:
             actual = (start + offset + 4 + word) & 0xFFFFFFFF
-            addend += 0
         elif kind == DIR32:
             actual = word - pe.image_base
         else:
             return 'unresolved', f'relocation type {kind} at +{offset:#x}', start
         if target in local:
             expected = {start + value for value in local[target]}
-        elif target.startswith('$T') and target in record:
+        elif (target.startswith('$T') and target in record and kind == DIR32
+              and offset == group.stub - start + 1):
             expected = {group.funcinfo}
         else:
             keys = {msvc_names.mask(target), msvc_names.mask(normalize_anon_ns_name(target, unit))}
@@ -254,30 +351,47 @@ def funclet_verdicts(pe, model, objects, names, census, category, library_spans,
     expected to agree before the parent does.
     """
     from homm3.delink.image import Image
-    from homm3.verify.byte_accounting import verified_eh_groups, _covered
-    from homm3.verify.library_code import GameComdats
+    from homm3.verify.byte_accounting import verified_eh_groups, _covered, _merged
     image = Image(pe)
-    comdats = GameComdats(pe, census)
+    comdats = _CleanupComdats(objects, image, census, names)
     _b, _h, rows = read(RETAIL / 'funclets.tsv')
     parent_of = {int(r['rva'], 16): int(r['parent_rva'], 16) for r in rows}
-    out = {}
+    out, witnesses = {}, {}
     for group, name, unit in verified_eh_groups(pe, model):
+        used = {unit}
         verdict, reason, start = funclet_group(
             group, name, unit, objects.get(unit), objects, pe, image, names,
-            census.get(group.owner_rva, 0), comdats)
+            census.get(group.owner_rva, 0), comdats.resolver(used, {}))
         if verdict != 'exact' and not exact_parent(unit, name):
             verdict, reason = 'pending-parent', f'parent not byte-exact; {reason}'
         for funclet in group.funclets:
             if category.get(funclet) != 'eh-funclet':
                 continue    # a catch handler inside its parent, not a census funclet
-            if start is None or start <= funclet < group.stub:
-                out[funclet] = (verdict, group.owner_rva, reason)
+            # The decoder finds catch handlers as well as out-of-line cleanups.
+            # Credit only reviewed rows belonging wholly to this parent's group.
+            size = census.get(funclet, 0)
+            if (parent_of.get(funclet) != group.owner_rva or size <= 0
+                    or funclet + size > group.stub or (start is not None and funclet < start)):
+                continue
+            out[funclet] = (verdict, group.owner_rva, reason)
+            if verdict == 'exact':
+                witnesses[funclet] = used
+    fresh = objects.fresh()
+    for rva, used in witnesses.items():
+        if not used <= fresh:
+            out[rva] = ('unavailable', parent_of[rva], 'object changed during comparison')
+
+    # The linker can fold a source COMDAT onto a library contribution. A new
+    # source witness must not displace an independently verified library range.
+    verified = _merged(library_spans)
     for rva, cat in category.items():
-        if cat != 'eh-funclet' or rva in out:
+        if cat != 'eh-funclet' or (rva in out and out[rva][0] == 'exact'):
             continue
         parent = parent_of.get(rva, 0)
-        if _covered(rva, rva + census[rva], library_spans):
+        if _covered(rva, rva + census[rva], verified):
             out[rva] = ('exact', parent, 'library contribution')
+        elif rva in out:
+            continue
         elif category.get(parent) == 'runtime':
             out[rva] = ('unplaced', parent, 'library parent; no exact contribution holds it')
         else:
@@ -310,7 +424,8 @@ def compare_initializers(pe, model, project, enrolled, library_names, census):
 def initializer_verdicts(parts, census, category):
     """{rva: (verdict, owner, reason)} for every `init-thunk`/`import-thunk` row."""
     exact = {}
-    for row in parts['dynamic']['matches']:
+    dynamic = parts['dynamic']
+    for row in dynamic['matches'] + dynamic.get('dependencies', []):
         exact[row['rva']] = (row['size'], f"{row['owner']['source']}:{row['owner']['name']}")
     for key in ('startup', 'shared', 'cleanups'):
         for row in parts[key]['matches'] + parts[key]['dependencies']:
@@ -335,6 +450,99 @@ def initializer_verdicts(parts, census, category):
     return out
 
 
+def library_initializers(verdicts, census, category, previous, claimed):
+    """Some CRT slots point directly to a complete MFC or CRT code section."""
+    from homm3.verify.library_code import RUNTIME_LIBRARIES, MFC_LIBRARY, identity
+    libraries = {*RUNTIME_LIBRARIES, MFC_LIBRARY}
+    owners = defaultdict(list)
+    for v in verdicts:
+        row = v.row
+        if (row.kind == 'code' and row.library in libraries
+                and category.get(row.rva) == 'init-thunk' and row.rva not in claimed
+                and previous[row.rva][0] == 'unverified'):
+            owners[row.rva].append(v)
+    out = {}
+    for rva, hits in owners.items():
+        if len(hits) != 1:
+            continue
+        v = hits[0]
+        if (v.verdict == 'exact' and v.row.ownership == 'whole-section'
+                and v.row.size == census[rva] > 0):
+            out[rva] = ('exact', identity(v.row), 'library contribution')
+    return out
+
+
+def claimed_thunks(project, pe, model, objects, enrolled, library_names, census,
+                   category, verdicts):
+    """Additional exact rows for source-owned cleanups and import-shaped bodies.
+
+    These already belong to source in the byte map. Only the generated-code
+    ledger needs this proof. Never turn a missing or stale object into a match
+    by finding a similar body in another unit.
+    """
+    from homm3.delink.image import Image
+    from homm3.verify import import_thunks, library_code, source_padding, startup_bodies
+    from homm3.verify.local_cleanups import runtime_names
+
+    pending = defaultdict(list)
+    for entry in source_padding.function_entries(model):
+        current = verdicts.get(entry.rva)
+        if current and current[0] == 'unverified' and entry.size == census[entry.rva]:
+            pending[entry.unit].append(entry)
+    if not pending:
+        return {}
+
+    # A source wrapper must name the exact IAT slot the retail jump uses.
+    # The linker-only scan normally skips such rows to avoid double ownership.
+    imports = {e.rva: e.size for entries in pending.values() for e in entries
+               if category[e.rva] == 'import-thunk'}
+    proofs = {}
+    if imports:
+        checked = import_thunks.compare(project, pe, imports)
+        proofs = {row['rva']: row for row in checked['matches']}
+        directory = library_code.Image(pe)
+
+    image = Image(pe)
+    runtime = runtime_names(library_names)
+    matches = []
+    for unit, entries in pending.items():
+        loaded = objects.get(unit)
+        if not loaded:
+            continue
+        candidate = startup_bodies.Candidate(loaded[0])
+        targets, _ = startup_bodies.bindings(model, enrolled, unit, list(candidate.symbols))
+        for symbol, addresses in runtime.items():
+            targets[symbol].update(addresses)
+        for entry in entries:
+            name = entry.symbol
+            if name.startswith('__h3cg$'):
+                name = objects.compgen_symbol(unit, name)
+            if not name or not source_padding.section_of(loaded, name):
+                continue
+            if entry.rva in imports:
+                body = candidate.body(name)
+                proof = proofs.get(entry.rva)
+                if not body or not proof or len(body.relocations) != 1:
+                    continue
+                site, symbol, kind = body.relocations[0]
+                if (body.payload != import_thunks.THUNK + bytes(4) or site != 2
+                        or kind != DIR32 or directory.import_slot(symbol) != proof['slot']
+                        or symbol != import_thunks.source_symbol(project.toolchain / 'lib', proof)):
+                    continue
+            else:
+                verdict, _, _ = startup_bodies.match(
+                    candidate, name, entry.rva, image, census, targets)
+                if verdict != 'exact':
+                    continue
+            matches.append(entry)
+    fresh = objects.fresh()
+    result = {}
+    for entry in matches:
+        if entry.unit in fresh:
+            result.setdefault(entry.rva, ('exact', entry.owner, ''))
+    return result
+
+
 # ------------------------------------------------------------------ driver --
 
 def measure(*, pe=None, model=None, verdicts=None, library_names=None, enrolled=None,
@@ -349,7 +557,7 @@ def measure(*, pe=None, model=None, verdicts=None, library_names=None, enrolled=
     from homm3.core.project import Project
     from homm3.match import universe
     from homm3.model import resolve
-    from homm3.verify.byte_accounting import library_verdicts, manifest_rows
+    from homm3.verify.byte_accounting import library_alias_names, library_verdicts, manifest_rows
     from homm3.verify.eh_records import _exact_functions
     from homm3.verify.source_padding import Objects
     pe = pe or image()
@@ -364,11 +572,21 @@ def measure(*, pe=None, model=None, verdicts=None, library_names=None, enrolled=
     project = Project(HOMM3_DIR)
     enrolled = manifest_rows() if enrolled is None else enrolled
     names = _names(model, enrolled, library_names)
-    funclets = funclet_verdicts(pe, model, Objects(project), names, census, category,
+    # Folded library names identify call targets without claiming more bytes.
+    for rva, symbols in library_alias_names(verdicts).items():
+        for symbol in symbols:
+            names['', symbol].add(rva)
+    objects = Objects(project)
+    funclets = funclet_verdicts(pe, model, objects, names, census, category,
                                 library_spans, _exact_functions())
     if parts is None:
         parts = compare_initializers(pe, model, project, enrolled, library_names, census)
     others = initializer_verdicts(parts, census, category)
+    others.update(claimed_thunks(project, pe, model, objects, enrolled, library_names,
+                                 census, category, others))
+    claimed = {b.rva for b in model.functions
+               if b.channel in ('src', 'src_compgen', 'src_dyninit')}
+    others.update(library_initializers(verdicts, census, category, others, claimed))
     baseline = []
     for rva in sorted(funclets):
         verdict, parent, reason = funclets[rva]

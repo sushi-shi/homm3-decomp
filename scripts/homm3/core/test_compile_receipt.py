@@ -72,6 +72,25 @@ class CompileReceiptTests(unittest.TestCase):
             self.assertEqual(set(scan_header_deps(src, sdk)),
                              {str(sdk / 'BITSET'), str(sdk / 'XSTDDEF')})
 
+    def test_directory_spelling_and_include_search_order(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sdk, later = root / 'sdk', root / 'later'
+            nested = sdk / 'NESTED'
+            nested.mkdir(parents=True)
+            later.mkdir()
+            src = root / 'source.cpp'
+            src.write_text('#include <nested\\inner.h>\n#include <SHARED.H>\n')
+            (nested / 'INNER.H').write_text('#include "../shared.h"\n')
+            (sdk / 'SHARED.H').write_text('')
+            (later / 'shared.h').write_text('')
+            expected = {str(nested / 'INNER.H'), str(sdk / 'SHARED.H')}
+            self.assertEqual(set(scan_header_deps(src, sdk, later)), expected)
+            if not (sdk / 'shared.h').exists():
+                (sdk / 'shared.h').write_text('')
+                self.assertEqual(set(scan_header_deps(src, sdk, later)),
+                                 expected | {str(sdk / 'shared.h')})
+
     def test_shared_dependency_pass_reads_headers_once_and_next_pass_sees_edits(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

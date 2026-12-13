@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from homm3.build.test_eh_handler_normalization import FixtureSection, _coff, _symbol
 from homm3.verify.startup_bodies import Body, Candidate, match, compare, helper_source_anchors
 
 
@@ -103,7 +104,6 @@ class StartupBodyTests(unittest.TestCase):
 
     def integrated(self, *, stale=False, edited_during=False, wrong_scalar=False,
                    wrapped=False, extra_root=False, no_owner=False, known_child=False):
-        from homm3.build.test_eh_handler_normalization import FixtureSection, _coff, _symbol
         from homm3.model import Model, Binding
         body=b'\xc7\x05'+bytes(4)+struct.pack('<I',7)+b'\xc3'
         raw=_coff((FixtureSection('.text',body+b'\x90'*5,((2,1,6),)),
@@ -198,6 +198,188 @@ class StartupBodyTests(unittest.TestCase):
         self.assertEqual([(r.start,r.end,r.category) for r in rows],
                          [(0x100,0x110,'source-initializer-exact'),
                           (0x200,0x206,'source-cleanup-exact')])
+
+
+class PrivateTableTests(unittest.TestCase):
+    def table(self, *, duplicate=False, damage=False, relocation=False,
+              claimed=False, interior=False, **changes):
+        from homm3.verify.startup_bodies import _fixed_table
+        raw = struct.pack('<4I', 6, 7, 7, 1)
+        section = dict(name='.rdata', characteristics=0x40300040, comdat=0,
+                       alignment=4, size=len(raw), reloc_count=0)
+        section.update(changes)
+        members = [(0, '_patterns', 3)]
+        if interior:
+            members.append((4, '_other', 3))
+        obj = SimpleNamespace(section_table=[section], section_members=lambda _sn: members,
+                              section_payload=lambda _sn: raw)
+        candidate = SimpleNamespace(obj=obj, symbols={'_patterns': [(0, 1)]})
+        payload = bytes(16) if damage else raw
+        region = dict(name='.rdata', va=0x2000, rptr=0x80, rsize=16, vsize=16)
+        pe = SimpleNamespace(data=bytes(0x80) + payload + (raw if duplicate else b''),
+                             sections=[region])
+        image = SimpleNamespace(pe=pe, relocs_in=lambda a, b: [0x2008] if relocation else [])
+        data = [SimpleNamespace(channel='src', rva=0x2004, size=4)] if claimed else []
+        return _fixed_table(candidate, '_patterns', image, data)
+
+    def test_only_one_complete_unclaimed_read_only_table_can_bind_the_operand(self):
+        self.assertEqual(self.table(), 0x2000)
+        for change in (dict(duplicate=True), dict(damage=True), dict(interior=True),
+                       dict(claimed=True), dict(relocation=True), dict(reloc_count=1),
+                       dict(comdat=2), dict(name='.data'), dict(size=15),
+                       dict(characteristics=0xc0300040)):
+            with self.subTest(**change):
+                self.assertIsNone(self.table(**change))
+
+
+class JoinedMapCleanupTests(unittest.TestCase):
+    ctor = bytes.fromhex('518d4424028d4c24035051 b900000000 e800000000 59c3')
+    cleanup = b'\xb9'+bytes(4)+b'\xe9'+bytes(4)
+    make = '??0?$map@X@@QAE@H@Z'
+    destroy = '??1?$map@X@@QAE@XZ'
+
+    def publish(self, *, jump=(6, 4, 20), stub=cleanup, callback=3,
+                dtor=destroy, extra=(), padding=b'\x90'*6, slots=((0, 0, 6),)):
+        from homm3.core import compile_receipt
+        raw = bytearray(_coff((
+            FixtureSection('.text', b'\xe8'+bytes(4)+b'\xe9'+bytes(4)+b'\x90'*6,
+                           ((1, 1, 20), (6, 2, 20))),
+            FixtureSection('.text', self.ctor+b'\x90'*9, ((12, 5, 6), (17, 6, 20))),
+            FixtureSection('.text', bytes.fromhex('6800000000 e800000000 59c3')+b'\x90'*4,
+                           ((1, callback, 6), (6, 7, 20))),
+            FixtureSection('.text', stub+padding, ((1, 5, 6), jump)),
+            FixtureSection('.text', b'\xa1'+bytes(4)+b'\xe8'+bytes(4)+b'\xc3'+b'\x90'*5,
+                           ((1, 8, 6), (6, 9, 20))),
+            FixtureSection('.bss', bytes(16), ()),
+            FixtureSection('.CRT$XCU', bytes(4), slots)),
+            (_symbol('root', 0, 1, 0x20, 3), _symbol('ctor', 0, 2, 0x20, 3),
+             _symbol('reg', 0, 3, 0x20, 3), _symbol('stub', 0, 4, 0x20, 3),
+             _symbol('dtor', 0, 5, 0x20, 2), _symbol('?cache@', 0, 6, 0, 2),
+             _symbol('make', 0, 0, 0x20, 2), _symbol('_atexit', 0, 0, 0x20, 2),
+             _symbol('nil', 0, 0, 0, 2), _symbol('erase', 0, 0, 0x20, 2), *extra)))
+        for i in range(5):
+            struct.pack_into('<I', raw, 20+40*i+36, 0x60501020)
+        struct.pack_into('<I', raw, 20+40*5+36, 0xc0300080)
+        symbols = struct.unpack_from('<I', raw, 8)[0]
+        table = len(raw)-4
+        for i, name in ((4, dtor), (6, self.make)):
+            struct.pack_into('<II', raw, symbols+18*i, 0, len(raw)-table)
+            raw.extend(name.encode()+b'\0')
+        struct.pack_into('<I', raw, table, len(raw)-table)
+        self.obj.write_bytes(raw)
+        compile_receipt.publish(self.obj, compile_receipt.snapshot(self.inputs), ['/O2'])
+
+    def setUp(self):
+        from homm3.core.images import path as image_path
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root/'tools/bin').mkdir(parents=True)
+        (root/'config').mkdir()
+        self.project = SimpleNamespace(root=root, toolchain=root/'tools', includes=[],
+            manifest={'unit': [dict(unit='unit', source='unit.cpp', flags='f')],
+                      'flags': {'f': ['/O2']}})
+        self.inputs = [root/'unit.cpp', root/'config/project.toml']
+        for path in self.inputs:
+            path.touch()
+        self.obj = root/image_path('build/objdiff/base/unit.obj')
+        self.obj.parent.mkdir(parents=True)
+        self.publish()
+        ctor = bytearray(self.ctor)
+        struct.pack_into('<I', ctor, 12, 0x400500)
+        struct.pack_into('<i', ctor, 17, 0x250-0x125)
+        self.code = {0x100: bytes.fromhex('e80b000000 e926000000'), 0x110: bytes(ctor),
+            0x130: struct.pack('<BIBiBB', 0x68, 0x400140, 0xe8, 0x270-0x13a, 0x59, 0xc3),
+            0x140: struct.pack('<BIBi', 0xb9, 0x400500, 0xe9, 6)+b'\x90'*6
+                   +struct.pack('<BIBiB', 0xa1, 0x400550, 0xe8, 0x280-0x15a, 0xc3)}
+        roots = (0x100, 0x180, 0x190, 0x1a0)
+        self.rows = [dict(slot=str(k), rva=hex(r)) for k, r in enumerate(roots)]
+        self.rows += [dict(slot='0', rva='0x130'), dict(slot='-', rva='0x140')]
+        self.sizes = {r: len(b) for r, b in self.code.items()}
+        self.sizes.update({0x250: 1, 0x270: 1, 0x280: 1})
+        self.sites = {0x11c, 0x131, 0x141, 0x151, 0x400, 0x404, 0x408, 0x40c}
+        self.pe = SimpleNamespace(image_base=0x400000, text_span=lambda: (0x100, 0x300),
+            data=struct.pack('<4I', *(0x400000+r for r in roots)),
+            sections=[dict(name='.data', va=0x400, rptr=0, rsize=16, vsize=0x200)],
+            read=lambda a, n: self.code.get(a, b'')[:n])
+        self.image = SimpleNamespace(pe=self.pe, image_base=self.pe.image_base,
+            relocs_in=lambda lo, hi: sorted(a for a in self.sites if lo <= a < hi),
+            u32=lambda site: 0x400500, classify_storage=lambda a: 'data-loader-zero-tail')
+
+        def binding(name, rva, size=1, channel='src'):
+            return SimpleNamespace(name=name, rva=rva, size=size, unit='unit',
+                                   channel=channel, aliases=())
+        self.model = SimpleNamespace(functions=[
+            binding('__h3cg$unit$static_ctor$cache', 0x110, 23, 'src_compgen'),
+            binding(self.make, 0x250), binding('_atexit', 0x270), binding('erase', 0x280)],
+            data=[binding('?cache@', 0x500, 16), binding('nil', 0x550, 4)])
+
+    def run_compare(self):
+        with (patch('homm3.verify.startup_bodies.read', return_value=([], [], self.rows)),
+              patch('homm3.delink.image.Image', return_value=self.image),
+              patch('homm3.retail_labels.censuses.functions', return_value=[
+                  dict(rva=r, size=n) for r, n in self.sizes.items()])):
+            return compare(self.project, self.pe, self.model, [])
+
+    def reject(self):
+        report = self.run_compare()
+        self.assertEqual((report['matches'], report['dependencies']), ([], []))
+
+    def test_only_the_root_registration_and_joined_cleanup_get_credit(self):
+        report = self.run_compare()
+        self.assertEqual([r['rva'] for r in report['matches']], [0x100])
+        self.assertEqual([(r['rva'], r['size']) for r in report['dependencies']],
+                         [(0x130, 12), (0x140, 27)])
+
+    def test_all_edges_padding_and_tail_relocations_are_binding(self):
+        for rva, offsets in ((0x100, (1, 6)), (0x110, (12, 17)), (0x130, (1, 6)),
+                             (0x140, (1, 6, 10, 15, 17, 22, 26))):
+            for off in offsets:
+                bad = bytearray(self.code[rva])
+                bad[off] ^= 1
+                with self.subTest(rva=rva, off=off), patch.dict(self.code, {rva: bytes(bad)}):
+                    self.reject()
+        for site in (0xff, 0x11c, 0x131, 0x13f, 0x141, 0x14a, 0x151, 0x156, 0x400, 0x500):
+            with self.subTest(site=site), patch.object(self, 'sites', self.sites ^ {site}):
+                self.reject()
+
+    def test_missing_or_conflicting_claim_slot_or_census_prevents_credit(self):
+        for row, key, value in ((self.model.functions[0], 'name', 'other'),
+                                (self.model.functions[0], 'size', 22),
+                                (self.model.functions[3], 'channel', ''),
+                                (self.model.data[0], 'unit', 'other'),
+                                (self.model.data[1], 'rva', 0x554)):
+            with self.subTest(key=key, value=value), patch.object(row, key, value):
+                self.reject()
+        for row, slot in ((self.rows[-2], '1'), (self.rows[-1], '0')):
+            with self.subTest(slot=slot), patch.dict(row, slot=slot):
+                self.reject()
+        for bad in ({0x140: 26}, {0x140: 28}, {0x150: 11}):
+            with self.subTest(bad=bad), patch.dict(self.sizes, bad):
+                self.reject()
+        self.inputs[0].write_text('stale')
+        self.reject()
+
+    def test_cannot_take_another_claim_or_another_slots_registrar(self):
+        with patch.object(self, 'rows', self.rows + [dict(slot='1', rva='0x130')]):
+            self.reject()
+        with patch.object(self.image, 'classify_storage', return_value='data-initialized'):
+            self.reject()
+        for segment, address in (('functions', 0x140), ('data', 0x50f)):
+            other = SimpleNamespace(name='other', channel='src', unit='foreign', aliases=(),
+                                    rva=address, size=4)
+            with patch.object(self.model, segment, getattr(self.model, segment)+[other]):
+                self.reject()
+
+    def test_no_join_for_wrong_or_ambiguous_compiler_contributions(self):
+        for bad in (dict(callback=4), dict(jump=(6, 1, 20)), dict(jump=(6, 4, 6)),
+                    dict(stub=self.cleanup[:-4]+b'\1\0\0\0'), dict(padding=b'\xcc'*6),
+                    dict(slots=((0, 0, 6),)*2),
+                    dict(extra=(_symbol('alias', 1, 5, 0x20, 3),)),
+                    dict(dtor='??1?$map@Y@@QAE@XZ')):
+            with self.subTest(bad=bad):
+                self.publish(**bad)
+                self.reject()
 
 
 if __name__=='__main__':

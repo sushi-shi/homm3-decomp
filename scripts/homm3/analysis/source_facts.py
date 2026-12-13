@@ -863,7 +863,7 @@ class CandidateParser:
         if key not in self.dumps:
             args = [arg for arg in commands[0]['arguments'] if arg != '/c']
             args[-1:-1] = ['-fsyntax-only', '-ferror-limit=0', '-Xclang', '-ast-dump=json',
-                           '-Xclang', '-ast-dump-filter=' + selector]
+                           '-Xclang', '-ast-dump-filter=' + selector, '--']
             completed = subprocess.run(args, cwd=self.root, text=True, capture_output=True, timeout=120)
             documents = json_documents(completed.stdout)
             indexed = {}

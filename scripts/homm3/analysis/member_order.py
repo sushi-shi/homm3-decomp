@@ -266,8 +266,9 @@ def make_plan(modules):
         src = Path(row["file"])
         print(f"[{n}/{len(commands)}] {src.name}", file=sys.stderr, flush=True)
         args = [a for a in row["arguments"][1:] if a != "/c" and Path(a).resolve() != src.resolve()]
-        tu = index.parse(str(src), args=["--driver-mode=cl", "-fsyntax-only", "-ferror-limit=0"] + args,
-                         options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+        args = ["--driver-mode=cl", "-fsyntax-only", "-ferror-limit=0"] + args
+        tu = clang.parse_source(index, src, args,
+                                options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
         errors = [str(d) for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
         if errors:
             raise RuntimeError("\n".join(errors))
