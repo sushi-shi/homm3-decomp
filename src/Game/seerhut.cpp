@@ -2148,29 +2148,25 @@ int TSeerReward::getValue(const hero* currentHero)
             m_value.m_moraleLuck.m_bonus);
 
     case eRewardResource:
-    {
-        double quantity;
-        playerData* player = currentHero->get_player();
-        quantity = m_value.m_resource.m_quantity;
-        return static_cast<int>(
-            quantity * player->ai.resource_value[m_value.m_resource.m_resourceType]);
-    }
+        return static_cast<int>(currentHero->get_player()
+                ->ai.resource_value[m_value.m_resource.m_resourceType]
+            * m_value.m_resource.m_quantity);
 
     case eRewardPrimarySkill:
         switch (m_value.m_primarySkill.m_skillType) {
         case ePriSkillAttack:
-        case ePriSkillDefense: {
-            int experience = currentHero->GetExperienceIncrement();
-            return static_cast<int>(m_value.m_primarySkill.m_bonus
-                * currentHero->turnExperienceToRVRatio * experience);
-        }
+        case ePriSkillDefense:
+            return static_cast<int>(currentHero->GetExperienceIncrement()
+                * currentHero->turnExperienceToRVRatio
+                * m_value.m_primarySkill.m_bonus);
         case ePriSkillPower:
-            return m_value.m_primarySkill.m_bonus * currentHero->get_value_of_power();
+            return currentHero->get_value_of_power()
+                * m_value.m_primarySkill.m_bonus;
         case ePriSkillKnowledge:
-            return m_value.m_primarySkill.m_bonus * currentHero->get_value_of_knowledge();
-        default:
-            return 0;
+            return currentHero->get_value_of_knowledge()
+                * m_value.m_primarySkill.m_bonus;
         }
+        break;
 
     case eRewardSecondarySkill:
         return const_cast<hero*>(currentHero)->getSeerSkillRewardValue(
@@ -2190,10 +2186,8 @@ int TSeerReward::getValue(const hero* currentHero)
     case eRewardCreature:
         return akCreatureTypeTraits[m_value.m_creature.m_creatureType].AI_value
             * m_value.m_creature.m_count;
-
-    default:
-        return 0;
     }
+    return 0;
 }
 
 // DC TSeerHut::GiveReward (seerhut.cpp:266) owns the older equivalent
