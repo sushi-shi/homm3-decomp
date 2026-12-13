@@ -876,7 +876,7 @@ void type_monster_quest::save(TAbstractFile* file)
 {
     file->write(&m_position, sizeof(m_position));
     writeValue<short>(file, m_creatureType);
-    writeValue<unsigned char>(file, static_cast<unsigned char>(m_defeatedBy));
+    writeValue<char>(file, m_defeatedBy);
 
     type_quest::save(file);
 }
@@ -1360,11 +1360,10 @@ VA(0x00571280, 0x137)
 MAC_ADDRESS(0x167be8, 0xe4)
 void type_creature_quest::save(TAbstractFile* file)
 {
-    unsigned char count = static_cast<unsigned char>(m_types.size());
-    file->write(&count, sizeof(count));
+    writeValue<unsigned char>(file, m_types.size());
     for (unsigned int i = 0; i < m_types.size(); i++) {
-        writeValue<short>(file, m_types[i]);
-        writeValue<int>(file, m_counts[i]);
+        writeValue<unsigned short>(file, m_types[i]);
+        writeValue<unsigned int>(file, m_counts[i]);
     }
 
     type_quest::save(file);
@@ -2347,9 +2346,9 @@ DC_LOC(526, 4)
 int TSeerHut::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
-        writeValue<unsigned char>(outfile, 0);
+        writeValue<char>(outfile, 0);
     } else {
-        writeValue<unsigned char>(outfile, m_quest->questType());
+        writeValue<char>(outfile, m_quest->questType());
         m_quest->save(outfile);
     }
 
@@ -2446,8 +2445,9 @@ MAC_ADDRESS(0x16aa6c, 0x7c)
 static type_quest* readQuestFromMap(TAbstractFile* infile,
                                     bool seerHut)
 {
-    unsigned char questType = readValue<unsigned char>(infile);
-    type_quest* quest = createQuest(questType, seerHut);
+    type_quest* quest;
+    int questType = readValue<unsigned char>(infile);
+    quest = createQuest(questType, seerHut);
     if (quest)
         quest->loadFromMap(infile);
     return quest;
@@ -2601,10 +2601,10 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
             m_quest = new type_artifact_quest(
                 static_cast<TArtifact>(intBuffer), textVariant); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
     } else {
-        type_quest* newQuest = createQuest(readValue<unsigned char>(infile), true);
-        m_quest = newQuest;
-        if (newQuest)
-            newQuest->load(infile, saveVersion);
+        int questType = readValue<unsigned char>(infile);
+        m_quest = createQuest(questType, true);
+        if (m_quest)
+            m_quest->load(infile, saveVersion);
         infile->read(&m_reward, sizeof(m_reward));
         CompletedByPlayer = readValue<unsigned char>(infile);
         playerInfo = readValue<unsigned char>(infile);
