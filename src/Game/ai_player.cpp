@@ -275,25 +275,28 @@ MAC_ADDRESS(0x02ae28, 0x1d0)
 DC_LOC(97, 30)
 void type_town_threat_checker::check_towns()
 {
-    clear_marks();
+    int playerId;
+    int heroIndex;
+    const playerData* player;
+    hero* enemyHero;
+    long mobility;
 
-    for (int playerId = 0; playerId < kNumPlayers; ++playerId) {
-        const playerData& player = gpGame->player[playerId];
-        if (!gpGame->OnSameTeam(playerId, current_player_id)
-            && !gpGame->playerDead[playerId]) {
-            for (int heroIndex = 0; heroIndex < player.numHeroes;
-                 ++heroIndex) {
-                hero* enemyHero = gpGame->GetHero(player.heroes[heroIndex]);
-                long mobility = enemyHero->GetMobility() + 800;
-                type_point start = enemyHero->get_location();
-                type_point target(-1, -1, -1);
-                enemyHero->bounty = 0;
-                gpSearchArray->SeedPosition(
-                    enemyHero, start, target, mobility,
-                    (enemyHero->flags >> 18) & 1,
-                    const_AI_enemy_search, mobility, false);
-                mark_towns(enemyHero, gpSearchArray);
-            }
+    clear_marks();
+    for (playerId = 0; playerId < kNumPlayers; ++playerId) {
+        if (gpGame->OnSameTeam(playerId, current_player_id))
+            continue;
+        if (gpGame->playerDead[playerId])
+            continue;
+        player = &gpGame->player[playerId];
+        for (heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
+            enemyHero = gpGame->GetHero(player->heroes[heroIndex]);
+            mobility = enemyHero->GetMobility() + 800;
+            enemyHero->bounty = 0;
+            gpSearchArray->SeedPosition(
+                enemyHero, enemyHero->get_location(), type_point(-1, -1, -1),
+                mobility, enemyHero->flags & hero::HERO_FLAG_IN_BOAT,
+                const_AI_enemy_search, mobility, false);
+            mark_towns(enemyHero, gpSearchArray);
         }
     }
 }
@@ -318,16 +321,20 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
 {
     playerData& player = gpGame->player[current_player_id];
 
-    for (int townIndex = 0; townIndex < player.numTowns; ++townIndex) {
-        town* ourTown = gpGame->GetTown(player.towns[townIndex]);
-        if (!is_marked(ourTown)) {
-            type_point location = ourTown->get_location();
-            if (search_array->get_cell(location, false)->visited
-                && can_take_town(enemy_hero, ourTown)) {
-                enemy_hero->bounty = 5000000 / player.numTowns;
-                mark_town(ourTown);
-            }
-        }
+    int townIndex;
+    pathCell* cell;
+    town* ourTown;
+    for (townIndex = 0; townIndex < player.numTowns; ++townIndex) {
+        ourTown = gpGame->GetTown(player.towns[townIndex]);
+        if (is_marked(ourTown))
+            continue;
+        cell = search_array->get_cell(ourTown->get_location(), false);
+        if (!cell->visited)
+            continue;
+        if (!can_take_town(enemy_hero, ourTown))
+            continue;
+        enemy_hero->bounty = 5000000 / player.numTowns;
+        mark_town(ourTown);
     }
 }
 
@@ -434,8 +441,7 @@ long type_AI_player::get_resource_value(int* resources) const
 {
     long value = 0;
     for (int resource = 0; resource < NUM_RESOURCES; ++resource)
-        value = static_cast<long>(
-            value + resources[resource] * resource_value[resource]);
+        value += resource_value[resource] * resources[resource];
     return value;
 }
 
@@ -823,20 +829,23 @@ DC_LOC(695, 47)
 void type_AI_player::start_turn()
 {
     playerData* player = &gpGame->player[team];
+    hero* currentHero;
+    town* currentTown;
+    int i;
 
-    for (int i = 0; i < player->numHeroes; i++) {
-        hero* currentHero = gpGame->GetHero(player->heroes[i]);
+    for (i = 0; i < player->numHeroes; i++) {
+        currentHero = gpGame->GetHero(player->heroes[i]);
         currentHero->target_is_critical = false;
         currentHero->IsSleeping = 0;
     }
 
-    for (int j = 0; j < player->numTowns; j++) {
-        town* currentTown = gpGame->GetTown(player->towns[j]);
-        if (currentTown->garrisonHero >= 0) {
-            hero* currentHero = gpGame->GetHero(currentTown->garrisonHero);
-            currentHero->target_is_critical = false;
-            currentHero->IsSleeping = 0;
-        }
+    for (i = 0; i < player->numTowns; i++) {
+        currentTown = gpGame->GetTown(player->towns[i]);
+        if (currentTown->garrisonHero < 0)
+            continue;
+        currentHero = gpGame->GetHero(currentTown->garrisonHero);
+        currentHero->target_is_critical = false;
+        currentHero->IsSleeping = 0;
     }
 
     gpGame->calculate_production();
@@ -859,8 +868,8 @@ MAC_ADDRESS(0x02c62c, 0x1c4)
 DC_LOC(664, 24)
 static long find_magus_hut_value(long player_id, bool explore_mode)
 {
-    long value = 0;
     type_point point;
+    long value = 0;
     for (point.z = 0; point.z < gpGame->GetNumMapLevels(); point.z++) {
         for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
             for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
@@ -949,14 +958,19 @@ MAC_ADDRESS(0x02cf4c, 0xf0)
 DC_LOC(895, 25)
 static long sum_player_dwellings(long player_id)
 {
+    int townIndex;
     long value = 0;
     playerData* player = &gpGame->player[player_id];
-    for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
-        for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-            long growth = currentTown->get_growth_rate(dwelling);
+    town* currentTown;
+    TCreatureType creature;
+    long growth;
+    int dwelling;
+    for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
+        for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
+            growth = currentTown->get_growth_rate(dwelling);
             if (growth > 0) {
-                TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
+                creature = gDwellingType[currentTown->townType][dwelling];
                 value += akCreatureTypeTraits[creature].AI_value * growth;
             }
         }
@@ -1241,14 +1255,17 @@ MAC_ADDRESS(0x02e9a4, 0x124)  // MAC_ABSTRACTION_FROM(tokens1:fd4723e15545,94.17
 DC_LOC(1587, 26)
 bool type_AI_player::build_markets(int* supply)
 {
+    int townIndex;
     playerData* player = &gpGame->player[team];
+    town* currentTown;
     bool built = false;
     if (supply[0] < 0 || player->ai.turnProductionResource[0] <= 0)
         return false;
-    for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
-        if (!currentTown->HasBuilding(MARKETPLACE_ID, true)
-            && currentTown->can_build(MARKETPLACE_ID)) {
+    for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
+        if (!currentTown->HasBuilding(MARKETPLACE_ID, true)) {
+            if (!currentTown->can_build(MARKETPLACE_ID))
+                continue;
             if (!CanBuy(currentTown, MARKETPLACE_ID))
                 return built;
             currentTown->buy_building(MARKETPLACE_ID);
@@ -1264,10 +1281,18 @@ MAC_ADDRESS(0x02eac8, 0x290)
 DC_LOC(1620, 61)
 void type_AI_player::do_resource_trade(int* supply)
 {
+    int source;
+    int dest;
+    int townIndex;
     int marketCount = 0;
     playerData* player = &gpGame->player[team];
-    for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
+    town* currentTown;
+    double efficiency;
+    double trade_ratio;
+    long traded;
+    long limit;
+    for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++marketCount;
     }
@@ -1276,26 +1301,26 @@ void type_AI_player::do_resource_trade(int* supply)
     if (marketCount == 0)
         return;
 
-    double efficiency = fTradingPostEfficency[marketCount];
-    for (int source = 0; source < NUM_RESOURCES; ++source) {
+    efficiency = fTradingPostEfficency[marketCount];
+    for (source = 0; source < NUM_RESOURCES; ++source) {
         if (supply[source] <= 0)
             continue;
-        for (int dest = 0; dest < NUM_RESOURCES; ++dest) {
+        for (dest = 0; dest < NUM_RESOURCES; ++dest) {
             if (supply[dest] >= 0)
                 continue;
-            double trade_ratio = get_trade_ratio(H3_ENUM_DECODE(EGameResource, source),
-                                         H3_ENUM_DECODE(EGameResource, dest),
-                                         efficiency);
-            long traded = static_cast<long>(0.99999 - supply[dest] * trade_ratio);
-            long limit = static_cast<long>(
+            trade_ratio = get_trade_ratio(H3_ENUM_DECODE(EGameResource, source),
+                                          H3_ENUM_DECODE(EGameResource, dest),
+                                          efficiency);
+            traded = static_cast<long>(-supply[dest] * trade_ratio + 0.99999);
+            limit = static_cast<long>(
                 static_cast<long>(supply[source] / trade_ratio) * trade_ratio);
             if (traded > limit)
                 traded = limit;
             supply[source] -= traded;
             player->resources[source] -= traded;
-            long received = static_cast<long>(traded / trade_ratio);
-            supply[dest] += received;
-            player->resources[dest] += received;
+            traded = static_cast<long>(traded / trade_ratio);
+            supply[dest] += traded;
+            player->resources[dest] += traded;
             if (supply[dest] > 0)
                 supply[dest] = 0;
             if (supply[source] <= 0)
@@ -1323,7 +1348,8 @@ MAC_ADDRESS(0x02d634, 0x40)
 DC_LOC(1045, 4)
 static long value_of_silo(town* current_town, playerData* player)
 {
-    return 7 * AI_resource_cost(player, current_town->get_silo_income());
+    int* income = current_town->get_silo_income();
+    return 7 * AI_resource_cost(player, income);
 }
 
 // Prices one candidate building for the town, seeding extra_cost with the
@@ -1677,10 +1703,12 @@ static long value_of_dwelling(town* current_town, short dwelling, bool* prohibit
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
     long growth = traits.growthRate;
-    if (gpGame->day >= 5)
-        growth = current_town->get_castle_growth_bonus(creature) + 2 * growth;
+    if (gpGame->day >= 5) {
+        growth *= 2;
+        growth += current_town->get_castle_growth_bonus(creature);
+    }
     for (int i = 0; i < NUM_RESOURCES; i++)
-        extra_cost[i] += traits.cost[i] * growth;
+        extra_cost[i] += growth * traits.cost[i];
     return traits.AI_value * growth;
 }
 
@@ -1693,15 +1721,18 @@ static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* e
     short baseDwelling = dwelling - TOWN_DWELLING_COUNT;
     TCreatureType creature = gDwellingType[current_town->townType][baseDwelling];
     TCreatureType upgraded = gDwellingType[current_town->townType][dwelling];
+    long value;
+    int i;
     long amount = current_town->population[baseDwelling];
     if (gpGame->day >= 5)
         amount += current_town->get_growth_rate(baseDwelling);
     const TCreatureTypeTraits& baseTraits = akCreatureTypeTraits[creature];
     const TCreatureTypeTraits& upgradedTraits = akCreatureTypeTraits[upgraded];
-    for (int i = 0; i < NUM_RESOURCES; i++)
-        extra_cost[i] += (upgradedTraits.cost[i]
-                          - baseTraits.cost[i]) * amount;
-    return (upgradedTraits.AI_value - baseTraits.AI_value) * amount;
+    for (i = 0; i < NUM_RESOURCES; i++)
+        extra_cost[i] += amount * (upgradedTraits.cost[i]
+                                   - baseTraits.cost[i]);
+    value = upgradedTraits.AI_value - baseTraits.AI_value;
+    return value * amount;
 }
 
 VA(0x0042b670, 0x111)
@@ -1710,26 +1741,30 @@ MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.56
 DC_LOC(1006, 33)
 static int value_of_castle_upgrade(town* current_town, int* extra_cost)
 {
+    short dwelling;
     long value = 0;
-    if (gpGame->sMapHeader.m_victoryCondition.Type
-            == eVCUpgradeTown
-        && gpGame->sMapHeader.m_victoryCondition.TownX == current_town->mapX
-        && gpGame->sMapHeader.m_victoryCondition.TownY == current_town->mapY
-        && gpGame->sMapHeader.m_victoryCondition.TownZ == current_town->mapZ
-        && !current_town->HasBuilding(
-            CASTLE_FORT_ID + gpGame->sMapHeader.m_victoryCondition.CastleLevel,
-            true))
-        value = 5000000;
-    if (gpGame->day >= 5) {
-        for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-            if (current_town->get_growth_rate(dwelling) > 0) {
-                int creature = gDwellingType[current_town->townType][dwelling];
-                const TCreatureTypeTraits* traits =
-                    akCreatureTypeTraits + creature;
-                for (int i = 0; i < NUM_RESOURCES; ++i)
-                    extra_cost[i] += traits->cost[i];
-                value += akCreatureTypeTraits[creature].AI_value;
-            }
+    int i;
+    const VictoryConditionStruct& victory =
+        gpGame->sMapHeader.m_victoryCondition;
+    int creature;
+    const TCreatureTypeTraits* traits;
+
+    if (victory.Type == eVCUpgradeTown
+        && victory.TownX == current_town->mapX
+        && victory.TownY == current_town->mapY
+        && victory.TownZ == current_town->mapZ
+        && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel,
+                                      true))
+        value += 5000000;
+    if (gpGame->day < 5)
+        return value;
+    for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
+        if (current_town->get_growth_rate(dwelling) > 0) {
+            creature = gDwellingType[current_town->townType][dwelling];
+            traits = akCreatureTypeTraits + creature;
+            for (i = 0; i < NUM_RESOURCES; ++i)
+                extra_cost[i] += traits->cost[i];
+            value += akCreatureTypeTraits[creature].AI_value;
         }
     }
     return value;
@@ -1742,13 +1777,16 @@ DC_LOC(1056, 17)
 static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
-    TCreatureType creature = horde->creature;
-    if (prohibited[creature])
+    // The SoD 3.1 /Od body (0x45aea0) tests the pointer below zero, an
+    // unsigned compare that never holds.
+    if (horde < 0)
         return -1;
-    const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
+    if (prohibited[horde->creature])
+        return -1;
+    const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
     for (int i = 0; i < NUM_RESOURCES; i++)
         extra_cost[i] += horde->bonus * traits.cost[i];
-    return traits.AI_value * horde->bonus;
+    return horde->bonus * traits.AI_value;
 }
 
 VA(0x0042b800, 0xa2)
@@ -1762,13 +1800,12 @@ static long value_of_horde_upgrade(town* current_town, type_building_id building
         return -1;
     if (current_town->HasBuilding(building - 1, false))
         return -1;
-    TCreatureType creature = horde->creature;
-    if (prohibited[creature])
+    if (prohibited[horde->creature])
         return -1;
-    const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
+    const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
     for (int i = 0; i < NUM_RESOURCES; i++)
-        extra_cost[i] += horde->bonus * traits.cost[i];
-    return traits.AI_value * horde->bonus;
+        extra_cost[i] += traits.cost[i] * horde->bonus;
+    return horde->bonus * traits.AI_value;
 }
 
 VA(0x0042b8b0, 0x130)
@@ -1780,28 +1817,28 @@ static long value_of_hall(town* current_town, type_building_id building)
     long value = 0;
     if (current_town->threatening_heroes > 0)
         return -1;
-    if (gpGame->sMapHeader.m_victoryCondition.Type
-            == eVCUpgradeTown
-        && gpGame->sMapHeader.m_victoryCondition.TownX == current_town->mapX
-        && gpGame->sMapHeader.m_victoryCondition.TownY == current_town->mapY
-        && gpGame->sMapHeader.m_victoryCondition.TownZ == current_town->mapZ
-        && building >= gpGame->sMapHeader.m_victoryCondition.HallLevel
-                           + HALL_TOWN_ID)
-        value = 5000000;
+    const VictoryConditionStruct& victory =
+        gpGame->sMapHeader.m_victoryCondition;
+    if (victory.Type == eVCUpgradeTown
+        && victory.TownX == current_town->mapX
+        && victory.TownY == current_town->mapY
+        && victory.TownZ == current_town->mapZ
+        && building >= victory.HallLevel + HALL_TOWN_ID)
+        value += 5000000;
     playerData* player = &gpGame->player[current_town->playerOwner];
     switch (building) {
     case HALL_VILLAGE_ID:
         return static_cast<long>(
-            player->ai.resource_value[GOLD] * 3500.0 + value);
+            value + 3500.0 * player->ai.resource_value[GOLD]);
     case HALL_TOWN_ID:
         return static_cast<long>(
-            player->ai.resource_value[GOLD] * 3500.0 + value);
+            value + 3500.0 * player->ai.resource_value[GOLD]);
     case HALL_CITY_ID:
         return static_cast<long>(
-            player->ai.resource_value[GOLD] * 7000.0 + value);
+            value + 7000.0 * player->ai.resource_value[GOLD]);
     case HALL_CAPITOL_ID:
         return static_cast<long>(
-            player->ai.resource_value[GOLD] * 14000.0 + value);
+            value + 14000.0 * player->ai.resource_value[GOLD]);
     default:
         return value;
     }
@@ -1819,11 +1856,11 @@ DC_LOC(1808, 24)
 static int __cdecl MaxBuyableCreatures(
     const long* funds, TCreatureType type, int limit)
 {
+    int affordable;
     int resources[NUM_RESOURCES];
     GetMonsterCost(type, resources);
     for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (resources[resource] > 0) {
-            int affordable;
             if (funds[resource] > 0)
                 affordable = funds[resource] / resources[resource];
             else
@@ -1896,6 +1933,12 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     // purchaser destructor leaves Mac flat, and modeling the MSL vector as
     // implicit without its base destructor emits an unsupported call, so
     // neither probe is retained.
+    // Failed probe (2026-12-13): the SoD 3.1 /Od body (0x45bb20) declares
+    // build_mask, value, bestValue, building, best_building, creature, cost,
+    // affordable, resource, amount, funds, morale and traits here in that
+    // order, tests build_mask directly (no maskPtr) and reuses cost and
+    // resource for the purchase. With do_swap's named result and set's
+    // indexed loop that is exact at /Od but 92.69% in Complete.
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
     if (!gpGame->sSetup.difficulty
@@ -1958,31 +2001,37 @@ MAC_ADDRESS(0x02f660, 0x214)
 DC_LOC(1954, 63)
 void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
 {
-    int building;
-    building = current_town->mageLevel;
+    int level = current_town->mageLevel;
+    int building = level;
+    int townIndex;
+    town* otherTown;
+    playerData* player;
 
-    if (building >= 5
-        || building >= current_hero->SSLevel[eSecSkillWisdom] + 2
-        || !current_town->can_build(building))
+    if (level >= 5)
+        return;
+    if (level >= current_hero->SSLevel[eSecSkillWisdom] + 2)
+        return;
+    if (!current_town->can_build(building))
         return;
 
-    if ((current_hero->GetPrimarySkill(ePriSkillPower) < 3
-         || current_hero->GetPrimarySkill(ePriSkillKnowledge) < 3)
-        && (building > 0
-            || current_hero->SpellIsAvailable(eSpellCure)
-            || current_hero->SpellIsAvailable(eSpellDispel)))
-        return;
+    if (current_hero->GetPrimarySkill(ePriSkillPower) < 3
+        || current_hero->GetPrimarySkill(ePriSkillKnowledge) < 3) {
+        if (level > 0)
+            return;
+        if (current_hero->SpellIsAvailable(eSpellCure)
+            || current_hero->SpellIsAvailable(eSpellDispel))
+            return;
+    }
 
-    if (building > 0
+    if (level > 0
         || resource_supply[WOOD] < resource_demand[WOOD]
         || resource_supply[ORE] < resource_demand[ORE]) {
-        playerData* player = &gpGame->player[team];
-        for (int townIndex = 0; townIndex < player->numTowns;
-             ++townIndex) {
-            town* otherTown = gpGame->GetTown(player->towns[townIndex]);
-            int otherLevel = otherTown->mageLevel;
-            if (otherLevel > building
-                && otherLevel < current_hero->SSLevel[eSecSkillWisdom] + 2
+        player = &gpGame->player[team];
+        for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+            otherTown = gpGame->GetTown(player->towns[townIndex]);
+            if (otherTown->mageLevel > level
+                && otherTown->mageLevel
+                       < current_hero->SSLevel[eSecSkillWisdom] + 2
                 && otherTown->can_build(otherTown->mageLevel))
                 return;
         }
@@ -1991,10 +2040,12 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
     int cost[NUM_RESOURCES];
     current_town->get_build_cost(type_building_id(building), cost);
     trade_resources(cost, 1);
+    if (!CanBuy(current_town, building))
+        return;
     // Dreamcast ai_player.cpp:2011 calls game::TownAlreadyBuiltOn here.
-    if (CanBuy(current_town, building)
-        && !gpGame->TownAlreadyBuiltOn(current_town->id))
-        current_town->buy_building(type_building_id(building));
+    if (gpGame->TownAlreadyBuiltOn(current_town->id))
+        return;
+    current_town->buy_building(type_building_id(building));
 }
 
 // AddCreatures calls this static ordinary helper at DC2086 and inlines it.
@@ -2003,16 +2054,24 @@ MAC_ADDRESS(0x02f874, 0x100)
 DC_LOC(2022, 34)
 static void move_creatures(armyGroup* army, TCreatureType type, short amount)
 {
+    long value;
+    long weakestValue;
+    short weakestSlot;
+    short candidate;
+    const TCreatureTypeTraits* traits;
+    TCreatureType creature;
+
     if (!army)
         return;
     if (army->Add(type, amount, -1))
         return;
-    long weakestValue = -akCreatureTypeTraits[type].AI_value * amount;
-    short weakestSlot = -1;
-    for (short candidate = 0;
+    weakestSlot = -1;
+    weakestValue = -amount * akCreatureTypeTraits[type].AI_value;
+    for (candidate = 0;
          candidate < armyGroup::ARMY_GROUP_SLOT_COUNT; ++candidate) {
-        long value = -akCreatureTypeTraits[army->armies[candidate]].AI_value
-            * army->numTroops[candidate];
+        creature = army->armies[candidate];
+        traits = &akCreatureTypeTraits[creature];
+        value = -traits->AI_value * army->numTroops[candidate];
         if (value > weakestValue) {
             weakestValue = value;
             weakestSlot = candidate;
@@ -2044,17 +2103,17 @@ type_AI_creature_swapper::type_AI_creature_swapper()
 MAC_ADDRESS(0x02f990, 0x78)
 int type_AI_creature_swapper::normalizeAlignment(int alignment) const
 {
-    int normalizedAlignment = alignment;
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments = getAllianceAlignmentSet();
         if (alliedAlignments[alignment]) {
-            int firstAlignment = 0;
-            while (!alliedAlignments[firstAlignment])
-                ++firstAlignment;
-            normalizedAlignment = firstAlignment;
+            int firstAlignment;
+            for (firstAlignment = 0; !alliedAlignments[firstAlignment];
+                 ++firstAlignment)
+                ;
+            alignment = firstAlignment;
         }
     }
-    return normalizedAlignment;
+    return alignment;
 }
 
 // Refills alignments and alignment_count from the army, counting the
@@ -2089,13 +2148,16 @@ void type_AI_creature_swapper::add_creatures(
     TCreatureType type, short amount, short slot)
 {
     TCreatureType oldType = army->armies[slot];
-    army_value_increase += akCreatureTypeTraits[type].AI_value * amount;
-    if (oldType != type && oldType != eCreatureNone) {
-        army_value_increase -= akCreatureTypeTraits[oldType].AI_value
-            * static_cast<short>(army->numTroops[slot]);
-        short oldAmount = army->numTroops[slot];
+    short oldAmount;
+    long value;
 
-        move_creatures(adjacent_army, oldType, oldAmount);
+    value = akCreatureTypeTraits[type].AI_value;
+    army_value_increase += amount * value;
+    if (oldType != type && oldType != eCreatureNone) {
+        oldAmount = army->numTroops[slot];
+        value = akCreatureTypeTraits[oldType].AI_value;
+        army_value_increase -= oldAmount * value;
+        move_creatures(adjacent_army, oldType, army->numTroops[slot]);
         army->Dismiss(slot);
     }
     army->Add(type, amount, slot);
@@ -2245,34 +2307,41 @@ MAC_ADDRESS(0x02fffc, 0x11c)
 DC_LOC(2233, 42)
 void type_AI_creature_swapper::dump_extra_creature()
 {
-    if (!adjacent_army
-        || adjacent_army->GetNumArmies() == armyGroup::ARMY_GROUP_SLOT_COUNT
-        || army->GetNumArmies() == 1)
+    int slot;
+    short addSlot;
+    TCreatureType type;
+    int count;
+
+    if (!adjacent_army)
+        return;
+    if (adjacent_army->GetNumArmies() == armyGroup::ARMY_GROUP_SLOT_COUNT)
+        return;
+    if (army->GetNumArmies() == 1)
         return;
 
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = army->armies[slot];
-        if (type != eCreatureNone) {
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        type = army->armies[slot];
+        if (type == eCreatureNone)
+            continue;
+        if (adjacent_army->GetNumArmies() == armyGroup::ARMY_GROUP_SLOT_COUNT)
+            return;
+        if (army->GetNumArmies() == 1)
+            return;
+
+        count = army->numTroops[slot];
+        army->Dismiss(slot);
+        update_alignments();
+
+        if (value_of_adding_army(type, count, addSlot, false) <= 0) {
+            adjacent_army->Add(type, count, -1);
             if (adjacent_army->GetNumArmies()
-                    == armyGroup::ARMY_GROUP_SLOT_COUNT
-                || army->GetNumArmies() == 1)
+                == armyGroup::ARMY_GROUP_SLOT_COUNT)
                 return;
-
-            int count = army->numTroops[slot];
-            army->Dismiss(slot);
-            update_alignments();
-
-            short addSlot;
-            if (value_of_adding_army(type, count, addSlot, false) <= 0) {
-                adjacent_army->Add(type, count, -1);
-                if (adjacent_army->GetNumArmies()
-                        == armyGroup::ARMY_GROUP_SLOT_COUNT
-                    || army->GetNumArmies() == 1)
-                    return;
-            } else {
-                army->armies[slot] = type;
-                army->numTroops[slot] = count;
-            }
+            if (army->GetNumArmies() == 1)
+                return;
+        } else {
+            army->armies[slot] = type;
+            army->numTroops[slot] = count;
         }
     }
 }
@@ -2502,6 +2571,10 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     creatures.push_back(type_creature_source(type, amount, is_free));
 }
 
+// Failed probe (2026-12-13): the SoD 3.1 /Od body (0x45d690) loops a short
+// dwelling over population[dwelling] without the walking pointer. That form
+// is exact at /Od and keeps this body exact, but buy_creatures, which
+// expands it, drops to 99.59% (its build-mask test reloads through maskPtr).
 VA(0x0042d1b0, 0x268)
 DC_ADDRESS(0x031f94, 0x68)
 MAC_ADDRESS(0x0308f4, 0xa8)
@@ -2882,19 +2955,27 @@ DC_LOC(2778, 32)
 static long split_army(armyGroup& current_army, short index, short limit,
                       short open_slots)
 {
-    TCreatureType army_type = current_army.armies[index];
-    int pieces = akCreatureTypeTraits[army_type].AI_value
-        * current_army.numTroops[index] / limit;
+    int slot;
+    long per;
+    long value;
+    int remaining;
+    int pieces;
+    TCreatureType army_type;
+
+    army_type = current_army.armies[index];
+    value = akCreatureTypeTraits[army_type].AI_value
+        * current_army.numTroops[index];
+    pieces = value / limit;
     if (pieces > open_slots + 1)
         pieces = open_slots + 1;
     if (pieces > current_army.numTroops[index])
         pieces = current_army.numTroops[index];
     if (pieces <= 1)
         return 0;
-    int remaining = pieces;
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+    remaining = pieces;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (current_army.armies[slot] == eCreatureNone) {
-            long per = current_army.numTroops[index] / remaining;
+            per = current_army.numTroops[index] / remaining;
             current_army.Add(army_type, per, slot);
             current_army.numTroops[index] -= per;
             --remaining;
@@ -2915,29 +2996,26 @@ DC_LOC(2975, 32)
 static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
                             long* danger_zones)
 {
+    long visitedIndex;
+    pathCell* cell;
     long value = AI_value_of_combat(
         our_hero, enemy_hero, enemy_hero->heroArmy, NULL, NULL);
-    if (value < 0) {
-        int mobility = enemy_hero->GetMobility() + 300;
-        CheckDoMain(0, 0);
-        type_point start = enemy_hero->get_location();
-        type_point target(-1, -1, -1);
-        gpSearchArray->SeedPosition(
-            enemy_hero, start, target, mobility,
-            (enemy_hero->flags >> 18) & 1,
-            const_AI_enemy_search, mobility, false);
+    if (value >= 0)
+        return;
+    int mobility = enemy_hero->GetMobility() + 300;
+    CheckDoMain(0, 0);
+    gpSearchArray->SeedPosition(
+        enemy_hero, enemy_hero->get_location(), type_point(-1, -1, -1),
+        mobility, enemy_hero->flags & hero::HERO_FLAG_IN_BOAT,
+        const_AI_enemy_search, mobility, false);
 
-        for (long visitedIndex =
-                 gpSearchArray->get_visited_count();
-             visitedIndex--;) {
-            const type_point& point = *gpSearchArray->get_visited_cell(visitedIndex);
-            if (value >= -500000000) {
-                get_danger_cell(danger_zones, point) += value;
-            } else {
-                get_danger_cell(danger_zones, point) =
-                    -1000000000;
-            }
-        }
+    visitedIndex = gpSearchArray->get_visited_count();
+    while (visitedIndex--) {
+        cell = gpSearchArray->get_visited_cell(visitedIndex);
+        if (value >= -500000000)
+            get_danger_cell(danger_zones, *cell) += value;
+        else
+            get_danger_cell(danger_zones, *cell) = -1000000000;
     }
 }
 
@@ -2947,15 +3025,19 @@ MAC_ADDRESS(0x0316f4, 0x118)  // outer census + MoveHero caller
 DC_LOC(3013, 21)
 void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
 {
-    for (int playerId = 0; playerId < kNumPlayers; ++playerId) {
-        const playerData& player = gpGame->player[playerId];
-        if (!gpGame->OnSameTeam(playerId, current_hero->playerOwner)
-            && !gpGame->playerDead[playerId]) {
-            for (int heroIndex = 0; heroIndex < player.numHeroes;
-                 ++heroIndex) {
-                hero* enemyHero = gpGame->GetHero(player.heroes[heroIndex]);
-                mark_danger_zones(current_hero, enemyHero, danger_zones);
-            }
+    int playerId;
+    int heroIndex;
+    const playerData* player;
+    hero* enemyHero;
+    for (playerId = 0; playerId < kNumPlayers; ++playerId) {
+        if (gpGame->OnSameTeam(playerId, current_hero->playerOwner))
+            continue;
+        if (gpGame->playerDead[playerId])
+            continue;
+        player = &gpGame->player[playerId];
+        for (heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
+            enemyHero = gpGame->GetHero(player->heroes[heroIndex]);
+            mark_danger_zones(current_hero, enemyHero, danger_zones);
         }
     }
 }
@@ -3141,20 +3223,22 @@ static void unblock_lith(hero* current_hero,
         return;
     }
 
+    long direction;
     type_point point;
+    pathCell* currentPathCell;
     long closest = 0;
     point.z = current_hero->mapZ;
-    for (long direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
+    for (direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
         point.x = current_hero->mapX + normalDirTable[direction].m_x;
         point.y = current_hero->mapY + normalDirTable[direction].m_y;
         if (!point.is_valid())
             continue;
-        if (gpGame->worldMap.cell(point.x, point.y, point.z)->is_trigger)
+        cell = gpGame->worldMap.cell(point.x, point.y, point.z);
+        if (cell->is_trigger)
             continue;
         if (GetMapExtra(point.x, point.y, point.z) & MAP_EXTRA_MONSTER)
             continue;
-        pathCell* currentPathCell =
-            gpSearchArray->get_cell(point, false);
+        currentPathCell = gpSearchArray->get_cell(point, false);
         if (!currentPathCell->visited)
             continue;
         if (destination.x >= 0 && closest <= currentPathCell->cost)
@@ -3755,12 +3839,14 @@ DC_LOC(3832, 71)
 bool attempt_step(hero* current_hero, pathCell& path_cell,
                  bool bStandEnd, bool first_step)
 {
+    NewmapCell* cell;
+    int bNoMove;
+    int bFoughtBattle;
     type_point trigger_point;
-    int direction = path_cell.direction;
-    ConsiderHidingMouse(current_hero, direction);
+    ConsiderHidingMouse(current_hero, path_cell.direction);
 
     trigger_point = path_cell;
-    NewmapCell* cell = gpGame->get_cell(trigger_point);
+    cell = gpGame->get_cell(trigger_point);
 
     if (path_cell.in_boat && !(current_hero->flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->type == BOAT && cell->is_trigger)) {
@@ -3788,9 +3874,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         current_hero->targetZ = trigger_point.z;
     }
 
-    int bNoMove;
-    int bFoughtBattle;
-    NewmapCell* eventCell = gpAdvManager->MoveHero(
+    cell = gpAdvManager->MoveHero(
         path_cell.direction, bStandEnd, trigger_point, &bNoMove, true,
         &bFoughtBattle, false);
     if (retargeted) {
@@ -3802,20 +3886,19 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     if (current_hero->playerOwner != giCurPlayer)
         return false;
 
-    if (eventCell == NULL) {
-        if (bNoMove != 0)
-            current_hero->currMobility = 0;
-    } else {
-        gpAdvManager->DoAIEvent(eventCell, current_hero, trigger_point);
+    if (cell == NULL && bNoMove != 0)
+        current_hero->currMobility = 0;
+    if (cell != NULL) {
+        gpAdvManager->DoAIEvent(cell, current_hero, trigger_point);
         if (gpCurPlayer->currHero == -1)
             return false;
-        if (eventCell->get_map_object() == HUT_OF_MAGI
-            && eventCell->cell_is_trigger())
+        if (cell->get_map_object() == HUT_OF_MAGI
+            && cell->cell_is_trigger())
             AI_player[current_hero->playerOwner].clear_magus_hut_value();
         AI_set_hero_bonuses(current_hero);
     }
 
-    return eventCell == NULL && bNoMove == 0 && bFoughtBattle == 0;
+    return cell == NULL && bNoMove == 0 && bFoughtBattle == 0;
 }
 
 DC_ADDRESS(0x0343c4, 0x142)
@@ -3874,7 +3957,8 @@ static bool check_move_spell(hero* current_hero,
     if (step > 0)
         moveCost -= path[step - 1].cost;
 
-    if (current_hero->currMobility < moveCost) {
+    long mobility = current_hero->currMobility;
+    if (mobility < moveCost) {
         if (step == 0)
             current_hero->currMobility = 0;
         return false;
@@ -4028,11 +4112,12 @@ DC_LOC(4155, 18)
 static void check_gate_purchase(type_point point)
 {
     long town_id = gpGame->GetTownId(point.x, point.y, point.z);
-    if (town_id >= 0) {
-        town* currentTown = gpGame->GetTown(town_id);
-        if (!currentTown->HasBuilding(EXTRA_1_ID, true))
-            currentTown->buy_building(EXTRA_1_ID);
-    }
+    if (town_id < 0)
+        return;
+    town* currentTown = gpGame->GetTown(town_id);
+    if (currentTown->HasBuilding(EXTRA_1_ID, true))
+        return;
+    currentTown->buy_building(EXTRA_1_ID);
 }
 
 // Keep the philai.cpp declaration equal. The body lies after attempt_step and immediately before the Town.h COMDAT band.
@@ -4276,8 +4361,9 @@ DC_LOC(4565, 12)
 static town* get_shipyard_town(const playerData* player, long x, long y,
                              long z)
 {
+    town* currentTown;
     for (long i = 0; i < player->numTowns; ++i) {
-        town* currentTown = gpGame->GetTown(player->towns[i]);
+        currentTown = gpGame->GetTown(player->towns[i]);
         if (currentTown->boatX == x && currentTown->boatY == y
             && currentTown->mapZ == z)
             return currentTown;
@@ -4291,14 +4377,13 @@ DC_LOC(4583, 15)
 static bool get_map_shipyard(const playerData* player, long x,
                                     long y, long z)
 {
+    NewmapCell* cell;
     for (unsigned long i = 0; i < player->shipyards.size(); ++i) {
-        if (player->shipyards[i].z == z) {
-            NewmapCell* cell = gpGame->get_cell(player->shipyards[i]);
-            const ShipyardInfo* shipyard = static_cast<const ShipyardInfo*>(
-                static_cast<const void*>(&cell->extraInfo));
-            if (shipyard->boatX == x && shipyard->boatY == y)
-                return true;
-        }
+        if (player->shipyards[i].z != z)
+            continue;
+        cell = gpGame->get_cell(player->shipyards[i]);
+        if (cell->shipyard_info.boatX == x && cell->shipyard_info.boatY == y)
+            return true;
     }
     return false;
 }
@@ -4388,33 +4473,32 @@ bool type_AI_player::hire_heroes()
         return false;
     }
 
-    long firstId = player->recruits[0];
+    long heroId = player->recruits[0];
     long firstValue;
-    if (firstId != -1) {
-        first = gpGame->GetHero(firstId);
+    long secondValue;
+    if (heroId != -1) {
+        first = gpGame->GetHero(heroId);
         firstValue = total_artifact_value(first, team);
     }
-    long secondId = player->recruits[1];
-    long secondValue;
-    if (secondId != -1) {
-        second = gpGame->GetHero(secondId);
+    heroId = player->recruits[1];
+    if (heroId != -1) {
+        second = gpGame->GetHero(heroId);
         secondValue = total_artifact_value(second, team);
     }
 
     // Retail bug: with the second recruit slot empty, secondValue is read
     // uninitialised; a stale value above firstValue skips the first hero.
-    if (first && secondValue <= firstValue) {
-        if (!second || secondValue < firstValue)
-            return consider_hiring(team, first);
-        if (second->get_primary_skill_total()
-            > first->get_primary_skill_total()) {
-            return consider_hiring(team, second);
-        }
-        return consider_hiring(team, first);
+    if (!first || secondValue > firstValue) {
+        if (!second)
+            return false;
+        return consider_hiring(team, second);
     }
-    if (!second)
-        return false;
-    return consider_hiring(team, second);
+    if (!second || secondValue < firstValue)
+        return consider_hiring(team, first);
+    if (second->get_primary_skill_total()
+        > first->get_primary_skill_total())
+        return consider_hiring(team, second);
+    return consider_hiring(team, first);
 }
 
 // Local prototype, the events.cpp pattern: value_of_hiring's body follows
@@ -4654,10 +4738,11 @@ MAC_ADDRESS(0x036434, 0x314)
 DC_LOC(4728, 36)
 long AI_value_of_observatory(type_point origin, long player_id, long range)
 {
-    long value = 0;
     type_point point;
     unsigned short bPlayerBit = static_cast<unsigned short>(1 << player_id);
     double distance = static_cast<double>(range) + 0.5;
+    long value = 0;
+    NewmapCell* cell;
     RECT rect;
     rect.left = max(origin.x - range, 0);
     rect.right = min(origin.x + range + 1, MAP_WIDTH);
@@ -4669,19 +4754,20 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
          ++point.y) {
         for (point.x = static_cast<short>(rect.left); point.x < rect.right;
              ++point.x) {
-            if (sqrt(static_cast<double>((point.x - origin.x)
-                                        * (point.x - origin.x)
-                                        + (point.y - origin.y)
-                                          * (point.y - origin.y))) > distance)
+            if (sqrt(static_cast<double>((point.y - origin.y)
+                                        * (point.y - origin.y)
+                                        + (point.x - origin.x)
+                                          * (point.x - origin.x))) > distance)
                 continue;
             // GetMapExtra(point), the by-value overload, changes this body.
             if (GetMapExtra(point.x, point.y, point.z) & bPlayerBit)
                 continue;
 
             ++value;
-            NewmapCell* cell = gpGame->get_cell(point);
-            if (cell->is_trigger)
-                value += AI_event_visibility_values[cell->type];
+            cell = gpGame->get_cell(point);
+            if (!cell->is_trigger)
+                continue;
+            value += AI_event_visibility_values[cell->type];
         }
     }
     return value;
@@ -5071,10 +5157,12 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
     if (!caster.can_cast_spells())
         return 0;
 
+    SpellID spell;
+    long value;
+    long change;
     long power = owner->GetPrimarySkill(ePriSkillPower);
-
-    long best_value = 0;
     long base_value;
+    long best_value = 0;
     if (equipped) {
         base_value = power;
         power = power * 100 / (m_bonus + 100);
@@ -5082,7 +5170,7 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
         base_value = power * (m_bonus + 100) / 100;
     }
 
-    for (SpellID spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
+    for (spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (!owner->SpellIsAvailable(spell))
             continue;
         if (!(akSpellTraits[spell].m_school & m_school))
@@ -5091,13 +5179,13 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
             continue;
 
         caster.set_power(power);
-        long value = caster.get_raw_spell_value(spell);
+        value = caster.get_raw_spell_value(spell);
         caster.set_power(base_value);
-        value = caster.get_raw_spell_value(spell) - value;
+        change = caster.get_raw_spell_value(spell) - value;
         if (m_bonus < 0)
-            best_value = min(value, best_value);
+            best_value = min(change, best_value);
         else
-            best_value = max(value, best_value);
+            best_value = max(change, best_value);
     }
     return best_value;
 }
@@ -5128,14 +5216,12 @@ long type_antimagic_artifact::get_value(const hero* owner, bool equipped, bool e
         value = owner->heroArmy.get_AI_value() / 8;
     if (exact)
         return value;
-    if (!equipped)
-        return value;
-    if (m_maxLevel == 0) {
-        int m = owner->GetPrimarySkill(ePriSkillPower);
-        return value - m * 50;
+    if (equipped) {
+        if (m_maxLevel == 0)
+            return value - owner->GetPrimarySkill(ePriSkillPower) * 50;
+        return value - owner->GetPrimarySkill(ePriSkillPower) * 25;
     }
-    int m = owner->GetPrimarySkill(ePriSkillPower);
-    return value - m * 25;
+    return value;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -5263,7 +5349,8 @@ long type_income_artifact::get_value(const hero* owner, bool,
                                     bool) const
 {
     return static_cast<long>(
-        m_amount * AI_player[owner->playerOwner].get_resource_value(m_resource) * 3.0);
+        AI_player[owner->playerOwner].get_resource_value(m_resource)
+        * m_amount * 3.0);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -5289,35 +5376,40 @@ long type_creature_growth_artifact::get_value(const hero* owner,
                                              bool equipped,
                                              bool exact) const
 {
+    int playerId = owner->playerOwner;
+    int townIndex;
+    int dwelling;
     long value = 0;
-    const playerData& player = gpGame->player[owner->playerOwner];
+    TCreatureType creature;
+    town* currentTown;
+    const playerData* player = &gpGame->player[playerId];
 
     if (exact) {
-        int townId = gpGame->GetTownId(owner->mapX, owner->mapY, owner->mapZ);
-        if (townId < 0)
+        townIndex = gpGame->GetTownId(owner->mapX, owner->mapY, owner->mapZ);
+        if (townIndex < 0)
             return 0;
 
-        town* currentTown = gpGame->GetTown(townId);
+        currentTown = gpGame->GetTown(townIndex);
         if (!currentTown->HasBuilding(DWELLING_0_ID + m_level, true))
             return 0;
         if (currentTown->garrisonHero != owner->id)
             return 1;
 
-        int dwelling = m_level;
+        dwelling = m_level;
         if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_level, true))
             dwelling += TOWN_DWELLING_COUNT;
-        TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
+        creature = gDwellingType[currentTown->townType][dwelling];
         return akCreatureTypeTraits[creature].AI_value * m_bonus;
     }
 
-    for (int i = 0; i < player.numTowns; ++i) {
-        town* currentTown = gpGame->GetTown(player.towns[i]);
+    for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (!currentTown->HasBuilding(DWELLING_0_ID + m_level, true))
             continue;
-        int dwelling = m_level;
+        dwelling = m_level;
         if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_level, true))
             dwelling += TOWN_DWELLING_COUNT;
-        TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
+        creature = gDwellingType[currentTown->townType][dwelling];
         value = max(
             value, akCreatureTypeTraits[creature].AI_value * m_bonus);
     }
@@ -5407,11 +5499,11 @@ long type_angelic_alliance_artifact::get_value(
     const hero* owner, bool equipped, bool exact) const
 {
     std::bitset<kNumTownTypes> alliedAlignments = getAllianceAlignmentSet();
-    playerData* player = &gpGame->player[owner->playerOwner];
+    int playerId = owner->playerOwner;
+    playerData* player = &gpGame->player[playerId];
     long total = 0;
-    int heroIndex = 0;
 
-    for (; heroIndex < player->numHeroes; ++heroIndex) {
+    for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
         hero* currentHero = gpGame->GetHero(player->heroes[heroIndex]);
         for (int heroSlot = 0;
              heroSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
@@ -5420,17 +5512,16 @@ long type_angelic_alliance_artifact::get_value(
             if (creature == eCreatureNone)
                 continue;
             int alignment = gpGame->getAlignment(creature);
-            if (alignment != -1 && alliedAlignments[alignment]) {
-                total += akCreatureTypeTraits[creature].AI_value
-                         * currentHero->heroArmy.numTroops[heroSlot];
-            }
+            if (alignment == -1 || !alliedAlignments[alignment])
+                continue;
+            total += akCreatureTypeTraits[creature].AI_value
+                     * currentHero->heroArmy.numTroops[heroSlot];
         }
     }
 
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        const armyGroup& townArmy =
-            static_cast<const town*>(
-                gpGame->GetTown(player->towns[townIndex]))->get_army();
+        const town* currentTown = gpGame->GetTown(player->towns[townIndex]);
+        const armyGroup& townArmy = currentTown->get_army();
         for (int townSlot = 0;
              townSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++townSlot) {
@@ -5438,15 +5529,15 @@ long type_angelic_alliance_artifact::get_value(
             if (creature == eCreatureNone)
                 continue;
             int alignment = gpGame->getAlignment(creature);
-            if (alignment != -1 && alliedAlignments[alignment]) {
-                total += akCreatureTypeTraits[creature].AI_value
-                         * townArmy.numTroops[townSlot];
-            }
+            if (alignment == -1 || !alliedAlignments[alignment])
+                continue;
+            total += akCreatureTypeTraits[creature].AI_value
+                     * townArmy.numTroops[townSlot];
         }
     }
 
-    return type_might_artifact::get_value(owner, equipped, exact)
-        + total * 5 / 100;
+    return total * 5 / 100
+        + type_might_artifact::get_value(owner, equipped, exact);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -5467,12 +5558,12 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
                                                bool equipped,
                                                bool exact) const
 {
-    if (owner->get_secondary_skill(eSecSkillNecromancy) == eMasteryNone)
+    if (owner->SSLevel[eSecSkillNecromancy] == eMasteryNone)
         return type_base_necromancy_artifact::get_value(
             owner, equipped, exact);
 
     TCreatureType creature;
-    switch (owner->get_secondary_skill(eSecSkillNecromancy)) {
+    switch (owner->SSLevel[eSecSkillNecromancy]) {
     case eMasteryBasic:
         creature = eCreatureWalkingDead;
         break;
@@ -5484,13 +5575,12 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
         break;
     }
 
-    float multiplier =
-        (static_cast<float>(akCreatureTypeTraits[creature].AI_value) -
-         static_cast<float>(akCreatureTypeTraits[eCreatureSkeleton].AI_value)) /
-        static_cast<float>(akCreatureTypeTraits[eCreatureSkeleton].AI_value);
-    long value = type_base_necromancy_artifact::get_value(
-        owner, equipped, exact);
-    return static_cast<long>(value * multiplier);
+    float skeletonValue = akCreatureTypeTraits[eCreatureSkeleton].AI_value;
+    float creatureValue = akCreatureTypeTraits[creature].AI_value;
+    float multiplier = (creatureValue - skeletonValue) / skeletonValue;
+    return static_cast<long>(type_base_necromancy_artifact::get_value(
+                                 owner, equipped, exact)
+                             * multiplier);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -5523,21 +5613,18 @@ long type_statue_of_legion_artifact::get_value(
     const hero* owner, bool, bool) const
 {
     long total = 0;
-    playerData* player = &gpGame->player[owner->playerOwner];
+    int playerId = owner->playerOwner;
+    playerData* player = &gpGame->player[playerId];
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         const town* currentTown =
             gpGame->GetTown(player->towns[townIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_COUNT; ++dwelling) {
-            if (!(currentTown->get_building_mask()
-                  & bitNumber[DWELLING_0_ID + dwelling])) {
+            if (!currentTown->HasBuilding(DWELLING_0_ID + dwelling, true))
                 continue;
-            }
 
             int dwellingSlot = dwelling;
-            if (currentTown->get_building_mask()
-                & bitNumber[DWELLING_0_UPG_ID + dwelling]) {
+            if (currentTown->HasBuilding(DWELLING_0_UPG_ID + dwelling, true))
                 dwellingSlot += TOWN_DWELLING_COUNT;
-            }
             TCreatureType creature = gDwellingType[currentTown->townType][dwellingSlot];
             long growth = akCreatureTypeTraits[creature].growthRate;
             growth += currentTown->get_castle_growth_bonus(creature);
@@ -5749,28 +5836,29 @@ MAC_ADDRESS(0x038ffc, 0x100)
 DC_LOC(5792, 33)
 static long remove_negative_artifacts(hero* our_hero)
 {
+    int slot;
     type_artifact artifact(eArtifactNone);
+    long value;
     long bestValue = get_full_value(our_hero);
     if (our_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         return bestValue;
 
     // Quirk: this scan, add_artifact's and AI_swap_artifacts' stop at the
     // spellbook, so Complete's fifth misc slot (after it) is never considered.
-    for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
+    for (slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = our_hero->get_artifact(TArtifactSlot(slot));
-        if (artifact.type != eArtifactNone) {
-            our_hero->remove_artifact(TArtifactSlot(slot));
-            long value = get_full_value(our_hero);
-            if (value <= bestValue) {
-                our_hero->equip_artifact(artifact, slot);
-            } else {
-                our_hero->add_to_backpack(artifact, -1);
-                bestValue = value;
-                if (our_hero->get_number_in_backpack(true)
-                    >= HERO_BACKPACK_CAPACITY) {
-                    return bestValue;
-                }
-            }
+        if (artifact.type == eArtifactNone)
+            continue;
+        our_hero->remove_artifact(TArtifactSlot(slot));
+        value = get_full_value(our_hero);
+        if (value <= bestValue) {
+            our_hero->equip_artifact(artifact, slot);
+        } else {
+            our_hero->add_to_backpack(artifact, -1);
+            bestValue = value;
+            if (our_hero->get_number_in_backpack(true)
+                >= HERO_BACKPACK_CAPACITY)
+                return bestValue;
         }
     }
     return bestValue;
@@ -5784,29 +5872,32 @@ static long get_full_value(const hero* our_hero)
 {
     type_spellvalue caster(our_hero);
     long value = 0;
+    long morale;
+    long luck;
+    int i;
+    TCreatureType creature;
+    unsigned char hasAlliance;
+    int slot;
 
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        TCreatureType creature = our_hero->heroArmy.armies[i];
-        if (creature != eCreatureNone) {
-            unsigned char hasAlliance;
-            if (our_hero->playerOwner >= 0)
-                hasAlliance = gpGame->player[our_hero->playerOwner]
-                                  .hasGivenArtifact(eArtifactAngelicAlliance);
-            else
-                hasAlliance = our_hero->IsWieldingArtifact(
-                    eArtifactAngelicAlliance);
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        creature = our_hero->heroArmy.armies[i];
+        if (creature == eCreatureNone)
+            continue;
+        if (our_hero->playerOwner >= 0)
+            hasAlliance = gpGame->player[our_hero->playerOwner]
+                              .hasGivenArtifact(eArtifactAngelicAlliance);
+        else
+            hasAlliance = our_hero->IsWieldingArtifact(
+                eArtifactAngelicAlliance);
 
-            long morale = our_hero->heroArmy.GetArmyMorale(
-                i, our_hero, NULL, -1, hasAlliance, true);
-            long luck = our_hero->heroArmy.GetArmyLuck(
-                i, our_hero, NULL, -1, true);
-            value = static_cast<long>(
-                (AI_value_of_morale(0, morale) + 1.0) *
-                    (AI_value_of_luck(0, luck) + 1.0) *
-                    (akCreatureTypeTraits[creature].AI_value *
-                     our_hero->heroArmy.numTroops[i]) +
-                value);
-        }
+        morale = our_hero->heroArmy.GetArmyMorale(
+            i, our_hero, NULL, -1, hasAlliance, true);
+        luck = our_hero->heroArmy.GetArmyLuck(
+            i, our_hero, NULL, -1, true);
+        value += akCreatureTypeTraits[creature].AI_value
+                 * our_hero->heroArmy.numTroops[i]
+                 * (AI_value_of_morale(0, morale) + 1.0)
+                 * (AI_value_of_luck(0, luck) + 1.0);
     }
 
     value = static_cast<long>(
@@ -5818,7 +5909,7 @@ static long get_full_value(const hero* our_hero)
     // DC 0x37758 constructs this artifact with -1 before the slot loop; its
     // initial value is dead, but the source lifetime spans the loop.
     type_artifact artifact(eArtifactNone);
-    for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         artifact = our_hero->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone)
             value += AI_get_value_of_artifact(artifact, our_hero, true, true);
@@ -5839,19 +5930,23 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
         return false;
 
     type_artifact old_artifact(eArtifactNone);
+    int slot;
     int bestSlot = THeroScreenWindow::ARTIFACT_SLOT_COUNT;
     long best_value;
-    long best_source_value;
-    bool best_is_swap;
+    long newValue;
     long newSourceValue = 0;
+    long value;
+    long best_source_value;
+    bool is_swap;
+    bool best_is_swap;
 
-    for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
+    for (slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         if (!our_hero->canReplaceArtifactInSlot(artifact.type, slot))
             continue;
 
         old_artifact = our_hero->get_artifact(TArtifactSlot(slot));
-        long value = 0;
-        bool is_swap = false;
+        is_swap = false;
+        value = 0;
         if (source_value)
             newSourceValue = *source_value;
 
@@ -5863,15 +5958,15 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
                 source_hero->equip_artifact(old_artifact, source_slot);
                 newSourceValue = get_full_value(source_hero);
                 if (newSourceValue > *source_value) {
-                    value = newSourceValue - *source_value;
                     is_swap = true;
+                    value += newSourceValue - *source_value;
                 }
                 source_hero->remove_artifact(TArtifactSlot(source_slot));
             }
         }
 
         our_hero->equip_artifact(artifact, slot);
-        long newValue = get_full_value(our_hero);
+        newValue = get_full_value(our_hero);
         value += newValue - base_value;
         our_hero->remove_artifact(TArtifactSlot(slot));
         if (old_artifact.type != eArtifactNone)
@@ -5912,32 +6007,36 @@ MAC_ADDRESS(0x0393fc, 0x164)
 DC_LOC(5967, 41)
 void AI_swap_artifacts(hero* source, hero* dest)
 {
+    long sourceValue;
+    long dest_value;
+    int slot;
     type_artifact artifact(eArtifactNone);
-    long sourceValue = remove_negative_artifacts(source);
-    long dest_value = remove_negative_artifacts(dest);
+    long new_source_value;
+    int backpackSlot;
 
-    for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
+    sourceValue = remove_negative_artifacts(source);
+    dest_value = remove_negative_artifacts(dest);
+    for (slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = source->get_artifact(TArtifactSlot(slot));
-        if (artifact.type != eArtifactNone) {
-            source->remove_artifact(TArtifactSlot(slot));
-            long new_source_value = get_full_value(source);
-            if (add_artifact(dest, artifact, dest_value, source, slot,
-                             &new_source_value,
-                             sourceValue - new_source_value)) {
-                sourceValue = new_source_value;
-            } else {
-                source->equip_artifact(artifact, -1);
-            }
-        }
+        if (artifact.type == eArtifactNone)
+            continue;
+        source->remove_artifact(TArtifactSlot(slot));
+        new_source_value = get_full_value(source);
+        if (add_artifact(dest, artifact, dest_value, source, slot,
+                         &new_source_value,
+                         sourceValue - new_source_value))
+            sourceValue = new_source_value;
+        else
+            source->equip_artifact(artifact, -1);
     }
 
-    int backpackSlot = source->get_last_backpack_index() + 1;
+    backpackSlot = source->get_last_backpack_index() + 1;
     while (backpackSlot-- > 0) {
         artifact = source->get_backpack(backpackSlot);
-        if (artifact.type != eArtifactNone
-            && add_artifact(dest, artifact, dest_value, NULL, 19, NULL, 0)) {
+        if (artifact.type == eArtifactNone)
+            continue;
+        if (add_artifact(dest, artifact, dest_value, NULL, 19, NULL, 0))
             source->remove_backpack_artifact(backpackSlot);
-        }
     }
 }
 
@@ -5991,11 +6090,12 @@ type_AI_initializer::type_AI_initializer()
         105, 1, 106, 1, 107, 50, 108, 10, 109, 10, 110, 1,
         111, 50, 112, 10, 113, 50, 0, 0
     };
+    int i;
     memset(g_oneUseFlags, 0, sizeof(g_oneUseFlags));
-    for (int event = 0; const_one_use_events[event]; ++event)
-        g_oneUseFlags[event] = 1;
+    for (i = 0; const_one_use_events[i]; ++i)
+        g_oneUseFlags[i] = 1;
     memset(AI_event_visibility_values, 0, sizeof(AI_event_visibility_values));
-    for (int i = 0; const_visibility_values[i]; ++i) {
+    for (i = 0; const_visibility_values[i]; ++i) {
         int event = const_visibility_values[i++];
         AI_event_visibility_values[event] = const_visibility_values[i];
     }
