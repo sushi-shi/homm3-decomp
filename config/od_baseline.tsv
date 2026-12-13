@@ -5118,7 +5118,7 @@ game	?ComputeDailyGold@game@@QAEHH_N@Z	100.0000	100.0000	100.0000	0x0054ddf0	pai
 game	?ComputeUALoc@@YIXH@Z	100.0000	100.0000	100.0000	0x0053d580	paired	tokens1:c95a39795b87
 game	?ConvertObject@game@@QAEXPAVNewmapCell@@@Z	100.0000	100.0000	100.0000	0x005510e0	paired	tokens1:3b931aec7062
 game	?CreateBoat@game@@QAEHHHHH_NC@Z	74.0741	74.0741	74.0741	0x0053d960	paired	tokens1:3f25a2c3c0bb
-game	?CreateMsg@CGameTransmitMainMsg@@SIPAV1@K@Z	81.8182	81.8182	81.8182	0x00554720	paired	-
+game	?CreateMsg@CGameTransmitMainMsg@@SIPAV1@K@Z	62.5000	81.8182	81.8182	0x00554720	paired	-
 game	?CreateTownHeroes@game@@QAEXPAW4THeroID@@@Z	100.0000	100.0000	100.0000	0x00551ba0	paired	tokens1:0d4d39605c2d
 game	?DoNewTurn@game@@QAEXXZ	86.8421	86.8421	86.8421	0x00555b90	paired	tokens1:ef4e0fb8e3fc
 game	?ExperienceValueOfStack@game@@QAEHPBVarmyGroup@@PBVhero@@@Z	100.0000	100.0000	100.0000	0x00552060	paired	tokens1:cea26f3fa64a
@@ -5165,7 +5165,7 @@ game	?HasCapitol@playerData@@QAE_NXZ	100.0000	100.0000	100.0000	0x0053b920	paire
 game	?HasMobileHero@playerData@@QAE_NXZ	100.0000	100.0000	100.0000	0x0053cee0	paired	tokens1:a52e2abb5a3b
 game	?HeroIDToHeroPos@game@@QAEHPAVplayerData@@H@Z	100.0000	100.0000	100.0000	0x00556380	paired	-
 game	?Init@playerData@@QAEXXZ	79.5918	79.5918	79.5918	0x0053b750	paired	tokens1:c6bba83ff461
-game	?InitRandomArtifacts@game@@QAEXXZ	59.2105	59.2105	59.2105	0x005453b0	paired	tokens1:15ee0bded0df
+game	?InitRandomArtifacts@game@@QAEXXZ	100.0000	100.0000	100.0000	0x005453b0	paired	tokens1:a3c036f23639
 game	?Initialize@generator@@QAEXJ@Z	48.6111	48.6111	48.6111	0x00539660	paired	tokens1:f20e48bbd041
 game	?InitializeRandomTavernText@@YI_NXZ	100.0000	100.0000	100.0000	0x00538e80	paired	tokens1:42d159e87a9f
 game	?InsertObject@game@@QAEXHHHHHH@Z	100.0000	100.0000	100.0000	0x00550f50	paired	tokens1:cf19c030524a
@@ -5390,7 +5390,7 @@ game	?_Xran@?$bitset@$0IA@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x00566930	pai
 game	?_Xran@?$bitset@$0IB@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x004febf0	paired	-
 game	?_Xran@?$bitset@$0JM@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x005600b0	paired	-
 game	?_Xran@?$bitset@$0M@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x00566790	paired	-
-game	?add_garrison_hero@playerData@@QAE_NPAVtown@@@Z	51.9481	51.9481	51.9481	0x0053b9a0	paired	tokens1:56d46e52a274
+game	?add_garrison_hero@playerData@@QAE_NPAVtown@@@Z	100.0000	100.0000	100.0000	0x0053b9a0	paired	tokens1:3ee9d96a72f7
 game	?allocate@?$allocator@PAVCSprite@@@std@@QAEPAPAVCSprite@@IPBX@Z	100.0000	100.0000	100.0000	0x00442e30	paired	-
 game	?allocate@?$allocator@UMonsterIdentifier@game@@@std@@QAEPAUMonsterIdentifier@game@@IPBX@Z	100.0000	100.0000	100.0000	0x00561e90	paired	-
 game	?allocate@?$allocator@USign@@@std@@QAEPAUSign@@IPBX@Z	100.0000	100.0000	100.0000	0x00560460	paired	-
@@ -5692,7 +5692,7 @@ game	?resize@?$vector@Vgenerator@@V?$allocator@Vgenerator@@@std@@@std@@QAEXIABVg
 game	?resize@?$vector@Vmine@@V?$allocator@Vmine@@@std@@@std@@QAEXIABVmine@@@Z	100.0000	100.0000	100.0000	0x0055a490	ambiguous	-
 game	?resize@?$vector@Vtown@@V?$allocator@Vtown@@@std@@@std@@QAEXIABVtown@@@Z	100.0000	100.0000	100.0000	0x0055a150	paired	-
 game	?resize@?$vector@W4TArtifact@@V?$allocator@W4TArtifact@@@std@@@std@@QAEXIABW4TArtifact@@@Z	100.0000	100.0000	100.0000	0x005656c0	paired	-
-game	?save@SGameSetupOptions@@QAEHPAVTAbstractFile@@@Z	97.2973	97.2973	97.2973	0x00541550	paired	tokens1:fc896b991c05
+game	?save@SGameSetupOptions@@QAEHPAVTAbstractFile@@@Z	99.2366	99.2366	99.2366	0x00541550	paired	tokens1:121f615192a4
 game	?save@generator@@QAE_NPAVTAbstractFile@@@Z	46.1538	46.1538	46.1538	0x005392e0	paired	tokens1:907e79ac3c0c
 game	?save@playerData@@QAEHPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0x0053c300	paired	tokens1:d354cd18e16e
 game	?save@type_creature_bank@@QAE_NPAX@Z	30.7692	30.7692	30.7692	0x0053f290	paired	-
