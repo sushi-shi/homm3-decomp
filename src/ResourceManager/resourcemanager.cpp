@@ -154,6 +154,16 @@ int ResourceManager::t_stdio_file_adapter::read(void* data, int size)
     return fread(data, 1, size, m_file);
 }
 
+// SoD 3.1 keeps each adapter's read and write together. The vtable slots
+// at 0x7c9964 lead to 0x63ee60 and 0x63eea0, those at 0x7c9974 to
+// 0x63eec0 and 0x63ef00. Complete shares both writes and
+// CHeroWindowEx::OnWidgetDeselect at 0x559140.
+VA(0x00559140, 0x5)
+int ResourceManager::t_stdio_file_adapter::write(const void*, int)
+{
+    return 0;
+}
+
 VA(0x00559110, 0x21)
 MAC_ADDRESS(0x151ef4, 0x44)  // LOD adapter vtable slot 1
 int ResourceManager::t_lod_file_adapter::read(void* data, int size)
@@ -161,21 +171,10 @@ int ResourceManager::t_lod_file_adapter::read(void* data, int size)
     return m_lodFile->read(data, size) ? 0 : size;
 }
 
-// The two `write` bodies are defined here, behind the reads: retail keeps
-// the one surviving copy (they fold, and CHeroWindowEx::OnWidgetDeselect
-// folds into it) at 0x559140, directly behind the LOD read (0x559110) and
-// ahead of the slot table's initializer (0x559150); the map editor has the
-// same run (reads 0x4dac60 and 0x4dac80, write 0x4daca0, initializer
-// 0x4dacc0), and Mac's body follows its LOD read (0x151ef4+0x44). A body
-// written in the class comes out with the vtable instead, behind the first
-// function that constructs an adapter (0x55aa50 here before this). Which of
-// the two the linker keeps is not visible: both orders give this image.
-VA(0x00559140, 0x5)
-int ResourceManager::t_stdio_file_adapter::write(const void*, int)
-{
-    return 0;
-}
-
+// Only this copy can follow the LOD read and precede the initializer
+// (0x559110, 0x559140, 0x559150 in the game and 0x4dac80, 0x4daca0,
+// 0x4dacc0 in the map editor). An in-class definition comes out behind
+// the first function that constructs the adapter, much later at 0x55aa50.
 MAC_ADDRESS(0x151f38, 0x8)  // one Mac vtable names it (1:0x4cc6c), behind the LOD read
 int ResourceManager::t_lod_file_adapter::write(const void*, int)
 {

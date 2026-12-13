@@ -144,7 +144,7 @@ retail	module	symbol	size	relocs
 0x558350	remote.obj	??1?$CAutoArray@VCDPlaySession@@@@UAE@XZ	96	3
 0x558410	remote.obj	?Add@?$CAutoArray@VCDPlayPlayer@@@@UAE_NPAVCDPlayPlayer@@@Z	128	2
 0x5586d0	remote.obj	??0const_iterator@?$deque@PAVCNetMsg@@V?$allocator@PAVCNetMsg@@@std@@@std@@QAE@PAPAVCNetMsg@@PAPAPAV3@@Z	48	0
-0x559140	resourcemanager.obj	?write@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\src\ResourceManager\resourcemanager.cpp210562102@ResourceManager@@UAEHPBXH@Z	16	0
+0x559140	resourcemanager.obj	?write@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\src\ResourceManager\resourcemanager.cpp210562102@ResourceManager@@UAEHPBXH@Z	16	0
 0x55a7d0	resourcemanager.obj	??_Gt_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\src\ResourceManager\resourcemanager.cpp210562102@ResourceManager@@UAEPAXI@Z	48	2
 0x55eda0	rmg_river.obj	??1TRiverOp@@UAE@XZ	16	1
 0x55edc0	rmg_river.obj	?_setCellInfo@TRiverOp@@UAEXABV?$TPoint@I@@ABUTCellInfo@TMapLineFilter@@@Z	64	0

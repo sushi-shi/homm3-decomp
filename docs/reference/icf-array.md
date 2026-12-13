@@ -439,6 +439,31 @@ to the preceding one. With diagnostic section order and stock sorting
 the minimum changes rose from 126 to 130 while the number of ordered
 selections halved to 1,080,721,145,856.
 
+### The resource adapters
+
+**Reconstructed.** In the 041b7a0bf stock array, swap slots 5380
+and 5381 (`move resourcemanager.obj 8 6`, where 6 is the section
+to insert after). SoD's stdio read and write slots at 0x7c9964 and
+0x7c9968 resolve through the incremental link thunks to 0x63ee60
+and 0x63eea0. The LOD pair at 0x7c9974 and 0x7c9978 resolves to
+0x63eec0 and 0x63ef00. The two read implementations identify the
+tables independently of the order of the identical writes.
+
+Complete has both read slots at 0x641138 and 0x64112c pointing
+to 0x5590f0 and 0x559110. Both write slots point to 0x559140.
+Restoring SoD order leaves only the LOD write in the right gap.
+This agrees with the editor placements and Mac's contiguous LOD
+pair at 0x151ef4 and 0x151f38. The game still compares the shared
+body through the stdio definition. The diagnostic survivor is LOD.
+
+Recompiling this unit kept all 606 named COFF function bodies
+byte-identical across the three images (200, 203, 203). All 291
+tracked matches held. With the saved library loads, the compiled
+stock input agrees with the predicted sequence of keys and symbols
+at all 8,871 slots. Stock sorting still picks stdio. The only two
+winner changes are at 0x4cef80 and 0x4cf730. This is a replay,
+without a new executable comparison.
+
 ## Searching order and emission together
 
 `--solve` searches the saved array without invoking CL or LINK. It stops
