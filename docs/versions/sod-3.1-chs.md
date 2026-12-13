@@ -117,6 +117,20 @@ The shared source uses `#ifndef _DEBUG` around the reload. That guard
 is provisional. The available controls distinguish the two paths but
 cannot separate a debug build choice from a localization change.
 
+## Adventure chat [Unclassified]
+
+In Chinese SoD 3.1 the adventure chat handler passes the text to
+`CheckAdvCheatCode` at 0x41c94c immediately after constructing the
+string. The handler then compares the result with `gosolo`. This path
+has no multiplayer test before the scanner. Whether a multiplayer
+session can reach it under every game configuration remains unverified.
+
+English SoD 3.1 and Complete call `IsMultiplayer` at 0x402334 and skip
+the scanner call at 0x402340 when it returns true. English SoD 3.0
+(0x401734) and 3.2 (0x402334) have the same check. That rules out a
+general 3.1 to 3.2 change. The Chinese executable alone cannot tell
+us whether this was a debug setting or an edit to that release.
+
 ## Other observed differences
 
 These are comparisons of native images. Their presence here does not

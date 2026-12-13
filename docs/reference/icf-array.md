@@ -2101,3 +2101,19 @@ The minimum stock winner corrections stay at 119. In the Chinese
 projection the extra resize and the two retired disposal overloads give
 10,501 jumps against 10,468. The first body is 336 bytes late and the
 end is 6,880 bytes early. These are object replays with no new link.
+
+### Adventure window palette calls
+
+With the map readers above in place, the [file-local palette
+helper](od-structure.md#adventure-window-and-button-palettes) removes
+one (32, 3) contribution from `adventuremapwindow.obj` at input 43.
+The saved 1,400 library inputs and twelve provisional campaign moves
+are unchanged. The array now has 8,859 entries. All 5,508 ordered
+addresses still fit before sorting. The first pivot returns to index
+4,429 and selects the same constructor. The minimum number of stock
+winner changes falls from 119 to 110. Of these, 93 are already forced
+in groups below the first pivot.
+
+This measures the effect of the source change on the simulated sort.
+The direct SoD calls and the absence of a jump entry independently
+support the change. The lower count depends on the rest of the array.
