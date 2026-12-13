@@ -667,26 +667,20 @@ MAC_ADDRESS(0x1b3664, 0x104)
 DC_LOC(1020, 30)
 void town::View(int bAlreadyFaded)
 {
-    int threshold = giHighMemBuffer + 0x514;
     bEnteringTown = 1;
-    if (threshold > 0xb54)
+    if (giHighMemBuffer + 0x514 > 0xb54)
         gAdvDisposeLevel = 2;
-    else if (threshold > 0x320)
+    else if (giHighMemBuffer + 0x514 > 0x320)
         gAdvDisposeLevel = 1;
 
     gpTownManager->SetTown(this);
     gpExec->CallManager(gpTownManager);
 
-    town* viewedTown = gpTownManager->currTown;
-    int heroId = viewedTown->occupyingHero;
+    int heroId = gpTownManager->currTown->occupyingHero;
     if (heroId != -1) {
         hero* visitingHero = gpGame->GetHero(heroId);
-        if (visitingHero->playerOwner == giCurWatchPlayer) {
+        if (visitingHero->playerOwner == giCurWatchPlayer)
             gpAdvManager->SetHeroContext(visitingHero->id, 0, false, true);
-            gAdvDisposeLevel = 0;
-            bEnteringTown = 0;
-            return;
-        }
     }
     gAdvDisposeLevel = 0;
     bEnteringTown = 0;
@@ -699,13 +693,14 @@ DC_LOC(1058, 31)
 void town::Deallocate()
 {
     playerData* player = &gpGame->player[playerOwner];
+    int i;
     int slot = -1;
-    for (int i = 0; i < player->numTowns; i++) {
+    for (i = 0; i < player->numTowns; i++) {
         if (player->towns[i] == id)
             slot = i;
     }
-    for (int j = slot; j < player->numTowns - 1; j++)
-        player->towns[j] = player->towns[j + 1];
+    for (i = slot; i < player->numTowns - 1; i++)
+        player->towns[i] = player->towns[i + 1];
     player->towns[player->numTowns - 1] = -1;
     if (player->currTown == id)
         player->currTown = -1;
@@ -726,10 +721,9 @@ void town::remove_garrison_hero()
     if (garrisonHero < 0)
         return;
     hero* pGarrisonHero = gpGame->GetHero(garrisonHero);
-    int player = playerOwner;
     occupyingHero = garrisonHero;
     garrisonHero = -1;
-    PlaceInMap(pGarrisonHero->id, player, false);
+    PlaceInMap(pGarrisonHero->id, playerOwner, false);
 }
 
 // Exchanges the two resident heroes, removes the departing visitor from the
@@ -745,22 +739,19 @@ MAC_ADDRESS(0x1b3910, 0x1ac)  // anchor-global
 DC_LOC(1111, 34)
 void town::SwapHeroes()
 {
-    town* currentTown = this;
-    hero* pGarrisonHero = gpGame->GetHero(currentTown->garrisonHero);
-    hero* visitingHero = gpGame->GetHero(currentTown->occupyingHero);
+    hero* pGarrisonHero = gpGame->GetHero(garrisonHero);
+    hero* visitingHero = gpGame->GetHero(occupyingHero);
+    int i;
 
-    std::swap(currentTown->garrisonHero, currentTown->occupyingHero);
+    std::swap(garrisonHero, occupyingHero);
 
     int rosterIndex = gpCurPlayer->FindHero(visitingHero->id);
     gpGame->record_hide_hero(visitingHero, visitingHero->playerOwner, false);
     visitingHero->restore_cell();
 
-    {
-        CMCHideHero hideHero(visitingHero->id);
-        SendMapChange(&hideHero);
-    }
+    SendMapChange(&CMCHideHero(visitingHero->id));
 
-    for (int i = rosterIndex; i < gpCurPlayer->numHeroes - 1; ++i)
+    for (i = rosterIndex; i < gpCurPlayer->numHeroes - 1; ++i)
         gpCurPlayer->heroes[i] = gpCurPlayer->heroes[i + 1];
     --gpCurPlayer->numHeroes;
     gpCurPlayer->heroes[gpCurPlayer->numHeroes] = eHeroNone;
@@ -774,8 +765,7 @@ void town::SwapHeroes()
     }
 
     // Dreamcast town.cpp:1143 retains the ordinary town::PlaceInMap call.
-    int player = currentTown->playerOwner;
-    currentTown->PlaceInMap(pGarrisonHero->id, player, false);
+    PlaceInMap(pGarrisonHero->id, playerOwner, false);
 }
 
 // The array access and the DC-attested bitset reference assignment.
