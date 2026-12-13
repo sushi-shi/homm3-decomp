@@ -355,14 +355,16 @@ void generator::remove_bonus()
         return;
 
     playerData& player = gpGame->player[playerOwner];
+    town* currentTown = NULL;
     int alignment = gpGame->getAlignment(type[0]);
     if (alignment == eTownNeutral)
         return;
 
     for (long i = 0; i < player.numTowns; i++) {
-        town* currentTown = gpGame->GetTown(player.towns[i]);
-        if (currentTown->townType == alignment)
-            currentTown->change_generator_bonus(type[0], -1);
+        currentTown = gpGame->GetTown(player.towns[i]);
+        if (currentTown->townType != alignment)
+            continue;
+        currentTown->change_generator_bonus(type[0], -1);
     }
 }
 
@@ -1714,16 +1716,14 @@ MAC_ADDRESS(0x0cda7c, 0x128)  // hd-crossbuild + anchor-callee
 bool playerData::hasGivenArtifact(int artifact)
 {
     for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
-        hero* currentHero = gpGame->GetHero(heroes[heroIndex]);
-        if (currentHero->IsWieldingArtifact(artifact))
+        if (gpGame->GetHero(heroes[heroIndex])->IsWieldingArtifact(artifact))
             return true;
     }
 
     for (int townIndex = 0; townIndex < numTowns; townIndex++) {
         town* currentTown = gpGame->GetTown(towns[townIndex]);
         if (currentTown->garrisonHero >= 0) {
-            hero* currentHero = gpGame->GetHero(currentTown->garrisonHero);
-            if (currentHero->IsWieldingArtifact(artifact))
+            if (gpGame->GetHero(currentTown->garrisonHero)->IsWieldingArtifact(artifact))
                 return true;
         }
     }
@@ -8413,7 +8413,7 @@ void game::ConvertObject(NewmapCell* tempCell)
             strcpy(tempText, gResourceSpriteFilenames[tempCell->objectIndex]);
             break;
         case ARTIFACT:
-            sprintf(tempText, gArtifactSpritePrefix, tempCell->GetArtifactIndex());
+            sprintf(tempText, gArtifactSpritePrefix, tempCell->objectIndex);
             break;
         case MONSTER:
         case RANDOM_MONSTER: {
@@ -9929,10 +9929,10 @@ MAC_ADDRESS(0x0e42ec, 0xc4)
 DC_LOC(11188, 15)
 int game::GetNumThievesGuilds(int iWhichPlayer)
 {
+    town* thisTown;
     int iThievesGuilds = 0;
     for (int i = 0; i < player[iWhichPlayer].numTowns; i++) {
-        const game& gameState = *gpGame;
-        const town* thisTown = gameState.GetTown(player[iWhichPlayer].towns[i]);
+        thisTown = &gpGame->townPool[player[iWhichPlayer].towns[i]];
         if (thisTown->HasBuilding(TAVERN_ID, false) ||
             (thisTown->townType == TOWN_CASTLE &&
              thisTown->HasBuilding(EXTRA_1_ID, false))) {
@@ -10576,12 +10576,12 @@ MAC_ADDRESS(0x0e6d54, 0xe0)
 DC_LOC(11812, 14)
 type_point game::get_puzzle_origin() const
 {
-    type_point result(ultimateX - 9,
-                      ultimateY - 8,
-                      ultimateZ);
+    type_point result;
+    result.x = ultimateX - 9;
+    result.y = ultimateY - 8;
+    result.z = ultimateZ;
 
-    SRand(ultimateY * 81901
-          + ultimateX * 67843 + 79451);
+    SRand(ultimateX * 67843 + ultimateY * 81901 + 79451);
     // DC lines 11822/11823 call SRandom.
     result.x += SRandom(-2, 2);
     result.y += SRandom(-2, 2);

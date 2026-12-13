@@ -353,11 +353,11 @@ public:
         // DC netmsg.h:325 allocates a header plus payload through the scalar
         // operator new (??2 at 0x0bd14a). The byte buffer is zeroed before
         // the message subtype is assigned.
-        unsigned char* pTemp = static_cast<unsigned char*>(
-            ::operator new(sizeof(CGameTransmitMainMsg) + maxSize));
+        CGameTransmitMainMsg* pMsg;
+        unsigned char* pTemp =
+            new unsigned char[sizeof(CGameTransmitMainMsg) + maxSize];
         memset(pTemp, 0, sizeof(CGameTransmitMainMsg) + maxSize);
-        CGameTransmitMainMsg* pMsg =
-            static_cast<CGameTransmitMainMsg*>(static_cast<void*>(pTemp));
+        pMsg = static_cast<CGameTransmitMainMsg*>(static_cast<void*>(pTemp));
         pMsg->m_subType = RS_GAME_TRANSMIT_MAIN;
         return pMsg;
     }
@@ -371,8 +371,8 @@ public:
         // later ReceiveSaveGame call still uses the separately proven
         // GetData helper boundary.
         unsigned char* pTemp =
-            static_cast<unsigned char*>(static_cast<void*>(this))
-            + sizeof(CGameTransmitMainMsg);
+            static_cast<unsigned char*>(static_cast<void*>(this));
+        pTemp += sizeof(CGameTransmitMainMsg);
         memcpy(pTemp, pData, blockSize);
         m_size = GetSize();
     }
