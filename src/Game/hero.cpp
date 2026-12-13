@@ -2133,7 +2133,9 @@ TSecondarySkill get_skill_award(const hero* current_hero,
 // Mac retains this predicate and calls it from both level-up selection
 // paths; its original source spelling is unknown. SoD 3.1 /Od 0x56fb30 is
 // a file-local function taking the hero (cdecl, no incremental jump),
-// emitted behind CheckLevel.
+// emitted behind CheckLevel. hero.h still declares the old member, which
+// is why CheckLevel qualifies its call: removing that declaration alone
+// moves TCampaignBrief's constructor to CUR 99.82% in Complete (2026-12-13).
 MAC_ADDRESS(0x0f66a0, 0x50)
 static bool isLevelUpCampaignOverride(const hero* current_hero)
 {
@@ -2184,7 +2186,7 @@ void hero::CheckLevel()
             chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance;
         else
             chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance10P;
-        if (isLevelUpCampaignOverride(this)) {
+        if (::isLevelUpCampaignOverride(this)) {
             if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
                 chances = akHeroClassTraits[eClassBarbarian]
                               .m_gainPrimarySkillChance;
@@ -2473,7 +2475,11 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     TArtifact artifact = TArtifact(g_currentHero->get_artifact(slot).type);
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = g_currentHero->getLockedSlotCount(slotType);
+        // SoD 3.1 /Od 0x570180 reads this count through a hero member
+        // (0x570310, also called by swapManager::UpdateSlot). Adding that
+        // inline member to hero.h moves TCampaignBrief's constructor to
+        // CUR 99.82% in Complete (2026-12-13), so the field is read here.
+        unsigned int remaining = g_currentHero->m_lockedSlotCounts[slotType];
         if (remaining > 0) {
             const std::bitset<kNumArtifactSlots + 1>& slots =
                 aArtifactSlotMasks[slotType];

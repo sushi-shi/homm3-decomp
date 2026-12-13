@@ -588,9 +588,6 @@ public:
     // empty positions of the class with the lock (artifact frame 0x91).
     // Project spelling (retail-only member; was m_artifactSlotCounts).
     unsigned char m_lockedSlotCounts[15];  // +0x1c5
-    // SoD 3.1 /Od 0x570310, called by update_slot and
-    // swapManager::UpdateSlot. The name is inferred.
-    unsigned int getLockedSlotCount(int slotClass) const { return m_lockedSlotCounts[slotClass]; }
 
 private:
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
@@ -727,6 +724,9 @@ private:
     void update_spell_list();
 
 public:
+    // Mac retains one predicate body at 0xf66a0, called by both level-up paths.
+    // Its original source spelling is unknown.
+    bool isLevelUpCampaignOverride() const;
     // 0x4da720, hero.cpp:2147 in the Dreamcast roster (dc 0xcd17c) - the
     // no-argument level-up check advManager::TownEvent runs after each
     // combat it starts.
