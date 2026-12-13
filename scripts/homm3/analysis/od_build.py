@@ -1151,7 +1151,10 @@ OD_FLAGS = ["/Od", "/ZI", "/D_DEBUG"]
 DROP_FLAGS = {"/O2", "/O1", "/Ox", "/Ob1", "/Ob2", "/Oy-", "/Og", "/Oi", "/Ot", "/Os", "/Gy", "/Op"}
 #: The /Od project's default convention was __cdecl (Complete's is /Gr):
 #: its free functions and static members take every argument on the stack.
-CDECL_FLAGS = ["/D__fastcall="]
+#: zlib is the exception: the /Od bodies call it __fastcall (`@crc32@12` at
+#: 0x635900, `@compress2@20` at 0x636280, `@uncompress@16` at 0x6363b0), so
+#: its header declared that convention; `_fastcall` survives the define above.
+CDECL_FLAGS = ["/D__fastcall=", "/DZEXPORT=_fastcall"]
 
 
 def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, str, list[str], list[str]]]:
