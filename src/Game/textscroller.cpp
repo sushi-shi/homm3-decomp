@@ -76,22 +76,24 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
     : widget(newX, newY, w, h, -1, 1), m_fontFilename(fontName)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
+    int i;
     int lineY = this->y;
+    textWidget* lineWidget;
+    int visibleLines;
     m_background = NULL;
     textFont->fillLinesVector(text, width - 24, m_textLines);
 
-    int visibleLines = height / textFont->fs.height;
+    visibleLines = height / textFont->fs.height;
     if (m_textLines.size() <= visibleLines) {
         textFont->fillLinesVector(text, width - 3, m_textLines);
-        for (int pad = m_textLines.size(); pad < visibleLines; pad++)
+        for (i = m_textLines.size(); i < visibleLines; i++)
             m_textLines.push_back(std::string(""));
     }
 
-    textWidget* lineWidget;
-    for (int line = 0; line < visibleLines; line++) {
+    for (i = 0; i < visibleLines; i++) {
         lineWidget = new textWidget(
             this->x, lineY, width, textFont->fs.height,
-            m_textLines[line].c_str(), m_fontFilename, color, -1,
+            m_textLines[i].c_str(), m_fontFilename, color, -1,
             font::LEFT_JUSTIFIED, 0, 8);
         lineY += textFont->fs.height;
         m_lineWidgets.push_back(lineWidget);
@@ -163,7 +165,7 @@ int type_text_scroller::Main(message& msg)
             if (!m_background) {
                 m_background = new Bitmap16Bit(width, height);
                 m_background->Grab(gpWindowManager->screenBitmap,
-                    x + parentWindow->x, y + parentWindow->y);
+                    parentWindow->x + x, parentWindow->y + y);
             }
             break;
         case WIDGET_SET_STATUS:
@@ -193,16 +195,16 @@ void type_text_scroller::refresh(int firstLine)
 {
     m_background->Draw(0, 0, width - 16, height,
                      gpWindowManager->screenBitmap,
-                     x + parentWindow->x, y + parentWindow->y,
+                     parentWindow->x + x, parentWindow->y + y,
                      false);
 
     for (unsigned int i = 0; i < m_lineWidgets.size(); i++) {
         textWidget* lineWidget = m_lineWidgets[i];
-        lineWidget->SetText(m_textLines[firstLine + i].c_str());
+        lineWidget->SetText(m_textLines[i + firstLine].c_str());
         lineWidget->Draw();
     }
 
-    gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y,
+    gpWindowManager->UpdateScreen(parentWindow->x + x, parentWindow->y + y,
                                   width, height);
 }
 
@@ -217,14 +219,14 @@ MAC_ADDRESS(0x25b8d8, 0x1dc)  // anchor-callee (font::FillLinesVector) + slider 
 void type_text_scroller::setText(const char* text)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
+    unsigned int i;
     m_textLines.clear();
     textFont->fillLinesVector(text, width - 24, m_textLines);
 
     if (m_textLines.size() <= m_lineWidgets.size()) {
         m_textLines.clear();
         textFont->fillLinesVector(text, width - 3, m_textLines);
-        for (unsigned int pad = m_textLines.size();
-             pad < m_lineWidgets.size(); pad++)
+        for (i = m_textLines.size(); i < m_lineWidgets.size(); i++)
             m_textLines.push_back(std::string(""));
         m_textSlider->SetState(0);
         m_textSlider->SetResolution(1);
@@ -237,7 +239,7 @@ void type_text_scroller::setText(const char* text)
         m_textSlider->SetState(0);
     }
 
-    for (unsigned int i = 0; i < m_lineWidgets.size(); i++)
+    for (i = 0; i < m_lineWidgets.size(); i++)
         m_lineWidgets[i]->SetText(m_textLines[i].c_str());
     ResourceManager::Dispose(textFont);
 }
