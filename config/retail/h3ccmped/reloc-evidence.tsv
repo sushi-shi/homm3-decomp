@@ -3,7 +3,7 @@
 # belong in the image's reviewed tables, never in these rows.
 # generator: homm3.census
 # exe: h3ccmped.exe sha256=93e98214c1d21d320281f3ef6b8db5bb2ab5a1056b84bf0cf34815d01f7533c1 size=1212416
-# date: 2026-11-24
+# date: 2026-12-13
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 site_rva	value	channel	detail	target_class	ctx	disposition
 0x1023	0x4801c8	code	push	code-interior	-	kept
@@ -8885,7 +8885,7 @@ site_rva	value	channel	detail	target_class	ctx	disposition
 0x6844f	0x487480	code	call	data	-	kept
 0x6845d	0x47b178	code	push	code-start	-	kept
 0x68462	0x4cc2f4	code	mov	data	-	kept
-0x6849a	0x4e0000	code	or	data	-	kept
+0x6849a	0x4e0000	code	or	data	fixed NAFXCW:wincore.obj#308+0x5e	dropped
 0x684c5	0x487524	code	mov	data	-	kept
 0x68518	0x4874f0	code	call	data	-	kept
 0x68526	0x487524	code	call	data	-	kept
@@ -9345,9 +9345,9 @@ site_rva	value	channel	detail	target_class	ctx	disposition
 0x6dea0	0x4871cc	code	call	data	-	kept
 0x6dec2	0x487334	code	call	data	-	kept
 0x6ded1	0x487430	code	mov	data	-	kept
-0x6def4	0x400000	code	test	unmapped	-	dropped
+0x6def4	0x400000	code	test	unmapped	fixed NAFXCW:wingdi.obj#196+0x27	dropped
 0x6df0d	0x48740c	code	mov	data	-	kept
-0x6df30	0x400000	code	test	unmapped	-	dropped
+0x6df30	0x400000	code	test	unmapped	fixed NAFXCW:wingdi.obj#199+0x27	dropped
 0x6df58	0x4870dc	code	call	data	-	kept
 0x6df65	0x4870d8	code	call	data	-	kept
 0x6df80	0x487330	code	mov	data	-	kept
@@ -9640,8 +9640,8 @@ site_rva	value	channel	detail	target_class	ctx	disposition
 0x731e1	0x4cc504	code	mov	data	-	kept
 0x731ef	0x4cc500	code	mov	data	-	kept
 0x731fc	0x4cc504	code	mov	data	-	kept
-0x73211	0x400001	code	and	unmapped	-	dropped
-0x73217	0x400000	code	cmp	unmapped	-	dropped
+0x73211	0x400001	code	and	unmapped	fixed NAFXCW:barcore.obj#105+0x9	dropped
+0x73217	0x400000	code	cmp	unmapped	fixed NAFXCW:barcore.obj#105+0xf	dropped
 0x73234	0x4cc51c	code	push	data	-	kept
 0x7323c	0x4cc520	code	push	data	-	kept
 0x73259	0x4cc51c	code	push	data	-	kept
@@ -9650,10 +9650,10 @@ site_rva	value	channel	detail	target_class	ctx	disposition
 0x7329d	0x4cc504	code	mov	data	-	kept
 0x732ab	0x4cc500	code	mov	data	-	kept
 0x732ba	0x4cc504	code	mov	data	-	kept
-0x732e4	0x400001	code	and	unmapped	-	dropped
-0x732ea	0x400000	code	cmp	unmapped	-	dropped
-0x73311	0x400001	code	and	unmapped	-	dropped
-0x73317	0x400000	code	cmp	unmapped	-	dropped
+0x732e4	0x400001	code	and	unmapped	fixed NAFXCW:barcore.obj#108+0x63	dropped
+0x732ea	0x400000	code	cmp	unmapped	fixed NAFXCW:barcore.obj#108+0x69	dropped
+0x73311	0x400001	code	and	unmapped	fixed NAFXCW:barcore.obj#108+0x90	dropped
+0x73317	0x400000	code	cmp	unmapped	fixed NAFXCW:barcore.obj#108+0x96	dropped
 0x73352	0x487034	code	call	data	-	kept
 0x7335b	0x487010	code	call	data	-	kept
 0x73370	0x4b7858	code	push	data	-	kept
@@ -10384,7 +10384,7 @@ site_rva	value	channel	detail	target_class	ctx	disposition
 0x7c0a6	0x48e42c	code	mov	data	-	kept
 0x7c103	0x485414	code	mov	code-interior	-	kept
 0x7c115	0x48e42c	code	mov	data	-	kept
-0x7c1b6	0x40ffff	code	and	code-interior	-	kept
+0x7c1b6	0x40ffff	code	and	code-interior	fixed NAFXCW:bartool.obj#45+0x1e	dropped
 0x7c1e5	0x487458	code	call	data	-	kept
 0x7c207	0x48e260	code	push	literal-start	-	kept
 0x7c286	0x4874e4	code	call	data	-	kept
@@ -10401,7 +10401,7 @@ site_rva	value	channel	detail	target_class	ctx	disposition
 0x7c5f5	0x4cc54c	code	cmp	data	-	kept
 0x7c637	0x485428	code	mov	code-interior	-	kept
 0x7c649	0x48e664	code	mov	data	-	kept
-0x7c69d	0x40ffff	code	and	code-interior	-	kept
+0x7c69d	0x40ffff	code	and	code-interior	fixed NAFXCW:barstat.obj#34+0x16	dropped
 0x7c6cd	0x487458	code	call	data	-	kept
 0x7c6e8	0x48e270	code	push	literal-interior	-	kept
 0x7c6f9	0x4cc54c	code	cmp	data	-	kept

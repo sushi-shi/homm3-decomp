@@ -3,7 +3,7 @@
 # belong in the image's reviewed tables, never in these rows.
 # generator: homm3.census
 # exe: h3ccmped.exe sha256=93e98214c1d21d320281f3ef6b8db5bb2ab5a1056b84bf0cf34815d01f7533c1 size=1212416
-# date: 2026-11-24
+# date: 2026-12-13
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 site_rva	kind
 0x1023	dir32
@@ -8885,7 +8885,6 @@ site_rva	kind
 0x6844f	dir32
 0x6845d	dir32
 0x68462	dir32
-0x6849a	dir32
 0x684c5	dir32
 0x68518	dir32
 0x68526	dir32
@@ -10376,7 +10375,6 @@ site_rva	kind
 0x7c0a6	dir32
 0x7c103	dir32
 0x7c115	dir32
-0x7c1b6	dir32
 0x7c1e5	dir32
 0x7c207	dir32
 0x7c286	dir32
@@ -10393,7 +10391,6 @@ site_rva	kind
 0x7c5f5	dir32
 0x7c637	dir32
 0x7c649	dir32
-0x7c69d	dir32
 0x7c6cd	dir32
 0x7c6e8	dir32
 0x7c6f9	dir32

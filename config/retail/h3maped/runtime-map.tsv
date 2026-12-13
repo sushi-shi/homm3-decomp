@@ -3,7 +3,7 @@
 # belong in the image's reviewed tables, never in these rows.
 # generator: homm3.census
 # exe: h3maped.exe sha256=4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37 size=2134016
-# date: 2026-11-23
+# date: 2026-12-13
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	name	library	member
 0x16fd	?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z	LIBCPMT	ios.obj
@@ -1038,7 +1038,7 @@ rva	name	library	member
 0xfe54d	??0CTime@@QAE@ABU_FILETIME@@H@Z	NAFXCW	timecore.obj
 0xfe599	?GetLocalTm@CTime@@QBEPAUtm@@PAU2@@Z	NAFXCW	timecore.obj
 0xfe5c8	?GetMessageMap@CToolBarCtrl@@MBEPBUAFX_MSGMAP@@XZ	NAFXCW	winctrl2.obj
-0xfe5ce	?Create@CSliderCtrl@@QAEHKABUtagRECT@@PAVCWnd@@I@Z	NAFXCW	winctrl2.obj
+0xfe5ce	?Create@CToolBarCtrl@@QAEHKABUtagRECT@@PAVCWnd@@I@Z	NAFXCW	winctrl2.obj
 0xfe5ff	??1CToolBarCtrl@@UAE@XZ	NAFXCW	winctrl2.obj
 0xfe637	?AddBitmap@CToolBarCtrl@@QAEHHPAVCBitmap@@@Z	NAFXCW	winctrl2.obj
 0xfe66b	?OnCreate@CToolBarCtrl@@IAEHPAUtagCREATESTRUCTA@@@Z	NAFXCW	winctrl2.obj
@@ -1246,7 +1246,7 @@ rva	name	library	member
 0x102628	?GetDescendantWindow@CWnd@@SGPAV1@PAUHWND__@@HH@Z	NAFXCW	wincore.obj
 0x1026a1	?SendMessageToDescendants@CWnd@@SGXPAUHWND__@@IIJHH@Z	NAFXCW	wincore.obj
 0x10271e	?GetScrollBarCtrl@CWnd@@UBEPAVCScrollBar@@H@Z	NAFXCW	wincore.obj
-0x102723	?GetScrollRange@CWnd@@QBEXHPAH0@Z	NAFXCW	wincore.obj
+0x102723	?SetScrollPos@CWnd@@QAEHHHH@Z	NAFXCW	wincore.obj
 0x102753	?GetScrollPos@CWnd@@QBEHH@Z	NAFXCW	wincore.obj
 0x10277b	?SetScrollInfo@CWnd@@QAEHHPAUtagSCROLLINFO@@H@Z	NAFXCW	wincore.obj
 0x1027c8	?GetScrollInfo@CWnd@@QAEHHPAUtagSCROLLINFO@@I@Z	NAFXCW	wincore.obj
@@ -2326,7 +2326,6 @@ rva	name	library	member
 0x11ac19	??1_AFX_CTL3D_THREAD@@UAE@XZ	NAFXCW	app3d.obj
 0x11ac4f	?AfxGetCtl3dState@@YGPAV_AFX_CTL3D_STATE@@XZ	NAFXCW	app3d.obj
 0x11ac80	??1?$CThreadLocal@VAFX_MODULE_THREAD_STATE@@@@QAE@XZ	NAFXCW	afxstate.obj
-0x11ac8f	??1_AFXCTL_AMBIENT_CACHE@@UAE@XZ	NAFXCW	ctlquick.obj
 0x11acd0	?AfxEnableWin40Compatibility@@YGXXZ	NAFXCW	auxdata.obj
 0x11ad00	?AfxEnableWin31Compatibility@@YGXXZ	NAFXCW	auxdata.obj
 0x11ad22	??0AUX_DATA@@QAE@XZ	NAFXCW	auxdata.obj

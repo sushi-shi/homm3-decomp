@@ -3,17 +3,17 @@
 # belong in the image's reviewed tables, never in these rows.
 # generator: homm3.census
 # exe: h3ccmped.exe sha256=93e98214c1d21d320281f3ef6b8db5bb2ab5a1056b84bf0cf34815d01f7533c1 size=1212416
-# date: 2026-11-03
+# date: 2026-12-13
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	name	library	member
 0x36f44	??1COccManager@@UAE@XZ	NAFXCW	occmgr.obj
-0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	fiopen.obj
-0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	iomanip.obj
+0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	iostream.obj
+0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	locale.obj
+0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	locale0.obj
 0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	string.obj
+0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	strstrea.obj
 0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	wiostrea.obj
-0x36f44	?id@?$ctype@G@std@@$E	LIBCPMT	fiopen.obj
-0x36f44	?id@?$ctype@G@std@@$E	LIBCPMT	locale.obj
-0x36f44	?id@?$ctype@G@std@@$E	LIBCPMT	wiostrea.obj
+0x36f44	?id@?$collate@D@std@@$E	LIBCPMT	wlocale.obj
 0x38cee	?OnNext@CEnumConnections@@MAEHPAX@Z	NAFXCW	oleconn.obj
 0x38cee	?OnNext@CEnumUnknown@@MAEHPAX@Z	NAFXCW	occcont.obj
 0x3db3d	??1?$CComPtr@UIColumnsInfo@@@ATL@@QAE@XZ	NAFXCW	occsite.obj
@@ -42,6 +42,7 @@ rva	name	library	member
 0x51550	__chkstk	LIBCMT	chkstk.obj
 0x53230	_fmod	LIBCMT	87fmod.obj
 0x53270	__stricmp	LIBCMT	stricmp.obj
+0x62aed	?_AfxTermAppState@@YAXXZ	NAFXCW	appmodul.obj
 0x653a2	?QueryInterface@XFontNotification@COleControl@@UAGJABU_GUID@@PAPAX@Z	NAFXCW	ctlprop.obj
 0x65537	??0CPtrList@@QAE@H@Z	NAFXCW	list_p.obj
 0x65537	??0CStringList@@QAE@H@Z	NAFXCW	list_s.obj
@@ -50,11 +51,6 @@ rva	name	library	member
 0x65630	?AddTail@CPtrList@@QAEPAU__POSITION@@PAX@Z	NAFXCW	list_p.obj
 0x656b4	?Find@CPtrList@@QBEPAU__POSITION@@PAXPAU2@@Z	NAFXCW	list_p.obj
 0x656d7	??0CByteArray@@QAE@XZ	NAFXCW	array_b.obj
-0x656d7	??0CDWordArray@@QAE@XZ	NAFXCW	array_d.obj
-0x656d7	??0CObArray@@QAE@XZ	NAFXCW	array_o.obj
-0x656d7	??0CStringArray@@QAE@XZ	NAFXCW	array_s.obj
-0x656d7	??0CUIntArray@@QAE@XZ	NAFXCW	array_u.obj
-0x656d7	??0CWordArray@@QAE@XZ	NAFXCW	array_w.obj
 0x65a73	?GetAssocAt@CMapPtrToWord@@IBEPAUCAssoc@1@PAXAAI@Z	NAFXCW	map_pw.obj
 0x65c1f	?InitHashTable@CMapStringToPtr@@QAEXIH@Z	NAFXCW	map_sp.obj
 0x65d41	?GetAssocAt@CMapStringToPtr@@IBEPAUCAssoc@1@PBDAAI@Z	NAFXCW	map_sp.obj
@@ -72,8 +68,17 @@ rva	name	library	member
 0x75a52	?OnChildNotify@CStatusBarCtrl@@MAEHIIJPAJ@Z	NAFXCW	winctrl2.obj
 0x75a52	?OnChildNotify@CTabCtrl@@MAEHIIJPAJ@Z	NAFXCW	winctrl2.obj
 0x773ea	?GetMessageString@COleControl@@UBEXIAAVCString@@@Z	NAFXCW	ctlcore.obj
+0x7a58b	?_AfxWinminiTerm@@YAXXZ	NAFXCW	winmini.obj
 0x7b12d	??1CTempWnd@@UAE@XZ	NAFXCW	wincore.obj
 0x7b32a	??1CWindowlessDC@@UAE@XZ	NAFXCW	ctlnownd.obj
 0x7b371	??1CTempGdiObject@@UAE@XZ	NAFXCW	wingdi.obj
 0x7d503	??1?$CThreadLocal@V_AFXCTL_AMBIENT_CACHE@@@@QAE@XZ	NAFXCW	ctlquick.obj
+0x7d503	??1?$CThreadLocal@V_AFX_CTL3D_THREAD@@@@QAE@XZ	NAFXCW	app3d.obj
+0x7d503	??1?$CThreadLocal@V_AFX_THREAD_STATE@@@@QAE@XZ	NAFXCW	afxstate.obj
+0x7d529	??1?$CProcessLocal@U_AFX_PROPPAGEFONTINFO@@@@QAE@XZ	NAFXCW	ccdata.obj
+0x7d529	??1?$CProcessLocal@V_AFX_BASE_MODULE_STATE@@@@QAE@XZ	NAFXCW	afxstate.obj
+0x7d529	??1?$CProcessLocal@V_AFX_CHECKLIST_STATE@@@@QAE@XZ	NAFXCW	winctrl3.obj
+0x7d529	??1?$CProcessLocal@V_AFX_CTL3D_STATE@@@@QAE@XZ	NAFXCW	app3d.obj
+0x7d529	??1?$CProcessLocal@V_AFX_OLE_STATE@@@@QAE@XZ	NAFXCW	oledata.obj
+0x7d529	??1?$CProcessLocal@V_AFX_WIN_STATE@@@@QAE@XZ	NAFXCW	appcore.obj
 0x7eb7a	?QueryInterface@XOleDocument@CDocObjectServer@@UAGJABU_GUID@@PAPAX@Z	NAFXCW	oledocob.obj
