@@ -12,15 +12,14 @@ MAC_ADDRESS(0x1081cc, 0x2c)
 DC_LOC(26, 10)
 hexcell::hexcell()
 {
-    int none = -1;
-    obstacleIndex = none;
+    obstacleIndex = -1;
     attributes = 0;
-    armyGroup = none;
-    armyIndex = none;
-    partOfDouble = none;
+    armyGroup = -1;
+    armyIndex = -1;
+    partOfDouble = -1;
     iBodiesInHex = 0;
     mouse_shaded = 0;
-    background_offset = none;
+    background_offset = -1;
 }
 
 VA(0x004e7170, 0x3C)
@@ -30,9 +29,7 @@ DC_LOC(38, 2)
 army* hexcell::get_army() const
 {
     // Dreamcast hexcell.cpp:39 calls the canonical HexCell.h helper.
-    if (HasArmy())
-        return &gpCombatManager->Armies[armyGroup][armyIndex];
-    return NULL;
+    return HasArmy() ? &gpCombatManager->Armies[armyGroup][armyIndex] : NULL;
 }
 
 VA(0x004e71b0, 0x4D)
@@ -41,7 +38,7 @@ MAC_ADDRESS(0x108238, 0x44)
 DC_LOC(43, 3)
 army* hexcell::get_dead_army(int i) const
 {
-    if (deadArmyGroup[i] < 0)
-        return NULL;
-    return &gpCombatManager->Armies[deadArmyGroup[i]][deadArmyIndex[i]];
+    return deadArmyGroup[i] < 0
+               ? NULL
+               : &gpCombatManager->Armies[deadArmyGroup[i]][deadArmyIndex[i]];
 }
