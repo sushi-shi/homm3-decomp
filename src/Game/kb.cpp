@@ -4574,8 +4574,8 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg)
                      i++) {
                     hero* currentHero = &gpGame->heroPool
                         [gpGame->player[giCurPlayer].heroes[i]];
-                    currentHero->maxMobility = currentHero->currMobility =
-                        currentHero->GetMobility();
+                    currentHero->currMobility = currentHero->GetMobility();
+                    currentHero->maxMobility = currentHero->currMobility;
                 }
                 for (i = 0; i < 2; i++) {
                     if (gpGame->player[giCurPlayer].recruits[i]
@@ -4583,8 +4583,8 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg)
                         continue;
                     hero* currentHero = gpGame->GetHero(
                         gpGame->player[giCurPlayer].recruits[i]);
-                    currentHero->maxMobility = currentHero->currMobility =
-                        currentHero->GetMobility();
+                    currentHero->currMobility = currentHero->GetMobility();
+                    currentHero->maxMobility = currentHero->currMobility;
                 }
                 for (i = 0;
                      i < gpGame->player[giCurPlayer].numTowns;
@@ -4594,8 +4594,8 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg)
                     if (currentTown->garrisonHero >= 0) {
                         hero* currentHero =
                             gpGame->GetHero(currentTown->garrisonHero);
-                        currentHero->maxMobility = currentHero->currMobility =
-                            currentHero->GetMobility();
+                        currentHero->currMobility = currentHero->GetMobility();
+                        currentHero->maxMobility = currentHero->currMobility;
                         currentHero->IsSleeping = 0;
                     }
                 }
