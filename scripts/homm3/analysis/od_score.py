@@ -247,6 +247,7 @@ def _od_bodies(root: Path, od):
         except Exception:
             pass
     bodies = od_ours.od_bodies(od, ob.base_relocations(od.pe))
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(pickle.dumps((ob.CACHE_VERSION, bodies)))
     return bodies
 

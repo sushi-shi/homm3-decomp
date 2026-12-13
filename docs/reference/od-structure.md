@@ -23,6 +23,75 @@ Lane FC works the non-exact retail functions with the same build; this
 page and its fixes concern the structure and the functions retail already
 matches.
 
+## Reading names from the incremental jump table
+
+```sh
+homm3 odbuild ilt --sweep
+homm3 odbuild ilt --at 0x41af00 --dc 0x370
+homm3 odbuild ilt --at 0x72a230 --symbol '?OnSleep@heroWindow@@MAEX_N@Z'
+homm3 odbuild ilt --twins
+```
+
+The jumps beginning at 0x401005 give 10,468 observations of LINK's
+external symbol order for 10,162 distinct bodies. A jump's destination
+places the body in the image. Its position among the jumps also puts a
+bound on the hash of the original decorated name. Several symbols can
+share a body, and a local function can have no jump.
+
+VC6 SP3 LINK.EXE (SHA-256
+`9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc`)
+at 0x43234f..0x432372 starts with zero. For each signed name byte
+before the terminator it computes
+`h = (h + (h ^ (h >> 1)) + byte * 0x40001) & 0xffffffff`.
+The shift is logical. Reduce the result modulo 0x1eca9d3b.
+The lookup at 0x432374 uses linear hashing. For N buckets, let B be
+the greatest power of two at most N. Compute the residue modulo 2B
+and subtract B if the residue is at least N. Advancing the split
+at 0x432521 doubles B when the round finishes. The enumerator at
+0x432660 walks the buckets in increasing order.
+
+**Reconstructed bounds.** Use paired ledger entries with a single
+name and a single jump. Strip the file-local suffix and try the
+debug build's cdecl convention for /Gr free and static functions.
+Keep the longest nondecreasing subsequence of buckets in jump order.
+Among 8,203 samples, 7,123 and 7,124 buckets tie for the maximum of
+6,114 in the 4,096 through 8,192 round. The residue 7,123 is still
+ambiguous. For each size, use only the anchors shared by all maximum
+chains. Bound a query by the preceding and following anchors, excluding
+the queried jump itself. The endpoints are inclusive. This is a check
+on a proposed name. The names used to calibrate the bounds come from
+the reconstruction, and collisions can hide differences even in the
+access bits. A missed bucket alone cannot disprove a pairing.
+
+**Equal bodies.** None of the 1,965 ambiguous ledger rows calibrate
+the table. For each of them, compare the proposed name with every
+original function sharing its masked bytes. Exactly one compatible
+address agrees with the existing placement in 679 cases. Another nine
+give a sole alternative. Keep those nine out of the placement search
+pending caller evidence. For instance, the RMG vector destructor has
+the same masked bytes at 0x6241a0 and 0x52a1e0. Check the referent
+types before changing any pairing. The command leaves the ledger intact.
+
+**Source examples.** Dreamcast's `game::SetupNetPlayerNames` at
+.text+0x1037f4 predicts bucket 1505. The jump to the empty SoD member
+at 0x5c56a0 lies between 1503 and 1505. This supports the SoD identity.
+It leaves the presence of that unused body in Complete open.
+
+| SoD body | Proposed x86 symbol | Bucket | Neighbour bounds |
+| --- | --- | ---: | --- |
+| 0x41af00 | `?SleepAllWidgets@TAdventureMapWindow@@QAEX_N@Z` | 762 | 758..765 |
+| 0x72a1a0 | `?Sleep@heroWindow@@QAEX_N@Z` | 4013 | 4013..4015 |
+| 0x72a230 | `?OnSleep@heroWindow@@MAEX_N@Z` | 3106 | 3106..3107 |
+| 0x41fb00 | `?OnSleep@TAdventureMapWindow@@MAEX_N@Z` | 5419 | 5418..5420 |
+| 0x728780 | `?on_sleep@widget@@MAEX_N@Z` | 3983 | 3983..3984 |
+| 0x4a09a0 | `?on_sleep@button@@MAEX_N@Z` | 6588 | 6588..6588 |
+
+Dreamcast 0x370 supplies the first name directly. The remaining names
+and protected hooks are reconstructions. Each override agrees with
+its base in spelling and signature. Retail dispatch and the calls from
+unrelated classes establish a public, ordinary nesting operation.
+The old flat loop and the inherited nesting operation can coexist.
+
 ## The ledger
 
 The score is instruction-level, like objdiff's: both bodies with relocated
@@ -337,7 +406,7 @@ Applied (retail unchanged, every unit reading the headers rebuilt):
 | `HeroExtra`'s five `bCustom...` flags | `char` (Dreamcast CodeView) | zero-extended in `hero::initialize_hero` (0x56c9e0): `bool` |
 | `HeroExtra::m_primarySkills` | `signed char` (unevidenced) | zero-extended there: `unsigned char` |
 | `town::ManaVortexFull` | `unsigned char` (Dreamcast 0x20) | `town::load` stores `(char_buffer & 1) != 0`: `bool` |
-| `widget::onSleepChange`, `button::onSleepChange` | `int` (retail's `ret 4`) | one-byte flag (0x4a09a0): `bool` |
+| `widget::on_sleep`, `button::on_sleep` | `int` (retail's `ret 4`) | one-byte flag (0x4a09a0): `bool` |
 | `CSpriteFrame::DrawAdvObjWithFlagScaled50`, `DrawTileScaled50` | `skip = count & 1` | `(count & 1) != 0`, five sites; both bodies now equal |
 
 Parked (proven, but four exact functions hold their handle windows on the
@@ -356,7 +425,7 @@ terrain, `CMCDeadHero`/`CMCTeleportHero`/`CMCRecruitHero` an `int` id,
 `combatManager::SpellCastWorks` takes a `long` creature spell; and where
 it follows other native evidence: `game::record_hide_hero(hero*, char,
 bool)` (HD), `town::get_generator_bonus` returning `long`,
-`TSubWindow::Draw(bool, ...)`, `heroWindow::SleepAllWidgets(bool)`.
+`TSubWindow::Draw(bool, ...)`, `heroWindow::Sleep(bool)`.
 
 Leads not applied (statement forms and local types; retail-exact functions,
 each needs its own VC6 pass):

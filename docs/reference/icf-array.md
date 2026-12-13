@@ -1489,3 +1489,33 @@ was needed. The first two searches exhaust their respective binary
 choices. The third samples alternatives. These sets overlap. They
 leave open different keys, membership, late emissions, changes to
 which members can win and different library inputs.
+
+### Separating byte twins by the Chinese jump table
+
+The [symbol hash and jump order](od-structure.md#reading-names-from-the-incremental-jump-table)
+give an independent check on the emission-order assignment of otherwise
+ambiguous byte twins. Refresh only the SoD evidence for the saved array.
+
+```sh
+homm3 verify icf-native stock.tsv --load native.json --ilt --save with-ilt.json
+homm3 verify icf-native stock.tsv --load with-ilt.json --edits campaign.tsv --tails --solve
+```
+
+On the 8,844-entry array the second source of evidence retains all
+5,169 previous assignments. Of 679 uniquely corroborated SoD pairs,
+364 more are present under the same name in the optimized input.
+They add 178 ordinary anchors and 186 inlines. There are now 3,925
+ordinary anchors across 139 units. Of 1,589 inlines, 356 are bounded
+to one unit by address, up from 254. The reconstructed debug owner
+falls outside the bounds in 206 cases. Of these, 41 have a single
+possible unit, 146 have provisional bounds from the first copies
+and 19 have a single known user unit within the interval.
+
+The campaign order keeps 5,508 addresses feasible before sorting.
+With local users and tail placements, 34 binary alternatives give
+17,179,869,184 subsets. All fail within 82,832 partial sorts. For
+example, every subset with slot 4421 in the middle fails at 0x50ac00. The
+result applies to the captured membership, keys and these particular
+first-copy intervals. The window and widget sleep names recovered
+from the table preserve the seven affected objects' section bytes
+and keys. The old snapshot remains usable for these sort experiments.

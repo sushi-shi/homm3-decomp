@@ -1,12 +1,13 @@
 """Trace VC6 first definitions back to their classes and local users.
 
     homm3 verify icf-native stock.tsv --objects HEROES3.candidate.objs.rsp --save native.json
+    homm3 verify icf-native stock.tsv --load native.json --ilt --save with-ilt.json
     homm3 verify icf-native stock.tsv --load native.json --explain 5222
     homm3 verify icf-native stock.tsv --load native.json --edits campaign.tsv --solve
     homm3 verify icf-native stock.tsv --load native.json --edits campaign.tsv --extra 4 --fuzz 25
 
 Capture reads existing COFFs, the source index and debug evidence. Only
-the capture needs the checkout. All later searches replay the saved
+capture and --ilt need the checkout. All later searches replay the saved
 inputs, retaining the original symbol identities and live fold groups.
 """
 from __future__ import annotations
@@ -33,20 +34,26 @@ def normalized(symbol):
     return re.sub(r"\?%[^@]+@", "??@", symbol)
 
 
-def chinese(root):
-    from homm3.analysis.od_build import od_image
+def chinese(root, ilt):
+    from homm3.analysis import od_build, od_score
+    ledger = od_score.load_ledger(root / "config/od_baseline.tsv")
+    image = od_build.od_image(root)
+    twins = {}
+    if ilt:
+        from homm3.analysis.od_ilt import Table
+        table = Table(image.thunks, ledger)
+        twins = table.matched_twins(od_score._od_bodies(root, image))
     by_name = defaultdict(set)
     callers = defaultdict(set)
-    for line in (root / "config/od_baseline.tsv").read_text().splitlines():
-        if line and not line.startswith("#"):
-            unit, name, _, _, _, va, state, *_ = line.split("\t")
-            if state == "paired":
-                symbol = normalized(name.removesuffix("@" + unit))
-                address = int(va, 16)
-                by_name[symbol].add((unit + ".obj", address))
-                callers[address].add((unit + ".obj", symbol))
+    for row in ledger.values():
+        name = row.name.removesuffix("@" + row.unit)
+        corroborated = (row.unit, name) in twins
+        if row.state == "paired" or corroborated:
+            symbol = normalized(name)
+            address = int(row.od_va, 16)
+            by_name[symbol].add((row.unit + ".obj", address, corroborated))
+            callers[address].add((row.unit + ".obj", symbol))
     uses = defaultdict(list)
-    image = od_image(root)
     for va, body in image.functions.items():
         # Keep unpaired callers by VA. Never give an ambiguous VA a name.
         module, symbol = next(iter(callers[va])) if len(callers[va]) == 1 else ("", "")
@@ -55,6 +62,29 @@ def chinese(root):
                 uses[dest].append((va, module, symbol, kind, count))
     abi = {va: (f.saves, f.stack_args, f.ret) for va, f in image.functions.items()}
     return by_name, uses, abi
+
+
+def attach_chinese(root, array, data, ilt):
+    """Refresh just the Chinese facts without repeating COFF or header capture."""
+    od, calls, abi = chinese(root, ilt)
+    added = 0
+    for s, row in zip(array, data["entries"]):
+        for field in ("od_module", "od", "od_users", "od_abi", "ilt_twin"):
+            row.pop(field, None)
+        if not s.symbol:
+            continue
+        pairs = od[normalized(s.symbol)]
+        local = [p for p in pairs if p[0] == s.module]
+        # Snapshot TSVs omit the COFF storage class. Capture builds "sites"
+        # only for external definitions, including those with no local users.
+        if len(local) == 1 or (len(pairs) == 1 and "sites" in row):
+            module, va, twin = next(iter(local or pairs))
+            row.update(od_module=module, od=va, od_users=calls[va], od_abi=abi.get(va))
+            if twin:
+                row["ilt_twin"] = True
+                added += 1
+    if ilt:
+        print(f"[native] {added} game slots corroborated by the Chinese jump table")
 
 
 def definitions(root, array, target, symbols):
@@ -225,17 +255,10 @@ def capture(root, array, target, rsp):
     headers = {m: [key for path in dc.get(Path(m).stem.lower(), ())
                    for kind, key in [classify(path, Path(m).stem.lower())] if kind in ("header", "library")]
                for m in paths}
-    od, calls, abi = chinese(root)
     source, classes, methods = definitions(root, prefix, target, symbols)
     entries = []
-    for i, s in enumerate(prefix):
+    for i in range(len(prefix)):
         info = source.get(i, {})
-        if s.symbol:
-            pairs = od[normalized(s.symbol)]
-            local = [(m, va) for m, va in pairs if m == s.module]
-            if len(local) == 1 or (len(pairs) == 1 and s.storage == icf.EXTERNAL):
-                module, va = next(iter(local or pairs))
-                info.update(od_module=module, od=va, od_users=calls[va], od_abi=abi.get(va))
         if i in uses:
             info["sites"] = uses[i]
         entries.append(info)
@@ -476,6 +499,8 @@ def explain(array, data, info, i):
     class_context(info, row)
     if row.get("od"):
         print(f"  SoD {row['od']:#x}, reconstructed /Od owner {row['od_module']}")
+        if row.get("ilt_twin"):
+            print("  Only this byte twin also matches the Chinese jump table")
         print("  SoD address bounds", *row["units"])
         if row["od_module"] not in row["units"]:
             print("  debug owner excluded, proposed unit", row["placement"] or "unknown")
@@ -653,6 +678,8 @@ def search(array, target, info, data, args):
 
 
 def run(args):
+    if args.objects or args.ilt:
+        from homm3.core.common import HOMM3_DIR
     array, target = model.read_array(args.array)
     digest = hashlib.sha256(args.array.read_bytes()).hexdigest()
     if args.load:
@@ -660,9 +687,10 @@ def run(args):
         if data.get("snapshot") != digest:
             raise ValueError("the evidence was captured against a different ICF array")
     else:
-        from homm3.core.common import HOMM3_DIR
         data = capture(HOMM3_DIR, array, target, args.objects)
         data["snapshot"] = digest
+    if args.objects or args.ilt:
+        attach_chinese(HOMM3_DIR, array, data, args.ilt)
         if args.save:
             args.save.write_text(json.dumps(data))
     info = data["entries"]
@@ -718,6 +746,8 @@ def main(argv=None):
     evidence.add_argument("--objects", type=Path, help="stock .objs.rsp with existing objects")
     evidence.add_argument("--load", type=Path, help="reuse saved native evidence")
     ap.add_argument("--save", type=Path, help="cache evidence for this exact input")
+    ap.add_argument("--ilt", action="store_true",
+                    help="refresh SoD facts including uniquely corroborated byte twins")
     ap.add_argument("--examples", type=int, default=2, help="reversed pairs per category")
     ap.add_argument("--explain", nargs="+", type=int, help="show users and header evidence by slot")
     ap.add_argument("--edits", type=Path, help="apply inline moves before numbering slots")
@@ -732,8 +762,8 @@ def main(argv=None):
     ap.add_argument("--tails", action="store_true", help="also use the only unit with a user in bounds")
     ap.add_argument("--save-solution", type=Path, help="write the first feasible array")
     args = ap.parse_args(argv)
-    if args.save and args.load:
-        ap.error("--save needs --objects")
+    if args.save and args.load and not args.ilt:
+        ap.error("--save needs --objects or --ilt")
     if min(args.examples, args.extra) < 0 or args.width < 1 or (args.fuzz is not None and args.fuzz < 1):
         ap.error("expected nonnegative examples and extra, positive width and batch count")
     if args.save_solution and not (args.solve or args.fuzz):
