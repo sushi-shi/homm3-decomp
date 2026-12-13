@@ -369,7 +369,7 @@ static int CampaignWindowHandler(message& msg)
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
-            // Dead in retail (never used, confirmed in Complete): Dreamcast
+            // Dead in retail (never used; confirmed in Complete): Dreamcast
             // declares x and q at function scope. This block is provisional.
             // VC6 scope ?BK@ places the two cells correctly in Complete
             // but misses both gaps in SoD 3.1. See docs/reference/link-layout.md.

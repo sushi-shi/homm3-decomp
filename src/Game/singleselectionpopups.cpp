@@ -85,7 +85,7 @@ public:
     }
 
     DC_ADDRESS(0x12f0c4, 0x4)
-    DC_LOC(67, 2)
+    DC_LOC(67, 2)  // DC stub
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const
     {
     }
@@ -128,7 +128,7 @@ public:
     }
 
     DC_ADDRESS(0x12f1f8, 0x4)
-    DC_LOC(99, 2)
+    DC_LOC(99, 2)  // DC stub
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const
     {
     }

@@ -428,13 +428,14 @@ Applied (each object's initializers now pair with retail's):
   all between the two adapter `read` functions and `AddToCache`; both
   editors keep the same order.
 - `tiles`: includes `TilePoint.h` only.
-- `resourcemanager` (all three images): the two adapters' `write` bodies
-  are defined out of line behind the two reads. Retail has the surviving
+- `resourcemanager` (all three images): SoD pairs each adapter's out-of-line
+  `write` with its own `read` at 0x63ee60/0x63eea0 and 0x63eec0/0x63ef00.
+  Complete has the surviving
   body at 0x559140 between the LOD read (0x559110) and the slot table's
   initializer (0x559150), the map editor at 0x4daca0 between 0x4dac80 and
-  0x4dacc0; an in-class body came out with the vtable. All three objects
-  now run reads, writes, initializer. In the game link the fold still keeps
-  window's `CHeroWindowEx::OnWidgetDeselect` copy, see "Fold survivors".
+  0x4dacc0. An in-class body came out with the vtable. Keeping each
+  adapter together makes the LOD write the only possible survivor.
+  The game also folds `CHeroWindowEx::OnWidgetDeselect` into that group.
 - `adventuremapwindow`: `g_aiSleepHotkeys` and `g_aszSleepIcons` are
   defined between `SetElevationToggleImage` and `SetSleepImage`: retail's
   `.data` runs `g_aszElevationIcons` (0x65f22c), the first function's
