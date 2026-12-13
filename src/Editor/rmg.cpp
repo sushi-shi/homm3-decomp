@@ -5233,11 +5233,12 @@ void type_random_map_generator::initializeZones(const TRmgTemplate* mapTemplate)
     m_zones.clear();
     int slotIndex;
     int minimumSize = 32000;
+    int mapSize;
     for (slotIndex = 0; slotIndex < mapTemplate->m_zones.size(); ++slotIndex) {
         const TRmgTemplateZone* slot = mapTemplate->m_zones[slotIndex];
         minimumSize = min(minimumSize, slot->m_size);
     }
-    int mapSize = minimumSize * m_map.getWidth();
+    mapSize = minimumSize * m_map.getWidth();
     mapSize = min(mapSize, minimumSize * m_map.getHeight());
     switch (m_waterContent) {
     case RMG_WATER_NONE: mapSize /= 5; break;
@@ -6504,7 +6505,7 @@ void generateRmgIslandMask(unsigned char* mask, int width, int height)
                 && patch.m_bounds.m_minimumY >= 0 && patch.m_bounds.m_minimumY < width) {
                 patch.m_corners[RMG_NOISE_MIN_X_MIN_Y] = max(patch.m_corners[RMG_NOISE_MIN_X_MIN_Y], 0);
                 patch.m_corners[RMG_NOISE_MIN_X_MIN_Y] = min(patch.m_corners[RMG_NOISE_MIN_X_MIN_Y], 255);
-                mask[patch.m_bounds.m_minimumX * width + patch.m_bounds.m_minimumY] = patch.m_corners[RMG_NOISE_MIN_X_MIN_Y];
+                mask[patch.m_bounds.m_minimumY + patch.m_bounds.m_minimumX * width] = patch.m_corners[RMG_NOISE_MIN_X_MIN_Y];
             }
             continue;
         }
@@ -8993,8 +8994,8 @@ void type_random_map_generator::prepareJunctionZone(TRmgZone* zone)
 // Counts the cells still marked for obstacle fill and discards the total.
 //
 // The name is provisional. The body sits between TRmgZone::getEntranceCount
-// and prepareZoneConnections and has no caller and no incremental jump
-// target of its own beyond the linker's.
+// and prepareZoneConnections. It has one incremental jump (external
+// linkage) and no caller.
 OD_ADDRESS(0x617a50, 0xc8)
 void type_random_map_generator::countObstacleFill()
 {
