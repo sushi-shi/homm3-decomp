@@ -710,15 +710,18 @@ MAC_ADDRESS(0x0f25e4, 0x104)
 DC_LOC(473, 19)
 void type_obscuring_object::restore_cell()
 {
-    if (valid) {
-        NewmapCell* cell = gpGame->get_cell(obscured_location);
-        valid = false;
-        cell->type = type;
-        cell->is_trigger = was_trigger;
-        cell->extraInfo = extra_info;
+    if (!valid)
+        return;
 
-        if (type == TOWN && was_trigger)
-            gpGame->GetTown(extra_info)->occupyingHero = -1;
+    NewmapCell* cell = gpGame->get_cell(obscured_location);
+    valid = false;
+    cell->type = type;
+    cell->is_trigger = was_trigger;
+    cell->extraInfo = extra_info;
+
+    if (type == TOWN && was_trigger) {
+        town* occupied = gpGame->GetTown(extra_info);
+        occupied->occupyingHero = -1;
     }
 }
 
@@ -759,9 +762,11 @@ DC_LOC(523, 23)
 void hero::hire(int iPlayer, type_point point)
 {
     playerData* pPlayer = &gpGame->player[iPlayer];
-    int recruitSlot = 0;
-    while (pPlayer->recruits[recruitSlot] != id)
-        recruitSlot++;
+    int recruitSlot;
+    for (recruitSlot = 0; ; recruitSlot++) {
+        if (pPlayer->recruits[recruitSlot] == id)
+            break;
+    }
 
     pPlayer->resources[GOLD] =
         pPlayer->resources[GOLD] - gHeroGoldCost;
@@ -3372,20 +3377,18 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
             return;
         }
 
-        if (!gpCurPlayer->IsLocalHuman())
-            return;
-        holding_artifact = old_artifact;
-        g_currentHero->remove_backpack_artifact(static_cast<short>(index));
-        UpdateBackpack();
-        heroWin->update_all_slots();
-        heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                       heroWindow::MAX_WIDGET_ID);
-        gpMouseManager->SetPointer(
-            holding_artifact.type,
-            mouseManager::ARTIFACT_SET);
-    } else {
-        if (right_mouse)
-            return;
+        if (gpCurPlayer->IsLocalHuman()) {
+            holding_artifact = old_artifact;
+            g_currentHero->remove_backpack_artifact(static_cast<short>(index));
+            UpdateBackpack();
+            heroWin->update_all_slots();
+            heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                           heroWindow::MAX_WIDGET_ID);
+            gpMouseManager->SetPointer(
+                holding_artifact.type,
+                mouseManager::ARTIFACT_SET);
+        }
+    } else if (!right_mouse) {
         if (!g_currentHero->add_to_backpack(
                 holding_artifact, index)) {
             std::string msg = g_currentHero->get_backpack_error(
@@ -3400,7 +3403,6 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
         heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                        heroWindow::MAX_WIDGET_ID);
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-        return;
     }
 }
 
@@ -4457,10 +4459,10 @@ void THeroScreenWindow::UpdateHeroLocator(int iWhich)
         return;
     }
 
-    hero* displayedHero = gpGame->GetHero(
-        localPlayer->heroes[m_topHero + iWhich]);
-    const char* portraitName =
-        akHeroTraits[displayedHero->portrait].m_small_portrait_name;
+    int heroId = localPlayer->heroes[m_topHero + iWhich];
+    hero* displayedHero = gpGame->GetHero(heroId);
+    int portrait = displayedHero->portrait;
+    const char* portraitName = akHeroTraits[portrait].m_small_portrait_name;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
                      iWhich + HERO_LOCATOR_0_ID, reinterpret_cast<int>(portraitName));
 
@@ -4488,26 +4490,27 @@ MAC_ADDRESS(0x10210c, 0x224)
 DC_LOC(4240, 28)
 void hero::UpdateStats()
 {
+    int i;
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.extra = reinterpret_cast<int>(gText);
 
-    for (int i = 0; i < kNumPrimarySkills; i++) {
+    for (i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", g_currentHero->GetPrimarySkill(i));
         msg.codeY = i + 0x2e;
         heroWin->BroadcastMessage(msg);
     }
 
-    int luckFrame = limit(-3, GetLuck(NULL, false, true), 3) + 3;
+    int luckFrame = limit(-3, GetLuck(NULL, false, true), 3);
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 0x75;
-    msg.extra = luckFrame;
+    msg.extra = luckFrame + 3;
     heroWin->BroadcastMessage(msg);
 
-    int moraleFrame = limit(-3, GetMorale(NULL, false, true), 3) + 3;
+    int moraleFrame = limit(-3, GetMorale(NULL, false, true), 3);
     msg.codeY = 0x74;
-    msg.extra = moraleFrame;
+    msg.extra = moraleFrame + 3;
     heroWin->BroadcastMessage(msg);
 }
 
@@ -5654,11 +5657,11 @@ MAC_ADDRESS(0x104904, 0x84)
 TCreatureType hero::getNecromancyCreature()
 {
     if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
-        if (get_secondary_skill(eSecSkillNecromancy) >= eMasteryExpert)
+        if (SSLevel[eSecSkillNecromancy] >= eMasteryExpert)
             return eCreatureLich;
-        if (get_secondary_skill(eSecSkillNecromancy) >= eMasteryAdvanced)
+        if (SSLevel[eSecSkillNecromancy] >= eMasteryAdvanced)
             return eCreatureWight;
-        if (get_secondary_skill(eSecSkillNecromancy) >= eMasteryBasic)
+        if (SSLevel[eSecSkillNecromancy] >= eMasteryBasic)
             return eCreatureWalkingDead;
     }
     return eCreatureSkeleton;
