@@ -267,7 +267,9 @@ def _od_image(root: Path):
                 return od
         except Exception:
             pass
-    return ob.build_pairing(root).od
+    # A fresh SoD checkout needs only the Chinese image. The object
+    # pairing below does not use a Complete-to-SoD image comparison.
+    return ob.od_image(root)
 
 
 def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
@@ -467,7 +469,16 @@ def readme_block(s: dict) -> list[str]:
 
 def write_readme(s: dict, path: Path = README) -> bool:
     text = path.read_text()
-    block = "\n".join(readme_block(s))
+    if "<!-- lang:zh-CN -->" in text:
+        block = "\n".join([
+            START, "",
+            f"- 当前完全匹配 **{s['current_exact']:,} / {s['definitions']:,}** 个函数，"
+            "总数包含尚未配对的函数和已确认的版本差异。",
+            f"- 其中 **{s['both_cur']:,}** 个函数在中文版和英文完整版中都完全匹配，"
+            f"有 {s['both_by_order']:,} 个函数仅靠排列顺序区分。",
+            "- 完整可执行文件仍待逐字节验证。", "", END])
+    else:
+        block = "\n".join(readme_block(s))
     if START in text and END in text:
         head, rest = text.split(START, 1)
         _old, tail = rest.split(END, 1)
@@ -488,7 +499,10 @@ def write_readme(s: dict, path: Path = README) -> bool:
 def _hashes(units: set[str] | None) -> dict:
     from homm3.match import status
     try:
-        return status.source_hashes(only_units=units)
+        # A Chinese-only worktree has no generated Complete label file.
+        rvas = status.function_rvas() or {
+            key: row.rva for key, row in status.load_baseline().items() if row.rva is not None}
+        return status.source_hashes(only_units=units, rvas=rvas)
     except SystemExit:
         return {}
 

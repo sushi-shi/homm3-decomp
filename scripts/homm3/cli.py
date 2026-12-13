@@ -118,7 +118,7 @@ Subcommands
         and vtable sizes of the game and the VS2012 map editor; the game's
         DOTEMU_ASSERT sites and __FILE__ names.
 
-  odbuild <compile|score|structure|layout|pair|ours|compare|sites|frames|diff|lacking|helpers|show|disasm|unreferenced|claims|rotate|ilt> ...
+  odbuild <compile|score|addresses|structure|layout|pair|ours|compare|sites|frames|diff|lacking|helpers|show|disasm|unreferenced|claims|rotate|ilt> ...
         The unoptimized (/Od) Simplified Chinese SoD 3.1 game
         (homm3.analysis.od_build): our units compiled /Od /ZI as it was,
         paired body by body; call lists, frame slots and bodies compared;
@@ -477,6 +477,8 @@ def _dispatch(argv: list[str]) -> int:
     if argv and argv[0] == "hdwin":
         return run_module("homm3.analysis.hd_windows", *argv[1:])
     if argv and argv[0] == "odbuild":
+        if argv[1:2] == ["addresses"]:
+            return run_module("homm3.analysis.od_addresses", *argv[2:])
         if argv[1:2] == ["layout"]:
             return run_module("homm3.analysis.od_layout", *argv[2:])
         if argv[1:2] == ["ilt"]:

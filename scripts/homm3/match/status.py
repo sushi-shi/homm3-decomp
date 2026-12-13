@@ -522,7 +522,7 @@ def _canonical_definition_text(raw: str, masked: str, after: int,
 
 
 def _source_definitions(*, source_root: Path | None = None,
-                        only_units: set[str] | None = None):
+                        only_units: set[str] | None = None, rvas=None):
     """Yield each VA-owned function's own definition, keyed like objdiff.
 
     The source VA supplies stable retail identity, avoiding a lossy
@@ -535,7 +535,7 @@ def _source_definitions(*, source_root: Path | None = None,
 
     root = source_root if source_root is not None else common.HOMM3_DIR
     by_identity: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    for key, rva in function_rvas().items():
+    for key, rva in (function_rvas() if rvas is None else rvas).items():
         if only_units is None or key[0] in only_units:
             by_identity.setdefault((key[0], rva), []).append(key)
 
@@ -806,12 +806,12 @@ def _legacy_hash(definition: str) -> str:
 
 
 def source_hashes(*, legacy: bool = False, source_root: Path | None = None,
-                  only_units: set[str] | None = None) -> dict[tuple[str, str], str]:
+                  only_units: set[str] | None = None, rvas=None) -> dict[tuple[str, str], str]:
     """Fingerprint live or isolated candidate definitions using admitted RVAs."""
     from homm3.core.cpp_tokens import fingerprint
     digest = _legacy_hash if legacy else fingerprint
     return {key: digest(strip_loc(definition)) for key, definition in
-            _source_definitions(source_root=source_root, only_units=only_units)}
+            _source_definitions(source_root=source_root, only_units=only_units, rvas=rvas)}
 
 
 def source_hash_pair(*, only_units: set[str] | None = None) -> tuple[dict, dict]:

@@ -30,6 +30,35 @@ The SoD total includes unpaired definitions and known version differences.
 Function scores mask relocations and compare identified call targets.
 The executable still needs a byte-for-byte comparison.
 
+### Addresses in shared game source
+
+Keep the two Windows addresses together in both branches. `VA` identifies
+the English Complete function. `OD_ADDRESS` identifies the Simplified
+Chinese SoD 3.1 body after any incremental-link jump. Both take a virtual
+address and a byte length. The Chinese length excludes the trailing
+`int 3` space reserved for incremental linking. Place `OD_ADDRESS` after
+the other addresses and before `DC_LOC`.
+
+For example, `textEntryWidget::OnKeyPress` has `VA(0x005bac50, 0x4FD)`
+and `OD_ADDRESS(0x6c99c0, 0x4c7)`. Both branches can record the pair
+even though only the Chinese source subtracts two from the line count.
+The [version notes](../versions/sod-3.1-chs.md) explain the difference.
+
+`homm3 odbuild addresses textntry` reports available annotations.
+Add `--write` to insert missing ones. The command joins the game ledgers
+by unit and decorated symbol, checks the current source fingerprint
+against the exact Chinese row and reads the extent from the pinned
+image. It skips ambiguous and unpaired functions, shared addresses,
+and functions without a corresponding source-file VA. Existing claims
+are preserved. A conflicting pair needs investigation.
+
+`homm3 odbuild claims textntry` checks the claimed ranges against the
+saved Chinese objects in `build/od-build/obj`. It masks relocations.
+Use `homm3 odbuild score textntry` for the comparison with call targets.
+The address annotations do not participate in pairing or scoring.
+An address on its own establishes neither byte identity nor a version
+difference.
+
 Keep shared changes in their own commits so either branch can take them.
 Keep verified differences in behavior, localization and build inputs on the
 branch for that release. A lower score by itself is insufficient evidence
