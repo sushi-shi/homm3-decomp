@@ -386,7 +386,9 @@ long combatManager::get_total_combat_value(long side, long lowest_attack, long l
     long total = 0;
     const army* currentArmy = Armies[side];
     for (long i = 0; i < numArmies[side]; i++, currentArmy++) {
-        if (currentArmy->Is(creatureDead) || currentArmy->armyType == eCreatureArrowTower)
+        if (currentArmy->Is(creatureDead))
+            continue;
+        if (currentArmy->armyType == eCreatureArrowTower)
             continue;
         if (!include_cripples && currentArmy->cannot_attack())
             continue;
@@ -448,7 +450,9 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
 
     for (long i = 0; i < numArmies[enemy_group]; i++) {
         const army* target = &Armies[enemy_group][i];
-        if (target->Is(creatureDead) || target->armyType == eCreatureArrowTower)
+        if (target->Is(creatureDead))
+            continue;
+        if (target->armyType == eCreatureArrowTower)
             continue;
         if (data.simulated && target->get_total_hit_points(true) == 0)
             continue;
@@ -683,8 +687,8 @@ static long get_attack_value(const army* current_army, const army* enemy,
     double combat_value = enemy->get_unit_combat_value(data.lowest_attack,
                                                    data.lowest_defense, false, NULL);
     if (data.kills_only) {
-        return ((enemy_hit_points % enemy->sMonInfo.hitPoints + damage)
-                / enemy->sMonInfo.hitPoints) * combat_value;
+        damage += enemy_hit_points % enemy->sMonInfo.hitPoints;
+        return (damage / enemy->sMonInfo.hitPoints) * combat_value;
     }
     return damage * combat_value / enemy->sMonInfo.hitPoints;
 }
@@ -710,14 +714,14 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
     for (long i = 0; i < numArmies[currControl]; i++, friendly++) {
         if (friendly->armyType == eCreatureArrowTower)
             continue;
-        if ((friendly->get_AI_possible_targets() & (1 << enemy->index)) == 0)
-            continue;
-        long change = get_attack_value(friendly, enemy, enemy_hit_points, data);
-        change -= friendly->get_AI_target_value();
-        if (friendly->get_AI_target() == enemy && change > 0)
-            committed += change;
-        else if (change > bestOther)
-            bestOther = change;
+        if (friendly->get_AI_possible_targets() & (1 << enemy->index)) {
+            long change = get_attack_value(friendly, enemy, enemy_hit_points, data);
+            change -= friendly->get_AI_target_value();
+            if (friendly->get_AI_target() == enemy && change > 0)
+                committed += change;
+            else if (change > bestOther)
+                bestOther = change;
+        }
     }
     return committed + bestOther;
 }
