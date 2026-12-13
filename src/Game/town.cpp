@@ -930,25 +930,20 @@ MAC_ADDRESS(0x1b41dc, 0x1c8)
 DC_LOC(1313, 19)
 void town::destroy_extra_capitol()
 {
-    if (IsCapitol() && playerOwner >= 0) {
-        playerData* player = &gpGame->player[playerOwner];
-        int townCount = player->numTowns;
+    if (!IsCapitol() || playerOwner < 0)
+        return;
+    playerData* player = &gpGame->player[playerOwner];
 
-        for (int slot = 0; slot < townCount; ++slot) {
-            const signed char& townId = player->towns[slot];
-            if (townId != id) {
-                town* otherTown = gpGame->GetTown(townId);
-                if (otherTown->IsCapitol()) {
-                    populationMask &= ~bitNumber[HALL_CAPITOL_ID];
-                    populationMask |= bitNumber[HALL_CITY_ID];
-                    full_building_mask &= ~bitNumber[HALL_CAPITOL_ID];
+    for (int slot = 0; slot < player->numTowns; ++slot) {
+        if (player->towns[slot] != id
+            && gpGame->GetTown(player->towns[slot])->IsCapitol()) {
+            populationMask &= ~bitNumber[HALL_CAPITOL_ID];
+            populationMask |= bitNumber[HALL_CITY_ID];
+            full_building_mask &= ~bitNumber[HALL_CAPITOL_ID];
 
-                    NewmapCell* cell =
-                        gpGame->worldMap.cell(mapX, mapY, mapZ);
-                    gpGame->ConvertObject(cell);
-                    break;
-                }
-            }
+            NewmapCell* cell = gpGame->worldMap.cell(mapX, mapY, mapZ);
+            gpGame->ConvertObject(cell);
+            break;
         }
     }
 }
@@ -1063,18 +1058,19 @@ bool town::buy_building(type_building_id building)
     if (!can_build(building))
         return false;
     int* costs = get_build_cost_array(building);
+    int resource;
     playerData* player = &gpGame->player[playerOwner];
     if (!player->IsHuman()) {
         tradePlayerResources(playerOwner, costs, 1);
         if (builtThisTurn)
             return false;
     }
-    for (int resource = 0; resource < NUM_RESOURCES; resource++) {
+    for (resource = 0; resource < NUM_RESOURCES; resource++) {
         if (player->resources[resource] < costs[resource])
             return false;
     }
-    for (int paid = 0; paid < NUM_RESOURCES; paid++)
-        player->resources[paid] -= costs[paid];
+    for (resource = 0; resource < NUM_RESOURCES; resource++)
+        player->resources[resource] -= costs[resource];
     BuildBuilding(building, true, true);
     return true;
 }
@@ -1724,23 +1720,23 @@ MAC_ADDRESS(0x1b67f8, 0x19c)  // anchor-global
 DC_LOC(2097, 34)
 bool town::can_build(short building_id) const
 {
-    if (!gpGame->TownAlreadyBuiltOn(id)) {
-        if (is_legal_building(type_building_id(building_id))) {
-            if (building_id == DOCK_ID)
-                return CanBuildDock();
-            if (building_id == HALL_CAPITOL_ID)
-                return !gpGame->player[playerOwner].HasCapitol();
-            char thisTownType = townType;
-            __int64 requirements = gHierarchyMask[thisTownType][building_id];
-            __int64 building_mask = get_building_mask();
-            if (gpGame->is_tutorial && building_id == DWELLING_2_ID
-                && thisTownType == eTownCastle)
-                requirements &= ~bitNumber[BLACKSMITH_ID];
-            if (!(building_mask & bitNumber[building_id])
-                && (building_mask & requirements) == requirements)
-                return true;
-        }
-    }
+    if (gpGame->TownAlreadyBuiltOn(id))
+        return false;
+    if (!is_legal_building(type_building_id(building_id)))
+        return false;
+    if (building_id == DOCK_ID)
+        return CanBuildDock();
+    if (building_id == HALL_CAPITOL_ID)
+        return !gpGame->player[playerOwner].HasCapitol();
+    __int64 requirements = gHierarchyMask[townType][building_id];
+    __int64 building_mask = get_building_mask();
+    if (gpGame->is_tutorial && building_id == DWELLING_2_ID
+        && townType == eTownCastle)
+        requirements &= ~bitNumber[BLACKSMITH_ID];
+    if (building_mask & bitNumber[building_id])
+        return false;
+    if ((requirements & building_mask) == requirements)
+        return true;
     return false;
 }
 
