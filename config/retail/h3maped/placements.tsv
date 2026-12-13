@@ -440,7 +440,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0002c8d9	0x1d	func	??1?$auto_ptr@VTRandomlyAlignedGenerator@@@std@@QAE@XZ	GameMap	external	masked body (29 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x0002c8f6	0x1d	func	??1?$auto_ptr@VTRandomGenerator@@@std@@QAE@XZ	GameMap	external	masked body (29 bytes, 0 relocations) unique at a census start
 0x0002c913	0x1a	func	??1?$auto_ptr@VTAbandonedMine@@@std@@QAE@XZ	GameMap	external	masked body (26 bytes, 0 relocations) unique at a census start; ICF-folded with 15 identical bodies
-0x0002c92d	0x20	func	??1?$vector@EV?$allocator@E@std@@@std@@QAE@XZ	rmg	external	masked body (32 bytes, 1 relocations) unique at a census start; ICF-folded with 23 identical bodies
+0x0002c92d	0x20	func	??1?$vector@_NV?$allocator@_N@std@@@std@@QAE@XZ	rmg	external	masked body (32 bytes, 1 relocations) unique at a census start; ICF-folded with 23 identical bodies
 0x0002c94d	0x8d	func	?reserve@?$vector@HV?$allocator@H@std@@@std@@QAEXI@Z	GameMap	external	masked body (141 bytes, 2 relocations) unique at a census start; ICF-folded with 7 identical bodies
 0x0002c9da	0x5f	func	?resize@?$vector@V?$TRefCountingPtr@V?$TArray@V?$TArray@VTCell@TLayer@TGameMap@@$05@@$05@@@@V?$allocator@V?$TRefCountingPtr@V?$TArray@V?$TArray@VTCell@TLayer@TGameMap@@$05@@$05@@@@@std@@@std@@QAEXIABV?$TRefCountingPtr@V?$TArray@V?$TArray@VTCell@TLayer@TGameMap@@$05@@$05@@@@@Z	GameMap	external	referenced by ?resize@_TCellGrid@_TImpl@TLayer@TGameMap@@QAEXII@Z at +0x38
 0x0002ca39	0x6d	func	?resize@?$vector@V_TObjectLink@_TImpl@TLayer@TGameMap@@V?$allocator@V_TObjectLink@_TImpl@TLayer@TGameMap@@@std@@@std@@QAEXIABV_TObjectLink@_TImpl@TLayer@TGameMap@@@Z	GameMap	external	referenced by ??0_TImpl@TLayer@TGameMap@@QAE@W4TSize@2@@Z at +0x8d
@@ -1803,9 +1803,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x00087731	0x5	func	??_9@$BCM@AE	MemoryDC	external	referenced by ?drawTransparentBitmap@@YAXPAVCDC@@PAVCBitmap@@HHK@Z at +0x278
 0x00088ead	0x38	func	??6TRawOStream@@QAEAAV0@AAY01$$CBC@Z	SeersHut	external	referenced by ?write@TSeersHut@@UBEXPAVTRawOStream@@H@Z at +0x71
 0x00088ee5	0x29	func	?mismatch@std@@YA?AU?$pair@PBIPBI@1@PBI00@Z	Monster	external	masked body (41 bytes, 0 relocations) unique at a census start
-0x0008d21c	0x55	func	?resize@?$vector@EV?$allocator@E@std@@@std@@QAEXIABE@Z	rmg	external	referenced by ?initializeObjectGenerators@type_random_map_generator@@QAEXXZ at +0x630
-0x0008d27c	0x176	func	?insert@?$vector@EV?$allocator@E@std@@@std@@QAEXPAEIABE@Z	rmg	external	masked body (374 bytes, 2 relocations) unique at a census start
-0x0008d3f2	0x2c	func	?erase@?$vector@EV?$allocator@E@std@@@std@@QAEPAEPAE0@Z	rmg	external	masked body (44 bytes, 0 relocations) unique at a census start
+0x0008d21c	0x55	func	?resize@?$vector@_NV?$allocator@_N@std@@@std@@QAEXIAB_N@Z	rmg	external	referenced by ?initializeObjectGenerators@type_random_map_generator@@QAEXXZ at +0x630
+0x0008d27c	0x176	func	?insert@?$vector@_NV?$allocator@_N@std@@@std@@QAEXPA_NIAB_N@Z	rmg	external	masked body (374 bytes, 2 relocations) unique at a census start
+0x0008d3f2	0x2c	func	?erase@?$vector@_NV?$allocator@_N@std@@@std@@QAEPA_NPA_N0@Z	rmg	external	masked body (44 bytes, 0 relocations) unique at a census start
 0x0008d41e	0x50	func	??0?$TArray@U_TSlotInfo@TObjectPaletteWnd@@$0P@@@QAE@XZ	ObjectPaletteWnd	external	masked body (80 bytes, 0 relocations) unique at a census start
 0x0008d46e	0x56	func	??1?$TArray@U_TSlotInfo@TObjectPaletteWnd@@$0P@@@QAE@XZ	ObjectPaletteWnd	external	masked body (86 bytes, 5 relocations) unique at a census start
 0x0008d4c4	0x16	func	??R?$binder2nd@UTObjectTypeInSlotPred@@@std@@QBE_NABVTObjectType@@@Z	ObjectPaletteWnd	external	masked body (22 bytes, 1 relocations) unique at a census start
@@ -2013,7 +2013,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009b89c	0xc9	func	?buildOverlapPriorities@TRmgObjectPropertiesRef@@QAEXXZ	rmg	external	masked body (201 bytes, 4 relocations) unique at a census start
 0x0009b965	0x81	func	??1TRmgTemplate@@QAE@XZ	rmg	external	masked body (129 bytes, 7 relocations) unique at a census start
 0x0009b9e6	0x35	func	?findZone@TRmgTemplate@@QAEPAUTRmgTemplateZone@@H@Z	rmg	external	masked body (53 bytes, 0 relocations) unique at a census start
-0x0009ba1b	0x6e	func	?hasPlayerSlots@TRmgTemplate@@QBE_NHH@Z	rmg	external	masked body (110 bytes, 0 relocations) unique at a census start
+0x0009ba1b	0x6e	func	?hasPlayerSlots@TRmgTemplate@@QAE_NHH@Z	rmg	external	masked body (110 bytes, 0 relocations) unique at a census start
 0x0009ba89	0x2a	func	??0type_object@@QAE@PAUTRmgObjectPropertiesRef@@@Z	rmg	external	masked body (42 bytes, 2 relocations) unique at a census start
 0x0009bab3	0x23	func	??_Gtype_object@@UAEPAXI@Z	rmg	external	masked body (35 bytes, 2 relocations) unique at a census start
 0x0009bae3	0x12	func	?clearPlacementMarks@type_object@@QAEXXZ	rmg	external	masked body (18 bytes, 0 relocations) unique at a census start
@@ -2104,7 +2104,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a19ed	0xeb	func	?getInitialZoneBounds@type_random_map_generator@@QBEXAAH000@Z	rmg	external	masked body (235 bytes, 0 relocations) unique at a census start
 0x000a1ad8	0x463	func	?filterZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@H@Z	rmg	external	masked body (1123 bytes, 5 relocations) unique at a census start
 0x000a1f3b	0x1ca	func	?positionZone@type_random_map_generator@@QAEXPAUTRmgZone@@H@Z	rmg	external	masked body (458 bytes, 11 relocations) unique at a census start
-0x000a218c	0x287	func	?initializeZones@type_random_map_generator@@QAEXPAUTRmgTemplate@@@Z	rmg	external	masked body (647 bytes, 9 relocations) unique at a census start
+0x000a218c	0x287	func	?initializeZones@type_random_map_generator@@QAEXPBUTRmgTemplate@@@Z	rmg	external	masked body (647 bytes, 9 relocations) unique at a census start
 0x000a2413	0x207	func	?drawIrregularZoneBoundary@type_random_map_generator@@QAEXUTRmgPoint@@0HHH@Z	rmg	external	masked body (519 bytes, 10 relocations) unique at a census start
 0x000a261a	0x15d	func	?drawStraightZoneBoundary@type_random_map_generator@@QAEXUTRmgPoint@@0HH@Z	rmg	external	masked body (349 bytes, 3 relocations) unique at a census start
 0x000a2777	0x3bc	func	?traceZoneBoundary@type_random_map_generator@@QAEXPAUTRmgHalfEdge@@_N@Z	rmg	external	masked body (956 bytes, 20 relocations) unique at a census start
