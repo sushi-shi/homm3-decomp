@@ -96,6 +96,25 @@ The old flat loop and the inherited nesting operation can coexist.
 
 ### Deleting destructors
 
+The VC6 object for `CGameChatEdit` names a vector deleting destructor
+(`??_E`) in the vtable. Its COFF weak external record points to the
+scalar deleting destructor (`??_G`). In SoD two ILT jumps enter the same
+body at 0x41c860. `homm3 odbuild ours` reports this as `weak-vtable`.
+The pairer resolves the slot after emission-order alignment, since the
+alias has no emitted body of its own. It requires a single consistent
+COFF default across objects, no strong definition of the alias, two
+jumps and equal masked bytes. Existing placements and direct call-site
+evidence take precedence. The wrapper's calls then supply ordinary
+site evidence for the destructor and operator delete.
+
+On the 146 cached group-4 objects this found 230 exact wrappers and
+16 previously unpaired ordinary destructors, 13 exact. The three
+remaining differences are `type_func_button` at 0x4a0e10,
+`TCombatHeroSubWindow` at 0x4c2320 and `t_quest_artifact` at 0x5fb280.
+Shared wrapper bytes without direct caller votes still carry the
+ledger's ambiguous label. The independent ILT check below corroborates
+223 of these 230 class assignments.
+
 Follow the first call of each 54-byte deleting destructor that saves
 `this`, calls operator delete at 0x749ee0 second and returns four
 argument bytes. Require compatible jumps for the class's scalar

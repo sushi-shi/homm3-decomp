@@ -18,7 +18,9 @@ build's bytes. The pairing uses that in four steps, each feeding the next:
   order      in each unit, in the /Od build's link order, the functions
              between two paired ones pair in emission order by instruction
              similarity (frame slots numbered by first use, so a body whose
-             locals were declared in another order still reads alike).
+             locals were declared in another order still reads alike);
+  weak-vtable a slot naming a weak external can identify its COFF default
+             when two incremental linker jumps share the matching body.
 
 A site where the two builds call different functions from equal bytes is
 kept (`mismatches`) with what the difference rests on:
@@ -65,6 +67,7 @@ class Unit:
     functions: list = field(default_factory=list)       # ObjFunction, in emission order, keyed
     vtables: dict = field(default_factory=dict)         # vtable symbol -> slot symbols (keyed)
     statics: set = field(default_factory=set)
+    weak: dict[str, str] = field(default_factory=dict)  # weak external -> COFF default
 
 
 def keyed(unit: str, statics: set, symbol: str) -> str:
@@ -72,12 +75,12 @@ def keyed(unit: str, statics: set, symbol: str) -> str:
     return f"{symbol}@{unit}" if symbol in statics else symbol
 
 
-def object_vtables(path: Path) -> dict[str, list[str]]:
-    """Each vtable an object defines (`??_7...`) with its slots' symbols."""
+def object_vtables(path: Path) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """Defined vtables with their slots' symbols, and weak external defaults."""
     d = Path(path).read_bytes()
     _m, nsec, _t, symptr, nsym, optsz, _c = struct.unpack_from("<HHIIIHH", d, 0)
     strtab = symptr + nsym * 18
-    names, tables = {}, []
+    names, tables, weak = {}, [], {}
     i = 0
     while i < nsym:
         at = symptr + 18 * i
@@ -87,8 +90,10 @@ def object_vtables(path: Path) -> dict[str, list[str]]:
             name = d[off:d.find(b"\0", off)].decode("latin1")
         else:
             name = raw.rstrip(b"\0").decode("latin1")
-        value, section, _typ, _storage, naux = struct.unpack_from("<IhHBB", d, at + 8)
+        value, section, _typ, storage, naux = struct.unpack_from("<IhHBB", d, at + 8)
         names[i] = name
+        if storage == 105 and naux:  # IMAGE_SYM_CLASS_WEAK_EXTERNAL, aux TagIndex
+            weak[name] = u32(d, at + 18)
         if section > 0 and name.startswith("??_7"):
             tables.append((name, section, value))
         i += 1 + naux
@@ -106,7 +111,7 @@ def object_vtables(path: Path) -> dict[str, list[str]]:
         while k in slots and k < size:
             row.append(slots[k]); k += 4
         out[name] = row
-    return out
+    return out, {name: names[index] for name, index in weak.items()}
 
 
 def load_units(folder: Path) -> list[Unit]:
@@ -131,7 +136,9 @@ def load_units(folder: Path) -> list[Unit]:
             f.refs = [key(s) for s in f.refs]
             f.name = key(f.name)
             unit.functions.append(f)
-        unit.vtables = {name: [key(s) for s in row] for name, row in object_vtables(path).items()}
+        tables, weak = object_vtables(path)
+        unit.vtables = {name: [key(s) for s in row] for name, row in tables.items()}
+        unit.weak = {key(name): key(target) for name, target in weak.items()}
         units.append(unit)
     return units
 
@@ -223,7 +230,7 @@ class Result:
     od_of: dict = field(default_factory=dict)        # our key -> /Od VA
     od_name: dict = field(default_factory=dict)      # /Od VA -> our key
     ratio: dict = field(default_factory=dict)        # 1.0: equal masked bytes; None: no body of ours
-    method: dict = field(default_factory=dict)       # identical | site | vtable | calls | order
+    method: dict = field(default_factory=dict)       # identical | site | vtable | calls | order | weak-vtable
     unit: dict = field(default_factory=dict)         # the unit whose copy the pairing read
     data: dict = field(default_factory=dict)         # /Od data VA -> our symbol
     mismatches: list = field(default_factory=list)   # (caller, offset, our callee, /Od VA, kind, note)
@@ -235,12 +242,13 @@ class Result:
 
 class Pairer:
     def __init__(self, units: list[Unit], od_starts: list[int], bodies: dict[int, OdBody],
-                 od_calls: dict[int, list[int]], vtable_slots=None):
+                 od_calls: dict[int, list[int]], vtable_slots=None, thunk_counts=None):
         self.units = units
         self.starts = od_starts
         self.bodies = bodies
         self.od_calls = od_calls
         self.vtable_slots = vtable_slots or (lambda va, n: [])
+        self.thunk_counts = thunk_counts or {}
         self.r = Result()
         self.ours: dict[str, object] = {}            # key -> ObjFunction, first unit wins
         self.definers = collections.defaultdict(list)
@@ -289,6 +297,12 @@ class Pairer:
             self.pending.append(name)
         return True
 
+    def release(self, name: str) -> None:
+        r = self.r
+        del r.od_name[r.od_of[name]]
+        for table in (r.od_of, r.ratio, r.method, r.unit):
+            del table[name]
+
     # -- identical
     def identical(self) -> None:
         by_hash = collections.defaultdict(list)
@@ -301,7 +315,7 @@ class Pairer:
                 self.take(name, hits[0], "identical")
 
     # -- site
-    def sites(self) -> int:
+    def sites(self, *, after_repair: bool = False) -> int:
         """Read the fields of every equal pair not read yet; take the
         callees the votes agree on. Returns how many pairs were added."""
         r = self.r
@@ -311,6 +325,7 @@ class Pairer:
         self.where = getattr(self, "where", collections.defaultdict(list))
         while True:
             batch, self.pending = self.pending, []
+            updated = {}
             for name in batch:
                 f = self.ours[name]
                 body = self.bodies[r.od_of[name]]
@@ -326,9 +341,12 @@ class Pairer:
                             self.data_vote(symbol, target - f.addends.get(k, 0))
                         continue
                     self.votes[symbol][target] += 1
+                    updated[symbol] = self.votes[symbol]
                     self.rvotes[target][symbol] += 1
                     self.where[symbol, target].append((name, k))
-            new = self.settle(self.votes, self.rvotes, "site")
+            # A late weak slot can supply new evidence. Leave disputes
+            # already resolved by repair() alone unless a new site votes.
+            new = self.settle(updated if after_repair else self.votes, self.rvotes, "site")
             new += self.read_vtables()
             added += new
             if not new and not self.pending:
@@ -527,13 +545,33 @@ class Pairer:
                     continue
             elif r.method.get(held) not in ("calls", "order"):
                 continue
-            for table in (r.od_of, r.ratio, r.method, r.unit):
-                table.pop(held, None)
-            del r.od_name[target]
+            self.release(held)
             moved += 1
             if rivals:
                 self.take(max(rivals)[1], target, "site")
         return moved
+
+    def weak_vtables(self) -> None:
+        """Resolve a weak slot only after aligning real definitions. VC6
+        gives a vector deleting destructor a jump even where it falls back
+        to the scalar destructor. The slot proves the alias's destination,
+        but the alias itself has no position in object emission order."""
+        defaults = collections.defaultdict(set)
+        for unit in self.units:
+            for name, target in unit.weak.items():
+                defaults[name].add(target)
+        r = self.r
+        for name, targets in defaults.items():
+            if (name in self.ours or len(targets) != 1 or r.method.get(name) != "vtable"
+                    or self.votes.get(name)):
+                continue
+            target, = targets
+            va = r.od_of[name]
+            if (target not in self.ours or target in r.od_of or self.thunk_counts.get(va) != 2
+                    or self.ours[target].masked != self.bodies[va].masked):
+                continue
+            self.release(name)
+            self.take(target, va, "weak-vtable")
 
     def mismatches(self) -> None:
         """Sites of equal pairs whose callees paired apart, each with what
@@ -607,8 +645,13 @@ class Pairer:
         while self.settle(self.votes, self.rvotes, "site", final=True) + self.sites():
             pass
         self.repair()
-        self.pending = []
         self.order((0.45, 0.8))
+        self.pending = []  # Only the confirmed weak defaults supply new sites.
+        self.weak_vtables()
+        if self.pending:
+            self.sites(after_repair=True)
+            for unit, addresses in self.r.unmatched.items():
+                self.r.unmatched[unit] = [va for va in addresses if va not in self.r.od_name]
         self.mismatches()
         self.ambiguity()
         return self.r
@@ -643,5 +686,6 @@ def pair(od, folder: Path) -> Result:
             out.append(target if target in od.functions else None)
         return out
     pairer = Pairer(load_units(folder), od.starts, bodies,
-                    {va: f.calls for va, f in od.functions.items()}, slots)
+                    {va: f.calls for va, f in od.functions.items()}, slots,
+                    collections.Counter(od.thunks.values()))
     return pairer.run()

@@ -91,6 +91,7 @@ RELATIVE = "versions/sod-chs-2000"
 PIN = ("Heroes3.exe", 4521984,
        "7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207")
 CACHE_VERSION = 9
+OURS_VERSION = (CACHE_VERSION, 2)  # Object pairing changes independently of image decoding.
 
 u32 = lambda data, at: struct.unpack_from("<I", data, at)[0]
 
@@ -1363,18 +1364,19 @@ def compare_ours(p: Pairing, objects: dict[str, ObjFunction]) -> list[dict]:
 
 
 def _cached_ours(root: Path, od: Image, objects: Path, cache: bool) -> OursPairing:
-    stamp = sorted((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in objects.glob("*.obj"))
+    stamp = sorted((p.name, p.stat().st_mtime_ns, p.stat().st_size)
+                   for p in objects.glob("*") if p.suffix in (".obj", ".names"))
     path = root / "build/od-build/ours.pickle"
     if cache and path.is_file():
         try:
             version, key, ours = pickle.loads(path.read_bytes())
-            if version == CACHE_VERSION and key == stamp:
+            if version == OURS_VERSION and key == stamp:
                 return ours
         except Exception:
             pass
     ours = pair_ours(od, objects)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(pickle.dumps((CACHE_VERSION, stamp, ours)))
+    path.write_bytes(pickle.dumps((OURS_VERSION, stamp, ours)))
     return ours
 
 
