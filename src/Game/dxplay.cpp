@@ -199,7 +199,9 @@ unsigned long CDPlay::CreatePlayer(char* sPlayerName, void* lpData, unsigned lon
         flags = DPPLAYER_SERVERPLAYER;
     m_hRes = m_lpDP->CreatePlayer(
         &dpID, &name, hEvent, lpData, dwSize, flags);
-    return m_hRes >= 0 ? dpID : 0;
+    if (m_hRes < 0)
+        return 0;
+    return dpID;
 }
 
 VA(0x00497040, 0x2B)
@@ -232,7 +234,9 @@ unsigned long CDPlay::CreateGroup(char* sGroupName, void* pGroupData, unsigned l
         flags = DPGROUP_STAGINGAREA;
     unsigned long dpId;
     m_hRes = m_lpDP->CreateGroup(&dpId, &dpName, pGroupData, dwGroupDataSize, flags);
-    return m_hRes >= 0 ? dpId : 0;
+    if (m_hRes < 0)
+        return 0;
+    return dpId;
 }
 
 VA(0x004970e0, 0x62)
@@ -250,7 +254,9 @@ unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* sGroupN
         flags = DPGROUP_STAGINGAREA;
     unsigned long dpId;
     m_hRes = m_lpDP->CreateGroupInGroup(dpidParent, &dpId, &dpName, pGroupData, dataSize, flags);
-    return m_hRes >= 0 ? dpId : 0;
+    if (m_hRes < 0)
+        return 0;
+    return dpId;
 }
 
 VA(0x00497150, 0x2F)
@@ -1538,7 +1544,8 @@ DC_ADDRESS(0x08bba4, 0x20)
 DC_LOC(1941, 4)
 int __stdcall EnumAddressCallback(const GUID& guidDataType, unsigned long dwDataSize, const void* lpData, void* lpContext)
 {
-    return static_cast<CDPlayLobby*>(lpContext)->AddAddressEnum(&guidDataType, dwDataSize, lpData);
+    CDPlayLobby* lobby = static_cast<CDPlayLobby*>(lpContext);
+    return lobby->AddAddressEnum(&guidDataType, dwDataSize, lpData);
 }
 
 VA(0x00499e50, 0x1F)
@@ -1554,7 +1561,8 @@ DC_ADDRESS(0x08bbdc, 0x30)
 DC_LOC(1963, 6)
 int __stdcall EnumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(lpContext)->AddConnectionEnum(lpguidSP, lpConnection, dwConnectionSize, lpName, dwFlags);
+    CDPlay* dplay = static_cast<CDPlay*>(lpContext);
+    return dplay->AddConnectionEnum(lpguidSP, lpConnection, dwConnectionSize, lpName, dwFlags);
 }
 
 VA(0x00499ea0, 0x23)
@@ -1562,7 +1570,8 @@ DC_ADDRESS(0x08bc0c, 0x1c)
 DC_LOC(1976, 8)
 int __stdcall EnumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(lpContext)->AddGroupEnum(dpid, lpName, dwFlags);
+    CDPlay* dplay = static_cast<CDPlay*>(lpContext);
+    return dplay->AddGroupEnum(dpid, lpName, dwFlags);
 }
 
 VA(0x00499ed0, 0x23)
@@ -1570,7 +1579,8 @@ DC_ADDRESS(0x08bc28, 0x5c)
 DC_LOC(1991, 8)
 int __stdcall EnumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(lpContext)->AddPlayerEnum(dpid, lpName, dwFlags);
+    CDPlay* dplay = static_cast<CDPlay*>(lpContext);
+    return dplay->AddPlayerEnum(dpid, lpName, dwFlags);
 }
 // Ordinary destructor from array.h: the vtable store precedes Destroy.
 VA_COMPGEN(0x00499f00, 0x5B, CLASS_DTOR, CDPlayAddressElement_CAutoArray)
