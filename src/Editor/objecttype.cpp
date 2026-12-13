@@ -861,8 +861,12 @@ VA_COMPGEN(0x0051b0b0, 0x92, TIDYFAC_CTYPE_TIDY, char)
 
 VA_COMPGEN(0x0051b170, 0x92, TIDYFAC_NUM_GET_TIDY, char)
 
-// The map editor keeps num_put's and numpunct's cleanups here too; their
-// _Save bodies (0x437363, 0x4373ff) register them.
+// The map editor emits all four facets here. The ctype pair shares
+// LIBCPMT locale.obj sections 340 and 360. Its _Save pushes _Tidy at
+// 0x43733e, just before num_put's _Save at 0x437363. The library owns
+// use_facet<ctype<char> >, so the caller in this unit cannot name _Save.
+VA_COMPGEN_AT(h3maped, 0x00437315, 0x4e, TIDYFAC_CTYPE_SAVE, char)
+VA_COMPGEN_AT(h3maped, 0x00437bd1, 0x4d, TIDYFAC_CTYPE_TIDY, char)
 VA_COMPGEN_AT(h3maped, 0x00437c1e, 0x4d, TIDYFAC_NUM_PUT_TIDY, char)
 VA_COMPGEN_AT(h3maped, 0x00437cb8, 0x4d, TIDYFAC_NUMPUNCT_TIDY, char)
 
