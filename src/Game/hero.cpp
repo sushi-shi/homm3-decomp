@@ -905,7 +905,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
 
     if (saveVersion >= 25) {
         m_sex = static_cast<signed char>(readValue<char>(infile));
-        m_hasCustomBiography = readValue<unsigned char>(infile) != 0;
+        m_hasCustomBiography = readValue<char>(infile) != 0;
         m_biography = readLengthPrefixedString(infile);
     }
 
@@ -981,7 +981,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
     if (saveVersion >= 32)
         infile->read(m_lockedSlotCounts, sizeof(m_lockedSlotCounts));
 
-    IsSleeping = readValue<unsigned char>(infile) != 0;
+    IsSleeping = readValue<char>(infile) != 0;
 
     TownSpecialGrantedMask = readPackedBits<48>(infile);
     return 0;
