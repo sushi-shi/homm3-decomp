@@ -6149,13 +6149,9 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
 // term: MemError x3, BroadcastMessage x7, push_back/AddWidget x2 each,
 // one textWidget, one iconWidget, one get_build_cost, one DoQuickView.
 
-// Two callee spellings there are the Dreamcast's, not retail's: DC reads
-// the icon width through CSprite::GetWidth and releases the sprite
-// through ResourceManager::Dispose(CSprite*). Retail emits the member
-// read and the slot-1 virtual call written here; neither DC wrapper is
-// declared in this tree, and adding either would widen csprite.h's
-// closure for every TU that includes it. The width is still read ONCE,
-// into a local ahead of the loop, because that is what retail's single
+// The width getter and the shared ResourceManager::Dispose expand to a
+// member read and a slot-1 virtual call. The icon width is read once
+// before the loop, as shown by the single
 // `mov ecx,[eax+0x30]` before the counted loop proves - and the row count
 // is an `int`, not the `short` get_build_cost returns: retail sign-
 // extends once (`movsx ebx,ax`) and stores four bytes, which is what

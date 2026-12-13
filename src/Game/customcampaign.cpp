@@ -2440,9 +2440,8 @@ VA(0x00488fb0, 0x528)
 MAC_ADDRESS(0x097700, 0x6bc)  // PlayScenarioPrologue callee + music-cell reader, retail-only
 void TCampaignBrief::MapTextStruct::play()
 {
-    // speech->dispose() is called directly. The subtitle completion flag can
-    // also end playback after input; each playback endpoint is assigned only
-    // on the path that consumes it.
+    // The subtitle completion flag can also end playback after input.
+    // Each path assigns only the playback endpoint it uses.
     if (m_video < 0)
         return;
 
@@ -2638,7 +2637,7 @@ void TCampaignBrief::MapTextStruct::play()
 
     if (speech) {
         gpSoundManager->StopSample(speech->memSample.memHSample);
-        speech->dispose();
+        ResourceManager::Dispose(speech);
     }
     delete strip;
     gConfig.musicOn = savedVolume;

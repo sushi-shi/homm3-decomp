@@ -15,9 +15,11 @@
 // transfers whole, so a retail subtype constant can be named from it.
 enum eRS_Messages {
     RS_COMBAT_MAIN = 1006,
+    RS_COMBAT_CONTROL = 1007,
     // CEndPlacementPhaseMsg's retail inline constructor stores 0x3f0.
     RS_COMBAT_END_PLACEMENT = 1008,
     RS_COMBAT_TYPE = 0x3f1,
+    RS_MAP_CHANGE = 1010,
     // DC eRS_Messages has RS_SET_VISIBILITY = 1021, and retail's two
     // monolith handlers stamp 0x3fd into the message they transmit.
     RS_SET_VISIBILITY = 0x3fd,
@@ -74,6 +76,8 @@ enum eRS_Messages {
     RS_MAP_FILE_NAME = 1030,
     RS_SORT_MAPS = 1031,
     RS_SET_FILTER = 1032,
+    RS_NEXT_SCREEN = 1033,
+    RS_PREV_SCREEN = 1034,
     RS_REQUEST_HERO_FACE = 1035,
     RS_REQUEST_HERO_FACE_REPLY = 1036,
     RS_SETAGR = 1037,
@@ -94,6 +98,9 @@ enum eRS_Messages {
     RS_TRADE_REQUEST = 1064,
     RS_TRADE_REQUEST_DONE = 1065,
     RS_HERO_UPDATE = 1066,
+    RS_ARTIFACT_DROP = 1067,
+    RS_BACKPACK_DROP = 1068,
+    RS_MONSTER_DROP = 1069,
     RS_GIVE_ME_STUFF = 1070,
     RS_PLAYER_ACTIVE = 1071,
     // SendChat's ping command constructs the next two rungs directly.
@@ -119,6 +126,7 @@ enum eRS_Messages {
     RS_GIFT = 1074,
     RS_GIFT_REQUEST = 1075,
     RS_SESSION_LOST = 1076,
+    RS_TEAM_WON = 1077,
     RS_NORMAL_WIN = 1078
 };
 

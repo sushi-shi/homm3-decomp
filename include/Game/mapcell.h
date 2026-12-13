@@ -1175,10 +1175,10 @@ public:
     void resolveRandomDwellings();
     void initializeShipyardBoatPositions();
     int readObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
-    int saveObjectType(TAbstractFile* outfile, CObjectType* tempObjectType);
-    int loadObjectType(TAbstractFile* infile, CObjectType* tempObjectType);
+    int saveObjectType(TAbstractFile* outfile, CObjectType& tempObjectType);
+    int loadObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
     int saveObject(TAbstractFile* outfile, CObject& tempObject);
-    int loadObject(TAbstractFile* infile, CObject* tempObject);
+    int loadObject(TAbstractFile* infile, CObject& tempObject);
 
 private:
     void Init(int size, bool two_layers);
@@ -1254,7 +1254,7 @@ public:
     // is the map version every version-sensitive reader below takes - it is
     // forwarded verbatim to readTownData, readHeroData, readEventData,
     // readBlackBoxData and readGarrisonData and read nowhere else.
-    int readObject(TAbstractFile* infile, CObject* tempObject, int mapVersion);
+    int readObject(TAbstractFile* infile, CObject& tempObject, int mapVersion);
     // Three arguments, readGarrisonData's divergence again: readObject
     // pushes the map version to both of these as well.
     int readTownData(TAbstractFile* infile, CObject* townObject,

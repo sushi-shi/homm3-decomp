@@ -431,8 +431,10 @@ storage; none is a reconstruction's choice that could be an enum.
 
 `resourcemanager.h` without `csprite.h` (lane OD, 2026-12-09, adopted):
 the header declares `CSprite` and needed the class only for the inline
-`Dispose(CSprite*)`, now behind the class in `csprite.h`. Full builds of all
-three images before and after, every function's MAX unchanged:
+`Dispose(CSprite*)`. That overload moved behind the class in `csprite.h`
+and was later retired after the [SoD jump analysis](../reference/od-structure.md#resource-disposal-and-map-objects).
+At the time of the move, full builds of all three images kept every
+function's MAX unchanged.
 bss-misplaced game 196 -> 195, h3maped 1,025 -> 904 (MapEditorText
 846 -> 727), h3ccmped 108 -> 23 with CampaignEditorText's eight remaining
 names fitted (the object exact), campaignmovie and campaignmusic spelled

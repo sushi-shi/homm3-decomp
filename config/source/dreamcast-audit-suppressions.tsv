@@ -343,9 +343,6 @@ multiplayerwindow.obj	0x102c6c	3fade58c582f	10	Complete exact decorated symbol ?
 mapcell.obj	0xee020	9e7dbf5674e6	10	Complete exact decorated symbol ?saveTreasureData@NewfullMap@@QAEHPAVTAbstractFile@@PAVTreasureData@@@Z encodes TreasureData *; Dreamcast records TreasureData &, so this is a versioned ABI difference.
 mapcell.obj	0xeebdc	771ad5442451	10	Complete exact decorated symbol ?saveBlackBox@NewfullMap@@QAEHPAVTAbstractFile@@PAVBlackBoxData@@@Z encodes BlackBoxData *; Dreamcast records BlackBoxData &, so this is a versioned ABI difference.
 mapcell.obj	0xf0824	adc7941d04a1	10	Complete exact decorated symbol ?saveMonsterData@NewfullMap@@QAEHPAVTAbstractFile@@PAVMonsterData@@@Z encodes MonsterData *; Dreamcast records MonsterData &, so this is a versioned ABI difference.
-mapcell.obj	0xf1bf8	a5bfac824864	10	Complete exact decorated symbol ?loadObject@NewfullMap@@QAEHPAVTAbstractFile@@PAVCObject@@@Z encodes CObject *; Dreamcast records CObject &, so this is a versioned ABI difference.
-mapcell.obj	0xf22cc	36b6d60aa28f	10	Complete exact decorated symbol ?saveObjectType@NewfullMap@@QAEHPAVTAbstractFile@@PAVCObjectType@@@Z encodes CObjectType *; Dreamcast records CObjectType &, so this is a versioned ABI difference.
-mapcell.obj	0xf2784	36b6d60aa28f	10	Complete exact decorated symbol ?loadObjectType@NewfullMap@@QAEHPAVTAbstractFile@@PAVCObjectType@@@Z encodes CObjectType *; Dreamcast records CObjectType &, so this is a versioned ABI difference.
 mapcell.obj	0xf33fc	5ab17f1aea0e	10	Complete exact decorated symbol ?GenerateHeightMap@NewfullMap@@QAEXPBVCObject@@QAY05C@Z encodes const CObject *; Dreamcast records const CObject &, so this is a versioned ABI difference.
 kbwin.obj	0xe7e38	5c8107310441	10	Complete exact decorated symbol ?AppWndProc@@YGJPAUHWND__@@IIJ@Z encodes LRESULT; Dreamcast records long, so this is a versioned ABI difference.
 kbwin.obj	0xe7e38	eecdd67b9679	10	Complete exact decorated symbol ?AppWndProc@@YGJPAUHWND__@@IIJ@Z encodes struct HWND__ *; Dreamcast records void *, so this is a versioned ABI difference.
@@ -908,9 +905,6 @@ resourcemanager.obj	0x12208c	81f0c8ed6d91	7	Represented by Complete's loadText/l
 resourcemanager.obj	0x122164	0b93e3979777	7	Represented by Complete's loadSpreadsheet reader, which constructs the spreadsheet resource.
 resourcemanager.obj	0x1222e0	35bd9c0bdbf5	7	Represented by Complete's loadSample reader, which constructs the sample resource.
 resourcemanager.obj	0x122984	8a19c4b755c8	6	Complete keys its cache map without Dreamcast's TCacheMapKey constructor call in AddToCache (exact retail body).
-remote.obj	0x11c374	7b0e1a14c141	9	Kept back: Dispose(sample*) adds a null guard per sample and drops this exact body to 61.90% (remote.cpp note).
-advmgr.obj	0x1d804	75228e34f2ef	9	Kept back: Dispose(sample*)'s null guard drops this exact body to 97.80% (advmgr.cpp note).
-advmgr.obj	0x1e5e8	34c29a2ebc46	9	Kept back: Dispose(sample*)'s null guard drops this exact body to 98.46% (advmgr.cpp note).
 mapcell.obj	0xec8f4	bcf5eeca6449	7	Complete's exact Read has no sprite-release loop; the old-sprite release moved to readMapObjects/loadMapObjects.
 mapcell.obj	0xecb94	29a53367e21a	7	Complete's exact Load has no sprite-release loop; the old-sprite release moved to readMapObjects/loadMapObjects.
 artifact.obj	0x4fec0	ee70ca01fba3	8	Represented by Complete's TResourcePtr owner, whose destructor calls ResourceManager::Dispose.

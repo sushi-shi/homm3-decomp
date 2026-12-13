@@ -3,13 +3,13 @@
 
 #include "va.h"
 
+#include <memory>
+
 #include "resource.h"
 #include "sample.h"
 
 class CSprite;
 class font;
-class resource;
-class sample;
 class TPalette24;
 class LODFile;
 
@@ -53,6 +53,7 @@ font* GetFont(const char* name);
 // sibling immediately after the two TPalette16 loads (retail 0x55b470).
 TPalette24* GetPalette24(const char* name);
 sample* GetSample(const char* name);
+bool GetSoundFile(const char* localName, std::auto_ptr<char>& data, int* size);
 // Retail body 0x55a800 (bitmapBorder::SetImage's loader).
 Bitmap816* GetBitmap816(const char* name);
 Bitmap24Bit* GetBitmap24(const char* name);
@@ -65,26 +66,13 @@ void AddToCache(resource* r);
 // Dreamcast resourcemanager.cpp:2377; expanded by Complete's cache getters.
 resource* GetFromCache(const char* name);
 
-// Existing disposal wrappers are inlined across TUs (the selection
-// destructor keeps only the member virtual calls), so their bodies are
-// visible here.
+// SoD 3.1 /Od 0x426790 dispatches virtually for all resources, including
+// sprites and samples. Its single incremental jump fits the resource*
+// signature. Dreamcast has separate overloads for its sequence and
+// sound caches. Windows callers guard optional samples themselves.
 DC_ADDRESS(0x122530, 0x90)
 DC_LOC(2141, 52)  // resourcemanager.cpp
 inline void Dispose(resource* kill) { kill->dispose(); }
-
-// DC releases a ds_engine cache entry; Complete's sample owns its sound
-// data and inherits reference-counted resource disposal. Inlined in
-// cast_spell (spells.cpp), the null guard and virtual call. Header
-// visibility and inline linkage are inferred for Complete, not a DC-proven
-// explicit qualifier (all three DC overload flags are zero).
-DC_ADDRESS(0x1225c0, 0x1c)
-DC_LOC(2196, 5)  // resourcemanager.cpp
-inline void Dispose(sample* sam)
-{
-    if (sam)
-        sam->dispose();
-}
-
 
 // Older DC resourcemanager.cpp:2280 had the cache sweep.
 // Complete has no cache-sweep work in the selection teardown; the original
@@ -100,8 +88,6 @@ int ReadFromBitmapResource(LODFile* resource, void* data, int numBytes);
 // Retail 0x55d070 walks the active context's bitmap LOD list until
 // getItemIndex finds the named entry, then returns that entry's +0x14 size.
 int GetBitmapResourceSize(const char* name);
-
-resource* GetFromCache(const char* name);
 
 }
 

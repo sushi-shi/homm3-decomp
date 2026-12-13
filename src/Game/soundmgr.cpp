@@ -12,6 +12,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "resourcemanager.h"
 #include "sample.h"
 #include "smackmgr.h"
 #include "terrain.h"
@@ -595,17 +596,17 @@ int soundManager::MusicPlaying()
 VA(0x0059a410, 0x5C)
 DC_ADDRESS(0x14b65c, 0x3a)
 MAC_ADDRESS(0x218f08, 0x50)
+OD_ADDRESS(0x693270, 0x43)
 DC_LOC(877, 15)
 void ClearMemSample(SAMPLE2 sample2)
 {
-    if (!sample2.resSample)
-        return;
-    if (bInShutDown)
-        return;
-    // soundManager::StopSample on the global, written out: guard trio,
-    // section, AIL_end_sample, section.
-    gpSoundManager->StopSample(sample2.playSample);
-    sample2.resSample->dispose();
+    if (sample2.resSample && !bInShutDown) {
+        gpSoundManager->StopSample(sample2.playSample);
+        ResourceManager::Dispose(sample2.resSample);
+    }
+    // Dead in retail (never read; SoD 3.1 /Od 0x6932a5, unconfirmed in Complete):
+    // The sample pair was passed by value.
+    sample2.resSample = NULL;
 }
 
 VA(0x0059a470, 0x43)

@@ -23,7 +23,6 @@ static int CampaignBriefHandler(message& msg);
 #include "misc.h"
 #include "mousemgr.h"
 #include "palette.h"
-#include "resourcemanager.h"
 #include "singleselectionpopups.h"
 #include "singleselectionwindow.h"
 #include "soundmgr.h"

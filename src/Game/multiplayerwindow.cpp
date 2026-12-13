@@ -898,11 +898,12 @@ static void SliderGames(int state, heroWindow* parent_window)
 VA(0x0050ee40, 0xAB)
 DC_ADDRESS(0x100430, 0x68)
 MAC_ADDRESS(0x21ab78, 0x94)
+OD_ADDRESS(0x5bf940, 0xac)
 DC_LOC(1012, 10)
 TMultiPlayerWindow::~TMultiPlayerWindow()
 {
     g_multiplayerWindow = NULL;
-    GameState->dispose();
+    ResourceManager::Dispose(GameState);
     delete_widgets();
     pSessions->Destroy();
     delete pSessions;

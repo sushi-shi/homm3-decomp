@@ -592,6 +592,55 @@ resize methods whose identified count insertion belongs to another
 specialization. The inference is local to the evidence report. The
 vector report alone never changes a score.
 
+### Resource disposal and map objects
+
+The Chinese game has one 27-byte disposal helper at `0x426790`. Its
+144 calls from 79 functions include sprite, sample and general resource owners. The one
+incremental jump at `0x40c810` lies between buckets 6329 and 6331.
+With the debug calling convention, `Dispose(resource*)` hashes to 6331.
+The sprite and sample overloads hash to 3394 and 4796. The null guard
+in the former sample wrapper also has no matching body. Dreamcast's
+two platform-specific overloads handled different caches.
+
+The shared Windows helper dispatches through virtual slot 1. Its callers
+still distinguish a helper call from a direct virtual release. For example,
+`advManager::Close` releases the monster attack sprite directly at
+`0x42626b` and uses the helper for samples at `0x4263c8` and `0x426566`.
+The original header boundary remains inferred. The shared header now
+declares `GetSoundFile` with `GetSample` and declares `GetFromCache` once.
+The briefing window uses neither API. The eight previously omitted
+`eRS_Messages` enumerators come from Dreamcast CodeView.
+
+Both map readers keep the old sprite pointers in `vector<resource*>`.
+In `loadMapObjects`, the source vector uses `CSprite*` subscript at
+`0x5ad754`, while the destination uses `resource*` subscript at
+`0x5ad762`. Its resize at `0x5b1c70` was missing from our objects.
+At `0x5ad862` the loop calls the virtual slot directly. Complete folds
+the two vector specializations' identical methods. The call operands
+alone cannot distinguish their source types.
+
+Dreamcast records references for the following object parameters.
+The Chinese jumps independently support the same declarations, retaining
+the Windows stream and version arguments. The helper readers called
+by `readObject` still take object pointers.
+
+| NewfullMap member | Chinese body | Neighbour bounds | Reference | Pointer |
+|---|---|---|---|---|
+| readObject | 0x5ab4f0 | 2476..2478 | 2477 | 2299 |
+| loadObject | 0x5abc00 | 3230..3233 | 3232 | 4870 |
+| saveObjectType | 0x5ac2f0 | 2694 | 2694 | 6805 |
+| loadObjectType | 0x5ac7e0 | 5319 | 5319 | 3498 |
+
+The four `loadObject` reads and nine `loadObjectType` reads store their
+lengths in `count` before testing them. Removing those assignments
+from `loadObject` also makes VC6 expand it in Complete's loader. The
+restored reader stays out of line as at the retail call site.
+
+For `CSprite::GetNumSeqs`, check the local jump targets too. The SoD
+table at `0x4d92b1` sends values 74 through 78 to the default at
+`0x4d92a8`. Only 65, 72 and 79 select the explicit zero return at
+`0x4d92a4`. Complete merges both returns at `0x47c1f7`.
+
 ### Resolving identical bodies using code references
 
 The pairing pass uses the jump table after the ordinary call, order
