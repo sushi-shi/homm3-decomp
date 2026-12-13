@@ -159,8 +159,8 @@ DC_ADDRESS(0x054618, 0x38)
 DC_LOC(185, 3)
 void coloredBorder::Draw() const
 {
-    gpWindowManager->screenBitmap->FillRect(x + parentWindow->x,
-        y + parentWindow->y, width, height, color);
+    gpWindowManager->screenBitmap->FillRect(parentWindow->x + x,
+        parentWindow->y + y, width, height, color);
 }
 
 // Six of the seven arguments go to
@@ -198,15 +198,16 @@ void coloredBorderFrame::zBufferDraw(unsigned short* zBuffer, int id) const {}
 VA(0x004501e0, 0x5B)
 DC_ADDRESS(0x0546d4, 0x6e)
 MAC_ADDRESS(0x05e618, 0xa4)
+OD_ADDRESS(0x4966b0, 0xb8)
 DC_LOC(213, 6)
 void coloredBorderFrame::Draw() const
 {
     if (colorize)
-        gpWindowManager->screenBitmap->Colorize(x + parentWindow->x,
-            y + parentWindow->y, width, height, color);
+        gpWindowManager->screenBitmap->Colorize(parentWindow->x + x,
+            parentWindow->y + y, width, height, color);
     else
-        gpWindowManager->screenBitmap->FrameRect(x + parentWindow->x,
-            y + parentWindow->y, width, height, color);
+        gpWindowManager->screenBitmap->FrameRect(parentWindow->x + x,
+            parentWindow->y + y, width, height, color);
 }
 
 VA(0x00450240, 0x82)
@@ -274,12 +275,13 @@ bitmapBorder::~bitmapBorder()
 VA(0x004503f0, 0x55)
 DC_ADDRESS(0x05489c, 0x60)
 MAC_ADDRESS(0x05e8b8, 0x7c)
+OD_ADDRESS(0x496a60, 0x7a)
 DC_LOC(301, 4)
 void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
 {
     if (borderBitmap)
         borderBitmap->zBufferDraw(0, 0, width, height, zBuffer,
-            x + parentWindow->x, y + parentWindow->y,
+            parentWindow->x + x, parentWindow->y + y,
             WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
             WINDOW_SCREEN_WIDTH * 2, id);
 }
@@ -287,12 +289,13 @@ void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x00450450, 0x44)
 DC_ADDRESS(0x0548fc, 0x4a)
 MAC_ADDRESS(0x05e934, 0x70)
+OD_ADDRESS(0x496b00, 0x6d)
 DC_LOC(307, 4)
 void bitmapBorder::Draw() const
 {
     if (borderBitmap)
         borderBitmap->Draw(0, 0, width, height, gpWindowManager->screenBitmap,
-            x + parentWindow->x, y + parentWindow->y, true);
+            parentWindow->x + x, parentWindow->y + y, true);
 }
 
 VA(0x004504a0, 0xE)
@@ -301,9 +304,7 @@ MAC_ADDRESS(0x05e9a4, 0x1c)
 DC_LOC(313, 2)
 int bitmapBorder::GetRealWidth() const
 {
-    if (borderBitmap)
-        return borderBitmap->GetWidth();
-    return 0;
+    return borderBitmap ? borderBitmap->GetWidth() : 0;
 }
 
 VA(0x004504b0, 0xE)
@@ -312,9 +313,7 @@ MAC_ADDRESS(0x05e9c0, 0x1c)
 DC_LOC(318, 2)
 int bitmapBorder::GetRealHeight() const
 {
-    if (borderBitmap)
-        return borderBitmap->GetHeight();
-    return 0;
+    return borderBitmap ? borderBitmap->GetHeight() : 0;
 }
 
 // Inlined in Main's SET_PALETTE arm.
@@ -428,26 +427,25 @@ void bitmapBorder16::zBufferDraw(unsigned short* zBuffer, int id) const {}
 VA(0x004507b0, 0x55)
 DC_ADDRESS(0x054ba8, 0x48)
 MAC_ADDRESS(0x05ed00, 0x8c)
+OD_ADDRESS(0x497090, 0x6d)
 DC_LOC(419, 4)
 void bitmapBorder16::Draw() const
 {
-    if (borderBitmap16) {
-        Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-        borderBitmap16->Draw(0, 0, width, height, screen,
-            x + parentWindow->x, y + parentWindow->y, false);
-    }
+    if (borderBitmap16)
+        borderBitmap16->Draw(0, 0, width, height, gpWindowManager->screenBitmap,
+            parentWindow->x + x, parentWindow->y + y, false);
 }
 
 VA(0x00450810, 0x44)
 DC_ADDRESS(0x054bf0, 0x3a)
 MAC_ADDRESS(0x05ed8c, 0x78)
+OD_ADDRESS(0x497120, 0x57)
 DC_LOC(425, 4)
 void bitmapBorder16::Draw2() const
 {
-    if (borderBitmap16) {
-        Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-        borderBitmap16->Draw(0, 0, width, height, screen, x, y, false);
-    }
+    if (borderBitmap16)
+        borderBitmap16->Draw(0, 0, width, height, gpWindowManager->screenBitmap,
+            x, y, false);
 }
 
 // Shares bitmapBorder::GetRealWidth: both bitmap types put Width at +0x24

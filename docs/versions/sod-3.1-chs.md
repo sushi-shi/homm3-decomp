@@ -90,6 +90,20 @@ the word scan at 0x5337bd behind an unconditional jump. English 3.1
 at 0x4b5bd0 and Complete at 0x4b5a10 both run the scan. Their 111
 bytes agree after masking addresses.
 
+**[Chinese] Widget drawing guards.** Two widget painters gained checks
+that the English builds lack. The Chinese `textWidget::Draw` at 0x6cd570
+narrows the width it passes to `DrawBoundedString` (0x6cd5f9–0x6cd633):
+when the right edge would reach column 800 and `800 - 2 * left` is
+positive, the string is bounded by that value, so a label near the right
+edge wraps inside a window centred on the screen. English SoD 3.0
+(0x5bd290), 3.1 (0x5bd2c0), 3.2 (0x5bca10) and Complete (0x5bc5f0) pass
+the widget's own width; their 146 bytes agree after masking addresses.
+The Chinese `iconWidget::Draw` at 0x586e10 returns at 0x586e19 when the
+frame index is negative. English SoD 3.0 (0x4ea800), 3.1 (0x4eb040), 3.2
+(0x4eac20) and Complete (0x4eab40) draw without the test, over 1,200
+equal bytes. With either check added, the shared source matches the
+Chinese body exactly.
+
 ## Town spells
 
 **[3.1] Conflux Grail.** In `town::GiveSpells`, an eligible hero with a
@@ -141,7 +155,7 @@ mean that the corresponding source has already been recovered.
 | **[Complete]** Intro and campaign video | `oldmain` at 0x58c710 lacks the third framed intro. The campaign video uses origin 370. | 0x4ee3e0 plays video 30 with `introrim.pcx` after videos 28 and 29 succeed. The campaign video uses origin zero. |
 | **[Unclassified]** Monster recruitment | `monsters_sell_out` passes the actual stack count to `GetArmyName` at 0x52125e in the plural dialog. | 0x4a7250 passes 2 for the plural name. The displayed quantity is still the actual count. A wording difference depends on the name lookup. |
 | **[Unclassified]** Lobby connections | `EnumLobbyConnections` at 0x50e680 passes a null pointer for `GUID_NULL` and the GUID address otherwise. | 0x499900 always passes the address, including for a zero GUID. |
-| **[Unclassified]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair. |
+| **[Chinese]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair, as English SoD 3.0 (0x5ffc70), 3.1 (0x5ffc70) and 3.2 (0x5ff5e0) do over all 222 bytes. With the pair added, the shared source matches the Chinese body. |
 | **[Unclassified]** Combat animation | `DoBolt` at 0x6a4047 and `Earthquake` at 0x6a7439 send the affected rectangle to `UpdateScreen`. | 0x5a5c20 and 0x5a7c80 first try to scroll to the affected area. They repaint through the combat manager if scrolling did not do so. |
 | **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return. Other failures go through `DDSD`. | The paths in 0x6001d0 return unless the surface was lost. The debug traces alone do not establish an edition change. |
 | **[Unclassified]** AI retreat calculation | 0x448300 scales the saved side value and uses a double-precision sum in the ratio. | 0x41e570 scales the accumulator and converts both ratio operands to float. A changed retreat decision has yet to be demonstrated. |

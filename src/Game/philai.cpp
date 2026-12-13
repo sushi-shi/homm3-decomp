@@ -141,9 +141,8 @@ MAC_ADDRESS(0x13d804, 0xd4)
 DC_LOC(182, 20)
 void AI_enter_garrison(hero* current_hero, garrison* our_garrison)
 {
-    if (current_hero->playerOwner != our_garrison->playerOwner)
-        return;
-    if (!our_garrison->m_removableTroops)
+    if (current_hero->playerOwner != our_garrison->playerOwner
+        || !our_garrison->m_removableTroops)
         return;
     if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
         return;
@@ -218,7 +217,8 @@ static void check_for_town(hero* current_hero)
                                     current_hero->mapZ);
     if (townId < 0)
         return;
-    AI_enter_town(current_hero, gpGame->GetTown(townId));
+    town* currentTown = gpGame->GetTown(townId);
+    AI_enter_town(current_hero, currentTown);
 }
 
 // Inlined into AI_enter_town. Dreamcast proves
@@ -297,12 +297,9 @@ static long get_artifact_purchase_value(
     if (price > funds[resource])
         return 0;
 
-    type_artifact artifactItem(artifact);
     long value = static_cast<long>(
-        static_cast<double>(AI_get_value_of_artifact(
-            artifactItem, giCurPlayer))
-        - static_cast<double>(price)
-            * gpCurPlayer->ai.resource_value[resource]);
+        AI_get_value_of_artifact(type_artifact(artifact), giCurPlayer)
+        - price * gpCurPlayer->ai.resource_value[resource]);
     if (value < 0)
         value = 0;
     return value;
@@ -899,8 +896,8 @@ static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestTyp
     int number = current_hero->CreatureTypeCount(iSourceType);
     if (number == 0)
         return 0;
-    int value = (akCreatureTypeTraits[iDestType].AI_value
-                 - akCreatureTypeTraits[iSourceType].AI_value) * number;
+    int value = number * (akCreatureTypeTraits[iDestType].AI_value
+                          - akCreatureTypeTraits[iSourceType].AI_value);
     if (current_hero->CreatureTypeCount(iDestType) != 0)
         value = static_cast<int>(value * 1.2);
     return value;
@@ -1212,9 +1209,7 @@ MAC_ADDRESS(0x142fac, 0x34)
 DC_LOC(2294, 3)
 static int ValueOfLeanTo(NewmapCell* cell, playerData* player)
 {
-    const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
-        static_cast<const void*>(cell));
-    if (player->LeanToFlags & (1UL << info->GetItemId()))
+    if (player->LeanToFlags & (1UL << cell->GetItemId()))
         return 0;
     return 3 * player->ai.average_resource_value;
 }
@@ -1302,16 +1297,21 @@ static long value_of_hill_fort(const hero* current_hero,
                                       long move_cost)
 {
     int funds[NUM_RESOURCES];
-    memcpy(funds, gpCurPlayer->resources, sizeof(funds));
+    int slot;
+    int resource;
+    long value;
+    TCreatureType creature;
+    TCreatureType upgrade;
     long cost[NUM_RESOURCES];
-    long value = 0;
 
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType creature = current_hero->heroArmy.armies[slot];
+    memcpy(funds, gpCurPlayer->resources, sizeof(funds));
+    value = 0;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        creature = current_hero->heroArmy.armies[slot];
         if (creature == eCreatureNone)
             continue;
 
-        TCreatureType upgrade = gpGame->upgradedCreatureType(creature);
+        upgrade = gpGame->upgradedCreatureType(creature);
         if (upgrade == eCreatureNone)
             continue;
 
@@ -1321,7 +1321,6 @@ static long value_of_hill_fort(const hero* current_hero,
             static_cast<float>(cost[GOLD])
             * hill_fort_discount[akCreatureTypeTraits[creature].level]);
 
-        int resource;
         for (resource = 0; resource <= GOLD; ++resource) {
             if (cost[resource] > funds[resource])
                 break;
@@ -1329,9 +1328,9 @@ static long value_of_hill_fort(const hero* current_hero,
         if (resource <= GOLD)
             continue;
 
-        value += current_hero->heroArmy.numTroops[slot]
-            * (akCreatureTypeTraits[upgrade].AI_value
-               - akCreatureTypeTraits[creature].AI_value);
+        value += (akCreatureTypeTraits[upgrade].AI_value
+                  - akCreatureTypeTraits[creature].AI_value)
+            * current_hero->heroArmy.numTroops[slot];
         for (resource = 0; resource <= GOLD; ++resource)
             funds[resource] -= cost[resource];
     }
@@ -1438,9 +1437,8 @@ MAC_ADDRESS(0x144b3c, 0x2c)
 DC_LOC(2997, 4)
 static int ValueOfShrine(const hero* current_hero, NewmapCell* cell)
 {
-    const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
-        static_cast<const void*>(cell));
-    return value_of_learning(current_hero, info->GetShrineSpell());
+    SpellID spell = cell->GetShrineSpell();
+    return value_of_learning(current_hero, spell);
 }
 
 // The gold price is one reused local.
@@ -1863,9 +1861,9 @@ MAC_ADDRESS(0x13f784, 0x158)
 DC_LOC(687, 39)
 void consider_garrisoning(hero* current_hero, town* current_town)
 {
-    if (gpCurPlayer->numHeroes < 2
-        || !gpGame->sSetup.difficulty
-        || current_town->threatening_heroes > 0)
+    if (gpCurPlayer->numHeroes < 2 || !gpGame->sSetup.difficulty)
+        return;
+    if (current_town->threatening_heroes > 0)
         return;
 
     hero* secondHero = NULL;
@@ -1887,10 +1885,10 @@ void consider_garrisoning(hero* current_hero, town* current_town)
     swapper.do_swap(current_hero, &current_town->get_army(),
                    secondHero, hasAngelicAlliance);
 
-    if (!secondHero) {
-        current_hero->heroArmy.merge_armies(current_town->get_army());
-        current_town->get_army().Initialize();
-    }
+    if (secondHero)
+        return;
+    current_hero->heroArmy.merge_armies(current_town->get_army());
+    current_town->get_army().Initialize();
 }
 
 // DC philai.cpp:803 records game::GetHero followed by
@@ -2067,9 +2065,7 @@ MAC_ADDRESS(0x13ebfc, 0x40)
 DC_LOC(3708, 30)
 static long value_of_university(const hero* current_hero, NewmapCell* cell)
 {
-    ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
-        static_cast<void*>(cell));
-    return valueOfUniversity(current_hero, info->get_university(), true);
+    return valueOfUniversity(current_hero, cell->get_university(), true);
 }
 
 VA(0x00525ca0, 0x11e)
@@ -2116,11 +2112,13 @@ MAC_ADDRESS(0x13fc44, 0x110)
 DC_LOC(811, 17)
 void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero)
 {
+    short currentSkill;
+    short secondSkill;
     type_AI_creature_swapper swapper;
-    short currentSkill = current_hero->get_primary_skill_total();
-    short secondSkill = second_hero->get_primary_skill_total();
+    currentSkill = current_hero->get_primary_skill_total();
+    secondSkill = second_hero->get_primary_skill_total();
 
-    if (secondSkill < currentSkill) {
+    if (currentSkill > secondSkill) {
         unsigned char hasAngelicAlliance =
             gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
@@ -2185,7 +2183,7 @@ int AI_resource_cost(const playerData* player, const int* resources)
 {
     int value = 0;
     for (int resource = 0; resource < NUM_RESOURCES; resource++)
-        value += resources[resource] * player->ai.resource_value[resource];
+        value += player->ai.resource_value[resource] * resources[resource];
     return value;
 }
 
@@ -2254,7 +2252,7 @@ DC_LOC(1339, 18)
 type_spellvalue::type_spellvalue(const hero* new_hero)
 {
     our_hero = new_hero;
-    if (!new_hero->IsWieldingArtifact(
+    if (!our_hero->IsWieldingArtifact(
             eArtifactSpellbook)
         || our_hero->IsWieldingArtifact(
             eArtifactOrbOfInhibition)) {
@@ -2697,13 +2695,17 @@ MAC_ADDRESS(0x143868, 0x23c)
 DC_LOC(2513, 31)
 void AI_visit_hill_fort(hero* current_hero)
 {
+    long i;
+    int resource;
+    TCreatureType creature;
+    TCreatureType upgrade;
     long cost[NUM_RESOURCES];
 
-    for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        TCreatureType creature = current_hero->heroArmy.armies[i];
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        creature = current_hero->heroArmy.armies[i];
         if (creature == eCreatureNone)
             continue;
-        TCreatureType upgrade = gpGame->upgradedCreatureType(creature);
+        upgrade = gpGame->upgradedCreatureType(creature);
         if (upgrade == eCreatureNone)
             continue;
 
@@ -2712,17 +2714,16 @@ void AI_visit_hill_fort(hero* current_hero)
         cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
             * hill_fort_discount[akCreatureTypeTraits[creature].level]);
 
-        int resource;
         for (resource = 0; resource <= GOLD; resource++) {
             if (cost[resource] > gpCurPlayer->resources[resource])
                 break;
         }
+        if (resource <= GOLD)
+            continue;
 
-        if (resource > GOLD) {
-            for (resource = 0; resource <= GOLD; resource++)
-                gpCurPlayer->resources[resource] -= cost[resource];
-            current_hero->heroArmy.armies[i] = upgrade;
-        }
+        for (resource = 0; resource <= GOLD; resource++)
+            gpCurPlayer->resources[resource] -= cost[resource];
+        current_hero->heroArmy.armies[i] = upgrade;
     }
 }
 
@@ -3108,7 +3109,7 @@ MAC_ADDRESS(0x143bf4, 0xc4)
 DC_LOC(2593, 16)
 static int ValueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->extraInfo) & current_hero->MagicSchoolFlags)
+    if (current_hero->MagicSchoolFlags & (1 << cell->extraInfo))
         return 0;
     playerData* player = current_hero->get_player();
     if (player->resources[GOLD] < 1000)
@@ -3118,7 +3119,7 @@ static int ValueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
     long powerValue = current_hero->get_value_of_power();
     long knowledgeValue = current_hero->get_value_of_knowledge();
     return static_cast<int>(max(powerValue, knowledgeValue)
-        - player->ai.resource_value[GOLD] * 1000.0);
+        - 1000.0 * player->ai.resource_value[GOLD]);
 }
 
 VA(0x0052a010, 0x12a)
@@ -3195,10 +3196,11 @@ static int value_of_move_source(const hero* current_hero, long flag,
         return 0;
     if (move_cost >= increase) {
         move_cost -= increase;
-        return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
+    } else {
+        move_cost = 0;
+        return 10000;
     }
-    move_cost = 0;
-    return 10000;
+    return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
 }
 
 VA(0x0052a2b0, 0xc5)
@@ -3207,12 +3209,14 @@ MAC_ADDRESS(0x1441e0, 0x104)
 DC_LOC(2752, 17)
 static int value_of_obelisk(NewmapCell* cell, long player_id)
 {
+    playerData* player;
+    long value;
     if (gpGame->obeliskPool[cell->extraInfo] & (1 << player_id))
         return 0;
     if (!gpGame->ultimateValid)
         return 0;
 
-    playerData* player = &gpGame->player[player_id];
+    player = &gpGame->player[player_id];
     if (player->puzzle_guess.x == gpGame->ultimateX
         && player->puzzle_guess.y == gpGame->ultimateY
         && player->puzzle_guess.z
@@ -3220,8 +3224,8 @@ static int value_of_obelisk(NewmapCell* cell, long player_id)
         return 0;
 
     type_artifact grailArtifact(eArtifactHolyGrail);
-    return AI_get_value_of_artifact(grailArtifact, player_id)
-        / gpGame->numObelisks;
+    value = AI_get_value_of_artifact(grailArtifact, player_id);
+    return value / gpGame->numObelisks;
 }
 
 VA(0x0052a380, 0x1c)
@@ -3332,8 +3336,8 @@ DC_LOC(2879, 3)
 static int ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 {
     TCreatureType creature = H3_ENUM_DECODE(TCreatureType, cell->objectIndex);
-    return value_of_recruiting(current_hero, creature,
-        static_cast<short>(cell->extraInfo));
+    short amount = static_cast<short>(cell->extraInfo);
+    return value_of_recruiting(current_hero, creature, amount);
 }
 
 VA(0x0052a710, 0xad)
@@ -3793,7 +3797,7 @@ MAC_ADDRESS(0x145e0c, 0xb8)
 DC_LOC(3402, 14)
 static int value_of_war_school(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->extraInfo) & current_hero->WarSchoolFlags)
+    if (current_hero->WarSchoolFlags & (1 << cell->extraInfo))
         return 0;
     playerData* player = current_hero->get_player();
     if (player->resources[GOLD] < 1000)
@@ -3802,7 +3806,7 @@ static int value_of_war_school(const hero* current_hero, NewmapCell* cell)
         static_cast<float>(
             current_hero->GetExperienceIncrement())
         * current_hero->turnExperienceToRVRatio
-        - player->ai.resource_value[GOLD] * 1000.0);
+        - 1000.0 * player->ai.resource_value[GOLD]);
 }
 
 VA(0x0052b810, 0xe1)
@@ -3812,16 +3816,11 @@ DC_LOC(3424, 14)
 static long get_value_of_spring(const hero* current_hero, const NewmapCell* cell,
                          unsigned short move_cost)
 {
-    const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
-        static_cast<const void*>(cell));
-    if (!info->MagicSpringIsFull())
+    if (!cell->MagicSpringIsFull())
         return 0;
 
-    // DC records one value-type target local, not a path-to-target copy;
-    // separate declaration/assignment keeps the retained call in
-    // AI_value_of_event.
-    type_point target;
-    target = current_hero->get_target();
+    // DC records one value-type target local, not a path-to-target copy.
+    type_point target = current_hero->get_target();
     if (target.is_valid() && move_cost > 300) {
         NewmapCell* destination = gpGame->get_cell(target);
         if (destination->type != MAGIC_WELL
