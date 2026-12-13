@@ -248,6 +248,7 @@ def local_facts(path, module, mapped, symbols):
     parents = {s.index: s.assoc for s in module.sections if s.assoc}
     names = {s.index: s.symbol for s in module.sections if s.symbol}
     outgoing, incoming = defaultdict(set), defaultdict(set)
+    references = Counter()
     for r in obj.relocations:
         x = obj.symbols[r.symbol_index]
         name = module.weak.get(x.name, x.name)
@@ -259,6 +260,7 @@ def local_facts(path, module, mapped, symbols):
         # recursive calls cannot establish an independent user.
         if name in symbols and source != dest:
             incoming[name].add(source)
+            references[name] += 1
     reached = {i: i for i in sorted(mapped)}
     queue = deque(reached)
     while queue:
@@ -275,16 +277,15 @@ def local_facts(path, module, mapped, symbols):
         users = sorted(incoming[name])
         roots = sorted({reached[i] for i in users if i in reached
                         and reached[i] != module.defined.get(name)})
-        rows[name] = dict(module=module.name, **copies.get(name, {}),
+        rows[name] = dict(module=module.name, references=references[name], **copies.get(name, {}),
                           users=[[i, names.get(i, obj.sections[i - 1].name)] for i in users],
                           roots=[[i, names.get(i)] for i in roots])
     return rows
 
 
-def capture(root, array, target, rsp):
-    from homm3.analysis import class_keys
-    from homm3.analysis.dc_includes import module_files, classify
-    from homm3.core import inputs
+def object_sites(array, target, rsp):
+    """Read the exact pass-1 input and incoming relocations, including
+    uses in sections that will later be discarded."""
     modules = []
     paths = {}
     for line in rsp.read_text().splitlines():
@@ -314,6 +315,14 @@ def capture(root, array, target, rsp):
     for m in modules:
         for name, row in local_facts(paths[m.name], m, mapped[m.name], sites).items():
             uses[sites[name]].append(row)
+    return prefix, paths, uses
+
+
+def capture(root, array, target, rsp):
+    from homm3.analysis import class_keys
+    from homm3.analysis.dc_includes import module_files, classify
+    from homm3.core import inputs
+    prefix, paths, uses = object_sites(array, target, rsp)
     symbols = inputs.dreamcast_symbols()
     dc = module_files(symbols)
     headers = {m: [key for path in dc.get(Path(m).stem.lower(), ())
@@ -885,14 +894,20 @@ def main(argv=None):
     ap.add_argument("--edits", type=Path, help="apply inline moves before numbering slots")
     ap.add_argument("--proposals", action="store_true", help="show inferred earlier copies")
     mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--solve", action="store_true", help="exhaust all binary placements")
+    mode.add_argument("--solve", action="store_true", help="search placement assignments")
     mode.add_argument("--fuzz", type=int, metavar="N", help="try up to N batches of placements")
     ap.add_argument("--case-budget", type=int, metavar="N",
-                    help="with --solve, leave pivot cases needing more than N side replays open")
+                    help="leave cases needing more than N side replays or rank branches open")
     ap.add_argument("--domains", action="store_true",
                     help="propagate address bounds across all inline positions, including potential winners")
+    ap.add_argument("--rank-bounds", type=int, metavar="SPAN",
+                    help="with --domains --solve, bound winners over local permutations of up to SPAN"
+                         " projected slots, leaving unproved branches open")
     ap.add_argument("--all-copies", action="store_true",
                     help="also consider recorded copies beyond the Chinese unit bounds")
+    ap.add_argument("--reference-bounds", choices=("counts", "templates"),
+                    help="keep counts of local references to each mapped fold. 'templates' also"
+                         " keeps the callee if all local uses come from identified STL instances")
     ap.add_argument("--save-domains", type=Path, help="write the supported positions and their evidence")
     ap.add_argument("--max-changes", type=int, help="consider up to N changed source decisions together")
     ap.add_argument("--width", type=int, default=18, help="maximum families per fuzz batch")
@@ -910,6 +925,13 @@ def main(argv=None):
         args.extra = float("inf") if args.domains else 0
     if args.domains and args.fuzz:
         ap.error("--domains considers the whole array together, use --solve")
+    if args.reference_bounds and not args.domains:
+        ap.error("--reference-bounds needs --domains")
+    if args.rank_bounds is not None:
+        if not (args.domains and args.solve and args.rank_bounds > 0):
+            ap.error("--rank-bounds needs --domains --solve and a positive span")
+        if args.save_solution:
+            ap.error("--rank-bounds only excludes layouts, omit --save-solution")
     if args.max_changes is not None and (not args.domains or not args.solve or args.max_changes < 0):
         ap.error("--max-changes needs --domains --solve and a nonnegative limit")
     if (args.all_copies or args.save_domains or args.relax_order or args.independent) and not args.domains:

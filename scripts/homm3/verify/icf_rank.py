@@ -242,6 +242,31 @@ class RankSearch:
         self.visit([rows[i] for i in order[start:stop]], projected, factor)
 
 
+def can_win(keys, rows, alternatives, members, eligible):
+    """Test one fold on a side projection, after the opening swap.
+
+    Every alternative permutes the same original entries. Distinguish
+    three kinds of equal key: unrelated, eligible and ineligible. An
+    occurrence can change eligibility when it changes position, but the
+    number of members of this fold in each block cannot change.
+    """
+    representatives = {}
+
+    def identity(i):
+        state = (i in eligible) if i in members else None
+        return representatives.setdefault((keys[i], state), i)
+
+    trial = [identity(i) for i in rows]
+    blocks = []
+    for start, choices in alternatives:
+        orders = {tuple(map(identity, seq)): Choices() for seq in choices}
+        compress(blocks, start, orders, Choices())
+    search = RankSearch(keys, members)
+    # The projected stream has already moved the pivot to slot zero.
+    search.visit(trial, blocks, Choices(), pivot=0)
+    return not eligible.isdisjoint(search.results)
+
+
 def report(array, labels, possible, pivot, library, addresses, keep):
     if len(array) <= CUTOFF:
         raise ValueError("rank search requires a first partition")

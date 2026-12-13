@@ -1698,6 +1698,77 @@ assignment first. The joint order check rejects all 12 without a sort.
 This holds for that midpoint and change bound. Other first copies or
 changes to the input membership can change the conclusion.
 
+### Bounding the first copy without limiting the number of moves
+
+Use the [campaign edits](#keeping-a-template-class-together-across-emission-rounds)
+on the saved stock input. A capture from before individual relocations
+were counted needs a refresh from its existing objects for the optional
+reference bounds. The rank search itself reads only the saved data.
+
+```sh
+homm3 verify icf-native merged.tsv --objects merged.rsp --vectors --save refs.json
+homm3 verify icf-native merged.tsv --load refs.json --edits campaign.tsv \
+    --domains --solve --rank-bounds 128 --case-budget 100
+homm3 verify icf-native merged.tsv --load refs.json --edits campaign.tsv \
+    --domains --solve --rank-bounds 128 --case-budget 100 \
+    --reference-bounds counts --independent --relax-order
+```
+
+For each possible midpoint, project one side of the partition. Keep
+each group of dependent moves together. If moving the group changes
+the set of rows on this side, or spans more than 128 projected slots,
+branch on it. The remaining groups permute fixed sets of rows, including
+any exception records. Combine overlapping spans and follow one fold
+through [VC6's partitions](#following-one-fold-through-the-sort).
+Equal keys can share an identity if both are eligible members, both
+are ineligible members, or neither belongs to this fold.
+
+The span controls how the search is divided. No move is excluded by
+its length. The midpoint equations count the completions of each
+branch. The rank check can admit extra local orders, including ones
+that violate a change limit. If **no** eligible copy can come first
+even then, reject every completion. A pass leaves the branch open.
+A positive case budget also moves oversized products of overlapping
+spans into the branch count before expansion. Zero reports counts only.
+
+On the 8,845 rows at d055645f5, without a change limit or a reference
+bound, 60, 90 and 30 branches exclude midpoints 4420, 4421 and 4422
+respectively. Four more exclude 4419 followed by 4122. Other midpoint
+cases remain open. Moving the midpoint earlier than 4420 requires
+at least three rows to cross it. Only six decisions can do this.
+
+#### Which original calls could account for an earlier copy
+
+**Conditional.** Of 5,463 emitted inline copies in the optimized
+objects, 5,396 have a local incoming relocation. All 67 exceptions
+are the same compiler helper at slot zero. `--reference-bounds counts`
+keeps the number of non-self relocations to each final address in each
+object, including uses discarded later. It allows their names to change.
+Reserve one per first copy that cannot leave the object and had a local
+user. Repeat as more copies become fixed. The bound leaves unmapped
+entries free and does not charge for later discarded copies or for
+competing optional arrivals. In the saved domains, `excluded_by_references`
+gives the destination unit, address and number of available relocations
+before reserving the mandatory copies.
+
+| Earlier copy proposed from SoD | What the optimized input shows |
+|---|---|
+| Dialog resource vector construction in advmgr | Neither gift handler at 0x406a20 and 0x406bf0 calls 0x5157d0. The object has no reference to that address. |
+| Artifact insertion in creature_bank | SoD 0x4d5590 calls through 0x4d5a00. Complete 0x47ae34, 0x47ae6f, 0x47aeaa and 0x47aee3 call the count overload at 0x54d120. No reference reaches 0x422f50 here. |
+| Long insertion in ai | The single reference to 0x422f50 at 0x41f253 already supplies the army vector. SoD calls through 0x44fd00 in `find_attack_hexes`. Complete 0x420060 expands that path. |
+| Two chat destructors in adventuremapwindow | The single reference at 0x57cd96 to 0x472890 already supplies the derived destructor. |
+| Text widget vector destruction in overview | Other vectors also use 0x404140. The count alone permits this move. |
+| Point construction in game | Three calls reach 0x404dc0. The count alone permits this move. |
+
+With only the last two moves able to cross the midpoint, the 8,845-row
+input fails at 0x422f50 or 0x50ac00 even with 256 independent decisions
+and local agreement relaxed. This also holds for all 54 minimum
+within-module repairs in place of the campaign edits. Separately, with
+the campaign edits, both objecttype orders fail with the compiled
+Victor archive, the extra TIFF copy omitted, and the provisional
+archive keys with either TGA choice. All these exclusions use fixed
+fold groups and the specified reference bound.
+
 With `--all-copies --independent --relax-order --max-changes 1` the
 solver also considered later recorded emitters and individual members
 of the three inferred groups. All 2,116 assignments failed within 760

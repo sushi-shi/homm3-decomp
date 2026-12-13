@@ -10,12 +10,14 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from functools import cache
+from itertools import product
 import json
 from math import prod
 from operator import gt, lt
 
 from homm3.verify import icf_array as model
 from homm3.verify import icf_native as native
+from homm3.verify import icf_rank
 
 ASSOC = model.icf.SELECT_ASSOCIATIVE
 
@@ -87,6 +89,74 @@ def preserve_order(array, info, choices):
                 excluded[i][j] = lo if j <= lo else hi
                 del options[j]
     return excluded
+
+
+def reference_bounds(array, labels, info, choices, mode):
+    """Keep local relocation counts by final VA, allowing the names of
+    identical callees to change. Every first definition must have at
+    least one reference of its own. Reserve only unavoidable first
+    copies. Losing definitions and still optional arrivals are free.
+    """
+    incoming = Counter()
+    destinations = {}
+    pinned = set()
+    templates = {array[i].symbol for i, row in enumerate(info)
+                 if row.get("decoded", "").startswith("std::") and "<" in row["decoded"]}
+    for i, row in enumerate(info):
+        if i not in labels:
+            continue
+        for site in row.get("sites", ()):
+            if "references" not in site:
+                raise ValueError("recapture --objects to count individual COFF references")
+            # A vector<int> insertion may call _Construct<int> twice.
+            # Neither relocation can explain a different element type
+            # if the template's callees are retained. The capture counts
+            # individual relocations but lists each caller only once, so
+            # leave sites with mixed callers unrestricted.
+            if (mode == "templates" and site["users"]
+                    and all(name in templates for _, name in site["users"])):
+                pinned.add((i, site["module"]))
+            else:
+                incoming[site["module"], labels[i]] += site["references"]
+        if i not in choices:
+            continue
+        module = array[i].module
+        # A compiler helper can be present without a local use. Do not
+        # assume a reference requirement for such an entry.
+        if not any(s["module"] == module and s["references"] for s in row.get("sites", ())):
+            continue
+        for j, reason in choices[i].items():
+            if j == i:
+                dst = module
+            elif reason == "SoD interval":
+                dst = row.get("placement") or row["user_unit"]
+            else:
+                dst = reason.rsplit(" section ", 1)[0]
+            destinations[i, j] = dst, labels[i]
+
+    excluded = defaultdict(dict)
+    while True:
+        mandatory = Counter()
+        movable = []
+        for i, gaps in choices.items():
+            if (i, i) not in destinations:
+                continue
+            if all(destinations[i, j] == destinations[i, i] for j in gaps):
+                if (i, array[i].module) not in pinned:
+                    mandatory[destinations[i, i]] += 1
+            else:
+                movable.append(i)
+        changed = False
+        for i in movable:
+            for j in list(choices[i]):
+                key = destinations[i, j]
+                if (key != destinations[i, i] and (i, key[0]) not in pinned
+                        and mandatory[key] >= incoming[key]):
+                    excluded[i][j] = (*key, incoming[key])
+                    del choices[i][j]
+                    changed = True
+        if not changed:
+            return excluded
 
 
 def family(row):
@@ -467,6 +537,100 @@ def projection(layout, keys, folds, stream, pivot, opts, outer, inner, changes, 
     return best or (masks(blocks, set(), outer, inner, changes), [], {})
 
 
+def local_permutations(layout, rows, blocks, defaults, width):
+    """Keep local permutations independent of the long moves. If even
+    one alternative changes which entries reach this side of the sort,
+    branch on that decision first. Include associated rows in the test.
+    """
+    hits = defaultdict(list)
+    for j, i in enumerate(rows):
+        hits[layout.owners[i]].append((j, layout.slots[i]))
+    branch = set()
+    spans = []
+    for block in blocks:
+        if defaults & block[0]:
+            continue
+        occupied = [j for t in set().union(*block) for j, _ in hits[t]]
+        if not occupied:
+            continue
+        lo, hi = min(occupied), max(occupied) + 1
+        contents = {tuple(sorted(i for t in picked for _, i in hits[t])) for picked in block}
+        if hi - lo > width or len(contents) != 1:
+            branch.update(root for root, _ in block[0])
+        else:
+            spans.append((lo, hi, block))
+    # Choices at overlapping gaps must be applied together, in the
+    # original order of the expanded stream.
+    clusters = []
+    for lo, hi, block in sorted(spans, key=lambda span: span[0]):
+        if clusters and lo < clusters[-1][1]:
+            clusters[-1][1] = max(clusters[-1][1], hi)
+            clusters[-1][2].append(block)
+        else:
+            clusters.append([lo, hi, [block]])
+    return branch, clusters
+
+
+def local_orders(owners, rows, pivot, fixed, clusters):
+    def keep(indices, chosen):
+        return [i for i in indices if owners[i] is None or owners[i] in chosen]
+
+    base = [pivot]
+    alternatives = []
+    prev = 0
+    for lo, hi, cluster in clusters:
+        base.extend(keep(rows[prev:lo], fixed))
+        orders = [keep(rows[lo:hi], fixed.union(*picked)) for picked in product(*cluster)]
+        alternatives.append((len(base), orders))
+        base.extend(orders[0])
+        prev = hi
+    base.extend(keep(rows[prev:], fixed))
+    return base, alternatives
+
+
+def rank_bounds(layout, keys, blocks, outer, inner, pivot, rows, targets, defaults, ways, args):
+    """Reject a whole family if one required fold has no eligible first
+    member. Counts respect both midpoints and the change budget. Allowing
+    every local permutation in the rank bound relaxes those constraints.
+    Separate eligible winners need not be simultaneously attainable.
+    """
+    branch, clusters = local_permutations(layout, rows, blocks, defaults, args.rank_bounds)
+    # A long run of overlapping small spans can itself have billions
+    # of orders. Charge such a cluster to the outer count before taking
+    # its Cartesian product. A zero budget just reports the branch count.
+    if args.case_budget:
+        local = []
+        for span in clusters:
+            cluster = span[2]
+            if prod(map(len, cluster)) > args.case_budget:
+                branch.update(root for block in cluster for root, _ in block[0])
+            else:
+                local.append(span)
+        clusters = local
+    trials, total, choices, _, _ = masks(blocks, branch, outer, inner, args.max_changes)
+    if total != ways:
+        raise ValueError("rank branches lost assignments")
+    if args.case_budget is not None and trials > args.case_budget:
+        return trials, None
+    members = defaultdict(set)
+    for i, va in targets.items():
+        members[va].add(i)
+    eligible = {va: set(layout.possible[va]) for va in members}
+    # Prefer large folds with few eligible positions. Try successful
+    # exclusions first in the following branches.
+    order = sorted(members, key=lambda va: (len(eligible[va]), -len(members[va])))
+    conflicts = Counter()
+    rejected = Counter()
+    for picked, n, _ in choices:
+        base, alternatives = local_orders(layout.owners, rows, pivot, defaults | picked, clusters)
+        for va in sorted(order, key=lambda va: -conflicts[va]):
+            if not icf_rank.can_win(keys, base, alternatives, members[va], eligible[va]):
+                conflicts[va] += 1
+                rejected[va] += n
+                break
+    return trials, rejected
+
+
 def solve(array, labels, groups, choices, layout, forbidden, args):
     opts = {g[0]: [(g[0], k) for k in choices[g[0]]] for g in groups}
     tags = set(layout.owners) - {None}
@@ -506,6 +670,20 @@ def solve(array, labels, groups, choices, layout, forbidden, args):
         desc = f"pivot {layout.slots[first]}"
         if pivot != first:
             desc += f" split {layout.slots[pivot]}"
+        if args.rank_bounds is not None:
+            count, rejected = rank_bounds(layout, keys, permitted, outer, inner, pivot, rows,
+                                          targets, defaults, ways, args)
+            if rejected is None:
+                deferred += ways
+                print(f"  {desc} open, {count:,} rank branches")
+            else:
+                partial += count
+                missing = ways - sum(rejected.values())
+                deferred += missing
+                reasons = " ".join(f"{va:#x}" for va in rejected)
+                unit = "branch" if count == 1 else "branches"
+                print(f"  {desc} {count:,} rank {unit}, {missing:,} open, conflicts {reasons or 'none'}")
+            continue
         if args.case_budget is not None and trials > args.case_budget:
             deferred += ways
             print(f"  {desc} open, {ways:,} layouts, {trials:,} projected replays")
@@ -546,8 +724,9 @@ def solve(array, labels, groups, choices, layout, forbidden, args):
         print(f"  {desc} rejected {ways - missing:,} of {ways:,}{leader}")
     if total != expected:
         raise ValueError(f"midpoint counts cover {total:,} of {expected:,} combinations")
-    print(f"[domains] rejected {total - deferred:,} of {total:,} layouts, {deferred:,} open,"
-          f" {partial:,} partial and {full:,} full replays")
+    work = (f"{partial:,} rank branches" if args.rank_bounds is not None
+            else f"{partial:,} partial and {full:,} full replays")
+    print(f"[domains] rejected {total - deferred:,} of {total:,} layouts, {deferred:,} open, {work}")
 
 
 def run(array, target, info, data, args):
@@ -557,13 +736,17 @@ def run(array, target, info, data, args):
     candidates = sum(len(v) > 1 for v in choices.values())
     anchors = {} if args.relax_order else preserve_order(array, info, choices)
     ordered = sum(map(len, anchors.values()))
+    refs = (reference_bounds(array, labels, info, choices, args.reference_bounds)
+            if args.reference_bounds else {})
+    unsupported = sum(map(len, refs.values()))
     groups, layout, rounds, removed = propagate(array, labels, info, choices, independent=args.independent)
     left = sum(len(v) - 1 for v in choices.values())
     moving = sum(map(len, groups))
     eliminated = sum(map(len, removed.values()))
     print(f"[domains] {len(choices):,} inline parents, {initial:,} alternatives for {candidates:,},"
           f" {ordered:,} cross a shared anchor, {eliminated:,} excluded by address order,"
-          f" {initial - left - ordered - eliminated} duplicate swaps,"
+          f" {unsupported:,} lack a spare reference,"
+          f" {initial - left - ordered - eliminated - unsupported} duplicate swaps,"
           f" {rounds} propagation rounds")
     widths = Counter(len(choices[g[0]]) for g in groups)
     print(f"[domains] {len(choices) - moving:,} fixed under these assumptions, {moving} variable"
@@ -585,6 +768,7 @@ def run(array, target, info, data, args):
                               class_location=row.get("class_location"), arguments=row.get("argument_locations", []),
                               positions=options, incompatible=conflicts[members.get(i, [i])[0]],
                               excluded_at_va=removed.get(i, {}),
+                              excluded_by_references=refs.get(i, {}),
                               excluded_by_slot=anchors.get(i, {}), od=row.get("od"),
                               od_units=row.get("units"), od_users=row.get("od_users", []),
                               sites=row.get("sites", []))
