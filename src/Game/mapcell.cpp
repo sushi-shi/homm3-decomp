@@ -1460,37 +1460,41 @@ MAC_ADDRESS(0x120f14, 0x180)
 DC_LOC(1246, 44)
 int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 {
-    NewSMapHeader::readString(infile, treasure->Message);
-
+    int count;
+    short short_buffer;
     char char_buffer;
-    if (static_cast<unsigned>(infile->read(&char_buffer, 1)) < 1)
+    int x;
+    char padding[4];
+
+    count = NewSMapHeader::readString(infile, treasure->Message);
+
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     treasure->HasCustomGuardians = char_buffer != 0;
 
     if (treasure->HasCustomGuardians) {
-        for (int x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
+        for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-                signed char creature;
-                infile->read(&creature, sizeof(creature));
-                treasure->Guardians.armies[x] = static_cast<TCreatureType>(creature);
+                treasure->Guardians.armies[x] =
+                    static_cast<TCreatureType>(readValue<char>(infile));
             } else {
-                short creature;
-                infile->read(&creature, sizeof(creature));
-                treasure->Guardians.armies[x] = static_cast<TCreatureType>(creature);
+                treasure->Guardians.armies[x] = static_cast<TCreatureType>(
+                    readLittleEndianValue<short>(infile));
             }
 
-            short amount;
-            if (static_cast<unsigned>(infile->read(&amount, sizeof(amount)))
-                < sizeof(amount))
+            count = infile->read(&short_buffer, sizeof(short_buffer));
+            if (count < sizeof(short_buffer))
                 return -1;
-            treasure->Guardians.numTroops[x] = amount;
+            treasure->Guardians.numTroops[x] = short_buffer;
         }
     }
 
-    int ignored;
-    return static_cast<unsigned>(infile->read(&ignored, sizeof(ignored)))
-             < sizeof(ignored) ? -1 : 0;
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
+        return -1;
+    return 0;
 }
 
 // DC mapcell.cpp:1293 records this ordinary public member.
