@@ -1326,15 +1326,15 @@ long type_AI_spellcaster::get_disease_value(const army* enemy, type_enchant_data
         return 0;
     if (estimate.kills_only)
         return 0;
-    double total = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
-                                                                     estimate.lowest_defense));
-    long value = static_cast<long>((total - total * 0.9)
-                                   * static_cast<double>(caster.duration));
+    long value = enemy->get_total_combat_value(estimate.lowest_attack,
+                                               estimate.lowest_defense);
+    value = static_cast<long>((value - value * 0.9) * caster.duration);
     if (caster.check_resistance) {
         long creatureCast = is_creature_spell != 0;
         value = static_cast<long>(
-            gpCombatManager->SpellCastWorkChance(eSpellWeakness, our_group, enemy, false, true,
-                                                 creatureCast) * value);
+            value
+            * gpCombatManager->SpellCastWorkChance(eSpellWeakness, our_group, enemy, false, true,
+                                                   creatureCast));
     }
     return value;
 }
@@ -1475,18 +1475,18 @@ MAC_ADDRESS(0x041114, 0x114)
 DC_LOC(1671, 19)
 long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_data caster) const
 {
-    if ((enemy_can_attack & (1 << enemy->index)) != 0 && !estimate.kills_only) {
-        const army* target = enemy->get_AI_target();
-        if (target != NULL
-                && enemy->get_AI_target_time() <= 1) {
-            long change = min(
-                static_cast<int>(akSpellTraits[eSpellWeakness]
-                                     .m_mastery_bonus[caster.mastery]),
-                static_cast<int>(enemy->sMonInfo.attackSkill));
-            return get_attack_skill_value(enemy, target, caster.duration, change);
-        }
-    }
-    return 0;
+    if ((enemy_can_attack & (1 << enemy->index)) == 0)
+        return 0;
+    if (estimate.kills_only)
+        return 0;
+    const army* target = enemy->get_AI_target();
+    if (target == NULL
+            || enemy->get_AI_target_time() > 1)
+        return 0;
+    long change = akSpellTraits[eSpellWeakness].m_mastery_bonus[caster.mastery];
+    change = min(static_cast<int>(change),
+                 static_cast<int>(enemy->sMonInfo.attackSkill));
+    return get_attack_skill_value(enemy, target, caster.duration, change);
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x472a80, unconfirmed in Complete):
@@ -2478,26 +2478,25 @@ MAC_ADDRESS(0x044f8c, 0x1e0)
 DC_LOC(2847, 23)
 long type_AI_spellcaster::get_forgetfulness_value(const army* enemy, type_enchant_data caster) const
 {
-    if (enemy->can_shoot(NULL)) {
-        if (!enemy->Is(creatureClone) && !estimate.kills_only && !win_likely) {
-            double unit_value = enemy->get_unit_combat_value(estimate.lowest_attack,
-                                                         estimate.lowest_defense, true, NULL);
-            unit_value -= enemy->get_unit_combat_value(estimate.lowest_attack,
-                                                   estimate.lowest_defense, false, NULL);
-            double hits = enemy->get_total_hit_points(false);
-            long value = static_cast<long>(hits * unit_value / enemy->sMonInfo.hitPoints);
-            double scale = get_duration(caster.duration, enemy->Is(creatureDone));
-            value = static_cast<long>(value * scale);
-            if (caster.check_resistance) {
-                long creatureCast = is_creature_spell != 0;
-                value = static_cast<long>(
-                    gpCombatManager->SpellCastWorkChance(eSpellForgetfulness, our_group, enemy,
-                                                         false, true, creatureCast) * value);
-            }
-            return value;
-        }
+    if (!enemy->can_shoot(NULL) || enemy->Is(creatureClone))
+        return 0;
+    if (estimate.kills_only || win_likely)
+        return 0;
+    double unit_value = enemy->get_unit_combat_value(estimate.lowest_attack,
+                                                     estimate.lowest_defense, true, NULL);
+    unit_value -= enemy->get_unit_combat_value(estimate.lowest_attack,
+                                               estimate.lowest_defense, false, NULL);
+    long value = static_cast<long>(enemy->get_total_hit_points(false) * unit_value
+                                   / enemy->sMonInfo.hitPoints);
+    value = static_cast<long>(value * get_duration(caster.duration, enemy->Is(creatureDone)));
+    if (caster.check_resistance) {
+        long creatureCast = is_creature_spell != 0;
+        value = static_cast<long>(
+            value
+            * gpCombatManager->SpellCastWorkChance(eSpellForgetfulness, our_group, enemy,
+                                                   false, true, creatureCast));
     }
-    return 0;
+    return value;
 }
 
 VA(0x0043b680, 0x10)
