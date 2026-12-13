@@ -50,6 +50,15 @@ class RuntimeVerdicts(unittest.TestCase):
         self.assertEqual(rows[0x10]['verdict'], 'exact')
         self.assertEqual(rows[0x10]['sections'], 'a.obj#3;a.obj#4')
 
+    def test_folded_alias_cannot_hide_its_owner(self):
+        owner = _verdict(0x10, 8, 'a.obj', 3)
+        alias = _verdict(0x10, 8, 'b.obj', 4, kind='alias')
+        for pair in ((owner, alias), (alias, owner)):
+            self.assertEqual(self.verdicts({0x10: 8}, pair)[0x10]['sections'], 'a.obj#3')
+        owner.verdict = 'mismatch'
+        rows = self.verdicts({0x10: 8}, [owner, alias])
+        self.assertTrue(rows[0x10]['verdict'].startswith('mismatch'))
+
     def test_link_fill_between_sections_is_credited_only_as_int3(self):
         memory = bytearray(0x200)
         memory[0x15:0x18] = b'\xcc' * 3

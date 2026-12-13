@@ -90,9 +90,13 @@ def runtime_verdicts(pe, census, category, verdicts):
     """[(row dict)] for every `runtime` census function."""
     from homm3.census.code_padding import is_section_fill
 
+    # At a folded start a later alias must never hide the original owner,
+    # including a failed comparison of that owner.
+    owners = {v.row.rva for v in verdicts if v.row.kind == 'code' and v.row.library != 'zlib'}
     placed = sorted(((v.row.rva, v.row.rva + max(v.row.size, 1 if v.row.kind == 'thunk' else 0), v)
                      for v in verdicts
-                     if v.row.kind in ('code', 'alias', 'thunk') and v.row.library != 'zlib'),
+                     if v.row.kind in ('code', 'alias', 'thunk') and v.row.library != 'zlib'
+                     and (v.row.kind != 'alias' or v.row.rva not in owners)),
                     key=lambda item: item[:2])
     starts = [lo for lo, _hi, _v in placed]
     aligned = {lo: v.align for lo, hi, v in placed
