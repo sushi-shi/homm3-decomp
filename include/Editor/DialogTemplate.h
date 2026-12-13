@@ -11,8 +11,10 @@ struct TEmptyDialogTemplate : public DLGTEMPLATE {
         style = WS_CHILD | DS_CONTROL;
         dwExtendedStyle = 0;
         cdit = 0;
-        x = y = 0;
-        cx = cy = 0;
+        y = 0;
+        x = 0;
+        cy = 0;
+        cx = 0;
     }
 
     WORD m_menu;

@@ -98,7 +98,8 @@ void TNewMapDlg::OnOK()
     else if (humanTeamCount == 0 || humanTeamCount > humanPlayerCount)
         humanTeamCount = humanPlayerCount;
     if (humanPlayerCount >= kNumPlayers) {
-        computerPlayerCount = computerTeamCount = 0;
+        computerTeamCount = 0;
+        computerPlayerCount = 0;
     } else {
         if (computerPlayerCount == -1)
             computerPlayerCount = rand() % (kNumPlayers - humanPlayerCount + 1);

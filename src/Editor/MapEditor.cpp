@@ -453,7 +453,9 @@ int TMapEditorApp::Run()
 {
     int result = 0;
     try {
-        _m_animationTime = _m_lastIdleTime = GetTickCount();
+        DWORD time = GetTickCount();
+        _m_lastIdleTime = time;
+        _m_animationTime = time;
         result = CWinApp::Run();
     } catch (const exception& e) {
         CString title(MAKEINTRESOURCE(IDS_FATAL_ERROR));

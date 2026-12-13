@@ -108,7 +108,8 @@ void TPannerCtrl::relayEvent(const MSG* pMsg)
             if (!SetTimer(g_panTimerId, g_panTimerInterval, NULL))
                 throw false;
             _m_bSticky = false;
-            _m_clickTime = _m_lastTime = time;
+            _m_lastTime = time;
+            _m_clickTime = time;
             BITMAP bitmap;
             m_panBitmap.GetBitmap(&bitmap);
             _m_size = CSize(bitmap.bmWidth, bitmap.bmHeight);
