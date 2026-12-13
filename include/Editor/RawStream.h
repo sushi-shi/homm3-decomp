@@ -142,13 +142,16 @@ void readBitset(TRawIStream& stream, std::bitset<N>& bits)
         bits.set(i, (aByte[i / 8] & (1 << (i % 8))) != 0);
 }
 
+// The writer tests the const subscript, as Loki's body and the SoD 3.1 /Od
+// game's copies (0x5cec70, 0x5ced30) do; byte-equal at /Od /ZI, and the
+// editor's inlined copies are unchanged.
 template <size_t N>
 void writeBitset(TRawOStream& stream, const std::bitset<N>& bits)
 {
     unsigned char aByte[(N + 7) / 8];
     std::fill_n(aByte, sizeof(aByte), 0);
     for (size_t i = 0; i < N; i++)
-        if (bits.test(i))
+        if (bits[i])
             aByte[i / 8] |= 1 << (i % 8);
     stream << aByte;
 }
