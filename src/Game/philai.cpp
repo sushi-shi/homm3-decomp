@@ -986,11 +986,11 @@ static inline int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
     case const_free_artifact:
         return value;
     case const_artifact_requires_wisdom:
-        if (current_hero->get_secondary_skill(eSecSkillWisdom) > 0)
+        if (current_hero->SSLevel[eSecSkillWisdom] > 0)
             return value;
         return 0;
     case const_artifact_requires_leadership:
-        if (current_hero->get_secondary_skill(eSecSkillLeadership) > 0)
+        if (current_hero->SSLevel[eSecSkillLeadership] > 0)
             return value;
         return 0;
     case const_artifact_costs_2000:
@@ -1060,12 +1060,12 @@ static inline int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
         TSecondarySkill skill =
             blackBox->SecondarySkills[secondaryIndex].type;
         int level = blackBox->SecondarySkills[secondaryIndex].level;
-        if (current_hero->get_secondary_skill(skill) == eMasteryNone
+        if (current_hero->SSLevel[skill] == eMasteryNone
             && current_hero->numSSs < kNumSecSkillsPerHero)
             value += level * primarySkillValue;
-        else if (current_hero->get_secondary_skill(skill) > 0
-                 && current_hero->get_secondary_skill(skill) < level)
-            value += (level - current_hero->get_secondary_skill(skill))
+        else if (current_hero->SSLevel[skill] > 0
+                 && current_hero->SSLevel[skill] < level)
+            value += (level - current_hero->SSLevel[skill])
                 * primarySkillValue;
     }
 
@@ -1368,10 +1368,8 @@ static long value_of_hill_fort(const hero* current_hero,
 // E:\\gamedcs\\philai.cpp:2550. Dreamcast recovers both early returns and
 // the exact value ingredients. Complete expands the helper and its two hero
 // value accessors into the event arm: a qualifying unvisited hero receives
-// two power values, two knowledge values, and one tenth of the army value.
-// The two cached values are named locals: retail adds power into knowledge's
-// register (`add edi,esi`), which the accessors written inside the sum never
-// give in any operand order or grouping.
+// two power values, two knowledge values, and one tenth of the army value,
+// summed army first with no locals as the SoD 3.1 /Od body has it.
 DC_ADDRESS(0x11173c, 0x94)
 MAC_ADDRESS(0x143aa4, 0xb0)
 DC_LOC(2550, 11)
@@ -1380,13 +1378,12 @@ static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
     if (current_hero->LibraryFlags & (1UL << cell->extraInfo))
         return 0;
     if (current_hero->Level
-            + 2 * current_hero->get_secondary_skill(eSecSkillDiplomacy)
+            + 2 * current_hero->SSLevel[eSecSkillDiplomacy]
         < 10)
         return 0;
-    long power = current_hero->get_value_of_power();
-    long knowledge = current_hero->get_value_of_knowledge();
-    return 2 * power + 2 * knowledge
-        + current_hero->heroArmy.get_AI_value() * 4 / 40;
+    return current_hero->heroArmy.get_AI_value() * 4 / 40
+        + current_hero->get_value_of_power() * 2
+        + current_hero->get_value_of_knowledge() * 2;
 }
 
 // E:\\gamedcs\\philai.cpp:2567. The source helper indexes the lighthouse's
@@ -1399,7 +1396,7 @@ DC_LOC(2567, 4)
 static int ValueOfLighthouse(NewmapCell* cell)
 {
     if (gpGame->OnSameTeam(
-            gpGame->GetMine(cell->extraInfo)->playerOwner,
+            gpGame->minePool[cell->extraInfo].playerOwner,
             giCurPlayer))
         return 0;
     return 1000;
@@ -1538,19 +1535,19 @@ MAC_ADDRESS(0x13e09c, 0xbc)
 DC_LOC(3444, 14)
 static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 {
-    type_spellvalue caster(our_hero);
+    hero* testHero = const_cast<hero*>(our_hero);
+    type_spellvalue caster(testHero);
     long baseValue = caster.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK);
 
-    signed char level = our_hero->get_secondary_skill(skill);
-    int oldLevel = level;
+    int oldLevel = testHero->SSLevel[skill];
     if (oldLevel == 0)
-        const_cast<hero*>(our_hero)->SSLevel[skill] = eMasteryExpert;
+        testHero->SSLevel[skill] = eMasteryExpert;
     else
-        const_cast<hero*>(our_hero)->SSLevel[skill] = level + 1;
+        testHero->SSLevel[skill]++;
 
-    long schoolValue =
-        caster.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK) - baseValue;
-    const_cast<hero*>(our_hero)->SSLevel[skill] = oldLevel;
+    long schoolValue = caster.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK);
+    schoolValue -= baseValue;
+    testHero->SSLevel[skill] = oldLevel;
     return schoolValue;
 }
 
@@ -1581,15 +1578,13 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 // - The four getPrimarySkill * get_value_of_power/Knowledge products keep
 //   Mac's mullw operand order (that order raised Windows 78.20 -> 86.50%
 //   and Mac 97.59 -> 97.98%).
-// - The DC 3491 creature-traits reference, Estates' double
-//   get_resource_value result and the water factor first in Navigation fix
-//   Mac register ownership and are Windows byte-flat.
-// - The level and getPrimarySkill locals stay bytes: int promotions lowered
-//   the function (76.22% and 74.42% from 78.20%).
+// - The water factor first in Navigation fixes Mac register ownership and
+//   is Windows byte-flat. The creature traits are a pointer and Estates
+//   multiplies the gold value by the table entry, as at /Od.
 // - DC philai.obj never calls get_secondary_skill: get_skill_value and
 //   wants_skill index skillLevel directly (dc 0x1135c6,
-//   0x11382c..0x1139ac, 0x113b0c). Direct reads are byte-flat here but
-//   lowered AI_value_of_event 96.69 -> 95.25% through its inlined helpers.
+//   0x11382c..0x1139ac, 0x113b0c), as the SoD 3.1 /Od body does with no
+//   level local and the army loop's locals declared ahead of the loop.
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
@@ -1597,25 +1592,27 @@ DC_LOC(3469, 169)
 static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                      bool complex_choice)
 {
-    signed char level = our_hero->get_secondary_skill(skill);
-    if (level == eMasteryExpert)
+    if (our_hero->SSLevel[skill] == eMasteryExpert)
         return 0;
-    if (level == eMasteryNone
+    if (our_hero->SSLevel[skill] == eMasteryNone
         && our_hero->numSSs == kNumSecSkillsPerHero)
         return 0;
 
     long armyValue = 1000;
     long rangedValue = 500;
     if (complex_choice) {
-        for (int group = 0; group < armyGroup::ARMY_GROUP_SLOT_COUNT;
-             group++) {
-            TCreatureType creature = our_hero->heroArmy.armies[group];
+        int group;
+        long value;
+        TCreatureType creature;
+        const TCreatureTypeTraits* traits;
+        for (group = 0; group < armyGroup::ARMY_GROUP_SLOT_COUNT; group++) {
+            creature = our_hero->heroArmy.armies[group];
             if (creature != eCreatureNone) {
-                const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
-                long value = traits.AI_value
+                traits = &akCreatureTypeTraits[creature];
+                value = traits->AI_value
                     * our_hero->heroArmy.numTroops[group];
                 armyValue += value;
-                if (traits.attributes & creatureShootingArmy)
+                if (traits->attributes & creatureShootingArmy)
                     rangedValue += value;
             }
         }
@@ -1624,11 +1621,11 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
     switch (skill) {
     case eSecSkillPathfinding:
         return static_cast<long>(
-            armyValue * g_aiPathfindingMapFactor[level] / 4.0);
+            g_aiPathfindingMapFactor[our_hero->SSLevel[skill]] * armyValue / 4.0);
     case eSecSkillArchery: {
         DATA(0x00640380)
         static const int const_archery_value[eMasteryExpert] = {16, 7, 11};
-        return rangedValue * const_archery_value[level] / 100;
+        return const_archery_value[our_hero->SSLevel[skill]] * rangedValue / 100;
     }
     case eSecSkillLogistics:
         return armyValue / 10;
@@ -1655,7 +1652,7 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
     case eSecSkillSiegeBallistics:
         return armyValue / 8;
     case eSecSkillEagleEye:
-        if (!our_hero->get_secondary_skill(eSecSkillWisdom))
+        if (!our_hero->SSLevel[eSecSkillWisdom])
             return 0;
         if (complex_choice)
             return our_hero->get_value_of_power() / 5;
@@ -1665,39 +1662,38 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
     case eSecSkillEstates: {
         DATA(0x0064038c)
         static const long const_estate_value[eMasteryExpert] = {725, 725, 1550};
-        if (complex_choice) {
-            double goldValue =
-                AI_player[our_hero->playerOwner].get_resource_value(GOLD);
-            return static_cast<long>(const_estate_value[level] * goldValue);
-        }
-        return const_estate_value[level];
+        if (complex_choice)
+            return static_cast<long>(
+                AI_player[our_hero->playerOwner].get_resource_value(GOLD)
+                * const_estate_value[our_hero->SSLevel[skill]]);
+        return const_estate_value[our_hero->SSLevel[skill]];
     }
     case eSecSkillSchoolOfFireMagic:
         if (complex_choice)
             return get_school_value(our_hero, skill);
-        if (!our_hero->get_secondary_skill(eSecSkillWisdom))
+        if (!our_hero->SSLevel[eSecSkillWisdom])
             return 0;
         return our_hero->GetPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfAirMagic:
         if (complex_choice)
             return get_school_value(our_hero, skill);
-        if (!our_hero->get_secondary_skill(eSecSkillWisdom))
+        if (!our_hero->SSLevel[eSecSkillWisdom])
             return 25;
         return our_hero->GetPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfWaterMagic:
         if (complex_choice)
             return get_school_value(our_hero, skill);
-        if (!our_hero->get_secondary_skill(eSecSkillWisdom))
+        if (!our_hero->SSLevel[eSecSkillWisdom])
             return 3;
         return our_hero->GetPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfEarthMagic:
         if (complex_choice)
             return get_school_value(our_hero, skill);
-        if (!our_hero->get_secondary_skill(eSecSkillWisdom))
+        if (!our_hero->SSLevel[eSecSkillWisdom])
             return 30;
         return our_hero->GetPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillMagicScholar:
-        if (!our_hero->get_secondary_skill(eSecSkillWisdom))
+        if (!our_hero->SSLevel[eSecSkillWisdom])
             return 0;
         if (complex_choice)
             return our_hero->get_value_of_power()
@@ -1753,7 +1749,7 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
     int openSlots;
     int i;
     for (i = 0; i < kNumSecSkills; i++) {
-        if (our_hero->get_secondary_skill(TSecondarySkill(i)) <= 0
+        if (our_hero->SSLevel[i] <= 0
             && (akHeroClassTraits[our_hero->hero_class]
                     .m_gainSecondarySkillChance[i]
                 || first == i))
@@ -1773,7 +1769,7 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
     openSlots = kNumSecSkillsPerHero - our_hero->numSSs;
     for (i = kNumSecSkills; i-- > 0;) {
         int skill = skill_index[i];
-        if (our_hero->get_secondary_skill(TSecondarySkill(skill)) == eMasteryNone) {
+        if (our_hero->SSLevel[skill] == eMasteryNone) {
             if (skill == first)
                 return true;
             if (--openSlots <= 0)
@@ -1789,27 +1785,34 @@ MAC_ADDRESS(0x13ec3c, 0x114)
 DC_LOC(3744, 46)
 void AI_visit_university(hero* current_hero, type_university* university)
 {
+    int skill;
+    int bestSkill;
     if (current_hero->numSSs >= kNumSecSkillsPerHero)
         return;
     if (gpCurPlayer->resources[GOLD] < 2000)
         return;
 
     const THeroClassTraits& traits = akHeroClassTraits[current_hero->hero_class];
+    int i;
+    long value;
+    long bestValue = 0;
     do {
-        int bestSkill = -1;
-        long bestValue = 0;
+        bestSkill = -1;
+        bestValue = 0;
 
-        for (int i = 0; i < 4; i++) {
-            int skill = university->skills[i];
-            if (traits.m_gainSecondarySkillChance[skill]
-                && current_hero->get_secondary_skill(TSecondarySkill(skill)) <= 0
-                && wants_skill(current_hero, TSecondarySkill(skill), true)) {
-                long value = get_skill_value(current_hero, TSecondarySkill(skill), true);
-                if (value >= bestValue) {
-                    bestValue = value;
-                    bestSkill = skill;
-                }
-            }
+        for (i = 0; i < 4; i++) {
+            skill = university->skills[i];
+            if (!traits.m_gainSecondarySkillChance[skill])
+                continue;
+            if (current_hero->SSLevel[skill] > 0)
+                continue;
+            if (!wants_skill(current_hero, TSecondarySkill(skill), true))
+                continue;
+            value = get_skill_value(current_hero, TSecondarySkill(skill), true);
+            if (value < bestValue)
+                continue;
+            bestValue = value;
+            bestSkill = skill;
         }
 
         if (bestSkill == -1)
@@ -2049,6 +2052,7 @@ static long valueOfUniversity(const hero* currentHero,
                          type_university* university,
                          bool mustPay)
 {
+    int skill;
     if (currentHero->numSSs >= kNumSecSkillsPerHero)
         return 0;
     if (mustPay && gpCurPlayer->resources[GOLD] < 2000)
@@ -2056,15 +2060,17 @@ static long valueOfUniversity(const hero* currentHero,
 
     const THeroClassTraits* traits =
         &akHeroClassTraits[currentHero->hero_class];
+    int i;
     long total = 0;
-    for (int i = 0; i < 4; i++) {
-        int skill = university->skills[i];
-        if (traits->m_gainSecondarySkillChance[skill]) {
-            if (currentHero->get_secondary_skill(TSecondarySkill(skill)) <= 0) {
-                if (wants_skill(currentHero, TSecondarySkill(skill), true))
-                    total += get_skill_value(currentHero, TSecondarySkill(skill), true);
-            }
-        }
+    for (i = 0; i < 4; i++) {
+        skill = university->skills[i];
+        if (!traits->m_gainSecondarySkillChance[skill])
+            continue;
+        if (currentHero->SSLevel[skill] > 0)
+            continue;
+        if (!wants_skill(currentHero, TSecondarySkill(skill), true))
+            continue;
+        total += get_skill_value(currentHero, TSecondarySkill(skill), true);
     }
     return total;
 }
@@ -2927,7 +2933,7 @@ DC_LOC(1959, 6)
 static long value_of_learning(const hero* current_hero, SpellID spell)
 {
     if (akSpellTraits[spell].m_level
-        > current_hero->get_secondary_skill(eSecSkillWisdom) + 2)
+        > current_hero->SSLevel[eSecSkillWisdom] + 2)
         return 0;
     return ValueOfSpell(current_hero, spell);
 }
@@ -3118,11 +3124,11 @@ MAC_ADDRESS(0x143d3c, 0x184)
 DC_LOC(2626, 35)
 static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
 {
-    mine* currentMine = gpGame->GetMine(cell->extraInfo);
-    long value = 0;
+    unsigned long mineId = cell->extraInfo;
+    mine* currentMine = &gpGame->minePool[mineId];
     int mineType = currentMine->type;
-    int sameTeam = OnMySide(currentMine->playerOwner);
-    if (sameTeam)
+    long value = 0;
+    if (OnMySide(currentMine->playerOwner))
         return 0;
 
     if (currentMine->m_guards.HasCreatures()) {
@@ -3136,9 +3142,9 @@ static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
     int income = static_cast<int>(
         static_cast<double>(gMineCharacteristics[mineType])
         * player->ai.resource_value[mineType] * 2.0);
-    value += static_cast<int>(static_cast<float>(income)
-        * (type_AI_player::get_attack_bonus(currentMine->playerOwner)
-           + 1.0f));
+    income = static_cast<int>(income + income
+        * type_AI_player::get_attack_bonus(currentMine->playerOwner));
+    value += income;
 
     if (gpGame->sMapHeader.m_victoryCondition.Type
             == eVCFlagAllMines)
@@ -3247,8 +3253,8 @@ MAC_ADDRESS(0x1443c0, 0x144)
 DC_LOC(2811, 28)
 static long value_of_pyramid(const hero* current_hero, NewmapCell* cell)
 {
-    short owner = current_hero->playerOwner;
-    if (cell->PlayerKnowsCell(owner) && !cell->pyramid_is_guarded())
+    if (cell->PlayerKnowsCell(current_hero->playerOwner)
+        && !cell->pyramid_is_guarded())
         return 0;
 
     armyGroup monsters;
@@ -3257,7 +3263,7 @@ static long value_of_pyramid(const hero* current_hero, NewmapCell* cell)
     monsters.Add(eCreatureGoldGolem, 40, -1);
     monsters.Add(eCreatureDiamondGolem, 20, -1);
 
-    if (current_hero->get_secondary_skill(eSecSkillWisdom) >= eMasteryExpert) {
+    if (current_hero->SSLevel[eSecSkillWisdom] >= eMasteryExpert) {
         for (int spell = 0; spell < kNumSpells; spell++) {
             if (akSpellTraits[spell].m_level == g_pyramidSpellLevel) {
                 if (!current_hero->SpellIsAvailable(spell)) {
@@ -3618,7 +3624,7 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
         && currentTown->HasBuilding(EXTRA_0_ID, true)) {
         type_university university;
         university.initializeMagicSkills();
-        value = valueOfUniversity(currentHero, &university, true);
+        value += valueOfUniversity(currentHero, &university, true);
     }
 
     if (currentTown->HasBuilding(MAGE_GUILD_ID, true)) {
@@ -3628,9 +3634,9 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
                 value += 1000;
         } else {
             for (int level = 0;
-                 level < currentHero->get_secondary_skill(eSecSkillWisdom) + 2; level++) {
-                if (level > currentTown->mageLevel)
-                    break;
+                 level < currentHero->SSLevel[eSecSkillWisdom] + 2
+                 && level <= currentTown->mageLevel;
+                 level++) {
                 for (int slot = 0;
                      slot < currentTown->maxTownSpellAvailable[level];
                      slot++) {
@@ -3642,39 +3648,31 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
         }
     }
 
-    if (const_cast<hero*>(currentHero)->TownSpecialGrantedMask.test(
-            currentTown->id))
-        return value;
-
-    switch (currentTown->townType) {
-    case TOWN_TOWER:
-        if (currentTown->HasBuilding(EXTRA_2_ID, true))
-            value += currentHero->get_value_of_knowledge();
-        break;
-    case TOWN_INFERNO:
-        if (currentTown->HasBuilding(EXTRA_2_ID, true))
-            value += currentHero->get_value_of_power();
-        break;
-    case TOWN_DUNGEON:
-        if (currentTown->HasBuilding(EXTRA_2_ID, true))
-            value = static_cast<long>(
-                currentHero->turnExperienceToRVRatio * 1000.0f
-                + static_cast<float>(value));
-        break;
-    case TOWN_STRONGHOLD:
-        if (currentTown->HasBuilding(EXTRA_2_ID, true))
-            value = static_cast<long>(
-                static_cast<float>(currentHero->GetExperienceIncrement())
-                * currentHero->turnExperienceToRVRatio
-                + static_cast<float>(value));
-        break;
-    case TOWN_FORTRESS:
-        if (currentTown->HasBuilding(SPECIAL_BUILDING_ID, true))
-            value = static_cast<long>(
-                static_cast<float>(currentHero->GetExperienceIncrement())
-                * currentHero->turnExperienceToRVRatio
-                + static_cast<float>(value));
-        break;
+    if (!currentHero->TownSpecialGrantedMask[currentTown->id]) {
+        switch (currentTown->townType) {
+        case TOWN_TOWER:
+            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+                value += currentHero->get_value_of_knowledge();
+            break;
+        case TOWN_INFERNO:
+            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+                value += currentHero->get_value_of_power();
+            break;
+        case TOWN_DUNGEON:
+            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+                value += currentHero->turnExperienceToRVRatio * 1000.0f;
+            break;
+        case TOWN_STRONGHOLD:
+            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+                value += currentHero->GetExperienceIncrement()
+                    * currentHero->turnExperienceToRVRatio;
+            break;
+        case TOWN_FORTRESS:
+            if (currentTown->HasBuilding(SPECIAL_BUILDING_ID, true))
+                value += currentHero->GetExperienceIncrement()
+                    * currentHero->turnExperienceToRVRatio;
+            break;
+        }
     }
     return value;
 }
@@ -3825,15 +3823,13 @@ MAC_ADDRESS(0x146004, 0x130)
 DC_LOC(3796, 23)
 static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 {
-    ExtraInfoUnion* info =
-        static_cast<ExtraInfoUnion*>(static_cast<void*>(cell));
     if (cell->PlayerKnowsCell(current_hero->playerOwner)) {
         if (current_hero->numSSs >= kNumSecSkillsPerHero)
             return 0;
-        int skill = info->get_witch_skill();
+        int skill = cell->get_witch_skill();
         if (skill == -1)
             return 0;
-        if (current_hero->get_secondary_skill(TSecondarySkill(skill)))
+        if (current_hero->SSLevel[skill])
             return 0;
         if (!wants_skill(current_hero, TSecondarySkill(skill), true))
             return 0;
@@ -4221,15 +4217,15 @@ TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
     TSecondarySkill first, TSecondarySkill second,
     bool complex_choice)
 {
-    if ((our_hero->get_secondary_skill(first) > 0)
-            == (our_hero->get_secondary_skill(second) > 0)) {
+    if ((our_hero->SSLevel[first] > 0)
+            == (our_hero->SSLevel[second] > 0)) {
         if (get_skill_value(our_hero, first, complex_choice)
                 >= get_skill_value(our_hero, second, complex_choice))
             return first;
         return second;
     }
 
-    if (our_hero->get_secondary_skill(second) == eMasteryNone) {
+    if (our_hero->SSLevel[second] == eMasteryNone) {
         TSecondarySkill known = first;
         first = second;
         second = known;
