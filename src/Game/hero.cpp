@@ -975,7 +975,7 @@ int hero::save(TAbstractFile* outfile)
         return -1;
 
     writeValue(outfile, static_cast<char>(m_sex));
-    writeValue(outfile, static_cast<unsigned char>(m_hasCustomBiography));
+    writeValue(outfile, static_cast<char>(m_hasCustomBiography));
 
     type_quest::writeText(outfile, m_biography);
 
@@ -1039,7 +1039,7 @@ int hero::save(TAbstractFile* outfile)
     outfile->write(backpack, sizeof(backpack));
     outfile->write(m_lockedSlotCounts, sizeof(m_lockedSlotCounts));
 
-    writeValue(outfile, static_cast<unsigned char>(IsSleeping));
+    writeValue(outfile, static_cast<char>(IsSleeping));
 
     writePackedBits(outfile, TownSpecialGrantedMask);
     return 0;
@@ -1101,7 +1101,8 @@ hero::hero()
 // Dead in retail (never read; SoD 3.1 /Od 0x56c400, unconfirmed in Complete):
 // the unread class-traits reference. The hero-traits reference (for the sex),
 // `short i` first and the aggression expression's operand order are /Od's
-// form; SoD's two spell-table fills are bool fill_n where ours are byte.
+// form; SoD's two spell-table fills are bool fill_n where ours are byte
+// (`false` measured 95.88% in retail).
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
@@ -1950,12 +1951,13 @@ MAC_ADDRESS(0x0f6290, 0xb8)
 DC_LOC(1836, 17)
 int hero::GetExperience(int iLevel)
 {
+    int i;
     if (iLevel <= 12)
         return g_experienceForLevel[iLevel - 1];
     int increment = static_cast<int>(
         (g_experienceForLevel[11] - g_experienceForLevel[10]) * 1.2);
     int total = g_experienceForLevel[11] + increment;
-    for (int i = 13; i < iLevel; i++) {
+    for (i = 13; i < iLevel; i++) {
         increment *= 1.2;
         total += increment;
     }

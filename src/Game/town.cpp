@@ -848,9 +848,11 @@ MAC_ADDRESS(0x1b3d54, 0xe8)
 DC_LOC(1206, 14)
 void town::set_spells_available()
 {
+    int count;
+    int level;
     memset(maxTownSpellAvailable, 0, sizeof(maxTownSpellAvailable));
-    for (int level = 1; level <= mageLevel; level++) {
-        int count = gSpellLimits[level - 1];
+    for (level = 1; level <= mageLevel; level++) {
+        count = gSpellLimits[level - 1];
         if (townType == TOWN_TOWER && HasBuilding(EXTRA_1_ID, true))
             count++;
         while (count > 0

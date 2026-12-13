@@ -2623,13 +2623,14 @@ void combatManager::mark_area_effect(long target_hex, long radius,
                                      bool include_center,
                                      std::vector<long>& result)
 {
+    long hex;
     tagPOINT center = hex_to_point(target_hex);
     tagPOINT point;
     for (point.x = center.x - radius; point.x <= center.x + radius; point.x++) {
         for (point.y = center.y - radius; point.y <= center.y + radius;
              point.y++) {
             if (get_distance(point, center) <= radius) {
-                long hex = point_to_hex(point);
+                hex = point_to_hex(point);
                 if (ValidHex(hex)
                     && (include_center || hex != target_hex))
                     result.push_back(hex);

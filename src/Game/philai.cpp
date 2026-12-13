@@ -502,12 +502,15 @@ MAC_ADDRESS(0x13f628, 0xb0)
 DC_LOC(636, 19)
 static const hero* get_best_hero(long player_id)
 {
+    int i;
     const hero* bestHero = NULL;
+    hero* candidate;
+    int skill;
     int bestSkill = 0;
     playerData* player = &gpGame->player[player_id];
-    for (int i = 0; i < player->numHeroes; ++i) {
-        hero* candidate = gpGame->GetHero(player->heroes[i]);
-        int skill = candidate->get_primary_skill_total();
+    for (i = 0; i < player->numHeroes; ++i) {
+        candidate = gpGame->GetHero(player->heroes[i]);
+        skill = candidate->get_primary_skill_total();
         if (skill >= bestSkill) {
             bestSkill = skill;
             bestHero = candidate;
@@ -895,11 +898,11 @@ MAC_ADDRESS(0x140b60, 0xcc)
 DC_LOC(1239, 17)
 static void move_all_heroes(long player_id, long* danger_zones)
 {
+    hero* currentHero;
     unsigned char is_last_hero = 0;
     bool explore_mode = true;
     if (!gpGame->sSetup.difficulty || !gpCurPlayer->numTowns)
         explore_mode = false;
-    hero* currentHero;
     while ((currentHero = DetermineHeroToMove(player_id, &is_last_hero)) != NULL) {
         MoveHero(currentHero, danger_zones, is_last_hero, explore_mode);
         if (gbGameOver)
@@ -2434,8 +2437,9 @@ MAC_ADDRESS(0x141658, 0xd0)
 DC_LOC(1610, 17)
 void type_spellvalue::fill_creature_value_list()
 {
+    int i;
     type_creature_value creature;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         creature.type = our_hero->heroArmy.armies[i];
         if (creature.type != eCreatureNone) {
             creature.amount = our_hero->heroArmy.numTroops[i];
@@ -2822,11 +2826,13 @@ DC_LOC(3277, 12)
 bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
     TCreatureType type, short amount, long gold_cost)
 {
+    long fightWorth;
+    long bribeWorth;
     armyGroup monsters(type, amount);
     playerData* player = current_hero->get_player();
-    long bribeWorth = static_cast<long>(monsters.get_AI_value()
+    bribeWorth = static_cast<long>(monsters.get_AI_value()
         - gold_cost * player->ai.resource_value[GOLD]);
-    long fightWorth = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
+    fightWorth = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
     return bribeWorth > fightWorth;
 }
 

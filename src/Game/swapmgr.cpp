@@ -1204,8 +1204,10 @@ MAC_ADDRESS(0x1a6c1c, 0x70)
 DC_LOC(962, 10)
 void swapManager::update_all_slots()
 {
-    for (int hero = 0; hero < 2; ++hero)
-        for (int slot = const_first_artifact_slot;
+    int slot;
+    int hero;
+    for (hero = 0; hero < 2; ++hero)
+        for (slot = const_first_artifact_slot;
              slot < kNumArtifactSlots + 1;
              slot++)
             // Complete adds ordinal 18 to Dreamcast's public TArtifactSlot
