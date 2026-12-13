@@ -271,6 +271,13 @@ def report(od, pairs, units, out: Path, *, gaps=False) -> None:
           f" {len(functions) - len(seen):,} unpaired object and {len(following) - len(seen):,} unpaired native")
     print(f"  Among paired bodies {correct_ilt:,} jump counts, {correct_span:,} spans,"
           f" {correct_next:,} successors and {correct_va:,} accumulated addresses agree")
+    # Moving a contribution only changes the intermediate addresses. Its
+    # aligned size is independent of its position in this section.
+    paired_delta = sum(r["span"] - r["native_span"] for r in rows if r["delta"] != "-")
+    unpaired_delta = (sum(r["span"] for r in rows if r["native"] == "-")
+                      - sum(r["native_span"] for r in rows if r["predicted"] == "-"))
+    print(f"  End difference by cause: first body {first - native_first:+,}, "
+          f"paired spans {paired_delta:+,}, unpaired spans {unpaired_delta:+,} bytes")
     print(f"  End {cursor:#x} vs {native_end:#x} ({cursor - native_end:+d} bytes) -> {path}")
     for kind, row in first_miss.items():
         print(f"  First differing {kind} at {row['native']} in {row['unit']} {row['name']}")

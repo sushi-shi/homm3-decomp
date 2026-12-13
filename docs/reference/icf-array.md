@@ -2060,3 +2060,26 @@ same typed references and at most one of the 250 decisions changed,
 partial replay rejects all 1,106 assignments. The most frequent first
 conflict is now 0x4b6be0. This leaves combinations of multiple changes
 and the input inventory open.
+
+### Transferring the SoD graphics cache and jump evidence
+
+The [incremental jump and code references](od-structure.md#resolving-identical-bodies-using-code-references)
+give Complete 4,141 SoD anchors in 141 objects, up from 4,127 on the
+same array. The graphics cache, message allocator and scroll changes
+leave the symbols, section IDs, order, sizes and relocation counts of
+all 7,459 game inputs unchanged. Reuse the saved library contributions,
+twelve provisional inline moves and the two sets of typed references.
+Refresh the SoD evidence with `--od-ledger`, `--destructors` and
+`--vectors` before replaying.
+
+| Placement assumptions | Decisions | Maximum changed | Assignments rejected | Partial replays |
+|---|---:|---:|---:|---:|
+| Independent moves, relaxed common order, reference counts | 253 | 1 | 1,194 / 1,194 | 529 |
+| Group related moves, preserve common order and template references | 191 | 2 | 78,109 / 78,109 | 11,185 |
+
+Both searches keep pivot 4429 and most often fail first at 0x4b6be0,
+the fold containing `std::runtime_error` and derived destructors. That
+identifies an early contradiction. It does not establish that the
+destructors themselves are wrong. The second result excludes solutions
+with at most two changed decisions under the grouped assumptions.
+It leaves other source layouts and omitted inputs open.
