@@ -160,7 +160,6 @@ dreamcast:ResourceManager::SaturateGraphics::count	data	not restored	See Resourc
 dreamcast:TResourceDisplay::Clear::slot_order	data	not restored	Dreamcast's Clear declares a second slot_order and never reads it (it clears the texts). Retail .rdata holds one table (0x641008, Update's) followed directly by the TResourceDisplay vftable.
 dreamcast:NewfullMap::readShipyardData::legal_cells	data	represented	Complete moved the boat-cell search out of readShipyardData; NewfullMap::initializeShipyardBoatPositions (0x500de0) owns legal_cells (0x67faa8).
 dreamcast:combatManager::CastSpell::bolt_files	data	represented	Complete's combatManager::animateMagicArrow (0x59fde0, Mac 0x1904c8) owns bolt_files (0x6421ec) and angles (0x642200).
-dreamcast:type_AI_spellcaster::get_hypnotize_value::durations	data	represented	Kept as a file static of src/Game/ai_tactical.cpp (0x660858): clang, the claim tooling's typer, cannot read that unit, and as a local static the lexical join loses the retail label (tested 2026-12-06).
 dreamcast:AnimHeaderStruct	class	represented	smackmgr.h's VideoHeaderStruct, with Dreamcast's member spellings (filename, offset); the Dreamcast tag changes VC6 output in LoadAnimHeaders, DeleteAnimHeaders and openSmackerTrack.
 dreamcast:AnimHeaderStruct::filename	member	represented	VideoHeaderStruct::filename (see AnimHeaderStruct).
 dreamcast:AnimHeaderStruct::offset	member	represented	VideoHeaderStruct::offset (see AnimHeaderStruct).
