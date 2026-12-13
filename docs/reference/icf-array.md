@@ -1769,6 +1769,11 @@ Victor archive, the extra TIFF copy omitted, and the provisional
 archive keys with either TGA choice. All these exclusions use fixed
 fold groups and the specified reference bound.
 
+With `--all-copies --independent --relax-order --max-changes 1` the
+solver also considered later recorded emitters and individual members
+of the three inferred groups. All 2,116 assignments failed within 760
+projected sorts.
+
 ### The seer hut's completion dialog
 
 **Reconstructed.** Dreamcast's `TSeerHut::DoCompletionDialog` at
@@ -1838,7 +1843,18 @@ These bounds depend on the input entries, their keys, available
 positions, call constraints, fold membership and library order.
 The evidence does not establish a unique original set of object files.
 
-With `--all-copies --independent --relax-order --max-changes 1` the
-solver also considered later recorded emitters and individual members
-of the three inferred groups. All 2,116 assignments failed within 760
-projected sorts.
+### Complete after the four SoD structure groups
+
+The shared sources at `8c0f70802` change the sort keys of nine unmapped
+functions. The `game.obj` copy of `std::copy<TBlackMarket*>` formerly
+referenced by `LoadBlackMarkets` disappears. The 7,441 saved game entries
+and 1,400 archived library entries retain every mapped key. With the
+same campaign moves, all 5,508 addresses fit before folding. The minimum
+number of stock winner changes remains 115.
+
+The combined SoD ledger supplies 4,111 anchors in 140 objects. With
+`--independent --relax-order --reference-bounds templates --rank-bounds 128`,
+both possible pivots (4419 and 4420) conflict at 0x422f50 even with
+249 independent placement decisions. The weaker count bound still
+leaves pivot 4418 open at splits 4122 through 4125. These results are
+conditional on the saved input and the stated caller assumptions.

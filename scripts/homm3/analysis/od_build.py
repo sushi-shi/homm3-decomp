@@ -90,7 +90,7 @@ OUT = ROOT / "build/od-build"
 RELATIVE = "versions/sod-chs-2000"
 PIN = ("Heroes3.exe", 4521984,
        "7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207")
-CACHE_VERSION = 9
+CACHE_VERSION = 10
 OURS_VERSION = (CACHE_VERSION, 2)  # Object pairing changes independently of image decoding.
 
 u32 = lambda data, at: struct.unpack_from("<I", data, at)[0]
@@ -388,6 +388,30 @@ def _called_starts(pe: Pe, found: set[int], thunks: dict[int, int]) -> set[int]:
     return found
 
 
+def incremental_span(size: int) -> int:
+    """VC6 RTM LINK 0x4610ec, code contribution including the next alignment."""
+    extra = size // 4
+    return (size + (0 if extra == 1 else extra) + 15) & ~15
+
+
+def _incremental_boundaries(text: bytes, lo: int, starts: list[int]):
+    """An uncalled archive member can lack both a jump and a frame.
+    Recognize it after a /ZI epilogue only if the entire INT3 run is
+    explained by the preceding contribution's reserve and alignment."""
+    epilogue = rb"\x5f\x5e\x5b\x8b\xe5\x5d(?:\xc3|\xc2..)"
+    for m in re.finditer(epilogue + rb"(\xcc+)(?=.)", text, re.S):
+        end = lo + m.end()
+        if end % 16:
+            continue
+        i = bisect.bisect_left(starts, end)
+        if not i or (i < len(starts) and starts[i] == end):
+            continue
+        start = starts[i - 1]
+        size = lo + m.start(1) - start
+        if start % 16 == 0 and lo + m.start() >= start and start + incremental_span(size) == end:
+            yield end
+
+
 def od_image(root: Path | None = None) -> Image:
     pe = Pe.parse(read_od_image(root))
     thunks = od_ilt(pe)
@@ -410,6 +434,7 @@ def od_image(root: Path | None = None) -> Image:
             if k and text[k - 1] in (0xCC, 0xC3) and text[k] in (0x55, 0x8B, 0x53, 0x56, 0x57, 0x83, 0x6A, 0x68, 0x51):
                 found.add(t)
     found = _called_starts(pe, found, thunks)
+    found.update(_incremental_boundaries(text, lo, sorted(found)))
     targets = sorted(found)
     starts = []
     for i, va in enumerate(targets):

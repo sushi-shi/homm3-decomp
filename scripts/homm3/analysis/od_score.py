@@ -208,8 +208,8 @@ def class_key(name: str) -> str:
     return _CLASS_KEY.sub("V", name)
 
 
-def retail_maxima(path: Path | None = None) -> dict[tuple[str, str], float]:
-    """(unit, symbol) -> MAX of the Windows ledger, also under the
+def retail_scores(path: Path | None = None, *, current: bool) -> dict[tuple[str, str], float]:
+    """(unit, symbol) -> CUR or MAX of the Windows ledger, also under the
     (unit, class_key(symbol)) key when that is unique."""
     path = path or ROOT / "config/match_baseline.tsv"
     out, loose = {}, collections.defaultdict(list)
@@ -218,16 +218,21 @@ def retail_maxima(path: Path | None = None) -> dict[tuple[str, str], float]:
             if line and not line.startswith("#"):
                 cols = line.split("\t")
                 if len(cols) >= 5:
-                    out[cols[0], cols[1]] = float(cols[3])
-                    loose[cols[0], class_key(cols[1])].append(float(cols[3]))
+                    value = float(cols[2] if current else cols[3])
+                    out[cols[0], cols[1]] = value
+                    loose[cols[0], class_key(cols[1])].append(value)
     for key, values in loose.items():
         if len(values) == 1:
             out.setdefault(("~",) + key, values[0])
     return out
 
 
+def retail_maxima(path: Path | None = None) -> dict[tuple[str, str], float]:
+    return retail_scores(path, current=False)
+
+
 def retail_of(retail: dict, unit: str, name: str) -> float | None:
-    """The Windows MAX of our function `name` (a file-local key
+    """The supplied Windows score for `name` (a file-local key
     `symbol@unit` reads as `symbol`) in `unit`."""
     if name.endswith("@" + unit):
         name = name[:-len(unit) - 1]
@@ -392,10 +397,14 @@ def format_ledger(rows: dict) -> str:
 # --------------------------------------------------------------------------
 # Summary
 
-def summary(ledger: dict, exceptions: dict[str, str], retail: dict) -> dict:
-    """Counts over the banked rows (MAX), exceptions apart."""
+def summary(ledger: dict, exceptions: dict[str, str], retail: dict, *, retail_cur=None) -> dict:
+    """Track all current definitions for SoD and the shared-source MAX separately."""
     s = collections.Counter()
+    if retail_cur is not None:
+        s["both_cur"] = 0
     for (unit, name), r in ledger.items():
+        s["definitions"] += 1
+        s["current_exact"] += r.cur is not None and r.cur >= 100.0 - EPS
         if exception_for(exceptions, unit, name):
             s["exceptions"] += 1
             continue
@@ -403,6 +412,9 @@ def summary(ledger: dict, exceptions: dict[str, str], retail: dict) -> dict:
         s[r.state] += 1
         if r.state == "unpaired":
             continue
+        if retail_cur is not None and r.cur is not None and r.cur >= 100.0 - EPS:
+            cur = retail_of(retail_cur, unit, name)
+            s["both_cur"] += cur is not None and cur >= 100.0 - EPS
         s["scored"] += 1
         s["sum"] += r.max
         exact = r.max >= 100.0 - EPS
@@ -431,13 +443,20 @@ def summary_line(s: dict) -> str:
 def readme_block(s: dict) -> list[str]:
     scored = s["scored"]
     pct = s["sum"] / scored if scored else 0.0
+    shared = ([f"- Exact in both SoD and Complete (CUR) — {s['both_cur']:,} functions in the two ledgers."]
+              if "both_cur" in s else [])
     return [START, "",
-            f"**Second target, the unoptimized Chinese SoD 3.1 build (/Od /ZI): "
-            f"{s['exact']:,} / {scored:,} paired functions exact, {pct:.2f}% (MAX)** — "
-            f"{s['both']:,} exact both here and in retail, {s['leads']:,} retail-exact "
-            f"functions differ here (structure leads); {s['unpaired']:,} unpaired, "
-            f"{s['ambiguous']:,} paired by place alone, {s['exceptions']:,} reviewed SoD 3.1 "
-            f"changes apart ([od-structure](docs/reference/od-structure.md)).",
+            "**[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) "
+            "(`/Od /ZI`, July 2000)**", "",
+            f"- Current function matches (CUR) — {s['current_exact']:,} / {s['definitions']:,} "
+            "tracked definitions, including unpaired functions and version differences in the total.",
+            *shared,
+            "- Whole executable — byte identity has yet to be verified.", "",
+            f"The [shared-source comparison](docs/reference/od-structure.md) sets aside "
+            f"{s['exceptions']:,} reviewed version differences. Of the remaining functions, "
+            f"{s['unpaired']:,} are unpaired and {s['ambiguous']:,} are identified by position alone. "
+            f"Among the {scored:,} paired functions, {s['exact']:,} reached an exact match "
+            f"(mean MAX {pct:.2f}%).",
             "", END]
 
 
@@ -514,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
         BASELINE.write_text(format_ledger(current))
         print(f"[odbuild] banked {BASELINE.relative_to(ROOT)}")
     if args.write_readme:
-        if write_readme(summary(load_ledger(), exceptions, retail)):
+        if write_readme(summary(load_ledger(), exceptions, retail, retail_cur=retail_scores(current=True))):
             print("[odbuild] README /ZI line refreshed from the ledger")
 
     shown = [r for r in rows if units is None or r.unit in units]

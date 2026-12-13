@@ -2,7 +2,7 @@
 
 `homm3 odbuild compile` builds each game unit the way the /Od build's
 objects were built, so a function whose source is right has the /Od
-build's bytes. The pairing uses that in four steps, each feeding the next:
+build's bytes. The pairing uses these steps, each feeding the next:
 
   identical  a body whose masked bytes are equal on both sides and unique
              on both sides pairs outright;

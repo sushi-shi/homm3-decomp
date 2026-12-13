@@ -28,12 +28,6 @@ def align(n: int) -> int:
     return (n + 15) & ~15
 
 
-def span(size: int) -> int:
-    """VC6 RTM LINK 0x4610ec, code contribution before the next alignment."""
-    extra = size // 4
-    return align(size + (0 if extra == 1 else extra))
-
-
 def check_sections(path: Path, unit: od_ours.Unit) -> None:
     """This model requires one function per 16-aligned .text COMDAT."""
     data = path.read_bytes()
@@ -94,11 +88,12 @@ def contributions(units):
 
 
 def native_spans(od):
-    # The scanner sees no EBP frame or jump at the first archive member.
-    # This independent Victor claim bounds the last game initializer.
+    # Check the padding-based boundary against the independent Victor claim.
     source = ob.ROOT / "vendor/victor-4.11/viccore.c"
     end = next(c.va for c in od_claims.claims_in(source.read_text(), "viccore")
                if c.name == "victorLibMain")
+    if end not in od.functions:
+        raise ValueError(f"missing first Victor contribution at {end:#x}")
     starts = [va for va in od.starts if va < end]
     return dict(zip(starts, starts[1:] + [end]))
 
@@ -116,7 +111,7 @@ def report(od, pairs, units, out: Path) -> None:
     for va, end in following.items():
         offset = od.pe.offset(va)
         sizes[va] = len(od.pe.data[offset:offset + end - va].rstrip(b"\xcc"))
-    native_matches = sum(span(sizes[va]) == end - va for va, end in following.items())
+    native_matches = sum(ob.incremental_span(sizes[va]) == end - va for va, end in following.items())
 
     print(f"[layout] {len(ordered)} objects, provisional order for {', '.join(provisional) or '-'}")
     print(f"  Native ILT predicts {align(lo + ilt_size(len(od.thunks))):#x}, observed {native_first:#x}"
@@ -131,7 +126,7 @@ def report(od, pairs, units, out: Path) -> None:
     first_miss = {}
     for index, f in enumerate(functions):
         va = pairs.od_of.get(f.name)
-        size = span(f.size)
+        size = ob.incremental_span(f.size)
         row = dict(unit=f.unit, name=f.name, method=pairs.method.get(f.name, "-"),
                    predicted=hex(cursor), native="-", delta="-", size=f.size, native_size="-", span=size,
                    native_span="-", jumps=jumps[f.name], native_jumps="-", next="-")

@@ -1,4 +1,4 @@
-# The /Od SoD 3.1 build: second target and source structure
+# Simplified Chinese SoD 3.1 on `decomp-sod-chs-3.1`
 
 The Simplified Chinese SoD 3.1 `Heroes3.exe` (`versions/sod-chs-2000`,
 2000-07-18, two months before Complete) was linked from `/Od /ZI` objects:
@@ -20,9 +20,15 @@ functions with its bodies. Three commands use that pairing.
 - `homm3 odbuild layout` predicts game code addresses from saved objects
   and compares the accumulated addresses, local spans and jump counts.
 
-Lane FC works the non-exact retail functions with the same build; this
-page and its fixes concern the structure and the functions retail already
-matches.
+The [SoD branch](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1)
+targets both the functions and the entire executable. Where the versions
+agree, keep one C++ implementation that matches with both compiler profiles.
+Use `homm3 odbuild score --no-compile --list leads` on a populated object
+directory to find paired functions that match Complete and differ in SoD.
+The README counts current matches in both ledgers separately from MAX.
+The SoD total includes unpaired definitions and known version differences.
+Function scores mask relocations and compare identified call targets.
+The executable still needs a byte-for-byte comparison.
 
 ## Predicting the incremental game code layout
 
@@ -47,9 +53,12 @@ At 0x4610ec the linker adds a quarter of the code contribution's raw
 size, rounded down, except when the increment would be one byte.
 The next COFF contribution requires 16-byte alignment. This explains
 all 12,852 native spans after stripping trailing INT3 bytes. The last
-initializer at 0x7324f0 ends after 29 bytes. The existing `victorLibMain`
-claim in `vendor/victor-4.11/viccore.c` supplies the independent boundary
-at 0x732520 that the frame scanner misses.
+initializer at 0x7324f0 ends after 29 bytes. Its register restores and
+return precede 19 bytes of INT3 padding, exactly the seven reserved bytes
+plus twelve for alignment. The scanner can thus separate the first archive
+member even though it has no frame prologue or ILT jump. The existing
+`victorLibMain` claim in `vendor/victor-4.11/viccore.c` independently
+confirms the boundary at 0x732520.
 
 The object prediction uses each file's median Chinese address among
 paired functions defined by just that file. Files without anchors take
@@ -60,17 +69,34 @@ alongside the running address difference. A matching span can hide
 different instructions. An unpaired row can have a counterpart the
 pairer missed.
 
-On the combined structure groups 2, 3 and 4 snapshot, 145 game objects
-predict 10,422 jumps and 12,803 bodies. The first body lands 448 bytes
-early. Among 12,200 paired bodies, 12,169 jump counts and 11,265 spans
-agree. Only two accumulated addresses coincide. The predicted end
-0x72e240 falls 17,120 bytes short. The first span difference is
+On the four combined structure groups with the shared quest changes,
+145 game objects predict 10,423 jumps and 12,804 bodies. The first body
+lands 448 bytes early. Among 12,212 paired bodies, 12,181 jump counts,
+11,330 spans, 11,143 successors and 14 accumulated addresses agree.
+The predicted end 0x72e0c0 falls 17,504 bytes short. The first span difference is
 `TAdventureMapWindow`'s constructor at 0x41b000. The first ordering
 difference follows the `CGameChatEdit` constructor at 0x41c640. SoD emits
 the four inline virtuals from `OnKeyPress` through `Activate` before the
 deleting destructor, while our object emits the destructor group first.
 The first jump count difference is `SetAdvWinButtonPalette` at 0x41fab0.
 Its paired body has no jump, which suggests checking file-local linkage.
+
+## Shared forms in the adventure map and quest log
+
+Ten functions reached an exact match in both builds together. The SoD
+frames at 0x41e4f0 and 0x41e7b0 use a separate counter for the second
+loop that draws the selected hero or town. At 0x41ee40 the empty-town
+case comes first. The defeat-hero quest at 0x65ec90 initializes the
+target pointer and decrements the index before testing it.
+
+The six calls in `UpdateQuestLogButton`, `DoQuestLog` and the two guard
+text getters pass a 32-bit player index to 0x41f4c0. That body passes
+only the low byte to `PlayerHasInfo`. Dreamcast's older method belongs
+to `TSeerHut`. The new `TQuestGuard` interface uses the same `int` as
+the callers. Dreamcast and SoD place the loop index ahead of the message
+in `DoQuestLog`. The guard index adds the seer count to the loop index.
+`UpdateQuestLocator` keeps a reference to the selected guard or hut.
+`WindowHandler` immediately returns the result for a handled message.
 
 ## Reading names from the incremental jump table
 

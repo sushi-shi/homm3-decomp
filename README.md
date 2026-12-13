@@ -1,7 +1,7 @@
 # homm3-decomp
 
-> **Work in progress.** Most functions of `HEROES3.EXE` match; the remaining
-> functions and data are being reconstructed.
+> **Work in progress.** The tracked Complete game functions match. Reproducing
+> the entire executable with the original linker is still in progress.
 
 C++ reconstruction of **Heroes of Might and Magic III Complete**
 (`HEROES3.EXE`, New World Computing, 2000), built with the original Visual C++
@@ -60,7 +60,13 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- od-match-score:start -->
 
-**Second target, the unoptimized Chinese SoD 3.1 build (/Od /ZI): 9,060 / 11,503 paired functions exact, 94.39% (MAX)** — 2,263 exact both here and in retail, 1,926 retail-exact functions differ here (structure leads); 1,207 unpaired, 1,984 paired by place alone, 8 reviewed SoD 3.1 changes apart ([od-structure](docs/reference/od-structure.md)).
+**[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) (`/Od /ZI`, July 2000)**
+
+- Current function matches (CUR) — 10,690 / 12,828 tracked definitions, including unpaired functions and version differences in the total.
+- Exact in both SoD and Complete (CUR) — 3,222 functions in the two ledgers.
+- Whole executable — byte identity has yet to be verified.
+
+The [shared-source comparison](docs/reference/od-structure.md) sets aside 9 reviewed version differences. Of the remaining functions, 616 are unpaired and 1,964 are identified by position alone. Among the 12,203 paired functions, 10,694 reached an exact match (mean MAX 96.51%).
 
 <!-- od-match-score:end -->
 
@@ -162,20 +168,22 @@ lists them; `homm3 status last-exact NAME --diff` shows what changed since).
 ## Branches
 
 ```text
-decomp-complete-4.0 (you are here) ----> decomp-loki-1.0
+decomp-complete-4.0 ----> decomp-loki-1.0
+    |--------------------> decomp-sod-chs-3.1
     |---- homm3 clean ----> source-complete-4.0
     `---- Rust port ------> rust-hota-rmg
 ```
 
 - [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches) — Complete 4.0 `HEROES3.EXE` (Sep 2000), VC6 SP3
-- [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
 - [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0#branches) — Loki Linux 1.0 map editor `h3maped`, GCC 2.95.2
+- [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) — Simplified Chinese Shadow of Death 3.1 `Heroes3.exe` (July 2000), VC6 `/Od /ZI`. The [reconstruction](docs/reference/od-structure.md) targets every function and the full incrementally linked executable.
+- [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
 - [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
 
 ## Pinned executables
 
-`HEROES3.EXE` is the target; the Dreamcast and Mac builds are evidence. Supply your own
-copies; sizes and SHA-256 hashes are pinned in
+The Complete builds use the following inputs. The Dreamcast and Mac builds
+provide source evidence. Supply your own copies. Sizes and SHA-256 hashes are pinned in
 [config/project.toml](config/project.toml).
 
 - `HEROES3.EXE`: English Complete 4.0, engine 3.2 (MSVC 6.0, Sep 2000)
@@ -183,6 +191,10 @@ copies; sizes and SHA-256 hashes are pinned in
 - `h3ccmped.exe`: English Complete 4.0 campaign editor (MSVC 6.0 SP3, MFC 4.2, Sep 2000)
 - `H3.EXE`: Dreamcast port, SH-4 with CodeView symbols (Aug 2000)
 - `Heroes_III_raw.pef`: Classic Mac OS port, PowerPC CodeWarrior (Dec 2000)
+
+For Chinese SoD, set `HOMM3_OD_BUILD_DIR` to the directory containing the
+18 July 2000 `Heroes3.exe`. [The comparison tool](scripts/homm3/analysis/od_build.py)
+checks its size (4,521,984 bytes) and SHA-256 before use.
 
 ## Quickstart
 
