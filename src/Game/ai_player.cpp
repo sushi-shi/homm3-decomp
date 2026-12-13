@@ -891,7 +891,8 @@ void type_AI_player::reset_magus_hut_value()
 
 // DC ai_player.cpp:784..788 separates the population load (785), record
 // amount store (786), short multiplication (787) and record value store
-// (788), hence the short amount and value locals. DC function-scope
+// (788); one short local carries the amount and then the value (SoD 3.1
+// /Od 0x458e40 keeps both in the slot at -0x64). DC function-scope
 // total_cost is long[7], distinct from int cost[7], and creature_info is
 // copied into the vector.
 VA(0x00429ad0, 0x280)
@@ -900,26 +901,32 @@ MAC_ADDRESS(0x02c9d8, 0x2ac)  // anchor-callee
 DC_LOC(752, 62)
 void type_AI_player::calculate_reserve()
 {
+    short townIndex;
+    short creature;
     playerData* player = &gpGame->player[team];
+    short townId;
+    town* currentTown;
     int cost[NUM_RESOURCES];
     long total_cost[NUM_RESOURCES];
+    short dwelling;
+    short value;
+    short resource;
     type_creature_value creature_info;
     std::vector<type_creature_value> creatures;
-    memset(reserved_funds, 0, sizeof(reserved_funds));
-    short dwelling;
-    town* currentTown;
 
-    for (short townIndex = 0; townIndex < player->numTowns; townIndex++) {
-        currentTown = gpGame->GetTown(player->towns[townIndex]);
+    memset(reserved_funds, 0, sizeof(reserved_funds));
+
+    for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
+        townId = player->towns[townIndex];
+        currentTown = gpGame->GetTown(townId);
         creatures.clear();
 
-        dwelling = 0;
-        for (; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
+        for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             if (currentTown->population[dwelling] > 0) {
                 creature_info.type = gDwellingType[currentTown->townType][dwelling];
-                short amount = currentTown->population[dwelling];
-                creature_info.amount = amount;
-                short value = amount * akCreatureTypeTraits[creature_info.type].AI_value;
+                value = currentTown->population[dwelling];
+                creature_info.amount = value;
+                value *= akCreatureTypeTraits[creature_info.type].AI_value;
                 creature_info.value = value;
                 creatures.push_back(creature_info);
             }
@@ -930,18 +937,18 @@ void type_AI_player::calculate_reserve()
         // Reserves for the two most valuable stacks. Retail bug: the
         // bound size() - 2 is unsigned, so a town with a single stack
         // wraps it and reserves nothing.
-        for (short creature = static_cast<short>(creatures.size() - 1);
+        for (creature = creatures.size() - 1;
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
             GetMonsterCost(creatures[creature].type, cost);
-            for (short resource = 0; resource < NUM_RESOURCES; resource++)
+            for (resource = 0; resource < NUM_RESOURCES; resource++)
                 total_cost[resource] += cost[resource]
                     * creatures[creature].amount;
         }
 
-        for (short reserveResource = 0; reserveResource < NUM_RESOURCES; reserveResource++) {
-            if (total_cost[reserveResource] > reserved_funds[reserveResource])
-                reserved_funds[reserveResource] = total_cost[reserveResource];
+        for (resource = 0; resource < NUM_RESOURCES; resource++) {
+            if (total_cost[resource] > reserved_funds[resource])
+                reserved_funds[resource] = total_cost[resource];
         }
     }
 }
@@ -1090,6 +1097,7 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
     int resource;
     bool trade_needed = false;
     bool supplyAvailable = false;
+    long reserve;
     long limit;
     playerData* player = &gpGame->player[team];
 
@@ -1102,9 +1110,11 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
             limit = player->resources[resource] / cost[resource] + 1;
             trade_qty.push_back(limit);
         } else {
-            supply[resource] -= reserved_funds[resource] < 20
-                                    ? 20
-                                    : reserved_funds[resource];
+            if (reserved_funds[resource] < 20)
+                reserve = 20;
+            else
+                reserve = reserved_funds[resource];
+            supply[resource] -= reserve;
 
             if (supply[resource]
                 > resource_supply[resource] - resource_demand[resource])
@@ -1163,16 +1173,16 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     // Dreamcast records the long market counts and values, double efficiency,
     // and separate vector<long> constructors and inserts at lines 1505-1506 and 1509-1510.
     long markets = 0;
+    town* currentTown;
     bool canBuildMarket = false;
+    int j;
     playerData* player = &gpGame->player[team];
     if (supply[0] >= 0
         && player->ai.turnProductionResource[0] > 0)
         canBuildMarket = true;
 
-    for (int townIndex = 0; townIndex < player->numTowns;
-         ++townIndex) {
-        town* currentTown = gpGame->GetTown(
-            player->towns[townIndex]);
+    for (j = 0; j < player->numTowns; ++j) {
+        currentTown = gpGame->GetTown(player->towns[j]);
         // Mac 0x2e64c and 0x2e66c count existing and buildable markets separately.
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++markets;
@@ -1185,44 +1195,45 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     markets = min(markets, 10);
     if (markets == 0)
         return false;
-    double efficiency = fTradingPostEfficency[markets];
     long market_value = 0;
+    double efficiency = fTradingPostEfficency[markets];
+    int i;
+    long on_hand;
+    long required;
+    long value;
 
     std::vector<long> base_cost;
     std::vector<long> unit_cost;
     base_cost.insert(base_cost.begin(), trade_qty.size(), 0);
     unit_cost.insert(unit_cost.begin(), trade_qty.size(), 0);
 
-    int i;
     for (i = 0; i < NUM_RESOURCES; ++i) {
-        const int& offered = supply[i];
-        if (offered > 0) {
-            EGameResource resource = H3_ENUM_DECODE(EGameResource, i);
-            market_value = static_cast<long>(
-                get_market_value(resource) * offered
-                * efficiency + market_value);
-        } else if (offered != 0) {
-            long on_hand = player->resources[i];
-            long value = get_market_value(EGameResource(i));
-            for (unsigned int j = 0; j < trade_qty.size(); ++j) {
-                const long required = trade_qty[j] * cost[i];
-                if (required > on_hand) {
-                    base_cost[j] += (required - on_hand) * value;
-                    unit_cost[j] += cost[i] * value;
-                }
+        if (supply[i] > 0) {
+            market_value += supply[i] * get_market_value(EGameResource(i))
+                * efficiency;
+            continue;
+        }
+        if (supply[i] == 0)
+            continue;
+        on_hand = player->resources[i];
+        value = get_market_value(EGameResource(i));
+        for (j = 0; j < trade_qty.size(); ++j) {
+            required = cost[i] * trade_qty[j];
+            if (required > on_hand) {
+                base_cost[j] += (required - on_hand) * value;
+                unit_cost[j] += cost[i] * value;
             }
         }
     }
 
-    int j;
-    for (j = static_cast<int>(base_cost.size()) - 1; j >= 0; --j) {
+    for (j = base_cost.size() - 1; j >= 0; --j) {
         if (base_cost[j] <= market_value)
             break;
     }
     if (j < 0)
         return false;
 
-    if (j == static_cast<int>(trade_qty.size()) - 1)
+    if (j == trade_qty.size() - 1)
         return true;
 
     long qty = trade_qty[j];
@@ -1234,11 +1245,11 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     }
 
     long remaining = trade_qty.back() - qty;
-    for (int k = 0; k < NUM_RESOURCES; ++k) {
-        if (supply[k] < 0) {
-            supply[k] += cost[k] * remaining;
-            if (supply[k] > 0)
-                supply[k] = 0;
+    for (i = 0; i < NUM_RESOURCES; ++i) {
+        if (supply[i] < 0) {
+            supply[i] += remaining * cost[i];
+            if (supply[i] > 0)
+                supply[i] = 0;
         }
     }
     return true;
