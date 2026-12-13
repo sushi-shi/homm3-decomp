@@ -73,11 +73,17 @@ def definitions(root, array, target, symbols):
         native_names[r["name"]].add(location)
     by_name = defaultdict(list)
     headers = defaultdict(set)
+    header_methods = []
     for d in entries:
         if d.mangled:
             by_name[normalized(d.mangled)].append(d)
         if d.member and d.file.startswith("include/"):
             headers[source.family_name(d.name).rpartition("::")[0]].add(d.file)
+            if d.dc_offset and d.origin_line and int(d.dc_offset, 16) in locations:
+                file, _ = locations[int(d.dc_offset, 16)]
+                header_methods.append(dict(name=d.name, file=d.file, line=d.line, offset=d.offset,
+                                           dc_file=file, dc_line=d.origin_line,
+                                           owner=d.name.rpartition("::")[0]))
     names = undname.qualified_names(s.symbol for s in array if s.symbol and s.selection == 2)
     result = {}
     for i, s in enumerate(array):
@@ -104,7 +110,7 @@ def definitions(root, array, target, symbols):
                          owner=d.name.rpartition("::")[0] if d.member else "",
                          inline=d.inline, template=d.template, dc_file=file or d.origin_file,
                          dc_line=d.origin_line or line, mac=d.mac_offset)
-    return result, {k: sorted(v) for k, v in headers.items()}
+    return result, {k: sorted(v) for k, v in headers.items()}, header_methods
 
 
 def include_orders(root, modules):
@@ -220,7 +226,7 @@ def capture(root, array, target, rsp):
                    for kind, key in [classify(path, Path(m).stem.lower())] if kind in ("header", "library")]
                for m in paths}
     od, calls, abi = chinese(root)
-    source, classes = definitions(root, prefix, target, symbols)
+    source, classes, methods = definitions(root, prefix, target, symbols)
     entries = []
     for i, s in enumerate(prefix):
         info = source.get(i, {})
@@ -234,7 +240,7 @@ def capture(root, array, target, rsp):
             info["sites"] = uses[i]
         entries.append(info)
     return dict(entries=entries, includes=include_orders(root, list(paths)),
-                dc_headers=headers, classes=classes)
+                dc_headers=headers, classes=classes, header_methods=methods)
 
 
 def ordinary(s, row):
@@ -361,6 +367,37 @@ def order_report(array, target, info, show):
             for slot, n in affected[key].most_common(show):
                 if n > 1:
                     print(f"    {slot} {info[slot]['name']} occurs in {n} reversed pairs")
+
+
+def header_order(methods, info, show):
+    """Include definitions VC6 completely expanded. Compare source
+    offsets inside a header, independent of any object's section order."""
+    groups = defaultdict(list)
+    for r in methods:
+        if r["dc_file"].endswith((".h", ".hpp", ".inl")):
+            groups[r["file"], r["dc_file"], r["owner"]].append(r)
+    counts = Counter()
+    emitted = Counter()
+    retained = {(r["file"], r["line"]) for r in info if "file" in r}
+    examples = []
+    for rows in groups.values():
+        for a, b in combinations(sorted(rows, key=lambda x: x["offset"]), 2):
+            if a["offset"] == b["offset"]:
+                continue
+            x, y = a["dc_line"], b["dc_line"]
+            status = "ordered" if x < y else "tied" if x == y else "reversed"
+            counts[status] += 1
+            if (a["file"], a["line"]) in retained and (b["file"], b["line"]) in retained:
+                emitted[status] += 1
+            if x > y and len(examples) < show:
+                examples.append((a, b))
+    print(f"  DC header same class    {counts['ordered']:,} ordered, {counts['reversed']:,} reversed, "
+          f"{counts['tied']} tied ({sum(map(len, groups.values()))} methods)")
+    print(f"    both indexed in array: {emitted['ordered']:,} ordered, {emitted['reversed']:,} reversed, "
+          f"{emitted['tied']} tied")
+    for a, b in examples:
+        print(f"    {a['file']} {a['name']} before {b['name']} "
+              f"({a['dc_file']} {a['dc_line']} > {b['dc_line']})")
 
 
 def od_shape(row):
@@ -669,6 +706,8 @@ def run(args):
         search(array, target, info, data, args)
     elif not args.explain:
         order_report(array, target, info, args.examples)
+        if "header_methods" in data:
+            header_order(data["header_methods"], info, args.examples)
 
 
 def main(argv=None):

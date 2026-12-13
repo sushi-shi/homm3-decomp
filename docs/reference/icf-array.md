@@ -1379,6 +1379,22 @@ use 3d75f5f2e. Capture agrees on all 7,444 entries ahead of the libraries.
   predicate reads the pointer from the stack. Its older calling
   convention gives no reason to reverse two member definitions.
 
+* **Header definitions.** Compare same-class definition offsets within
+  one header with lines in one original header, including definitions
+  absent from the sort. Of 538 paired methods, the comparable pairs
+  give 4,020 in order and 50 reversed. All 158 pairs for which both
+  definitions were identified in the array are in order.
+
+  All 50 reversals are in CSpriteFrame. Four cropped accessors follow
+  eleven draw wrappers in the current class. Two hero wrappers also
+  follow three other wrappers that Dreamcast puts later. These are
+  the two boundaries already recorded in
+  [order placements](../../config/source/order_placements.tsv).
+  Moving the bodies behind the class affects a campaign editor
+  [constant handle](../vc6/handle-period.md). None of these 15 methods
+  has its own entry in this game's sort. Any effect on this array
+  would have to be indirect.
+
 * **References.** For each external symbol, report emitting objects
   and referencing sections, resolving weak aliases and associating
   cleanup records with their parents. Follow local relocations from
