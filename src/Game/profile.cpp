@@ -1,0 +1,87 @@
+#include "includes.h"
+#include "profile.h"
+#include "struct.h"
+
+#include <algorithm>
+#include <vector>
+
+// Complete constructs this vector at 0x52bda0, between philai and
+// puzzlewindow. SoD has the same vector at 0x82b0f8. Its users and the HD
+// symbols identify the element type. The file and global names are inferred.
+DATA(0x0069ccd8) static std::vector<type_profile_marker*> g_profileMarkers;
+
+// Dead in retail (never called; SoD 3.1 /Od 0x5ee340, unconfirmed in Complete):
+OD_ADDRESS(0x5ee340, 0x71)
+type_profile_marker::type_profile_marker(const char* label)
+{
+    m_label = label;
+    m_hits = 0;
+    m_elapsed = 0;
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x5ee3d0, unconfirmed in Complete):
+// Register a marker only on its first completed timing interval.
+OD_ADDRESS(0x5ee3d0, 0x50)
+void type_profile_marker::update(long elapsed)
+{
+    if (m_hits == 0)
+        g_profileMarkers.push_back(this);
+    ++m_hits;
+    m_elapsed += elapsed;
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x5ee440, unconfirmed in Complete):
+OD_ADDRESS(0x5ee440, 0x3b)
+type_profile_timer::type_profile_timer(type_profile_marker& marker, bool startNow)
+    : m_marker(marker), m_running(false)
+{
+    if (startNow)
+        start();
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x5ee490, unconfirmed in Complete):
+OD_ADDRESS(0x5ee490, 0x1b)
+type_profile_timer::~type_profile_timer()
+{
+    stop();
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x5ee4c0, unconfirmed in Complete):
+OD_ADDRESS(0x5ee4c0, 0x33)
+void type_profile_timer::start()
+{
+    if (m_running)
+        return;
+    m_running = true;
+    m_start = GameTime::Get();
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x5ee500, unconfirmed in Complete):
+OD_ADDRESS(0x5ee500, 0x42)
+void type_profile_timer::stop()
+{
+    if (!m_running)
+        return;
+    m_running = false;
+    m_marker.update(GameTime::ElapsedSince(m_start));
+}
+
+struct compare_profile_markers {
+    bool operator()(const type_profile_marker* left, const type_profile_marker* right) const
+    {
+        return left->get_elapsed() > right->get_elapsed();
+    }
+};
+
+// Dead in retail (debug build only; SoD 3.1 /Od 0x5ee560, unconfirmed in Complete):
+// The HD release returns immediately (Thumb 0x1b34e8).
+OD_ADDRESS(0x5ee560, 0xa4)
+void dump_profile_markers()
+{
+#ifdef _DEBUG
+    std::sort(g_profileMarkers.begin(), g_profileMarkers.end(), compare_profile_markers());
+    for (unsigned int i = 0; i < g_profileMarkers.size(); ++i)
+        debugTrace("%7i msec, %5i hits: %s", g_profileMarkers[i]->get_elapsed(),
+            g_profileMarkers[i]->get_hits(), g_profileMarkers[i]->get_label());
+#endif
+}

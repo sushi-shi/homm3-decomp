@@ -45,7 +45,7 @@ developer leftover, **[bug]** wrong behaviour a player can meet.
   (section 2.1).
 - **[debug] Unused developer tools** in the SoD 3.1 build: a screenshot
   counter (`SHOT0000.PCX`, without the image export), a "Hero found at
-  [x,y,z]" map scan, an AI profiler ("%7i msec, %5i hits: %s"), a screen-flash
+  [x,y,z]" map scan, a profiler ("%7i msec, %5i hits: %s"), a screen-flash
   transition and palette colorize/hue effects (section 1.2).
 - **[bug] The Marketplace's "sell artifact" tab pays for the wrong
   artifact** once the backpack is scrolled: you sell the one you picked, but
@@ -136,7 +136,7 @@ full list.
 | --- | --- | --- |
 | `heroWindowManager::ScreenShot()` | od:0x730ba0, DC 0x19b490, winmgr.cpp:541 | Formats `SHOT%04d.PCX`, bumps a counter and flushes input, but writes no file (the exporter is gone in both builds). |
 | (no name) | od:0x427c90 (advmgr) | Walks the whole map and logs "Hero found at [%d,%d,%d]" for every hero object (type 34) through the log object. |
-| (no name) | od:0x5ee560 (philai) | Prints AI timing lines "%7i msec, %5i hits: %s"; a profiler for the computer player. |
+| `dump_profile_markers` | od:0x5ee560 (profile) | Prints markers in descending order of accumulated time, with each hit count and label. No caller identifies a specific subsystem. |
 | `heroWindowManager::Flash`, (probably) `FadeBlit` | od:0x731330, od:0x731670 (1,463 B); DC 0x19bc54, 0x19be28 | Screen flash (alternates two images six times) and a cross-fade blit. |
 | `TPalette16::Colorize`, `AdjustHue`, `AdjustValue`; `TPalette24::Cycle`, `Colorize`, `Gray`; `Bitmap16Bit::Gray` | od:0x5e0000..0x5e1750, 0x491d90 | Palette and bitmap tinting effects. |
 | `LODFile::create`, `deleteItem`, `squishme`, `sort`, `getErrorString` | od:0x59e370..0x59f900 | Writing and compacting `.lod` archives: the archive tool's code, linked into the game. |

@@ -64,11 +64,6 @@ hd:bitmapBorder24::SetImage	procedure	platform	The ports' 24-bit display path (L
 hd:bitmapBorder24::zBufferDraw	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
 hd:ResourceManager::GetBackdrop24	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
 hd:bitmapBorder24	class	platform	The ports' 24-bit display path; Complete draws 16-bit only.
-hd:type_profile_marker::type_profile_marker	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
-hd:type_profile_marker::update	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
-hd:type_profile_timer::type_profile_timer	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
-hd:type_profile_timer::start	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
-hd:type_profile_timer::stop	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
 hd:hero::print_backpack	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
 hd:SeerAcceptanceText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
 hd:SeerAlreadyHaveProposalText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.

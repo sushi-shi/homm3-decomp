@@ -99,6 +99,38 @@ def native_spans(od):
     return dict(zip(starts, starts[1:] + [end]))
 
 
+def report_runs(paired, following, counts, out):
+    """Whole missing objects leave no consecutive anchors within one unit.
+    Rank native runs by the number of incremental jumps they account for.
+    The neighboring units identify the bounds, not necessarily the owner.
+    """
+    rows = []
+    start = left = None
+    bodies = jumps = 0
+    end = max(following.values())
+    for va in sorted(following) + [end]:
+        if va != end and va not in paired:
+            if start is None:
+                start = va
+            bodies += 1
+            jumps += counts[va]
+            continue
+        if start is not None:
+            rows.append(dict(start=hex(start), end=hex(va), bodies=bodies,
+                             jumps=jumps, span=va - start,
+                             left_va=hex(left) if left is not None else "-",
+                             left_unit=paired.get(left, "-"), right_unit=paired.get(va, "-")))
+            start = None
+            bodies = jumps = 0
+        left = va
+    rows.sort(key=lambda r: (-r["jumps"], -r["span"]))
+    path = out / "unpaired-runs.tsv"
+    ob._write_tsv(path, rows, ("start", "end", "bodies", "jumps", "span",
+                               "left_va", "left_unit", "right_unit"))
+    print(f"  {len(rows):,} unpaired native runs, {sum(r['jumps'] for r in rows):,}"
+          f" jumps including runs across object boundaries -> {path}")
+
+
 def report_gaps(od, pairs, functions, following, sizes, counts, out):
     """Find unpaired native runs with no room between their object anchors.
 
@@ -110,7 +142,8 @@ def report_gaps(od, pairs, functions, following, sizes, counts, out):
         for target in body.calls:
             callers[target].add(va)
 
-    paired = {pairs.od_of[f.name] for f in functions if f.name in pairs.od_of}
+    paired = {pairs.od_of[f.name]: f.unit for f in functions if f.name in pairs.od_of}
+    report_runs(paired, following, counts, out)
     rows = []
     gaps = 0
     for left, right in zip(functions, functions[1:]):
@@ -215,7 +248,7 @@ def main(argv=None):
     parser.add_argument("--objects", type=Path, default=ob.OUT / "obj")
     parser.add_argument("--out", type=Path, default=ob.OUT)
     parser.add_argument("--gaps", action="store_true",
-                        help="report unpaired native runs between consecutive functions in one object")
+                        help="rank all unpaired native runs and detail gaps within one object")
     args = parser.parse_args(argv)
     game = {u["unit"] for u in manifest.units(ob.ROOT / "config/units.toml") if not u.get("library")}
     units = [u for u in od_ours.load_units(args.objects) if u.name in game]

@@ -106,7 +106,13 @@ pairer missed.
 
 ### Looking for missing definitions
 
-`homm3 odbuild layout --gaps` also writes `gaps.tsv`. Each row is an
+`homm3 odbuild layout --gaps` ranks all consecutive unpaired native
+functions in `unpaired-runs.tsv` by jump count, then by reserved span.
+The end address is exclusive. The adjacent paired functions bound the
+search even when a whole source file is missing between them. Their
+units do not establish ownership of the gap.
+
+For local searches the command also writes `gaps.tsv`. Each row is an
 unpaired SoD body between two functions that are consecutive in the
 same reconstructed object after duplicate removal. A paired function
 anywhere inside the interval disqualifies it. The two pairing methods
@@ -156,6 +162,48 @@ the deleting destructor at 0x41c860. Dreamcast puts these definitions
 in `remote.h` at lines 441–489. Defining them in the class reproduces
 the entire sequence, including the three destructors, as predicted by
 [VC6 emission order](../vc6/emission-order.md#the-compilers-own-members-in-a-run-2026-12-07).
+
+### The profiler between philai and puzzlewindow
+
+The largest run by jump count was 0x5ee250–0x5ef4d0, with 51 bodies
+and 43 incremental jumps. The first two bodies form philai's locale
+guard. The remaining 49 belong to one profiling module. The earlier
+same-file search missed it because its two neighbors are different
+objects.
+
+- SoD 0x5ee2a0 initializes the vector at 0x82b0f8. The first call to
+  `type_profile_marker::update` at 0x5ee3d0 registers the marker.
+  The timer at 0x5ee440 starts conditionally and stops on destruction.
+  The report at 0x5ee560 sorts by decreasing elapsed time.
+- The HD Android symbol table identifies the vector destructor at
+  0x1b338d, `type_profile_marker::update(long)` at 0x1b33b1 and
+  `type_profile_timer(type_profile_marker&, bool)` at 0x1b34a9.
+  The HD report at 0x1b34e8 is a single Thumb return. That supports
+  compiling the report body only in debug builds. Its release form in
+  Complete and the filename `profile.cpp` are inferred.
+- Complete constructs a file-local vector at 0x69ccd8 in this same
+  interval. Replacing the provisional integer vector with the marker
+  pointers preserves the initializer, cleanup and guard. The
+  [Complete replay](icf-array.md#the-profilers-discarded-code) also
+  sees the unused methods before reference elimination.
+
+All 49 SoD bodies match after masking relocations and checking identified
+callees. The 43 jumps and all 49 spans and successors agree. The 4,656 bytes
+from 0x5ee2a0 to 0x5ef4d0 have no local drift. The entire run still
+starts 5,632 bytes early. This measures layout, not jump table order.
+
+| Saved Chinese objects | Before | With profiler | Original |
+| --- | ---: | ---: | ---: |
+| Incremental jumps | 10,435 | 10,478 | 10,468 |
+| Game code contributions | 12,818 | 12,861 | 12,852 |
+| First body relative to original | −320 B | +112 B | 0 B |
+| End before Victor relative to original | −15,760 B | −10,912 B | 0 B |
+
+The 145 game objects exclude the separate `gzio` library object that
+appears in the function ledger. The profiler replaces six initializer
+entries already counted there. It adds 43 definitions and resolves two
+more in philai. The next two runs by jump count start at 0x647cd0 and
+0x6460c0. Both lead back to `ResourceManager::Open`.
 
 ## Shared forms in preferences, sound and map generation
 

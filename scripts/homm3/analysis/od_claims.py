@@ -42,7 +42,7 @@ PADDING = (0x90, 0xCC)
 
 #: `OD_ADDRESS(va, size)` and the definition it stands above.
 CLAIM = re.compile(r"^[ \t]*OD_ADDRESS\s*\(\s*(0[xX][0-9a-fA-F]+)\s*,\s*(0[xX][0-9a-fA-F]+|\d+)\s*\)")
-DEFINITION = re.compile(r"(operator\s*[^\w\s(]+|[A-Za-z_]\w*)\s*\(")
+DEFINITION = re.compile(r"(operator\s*[^\w\s(]+|~?[A-Za-z_]\w*)\s*\(")
 CLAIM_LINE = re.compile(r"^[ \t]*[A-Z_]+\s*\(")
 KEYWORDS = {"WINAPI", "_export", "__cdecl", "__stdcall", "_cdecl", "CALLBACK", "static",
             "int", "void", "unsigned", "char", "short", "long", "BOOL"}
@@ -164,7 +164,10 @@ def cpp_bodies(obj: Path, complete, chinese):
             continue
         symbol = name.removesuffix("@" + unit)
         if symbol in by_name:
-            short = symbol.removeprefix("??0").lstrip("?").split("@", 1)[0]
+            if symbol.startswith("??1"):
+                short = "~" + symbol[3:].split("@", 1)[0]
+            else:
+                short = symbol.removeprefix("??0").lstrip("?").split("@", 1)[0]
             out[short, int(row.od_va, 0)] = by_name[symbol]
     return out
 
