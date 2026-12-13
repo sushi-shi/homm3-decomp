@@ -515,13 +515,10 @@ type_func_button::type_func_button(const type_icon_definition& def, int _id,
 // destructor' (dc 0x57e48).
 VA_COMPGEN(0x00456d80, 0x21, SCALAR_DELETING_DTOR, type_func_button)
 
-VA(0x00456db0, 0x9A)
-DC_ADDRESS(0x057e7c, 0x18)
-MAC_ADDRESS(0x063b94, 0x60)  // anchor-global
-DC_LOC(559, 1)
-type_func_button::~type_func_button()
-{
-}
+// Compiler-generated: SoD 3.1 /Od 0x4a0e10 calls ~button without storing
+// the class's own vtable, and Dreamcast puts it and the scalar deleting
+// destructor on line 559, just after the constructor.
+VA_COMPGEN(0x00456db0, 0x9A, IMPLICIT_DTOR, type_func_button)
 
 VA(0x00456e50, 0x44)
 DC_ADDRESS(0x057d48, 0x5c)
