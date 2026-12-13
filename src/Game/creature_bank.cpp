@@ -148,9 +148,9 @@ MAC_ADDRESS(0x089704, 0x9c)
 DC_LOC(146, 16)
 static void split_slot(armyGroup& currentArmyGroup, long slot, long groups)
 {
+    long groupsLeft;
     long freeSlot = slot;
-    long groupsLeft = groups;
-    for (; groupsLeft > 1; --groupsLeft) {
+    for (groupsLeft = groups; groupsLeft > 1; --groupsLeft) {
         while (freeSlot < armyGroup::ARMY_GROUP_SLOT_COUNT
                && currentArmyGroup.armies[freeSlot] != eCreatureNone)
             ++freeSlot;

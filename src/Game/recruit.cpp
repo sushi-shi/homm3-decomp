@@ -703,11 +703,11 @@ inline void recruitUnit::SetRolloverText(int codeY)
     case RECRUIT_MAXIMUM_ID:
         strcpy(gText, gRecruitHelp[0].Rollover);
         break;
-    case RECRUIT_CANCEL_ID:
-        strcpy(gText, gRecruitHelp[2].Rollover);
-        break;
     case RECRUIT_ACCEPT_ID:
         strcpy(gText, gRecruitHelp[1].Rollover);
+        break;
+    case RECRUIT_CANCEL_ID:
+        strcpy(gText, gRecruitHelp[2].Rollover);
         break;
     default:
         strcpy(gText, "");

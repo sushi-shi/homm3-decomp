@@ -626,9 +626,9 @@ MAC_ADDRESS(0x0cb1f0, 0x118)
 DC_LOC(838, 27)
 int game::LoadSignPool(TAbstractFile* infile)
 {
-    int count;
     int x;
     char char_buffer;
+    int count;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -659,9 +659,9 @@ DC_LOC(868, 25)
 int game::SaveSignPool(TAbstractFile* outfile)
 {
     // DC game.cpp:874..888 records int count, int x, char char_buffer.
-    int count;
     int x;
     char char_buffer;
+    int count;
 
     char_buffer = signPool.size();
     count = outfile->write(&char_buffer, sizeof(char_buffer));
@@ -789,10 +789,10 @@ MAC_ADDRESS(0x0cb8bc, 0x1f8)
 DC_LOC(1024, 45)
 int game::LoadGarrisonPool(TAbstractFile* infile, int saveVersion)
 {
-    int count;
     int x;
-    unsigned char uchar_buffer;
     char char_buffer;
+    unsigned char uchar_buffer;
+    int count;
 
     count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
@@ -1491,11 +1491,12 @@ MAC_ADDRESS(0x0cd41c, 0xb8)
 DC_LOC(1722, 20)
 int game::SaveTownPool(TAbstractFile* outfile)
 {
+    int x;
     unsigned char uchar_buffer = townPool.size();
     int count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
         return -1;
-    for (int x = 0; x < townPool.size(); ++x) {
+    for (x = 0; x < townPool.size(); ++x) {
         int err = townPool[x].save(outfile);
         if (err < 0)
             return err;
@@ -1527,10 +1528,11 @@ MAC_ADDRESS(0x0cd544, 0x7c)
 DC_LOC(1760, 12)
 int game::LoadHeroPool(TAbstractFile* infile, int saveVersion)
 {
+    int x;
     int heroCount = kNumHeroes;
     if (saveVersion < g_saveVersionCompleteHeroRoster)
         heroCount = kNumRoEHeroes;
-    for (int x = 0; x < heroCount; ++x) {
+    for (x = 0; x < heroCount; ++x) {
         int err = heroPool[x].load(infile, saveVersion);
         if (err < 0)
             return err;
@@ -1623,9 +1625,10 @@ MAC_ADDRESS(0x0cd834, 0x128)
 DC_LOC(1859, 11)
 int GetNumObelisks(int whichPlayer)
 {
+    int i;
     int numFound = 0;
 
-    for (int i = 0; i < g_obeliskCount; i++) {
+    for (i = 0; i < g_obeliskCount; i++) {
         if (gpGame->obeliskPool[i] & (1 << whichPlayer))
             numFound++;
     }
@@ -1762,9 +1765,10 @@ MAC_ADDRESS(0x0cdd10, 0x54)
 DC_LOC(1978, 13)
 int game::MineTypesOwned(int iWhichPlayer, int iMineType)
 {
+    int i;
     int numOwned = 0;
 
-    for (int i = 0; i < minePool.size(); i++) {
+    for (i = 0; i < minePool.size(); i++) {
         if (minePool[i].playerOwner == iWhichPlayer && minePool[i].type == iMineType)
             numOwned++;
     }
@@ -2394,8 +2398,9 @@ MAC_ADDRESS(0x0cf178, 0xb0)
 DC_LOC(2654, 15)
 int game::SaveBlackMarkets(TAbstractFile* outfile)
 {
+    int count;
     char black_market_list_size = BlackMarkets.size();
-    int count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
+    count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
     if (count < sizeof(black_market_list_size))
         return -1;
     count = outfile->write(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
@@ -7618,9 +7623,9 @@ MAC_ADDRESS(0x0deefc, 0x9c)
 DC_LOC(8266, 19)
 void game::clear_recruits(THeroID recruits[2])
 {
-    hero* old_hero;
-    THeroID hero_id;
     long recruit;
+    THeroID hero_id;
+    hero* old_hero;
 
     for (recruit = 0; recruit < 2; ++recruit) {
         hero_id = recruits[recruit];
@@ -8455,7 +8460,7 @@ MAC_ADDRESS(0x0e1030, 0x3c0)
 DC_LOC(9320, 133)
 void game::ProcessRandomObjects()
 {
-    int y, z, x;
+    int x, y, z;
     NewmapCell* tempCell;
 
     for (z = 0; z < GetNumMapLevels(); ++z) {
@@ -8671,11 +8676,11 @@ MAC_ADDRESS(0x0e17d8, 0x138)
 DC_LOC(9596, 28)
 void game::SetupAdjacentMons()
 {
-    type_point excluded(0xff, 0xff, 0xff);
-    type_point monster;
     int x;
     int y;
     int z;
+    type_point excluded(0xff, 0xff, 0xff);
+    type_point monster;
     unsigned short mask = ~MAP_EXTRA_MONSTER;
 
     for (z = 0; z < GetNumMapLevels(); ++z) {
@@ -9968,10 +9973,11 @@ MAC_ADDRESS(0x0e4488, 0xe4)
 DC_LOC(11252, 19)
 void game::SetSummoningGenerators()
 {
+    int j;
     for (int i = 0; i < kNumPlayers; ++i) {
         if (!playerDead[i]) {
             playerData* pPlayer = &player[i];
-            for (int j = 0; j < pPlayer->numTowns; ++j) {
+            for (j = 0; j < pPlayer->numTowns; ++j) {
                 town* currentTown = GetTown(pPlayer->towns[j]);
                 if (currentTown->townType == TOWN_DUNGEON
                     && currentTown->HasBuilding(EXTRA_1_ID, false))
@@ -10023,9 +10029,9 @@ MAC_ADDRESS(0x0e4710, 0x12c)
 DC_LOC(11311, 44)
 void game::SetMapRumour()
 {
-    int rumourIndex;
     int x;
     int numValidRumours = 0;
+    int rumourIndex;
 
     if (MapRumours.size() == 0) {
         SetCannedRumour();

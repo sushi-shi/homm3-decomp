@@ -1198,10 +1198,10 @@ MAC_ADDRESS(0x120a14, 0x84)
 DC_LOC(1095, 10)
 int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
 {
-    signed char boatType = static_cast<signed char>(
-        ObjectTypes[boatObject->TypeID].Extra);
     int x;
     int y;
+    signed char boatType = static_cast<signed char>(
+        ObjectTypes[boatObject->TypeID].Extra);
     boatObject->FindTrigger(x, y);
     boatObject->extraInfo = gpGame->CreateBoat(
         x, y, boatObject->z, -1, true, boatType);
@@ -1822,9 +1822,9 @@ MAC_ADDRESS(0x1220f8, 0xc4)
 DC_LOC(1729, 20)
 int NewfullMap::saveBlackBoxList(TAbstractFile* outfile)
 {
+    int x;
     short short_buffer;
     int count;
-    int x;
     int err;
 
     short_buffer = static_cast<short>(BlackBoxList.size());
@@ -2565,9 +2565,9 @@ MAC_ADDRESS(0x123f44, 0xc4)
 DC_LOC(2695, 20)
 int NewfullMap::saveMonsterList(TAbstractFile* outfile)
 {
+    int x;
     short short_buffer;
     int count;
-    int x;
     int err;
 
     short_buffer = static_cast<short>(CustomMonsterList.size());

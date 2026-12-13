@@ -1969,7 +1969,7 @@ public:
     DC_LOC(1429, 2)
     bool compare(const char* arg) const
     {
-        return strcmpi(code, arg) == 0;
+        return stricmp(code, arg) == 0;
     }
     const char* GetCode() const;
 
