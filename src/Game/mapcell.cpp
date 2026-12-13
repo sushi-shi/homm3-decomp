@@ -641,6 +641,50 @@ int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
     return 0;
 }
 
+// Inlined in NewfullMap::Save; Mac retains it.
+MAC_ADDRESS(0x11f5cc, 0xb0)
+int NewfullMap::saveSeerList(TAbstractFile* outfile)
+{
+    if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(SeerHutList.size()))) < 2)
+        return -1;
+    for (unsigned int i = 0; i < SeerHutList.size(); ++i)
+        SeerHutList[i].save(outfile);
+    return 0;
+}
+
+// DC TSeerHut::LoadSeerList (0x12d854, seerhut.cpp:503..522) owns the
+// count/read/resize/row-load operation. Complete moves the pool into this
+// map, makes row load void, and registers quests in m_mapObjectData; the
+// map-owned member is an inferred interface.
+MAC_ADDRESS(0x11f67c, 0x11c)
+int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
+{
+    short seerCount;
+    if (readValue(infile, seerCount) < sizeof(seerCount))
+        return -1;
+
+    SeerHutList.resize(seerCount);
+    int hutIndex;
+    for (hutIndex = 0; hutIndex < SeerHutList.size(); ++hutIndex) {
+        SeerHutList[hutIndex].load(infile, saveVersion);
+        type_quest* quest = SeerHutList[hutIndex].getQuest();
+        if (quest)
+            m_mapObjectData.push_back(quest);
+    }
+    return 0;
+}
+
+// Inlined in save; Mac retains it. The count is narrowed at the
+// serialization boundary.
+MAC_ADDRESS(0x11f798, 0x9c)
+void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
+{
+    int count = m_questGuardList.size();
+    writeLittleEndianValue<unsigned short>(outfile, count);
+    for (int i = 0; i < m_questGuardList.size(); ++i)
+        m_questGuardList[i].save(outfile);
+}
+
 // Savegame-only quest-guard list loader. Load calls this only for version 25
 // and newer, immediately after the older seer-hut list. Retail reads the
 // 16-bit count without branching on the byte count, resizes the five-byte
@@ -675,50 +719,6 @@ void NewfullMap::loadQuestGuardList(
         if (quest)
             m_mapObjectData.push_back(quest);
     }
-}
-
-// DC TSeerHut::LoadSeerList (0x12d854, seerhut.cpp:503..522) owns the
-// count/read/resize/row-load operation. Complete moves the pool into this
-// map, makes row load void, and registers quests in m_mapObjectData; the
-// map-owned member is an inferred interface.
-MAC_ADDRESS(0x11f67c, 0x11c)
-int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
-{
-    short seerCount;
-    if (readValue(infile, seerCount) < sizeof(seerCount))
-        return -1;
-
-    SeerHutList.resize(seerCount);
-    int hutIndex;
-    for (hutIndex = 0; hutIndex < SeerHutList.size(); ++hutIndex) {
-        SeerHutList[hutIndex].load(infile, saveVersion);
-        type_quest* quest = SeerHutList[hutIndex].getQuest();
-        if (quest)
-            m_mapObjectData.push_back(quest);
-    }
-    return 0;
-}
-
-// Inlined in NewfullMap::Save; Mac retains it.
-MAC_ADDRESS(0x11f5cc, 0xb0)
-int NewfullMap::saveSeerList(TAbstractFile* outfile)
-{
-    if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(SeerHutList.size()))) < 2)
-        return -1;
-    for (unsigned int i = 0; i < SeerHutList.size(); ++i)
-        SeerHutList[i].save(outfile);
-    return 0;
-}
-
-// Inlined in save; Mac retains it. The count is narrowed at the
-// serialization boundary.
-MAC_ADDRESS(0x11f798, 0x9c)
-void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
-{
-    int count = m_questGuardList.size();
-    writeLittleEndianValue<unsigned short>(outfile, count);
-    for (int i = 0; i < m_questGuardList.size(); ++i)
-        m_questGuardList[i].save(outfile);
 }
 
 // Dreamcast's int count is the reusable result of the layer/list loaders,
@@ -2134,23 +2134,6 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
     return 0;
 }
 
-// Complete delegates quest/reward deserialization to TSeerHut::read instead of
-// filling the DC fixed quest fields here. This wrapper still owns the temporary,
-// pool insertion and map-object index, and now registers the polymorphic quest.
-DC_ADDRESS(0x0ef7c8, 0x3f0)
-MAC_ADDRESS(0x1255f0, 0xe8)
-DC_LOC(2124, 173)
-int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
-{
-    TSeerHut SeerData;
-    SeerData.read(infile);
-    SeerHutList.push_back(SeerData);
-    seerObject->extraInfo = SeerHutList.size() - 1;
-    if (SeerData.getQuest())
-        m_mapObjectData.push_back(SeerData.getQuest());
-    return 0;
-}
-
 // The random arms differ by lane.  A primary skill is a flat Random(0, 3),
 // but a secondary skill or a spell is drawn from a CANDIDATE LIST built on
 // the spot - every skill the scenario has not disabled, or every spell that
@@ -3211,71 +3194,25 @@ std::string readMapString(TAbstractFile* infile)
     return std::string(buffer);
 }
 
-VA(0x00502b60, 0x29B)
-MAC_ADDRESS(0x125b78, 0x280)
-void NewfullMap::resolveRandomDwellings()
+// SoD 3.1 (0x5aad40) and Mac group this with the quest guard and
+// dwelling readers. Dreamcast read the fixed quest fields here.
+// TSeerHut::read now decodes the quest and reward. The map adds the hut
+// to its pool, records its index and registers the polymorphic quest.
+DC_ADDRESS(0x0ef7c8, 0x3f0)
+MAC_ADDRESS(0x1255f0, 0xe8)
+DC_LOC(2124, 173)
+int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 {
-    generator newGenerator;
-
-    for (unsigned int index = 0; index < m_randomDwellings.size(); ++index) {
-        RandomDwellingData& dwelling = m_randomDwellings[index];
-
-        int alignment;
-        if (dwelling.m_linkedTownIdentifier) {
-            int townIndex = gpGame->townExtraPool.size();
-            while (townIndex--) {
-                if (gpGame->townExtraPool[townIndex].m_objRef
-                    == dwelling.m_linkedTownIdentifier)
-                    break;
-            }
-            alignment = gpGame->townExtraPool[townIndex].townType;
-        } else {
-            alignment = pick_alignment(dwelling.m_factionMask, false);
-        }
-
-        TCreatureType creature = gDwellingType[alignment][Random(dwelling.m_minLevel, dwelling.m_maxLevel)];
-
-        int generatorType;
-        if (creature == eCreatureStoneGolem) {
-            setObjectType(dwelling.m_object, CREATURE_GENERATOR_4, 1, -1);
-            newGenerator.genClass = CREATURE_GENERATOR_4;
-            generatorType = 1;
-        } else {
-            newGenerator.genClass = CREATURE_GENERATOR_1;
-            generatorType = 79;
-            do {
-            } while (gCreatureGenerator1Types[generatorType] != creature
-                     && generatorType--);
-            if (generatorType < 0)
-                continue;
-            setObjectType(dwelling.m_object, CREATURE_GENERATOR_1,
-                          generatorType, -1);
-        }
-
-        CObjectType* objectType = dwelling.m_object->get_object_type_ptr();
-        int x;
-        for (x = 0; x < objectType->Width; ++x) {
-            if (!objectType->PassableMask[CObjectType::_getBitPos(x, 0)]
-                || objectType->TriggerMask[CObjectType::_getBitPos(x, 0)])
-                break;
-        }
-        dwelling.m_object->x += x;
-
-        int triggerY;
-        dwelling.m_object->FindTrigger(x, triggerY);
-        newGenerator.genType = static_cast<char>(generatorType);
-        newGenerator.mapX = static_cast<unsigned char>(x);
-        newGenerator.mapY = static_cast<unsigned char>(triggerY);
-        newGenerator.mapZ = dwelling.m_object->z;
-        newGenerator.Initialize(dwelling.m_owner);
-
-        gpGame->generatorPool.push_back(newGenerator);
-        dwelling.m_object->extraInfo = gpGame->generatorPool.size() - 1;
-    }
+    TSeerHut SeerData;
+    SeerData.read(infile);
+    SeerHutList.push_back(SeerData);
+    seerObject->extraInfo = SeerHutList.size() - 1;
+    if (SeerData.getQuest())
+        m_mapObjectData.push_back(SeerData.getQuest());
+    return 0;
 }
 
-// Mac retains these six map-object readers; Windows inlines them in
-// readObject.
+// Mac retains these map-object readers. Windows inlines them in readObject.
 MAC_ADDRESS(0x1256d8, 0xe4)
 void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
 {
@@ -3369,6 +3306,69 @@ void NewfullMap::readRandomDwellingFactionData(TAbstractFile* infile,
 
     dwelling.m_object = object;
     m_randomDwellings.push_back(dwelling);
+}
+
+VA(0x00502b60, 0x29B)
+MAC_ADDRESS(0x125b78, 0x280)
+void NewfullMap::resolveRandomDwellings()
+{
+    generator newGenerator;
+
+    for (unsigned int index = 0; index < m_randomDwellings.size(); ++index) {
+        RandomDwellingData& dwelling = m_randomDwellings[index];
+
+        int alignment;
+        if (dwelling.m_linkedTownIdentifier) {
+            int townIndex = gpGame->townExtraPool.size();
+            while (townIndex--) {
+                if (gpGame->townExtraPool[townIndex].m_objRef
+                    == dwelling.m_linkedTownIdentifier)
+                    break;
+            }
+            alignment = gpGame->townExtraPool[townIndex].townType;
+        } else {
+            alignment = pick_alignment(dwelling.m_factionMask, false);
+        }
+
+        TCreatureType creature = gDwellingType[alignment][Random(dwelling.m_minLevel, dwelling.m_maxLevel)];
+
+        int generatorType;
+        if (creature == eCreatureStoneGolem) {
+            setObjectType(dwelling.m_object, CREATURE_GENERATOR_4, 1, -1);
+            newGenerator.genClass = CREATURE_GENERATOR_4;
+            generatorType = 1;
+        } else {
+            newGenerator.genClass = CREATURE_GENERATOR_1;
+            generatorType = 79;
+            do {
+            } while (gCreatureGenerator1Types[generatorType] != creature
+                     && generatorType--);
+            if (generatorType < 0)
+                continue;
+            setObjectType(dwelling.m_object, CREATURE_GENERATOR_1,
+                          generatorType, -1);
+        }
+
+        CObjectType* objectType = dwelling.m_object->get_object_type_ptr();
+        int x;
+        for (x = 0; x < objectType->Width; ++x) {
+            if (!objectType->PassableMask[CObjectType::_getBitPos(x, 0)]
+                || objectType->TriggerMask[CObjectType::_getBitPos(x, 0)])
+                break;
+        }
+        dwelling.m_object->x += x;
+
+        int triggerY;
+        dwelling.m_object->FindTrigger(x, triggerY);
+        newGenerator.genType = static_cast<char>(generatorType);
+        newGenerator.mapX = static_cast<unsigned char>(x);
+        newGenerator.mapY = static_cast<unsigned char>(triggerY);
+        newGenerator.mapZ = dwelling.m_object->z;
+        newGenerator.Initialize(dwelling.m_owner);
+
+        gpGame->generatorPool.push_back(newGenerator);
+        dwelling.m_object->extraInfo = gpGame->generatorPool.size() - 1;
+    }
 }
 
 MAC_ADDRESS(0x125df8, 0xc4)
@@ -4537,6 +4537,18 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
     return 0;
 }
 
+// Read's placement pass owns this ordinary helper; the int loop variable is
+// compared with vector::size() as in DC.
+DC_ADDRESS(0x0f4740, 0x50)
+MAC_ADDRESS(0x128708, 0x5c)
+DC_LOC(4404, 14)
+int NewfullMap::placeObjects()
+{
+    for (int x = 0; x < Objects.size(); ++x)
+        PlaceObject(x, true);
+    return 0;
+}
+
 VA(0x00505d20, 0x3F)
 MAC_ADDRESS(0x128764, 0x70)
 void NewfullMap::notifyHeroDefeated(int heroId, int player)
@@ -4805,18 +4817,6 @@ VA_COMPGEN(0x0050ac00, 0x188, VECTOR_COPY_ASSIGN, TArtifact)
 VA_COMPGEN(0x0050ad90, 0x13, VECTOR_CAPACITY, SecondarySkillData)
 
 VA_COMPGEN(0x0050adb0, 0x2B, STD_COPY, SecondarySkillData)
-
-// Read's placement pass owns this ordinary helper; the int loop variable is
-// compared with vector::size() as in DC.
-DC_ADDRESS(0x0f4740, 0x50)
-MAC_ADDRESS(0x128708, 0x5c)
-DC_LOC(4404, 14)
-int NewfullMap::placeObjects()
-{
-    for (int x = 0; x < Objects.size(); ++x)
-        PlaceObject(x, true);
-    return 0;
-}
 
 VA_COMPGEN(0x00508cf0, 0x3B9, VECTOR_INSERT, TownExtra)
 

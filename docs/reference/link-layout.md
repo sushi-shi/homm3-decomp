@@ -2409,6 +2409,41 @@ On the latter inputs 122 groups cross fixed bodies and one more change
 is required by the 0x4d0e10 / 0x4d0ba0 inversion. This lower bound of
 123 is specific to these 8,891 entries.
 
+#### Ordinary functions discarded after the sort
+
+**Reconstructed.** These 24 ordinary definitions participate in the
+sort even though the verbose link discards every one. Each position
+comes from the unoptimized SoD build and a second source reference.
+
+| Unit | SoD 3.1 | Other evidence |
+| --- | --- | --- |
+| game | 0x53e720, 0x53e7e0 | Dreamcast lines 2433 and 2448 put the garrison lookup and filename utility ahead of the string reader. |
+| game | 0x53f070..0x53f290, 0x53fe60 | Mac puts the market and bank methods at 0xcf178..0xcf3e0 before the saved header constructor. The application of the header at 0xcffd8 follows its reader, before shipyard setup. Dreamcast lines 2698..2754 place the vector templates between the market and bank methods. |
+| game | 0x556f50, 0x558be0 | Dreamcast lines 11445 and 11869 place the rumour dispatcher after the three setters and the last-human lookup after the multiplayer test. |
+| mapcell | 0x5a3d80..0x5a3f50 | Mac writes then reads each list, seers first and quest guards second, at 0x11f5cc..0x11f834. |
+| mapcell | 0x5aad40..0x5ab000, 0x5aecf0 | Mac places the seer, quest guard and three dwelling readers before dwelling resolution (0x1255f0..0x125b78). The placement loop at 0x128708 follows single-object placement. |
+| multiplayerwindow | 0x5be630, 0x5c0990, 0x5c0d80, 0x5c0de0 | Dreamcast lines 872, 1344, 1449 and 1461 place the temporary file cleanup after the hot-seat key handler, session refresh after the window handler, and the session check and modem host after remote initialization. |
+| hero, seerhut | 0x57b030, 0x664810 | Mac puts the skill test after the indexed lookup at 0x103018 and the reward type after the extra value at 0x16a4c4. |
+
+**Measured from 8c601306a.** Reordering preserves the bytes of all
+1,362 decorated functions in the five objects. The project candidate
+and exact probe hashes hold. With compiled objects stock changes 24
+winners, selects 83 table members and differs in 2,032,081 bytes.
+With the ten moves stock changes 25 winners, selects 81 table members
+and differs in 1,958,675 bytes.
+
+**Minimum for these probe inputs.** 118 choices cross fixed bodies.
+The same insertion and erase are reversed. To reproduce the exact hash
+with 119 changes, retain the earlier `type_object*` insertion at
+0x54d120 and take the stock choices below in place of the table's
+copies. All other table rows stay. This trial uses the comparator
+and gives 92 of 211 choices in common with stock.
+
+```text
+0x41bed0 0x43cb10 0x485340 0x485370 0x496cd0 0x54d330
+0x557fc0 0x58f160 0x5c1460 0x60d4e1 0x614c50
+```
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a

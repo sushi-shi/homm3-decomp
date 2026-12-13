@@ -4768,15 +4768,6 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
     return SSLevel[iWhichSS] - oldLevel;
 }
 
-// The DC formal type is non-const, and its source body tests skillOrder.
-DC_ADDRESS(0x0d38d8, 0x12)
-MAC_ADDRESS(0x103018, 0x20)
-DC_LOC(4689, 2)
-bool hero::HasSecondarySkill(int iWhich)
-{
-    return SSOrder[iWhich] > 0;
-}
-
 VA(0x004e2340, 0x2A)
 DC_ADDRESS(0x0d3830, 0x44)
 MAC_ADDRESS(0x102f5c, 0x4c)
@@ -4819,6 +4810,15 @@ int hero::GetNthSS(int iWhich)
             return skill;
     }
     return -1;
+}
+
+// The DC formal type is non-const, and its source body tests skillOrder.
+DC_ADDRESS(0x0d38d8, 0x12)
+MAC_ADDRESS(0x103018, 0x20)
+DC_LOC(4689, 2)
+bool hero::HasSecondarySkill(int iWhich)
+{
+    return SSOrder[iWhich] > 0;
 }
 
 VA(0x004e23d0, 0x176)

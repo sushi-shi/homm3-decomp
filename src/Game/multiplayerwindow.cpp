@@ -632,20 +632,6 @@ public:
 };
 SIZE(CHotSeatDlg, 0x114);
 
-// DC builds the same RMT path but elides deletion; Complete calls DeleteFileA.
-// DC spells the comparison strnicmp, as does Windows.
-DC_ADDRESS(0x0ffb40, 0x30)
-MAC_ADDRESS(0x219e54, 0x94)
-DC_LOC(872, 9)
-void DeleteTempSaveGame(const char* filename)
-{
-    char cBuf[450];
-    if (!strnicmp(filename, "RMT", 3)) {
-        sprintf(cBuf, "%s%s", ".\\DATA\\", filename);
-        DeleteFileA(cBuf);
-    }
-}
-
 static void SliderGames(int state, heroWindow* parent_window);
 
 // The same focus/navigation/base-key helper as CHotSeatEdit, before
@@ -696,6 +682,20 @@ int CHotSeatEdit::OnKeyPress(message* msg)
     static_cast<CHotSeatDlg*>(parentWindow)->DrawWindow(
         true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     return handled;
+}
+
+// DC builds the same RMT path but elides deletion; Complete calls DeleteFileA.
+// DC spells the comparison strnicmp, as does Windows.
+DC_ADDRESS(0x0ffb40, 0x30)
+MAC_ADDRESS(0x219e54, 0x94)
+DC_LOC(872, 9)
+void DeleteTempSaveGame(const char* filename)
+{
+    char cBuf[450];
+    if (!strnicmp(filename, "RMT", 3)) {
+        sprintf(cBuf, "%s%s", ".\\DATA\\", filename);
+        DeleteFileA(cBuf);
+    }
 }
 
 // DC's derived member types make each push_back convert through a widget*
@@ -1019,62 +1019,6 @@ void TMultiPlayerWindow::Update()
     gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
-// multiplayerwindow.cpp:1344.
-// Expanded in OnTCP and the timed window handler.
-DC_ADDRESS(0x100c44, 0x5a)
-DC_LOC(1344, 13)
-void TMultiPlayerWindow::RefreshSessions()
-{
-    pSessions->Destroy();
-    pDPlay->EnumSessions(
-        pSessions, sessionRefreshTimeout,
-        DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
-            | DPENUMSESSIONS_PASSWORDREQUIRED);
-    sessTimer = GameTime::Get();
-    gameSlider->UpdateResolution(
-        pSessions->GetCount() - 12);
-    Update();
-}
-
-// multiplayerwindow.cpp:1449.
-// The second timer read follows the complete refresh operation.
-DC_ADDRESS(0x100e94, 0x3a)
-DC_LOC(1449, 10)
-void TMultiPlayerWindow::CheckSessions()
-{
-    if (sessTimer
-        && GameTime::ElapsedSince(sessTimer) > sessionRefreshTimeout) {
-        RefreshSessions();
-        sessTimer = GameTime::Get();
-    }
-}
-
-// Complete inlines this body into OnHost; the nested member InitRemote call
-// stays out of line.
-DC_ADDRESS(0x100ed0, 0xc2)
-DC_LOC(1461, 31)
-bool TMultiPlayerWindow::OnModemHost()
-{
-    if (!InitRemote(iMPNetProtocol, NULL, NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        return false;
-    }
-
-    iMPExtendedType = 1;
-    iMPBaseType = 1;
-    ShowCursor(1);
-    if (!HostSession((*GameText)[GENERAL_TEXT_MODEM_SESSION], NULL)) {
-        ShowCursor(0);
-        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
-        RemoteCleanup();
-        return false;
-    }
-    ShowCursor(0);
-    return true;
-}
-
 // DC retains these three member helpers and OnWidgetDeselect calls them.
 // Complete inlines them into the corresponding case arms, including
 // Complete's expanded IPX session setup and the later widget-status API.
@@ -1259,8 +1203,8 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
     return 1;
 }
 
-                      // Inlines the timer-gated session refresh (PollSound +
-                      // GameTime::Get) DC keeps in RefreshSessions/CheckSessions.
+// VC6 expands CheckSessions and RefreshSessions here even though their
+// definitions follow WindowHandler in Dreamcast and SoD 3.1.
 VA(0x0050f940, 0xC5)
 DC_ADDRESS(0x100c1c, 0x28)
 MAC_ADDRESS(0x21b148, 0x44)  // anchor-vtable 0x6400a0 slot 9 (WindowHandler); ret 4 = (this,message*)->int.
@@ -1271,6 +1215,22 @@ int TMultiPlayerWindow::WindowHandler(message& msg)
     CheckSessions();
 
     return CHeroWindowEx::WindowHandler(msg);
+}
+
+// Expanded in OnTCP and the timed window handler.
+DC_ADDRESS(0x100c44, 0x5a)
+DC_LOC(1344, 13)
+void TMultiPlayerWindow::RefreshSessions()
+{
+    pSessions->Destroy();
+    pDPlay->EnumSessions(
+        pSessions, sessionRefreshTimeout,
+        DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
+            | DPENUMSESSIONS_PASSWORDREQUIRED);
+    sessTimer = GameTime::Get();
+    gameSlider->UpdateResolution(
+        pSessions->GetCount() - 12);
+    Update();
 }
 
 VA(0x0050fa10, 0x9F)
@@ -1350,6 +1310,44 @@ bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* sExtra
     sessionRefreshTimeout = dpCaps.dwTimeout + 100;
     if (iMPNetProtocol == MP_TCP)
         sessionRefreshTimeout = 1000;
+    return true;
+}
+
+// The second timer read follows the complete refresh operation.
+DC_ADDRESS(0x100e94, 0x3a)
+DC_LOC(1449, 10)
+void TMultiPlayerWindow::CheckSessions()
+{
+    if (sessTimer
+        && GameTime::ElapsedSince(sessTimer) > sessionRefreshTimeout) {
+        RefreshSessions();
+        sessTimer = GameTime::Get();
+    }
+}
+
+// Complete inlines this body into OnHost; the nested member InitRemote call
+// stays out of line.
+DC_ADDRESS(0x100ed0, 0xc2)
+DC_LOC(1461, 31)
+bool TMultiPlayerWindow::OnModemHost()
+{
+    if (!InitRemote(iMPNetProtocol, NULL, NULL)) {
+        NormalDialog(
+            (*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        return false;
+    }
+
+    iMPExtendedType = 1;
+    iMPBaseType = 1;
+    ShowCursor(1);
+    if (!HostSession((*GameText)[GENERAL_TEXT_MODEM_SESSION], NULL)) {
+        ShowCursor(0);
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+        RemoteCleanup();
+        return false;
+    }
+    ShowCursor(0);
     return true;
 }
 

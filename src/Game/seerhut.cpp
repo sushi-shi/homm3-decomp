@@ -2138,49 +2138,6 @@ int TSeerHut::GetRewardType()
     return m_reward.getRewardType();
 }
 
-// Mac DoSeerEvent passes hut+5, the same reward receiver used by
-// GetRewardExtra; its position directly after GetRewardExtra supports an
-// ordinary reward-owned source definition.
-MAC_ADDRESS(0x16a4c4, 0xc4)
-int TSeerReward::getRewardType()
-{
-    switch (m_rewardType) {
-    case eRewardExperience:
-        return RES_EXPERIENCE;
-    case eRewardMana:
-        return RES_MANA;
-    case eRewardMorale:
-        return RES_GOOD_MORALE;
-    case eRewardLuck:
-        return RES_GOOD_LUCK;
-    case eRewardResource:
-        return m_value.m_resource.m_resourceType;
-    case eRewardPrimarySkill:
-        switch (m_value.m_primarySkill.m_skillType) {
-        case ePriSkillAttack:
-            return RES_PRIMARY_SKILL_ATTACK;
-        case ePriSkillDefense:
-            return RES_PRIMARY_SKILL_DEFENSE;
-        case ePriSkillPower:
-            return RES_PRIMARY_SKILL_POWER;
-        case ePriSkillKnowledge:
-            return RES_PRIMARY_SKILL_KNOWLEDGE;
-        default:
-            return -1;
-        }
-    case eRewardSecondarySkill:
-        return RES_SECONDARY_SKILL;
-    case eRewardArtifact:
-        return RES_ARTIFACT;
-    case eRewardSpell:
-        return RES_SPELL;
-    case eRewardCreature:
-        return RES_MONSTER;
-    default:
-        return -1;
-    }
-}
-
 // Uses the real `AI_get_value_of_artifact(const type_artifact&, long)`.
 VA(0x00573a70, 0x210)
 MAC_ADDRESS(0x169ed0, 0x268)
@@ -2385,6 +2342,49 @@ int TSeerReward::getRewardExtra(const hero* thisHero)
     case eRewardCreature:
         return static_cast<unsigned short>(m_value.m_creature.m_creatureType)
             | (static_cast<unsigned short>(m_value.m_creature.m_count) << 16);
+    default:
+        return -1;
+    }
+}
+
+// Mac DoSeerEvent passes hut+5, the same reward receiver used by
+// GetRewardExtra; its position directly after GetRewardExtra supports an
+// ordinary reward-owned source definition.
+MAC_ADDRESS(0x16a4c4, 0xc4)
+int TSeerReward::getRewardType()
+{
+    switch (m_rewardType) {
+    case eRewardExperience:
+        return RES_EXPERIENCE;
+    case eRewardMana:
+        return RES_MANA;
+    case eRewardMorale:
+        return RES_GOOD_MORALE;
+    case eRewardLuck:
+        return RES_GOOD_LUCK;
+    case eRewardResource:
+        return m_value.m_resource.m_resourceType;
+    case eRewardPrimarySkill:
+        switch (m_value.m_primarySkill.m_skillType) {
+        case ePriSkillAttack:
+            return RES_PRIMARY_SKILL_ATTACK;
+        case ePriSkillDefense:
+            return RES_PRIMARY_SKILL_DEFENSE;
+        case ePriSkillPower:
+            return RES_PRIMARY_SKILL_POWER;
+        case ePriSkillKnowledge:
+            return RES_PRIMARY_SKILL_KNOWLEDGE;
+        default:
+            return -1;
+        }
+    case eRewardSecondarySkill:
+        return RES_SECONDARY_SKILL;
+    case eRewardArtifact:
+        return RES_ARTIFACT;
+    case eRewardSpell:
+        return RES_SPELL;
+    case eRewardCreature:
+        return RES_MONSTER;
     default:
         return -1;
     }

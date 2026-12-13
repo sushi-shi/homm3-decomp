@@ -2208,34 +2208,6 @@ int game::GetGeneratorId(int x, int y, int z)
     return -1;
 }
 
-VA(0x004bb990, 0x1CF)
-DC_ADDRESS(0x0a7414, 0xf8)
-MAC_ADDRESS(0x0cec38, 0x104)
-DC_LOC(2492, 36)
-int __fastcall game::loadString(TAbstractFile* infile, std::string& s)
-{
-    int count;
-    short size;
-
-    count = readLittleEndianValue(infile, size);
-    if (count < sizeof(size))
-        return -1;
-
-    if (size > 0) {
-        char* instr = new char[size + 1];
-        memset(instr, 0, size + 1);
-        count = infile->read(instr, size);
-        if (count < size)
-            return -1;
-        s = instr;
-        delete[] instr;
-    } else {
-        s.erase();
-    }
-
-    return size;
-}
-
 DC_ADDRESS(0x0a7278, 0xa6)
 DC_LOC(2433, 12)
 int game::GetGarrisonId(int x, int y, int z)
@@ -2283,6 +2255,34 @@ void GenerateStandardFileName(char* cLongName, char* cRetName)
     }
     *cPeriod = '.';
     strcpy(cRetName + iCharCtr, cPeriod);
+}
+
+VA(0x004bb990, 0x1CF)
+DC_ADDRESS(0x0a7414, 0xf8)
+MAC_ADDRESS(0x0cec38, 0x104)
+DC_LOC(2492, 36)
+int __fastcall game::loadString(TAbstractFile* infile, std::string& s)
+{
+    int count;
+    short size;
+
+    count = readLittleEndianValue(infile, size);
+    if (count < sizeof(size))
+        return -1;
+
+    if (size > 0) {
+        char* instr = new char[size + 1];
+        memset(instr, 0, size + 1);
+        count = infile->read(instr, size);
+        if (count < size)
+            return -1;
+        s = instr;
+        delete[] instr;
+    } else {
+        s.erase();
+    }
+
+    return size;
 }
 
 VA(0x004bbb60, 0xBB)
@@ -2386,6 +2386,168 @@ int game::LoadRumours(TAbstractFile* infile)
         it->Unavailable = value != 0;
     }
     return 1;
+}
+
+// Inlined in game::Save; Mac retains it.
+DC_ADDRESS(0x0a795c, 0xc6)
+MAC_ADDRESS(0x0cf178, 0xb0)
+DC_LOC(2654, 15)
+int game::SaveBlackMarkets(TAbstractFile* outfile)
+{
+    char black_market_list_size = BlackMarkets.size();
+    int count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
+    if (count < sizeof(black_market_list_size))
+        return -1;
+    count = outfile->write(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
+    if (count < black_market_list_size * sizeof(TBlackMarket))
+        return -1;
+    return 0;
+}
+
+// Inlined in game::Load; Mac retains it.
+// DC calls clear, resize and operator[].
+DC_ADDRESS(0x0a7a24, 0x98)
+MAC_ADDRESS(0x0cf228, 0xc8)
+DC_LOC(2672, 19)
+int game::LoadBlackMarkets(TAbstractFile* infile)
+{
+    BlackMarkets.clear();
+    char black_market_list_size;
+    int count = readValue(infile, black_market_list_size);
+    if (count < sizeof(black_market_list_size))
+        return -1;
+    BlackMarkets.resize(black_market_list_size);
+    count = readValues(infile, &BlackMarkets[0], black_market_list_size);
+    if (count < black_market_list_size * sizeof(TBlackMarket))
+        return -1;
+    return 0;
+}
+
+// E:\gamedcs\game.cpp:2698; original load_vector / dest_vector.
+// The point, long and university instances share this source template.
+// DC gives these template emissions one source boundary, a short count,
+// resize(count), subscript(0), and two guarded reads. Complete uses
+// TAbstractFile.
+// Retail Load's gate-pair arm zeroes its fill before resize:
+// that is the native long default, not the old point-vector pointer union.
+// Complete's native count reader preserves the short output and byte count.
+// The point and long calls expand in game::Load. Direct payload-result
+// returns change the retained creature-bank reader, so keep the two DC guards.
+// The generic university fill stays an aggregate; its elemental-school
+// initializer belongs only to the Conflux consumers (see type_university).
+template <class T>
+DC_ADDRESS(0x0c184c, 0x80)
+DC_ADDRESS(0x0c19e8, 0x80)
+DC_ADDRESS(0x0c1a68, 0x80)
+DC_ADDRESS(0x0c1ae8, 0x84)
+DC_LOC(2698, 12)
+bool load_vector(TAbstractFile* infile, std::vector<T>& destVector)
+{
+    short count;
+    if (readValue(infile, count) < sizeof(count))
+        return false;
+    destVector.resize(count);
+    if (readValues(infile, &destVector[0], count) < count * sizeof(T))
+        return false;
+    return true;
+}
+
+// E:\gamedcs\game.cpp:2716; original save_vector / src_vector.
+// DC's count local and Mac's staged value are signed short. The guarded
+// return gives retail's SETAE; direct boolean returns use SBB/INC. The
+// point/long writer, resize, size, _Ucopy and _Ufill instances emit identical
+// raw code, so retail's folded calls need no type adapter.
+template <class T>
+DC_ADDRESS(0x0c18cc, 0x84)
+DC_ADDRESS(0x0c1dd4, 0x84)
+DC_ADDRESS(0x0c1e58, 0x84)
+DC_ADDRESS(0x0c1edc, 0x88)
+DC_LOC(2716, 11)
+bool save_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
+{
+    short count = srcVector.size();
+    if (outfile->write(&count, sizeof(count)) < sizeof(count))
+        return false;
+    if (outfile->write(&srcVector[0], count * sizeof(T)) < count * sizeof(T))
+        return false;
+    return true;
+}
+
+// Both DC instantiations have the same source rows and reference interface.
+// Complete uses TAbstractFile in place of the DC gz handle; generator calls
+// expand, while the creature-bank instantiation is retained at 0x4d2870.
+template <class T>
+DC_ADDRESS(0x0c1950, 0x98)
+DC_ADDRESS(0x0c1b6c, 0x98)
+DC_LOC(2733, 15)
+bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector)
+{
+    short count;
+    if (readValue(infile, count) < sizeof(count))
+        return false;
+    destVector.resize(count);
+    for (long i = 0; i < count; ++i) {
+        if (!destVector[i].load(infile))
+            return false;
+    }
+    return true;
+}
+
+// The matching reference writer preserves each record's own save boundary.
+// Both raw public symbols return bool (YA_N), like the record members (QAA_N).
+template <class T>
+DC_ADDRESS(0x0c1d38, 0x9c)
+DC_ADDRESS(0x0c1f64, 0x9c)
+DC_LOC(2754, 14)
+bool save_object_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
+{
+    short count = srcVector.size();
+    if (outfile->write(&count, sizeof(count)) < sizeof(count))
+        return false;
+    for (long i = 0; i < count; ++i) {
+        if (!srcVector[i].save(outfile))
+            return false;
+    }
+    return true;
+}
+
+// Inlined into load_object_vector. The fixed bands are the 0x38-byte army,
+// seven 4-byte resources, the creature id and reward count; DC2783 then
+// delegates the short-count artifact tail to load_vector.
+DC_ADDRESS(0x0a7abc, 0xa4)
+MAC_ADDRESS(0x0cf2f0, 0xf0)
+DC_LOC(2774, 11)
+bool type_creature_bank::load(void* infile)
+{
+    TAbstractFile* inputFile = static_cast<TAbstractFile*>(infile);
+
+    if (inputFile->read(&guards, sizeof(guards)) != sizeof(guards))
+        return false;
+    if (inputFile->read(resources, sizeof(resources)) != sizeof(resources))
+        return false;
+    if (inputFile->read(&reward_creature, sizeof(reward_creature)) !=
+        sizeof(reward_creature))
+        return false;
+    if (inputFile->read(&reward_creatures, sizeof(reward_creatures)) !=
+        sizeof(reward_creatures))
+        return false;
+    return load_vector(inputFile, artifacts);
+}
+
+// DC2791..2794 write the four fixed bands without checking each result;
+// DC2795 returns save_vector for the artifact tail. Inlined in
+// save_object_vector<type_creature_bank>.
+DC_ADDRESS(0x0a7b60, 0x64)
+MAC_ADDRESS(0x0cf3e0, 0xb0)
+DC_LOC(2790, 7)
+bool type_creature_bank::save(void* outfile)
+{
+    TAbstractFile* outputFile = static_cast<TAbstractFile*>(outfile);
+    outputFile->write(&guards, sizeof(guards));
+    outputFile->write(resources, sizeof(resources));
+    outputFile->write(&reward_creature, sizeof(reward_creature));
+    outputFile->write(&reward_creatures, sizeof(reward_creatures));
+    return save_vector(outputFile, artifacts);
 }
 
 VA(0x004bc0e0, 0x251)
@@ -2555,6 +2717,34 @@ int SavedGameHeader::Load(TAbstractFile* infile)
     return 0;
 }
 
+// Complete reading belongs to SavedGameHeader::Load. The caller tests
+// its result before restoring any game state and retains the snapshot for
+// later version tests. This ordinary application phase owns the stores
+// below. Mac retains the source boundary; its name and free-function binding
+// are inferred.
+MAC_ADDRESS(0x0cffd8, 0x2d0)
+void applySavedGameHeader(const SavedGameHeader& saved)
+{
+    // Every store in this block goes through gpGame, RELOADED from the
+    // global for each one, not through the implicit `this` retail
+    // already has in a register: `mov ecx,[gpGame] / mov [ecx+0x1f698],
+    // edx`, then `mov ecx,[gpGame]` again for mapHeader, again for
+    // setup, again for campaign, again for the filename. Do not cache
+    // what retail reloads.
+    gpGame->iGameType = saved.m_gameVersion;
+    gpGame->sMapHeader = saved.m_mapHeader;
+    gpGame->sSetup = saved.m_mapSetup;
+    gbInCampaign = saved.m_campaignGame;
+    gpGame->sCampaign = saved.m_campaign;
+    strcpy(gpGame->cGameFilename, saved.m_fileName.c_str());
+    gpGame->difficultyRating = saved.m_difficultyRating;
+    gpGame->numDeadPlayers = saved.m_numDeadPlayers;
+    memcpy(gpGame->playerDead, saved.m_deadPlayer,
+           sizeof(gpGame->playerDead));
+    giCurPlayer = saved.m_currentPlayer;
+    memcpy(g_wasHuman, saved.m_humanPlayer, sizeof(saved.m_humanPlayer));
+}
+
 // Rebuilds the per-player shipyard indices after loading a map. DC
 // constructs location before the two obscurer pointers and names
 // vector::push_back directly.
@@ -2610,196 +2800,6 @@ void game::setup_shipyards()
             }
         }
     }
-}
-
-// Inlined in game::Save; Mac retains it.
-DC_ADDRESS(0x0a795c, 0xc6)
-MAC_ADDRESS(0x0cf178, 0xb0)
-DC_LOC(2654, 15)
-int game::SaveBlackMarkets(TAbstractFile* outfile)
-{
-    char black_market_list_size = BlackMarkets.size();
-    int count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
-    if (count < sizeof(black_market_list_size))
-        return -1;
-    count = outfile->write(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
-    if (count < black_market_list_size * sizeof(TBlackMarket))
-        return -1;
-    return 0;
-}
-
-// Inlined in game::Load; Mac retains it.
-// DC calls clear, resize and operator[].
-DC_ADDRESS(0x0a7a24, 0x98)
-MAC_ADDRESS(0x0cf228, 0xc8)
-DC_LOC(2672, 19)
-int game::LoadBlackMarkets(TAbstractFile* infile)
-{
-    BlackMarkets.clear();
-    char black_market_list_size;
-    int count = readValue(infile, black_market_list_size);
-    if (count < sizeof(black_market_list_size))
-        return -1;
-    BlackMarkets.resize(black_market_list_size);
-    count = readValues(infile, &BlackMarkets[0], black_market_list_size);
-    if (count < black_market_list_size * sizeof(TBlackMarket))
-        return -1;
-    return 0;
-}
-
-// E:\gamedcs\game.cpp:2698; original load_vector / dest_vector.
-// The point, long and university instances share this source template.
-// DC gives these template emissions one source boundary, a short count,
-// resize(count), subscript(0), and two guarded reads. Complete uses
-// TAbstractFile.
-// Retail Load's gate-pair arm zeroes its fill before resize:
-// that is the native long default, not the old point-vector pointer union.
-// Complete's native count reader preserves the short output and byte count.
-// The point and long calls expand in game::Load. Direct payload-result
-// returns change the retained creature-bank reader, so keep the two DC guards.
-// The generic university fill stays an aggregate; its elemental-school
-// initializer belongs only to the Conflux consumers (see type_university).
-template <class T>
-DC_ADDRESS(0x0c184c, 0x80)
-DC_ADDRESS(0x0c19e8, 0x80)
-DC_ADDRESS(0x0c1a68, 0x80)
-DC_ADDRESS(0x0c1ae8, 0x84)
-DC_LOC(2698, 12)
-bool load_vector(TAbstractFile* infile, std::vector<T>& destVector)
-{
-    short count;
-    if (readValue(infile, count) < sizeof(count))
-        return false;
-    destVector.resize(count);
-    if (readValues(infile, &destVector[0], count) < count * sizeof(T))
-        return false;
-    return true;
-}
-
-// E:\gamedcs\game.cpp:2716; original save_vector / src_vector.
-// DC's count local and Mac's staged value are signed short. The guarded
-// return gives retail's SETAE; direct boolean returns use SBB/INC. The
-// point/long writer, resize, size, _Ucopy and _Ufill instances emit identical
-// raw code, so retail's folded calls need no type adapter.
-template <class T>
-DC_ADDRESS(0x0c18cc, 0x84)
-DC_ADDRESS(0x0c1dd4, 0x84)
-DC_ADDRESS(0x0c1e58, 0x84)
-DC_ADDRESS(0x0c1edc, 0x88)
-DC_LOC(2716, 11)
-bool save_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
-{
-    short count = srcVector.size();
-    if (outfile->write(&count, sizeof(count)) < sizeof(count))
-        return false;
-    if (outfile->write(&srcVector[0], count * sizeof(T)) < count * sizeof(T))
-        return false;
-    return true;
-}
-
-// Both DC instantiations have the same source rows and reference interface.
-// Complete uses TAbstractFile in place of the DC gz handle; generator calls
-// expand, while the creature-bank instantiation is retained at 0x4d2870.
-template <class T>
-DC_ADDRESS(0x0c1950, 0x98)
-DC_ADDRESS(0x0c1b6c, 0x98)
-DC_LOC(2733, 15)
-bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector)
-{
-    short count;
-    if (readValue(infile, count) < sizeof(count))
-        return false;
-    destVector.resize(count);
-    for (long i = 0; i < count; ++i) {
-        if (!destVector[i].load(infile))
-            return false;
-    }
-    return true;
-}
-
-// The matching reference writer preserves each record's own save boundary.
-// Both raw public symbols return bool (YA_N), like the record members (QAA_N).
-template <class T>
-DC_ADDRESS(0x0c1d38, 0x9c)
-DC_ADDRESS(0x0c1f64, 0x9c)
-DC_LOC(2754, 14)
-bool save_object_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
-{
-    short count = srcVector.size();
-    if (outfile->write(&count, sizeof(count)) < sizeof(count))
-        return false;
-    for (long i = 0; i < count; ++i) {
-        if (!srcVector[i].save(outfile))
-            return false;
-    }
-    return true;
-}
-
-// Inlined into load_object_vector. The fixed bands are the 0x38-byte army,
-// seven 4-byte resources, the creature id and reward count; DC2783 then
-// delegates the short-count artifact tail to load_vector.
-DC_ADDRESS(0x0a7abc, 0xa4)
-MAC_ADDRESS(0x0cf2f0, 0xf0)
-DC_LOC(2774, 11)
-bool type_creature_bank::load(void* infile)
-{
-    TAbstractFile* inputFile = static_cast<TAbstractFile*>(infile);
-
-    if (inputFile->read(&guards, sizeof(guards)) != sizeof(guards))
-        return false;
-    if (inputFile->read(resources, sizeof(resources)) != sizeof(resources))
-        return false;
-    if (inputFile->read(&reward_creature, sizeof(reward_creature)) !=
-        sizeof(reward_creature))
-        return false;
-    if (inputFile->read(&reward_creatures, sizeof(reward_creatures)) !=
-        sizeof(reward_creatures))
-        return false;
-    return load_vector(inputFile, artifacts);
-}
-
-// DC2791..2794 write the four fixed bands without checking each result;
-// DC2795 returns save_vector for the artifact tail. Inlined in
-// save_object_vector<type_creature_bank>.
-DC_ADDRESS(0x0a7b60, 0x64)
-MAC_ADDRESS(0x0cf3e0, 0xb0)
-DC_LOC(2790, 7)
-bool type_creature_bank::save(void* outfile)
-{
-    TAbstractFile* outputFile = static_cast<TAbstractFile*>(outfile);
-    outputFile->write(&guards, sizeof(guards));
-    outputFile->write(resources, sizeof(resources));
-    outputFile->write(&reward_creature, sizeof(reward_creature));
-    outputFile->write(&reward_creatures, sizeof(reward_creatures));
-    return save_vector(outputFile, artifacts);
-}
-
-// Complete reading belongs to SavedGameHeader::Load. The caller tests
-// its result before restoring any game state and retains the snapshot for
-// later version tests. This ordinary application phase owns the stores
-// below. Mac retains the source boundary; its name and free-function binding
-// are inferred.
-MAC_ADDRESS(0x0cffd8, 0x2d0)
-void applySavedGameHeader(const SavedGameHeader& saved)
-{
-    // Every store in this block goes through gpGame, RELOADED from the
-    // global for each one, not through the implicit `this` retail
-    // already has in a register: `mov ecx,[gpGame] / mov [ecx+0x1f698],
-    // edx`, then `mov ecx,[gpGame]` again for mapHeader, again for
-    // setup, again for campaign, again for the filename. Do not cache
-    // what retail reloads.
-    gpGame->iGameType = saved.m_gameVersion;
-    gpGame->sMapHeader = saved.m_mapHeader;
-    gpGame->sSetup = saved.m_mapSetup;
-    gbInCampaign = saved.m_campaignGame;
-    gpGame->sCampaign = saved.m_campaign;
-    strcpy(gpGame->cGameFilename, saved.m_fileName.c_str());
-    gpGame->difficultyRating = saved.m_difficultyRating;
-    gpGame->numDeadPlayers = saved.m_numDeadPlayers;
-    memcpy(gpGame->playerDead, saved.m_deadPlayer,
-           sizeof(gpGame->playerDead));
-    giCurPlayer = saved.m_currentPlayer;
-    memcpy(g_wasHuman, saved.m_humanPlayer, sizeof(saved.m_humanPlayer));
 }
 
 // Complete loads a
@@ -9981,20 +9981,6 @@ void game::SetSummoningGenerators()
     }
 }
 
-DC_ADDRESS(0x0bac04, 0xa0)
-MAC_ADDRESS(0x0e4d38, 0x64)
-DC_LOC(11445, 11)
-void game::SetupNewRumour()
-{
-    int rumourType = Random(1, 100);
-    if (rumourType < g_rumourMapThreshold)
-        SetCannedRumour();
-    else if (rumourType < g_rumourSpecialThreshold)
-        SetMapRumour();
-    else
-        SetSpecialRumour();
-}
-
 VA(0x004ccf20, 0x8E)
 DC_ADDRESS(0x0b9d58, 0x122)
 MAC_ADDRESS(0x0e456c, 0x1a4)
@@ -10190,6 +10176,20 @@ void game::SetSpecialRumour()
                 (*GameText)[GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT],
                 cRumourTerrainDescriptions[cell->GroundSet]);
     }
+}
+
+DC_ADDRESS(0x0bac04, 0xa0)
+MAC_ADDRESS(0x0e4d38, 0x64)
+DC_LOC(11445, 11)
+void game::SetupNewRumour()
+{
+    int rumourType = Random(1, 100);
+    if (rumourType < g_rumourMapThreshold)
+        SetCannedRumour();
+    else if (rumourType < g_rumourSpecialThreshold)
+        SetMapRumour();
+    else
+        SetSpecialRumour();
 }
 
 VA(0x004cd710, 0x200)
@@ -10617,6 +10617,18 @@ bool game::IsMultiplayer() const
     return false;
 }
 
+DC_ADDRESS(0x0bc320, 0x64)
+MAC_ADDRESS(0x0e6ff4, 0x60)
+DC_LOC(11869, 11)
+int game::GetLastHuman() const
+{
+    for (int i = kNumPlayers - 1; i >= 0; --i) {
+        if (player[i].IsHuman())
+            return i;
+    }
+    return 0;
+}
+
 VA(0x004cecb0, 0x81)
 MAC_ADDRESS(0x0e7054, 0xc4)
 void game::ResetGame(int difficulty, int campaignMap,
@@ -10919,18 +10931,6 @@ VA(0x004d2b80, 0x102)
 MAC_ADDRESS(0x0e7bac, 0xbc)
 bool save_object_vector(TAbstractFile* outfile,
                       std::vector<type_creature_bank>& srcVector);
-
-DC_ADDRESS(0x0bc320, 0x64)
-MAC_ADDRESS(0x0e6ff4, 0x60)
-DC_LOC(11869, 11)
-int game::GetLastHuman() const
-{
-    for (int i = kNumPlayers - 1; i >= 0; --i) {
-        if (player[i].IsHuman())
-            return i;
-    }
-    return 0;
-}
 
 VA_COMPGEN(0x004cff30, 0x17, BITSET_TIDY, Bitset8)
 
