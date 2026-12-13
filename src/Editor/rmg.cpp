@@ -4235,10 +4235,12 @@ void TRmgTemplate::getPlayerSlots(b8* humanSlots, b8* allSlots) const
     std::fill(allSlots, allSlots + RMG_PLAYER_COUNT, false);
     for (u32 index = 0; index < m_zones.size(); ++index) {
         const TRmgTemplateZone* zone = m_zones[index];
-        if (zone->m_kind == RMG_TEMPLATE_HUMAN)
-            humanSlots[zone->m_playerIndex] = allSlots[zone->m_playerIndex] = true;
-        else if (zone->m_kind == RMG_TEMPLATE_COMPUTER)
+        if (zone->m_kind == RMG_TEMPLATE_HUMAN) {
             allSlots[zone->m_playerIndex] = true;
+            humanSlots[zone->m_playerIndex] = true;
+        } else if (zone->m_kind == RMG_TEMPLATE_COMPUTER) {
+            allSlots[zone->m_playerIndex] = true;
+        }
     }
 }
 
@@ -5295,7 +5297,8 @@ void type_random_map_generator::traceZoneBoundary(
     TRmgMapPosition zonePosition = zone->m_levelPosition;
     TRmgZoneBounds bounds;
     bounds.m_maximumY = m_map.getHeight();
-    bounds.m_minimumX = bounds.m_minimumY = 0;
+    bounds.m_minimumY = 0;
+    bounds.m_minimumX = 0;
     bounds.m_maximumX = m_map.getWidth();
     TRmgHalfEdge* next;
     TRmgPoint originalFrom;
@@ -10885,10 +10888,12 @@ bool type_random_map_generator::hasPlayerTowns() const
         }
         if (!ownsMainTown)
             return false;
-        if (templateZone->m_kind == RMG_TEMPLATE_HUMAN)
-            humanTowns[player] = playerTowns[player] = true;
-        else if (templateZone->m_kind == RMG_TEMPLATE_COMPUTER)
+        if (templateZone->m_kind == RMG_TEMPLATE_HUMAN) {
             playerTowns[player] = true;
+            humanTowns[player] = true;
+        } else if (templateZone->m_kind == RMG_TEMPLATE_COMPUTER) {
+            playerTowns[player] = true;
+        }
     }
     s32 humans = 0;
     s32 players = 0;
@@ -11212,7 +11217,8 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         }
     }
 
-    m_computerPlayerCount = m_humanPlayerCount = 0;
+    m_humanPlayerCount = 0;
+    m_computerPlayerCount = 0;
 #if defined(HOMM3_RMG_HOTFIX)
     // A player with both kinds of starting zone belongs to the human team
     // pool. The computer-only mask must agree with the counts below.
