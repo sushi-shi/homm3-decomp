@@ -1087,8 +1087,8 @@ MAC_ADDRESS(0x0cc4fc, 0x1bc)
 DC_LOC(1336, 44)
 bool playerData::add_garrison_hero(town* our_town)
 {
-    int i;
     hero* our_hero;
+    int i;
     int found;
 
     if (our_town->occupyingHero < 0)
@@ -1102,10 +1102,8 @@ bool playerData::add_garrison_hero(town* our_town)
 
     gpGame->record_hide_hero(our_hero, our_hero->playerOwner, false);
 
-    if (gbRemoteOn) {
-        CMCHideHero hideHero(our_hero->id);
-        SendMapChange(&hideHero);
-    }
+    if (gbRemoteOn)
+        SendMapChange(&CMCHideHero(our_hero->id));
 
     found = FindHero(our_hero->id);
     our_hero->restore_cell();
@@ -3099,10 +3097,10 @@ int SGameSetupOptions::save(TAbstractFile* outfile)
         writeValue<char>(outfile, startingHero[i]);
     }
 
-    return outfile->write(startingBonus, sizeof(startingBonus)) <
-                   sizeof(startingBonus)
-               ? -1
-               : 0;
+    if (outfile->write(startingBonus, sizeof(startingBonus))
+        < sizeof(startingBonus))
+        return -1;
+    return 0;
 }
 
 VA(0x004be260, 0x188)
@@ -4500,15 +4498,15 @@ void game::InitRandomArtifacts()
     std::copy(reservedArtifactInfo,
               reservedArtifactInfo + sizeof(reservedArtifactInfo), artifactAllocInfo);
 
-    int z;
     int x;
     int y;
+    int z;
     for (z = 0; z < GetNumMapLevels(); ++z) {
         for (x = 0; x < MAP_WIDTH; ++x) {
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 NewmapCell* tempCell = worldMap.cell(x, y, z);
                 if (tempCell->type == ARTIFACT && tempCell->is_trigger)
-                    artifactAllocInfo[tempCell->GetArtifactIndex()] = 1;
+                    artifactAllocInfo[tempCell->objectIndex] = 1;
             }
         }
     }

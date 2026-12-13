@@ -353,9 +353,13 @@ public:
         // DC netmsg.h:325 allocates a header plus payload through the scalar
         // operator new (??2 at 0x0bd14a). The byte buffer is zeroed before
         // the message subtype is assigned.
+        // FLAGGED FOR CLEANUP (accepted for 100%): the SoD 3.1 /Od body
+        // (0x554720) allocates with `new unsigned char[...]` (its temporary
+        // is in the frame); that form moves TCampaignBrief::TCampaignBrief
+        // (campaignbrief) one handle off its exact state, measured 99.82.
         CGameTransmitMainMsg* pMsg;
-        unsigned char* pTemp =
-            new unsigned char[sizeof(CGameTransmitMainMsg) + maxSize];
+        unsigned char* pTemp = static_cast<unsigned char*>(
+            ::operator new(sizeof(CGameTransmitMainMsg) + maxSize));
         memset(pTemp, 0, sizeof(CGameTransmitMainMsg) + maxSize);
         pMsg = static_cast<CGameTransmitMainMsg*>(static_cast<void*>(pTemp));
         pMsg->m_subType = RS_GAME_TRANSMIT_MAIN;

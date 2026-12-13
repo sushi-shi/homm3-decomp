@@ -761,3 +761,8 @@ move handles are invisible there.
   `infile->read`, as every other loader in game.cpp and mapcell.cpp now
   does; that plain form makes the university reader cheap enough for VC6
   to inline into `game::Load` (97.92%). Flagged at the template.
+- **`CGameTransmitMainMsg::CreateMsg` (netmsg.h) keeps `::operator new`**:
+  the SoD 3.1 /Od body (0x554720) allocates with `new unsigned char[...]`
+  (a frame temporary); that form, otherwise exact at /Od, moves
+  `TCampaignBrief::TCampaignBrief` (campaignbrief) one handle off its exact
+  state (99.82%). Flagged at the allocation.
