@@ -1871,6 +1871,10 @@ void ComputeUALoc(int whichPlayer)
 // all stay at 98.9637%; a volatile dividend temporary or the offset
 // quotient helper reproduces retail's fild/fstp; fld; fild/fstp; fdiv order
 // exactly (100%). Mac and Dreamcast divide plainly (see homm3_quotient.h).
+// SoD 3.1 /Od 0x53d5fc loads both conversions and divides (fild; fild;
+// fdivp) with no call: the operands sit behind compiled-out checks
+// (checked_quotient), which gives both builds' bytes. Its piece search is a
+// for loop that breaks on a free piece.
 VA(0x004baf00, 0x25A)
 DC_ADDRESS(0x0a6350, 0x272)
 MAC_ADDRESS(0x0cdda0, 0x220)  // linkorder
@@ -1888,8 +1892,8 @@ int game::SetupPuzzlePieces(int whichPlayer, int countOnly)
     iPiecesRemoved = GetNumObelisks(whichPlayer);
     iExtraPieces = g_obeliskCount - numObelisks;
     fPercentObelisksFound =
-        quotient(static_cast<float>(GetNumObelisks(whichPlayer)),
-                 static_cast<float>(numObelisks));
+        checked_quotient(static_cast<float>(GetNumObelisks(whichPlayer)),
+                         static_cast<float>(numObelisks));
     fPercentExtraPieces =
         (fPercentObelisksFound * fPercentObelisksFound + fPercentObelisksFound) / 2.0f;
     iPiecesRemoved = static_cast<int>(
@@ -2026,6 +2030,12 @@ int game::RandomScan(signed char* whichList, int start, int length,
 
 // The original GetStartingHeroId public returns THeroID and accepts
 // TTownType; its local heroArray is an array of the same hero-ID domain.
+// SoD 3.1 /Od 0x53dc60 declares the classes, top, heroArray and a loop
+// index for each loop. Its instructions equal ours (60.76%: every scratch
+// register from the first loop's increment on is two rotation steps ahead),
+// which is what dead code between the switch and the loop leaves at /Od
+// (docs/reference/od-structure.md, "Dead code moves the scratch
+// registers"). Byte-flat: the index declared ahead of the loop.
 VA(0x004bb400, 0x1DC)
 DC_ADDRESS(0x0a68d8, 0x3fc)
 MAC_ADDRESS(0x0ce1c8, 0x1d0)

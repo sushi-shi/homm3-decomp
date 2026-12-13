@@ -1117,6 +1117,28 @@ What the /Od build can say about statements release code drops:
   `generate` ("zone %i (%i,%i,%i) size %i"); `random_object_placer` has an
   uncalled one (0x62de40). Our source has none of these calls.
 
+- **Dead code moves the scratch registers.** VC6 `/Od` emits nothing for
+  a statement under a constant false condition, but its register requests
+  still advance the EAX, ECX, EDX rotation (probe: after a jump-table
+  switch a loop increment takes EDX; with `if (0) { }`, `do { } while (0)`
+  or `if (0) f("x")` in between it takes EAX, with `if (0) { a = b; }`
+  ECX; a discarded `m;`, `(void)m` or `if (m) { }` leaves it alone). A body
+  whose instructions all agree while every scratch register from one point
+  on is one or two steps off therefore marks removed dead source there (a
+  disabled trace or check macro), not a different statement.
+  `game::GetStartingHeroId` (0x53dc60) is two steps ahead from its first
+  loop on, between the class switch and the loop; what stood there is
+  unknown.
+- **Where an argument's temporary is built.** An implicit conversion to a
+  class argument (`GiveArtifact(eArtifactAngelicAlliance, 0, false)`) builds
+  its temporary before any argument is pushed; the explicit
+  `type_artifact(...)` builds it in argument order, after the pushes to its
+  right (`game::NewMap`, 0x544391). A conditional argument is also
+  evaluated into a temporary before the first push
+  (`GetVictoryConditionText`, 0x5c5a8a), and the address of a temporary
+  (`SendMapChange(&CMCBuildBoat(...))`) pushes the constructor's result
+  (`CreateBoat`, 0x53d9e1).
+
 ### The 24 release checks in src/Game
 
 | Function (/Od) | Checks | Verdict | Outcome |
