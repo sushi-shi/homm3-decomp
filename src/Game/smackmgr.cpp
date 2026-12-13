@@ -218,13 +218,19 @@ DATA(0x0069fdf6) static unsigned char bMainDone;
 }
 // The three video directories (installed Video.vid, the expansion's
 // h3ab_ahd.vid, the selected drive's heroes3.vid) and their entry counts.
-// Names fit retail's .bss order; no native spelling.
+// The disc's are Dreamcast's AnimHeader and numAnim: Dreamcast's
+// DeleteAnimHeaders frees AnimHeader before VideoHeader, as this one frees
+// the disc directory before the installed one, and both names hash into the
+// retail .bss intervals of those cells (docs/vc6/data-layout.md).
+// Dreamcast's VideoHeader and numVideo hash after GreenShift, where retail
+// keeps no cell, so Complete named the installed directory otherwise; the
+// installed and expansion names are ours and fit retail's .bss order.
 DATA(0x0069fde0) VideoHeaderStruct* g_installedSmackIndex;
 DATA(0x0069fde4) int g_armageddonSmackEntryCount;
 DATA(0x0069fe28) VideoHeaderStruct* g_armageddonSmackIndex;
-DATA(0x0069fe2c) VideoHeaderStruct* g_cdRomSmackHeaders;
+DATA(0x0069fe2c) VideoHeaderStruct* AnimHeader;
 DATA(0x0069fe34) int g_installedSmackCount;
-DATA(0x0069fe3c) int g_cdRomSmackHeaderCount;
+DATA(0x0069fe3c) int numAnim;
 DATA(0x0069fddc) static int RedShift;
 DATA(0x0069fdd8) static int RedBits;
 DATA(0x0069fe40) static int GreenShift;
@@ -242,7 +248,9 @@ DATA(0x0069fe4c) HANDLE g_installedVideoFile = NULL;
 // LoadAnimHeaders opens the selected drive's heroes3.vid, the expansion's
 // h3ab_ahd.vid and the installed Video.vid. Its three count reads and
 // directory allocations bind each of these handles to the matching rows.
-DATA(0x0069fe50) HANDLE g_discVideoFile = NULL;
+// The disc's handle is Dreamcast's AnimFile, which Dreamcast's .data keeps
+// after VideoFile as this one follows the installed handle.
+DATA(0x0069fe50) HANDLE AnimFile = NULL;
 DATA(0x0069fe54) static int insideNextFrame = 0;  // DC insideNextFrame: reentry latch
 // DC bSmackSound. ShowVideo publishes whether Miles and user sound are live,
 // then uses it to select the 0xfe000 Smacker track mask.
@@ -570,15 +578,15 @@ void VideoShutDown()
 {
     SmackManager::CloseSmacker();
     BinkManager::CloseBink();
-    if (g_discVideoFile)
-        CloseHandle(g_discVideoFile);
+    if (AnimFile)
+        CloseHandle(AnimFile);
     if (g_installedVideoFile)
         CloseHandle(g_installedVideoFile);
     if (g_expansionVideoFile)
         CloseHandle(g_expansionVideoFile);
     g_expansionVideoFile = NULL;
     g_installedVideoFile = NULL;
-    g_discVideoFile = NULL;
+    AnimFile = NULL;
 }
 
 // The base archive's path on the drive the misc.obj install scan selected.
@@ -652,15 +660,15 @@ bool LoadAnimHeaders()
 {
     DWORD nread;
 
-    g_discVideoFile = CreateFileA(getDriveArchivePath().c_str(), GENERIC_READ,
+    AnimFile = CreateFileA(getDriveArchivePath().c_str(), GENERIC_READ,
         FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (g_discVideoFile != INVALID_HANDLE_VALUE) {
-        ReadFile(g_discVideoFile, &g_cdRomSmackHeaderCount, sizeof(g_cdRomSmackHeaderCount), &nread, NULL);
-        g_cdRomSmackHeaders = new VideoHeaderStruct[g_cdRomSmackHeaderCount + 2];
-        ReadFile(g_discVideoFile, g_cdRomSmackHeaders, sizeof(VideoHeaderStruct) * g_cdRomSmackHeaderCount, &nread, NULL);
+    if (AnimFile != INVALID_HANDLE_VALUE) {
+        ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
+        AnimHeader = new VideoHeaderStruct[numAnim + 2];
+        ReadFile(AnimFile, AnimHeader, sizeof(VideoHeaderStruct) * numAnim, &nread, NULL);
     } else {
-        g_discVideoFile = NULL;
+        AnimFile = NULL;
     }
 
     if (g_installedGameContext == GAME_CONTEXT_AB
@@ -697,9 +705,9 @@ MAC_ADDRESS(0x25f030, 0x88)
 DC_LOC(569, 13)
 void DeleteAnimHeaders()
 {
-    if (g_cdRomSmackHeaders) {
-        delete[] g_cdRomSmackHeaders;
-        g_cdRomSmackHeaders = NULL;
+    if (AnimHeader) {
+        delete[] AnimHeader;
+        AnimHeader = NULL;
     }
     if (g_installedSmackIndex) {
         delete[] g_installedSmackIndex;
@@ -830,13 +838,13 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
         }
     }
 
-    if (g_discVideoFile) {
-        for (i = 0; i < g_cdRomSmackHeaderCount; i++) {
-            if (strcmpi(g_cdRomSmackHeaders[i].filename, name) == 0) {
+    if (AnimFile) {
+        for (i = 0; i < numAnim; i++) {
+            if (strcmpi(AnimHeader[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                position = SetFilePointer(g_discVideoFile, g_cdRomSmackHeaders[i].offset, NULL,
+                position = SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
                     FILE_BEGIN);
-                return SmackOpen(static_cast<const char*>(g_discVideoFile),
+                return SmackOpen(static_cast<const char*>(AnimFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
             }

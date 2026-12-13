@@ -614,7 +614,7 @@ g_mouseThread	proven	hMouseThread
 g_endMouseThreadEvent	proven	?hEndMouseThreadEvent@@3PAXA
 g_redBits	proven	RedBits
 g_redShift	proven	RedShift
-g_installedSmackIndex	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for Video.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
+g_installedSmackIndex	no-compatible-dc-ref	VideoHeader	Windows LoadAnimHeaders (0x598210) allocates the directory for Video.vid; DC DeleteAnimHeaders frees AnimHeader (the disc's, now restored) and then VideoHeader. VideoHeader hashes into .bss bucket 956, after GreenShift (910), where retail smackmgr keeps no cell; this cell (0x69fde0) lies between RedShift (154) and BlueShift (350).
 g_armageddonSmackEntryCount	no-native-counterpart		Windows LoadAnimHeaders (0x598210) reads the directory count for h3ab_ahd.vid. DC has only the two base-game directories.
 g_blueShift	proven	BlueShift
 g_smackNum	proven	bSmackNum
@@ -622,15 +622,12 @@ g_updateScreen	proven	BinkManager::updateScreen / SmackManager::updateScreen
 g_needsUpdate	proven	BinkManager::needsUpdate / SmackManager::needsUpdate
 g_playingSmackState	no-compatible-dc-ref		Complete 0x69fdf8 contains two decoder pointers, placement, frame and buffer state. VideoRealignBuffers 0x5971f0 passes either pointer to SmackToBuffer. Dreamcast names individual SmackManager flags; none denotes this playback record.
 g_armageddonSmackIndex	no-native-counterpart		Windows LoadAnimHeaders (0x598210) allocates the directory for h3ab_ahd.vid. DC has only the two base-game directories.
-g_cdRomSmackHeaders	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for the selected drive’s heroes3.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
 g_greenBits	proven	GreenBits
-g_installedSmackCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
+g_installedSmackCount	no-compatible-dc-ref	numVideo	Windows LoadAnimHeaders (0x598210) reads the directory count for Video.vid. DC numVideo hashes into .bss bucket 720, between BlueBits (711) and GreenShift (910), where retail keeps only numAnim (0x69fe3c); this cell (0x69fe34) lies between GreenBits (540) and BlueBits.
 g_blueBits	proven	BlueBits
-g_cdRomSmackHeaderCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_greenShift	proven	GreenShift
 g_expansionVideoFile	no-native-counterpart		Windows LoadAnimHeaders (0x598210) returns the handle for h3ab_ahd.vid. DC has only the two base-game directories.
-g_installedVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
-g_discVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
+g_installedVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references. DC's .data keeps VideoFile ahead of AnimFile as this handle precedes AnimFile (0x69fe50), but .data order does not test a name.
 g_insideNextFrame	proven	insideNextFrame
 g_smackSound	proven	bSmackSound
 g_playingSmacker	proven	SmackManager::PlayingSmacker

@@ -67,10 +67,11 @@ dreamcast:InitializeArtifactTraitsTable::aSlotNameAutoStrs	data	not restored	Dre
 dreamcast:SpriteResourceFile	data	not restored	dc_only.tsv ReadFromSpriteResource: the single global sprite LODFile was replaced by archive-context lists.
 dreamcast:inAdvMenu	data	platform	Dreamcast modal adventure menu flag (TAdvMenu).
 dreamcast:progname	data	platform	Dreamcast video player (playvideo.obj) module data.
-dreamcast:PalMode	data	platform	Dreamcast video player (playvideo.obj) module data.
+dreamcast:PalMode	data	platform	Dreamcast video player data, read by playvideo.obj and defined in wingraph.obj's .bss.
 dreamcast:msu	data	platform	Dreamcast mouse cursor surface (IDirectDrawSurface4) in mousemgr.obj.
 dreamcast:msr1	data	platform	Dreamcast mouse cursor rectangle beside msu.
 dreamcast:SpriteSave	data	platform	Dreamcast mouse cursor sprites beside msu.
+dreamcast:mdr1	data	platform	Dreamcast mouse cursor dirty rectangle beside msu (DC DDAppBlit's global-rectangle wrapper; Windows mousemgr keeps no global RECT).
 dreamcast:XData	data	platform	Dreamcast mouse cursor data beside msu.
 dreamcast:YData	data	platform	Dreamcast mouse cursor data beside msu.
 dreamcast:dsound::ds	data	platform	Dreamcast sound engine.
@@ -206,3 +207,6 @@ dreamcast:townManager::lastHoverAK	member	not restored	Retail drops it with town
 dreamcast:townManager::townMenu	member	platform	Dreamcast controller town menu (TTownMenu); retail drops the pointer (include/Game/townmgr.h).
 dreamcast:internal_state::__unnamed	class	platform	zlib 1.1.3 inflate internal_state's sub-state unions; vendor/zlib-1.1.3 is kept pristine.
 dreamcast:internal_state::__unnamed::__unnamed	class	platform	See internal_state::__unnamed (zlib 1.1.3 inflate block state).
+dreamcast:VideoHeader	data	not restored	Dreamcast's installed video directory. Its name hashes into .bss bucket 956, after GreenShift (910), where retail's smackmgr keeps no cell; Complete's installed directory (0x69fde0) is g_installedSmackIndex. The disc's AnimHeader, numAnim and AnimFile are restored.
+dreamcast:numVideo	data	not restored	See VideoHeader: bucket 720 lies where retail keeps only numAnim (0x69fe3c); Complete's installed count (0x69fe34) is g_installedSmackCount.
+dreamcast:VideoFile	data	not restored	See VideoHeader. Complete's installed handle g_installedVideoFile (0x69fe4c) precedes AnimFile in .data as VideoFile does in Dreamcast's, but .data order does not test a name.

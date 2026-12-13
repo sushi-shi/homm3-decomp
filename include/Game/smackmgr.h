@@ -159,8 +159,8 @@ SIZE(VideoHeaderStruct, 0x2c);
 
 // EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr
 // and OpenSmackerTrack also search the installed and expansion directories.
-DATA(0x0069fe2c) extern VideoHeaderStruct* g_cdRomSmackHeaders;
-extern int g_cdRomSmackHeaderCount;
+DATA(0x0069fe2c) extern VideoHeaderStruct* AnimHeader;
+extern int numAnim;
 extern VideoHeaderStruct* g_armageddonSmackIndex;
 extern VideoHeaderStruct* g_installedSmackIndex;
 extern int g_armageddonSmackEntryCount;
@@ -172,6 +172,6 @@ extern int g_installedSmackCount;
 // spelling and the types agree.
 extern void* g_expansionVideoFile;
 extern void* g_installedVideoFile;
-extern void* g_discVideoFile;
+extern void* AnimFile;
 
 #endif  /* HOMM3_SMACKMGR_H */

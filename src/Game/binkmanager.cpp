@@ -101,13 +101,13 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
         }
     }
 
-    if (g_discVideoFile) {
-        for (i = 0; i < g_cdRomSmackHeaderCount; i++) {
-            if (strcmpi(g_cdRomSmackHeaders[i].filename, name) == 0) {
-                filePos = SetFilePointer(g_discVideoFile, g_cdRomSmackHeaders[i].offset, NULL,
+    if (AnimFile) {
+        for (i = 0; i < numAnim; i++) {
+            if (strcmpi(AnimHeader[i].filename, name) == 0) {
+                filePos = SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
-                return BinkOpen(static_cast<const char*>(g_discVideoFile),
+                return BinkOpen(static_cast<const char*>(AnimFile),
                     binkOptions | BINKFILEHANDLE);
             }
         }
