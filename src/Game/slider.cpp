@@ -381,10 +381,10 @@ int slider::Select(message* msg, bool dragging)
             if (pageSize > 0 && !dragging) {
                 if (click < knobPos)
                     SetState(currentState - pageSize);
-                else if (click >= knobPos + knob_start)
-                    SetState(currentState + pageSize);
-                else
+                else if (click < knobPos + knob_start)
                     SetKnob(clickY);
+                else
+                    SetState(currentState + pageSize);
             } else {
                 SetKnob(clickY);
             }
