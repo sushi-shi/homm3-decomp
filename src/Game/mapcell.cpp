@@ -458,10 +458,14 @@ MAC_ADDRESS(0x11e3e4, 0x70)
 DC_LOC(404, 13)
 unsigned long NewmapCell::get_map_extraInfo() const
 {
-    if (type == HERO)
-        return gpGame->GetHero(extraInfo)->get_obscured_extra_info();
-    if (type == BOAT)
-        return gpGame->GetBoat(extraInfo)->get_obscured_extra_info();
+    if (type == HERO) {
+        const hero* current_hero = gpGame->GetHero(extraInfo);
+        return current_hero->get_obscured_extra_info();
+    }
+    if (type == BOAT) {
+        const boat* current_boat = gpGame->GetBoat(extraInfo);
+        return current_boat->get_obscured_extra_info();
+    }
     return extraInfo;
 }
 
@@ -517,12 +521,12 @@ const bool NewmapCell::HasTriggerableEvent() const
 {
     if (type == EVENT) {
         if (gpCurPlayer->IsLocalHuman()
-            && ((extraInfo >> 10) & giCurPlayerBit))
+            && (event_info.allow_player & giCurPlayerBit))
             return true;
 
         if (!gpCurPlayer->IsLocalHuman()
-            && (extraInfo & 0x40000)
-            && ((extraInfo >> 10) & giCurPlayerBit))
+            && event_info.allow_computer
+            && (event_info.allow_player & giCurPlayerBit))
             return true;
     }
     return false;
@@ -959,6 +963,9 @@ int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char two_layers)
 
 // DC names plain char char_buffer; its 861..866 flag groups mask each bit
 // and test truth before the bitfield assignment.
+// DC and SoD 3.1 /Od 0x5a4560 declare c, y, x and count in that order and
+// store each read result in count. The staging byte belongs to the inner
+// loop: declared beside count, Complete's /O2 body drops to 80.35%.
 VA(0x004fe220, 0x26B)
 DC_ADDRESS(0x0ecf98, 0x3ea)
 MAC_ADDRESS(0x11fd20, 0x394)  // order-map: leaf (file I/O devirtualized-inline); called x2 by Read 0xfd690 in the layer slot
@@ -966,30 +973,40 @@ DC_LOC(809, 96)
 int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 {
     NewmapCell* c = cell(0, 0, layer);
+    int y;
+    int x;
+    int count;
 
-    for (int y = 0; y < size; ++y) {
-        for (int x = 0; x < size; ++x) {
+    for (y = 0; y < size; ++y) {
+        for (x = 0; x < size; ++x) {
             char char_buffer;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->GroundSet = static_cast<TTerrainType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->GroundIndex = char_buffer;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->RiverSet = static_cast<TRiverType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->RiverIndex = char_buffer;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->RoadSet = static_cast<TRoadType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->RoadIndex = char_buffer;
 
-            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             c->GroundFlippedHorizontal = (char_buffer & 0x01) != 0;
             c->GroundFlippedVertical = (char_buffer & 0x02) != 0;
@@ -999,13 +1016,13 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
             c->RoadFlippedVertical = (char_buffer & 0x20) != 0;
 
             if ((char_buffer & 0x40) && c->GroundSet != eTerrainWater) {
+                c->IsBeachBorder = 1;
                 c->type = ANCHOR_POINT;
                 c->is_trigger = 0;
-                c->IsBeachBorder = 1;
             }
 
-            c->IsBlocked = 0;
             c->Passable = 1;
+            c->IsBlocked = 0;
             if (c->GroundSet == eTerrainRock) {
                 c->Passable = 0;
                 c->IsBlocked = 1;
@@ -1353,21 +1370,24 @@ DC_LOC(1162, 34)
 int NewfullMap::readGeneratorData(
     TAbstractFile* infile, CObject* generatorObject)
 {
+    int count;
+    int x;
+    int y;
     generator tempGenerator;
     char owner;
     char padding[3];
 
     if (infile->read(&owner, 1) != 1)
         return -1;
-    if (static_cast<unsigned>(infile->read(padding, 3)) < 3)
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
 
-    CObjectType& objectType = ObjectTypes[generatorObject->TypeID];
-    tempGenerator.genType = static_cast<char>(objectType.Extra);
-    tempGenerator.genClass = static_cast<char>(objectType.Type);
+    tempGenerator.genType =
+        static_cast<char>(ObjectTypes[generatorObject->TypeID].Extra);
+    tempGenerator.genClass =
+        static_cast<char>(ObjectTypes[generatorObject->TypeID].Type);
 
-    int x;
-    int y;
     generatorObject->FindTrigger(x, y);
     tempGenerator.mapX = static_cast<unsigned char>(x);
     tempGenerator.mapY = static_cast<unsigned char>(y);
@@ -1487,10 +1507,14 @@ MAC_ADDRESS(0x121158, 0x90)
 DC_LOC(1316, 19)
 int NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData* thisTreasure)
 {
-    game::saveString(outfile, thisTreasure->Message);
+    int count;
+    char char_buffer;
 
-    char char_buffer = thisTreasure->HasCustomGuardians;
-    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+    count = game::saveString(outfile, thisTreasure->Message);
+
+    char_buffer = thisTreasure->HasCustomGuardians;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     if (thisTreasure->HasCustomGuardians)
         thisTreasure->Guardians.save(outfile);
@@ -1503,14 +1527,19 @@ MAC_ADDRESS(0x1211e8, 0xc4)
 DC_LOC(1338, 21)
 int NewfullMap::loadTreasureList(TAbstractFile* infile)
 {
-    short count;
-    if (static_cast<unsigned>(infile->read(&count, 2)) < 2)
+    int x;
+    short short_buffer;
+    int count;
+    int err;
+
+    count = infile->read(&short_buffer, sizeof(short_buffer));
+    if (count < sizeof(short_buffer))
         return -1;
 
-    CustomTreasureList.resize(count);
-    for (int x = 0; x < CustomTreasureList.size(); ++x) {
-        TreasureData& treasure = CustomTreasureList[x];
-        if (loadTreasureData(infile, treasure) < 0)
+    CustomTreasureList.resize(short_buffer);
+    for (x = 0; x < CustomTreasureList.size(); ++x) {
+        err = loadTreasureData(infile, CustomTreasureList[x]);
+        if (err < 0)
             return -1;
     }
     return 0;
@@ -1904,8 +1933,7 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
 
     if (ListSize < 400) {
         BlackBoxList.push_back(thisBox);
-        blackboxObject->extraInfo ^= (blackboxObject->extraInfo ^ ListSize)
-            & 0x3ff;
+        blackboxObject->black_box_info.index = ListSize;
     }
     return 0;
 }
@@ -2037,13 +2065,19 @@ MAC_ADDRESS(0x12266c, 0xb4)
 DC_LOC(1891, 21)
 int NewfullMap::loadBlackBoxList(TAbstractFile* infile, int saveVersion)
 {
-    short count;
-    if (infile->read(&count, sizeof(count)) < sizeof(count))
+    int x;
+    short short_buffer;
+    int count;
+    int err;
+
+    count = infile->read(&short_buffer, sizeof(short_buffer));
+    if (count < sizeof(short_buffer))
         return -1;
 
-    BlackBoxList.resize(count);
-    for (int x = 0; x < BlackBoxList.size(); ++x) {
-        if (loadBlackBox(infile, BlackBoxList[x], saveVersion) < 0)
+    BlackBoxList.resize(short_buffer);
+    for (x = 0; x < BlackBoxList.size(); ++x) {
+        err = loadBlackBox(infile, BlackBoxList[x], saveVersion);
+        if (err < 0)
             return -1;
     }
     return 0;
@@ -2423,24 +2457,26 @@ MAC_ADDRESS(0x1235f0, 0x154)
 DC_LOC(2445, 41)
 int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
 {
+    int count;
+    char char_buffer;
+    int x;
+    int y;
     mine tempMine;
-    signed char char_buffer;
     char padding[3];
 
-    if (static_cast<unsigned>(infile->read(&char_buffer, 1)) < 1)
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     tempMine.playerOwner = char_buffer;
-    if (static_cast<unsigned>(infile->read(padding, 3)) < 3)
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
 
-    CObjectType& objectType = ObjectTypes[mineObject->TypeID];
-    if (objectType.Type != LIGHTHOUSE)
-        tempMine.type = static_cast<char>(objectType.Extra);
+    if (ObjectTypes[mineObject->TypeID].Type != LIGHTHOUSE)
+        tempMine.type = static_cast<char>(ObjectTypes[mineObject->TypeID].Extra);
     else
         tempMine.type = 100;
 
-    int x;
-    int y;
     mineObject->FindTrigger(x, y);
     tempMine.mapX = static_cast<unsigned char>(x);
     tempMine.mapY = static_cast<unsigned char>(y);
@@ -2508,16 +2544,19 @@ MAC_ADDRESS(0x123a24, 0xec)
 DC_LOC(2552, 22)
 int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 {
+    int count;
     Sign tempSign;
     char padding[4];
 
-    if (NewSMapHeader::readString(infile, tempSign.signText) > 0)
+    count = NewSMapHeader::readString(infile, tempSign.signText);
+    if (count > 0)
         tempSign.hasText = 1;
 
     gpGame->signPool.push_back(tempSign);
     signObject->extraInfo = gpGame->signPool.size() - 1;
 
-    if (static_cast<unsigned>(infile->read(padding, 4)) < 4)
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
     return 0;
 }
@@ -2688,13 +2727,19 @@ MAC_ADDRESS(0x124008, 0xc4)
 DC_LOC(2717, 21)
 int NewfullMap::loadMonsterList(TAbstractFile* infile)
 {
-    short count;
-    if (infile->read(&count, sizeof(count)) < sizeof(count))
+    int x;
+    short short_buffer;
+    int count;
+    int err;
+
+    count = infile->read(&short_buffer, sizeof(short_buffer));
+    if (count < sizeof(short_buffer))
         return -1;
 
-    CustomMonsterList.resize(count);
-    for (int x = 0; x < CustomMonsterList.size(); ++x) {
-        if (loadMonsterData(infile, CustomMonsterList[x]) < 0)
+    CustomMonsterList.resize(short_buffer);
+    for (x = 0; x < CustomMonsterList.size(); ++x) {
+        err = loadMonsterData(infile, CustomMonsterList[x]);
+        if (err < 0)
             return -1;
     }
     return 0;
@@ -2706,16 +2751,25 @@ MAC_ADDRESS(0x1240cc, 0xd8)
 DC_LOC(2740, 26)
 int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData* thisMonster)
 {
+    int count;
+    int int_buffer;
+    char char_buffer;
+    int x;
+
     game::saveString(outfile, thisMonster->Message);
 
-    for (int x = 0; x < NUM_RESOURCES; ++x) {
-        int int_buffer = thisMonster->ResQty[x];
-        if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
+    for (x = 0; x < NUM_RESOURCES; ++x) {
+        int_buffer = thisMonster->ResQty[x];
+        count = outfile->write(&int_buffer, sizeof(int_buffer));
+        if (count < sizeof(int_buffer))
             return -1;
     }
 
-    unsigned char artifact = static_cast<unsigned char>(thisMonster->Artifact);
-    return static_cast<unsigned>(outfile->write(&artifact, 1)) < 1 ? -1 : 0;
+    char_buffer = thisMonster->Artifact;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
+        return -1;
+    return 0;
 }
 
 // CodeView proves this NewfullMap member (inlined in its callers); the
@@ -2725,13 +2779,17 @@ MAC_ADDRESS(0x1241a4, 0xd4)
 DC_LOC(2768, 28)
 int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 {
+    int count;
+    int int_buffer;
+    int x;
+
     game::loadString(infile, thisMonster.Message);
 
-    for (int i = 0; i < NUM_RESOURCES; ++i) {
-        int value;
-        if (infile->read(&value, sizeof(value)) < sizeof(value))
+    for (x = 0; x < NUM_RESOURCES; ++x) {
+        count = infile->read(&int_buffer, sizeof(int_buffer));
+        if (count < sizeof(int_buffer))
             return -1;
-        thisMonster.ResQty[i] = value;
+        thisMonster.ResQty[x] = int_buffer;
     }
 
     thisMonster.Artifact = H3_ENUM_DECODE(TArtifact, readValue<unsigned char>(infile));
