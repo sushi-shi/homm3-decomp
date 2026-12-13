@@ -2007,3 +2007,28 @@ of [Victor archive keys](#victor-contributes-to-the-sort-before-unused-code-is-d
 using the two TGA alternatives and keeping or dropping TIFF section 16
 fail there too, at 4421 or 4420 respectively. These are offline
 predictions conditional on the saved fold groups and library order.
+
+### The profiler's discarded code
+
+The [SoD profiler](od-structure.md#the-profiler-between-philai-and-puzzlewindow)
+supplies a missing set of inputs. Under Complete's optimized settings,
+the saved object adds 13 consecutive entries at slot 4553. They include
+the marker constructor's exception handler and five vector helpers.
+All three surviving startup and cleanup bodies keep their masked bytes
+and relocation sites. The vector has the same address claim.
+
+With the previous library sequence and twelve provisional moves the
+8,855 entries still have all 5,508 mapped addresses in order before
+sorting. The pivot at 4427 is the deleting destructor for `TPalette24`
+with key (48, 2). The minimum number of stock winner changes is 113.
+Keeping the sort in release and compiling out just the trace adds four
+more entries and gives 127. The HD release's empty report supplies the
+evidence for the first form. The counts alone cannot decide between them.
+
+Under the [typed call constraints](#three-typed-calls-in-the-overview-window)
+the new pivot leaves the unrestricted rank search open. With the earlier
+object evidence updated for the profiler and its references, 250 decisions
+remain. Direct partial replay with `--max-changes 1` and no rank bound
+rejects all 1,106 assignments, including the starting order. The most
+frequent first conflict is the stream-buffer fold at 0x60e5e1. This
+result assumes the saved live fold groups and library order.

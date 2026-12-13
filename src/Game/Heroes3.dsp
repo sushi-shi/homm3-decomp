@@ -421,7 +421,7 @@ SOURCE=.\philai.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\playvideo.cpp
+SOURCE=.\profile.cpp
 # End Source File
 # Begin Source File
 
@@ -1228,7 +1228,7 @@ SOURCE=..\..\include\Game\playercount.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\playvideo.h
+SOURCE=..\..\include\Game\profile.h
 # End Source File
 # Begin Source File
 

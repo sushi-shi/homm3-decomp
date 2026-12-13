@@ -72,32 +72,8 @@ static long value_of_reinforcing(const hero* current_hero, town* current_town,
                                  short move_cost);
 static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
 
-// Not this compiland's (src/Game/playvideo.cpp defines it): retail CRT root 0x52bda0
-// default-constructs a 16-byte object at 0x69ccd8 (allocator byte, then
-// three zeroed words) and registers cleanup 0x52bdd0, which deletes the
-// first word and zeroes all three. That cleanup is a vector's, not a
-// string's (VC6's string _Tidy tests the reference count first), and VC6
-// emits it without a frame only for an internal-linkage `static
-// std::vector<T>` of a trivially destructible T; an external vector keeps a
-// frame. Each game compiland here is laid out as its terrain.h cinit block,
-// its own code, then its template tail and locale-id guard: path's block
-// 0x5236c0 precedes 0x5239d0 and its guard is 0x523ee0, philAI's block
-// 0x523f00 precedes 0x5242d0 and its guard 0x52bd30 is followed by its
-// sort helper 0x52bd50 (called at 0x527005), and puzzlewindow's block
-// 0x52be10 precedes 0x52c1e0. The root, its cleanup and guard 0x52bdf0 are
-// therefore one further compiland between philai and puzzlewindow, with no
-// terrain.h block, no .data or .rdata (philAI's 0x681878 abuts
-// puzzlewindow's 0x681880) and only this object in .bss (philAI's statics
-// end at 0x69ccd7; puzzlewindow's masks start at 0x69cce8). All its code was
-// dead-stripped. `#include <string>` with `#include <vector>` (vector alone
-// emits no guard) and `static std::vector<int> v;` reproduce the root,
-// cleanup, guard and both .CRT$XCU slots byte for byte, and so does any
-// trivially destructible element type. No retail code reads the object,
-// Dreamcast's only compiland in that link slot is playvideo.obj (a WinCE
-// video DLL loader with no vector), and Mac's bare-vector global
-// registrations belong to mapcell, drawing and the seer-hut text, so the
-// element type is unknown. src/Game/playvideo.cpp holds the object under a
-// placeholder element type and name, in Dreamcast's unit for that slot.
+// The locale guard at 0x52bd30 and the sort helper at 0x52bd50 end
+// this file. The next vector belongs to the profiler (see profile.cpp).
 
 #ifdef min
 #undef min

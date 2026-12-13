@@ -565,7 +565,7 @@ g_currentPlayer	proven	?gpCurPlayer@@3PAVplayerData@@A
 g_mapVisibilityBit	proven	?giCurWatchPlayerBit@@3EA
 g_curPlayerBit	proven	?giCurPlayerBit@@3EA
 g_aiHeroMoveActive	proven	?giShowComputerRoute@@3HA
-g_unnamed69ccd8	no-native-counterpart		Complete 0x69ccd8 (std::vector<int>) is referenced by 0x52bda0. The CRT initializes and destroys a vector with four-byte elements. No gameplay operation reads the vector and neither its contents nor original element type are known. No paired DC reader identifies this object.
+g_profileMarkers	no-native-counterpart		Complete 0x52bda0 initializes a file-local vector at 0x69ccd8. SoD 0x5ee3d0 appends a marker to 0x82b0f8 on its first hit. HD exports the vector destructor for type_profile_marker pointers. The variable name is inferred.
 g_questLogWnd	no-compatible-dc-ref		Windows 0x69cd20 (0x52e170, 0x52e4a0). DoQuestLog publishes the dialog. QuestSliderCallback reads it to update the first visible quest and redraw. Dreamcast 0x1e9424 has no data name (0x116d04, 0x1165e6).
 g_rmgDirections	no-native-counterpart		Retail 0x69cdc0, 64 bytes. floodConnectionCosts at 0x531460 steps across neighboring cells using eight initialized (x,y) offsets.
 g_rmgShipyardWaterOffsets	no-native-counterpart		Retail 0x69ce00, 32 bytes. canPlaceShipyard at 0x541960 adds one of four offsets to the shipyard to check the water cell.

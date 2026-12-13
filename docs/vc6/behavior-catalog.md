@@ -1900,7 +1900,7 @@ for an `unsigned char` global DEFINED in the compiling TU emits
 with only the `extern` declaration in view it emits retail's
 `xor ebx,ebx; mov bl,byte [g]`. Moving the definition to game.cpp beside
 giCurPlayerBit took UpdateRadar 97.62 -> 99.62 and left advmgr's other
-readers exact. Retail's .bss interleaves game, advmgr, philai and playvideo
+readers exact. Retail's .bss interleaves game, advmgr, philai and profile
 globals around it (communal allocation), so the address does not name the
 owner; the widening form does. Check the defining TU when a byte or word
 global is widened with a dword load and a mask that retail does not have

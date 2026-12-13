@@ -52,7 +52,7 @@ names most of them; seven are units now:
 | guard 0x44f7b0 | bitmap24, bitmap816 | `bitmap8` (unit). Dreamcast defines `Bitmap8Bit` there (9 procedures); `/OPT:REF` removed all of it |
 | guard 0x4d5b80 | gametypewindow, `global` | `genericresource` (unit, `src/ResourceManager`). `TGenericResource` (Dreamcast and Loki: constructor, destructor) and its one caller `ResourceManager::GetResource` are restored; nothing calls them, so `/OPT:REF` removes all of it |
 | mask run 0x4d5ba0, 0x4d5f70, 0x4d5f90, guard 0x4d5fb0 | `genericresource`, gzinflatebuf | `global` (unit): see below |
-| 0x52bda0 (a `std::vector` at 0x69ccd8, cleanup 0x52bdd0), guard 0x52bdf0 | philai, puzzlewindow | `playvideo` (unit). Dreamcast has `playvideo` and, behind it, `precompiledheaders` in this slot; the second contributes nothing in Dreamcast. If retail linked it too, the guard may be its and the vector's source reached no `<string>` |
+| 0x52bda0 (a `std::vector` at 0x69ccd8, cleanup 0x52bdd0), guard 0x52bdf0 | philai, puzzlewindow | `profile`. The [SoD profiler](od-structure.md#the-profiler-between-philai-and-puzzlewindow) and HD vector destructor identify a vector of marker pointers. Complete retains only its static lifetime and the locale guard. |
 | guard 0x491f00 | dimensiondoorwindow, drawing | `dpnetwin` (unit). Dreamcast's `dpnetwin.obj` sits exactly there and is functionless in Dreamcast too; its one contribution is `_GUID_Heroes3` in `.rdata`, which retail holds at 0x63dc18 between dimensiondoorwindow's and dxplay's vtables. The unit defines the GUID (it was in remote.cpp) |
 | mask run 0x54df90, guard 0x54e360 | rmg, recruit | `random_object_placer` (unit, `src/Editor/random_object_placer.cpp` on the game profile). The map editor's RTTI spells `Editor\random_object_placer.cpp`, which sorts behind the RMG source and ahead of recruit; in the game nothing references its functions, and the linked object leaves exactly the masks, the guard and 40 bytes of `.bss`, as retail's does |
 | mask run 0x59b2c0, guard 0x59b690 | soundmgr, spellbookwindow | `unnamed_59b2c0` (unit, placeholder name). Dreamcast has nothing between soundmgr and spellbookwindow and no editor source sorts there: a source added later whose surviving content is its includes (retail's `.bss` has room for one mask set and nothing else between the neighbours' objects) |
@@ -126,7 +126,7 @@ away from where `link-diff` pairs retail's; claimed functions exact):
   counts 145 objects in retail and in the candidate, the game's 145
   units. A stub that precompiles `<string>` also runs the
   `ctype<unsigned short>::id` guard itself (measured), and retail runs
-  nothing between `playvideo`'s guard (0x52bdf0) and `puzzlewindow`'s
+  nothing between `profile`'s guard (0x52bdf0) and `puzzlewindow`'s
   masks (0x52be10), where Dreamcast's `precompiledheaders` sorts.
 - `terrain.h` opens with `<bitset>`, about 41 KB of `<string>` and
   `<istream>` bodies, so a precompiled `terrain.h` puts its masks behind

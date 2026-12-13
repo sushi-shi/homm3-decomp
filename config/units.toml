@@ -429,8 +429,8 @@ flags = "game_o2_mt_gr_windows"
 compare = false
 
 [[unit]]
-unit = "playvideo"
-source = "src/Game/playvideo.cpp"
+unit = "profile"
+source = "src/Game/profile.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]

@@ -253,6 +253,6 @@ compiled `/Od /ZI` (`build/od-build/obj`), both read-only:
 | od:0x580180, called once from `LoadGameData` | "The numbers under 'Probability of gaining a secondary skill' should add up\nto 112 for the %s, but they add up to %d." and three more | Sums the hero-class probability columns after the traits load | not restored |
 | `DoSinglePlayerWindow` od:0x58ec30 | "The map '%s' has an incompatible format. ..." | recorded on the function (kb.cpp) | SoD 3.1, replaced in Complete |
 | `DDBlit` callees od:0x72c510, od:0x72ca10; `AppWndProc` callee od:0x72ecf0 | "DDBlitToFront: DDERR_SURFACEBUSY\n", "AppPaint: ps.rcPaint - left = %d, ..." | `OutputDebugString` traces of the debug build | not restored |
-| od:0x5ee340..0x5ee560 (philai) | "%7i msec, %5i hits: %s" | The AI profiler: a named timer (constructor od:0x5ee340), a scope guard (od:0x5ee440, od:0x5ee490 around start od:0x5ee4c0 and stop od:0x5ee500) and the unreferenced dump od:0x5ee560 | not restored |
+| od:0x5ee340..0x5ee560 (profile) | "%7i msec, %5i hits: %s" | The marker, scope timer and report share the vector constructed at 0x5ee2a0. Complete constructs the corresponding vector at 0x52bda0. | restored in [profile.cpp](../../../src/Game/profile.cpp) |
 | `File::Rename` od:0x72b070 | "Access to file to rename was denied" | the failure text our body had guessed | restored (winfile.cpp) |
 | `createRandomMapOptionWidgets` | "adopb2b.def" | a button sprite Complete's body does not name | open (singleselectionwindow is another lane's) |
