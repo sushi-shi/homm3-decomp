@@ -1981,80 +1981,101 @@ MAC_ADDRESS(0x1221bc, 0x4b0)
 DC_LOC(1751, 137)
 int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
 {
-    char char_buffer = thisBox->HasCustomTreasure;
-    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+    int count;
+    int int_buffer;
+    short short_buffer;
+    char char_buffer;
+    int x;
+    long number;
+
+    char_buffer = thisBox->HasCustomTreasure;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
     if (thisBox->HasCustomTreasure) {
-        if (saveTreasureData(outfile, thisBox) < 0)
+        if (saveTreasureData(outfile, thisBox) != 0)
             return -1;
     }
 
-    int int_buffer = thisBox->ExperienceBonus;
-    if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
+    int_buffer = thisBox->ExperienceBonus;
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
     int_buffer = thisBox->ManaBonus;
-    if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
 
     char_buffer = thisBox->MoraleBonus;
-    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     char_buffer = thisBox->LuckBonus;
-    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
-    int x;
     for (x = 0; x < NUM_RESOURCES; ++x) {
         int_buffer = thisBox->ResQty[x];
-        if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
+        count = outfile->write(&int_buffer, sizeof(int_buffer));
+        if (count < sizeof(int_buffer))
             return -1;
     }
     for (x = 0; x < kNumPrimarySkills; ++x) {
         char_buffer = thisBox->PrimarySkillBonus[x];
-        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
     }
 
     char_buffer = thisBox->SecondarySkills.size();
-    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     for (x = 0; x < thisBox->SecondarySkills.size(); ++x) {
         char_buffer = thisBox->SecondarySkills[x].type;
-        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
         char_buffer = thisBox->SecondarySkills[x].level;
-        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
     }
 
     char_buffer = thisBox->Artifacts.size();
-    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     for (x = 0; x < thisBox->Artifacts.size(); ++x) {
         char_buffer = thisBox->Artifacts[x];
-        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
     }
 
     char_buffer = thisBox->Spells.size();
-    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     for (x = 0; x < thisBox->Spells.size(); ++x) {
         char_buffer = thisBox->Spells[x];
-        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
     }
 
-    long number = thisBox->Creatures.GetNumArmies();
+    number = thisBox->Creatures.GetNumArmies();
     char_buffer = number;
-    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     for (x = 0; x < number; ++x) {
-        short short_buffer = static_cast<short>(thisBox->Creatures.armies[x]);
-        outfile->write(&short_buffer, sizeof(short_buffer));
-        short count = thisBox->Creatures.numTroops[x];
-        if (static_cast<unsigned>(outfile->write(&count, 2)) < 2)
+        writeValue<short>(outfile, thisBox->Creatures.armies[x]);
+        short_buffer = thisBox->Creatures.numTroops[x];
+        count = outfile->write(&short_buffer, sizeof(short_buffer));
+        if (count < sizeof(short_buffer))
             return -1;
     }
     return 0;
