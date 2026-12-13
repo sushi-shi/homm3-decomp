@@ -59,19 +59,19 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     action->set_hotkey(ADVENTURE_OPTION_INFO_HOTKEY);
     Widgets.push_back(action);
 
-    action = new button(
+    button* turn = new button(
         25, 256, 49, 51, REPLAY_ID,
         "AdvTurn.def", 0, 1, false, 0, 2);
-    action->enable(gpGame->replay_available());
-    action->set_hotkey(ADVENTURE_OPTION_TURN_HOTKEY);
-    Widgets.push_back(action);
+    turn->enable(gpGame->replay_available());
+    turn->set_hotkey(ADVENTURE_OPTION_TURN_HOTKEY);
+    Widgets.push_back(turn);
 
-    button* accept = new button(
+    action = new button(
         203, 313, 64, 32, ADVENTURE_OPTION_ACCEPT_ID,
         "iOk6432.def", 0, 1, true, 0, 2);
-    accept->set_hotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_1);
-    accept->set_hotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_2);
-    Widgets.push_back(accept);
+    action->set_hotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_1);
+    action->set_hotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_2);
+    Widgets.push_back(action);
 
     RolloverWidget = new textWidget(
         6, 360, 275, 20, "", "smalfont.fnt", font::PRIMARY,
@@ -86,16 +86,12 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
             MemError();
     }
 
-    if (gpGame->GetCurrHeroId() == -1) {
-        widget* dig = GetWidget(DIG_ID);
-        dig->enable(false);
-    }
+    if (gpGame->GetCurrHeroId() == -1)
+        GetWidget(DIG_ID)->enable(false);
 
     if (!gpCurPlayer->IsLocalHuman()) {
-        widget* turn = GetWidget(REPLAY_ID);
-        turn->enable(false);
-        widget* dig = GetWidget(DIG_ID);
-        dig->enable(false);
+        GetWidget(REPLAY_ID)->enable(false);
+        GetWidget(DIG_ID)->enable(false);
     }
 }
 
@@ -114,16 +110,14 @@ TAdventureOptionsWindow::~TAdventureOptionsWindow()
 
 // Dreamcast emits this const helper out of line; inlined at both handler
 // calls. DC proves the early negative return followed by a switch assigning
-// one result for the final return; Complete adds the upper-bound fast
-// reject.
+// one result for the final return; the upper-bound reject in Complete's
+// expansion is the switch's own range test.
 DC_ADDRESS(0x0051b0, 0x54)
 MAC_ADDRESS(0x005928, 0x84)
 DC_LOC(112, 19)
 int TAdventureOptionsWindow::convertID2HelpID(int id) const
 {
     if (id < 0)
-        return -1;
-    if (id > ADVENTURE_OPTION_ACCEPT_ID)
         return -1;
 
     int helpID;
@@ -158,15 +152,27 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpID = convertID2HelpID(msg.codeY);
-            if (helpID != -1)
+            if (helpID >= 0)
                 NormalDialog(gAdventureOptionsHelp[helpID].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
-        if (msg.codeX == widget::WIDGET_DESELECT
-            && (msg.codeY == ADVENTURE_OPTION_ACCEPT_ID
-                || (msg.codeY > 0 && msg.codeY <= REPLAY_ID))) {
-            closeDialog = true;
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            if (msg.codeY == ADVENTURE_OPTION_ACCEPT_ID) {
+                closeDialog = true;
+            } else {
+                switch (msg.codeY) {
+                case VIEW_WORLD_ID:
+                case VIEW_PUZZLE_ID:
+                case VIEW_SCENARIO_ID:
+                case DIG_ID:
+                case REPLAY_ID:
+                    closeDialog = true;
+                    break;
+                }
+            }
+            break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = findWidget(msg.mouseX, msg.mouseY);
@@ -176,7 +182,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
             if (hoverID != -1) {
                 gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);
-                if (helpID != -1)
+                if (helpID >= 0)
                     rollover = gAdventureOptionsHelp[helpID].Rollover;
             } else {
                 gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
