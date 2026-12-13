@@ -255,6 +255,14 @@ t_start_bonus::~t_start_bonus()
 
 VA_COMPGEN(0x00484020, 0x23, SCALAR_DELETING_DTOR, t_start_bonus)
 
+// SoD 3.1 puts the base method at 0x4ec6d0. Its shared ret 4 survives
+// among the starting-hero methods in Complete.
+VA(0x00485d80, 0x3)
+MAC_ADDRESS(0x091f94, 0x4)
+void t_start_bonus::setTown(int)
+{
+}
+
 VA(0x00484050, 0x3D)
 MAC_ADDRESS(0x091f98, 0x84)
 void t_start_spell_bonus::read(TAbstractFile* file)
@@ -1012,12 +1020,6 @@ std::string t_bonus_options::getText(void* campaignHeader,
 }
 
 // --- the crossover-hero starting option (vftable 0x63dad8) ---
-VA(0x004854a0, 0x12)
-MAC_ADDRESS(0x0938cc, 0x8)
-int t_crossover_options::getCount() const
-{
-    return m_choices.size();
-}
 
 // Mac 0x93878, 0x9394c and 0x93bd8 expand the same choice-to-score lookup:
 // sign-extend the scenario byte, then read that score's crossover-pool index.
@@ -1039,6 +1041,22 @@ const hero* t_crossover_options::getFirstCrossoverHero(
     const std::vector<hero>& pool = campaign->getCrossoverHeroes(
         getCrossoverSlot(*campaign, which));
     return pool.size() != 0 ? &pool[0] : NULL;
+}
+
+// SoD 3.1 also places this between the pool lookup and getCount at
+// 0x4eef00. Both slot 1 entries share the starting-hero copy in Complete.
+VA(0x00485a30, 0x5)
+MAC_ADDRESS(0x0938c4, 0x8)
+bool t_crossover_options::usesBitmapIcon(int which) const
+{
+    return true;
+}
+
+VA(0x004854a0, 0x12)
+MAC_ADDRESS(0x0938cc, 0x8)
+int t_crossover_options::getCount() const
+{
+    return m_choices.size();
 }
 
 VA(0x004854c0, 0x6E)
@@ -1200,16 +1218,6 @@ bool t_crossover_options::canUseCrossoverPool(
     return false;
 }
 
-// Slot 1 for both crossover options; the two identical bodies fold, so only
-// this copy carries the claim (the starting-hero twin below is defined and
-// left unclaimed).
-VA(0x00485a30, 0x5)
-MAC_ADDRESS(0x0938c4, 0x8)
-bool t_crossover_options::usesBitmapIcon(int which) const
-{
-    return true;
-}
-
 // --- the starting-hero option (vftable 0x63db0c) ---
 
 MAC_ADDRESS(0x093c9c, 0x8)
@@ -1298,17 +1306,11 @@ void t_start_hero_options::setTown(CMapHeaderData* header)
 {
 }
 
-VA(0x00485d80, 0x3)
-MAC_ADDRESS(0x091f94, 0x4)
-void t_start_bonus::setTown(int)
-{
-}
-
 // Defined ahead of the scenario constructor, as the /Od SoD 3.1 game
 // (0x4ef5e0, then readLengthPrefixedString 0x4ef6b0 and the constructor
 // 0x4ef860) and Mac (0x93ea0, ahead of 0x94030) have it: its out-of-line
 // reference puts retail's readLengthPrefixedString at 0x485d90, between
-// t_start_bonus::setTown and the constructor. Retail expands every call
+// the shared ret 4 and the constructor. Retail expands every call
 // and keeps no body.
 // Mac 0x93ec8/0x93ee0 gives each byte its own slot (SP+0x3d/0x3c).
 // The value readers end those lifetimes before the subtitle temporary at

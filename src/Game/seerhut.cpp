@@ -397,6 +397,19 @@ void type_experience_quest::load(TAbstractFile* file, int version)
     type_quest::load(file, version);
 }
 
+// SoD 3.1 (0x65dbc0) and Mac both place this between load and save.
+// Complete keeps the identical reader in the monster quest.
+VA(0x0056edf0, 0x2B)
+MAC_ADDRESS(0x164a1c, 0x68)
+void type_experience_quest::loadFromMap(TAbstractFile* file)
+{
+    int level;
+
+    file->read(&level, sizeof(level));
+    m_requiredLevel = level;
+    type_quest::loadFromMap(file);
+}
+
 VA(0x0056d630, 0xE1)
 MAC_ADDRESS(0x164a84, 0x68)
 void type_experience_quest::save(TAbstractFile* file)
@@ -864,7 +877,7 @@ void type_monster_quest::load(TAbstractFile* file, int version)
     type_quest::load(file, version);
 }
 
-// The retail slot points to the same folded reader.
+// The experience, defeat-hero and monster slots share this reader.
 MAC_ADDRESS(0x165f38, 0x68)
 void type_monster_quest::loadFromMap(TAbstractFile* file)
 {
@@ -872,17 +885,6 @@ void type_monster_quest::loadFromMap(TAbstractFile* file)
 
     file->read(&mapMonster, sizeof(mapMonster));
     m_mapMonster = mapMonster;
-    type_quest::loadFromMap(file);
-}
-
-VA(0x0056edf0, 0x2B)
-MAC_ADDRESS(0x164a1c, 0x68)
-void type_experience_quest::loadFromMap(TAbstractFile* file)
-{
-    int level;
-
-    file->read(&level, sizeof(level));
-    m_requiredLevel = level;
     type_quest::loadFromMap(file);
 }
 

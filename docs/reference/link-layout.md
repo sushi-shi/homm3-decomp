@@ -2369,6 +2369,46 @@ The native placement evidence supports the change even though the
 minimum went up by one. The number of stock selections in common with
 the table alone cannot rank source hypotheses.
 
+#### Source order hidden by identical bodies
+
+The four links above vary two independent inputs. The project comparator
+holds the fold choices fixed while the layout probe moves sections in
+copies of the objects. The exact diagnostic uses both. Stock LINK with
+the probe alone measures the remaining effect of folding.
+
+**Reconstructed.** A shared address can identify a method's bytes
+without locating its definition. The source claims keep their original
+Mac pairs. The fold table identifies the copy in the right position.
+
+* SoD places the crossover pool lookup at 0x4eee20, `usesBitmapIcon` at
+  0x4eef00 and `getCount` at 0x4eef20. Mac has the same sequence at
+  0x93878, 0x938c4 and 0x938cc. Only the starting-hero copy of
+  `usesBitmapIcon` lies between `canUseCrossoverPool` and the starting-hero
+  count, where both vtables point in Complete (0x485a30).
+* The empty `t_start_bonus::setTown` is at 0x4ec6d0 in SoD and 0x91f94
+  in Mac, just before the spell bonus reader. The shared `ret 4` at
+  0x485d80 follows `getStartingHeroId`. **Provisional.** Either of the
+  starting-hero methods `apply` and `setTown` fits. SoD places them at
+  0x4ef5a0 and 0x4ef5c0, Mac at 0x93e98 and 0x93e9c. The table uses
+  `setTown`. The two earlier experiments used the crossover and base
+  copies at 0x485a30 and 0x485d80 respectively.
+* Dreamcast lines 36, 44 and 51 put the event record destructor
+  between construction and load, as do SoD and Mac. LINK discards the
+  base copy. The derived copies fold at 0x49abe0. The mine, town and
+  hide-hero factories precede their type getters on all three platforms
+  (Dreamcast lines 247/255, 331/339 and 638/646).
+* SoD puts the experience quest reader between load and save
+  (0x65db70, 0x65dbc0, 0x65dc00), as does Mac. Three quest vtables
+  point at 0x56edf0 between the monster quest's load and save.
+
+**Measured.** All 758 decorated bodies across these three objects keep
+their bytes. With the comparator, both the ordinary and exact candidate
+hashes above hold. Stock selects 82 of 211 table members on compiled
+objects (2,025,768 differing bytes) and 78 with the ten moves (1,971,046).
+On the latter inputs 122 groups cross fixed bodies and one more change
+is required by the 0x4d0e10 / 0x4d0ba0 inversion. This lower bound of
+123 is specific to these 8,891 entries.
+
 ### The campaign's four-byte vector fill
 
 The temporary at the end of `initializeCrossoverHero` (0x486590) holds a
@@ -2562,7 +2602,8 @@ The four bodies at 0x48db70, 0x4e64f0, 0x5324b0 and 0x58fe80 now have
 one definition each. In particular `SCampaign` no longer requires a
 second copy constructor for `vector<int>` beside the hero ID one.
 Two pairs of former groups merged. The remaining bodies are
-`t_start_bonus::setTown` at 0x485d80 after `getStartingHeroId`, and
+the [shared `ret 4`](#source-order-hidden-by-identical-bodies) at
+0x485d80 after `getStartingHeroId`, and
 `inputManager::Main` at 0x4ec560 between `Close` and `Flush`.
 
 The following rows use the retail references to each group and the

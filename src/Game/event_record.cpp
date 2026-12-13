@@ -38,6 +38,17 @@ type_event_record::type_event_record()
     m_playerId = giCurPlayer;
 }
 
+// The base definition follows its constructor in Dreamcast, Mac and SoD.
+// LINK drops this copy. The derived destructors share the same seven
+// bytes at the claim-town destructor.
+VA(0x0049abe0, 0x7)
+DC_ADDRESS(0x08c658, 0x20)
+MAC_ADDRESS(0x0bef78, 0x48)
+DC_LOC(44, 2)
+type_event_record::~type_event_record()
+{
+}
+
 VA_COMPGEN(0x0049a5b0, 0x23, SCALAR_DELETING_DTOR, type_event_record)
 
 // The derived load/save bodies call these base bodies (this+4, one byte):
@@ -275,15 +286,6 @@ type_record_claim_mine::type_record_claim_mine(long _id,
     m_oldOwner = gpGame->GetMine(_id)->playerOwner;
 }
 
-// The retail slot folds to the shared `mov eax,3; ret` body.
-DC_ADDRESS(0x08cbb0, 0x4)
-MAC_ADDRESS(0x0bf838, 0x8)
-DC_LOC(255, 2)  // DC stub
-type_event_record_type type_record_claim_mine::get_type() const
-{
-    return const_record_claim_mine;
-}
-
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
@@ -296,6 +298,15 @@ DC_LOC(247, 2)
 type_event_record* type_record_claim_mine::create()
 {
     return new type_record_claim_mine();
+}
+
+// The retail slot folds to the shared `mov eax,3; ret` body.
+DC_ADDRESS(0x08cbb0, 0x4)
+MAC_ADDRESS(0x0bf838, 0x8)
+DC_LOC(255, 2)  // DC stub
+type_event_record_type type_record_claim_mine::get_type() const
+{
+    return const_record_claim_mine;
 }
 
 VA(0x0049aa70, 0x71)
@@ -356,14 +367,6 @@ void type_record_claim_mine::undo()
     gpGame->minePool[m_id].playerOwner = m_oldOwner;
 }
 
-VA(0x0049abe0, 0x7)
-DC_ADDRESS(0x08c658, 0x20)
-MAC_ADDRESS(0x0bef78, 0x48)
-DC_LOC(44, 2)
-type_event_record::~type_event_record()
-{
-}
-
 // Dreamcast resolves the base boundary specifically to the default header
 // constructor at dc:0x8eda0, not the parameterized constructor at
 // dc:0x8cb2c. The derived body then assigns the three claim fields, with
@@ -380,16 +383,6 @@ type_record_claim_town::type_record_claim_town(long _id,
     m_oldOwner = gpGame->townPool[_id].playerOwner;
 }
 
-// type_record_claim_town::get_type has no retail body of its own: its slot
-// folds to the shared `mov eax,4; ret` body.
-DC_ADDRESS(0x08cd84, 0x54)
-MAC_ADDRESS(0x0bfc04, 0x8)
-DC_LOC(339, 2)
-type_event_record_type type_record_claim_town::get_type() const
-{
-    return const_record_claim_town;
-}
-
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
@@ -402,6 +395,16 @@ DC_LOC(331, 2)
 type_event_record* type_record_claim_town::create()
 {
     return new type_record_claim_town();
+}
+
+// type_record_claim_town::get_type has no retail body of its own: its slot
+// folds to the shared `mov eax,4; ret` body.
+DC_ADDRESS(0x08cd84, 0x54)
+MAC_ADDRESS(0x0bfc04, 0x8)
+DC_LOC(339, 2)
+type_event_record_type type_record_claim_town::get_type() const
+{
+    return const_record_claim_town;
 }
 
 VA(0x0049ac20, 0x7E)
@@ -742,15 +745,6 @@ void type_record_erase::undo()
     cell->objectIndex = m_objectIndex;
 }
 
-// The retail slot folds to the shared `mov eax,8; ret` body.
-DC_ADDRESS(0x08d528, 0x4)
-MAC_ADDRESS(0x0c0aa4, 0x8)
-DC_LOC(646, 2)  // DC stub
-type_event_record_type type_record_hide_hero::get_type() const
-{
-    return const_record_hide_hero;
-}
-
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
@@ -775,6 +769,15 @@ DC_LOC(638, 2)
 type_event_record* type_record_hide_hero::create()
 {
     return new type_record_hide_hero();
+}
+
+// The retail slot folds to the shared `mov eax,8; ret` body.
+DC_ADDRESS(0x08d528, 0x4)
+MAC_ADDRESS(0x0c0aa4, 0x8)
+DC_LOC(646, 2)  // DC stub
+type_event_record_type type_record_hide_hero::get_type() const
+{
+    return const_record_hide_hero;
 }
 
 VA(0x0049b430, 0xC8)

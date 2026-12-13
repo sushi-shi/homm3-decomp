@@ -45,8 +45,8 @@ retail	module	symbol	size	relocs
 0x484d50	customcampaign.obj	?usesBitmapIcon@t_start_resource_bonus@@UBE_NXZ	16	0
 0x485340	customcampaign.obj	??_Gt_start_spell_bonus@@UAEPAXI@Z	48	2
 0x485370	customcampaign.obj	??1t_start_spell_bonus@@UAE@XZ	16	1
-0x485a30	customcampaign.obj	?usesBitmapIcon@t_crossover_options@@UBE_NH@Z	16	0
-0x485d80	customcampaign.obj	?setTown@t_start_bonus@@UAEXH@Z	16	0
+0x485a30	customcampaign.obj	?usesBitmapIcon@t_start_hero_options@@UBE_NH@Z	16	0
+0x485d80	customcampaign.obj	?setTown@t_start_hero_options@@UAEXPAVCMapHeaderData@@@Z	16	0
 0x487e00	customcampaign.obj	??1TStreamBufFile@@UAE@XZ	16	1
 0x48b440	customcampaign.obj	?size@?$vector@UCampaignScenarioInfo@@V?$allocator@UCampaignScenarioInfo@@@std@@@std@@QBEIXZ	48	0
 0x48b4a0	customcampaign.obj	?clear@?$vector@PAUScenarioStruct@TCampaignBrief@@V?$allocator@PAUScenarioStruct@TCampaignBrief@@@std@@@std@@QAEXXZ	64	0

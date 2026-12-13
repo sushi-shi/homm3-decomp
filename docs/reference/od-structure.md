@@ -171,6 +171,11 @@ place (Complete's order wins) and finds the fewest others to move:
   `type_experience_quest::loadFromMap`, six in `singleselectionwindow`,
   `smackmgr` `drawSmackerFrame`.
 
+The [fold and discard evidence](link-layout.md#source-order-hidden-by-identical-bodies)
+later resolved the campaign bonus, event record and experience quest
+cases. Check which copy survives before treating a shared address as
+an ordering constraint.
+
 ## Helper first users
 
 An inline function's /Od copy lies behind its first caller in the first
