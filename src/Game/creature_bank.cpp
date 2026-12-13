@@ -45,30 +45,31 @@ static void initialize_creature_bank_level(type_creature_bank_level& traits,
                                        const std::vector<char*>& resource)
 {
     int column = 2;
+    int i;
     traits.m_chance = atoi(resource[column++]);
-    traits.m_guards.numTroops[0] = atoi(resource[column]);
-    column += 2;
+    traits.m_guards.numTroops[0] = atoi(resource[column++]);
+    column++;
     traits.m_upgradeChance = atoi(resource[column++]);
-    for (int guard = 1; guard < CREATURE_BANK_GUARD_TYPE_COUNT; ++guard) {
-        traits.m_guards.numTroops[guard] = atoi(resource[column]);
-        column += 2;
-        if (traits.m_guards.numTroops[guard] == 0)
-            traits.m_guards.armies[guard] = eCreatureNone;
+    for (i = 1; i < CREATURE_BANK_GUARD_TYPE_COUNT; i++) {
+        traits.m_guards.numTroops[i] = atoi(resource[column++]);
+        column++;
+        if (traits.m_guards.numTroops[i] == 0)
+            traits.m_guards.armies[i] = eCreatureNone;
     }
 
-    ++column;
-    for (int resourceId = 0; resourceId < NUM_RESOURCES; ++resourceId)
-        traits.m_resources[resourceId] = atoi(resource[column++]);
+    column++;
+    for (i = 0; i < NUM_RESOURCES; i++)
+        traits.m_resources[i] = atoi(resource[column++]);
 
-    traits.m_rewardCreatures = atoi(resource[column]);
-    column += 2;
+    traits.m_rewardCreatures = atoi(resource[column++]);
+    column++;
     if (traits.m_rewardCreatures == 0)
         traits.m_rewardCreature = eCreatureNone;
 
     traits.m_treasureArtifacts = atoi(resource[column++]);
     traits.m_minorArtifacts = atoi(resource[column++]);
-    traits.m_majorArtifacts = atoi(resource[column]);
-    traits.m_relicArtifacts = atoi(resource[column + 1]);
+    traits.m_majorArtifacts = atoi(resource[column++]);
+    traits.m_relicArtifacts = atoi(resource[column++]);
 }
 
 VA(0x0047ab30, 0x254)
@@ -112,28 +113,28 @@ bool initialize_creature_bank_traits()
         eCreatureNone, eCreatureNone, eCreatureNone
     };
 
+    int i;
     int row = 2;
-    for (int bank = 0; bank < const_creature_bank_types; ++bank) {
-        type_creature_bank_traits* traits = &g_creatureBankTypesImp[bank];
+    int j;
+    int k;
+    for (i = 0; i < const_creature_bank_types; i++) {
         const TSpreadsheetResource::TStringVector& resource = sheet->GetRow(row);
-        traits->m_name = resource[0];
+        g_creatureBankTypesImp[i].m_name = resource[0];
 
-        type_creature_bank_level* level = traits->m_levels;
-        for (int levelIndex = 0; levelIndex < CREATURE_BANK_LEVEL_COUNT; ++levelIndex) {
-            level->m_guards.Initialize();
-            for (int slot = 0; slot < CREATURE_BANK_GUARD_TYPE_COUNT + 1; ++slot) {
-                if (guard_types[bank][slot] == eCreatureNone)
+        for (j = 0; j < CREATURE_BANK_LEVEL_COUNT; j++) {
+            type_creature_bank_level& level = g_creatureBankTypesImp[i].m_levels[j];
+            level.m_guards.Initialize();
+            for (k = 0; k < CREATURE_BANK_GUARD_TYPE_COUNT + 1; k++) {
+                if (guard_types[i][k] == eCreatureNone)
                     break;
-                level->m_guards.armies[slot] = guard_types[bank][slot];
+                level.m_guards.armies[k] = guard_types[i][k];
             }
-            level->m_rewardCreature = reward_types[bank];
+            level.m_rewardCreature = reward_types[i];
 
-            initialize_creature_bank_level(*level, sheet->GetRow(row));
+            initialize_creature_bank_level(level, sheet->GetRow(row));
 
-            ++row;
-            ++level;
+            row++;
         }
-
     }
 
     ResourceManager::Dispose(sheet);

@@ -78,7 +78,8 @@ std::bitset<kNumArtifactSlots + 1> makeArtifactSlotMask(unsigned count, ...)
     va_start(slots, count);
     try {
         while (count > 0) {
-            mask[va_arg(slots, int)] = true;
+            int slot = va_arg(slots, int);
+            mask[slot] = true;
             --count;
         }
     } catch (...) {
@@ -98,7 +99,8 @@ std::bitset<kNumArtifacts> makeArtifactComponentMask(unsigned count, ...)
     va_start(components, count);
     try {
         while (count > 0) {
-            mask[va_arg(components, int)] = true;
+            int component = va_arg(components, int);
+            mask[component] = true;
             --count;
         }
     } catch (...) {
@@ -334,6 +336,10 @@ const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 // 0x4e5 (pointer 0x68b). The source those numbers come from is open: every
 // SoD restoration above, a separate naming-loop counter, a for-loop search,
 // a hoisted mask, const [] and a slot-traits reference leave 0x3e9.
+// SoD 3.1 /Od 0x48e310 tests `aArtifactSlotMasks[mask][slot]` through the
+// const subscript (0x48e670) with no copy; that form makes the SoD body
+// exact and keeps h3maped, but the game falls to 93.09% and h3ccmped to
+// 97.15% (2026-12-13), so the lever stays.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
 VA_AT(h3maped, 0x004036a8, 0x457)
@@ -443,13 +449,13 @@ bool InitializeArtifactTraitsTable()
             aArtifactTraitsImp[combination.m_artifactId];
         assembled.m_comboType = combo;
         assembled.m_cost = 0;
-        TConstBitsetIterator<kNumArtifacts> current = TConstBitsetIterator<kNumArtifacts>(combination.m_components, 0);
+        TConstBitsetIterator<kNumArtifacts> current = bitset_begin(combination.m_components);
         for (;;) {
-            current = std::find_if(current, TConstBitsetIterator<kNumArtifacts>(combination.m_components, kNumArtifacts),
+            current = std::find_if(current, bitset_end(combination.m_components),
                                    std::bind2nd(std::not_equal_to<bool>(), false));
-            if (!(current != TConstBitsetIterator<kNumArtifacts>(combination.m_components, kNumArtifacts)))
+            if (current == bitset_end(combination.m_components))
                 break;
-            int component = current.position();
+            int component = current - bitset_begin(combination.m_components);
             TArtifactTraits& componentTraits = aArtifactTraitsImp[component];
             componentTraits.m_targetCombo = combo;
             assembled.m_cost += componentTraits.m_cost;
@@ -469,7 +475,7 @@ bool InitializeArtifactTraitsTable()
         unsigned stringBytes = 0;
         int slot;
         for (slot = 0; slot < kNumArtifactSlots + 1; ++slot)
-            stringBytes += strlen(slotsSheet->GetRow(slot)[0]) + 1;
+            stringBytes += strlen(slotsSheet->GetSpreadsheet(slot, 0)) + 1;
 
         // The slot buffer has its own teardown. Both editors retain it
         // immediately before the teardown of the traits buffer.
@@ -484,7 +490,7 @@ bool InitializeArtifactTraitsTable()
         char* destination = pAutoStringBuffer.get();
         for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
             int slotType = slot;
-            const char* source = slotsSheet->GetRow(slot)[0];
+            const char* source = slotsSheet->GetSpreadsheet(slot, 0);
             unsigned length = strlen(source) + 1;
             memcpy(destination, source, length);
             aArtifactSlotTraitsImp[slot].m_name = destination;

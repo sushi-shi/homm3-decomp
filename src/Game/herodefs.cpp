@@ -261,10 +261,14 @@ bool InitializeHeroTraitsTable()
         return false;
     }
 
+    int i;
+    int row = 0;
     int id = 0;
-    int row = 2;
-    for (; id < kNumHeroes; ++id, ++row) {
+    row += 2;
+    for (i = 0; i < kNumHeroes; ++i) {
         InitializeHeroTraits(id, resource->GetRow(row));
+        ++id;
+        ++row;
     }
 
     ResourceManager::Dispose(resource);
@@ -389,10 +393,14 @@ bool InitializeSSkillTraitsTable()
         return false;
     }
 
+    int i;
+    int row = 0;
     int id = 0;
-    int row = 2;
-    for (; id < kNumSecSkills; ++id, ++row) {
+    row += 2;
+    for (i = 0; i < kNumSecSkills; ++i) {
         InitializeSSkillTraits(id, resource->GetRow(row));
+        ++id;
+        ++row;
     }
 
     ResourceManager::Dispose(resource);
