@@ -833,6 +833,30 @@ spans and 11,682 successors agree. No predicted absolute body address
 agrees. The two builds still need separate layout checks. Complete's
 7,459 game entries retained their order and folding keys.
 
+## Shared forms in the sprite and bitmap code
+
+All 41 paired `cspriteframe` bodies and every `bitmap16`, `bitmap24`
+and `bitmap8` body match both Windows builds. The renderers share one
+row loop. `Draw` at 0x4dc8e0 returns early on an empty extent, declares
+`code` and `runLength` ahead of `skipped`, reads each packet inside the
+skip loop, and ends every run copy on `--count > 0` (`ja` after the
+decrement). A mirrored row starts at the row's pixel pointer plus `dx`
+plus `sw`, two scaled additions. The packed-cell renderers decode
+`*src >> 5` and `(*src & 31) + 1` without a packet local. Their flag
+case is a `switch` that falls into the default when no flag colour is
+given (0x4ddec0). The shadow renderers bind a palette they never read.
+
+`Clip` at 0x4dcf60 keeps two deltas and two end coordinates in separate
+locals, like the scaled clippers. The PCX importers declare the image,
+one result for every Victor call, then the header (0x490b10, 0x4935d0,
+0x494b00, 0x4da7b0). The encoders count the control byte before picking
+the code and close their line loops on `--linesToGo > 0`.
+
+`CSpriteFrame::DrawCombatHero` has no SoD body between 0x4e0980 and
+0x4e1730. An in-class body removes ours, but moves Complete's
+`TCampaignBrief` constructor to 99.82%. The definition stays in
+`cspriteframe.cpp` for now, one body and one jump over the SoD layout.
+
 ## The ledger
 
 The score is instruction-level, like objdiff's: both bodies with relocated
