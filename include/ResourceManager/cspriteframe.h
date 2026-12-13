@@ -226,11 +226,22 @@ public:
     }
 
     // Dreamcast declares this wrapper between DrawHeroAlpha and
-    // DrawSpellEffect and never calls it; cspriteframe.cpp holds the body
-    // Loki compiles.
+    // DrawSpellEffect and never calls it. Loki's h3maped compiles the body
+    // among these header wrappers (0x081a4c0c): DrawCreature with outcolor
+    // 0. CSprite::DrawCombatHero calls DrawCreature itself, so nothing
+    // calls it in any native image.
+    //
+    // Evidence: Chinese SoD 3.1's /Od link, which keeps every defined
+    // function, has no body for it between DrawTileShadow (0x4e0980) and
+    // DrawSpellEffect (0x4e1730).
+    // @dc-unemitted-body: 0x1794 loki:0x081a4c0c DrawCombatHero__C12CSpriteFrameiiiiPUsiiiiiR10TPalette16b
     void DrawCombatHero(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
-                        TPalette16& pal, bool hflip) const;
+                        TPalette16& pal, bool hflip) const
+    {
+        DrawCreature(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip,
+                     0);
+    }
     void DrawSpellEffect(int sx, int sy, int sw, int sh,
                          unsigned short* dst, int dx, int dy, int dw, int dh,
                          int dpitch, TPalette16& pal, bool hflip,
