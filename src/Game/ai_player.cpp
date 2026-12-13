@@ -5363,35 +5363,40 @@ long type_creature_growth_artifact::get_value(const hero* owner,
                                              bool equipped,
                                              bool exact) const
 {
+    int playerId = owner->playerOwner;
+    int townIndex;
+    int dwelling;
     long value = 0;
-    const playerData& player = gpGame->player[owner->playerOwner];
+    TCreatureType creature;
+    town* currentTown;
+    const playerData* player = &gpGame->player[playerId];
 
     if (exact) {
-        int townId = gpGame->GetTownId(owner->mapX, owner->mapY, owner->mapZ);
-        if (townId < 0)
+        townIndex = gpGame->GetTownId(owner->mapX, owner->mapY, owner->mapZ);
+        if (townIndex < 0)
             return 0;
 
-        town* currentTown = gpGame->GetTown(townId);
+        currentTown = gpGame->GetTown(townIndex);
         if (!currentTown->HasBuilding(DWELLING_0_ID + m_level, true))
             return 0;
         if (currentTown->garrisonHero != owner->id)
             return 1;
 
-        int dwelling = m_level;
+        dwelling = m_level;
         if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_level, true))
             dwelling += TOWN_DWELLING_COUNT;
-        TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
+        creature = gDwellingType[currentTown->townType][dwelling];
         return akCreatureTypeTraits[creature].AI_value * m_bonus;
     }
 
-    for (int i = 0; i < player.numTowns; ++i) {
-        town* currentTown = gpGame->GetTown(player.towns[i]);
+    for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (!currentTown->HasBuilding(DWELLING_0_ID + m_level, true))
             continue;
-        int dwelling = m_level;
+        dwelling = m_level;
         if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_level, true))
             dwelling += TOWN_DWELLING_COUNT;
-        TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
+        creature = gDwellingType[currentTown->townType][dwelling];
         value = max(
             value, akCreatureTypeTraits[creature].AI_value * m_bonus);
     }
@@ -5481,11 +5486,11 @@ long type_angelic_alliance_artifact::get_value(
     const hero* owner, bool equipped, bool exact) const
 {
     std::bitset<kNumTownTypes> alliedAlignments = getAllianceAlignmentSet();
-    playerData* player = &gpGame->player[owner->playerOwner];
+    int playerId = owner->playerOwner;
+    playerData* player = &gpGame->player[playerId];
     long total = 0;
-    int heroIndex = 0;
 
-    for (; heroIndex < player->numHeroes; ++heroIndex) {
+    for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
         hero* currentHero = gpGame->GetHero(player->heroes[heroIndex]);
         for (int heroSlot = 0;
              heroSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
@@ -5494,17 +5499,16 @@ long type_angelic_alliance_artifact::get_value(
             if (creature == eCreatureNone)
                 continue;
             int alignment = gpGame->getAlignment(creature);
-            if (alignment != -1 && alliedAlignments[alignment]) {
-                total += akCreatureTypeTraits[creature].AI_value
-                         * currentHero->heroArmy.numTroops[heroSlot];
-            }
+            if (alignment == -1 || !alliedAlignments[alignment])
+                continue;
+            total += akCreatureTypeTraits[creature].AI_value
+                     * currentHero->heroArmy.numTroops[heroSlot];
         }
     }
 
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        const armyGroup& townArmy =
-            static_cast<const town*>(
-                gpGame->GetTown(player->towns[townIndex]))->get_army();
+        const town* currentTown = gpGame->GetTown(player->towns[townIndex]);
+        const armyGroup& townArmy = currentTown->get_army();
         for (int townSlot = 0;
              townSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++townSlot) {
@@ -5512,15 +5516,15 @@ long type_angelic_alliance_artifact::get_value(
             if (creature == eCreatureNone)
                 continue;
             int alignment = gpGame->getAlignment(creature);
-            if (alignment != -1 && alliedAlignments[alignment]) {
-                total += akCreatureTypeTraits[creature].AI_value
-                         * townArmy.numTroops[townSlot];
-            }
+            if (alignment == -1 || !alliedAlignments[alignment])
+                continue;
+            total += akCreatureTypeTraits[creature].AI_value
+                     * townArmy.numTroops[townSlot];
         }
     }
 
-    return type_might_artifact::get_value(owner, equipped, exact)
-        + total * 5 / 100;
+    return total * 5 / 100
+        + type_might_artifact::get_value(owner, equipped, exact);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
