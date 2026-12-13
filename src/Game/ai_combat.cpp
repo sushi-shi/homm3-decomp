@@ -151,6 +151,8 @@ long type_monster_data::take_damage(long damage)
     return damage;
 }
 
+// Dead in retail (never read; SoD 3.1 /Od 0x451b20, unconfirmed in Complete):
+// the special terrain's zero before the map cell is asked.
 VA(0x00423ee0, 0x233)
 DC_ADDRESS(0x029e2c, 0x12c)
 MAC_ADDRESS(0x0263b0, 0x218)

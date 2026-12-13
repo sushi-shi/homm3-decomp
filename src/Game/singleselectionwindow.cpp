@@ -4272,6 +4272,8 @@ void TSingleSelectionWindow::GetHeaders(
     setMapHeaders(headers);
 }
 
+// Dead in retail (never read; SoD 3.1 /Od 0x678480, unconfirmed in Complete):
+// the found flag cleared ahead of the lookup that sets it.
 VA(0x00582E90, 0x2DB)
 MAC_ADDRESS(0x17ab18, 0x170)
 void TSingleSelectionWindow::setMapHeaders(
