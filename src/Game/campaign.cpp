@@ -82,9 +82,12 @@ t_campaign_type_window::t_campaign_type_window()
     int widgetId = SOD_PLATE_ID;
 
     type_func_button* plate;
-    // FLAGGED FOR CLEANUP (accepted for 100%): each plate assigned in its
-    // push_back argument; `plate = new ...; Widgets.push_back(plate);`
-    // measured 99.95% (2026-12-13).
+    // Evidence: each plate is assigned inside its push_back argument. The
+    // SoD 3.1 /Od body (0x4a10c0) gives the widget* conversion temporary its
+    // frame slot ahead of the new-expression's temporaries, which only this
+    // spelling produces; `plate = new ...; Widgets.push_back(plate);` moves
+    // it behind them (and measures 99.95% in retail). The same body copies
+    // widgetId for the Exit plate too, so that one is `widgetId++` as well.
     Widgets.push_back(plate = new type_func_button(
         534, 8, 201, 119, widgetId++,
         DATA_COMPGEN(0x00660dfc, campaignSetSodSprite, "CSSsod.def"),
@@ -115,7 +118,7 @@ t_campaign_type_window::t_campaign_type_window()
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetExitRect[0], g_campaignSetExitRect[1],
-        g_campaignSetExitRect[2], g_campaignSetExitRect[3], widgetId,
+        g_campaignSetExitRect[2], g_campaignSetExitRect[3], widgetId++,
         DATA_COMPGEN(0x00660dcc, campaignSetExitSprite, "CSSexit.def"),
         campaignSetExitHandler, 0, 1));
     plate->set_hotkey(KEYCODE_ESCAPE);

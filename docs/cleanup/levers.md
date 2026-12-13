@@ -759,13 +759,17 @@ move handles are invisible there.
 Issues #226 and #222. A libclang pass over every unit of the three images
 listed each assignment whose value is used (call argument, condition,
 initializer, operand) and each comma or assignment-valued ternary outside a
-for header. Most became plain statements at 100%; one is kept as a lever:
+for header. Most became plain statements at 100%; none is kept as a lever.
 
-- `campaign.cpp` `t_campaign_type_window` constructor: each plate is
-  assigned in its `push_back` argument. `plate = new ...;
-  Widgets.push_back(plate);` measures 99.95% (EH temporary and widget*
-  conversion temporary share one slot). The /Od SoD 3.1 body (0x4a10c0) is
-  the same for both spellings, so it does not decide.
+`campaign.cpp`'s `t_campaign_type_window` constructor assigns each plate
+inside its `push_back` argument on evidence. Under `/ZI` every temporary
+keeps its own frame slot in creation order: the SoD 3.1 /Od body (0x4a10c0)
+gives the widget* conversion temporary its slot ahead of the
+new-expression's, which only the embedded assignment produces (`homm3
+odbuild diff`'s slot map is the identity; the split spelling permutes each
+plate's three slots). `plate = new ...; Widgets.push_back(plate);` also
+measures 99.95% in retail. The same body copies `widgetId` for the Exit
+plate, so it is `widgetId++` there too (frame 0xb0, now equal).
 
 `Hero.cpp` `THero::read` keeps each custom flag (a one-bit bitfield)
 assigned in its `if` condition on evidence, not as a lever. Loki's -O0
