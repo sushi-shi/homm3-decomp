@@ -1036,20 +1036,20 @@ MAC_ADDRESS(0x1b47cc, 0x17c)
 DC_LOC(1417, 20)
 void town::update_shipyard()
 {
-    if (HasBuilding(DOCK_ID, true)) {
-        type_point point(boatX, boatY, mapZ);
+    if (!HasBuilding(DOCK_ID, true))
+        return;
+    type_point point(boatX, boatY, mapZ);
 
-        NewmapCell* cell = gpGame->get_cell(point);
-        if (!cell->is_trigger
-            || (cell->type != BOAT && cell->type != HERO)) {
-            if (HasBuilding(DOCK_WITH_BOAT_ID, false)) {
-                populationMask &= ~bitNumber[DOCK_WITH_BOAT_ID];
-                update_full_building_mask();
-            }
-        } else if (!(HasBuilding(DOCK_WITH_BOAT_ID, true))) {
-            create_building(DOCK_WITH_BOAT_ID);
+    NewmapCell* cell = gpGame->get_cell(point);
+    if (!cell->is_trigger
+        || (cell->type != BOAT && cell->type != HERO)) {
+        if (!HasBuilding(DOCK_WITH_BOAT_ID, false))
             return;
-        }
+        populationMask &= ~bitNumber[DOCK_WITH_BOAT_ID];
+        update_full_building_mask();
+    } else if (!(HasBuilding(DOCK_WITH_BOAT_ID, true))) {
+        create_building(DOCK_WITH_BOAT_ID);
+        return;
     }
 }
 
