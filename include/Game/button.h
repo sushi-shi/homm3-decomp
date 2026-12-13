@@ -181,8 +181,6 @@ public:
                      int normal, int selected);
     type_func_button(const type_icon_definition& def, int _id, handler_type handler);
     virtual int Main(message& msg);  // slot 2, retail 0x456e50
-
-    virtual ~type_func_button();  // retail 0x456db0
 };
 
 #endif  /* HOMM3_BUTTON_H */

@@ -538,22 +538,24 @@ void CAdvMgrNetMsgHandler::HandleTradeRequestMsg(CNetMsg* pNetMsg)
                            &gpGame->heroPool[pMsg->m_right.id]);
 }
 
-// The adventure manager's big zero fill, in retail's own statement
-// grouping: the ground tileset and hero sample rows share one counted loop,
-// the river and road rows are counted loops starting at index 1 (slot 0 is
-// the never-loaded "none" entry), the boat and froth rows share a second
-// counted loop, and the flag, boat-flag and looped-sample fills are counted
-// loops too; cursorIcons is the one memset. radarIcons is nulled twice -
-// both stores are retail's. map_origin is a body assignment from a
-// type_point(0,0,0) temporary, not an init-list item.
+// The adventure manager's big zero fill. Dreamcast declares only i and j;
+// the SoD body (0x424fc0) clears radarIcons before map_origin, counts the
+// river and road rows from index 1 (slot 0 is the never-loaded "none"
+// entry), and fills every array with a loop on i, the boat flags with i
+// and j. map_origin is a body assignment from a type_point(0,0,0)
+// temporary, not an init-list item. radarIcons is nulled twice.
 VA(0x00406df0, 0x1DF)
 DC_ADDRESS(0x0066f4, 0x430)
 MAC_ADDRESS(0x007024, 0x3a8)  // anchor-global
+OD_ADDRESS(0x424fc0, 0x3be)
 DC_LOC(734, 99)
 advManager::advManager()
 {
-    map_origin = type_point(0, 0, 0);
+    int i;
+    int j;
+
     radarIcons = NULL;
+    map_origin = type_point(0, 0, 0);
     scrollX = 0;
     scrollY = 0;
     animFrame = 0;
@@ -565,14 +567,14 @@ advManager::advManager()
     DebugViewAll = false;
     bHeroMoving = false;
 
-    for (int i = 0; i < kNumTerrainTypes; i++) {
+    for (i = 0; i < kNumTerrainTypes; i++) {
         groundTileset[i] = NULL;
         cursorSamples[i] = NULL;
     }
-    int river;
-    MEMSET(&riverTileset[1], 0, (kNumRiverTypes - 1) * sizeof(riverTileset[0]), river);
-    int road;
-    MEMSET(&roadTileset[1], 0, (kNumRoadTypes - 1) * sizeof(roadTileset[0]), road);
+    for (i = 1; i < kNumRiverTypes; i++)
+        riverTileset[i] = NULL;
+    for (i = 1; i < kNumRoadTypes; i++)
+        roadTileset[i] = NULL;
     borderTileset = NULL;
     arrowTileset = NULL;
     gemIcons[0] = NULL;
@@ -581,20 +583,20 @@ advManager::advManager()
     gemIcons[3] = NULL;
     starTileset = NULL;
     cloudIcons = NULL;
-    memset(cursorIcons, 0, sizeof(cursorIcons));
-    for (int boat = 0; boat < 3; boat++) {
-        boatIcons[boat] = NULL;
-        boatFrothIcons[boat] = NULL;
+    for (i = 0; i < 18; i++)
+        cursorIcons[i] = NULL;
+    for (i = 0; i < 3; i++) {
+        boatIcons[i] = NULL;
+        boatFrothIcons[i] = NULL;
     }
-    int flag;
-    MEMSET(flagIcons, 0, sizeof(flagIcons), flag);
-    for (int boatType = 0; boatType < 3; boatType++) {
-        int owner;
-        MEMSET(boatFlagIcons[boatType], 0,
-               sizeof(boatFlagIcons[boatType]), owner);
+    for (i = 0; i < kNumPlayers; i++)
+        flagIcons[i] = NULL;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < kNumPlayers; j++)
+            boatFlagIcons[i][j] = NULL;
     }
-    int looped;
-    MEMSET(loopedSample, 0, sizeof(loopedSample), looped);
+    for (i = 0; i < max_environment_sounds; i++)
+        loopedSample[i] = NULL;
     radarIcons = NULL;
     advWindow = NULL;
     pRouteArray = NULL;
@@ -2138,11 +2140,10 @@ DC_LOC(2708, 7)
 void set_town_help(char* buffer, const NewmapCell* cell)
 {
     const town* mapTown = gpGame->GetTown(cell->extraInfo);
-    const char* townTypeName = townManager::GetTownTypeName(cell->objectIndex);
-    const char* townName = mapTown->cName.c_str();
     sprintf(buffer, DATA_COMPGEN(
         0x0065f3d4, rolloverTownFormat, "%s, %s"),
-        townName, townTypeName);
+        mapTown->cName.c_str(),
+        townManager::GetTownTypeName(cell->objectIndex));
 }
 
 DC_ADDRESS(0x00b258, 0x60)
@@ -2233,6 +2234,7 @@ std::string getArmyHelpText(const armyGroup* source,
 VA(0x0040d3f0, 0x27C)
 DC_ADDRESS(0x00b3bc, 0x3cc)
 MAC_ADDRESS(0x00b2a8, 0x19c)  // anchor-callee
+OD_ADDRESS(0x42df40, 0x1a9)
 DC_LOC(2762, 64)
 static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_creature_bank_type type, long player_id, const char* separator, bool show_full_list)
 {
@@ -2242,8 +2244,7 @@ static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_cre
     if (!cell->PlayerKnowsCell(player_id)) {
         strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
     } else {
-        unsigned long testFlag = cell->extraInfo;
-        if ((testFlag & 0x02000000)
+        if (cell->creature_bank_info.empty
             || !cell->get_creature_bank().guards.HasCreatures()) {
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         } else if (show_full_list) {
@@ -2296,71 +2297,75 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
     }
 }
 
+// Dead in retail (never read; SoD 3.1 /Od 0x42e390, confirmed in Complete):
+// the local player's bit, of which only the position call survives.
+//
+// Evidence: the SoD frame holds tempText, playerBit, knows_shrine_type and
+// spell in Dreamcast's order, and the trigger test guards the rest (0x42e3c6
+// jumps to the end).
 VA(0x0040d8d0, 0x229)
 DC_ADDRESS(0x00b788, 0x1a8)
 MAC_ADDRESS(0x00b5c8, 0x1c0)
+OD_ADDRESS(0x42e370, 0x187)
 DC_LOC(2835, 36)
 static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, const char* separator_1, const char* separator_2)
 {
-    gpGame->GetLocalPlayerGamePos();
-    strcpy(buffer, gQuickViewText[cell->type]);
-    if (!cell->is_trigger)
-        return;
+    char tempText[500];
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
+    bool knows_shrine_type;
+    SpellID spell;
 
-    bool knows_shrine_type =
-        gpGame->GetInfoFlag(type, giCurPlayer);
-    if (cell->PlayerKnowsCell(giCurPlayer)) {
-        SpellID spell = cell->GetShrineSpell();
-        strcat(buffer, separator_1);
-        char tempText[500];
-        sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
-                akSpellTraits[spell].m_name);
-        strcat(buffer, tempText);
-        if (current_hero && current_hero->SpellIsAvailable(spell)) {
-            strcat(buffer, separator_2);
-            strcat(buffer,
-                   (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
+    strcpy(buffer, gQuickViewText[cell->type]);
+    if (cell->is_trigger) {
+        knows_shrine_type = gpGame->GetInfoFlag(type, giCurPlayer);
+        if (cell->PlayerKnowsCell(giCurPlayer)) {
+            spell = cell->GetShrineSpell();
+            strcat(buffer, separator_1);
+            sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
+                    akSpellTraits[spell].m_name);
+            strcat(buffer, tempText);
+            if (current_hero && current_hero->SpellIsAvailable(spell)) {
+                strcat(buffer, separator_2);
+                strcat(buffer,
+                       (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
+            }
+        } else if (knows_shrine_type) {
+            strcat(buffer, separator_1);
+            strcat(buffer, gExtraInfoText[type]);
         }
-    } else if (knows_shrine_type) {
-        strcat(buffer, separator_1);
-        strcat(buffer, gExtraInfoText[type]);
     }
 }
 
 VA(0x0040db00, 0x1BD)
 DC_ADDRESS(0x00b930, 0x17c)
 MAC_ADDRESS(0x00b788, 0x1c0)
+OD_ADDRESS(0x42e5c0, 0x14b)
 DC_LOC(2878, 35)
 static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
 {
     strcpy(buffer, gQuickViewText[TREE_OF_KNOWLEDGE]);
-    if (!cell->is_trigger)
-        return;
+    if (cell->is_trigger) {
+        int infolevel =
+            gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
+        if (cell->PlayerKnowsCell(giCurPlayer)) {
+            strcat(buffer, separator_1);
+            strcat(buffer, const_wise_tree_price_text[cell->GetTreePrice()]);
+        } else if (infolevel) {
+            strcat(buffer, separator_1);
+            strcat(buffer, gExtraInfoText[TreeOfKnowledgeInfo]);
+        }
 
-    unsigned char knowsTreeType =
-        gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
-    int infolevel = knowsTreeType;
-    if (cell->PlayerKnowsCell(giCurPlayer)) {
-        strcat(buffer, separator_1);
-        int price = cell->GetTreePrice();
-        strcat(buffer, const_wise_tree_price_text[price]);
-    } else if (infolevel) {
-        strcat(buffer, separator_1);
-        strcat(buffer, gExtraInfoText[TreeOfKnowledgeInfo]);
-    }
-
-    if (current_hero) {
-        bool visited =
-            (current_hero->TreeOfKnowledgeFlags
-             & (1UL << (static_cast<unsigned char>(cell->extraInfo)
-                        & 0x1f))) != 0;
-        strcat(buffer, separator_2);
-        if (visited)
-            strcat(buffer,
-                   (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
-        else
-            strcat(buffer,
-                   (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+        if (current_hero) {
+            bool visited = (current_hero->TreeOfKnowledgeFlags
+                            & (1 << cell->GetItemId())) != 0;
+            strcat(buffer, separator_2);
+            if (visited)
+                strcat(buffer,
+                       (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+            else
+                strcat(buffer,
+                       (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+        }
     }
 }
 
@@ -2450,33 +2455,31 @@ static void set_windmill_help_text(
 VA(0x0040dcc0, 0x1E4)
 DC_ADDRESS(0x00bd84, 0x128)
 MAC_ADDRESS(0x00bd70, 0x1a4)
+OD_ADDRESS(0x42eb80, 0x148)
 DC_LOC(3002, 29)
 static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
 {
+    char tempText[50];
+    TSecondarySkill skill;
+
     strcpy(buffer, gQuickViewText[WITCH_HUT]);
-    if (!cell->is_trigger)
-        return;
-
-    if ((cell->extraInfo & WitchHutNoSkillMask) == WitchHutNoSkillMask)
-        return;
-
-    if (cell->PlayerKnowsCell(giCurPlayer)) {
-        int skill = cell->get_witch_skill();
-        strcat(buffer, separator_1);
-        char tempText[50];
-        sprintf(tempText,
-                (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
-                akSSkillTraits[skill].m_name);
-        strcat(buffer, tempText);
-        if (current_hero
-            && current_hero->get_secondary_skill(TSecondarySkill(skill))) {
-            strcat(buffer, separator_2);
-            strcat(buffer, (*GameText)[
-                GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
+    if (cell->is_trigger && cell->get_witch_skill() != eSecSkillNone) {
+        if (cell->PlayerKnowsCell(giCurPlayer)) {
+            skill = cell->get_witch_skill();
+            strcat(buffer, separator_1);
+            sprintf(tempText,
+                    (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
+                    akSSkillTraits[skill].m_name);
+            strcat(buffer, tempText);
+            if (current_hero && current_hero->SSLevel[skill]) {
+                strcat(buffer, separator_2);
+                strcat(buffer, (*GameText)[
+                    GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
+            }
+        } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
+            strcat(buffer, separator_1);
+            strcat(buffer, gExtraInfoText[WitchHutInfo]);
         }
-    } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
-        strcat(buffer, separator_1);
-        strcat(buffer, gExtraInfoText[WitchHutInfo]);
     }
 }
 
@@ -2497,6 +2500,7 @@ type_cell_adjuster::type_cell_adjuster()
 VA(0x0040af60, 0x4A)
 DC_ADDRESS(0x00bec8, 0x54)
 MAC_ADDRESS(0x00bf28, 0x54)
+OD_ADDRESS(0x42a700, 0x1b)
 DC_LOC(3064, 3)
 type_cell_adjuster::~type_cell_adjuster()
 {
@@ -2564,6 +2568,7 @@ void type_cell_adjuster::restore_cell()
 VA(0x0040b0e0, 0x64)
 DC_ADDRESS(0x00c094, 0xa6)
 MAC_ADDRESS(0x00c154, 0x94)
+OD_ADDRESS(0x42a9c0, 0xa2)
 DC_LOC(3130, 14)
 void advManager::DrawRolloverText(char* text)
 {
@@ -2573,10 +2578,11 @@ void advManager::DrawRolloverText(char* text)
     advWindow->DrawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
                             TAdventureMapWindow::ROLLOVER_ID);
 
-    widget* rollover = advWindow->RolloverWidget;
-    gpWindowManager->UpdateScreen(advWindow->x + rollover->x,
-                                  advWindow->y + rollover->y,
-                                  rollover->width, rollover->height);
+    gpWindowManager->UpdateScreen(
+        advWindow->RolloverWidget->x + advWindow->x,
+        advWindow->RolloverWidget->y + advWindow->y,
+        advWindow->RolloverWidget->width,
+        advWindow->RolloverWidget->height);
 }
 
 // Source facts this body keeps:
@@ -2648,19 +2654,20 @@ void advManager::DrawRolloverText(char* text)
 VA(0x0040b150, 0x229C)
 DC_ADDRESS(0x00c13c, 0x2c40)
 MAC_ADDRESS(0x00c1e8, 0x1eb4)  // anchor-global
+OD_ADDRESS(0x42aa90, 0x296e)
 DC_LOC(3146, 1237)
 void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
 {
     if (advWindow->chatEdit->focus)
         return;
 
-    int visited;
-    playerData* player;
-    int iThisPlayer;
-    hero* currHero = NULL;
     char tempText[500];
-    int playerbit;
+    hero* currHero = NULL;
     int infolevel;
+    int visited;
+    int iThisPlayer;
+    playerData* player;
+    int playerbit;
 
     iThisPlayer = gpGame->GetLocalPlayerGamePos();
     player = gpGame->GetLocalPlayer();
@@ -3009,8 +3016,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->flags & hero::HERO_FLAG_IDOL_MORALE)
-                    + (currHero->flags & hero::HERO_FLAG_IDOL_LUCK);
+                visited = (currHero->flags & hero::HERO_FLAG_IDOL_LUCK)
+                    + (currHero->flags & hero::HERO_FLAG_IDOL_MORALE);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
@@ -3201,13 +3208,13 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         if (testCell->is_trigger) {
             // DC 3918 calls GetArmyName(type, 2); retail expands the same
             // bounds check and plural-name selection. Preserve that helper.
-            const char* creatureName = GetArmyName(testCell->objectIndex, 2);
             // Mac d588..d594 reads the low twelve-bit monster quantity;
             // DC 3918 and retail retain its dword mask. Use the named view.
+            // SoD 0x42c3bf passes the name straight to sprintf (no local).
             sprintf(gText, DATA_COMPGEN(
                 0x00660344, rolloverMonsterFormat, "%s %s"),
                 armyGroup::GetArmySizeName(testCell->monster_info.qty, 1),
-                creatureName);
+                GetArmyName(testCell->objectIndex, 2));
         }
         break;
     }
@@ -3380,8 +3387,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
-                    + (currHero->flags & hero::HERO_FLAG_VISITED_TEMPLE);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_TEMPLE)
+                    + (currHero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
@@ -3524,6 +3531,8 @@ MAC_ADDRESS(0x00e09c, 0x368)  // anchor-callee
 DC_LOC(4385, 124)
 int advManager::ProcessWaitingHover(int mouseX, int mouseY)
 {
+    NewmapCell* currCell;
+
     if (InMapArea(mouseX, mouseY)) {
         int rx = mouseX / 32;
         int ry = mouseY / 32;
@@ -3536,46 +3545,48 @@ int advManager::ProcessWaitingHover(int mouseX, int mouseY)
 
         int thisPlayerBit = 1 << gpGame->GetLocalPlayerGamePos();
         playerData* thisPlayer = gpGame->GetLocalPlayer();
-        if (last_map_hover.is_valid()
-            && (GetMapExtra(last_map_hover) & thisPlayerBit)
-            && (thisPlayer->currHero == -1
-                || gpGame->GetHero(thisPlayer->currHero)->mapZ
-                    == map_origin.z)) {
-            NewmapCell* currCell = GetCell(get_mouse_map_point());
-
-            // rx/ry, NOT mouseX/mouseY: the /32 cell coordinates, exactly as
-            // ProcessHover does.
-            SetRolloverText(currCell, rx, ry);
-            switch (currCell->type) {
-            case TOWN: {
-                class town* town = gpGame->GetTown(currCell->extraInfo);
-                if (gpGame->IsLocalHuman(town->playerOwner)) {
-                    advCommand = thisPlayer->currTown == -1
-                        ? ADV_COMMAND_SELECT_TOWN
-                        : ADV_COMMAND_VIEW_TOWN;
-                    gpMouseManager->SetPointer(
-                        ADV_TOWN_INFO_POINTER, mouseManager::ADVENTURE_SET);
-                    return 1;
-                }
-                break;
-            }
-            case HERO: {
-                class hero* hero = gpGame->GetHero(currCell->extraInfo);
-                if (gpGame->IsLocalHuman(hero->playerOwner)
-                    && hero->playerOwner == giCurPlayer) {
-                    gpMouseManager->SetPointer(
-                        ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
-                    advCommand = thisPlayer->currHero == -1
-                        ? ADV_COMMAND_SELECT_HERO
-                        : ADV_COMMAND_VIEW_HERO;
-                    return 1;
-                }
-                break;
-            }
-            }
-        } else {
+        if (!(last_map_hover.is_valid()
+              && (GetMapExtra(last_map_hover) & thisPlayerBit)
+              && (thisPlayer->currHero == -1
+                  || gpGame->GetHero(thisPlayer->currHero)->mapZ
+                      == map_origin.z))) {
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             return 1;
+        }
+
+        currCell = GetCell(get_mouse_map_point());
+
+        // rx/ry, NOT mouseX/mouseY: the /32 cell coordinates, exactly as
+        // ProcessHover does.
+        SetRolloverText(currCell, rx, ry);
+        class town* town = NULL;
+        class hero* hero = NULL;
+        switch (currCell->type) {
+        case TOWN:
+            town = gpGame->GetTown(currCell->extraInfo);
+            if (gpGame->IsLocalHuman(town->playerOwner)) {
+                if (thisPlayer->currTown == -1)
+                    advCommand = ADV_COMMAND_SELECT_TOWN;
+                else
+                    advCommand = ADV_COMMAND_VIEW_TOWN;
+                gpMouseManager->SetPointer(
+                    ADV_TOWN_INFO_POINTER, mouseManager::ADVENTURE_SET);
+                return 1;
+            }
+            break;
+        case HERO:
+            hero = gpGame->GetHero(currCell->extraInfo);
+            if (gpGame->IsLocalHuman(hero->playerOwner)
+                && hero->playerOwner == giCurPlayer) {
+                gpMouseManager->SetPointer(
+                    ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
+                if (thisPlayer->currHero == -1)
+                    advCommand = ADV_COMMAND_SELECT_HERO;
+                else
+                    advCommand = ADV_COMMAND_VIEW_HERO;
+                return 1;
+            }
+            break;
         }
 
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -4080,6 +4091,7 @@ void advManager::DrawAdventureMapGems()
 VA(0x0040f3f0, 0x47D)
 DC_ADDRESS(0x010788, 0x514)
 MAC_ADDRESS(0x00f948, 0x5e0)
+OD_ADDRESS(0x430a50, 0x59a)
 DC_LOC(5026, 194)
 void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, bool bUpdateBottomView)
 {
@@ -4096,17 +4108,16 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
             return;
     }
 
-    if (gbAllBlack) {
-        start_y = 0;
-        start_x = 0;
-    }
+    if (gbAllBlack)
+        start_x = start_y = 0;
 
+    gpMouseManager->Disable();
     cursorDrawn = 0;
 
-    int drawheight = COMPLETE_DRAW_LAST_Y;
-    int drawwidth = COMPLETE_DRAW_LAST_X;
     int x;
     int y;
+    int drawwidth = COMPLETE_DRAW_LAST_X;
+    int drawheight = COMPLETE_DRAW_LAST_Y;
 
     for (y = -1; y <= drawheight; ++y) {
         for (x = -1; x <= drawwidth; ++x)
@@ -4169,13 +4180,13 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
     DrawAdventureMapGems();
 
     if (DebugShowFPS) {
+        const int frameCount = COMPLETE_DRAW_FPS_FRAME_COUNT;
         if (g_completeDrawFpsFrame >= 0) {
             unsigned long currentTime = GameTime::Get();
             g_completeDrawFrameTicks[g_completeDrawFpsFrame] =
-                currentTime - g_lastFrameTicks;
+                GameTime::Elapsed(currentTime, g_lastFrameTicks);
             int elapsedTime = 0;
-            for (int frame = 0; frame < COMPLETE_DRAW_FPS_FRAME_COUNT;
-                 ++frame)
+            for (int frame = 0; frame < frameCount; frame++)
                 elapsedTime += g_completeDrawFrameTicks[frame];
             sprintf(g_frameRateText, "FPS: %10.2f",
                     100.0 / (elapsedTime * 0.001));
@@ -4184,8 +4195,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
             g_lastFrameTicks = GameTime::Get();
         }
 
-        g_completeDrawFpsFrame = (g_completeDrawFpsFrame + 1)
-                                % COMPLETE_DRAW_FPS_FRAME_COUNT;
+        g_completeDrawFpsFrame = (g_completeDrawFpsFrame + 1) % frameCount;
         chatMan.ClearChat();
         chatMan.AddChat(g_frameRateText);
     }
@@ -4196,6 +4206,8 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
         chatMan.UpdateWidget(advWindow->ChatTextWidget, true, 20);
         advWindow->DrawChatText(false);
     }
+
+    gpMouseManager->Enable();
 
     if (bUpdateBottomView)
         UpdBottomView(false, true, true);
@@ -4280,6 +4292,7 @@ int advManager::GetCloudLookup(int srcX, int srcY, int z)
 VA(0x0040fb30, 0x167)
 DC_ADDRESS(0x0110c0, 0x176)
 MAC_ADDRESS(0x010290, 0x13c)
+OD_ADDRESS(0x431760, 0x15c)
 DC_LOC(5573, 38)
 bool advManager::ScanForHeroOrBoat(int srcX, int srcY, int z,
                                    unsigned short type,
@@ -4288,14 +4301,14 @@ bool advManager::ScanForHeroOrBoat(int srcX, int srcY, int z,
     if (gbDrawingPuzzle)
         return false;
 
-    int partNum = 0;
+    NewmapCell* tempCell;
     bool found = false;
+    int partNum = 0;
     for (int cy = 0; cy < 2; ++cy) {
         for (int cx = -1; cx < 2; ++cx) {
             if (srcX + cx >= 0 && srcY + cy >= 0
                 && srcX + cx < MAP_WIDTH && srcY + cy < MAP_HEIGHT) {
-                NewmapCell* tempCell =
-                    GetCell(type_point(srcX + cx, srcY + cy, z));
+                tempCell = GetCell(type_point(srcX + cx, srcY + cy, z));
                 if (tempCell->type == type && tempCell->is_trigger
                     && tempCell->extraInfo != ~0UL) {
                     parts[partNum].IsValid = true;
@@ -6068,25 +6081,23 @@ void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
 VA(0x004137c0, 0x25A0)
 DC_ADDRESS(0x015fdc, 0x2c50)
 MAC_ADDRESS(0x0145e8, 0x1fe0)  // linkorder
+OD_ADDRESS(0x437380, 0x2ca1)
 DC_LOC(7543, 1271)
 void advManager::QuickInfo(int cellX, int cellY, int z)
 {
     // DC records tempText[500]. Retail bases it at [ebp-0x238] with
     // separate dwords beginning at [ebp-0x44], exactly 500 bytes later.
-    // The shared display locals retain the DC declaration order and types.
-    unsigned long testFlag;
-    int width;
-    int visited;
-    NewmapCell* testCell;
-    playerData* player;
-    long x;
-    hero* currHero;
-    long y;
-    int iPlayer;
+    // The SoD frame gives the declaration order (tempText at -0x204 down to
+    // testFlag at -0x224, the popup's size and position after debugText).
     char tempText[500];
-    int playerBit;
-    int height;
+    hero* currHero;
     int infolevel;
+    int visited;
+    playerData* player;
+    int iPlayer;
+    int playerBit;
+    NewmapCell* testCell;
+    unsigned long testFlag;
 
     // DC7545, 7561 and 7563 record these initial stores; release drops
     // them because every path assigns the locals again.
@@ -6510,9 +6521,9 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->flags
-                                   & hero::HERO_FLAG_IDOL_MORALE)
-                            + (currHero->flags & hero::HERO_FLAG_IDOL_LUCK);
+                        visited = (currHero->flags & hero::HERO_FLAG_IDOL_LUCK)
+                            + (currHero->flags
+                               & hero::HERO_FLAG_IDOL_MORALE);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -7067,10 +7078,12 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         strcat(gText, debugText);
     }
 
+    int width;
+    int height;
     get_quickview_size(gText, &width, &height);
 
-    x = cellX * 32;
-    y = cellY * 32;
+    long x = cellX * 32;
+    long y = cellY * 32;
     if (x < ADVENTURE_VIEW_LEFT)
         x = ADVENTURE_VIEW_LEFT;
     if (y < ADVENTURE_VIEW_TOP)
@@ -7144,17 +7157,18 @@ void advManager::OverrideBottomView(advManager::EBottomViewType view, int time)
 VA(0x00415de0, 0x140)
 DC_ADDRESS(0x018d38, 0x210)
 MAC_ADDRESS(0x0166b0, 0x1b4)
+OD_ADDRESS(0x43ac90, 0x1f2)
 DC_LOC(8864, 68)
 void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate)
 {
+    int bChanged = 0;
+
     if (BottomViewOverride == BVTYPE_HOLD)
         return;
 
-    unsigned long deadline = BottomViewOverrideEndTime;
-    if (GameTime::IsPast(deadline))
+    if (GameTime::IsPast(BottomViewOverrideEndTime))
         BottomViewOverride = BVTYPE_NONE;
 
-    int bChanged = 0;
     if (BottomViewOverride != BVTYPE_NONE) {
         switch (BottomViewOverride) {
         case BVTYPE_NEW_TURN:
@@ -7176,15 +7190,14 @@ void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate
             bChanged = UpdBottomViewTown(force_update);
             break;
         }
-    } else if (gpCurPlayer->IsLocalHuman() && !gbAllBlack) {
-        if (gpGame->GetCurrHeroId() != -1)
-            bChanged = UpdBottomViewHero(force_update);
-        else if (gpGame->GetCurrTownId() != -1)
-            bChanged = UpdBottomViewTown(force_update);
-        else
-            bChanged = UpdBottomViewNewTurn(force_update);
-    } else {
+    } else if (!gpCurPlayer->IsLocalHuman() || gbAllBlack) {
         bChanged = UpdBottomViewEnemyTurn(force_update);
+    } else if (gpGame->GetCurrHeroId() != -1) {
+        bChanged = UpdBottomViewHero(force_update);
+    } else if (gpGame->GetCurrTownId() != -1) {
+        bChanged = UpdBottomViewTown(force_update);
+    } else {
+        bChanged = UpdBottomViewNewTurn(force_update);
     }
 
     if (bChanged && bDrawWindow)
@@ -7351,13 +7364,15 @@ MAC_ADDRESS(0x016d58, 0xcc)
 DC_LOC(9063, 17)
 static TSkillMastery get_identify_level(type_point point)
 {
-    TSkillMastery result = eMasteryInvalid;
     const playerData& player = gpGame->player[giCurWatchPlayer];
+    long i;
+    TSkillMastery result = eMasteryInvalid;
 
-    for (long i = 0; i < player.numHeroes; i++) {
+    for (i = 0; i < player.numHeroes; i++) {
         hero* const this_hero = gpGame->GetHero(player.heroes[i]);
-        if (this_hero->getIdentifyLevel() > result
-            && this_hero->IsInIdentifyRange(point))
+        if (this_hero->getIdentifyLevel() <= result)
+            continue;
+        if (this_hero->IsInIdentifyRange(point))
             result = this_hero->getIdentifyLevel();
     }
     return result;
@@ -7368,16 +7383,16 @@ static TSkillMastery get_identify_level(type_point point)
 VA(0x00416590, 0x210)
 DC_ADDRESS(0x0194bc, 0x1b8)
 MAC_ADDRESS(0x016e24, 0x1e8)
+OD_ADDRESS(0x43b700, 0x15e)
 DC_LOC(9085, 25)
 void advManager::HeroQuickView(int heroId, int x, int y,
                                bool display_drop_shadow)
 {
     hero* thisHero = gpGame->GetHero(heroId);
-    type_point heroPoint = thisHero->get_location();
-
-    TSkillMastery identify_level = get_identify_level(heroPoint);
-
+    TSkillMastery identify_level =
+        get_identify_level(thisHero->get_location());
     TQuickHeroWindow::TViewLevel view_level;
+
     if (gpGame->OnSameTeam(thisHero->playerOwner, gpGame->GetLocalPlayerGamePos())
         || identify_level >= eMasteryAdvanced || DebugViewAll)
         view_level = TQuickHeroWindow::ViewAll;
@@ -7386,10 +7401,10 @@ void advManager::HeroQuickView(int heroId, int x, int y,
 
     TQuickHeroWindow infowin(thisHero, view_level);
     infowin.x = limit(infowin.width / 2, x,
-                     WINDOW_SCREEN_WIDTH - 1 - infowin.width / 2)
+                     WINDOW_SCREEN_WIDTH - infowin.width / 2 - 1)
                - infowin.width / 2;
     infowin.y = limit(infowin.height / 2, y,
-                     WINDOW_SCREEN_HEIGHT - 1 - infowin.height / 2)
+                     WINDOW_SCREEN_HEIGHT - infowin.height / 2 - 1)
                - infowin.height / 2;
     if (!display_drop_shadow)
         infowin.type &= ~heroWindow::DROP_SHADOW;
@@ -7409,6 +7424,7 @@ const char* GetBuildingName(int townType, int buildingId);
 VA(0x004167a0, 0x7DB)
 DC_ADDRESS(0x019674, 0x668)
 MAC_ADDRESS(0x01700c, 0x638)  // anchor-callee
+OD_ADDRESS(0x43b9c0, 0x569)
 DC_LOC(9115, 122)
 void advManager::TownQuickView(int townId, int x, int y,
                                bool display_drop_shadow)
@@ -7419,11 +7435,14 @@ void advManager::TownQuickView(int townId, int x, int y,
     int iPlayer = gpGame->GetLocalPlayerGamePos();
     town* const thisTown = gpGame->GetTown(townId);
     TSkillMastery identify_level = get_identify_level(thisTown->get_location());
+    TQuickTownWindow::TViewLevel view_level;
 
     if (DebugViewAll && thisTown->playerOwner != giCurPlayer) {
         std::string msg;
-        playerData& enemy_player = gpGame->player[thisTown->playerOwner];
+        long i;
         bool first = true;
+        playerData& enemy_player = gpGame->player[thisTown->playerOwner];
+        int building;
 
         msg = thisTown->cName;
         msg += "\n\n";
@@ -7433,7 +7452,6 @@ void advManager::TownQuickView(int townId, int x, int y,
             first = false;
         }
 
-        long i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             if (thisTown->get_army().armies[i] != eCreatureNone) {
                 if (!first)
@@ -7449,10 +7467,9 @@ void advManager::TownQuickView(int townId, int x, int y,
         if (!first)
             msg += "\n\n";
         first = true;
-        for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-            type_building_id building = type_building_id(i);
+        for (building = 0; building < MAX_BUILDING_TYPE; building++) {
             if (thisTown->HasBuilding(building, false)
-                    && thisTown->is_legal_building(building)) {
+                && thisTown->is_legal_building(type_building_id(building))) {
                 if (!first)
                     msg += ", ";
                 first = false;
@@ -7487,23 +7504,22 @@ void advManager::TownQuickView(int townId, int x, int y,
         return;
     }
 
-    TQuickTownWindow::TViewLevel view_level;
     if (gpGame->OnSameTeam(thisTown->playerOwner, iPlayer)
         || identify_level == eMasteryExpert)
         view_level = TQuickTownWindow::ViewAll;
     else if (gpGame->GetNumThievesGuilds(iPlayer) >= 2)
         view_level = TQuickTownWindow::ViewArmySizes;
+    else if (gpGame->GetNumThievesGuilds(iPlayer) >= 1)
+        view_level = TQuickTownWindow::ViewArmyTypes;
     else
-        view_level = gpGame->GetNumThievesGuilds(iPlayer) >= 1
-                    ? TQuickTownWindow::ViewArmyTypes
-                    : TQuickTownWindow::ViewNone;
+        view_level = TQuickTownWindow::ViewNone;
 
     TQuickTownWindow infowin(thisTown, view_level);
     infowin.x = limit(infowin.width / 2, x,
-                     WINDOW_SCREEN_WIDTH - 1 - infowin.width / 2)
+                     WINDOW_SCREEN_WIDTH - infowin.width / 2 - 1)
                - infowin.width / 2;
     infowin.y = limit(infowin.height / 2, y,
-                     WINDOW_SCREEN_HEIGHT - 1 - infowin.height / 2)
+                     WINDOW_SCREEN_HEIGHT - infowin.height / 2 - 1)
                - infowin.height / 2;
     if (!display_drop_shadow)
         infowin.type &= ~heroWindow::DROP_SHADOW;
@@ -7713,6 +7729,7 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
 VA(0x00417680, 0x1AF)
 DC_ADDRESS(0x01a520, 0x13c)
 MAC_ADDRESS(0x017e58, 0x14c)
+OD_ADDRESS(0x43cb50, 0xeb)
 DC_LOC(9434, 39)
 void advManager::DemobilizeCurrHero(bool waitingPlayer,
                                     bool draw_changes)
@@ -7731,8 +7748,7 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
     StopCursor(true);
     curr->obscure_cell();
 
-    type_point point = curr->get_location();
-    NewmapCell* cell = GetCell(point);
+    NewmapCell* cell = GetCell(curr->get_location());
 
     curr->facing = cursorDirection;
     cursorVisible = false;
@@ -8652,13 +8668,13 @@ void advManager::ScreenScroll(int iDir, int bChangeMouse)
 VA(0x00419820, 0x169)
 DC_ADDRESS(0x01cb08, 0x1f0)
 MAC_ADDRESS(0x019e50, 0x1a0)
+OD_ADDRESS(0x43f7f0, 0x1d5)
 DC_LOC(10696, 58)
 void advManager::CheckScreenScroll()
 {
-    const int noScrollDirection = 100;
-    int direction = noScrollDirection;
     int rx;
     int ry;
+    int direction = 100;
     gpMouseManager->MouseCoords(rx, ry);
 
     if (rx >= 0 && rx < WINDOW_SCREEN_WIDTH && ry >= 0
@@ -8683,21 +8699,23 @@ void advManager::CheckScreenScroll()
             direction = ADV_SCROLL_SOUTH - ADV_SCROLL_POINTER;
         }
     }
-    if (direction != noScrollDirection) {
+    if (direction != 100) {
         unsigned long curTime = GameTime::Get();
-        if (curTime - g_lastMapScrollTime < 70)
-            return;
-        g_lastMapScrollTime += 70;
-        if (curTime - g_lastMapScrollTime >= 70)
-            g_lastMapScrollTime = curTime - 70;
+        if (curTime - g_lastMapScrollTime >= 70) {
+            g_lastMapScrollTime += 70;
+            if (curTime - g_lastMapScrollTime >= 70)
+                g_lastMapScrollTime = curTime - 70;
 
-        int oldMapOriginX = map_origin.x;
-        int oldMapOriginY = map_origin.y;
-        ScreenScroll(direction, 1);
-        if (gpMouseManager->GetFrame() >= ADV_SCROLL_POINTER
-            && gpMouseManager->GetFrame() <= ADV_SCROLL_NORTHWEST
-            && oldMapOriginX == map_origin.x && oldMapOriginY == map_origin.y)
-            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            int oldMapOriginX = map_origin.x;
+            int oldMapOriginY = map_origin.y;
+            ScreenScroll(direction, 1);
+            if (gpMouseManager->GetFrame() >= ADV_SCROLL_POINTER
+                && gpMouseManager->GetFrame() <= ADV_SCROLL_NORTHWEST
+                && oldMapOriginX == map_origin.x
+                && oldMapOriginY == map_origin.y)
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER,
+                                           mouseManager::ADVENTURE_SET);
+        }
     } else {
         g_lastMapScrollTime = GameTime::Get();
     }
@@ -8713,13 +8731,14 @@ int advManager::MouseInScrollZone()
     int rx;
     int ry;
     gpMouseManager->MouseCoords(rx, ry);
-    if (rx < 0 || rx >= WINDOW_SCREEN_WIDTH || ry < 0
-        || ry >= WINDOW_SCREEN_HEIGHT)
-        return 0;
-    if (rx >= advManager::HOVER_SCROLL_MARGIN && rx <= advManager::HOVER_SCROLL_RIGHT
-        && ry >= advManager::HOVER_SCROLL_MARGIN && ry <= advManager::HOVER_SCROLL_BOTTOM)
-        return 0;
-    return 1;
+    if (rx >= 0 && rx < WINDOW_SCREEN_WIDTH && ry >= 0
+        && ry < WINDOW_SCREEN_HEIGHT
+        && (rx < advManager::HOVER_SCROLL_MARGIN
+            || rx > advManager::HOVER_SCROLL_RIGHT
+            || ry < advManager::HOVER_SCROLL_MARGIN
+            || ry > advManager::HOVER_SCROLL_BOTTOM))
+        return 1;
+    return 0;
 }
 
 // Dreamcast advmgr.cpp:10782/10785/10830/10836 calls GetCurrTownId,
@@ -8727,6 +8746,7 @@ int advManager::MouseInScrollZone()
 VA(0x00419990, 0x2E3)
 DC_ADDRESS(0x01cd68, 0x352)
 MAC_ADDRESS(0x01a074, 0x2d4)
+OD_ADDRESS(0x43fad0, 0x36d)
 DC_LOC(10778, 62)
 void advManager::SetInitialMapOrigin()
 {
@@ -8742,9 +8762,11 @@ void advManager::SetInitialMapOrigin()
     } else {
         // Both arms above already took the local-human case, so this
         // always selects the local player.
-        playerData* usePlayer = gpCurPlayer->IsLocalHuman()
-                                 ? gpCurPlayer
-                                 : gpGame->GetLocalPlayer();
+        playerData* usePlayer;
+        if (gpCurPlayer->IsLocalHuman())
+            usePlayer = gpCurPlayer;
+        else
+            usePlayer = gpGame->GetLocalPlayer();
         if (usePlayer->numHeroes > 0) {
             // The hero pool is indexed directly, without getHero's -1 guard.
             hero* currHero = &gpGame->heroPool[usePlayer->heroes[0]];
@@ -8779,6 +8801,7 @@ void advManager::SetInitialMapOrigin()
 VA(0x00419c80, 0x171)
 DC_ADDRESS(0x01d0bc, 0x250)
 MAC_ADDRESS(0x01a348, 0x170)
+OD_ADDRESS(0x43ff80, 0x1d6)
 DC_LOC(10842, 54)
 void PopupPlayerTurnInfo()
 {
@@ -8789,35 +8812,37 @@ void PopupPlayerTurnInfo()
     SetForegroundWindow(hwndApp);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
-    if (!gpCurPlayer->IsLocalHuman())
-        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, -1);
+    // Dreamcast 10852..10857 and SoD 0x43ffe4 keep an empty arm for the
+    // local human; the override's time is never read for BVTYPE_NONE.
+    if (gpCurPlayer->IsLocalHuman()) {
+    } else {
+        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, 9999999);
+    }
 
     gpSoundManager->m_playSounds = 1;
     SAMPLE2 sample2 = LoadPlaySample("SysMsg.wav");
 
     if (!gbGoSolo) {
         char cText[256];
-        const char* format =
-            (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT];
-        sprintf(cText, format, gpGame->GetLocalPlayer()->GetName());
+        sprintf(cText, (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT],
+                gpGame->GetLocalPlayer()->GetName());
 
-        int dialogReturn;
-        do {
+        while (true) {
             NormalDialogTimeOut(cText, NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
                                 RES_COLOR, gpGame->GetLocalPlayerGamePos(),
                                 -1, 0, -1, -1, 0);
-            dialogReturn = gpWindowManager->dialogReturn;
-            if (dialogReturn == DIALOG_RETURN_TIMEOUT) {
-                if (IsIconic(hwndApp))
-                    ShowWindow(hwndApp, SW_RESTORE);
-                SetForegroundWindow(hwndApp);
-                Sleep(500);
-                // Windows replays the notification after a timed-out dialog
-                // (Mac has only the initial LoadPlaySample call).
-                sample2 = LoadPlaySample("SysMsg.wav");
-            }
-        } while (dialogReturn == DIALOG_RETURN_TIMEOUT
-                 && !g_turnDuration.IsExpired());
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
+                break;
+            if (IsIconic(hwndApp))
+                ShowWindow(hwndApp, SW_RESTORE);
+            SetForegroundWindow(hwndApp);
+            Sleep(500);
+            // Windows replays the notification after a timed-out dialog
+            // (Mac has only the initial LoadPlaySample call).
+            sample2 = LoadPlaySample("SysMsg.wav");
+            if (g_turnDuration.IsExpired())
+                break;
+        }
 
         ClearMemSample(sample2);
     }
@@ -9052,6 +9077,7 @@ void advManager::EnableButtons()
 VA(0x0041a460, 0x1FB)
 DC_ADDRESS(0x01dc24, 0x1be)
 MAC_ADDRESS(0x01aed0, 0x300)
+OD_ADDRESS(0x440c20, 0x276)
 DC_LOC(11125, 28)
 bool advManager::FindAdjacentMonster(type_point point, type_point& result, type_point excluded)
 {
@@ -9067,23 +9093,27 @@ bool advManager::FindAdjacentMonster(type_point point, type_point& result, type_
     rect.right = min(MAP_WIDTH, point.x + 2);
     rect.bottom = min(MAP_HEIGHT, point.y + 2);
 
-    map_cell = map->cell(point.x, point.y, point.z);
+    map_cell = map->cell(point);
     bool centerIsWater = map_cell->GroundSet == eTerrainWater;
-    if (map_cell->cell_is_trigger()
-        && !akAdvObjectTypeTraits[map_cell->get_map_object()].m_approachFromAnyDirection)
-        rect.top = point.y;
+    if (map_cell->cell_is_trigger()) {
+        TAdventureObjectType objectType = map_cell->get_map_object();
+        if (!akAdvObjectTypeTraits[objectType].m_approachFromAnyDirection)
+            rect.top = point.y;
+    }
 
     for (x = rect.left; x < rect.right; ++x) {
         for (y = rect.top; y < rect.bottom; ++y) {
             map_cell = map->cell(x, y, point.z);
-            if (map_cell->type == MONSTER && map_cell->is_trigger
-                && (map_cell->GroundSet == eTerrainWater) == centerIsWater
-                && (x != excluded.x || y != excluded.y
-                    || point.z != excluded.z)) {
-                result.x = x;
-                result.y = y;
-                result.z = point.z;
-                return true;
+            if (map_cell->type == MONSTER && map_cell->is_trigger) {
+                if ((map_cell->GroundSet == eTerrainWater) != centerIsWater)
+                    continue;
+                if (x != excluded.x || y != excluded.y
+                    || point.z != excluded.z) {
+                    result.x = x;
+                    result.y = y;
+                    result.z = point.z;
+                    return true;
+                }
             }
         }
     }
@@ -9326,15 +9356,15 @@ bool advManager::DoSystemOptions()
 VA(0x0041adb0, 0x25F)
 DC_ADDRESS(0x01e86c, 0x30c)
 MAC_ADDRESS(0x01bab4, 0x244)
+OD_ADDRESS(0x441aa0, 0x258)
 DC_LOC(11444, 55)
 int advManager::MoreTreesNear(type_point point)
 {
-    RECT rect;
     const int RADIUS = 3;
     int numTrees = 0;
     int numMountains = 0;
     int numDeadTrees = 0;
-    type_point pt;
+    RECT rect;
 
     // dc 0x1e86c rows 11452-11455 name the callees outright: `max` and
     // `min`, the includes.h by-value int wrappers, not the const-ref
@@ -9344,11 +9374,11 @@ int advManager::MoreTreesNear(type_point point)
     rect.left = max(point.x - RADIUS, 0);
     rect.right = min(point.x + RADIUS + 1, MAP_WIDTH);
 
+    type_point pt;
     pt.z = point.z;
     for (pt.y = rect.top; pt.y < rect.bottom; pt.y++) {
         for (pt.x = rect.left; pt.x < rect.right; pt.x++) {
-            NewmapCell* cell = GetCell(pt);
-            switch (cell->type) {
+            switch (GetCell(pt)->type) {
             case TERRAIN_BRUSH:
             case TERRAIN_BUSH:
             case TERRAIN_OAK_TREE:
@@ -9385,16 +9415,17 @@ MAC_ADDRESS(0x01bcf8, 0x34)
 DC_LOC(11501, 4)
 unsigned short advManager::GetRouteArray(int x, int y, int z)
 {
-    return pRouteArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+    return pRouteArray[x + y * MAP_WIDTH + z * MAP_WIDTH * MAP_HEIGHT];
 }
 
 VA(0x0041b010, 0x27)
 DC_ADDRESS(0x01ebb8, 0x3c)
 MAC_ADDRESS(0x01bd2c, 0x34)
+OD_ADDRESS(0x441df0, 0x40)
 DC_LOC(11507, 4)
 unsigned short* advManager::GetRouteArrayPtr(int x, int y, int z)
 {
-    return &pRouteArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+    return &pRouteArray[x + y * MAP_WIDTH + z * MAP_WIDTH * MAP_HEIGHT];
 }
 
 VA(0x0041b040, 0x9A)
