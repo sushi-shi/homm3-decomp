@@ -1225,3 +1225,20 @@ each needs its own VC6 pass):
   (`& 0x200`).
 - `button::initialize` stores the highlighted frame ahead of the normal
   one in SoD; ours follows the Mac body.
+
+### File-static helpers behind their first caller (ai_player, 2026-12-13)
+
+SoD emits `find_all_destinations` (0x45f130), `mark_destinations`
+(0x45f6e0), `check_holy_grail` (0x45fcb0), `mark_strategic_map`
+(0x45ff60), `net_value_of_location` (0x460850) and `unblock_lith`
+(0x460c90) behind `AI_choose_destination` (0x45e9e0). That is the
+[needed-and-lowest-offset rule](../vc6/emission-order.md) applied to
+statics defined in Dreamcast line order (3044, 3164, 3225, 3390, 3498,
+3573) ahead of their caller at 3645: the first one needed comes out
+first and each later one in definition order. With the definitions in
+that order both unpaired bodies pair and Complete's order is unchanged.
+
+A converting constructor's temporary for a `const T&` parameter is built
+ahead of the argument pushes at /Od (`AI_get_value_of_artifact(
+eArtifactHolyGrail, owner)` at 0x45fcb0); the explicit `T(x)` spelling is
+built in argument order, after the later arguments are pushed.
