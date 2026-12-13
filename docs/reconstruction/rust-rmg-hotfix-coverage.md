@@ -51,7 +51,7 @@ function.
 | `TRmgGenerator::hasRequiredPrototypes` and helpers; its gate in `TRandomMapRequest::generateToFile` (0x54BF60) | Required prototypes and entry gate | `prototype/readiness.rs`; orchestration Admission stage |
 | `rmg.h`: `TRmgTreasureDef` virtual destructor | Treasure-definition destruction | Enum-owned definitions; no virtual destructor needed |
 | `rmg.h`: `TRmgTemplateZone` and `TRmgTemplate` admission declarations | Zone/template admission helpers | `template.rs` |
-| `rmg.h`: `TRmgGenerator::getSerializedMapVersion` | Unknown format fallback | Unknown formats cannot reach the writer after request admission |
+| `type_random_map_generator::writeMapHeader` (0x549cb0), version switch | Unknown format fallback | Unknown formats cannot reach the writer after request admission |
 | `rmg.h`: `TRmgObject::getEntrance`, `TRmgGenerator::hasRequiredPrototypes`/`hasPlayerTowns` declarations | Prototype and starting-town checks | Readiness and town checks above |
 | `rmg_request.h`: `TRandomMapRequest::isSupported` declaration | Supported-request declaration | `Request::parse` |
 

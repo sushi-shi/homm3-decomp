@@ -168,8 +168,10 @@ belong to the editors:
   save-format reader.
 - **Audio:** an MP3 stream thread with a volume ramp (od:0x6937e0).
 - **Random map generator:** about 20 small `rmg` helpers (counts of
-  passable cells, entrances and zone connections, a remove-object variant at
-  od:0x622650). The generator is a map-editor feature the game links in.
+  passable cells, entrances and zone connections, among others). The game
+  and editor share the generator. At od:0x622650, `removeTreasureGroup`
+  undoes a group placement by removing its objects and restoring the saved
+  tile flags. Its name is inferred. No Complete caller is known.
 - `InitializeCampaignMovieTraitsTable`: the campaign editor uses it; the
   game copy is never called.
 

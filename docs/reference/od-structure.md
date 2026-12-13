@@ -184,6 +184,28 @@ addresses agree. The predicted end of the game code is 0x72e4e0, still
 16,448 bytes short of 0x732520. These figures come from the saved objects
 on the shared commit, before any SoD-only changes.
 
+### Zone boundaries and treasure groups
+
+The seven calls to 0x60c180 pass points by value. SoD reads boundary
+points through 0x60d180 and entrances through 0x6179d0. Its clipping
+helper at 0x60c270 has seven direct callers within the function at
+0x60b970 and no incremental jump. The helper is file-local.
+
+At 0x622650 the generator removes each object in the group and restores
+the saved tile flags. All 481 bytes match after masking relocations,
+and the identified callees agree. The name `removeTreasureGroup` and
+the presence of the unused body in Complete remain provisional. Two
+operations that Complete expands also match their retained SoD bodies,
+`markPlacementOutline` at 0x5fdc70 and `replaceObjectWithTreasure` at
+0x6228b0.
+
+The shared source raises the generator unit from 832/977 to 847/975
+exact SoD functions. All 264 game functions and 340 editor functions
+compared in that unit remain exact. The direct minimum in
+`traceZoneBoundary` matches SoD but changes Complete's vector expansions.
+The iterator addition in `writeMapHeader` is also still open. Neither
+discrepancy establishes a change in game behavior.
+
 ## Shared forms in text entry and the lobby
 
 Dreamcast declares eleven `OnKeyPress` methods, four `IgnoreKey` methods
