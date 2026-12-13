@@ -2871,3 +2871,154 @@ rva	size	kind	library	member	section	symbol	evidence	ownership
 0x11ac90	12	code	NAFXCW.LIB	app3d.obj	61	_$E372	atexit registration of app3d.obj's second static object; reached from _$E373 at 0x11ac85, it pushes _$E371 (0x51ac9c)	whole-section
 0x11ac9c	10	code	NAFXCW.LIB	app3d.obj	64	_$E371	destructor call of ?_afxCtl3dState@@3V?$CProcessLocal@V_AFX_CTL3D_STATE@@@@A (0x5a889c); registered by _$E372 at 0x11ac90	whole-section
 0x11af35	5	alias	NAFXCW.LIB	app3d.obj	67	??1?$CProcessLocal@V_AFX_CTL3D_STATE@@@@QAE@XZ	five-byte jump to ??1CProcessLocalObject@@QAE@XZ (0x51ab6b), alike for every template argument; this is the body _$E371 at 0x11ac9c jumps to	-
+0x117fb2	10	code	NAFXCW.LIB	wincore.obj	556	_$E403	.CRT$XCC slot 1 calls #559 at 0x117fbc and jumps to #562 at 0x117fcb	whole-section
+0x117fcb	12	code	NAFXCW.LIB	wincore.obj	562	_$E402	#556 jumps here to register #565 at 0x117fd7 with _atexit at 0xe6a73	whole-section
+0x117fd7	27	code	NAFXCW.LIB	wincore.obj	565	_$E400	#562 registers this cleanup of CTempWnd::s_alloc at 0x1a8318 with a tail jump to its destructor at 0xce883	whole-section
+0x104518	10	code	NAFXCW.LIB	strcore.obj	14	_$E368	.CRT$XCC slot 2 calls #17 at 0x104522 and jumps to #20 at 0x104531	whole-section
+0x104531	12	code	NAFXCW.LIB	strcore.obj	20	_$E367	#14 jumps here to register #23 at 0x10453d with _atexit at 0xe6a73	whole-section
+0x10453d	10	code	NAFXCW.LIB	strcore.obj	23	_$E366	#20 registers this cleanup of _afxAlloc64 at 0x1a84d8 with a tail jump to its destructor at 0xce883	whole-section
+0x104547	10	code	NAFXCW.LIB	strcore.obj	26	_$E373	.CRT$XCC slot 3 calls #29 at 0x104551 and jumps to #32 at 0x104563	whole-section
+0x104563	12	code	NAFXCW.LIB	strcore.obj	32	_$E372	#26 jumps here to register #35 at 0x10456f with _atexit at 0xe6a73	whole-section
+0x10456f	10	code	NAFXCW.LIB	strcore.obj	35	_$E371	#32 registers this cleanup of _afxAlloc128 at 0x1a84b0 with a tail jump to its destructor at 0xce883	whole-section
+0x104579	10	code	NAFXCW.LIB	strcore.obj	38	_$E378	.CRT$XCC slot 4 calls #41 at 0x104583 and jumps to #44 at 0x104595	whole-section
+0x104595	12	code	NAFXCW.LIB	strcore.obj	44	_$E377	#38 jumps here to register #47 at 0x1045a1 with _atexit at 0xe6a73	whole-section
+0x1045a1	10	code	NAFXCW.LIB	strcore.obj	47	_$E376	#44 registers this cleanup of _afxAlloc256 at 0x1a8488 with a tail jump to its destructor at 0xce883	whole-section
+0x1045ab	10	code	NAFXCW.LIB	strcore.obj	50	_$E383	.CRT$XCC slot 5 calls #53 at 0x1045b5 and jumps to #56 at 0x1045c7	whole-section
+0x1045c7	12	code	NAFXCW.LIB	strcore.obj	56	_$E382	#50 jumps here to register #59 at 0x1045d3 with _atexit at 0xe6a73	whole-section
+0x1045d3	10	code	NAFXCW.LIB	strcore.obj	59	_$E381	#56 registers this cleanup of _afxAlloc512 at 0x1a8460 with a tail jump to its destructor at 0xce883	whole-section
+0x118223	10	code	NAFXCW.LIB	winctrl2.obj	559	_$E371	.CRT$XCC slot 6 calls #562 at 0x11822d and jumps to #565 at 0x11823c	whole-section
+0x11823c	12	code	NAFXCW.LIB	winctrl2.obj	565	_$E370	#559 jumps here to register #568 at 0x118248 with _atexit at 0xe6a73	whole-section
+0x118248	27	code	NAFXCW.LIB	winctrl2.obj	568	_$E368	#565 registers this cleanup of CTempImageList::s_alloc at 0x1a8510 with a tail jump to its destructor at 0xce883	whole-section
+0x118408	10	code	NAFXCW.LIB	wingdi.obj	471	_$E383	.CRT$XCC slot 7 calls #474 at 0x118412 and jumps to #477 at 0x118421	whole-section
+0x118421	12	code	NAFXCW.LIB	wingdi.obj	477	_$E382	#471 jumps here to register #480 at 0x11842d with _atexit at 0xe6a73	whole-section
+0x11842d	27	code	NAFXCW.LIB	wingdi.obj	480	_$E380	#477 registers this cleanup of CTempDC::s_alloc at 0x1a8698 with a tail jump to its destructor at 0xce883	whole-section
+0x118448	10	code	NAFXCW.LIB	wingdi.obj	483	_$E388	.CRT$XCC slot 8 calls #486 at 0x118452 and jumps to #489 at 0x118461	whole-section
+0x118461	12	code	NAFXCW.LIB	wingdi.obj	489	_$E387	#483 jumps here to register #492 at 0x11846d with _atexit at 0xe6a73	whole-section
+0x11846d	27	code	NAFXCW.LIB	wingdi.obj	492	_$E386	#489 registers this cleanup of CTempGdiObject::s_alloc at 0x1a8670 with a tail jump to its destructor at 0xce883	whole-section
+0x11853e	10	code	NAFXCW.LIB	afxstate.obj	26	_$E368	.CRT$XCC slot 9 calls #29 at 0x118548 and jumps to #32 at 0x118549	whole-section
+0x118549	12	code	NAFXCW.LIB	afxstate.obj	32	_$E367	#26 jumps here to register #35 at 0x118555 with _atexit at 0xe6a73	whole-section
+0x118555	10	code	NAFXCW.LIB	afxstate.obj	35	_$E366	#32 registers this cleanup of _afxThreadState at 0x1a86c4 with a tail jump to its destructor at 0x11ac80	whole-section
+0x11873a	10	code	NAFXCW.LIB	afxstate.obj	78	_$E373	.CRT$XCC slot 10 calls #81 at 0x118744 and jumps to #84 at 0x118745	whole-section
+0x118745	12	code	NAFXCW.LIB	afxstate.obj	84	_$E372	#78 jumps here to register #87 at 0x118751 with _atexit at 0xe6a73	whole-section
+0x118751	10	code	NAFXCW.LIB	afxstate.obj	87	_$E371	#84 registers this cleanup of _afxBaseModuleState at 0x1a86c0 with a tail jump to its destructor at 0x11af35	whole-section
+0x119557	10	code	NAFXCW.LIB	winmenu.obj	67	_$E371	.CRT$XCC slot 11 calls #70 at 0x119561 and jumps to #73 at 0x119570	whole-section
+0x119570	12	code	NAFXCW.LIB	winmenu.obj	73	_$E370	#67 jumps here to register #76 at 0x11957c with _atexit at 0xe6a73	whole-section
+0x11957c	27	code	NAFXCW.LIB	winmenu.obj	76	_$E368	#73 registers this cleanup of CTempMenu::s_alloc at 0x1a86e8 with a tail jump to its destructor at 0xce883	whole-section
+0x119f5b	10	code	NAFXCW.LIB	appcore.obj	134	_$E368	.CRT$XCL slot 12 calls #137 at 0x119f65 and jumps to #140 at 0x119f66	whole-section
+0x119f66	12	code	NAFXCW.LIB	appcore.obj	140	_$E367	#134 jumps here to register #143 at 0x119f72 with _atexit at 0xe6a73	whole-section
+0x119f72	10	code	NAFXCW.LIB	appcore.obj	143	_$E366	#140 registers this cleanup of _afxWinState at 0x1a8714 with a tail jump to its destructor at 0x11af35	whole-section
+0x11a571	10	code	NAFXCW.LIB	winctrl3.obj	138	_$E368	.CRT$XCL slot 13 calls #141 at 0x11a57b and jumps to #144 at 0x11a57c	whole-section
+0x11a57c	12	code	NAFXCW.LIB	winctrl3.obj	144	_$E367	#138 jumps here to register #147 at 0x11a588 with _atexit at 0xe6a73	whole-section
+0x11a588	10	code	NAFXCW.LIB	winctrl3.obj	147	_$E366	#144 registers this cleanup of _afxChecklistState at 0x1a8858 with a tail jump to its destructor at 0x11af35	whole-section
+0x11bd9b	10	code	NAFXCW.LIB	oledata.obj	22	_$E368	.CRT$XCL slot 16 calls #25 at 0x11bda5 and jumps to #28 at 0x11bda6	whole-section
+0x11bda6	12	code	NAFXCW.LIB	oledata.obj	28	_$E367	#22 jumps here to register #31 at 0x11bdb2 with _atexit at 0xe6a73	whole-section
+0x11bdb2	10	code	NAFXCW.LIB	oledata.obj	31	_$E366	#28 registers this cleanup of _afxOleState at 0x1a8b98 with a tail jump to its destructor at 0x11af35	whole-section
+0xfbda0	5	code	NAFXCW.LIB	appmodul.obj	14	_$E366	.CRT$XCL slot 17 jumps to #17 at 0xfbda5	whole-section
+0xfbda5	29	code	NAFXCW.LIB	appmodul.obj	17	_$E365	#14 reaches this call to AfxInitialize at 0xfbd6f and registration of _AfxTermAppState at 0xfbd8d	whole-section
+0x100930	5	code	NAFXCW.LIB	wincore.obj	39	_$E374	.CRT$XCU slot 2302 jumps to #42 at 0x100935	whole-section
+0x100935	17	code	NAFXCW.LIB	wincore.obj	42	_$E373	#39 jumps here to pass commctrl_DragListMsg at 0x14633c to RegisterWindowMessageA and store the result at 0x1a843c	whole-section
+0x100946	10	code	NAFXCW.LIB	wincore.obj	46	_$E380	.CRT$XCU slot 2303 calls #49 at 0x100950 and jumps to #52 at 0x10095d	whole-section
+0x10095d	12	code	NAFXCW.LIB	wincore.obj	52	_$E379	#46 jumps here to register #55 at 0x100969 with _atexit at 0xe6a73	whole-section
+0x100969	27	code	NAFXCW.LIB	wincore.obj	55	_$E377	#52 registers this cleanup of CWnd::wndTop at 0x1a8400 with a tail jump to its destructor at 0x101519	whole-section
+0x100984	10	code	NAFXCW.LIB	wincore.obj	58	_$E385	.CRT$XCU slot 2304 calls #61 at 0x10098e and jumps to #64 at 0x10099b	whole-section
+0x10099b	12	code	NAFXCW.LIB	wincore.obj	64	_$E384	#58 jumps here to register #67 at 0x1009a7 with _atexit at 0xe6a73	whole-section
+0x1009a7	27	code	NAFXCW.LIB	wincore.obj	67	_$E383	#64 registers this cleanup of CWnd::wndBottom at 0x1a83c0 with a tail jump to its destructor at 0x101519	whole-section
+0x1009c2	10	code	NAFXCW.LIB	wincore.obj	70	_$E390	.CRT$XCU slot 2305 calls #73 at 0x1009cc and jumps to #76 at 0x1009d9	whole-section
+0x1009d9	12	code	NAFXCW.LIB	wincore.obj	76	_$E389	#70 jumps here to register #79 at 0x1009e5 with _atexit at 0xe6a73	whole-section
+0x1009e5	27	code	NAFXCW.LIB	wincore.obj	79	_$E388	#76 registers this cleanup of CWnd::wndTopMost at 0x1a8380 with a tail jump to its destructor at 0x101519	whole-section
+0x100a00	10	code	NAFXCW.LIB	wincore.obj	82	_$E395	.CRT$XCU slot 2306 calls #85 at 0x100a0a and jumps to #88 at 0x100a17	whole-section
+0x100a17	12	code	NAFXCW.LIB	wincore.obj	88	_$E394	#82 jumps here to register #91 at 0x100a23 with _atexit at 0xe6a73	whole-section
+0x100a23	27	code	NAFXCW.LIB	wincore.obj	91	_$E393	#88 registers this cleanup of CWnd::wndNoTopMost at 0x1a8340 with a tail jump to its destructor at 0x101519	whole-section
+0x118275	10	code	NAFXCW.LIB	wingdi.obj	344	_$E372	.CRT$XCU slot 2307 calls #347 at 0x11827f and jumps to #350 at 0x118291	whole-section
+0x118291	12	code	NAFXCW.LIB	wingdi.obj	350	_$E371	#344 jumps here to register #353 at 0x11829d with _atexit at 0xe6a73	whole-section
+0x11829d	10	code	NAFXCW.LIB	wingdi.obj	353	_$E370	#350 registers this cleanup of _simpleResourceException at 0x1a85d8 with a tail jump to its destructor at 0xcda98	whole-section
+0x1182ad	10	code	NAFXCW.LIB	wingdi.obj	359	_$E377	.CRT$XCU slot 2308 calls #362 at 0x1182b7 and jumps to #365 at 0x1182c9	whole-section
+0x1182c9	12	code	NAFXCW.LIB	wingdi.obj	365	_$E376	#359 jumps here to register #368 at 0x1182d5 with _atexit at 0xe6a73	whole-section
+0x1182d5	10	code	NAFXCW.LIB	wingdi.obj	368	_$E375	#365 registers this cleanup of _simpleUserException at 0x1a8540 with a tail jump to its destructor at 0xcdae5	whole-section
+0x112f69	5	code	NAFXCW.LIB	winfrm.obj	13	_$E366	.CRT$XCU slot 2309 jumps to #16 at 0x112f6e	whole-section
+0x112f6e	30	code	NAFXCW.LIB	winfrm.obj	16	_$E365	#13 jumps here to initialize CFrameWnd::rectDefault at 0x1a86d0 in the same data section as the mouse wheel message in #22	whole-section
+0x112f8c	5	code	NAFXCW.LIB	winfrm.obj	19	_$E369	.CRT$XCU slot 2310 jumps to #22 at 0x112f91	whole-section
+0x112f91	69	code	NAFXCW.LIB	winfrm.obj	22	_$E368	#19 jumps here to pass MSWHEEL_ROLLMSG at 0x147768 to RegisterWindowMessageA and store the result at 0x1a86c8	whole-section
+0x1195d5	5	code	NAFXCW.LIB	dockstat.obj	119	_$E366	.CRT$XCU slot 2311 jumps to #122 at 0x1195da	whole-section
+0x1195da	11	code	NAFXCW.LIB	dockstat.obj	122	_$E365	#119 jumps here to pass the CDockState record at 0x193c70 to AfxClassInit at 0x1063c4. Its CreateObject pointer names 0x11959d	whole-section
+0xcde20	10	code	NAFXCW.LIB	occmgr.obj	5	_$E376	.CRT$XCU slot 2312 calls #8 at 0xcde2a and jumps to #11 at 0xcde2b	whole-section
+0xcde2b	12	code	NAFXCW.LIB	occmgr.obj	11	_$E375	#5 jumps here to register #14 at 0xcde37 with _atexit at 0xe6a73	whole-section
+0xcde37	10	code	NAFXCW.LIB	occmgr.obj	14	_$E374	#11 registers this cleanup of _afxOccManager at 0x1a8720 with a tail jump to its destructor at 0xcde41	whole-section
+0x11a4e3	10	code	NAFXCW.LIB	except.obj	43	_$E368	.CRT$XCU slot 2313 calls #46 at 0x11a4ed and jumps to #49 at 0x11a4ff	whole-section
+0x11a4ff	12	code	NAFXCW.LIB	except.obj	49	_$E367	#43 jumps here to register #52 at 0x11a50b with _atexit at 0xe6a73	whole-section
+0x11a50b	10	code	NAFXCW.LIB	except.obj	52	_$E366	#49 registers this cleanup of _simpleMemoryException at 0x1a87c0 with a tail jump to its destructor at 0xce78f	whole-section
+0x11a51b	10	code	NAFXCW.LIB	except.obj	58	_$E373	.CRT$XCU slot 2314 calls #61 at 0x11a525 and jumps to #64 at 0x11a537	whole-section
+0x11a537	12	code	NAFXCW.LIB	except.obj	64	_$E372	#58 jumps here to register #67 at 0x11a543 with _atexit at 0xe6a73	whole-section
+0x11a543	10	code	NAFXCW.LIB	except.obj	67	_$E371	#64 registers this cleanup of _simpleNotSupportedException at 0x1a8728 with a tail jump to its destructor at 0xce7dc	whole-section
+0x11aca6	10	code	NAFXCW.LIB	auxdata.obj	5	_$E368	.CRT$XCU slot 2315 calls #8 at 0x11acb0 and jumps to #11 at 0x11acba	whole-section
+0x11acba	12	code	NAFXCW.LIB	auxdata.obj	11	_$E367	#5 jumps here to register #14 at 0x11acc6 with _atexit at 0xe6a73	whole-section
+0x11acc6	10	code	NAFXCW.LIB	auxdata.obj	14	_$E366	#11 registers this cleanup of afxData at 0x1a88a0 with a tail jump to its destructor at 0x11d7ac	whole-section
+0x11ade0	5	code	NAFXCW.LIB	afxdbcs.obj	7	_$E366	.CRT$XCU slot 2316 jumps to #10 at 0x11ade5	whole-section
+0x11ade5	11	code	NAFXCW.LIB	afxdbcs.obj	10	_$E365	#7 jumps here to call _AfxInitDBCS at 0x11adbd and store the result in _afxDBCS at 0x1a890c	whole-section
+0x116766	5	code	NAFXCW.LIB	wingdix.obj	9	_$E366	.CRT$XCU slot 2317 jumps to #12 at 0x11676b	whole-section
+0x11676b	17	code	NAFXCW.LIB	wingdix.obj	12	_$E365	#9 jumps here to register AfxWingdixTerm at 0x11675b with _atexit at 0xe6a73	whole-section
+0x11af14	10	code	NAFXCW.LIB	ccdata.obj	5	_$E368	.CRT$XCU slot 2318 calls #8 at 0x11af1e and jumps to #11 at 0x11af1f	whole-section
+0x11af1f	12	code	NAFXCW.LIB	ccdata.obj	11	_$E367	#5 jumps here to register #14 at 0x11af2b with _atexit at 0xe6a73	whole-section
+0x11af2b	10	code	NAFXCW.LIB	ccdata.obj	14	_$E366	#11 registers this cleanup of _afxPropPageFontInfo at 0x1a8b18 with a tail jump to its destructor at 0x11af35	whole-section
+0x116cda	5	code	NAFXCW.LIB	winmini.obj	15	_$E366	.CRT$XCU slot 2319 jumps to #18 at 0x116cdf	whole-section
+0x116cdf	17	code	NAFXCW.LIB	winmini.obj	18	_$E365	#15 jumps here to register _AfxWinminiTerm at 0x116cc5 with _atexit at 0xe6a73	whole-section
+0x11ba79	5	code	NAFXCW.LIB	oleinit.obj	7	_$E366	.CRT$XCU slot 2320 jumps to #10 at 0x11ba7e	whole-section
+0x11ba7e	10	code	NAFXCW.LIB	oleinit.obj	10	_$E365	#7 jumps here to pass _oleData at 0x1a8b68 to the OLE_DATA constructor at 0x11ba88	whole-section
+0xf5e35	10	code	LIBCPMT.LIB	locale0.obj	5	_$E18	.CRT$XCU slot 2335 calls #7 at 0xf5e3f and jumps to #9 at 0xf5e40	whole-section
+0xf5e40	12	code	LIBCPMT.LIB	locale0.obj	9	_$E17	#5 jumps here to register #11 at 0xf5e4c with _atexit at 0xe6a73	whole-section
+0xf5e4c	10	code	LIBCPMT.LIB	locale0.obj	11	_$E16	#9 registers this cleanup of _classic_locale at 0x1a9d68 with a tail jump to its destructor at 0x2bb7e	whole-section
+0xf66a6	10	code	LIBCPMT.LIB	iostream.obj	5	_$E18	.CRT$XCU slot 2338 calls #7 at 0xf66b0 and jumps to #9 at 0xf66bd	whole-section
+0xf66bd	12	code	LIBCPMT.LIB	iostream.obj	9	_$E17	#5 jumps here to register #11 at 0xf66c9 with _atexit at 0xe6a73	whole-section
+0xf66c9	10	code	LIBCPMT.LIB	iostream.obj	11	_$E16	#9 registers this cleanup of _fin at 0x1a9f08 with a tail jump to its destructor at 0xf6ad4	whole-section
+0xf66d3	10	code	LIBCPMT.LIB	iostream.obj	13	_$E23	.CRT$XCU slot 2339 calls #15 at 0xf66dd and jumps to #17 at 0xf66ea	whole-section
+0xf66ea	12	code	LIBCPMT.LIB	iostream.obj	17	_$E22	#13 jumps here to register #19 at 0xf66f6 with _atexit at 0xe6a73	whole-section
+0xf66f6	10	code	LIBCPMT.LIB	iostream.obj	19	_$E21	#17 registers this cleanup of _fout at 0x1a9de0 with a tail jump to its destructor at 0xf6ad4	whole-section
+0xf6700	10	code	LIBCPMT.LIB	iostream.obj	21	_$E28	.CRT$XCU slot 2340 calls #23 at 0xf670a and jumps to #25 at 0xf6719	whole-section
+0xf6719	12	code	LIBCPMT.LIB	iostream.obj	25	_$E27	#21 jumps here to register #27 at 0xf6725 with _atexit at 0xe6a73	whole-section
+0xf6725	10	code	LIBCPMT.LIB	iostream.obj	27	_$E26	#25 registers this cleanup of std::cin at 0x1a9ec8 with a tail jump to its destructor at 0x60d6c	whole-section
+0xf672f	10	code	LIBCPMT.LIB	iostream.obj	41	_$E33	.CRT$XCU slot 2341 calls #43 at 0xf6739 and jumps to #45 at 0xf6748	whole-section
+0xf6748	12	code	LIBCPMT.LIB	iostream.obj	45	_$E32	#41 jumps here to register #47 at 0xf6754 with _atexit at 0xe6a73	whole-section
+0xf6754	10	code	LIBCPMT.LIB	iostream.obj	47	_$E31	#45 registers this cleanup of std::cout at 0x1a9e38 with a tail jump to its destructor at 0x60a9c	whole-section
+0xf675e	10	code	LIBCPMT.LIB	iostream.obj	57	_$E38	.CRT$XCU slot 2342 calls #59 at 0xf6768 and jumps to #61 at 0xf6775	whole-section
+0xf6775	12	code	LIBCPMT.LIB	iostream.obj	61	_$E37	#57 jumps here to register #63 at 0xf6781 with _atexit at 0xe6a73	whole-section
+0xf6781	10	code	LIBCPMT.LIB	iostream.obj	63	_$E36	#61 registers this cleanup of _ferr at 0x1a9e70 with a tail jump to its destructor at 0xf6ad4	whole-section
+0xf678b	10	code	LIBCPMT.LIB	iostream.obj	65	_$E43	.CRT$XCU slot 2343 calls #67 at 0xf6795 and jumps to #69 at 0xf67a4	whole-section
+0xf67a4	12	code	LIBCPMT.LIB	iostream.obj	69	_$E42	#65 jumps here to register #71 at 0xf67b0 with _atexit at 0xe6a73	whole-section
+0xf67b0	10	code	LIBCPMT.LIB	iostream.obj	71	_$E41	#69 registers this cleanup of std::cerr at 0x1a9f60 with a tail jump to its destructor at 0x60a9c	whole-section
+0xf67ba	10	code	LIBCPMT.LIB	iostream.obj	73	_$E48	.CRT$XCU slot 2344 calls #75 at 0xf67c4 and jumps to #77 at 0xf67d3	whole-section
+0xf67d3	12	code	LIBCPMT.LIB	iostream.obj	77	_$E47	#73 jumps here to register #79 at 0xf67df with _atexit at 0xe6a73	whole-section
+0xf67df	10	code	LIBCPMT.LIB	iostream.obj	79	_$E46	#77 registers this cleanup of std::clog at 0x1a9da8 with a tail jump to its destructor at 0x60a9c	whole-section
+0xf706b	10	code	LIBCPMT.LIB	wiostrea.obj	5	_$E18	.CRT$XCU slot 2346 calls #7 at 0xf7075 and jumps to #9 at 0xf707f	whole-section
+0xf707f	12	code	LIBCPMT.LIB	wiostrea.obj	9	_$E17	#5 jumps here to register #11 at 0xf708b with _atexit at 0xe6a73	whole-section
+0xf708b	10	code	LIBCPMT.LIB	wiostrea.obj	11	_$E16	#9 registers this cleanup of __Ios_init at 0x1a9fd1 with a tail jump to its destructor at 0xf6968	whole-section
+0xf7095	10	code	LIBCPMT.LIB	wiostrea.obj	13	_$E24	.CRT$XCU slot 2347 calls #15 at 0xf709f and jumps to #17 at 0xf70a9	whole-section
+0xf70a9	12	code	LIBCPMT.LIB	wiostrea.obj	17	_$E23	#13 jumps here to register #19 at 0xf70b5 with _atexit at 0xe6a73	whole-section
+0xf70b5	10	code	LIBCPMT.LIB	wiostrea.obj	19	_$E22	#17 registers this cleanup of __Wios_init at 0x1a9fd0 with a tail jump to its destructor at 0xf73ad	whole-section
+0xf70bf	10	code	LIBCPMT.LIB	wiostrea.obj	21	_$E29	.CRT$XCU slot 2348 calls #23 at 0xf70c9 and jumps to #25 at 0xf70d6	whole-section
+0xf70d6	12	code	LIBCPMT.LIB	wiostrea.obj	25	_$E28	#21 jumps here to register #27 at 0xf70e2 with _atexit at 0xe6a73	whole-section
+0xf70e2	10	code	LIBCPMT.LIB	wiostrea.obj	27	_$E27	#25 registers this cleanup of _wfin at 0x1aa0a8 with a tail jump to its destructor at 0xf77b3	whole-section
+0xf70ec	10	code	LIBCPMT.LIB	wiostrea.obj	29	_$E34	.CRT$XCU slot 2349 calls #31 at 0xf70f6 and jumps to #33 at 0xf7103	whole-section
+0xf7103	12	code	LIBCPMT.LIB	wiostrea.obj	33	_$E33	#29 jumps here to register #35 at 0xf710f with _atexit at 0xe6a73	whole-section
+0xf710f	10	code	LIBCPMT.LIB	wiostrea.obj	35	_$E32	#33 registers this cleanup of _wfout at 0x1aa050 with a tail jump to its destructor at 0xf77b3	whole-section
+0xf7119	10	code	LIBCPMT.LIB	wiostrea.obj	37	_$E39	.CRT$XCU slot 2350 calls #39 at 0xf7123 and jumps to #41 at 0xf7130	whole-section
+0xf7130	12	code	LIBCPMT.LIB	wiostrea.obj	41	_$E38	#37 jumps here to register #43 at 0xf713c with _atexit at 0xe6a73	whole-section
+0xf713c	10	code	LIBCPMT.LIB	wiostrea.obj	43	_$E37	#41 registers this cleanup of _wferr at 0x1aa138 with a tail jump to its destructor at 0xf77b3	whole-section
+0xf7146	10	code	LIBCPMT.LIB	wiostrea.obj	45	_$E44	.CRT$XCU slot 2351 calls #47 at 0xf7150 and jumps to #49 at 0xf715f	whole-section
+0xf715f	12	code	LIBCPMT.LIB	wiostrea.obj	49	_$E43	#45 jumps here to register #51 at 0xf716b with _atexit at 0xe6a73	whole-section
+0xf716b	10	code	LIBCPMT.LIB	wiostrea.obj	51	_$E42	#49 registers this cleanup of std::wcin at 0x1aa010 with a tail jump to its destructor at 0xf7175	whole-section
+0xf718a	10	code	LIBCPMT.LIB	wiostrea.obj	65	_$E49	.CRT$XCU slot 2352 calls #67 at 0xf7194 and jumps to #69 at 0xf71a3	whole-section
+0xf71a3	12	code	LIBCPMT.LIB	wiostrea.obj	69	_$E48	#65 jumps here to register #71 at 0xf71af with _atexit at 0xe6a73	whole-section
+0xf71af	10	code	LIBCPMT.LIB	wiostrea.obj	71	_$E47	#69 registers this cleanup of std::wcout at 0x1aa100 with a tail jump to its destructor at 0xf71b9	whole-section
+0xf71ce	10	code	LIBCPMT.LIB	wiostrea.obj	81	_$E54	.CRT$XCU slot 2353 calls #83 at 0xf71d8 and jumps to #85 at 0xf71e7	whole-section
+0xf71e7	12	code	LIBCPMT.LIB	wiostrea.obj	85	_$E53	#81 jumps here to register #87 at 0xf71f3 with _atexit at 0xe6a73	whole-section
+0xf71f3	10	code	LIBCPMT.LIB	wiostrea.obj	87	_$E52	#85 registers this cleanup of std::wcerr at 0x1a9f98 with a tail jump to its destructor at 0xf71b9	whole-section
+0xf71fd	10	code	LIBCPMT.LIB	wiostrea.obj	89	_$E59	.CRT$XCU slot 2354 calls #91 at 0xf7207 and jumps to #93 at 0xf7216	whole-section
+0xf7216	12	code	LIBCPMT.LIB	wiostrea.obj	93	_$E58	#89 jumps here to register #95 at 0xf7222 with _atexit at 0xe6a73	whole-section
+0xf7222	10	code	LIBCPMT.LIB	wiostrea.obj	95	_$E57	#93 registers this cleanup of std::wclog at 0x1a9fd8 with a tail jump to its destructor at 0xf71b9	whole-section
+0x11ac80	5	alias	NAFXCW.LIB	afxstate.obj	38	??1?$CThreadLocal@V_AFX_THREAD_STATE@@@@QAE@XZ	#35 at 0x118555 names this specialization. Its tail jump reaches the CThreadLocalObject destructor at 0x11aaf2	-
+0x11af35	5	alias	NAFXCW.LIB	afxstate.obj	90	??1?$CProcessLocal@V_AFX_BASE_MODULE_STATE@@@@QAE@XZ	#87 at 0x118751 names this specialization. Its tail jump reaches the CProcessLocalObject destructor at 0x11ab6b	-
+0x11af35	5	alias	NAFXCW.LIB	appcore.obj	146	??1?$CProcessLocal@V_AFX_WIN_STATE@@@@QAE@XZ	#143 at 0x119f72 names this specialization. Its tail jump reaches the CProcessLocalObject destructor at 0x11ab6b	-
+0x11af35	5	alias	NAFXCW.LIB	winctrl3.obj	150	??1?$CProcessLocal@V_AFX_CHECKLIST_STATE@@@@QAE@XZ	#147 at 0x11a588 names this specialization. Its tail jump reaches the CProcessLocalObject destructor at 0x11ab6b	-
+0x11af35	5	alias	NAFXCW.LIB	oledata.obj	34	??1?$CProcessLocal@V_AFX_OLE_STATE@@@@QAE@XZ	#31 at 0x11bdb2 names this specialization. Its tail jump reaches the CProcessLocalObject destructor at 0x11ab6b	-
+0xfbd8d	19	alias	NAFXCW.LIB	appmodul.obj	11	?_AfxTermAppState@@YAXXZ	#17 registers this callback. Its calls to AfxTermLocalData, AfxCriticalTerm and AfxTlsRelease match the retained body	-
+0x116cc5	21	alias	NAFXCW.LIB	winmini.obj	12	?_AfxWinminiTerm@@YAXXZ	#18 registers this callback. Its bitmap and font at 0x1a8b2c and 0x1a8b28 match CMiniFrameWnd::Initialize in #45	-
