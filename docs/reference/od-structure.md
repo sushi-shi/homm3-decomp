@@ -30,6 +30,7 @@ homm3 odbuild ilt --sweep
 homm3 odbuild ilt --at 0x41af00 --dc 0x370
 homm3 odbuild ilt --at 0x72a230 --symbol '?OnSleep@heroWindow@@MAEX_N@Z'
 homm3 odbuild ilt --twins
+homm3 odbuild ilt --destructors
 ```
 
 The jumps beginning at 0x401005 give 10,468 observations of LINK's
@@ -91,6 +92,56 @@ and protected hooks are reconstructions. Each override agrees with
 its base in spelling and signature. Retail dispatch and the calls from
 unrelated classes establish a public, ordinary nesting operation.
 The old flat loop and the inherited nesting operation can coexist.
+
+### Deleting destructors
+
+Follow the first call of each 54-byte deleting destructor that saves
+`this`, calls operator delete at 0x749ee0 second and returns four
+argument bytes. Require compatible jumps for the class's scalar
+deleting destructor (`??_G`) and ordinary destructor (`??1`). If two
+jumps enter the wrapper, reserve a distinct one for the vector alias
+(`??_E`). Use one table size for the entire chain. Reject competing
+owners and any disagreement with an existing assignment at either end.
+
+On the ledger at 13c4f0982, 316 chains each have one compatible
+placement. Of those, 315 agree with all existing assignments. This
+resolves 111 ambiguous symbols and adds 277 previously unpaired ones.
+The exception exposed a class ownership error. The name
+`force_feedback::t_enclosure` had been given to the implementation
+and the outer class had a provisional name. The jump to the wrapper
+in the adventure window at 0x41aeb0 calls the outer destructor at
+0x5353c0. The wrapper at 0x535d40 calls the inner one at 0x534fa0.
+Complete's exception descriptor at 0x65f2b0 independently names
+`force_feedback::t_enclosure::t_create_failure`.
+
+The following SoD addresses and buckets support the reconstructed
+public class and its private nested implementation.
+
+| Member | t_enclosure | Bucket | t_enclosure::t_impl | Bucket |
+|---|---|---:|---|---:|
+| Constructor | 0x535300 | 4191 | 0x534c00 | 2969 |
+| Destructor | 0x5353c0 | 1541 | 0x534fa0 | 2757 |
+| Scalar deleting destructor | 0x41aeb0 | 3394 | 0x535d40 | 4540 |
+| get_boundary | 0x5353f0 | 4644 | 0x535020 | 4722 |
+| start | 0x535450 | 2130 | 0x535480 | 6201 |
+| stop | 0x5354c0 | 4802 | 0x5354f0 | 756 |
+| move | 0x535530 | 3218 | 0x5350e0 | 465 |
+| change_parameters | 0x535570 | 5687 | 0x5351c0 | 3040 |
+
+The four `auto_ptr<t_impl>` operations at 0x5355c0, 0x535600,
+0x535660 and 0x535d90 also fit (572, 3556, 3478, 1076). The namespace
+functions `initialize`, `on_window_moved` and `start_effect` fit at
+0x534950, 0x534a30 and 0x534b50 (4036, 5178, 6680). Exact parameter
+spellings remain provisional where several signatures share a bucket.
+Only the implementation needs the IFC SDK. The users of the public
+interface now include its own header.
+
+Use `--od-ledger PATH` for a pairing snapshot of the same source
+revision. A new measurement of the affected debug objects resolves
+all 317 unique chains, including the two above. With the older ledger
+`icf-native --destructors` withholds the disputed class's methods.
+Reusing its name for a different class would otherwise silently assign
+the old addresses to those methods.
 
 ## The ledger
 

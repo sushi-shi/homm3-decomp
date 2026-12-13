@@ -34,24 +34,32 @@ def normalized(symbol):
     return re.sub(r"\?%[^@]+@", "??@", symbol)
 
 
-def chinese(root, ilt):
+def chinese(root, ilt, destructors, od_ledger):
     from homm3.analysis import od_build, od_score
-    ledger = od_score.load_ledger(root / "config/od_baseline.tsv")
+    ledger = od_score.load_ledger(od_ledger or root / "config/od_baseline.tsv")
+    if not ledger:
+        raise ValueError("no Chinese debug pairings in the selected ledger")
     image = od_build.od_image(root)
     twins = {}
+    chains = {}
+    held = set()
     if ilt:
         from homm3.analysis.od_ilt import Table
         table = Table(image.thunks, ledger)
         twins = table.matched_twins(od_score._od_bodies(root, image))
+        if destructors:
+            chains, held = table.destructors(image)
     by_name = defaultdict(set)
     callers = defaultdict(set)
     for row in ledger.values():
+        if (row.unit, row.name) in held:
+            continue
         name = row.name.removesuffix("@" + row.unit)
-        corroborated = (row.unit, name) in twins
-        if row.state == "paired" or corroborated:
+        key = row.unit, name
+        if row.state == "paired" or key in twins or key in chains:
             symbol = normalized(name)
-            address = int(row.od_va, 16)
-            by_name[symbol].add((row.unit + ".obj", address, corroborated))
+            address = chains[key] if key in chains else int(row.od_va, 16)
+            by_name[symbol].add((row.unit + ".obj", address, key in twins, key in chains))
             callers[address].add((row.unit + ".obj", symbol))
     uses = defaultdict(list)
     for va, body in image.functions.items():
@@ -64,12 +72,12 @@ def chinese(root, ilt):
     return by_name, uses, abi
 
 
-def attach_chinese(root, array, data, ilt):
+def attach_chinese(root, array, data, ilt, destructors, od_ledger):
     """Refresh just the Chinese facts without repeating COFF or header capture."""
-    od, calls, abi = chinese(root, ilt)
+    od, calls, abi = chinese(root, ilt, destructors, od_ledger)
     added = 0
     for s, row in zip(array, data["entries"]):
-        for field in ("od_module", "od", "od_users", "od_abi", "ilt_twin"):
+        for field in ("od_module", "od", "od_users", "od_abi", "ilt_twin", "ilt_chain"):
             row.pop(field, None)
         if not s.symbol:
             continue
@@ -78,11 +86,13 @@ def attach_chinese(root, array, data, ilt):
         # Snapshot TSVs omit the COFF storage class. Capture builds "sites"
         # only for external definitions, including those with no local users.
         if len(local) == 1 or (len(pairs) == 1 and "sites" in row):
-            module, va, twin = next(iter(local or pairs))
+            module, va, twin, chain = next(iter(local or pairs))
             row.update(od_module=module, od=va, od_users=calls[va], od_abi=abi.get(va))
             if twin:
                 row["ilt_twin"] = True
-                added += 1
+            if chain:
+                row["ilt_chain"] = True
+            added += twin or chain
     if ilt:
         print(f"[native] {added} game slots corroborated by the Chinese jump table")
 
@@ -174,6 +184,51 @@ def include_orders(root, modules):
         return dict(zip(modules, pool.map(visit, modules)))
 
 
+def locate_classes(array, data, declarations):
+    """Separate the class declaration from the method body. In particular,
+    a class with only compiler-generated methods has no body to index.
+    Find the actual enclosing definition in the emitting units. Keep
+    template argument classes as weaker clues to instantiation order.
+    """
+    index = defaultdict(set)
+    for d in declarations:
+        if d.role == "definition" and not d.local:
+            index[d.name].add((d.path, d.line))
+    for s, row in zip(array, data["entries"]):
+        if s.selection != 2:
+            continue
+        modules = {site["module"] for site in row.get("sites", ()) if "section" in site}
+        modules.add(s.module)
+
+        def visible(path):
+            if path.startswith("include/"):
+                return all(path in data["includes"][m] for m in modules)
+            return modules == {Path(path).stem + ".obj"}
+
+        def definition(name):
+            candidates = [(p, line) for p, line in index.get(name, ()) if visible(p)]
+            if len(candidates) == 1:
+                return candidates[0]
+
+        owner = row.get("owner", "")
+        # Undecorating operator>> can retain the result and calling convention.
+        if " __" in owner:
+            owner = re.split(r" __(?:thiscall|cdecl|fastcall|stdcall) ", owner)[-1]
+        if "?%" in (s.symbol or "") and ".cpp" in owner:
+            scope = s.symbol.split("?%", 1)[1].split("@@", 1)[0].split("@")[1:]
+            prefix = "::".join([*reversed(scope), "{anonymous}", ""])
+            owner = re.sub(r"^.*?\.cpp\d+::", lambda _: prefix, owner)
+        if loc := definition(owner):
+            row["class_location"] = [owner, *loc]
+        if owner.startswith("std::"):
+            # Several nested containers can mention the same value type.
+            args = re.findall(r"\b(?:class|struct) ([\w:]+)", row.get("decoded", ""))
+            hints = [[name, *loc] for name in dict.fromkeys(args)
+                     if (loc := definition(name))]
+            if hints:
+                row["argument_locations"] = hints
+
+
 def local_facts(path, module, mapped, symbols):
     """Follow relocations through aliases, vtables and cleanup records.
     Report incoming uses even in units without a definition of their own.
@@ -219,6 +274,7 @@ def local_facts(path, module, mapped, symbols):
 
 
 def capture(root, array, target, rsp):
+    from homm3.analysis import class_keys
     from homm3.analysis.dc_includes import module_files, classify
     from homm3.core import inputs
     modules = []
@@ -262,8 +318,10 @@ def capture(root, array, target, rsp):
         if i in uses:
             info["sites"] = uses[i]
         entries.append(info)
-    return dict(entries=entries, includes=include_orders(root, list(paths)),
+    data = dict(entries=entries, includes=include_orders(root, list(paths)),
                 dc_headers=headers, classes=classes, header_methods=methods)
+    locate_classes(prefix, data, class_keys.scan_tree(root))
+    return data
 
 
 def ordinary(s, row):
@@ -434,6 +492,8 @@ def body_header(row):
     A specialization can be activated by a later class header."""
     if "file" in row:
         return row["file"]
+    if "class_location" in row:
+        return row["class_location"][1]
     owner = row.get("owner", "")
     if owner.startswith("std::"):
         cls = owner.split("::")[1]
@@ -442,6 +502,13 @@ def body_header(row):
         if cls in ("basic_string", "_Tree"):
             return "vc6/xstring" if cls == "basic_string" else "vc6/xtree"
     return {"std::_Construct": "vc6/xmemory", "std::copy": "vc6/xutility"}.get(row.get("decoded"))
+
+
+def include_rank(row, includes):
+    """The later of the template header and the visible argument classes.
+    A forward declaration can suffice, so use the rank only to break ties."""
+    paths = [body_header(row)] + [h for _, h, _ in row.get("argument_locations", ())]
+    return max((includes.index(h) for h in paths if h in includes), default=None)
 
 
 def shared_headers(data, row, modules):
@@ -496,11 +563,18 @@ def explain(array, data, info, i):
         if "dc_hint" in row:
             file, line = row["dc_hint"]
             print(f"  DC name match {file}:{line}")
+    if "class_location" in row:
+        name, file, line = row["class_location"]
+        print(f"  class {name} defined in {file}:{line}")
+    for name, file, line in row.get("argument_locations", ()):
+        print(f"  template argument {name} defined in {file}:{line}")
     class_context(info, row)
     if row.get("od"):
         print(f"  SoD {row['od']:#x}, reconstructed /Od owner {row['od_module']}")
         if row.get("ilt_twin"):
             print("  Only this byte twin also matches the Chinese jump table")
+        if row.get("ilt_chain"):
+            print("  The deleting destructor and its callee agree on this class")
         print("  SoD address bounds", *row["units"])
         if row["od_module"] not in row["units"]:
             print("  debug owner excluded, proposed unit", row["placement"] or "unknown")
@@ -530,6 +604,9 @@ def explain(array, data, info, i):
         name = site["module"]
         order = data["includes"][name]
         pos = f"include #{order.index(headers[0][-1]) + 1} {headers[0][-1]}" if headers else ""
+        for _, h, _ in row.get("argument_locations", ()):
+            if h in order:
+                pos += f" argument #{order.index(h) + 1} {h}"
         copy = f"section {site['section']}" if "section" in site else "reference only"
         print(f"  {name} {copy} {pos}".rstrip())
         for section, symbol in site["users"]:
@@ -538,8 +615,8 @@ def explain(array, data, info, i):
             print(f"    mapped ancestor {section} {symbol}")
 
 
-def native_gaps(array, labels, possible, data, info, *, paired, extra, tails):
-    """Offer earlier first copies only. Keep the entire mapped core,
+def native_gaps(array, labels, possible, data, info, *, paired, extra, tails, later=False):
+    """Offer earlier first copies and optional delays within one run. Keep the mapped core,
     the only eligible copy of a fold and even ambiguous winners in place.
     An /Od interval is a hypothesis about *emission* in another build.
     """
@@ -569,10 +646,18 @@ def native_gaps(array, labels, possible, data, info, *, paired, extra, tails):
             if (j < len(info) and array[j].module != m and ordinary(array[j], info[j])
                     and info[j].get("od", 0) > va):
                 upper = info[j]["od"], j
-        if not lower or not upper or not lower[1] < upper[1] < i:
-            reasons["no earlier interval"] += 1
+        if not lower or not upper or lower[1] >= upper[1]:
+            reasons["no ordered interval"] += 1
             continue
         lo, hi = lower[1], upper[1]
+        if hi >= i:
+            # A different order in the queue of inline emissions can
+            # delay a family. Do not move it beyond a new ordinary caller.
+            if (not later or m != s.module or i >= lo
+                    or any(array[j].selection not in (2, icf.SELECT_ASSOCIATIVE)
+                           for j in range(i + 1, hi))):
+                reasons["outside allowed range"] += 1
+                continue
         gaps = [j for j in range(lo + 1, hi + 1) if array[j].selection != icf.SELECT_ASSOCIATIVE]
         if len(gaps) > extra + 1 or any(array[j].selection != 2 for j in gaps[:-1]):
             reasons["wide or crosses ordinary body"] += 1
@@ -593,15 +678,17 @@ def native_gaps(array, labels, possible, data, info, *, paired, extra, tails):
         # Neither the include sequence nor a DC line number is an RVA.
         includes = data["includes"][m]
         if headers and len(gaps) > 1:
-            rank = includes.index(headers[0][-1])
+            rank = include_rank(row, includes)
+            if rank is None:
+                rank = includes.index(headers[0][-1])
 
             def inversions(dst):
                 lines = includes_before = 0
                 for j in range(lo + 1, hi):
                     other = info[j]
-                    f = body_header(other)
-                    if f in includes and includes.index(f) != rank:
-                        includes_before += (j < dst) != (includes.index(f) < rank)
+                    other_rank = include_rank(other, includes)
+                    if other_rank is not None and other_rank != rank:
+                        includes_before += (j < dst) != (other_rank < rank)
                     if (row.get("dc_line") and other.get("dc_line")
                             and row["dc_file"] == other["dc_file"] and row["owner"] == other["owner"]
                             and row["dc_line"] != other["dc_line"]):
@@ -610,6 +697,15 @@ def native_gaps(array, labels, possible, data, info, *, paired, extra, tails):
 
             gaps.sort(key=inversions)
         choices[i] = gaps
+    if later:
+        # A two-parent reversal can be expressed in either direction.
+        # Keep the earlier move if no third family can enter either gap.
+        arrivals = Counter(j for gaps in choices.values() for j in gaps)
+        for i, gaps in list(choices.items()):
+            if (gaps == [i + 2] and choices.get(i + 1) == [i]
+                    and arrivals[i] == arrivals[i + 2] == 1 and not arrivals[i + 1]):
+                del choices[i]
+                reasons["same adjacent swap"] += 1
     return choices, reasons
 
 
@@ -639,8 +735,11 @@ def search(array, target, info, data, args):
         raise ValueError(f"{len(layers)}/{len(counts)} ordered addresses, supply feasible inline --edits")
     folded = {va for va, n in counts.items() if n > 1}
     choices, skipped = native_gaps(array, labels, possible, data, info,
-                                   paired=args.paired, extra=args.extra, tails=args.tails)
-    print(f"[native] {len(layers):,} ordered addresses, {len(choices)} earlier candidates")
+                                   paired=args.paired, extra=args.extra, tails=args.tails,
+                                   later=args.later)
+    delayed = sum(gaps[0] > i for i, gaps in choices.items())
+    print(f"[native] {len(layers):,} ordered addresses, {len(choices) - delayed} earlier candidates,"
+          f" {delayed} later in the same inline run")
     print("  excluded", ", ".join(f"{key} {n}" for key, n in sorted(skipped.items())))
     if args.proposals:
         for i, gaps in choices.items():
@@ -657,7 +756,7 @@ def search(array, target, info, data, args):
         # Multiple bodies entering one gap keep their relative SoD order.
         before = [f"{i}:{dst}" for i, dst in sorted(moves, key=lambda x: (x[1], info[x[0]]["od"]))]
         result = model.solve(array, labels, layers, folded, 0, (), 0, args.save_solution, before,
-                             quiet=True)
+                             quiet=True, case_budget=args.case_budget)
         if result is None:
             return
         runs += 1
@@ -667,7 +766,10 @@ def search(array, target, info, data, args):
         full += entire
         for slot, n in failures.items():
             excluded[slot].update(n)
-    print(f"[native] no solution in {runs} {'batch' if runs == 1 else 'batches'}, {tested:,} subset trials"
+    deferred = sum(counts.pop("deferred", 0) for counts in excluded.values())
+    if deferred:
+        print(f"[native] partial search, {deferred:,} of {tested:,} subsets still open")
+    print(f"[native] no solution in {runs} {'batch' if runs == 1 else 'batches'}, {tested - deferred:,} subset trials"
           f"{' including overlap' if runs > 1 else ''}, {replays:,} partial and {full:,} full array replays")
     for slot, conflicts in sorted(excluded.items()):
         if conflicts:
@@ -690,7 +792,7 @@ def run(args):
         data = capture(HOMM3_DIR, array, target, args.objects)
         data["snapshot"] = digest
     if args.objects or args.ilt:
-        attach_chinese(HOMM3_DIR, array, data, args.ilt)
+        attach_chinese(HOMM3_DIR, array, data, args.ilt, args.destructors, args.od_ledger)
         if args.save:
             args.save.write_text(json.dumps(data))
     info = data["entries"]
@@ -748,6 +850,10 @@ def main(argv=None):
     ap.add_argument("--save", type=Path, help="cache evidence for this exact input")
     ap.add_argument("--ilt", action="store_true",
                     help="refresh SoD facts including uniquely corroborated byte twins")
+    ap.add_argument("--destructors", action="store_true",
+                    help="include --ilt and class identities from deleting destructor calls")
+    ap.add_argument("--od-ledger", type=Path,
+                    help="use the debug pairing ledger corresponding to this snapshot")
     ap.add_argument("--examples", type=int, default=2, help="reversed pairs per category")
     ap.add_argument("--explain", nargs="+", type=int, help="show users and header evidence by slot")
     ap.add_argument("--edits", type=Path, help="apply inline moves before numbering slots")
@@ -755,19 +861,27 @@ def main(argv=None):
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--solve", action="store_true", help="exhaust all binary placements")
     mode.add_argument("--fuzz", type=int, metavar="N", help="try up to N batches of placements")
+    ap.add_argument("--case-budget", type=int, metavar="N",
+                    help="with --solve, leave pivot cases needing more than N side replays open")
     ap.add_argument("--width", type=int, default=18, help="maximum families per fuzz batch")
     ap.add_argument("--seed", type=int, default=0, help="repeatable fuzz seed")
     ap.add_argument("--extra", type=int, default=0, help="allow this many inline parents inside a SoD gap")
     ap.add_argument("--paired", action="store_true", help="also try placements without a local user")
     ap.add_argument("--tails", action="store_true", help="also use the only unit with a user in bounds")
+    ap.add_argument("--later", action="store_true",
+                    help="allow SoD-supported later positions within the same inline run")
     ap.add_argument("--save-solution", type=Path, help="write the first feasible array")
     args = ap.parse_args(argv)
+    if args.destructors or args.od_ledger:
+        args.ilt = True
     if args.save and args.load and not args.ilt:
         ap.error("--save needs --objects or --ilt")
     if min(args.examples, args.extra) < 0 or args.width < 1 or (args.fuzz is not None and args.fuzz < 1):
         ap.error("expected nonnegative examples and extra, positive width and batch count")
     if args.save_solution and not (args.solve or args.fuzz):
         ap.error("--save-solution needs --solve or --fuzz")
+    if args.case_budget is not None and (args.case_budget < 0 or not args.solve):
+        ap.error("--case-budget needs --solve and a nonnegative limit")
     try:
         run(args)
     except (OSError, ValueError, RuntimeError, StopIteration) as exc:

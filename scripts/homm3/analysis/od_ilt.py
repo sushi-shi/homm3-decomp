@@ -4,6 +4,7 @@
     homm3 odbuild ilt --at 0x41af00 --dc 0x370
     homm3 odbuild ilt --at 0x72a230 --symbol '?OnSleep@heroWindow@@MAEX_N@Z'
     homm3 odbuild ilt --twins
+    homm3 odbuild ilt --destructors
 
 The jumps are in LINK's external symbol table order, independent of body
 order. A hit is corroboration of a proposed original decorated name. A miss
@@ -15,6 +16,7 @@ import argparse
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from functools import cache
+from pathlib import Path
 import re
 
 from homm3.analysis import od_build, od_score
@@ -97,6 +99,7 @@ def sweep(samples):
 
 class Table:
     def __init__(self, thunks, ledger):
+        self.ledger = ledger
         self.targets = list(thunks.values())
         self.indices = defaultdict(list)
         for i, va in enumerate(self.targets):
@@ -129,8 +132,8 @@ class Table:
 
     def supports(self, va, name):
         h = symbol_hash(name)
-        return any(lo <= bucket(h, size) <= hi for size in SIZES
-                   for i in self.indices.get(va, ()) for lo, hi in [self.bounds(i, size)])
+        return any(self.contains(i, size, bucket(h, size)) for size in SIZES
+                   for i in self.indices.get(va, ()))
 
     def matched_twins(self, bodies, *, report=False):
         """Keep only agreements with the original pairing. Conflicts require
@@ -153,6 +156,100 @@ class Table:
               f" {conflicts} unique alternatives held for review")
         return matches
 
+    def destructors(self, image, *, report=False):
+        """Recover the class at both ends of a deleting destructor call.
+        For two-jump bodies also require separate scalar/vector aliases."""
+        dtors = defaultdict(list)
+        deleting = []
+        for row in self.ledger.values():
+            if row.name.startswith("??1"):
+                dtors[row.name[3:].rsplit("@@", 1)[0]].append(row)
+            if row.name.startswith("??_G"):
+                deleting.append(row)
+
+        # In this image the common 54-byte thunk calls the ordinary
+        # destructor then operator delete. Use the actual calls and both
+        # symbols to distinguish otherwise identical bodies.
+        by_bucket = defaultdict(set)
+        for va, jumps in self.indices.items():
+            f = image.functions.get(va)
+            if (not f or f.size != 54 or f.saves != "c" or f.ret != 4
+                    or len(f.calls) != 2 or f.calls[1] != 0x749ee0):
+                continue
+            for i in jumps:
+                for size in SIZES:
+                    lo, hi = self.bounds(i, size)
+                    for b in range(lo, hi + 1):
+                        by_bucket[size, b].add(va)
+
+        def hits(row):
+            name = row.name
+            for size in SIZES:
+                b = bucket(symbol_hash(name), size)
+                for va in by_bucket[size, b]:
+                    jumps = self.indices[va]
+                    if len(jumps) > 1:
+                        alias = bucket(symbol_hash("??_E" + name[4:]), size)
+                        if len(jumps) != 2 or not any(
+                                self.contains(i, size, b) and self.contains(j, size, alias)
+                                for i, j in (jumps, jumps[::-1])):
+                            continue
+                    d = image.functions[va].calls[0]
+                    for callee in dtors[name[4:].rsplit("@@", 1)[0]]:
+                        h = bucket(symbol_hash(callee.name), size)
+                        if any(self.contains(i, size, h) for i in self.indices.get(d, ())):
+                            yield va, d, callee.name
+
+        candidates = {}
+        for row in deleting:
+            found = set(hits(row))
+            if len(found) == 1:
+                candidates[row.name] = found.pop()
+        occupied = defaultdict(set)
+        by_name = defaultdict(list)
+        for row in self.ledger.values():
+            if row.state != "unpaired":
+                occupied[int(row.od_va, 16)].add(row.name)
+            by_name[row.name].append(row)
+        owners = Counter(v for va, d, _ in candidates.values() for v in (va, d))
+
+        def conflict(n, v):
+            if len(by_name[n]) != 1 or owners[v] != 1 or occupied[v] - {n}:
+                return True
+            row, = by_name[n]
+            return row.state != "unpaired" and int(row.od_va, 16) != v
+
+        disputed = set()
+        matches = {}
+        for name, (va, d, callee) in candidates.items():
+            pair = [(name, va), (callee, d)]
+            if any(conflict(n, v) for n, v in pair):
+                disputed.add(name)
+                if report:
+                    print(f"  review {va:#x} -> {d:#x} {name}")
+                continue
+            for n, v in pair:
+                row, = by_name[n]
+                if row.state != "paired":
+                    matches[row.unit, n] = v
+        print(f"[ilt] {len(candidates)} unique deleting destructor chains,"
+              f" {len(disputed)} held for review, {len(matches)} extra or corroborated symbols")
+        # A name may have been reassigned to a different class since the
+        # pairing ledger was written. Do not silently import the old class's
+        # address for another method when its decorated name is reused.
+        classes = {name[4:].rsplit("@@", 1)[0] for name in disputed}
+        held = set()
+        if classes:
+            for row in self.ledger.values():
+                member = re.match(r"^\?(?:\?_[EG]|\?[01]|[^?@]+@)(.+)@@", row.name)
+                if member and member[1] in classes:
+                    held.add((row.unit, row.name))
+        return matches, held
+
+    def contains(self, i, size, b):
+        lo, hi = self.bounds(i, size)
+        return lo <= b <= hi
+
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="homm3 odbuild ilt", description=__doc__,
@@ -162,19 +259,25 @@ def main(argv=None):
     ap.add_argument("--dc", action="append", type=lambda x: int(x, 0), default=[],
                     help="try a native Dreamcast .text offset with x86 thiscall")
     ap.add_argument("--twins", action="store_true", help="compare ambiguous rows with all byte twins")
+    ap.add_argument("--destructors", action="store_true", help="follow scalar deleting destructor calls")
+    ap.add_argument("--od-ledger", type=Path, default=od_score.BASELINE,
+                    help="use the debug pairing ledger corresponding to this snapshot")
     ap.add_argument("--sweep", action="store_true", help="score all sizes in the 4096..8192 split round")
     args = ap.parse_args(argv)
     pe = od_build.Pe.parse(od_build.read_od_image())
-    table = Table(od_build.od_ilt(pe), od_score.load_ledger())
+    table = Table(od_build.od_ilt(pe), od_score.load_ledger(args.od_ledger))
     print(f"[ilt] {len(table.targets):,} jumps to {len(table.indices):,} bodies,"
           f" {len(table.samples):,} single-name samples")
     for size, (best, chain) in table.chains.items():
         print(f"  {size} buckets, chain {best:,}, {len(chain):,} common anchors")
     if args.sweep:
         sweep(table.samples)
-    if args.twins:
+    if args.twins or args.destructors:
         image = od_build.od_image()
+    if args.twins:
         table.matched_twins(od_score._od_bodies(od_build.ROOT, image), report=True)
+    if args.destructors:
+        table.destructors(image, report=True)
     names = args.symbol
     try:
         names.extend(dc_name(off) for off in args.dc)

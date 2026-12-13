@@ -520,24 +520,30 @@ def family_orders(array, labels, layers, limit):
         yield [i for j in order for i in blocks[j]]
 
 
-def earlier_copies(array, labels, folded, before):
+def alternative_copies(array, labels, folded, before):
     """Alternative first emitters, named by original slots. Each choice
     places one inline family just once. The destination marks a
     gap in the input, without changing the saved identity of the copy."""
     moves = {}
     for pair in before:
         src, dst = map(int, pair.split(":"))
-        if (src in moves or not 0 < dst < src < len(array)
+        if (src in moves or not 0 < dst < len(array) or not 0 < src < len(array) or src == dst
                 or (src in labels and labels[src] not in folded)
                 or array[src].selection != 2 or array[dst].selection == icf.SELECT_ASSOCIATIVE):
-            raise ValueError(f"{pair}: expected an unmapped or folded inline and an earlier parent slot")
+            raise ValueError(f"{pair}: expected an unmapped or folded inline and another parent slot")
+        if dst > src:
+            run = array[src + 1:dst]
+            if (not any(s.selection == 2 for s in run)
+                    or any(s.module != array[src].module or s.selection not in (2, icf.SELECT_ASSOCIATIVE)
+                           for s in run)):
+                raise ValueError(f"{pair}: a later position must stay in the same inline run")
         moves[src] = dst
     return moves
 
 
 def expand_choices(order, parents, moves):
     """Represent both positions in one stream. Owner -i marks the
-    earlier copy of family i. Exactly one of i and -i will be omitted."""
+    alternate copy of family i. Exactly one of i and -i will be omitted."""
     families = defaultdict(list)
     for i in order:
         if parents[i] in moves:
@@ -584,6 +590,63 @@ class PivotCase:
     projected: list[int]
     selected: set[int]
 
+    def hide_equivalent_moves(self, keys, owner, moves, variable, targets, possible):
+        """A move can leave the entire selected side unchanged. Keep both
+        positions in the midpoint count and in any eventual full replay."""
+        if not targets or not moves:
+            return
+        pivot = keys[self.pivot]
+        opposite = lt if keys[next(iter(targets))] > pivot else gt
+        positions = defaultdict(list)
+        for j, i in enumerate(self.projected):
+            if abs(owner[i]) in moves:
+                positions[abs(owner[i])].append(j)
+
+        def observable(i):
+            # Strictly opposite keys all behave alike in this partition.
+            # Ties can enter either side, so keep their exact positions.
+            if opposite(keys[i], pivot):
+                return None
+            va = targets.get(i)
+            return keys[i], va, va is not None and i in possible[va]
+
+        def equivalent(slot):
+            indices = positions.get(slot)
+            if not indices or len(indices) % 2:
+                return False
+            span = self.projected[indices[0]:indices[-1] + 1]
+
+            def placement(omit):
+                # Retain other variable owners so the equivalence still
+                # holds if another family is removed.
+                return [(owner[i] if owner[i] in variable and abs(owner[i]) != slot else None, observable(i))
+                        for i in span if owner[i] != omit]
+
+            return placement(slot) == placement(-slot)
+
+        self.active = [i for i in self.active if not equivalent(i)]
+
+    def placement_counts(self):
+        """For binary moves, count feasible visible masks and all completions.
+        A mask with many hidden completions needs only one side replay.
+        """
+        def sums(slots):
+            counts = Counter({(0, 0): 1})
+            for i in slots:
+                a, b = self.weights[i], self.outer[1].get(i, 0)
+                counts.update({(x + a, y + b): n for (x, y), n in counts.items()})
+            return counts
+
+        hidden = sums(self.weights.keys() - set(self.active))
+        masks = total = 0
+        for (x, y), n in sums(self.active).items():
+            ways = sum(hidden[self.delta - x + dx, self.outer[0] - y + dy]
+                       for dx in (0, 1) for dy in (0, 1))
+            if ways:
+                masks += n
+                total += n * ways
+        return masks, total
+
     def signature(self, keys, owner, variable, targets, possible):
         return (self.delta, tuple(sorted(self.weights.items())), tuple(self.forced), keys[self.pivot],
                 self.outer[0], tuple(sorted(self.outer[1].items())),
@@ -604,7 +667,7 @@ def midpoint_cases(keys, owner, variable, max_slots, group_keys, *, left=None):
         weight = Counter()
         for i, o in slots:
             weight[o] += 1 if i < pivot else -1
-        # Default placement omits the earlier copies (negative owners).
+        # Default placement omits the alternate copies (negative owners).
         # A pivot in one of those copies forces the reverse choice.
         forced = {-owner[pivot]} if owner[pivot] < 0 else set()
         delta = 2 * pivot - n - sum(weight[o] for o in variable if o < 0)
@@ -639,16 +702,19 @@ def midpoint_cases(keys, owner, variable, max_slots, group_keys, *, left=None):
         yield PivotCase(first, pivot, forced, delta, weights, outer, active, projected, selected)
 
 
-def solve(array, labels, layers, folded, limit, vary, max_drops, save, before, *, quiet=False):
+def solve(array, labels, layers, folded, limit, vary, max_drops, save, before, *,
+          quiet=False, case_budget=None):
     """Find a stock sort giving the entire mapped address order.
     Only drop unmapped families. Index every hypothesis by input slot
     before the minimum moves so the same requests work across orders.
     """
     library = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
-    moves = earlier_copies(array, labels, folded, before)
+    moves = alternative_copies(array, labels, folded, before)
     fixed = {i: va for i, va in labels.items() if i not in moves}
     optional, original_owner = optional_owners(array, fixed, vary, library, moves)
     drops = optional - moves.keys()
+    if case_budget is not None and (drops or not quiet):
+        raise ValueError("case budgets require a binary placement search with separate results")
     variable = optional | {-i for i in moves}
     budget = len(drops) if max_drops is None else min(max_drops, len(drops))
     subsets = (1 << len(moves)) * sum(comb(len(drops), k) for k in range(budget + 1))
@@ -685,6 +751,7 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before, *
                 return removed | {-i for i in moves if i not in removed}
 
             targets = {i: va for i, va in candidate.items() if va in case.selected}
+            case.hide_equivalent_moves(keys, owner, moves, variable, targets, possible)
             signature = case.signature(keys, owner, variable, targets, possible)
             failures = excluded[order[case.first]]
             if signature in failed:
@@ -692,6 +759,14 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before, *
                 checked += sum(previous.values())
                 failures.update(previous)
                 continue
+            if case_budget is not None:
+                masks, total = case.placement_counts()
+                if masks > case_budget:
+                    checked += total
+                    failures["deferred"] += total
+                    print(f"[icf] deferred pivot {order[case.first]}, split {order[case.pivot]},"
+                          f" {total:,} subsets requiring {masks:,} side replays")
+                    continue
             pruned = Counter()
 
             def reject(choices, ways):

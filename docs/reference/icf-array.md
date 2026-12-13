@@ -1519,3 +1519,52 @@ result applies to the captured membership, keys and these particular
 first-copy intervals. The window and widget sleep names recovered
 from the table preserve the seven affected objects' section bytes
 and keys. The old snapshot remains usable for these sort experiments.
+
+### Class locations and later emissions
+
+The capture indexes class definitions, including classes whose only
+emitted methods are compiler generated. It accepts a unique definition
+visible to every emitting unit. For a class defined in a source file,
+only that unit can see it. Of 479 previously unlocated inline owners,
+309 lead to headers and 164 to source files. Four library operators
+and two IFC classes remain outside this index. The latest visible
+template argument definition can break ties between possible gaps.
+A forward declaration may suffice, so this rank never excludes a gap.
+
+```sh
+homm3 verify icf-native merged.tsv --objects merged.rsp --destructors --od-ledger matched.tsv --save owned.json
+homm3 verify icf-native merged.tsv --load owned.json --edits campaign.tsv --tails --later --solve --case-budget 30000
+```
+
+The input reconstructed from the objects at fb8a55282 has 7,445 game
+entries and the previous 1,400 library entries. One new ordinary
+function, `game::SetupNetPlayerNames` at slot 4151, accounts for the
+entire change in the sequence of modules, sizes, relocation counts
+and selection kinds. The [deleting destructor calls](od-structure.md#deleting-destructors)
+and refreshed SoD pairs give 3,930 ordinary anchors across 139 units
+and 1,879 paired inlines. Address intervals pin 614 to one unit.
+The debug owner inferred from the objects falls outside the interval
+in 211 cases. With the campaign order hypothesis all 5,508 addresses
+are feasible before sorting. The stock sort on that particular input
+would need 112 winner changes. This is a prediction from the objects.
+
+`--later` allows a delayed copy where the Chinese positions support
+it, without crossing an ordinary definition or leaving the unit.
+The 34 earlier and six later choices give 2^40 subsets. The budget
+limits side replays per pivot case. A zero budget reports case sizes.
+Omit it for an exhaustive run. A deferred case remains open.
+
+With the budget above, only pivot 4419 followed by 4123 stays open.
+Those two midpoint constraints admit 118,111,600,640 subsets. When
+checking the upper side of the second partition, both positions of
+slot 269 give the same adjacent key and fold eligibility. The two
+positions of 3180 and the intervening key are all strictly below the
+pivot. Either choice gives the same upper side. Both still count
+toward the midpoint constraints and would enter any full replay.
+This leaves 1,802,240 distinct side replays, each covering 65,536
+subsets. An offline replay rejected every one, most often first at
+0x5666f0. One sample from each of the 55 possible combinations with
+nonzero midpoint weights agreed with the Python sort on the first
+impossible winner. The other pivot cases also failed on one side.
+This excludes just these placements with the specified campaign
+order, membership, library inputs, keys and fold groups.
