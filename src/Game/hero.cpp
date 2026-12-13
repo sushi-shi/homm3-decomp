@@ -6023,8 +6023,8 @@ int hero::GetMobility(bool sea_movement) const
         mobility = GetNavigationFactor();
 
         if (playerOwner != -1)
-            mobility += gpGame->MineTypesOwned(playerOwner, 100) *
-                        move_constants.m_lighthouseBonus;
+            mobility += move_constants.m_lighthouseBonus *
+                        gpGame->MineTypesOwned(playerOwner, 100);
 
         if (IsWieldingArtifact(eArtifactSeaCaptainsHat))
             mobility += move_constants.m_lighthouseBonus;
@@ -6040,16 +6040,15 @@ int hero::GetMobility(bool sea_movement) const
     } else {
         int slowest = 20;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            TCreatureType creature = heroArmy.armies[slot];
-            if (creature != eCreatureNone) {
+            if (heroArmy.armies[slot] != eCreatureNone) {
+                TCreatureType creature = heroArmy.armies[slot];
                 int speed = akCreatureTypeTraits[creature].speed;
                 if (akHeroSpecificAbilities[id].m_type == eHeroAbilityCreature) {
-                    if (creature == akHeroSpecificAbilities[id].m_creature)
-                        speed++;
-                    else if (akHeroSpecificAbilities[id].m_creature !=
-                                 eCreatureBallista &&
-                             creature == gpGame->upgradedCreatureType(
-                                 akHeroSpecificAbilities[id].m_creature))
+                    TCreatureType specialty =
+                        akHeroSpecificAbilities[id].m_creature;
+                    if (creature == specialty
+                        || (specialty != eCreatureBallista
+                            && creature == gpGame->upgradedCreatureType(specialty)))
                         speed++;
                 }
                 if (speed < slowest)
