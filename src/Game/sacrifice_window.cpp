@@ -96,8 +96,8 @@ bool type_doll_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
-        static_cast<type_sacrifice_window*>(parentWindow)->artifact_click(
-            TArtifactSlot(m_slot), right_click);
+        type_sacrifice_window* window = static_cast<type_sacrifice_window*>(parentWindow);
+        window->artifact_click(TArtifactSlot(m_slot), right_click);
         return true;
     }
     return false;
@@ -129,8 +129,8 @@ bool type_backpack_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
-        static_cast<type_sacrifice_window*>(parentWindow)->backpack_click(
-            m_slot, right_click);
+        type_sacrifice_window* window = static_cast<type_sacrifice_window*>(parentWindow);
+        window->backpack_click(m_slot, right_click);
         return true;
     }
     return false;
@@ -163,8 +163,8 @@ bool type_artifact_offering_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
-        static_cast<type_sacrifice_window*>(parentWindow)->offering_click(
-            m_itemNumber, right_click);
+        type_sacrifice_window* window = static_cast<type_sacrifice_window*>(parentWindow);
+        window->offering_click(m_itemNumber, right_click);
         return true;
     }
     return false;
@@ -207,8 +207,8 @@ bool type_army_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
-        static_cast<type_sacrifice_window*>(parentWindow)->creature_click(
-            m_slot, right_click, m_leftPane);
+        type_sacrifice_window* window = static_cast<type_sacrifice_window*>(parentWindow);
+        window->creature_click(m_slot, right_click, m_leftPane);
         return true;
     }
     return false;
@@ -1270,9 +1270,9 @@ MAC_ADDRESS(0x15a4b4, 0x158)
 DC_LOC(1310, 22)
 void type_sacrifice_window::empty_backpack()
 {
+    long i;
     type_artifact artifact;
     while (current_hero->get_number_in_backpack(true) > 0) {
-        long i;
         for (i = 0; i < SACRIFICE_BACKPACK_ARTIFACT_COUNT; ++i) {
             artifact = current_hero->get_backpack(i);
             if (artifact.type != eArtifactNone)
@@ -1333,10 +1333,11 @@ int type_sacrifice_window::all_artifacts(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        long slot;
+        type_artifact artifact;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        type_artifact artifact;
-        for (long slot = 0; slot < SACRIFICE_EQUIPPED_SLOT_COUNT; ++slot) {
+        for (slot = 0; slot < SACRIFICE_EQUIPPED_SLOT_COUNT; ++slot) {
             artifact = window->current_hero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone) {
                 if (!window->add_artifact(artifact, TArtifactSlot(slot)))
@@ -1548,11 +1549,11 @@ MAC_ADDRESS(0x15aecc, 0x114)
 DC_LOC(1599, 20)
 long type_sacrifice_window::get_max_amount(long slot) const
 {
+    long other;
     long amount = current_hero->heroArmy.numTroops[slot];
     if (amount <= 0)
         return 0;
 
-    long other;
     for (other = 0; other < armyGroup::ARMY_GROUP_SLOT_COUNT; ++other) {
         if (other != slot
             && creature_offerings[other].m_amount
@@ -1755,10 +1756,11 @@ MAC_ADDRESS(0x15b6e0, 0x8c)
 DC_LOC(1830, 9)
 void type_sacrifice_window::handle_widget_hover(widget* current_widget)
 {
-    if (!current_widget->get_help_text())
+    const char* helpText = current_widget->get_help_text();
+    if (!helpText)
         rollover_widget->SetText("");
     else
-        rollover_widget->SetText(current_widget->get_help_text());
+        rollover_widget->SetText(helpText);
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -1827,8 +1829,8 @@ bool type_transformer_slot::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
-        static_cast<type_skeleton_window*>(parentWindow)->creature_click(
-            m_group, m_slot, right_click);
+        type_skeleton_window* window = static_cast<type_skeleton_window*>(parentWindow);
+        window->creature_click(m_group, m_slot, right_click);
         return true;
     }
     return false;
@@ -2157,10 +2159,11 @@ MAC_ADDRESS(0x15cc70, 0x8c)
 DC_LOC(2306, 9)
 void type_skeleton_window::handle_widget_hover(widget* current_widget)
 {
-    if (!current_widget->get_help_text())
+    const char* helpText = current_widget->get_help_text();
+    if (!helpText)
         rollover_widget->SetText("");
     else
-        rollover_widget->SetText(current_widget->get_help_text());
+        rollover_widget->SetText(helpText);
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
