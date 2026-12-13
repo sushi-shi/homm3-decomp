@@ -942,22 +942,25 @@ void type_random_map::markCoastalTiles()
 {
     TRmgMapPosition position;
     TRmgMapItem* item = m_mapItems;
+    TRmgMapPosition nearby;
     for (position.m_z = 0; position.m_z < m_numberLevels; ++position.m_z) {
+        nearby.m_z = position.m_z;
         for (position.m_y = 0; position.m_y < m_mapHeight; ++position.m_y) {
             for (position.m_x = 0; position.m_x < m_mapWidth; ++position.m_x, ++item) {
-                if (item->getLandType() == eTerrainWater) {
-                    TRmgZoneBounds bounds;
-                    bounds.m_minimumX = max(position.m_x - 1, 0);
-                    bounds.m_minimumY = max(position.m_y - 1, 0);
-                    bounds.m_maximumX = min(position.m_x + 2, m_mapWidth);
-                    bounds.m_maximumY = min(position.m_y + 2, m_mapHeight);
-                    for (int nearY = bounds.m_minimumY; nearY < bounds.m_maximumY; ++nearY) {
-                        for (int nearX = bounds.m_minimumX; nearX < bounds.m_maximumX; ++nearX) {
-                            TRmgMapItem* neighbor = getMapItem(nearX, nearY, position.m_z);
-                            if (neighbor->getLandType() != eTerrainWater
-                                && neighbor->getLandType() != eTerrainRock)
-                                neighbor->setCoastal(true);
-                        }
+                if (item->getLandType() != eTerrainWater)
+                    continue;
+                TRmgMapItem* neighbor;
+                TRmgZoneBounds bounds;
+                bounds.m_minimumX = max(position.m_x - 1, 0);
+                bounds.m_minimumY = max(position.m_y - 1, 0);
+                bounds.m_maximumX = min(position.m_x + 2, m_mapWidth);
+                bounds.m_maximumY = min(position.m_y + 2, m_mapHeight);
+                for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
+                    for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
+                        neighbor = getMapItem(nearby);
+                        if (neighbor->getLandType() != eTerrainWater
+                            && neighbor->getLandType() != eTerrainRock)
+                            neighbor->setCoastal(true);
                     }
                 }
             }
@@ -4145,37 +4148,43 @@ MAC_ADDRESS(0x236120, 0x2c4)
 void t_abstract_random_generator::decorateMap()
 {
     TRmgMapPosition position;
+    int progressSteps;
+    TRmgMapItem* item = m_map.getMapItem(0, 0);
     int count = 0;
-    TRmgMapItem* item = m_map.m_mapItems;
-    for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z)
-        for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y)
-            for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++item)
-                if (item->hasObstacleFill())
-                    ++count;
-    if (!count)
-        return;
-    int progressSteps = 276300 / count;
-    item = m_map.m_mapItems;
-    for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
-        for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
-            for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++item) {
-                if (item->hasObstacleFill()) {
-                    if (!item->isPassable()) {
-                        if (m_progress)
-                            m_progress->advance(progressSteps);
-                        continue;
-                    }
-                    decorateMapCell(position, progressSteps);
-                }
+    for (position.m_z = 0; position.m_z < m_map.getNumberLevels(); ++position.m_z) {
+        for (position.m_y = 0; position.m_y < m_map.getHeight(); ++position.m_y) {
+            for (position.m_x = 0; position.m_x < m_map.getWidth(); ++position.m_x, ++item) {
+                if (!item->hasObstacleFill())
+                    continue;
+                ++count;
             }
         }
     }
-    item = m_map.m_mapItems;
-    for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
-        for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
-            for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++item) {
-                if (!item->hasPathClearance() && item->isPassable())
-                    item->setPathClearance(1);
+    if (count == 0)
+        return;
+    progressSteps = 276300 / count;
+    item = m_map.getMapItem(0, 0);
+    for (position.m_z = 0; position.m_z < m_map.getNumberLevels(); ++position.m_z) {
+        for (position.m_y = 0; position.m_y < m_map.getHeight(); ++position.m_y) {
+            for (position.m_x = 0; position.m_x < m_map.getWidth(); ++position.m_x, ++item) {
+                if (!item->hasObstacleFill())
+                    continue;
+                if (!item->isPassable()) {
+                    if (m_progress)
+                        m_progress->advance(progressSteps);
+                    continue;
+                }
+                decorateMapCell(position, progressSteps);
+            }
+        }
+    }
+    item = m_map.getMapItem(0, 0);
+    for (position.m_z = 0; position.m_z < m_map.getNumberLevels(); ++position.m_z) {
+        for (position.m_y = 0; position.m_y < m_map.getHeight(); ++position.m_y) {
+            for (position.m_x = 0; position.m_x < m_map.getWidth(); ++position.m_x, ++item) {
+                if (item->hasPathClearance() || !item->isPassable())
+                    continue;
+                item->setPathClearance(1);
             }
         }
     }
