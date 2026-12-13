@@ -610,7 +610,7 @@ protected:
 
 public:
     void SleepAllWidgets(bool put_to_sleep);
-    bool ProcessRightSelect(const message* msg);
+    bool ProcessRightSelect(const message& msg);
     bool ProcessHover(int hx, int hy);
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
@@ -636,7 +636,6 @@ public:
     inline void set_background_animation(bool enable);
     void set_bottom_view(class type_bottom_view_window* new_view);
     void UpdateResourceDisplay(bool draw, bool update);
-    static void SetAdvWinButtonPalette(int id, int player);
     void DrawChatText(bool update);
     void UpdateButtons(bool draw, bool update);
 

@@ -78,9 +78,11 @@ public:
     int bNoChangePointer;
 
 private:
+    enum { MAX_POINTERS = 144, MAX_POINTER_WIDTH = 64, MAX_POINTER_HEIGHT = 64 };
+
     // Five pointer sets, 144 frames per set, one POINT per frame
     // (?iHotSpot@mouseManager@@0PAY0IB@UtagPOINT@@A in Dreamcast, 129 frames).
-    static POINT iHotSpot[MAX_POINTER_SETS][144];
+    static POINT iHotSpot[MAX_POINTER_SETS][MAX_POINTERS];
 
     // DC MouseMgr.h:204/205: header-inline busy test.
     DC_ADDRESS(0x0ff774, 0xc)

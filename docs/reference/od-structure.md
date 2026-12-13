@@ -420,6 +420,27 @@ in `DoQuestLog`. The guard index adds the seer count to the loop index.
 `UpdateQuestLocator` keeps a reference to the selected guard or hut.
 `WindowHandler` immediately returns the result for a handled message.
 
+### Adventure window and button palettes
+
+Five more definitions match both builds. At 0x41b000 the window
+constructor reuses the geometry and counter across columns. The
+scanner at 0x41ca70 reuses one index across its army, resource and
+spell loops. The hover handler at 0x41dfc0 dispatches by widget ID.
+The message constructed at 0x41ea87 in the hero locator makes
+this object the first to emit the default constructor at 0x41edc0.
+
+The jump for 0x41dcf0 falls between buckets 3657 and 3661.
+Dreamcast's `ProcessRightSelect(const message&)` gives 3657.
+The pointer form gives 3065. The two forms pass the same address
+on x86. The jump and Dreamcast resolve the choice.
+
+All ten palette calls from `UpdateButtons` at 0x41f9a0 go straight
+to 0x41fab0. There is no jump slot for that body. A file-local
+function reproduces the calls, the ordering and the absence of a
+standalone Complete body. Dreamcast puts the operation on
+`TAdvMenu`, an older menu class. See the [folding replay](icf-array.md#adventure-window-palette-calls)
+and the [adventure chat difference](../versions/sod-3.1-chs.md#adventure-chat-unclassified).
+
 ## Reading names from the incremental jump table
 
 ```sh

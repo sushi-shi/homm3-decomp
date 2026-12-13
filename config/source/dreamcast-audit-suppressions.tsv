@@ -125,7 +125,6 @@ townmgr.obj	0x16e6cc	189c7c8422a7	9	Dreamcast and Complete use different hall-sl
 townmgr.obj	0x16e6cc	40a66f60cdd8	10	Dreamcast has eight town rows; Complete adds the ninth Conflux row, so the retail hall-layout table must retain its 9x18 extent.
 townmgr.obj	0x16e6cc	7ceba31085d0	10	Dreamcast has eight town rows; Complete adds the ninth Conflux row, so the retail hall-layout table must retain its 9x18 extent.
 townmgr.obj	0x16e6cc	f9922c97bd9c	9	Dreamcast and Complete use different hall-slot UI layouts; Complete retail indexes the larger five-entry table.
-adventuremapwindow.obj	0xd88	7cb3a85f93e5	9	Dreamcast uses a const message reference, while Complete retail handlers and their established caller ABI pass const message pointers; this is an older interface boundary.
 advmgr.obj	0xa168	7cb3a85f93e5	9	Dreamcast uses a const message reference, while Complete retail handlers and their established caller ABI pass const message pointers; this is an older interface boundary.
 combatwindow.obj	0x6a484	3d5058c1519f	9	Dreamcast uses a message reference, while Complete retail handlers and their established virtual/caller ABI pass message pointers; changing the shared callback boundary would alter exact Complete interfaces.
 events.obj	0x9312c	695f14d58be8	9	Dreamcast passes the whole NewmapCell at this event boundary; Complete retail passes its ExtraInfoUnion payload directly, an older-version interface difference.

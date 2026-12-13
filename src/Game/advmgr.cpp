@@ -1333,7 +1333,7 @@ int advManager::Main(message& msg)
 
             case widget::WIDGET_RIGHT_SELECT:
                 if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-                    if (!advWindow->ProcessRightSelect(&msg))
+                    if (!advWindow->ProcessRightSelect(msg))
                         iReturn = ProcessSelect(msg, trigger_point,
                                                eventCell);
                 }

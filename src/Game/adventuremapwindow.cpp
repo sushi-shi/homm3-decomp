@@ -112,6 +112,7 @@ void TAdventureMapWindow::SleepAllWidgets(bool put_to_sleep)
 VA(0x00402450, 0x5D3)
 DC_ADDRESS(0x0003b0, 0x4ec)
 MAC_ADDRESS(0x0002ac, 0x69c)  // anchor-global
+OD_ADDRESS(0x41ca70, 0x6f3)
 DC_LOC(63, 156)
 static void CheckAdvCheatCode(std::string& chatString)
 {
@@ -134,39 +135,37 @@ static void CheckAdvCheatCode(std::string& chatString)
     DATA(0x0063a558) static const char zionCode[] = "ajpmvba";
     DATA(0x0063a560) static const char phisherPriceCode[] = "ajpcuvfurecevpr";
     hero* currentHero = gpGame->GetCurrHero();
-    TCheatCode code(chatString.c_str());
+    int i;
     bool cheatUsed = false;
+    TCheatCode code(chatString.c_str());
 
     if (code.compare(trinityCode)
         && currentHero) {
         cheatUsed = true;
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            if (currentHero->heroArmy.armies[slot] == eCreatureNone)
-                currentHero->heroArmy.Add(eCreatureArchangel, 5, slot);
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+            if (currentHero->heroArmy.armies[i] == eCreatureNone)
+                currentHero->heroArmy.Add(eCreatureArchangel, 5, i);
         }
         gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(agentsCode)
                && currentHero) {
         cheatUsed = true;
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            if (currentHero->heroArmy.armies[slot] == eCreatureNone)
-                currentHero->heroArmy.Add(eCreatureBlackKnight, 10, slot);
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+            if (currentHero->heroArmy.armies[i] == eCreatureNone)
+                currentHero->heroArmy.Add(eCreatureBlackKnight, 10, i);
         }
         gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(lotsOfGunsCode)
                && currentHero) {
         cheatUsed = true;
         if (!currentHero->HasArtifact(eArtifactAmmoCart)) {
-            type_artifact artifact(eArtifactAmmoCart);
-            currentHero->GiveArtifact(artifact, 0, false);
+            currentHero->GiveArtifact(eArtifactAmmoCart, 0, false);
         }
         if (!currentHero->HasArtifact(eArtifactBallista)) {
-            type_artifact artifact(eArtifactBallista);
-            currentHero->GiveArtifact(artifact, 0, false);
+            currentHero->GiveArtifact(eArtifactBallista, 0, false);
         }
         if (!currentHero->HasArtifact(eArtifactFirstAidTent)) {
-            type_artifact artifact(eArtifactFirstAidTent);
-            currentHero->GiveArtifact(artifact, 0, false);
+            currentHero->GiveArtifact(eArtifactFirstAidTent, 0, false);
         }
     } else if (code.compare(neoCode)
                && currentHero) {
@@ -182,9 +181,8 @@ static void CheckAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->flags |= hero::HERO_FLAG_CHEAT_MOVEMENT;
-        int mobility = currentHero->GetMobility();
-        currentHero->currMobility = mobility;
-        currentHero->maxMobility = mobility;
+        currentHero->currMobility = currentHero->GetMobility();
+        currentHero->maxMobility = currentHero->currMobility;
     } else if (code.compare(morpheusCode)
                && currentHero) {
         cheatUsed = true;
@@ -211,9 +209,9 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->RedrawAdvScreen(true, false);
     } else if (code.compare(theConstructCode)) {
         cheatUsed = true;
-        for (int resource = 0; resource < NUM_RESOURCES; resource++)
-            gpCurPlayer->resources[resource] +=
-                resource == GOLD ? 100000 : 100;
+        for (i = 0; i < NUM_RESOURCES; i++)
+            gpCurPlayer->resources[i] +=
+                i == GOLD ? 100000 : 100;
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
@@ -226,11 +224,10 @@ static void CheckAdvCheatCode(std::string& chatString)
         cheatUsed = true;
         currentHero->mana = 999;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-            type_artifact spellbook(eArtifactSpellbook);
-            currentHero->GiveArtifact(spellbook, 1, true);
+            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), 1, true);
         }
-        for (int spell = 0; spell < kNumSpells; spell++)
-            currentHero->AddSpell(spell);
+        for (i = 0; i < kNumSpells; i++)
+            currentHero->AddSpell(i);
         gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(zionCode)) {
         cheatUsed = true;
@@ -276,10 +273,9 @@ public:
     {
     }
 
-    // E:\gamedcs\adventuremapwindow.cpp:261. The adventure editor's chat sink,
-    // In a single-player game the line first goes through the cheat
-    // scanner; the one cheat handled HERE rather than in CheckAdvCheatCode is
-    // "gosolo", which turns the whole preferences block over to unattended play -
+    // Chinese SoD scans the chat line for cheats without checking multiplayer.
+    // English SoD 3.1 and Complete test IsMultiplayer before this call.
+    // The handler itself checks for "gosolo" and enables unattended play -
     // auto creatures, auto spells and all three war machines on, combat speed 2,
     // both walk speeds 4 - and latches the local player position so the adventure
     // manager knows whose turn is being watched. Outside a network game it also
@@ -290,13 +286,13 @@ public:
     VA(0x004022e0, 0x167)
     DC_ADDRESS(0x00330c, 0x108)
     MAC_ADDRESS(0x003e74, 0x118)  // anchor-string("gosolo") + anchor-callee(CheckAdvCheatCode)
+    OD_ADDRESS(0x41c910, 0x117)
     DC_LOC(261, 51)
     virtual void SendChat(const char* sChat, int toWho)
     {
         std::string chatString = sChat;
 
-        if (!gpGame->IsMultiplayer())
-            CheckAdvCheatCode(chatString);
+        CheckAdvCheatCode(chatString);
 
         if (chatString == DATA_COMPGEN(0x0065f3cc, advChatGoSolo, "gosolo")) {
             if (!gbRemoteOn)
@@ -321,6 +317,7 @@ public:
 VA(0x00401510, 0xCB5)
 DC_ADDRESS(0x00089c, 0x300)
 MAC_ADDRESS(0x000a34, 0x15e0)
+OD_ADDRESS(0x41b000, 0x10fd)
 DC_LOC(318, 169)
 TAdventureMapWindow::TAdventureMapWindow()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKDROP),
@@ -419,44 +416,68 @@ TAdventureMapWindow::TAdventureMapWindow()
         DATA_COMPGEN(0x0065F354, adventureIam013, "iam013.def"),
         0, 1, false, 0, 2));
 
+    // SoD 0x41b8c6..0x41be46 reuses the geometry and counter across
+    // columns. Hero locators reuse the portrait geometry and index
+    // their own ID range directly. Mac starts each column at row zero.
+    int buttonWidth;
+    int buttonHeight;
+    int rowHeight;
+    int i;
+    int buttonX;
+    int buttonY;
+    int widgetId;
     std::string unusedText;
 
-    int i;
-    int buttonY = 212;
+    buttonX = 617;
+    buttonY = 212;
+    rowHeight = 32;
+    buttonWidth = 48;
+    buttonHeight = 32;
+    widgetId = HERO_0_ID;
     for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         m_heroPortraits[i] = new bitmapBorder(
-            617, buttonY, 48, 32, HERO_0_ID + i, NULL, 0x800);
+            buttonX, buttonY, buttonWidth, buttonHeight, widgetId, NULL, 0x800);
         Widgets.push_back(m_heroPortraits[i]);
-        buttonY += 32;
+        ++widgetId;
+        buttonY += rowHeight;
     }
+
     buttonY = 212;
     for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         m_heroLocators[i] = new bitmapBorder(
-            617, buttonY, 48, 32, HERO_LOCATOR_0_ID + i, NULL, 0x800);
+            buttonX, buttonY, buttonWidth, buttonHeight, HERO_LOCATOR_0_ID + i, NULL, 0x800);
         Widgets.push_back(m_heroLocators[i]);
-        buttonY += 32;
+        buttonY += rowHeight;
     }
-    // Mac 0x18b0, 0x1994 and 0x1bec start separate zero-based counters.
-    // Each column advances its widget ID by one and its row by 32 pixels.
+
+    buttonX = 610;
     buttonY = 213;
-    int widgetId = HERO_MOVEMENT_0_ID;
-    for (int movementSlot = 0; movementSlot < NUM_HERO_BUTTONS; ++movementSlot) {
+    rowHeight = 32;
+    buttonWidth = 8;
+    buttonHeight = 32;
+    widgetId = HERO_MOVEMENT_0_ID;
+    for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         Widgets.push_back(new iconWidget(
-            610, buttonY, 8, 32, widgetId,
+            buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             DATA_COMPGEN(0x0065F348, adventureImobil, "imobil.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         ++widgetId;
-        buttonY += 32;
+        buttonY += rowHeight;
     }
+
+    buttonX = 666;
     buttonY = 213;
+    rowHeight = 32;
+    buttonWidth = 8;
+    buttonHeight = 32;
     widgetId = HERO_MANA_0_ID;
-    for (int manaSlot = 0; manaSlot < NUM_HERO_BUTTONS; ++manaSlot) {
+    for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         Widgets.push_back(new iconWidget(
-            666, buttonY, 8, 32, widgetId,
+            buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             DATA_COMPGEN(0x0065F33C, adventureImana, "imana.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         ++widgetId;
-        buttonY += 32;
+        buttonY += rowHeight;
     }
 
     Widgets.push_back(new button(
@@ -468,15 +489,19 @@ TAdventureMapWindow::TAdventureMapWindow()
         DATA_COMPGEN(0x0065F324, adventureIam015, "iam015.def"),
         0, 1, false, 0, 2));
 
+    buttonX = 747;
     buttonY = 212;
+    rowHeight = 32;
+    buttonWidth = 48;
+    buttonHeight = 32;
     widgetId = TOWN_0_ID;
-    for (int townSlot = 0; townSlot < NUM_TOWN_BUTTONS; ++townSlot) {
+    for (i = 0; i < NUM_TOWN_BUTTONS; ++i) {
         Widgets.push_back(new iconWidget(
-            747, buttonY, 48, 32, widgetId,
+            buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             DATA_COMPGEN(0x0065F318, adventureItpa, "itpa.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         ++widgetId;
-        buttonY += 32;
+        buttonY += rowHeight;
     }
 
     RolloverWidget = new bitmapBackedTextWidget(
@@ -706,12 +731,13 @@ int TAdventureMapWindow::convertID2HelpID(int id) const
 VA(0x00402e70, 0x195)
 DC_ADDRESS(0x000d88, 0x14e)
 MAC_ADDRESS(0x00251c, 0x204)
+OD_ADDRESS(0x41dcf0, 0x239)
 DC_LOC(609, 64)
-bool TAdventureMapWindow::ProcessRightSelect(const message* msg)
+bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
 {
     playerData* player = gpGame->GetLocalPlayer();
 
-    switch (msg->codeY) {
+    switch (msg.codeY) {
     case HERO_0_ID:
     case HERO_1_ID:
     case HERO_2_ID:
@@ -722,19 +748,27 @@ bool TAdventureMapWindow::ProcessRightSelect(const message* msg)
     case HERO_LOCATOR_2_ID:
     case HERO_LOCATOR_3_ID:
     case HERO_LOCATOR_4_ID: {
-        int slot = msg->codeY - HERO_0_ID;
-        if (msg->codeY >= HERO_LOCATOR_0_ID)
-            slot = msg->codeY - HERO_LOCATOR_0_ID;
+        const int rightEdge = 605;
+        const int quickViewWidth = 194;
+        // Dead in retail (never read; SoD 3.1 /Od 0x41dd49, unconfirmed in Complete):
+        // The quick view height is still initialized alongside its width.
+        const int quickViewHeight = 186;
+        int slot;
+        if (msg.codeY < HERO_LOCATOR_0_ID)
+            slot = msg.codeY - HERO_0_ID;
+        else
+            slot = msg.codeY - HERO_LOCATOR_0_ID;
 
-        widget* portrait = GetWidget(msg->codeY);
+        widget* portrait = GetWidget(msg.codeY);
         if (!portrait)
             return false;
 
         if (topHero + slot >= player->numHeroes)
             return false;
 
-        gpAdvManager->HeroQuickView(player->heroes[topHero + slot], 508,
-            portrait->y + portrait->height / 2, false);
+        int centerY = portrait->y + portrait->height / 2;
+        gpAdvManager->HeroQuickView(player->heroes[topHero + slot],
+            rightEdge - quickViewWidth / 2, centerY, false);
         return true;
     }
 
@@ -743,26 +777,33 @@ bool TAdventureMapWindow::ProcessRightSelect(const message* msg)
     case TOWN_2_ID:
     case TOWN_3_ID:
     case TOWN_4_ID: {
-        widget* portrait = GetWidget(msg->codeY);
+        const int rightEdge = 605;
+        const int quickViewWidth = 194;
+        // Dead in retail (never read; SoD 3.1 /Od 0x41de01, unconfirmed in Complete):
+        // The quick view height is still initialized alongside its width.
+        const int quickViewHeight = 186;
+        widget* portrait = GetWidget(msg.codeY);
         if (!portrait)
             return false;
 
-        gpAdvManager->TownQuickView(
-            player->towns[topTown + msg->codeY - TOWN_0_ID], 508,
-            portrait->y + portrait->height / 2, false);
+        int centerY = portrait->y + portrait->height / 2;
+        gpAdvManager->TownQuickView(player->towns[topTown + msg.codeY - TOWN_0_ID],
+            rightEdge - quickViewWidth / 2, centerY, false);
         return true;
     }
 
     default: {
-        int helpID = convertID2HelpID(msg->codeY);
+        int helpID = convertID2HelpID(msg.codeY);
         if (helpID < 0)
             return false;
 
-        const char* text = gAdventureWindowHelp[helpID].RightClick;
         int width;
         int height;
+        const char* text = gAdventureWindowHelp[helpID].RightClick;
         get_quickview_size(text, &width, &height);
-        NormalDialog(text, NORMAL_DIALOG_POPUP, 592 - width, (600 - height) / 2 - 10,
+        int dialogX = 608 - width - 16;
+        int dialogY = (WINDOW_SCREEN_HEIGHT - height) / 2 - 10;
+        NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY,
             -1, 0, -1, 0, -1, 0, -1, 0);
         return true;
     }
@@ -772,6 +813,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message* msg)
 VA(0x00403010, 0x20A)
 DC_ADDRESS(0x000ed8, 0x204)
 MAC_ADDRESS(0x002720, 0x2ec)
+OD_ADDRESS(0x41dfc0, 0x2bb)
 DC_LOC(678, 123)
 bool TAdventureMapWindow::ProcessHover(int hx, int hy)
 {
@@ -790,18 +832,8 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
 
         if (hoverID == -1) {
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        } else if (hoverID <= HERO_LOCATOR_4_ID) {
-            if (hoverID >= HERO_LOCATOR_0_ID)
-                goto hero_rollover;
-
+        } else {
             switch (hoverID) {
-            case TOWN_0_ID:
-            case TOWN_1_ID:
-            case TOWN_2_ID:
-            case TOWN_3_ID:
-            case TOWN_4_ID:
-                goto town_rollover;
-
             case HERO_0_ID:
             case HERO_1_ID:
             case HERO_2_ID:
@@ -817,7 +849,11 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
             case HERO_MANA_2_ID:
             case HERO_MANA_3_ID:
             case HERO_MANA_4_ID:
-hero_rollover: {
+            case HERO_LOCATOR_0_ID:
+            case HERO_LOCATOR_1_ID:
+            case HERO_LOCATOR_2_ID:
+            case HERO_LOCATOR_3_ID:
+            case HERO_LOCATOR_4_ID: {
                 int heroID;
                 if (hoverID >= HERO_0_ID && hoverID <= HERO_4_ID)
                     heroID = player->heroes[
@@ -834,43 +870,56 @@ hero_rollover: {
                     heroID = player->heroes[
                         topHero + hoverID - HERO_LOCATOR_0_ID];
 
-                if (heroID == -1)
-                    break;
-
-                hero* mapHero = gpGame->GetHero(heroID);
-                // Dreamcast adventuremapwindow.cpp:733 names operator[].
-                sprintf(gText,
-                    (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                    mapHero->name, mapHero->getClassName());
-                rolloverText = gText;
+                if (heroID != -1) {
+                    hero* mapHero = gpGame->GetHero(heroID);
+                    // Dreamcast adventuremapwindow.cpp:733 names operator[].
+                    sprintf(gText,
+                        (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                        mapHero->name, mapHero->getClassName());
+                    rolloverText = gText;
+                }
                 break;
             }
 
-town_rollover: {
+            case TOWN_0_ID:
+            case TOWN_1_ID:
+            case TOWN_2_ID:
+            case TOWN_3_ID:
+            case TOWN_4_ID: {
                 int townID = player->towns[
                     topTown + hoverID - TOWN_0_ID];
-                if (townID == -1)
-                    break;
-
-                const town* mapTown = gpGame->GetTown(townID);
-                // basic_string::_Nullstr's byte: c_str().
-                const char* townName = mapTown->cName.c_str();
-                sprintf(gText, DATA_COMPGEN(
-                    0x0065f3d4, adventureTownRolloverFormat, "%s, %s"),
-                    townName, mapTown->GetTypeName());
-                rolloverText = gText;
+                if (townID != -1) {
+                    const town* mapTown = gpGame->GetTown(townID);
+                    sprintf(gText, DATA_COMPGEN(
+                        0x0065f3d4, adventureTownRolloverFormat, "%s, %s"),
+                        mapTown->cName.c_str(), mapTown->GetTypeName());
+                    rolloverText = gText;
+                }
                 break;
             }
 
+            case TResourceDisplay::WOOD_ID:
+            case TResourceDisplay::MERCURY_ID:
+            case TResourceDisplay::ORE_ID:
+            case TResourceDisplay::SULFUR_ID:
+            case TResourceDisplay::CRYSTAL_ID:
+            case TResourceDisplay::GEMS_ID:
+            case TResourceDisplay::GOLD_ID:
+            case TResourceDisplay::DAY_ID:
+            case TResourceDisplay::WOOD_ICON_ID:
+            case TResourceDisplay::MERCURY_ICON_ID:
+            case TResourceDisplay::ORE_ICON_ID:
+            case TResourceDisplay::SULFUR_ICON_ID:
+            case TResourceDisplay::CRYSTAL_ICON_ID:
+            case TResourceDisplay::GEMS_ICON_ID:
+            case TResourceDisplay::GOLD_ICON_ID:
+                break;
             default:
-                goto generic_help;
+                int helpID = convertID2HelpID(hoverID);
+                if (helpID >= 0)
+                    rolloverText = gAdventureWindowHelp[helpID].Rollover;
+                break;
             }
-        } else if (hoverID < TResourceDisplay::WOOD_ID
-                   || hoverID > TResourceDisplay::GOLD_ICON_ID) {
-generic_help:
-            int helpID = convertID2HelpID(hoverID);
-            if (helpID >= 0)
-                rolloverText = gAdventureWindowHelp[helpID].Rollover;
         }
 
         // The text pointer goes as the integer payload; BroadcastMessage owns
@@ -878,8 +927,8 @@ generic_help:
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
         DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-        gpWindowManager->UpdateScreen(x + RolloverWidget->x,
-            y + RolloverWidget->y, RolloverWidget->width,
+        gpWindowManager->UpdateScreen(RolloverWidget->x + x,
+            RolloverWidget->y + y, RolloverWidget->width,
             RolloverWidget->height);
     }
     return true;
@@ -1031,6 +1080,7 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
 VA(0x00403560, 0x23E)
 DC_ADDRESS(0x0010ec, 0x4)
 MAC_ADDRESS(0x002f50, 0x3a4)
+OD_ADDRESS(0x41ea00, 0x2fb)
 DC_LOC(972, 2)  // DC stub
 void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
                                             bool update)
@@ -1038,9 +1088,10 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     playerData* player = gpGame->GetLocalPlayer();
 
     if (which < 0) {
-        if (player->currHero != -1) {
+        int currentHero = player->currHero;
+        if (currentHero != -1) {
             for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
-                if (player->currHero == player->heroes[topHero + slot]) {
+                if (currentHero == player->heroes[topHero + slot]) {
                     which = slot;
                     break;
                 }
@@ -1051,7 +1102,19 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     }
 
     int heroId = player->heroes[topHero + which];
-    if (heroId != -1 && !gbAllBlack) {
+    // Dead in retail (never used; SoD 3.1 /Od 0x41ea87, unconfirmed in Complete):
+    // Both icon updates go through BroadcastMessage.
+    message msg;
+    if (heroId == -1 || gbAllBlack) {
+        m_heroPortraits[which]->SetImage("hpsxxx.pcx");
+        WidgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+            HERO_MOVEMENT_0_ID + which, 0);
+        WidgetClearStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+            HERO_MANA_0_ID + which, 0);
+        WidgetClearStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
+    } else {
         hero* thisHero = gpGame->GetHero(heroId);
         WidgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
         m_heroPortraits[which]->SetImage(
@@ -1062,15 +1125,6 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
         WidgetSetStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             HERO_MANA_0_ID + which, thisHero->GetManaFrame());
-    } else {
-        m_heroPortraits[which]->SetImage("hpsxxx.pcx");
-        WidgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            HERO_MOVEMENT_0_ID + which, 0);
-        WidgetClearStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            HERO_MANA_0_ID + which, 0);
-        WidgetClearStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
     }
 
     m_heroLocators[which]->set_visible(
@@ -1341,14 +1395,13 @@ void TAdventureMapWindow::DrawChatText(bool update)
 }
 
 // Original: TAdvMenu::SetAdvWinButtonPalette.
-// Complete owns these menu buttons directly in TAdventureMapWindow; its
-// update_buttons body inlines GetWidget and the button palette call. Mac
-// receives id and player and loads the window through gpAdvManager; no
-// instance pointer is passed.
+// Mac loads the window through gpAdvManager and takes only id and player.
+// SoD's UpdateButtons calls 0x41fab0 directly at all ten sites. The helper
+// has no incremental jump entry. Complete inlines the calls.
 DC_ADDRESS(0x001238, 0x22)
 MAC_ADDRESS(0x003c94, 0x4c)
 DC_LOC(1273, 9)
-void TAdventureMapWindow::SetAdvWinButtonPalette(int id, int player)
+static void SetAdvWinButtonPalette(int id, int player)
 {
     widget* w = gpAdvManager->advWindow->GetWidget(id);
     if (w)

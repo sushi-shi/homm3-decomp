@@ -16,11 +16,11 @@
 # unit<TAB>fn<TAB>cur_fuzzy<TAB>max_fuzzy<TAB>hist_fuzzy<TAB>rva<TAB>src_hash
 # score_policy=gruntz-data-v1-relocs-all-addends
 adler32	@adler32@12	100.0000	100.0000	100.0000	0x206ca0	-
-adventuremapwindow	??0TAdventureMapWindow@@QAE@XZ	100.0000	100.0000	100.0000	0x1510	tokens1:4d2c5fee981c
+adventuremapwindow	??0TAdventureMapWindow@@QAE@XZ	100.0000	100.0000	100.0000	0x1510	tokens1:0a810ca242d0
 adventuremapwindow	??1TAdventureMapWindow@@UAE@XZ	100.0000	100.0000	100.0000	0x2b10	tokens1:50902c09f9d6
 adventuremapwindow	??_GTAdventureMapWindow@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x2ae0	-
 adventuremapwindow	?Activate@CGameChatEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x22b0	tokens1:efa6cc8555ee
-adventuremapwindow	?CheckAdvCheatCode@@YIXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	100.0000	100.0000	100.0000	0x2450	tokens1:22ed14174035
+adventuremapwindow	?CheckAdvCheatCode@@YIXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	100.0000	100.0000	100.0000	0x2450	tokens1:ac3714a40b26
 adventuremapwindow	?ClearBottomView@TAdventureMapWindow@@QAEXXZ	100.0000	100.0000	100.0000	0x3ee0	tokens1:6e8319352a39
 adventuremapwindow	?Close@TAdventureMapWindow@@UAEX_N@Z	100.0000	100.0000	100.0000	0x14d0	tokens1:ad5780217afe
 adventuremapwindow	?DoHeroKnob@TAdventureMapWindow@@QAEX_N@Z	100.0000	100.0000	100.0000	0x3220	tokens1:f710b55b2322
@@ -32,14 +32,14 @@ adventuremapwindow	?HighlightLocators@TAdventureMapWindow@@QAEX_N@Z	100.0000	100
 adventuremapwindow	?OnEscape@CGameChatEdit@@UAEHUmessage@@@Z	100.0000	100.0000	100.0000	0x2240	tokens1:f8311011f648
 adventuremapwindow	?OnKeyPress@CGameChatEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x21f0	tokens1:93dcb0c3f389
 adventuremapwindow	?Open@TAdventureMapWindow@@UAEHH_N@Z	100.0000	100.0000	100.0000	0x1400	tokens1:374ac6b83d94
-adventuremapwindow	?ProcessHover@TAdventureMapWindow@@QAE_NHH@Z	100.0000	100.0000	100.0000	0x3010	tokens1:faed566e92ea
-adventuremapwindow	?ProcessRightSelect@TAdventureMapWindow@@QAE_NPBUmessage@@@Z	100.0000	100.0000	100.0000	0x2e70	tokens1:891afe14ddde
+adventuremapwindow	?ProcessHover@TAdventureMapWindow@@QAE_NHH@Z	100.0000	100.0000	100.0000	0x3010	tokens1:07c58c76dcc6
+adventuremapwindow	?ProcessRightSelect@TAdventureMapWindow@@QAE_NABUmessage@@@Z	100.0000	100.0000	100.0000	0x2e70	tokens1:a5ca8b3cb779
 adventuremapwindow	?SendChat@CAdventurMapChatEdit@@UAEXPBDH@Z	100.0000	100.0000	100.0000	0x22e0	tokens1:18a2c6186309
 adventuremapwindow	?SendChatCleanup@CGameChatEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x2280	tokens1:cdb1ac325deb
 adventuremapwindow	?SetElevationToggleImage@TAdventureMapWindow@@QAE_NH@Z	100.0000	100.0000	100.0000	0x3c40	tokens1:d91750572e4c
 adventuremapwindow	?SetSleepImage@TAdventureMapWindow@@QAEXH@Z	100.0000	100.0000	100.0000	0x3cc0	tokens1:2309a29925c1
 adventuremapwindow	?UpdateButtons@TAdventureMapWindow@@QAEX_N0@Z	100.0000	100.0000	100.0000	0x3f60	tokens1:3ae9a814c795
-adventuremapwindow	?UpdateHeroLocator@TAdventureMapWindow@@QAEXH_N0@Z	100.0000	100.0000	100.0000	0x3560	tokens1:0ef7f8c040d6
+adventuremapwindow	?UpdateHeroLocator@TAdventureMapWindow@@QAEXH_N0@Z	100.0000	100.0000	100.0000	0x3560	tokens1:232de0861906
 adventuremapwindow	?UpdateHeroLocators@TAdventureMapWindow@@QAEXH_N0@Z	100.0000	100.0000	100.0000	0x32e0	tokens1:b8f51e71cad0
 adventuremapwindow	?UpdateQuestLogButton@TAdventureMapWindow@@QAEX_N@Z	100.0000	100.0000	100.0000	0x39b0	tokens1:7ec2a6f26807
 adventuremapwindow	?UpdateResourceDisplay@TAdventureMapWindow@@QAEX_N0@Z	100.0000	100.0000	100.0000	0x3f00	tokens1:d9117ca0ca9b
@@ -120,7 +120,7 @@ advmgr	?InitializeCreatureGeneratorNames@@YI_NXZ	100.0000	100.0000	100.0000	0x5d
 advmgr	?InitializeExtraInfoText@@YI_NXZ	100.0000	100.0000	100.0000	0x5d80	tokens1:f82eee07b3f8
 advmgr	?InsertSound@advManager@@QAEXHHHHH@Z	100.0000	100.0000	100.0000	0x18c10	tokens1:9461fbaa33fb
 advmgr	?LoadRemote@advManager@@QAEX_N@Z	100.0000	100.0000	100.0000	0x1a100	tokens1:f5a592b96503
-advmgr	?Main@advManager@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x87b0	tokens1:6b3bac3d1e31
+advmgr	?Main@advManager@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x87b0	tokens1:0823d2f73ffd
 advmgr	?MapExtraPosAndAdjacentsSet@@YIHHHHE@Z	100.0000	100.0000	100.0000	0x1a750	tokens1:7dc684648454
 advmgr	?MobilizeCurrHero@advManager@@QAEXH_N0@Z	100.0000	100.0000	100.0000	0x175e0	tokens1:802e2040cdc0
 advmgr	?MonsterQuickView@advManager@@QAEXPBVNewmapCell@@HH@Z	100.0000	100.0000	100.0000	0x17150	tokens1:743509646163

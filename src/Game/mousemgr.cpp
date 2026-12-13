@@ -26,7 +26,7 @@ DATA(0x0067ff38) static char* PointerSetResourceNames[mouseManager::MAX_POINTER_
 
 // Five pointer sets, 144 frames per set, one POINT per frame. The extent
 // closes exactly at the first pointer-name string at 0x6815d0.
-DATA(0x0067ff50) POINT mouseManager::iHotSpot[mouseManager::MAX_POINTER_SETS][144] = {
+DATA(0x0067ff50) POINT mouseManager::iHotSpot[mouseManager::MAX_POINTER_SETS][mouseManager::MAX_POINTERS] = {
     {
         { 0, 0 }, { 0, 0 }, { 10, 12 }
     },
