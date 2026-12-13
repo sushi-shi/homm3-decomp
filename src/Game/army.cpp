@@ -1133,6 +1133,7 @@ void army::animate_missile(army* armyToAttack)
             // Complete-era spelling of this ScrollTo/UpdateCombatArea pair,
             // not proven here; it adds the one handle ahead of CheckLuck
             // that makes do_attack exact (see the note above do_attack).
+            // The /Od SoD 3.1 body (0x47baa0) calls UpdateScreen here.
             bool scrolled =
                 gpCombatManager->ScrollTo(update_area, true, true, true);
             if (!scrolled)

@@ -2348,6 +2348,8 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 // AB artifact mask at ebp-0x74. A writeMapReserved helper like the
 // reader's stays out of line (13/9), a function-scope array keeps the
 // frame at 0x4b0 instead of 0x498. The original boundary is unknown.
+// Loki's h3maped save (an older body that writes the artifact mask first)
+// fills a named signed char[31] with fill_n in place and streams it.
 VA(0x00423b20, 0xc10)
 void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
 {
