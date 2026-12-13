@@ -109,6 +109,19 @@ void TRmgHalfEdge::flip()
     m_twin->splice(twinPrevious->m_twin->m_previous);
 }
 
+// Complete-only Voronoi addSite 0x5fd790 passes whole site positions to
+// retained integer predicates. Aggregate-by-value arguments occupy the
+// stack under /Gr: orientation 0x5fdae0 returns with ret 0x18, distance
+// 0x5fdb10 with ret 0x10. Names describe the proven geometry operations.
+VA(0x005fdae0, 0x2b)
+MAC_ADDRESS(0x25c2b4, 0x50) // anchor-callee 0x5fd937/0x5fd97e; Complete-only
+OD_ADDRESS(0x725a30, 0x30)
+static int getRmgPointOrientation(TRmgPoint first, TRmgPoint second, TRmgPoint third)
+{
+    return (second.m_x - first.m_x) * (third.m_y - first.m_y)
+        - (second.m_y - first.m_y) * (third.m_x - first.m_x);
+}
+
 // Provisional shared edge-side predicate, used by locate and legalization.
 // docs/reference/rmg-voronoi-provenance.md records the adaptation evidence and its
 // limits; this resemblance does not establish an original name/declaration.
@@ -134,6 +147,24 @@ MAC_ADDRESS(0x25c36c, 0x48)
 bool TRmgHalfEdge::isRightOf(TRmgPoint point) const
 {
     return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
+}
+
+// addSite keeps its call. carveBranchingPaths squares its offset in place
+// (Mac 0x24761c..0x24763c: x first, no operand copies), not through this body.
+// One expression, no difference locals: the map editor's isPointOnSegment
+// (0x4cc6f2) computes the edge first and forms each endpoint distance at its
+// own test, which VC6 /O1 does only when the whole distance is a single-use
+// expression; with dy and dx locals it kept all four differences ahead of
+// the edge (59.01). The retained game body and addSite's three calls are
+// byte-identical either way, and Mac 0x25c3b4 adds the x square to the y
+// square as written here; the y term first lowers the retained body (99.71).
+VA(0x005FDB10, 0x21)
+MAC_ADDRESS(0x25c3b4, 0x38) // anchor-callee addSite; Complete-only, ret 0x10
+OD_ADDRESS(0x725b80, 0x30)
+static int getRmgSquaredDistance(TRmgPoint first, TRmgPoint second)
+{
+    return (first.m_x - second.m_x) * (first.m_x - second.m_x)
+        + (first.m_y - second.m_y) * (first.m_y - second.m_y);
 }
 
 // Provisional segment predicate, Graphics Gems IV's OnEdge: retail snapshots
@@ -404,9 +435,11 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, TRmgHalfEdge)
 // (scaled / denominator), a named numerator: flat; a named denominator
 // 57.55, both named 80.49 (buildVertices in the game 83.46 with either); a
 // named sum ahead of the halving flat, the game's buildVertices 89.08.
+// SoD 0x726730 has an incremental jump entry. The two file-local
+// predicates above are called directly.
 MAC_ADDRESS(0x25cf5c, 0x1e8)
 VA_AT(h3maped, 0x004ccd69, 0x93)
-static TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmgPoint third)
+TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmgPoint third)
 {
     TRmgVector axis = second - origin;
     TRmgVector perpendicular = getRmgPerpendicular(axis);

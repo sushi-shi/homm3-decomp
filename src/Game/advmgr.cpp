@@ -2175,6 +2175,195 @@ void set_pyramid_help(
         strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
 }
 
+// Retail-reconstructed. The body consolidates repeated creature
+// slots before choosing either a detailed seven-slot list or one approximate
+// size/name pair. The detailed form stops at the first empty consolidated
+// slot. Its caller set is the creature-bank help group and QuickInfo; no
+// Dreamcast standalone copy survives, so the name is role-derived. The
+// prefix assigns rather than appends (result is empty there, so the two
+// are the same).
+VA(0x0040abe0, 0x37D)
+MAC_ADDRESS(0x00b018, 0x290)
+OD_ADDRESS(0x42a3d0, 0x1fd)
+std::string getArmyHelpText(const armyGroup* source,
+                              bool showFullList)
+{
+    armyGroup consolidatedArmy;
+    consolidatedArmy.Initialize();
+    int i;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (source->armies[i] != eCreatureNone)
+            consolidatedArmy.Add(source->armies[i], source->numTroops[i], -1);
+    }
+
+    std::string result;
+    result = (*GameText)[GENERAL_TEXT_ARMY_HELP_PREFIX];
+    result += " ";
+    if (showFullList) {
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+            if (consolidatedArmy.armies[i] == eCreatureNone)
+                break;
+            if (i > 0) {
+                result += ", ";
+                result += (*GameText)[
+                    GENERAL_TEXT_ARMY_ENTRY_SEPARATOR];
+            }
+            result += armyGroup::GetArmySizeName(
+                consolidatedArmy.numTroops[i], 2);
+            result += " ";
+            result += GetArmyName(consolidatedArmy.armies[i], 2);
+        }
+    } else {
+        int amount = consolidatedArmy.get_creature_total();
+        const char* armyName;
+        if (consolidatedArmy.armies[1] == eCreatureNone) {
+            armyName = GetArmyName(consolidatedArmy.armies[0], 2);
+        } else {
+            armyName = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
+        }
+        result += armyGroup::GetArmySizeName(amount, 2);
+        result += " ";
+        result += armyName;
+    }
+    return result;
+}
+
+// DC 2767/2773 access the unvisited/visited labels and DC 2771/2778 call
+// ExtraInfoUnion::get_creature_bank.
+VA(0x0040d3f0, 0x27C)
+DC_ADDRESS(0x00b3bc, 0x3cc)
+MAC_ADDRESS(0x00b2a8, 0x19c)  // anchor-callee
+DC_LOC(2762, 64)
+static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_creature_bank_type type, long player_id, const char* separator, bool show_full_list)
+{
+    strcpy(buffer, const_creature_bank_traits[type].m_name.c_str());
+    strcat(buffer, separator);
+
+    if (!cell->PlayerKnowsCell(player_id)) {
+        strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+    } else {
+        unsigned long testFlag = cell->extraInfo;
+        if ((testFlag & 0x02000000)
+            || !cell->get_creature_bank().guards.HasCreatures()) {
+            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+        } else if (show_full_list) {
+            strcat(buffer,
+                getArmyHelpText(&cell->get_creature_bank().guards, true).c_str());
+        } else {
+            strcat(buffer, "(");
+            strcat(buffer,
+                getArmyHelpText(&cell->get_creature_bank().guards, false).c_str());
+            strcat(buffer, ")");
+        }
+    }
+}
+
+// SoD calls this helper directly from SetRolloverText and QuickInfo.
+// The abandoned flag occupies its own byte at 0x42e1b1.
+VA(0x0040d670, 0x253)
+MAC_ADDRESS(0x00b444, 0x184)
+OD_ADDRESS(0x42e160, 0x19e)
+static void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
+    const char* separator, bool showFullList)
+{
+    mine* currentMine = &gpGame->minePool[cell->extraInfo];
+    int owner = currentMine->playerOwner;
+    int mineType = currentMine->type;
+    unsigned char abandoned = currentMine->is_abandoned;
+    if (abandoned)
+        strcpy(buffer, gMineDescriptions[7]);
+    else
+        strcpy(buffer, gMineDescriptions[mineType]);
+
+    if (owner != -1) {
+        strcat(buffer, separator);
+        strcat(buffer, gOwnedByColor[owner]);
+    }
+
+    if (gpGame->OnSameTeam(owner, playerId)) {
+        strcat(buffer, separator);
+        strcat(buffer, DATA_COMPGEN(
+            0x00660354, mineResourceOpen, "("));
+        strcat(buffer, gResourceNames[mineType]);
+        strcat(buffer, DATA_COMPGEN(
+            0x00660350, mineResourceClose, ")"));
+    }
+
+    if (currentMine->m_guards.HasCreatures()) {
+        strcat(buffer, separator);
+        strcat(buffer,
+               getArmyHelpText(&currentMine->m_guards, showFullList).c_str());
+    }
+}
+
+VA(0x0040d8d0, 0x229)
+DC_ADDRESS(0x00b788, 0x1a8)
+MAC_ADDRESS(0x00b5c8, 0x1c0)
+DC_LOC(2835, 36)
+static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, const char* separator_1, const char* separator_2)
+{
+    gpGame->GetLocalPlayerGamePos();
+    strcpy(buffer, gQuickViewText[cell->type]);
+    if (!cell->is_trigger)
+        return;
+
+    bool knows_shrine_type =
+        gpGame->GetInfoFlag(type, giCurPlayer);
+    if (cell->PlayerKnowsCell(giCurPlayer)) {
+        SpellID spell = cell->GetShrineSpell();
+        strcat(buffer, separator_1);
+        char tempText[500];
+        sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
+                akSpellTraits[spell].m_name);
+        strcat(buffer, tempText);
+        if (current_hero && current_hero->SpellIsAvailable(spell)) {
+            strcat(buffer, separator_2);
+            strcat(buffer,
+                   (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
+        }
+    } else if (knows_shrine_type) {
+        strcat(buffer, separator_1);
+        strcat(buffer, gExtraInfoText[type]);
+    }
+}
+
+VA(0x0040db00, 0x1BD)
+DC_ADDRESS(0x00b930, 0x17c)
+MAC_ADDRESS(0x00b788, 0x1c0)
+DC_LOC(2878, 35)
+static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
+{
+    strcpy(buffer, gQuickViewText[TREE_OF_KNOWLEDGE]);
+    if (!cell->is_trigger)
+        return;
+
+    unsigned char knowsTreeType =
+        gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
+    int infolevel = knowsTreeType;
+    if (cell->PlayerKnowsCell(giCurPlayer)) {
+        strcat(buffer, separator_1);
+        int price = cell->GetTreePrice();
+        strcat(buffer, const_wise_tree_price_text[price]);
+    } else if (infolevel) {
+        strcat(buffer, separator_1);
+        strcat(buffer, gExtraInfoText[TreeOfKnowledgeInfo]);
+    }
+
+    if (current_hero) {
+        bool visited =
+            (current_hero->TreeOfKnowledgeFlags
+             & (1UL << (static_cast<unsigned char>(cell->extraInfo)
+                        & 0x1f))) != 0;
+        strcat(buffer, separator_2);
+        if (visited)
+            strcat(buffer,
+                   (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+        else
+            strcat(buffer,
+                   (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+    }
+}
+
 DC_ADDRESS(0x00baac, 0x96)
 MAC_ADDRESS(0x00b948, 0x100)
 DC_LOC(2919, 16)
@@ -2258,57 +2447,37 @@ static void set_windmill_help_text(
     }
 }
 
-// Retail-reconstructed. The body consolidates repeated creature
-// slots before choosing either a detailed seven-slot list or one approximate
-// size/name pair. The detailed form stops at the first empty consolidated
-// slot. Its caller set is the creature-bank help group and QuickInfo; no
-// Dreamcast standalone copy survives, so the name is role-derived. The
-// prefix assigns rather than appends (result is empty there, so the two
-// are the same).
-VA(0x0040abe0, 0x37D)
-MAC_ADDRESS(0x00b018, 0x290)
-OD_ADDRESS(0x42a3d0, 0x1fd)
-std::string getArmyHelpText(const armyGroup* source,
-                              bool showFullList)
+VA(0x0040dcc0, 0x1E4)
+DC_ADDRESS(0x00bd84, 0x128)
+MAC_ADDRESS(0x00bd70, 0x1a4)
+DC_LOC(3002, 29)
+static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
 {
-    armyGroup consolidatedArmy;
-    consolidatedArmy.Initialize();
-    int i;
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (source->armies[i] != eCreatureNone)
-            consolidatedArmy.Add(source->armies[i], source->numTroops[i], -1);
-    }
+    strcpy(buffer, gQuickViewText[WITCH_HUT]);
+    if (!cell->is_trigger)
+        return;
 
-    std::string result;
-    result = (*GameText)[GENERAL_TEXT_ARMY_HELP_PREFIX];
-    result += " ";
-    if (showFullList) {
-        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (consolidatedArmy.armies[i] == eCreatureNone)
-                break;
-            if (i > 0) {
-                result += ", ";
-                result += (*GameText)[
-                    GENERAL_TEXT_ARMY_ENTRY_SEPARATOR];
-            }
-            result += armyGroup::GetArmySizeName(
-                consolidatedArmy.numTroops[i], 2);
-            result += " ";
-            result += GetArmyName(consolidatedArmy.armies[i], 2);
+    if ((cell->extraInfo & WitchHutNoSkillMask) == WitchHutNoSkillMask)
+        return;
+
+    if (cell->PlayerKnowsCell(giCurPlayer)) {
+        int skill = cell->get_witch_skill();
+        strcat(buffer, separator_1);
+        char tempText[50];
+        sprintf(tempText,
+                (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
+                akSSkillTraits[skill].m_name);
+        strcat(buffer, tempText);
+        if (current_hero
+            && current_hero->get_secondary_skill(TSecondarySkill(skill))) {
+            strcat(buffer, separator_2);
+            strcat(buffer, (*GameText)[
+                GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
         }
-    } else {
-        int amount = consolidatedArmy.get_creature_total();
-        const char* armyName;
-        if (consolidatedArmy.armies[1] == eCreatureNone) {
-            armyName = GetArmyName(consolidatedArmy.armies[0], 2);
-        } else {
-            armyName = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
-        }
-        result += armyGroup::GetArmySizeName(amount, 2);
-        result += " ";
-        result += armyName;
+    } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
+        strcat(buffer, separator_1);
+        strcat(buffer, gExtraInfoText[WitchHutInfo]);
     }
-    return result;
 }
 
 // DC advmgr.cpp:3054..3058 gives this ordinary constructor and its three
@@ -2409,16 +2578,6 @@ void advManager::DrawRolloverText(char* text)
                                   advWindow->y + rollover->y,
                                   rollover->width, rollover->height);
 }
-
-static void get_creature_bank_help_text(char* buffer, NewmapCell* cell,
-    type_creature_bank_type type, long player_id, const char* separator,
-    bool show_full_list);
-static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell,
-    GlobalInfoFlags type, const char* separator_1, const char* separator_2);
-static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell,
-    const char* separator_1, const char* separator_2);
-static void set_witch_hut_help_text(char* buffer, hero* current_hero,
-    NewmapCell* cell, const char* separator_1, const char* separator_2);
 
 // Source facts this body keeps:
 // - Dreamcast CodeView's function-scope roster is visited, player,
@@ -3355,182 +3514,6 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     adjuster.restore_cell();
 
     DrawRolloverText(gText);
-}
-
-// The help-text group: five bodies filed after SetRolloverText (the DC
-// source puts them before it), all called from both SetRolloverText and
-// QuickInfo. Only four of the DC's eleven survive as separate bodies;
-// set_town_help, set_hero_help, set_pyramid_help and the four
-// wagon/tomb/water_wheel/windmill builders are inlined. The fifth,
-// getMineHelpText, is a Complete-only five-parameter sibling of the
-// creature-bank builder (it also calls getArmyHelpText and
-// armyGroup::HasCreatures).
-
-// DC 2767/2773 access the unvisited/visited labels and DC 2771/2778 call
-// ExtraInfoUnion::get_creature_bank.
-VA(0x0040d3f0, 0x27C)
-DC_ADDRESS(0x00b3bc, 0x3cc)
-MAC_ADDRESS(0x00b2a8, 0x19c)  // anchor-callee
-DC_LOC(2762, 64)
-static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_creature_bank_type type, long player_id, const char* separator, bool show_full_list)
-{
-    strcpy(buffer, const_creature_bank_traits[type].m_name.c_str());
-    strcat(buffer, separator);
-
-    if (!cell->PlayerKnowsCell(player_id)) {
-        strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
-    } else {
-        unsigned long testFlag = cell->extraInfo;
-        if ((testFlag & 0x02000000)
-            || !cell->get_creature_bank().guards.HasCreatures()) {
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
-        } else if (show_full_list) {
-            strcat(buffer,
-                getArmyHelpText(&cell->get_creature_bank().guards, true).c_str());
-        } else {
-            strcat(buffer, "(");
-            strcat(buffer,
-                getArmyHelpText(&cell->get_creature_bank().guards, false).c_str());
-            strcat(buffer, ")");
-        }
-    }
-}
-
-// Retail callers fix this five-parameter ABI and the mine-help role.
-VA(0x0040d670, 0x253)
-MAC_ADDRESS(0x00b444, 0x184)
-void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
-                       const char* separator, bool showFullList)
-{
-    mine* currentMine = &gpGame->minePool[cell->extraInfo];
-    int owner = currentMine->playerOwner;
-    int mineType = currentMine->type;
-    if (currentMine->is_abandoned)
-        strcpy(buffer, gMineDescriptions[7]);
-    else
-        strcpy(buffer, gMineDescriptions[mineType]);
-
-    if (owner != -1) {
-        strcat(buffer, separator);
-        strcat(buffer, gOwnedByColor[owner]);
-    }
-
-    if (gpGame->OnSameTeam(owner, playerId)) {
-        strcat(buffer, separator);
-        strcat(buffer, DATA_COMPGEN(
-            0x00660354, mineResourceOpen, "("));
-        strcat(buffer, gResourceNames[mineType]);
-        strcat(buffer, DATA_COMPGEN(
-            0x00660350, mineResourceClose, ")"));
-    }
-
-    armyGroup* guards = &currentMine->m_guards;
-    if (guards->HasCreatures()) {
-        strcat(buffer, separator);
-        strcat(buffer,
-               getArmyHelpText(guards, showFullList).c_str());
-    }
-}
-
-VA(0x0040d8d0, 0x229)
-DC_ADDRESS(0x00b788, 0x1a8)
-MAC_ADDRESS(0x00b5c8, 0x1c0)
-DC_LOC(2835, 36)
-static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, const char* separator_1, const char* separator_2)
-{
-    gpGame->GetLocalPlayerGamePos();
-    strcpy(buffer, gQuickViewText[cell->type]);
-    if (!cell->is_trigger)
-        return;
-
-    bool knows_shrine_type =
-        gpGame->GetInfoFlag(type, giCurPlayer);
-    if (cell->PlayerKnowsCell(giCurPlayer)) {
-        SpellID spell = cell->GetShrineSpell();
-        strcat(buffer, separator_1);
-        char tempText[500];
-        sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
-                akSpellTraits[spell].m_name);
-        strcat(buffer, tempText);
-        if (current_hero && current_hero->SpellIsAvailable(spell)) {
-            strcat(buffer, separator_2);
-            strcat(buffer,
-                   (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
-        }
-    } else if (knows_shrine_type) {
-        strcat(buffer, separator_1);
-        strcat(buffer, gExtraInfoText[type]);
-    }
-}
-
-VA(0x0040db00, 0x1BD)
-DC_ADDRESS(0x00b930, 0x17c)
-MAC_ADDRESS(0x00b788, 0x1c0)
-DC_LOC(2878, 35)
-static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
-{
-    strcpy(buffer, gQuickViewText[TREE_OF_KNOWLEDGE]);
-    if (!cell->is_trigger)
-        return;
-
-    unsigned char knowsTreeType =
-        gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
-    int infolevel = knowsTreeType;
-    if (cell->PlayerKnowsCell(giCurPlayer)) {
-        strcat(buffer, separator_1);
-        int price = cell->GetTreePrice();
-        strcat(buffer, const_wise_tree_price_text[price]);
-    } else if (infolevel) {
-        strcat(buffer, separator_1);
-        strcat(buffer, gExtraInfoText[TreeOfKnowledgeInfo]);
-    }
-
-    if (current_hero) {
-        bool visited =
-            (current_hero->TreeOfKnowledgeFlags
-             & (1UL << (static_cast<unsigned char>(cell->extraInfo)
-                        & 0x1f))) != 0;
-        strcat(buffer, separator_2);
-        if (visited)
-            strcat(buffer,
-                   (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
-        else
-            strcat(buffer,
-                   (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
-    }
-}
-
-VA(0x0040dcc0, 0x1E4)
-DC_ADDRESS(0x00bd84, 0x128)
-MAC_ADDRESS(0x00bd70, 0x1a4)
-DC_LOC(3002, 29)
-static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
-{
-    strcpy(buffer, gQuickViewText[WITCH_HUT]);
-    if (!cell->is_trigger)
-        return;
-
-    if ((cell->extraInfo & WitchHutNoSkillMask) == WitchHutNoSkillMask)
-        return;
-
-    if (cell->PlayerKnowsCell(giCurPlayer)) {
-        int skill = cell->get_witch_skill();
-        strcat(buffer, separator_1);
-        char tempText[50];
-        sprintf(tempText,
-                (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
-                akSSkillTraits[skill].m_name);
-        strcat(buffer, tempText);
-        if (current_hero
-            && current_hero->get_secondary_skill(TSecondarySkill(skill))) {
-            strcat(buffer, separator_2);
-            strcat(buffer, (*GameText)[
-                GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
-        }
-    } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
-        strcat(buffer, separator_1);
-        strcat(buffer, gExtraInfoText[WitchHutInfo]);
-    }
 }
 
 // DC records mouseManager::GetFrame in the scroll-zone fallback. An

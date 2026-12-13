@@ -485,12 +485,11 @@ entry validation bounds what they are built from.
 
 Other preserved behavior defects, separate from undefined behavior:
 
-- `TRmgZone::chooseCreatureTownType` uses the disjunction
-  `choice != eTownNeutral || expanded || choice != TOWN_CONFLUX`; the two different
-  inequality terms make it true for every choice. It therefore counts all four
-  entries, including `eTownNeutral` and the zero padding (a Castle candidate),
-  rather than stopping at `eTownNeutral` or excluding Conflux. Preserve the
-  expression and its RNG behavior.
+- `TRmgZone::chooseCreatureTownType` breaks the scan only if the same
+  entry is both `eTownNeutral` and `eTownConflux` with expansions off.
+  This is impossible. All four entries count, including `eTownNeutral`
+  and the zero padding (a Castle candidate). SoD 0x5f9650 and Complete
+  0x53bf8c retain the tests and the resulting random choice.
 - On RoE maps `readRmgTemplateZones` clears `m_allowedMonsters[TOWN_CONFLUX]`.
   `createGuard` indexes that array by town type + 1 (neutral at 0), so this
   slot is Fortress; Conflux guards stay allowed. Preserve the index.

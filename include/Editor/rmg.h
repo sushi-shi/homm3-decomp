@@ -447,9 +447,6 @@ inline TRmgMapPosition& operator+=(TRmgMapPosition& position, TRmgVector offset)
     return position;
 }
 
-// Retained fastcall helper at 0x545e00, also expanded by zone connections.
-int getRmgGuardValue(int value, int strength);
-
 struct TRmgZoneBounds {
     int m_minimumX;
     int m_minimumY;
@@ -575,8 +572,7 @@ struct TRmgMapItem {
     // accessors (setMovementCost at 39, a free site; setZonePath at 60):
     // with them buildRoadCostMap, floodWaterZoneDistances and
     // drawRiverToOutlet are exact under the /Od TRmgMapPosition(x, y, z)
-    // (lane GA, 2026-12-11). The tile, tile-data and connection words stay
-    // records: TRmgMapItem::clear copies two of them whole.
+    //.
     unsigned m_cost : 16;                   // +0x1c
     // Zone flood 0x53f1a0 clears this high word at the seed (0x53f242),
     // stays in the supplied zone (0x53f339), and relaxes it with step
@@ -1586,11 +1582,6 @@ struct TRmgTemplate {
 #endif
 };
 SIZE(TRmgTemplate, 0x38);
-
-void readRmgTemplateZones(
-    const TSpreadsheetResource* sheet, TRmgTemplate* mapTemplate,
-    int firstRow, int endRow, int humanPlayers, int computerPlayers,
-    int mapVersion);
 
 // A generated zone owns both its template metadata and the Complete-only
 // connection state.  WriteMapHeader proves the player/town fields through

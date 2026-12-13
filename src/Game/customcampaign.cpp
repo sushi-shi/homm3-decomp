@@ -258,6 +258,38 @@ t_start_bonus::~t_start_bonus()
 
 VA_COMPGEN(0x00484020, 0x23, SCALAR_DELETING_DTOR, t_start_bonus)
 
+// The shared hero picker. numHeroes is re-read from the record on every
+// pass, and hero_power is inlined at both sites of the natural best-first
+// expression.
+VA(0x004840d0, 0x155)
+MAC_ADDRESS(0x091e3c, 0x158)
+OD_ADDRESS(0x4ec870, 0x105)
+static hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
+{
+    hero* result = NULL;
+    playerData* player = &gpGame->player[whichPlayer];
+    switch (heroSelector) {
+    case kMostPowerfulHero: {
+        for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
+            hero* candidate = gpGame->GetHero(player->heroes[heroIndex]);
+            if (!result || hero_power(result) < hero_power(candidate))
+                result = candidate;
+        }
+        return result;
+    }
+    case kGeneratedHero:
+        if (player->numHeroes == 0)
+            return NULL;
+        return gpGame->GetHero(player->heroes[0]);
+    case eHeroNone:
+        return NULL;
+    }
+    result = gpGame->GetHero(heroSelector);
+    if (result->playerOwner != whichPlayer)
+        return NULL;
+    return result;
+}
+
 // SoD 3.1 puts the base method at 0x4ec6d0. Its shared ret 4 survives
 // among the starting-hero methods in Complete.
 VA(0x00485d80, 0x3)
@@ -311,38 +343,6 @@ void t_start_spell_bonus::apply(int whichPlayer) const
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL)
         target->AddSpell(m_spell);
-}
-
-// The shared hero picker. numHeroes is re-read from the record on every
-// pass, and hero_power is inlined at both sites of the natural best-first
-// expression.
-VA(0x004840d0, 0x155)
-MAC_ADDRESS(0x091e3c, 0x158)
-hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
-{
-    hero* best = NULL;
-    playerData* player = &gpGame->player[whichPlayer];
-    switch (heroSelector) {
-    case kMostPowerfulHero: {
-        for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
-            int heroId = player->heroes[heroIndex];
-            hero* candidate = gpGame->GetHero(heroId);
-            if (!best || hero_power(best) < hero_power(candidate))
-                best = candidate;
-        }
-        return best;
-    }
-    case kGeneratedHero:
-        if (player->numHeroes == 0)
-            return NULL;
-        if (player->heroes[0] == eHeroNone)
-            return NULL;
-        return gpGame->GetHero(player->heroes[0]);
-    case eHeroNone:
-        return NULL;
-    }
-    hero* chosen = gpGame->GetHero(heroSelector);
-    return chosen->playerOwner == whichPlayer ? chosen : NULL;
 }
 
 // The two spell rows share the general-text pair 708/709: the campaign

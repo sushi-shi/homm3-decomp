@@ -2097,7 +2097,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009ef5c	0x1c	func	??_Gtype_random_map_generator@@UAEPAXI@Z	rmg	external	vtable of type_random_map_generator (RTTI) slot 0
 0x0009ef78	0x155	func	??1type_random_map_generator@@UAE@XZ	rmg	external	masked body (341 bytes, 18 relocations) unique at a census start
 0x0009f0cd	0x228	func	?loadTemplates@type_random_map_generator@@QAEXXZ	rmg	external	masked body (552 bytes, 18 relocations) unique at a census start
-0x0009f2f5	0x4cf	func	?readRmgTemplateZones@@YAXPBVTSpreadsheetResource@@PAUTRmgTemplate@@HHHHH@Z	rmg	external	masked body (1231 bytes, 25 relocations) unique at a census start
+0x0009f2f5	0x4cf	func	?readRmgTemplateZones@@YAXPBVTSpreadsheetResource@@PAUTRmgTemplate@@HHHHH@Z	rmg	internal	masked body (1231 bytes, 25 relocations) unique at a census start
 0x0009f7c4	0x196	func	?readRmgTemplateConnections@@YAXPBVTSpreadsheetResource@@PAUTRmgTemplate@@HHHH@Z	rmg	internal	masked body (406 bytes, 11 relocations) unique at a census start
 0x0009f95a	0x1da7	func	?initializeObjectGenerators@type_random_map_generator@@QAEXXZ	rmg	external	masked body (7591 bytes, 324 relocations) unique at a census start
 0x000a1967	0x86	func	?countPlacedZoneConnections@type_random_map_generator@@QAEHPBUTRmgZone@@@Z	rmg	external	masked body (134 bytes, 1 relocations) unique at a census start
@@ -2120,7 +2120,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a5e03	0x70	func	?placeGuard@type_random_map_generator@@QAEXHUTRmgMapPosition@@@Z	rmg	external	masked body (112 bytes, 1 relocations) unique at a census start
 0x000a5e73	0x1f8	func	?placeBorderGuard@type_random_map_generator@@QAEHUTRmgMapPosition@@HPAUTRmgZone@@@Z	rmg	external	masked body (504 bytes, 8 relocations) unique at a census start
 0x000a61bc	0x3e9	func	?createGroundConnection@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUTRmgZoneConnection@@PAV?$vector@PAUTRmgMapItem@@V?$allocator@PAUTRmgMapItem@@@std@@@std@@PAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@5@@Z	rmg	external	masked body (1001 bytes, 24 relocations) unique at a census start
-0x000a65a5	0x5c	func	?getRmgGuardValue@@YAHHH@Z	rmg	external	masked body (92 bytes, 4 relocations) unique at a census start
+0x000a65a5	0x5c	func	?getRmgGuardValue@@YAHHH@Z	rmg	internal	masked body (92 bytes, 4 relocations) unique at a census start
 0x000a6601	0x155	func	?floodConnectionRegion@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	rmg	external	masked body (341 bytes, 9 relocations) unique at a census start
 0x000a6795	0x14b	func	?canPlaceShipyard@type_random_map_generator@@QAE_NUTRmgMapPosition@@@Z	rmg	external	masked body (331 bytes, 4 relocations) unique at a census start
 0x000a68e0	0x8b	func	?floodShipyardWater@type_random_map_generator@@QAEXPAVtype_object@@@Z	rmg	external	masked body (139 bytes, 3 relocations) unique at a census start

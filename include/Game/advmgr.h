@@ -1485,10 +1485,6 @@ int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit);
 void ComputeAdvNetControl();
 bool hasFlag(int objType);
 int GetFlaggedObjectOwner(NewmapCell* thisCell);
-// Retail-only 0x40d670. Name provisional: SetRolloverText and QuickInfo
-// prove this five-parameter /Gr help-text signature, but no surviving name.
-void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
-                       const char* separator, bool showFullList);
 
 // --- globals ---
 // Retail TrimLoopingSounds fixes the dword at 0x67f570 through its

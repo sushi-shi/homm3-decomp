@@ -1,7 +1,5 @@
 // Integer geometry shared by the random map generator and its Voronoi
-// subdivision. Mac retains orientation immediately before squared distance.
-// VC6 emits both behind addSite and the operators behind buildVertices
-// when the Voronoi source reads these definitions before the containers.
+// subdivision.
 #ifndef HOMM3_RMG_POINT_H
 #define HOMM3_RMG_POINT_H
 
@@ -149,35 +147,6 @@ VA(0x005FDD40, 0x20)
 inline TRmgVector operator-(TRmgPoint left, TRmgPoint right)
 {
     return TRmgVector(left.m_x - right.m_x, left.m_y - right.m_y);
-}
-
-// Complete-only Voronoi addSite 0x5fd790 passes whole site positions to
-// retained integer predicates. Aggregate-by-value arguments occupy the
-// stack under /Gr: orientation 0x5fdae0 returns with ret 0x18, distance
-// 0x5fdb10 with ret 0x10. Names describe the proven geometry operations.
-VA(0x005fdae0, 0x2b)
-MAC_ADDRESS(0x25c2b4, 0x50) // anchor-callee 0x5fd937/0x5fd97e; Complete-only
-inline int getRmgPointOrientation(TRmgPoint first, TRmgPoint second, TRmgPoint third)
-{
-    return (second.m_x - first.m_x) * (third.m_y - first.m_y)
-        - (second.m_y - first.m_y) * (third.m_x - first.m_x);
-}
-
-// addSite keeps its call. carveBranchingPaths squares its offset in place
-// (Mac 0x24761c..0x24763c: x first, no operand copies), not through this body.
-// One expression, no difference locals: the map editor's isPointOnSegment
-// (0x4cc6f2) computes the edge first and forms each endpoint distance at its
-// own test, which VC6 /O1 does only when the whole distance is a single-use
-// expression; with dy and dx locals it kept all four differences ahead of
-// the edge (59.01). The retained game body and addSite's three calls are
-// byte-identical either way, and Mac 0x25c3b4 adds the x square to the y
-// square as written here; the y term first lowers the retained body (99.71).
-VA(0x005FDB10, 0x21)
-MAC_ADDRESS(0x25c3b4, 0x38) // anchor-callee addSite; Complete-only, ret 0x10; MAC_ABSTRACTION_FROM(tokens1:311342e68a5c,100.0000): aa93e92de's retail object split makes the squared distance a header inline body that carveBranchingPaths expands; CodeWarrior emits no out-of-line copy for addSite's call.
-inline int getRmgSquaredDistance(TRmgPoint first, TRmgPoint second)
-{
-    return (first.m_x - second.m_x) * (first.m_x - second.m_x)
-        + (first.m_y - second.m_y) * (first.m_y - second.m_y);
 }
 
 SIZE(TRmgPoint, 0x08);
