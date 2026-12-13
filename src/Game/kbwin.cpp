@@ -98,7 +98,8 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
         windowExStyle = 0;
         windowStyle = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
     }
-    rectWind.top = rectWind.left = 0;
+    rectWind.left = 0;
+    rectWind.top = 0;
     rectWind.right = WINDOW_SCREEN_WIDTH;
     rectWind.bottom = WINDOW_SCREEN_HEIGHT;
     AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
