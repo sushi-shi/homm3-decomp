@@ -1089,7 +1089,6 @@ void type_artifact_quest::doProgressDialog(hero* currentHero)
 {
     std::vector<TArtifact> missingArtifacts;
     std::vector<std::string> requirements;
-    const char* textPointer;
     unsigned i;
     for (i = 0; i < m_artifacts.size(); ++i) {
         if (!currentHero->HasArtifact(m_artifacts[i])) {
@@ -1099,16 +1098,14 @@ void type_artifact_quest::doProgressDialog(hero* currentHero)
     }
 
     if (m_progressText.length() == 0) {
-        const TSeerHutQuestText& texts = questTexts();
-        std::string textFormat = texts.m_progressFormat;
+        std::string textFormat = questTexts().m_progressFormat;
         std::string text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
-        textPointer = text.c_str();
-        showArtifactRequirementsDialog(textPointer, missingArtifacts);
+        showArtifactRequirementsDialog(text.c_str(), missingArtifacts);
     } else {
-        textPointer = m_progressText.c_str();
-        showArtifactRequirementsDialog(textPointer, missingArtifacts);
+        showArtifactRequirementsDialog(m_progressText.c_str(),
+                                       missingArtifacts);
     }
 }
 
@@ -1296,24 +1293,23 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
     type_dialog_resource resource;
 
     for (unsigned i = 0; i < m_types.size(); ++i) {
-        if (currentHero->heroArmy.get_creature_total(m_types[i]) < m_counts[i]) {
-            text = format_string(
-                DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                m_counts[i], GetArmyName(m_types[i], m_counts[i]));
-            requirements.push_back(text);
+        if (currentHero->heroArmy.get_creature_total(m_types[i]) >= m_counts[i])
+            continue;
+        text = format_string(
+            DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
+            m_counts[i], GetArmyName(m_types[i], m_counts[i]));
+        requirements.push_back(text);
 
-            resource.resource = RES_MONSTER;
-            resource.qualifier =
-                static_cast<unsigned short>(m_types[i])
-                | (static_cast<unsigned long>(
-                       static_cast<unsigned short>(m_counts[i])) << 16);
-            dialogResources.push_back(resource);
-        }
+        resource.resource = RES_MONSTER;
+        resource.qualifier =
+            static_cast<unsigned short>(m_types[i])
+            | (static_cast<unsigned long>(
+                   static_cast<unsigned short>(m_counts[i])) << 16);
+        dialogResources.push_back(resource);
     }
 
     if (m_progressText.length() == 0) {
-        const TSeerHutQuestText& texts = questTexts();
-        std::string textFormat = texts.m_progressFormat;
+        std::string textFormat = questTexts().m_progressFormat;
         text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
@@ -1519,25 +1515,24 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
     std::string text;
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
-    long* playerResources =
-        gpGame->player[currentHero->playerOwner].resources;
+    int owner = currentHero->playerOwner;
+    long* playerResources = gpGame->player[owner].resources;
 
     for (int i = 0; i <= GOLD; ++i) {
-        if (playerResources[i] < m_resources[i]) {
-            text = format_string(
-                DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                m_resources[i], gResourceNames[i]);
-            requirements.push_back(text);
+        if (playerResources[i] >= m_resources[i])
+            continue;
+        text = format_string(
+            DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
+            m_resources[i], gResourceNames[i]);
+        requirements.push_back(text);
 
-            resource.resource = i;
-            resource.qualifier = m_resources[i];
-            dialogResources.push_back(resource);
-        }
+        resource.resource = i;
+        resource.qualifier = m_resources[i];
+        dialogResources.push_back(resource);
     }
 
     if (m_progressText.length() == 0) {
-        const TSeerHutQuestText& texts = questTexts();
-        std::string textFormat = texts.m_progressFormat;
+        std::string textFormat = questTexts().m_progressFormat;
         text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
@@ -1860,8 +1855,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
 
     if (m_quest->hasExpired()) {
         if (humanPlayer) {
-            const TSeerHutTextColumn* column = m_quest->getTextColumn();
-            NormalDialog(column->m_emptyText.c_str(),
+            NormalDialog(m_quest->getTextColumn()->m_emptyText.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         return;
@@ -1875,20 +1869,19 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
     }
 
     playerInfo |= 1 << giCurPlayer;
-    if (!m_quest->isSatisfied(currentHero))
-        return;
+    if (m_quest->isSatisfied(currentHero)) {
+        if (humanPlayer) {
+            NormalDialog(m_quest->getCompletionText().c_str(),
+                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
+                && gpWindowManager->dialogReturn != DIALOG_RETURN_CHOICE_1)
+                return;
+        }
 
-    if (humanPlayer) {
-        NormalDialog(m_quest->getCompletionText().c_str(),
-                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
-            && gpWindowManager->dialogReturn != DIALOG_RETURN_CHOICE_1)
-            return;
+        m_quest->takePayment(currentHero);
+        gpAdvManager->EraseAndFizzle(eventCell, point, 1);
+        m_quest = NULL;
     }
-
-    m_quest->takePayment(currentHero);
-    gpAdvManager->EraseAndFizzle(eventCell, point, 1);
-    m_quest = NULL;
 }
 
 // The quest log's line for this guard, one of the two builders that read
