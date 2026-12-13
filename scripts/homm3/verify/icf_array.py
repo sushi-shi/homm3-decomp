@@ -5,6 +5,7 @@
     homm3 verify icf-array build/stock.tsv --edits MOVES.tsv --groups
     homm3 verify icf-array build/probe.tsv --upper 4435 --vary-unmapped inline --enumerate 2048
     homm3 verify icf-array build/probe.tsv --upper 4422 --key-ranges projected
+    homm3 verify icf-array build/probe.tsv --upper 4422 --fold-ranks 0x50ac00 0x54d330
     homm3 verify icf-array build/stock.tsv --solve --enumerate 150 --vary-unmapped inline --max-drops 2
 
 The snapshot stores the keys in pass-1 order. Every member of a fold has
@@ -411,10 +412,14 @@ def key_ranges(keys, pivot, side, labels, targets, possible, library, choices):
           f"the {side} winner checks {passed}/{len(slots)}")
 
 
-def partition_folds(array, labels, possible, folded, pivot, side, vary, limit, ranges=()):
+def partition_folds(array, labels, possible, folded, pivot, side, vary, limit, ranges=(),
+                    ranks=(), keep=()):
     if not 0 <= pivot < len(array):
         raise ValueError(f"absent pivot slot {pivot}")
     library = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
+    if ranks:
+        from homm3.verify import icf_rank
+        return icf_rank.report(array, labels, possible, pivot, library, ranks, keep)
     key = array[pivot].key
     wanted = gt if side == "upper" else lt
     keys = [(s.size << 16) | s.relocs for s in array]
@@ -742,7 +747,8 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
 
 
 def describe(array, target, groups, limit, *, upper=(), lower=(), vary=(),
-             search=False, max_drops=None, save=None, before=(), ranges=()):
+             search=False, max_drops=None, save=None, before=(), ranges=(),
+             ranks=(), keep=()):
     labels = {i: target[s.ident] for i, s in enumerate(array) if s.ident in target}
     if not labels or len(labels) != len(target) or len({s.ident for s in array}) != len(array):
         raise ValueError("expected unique sections and all mapped entries from the snapshot")
@@ -774,7 +780,7 @@ def describe(array, target, groups, limit, *, upper=(), lower=(), vary=(),
     if upper or lower:
         for pivot in upper or lower:
             partition_folds(array, labels, possible, folded, pivot,
-                            "upper" if upper else "lower", vary, limit, ranges)
+                            "upper" if upper else "lower", vary, limit, ranges, ranks, keep)
         return
     order = stock_order(array)
     wins = winners_for(order, labels)
@@ -821,6 +827,10 @@ def main(argv=None):
                            help="vary parent slots, A+B together, or 'inline' (unmapped selection 2 before libraries)")
     variation.add_argument("--key-ranges", nargs="+", default=(), metavar="SLOT",
                            help="vary one unmapped key at a time by slot, 'game', 'library' or 'projected' (visible game slots)")
+    variation.add_argument("--fold-ranks", nargs="+", type=lambda x: int(x, 0), metavar="VA",
+                           help="find possible first copies under neighbouring inline swaps above --upper")
+    ap.add_argument("--keep-pairs", nargs="+", default=(), metavar="I:J",
+                    help="exclude these neighbouring swaps from --fold-ranks")
     ap.add_argument("--max-drops", type=int, help="omit at most this many groups in --solve")
     ap.add_argument("--try-before", nargs="+", default=(), metavar="SRC:DST",
                     help="try each folded or unmapped inline family at its current position or before DST")
@@ -838,6 +848,10 @@ def main(argv=None):
         ap.error("--vary-unmapped requires --upper, --lower or --solve")
     if args.key_ranges and not (args.upper or args.lower):
         ap.error("--key-ranges requires --upper or --lower")
+    if args.fold_ranks and not args.upper:
+        ap.error("--fold-ranks requires --upper")
+    if args.keep_pairs and not args.fold_ranks:
+        ap.error("--keep-pairs requires --fold-ranks")
     if (args.max_drops is not None or args.save_solution or args.try_before) and not args.solve:
         ap.error("--max-drops, --try-before and --save-solution require --solve")
     if args.max_drops is not None and args.max_drops < 0:
@@ -848,6 +862,15 @@ def main(argv=None):
         array, target = read_array(args.array)
         if args.edits:
             array = icf.apply_edits(array, args.edits.read_text().splitlines())
+        keep = set()
+        for pair in args.keep_pairs:
+            try:
+                i, j = map(int, pair.split(":"))
+            except ValueError:
+                raise ValueError(f"expected a pair I:J, got {pair!r}") from None
+            if not 0 <= i < j < len(array):
+                raise ValueError(f"expected two increasing slot numbers in {pair}")
+            keep.add((i, j))
         if args.override:
             keys = icf.read_keys(args.override)
             for s in array:
@@ -857,7 +880,7 @@ def main(argv=None):
         describe(array, target, args.groups, args.enumerate,
                  upper=args.upper, lower=args.lower, vary=args.vary_unmapped,
                  search=args.solve, max_drops=args.max_drops, save=args.save_solution,
-                 before=args.try_before, ranges=args.key_ranges)
+                 before=args.try_before, ranges=args.key_ranges, ranks=args.fold_ranks, keep=keep)
     except (OSError, ValueError, StopIteration) as exc:
         ap.error(str(exc) or "missing section")
     return 0

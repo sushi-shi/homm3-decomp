@@ -1160,3 +1160,138 @@ nine partial sorts to exclude all 128 combinations. In 116 of 128
 cases the first conflict is the spell vector assignment at 0x50ac00.
 This tests the archive hypothesis together with those source choices.
 The losing inline copies elsewhere remain open.
+
+### Following one fold through the sort
+
+Use the stock capture at b355882a9 with the [campaign class
+moves](#keeping-a-template-class-together-across-emission-rounds).
+The following search keeps the compiled Victor inputs. Slot numbers
+are zero-based **after** applying the edits.
+
+```sh
+homm3 verify icf-array build/icf-stock.tsv --edits build/class-order-moves.tsv \
+    --upper 4422 --fold-ranks 0x54d120 0x54d330 0x50ac00
+```
+
+`--fold-ranks` finds the first sorted member of each requested group
+separately. This gives necessary conditions. Even if every group can win
+in the right place, they may need incompatible choices.
+
+* Fix the first pivot. For the upper side, consider neighbouring game
+  entries whose keys are strictly larger. Stop at a module boundary or
+  a larger entry with selection other than 2. Allow disjoint swaps where
+  at least one endpoint is unmapped or cannot win in the starting order.
+  Omit exchanges of equal keys with the same label. `--keep-pairs I:J`
+  excludes a swap. All intervening smaller entries stay in their slots.
+  This is a model of changes to the sort input. It does not move source
+  definitions, model a whole object rebuild or permit arbitrary permutations.
+* Bound eligible winners by admitting every possible position of each
+  mapped entry independently. Walk the earlier addresses forward, taking
+  the earliest available slot for each. Walk the later addresses backward
+  taking the latest. An eligible copy must fit between those two bounds.
+* Start each run independently. Resolve alternatives at the opening swap
+  and where the two scans meet. Each remaining run supplies or consumes
+  a fixed number of exchanges. Follow only the side containing the first
+  member. The scans skip equal keys, so ties in an unresolved run stay
+  on its side. Distinguish the actual members even among ties. For example
+  36 entries have key (528, 2), of which 29 belong to 0x54d120 and two
+  to [0x473600](link-layout.md#four-copies-of-the-528-byte-vector-insertion).
+* Combine choices where their affected spans overlap in the child.
+  Merge equivalent results, carrying their counts and which swaps occur
+  in all or any orders. The reported example minimizes swaps for one
+  eligible winner. Its full address order can still fail.
+
+**Reconstructed identities.** Trace the callers before treating a
+template as having changed modules. In SoD 3.1 the calls at 0x42574e
+and 0x425784 pass the address of a temporary pointer and the address
+of `advManager::CachedGraphics` at +0xd0. The body at 0x442530 calls
+`end` and `insert` at 0x442c90 and 0x442cb0. The latter calls 0x443440.
+This identifies the resource pointer vector. The old pairing of 0x443440
+with the sprite pointer vector would put its insertion before the object
+insertions at 0x55ed20 and 0x55eff0. The sprite path starts at 0x551319
+with the vector at +0x1fb90 and goes through 0x5591b0 and 0x55b900 to
+0x55f2c0. The hero ID
+vector's resize and insertion at 0x4f7600 and 0x4fa030 both call 0x4fa090.
+The [shared size operation](link-layout.md#the-campaigns-four-byte-vector-fill)
+at 0x4a7980 identifies that vector.
+
+**Conditional results.** With the compiled archive, slot 4422
+(`AdjustValue`) is the midpoint. For 0x54d120 all 211,846,546,650,562,560,000
+orders of the 42 runs select slot 3959, the map's quest pointers.
+This takes 522 partitions and four terminal sorts. The [retail
+neighbours](link-layout.md#three-shared-vector-operations-in-the-generator)
+require a copy in RMG. Even the relaxed address bound only admits
+5057, 5059, 5061 and 5067.
+
+For the provisional archive, append the `savetif.obj` drop from above
+to the campaign edits, and use the override TSV without the TGA row.
+Also try appending just the `objecttype.obj` moves from the
+[throw replay](#joint-replay). Leave out the provisional newgame method.
+There are now 8,844 inputs. Both objecttype orders give these same sets
+of possible first copies for 0x54d120, with all swaps allowed by the model.
+Only 4422 is the real midpoint here. The other rows condition on a
+different first pivot.
+
+| First pivot | Possible first copies of 0x54d120 |
+| --- | --- |
+| 4420 AdjustHue | 53, 2164, 3918, 3959, 3963, 5643 |
+| 4422 AdjustValue | 2164, 5644 |
+| 4424 AdjustHSV | 53, 682, 3959 |
+
+Two other groups show why applying a shortest example to the source
+would be misleading. For this archive and pivot 4422, the following
+constraints come from the callers.
+
+* In the compiled objecttype order, 0x50ac00 can win in mapcell only
+  with 4336 and 4338 reversed. SoD emits tree insertion at 0x5d1e20
+  before iterator vector insertion at 0x5d2270. `TUniqueSet::add`
+  at 0x5ce440 inserts into the map before appending its iterator.
+  The throw-record order allows a mapcell winner without that reversal.
+* In both orders, 0x54d330 can win in RMG only with **both** 3899:3910
+  and 6511:6512 reversed. In SoD `loadSeerList` at 0x5a3e30 calls
+  `vector<TSeerHut>::resize` at 0x5b0b30. The two black-box readers
+  at 0x5a6840 and 0x5a7890 call the skill vector's resize at 0x5af9b0.
+  Its count insertion at 0x5b1e70 comes a [round
+  later](../vc6/emission-order.md#the-closing-batch-template-instances-2026-12-07-lane-fo-b).
+  Optimized `NewfullMap::Load` calls the seer resize and both readers
+  call the skill insertion. Keeping that order forces slot 4396 in
+  overview. The second pair is the long vector insertion used by
+  `HandleCastWallSpell` and the spell tree's `_Insert`.
+
+With `--keep-pairs 3899:3910 4336:4338`, a full sort of one example
+for every reported first copy agreed in all 164 cases across 15 folds,
+two objecttype orders and pivots 4420 and 4422. The exclusions apply to
+these inputs and local exchanges. They leave the source order of the
+core functions intact and allow for changes in first emitters, whole
+template families, membership and library inputs.
+
+### Combining the seven emission choices with local swaps
+
+Take the [seven choices](#reading-the-original-callers) independently
+for both objecttype orders and each of the three archive inputs. The
+table gives the number of subsets by first pivot. Slots refer to the
+input before adding the optional method or dropping game entries.
+
+| Victor input | 4419 | 4420 | 4421 | 4422 | 4423 | 4424 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Compiled | 1 | 17 | 46 | 46 | 17 | 1 |
+| Provisional with either TGA key | 6 | 32 | 52 | 32 | 6 | 0 |
+
+* **684 subsets** put a palette adjustment in the middle. For each
+  such pivot, the upper projection skips all seven choices in the
+  prefix. They have smaller keys, so they also leave the neighbouring
+  pairs and the relative positions of all mapped entries unchanged.
+  Slots 4421 and 4422 have equal keys. After the opening swap the left
+  scan skips both positions in either case. Run `--fold-ranks 0x54d120`
+  on 4420 and 4422 and, for the compiled archive, 4424. All fourteen
+  searches fail even without `--keep-pairs`.
+* **84 subsets** put `Colorize` or `getSize` in the middle. Exchanging
+  two strictly larger keys preserves all first-partition comparisons
+  and the entire lower side. At `getSize` every case fails at 0x61486d.
+  At `Colorize` the first failure is at 0x6143c6 or 0x60e5e1. All
+  copies of these groups are in LIBCPMT. The library order alone
+  excludes the winning copies.
+
+This rules out these 768 families with the specified exchanges above
+their first pivot. A different first emitter, a change to the set of
+keys, or even an exchange across the pivot can affect the result.
