@@ -1515,10 +1515,11 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
     std::string text;
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
+    int i;
     int owner = currentHero->playerOwner;
     long* playerResources = gpGame->player[owner].resources;
 
-    for (int i = 0; i <= GOLD; ++i) {
+    for (i = 0; i <= GOLD; ++i) {
         if (playerResources[i] >= m_resources[i])
             continue;
         text = format_string(
