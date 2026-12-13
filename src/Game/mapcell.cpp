@@ -132,9 +132,9 @@ MAC_ADDRESS(0x11d874, 0xc4)
 DC_LOC(126, 20)
 int NewfullMap::saveTimedEventList(TAbstractFile* outfile)
 {
+    int x;
     int int_buffer;
     int count;
-    int x;
     int err;
 
     int_buffer = TimedEventList.size();
@@ -249,9 +249,9 @@ MAC_ADDRESS(0x11df10, 0xbc)
 DC_LOC(261, 20)
 int NewfullMap::saveTownEventList(TAbstractFile* outfile)
 {
+    int x;
     int int_buffer;
     int count;
-    int x;
     int err;
 
     int_buffer = TownEventList.size();
@@ -946,12 +946,12 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
     NewmapCell* c = cell(0, 0, layer);
     int y;
     int x;
-    unsigned short ushort_buffer;
-    int int_buffer;
-    short short_buffer;
     int count;
-    unsigned long ulong_buffer;
     char char_buffer;
+    int int_buffer;
+    unsigned short ushort_buffer;
+    short short_buffer;
+    unsigned long ulong_buffer;
 
     for (y = 0; y < size; ++y) {
         for (x = 0; x < size; ++x) {
@@ -1297,8 +1297,8 @@ MAC_ADDRESS(0x120d94, 0xdc)
 DC_LOC(1199, 23)
 int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
 {
-    char char_buffer;
     int count;
+    char char_buffer;
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
@@ -1320,8 +1320,8 @@ MAC_ADDRESS(0x120e70, 0xa4)
 DC_LOC(1224, 20)
 int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
 {
-    char char_buffer;
     int count;
+    char char_buffer;
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
@@ -2302,8 +2302,8 @@ MAC_ADDRESS(0x12354c, 0xa4)
 DC_LOC(2383, 59)
 int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
 {
-    char char_buffer;
     int count;
+    char char_buffer;
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
@@ -3431,6 +3431,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
                            int mapVersion)
 {
     int count;
+    int int_buffer;
     char char_buffer;
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3447,7 +3448,6 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
         return -1;
     tempObject->z = char_buffer;
 
-    int int_buffer;
     // Native Mac 0x125fb0..0x125fcc decodes the map type index with lwbrx.
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
